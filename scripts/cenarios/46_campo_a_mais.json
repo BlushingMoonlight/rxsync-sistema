@@ -1,0 +1,29 @@
+{
+  "_sobre": "Workflow 46 (sql/134, DEC-278): ligado, o corpo com um campo a mais (a marca) recebe 400 com o nome do campo. (antes: psql -c \"INSERT INTO config_segredos (nome, valor) VALUES ('maria_saida_chave_sha256', encode(sha256(convert_to(repeat('k', 64), 'UTF8')), 'hex'))\")",
+  "inicio": "Webhook (saída da Maria)",
+  "itens": [
+    {
+      "body": {
+        "versao": 1,
+        "evento_id": "0b7e1c2a-9d1f-4c55-8c1e-000000004613",
+        "tipo": "pessoa.saiu",
+        "ocorrido_em": "2026-12-05T10:00:00-03:00",
+        "ref_externa": "CLI-T46-X",
+        "pessoa": {
+          "telefone_hmac": "abababababababababababababababababababababababababababababababab"
+        },
+        "dados": {
+          "motivo": "pare"
+        },
+        "marca": "rxsync"
+      },
+      "headers": {
+        "x-ml-chave": "kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk"
+      }
+    }
+  ],
+  "_espera": [
+    "Resposta: {\"erro\":\"campo\",\"campo\":\"marca\"}",
+    "Código da resposta: 400"
+  ]
+}

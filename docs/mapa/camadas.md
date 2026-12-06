@@ -68,6 +68,7 @@ Credenciais (pelo nome, como estão nos nós): `Postgres RXSync` (233 nós), `Ev
 | 40 | Site - Mini teste | 31 | /mini-teste-iniciar; /mini-teste-mensagem | Postgres RXSync, Evolution API, OpenAI account | P01 | 4 |
 | 41 | Site - E-mail e formulário | 22 | /email-recebido; /formulario-site | Resend, Evolution API, Postgres RXSync | P01 | 11 |
 | 44 | Site - Avisar a Maria | 7 | a cada 1 min | Postgres RXSync, Evolution API | P01 | 3 |
+| 46 | Site - Pessoa que saiu da Maria | 4 | /maria/saida | Postgres RXSync | P01 | 3 |
 
 **Teste:** cada workflow tem cenários no simulador (`scripts/cenarios/NN_*.json`, `node scripts/rodar_cenarios.mjs NN`), que
 rodam o workflow de verdade com os serviços de fora fingidos. **Sem teste:** o comportamento contra os serviços de verdade

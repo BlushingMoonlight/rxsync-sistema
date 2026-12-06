@@ -1,0 +1,115 @@
+{
+  "id": "RXSaidaDaMaria46",
+  "name": "46 - Site - Pessoa que saiu da Maria",
+  "active": true,
+  "nodes": [
+    {
+      "parameters": {
+        "width": 680,
+        "height": 300,
+        "content": "## 46 - Pessoa que saiu da Maria (sql/134, DEC-278)\nA Maria (a agente que atende pela RXSync) avisa aqui quando a pessoa responde \"pare\" ou o Jean manda esquecê-la (o `pessoa.saiu`, seção 3.16 do `docs/fluxo/negocios.md` do marialuisa-sistema). A `rx_maria_pessoa_saiu` confere a chave `x-ml-chave` (só o SHA-256 fica no banco), os campos exatos, o limite e o repetido, acha a pessoa pelo código e para de mandar a ela os avisos da `maria_saida`, sem apagar o cadastro.\nRespostas: 202 (recebido), 200 (o mesmo evento de novo, ignorado), 400 (campo faltando ou a mais), 401 (chave), 403 (outro tipo), 409 (o mesmo evento_id com outro conteúdo), 429 (mais de 60 por minuto) e 503 (desligado ou o banco fora: a Maria tenta de novo).\n**Nasce desligado:** sem o SHA-256 da chave na `config_segredos` (`maria_saida_chave_sha256`, gravado pela `rx_maria_saida_chave_nova()`), tudo recebe 503. Não guarda execuções."
+      },
+      "id": "feffcd85-97c5-4dc4-81dd-74ab3c41eb51",
+      "name": "Leia-me",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -420,
+        -360
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "maria/saida",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "462ccf60-a76d-4cb1-b48e-479471fed94f",
+      "name": "Webhook (saída da Maria)",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -400,
+        0
+      ],
+      "webhookId": "236bdf03-3b12-4470-bb7b-3c99df1bda3f"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- sql/134 (DEC-278): confere a chave, os campos, o limite e o repetido; acha a pessoa pelo código e para de mandar a ela\n-- os avisos à Maria, sem apagar o cadastro. Devolve o código HTTP e o corpo da resposta.\nSELECT rx_maria_pessoa_saiu($1, $2::jsonb) AS r;",
+        "options": {
+          "queryReplacement": "={{ [ String(($json.headers || {})['x-ml-chave'] || ''), JSON.stringify($json.body === undefined ? null : $json.body) ] }}"
+        }
+      },
+      "id": "e107f121-0b0f-4edc-9d38-b49ff8f6272b",
+      "name": "Conferir e gravar a saída",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        -160,
+        0
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      },
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify(($json.r || {}).corpo || { erro: 'indisponivel' }) }}",
+        "options": {
+          "responseCode": "={{ ($json.r || {}).codigo || 503 }}"
+        }
+      },
+      "id": "4ef51f52-f091-4742-87a7-4e30335cd4d5",
+      "name": "Responder à Maria",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        80,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Webhook (saída da Maria)": {
+      "main": [
+        [
+          {
+            "node": "Conferir e gravar a saída",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Conferir e gravar a saída": {
+      "main": [
+        [
+          {
+            "node": "Responder à Maria",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "saveManualExecutions": false,
+    "saveDataErrorExecution": "none",
+    "saveDataSuccessExecution": "none",
+    "errorWorkflow": "lOXNywTs0XXrWmuu",
+    "timezone": "America/Sao_Paulo",
+    "executionOrder": "v1",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  }
+}

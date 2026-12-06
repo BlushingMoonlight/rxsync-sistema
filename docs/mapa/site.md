@@ -67,6 +67,7 @@ Jean ter o código, e as fontes (Figtree e Inter) servidas do próprio site, sem
 | 41 | Site - E-mail e formulário | webhooks `POST /email-recebido` (Resend), `POST /formulario-site` (`index.html`) | `config_segredos` (pela função da assinatura) | `pedidos_demonstracao` (`rx_central_pedido_gravar`) | 02 | Resend |
 | 44 | Site - Avisar a Maria | todo minuto | `maria_saida`, `config_segredos` (`rx_maria_saida_lote`); `chat_pedidos` (`rx_chat_atrasados`, `sql/125`) | `maria_saida` (`rx_maria_saida_resultado`, que também apaga a dúvida do pedido do chat entregue) | 02 (a falha, sem dado pessoal; o pedido do chat não entregue em 10 minutos, em Vendas, com a dúvida e sem o contato) | a API da Maria (`/webhook/api/v1/eventos`), desligada até o Jean ligar (DEC-260) |
 | 45 | Site - Chat da Maria | webhook `POST /chat-maria` (a janela do chat em `assets/chat-maria.js`) | `central_config`, `config_segredos`, `maria_saida` (`rx_chat_estado`); `central_acesso` (o e-mail do Jean) | `chat_pedidos` e, com a Maria atendendo, `maria_saida` (`rx_chat_pedido_gravar`, `sql/125`) | 02 (Vendas: com a Maria, sem a dúvida; na reserva, com a dúvida, Q-CM-7) | Resend (na reserva, um e-mail ao Jean sem dado pessoal, dentro do teto do dia, DEC-267) |
+| 46 | Site - Pessoa que saiu da Maria | webhook `POST /maria/saida` (a Maria, com o cabeçalho `x-ml-chave`) | `config_segredos` (o SHA-256 da chave), `cadastro`, `mini_teste`, `pedidos_demonstracao`, `chat_pedidos` (o telefone de quem tem o código) | `maria_saiu_recebidos`, `maria_bloqueados`, `maria_saida` (o que ia à pessoa desiste) (`rx_maria_pessoa_saiu`, `sql/134`) | — | — (nasce desligado: 503 até o Jean gerar a chave, DEC-278) |
 O 42 (Site - Datalog da demo) existia só pela demonstração do Dr. André e saiu com ela (DEC-221, #267).
 
 ## 40: mini teste da assistente
@@ -190,6 +191,40 @@ flowchart LR
 - **Os prazos (Q-CM-4, Política v28):** a dúvida e o nome saem quando a Maria recebe (na reserva, em 30 dias); a linha,
   com o telefone e a prova da caixa, em 6 meses (`rx_limpeza_prazos`, o 03).
 - O 45 não guarda execuções (o corpo tem o nome, o telefone e a dúvida).
+
+## 46: a pessoa que saiu da Maria (sql/134, DEC-278)
+
+A Maria avisa quando a pessoa responde "pare" ou o Jean manda esquecê-la (o `pessoa.saiu`, seção 3.16 do
+`docs/fluxo/negocios.md` do marialuisa-sistema). A RXSync para de mandar à Maria os avisos dessa pessoa, sem apagar o
+cadastro.
+
+```mermaid
+flowchart LR
+  M[Maria: pare ou esquecer] -->|POST /maria/saida, x-ml-chave| W[46]
+  W --> F{rx_maria_pessoa_saiu}
+  F -->|sem a chave no banco| D[503: desligado]
+  F -->|chave, campos, tipo, repetido| E[401, 400, 403, 409, 429 ou 200 duplicado]
+  F -->|certo| A[202]
+  A --> B[(maria_bloqueados: o código e o SHA-256 do telefone)]
+  A --> Q[(maria_saida: o que ia à pessoa desiste)]
+  B -.->|gatilho| N[aviso novo dela não entra na fila]
+```
+
+| Resposta | Quando |
+|---|---|
+| 202 `{recebido, evento_id, duplicado: false}` | o aviso certo (também o código que a RXSync não conhece, que não muda nada) |
+| 200 `{…, duplicado: true}` | o mesmo `evento_id` com o mesmo conteúdo |
+| 400 `{erro: "campo", campo}` | campo faltando, a mais ou fora do formato (o corpo tem exatamente `versao`, `evento_id`, `tipo`, `ocorrido_em`, `ref_externa`, `pessoa.telefone_hmac` e `dados.motivo`) |
+| 401 `{erro: "chave"}` | a chave não bate com o SHA-256 guardado |
+| 403 `{erro: "tipo_nao_permitido"}` | outro tipo que não `pessoa.saiu` |
+| 409 `{erro: "evento_id_repetido"}` | o mesmo `evento_id` com outro conteúdo |
+| 429 `{erro: "limite", tente_depois_min: 1}` | mais de 60 avisos num minuto |
+| 503 | desligado (sem o SHA-256 da chave) ou o banco fora: a Maria tenta de novo |
+
+- **Ligar:** o Jean roda `SELECT rx_maria_saida_chave_nova();` no terminal do Postgres; a chave aparece uma vez e vai à
+  credencial do n8n da Maria (Header Auth, cabeçalho `x-ml-chave`); o banco guarda só o SHA-256. Rodar de novo troca a
+  chave. Desligar: apagar a linha `maria_saida_chave_sha256` da `config_segredos`.
+- O 46 não guarda execuções. O telefone e o HMAC não são guardados; só o SHA-256 do telefone, na `maria_bloqueados`.
 
 ## Visual e identidade (DEC-156, entrega 4 do novo front)
 
@@ -557,6 +592,7 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-259](../decisoes.md#dec-259) · A caixa do WhatsApp (desmarcada, opcional) no passo 1 do contratar, no teste ao vivo e no pedido de demonstração; a campanha (`utm_source`, `utm_medium`, `utm_campaign`) volta ao cadastro, pelo 20; a origem no pedido de demonstração, pelo 41; Política v28
 - [DEC-261](../decisoes.md#dec-261) · O e-mail ao Jean do pedido de demonstração (41) e do teste ao vivo (40); o lead novo sempre à Maria com a chave (`sql/123`)
 - [DEC-260](../decisoes.md#dec-260) · O aviso à Maria: a fila `maria_saida`, os gatilhos do 20, do 40 e do 41 e o workflow 44, ligados no PR 12; nada sai antes da chave do Jean (`sql/122`)
+- [DEC-278](../decisoes.md#dec-278) · O workflow 46: o `pessoa.saiu` da Maria bloqueia a pessoa nos avisos à Maria, sem apagar o cadastro (`sql/134`); nasce desligado
 - [DEC-266](../decisoes.md#dec-266) · O chat da Maria no site (o passo 15, desenho aprovado em `docs/front/chat-maria.md`): a janela pede a dúvida, o nome, o WhatsApp e a caixa, e a conversa segue no WhatsApp; a reserva na Central; o Chatwoot sai no passo 16. O código saiu: o `sql/125`, o 45, o aviso do 44 e a janela (`assets/chat-maria.js`)
 - [DEC-268](../decisoes.md#dec-268) · O teto geral de 30 pedidos do chat por hora (`sql/126`): o 45 responde 503 e o site mostra "Não consegui enviar"; e a página inicial cabe em 1024 px mesmo com a letra de reserva (o menu do topo mais justo de 1024 a 1199 px; o `site_celular.mjs` confere de 820 a 1280 px, com e sem a fonte do site)
 - [DEC-269](../decisoes.md#dec-269) · O teto geral do chat avisa o Jean uma vez por hora: o 45 manda ao 02 (Alertas: a Central, o aparelho e o e-mail); não vai à Maria, por decisão do Jean (`sql/127`)

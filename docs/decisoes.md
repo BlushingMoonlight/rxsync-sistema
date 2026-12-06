@@ -21,7 +21,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-278**),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-279**),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -314,6 +314,7 @@ correspondente.
 | [DEC-275](#dec-275) | O número de avisos não lidos no botão Avisos (barra, trilho e menu) e no "Mais" o total das seções que ficaram nele (AF-24, `sql/131`) | vigente | — |
 | [DEC-276](#dec-276) | Os Termos v11 e a Política v29: a versão única da DEC-262, sem a retomada (DEC-272), com a pausa de 12, 24 ou 48 horas, o suporte pelo WhatsApp de atendimento e as mensagens da assistente da RXSync ao responsável pela conta; a chave `termos_v11` (`sql/132`) | vigente | — |
 | [DEC-277](#dec-277) | O AF-25: "Integração e planilhas" vira um grupo com título dentro de Ajustes da agenda, sem a tela do meio; o Reservio, o link, a importação e as importações ficam a um toque a menos | vigente | — |
+| [DEC-278](#dec-278) | O webhook da pessoa que saiu da Maria (`pessoa.saiu`, workflow 46, `sql/134`): a chave pelo SHA-256, os campos exatos, o repetido ignorado e o 409; a pessoa achada pelo código, bloqueada pelo código e pelo SHA-256 do telefone, sem apagar o cadastro; nasce desligado | vigente | — |
 | [DEC-099](#dec-099) | Link de pagamento para a consulta marcada pela equipe, só quando ela pede | vigente | — |
 
 ## Códigos antigos
@@ -7312,3 +7313,40 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Código antigo:** —
 - **Origem:** a aprovação do Jean de 05/12/2026 (DEC-271).
 - **Mapa:** [`painel-novo.md`](mapa/painel-novo.md), [`painel.md`](mapa/painel.md), [`central.md`](mapa/central.md).
+
+### DEC-278
+**O webhook da pessoa que saiu da Maria: a RXSync para de mandar os avisos dela (`sql/134`, workflow 46)**
+- **Data:** 05/12/2026.
+- **Contexto:** quando a pessoa responde "pare" à Maria ou o Jean manda esquecê-la, a Maria avisa o negócio de origem
+  pelo `pessoa.saiu` (o contrato da seção 3.16 do `docs/fluxo/negocios.md` do marialuisa-sistema, DEC-279 de lá), para
+  ele parar de pedir mensagens a ela. A Política v29 (DEC-276) promete que a RXSync deixa de mandar os avisos sobre a
+  pessoa, sem apagar o cadastro; faltava o lado da RXSync.
+- **Decisão:**
+  - o workflow 46 ("Site - Pessoa que saiu da Maria") recebe `POST /webhook/maria/saida` e chama a
+    `rx_maria_pessoa_saiu` (`sql/134`), que confere, nesta ordem: a chave do cabeçalho `x-ml-chave` (o banco guarda só o
+    SHA-256, em `config_segredos`, `maria_saida_chave_sha256`; 401), o limite de 60 por minuto (429), os campos exatos do
+    contrato (`versao` 1, `evento_id` uuid, `tipo`, `ocorrido_em`, `ref_externa`, `pessoa.telefone_hmac` e `dados.motivo`
+    `pare` ou `esquecer`; faltando, a mais ou fora do formato, 400 com o nome do campo), o tipo (`pessoa.saiu`; outro,
+    403) e o repetido (o mesmo `evento_id` com o mesmo conteúdo, 200 com `duplicado`; com outro, 409); o resto, 202;
+  - a pessoa é achada pelo código que a RXSync mandou à Maria (o `CLI-NNN` do cadastro, o número do mini teste ou do
+    pedido de demonstração, o `CHAT-NNN`); o código e o SHA-256 do telefone dela entram na `maria_bloqueados`, para
+    sempre, e o que ainda ia à Maria sobre ela sai da fila; o gatilho `maria_saida_bloqueado` não deixa entrar aviso novo
+    dela, de nenhum tipo (os de hoje e os do PR 17); o cadastro não é apagado; o código desconhecido recebe 202 e nada
+    muda;
+  - o `telefone_hmac` não serve para achar a pessoa (é feito com a chave da Maria, que a RXSync não tem) e não é
+    guardado; o telefone também não: só o SHA-256 dele;
+  - nasce desligado: sem o SHA-256 da chave, tudo recebe 503 (a Maria tenta de novo depois); o Jean liga rodando
+    `SELECT rx_maria_saida_chave_nova();` no terminal do Postgres, que guarda só o SHA-256 e devolve a chave uma vez,
+    para ele colar na credencial do n8n da Maria; para desligar, apaga a linha `maria_saida_chave_sha256`;
+  - o 46 não guarda execuções; os avisos recebidos (só o `evento_id`, o SHA-256 do conteúdo, o código e o motivo) saem em
+    90 dias.
+- **Por quê:** o "pare" é para sempre e não pode depender de a Maria lembrar sozinha; o bloqueio pelo telefone cobre a
+  mesma pessoa que volta por outra entrada (o pedido de demonstração e depois o cadastro). O chat do site não perde a
+  pessoa: com o aviso fora da fila, o pedido vai à equipe (a regra do `sql/125`).
+- **Descartado:** apagar o cadastro (a Política diz que fica); guardar o HMAC (o contrato diz para nunca guardar junto
+  do telefone, e ele não serve à RXSync); responder 404 desligado (o 503 diz o mesmo à Maria e não parece rota errada).
+- **Situação:** vigente (desligado até o Jean gerar a chave).
+- **Código antigo:** —
+- **Origem:** o pedido do Jean de 05/12/2026, trazido pelo orquestrador (o item 3).
+- **Mapa:** [`site.md`](mapa/site.md), [`banco.md`](mapa/banco.md), [`funcionalidades.md`](mapa/funcionalidades.md),
+  [`camadas.md`](mapa/camadas.md).
