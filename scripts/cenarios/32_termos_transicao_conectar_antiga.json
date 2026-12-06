@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 32 (DEC-150, DEC-290): enquanto alguma clínica com conta ainda não está na versão mais nova (a transição dos 30 dias do aviso), conectar o Asaas com a v6 marcada (página antiga) passa e grava o aceite da v6. (antes: psql -f scripts/cenarios/10_pagamento_dados.sql -f scripts/cenarios/32_asaas_dados.sql)",
+  "_sobre": "Workflow 32 (DEC-150, DEC-290): a clínica aceitou a v11 e ainda não recebeu o aviso da v12: conectar o Asaas com a v11 marcada (página antiga) passa e grava o aceite da v11 (a regra da clínica, rx_termos_vigente_clinica). (antes: psql -f scripts/cenarios/10_pagamento_dados.sql -f scripts/cenarios/32_asaas_dados.sql -c \"UPDATE cadastro SET versao_termos = '2026-12-v11' WHERE cliente_id = 'pag-ess'\")",
   "_sessao": "pag-ess",
   "inicio": "Webhook (painel)",
   "itens": [
@@ -9,7 +9,7 @@
         "dados": {
           "chave": "$aact_hmlg_SOMENTEFORMATODECENARIOyyyyyyyy",
           "aceite_termos": true,
-          "versao_termos": "2026-10-v6"
+          "versao_termos": "2026-12-v11"
         }
       },
       "headers": {
@@ -28,7 +28,7 @@
           "dados": {
             "chave": "$aact_hmlg_SOMENTEFORMATODECENARIOyyyyyyyy",
             "aceite_termos": true,
-            "versao_termos": "2026-10-v6"
+            "versao_termos": "2026-12-v11"
           }
         },
         "headers": {
@@ -44,7 +44,7 @@
     "Asaas conectado à conta Consultório Teste",
     "GET https://api-sandbox.asaas.com/v3/myAccount/commercialInfo/",
     "POST https://api-sandbox.asaas.com/v3/webhooks",
-    "\"ambiente\":\"sandbox\",\"conta_nome\":\"Consultório Teste\",\"webhook_id\":\"wh_novo\",\"hash\":64,\"aceite\":\"2026-10-v6\",\"ip\":\"200.100.50.25\""
+    "\"ambiente\":\"sandbox\",\"conta_nome\":\"Consultório Teste\",\"webhook_id\":\"wh_novo\",\"hash\":64,\"aceite\":\"2026-12-v11\",\"ip\":\"200.100.50.25\""
   ],
   "_nao_espera": [
     "$aact_",

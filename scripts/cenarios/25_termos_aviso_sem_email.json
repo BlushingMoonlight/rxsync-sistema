@@ -1,0 +1,34 @@
+{
+  "_sobre": "Workflow 25 (DEC-290, sql/142): a clínica com conta sem e-mail válido no cadastro. A rx_termos_avisos_reservar devolve só o aviso à equipe (uma vez por versão), com o código da clínica e o motivo, sem dado pessoal. Esperado: nada vai ao Resend; o Jean recebe o \"Notificar (aviso dos Termos)\". Clínica inventada.",
+  "inicio": "Tem aviso dos Termos?",
+  "itens": [
+    {
+      "cliente_id": "CLI-TSC-X",
+      "versao": "2099-01-v99",
+      "para": "",
+      "assunto": "",
+      "html": "",
+      "vale_em": "",
+      "tentativa": 0,
+      "aviso_equipe": "A clínica CLI-TSC-X não tem e-mail válido no cadastro: o aviso de 30 dias dos Termos 2099-01-v99 não saiu. Ela segue na versão anterior; corrigido o e-mail, o aviso sai na rodada seguinte."
+    }
+  ],
+  "mostrar_corpo_http": true,
+  "simular": {
+    "Notificar (aviso dos Termos)": [
+      {
+        "ok": true
+      }
+    ]
+  },
+  "_espera": [
+    "Tem aviso dos Termos? [saída 1]",
+    "Tem falha a avisar? [saída 0]",
+    "POST https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io/webhook/notificar",
+    "não tem e-mail válido no cadastro"
+  ],
+  "_nao_espera": [
+    "api.resend.com",
+    "@"
+  ]
+}

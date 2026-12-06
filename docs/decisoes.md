@@ -7973,7 +7973,8 @@ pergunta repetida; a retomada sai do 10**
 - **Contexto:** desde a DEC-150, cada versão nova dos Termos tinha uma chave na Central (`termos_v7` a `termos_v12`): o
   Jean mandava à mão o e-mail de 30 dias às clínicas e, no mesmo dia, ligava a chave (nível 3, digitando o nome); os 30
   dias contavam da chave, igual para todas. Seis chaves, seis funções, seis gatilhos e um toque do Jean que, se
-  esquecido, deixava todas as clínicas na versão anterior. Decisão do Jean de 06/12/2026.
+  esquecido, deixava todas as clínicas na versão anterior. Decisão do Jean de 06/12/2026; os ajustes da revisão
+  independente entraram no mesmo PR.
 - **Decisão:**
   - **saem da Central as chaves dos Termos**, da `termos_v7` à `termos_v12`, com as telas e as ações delas: as linhas da
     `central_config` (são configuração, não dado de cliente, e por isso podem sair), os gatilhos e as funções que
@@ -7984,61 +7985,97 @@ pergunta repetida; a retomada sai do 10**
     `termos_v7` que fica dentro da `rx_central` (`sql/111`) não roda mais (ele só vale para a linha que saiu) e não foi
     copiado só por isso;
   - **nada se apaga dos registros:** os aceites (`aceites_documentos`, `cadastro.versao_termos`) e as datas de troca já
-    guardadas em `estado_workflows` (`termos`, `v7_ligada_em` a `v12_ligada_em`) ficam como estão, só como registro;
-    nenhuma função as lê mais;
+    guardadas em `estado_workflows` (`termos`, `v7_ligada_em` a `v12_ligada_em`) ficam como estão, como registro;
+  - **as datas de troca já gravadas viram avisos:** se a chave `termos_v11` ou `termos_v12` chegou a ser ligada (a
+    `v11_ligada_em` ou a `v12_ligada_em` existe), o Jean mandou o e-mail naquele dia (DEC-276, DEC-286). O `sql/142`
+    grava, para cada clínica com conta e e-mail que ainda não aceitou aquela versão, um aviso manual em
+    `termos_avisos` (`enviado_em` na data gravada, `vale_em` na data mais 30, sem id do Resend); quem já tem aviso fica
+    como está;
   - **a versão passa a valer sozinha** (`sql/142`): a tabela `termos_versoes` guarda cada versão com a data de publicação
-    escrita no próprio documento ("Publicada em") e o que muda, para o e-mail; a versão nova entra ali num SQL do PR
-    dela, com a mesma data do documento, e é isso que a publica. A versão atual é a de data de publicação mais nova até
-    hoje. **Quem contrata depois da publicação** aceita a atual na hora (as anteriores são recusadas no contrato novo,
-    e a página antiga pede para recarregar), como já era; **quem já é cliente** passa à atual 30 dias depois do aviso
-    mandado àquela clínica (`termos_avisos.vale_em`, o dia do envio mais 30, o mesmo escrito no e-mail), com o aceite
-    tácito no primeiro uso do painel desse dia em diante (cláusula 20.4); **o aceite antecipado** pela faixa "Termos
-    atualizados" do painel continua, e a faixa aparece desde a publicação (sem data até o aviso sair; depois, com a data
-    do aviso daquela clínica). A `rx_termos_vigente` foi reescrita sem chave, no mesmo formato de resposta (quem chama:
-    o 20, o 29, o 32, a `rx_painel` e a `rx_conta_pedir`); a regra de cada clínica é a `rx_termos_vigente_clinica`,
-    que a `rx_painel_termos` (a faixa e o tácito) passa a usar. A cadeia antiga (`rx_termos_vigente_v7` a
+    escrita no próprio documento ("Publicada em") e o que muda, para o e-mail (a v10, a v11 e a v12 com a lista do topo
+    dos Termos v12, "O que mudou"); a versão nova entra ali num SQL do PR dela, com a mesma data do documento, e é isso
+    que a publica. A versão atual é a de data de publicação mais nova até hoje. **Quem contrata depois da publicação**
+    aceita a atual na hora (as anteriores são recusadas no contrato novo, e a página antiga pede para recarregar), como
+    já era; **quem já é cliente** passa à atual depois do `vale_em` do aviso mandado àquela clínica (o dia do envio
+    mais 30, a data escrita no e-mail): **a partir do dia seguinte**, coerente com o e-mail ("continuar usando depois de
+    [DATA]") e com a recusa sem custo "até essa data" (cláusulas 20.3 e 20.4), com o aceite tácito no primeiro uso do
+    painel desse dia em diante; **o aceite antecipado** pela faixa "Termos atualizados" do painel continua, e a faixa
+    aparece desde a publicação: sem aviso ainda, ela diz que a versão nova está disponível para aceite, sem prometer
+    data; com o aviso, a data dele;
+  - **a regra de cada clínica** é a `rx_termos_vigente_clinica`: a faixa e o tácito (`rx_painel_termos`), a senha nova
+    do painel (a `rx_painel`, workflow 29, recriada no `sql/142` só com essa troca) e o conectar do Asaas (workflow 32,
+    "Ler clínica (painel)") usam as versões que ela aceita: a que a clínica aceitou por último e as mais novas, durante
+    os 30 dias dela (a página antiga aberta ainda passa); depois, ou numa conta sem aceite nenhum (contrato novo), só a
+    atual. A `rx_termos_vigente` foi reescrita sem chave, no mesmo formato de resposta; ela é a regra do contrato novo
+    (o 20 e a `rx_conta_pedir`), e o `aceitas` dela é só a atual. A cadeia antiga (`rx_termos_vigente_v7` a
     `rx_termos_vigente_v11`) saiu;
   - **o e-mail de 30 dias passa a ser automático:** o workflow 25, que já roda de hora em hora e já manda e-mails às
     clínicas pelo Resend, ganha o aviso dos Termos (nenhum workflow novo): das 8h às 20h, a partir do dia da publicação
     (o Merge), até 40 clínicas por rodada recebem o e-mail com a data calculada para cada uma (o dia do envio mais 30);
     o que passar de 40 vai na rodada seguinte. O texto é o do e-mail da v12 que o Jean aprovou, com a lista do que muda
-    vinda da `termos_versoes` e, para quem está numa versão anterior a uma versão do meio, as mudanças dela. Um aviso
-    por clínica e por versão (`termos_avisos`, linha única, com uma reserva de 30 minutos para duas rodadas nunca
-    mandarem o mesmo); **o envio que falha não conta**: a clínica segue na versão anterior, a tentativa e o motivo
-    ficam gravados, o 25 tenta de novo na rodada seguinte e, na terceira falha, avisa a equipe;
+    vinda da `termos_versoes` e, para quem está numa versão anterior a uma versão do meio, as mudanças dela;
+  - **um aviso por clínica e por versão, mesmo com duas rodadas ao mesmo tempo:** a linha única de `termos_avisos`; a
+    reserva de 30 minutos, que só muda a linha ainda sem envio e livre há 30 minutos e só devolve a linha que de fato
+    mudou; e a trava de transação (`pg_try_advisory_xact_lock`) no começo da `rx_termos_avisos_reservar`: a segunda
+    rodada ao mesmo tempo sai vazia. No Resend, o envio leva o cabeçalho `Idempotency-Key:
+    termos-<versão>-<clínica>-<tentativa>`: se o 25 cair depois do envio e antes de gravar, a rodada seguinte repete a
+    mesma chave e o Resend não manda de novo; depois de uma falha de verdade, a tentativa muda e o reenvio sai;
+  - **o envio que falha não conta:** a clínica segue na versão anterior, a tentativa e o motivo ficam gravados, o 25
+    tenta de novo na rodada seguinte e, na terceira falha, avisa o Jean ("Notificar (aviso dos Termos)");
+  - **a clínica com conta sem e-mail válido** não recebe o aviso: o 25 avisa o Jean uma vez por versão, só com o código
+    da clínica e o motivo (sem dado pessoal); ela segue na versão anterior e, corrigido o e-mail, o aviso sai na rodada
+    seguinte;
   - **o registro de cada envio** (`termos_avisos`): a clínica, o e-mail para onde foi, a versão, a versão que ela tinha
     aceitado, quando o Resend aceitou o envio, o id do envio no Resend e o dia em que a versão passa a valer. É a prova
-    da cláusula 20 dos Termos; fica pelo prazo do registro do aceite ("Cadastro, contratação, aceite e cobrança" da
-    Política);
-  - **clínica com conta**, para o aviso: o cadastro com e-mail válido e com uma versão dos Termos aceita
-    (`aceites_documentos` ou `cadastro.versao_termos`), sem "Dados apagados", "Excluir agora" nem "Cancelado", e que
-    ainda não aceitou a versão atual. O teste e o "Teste encerrado" entram (já aceitaram e podem pagar); quem volta
+    da cláusula 20 dos Termos e fica pelo prazo do registro do aceite ("Cadastro, contratação, aceite e cobrança" da
+    Política). **O e-mail guardado segue o do cadastro:** no "Dados apagados" o e-mail do cadastro fica (é a prova do
+    contrato e do aceite), e o do aviso também; nos 5 anos, a `rx_cadastro_cinco_anos` (a rotina que apaga o e-mail do
+    cadastro, o 03) apaga também o do aviso, e o registro do envio fica sem ele. Assim a Política v30 continua
+    verdadeira;
+  - **clínica com conta**, para o aviso: uma versão dos Termos aceita (`aceites_documentos` ou
+    `cadastro.versao_termos`), fora das clínicas internas (`interna = SIM`) e numa situação de contrato: Ativo, Em
+    teste, Atrasado, Suspenso, Congelado, Teste encerrado, Aceite registrado, Pago, Aguardando dados e Em implantação
+    (Q-TSC-2). Ficam de fora "Dados apagados", "Excluir agora", "Cancelado" e qualquer situação fora da lista. Quem volta
     (reativada) entra na rodada seguinte;
-  - **os Termos v12:** a contagem começa no envio automático, depois do Merge deste PR. Se o Jean confirmar que mandou
-    o e-mail da v12 à mão em 06/12/2026 (Q-TSC-1), a `rx_termos_aviso_manual('2026-12-v12', '2026-12-06')` registra esse
-    dia como o aviso (origem "manual", sem id do Resend, valendo em 05/01/2027) das clínicas com conta ainda sem aviso;
-    ela fica pronta no `sql/142` e não é chamada;
-  - **a Política e os Termos não mudam:** a Política v30 não cita as chaves nem o e-mail à mão, e já diz que o e-mail
-    serve aos avisos de alterações importantes, pelo Resend; o topo dos Termos v12 ("30 dias depois da comunicação por
-    e-mail, na data informada nessa comunicação, ou antes, no aceite pelo painel") e a cláusula 20 (o aviso ao e-mail
-    cadastrado com 30 dias, o direito de recusa até a data e o aceite pela continuidade do uso) continuam verdadeiros,
-    agora com a data de cada clínica;
+  - **a publicação:** a Action "Publicar" aplica os SQL (o passo 2, pelo 00) antes de publicar os outros workflows (o
+    passo 3), e para se o SQL falhar; o 25 novo nunca roda antes do `sql/142`. Entre os dois passos, o 04 antigo ainda
+    tem os ramos das chaves (as funções deles já saíram): só uma ação da Central nessas chaves, nesses segundos, daria
+    erro, e as chaves já não aparecem;
+  - **os Termos v12:** a contagem começa no envio automático, depois do Merge deste PR, ou na data gravada pela chave
+    `termos_v12`, se ela chegou a ser ligada. O aviso mandado à mão fica pronto na `rx_termos_aviso_manual(versão, dia,
+    clínicas)`, que só grava para a lista de clínicas que de fato receberam o e-mail (Q-TSC-1); ela não é chamada no
+    `sql/142`;
+  - **a Política e os Termos não mudam:** a Política v30 não cita as chaves nem o e-mail à mão, já diz que o e-mail serve
+    aos avisos de alterações importantes, pelo Resend, e o e-mail guardado no aviso segue o prazo e a anonimização do
+    cadastro; o topo dos Termos v12 ("30 dias depois da comunicação por e-mail, na data informada nessa comunicação, ou
+    antes, no aceite pelo painel") e a cláusula 20 (o aviso ao e-mail cadastrado com 30 dias, o direito de recusa até a
+    data e o aceite pela continuidade do uso) continuam verdadeiros, agora com a data de cada clínica. A próxima versão
+    livre da Política é a v32 (a v31 está reservada à DEC-288);
   - **a Q-T12-1 da [DEC-286](#dec-286) (a Implantação Completa na conta nova) está respondida:** o Jean aprovou a
     sugestão em 06/12/2026; a 4.5 e a 4.11 dos Termos v12 ficam como foram publicadas.
 - **Por quê:** o aviso de 30 dias passa a sair sempre, no dia da publicação, com a prova de cada envio, sem depender de
   um toque do Jean; a data de cada clínica é a do e-mail que ela recebeu.
 - **Descartado:** um workflow novo só para o aviso (o 25 já faz a rotina e os e-mails às clínicas); uma data igual para
-  todas (a do primeiro envio), porque o e-mail que falhou não avisou ninguém; reescrever a `rx_central` só para tirar o
+  todas (a do primeiro envio), porque o e-mail que falhou não avisou ninguém; o `aceitas` geral para a senha e o Asaas
+  (uma clínica atrasada deixaria a página antiga passar para todas); a chave de idempotência sem a tentativa (o reenvio
+  depois de uma falha de verdade seria descartado pelo Resend por 24 horas); reescrever a `rx_central` só para tirar o
   ramo sem uso; mudar os Termos v12 já publicados.
 - **Questões abertas para o Jean:**
-  - Q-TSC-1 (os Termos v12 mandados à mão em 06/12/2026?): o e-mail da v12 era tarefa do Jean (DEC-286). Se ele já
-    mandou em 06/12, os 30 dias contam desse dia (05/01/2027) e as clínicas não devem receber o aviso automático de novo.
-    Sugestão: se mandou, o PR ganha, antes do Merge, a linha `SELECT rx_termos_aviso_manual('2026-12-v12',
-    '2026-12-06');` no fim do `sql/142` (assim a rotina não manda o segundo e-mail); se não mandou, nada muda e o 25
-    manda no dia do Merge.
+  - Q-TSC-1 (os Termos v12 mandados à mão em 06/12/2026?): o e-mail da v12 era tarefa do Jean (DEC-286). Se a chave
+    `termos_v12` foi ligada, o `sql/142` já converte a data dela em aviso. Se ele mandou o e-mail sem ligar a chave, os
+    30 dias contam do envio e essas clínicas não devem receber o aviso automático de novo. Sugestão: se mandou, o PR
+    ganha, antes do Merge, a linha `SELECT rx_termos_aviso_manual('2026-12-v12', '2026-12-06', ARRAY[...]);` no fim do
+    `sql/142`, com os códigos das clínicas que de fato receberam (o Jean confere no Resend); se não mandou, nada muda e o
+    25 manda no dia do Merge.
+  - Q-TSC-2 (quem recebe o aviso de 30 dias): sugestão, já aplicada no `sql/142`: as situações Ativo, Em teste,
+    Atrasado, Suspenso, Congelado, Teste encerrado e Aceite registrado (aceitaram uma versão anterior e o contrato vale
+    para elas), mais Pago, Aguardando dados e Em implantação (contratos em implantação); fora as clínicas internas,
+    "Dados apagados", "Excluir agora", "Cancelado" e qualquer situação fora da lista. Se o Jean quiser outra lista, um
+    SQL seguinte troca a `rx_termos_com_conta`.
 - **Situação:** vigente. Substitui em parte a DEC-237, a DEC-262, a DEC-276 e a DEC-286 (a chave e o e-mail à mão).
 - **Código antigo:** —
-- **Origem:** a decisão do Jean de 06/12/2026, trazida pelo orquestrador.
+- **Origem:** a decisão do Jean de 06/12/2026, trazida pelo orquestrador, e a revisão independente do PR.
 - **Mapa:** [`banco.md`](mapa/banco.md), [`central.md`](mapa/central.md), [`sistema.md`](mapa/sistema.md),
-  [`clientes.md`](mapa/clientes.md), [`painel.md`](mapa/painel.md), [`funcionalidades.md`](mapa/funcionalidades.md),
+  [`clientes.md`](mapa/clientes.md), [`painel.md`](mapa/painel.md), [`painel-novo.md`](mapa/painel-novo.md),
+  [`financeiro.md`](mapa/financeiro.md), [`funcionalidades.md`](mapa/funcionalidades.md),
   [`jornadas.md`](mapa/jornadas.md).

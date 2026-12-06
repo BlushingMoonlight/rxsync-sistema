@@ -8,7 +8,9 @@
       "para": "w@clinica-tsc.test",
       "assunto": "Os Termos de Uso da RXSync mudaram (versão 2099-01-v99)",
       "html": "<div style=\"font-family:Arial,Helvetica,sans-serif;max-width:600px\">aviso inventado</div>",
-      "vale_em": "2099-02-10"
+      "vale_em": "2099-02-10",
+      "tentativa": 3,
+      "aviso_equipe": ""
     }
   ],
   "mostrar_corpo_http": true,
