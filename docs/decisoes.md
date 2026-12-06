@@ -322,7 +322,7 @@ correspondente.
 | [DEC-283](#dec-283) | O pagar do cadastro progressivo (o CP-4, `sql/137`): a conta em teste sem plano escolhe o plano e passa os dados de quem paga em Conta › Plano e pagamento › "Escolher o plano"; o valor da tabela `precos`; a cobrança pelo mesmo pedido ao 30 do "pagar o teste"; o caminho de hoje igual | vigente | — |
 | [DEC-284](#dec-284) | As respostas do Jean de 06/12/2026: as Q-RN-1 a Q-RN-3 da assistente das clínicas (DEC-282) e as Q-CP4-1 a Q-CP4-5 do pagar (DEC-283) ficam com as sugestões | vigente | — |
 | [DEC-285](#dec-285) | O CP-3 do cadastro progressivo: o contratar só cria a conta (o D1 e o D2), o painel abre no primeiro acesso ("Sobre a clínica" e "Conectar o WhatsApp", `sql/138`), os links sem o plano e a Política v30 | vigente | — |
-| [DEC-286](#dec-286) | Os Termos v12 (a resposta do Jean à Q-CP3-10): o contratar novo como ele é (1.1 sem CPF nem CNPJ e com o aceite único, 1.3 o registro que o código guarda, 4.13 um teste por WhatsApp, o painel também só com um código no e-mail); a chave `termos_v12` (`sql/139`) e o e-mail de 30 dias às clínicas | vigente | — |
+| [DEC-286](#dec-286) | Os Termos v12 (a resposta do Jean à Q-CP3-10): o contratar novo como ele é (1.1 sem CPF nem CNPJ e com o aceite único, 1.3 o registro que o código guarda, 4.13 um teste por WhatsApp, o painel também só com um código no e-mail; o topo, 1.2, 1.6, 4.5, 4.9, 4.11 e 7.8 sem o contratar anterior); a chave `termos_v12` (`sql/139`) e o e-mail de 30 dias às clínicas | vigente | — |
 | [DEC-099](#dec-099) | Link de pagamento para a consulta marcada pela equipe, só quando ela pede | vigente | — |
 
 ## Códigos antigos
@@ -7790,26 +7790,16 @@ pergunta repetida; a retomada sai do 10**
   prova do que a pessoa viu.
 - **Descartado:** seguir gravando a v11 no contratar novo; escrever cláusula nova além do que o contratar novo exige; uma
   Política v31 só para o link.
-- **Questões abertas para o Jean** (outras partes da v12 que ainda falam do contratar anterior; o texto da v12 não as
-  muda, porque o Jean só decidiu os 4 pontos acima. Sugestão comum: entrar na própria v12 antes do Merge, enquanto ela
-  não foi mandada às clínicas, para não precisar de outro e-mail de 30 dias):
-  - Q-T12-1: o topo diz "Cliente", "Representante" e "Plano contratado" "a identificar no ato do aceite", e a página
-    preenche esses campos com os dados que o contratar antigo mandava no endereço; o contratar novo não manda nada.
-    Sugestão: "Cliente: o identificado no cadastro e no Painel de Configuração"; tirar "Plano contratado" do topo;
-  - Q-T12-2: a 1.2 diz que quem aceita obriga "a pessoa jurídica indicada no cadastro", e no aceite ainda não há CNPJ.
-    Sugestão: "a clínica ou a pessoa jurídica indicada no cadastro ou, depois, no Painel de Configuração";
-  - Q-T12-3: a 1.6 diz que o e-mail de confirmação traz o plano contratado e os valores; o e-mail da conta criada
-    (`rx_conta_confirmar`) traz o código da clínica, a versão aceita com o link e a data, sem plano (ele só é escolhido
-    depois). Sugestão: a 1.6 diz "a versão aceita, a data do aceite e o link permanente"; o plano e os valores, na
-    escolha do plano;
-  - Q-T12-4: a 4.11 diz "No ato do aceite, o Cliente poderá optar pelo Teste Gratuito" e fala do "plano escolhido no
-    cadastro" e da "modalidade e a forma de pagamento escolhidos no cadastro"; no contratar novo, toda conta nasce no
-    teste, sem plano, e o plano, o ciclo e a forma são escolhidos no painel depois do go-live
-    ([DEC-283](#dec-283), Q-CP4-2). Sugestão: "a conta criada pela página de contratação começa no Teste Gratuito" e "o
-    plano escolhido no Painel de Configuração";
-  - Q-T12-5: a 4.5 diz que a senha do painel "é criada pelo próprio Cliente", e a 7.8 fala só do sigilo da senha e do
-    "Esqueci a senha"; a conta criada pelo contratar entra sem senha, só pelo código no e-mail. Sugestão: a 7.8 passa a
-    pedir também o cuidado com o acesso ao e-mail da conta, por onde chega o código.
+  - **o que dependia do contratar anterior** (a mesma ordem do Jean, "descrever o contratar novo como ele é"; o Jean
+    aprova o texto no PR): o topo diz que o Cliente é o identificado no cadastro e, para a cobrança, no painel, que o
+    representante é quem aceita e que o plano é o escolhido no painel (saiu o trecho da página que preenchia esses
+    campos com os dados do endereço); a 1.2 obriga a clínica, o profissional ou a pessoa jurídica que contrata,
+    inclusive a indicada depois no painel; a 1.6 traz no e-mail a data do aceite e o link da versão, e o plano e os
+    valores ficam no painel e na cobrança; a 4.5 abre o painel pelo e-mail, com um código de uso único ou com a senha
+    que o Cliente criar; a 4.9 e a 4.11 dizem que a conta criada começa no Teste, que o plano, a modalidade e a forma
+    de pagamento são escolhidos no painel depois do go-live ([DEC-283](#dec-283), Q-CP4-2) e que, antes do fim do
+    Teste, a RXSync avisa que é preciso escolher o plano; a 7.8 pede também o sigilo do acesso ao e-mail, porque a
+    conta sem senha entra pelo código enviado a ele.
 - **Situação:** vigente.
 - **Código antigo:** —
 - **Origem:** a resposta do Jean à Q-CP3-10, de 06/12/2026, trazida pelo orquestrador.
