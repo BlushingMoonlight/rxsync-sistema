@@ -11,7 +11,11 @@ da seção 7, e a sessão que vai escrever o código depois.
 **Estado:** o Jean aprovou todas as sugestões em 05/12/2026 ([DEC-266](../decisoes.md#dec-266), seção 7); o código
 saiu pela seção 6: o `sql/125`, o workflow 45, o aviso do 44 e, no `rxsync`, a janela, a CSP e a Política v28 com o pedido
 do chat. A janela nasce na reserva: o `chat.iniciado` só entra na `maria_eventos` num SQL próprio, depois do teste com a
-marca `teste` (seção 2.6).
+marca `teste` (seção 2.6). Depois das 2 semanas com os dois, o Chatwoot saiu do site inteiro no passo 16
+([DEC-288](../decisoes.md#dec-288)): o widget, o "Abrir o chat da equipe", a CSP, os testes que o simulavam, o nó "Apagar
+chat do site" do 03 e, na Política v31, a conversa, o prazo e o cookie do chat do site; o `?suporte=1` abre a janela da
+Maria. A caixa "RXSync" do Chatwoot sai pela mão do Jean. As menções ao "chat da equipe" e às "2 semanas" abaixo são o
+registro do desenho do passo 15.
 
 **A prancheta:** `_pranchetas/chat-maria.html` no `rxsync`. A pasta começa com "_", então o GitHub Pages não a publica
 (o mesmo padrão da [prancheta do Reservio](reservio-telas.md)). As fotos são feitas pelo `scripts/prancheta_fotos.mjs`
@@ -27,12 +31,15 @@ navegador; os nomes, os números e as conversas são inventados.
 - O site grava primeiro e avisa a Maria pela fila `maria_saida` e pelo workflow 44 (DEC-260), com o tipo
   `chat.iniciado`. Ela responde no WhatsApp em poucos minutos e avisa o Jean.
 - **Sem a Maria** (desligada, ou a fila parada), a mesma janela vira a reserva: a dúvida vai à equipe, na Central.
-- **Nas 2 semanas com os dois** (passo 15), o Chatwoot continua a um toque, como "Abrir o chat da equipe", e no
-  `?suporte=1`; no passo 16 ele sai inteiro.
+- **Nas 2 semanas com os dois** (passo 15), o Chatwoot continuou a um toque, como "Abrir o chat da equipe", e no
+  `?suporte=1`; no passo 16 ele saiu inteiro (DEC-288).
 - **Sem cookie e sem nada no navegador**: a janela é código da RXSync, sem script de terceiro, e por isso cabe também
   no contratar, no onboarding e no conectar, onde hoje o chat abre numa aba nova.
 
-## 1. O que existe hoje
+## 1. O que existia antes (05/12/2026)
+
+Tudo o que é do Chatwoot nesta tabela saiu no passo 16 (DEC-288); a `teste.html` ficou, com o chat de teste da clínica.
+
 
 | O quê | Onde | O que faz |
 | --- | --- | --- |
@@ -127,11 +134,11 @@ flowchart TD
   C --> D[(grava e manda o chat.iniciado, com a dúvida Quero falar com uma pessoa)]
   D --> E[no WhatsApp: a Maria oferece a conversa com o Jean, por vídeo ou ligação, e marca o horário]
   D --> F[aviso ao Jean: quer falar com você, com a frase]
-  B -- "só nas 2 semanas com os dois" --> G[Prefere agora? Abrir o chat da equipe: o Chatwoot de hoje]
+  B -- "só nas 2 semanas com os dois; saiu no passo 16" --> G[Prefere agora? Abrir o chat da equipe: o Chatwoot]
 ```
 
-A pessoa nunca fica sem caminho: a Maria combina pelo WhatsApp um horário com o Jean; nas 2 semanas, o chat de
-hoje continua a um toque. Foto [C6](fotos/chat-maria/c6-390.png).
+A pessoa nunca fica sem caminho: a Maria combina pelo WhatsApp um horário com o Jean (ou, na reserva, a equipe
+responde pela Central); nas 2 semanas, o Chatwoot ficou a um toque, e saiu no passo 16 (DEC-288). Foto [C6](fotos/chat-maria/c6-390.png).
 
 ### 2.4 Sem internet e a Maria fora (a reserva)
 
@@ -173,15 +180,18 @@ flowchart LR
   D --> C{o Jean está satisfeito?}
   C -- não --> V[volta: o chat.iniciado sai da maria_eventos; a janela volta à reserva no mesmo minuto]
   C -- sim --> P16[passo 16: o Chatwoot sai do site inteiro, com o ok do Jean]
+  P16 --> J[saiu, DEC-288: o Jean apaga a caixa RXSync no Chatwoot, à mão; voltar à reserva continua sendo o SQL, sem o Chatwoot]
 ```
 
 - **Um botão só, nunca dois** (NN/g, guideline 1, seção 4): nas 2 semanas, o Chatwoot não tem botão próprio; fica no
   "Abrir o chat da equipe" da reserva e do pedido de uma pessoa, e no `?suporte=1` da `teste.html`.
 - **Voltar é um SQL**: tirar o `chat.iniciado` da `maria_eventos` põe a janela na reserva no mesmo minuto; o site não
   muda.
-- **No passo 16** saem o Chatwoot do `consentimento.js`, o CSS, a CSP, os testes que simulam o widget, o "Abrir o chat da
-  equipe", o nó "Apagar chat do site" do 03, a linha e o prazo da Política (v29) e o cookie dela; o `?suporte=1` passa a
-  abrir a janela da Maria; o "Fale com o suporte" da `teste.html` aponta para ela (Q-CM-6).
+- **No passo 16** ([DEC-288](../decisoes.md#dec-288)) saíram o Chatwoot do `consentimento.js` (o widget, o
+  `data-chat-fora` e o `rxChat.equipe`), a CSP da página inicial (o domínio e o estilo livre), os testes que simulavam o
+  widget, o "Abrir o chat da equipe", o nó "Apagar chat do site" do 03 e, na Política v31 (não na v29, que saiu antes
+  com outro assunto), a linha, o prazo e o cookie do chat do site; o `?suporte=1` abre a janela da Maria, e o "Fale com
+  o suporte" da `teste.html` chega nela por ele (Q-CM-6). O `verificar_site.mjs` acusa a volta do widget.
 
 ### 2.7 Os toques
 
@@ -191,7 +201,7 @@ flowchart LR
 | A dúvida enviada, com uma sugestão | 4: o botão, a sugestão, a caixa, "Receber a resposta no WhatsApp" (mais digitar o nome e o WhatsApp) | uma vez |
 | A dúvida enviada, escrita | 5: o botão, o campo, "Continuar", a caixa, "Receber a resposta no WhatsApp" (mais digitar) | uma vez |
 | O pedido de uma pessoa | 4, como a sugestão | raro |
-| O chat da equipe, nas 2 semanas | 3: o botão, "Quero falar com uma pessoa", "Abrir o chat da equipe" | raro |
+| O chat da equipe, nas 2 semanas (saiu no passo 16) | 3: o botão, "Quero falar com uma pessoa", "Abrir o chat da equipe" | raro |
 
 O nome e o WhatsApp vêm preenchidos pelo celular (`autocomplete="name"` e `"tel"`), o que tira a maior parte da
 digitação.
@@ -219,9 +229,9 @@ inteira (folha); do iPad em diante, é uma janela no canto, e a página continua
   pacientes da clínica, e a página inicial tem o mini teste "Teste a assistente agora", com um chat de exemplo. A janela
   da Maria precisa ser diferente dele no nome (a Maria, a dúvida sobre a RXSync) e no lugar (o canto, nunca no meio da
   página).
-- **"o chat da equipe"** para o Chatwoot nas 2 semanas.
+- **"o chat da equipe"** para o Chatwoot nas 2 semanas (o nome saiu com ele, DEC-288).
 - Nomes novos para o dicionário, no PR do código: **chat da Maria** (a janela), **pedido do chat** (o que a RXSync grava),
-  **chat da equipe** (o Chatwoot, só até o passo 16).
+  **chat da equipe** (o Chatwoot, só até o passo 16; saiu com a DEC-288).
 
 ### 3.3 Os textos de cada estado (UX writing)
 
@@ -240,9 +250,9 @@ da Maria, no jeito dela.
 | Caixa desmarcada | "A resposta só chega pelo WhatsApp. Marque a caixa para receber, ou veja as perguntas frequentes. Nada foi enviado." |
 | WhatsApp inválido | "Confira o WhatsApp: o DDD e o número, só com números." |
 | Enviado | "Enviado. Vou responder no seu WhatsApp terminado em 0000, em poucos minutos. Pode fechar esta janela." · "Fechar" · "Enviar outra dúvida" |
-| Pedir uma pessoa | "Claro. Eu combino com você pelo WhatsApp um horário para conversar com o Jean, da RXSync. Para onde eu mando?" · botão "Pedir o contato no WhatsApp" · nas 2 semanas: "Prefere agora? Abrir o chat da equipe" |
+| Pedir uma pessoa | "Claro. Eu combino com você pelo WhatsApp um horário para conversar com o Jean, da RXSync. Para onde eu mando?" · botão "Pedir o contato no WhatsApp" · nas 2 semanas (saiu no passo 16): "Prefere agora? Abrir o chat da equipe" |
 | Sem internet | "Não consegui enviar. Confira a internet e toque em "Tentar de novo". Sua dúvida e o seu contato continuam aqui." · "Tentar de novo" |
-| Reserva | "A Maria não está respondendo agora. Deixe sua dúvida e o seu WhatsApp: uma pessoa da RXSync responde, em horário comercial." · botão "Enviar para a equipe" · nas 2 semanas: "Prefere agora? Abrir o chat da equipe" |
+| Reserva | "A Maria não está respondendo agora. Deixe sua dúvida e o seu WhatsApp: uma pessoa da RXSync responde, em horário comercial." · botão "Enviar para a equipe" · nas 2 semanas (saiu no passo 16): "Prefere agora? Abrir o chat da equipe" |
 | Reserva, enviado | "Enviado. Uma pessoa da RXSync responde no seu WhatsApp terminado em 0000, em horário comercial." |
 | Limite (seção 6.2) | "Recebemos várias dúvidas deste WhatsApp agora há pouco. A Maria responde todas por lá." |
 
@@ -343,7 +353,7 @@ Um par de PRs (o `rxsync-sistema` primeiro, depois o `rxsync`), mais um no `mari
 - um arquivo novo `assets/chat-maria.js` (e o estilo em `assets/css/`), carregado pelo `consentimento.js` no lugar do
   widget; a janela, os estados da seção 3.3, o `role="log"`, o foco e o `inert`;
 - o `consentimento.js`: o botão abre a janela da Maria; o Chatwoot só pelo "Abrir o chat da equipe" e pelo `?suporte=1`,
-  até o passo 16; sai o `data-chat-fora` das páginas que passam a ter a janela dentro;
+  até o passo 16, quando saiu de vez com o `data-chat-fora` (DEC-288);
 - o "Pergunte no chat." das Dúvidas abre a janela;
 - a página e a campanha pelo `rxPagina()` de hoje (sem query; as UTMs da aba, como o cadastro da DEC-259);
 - Google Analytics, só depois do "Aceitar": `abrir_chat` (já existe) e `enviar_chat`, sem a dúvida, o nome nem o
@@ -364,7 +374,8 @@ Um par de PRs (o `rxsync-sistema` primeiro, depois o `rxsync`), mais um no `mari
 - o **44** passa a avisar a Central do `chat.iniciado` não entregue em 10 minutos (Vendas, com a dúvida), além da
   desistência de 7 dias de hoje;
 - a Central: os pedidos do chat em Avisos (Vendas), como o pedido de demonstração (o mesmo bloco, com "chat" na origem);
-- **no passo 16**, sai o nó "Apagar chat do site" do 03 (e a `chatwoot_token` deixa de ser lida por ele).
+- **no passo 16**, saiu o nó "Apagar chat do site" do 03 (DEC-288); a `chatwoot_token` continua lida pelo "Ler token do
+  Chatwoot", para os contatos antigos.
 
 ### 6.3 No SQL (`rxsync-sistema`)
 
@@ -385,8 +396,9 @@ Um par de PRs (o `rxsync-sistema` primeiro, depois o `rxsync`), mais um no `mari
   conversas com a Maria. O passo 15 acrescenta, numa **v28 a mais** (ou na mesma, se o passo 11 ainda não tiver entrado,
   Q-CM-4): o pedido do chat guardado pela RXSync (a dúvida até a Maria receber, a prova da caixa por 6 meses) e "se a
   assistente estiver fora, a dúvida vai à equipe da RXSync". A data e a versão no topo e o `lastmod` mudam juntos.
-- A **v29** (o passo 16) tira a linha "Conversa no chat do site", o prazo "Conversas do chat do site", o cookie do
-  Chatwoot e "o do chat do site" da linha do sslip.io; os Termos tiram o endereço do chat da lista (seção 11.2 do plano).
+- A **v31** (o passo 16, DEC-288; a numeração andou, e a v29 foi outra) tirou a linha "Conversa no chat do site", o
+  prazo "Conversas do chat do site", o cookie do chat do site (o item fala só do chat de teste da clínica) e "o do chat
+  do site" da linha do sslip.io; os Termos v12 já não citavam o endereço do chat.
 
 ### 6.5 Na CSP (`scripts/csp.mjs` do `rxsync`)
 
@@ -394,8 +406,8 @@ Um par de PRs (o `rxsync-sistema` primeiro, depois o `rxsync`), mais um no `mari
   de arquivo (sem `style-src` livre);
 - as páginas que hoje não carregam o chat (o contratar, o onboarding, o conectar) ganham o `assets/chat-maria.js` no
   `script-src 'self'`, que já têm;
-- **no passo 16**, sai o `CHAT_DENTRO` (o domínio do Chatwoot e os estilos livres) da página inicial; a `teste.html`
-  continua com ele, porque é o chat da clínica.
+- **no passo 16**, saiu o `CHAT_DENTRO` (o domínio do Chatwoot e os estilos livres) da página inicial (DEC-288); a
+  `teste.html` continua com ele (hoje `CHATWOOT_TESTE`), porque é o chat da clínica.
 
 ### 6.6 No lado da Maria (`marialuisa-sistema`)
 

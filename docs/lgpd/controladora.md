@@ -84,17 +84,14 @@ Fornecedores comuns a várias operações:
 - **Fora do Brasil:** sim (OpenAI).
 - **Medidas:** limites de 3 testes por WhatsApp, 8 por IP e 300 por dia (DEC-042); o IP é guardado só como código.
 
-## C5. Chat do site
+## C5. ~~Chat do site no Chatwoot~~ (saiu, DEC-288)
 
-- **Titulares:** visitantes que usam o chat.
-- **Dados:** mensagens e o que a pessoa informar; identificador do navegador para manter a conversa.
-- **Finalidade:** atender dúvidas sobre a RXSync.
-- **Base legal (Política diz):** art. 7º, V.
-- **Onde fica:** Chatwoot (`rxsync-chatwoot-7680ea-187-127-49-110.sslip.io`, Fase 4).
-- **Prazo:** Política: até 180 dias da última mensagem. Código: o 03 apaga as conversas da caixa do site nesse prazo (DEC-134, N-12).
-- **Compartilhamento:** nenhum além da hospedagem.
-- **Fora do Brasil:** não (se o Chatwoot estiver em São Paulo, a conferir).
-- **Medidas:** o `websiteToken` é de widget, público de propósito (#7, item 29).
+O tratamento acabou com o passo 16 do plano da Maria (DEC-288): o widget do Chatwoot saiu do site, o 03 deixou de
+apagar as conversas da caixa do site (o nó "Apagar chat do site" saiu) e a Política v31 deixou de descrever a conversa,
+o prazo dela e o cookie dela. A caixa "RXSync" do Chatwoot, com as conversas que sobraram, sai pela mão do Jean; os
+contatos dela que ficarem sem conversa entram na rotina dos contatos antigos do 03 (N-33, DEC-149). O chat do site é o
+da Maria (o pedido do chat, `chat_pedidos`, DEC-266). O Chatwoot fica só na `teste.html`, o chat de teste da própria
+clínica, que é dado da clínica (seção 4 da Política). O número C5 não é reaproveitado.
 
 ## C6. Contratação e teste grátis
 

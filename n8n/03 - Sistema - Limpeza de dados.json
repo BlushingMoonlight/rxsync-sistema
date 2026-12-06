@@ -99,7 +99,7 @@
         -300
       ],
       "parameters": {
-        "content": "## Limpeza de dados\nTodo dia às 3h13 (Brasília).\n\n**Pré-consulta (Lote 4):** 90 dias depois do início da consulta, apaga as respostas guardadas (`respostas_preconsulta`) e o trecho \"Pré-consulta: …\" do fim do briefing. Todas as clínicas. Prazo citado na `privacidade.html` (seção 8).\n\n**API (Lote 5):** apaga o registro de uso da API (`api_uso`) com mais de 90 dias.\n\n**Avisos (Lote 6):** apaga o registro de avisos de retorno e convites (`relacionamento_envios`) com mais de 400 dias.\n\nSe uma etapa falhar, as outras seguem e o \"Notificar (limpeza falhou)\" avisa em Alertas, com o erro (desde o PR 1 de 22/10/2026, S-03).\n\n**Cadastro (sql/065, DEC-168):** 5 anos depois do fim do contrato ou do teste, saem os dados pessoais do `cadastro`; ficam o código, as datas, o plano e o aceite.\n\n**Prazos do sql/059 (DEC-134):** pedidos de exclusão do titular (5 anos depois do fim do contrato), equipe do painel removida (30 dias), convite vencido (7 dias depois de vencer), pedidos de reenviar o link (2 dias) e o chat do site no Chatwoot (180 dias depois da última mensagem).\n- Fila de avisos de eventos (workflow 27): 30 dias. Avisos do receptor de teste: 7 dias.\n- Pedidos de envio de mensagens pela API (workflow 28): 90 dias.\n\n**Central RXSync (sql/027):** registro de acessos 12 meses; avisos e falhas 90 dias; pedidos de demonstração 180 dias (Política v9, seção 8); indicadores 25 meses.\n\n**Entrada do painel (sql/042, DEC-097):** registro 12 meses; códigos vencidos; sessões e aparelhos lembrados 30 dias depois do fim; as pessoas (e-mail e senha) das clínicas com os dados apagados.",
+        "content": "## Limpeza de dados\nTodo dia às 3h13 (Brasília).\n\n**Pré-consulta (Lote 4):** 90 dias depois do início da consulta, apaga as respostas guardadas (`respostas_preconsulta`) e o trecho \"Pré-consulta: …\" do fim do briefing. Todas as clínicas. Prazo citado na `privacidade.html` (seção 8).\n\n**API (Lote 5):** apaga o registro de uso da API (`api_uso`) com mais de 90 dias.\n\n**Avisos (Lote 6):** apaga o registro de avisos de retorno e convites (`relacionamento_envios`) com mais de 400 dias.\n\nSe uma etapa falhar, as outras seguem e o \"Notificar (limpeza falhou)\" avisa em Alertas, com o erro (desde o PR 1 de 22/10/2026, S-03).\n\n**Cadastro (sql/065, DEC-168):** 5 anos depois do fim do contrato ou do teste, saem os dados pessoais do `cadastro`; ficam o código, as datas, o plano e o aceite.\n\n**Prazos do sql/059 (DEC-134):** pedidos de exclusão do titular (5 anos depois do fim do contrato), equipe do painel removida (30 dias), convite vencido (7 dias depois de vencer) e pedidos de reenviar o link (2 dias). O chat do site no Chatwoot saiu no passo 16 do plano da Maria (DEC-288): o 03 não apaga mais as conversas da caixa do site.\n- Fila de avisos de eventos (workflow 27): 30 dias. Avisos do receptor de teste: 7 dias.\n- Pedidos de envio de mensagens pela API (workflow 28): 90 dias.\n\n**Central RXSync (sql/027):** registro de acessos 12 meses; avisos e falhas 90 dias; pedidos de demonstração 180 dias (Política v9, seção 8); indicadores 25 meses.\n\n**Entrada do painel (sql/042, DEC-097):** registro 12 meses; códigos vencidos; sessões e aparelhos lembrados 30 dias depois do fim; as pessoas (e-mail e senha) das clínicas com os dados apagados.",
         "height": 260,
         "width": 420
       }
@@ -236,20 +236,6 @@
           "id": "y4Xsufqpm5xfLr96",
           "name": "Postgres RXSync"
         }
-      }
-    },
-    {
-      "id": "aa2a0639-114e-4719-9fc9-fb9067ee2f27",
-      "name": "Apagar chat do site",
-      "type": "n8n-nodes-base.code",
-      "typeVersion": 2,
-      "onError": "continueErrorOutput",
-      "position": [
-        660,
-        1180
-      ],
-      "parameters": {
-        "jsCode": "// Chat do site (N-12, DEC-134): as conversas da caixa do site no Chatwoot da RXSync (o widget das páginas do site) são\n// apagadas 180 dias depois da última mensagem, como diz a Política (seção 8). Só a caixa do site: ela é achada pelo\n// código público do widget (o mesmo de assets/consentimento.js do site); as caixas das clínicas nunca entram aqui.\n// Até 500 conversas por dia (20 vezes as 25 mais antigas). Falhou: o erro vai para \"Notificar (limpeza falhou)\".\nconst SITE = 'umo8eLwQSe9QsAzdQAMKAQVu';\nconst token = String(($input.first().json || {}).valor || '');\nif (!token) throw new Error('Chat do site: o chatwoot_token não está em config_segredos.');\nconst base = 'https://rxsync-chatwoot-7680ea-187-127-49-110.sslip.io/api/v1/accounts/1';\nconst pedir = (method, url) => this.helpers.httpRequest({ method, url, headers: { api_access_token: token }, json: true,\n  returnFullResponse: true, ignoreHttpStatusErrors: true, timeout: 20000 });\nconst ib = await pedir('GET', base + '/inboxes');\nconst lista = Array.isArray((ib.body || {}).payload) ? ib.body.payload : [];\nconst caixa = lista.find(i => i && i.website_token === SITE);\nif (!caixa) throw new Error('Chat do site: a caixa do site não foi achada no Chatwoot (HTTP ' + ib.statusCode + ').');\nconst limite = Math.floor(Date.now() / 1000) - 180 * 86400;\nlet apagadas = 0, falhas = 0;\nfor (let volta = 0; volta < 20; volta++) {\n  const r = await pedir('GET', `${base}/conversations?inbox_id=${caixa.id}&status=all&sort_by=last_activity_at_asc&page=1`);\n  if (r.statusCode !== 200) throw new Error('Chat do site: o Chatwoot não listou as conversas (HTTP ' + r.statusCode + ').');\n  const conv = (((r.body || {}).data || {}).payload) || [];\n  const velhas = conv.filter(c => Number(c.last_activity_at || 0) > 0 && Number(c.last_activity_at) < limite);\n  for (const c of velhas) {\n    const x = await pedir('DELETE', `${base}/conversations/${c.id}`);\n    if (x.statusCode >= 200 && x.statusCode < 300) apagadas++; else falhas++;\n  }\n  if (!velhas.length || falhas || velhas.length < conv.length) break;   // ordenadas da mais antiga: o resto é mais novo\n}\nif (falhas) throw new Error(`Chat do site: ${falhas} conversa(s) com mais de 180 dias não foram apagadas (${apagadas} foram).`);\nreturn [{ json: { chat_do_site_apagadas: apagadas } }];"
       }
     },
     {
@@ -521,11 +507,6 @@
       "main": [
         [
           {
-            "node": "Apagar chat do site",
-            "type": "main",
-            "index": 0
-          },
-          {
             "node": "Contatos antigos: estado",
             "type": "main",
             "index": 0
@@ -625,18 +606,6 @@
       ]
     },
     "Apagar prazos do sistema": {
-      "main": [
-        [],
-        [
-          {
-            "node": "Notificar (limpeza falhou)",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Apagar chat do site": {
       "main": [
         [],
         [

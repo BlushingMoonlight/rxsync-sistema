@@ -639,13 +639,19 @@ Cada ponto leva o rótulo dele: [anotação], [risco aceito, DEC-NNN] ou [pendê
 
 ### O contratar e o primeiro acesso (sql/138, DEC-285)
 
-- Novas: a `rx_politica_vigente` (a versão da Política que o contratar manda e as aceitas, hoje a v29 e a v30) e a
+- Novas: a `rx_politica_vigente` (a versão da Política que o contratar manda e as aceitas; no 138, a v29 e a v30; desde o
+  `sql/140`, DEC-288, a v30 e a v31) e a
   `rx_painel_primeiro` (o passo do primeiro acesso: `clinica`, `whatsapp` ou vazio, só para a conta criada pelo
   contratar e antes do go-live).
 - Refeitas: a `rx_conta_pedir` (a partir do 136, a Política pela `rx_politica_vigente`) e a `rx_painel_termos` (a
   partir do 105, o `primeiro_acesso` em toda resposta do `termos_estado`) e a `rx_limpeza_prazos` (a partir do 125, a
   `rx_conta_limpar` todo dia pelo 03: o pedido do código sai 90 dias depois de criado, mesmo sem pedidos novos). Quem
-  for mexer nelas parte do 138 (na `rx_conta_pedir`, do 139).
+  for mexer nelas parte do 138 (na `rx_conta_pedir`, do 139; na `rx_politica_vigente`, do 140).
+
+### A Política v31 (sql/140, DEC-288)
+
+- Refeita: a `rx_politica_vigente` (a vigente é a v31, sem o chat do site no Chatwoot; a v30 continua aceita). Quem for
+  mexer nela parte do 140.
 
 ### Os avisos das clínicas à Maria (sql/135, DEC-279)
 
@@ -741,6 +747,7 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-261](../decisoes.md#dec-261) · A `rx_maria_evento` de novo (`sql/123`): o lead novo entra na `maria_saida` sempre que a chave da Maria existir
 - [DEC-276](../decisoes.md#dec-276) · `sql/132`: a chave `termos_v11`, a `rx_termos_vigente` com a v11, a `rx_termos_vigente_v10`, a `rx_termos_v11_data` e a `rx_central_termos_v11`
 - [DEC-289](../decisoes.md#dec-289) · `sql/141`: saiu a `rx_retomada_reservar`, sem uso desde a DEC-282; a tabela das tabelas com as 82 de hoje
+- [DEC-288](../decisoes.md#dec-288) · `sql/140`: a `rx_politica_vigente` com a v31 (a v30 aceita)
 - [DEC-286](../decisoes.md#dec-286) · `sql/139`: a chave `termos_v12`, a `rx_termos_vigente` com a v12, a `rx_termos_vigente_v11`, a `rx_termos_v12_data` e a `rx_central_termos_v12`; as colunas `nome`, `email` e `whatsapp` da `aceites_documentos` e a `rx_conta_pedir` e a `rx_conta_confirmar` com os dados do pedido daquele código (a cláusula 1.3)
 - [DEC-262](../decisoes.md#dec-262) · A chave `termos_v10` não é ligada sozinha: os Termos v10, v11 e v12 saem numa versão só, no passo 17
 - [DEC-260](../decisoes.md#dec-260) · A fila `maria_saida`, os gatilhos `rx_maria_*` no `cadastro`, no `mini_teste` e no `pedidos_demonstracao` e a chave `maria_eventos` (`sql/122`)

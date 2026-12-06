@@ -60,12 +60,12 @@ Peso = o que acontece se quebrar.
 - **Site:** `index.html`, `contratar.html`, `teste.html`, `assistente-whatsapp-clinica/`, `404.html`, `privacidade.html`,
   `termos/2026-10-v1` a `v7`, `2026-11-v8`, `2026-11-v9`, `2026-12-v10`, `2026-12-v11` e `2026-12-v12`, `guias/` (a página Guias, o molde `guias/_fonte/molde.html` e os 6 guias
   publicados), o arquivo do Search Console `google2b7c7f402d3f3d85.html` e `assets/consentimento.js` (aviso de cookies,
-  Consent Mode, chegada pelo anúncio, chat sob demanda).
+  Consent Mode, chegada pelo anúncio, o chat da Maria sob demanda).
 - **Workflows:** 20 (Cadastro), 40 (Mini teste), 41 (E-mail e formulário).
 - **Banco:** `cadastro` (dono; quase todos usam), `mini_teste`, `avisos_internos_dia`, `pedidos_demonstracao`; funções
   `rx_cadastro_novo`, `rx_mini_teste_*`, `rx_termos_vigente`, `rx_resend_assinatura`.
 - **Integrações:** OpenAI (mini teste), Resend (e-mail recebido), BrasilAPI (CEP e CNPJ), Google Analytics, Chatwoot
-  (chat do site), Asaas (pelo P11, no pagamento).
+  (só o chat de teste da clínica, na `teste.html`; o chat do site saiu, DEC-288), Asaas (pelo P11, no pagamento).
 
 **Fronteiras:** entrega o cadastro ao P02 (onboarding) e ao P11 (cobrança, workflow 30); o formulário de demonstração
 vai à Central (P13, Crescimento); os preços vêm do P11

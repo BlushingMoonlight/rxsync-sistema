@@ -21,7 +21,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-290**; a DEC-288 é do PR que tira o Chatwoot do site),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-290**),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -101,7 +101,7 @@ correspondente.
 | [DEC-120](#dec-120) | Asaas da RXSync: ciclo mantido depois da cobrança, cancelamento conferido, atraso por clínica, aviso respondido depois de gravar | vigente | #154 |
 | [DEC-121](#dec-121) | A clínica que volta recomeça limpa; o contratado que para antes do go-live tem destino | vigente | #159, #73 |
 | [DEC-129](#dec-129) | Telegram em HTML com o texto escapado em todos os bots (01, 02 e 04); o 02 não guarda as execuções que dão certo | vigente (a parte do Telegram saiu na DEC-184; o 02 continua sem guardar as execuções que dão certo) | #179, #98 (parte) |
-| [DEC-134](#dec-134) | Dados pessoais fora do Telegram e os prazos que faltavam (limpezas que avisam, equipe, exclusões, chat do site, demo e execuções do n8n) | vigente (em parte substituída pela DEC-254) | — |
+| [DEC-134](#dec-134) | Dados pessoais fora do Telegram e os prazos que faltavam (limpezas que avisam, equipe, exclusões, chat do site, demo e execuções do n8n) | vigente (em parte substituída pela DEC-254; o chat do site no Chatwoot saiu, DEC-288) | — |
 | [DEC-135](#dec-135) | Site: teto de chamadas à IA no mini teste, limites com trava, aviso do formulário só dentro do limite e limites do registro da demonstração | vigente | — |
 | [DEC-136](#dec-136) | Painel: pausar e retomar a assistente (dono e equipe) e os acessos recentes; a Central vê o histórico com o IP | vigente | #183, #184 |
 | [DEC-137](#dec-137) | Painel: o fim do link antigo (`?t=`) por uma chave na Central, `painel_link_antigo` | substituída por DEC-212 (o `?t=` e a chave saíram no `sql/100`; antes, em parte, pela DEC-159; corrigida pela DEC-148) | #139 |
@@ -119,7 +119,7 @@ correspondente.
 | [DEC-149](#dec-149) | Contatos do Chatwoot: saem com a clínica que sai, menos os protegidos; os que sobraram de antes, só com o "pode" do Jean | vigente | N-33 |
 | [DEC-150](#dec-150) | Termos v7 no banco antes do site: a chave `termos_v7` (nível 3, data gravada uma vez) e as duas regras (contrato novo × quem já é cliente) | vigente | — |
 | [DEC-151](#dec-151) | Política v19 e Termos v7: sem promessa de backup diário nem de atualização periódica; o resto do texto como está | vigente | N-38, N-72 |
-| [DEC-152](#dec-152) | CSP em todas as páginas do site; estilos livres só no chat e nos Termos v1 a v6; a demonstração do antigo cliente Enterprise fica de fora | vigente | N-39 |
+| [DEC-152](#dec-152) | CSP em todas as páginas do site; estilos livres só no chat e nos Termos v1 a v6; a demonstração do antigo cliente Enterprise fica de fora | vigente (desde a DEC-288, o estilo livre do chat só na `teste.html`) | N-39 |
 | [DEC-153](#dec-153) | O projeto do antigo cliente Enterprise não muda mais (o repositório vai ser excluído) | substituída por DEC-221 | — |
 | [DEC-154](#dec-154) | E-mail recebido: o Telegram leva só o aviso e o domínio do remetente; o e-mail se lê no Resend | substituída por DEC-184 | N-34 |
 | [DEC-155](#dec-155) | Cenário do simulador sem resultado esperado reprova; os que estavam assim ganharam o que conferir | vigente | — |
@@ -137,7 +137,7 @@ correspondente.
 | [DEC-050](#dec-050) | Datalog da demonstração: temporário e separado | vigente | — |
 | [DEC-051](#dec-051) | Prazos de guarda que o sistema aplica | vigente | A5, D14 |
 | [DEC-111](#dec-111) | Página inicial só com promessas que têm prova (auditoria de 20/10/2026) | vigente | — |
-| [DEC-112](#dec-112) | Google Analytics e chat do site só depois do aceite | vigente | — |
+| [DEC-112](#dec-112) | Google Analytics e chat do site só depois do aceite | vigente (o chat do site é o da Maria desde a DEC-288) | — |
 | [DEC-117](#dec-117) | Site: SEO, fonte no próprio site, página inicial nova, cartões dos planos (#78) e Política v16 | vigente (no ar desde o rxsync#66) | #78 |
 | [DEC-156](#dec-156) | Rebranding do front: painel novo em `/painel/`, o Âncora como sistema único, 9 PRs em 5 entregas e nada novo no servidor | vigente (concluída em 26/10/2026) | — |
 | [DEC-157](#dec-157) | A assistente se apresenta pela frase da clínica; sem texto fixo de emergência (o S6 não será feito) | substituída em parte pela DEC-282 (o prompt já não acrescenta "um atendimento automatizado e não uma pessoa": ela se apresenta como assistente virtual uma vez; a frase da clínica continua decidindo) | S6 |
@@ -302,7 +302,7 @@ correspondente.
 | [DEC-263](#dec-263) | O cadastro progressivo: o plano (a conta com 4 coisas, o mínimo, conectar, o resto em contexto, o CPF ou CNPJ só no pagar) e a retomada de quem parou (e-mail a todos; WhatsApp da Maria a todos, com o risco de bloqueio aceito) | vigente (o plano, aprovado pela DEC-265) | — |
 | [DEC-264](#dec-264) | Os leads na Central: as respostas do Jean às Q-LD-1 a Q-LD-6 (as listas saem do Crescimento; a Maria devolve o que fez num evento só; a primeira mensagem dela conta como "Em conversa"; um lead por pessoa; Leads na barra e no trilho; as metas da medição) | vigente (o código saiu com a DEC-267) | — |
 | [DEC-265](#dec-265) | O cadastro progressivo: as respostas do Jean às Q-CP-1 a Q-CP-6 (o fluxo aprovado; só o código no e-mail no começo; o cadastro parado antes da conta apagado em 30 dias; o teste sem cartão; a primeira resposta real; as duas bases na Política) | vigente | — |
-| [DEC-266](#dec-266) | O chat da Maria no site, no lugar do Chatwoot (o passo 15): a janela pede a dúvida, o nome, o WhatsApp e a caixa, e a conversa segue no WhatsApp; a reserva na Central; as respostas do Jean às Q-CM-1 a Q-CM-8 | vigente (o código saiu: `sql/125`, o 45, o 44 e a janela no site) | — |
+| [DEC-266](#dec-266) | O chat da Maria no site, no lugar do Chatwoot (o passo 15): a janela pede a dúvida, o nome, o WhatsApp e a caixa, e a conversa segue no WhatsApp; a reserva na Central; as respostas do Jean às Q-CM-1 a Q-CM-8 | vigente (o código saiu: `sql/125`, o 45, o 44 e a janela no site; o Chatwoot saiu do site no passo 16, DEC-288) | — |
 | [DEC-267](#dec-267) | O código dos leads (`sql/124`, o 04 e a seção Leads da Central) e o teto de 30 e-mails de lead por dia ao Jean, com um resumo quando passa | vigente | — |
 | [DEC-268](#dec-268) | O pedido do chat em Leads com o próprio prefixo (`h-`) também nas marcas, e o teto geral de 30 pedidos do chat por hora (`sql/126`) | vigente | — |
 | [DEC-269](#dec-269) | O teto geral do chat avisa o Jean uma vez por hora, só na Central, no aparelho e no e-mail (pelo 02; não pela Maria, decisão do Jean), e o índice da contagem por hora (`sql/127`) | vigente | — |
@@ -324,6 +324,7 @@ correspondente.
 | [DEC-285](#dec-285) | O CP-3 do cadastro progressivo: o contratar só cria a conta (o D1 e o D2), o painel abre no primeiro acesso ("Sobre a clínica" e "Conectar o WhatsApp", `sql/138`), os links sem o plano e a Política v30 | vigente | — |
 | [DEC-286](#dec-286) | Os Termos v12 (a resposta do Jean à Q-CP3-10): o contratar novo como ele é (1.1 sem CPF nem CNPJ e com o aceite único, 1.3 o registro que o código guarda, 4.13 um teste por WhatsApp, o painel também só com um código no e-mail; o topo, 1.2, 1.6, 4.5, 4.9, 4.11 e 7.8 sem o contratar anterior); a chave `termos_v12` (`sql/139`) e o e-mail de 30 dias às clínicas | vigente | — |
 | [DEC-287](#dec-287) | O desenho do programa de indicação (a linha 17c do plano da Maria): o código e o link por clínica, os 15% na primeira mensalidade, o mês grátis depois do pagamento e dos 7 dias, a Central, o painel e a Maria, para o Jean aprovar; o código só depois do ok | vigente (o código espera o ok do Jean) | — |
+| [DEC-288](#dec-288) | O Chatwoot sai do site inteiro (o passo 16 do plano da Maria): o widget, o chat da equipe, a CSP, os testes, o nó "Apagar chat do site" do 03 e a Política v31 (`sql/140`); o `?suporte=1` abre a janela da Maria; o Chatwoot das clínicas fica; a caixa "RXSync" do Chatwoot sai pelo passo do Jean | vigente | — |
 | [DEC-289](#dec-289) | O fechamento da pilha do cadastro progressivo: o mapa, o índice (#89) e o "Onde paramos" em dia; o pente fino do código (sai a `rx_retomada_reservar`, `sql/141`; o 140 fica para a DEC-288) e o que ficou listado para depois | vigente | — |
 | [DEC-099](#dec-099) | Link de pagamento para a consulta marcada pela equipe, só quando ela pede | vigente | — |
 
@@ -7912,6 +7913,53 @@ pergunta repetida; a retomada sai do 10**
 - **Origem:** o plano da Maria (seção 7.14 e linha 17c, DEC-249 do `marialuisa-sistema`) e a ordem do orquestrador.
 - **Mapa:** o desenho [`front/indicacao.md`](front/indicacao.md) e a linha 2.26 de
   [`funcionalidades.md`](mapa/funcionalidades.md).
+
+### DEC-288
+**O Chatwoot sai do site inteiro (o passo 16 do plano da Maria)**
+- **Data:** 06/12/2026.
+- **Contexto:** o passo 16 do plano da Maria (`docs/planos/maria-funcionaria.md` do `marialuisa-sistema`, seção 14.2 e
+  a linha 16 da seção 10) e a seção 2.6 do desenho [`front/chat-maria.md`](front/chat-maria.md) ([DEC-266](#dec-266)):
+  o chat do site passou de vez à Maria depois das 2 semanas com os dois, com o `chat.iniciado` na `maria_eventos`. A
+  caixa "RXSync" do Chatwoot (o widget do site, achada pelo código público dele) não tem IA nem webhook: quem respondia
+  era uma pessoa, dentro do Chatwoot.
+- **Decisão:** sai tudo o que só servia ao chat do site no Chatwoot, sem deixar rastro:
+  - **no site (`rxsync`):** o widget no `assets/consentimento.js` (o endereço, o código público da caixa, o
+    `chatwoot:ready` e o `window.rxChat.equipe`), o `data-chat-fora` das 6 páginas, o "Prefere agora? Abrir o chat da
+    equipe" da janela da Maria (na reserva e no pedido de uma pessoa), o Chatwoot e o estilo livre na CSP da página
+    inicial (o `<style data-guias>` passa a entrar no resumo) e os testes que simulavam o chat da equipe;
+  - **o `?suporte=1`** fica, e abre a janela da Maria (Q-CM-6): o "Fale com o suporte" da `teste.html` e os links já
+    enviados continuam a funcionar;
+  - **o `verificar_site.mjs` acusa a volta** do widget, do endereço do Chatwoot, do código público da caixa do site e do
+    chat da equipe em qualquer arquivo publicado fora da `teste.html`, e a CSP que libere o Chatwoot em outra página;
+  - **a Política v31:** saem a linha "Conversa no chat do site" (seção 3), o prazo "Conversas do chat do site" (seção
+    8) e o cookie do chat do site (seção 9), que passa a descrever só o chat da página de teste da assistente; a linha
+    do sslip.io deixa de citar o chat do site (seção 6). A página de criar a conta manda a v31, e o `sql/140` passa a
+    `rx_politica_vigente` à v31 (a v30 continua aceita, para quem abriu a página antes);
+  - **no n8n:** sai o nó "Apagar chat do site" do 03 (e o cenário dele); o "Ler token do Chatwoot" fica, porque a
+    rotina dos contatos antigos usa o mesmo token;
+  - **a reserva** segue igual, sem o Chatwoot: com o `chat.iniciado` fora da `maria_eventos`, a janela manda a dúvida à
+    equipe pela Central (o 45, a `rx_chat_pedido_gravar` com a rota `equipe` e o aviso em Avisos, Vendas).
+- **O que fica, e por quê:** o **Chatwoot das clínicas** inteiro (o atendimento da assistente, os workflows 10, 23 e
+  os outros, a Rúbia, as caixas das clínicas, o `chatwoot_token`, a rotina dos contatos antigos do 03); a
+  **`teste.html`**, o chat de teste da própria clínica (outra caixa, a da clínica), com o Chatwoot na CSP dela; o
+  Chatwoot na Política onde ele é o atendimento das clínicas (seção 6); as versões antigas da Política no histórico; a
+  prancheta `_pranchetas/chat-maria.html` (registro do desenho, não publicada).
+- **O passo do Jean, depois do Merge** (apaga dado em produção, por isso é à mão, com o ok dele): apagar a caixa
+  "RXSync" (a do site) no Chatwoot, em Configurações › Caixas de entrada, conferindo antes que é a caixa do tipo
+  "Website" do domínio `rxsync.com.br`, e nunca uma caixa de clínica. Apagar a caixa apaga as conversas dela; os
+  contatos que só conversavam por ela ficam sem conversa e entram na rotina dos contatos antigos do 03 (N-33,
+  [DEC-149](#dec-149)), que só os apaga com a chave `chatwoot_contatos_antigos` ligada pelo Jean. A
+  **CLI-000** é o WhatsApp da própria RXSync (DEC-253), não a caixa do site: nenhum workflow nem SQL a cita, e ela não
+  sai com a caixa; se um dia sair, é por decisão própria, depois de conferir que nada manda mensagem por ela (seção 14.2
+  do plano da Maria).
+- **Por quê:** um jeito só de perguntar (DEC-266); o que não é usado não fica no site, na CSP nem na Política.
+- **Descartado:** tirar o `?suporte=1` (quebraria os links já enviados às clínicas; a DEC-266 já dizia que ele abre a
+  janela); apagar a caixa pelo n8n (apagar dado em produção é à mão, com o ok do Jean).
+- **Situação:** vigente.
+- **Código antigo:** —
+- **Origem:** o plano da Maria (seção 14.2 e a linha 16) e o desenho [`front/chat-maria.md`](front/chat-maria.md).
+- **Mapa:** [`site.md`](mapa/site.md), [`sistema.md`](mapa/sistema.md),
+  [`funcionalidades.md`](mapa/funcionalidades.md) e o desenho [`front/chat-maria.md`](front/chat-maria.md).
 
 ### DEC-289
 **O fechamento da pilha do cadastro progressivo: o mapa, o índice e o pente fino**
