@@ -57,7 +57,8 @@
         "payload": [],
         "_pendente": {
           "texto": false,
-          "arquivo": true
+          "arquivo": true,
+          "conversa_iniciada": true
         }
       }
     ]

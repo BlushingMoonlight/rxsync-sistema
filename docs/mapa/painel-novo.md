@@ -79,8 +79,8 @@ flowchart LR
 | Painel | `conta-excluir.html` | O link de 24 horas do e-mail de exclusão (29). |
 | Central | Painel, onboarding, conectar | Ficha › Ações: reenviar o onboarding, o link de conexão e o endereço do painel. |
 
-**Fora do rebranding:** tudo do projeto do Dr. André (`demo/drandrepontes/`, workflow 42, tabelas `demo_*`, repositório
-`rxsync-enterprise-evoluir`; DEC-153, substituída pela DEC-221: o projeto saiu por inteiro em 30/11/2026) e as mensagens ao paciente no WhatsApp.
+**Fora do rebranding:** tudo do projeto do antigo cliente Enterprise (a demonstração por link do antigo cliente Enterprise, workflow 42, tabelas `demo_*`, repositório
+repositório do antigo cliente Enterprise; DEC-153, substituída pela DEC-221: o projeto saiu por inteiro em 30/11/2026) e as mensagens ao paciente no WhatsApp.
 
 ## 2. Dicionário de nomes
 
@@ -963,11 +963,11 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-136](../decisoes.md#dec-136) · Painel: pausar e retomar a assistente (dono e equipe) e os acessos recentes
 - [DEC-145](../decisoes.md#dec-145) · IA da Central: o banco conduz a conversa e roda as ferramentas
 - [DEC-152](../decisoes.md#dec-152) · CSP em todas as páginas do site
-- [DEC-153](../decisoes.md#dec-153) · O projeto do Dr. André não muda mais (substituída por DEC-221)
+- [DEC-153](../decisoes.md#dec-153) · O projeto do antigo cliente Enterprise não muda mais (substituída por DEC-221)
 - [DEC-157](../decisoes.md#dec-157) · A assistente se apresenta pela frase da clínica; sem texto fixo de emergência (o S6 não será feito)
 - [DEC-170](../decisoes.md#dec-170) · Desmarcar "vista" e desfazer o cancelamento pelo painel, só com o horário livre e no futuro; nenhuma mensagem ao paciente
 - [DEC-171](../decisoes.md#dec-171) · "Atendendo só no teste" ao abrir o painel e "Precisam de você" em Hoje (pedido de pessoa e urgência), com prazo de 30 dias
-- [DEC-197](../decisoes.md#dec-197) · Pedidos da Dra. Regina: "Ajustes da agenda" no lugar de "Horários"; "Como a clínica recebe" com o link de cada tipo num lugar só; token e ID do negócio juntos ao conectar o Reservio; a lista de plataformas com o link de agendamento
+- [DEC-197](../decisoes.md#dec-197) · Pedidos da clínica CLI-904: "Ajustes da agenda" no lugar de "Horários"; "Como a clínica recebe" com o link de cada tipo num lugar só; token e ID do negócio juntos ao conectar o Reservio; a lista de plataformas com o link de agendamento
 - [DEC-173](../decisoes.md#dec-173) · Reservio manda nos horários: serviços marcados, horários e reserva na hora, equipe pelo mesmo caminho, pendências
 - [DEC-248](../decisoes.md#dec-248) · As telas do Reservio no padrão do painel: "Ajustes da agenda" sem moldura; o que fazer no Reservio em Hoje e no "Filtro" da Agenda, com "Já fiz" e "Desfazer"; a Nova consulta só com os horários livres e o serviço do Reservio obrigatório; a página no molde E, com o raro no ⋯; o conectar em 2 passos
 - [DEC-187](../decisoes.md#dec-187) · Depois da auditoria de fluxo e design: "Precisa de você", o painel em 400 KB com a FAQ à parte, sem "Cobrar a Implantação completa", o 02 renomeado

@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 10 (DEC-272, P1 de 05/12/2026): foto ou PDF que a assistente não abre (sem texto). Esperado: nada vai para a IA (mensagem vazia) e o 10 segue para o \"Recebi\" único.",
+  "_sobre": "Workflow 10 (DEC-272, P1 de 05/12/2026): foto ou PDF que a assistente não lê (sem texto); o recado à IA pede que agradeça e siga, sem anunciar limitação (DEC-282). Esperado: nada vai para a IA (mensagem vazia) e o 10 segue para o \"Recebi\" único.",
   "inicio": "Resultado: documento não lido",
   "itens": [
     {}
@@ -16,10 +16,12 @@
   "_espera": [
     "\"_so_arquivo\":true",
     "\"_arquivo\":true",
-    "só uma imagem"
+    "Recebi, obrigada!",
+    "nunca diga que não consegue abrir, ler, ver ou ouvir arquivos"
   ],
   "_nao_espera": [
     "peça que escreva",
-    "Não consigo abrir"
+    "Não consigo abrir",
+    "que você não abre"
   ]
 }

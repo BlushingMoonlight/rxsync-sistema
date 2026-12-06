@@ -248,5 +248,5 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-206](../decisoes.md#dec-206) · Congelar, renovar e reativar; a lista sem as que saíram; o cadastro numa folha só; conversas, agenda e pacientes por e-mail
 - [DEC-215](../decisoes.md#dec-215) · Reativar a clínica do plano anual à vista até o vencimento sugerido (`sql/103`)
 - [DEC-223](../decisoes.md#dec-223) · Pix fora do Asaas sem atraso nem suspensão (`pagamento_fora_asaas`, `sql/108`; vencimento todo dia 15) e o WhatsApp que cai: faixa no painel e e-mail à clínica
-- [DEC-227](../decisoes.md#dec-227) · A Dra. Regina (CLI-904) fica: sem cobrança em 15/12/2026, a próxima em 15/01/2027, sem cancelamento (`sql/113`)
+- [DEC-227](../decisoes.md#dec-227) · A clínica CLI-904 fica: sem cobrança em 15/12/2026, a próxima em 15/01/2027, sem cancelamento (`sql/113`)
 - [DEC-279](../decisoes.md#dec-279) · O 31 põe a mensalidade em atraso na fila da Maria (`cobranca.atrasada`, `sql/135`), desligado

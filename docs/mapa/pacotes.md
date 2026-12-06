@@ -18,7 +18,7 @@ descreve (o link em cada pacote).
 pacote usa a peça, ele aparece em "Fronteiras" como "usa". Os workflows vão pelo número; as funções do banco, pelo
 prefixo ou pelo nome das principais (a lista inteira está no [banco](banco.md), seção 9).
 
-**Fora do escopo:** nada. O projeto do Dr. André (a pasta `demo/drandrepontes/`, o workflow 42 e as 5 tabelas `demo_*`)
+**Fora do escopo:** nada. O projeto do antigo cliente Enterprise (a pasta da demonstração por link do antigo cliente Enterprise, o workflow 42 e as 5 tabelas `demo_*`)
 saiu pela DEC-221 (#267).
 
 ## Resumo
@@ -508,7 +508,7 @@ Conferido com o banco-modelo dos cenários, a pasta `n8n/` e os arquivos do site
 | --- | --- | --- | --- |
 | Workflows | 27 | 27 | — (o 42 saiu, DEC-221; os 50 a 54, DEC-224) |
 | Tabelas | 76 | 76 | — (as 27 `prosp_*` saíram no `sql/112`, DEC-224; as 5 `demo_*`, no `sql/107`, DEC-221) |
-| Páginas do site (`.html`, fora os 6 guias montados; a `demo/drandrepontes/` saiu, DEC-221) | 25 | 25 | — |
+| Páginas do site (`.html`, fora os 6 guias montados; a demonstração por link do antigo cliente Enterprise saiu, DEC-221) | 25 | 25 | — |
 | Telas do painel | 36 com rota própria, mais a entrada, o chat e as 5 páginas da Assistente | todas | — |
 | Telas da Central | 16 (a entrada, as 13 seções, Mais e o assistente ao lado; a Prospecção saiu, DEC-224) | todas | — |
 

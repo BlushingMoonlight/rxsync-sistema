@@ -61,6 +61,6 @@
   },
   "ate": "Verificar silêncio humano",
   "_espera": [
-    "\"_pendente\":{\"texto\":false,\"arquivo\":true}"
+    "\"_pendente\":{\"texto\":false,\"arquivo\":true,\"conversa_iniciada\":true}"
   ]
 }

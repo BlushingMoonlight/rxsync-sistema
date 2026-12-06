@@ -36,7 +36,7 @@ arquivos de `n8n/`: **1.009 nós** (27 notas, 83 `Notificar (…)`, 27 webhooks,
 **O que mais importa:**
 
 1. **Os restos do que saiu já estão quase todos limpos.** Telegram: nenhum nos workflows nem no banco (o `sql/110`,
-   DEC-225, já tirou do banco). Prospecção, AVX e a demonstração do Dr. André: só em notas de "saiu em…" e nas travas
+   DEC-225, já tirou do banco). Prospecção, AVX e a demonstração do antigo cliente Enterprise: só em notas de "saiu em…" e nas travas
    que impedem a volta. Supabase: só no bloco do `saas-standards` ("Sem Supabase").
 2. **Dos 5 casos anotados no B-05, 4 já foram resolvidos** por outros PRs. Sobram a coluna `token_autoedicao` e a nota
    "Sair do sandbox" do 30, que fala em "24 nós" quando são 25 (seção 2.7).
@@ -195,7 +195,7 @@ No banco não sobrou nenhuma função que cite o Telegram. Só duas notas histó
 | "cadastro" | a tabela das clínicas; o workflow 20 (a contratação); o cadastro do paciente | `sql/`, `n8n/` |
 | "dono" | o papel do dono no painel (dono × equipe) e a IA de gestão ("assistente do dono") | `painel_usuarios.papel`; 13 |
 | "chave" | o liga e desliga da Central (`central_config`); a chave da API (`api_chaves`); a chave do Asaas; a chave de cifra (`chave_integracao`) | banco |
-| "demonstração" | o pedido de demonstração do site (o 41, `pedidos_demonstracao`, **fica**) × a demonstração por link (saiu, DEC-214) × a demonstração do Dr. André (saiu, DEC-221) | só os documentos históricos citam as que saíram |
+| "demonstração" | o pedido de demonstração do site (o 41, `pedidos_demonstracao`, **fica**) × a demonstração por link (saiu, DEC-214) × a demonstração do antigo cliente Enterprise (saiu, DEC-221) | só os documentos históricos citam as que saíram |
 
 **Nomes que citam coisas que saíram:**
 
@@ -204,7 +204,7 @@ No banco não sobrou nenhuma função que cite o Telegram. Só duas notas histó
 | Telegram | nenhum workflow, nenhuma função; `privacidade.html:368` e `:370` (histórico de versões da Política), `docs/front/plano.md` (9), `docs/mapa/camadas.md:83` (um nome de arquivo SQL), `.github/backup-agora` (registro). Fora dos repositórios: a credencial do mensageiro antigo no n8n (tarefa C-06 do Jean) | não; a credencial sai pela C-06 |
 | Prospecção | `n8n/04…json:16` e `:51` e `n8n/20…json` (comentários "saiu, DEC-224"); o `verificar.mjs` (as travas); 5 cenários de trava; `privacidade.html` (histórico); docs do mapa ("saiu em…") | não: são registro e trava |
 | AVX | `verificar.mjs` (trava, linha 621); o cenário `04_avx_sql114_teste.sql`; docs do mapa e inventário | não |
-| Dr. André, demonstração por link | o cenário `03_prazos_sem_demo.json`; docs do mapa ("saiu") | não |
+| antigo cliente Enterprise, demonstração por link | o cenário `03_prazos_sem_demo.json`; docs do mapa ("saiu") | não |
 | Supabase | só o bloco do `saas-standards` nos dois `CLAUDE.md` ("Sem Supabase") | não |
 
 ### 2.7 Os casos já anotados no B-05

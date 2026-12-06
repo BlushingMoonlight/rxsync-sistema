@@ -1,4 +1,4 @@
--- Teste do sql/113 (DEC-227): a Dra. Regina (CLI-904) fica, sem cobrança em 15/12/2026 e com a próxima em 15/01/2027.
+-- Teste do sql/113 (DEC-227): a clínica CLI-904 fica, sem cobrança em 15/12/2026 e com a próxima em 15/01/2027.
 -- Num banco LOCAL com instalacao/, sql/historico/ e sql/ aplicados (o banco-modelo dos cenários serve). Tudo roda numa
 -- transação desfeita no fim; os dados são de teste (os números do Asaas são inventados).
 -- Confere: sem a CLI-904 nada muda; com ela (cancelamento agendado; na foto, a cobrança de 15/12 da assinatura, uma
@@ -7,7 +7,7 @@
 -- 15/01/2027 e pede a foto, e a Central avisa; rodar de novo não repete nada; sem cancelamento agendado e com a assinatura
 -- já em 15/01/2027, nada de "desfeito" e a data não volta (sem cobrança em dobro); se ela já saiu, nada muda e a Central
 -- avisa.
--- Uso: psql -v ON_ERROR_STOP=1 -d <banco de teste> -f scripts/cenarios/31_regina_sql113_teste.sql
+-- Uso: psql -v ON_ERROR_STOP=1 -d <banco de teste> -f scripts/cenarios/31_cli904_sql113_teste.sql
 BEGIN;
 SET client_min_messages = warning;
 CREATE FUNCTION pg_temp.ok(p boolean, p_msg text) RETURNS void LANGUAGE plpgsql AS $$
@@ -26,7 +26,7 @@ SELECT pg_temp.ok(NOT EXISTS (SELECT 1 FROM combinados_comerciais WHERE cliente_
 -- a CLI-904 contratada, Pix combinado, com o cancelamento agendado
 INSERT INTO cadastro (cliente_id, nome_exibicao, modalidade, status, ativo, plano, valor_mensal, pagamento_fora_asaas, cancelar_em,
                       asaas_cliente_id, asaas_assinatura_id)
-VALUES ('CLI-904', 'Consultório da Dra. Regina Biasoli', 'contratado', 'Ativo', 'SIM', 'Essencial', '299', 'SIM', '2026-12-15',
+VALUES ('CLI-904', 'Consultório CLI-904', 'contratado', 'Ativo', 'SIM', 'Essencial', '299', 'SIM', '2026-12-15',
         'cus_000000000001', 'sub_000000000001');
 INSERT INTO asaas_fotos (cliente_id, cobrancas) VALUES ('CLI-904',
   '[{"id": "pay_000000001215", "status": "PENDING", "vencimento": "2026-12-15", "valor": 299, "assinatura": "sub_000000000001"},

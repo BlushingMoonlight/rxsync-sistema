@@ -6,7 +6,7 @@ O atendimento por IA no WhatsApp que a RXSync já oferece, com os upgrades do pl
 
 **R$ 999 de implantação · R$ 599 por mês.** A IA de atendimento está **incluída** na mensalidade.
 
-Este arquivo é a fonte da verdade do Projeto 1 e, desde a DEC-221, da numeração dos itens: os números até o 211 já foram usados (aqui ou nos Projetos 2 e 3, que saíram com o projeto do Dr. André) e nunca são reaproveitados. **Próximo número livre: 212.**
+Este arquivo é a fonte da verdade do Projeto 1 e, desde a DEC-221, da numeração dos itens: os números até o 211 já foram usados (aqui ou nos Projetos 2 e 3, que saíram com o projeto do antigo cliente Enterprise) e nunca são reaproveitados. **Próximo número livre: 212.**
 
 ## Regras de construção
 

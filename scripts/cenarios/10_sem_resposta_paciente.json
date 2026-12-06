@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 10 (DEC-272, P1 de 05/12/2026): a mensagem é de paciente e a IA respondeu normalmente. Esperado: a resposta sai.",
+  "_sobre": "Workflow 10 (DEC-272, P1 de 05/12/2026; DEC-282): a mensagem é de paciente e a IA respondeu normalmente. Esperado: a resposta passa pelo \"Preparar a resposta\" (o \"Claro!\" do começo sai) e sai pelo Chatwoot.",
   "inicio": "Ainda é a última?",
   "itens": [
     {
@@ -50,10 +50,40 @@
       {
         "output": "Claro! Para quando você quer marcar?"
       }
+    ],
+    "Montar": [
+      {
+        "primeira": false
+      }
+    ],
+    "Resolver mensagem": [
+      {
+        "mensagem_final": "Oi, queria marcar uma consulta"
+      }
+    ],
+    "Conferir antes de enviar": [
+      {
+        "payload": [
+          {
+            "id": 9101,
+            "message_type": 0,
+            "private": false,
+            "content": "Oi, queria marcar uma consulta"
+          }
+        ]
+      }
     ]
   },
   "ate": "Enviar resposta no Chatwoot",
   "_espera": [
-    "Ainda é a última? → Enviar resposta no Chatwoot"
-  ]
+    "Ainda é a última? → Preparar a resposta",
+    "Repetiu a pergunta? [saída 1]",
+    "Enviar resposta no Chatwoot",
+    "Para quando você quer marcar?"
+  ],
+  "_nao_espera": [
+    "Pedir outra resposta",
+    "Claro!"
+  ],
+  "mostrar_corpo_http": true
 }

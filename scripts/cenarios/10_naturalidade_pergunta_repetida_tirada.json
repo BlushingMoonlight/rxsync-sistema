@@ -1,0 +1,119 @@
+{
+  "_sobre": "Workflow 10 (DEC-282): a IA já tinha recebido o pedido de outra resposta e repetiu a pergunta de novo. Esperado: não pede outra vez; a pergunta repetida sai e o resto da resposta vai num balão. Dados inventados.",
+  "inicio": "Preparar a resposta",
+  "itens": [
+    {
+      "seguir": true
+    }
+  ],
+  "mostrar_corpo_http": true,
+  "fixos": {
+    "Webhook": [
+      {
+        "body": {
+          "event": "message_created",
+          "message_type": "incoming",
+          "id": 9201,
+          "content": "Presencial",
+          "account": {
+            "id": 1
+          },
+          "inbox": {
+            "id": 7701
+          },
+          "conversation": {
+            "id": 5201,
+            "inbox_id": 7701,
+            "meta": {
+              "assignee": null,
+              "sender": {
+                "phone_number": "+5547999990002",
+                "name": "Paciente Inventada"
+              }
+            }
+          },
+          "sender": {
+            "phone_number": "+5547999990002",
+            "name": "Paciente Inventada"
+          }
+        }
+      }
+    ],
+    "Montar": [
+      {
+        "primeira": false,
+        "historico": "...",
+        "faq": "",
+        "ultima_pergunta_txt": ""
+      }
+    ],
+    "Resolver mensagem": [
+      {
+        "mensagem_final": "Presencial"
+      }
+    ],
+    "Conferir antes de enviar": [
+      {
+        "payload": [
+          {
+            "id": 8001,
+            "message_type": 1,
+            "private": false,
+            "created_at": 1000,
+            "content": "Oi! Aqui é a Rúbia, assistente virtual do consultório da Dra. Ana Teste. Como posso ajudar?",
+            "sender": {
+              "type": "user",
+              "name": "Assistente RXSync"
+            }
+          },
+          {
+            "id": 9100,
+            "message_type": 0,
+            "private": false,
+            "created_at": 1500,
+            "content": "Quero marcar uma consulta"
+          },
+          {
+            "id": 8002,
+            "message_type": 1,
+            "private": false,
+            "created_at": 1600,
+            "content": "Que bom!\n\nVai ser presencial ou por telemedicina?",
+            "sender": {
+              "type": "user",
+              "name": "Assistente RXSync"
+            }
+          },
+          {
+            "id": 9201,
+            "message_type": 0,
+            "private": false,
+            "created_at": 2000,
+            "content": "Presencial"
+          }
+        ]
+      }
+    ],
+    "Pedir outra resposta": [
+      {
+        "aviso_repeticao": "..."
+      }
+    ],
+    "Agente IA": [
+      {
+        "output": "Perfeito, presencial então.\n\nVai ser presencial ou por telemedicina?",
+        "intermediateSteps": []
+      }
+    ]
+  },
+  "ate": "Juntar os balões",
+  "_espera": [
+    "Repetiu a pergunta? [saída 1]",
+    "Enviar resposta no Chatwoot",
+    "\"content\":\"Perfeito, presencial então.\"",
+    "\"baloes\":1"
+  ],
+  "_nao_espera": [
+    "telemedicina?"
+  ]
+}

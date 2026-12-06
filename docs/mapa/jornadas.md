@@ -43,7 +43,7 @@ sequenceDiagram
 | 10 | Postgres | Clínica pelo `inbox_id` (precisa `ativo = 'SIM'`), `rx_marcar_conversou`, franquia do mês. Número do dono → [jornada 8](#8-assistente-de-gestão-assistente-do-dono); número da equipe → aviso `mensagem_equipe` e silêncio. |
 | 10 | Chatwoot | Silêncio se a equipe respondeu há menos de `pausa_humano_horas`; espera um instante para juntar mensagens seguidas. |
 | 10 | OpenAI e Postgres | O agente decide e usa as ferramentas ([lista](atendimento.md#10-ferramentas-da-ia)). |
-| 10 | Chatwoot → paciente | Confere de novo se chegou mensagem mais nova; envia; soma em `uso_mensagens`; agenda a retomada (follow-up) se a pessoa sumir. |
+| 10 | Chatwoot → paciente | Confere de novo se chegou mensagem mais nova; confere a resposta (sem pergunta repetida, sem a apresentação depois da primeira, sem anunciar limitação diante de arquivo) e envia em até 3 balões; soma em `uso_mensagens`. Nunca retoma a conversa sozinha (DEC-272, DEC-282). |
 
 ## 2. Agendamento, remarcação e cancelamento
 
@@ -84,7 +84,6 @@ flowchart LR
   C -->|prazo de retorno| RT[14 retorno vencido]
   C -->|90, 180 ou 365 dias| RA[14 convite para voltar]
   X([Consulta cancelada]) --> F[11 oferta para a fila] --> AV[10 aceitar ou recusar]
-  S([Paciente sumiu na conversa]) --> FU[10 retomada<br/>1 a 24 h depois]
 ```
 
 | Origem | Destino | O que passa |
@@ -338,3 +337,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-263](../decisoes.md#dec-263) · O cadastro progressivo (o plano) e a retomada de quem parou: e-mail a todos, WhatsApp da Maria a todos
 - [DEC-265](../decisoes.md#dec-265) · O plano do cadastro progressivo aprovado: só o código no e-mail no começo, o cadastro parado antes da conta apagado em 30 dias, o teste sem cartão
 - [DEC-280](../decisoes.md#dec-280) · O cadastro progressivo no servidor (`sql/136`): a conta pelo código do e-mail, sem senha e sem plano; um teste por WhatsApp; o mínimo no lugar do onboarding
+- [DEC-282](../decisoes.md#dec-282) · A assistente responde como uma recepcionista (apresentação uma vez, balões, sem pergunta repetida) e nunca retoma a conversa sozinha: a retomada saiu do 10

@@ -166,7 +166,7 @@ Sem achado.
 **Todas lidas por inteiro**, na versão em vigor. Sem achado, menos as marcadas com B-01, B-02, B-03 e D-01.
 
 **A contagem:** o banco-modelo tem 457 funções do schema `public` escritas em SQL ou PL/pgSQL (fora as do `pgcrypto`).
-Saem as 8 `demo_*` do projeto do Dr. André, fora do escopo (DEC-153). Ficam **449**, o número do `camadas.md`, que conta
+Saem as 8 `demo_*` do projeto do antigo cliente Enterprise, fora do escopo (DEC-153). Ficam **449**, o número do `camadas.md`, que conta
 cada versão. Duas funções têm duas versões com argumentos diferentes (`rx_central_aviso_gravar` e
 `rx_prosp_busca_gravar`), por isso a lista abaixo tem **447 nomes**. As duas versões de cada uma foram lidas. O
 `sql/088` e o `sql/089` trocam funções que já existiam: o total não muda.

@@ -1,4 +1,4 @@
--- Teste do sql/108 (DEC-223): a clínica que paga por Pix combinado fora do Asaas (CLI-904, a da Dra. Regina Biasoli). Num
+-- Teste do sql/108 (DEC-223): a clínica que paga por Pix combinado fora do Asaas (CLI-904, a da CLI-904). Num
 -- banco LOCAL com instalacao/, sql/historico/ e sql/ aplicados (o banco-modelo dos cenários serve). Tudo roda numa
 -- transação desfeita no fim; os dados são de teste.
 -- Confere: a coluna pagamento_fora_asaas existe; sem a CLI-904 nada muda; com a CLI-904 contratada e com o aviso de
@@ -21,7 +21,7 @@ SELECT pg_temp.ok((SELECT pagamento_fora_asaas = '' AND inadimplencia_aviso = '2
 
 -- a CLI-904 contratada, no ar, com o aviso de atraso do 31 (29/11)
 INSERT INTO cadastro (cliente_id, nome_exibicao, representante_nome, modalidade, status, ativo, valor_mensal, data_golive, inadimplencia_aviso, asaas_sem_avisos)
-VALUES ('CLI-904', 'Consultório da Dra. Regina Biasoli', 'Regina Biasoli', 'contratado', 'Ativo', 'SIM', '299', '2026-11-28', '2026-11-29', 'SIM');
+VALUES ('CLI-904', 'Consultório CLI-904', 'Responsável CLI-904', 'contratado', 'Ativo', 'SIM', '299', '2026-11-28', '2026-11-29', 'SIM');
 \i sql/108_pix_fora_do_asaas_sem_atraso.sql
 SELECT pg_temp.ok((SELECT pagamento_fora_asaas = 'SIM' AND inadimplencia_aviso = '' AND asaas_sem_avisos = 'SIM' AND status = 'Ativo' FROM cadastro WHERE cliente_id = 'CLI-904'),
   'a CLI-904 fica paga por Pix fora do Asaas, sem o aviso de atraso, e o resto não muda');

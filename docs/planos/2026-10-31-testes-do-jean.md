@@ -47,8 +47,8 @@ faça o próximo PR."* Antes de mexer num workflow, o Claude pede a cópia nova 
 4. **Correção é no mesmo PR**, antes do Merge. Se quebrar depois do Merge, reverte-se o PR e refaz-se certo.
 5. Quando este arquivo e o código discordarem sobre um **fato**, vale o código: corrija este arquivo no mesmo PR. Sobre
    uma **decisão**, vale este arquivo.
-6. Sempre: DEC-153 (nada do Dr. André: `demo/drandrepontes/`, workflow 42, tabelas `demo_*` e o
-   `rxsync-enterprise-evoluir` não mudam), a P9 (sem promessa absoluta nem número que não se prove), o Âncora e a P12
+6. Sempre: DEC-153 (nada do antigo cliente Enterprise: a demonstração por link do antigo cliente Enterprise, workflow 42, tabelas `demo_*` e o
+   repositório do antigo cliente Enterprise não mudam), a P9 (sem promessa absoluta nem número que não se prove), o Âncora e a P12
    (cores e tamanhos só no `assets/ancora/tokens.css`, branco, Inter, títulos do site em Figtree, pesos até 600, sem
    sombra de cartão, sem degradê), DEC-003 (servidor primeiro, aceitando o jeito novo e o antigo), DEC-122 (`SET LOCAL`
    no começo de todo SQL), DEC-108 (nenhum `require` no n8n; **o Web Crypto não está no n8n do servidor**: o 00 avisou
@@ -293,7 +293,7 @@ pelos workflows 24, 25, 30 e 31). O que falta é do Jean, nesta ordem (com o PR 
      não existem na produção;
    - deixa a clínica de teste da cobrança como interna e a `cobranca_teste_cliente` vazia;
    - avisa em Financeiro se sobrar clínica de verdade com número do sandbox;
-   - **as clínicas que pagam por Pix fora do Asaas (DEC-188; hoje, a da Dra. Regina Biasoli):** recriar a assinatura na
+   - **as clínicas que pagam por Pix fora do Asaas (DEC-188; hoje, a da CLI-904):** recriar a assinatura na
      produção com o **próximo vencimento certo**, sem cobrar o que já foi pago. Para cada uma: apaga os números do sandbox
      (`asaas_cliente_id`, `asaas_assinatura_id`, `asaas_taxa_id`, `asaas_link`, `asaas_cobranca_em`, `asaas_valor`); põe
      em `cobranca_inicio` o próximo dia 18 que ainda não foi pago (a última mensalidade paga é o "Recebi em dinheiro" do

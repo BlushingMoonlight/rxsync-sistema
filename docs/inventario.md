@@ -13,7 +13,7 @@ Como os repositórios se ligam: ver o diagrama em [`docs/mapa/README.md`](mapa/R
 | `rxsync` | **público** | site rxsync.com.br e painel do cliente | ativo | ligado (desligar) | **sim** | ligadas, nenhuma Issue (desligar) |
 | `avxautomacao` | **público** | site de outra empresa (AVX); desde a DEC-229, nada dela passa pelo RXSync | ativo | ligado | sim | ligadas |
 
-O `rxsync-enterprise-evoluir`, do projeto do Dr. André, foi apagado em 30/11/2026, sem arquivar e sem guardar nada
+O repositório do antigo cliente Enterprise, do projeto do antigo cliente Enterprise, foi apagado em 30/11/2026, sem arquivar e sem guardar nada
 (DEC-221); a numeração dos itens passou a morar só no `docs/projeto-1-gestao-inteligente.md`.
 
 ## `rxsync-sistema` (este repositório)
@@ -21,7 +21,7 @@ O `rxsync-enterprise-evoluir`, do projeto do Dr. André, foi apagado em 30/11/20
 - **Para que serve:** tudo o que roda por trás da RXSync. Workflows do n8n, mudanças do banco (Postgres), scripts de
   publicação, o mapa do sistema, o registro de decisões e todas as Issues (inclusive as que são corrigidas no site).
 - **Pastas principais:**
-  - `n8n/`: um arquivo por workflow (32 da RXSync; o 42, do projeto do Dr. André, saiu em 30/11/2026, DEC-221);
+  - `n8n/`: um arquivo por workflow (32 da RXSync; o 42, do projeto do antigo cliente Enterprise, saiu em 30/11/2026, DEC-221);
   - `sql/`: mudanças do banco numeradas (`001` a `107` em 30/11/2026; o próximo é o `108`);
   - `sql/historico/`: a estrutura do banco até a criação do repositório;
   - `instalacao/`: o que foi configurado uma vez;
@@ -101,8 +101,8 @@ O `rxsync-enterprise-evoluir`, do projeto do Dr. André, foi apagado em 30/11/20
 ## `rxsync` (site, público)
 
 - **Para que serve:** o site rxsync.com.br (página inicial com o mini teste, contratação, onboarding, conexão do
-  WhatsApp, painel do cliente, Política de Privacidade e Termos de Uso). A demonstração do projeto do Dr. André
-  (`demo/drandrepontes/`) saiu (DEC-221).
+  WhatsApp, painel do cliente, Política de Privacidade e Termos de Uso). A demonstração do projeto do antigo cliente Enterprise
+  (a demonstração por link do antigo cliente Enterprise) saiu (DEC-221).
 - **Pastas principais:** páginas `.html` na raiz, `termos/` (uma página por versão), `guias/`, `assets/`, `scripts/`
   (`verificar_site.mjs`) e `.github/workflows/conferir.yml`.
 - **Como vai para o ar:** GitHub Pages publica a `main` inteira no domínio do `CNAME`. Atenção: o Pages publica **tudo**
@@ -149,7 +149,7 @@ e com os Termos v6 (cláusula 6.2 e Anexo II, item 9).
 | Execuções do n8n | — | no próprio n8n | — | `EXECUTIONS_DATA_PRUNE=true` e `EXECUTIONS_DATA_MAX_AGE=168` (7 dias) no Dokploy, conferido em 22/10 (J-39, #98) |
 | Site | GitHub Pages, `rxsync.com.br` | GitHub (exterior) | sim | Jean |
 
-A Fase 4 (ADR 0011 e 0012, plano `docs/planos/2026-12-01-fase4.md`) terminou em 04/12/2026 (DEC-249 e DEC-253): o Chatwoot e a Evolution nos endereços automáticos, o banco da Evolution no Postgres do Compose dela (`rxsync-evolution-pg`; o Chatwoot já tinha o dele, DEC-255), o n8n no modelo "n8n with Postgres" com o banco `rxsync`; o Postgres dedicado antigo, o Adminer, o n8n antigo e o Redis avulso da Evolution saíram, e a chave geral da Evolution foi trocada (DEC-255). A cópia completa do Postgres antigo foi testada e apagada no mesmo dia (4.8, DEC-246). Os domínios `app.` e `api.` e os registros deles no DNS saíram no mesmo dia, depois da 7.2, conferidos pela clínica da Dra. Regina, sem o registro de acessos do Traefik (7.3, DEC-250).
+A Fase 4 (ADR 0011 e 0012, plano `docs/planos/2026-12-01-fase4.md`) terminou em 04/12/2026 (DEC-249 e DEC-253): o Chatwoot e a Evolution nos endereços automáticos, o banco da Evolution no Postgres do Compose dela (`rxsync-evolution-pg`; o Chatwoot já tinha o dele, DEC-255), o n8n no modelo "n8n with Postgres" com o banco `rxsync`; o Postgres dedicado antigo, o Adminer, o n8n antigo e o Redis avulso da Evolution saíram, e a chave geral da Evolution foi trocada (DEC-255). A cópia completa do Postgres antigo foi testada e apagada no mesmo dia (4.8, DEC-246). Os domínios `app.` e `api.` e os registros deles no DNS saíram no mesmo dia, depois da 7.2, conferidos pela clínica da clínica CLI-904, sem o registro de acessos do Traefik (7.3, DEC-250).
 
 **TLS (T-6, SSL Labs, 27/10/2026):** os endereços de então do Chatwoot e da Evolution e o do n8n com nota A, só TLS 1.2
 e 1.3 (sem 1.0 nem 1.1), certificados da Let's Encrypt que renovam sozinhos; HSTS desligado nos três (não é promessa).

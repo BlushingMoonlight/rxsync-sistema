@@ -105,10 +105,10 @@ flowchart LR
 
 | O quê | Quantos | Observação |
 |---|---|---|
-| Workflows no n8n | 27 | 27 da RXSync (00 a 06, 10 a 14, 20 a 29, 30 a 32, 40 e 41). O 42, do projeto do Dr. André, saiu (DEC-221); os 50 a 54, da prospecção, saíram em 01/12/2026 (DEC-224). |
-| Tabelas no Postgres | 76 | Todas da RXSync (lista no `CLAUDE.md` e no [banco](banco.md), seção 8). As 5 temporárias da demonstração do Dr. André (`demo_*`) saíram no `sql/107` (DEC-221). As 27 da prospecção (`prosp_*`) saíram no `sql/112` (DEC-224). Contadas no banco-modelo dos cenários com todos os `sql/` até o `sql/112`. |
+| Workflows no n8n | 27 | 27 da RXSync (00 a 06, 10 a 14, 20 a 29, 30 a 32, 40 e 41). O 42, do projeto do antigo cliente Enterprise, saiu (DEC-221); os 50 a 54, da prospecção, saíram em 01/12/2026 (DEC-224). |
+| Tabelas no Postgres | 76 | Todas da RXSync (lista no `CLAUDE.md` e no [banco](banco.md), seção 8). As 5 temporárias da demonstração do antigo cliente Enterprise (`demo_*`) saíram no `sql/107` (DEC-221). As 27 da prospecção (`prosp_*`) saíram no `sql/112` (DEC-224). Contadas no banco-modelo dos cenários com todos os `sql/` até o `sql/112`. |
 | Funções no Postgres | 307 | Contadas no banco-modelo dos cenários com o `sql/112` (fora as 36 do `pgcrypto`): todas da RXSync (as 8 `demo_*` saíram no `sql/107`, DEC-221; a `rx_central_origem_grupo` saiu no `sql/109`; a `rx_central_pix_combinado` entrou no `sql/111`, DEC-226; as 126 `rx_prosp_*` e `rx_central_prosp*` e os 3 gatilhos da prospecção saíram no `sql/112`, DEC-224); 11 gatilhos; as sem uso saíram no `sql/104` (pente fino da camada 8), menos as do app autenticador que a entrada da Central ainda chama (marcadas no [banco](banco.md)). Lista das principais no [banco](banco.md), seção 9. |
-| Páginas do site | 27 | 11 páginas (`index`, `contratar`, `teste`, `onboarding`, `conectar`, `painel/` (o painel da clínica, DEC-156), `conta-excluir`, `central/` (Central RXSync), `privacidade`, `painel-da-clinica/` e `assistente-whatsapp-clinica/` (a página do anúncio)), a `404.html`, as 8 versões de `termos/` (v1 a v8; a v8 publicada em 01/11/2026) e os guias (`guias/` e 6 guias, DEC-172). Mais o arquivo de verificação do Google Search Console. A página do painel antigo saiu (DEC-213), a demonstração por link também (DEC-214) e a pasta `demo/`, com a demonstração do Dr. André, também (DEC-221). Tudo no visual do Âncora (DEC-156). |
+| Páginas do site | 27 | 11 páginas (`index`, `contratar`, `teste`, `onboarding`, `conectar`, `painel/` (o painel da clínica, DEC-156), `conta-excluir`, `central/` (Central RXSync), `privacidade`, `painel-da-clinica/` e `assistente-whatsapp-clinica/` (a página do anúncio)), a `404.html`, as 8 versões de `termos/` (v1 a v8; a v8 publicada em 01/11/2026) e os guias (`guias/` e 6 guias, DEC-172). Mais o arquivo de verificação do Google Search Console. A página do painel antigo saiu (DEC-213), a demonstração por link também (DEC-214) e a pasta `demo/`, com a demonstração do antigo cliente Enterprise, também (DEC-221). Tudo no visual do Âncora (DEC-156). |
 | Serviços externos | 11 | Evolution API, Chatwoot, OpenAI, Resend, Asaas (RXSync e o das clínicas), Reservio, GitHub, Google Analytics, BrasilAPI, sslip.io (nome do n8n) e Hostinger (servidores). A SerpAPI saiu com a prospecção (DEC-224). Detalhe em [funcionalidades](funcionalidades.md#9-integrações-externas). |
 
 ## Pontos de atenção
@@ -120,7 +120,7 @@ Cada ponto leva o rótulo dele: [anotação], [risco aceito, DEC-NNN] ou [pendê
 2. **[anotação]** **Plano Enterprise da RXSync × projeto Enterprise.** Os workflows 26, 27 e 28 (API, avisos de eventos e envio de
    mensagens) e as tabelas `api_*`, `avisos_*` e `clinica_ultimo_envio` são do **plano** Enterprise da RXSync (Projeto 1,
    itens 31 a 36) e estão mapeados por completo. Hoje nenhum sistema usa essa API (o painel do Projeto 2 saiu
-   com o projeto do Dr. André, DEC-221); ela fica, porque é do plano.
+   com o projeto do antigo cliente Enterprise, DEC-221); ela fica, porque é do plano.
 3. **[pendência, #66]** **O Asaas ainda está no sandbox** (DEC-185, adiada). O endereço vem da `central_config.asaas_ambiente` pela `rx_asaas_api()`
    (`sql/062`), lida em 6 nós (24 "Achar pelo token", 25 "Classificar", 30 "Quem cobrar" e "Entender evento", 31 "Config" e
    "Montar pedido (Asaas)"); a credencial "Asaas Sandbox" está em 25 nós (24: 4, 25: 3, 30: 9, 31: 9). O passo a passo do dia

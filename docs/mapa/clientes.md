@@ -249,7 +249,7 @@ Cada ponto leva o rótulo dele: [anotação], [risco aceito, DEC-NNN] ou [pendê
    banco (`rx_asaas_api()`, `sql/062`, pela chave `asaas_ambiente` da Central): sair do sandbox é virar a chave, sem
    mexer nos workflows (o 24, o 25, o 30 e o 31 juntos).
 4. **[anotação]** **Plano Enterprise da RXSync:** hoje nenhum sistema de fora está ligado à API: o projeto Enterprise que
-   usava a API (o do Dr. André) saiu por inteiro em 30/11/2026 (DEC-221). O plano e a API continuam.
+   usava a API (o do antigo cliente Enterprise) saiu por inteiro em 30/11/2026 (DEC-221). O plano e a API continuam.
 5. **[risco aceito, DEC-140]** **Regras de cada campo em dois lugares.** O 24 ("Validar e montar") e a `rx_central_validar` (`sql/029`, Central)
    têm as mesmas regras; mudou uma, muda a outra (decisão I; #82).
 6. **[anotação]** **Nos 15 dias do fim do contrato, o painel só baixa e sai** (DEC-131, `sql/059`). O 31 continua apagando o

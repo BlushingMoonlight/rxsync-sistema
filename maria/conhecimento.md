@@ -180,10 +180,10 @@ Nunca escritos aqui. Só marcadores, que vêm da tabela oficial no Merge:
 
 ### A assistente segue as regras do CFM?
 - id: R-019
-- resposta: Ela foi feita para elas: se apresenta na primeira mensagem como atendimento automatizado, não como pessoa, cuida só do administrativo e passa para a equipe tudo o que exige o profissional. A Resolução CFM nº 2.454/2026 cita a IA de agendamento de consultas como exemplo de baixo risco (Anexo II). O que a clínica divulga continua sendo responsabilidade do médico.
+- resposta: Ela foi feita para elas: se apresenta na primeira resposta como a assistente virtual da clínica e, se perguntarem, diz que não é uma pessoa; cuida só do administrativo e passa para a equipe tudo o que exige o profissional. A Resolução CFM nº 2.454/2026 cita a IA de agendamento de consultas como exemplo de baixo risco (Anexo II). O que a clínica divulga continua sendo responsabilidade do médico.
 - site: sim
 - revisar em: 2027-06-04
-- origem: o FAQ do site, 05/12/2026 (DEC-258)
+- origem: o FAQ do site, 05/12/2026 (DEC-258); a apresentação como assistente virtual, 06/12/2026 (DEC-282)
 
 ### Consulta duplicada e a recepção que não consegue usar
 - id: R-020

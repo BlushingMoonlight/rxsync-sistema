@@ -65,7 +65,7 @@ Essencial (DEC-102).
 | 1.14 | ~~Demonstração por link~~ | Saiu no `sql/102` (DEC-214): `demo/clinica/`, o workflow 43 e as tabelas `demonstrac*` não existem mais; um link antigo cai na página "não encontrada" | — | — | — | — | DEC-214 |
 | 1.15 | ~~Manual, fluxogramas e tutorial da demonstração~~ | Saiu com a 1.14 (DEC-214) | — | — | — | — | DEC-214 |
 | 1.16 | ~~IA simulada da demonstração~~ | Saiu com a 1.14 (DEC-214) | — | — | — | — | DEC-214 |
-| 1.17 | ~~Demonstração do Dr. André (AG Melhor Versão)~~ | Saiu pela DEC-221 (#267): a `demo/drandrepontes/` do site, o workflow 42 e as tabelas e funções `demo_*` (`sql/107`) | — | — | — | saiu | DEC-221 · #267 |
+| 1.17 | ~~Demonstração do antigo cliente Enterprise ~~ | Saiu pela DEC-221 (#267): a demonstração por link do antigo cliente Enterprise do site, o workflow 42 e as tabelas e funções `demo_*` (`sql/107`) | — | — | — | saiu | DEC-221 · #267 |
 | 1.18 | Teste da assistente no site (`teste.html`) | Chat com a caixa de teste da clínica, antes ou durante o teste grátis | `teste.html?token=` › Chatwoot › 10 | clínica | todos | ✅ | — |
 | 1.19 | SEO e GEO | Título, descrição, dados estruturados (desde a DEC-210, uma oferta por preço, conferida com o `precos_oficiais.json`), `sitemap.xml` com o `lastmod` conferido, `noindex` nas páginas privadas; o `robots.txt` com os buscadores, as buscas dos assistentes de IA e os robôs de treino pelo nome (Bytespider barrado) e as páginas de uso fora; as Dúvidas com "O que é a RXSync?", "Para quem é?", "Quanto custa?" e "Como funciona?"; sem `llms.txt`. O Bing, as 8 perguntas do mês e o canal "IA" do Analytics: `docs/geo.md` | `index.html`, `sitemap.xml`, `robots.txt` | buscadores e assistentes de IA | — | 🟡 (a meta do Search Console está comentada) | DEC-117, DEC-210 · #167 (J-25) |
 | 1.20 | Fontes e bibliotecas no próprio site | Figtree, Inter, Tailwind gerado, Lucide; nada de CDN | `assets/fontes`, `assets/vendor` | — | — | ✅ | DEC-117 · (#93 fechada) |
@@ -218,8 +218,9 @@ Em negrito, no começo do "O que faz", o lugar no painel novo (conferido no cód
 | 4.01 | Receber a mensagem (webhook assinado) | Confere a assinatura do Chatwoot no banco; modo observar ou recusar | 10 "Conferir assinatura", `rx_chatwoot_assinatura` | rotina | todos | ✅ (em `recusar` desde 24/10/2026; conferir em 25/10, J-02c) | DEC-119, DEC-142 · #167 (J-02b) |
 | 4.01a | Grupos, status e canais ignorados | A assistente nunca responde grupo, status nem canal: a instância ignora grupos (23) e o 10 descarta o que passar | 10 "Mensagem nova do paciente?", 23 "Criar instância" e "Ignorar grupos na instância" | — | todos | ✅ | DEC-176 · #224 |
 | 4.02 | Responder com IA | Agente com cadastro, nicho, FAQ, histórico, pacientes e ferramentas | 10 "Agente IA" (OpenAI) | paciente | todos | ✅ | DEC-018 |
+| 4.02a | Conversa natural | Como uma recepcionista no WhatsApp: a apresentação ("assistente virtual", com o nome e o tom do cadastro) uma vez, na primeira resposta; até 3 balões curtos, 2 segundos entre eles; uma pergunta por vez; a pergunta repetida é reescrita uma vez ou sai (conferido no código); se perguntarem se é robô, diz que é a assistente virtual | 10 "Montar" · "Agente IA" · "Preparar a resposta" · "Pedir outra resposta" · "Enviar resposta no Chatwoot" | paciente | todos | ✅ | DEC-282 |
 | 4.03 | Áudio para texto | Whisper (`whisper-1`); só baixa anexo do endereço exato do Chatwoot da RXSync | 10 "Detectar áudio", "Transcrever áudio" | paciente | todos | ✅ | — |
-| 4.04 | Fotos e PDFs | Lê até 8 MB, nota interna e `documentos_recebidos`. O que ela não lê (Essencial, desligado, grande demais, áudio sem fala), sem texto junto: um "Recebi, vou deixar para a equipe ver" por conversa e o "Precisam de você" em Hoje (DEC-272) | 10 "Ler documento" · "Arquivo para a equipe" | paciente | Gestão (o "Recebi": todos) | 🔘 (`func_documentos`) | DEC-272 |
+| 4.04 | Fotos e PDFs | Lê até 8 MB, nota interna e `documentos_recebidos`. O que ela não lê (Essencial, desligado, grande demais, áudio sem fala), sem texto junto: um "Recebi, obrigada!" por conversa (no primeiro contato, a IA se apresenta e agradece) e o "Precisam de você" em Hoje; ela nunca diz que não consegue abrir, ler, ver ou ouvir o arquivo (DEC-272, DEC-282) | 10 "Ler documento" · "Arquivo para a equipe" · "Preparar a resposta" | paciente | Gestão (o "Recebi": todos) | 🔘 (`func_documentos`) | DEC-272, DEC-282 |
 | 4.05 | Juntar mensagens seguidas | Espera e responde ao conjunto | 10 "Aguardar", "Ainda vale?" | — | todos | ✅ | — |
 | 4.05a | Só mensagem nova | Responde só mensagem nova do paciente, uma vez cada: nada do histórico que a reconexão reentrega, do próprio aparelho nem do menu de robô de empresa; assunto que não é da clínica fica sem resposta | 10 "Reservar mensagem" · "Mensagem é nova?" · `rx_mensagem_reservar` | — | todos | ✅ | DEC-272 |
 | 4.06 | Silêncio humano | A clínica respondeu (pelo celular ou pelo Chatwoot): a IA fica quieta naquela conversa por pelo menos 12 horas; no painel, 12 (padrão), 24 ou 48 horas (`pausa_humano_horas`) | 10 "Verificar silêncio humano" | — | todos | ✅ | DEC-113, DEC-272 |
@@ -236,7 +237,7 @@ Em negrito, no começo do "O que faz", o lugar no painel novo (conferido no cód
 | 4.17 | Não contatar (SAIR) | Para relacionamento e pesquisa; lembretes continuam | 10 `nao_contatar` | paciente | Gestão | ✅ | DEC-024, DEC-123 |
 | 4.18 | Acionar equipe (urgência e pedido de pessoa) | WhatsApp para o número de avisos; se falhar, passa o telefone da recepção; desde o `sql/067`, também em Hoje › Precisa de você (30 dias); desde o `sql/074`, com a hora em que a assistente volta, e o chamado sai sozinho quando a equipe responde o paciente | 10 `acionar_equipe` → `/acionar-equipe` (Evolution) · `atendimento_chamados` | paciente | todos | ✅ | DEC-123, DEC-171 |
 | 4.19 | Pesquisa de satisfação (nota) | 0–6 avisa a equipe; convite do Google para todos | 10 `registrar_avaliacao` → `/avaliacao` | paciente | Gestão | 🔘 (`pesquisa_ativa`) | DEC-025, DEC-026 |
-| 4.20 | Retomada de conversa | Desligada para todas as clínicas: a assistente nunca começa nem retoma conversa sozinha (o `followup_horas` fica sem efeito) | 10 "Follow-up ligado?" (sempre "não") · `rx_retomada_reservar` | — | todos | ❌ (desligada, DEC-272) | DEC-123, DEC-272 |
+| 4.20 | Retomada de conversa | Saiu: a assistente nunca começa nem retoma conversa sozinha; o caminho da retomada saiu do 10, o `followup_horas` não tem efeito e a `rx_retomada_reservar` fica no banco, sem uso | — | — | — | ❌ (saiu, DEC-282) | DEC-123, DEC-272, DEC-282 |
 | 4.21 | Link de pagamento depois de marcar | Texto fixo, só do banco | 10 "Consultas para pagar" | paciente | todos | 🔘 (`func_pagamento_link`) | DEC-091 |
 | 4.22 | Link do Asaas da clínica por consulta | O 10 chama o 32 | 10 → 32 (sub-workflow) | paciente | todos | 🔘 (Asaas conectado + valor) | DEC-092, DEC-120 (F-07) |
 | 4.23 | Dono no WhatsApp | Vai ao assistente de gestão, conferido no Chatwoot | 10 "É o dono?" → 13 | dono | Gestão | 🔘 | DEC-119 |
@@ -613,7 +614,7 @@ Comparei o catálogo com os Termos v6, a Política v18, o site, o mapa e as Issu
 | B2 | ~~Dados do paciente no aviso interno (12) e do mini teste (40)~~ | 12, 40 | tirados (PR 1 de 22/10, DEC-134) | #158 (S-01, W-02) | feito |
 | B3 | **[pendência, #89]** Suboperadores fora da lista: BrasilAPI, sslip.io, SerpAPI (no Anexo II; saiu com a prospecção, DEC-224), Reservio | Termos Anexo II 9; Política 6 | listados na Política v18 (`rxsync` #76); o Anexo II dos Termos (v9) ainda não lista BrasilAPI, sslip.io e Reservio: fica para os Termos v10 | #104 (fechada) | P4 |
 | B4 | ~~`pacientes_exclusoes` sem prazo~~ | banco | 5 anos depois do fim do contrato (PR 1 de 22/10, DEC-134); a v18 diz | #158 (S-07) | feito no sistema |
-| B5 | ~~Datalog do Dr. André sem prazo~~ | 42, `demo_*` | prazo de 90 dias e IP resumido (PR 1 de 22/10, DEC-134); aviso na demo e Política v18 (`rxsync` #76) | #99 | feito |
+| B5 | ~~Datalog do antigo cliente Enterprise sem prazo~~ | 42, `demo_*` | prazo de 90 dias e IP resumido (PR 1 de 22/10, DEC-134); aviso na demo e Política v18 (`rxsync` #76) | #99 | feito |
 | B6 | ~~Equipe removida e convite vencido para sempre~~ | `painel_usuarios` | 30 e 7 dias (PR 1 de 22/10, DEC-134) | #158 (N-03) | feito |
 | B7 | ~~Formulário da AVX dentro da RXSync~~ | — | — | saiu (DEC-229) | — |
 | B8 | ~~A IA da Central vai mandar dados de clientes à OpenAI~~ | workflow 06 (PR 3) | declarada na Política v18, seções 3, 5, 6 e 8 (DEC-144) | #89 | feito |
@@ -687,8 +688,8 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-154](../decisoes.md#dec-154) · E-mail recebido: o aviso interno leva só o aviso e o domínio do remetente; o e-mail se lê no Resend (substituída por DEC-184)
 - [DEC-150](../decisoes.md#dec-150) · Termos v7 no banco antes do site: a chave `termos_v7` (nível 3, data gravada uma vez) e as duas regras (contrato novo × quem já é cliente)
 - [DEC-151](../decisoes.md#dec-151) · Política v19 e Termos v7: sem promessa de backup diário nem de atualização periódica
-- [DEC-152](../decisoes.md#dec-152) · CSP em todas as páginas do site; estilos livres só no chat e nos Termos v1 a v6; a demonstração do Dr. André fica de fora
-- [DEC-153](../decisoes.md#dec-153) · O projeto do Dr. André não muda mais (o repositório vai ser excluído) (substituída por DEC-221)
+- [DEC-152](../decisoes.md#dec-152) · CSP em todas as páginas do site; estilos livres só no chat e nos Termos v1 a v6; a demonstração do antigo cliente Enterprise fica de fora
+- [DEC-153](../decisoes.md#dec-153) · O projeto do antigo cliente Enterprise não muda mais (o repositório vai ser excluído) (substituída por DEC-221)
 - [DEC-156](../decisoes.md#dec-156) · Rebranding do front: painel novo em `/painel/`, o Âncora como sistema único, 9 PRs em 5 entregas e nada novo no servidor
 - [DEC-157](../decisoes.md#dec-157) · A assistente se apresenta pela frase da clínica; sem texto fixo de emergência (o S6 não será feito)
 - [DEC-158](../decisoes.md#dec-158) · Backup do banco: manual, feito pelo Jean
@@ -714,7 +715,7 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-203](../decisoes.md#dec-203) · A moldura comum e a escala dos celulares, o "R$" fixo no painel e a entrada igual no painel e na Central
 - [DEC-212](../decisoes.md#dec-212) · O fim do link do painel com token (`?t=`)
 - [DEC-213](../decisoes.md#dec-213) · O painel antigo sai por inteiro (a página de passagem, o aviso do `?t=` e as assinaturas antigas das funções)
-- [DEC-221](../decisoes.md#dec-221) · O projeto do Dr. André sai por inteiro; o plano Enterprise e a API ficam
+- [DEC-221](../decisoes.md#dec-221) · O projeto do antigo cliente Enterprise sai por inteiro; o plano Enterprise e a API ficam
 - [DEC-223](../decisoes.md#dec-223) · Pix fora do Asaas sem atraso nem suspensão (`pagamento_fora_asaas`, `sql/108`; vencimento todo dia 15) e o WhatsApp que cai: faixa no painel e e-mail à clínica
 - [DEC-226](../decisoes.md#dec-226) · O Pix combinado fora do Asaas marcado e desmarcado pela Central (ficha › Cobrança, nível 3, `sql/111`)
 - [DEC-224](../decisoes.md#dec-224) · A prospecção saiu (1.11, 6.39 a 6.48, 7.10 a 7.14, 7.25, 9.10, C-43 a C-46); o "Custo de IA (assistente da Central)" com o preço da OpenAI em 2 chaves e a ação `custo_ia_preco_salvar`; Política v26
@@ -722,3 +723,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-276](../decisoes.md#dec-276) · Os Termos v11 e a Política v29 (1.13 e 3.05): a versão única da DEC-262, sem a retomada; a chave `termos_v11` (`sql/132`)
 - [DEC-279](../decisoes.md#dec-279) · Os avisos das clínicas clientes à Maria (7.42), desligados
 - [DEC-280](../decisoes.md#dec-280) · O cadastro progressivo no servidor (2.22 a 2.24 e 3.01a), à espera da tela do CP-3
+- [DEC-282](../decisoes.md#dec-282) · A conversa natural da assistente (4.02a), o arquivo sem anunciar limitação (4.04) e a retomada fora do 10 (4.20)

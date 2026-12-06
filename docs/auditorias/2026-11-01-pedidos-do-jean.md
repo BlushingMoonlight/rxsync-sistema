@@ -435,6 +435,6 @@ próprio produto.
 | `llms.txt` e outras apostas da busca por IA (P8) | Sem evidência de efeito (a própria P8 separa) | A lista de trabalho dos guias (`docs/front/guias.md`) |
 | A nota no `SoftwareApplication` | Precisaria de avaliações reais e verificáveis | Quando houver avaliações reais de clínicas |
 | O Asaas em produção e o item 17 da #225 | Não são deste pedido | O [plano dos testes](../planos/2026-10-31-testes-do-jean.md) e a #66 |
-| O projeto do Dr. André | DEC-153 | — |
+| O projeto do antigo cliente Enterprise | DEC-153 | — |
 
 Nenhuma Issue nova foi aberta.

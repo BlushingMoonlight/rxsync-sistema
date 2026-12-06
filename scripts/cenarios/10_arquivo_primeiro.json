@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 10 (DEC-272, sql/128, P1 de 05/12/2026): a pessoa manda a foto de um exame, sem texto. Esperado: nada vai para a IA; sai só \"Recebi, vou deixar para a equipe ver.\", o \"Precisam de você\" abre (um chamado) e a equipe é avisada. (antes: psql -f scripts/cenarios/10_mensagem_nova_dados.sql)",
+  "_sobre": "Workflow 10 (DEC-272, sql/128, P1 de 05/12/2026): a pessoa manda a foto de um exame, sem texto. Esperado: nada vai para a IA; sai só \"Recebi, obrigada!\", o \"Precisam de você\" abre (um chamado) e a equipe é avisada. (antes: psql -f scripts/cenarios/10_mensagem_nova_dados.sql)",
   "inicio": "Só arquivo?",
   "itens": [
     {
@@ -59,7 +59,8 @@
         "payload": [],
         "_pendente": {
           "texto": false,
-          "arquivo": false
+          "arquivo": false,
+          "conversa_iniciada": true
         }
       }
     ]

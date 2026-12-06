@@ -1,0 +1,98 @@
+{
+  "_sobre": "Workflow 10 (DEC-282): na segunda resposta, a IA se apresentou de novo. Esperado: o \"Preparar a resposta\" tira a frase da apresentação e o resto sai. Dados inventados.",
+  "inicio": "Preparar a resposta",
+  "itens": [
+    {
+      "seguir": true
+    }
+  ],
+  "mostrar_corpo_http": true,
+  "fixos": {
+    "Webhook": [
+      {
+        "body": {
+          "event": "message_created",
+          "message_type": "incoming",
+          "id": 9201,
+          "content": "Presencial",
+          "account": {
+            "id": 1
+          },
+          "inbox": {
+            "id": 7701
+          },
+          "conversation": {
+            "id": 5201,
+            "inbox_id": 7701,
+            "meta": {
+              "assignee": null,
+              "sender": {
+                "phone_number": "+5547999990002",
+                "name": "Paciente Inventada"
+              }
+            }
+          },
+          "sender": {
+            "phone_number": "+5547999990002",
+            "name": "Paciente Inventada"
+          }
+        }
+      }
+    ],
+    "Montar": [
+      {
+        "primeira": false
+      }
+    ],
+    "Resolver mensagem": [
+      {
+        "mensagem_final": "Quero marcar uma consulta"
+      }
+    ],
+    "Conferir antes de enviar": [
+      {
+        "payload": [
+          {
+            "id": 8001,
+            "message_type": 1,
+            "private": false,
+            "created_at": 1000,
+            "content": "Oi! Aqui é a Rúbia, assistente virtual do consultório da Dra. Ana Teste. Como posso ajudar?",
+            "sender": {
+              "type": "user",
+              "name": "Assistente RXSync"
+            }
+          },
+          {
+            "id": 9201,
+            "message_type": 0,
+            "private": false,
+            "created_at": 2000,
+            "content": "Quero marcar uma consulta"
+          }
+        ]
+      }
+    ],
+    "Agente IA": [
+      {
+        "output": "Aqui é a Rúbia, assistente virtual do consultório da Dra. Ana Teste.\n\nTenho terça às 14h ou quarta às 9h. Qual fica melhor pra você?",
+        "intermediateSteps": [
+          {
+            "action": {
+              "tool": "horarios_livres"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "ate": "Juntar os balões",
+  "_espera": [
+    "Enviar resposta no Chatwoot",
+    "\"content\":\"Tenho terça às 14h ou quarta às 9h. Qual fica melhor pra você?\"",
+    "\"baloes\":1"
+  ],
+  "_nao_espera": [
+    "Aqui é a Rúbia"
+  ]
+}

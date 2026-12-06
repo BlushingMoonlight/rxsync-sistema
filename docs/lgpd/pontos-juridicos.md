@@ -40,7 +40,7 @@ as DEC-157 a DEC-169.
    perguntas) sem aviso na Política. Avaliar base legal (art. 7º), transparência (art. 9º) e prazo (#99).
    **Decidido sem advogado em 26/10/2026; rever com um advogado no futuro (DEC-167):** já cumprido: a Política (desde a v18) descreve o registro, a demonstração mostra um aviso curto na entrada, o
    IP fica só resumido e o registro sai 90 dias depois do último uso (`sql/059`, DEC-134; #99 fechada). O projeto do
-   Dr. André saiu por inteiro em 30/11/2026 (DEC-221, #267): sem a página e fora da Política desde a v25; os dados foram apagados sem exportar no `sql/107`.
+   antigo cliente Enterprise saiu por inteiro em 30/11/2026 (DEC-221, #267): sem a página e fora da Política desde a v25; os dados foram apagados sem exportar no `sql/107`.
 7. **Execuções do n8n.** Cópias de dados de clínicas e de pacientes sem prazo. Avaliar o prazo e se a guarda, como
    operadora, cabe nas instruções do Anexo II (art. 6º, III; art. 16; #98).
    **Decidido sem advogado em 26/10/2026; rever com um advogado no futuro (DEC-167):** já cumprido: as execuções que dão certo não ficam (33 de 33 workflows, contados em 14/11/2026) e as com erro ficam 7 dias (J-39); o

@@ -42,10 +42,10 @@ Temas: **Atendimento** (`atendimento`), **Agenda e faltas** (`agenda`), **Regras
 | 10 | Calculadora de faltas e mensagens sem resposta | calcular prejuízo de faltas no consultório | `/guias/calculadora-faltas/` | agenda | publicado em 05/12/2026 (`rxsync` #171, com o #174) |
 | 11 | Lista de espera e encaixe | lista de espera de consultas e encaixe | `/guias/lista-de-espera-e-encaixe/` | agenda | publicado em 05/12/2026 (`rxsync` #172, com o #174) |
 | 12 | Como escolher um sistema de atendimento pelo WhatsApp | sistema de atendimento pelo WhatsApp para clínica | `/guias/escolher-sistema-whatsapp/` | atendimento | publicado em 05/12/2026 (`rxsync` #173, com o #174) |
-| 13 | Lembrete de consulta | lembrete de consulta | `/guias/lembrete-de-consulta/` | agenda | rascunho (lote 3) |
-| 14 | Confirmação de consulta | mensagem de confirmação de consulta | `/guias/confirmacao-de-consulta/` | agenda | rascunho (lote 3) |
-| 15 | Agenda de pacientes | agenda de pacientes | `/guias/agenda-de-pacientes/` | agenda | rascunho (lote 3) |
-| 16 | CFM e WhatsApp | cfm whatsapp | `/guias/cfm-whatsapp/` | regras | rascunho (lote 3) |
+| 13 | Lembrete de consulta | lembrete de consulta | `/guias/lembrete-de-consulta/` | agenda | publicado em 05/12/2026 (`rxsync` #189) |
+| 14 | Confirmação de consulta | mensagem de confirmação de consulta | `/guias/confirmacao-de-consulta/` | agenda | publicado em 05/12/2026 (`rxsync` #189) |
+| 15 | Agenda de pacientes | agenda de pacientes | `/guias/agenda-de-pacientes/` | agenda | publicado em 05/12/2026 (`rxsync` #189) |
+| 16 | CFM e WhatsApp | cfm whatsapp | `/guias/cfm-whatsapp/` | regras | publicado em 05/12/2026 (`rxsync` #189) |
 
 Observações:
 - O endereço só fica fixo quando o guia é publicado; até lá, pode mudar no PR do guia.
@@ -72,4 +72,4 @@ Observações:
   guia e em pilha (#168 a #173, com `rascunho: sim`), e o #174 trocou os 6 para `rascunho: não` e os pôs no sitemap e
   na página Guias; publicados em 05/12/2026, com o ok do Jean aos 6 textos. Os endereços dos guias 7 e 12 ficaram mais curtos (origem do clique).
 - 05/12/2026: os guias 13 a 16 (lote 3), das buscas do relatório de SEO, com as fontes em [guias-fontes.md](guias-fontes.md),
-  antes dos textos.
+  antes dos textos; publicados no mesmo dia (`rxsync` #189), com o ok do Jean aos textos (DEC-281).
