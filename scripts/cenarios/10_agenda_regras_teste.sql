@@ -45,9 +45,7 @@ SELECT pg_temp.confere(rx_agenda_remarcar('rg', '5511900001111', 5009, pg_temp.b
 SELECT pg_temp.confere(rx_agenda_remarcar('rg', '11 98765-4321', 5009, pg_temp.b()::text, (now() + interval '1 hour')::text, '',
                                           'America/Sao_Paulo', 'NAO', 'SIM'), 'antecedencia', 'remarcar para antes da antecedência');
 
--- 3) Retomada (A-03): a mesma mensagem só uma vez; a próxima mensagem da IA tem a sua.
-SELECT pg_temp.confere(concat_ws('|', rx_retomada_reservar(5002, 77), rx_retomada_reservar(5002, 77), rx_retomada_reservar(5002, 78)),
-       't|f|t', 'uma retomada por mensagem');
+-- 3) Retomada (A-03): saiu. A retomada saiu do workflow 10 (DEC-282) e a rx_retomada_reservar, do banco (sql/141, DEC-289).
 
 -- 4) Lembrete (A-12): 3 tentativas, depois tratado e aviso só na primeira desistência do dia.
 SELECT pg_temp.confere(concat_ws('|', rx_lembrete_falhou(95401, '24') ->> 'desistiu', rx_lembrete_falhou(95401, '24') ->> 'desistiu',

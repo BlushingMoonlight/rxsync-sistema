@@ -117,7 +117,7 @@ site de verdade (o Chatwoot é simulado) e o envio real ao Google.
   equipe, Limites, O que ela faz, Perguntas frequentes) e Agenda › Documentos (`agenda/documentos`).
 - **Workflow:** 10 (IA de atendimento).
 - **Banco:** `nichos`, `documentos_recebidos`, `atendimento_chamados`, `uso_mensagens`; funções `rx_chamado_*`,
-  `rx_marcar_conversou`, `rx_json_seguro`, `rx_retomada_reservar`, `rx_chatwoot_assinatura`, `rx_faq_painel`,
+  `rx_marcar_conversou`, `rx_json_seguro`, `rx_chatwoot_assinatura`, `rx_faq_painel`,
   `rx_faq_salvar`, `rx_pausa_minutos`.
 - **Integrações:** Evolution API, Chatwoot, OpenAI.
 

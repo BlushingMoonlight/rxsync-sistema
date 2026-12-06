@@ -21,7 +21,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-288**),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-290**; a DEC-288 é do PR que tira o Chatwoot do site),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -324,6 +324,7 @@ correspondente.
 | [DEC-285](#dec-285) | O CP-3 do cadastro progressivo: o contratar só cria a conta (o D1 e o D2), o painel abre no primeiro acesso ("Sobre a clínica" e "Conectar o WhatsApp", `sql/138`), os links sem o plano e a Política v30 | vigente | — |
 | [DEC-286](#dec-286) | Os Termos v12 (a resposta do Jean à Q-CP3-10): o contratar novo como ele é (1.1 sem CPF nem CNPJ e com o aceite único, 1.3 o registro que o código guarda, 4.13 um teste por WhatsApp, o painel também só com um código no e-mail; o topo, 1.2, 1.6, 4.5, 4.9, 4.11 e 7.8 sem o contratar anterior); a chave `termos_v12` (`sql/139`) e o e-mail de 30 dias às clínicas | vigente | — |
 | [DEC-287](#dec-287) | O desenho do programa de indicação (a linha 17c do plano da Maria): o código e o link por clínica, os 15% na primeira mensalidade, o mês grátis depois do pagamento e dos 7 dias, a Central, o painel e a Maria, para o Jean aprovar; o código só depois do ok | vigente (o código espera o ok do Jean) | — |
+| [DEC-289](#dec-289) | O fechamento da pilha do cadastro progressivo: o mapa, o índice (#89) e o "Onde paramos" em dia; o pente fino do código (sai a `rx_retomada_reservar`, `sql/141`; o 140 fica para a DEC-288) e o que ficou listado para depois | vigente | — |
 | [DEC-099](#dec-099) | Link de pagamento para a consulta marcada pela equipe, só quando ela pede | vigente | — |
 
 ## Códigos antigos
@@ -7911,3 +7912,54 @@ pergunta repetida; a retomada sai do 10**
 - **Origem:** o plano da Maria (seção 7.14 e linha 17c, DEC-249 do `marialuisa-sistema`) e a ordem do orquestrador.
 - **Mapa:** o desenho [`front/indicacao.md`](front/indicacao.md) e a linha 2.26 de
   [`funcionalidades.md`](mapa/funcionalidades.md).
+
+### DEC-289
+**O fechamento da pilha do cadastro progressivo: o mapa, o índice e o pente fino**
+- **Data:** 06/12/2026.
+- **Contexto:** o fim da pilha que trouxe a Rúbia (DEC-282), o CP-4 (DEC-283), o CP-3 (DEC-285), os Termos v12
+  (DEC-286) e o desenho da indicação (DEC-287). A ordem do orquestrador: o mapa, o índice (#89) e o "Onde paramos" do
+  `CLAUDE.md` batendo com o código, e um pente fino de código morto, configurações sem uso e documentos velhos, tirando
+  só o que tem certeza de não ser usado.
+- **Decisão:**
+  - **saiu do banco:** a `rx_retomada_reservar` (`sql/054`), no `sql/141`, sem CASCADE. Desde a DEC-282 (a retomada saiu
+    do 10), nenhum workflow, nenhuma função em vigor, nenhum gatilho e nenhuma página do site a chama; só o teste avulso
+    `10_agenda_regras_teste.sql` a usava, e o trecho dele saiu junto. As linhas `10_retomada` da `estado_workflows`
+    ficam (nenhum dado sai). A busca: as 371 funções do banco-modelo (fora as do `pgcrypto`), cada uma procurada nos
+    workflows (fora as notas), nas outras funções, nos gatilhos, nas dependências do banco, nas Actions e no site, com o
+    que é alcançável a partir delas; sobraram só a `rx_retomada_reservar` e a `rx_central_reiniciar`;
+  - **ficam de propósito, sem quem chame:** a `rx_central_reiniciar` (o desbloqueio de emergência, só por SQL num PR,
+    DEC-062, como no `sql/104`) e a `rx_maria_saida_chave_nova` (o Jean roda no terminal do Postgres quando for ligar a
+    Maria, DEC-278); as ações `assinatura_cancelar` e `conexao_pedir` do 24, que o painel não chama (anotações D9 e D10
+    do catálogo: de propósito, e mudar o 24 não é indispensável); o caminho do contratar anterior no 20, no 21, no 22, no
+    23 e no 30 (o `onboarding.html`, o `conectar.html` e o link de pagamento dos e-mails já mandados, DEC-281, até o
+    CP-5); o `scripts/historico/recursos_antes_depois.mjs` (a prova da DEC-063, guardada como registro);
+  - **o `sql/140` fica para o PR que tira o Chatwoot do site (DEC-288)**, que vem depois desta pilha; por isso este
+    fechamento usa o 141, e o próximo livre passa a ser o 142;
+  - **o mapa em dia:** a tabela de todas as tabelas do `banco.md` com as 82 de hoje (faltavam a `atendimento_chamados` e
+    a `painel_codigos`, que estavam só na seção 6) e o README do mapa com 30 workflows e 82 tabelas; no `site.md`, os
+    eventos do Google Analytics do contratar (só o `begin_checkout` e o `sign_up`), o molde F (o contratar com 2
+    passos), a regra do navegador do contratar (sem a BrasilAPI nem o quadro dos Termos) e a das versões dos Termos; no
+    catálogo, as linhas 1.09, 2.01, 2.04 a 2.06 e 2.19 a 2.21 no estado de depois do CP-3; a `rx_retomada_reservar` fora
+    do `pacotes.md` e do `camadas.md`;
+  - **documentos velhos:** o CP-1 marcado como "saiu" no plano do cadastro progressivo; o `front/redesenho.md` sem o
+    "ficam para depois da Fase 4" (a Fase 4 terminou; a prancheta do contratar saiu pelo cadastro progressivo); o
+    `front/reservio-telas.md` com a #223 fechada; o "Onde paramos" do `CLAUDE.md` resumido até esta decisão, com o
+    próximo SQL livre e as 82 tabelas;
+  - **no site (`rxsync`, o PR par):** a página `precos/` na lista do `README.md` e o link dos Termos v12 na prancheta da
+    indicação (o `verificar_site.mjs` avisava da v11); nenhum arquivo do site saiu: os scripts sem citação são os testes
+    de tela que o `testes_tela.mjs` acha sozinho, e os `assets/municipios/` são lidos pelo painel;
+  - **ficou para depois (listado, sem tirar):** a linha `prosp_hmac` da `config_segredos` (sobra da prospecção, que
+    nenhuma função lê desde o `sql/112`; tirar é apagar dado, e só com o ok do Jean); a coluna `followup_horas` do
+    `cadastro` (sem efeito desde a DEC-282; o 24, o 25, o 26 e o 31 ainda a leem ou copiam, e coluna não sai); a caixa
+    dos e-mails de novidades em Conta (DEC-270), que saiu com o contratar anterior e ainda não tem lugar novo (o
+    catálogo, linha 2.20); o `sql/128` do #323 (o Asaas fora do sandbox), que precisa de outro número no dia do Merge,
+    porque o 128 já é o da assistente (DEC-272).
+- **Por quê:** o fechamento deixa o mapa, o índice e o `CLAUDE.md` iguais ao código, para a próxima sessão partir de um
+  retrato certo; o pente fino só tira o que tem prova de não ser usado, e o resto fica escrito para alguém decidir.
+- **Descartado:** tirar as ações `assinatura_cancelar` e `conexao_pedir` do 24 (mudaria um workflow sem necessidade);
+  apagar a linha `prosp_hmac` neste PR (apaga dado em produção sem o ok do Jean); usar o `sql/140` (é do PR do Chatwoot).
+- **Situação:** vigente.
+- **Código antigo:** —
+- **Origem:** a ordem do orquestrador de 06/12/2026 (o fechamento).
+- **Mapa:** [`banco.md`](mapa/banco.md), [`README.md`](mapa/README.md), [`site.md`](mapa/site.md),
+  [`funcionalidades.md`](mapa/funcionalidades.md), [`pacotes.md`](mapa/pacotes.md), [`camadas.md`](mapa/camadas.md).

@@ -9,8 +9,8 @@ Jean, o código. Este documento é para o Jean (que aprova pelas fotos) e para a
 **Estado:**
 - o fluxo, o encaixe e a prancheta saíram, e o Jean aprovou o desenho em 03/12/2026, sem ajustes (**DEC-248**: as
   respostas das 4 questões estão na seção 4);
-- o código saiu: o painel no `rxsync`; o 12, o 24 e o `sql/118` aqui (o mapa e o catálogo junto). Entra depois do fim da
-  Fase 4, na ordem da fila (DEC-245).
+- o código saiu: o painel no `rxsync`; o 12, o 24 e o `sql/118` aqui (o mapa e o catálogo junto). Entrou depois do fim da
+  Fase 4, na ordem da fila (DEC-245), e a #223 fechou em 05/12/2026.
 
 **Não há função nova** (a #223 pede isso): tudo o que existe continua, só que no lugar que os moldes e as regras de
 disposição pedem ([`painel-novo.md`](../mapa/painel-novo.md), seção 9; o [método](metodo.md)).
