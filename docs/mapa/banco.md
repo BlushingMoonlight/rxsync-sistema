@@ -301,7 +301,7 @@ exportar os dados.
 | `central_avisos` | Avisos do 02: categoria, tipo, clínica e, desde o `sql/082` (DEC-179), o texto | 027 (+ 082) | 02 | 04, 05 | 03 (90 dias) |
 | `central_falhas` | Falhas do 01: workflow, nó e número da execução, sem a mensagem | 027 | 01 | 04 | 03 (90 dias) |
 | `pedidos_demonstracao` | Pedidos de demonstração do formulário do site; desde o `sql/121`, a caixa do WhatsApp (`aceite_whatsapp`, a hora e o texto) e a `origem` | 027, 121 | 41 | 04 | 03 (180 dias, Política v9) |
-| `maria_saida` | Os avisos do site à Maria, com reenvio (DEC-260); o estado `saiu` desde o `sql/134` (a pessoa pediu à Maria para parar, DEC-278) | 122, 134 | gatilhos do `cadastro`, do `mini_teste` e do `pedidos_demonstracao` (`rx_maria_evento`, refeita no `sql/123`: o lead novo sempre com a chave, DEC-261, e no `sql/125`: o `chat.iniciado`); 45 (`rx_chat_pedido_gravar`); 44 (`rx_maria_saida_resultado`) | 44 (`rx_maria_saida_lote`) | o 44: o corpo sai ao terminar; a linha, 30 dias depois |
+| `maria_saida` | Os avisos do site à Maria, com reenvio (DEC-260); o estado `saiu` desde o `sql/134` (a pessoa pediu à Maria para parar, DEC-278); desde o `sql/135`, também os avisos das clínicas clientes e a coluna `ocorrencia` (um aviso por ocorrência, DEC-279) | 122, 134, 135 | gatilhos do `cadastro`, do `mini_teste` e do `pedidos_demonstracao` (`rx_maria_evento`, refeita no `sql/123`: o lead novo sempre com a chave, DEC-261, e no `sql/125`: o `chat.iniciado`); 45 (`rx_chat_pedido_gravar`); 44 (`rx_maria_saida_resultado`) | 44 (`rx_maria_saida_lote`) | o 44: o corpo sai ao terminar; a linha, 30 dias depois |
 | `leads_marcas` | As marcas do Jean nos leads: o "Já respondi" (em conversa) e o "Encerrar o lead" (o motivo), com o "Desfazer" (DEC-264, DEC-267) | 124 | 04 (`rx_central_leads`) | 04 (`rx_leads`) | 03 (`rx_leads_marcas_limpar`: 12 meses, ou antes quando o lead sai) |
 | `maria_bloqueados` | De quem a RXSync não manda mais nada à Maria: o código e o código do telefone (HMAC-SHA256 com o segredo `maria_bloqueio_segredo` da `config_segredos`, pseudonimizado: não é o número), e o motivo (`pare` ou `esquecer`) (DEC-278) | 134 | 46 (`rx_maria_pessoa_saiu`) | o gatilho `maria_saida_bloqueado` da `maria_saida` (`rx_maria_bloqueado`) | para sempre (o "pare" é para sempre) |
 | `maria_saiu_recebidos` | Os avisos `pessoa.saiu` recebidos da Maria: o `evento_id`, o SHA-256 do conteúdo, o código e o motivo, para o repetido e o 409 (DEC-278) | 134 | 46 (`rx_maria_pessoa_saiu`) | 46 (o repetido e o limite de 60 por minuto) | 90 dias (a própria `rx_maria_pessoa_saiu`) |
@@ -601,6 +601,18 @@ Cada ponto leva o rótulo dele: [anotação], [risco aceito, DEC-NNN] ou [pendê
   manda ao 02; nada vai à Maria). Quem for mexer nela parte do 127.
 - A chave `maria_eventos` não muda: o `chat.iniciado` entra num SQL próprio, depois do teste com a marca `teste`.
 
+### Os avisos das clínicas à Maria (sql/135, DEC-279)
+
+- Novos: a coluna `maria_saida.ocorrencia` e o índice único `maria_saida_tipo_ref_oc_ux` (tipo, código e ocorrência; saiu
+  o `maria_saida_tipo_ref_ux`); as funções `rx_maria_telefone_dono` (o WhatsApp do dono, senão o telefone, nunca o da
+  assistente), `rx_maria_evento_cliente` (o envelope do aviso da clínica), `rx_maria_data`, `rx_maria_cobranca_atrasada`
+  (o 31) e `rx_maria_parados` (a clínica parada, uma vez por dia, a linha `44_parados` da `estado_workflows`); os
+  gatilhos `rx_maria_cliente` (o `cadastro`: `parado_aviso`, `trial_aviso`, `data_golive`), `rx_maria_conexao` (a
+  `estado_workflows`, `23_conexao`) e `rx_maria_cancelamento` (a `conta_exclusoes`).
+- Refeitas: a `rx_maria_evento` (a partir do 125, só com o índice novo) e a `rx_maria_saida_lote` (a partir do 122, com
+  a `rx_maria_parados` antes da limpeza). Quem for mexer nessas duas parte do 135.
+- A chave `maria_eventos` não muda: os 8 tipos ligam um a um, por SQL.
+
 ### Os avisos não lidos no início da Central (sql/131, DEC-275)
 
 - Refeita: a `rx_central_tela_inicio` (a do `sql/124`, mais `avisos_nao_lidos`: os `central_avisos` sem `lido_em`, ou
@@ -689,3 +701,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-268](../decisoes.md#dec-268) · `sql/126`: a `rx_lead_fref` (a marca do pedido do chat como `h-CHAT-NNN`) e o teto geral de 30 pedidos do chat por hora na `rx_chat_pedido_gravar`
 - [DEC-269](../decisoes.md#dec-269) · `sql/127`: o índice `chat_pedidos_criado_ix`, a linha `45_teto` da `estado_workflows` e o `avisar` da `rx_chat_pedido_gravar` (o aviso do teto só na Central, no aparelho e no e-mail)
 - [DEC-275](../decisoes.md#dec-275) · `sql/131`: a `rx_central_tela_inicio` com o `avisos_nao_lidos` (o número no botão Avisos da Central)
+- [DEC-279](../decisoes.md#dec-279) · `sql/135`: a coluna `ocorrencia` da `maria_saida`, os gatilhos e as funções dos avisos das clínicas à Maria, desligados

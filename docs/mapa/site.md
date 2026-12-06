@@ -144,6 +144,13 @@ flowchart LR
 | `mini_teste.concluido` | a 5ª mensagem, ou de 6 a 12 horas depois de começar com pelo menos 1 mensagem | o id do teste |
 | `formulario.enviado` | o pedido de demonstração gravado | o id do pedido |
 | `chat.iniciado` | o pedido do chat da Maria gravado com a rota `maria` (45, `sql/125`); fora da `maria_eventos` até o Jean ligar | o código `CHAT-NNN` |
+| `onboarding.parado` | o 25 marca a implantação parada (`parado_aviso`), só antes do go-live (`sql/135`, DEC-279) | `cliente_id` |
+| `teste.acabando` | o 25 grava o aviso do fim do teste (`trial_aviso`) | `cliente_id` |
+| `whatsapp.caiu`, `whatsapp.voltou` | a vigia do 23 marca a queda real da clínica (a mesma do e-mail a ela) e a volta depois dela | `cliente_id` |
+| `cliente.golive` | o 23 grava a `data_golive` | `cliente_id` |
+| `cliente.cancelamento` | a exclusão da conta confirmada pelo painel (`conta_exclusoes`) | `cliente_id` |
+| `cliente.parou` | uma vez por dia, no lote do 44 (`rx_maria_parados`): no ar há 7 dias ou mais e sem mensagens de 7 a 30 dias | `cliente_id` |
+| `cobranca.atrasada` | o 31 grava o aviso de atraso (`rx_maria_cobranca_atrasada`), com o link oficial do Asaas | `cliente_id` |
 
 - **O lead novo vai sempre com a chave (DEC-261, `sql/123`):** com a `maria_url` e a `maria_eventos_chave` na
   `config_segredos`, a `ficha.iniciada`, o `mini_teste.concluido` e o `formulario.enviado` entram na fila sem depender
@@ -157,6 +164,11 @@ flowchart LR
   `maria_eventos` e nasce fora dela. Entregue, a dúvida e o nome saem do pedido do chat na hora. Não entregue em 10
   minutos, o 44 avisa Vendas uma vez (`rx_chat_atrasados`), com a dúvida e sem o contato, e a janela passa à reserva
   enquanto houver um esperando.
+- **As clínicas clientes (DEC-279, `sql/135`, o PR 17 do plano da Maria):** os 8 tipos das clínicas nascem fora da
+  `maria_eventos` e ligam um a um, por SQL. A pessoa é sempre o responsável pela conta (o WhatsApp do dono, senão o
+  telefone do cadastro), nunca o número da assistente nem um paciente; a clínica interna e quem saiu da Maria (DEC-278)
+  não entram. Um aviso por ocorrência (a coluna `ocorrencia`: a data, o começo da queda ou o número do pedido de
+  cancelamento). O `motivo_escolhido` do cancelamento vai vazio até o painel perguntar o motivo.
 
 ## 45: o chat da Maria (sql/125, DEC-266)
 
@@ -597,3 +609,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-268](../decisoes.md#dec-268) · O teto geral de 30 pedidos do chat por hora (`sql/126`): o 45 responde 503 e o site mostra "Não consegui enviar"; e a página inicial cabe em 1024 px mesmo com a letra de reserva (o menu do topo mais justo de 1024 a 1199 px; o `site_celular.mjs` confere de 820 a 1280 px, com e sem a fonte do site)
 - [DEC-269](../decisoes.md#dec-269) · O teto geral do chat avisa o Jean uma vez por hora: o 45 manda ao 02 (Alertas: a Central, o aparelho e o e-mail); não vai à Maria, por decisão do Jean (`sql/127`)
 - [DEC-267](../decisoes.md#dec-267) · O e-mail do lead ao Jean com o link do lead na Central e o teto de 30 por dia, com um resumo
+- [DEC-279](../decisoes.md#dec-279) · Os avisos das clínicas clientes à Maria pela `maria_saida` (`sql/135`, o PR 17): 8 tipos, desligados; o 44 roda a `rx_maria_parados` uma vez por dia

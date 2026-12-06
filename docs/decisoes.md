@@ -21,7 +21,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-279**),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-280**),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -315,6 +315,7 @@ correspondente.
 | [DEC-276](#dec-276) | Os Termos v11 e a Política v29: a versão única da DEC-262, sem a retomada (DEC-272), com a pausa de 12, 24 ou 48 horas, o suporte pelo WhatsApp de atendimento e as mensagens da assistente da RXSync ao responsável pela conta; a chave `termos_v11` (`sql/132`) | vigente | — |
 | [DEC-277](#dec-277) | O AF-25: "Integração e planilhas" vira um grupo com título dentro de Ajustes da agenda, sem a tela do meio; o Reservio, o link, a importação e as importações ficam a um toque a menos | vigente | — |
 | [DEC-278](#dec-278) | O webhook da pessoa que saiu da Maria (`pessoa.saiu`, workflow 46, `sql/134`): a chave pelo SHA-256, os campos exatos, o repetido ignorado e o 409; a pessoa achada pelo código, bloqueada pelo código e pelo código do telefone (HMAC com o segredo do banco), sem apagar o cadastro; nasce desligado | vigente | — |
+| [DEC-279](#dec-279) | Os avisos das clínicas clientes à Maria pela `maria_saida` (o PR 17, `sql/135`): a implantação parada, o fim do teste, o WhatsApp que cai e volta, o começo da operação, o cancelamento, a clínica parada e a mensalidade em atraso; sempre o responsável pela conta; um por ocorrência; nasce desligado | vigente | — |
 | [DEC-099](#dec-099) | Link de pagamento para a consulta marcada pela equipe, só quando ela pede | vigente | — |
 
 ## Códigos antigos
@@ -7355,3 +7356,45 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Origem:** o pedido do Jean de 05/12/2026, trazido pelo orquestrador (o item 3).
 - **Mapa:** [`site.md`](mapa/site.md), [`banco.md`](mapa/banco.md), [`funcionalidades.md`](mapa/funcionalidades.md),
   [`camadas.md`](mapa/camadas.md).
+
+### DEC-279
+**Os avisos das clínicas clientes à Maria pela fila `maria_saida`, desligados (`sql/135`, o PR 17)**
+- **Data:** 05/12/2026.
+- **Contexto:** o PR 17 do plano da Maria (`docs/planos/maria-funcionaria.md` do marialuisa-sistema, seção 8.4) leva à
+  Maria o que acontece com a clínica cliente, para ela acompanhar o responsável pela conta pelo WhatsApp. Os Termos v11
+  (cláusula 5.2.1) e a Política v29 (DEC-276) já dizem que a assistente da RXSync fala com o responsável durante o
+  contrato; faltava a RXSync mandar os avisos.
+- **Decisão:**
+  - 8 tipos novos entram na `maria_saida` na mesma transação em que o dado muda, pelos gatilhos do banco:
+    - `onboarding.parado` (o 25 grava `cadastro.parado_aviso`; só nas etapas de implantação, sem go-live): `etapa` e
+      `dias_parado`;
+    - `teste.acabando` (o 25 grava `cadastro.trial_aviso`): `termina_em` e `plano`;
+    - `whatsapp.caiu` e `whatsapp.voltou` (a vigia do 23 marca a queda real da clínica, com o e-mail a ela, na
+      `estado_workflows`; a volta só depois de uma queda avisada): `caiu_em` e `voltou_em`;
+    - `cliente.golive` (o 23 grava `cadastro.data_golive`): `golive_em` e `plano`;
+    - `cliente.cancelamento` (a exclusão da conta confirmada pelo painel, `conta_exclusoes`): `motivo_escolhido`,
+      vazio por enquanto (o painel ainda não pergunta o motivo);
+    - `cliente.parou` (uma vez por dia, pelo 44, a `rx_maria_parados`: a clínica no ar há 7 dias ou mais, sem
+      mensagens de 7 a 30 dias): `dias_sem_uso`;
+    - `cobranca.atrasada` (o 31, no "Gravar aviso de atraso", chama a `rx_maria_cobranca_atrasada`): `dias` e
+      `link_pagamento`, só o link oficial do Asaas (outro endereço não entra);
+  - a pessoa é sempre o responsável pela conta: o WhatsApp do dono e, sem ele, o telefone do cadastro, nunca o número
+    da assistente da clínica nem um paciente; o consentimento vai como os Termos aceitos (a v11 em diante) ou, antes, a
+    caixa do WhatsApp; a clínica interna (de teste) e quem saiu da Maria (DEC-278) nunca geram aviso;
+  - um aviso por ocorrência: a coluna nova `maria_saida.ocorrencia` (a data, o começo da queda ou o número do pedido de
+    cancelamento) entra no índice único com o tipo e o código; os tipos de lead continuam um por código;
+  - nasce desligado: nenhum dos 8 tipos entra na chave `maria_eventos`; cada um liga por SQL num PR, quando o touch
+    point dele estiver pronto do lado da Maria;
+  - o aviso nunca derruba a gravação da clínica (falhou, fica só o aviso no registro do Postgres).
+- **Por quê:** o mesmo caminho dos avisos de lead (a fila com reenvio, o 44 e a chave da Maria), sem workflow novo e
+  sem mandar nada que a Maria ainda não saiba tratar.
+- **Descartado:** um tipo para a pessoa que não é o responsável (a equipe ou a assistente: os Termos falam só do
+  responsável); mandar o motivo do cancelamento em texto livre (só o motivo escolhido numa lista, quando o painel
+  perguntar).
+- **Fica para depois:** a pergunta do motivo no cancelamento do painel (uma mudança de tela, que passa primeiro pelo
+  fluxo).
+- **Situação:** vigente (desligado até cada tipo entrar na `maria_eventos`).
+- **Código antigo:** —
+- **Origem:** o pedido do Jean de 05/12/2026, trazido pelo orquestrador (o item 4, o PR 17 do plano da Maria).
+- **Mapa:** [`site.md`](mapa/site.md), [`clientes.md`](mapa/clientes.md), [`financeiro.md`](mapa/financeiro.md),
+  [`banco.md`](mapa/banco.md), [`funcionalidades.md`](mapa/funcionalidades.md).
