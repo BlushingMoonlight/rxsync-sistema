@@ -21,7 +21,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-286**),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-287**),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -322,6 +322,7 @@ correspondente.
 | [DEC-283](#dec-283) | O pagar do cadastro progressivo (o CP-4, `sql/137`): a conta em teste sem plano escolhe o plano e passa os dados de quem paga em Conta › Plano e pagamento › "Escolher o plano"; o valor da tabela `precos`; a cobrança pelo mesmo pedido ao 30 do "pagar o teste"; o caminho de hoje igual | vigente | — |
 | [DEC-284](#dec-284) | As respostas do Jean de 06/12/2026: as Q-RN-1 a Q-RN-3 da assistente das clínicas (DEC-282) e as Q-CP4-1 a Q-CP4-5 do pagar (DEC-283) ficam com as sugestões | vigente | — |
 | [DEC-285](#dec-285) | O CP-3 do cadastro progressivo: o contratar só cria a conta (o D1 e o D2), o painel abre no primeiro acesso ("Sobre a clínica" e "Conectar o WhatsApp", `sql/138`), os links sem o plano e a Política v30 | vigente | — |
+| [DEC-286](#dec-286) | Os Termos v12 (a resposta do Jean à Q-CP3-10): o contratar novo como ele é (1.1 sem CPF nem CNPJ e com o aceite único, 1.3 o registro que o código guarda, 4.13 um teste por WhatsApp, o painel também só com um código no e-mail); a chave `termos_v12` (`sql/139`) e o e-mail de 30 dias às clínicas | vigente | — |
 | [DEC-099](#dec-099) | Link de pagamento para a consulta marcada pela equipe, só quando ela pede | vigente | — |
 
 ## Códigos antigos
@@ -7705,7 +7706,7 @@ pergunta repetida; a retomada sai do 10**
     antiga aberta ainda chama);
   - **não mudam:** a lógica dos workflows do n8n (o 20, o 23 e o 29 já tinham as ações; no 30 mudam só as notas), o
     `conectar.html`, o `onboarding.html` e o pagar; o 20 continua aceitando o caminho anterior de uma página antiga
-    aberta; os Termos (a Q-CP3-10).
+    aberta; os Termos (a Q-CP3-10, respondida na [DEC-286](#dec-286): os Termos v12).
 - **Por quê:** é o fluxo aprovado (D1 a D4, DEC-270): 4 coisas para criar a conta e o resto em contexto; o passo do
   primeiro acesso decidido pelo banco, para o navegador não decidir o que a conta já fez.
 - **Descartado:** manter o contratar antigo ao lado do novo (dois caminhos para a mesma coisa); o D3 e o D4 como telas
@@ -7732,17 +7733,87 @@ pergunta repetida; a retomada sai do 10**
   - Q-CP3-8: o PR que tira o Chatwoot (a DEC-276 o chamava de Política v30) passa a ser a Política v31. Sugestão: fica;
   - Q-CP3-9: a ficha da Central não mostra em que passo do primeiro acesso a conta está. Sugestão: entra no CP-5, com
     os pedidos do painel.
-  - **Q-CP3-10 (os Termos v11 e o contratar novo; o PR do site do CP-3 só entra depois de o Jean responder a esta
-    questão):** o D1 grava o aceite da v11, mas a v11 foi escrita para o contratar anterior em 4 pontos: a cláusula 1.1
+  - **Q-CP3-10 (os Termos v11 e o contratar novo; respondida na [DEC-286](#dec-286)):** o D1 grava o aceite da v11, mas a v11 foi escrita para o contratar anterior em 4 pontos: a cláusula 1.1
     fecha o contrato com o CPF ou CNPJ e duas caixas; a 1.3 guarda a razão social, o CNPJ e o nome e o CPF de quem
     aceitou; a 4.13 conta um teste por CNPJ ou CPF (o cadastro progressivo conta um por WhatsApp, DEC-280); e o Anexo II,
     na segurança, diz que a entrada é "e-mail, senha e código" (a conta nova entra só com o código no e-mail). Os Termos
     não mudam neste PR. Sugestão: os Termos v12 com essas 4 partes ajustadas, num PR próprio, com o texto para o Jean
     revisar, e o aviso de 30 dias aos clientes atuais, como na DEC-262; até lá, o aceite fica registrado como o da v11.
-- **Situação:** vigente. O plano e o desenho marcam o CP-3 como "saiu". O PR do site do CP-3 entra no Merge só depois
-  da resposta do Jean à Q-CP3-10.
+- **Respondidas:**
+  - Q-CP3-10 → [DEC-286](#dec-286)
+- **Situação:** vigente. O plano e o desenho marcam o CP-3 como "saiu". O PR do site do CP-3 entra no Merge junto com
+  o par dos Termos v12 ([DEC-286](#dec-286)), a resposta do Jean à Q-CP3-10.
 - **Código antigo:** —
 - **Origem:** o plano do cadastro progressivo (DEC-265), os desenhos D1 a D4 (DEC-270) e a ordem do orquestrador (o
   CP-3).
 - **Mapa:** [`site.md`](mapa/site.md), [`painel-novo.md`](mapa/painel-novo.md), [`clientes.md`](mapa/clientes.md),
   [`jornadas.md`](mapa/jornadas.md), [`banco.md`](mapa/banco.md), [`funcionalidades.md`](mapa/funcionalidades.md).
+
+### DEC-286
+- **Contexto:** a resposta do Jean à Q-CP3-10 ([DEC-285](#dec-285)), em 06/12/2026, trazida pelo orquestrador. O
+  contratar novo (o CP-3) grava o aceite dos Termos v11, mas a v11 foi escrita para o contratar anterior: a cláusula 1.1
+  fecha o contrato com o CPF ou CNPJ e duas caixas; a 1.3 guarda a razão social, o CNPJ e o CPF de quem aceitou; a 4.13
+  conta um teste por CNPJ ou CPF; e o painel, nas Definições e nos Anexos I e II, abre só com o e-mail, a senha e o
+  código.
+- **Decisão:** os **Termos v12** (`termos/2026-12-v12.html`, publicados em 06/12/2026; a v11 continua publicada, como as
+  anteriores) descrevem o contratar novo como ele é, mudando só o necessário:
+  - **1.1 (como se contrata):** a contratação se fecha com o nome de quem contrata, o e-mail e o WhatsApp da clínica, a
+    caixa de aceite única (os Termos, com o Anexo II, e a Política) e a confirmação do e-mail pelo código de uso único;
+    sem CPF, CNPJ, endereço nem pagamento nesse momento: os dados de quem paga entram pelo painel, ao escolher o plano
+    ([DEC-283](#dec-283));
+  - **1.3 (o registro do aceite):** o que o código guarda (`rx_conta_pedir` e `rx_conta_confirmar`, `sql/136` e
+    `sql/138`): o nome, o e-mail e o WhatsApp informados, a data e a hora, o IP, o navegador e a versão dos Termos e do
+    Anexo II (o `cadastro` e a `aceites_documentos`, contexto `cadastro_conta`), sem a razão social, o CNPJ nem o CPF de
+    quem aceitou;
+  - **4.13 (um teste):** um teste por número de WhatsApp, como a `rx_conta_whatsapp_usado` faz ([DEC-280](#dec-280)): o
+    número que já testou ou já é de um cliente não recebe um teste novo, e o e-mail que já tem conta não abre outra;
+  - **o painel sem senha** (Definições, Anexo I e Anexo II, item 7): o painel abre com o e-mail, a senha e o código, ou
+    só com um código de uso único no e-mail (o `entrar_email`, [DEC-280](#dec-280)); a conta criada pelo contratar não
+    tem senha;
+  - **a BrasilAPI** (Anexo II, item 9): a busca do CEP e do CNPJ passa da página de contratação ao painel, ao escolher o
+    plano, como a Política v30 já diz (consequência da 1.1);
+  - **a versão e a data** no topo, com o "O que mudou" em relação à v11 e o resumo da v11 para quem está numa versão
+    anterior;
+  - **o que muda para cada um:** o `contratar.html` (o `conta_pedir`) e o painel (a primeira senha) gravam a v12; quem
+    contratar a partir do Merge aceita a v12 na hora; as clínicas que já têm conta recebem o e-mail de 30 dias, pelo
+    mesmo mecanismo da [DEC-262](#dec-262) e da [DEC-276](#dec-276): a chave **`termos_v12`** (`sql/139`, como a
+    `termos_v11` do `sql/132`), que o Jean liga na Central no dia do e-mail (nível 3, "Termos v12"); a v12 vale nos
+    contratos novos desde o Merge (com a v11 ainda aceita de quem abriu a página antes, até a chave ser ligada) e, para
+    quem já é cliente, 30 dias depois da chave, em qualquer versão anterior; a `termos_v11` não precisa ser ligada; o
+    workflow 04 manda o "ligar_chave" da `termos_v12` à `rx_central_termos_v12`;
+  - **a Política** continua a v30 (ela já descrevia o contratar novo, [DEC-285](#dec-285)); só o link dos Termos passa
+    à v12, anotado no histórico da v30, como foi feito na v27 com a v10. A v31 continua prometida ao PR que tira o
+    Chatwoot;
+  - **o site:** todos os links dos Termos (a página inicial, o contratar, o painel, os guias, a página de preços e a do
+    painel da clínica, a Política) e o endereço fixo `/termos/` passam à v12.
+- **Por quê:** os Termos precisam dizer o que o sistema faz de verdade, e o aceite do contratar novo precisa valer como
+  prova do que a pessoa viu.
+- **Descartado:** seguir gravando a v11 no contratar novo; escrever cláusula nova além do que o contratar novo exige; uma
+  Política v31 só para o link.
+- **Questões abertas para o Jean** (outras partes da v12 que ainda falam do contratar anterior; o texto da v12 não as
+  muda, porque o Jean só decidiu os 4 pontos acima. Sugestão comum: entrar na própria v12 antes do Merge, enquanto ela
+  não foi mandada às clínicas, para não precisar de outro e-mail de 30 dias):
+  - Q-T12-1: o topo diz "Cliente", "Representante" e "Plano contratado" "a identificar no ato do aceite", e a página
+    preenche esses campos com os dados que o contratar antigo mandava no endereço; o contratar novo não manda nada.
+    Sugestão: "Cliente: o identificado no cadastro e no Painel de Configuração"; tirar "Plano contratado" do topo;
+  - Q-T12-2: a 1.2 diz que quem aceita obriga "a pessoa jurídica indicada no cadastro", e no aceite ainda não há CNPJ.
+    Sugestão: "a clínica ou a pessoa jurídica indicada no cadastro ou, depois, no Painel de Configuração";
+  - Q-T12-3: a 1.6 diz que o e-mail de confirmação traz o plano contratado e os valores; o e-mail da conta criada
+    (`rx_conta_confirmar`) traz o código da clínica, a versão aceita com o link e a data, sem plano (ele só é escolhido
+    depois). Sugestão: a 1.6 diz "a versão aceita, a data do aceite e o link permanente"; o plano e os valores, na
+    escolha do plano;
+  - Q-T12-4: a 4.11 diz "No ato do aceite, o Cliente poderá optar pelo Teste Gratuito" e fala do "plano escolhido no
+    cadastro" e da "modalidade e a forma de pagamento escolhidos no cadastro"; no contratar novo, toda conta nasce no
+    teste, sem plano, e o plano, o ciclo e a forma são escolhidos no painel depois do go-live
+    ([DEC-283](#dec-283), Q-CP4-2). Sugestão: "a conta criada pela página de contratação começa no Teste Gratuito" e "o
+    plano escolhido no Painel de Configuração";
+  - Q-T12-5: a 4.5 diz que a senha do painel "é criada pelo próprio Cliente", e a 7.8 fala só do sigilo da senha e do
+    "Esqueci a senha"; a conta criada pelo contratar entra sem senha, só pelo código no e-mail. Sugestão: a 7.8 passa a
+    pedir também o cuidado com o acesso ao e-mail da conta, por onde chega o código.
+- **Situação:** vigente.
+- **Código antigo:** —
+- **Origem:** a resposta do Jean à Q-CP3-10, de 06/12/2026, trazida pelo orquestrador.
+- **Mapa:** [`site.md`](mapa/site.md), [`jornadas.md`](mapa/jornadas.md), [`painel.md`](mapa/painel.md),
+  [`painel-novo.md`](mapa/painel-novo.md), [`central.md`](mapa/central.md), [`banco.md`](mapa/banco.md),
+  [`funcionalidades.md`](mapa/funcionalidades.md), [`pacotes.md`](mapa/pacotes.md); o plano
+  [`2026-12-05-cadastro-progressivo.md`](planos/2026-12-05-cadastro-progressivo.md).

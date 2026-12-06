@@ -94,14 +94,16 @@ A ordem é uma proposta da pesquisa, sem dado que a valide: ela muda com as lacu
 | --- | --- | --- | --- |
 | CP-1 | rxsync-sistema | a pesquisa de design e a prancheta do criar a conta, do mínimo e do conectar (o ADR 0004); o Jean aprova pelas fotos | o ok deste plano |
 | CP-2 | rxsync-sistema | **saiu** (DEC-280, `sql/136`; as ações novas do 20 e do 29 estão na DEC-280): o SQL e o 20: a conta nasce com o nome, o e-mail, o WhatsApp e o aceite (status "Em teste", sem plano, com o Gestão liberado); o código do e-mail (a entrada pelo Google fica para um PR depois do CP-5, com a Política, Q-CP-2); o faturamento sai do aceite e passa ao pagar; o mínimo grava no lugar das respostas do onboarding | CP-1 |
-| CP-3 | rxsync e rxsync-sistema | **saiu** (DEC-285, `sql/138`, a Política v30; as questões Q-CP3-1 a Q-CP3-10 estão na DEC-285): o contratar novo (criar a conta) e o painel com o mínimo e o conectar logo depois; a Política (o cadastro parado antes da conta apagado em 30 dias, Q-CP-3; a consulta do CNPJ já está, a BrasilAPI; o IP de 90 dias, DEC-281; os dados de quem paga entram pelo painel, que consulta a BrasilAPI, DEC-284) | CP-2 |
+| CP-3 | rxsync e rxsync-sistema | **saiu** (DEC-285, `sql/138`, a Política v30; as questões Q-CP3-1 a Q-CP3-10 estão na DEC-285; a Q-CP3-10, os Termos, foi respondida na DEC-286): o contratar novo (criar a conta) e o painel com o mínimo e o conectar logo depois; a Política (o cadastro parado antes da conta apagado em 30 dias, Q-CP-3; a consulta do CNPJ já está, a BrasilAPI; o IP de 90 dias, DEC-281; os dados de quem paga entram pelo painel, que consulta a BrasilAPI, DEC-284) | CP-2 |
 | CP-4 | rxsync-sistema e rxsync | **saiu** antes do CP-3, por decisão do Jean (DEC-283, `sql/137`, a ação `assinatura_escolher_plano` do 24 e a tela Conta › Plano e pagamento › "Escolher o plano"): o pagar: uma tela com o plano, o CPF ou CNPJ (com a razão social e o endereço pela consulta do CNPJ), o CEP, o número e o titular; a cobrança no Asaas só daí | CP-3 |
 | CP-5 | rxsync-sistema e rxsync | o resto em contexto: os pedidos do painel no dia 1 a 5, na ordem da seção 3; o 21 deixa de mandar o formulário longo; a aprovação do conteúdo pelo responsável técnico antes do go-live (Q-CP2-3); o e-mail do go-live (o 23) da conta sem plano manda escolher o plano no painel (DEC-284); **quem está no meio do cadastro antigo continua de onde parou, sem dar de novo o que já deu e sem perder nada, com um teste para isso** (DEC-281) | CP-3 |
 | CP-6 | rxsync-sistema e marialuisa-sistema | a retomada (seção 5), **primeiro as clínicas que estão no meio do cadastro antigo** (DEC-281): o e-mail com o link (e a cadência por e-mail a quem não tem WhatsApp válido), o teste de balanceamento, o gatilho novo da conta sem WhatsApp conectado na Maria e a Política | CP-2 e a Maria ligada (J-87) |
 | CP-7 | rxsync-sistema | a medição (seção 6) em Central › Crescimento | CP-2 |
 
-Os Termos: o pagar e o teste sem plano mudam a cláusula da contratação; o texto entra na versão única do passo 17 do
-plano da Maria (DEC-262), com um e-mail só às clínicas.
+Os Termos: o contratar novo mudou a cláusula da contratação; saíram os Termos v12 (DEC-286, a resposta à Q-CP3-10,
+`sql/139`, a chave `termos_v12`): a contratação sem CPF nem CNPJ e com o aceite único (1.1), o registro do aceite como o
+código guarda (1.3), um teste por WhatsApp (4.13) e o painel também só com um código no e-mail (Definições, Anexo I e
+Anexo II), com o e-mail de 30 dias às clínicas que já têm conta, como na DEC-262 e na DEC-276.
 
 **Quem está no meio do cadastro antigo (DEC-281).** Há clínicas de verdade que começaram pelo `contratar.html` de
 hoje e estão no `conectar.html` ou no `onboarding.html`. Elas seguem por essas páginas, sem mudança, até o CP-5. O
