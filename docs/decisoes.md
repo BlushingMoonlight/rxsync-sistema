@@ -7990,7 +7990,9 @@ pergunta repetida; a retomada sai do 10**
     `v11_ligada_em` ou a `v12_ligada_em` existe), o Jean mandou o e-mail naquele dia (DEC-276, DEC-286). O `sql/142`
     grava, para cada clínica com conta e e-mail que ainda não aceitou aquela versão, um aviso manual em
     `termos_avisos` (`enviado_em` na data gravada, `vale_em` na data mais 30, sem id do Resend); quem já tem aviso fica
-    como está;
+    como está. O aviso da v12 convertido segue valendo; o da v11 fica só como registro de que o aviso saiu, e a data
+    da v11 deixa de ser aplicada: a clínica avisada da v11 passa direto à v12, na data do aviso da v12 dela, o que é
+    mais tarde do que o prometido e não prejudica a clínica;
   - **a versão passa a valer sozinha** (`sql/142`): a tabela `termos_versoes` guarda cada versão com a data de publicação
     escrita no próprio documento ("Publicada em") e o que muda, para o e-mail (a v10, a v11 e a v12 com a lista do topo
     dos Termos v12, "O que mudou"); a versão nova entra ali num SQL do PR dela, com a mesma data do documento, e é isso
@@ -8018,8 +8020,9 @@ pergunta repetida; a retomada sai do 10**
     reserva de 30 minutos, que só muda a linha ainda sem envio e livre há 30 minutos e só devolve a linha que de fato
     mudou; e a trava de transação (`pg_try_advisory_xact_lock`) no começo da `rx_termos_avisos_reservar`: a segunda
     rodada ao mesmo tempo sai vazia. No Resend, o envio leva o cabeçalho `Idempotency-Key:
-    termos-<versão>-<clínica>-<tentativa>`: se o 25 cair depois do envio e antes de gravar, a rodada seguinte repete a
-    mesma chave e o Resend não manda de novo; depois de uma falha de verdade, a tentativa muda e o reenvio sai;
+    termos-<versão>-<clínica>-<vale_em>` (o `vale_em` é a data escrita no e-mail, que a reserva devolve): a chave é a
+    mesma em todas as novas tentativas do mesmo dia, e, com um timeout depois de o Resend já ter aceitado, a clínica não
+    recebe duas vezes; no dia seguinte, a data do e-mail muda e a chave também;
   - **o envio que falha não conta:** a clínica segue na versão anterior, a tentativa e o motivo ficam gravados, o 25
     tenta de novo na rodada seguinte e, na terceira falha, avisa o Jean ("Notificar (aviso dos Termos)");
   - **a clínica com conta sem e-mail válido** não recebe o aviso: o 25 avisa o Jean uma vez por versão, só com o código
@@ -8057,8 +8060,8 @@ pergunta repetida; a retomada sai do 10**
   um toque do Jean; a data de cada clínica é a do e-mail que ela recebeu.
 - **Descartado:** um workflow novo só para o aviso (o 25 já faz a rotina e os e-mails às clínicas); uma data igual para
   todas (a do primeiro envio), porque o e-mail que falhou não avisou ninguém; o `aceitas` geral para a senha e o Asaas
-  (uma clínica atrasada deixaria a página antiga passar para todas); a chave de idempotência sem a tentativa (o reenvio
-  depois de uma falha de verdade seria descartado pelo Resend por 24 horas); reescrever a `rx_central` só para tirar o
+  (uma clínica atrasada deixaria a página antiga passar para todas); a chave de idempotência com o número da tentativa (com
+  um timeout depois de o Resend já ter aceitado, a tentativa seguinte mudaria a chave e a clínica receberia duas vezes); reescrever a `rx_central` só para tirar o
   ramo sem uso; mudar os Termos v12 já publicados.
 - **Questões abertas para o Jean:**
   - Q-TSC-1 (os Termos v12 mandados à mão em 06/12/2026?): o e-mail da v12 era tarefa do Jean (DEC-286). Se a chave

@@ -16,11 +16,13 @@
 --      contrato) e rx_termos_email_valido;
 --   4) o envio: rx_termos_avisos_reservar (uma rodada por vez; a clínica com conta sem e-mail válido vira um aviso ao
 --      Jean, uma vez; as clínicas com conta ainda sem aviso, até 40 por rodada, das 8h às 20h, com o e-mail montado e o
---      número da tentativa para a chave de idempotência do Resend) e rx_termos_aviso_gravar (grava o envio só com o id
+--      dia em que a versão passa a valer, que entra na chave de idempotência do Resend) e rx_termos_aviso_gravar (grava o envio só com o id
 --      do Resend; sem ele, conta a falha), que o workflow 25 chama de hora em hora;
 --   5) rx_termos_aviso_manual(versão, dia, clínicas): registra um aviso mandado à mão, só para a lista de clínicas que
 --      de fato receberam (a Q-TSC-1). Este arquivo não a chama. As datas de troca já gravadas ('v11_ligada_em' e
---      'v12_ligada_em') viram avisos manuais (5b);
+--      'v12_ligada_em') viram avisos manuais (5b), como registro de que o aviso saiu; a data da v11 deixa de ser
+--      aplicada: a clínica avisada da v11 passa direto à v12, na data do aviso da v12 dela (mais tarde do que o
+--      prometido, sem prejuízo para ela); a v12 convertida segue valendo;
 --   6) saem as chaves termos_v7 a termos_v12 da central_config (configuração, não dado de cliente), os gatilhos e as
 --      funções delas (rx_termos_v7_data a rx_termos_v12_data, rx_central_termos_v9 a rx_central_termos_v12 e a parte da
 --      termos_v8 na rx_central_extra e na rx_central_conferir_nivel) e a cadeia da regra antiga (rx_termos_vigente_v7 a
@@ -245,7 +247,7 @@ COMMENT ON FUNCTION rx_painel_termos(text, text, text) IS 'A faixa "Termos atual
 -- só com o código da clínica e o motivo (quando o e-mail for corrigido, ela entra no envio normal). Depois, até p_limite
 -- clínicas com conta, com e-mail, que ainda não aceitaram a versão mais nova nem foram avisadas dela: devolve o e-mail
 -- de cada uma, com a data em que a versão passa a valer para ela (o dia de hoje mais 30, nunca antes da publicação mais
--- 30) e o número da tentativa (a chave de idempotência do Resend). A reserva segura a clínica por 30 minutos: só a linha
+-- 30), que o workflow 25 usa na chave de idempotência do Resend (a mesma em toda nova tentativa do dia). A reserva segura a clínica por 30 minutos: só a linha
 -- que de fato mudou volta. Um aviso por clínica e por versão; o que passar do limite vai na rodada seguinte.
 DROP FUNCTION IF EXISTS rx_termos_avisos_reservar(integer, timestamptz);
 CREATE OR REPLACE FUNCTION rx_termos_avisos_reservar(p_limite integer DEFAULT 40, p_agora timestamptz DEFAULT now())
@@ -323,7 +325,7 @@ BEGIN
     RETURN NEXT;
   END LOOP;
 END $function$;
-COMMENT ON FUNCTION rx_termos_avisos_reservar(integer, timestamptz) IS 'O aviso de 30 dias dos Termos (sql/142, DEC-290): uma rodada por vez (trava de transação); a clínica com conta sem e-mail válido vira um aviso ao Jean (uma vez por versão); até p_limite clínicas com conta ainda sem aviso da versão mais nova, das 8h às 20h, com o e-mail montado, a data (hoje + 30) e o número da tentativa; reserva por 30 minutos e só devolve a linha que mudou. Quem usa: workflow 25 ("Reservar avisos dos Termos").';
+COMMENT ON FUNCTION rx_termos_avisos_reservar(integer, timestamptz) IS 'O aviso de 30 dias dos Termos (sql/142, DEC-290): uma rodada por vez (trava de transação); a clínica com conta sem e-mail válido vira um aviso ao Jean (uma vez por versão); até p_limite clínicas com conta ainda sem aviso da versão mais nova, das 8h às 20h, com o e-mail montado, a data (hoje + 30, que entra na chave de idempotência) e o número da tentativa; reserva por 30 minutos e só devolve a linha que mudou. Quem usa: workflow 25 ("Reservar avisos dos Termos").';
 
 -- Grava o resultado do envio. Com o id do Resend: a clínica está avisada (enviado_em, vale_em, o id), uma vez só. Sem
 -- ele: não conta como avisada; soma a tentativa, guarda o motivo e, na terceira falha seguida, devolve o aviso à
@@ -385,7 +387,9 @@ COMMENT ON FUNCTION rx_termos_aviso_manual(text, date, text[]) IS 'Registra um a
 -- Se a chave termos_v11 ou termos_v12 chegou a ser ligada (estado_workflows 'termos', 'v11_ligada_em' ou
 -- 'v12_ligada_em'), o Jean mandou o e-mail à mão naquele dia (DEC-276, DEC-286): vira o aviso manual de cada clínica com
 -- conta e e-mail que ainda não aceitou aquela versão, com enviado_em na data gravada e vale_em na data mais 30. Não
--- muda aviso que já existe. As datas ficam em estado_workflows, como registro.
+-- muda aviso que já existe. As datas ficam em estado_workflows, como registro. O aviso da v11 convertido fica só como
+-- registro de que saiu: a v11 já não é a mais nova, e a clínica avisada dela passa direto à v12, na data do aviso da v12
+-- dela (mais tarde do que o prometido, sem prejuízo para ela). O aviso da v12 convertido segue valendo.
 INSERT INTO termos_avisos AS t (cliente_id, versao, email, versao_antes, enviado_em, vale_em, origem)
 SELECT c.cliente_id, d.versao, lower(btrim(c.email)), COALESCE(rx_termos_ultima_aceita(c.cliente_id), ''),
        d.em, (d.em AT TIME ZONE 'America/Sao_Paulo')::date + 30, 'manual'
@@ -544,7 +548,7 @@ END $function$;
 COMMENT ON FUNCTION rx_central_extra(text, text, jsonb, text, text) IS 'Ações novas da Central (sql/082, #225): avisos com texto (DEC-179), app autenticador (DEC-180) e notificações no aparelho (DEC-181); a chave termos_v8 saiu no sql/142 (DEC-290). Quem usa: workflow 04.';
 
 -- ============================================================ 7) a anonimização dos 5 anos leva o e-mail do aviso
--- rx_cadastro_cinco_anos: o corpo de antes (sql/138) e, no fim, o e-mail guardado em termos_avisos sai junto com o do
+-- rx_cadastro_cinco_anos: o corpo de antes (sql/065) e, no fim, o e-mail guardado em termos_avisos sai junto com o do
 -- cadastro (a Política v30: o cadastro e o aceite ficam 5 anos depois do fim do contrato). No "Dados apagados" o e-mail
 -- do cadastro fica (é a prova do contrato e do aceite), e o do aviso também.
 CREATE OR REPLACE FUNCTION public.rx_cadastro_cinco_anos()

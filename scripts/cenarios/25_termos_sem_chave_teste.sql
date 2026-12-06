@@ -12,7 +12,7 @@
 --      e-mail com a data de hoje mais 30, o link e as mudanças das versões do meio só para quem está antes delas;
 --      limite por rodada, o resto na seguinte;
 --   5) idempotência: a reserva não deixa duas rodadas mandarem ao mesmo tempo (duas reservas seguidas; a trava de
---      transação e a condição da reserva no corpo da função); o número da tentativa para a chave do Resend; enviado uma
+--      transação e a condição da reserva no corpo da função); a data que entra na chave do Resend, a mesma na nova tentativa do dia; enviado uma
 --      vez, nunca de novo;
 --   6) a falha: sem o id do Resend, não conta como avisada, tenta de novo depois e avisa a equipe na terceira;
 --   7) o aviso à mão (Q-TSC-1): só para as clínicas da lista, grava o dia e os 30 dias, sem mexer no aviso que já saiu;
@@ -137,7 +137,7 @@ SELECT pg_temp.ok((SELECT count(*) FROM termos_avisos WHERE cliente_id = 'CLI-TS
 SELECT pg_temp.ok(NOT (rx_termos_aviso_gravar('CLI-TSC-FAL', '2099-01-v99', pg_temp.hoje() + 30, '', 'statusCode 500', pg_temp.as_(10))->>'avisado')::boolean, 'sem o id do Resend, não conta como avisada');
 SELECT pg_temp.ok((SELECT enviado_em IS NULL AND tentativas = 1 AND ultimo_erro = 'statusCode 500' AND resend_id = '' FROM termos_avisos WHERE cliente_id = 'CLI-TSC-FAL'), 'a falha fica com a tentativa e o motivo');
 SELECT pg_temp.ok(NOT (rx_termos_vigente_clinica('CLI-TSC-FAL')->>'valendo')::boolean AND rx_termos_vigente_clinica('CLI-TSC-FAL')->>'clientes_desde' IS NULL, 'quem não recebeu segue na versão anterior, sem data');
-SELECT pg_temp.ok(EXISTS (SELECT 1 FROM rx_termos_avisos_reservar(100, pg_temp.as_(13)) WHERE cliente_id = 'CLI-TSC-FAL' AND tentativa = 2), 'a falha volta na rodada seguinte, com a tentativa 2 (outra chave no Resend)');
+SELECT pg_temp.ok(EXISTS (SELECT 1 FROM rx_termos_avisos_reservar(100, pg_temp.as_(13)) WHERE cliente_id = 'CLI-TSC-FAL' AND tentativa = 2 AND vale_em::date = pg_temp.hoje() + 30), 'a falha volta na rodada seguinte, com a tentativa 2 e a mesma data (a mesma chave no Resend)');
 SELECT pg_temp.ok(rx_termos_aviso_gravar('CLI-TSC-FAL', '2099-01-v99', pg_temp.hoje() + 30, '', 'statusCode 500', pg_temp.as_(13))->>'aviso_equipe' IS NULL, 'segunda falha: ainda sem aviso à equipe');
 SELECT pg_temp.ok(rx_termos_aviso_gravar('CLI-TSC-FAL', '2099-01-v99', pg_temp.hoje() + 30, '', '', pg_temp.as_(14))->>'aviso_equipe' LIKE '%CLI-TSC-FAL%3 tentativas%', 'terceira falha: aviso à equipe');
 SELECT pg_temp.ok((rx_termos_aviso_gravar('CLI-TSC-FAL', '2099-01-v99', pg_temp.hoje() + 30, 're_fal', '', pg_temp.as_(15))->>'avisado')::boolean, 'quando sai, conta como avisada');
