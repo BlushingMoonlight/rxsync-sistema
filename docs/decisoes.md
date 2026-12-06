@@ -7832,19 +7832,32 @@ pergunta repetida; a retomada sai do 10**
 - **Decisão:** o desenho do programa de indicação sai para o Jean aprovar, em
   [`front/indicacao.md`](front/indicacao.md), com a prancheta (`_pranchetas/indicacao-painel.html` e
   `_pranchetas/indicacao-central.html` no `rxsync`) e as fotos em `front/fotos/indicacao/`. **O código só depois do ok
-  do Jean** às fotos e às questões Q-IND-1 a Q-IND-13. O que o desenho propõe:
+  do Jean** às fotos e das respostas às questões Q-IND-1 a Q-IND-19; nenhuma sugestão vale como decidida antes disso. O
+  que o desenho propõe:
   - **o código e o link por clínica pagante**, sorteados no banco (`cadastro.indicacao_codigo`), e o link do contratar
     com `?indicacao=`; sem consulta pública do código;
   - **o cadastro pelo link** no contratar novo do CP-3: o código vai no `conta_pedir` do 20 (`rx_conta_pedir`) e fica
     no lead; a indicação nasce no `conta_confirmar`, numa tabela nova `indicacoes`;
   - **os 15% só na primeira mensalidade**, pelo 30: a assinatura é criada como hoje e o valor da primeira cobrança muda
-    no Asaas (`PUT /payments/{id}`), porque o Asaas não tem desconto só na primeira cobrança (o `discount` da assinatura
-    é desconto de pontualidade, em todas as cobranças); o "Entender evento" passa a esperar o valor com desconto;
-  - **o mês grátis** 7 dias depois do pagamento confirmado do indicado, se ele não desistiu, pelo 31: a próxima
-    mensalidade pendente de quem indicou é removida no Asaas (`DELETE /payments/{id}`) pela fila
-    `central_pedidos_asaas`, porque o Asaas não tem crédito do cliente; acumula, um mês por cobrança;
+    no Asaas, por um tipo novo da fila (`desconto_primeira`), porque o Asaas não tem desconto só na primeira cobrança (o
+    `discount` da assinatura é desconto de pontualidade, em todas as cobranças). O valor com desconto fica só na
+    `indicacoes` (`valor_primeira`), **nunca no `cadastro.asaas_valor`**: o "Decidir" do 31 compara esse campo com o
+    `valor_mensal` e pediria o `atualizar_valor` (com `updatePendingPayments`), que desfaria o desconto; o mesmo vale para
+    a troca de plano antes do primeiro pagamento, depois da qual o 31 pede o desconto de novo. O "Entender evento" do 30
+    lê o esperado da `indicacoes`. A fila aceita hoje `GET`, `POST` e `DELETE`; o `mudar_vencimento` usa
+    `POST /payments/{id}` só com o `dueDate`, e a documentação descreve o `PUT` com campos obrigatórios: os dois ficam
+    para conferir no sandbox. A `rx_indicacao_desconto` recusa o desconto que já existe (a assinatura recriada ao
+    congelar e reativar ou ao trocar o ciclo);
+  - **o mês grátis** 7 dias depois do pagamento confirmado do indicado, se ele não desistiu, pelo 31, com o
+    `GET /payments/{id}` do pagamento do indicado na hora (os `REFUND_*` e `CHARGEBACK_*`): a próxima mensalidade
+    pendente **da assinatura** de quem indicou (a `asaas_assinatura_id` dela e `taxa = false`, como no `sql/113`; nunca
+    pelo `asaas_cliente_id`, que é o mesmo para as clínicas do mesmo CNPJ) é removida no Asaas (`DELETE /payments/{id}`,
+    com um `GET` logo antes) pela fila `central_pedidos_asaas`, porque o Asaas não tem crédito do cliente; o índice
+    único parcial da fila e o estado "Usando" evitam dois pedidos para a mesma cobrança; acumula, um mês por cobrança;
   - **a autoindicação** (o mesmo CPF ou CNPJ, WhatsApp, e-mail ou cliente do Asaas) vai para conferir, sem desconto nem
-    mês até o Jean dizer "Vale" ou "Não vale" na Central;
+    mês até o Jean dizer "Vale" ou "Não vale" na Central; "Para conferir" nunca vira "Não valeu" sozinha, e uma falha
+    técnica (a mudança de valor, o `GET` ou o `DELETE` recusados) também vai para conferir, sem tirar o mês de quem
+    indicou;
   - **o painel** (só o dono): "Indicar uma clínica" em Conta, com o link, os meses e cada indicação, e o mês grátis em
     Plano e pagamento; **a Central**: o Hoje, o bloco "Indicações" no Financeiro, a lista com os filtros, a indicação e o
     bloco na ficha › Cobrança;
@@ -7859,11 +7872,13 @@ pergunta repetida; a retomada sai do 10**
   assinatura e voltar depois (pega as pendentes com o `updatePendingPayments`); zerar a cobrança (sem valor zero na
   documentação); a assinatura começando no mês 2 com uma cobrança avulsa de 85% (fica de reserva, se o sandbox mostrar
   problema); rejeitar a autoindicação sozinho (há o mesmo dono com duas clínicas).
-- **Questões abertas para o Jean** (o código segue a sugestão de cada uma; o detalhe está na seção 9 do desenho):
-  - Q-IND-1: autoindicação (o mesmo CPF ou CNPJ, WhatsApp, e-mail ou cliente do Asaas). Sugestão: vai para conferir;
-    o Jean diz "Vale" ou "Não vale", e o "Vale" só desfaz até a primeira cobrança do indicado;
-  - Q-IND-2: a desistência nos 7 dias não gera o mês. Sugestão: os 7 dias contam do pagamento confirmado; quem cancela
-    depois não tira o mês já ganho;
+- **Questões abertas para o Jean** (o código espera as respostas; o detalhe está na seção 9 do desenho):
+  - Q-IND-1: autoindicação (o mesmo CPF ou CNPJ, WhatsApp, e-mail ou cliente do Asaas). Sugestão: vai para conferir,
+    e só o Jean decide; o "Vale" antes do pagamento aplica os 15% na cobrança em aberto; depois de o indicado pagar o
+    valor cheio, não devolve nada a ele e só libera o mês de quem indicou; o "Vale" se desfaz até a primeira cobrança
+    ser paga;
+  - Q-IND-2: a desistência nos 7 dias não gera o mês. Hoje o 30 conta o arrependimento da `data_aceite`. Sugestão: para
+    a indicação, os 7 dias contam do pagamento confirmado; quem cancela depois não tira o mês já ganho;
   - Q-IND-3: o anual ganha mais um mês no fim. Sugestão: à vista, a próxima anuidade vence 1 mês depois por mês ganho;
     em 12x, a próxima parcela não sai;
   - Q-IND-4: os 15% no Asaas. Sugestão: o valor da primeira cobrança muda depois de criar a assinatura; no anual à
@@ -7871,7 +7886,8 @@ pergunta repetida; a retomada sai do 10**
   - Q-IND-5: o mês grátis no Asaas. Sugestão: remover a próxima mensalidade pendente que vence daqui a 3 dias ou mais;
   - Q-IND-6: quem pode indicar. Sugestão: só a clínica que já pagou a primeira mensalidade, não interna, não cancelada
     nem suspensa; a do Pix combinado pode, e o mês dela vai para conferir;
-  - Q-IND-7: o que a clínica que indicou vê. Sugestão: o nome da indicada só depois que ela paga;
+  - Q-IND-7: o que a clínica que indicou vê (a prancheta mostra o nome, a data do pagamento e o estado da indicada).
+    Sugestão: o nome e a data só depois que ela paga; antes, "Uma clínica em teste";
   - Q-IND-8: o contratar pelo link. Sugestão: só a linha da indicação, sem o nome de quem indicou e sem consulta do
     código;
   - Q-IND-9: os meses a usar ao cancelar. Sugestão: acabam com o contrato, sem virar dinheiro;
@@ -7879,7 +7895,16 @@ pergunta repetida; a retomada sai do 10**
   - Q-IND-11: os Termos e a Política. Sugestão: os Termos v13 (os v12 são os do contratar novo) e a Política seguinte à
     vigente, com o aviso de 30 dias como na DEC-262; a indicação só liga depois;
   - Q-IND-12: o prazo de guarda. Sugestão: 5 anos depois do fim do contrato de quem indicou;
-  - Q-IND-13: o link. Sugestão: direto ao contratar, com a página das regras ligada.
+  - Q-IND-13: o link. Sugestão: direto ao contratar, com a página das regras ligada;
+  - Q-IND-14: estorno ou chargeback depois do mês lançado. Sugestão: os 7 dias também no cartão; depois, o mês fica, a
+    cobrança removida não é restaurada, e o Jean decide caso a caso;
+  - Q-IND-15: a cobrança removida que foi paga. Sugestão: vira pagamento antecipado da próxima mensalidade, e o mês
+    continua;
+  - Q-IND-16: o lead com dois códigos. Sugestão: fica o primeiro;
+  - Q-IND-17: o código. Sugestão: 6 letras e números, sorteados no banco;
+  - Q-IND-18: o IP. Sugestão: não usar, para não guardar dado novo;
+  - Q-IND-19: o valor divergente (`pago_verificar`). Sugestão: segue o caminho de hoje, e a indicação espera o Jean
+    marcar o pagamento.
 - **Situação:** vigente. O desenho saiu; o código espera o ok do Jean, em PRs pequenos (o banco e a Central desligados; o
   30 e o 31 no sandbox; o painel, o contratar, os Termos e a Política; ligar; o touch point da Maria).
 - **Código antigo:** —
