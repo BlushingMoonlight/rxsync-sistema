@@ -48,6 +48,9 @@ INSERT INTO aceites_documentos (cliente_id, documento, versao, contexto) VALUES 
 UPDATE cadastro SET status = 'Ativo', data_golive = '2026-12-02', trial_fim = '2026-12-16' WHERE cliente_id = 'CLI-T47-A';
 SELECT pg_temp.ok((SELECT corpo->'dados' FROM maria_saida WHERE tipo = 'cliente.golive') = '{"plano": "Gestão", "golive_em": "2026-12-02"}', 'o começo da operação, com a data e o plano');
 SELECT pg_temp.ok((SELECT corpo->'consentimento' @> '{"whatsapp": true, "texto_versao": "termos-2026-12-v11"}' FROM maria_saida WHERE tipo = 'cliente.golive'), 'com os Termos v11, o consentimento é a cláusula 5.2.1');
+UPDATE cadastro SET trial_aviso = 'painel 2026-12-06T10:00:00.000Z' WHERE cliente_id = 'CLI-T47-A';
+SELECT pg_temp.ok(pg_temp.n('teste.acabando') = 0, 'o pedido de pagar o teste pelo painel (o 24) não é o teste acabando');
+UPDATE cadastro SET trial_aviso = '' WHERE cliente_id = 'CLI-T47-A';
 UPDATE cadastro SET trial_aviso = '2026-12-14' WHERE cliente_id = 'CLI-T47-A';
 SELECT pg_temp.ok((SELECT corpo->'dados' FROM maria_saida WHERE tipo = 'teste.acabando') = '{"plano": "Gestão", "termina_em": "2026-12-16"}', 'o fim do teste, com a data e o plano');
 
@@ -58,11 +61,15 @@ UPDATE estado_workflows SET valor = '{"falhas": 0, "avisado": false, "aberto_em"
 SELECT pg_temp.ok(pg_temp.n('whatsapp.voltou') = 0, 'a volta de uma queda que não foi não vai');
 UPDATE estado_workflows SET valor = '{"falhas": 1, "avisado": false, "clinica": false, "inicio": "2026-12-05T11:00:00Z"}' WHERE workflow = '23_conexao' AND chave = 'CLI-T47-A';
 UPDATE estado_workflows SET valor = '{"falhas": 3, "avisado": true, "clinica": true, "inicio": "2026-12-05T11:00:00Z"}' WHERE workflow = '23_conexao' AND chave = 'CLI-T47-A';
-SELECT pg_temp.ok((SELECT corpo->'dados'->>'caiu_em' FROM maria_saida WHERE tipo = 'whatsapp.caiu') = '2026-12-05T11:00:00Z', 'a queda real vai, com o começo');
+SELECT pg_temp.ok((SELECT corpo->'dados'->>'caiu_em' FROM maria_saida WHERE tipo = 'whatsapp.caiu' AND ocorrencia = '2026-12-05T11:00:00Z') = '2026-12-05T11:00:00Z', 'a queda real vai, com o começo');
 UPDATE estado_workflows SET valor = '{"falhas": 4, "avisado": true, "clinica": true, "inicio": "2026-12-05T11:00:00Z"}' WHERE workflow = '23_conexao' AND chave = 'CLI-T47-A';
 SELECT pg_temp.ok(pg_temp.n('whatsapp.caiu') = 1, 'a mesma queda não repete a cada checagem');
 UPDATE estado_workflows SET valor = '{"falhas": 0, "avisado": false, "aberto_em": "2026-12-05T11:40:00Z"}' WHERE workflow = '23_conexao' AND chave = 'CLI-T47-A';
-SELECT pg_temp.ok((SELECT corpo->'dados'->>'voltou_em' FROM maria_saida WHERE tipo = 'whatsapp.voltou') = '2026-12-05T11:40:00Z', 'a volta vai, com a hora');
+SELECT pg_temp.ok((SELECT corpo->'dados'->>'voltou_em' FROM maria_saida WHERE tipo = 'whatsapp.voltou' AND ocorrencia = '2026-12-05T11:00:00Z') = '2026-12-05T11:40:00Z', 'a volta vai, com a hora');
+UPDATE estado_workflows SET valor = '{"falhas": 3, "avisado": true, "clinica": false, "inicio": "2026-12-05T12:00:00Z"}' WHERE workflow = '23_conexao' AND chave = 'CLI-T47-A';
+SELECT pg_temp.ok(pg_temp.n('whatsapp.caiu') = 1, 'a queda confirmada como geral ainda não vai');
+UPDATE estado_workflows SET valor = '{"falhas": 4, "avisado": true, "clinica": true, "inicio": "2026-12-05T12:00:00Z"}' WHERE workflow = '23_conexao' AND chave = 'CLI-T47-A';
+SELECT pg_temp.ok(pg_temp.n('whatsapp.caiu') = 2, 'a marca da clínica que chega numa checagem depois leva a queda à Maria');
 
 -- O cancelamento confirmado pelo painel.
 INSERT INTO conta_exclusoes (cliente_id, usuario_id, email, link_hash, expira_em, caso) VALUES ('CLI-T47-A', 1, 'a@exemplo.test', 't47-hash', now() + interval '1 day', 'mensal');
@@ -103,5 +110,6 @@ INSERT INTO cadastro (cliente_id, status, telefone) VALUES ('CLI-T47-L', 'Lead s
 SELECT pg_temp.ok(pg_temp.n('ficha.iniciada') = 1 AND (SELECT ocorrencia FROM maria_saida WHERE tipo = 'ficha.iniciada') = '', 'a ficha iniciada entra, com a ocorrência vazia');
 SELECT pg_temp.ok(rx_maria_evento('ficha.iniciada', 'CLI-T47-L') IS NULL, 'e não repete');
 
+SELECT pg_temp.ok(rx_maria_data('05/12/2026') = '2026-12-05' AND rx_maria_data(' 2026-12-05 10:00') = '2026-12-05' AND rx_maria_data('x') IS NULL, 'as datas do cadastro nos dois formatos');
 DO $$ BEGIN RAISE NOTICE 'sql/135: conferências ok'; END $$;
 ROLLBACK;

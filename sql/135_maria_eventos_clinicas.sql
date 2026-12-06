@@ -4,7 +4,7 @@ SET LOCAL statement_timeout = '60s';
 -- =====================================================================================================================
 -- sql/135 · Os eventos das clínicas clientes para a Maria (DEC-279; o PR 17 do docs/planos/maria-funcionaria.md do
 -- marialuisa-sistema, seção 8.4; ADR 0014 do saas-standards; os Termos v11, cláusula 5.2.1, e a Política v29, DEC-276).
--- O que é: os 9 tipos de aviso sobre uma clínica cliente, gravados na fila maria_saida (que o workflow 44 manda à Maria)
+-- O que é: os 8 tipos de aviso sobre uma clínica cliente, gravados na fila maria_saida (que o workflow 44 manda à Maria)
 -- na mesma transação em que o próprio dado muda:
 --   onboarding.parado     a implantação parada (o 25 grava cadastro.parado_aviso)       etapa, dias_parado
 --   teste.acabando        o teste grátis acabando (o 25 grava cadastro.trial_aviso)     termina_em, plano
@@ -18,7 +18,7 @@ SET LOCAL statement_timeout = '60s';
 -- A pessoa é sempre o responsável pela conta (o WhatsApp do dono, senão o telefone do cadastro), nunca o número da
 -- assistente nem um paciente; a clínica interna (de teste) nunca gera aviso; quem saiu da Maria (sql/134) também não.
 -- Um aviso por ocorrência: a coluna nova maria_saida.ocorrencia (a data ou o começo da queda) entra no índice único.
--- NASCE DESLIGADO: nenhum dos 9 tipos entra na chave maria_eventos aqui; cada um liga por SQL num PR, quando o touch
+-- NASCE DESLIGADO: nenhum dos 8 tipos entra na chave maria_eventos aqui; cada um liga por SQL num PR, quando o touch
 -- point dele estiver pronto do lado da Maria. Pode rodar de novo: sim.
 -- =====================================================================================================================
 
@@ -165,11 +165,12 @@ EXCEPTION WHEN OTHERS THEN
 END $$;
 COMMENT ON FUNCTION rx_maria_evento_cliente(text, text, text, jsonb) IS 'Grava na maria_saida o aviso de uma clínica cliente (o responsável pela conta, nunca a assistente nem paciente), se o tipo estiver na maria_eventos; um por tipo, clínica e ocorrência; nunca dá erro (sql/135, DEC-279).';
 
--- A data do cadastro (texto AAAA-MM-DD ou AAAA-MM-DD HH:MI) como date; nula se vazia ou inválida.
+-- A data do cadastro (texto AAAA-MM-DD, AAAA-MM-DD HH:MI ou o antigo DD/MM/AAAA) como date; nula se vazia ou inválida.
 CREATE OR REPLACE FUNCTION rx_maria_data(p text) RETURNS date LANGUAGE plpgsql IMMUTABLE AS $$
 BEGIN
-  IF COALESCE(p, '') !~ '^\d{4}-\d{2}-\d{2}' THEN RETURN NULL; END IF;
-  RETURN left(p, 10)::date;
+  IF btrim(COALESCE(p, '')) ~ '^\d{2}/\d{2}/\d{4}' THEN RETURN to_date(left(btrim(p), 10), 'DD/MM/YYYY'); END IF;
+  IF btrim(COALESCE(p, '')) !~ '^\d{4}-\d{2}-\d{2}' THEN RETURN NULL; END IF;
+  RETURN left(btrim(p), 10)::date;
 EXCEPTION WHEN OTHERS THEN RETURN NULL;
 END $$;
 
@@ -183,7 +184,9 @@ BEGIN
     PERFORM rx_maria_evento_cliente('onboarding.parado', NEW.cliente_id, NEW.parado_aviso,
       jsonb_build_object('etapa', NEW.status, 'dias_parado', (rx_maria_data(NEW.parado_aviso) - rx_maria_data(NEW.data_aceite))));
   END IF;
-  IF btrim(NEW.trial_aviso) <> '' AND btrim(COALESCE(OLD.trial_aviso, '')) = '' THEN
+  -- Só o aviso do 25 (a data AAAA-MM-DD); o 24 grava 'painel <data>' quando a clínica pede para pagar o teste pelo
+  -- painel, que não é o teste acabando.
+  IF btrim(NEW.trial_aviso) ~ '^\d{4}-\d{2}-\d{2}$' AND btrim(COALESCE(OLD.trial_aviso, '')) = '' THEN
     PERFORM rx_maria_evento_cliente('teste.acabando', NEW.cliente_id, NEW.trial_fim,
       jsonb_build_object('termina_em', NULLIF(NEW.trial_fim, ''), 'plano', NULLIF(NEW.plano, '')));
   END IF;
@@ -201,13 +204,19 @@ CREATE TRIGGER rx_maria_cliente AFTER UPDATE OF parado_aviso, trial_aviso, data_
 -- O 23 grava em estado_workflows ('23_conexao', cliente_id) o estado de cada clínica vigiada: "avisado" vira true quando
 -- a queda é avisada (10 minutos fora, ou o aparelho desfeito na hora) e volta a false quando reconecta.
 CREATE OR REPLACE FUNCTION rx_maria_gatilho_conexao() RETURNS trigger LANGUAGE plpgsql AS $$
-DECLARE v_antes boolean := false; v_agora boolean;
+DECLARE v_antes boolean := false; v_agora boolean; v_clinica_antes boolean := false; v_clinica boolean;
 BEGIN
   IF NEW.workflow <> '23_conexao' THEN RETURN NULL; END IF;
-  IF TG_OP = 'UPDATE' THEN v_antes := COALESCE((OLD.valor->>'avisado')::boolean, false); END IF;
+  IF TG_OP = 'UPDATE' THEN
+    v_antes := COALESCE((OLD.valor->>'avisado')::boolean, false);
+    v_clinica_antes := COALESCE((OLD.valor->>'clinica')::boolean, false);
+  END IF;
   v_agora := COALESCE((NEW.valor->>'avisado')::boolean, false);
-  IF v_agora AND NOT v_antes AND COALESCE((NEW.valor->>'clinica')::boolean, false) THEN
-    -- Só a queda real do WhatsApp da clínica (close ou connecting), nunca a do nosso lado (DEC-223).
+  v_clinica := COALESCE((NEW.valor->>'clinica')::boolean, false);
+  IF v_agora AND v_clinica AND NOT (v_antes AND v_clinica_antes) THEN
+    -- Só a queda real do WhatsApp da clínica (close ou connecting), nunca a do nosso lado (DEC-223). A marca "clinica"
+    -- pode chegar numa checagem depois do "avisado" (a queda confirmada antes como geral): vale a primeira vez que os
+    -- dois estão ligados.
     PERFORM rx_maria_evento_cliente('whatsapp.caiu', NEW.chave, COALESCE(NEW.valor->>'inicio', ''),
       jsonb_build_object('caiu_em', NEW.valor->>'inicio'));
   ELSIF v_antes AND NOT v_agora AND EXISTS (SELECT 1 FROM maria_saida s WHERE s.tipo = 'whatsapp.caiu' AND s.ref_externa = NEW.chave AND s.ocorrencia = COALESCE(OLD.valor->>'inicio', '')) THEN
@@ -222,7 +231,7 @@ EXCEPTION WHEN OTHERS THEN
 END $$;
 DROP TRIGGER IF EXISTS rx_maria_conexao ON estado_workflows;
 CREATE TRIGGER rx_maria_conexao AFTER INSERT OR UPDATE OF valor ON estado_workflows
-  FOR EACH ROW EXECUTE FUNCTION rx_maria_gatilho_conexao();
+  FOR EACH ROW WHEN (NEW.workflow = '23_conexao') EXECUTE FUNCTION rx_maria_gatilho_conexao();
 
 -- ============================================================ 5) o cancelamento confirmado pelo painel
 CREATE OR REPLACE FUNCTION rx_maria_gatilho_cancelamento() RETURNS trigger LANGUAGE plpgsql AS $$

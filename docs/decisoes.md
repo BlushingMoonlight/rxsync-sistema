@@ -7368,9 +7368,11 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
   - 8 tipos novos entram na `maria_saida` na mesma transação em que o dado muda, pelos gatilhos do banco:
     - `onboarding.parado` (o 25 grava `cadastro.parado_aviso`; só nas etapas de implantação, sem go-live): `etapa` e
       `dias_parado`;
-    - `teste.acabando` (o 25 grava `cadastro.trial_aviso`): `termina_em` e `plano`;
+    - `teste.acabando` (o 25 grava `cadastro.trial_aviso` com a data; o `painel …` que o 24 grava quando a clínica pede
+      para pagar o teste não conta): `termina_em` e `plano`;
     - `whatsapp.caiu` e `whatsapp.voltou` (a vigia do 23 marca a queda real da clínica, com o e-mail a ela, na
-      `estado_workflows`; a volta só depois de uma queda avisada): `caiu_em` e `voltou_em`;
+      `estado_workflows`: vale a primeira vez que o `avisado` e a marca `clinica` estão ligados, também quando a
+      marca chega numa checagem depois; a volta só depois de uma queda avisada): `caiu_em` e `voltou_em`;
     - `cliente.golive` (o 23 grava `cadastro.data_golive`): `golive_em` e `plano`;
     - `cliente.cancelamento` (a exclusão da conta confirmada pelo painel, `conta_exclusoes`): `motivo_escolhido`,
       vazio por enquanto (o painel ainda não pergunta o motivo);
