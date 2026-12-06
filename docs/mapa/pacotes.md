@@ -170,7 +170,7 @@ mesmo horário de verdade (concorrência entre a IA e a equipe).
 4. com o link, a assistente manda o link em vez de marcar.
 
 **Peças:**
-- **Painel:** Integração e planilhas (`agenda/horarios/integracao`), Reservio e "Link de agendamento do seu sistema".
+- **Painel:** o grupo Integração e planilhas, em Ajustes da agenda (`agenda/horarios`, DEC-277), Reservio e "Link de agendamento do seu sistema".
 - **Workflow:** 12 (Integração de agenda).
 - **Banco:** `integracoes_agenda`, `integracao_pendencias`; funções `rx_reservio_info`, `rx_agenda_ligar_reserva`,
   `rx_paciente_achar_criar`.

@@ -100,9 +100,9 @@ Agenda › Ajustes da agenda › Integração e planilhas › Reservio
 | Token recusado: conectar de novo | raro | 4 até a página, mais "Conectar de novo" | igual, com a faixa no alto |
 
 **Os níveis:**
-- a página do Reservio fica no 4º nível (Agenda › Ajustes da agenda › Integração e planilhas › Reservio), um a mais que
-  a regra 10 pede. É uma exceção que já existe hoje; fica registrada aqui como exceção conhecida, e não muda nesta
-  rodada porque o caminho é citado nos guias, nos e-mails e na assistente;
+- a página do Reservio ficava no 4º nível, um a mais que a regra 10 pede; desde o AF-25 (DEC-277), "Integração e
+  planilhas" é um grupo com título dentro de Ajustes da agenda, e a página fica no 3º; o caminho escrito (Agenda ›
+  Ajustes da agenda › Integração e planilhas › Reservio) continua valendo, com o título do grupo no meio;
 - nenhuma tela nova fica mais funda;
 - os 2 passos do conectar são do molde F e não contam nível (regra 10).
 

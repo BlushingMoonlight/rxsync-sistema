@@ -82,7 +82,7 @@ flowchart LR
   HO --> Q[Perguntas antes<br/>de agendar]
   HO --> F[Feriados]
   HO --> PG[Receber dos pacientes<br/>e Asaas da clínica]
-  HO --> I[Integração e planilhas]
+  HO --> I[grupo Integração e planilhas, na própria tela]
   HO --> AJ[Pedir ajuda<br/>para configurar]
   I --> RS[Reservio]
   I --> LK[Link de agendamento<br/>do seu sistema]

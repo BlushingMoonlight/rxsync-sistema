@@ -21,7 +21,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-277**),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-278**),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -309,10 +309,11 @@ correspondente.
 | [DEC-270](#dec-270) | As Q-CP1-1 a Q-CP1-7 do cadastro progressivo respondidas pelo Jean com as sugestões: o e-mail e o código sem senha, só o código no começo, o WhatsApp da clínica, um aceite só e a caixa de novidades em Conta, o mínimo numa tela, a primeira cobrança no fim do teste e a recusa sem confirmar o número | vigente | — |
 | [DEC-271](#dec-271) | Os 29 achados do ajuste fino (AF-1 a AF-29) aprovados pelo Jean como sugeridos: o AF-28 fica como está (substituído pela DEC-273); o AF-1 e o AF-27 só junto com a troca do Asaas para a produção; o AF-29 só se o bloqueio for semanal | vigente (o AF-28, substituído em parte pela DEC-273) | — |
 | [DEC-272](#dec-272) | A assistente só responde mensagem nova do paciente, uma vez cada (nada do histórico que a reconexão reentrega, do próprio aparelho nem de robô de empresa); fica calada 12 horas depois que a clínica responde; nunca retoma conversa sozinha (a retomada sai para todas); assunto que não é da clínica não vira oferta de consulta; o arquivo que ela não lê vai para a equipe com um "Recebi" só | vigente | — |
-| [DEC-273](#dec-273) | O ajuste fino do painel no código (AF-2, AF-6, AF-9, AF-19, AF-20, AF-21 e AF-28): os nomes do dicionário, os filtros da Agenda no feminino sem o "Ver as canceladas" no ⋯, e o "Organizar" ao lado do título de Pacientes (o AF-28 entra agora, por escolha da sessão, que o Jean deixou decidir); o AF-25 fica para um PR próprio | vigente | — |
+| [DEC-273](#dec-273) | O ajuste fino do painel no código (AF-2, AF-6, AF-9, AF-19, AF-20, AF-21 e AF-28): os nomes do dicionário, os filtros da Agenda no feminino sem o "Ver as canceladas" no ⋯, e o "Organizar" ao lado do título de Pacientes (o AF-28 entra agora, por escolha da sessão, que o Jean deixou decidir); o AF-25 saiu com a DEC-277 | vigente | — |
 | [DEC-274](#dec-274) | O ajuste fino da Central no código (AF-3 a AF-5, AF-7, AF-8, AF-10 a AF-18, AF-22, AF-23 e AF-26): os nomes do painel na ficha, a ordem do menu Ações, o "‹ Voltar" para o Mais, a aparência no Mais, as notas com o nome da chave, sem números repetidos; o AF-24 saiu com a DEC-275 | vigente | — |
 | [DEC-275](#dec-275) | O número de avisos não lidos no botão Avisos (barra, trilho e menu) e no "Mais" o total das seções que ficaram nele (AF-24, `sql/131`) | vigente | — |
 | [DEC-276](#dec-276) | Os Termos v11 e a Política v29: a versão única da DEC-262, sem a retomada (DEC-272), com a pausa de 12, 24 ou 48 horas, o suporte pelo WhatsApp de atendimento e as mensagens da assistente da RXSync ao responsável pela conta; a chave `termos_v11` (`sql/132`) | vigente | — |
+| [DEC-277](#dec-277) | O AF-25: "Integração e planilhas" vira um grupo com título dentro de Ajustes da agenda, sem a tela do meio; o Reservio, o link, a importação e as importações ficam a um toque a menos | vigente | — |
 | [DEC-099](#dec-099) | Link de pagamento para a consulta marcada pela equipe, só quando ela pede | vigente | — |
 
 ## Códigos antigos
@@ -7191,8 +7192,8 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Por quê (AF-28):** um ⋯ com um item só é um toque a mais sem nada para escolher; o padrão já existe na Agenda, e a
   lista dos caminhos e as listas das assistentes são gravadas de novo no mesmo par, então o caminho novo não fica sem
   conferência.
-- **Fica para depois:** o AF-25 ("Integração e planilhas" como grupo dentro de Ajustes da agenda) muda rotas e o voltar
-  de 4 telas e vai num PR próprio; os achados da Central, num lote próprio; o AF-1 e o AF-27 seguem com a troca do Asaas,
+- **Fica para depois:** o AF-25 ("Integração e planilhas" como grupo dentro de Ajustes da agenda), que mudava rotas e o
+  voltar de 4 telas, saiu num PR próprio (DEC-277); os achados da Central, num lote próprio; o AF-1 e o AF-27 seguem com a troca do Asaas,
   e o AF-29 segue condicionado (DEC-271).
 - **Descartado:** manter o ⋯ de Pacientes com um item só.
 - **Situação:** vigente.
@@ -7291,3 +7292,23 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Origem:** o pedido do Jean de 05/12/2026, trazido pelo orquestrador (DEC-262, DEC-272).
 - **Mapa:** [`site.md`](mapa/site.md), [`banco.md`](mapa/banco.md), [`central.md`](mapa/central.md),
   [`funcionalidades.md`](mapa/funcionalidades.md), [`jornadas.md`](mapa/jornadas.md), [`painel.md`](mapa/painel.md).
+
+### DEC-277
+**"Integração e planilhas" vira um grupo dentro de Ajustes da agenda (AF-25)**
+- **Data:** 05/12/2026.
+- **Contexto:** o AF-25 do ajuste fino (DEC-271): a página do Reservio, a do link do sistema da clínica, a da importação
+  da agenda e a das importações ficavam no 4º nível (Agenda › Ajustes da agenda › Integração e planilhas › …), uma tela
+  a mais que a regra 10, uma exceção anotada no `docs/front/reservio-telas.md`.
+- **Decisão:** a tela do meio sai. As 4 linhas ficam num grupo com o título "Integração e planilhas", logo abaixo das
+  outras de Ajustes da agenda (como "Assinatura e WhatsApp" na Conta), com o mesmo resumo de cada uma (o Reservio com o
+  que há para fazer lá). As 4 telas voltam direto a Ajustes da agenda. Os caminhos escritos não mudam (o título do grupo
+  aparece no meio, como em Conta › Assinatura e WhatsApp › WhatsApp da clínica), e o endereço antigo
+  `#agenda/horarios/integracao` abre Ajustes da agenda.
+- **As assistentes:** a lista dos caminhos foi gravada de novo, e as listas do 06 e do 13 também; o 06 leva os lugares
+  novos pela `rx_central_ia_prompt` do `sql/133` (o `sql/130`, já aplicado, não muda).
+- **Por quê:** um toque a menos para as 4 telas, sem mudar nenhum caminho citado nos guias, nos e-mails e nas assistentes.
+- **Descartado:** levar as 4 linhas para fora de Ajustes da agenda (mudaria os caminhos escritos).
+- **Situação:** vigente.
+- **Código antigo:** —
+- **Origem:** a aprovação do Jean de 05/12/2026 (DEC-271).
+- **Mapa:** [`painel-novo.md`](mapa/painel-novo.md), [`painel.md`](mapa/painel.md), [`central.md`](mapa/central.md).

@@ -552,7 +552,7 @@ flowchart TB
   H --> RE[Resultados · molde G]
   AG --> CQ[Consulta · C ou folha H]
   AG -->|botão Ajustes da agenda, ao lado do ⋯ #219| HO[Agenda › Ajustes da agenda · D]
-  HO --> HA[Horários de atendimento · E] & RG[Regras da agenda · E] & MT[Médicos e tipos · D + C] & PQ[Perguntas antes de agendar · E + C] & FE[Feriados · E] & RP[Receber dos pacientes · E] & IP[Integração e planilhas · D]
+  HO --> HA[Horários de atendimento · E] & RG[Regras da agenda · E] & MT[Médicos e tipos · D + C] & PQ[Perguntas antes de agendar · E + C] & FE[Feriados · E] & RP[Receber dos pacientes · E] & IP[grupo Integração e planilhas: Reservio · Link do seu sistema · Importar agenda · Importações]
   PA --> FI[Paciente · C]
   PA --> OR[Organizar · D]
   AS --> SA[O que ela sabe · Como ela fala · O que ela pode fazer · páginas E]
@@ -602,7 +602,7 @@ de mim → o conteúdo → o resto → o que é perigoso, no fim.
 | Perguntas antes de agendar | E + C | chave no topo · lista de perguntas | parte da aba Horários |
 | Feriados | E | chave "Não atender em feriados" · estado e cidade · facultativos · exceções | parte da aba Horários |
 | Receber dos pacientes | E | chave do link · "Como a clínica recebe": Meus links de pagamento ou Asaas da clínica (o estado do Asaas; escolher o Asaas abre o conectar em F, voltar aos links desconecta, nível 2) · só no Asaas: a situação e o valor da consulta · link geral, frase, no lembrete · por tipo de consulta (com agenda por médico): o link ou "usa o link geral" (no Asaas, o valor), um toque abre "Editar tipo de consulta"; o médico que recebe no consultório (DEC-197) | Pagamento e Asaas |
-| Integração e planilhas | D | Reservio (F) · Link do seu sistema (E) · Importar agenda (F) · Importações (B) | aba Integração |
+| Integração e planilhas (um grupo com título dentro de Ajustes da agenda, sem tela própria desde a DEC-277) | — | Reservio (F) · Link do seu sistema (E) · Importar agenda (F) · Importações (B) | aba Integração |
 | Pacientes | B | busca · filtros na mesma fileira · lista · "+ Novo paciente" fixo · botão "Organizar" ao lado do título (DEC-273; antes, no ⋯) | Pacientes |
 | Paciente | C | nome, telefone, código · consultas · não contatar · juntar · excluir (no fim) | ficha |
 | Pacientes › Organizar | D | Possíveis duplicados · Importar pacientes (F) · Importações (B) | links de Pacientes |
