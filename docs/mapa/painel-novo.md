@@ -137,9 +137,9 @@ padrão de nomes da #265 (DEC-239).
 | Quem contrata o RXSync | **clínica** (em tudo o que a clínica lê) | — | clínica | **cliente** só na Central (área "Clientes") e no código | clínica | exceções: `cliente_id` ("o código da clínica"), `cadastro`, "assinante" (o 31); DEC-239 |
 | O aviso ao sistema da clínica (Enterprise) | **aviso de evento** | — | — | aviso de evento | — | as tabelas `avisos_*`; DEC-239 |
 | O resumo de cada consulta e o do dia | **resumo do paciente** e **resumo da agenda** (a legenda "Resumo da conversa" da Agenda passou a "Resumo do paciente", DEC-273) | — | — | — | — | as colunas `briefing*`; DEC-239 |
-| A janela do site onde o visitante deixa a dúvida para a Maria (a assistente virtual da RXSync, uma IA) | — | — | — (o botão do canto do site) | — | **chat da Maria** (nunca "Assistente" sozinho: "Assistente" é a IA da clínica) | `assets/chat-maria.js`, workflow 45; DEC-266 |
+| A janela do site onde o visitante deixa a dúvida para a Maria (a IA da RXSync) | — | — | — (o botão do canto do site) | — | **chat do site** para o visitante: o título da janela é **"RXSync"**, com a linha "Atendimento automatizado", sem o nome da Maria nem "assistente virtual" (DEC-291); **chat da Maria** só nos documentos e no código (nunca "Assistente" sozinho: "Assistente" é a IA da clínica) | `assets/chat-maria.js`, workflow 45; DEC-266, DEC-291 |
 | O que a RXSync grava quando alguém envia pelo chat da Maria | — | — | — | **pedido do chat** (em Leads, "Chat do site") | "Pedido do chat" | `chat_pedidos`, `CHAT-NNN`, `sql/125`; DEC-266 |
-| O Chatwoot do site, só até o passo 16 | — | — | — | — | **chat da equipe** ("Abrir o chat da equipe") | `?suporte=1`; DEC-266 |
+| O Chatwoot do site, só até a faxina dele (DEC-288) | — | — | — | — | **chat da equipe** (só pelo `?suporte=1`; o atalho "Abrir o chat da equipe" saiu da janela do chat, DEC-291) | `?suporte=1`; DEC-266, DEC-291 |
 | O paciente que pediu para não receber o que a clínica inicia (retorno, convite para voltar, convite do Google) | **Não contatar** (filtro e etiqueta; botões "Marcar como não contatar" e "Voltar a contatar", DEC-273) | — (antes da DEC-273, os botões "Não quer receber avisos" e "Voltar a enviar avisos") | — | — | — | `paciente_nao_contatar`, `pacientes.nao_contatar_em` |
 | Criar a conta nova pelo site (o D1) | — | — | **Criar a conta** (o botão do `contratar.html`; a página "Comece os 7 dias grátis") | — | "Código para criar a sua conta na RXSync" | 20 `conta_pedir` e `conta_confirmar`, `sql/136`; DEC-285 |
 | O mínimo da conta nova, no primeiro acesso (o D3) | **Sobre a clínica** (botão "Continuar"; depois, os campos vivem em Assistente e em Agenda › Ajustes da agenda) | — | — | — | — | 29 `conta_minimo`, `sql/136`; DEC-285 |
@@ -1023,3 +1023,4 @@ painel, por PR do `rxsync`:
   dos Termos diz a versão do link (FD-18, FD-19).
 - **"Precisa de você"** em tudo o que se vê, também na notificação e na Central (FD-04).
 - [DEC-290](../decisoes.md#dec-290) · A faixa "Termos atualizados" pela data do aviso de cada clínica, sem chave na Central
+- [DEC-291](../decisoes.md#dec-291) · O dicionário: a janela do chat do site com o título "RXSync" e "Atendimento automatizado", sem o nome da Maria; o "chat da equipe" sem atalho na janela

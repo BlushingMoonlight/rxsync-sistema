@@ -231,3 +231,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-266](../decisoes.md#dec-266) · O chat da Maria: o workflow 45 (sem guardar execuções; Vendas e, na reserva, o e-mail ao Jean sem dado pessoal), o 44 avisa o pedido do chat não entregue em 10 minutos e o 03 apaga a dúvida e o pedido nos prazos (`sql/125`)
 - [DEC-269](../decisoes.md#dec-269) · O 02 reconhece o aviso do teto do chat ("Teto do chat da Maria") como o tipo `chat_teto`
 - [DEC-290](../decisoes.md#dec-290) · A versão nova dos Termos se publica pelo SQL do PR dela (`termos_versoes`), sem chave na Central; o 25 manda o aviso de 30 dias sozinho
+- [DEC-291](../decisoes.md#dec-291) · O 45 sem a caixa: grava a base legal do pedido do titular (`sql/143`), e o `chat.iniciado` entra na `maria_eventos` (o chat ligado do lado da RXSync)

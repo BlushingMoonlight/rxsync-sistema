@@ -1,7 +1,7 @@
 -- Teste do sql/125 (DEC-266): o chat da Maria no site. Num banco LOCAL com instalacao/, sql/historico/ e sql/ aplicados
 -- (o banco-modelo dos cenários serve). Tudo roda numa transação desfeita no fim; as pessoas, os telefones e as dúvidas são
 -- inventados e a URL e a chave da Maria são de mentira.
--- Confere: sem a caixa, nada é gravado; campos que faltam; desligado, o pedido vai à equipe e nada entra na fila; o limite
+-- Confere (com o sql/143 por cima: sem a caixa, DEC-291): campos que faltam; desligado, o pedido vai à equipe e nada entra na fila; o limite
 -- de 3 por WhatsApp por hora; ligado, o chat.iniciado entra na maria_saida com a dúvida e sem e-mail; a entrega apaga a
 -- dúvida e o nome; o chat.iniciado parado há 10 minutos manda o próximo à equipe e o 44 avisa uma vez; o pedido vira lead
 -- na Central (h-); a limpeza (30 dias e 6 meses).
@@ -18,8 +18,7 @@ DELETE FROM config_segredos WHERE nome IN ('maria_url', 'maria_eventos_chave');
 DELETE FROM maria_saida; DELETE FROM chat_pedidos; DELETE FROM mini_teste; DELETE FROM pedidos_demonstracao; DELETE FROM leads_marcas;
 UPDATE cadastro SET status = 'Teste antigo' WHERE btrim(COALESCE(status, '')) = 'Lead sem aceite';
 
--- Sem a caixa e com campos faltando, nada é gravado.
-SELECT pg_temp.ok(pg_temp.g('48900000501', '{"aceite_whatsapp": "false"}')->>'motivo' = 'caixa', 'sem a caixa, motivo caixa');
+-- Com campos faltando, nada é gravado (a caixa saiu no sql/143, DEC-291: o teste 50 confere).
 SELECT pg_temp.ok(pg_temp.g('4890000', '{}')->>'motivo' = 'campos', 'WhatsApp curto, motivo campos');
 SELECT pg_temp.ok(pg_temp.g('48900000501', '{"duvida": "  "}')->>'motivo' = 'campos', 'sem a dúvida, motivo campos');
 SELECT pg_temp.ok(pg_temp.g('48900000501', '{"pagina": "https://outro.site/"}')->>'motivo' = 'campos', 'página que não é do site, motivo campos');
@@ -29,8 +28,8 @@ SELECT pg_temp.ok(NOT EXISTS (SELECT 1 FROM chat_pedidos), 'nada gravado');
 SELECT pg_temp.ok(NOT (rx_chat_estado()->>'maria')::boolean, 'desligado, a janela abre na reserva');
 SELECT pg_temp.ok((SELECT x->>'ok' = 'true' AND x->>'rota' = 'equipe' AND x->>'final' = '0501' AND x->>'codigo' ~ '^CHAT-\d{3,}$'
                      FROM (SELECT pg_temp.g('5548900000501') x) t), 'gravado com o 55, rota equipe, final 0501');
-SELECT pg_temp.ok((SELECT telefone = '48900000501' AND pagina = '/contratar.html' AND aceite_whatsapp_texto LIKE 'Aceito que a RXSync%'
-                     AND utm_campaign = 'verao' FROM chat_pedidos), 'o telefone sem o 55, a página sem o ?t= e o texto da caixa do servidor');
+SELECT pg_temp.ok((SELECT telefone = '48900000501' AND pagina = '/contratar.html' AND base_legal_texto = 'Vamos continuar pelo WhatsApp.'
+                     AND utm_campaign = 'verao' FROM chat_pedidos), 'o telefone sem o 55, a página sem o ?t= e a frase do servidor (sql/143)');
 SELECT pg_temp.ok(NOT EXISTS (SELECT 1 FROM maria_saida), 'na reserva, nada na fila da Maria');
 
 -- O limite: 3 por WhatsApp por hora; outro WhatsApp passa.
@@ -77,7 +76,7 @@ SELECT pg_temp.ok(rx_lead_resolver('h-' || (SELECT codigo FROM chat_pedidos WHER
 UPDATE chat_pedidos SET criado_em = now() - interval '31 days' WHERE telefone = '48900000603';
 UPDATE chat_pedidos SET criado_em = now() - interval '7 months' WHERE telefone = '48900000602';
 SELECT pg_temp.ok((SELECT (x->>'chat_textos')::int >= 1 AND (x->>'chat_pedidos')::int = 1 FROM (SELECT rx_limpeza_prazos() x) t), 'a limpeza diária conta o chat');
-SELECT pg_temp.ok((SELECT duvida IS NULL AND nome IS NULL AND telefone IS NOT NULL FROM chat_pedidos WHERE telefone = '48900000603'), 'em 30 dias, a dúvida e o nome saem e a prova da caixa fica');
+SELECT pg_temp.ok((SELECT duvida IS NULL AND nome IS NULL AND telefone IS NOT NULL FROM chat_pedidos WHERE telefone = '48900000603'), 'em 30 dias, a dúvida e o nome saem e o telefone fica');
 SELECT pg_temp.ok(NOT EXISTS (SELECT 1 FROM chat_pedidos WHERE telefone = '48900000602'), 'em 6 meses, a linha sai');
 
 ROLLBACK;
