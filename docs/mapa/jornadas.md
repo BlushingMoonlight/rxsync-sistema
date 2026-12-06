@@ -97,6 +97,8 @@ flowchart LR
 
 ## 4. Contratação, onboarding, go-live e cobrança da clínica (contratado)
 
+Desde a DEC-285, o `contratar.html` só cria a conta (o nome, o e-mail, o WhatsApp, o aceite e o código no e-mail); o painel abre no primeiro acesso ("Sobre a clínica" e "Conectar o WhatsApp") e o plano e o pagamento ficam em Conta › Plano e pagamento (DEC-283). O que vem abaixo é o caminho anterior, que segue para quem já contratou por ele.
+
 ```mermaid
 sequenceDiagram
   participant S as Site
@@ -126,6 +128,8 @@ sequenceDiagram
 | 31 | Clínica | Todo dia: atraso (aviso, suspensão, reativação), troca de valor e cancelamento agendado ([financeiro](financeiro.md)). |
 
 ## 5. Teste grátis de 7 dias
+
+Desde a DEC-285, o teste começa pelo criar a conta do `contratar.html` (a conta nasce "Em teste", sem plano e sem cartão, um teste por WhatsApp); o que vem abaixo é o teste pelo caminho anterior.
 
 ```mermaid
 flowchart LR

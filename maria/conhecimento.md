@@ -27,7 +27,8 @@ Versão do modelo: 1. Quem muda: só o Jean, por PR (ou o PR automático da resp
   informa horário, valor e convênio e passa para a equipe tudo o que é clínico. A equipe assume qualquer conversa.
 - Para clínicas e consultórios com hora marcada que recebem pacientes pelo WhatsApp: médicos, dentistas, psicólogos,
   fisioterapeutas e clínicas de estética, entre outros; para quem atende sozinho e para quem tem recepção.
-- O link oficial: https://rxsync.com.br/contratar.html (os planos, o teste grátis e o cadastro).
+- O link oficial: https://rxsync.com.br/contratar.html (o teste grátis: a conta pelo código no e-mail, sem plano e sem
+  cartão; o plano é escolhido depois, no painel).
 
 ## O jeito
 - Tipo de venda: direta, de SaaS; fecha pelo link de contratar, com os 7 dias grátis. A reunião com o Jean é opção, não
@@ -201,10 +202,10 @@ Nunca escritos aqui. Só marcadores, que vêm da tabela oficial no Merge:
 
 ### O cadastro que parou no meio
 - id: R-022
-- resposta: Você não perde nada: o cadastro é reaproveitado, e o link é o mesmo, https://rxsync.com.br/contratar.html. Os 7 dias grátis, sem cartão, contam de quando a assistente entra no ar; depois, o plano escolhido, por mês, sem fidelidade.
+- resposta: Você não perde nada: o que já foi preenchido fica guardado. Se você já recebeu um link por e-mail, o cadastro continua por ele; se não, é só começar em https://rxsync.com.br/contratar.html: a conta nasce com um código no e-mail, sem plano e sem cartão. Os 7 dias grátis contam de quando a assistente entra no ar; depois, o plano é escolhido no painel, por mês, sem fidelidade.
 - site: não
 - revisar em: 2027-06-04
-- origem: o manual negocio_rxsync.md da Maria, 05/12/2026 (DEC-258)
+- origem: o manual negocio_rxsync.md da Maria, 05/12/2026 (DEC-258); o contratar novo, 06/12/2026 (DEC-285)
 
 ### Falar com uma pessoa da RXSync
 - id: R-023

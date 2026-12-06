@@ -73,6 +73,9 @@
   "Conta › WhatsApp da clínica",
   "Hoje",
   "Hoje › Instalar o painel",
+  "Hoje › João Lima",
+  "Hoje › João Lima › Cancelar consulta",
+  "Hoje › João Lima › Remarcar",
   "Hoje › Maria Souza",
   "Hoje › Maria Souza › Cancelar consulta",
   "Hoje › Maria Souza › Remarcar",
@@ -1402,14 +1405,34 @@
     "Conta",
     "Hoje",
     "Instalar o painel",
+    "João Lima",
     "Maria Souza",
     "Não paga",
     "Pacientes",
+    "Paga",
     "Ver resultados"
    ],
    "Hoje › Instalar o painel": [
     "Agora não",
     "Fechar"
+   ],
+   "Hoje › João Lima": [
+    "Abrir no WhatsApp",
+    "Cancelar consulta",
+    "Desmarcar paga",
+    "Fechar",
+    "Marcar como não vista",
+    "Remarcar",
+    "Ver a conversa"
+   ],
+   "Hoje › João Lima › Cancelar consulta": [
+    "Cancelar",
+    "Cancelar consulta"
+   ],
+   "Hoje › João Lima › Remarcar": [
+    "Cancelar",
+    "Fechar",
+    "Salvar"
    ],
    "Hoje › Maria Souza": [
     "Abrir no WhatsApp",

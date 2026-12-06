@@ -21,7 +21,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-284**),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-286**),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -320,6 +320,8 @@ correspondente.
 | [DEC-281](#dec-281) | As respostas do Jean de 05/12/2026: as páginas de uso fora do índice; o endereço fixo `/termos/`; a página `/precos/`; os guias 13 a 16 publicados (lembrete e confirmação em dois); as Q-CP2-1 a Q-CP2-8 com as sugestões (o CP-4 antes de o CP-3 ir ao ar; o IP de 90 dias na Política no CP-3); quem está no meio do cadastro antigo continua de onde parou até o CP-5 e vem primeiro na retomada | vigente | — |
 | [DEC-282](#dec-282) | A assistente das clínicas mais natural (pedidos do Jean de 05/12/2026): o arquivo recebido com "Recebi, obrigada!", sem anunciar limitação; a apresentação como assistente virtual uma vez, na primeira resposta, sem "automatizado"; até 3 balões curtos, uma pergunta por vez e nunca a mesma pergunta de novo (conferido no código, "Preparar a resposta"); o caminho da retomada sai do workflow 10 | vigente | — |
 | [DEC-283](#dec-283) | O pagar do cadastro progressivo (o CP-4, `sql/137`): a conta em teste sem plano escolhe o plano e passa os dados de quem paga em Conta › Plano e pagamento › "Escolher o plano"; o valor da tabela `precos`; a cobrança pelo mesmo pedido ao 30 do "pagar o teste"; o caminho de hoje igual | vigente | — |
+| [DEC-284](#dec-284) | As respostas do Jean de 06/12/2026: as Q-RN-1 a Q-RN-3 da assistente das clínicas (DEC-282) e as Q-CP4-1 a Q-CP4-5 do pagar (DEC-283) ficam com as sugestões | vigente | — |
+| [DEC-285](#dec-285) | O CP-3 do cadastro progressivo: o contratar só cria a conta (o D1 e o D2), o painel abre no primeiro acesso ("Sobre a clínica" e "Conectar o WhatsApp", `sql/138`), os links sem o plano e a Política v30 | vigente | — |
 | [DEC-099](#dec-099) | Link de pagamento para a consulta marcada pela equipe, só quando ela pede | vigente | — |
 
 ## Códigos antigos
@@ -7288,7 +7290,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
     avisa à RXSync, que deixa de mandar os avisos sem apagar o cadastro (seções 3 e 5);
   - **os números:** a versão única é a **v11** dos Termos e a **v29** da Política, os próximos números (o plano da Maria
     as chamava de v12 e v30, contando com versões no meio que a DEC-262 juntou); o PR 16, que tira o Chatwoot, passa a
-    ser a Política v30;
+    ser a Política v30 (passou a ser a v31, porque a v30 saiu com o CP-3, [DEC-285](#dec-285));
   - **a chave `termos_v11`** (`sql/132`, como a `termos_v10` do `sql/115`): a v11 vale nos contratos novos desde o Merge
     e, para quem já é cliente, 30 dias depois de o Jean ligar a chave, no dia do e-mail às clínicas, em qualquer versão
     anterior; a `termos_v10` não precisa ser ligada; o workflow 04 manda o "ligar_chave" da `termos_v11` à
@@ -7569,14 +7571,14 @@ pergunta repetida; a retomada sai do 10**
   entre os balões (o Chatwoot não repassa ao WhatsApp pela Evolution); um SQL (o prompt mora no workflow); os lotes do
   próprio nó HTTP (não esperam a resposta do balão anterior, então a ordem não é garantida).
 - **Substitui em parte:** a [DEC-157](#dec-157) (o "um atendimento automatizado e não uma pessoa" do prompt).
-- **Questões abertas para o Jean** (o código seguiu a sugestão):
+- **Questões para o Jean, respondidas em 06/12/2026 com as sugestões (DEC-284)** (o código já seguia a sugestão):
   - Q-RN-1: quando a pergunta repetida era a resposta inteira, na segunda vez, nada sai. Sugestão: fica assim; se
     aparecer nos registros, abrir o "Precisam de você" nesse caso;
   - Q-RN-2: 2 segundos entre os balões, sem o "digitando...". Sugestão: fica assim;
   - Q-RN-3: os Termos (Cláusula 6.3(ii)) falam em "assistente virtual não humano na primeira interação", e a pesquisa
     (Ellis et al., JAMA Network Open, 2024) mostra que 33,9% dos pacientes não entendem que a "assistente virtual" é um
     programa. Sugestão: ficar com "assistente virtual", como o Jean pediu, e, se ele quiser, acrescentar "(uma IA)" na
-    apresentação.
+    apresentação (o "(uma IA)" foi descartado na DEC-284).
 - **Situação:** vigente.
 - **Código antigo:** —
 - **Origem:** os pedidos do Jean de 05/12/2026, trazidos pelo orquestrador.
@@ -7619,7 +7621,7 @@ pergunta repetida; a retomada sai do 10**
 - **Descartado:** cobrar já no dia seguinte ao fim do teste (o 30 vence no último dia, e mudar isso mexeria no contratar
   de hoje); deixar escolher o plano antes do go-live (sem o `trial_fim`, o 30 cobraria em 2 dias); só dois ciclos,
   como na prancheta (o contratar de hoje tem três).
-- **Questões abertas para o Jean** (o código seguiu a sugestão de cada uma; muda por PR se ele decidir outra coisa):
+- **Questões para o Jean, respondidas em 06/12/2026 com as sugestões (DEC-284)** (o código já seguia a sugestão de cada uma):
   - Q-CP4-1: a prancheta mostra a primeira cobrança "no dia seguinte ao fim do teste"; o 30 vence no último dia do
     teste. Sugestão: fica o último dia, como no contratar de hoje;
   - Q-CP4-2: o plano só pode ser escolhido depois do go-live. Sugestão: fica (o teste de 7 dias começa no go-live);
@@ -7635,3 +7637,112 @@ pergunta repetida; a retomada sai do 10**
   antes do CP-3, trazidos pelo orquestrador (o CP-4).
 - **Mapa:** [`painel-novo.md`](mapa/painel-novo.md), [`painel.md`](mapa/painel.md), [`financeiro.md`](mapa/financeiro.md),
   [`clientes.md`](mapa/clientes.md), [`banco.md`](mapa/banco.md), [`funcionalidades.md`](mapa/funcionalidades.md).
+
+### DEC-284
+- **Contexto:** as respostas do Jean de 06/12/2026, trazidas pelo orquestrador, às questões da assistente das clínicas
+  ([DEC-282](#dec-282)) e do pagar do cadastro progressivo ([DEC-283](#dec-283)).
+- **Decisão:** todas ficam com as sugestões, que o código já seguia:
+  - Q-RN-1: quando a pergunta repetida era a resposta inteira, na segunda vez nada sai; se isso aparecer nos registros,
+    o caso passa a abrir o "Precisam de você";
+  - Q-RN-2: 2 segundos entre os balões, sem o "digitando...";
+  - Q-RN-3: a apresentação continua com "assistente virtual", como o Jean pediu, sem o "(uma IA)"; os Termos
+    (Cláusula 6.3(ii)) não mudam;
+  - Q-CP4-1: a primeira cobrança vence no último dia do teste, como no contratar de hoje;
+  - Q-CP4-2: o plano só é escolhido depois do go-live;
+  - Q-CP4-3: três ciclos (mensal, anual em 12x e anual à vista);
+  - Q-CP4-4: o texto do e-mail do go-live (o 23) para a conta sem plano é ajustado no CP-5, com os pedidos do painel;
+  - Q-CP4-5: a Política passa a dizer que o CPF ou CNPJ, o nome e o endereço de quem paga entram pelo painel e que o
+    painel consulta a BrasilAPI; entra no CP-3, junto com a Q-CP2-8 (o IP de 90 dias, [DEC-281](#dec-281)).
+- **Descartado:** acrescentar "(uma IA)" na apresentação; cobrar no dia seguinte ao fim do teste; escolher o plano antes
+  do go-live; só dois ciclos.
+- **Situação:** vigente.
+- **Código antigo:** —
+- **Origem:** as respostas do Jean de 06/12/2026, trazidas pelo orquestrador.
+- **Mapa:** a assistente em [`front/rubia-naturalidade.md`](front/rubia-naturalidade.md); o plano
+  [`2026-12-05-cadastro-progressivo.md`](planos/2026-12-05-cadastro-progressivo.md) e o desenho
+  [`front/cadastro-progressivo.md`](front/cadastro-progressivo.md).
+
+### DEC-285
+- **Contexto:** o CP-3 do plano do cadastro progressivo (`docs/planos/2026-12-05-cadastro-progressivo.md`, seção 9; os
+  desenhos D1 a D4 de `docs/front/cadastro-progressivo.md`, aprovados na DEC-270). O servidor do criar a conta, do
+  mínimo e da entrada só com o código saiu na DEC-280, e o pagar, na DEC-283; faltavam as telas e a Política.
+- **Decisão:**
+  - **o contratar só cria a conta** (`rxsync`, `contratar.html`, molde F): o D1 "Comece os 7 dias grátis" pede o
+    nome, o e-mail, o WhatsApp da clínica, o aceite único dos Termos v11 (com o Anexo II) e da Política v30 e a caixa do
+    WhatsApp (DEC-259), com a ação principal **"Criar a conta"** (o `conta_pedir` do 20); o D2 pede o código de 6
+    dígitos (o `conta_confirmar`), com "Reenviar" depois da espera que o servidor manda e "Corrigir o e-mail". Com o
+    código certo, a sessão do painel fica só na aba e o `/painel/` abre. O WhatsApp que já fez o teste mostra "Este
+    número já tem uma conta", com "Entrar na conta" e "‹ Usar outro número". Sem plano, preço, CPF, CNPJ, endereço,
+    Termos num quadro nem pagamento: isso fica em Conta › Plano e pagamento (DEC-283). O Google Analytics recebe o
+    `begin_checkout` sem valor e o `sign_up` com o método `codigo_email`, só depois do "Aceitar";
+  - **o plano sai dos links:** os botões do site, dos guias, da página de preços e das páginas de anúncio e do painel
+    levam ao `contratar.html` sem `?plano=` nem `?ciclo=` (o `verificar_site.mjs` acusa o link com o plano);
+  - **o primeiro acesso do painel:** o dono da conta criada pelo contratar, antes do go-live, vê só o passo que falta,
+    sem o resto do painel e com "Sair" no topo: o D3 **"Sobre a clínica"** (o nome, o que atende, o endereço ou "Atendo
+    só online" e os horários por dia; o `conta_minimo` do 29) e o D4 **"Conectar o WhatsApp"** (no celular, o código de
+    8 letras e números com **"Copiar o código"**; no computador, o código QR; **"Pedir um código novo"** quando não
+    conectou; **"Preciso de ajuda"**; com o WhatsApp conectado, "A assistente está no ar" e "Ir para o painel"). O
+    passo vem do servidor: a `rx_painel_primeiro` (`sql/138`) responde `clinica`, `whatsapp` ou vazio no
+    `primeiro_acesso` do `termos_estado`, só para a conta com o aceite do criar a conta (`cadastro_conta`) e sem
+    go-live. A equipe, a conta do caminho anterior e a conta já no ar entram no painel de sempre;
+  - **a entrada só com o código** (o `entrar_email` da DEC-280) ganha o link "Entrar só com um código no e-mail" na
+    entrada do painel;
+  - **a Política vigente no banco** (a Q-CP2-1): a `rx_politica_vigente` (`sql/138`) diz a versão (a v30) e as aceitas
+    (a v29 e a v30); a `rx_conta_pedir` grava a vigente quando a página manda uma versão que não está na lista;
+  - **a Política v30** (vigente a partir de 06/12/2026): a conta pelo código no e-mail, sem senha e sem plano, com o
+    aceite único guardado com a data, a hora, o IP, o navegador e a versão; o IP de quem pede o código, 90 dias com o
+    pedido (a Q-CP2-8, DEC-281); o CPF ou CNPJ, o nome e o endereço de quem paga pelo painel, com a BrasilAPI no painel
+    (a Q-CP4-5, DEC-284); o cadastro iniciado antes da conta guardado até 30 dias depois do último contato da retomada
+    ou, sem esse contato, até 12 meses (a Q-CP-3); a sessão que o contratar abre fica só na aba; o painel abre com o
+    e-mail e a senha confirmados por um código ou só com um código de uso único no e-mail, e a conta criada pelo
+    contratar não tem senha (seções de armazenamento e de segurança);
+  - **o dicionário** ganha "Criar a conta", "Sobre a clínica", "Conectar o WhatsApp", "Copiar o código", "Pedir um
+    código novo" e "Preciso de ajuda" (`mapa/painel-novo.md`, seção 2), e a lista dos caminhos foi gravada de novo;
+  - **o pedido do código sai em 90 dias todo dia:** a `rx_limpeza_prazos` (`sql/138`, copiada do `sql/125`) chama a
+    `rx_conta_limpar` pelo 03, como a Política v30 diz, mesmo sem pedidos novos;
+  - **os textos que citavam o contratar anterior:** o `maria/conhecimento.md` (o link oficial e a R-022: a conta pelo
+    código no e-mail, sem plano) e as notas do workflow 30 (o "Cobrar agora" e o link de pagamento, que só uma página
+    antiga aberta ainda chama);
+  - **não mudam:** a lógica dos workflows do n8n (o 20, o 23 e o 29 já tinham as ações; no 30 mudam só as notas), o
+    `conectar.html`, o `onboarding.html` e o pagar; o 20 continua aceitando o caminho anterior de uma página antiga
+    aberta; os Termos (a Q-CP3-10).
+- **Por quê:** é o fluxo aprovado (D1 a D4, DEC-270): 4 coisas para criar a conta e o resto em contexto; o passo do
+  primeiro acesso decidido pelo banco, para o navegador não decidir o que a conta já fez.
+- **Descartado:** manter o contratar antigo ao lado do novo (dois caminhos para a mesma coisa); o D3 e o D4 como telas
+  dentro do menu do painel (com o resto do painel em volta, a pessoa se perde antes de a assistente ir ao ar); guardar o
+  passo do primeiro acesso no navegador.
+- **Questões abertas para o Jean** (o código segue a sugestão de cada uma):
+  - Q-CP3-1: o contratar antigo saiu inteiro da página. Quem está no meio dele continua pelos links do e-mail (o
+    `onboarding.html`, o `conectar.html` e o link de pagamento), como a DEC-281 pede até o CP-5. Sugestão: fica;
+  - Q-CP3-2: o "Preciso de ajuda" do D4 abre um e-mail ao `contato@`, com o assunto pronto. Sugestão: fica assim até o
+    CP-5; depois, um pedido pelo 23 que avisa o Jean na hora;
+  - Q-CP3-3: o servidor não diz quando o código foi digitado no WhatsApp; o "Conectando…" aparece quando a pessoa volta
+    ao navegador depois de copiar o código e, se não conectar em cerca de 30 segundos, o código volta à tela. Sugestão:
+    fica;
+  - Q-CP3-4: a conta criada não marca "Lembrar este aparelho" (o `lembrar` vai falso); a pessoa volta pelo "Entrar só
+    com um código no e-mail". Sugestão: fica, e esse link passa a ser a entrada principal quando todas as contas
+    estiverem sem senha;
+  - Q-CP3-5: o `begin_checkout` vai sem valor (a página não tem mais plano nem preço). Sugestão: fica, e o valor vai no
+    `purchase` do pagar;
+  - Q-CP3-6: a Política v30 já diz o prazo do cadastro parado (30 dias depois do último contato da retomada; sem ele,
+    12 meses, como o 03 já apaga). O apagar em 30 dias depende da retomada, que é do CP-6, e apaga dado em produção.
+    Sugestão: o código entra no CP-6, com o ok do Jean;
+  - Q-CP3-7: o D3 exige o endereço ou o "Atendo só online", que grava "Atendimento só online" no endereço. Sugestão:
+    fica;
+  - Q-CP3-8: o PR que tira o Chatwoot (a DEC-276 o chamava de Política v30) passa a ser a Política v31. Sugestão: fica;
+  - Q-CP3-9: a ficha da Central não mostra em que passo do primeiro acesso a conta está. Sugestão: entra no CP-5, com
+    os pedidos do painel.
+  - **Q-CP3-10 (os Termos v11 e o contratar novo; o PR do site do CP-3 só entra depois de o Jean responder a esta
+    questão):** o D1 grava o aceite da v11, mas a v11 foi escrita para o contratar anterior em 4 pontos: a cláusula 1.1
+    fecha o contrato com o CPF ou CNPJ e duas caixas; a 1.3 guarda a razão social, o CNPJ e o nome e o CPF de quem
+    aceitou; a 4.13 conta um teste por CNPJ ou CPF (o cadastro progressivo conta um por WhatsApp, DEC-280); e o Anexo II,
+    na segurança, diz que a entrada é "e-mail, senha e código" (a conta nova entra só com o código no e-mail). Os Termos
+    não mudam neste PR. Sugestão: os Termos v12 com essas 4 partes ajustadas, num PR próprio, com o texto para o Jean
+    revisar, e o aviso de 30 dias aos clientes atuais, como na DEC-262; até lá, o aceite fica registrado como o da v11.
+- **Situação:** vigente. O plano e o desenho marcam o CP-3 como "saiu". O PR do site do CP-3 entra no Merge só depois
+  da resposta do Jean à Q-CP3-10.
+- **Código antigo:** —
+- **Origem:** o plano do cadastro progressivo (DEC-265), os desenhos D1 a D4 (DEC-270) e a ordem do orquestrador (o
+  CP-3).
+- **Mapa:** [`site.md`](mapa/site.md), [`painel-novo.md`](mapa/painel-novo.md), [`clientes.md`](mapa/clientes.md),
+  [`jornadas.md`](mapa/jornadas.md), [`banco.md`](mapa/banco.md), [`funcionalidades.md`](mapa/funcionalidades.md).
