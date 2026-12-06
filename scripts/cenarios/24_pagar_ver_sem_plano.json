@@ -1,0 +1,47 @@
+{
+  "_sobre": "Workflow 24 (DEC-283): a conta nova sem plano abre Conta › Plano e pagamento (assinatura_ver). Esperado: sem_plano, a data da primeira cobrança (o último dia do teste, como o 30 decide), o valor da Implantação completa da tabela precos e o e-mail que recebe o link. (antes: psql -f scripts/cenarios/24_pagar_dados.sql)",
+  "_sessao": "CLI-PG-N",
+  "inicio": "Porteiro",
+  "itens": [
+    {
+      "body": {
+        "acao": "assinatura_ver",
+        "dados": {}
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
+      }
+    }
+  ],
+  "fixos": {
+    "Webhook": [
+      {
+        "body": {
+          "acao": "assinatura_ver",
+          "dados": {}
+        },
+        "headers": {
+          "x-rxsync-origem": "rxsync-site-2026",
+          "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
+        }
+      }
+    ]
+  },
+  "simular": {
+    "Cobranças do cliente": [
+      {
+        "data": []
+      }
+    ],
+    "Assinatura no Asaas": [
+      {}
+    ]
+  },
+  "_espera": [
+    "\"sem_plano\":true",
+    "\"primeira_cobranca\":\"@DMA+0@\"",
+    "\"implantacao_valor\":\"999\"",
+    "\"email_cobranca\":\"nova@clinica-pagar.test\""
+  ]
+}

@@ -440,6 +440,7 @@ Nível = nível de confirmação (seção 7, regra 8). Workflow 24 quando não d
 | 99 | Ver plano, valor e cobranças | Conta › Plano e pagamento | leitura · página | — | `assinatura_ver` | só o dono | mensal |
 | 100 | Trocar de plano | idem | botão por plano → janela | 2 (valor antes e depois) | `assinatura_trocar_plano` | só o dono | rara |
 | 101 | Pagar o teste agora | idem (e cartão em Hoje) | botão → janela | 2 | `assinatura_pagar_teste` | só o dono | uma vez |
+| 101a | Escolher o plano e os dados de quem paga (a conta em teste sem plano, o cadastro progressivo, DEC-283) | Conta › Plano e pagamento › "Escolher o plano" | página (molde F): o plano, o ciclo, o CPF ou CNPJ com a consulta pública, o nome, o CEP, o endereço, o número, a Implantação completa + "Ir para o pagamento" | 2 de Hoje ("Pagar" na linha da situação e "Escolher o plano") | `assinatura_escolher_plano` (24 → `rx_conta_pagar`, `sql/137` → 30 `/cobrar-agora`) | só o dono | uma vez |
 | 102 | Pedir mudança de ciclo ou plano | idem | texto longo + Enviar | 1 | `assinatura_pedido` | só o dono | rara |
 | 103 | Desistir do cancelamento | idem (e cartão em Hoje) | botão | 1 | `assinatura_desistir` | só o dono | rara |
 | 104 | Cancelar e excluir a conta | Conta (fim, separado) | botão de perigo → janela → e-mail | 2 + e-mail | 29 `conta_exclusao_pedir` | só o dono | uma vez |
@@ -811,7 +812,7 @@ para a entrada (estado "Sessão vencida"). O formato completo de cada resposta e
 | Consulta › Ver a conversa (S5, `sql/077`) | 24 `agenda_conversa` (`id`) | `ok`, `mensagens` (`de`: `paciente`, `assistente` ou `equipe`; `texto`; `em`), `sem_conversa` ou `mensagem` |
 | Assistente (estado) | 29 `assistente_pausar`, `assistente_retomar`; 23 `testar`, `whatsapp` | a pausa; o link do teste |
 | Resultados | `indicadores` (`dias`), `agenda_avaliacoes` | `conversas`, `tempo_resposta_seg`, `agendadas_ia`, `agendadas_manual`, `taxa_agendamento`, `canceladas`, `fila_entradas`, `vagas_repostas` (e os do período anterior); as avaliações (`pesquisa_nota`, `pesquisa_comentario`) |
-| Conta › Plano e pagamento | `assinatura_ver`, `assinatura_trocar_plano`, `assinatura_pagar_teste`, `assinatura_pedido`, `assinatura_desistir`; 29 `conta_exclusao_pedir` | `plano`, `plano_chave`, `valor`, `situacao`, `proximo_vencimento`, `cancelar_em`, `trial_fim`, as cobranças (`historico`, `abertas`) |
+| Conta › Plano e pagamento | `assinatura_ver`, `assinatura_trocar_plano`, `assinatura_pagar_teste`, `assinatura_escolher_plano` (DEC-283), `assinatura_pedido`, `assinatura_desistir`; 29 `conta_exclusao_pedir` | `plano`, `plano_chave`, `valor`, `situacao`, `proximo_vencimento`, `cancelar_em`, `trial_fim`, as cobranças (`historico`, `abertas`); na conta em teste sem plano, `sem_plano`, `primeira_cobranca`, `implantacao_valor` e `email_cobranca` |
 | Conta › Assinatura e WhatsApp › WhatsApp da clínica | 23 `status`, `qr` | a situação da conexão e o código (só na tela) |
 | Conta › Pessoas (Equipe, Acessos recentes) e Dados e contrato (Baixar meus dados) | 29 `equipe_listar`, `equipe_convidar`, `equipe_remover`, `acessos_recentes`, `dados_exportar` (`parte`, `pagina`) | as pessoas; os 100 eventos (sem IP); as páginas de 2.000 linhas (o CSV é montado no aparelho) |
 | Chat | 13 `/assistente-dono` | o texto da resposta; desde o S11 (#203), também `confirmar` (a resposta pede "Confirma?": o cartão com "Confirmar" e "Não" manda "Sim, confirmo." ou "Não, deixa como está." como a próxima mensagem), `mudou` (o que as ferramentas mudaram e deu certo, no cartão "O que mudou") e `areas` (a página recarrega só a agenda ou a grade que mudou; sem `mudou`, recarrega as duas, como antes) |
@@ -976,6 +977,7 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-223](../decisoes.md#dec-223) · "Pagamento por Pix combinado com a RXSync" em Plano e pagamento e a faixa "WhatsApp desconectado" (com o e-mail do 23)
 - [DEC-239](../decisoes.md#dec-239) · O padrão de nomes da #265: as linhas novas do dicionário (Central, clínica × cliente, aviso de evento, resumo do paciente e da agenda) e as exceções escritas; as renomeações depois da Fase 4
 - [DEC-243](../decisoes.md#dec-243) · O código do WhatsApp que não vem: a tela espera uns 45 segundos, avisa a RXSync e diz à clínica o que fazer
+- [DEC-283](../decisoes.md#dec-283) · Conta › Plano e pagamento › "Escolher o plano" (o D6 do cadastro progressivo): a conta em teste sem plano escolhe o plano e passa os dados de quem paga; a cobrança pelo 30, como no "pagar o teste"
 
 ## 13. Depois dos testes do Jean de 31/10/2026 (#225)
 

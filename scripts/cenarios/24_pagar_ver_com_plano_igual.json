@@ -1,0 +1,48 @@
+{
+  "_sobre": "Workflow 24 (DEC-283): a clínica em teste do contratar de hoje abre Conta › Plano e pagamento como antes: sem_plano falso e nenhum dado novo (a data, a implantação e o e-mail vazios); o plano é o Essencial. (antes: psql -f scripts/cenarios/24_pagar_dados.sql)",
+  "_sessao": "CLI-PG-V",
+  "inicio": "Porteiro",
+  "itens": [
+    {
+      "body": {
+        "acao": "assinatura_ver",
+        "dados": {}
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
+      }
+    }
+  ],
+  "fixos": {
+    "Webhook": [
+      {
+        "body": {
+          "acao": "assinatura_ver",
+          "dados": {}
+        },
+        "headers": {
+          "x-rxsync-origem": "rxsync-site-2026",
+          "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
+        }
+      }
+    ]
+  },
+  "simular": {
+    "Cobranças do cliente": [
+      {
+        "data": []
+      }
+    ],
+    "Assinatura no Asaas": [
+      {}
+    ]
+  },
+  "_espera": [
+    "\"sem_plano\":false",
+    "\"primeira_cobranca\":\"\"",
+    "\"implantacao_valor\":\"\"",
+    "\"email_cobranca\":\"\"",
+    "\"plano\":\"Essencial\""
+  ]
+}

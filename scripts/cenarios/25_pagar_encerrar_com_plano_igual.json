@@ -1,0 +1,19 @@
+{
+  "_sobre": "Workflow 25 (DEC-283): clínica do contratar de hoje com plano, o teste acabou ontem. Esperado: o mesmo e-mail de antes do CP-4. (antes: psql -c \"INSERT INTO cadastro (cliente_id, email, nome_exibicao, representante_nome, status, ativo, modalidade, plano, valor_mensal, valor_setup, _ciclo, _forma_pagamento, data_aceite, data_golive, trial_fim, trial_aviso) VALUES ('CLI-PCE', 'cli-pce@clinica.test', 'Clínica CLI-PCE', 'Ana Inventada', 'Ativo', 'SIM', 'teste', 'Gestao', '599', '', 'mensal', 'mensal', to_char((now() AT TIME ZONE 'America/Sao_Paulo')::date - 6, 'YYYY-MM-DD') || ' 10:00:00', to_char((now() AT TIME ZONE 'America/Sao_Paulo')::date - 5, 'YYYY-MM-DD'), to_char((now() AT TIME ZONE 'America/Sao_Paulo')::date - 1, 'YYYY-MM-DD'), '')\")",
+  "inicio": "Ler cadastros",
+  "itens": [
+    {}
+  ],
+  "ate": "Montar e-mail de cobrança",
+  "_espera": [
+    "Suspender → Montar e-mail de cobrança",
+    "Para retomar, este é o plano que você escolheu:",
+    "link de pagamento</strong> que enviamos por e-mail"
+  ],
+  "_nao_espera": [
+    "Escolher o plano"
+  ],
+  "_ambiente": {
+    "SIMULAR_AGORA": "09:00"
+  }
+}

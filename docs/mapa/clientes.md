@@ -323,3 +323,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-267](../decisoes.md#dec-267) · O e-mail do lead ao Jean com o link do lead na Central e o teto de 30 por dia, com um resumo
 - [DEC-280](../decisoes.md#dec-280) · O cadastro progressivo no servidor (`sql/136`): criar a conta pelo código do e-mail, sem senha e sem plano; um teste por WhatsApp; o mínimo no lugar do onboarding; entrar só com o e-mail e o código
 - [DEC-279](../decisoes.md#dec-279) · Os avisos das clínicas à Maria (`sql/135`): a implantação parada, o fim do teste, o WhatsApp que cai e volta, o go-live e o cancelamento confirmado pelo painel, desligados
+- [DEC-283](../decisoes.md#dec-283) · O pagar do cadastro progressivo (`sql/137`): a conta em teste sem plano escolhe o plano no painel; o 25 manda escolher o plano no aviso e no fim do teste; o contratar de hoje não muda
