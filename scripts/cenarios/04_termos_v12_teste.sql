@@ -3,9 +3,10 @@
 -- Confere:
 --   1) com as chaves desligadas, a v12 vale nos contratos novos (e a v11, de quem abriu a página antes), e quem contratou
 --      na v11 ou na v12 cria a senha do painel e não fica pendente nem ganha o aceite tácito de uma versão mais velha;
---   2) o criar a conta (rx_conta_pedir e rx_conta_confirmar, sql/136 e sql/138) grava a v12 em aceites_documentos, com o
---      Anexo II na mesma versão, e o que a cláusula 1.3 diz: o nome, o e-mail e o WhatsApp no cadastro, a hora, o IP e o
---      navegador no aceite, sem CPF, CNPJ nem razão social;
+--   2) o criar a conta (rx_conta_pedir e rx_conta_confirmar, sql/139) grava a v12 em aceites_documentos, com o Anexo II
+--      na mesma versão, e o que a cláusula 1.3 diz: o nome, o e-mail, o WhatsApp, a hora, o IP e o navegador no aceite,
+--      sem CPF, CNPJ nem razão social; com dois pedidos de dados diferentes, o código do primeiro cria a conta com os
+--      dados do primeiro;
 --   3) ligar a termos_v12 sem confirmar, com o nome errado ou com a senha velha é recusado; com o nível 3 grava a data
 --      uma vez; desligar e religar não mudam a data;
 --   4) os 30 dias de quem já é cliente (em qualquer versão anterior, sem ligar a termos_v11) e, depois deles, só a v12;
@@ -59,6 +60,28 @@ SELECT pg_temp.ok((SELECT c.versao_termos = '2026-12-v12' AND c.representante_no
   'o cadastro guarda o nome, o e-mail, o WhatsApp, a data e o IP do aceite e a v12, sem CPF, CNPJ nem razão social');
 SELECT pg_temp.ok((SELECT r->'email'->>'html' LIKE '%termos/2026-12-v12.html%' FROM t_conf), 'o e-mail da conta criada leva o link da v12');
 SELECT pg_temp.ok((rx_painel_termos((SELECT c FROM t_cli), '9.9.12.1', 'teste')->>'pendente')::boolean IS FALSE, 'a conta criada na v12 não fica pendente');
+SELECT pg_temp.ok((SELECT a.nome = 'Pessoa Inventada T12' AND a.email = 't12@clinica-t12.test' AND a.whatsapp = '41955550112'
+  FROM aceites_documentos a, t_cli WHERE a.cliente_id = t_cli.c AND a.documento = 'termos' AND a.contexto = 'cadastro_conta'),
+  'o aceite guarda o nome, o e-mail e o WhatsApp de quem aceitou (a cláusula 1.3)');
+SELECT pg_temp.ok(NOT EXISTS (SELECT 1 FROM aceites_documentos WHERE contexto <> 'cadastro_conta' AND (nome <> '' OR email <> '' OR whatsapp <> '')),
+  'nome, e-mail e WhatsApp só no contexto cadastro_conta');
+
+-- 2b) dois pedidos com dados diferentes: o primeiro código cria a conta com os dados do primeiro pedido
+CREATE TEMP TABLE t_p1 AS SELECT rx_conta_pedir(jsonb_build_object('nome', 'Primeira Pessoa T12', 'email', 'dois@clinica-t12.test',
+  'whatsapp', '41955550121', 'aceite', true, 'versao_termos', '2026-12-v12', 'versao_politica', '2026-12-v30'), '9.9.12.3', 'iPad · Safari') AS r;
+UPDATE conta_codigos SET criado_em = criado_em - interval '2 minutes', codigo_hash = crypt('111111', gen_salt('bf', 4))
+ WHERE id = (SELECT (r->>'codigo_id')::bigint FROM t_p1);
+CREATE TEMP TABLE t_p2 AS SELECT rx_conta_pedir(jsonb_build_object('nome', 'Segunda Pessoa T12', 'email', 'dois@clinica-t12.test',
+  'whatsapp', '41955550122', 'aceite', true, 'versao_termos', '2026-12-v12', 'versao_politica', '2026-12-v30'), '9.9.12.4', 'iPad · Safari') AS r;
+SELECT pg_temp.ok((SELECT (r->'resposta'->>'ok')::boolean FROM t_p1) AND (SELECT (r->'resposta'->>'ok')::boolean FROM t_p2), 'os dois pedidos são aceitos');
+SELECT pg_temp.ok((SELECT representante_nome FROM cadastro WHERE lower(email) = 'dois@clinica-t12.test') = 'Segunda Pessoa T12', 'o segundo pedido reescreveu o lead');
+CREATE TEMP TABLE t_c1 AS SELECT rx_conta_confirmar(jsonb_build_object('email', 'dois@clinica-t12.test', 'codigo', '111111'), '9.9.12.3', 'iPad · Safari') AS r;
+SELECT pg_temp.ok((SELECT (r->'resposta'->>'ok')::boolean FROM t_c1), 'o código do primeiro pedido cria a conta');
+SELECT pg_temp.ok((SELECT c.representante_nome = 'Primeira Pessoa T12' AND c.telefone = '41955550121' FROM cadastro c
+  WHERE c.cliente_id = (SELECT r->'resposta'->>'cliente_id' FROM t_c1)), 'a conta nasce com o nome e o WhatsApp do primeiro pedido, não com os do segundo');
+SELECT pg_temp.ok((SELECT bool_and(a.nome = 'Primeira Pessoa T12' AND a.whatsapp = '41955550121' AND a.email = 'dois@clinica-t12.test' AND a.ip = '9.9.12.3')
+  FROM aceites_documentos a WHERE a.cliente_id = (SELECT r->'resposta'->>'cliente_id' FROM t_c1) AND a.contexto = 'cadastro_conta'),
+  'o aceite gravado é o do primeiro pedido (nome, e-mail, WhatsApp e IP)');
 
 -- 3) a chave
 CREATE FUNCTION pg_temp.chave(p_valor text, p_conf text, p_nome text) RETURNS jsonb LANGUAGE sql AS $$

@@ -7756,15 +7756,20 @@ pergunta repetida; a retomada sai do 10**
   conta um teste por CNPJ ou CPF; e o painel, nas Definições e nos Anexos I e II, abre só com o e-mail, a senha e o
   código.
 - **Decisão:** os **Termos v12** (`termos/2026-12-v12.html`, publicados em 06/12/2026; a v11 continua publicada, como as
-  anteriores) descrevem o contratar novo como ele é, mudando só o necessário:
+  anteriores; se o Merge sair outro dia, a data no topo da v12 e no "O que mudou" passa a ser a do Merge, e quem dá o
+  Merge confere) descrevem o contratar novo como ele é, mudando só o necessário:
   - **1.1 (como se contrata):** a contratação se fecha com o nome de quem contrata, o e-mail e o WhatsApp da clínica, a
     caixa de aceite única (os Termos, com o Anexo II, e a Política) e a confirmação do e-mail pelo código de uso único;
     sem CPF, CNPJ, endereço nem pagamento nesse momento: os dados de quem paga entram pelo painel, ao escolher o plano
-    ([DEC-283](#dec-283));
-  - **1.3 (o registro do aceite):** o que o código guarda (`rx_conta_pedir` e `rx_conta_confirmar`, `sql/136` e
-    `sql/138`): o nome, o e-mail e o WhatsApp informados, a data e a hora, o IP, o navegador e a versão dos Termos e do
-    Anexo II (o `cadastro` e a `aceites_documentos`, contexto `cadastro_conta`), sem a razão social, o CNPJ nem o CPF de
-    quem aceitou;
+    ([DEC-283](#dec-283)); o aceite fecha a contratação, "que começa no Teste Gratuito" (saiu "seja na contratação
+    direta, seja na modalidade de Teste Gratuito": a página só cria a conta no Teste);
+  - **1.3 (o registro do aceite):** o nome, o e-mail e o WhatsApp informados, a data e a hora, o IP, o navegador e a
+    versão dos Termos e do Anexo II, sem a razão social, o CNPJ nem o CPF de quem aceitou. Para isso ser verdade, o
+    código muda no `sql/139`: a `aceites_documentos` ganha as colunas `nome`, `email` e `whatsapp` (só no contexto
+    `cadastro_conta`, com uma restrição); a `rx_conta_pedir` (copiada do `sql/138`) guarda os três no aceite do
+    `conta_codigos`; a `rx_conta_confirmar` (copiada do `sql/136`) grava esses mesmos na `aceites_documentos` e cria a
+    conta com o nome e o WhatsApp do pedido daquele código. Antes, cada pedido reescrevia o nome e o telefone do lead,
+    e confirmar o primeiro código criava a conta com os dados do segundo pedido;
   - **4.13 (um teste):** um teste por número de WhatsApp, como a `rx_conta_whatsapp_usado` faz ([DEC-280](#dec-280)): o
     número que já testou ou já é de um cliente não recebe um teste novo, e o e-mail que já tem conta não abre outra;
   - **o painel sem senha** (Definições, Anexo I e Anexo II, item 7): o painel abre com o e-mail, a senha e o código, ou
@@ -7780,16 +7785,16 @@ pergunta repetida; a retomada sai do 10**
     `termos_v11` do `sql/132`), que o Jean liga na Central no dia do e-mail (nível 3, "Termos v12"); a v12 vale nos
     contratos novos desde o Merge (com a v11 ainda aceita de quem abriu a página antes, até a chave ser ligada) e, para
     quem já é cliente, 30 dias depois da chave, em qualquer versão anterior; a `termos_v11` não precisa ser ligada; o
-    workflow 04 manda o "ligar_chave" da `termos_v12` à `rx_central_termos_v12`;
+    workflow 04 manda o "ligar_chave" da `termos_v12` à `rx_central_termos_v12`; na Central, a `termos_v8` a
+    `termos_v12` ficam sem o "Desfazer" depois de ligadas, como a `termos_v7` (desligar não desfaz a troca);
+  - **o e-mail de 30 dias:** nenhum workflow manda esse e-mail (na v10 e na v11 também não). É **tarefa do Jean**: mandar
+    o e-mail às clínicas que já têm conta e ligar a chave `termos_v12` na Central **no mesmo dia**; o texto pronto vai
+    na descrição do PR;
   - **a Política** continua a v30 (ela já descrevia o contratar novo, [DEC-285](#dec-285)); só o link dos Termos passa
     à v12, anotado no histórico da v30, como foi feito na v27 com a v10. A v31 continua prometida ao PR que tira o
     Chatwoot;
   - **o site:** todos os links dos Termos (a página inicial, o contratar, o painel, os guias, a página de preços e a do
     painel da clínica, a Política) e o endereço fixo `/termos/` passam à v12.
-- **Por quê:** os Termos precisam dizer o que o sistema faz de verdade, e o aceite do contratar novo precisa valer como
-  prova do que a pessoa viu.
-- **Descartado:** seguir gravando a v11 no contratar novo; escrever cláusula nova além do que o contratar novo exige; uma
-  Política v31 só para o link.
   - **o que dependia do contratar anterior** (a mesma ordem do Jean, "descrever o contratar novo como ele é"; o Jean
     aprova o texto no PR): o topo diz que o Cliente é o identificado no cadastro e, para a cobrança, no painel, que o
     representante é quem aceita e que o plano é o escolhido no painel (saiu o trecho da página que preenchia esses
@@ -7800,6 +7805,17 @@ pergunta repetida; a retomada sai do 10**
     de pagamento são escolhidos no painel depois do go-live ([DEC-283](#dec-283), Q-CP4-2) e que, antes do fim do
     Teste, a RXSync avisa que é preciso escolher o plano; a 7.8 pede também o sigilo do acesso ao e-mail, porque a
     conta sem senha entra pelo código enviado a ele.
+- **Por quê:** os Termos precisam dizer o que o sistema faz de verdade, e o aceite do contratar novo precisa valer como
+  prova do que a pessoa viu.
+- **Descartado:** seguir gravando a v11 no contratar novo; escrever cláusula nova além do que o contratar novo exige; uma
+  Política v31 só para o link.
+- **Questões abertas para o Jean:**
+  - Q-T12-1 (a Implantação Completa na conta nova): a v11 dizia, na 4.5, que ela é "contratada na adesão" e, na 4.11,
+    que ela já foi feita e usada durante o Teste; na conta nova, ela só é escolhida no "Escolher o plano", depois do
+    go-live. Sugestão, já escrita na v12 para o Jean aprovar no PR: a 4.5 diz que ela é contratada ao escolher o plano
+    no painel e que cobre a revisão e o ajuste do que a clínica já configurou no primeiro acesso, mais o resto do que a
+    4.5 já descrevia; a 4.11 diz que ela é devida na continuidade, junto com a Primeira Mensalidade, e que os trabalhos
+    são feitos a partir dessa contratação (sem a frase de que a implantação já foi concluída no Teste).
 - **Situação:** vigente.
 - **Código antigo:** —
 - **Origem:** a resposta do Jean à Q-CP3-10, de 06/12/2026, trazida pelo orquestrador.

@@ -261,7 +261,7 @@ exportar os dados.
 | `pagamentos_consulta` | Links de pagamento do Asaas da clínica, um por consulta (sem dado do paciente): código, endereço, valor, situação (desde o `sql/053`, também `duplicado`: pago depois de a consulta já estar paga por outro link), cobrança paga | 038 | 32 (pelas funções) | 32; `rx_pagamento_dados` | fim do teste ou do contrato |
 | `pagamentos_reservas` | Consulta reservada enquanto o 32 cria o link no Asaas da clínica: dois pedidos ao mesmo tempo não criam dois links (F-07, DEC-120) | 053 | 32 (`rx_pagamento_reservar`, `rx_pagamento_asaas_links`) | 32 | quando o link é gravado; vale 10 minutos; sobra de mais de 1 dia sai |
 | `asaas_eventos_vistos` | Pagamentos do Asaas da RXSync já tratados pelo 30 (`pay_...|pago`): o aviso repetido é ignorado (F-08, DEC-120) | 053 | 30 (`rx_asaas_evento_visto`, junto com a gravação) | 30 | 30 dias |
-| `aceites_documentos` | Aceites de documentos depois da contratação (ex.: Termos v4 ao conectar o Asaas; Termos v5 ao criar a senha do painel, DEC-097; desde o `sql/050`, a v6 na senha, no Asaas, na tela "Termos atualizados" `painel_nova_versao` e o aceite tácito `uso_apos_vigencia`, DEC-113), com IP e navegador; imutável (gatilho) | 038 | 32 (`rx_pagamento_asaas_conectar`), 29 (`rx_painel`, contexto `painel_senha`) | — | nunca (prova do aceite, como o `aceites_registro`) |
+| `aceites_documentos` | Aceites de documentos depois da contratação (ex.: Termos v4 ao conectar o Asaas; Termos v5 ao criar a senha do painel, DEC-097; desde o `sql/050`, a v6 na senha, no Asaas, na tela "Termos atualizados" `painel_nova_versao` e o aceite tácito `uso_apos_vigencia`, DEC-113), com IP e navegador; desde o `sql/139` (DEC-286, cláusula 1.3 dos Termos v12), no contexto `cadastro_conta` (só nele), também o nome, o e-mail e o WhatsApp de quem aceitou; imutável (gatilho) | 038, 139 | 32 (`rx_pagamento_asaas_conectar`), 29 (`rx_painel`, contexto `painel_senha`) | — | nunca (prova do aceite, como o `aceites_registro`) |
 | `integracoes_agenda` | Integração com o Reservio (+ os serviços da assistente, a leitura inicial, a confirmação da conta de teste, `sql/078`, DEC-173; um negócio do Reservio, uma clínica: o banco recusa, R-12) | historico/09 (+ 078) | 12 | 10 (`rx_reservio_info`), 12, 24; `rx_modo_medicos` | fim do teste ou do contrato; desconectar no painel |
 | `integracao_pendencias` | O que a equipe precisa fazer à mão no Reservio (cancelar, cancelar a reserva antiga, lançar, bloquear), com quem fez a mudança | 078 | 12 | 12 (painel e avisos) | resolvidas: 30 dias depois; fim do teste ou do contrato (`rx_clinica_apagar`) |
 | `medicos` | Médicos da clínica (remover = desativar) | 010 | 24 | 10, 11, 13, 14, 24, 26 | fim do teste ou do contrato |
@@ -315,7 +315,7 @@ exportar os dados.
 | `combinados_comerciais` | O que foi combinado com a clínica: troca de plano, preço especial, isenção, extensão do teste, o Pix combinado fora do Asaas (`pix_fora_asaas` e `pix_fora_asaas_desfeito`, `sql/111`) (motivo e combinado) | 029 | 04 | 04 | — (prova do contrato) |
 | `central_pedidos_asaas` | Fila de pedidos da Central ao Asaas (pendente, enviando, feito, falhou) e a resposta | 029 | 04 (pedido), 31 (resultado) | 31, 04 | 03 (12 meses) |
 | `asaas_fotos` | Foto diária das cobranças de cada clínica no Asaas (só leitura) | 029 | 31 | 04 | 03, quando a clínica fica com os dados apagados |
-| `conta_codigos` | O código de 6 dígitos de criar a conta (o cadastro progressivo, DEC-280): só o SHA-256 do e-mail e o bcrypt do código, o lead, a prova do aceite (versões, hora, IP e navegador), o prazo de 15 minutos, as tentativas e o fim (usado, errado, trocado, não enviado ou e-mail que já tem conta) | 136 | 20 (`rx_conta`, `rx_conta_envio`) | 20 (`rx_conta_confirmar`) | 20 e, todo dia, o 03 (`rx_conta_limpar`, 90 dias depois de criado; o 03 pela `rx_limpeza_prazos` desde o `sql/138`) |
+| `conta_codigos` | O código de 6 dígitos de criar a conta (o cadastro progressivo, DEC-280): só o SHA-256 do e-mail e o bcrypt do código, o lead, a prova do aceite (versões, hora, IP e navegador; desde o `sql/139`, também o nome, o e-mail e o WhatsApp do pedido), o prazo de 15 minutos, as tentativas e o fim (usado, errado, trocado, não enviado ou e-mail que já tem conta) | 136 | 20 (`rx_conta`, `rx_conta_envio`) | 20 (`rx_conta_confirmar`) | 20 e, todo dia, o 03 (`rx_conta_limpar`, 90 dias depois de criado; o 03 pela `rx_limpeza_prazos` desde o `sql/138`) |
 
 ### Tabelas novas do sql/082 (#225)
 
@@ -333,7 +333,7 @@ exportar os dados.
 | `rx_pagamento_asaas_confirmar` (cópia do 053) | Pente fino da camada 2: no estorno, o link `duplicado` também conta como pagamento que continua valendo; a consulta paga duas vezes não fica "não paga" quando a clínica devolve o primeiro pagamento | 088 | 32 |
 | `rx_central_ia_acoes` (cópia do 061) | As ações que o assistente da Central pode propor, agora sem as 5 da DEC-190 (excluir, marcar como teste, e-mail de entrada e modalidade): só pela tela (DEC-193) | 090 | 04, 06 |
 | `rx_painel_codigo_criar`, `rx_painel_codigo_usar`, `rx_painel_cliente` | Código de uso único entre os workflows (DEC-148): pedir (3 minutos, preso à clínica, a quem chama e a quem recebe; só o SHA-256 fica), usar (uma vez; devolve o token da clínica ao 24) e a clínica de quem fala com o 13 (a sessão ou o código do 10; `sql/100`) | 062, 100 | 10, 13, 26 (pedir); 24 e 13 (usar) |
-| `rx_conta`, `rx_conta_pedir`, `rx_conta_confirmar`, `rx_conta_envio`, `rx_conta_email_jean`, `rx_conta_whatsapp_usado`, `rx_conta_ja_existe`, `rx_conta_limpar` | Criar a conta do cadastro progressivo (DEC-280): pedir o código (o lead, os limites, um teste por WhatsApp, o e-mail que já tem conta), confirmar (a conta "Em teste" sem plano, o aceite, o dono e a sessão), cancelar o código que não saiu e o e-mail ao Jean | 136 | 20 |
+| `rx_conta`, `rx_conta_pedir`, `rx_conta_confirmar` (refeitas no `sql/139`: o nome, o e-mail e o WhatsApp do pedido no aceite do código, e a conta e o aceite com os dados daquele código), `rx_conta_envio`, `rx_conta_email_jean`, `rx_conta_whatsapp_usado`, `rx_conta_ja_existe`, `rx_conta_limpar` | Criar a conta do cadastro progressivo (DEC-280): pedir o código (o lead, os limites, um teste por WhatsApp, o e-mail que já tem conta), confirmar (a conta "Em teste" sem plano, o aceite, o dono e a sessão), cancelar o código que não saiu e o e-mail ao Jean | 136 | 20 |
 | `rx_conta_minimo` | O mínimo do cadastro progressivo (DEC-280): o nome da clínica, o que atende, o endereço e os horários no lugar do onboarding; a conta passa a "Em implantação" | 136 | 29 |
 | `rx_conta_pagar`, `rx_cpf_cnpj_ok`, `rx_dia_texto` | O pagar do cadastro progressivo (DEC-283): a conta em teste sem plano grava o plano, o valor da tabela `precos` e os dados de quem paga (só o dono, pela sessão); o dígito do CPF e do CNPJ; a data em AAAA-MM-DD ou DD/MM/AAAA | 138 | 24 |
 | `rx_cadastro_sem_token`, `rx_cadastro_painel_aberto` | A linha do cadastro sem o token do painel e se o painel está aberto, para o 10, o 13 e o 26, que não leem mais o token (DEC-148) | 062 | 10, 13 |
@@ -622,6 +622,14 @@ Cada ponto leva o rótulo dele: [anotação], [risco aceito, DEC-NNN] ou [pendê
   `rx_central_ia_prompt` (a partir do 133, os lugares do painel com o "Escolher o plano", gerados pelo
   `scripts/ia_listas.mjs`). Quem for mexer nelas parte do 137.
 
+### Os Termos v12 (sql/139, DEC-286)
+
+- Novas: a chave `termos_v12`, a `rx_termos_vigente_v11`, a `rx_termos_v12_data` e a `rx_central_termos_v12`; as
+  colunas `nome`, `email` e `whatsapp` da `aceites_documentos` (só no contexto `cadastro_conta`).
+- Refeitas: a `rx_termos_vigente` (a v12), a `rx_conta_pedir` (a partir do 138: o nome, o e-mail e o WhatsApp no
+  aceite do código) e a `rx_conta_confirmar` (a partir do 136: a conta e o aceite com os dados do pedido daquele
+  código, e não com os do lead reescrito). Quem for mexer nelas parte do 139.
+
 ### O contratar e o primeiro acesso (sql/138, DEC-285)
 
 - Novas: a `rx_politica_vigente` (a versão da Política que o contratar manda e as aceitas, hoje a v29 e a v30) e a
@@ -630,7 +638,7 @@ Cada ponto leva o rótulo dele: [anotação], [risco aceito, DEC-NNN] ou [pendê
 - Refeitas: a `rx_conta_pedir` (a partir do 136, a Política pela `rx_politica_vigente`) e a `rx_painel_termos` (a
   partir do 105, o `primeiro_acesso` em toda resposta do `termos_estado`) e a `rx_limpeza_prazos` (a partir do 125, a
   `rx_conta_limpar` todo dia pelo 03: o pedido do código sai 90 dias depois de criado, mesmo sem pedidos novos). Quem
-  for mexer nelas parte do 138.
+  for mexer nelas parte do 138 (na `rx_conta_pedir`, do 139).
 
 ### Os avisos das clínicas à Maria (sql/135, DEC-279)
 
@@ -725,7 +733,7 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-259](../decisoes.md#dec-259) · A caixa do WhatsApp no `cadastro`, no `mini_teste` e no `pedidos_demonstracao`, a campanha (`utm_*`) no cadastro e o cadastro parado há 12 meses com os dados pessoais apagados pelo 03 (`sql/121`)
 - [DEC-261](../decisoes.md#dec-261) · A `rx_maria_evento` de novo (`sql/123`): o lead novo entra na `maria_saida` sempre que a chave da Maria existir
 - [DEC-276](../decisoes.md#dec-276) · `sql/132`: a chave `termos_v11`, a `rx_termos_vigente` com a v11, a `rx_termos_vigente_v10`, a `rx_termos_v11_data` e a `rx_central_termos_v11`
-- [DEC-286](../decisoes.md#dec-286) · `sql/139`: a chave `termos_v12`, a `rx_termos_vigente` com a v12, a `rx_termos_vigente_v11`, a `rx_termos_v12_data` e a `rx_central_termos_v12`
+- [DEC-286](../decisoes.md#dec-286) · `sql/139`: a chave `termos_v12`, a `rx_termos_vigente` com a v12, a `rx_termos_vigente_v11`, a `rx_termos_v12_data` e a `rx_central_termos_v12`; as colunas `nome`, `email` e `whatsapp` da `aceites_documentos` e a `rx_conta_pedir` e a `rx_conta_confirmar` com os dados do pedido daquele código (a cláusula 1.3)
 - [DEC-262](../decisoes.md#dec-262) · A chave `termos_v10` não é ligada sozinha: os Termos v10, v11 e v12 saem numa versão só, no passo 17
 - [DEC-260](../decisoes.md#dec-260) · A fila `maria_saida`, os gatilhos `rx_maria_*` no `cadastro`, no `mini_teste` e no `pedidos_demonstracao` e a chave `maria_eventos` (`sql/122`)
 - [DEC-278](../decisoes.md#dec-278) · `sql/134`: a `maria_bloqueados`, a `maria_saiu_recebidos`, o gatilho `maria_saida_bloqueado`, a `rx_maria_pessoa_saiu`, a `rx_maria_saida_chave_nova` e as auxiliares `rx_maria_telefone_sha`, `rx_maria_bloqueado` e `rx_maria_ref_telefone`
