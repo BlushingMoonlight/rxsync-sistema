@@ -17,7 +17,7 @@
 --   6) a falha: sem o id do Resend, não conta como avisada, tenta de novo depois e avisa a equipe na terceira;
 --   7) o aviso à mão (Q-TSC-1): só para as clínicas da lista, grava o dia e os 30 dias, sem mexer no aviso que já saiu;
 --   8) a Central sem as chaves: nem as linhas, nem as funções, nem os gatilhos; as datas de troca e os aceites ficam;
---   9) quem recebe (Q-TSC-2): as situações de contrato da lista, sem a clínica interna; a clínica sem e-mail válido vira
+--   9) quem recebe (Q-TSC-2): as situações de contrato da lista, sem a clínica interna nem o Teste encerrado; a clínica sem e-mail válido vira
 --      um aviso ao Jean, uma vez, só com o código e o motivo; corrigido o e-mail, o aviso sai;
 --  10) as datas de troca já gravadas (v11_ligada_em e v12_ligada_em) viram avisos manuais (o sql/142 roda de novo);
 --  11) a anonimização dos 5 anos leva o e-mail do aviso; a senha nova do painel segue a regra da clínica;
@@ -173,9 +173,9 @@ INSERT INTO cadastro (cliente_id, email, nome_exibicao, status, ativo, modalidad
   ('CLI-TSC-EXC', 'exc@clinica-tsc.test', 'Clínica Excluir', 'Excluir agora', 'NAO', 'contratado', '2099-01-v98', ''),
   ('CLI-TSC-SEMEMAIL', 'sem-arroba', 'Clínica Sem E-mail', 'Ativo', 'SIM', 'contratado', '2099-01-v98', '');
 CREATE TEMP TABLE t_r9 AS SELECT * FROM rx_termos_avisos_reservar(100, pg_temp.as_(16));
-SELECT pg_temp.ok((SELECT array_agg(cliente_id ORDER BY cliente_id) FROM t_r9 WHERE para <> '') @> ARRAY['CLI-TSC-ACE', 'CLI-TSC-CON', 'CLI-TSC-TEN']
-  AND NOT EXISTS (SELECT 1 FROM t_r9 WHERE cliente_id IN ('CLI-TSC-INT', 'CLI-TSC-OUT', 'CLI-TSC-EXC') OR (cliente_id = 'CLI-TSC-SEMEMAIL' AND para <> '')),
-  'recebem: Teste encerrado, Aceite registrado e Congelado; não recebem: a interna, a situação fora da lista e Excluir agora');
+SELECT pg_temp.ok((SELECT array_agg(cliente_id ORDER BY cliente_id) FROM t_r9 WHERE para <> '') @> ARRAY['CLI-TSC-ACE', 'CLI-TSC-CON']
+  AND NOT EXISTS (SELECT 1 FROM t_r9 WHERE cliente_id IN ('CLI-TSC-INT', 'CLI-TSC-TEN', 'CLI-TSC-OUT', 'CLI-TSC-EXC') OR (cliente_id = 'CLI-TSC-SEMEMAIL' AND para <> '')),
+  'recebem: Aceite registrado e Congelado; não recebem: a interna, Teste encerrado, a situação fora da lista e Excluir agora');
 SELECT pg_temp.ok((SELECT aviso_equipe LIKE 'A clínica CLI-TSC-SEMEMAIL não tem e-mail válido%' AND aviso_equipe NOT LIKE '%sem-arroba%' AND para = '' AND html = ''
   FROM t_r9 WHERE cliente_id = 'CLI-TSC-SEMEMAIL'), 'sem e-mail válido: um aviso ao Jean, só com o código e o motivo');
 SELECT pg_temp.ok(NOT EXISTS (SELECT 1 FROM rx_termos_avisos_reservar(100, pg_temp.as_(17)) WHERE cliente_id = 'CLI-TSC-SEMEMAIL'), 'o aviso da clínica sem e-mail sai uma vez só');

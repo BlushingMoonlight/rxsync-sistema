@@ -157,9 +157,9 @@ $$;
 COMMENT ON FUNCTION rx_termos_aceitou(text, text) IS 'A clínica aceitou esta versão dos Termos (aceites_documentos ou cadastro.versao_termos)? sql/142.';
 
 -- Clínica com conta, para o aviso de 30 dias: uma versão dos Termos aceita, fora das clínicas internas (interna = SIM)
--- e numa situação de contrato (Q-TSC-2, a confirmar pelo Jean): Ativo, Em teste, Atrasado, Suspenso, Congelado,
--- Teste encerrado, Aceite registrado, Pago, Aguardando dados e Em implantação. Ficam de fora "Dados apagados",
--- "Excluir agora", "Cancelado" e qualquer situação que não esteja na lista. Quem volta (reativada) entra de novo na hora.
+-- e numa situação de contrato (Q-TSC-2, respondida pelo Jean em 06/12/2026): Ativo, Em teste, Atrasado, Suspenso,
+-- Congelado, Aceite registrado, Pago, Aguardando dados e Em implantação. Ficam de fora "Teste encerrado" (testou, não
+-- contratou e o contrato terminou), "Dados apagados", "Excluir agora", "Cancelado" e qualquer situação fora da lista. Quem volta (reativada) entra de novo na hora.
 -- O e-mail é conferido à parte (rx_termos_email_valido): a clínica com conta sem e-mail válido vira um aviso ao Jean.
 CREATE OR REPLACE FUNCTION rx_termos_email_valido(p_email text) RETURNS boolean LANGUAGE sql IMMUTABLE AS $$
   SELECT lower(btrim(COALESCE(p_email, ''))) ~ '^[^[:space:]@]+@[^[:space:]@]+\.[^[:space:]@]+$';
@@ -168,11 +168,11 @@ COMMENT ON FUNCTION rx_termos_email_valido(text) IS 'O e-mail serve para o aviso
 CREATE OR REPLACE FUNCTION rx_termos_com_conta(c cadastro) RETURNS boolean LANGUAGE sql STABLE AS $$
   SELECT btrim(COALESCE(c.cliente_id, '')) <> ''
      AND COALESCE(btrim(c.interna), '') <> 'SIM'
-     AND btrim(COALESCE(c.status, '')) IN ('Ativo', 'Em teste', 'Atrasado', 'Suspenso', 'Congelado', 'Teste encerrado',
+     AND btrim(COALESCE(c.status, '')) IN ('Ativo', 'Em teste', 'Atrasado', 'Suspenso', 'Congelado',
                                            'Aceite registrado', 'Pago', 'Aguardando dados', 'Em implantação')
      AND rx_termos_ultima_aceita(c.cliente_id) IS NOT NULL;
 $$;
-COMMENT ON FUNCTION rx_termos_com_conta(cadastro) IS 'Clínica com conta para o aviso de 30 dias dos Termos (sql/142, DEC-290, Q-TSC-2): uma versão aceita, não interna e numa situação de contrato (Ativo, Em teste, Atrasado, Suspenso, Congelado, Teste encerrado, Aceite registrado, Pago, Aguardando dados, Em implantação). O e-mail é conferido à parte.';
+COMMENT ON FUNCTION rx_termos_com_conta(cadastro) IS 'Clínica com conta para o aviso de 30 dias dos Termos (sql/142, DEC-290, Q-TSC-2): uma versão aceita, não interna e numa situação de contrato (Ativo, Em teste, Atrasado, Suspenso, Congelado, Aceite registrado, Pago, Aguardando dados, Em implantação; Teste encerrado fica de fora). O e-mail é conferido à parte.';
 
 -- A regra de uma clínica, no formato da rx_termos_vigente. A versão publicada mais nova vale para ela se ela aceitou, ou
 -- depois do vale_em do aviso dela (o dia do envio mais 30: a partir do dia seguinte, como no e-mail, "continuar usando

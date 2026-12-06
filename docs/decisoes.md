@@ -8037,17 +8037,18 @@ pergunta repetida; a retomada sai do 10**
     verdadeira;
   - **clínica com conta**, para o aviso: uma versão dos Termos aceita (`aceites_documentos` ou
     `cadastro.versao_termos`), fora das clínicas internas (`interna = SIM`) e numa situação de contrato: Ativo, Em
-    teste, Atrasado, Suspenso, Congelado, Teste encerrado, Aceite registrado, Pago, Aguardando dados e Em implantação
-    (Q-TSC-2). Ficam de fora "Dados apagados", "Excluir agora", "Cancelado" e qualquer situação fora da lista. Quem volta
+    teste, Atrasado, Suspenso, Congelado, Aceite registrado, Pago, Aguardando dados e Em implantação (Q-TSC-2,
+    respondida pelo Jean). Ficam de fora "Teste encerrado" (a clínica testou, não contratou e o contrato terminou; não
+    recebe e-mail de mudança de contrato), "Dados apagados", "Excluir agora", "Cancelado" e qualquer situação fora da lista. Quem volta
     (reativada) entra na rodada seguinte;
   - **a publicação:** a Action "Publicar" aplica os SQL (o passo 2, pelo 00) antes de publicar os outros workflows (o
     passo 3), e para se o SQL falhar; o 25 novo nunca roda antes do `sql/142`. Entre os dois passos, o 04 antigo ainda
     tem os ramos das chaves (as funções deles já saíram): só uma ação da Central nessas chaves, nesses segundos, daria
     erro, e as chaves já não aparecem;
-  - **os Termos v12:** a contagem começa no envio automático, depois do Merge deste PR, ou na data gravada pela chave
-    `termos_v12`, se ela chegou a ser ligada. O aviso mandado à mão fica pronto na `rx_termos_aviso_manual(versão, dia,
-    clínicas)`, que só grava para a lista de clínicas que de fato receberam o e-mail (Q-TSC-1); ela não é chamada no
-    `sql/142`;
+  - **os Termos v12:** o Jean não mandou o e-mail da v12 à mão (Q-TSC-1): a contagem começa no envio automático do 25,
+    a partir do dia do Merge deste PR (ou na data gravada pela chave `termos_v12`, se ela chegou a ser ligada). A
+    `rx_termos_aviso_manual(versão, dia, clínicas)` fica pronta para um aviso à mão no futuro e só grava para a lista de
+    clínicas que de fato receberam o e-mail; ela não é chamada no `sql/142`;
   - **a Política e os Termos não mudam:** a Política v30 não cita as chaves nem o e-mail à mão, já diz que o e-mail serve
     aos avisos de alterações importantes, pelo Resend, e o e-mail guardado no aviso segue o prazo e a anonimização do
     cadastro; o topo dos Termos v12 ("30 dias depois da comunicação por e-mail, na data informada nessa comunicação, ou
@@ -8063,18 +8064,11 @@ pergunta repetida; a retomada sai do 10**
   (uma clínica atrasada deixaria a página antiga passar para todas); a chave de idempotência com o número da tentativa (com
   um timeout depois de o Resend já ter aceitado, a tentativa seguinte mudaria a chave e a clínica receberia duas vezes); reescrever a `rx_central` só para tirar o
   ramo sem uso; mudar os Termos v12 já publicados.
-- **Questões abertas para o Jean:**
-  - Q-TSC-1 (os Termos v12 mandados à mão em 06/12/2026?): o e-mail da v12 era tarefa do Jean (DEC-286). Se a chave
-    `termos_v12` foi ligada, o `sql/142` já converte a data dela em aviso. Se ele mandou o e-mail sem ligar a chave, os
-    30 dias contam do envio e essas clínicas não devem receber o aviso automático de novo. Sugestão: se mandou, o PR
-    ganha, antes do Merge, a linha `SELECT rx_termos_aviso_manual('2026-12-v12', '2026-12-06', ARRAY[...]);` no fim do
-    `sql/142`, com os códigos das clínicas que de fato receberam (o Jean confere no Resend); se não mandou, nada muda e o
-    25 manda no dia do Merge.
-  - Q-TSC-2 (quem recebe o aviso de 30 dias): sugestão, já aplicada no `sql/142`: as situações Ativo, Em teste,
-    Atrasado, Suspenso, Congelado, Teste encerrado e Aceite registrado (aceitaram uma versão anterior e o contrato vale
-    para elas), mais Pago, Aguardando dados e Em implantação (contratos em implantação); fora as clínicas internas,
-    "Dados apagados", "Excluir agora", "Cancelado" e qualquer situação fora da lista. Se o Jean quiser outra lista, um
-    SQL seguinte troca a `rx_termos_com_conta`.
+- **Respondidas:**
+  - Q-TSC-1 → o Jean não mandou o e-mail da v12 à mão (06/12/2026): nada muda no `sql/142`, e o aviso sai pelo 25 no dia
+    do Merge.
+  - Q-TSC-2 → a lista aprovada pelo Jean (06/12/2026), sem o "Teste encerrado": Ativo, Em teste, Atrasado, Suspenso,
+    Congelado, Aceite registrado, Pago, Aguardando dados e Em implantação, sem as clínicas internas.
 - **Situação:** vigente. Substitui em parte a DEC-237, a DEC-262, a DEC-276 e a DEC-286 (a chave e o e-mail à mão).
 - **Código antigo:** —
 - **Origem:** a decisão do Jean de 06/12/2026, trazida pelo orquestrador, e a revisão independente do PR.
