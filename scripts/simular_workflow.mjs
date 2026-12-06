@@ -8,6 +8,7 @@
 //     "sempre devolver algo" (alwaysOutputData) devolve um item vazio quando nada volta;
 //   - Code roda uma vez para todos os itens (padrão) ou uma vez por item (modo runOnceForEachItem);
 //   - IF e Switch decidem item por item, e cada item segue pela sua saída.
+//   - Repetir por lotes (Loop Over Items) solta um lote por volta e, no fim, tudo pela saída "done".
 // Esperar (Wait) não espera: os itens seguem na hora. HTTP não sai daqui: é SIMULADO (dá certo e o caminho segue; a
 // chamada aparece na lista "HTTP simulado"). Outros tipos de nó aparecem como "não simulado" e param ali. Para no primeiro nó "Responder ...",
 // a não ser com --seguir (aí continua depois da resposta, como o n8n).
@@ -115,7 +116,7 @@ const cabecalhos = { 'x-rxsync-origem': origem };
 for (const a of args.filter(a => a.startsWith('--cabecalho='))) { const t = a.slice(12); const i = t.indexOf(':'); if (i > 0) cabecalhos[t.slice(0, i).trim().toLowerCase()] = t.slice(i + 1).trim(); }
 const w = JSON.parse(fs.readFileSync(arquivo, 'utf8'));
 const N = Object.fromEntries(w.nodes.map(n => [n.name, n]));
-const saidas = {}; const caminho = [];
+const saidas = {}; const caminho = []; const lotes = {};
 const AF = (async () => {}).constructor;
 const $ = nome => {
   if (!saidas[nome]) throw new Error(`o nó "${nome}" ainda não rodou`);
@@ -229,6 +230,18 @@ async function rodarNo(n, entrada) {
   if (['webhook', 'errorTrigger', 'scheduleTrigger', 'manualTrigger', 'executeWorkflowTrigger'].includes(tipo)) return { porSaida: [lista], vezes: 1 };
   // Esperar (Wait): aqui não espera; os itens seguem como no n8n depois do tempo (o 52 espera 20 s antes da IA).
   if (tipo === 'wait') return { porSaida: [lista], vezes: 1 };
+  // Repetir por lotes (Loop Over Items, splitInBatches v3, como o "Passar um balão por vez" do 10): a primeira entrada
+  // guarda os itens e solta o primeiro lote pela saída 1 ("loop"); cada volta do laço junta o que voltou e solta o
+  // próximo; sem mais nenhum, solta tudo o que voltou pela saída 0 ("done"), como no n8n.
+  if (tipo === 'splitInBatches') {
+    const tam = Number((n.parameters || {}).batchSize) || 1;
+    let st = lotes[n.name];
+    if (!st || st.acabou) st = lotes[n.name] = { fila: [...lista], feitos: [], acabou: false };
+    else st.feitos.push(...lista);
+    if (st.fila.length) return { porSaida: [[], st.fila.splice(0, tam)], vezes: 1 };
+    st.acabou = true;
+    return { porSaida: [st.feitos, []], vezes: 1 };
+  }
   // Editar campos (Set, versão 3): cada atribuição vira um campo do item (com "incluir os outros campos" quando pedido).
   if (tipo === 'set') {
     const at = ((n.parameters.assignments || {}).assignments) || [];

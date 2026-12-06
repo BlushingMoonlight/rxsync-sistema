@@ -21,7 +21,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-282**),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-283**),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -140,7 +140,7 @@ correspondente.
 | [DEC-112](#dec-112) | Google Analytics e chat do site só depois do aceite | vigente | — |
 | [DEC-117](#dec-117) | Site: SEO, fonte no próprio site, página inicial nova, cartões dos planos (#78) e Política v16 | vigente (no ar desde o rxsync#66) | #78 |
 | [DEC-156](#dec-156) | Rebranding do front: painel novo em `/painel/`, o Âncora como sistema único, 9 PRs em 5 entregas e nada novo no servidor | vigente (concluída em 26/10/2026) | — |
-| [DEC-157](#dec-157) | A assistente se apresenta pela frase da clínica; sem texto fixo de emergência (o S6 não será feito) | vigente | S6 |
+| [DEC-157](#dec-157) | A assistente se apresenta pela frase da clínica; sem texto fixo de emergência (o S6 não será feito) | substituída em parte pela DEC-282 (o prompt já não acrescenta "um atendimento automatizado e não uma pessoa": ela se apresenta como assistente virtual uma vez; a frase da clínica continua decidindo) | S6 |
 | [DEC-164](#dec-164) | Taxa de implantação de R$ 999 mantida e explicada no site | substituída por DEC-182 | — |
 | [DEC-165](#dec-165) | Plano Gestão: o selo continua "Recomendado" | vigente | — |
 | [DEC-166](#dec-166) | Teste grátis: libera tudo do Gestão e segue a jornada da P5 | vigente | — |
@@ -318,6 +318,7 @@ correspondente.
 | [DEC-279](#dec-279) | Os avisos das clínicas clientes à Maria pela `maria_saida` (o PR 17, `sql/135`): a implantação parada, o fim do teste, o WhatsApp que cai e volta, o começo da operação, o cancelamento, a clínica parada e a mensalidade em atraso; sempre o responsável pela conta; um por ocorrência; nasce desligado | vigente | — |
 | [DEC-280](#dec-280) | O cadastro progressivo no servidor (o CP-2, `sql/136`): a conta nasce com o nome, o e-mail, o WhatsApp e o aceite, pelo código no e-mail, sem senha, "Em teste" e sem plano; um teste por WhatsApp; o faturamento passa ao pagar; o mínimo no lugar do onboarding; entrar só com o e-mail e o código | vigente | — |
 | [DEC-281](#dec-281) | As respostas do Jean de 05/12/2026: as páginas de uso fora do índice; o endereço fixo `/termos/`; a página `/precos/`; os guias 13 a 16 publicados (lembrete e confirmação em dois); as Q-CP2-1 a Q-CP2-8 com as sugestões (o CP-4 antes de o CP-3 ir ao ar; o IP de 90 dias na Política no CP-3); quem está no meio do cadastro antigo continua de onde parou até o CP-5 e vem primeiro na retomada | vigente | — |
+| [DEC-282](#dec-282) | A assistente das clínicas mais natural (pedidos do Jean de 05/12/2026): o arquivo recebido com "Recebi, obrigada!", sem anunciar limitação; a apresentação como assistente virtual uma vez, na primeira resposta, sem "automatizado"; até 3 balões curtos, uma pergunta por vez e nunca a mesma pergunta de novo (conferido no código, "Preparar a resposta"); o caminho da retomada sai do workflow 10 | vigente | — |
 | [DEC-099](#dec-099) | Link de pagamento para a consulta marcada pela equipe, só quando ela pede | vigente | — |
 
 ## Códigos antigos
@@ -3894,8 +3895,13 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
   exato fica com a clínica, que responde pelo que divulga (Termos, Cláusula 7.1).
 - **Descartado:** trocar "assistente virtual" por "inteligência artificial" no 10 e nos convites do 14; um texto mínimo
   fixo de emergência quando a clínica deixa o campo vazio (P9 e P4).
-- **Situação:** vigente. A FAQ da página inicial ("se apresenta na primeira mensagem como atendimento automatizado, não
-  como pessoa") continua verdadeira: é o que o prompt do 10 faz. O modelo de avaliação de risco da 2.454 para as
+- **Situação:** substituída em parte pela [DEC-282](#dec-282) (06/12/2026): o prompt do 10 já não acrescenta "um
+  atendimento automatizado e não uma pessoa"; na primeira resposta, ela se apresenta uma vez como a assistente virtual
+  da clínica, sem "automatizado", e, se perguntarem se é pessoa ou robô, diz que é a assistente virtual (nunca nega ser
+  IA). Continua valendo: a frase da clínica (`saudacao`) decide como ela se apresenta (o "automatizado" escrito pela
+  clínica fica) e não há texto fixo de emergência. A FAQ da página inicial passou a dizer "se apresenta na primeira
+  resposta como a assistente virtual da clínica e, se perguntarem, diz que não é uma pessoa" (`maria/conhecimento.md`,
+  R-019). O modelo de avaliação de risco da 2.454 para as
   clínicas continua nas ideias para depois (#150).
 - **Código antigo:** S6 (#203).
 - **Origem:** #203, seção 1; `docs/front/plano.md`, "Fora do escopo" (S6) e P9.
@@ -7502,3 +7508,77 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Origem:** as respostas do Jean de 05/12/2026, trazidas pelo orquestrador.
 - **Mapa:** [`site.md`](mapa/site.md); o plano [`2026-12-05-cadastro-progressivo.md`](planos/2026-12-05-cadastro-progressivo.md);
   os guias em [`front/guias.md`](front/guias.md).
+
+### DEC-282
+**A assistente das clínicas como uma recepcionista: o arquivo sem limitação, a apresentação uma vez, balões e sem
+pergunta repetida; a retomada sai do 10**
+- **Data:** 06/12/2026.
+- **Contexto:** três pedidos do Jean de 05/12/2026, trazidos pelo orquestrador: (1) a assistente dizia que não
+  conseguia abrir o arquivo, o PDF, a foto ou o áudio ("mostra incapacidade"); (2) estava fria e repetitiva (num print,
+  a mesma pergunta "presencial ou telemedicina?" 3 vezes); (3) a apresentação dizia "atendimento automatizado". O
+  prompt exigia "não devolver a palavra sem uma pergunta que avance", o que empurrava a IA a perguntar de novo quando
+  não tinha o que dizer. A pesquisa (ADR 0004) está em [`docs/front/rubia-naturalidade.md`](front/rubia-naturalidade.md).
+- **Decisão** (workflow 10; sem SQL, porque o prompt não mora no banco):
+  - **arquivo:** o "Recebi" fixo da DEC-272 passa a "Recebi, obrigada!"; no primeiro contato (a conversa sem nenhuma
+    resposta), o arquivo sem texto vai para a IA, que se apresenta e agradece; os recados dos arquivos para a IA (foto,
+    PDF, áudio sem fala, vídeo, figurinha, o documento ilegível do Gestão) pedem que ela agradeça curto e siga a
+    conversa, nunca dizendo que não consegue abrir, ler, ver ou ouvir; o "Precisam de você" em Hoje continua como na
+    DEC-272;
+  - **apresentação:** uma vez, curta, na primeira resposta, a partir da saudação do cadastro, com o nome e o tom da
+    clínica, sem "automatizado", "robô" nem "sistema"; o "Recebi" fixo não conta como apresentação; depois, nunca mais;
+    se perguntarem se é robô ou pessoa, diz que é a assistente virtual da clínica (nunca nega ser IA);
+  - **naturalidade:** a seção "COMO VOCÊ ESCREVE" do prompt (de 1 a 3 mensagens curtas separadas por linha em branco,
+    reagir primeiro, uma pergunta por resposta, nunca repetir pergunta feita ou respondida, variar, sem "Claro!" nem
+    "Fico à disposição", emoji só se o tom da clínica usar, sem promessa), a última pergunta feita à pessoa no prompt
+    ("Montar"), a abertura que aceita "como posso ajudar?" quando a pessoa só cumprimentou, e a regra "devolver a
+    palavra sem uma pergunta que avance" trocada por "fazer de novo uma pergunta já feita ou respondida, ou mais de uma
+    pergunta";
+  - **conferência no código** (nó "Preparar a resposta"): tira a frase de incapacidade, a apresentação depois da
+    primeira resposta, o "Claro!" do começo e o "Fico à disposição"; a pergunta que repete uma das últimas 4 mensagens
+    que saíram para a pessoa (a mesma frase ou 70% das palavras em comum) faz o 10 pedir outra resposta à IA uma vez
+    ("Pedir outra resposta"), só quando a IA não usou ferramenta; senão, a pergunta repetida sai, e, se nada sobrar,
+    nada sai;
+  - **a urgência e a barreira clínica primeiro** (revisão independente): se a IA acionou a equipe por urgência, ou a
+    resposta é o texto de urgência da clínica ou fala em 192, SAMU, pronto-socorro ou emergência, nenhum filtro mexe na
+    resposta; a incapacidade sai só como oração, e a oração com a barreira clínica ou a urgência (médico, profissional,
+    consulta, avaliar) fica;
+  - **"é uma pessoa?":** a apresentação só sai quando é a saudação repetida no começo ("Oi! Aqui é a ..., assistente
+    virtual ..."), nunca quando responde se ela é pessoa, robô ou IA, nem quando a pessoa perguntou isso (pessoa, gente,
+    atendente, humano, de verdade, real, robô, IA, "quem está falando?"); o "automatizado" sai só do que a IA escreveu,
+    nunca do que veio da saudação da clínica (DEC-157, substituída em parte);
+  - **com ferramenta, nunca vazio:** se a IA usou uma ferramenta (uma consulta marcada) e a resposta ficou vazia depois
+    dos filtros, sai "Certo!", para a resposta e o link de pagamento saírem;
+  - **balões:** a resposta sai em até 3 balões, um de cada vez e em ordem ("Passar um balão por vez", um laço de um item,
+    com "Esperar entre os balões" de 2 segundos depois de cada envio); se um envio falha, a execução para e o 01 avisa,
+    como antes; o "Juntar os balões" deixa um item só, para a franquia contar uma resposta e o link de pagamento sair
+    uma vez;
+  - **a retomada sai do 10:** os nós "Follow-up ligado?", "Esperar retorno", "Reler conversa", "Reler conta",
+    "Precisa de follow-up?", "Dentro da janela?", "Esperar abertura da janela", "Reler cadastro", "Já agendou?", "Sem
+    agendamento?", "Reservar retomada", "Retomada reservada?", "Redigir follow-up", "Modelo OpenAI (follow-up)",
+    "Validar follow-up", "Reler antes da retomada", "Ainda sem resposta?", "Enviar follow-up" e "Registrar uso
+    (retomada)" saíram; a assistente nunca puxa conversa sozinha (DEC-272). A `rx_retomada_reservar` (`sql/054`) fica no
+    banco, sem uso, e o `followup_horas` não tem efeito.
+- **Riscos aceitos:** a pergunta repetida que era a resposta inteira, na segunda vez, não sai (a pessoa escreve de
+  novo); uma pergunta legítima parecida com a anterior também é reescrita; os balões saem mesmo se a pessoa escrever no
+  meio (a execução seguinte responde a ela); pedir outra resposta custa uma chamada a mais à OpenAI, só nesse caso.
+- **Por quê:** a recepção de verdade agradece o papel e segue; a transparência de ser IA fica, mas sem aviso de texto
+  pronto (a pesquisa mostra que o aviso curto basta e que o texto jurídico não gera confiança); repetir a pergunta é o
+  que mais faz a conversa parecer de robô, e o prompt sozinho não segurava.
+- **Descartado:** pedir outra resposta também quando a IA usou ferramenta (poderia marcar duas vezes); o "digitando..."
+  entre os balões (o Chatwoot não repassa ao WhatsApp pela Evolution); um SQL (o prompt mora no workflow); os lotes do
+  próprio nó HTTP (não esperam a resposta do balão anterior, então a ordem não é garantida).
+- **Substitui em parte:** a [DEC-157](#dec-157) (o "um atendimento automatizado e não uma pessoa" do prompt).
+- **Questões abertas para o Jean** (o código seguiu a sugestão):
+  - Q-RN-1: quando a pergunta repetida era a resposta inteira, na segunda vez, nada sai. Sugestão: fica assim; se
+    aparecer nos registros, abrir o "Precisam de você" nesse caso;
+  - Q-RN-2: 2 segundos entre os balões, sem o "digitando...". Sugestão: fica assim;
+  - Q-RN-3: os Termos (Cláusula 6.3(ii)) falam em "assistente virtual não humano na primeira interação", e a pesquisa
+    (Ellis et al., JAMA Network Open, 2024) mostra que 33,9% dos pacientes não entendem que a "assistente virtual" é um
+    programa. Sugestão: ficar com "assistente virtual", como o Jean pediu, e, se ele quiser, acrescentar "(uma IA)" na
+    apresentação.
+- **Situação:** vigente.
+- **Código antigo:** —
+- **Origem:** os pedidos do Jean de 05/12/2026, trazidos pelo orquestrador.
+- **Mapa:** [`atendimento.md`](mapa/atendimento.md), [`jornadas.md`](mapa/jornadas.md), [`banco.md`](mapa/banco.md),
+  [`funcionalidades.md`](mapa/funcionalidades.md). A FAQ: `maria/conhecimento.md` (R-019), com a cópia no `rxsync`
+  (`scripts/faq.json`).

@@ -1,0 +1,52 @@
+{
+  "_sobre": "Workflow 10, prompt do \"Agente IA\" (DEC-282): da segunda resposta em diante, o prompt diz que ela já se apresentou e não deve dizer de novo que é assistente virtual; a última pergunta feita vai junto. Dados inventados.",
+  "inicio": "Agente IA",
+  "mostrar_prompt": true,
+  "itens": [
+    {
+      "historico": "Cliente: Oi\nAssistente: Oi! Aqui é a Rúbia, assistente virtual do consultório da Dra. Ana Teste. Como posso ajudar?",
+      "primeira": false,
+      "faq": "",
+      "func_fila": false,
+      "func_agendamento": true,
+      "func_briefing": true,
+      "func_regras": false,
+      "recon_txt": "",
+      "tipo_visita_txt": "",
+      "empilhar_txt": "",
+      "reservio_txt": "",
+      "medicos_txt": "",
+      "ultima_pergunta_txt": "A ÚLTIMA PERGUNTA FEITA À PESSOA NESTA CONVERSA: \"Como posso ajudar?\"."
+    }
+  ],
+  "fixos": {
+    "Ler cadastro": [
+      {
+        "cliente_id": "CLI-NAT",
+        "nome_exibicao": "Consultório da Dra. Ana Teste",
+        "tipo_negocio": "Dermatologia",
+        "fuso_horario": "America/Sao_Paulo",
+        "saudacao": "Oi! Aqui é a Rúbia, assistente virtual do consultório da Dra. Ana Teste 😊",
+        "tom_de_voz": "Acolhedor e leve, com um emoji de vez em quando.",
+        "recursos": {}
+      }
+    ],
+    "Buscar nicho": [
+      {}
+    ],
+    "Resolver mensagem": [
+      {
+        "mensagem_final": "Oi"
+      }
+    ]
+  },
+  "ate": "Agente IA",
+  "_espera": [
+    "VOCÊ JÁ CUMPRIMENTOU E SE APRESENTOU NESTA CONVERSA",
+    "não diga de novo que é assistente virtual",
+    "A ÚLTIMA PERGUNTA FEITA À PESSOA NESTA CONVERSA: \\\"Como posso ajudar?\\\""
+  ],
+  "_nao_espera": [
+    "ESTA É A PRIMEIRA RESPOSTA"
+  ]
+}

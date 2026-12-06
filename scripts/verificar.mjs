@@ -770,10 +770,11 @@ if (/DELETE FROM pacientes_exclusoes/.test(ultimaFuncao('rx_clinica_apagar'))) e
     if (ultimaFuncao('rx_agenda_remarcar') && fs.existsSync('sql/054_ia_agenda_regras.sql') && !/rx_agenda_regras\(/.test(ultimaFuncao('rx_agenda_remarcar'))) erro('sql/: a última rx_agenda_remarcar passa pela rx_agenda_regras (DEC-122)');
   }
 }
-// Regra do "parar" (DEC-123, #82): a mesma nos workflows 10 (retomada), 11 (pesquisa) e 14 (avisos), com as frases de prova.
+// Regra do "parar" (DEC-123, #82): a mesma nos workflows 11 (pesquisa) e 14 (avisos), com as frases de prova. O 10 tinha
+// a mesma regra na retomada, que saiu dele (DEC-282).
 {
   const blocos = [];
-  for (const num of ['10', '11', '14']) {
+  for (const num of ['11', '14']) {
     const x = lidos.find(y => y.w.name.startsWith(num + ' - '));
     if (!x) continue;
     const cod = x.w.nodes.map(n => n.parameters?.jsCode || '').find(c => c.includes('const PARAR_SO'));
@@ -781,7 +782,7 @@ if (/DELETE FROM pacientes_exclusoes/.test(ultimaFuncao('rx_clinica_apagar'))) e
     if (linhas.length !== 4) { erro(`${x.f}: falta a regra do "parar" (_txt, PARAR_SO, PARAR_FRASE e _pediuParar; DEC-123)`); continue; }
     blocos.push([x.f, linhas.join('\n')]);
   }
-  if (new Set(blocos.map(b => b[1])).size > 1) erro(`a regra do "parar" é diferente em: ${blocos.map(b => b[0]).join(', ')} (tem de ser igual nos três; DEC-123)`);
+  if (new Set(blocos.map(b => b[1])).size > 1) erro(`a regra do "parar" é diferente em: ${blocos.map(b => b[0]).join(', ')} (tem de ser igual nos dois; DEC-123)`);
   if (blocos.length) {
     const pediu = new Function(blocos[0][1] + '\nreturn _pediuParar;')();
     for (const t of ['SAIR', 'Pare', 'quero sair por favor', 'pare de me mandar mensagem', 'Não quero mais receber', 'me tire da lista'])

@@ -1,0 +1,58 @@
+{
+  "_sobre": "Workflow 10, prompt do \"Agente IA\" (DEC-282): na primeira resposta da conversa, a assistente se apresenta uma vez, curto, a partir da saudação da clínica (o nome e o tom vêm do cadastro), sem \"automatizado\"; as regras de naturalidade (balões, uma pergunta, sem repetir) vão junto. Dados inventados.",
+  "inicio": "Agente IA",
+  "mostrar_prompt": true,
+  "itens": [
+    {
+      "historico": "(primeira mensagem da conversa)",
+      "primeira": true,
+      "faq": "",
+      "func_fila": false,
+      "func_agendamento": true,
+      "func_briefing": true,
+      "func_regras": false,
+      "recon_txt": "",
+      "tipo_visita_txt": "",
+      "empilhar_txt": "",
+      "reservio_txt": "",
+      "medicos_txt": "",
+      "ultima_pergunta_txt": ""
+    }
+  ],
+  "fixos": {
+    "Ler cadastro": [
+      {
+        "cliente_id": "CLI-NAT",
+        "nome_exibicao": "Consultório da Dra. Ana Teste",
+        "tipo_negocio": "Dermatologia",
+        "fuso_horario": "America/Sao_Paulo",
+        "saudacao": "Oi! Aqui é a Rúbia, assistente virtual do consultório da Dra. Ana Teste 😊",
+        "tom_de_voz": "Acolhedor e leve, com um emoji de vez em quando.",
+        "recursos": {}
+      }
+    ],
+    "Buscar nicho": [
+      {}
+    ],
+    "Resolver mensagem": [
+      {
+        "mensagem_final": "Oi"
+      }
+    ]
+  },
+  "ate": "Agente IA",
+  "_espera": [
+    "ESTA É A PRIMEIRA RESPOSTA da conversa. Apresente-se uma vez só",
+    "Aqui é a Rúbia, assistente virtual do consultório da Dra. Ana Teste",
+    "COMO VOCÊ ESCREVE",
+    "Uma pergunta só por resposta",
+    "Nunca repita uma pergunta que você já fez ou que a pessoa já respondeu",
+    "Se perguntarem se você é robô ou pessoa, diga com naturalidade que é a assistente virtual"
+  ],
+  "_nao_espera": [
+    "VOCÊ JÁ CUMPRIMENTOU",
+    "um atendimento automatizado e não uma pessoa",
+    "Nunca pergunte \"Como posso ajudar?\"",
+    "Devolver a palavra sem uma pergunta"
+  ]
+}
