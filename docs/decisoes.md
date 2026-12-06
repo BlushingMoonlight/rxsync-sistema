@@ -21,7 +21,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-284**),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-285**),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -320,6 +320,7 @@ correspondente.
 | [DEC-281](#dec-281) | As respostas do Jean de 05/12/2026: as páginas de uso fora do índice; o endereço fixo `/termos/`; a página `/precos/`; os guias 13 a 16 publicados (lembrete e confirmação em dois); as Q-CP2-1 a Q-CP2-8 com as sugestões (o CP-4 antes de o CP-3 ir ao ar; o IP de 90 dias na Política no CP-3); quem está no meio do cadastro antigo continua de onde parou até o CP-5 e vem primeiro na retomada | vigente | — |
 | [DEC-282](#dec-282) | A assistente das clínicas mais natural (pedidos do Jean de 05/12/2026): o arquivo recebido com "Recebi, obrigada!", sem anunciar limitação; a apresentação como assistente virtual uma vez, na primeira resposta, sem "automatizado"; até 3 balões curtos, uma pergunta por vez e nunca a mesma pergunta de novo (conferido no código, "Preparar a resposta"); o caminho da retomada sai do workflow 10 | vigente | — |
 | [DEC-283](#dec-283) | O pagar do cadastro progressivo (o CP-4, `sql/137`): a conta em teste sem plano escolhe o plano e passa os dados de quem paga em Conta › Plano e pagamento › "Escolher o plano"; o valor da tabela `precos`; a cobrança pelo mesmo pedido ao 30 do "pagar o teste"; o caminho de hoje igual | vigente | — |
+| [DEC-284](#dec-284) | As respostas do Jean de 06/12/2026: as Q-RN-1 a Q-RN-3 da assistente das clínicas (DEC-282) e as Q-CP4-1 a Q-CP4-5 do pagar (DEC-283) ficam com as sugestões | vigente | — |
 | [DEC-099](#dec-099) | Link de pagamento para a consulta marcada pela equipe, só quando ela pede | vigente | — |
 
 ## Códigos antigos
@@ -7569,7 +7570,7 @@ pergunta repetida; a retomada sai do 10**
   entre os balões (o Chatwoot não repassa ao WhatsApp pela Evolution); um SQL (o prompt mora no workflow); os lotes do
   próprio nó HTTP (não esperam a resposta do balão anterior, então a ordem não é garantida).
 - **Substitui em parte:** a [DEC-157](#dec-157) (o "um atendimento automatizado e não uma pessoa" do prompt).
-- **Questões abertas para o Jean** (o código seguiu a sugestão):
+- **Questões para o Jean, respondidas em 06/12/2026 com as sugestões (DEC-284)** (o código já seguia a sugestão):
   - Q-RN-1: quando a pergunta repetida era a resposta inteira, na segunda vez, nada sai. Sugestão: fica assim; se
     aparecer nos registros, abrir o "Precisam de você" nesse caso;
   - Q-RN-2: 2 segundos entre os balões, sem o "digitando...". Sugestão: fica assim;
@@ -7619,7 +7620,7 @@ pergunta repetida; a retomada sai do 10**
 - **Descartado:** cobrar já no dia seguinte ao fim do teste (o 30 vence no último dia, e mudar isso mexeria no contratar
   de hoje); deixar escolher o plano antes do go-live (sem o `trial_fim`, o 30 cobraria em 2 dias); só dois ciclos,
   como na prancheta (o contratar de hoje tem três).
-- **Questões abertas para o Jean** (o código seguiu a sugestão de cada uma; muda por PR se ele decidir outra coisa):
+- **Questões para o Jean, respondidas em 06/12/2026 com as sugestões (DEC-284)** (o código já seguia a sugestão de cada uma):
   - Q-CP4-1: a prancheta mostra a primeira cobrança "no dia seguinte ao fim do teste"; o 30 vence no último dia do
     teste. Sugestão: fica o último dia, como no contratar de hoje;
   - Q-CP4-2: o plano só pode ser escolhido depois do go-live. Sugestão: fica (o teste de 7 dias começa no go-live);
@@ -7635,3 +7636,27 @@ pergunta repetida; a retomada sai do 10**
   antes do CP-3, trazidos pelo orquestrador (o CP-4).
 - **Mapa:** [`painel-novo.md`](mapa/painel-novo.md), [`painel.md`](mapa/painel.md), [`financeiro.md`](mapa/financeiro.md),
   [`clientes.md`](mapa/clientes.md), [`banco.md`](mapa/banco.md), [`funcionalidades.md`](mapa/funcionalidades.md).
+
+### DEC-284
+- **Contexto:** as respostas do Jean de 06/12/2026, trazidas pelo orquestrador, às questões da assistente das clínicas
+  ([DEC-282](#dec-282)) e do pagar do cadastro progressivo ([DEC-283](#dec-283)).
+- **Decisão:** todas ficam com as sugestões, que o código já seguia:
+  - Q-RN-1: quando a pergunta repetida era a resposta inteira, na segunda vez nada sai; se isso aparecer nos registros,
+    o caso passa a abrir o "Precisam de você";
+  - Q-RN-2: 2 segundos entre os balões, sem o "digitando...";
+  - Q-RN-3: a apresentação continua com "assistente virtual", como o Jean pediu, sem o "(uma IA)"; os Termos
+    (Cláusula 6.3(ii)) não mudam;
+  - Q-CP4-1: a primeira cobrança vence no último dia do teste, como no contratar de hoje;
+  - Q-CP4-2: o plano só é escolhido depois do go-live;
+  - Q-CP4-3: três ciclos (mensal, anual em 12x e anual à vista);
+  - Q-CP4-4: o texto do e-mail do go-live (o 23) para a conta sem plano é ajustado no CP-5, com os pedidos do painel;
+  - Q-CP4-5: a Política passa a dizer que o CPF ou CNPJ, o nome e o endereço de quem paga entram pelo painel e que o
+    painel consulta a BrasilAPI; entra no CP-3, junto com a Q-CP2-8 (o IP de 90 dias, [DEC-281](#dec-281)).
+- **Descartado:** acrescentar "(uma IA)" na apresentação; cobrar no dia seguinte ao fim do teste; escolher o plano antes
+  do go-live; só dois ciclos.
+- **Situação:** vigente.
+- **Código antigo:** —
+- **Origem:** as respostas do Jean de 06/12/2026, trazidas pelo orquestrador.
+- **Mapa:** a assistente em [`front/rubia-naturalidade.md`](front/rubia-naturalidade.md); o plano
+  [`2026-12-05-cadastro-progressivo.md`](planos/2026-12-05-cadastro-progressivo.md) e o desenho
+  [`front/cadastro-progressivo.md`](front/cadastro-progressivo.md).

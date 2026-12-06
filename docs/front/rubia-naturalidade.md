@@ -96,7 +96,7 @@ com a última pergunta e, depois da revisão independente, a urgência e a barre
 uma pessoa?" (5 jeitos de perguntar), a resposta com ferramenta que nunca fica vazia e o "automatizado" da clínica que
 fica.
 
-## 6. Questões abertas para o Jean
+## 6. Questões para o Jean, respondidas em 06/12/2026 com as sugestões (DEC-284)
 
 - **Q-RN-1:** quando a IA repete a pergunta duas vezes seguidas e a pergunta era a resposta inteira, nada sai, e a
   pessoa escreve de novo (o erro para o lado de não repetir). Sugestão: fica assim; se aparecer nos registros, abrir o

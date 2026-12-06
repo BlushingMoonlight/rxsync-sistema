@@ -160,7 +160,7 @@ lateral do painel, que não muda; o QR do D4 é uma ilustração. As fotos de 82
 | --- | --- |
 | CP-2 (`rxsync-sistema`) | o SQL e o 20: a conta nasce do D1 (nome, e-mail, WhatsApp da clínica, o aceite com a versão, a hora, o IP e o navegador), em "Em teste", sem plano e com o Gestão liberado; o código do e-mail (6 dígitos, 15 minutos, o reenvio com espera, o limite de tentativas); um teste por número de WhatsApp; o mínimo grava no lugar das respostas do onboarding; os eventos do código pedido e usado |
 | CP-3 (`rxsync`) | o contratar novo (D1 e D2) e o painel com o D3 e o D4 no primeiro acesso; o dicionário com os nomes novos (seção 2); a lista de caminhos gravada de novo; a Política |
-| CP-4 (`rxsync-sistema` e `rxsync`) | **saiu** (DEC-283, `sql/137`): o D6 em Conta › Plano e pagamento: o plano, o CPF ou CNPJ com a consulta pública, o CEP, o número, o titular e a Implantação completa; a cobrança no Asaas só daí. Diferenças da prancheta: três ciclos (os do contratar de hoje), a primeira cobrança no último dia do teste (como o 30 já faz, Q-CP4-1) e o botão só depois do go-live (Q-CP4-2) |
+| CP-4 (`rxsync-sistema` e `rxsync`) | **saiu** (DEC-283, `sql/137`): o D6 em Conta › Plano e pagamento: o plano, o CPF ou CNPJ com a consulta pública, o CEP, o número, o titular e a Implantação completa; a cobrança no Asaas só daí. Diferenças da prancheta: três ciclos (os do contratar de hoje), a primeira cobrança no último dia do teste (como o 30 já faz, Q-CP4-1, DEC-284) e o botão só depois do go-live (Q-CP4-2) |
 | CP-5 (`rxsync-sistema` e `rxsync`) | os pedidos em contexto do D5, na ordem da seção 3 do plano; o 21 deixa de mandar o formulário longo |
 
 ## 6. O que fica de fora deste desenho
