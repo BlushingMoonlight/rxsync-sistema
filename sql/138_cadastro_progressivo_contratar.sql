@@ -12,15 +12,18 @@ SET LOCAL statement_timeout = '60s';
 --      'whatsapp', o D4 "Conectar o WhatsApp"; vazio, o painel de sempre). Só a conta que nasceu pelo código no e-mail
 --      (o aceite com o contexto cadastro_conta) e ainda sem go-live;
 --   3) rx_painel_termos (copiada do sql/105, só com esta mudança): a resposta do termos_estado (workflow 29) leva o
---      primeiro_acesso do dono; a equipe e o painel de quem veio pelo cadastro antigo não mudam.
+--      primeiro_acesso do dono; a equipe e o painel de quem veio pelo cadastro antigo não mudam;
+--   4) rx_limpeza_prazos (copiada do sql/125, só com esta mudança): chama a rx_conta_limpar (sql/136) todo dia, pelo 03,
+--      para o pedido do código sair 90 dias depois de criado, como diz a Política v30, mesmo sem pedidos novos.
 -- O que não muda: o contratar antigo, o onboarding do 21 e do 22 e o conectar (quem está no meio do cadastro antigo segue
 -- por eles até o CP-5, DEC-281); os workflows (nenhum muda: o 20 e o 29 já chamam estas funções).
--- Quem usa: workflows 20 (rx_conta, pela rx_conta_pedir) e 29 (rx_painel, termos_estado, pela rx_painel_termos).
+-- Quem usa: workflows 20 (rx_conta, pela rx_conta_pedir), 29 (rx_painel, termos_estado, pela rx_painel_termos) e 03
+-- (rx_limpeza_prazos).
 -- Pode rodar de novo: sim (CREATE OR REPLACE).
 -- =====================================================================================================================
 
 -- ============================================================ 1) a Política vigente
-CREATE OR REPLACE FUNCTION rx_politica_vigente() RETURNS jsonb LANGUAGE sql IMMUTABLE AS $$
+CREATE OR REPLACE FUNCTION rx_politica_vigente() RETURNS jsonb LANGUAGE sql STABLE AS $$
   SELECT jsonb_build_object('versao', '2026-12-v30', 'aceitas', '["2026-12-v29", "2026-12-v30"]'::jsonb);
 $$;
 COMMENT ON FUNCTION rx_politica_vigente() IS 'A Política de Privacidade vigente (sql/138, DEC-285, Q-CP2-1): a versão e as que a página de criar a conta ainda pode mandar (a v29 de quem abriu a página antes da troca). Muda junto com a próxima versão da Política, num SQL novo. Quem usa: rx_conta_pedir.';
@@ -168,3 +171,45 @@ BEGIN
     'clientes_desde_texto', v->>'clientes_desde_texto') || v_prim;
 END $$;
 COMMENT ON FUNCTION rx_painel_termos(text, text, text) IS 'Os Termos do dono no painel (sql/050; sql/105: quem aceitou uma versão mais nova que a vigente não fica pendente nem ganha o aceite tácito de uma mais velha; sql/138, DEC-285: com o primeiro_acesso da conta nova). Quem usa: rx_painel (termos_estado).';
+
+-- ============================================================ 4) a limpeza de todo dia
+-- A rx_limpeza_prazos do sql/125 (a mais recente). Mudança (sql/138, DEC-285): chama a rx_conta_limpar.
+CREATE OR REPLACE FUNCTION rx_limpeza_prazos() RETURNS jsonb LANGUAGE plpgsql AS $$
+DECLARE v_hoje date := (now() AT TIME ZONE 'America/Sao_Paulo')::date; n int; v_mini int; v_cad int; v_cham int; v_parado int; v_marcas int; v_chat int; v_chat_txt int;
+BEGIN
+  DELETE FROM pacientes_exclusoes x
+   WHERE x.excluido_em < now() - interval '5 years'
+     AND NOT EXISTS (SELECT 1 FROM cadastro c WHERE c.cliente_id = x.cliente_id
+                      AND (btrim(COALESCE(c.status, '')) <> 'Dados apagados' OR COALESCE(rx_data_segura(c.expurgo_em), v_hoje) > v_hoje - interval '5 years'));
+  GET DIAGNOSTICS n = ROW_COUNT;
+  -- Os pedidos de envio das conversas (#67, sql/059): 12 meses, como o registro da Central.
+  DELETE FROM conversas_envios WHERE pedido_em < now() - interval '12 months';
+  -- sql/062 (N-35): o mini teste do site (telefone e conversa do visitante) sai 90 dias depois, todo dia, como diz a
+  -- Política; antes, só saía quando alguém criava um teste novo.
+  DELETE FROM mini_teste WHERE criado_em < now() - interval '90 days';
+  GET DIAGNOSTICS v_mini = ROW_COUNT;
+  -- sql/065 (#190, DEC-168): os dados pessoais do cadastro, 5 anos depois do fim do contrato ou do teste.
+  v_cad := rx_cadastro_cinco_anos();
+  -- sql/121 (DEC-259): o cadastro parado há 12 meses.
+  v_parado := rx_cadastro_parado_doze_meses();
+  -- sql/067 (S3): os chamados de "Precisam de você" saem 30 dias depois, e na hora em que a clínica fica com os dados apagados.
+  DELETE FROM atendimento_chamados h WHERE h.criado_em < now() - interval '30 days'
+     OR EXISTS (SELECT 1 FROM cadastro c WHERE c.cliente_id = h.cliente_id AND btrim(COALESCE(c.status, '')) = 'Dados apagados');
+  GET DIAGNOSTICS v_cham = ROW_COUNT;
+  -- sql/125 (DEC-266, Q-CM-4): o pedido do chat da Maria. A dúvida e o nome saem quando a Maria recebe (a
+  -- rx_maria_saida_resultado já limpa na hora; aqui é a segunda chance) ou, na reserva, 30 dias depois; a linha inteira
+  -- (o telefone com a prova da caixa) sai em 6 meses.
+  UPDATE chat_pedidos SET duvida = NULL, nome = NULL
+   WHERE (duvida IS NOT NULL OR nome IS NOT NULL) AND (entregue_em IS NOT NULL OR criado_em < now() - interval '30 days');
+  GET DIAGNOSTICS v_chat_txt = ROW_COUNT;
+  DELETE FROM chat_pedidos WHERE criado_em < now() - interval '6 months';
+  GET DIAGNOSTICS v_chat = ROW_COUNT;
+  -- sql/124 (DEC-264): as marcas dos leads, depois do mini teste e do cadastro parado (o lead que saiu leva as marcas).
+  v_marcas := rx_leads_marcas_limpar();
+  -- sql/138 (DEC-285): o pedido do código de criar a conta sai 90 dias depois de criado (a rx_conta_pedir também limpa,
+  -- mas só quando chega um pedido novo).
+  PERFORM rx_conta_limpar();
+  RETURN jsonb_build_object('pacientes_exclusoes', n, 'mini_teste', v_mini, 'cadastro_5_anos', v_cad, 'cadastro_parado_12_meses', v_parado, 'chamados', v_cham,
+                            'leads_marcas', v_marcas, 'chat_textos', v_chat_txt, 'chat_pedidos', v_chat);
+END $$;
+COMMENT ON FUNCTION rx_limpeza_prazos() IS 'Prazos do sistema que o workflow 03 apaga todo dia: exclusões do titular (5 anos), pedidos de envio das conversas (12 meses), mini teste (90 dias), cadastro 5 anos depois do fim, cadastro parado há 12 meses (sql/121), chamados de "Precisam de você" (30 dias) as marcas dos leads (12 meses ou sem o lead, sql/124) e o pedido do chat da Maria (a dúvida e o nome quando entregues ou em 30 dias, a linha em 6 meses, sql/125) e o pedido do código de criar a conta (90 dias, sql/138). sql/059, 062, 065, 067, 107, 121, 124, 125 e 138.';

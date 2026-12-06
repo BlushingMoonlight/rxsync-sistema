@@ -1713,7 +1713,7 @@
         0
       ],
       "parameters": {
-        "content": "## 1. Gerar cobranças\nCria cliente, assinatura e taxa no Asaas e manda o link por e-mail. Roda a cada 15 min e na hora em que alguém contrata (gatilho Cobrar agora, chamado pelo contratar.html logo depois do aceite e pelo workflow 24 no \"pagar o teste\"). Desde a #71, o Cobrar agora exige o cabeçalho do site e só vale para quem aceitou ou pediu para pagar há até 15 minutos (rx_cobrar_agora_pode, sql/045).",
+        "content": "## 1. Gerar cobranças\nCria cliente, assinatura e taxa no Asaas e manda o link por e-mail. Roda a cada 15 min e na hora em que alguém contrata (gatilho Cobrar agora, chamado pelo workflow 24 no \"pagar o teste\" e no \"Escolher o plano\"; o contratar.html o chamava logo depois do aceite até o caminho anterior sair da página, DEC-285, e uma página antiga aberta ainda pode chamar). Desde a #71, o Cobrar agora exige o cabeçalho do site e só vale para quem aceitou ou pediu para pagar há até 15 minutos (rx_cobrar_agora_pode, sql/045).",
         "height": 672,
         "width": 6540,
         "color": 7
@@ -1745,7 +1745,7 @@
         2000
       ],
       "parameters": {
-        "content": "## 3. Link para a página de contratação\nO contratar.html pergunta aqui se o link de pagamento já ficou pronto, para mostrar o botão Pagar agora.",
+        "content": "## 3. Link para a página de contratação\nO contratar.html do caminho anterior perguntava aqui se o link de pagamento já ficou pronto, para mostrar o botão Pagar agora; desde a DEC-285 a página só cria a conta, e este caminho fica para uma página antiga aberta.",
         "height": 300,
         "width": 1080,
         "color": 7

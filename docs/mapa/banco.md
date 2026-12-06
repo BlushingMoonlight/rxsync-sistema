@@ -315,7 +315,7 @@ exportar os dados.
 | `combinados_comerciais` | O que foi combinado com a clínica: troca de plano, preço especial, isenção, extensão do teste, o Pix combinado fora do Asaas (`pix_fora_asaas` e `pix_fora_asaas_desfeito`, `sql/111`) (motivo e combinado) | 029 | 04 | 04 | — (prova do contrato) |
 | `central_pedidos_asaas` | Fila de pedidos da Central ao Asaas (pendente, enviando, feito, falhou) e a resposta | 029 | 04 (pedido), 31 (resultado) | 31, 04 | 03 (12 meses) |
 | `asaas_fotos` | Foto diária das cobranças de cada clínica no Asaas (só leitura) | 029 | 31 | 04 | 03, quando a clínica fica com os dados apagados |
-| `conta_codigos` | O código de 6 dígitos de criar a conta (o cadastro progressivo, DEC-280): só o SHA-256 do e-mail e o bcrypt do código, o lead, a prova do aceite (versões, hora, IP e navegador), o prazo de 15 minutos, as tentativas e o fim (usado, errado, trocado, não enviado ou e-mail que já tem conta) | 136 | 20 (`rx_conta`, `rx_conta_envio`) | 20 (`rx_conta_confirmar`) | 20 (`rx_conta_limpar`, 90 dias depois de criado) |
+| `conta_codigos` | O código de 6 dígitos de criar a conta (o cadastro progressivo, DEC-280): só o SHA-256 do e-mail e o bcrypt do código, o lead, a prova do aceite (versões, hora, IP e navegador), o prazo de 15 minutos, as tentativas e o fim (usado, errado, trocado, não enviado ou e-mail que já tem conta) | 136 | 20 (`rx_conta`, `rx_conta_envio`) | 20 (`rx_conta_confirmar`) | 20 e, todo dia, o 03 (`rx_conta_limpar`, 90 dias depois de criado; o 03 pela `rx_limpeza_prazos` desde o `sql/138`) |
 
 ### Tabelas novas do sql/082 (#225)
 
@@ -627,7 +627,9 @@ Cada ponto leva o rótulo dele: [anotação], [risco aceito, DEC-NNN] ou [pendê
   `rx_painel_primeiro` (o passo do primeiro acesso: `clinica`, `whatsapp` ou vazio, só para a conta criada pelo
   contratar e antes do go-live).
 - Refeitas: a `rx_conta_pedir` (a partir do 136, a Política pela `rx_politica_vigente`) e a `rx_painel_termos` (a
-  partir do 105, o `primeiro_acesso` em toda resposta do `termos_estado`). Quem for mexer nelas parte do 138.
+  partir do 105, o `primeiro_acesso` em toda resposta do `termos_estado`) e a `rx_limpeza_prazos` (a partir do 125, a
+  `rx_conta_limpar` todo dia pelo 03: o pedido do código sai 90 dias depois de criado, mesmo sem pedidos novos). Quem
+  for mexer nelas parte do 138.
 
 ### Os avisos das clínicas à Maria (sql/135, DEC-279)
 
@@ -733,4 +735,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-279](../decisoes.md#dec-279) · `sql/135`: a coluna `ocorrencia` da `maria_saida`, os gatilhos e as funções dos avisos das clínicas à Maria, desligados
 - [DEC-282](../decisoes.md#dec-282) · A `rx_retomada_reservar` fica sem uso: a retomada saiu do workflow 10
 - [DEC-283](../decisoes.md#dec-283) · `sql/137`: a `rx_conta_pagar`, a `rx_cpf_cnpj_ok`, a `rx_dia_texto` e o `assinatura_escolher_plano` na lista do dono (o pagar do cadastro progressivo)
-- [DEC-285](../decisoes.md#dec-285) · `sql/138`: a `rx_politica_vigente`, a `rx_painel_primeiro`, a `rx_conta_pedir` com a Política v30 e o `primeiro_acesso` no `termos_estado` (o contratar e o primeiro acesso)
+- [DEC-285](../decisoes.md#dec-285) · `sql/138`: a `rx_politica_vigente`, a `rx_painel_primeiro`, a `rx_conta_pedir` com a Política v30 e o `primeiro_acesso` no `termos_estado` e a `rx_conta_limpar` na limpeza de todo dia (o contratar e o primeiro acesso)

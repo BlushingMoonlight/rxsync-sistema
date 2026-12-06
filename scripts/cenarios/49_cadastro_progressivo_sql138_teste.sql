@@ -3,7 +3,8 @@
 -- são inventados.
 -- Confere: a versão da Política gravada no código (a aceita fica, a outra vira a vigente); o passo do primeiro acesso
 -- (clinica, whatsapp ou vazio) só para a conta que nasceu pelo código no e-mail e ainda sem go-live; e que o
--- termos_estado leva o passo sem mudar o resto (a conta do cadastro antigo e a equipe ficam iguais).
+-- termos_estado leva o passo sem mudar o resto (a conta do cadastro antigo e a equipe ficam iguais); e que a limpeza
+-- de todo dia (rx_limpeza_prazos, o 03) apaga o pedido do código com mais de 90 dias.
 -- Uso: psql -v ON_ERROR_STOP=1 -d <banco de teste> -f scripts/cenarios/49_cadastro_progressivo_sql138_teste.sql
 BEGIN;
 SET client_min_messages = notice;
@@ -63,4 +64,17 @@ SELECT pg_temp.ok(pg_temp.estado(repeat('b1', 32))->>'primeiro_acesso' = 'whatsa
 SELECT pg_temp.ok(pg_temp.estado(repeat('c1', 32))->>'primeiro_acesso' = '', 'o dono do cadastro antigo recebe o passo vazio');
 SELECT pg_temp.ok(NOT (pg_temp.estado(repeat('e1', 32)) ? 'primeiro_acesso') AND pg_temp.estado(repeat('e1', 32))->>'papel' = 'equipe',
   'a equipe recebe a resposta de antes, sem o passo');
+
+-- 4) A limpeza de todo dia (o 03) apaga o pedido do código com mais de 90 dias, sem esperar um pedido novo.
+INSERT INTO conta_codigos (email_hash, codigo_hash, criado_em, expira_em)
+VALUES (rx_central_sha('velho@clinica-t138.test'), 'x', now() - interval '91 days', now() - interval '91 days' + interval '15 minutes'),
+       (rx_central_sha('novo@clinica-t138.test'), 'x', now() - interval '89 days', now() - interval '89 days' + interval '15 minutes');
+SELECT rx_limpeza_prazos();
+SELECT pg_temp.ok(NOT EXISTS (SELECT 1 FROM conta_codigos WHERE email_hash = rx_central_sha('velho@clinica-t138.test')),
+  'a rx_limpeza_prazos apaga o pedido do código com mais de 90 dias');
+SELECT pg_temp.ok(EXISTS (SELECT 1 FROM conta_codigos WHERE email_hash = rx_central_sha('novo@clinica-t138.test')),
+  'e mantém o de 89 dias');
+SELECT pg_temp.ok(rx_limpeza_prazos() ?& ARRAY['pacientes_exclusoes', 'mini_teste', 'cadastro_5_anos', 'cadastro_parado_12_meses', 'chamados', 'leads_marcas', 'chat_textos', 'chat_pedidos'],
+  'a resposta da rx_limpeza_prazos segue com as mesmas chaves');
+SELECT pg_temp.ok((SELECT provolatile FROM pg_proc WHERE proname = 'rx_politica_vigente') = 's', 'a rx_politica_vigente é STABLE');
 ROLLBACK;

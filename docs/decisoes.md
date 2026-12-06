@@ -7693,11 +7693,19 @@ pergunta repetida; a retomada sai do 10**
     aceite único guardado com a data, a hora, o IP, o navegador e a versão; o IP de quem pede o código, 90 dias com o
     pedido (a Q-CP2-8, DEC-281); o CPF ou CNPJ, o nome e o endereço de quem paga pelo painel, com a BrasilAPI no painel
     (a Q-CP4-5, DEC-284); o cadastro iniciado antes da conta guardado até 30 dias depois do último contato da retomada
-    ou, sem esse contato, até 12 meses (a Q-CP-3); a sessão que o contratar abre fica só na aba;
+    ou, sem esse contato, até 12 meses (a Q-CP-3); a sessão que o contratar abre fica só na aba; o painel abre com o
+    e-mail e a senha confirmados por um código ou só com um código de uso único no e-mail, e a conta criada pelo
+    contratar não tem senha (seções de armazenamento e de segurança);
   - **o dicionário** ganha "Criar a conta", "Sobre a clínica", "Conectar o WhatsApp", "Copiar o código", "Pedir um
     código novo" e "Preciso de ajuda" (`mapa/painel-novo.md`, seção 2), e a lista dos caminhos foi gravada de novo;
-  - **não mudam:** os workflows do n8n (o 20, o 23 e o 29 já tinham as ações), o `conectar.html`, o `onboarding.html`
-    e o pagar; o 20 continua aceitando o caminho anterior de uma página antiga aberta.
+  - **o pedido do código sai em 90 dias todo dia:** a `rx_limpeza_prazos` (`sql/138`, copiada do `sql/125`) chama a
+    `rx_conta_limpar` pelo 03, como a Política v30 diz, mesmo sem pedidos novos;
+  - **os textos que citavam o contratar anterior:** o `maria/conhecimento.md` (o link oficial e a R-022: a conta pelo
+    código no e-mail, sem plano) e as notas do workflow 30 (o "Cobrar agora" e o link de pagamento, que só uma página
+    antiga aberta ainda chama);
+  - **não mudam:** a lógica dos workflows do n8n (o 20, o 23 e o 29 já tinham as ações; no 30 mudam só as notas), o
+    `conectar.html`, o `onboarding.html` e o pagar; o 20 continua aceitando o caminho anterior de uma página antiga
+    aberta; os Termos (a Q-CP3-10).
 - **Por quê:** é o fluxo aprovado (D1 a D4, DEC-270): 4 coisas para criar a conta e o resto em contexto; o passo do
   primeiro acesso decidido pelo banco, para o navegador não decidir o que a conta já fez.
 - **Descartado:** manter o contratar antigo ao lado do novo (dois caminhos para a mesma coisa); o D3 e o D4 como telas
@@ -7724,7 +7732,15 @@ pergunta repetida; a retomada sai do 10**
   - Q-CP3-8: o PR que tira o Chatwoot (a DEC-276 o chamava de Política v30) passa a ser a Política v31. Sugestão: fica;
   - Q-CP3-9: a ficha da Central não mostra em que passo do primeiro acesso a conta está. Sugestão: entra no CP-5, com
     os pedidos do painel.
-- **Situação:** vigente. O plano e o desenho marcam o CP-3 como "saiu".
+  - **Q-CP3-10 (os Termos v11 e o contratar novo; o PR do site do CP-3 só entra depois de o Jean responder a esta
+    questão):** o D1 grava o aceite da v11, mas a v11 foi escrita para o contratar anterior em 4 pontos: a cláusula 1.1
+    fecha o contrato com o CPF ou CNPJ e duas caixas; a 1.3 guarda a razão social, o CNPJ e o nome e o CPF de quem
+    aceitou; a 4.13 conta um teste por CNPJ ou CPF (o cadastro progressivo conta um por WhatsApp, DEC-280); e o Anexo II,
+    na segurança, diz que a entrada é "e-mail, senha e código" (a conta nova entra só com o código no e-mail). Os Termos
+    não mudam neste PR. Sugestão: os Termos v12 com essas 4 partes ajustadas, num PR próprio, com o texto para o Jean
+    revisar, e o aviso de 30 dias aos clientes atuais, como na DEC-262; até lá, o aceite fica registrado como o da v11.
+- **Situação:** vigente. O plano e o desenho marcam o CP-3 como "saiu". O PR do site do CP-3 entra no Merge só depois
+  da resposta do Jean à Q-CP3-10.
 - **Código antigo:** —
 - **Origem:** o plano do cadastro progressivo (DEC-265), os desenhos D1 a D4 (DEC-270) e a ordem do orquestrador (o
   CP-3).
