@@ -205,7 +205,7 @@ flowchart LR
   F -->|sem a chave no banco| D[503: desligado]
   F -->|chave, campos, tipo, repetido| E[401, 400, 403, 409, 429 ou 200 duplicado]
   F -->|certo| A[202]
-  A --> B[(maria_bloqueados: o código e o SHA-256 do telefone)]
+  A --> B[(maria_bloqueados: o código e o código do telefone)]
   A --> Q[(maria_saida: o que ia à pessoa desiste)]
   B -.->|gatilho| N[aviso novo dela não entra na fila]
 ```
@@ -224,7 +224,7 @@ flowchart LR
 - **Ligar:** o Jean roda `SELECT rx_maria_saida_chave_nova();` no terminal do Postgres; a chave aparece uma vez e vai à
   credencial do n8n da Maria (Header Auth, cabeçalho `x-ml-chave`); o banco guarda só o SHA-256. Rodar de novo troca a
   chave. Desligar: apagar a linha `maria_saida_chave_sha256` da `config_segredos`.
-- O 46 não guarda execuções. O telefone e o HMAC não são guardados; só o SHA-256 do telefone, na `maria_bloqueados`.
+- O 46 não guarda execuções. O telefone e o HMAC não são guardados; só o código do telefone (HMAC-SHA256 com o segredo `maria_bloqueio_segredo`, gerado no banco), na `maria_bloqueados`. O que ia à Maria sobre a pessoa sai da fila no estado `saiu`.
 
 ## Visual e identidade (DEC-156, entrega 4 do novo front)
 

@@ -314,7 +314,7 @@ correspondente.
 | [DEC-275](#dec-275) | O número de avisos não lidos no botão Avisos (barra, trilho e menu) e no "Mais" o total das seções que ficaram nele (AF-24, `sql/131`) | vigente | — |
 | [DEC-276](#dec-276) | Os Termos v11 e a Política v29: a versão única da DEC-262, sem a retomada (DEC-272), com a pausa de 12, 24 ou 48 horas, o suporte pelo WhatsApp de atendimento e as mensagens da assistente da RXSync ao responsável pela conta; a chave `termos_v11` (`sql/132`) | vigente | — |
 | [DEC-277](#dec-277) | O AF-25: "Integração e planilhas" vira um grupo com título dentro de Ajustes da agenda, sem a tela do meio; o Reservio, o link, a importação e as importações ficam a um toque a menos | vigente | — |
-| [DEC-278](#dec-278) | O webhook da pessoa que saiu da Maria (`pessoa.saiu`, workflow 46, `sql/134`): a chave pelo SHA-256, os campos exatos, o repetido ignorado e o 409; a pessoa achada pelo código, bloqueada pelo código e pelo SHA-256 do telefone, sem apagar o cadastro; nasce desligado | vigente | — |
+| [DEC-278](#dec-278) | O webhook da pessoa que saiu da Maria (`pessoa.saiu`, workflow 46, `sql/134`): a chave pelo SHA-256, os campos exatos, o repetido ignorado e o 409; a pessoa achada pelo código, bloqueada pelo código e pelo código do telefone (HMAC com o segredo do banco), sem apagar o cadastro; nasce desligado | vigente | — |
 | [DEC-099](#dec-099) | Link de pagamento para a consulta marcada pela equipe, só quando ela pede | vigente | — |
 
 ## Códigos antigos
@@ -7329,12 +7329,14 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
     `pare` ou `esquecer`; faltando, a mais ou fora do formato, 400 com o nome do campo), o tipo (`pessoa.saiu`; outro,
     403) e o repetido (o mesmo `evento_id` com o mesmo conteúdo, 200 com `duplicado`; com outro, 409); o resto, 202;
   - a pessoa é achada pelo código que a RXSync mandou à Maria (o `CLI-NNN` do cadastro, o número do mini teste ou do
-    pedido de demonstração, o `CHAT-NNN`); o código e o SHA-256 do telefone dela entram na `maria_bloqueados`, para
-    sempre, e o que ainda ia à Maria sobre ela sai da fila; o gatilho `maria_saida_bloqueado` não deixa entrar aviso novo
+    pedido de demonstração, o `CHAT-NNN`, sem espaço em volta); o código e o código do telefone dela (um HMAC-SHA256 com
+    o segredo `maria_bloqueio_segredo`, gerado no próprio banco pelo `sql/134`, que não se desfaz por tentativa sem ele)
+    entram na `maria_bloqueados`, para sempre, e o que ainda ia à Maria sobre ela sai da fila no estado próprio `saiu`
+    (nem falha nem desistência; o pedido do chat dela ganha a marca do alerta, para não virar o "a Maria não recebeu"); o gatilho `maria_saida_bloqueado` não deixa entrar aviso novo
     dela, de nenhum tipo (os de hoje e os do PR 17); o cadastro não é apagado; o código desconhecido recebe 202 e nada
     muda;
   - o `telefone_hmac` não serve para achar a pessoa (é feito com a chave da Maria, que a RXSync não tem) e não é
-    guardado; o telefone também não: só o SHA-256 dele;
+    guardado; o telefone também não: só o código dele, pseudonimizado com o segredo do banco;
   - nasce desligado: sem o SHA-256 da chave, tudo recebe 503 (a Maria tenta de novo depois); o Jean liga rodando
     `SELECT rx_maria_saida_chave_nova();` no terminal do Postgres, que guarda só o SHA-256 e devolve a chave uma vez,
     para ele colar na credencial do n8n da Maria; para desligar, apaga a linha `maria_saida_chave_sha256`;
@@ -7345,6 +7347,9 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
   pessoa: com o aviso fora da fila, o pedido vai à equipe (a regra do `sql/125`).
 - **Descartado:** apagar o cadastro (a Política diz que fica); guardar o HMAC (o contrato diz para nunca guardar junto
   do telefone, e ele não serve à RXSync); responder 404 desligado (o 503 diz o mesmo à Maria e não parece rota errada).
+- **Fica para depois:** na ficha do lead da Central, o aviso que saiu da fila pelo "pare" aparece como "a Maria não
+  recebeu" (a `rx_central_leads` só conhece o entregue), e a pessoa continua como lead comum em Leads (sem a marca
+  `parou`); os dois pedem uma mudança de tela, que passa primeiro pelo fluxo.
 - **Situação:** vigente (desligado até o Jean gerar a chave).
 - **Código antigo:** —
 - **Origem:** o pedido do Jean de 05/12/2026, trazido pelo orquestrador (o item 3).

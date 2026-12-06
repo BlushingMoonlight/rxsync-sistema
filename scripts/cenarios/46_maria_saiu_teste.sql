@@ -7,8 +7,8 @@
 --   3) o aviso certo recebe 202, bloqueia o código e o telefone e tira da fila o que ainda ia à pessoa (pelo código e
 --      pelo mesmo telefone com outro código), sem apagar o cadastro;
 --   4) o mesmo evento de novo recebe 200 com duplicado; o mesmo evento_id com outro conteúdo, 409;
---   5) depois do bloqueio, os avisos novos dessa pessoa não entram mais na fila; os de outra pessoa entram;
---   6) o código que a RXSync não conhece recebe 202 e não bloqueia nada;
+--   5) depois do bloqueio, os avisos novos dessa pessoa não entram mais na fila; os de outra pessoa entram (o mesmo tipo);
+--   6) o código com espaço em volta é achado; o que a RXSync não conhece recebe 202 e não bloqueia nada;
 --   7) mais de 60 avisos num minuto recebem 429.
 -- Uso: psql -v ON_ERROR_STOP=1 -d <banco de teste> -f scripts/cenarios/46_maria_saiu_teste.sql
 BEGIN;
@@ -29,6 +29,8 @@ DELETE FROM maria_saida; DELETE FROM maria_bloqueados; DELETE FROM maria_saiu_re
 DELETE FROM config_segredos WHERE nome = 'maria_saida_chave_sha256';
 UPDATE central_config SET valor = 'ficha.iniciada,ficha.concluida,mini_teste.concluido,formulario.enviado' WHERE chave = 'maria_eventos';
 INSERT INTO cadastro (cliente_id, status, telefone, email, representante_nome) VALUES ('CLI-T46-A', 'Lead sem aceite', '(48) 90000-4601', 'a@exemplo.test', 'Pessoa Inventada A');
+INSERT INTO cadastro (cliente_id, status, telefone, email, representante_nome) VALUES ('CLI-T46-D', 'Lead sem aceite', '(48) 90000-4604', 'd@exemplo.test', 'Pessoa Inventada D');
+DELETE FROM maria_saida WHERE ref_externa = 'CLI-T46-D';
 INSERT INTO pedidos_demonstracao (nome, clinica, email, telefone) VALUES ('Pessoa Inventada A', 'Clínica Inventada', 'a@exemplo.test', '48900004601');
 INSERT INTO pedidos_demonstracao (nome, clinica, email, telefone) VALUES ('Pessoa Inventada B', 'Clínica Inventada B', 'b@exemplo.test', '48900004602');
 SELECT pg_temp.ok((SELECT count(*) FROM maria_saida WHERE estado = 'pendente') = 3, 'três avisos na fila (a ficha da A, o pedido da A e o da B)');
@@ -64,10 +66,11 @@ SELECT pg_temp.ok((SELECT count(*) FROM maria_saiu_recebidos) = 0 AND (SELECT co
 SELECT pg_temp.ok(rx_maria_pessoa_saiu((SELECT k FROM t_chave), pg_temp.aviso('0b7e1c2a-9d1f-4c55-8c1e-000000004601', 'CLI-T46-A'))
                   = '{"codigo": 202, "corpo": {"recebido": true, "evento_id": "0b7e1c2a-9d1f-4c55-8c1e-000000004601", "duplicado": false}}', 'o aviso certo: 202');
 SELECT pg_temp.ok((SELECT count(*) FROM maria_bloqueados WHERE tipo = 'ref' AND valor = 'CLI-T46-A') = 1, 'o código fica bloqueado');
-SELECT pg_temp.ok((SELECT count(*) FROM maria_bloqueados WHERE tipo = 'telefone' AND valor = rx_maria_telefone_sha('48900004601')) = 1, 'o telefone fica bloqueado, só pelo SHA-256');
+SELECT pg_temp.ok((SELECT count(*) FROM maria_bloqueados WHERE tipo = 'telefone' AND valor = rx_maria_telefone_sha('48900004601')) = 1, 'o telefone fica bloqueado, só pelo código');
+SELECT pg_temp.ok(NOT EXISTS (SELECT 1 FROM maria_bloqueados WHERE valor = encode(sha256(convert_to('5548900004601', 'UTF8')), 'hex')), 'o código do telefone usa o segredo do banco (não é o SHA-256 sem segredo)');
 SELECT pg_temp.ok(NOT EXISTS (SELECT 1 FROM maria_bloqueados WHERE valor LIKE '%900004601%'), 'o número não fica guardado');
 SELECT pg_temp.ok(NOT EXISTS (SELECT 1 FROM maria_saiu_recebidos WHERE conteudo LIKE '%abab%'), 'o HMAC não fica guardado');
-SELECT pg_temp.ok((SELECT count(*) FROM maria_saida WHERE estado = 'desistiu' AND corpo IS NULL) = 2, 'os dois avisos da A saem da fila (o da ficha e o do pedido com o mesmo telefone)');
+SELECT pg_temp.ok((SELECT count(*) FROM maria_saida WHERE estado = 'saiu' AND corpo IS NULL) = 2, 'os dois avisos da A saem da fila, no estado saiu (o da ficha e o do pedido com o mesmo telefone)');
 SELECT pg_temp.ok((SELECT count(*) FROM maria_saida WHERE estado = 'pendente' AND corpo #>> '{pessoa,telefone}' = '5548900004602') = 1, 'o aviso da B continua na fila');
 SELECT pg_temp.ok(EXISTS (SELECT 1 FROM cadastro WHERE cliente_id = 'CLI-T46-A'), 'o cadastro não é apagado');
 
@@ -80,13 +83,16 @@ SELECT pg_temp.ok((rx_maria_pessoa_saiu((SELECT k FROM t_chave), pg_temp.aviso(g
 SELECT pg_temp.ok((SELECT motivo FROM maria_bloqueados WHERE tipo = 'ref' AND valor = 'CLI-T46-A') = 'pare', 'o bloqueio guarda o primeiro motivo');
 
 -- 5) depois do bloqueio
-UPDATE cadastro SET data_aceite = '2026-12-05 10:00' WHERE cliente_id = 'CLI-T46-A';
+UPDATE cadastro SET data_aceite = '2026-12-05 10:00' WHERE cliente_id IN ('CLI-T46-A', 'CLI-T46-D');
+SELECT pg_temp.ok((SELECT count(*) FROM maria_saida WHERE estado = 'pendente' AND tipo = 'ficha.concluida' AND ref_externa = 'CLI-T46-D') = 1, 'sem o bloqueio, a ficha concluída entra na fila (a D)');
 INSERT INTO pedidos_demonstracao (nome, clinica, email, telefone) VALUES ('Pessoa Inventada A', 'Outra Clínica', 'a2@exemplo.test', '+55 48 90000-4601');
 SELECT pg_temp.ok((SELECT count(*) FROM maria_saida WHERE estado = 'pendente' AND (ref_externa = 'CLI-T46-A' OR corpo #>> '{pessoa,telefone}' = '5548900004601')) = 0, 'os avisos novos da A não entram mais na fila (pelo código e pelo telefone)');
 INSERT INTO pedidos_demonstracao (nome, clinica, email, telefone) VALUES ('Pessoa Inventada C', 'Clínica Inventada C', 'c@exemplo.test', '48900004603');
 SELECT pg_temp.ok((SELECT count(*) FROM maria_saida WHERE estado = 'pendente' AND corpo #>> '{pessoa,telefone}' = '5548900004603') = 1, 'o aviso de outra pessoa entra');
 
--- 6) o código que a RXSync não conhece
+-- 6) o código que a RXSync não conhece (e o código com espaço em volta, que é achado)
+SELECT pg_temp.ok((rx_maria_pessoa_saiu((SELECT k FROM t_chave), pg_temp.aviso(gen_random_uuid()::text, ' CLI-T46-D '))->>'codigo')::int = 202, 'o código com espaço em volta: 202');
+SELECT pg_temp.ok(EXISTS (SELECT 1 FROM maria_bloqueados WHERE tipo = 'ref' AND valor = 'CLI-T46-D'), 'o código com espaço em volta é achado e bloqueado');
 SELECT pg_temp.ok((rx_maria_pessoa_saiu((SELECT k FROM t_chave), pg_temp.aviso(gen_random_uuid()::text, 'CLI-NAO-EXISTE'))->>'codigo')::int = 202, 'código desconhecido: 202');
 SELECT pg_temp.ok(NOT EXISTS (SELECT 1 FROM maria_bloqueados WHERE valor = 'CLI-NAO-EXISTE'), 'código desconhecido não bloqueia nada');
 

@@ -55,14 +55,22 @@ DO $$ BEGIN
   ALTER TABLE maria_bloqueados ADD CONSTRAINT maria_bloqueados_tipo_ck CHECK (tipo IN ('ref', 'telefone'));
 EXCEPTION WHEN duplicate_object THEN NULL; END $$;
 COMMENT ON TABLE maria_bloqueados IS 'De quem a RXSync não manda mais nada à Maria, para sempre (sql/134, DEC-278): o "pare" ou o "esquecer" que a Maria avisou. O cadastro fica.';
-COMMENT ON COLUMN maria_bloqueados.tipo IS 'ref (o código: CLI-NNN, mini teste, pedido de demonstração ou CHAT-NNN) ou telefone (o SHA-256 do telefone com o 55, nunca o número).';
-COMMENT ON COLUMN maria_bloqueados.valor IS 'O código, ou o SHA-256 do telefone só com dígitos e com o 55 na frente.';
+COMMENT ON COLUMN maria_bloqueados.tipo IS 'ref (o código: CLI-NNN, mini teste, pedido de demonstração ou CHAT-NNN) ou telefone (o código do telefone com o 55: um HMAC com o segredo do banco, que não se lê de volta sem ele).';
+COMMENT ON COLUMN maria_bloqueados.valor IS 'O código, ou o código do telefone (HMAC-SHA256 com o segredo maria_bloqueio_segredo) só com dígitos e com o 55 na frente.';
 COMMENT ON COLUMN maria_bloqueados.motivo IS 'pare ou esquecer (o primeiro que chegou).';
 COMMENT ON COLUMN maria_bloqueados.desde IS 'Quando a RXSync parou de mandar à Maria.';
 
-CREATE OR REPLACE FUNCTION rx_maria_telefone_sha(p text) RETURNS text LANGUAGE sql IMMUTABLE AS $$
-  SELECT CASE WHEN length(t) >= 12 THEN encode(sha256(convert_to(t, 'UTF8')), 'hex') END FROM (SELECT rx_maria_telefone(p) AS t) x
+-- O segredo do código do telefone: gerado aqui, uma vez, e só no banco (nunca sai dele nem vai ao repositório). Sem ele,
+-- o código não se desfaz por tentativa (os números possíveis são poucos para um resumo sem segredo).
+INSERT INTO config_segredos (nome, valor) VALUES ('maria_bloqueio_segredo', encode(gen_random_bytes(32), 'hex'))
+ON CONFLICT (nome) DO NOTHING;
+
+CREATE OR REPLACE FUNCTION rx_maria_telefone_sha(p text) RETURNS text LANGUAGE sql STABLE AS $$
+  SELECT CASE WHEN length(t) >= 12 THEN encode(hmac(convert_to(t, 'UTF8'), convert_to(s.valor, 'UTF8'), 'sha256'), 'hex') END
+    FROM (SELECT rx_maria_telefone(p) AS t) x,
+         (SELECT valor FROM config_segredos WHERE nome = 'maria_bloqueio_segredo') s
 $$;
+COMMENT ON FUNCTION rx_maria_telefone_sha(text) IS 'O código do telefone (HMAC-SHA256 com o segredo maria_bloqueio_segredo da config_segredos) só com dígitos e com o 55; nulo com menos de 12 dígitos (sql/134, DEC-278).';
 
 CREATE OR REPLACE FUNCTION rx_maria_bloqueado(p_ref text, p_telefone text) RETURNS boolean LANGUAGE sql STABLE AS $$
   SELECT EXISTS (SELECT 1 FROM maria_bloqueados b
@@ -71,6 +79,11 @@ CREATE OR REPLACE FUNCTION rx_maria_bloqueado(p_ref text, p_telefone text) RETUR
 $$;
 
 -- ============================================================ 3) o aviso de quem saiu não entra mais na fila
+-- O estado próprio "saiu" na fila: o que ia à Maria sobre quem pediu para parar (não é falha nem desistência).
+ALTER TABLE maria_saida DROP CONSTRAINT IF EXISTS maria_saida_estado_ck;
+ALTER TABLE maria_saida ADD CONSTRAINT maria_saida_estado_ck CHECK (estado IN ('pendente', 'entregue', 'erro', 'desistiu', 'saiu'));
+COMMENT ON COLUMN maria_saida.estado IS 'pendente, entregue (2xx), erro (400, 401, 403 ou 409: não adianta tentar de novo), desistiu (7 dias sem entregar) ou saiu (a pessoa pediu à Maria para parar antes da entrega, sql/134).';
+
 CREATE OR REPLACE FUNCTION rx_maria_saida_gatilho_bloqueado() RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN
   IF rx_maria_bloqueado(NEW.ref_externa, NEW.corpo #>> '{pessoa,telefone}') THEN RETURN NULL; END IF;
@@ -137,7 +150,7 @@ BEGIN
   EXCEPTION WHEN OTHERS THEN
     RETURN jsonb_build_object('codigo', 400, 'corpo', r_campo || '{"campo": "ocorrido_em"}');
   END;
-  v_ref := p_corpo->>'ref_externa';
+  v_ref := btrim(p_corpo->>'ref_externa');
   IF jsonb_typeof(p_corpo->'ref_externa') <> 'string' OR btrim(v_ref) = '' OR length(v_ref) > 100 THEN
     RETURN jsonb_build_object('codigo', 400, 'corpo', r_campo || '{"campo": "ref_externa"}');
   END IF;
@@ -173,8 +186,10 @@ BEGIN
     IF v_tel_sha IS NOT NULL THEN
       INSERT INTO maria_bloqueados (tipo, valor, motivo) VALUES ('telefone', v_tel_sha, v_motivo) ON CONFLICT (tipo, valor) DO NOTHING;
     END IF;
-    -- O que ainda ia à Maria sobre essa pessoa sai da fila (sem aviso: não é falha).
-    UPDATE maria_saida s SET estado = 'desistiu', corpo = NULL, fim_em = now()
+    -- O que ainda ia à Maria sobre essa pessoa sai da fila, no estado próprio "saiu" (sem aviso: não é falha), e o
+    -- pedido do chat dela não vira o alerta "a Maria não recebeu" (a rx_chat_atrasados pula quem já tem a marca).
+    UPDATE chat_pedidos h SET atraso_avisado_em = now() WHERE h.codigo = v_ref AND h.atraso_avisado_em IS NULL;
+    UPDATE maria_saida s SET estado = 'saiu', corpo = NULL, fim_em = now()
      WHERE s.estado = 'pendente'
        AND (s.ref_externa = v_ref OR (v_tel_sha IS NOT NULL AND rx_maria_telefone_sha(s.corpo #>> '{pessoa,telefone}') = v_tel_sha));
   END IF;
