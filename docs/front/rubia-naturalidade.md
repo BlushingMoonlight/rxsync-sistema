@@ -105,4 +105,4 @@ fica.
   Evolution). Sugestão: fica assim; o "digitando..." pela Evolution entra só se o Jean achar que falta.
 - **Q-RN-3:** os Termos (Cláusula 6.3(ii)) falam em "assistente virtual não humano na primeira interação", e a F3 mostra
   que 33,9% dos pacientes não entendem que a "assistente virtual" é um programa. Sugestão: ficar com "assistente
-  virtual", como o Jean pediu, e, se ele quiser, acrescentar "(uma IA)" na apresentação.
+  virtual", como o Jean pediu, e, se ele quiser, acrescentar "(uma IA)" na apresentação (descartado na DEC-284).

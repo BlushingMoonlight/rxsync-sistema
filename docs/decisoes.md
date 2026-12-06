@@ -7577,7 +7577,7 @@ pergunta repetida; a retomada sai do 10**
   - Q-RN-3: os Termos (Cláusula 6.3(ii)) falam em "assistente virtual não humano na primeira interação", e a pesquisa
     (Ellis et al., JAMA Network Open, 2024) mostra que 33,9% dos pacientes não entendem que a "assistente virtual" é um
     programa. Sugestão: ficar com "assistente virtual", como o Jean pediu, e, se ele quiser, acrescentar "(uma IA)" na
-    apresentação.
+    apresentação (o "(uma IA)" foi descartado na DEC-284).
 - **Situação:** vigente.
 - **Código antigo:** —
 - **Origem:** os pedidos do Jean de 05/12/2026, trazidos pelo orquestrador.
