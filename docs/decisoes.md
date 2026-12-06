@@ -21,7 +21,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-281**),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-282**),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -317,6 +317,7 @@ correspondente.
 | [DEC-278](#dec-278) | O webhook da pessoa que saiu da Maria (`pessoa.saiu`, workflow 46, `sql/134`): a chave pelo SHA-256, os campos exatos, o repetido ignorado e o 409; a pessoa achada pelo código, bloqueada pelo código e pelo código do telefone (HMAC com o segredo do banco), sem apagar o cadastro; nasce desligado | vigente | — |
 | [DEC-279](#dec-279) | Os avisos das clínicas clientes à Maria pela `maria_saida` (o PR 17, `sql/135`): a implantação parada, o fim do teste, o WhatsApp que cai e volta, o começo da operação, o cancelamento, a clínica parada e a mensalidade em atraso; sempre o responsável pela conta; um por ocorrência; nasce desligado | vigente | — |
 | [DEC-280](#dec-280) | O cadastro progressivo no servidor (o CP-2, `sql/136`): a conta nasce com o nome, o e-mail, o WhatsApp e o aceite, pelo código no e-mail, sem senha, "Em teste" e sem plano; um teste por WhatsApp; o faturamento passa ao pagar; o mínimo no lugar do onboarding; entrar só com o e-mail e o código | vigente | — |
+| [DEC-281](#dec-281) | As respostas do Jean de 05/12/2026: as páginas de uso fora do índice; o endereço fixo `/termos/`; a página `/precos/`; os guias 13 a 16 publicados (lembrete e confirmação em dois); as Q-CP2-1 a Q-CP2-8 com as sugestões (o CP-4 antes de o CP-3 ir ao ar; o IP de 90 dias na Política no CP-3); quem está no meio do cadastro antigo continua de onde parou até o CP-5 e vem primeiro na retomada | vigente | — |
 | [DEC-099](#dec-099) | Link de pagamento para a consulta marcada pela equipe, só quando ela pede | vigente | — |
 
 ## Códigos antigos
@@ -7451,8 +7452,8 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Descartado:** criar a conta já no `conta_pedir` (sem o código, qualquer um criaria conta com o e-mail de outro);
   dizer na tela que o e-mail já tem conta (contaria a qualquer um quem é cliente, #70); a senha na criação (DEC-270);
   um status novo para a conta sem o mínimo (os workflows de hoje não o conheceriam).
-- **Questões abertas para o Jean** (o código seguiu a sugestão de cada uma, a mais conservadora; muda por PR se ele
-  decidir outra coisa):
+- **Questões para o Jean, respondidas em 05/12/2026 com as sugestões (DEC-281)** (o código já seguia a sugestão de
+  cada uma):
   - Q-CP2-1: a versão da Política aceita vem da página (o banco não guarda a versão vigente da Política, só a dos
     Termos). Sugestão: fica assim, e uma chave da Política vigente entra junto com a próxima versão dela;
   - Q-CP2-2: o aceite do DPA (o Anexo II) é gravado com a versão dos Termos, porque ele é parte deles. Sugestão: fica;
@@ -7477,3 +7478,27 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
   (DEC-270), trazidos pelo orquestrador (o CP-2).
 - **Mapa:** [`clientes.md`](mapa/clientes.md), [`jornadas.md`](mapa/jornadas.md), [`banco.md`](mapa/banco.md),
   [`funcionalidades.md`](mapa/funcionalidades.md).
+
+### DEC-281
+- **Contexto:** as respostas do Jean de 05/12/2026 (22h17, "ok em tudo") às questões do SEO (`rxsync` #184), dos guias
+  13 a 16 (#383) e do CP-2 (DEC-280), e o pedido dele para as clínicas que já estão no meio do cadastro antigo.
+- **Decisão:**
+  - busca: as páginas de uso (o painel, a Central, o contratar, o conectar, o onboarding, a exclusão da conta e o teste)
+    continuam fora do índice (`robots.txt`); os Termos ganham o endereço fixo `/termos/`, a cópia indexável da versão
+    mais nova (`scripts/termos_fixo.mjs`; as versões numeradas seguem no ar com noindex, porque o contrato cita a versão
+    aceita); entra a página `/precos/`, no padrão do site, com os preços da tabela `precos` (a busca "rxsync preço");
+  - guias: lembrete e confirmação ficam em dois guias; os guias 13 a 16 foram publicados, com os links do Planalto
+    conferidos (`rxsync` #189);
+  - cadastro progressivo: as Q-CP2-1 a Q-CP2-8 ficam com as sugestões (DEC-280); o IP de 90 dias da `conta_codigos` e o
+    IP e o navegador do aceite entram na Política no CP-3; o CP-4 sai antes de o CP-3 ir ao ar;
+  - quem já começou pelo cadastro antigo (há clínicas de verdade no `conectar.html` e no `onboarding.html`) segue por
+    ele até o CP-5; o CP-5 diz com todas as letras, e prova com um teste, que essas clínicas continuam de onde pararam,
+    sem dar de novo o que já deram e sem perder nada; a retomada (CP-6) trata essas clínicas primeiro.
+- **Descartado:** um guia só para lembrete e confirmação (são buscas diferentes); redirecionar as versões numeradas dos
+  Termos para o `/termos/` (cada contrato cita a sua versão); mudar o caminho das clínicas no meio do cadastro antes do
+  CP-5.
+- **Situação:** vigente.
+- **Código antigo:** —
+- **Origem:** as respostas do Jean de 05/12/2026, trazidas pelo orquestrador.
+- **Mapa:** [`site.md`](mapa/site.md); o plano [`2026-12-05-cadastro-progressivo.md`](planos/2026-12-05-cadastro-progressivo.md);
+  os guias em [`front/guias.md`](front/guias.md).
