@@ -8,7 +8,7 @@ coisa: o Asaas **da clínica**, para o paciente pagar a consulta (DEC-092); ele 
 
 | Nº | Workflow | Dispara | Lê | Grava | Chama | Serviços externos |
 |---|---|---|---|---|---|---|
-| 30 | Financeiro - Cobrança Asaas | a cada 15 minutos; webhook `POST /cobrar-agora` (`contratar.html` e workflow 24, com o cabeçalho do site e só para quem aceitou ou pediu para pagar há até 15 minutos, `rx_cobrar_agora_pode`, #71); `POST /link-pagamento` (`contratar.html`); `POST /asaas` (Asaas, com autenticação no cabeçalho) | `cadastro`, `asaas_eventos_vistos` | `cadastro` | 02 | Asaas, Resend |
+| 30 | Financeiro - Cobrança Asaas | a cada 15 minutos; webhook `POST /cobrar-agora` (`contratar.html` e workflow 24, no "pagar o teste" e no "Escolher o plano" da conta sem plano, DEC-283, com o cabeçalho do site e só para quem aceitou ou pediu para pagar há até 15 minutos, `rx_cobrar_agora_pode`, #71); `POST /link-pagamento` (`contratar.html`); `POST /asaas` (Asaas, com autenticação no cabeçalho) | `cadastro`, `asaas_eventos_vistos` | `cadastro` | 02 | Asaas, Resend |
 | 32 | Financeiro - Pagamento das consultas | webhook `POST /pagamento-clinica` (painel, Agenda › Ajustes da agenda › Receber dos pacientes); `POST /asaas-clinica?c=` (Asaas da clínica, token conferido no banco); chamado pelo 10 (sub-workflow); a cada 15 minutos | `integracoes_pagamento`, `pagamentos_consulta`, `agendamentos`, `cadastro`, `tipos_consulta`, `config_segredos` (pelas funções) | `integracoes_pagamento`, `pagamentos_consulta`, `aceites_documentos`, `agendamentos.pago_em` (pelas funções `rx_pagamento_asaas_*`) | — | Asaas da clínica (lista fechada) |
 | 31 | Financeiro - Gestão de assinantes | todo dia às 8h10; a cada 15 minutos (pedidos da Central) | `cadastro`, `faq`, `central_pedidos_asaas`, `config_segredos` (token do Chatwoot) | `cadastro`, `faq`, `asaas_fotos`, `central_pedidos_asaas`; apaga tudo da clínica (`rx_clinica_apagar`) | 02 | Asaas, Evolution API, Chatwoot, Resend, Central (Avisos, pelo 02) |
 
@@ -148,7 +148,7 @@ flowchart LR
 
 | Valor | Onde fica | Quem usa |
 |---|---|---|
-| Preço dos planos (mensal, anual em 12x, à vista) e implantação | `contratar.html` (mostra), nó "Montar linha" do 20 (decide), nó "Preparar assinatura" do 24 (troca de plano), `rx_preco_oficial` (troca pela Central) | 20 grava `valor_mensal` e `valor_setup`; 24 e a Central regravam na troca |
+| Preço dos planos (mensal, anual em 12x, à vista) e implantação | `contratar.html` (mostra), nó "Montar linha" do 20 (decide), nó "Preparar assinatura" do 24 (troca de plano), `rx_conta_pagar` (o pagar da conta sem plano, pela `rx_precos`, DEC-283), `rx_preco_oficial` (troca pela Central) | 20 grava `valor_mensal` e `valor_setup`; 24 e a Central regravam na troca; a `rx_conta_pagar` grava no pagar da conta sem plano |
 | Preço especial e condições combinadas | `combinados_comerciais` (motivo e combinado obrigatórios) | Central (04); o valor vai para `valor_mensal` e o 31/fila atualiza o Asaas |
 | Valor cobrado | `cadastro.valor_mensal` / `valor_setup` | 30 cria a cobrança; 31 atualiza o Asaas quando muda |
 | Último valor enviado ao Asaas | `cadastro.asaas_valor` | 31 compara para saber se precisa atualizar |
@@ -250,3 +250,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-223](../decisoes.md#dec-223) · Pix fora do Asaas sem atraso nem suspensão (`pagamento_fora_asaas`, `sql/108`; vencimento todo dia 15) e o WhatsApp que cai: faixa no painel e e-mail à clínica
 - [DEC-227](../decisoes.md#dec-227) · A clínica CLI-904 fica: sem cobrança em 15/12/2026, a próxima em 15/01/2027, sem cancelamento (`sql/113`)
 - [DEC-279](../decisoes.md#dec-279) · O 31 põe a mensalidade em atraso na fila da Maria (`cobranca.atrasada`, `sql/135`), desligado
+- [DEC-283](../decisoes.md#dec-283) · O pagar da conta em teste sem plano (`sql/137`): a `rx_conta_pagar` grava o plano, o valor da tabela `precos` e os dados de quem paga, e o 24 pede a cobrança ao 30 como no "pagar o teste"; o 30 não muda

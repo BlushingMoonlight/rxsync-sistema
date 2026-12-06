@@ -335,6 +335,7 @@ exportar os dados.
 | `rx_painel_codigo_criar`, `rx_painel_codigo_usar`, `rx_painel_cliente` | Código de uso único entre os workflows (DEC-148): pedir (3 minutos, preso à clínica, a quem chama e a quem recebe; só o SHA-256 fica), usar (uma vez; devolve o token da clínica ao 24) e a clínica de quem fala com o 13 (a sessão ou o código do 10; `sql/100`) | 062, 100 | 10, 13, 26 (pedir); 24 e 13 (usar) |
 | `rx_conta`, `rx_conta_pedir`, `rx_conta_confirmar`, `rx_conta_envio`, `rx_conta_email_jean`, `rx_conta_whatsapp_usado`, `rx_conta_ja_existe`, `rx_conta_limpar` | Criar a conta do cadastro progressivo (DEC-280): pedir o código (o lead, os limites, um teste por WhatsApp, o e-mail que já tem conta), confirmar (a conta "Em teste" sem plano, o aceite, o dono e a sessão), cancelar o código que não saiu e o e-mail ao Jean | 136 | 20 |
 | `rx_conta_minimo` | O mínimo do cadastro progressivo (DEC-280): o nome da clínica, o que atende, o endereço e os horários no lugar do onboarding; a conta passa a "Em implantação" | 136 | 29 |
+| `rx_conta_pagar`, `rx_cpf_cnpj_ok`, `rx_dia_texto` | O pagar do cadastro progressivo (DEC-283): a conta em teste sem plano grava o plano, o valor da tabela `precos` e os dados de quem paga (só o dono, pela sessão); o dígito do CPF e do CNPJ; a data em AAAA-MM-DD ou DD/MM/AAAA | 138 | 24 |
 | `rx_cadastro_sem_token`, `rx_cadastro_painel_aberto` | A linha do cadastro sem o token do painel e se o painel está aberto, para o 10, o 13 e o 26, que não leem mais o token (DEC-148) | 062 | 10, 13 |
 | `rx_pagamento_equipe_soltar` | O link de pagamento que a equipe pediu não saiu (sem conversa ou o Asaas recusou): solta a reserva na hora, para o "Enviar link agora" voltar (item 2 da #139) | 062 | 24 |
 | `rx_asaas_api` | O endereço do Asaas da RXSync pela chave `asaas_ambiente` (`producao` = `api.asaas.com/v3`; o resto, sandbox) | 062 | 24, 25, 30, 31 |
@@ -613,6 +614,13 @@ Cada ponto leva o rótulo dele: [anotação], [risco aceito, DEC-NNN] ou [pendê
   `conta_minimo`, o "Lembrar este aparelho" sem exigir senha e o aviso de acesso que fala do código) e a
   `rx_painel_acao_nivel` (a partir do 118, o `conta_minimo` na lista do dono). Quem for mexer nessas três parte do 136.
 
+### O pagar do cadastro progressivo (sql/137, DEC-283)
+
+- Novas: a `rx_conta_pagar` (o 24), a `rx_cpf_cnpj_ok` e a `rx_dia_texto`.
+- Refeitas: a `rx_painel_acao_nivel` (a partir do 136, o `assinatura_escolher_plano` na lista do dono) e a
+  `rx_central_ia_prompt` (a partir do 133, os lugares do painel com o "Escolher o plano", gerados pelo
+  `scripts/ia_listas.mjs`). Quem for mexer nelas parte do 137.
+
 ### Os avisos das clínicas à Maria (sql/135, DEC-279)
 
 - Novos: a coluna `maria_saida.ocorrencia` e o índice único `maria_saida_tipo_ref_oc_ux` (tipo, código e ocorrência; saiu
@@ -716,3 +724,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-280](../decisoes.md#dec-280) · `sql/136`: a `conta_codigos`, as `rx_conta*`, a `rx_conta_minimo` e a entrada só com o e-mail e o código (o cadastro progressivo)
 - [DEC-279](../decisoes.md#dec-279) · `sql/135`: a coluna `ocorrencia` da `maria_saida`, os gatilhos e as funções dos avisos das clínicas à Maria, desligados
 - [DEC-282](../decisoes.md#dec-282) · A `rx_retomada_reservar` fica sem uso: a retomada saiu do workflow 10
+- [DEC-283](../decisoes.md#dec-283) · `sql/137`: a `rx_conta_pagar`, a `rx_cpf_cnpj_ok`, a `rx_dia_texto` e o `assinatura_escolher_plano` na lista do dono (o pagar do cadastro progressivo)

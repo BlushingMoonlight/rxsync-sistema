@@ -1,0 +1,25 @@
+{
+  "_sobre": "Workflow 30 (DEC-283, sql/137): depois do pagar do cadastro progressivo (Conta › Plano e pagamento › Escolher o plano), o /cobrar-agora que o 24 chama passa e o \"Quem cobrar\" monta a cobrança do teste com o que o banco gravou, sem nada novo no 30: o cliente com o CNPJ e a razão social, a assinatura do Gestão mensal de R$ 599 com o primeiro vencimento no último dia do teste e a Implantação completa de R$ 999 junto. (antes: psql -f scripts/cenarios/30_pagar_dados.sql)",
+  "inicio": "Cobrar agora",
+  "itens": [
+    {
+      "body": {
+        "cliente_id": "CLI-PG-C"
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026"
+      }
+    }
+  ],
+  "ate": "O que fazer?",
+  "_espera": [
+    "Pode cobrar agora? [saída 0]",
+    "\"tipo\":\"teste\"",
+    "\"cpfCnpj\":\"11222333000181\"",
+    "\"name\":\"Clínica Cobrança Inventada Ltda\"",
+    "\"value\":599",
+    "\"nextDueDate\":\"@DIA+0@\"",
+    "RXSync — Plano Gestão Inteligente (mensal)",
+    "\"taxa_valor\":999"
+  ]
+}

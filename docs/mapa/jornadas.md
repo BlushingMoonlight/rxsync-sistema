@@ -149,7 +149,7 @@ flowchart LR
 | 21, 22, 23 | Clínica | Igual ao contratado, mas sem pagar antes. O teste conta a partir do go-live (`trial_fim`). |
 | Painel ou `conectar.html` | 23 `testar` | Antes ou durante o teste, dá para conversar com a assistente no site (`teste.html`). |
 | 25 | Clínica | Aviso 2 dias antes; no dia seguinte ao fim, a assistente para e vai o e-mail de cobrança (o 30 cria a cobrança a partir do aviso; se contratada, a Implantação completa vai junto na primeira cobrança). |
-| Asaas → 30 → 25 | `cadastro` | Pagou: `Pago`, e o 25 religa e passa para `contratado`. Pode pagar antes pelo painel (`assinatura_pagar_teste`). |
+| Asaas → 30 → 25 | `cadastro` | Pagou: `Pago`, e o 25 religa e passa para `contratado`. Pode pagar antes pelo painel (`assinatura_pagar_teste`). A conta do cadastro progressivo, sem plano, escolhe o plano e paga em Conta › Plano e pagamento › "Escolher o plano" (`assinatura_escolher_plano`, DEC-283); o 25 manda escolher o plano no aviso e no fim do teste. |
 | 25 | Central (Avisos) | Teste parado 3 dias sem ir ao ar; exclusão de dados avisada um dia antes. |
 
 ## 6. Aceite dos termos
@@ -338,3 +338,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-265](../decisoes.md#dec-265) · O plano do cadastro progressivo aprovado: só o código no e-mail no começo, o cadastro parado antes da conta apagado em 30 dias, o teste sem cartão
 - [DEC-280](../decisoes.md#dec-280) · O cadastro progressivo no servidor (`sql/136`): a conta pelo código do e-mail, sem senha e sem plano; um teste por WhatsApp; o mínimo no lugar do onboarding
 - [DEC-282](../decisoes.md#dec-282) · A assistente responde como uma recepcionista (apresentação uma vez, balões, sem pergunta repetida) e nunca retoma a conversa sozinha: a retomada saiu do 10
+- [DEC-283](../decisoes.md#dec-283) · O pagar do cadastro progressivo (`sql/137`): o plano e os dados de quem paga no painel, a cobrança pelo 30

@@ -13,7 +13,8 @@ sugestões em 05/12/2026 (DEC-270). O fluxo é o da
 seção 2 do plano, aprovado pelo Jean com todas as sugestões das Q-CP-1 a Q-CP-6: só o código no e-mail no começo (o
 Google fica para um PR depois); o cadastro parado antes da conta é apagado 30 dias depois do último contato da retomada;
 o teste continua sem cartão; a primeira resposta real é a primeira conversa com paciente respondida pela assistente,
-fora os números da clínica; as duas bases na Política. O código é o CP-2 em diante.
+fora os números da clínica; as duas bases na Política. O código é o CP-2 em diante: o CP-2 saiu (DEC-280), e o CP-4,
+o D6, saiu antes do CP-3 (DEC-283), com as diferenças da seção 5.
 
 **A prancheta:** `_pranchetas/cadastro.html` no `rxsync` (a pasta começa com "_", então o GitHub Pages não a publica),
 com o `tokens.css` e o estilo do painel (`painel/fonte/estilo.css`): nenhuma cor, tamanho ou peso novo; as poucas regras
@@ -159,7 +160,7 @@ lateral do painel, que não muda; o QR do D4 é uma ilustração. As fotos de 82
 | --- | --- |
 | CP-2 (`rxsync-sistema`) | o SQL e o 20: a conta nasce do D1 (nome, e-mail, WhatsApp da clínica, o aceite com a versão, a hora, o IP e o navegador), em "Em teste", sem plano e com o Gestão liberado; o código do e-mail (6 dígitos, 15 minutos, o reenvio com espera, o limite de tentativas); um teste por número de WhatsApp; o mínimo grava no lugar das respostas do onboarding; os eventos do código pedido e usado |
 | CP-3 (`rxsync`) | o contratar novo (D1 e D2) e o painel com o D3 e o D4 no primeiro acesso; o dicionário com os nomes novos (seção 2); a lista de caminhos gravada de novo; a Política |
-| CP-4 (`rxsync-sistema` e `rxsync`) | o D6 em Conta › Plano e pagamento: o plano, o CPF ou CNPJ com a consulta pública, o CEP, o número, o titular e a Implantação completa; a cobrança no Asaas só daí |
+| CP-4 (`rxsync-sistema` e `rxsync`) | **saiu** (DEC-283, `sql/137`): o D6 em Conta › Plano e pagamento: o plano, o CPF ou CNPJ com a consulta pública, o CEP, o número, o titular e a Implantação completa; a cobrança no Asaas só daí. Diferenças da prancheta: três ciclos (os do contratar de hoje), a primeira cobrança no último dia do teste (como o 30 já faz, Q-CP4-1) e o botão só depois do go-live (Q-CP4-2) |
 | CP-5 (`rxsync-sistema` e `rxsync`) | os pedidos em contexto do D5, na ordem da seção 3 do plano; o 21 deixa de mandar o formulário longo |
 
 ## 6. O que fica de fora deste desenho

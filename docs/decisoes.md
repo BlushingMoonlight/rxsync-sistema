@@ -21,7 +21,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-283**),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-284**),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -319,6 +319,7 @@ correspondente.
 | [DEC-280](#dec-280) | O cadastro progressivo no servidor (o CP-2, `sql/136`): a conta nasce com o nome, o e-mail, o WhatsApp e o aceite, pelo código no e-mail, sem senha, "Em teste" e sem plano; um teste por WhatsApp; o faturamento passa ao pagar; o mínimo no lugar do onboarding; entrar só com o e-mail e o código | vigente | — |
 | [DEC-281](#dec-281) | As respostas do Jean de 05/12/2026: as páginas de uso fora do índice; o endereço fixo `/termos/`; a página `/precos/`; os guias 13 a 16 publicados (lembrete e confirmação em dois); as Q-CP2-1 a Q-CP2-8 com as sugestões (o CP-4 antes de o CP-3 ir ao ar; o IP de 90 dias na Política no CP-3); quem está no meio do cadastro antigo continua de onde parou até o CP-5 e vem primeiro na retomada | vigente | — |
 | [DEC-282](#dec-282) | A assistente das clínicas mais natural (pedidos do Jean de 05/12/2026): o arquivo recebido com "Recebi, obrigada!", sem anunciar limitação; a apresentação como assistente virtual uma vez, na primeira resposta, sem "automatizado"; até 3 balões curtos, uma pergunta por vez e nunca a mesma pergunta de novo (conferido no código, "Preparar a resposta"); o caminho da retomada sai do workflow 10 | vigente | — |
+| [DEC-283](#dec-283) | O pagar do cadastro progressivo (o CP-4, `sql/137`): a conta em teste sem plano escolhe o plano e passa os dados de quem paga em Conta › Plano e pagamento › "Escolher o plano"; o valor da tabela `precos`; a cobrança pelo mesmo pedido ao 30 do "pagar o teste"; o caminho de hoje igual | vigente | — |
 | [DEC-099](#dec-099) | Link de pagamento para a consulta marcada pela equipe, só quando ela pede | vigente | — |
 
 ## Códigos antigos
@@ -7582,3 +7583,55 @@ pergunta repetida; a retomada sai do 10**
 - **Mapa:** [`atendimento.md`](mapa/atendimento.md), [`jornadas.md`](mapa/jornadas.md), [`banco.md`](mapa/banco.md),
   [`funcionalidades.md`](mapa/funcionalidades.md). A FAQ: `maria/conhecimento.md` (R-019), com a cópia no `rxsync`
   (`scripts/faq.json`).
+
+### DEC-283
+- **Contexto:** o CP-4 do plano do cadastro progressivo (`docs/planos/2026-12-05-cadastro-progressivo.md`, seção 9; o
+  desenho D6 de `docs/front/cadastro-progressivo.md`, aprovado na DEC-270). A conta que nasce pela DEC-280 fica "Em
+  teste" sem plano e sem os dados da cobrança, e precisa de um lugar para escolher o plano e pagar. Decisão do Jean: o
+  CP-4 sai antes do CP-3, para a Q-CP2-4 não chegar a valer.
+- **Decisão:**
+  - **onde:** Conta › Plano e pagamento › "Escolher o plano" (o D6, uma página, uma ação principal "Ir para o
+    pagamento"). O botão aparece só na conta em teste sem plano e já no ar; antes do go-live, a página diz que o plano
+    é escolhido depois de a assistente entrar no ar (o teste começa nesse dia). De Hoje até o pagar são 2 toques, como
+    no desenho;
+  - **o que pede:** o plano (Essencial ou Gestão Inteligente), o ciclo (mensal, anual em 12x ou anual à vista, os
+    mesmos do contratar de hoje), o CPF ou CNPJ de quem paga (com o dígito conferido), o nome de quem paga (com o
+    CNPJ, a razão social), o CEP, o endereço, o número e o complemento, e a Implantação completa (opcional). O CNPJ e o
+    CEP são consultados na BrasilAPI pelo navegador, como no contratar de hoje, e preenchem a razão social e o
+    endereço; se a consulta falhar, a pessoa digita;
+  - **quem grava:** a ação nova `assinatura_escolher_plano` do 24 vai à `rx_conta_pagar` (`sql/137`), que confere de
+    novo tudo pela sessão: só o dono, só a conta em teste sem plano, nem paga, nem cancelada, nem suspensa, sem pedido
+    de pagamento em andamento, já no ar e até 15 dias depois do fim do teste. O valor vem só da tabela `precos`
+    (`rx_precos`), nunca da página; os documentos e o CEP ficam só com dígitos. Grava o plano, o valor, a Implantação,
+    o ciclo, o documento, o nome, o endereço de cobrança e o `trial_aviso` do "pagar o teste";
+  - **a cobrança:** o mesmo pedido ao 30 (`/cobrar-agora`) do "pagar o teste" de hoje, sem mudar o 30, o 31 nem o
+    21/22: o primeiro vencimento é o último dia do teste (ou daqui a 2 dias, se ele já passou), com a Implantação junto,
+    e o link vai ao e-mail da conta;
+  - **o 25:** na conta sem plano, o aviso de 2 dias antes e o e-mail do fim do teste mandam escolher o plano no painel,
+    sem o resumo do plano nem o "link de pagamento"; a conta com plano recebe o mesmo texto de antes;
+  - **as assistentes (o 06 e o 13)** conhecem o lugar novo, pela lista dos caminhos gravada de novo (o 06 pela
+    `rx_central_ia_prompt`, copiada do `sql/133` para o `sql/137`);
+  - **o "Mudar de plano" e o "pagar o teste" de hoje** recusam a conta sem plano e apontam para "Escolher o plano";
+  - **o caminho de hoje não muda:** o contratar (o faturamento no aceite), o `conectar.html`, o `onboarding.html`, o
+    "pagar o teste" e o "Mudar de plano" da conta com plano seguem iguais, com cenários que provam isso.
+- **Por quê:** reaproveita a cobrança que já existe (o 30 decide o vencimento e cria o cliente e a assinatura no Asaas),
+  sem uma segunda lógica de cobrança; o banco confere tudo de novo, para a página não decidir preço nem dono.
+- **Descartado:** cobrar já no dia seguinte ao fim do teste (o 30 vence no último dia, e mudar isso mexeria no contratar
+  de hoje); deixar escolher o plano antes do go-live (sem o `trial_fim`, o 30 cobraria em 2 dias); só dois ciclos,
+  como na prancheta (o contratar de hoje tem três).
+- **Questões abertas para o Jean** (o código seguiu a sugestão de cada uma; muda por PR se ele decidir outra coisa):
+  - Q-CP4-1: a prancheta mostra a primeira cobrança "no dia seguinte ao fim do teste"; o 30 vence no último dia do
+    teste. Sugestão: fica o último dia, como no contratar de hoje;
+  - Q-CP4-2: o plano só pode ser escolhido depois do go-live. Sugestão: fica (o teste de 7 dias começa no go-live);
+  - Q-CP4-3: três ciclos (mensal, anual em 12x e anual à vista), não dois. Sugestão: fica, como no contratar;
+  - Q-CP4-4: o e-mail do go-live (o 23) diz que o link de pagamento chega por e-mail; na conta sem plano, ele chega
+    depois de "Escolher o plano". Sugestão: ajustar o texto no CP-5, com os pedidos do painel;
+  - Q-CP4-5: a Política precisa dizer que o CPF ou CNPJ, o nome e o endereço de quem paga entram pelo painel, e que o
+    painel consulta a BrasilAPI. Sugestão: entra no CP-3, junto com a Q-CP2-8.
+- **Situação:** vigente. A Q-CP2-4 (DEC-280) deixa de valer quando a conta sem plano escolher o plano; a que não
+  escolher segue tratada como Essencial pela `rx_plano` e pausada no fim do teste, como hoje.
+- **Código antigo:** —
+- **Origem:** o plano do cadastro progressivo (DEC-265), o desenho D6 (DEC-270) e a decisão do Jean de fazer o CP-4
+  antes do CP-3, trazidos pelo orquestrador (o CP-4).
+- **Mapa:** [`painel-novo.md`](mapa/painel-novo.md), [`painel.md`](mapa/painel.md), [`financeiro.md`](mapa/financeiro.md),
+  [`clientes.md`](mapa/clientes.md), [`banco.md`](mapa/banco.md), [`funcionalidades.md`](mapa/funcionalidades.md).
