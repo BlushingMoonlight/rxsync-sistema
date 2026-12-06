@@ -1,0 +1,35 @@
+{
+  "_sobre": "Workflow 20, criar a conta (DEC-280, revisão do CP-2): o WhatsApp é conferido antes do e-mail. O e-mail que já tem conta (CLI-CT-A) com um WhatsApp já usado recebe a mesma recusa que um e-mail qualquer, e não o \"ok\" do caminho de quem já tem conta: a tela não conta se o e-mail é cliente. (antes: psql -f scripts/cenarios/20_conta_dados.sql)",
+  "inicio": "Webhook",
+  "seguir": true,
+  "itens": [
+    {
+      "body": {
+        "acao": "conta_pedir",
+        "dados": {
+          "nome": "Fábio Inventado",
+          "email": "ativo@clinica-conta.test",
+          "whatsapp": "41999990404",
+          "aceite": true,
+          "versao_termos": "2026-12-v11",
+          "versao_politica": "v29"
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-forwarded-for": "200.100.50.25",
+        "user-agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) Safari/604.1"
+      }
+    }
+  ],
+  "_espera": [
+    "Resposta: {\"ok\":false,\"campo\":\"whatsapp\",\"mensagem\":\"Não deu para começar um teste novo com este WhatsApp.\",\"whatsapp_repetido\":true}",
+    "[{\"fim\":\"whatsapp_repetido\"}]"
+  ],
+  "_nao_espera": [
+    "Mandar e-mail da conta",
+    "Este e-mail já tem cadastro",
+    "\"ok\":true"
+  ],
+  "_depois_sql": "SELECT string_agg(fim, ',') AS fim FROM conta_codigos WHERE cliente_id = 'CLI-CT-A'"
+}

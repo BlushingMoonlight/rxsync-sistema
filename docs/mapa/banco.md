@@ -206,6 +206,7 @@ erDiagram
 | `cadastro`, `painel_usuarios` | `conta_exclusoes` | Pedidos de exclusão da conta (DEC-114, `sql/051`): a prova do pedido e da confirmação (o link só como SHA-256). Fica depois de os dados da clínica serem apagados. |
 | `painel_codigos` | Códigos de uso único entre os workflows (DEC-148): só o SHA-256 do código, a clínica, quem chama (dono ou api), quem recebe (13 ou 24), o prazo de 3 minutos e quando foi usado | 062 | 10, 13 e 26 (`rx_painel_codigo_criar`); 13 e 24 marcam o uso (`rx_painel_codigo_usar`) | 13 e 24 | 1 dia depois de vencer (a própria `rx_painel_codigo_criar`) |
 | `painel_usuarios` | `painel_desafios`, `painel_sessoes`, `painel_aparelhos`, `painel_registro` | Códigos de 6 dígitos (só bcrypt, 10 minutos), sessões (só SHA-256, 8 horas, 2 sem uso), aparelhos lembrados (só SHA-256 da lembrança atual e da anterior, folga de 24 horas) e o registro das entradas (12 meses). Tudo pelas funções `rx_painel*` (workflow 29); o 03 limpa todo dia. |
+| `cadastro` | `conta_codigos` | O código do e-mail de criar a conta (DEC-280, `sql/136`): só o SHA-256 do e-mail e o bcrypt do código, com a prova do aceite; 15 minutos, 5 erros; sai em 90 dias. |
 
 ## 7. As colunas do `cadastro`
 
@@ -232,8 +233,8 @@ passam por `rx_tabela_atualizar` e `rx_tabela_inserir`, que só mexem nas coluna
 ## 8. Todas as tabelas
 
 As 5 tabelas temporárias da demonstração do Dr. André (`demo_config`, `demo_dispositivos`, `demo_escopo`, `demo_eventos` e
-`demo_respostas`, do `sql/025`) e as 8 funções `demo_*` saíram no `sql/107` (DEC-221, #267), sem exportar os dados. Ficam as 76
-tabelas abaixo, todas da RXSync. As 27 tabelas da prospecção (`prosp_*`) saíram no `sql/112` (DEC-224, #295), sem
+`demo_respostas`, do `sql/025`) e as 8 funções `demo_*` saíram no `sql/107` (DEC-221, #267), sem exportar os dados. Ficam as 77
+tabelas abaixo (a `conta_codigos` entrou no `sql/136`, DEC-280), todas da RXSync. As 27 tabelas da prospecção (`prosp_*`) saíram no `sql/112` (DEC-224, #295), sem
 exportar os dados.
 
 | Tabela | O que guarda | Criada em | Grava | Lê | Apagada |
@@ -314,6 +315,7 @@ exportar os dados.
 | `combinados_comerciais` | O que foi combinado com a clínica: troca de plano, preço especial, isenção, extensão do teste, o Pix combinado fora do Asaas (`pix_fora_asaas` e `pix_fora_asaas_desfeito`, `sql/111`) (motivo e combinado) | 029 | 04 | 04 | — (prova do contrato) |
 | `central_pedidos_asaas` | Fila de pedidos da Central ao Asaas (pendente, enviando, feito, falhou) e a resposta | 029 | 04 (pedido), 31 (resultado) | 31, 04 | 03 (12 meses) |
 | `asaas_fotos` | Foto diária das cobranças de cada clínica no Asaas (só leitura) | 029 | 31 | 04 | 03, quando a clínica fica com os dados apagados |
+| `conta_codigos` | O código de 6 dígitos de criar a conta (o cadastro progressivo, DEC-280): só o SHA-256 do e-mail e o bcrypt do código, o lead, a prova do aceite (versões, hora, IP e navegador), o prazo de 15 minutos, as tentativas e o fim (usado, errado, trocado, não enviado ou e-mail que já tem conta) | 136 | 20 (`rx_conta`, `rx_conta_envio`) | 20 (`rx_conta_confirmar`) | 20 (`rx_conta_limpar`, 90 dias depois de criado) |
 
 ### Tabelas novas do sql/082 (#225)
 
@@ -331,6 +333,8 @@ exportar os dados.
 | `rx_pagamento_asaas_confirmar` (cópia do 053) | Pente fino da camada 2: no estorno, o link `duplicado` também conta como pagamento que continua valendo; a consulta paga duas vezes não fica "não paga" quando a clínica devolve o primeiro pagamento | 088 | 32 |
 | `rx_central_ia_acoes` (cópia do 061) | As ações que o assistente da Central pode propor, agora sem as 5 da DEC-190 (excluir, marcar como teste, e-mail de entrada e modalidade): só pela tela (DEC-193) | 090 | 04, 06 |
 | `rx_painel_codigo_criar`, `rx_painel_codigo_usar`, `rx_painel_cliente` | Código de uso único entre os workflows (DEC-148): pedir (3 minutos, preso à clínica, a quem chama e a quem recebe; só o SHA-256 fica), usar (uma vez; devolve o token da clínica ao 24) e a clínica de quem fala com o 13 (a sessão ou o código do 10; `sql/100`) | 062, 100 | 10, 13, 26 (pedir); 24 e 13 (usar) |
+| `rx_conta`, `rx_conta_pedir`, `rx_conta_confirmar`, `rx_conta_envio`, `rx_conta_email_jean`, `rx_conta_whatsapp_usado`, `rx_conta_ja_existe`, `rx_conta_limpar` | Criar a conta do cadastro progressivo (DEC-280): pedir o código (o lead, os limites, um teste por WhatsApp, o e-mail que já tem conta), confirmar (a conta "Em teste" sem plano, o aceite, o dono e a sessão), cancelar o código que não saiu e o e-mail ao Jean | 136 | 20 |
+| `rx_conta_minimo` | O mínimo do cadastro progressivo (DEC-280): o nome da clínica, o que atende, o endereço e os horários no lugar do onboarding; a conta passa a "Em implantação" | 136 | 29 |
 | `rx_cadastro_sem_token`, `rx_cadastro_painel_aberto` | A linha do cadastro sem o token do painel e se o painel está aberto, para o 10, o 13 e o 26, que não leem mais o token (DEC-148) | 062 | 10, 13 |
 | `rx_pagamento_equipe_soltar` | O link de pagamento que a equipe pediu não saiu (sem conversa ou o Asaas recusou): solta a reserva na hora, para o "Enviar link agora" voltar (item 2 da #139) | 062 | 24 |
 | `rx_asaas_api` | O endereço do Asaas da RXSync pela chave `asaas_ambiente` (`producao` = `api.asaas.com/v3`; o resto, sandbox) | 062 | 24, 25, 30, 31 |
@@ -478,6 +482,7 @@ ligado; qualquer erro dentro deles vira só um aviso no log, e a consulta é gra
 | IA da Central: a conversa de uma pergunta / as propostas | no fim da pergunta (ou 10 minutos) / 12 meses (abertas vencem em 30 minutos) | 06 e 04 (`rx_central_ia`) |
 | Entrada do painel: registro / códigos / sessões e aparelhos / pessoas | 12 meses / 1 dia depois de vencer / 30 dias depois do fim / quando a clínica tem os dados apagados | 03 e 29 (`rx_painel_limpar`) |
 | Códigos de uso único entre os workflows (`painel_codigos`) | 1 dia depois de vencer (valem 3 minutos) | a cada código novo (`rx_painel_codigo_criar`) |
+| Códigos de criar a conta (`conta_codigos`, DEC-280) | 90 dias depois de criados (valem 15 minutos) | a cada pedido de código (`rx_conta_limpar`, no `conta_pedir` do 20) |
 | Pedidos de exclusão da conta (prova) | sem confirmação: 12 meses; confirmados: 5 anos depois do fim do contrato (DEC-114) | 03 e 29 (`rx_painel_limpar`) |
 | Central: aparelhos lembrados (só o SHA-256 da lembrança) | 30 dias depois de vencer ou ser esquecido | 03 (`rx_central_limpar`) |
 | Central: aparelhos com Face ID (sem uso desde o `sql/048`) | 30 dias depois de desativado | 03 (`rx_central_limpar`) |
@@ -601,6 +606,13 @@ Cada ponto leva o rótulo dele: [anotação], [risco aceito, DEC-NNN] ou [pendê
   manda ao 02; nada vai à Maria). Quem for mexer nela parte do 127.
 - A chave `maria_eventos` não muda: o `chat.iniciado` entra num SQL próprio, depois do teste com a marca `teste`.
 
+### O cadastro progressivo (sql/136, DEC-280)
+
+- Novos: a tabela `conta_codigos` e as funções `rx_conta*` (o 20) e `rx_conta_minimo` (o 29).
+- Refeitas: a `rx_painel_preparar` (a partir do 100, mais o `entrar_email`), a `rx_painel` (a partir do 110, o
+  `conta_minimo`, o "Lembrar este aparelho" sem exigir senha e o aviso de acesso que fala do código) e a
+  `rx_painel_acao_nivel` (a partir do 118, o `conta_minimo` na lista do dono). Quem for mexer nessas três parte do 136.
+
 ### Os avisos das clínicas à Maria (sql/135, DEC-279)
 
 - Novos: a coluna `maria_saida.ocorrencia` e o índice único `maria_saida_tipo_ref_oc_ux` (tipo, código e ocorrência; saiu
@@ -701,4 +713,5 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-268](../decisoes.md#dec-268) · `sql/126`: a `rx_lead_fref` (a marca do pedido do chat como `h-CHAT-NNN`) e o teto geral de 30 pedidos do chat por hora na `rx_chat_pedido_gravar`
 - [DEC-269](../decisoes.md#dec-269) · `sql/127`: o índice `chat_pedidos_criado_ix`, a linha `45_teto` da `estado_workflows` e o `avisar` da `rx_chat_pedido_gravar` (o aviso do teto só na Central, no aparelho e no e-mail)
 - [DEC-275](../decisoes.md#dec-275) · `sql/131`: a `rx_central_tela_inicio` com o `avisos_nao_lidos` (o número no botão Avisos da Central)
+- [DEC-280](../decisoes.md#dec-280) · `sql/136`: a `conta_codigos`, as `rx_conta*`, a `rx_conta_minimo` e a entrada só com o e-mail e o código (o cadastro progressivo)
 - [DEC-279](../decisoes.md#dec-279) · `sql/135`: a coluna `ocorrencia` da `maria_saida`, os gatilhos e as funções dos avisos das clínicas à Maria, desligados

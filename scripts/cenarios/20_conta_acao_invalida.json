@@ -1,0 +1,24 @@
+{
+  "_sobre": "Workflow 20 (DEC-280): só conta_pedir e conta_confirmar passam; outra ação continua recusada no \"Preparar\", sem banco.",
+  "inicio": "Webhook",
+  "itens": [
+    {
+      "body": {
+        "acao": "conta_apagar",
+        "dados": {}
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-forwarded-for": "200.100.50.25",
+        "user-agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) Safari/604.1"
+      }
+    }
+  ],
+  "_espera": [
+    "Ação não aceita"
+  ],
+  "_nao_espera": [
+    "Executar conta",
+    "Ler cadastros"
+  ]
+}

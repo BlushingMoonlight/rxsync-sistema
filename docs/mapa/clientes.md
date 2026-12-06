@@ -33,6 +33,8 @@ stateDiagram-v2
   [*] --> Lead: 20 lead
   Lead --> Aceite: 20 aceite contratado
   Lead --> EmTeste: 20 aceite teste
+  Lead --> EmTeste: 20 conta_confirmar (conta nova, DEC-280)
+  EmTeste --> Implantacao: 29 conta_minimo (conta nova, DEC-280)
   Aceite --> Pago: 30 1º pagamento
   Pago --> Aguardando: 21 manda o link
   EmTeste --> Aguardando: 21 manda o link
@@ -60,6 +62,8 @@ stateDiagram-v2
 | Origem | Destino | O que passa |
 |---|---|---|
 | Lead sem aceite | Aceite registrado / Em teste | 20: o aceite grava `_aceite_termos`, `versao_termos` (pela regra do contrato novo do banco, `aceitas_contrato` da `rx_termos_vigente`, DEC-150: a versão que a pessoa viu, se valer; depois da troca para a v7, a v6 recebe 409 "Os Termos mudaram. Recarregue a página" e nada é gravado; versão inventada vira a vigente), IP e data (`data_aceite` como `AAAA-MM-DD HH:MM:SS`, Brasília, desde a DEC-105; e-mail e aviso mostram `dd/mm/aaaa às hh:mm`), só no aceite: o lead não tem data nem IP de aceite (DEC-254, `sql/119`). `modalidade` = `contratado` ou `teste`. `ativo` começa `NAO`. |
+| Lead sem aceite | Em teste (conta nova) | 20, `conta_confirmar` (DEC-280, `sql/136`): o código do e-mail certo cria a conta "Em teste", modalidade `teste`, sem plano nem valores, com o `onboarding_status` "Minimo" (o 21 não manda o formulário longo), o aceite do `conta_pedir` (versão, hora, IP e navegador, no cadastro e em `aceites_documentos`, contexto `cadastro_conta`), o `token_autoedicao`, o dono do painel e a sessão aberta. O CPF ou CNPJ e o endereço de cobrança ficam para o pagar (CP-4). |
+| Em teste (conta nova) | Em implantação | 29, `conta_minimo` (DEC-280): o nome da clínica, o que atende, o endereço e os horários gravam o que o 22 grava no fim do onboarding (o conteúdo, a `grade_horarios`, o `numero_whatsapp` da conta, a `instancia_evolution` e o `token_conexao`), com o `onboarding_status` "Concluido". Daí o 23 faz o go-live como hoje. |
 | Aceite registrado | Pago | 30: o Asaas confirma o primeiro pagamento (o valor é conferido). Pela Central, "recebido em dinheiro" vai ao Asaas (fila do 31) e o 30 marca quando o aviso chega (DEC-064). |
 | Pago / Em teste | Aguardando dados | 21: gera o `token_onboarding` (28 caracteres sorteados no banco, `rx_token_28` no "Ler cadastros", #92; vale 7 dias) e manda o link do `onboarding.html` por e-mail. |
 | Aguardando dados | Em implantação | 22: grava o conteúdo da assistente, a grade e a FAQ, cria `instancia_evolution` e `token_conexao` (28 caracteres sorteados no banco, nó "Sortear token de conexão", `rx_token_28`; antes `Math.random`) e manda o link do `conectar.html`, que vale **7 dias** (o gatilho `rx_conexao_prazo` do `sql/040` dá o prazo, DEC-094). |
@@ -80,6 +84,7 @@ stateDiagram-v2
 ```mermaid
 flowchart LR
   C([contratar.html]) -->|lead e aceite| W20[20 Cadastro]
+  C2([criar a conta, CP-3]) -->|conta_pedir e conta_confirmar| W20
   W20 -->|comprovante e o e-mail do cadastro novo ao Jean| MAIL[Resend]
   W21[21 a cada 10 min] -->|link do onboarding| MAIL
   O([onboarding.html]) -->|abrir e salvar| W22[22 Receber onboarding]
@@ -93,7 +98,8 @@ flowchart LR
 
 | Origem | Destino | O que passa |
 |---|---|---|
-| `contratar.html` | 20 (`/cadastro`) | O lead (etapa 1) e o aceite (`_evento`). Desde a DEC-101 (#70), não há mais a checagem pública do e-mail: pedido com `acao` é recusado; o e-mail repetido é tratado no próprio cadastro. Precisa do cabeçalho `x-rxsync-origem`, do campo-armadilha vazio e de pelo menos 15 s de preenchimento no aceite. |
+| `contratar.html` | 20 (`/cadastro`) | O lead (etapa 1) e o aceite (`_evento`). Desde a DEC-101 (#70), não há mais a checagem pública do e-mail: pedido com `acao` é recusado, menos as duas do cadastro progressivo (DEC-280); o e-mail repetido é tratado no próprio cadastro. Precisa do cabeçalho `x-rxsync-origem`, do campo-armadilha vazio e de pelo menos 15 s de preenchimento no aceite. |
+| Criar a conta (a página do CP-3) | 20 (`/cadastro`), `conta_pedir` e `conta_confirmar` | DEC-280 (`sql/136`, `rx_conta`): `conta_pedir` com `{nome, email, whatsapp, aceite, versao_termos, versao_politica, aceite_whatsapp, utm_*, origem}` grava o lead como a etapa 1 ("Lead sem aceite"; o e-mail ao Jean e a fila da Maria iguais) e manda o código de 6 dígitos (15 minutos) só ao e-mail digitado; o WhatsApp que já teve teste recebe "Não deu para começar um teste novo com este WhatsApp." (conferido antes do e-mail, igual para qualquer e-mail, e a recusa conta nos limites); o e-mail que já tem conta recebe a mesma resposta na página e um e-mail que diz isso. `conta_confirmar` com `{email, codigo, lembrar}` cria a conta e devolve a sessão do painel. Saem o comprovante, o "Cadastro concluído" ao Jean e o aviso interno (sem dado pessoal). O código só vai no e-mail (`conta_codigos` guarda o bcrypt), e o 20 não guarda as execuções com erro. |
 | 20 | `cadastro` | A linha é achada pelo e-mail (o `cliente_id` do navegador só vale se o e-mail bater). Linha nova recebe `CLI-` + o próximo número, escolhido no banco com trava (`rx_cadastro_novo`, `sql/045`, #72): dois cadastros ao mesmo tempo recebem códigos diferentes e o INSERT nunca sobrescreve; o nó "Código da clínica" leva o código gravado para a resposta e os e-mails. Plano e preço saem do servidor (`Essencial` 299 / `Gestao` 599 por mês; anual em 12x ou à vista; a Implantação completa de 999 é opcional, nos dois planos e nas duas modalidades, DEC-182). Campos sensíveis nunca vêm do navegador; linha que já passou da fase inicial não é alterada. |
 | 20 | Resend e 02 | Comprovante da contratação ou do teste e aviso em Vendas (com alerta de CPF/CNPJ que já testou ou documento inválido). |
 | 20 | Resend (ao Jean) | Desde a DEC-254: o cadastro novo (o lead da etapa 1, da primeira vez, e o aceite de quem está na fase inicial) manda um e-mail ao endereço dos alertas da Central (`central_acesso`), com o nome, o telefone, o código e o passo. Desde a DEC-261, também o e-mail, o que a pessoa pediu (o plano e o ciclo), a origem (a campanha), a caixa do WhatsApp e o link da Central: o lead em `central/#leads/c-<código>` (desde o `sql/124`) e, no aceite, a ficha em `central/#clientes/<código>`. Desde a DEC-267, o e-mail do lead respeita o teto de 30 por dia (`rx_lead_email_cota`), com um resumo no primeiro que passa; o do aceite sempre sai. Só este e-mail interno leva dado pessoal. |
@@ -196,9 +202,10 @@ flowchart LR
 flowchart LR
   PAI([painel/]) -->|entrar, senha, retomar, sair| W29[29 /painel-entrada]
   W29 --> PO{Porteiro}
-  PO -->|entrar, senha_pedir| PR[rx_painel_preparar]
+  PO -->|entrar, senha_pedir, entrar_email| PR[rx_painel_preparar]
   PR -->|código| RE[Resend: código no e-mail do banco] --> EN[rx_painel_envio]
   PO -->|entrar_codigo, senha_nova, retomar, lembranca_usada, sair,<br/>termos_estado, termos_aceitar, equipe_*,<br/>conta_exclusao_*, dados_exportar| RP[rx_painel]
+  PO -->|conta_minimo| MI[rx_conta_minimo]
   EX([conta-excluir.html]) -->|conta_exclusao_ver, conta_exclusao_confirmar| W29
   RP -->|exclusão confirmada| TG2[02 Avisos: Clientes]
   RP -->|aviso| RE2[Resend: novo acesso, senha, aparelho bloqueado]
@@ -209,8 +216,9 @@ flowchart LR
 
 | Origem | Destino | O que passa |
 |---|---|---|
-| Painel | 29 (`/painel-entrada`) | `{acao, dados}` com `x-rxsync-origem` e, para sair, a sessão em `x-rxsync-painel`. Lista fechada de 26 ações (desde o `sql/060`, `assistente_estado`, `assistente_pausar`, `assistente_retomar` e `acessos_recentes`; desde o `sql/081`, `tour_ler` e `tour_marcar`; desde o `sql/082`, `push_chave`, `push_inscrever`, `push_sair` e `push_resumo`; desde o `sql/050`, DEC-113, `termos_estado` e `termos_aceitar`, com a sessão; desde o `sql/051`, `equipe_listar`, `equipe_convidar`, `equipe_remover`, `conta_exclusao_pedir` e `dados_exportar`, com a sessão do dono, e `conta_exclusao_ver` e `conta_exclusao_confirmar`, pelo link do e-mail). O Porteiro tira de `dados` as chaves que começam com "_" e põe o navegador inteiro (`_ua`) no `senha_nova`, no `termos_aceitar` e no `conta_exclusao_confirmar`. |
-| 29 | `rx_painel_preparar` | Confere e-mail e senha, os limites e devolve o desafio e o e-mail do código, montado no banco. |
+| Painel | 29 (`/painel-entrada`) | `{acao, dados}` com `x-rxsync-origem` e, para sair, a sessão em `x-rxsync-painel`. Lista fechada de 28 ações (desde o `sql/136`, DEC-280, `entrar_email` e `conta_minimo`; desde o `sql/060`, `assistente_estado`, `assistente_pausar`, `assistente_retomar` e `acessos_recentes`; desde o `sql/081`, `tour_ler` e `tour_marcar`; desde o `sql/082`, `push_chave`, `push_inscrever`, `push_sair` e `push_resumo`; desde o `sql/050`, DEC-113, `termos_estado` e `termos_aceitar`, com a sessão; desde o `sql/051`, `equipe_listar`, `equipe_convidar`, `equipe_remover`, `conta_exclusao_pedir` e `dados_exportar`, com a sessão do dono, e `conta_exclusao_ver` e `conta_exclusao_confirmar`, pelo link do e-mail). O Porteiro tira de `dados` as chaves que começam com "_" e põe o navegador inteiro (`_ua`) no `senha_nova`, no `termos_aceitar` e no `conta_exclusao_confirmar`. |
+| 29 | `rx_painel_preparar` | Confere e-mail e senha, os limites e devolve o desafio e o e-mail do código, montado no banco. Desde o `sql/136` (DEC-280), `entrar_email`: só o e-mail e o código, sem senha (a conta nova nasce sem senha); o e-mail sem painel recebe a mesma resposta e conta como tentativa errada; o "Juntar resposta" deixa a resposta do `entrar_email` sempre com as mesmas chaves (`ok`, `desafio`, `mensagem`). |
+| 29 | `rx_conta_minimo` (`sql/136`) | `conta_minimo` (DEC-280), pela `rx_painel` e na lista do dono da `rx_painel_acao_nivel`: o mínimo do cadastro progressivo, só o dono, pela sessão, antes do go-live e só na conta que nasceu pelo `conta_confirmar` (o aceite com o contexto `cadastro_conta`); devolve `{ok, proximo: 'conectar'}`. |
 | 29 | Resend | O código e os avisos vão só para `$json.r.email_codigo.para` e `$json.r.email_aviso.para` (o e-mail que está no banco; o `verificar.mjs` confere). Se o código não saiu, `rx_painel_envio` o cancela. |
 | 29 | `rx_painel` | Código, senha nova (com os Termos vigentes, `rx_termos_vigente`, `sql/050`), aparelho lembrado, sair e os Termos novos para quem já é cliente (`termos_estado`, `termos_aceitar`, DEC-113). A primeira senha do dono troca o `token_autoedicao` (a chave interna da clínica) e manda "criou a senha" à Central (Avisos, categoria Painel); a da pessoa da equipe não troca o token. Desde o `sql/051`: a equipe (DEC-115), o pedido e a confirmação da exclusão da conta (DEC-114; o aviso vai na categoria Clientes, pelo campo `categoria` da resposta) e "Baixar meus dados". Ver [painel.md](painel.md). |
 | 29 | `rx_painel_tour` (`sql/081`) | O tour do painel por pessoa (`tour_ler`, `tour_marcar`), pela mesma sessão; o "Executar ação" escolhe a função pelo nome da ação (DEC-178) |
@@ -313,4 +321,5 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-257](../decisoes.md#dec-257) · A vigia de 5 em 5 minutos, o alerta com 10 minutos fora e o aparelho desfeito pelo WhatsApp (401 ou 403) avisado na hora, à clínica e ao Jean, na faixa do painel e na Central
 - [DEC-254](../decisoes.md#dec-254) · O "Lead sem aceite" sem data nem IP de aceite; o cadastro novo por e-mail ao Jean
 - [DEC-267](../decisoes.md#dec-267) · O e-mail do lead ao Jean com o link do lead na Central e o teto de 30 por dia, com um resumo
+- [DEC-280](../decisoes.md#dec-280) · O cadastro progressivo no servidor (`sql/136`): criar a conta pelo código do e-mail, sem senha e sem plano; um teste por WhatsApp; o mínimo no lugar do onboarding; entrar só com o e-mail e o código
 - [DEC-279](../decisoes.md#dec-279) · Os avisos das clínicas à Maria (`sql/135`): a implantação parada, o fim do teste, o WhatsApp que cai e volta, o go-live e o cancelamento confirmado pelo painel, desligados

@@ -1,0 +1,38 @@
+{
+  "_sobre": "Workflow 20, criar a conta (DEC-280, a regra de um teste por WhatsApp): o WhatsApp já usado num teste (CLI-CT-T, mesmo DDD e os 8 últimos dígitos) não começa outro. Nenhum código sai e nenhum lead novo é gravado; a recusa fica gravada sem código, para contar nos limites (revisão do CP-2). (antes: psql -f scripts/cenarios/20_conta_dados.sql)",
+  "inicio": "Webhook",
+  "seguir": true,
+  "itens": [
+    {
+      "body": {
+        "acao": "conta_pedir",
+        "dados": {
+          "nome": "Fábio Inventado",
+          "email": "fabio@clinica-inventada.test",
+          "whatsapp": "(41) 9 9999-0404",
+          "aceite": true,
+          "versao_termos": "2026-12-v11",
+          "versao_politica": "v29"
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-forwarded-for": "200.100.50.25",
+        "user-agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) Safari/604.1"
+      }
+    }
+  ],
+  "_espera": [
+    "\"whatsapp_repetido\":true",
+    "\"campo\":\"whatsapp\"",
+    "Não deu para começar um teste novo com este WhatsApp.",
+    "[{\"cadastros\":\"5\",\"codigos\":\"1\",\"recusas\":\"1\"}]"
+  ],
+  "_nao_espera": [
+    "Mandar e-mail da conta",
+    "Notificar (e-mail da conta ao Jean)",
+    "Carla Inventada",
+    "CLI-CT-T"
+  ],
+  "_depois_sql": "SELECT (SELECT count(*) FROM cadastro) AS cadastros, (SELECT count(*) FROM conta_codigos WHERE fim = '') AS codigos, (SELECT count(*) FROM conta_codigos WHERE fim = 'whatsapp_repetido' AND codigo_hash = '') AS recusas"
+}

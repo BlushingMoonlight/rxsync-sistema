@@ -21,7 +21,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-280**),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-281**),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -316,6 +316,7 @@ correspondente.
 | [DEC-277](#dec-277) | O AF-25: "Integração e planilhas" vira um grupo com título dentro de Ajustes da agenda, sem a tela do meio; o Reservio, o link, a importação e as importações ficam a um toque a menos | vigente | — |
 | [DEC-278](#dec-278) | O webhook da pessoa que saiu da Maria (`pessoa.saiu`, workflow 46, `sql/134`): a chave pelo SHA-256, os campos exatos, o repetido ignorado e o 409; a pessoa achada pelo código, bloqueada pelo código e pelo código do telefone (HMAC com o segredo do banco), sem apagar o cadastro; nasce desligado | vigente | — |
 | [DEC-279](#dec-279) | Os avisos das clínicas clientes à Maria pela `maria_saida` (o PR 17, `sql/135`): a implantação parada, o fim do teste, o WhatsApp que cai e volta, o começo da operação, o cancelamento, a clínica parada e a mensalidade em atraso; sempre o responsável pela conta; um por ocorrência; nasce desligado | vigente | — |
+| [DEC-280](#dec-280) | O cadastro progressivo no servidor (o CP-2, `sql/136`): a conta nasce com o nome, o e-mail, o WhatsApp e o aceite, pelo código no e-mail, sem senha, "Em teste" e sem plano; um teste por WhatsApp; o faturamento passa ao pagar; o mínimo no lugar do onboarding; entrar só com o e-mail e o código | vigente | — |
 | [DEC-099](#dec-099) | Link de pagamento para a consulta marcada pela equipe, só quando ela pede | vigente | — |
 
 ## Códigos antigos
@@ -7400,3 +7401,79 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Origem:** o pedido do Jean de 05/12/2026, trazido pelo orquestrador (o item 4, o PR 17 do plano da Maria).
 - **Mapa:** [`site.md`](mapa/site.md), [`clientes.md`](mapa/clientes.md), [`financeiro.md`](mapa/financeiro.md),
   [`banco.md`](mapa/banco.md), [`funcionalidades.md`](mapa/funcionalidades.md).
+
+### DEC-280
+- **Contexto:** o CP-2 do plano do cadastro progressivo (`docs/planos/2026-12-05-cadastro-progressivo.md`, seção 4;
+  DEC-263, DEC-265 e DEC-270): o servidor da conta que nasce com 4 coisas, do código no e-mail e do mínimo, antes de a
+  página nova (o CP-3, no `rxsync`) existir. O contratar de hoje precisa continuar funcionando até o CP-3 sair.
+- **Decisão:**
+  - ações novas, ao lado das de hoje (nenhuma muda): no 20, `conta_pedir` e `conta_confirmar`, que vão à `rx_conta`
+    (`sql/136`); no 29, `entrar_email` (entrar só com o e-mail e o código) e `conta_minimo` (o mínimo, só o dono, pela
+    sessão). O contratar de hoje não manda `acao` e segue pelo caminho antigo; qualquer outra ação continua recusada;
+  - **criar a conta, passo 1 (`conta_pedir`):** o nome, o e-mail, o WhatsApp da clínica e o aceite único (os Termos, o
+    Anexo II e a Política). Grava o lead como a etapa 1 de hoje ("Lead sem aceite", a caixa do WhatsApp, a campanha e a
+    origem sem o que vem depois do `?`), com o mesmo e-mail ao Jean e a mesma fila da Maria, e manda o código de 6
+    dígitos só ao e-mail digitado. O código vale 15 minutos e só serve uma vez; o anterior vale até vencer; limites de 1
+    por minuto, 5 por hora e 10 por dia por e-mail e 10 por hora por IP. A tabela nova `conta_codigos` guarda só o
+    SHA-256 do e-mail e o bcrypt do código, com a prova do aceite, e cada linha sai 90 dias depois;
+  - **um teste por WhatsApp (Q-CP1-7, DEC-270):** o número (o DDD e os 8 últimos dígitos, a `rx_tel_chave`) que já
+    está num teste, numa clínica que já foi ao ar, num cadastro apagado ou num cliente recebe só "Não deu para começar
+    um teste novo com este WhatsApp.", sem dizer de quem é. A conferência vem antes da do e-mail e é igual para qualquer
+    e-mail (o que já é cliente também recebe a recusa), e a recusa fica gravada sem código, para contar nos limites por
+    e-mail e por IP;
+  - **o e-mail que já tem conta** recebe a mesma resposta na página (ninguém descobre pela tela se um e-mail é cliente),
+    e o e-mail que sai diz que ele já tem cadastro e mostra onde entrar, sem código. O caminho faz o mesmo bcrypt do
+    código (de enfeite) e, se o Resend falhar, dá a mesma mensagem do e-mail com código;
+  - **criar a conta, passo 2 (`conta_confirmar`):** com o código certo, a conta nasce "Em teste", modalidade teste,
+    sem plano e sem valores (o Gestão liberado pela `rx_recursos`, DEC-166), com o aceite gravado no cadastro (a versão,
+    a hora, o IP e o navegador) e em `aceites_documentos` (os Termos, o DPA e a Política, contexto `cadastro_conta`), o
+    dono do painel, a chave interna e a sessão já aberta (com o "Lembrar este aparelho", se pedido). Saem o comprovante
+    à clínica, o "Cadastro concluído" ao Jean e o aviso interno, sem dado pessoal. 5 códigos errados perdem o código; 10
+    errados do mesmo IP em 15 minutos bloqueiam o IP por 15 minutos;
+  - **sem senha (Q-CP1-1, DEC-270):** a conta nasce sem senha, e o `entrar_email` manda o código de entrar ao e-mail do
+    banco (o dono nasce pela `rx_painel_dono`, como no "criar a senha"); o e-mail sem painel recebe uma resposta com as
+    mesmas chaves (`ok`, `desafio` e `mensagem`, sem o `primeira`); o "Lembrar este aparelho" deixa de exigir senha, e
+    os textos que mandavam entrar "com o e-mail e a senha" ficam neutros; quem tem senha continua entrando como hoje;
+  - **o faturamento sai do aceite:** a conta nasce sem CPF ou CNPJ, razão social nem endereço de cobrança; eles entram no
+    pagar (o CP-4). O contratar de hoje continua pedindo, até o CP-3;
+  - **o mínimo (`conta_minimo`, só a conta que nasceu pelo `conta_confirmar`, marcada pelo aceite com o contexto
+    `cadastro_conta`, "Em teste" com o onboarding "Minimo" ou já "Em implantação"; a conta do contratar de hoje segue
+    pelo 21 e pelo 22):** o nome da clínica, o que atende, o endereço e os horários (por dia, no formato do
+    onboarding, ou em texto) gravam o que o 22 grava no fim do onboarding: o conteúdo, a grade, o número do WhatsApp (o
+    da conta), a instância e o token da conexão (a grade recomeça do que veio, e só o texto dos horários a deixa vazia);
+    a conta passa a "Em implantação", e o 23 faz o go-live quando o WhatsApp
+    conectar, como hoje. A conta nova nasce com o `onboarding_status` "Minimo", e o 21 não manda o formulário longo a
+    ela;
+  - o 20 deixa de guardar as execuções com erro (o código passa pelos nós).
+- **Por quê:** o caminho mais conservador: tudo o que é novo fica atrás de ações novas que a página de hoje não chama, e
+  a conta nova cai nos mesmos estados que o 21, o 22, o 23 e o 25 já conhecem, sem mexer neles; o lead continua
+  nascendo no primeiro passo, para a retomada, o e-mail ao Jean e a Maria valerem do mesmo jeito.
+- **Descartado:** criar a conta já no `conta_pedir` (sem o código, qualquer um criaria conta com o e-mail de outro);
+  dizer na tela que o e-mail já tem conta (contaria a qualquer um quem é cliente, #70); a senha na criação (DEC-270);
+  um status novo para a conta sem o mínimo (os workflows de hoje não o conheceriam).
+- **Questões abertas para o Jean** (o código seguiu a sugestão de cada uma, a mais conservadora; muda por PR se ele
+  decidir outra coisa):
+  - Q-CP2-1: a versão da Política aceita vem da página (o banco não guarda a versão vigente da Política, só a dos
+    Termos). Sugestão: fica assim, e uma chave da Política vigente entra junto com a próxima versão dela;
+  - Q-CP2-2: o aceite do DPA (o Anexo II) é gravado com a versão dos Termos, porque ele é parte deles. Sugestão: fica;
+  - Q-CP2-3: o mínimo não marca a aprovação do conteúdo da assistente (a do responsável técnico, cláusula 9.2 dos
+    Termos); o go-live segue a regra de hoje. Sugestão: a aprovação entra no CP-5, como um pedido do painel antes do
+    go-live;
+  - Q-CP2-4: a conta que chegar ao fim do teste sem plano (se o CP-4 ainda não tiver saído) é tratada como Essencial pela
+    `rx_plano`, como hoje com o plano vazio. Sugestão: o CP-4 sai antes de o CP-3 ir ao ar;
+  - Q-CP2-5: a pessoa da equipe convidada que ainda não criou a senha entra pelo convite, como hoje (não pelo
+    `entrar_email`). Sugestão: fica;
+  - Q-CP2-6: o WhatsApp é digitado sem conferência, então o número de um terceiro, digitado por engano ou de propósito,
+    pode bloquear o teste da clínica dona dele. Sugestão: contar só o número que conectou (o go-live) ou liberar o
+    número quando o cadastro anterior nunca conectou;
+  - Q-CP2-7: a conta com os dados apagados (`expurgo_em`) recebe o e-mail "já tem cadastro, entre no painel", mas o
+    painel dela está fechado. Sugestão: decidir junto com a DEC-121 (a clínica que volta recomeça limpa) e ajustar o
+    texto desse caso;
+  - Q-CP2-8: a Política precisa dizer que o IP fica 90 dias na `conta_codigos` e que o aceite guarda o IP e o
+    navegador. Sugestão: entra no CP-3, junto com a Política do cadastro parado.
+- **Situação:** vigente (as ações novas só são chamadas quando o CP-3 sair).
+- **Código antigo:** —
+- **Origem:** o plano do cadastro progressivo aprovado pelo Jean em 05/12/2026 (DEC-265) e as respostas das Q-CP1
+  (DEC-270), trazidos pelo orquestrador (o CP-2).
+- **Mapa:** [`clientes.md`](mapa/clientes.md), [`jornadas.md`](mapa/jornadas.md), [`banco.md`](mapa/banco.md),
+  [`funcionalidades.md`](mapa/funcionalidades.md).

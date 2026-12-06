@@ -1,0 +1,44 @@
+{
+  "_sobre": "Workflow 20, criar a conta (DEC-280, sql/136): o conta_pedir grava o lead como hoje (Lead sem aceite, o WhatsApp da clínica só com dígitos, a caixa do WhatsApp e a campanha), manda o código de 6 dígitos só para o e-mail digitado e o e-mail do cadastro novo ao Jean. A resposta à página traz o e-mail mascarado e nunca o código. (antes: psql -c \"UPDATE central_acesso SET usuario = 'jean@exemplo.test' WHERE id = 1\")",
+  "inicio": "Webhook",
+  "mostrar_corpo_http": true,
+  "itens": [
+    {
+      "body": {
+        "acao": "conta_pedir",
+        "dados": {
+          "nome": "Ana Inventada",
+          "email": "Ana@Clinica-Inventada.test",
+          "whatsapp": "(41) 99999-0101",
+          "aceite": true,
+          "versao_termos": "2026-12-v11",
+          "versao_politica": "v29",
+          "aceite_whatsapp": true,
+          "utm_source": "google",
+          "origem": "https://rxsync.com.br/contratar.html?gclid=abc123",
+          "_ua": "não pode passar"
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-forwarded-for": "200.100.50.25",
+        "user-agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) Safari/604.1"
+      }
+    }
+  ],
+  "seguir": true,
+  "_espera": [
+    "Código para criar a sua conta na RXSync",
+    "\"to\":[\"ana@clinica-inventada.test\"]",
+    "Mandamos um código de 6 dígitos para a•••@clinica-inventada.test",
+    "Cadastro novo: CLI-001",
+    "Pediu o código do e-mail para criar a conta",
+    "[{\"status\":\"Lead sem aceite\",\"telefone\":\"41999990101\",\"aceite_whatsapp\":\"SIM\",\"utm_source\":\"google\",\"_origem\":\"https://rxsync.com.br/contratar.html\",\"modalidade\":\"\",\"codigos\":\"1\",\"ua\":\"Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) Safari/604.1\"}]"
+  ],
+  "_nao_espera": [
+    "abc123",
+    "não pode passar",
+    "\"codigo_id\":1}"
+  ],
+  "_depois_sql": "SELECT status, telefone, aceite_whatsapp, utm_source, _origem, COALESCE(modalidade, '') AS modalidade, (SELECT count(*) FROM conta_codigos WHERE fim = '') AS codigos, (SELECT aceite->>'user_agent' FROM conta_codigos LIMIT 1) AS ua FROM cadastro WHERE cliente_id = 'CLI-001'"
+}

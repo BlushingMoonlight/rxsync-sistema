@@ -33,7 +33,7 @@
         192
       ],
       "parameters": {
-        "jsCode": "const b = $input.first().json.body || {};\nconst h = $input.first().json.headers || {};\n\n// Descarta chamadas que não vieram do site\nif (h['x-rxsync-origem'] !== 'rxsync-site-2026') {\n  throw new Error('Origem não autorizada');\n}\n\n// A checagem de e-mail (checar_email) saiu (#70, opção a do Jean): ela dizia a qualquer um se um e-mail já era cliente.\n// O e-mail repetido é tratado no próprio cadastro (\"Montar linha\" acha a linha pelo e-mail e não deixa sobrescrever\n// quem já avançou).\nif (b.acao) {\n  throw new Error('Ação não aceita');\n}\n\n// A armadilha invisível vale sempre: humano nenhum preenche esse campo\nif (b._armadilha) {\n  throw new Error('Armadilha preenchida');\n}\n\n// O tempo mínimo só vale no aceite. O lead é enviado logo após a etapa 1,\n// então ele não tem esse campo e seria barrado indevidamente.\nif (b._evento !== 'lead' && (b._tempo_preenchimento_s || 0) < 15) {\n  throw new Error('Preenchimento rápido demais');\n}\n\nconst ip = (h['x-forwarded-for'] || h['x-real-ip'] || '').split(',').pop().trim();\n\n// Data do aceite (DEC-105, #86): \"AAAA-MM-DD HH:MM:SS\" no horário de Brasília, como as outras datas do cadastro.\n// Os e-mails e o aviso interno mostram dd/mm/aaaa.\nconst partes = {};\nfor (const x of new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit', day: '2-digit',\n  hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' }).formatToParts(new Date())) partes[x.type] = x.value;\n\n// A data e o IP do aceite só existem no aceite de verdade (DEC-254): o lead da etapa 1 não aceitou os Termos, e o que o\n// navegador mandar com esses nomes nunca é gravado.\nconst saida = Object.assign({}, b);\ndelete saida.ip_aceite;\ndelete saida.data_aceite;\nif (b._evento !== 'lead') {\n  saida.ip_aceite = ip;\n  saida.data_aceite = `${partes.year}-${partes.month}-${partes.day} ${partes.hour}:${partes.minute}:${partes.second}`;\n}\nreturn [{ json: saida }];"
+        "jsCode": "const b = $input.first().json.body || {};\nconst h = $input.first().json.headers || {};\n\n// Descarta chamadas que não vieram do site\nif (h['x-rxsync-origem'] !== 'rxsync-site-2026') {\n  throw new Error('Origem não autorizada');\n}\n\n// A checagem de e-mail (checar_email) saiu (#70, opção a do Jean): ela dizia a qualquer um se um e-mail já era cliente.\n// O e-mail repetido é tratado no próprio cadastro (\"Montar linha\" acha a linha pelo e-mail e não deixa sobrescrever\n// quem já avançou).\n// DEC-280 (sql/136): o cadastro progressivo. Só as ações conta_pedir (criar a conta: o nome, o e-mail, o WhatsApp da\n// clínica e o aceite; manda o código) e conta_confirmar (o e-mail e o código: a conta nasce) passam, e vão para a\n// rx_conta; qualquer outra ação continua recusada. O contratar de hoje não manda \"acao\" e segue como antes.\nif (b.acao) {\n  const acao = String(b.acao);\n  if (!['conta_pedir', 'conta_confirmar'].includes(acao)) throw new Error('Ação não aceita');\n  if (b._armadilha) throw new Error('Armadilha preenchida');\n  const dados = (b.dados && typeof b.dados === 'object' && !Array.isArray(b.dados)) ? { ...b.dados } : {};\n  // Chave que começa com \"_\" só este nó põe (o navegador inteiro, para a prova do aceite); vinda da página, sai.\n  for (const k of Object.keys(dados)) if (k.startsWith('_')) delete dados[k];\n  if (JSON.stringify(dados).length > 3000) throw new Error('Pedido grande demais');\n  const ua = String(h['user-agent'] || '');\n  dados._ua = ua.slice(0, 300);\n  const ipConta = (h['x-forwarded-for'] || h['x-real-ip'] || '').split(',').pop().trim().slice(0, 45);\n  const APARELHOS = ['iPad', 'iPhone', 'Mac', 'Android', 'Windows', 'Linux'];\n  const dica = String(h['x-rxsync-aparelho'] || '');\n  const aparelho = APARELHOS.includes(dica) ? dica : /iPad/.test(ua) ? 'iPad' : /iPhone/.test(ua) ? 'iPhone' : /Android/.test(ua) ? 'Android'\n    : /Macintosh/.test(ua) ? 'Mac' : /Windows/.test(ua) ? 'Windows' : /Linux/.test(ua) ? 'Linux' : 'outro';\n  const navegador = /CriOS|Chrome\\//.test(ua) ? 'Chrome' : /FxiOS|Firefox\\//.test(ua) ? 'Firefox' : /EdgiOS|Edg\\//.test(ua) ? 'Edge' : /Safari\\//.test(ua) ? 'Safari' : 'navegador ?';\n  return [{ json: { _conta: true, acao, dados, ip: ipConta, nav: aparelho + ' · ' + navegador } }];\n}\n\n// A armadilha invisível vale sempre: humano nenhum preenche esse campo\nif (b._armadilha) {\n  throw new Error('Armadilha preenchida');\n}\n\n// O tempo mínimo só vale no aceite. O lead é enviado logo após a etapa 1,\n// então ele não tem esse campo e seria barrado indevidamente.\nif (b._evento !== 'lead' && (b._tempo_preenchimento_s || 0) < 15) {\n  throw new Error('Preenchimento rápido demais');\n}\n\nconst ip = (h['x-forwarded-for'] || h['x-real-ip'] || '').split(',').pop().trim();\n\n// Data do aceite (DEC-105, #86): \"AAAA-MM-DD HH:MM:SS\" no horário de Brasília, como as outras datas do cadastro.\n// Os e-mails e o aviso interno mostram dd/mm/aaaa.\nconst partes = {};\nfor (const x of new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit', day: '2-digit',\n  hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' }).formatToParts(new Date())) partes[x.type] = x.value;\n\n// A data e o IP do aceite só existem no aceite de verdade (DEC-254): o lead da etapa 1 não aceitou os Termos, e o que o\n// navegador mandar com esses nomes nunca é gravado.\nconst saida = Object.assign({}, b);\ndelete saida.ip_aceite;\ndelete saida.data_aceite;\nif (b._evento !== 'lead') {\n  saida.ip_aceite = ip;\n  saida.data_aceite = `${partes.year}-${partes.month}-${partes.day} ${partes.hour}:${partes.minute}:${partes.second}`;\n}\nreturn [{ json: saida }];"
       }
     },
     {
@@ -617,6 +617,337 @@
           "name": "Resend"
         }
       }
+    },
+    {
+      "id": "6bb51c21-8199-402d-af43-df60012a50f1",
+      "name": "É a conta nova?",
+      "notes": "DEC-280: as ações do cadastro progressivo (conta_pedir e conta_confirmar) vão para a rx_conta; o contratar de hoje segue pelo \"Ler cadastros\".",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        224,
+        800
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c1818dfe-780b-4301-99e3-8637f32442ba",
+              "leftValue": "={{ $json._conta === true }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      }
+    },
+    {
+      "id": "fc962031-25fc-4aa9-8e6c-512e79c1255a",
+      "name": "Executar conta",
+      "notes": "DEC-280 (sql/136): criar a conta (conta_pedir) e confirmar o código (conta_confirmar). O banco confere tudo e monta os e-mails; o código só vai no e-mail.",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        448,
+        800
+      ],
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      },
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- DEC-280 (sql/136): o cadastro progressivo. A função confere os campos, o aceite, a regra de um teste por WhatsApp e o\n-- código, grava o lead e a conta e devolve a resposta da página e os e-mails (o código só vai no e-mail, nunca na resposta).\nSELECT rx_conta($1::text, $2::jsonb, $3::text, $4::text) AS r;",
+        "options": {
+          "queryReplacement": "={{ [ $json.acao, JSON.stringify($json.dados), $json.ip, $json.nav ] }}"
+        }
+      }
+    },
+    {
+      "id": "5cfd2e9a-efc0-470f-bcc9-3bb1d13393df",
+      "name": "Tem e-mail da conta?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        672,
+        800
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "cf3b587a-5184-4e09-ab4f-aa3ab19481ab",
+              "leftValue": "={{ ($json.r && $json.r.email && $json.r.email.para) || '' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      }
+    },
+    {
+      "id": "6a9d841e-bcb3-4ea6-8b60-a956232c0cc6",
+      "name": "Mandar e-mail da conta",
+      "notes": "API HTTP do Resend, com a chave na credencial \"Resend\" (Header Auth). Só para o e-mail que o banco devolveu (o código, a conta criada ou \"este e-mail já tem cadastro\").",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        896,
+        704
+      ],
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "go96Vh6kalFyVktS",
+          "name": "Resend"
+        }
+      },
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.resend.com/emails",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ from: 'RXSync <contato@rxsync.com.br>', to: [$json.r.email.para], reply_to: 'contato@rxsync.com.br', subject: $json.r.email.assunto, html: $json.r.email.html }) }}",
+        "options": {
+          "timeout": 20000
+        }
+      }
+    },
+    {
+      "id": "5034ce7f-dc34-4043-ae6d-ffb9d4c25a07",
+      "name": "Registrar envio da conta",
+      "notes": "O e-mail do código não saiu: o código é cancelado e a página recebe uma mensagem (rx_conta_envio).",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        1120,
+        704
+      ],
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      },
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- O código só vale se o e-mail saiu (sql/136).\nSELECT rx_conta_envio(NULLIF($1::text, '')::bigint, $2::boolean) AS r;",
+        "options": {
+          "queryReplacement": "={{ [ String(($('Executar conta').first().json.r || {}).codigo_id || ''), !$json.error ] }}"
+        }
+      }
+    },
+    {
+      "id": "6ac11422-e413-4a08-8d6b-5c5533173e69",
+      "name": "Juntar resposta da conta",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1344,
+        800
+      ],
+      "parameters": {
+        "jsCode": "// Uma resposta só para a página (o código nunca passa por aqui), o e-mail ao Jean e o aviso interno (sem dado pessoal).\n// Se o banco não respondeu, a página recebe uma mensagem simples e sai o aviso interno.\nconst pega = n => { try { const j = $(n).first().json; return j.error ? { erro: true } : (j.r || null); } catch (e) { return null; } };\nconst ex = pega('Executar conta');\nif (!ex || ex.erro || !ex.resposta) {\n  return [{ json: { resposta: { ok: false, mensagem: 'O cadastro não respondeu. Tente de novo em instantes.' },\n    aviso: '⚠️ Cadastro: o banco não respondeu (ação \"' + $('Preparar').first().json.acao + '\").' } }];\n}\nconst envio = pega('Registrar envio da conta');\nconst resposta = (envio && envio.resposta) ? envio.resposta : ex.resposta;\nreturn [{ json: { resposta, email_jean: ex.email_jean || null, aviso: String(ex.aviso || '') } }];"
+      }
+    },
+    {
+      "id": "257b36b7-2c35-4256-8291-abe6c306b4e5",
+      "name": "Responder (conta)",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        1568,
+        704
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json.resposta) }}",
+        "options": {
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Cache-Control",
+                "value": "no-store"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "e9eb57d3-914f-48f1-b212-60e8234af6f2",
+      "name": "Tem e-mail ao Jean (conta)?",
+      "notes": "DEC-254 e DEC-261: o lead novo (pela cota do dia, DEC-267) e a conta criada (sempre) vão ao Jean por e-mail.",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1568,
+        896
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "84d4fbb1-c395-4d22-b92c-5ef08d90756f",
+              "leftValue": "={{ ($json.email_jean && $json.email_jean.para) || '' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      }
+    },
+    {
+      "id": "975a0fbe-898a-4d6e-823f-627a2d5b31e3",
+      "name": "Notificar (e-mail da conta ao Jean)",
+      "notes": "API HTTP do Resend, com a chave na credencial \"Resend\" (Header Auth). Só ao e-mail do Jean, que o banco devolveu (DEC-254).",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1792,
+        896
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000,
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "go96Vh6kalFyVktS",
+          "name": "Resend"
+        }
+      },
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.resend.com/emails",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ from: 'RXSync <contato@rxsync.com.br>', to: [$json.email_jean.para], subject: $json.email_jean.assunto, html: $json.email_jean.html }) }}",
+        "options": {
+          "timeout": 15000
+        }
+      }
+    },
+    {
+      "id": "9255cd4c-9b6d-4ab5-b63f-1ab1d6734e09",
+      "name": "Tem aviso da conta?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1568,
+        1088
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "7f288838-c7e3-41c2-8701-33730336a09d",
+              "leftValue": "={{ $json.aviso }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      }
+    },
+    {
+      "id": "9fbbc626-8b40-4ad8-991b-3d1bcac88dac",
+      "name": "Notificar (conta nova)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1792,
+        1088
+      ],
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "7RJK1QI2PSCAwlSg",
+          "name": "Evolution API"
+        }
+      },
+      "parameters": {
+        "method": "POST",
+        "url": "https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io/webhook/notificar",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "categoria",
+              "value": "={{ $json.aviso.startsWith('⚠️') ? 'alertas' : 'vendas' }}"
+            },
+            {
+              "name": "texto",
+              "value": "={{ $json.aviso }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 15000
+        }
+      }
     }
   ],
   "connections": {
@@ -635,7 +966,7 @@
       "main": [
         [
           {
-            "node": "Ler cadastros",
+            "node": "É a conta nova?",
             "type": "main",
             "index": 0
           }
@@ -889,6 +1220,120 @@
           }
         ]
       ]
+    },
+    "É a conta nova?": {
+      "main": [
+        [
+          {
+            "node": "Executar conta",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Ler cadastros",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Executar conta": {
+      "main": [
+        [
+          {
+            "node": "Tem e-mail da conta?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tem e-mail da conta?": {
+      "main": [
+        [
+          {
+            "node": "Mandar e-mail da conta",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Juntar resposta da conta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mandar e-mail da conta": {
+      "main": [
+        [
+          {
+            "node": "Registrar envio da conta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Registrar envio da conta": {
+      "main": [
+        [
+          {
+            "node": "Juntar resposta da conta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Juntar resposta da conta": {
+      "main": [
+        [
+          {
+            "node": "Responder (conta)",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Tem e-mail ao Jean (conta)?",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Tem aviso da conta?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tem e-mail ao Jean (conta)?": {
+      "main": [
+        [
+          {
+            "node": "Notificar (e-mail da conta ao Jean)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Tem aviso da conta?": {
+      "main": [
+        [
+          {
+            "node": "Notificar (conta nova)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
     }
   },
   "settings": {
@@ -898,6 +1343,8 @@
     "errorWorkflow": "lOXNywTs0XXrWmuu",
     "callerPolicy": "workflowsFromSameOwner",
     "availableInMCP": true,
-    "saveDataSuccessExecution": "none"
+    "saveDataSuccessExecution": "none",
+    "saveDataErrorExecution": "none",
+    "saveManualExecutions": false
   }
 }

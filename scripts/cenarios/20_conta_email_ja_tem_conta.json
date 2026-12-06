@@ -1,0 +1,39 @@
+{
+  "_sobre": "Workflow 20, criar a conta (DEC-280): o e-mail de quem já tem conta (CLI-CT-A) recebe a mesma resposta genérica na página (ela não conta se o e-mail é cliente), e o e-mail que sai é o \"já tem cadastro\", com o caminho para entrar; nenhum código nem lead novo. (antes: psql -f scripts/cenarios/20_conta_dados.sql)",
+  "inicio": "Webhook",
+  "seguir": true,
+  "mostrar_corpo_http": true,
+  "itens": [
+    {
+      "body": {
+        "acao": "conta_pedir",
+        "dados": {
+          "nome": "Fábio Inventado",
+          "email": "ativo@clinica-conta.test",
+          "whatsapp": "41999990707",
+          "aceite": true,
+          "versao_termos": "2026-12-v11",
+          "versao_politica": "v29"
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-forwarded-for": "200.100.50.25",
+        "user-agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) Safari/604.1"
+      }
+    }
+  ],
+  "_espera": [
+    "Mandamos um código de 6 dígitos para a•••@clinica-conta.test",
+    "Este e-mail já tem cadastro na RXSync",
+    "\"to\":[\"ativo@clinica-conta.test\"]",
+    "[{\"cadastros\":\"5\",\"fim\":\"ja_tem_conta\"}]"
+  ],
+  "_nao_espera": [
+    "Seu código:",
+    "Cadastro novo:",
+    "CLI-CT-A",
+    "Davi Inventado"
+  ],
+  "_depois_sql": "SELECT (SELECT count(*) FROM cadastro) AS cadastros, (SELECT string_agg(fim, ',') FROM conta_codigos WHERE cliente_id = 'CLI-CT-A') AS fim"
+}

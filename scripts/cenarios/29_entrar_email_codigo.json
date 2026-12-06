@@ -1,0 +1,39 @@
+{
+  "_sobre": "Workflow 29, entrar só com o e-mail e o código (DEC-270, DEC-280, sql/136): o dono da conta nova, que não tem senha, recebe o código de entrar no e-mail que está no banco; a resposta traz o desafio, nunca o código, e tem as mesmas chaves da do e-mail sem painel (29_entrar_email_sem_painel), sem \"primeira\". (antes: psql -f scripts/cenarios/20_conta_dados.sql)",
+  "inicio": "Webhook",
+  "itens": [
+    {
+      "body": {
+        "acao": "entrar_email",
+        "dados": {
+          "email": "Minimo@Clinica-Conta.test"
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "user-agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 Safari/605.1.15",
+        "x-rxsync-aparelho": "iPad",
+        "x-real-ip": "10.0.0.9"
+      }
+    }
+  ],
+  "simular": {
+    "Mandar código por e-mail": [
+      {
+        "id": "email-simulado"
+      }
+    ]
+  },
+  "_espera": [
+    "Resposta: {\"ok\":true,\"desafio\":\"",
+    "\",\"mensagem\":\"Se o e-mail for de uma clínica com painel, o código chega em instantes. Ele vale 10 minutos.\"}",
+    "Mandar código por e-mail",
+    "[{\"codigos\":\"1\"}]"
+  ],
+  "_nao_espera": [
+    "Ação inválida",
+    "\"codigo\"",
+    "\"primeira\""
+  ],
+  "_depois_sql": "SELECT count(*) AS codigos FROM painel_desafios d JOIN painel_usuarios u ON u.id = d.usuario_id WHERE u.cliente_id = 'CLI-CT-M' AND d.finalidade = 'entrar'"
+}
