@@ -141,6 +141,12 @@ padrão de nomes da #265 (DEC-239).
 | O que a RXSync grava quando alguém envia pelo chat da Maria | — | — | — | **pedido do chat** (em Leads, "Chat do site") | "Pedido do chat" | `chat_pedidos`, `CHAT-NNN`, `sql/125`; DEC-266 |
 | O Chatwoot do site, só até o passo 16 | — | — | — | — | **chat da equipe** ("Abrir o chat da equipe") | `?suporte=1`; DEC-266 |
 | O paciente que pediu para não receber o que a clínica inicia (retorno, convite para voltar, convite do Google) | **Não contatar** (filtro e etiqueta; botões "Marcar como não contatar" e "Voltar a contatar", DEC-273) | — (antes da DEC-273, os botões "Não quer receber avisos" e "Voltar a enviar avisos") | — | — | — | `paciente_nao_contatar`, `pacientes.nao_contatar_em` |
+| Criar a conta nova pelo site (o D1) | — | — | **Criar a conta** (o botão do `contratar.html`; a página "Comece os 7 dias grátis") | — | "Código para criar a sua conta na RXSync" | 20 `conta_pedir` e `conta_confirmar`, `sql/136`; DEC-285 |
+| O mínimo da conta nova, no primeiro acesso (o D3) | **Sobre a clínica** (botão "Continuar"; depois, os campos vivem em Assistente e em Agenda › Ajustes da agenda) | — | — | — | — | 29 `conta_minimo`, `sql/136`; DEC-285 |
+| Conectar o WhatsApp no primeiro acesso (o D4) | **Conectar o WhatsApp** (depois, Conta › WhatsApp da clínica) | — | "Conectar o WhatsApp" (o `conectar.html`, só do cadastro antigo) | — | — | 23 `qr` e `status`; o passo vem do `primeiro_acesso` do 29, `sql/138`; DEC-285 |
+| Copiar o código de 8 letras e números do D4 | **Copiar o código** | — | — | — | — | — (só na tela); DEC-285 |
+| Pedir outro código quando o WhatsApp não conectou | **Pedir um código novo** | — | — | — | — | 23 `qr`; DEC-285 |
+| Falar com uma pessoa da RXSync no D4 | **Preciso de ajuda** (abre um e-mail ao contato@rxsync.com.br) | — | — | — | — | — (Q-CP3-2); DEC-285 |
 
 ## 3. Caminhos que o servidor cita
 
@@ -978,6 +984,7 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-239](../decisoes.md#dec-239) · O padrão de nomes da #265: as linhas novas do dicionário (Central, clínica × cliente, aviso de evento, resumo do paciente e da agenda) e as exceções escritas; as renomeações depois da Fase 4
 - [DEC-243](../decisoes.md#dec-243) · O código do WhatsApp que não vem: a tela espera uns 45 segundos, avisa a RXSync e diz à clínica o que fazer
 - [DEC-283](../decisoes.md#dec-283) · Conta › Plano e pagamento › "Escolher o plano" (o D6 do cadastro progressivo): a conta em teste sem plano escolhe o plano e passa os dados de quem paga; a cobrança pelo 30, como no "pagar o teste"
+- [DEC-285](../decisoes.md#dec-285) · O primeiro acesso da conta nova (o D3 "Sobre a clínica" e o D4 "Conectar o WhatsApp", só o dono, sem o menu, pelo `primeiro_acesso` do termos_estado, `sql/138`), a entrada só com o código no e-mail e os nomes novos do dicionário
 
 ## 13. Depois dos testes do Jean de 31/10/2026 (#225)
 

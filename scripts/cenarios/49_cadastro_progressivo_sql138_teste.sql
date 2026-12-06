@@ -1,0 +1,66 @@
+-- Teste do sql/138 (o contratar novo e o painel no primeiro acesso, DEC-285). Num banco LOCAL com instalacao/,
+-- sql/historico/ e sql/ aplicados (o banco-modelo dos cenários serve). Tudo roda numa transação desfeita no fim; os dados
+-- são inventados.
+-- Confere: a versão da Política gravada no código (a aceita fica, a outra vira a vigente); o passo do primeiro acesso
+-- (clinica, whatsapp ou vazio) só para a conta que nasceu pelo código no e-mail e ainda sem go-live; e que o
+-- termos_estado leva o passo sem mudar o resto (a conta do cadastro antigo e a equipe ficam iguais).
+-- Uso: psql -v ON_ERROR_STOP=1 -d <banco de teste> -f scripts/cenarios/49_cadastro_progressivo_sql138_teste.sql
+BEGIN;
+SET client_min_messages = notice;
+CREATE FUNCTION pg_temp.ok(p boolean, p_msg text) RETURNS void LANGUAGE plpgsql AS $$
+BEGIN IF NOT COALESCE(p, false) THEN RAISE EXCEPTION 'ERRO: %', p_msg; END IF; RAISE NOTICE 'ok: %', p_msg; END $$;
+CREATE FUNCTION pg_temp.pedir(p_email text, p_tel text, p_politica text) RETURNS jsonb LANGUAGE sql AS $$
+  SELECT rx_conta('conta_pedir', jsonb_build_object('nome', 'Pessoa Inventada', 'email', p_email, 'whatsapp', p_tel, 'aceite', true,
+    'versao_termos', '2026-12-v11', 'versao_politica', p_politica), '9.9.8.' || right(p_tel, 1), 'iPhone · Safari');
+$$;
+CREATE FUNCTION pg_temp.politica(p_email text) RETURNS text LANGUAGE sql AS $$
+  SELECT aceite->>'versao_politica' FROM conta_codigos WHERE email_hash = rx_central_sha(p_email) ORDER BY id DESC LIMIT 1;
+$$;
+CREATE FUNCTION pg_temp.sessao(p_cliente text, p_papel text, p_token text) RETURNS void LANGUAGE sql AS $$
+  INSERT INTO painel_usuarios (cliente_id, email, papel) VALUES (p_cliente, lower(p_cliente) || '-' || p_papel || '@clinica-t138.test', p_papel);
+  INSERT INTO painel_sessoes (token_hash, usuario_id, cliente_id, expira_em, como)
+    SELECT rx_central_sha(p_token), id, cliente_id, now() + interval '8 hours', 'codigo' FROM painel_usuarios
+     WHERE cliente_id = p_cliente AND papel = p_papel;
+$$;
+CREATE FUNCTION pg_temp.estado(p_token text) RETURNS jsonb LANGUAGE sql AS $$
+  SELECT rx_painel('termos_estado', p_token, '{}', '9.9.8.9', 'iPad · Safari')->'resposta';
+$$;
+
+-- 1) A versão da Política.
+SELECT pg_temp.ok(rx_politica_vigente()->>'versao' = '2026-12-v30', 'a Política vigente é a v30');
+SELECT pg_temp.pedir('p30@clinica-t138.test', '41999993101', '2026-12-v30');
+SELECT pg_temp.pedir('p29@clinica-t138.test', '41999993102', '2026-12-v29');
+SELECT pg_temp.pedir('pxx@clinica-t138.test', '41999993103', 'v-qualquer');
+SELECT pg_temp.pedir('pvz@clinica-t138.test', '41999993104', '');
+SELECT pg_temp.ok(pg_temp.politica('p30@clinica-t138.test') = '2026-12-v30' AND pg_temp.politica('p29@clinica-t138.test') = '2026-12-v29',
+  'a versão aceita que a página mandou fica gravada');
+SELECT pg_temp.ok(pg_temp.politica('pxx@clinica-t138.test') = '2026-12-v30' AND pg_temp.politica('pvz@clinica-t138.test') = '2026-12-v30',
+  'a versão desconhecida ou vazia vira a vigente');
+
+-- 2) O primeiro acesso. N (conta nova, antes do mínimo), W (conta nova, depois do mínimo), L (conta nova no ar),
+-- A (cadastro antigo em implantação, no conectar), T (cadastro antigo em teste).
+INSERT INTO cadastro (cliente_id, email, status, ativo, modalidade, plano, token_autoedicao, data_golive, onboarding_status, data_aceite, versao_termos)
+VALUES ('CLI-T138P-N', 'n@clinica-t138.test', 'Em teste', 'NAO', 'teste', '', 'T138PNabcdefghijkmnopqrstu', '', 'Minimo', '2026-12-06 09:00:00', '2026-12-v11'),
+       ('CLI-T138P-W', 'w@clinica-t138.test', 'Em implantação', 'NAO', 'teste', '', 'T138PWabcdefghijkmnopqrstu', '', 'Concluido', '2026-12-06 09:00:00', '2026-12-v11'),
+       ('CLI-T138P-L', 'l@clinica-t138.test', 'Ativo', 'SIM', 'teste', '', 'T138PLabcdefghijkmnopqrstu', '2026-12-06 10:00:00', 'Concluido', '2026-12-06 09:00:00', '2026-12-v11'),
+       ('CLI-T138P-A', 'a@clinica-t138.test', 'Em implantação', 'NAO', 'contratado', 'Essencial', 'T138PAabcdefghijkmnopqrstu', '', 'Concluido', '2026-11-20 09:00:00', '2026-12-v11'),
+       ('CLI-T138P-T', 't@clinica-t138.test', 'Em teste', 'NAO', 'teste', 'Gestao', 'T138PTabcdefghijkmnopqrstu', '', 'Enviado', '2026-11-20 09:00:00', '2026-12-v11');
+INSERT INTO aceites_documentos (cliente_id, documento, versao, contexto, ip, user_agent, aceito_em)
+SELECT x, 'termos', '2026-12-v11', 'cadastro_conta', '9.9.8.7', 'teste', now() FROM unnest(ARRAY['CLI-T138P-N', 'CLI-T138P-W', 'CLI-T138P-L']) x;
+SELECT pg_temp.ok(rx_painel_primeiro('CLI-T138P-N') = 'clinica', 'a conta nova antes do mínimo vai a "Sobre a clínica"');
+SELECT pg_temp.ok(rx_painel_primeiro('CLI-T138P-W') = 'whatsapp', 'a conta nova depois do mínimo vai a "Conectar o WhatsApp"');
+SELECT pg_temp.ok(rx_painel_primeiro('CLI-T138P-L') = '', 'a conta nova no ar vê o painel de sempre');
+SELECT pg_temp.ok(rx_painel_primeiro('CLI-T138P-A') = '' AND rx_painel_primeiro('CLI-T138P-T') = '', 'o cadastro antigo não passa pelo primeiro acesso');
+SELECT pg_temp.ok(rx_painel_primeiro('CLI-NAO-EXISTE') = '' AND rx_painel_primeiro(NULL) = '', 'cliente que não existe: vazio');
+
+-- 3) O termos_estado leva o passo; o resto fica igual.
+SELECT pg_temp.sessao('CLI-T138P-' || x, 'dono', repeat(t, 32)) FROM (VALUES ('N', 'a1'), ('W', 'b1'), ('A', 'c1')) v(x, t);
+SELECT pg_temp.sessao('CLI-T138P-N', 'equipe', repeat('e1', 32));
+SELECT pg_temp.ok(pg_temp.estado(repeat('a1', 32))->>'primeiro_acesso' = 'clinica' AND (pg_temp.estado(repeat('a1', 32))->>'ok')::boolean
+  AND pg_temp.estado(repeat('a1', 32))->>'papel' = 'dono' AND NOT (pg_temp.estado(repeat('a1', 32))->>'pendente')::boolean,
+  'o dono da conta nova recebe o passo "clinica", sem Termos pendentes');
+SELECT pg_temp.ok(pg_temp.estado(repeat('b1', 32))->>'primeiro_acesso' = 'whatsapp', 'depois do mínimo, o passo "whatsapp"');
+SELECT pg_temp.ok(pg_temp.estado(repeat('c1', 32))->>'primeiro_acesso' = '', 'o dono do cadastro antigo recebe o passo vazio');
+SELECT pg_temp.ok(NOT (pg_temp.estado(repeat('e1', 32)) ? 'primeiro_acesso') AND pg_temp.estado(repeat('e1', 32))->>'papel' = 'equipe',
+  'a equipe recebe a resposta de antes, sem o passo');
+ROLLBACK;

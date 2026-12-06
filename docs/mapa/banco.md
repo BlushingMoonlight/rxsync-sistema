@@ -621,6 +621,14 @@ Cada ponto leva o rótulo dele: [anotação], [risco aceito, DEC-NNN] ou [pendê
   `rx_central_ia_prompt` (a partir do 133, os lugares do painel com o "Escolher o plano", gerados pelo
   `scripts/ia_listas.mjs`). Quem for mexer nelas parte do 137.
 
+### O contratar e o primeiro acesso (sql/138, DEC-285)
+
+- Novas: a `rx_politica_vigente` (a versão da Política que o contratar manda e as aceitas, hoje a v29 e a v30) e a
+  `rx_painel_primeiro` (o passo do primeiro acesso: `clinica`, `whatsapp` ou vazio, só para a conta criada pelo
+  contratar e antes do go-live).
+- Refeitas: a `rx_conta_pedir` (a partir do 136, a Política pela `rx_politica_vigente`) e a `rx_painel_termos` (a
+  partir do 105, o `primeiro_acesso` em toda resposta do `termos_estado`). Quem for mexer nelas parte do 138.
+
 ### Os avisos das clínicas à Maria (sql/135, DEC-279)
 
 - Novos: a coluna `maria_saida.ocorrencia` e o índice único `maria_saida_tipo_ref_oc_ux` (tipo, código e ocorrência; saiu
@@ -725,3 +733,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-279](../decisoes.md#dec-279) · `sql/135`: a coluna `ocorrencia` da `maria_saida`, os gatilhos e as funções dos avisos das clínicas à Maria, desligados
 - [DEC-282](../decisoes.md#dec-282) · A `rx_retomada_reservar` fica sem uso: a retomada saiu do workflow 10
 - [DEC-283](../decisoes.md#dec-283) · `sql/137`: a `rx_conta_pagar`, a `rx_cpf_cnpj_ok`, a `rx_dia_texto` e o `assinatura_escolher_plano` na lista do dono (o pagar do cadastro progressivo)
+- [DEC-285](../decisoes.md#dec-285) · `sql/138`: a `rx_politica_vigente`, a `rx_painel_primeiro`, a `rx_conta_pedir` com a Política v30 e o `primeiro_acesso` no `termos_estado` (o contratar e o primeiro acesso)
