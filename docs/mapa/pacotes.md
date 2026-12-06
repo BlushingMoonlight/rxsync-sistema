@@ -58,7 +58,7 @@ Peso = o que acontece se quebrar.
 
 **Peças:**
 - **Site:** `index.html`, `contratar.html`, `teste.html`, `assistente-whatsapp-clinica/`, `404.html`, `privacidade.html`,
-  `termos/2026-10-v1` a `v7`, `2026-11-v8`, `2026-11-v9` e `2026-12-v10`, `guias/` (a página Guias, o molde `guias/_fonte/molde.html` e os 6 guias
+  `termos/2026-10-v1` a `v7`, `2026-11-v8`, `2026-11-v9`, `2026-12-v10` e `2026-12-v11`, `guias/` (a página Guias, o molde `guias/_fonte/molde.html` e os 6 guias
   publicados), o arquivo do Search Console `google2b7c7f402d3f3d85.html` e `assets/consentimento.js` (aviso de cookies,
   Consent Mode, chegada pelo anúncio, chat sob demanda).
 - **Workflows:** 20 (Cadastro), 40 (Mini teste), 41 (E-mail e formulário).
@@ -170,7 +170,7 @@ mesmo horário de verdade (concorrência entre a IA e a equipe).
 4. com o link, a assistente manda o link em vez de marcar.
 
 **Peças:**
-- **Painel:** Integração e planilhas (`agenda/horarios/integracao`), Reservio e "Link de agendamento do seu sistema".
+- **Painel:** o grupo Integração e planilhas, em Ajustes da agenda (`agenda/horarios`, DEC-277), Reservio e "Link de agendamento do seu sistema".
 - **Workflow:** 12 (Integração de agenda).
 - **Banco:** `integracoes_agenda`, `integracao_pendencias`; funções `rx_reservio_info`, `rx_agenda_ligar_reserva`,
   `rx_paciente_achar_criar`.

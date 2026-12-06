@@ -232,7 +232,7 @@ Todos saem pelo Resend. A entrega 5 muda só o visual (P12, onda 6) e o texto, c
 | 04 (banco) | Código de entrada na Central: (código) | entrar, criar ou trocar a senha da Central (DEC-186) | — |
 | 30 | Implantação completa — RXSync | quem marcou a Implantação completa, junto com a primeira cobrança (DEC-182; antes, "Taxa de implantação") | — |
 | 25 | Conecte o WhatsApp hoje e comece o teste · Seu teste: o que a assistente fez ontem (e os outros da jornada do teste) | jornada do dia 0 ao dia 5 do teste grátis (DEC-166, `sql/068`) | — |
-| banco (`termos_v10`) | Aviso dos Termos v10 (30 dias) | quando o Jean liga a chave `termos_v10` (DEC-237; antes, a `termos_v9` e a `termos_v8`) | — |
+| banco (`termos_v11`) | Aviso dos Termos v11 (30 dias) | quando o Jean liga a chave `termos_v11` (DEC-276; antes, a `termos_v10`, a `termos_v9` e a `termos_v8`) | — |
 
 Regras da onda 6 (P12): fonte do sistema (Arial ou Helvetica), cores escritas em cada elemento, 600 px de largura,
 fundo branco, logo em PNG, botão feito com tabela na cor da marca `#0A5148`, corpo de 16 px, sem SVG, sombra ou fundo
@@ -403,7 +403,7 @@ Nível = nível de confirmação (seção 7, regra 8). Workflow 24 quando não d
 | 65 | Situação do Asaas | idem | leitura | — | 32 `situacao` | dono, equipe | rara |
 | 66 | Conectar o Reservio | Agenda › Ajustes da agenda › Integração e planilhas › Reservio | 2 passos (molde F adaptado, DEC-248): o token e o ID do negócio (opcional), com "Conectar", que testa o token; depois os serviços que a assistente oferece, com "Concluir" (os marcados antes continuam marcados); "token aceito, falta o negócio" em tom neutro (`token_ok`); os outros sistemas ficam na linha "Link de agendamento do seu sistema" (o campo "Plataforma" saiu); na clínica de teste, com a confirmação "esta conta é só de teste" (R-12); token recusado: a faixa com "Conectar de novo" (R-08) | 1 | 12 `conectar` e `configurar` (`status` ao abrir) | dono | uma vez |
 | 67 | Serviços que a assistente oferece (marcar, "quando usar", convênio), profissional, horários de lá | idem | página do molde E: cada campo salva ao sair, sem "Salvar" (DEC-248); com mais de 3 serviços marcados, os campos de cada um ficam recolhidos | 1 | 12 `configurar` (DEC-173) | dono | rara |
-| 67a | Para fazer no Reservio: "Já fiz" e "Desfazer" | Hoje › "Precisa de você" (a linha "N para fazer no Reservio") e o "Filtro" da Agenda; a página do Reservio e o índice de Integração e planilhas só contam (DEC-248) | lista com botão; mensagem rápida "Feito" com "Desfazer" | 1 | 12 `pendencia_resolver`, `pendencia_reabrir` | dono, equipe | semanal |
+| 67a | Para fazer no Reservio: "Já fiz" e "Desfazer" | Hoje › "Precisa de você" (a linha "N para fazer no Reservio") e o "Filtro" da Agenda; a página do Reservio e a linha do grupo Integração e planilhas de Ajustes da agenda só contam (DEC-248, DEC-277) | lista com botão; mensagem rápida "Feito" com "Desfazer" | 1 | 12 `pendencia_resolver`, `pendencia_reabrir` | dono, equipe | semanal |
 | 67b | Nova consulta e Remarcar com o Reservio: "Serviço (do Reservio)", obrigatório, e os horários livres, que aparecem sozinhos com o serviço e o dia; sem hora à mão (DEC-248; com o token recusado, a folha de sempre). Na Remarcar, "Manter" o horário vem escolhido: corrige o nome, o telefone ou as observações sem ir ao Reservio; trocar o médico ou o tipo pede um horário livre | folha da consulta | escolha + lista de horários | 0 | 12 `horarios`; o 24 recusa sem o serviço (`reservio_servico`), menos na edição que mantém o início e o fim, e leva ao Reservio na hora | dono, equipe | diária |
 | 68 | Sincronizar agora (também atualiza a lista dos serviços) e Como funciona | Reservio › ⋯ Mais (DEC-248) | itens do ⋯ | — | 12 `sincronizar`, `atualizar_opcoes` | dono | rara |
 | 69 | Desconectar o Reservio | idem | botão de perigo → janela | 2 | 12 `desconectar` (encerra as pendências) | dono | rara |
@@ -552,7 +552,7 @@ flowchart TB
   H --> RE[Resultados · molde G]
   AG --> CQ[Consulta · C ou folha H]
   AG -->|botão Ajustes da agenda, ao lado do ⋯ #219| HO[Agenda › Ajustes da agenda · D]
-  HO --> HA[Horários de atendimento · E] & RG[Regras da agenda · E] & MT[Médicos e tipos · D + C] & PQ[Perguntas antes de agendar · E + C] & FE[Feriados · E] & RP[Receber dos pacientes · E] & IP[Integração e planilhas · D]
+  HO --> HA[Horários de atendimento · E] & RG[Regras da agenda · E] & MT[Médicos e tipos · D + C] & PQ[Perguntas antes de agendar · E + C] & FE[Feriados · E] & RP[Receber dos pacientes · E] & IP[grupo Integração e planilhas: Reservio · Link do seu sistema · Importar agenda · Importações]
   PA --> FI[Paciente · C]
   PA --> OR[Organizar · D]
   AS --> SA[O que ela sabe · Como ela fala · O que ela pode fazer · páginas E]
@@ -595,14 +595,14 @@ de mim → o conteúdo → o resto → o que é perigoso, no fim.
 | Consulta | C (folha no celular) | paciente, hora e estado · Paga, Enviar link, Remarcar · dados, perguntas antes de agendar, observações · abrir no WhatsApp · Cancelar (no fim) | linha da agenda |
 | Agenda › Lista de espera | B (visão da Agenda) | lista da fila | aba Espera |
 | Agenda › Documentos | B (visão da Agenda) | lista dos documentos | aba Documentos |
-| Agenda › Ajustes da agenda | D | Horários de atendimento · Regras da agenda · Médicos e tipos · Perguntas antes de agendar · Feriados · Receber dos pacientes · Integração e planilhas · Pedir ajuda para configurar | abas Horários e Integração |
+| Agenda › Ajustes da agenda | D | Horários de atendimento · Regras da agenda · Médicos e tipos · Perguntas antes de agendar · Feriados · Receber dos pacientes · o grupo Integração e planilhas (Reservio, Link de agendamento do seu sistema, Importar a agenda de outro sistema, Importações da agenda; desde o AF-25, DEC-277, sem tela do meio) · Pedir ajuda para configurar | abas Horários e Integração |
 | Horários de atendimento | E | a grade, um dia por linha · "Salvar" fixo embaixo | parte da aba Horários |
 | Regras da agenda | E | duração, intervalo, antecedência, janela, fuso, agrupar pacientes | parte da aba Horários |
 | Médicos e tipos | D + C | chave "Agenda por médico" no topo · lista de médicos · cada médico em C ao lado, ou em folha no celular | parte da aba Horários |
 | Perguntas antes de agendar | E + C | chave no topo · lista de perguntas | parte da aba Horários |
 | Feriados | E | chave "Não atender em feriados" · estado e cidade · facultativos · exceções | parte da aba Horários |
 | Receber dos pacientes | E | chave do link · "Como a clínica recebe": Meus links de pagamento ou Asaas da clínica (o estado do Asaas; escolher o Asaas abre o conectar em F, voltar aos links desconecta, nível 2) · só no Asaas: a situação e o valor da consulta · link geral, frase, no lembrete · por tipo de consulta (com agenda por médico): o link ou "usa o link geral" (no Asaas, o valor), um toque abre "Editar tipo de consulta"; o médico que recebe no consultório (DEC-197) | Pagamento e Asaas |
-| Integração e planilhas | D | Reservio (F) · Link do seu sistema (E) · Importar agenda (F) · Importações (B) | aba Integração |
+| Integração e planilhas (um grupo com título dentro de Ajustes da agenda, sem tela própria desde a DEC-277) | — | Reservio (F) · Link do seu sistema (E) · Importar agenda (F) · Importações (B) | aba Integração |
 | Pacientes | B | busca · filtros na mesma fileira · lista · "+ Novo paciente" fixo · botão "Organizar" ao lado do título (DEC-273; antes, no ⋯) | Pacientes |
 | Paciente | C | nome, telefone, código · consultas · não contatar · juntar · excluir (no fim) | ficha |
 | Pacientes › Organizar | D | Possíveis duplicados · Importar pacientes (F) · Importações (B) | links de Pacientes |

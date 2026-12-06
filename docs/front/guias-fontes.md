@@ -1,7 +1,7 @@
-# Guias do site: fontes dos lotes 1 e 2
+# Guias do site: fontes dos lotes 1 a 3
 
-Pesquisa de fontes dos 12 guias da [lista de trabalho](guias.md) (DEC-172): a do lote 1 (guias 1 a 6) feita em
-28/10/2026 e a do lote 2 (guias 7 a 12) em 05/12/2026, sempre antes de escrever os textos. Os guias só usam o que está aqui. Uma fonte nova entra primeiro aqui, com as mesmas regras.
+Pesquisa de fontes dos 16 guias da [lista de trabalho](guias.md) (DEC-172): a do lote 1 (guias 1 a 6) feita em
+28/10/2026 e as dos lotes 2 (guias 7 a 12) e 3 (guias 13 a 16) em 05/12/2026, sempre antes de escrever os textos. Os guias só usam o que está aqui. Uma fonte nova entra primeiro aqui, com as mesmas regras.
 
 **Como foi feita:**
 - Ordem de força: (a) ciência (revisões sistemáticas e metanálises, depois estudos com amostra e método claros);
@@ -15,6 +15,9 @@ Pesquisa de fontes dos 12 guias da [lista de trabalho](guias.md) (DEC-172): a do
 - No lote 2, o site do IBGE (agência de notícias e Educa) e o do Diário Oficial recusaram o acesso automático (403,
   desafio de JavaScript, sem resposta). O número do Censo foi lido na notícia que o reproduz (F-45), e as resoluções da
   ANPD, no site da própria ANPD (F-26, F-27).
+- No lote 3, o site da Revista Bioética (SciELO) recusou o acesso automático (desafio de JavaScript, 403), e a revista
+  não está no Europe PMC; ficou em "Não conferidas". O texto completo da F-48 não abriu pela API do Europe PMC (erro 500):
+  só o resumo é usado. As fontes novas do lote 3 começam na F-46, em cada subseção.
 - Cada fonte tem um código (F-01, F-02...). As seções dos guias citam os códigos.
 
 **Regra para os textos (DEC-111):** todo número vai com a fonte no mesmo trecho, com o link, e com o limite quando ele
@@ -162,6 +165,83 @@ review". JAMIA, 2023.**
 - Limite: só ações guiadas por um modelo de previsão de falta, fora do Brasil; não dá um número para o encaixe. Serve
   para dizer que a prova de que marcar a mais na agenda ajuda é incerta, e que o lembrete tem prova forte.
 
+**F-46. McLean SM e outros. "Appointment reminder systems are effective but not optimal: results of a systematic
+review and evidence synthesis employing realist principles". Patient Preference and Adherence, 2016.**
+- Link: <https://europepmc.org/article/MED/27110102> (DOI 10.2147/PPA.S93046; texto completo lido no Europe PMC,
+  PMC4831598, em 05/12/2026).
+- O que diz: revisão de revisões e de ensaios sobre lembretes de consulta (SMS, ligação, carta); todo tipo de lembrete
+  aumentou o comparecimento, e os lembretes também aumentaram o cancelamento e a remarcação de quem não ia.
+- Citações: "We found consistent evidence that all types of reminder systems are effective at improving appointment
+  attendance across a range of health care settings and patient populations. Reminder systems may also increase
+  cancellation and rescheduling of unwanted appointments." Sobre a hora: "We found strong evidence that the timing of
+  reminders, between 1 and 7 days prior to the scheduled appointment, has no adverse effect on patient attendance
+  behavior." e "we propose that reminders should be delivered early enough to allow patients to re-arrange commitments".
+  Sobre desmarcar: "Simple reminders rarely ask patients to cancel appointments, particularly SMS reminders where space
+  for text is limited." e "Some SMS reminders ask patients to call a telephone number rather than replying to the text."
+  Entre as funções estudadas está o "reminder requiring confirmation" (lembrete que pede confirmação).
+- Amostra: 31 ensaios randomizados e revisões sistemáticas anteriores, de vários países.
+- Limite: busca até 2013 a 2014, quase tudo fora do Brasil; SMS, ligação e carta, não WhatsApp. O efeito do "reminder
+  plus" (lembrete com informação a mais) é de prova "weak, but consistent": não usar como regra.
+
+**F-47. Parikh A e outros. "The effectiveness of outpatient appointment reminder systems in reducing no-show rates".
+American Journal of Medicine, 2010.**
+- Link: <https://europepmc.org/article/MED/20569761> (DOI 10.1016/j.amjmed.2009.11.022; resumo lido no Europe PMC).
+- O que diz: ensaio num ambulatório acadêmico dos EUA, na primavera de 2007, com 3 grupos sorteados: ligação da
+  recepção 3 dias antes, mensagem automática por telefone 3 dias antes e nenhum lembrete.
+- Números citáveis: "The no-show rates for patients in the STAFF, AUTO, and NONE groups were 13.6%, 17.3%, and 23.1%,
+  respectively". "Cancellation rates in the AUTO and STAFF groups were significantly higher than in the NONE group".
+- Amostra: 9.835 pacientes (3.266, 3.219 e 3.350).
+- Limite: EUA, 2007; o lembrete automático era uma ligação gravada, não mensagem escrita; uma só instituição. Serve
+  para dizer que os dois lembretes reduziram a falta e que, ali, a ligação de uma pessoa reduziu mais.
+
+**F-48. Teo AR e outros. "Enhancing Usability of Appointment Reminders: Qualitative Interviews of Patients Receiving
+Care in the Veterans Health Administration". Journal of General Internal Medicine, 2021.**
+- Link: <https://europepmc.org/article/MED/32909229> (DOI 10.1007/s11606-020-06183-5; resumo lido no Europe PMC; o
+  texto completo não abriu pela API, e só o resumo é usado).
+- O que diz: entrevistas com pacientes sobre os lembretes que recebem; os problemas citados foram informação demais,
+  telefone difícil para responder, falta de dados do local e cansaço de lembretes.
+- Citações: as limitações foram "(1) excessive information within reminders; (2) frustrating telephone systems when
+  calling in response to an appointment reminder; (3) missing or cryptic information about clinic logistics; and (4)
+  reminder fatigue". As recomendações: "(2) keep them short and simple; (3) add a personal touch; (4) include specifics
+  on clinic location and contact information; (5) time reminders based on the mode of delivery".
+- Amostra: 27 pacientes de um hospital de veteranos dos EUA.
+- Limite: estudo qualitativo e pequeno (mostra o que os pacientes dizem, não mede falta); EUA, sistema de veteranos.
+
+**F-49. Ødegård ES e outros. "Two-way text message interventions and healthcare outcomes in Africa: Systematic review
+of randomized trials with meta-analyses on appointment attendance and medicine adherence". PLOS ONE, 2022.**
+- Link: <https://europepmc.org/article/MED/35421134> (DOI 10.1371/journal.pone.0266717; resumo lido no Europe PMC).
+- O que diz: revisão de ensaios com mensagens de duas vias (a pessoa responde); para o comparecimento à consulta, não
+  houve diferença em relação ao cuidado padrão.
+- Números citáveis: "Two-way text messages did not improve appointment attendance, RR: 1.03; 95% CI: 0.95-1.12, I2 = 53%
+  (5 trials, 4374 participants)". Conclusão: "has an uncertain effect on appointment attendance compared to standard
+  care".
+- Amostra: 31 ensaios (28.563 participantes), 5 na análise de comparecimento; 9 dos 12 das análises com alto risco
+  de viés.
+- Limite: só África Subsaariana, muitos estudos de HIV; mensagem de duas vias de vários tipos, não só "responda para
+  confirmar". Serve para **não** afirmar que pedir a resposta, por si só, aumenta o comparecimento.
+
+**F-50. Dantas LF, Fleck JL, Cyrino Oliveira FL, Hamacher S. "No-shows in appointment scheduling - a systematic
+literature review". Health Policy, 2018.**
+- Link: <https://europepmc.org/article/MED/29482948> (DOI 10.1016/j.healthpol.2018.02.002; resumo lido no Europe PMC).
+- O que diz: revisão sistemática de 105 estudos sobre falta em consultas marcadas, de todas as especialidades; reúne a
+  taxa de falta e os fatores que mais aparecem ligados a ela. Autores da PUC-Rio.
+- Números e citações: "the average no-show rate is of the order of 23%, being highest in the African continent (43.0%)
+  and lowest in Oceania (13.2%)". "the most commonly reported significant determinants of no-show were high lead time
+  and prior no-show history."
+- Amostra: 727 artigos encontrados, 105 analisados.
+- Limite: mistura rede pública e privada, vários países e especialidades; a média de 23% não é a taxa do consultório
+  brasileiro e não entra no guia como se fosse. "Lead time" é o tempo entre marcar e a consulta.
+
+**F-51. McMullen MJ, Netland PA. "Lead time for appointment and the no-show rate in an ophthalmology clinic". Clinical
+Ophthalmology, 2015.**
+- Link: <https://europepmc.org/article/MED/25834388> (DOI 10.2147/OPTH.S82151; resumo lido no Europe PMC).
+- O que diz: estudo transversal com 51.529 consultas de 12 meses numa clínica de oftalmologia dos EUA; quanto mais
+  longe a data marcada, maior a falta.
+- Números citáveis: "With a lead time for appointment of 0-2 weeks, the average no-show rate was 9.1% and 2.4% for the
+  resident- and faculty-clinic, respectively. With a lead time for appointment of 6 months, the average no-show rate
+  increased to 38.3% (P<0.001) and 6.9% (P<0.001)".
+- Limite: uma clínica, uma especialidade, EUA; estudo de associação (não prova que encurtar o prazo reduz a falta).
+
 ### Textos oficiais
 
 **F-20. Parecer CFM nº 14/2017 (uso do WhatsApp entre médicos e pacientes).**
@@ -173,6 +253,10 @@ review". JAMIA, 2023.**
   recebendo assistência, é permitida para elucidar dúvidas, tratar de aspectos evolutivos e passar orientações ou
   intervenções de caráter emergencial. Se relevante, deve orientar o paciente a comparecer ao consultório e registrar
   em prontuário".
+- Trecho acrescentado no lote 3 (relido no PDF em 05/12/2026), da conclusão: o WhatsApp pode ser usado "ressaltando a
+  vedação explícita em substituir as consultas presenciais e aquelas para complementação diagnóstica ou evolutiva a
+  critério do médico por quaisquer das plataformas existentes ou que venham a existir". Processo-consulta CFM nº
+  50/2016; relator o conselheiro Emmanuel Fortes S. Cavalcanti; Brasília, 27/04/2017.
 - Limite: parecer (orientação), não resolução; de 2017.
 
 **F-21. Resolução CFM nº 2.454/2026 (inteligência artificial na medicina).**
@@ -305,6 +389,101 @@ outubro de 2021.**
 - Limite: o prazo em dias está no texto da resolução, que não abriu (o Diário Oficial não respondeu); **o guia não dá o
   prazo em dias**, só manda ver a página de comunicação de incidente da ANPD.
 
+**F-52. Resolução CFM nº 2.314/2022 (telemedicina).**
+- Link: <https://sistemas.cfm.org.br/normas/arquivos/resolucoes/BR/2022/2314_2022.pdf> (lido no PDF em 05/12/2026).
+- Datas: aprovada em 20/04/2022; publicada no Diário Oficial em 05/05/2022 (seção I, p. 227); art. 22: "entra em vigor
+  na data da sua publicação".
+- Trechos:
+  - Art. 1º: telemedicina é "o exercício da medicina mediado por Tecnologias Digitais, de Informação e de Comunicação
+    (TDICs)".
+  - Art. 3º, § 1º: "O atendimento por telemedicina deve ser registrado em prontuário médico físico ou no uso de sistemas
+    informacionais, em Sistema de Registro Eletrônico de Saúde (SRES) do paciente"; § 2º: o SRES atende ao "Nível de
+    Garantia de Segurança 2 (NGS2)".
+  - Art. 6º: "A TELECONSULTA é a consulta médica não presencial, mediada por TDICs"; § 1º: "A consulta presencial é o
+    padrão ouro de referência para as consultas médicas, sendo a telemedicina ato complementar"; § 4º: o médico informa
+    "as limitações inerentes ao uso da teleconsulta".
+  - Art. 13: relatório, atestado ou prescrição a distância levam, entre outros, a "Assinatura com certificação digital
+    do médico no padrão ICP-Brasil ou outro padrão legalmente aceito".
+  - Art. 15: o paciente autoriza o atendimento por telemedicina por "consentimento, livre e esclarecido".
+- Limite: a resolução não cita o WhatsApp (o texto fala em TDICs e só menciona "aplicativos" na exposição de motivos).
+  O guia não diz que a conversa no WhatsApp "é" ou "não é" teleconsulta: diz o que a teleconsulta pede (registro,
+  consentimento, assinatura dos documentos) e que tirar dúvida pela mensagem não substitui a consulta (F-20).
+
+**F-53. Parecer CRM-SC nº 37/2026 (resposta automática no WhatsApp do médico).**
+- Link: <https://sistemas.cfm.org.br/normas/arquivos/pareceres/SC/2026/37_2026.pdf> (lido no PDF em 05/12/2026; o
+  arquivo fica no sistema de normas do CFM, na pasta dos pareceres de Santa Catarina).
+- **É do Conselho Regional de Santa Catarina (CRM-SC), não do CFM**: o cabeçalho diz "PARECER CRM-SC Nº: 37/2026"
+  (processo-consulta nº 41/2026), relatora a conselheira Tatjana Barbovitch de Almeida Prado, aprovado em sessão
+  plenária de 13/07/2026.
+- O que diz: um urologista perguntou se podia usar uma resposta automática no WhatsApp pessoal dizendo que o canal não
+  faz consulta, avaliação de exames nem receitas e mandando a urgência ao pronto atendimento; o parecer aprova.
+- Trechos:
+  - Ementa: "a utilização de aplicativo de mensagens instantâneas (WhatsApp) na relação médico-paciente, bem como a
+    implantação de resposta automática por este canal deve limitar-se a suporte administrativo, agendamentos e
+    orientações gerais. Há vedação expressa à realização de consultas, diagnósticos, análise de exames ou emissão
+    isolada de receitas por esta via. Importante existir a orientação expressa e categórica quanto à conduta em casos de
+    urgência e emergência."
+  - "aplicativos de mensagens instantâneas servem estritamente como canais de suporte administrativo, agendamento e
+    orientações gerais. Não substituem o ato médico (seja ele presencial ou via telemedicina regulamentada, com a devida
+    emissão de prontuário)."
+  - "A instrução clara de procurar um Pronto-Atendimento em caso de urgência cumpre rigorosamente o zelo pelo bem-estar
+    do paciente."
+  - Conclusão: "é totalmente permitido e recomendável o uso da mensagem automática proposta pelo consulente."
+- Limite: parecer de um conselho regional (orienta, não é resolução, e é de Santa Catarina); responde a um caso (o
+  número pessoal de um médico) e não fala de inteligência artificial. Cita o Parecer CFM nº 14/2017 (F-20) e as
+  Resoluções 2.314/2022 (F-52) e 2.336/2023 (F-22).
+
+**F-54. Parecer CREMERS nº SEI-20/2024 (obrigação de responder pelo WhatsApp).**
+- Link: <https://cremers.org.br/wp-content/uploads/2024/11/PARECER-No-SEI-202024-Obrigatoriedade-de-respostas-medicas-atraves-da-ferramenta-WhatsApp.pdf>
+  (lido no PDF em 05/12/2026).
+- Quem e quando: Conselho Regional de Medicina do Rio Grande do Sul; aprovado e homologado na sessão plenária de
+  31/10/2024; datado de 04/11/2024.
+- Pergunta: "se é obrigatório ao médico responder mensagens no WhatsApp? Como deve ser a interface com paciente via
+  aplicativo?"
+- Trechos:
+  - "O médico não tem a obrigação de fornecer o seu número pessoal de celular/ whatsapp e cabe somente a ele, dentro de
+    suas convicções e liberdade de atuação, a informação do mesmo ao paciente."
+  - "toda e qualquer informação, recomendação e mesmo prescrição passadas pelo médico ao paciente por via eletrônica é de
+    sua inteira responsabilidade".
+  - Em urgência, recomendações como "levar o paciente à emergência", "chamar socorro por unidade móvel" ou "marcar uma
+    consulta com brevidade" "podem ser seguras e adequadas".
+  - Conclusão: "não é obrigatório ao médico responder mensagens de whatsapp mesmo em situações de verificação positiva
+    de visualização das mesmas por parte dos pacientes."
+- Limite: parecer regional (RS); fala do médico, não da recepção da clínica. Cita um "Parecer CREMERS 19/24" sobre
+  consulta por WhatsApp que não foi aberto aqui (não citar).
+
+**F-55. Resolução CFM nº 1.958/2010 (consulta médica e retorno).**
+- Link: <https://sistemas.cfm.org.br/normas/arquivos/resolucoes/BR/2010/1958_2010.pdf> (lido no PDF em 05/12/2026).
+- Datas: aprovada em 15/12/2010; publicada no Diário Oficial em 10/01/2011 (seção I, p. 92).
+- Trechos:
+  - Art. 1º: a consulta compreende "a anamnese, o exame físico e a elaboração de hipóteses ou conclusões diagnósticas,
+    solicitação de exames complementares, quando necessários, e prescrição terapêutica como ato médico completo e que
+    pode ser concluído ou não em um único momento"; § 1º: quando há exames que não podem ser vistos na mesma consulta,
+    "o ato terá continuidade para sua finalização, com tempo determinado a critério do médico, não gerando cobrança de
+    honorário".
+  - Art. 4º: "A identificação das hipóteses tipificadas nesta resolução cabe somente ao médico assistente".
+  - Art. 5º: instituições, empresas da saúde suplementar e operadoras "não podem estabelecer prazos específicos que
+    interfiram na autonomia do médico e na relação médico-paciente, nem estabelecer prazo de intervalo entre consultas."
+- Limite: trata de consulta e retorno, não de agenda; serve para dizer que o prazo do retorno é do médico, e que a
+  resolução não fixa um número de dias.
+
+**F-56. Lei nº 14.510/2022 (telessaúde).**
+- Link do texto lido: <https://www2.camara.leg.br/legin/fed/lei/2022/lei-14510-27-dezembro-2022-793576-publicacaooriginal-166678-pl.html>
+  (publicação original, no site da Câmara, em 05/12/2026; o do Planalto,
+  <https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2022/lei/L14510.htm>, é o que se cita no guia, conferindo que
+  abre antes do Merge, como na F-24).
+- Trechos (artigos acrescentados à Lei nº 8.080/1990):
+  - Art. 26-A: princípios, entre eles "II - consentimento livre e informado do paciente" e "III - direito de recusa ao
+    atendimento na modalidade telessaúde, com a garantia do atendimento presencial sempre que solicitado".
+  - Art. 26-B: telessaúde é "a modalidade de prestação de serviços de saúde a distância, por meio da utilização das
+    tecnologias da informação e da comunicação".
+  - Art. 26-C: ao profissional "são asseguradas a liberdade e a completa independência de decidir sobre a utilização
+    ou não da telessaúde".
+  - Art. 26-D: cabe aos conselhos federais "a normatização ética" da telessaúde.
+  - Art. 26-G, II: a telessaúde obedece, entre outras, à LGPD e ao Marco Civil da Internet.
+- Limite: lida na publicação original (o site da Câmara diz que não substitui o Diário Oficial); a lei não cita o
+  WhatsApp.
+
 ### Pesquisas brasileiras
 
 **F-30. Opinion Box. "WhatsApp no Brasil" (pesquisa de julho de 2026).**
@@ -401,6 +580,12 @@ appointments". 04/01/2016.**
   Agência Brasil sobre o Censo (404).
 - Lote 2: preços de secretária remota e de "secretária virtual" em sites de quem vende o serviço: sem método; o guia 7
   não dá preço de nenhum dos dois.
+- Lote 3: "O uso do WhatsApp na relação médico-paciente" (Revista Bioética, SciELO): o site devolveu 403 com desafio de
+  JavaScript, e a revista não está no Europe PMC.
+- Lote 3: o "Parecer CREMERS 19/24", citado pela F-54 (consulta por WhatsApp e remuneração): não foi aberto.
+- Lote 3: as páginas de fornecedores e centrais de ajuda que aparecem nas buscas (Zenvia, Jotform, iClinic, Mais
+  Terapias, Kommo, Clínica nas Nuvens, Codental, Telemedicina Morsch, Koalendar, Afya, Unimed): não foram abertas e não
+  são fonte; servem só para saber o que a busca mostra (relatório de SEO).
 
 ## Guia 1. O paciente que chama no WhatsApp e não é respondido
 
@@ -840,8 +1025,203 @@ Termos); sem diagnóstico (Termos); agenda própria e sincronização com o Rese
 suboperadores no Anexo II (Termos); "Baixar meus dados" (3.08) e as conversas no fim do contrato (2.17); o dono e até
 3 pessoas da equipe com contas próprias (3.06); teste grátis de 7 dias (a chamada do site).
 
+## Guia 13. Lembrete de consulta
+
+Endereço planejado: `/guias/lembrete-de-consulta/` · pesquisa-alvo: "lembrete de consulta" · tema: agenda.
+
+**Perguntas que o guia responde** (do relatório de SEO de 05/12/2026: blogs de fornecedores, centrais de ajuda de
+sistemas e trabalhos acadêmicos; a intenção é mista, saber quando e como lembrar e achar quem mande sozinho):
+1. Lembrete de consulta funciona?
+2. Com quanto tempo de antecedência mandar? Um ou dois?
+3. O que o lembrete diz (e o que não diz: nada clínico)?
+4. Pelo WhatsApp, por ligação ou por SMS?
+5. O que fazer com quem não responde ou desmarca?
+6. Como saber se está funcionando na minha clínica?
+
+**Fontes:** F-01 e F-02 (lembrete reduz falta; mais de um é melhor), F-46 (todo tipo de lembrete funciona; a hora entre
+1 e 7 dias não mudou o comparecimento; lembrete também faz o paciente desmarcar a tempo), F-03 (24 horas e o lembrete
+duplo, com o aviso de pré-publicação), F-47 (ligação da recepção e mensagem automática contra nenhum lembrete), F-48
+(curto, com o local e o contato), F-44 (dizer a consequência concreta), F-04 (estudo brasileiro com WhatsApp), F-24 art.
+6º III (só o necessário; nada de dado clínico no lembrete).
+
+**Pode afirmar:**
+- Lembrete reduz faltas: na metanálise, a falta foi de 21% para 15% (F-01) e, numa revisão de 31 ensaios, todo tipo de
+  lembrete melhorou o comparecimento (F-46); mais de um lembrete funcionou melhor que um (F-01). Com os limites: SMS,
+  ligação e carta, fora do Brasil.
+- A hora exata importa menos do que mandar: entre 1 e 7 dias antes, a revisão não achou diferença (F-46); num estudo
+  grande de Buenos Aires, o de 24 horas foi o que mais reduziu a falta e o duplo (72 e 24 horas) o que mais fez desmarcar
+  a tempo (F-03, sem revisão por pares). Por isso o guia sugere a véspera e mais um perto da hora, sem dizer que é "o
+  horário certo".
+- O lembrete também serve para o paciente desmarcar a tempo e liberar a vaga (F-46, F-47, F-03).
+- Num ensaio dos EUA de 2007, a ligação da recepção reduziu a falta mais que a ligação automática (13,6% contra 17,3%;
+  sem lembrete, 23,1%) (F-47, com o limite).
+- Pacientes pedem lembrete curto, com o local e um jeito fácil de responder (F-48, estudo qualitativo pequeno).
+
+**Não pode afirmar:**
+- "O melhor horário para o lembrete é X" como regra; nenhuma fonte fecha isso.
+- Que a RXSync, ou qualquer ferramenta, reduz a falta em X%.
+- Que a mensagem automática "funciona igual" à ligação (F-47 achou o contrário, num contexto antigo).
+- Nada de multa ou ameaça no modelo (F-05 e o guia 2).
+
+**O que a RXSync faz:** os lembretes vêm ligados de início, em todos os planos (4.24); a clínica escolhe os horários em
+Assistente › Como ela fala › Mensagens automáticas ("Lembretes de consulta": 48 horas antes, na véspera, na manhã do
+dia às 8h, 3, 2 ou 1 hora antes; o padrão é a véspera e 2 horas antes); o lembrete só sai das 8h às 20h no fuso da
+clínica e não sai para a consulta marcada depois da hora dele; a assistente se apresenta no lembrete; o da véspera pede
+para responder "confirmo" e diz que dá para desmarcar ou remarcar ali mesmo, e o de perto da hora pede para avisar se
+não puder vir; quem já confirmou não recebe os seguintes; o paciente que pediu para não receber avisos (SAIR) continua
+recebendo os lembretes das consultas marcadas (4.17); se o envio falha, até 3 tentativas (4.24); o link de pagamento vai
+junto quando a clínica liga isso e a consulta não está paga (4.25). **O texto do lembrete é fixo** (a clínica escolhe os
+horários, não escreve a mensagem): o guia não pode dizer que a clínica edita o lembrete na RXSync.
+
+## Guia 14. Confirmação de consulta
+
+Endereço planejado: `/guias/confirmacao-de-consulta/` · pesquisa-alvo: "mensagem de confirmação de consulta" · tema:
+agenda.
+
+**Perguntas que o guia responde** (do relatório de SEO: quem busca quer um texto pronto, quase sempre o da véspera, e o
+que fazer com a resposta):
+1. Quando confirmar (logo depois de marcar e na véspera)?
+2. O que a mensagem de confirmação tem (dia, hora, endereço, o que levar) e o que não tem (nada clínico)?
+3. Modelos para copiar.
+4. O paciente respondeu "sim": e agora? "Não"? Não respondeu?
+5. Silêncio é confirmação? Pode desmarcar quem não respondeu?
+6. Pode pôr valor e forma de pagamento na mensagem?
+
+**Fontes:** F-46 (lembrete que pede confirmação é uma das formas estudadas; lembretes aumentam o cancelamento e a
+remarcação; o lembrete simples raramente pede para desmarcar e às vezes manda ligar), F-47 (com lembrete, mais
+cancelamentos), F-49 (pedir a resposta, por si só, não mostrou efeito no comparecimento), F-48 (curto, local e contato),
+F-03 (o lembrete duplo fez desmarcar a tempo, com o aviso), F-22 art. 9º IV e VI (pode dizer como marcar, horários,
+valor e pagamento), F-24 art. 6º III (só o necessário), F-32 (64% dos profissionais da pesquisa da Doctoralia usam
+confirmação; quem vende o serviço), F-06 (a vaga que abre e a lista de espera).
+
+**Pode afirmar:**
+- O valor da confirmação está em o paciente poder desmarcar ou remarcar na mesma mensagem: lembretes aumentam os
+  cancelamentos e as remarcações (F-46, F-47), e o lembrete que só manda ligar atrapalha quem quer desmarcar (F-46, F-48).
+- Mensagem curta, com dia, hora, endereço e um jeito fácil de responder (F-48, com o limite).
+- A mensagem pode ter o valor e as formas de pagamento (F-22, art. 9º, VI); não leva dado clínico (F-24, art. 6º, III).
+- A vaga que abre pode ir para a lista de espera (F-06, com o limite).
+- Não há prova de que pedir "responda SIM", sozinho, aumenta o comparecimento (F-49, África, com o limite): o guia
+  apresenta a confirmação como organização da agenda, não como garantia de presença.
+
+**Não pode afirmar:**
+- Que "silêncio é confirmação" nem que quem não respondeu vai faltar, com qualquer número.
+- Que desmarcar automaticamente quem não respondeu reduz a falta (nenhuma fonte); o guia pode sugerir tentar de novo e,
+  se a clínica decidir liberar o horário, avisar o paciente antes.
+- Que a confirmação "aumenta o comparecimento em X%".
+
+**O que a RXSync faz:** ao marcar pela conversa, a assistente confirma a consulta na hora (4.10); no lembrete da véspera,
+pede para responder "confirmo" (4.24), e o paciente confirma (4.13), desmarca só a própria consulta futura (4.12) ou
+remarca a mesma consulta (4.11) na conversa; a consulta mostra "Confirmou presença" na Agenda, e Hoje › Ver resultados
+mostra quantos confirmaram entre os que receberam lembrete (3.54); quem confirmou não recebe os lembretes seguintes; no
+plano Gestão, a vaga desmarcada vai para a lista de espera, com oferta de 1 hora por pessoa (4.14, 4.26). **A RXSync não
+desmarca sozinha quem não respondeu**, e o texto do lembrete é fixo: o guia não pode dizer o contrário.
+
+## Guia 15. Agenda de pacientes
+
+Endereço planejado: `/guias/agenda-de-pacientes/` · pesquisa-alvo: "agenda de pacientes" · tema: agenda.
+
+**Perguntas que o guia responde** (do relatório de SEO: a busca é disputada por páginas de produto de agenda; o guia é a
+parte informativa, sem dizer qual sistema é "melhor"):
+1. O que a agenda da clínica precisa ter (quem atende, tipos de consulta, duração, intervalos, feriados, bloqueios)?
+2. Papel, planilha ou sistema?
+3. Marcar perto ou longe da data muda a falta?
+4. Encaixe, retorno e lista de espera: como tratar na agenda?
+5. Lembrete e confirmação fazem parte da agenda?
+6. O que olhar toda semana (faltas, vagas paradas)?
+7. Agenda tem dado de saúde: quem vê e o que anotar?
+
+**Fontes:** F-50 (falta média de cerca de 23% em 105 estudos; tempo longo até a consulta e falta anterior são os
+fatores mais citados), F-51 (quanto mais longe a data, mais falta, numa clínica dos EUA), F-08 (acesso aberto), F-13
+(marcar a mais é incerto), F-06 (lista de espera), F-07 (marcar sozinho é vantagem em relação ao telefone), F-55 (o prazo
+do retorno é do médico), F-01, F-02 e F-46 (lembrete), F-24 art. 5º II e art. 6º III e VII (dado de saúde é sensível;
+só o necessário; segurança).
+
+**Pode afirmar:**
+- Numa revisão de 105 estudos, o tempo longo entre marcar e a consulta e a falta anterior foram os fatores mais citados
+  como ligados à falta (F-50); numa clínica dos EUA, a falta subiu quanto mais longe a data marcada (F-51); marcar perto
+  da data reduziu a falta em 10 de 16 estudos (F-08). Com os limites (fora do Brasil, associação).
+- Lembrete faz parte da agenda que funciona (F-01, F-02, F-46).
+- A prova de que marcar a mais contando com a falta ajuda é incerta (F-13); a lista de espera reaproveita parte das
+  vagas (F-06).
+- O prazo do retorno é decisão do médico, e o CFM não deixa instituição nem operadora fixar prazo de intervalo entre
+  consultas (F-55, art. 4º e 5º).
+- A agenda tem dado de saúde, que é sensível; anotar só o necessário e cuidar de quem tem acesso (F-24).
+
+**Não pode afirmar:**
+- A taxa de falta "do consultório brasileiro" (os 23% de F-50 são de estudos do mundo todo e de vários tipos de serviço).
+- "A melhor agenda", ranking de sistemas ou comparação com concorrentes por nome.
+- Duração "certa" de consulta ou prazo "legal" de retorno em dias (F-55 não fixa número).
+- Que encurtar o prazo de marcação reduz a falta em X% (F-51 é associação, numa clínica).
+
+**O que a RXSync faz:** a agenda vem em todos os planos (a inicial: "Agenda, lembretes e confirmação de presença");
+Agenda, visão Consultas, em lista, dia, semana e mês, com filtros (3.13); Agenda › Nova consulta confere a grade, o
+conflito de horário e o médico (3.14), e Agenda › Mais › Bloquear horário fecha um horário (3.14); horários de
+atendimento em Agenda › Ajustes da agenda › Horários de atendimento (3.19); duração, intervalo, antecedência e até
+quantos dias à frente se marca em Agenda › Ajustes da agenda › Regras da agenda (3.20); feriados (3.26); no plano Gestão,
+médicos, tipos de consulta e a grade de cada médico em Agenda › Ajustes da agenda › Médicos e tipos (3.22 a 3.24) e a
+lista de espera (3.30); a assistente marca, remarca e desmarca pela conversa dentro dessas regras (4.09 a 4.12);
+importar de planilha (3.32), exportar para Google Agenda, Outlook ou iPhone (3.18) e sincronizar com o Reservio (4.32);
+"Chegou" e "Faltou" na consulta e a taxa de faltas em Resultados (3.17b, 3.54). **A RXSync não faz encaixe** (não marca
+duas consultas no mesmo horário) e não tem painel de chamadas da sala de espera: o guia não pode dizer que tem.
+
+## Guia 16. CFM e WhatsApp
+
+Endereço planejado: `/guias/cfm-whatsapp/` · pesquisa-alvo: "cfm whatsapp" · tema: regras.
+
+**Perguntas que o guia responde** (do relatório de SEO: o próprio CFM, pareceres de CRMs, a Revista Bioética e
+fornecedores; quem busca quer saber se pode usar, se vale como consulta e o que muda com a IA):
+1. O CFM permite o WhatsApp entre médico e paciente?
+2. O que o Parecer CFM nº 14/2017 permite e o que veda?
+3. Conversa no WhatsApp é consulta? E teleconsulta (Resolução CFM nº 2.314/2022)?
+4. Resposta automática pode? (o parecer do CRM-SC de 2026)
+5. O médico é obrigado a responder? Precisa dar o número pessoal? (o parecer do CREMERS)
+6. E a urgência que chega pela mensagem?
+7. E a IA no WhatsApp? (resumo e link para o guia 3)
+8. Número da clínica ou pessoal, e LGPD? (links para os guias 4 e 9)
+
+**Conferências pedidas:**
+- **Parecer CFM nº 14/2017:** é a F-20, relido no PDF em 05/12/2026; a conclusão tem a "vedação explícita em substituir
+  as consultas presenciais" (trecho acrescentado na F-20).
+- **Resolução CFM nº 2.314/2022:** lida no PDF (F-52); não cita o WhatsApp.
+- **Parecer 37/2026:** lido no PDF (F-53). **Não é do CFM: é do CRM-SC** (Santa Catarina), guardado no sistema de normas
+  do CFM. O guia o cita como parecer do conselho regional, com o limite.
+
+**Fontes:** F-20 (principal), F-52 (teleconsulta), F-53 (resposta automática, CRM-SC), F-54 (não é obrigado a responder
+nem a dar o número pessoal, CREMERS), F-23 art. 37 (não consultar nem prescrever por meio de comunicação de massa) e art.
+73 (sigilo), F-22 art. 8º § 1º (o WhatsApp está entre as "redes sociais próprias" na publicidade), F-21 (IA; link para
+o guia 3), F-56 (telessaúde: consentimento e direito de recusa), F-24 (dado de saúde é sensível).
+
+**Pode afirmar:**
+- O CFM permite o WhatsApp entre médico e paciente, em caráter privativo e confidencial, para tirar dúvidas com quem já
+  está em atendimento; se relevante, o médico orienta a ir ao consultório e registra no prontuário; a mensagem não
+  substitui a consulta presencial (F-20).
+- A teleconsulta é outra coisa e tem regras próprias: registro em prontuário (SRES), consentimento do paciente,
+  assinatura digital dos documentos, e a consulta presencial como padrão ouro (F-52; F-56 para a lei).
+- Um parecer do CRM-SC de 2026 diz que a resposta automática no WhatsApp deve se limitar a "suporte administrativo,
+  agendamentos e orientações gerais", com orientação clara para a urgência (F-53, regional).
+- Um parecer do CREMERS de 2024 diz que o médico não é obrigado a responder o WhatsApp nem a dar o número pessoal
+  (F-54, regional).
+- A IA no atendimento tem regra própria do CFM desde 26/08/2026 (F-21; detalhes no guia 3).
+
+**Não pode afirmar:**
+- Que o Parecer 37/2026 é do CFM, ou que um parecer regional vale para o país todo.
+- Que o CFM proíbe o WhatsApp, ou que "aprova" alguma ferramenta; **nunca** "aprovado pelo CFM".
+- Que a conversa no WhatsApp "vale como teleconsulta" ou que "nunca pode" ser usada nela: a Resolução 2.314/2022 não
+  fala do aplicativo.
+- Prazo de resposta obrigatório (F-54 diz que não há obrigação de responder).
+- Parecer jurídico: o guia leva o aviso de que não é parecer jurídico e os links dos textos oficiais.
+
+**O que a RXSync faz:** atende no número da clínica (3.57), cuida só do administrativo (marcar, remarcar, desmarcar,
+confirmar, valores, convênios e horários: 4.09 a 4.13) e nunca diagnostica nem prescreve (Termos); se apresenta como
+assistente virtual na primeira mensagem (4.36); passa a conversa para a equipe no pedido de uma pessoa e na urgência,
+com aviso no WhatsApp de avisos e em Hoje › Precisa de você (4.18); fica quieta quando a equipe responde (4.06). O guia
+cita isso como o que a ferramenta faz, nunca como aval do CFM ou de um CRM.
+
 ## Histórico
 - 28/10/2026: dossiê do lote 1 (guias 1 a 6), antes dos textos.
 - 05/12/2026: dossiê do lote 2 (guias 7 a 12), antes dos textos: F-12, F-13, F-25 a F-27 e F-45 novas; F-24 com os
   artigos de controlador, operador, direitos do titular e incidente. Os endereços dos guias 7 e 12 ficaram mais curtos,
   para a origem do clique caber inteira.
+- 05/12/2026: dossiê do lote 3 (guias 13 a 16, das buscas do relatório de SEO), antes dos textos: F-46 a F-56 novas
+  (lembrete, confirmação, agenda, telemedicina e os pareceres do CRM-SC e do CREMERS); a F-20 com o trecho da conclusão.
+  O Parecer 37/2026 é do CRM-SC, não do CFM.

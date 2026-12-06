@@ -68,6 +68,7 @@ Credenciais (pelo nome, como estão nos nós): `Postgres RXSync` (233 nós), `Ev
 | 40 | Site - Mini teste | 31 | /mini-teste-iniciar; /mini-teste-mensagem | Postgres RXSync, Evolution API, OpenAI account | P01 | 4 |
 | 41 | Site - E-mail e formulário | 22 | /email-recebido; /formulario-site | Resend, Evolution API, Postgres RXSync | P01 | 11 |
 | 44 | Site - Avisar a Maria | 7 | a cada 1 min | Postgres RXSync, Evolution API | P01 | 3 |
+| 46 | Site - Pessoa que saiu da Maria | 4 | /maria/saida | Postgres RXSync | P01 | 3 |
 
 **Teste:** cada workflow tem cenários no simulador (`scripts/cenarios/NN_*.json`, `node scripts/rodar_cenarios.mjs NN`), que
 rodam o workflow de verdade com os serviços de fora fingidos. **Sem teste:** o comportamento contra os serviços de verdade
@@ -187,7 +188,7 @@ técnico), `assets/css/`, `assets/fontes/`, `assets/icones/`, `assets/vendor/`, 
 | P02 Onboarding e WhatsApp | `conta/whatsapp` |
 | P03 Atendimento pela IA | `assistente`, `assistente/clinica`, `assistente/valores`, `assistente/extras`, `assistente/conversa`, `assistente/urgencia`, `assistente/limites`, `assistente/funcoes`, `assistente/faq`, `agenda/documentos` |
 | P04 Agenda | `agenda`, `agenda/horarios`, `agenda/horarios/grade`, `agenda/horarios/regras`, `agenda/horarios/feriados`, `agenda/horarios/medicos`, `agenda/horarios/perguntas`, `agenda/horarios/integracao/importar`, `agenda/horarios/integracao/importacoes` |
-| P05 Reservio e link | `agenda/horarios/integracao`, `agenda/horarios/integracao/reservio`, `agenda/horarios/integracao/link` |
+| P05 Reservio e link | `agenda/horarios` (o grupo Integração e planilhas, DEC-277), `agenda/horarios/integracao/reservio`, `agenda/horarios/integracao/link` |
 | P06 Pacientes | `pacientes`, `pacientes/ficha`, `pacientes/organizar`, `pacientes/duplicados`, `pacientes/importar`, `pacientes/importacoes` |
 | P07 Lembretes | `agenda/espera`, `assistente/automaticas` |
 | P08 Pagamento das consultas | `agenda/horarios/pagamento` |

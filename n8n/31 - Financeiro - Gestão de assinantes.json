@@ -485,10 +485,10 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT rx_tabela_atualizar('cadastro', 'cliente_id', $1::jsonb) AS linhas;",
+        "query": "-- O aviso de atraso (Cláusula 11.7) e, na mesma transação, o cobranca.atrasada para a Maria (sql/135, DEC-279: só com o tipo\n-- ligado na maria_eventos; com os dias e o link oficial da cobrança mais antiga; nunca derruba o aviso).\nSELECT rx_tabela_atualizar('cadastro', 'cliente_id', $1::jsonb) AS linhas, rx_maria_cobranca_atrasada($2, $3::int, $4) AS maria;",
         "options": {
           "queryBatching": "independently",
-          "queryReplacement": "={{ [ JSON.stringify({ \"cliente_id\": (v => v == null ? '' : v)(($json.cliente_id)), \"inadimplencia_aviso\": (v => v == null ? '' : v)(($json.hoje)) }) ] }}"
+          "queryReplacement": "={{ [ JSON.stringify({ \"cliente_id\": (v => v == null ? '' : v)(($json.cliente_id)), \"inadimplencia_aviso\": (v => v == null ? '' : v)(($json.hoje)) }), String($json.cliente_id || ''), Number($json.atraso) || 0, String($json.link || '') ] }}"
         }
       },
       "credentials": {

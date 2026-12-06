@@ -131,6 +131,8 @@ sequenceDiagram
 ```mermaid
 flowchart LR
   A[20 aceite teste<br/>Em teste] --> B[21 link do onboarding]
+  A2[20 conta_confirmar<br/>Em teste, sem plano] --> C2[29 conta_minimo<br/>Em implantação]
+  C2 --> D
   B --> C[22 formulário]
   C --> D[23 go-live<br/>trial_fim = +7 dias]
   D --> E[25 aviso 2 dias antes<br/>30 cria a cobrança]
@@ -143,6 +145,8 @@ flowchart LR
 | Origem | Destino | O que passa |
 |---|---|---|
 | `contratar.html` | 20 | Botão "7 dias grátis": `modalidade = 'teste'`, `status = 'Em teste'`. Avisa se o CPF/CNPJ já testou (cláusula 4.13). |
+| Criar a conta (a tela do CP-3) | 20 `conta_pedir` e `conta_confirmar` | O cadastro progressivo (DEC-280, `sql/136`): o nome, o e-mail, o WhatsApp e o aceite; o código no e-mail; a conta nasce "Em teste", sem plano e sem senha, com a sessão do painel. Um teste por WhatsApp (no lugar do "CPF/CNPJ que já testou"); o CPF ou CNPJ só no pagar (CP-4). |
+| Painel | 29 `conta_minimo` | O mínimo (o nome da clínica, o que atende, o endereço e os horários) no lugar do 21 e do 22: a conta passa a "Em implantação" e segue para conectar; daí o 23 como no teste de hoje. |
 | 21, 22, 23 | Clínica | Igual ao contratado, mas sem pagar antes. O teste conta a partir do go-live (`trial_fim`). |
 | Painel ou `conectar.html` | 23 `testar` | Antes ou durante o teste, dá para conversar com a assistente no site (`teste.html`). |
 | 25 | Clínica | Aviso 2 dias antes; no dia seguinte ao fim, a assistente para e vai o e-mail de cobrança (o 30 cria a cobrança a partir do aviso; se contratada, a Implantação completa vai junto na primeira cobrança). |
@@ -153,7 +157,7 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-  F[contratar.html<br/>etapa 3] -->|mostra preenchido| T[termos/2026-12-v10.html]
+  F[contratar.html<br/>etapa 3] -->|mostra preenchido| T[termos/2026-12-v11.html]
   F -->|aceite| W20[20]
   W20 --> CAD[(cadastro: versao_termos,<br/>data_aceite, ip_aceite,<br/>aceite_dpa, _aceite_termos)]
   W20 --> MAIL[Comprovante com o link<br/>da versão aceita]
@@ -162,8 +166,8 @@ flowchart LR
 
 | Origem | Destino | O que passa |
 |---|---|---|
-| `contratar.html` | `termos/2026-12-v10.html` | Os termos vigentes (v10 desde o Merge do #312, DEC-237; antes, a v9, DEC-219, a v8, DEC-182, e a v7, DEC-150) aparecem preenchidos com os dados digitados. |
-| `contratar.html` | 20 | `versao_termos = '2026-12-v10'`, `aceite_dpa = 'SIM'`, `_aceite_termos`; o 20 grava a versão pela regra do contrato novo (`rx_termos_vigente`, DEC-150), a data (horário de Brasília) e o IP do cabeçalho. |
+| `contratar.html` | `termos/2026-12-v11.html` | Os termos vigentes (v11 desde o Merge do par da DEC-276; antes, a v10, DEC-237; antes, a v9, DEC-219, a v8, DEC-182, e a v7, DEC-150) aparecem preenchidos com os dados digitados. |
+| `contratar.html` | 20 | `versao_termos = '2026-12-v11'`, `aceite_dpa = 'SIM'`, `_aceite_termos`; o 20 grava a versão pela regra do contrato novo (`rx_termos_vigente`, DEC-150), a data (horário de Brasília) e o IP do cabeçalho. |
 | 20 | Clínica | E-mail-comprovante com o link da versão aceita. |
 | `onboarding.html` | 22 | Aprovação do conteúdo pelo responsável técnico (nome e conselho), com data e hora (cláusula 9.2). |
 
@@ -330,5 +334,7 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-156](../decisoes.md#dec-156) · Rebranding do front: painel novo em `/painel/`, o Âncora como sistema único, 9 PRs em 5 entregas e nada novo no servidor
 - [DEC-204](../decisoes.md#dec-204) · O teste ao vivo da página inicial só com a conversa (a agenda de exemplo fica no servidor do 40)
 - [DEC-237](../decisoes.md#dec-237) · Os Termos v10 (a BrasilAPI, o sslip.io e o Reservio no Anexo II); a chave `termos_v10` (`sql/115`); um e-mail só com a v9
+- [DEC-276](../decisoes.md#dec-276) · Os Termos v11 na contratação (`versao_termos = '2026-12-v11'`); a chave `termos_v11` (`sql/132`)
 - [DEC-263](../decisoes.md#dec-263) · O cadastro progressivo (o plano) e a retomada de quem parou: e-mail a todos, WhatsApp da Maria a todos
 - [DEC-265](../decisoes.md#dec-265) · O plano do cadastro progressivo aprovado: só o código no e-mail no começo, o cadastro parado antes da conta apagado em 30 dias, o teste sem cartão
+- [DEC-280](../decisoes.md#dec-280) · O cadastro progressivo no servidor (`sql/136`): a conta pelo código do e-mail, sem senha e sem plano; um teste por WhatsApp; o mínimo no lugar do onboarding

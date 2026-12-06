@@ -83,6 +83,7 @@ flowchart LR
 | 31 (iniciar e atualizar valor) | Asaas, `cadastro` | Troca de plano: se `valor_mensal` mudou em relação a `asaas_valor`, atualiza a assinatura (inclusive cobranças em aberto). |
 | 31 (conversas, a cada 15 minutos) | `conversas_envios`, Chatwoot, Resend, 02 | Desde o `sql/059` (#67, DEC-131): pega um pedido da Central (`rx_conversas_pegar`), lê as caixas da clínica no Chatwoot (`chatwoot_token`), monta o CSV (uma linha por mensagem, sem notas internas) e manda pelo Resend, anexo, ao e-mail do cadastro; grava só a situação e a contagem (`rx_conversas_resultado`) e avisa em Clientes sem dados. O 31 não guarda mais as execuções que dão certo. O e-mail de cancelamento diz como baixar a agenda e os pacientes no painel (15 dias) e como pedir as conversas. |
 | 31 (apagar dados) | Asaas, Evolution API, Chatwoot, Postgres | 15 dias depois do cancelamento (cláusula 19.3): apaga a instância, os contatos da clínica no Chatwoot (menos os protegidos, e só com o token de um administrador do Chatwoot, conferido em `/api/v1/profile`; DEC-149) e as caixas, roda `rx_clinica_apagar`, esvazia a FAQ e limpa o cadastro (`status = 'Dados apagados'`). |
+| 31 (aviso de atraso, DEC-279) | `maria_saida` | Desde o `sql/135`: o "Gravar aviso de atraso" chama também a `rx_maria_cobranca_atrasada` (os dias e o link da cobrança, só o do Asaas), que põe o `cobranca.atrasada` na fila da Maria, um por dia; desligado até o tipo entrar na `maria_eventos`. |
 | 31 (resumo) | 02 | Pagantes no ar, receita mensal, em teste, em implantação e lista de atrasados, em Financeiro. |
 | 31 (foto do Asaas) | Asaas (só leitura), `asaas_fotos` | Todo dia, depois do "Config": para cada clínica com cliente no Asaas, lê as últimas 20 cobranças (`GET /payments`) e grava a foto (`rx_asaas_foto_gravar`). A Central só mexe em cobrança que está na foto. |
 
@@ -248,3 +249,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-215](../decisoes.md#dec-215) · Reativar a clínica do plano anual à vista até o vencimento sugerido (`sql/103`)
 - [DEC-223](../decisoes.md#dec-223) · Pix fora do Asaas sem atraso nem suspensão (`pagamento_fora_asaas`, `sql/108`; vencimento todo dia 15) e o WhatsApp que cai: faixa no painel e e-mail à clínica
 - [DEC-227](../decisoes.md#dec-227) · A Dra. Regina (CLI-904) fica: sem cobrança em 15/12/2026, a próxima em 15/01/2027, sem cancelamento (`sql/113`)
+- [DEC-279](../decisoes.md#dec-279) · O 31 põe a mensalidade em atraso na fila da Maria (`cobranca.atrasada`, `sql/135`), desligado

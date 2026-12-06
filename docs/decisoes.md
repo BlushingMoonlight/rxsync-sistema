@@ -21,7 +21,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-276**),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-281**),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -298,7 +298,7 @@ correspondente.
 | [DEC-259](#dec-259) | A caixa do WhatsApp (cadastro, mini teste e pedido de demonstração), a campanha (UTM) no cadastro e o cadastro parado há 12 meses apagado; os Termos v11 vão para o passo 17 | vigente (os Termos v11 sozinhos: substituída em parte pela DEC-262; o prazo do cadastro parado antes da conta, pela DEC-265) | — |
 | [DEC-260](#dec-260) | O aviso à Maria: a fila `maria_saida`, os gatilhos do cadastro, do mini teste e do pedido de demonstração e o workflow 44, com os 4 tipos ligados no PR 12; nada sai antes da chave do Jean (J-87) | vigente (o lead novo vai sempre com a chave: DEC-261) | — |
 | [DEC-261](#dec-261) | Lead novo nunca fica sem resposta: o e-mail ao Jean na hora (pedido de demonstração, cadastro começado e teste ao vivo) e o lead novo sempre à Maria com a chave dela (`sql/123`) | vigente | — |
-| [DEC-262](#dec-262) | Os Termos v10, v11 e v12 numa versão só, no passo 17 do plano da Maria, com um e-mail de 30 dias e um aceite | vigente | — |
+| [DEC-262](#dec-262) | Os Termos v10, v11 e v12 numa versão só, no passo 17 do plano da Maria, com um e-mail de 30 dias e um aceite | vigente (saiu como os Termos v11, DEC-276) | — |
 | [DEC-263](#dec-263) | O cadastro progressivo: o plano (a conta com 4 coisas, o mínimo, conectar, o resto em contexto, o CPF ou CNPJ só no pagar) e a retomada de quem parou (e-mail a todos; WhatsApp da Maria a todos, com o risco de bloqueio aceito) | vigente (o plano, aprovado pela DEC-265) | — |
 | [DEC-264](#dec-264) | Os leads na Central: as respostas do Jean às Q-LD-1 a Q-LD-6 (as listas saem do Crescimento; a Maria devolve o que fez num evento só; a primeira mensagem dela conta como "Em conversa"; um lead por pessoa; Leads na barra e no trilho; as metas da medição) | vigente (o código saiu com a DEC-267) | — |
 | [DEC-265](#dec-265) | O cadastro progressivo: as respostas do Jean às Q-CP-1 a Q-CP-6 (o fluxo aprovado; só o código no e-mail no começo; o cadastro parado antes da conta apagado em 30 dias; o teste sem cartão; a primeira resposta real; as duas bases na Política) | vigente | — |
@@ -309,9 +309,14 @@ correspondente.
 | [DEC-270](#dec-270) | As Q-CP1-1 a Q-CP1-7 do cadastro progressivo respondidas pelo Jean com as sugestões: o e-mail e o código sem senha, só o código no começo, o WhatsApp da clínica, um aceite só e a caixa de novidades em Conta, o mínimo numa tela, a primeira cobrança no fim do teste e a recusa sem confirmar o número | vigente | — |
 | [DEC-271](#dec-271) | Os 29 achados do ajuste fino (AF-1 a AF-29) aprovados pelo Jean como sugeridos: o AF-28 fica como está (substituído pela DEC-273); o AF-1 e o AF-27 só junto com a troca do Asaas para a produção; o AF-29 só se o bloqueio for semanal | vigente (o AF-28, substituído em parte pela DEC-273) | — |
 | [DEC-272](#dec-272) | A assistente só responde mensagem nova do paciente, uma vez cada (nada do histórico que a reconexão reentrega, do próprio aparelho nem de robô de empresa); fica calada 12 horas depois que a clínica responde; nunca retoma conversa sozinha (a retomada sai para todas); assunto que não é da clínica não vira oferta de consulta; o arquivo que ela não lê vai para a equipe com um "Recebi" só | vigente | — |
-| [DEC-273](#dec-273) | O ajuste fino do painel no código (AF-2, AF-6, AF-9, AF-19, AF-20, AF-21 e AF-28): os nomes do dicionário, os filtros da Agenda no feminino sem o "Ver as canceladas" no ⋯, e o "Organizar" ao lado do título de Pacientes (o AF-28 entra agora, por escolha da sessão, que o Jean deixou decidir); o AF-25 fica para um PR próprio | vigente | — |
+| [DEC-273](#dec-273) | O ajuste fino do painel no código (AF-2, AF-6, AF-9, AF-19, AF-20, AF-21 e AF-28): os nomes do dicionário, os filtros da Agenda no feminino sem o "Ver as canceladas" no ⋯, e o "Organizar" ao lado do título de Pacientes (o AF-28 entra agora, por escolha da sessão, que o Jean deixou decidir); o AF-25 saiu com a DEC-277 | vigente | — |
 | [DEC-274](#dec-274) | O ajuste fino da Central no código (AF-3 a AF-5, AF-7, AF-8, AF-10 a AF-18, AF-22, AF-23 e AF-26): os nomes do painel na ficha, a ordem do menu Ações, o "‹ Voltar" para o Mais, a aparência no Mais, as notas com o nome da chave, sem números repetidos; o AF-24 saiu com a DEC-275 | vigente | — |
 | [DEC-275](#dec-275) | O número de avisos não lidos no botão Avisos (barra, trilho e menu) e no "Mais" o total das seções que ficaram nele (AF-24, `sql/131`) | vigente | — |
+| [DEC-276](#dec-276) | Os Termos v11 e a Política v29: a versão única da DEC-262, sem a retomada (DEC-272), com a pausa de 12, 24 ou 48 horas, o suporte pelo WhatsApp de atendimento e as mensagens da assistente da RXSync ao responsável pela conta; a chave `termos_v11` (`sql/132`) | vigente | — |
+| [DEC-277](#dec-277) | O AF-25: "Integração e planilhas" vira um grupo com título dentro de Ajustes da agenda, sem a tela do meio; o Reservio, o link, a importação e as importações ficam a um toque a menos | vigente | — |
+| [DEC-278](#dec-278) | O webhook da pessoa que saiu da Maria (`pessoa.saiu`, workflow 46, `sql/134`): a chave pelo SHA-256, os campos exatos, o repetido ignorado e o 409; a pessoa achada pelo código, bloqueada pelo código e pelo código do telefone (HMAC com o segredo do banco), sem apagar o cadastro; nasce desligado | vigente | — |
+| [DEC-279](#dec-279) | Os avisos das clínicas clientes à Maria pela `maria_saida` (o PR 17, `sql/135`): a implantação parada, o fim do teste, o WhatsApp que cai e volta, o começo da operação, o cancelamento, a clínica parada e a mensalidade em atraso; sempre o responsável pela conta; um por ocorrência; nasce desligado | vigente | — |
+| [DEC-280](#dec-280) | O cadastro progressivo no servidor (o CP-2, `sql/136`): a conta nasce com o nome, o e-mail, o WhatsApp e o aceite, pelo código no e-mail, sem senha, "Em teste" e sem plano; um teste por WhatsApp; o faturamento passa ao pagar; o mínimo no lugar do onboarding; entrar só com o e-mail e o código | vigente | — |
 | [DEC-099](#dec-099) | Link de pagamento para a consulta marcada pela equipe, só quando ela pede | vigente | — |
 
 ## Códigos antigos
@@ -6848,7 +6853,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
   de hoje seguem na versão que aceitaram, e o contrato novo segue a regra da DEC-237.
 - **Por quê:** um aviso e um aceite incomodam menos a clínica e dão menos trabalho ao Jean.
 - **Descartado:** ligar a `termos_v10` agora e a v11 e a v12 depois.
-- **Situação:** vigente. Substitui em parte a DEC-237 (a chave e o e-mail) e a DEC-259 (os Termos v11 sozinhos).
+- **Situação:** vigente; a versão única saiu como os Termos v11 (DEC-276). Substitui em parte a DEC-237 (a chave e o e-mail) e a DEC-259 (os Termos v11 sozinhos).
 - **Código antigo:** —
 - **Origem:** J-89 da #167, respondida pelo Jean em 04/12/2026.
 - **Mapa:** [banco](mapa/banco.md)
@@ -7190,8 +7195,8 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Por quê (AF-28):** um ⋯ com um item só é um toque a mais sem nada para escolher; o padrão já existe na Agenda, e a
   lista dos caminhos e as listas das assistentes são gravadas de novo no mesmo par, então o caminho novo não fica sem
   conferência.
-- **Fica para depois:** o AF-25 ("Integração e planilhas" como grupo dentro de Ajustes da agenda) muda rotas e o voltar
-  de 4 telas e vai num PR próprio; os achados da Central, num lote próprio; o AF-1 e o AF-27 seguem com a troca do Asaas,
+- **Fica para depois:** o AF-25 ("Integração e planilhas" como grupo dentro de Ajustes da agenda), que mudava rotas e o
+  voltar de 4 telas, saiu num PR próprio (DEC-277); os achados da Central, num lote próprio; o AF-1 e o AF-27 seguem com a troca do Asaas,
   e o AF-29 segue condicionado (DEC-271).
 - **Descartado:** manter o ⋯ de Pacientes com um item só.
 - **Situação:** vigente.
@@ -7252,3 +7257,223 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Código antigo:** —
 - **Origem:** a aprovação do Jean de 05/12/2026 (DEC-271).
 - **Mapa:** [`central.md`](mapa/central.md), [`banco.md`](mapa/banco.md).
+
+### DEC-276
+**Os Termos v11 e a Política v29: a versão única, sem a retomada**
+- **Data:** 05/12/2026.
+- **Contexto:** a DEC-262 juntou numa versão só o que a v10, a v11 e a v12 dos Termos mudam (um e-mail de 30 dias e um
+  aceite); a DEC-272 tirou a retomada da conversa parada e fixou a pausa de pelo menos 12 horas depois da resposta da
+  clínica, e os Termos ainda prometiam a retomada e a pausa de 2 horas, que podia ser desligada. O pedido do Jean de
+  05/12/2026 junta também o texto que o plano da Maria guardava para a Política v30 e os Termos v12 (as mensagens dela ao
+  responsável pela conta, o PR 17), para ele aprovar uma vez só.
+- **Decisão:**
+  - **os Termos v11** (`termos/2026-12-v11.html`; a v10 continua publicada, como as anteriores): sai a retomada
+    (Definições, 7.9, 10.5, Anexo I e Anexo II, item 2); a pausa depois da resposta da equipe é de 12, 24 ou 48 horas
+    (padrão: 12) e não pode ser desligada (Definições, 10.3 e Anexo I); o Anexo I diz o que a assistente responde (só
+    mensagem nova, uma vez; nada de mensagem antiga reentregue, do próprio aparelho, automática de empresa nem de assunto
+    que não é da clínica; o arquivo que ela não lê recebe só um aviso e vai à equipe); o suporte é pelo WhatsApp de
+    atendimento da RXSync, que a assistente da RXSync pode responder primeiro, só para dúvidas de uso (5.2 e Anexo I, a
+    v11 do plano); e a nova 5.2.1, as mensagens da assistente da RXSync ao responsável pela conta durante o contrato (a
+    v12 do plano), que não substituem as comunicações da 21.4;
+  - **a Política v29**: a finalidade nova (as mensagens da assistente ao responsável pela conta, com os dados que a
+    RXSync manda a ela; a base é a execução do contrato na implantação, no fim do teste, na conexão e na mensalidade em atraso, e o legítimo interesse no acompanhamento do uso e no pedido de cancelamento), o suporte respondido primeiro por ela e o "pare" que ela
+    avisa à RXSync, que deixa de mandar os avisos sem apagar o cadastro (seções 3 e 5);
+  - **os números:** a versão única é a **v11** dos Termos e a **v29** da Política, os próximos números (o plano da Maria
+    as chamava de v12 e v30, contando com versões no meio que a DEC-262 juntou); o PR 16, que tira o Chatwoot, passa a
+    ser a Política v30;
+  - **a chave `termos_v11`** (`sql/132`, como a `termos_v10` do `sql/115`): a v11 vale nos contratos novos desde o Merge
+    e, para quem já é cliente, 30 dias depois de o Jean ligar a chave, no dia do e-mail às clínicas, em qualquer versão
+    anterior; a `termos_v10` não precisa ser ligada; o workflow 04 manda o "ligar_chave" da `termos_v11` à
+    `rx_central_termos_v11`;
+  - **o site:** todos os links dos Termos (a página inicial, o contratar, o painel, os guias, a Política) passam à v11.
+- **Por quê:** os Termos precisam dizer o que o sistema faz de verdade (a retomada saiu e a pausa mudou), e um e-mail e um
+  aceite incomodam menos a clínica.
+- **Descartado:** publicar como v12 e v30 (deixaria um buraco na numeração e no histórico); uma versão só para a retomada
+  e outra para as mensagens da assistente (dois e-mails).
+- **Situação:** vigente. As mensagens da assistente ao responsável só saem quando o Jean ligar os eventos do PR 17.
+- **Código antigo:** —
+- **Origem:** o pedido do Jean de 05/12/2026, trazido pelo orquestrador (DEC-262, DEC-272).
+- **Mapa:** [`site.md`](mapa/site.md), [`banco.md`](mapa/banco.md), [`central.md`](mapa/central.md),
+  [`funcionalidades.md`](mapa/funcionalidades.md), [`jornadas.md`](mapa/jornadas.md), [`painel.md`](mapa/painel.md).
+
+### DEC-277
+**"Integração e planilhas" vira um grupo dentro de Ajustes da agenda (AF-25)**
+- **Data:** 05/12/2026.
+- **Contexto:** o AF-25 do ajuste fino (DEC-271): a página do Reservio, a do link do sistema da clínica, a da importação
+  da agenda e a das importações ficavam no 4º nível (Agenda › Ajustes da agenda › Integração e planilhas › …), uma tela
+  a mais que a regra 10, uma exceção anotada no `docs/front/reservio-telas.md`.
+- **Decisão:** a tela do meio sai. As 4 linhas ficam num grupo com o título "Integração e planilhas", logo abaixo das
+  outras de Ajustes da agenda (como "Assinatura e WhatsApp" na Conta), com o mesmo resumo de cada uma (o Reservio com o
+  que há para fazer lá). As 4 telas voltam direto a Ajustes da agenda. Os caminhos escritos não mudam (o título do grupo
+  aparece no meio, como em Conta › Assinatura e WhatsApp › WhatsApp da clínica), e o endereço antigo
+  `#agenda/horarios/integracao` abre Ajustes da agenda.
+- **As assistentes:** a lista dos caminhos foi gravada de novo, e as listas do 06 e do 13 também; o 06 leva os lugares
+  novos pela `rx_central_ia_prompt` do `sql/133` (o `sql/130`, já aplicado, não muda).
+- **Por quê:** um toque a menos para as 4 telas, sem mudar nenhum caminho citado nos guias, nos e-mails e nas assistentes.
+- **Descartado:** levar as 4 linhas para fora de Ajustes da agenda (mudaria os caminhos escritos).
+- **Situação:** vigente.
+- **Código antigo:** —
+- **Origem:** a aprovação do Jean de 05/12/2026 (DEC-271).
+- **Mapa:** [`painel-novo.md`](mapa/painel-novo.md), [`painel.md`](mapa/painel.md), [`central.md`](mapa/central.md).
+
+### DEC-278
+**O webhook da pessoa que saiu da Maria: a RXSync para de mandar os avisos dela (`sql/134`, workflow 46)**
+- **Data:** 05/12/2026.
+- **Contexto:** quando a pessoa responde "pare" à Maria ou o Jean manda esquecê-la, a Maria avisa o negócio de origem
+  pelo `pessoa.saiu` (o contrato da seção 3.16 do `docs/fluxo/negocios.md` do marialuisa-sistema, DEC-279 de lá), para
+  ele parar de pedir mensagens a ela. A Política v29 (DEC-276) promete que a RXSync deixa de mandar os avisos sobre a
+  pessoa, sem apagar o cadastro; faltava o lado da RXSync.
+- **Decisão:**
+  - o workflow 46 ("Site - Pessoa que saiu da Maria") recebe `POST /webhook/maria/saida` e chama a
+    `rx_maria_pessoa_saiu` (`sql/134`), que confere, nesta ordem: a chave do cabeçalho `x-ml-chave` (o banco guarda só o
+    SHA-256, em `config_segredos`, `maria_saida_chave_sha256`; 401), o limite de 60 por minuto (429), os campos exatos do
+    contrato (`versao` 1, `evento_id` uuid, `tipo`, `ocorrido_em`, `ref_externa`, `pessoa.telefone_hmac` e `dados.motivo`
+    `pare` ou `esquecer`; faltando, a mais ou fora do formato, 400 com o nome do campo), o tipo (`pessoa.saiu`; outro,
+    403) e o repetido (o mesmo `evento_id` com o mesmo conteúdo, 200 com `duplicado`; com outro, 409); o resto, 202;
+  - a pessoa é achada pelo código que a RXSync mandou à Maria (o `CLI-NNN` do cadastro, o número do mini teste ou do
+    pedido de demonstração, o `CHAT-NNN`, sem espaço em volta); o código e o código do telefone dela (um HMAC-SHA256 com
+    o segredo `maria_bloqueio_segredo`, gerado no próprio banco pelo `sql/134`, que não se desfaz por tentativa sem ele)
+    entram na `maria_bloqueados`, para sempre, e o que ainda ia à Maria sobre ela sai da fila no estado próprio `saiu`
+    (nem falha nem desistência; o pedido do chat dela ganha a marca do alerta, para não virar o "a Maria não recebeu"); o gatilho `maria_saida_bloqueado` não deixa entrar aviso novo
+    dela, de nenhum tipo (os de hoje e os do PR 17); o cadastro não é apagado; o código desconhecido recebe 202 e nada
+    muda;
+  - o `telefone_hmac` não serve para achar a pessoa (é feito com a chave da Maria, que a RXSync não tem) e não é
+    guardado; o telefone também não: só o código dele, pseudonimizado com o segredo do banco;
+  - nasce desligado: sem o SHA-256 da chave, tudo recebe 503 (a Maria tenta de novo depois); o Jean liga rodando
+    `SELECT rx_maria_saida_chave_nova();` no terminal do Postgres, que guarda só o SHA-256 e devolve a chave uma vez,
+    para ele colar na credencial do n8n da Maria; para desligar, apaga a linha `maria_saida_chave_sha256`;
+  - o 46 não guarda execuções; os avisos recebidos (só o `evento_id`, o SHA-256 do conteúdo, o código e o motivo) saem em
+    90 dias.
+- **Por quê:** o "pare" é para sempre e não pode depender de a Maria lembrar sozinha; o bloqueio pelo telefone cobre a
+  mesma pessoa que volta por outra entrada (o pedido de demonstração e depois o cadastro). O chat do site não perde a
+  pessoa: com o aviso fora da fila, o pedido vai à equipe (a regra do `sql/125`).
+- **Descartado:** apagar o cadastro (a Política diz que fica); guardar o HMAC (o contrato diz para nunca guardar junto
+  do telefone, e ele não serve à RXSync); responder 404 desligado (o 503 diz o mesmo à Maria e não parece rota errada).
+- **Fica para depois:** na ficha do lead da Central, o aviso que saiu da fila pelo "pare" aparece como "a Maria não
+  recebeu" (a `rx_central_leads` só conhece o entregue), e a pessoa continua como lead comum em Leads (sem a marca
+  `parou`); os dois pedem uma mudança de tela, que passa primeiro pelo fluxo.
+- **Situação:** vigente (desligado até o Jean gerar a chave).
+- **Código antigo:** —
+- **Origem:** o pedido do Jean de 05/12/2026, trazido pelo orquestrador (o item 3).
+- **Mapa:** [`site.md`](mapa/site.md), [`banco.md`](mapa/banco.md), [`funcionalidades.md`](mapa/funcionalidades.md),
+  [`camadas.md`](mapa/camadas.md).
+
+### DEC-279
+**Os avisos das clínicas clientes à Maria pela fila `maria_saida`, desligados (`sql/135`, o PR 17)**
+- **Data:** 05/12/2026.
+- **Contexto:** o PR 17 do plano da Maria (`docs/planos/maria-funcionaria.md` do marialuisa-sistema, seção 8.4) leva à
+  Maria o que acontece com a clínica cliente, para ela acompanhar o responsável pela conta pelo WhatsApp. Os Termos v11
+  (cláusula 5.2.1) e a Política v29 (DEC-276) já dizem que a assistente da RXSync fala com o responsável durante o
+  contrato; faltava a RXSync mandar os avisos.
+- **Decisão:**
+  - 8 tipos novos entram na `maria_saida` na mesma transação em que o dado muda, pelos gatilhos do banco:
+    - `onboarding.parado` (o 25 grava `cadastro.parado_aviso`; só nas etapas de implantação, sem go-live): `etapa` e
+      `dias_parado`;
+    - `teste.acabando` (o 25 grava `cadastro.trial_aviso` com a data; o `painel …` que o 24 grava quando a clínica pede
+      para pagar o teste não conta): `termina_em` e `plano`;
+    - `whatsapp.caiu` e `whatsapp.voltou` (a vigia do 23 marca a queda real da clínica, com o e-mail a ela, na
+      `estado_workflows`: vale a primeira vez que o `avisado` e a marca `clinica` estão ligados, também quando a
+      marca chega numa checagem depois; a volta só depois de uma queda avisada): `caiu_em` e `voltou_em`;
+    - `cliente.golive` (o 23 grava `cadastro.data_golive`): `golive_em` e `plano`;
+    - `cliente.cancelamento` (a exclusão da conta confirmada pelo painel, `conta_exclusoes`): `motivo_escolhido`,
+      vazio por enquanto (o painel ainda não pergunta o motivo);
+    - `cliente.parou` (uma vez por dia, pelo 44, a `rx_maria_parados`: a clínica no ar há 7 dias ou mais, sem
+      mensagens de 7 a 30 dias): `dias_sem_uso`;
+    - `cobranca.atrasada` (o 31, no "Gravar aviso de atraso", chama a `rx_maria_cobranca_atrasada`): `dias` e
+      `link_pagamento`, só o link oficial do Asaas (outro endereço não entra);
+  - a pessoa é sempre o responsável pela conta: o WhatsApp do dono e, sem ele, o telefone do cadastro, nunca o número
+    da assistente da clínica nem um paciente; o consentimento vai como os Termos aceitos (a v11 em diante) ou, antes, a
+    caixa do WhatsApp; a clínica interna (de teste) e quem saiu da Maria (DEC-278) nunca geram aviso;
+  - um aviso por ocorrência: a coluna nova `maria_saida.ocorrencia` (a data, o começo da queda ou o número do pedido de
+    cancelamento) entra no índice único com o tipo e o código; os tipos de lead continuam um por código;
+  - nasce desligado: nenhum dos 8 tipos entra na chave `maria_eventos`; cada um liga por SQL num PR, quando o touch
+    point dele estiver pronto do lado da Maria;
+  - o aviso nunca derruba a gravação da clínica (falhou, fica só o aviso no registro do Postgres).
+- **Por quê:** o mesmo caminho dos avisos de lead (a fila com reenvio, o 44 e a chave da Maria), sem workflow novo e
+  sem mandar nada que a Maria ainda não saiba tratar.
+- **Descartado:** um tipo para a pessoa que não é o responsável (a equipe ou a assistente: os Termos falam só do
+  responsável); mandar o motivo do cancelamento em texto livre (só o motivo escolhido numa lista, quando o painel
+  perguntar).
+- **Fica para depois:** a pergunta do motivo no cancelamento do painel (uma mudança de tela, que passa primeiro pelo
+  fluxo).
+- **Situação:** vigente (desligado até cada tipo entrar na `maria_eventos`).
+- **Código antigo:** —
+- **Origem:** o pedido do Jean de 05/12/2026, trazido pelo orquestrador (o item 4, o PR 17 do plano da Maria).
+- **Mapa:** [`site.md`](mapa/site.md), [`clientes.md`](mapa/clientes.md), [`financeiro.md`](mapa/financeiro.md),
+  [`banco.md`](mapa/banco.md), [`funcionalidades.md`](mapa/funcionalidades.md).
+
+### DEC-280
+- **Contexto:** o CP-2 do plano do cadastro progressivo (`docs/planos/2026-12-05-cadastro-progressivo.md`, seção 4;
+  DEC-263, DEC-265 e DEC-270): o servidor da conta que nasce com 4 coisas, do código no e-mail e do mínimo, antes de a
+  página nova (o CP-3, no `rxsync`) existir. O contratar de hoje precisa continuar funcionando até o CP-3 sair.
+- **Decisão:**
+  - ações novas, ao lado das de hoje (nenhuma muda): no 20, `conta_pedir` e `conta_confirmar`, que vão à `rx_conta`
+    (`sql/136`); no 29, `entrar_email` (entrar só com o e-mail e o código) e `conta_minimo` (o mínimo, só o dono, pela
+    sessão). O contratar de hoje não manda `acao` e segue pelo caminho antigo; qualquer outra ação continua recusada;
+  - **criar a conta, passo 1 (`conta_pedir`):** o nome, o e-mail, o WhatsApp da clínica e o aceite único (os Termos, o
+    Anexo II e a Política). Grava o lead como a etapa 1 de hoje ("Lead sem aceite", a caixa do WhatsApp, a campanha e a
+    origem sem o que vem depois do `?`), com o mesmo e-mail ao Jean e a mesma fila da Maria, e manda o código de 6
+    dígitos só ao e-mail digitado. O código vale 15 minutos e só serve uma vez; o anterior vale até vencer; limites de 1
+    por minuto, 5 por hora e 10 por dia por e-mail e 10 por hora por IP. A tabela nova `conta_codigos` guarda só o
+    SHA-256 do e-mail e o bcrypt do código, com a prova do aceite, e cada linha sai 90 dias depois;
+  - **um teste por WhatsApp (Q-CP1-7, DEC-270):** o número (o DDD e os 8 últimos dígitos, a `rx_tel_chave`) que já
+    está num teste, numa clínica que já foi ao ar, num cadastro apagado ou num cliente recebe só "Não deu para começar
+    um teste novo com este WhatsApp.", sem dizer de quem é. A conferência vem antes da do e-mail e é igual para qualquer
+    e-mail (o que já é cliente também recebe a recusa), e a recusa fica gravada sem código, para contar nos limites por
+    e-mail e por IP;
+  - **o e-mail que já tem conta** recebe a mesma resposta na página (ninguém descobre pela tela se um e-mail é cliente),
+    e o e-mail que sai diz que ele já tem cadastro e mostra onde entrar, sem código. O caminho faz o mesmo bcrypt do
+    código (de enfeite) e, se o Resend falhar, dá a mesma mensagem do e-mail com código;
+  - **criar a conta, passo 2 (`conta_confirmar`):** com o código certo, a conta nasce "Em teste", modalidade teste,
+    sem plano e sem valores (o Gestão liberado pela `rx_recursos`, DEC-166), com o aceite gravado no cadastro (a versão,
+    a hora, o IP e o navegador) e em `aceites_documentos` (os Termos, o DPA e a Política, contexto `cadastro_conta`), o
+    dono do painel, a chave interna e a sessão já aberta (com o "Lembrar este aparelho", se pedido). Saem o comprovante
+    à clínica, o "Cadastro concluído" ao Jean e o aviso interno, sem dado pessoal. 5 códigos errados perdem o código; 10
+    errados do mesmo IP em 15 minutos bloqueiam o IP por 15 minutos;
+  - **sem senha (Q-CP1-1, DEC-270):** a conta nasce sem senha, e o `entrar_email` manda o código de entrar ao e-mail do
+    banco (o dono nasce pela `rx_painel_dono`, como no "criar a senha"); o e-mail sem painel recebe uma resposta com as
+    mesmas chaves (`ok`, `desafio` e `mensagem`, sem o `primeira`); o "Lembrar este aparelho" deixa de exigir senha, e
+    os textos que mandavam entrar "com o e-mail e a senha" ficam neutros; quem tem senha continua entrando como hoje;
+  - **o faturamento sai do aceite:** a conta nasce sem CPF ou CNPJ, razão social nem endereço de cobrança; eles entram no
+    pagar (o CP-4). O contratar de hoje continua pedindo, até o CP-3;
+  - **o mínimo (`conta_minimo`, só a conta que nasceu pelo `conta_confirmar`, marcada pelo aceite com o contexto
+    `cadastro_conta`, "Em teste" com o onboarding "Minimo" ou já "Em implantação"; a conta do contratar de hoje segue
+    pelo 21 e pelo 22):** o nome da clínica, o que atende, o endereço e os horários (por dia, no formato do
+    onboarding, ou em texto) gravam o que o 22 grava no fim do onboarding: o conteúdo, a grade, o número do WhatsApp (o
+    da conta), a instância e o token da conexão (a grade recomeça do que veio, e só o texto dos horários a deixa vazia);
+    a conta passa a "Em implantação", e o 23 faz o go-live quando o WhatsApp
+    conectar, como hoje. A conta nova nasce com o `onboarding_status` "Minimo", e o 21 não manda o formulário longo a
+    ela;
+  - o 20 deixa de guardar as execuções com erro (o código passa pelos nós).
+- **Por quê:** o caminho mais conservador: tudo o que é novo fica atrás de ações novas que a página de hoje não chama, e
+  a conta nova cai nos mesmos estados que o 21, o 22, o 23 e o 25 já conhecem, sem mexer neles; o lead continua
+  nascendo no primeiro passo, para a retomada, o e-mail ao Jean e a Maria valerem do mesmo jeito.
+- **Descartado:** criar a conta já no `conta_pedir` (sem o código, qualquer um criaria conta com o e-mail de outro);
+  dizer na tela que o e-mail já tem conta (contaria a qualquer um quem é cliente, #70); a senha na criação (DEC-270);
+  um status novo para a conta sem o mínimo (os workflows de hoje não o conheceriam).
+- **Questões abertas para o Jean** (o código seguiu a sugestão de cada uma, a mais conservadora; muda por PR se ele
+  decidir outra coisa):
+  - Q-CP2-1: a versão da Política aceita vem da página (o banco não guarda a versão vigente da Política, só a dos
+    Termos). Sugestão: fica assim, e uma chave da Política vigente entra junto com a próxima versão dela;
+  - Q-CP2-2: o aceite do DPA (o Anexo II) é gravado com a versão dos Termos, porque ele é parte deles. Sugestão: fica;
+  - Q-CP2-3: o mínimo não marca a aprovação do conteúdo da assistente (a do responsável técnico, cláusula 9.2 dos
+    Termos); o go-live segue a regra de hoje. Sugestão: a aprovação entra no CP-5, como um pedido do painel antes do
+    go-live;
+  - Q-CP2-4: a conta que chegar ao fim do teste sem plano (se o CP-4 ainda não tiver saído) é tratada como Essencial pela
+    `rx_plano`, como hoje com o plano vazio. Sugestão: o CP-4 sai antes de o CP-3 ir ao ar;
+  - Q-CP2-5: a pessoa da equipe convidada que ainda não criou a senha entra pelo convite, como hoje (não pelo
+    `entrar_email`). Sugestão: fica;
+  - Q-CP2-6: o WhatsApp é digitado sem conferência, então o número de um terceiro, digitado por engano ou de propósito,
+    pode bloquear o teste da clínica dona dele. Sugestão: contar só o número que conectou (o go-live) ou liberar o
+    número quando o cadastro anterior nunca conectou;
+  - Q-CP2-7: a conta com os dados apagados (`expurgo_em`) recebe o e-mail "já tem cadastro, entre no painel", mas o
+    painel dela está fechado. Sugestão: decidir junto com a DEC-121 (a clínica que volta recomeça limpa) e ajustar o
+    texto desse caso;
+  - Q-CP2-8: a Política precisa dizer que o IP fica 90 dias na `conta_codigos` e que o aceite guarda o IP e o
+    navegador. Sugestão: entra no CP-3, junto com a Política do cadastro parado.
+- **Situação:** vigente (as ações novas só são chamadas quando o CP-3 sair).
+- **Código antigo:** —
+- **Origem:** o plano do cadastro progressivo aprovado pelo Jean em 05/12/2026 (DEC-265) e as respostas das Q-CP1
+  (DEC-270), trazidos pelo orquestrador (o CP-2).
+- **Mapa:** [`clientes.md`](mapa/clientes.md), [`jornadas.md`](mapa/jornadas.md), [`banco.md`](mapa/banco.md),
+  [`funcionalidades.md`](mapa/funcionalidades.md).
