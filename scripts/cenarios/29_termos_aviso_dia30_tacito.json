@@ -1,0 +1,45 @@
+{
+  "_sobre": "Workflow 29 (DEC-290, sql/142): a mesma clínica, 30 dias depois do aviso da v12 (o vale_em dela é hoje). Esperado: grava o aceite tácito da v12 (cláusula 20.4), uma vez, e não pede mais nada. (antes: psql -f scripts/cenarios/29_painel_dados.sql -c \"INSERT INTO aceites_documentos (cliente_id, documento, versao, contexto) VALUES ('CLI-PNL-A', 'termos', '2026-12-v11', 'painel')\" -c \"INSERT INTO termos_avisos (cliente_id, versao, email, versao_antes, enviado_em, vale_em, resend_id) VALUES ('CLI-PNL-A', '2026-12-v12', 'dono@clinica-a.test', '2026-12-v11', now() - interval '30 days', (now() AT TIME ZONE 'America/Sao_Paulo')::date - 30 + 30, 'email-simulado')\")",
+  "inicio": "Webhook",
+  "itens": [
+    {
+      "body": {
+        "acao": "termos_estado",
+        "dados": {}
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "user-agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 Safari/605.1.15",
+        "x-rxsync-aparelho": "iPad",
+        "x-real-ip": "10.0.0.9",
+        "x-rxsync-painel": "abababababababababababababababababababababababababababababababab"
+      }
+    }
+  ],
+  "simular": {
+    "Mandar código por e-mail": [
+      {
+        "id": "email-simulado"
+      }
+    ],
+    "Mandar aviso por e-mail": [
+      {
+        "id": "email-simulado"
+      }
+    ],
+    "Notificar (entrada do painel)": [
+      {
+        "ok": true
+      }
+    ]
+  },
+  "_espera": [
+    "\"ok\":true",
+    "\"pendente\":false",
+    "\"versao\":\"2026-12-v12\"",
+    "\"tacito\":true",
+    "[{\"tacitos_v12\":\"1\"}]"
+  ],
+  "_depois_sql": "SELECT count(*) FILTER (WHERE versao = '2026-12-v12' AND contexto = 'uso_apos_vigencia') AS tacitos_v12 FROM aceites_documentos WHERE cliente_id = 'CLI-PNL-A'",
+  "_nao_espera": []
+}

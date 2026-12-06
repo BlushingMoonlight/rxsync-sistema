@@ -288,7 +288,7 @@ saíram no `sql/109`, DEC-224). Antes, ela seguia como nível 1.
 | 1 | só o botão Salvar | nada além da sessão | `cliente_editar_assistente`, `cliente_editar_configuracoes`, `cliente_editar_recursos`, `editar_limites`, `franquia_aviso_registrar`, `chave_api_limites`, `asaas_foto_atualizar`, `custo_ia_preco_salvar` (`sql/109`) |
 | 2 | antes/depois e o botão Confirmar | `confirmacao = 'CONFIRMAR'` | `cliente_editar_cadastro` (3 quando o e-mail de entrada muda), `cliente_congelar_renovar` (`sql/093`), `situacao_pausar`, `situacao_retomar`, `situacao_reativar`, `cancelamento_desfazer`, `link_painel_reenviar`, `link_conectar_reenviar`, `reenviar_onboarding`, `recurso_liberar`, `recurso_revogar`, `cliente_editar_empresa`, `chave_api_criar`, `aviso_destino_definir`, `aviso_destino_desligar`, `desfazer`, `conversas_enviar` (`sql/059`); `editar_limites` com "limitar" = SIM; `cobranca_teste_definir` para limpar |
 | 3 | também o nome da clínica; e a senha, se a última passou de 12 horas (DEC-095) | `confirmacao_nome` igual ao nome (sem maiúsculas e acentos, `rx_texto_busca`) e `rx_central_senha_recente` | `cliente_congelar`, `cliente_descongelar` (`sql/093`), `plano_trocar`, `situacao_suspender`, `cancelamento_agendar`, `preco_especial`, `cobranca_proxima_data`, `cobranca_vencimento`, `implantacao_isentar`, `pagamento_receber_dinheiro`, `teste_estender`, `link_painel_novo`, `chave_api_revogar` (nome da clínica dona da chave), `cobranca_teste_definir` |
-| — | toggle num toque, com "Desfazer" | sessão; chave "só por SQL" recusada | `ligar_chave` (menos ligar `tela_assistente`, nível 2, DEC-145; e ligar `termos_v7`, nível 3, "Termos v7" e a senha das últimas 12 horas, DEC-150) |
+| — | toggle num toque, com "Desfazer" | sessão; chave "só por SQL" recusada | `ligar_chave` (menos ligar `tela_assistente`, nível 2, DEC-145; as chaves dos Termos, `termos_v7` a `termos_v12`, nível 3, saíram no `sql/142`, DEC-290) |
 
 Sem conferência no servidor: telas (leitura), entrada (inclusive pelo aparelho lembrado), `sair`, `sair_todos` (nível 2 só na página),
 `encerrar_sessao`, `aparelho_*` e `senha_reconfirmar`.
@@ -310,7 +310,7 @@ ele só liga o que estava desligado, uma vez só, e nunca desliga nada.
 | `tela_agregados_pacientes` | NAO | 2 | **não**: só por SQL num PR, depois da análise jurídica (DEC-057); a Central recusa (cenário `04_ligar_chave_agregados`) |
 | `cobranca_teste_cliente` | vazio | 4 | não pela "ligar_chave": só por `cobranca_teste_definir` |
 | `asaas_ambiente` | sandbox | — | não: só por SQL. Desde o `sql/062` (#66, preparo), é dela que vem o endereço do Asaas da RXSync (`rx_asaas_api`, nos workflows 24, 25, 30 e 31); a troca para `producao` vai junto com a chave de produção (J-03) |
-| `termos_v7` | NAO (`sql/063`) | 2 | nível 3 ("Termos v7" e a senha das últimas 12 horas). Ligue no dia em que mandar o e-mail de 30 dias às clínicas: na primeira vez, a data da troca é gravada; daí em diante, contrato novo só grava a v7, e quem já é cliente tem 30 dias (depois, o aceite tácito da v7). Desligar ou religar depois não muda a data nem volta a v6 (DEC-150). **Ligada pelo Adminer em 24/10/2026** (a Central ainda não mostrava a janela; consertado no `rxsync` #80); o e-mail de 30 dias saiu no mesmo dia |
+| `termos_v7` a `termos_v12` | — | — | **saíram** no `sql/142` (DEC-290): a versão nova dos Termos vale sozinha (na contratação, na hora; para quem já é cliente, 30 dias depois do aviso que o 25 manda àquela clínica). As datas de troca já gravadas ficam em `estado_workflows`, só como registro |
 | `assistente_politica` | **SIM** (`sql/061`: a Política v18 declara a IA da Central, DEC-144) | 6 | **não**: só por SQL num PR |
 | `tela_assistente` | NAO (`sql/061`) | 6 | ligar = nível 2 e só com `assistente_politica` = SIM (DEC-145, J-38); desligar = um toque. Desligada, a IA da Central recusa tudo |
 | `tela_metricas` | NAO (`sql/061`) | 6 | sim (um toque) (DEC-146) |
@@ -375,10 +375,6 @@ flowchart LR
 | 02 | aparelhos | "Ler destinos (notificações)" (`rx_push_destinos`) → "Mandar notificações" (VAPID ES256 em JavaScript puro, sinal vazio) → "Anotar notificações" (`rx_push_anotar`; 404/410 apaga). O 02 calcula a chave pública (87 letras) e a grava (`rx_push_publica_gravar`; a regra do tamanho foi corrigida no `sql/083`) no primeiro aviso que passar por ele, ou na rotina de hora em hora (DEC-181) |
 | 02 | Resend | "É urgente?" (`alertas` e `falhas`) → "Mandar e-mail do alerta": só o assunto, a clínica e o link para Avisos, sem o texto |
 | 04 | `rx_central_extra` | `avisos_ver`, `avisos_lidos`, `aviso_apagar`, `avisos_apagar_lidos` (nível 2), `aviso_teste`, `totp_estado`, `totp_iniciar` e `totp_codigos_novos` (pedem a senha), `totp_ativar`, `push_chave`, `push_inscrever`, `push_sair` e `push_resumo` (sem sessão, só com a chave da inscrição) |
-| 04 | `rx_central_termos_v9` | `ligar_chave` da `termos_v9` (nível 3, "Termos v9", e a senha de novo depois de 12 horas; grava a data uma vez, `sql/105`, DEC-219) |
-| 04 | `rx_central_termos_v10` | `ligar_chave` da `termos_v10` (nível 3, "Termos v10", e a senha de novo depois de 12 horas; grava a data uma vez, `sql/115`, DEC-237) | Não precisa ser ligada (DEC-276): a `termos_v11` vale para quem está em qualquer versão anterior.
-| 04 | `rx_central_termos_v11` | `ligar_chave` da `termos_v11` (nível 3, "Termos v11", e a senha de novo depois de 12 horas; grava a data uma vez, `sql/132`, DEC-276) | Não precisa ser ligada (DEC-286): a `termos_v12` vale para quem está em qualquer versão anterior.
-| 04 | `rx_central_termos_v12` | `ligar_chave` da `termos_v12` (nível 3, "Termos v12", e a senha de novo depois de 12 horas; grava a data uma vez, `sql/139`, DEC-286) | Os Termos do contratar novo (a resposta à Q-CP3-10): ligar no dia do e-mail de 30 dias às clínicas.
 | 04 | 02 | "Notificar (aviso na Central)": o aviso de entrada, segurança e chaves vai à Central, assunto `entradas` |
 | 04 (banco) | entrada | Desde o `sql/083` (DEC-186), sem app autenticador: "entrar" e "Esqueci a senha" sorteiam o código e o 04 o manda ao e-mail de cadastro da Central (`rx_central_codigo_email`). As funções do app (`sql/082`) ficam sem uso; `rx_central_totp_ativo()` é sempre falso. |
 
@@ -485,8 +481,8 @@ only light` no `tokens.css`).
     `rxsync` #80). O servidor confere de novo (`rx_central`); se ele pedir um nível maior (ou outro nome no nível 3) do
     que a página sabia, a janela abre de novo no nível dele, uma vez, em vez de só mostrar "Toque em Confirmar para
     seguir" (era o que acontecia com a `termos_v7` antes do #80). Chave nova com nível: pôr também na lista da página,
-    para a janela já abrir certa e com o texto próprio. Depois de ligar a `termos_v7`, a mensagem não tem "Desfazer"
-    (desligar não volta a v6). Teste: `rxsync/scripts/central_acoes.mjs`.
+    para a janela já abrir certa e com o texto próprio. Desde a DEC-290 (`sql/142`), a lista só tem a `tela_assistente`
+    (nível 2): as chaves dos Termos e a lista `SEM_DESFAZER` saíram. Teste: `rxsync/scripts/central_acoes.mjs`.
 21. **[anotação]** **Os caminhos que os avisos citam são os do menu** (#219, `sql/079`). Os avisos da Central e as respostas do
     servidor citavam grupos do menu como se fossem telas (os grupos "Análise" e "Ajustes"); agora citam o toque: Central › Crescimento e Central › Ajustes da Central. No celular e no iPad em pé, as seções que não cabem
     na barra ficam em "Mais" (no celular, Central › Mais › Financeiro; desde a DEC-191, a árvore e as barras estão na seção "Árvore" acima, e o assistente cita os lugares novos, `sql/087`). O `verificar.mjs` confere com a lista dos caminhos de
@@ -561,6 +557,7 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-237](../decisoes.md#dec-237) · Os Termos v10 (a BrasilAPI, o sslip.io e o Reservio no Anexo II); a chave `termos_v10` (`sql/115`); um e-mail só com a v9
 - [DEC-276](../decisoes.md#dec-276) · Os Termos v11 e a Política v29 (a versão única da DEC-262, sem a retomada); a chave `termos_v11` (`sql/132`) pela `rx_central_termos_v11`
 - [DEC-286](../decisoes.md#dec-286) · Os Termos v12 (o contratar novo como ele é); a chave `termos_v12` (`sql/139`) pela `rx_central_termos_v12`; a `termos_v11` não precisa ser ligada
+- [DEC-290](../decisoes.md#dec-290) · Os Termos sem chave: saem as chaves `termos_v7` a `termos_v12` (as linhas, as funções, os gatilhos, os ramos do 04 e a parte da página); a versão nova vale sozinha, com o aviso de 30 dias automático pelo 25
 - [DEC-238](../decisoes.md#dec-238) · A credencial única do Postgres nos workflows fica (risco aceito, ponto 5)
 - [DEC-257](../decisoes.md#dec-257) · A ficha mostra "desconectado pelo WhatsApp, precisa reconectar" (`central_whatsapp.motivo`, `sql/120`)
 - [DEC-264](../decisoes.md#dec-264) · Os leads (desenho aprovado, `docs/front/leads.md`): a seção Leads em Operação, na barra e no trilho; as listas saem do Crescimento; um lead por pessoa; a Maria devolve `lead.atualizado`

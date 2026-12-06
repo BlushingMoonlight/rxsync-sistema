@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 29 (DEC-150): antes da troca (chave termos_v7 nunca ligada), a clínica que já aceitou a v6 não vê pedido nenhum. (antes: psql -f scripts/cenarios/29_painel_dados.sql -c \"INSERT INTO aceites_documentos (cliente_id, documento, versao, contexto) VALUES ('CLI-PNL-A', 'termos', '2026-10-v6', 'painel')\")",
+  "_sobre": "Workflow 29 (DEC-290, sql/142): clínica que aceitou a v11 e ainda não recebeu o aviso da v12. Esperado: a faixa aparece sem data (o painel diz \"30 dias depois do aviso por e-mail\"), o aceite antecipado vale e nada tácito é gravado. (antes: psql -f scripts/cenarios/29_painel_dados.sql -c \"INSERT INTO aceites_documentos (cliente_id, documento, versao, contexto) VALUES ('CLI-PNL-A', 'termos', '2026-12-v11', 'painel')\")",
   "inicio": "Webhook",
   "itens": [
     {
@@ -35,10 +35,11 @@
   },
   "_espera": [
     "\"ok\":true",
-    "\"pendente\":false",
-    "\"versao\":\"2026-10-v6\""
+    "\"pendente\":true",
+    "\"versao\":\"2026-12-v12\"",
+    "\"clientes_desde_texto\":null"
   ],
   "_nao_espera": [
-    "2026-10-v7"
+    "tacito"
   ]
 }

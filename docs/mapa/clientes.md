@@ -12,7 +12,7 @@ grátis) e o plano Enterprise (API, avisos de eventos e envio de mensagens).
 | 22 | Clientes - Receber onboarding | webhook `POST /onboarding` (`onboarding.html`) | `cadastro` | `cadastro`, `grade_horarios`, `faq` | 02 | Resend |
 | 23 | Clientes - Conexão e go-live | webhook `POST /conectar` (`conectar.html` e painel); a cada 5 minutos (go-live); a cada 5 minutos (vigia, DEC-257) | `cadastro`, `faq`, `config_segredos` | `cadastro`, `faq`, `estado_workflows` | 02 | Evolution API, Chatwoot, Resend |
 | 24 | Clientes - Painel do cliente | webhook `POST /autoedicao` (painel, workflows 13 e 26) | quase todas as tabelas da clínica | `cadastro`, agenda, médicos, pré-consulta, feriados, documentos e pacientes (`rx_paciente_painel`) | 30 (`/cobrar-agora`), 02 | Asaas, Chatwoot (relatórios), Resend |
-| 25 | Clientes - Controle do teste grátis | de hora em hora | `cadastro`, `faq`, `config_segredos` (token do Chatwoot) | `cadastro`, `faq`; apaga tudo da clínica (`rx_clinica_apagar`: `agendamentos`, `medicos`, `pacientes` e o resto) | 02 | Asaas, Evolution API, Chatwoot, Resend |
+| 25 | Clientes - Controle do teste grátis | de hora em hora | `cadastro`, `faq`, `config_segredos` (token do Chatwoot), `termos_versoes` | `cadastro`, `faq`, `termos_avisos` (o aviso de 30 dias dos Termos, DEC-290); apaga tudo da clínica (`rx_clinica_apagar`: `agendamentos`, `medicos`, `pacientes` e o resto) | 02 | Asaas, Evolution API, Chatwoot, Resend |
 | 26 | Clientes - API para extensões | webhook `POST /api` (sistema da clínica Enterprise) | `pacientes`, `agendamentos`, `medicos`, `tipos_consulta`, `respostas_preconsulta`, `cadastro` | `api_uso`, `api_chaves`, `api_envios` (pelas funções) | 24 (`/autoedicao`) | — |
 | 27 | Clientes - Avisos de eventos | a cada minuto; webhook `POST /avisos-teste` (receptor de teste) | `avisos_saida`, `avisos_destinos`, `cadastro` | `avisos_saida`, `avisos_teste_recebidos` | 02 | o endereço da clínica (HTTP) |
 | 28 | Clientes - Envio de mensagens | a cada minuto | `api_envios`, `cadastro` | `api_envios`, `uso_mensagens`, `clinica_ultimo_envio`, `avisos_saida` | — | Chatwoot |
@@ -160,11 +160,15 @@ flowchart LR
   C --> AX[avisar exclusão]
   C --> EX[expurgar]
   EX --> FORA[Asaas, Evolution,<br/>Chatwoot, rx_clinica_apagar]
+  T --> TA[Clínicas com conta sem aviso<br/>da versão nova dos Termos]
+  TA --> TE[Resend: aviso de 30 dias]
+  TE --> TG[termos_avisos:<br/>só com o id do envio]
 ```
 
 | Origem | Destino | O que passa |
 |---|---|---|
-| 25 | `cadastro` | Só `modalidade = 'teste'` e não interna. As ações e e-mails saem a partir das 8h. |
+| 25 | `cadastro` | Só `modalidade = 'teste'` e não interna (fora o aviso dos Termos, abaixo). As ações e e-mails saem a partir das 8h. |
+| 25 (aviso dos Termos, DEC-290, `sql/142`) | Resend, `termos_avisos`, 02 | "Reservar avisos dos Termos" (`rx_termos_avisos_reservar`): das 8h às 20h, até 40 clínicas com conta por rodada (e-mail, uma versão aceita, sem Cancelado, Dados apagados nem Excluir agora) que ainda não aceitaram a versão mais nova (`termos_versoes`) nem foram avisadas dela, reservadas por 30 minutos, com o e-mail pronto e o dia em que a versão passa a valer (hoje + 30) → "Enviar aviso dos Termos" (Resend, um por vez) → "Gravar aviso dos Termos" (`rx_termos_aviso_gravar`: só com o id do Resend a clínica conta como avisada; sem ele, a tentativa e o motivo) → na terceira falha, "Notificar (aviso dos Termos)" em Clientes. O resto vai na rodada seguinte. |
 | 25 (avisar, encerrar, reativar, converter) | `cadastro`, Resend, 02 | Grava `trial_aviso`, `ativo`, `status`, `modalidade = 'contratado'`; e-mails de aviso, de cobrança e de pagamento confirmado; avisos em Clientes. |
 | 25 (parado) | 02 | Cadastrou há 3 dias e não foi ao ar: aviso único em Clientes (`parado_aviso`). |
 | 25 (parado, fim do teste) | `maria_saida` | Desde o `sql/135` (DEC-279): o `parado_aviso` e o `trial_aviso` gravados põem o `onboarding.parado` (etapa e dias parado) e o `teste.acabando` (fim do teste e plano) na fila da Maria, pelos gatilhos do `cadastro`; desligados até cada tipo entrar na `maria_eventos`. |
@@ -325,3 +329,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-279](../decisoes.md#dec-279) · Os avisos das clínicas à Maria (`sql/135`): a implantação parada, o fim do teste, o WhatsApp que cai e volta, o go-live e o cancelamento confirmado pelo painel, desligados
 - [DEC-283](../decisoes.md#dec-283) · O pagar do cadastro progressivo (`sql/137`): a conta em teste sem plano escolhe o plano no painel; o 25 manda escolher o plano no aviso e no fim do teste; o contratar de hoje não muda
 - [DEC-285](../decisoes.md#dec-285) · O contratar só cria a conta (o D1 e o D2) e o painel abre no primeiro acesso (Sobre a clínica e Conectar o WhatsApp, `sql/138`)
+- [DEC-290](../decisoes.md#dec-290) · O 25 manda o aviso de 30 dias dos Termos às clínicas com conta, sozinho, e grava a prova de cada envio (`termos_avisos`); a faixa do painel e o aceite tácito pela data de cada clínica

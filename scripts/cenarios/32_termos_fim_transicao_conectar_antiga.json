@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 32 (DEC-150): clínica que já é cliente, 10 dias depois de ligar a chave termos_v7. Durante os 30 dias do aviso (cláusula 20.2), a v6 ainda vale: conectar o Asaas com a v6 marcada (página antiga) passa e grava o aceite da v6. (antes: psql -f scripts/cenarios/10_pagamento_dados.sql -f scripts/cenarios/32_asaas_dados.sql -c \"INSERT INTO estado_workflows (workflow, chave, valor) VALUES ('termos', 'v7_ligada_em', jsonb_build_object('em', now() - interval '10 days')) ON CONFLICT (workflow, chave) DO UPDATE SET valor = EXCLUDED.valor\")",
+  "_sobre": "Workflow 32 (DEC-150, DEC-290): toda clínica com conta já está na v12 (fim da transição): conectar com a v6 marcada (página antiga) é recusado com o pedido de recarregar; nada é chamado no Asaas. (antes: psql -f scripts/cenarios/10_pagamento_dados.sql -f scripts/cenarios/32_asaas_dados.sql -c \"INSERT INTO aceites_documentos (cliente_id, documento, versao, contexto) SELECT cliente_id, 'termos', '2026-12-v12', 'painel' FROM cadastro\")",
   "_sessao": "pag-ess",
   "inicio": "Webhook (painel)",
   "itens": [
@@ -41,14 +41,13 @@
     ]
   },
   "_espera": [
-    "Asaas conectado à conta Consultório Teste",
-    "GET https://api-sandbox.asaas.com/v3/myAccount/commercialInfo/",
-    "POST https://api-sandbox.asaas.com/v3/webhooks",
-    "\"ambiente\":\"sandbox\",\"conta_nome\":\"Consultório Teste\",\"webhook_id\":\"wh_novo\",\"hash\":64,\"aceite\":\"2026-10-v6\",\"ip\":\"200.100.50.25\""
+    "Os Termos mudaram. Recarregue a página para ver a versão nova (2026-12-v12)."
   ],
   "_nao_espera": [
     "$aact_",
-    "12345678000199"
+    "12345678000199",
+    "Asaas conectado",
+    "POST https://api-sandbox.asaas.com/v3/webhooks"
   ],
   "http": {
     "GET /myAccount/commercialInfo/": {
@@ -66,6 +65,5 @@
         "url": "https://exemplo"
       }
     }
-  },
-  "_depois_sql": "SELECT ambiente, conta_nome, webhook_id, length(webhook_token_hash) AS hash, (SELECT versao FROM aceites_documentos WHERE cliente_id = 'pag-ess') AS aceite, (SELECT ip FROM aceites_documentos WHERE cliente_id = 'pag-ess') AS ip FROM integracoes_pagamento WHERE cliente_id = 'pag-ess'"
+  }
 }

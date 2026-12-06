@@ -783,8 +783,8 @@
         112
       ],
       "parameters": {
-        "content": "## 25 - Clientes - Controle do teste grátis\n\n**Colunas na tabela cadastro:** `modalidade` (teste | contratado), `trial_fim` (AAAA-MM-DD), `trial_aviso`.\n\n**Regra:** só mexe em linhas com modalidade = teste. Quem já é cliente (modalidade vazia) nunca é tocado.\n\n- **Aviso:** status Ativo, até 2 dias antes do `trial_fim`, 1 vez.\n- **Suspensão:** depois do `trial_fim`, a partir das 8h: ativo = NAO, status Teste encerrado, e-mail de cobrança.\n- **Pago:** o workflow 30 marca Pago quando o Asaas confirma o pagamento (ou você marca à mão) e este fluxo religa (ou só converte, se ainda não foi ao ar).\n\n`trial_fim` é gravado pelo workflow 23 no go-live (go-live + 7 dias). O cliente usa até o fim desse dia.\n\n**Colunas novas também:** `parado_aviso`, `expurgo_aviso`, `expurgo_em`.\n\n**Exclusão de dados:** teste encerrado há mais de 15 dias, ou cadastro parado 30 dias sem conectar. Manda o aviso interno, espera até o ciclo seguinte (depois das 8h) e então apaga: assinatura e taxa no Asaas, instância Evolution, inboxes do Chatwoot, todos os dados da clínica no Postgres (rx_clinica_apagar, sql/026: agenda, pacientes, médicos, grades, uso, integração e o resto), FAQ e configuração nas tabelas faq e cadastro. Para adiar: data futura em `expurgo_aviso`.\n\n**Jornada do teste (DEC-166, sql/068), só no teste aceito depois do sql/068:** o teste libera tudo do Gestão (rx_recursos); no dia 0, às 18h, se ainda não conectou, um e-mail com o próximo passo; do dia seguinte ao go-live até o último dia, um resumo diário por e-mail com os números de ontem (depois das 8h, um por dia, gravado em estado_workflows '25_jornada'); no aviso do dia 5 e no e-mail do fim, os números do teste e o que o plano escolhido não inclui.\n\n**Teste parado:** 3 dias depois do cadastro sem ir ao ar, manda o aviso interno uma vez.",
-        "height": 720,
+        "content": "## 25 - Clientes - Controle do teste grátis\n\n**Colunas na tabela cadastro:** `modalidade` (teste | contratado), `trial_fim` (AAAA-MM-DD), `trial_aviso`.\n\n**Regra:** só mexe em linhas com modalidade = teste. Quem já é cliente (modalidade vazia) nunca é tocado, fora o aviso de 30 dias dos Termos (no fim).\n\n- **Aviso:** status Ativo, até 2 dias antes do `trial_fim`, 1 vez.\n- **Suspensão:** depois do `trial_fim`, a partir das 8h: ativo = NAO, status Teste encerrado, e-mail de cobrança.\n- **Pago:** o workflow 30 marca Pago quando o Asaas confirma o pagamento (ou você marca à mão) e este fluxo religa (ou só converte, se ainda não foi ao ar).\n\n`trial_fim` é gravado pelo workflow 23 no go-live (go-live + 7 dias). O cliente usa até o fim desse dia.\n\n**Colunas novas também:** `parado_aviso`, `expurgo_aviso`, `expurgo_em`.\n\n**Exclusão de dados:** teste encerrado há mais de 15 dias, ou cadastro parado 30 dias sem conectar. Manda o aviso interno, espera até o ciclo seguinte (depois das 8h) e então apaga: assinatura e taxa no Asaas, instância Evolution, inboxes do Chatwoot, todos os dados da clínica no Postgres (rx_clinica_apagar, sql/026: agenda, pacientes, médicos, grades, uso, integração e o resto), FAQ e configuração nas tabelas faq e cadastro. Para adiar: data futura em `expurgo_aviso`.\n\n**Jornada do teste (DEC-166, sql/068), só no teste aceito depois do sql/068:** o teste libera tudo do Gestão (rx_recursos); no dia 0, às 18h, se ainda não conectou, um e-mail com o próximo passo; do dia seguinte ao go-live até o último dia, um resumo diário por e-mail com os números de ontem (depois das 8h, um por dia, gravado em estado_workflows '25_jornada'); no aviso do dia 5 e no e-mail do fim, os números do teste e o que o plano escolhido não inclui.\n\n**Teste parado:** 3 dias depois do cadastro sem ir ao ar, manda o aviso interno uma vez.\n\n**Aviso de 30 dias dos Termos (DEC-290, sql/142), sem chave na Central:** a cada hora, das 8h às 20h, até 40 clínicas com conta (e-mail, uma versão aceita, sem Cancelado, Dados apagados nem Excluir agora) que ainda não aceitaram a versão mais nova (`termos_versoes`, publicada pela data do documento) nem foram avisadas dela recebem o e-mail pelo Resend, com o dia em que a versão passa a valer (hoje + 30). Só o envio com o id do Resend conta (`termos_avisos`); o que falha tenta de novo na rodada seguinte e, na terceira falha, avisa a equipe.",
+        "height": 840,
         "width": 420
       }
     },
@@ -1925,6 +1925,201 @@
           "name": "Postgres RXSync"
         }
       }
+    },
+    {
+      "id": "87cb3f0b-f45e-4cfd-ad99-1c91847c49db",
+      "name": "Reservar avisos dos Termos",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "position": [
+        -672,
+        2400
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- DEC-290 (sql/142): o aviso de 30 dias dos Termos, sem chave na Central. Das 8h às 20h, até 40 clínicas com conta que ainda\n-- não aceitaram a versão mais nova nem foram avisadas dela, com o e-mail pronto e a data (hoje + 30). A reserva segura\n-- a clínica por 30 minutos: duas rodadas nunca mandam o mesmo aviso. O que passar de 40 vai na rodada seguinte.\nSELECT * FROM rx_termos_avisos_reservar(40);",
+        "options": {}
+      },
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
+    },
+    {
+      "id": "9eeac614-8f9f-4e08-ac34-c4d2df7987b1",
+      "name": "Tem aviso dos Termos?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -448,
+        2400
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "e0df8cb4-8071-4a01-a0e4-688ec44d33ba",
+              "leftValue": "={{ !!$json.para && !!$json.html }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      }
+    },
+    {
+      "id": "7482bfec-5c81-406a-910e-843965dc5bee",
+      "name": "Enviar aviso dos Termos",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "onError": "continueRegularOutput",
+      "position": [
+        -224,
+        2400
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.resend.com/emails",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ from: 'RXSync <contato@rxsync.com.br>', to: [$json.para], reply_to: 'contato@rxsync.com.br', subject: $json.assunto, html: $json.html }) }}",
+        "options": {
+          "batching": {
+            "batch": {
+              "batchSize": 1,
+              "batchInterval": 600
+            }
+          },
+          "timeout": 15000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "go96Vh6kalFyVktS",
+          "name": "Resend"
+        }
+      }
+    },
+    {
+      "id": "574d033f-0efd-46e3-b7f0-a4b577df5d0a",
+      "name": "Gravar aviso dos Termos",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "position": [
+        0,
+        2400
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- DEC-290 (sql/142): só com o id do Resend a clínica conta como avisada (a prova da cláusula 20: quem, quando, qual versão e\n-- o id do envio). Sem o id, soma a falha e tenta de novo na rodada seguinte; na terceira, o aviso à equipe.\nSELECT rx_termos_aviso_gravar($1::text, $2::text, NULLIF($3::text, '')::date, $4::text, $5::text) AS r;",
+        "options": {
+          "queryBatching": "independently",
+          "queryReplacement": "={{ [ $('Tem aviso dos Termos?').item.json.cliente_id, $('Tem aviso dos Termos?').item.json.versao, String($('Tem aviso dos Termos?').item.json.vale_em || '').slice(0, 10), String($json.id || ''), $json.id ? '' : String(($json.error && ($json.error.message || $json.error.description)) || $json.message || 'o Resend não devolveu o id do envio').slice(0, 300) ] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
+    },
+    {
+      "id": "c3721796-7051-4cc6-b18d-2ebb3b695285",
+      "name": "Tem falha a avisar?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        224,
+        2400
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "0a30b262-c3dd-4f92-bedd-85dfe2f88c69",
+              "leftValue": "={{ !!($json.r || {}).aviso_equipe }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      }
+    },
+    {
+      "id": "33a04bab-5341-4229-b00c-e1f70d84e59b",
+      "name": "Notificar (aviso dos Termos)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "onError": "continueRegularOutput",
+      "position": [
+        448,
+        2400
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io/webhook/notificar",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "categoria",
+              "value": "clientes"
+            },
+            {
+              "name": "texto",
+              "value": "=📄 Aviso dos Termos não saiu\n\n{{ $json.r.aviso_equipe }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "7RJK1QI2PSCAwlSg",
+          "name": "Evolution API"
+        }
+      }
     }
   ],
   "connections": {
@@ -1933,6 +2128,11 @@
         [
           {
             "node": "Ler cadastros",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Reservar avisos dos Termos",
             "type": "main",
             "index": 0
           }
@@ -2485,6 +2685,63 @@
         [
           {
             "node": "Gravar envio da jornada",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Reservar avisos dos Termos": {
+      "main": [
+        [
+          {
+            "node": "Tem aviso dos Termos?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tem aviso dos Termos?": {
+      "main": [
+        [
+          {
+            "node": "Enviar aviso dos Termos",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Enviar aviso dos Termos": {
+      "main": [
+        [
+          {
+            "node": "Gravar aviso dos Termos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gravar aviso dos Termos": {
+      "main": [
+        [
+          {
+            "node": "Tem falha a avisar?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tem falha a avisar?": {
+      "main": [
+        [
+          {
+            "node": "Notificar (aviso dos Termos)",
             "type": "main",
             "index": 0
           }

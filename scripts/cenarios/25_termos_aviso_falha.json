@@ -1,0 +1,30 @@
+{
+  "_sobre": "Workflow 25 (DEC-290, sql/142): o Resend falha (o nó dá erro e segue): a clínica não conta como avisada, a tentativa e o motivo ficam gravados e o aviso volta na rodada seguinte; na primeira falha, sem aviso à equipe. (antes: psql -c \"INSERT INTO termos_versoes (versao, publicada_em, mudancas) VALUES ('2099-01-v99', (now() AT TIME ZONE 'America/Sao_Paulo')::date, '[]') ON CONFLICT DO NOTHING; INSERT INTO cadastro (cliente_id, email, nome_exibicao, status, ativo, modalidade, versao_termos) VALUES ('CLI-TSC-W', 'w@clinica-tsc.test', 'Clínica TSC W', 'Ativo', 'SIM', 'contratado', '2026-12-v11'); SELECT count(*) FROM rx_termos_avisos_reservar(500, ((now() AT TIME ZONE 'America/Sao_Paulo')::date + time '10:00') AT TIME ZONE 'America/Sao_Paulo');\")",
+  "inicio": "Tem aviso dos Termos?",
+  "itens": [
+    {
+      "cliente_id": "CLI-TSC-W",
+      "versao": "2099-01-v99",
+      "para": "w@clinica-tsc.test",
+      "assunto": "Os Termos de Uso da RXSync mudaram (versão 2099-01-v99)",
+      "html": "<div style=\"font-family:Arial,Helvetica,sans-serif;max-width:600px\">aviso inventado</div>",
+      "vale_em": "2099-02-10"
+    }
+  ],
+  "mostrar_corpo_http": true,
+  "falhar": [
+    "Enviar aviso dos Termos"
+  ],
+  "_espera": [
+    "Enviar aviso dos Termos ✗ FALHOU, seguiu",
+    "\"avisada\":false",
+    "\"resend_id\":\"\"",
+    "\"tentativas\":1",
+    "\"vale_em\":null"
+  ],
+  "_nao_espera": [
+    "webhook/notificar",
+    "\"avisada\":true"
+  ],
+  "_depois_sql": "SELECT enviado_em IS NOT NULL AS avisada, resend_id, tentativas, ultimo_erro, vale_em::text AS vale_em FROM termos_avisos WHERE cliente_id = 'CLI-TSC-W'"
+}

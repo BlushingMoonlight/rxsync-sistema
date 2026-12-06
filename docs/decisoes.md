@@ -21,7 +21,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-290**; a DEC-288 é do PR que tira o Chatwoot do site),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-291**; a DEC-288 é do PR que tira o Chatwoot do site),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -274,7 +274,7 @@ correspondente.
 | [DEC-234](#dec-234) | A clínica CLI-903 fica "Suspenso", não passa pelo fim de contrato pelo 31 e não vem para o banco novo; some com o Postgres dedicado (Q-F4-17) | vigente | — |
 | [DEC-235](#dec-235) | Fase 4, trilha 1: o Chatwoot e a Evolution nos endereços automáticos do Dokploy (os 12 workflows, os cenários, o site e os documentos) e a Política v27 (o sslip.io também no chat e no WhatsApp) | vigente | — |
 | [DEC-236](#dec-236) | Fase 4: o workflow 07 e a Action "Fase 4" montam, copiam e conferem o banco novo, sem as linhas saírem do n8n; temporários (saem no PR 6) | vigente | — |
-| [DEC-237](#dec-237) | Os Termos v10 com a Fase 4 (a BrasilAPI, o sslip.io e o Reservio no Anexo II; `sql/115`, a chave `termos_v10`; um e-mail só com a v9) | vigente (a chave e o e-mail: substituídos em parte pela DEC-262) | — |
+| [DEC-237](#dec-237) | Os Termos v10 com a Fase 4 (a BrasilAPI, o sslip.io e o Reservio no Anexo II; `sql/115`, a chave `termos_v10`; um e-mail só com a v9) | vigente (a chave e o e-mail: substituídos em parte pela DEC-262; a chave e o e-mail à mão, pela DEC-290) | — |
 | [DEC-238](#dec-238) | A credencial única do Postgres nos workflows fica (risco aceito; ponto 5 da Central) | vigente | — |
 | [DEC-239](#dec-239) | O padrão de nomes da #265: a seção 3 do relatório, as 6 linhas do dicionário, `cliente_id` e `/webhook/autoedicao` como exceção, os pacotes B a D depois da Fase 4 | vigente | D-09 |
 | [DEC-240](#dec-240) | Redesenho: corpo do site em 18 px (`--t-corpo-site`), a tela Hoje como prova, WCAG 2.2 AA só depois dos testes, depoimento sem número, animação que para; sumário do contrato e arrependimento viram tarefas jurídicas do Jean | vigente | — |
@@ -298,7 +298,7 @@ correspondente.
 | [DEC-259](#dec-259) | A caixa do WhatsApp (cadastro, mini teste e pedido de demonstração), a campanha (UTM) no cadastro e o cadastro parado há 12 meses apagado; os Termos v11 vão para o passo 17 | vigente (os Termos v11 sozinhos: substituída em parte pela DEC-262; o prazo do cadastro parado antes da conta, pela DEC-265) | — |
 | [DEC-260](#dec-260) | O aviso à Maria: a fila `maria_saida`, os gatilhos do cadastro, do mini teste e do pedido de demonstração e o workflow 44, com os 4 tipos ligados no PR 12; nada sai antes da chave do Jean (J-87) | vigente (o lead novo vai sempre com a chave: DEC-261) | — |
 | [DEC-261](#dec-261) | Lead novo nunca fica sem resposta: o e-mail ao Jean na hora (pedido de demonstração, cadastro começado e teste ao vivo) e o lead novo sempre à Maria com a chave dela (`sql/123`) | vigente | — |
-| [DEC-262](#dec-262) | Os Termos v10, v11 e v12 numa versão só, no passo 17 do plano da Maria, com um e-mail de 30 dias e um aceite | vigente (saiu como os Termos v11, DEC-276) | — |
+| [DEC-262](#dec-262) | Os Termos v10, v11 e v12 numa versão só, no passo 17 do plano da Maria, com um e-mail de 30 dias e um aceite | vigente (saiu como os Termos v11, DEC-276; a chave e o e-mail à mão: substituída em parte pela DEC-290) | — |
 | [DEC-263](#dec-263) | O cadastro progressivo: o plano (a conta com 4 coisas, o mínimo, conectar, o resto em contexto, o CPF ou CNPJ só no pagar) e a retomada de quem parou (e-mail a todos; WhatsApp da Maria a todos, com o risco de bloqueio aceito) | vigente (o plano, aprovado pela DEC-265) | — |
 | [DEC-264](#dec-264) | Os leads na Central: as respostas do Jean às Q-LD-1 a Q-LD-6 (as listas saem do Crescimento; a Maria devolve o que fez num evento só; a primeira mensagem dela conta como "Em conversa"; um lead por pessoa; Leads na barra e no trilho; as metas da medição) | vigente (o código saiu com a DEC-267) | — |
 | [DEC-265](#dec-265) | O cadastro progressivo: as respostas do Jean às Q-CP-1 a Q-CP-6 (o fluxo aprovado; só o código no e-mail no começo; o cadastro parado antes da conta apagado em 30 dias; o teste sem cartão; a primeira resposta real; as duas bases na Política) | vigente | — |
@@ -312,7 +312,7 @@ correspondente.
 | [DEC-273](#dec-273) | O ajuste fino do painel no código (AF-2, AF-6, AF-9, AF-19, AF-20, AF-21 e AF-28): os nomes do dicionário, os filtros da Agenda no feminino sem o "Ver as canceladas" no ⋯, e o "Organizar" ao lado do título de Pacientes (o AF-28 entra agora, por escolha da sessão, que o Jean deixou decidir); o AF-25 saiu com a DEC-277 | vigente | — |
 | [DEC-274](#dec-274) | O ajuste fino da Central no código (AF-3 a AF-5, AF-7, AF-8, AF-10 a AF-18, AF-22, AF-23 e AF-26): os nomes do painel na ficha, a ordem do menu Ações, o "‹ Voltar" para o Mais, a aparência no Mais, as notas com o nome da chave, sem números repetidos; o AF-24 saiu com a DEC-275 | vigente | — |
 | [DEC-275](#dec-275) | O número de avisos não lidos no botão Avisos (barra, trilho e menu) e no "Mais" o total das seções que ficaram nele (AF-24, `sql/131`) | vigente | — |
-| [DEC-276](#dec-276) | Os Termos v11 e a Política v29: a versão única da DEC-262, sem a retomada (DEC-272), com a pausa de 12, 24 ou 48 horas, o suporte pelo WhatsApp de atendimento e as mensagens da assistente da RXSync ao responsável pela conta; a chave `termos_v11` (`sql/132`) | vigente | — |
+| [DEC-276](#dec-276) | Os Termos v11 e a Política v29: a versão única da DEC-262, sem a retomada (DEC-272), com a pausa de 12, 24 ou 48 horas, o suporte pelo WhatsApp de atendimento e as mensagens da assistente da RXSync ao responsável pela conta; a chave `termos_v11` (`sql/132`) | vigente (a chave e o e-mail à mão: substituída em parte pela DEC-290) | — |
 | [DEC-277](#dec-277) | O AF-25: "Integração e planilhas" vira um grupo com título dentro de Ajustes da agenda, sem a tela do meio; o Reservio, o link, a importação e as importações ficam a um toque a menos | vigente | — |
 | [DEC-278](#dec-278) | O webhook da pessoa que saiu da Maria (`pessoa.saiu`, workflow 46, `sql/134`): a chave pelo SHA-256, os campos exatos, o repetido ignorado e o 409; a pessoa achada pelo código, bloqueada pelo código e pelo código do telefone (HMAC com o segredo do banco), sem apagar o cadastro; nasce desligado | vigente | — |
 | [DEC-279](#dec-279) | Os avisos das clínicas clientes à Maria pela `maria_saida` (o PR 17, `sql/135`): a implantação parada, o fim do teste, o WhatsApp que cai e volta, o começo da operação, o cancelamento, a clínica parada e a mensalidade em atraso; sempre o responsável pela conta; um por ocorrência; nasce desligado | vigente | — |
@@ -322,9 +322,10 @@ correspondente.
 | [DEC-283](#dec-283) | O pagar do cadastro progressivo (o CP-4, `sql/137`): a conta em teste sem plano escolhe o plano e passa os dados de quem paga em Conta › Plano e pagamento › "Escolher o plano"; o valor da tabela `precos`; a cobrança pelo mesmo pedido ao 30 do "pagar o teste"; o caminho de hoje igual | vigente | — |
 | [DEC-284](#dec-284) | As respostas do Jean de 06/12/2026: as Q-RN-1 a Q-RN-3 da assistente das clínicas (DEC-282) e as Q-CP4-1 a Q-CP4-5 do pagar (DEC-283) ficam com as sugestões | vigente | — |
 | [DEC-285](#dec-285) | O CP-3 do cadastro progressivo: o contratar só cria a conta (o D1 e o D2), o painel abre no primeiro acesso ("Sobre a clínica" e "Conectar o WhatsApp", `sql/138`), os links sem o plano e a Política v30 | vigente | — |
-| [DEC-286](#dec-286) | Os Termos v12 (a resposta do Jean à Q-CP3-10): o contratar novo como ele é (1.1 sem CPF nem CNPJ e com o aceite único, 1.3 o registro que o código guarda, 4.13 um teste por WhatsApp, o painel também só com um código no e-mail; o topo, 1.2, 1.6, 4.5, 4.9, 4.11 e 7.8 sem o contratar anterior); a chave `termos_v12` (`sql/139`) e o e-mail de 30 dias às clínicas | vigente | — |
+| [DEC-286](#dec-286) | Os Termos v12 (a resposta do Jean à Q-CP3-10): o contratar novo como ele é (1.1 sem CPF nem CNPJ e com o aceite único, 1.3 o registro que o código guarda, 4.13 um teste por WhatsApp, o painel também só com um código no e-mail; o topo, 1.2, 1.6, 4.5, 4.9, 4.11 e 7.8 sem o contratar anterior); a chave `termos_v12` (`sql/139`) e o e-mail de 30 dias às clínicas | vigente (a chave e o e-mail à mão: substituída em parte pela DEC-290) | — |
 | [DEC-287](#dec-287) | O desenho do programa de indicação (a linha 17c do plano da Maria): o código e o link por clínica, os 15% na primeira mensalidade, o mês grátis depois do pagamento e dos 7 dias, a Central, o painel e a Maria, para o Jean aprovar; o código só depois do ok | vigente (o código espera o ok do Jean) | — |
 | [DEC-289](#dec-289) | O fechamento da pilha do cadastro progressivo: o mapa, o índice (#89) e o "Onde paramos" em dia; o pente fino do código (sai a `rx_retomada_reservar`, `sql/141`; o 140 fica para a DEC-288) e o que ficou listado para depois | vigente | — |
+| [DEC-290](#dec-290) | Os Termos sem chave na Central: a versão nova vale sozinha (na contratação, na hora; para quem já é cliente, 30 dias depois do aviso àquela clínica), com o e-mail de 30 dias automático pelo 25 e o registro de cada envio (`sql/142`) | vigente | — |
 | [DEC-099](#dec-099) | Link de pagamento para a consulta marcada pela equipe, só quando ela pede | vigente | — |
 
 ## Códigos antigos
@@ -6174,7 +6175,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
   Fase 4 põe o chat e o WhatsApp também no `sslip.io` (DEC-235). Decisão do Jean.
 - **Descartado:** dois e-mails (um da v9, outro da v10); ligar a `termos_v9` antes da `termos_v10`; esperar o fim da
   Fase 4 para os Termos.
-- **Situação:** vigente. A chave `termos_v10` fica desligada até o Jean mandar o e-mail; a chave e o e-mail foram substituídos em parte pela DEC-262 (a v10 não é ligada sozinha: sai junto com a v11 e a v12, no passo 17).
+- **Situação:** vigente. A chave `termos_v10` fica desligada até o Jean mandar o e-mail; a chave e o e-mail foram substituídos em parte pela DEC-262 (a v10 não é ligada sozinha: sai junto com a v11 e a v12, no passo 17). A chave e o e-mail à mão: substituída em parte pela DEC-290 (sem chave; o e-mail de 30 dias sai sozinho pelo 25).
 - **Código antigo:** —
 - **Origem:** J-76 da #167, ponto 2; #312.
 - **Mapa:** [banco](mapa/banco.md), [central](mapa/central.md), [painel](mapa/painel.md), [site](mapa/site.md), [jornadas](mapa/jornadas.md), [funcionalidades](mapa/funcionalidades.md)
@@ -6866,7 +6867,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
   de hoje seguem na versão que aceitaram, e o contrato novo segue a regra da DEC-237.
 - **Por quê:** um aviso e um aceite incomodam menos a clínica e dão menos trabalho ao Jean.
 - **Descartado:** ligar a `termos_v10` agora e a v11 e a v12 depois.
-- **Situação:** vigente; a versão única saiu como os Termos v11 (DEC-276). Substitui em parte a DEC-237 (a chave e o e-mail) e a DEC-259 (os Termos v11 sozinhos).
+- **Situação:** vigente; a versão única saiu como os Termos v11 (DEC-276). Substitui em parte a DEC-237 (a chave e o e-mail) e a DEC-259 (os Termos v11 sozinhos). A chave e o e-mail à mão: substituída em parte pela DEC-290.
 - **Código antigo:** —
 - **Origem:** J-89 da #167, respondida pelo Jean em 04/12/2026.
 - **Mapa:** [banco](mapa/banco.md)
@@ -7303,7 +7304,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
   aceite incomodam menos a clínica.
 - **Descartado:** publicar como v12 e v30 (deixaria um buraco na numeração e no histórico); uma versão só para a retomada
   e outra para as mensagens da assistente (dois e-mails).
-- **Situação:** vigente. As mensagens da assistente ao responsável só saem quando o Jean ligar os eventos do PR 17.
+- **Situação:** vigente. As mensagens da assistente ao responsável só saem quando o Jean ligar os eventos do PR 17. A chave `termos_v11` e o e-mail à mão: substituída em parte pela DEC-290.
 - **Código antigo:** —
 - **Origem:** o pedido do Jean de 05/12/2026, trazido pelo orquestrador (DEC-262, DEC-272).
 - **Mapa:** [`site.md`](mapa/site.md), [`banco.md`](mapa/banco.md), [`central.md`](mapa/central.md),
@@ -7811,14 +7812,16 @@ pergunta repetida; a retomada sai do 10**
   prova do que a pessoa viu.
 - **Descartado:** seguir gravando a v11 no contratar novo; escrever cláusula nova além do que o contratar novo exige; uma
   Política v31 só para o link.
-- **Questões abertas para o Jean:**
-  - Q-T12-1 (a Implantação Completa na conta nova): a v11 dizia, na 4.5, que ela é "contratada na adesão" e, na 4.11,
+- **Questões para o Jean, respondidas em 06/12/2026 com a sugestão:**
+  - Q-T12-1 (a Implantação Completa na conta nova; o Jean aprovou a sugestão em 06/12/2026): a v11 dizia, na 4.5, que ela é "contratada na adesão" e, na 4.11,
     que ela já foi feita e usada durante o Teste; na conta nova, ela só é escolhida no "Escolher o plano", depois do
     go-live. Sugestão, já escrita na v12 para o Jean aprovar no PR: a 4.5 diz que ela é contratada ao escolher o plano
     no painel e que cobre a revisão e o ajuste do que a clínica já configurou no primeiro acesso, mais o resto do que a
     4.5 já descrevia; a 4.11 diz que ela é devida na continuidade, junto com a Primeira Mensalidade, e que os trabalhos
     são feitos a partir dessa contratação (sem a frase de que a implantação já foi concluída no Teste).
-- **Situação:** vigente.
+- **Respondidas:**
+  - Q-T12-1 → aprovada a sugestão (06/12/2026), registrada na [DEC-290](#dec-290)
+- **Situação:** vigente. A chave `termos_v12` e o e-mail de 30 dias à mão: substituída em parte pela [DEC-290](#dec-290) (sem chave; o 25 manda o aviso sozinho).
 - **Código antigo:** —
 - **Origem:** a resposta do Jean à Q-CP3-10, de 06/12/2026, trazida pelo orquestrador.
 - **Mapa:** [`site.md`](mapa/site.md), [`jornadas.md`](mapa/jornadas.md), [`painel.md`](mapa/painel.md),
@@ -7963,3 +7966,79 @@ pergunta repetida; a retomada sai do 10**
 - **Origem:** a ordem do orquestrador de 06/12/2026 (o fechamento).
 - **Mapa:** [`banco.md`](mapa/banco.md), [`README.md`](mapa/README.md), [`site.md`](mapa/site.md),
   [`funcionalidades.md`](mapa/funcionalidades.md), [`pacotes.md`](mapa/pacotes.md), [`camadas.md`](mapa/camadas.md).
+
+### DEC-290
+**Os Termos sem chave na Central: a versão nova vale sozinha, com o e-mail de 30 dias automático**
+- **Data:** 06/12/2026.
+- **Contexto:** desde a DEC-150, cada versão nova dos Termos tinha uma chave na Central (`termos_v7` a `termos_v12`): o
+  Jean mandava à mão o e-mail de 30 dias às clínicas e, no mesmo dia, ligava a chave (nível 3, digitando o nome); os 30
+  dias contavam da chave, igual para todas. Seis chaves, seis funções, seis gatilhos e um toque do Jean que, se
+  esquecido, deixava todas as clínicas na versão anterior. Decisão do Jean de 06/12/2026.
+- **Decisão:**
+  - **saem da Central as chaves dos Termos**, da `termos_v7` à `termos_v12`, com as telas e as ações delas: as linhas da
+    `central_config` (são configuração, não dado de cliente, e por isso podem sair), os gatilhos e as funções que
+    gravavam a data (`rx_termos_v7_data` a `rx_termos_v12_data`), as `rx_central_termos_v9` a `rx_central_termos_v12`,
+    a parte da `termos_v8` na `rx_central_extra` e os nomes "Termos v7" e "Termos v8" na `rx_central_conferir_nivel`
+    (`sql/142`); os ramos delas no workflow 04; na Central do site, a `termos_v7` do `NIVEL_CHAVE`, do
+    `NOME_NIVEL3_CHAVE`, do `TEXTO_CHAVE`, do `ROTULO_CHAVE` e do `NOME_CHAVE` e a lista `SEM_DESFAZER`. O ramo da
+    `termos_v7` que fica dentro da `rx_central` (`sql/111`) não roda mais (ele só vale para a linha que saiu) e não foi
+    copiado só por isso;
+  - **nada se apaga dos registros:** os aceites (`aceites_documentos`, `cadastro.versao_termos`) e as datas de troca já
+    guardadas em `estado_workflows` (`termos`, `v7_ligada_em` a `v12_ligada_em`) ficam como estão, só como registro;
+    nenhuma função as lê mais;
+  - **a versão passa a valer sozinha** (`sql/142`): a tabela `termos_versoes` guarda cada versão com a data de publicação
+    escrita no próprio documento ("Publicada em") e o que muda, para o e-mail; a versão nova entra ali num SQL do PR
+    dela, com a mesma data do documento, e é isso que a publica. A versão atual é a de data de publicação mais nova até
+    hoje. **Quem contrata depois da publicação** aceita a atual na hora (as anteriores são recusadas no contrato novo,
+    e a página antiga pede para recarregar), como já era; **quem já é cliente** passa à atual 30 dias depois do aviso
+    mandado àquela clínica (`termos_avisos.vale_em`, o dia do envio mais 30, o mesmo escrito no e-mail), com o aceite
+    tácito no primeiro uso do painel desse dia em diante (cláusula 20.4); **o aceite antecipado** pela faixa "Termos
+    atualizados" do painel continua, e a faixa aparece desde a publicação (sem data até o aviso sair; depois, com a data
+    do aviso daquela clínica). A `rx_termos_vigente` foi reescrita sem chave, no mesmo formato de resposta (quem chama:
+    o 20, o 29, o 32, a `rx_painel` e a `rx_conta_pedir`); a regra de cada clínica é a `rx_termos_vigente_clinica`,
+    que a `rx_painel_termos` (a faixa e o tácito) passa a usar. A cadeia antiga (`rx_termos_vigente_v7` a
+    `rx_termos_vigente_v11`) saiu;
+  - **o e-mail de 30 dias passa a ser automático:** o workflow 25, que já roda de hora em hora e já manda e-mails às
+    clínicas pelo Resend, ganha o aviso dos Termos (nenhum workflow novo): das 8h às 20h, a partir do dia da publicação
+    (o Merge), até 40 clínicas por rodada recebem o e-mail com a data calculada para cada uma (o dia do envio mais 30);
+    o que passar de 40 vai na rodada seguinte. O texto é o do e-mail da v12 que o Jean aprovou, com a lista do que muda
+    vinda da `termos_versoes` e, para quem está numa versão anterior a uma versão do meio, as mudanças dela. Um aviso
+    por clínica e por versão (`termos_avisos`, linha única, com uma reserva de 30 minutos para duas rodadas nunca
+    mandarem o mesmo); **o envio que falha não conta**: a clínica segue na versão anterior, a tentativa e o motivo
+    ficam gravados, o 25 tenta de novo na rodada seguinte e, na terceira falha, avisa a equipe;
+  - **o registro de cada envio** (`termos_avisos`): a clínica, o e-mail para onde foi, a versão, a versão que ela tinha
+    aceitado, quando o Resend aceitou o envio, o id do envio no Resend e o dia em que a versão passa a valer. É a prova
+    da cláusula 20 dos Termos; fica pelo prazo do registro do aceite ("Cadastro, contratação, aceite e cobrança" da
+    Política);
+  - **clínica com conta**, para o aviso: o cadastro com e-mail válido e com uma versão dos Termos aceita
+    (`aceites_documentos` ou `cadastro.versao_termos`), sem "Dados apagados", "Excluir agora" nem "Cancelado", e que
+    ainda não aceitou a versão atual. O teste e o "Teste encerrado" entram (já aceitaram e podem pagar); quem volta
+    (reativada) entra na rodada seguinte;
+  - **os Termos v12:** a contagem começa no envio automático, depois do Merge deste PR. Se o Jean confirmar que mandou
+    o e-mail da v12 à mão em 06/12/2026 (Q-TSC-1), a `rx_termos_aviso_manual('2026-12-v12', '2026-12-06')` registra esse
+    dia como o aviso (origem "manual", sem id do Resend, valendo em 05/01/2027) das clínicas com conta ainda sem aviso;
+    ela fica pronta no `sql/142` e não é chamada;
+  - **a Política e os Termos não mudam:** a Política v30 não cita as chaves nem o e-mail à mão, e já diz que o e-mail
+    serve aos avisos de alterações importantes, pelo Resend; o topo dos Termos v12 ("30 dias depois da comunicação por
+    e-mail, na data informada nessa comunicação, ou antes, no aceite pelo painel") e a cláusula 20 (o aviso ao e-mail
+    cadastrado com 30 dias, o direito de recusa até a data e o aceite pela continuidade do uso) continuam verdadeiros,
+    agora com a data de cada clínica;
+  - **a Q-T12-1 da [DEC-286](#dec-286) (a Implantação Completa na conta nova) está respondida:** o Jean aprovou a
+    sugestão em 06/12/2026; a 4.5 e a 4.11 dos Termos v12 ficam como foram publicadas.
+- **Por quê:** o aviso de 30 dias passa a sair sempre, no dia da publicação, com a prova de cada envio, sem depender de
+  um toque do Jean; a data de cada clínica é a do e-mail que ela recebeu.
+- **Descartado:** um workflow novo só para o aviso (o 25 já faz a rotina e os e-mails às clínicas); uma data igual para
+  todas (a do primeiro envio), porque o e-mail que falhou não avisou ninguém; reescrever a `rx_central` só para tirar o
+  ramo sem uso; mudar os Termos v12 já publicados.
+- **Questões abertas para o Jean:**
+  - Q-TSC-1 (os Termos v12 mandados à mão em 06/12/2026?): o e-mail da v12 era tarefa do Jean (DEC-286). Se ele já
+    mandou em 06/12, os 30 dias contam desse dia (05/01/2027) e as clínicas não devem receber o aviso automático de novo.
+    Sugestão: se mandou, o PR ganha, antes do Merge, a linha `SELECT rx_termos_aviso_manual('2026-12-v12',
+    '2026-12-06');` no fim do `sql/142` (assim a rotina não manda o segundo e-mail); se não mandou, nada muda e o 25
+    manda no dia do Merge.
+- **Situação:** vigente. Substitui em parte a DEC-237, a DEC-262, a DEC-276 e a DEC-286 (a chave e o e-mail à mão).
+- **Código antigo:** —
+- **Origem:** a decisão do Jean de 06/12/2026, trazida pelo orquestrador.
+- **Mapa:** [`banco.md`](mapa/banco.md), [`central.md`](mapa/central.md), [`sistema.md`](mapa/sistema.md),
+  [`clientes.md`](mapa/clientes.md), [`painel.md`](mapa/painel.md), [`funcionalidades.md`](mapa/funcionalidades.md),
+  [`jornadas.md`](mapa/jornadas.md).

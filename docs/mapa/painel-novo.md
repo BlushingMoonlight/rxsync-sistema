@@ -238,7 +238,7 @@ Todos saem pelo Resend. A entrega 5 muda só o visual (P12, onda 6) e o texto, c
 | 04 (banco) | Código de entrada na Central: (código) | entrar, criar ou trocar a senha da Central (DEC-186) | — |
 | 30 | Implantação completa — RXSync | quem marcou a Implantação completa, junto com a primeira cobrança (DEC-182; antes, "Taxa de implantação") | — |
 | 25 | Conecte o WhatsApp hoje e comece o teste · Seu teste: o que a assistente fez ontem (e os outros da jornada do teste) | jornada do dia 0 ao dia 5 do teste grátis (DEC-166, `sql/068`) | — |
-| banco (`termos_v12`) | Aviso dos Termos v12 (30 dias) | quando o Jean liga a chave `termos_v12` (DEC-286; antes, a `termos_v11`, a `termos_v10`, a `termos_v9` e a `termos_v8`) | — |
+| banco (`termos_versoes`, `termos_avisos`) | Termos atualizados (a faixa, com o aceite antecipado) | desde a publicação da versão nova; a data é a do aviso por e-mail que o 25 manda àquela clínica, mais 30 dias (DEC-290; antes, a chave de cada versão na Central, da `termos_v8` à `termos_v12`) | — |
 
 Regras da onda 6 (P12): fonte do sistema (Arial ou Helvetica), cores escritas em cada elemento, 600 px de largura,
 fundo branco, logo em PNG, botão feito com tabela na cor da marca `#0A5148`, corpo de 16 px, sem SVG, sombra ou fundo
@@ -1022,4 +1022,4 @@ painel, por PR do `rxsync`:
 - **Entrada:** o botão se chama "Criar senha" (o nome que os e-mails do 22, 23 e 24 e o `sql/079` já citavam) e a caixa
   dos Termos diz a versão do link (FD-18, FD-19).
 - **"Precisa de você"** em tudo o que se vê, também na notificação e na Central (FD-04).
-
+- [DEC-290](../decisoes.md#dec-290) · A faixa "Termos atualizados" pela data do aviso de cada clínica, sem chave na Central

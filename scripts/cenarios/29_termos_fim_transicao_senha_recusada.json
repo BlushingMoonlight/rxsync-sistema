@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 29 (DEC-150): o mesmo, 31 dias depois de ligar a chave: a v6 não vale mais para quem já é cliente. Esperado: recusado, pedindo os Termos (nenhuma sessão aberta). (antes: psql -f scripts/cenarios/29_painel_dados.sql -c \"INSERT INTO estado_workflows (workflow, chave, valor) VALUES ('termos', 'v7_ligada_em', jsonb_build_object('em', now() - interval '31 days')) ON CONFLICT (workflow, chave) DO UPDATE SET valor = EXCLUDED.valor\")",
+  "_sobre": "Workflow 29 (DEC-150, DEC-290): toda clínica com conta já está na v12 (a CLI-PNL-N, sem aceite nenhum, ainda não tem conta): a v6 (página antiga) não vale mais. Esperado: recusado, pedindo os Termos (nenhuma sessão aberta). (antes: psql -f scripts/cenarios/29_painel_dados.sql -c \"INSERT INTO aceites_documentos (cliente_id, documento, versao, contexto) SELECT cliente_id, 'termos', '2026-12-v12', 'painel' FROM cadastro WHERE cliente_id <> 'CLI-PNL-N'\")",
   "inicio": "Webhook",
   "itens": [
     {

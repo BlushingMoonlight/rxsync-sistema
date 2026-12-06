@@ -1,12 +1,12 @@
 {
-  "_sobre": "Workflow 20 (DEC-150, sql/063): antes da troca (chave termos_v7 nunca ligada), a contratação que mostrou a v7 grava a v7.",
+  "_sobre": "Workflow 20 (DEC-290, sql/142): a contratação nova com a versão mais nova publicada (a v12) grava a v12, sem chave nenhuma.",
   "inicio": "Webhook",
   "itens": [
     {
       "body": {
         "_evento": "aceite",
         "modalidade": "teste",
-        "email": "20-termos-v7-antes-da-troca@clinica.test",
+        "email": "20-termos-v12-grava@clinica.test",
         "razao_social": "Clínica Termos",
         "representante_nome": "Ana Teste",
         "representante_cpf": "00000000191",
@@ -14,7 +14,7 @@
         "telefone": "41999990000",
         "plano": "Essencial",
         "_ciclo": "mensal",
-        "versao_termos": "2026-10-v7",
+        "versao_termos": "2026-12-v12",
         "aceite_dpa": "SIM",
         "data_aceite": "2026-10-24T10:00:00Z",
         "_tempo_preenchimento_s": 120,
@@ -27,9 +27,9 @@
   ],
   "ate": "Montar linha",
   "_espera": [
-    "\"versao_termos\":\"2026-10-v7\""
+    "\"versao_termos\":\"2026-12-v12\""
   ],
   "_nao_espera": [
-    "\"versao_termos\":\"2026-10-v6\""
+    "_termos_mudaram"
   ]
 }

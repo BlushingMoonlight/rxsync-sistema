@@ -1,12 +1,12 @@
 {
-  "_sobre": "Workflow 20 (DEC-150): antes da troca, a página com a v6 ainda grava a v6.",
+  "_sobre": "Workflow 20 (DEC-150, DEC-290): um cadastro que chega com uma versão antiga (a v6, a página antiga ficou aberta) é recusado: resposta 409 com \"Os Termos mudaram. Recarregue a página para ver a versão nova\", e nada é gravado. Sem chave (sql/142): a contratação nova aceita só a versão mais nova publicada.",
   "inicio": "Webhook",
   "itens": [
     {
       "body": {
         "_evento": "aceite",
         "modalidade": "teste",
-        "email": "20-termos-v6-antes-da-troca@clinica.test",
+        "email": "20-termos-v6-depois-da-troca-recusa@clinica.test",
         "razao_social": "Clínica Termos",
         "representante_nome": "Ana Teste",
         "representante_cpf": "00000000191",
@@ -25,11 +25,15 @@
       }
     }
   ],
-  "ate": "Montar linha",
+  "ate": "Responder (Termos mudaram)",
   "_espera": [
-    "\"versao_termos\":\"2026-10-v6\""
+    "Termos mudaram? [saída 0]",
+    "Responder (Termos mudaram)",
+    "Os Termos mudaram. Recarregue a página para ver a versão nova."
   ],
   "_nao_espera": [
-    "_termos_mudaram"
+    "Já avançou?",
+    "Inserir cadastro",
+    "Atualizar cadastro"
   ]
 }
