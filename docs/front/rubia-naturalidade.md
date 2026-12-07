@@ -68,8 +68,8 @@ orientação de tratamento; T-01) e a urgência, que segue o texto exato da clí
    pronta, com o nome da saudação do cadastro e o nome da clínica (numa clínica inventada: "Oi, aqui é a Rúbia,
    assistente virtual do Consultório da Dra. Ana Teste."; sem nome, "Oi, aqui é a assistente virtual da ..."), com o
    "Oi" trocado pelo bom dia da pessoa, e o tom da clínica. O nome só vale quando vem seguido de vírgula, ponto ou
-   "assistente" e não é lugar, cargo nem título ("Aqui é a Clínica Sorriso" e "Sou a Secretária Virtual" ficam sem
-   nome). Na urgência, nada disso: só o texto de urgência da clínica. Sem "automatizado", "robô" nem "sistema". Na
+   "assistente" e não é lugar, cargo, título nem palavra do nome da clínica ("Aqui é a Clínica Sorriso", "Sou a
+   Secretária Virtual" e "Aqui é a Odonto" na clínica "Odonto ..." ficam sem nome). Na urgência, nada disso: só o texto de urgência da clínica. Sem "automatizado", "robô" nem "sistema". Na
    mesma conversa, nunca mais. Se perguntarem se é robô ou pessoa, diz com naturalidade que é a assistente virtual da clínica e segue.
 2. **Curto e em balões** (F1, F6): de 1 a 3 mensagens curtas, uma ideia cada, separadas por linha em branco; o 10 manda
    uma de cada vez, com 2 segundos entre elas. Nunca uma palavra solta por balão, nunca um textão.
@@ -117,10 +117,12 @@ Desde a DEC-307, também:
   e, sem mais nada, pergunta como pode ajudar;
 - **a frase repetida:** a frase de 4 palavras ou mais, ou o balão, igual (normalizado) a uma das últimas 4 mensagens que
   saíram nesta conversa conta como a pergunta repetida (pede outra resposta uma vez, sem ferramenta; senão, sai), menos
-  quando a pessoa pede explicitamente para repetir ("repete", "de novo", "outra vez"; a pergunta sozinha não conta); o que sobrar vazio vira uma variação curta que
-  ainda não saiu nesta conversa ("Anotei isso também. Já está com a equipe, que te responde por aqui.", com a equipe, e,
-  gastas as variações, "Pode deixar, está anotado."; "Certo!", "Combinado.", "Feito.", com outra ferramenta); sem
-  ferramenta e sem pedido com a equipe, sai a resposta original, nunca nada; o que saiu em outra conversa não conta;
+  quando a pessoa pede explicitamente para repetir ("pode repetir", "repete", "de novo", "outra vez"; a pergunta
+  sozinha e o "se repete" de uma frase não contam); o que sobrar vazio vira uma frase curta que ainda não saiu nesta
+  conversa, cada uma no máximo uma vez ("Anotei isso também. Já está com a equipe, que te responde por aqui." e mais
+  quatro, com a equipe; "Isso que te passei vale, sim." e mais duas, sem equipe e sem ferramenta; "Certo!", "Combinado.",
+  "Feito.", com outra ferramenta); gastas as da equipe, a reserva só se a pessoa perguntou, e sem pergunta nada sai;
+  nunca a mesma frase; o que saiu em outra conversa não conta;
 - **o pedido com a equipe:** o webhook da `acionar_equipe` junta o detalhe novo ao chamado aberto em que a equipe já foi
   avisada e que foi avisado ou atualizado nas últimas 12 horas (`rx_chamado_juntar`, `sql/146`), sem outro aviso,
   nota, notificação nem item, e responde `ja_com_a_equipe`. **A urgência sempre avisa**, mesmo num chamado que já era

@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 10, Preparar a resposta (DEC-307, a revisão): a outra resposta pedida à IA repetiu a frase de novo, sem ferramenta e sem pedido com a equipe. Tirar a frase deixaria a pessoa sem nada: sai a resposta original (a frase igual não vira silêncio). Dados inventados.",
+  "_sobre": "Workflow 10, Preparar a resposta (DEC-307, a revisão): a outra resposta pedida à IA repetiu a resposta inteira de novo, sem ferramenta e sem pedido com a equipe, e a pessoa não pediu para repetir. A frase igual nunca sai de novo e a pessoa não fica sem resposta: sai uma confirmação curta que ainda não saiu (\"Isso que te passei vale, sim.\"). Dados inventados.",
   "inicio": "Preparar a resposta",
   "itens": [
     {
@@ -110,9 +110,10 @@
   },
   "ate": "Juntar os balões",
   "_espera": [
-    "\"content\":\"Sua consulta está marcada para quinta às 10h.\""
+    "\"content\":\"Isso que te passei vale, sim.\""
   ],
   "_nao_espera": [
+    "\"content\":\"Sua consulta está marcada para quinta às 10h.\"",
     "\"repetiu\":true"
   ]
 }

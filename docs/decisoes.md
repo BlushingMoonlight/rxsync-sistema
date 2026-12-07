@@ -8302,7 +8302,8 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
     virtual da Clínica X."; sem nome na saudação, "Oi, aqui é a assistente virtual da Clínica X."; "do" para consultório,
     instituto, centro e parecidos), com o "Oi" trocado pelo bom dia da pessoa. O nome só conta quando vem seguido de
     vírgula, ponto ou "assistente" ("Aqui é a Rúbia, ...") e não é lugar, cargo nem título ("Aqui é a Clínica Sorriso",
-    "Sou a Secretária Virtual" ficam sem nome). Se a IA não disser quem é nos dois primeiros balões, o "Preparar a
+    "Sou a Secretária Virtual" ficam sem nome), nem palavra do nome da clínica ("Aqui é a Odonto, tudo bem?" na clínica
+    "Odonto ..." fica sem nome). Se a IA não disser quem é nos dois primeiros balões, o "Preparar a
     resposta" põe essa frase no primeiro balão, com um cumprimento só (o "Bom dia, Maria!" da IA fica no lugar do "Oi").
     Na urgência, o texto da clínica sai sozinho, como antes (o prompt da primeira resposta diz isso);
   - **o cumprimento:** sai do prompt o "reaja primeiro (Entendi, Certo, Que bom)"; entra "mostre que entendeu dizendo o
@@ -8314,15 +8315,20 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
   - **nunca a mesma frase duas vezes:** o prompt traz a última resposta da conversa ("SUA ÚLTIMA RESPOSTA...") e pede
     para não repetir nenhuma frase dela. No código, além da pergunta repetida (DEC-282), a frase de 4 palavras ou mais
     igual (normalizada) a uma das últimas 4 mensagens que saíram nesta conversa, ou o balão igual a uma delas, conta
-    como repetição, menos quando a pessoa pede explicitamente para repetir ("repete", "de novo", "manda outra vez",
-    "qual era mesmo"; a pergunta sozinha, como "Alguém vai me responder?", não conta): sem ferramenta, pede
-    outra resposta uma vez ("Pedir outra resposta", com o aviso da frase); senão, a frase sai, e, se nada sobrar, sai uma
-    variação curta que ainda não saiu nesta conversa (com a equipe acionada ou o pedido com a equipe: "Anotei isso
-    também. Já está com a equipe, que te responde por aqui.", depois "Certo, juntei isso ao seu pedido. A equipe te
-    responde por aqui.", depois "Ficou anotado junto com o seu pedido." e, gastas as três, a frase curta "Pode deixar,
-    está anotado."; com outra ferramenta: "Certo!", "Combinado.", "Feito."). Sem ferramenta e sem pedido com a equipe,
-    se a resposta inteira sumiria só por frase igual, sai a resposta original: **a frase repetida nunca vira silêncio**.
-    O que saiu em outra conversa (ontem) não conta;
+    como repetição, menos quando a pessoa pede explicitamente para repetir ("pode repetir", "repete", "repita", "de
+    novo", "manda outra vez", "qual era mesmo"; a pergunta sozinha, como "Alguém vai me responder?", e o "se repete" de
+    uma frase, como "a receita se repete todo mês", não contam): sem ferramenta, pede outra resposta uma vez ("Pedir
+    outra resposta", com o aviso da frase); senão, a frase sai, e, se nada sobrar, sai uma frase curta que ainda não saiu
+    nesta conversa, **cada uma no máximo uma vez por conversa**: com a equipe acionada ou o pedido com a equipe, "Anotei
+    isso também. Já está com a equipe, que te responde por aqui.", "Certo, juntei isso ao seu pedido. A equipe te
+    responde por aqui.", "Ficou anotado junto com o seu pedido.", "Pode deixar, está anotado." e "A equipe já tem tudo
+    isso e te responde por aqui."; gastas todas, só se a pessoa perguntou ("?"), "Sim, o seu pedido está com a equipe,
+    que te responde por aqui." ou "Está com a equipe, sim. A resposta vem por aqui."; sem pergunta, nada sai (o pedido
+    já está com a equipe e ela não pediu nada). Sem ferramenta e sem pedido com a equipe, a resposta inteira que era a
+    frase igual vira uma confirmação curta que ainda não saiu ("Isso que te passei vale, sim.", "Segue valendo o que te
+    passei.", "É isso mesmo, como te passei."). Com outra ferramenta: "Certo!", "Combinado.", "Feito.". **A frase
+    repetida nunca sai igual e nunca vira silêncio** (o silêncio só quando todas as frases já saíram e a pessoa não
+    perguntou nada). O que saiu em outra conversa (ontem) não conta;
   - **ao passar para a equipe, o assunto:** com `aviso_enviado = true`, a frase diz o assunto com as palavras da pessoa
     ("Entendi, é sobre a receita pela Memed. Já passei para a equipe, que te responde por aqui."), sem nenhum dado de
     saúde além do que ela escreveu (o prompt e o "Responder à IA");
@@ -8351,14 +8357,14 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
     com "Entendi", "Certo", "Que bom" sai; o "proibido cumprimentar de novo" vira "só cumprimentar de volta quem
     cumprimentou"; a conferência da repetição vale também para a frase, não só para a pergunta;
   - [DEC-284](#dec-284): a Q-RN-1 ("na segunda vez, nada sai") continua valendo para a pergunta solta, mas, com a equipe
-    acionada ou o pedido com a equipe, sai a variação curta (ou "Pode deixar, está anotado.") em vez de nada, e a frase
-    igual sem pergunta nunca deixa a resposta vazia; o "Certo!" fixo com ferramenta passa a
+    acionada ou o pedido com a equipe, sai uma frase curta que ainda não saiu em vez de nada, e a frase
+    igual sem equipe vira uma confirmação curta (o silêncio só com todas gastas e sem pergunta da pessoa); o "Certo!" fixo com ferramenta passa a
     variar ("Certo!", "Combinado.", "Feito.") para nunca repetir. A Q-RN-3 ("assistente virtual", sem "(uma IA)") fica.
 - **Riscos aceitos:** o detalhe novo só vai para o chamado se a IA chamar a ferramenta de novo (o prompt pede; sem a
   chamada, o detalhe fica só na conversa, que a equipe vê no WhatsApp, e nenhum aviso repetido sai); a conversa nova é
   medida nas mensagens que o Chatwoot devolve (as mais recentes), e a resposta a um lembrete do 11 de menos de 12 horas
   conta como a mesma conversa (sem nova apresentação); uma frase igual de propósito (o mesmo endereço, por exemplo), sem
-  a pessoa pedir de novo, é reescrita ou sai (se sobrar só ela, sai inteira); um nome de assistente sem vírgula depois
+  a pessoa pedir para repetir, é reescrita ou sai (se sobrar só ela, vira "Isso que te passei vale, sim."); um nome de assistente sem vírgula depois
   ("Aqui é a Rúbia da clínica") fica de fora, e a apresentação sai sem nome; a apresentação pronta pode ficar com o artigo errado num nome de clínica que não começa por uma
   palavra conhecida ("da" é o padrão).
 - **Por quê:** a pessoa precisa saber com quem fala no começo de cada conversa (o pedido da cliente e a cláusula 6.3(ii)
