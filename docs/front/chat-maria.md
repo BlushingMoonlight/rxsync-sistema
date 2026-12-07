@@ -520,6 +520,8 @@ dias, e a queda não avisava ninguém. O Jean aprovou em 07/12/2026:
 - **o alarme**: quando o chat está fora **por causa da fila** (não porque foi desligado de propósito), o 44 avisa uma vez
   por hora no alarme do sistema (Alertas: a Central, o aparelho e o e-mail do Jean), sem dado pessoal, só com quantos
   pedidos esperam e há quanto tempo, e que a janela mostra o formulário de contato;
+- **a hora conta do último aviso**: se o chat volta e cai de novo dentro da mesma hora, a segunda queda não avisa; o aviso
+  seguinte sai quando completar 1 hora do anterior, se a fila ainda estiver parada;
 - **a janela não muda**: o site recebe só `{maria: true}` ou `{maria: false}`; o motivo (`no_ar`, `desligado`,
   `sem_maria` ou `fila_parada`) fica no servidor.
 

@@ -8190,10 +8190,11 @@ pergunta repetida; a retomada sai do 10**
 - **Descartado:** variar a frase pelo conteúdo da mensagem (a janela não lê a dúvida; quem responde é a Maria, no
   WhatsApp).
 - **Questões abertas:** nenhuma.
-- **Situação:** vigente. Muda só o texto da janela (`assets/chat-maria.js` do `rxsync`); nada no servidor.
+- **Situação:** vigente. Muda só o texto da janela (`assets/chat-maria.js` do `rxsync`); nada no banco nem nos workflows.
 - **Código antigo:** —
 - **Origem:** o pedido do Jean de 07/12/2026, trazido pelo orquestrador.
-- **Mapa:** o desenho em [`docs/front/chat-maria.md`](front/chat-maria.md).
+- **Mapa:** o desenho em [`docs/front/chat-maria.md`](front/chat-maria.md) e [`funcionalidades.md`](mapa/funcionalidades.md)
+  (7.39).
 
 ### DEC-293
 **O chat do site só cai com a fila parada de verdade, e a queda avisa**
