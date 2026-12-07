@@ -1,0 +1,26 @@
+{
+  "_sobre": "Workflow 47 (sql/153, DEC-303): a consulta à Maria falha (500); na dúvida, o e-mail não sai e a vez fica como consulta_falhou. (antes: psql -c \"INSERT INTO cadastro (cliente_id, email, telefone, status, ativo, atualizado_em) VALUES ('CLI-T47-L1', 'l1@clinica-t47.test', '', 'Lead sem aceite', 'NAO', to_char(now(), 'YYYY-MM-DD'))\" -c \"INSERT INTO conta_codigos (email_hash, cliente_id, codigo_hash, criado_em, expira_em, fim) VALUES (rx_central_sha('l1@clinica-t47.test'), 'CLI-T47-L1', 'x', now() - interval '2 hours', now() - interval '1 hour', '')\" -c \"INSERT INTO estado_workflows (workflow, chave, valor) VALUES ('47_retomada', 'ligada', jsonb_build_object('em', now() - interval '3 hours'))\" -c \"UPDATE central_config SET valor = 'SIM' WHERE chave = 'retomada_email'\" -c \"INSERT INTO config_segredos (nome, valor) VALUES ('maria_url', 'https://maria.exemplo.test'), ('maria_eventos_chave', repeat('k', 40))\" -c \"UPDATE central_config SET valor = 'SIM' WHERE chave = 'retomada_consulta_maria'\")",
+  "inicio": "De 15 em 15 minutos",
+  "itens": [
+    {}
+  ],
+  "mostrar_corpo_http": true,
+  "simular": {
+    "Consultar a Maria": [
+      {
+        "statusCode": 500,
+        "body": {
+          "erro": "interno"
+        }
+      }
+    ]
+  },
+  "_espera": [
+    "[{\"fase\":\"lead\",\"n\":1,\"etapa\":\"conta\",\"resultado\":\"consulta_falhou\"}]"
+  ],
+  "_nao_espera": [
+    "api.resend.com",
+    "/webhook/notificar"
+  ],
+  "_depois_sql": "SELECT fase, n, etapa, resultado FROM retomada_envios ORDER BY id"
+}

@@ -1,0 +1,630 @@
+{
+  "id": "9AUointIwZLF3ECz",
+  "name": "47 - Site - Retomada do cadastro",
+  "active": true,
+  "nodes": [
+    {
+      "id": "bb3b6aa6-7b3a-4041-b74b-5abac572aadf",
+      "name": "Leia-me",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -700,
+        -500
+      ],
+      "parameters": {
+        "width": 900,
+        "height": 440,
+        "content": "## 47 - Retomada do cadastro (sql/153, DEC-303)\nO CP-6 do cadastro progressivo: o e-mail a quem parou no meio do cadastro (o criar a conta, \"Sobre a clínica\" ou \"Conectar o WhatsApp\"), com o link que volta ao ponto onde parou. De 15 em 15 minutos, a `rx_retomada_lote` devolve as vezes a mandar, já reservadas e com o e-mail pronto. O teto é do cadastro: um e-mail a quem tem WhatsApp válido; até 3, em até 5 dias, a quem não tem (a 2ª e a 3ª só em dia útil, das 9h às 21h). O cadastro antigo vem primeiro (DEC-281).\n**A regra da Maria (lista de permissão):** cada e-mail pede antes a consulta `/webhook/api/v1/leads` dela, pelo código e, se ela não achar e houver WhatsApp válido, pelo WhatsApp (nunca pelo e-mail). A `rx_retomada_decidir` só manda se ela não achou, ou se achou na etapa a_contatar, contatado ou sem_resposta com o último contato há mais de 72 horas; qualquer outra etapa, quem parou e a consulta que falha não mandam. Sem a consulta ligada, nada sai.\n**O \"não quero receber\":** o rodapé leva à página `parar-de-receber.html`, que chama o webhook `retomada/parar` (o mesmo do List-Unsubscribe); vale na hora e para sempre.\n**Notificar (retomada):** 3 falhas (a consulta ou o Resend) numa hora, no máximo um aviso a cada 3 horas, sem dado pessoal (`rx_retomada_alerta`).\n**Nasce desligado:** sem `retomada_email` = SIM e `retomada_consulta_maria` = SIM na `central_config`, nada sai. Não guarda execuções."
+      }
+    },
+    {
+      "id": "4f6d9e21-1849-43ed-a9c8-ad76570f2971",
+      "name": "De 15 em 15 minutos",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -680,
+        0
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 15
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "99891e17-dd90-4fcd-ac8b-063d40a18eb3",
+      "name": "Reservar a retomada",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "position": [
+        -460,
+        0
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- sql/153 (DEC-303): as vezes da retomada a mandar agora (até 30), já reservadas, com o e-mail pronto e a consulta à Maria\n-- (decisao = consultar, com o WhatsApp válido para a segunda consulta). Desligada (retomada_email) ou sem a consulta à\n-- Maria, não devolve nada. Também grava o gatilho da conta sem WhatsApp à Maria e faz a limpeza do dia.\nSELECT * FROM rx_retomada_lote(30);",
+        "options": {}
+      },
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
+    },
+    {
+      "id": "52a8797c-44d4-4780-8d57-e7e5217f888c",
+      "name": "Consultar a Maria?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -240,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "82cfbadb-01aa-4da3-b06b-b34c6a3bd0b6",
+              "leftValue": "={{ $json.decisao === 'consultar' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      }
+    },
+    {
+      "id": "036314ec-6aee-4d9f-855a-e864cd760c3d",
+      "name": "Consultar a Maria",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "onError": "continueRegularOutput",
+      "position": [
+        0,
+        -120
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $json.consulta_url }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-ml-chave",
+              "value": "={{ $json.consulta_chave }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ ref_externa: $json.cliente_id }) }}",
+        "options": {
+          "timeout": 10000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "08b6f787-b30f-46d6-a7e3-45bad5ceffe2",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        220,
+        -120
+      ],
+      "name": "Consultar pelo WhatsApp?",
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "56e74dc5-5db2-4cd0-8111-abe127c37d51",
+              "leftValue": "={{ Number($json.statusCode) >= 200 && Number($json.statusCode) < 300 && !!$json.body && $json.body.achou === false && /^55\\d{10,11}$/.test(String($('Reservar a retomada').item.json.consulta_telefone || '')) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      }
+    },
+    {
+      "id": "c7ca0b50-954f-45c9-9788-942657fb3bc0",
+      "name": "Consultar a Maria (WhatsApp)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "onError": "continueRegularOutput",
+      "position": [
+        440,
+        -240
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Reservar a retomada').item.json.consulta_url }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-ml-chave",
+              "value": "={{ $('Reservar a retomada').item.json.consulta_chave }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ telefone: $('Reservar a retomada').item.json.consulta_telefone }) }}",
+        "options": {
+          "timeout": 10000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "e9cc537e-f34f-4a8a-9327-4c83a93d7ffc",
+      "name": "Decidir pela Maria",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "position": [
+        660,
+        -120
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- sql/153 (DEC-303): a regra da Maria, uma lista de permissão, sobre a última consulta (pelo código ou, se ela não achou\n-- por ele, pelo WhatsApp). Só manda a quem ela não achou ou que está em a_contatar, contatado ou sem_resposta há mais de\n-- 72 horas; o que não manda fica gravado como o resultado da vez.\nSELECT rx_retomada_decidir($1::bigint, $2::jsonb) AS decisao;",
+        "options": {
+          "queryBatching": "independently",
+          "queryReplacement": "={{ [ $('Reservar a retomada').item.json.id, JSON.stringify({ statusCode: $json.statusCode, body: $json.body, error: $json.error }) ] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
+    },
+    {
+      "id": "0384704a-2dc1-4134-b08b-65aac33f800f",
+      "name": "Mandar o e-mail?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        880,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "67093f93-275e-4eea-8f65-df6e306d77af",
+              "leftValue": "={{ $json.decisao === 'mandar' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      }
+    },
+    {
+      "id": "cace9e4e-2c85-4921-a09f-9082acb6a952",
+      "name": "Enviar o e-mail",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "onError": "continueRegularOutput",
+      "position": [
+        1100,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.resend.com/emails",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Idempotency-Key",
+              "value": "={{ 'retomada-' + $('Reservar a retomada').item.json.id }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ from: 'RXSync <contato@rxsync.com.br>', to: [$('Reservar a retomada').item.json.para], reply_to: 'contato@rxsync.com.br', subject: $('Reservar a retomada').item.json.assunto, html: $('Reservar a retomada').item.json.html, headers: { 'List-Unsubscribe': '<' + $('Reservar a retomada').item.json.parar + '>', 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' } }) }}",
+        "options": {
+          "batching": {
+            "batch": {
+              "batchSize": 1,
+              "batchInterval": 600
+            }
+          },
+          "timeout": 15000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "go96Vh6kalFyVktS",
+          "name": "Resend"
+        }
+      }
+    },
+    {
+      "id": "65f02097-ef23-4143-95bd-d2355e482bfc",
+      "name": "Gravar o envio",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "position": [
+        1320,
+        0
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- sql/153 (DEC-303): só com o id do Resend a vez conta como enviada; sem ele, falhou (a cadência segue na próxima vez).\nSELECT rx_retomada_gravar($1::bigint, $2::text) AS enviado;",
+        "options": {
+          "queryBatching": "independently",
+          "queryReplacement": "={{ [ $('Reservar a retomada').item.json.id, String($json.id || '') ] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
+    },
+    {
+      "id": "a0f2b6cf-d56c-46df-b027-cd4bda5a7e5d",
+      "name": "Conferir falhas da retomada",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "onError": "continueRegularOutput",
+      "position": [
+        -460,
+        160
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- sql/153 (DEC-303): 3 falhas (a consulta à Maria ou o Resend) na última hora devolvem o texto do aviso, no máximo um\n-- a cada 3 horas, sem dado pessoal; senão, nada.\nSELECT * FROM rx_retomada_alerta();",
+        "options": {}
+      },
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
+    },
+    {
+      "id": "94f714b7-3141-466a-9709-7189e4719232",
+      "name": "Notificar (retomada)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "onError": "continueRegularOutput",
+      "position": [
+        -240,
+        160
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io/webhook/notificar",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "categoria",
+              "value": "alertas"
+            },
+            {
+              "name": "texto",
+              "value": "={{ $json.texto }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "7RJK1QI2PSCAwlSg",
+          "name": "Evolution API"
+        }
+      }
+    },
+    {
+      "id": "2b3ecc1f-070e-463d-a014-81c6e22d535c",
+      "name": "Webhook (parar de receber)",
+      "webhookId": "828df55a-0714-45e4-a3a6-0fc16f32dac8",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -680,
+        360
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "retomada/parar",
+        "responseMode": "responseNode",
+        "options": {
+          "allowedOrigins": "https://rxsync.com.br,https://www.rxsync.com.br"
+        }
+      }
+    },
+    {
+      "id": "d1f44b66-f640-44d3-b215-e21b643e52c4",
+      "name": "Parar de receber",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
+      "position": [
+        -460,
+        360
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- sql/153 (DEC-303): o \"não quero receber\" (a página parar-de-receber.html e o List-Unsubscribe do e-mail). Grava o resumo\n-- do e-mail, para sempre; a resposta é sempre a mesma, com o token certo ou errado.\nSELECT rx_retomada_parar($1) AS r;",
+        "options": {
+          "queryReplacement": "={{ [ String((($json.body || {}).t) || (($json.query || {}).t) || '').slice(0, 80) ] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
+    },
+    {
+      "id": "b60407e8-f4c3-4d72-aa10-ebde36a95da6",
+      "name": "Responder",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        -240,
+        360
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json.r || { ok: true, mensagem: 'Pronto: você não vai mais receber estes lembretes.' }) }}",
+        "options": {
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Cache-Control",
+                "value": "no-store"
+              }
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "connections": {
+    "De 15 em 15 minutos": {
+      "main": [
+        [
+          {
+            "node": "Reservar a retomada",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Conferir falhas da retomada",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reservar a retomada": {
+      "main": [
+        [
+          {
+            "node": "Consultar a Maria?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Consultar a Maria?": {
+      "main": [
+        [
+          {
+            "node": "Consultar a Maria",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Consultar a Maria": {
+      "main": [
+        [
+          {
+            "node": "Consultar pelo WhatsApp?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Decidir pela Maria": {
+      "main": [
+        [
+          {
+            "node": "Mandar o e-mail?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mandar o e-mail?": {
+      "main": [
+        [
+          {
+            "node": "Enviar o e-mail",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enviar o e-mail": {
+      "main": [
+        [
+          {
+            "node": "Gravar o envio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook (parar de receber)": {
+      "main": [
+        [
+          {
+            "node": "Parar de receber",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parar de receber": {
+      "main": [
+        [
+          {
+            "node": "Responder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Consultar pelo WhatsApp?": {
+      "main": [
+        [
+          {
+            "node": "Consultar a Maria (WhatsApp)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Decidir pela Maria",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Consultar a Maria (WhatsApp)": {
+      "main": [
+        [
+          {
+            "node": "Decidir pela Maria",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Conferir falhas da retomada": {
+      "main": [
+        [
+          {
+            "node": "Notificar (retomada)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "saveManualExecutions": false,
+    "saveDataErrorExecution": "none",
+    "saveDataSuccessExecution": "none",
+    "errorWorkflow": "lOXNywTs0XXrWmuu",
+    "timezone": "America/Sao_Paulo",
+    "executionOrder": "v1",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  }
+}

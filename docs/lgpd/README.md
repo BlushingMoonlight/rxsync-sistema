@@ -32,6 +32,8 @@ do sql/112); o rascunho da Política v10 e o teste de balanceamento dela saíram
 C15).
 Demonstração por link: saiu em 13/11/2026 (DEC-214), com o teste de balanceamento dela; a Política v23 não a descreve
 mais.
+A retomada do cadastro por e-mail (o CP-6, DEC-303) tem o teste de balanceamento dela em
+[retomada-balanceamento.md](retomada-balanceamento.md).
 
 ## Onde o código foge do que foi publicado
 

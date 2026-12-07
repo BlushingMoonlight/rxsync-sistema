@@ -1,0 +1,22 @@
+{
+  "_sobre": "Workflow 47 (sql/153, DEC-303): com um token que não existe, a resposta é a mesma (não revela nada) e nada fica gravado.",
+  "inicio": "Webhook (parar de receber)",
+  "itens": [
+    {
+      "body": {
+        "t": "<script>"
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026"
+      }
+    }
+  ],
+  "_espera": [
+    "você não vai mais receber estes lembretes",
+    "Banco depois: []"
+  ],
+  "_nao_espera": [
+    "/webhook/notificar"
+  ],
+  "_depois_sql": "SELECT cliente_id, origem FROM retomada_parar"
+}

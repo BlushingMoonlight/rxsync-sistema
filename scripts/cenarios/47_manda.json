@@ -1,0 +1,39 @@
+{
+  "_sobre": "Workflow 47 (sql/153, DEC-303): ligada, com a consulta à Maria; quem parou no criar a conta há 2 horas, sem WhatsApp válido, não é conhecido da Maria (achou false, sem segunda consulta) e recebe a 1ª vez, com o link do contratar, o \"não quero receber\" e o List-Unsubscribe; o envio fica gravado. (antes: psql -c \"INSERT INTO cadastro (cliente_id, email, telefone, status, ativo, atualizado_em) VALUES ('CLI-T47-L1', 'l1@clinica-t47.test', '', 'Lead sem aceite', 'NAO', to_char(now(), 'YYYY-MM-DD'))\" -c \"INSERT INTO conta_codigos (email_hash, cliente_id, codigo_hash, criado_em, expira_em, fim) VALUES (rx_central_sha('l1@clinica-t47.test'), 'CLI-T47-L1', 'x', now() - interval '2 hours', now() - interval '1 hour', '')\" -c \"INSERT INTO estado_workflows (workflow, chave, valor) VALUES ('47_retomada', 'ligada', jsonb_build_object('em', now() - interval '3 hours'))\" -c \"UPDATE central_config SET valor = 'SIM' WHERE chave = 'retomada_email'\" -c \"INSERT INTO config_segredos (nome, valor) VALUES ('maria_url', 'https://maria.exemplo.test'), ('maria_eventos_chave', repeat('k', 40))\" -c \"UPDATE central_config SET valor = 'SIM' WHERE chave = 'retomada_consulta_maria'\")",
+  "inicio": "De 15 em 15 minutos",
+  "itens": [
+    {}
+  ],
+  "mostrar_corpo_http": true,
+  "simular": {
+    "Consultar a Maria": [
+      {
+        "statusCode": 200,
+        "body": {
+          "achou": false
+        }
+      }
+    ],
+    "Enviar o e-mail": [
+      {
+        "id": "re_teste_47"
+      }
+    ]
+  },
+  "_espera": [
+    "POST https://maria.exemplo.test/webhook/api/v1/leads",
+    "CLI-T47-L1",
+    "POST https://api.resend.com/emails",
+    "Sua conta na RXSync ficou pela metade",
+    "l1@clinica-t47.test",
+    "List-Unsubscribe=One-Click",
+    "Idempotency-Key",
+    "parar-de-receber.html#",
+    "[{\"fase\":\"lead\",\"n\":1,\"etapa\":\"conta\",\"resultado\":\"enviado\"}]"
+  ],
+  "_nao_espera": [
+    "\"telefone\"",
+    "/webhook/notificar"
+  ],
+  "_depois_sql": "SELECT fase, n, etapa, resultado FROM retomada_envios ORDER BY id"
+}
