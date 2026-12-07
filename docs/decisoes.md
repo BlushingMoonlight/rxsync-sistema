@@ -332,6 +332,7 @@ correspondente.
 | [DEC-294](#dec-294) | O aviso do chat do site fora do ar (DEC-293) com o tipo próprio `chat_fora` em Central › Avisos, pelo 02 | vigente | — |
 | [DEC-296](#dec-296) | Avisos internos e ferramentas da IA sem senha (#94, seção 4): os "Notificar (assunto)" chamam o 02 e as ferramentas da IA do 10 chamam o próprio 10 e o 12 por dentro do n8n, sem webhook e sem senha, e cada um só aceita quem deve chamar; o `/notificar`, o `/acionar-equipe`, o `/avaliacao` e o `/agenda-reservio` saíram; a credencial "Evolution API" só nos nós que chamam a Evolution | vigente | — |
 | [DEC-307](#dec-307) | O caso da CLI-904 de 07/12/2026: a assistente das clínicas se apresenta na primeira resposta de cada conversa (o primeiro contato ou 12 horas sem mensagem, calculado no fluxo, com a frase pronta), não responde "Entendi" a um cumprimento, nunca manda a mesma frase duas vezes (conferido no código) e, ao passar para a equipe, diz o assunto; o detalhe novo vai para o mesmo pedido, sem outro aviso nem outro item, e a urgência sempre avisa (`sql/146`) | vigente | — |
+| [DEC-309](#dec-309) | A medição do cache de prompt da OpenAI (ADR 0017, item 10), sem mudar o texto que o modelo vê: o 06 soma o `cached_tokens` e o `cache_write_tokens` no registro da pergunta e o 40 grava o consumo no teste, só números (`sql/156`); o 10 e o 13 medem-se pelo painel da OpenAI | vigente | — |
 | [DEC-310](#dec-310) | "Conectar o WhatsApp" pergunta antes do código qual número vai atender (o do cadastro como sugestão, ou outro); o código sai para o número escolhido, que vira o WhatsApp da clínica e conta para o teste grátis; o do cadastro fica como o contato de quem criou a conta (`sql/157`) | vigente | — |
 | [DEC-311](#dec-311) | Reservio (incidente de 07/12/2026 na CLI-904): a leitura pela data de criação, a conferência reserva por reserva a cada rodada (a reserva não encontrada sai só na segunda vez), nenhum lembrete sem a conferência no Reservio (sem ela, não manda e a clínica vê a tarefa "conferir"), a pesquisa só para consulta conferida e a conferência geral de todas as clínicas no Merge (`sql/158`), com os números na Central | vigente | — |
 | [DEC-312](#dec-312) | Reservio (o incidente da CLI-904 continuou em 08/12/2026): a consulta nova entra também pela data da consulta (a lista de horários de hoje a 60 dias, e a reserva do horário que a RXSync não tem); a releitura geral não para numa reserva antiga sem horário e, no fim, o marco volta ao começo dela; a cancelada na RXSync e remarcada no Reservio volta no horário novo; a cancelada de outro lugar não impede a reserva nova; a contagem "Reservio hoje / RXSync hoje" de cada clínica, gravada e na Central (`sql/159`) | vigente (a volta da cancelada na RXSync: substituída pela DEC-313) | — |
@@ -8463,6 +8464,44 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
 - **Mapa:** [`atendimento.md`](mapa/atendimento.md), [`banco.md`](mapa/banco.md),
   [`funcionalidades.md`](mapa/funcionalidades.md) (4.02a e 4.18); a pesquisa e as regras em
   [`docs/front/rubia-naturalidade.md`](front/rubia-naturalidade.md).
+
+### DEC-309
+**A medição do cache de prompt da OpenAI, sem mudar o que o modelo vê**
+- **Data:** 07/12/2026.
+- **Contexto:** o ADR 0017 do `saas-standards` (item 10, aprovado pelo Jean) pede o cache de prompt na IA do produto,
+  com uma condição absoluta: nada pode mudar a forma como a Rúbia, as assistentes e as sessões respondem. A IA do RXSync
+  é a OpenAI (`gpt-5.6-luna`), em 4 chamadas: o 10 (a Rúbia) e o 13 (a assistente de gestão), pelo nó do agente do n8n, e
+  o 06 (a IA da Central) e o 40 (o mini teste), por pedido HTTP. Na família GPT-5.6 o cache é automático (modo
+  `implicit`): ler do cache custa 0,1× a entrada e **gravar custa 1,25×**, e o consumo vem em
+  `usage.prompt_tokens_details.cached_tokens` e `.cache_write_tokens` (documentação da OpenAI lida em 07/12/2026). Hoje
+  nenhum desses números é guardado: o 06 soma só o `prompt_tokens`, e as execuções que dão certo não ficam no n8n.
+- **Decisão:** primeiro medir, sem mudar o texto que o modelo vê (`sql/156`):
+  - o 06: a `rx_central_ia_passo` soma também o `cached_tokens` e o `cache_write_tokens` (as colunas `tokens_cache` e
+    `tokens_cache_escrita` da `central_ia_pedidos`), e a `rx_central_ia_fim` grava os dois no `central_registro.detalhe` da
+    pergunta, ao lado do `tokens_entrada` e do `tokens_saida`. O que volta à Central não muda; Métricas fica como está;
+  - o 40: o "Ler resposta" lê os três números do usage e o "Salvar conversa" soma na linha do `mini_teste`
+    (`tokens_entrada`, `tokens_cache` e `tokens_cache_escrita`), só números, apagados em 90 dias com o teste;
+  - o 10 e o 13 não mudam: o nó do agente não entrega o usage ao workflow; medem-se pelo painel de uso da OpenAI (o
+    `gpt-5.6-luna` inteiro, menos o que o 06 e o 40 passam a gravar).
+  Os cenários `06_medir_cache_pedido_igual.json` e `40_medir_cache_pedido_igual.json` conferem que o corpo do pedido à
+  OpenAI (as mensagens e as ferramentas) fica igual, byte a byte, ao de antes (no 06, menos a data do dia, que já muda
+  sozinha).
+- **Por quê:** a condição do ADR: nada que o modelo lê muda. Com os números, dá para decidir com dado se o cache
+  automático economiza ou custa mais (a gravação a 1,25× sem leitura depois) em cada chamada.
+- **Descartado (fica para depois, só com a medição e as respostas do Jean):** o `prompt_cache_options` com o modo
+  `explicit` sem ponto de corte, que desliga a gravação onde ela não se paga (não muda o texto, mas muda o custo; decidir
+  com os números); o `prompt_cache_key` (no GPT-5.6 não muda o acerto, só separa a contabilidade); e qualquer mudança
+  na ordem do texto (as partes que mudam, como o nome da clínica, a primeira resposta e a hora com minuto, para o fim
+  das instruções), que poderia mudar a resposta e por isso só entra com fluxograma e um conjunto de comparação de
+  respostas.
+- **Questões abertas:** as do Jean na descrição do PR (o painel de uso da OpenAI como o "antes"; uma chave por
+  workflow para separar o 10 e o 13; o modo `explicit` onde a gravação não se paga).
+- **Situação:** vigente. O código: o `sql/156` e o 40 ("Ler resposta" e "Salvar conversa"); os cenários
+  `06_medir_cache_pedido_igual.json` e `40_medir_cache_pedido_igual.json`.
+- **Código antigo:** —
+- **Origem:** o pedido do orquestrador, aprovado pelo Jean pelo ADR 0017 (item 10).
+- **Mapa:** [`central.md`](mapa/central.md), [`site.md`](mapa/site.md), [`banco.md`](mapa/banco.md),
+  [`funcionalidades.md`](mapa/funcionalidades.md).
 
 ### DEC-310
 **"Conectar o WhatsApp" pergunta qual número vai atender, antes do código**
