@@ -330,7 +330,7 @@ correspondente.
 | [DEC-292](#dec-292) | O chat do site sem texto fixo que elogia ou adivinha a mensagem: "Recebi. Para onde eu mando a resposta?" no lugar de "Boa pergunta…", sem o "Claro." no pedido de uma pessoa e o aviso do limite sem "dúvidas" nem a promessa "Respondemos todas" | vigente | — |
 | [DEC-293](#dec-293) | O chat do site só cai com a fila parada de verdade (entre os `chat.iniciado` pendentes das últimas 2 horas, 2 ou mais há mais de 10 minutos ou 1 há mais de 30, `sql/145`) e a queda avisa em Alertas uma vez por hora, pelo 44, sem dado pessoal | vigente | — |
 | [DEC-294](#dec-294) | O aviso do chat do site fora do ar (DEC-293) com o tipo próprio `chat_fora` em Central › Avisos, pelo 02 | vigente | — |
-| [DEC-307](#dec-307) | O caso da CLI-904 de 07/12/2026: a assistente das clínicas se apresenta na primeira resposta de cada conversa (o primeiro contato ou 12 horas sem mensagem, calculado no fluxo, com a frase pronta), não responde "Entendi" a um cumprimento, nunca manda a mesma frase duas vezes (conferido no código) e, ao passar para a equipe, diz o assunto; o detalhe novo vai para o mesmo pedido, sem outro aviso nem outro item (`sql/146`) | vigente | — |
+| [DEC-307](#dec-307) | O caso da CLI-904 de 07/12/2026: a assistente das clínicas se apresenta na primeira resposta de cada conversa (o primeiro contato ou 12 horas sem mensagem, calculado no fluxo, com a frase pronta), não responde "Entendi" a um cumprimento, nunca manda a mesma frase duas vezes (conferido no código) e, ao passar para a equipe, diz o assunto; o detalhe novo vai para o mesmo pedido, sem outro aviso nem outro item, e a urgência sempre avisa (`sql/146`) | vigente | — |
 | [DEC-310](#dec-310) | "Conectar o WhatsApp" pergunta antes do código qual número vai atender (o do cadastro como sugestão, ou outro); o código sai para o número escolhido, que vira o WhatsApp da clínica e conta para o teste grátis; o do cadastro fica como o contato de quem criou a conta (`sql/157`) | vigente | — |
 | [DEC-311](#dec-311) | Reservio (incidente de 07/12/2026 na CLI-904): a leitura pela data de criação, a conferência reserva por reserva a cada rodada (a reserva não encontrada sai só na segunda vez), nenhum lembrete sem a conferência no Reservio (sem ela, não manda e a clínica vê a tarefa "conferir"), a pesquisa só para consulta conferida e a conferência geral de todas as clínicas no Merge (`sql/158`), com os números na Central | vigente | — |
 | [DEC-312](#dec-312) | Reservio (o incidente da CLI-904 continuou em 08/12/2026): a consulta nova entra também pela data da consulta (a lista de horários de hoje a 60 dias, e a reserva do horário que a RXSync não tem); a releitura geral não para numa reserva antiga sem horário e, no fim, o marco volta ao começo dela; a cancelada na RXSync e remarcada no Reservio volta no horário novo; a cancelada de outro lugar não impede a reserva nova; a contagem "Reservio hoje / RXSync hoje" de cada clínica, gravada e na Central (`sql/159`) | vigente (a volta da cancelada na RXSync: substituída pela DEC-313) | — |
@@ -8300,22 +8300,28 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
   - **a apresentação antes de tudo:** na primeira resposta de cada conversa, o prompt traz a frase pronta, montada no
     "Montar" com o nome da assistente tirado da saudação do cadastro e o nome da clínica ("Oi, aqui é a Rúbia, assistente
     virtual da Clínica X."; sem nome na saudação, "Oi, aqui é a assistente virtual da Clínica X."; "do" para consultório,
-    instituto, centro e parecidos), com o "Oi" trocado pelo bom dia da pessoa. Se a IA não disser quem é nos dois
-    primeiros balões, o "Preparar a resposta" põe essa frase no primeiro balão. Na urgência, o texto da clínica sai
-    sozinho, como antes;
+    instituto, centro e parecidos), com o "Oi" trocado pelo bom dia da pessoa. O nome só conta quando vem seguido de
+    vírgula, ponto ou "assistente" ("Aqui é a Rúbia, ...") e não é lugar, cargo nem título ("Aqui é a Clínica Sorriso",
+    "Sou a Secretária Virtual" ficam sem nome). Se a IA não disser quem é nos dois primeiros balões, o "Preparar a
+    resposta" põe essa frase no primeiro balão, com um cumprimento só (o "Bom dia, Maria!" da IA fica no lugar do "Oi").
+    Na urgência, o texto da clínica sai sozinho, como antes (o prompt da primeira resposta diz isso);
   - **o cumprimento:** sai do prompt o "reaja primeiro (Entendi, Certo, Que bom)"; entra "mostre que entendeu dizendo o
     assunto com as palavras da pessoa, nunca com uma confirmação vazia sozinha". Quando a pessoa só cumprimentou (o
-    cumprimento e, no máximo, um título com até dois nomes ou um nome com maiúscula, conferido no código), o "Preparar a
+    cumprimento e, no máximo, um título e até dois nomes com maiúscula, conferido no código; "Bom dia dra receita" não é
+    só cumprimento), o "Preparar a
     resposta" tira o "Entendi."/"Certo."/"Ok." e cumprimenta de volta; sem mais nada, "Bom dia! Como posso ajudar?". Na
     mesma conversa, ela pode cumprimentar de volta quem cumprimentou (antes, era proibido), sem se apresentar de novo;
   - **nunca a mesma frase duas vezes:** o prompt traz a última resposta da conversa ("SUA ÚLTIMA RESPOSTA...") e pede
     para não repetir nenhuma frase dela. No código, além da pergunta repetida (DEC-282), a frase de 4 palavras ou mais
     igual (normalizada) a uma das últimas 4 mensagens que saíram nesta conversa, ou o balão igual a uma delas, conta
-    como repetição: sem ferramenta, pede outra resposta uma vez ("Pedir outra resposta", com o aviso da frase); senão, a
-    frase sai, e, se nada sobrar, sai uma variação curta que ainda não saiu nesta conversa (com a equipe acionada ou o
-    pedido com a equipe: "Anotei isso também. Já está com a equipe, que te responde por aqui.", depois "Certo, juntei
-    isso ao seu pedido. A equipe te responde por aqui.", depois "Ficou anotado junto com o seu pedido."; com outra
-    ferramenta: "Certo!", "Combinado.", "Feito."). O que saiu em outra conversa (ontem) não conta;
+    como repetição, menos quando a pessoa pediu de novo (com "?" ou "repete", "de novo", "mesmo"): sem ferramenta, pede
+    outra resposta uma vez ("Pedir outra resposta", com o aviso da frase); senão, a frase sai, e, se nada sobrar, sai uma
+    variação curta que ainda não saiu nesta conversa (com a equipe acionada ou o pedido com a equipe: "Anotei isso
+    também. Já está com a equipe, que te responde por aqui.", depois "Certo, juntei isso ao seu pedido. A equipe te
+    responde por aqui.", depois "Ficou anotado junto com o seu pedido." e, gastas as três, a frase curta "Pode deixar,
+    está anotado."; com outra ferramenta: "Certo!", "Combinado.", "Feito."). Sem ferramenta e sem pedido com a equipe,
+    se a resposta inteira sumiria só por frase igual, sai a resposta original: **a frase repetida nunca vira silêncio**.
+    O que saiu em outra conversa (ontem) não conta;
   - **ao passar para a equipe, o assunto:** com `aviso_enviado = true`, a frase diz o assunto com as palavras da pessoa
     ("Entendi, é sobre a receita pela Memed. Já passei para a equipe, que te responde por aqui."), sem nenhum dado de
     saúde além do que ela escreveu (o prompt e o "Responder à IA");
@@ -8326,9 +8332,14 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
     chamado aberto em que a equipe já recebeu o aviso (a coluna nova `equipe_avisada`), e o "Já com a equipe?" responde à
     IA `ja_com_a_equipe = true` ("Responder à IA (detalhe juntado)"): **nenhum outro aviso no WhatsApp de avisos, nenhuma
     outra nota, nenhuma outra notificação e nenhum outro item em Hoje**; o "Precisam de você" mostra os dois assuntos
-    juntos ("... Também: ..."). A urgência num chamado que não era urgente nunca é juntada (avisa como antes, com o motivo
-    novo na frente); o chamado aberto só pelo arquivo (DEC-272, sem aviso) não junta, e o primeiro pedido de uma pessoa
-    ainda avisa. A `rx_chamado_registrar` passa a juntar o motivo em vez de trocá-lo (completa a DEC-171).
+    juntos ("... Também: ..."). Só junta no chamado avisado ou atualizado na conversa de agora (nas últimas 12 horas, a
+    mesma medida); mais antigo, avisa de novo. Juntar atualiza a hora do chamado (ele fica em Hoje 48 horas desde a
+    última atualização; a hora em que a assistente volta segue do último aviso, a coluna nova `avisado_em`). **A
+    urgência sempre avisa:** nunca é juntada, nem num chamado que já era urgente (o motivo novo vem na frente quando o
+    chamado passa a urgente); o chamado aberto só pelo arquivo (DEC-272, sem aviso) não junta, e o primeiro pedido de
+    uma pessoa ainda avisa. A `rx_chamado_registrar` passa a juntar o motivo em vez de trocá-lo (completa a DEC-171), e
+    ela e a `rx_chamado_juntar` seguram a conversa (`pg_advisory_xact_lock`), para dois pedidos juntos não abrirem duas
+    linhas nem perderem um motivo.
 - **O que muda nas decisões de antes:**
   - [DEC-272](#dec-272): a "conversa" do arquivo passa a ser a de agora (a foto que chega depois de 12 horas sem
     mensagem vai para a IA, que se apresenta, e não ao "Recebi" fixo); o chamado aberto pelo arquivo, quando a pessoa
@@ -8339,13 +8350,15 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
     com "Entendi", "Certo", "Que bom" sai; o "proibido cumprimentar de novo" vira "só cumprimentar de volta quem
     cumprimentou"; a conferência da repetição vale também para a frase, não só para a pergunta;
   - [DEC-284](#dec-284): a Q-RN-1 ("na segunda vez, nada sai") continua valendo para a pergunta solta, mas, com a equipe
-    acionada ou o pedido com a equipe, sai a variação curta em vez de nada; o "Certo!" fixo com ferramenta passa a
+    acionada ou o pedido com a equipe, sai a variação curta (ou "Pode deixar, está anotado.") em vez de nada, e a frase
+    igual sem pergunta nunca deixa a resposta vazia; o "Certo!" fixo com ferramenta passa a
     variar ("Certo!", "Combinado.", "Feito.") para nunca repetir. A Q-RN-3 ("assistente virtual", sem "(uma IA)") fica.
 - **Riscos aceitos:** o detalhe novo só vai para o chamado se a IA chamar a ferramenta de novo (o prompt pede; sem a
   chamada, o detalhe fica só na conversa, que a equipe vê no WhatsApp, e nenhum aviso repetido sai); a conversa nova é
   medida nas mensagens que o Chatwoot devolve (as mais recentes), e a resposta a um lembrete do 11 de menos de 12 horas
-  conta como a mesma conversa (sem nova apresentação); uma frase igual de propósito (o mesmo endereço, por exemplo) é
-  reescrita ou sai; a apresentação pronta pode ficar com o artigo errado num nome de clínica que não começa por uma
+  conta como a mesma conversa (sem nova apresentação); uma frase igual de propósito (o mesmo endereço, por exemplo), sem
+  a pessoa pedir de novo, é reescrita ou sai (se sobrar só ela, sai inteira); um nome de assistente sem vírgula depois
+  ("Aqui é a Rúbia da clínica") fica de fora, e a apresentação sai sem nome; a apresentação pronta pode ficar com o artigo errado num nome de clínica que não começa por uma
   palavra conhecida ("da" é o padrão).
 - **Por quê:** a pessoa precisa saber com quem fala no começo de cada conversa (o pedido da cliente e a cláusula 6.3(ii)
   dos Termos, "na primeira interação"), e o prompt sozinho não segurava; "Entendi" para um bom dia e a mesma frase duas

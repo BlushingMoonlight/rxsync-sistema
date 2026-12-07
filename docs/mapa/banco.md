@@ -390,7 +390,7 @@ exportar os dados.
 | `rx_mensagem_reservar` | Só mensagem nova, uma vez cada: reserva a caixa + o id da mensagem (`estado_workflows`, `10_mensagem`, 7 dias) e devolve a instância da Evolution e quantas conversas da caixa chegaram em 3 minutos (DEC-272) | 117 | 10 |
 | `rx_espera_guardar`, `rx_espera_conferir` | A mensagem do WhatsApp que chega antes do go-live espera até 1 hora a clínica ir ao ar (`estado_workflows`, `10_espera`, só a última de cada conversa) e é respondida uma vez (DEC-319) | 166 | 10 |
 | `rx_arquivo_para_equipe` | O arquivo que a assistente não lê: a primeira vez da conversa em 24 horas (`10_arquivo`) devolve {primeira, chamado}: o "Recebi" só na primeira, e o "Precisa de você" (`rx_chamado_registrar`) só quando a conversa não tem um aberto (DEC-272) | 117 | 10 |
-| `rx_chamado_juntar` e `rx_chamado_registrar` (cópia, com o `p_equipe`) | O detalhe novo no mesmo pedido (DEC-307): junta o motivo novo ao chamado aberto da conversa em que a equipe já foi avisada, sem outro aviso (nunca a urgência num chamado comum, nunca no ambiente de teste); o registrar junta o motivo (antes, trocava) e marca `equipe_avisada` | 146 | 10 |
+| `rx_chamado_juntar` e `rx_chamado_registrar` (cópia, com o `p_equipe`) | O detalhe novo no mesmo pedido (DEC-307): junta o motivo novo ao chamado aberto da conversa em que a equipe já foi avisada, avisado ou atualizado nas últimas 12 horas, sem outro aviso (nunca a urgência, nunca no ambiente de teste); o registrar junta o motivo (antes, trocava) e marca `equipe_avisada` e `avisado_em`; as duas seguram a conversa (`pg_advisory_xact_lock`); a `rx_chamados_painel` (cópia) conta as 48 horas da última atualização | 146 | 10, 24 |
 | `rx_lembrete_falhou` | Lembrete que o Chatwoot recusou: conta a tentativa; na 3ª, dá como tratado e avisa 1 vez por dia por clínica (DEC-123) | 054 | 11 |
 | `rx_cadastro_campos_contrato` | A lista única do que é do contrato (go-live, prazos, avisos, cancelamento, suspensão, cobrança), zerada ao apagar e ao reaproveitar a linha (DEC-121) | 053 | 20, 25, 31 |
 | `rx_contrato_parado_encerrar` | Contratado sem go-live que não pagou: encerra no dia 30, como o "sem go-live" da exclusão (DEC-121) | 053 | 25 |
@@ -717,14 +717,21 @@ Cada ponto leva o rótulo dele: [anotação], [risco aceito, DEC-NNN] ou [pendê
 
 ### O detalhe novo no mesmo pedido da equipe (sql/146, DEC-307)
 
-- Nova coluna: `atendimento_chamados.equipe_avisada` (a equipe já recebeu o aviso da `acionar_equipe` por este chamado);
-  os chamados abertos na hora do Merge ficam com o `aviso_enviado`, menos os abertos só pelo arquivo (DEC-272).
-- Nova: a `rx_chamado_juntar` (o 10, "Juntar ao chamado aberto"): junta o motivo novo ao chamado aberto da conversa (48
-  horas) em que a equipe já foi avisada e devolve `juntou`; nunca a urgência num chamado comum, nunca no ambiente de
-  teste. Nunca dá erro.
+- Novas colunas: `atendimento_chamados.equipe_avisada` (a equipe já recebeu o aviso da `acionar_equipe` por este
+  chamado; os chamados abertos na hora do Merge ficam com o `aviso_enviado`, menos os abertos só pelo arquivo, DEC-272) e
+  `avisado_em` (o último acionamento; começa com o `atualizado_em`).
+- Nova: a `rx_chamado_juntar` (o 10, "Juntar ao chamado aberto"): junta o motivo novo ao chamado aberto da conversa em
+  que a equipe já foi avisada e que foi avisado ou atualizado nas últimas 12 horas, atualiza o `atualizado_em` (não o
+  `avisado_em`) e devolve `juntou`; a urgência nunca é juntada (sempre avisa, mesmo num chamado já urgente), nem no
+  ambiente de teste. Nunca dá erro.
 - Refeita: a `rx_chamado_registrar` (a partir do 067, com o `p_equipe`, padrão false; a de 8 parâmetros saiu e o 128
-  chama a nova com o padrão): o motivo novo se junta ao antigo ("Também:", até 600 letras; a urgência na frente), e o
-  `p_equipe` marca `equipe_avisada` quando o aviso chegou. Quem for mexer nela parte do 146.
+  chama a nova com o padrão): o chamado aberto é o das últimas 48 horas pela última atualização (antes, pela criação);
+  o motivo novo se junta ao antigo ("Também:", até 600 letras; a urgência na frente), o `p_equipe` marca
+  `equipe_avisada` quando o aviso chegou e o `avisado_em` fica com a hora. Quem for mexer nela parte do 146.
+- Refeita: a `rx_chamados_painel` (a partir do 074): os abertos das últimas 48 horas pela última atualização (o detalhe
+  juntado não some de Hoje antes do tempo), e o `volta_em` conta do `avisado_em`. Quem for mexer nela parte do 146.
+- As duas que gravam seguram a conversa (`pg_advisory_xact_lock`): dois pedidos juntos não abrem duas linhas nem perdem
+  um motivo.
 
 ### O chat fora do ar só com a fila parada (sql/145, DEC-293)
 
@@ -872,7 +879,7 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-276](../decisoes.md#dec-276) · `sql/132`: a chave `termos_v11`, a `rx_termos_vigente` com a v11, a `rx_termos_vigente_v10`, a `rx_termos_v11_data` e a `rx_central_termos_v11`
 - [DEC-289](../decisoes.md#dec-289) · `sql/141`: saiu a `rx_retomada_reservar`, sem uso desde a DEC-282; a tabela das tabelas com as 82 de hoje
 - [DEC-286](../decisoes.md#dec-286) · `sql/139`: a chave `termos_v12`, a `rx_termos_vigente` com a v12, a `rx_termos_vigente_v11`, a `rx_termos_v12_data` e a `rx_central_termos_v12`; as colunas `nome`, `email` e `whatsapp` da `aceites_documentos` e a `rx_conta_pedir` e a `rx_conta_confirmar` com os dados do pedido daquele código (a cláusula 1.3)
-- [DEC-307](../decisoes.md#dec-307) · `sql/146`: a coluna `equipe_avisada` da `atendimento_chamados`, a `rx_chamado_juntar` e a `rx_chamado_registrar` com o motivo juntado (o detalhe novo no mesmo pedido da equipe, sem outro aviso)
+- [DEC-307](../decisoes.md#dec-307) · `sql/146`: a coluna `equipe_avisada` da `atendimento_chamados`, e `avisado_em` da `atendimento_chamados`, a `rx_chamado_juntar` e a `rx_chamado_registrar` com o motivo juntado (o detalhe novo no mesmo pedido da equipe, sem outro aviso; a urgência sempre avisa) e a `rx_chamados_painel` pela última atualização
 - [DEC-310](../decisoes.md#dec-310) · `sql/157`: a `rx_conexao_numero` (o número que vai atender, escolhido no conectar, e o teste grátis por ele)
 - [DEC-314](../decisoes.md#dec-314) · `sql/161`: a `rx_numero_reservado`, a `rx_conexao_numero` com a recusa do número reservado, a `rx_golive_numero_reservado` e o gatilho `cadastro_numero_reservado`
 - [DEC-315](../decisoes.md#dec-315) · `sql/162`: a `rx_golive_parado` e o gatilho `cadastro_golive_limpar` (o go-live parado com o WhatsApp conectado)
