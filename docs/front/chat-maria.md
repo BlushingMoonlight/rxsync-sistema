@@ -15,7 +15,8 @@ o `sql/143` tirou a caixa e o `sql/144`, por último, depois de a Maria ler a ba
 `maria_eventos`; a janela não mostra mais o nome nem "assistente virtual" (o título
 é "RXSync", com "Atendimento automatizado"); saiu a caixa (a base legal é o pedido do titular); saiu o atalho para o chat
 da equipe; e, fora do ar, a janela leva ao formulário de contato do site. As seções abaixo já estão no estado de depois
-da DEC-291; o que era antes está na seção 8.
+da DEC-291; o que era antes está na seção 8. **Em 07/12/2026, a fila parada ficou mais exigente para derrubar o
+chat e a queda passou a avisar** ([DEC-293](../decisoes.md#dec-293), `sql/145`, seção 9).
 
 **A prancheta:** `_pranchetas/chat-maria.html` no `rxsync`. A pasta começa com "_", então o GitHub Pages não a publica
 (o mesmo padrão da [prancheta do Reservio](reservio-telas.md)). As fotos são feitas pelo `scripts/prancheta_fotos.mjs`
@@ -32,7 +33,8 @@ navegador; os nomes, os números e as conversas são inventados.
   o navegador nunca chama a Maria (ADR 0014, item 2).
 - O site grava primeiro e avisa a Maria pela fila `maria_saida` e pelo workflow 44 (DEC-260), com o tipo
   `chat.iniciado`. Ela responde no WhatsApp em poucos minutos e avisa o Jean.
-- **Fora do ar** (desligada, ou a fila parada), a janela leva ao formulário de contato do site (DEC-291); a dúvida só
+- **Fora do ar** (desligada, ou a fila parada: 2 pedidos esperando há mais de 10 minutos ou 1 há mais de 30, entre os
+  das últimas 2 horas, DEC-293), a janela leva ao formulário de contato do site (DEC-291); a dúvida só
   vai à equipe quando o estado muda entre abrir e enviar.
 - O Chatwoot fica só no `?suporte=1`, sem atalho na janela (DEC-291), até sair inteiro (DEC-288).
 - **Sem cookie e sem nada no navegador**: a janela é código da RXSync, sem script de terceiro, e por isso cabe também
@@ -145,7 +147,7 @@ chat da equipe" saiu (DEC-291). Foto [C6](fotos/chat-maria/c6-390.png).
 | --- | --- | --- | --- |
 | O aparelho sem internet, ou o n8n da RXSync sem responder em 10 segundos | o navegador | "Não consegui enviar." com "Tentar de novo"; a dúvida e o contato continuam na janela ([C7](fotos/chat-maria/c7-390.png)) | nada foi gravado; nada fica no aparelho depois de fechar a janela |
 | O `chat.iniciado` fora da lista `maria_eventos` (desligado na RXSync), a URL ou a chave da Maria faltando, ou o estado sem resposta em 5 segundos | o n8n (ou o navegador, no tempo), quando a janela abre | enquanto pergunta, só "Abrindo o chat…", sem campo para escrever; depois, "**Para falar com a RXSync agora,** use o formulário de contato." e o botão "Abrir o formulário de contato", que fecha a janela e leva ao formulário de demonstração da página inicial: na própria página inicial, rola até ele; nas outras (com `data-chat-fora`), abre `/#contato` numa aba nova, para não perder o cadastro (DEC-291). Sem o "sim", a janela pergunta de novo a cada abertura | nada passa pelo 45: o formulário vai ao workflow 41, como sempre |
-| A Maria fora do ar: um `chat.iniciado` esperando na `maria_saida` há mais de 10 minutos | o n8n, quando a janela abre, e o 44 | o formulário de contato, como acima, para quem abrir a janela depois disso | o 44 continua tentando entregar (até 7 dias, DEC-260), e o que passou de 10 minutos também vai à Central, para o Jean responder à mão se quiser; o que a Maria receber depois ela responde com "desculpa a demora" |
+| A Maria fora do ar: a fila de `chat.iniciado` parada (DEC-293, `sql/145`): entre os pendentes na `maria_saida` criados nas últimas 2 horas, 2 ou mais esperando há mais de 10 minutos, ou 1 há mais de 30; os pendentes com mais de 2 horas não contam | o n8n, quando a janela abre, e o 44 | o formulário de contato, como acima, para quem abrir a janela depois disso | o 44 continua tentando entregar (até 7 dias, DEC-260); cada pedido que passou de 10 minutos também vai à Central (Vendas), para o Jean responder à mão se quiser; e, a cada hora em que o chat estiver fora por isso, o alarme do sistema (Alertas: a Central, o aparelho e o e-mail do Jean) avisa quantos pedidos esperam e há quanto tempo, sem dado pessoal; o que a Maria receber depois ela responde com "desculpa a demora" |
 | O touch point `rxsync.chat` desligado do lado da Maria | ninguém, no site | o site diz "enviado" e ninguém responde | **por isso a ordem de ligar (seção 2.6) liga a Maria antes da RXSync**, e desligar o chat é tirar o `chat.iniciado` da `maria_eventos` (o lado da RXSync), nunca só o touch point |
 
 - **Antes do `sql/144`** (o último PR da ordem do Merge da DEC-291), o `chat.iniciado` ficava fora da lista e a janela
@@ -372,12 +374,14 @@ Um par de PRs (o `rxsync-sistema` primeiro, depois o `rxsync`), mais um no `mari
 - um workflow novo **45 "Site - Chat da Maria"** (faixa 40 a 49, Site), com o webhook `chat-maria` e o cabeçalho de
   origem do site, como os outros:
   - **"estado"** (ao abrir a janela, sem dado): responde se a Maria está atendendo (o `chat.iniciado` na
-    `maria_eventos` e nenhum esperando há mais de 10 minutos);
+    `maria_eventos` e a fila andando: desde a DEC-293, o chat só cai com 2 pedidos esperando há mais de 10 minutos ou
+    1 há mais de 30, entre os das últimas 2 horas);
   - **"enviar"**: confere os campos (o nome até 80 letras, o WhatsApp com DDD, a dúvida até 1.000, o campo-isca vazio;
     sem caixa desde a DEC-291), o limite (até 3 pedidos por WhatsApp por hora, Q-CM-5) e chama a função que grava;
   - não guarda execuções (o corpo tem dado pessoal), como o 44;
 - o **44** passa a avisar a Central do `chat.iniciado` não entregue em 10 minutos (Vendas, com a dúvida), além da
-  desistência de 7 dias de hoje;
+  desistência de 7 dias de hoje; desde a DEC-293, também avisa Alertas, uma vez por hora, quando o chat está fora pela
+  fila parada;
 - a Central: os pedidos do chat em Avisos (Vendas), como o pedido de demonstração (o mesmo bloco, com "chat" na origem);
 - **no passo 16**, sai o nó "Apagar chat do site" do 03 (e a `chatwoot_token` deixa de ser lida por ele).
 
@@ -389,7 +393,8 @@ Um par de PRs (o `rxsync-sistema` primeiro, depois o `rxsync`), mais um no `mari
   coluna;
 - a função `rx_chat_pedido_gravar(...)`, que grava o pedido e, com a rota `maria`, o `chat.iniciado` na `maria_saida` na
   mesma transação (o gatilho da DEC-260, como no cadastro);
-- a função `rx_chat_estado()`, que o "estado" do 45 chama;
+- a função `rx_chat_estado()`, que o "estado" do 45 chama (refeita no `sql/145`, DEC-293, com o motivo só para o
+  servidor), e a `rx_chat_queda_aviso()`, que o 44 chama para o alarme da queda;
 - a limpeza pela `rx_limpeza_prazos` (o 03): a dúvida e o nome quando entregues (ou 30 dias na reserva); a linha inteira
   em 6 meses;
 - a chave `maria_eventos` **não muda** neste SQL: o `chat.iniciado` entra num SQL próprio, o `sql/144` (DEC-291), o
@@ -501,6 +506,30 @@ guardar a base "pedido do titular" (origem "chat"), não consentimento, e usar e
 
 **A ordem do Merge:** 1) `rxsync-sistema`, o `sql/143` (sem a caixa, a base legal, a Política v31 aceita; o chat segue
 desligado); 2) o site; 3) a Maria (ler a base legal); 4) `rxsync-sistema`, o `sql/144` (liga o chat).
+
+## 9. O chat só cai com a fila parada de verdade (DEC-293, 07/12/2026)
+
+Até aqui, **um** `chat.iniciado` sem entrega há mais de 10 minutos derrubava o chat para todo mundo, e o 44 tenta de novo
+um erro da Maria (5xx ou sem resposta) por até 7 dias: um pedido preso podia deixar a janela no formulário de contato por
+dias, e a queda não avisava ninguém. O Jean aprovou em 07/12/2026:
+
+- **a regra nova** (`rx_chat_estado`, `sql/145`): o `chat.iniciado` na `maria_eventos`, a URL e a chave da Maria seguem
+  iguais; a fila só derruba o chat se, entre os `chat.iniciado` pendentes **criados nas últimas 2 horas**, houver **2 ou
+  mais com mais de 10 minutos, ou 1 com mais de 30 minutos**. Os pendentes com mais de 2 horas não contam (o 44 segue
+  tentando entregá-los, e cada um já foi à Central aos 10 minutos);
+- **o alarme**: quando o chat está fora **por causa da fila** (não porque foi desligado de propósito), o 44 avisa uma vez
+  por hora no alarme do sistema (Alertas: a Central, o aparelho e o e-mail do Jean), sem dado pessoal, só com quantos
+  pedidos esperam e há quanto tempo, e que a janela mostra o formulário de contato;
+- **a janela não muda**: o site recebe só `{maria: true}` ou `{maria: false}`; o motivo (`no_ar`, `desligado`,
+  `sem_maria` ou `fila_parada`) fica no servidor.
+
+| Fila de `chat.iniciado` pendentes | Antes | Depois |
+| --- | --- | --- |
+| 1 com 15 minutos | fora | no ar |
+| 2 com mais de 10 minutos | fora | fora, com o alarme |
+| 1 com 31 minutos | fora | fora, com o alarme |
+| 1 com 3 horas | fora | no ar (fora da janela de 2 horas) |
+| o `chat.iniciado` fora da lista, a URL ou a chave faltando | fora | fora, sem alarme (desligado de propósito) |
 
 ## Fontes
 

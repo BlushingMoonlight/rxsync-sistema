@@ -15,7 +15,7 @@
       "parameters": {
         "width": 680,
         "height": 300,
-        "content": "## 45 - Chat da Maria (sql/125, DEC-266)\nO chat do site (`assets/chat-maria.js` do rxsync). Ação **estado**, ao abrir a janela: `rx_chat_estado()` diz se a Maria atende (o `chat.iniciado` na `maria_eventos`, a Maria configurada e nenhum pedido parado há 10 minutos); senão, a janela mostra o formulário de contato do site (DEC-291). Ligado do lado da RXSync pelo sql/144 (DEC-291), o último PR da ordem do Merge. Ação **enviar**: confere a origem, o campo-isca e os campos (sem caixa desde a DEC-291: a base legal é o pedido do titular, LGPD art. 7º, V) e `rx_chat_pedido_gravar` grava (até 3 por WhatsApp por hora e 30 no total, DEC-268) e, com a Maria atendendo, põe o `chat.iniciado` na fila que o 44 manda.\nAviso em Vendas: com a Maria, sem a dúvida; na reserva, com a dúvida (Q-CM-7) e um e-mail ao Jean sem dado pessoal, dentro do teto do dia. Teto geral (DEC-269, sql/127): o primeiro barrado de cada hora vai a Alertas (\"Notificar (teto do chat)\", sem dado pessoal) (a Central, o aparelho e o e-mail do Jean); não vai à Maria. **Não guarda execuções:** o corpo tem nome, telefone e a dúvida."
+        "content": "## 45 - Chat da Maria (sql/125, DEC-266)\nO chat do site (`assets/chat-maria.js` do rxsync). Ação **estado**, ao abrir a janela: `rx_chat_estado()` diz se a Maria atende (o `chat.iniciado` na `maria_eventos`, a Maria configurada e a fila andando: desde o sql/145, DEC-293, o chat só cai com 2 pedidos parados há mais de 10 minutos ou 1 há mais de 30, entre os das últimas 2 horas, e o 44 avisa Alertas uma vez por hora); senão, a janela mostra o formulário de contato do site (DEC-291). Ligado do lado da RXSync pelo sql/144 (DEC-291), o último PR da ordem do Merge. Ação **enviar**: confere a origem, o campo-isca e os campos (sem caixa desde a DEC-291: a base legal é o pedido do titular, LGPD art. 7º, V) e `rx_chat_pedido_gravar` grava (até 3 por WhatsApp por hora e 30 no total, DEC-268) e, com a Maria atendendo, põe o `chat.iniciado` na fila que o 44 manda.\nAviso em Vendas: com a Maria, sem a dúvida; na reserva, com a dúvida (Q-CM-7) e um e-mail ao Jean sem dado pessoal, dentro do teto do dia. Teto geral (DEC-269, sql/127): o primeiro barrado de cada hora vai a Alertas (\"Notificar (teto do chat)\", sem dado pessoal) (a Central, o aparelho e o e-mail do Jean); não vai à Maria. **Não guarda execuções:** o corpo tem nome, telefone e a dúvida."
       }
     },
     {
@@ -98,7 +98,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "-- sql/125: a Maria atende? Se o banco falhar, a janela mostra o formulário de contato (o site espera até 5 segundos, DEC-291).\nSELECT rx_chat_estado() AS estado;",
+        "query": "-- sql/125 e sql/145: a Maria atende? (o motivo fica no servidor; a resposta ao site leva só o maria.) Se o banco falhar, a janela mostra o formulário de contato (o site espera até 5 segundos, DEC-291).\nSELECT rx_chat_estado() AS estado;",
         "options": {}
       },
       "credentials": {

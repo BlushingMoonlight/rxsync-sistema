@@ -87,7 +87,7 @@ flowchart LR
 | vendas | 20 (cadastro novo), 40 (mini teste começou e terminou), 41 (pedido de demonstração) |
 | clientes | 03 (contatos antigos do Chatwoot), 21, 22, 23 (go-live, ambiente de teste), 25 (teste grátis, contatos do Chatwoot), 29 (entrada do painel), 31 (conversas, contatos do Chatwoot) |
 | financeiro | 24 (pedidos de assinatura), 30, 31, 32 (consulta paga duas vezes) |
-| alertas | 00 (pedido recusado, sem o crypto no n8n), 03 (limpeza falhou), 05 (token errado), 10 (aviso que não chegou, franquia, assinatura do Chatwoot, dono não confirmado), 11 (lembrete não saiu), 12 (agenda externa), 13 (erro do assistente), 23 (WhatsApp caiu ou voltou), 24 (reenvio sem IP), 27 (aviso não entregue), 40 (teto do mini teste), 41 (assinatura do Resend), GitHub |
+| alertas | 00 (pedido recusado, sem o crypto no n8n), 03 (limpeza falhou), 05 (token errado), 10 (aviso que não chegou, franquia, assinatura do Chatwoot, dono não confirmado), 11 (lembrete não saiu), 12 (agenda externa), 13 (erro do assistente), 23 (WhatsApp caiu ou voltou), 24 (reenvio sem IP), 27 (aviso não entregue), 40 (teto do mini teste), 41 (assinatura do Resend), 44 (o chat do site fora do ar pela fila parada, uma vez por hora, DEC-293), 45 (teto do chat), GitHub |
 | suporte | 24 (pedido de ajuda com a agenda), 41 (e-mail recebido) |
 | painel | 24 (alterações feitas pela clínica no painel, na agenda e nos pacientes), 29 (entrada do painel) |
 | sistema | 25 e 31 (exclusão de dados) e qualquer categoria desconhecida |
@@ -231,4 +231,5 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-266](../decisoes.md#dec-266) · O chat da Maria: o workflow 45 (sem guardar execuções; Vendas e, na reserva, o e-mail ao Jean sem dado pessoal), o 44 avisa o pedido do chat não entregue em 10 minutos e o 03 apaga a dúvida e o pedido nos prazos (`sql/125`)
 - [DEC-269](../decisoes.md#dec-269) · O 02 reconhece o aviso do teto do chat ("Teto do chat da Maria") como o tipo `chat_teto`
 - [DEC-290](../decisoes.md#dec-290) · A versão nova dos Termos se publica pelo SQL do PR dela (`termos_versoes`), sem chave na Central; o 25 manda o aviso de 30 dias sozinho
+- [DEC-293](../decisoes.md#dec-293) · O 44 avisa em Alertas, uma vez por hora e sem dado pessoal, quando o chat do site está fora pela fila parada (`rx_chat_queda_aviso`, `sql/145`)
 - [DEC-291](../decisoes.md#dec-291) · O 45 sem a caixa: grava a base legal do pedido do titular (`sql/143`); o `chat.iniciado` entrou na `maria_eventos` no `sql/144`, o último PR, depois de a Maria ler a base legal (o chat ligado do lado da RXSync)

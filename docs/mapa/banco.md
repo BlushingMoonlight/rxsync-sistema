@@ -254,7 +254,7 @@ exportar os dados.
 | `painel_sessoes` | Sessões do painel (só o SHA-256), 8 horas, 2 sem uso, e como entraram | 042 | 29; Central (`link_painel_novo` encerra) | 12, 13, 23, 24, 32 (`rx_painel_token`) | 30 dias depois do fim (03 e 29) |
 | `painel_aparelhos` | "Lembrar este aparelho": SHA-256 da lembrança atual e da anterior (folga de 24 horas), tipo de aparelho, prazos e último IP | 042 | 29; Central (`link_painel_novo` desativa) | 29 | 30 dias depois de vencer ou ser desativado (03 e 29) |
 | `precos` | Os preços oficiais (#79): mensal, anual em 12x e à vista de cada plano e a taxa de implantação | 046 | SQL novo (mudança de preço) | 20, 24, Central e 52 (pelas funções) | — |
-| `estado_workflows` | O que o 13 (resumo do dia já enviado) e o 23 (estado da conexão de cada clínica; desde a DEC-223, a marca `clinica`; desde a DEC-257, `inicio`, `aberto_em` e a marca `precisa_ler`, que o 24 e a `rx_central_whatsapp_gravar` leem, que o 24 lê para o painel mostrar a faixa "WhatsApp desconectado" precisam lembrar entre uma rodada e outra (#84); o 00, o aviso do dia sem Web Crypto (`00_aviso`, DEC-108); e, desde o `sql/052`, a contagem do dia das assinaturas do webhook do Chatwoot (`10_assinatura`: ok e cada motivo, DEC-119); e, desde o `sql/054`, a retomada já reservada de cada conversa (`10_retomada`, conversa:mensagem, 3 dias, DEC-123); e, desde o `sql/128` (DEC-272), cada mensagem do paciente já reservada pelo 10 (`10_mensagem`, caixa|id da mensagem, 7 dias) e o "Recebi" do arquivo já mandado na conversa (`10_arquivo`, cliente:conversa, 24 horas) | 046 (+ 052) | 13, 23 e 10 (`rx_chatwoot_assinatura`) | 13, 23 e 10 | 13: 3 dias; 23: quem sai da vigia; 10: 30 dias |
+| `estado_workflows` | O que o 13 (resumo do dia já enviado) e o 23 (estado da conexão de cada clínica; desde a DEC-223, a marca `clinica`; desde a DEC-257, `inicio`, `aberto_em` e a marca `precisa_ler`, que o 24 e a `rx_central_whatsapp_gravar` leem, que o 24 lê para o painel mostrar a faixa "WhatsApp desconectado" precisam lembrar entre uma rodada e outra (#84); o 00, o aviso do dia sem Web Crypto (`00_aviso`, DEC-108); e, desde o `sql/052`, a contagem do dia das assinaturas do webhook do Chatwoot (`10_assinatura`: ok e cada motivo, DEC-119); e, desde o `sql/054`, a retomada já reservada de cada conversa (`10_retomada`, conversa:mensagem, 3 dias, DEC-123); e, desde o `sql/128` (DEC-272), cada mensagem do paciente já reservada pelo 10 (`10_mensagem`, caixa|id da mensagem, 7 dias) e o "Recebi" do arquivo já mandado na conversa (`10_arquivo`, cliente:conversa, 24 horas); e, desde o `sql/145` (DEC-293), a hora do último aviso do chat do site fora do ar pela fila parada (`44_chat_queda` / `ultimo`, `{avisado_em}`, uma linha só, gravada pela `rx_chat_queda_aviso` do 44) | 046 (+ 052) | 13, 23 e 10 (`rx_chatwoot_assinatura`) | 13, 23 e 10 | 13: 3 dias; 23: quem sai da vigia; 10: 30 dias |
 | `painel_registro` | Registro das entradas no painel (entradas, erradas, bloqueios, códigos, senhas, aparelhos), sem senha, código ou lembrança; desde o `sql/045` (#102), também as ações do painel (`evento = 'acao'`: só o nome da ação, por onde veio, a pessoa e, desde o `sql/051`, o papel dela, o IP e o navegador; nenhum dado de paciente); desde o `sql/051`, a equipe (`equipe_convite`, `equipe_removida`, `termos_ciente`), a exclusão da conta (`conta_exclusao_pedida`, `conta_exclusao_confirmada`) e `dados_exportados` | 042 | 29; 24, 12, 23 e 32 (`rx_painel_acao`) | 29 (limites e bloqueio por IP) | 12 meses (03 e 29) |
 | `painel_codigos` | Códigos de uso único entre os workflows (DEC-148): só o SHA-256 do código, a clínica, quem chama (dono ou api), quem recebe (13 ou 24), o prazo de 3 minutos e quando foi usado | 062 | 10, 13 e 26 (`rx_painel_codigo_criar`); 13 e 24 marcam o uso (`rx_painel_codigo_usar`) | 13 e 24 | 1 dia depois de vencer (a própria `rx_painel_codigo_criar`) |
 | `atendimento_chamados` | "Precisam de você" em Hoje (S3, DEC-171): o pedido de uma pessoa ou a urgência que a assistente passou à equipe: conversa, urgente ou não, nome dito, telefone (só dígitos), motivo (até 300 letras), se o aviso chegou, quando e quem resolveu; desde o `sql/074`, se saiu sozinho porque a equipe respondeu (`resolvido_pela_resposta`) | 067, 074 | 10 (`rx_chamado_registrar`, `rx_chamado_respondido`), 24 (`rx_chamado_resolver`) | 24 (`rx_chamados_painel`) | 30 dias, e na hora em que a clínica fica com os dados apagados (03, `rx_limpeza_prazos`) |
@@ -584,7 +584,8 @@ Cada ponto leva o rótulo dele: [anotação], [risco aceito, DEC-NNN] ou [pendê
 ### O chat da Maria (sql/125, DEC-266)
 
 - A tabela `chat_pedidos` (e a sequência `chat_pedidos_seq`, o NNN do `CHAT-NNN`) e as funções `rx_chat_estado` (a Maria
-  atende: o `chat.iniciado` na `maria_eventos`, a URL e a chave dela e nenhum esperando há mais de 10 minutos),
+  atende: o `chat.iniciado` na `maria_eventos`, a URL e a chave dela e nenhum esperando há mais de 10 minutos; a fila
+  parada mudou no `sql/145`, DEC-293),
   `rx_chat_pedido_gravar` (confere, o limite de 3 por WhatsApp por hora, desde o `sql/126` também 30 por hora no total, e, com a Maria atendendo, o `chat.iniciado` na
   `maria_saida` na mesma transação) e `rx_chat_atrasados` (o 44 avisa uma vez o que a Maria não recebeu em 10 minutos).
 - Refeitas, a partir do 122, do 123 e do 124: a `rx_maria_evento` (o tipo `chat.iniciado`, que segue a `maria_eventos`),
@@ -635,7 +636,18 @@ Cada ponto leva o rótulo dele: [anotação], [risco aceito, DEC-NNN] ou [pendê
   resposta"). Quem for mexer nelas parte do 143.
 - Dados (o `sql/144`, o último PR da ordem do Merge da DEC-291, depois do PR da Maria): o `chat.iniciado` entrou na
   chave `maria_eventos` da `central_config`, sem tirar os outros tipos, e a descrição da chave passou a listar os tipos
-  de hoje. A `rx_chat_estado` (o "fora do ar") não muda.
+  de hoje. A `rx_chat_estado` (o "fora do ar") não mudou aqui; mudou no `sql/145` (DEC-293).
+
+### O chat fora do ar só com a fila parada (sql/145, DEC-293)
+
+- Refeita: a `rx_chat_estado` (a partir do 125). O `chat.iniciado` na `maria_eventos`, a URL e a chave da Maria seguem
+  iguais; a fila só derruba o chat se, entre os `chat.iniciado` pendentes da `maria_saida` criados nas últimas 2 horas,
+  2 ou mais esperam há mais de 10 minutos ou 1 há mais de 30 (os mais velhos não contam). A resposta segue com o
+  `maria` e ganha o `motivo` (`no_ar`, `desligado`, `sem_maria` ou `fila_parada`, este com `esperando` e `minutos`),
+  só para o servidor: o 45 devolve ao site só o `maria`, e a `rx_chat_pedido_gravar` (sql/143) só lê o `maria`.
+- Nova: a `rx_chat_queda_aviso` (volátil), que o 44 chama a cada minuto: uma linha (`esperando`, `minutos`) quando o chat
+  está fora pela fila parada e o último aviso foi há 1 hora ou mais, com a hora gravada em `estado_workflows`
+  (`44_chat_queda` / `ultimo`); desligado de propósito, nada volta e nada é gravado. Sem dado pessoal.
 
 ### Os Termos sem chave (sql/142, DEC-290)
 
@@ -772,6 +784,7 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-276](../decisoes.md#dec-276) · `sql/132`: a chave `termos_v11`, a `rx_termos_vigente` com a v11, a `rx_termos_vigente_v10`, a `rx_termos_v11_data` e a `rx_central_termos_v11`
 - [DEC-289](../decisoes.md#dec-289) · `sql/141`: saiu a `rx_retomada_reservar`, sem uso desde a DEC-282; a tabela das tabelas com as 82 de hoje
 - [DEC-286](../decisoes.md#dec-286) · `sql/139`: a chave `termos_v12`, a `rx_termos_vigente` com a v12, a `rx_termos_vigente_v11`, a `rx_termos_v12_data` e a `rx_central_termos_v12`; as colunas `nome`, `email` e `whatsapp` da `aceites_documentos` e a `rx_conta_pedir` e a `rx_conta_confirmar` com os dados do pedido daquele código (a cláusula 1.3)
+- [DEC-293](../decisoes.md#dec-293) · `sql/145`: a `rx_chat_estado` com a fila parada nova (2 pedidos há mais de 10 minutos ou 1 há mais de 30, entre os das últimas 2 horas) e o `motivo` só para o servidor; a `rx_chat_queda_aviso` e a linha `44_chat_queda` da `estado_workflows` (o alarme do 44, uma vez por hora)
 - [DEC-291](../decisoes.md#dec-291) · `sql/143`: a `base_legal` e a `base_legal_texto` do `chat_pedidos`, a `rx_chat_pedido_gravar` sem a caixa, a `rx_maria_evento` com a base legal do pedido do titular, a `rx_politica_vigente` na v31 e a `rx_leads_fontes` com a base legal; `sql/144`: o `chat.iniciado` na `maria_eventos` (o chat ligado do lado da RXSync, por último) e a descrição da chave
 - [DEC-290](../decisoes.md#dec-290) · `sql/142`: os Termos sem chave; a `termos_versoes` e a `termos_avisos`, a `rx_termos_vigente` sem chave, a `rx_termos_vigente_clinica`, o aviso de 30 dias automático pelo 25 e a saída das chaves `termos_v7` a `termos_v12`, das funções e dos gatilhos delas
 - [DEC-262](../decisoes.md#dec-262) · A chave `termos_v10` não é ligada sozinha: os Termos v10, v11 e v12 saem numa versão só, no passo 17

@@ -32,7 +32,7 @@ DELETE FROM config_segredos WHERE nome IN ('maria_url', 'maria_eventos_chave');
 -- O resto do teste com o chat ligado à mão (o que o sql/144 faz).
 UPDATE central_config SET valor = valor || ',chat.iniciado' WHERE chave = 'maria_eventos';
 
--- 2) O "fora do ar" não muda: sem a URL e a chave da Maria, fora; com elas, atendendo; um pedido parado há 10 minutos, fora.
+-- 2) O "fora do ar" não muda: sem a URL e a chave da Maria, fora; com elas, atendendo; um pedido parado há mais de 30 minutos (sql/145), fora.
 SELECT pg_temp.ok(NOT (rx_chat_estado()->>'maria')::boolean, 'ligado, mas sem a URL e a chave da Maria: fora do ar');
 
 -- 3) Sem a caixa: gravado com a base legal do pedido do titular e a frase (na reserva, sem nada na fila).
@@ -71,8 +71,9 @@ SELECT pg_temp.ok((SELECT f.aceite_whatsapp AND f.detalhe->>'base_legal' = 'cons
 INSERT INTO chat_pedidos (codigo, telefone, nome, duvida, rota) VALUES ('CHAT-T143B', '48900014305', 'Pessoa B', 'Oi?', 'maria');
 SELECT pg_temp.ok(rx_maria_evento('chat.iniciado', 'CHAT-T143B') IS NULL, 'sem caixa e sem base legal, nada vai à Maria');
 
--- 6) Fora do ar de verdade: um chat.iniciado sem entrega há mais de 10 minutos (a IA que a Maria usa não conta).
-UPDATE maria_saida SET criado_em = now() - interval '11 minutes' WHERE tipo = 'chat.iniciado' AND estado = 'pendente';
-SELECT pg_temp.ok(NOT (rx_chat_estado()->>'maria')::boolean, 'um pedido sem entrega há 11 minutos: fora do ar');
+-- 6) Fora do ar de verdade: um chat.iniciado sem entrega há mais de 30 minutos (a regra do sql/145, DEC-293; a IA que a
+-- Maria usa não conta).
+UPDATE maria_saida SET criado_em = now() - interval '31 minutes' WHERE tipo = 'chat.iniciado' AND estado = 'pendente';
+SELECT pg_temp.ok(NOT (rx_chat_estado()->>'maria')::boolean, 'um pedido sem entrega há 31 minutos: fora do ar');
 
 ROLLBACK;

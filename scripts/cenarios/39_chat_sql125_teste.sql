@@ -57,10 +57,13 @@ SELECT rx_maria_saida_resultado((SELECT evento_id FROM maria_saida WHERE tipo = 
 SELECT pg_temp.ok((SELECT entregue_em IS NOT NULL AND duvida IS NULL AND nome IS NULL FROM chat_pedidos WHERE telefone = '48900000601'),
                   'entregue, a dúvida e o nome saem');
 
--- O chat.iniciado parado há mais de 10 minutos: o próximo vai à equipe e o 44 avisa uma vez.
+-- O chat.iniciado parado: o próximo vai à equipe e o 44 avisa uma vez. Desde o sql/145 (DEC-293), um pedido só derruba
+-- o chat com mais de 30 minutos (com 11, segue no ar; o teste 52 cobre a regra inteira).
 SELECT pg_temp.g('48900000602');
 UPDATE maria_saida SET criado_em = now() - interval '11 minutes' WHERE tipo = 'chat.iniciado' AND estado = 'pendente';
-SELECT pg_temp.ok(NOT (rx_chat_estado()->>'maria')::boolean, 'com um pedido parado há 11 minutos, a reserva');
+SELECT pg_temp.ok((rx_chat_estado()->>'maria')::boolean, 'com um pedido parado há 11 minutos, ainda no ar (sql/145)');
+UPDATE maria_saida SET criado_em = now() - interval '31 minutes' WHERE tipo = 'chat.iniciado' AND estado = 'pendente';
+SELECT pg_temp.ok(NOT (rx_chat_estado()->>'maria')::boolean, 'com um pedido parado há 31 minutos, a reserva');
 SELECT pg_temp.ok(pg_temp.g('48900000603')->>'rota' = 'equipe', 'o pedido seguinte vai à equipe');
 SELECT pg_temp.ok((SELECT count(*) = 1 AND bool_and(duvida = 'Funciona com o Reservio?') FROM rx_chat_atrasados()), 'o 44 acha o atrasado, com a dúvida');
 SELECT pg_temp.ok(NOT EXISTS (SELECT 1 FROM rx_chat_atrasados()), 'e avisa uma vez só');
