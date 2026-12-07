@@ -1,0 +1,83 @@
+{
+  "_sobre": "Workflow 10, acionar_equipe (DEC-307, sql/146): o primeiro pedido da conversa. Esperado: não há o que juntar; o aviso sai no WhatsApp de avisos, a nota \"🔔 Equipe acionada\" e o \"Precisam de você\" como antes, e o chamado fica com equipe_avisada = true (o detalhe seguinte se junta a ele). (antes: psql -c \"INSERT INTO cadastro (cliente_id, status, ativo, nome_exibicao) VALUES ('rub', 'Ativo', 'SIM', 'Clínica Inventada')\") Dados inventados.",
+  "inicio": "Montar aviso da equipe",
+  "itens": [
+    {
+      "body": {
+        "tipo": "atendimento",
+        "motivo": "Pergunta se as receitas e os pedidos médicos online foram enviados",
+        "nome_paciente": "",
+        "conta_id": 1,
+        "conversa_id": 5005,
+        "telefone_paciente": "+5547999990003",
+        "cliente_id": "rub",
+        "nome_clinica": "Clínica Inventada",
+        "instancia": "rub",
+        "whatsapp_alerta": "47900000000",
+        "pausa_horas": "nao",
+        "telefone_clinica": "",
+        "telefone_urgencia": "",
+        "teste": false
+      }
+    }
+  ],
+  "mostrar_corpo_http": true,
+  "simular": {
+    "Avisar equipe no WhatsApp": [
+      {
+        "key": {
+          "id": "ABC"
+        }
+      }
+    ],
+    "Registrar na conversa": [
+      {
+        "id": 1
+      }
+    ],
+    "Notificar (aviso não chegou)": [
+      {
+        "ok": true
+      }
+    ],
+    "Notificar (Precisam de você)": [
+      {
+        "ok": true
+      }
+    ]
+  },
+  "fixos": {
+    "Acionar equipe (webhook)": [
+      {
+        "body": {
+          "tipo": "atendimento",
+          "motivo": "Pergunta se as receitas e os pedidos médicos online foram enviados",
+          "nome_paciente": "",
+          "conta_id": 1,
+          "conversa_id": 5005,
+          "telefone_paciente": "+5547999990003",
+          "cliente_id": "rub",
+          "nome_clinica": "Clínica Inventada",
+          "instancia": "rub",
+          "whatsapp_alerta": "47900000000",
+          "pausa_horas": "nao",
+          "telefone_clinica": "",
+          "telefone_urgencia": "",
+          "teste": false
+        }
+      }
+    ]
+  },
+  "_espera": [
+    "Já com a equipe? [saída 1]",
+    "sendText",
+    "🔔 Equipe acionada",
+    "painel_chamado",
+    "\"chamados\":\"1|5005|f|t|Pergunta se as receitas e os pedidos médicos online foram enviados\""
+  ],
+  "_nao_espera": [
+    "ja_com_a_equipe"
+  ],
+  "_depois_sql": "SELECT count(*) || '|' || string_agg(concat_ws('|', conversa_id, urgente, equipe_avisada, motivo), ';' ORDER BY conversa_id) AS chamados FROM atendimento_chamados WHERE cliente_id = 'rub'",
+  "seguir": true
+}

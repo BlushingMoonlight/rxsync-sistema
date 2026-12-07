@@ -308,7 +308,7 @@ correspondente.
 | [DEC-269](#dec-269) | O teto geral do chat avisa o Jean uma vez por hora, só na Central, no aparelho e no e-mail (pelo 02; não pela Maria, decisão do Jean), e o índice da contagem por hora (`sql/127`) | vigente | — |
 | [DEC-270](#dec-270) | As Q-CP1-1 a Q-CP1-7 do cadastro progressivo respondidas pelo Jean com as sugestões: o e-mail e o código sem senha, só o código no começo, o WhatsApp da clínica, um aceite só e a caixa de novidades em Conta, o mínimo numa tela, a primeira cobrança no fim do teste e a recusa sem confirmar o número | vigente | — |
 | [DEC-271](#dec-271) | Os 29 achados do ajuste fino (AF-1 a AF-29) aprovados pelo Jean como sugeridos: o AF-28 fica como está (substituído pela DEC-273); o AF-1 e o AF-27 só junto com a troca do Asaas para a produção; o AF-29 só se o bloqueio for semanal | vigente (o AF-28, substituído em parte pela DEC-273) | — |
-| [DEC-272](#dec-272) | A assistente só responde mensagem nova do paciente, uma vez cada (nada do histórico que a reconexão reentrega, do próprio aparelho nem de robô de empresa); fica calada 12 horas depois que a clínica responde; nunca retoma conversa sozinha (a retomada sai para todas); assunto que não é da clínica não vira oferta de consulta; o arquivo que ela não lê vai para a equipe com um "Recebi" só | vigente | — |
+| [DEC-272](#dec-272) | A assistente só responde mensagem nova do paciente, uma vez cada (nada do histórico que a reconexão reentrega, do próprio aparelho nem de robô de empresa); fica calada 12 horas depois que a clínica responde; nunca retoma conversa sozinha (a retomada sai para todas); assunto que não é da clínica não vira oferta de consulta; o arquivo que ela não lê vai para a equipe com um "Recebi" só | vigente (substituída em parte pela DEC-307: a conversa do arquivo é a de agora, 12 horas sem mensagem abrem outra; o chamado do arquivo junta o motivo do pedido) | — |
 | [DEC-273](#dec-273) | O ajuste fino do painel no código (AF-2, AF-6, AF-9, AF-19, AF-20, AF-21 e AF-28): os nomes do dicionário, os filtros da Agenda no feminino sem o "Ver as canceladas" no ⋯, e o "Organizar" ao lado do título de Pacientes (o AF-28 entra agora, por escolha da sessão, que o Jean deixou decidir); o AF-25 saiu com a DEC-277 | vigente | — |
 | [DEC-274](#dec-274) | O ajuste fino da Central no código (AF-3 a AF-5, AF-7, AF-8, AF-10 a AF-18, AF-22, AF-23 e AF-26): os nomes do painel na ficha, a ordem do menu Ações, o "‹ Voltar" para o Mais, a aparência no Mais, as notas com o nome da chave, sem números repetidos; o AF-24 saiu com a DEC-275 | vigente | — |
 | [DEC-275](#dec-275) | O número de avisos não lidos no botão Avisos (barra, trilho e menu) e no "Mais" o total das seções que ficaram nele (AF-24, `sql/131`) | vigente | — |
@@ -318,9 +318,9 @@ correspondente.
 | [DEC-279](#dec-279) | Os avisos das clínicas clientes à Maria pela `maria_saida` (o PR 17, `sql/135`): a implantação parada, o fim do teste, o WhatsApp que cai e volta, o começo da operação, o cancelamento, a clínica parada e a mensalidade em atraso; sempre o responsável pela conta; um por ocorrência; nasce desligado | vigente | — |
 | [DEC-280](#dec-280) | O cadastro progressivo no servidor (o CP-2, `sql/136`): a conta nasce com o nome, o e-mail, o WhatsApp e o aceite, pelo código no e-mail, sem senha, "Em teste" e sem plano; um teste por WhatsApp; o faturamento passa ao pagar; o mínimo no lugar do onboarding; entrar só com o e-mail e o código | vigente (o número que atende e o teste por esse número: substituída em parte pela DEC-310) | — |
 | [DEC-281](#dec-281) | As respostas do Jean de 05/12/2026: as páginas de uso fora do índice; o endereço fixo `/termos/`; a página `/precos/`; os guias 13 a 16 publicados (lembrete e confirmação em dois); as Q-CP2-1 a Q-CP2-8 com as sugestões (o CP-4 antes de o CP-3 ir ao ar; o IP de 90 dias na Política no CP-3); quem está no meio do cadastro antigo continua de onde parou até o CP-5 e vem primeiro na retomada | vigente | — |
-| [DEC-282](#dec-282) | A assistente das clínicas mais natural (pedidos do Jean de 05/12/2026): o arquivo recebido com "Recebi, obrigada!", sem anunciar limitação; a apresentação como assistente virtual uma vez, na primeira resposta, sem "automatizado"; até 3 balões curtos, uma pergunta por vez e nunca a mesma pergunta de novo (conferido no código, "Preparar a resposta"); o caminho da retomada sai do workflow 10 | vigente | — |
+| [DEC-282](#dec-282) | A assistente das clínicas mais natural (pedidos do Jean de 05/12/2026): o arquivo recebido com "Recebi, obrigada!", sem anunciar limitação; a apresentação como assistente virtual uma vez, na primeira resposta, sem "automatizado"; até 3 balões curtos, uma pergunta por vez e nunca a mesma pergunta de novo (conferido no código, "Preparar a resposta"); o caminho da retomada sai do workflow 10 | vigente (substituída em parte pela DEC-307: a apresentação na primeira resposta de cada conversa, sem o "reagir primeiro" com "Entendi", e a frase repetida também conferida) | — |
 | [DEC-283](#dec-283) | O pagar do cadastro progressivo (o CP-4, `sql/137`): a conta em teste sem plano escolhe o plano e passa os dados de quem paga em Conta › Plano e pagamento › "Escolher o plano"; o valor da tabela `precos`; a cobrança pelo mesmo pedido ao 30 do "pagar o teste"; o caminho de hoje igual | vigente | — |
-| [DEC-284](#dec-284) | As respostas do Jean de 06/12/2026: as Q-RN-1 a Q-RN-3 da assistente das clínicas (DEC-282) e as Q-CP4-1 a Q-CP4-5 do pagar (DEC-283) ficam com as sugestões | vigente | — |
+| [DEC-284](#dec-284) | As respostas do Jean de 06/12/2026: as Q-RN-1 a Q-RN-3 da assistente das clínicas (DEC-282) e as Q-CP4-1 a Q-CP4-5 do pagar (DEC-283) ficam com as sugestões | vigente (substituída em parte pela DEC-307: com a equipe, a resposta repetida vira uma variação curta em vez de nada) | — |
 | [DEC-285](#dec-285) | O CP-3 do cadastro progressivo: o contratar só cria a conta (o D1 e o D2), o painel abre no primeiro acesso ("Sobre a clínica" e "Conectar o WhatsApp", `sql/138`), os links sem o plano e a Política v30 | vigente | — |
 | [DEC-286](#dec-286) | Os Termos v12 (a resposta do Jean à Q-CP3-10): o contratar novo como ele é (1.1 sem CPF nem CNPJ e com o aceite único, 1.3 o registro que o código guarda, 4.13 um teste por WhatsApp, o painel também só com um código no e-mail; o topo, 1.2, 1.6, 4.5, 4.9, 4.11 e 7.8 sem o contratar anterior); a chave `termos_v12` (`sql/139`) e o e-mail de 30 dias às clínicas | vigente (a chave e o e-mail à mão: substituída em parte pela DEC-290) | — |
 | [DEC-287](#dec-287) | O desenho do programa de indicação (a linha 17c do plano da Maria): o código e o link por clínica, os 15% na primeira mensalidade, o mês grátis depois do pagamento e dos 7 dias, a Central, o painel e a Maria, para o Jean aprovar; o código só depois do ok | vigente (o código espera o ok do Jean) | — |
@@ -330,6 +330,7 @@ correspondente.
 | [DEC-292](#dec-292) | O chat do site sem texto fixo que elogia ou adivinha a mensagem: "Recebi. Para onde eu mando a resposta?" no lugar de "Boa pergunta…", sem o "Claro." no pedido de uma pessoa e o aviso do limite sem "dúvidas" nem a promessa "Respondemos todas" | vigente | — |
 | [DEC-293](#dec-293) | O chat do site só cai com a fila parada de verdade (entre os `chat.iniciado` pendentes das últimas 2 horas, 2 ou mais há mais de 10 minutos ou 1 há mais de 30, `sql/145`) e a queda avisa em Alertas uma vez por hora, pelo 44, sem dado pessoal | vigente | — |
 | [DEC-294](#dec-294) | O aviso do chat do site fora do ar (DEC-293) com o tipo próprio `chat_fora` em Central › Avisos, pelo 02 | vigente | — |
+| [DEC-307](#dec-307) | O caso da CLI-904 de 07/12/2026: a assistente das clínicas se apresenta na primeira resposta de cada conversa (o primeiro contato ou 12 horas sem mensagem, calculado no fluxo, com a frase pronta), não responde "Entendi" a um cumprimento, nunca manda a mesma frase duas vezes (conferido no código) e, ao passar para a equipe, diz o assunto; o detalhe novo vai para o mesmo pedido, sem outro aviso nem outro item (`sql/146`) | vigente | — |
 | [DEC-310](#dec-310) | "Conectar o WhatsApp" pergunta antes do código qual número vai atender (o do cadastro como sugestão, ou outro); o código sai para o número escolhido, que vira o WhatsApp da clínica e conta para o teste grátis; o do cadastro fica como o contato de quem criou a conta (`sql/157`) | vigente | — |
 | [DEC-311](#dec-311) | Reservio (incidente de 07/12/2026 na CLI-904): a leitura pela data de criação, a conferência reserva por reserva a cada rodada (a reserva não encontrada sai só na segunda vez), nenhum lembrete sem a conferência no Reservio (sem ela, não manda e a clínica vê a tarefa "conferir"), a pesquisa só para consulta conferida e a conferência geral de todas as clínicas no Merge (`sql/158`), com os números na Central | vigente | — |
 | [DEC-312](#dec-312) | Reservio (o incidente da CLI-904 continuou em 08/12/2026): a consulta nova entra também pela data da consulta (a lista de horários de hoje a 60 dias, e a reserva do horário que a RXSync não tem); a releitura geral não para numa reserva antiga sem horário e, no fim, o marco volta ao começo dela; a cancelada na RXSync e remarcada no Reservio volta no horário novo; a cancelada de outro lugar não impede a reserva nova; a contagem "Reservio hoje / RXSync hoje" de cada clínica, gravada e na Central (`sql/159`) | vigente (a volta da cancelada na RXSync: substituída pela DEC-313) | — |
@@ -7200,7 +7201,8 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
   `messages.upsert`).
 - **Substitui:** a pausa de 2 horas e o "Não pausar" do silêncio humano (o `pausa_humano_horas` no "Verificar silêncio humano" do 10) e a retomada automática da DEC-123
   (a reserva dela segue no 10, sem uso).
-- **Situação:** vigente.
+- **Situação:** vigente; substituída em parte pela [DEC-307](#dec-307) (07/12/2026): a "conversa" do arquivo é a
+  de agora (12 horas sem mensagem abrem outra), e o chamado aberto pelo arquivo junta o motivo do pedido de uma pessoa.
 - **Código antigo:** —
 - **Origem:** o P1 do Jean de 05/12/2026, pelos prints e por um áudio da clínica CLI-904.
 - **Mapa:** [`atendimento.md`](mapa/atendimento.md), [`banco.md`](mapa/banco.md), [`funcionalidades.md`](mapa/funcionalidades.md).
@@ -7604,7 +7606,9 @@ pergunta repetida; a retomada sai do 10**
     (Ellis et al., JAMA Network Open, 2024) mostra que 33,9% dos pacientes não entendem que a "assistente virtual" é um
     programa. Sugestão: ficar com "assistente virtual", como o Jean pediu, e, se ele quiser, acrescentar "(uma IA)" na
     apresentação (o "(uma IA)" foi descartado na DEC-284).
-- **Situação:** vigente.
+- **Situação:** vigente; substituída em parte pela [DEC-307](#dec-307) (07/12/2026): a apresentação vai na primeira
+  resposta de cada conversa (o primeiro contato ou 12 horas sem mensagem, calculado no fluxo), sem o "reagir primeiro"
+  com "Entendi", e a conferência da repetição vale também para a frase.
 - **Código antigo:** —
 - **Origem:** os pedidos do Jean de 05/12/2026, trazidos pelo orquestrador.
 - **Mapa:** [`atendimento.md`](mapa/atendimento.md), [`jornadas.md`](mapa/jornadas.md), [`banco.md`](mapa/banco.md),
@@ -7680,7 +7684,8 @@ pergunta repetida; a retomada sai do 10**
     painel consulta a BrasilAPI; entra no CP-3, junto com a Q-CP2-8 (o IP de 90 dias, [DEC-281](#dec-281)).
 - **Descartado:** acrescentar "(uma IA)" na apresentação; cobrar no dia seguinte ao fim do teste; escolher o plano antes
   do go-live; só dois ciclos.
-- **Situação:** vigente.
+- **Situação:** vigente; substituída em parte pela [DEC-307](#dec-307) (07/12/2026): na Q-RN-1, com a equipe acionada
+  ou o pedido com a equipe, sai uma variação curta em vez de nada; o "Certo!" com ferramenta varia.
 - **Código antigo:** —
 - **Origem:** as respostas do Jean de 06/12/2026, trazidas pelo orquestrador.
 - **Mapa:** a assistente em [`front/rubia-naturalidade.md`](front/rubia-naturalidade.md); o plano
@@ -8265,6 +8270,101 @@ pergunta repetida; a retomada sai do 10**
 - **Código antigo:** —
 - **Origem:** o pedido do Jean de 07/12/2026, trazido pelo orquestrador.
 - **Mapa:** [`central.md`](mapa/central.md), [`sistema.md`](mapa/sistema.md), [`site.md`](mapa/site.md).
+
+### DEC-307
+**A assistente das clínicas se apresenta em cada conversa nova, não responde "Entendi" a um cumprimento, nunca manda a
+mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
+- **Data:** 07/12/2026.
+- **O que aconteceu** (a clínica CLI-904, 07/12/2026, 12h10, com um contato que já tinha conversado com a clínica dias
+  antes): ao "Dra. [médica] bom dia", a assistente respondeu "Entendi. Como posso ajudar?", sem dizer quem era; ao
+  "A senhora enviou para o Sr. [paciente] as receitas e pedidos médicos on line", "A equipe foi avisada e vai retornar
+  por aqui."; e ao "O link da memed não conseguimos abrir", a mesma frase de novo. As execuções de sucesso do 10 não
+  ficam guardadas; pelo código, as causas: (1) a "primeira resposta" (DEC-282) olhava a conversa inteira do Chatwoot, e
+  como a clínica já tinha respondido àquele contato antes, o prompt dizia "você já se apresentou" e mandava "retomar de
+  onde pararam"; (2) o prompt mandava "reagir primeiro" com "Entendi", "Certo", "Que bom", também a um cumprimento; (3)
+  mandava, literalmente, "diga que a equipe foi avisada e vai retornar por aqui, e encerre", e o código só conferia a
+  pergunta repetida, não a frase; (4) a assistente seguiu
+  respondendo depois de acionar a equipe. Pelo código, a terceira resposta só sai depois de um aviso que chegou se a
+  pausa estiver desligada ("Não pausar"); nesse caso, a IA chamou a `acionar_equipe` de novo (a frase "A equipe foi
+  avisada" vem da ferramenta): **a equipe recebeu 2 avisos no WhatsApp de avisos, a conversa ganhou 2 notas "🔔 Equipe
+  acionada", o painel recebeu 2 notificações "Precisam de você" e o chamado de Hoje ficou um só, mas com o motivo
+  trocado pelo do link** (o da receita sumiu). A outra explicação possível, sem a execução guardada, é a IA ter dito a
+  frase na segunda resposta sem chamar a ferramenta (aí, um aviso só, na terceira). A clínica pediu que a assistente
+  sempre diga quem é no começo da conversa.
+- **Decisão** (workflow 10 e `sql/146`):
+  - **a conversa nova, calculada no fluxo, não pela IA:** o "Montar" lê a hora das mensagens que o Chatwoot devolve; a
+    conversa de agora começa no primeiro contato da pessoa ou na primeira mensagem depois de **12 horas sem nenhuma
+    mensagem** (proposta: a mesma medida das 12 horas caladas da DEC-272, para a pessoa que volta no dia seguinte ser
+    recebida de novo). "Primeira resposta" é a primeira resposta dessa conversa (o "Recebi" fixo continua sem contar). O
+    "Verificar silêncio humano" usa a mesma conta para a foto que abre a conversa (ela vai para a IA, que se apresenta);
+  - **a apresentação antes de tudo:** na primeira resposta de cada conversa, o prompt traz a frase pronta, montada no
+    "Montar" com o nome da assistente tirado da saudação do cadastro e o nome da clínica ("Oi, aqui é a Rúbia, assistente
+    virtual da Clínica X."; sem nome na saudação, "Oi, aqui é a assistente virtual da Clínica X."; "do" para consultório,
+    instituto, centro e parecidos), com o "Oi" trocado pelo bom dia da pessoa. Se a IA não disser quem é nos dois
+    primeiros balões, o "Preparar a resposta" põe essa frase no primeiro balão. Na urgência, o texto da clínica sai
+    sozinho, como antes;
+  - **o cumprimento:** sai do prompt o "reaja primeiro (Entendi, Certo, Que bom)"; entra "mostre que entendeu dizendo o
+    assunto com as palavras da pessoa, nunca com uma confirmação vazia sozinha". Quando a pessoa só cumprimentou (o
+    cumprimento e, no máximo, um título com até dois nomes ou um nome com maiúscula, conferido no código), o "Preparar a
+    resposta" tira o "Entendi."/"Certo."/"Ok." e cumprimenta de volta; sem mais nada, "Bom dia! Como posso ajudar?". Na
+    mesma conversa, ela pode cumprimentar de volta quem cumprimentou (antes, era proibido), sem se apresentar de novo;
+  - **nunca a mesma frase duas vezes:** o prompt traz a última resposta da conversa ("SUA ÚLTIMA RESPOSTA...") e pede
+    para não repetir nenhuma frase dela. No código, além da pergunta repetida (DEC-282), a frase de 4 palavras ou mais
+    igual (normalizada) a uma das últimas 4 mensagens que saíram nesta conversa, ou o balão igual a uma delas, conta
+    como repetição: sem ferramenta, pede outra resposta uma vez ("Pedir outra resposta", com o aviso da frase); senão, a
+    frase sai, e, se nada sobrar, sai uma variação curta que ainda não saiu nesta conversa (com a equipe acionada ou o
+    pedido com a equipe: "Anotei isso também. Já está com a equipe, que te responde por aqui.", depois "Certo, juntei
+    isso ao seu pedido. A equipe te responde por aqui.", depois "Ficou anotado junto com o seu pedido."; com outra
+    ferramenta: "Certo!", "Combinado.", "Feito."). O que saiu em outra conversa (ontem) não conta;
+  - **ao passar para a equipe, o assunto:** com `aviso_enviado = true`, a frase diz o assunto com as palavras da pessoa
+    ("Entendi, é sobre a receita pela Memed. Já passei para a equipe, que te responde por aqui."), sem nenhum dado de
+    saúde além do que ela escreveu (o prompt e o "Responder à IA");
+  - **o detalhe novo vai para o mesmo pedido** (`sql/146`): o "Montar" diz ao prompt quando a conversa já tem um pedido
+    com a equipe (a nota "🔔 Equipe acionada" das últimas 48 horas, sem resposta da clínica depois), e a IA chama a
+    `acionar_equipe` de novo só com o detalhe novo (a descrição da ferramenta deixa de dizer "uma vez por conversa").
+    No webhook da ferramenta, antes do aviso, o "Juntar ao chamado aberto" (`rx_chamado_juntar`) junta o motivo ao
+    chamado aberto em que a equipe já recebeu o aviso (a coluna nova `equipe_avisada`), e o "Já com a equipe?" responde à
+    IA `ja_com_a_equipe = true` ("Responder à IA (detalhe juntado)"): **nenhum outro aviso no WhatsApp de avisos, nenhuma
+    outra nota, nenhuma outra notificação e nenhum outro item em Hoje**; o "Precisam de você" mostra os dois assuntos
+    juntos ("... Também: ..."). A urgência num chamado que não era urgente nunca é juntada (avisa como antes, com o motivo
+    novo na frente); o chamado aberto só pelo arquivo (DEC-272, sem aviso) não junta, e o primeiro pedido de uma pessoa
+    ainda avisa. A `rx_chamado_registrar` passa a juntar o motivo em vez de trocá-lo (completa a DEC-171).
+- **O que muda nas decisões de antes:**
+  - [DEC-272](#dec-272): a "conversa" do arquivo passa a ser a de agora (a foto que chega depois de 12 horas sem
+    mensagem vai para a IA, que se apresenta, e não ao "Recebi" fixo); o chamado aberto pelo arquivo, quando a pessoa
+    pede uma pessoa depois, fica com os dois motivos (antes, o motivo do pedido trocava o do arquivo). As 12 horas
+    caladas depois da clínica não mudam;
+  - [DEC-282](#dec-282): a apresentação "uma vez, na primeira resposta" passa a "na primeira resposta de cada conversa"
+    (o primeiro contato ou 12 horas sem mensagem), com a frase pronta e a conferência no código; o "reagir primeiro"
+    com "Entendi", "Certo", "Que bom" sai; o "proibido cumprimentar de novo" vira "só cumprimentar de volta quem
+    cumprimentou"; a conferência da repetição vale também para a frase, não só para a pergunta;
+  - [DEC-284](#dec-284): a Q-RN-1 ("na segunda vez, nada sai") continua valendo para a pergunta solta, mas, com a equipe
+    acionada ou o pedido com a equipe, sai a variação curta em vez de nada; o "Certo!" fixo com ferramenta passa a
+    variar ("Certo!", "Combinado.", "Feito.") para nunca repetir. A Q-RN-3 ("assistente virtual", sem "(uma IA)") fica.
+- **Riscos aceitos:** o detalhe novo só vai para o chamado se a IA chamar a ferramenta de novo (o prompt pede; sem a
+  chamada, o detalhe fica só na conversa, que a equipe vê no WhatsApp, e nenhum aviso repetido sai); a conversa nova é
+  medida nas mensagens que o Chatwoot devolve (as mais recentes), e a resposta a um lembrete do 11 de menos de 12 horas
+  conta como a mesma conversa (sem nova apresentação); uma frase igual de propósito (o mesmo endereço, por exemplo) é
+  reescrita ou sai; a apresentação pronta pode ficar com o artigo errado num nome de clínica que não começa por uma
+  palavra conhecida ("da" é o padrão).
+- **Por quê:** a pessoa precisa saber com quem fala no começo de cada conversa (o pedido da cliente e a cláusula 6.3(ii)
+  dos Termos, "na primeira interação"), e o prompt sozinho não segurava; "Entendi" para um bom dia e a mesma frase duas
+  vezes são o que faz a conversa parecer de robô; e a equipe precisa de um pedido com os detalhes juntos, não de dois
+  avisos.
+- **Descartado:** deixar a conversa nova para a IA decidir (foi o que falhou); outro número de horas (24 horas deixaria
+  sem apresentação quem volta na manhã seguinte; 12 já é a medida da DEC-272); juntar no chamado toda mensagem que
+  chega com o pedido aberto, sem a IA (entrariam "obrigada" e "ok" no motivo); mandar um aviso por detalhe (o caso real).
+- **Questões abertas:** nenhuma; as 12 horas são proposta e mudam por uma DEC nova, se o Jean preferir outro número.
+- **Situação:** vigente. O código: o 10 ("Montar", "Verificar silêncio humano", "Agente IA", "Preparar a resposta",
+  "Pedir outra resposta", a descrição da `acionar_equipe`, os nós novos "Juntar ao chamado aberto", "Já com a equipe?"
+  e "Responder à IA (detalhe juntado)", o "Avisar equipe no WhatsApp", o "Responder à IA" e o "Registrar chamado no
+  painel") e o `sql/146`; os testes: os cenários `10_rubia_*` (o diálogo do caso, com nomes inventados) e o
+  `10_chamado_juntar_teste.sql`.
+- **Código antigo:** —
+- **Origem:** o caso da clínica CLI-904 de 07/12/2026 e o pedido da clínica, trazidos pelo orquestrador.
+- **Mapa:** [`atendimento.md`](mapa/atendimento.md), [`banco.md`](mapa/banco.md),
+  [`funcionalidades.md`](mapa/funcionalidades.md) (4.02a e 4.18); a pesquisa e as regras em
+  [`docs/front/rubia-naturalidade.md`](front/rubia-naturalidade.md).
 
 ### DEC-310
 **"Conectar o WhatsApp" pergunta qual número vai atender, antes do código**

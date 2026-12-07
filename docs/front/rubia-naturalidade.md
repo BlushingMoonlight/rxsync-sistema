@@ -1,11 +1,14 @@
 # A naturalidade da assistente das clínicas (a Rúbia)
 
 **O que é:** a pesquisa (ADR 0004 do `saas-standards`) e as regras que saíram dela para a assistente que conversa com
-os pacientes pelo WhatsApp (o workflow 10), aplicadas pela [DEC-282](../decisoes.md#dec-282). **Para quem:** o Jean, que
-pediu as mudanças em 05/12/2026, e quem mexer no prompt ou no envio do 10 depois.
+os pacientes pelo WhatsApp (o workflow 10), aplicadas pela [DEC-282](../decisoes.md#dec-282) e corrigidas pela
+[DEC-307](../decisoes.md#dec-307) (o caso da CLI-904 de 07/12/2026, seção 7). **Para quem:** o Jean, que pediu as
+mudanças em 05/12/2026, e quem mexer no prompt ou no envio do 10 depois.
 
 **Estado:** saiu com a DEC-282 (o prompt do "Agente IA", os nós "Preparar a resposta", "Pedir outra resposta" e
-"Juntar os balões", os recados dos arquivos e o "Recebi, obrigada!"). O mapa está em
+"Juntar os balões", os recados dos arquivos e o "Recebi, obrigada!"); a DEC-307 saiu depois (a conversa nova calculada
+no "Montar", a apresentação pronta, o cumprimento sem "Entendi", a frase repetida e o detalhe novo no mesmo pedido da
+equipe, `sql/146`). O mapa está em
 [`atendimento.md`](../mapa/atendimento.md) e o catálogo em [`funcionalidades.md`](../mapa/funcionalidades.md) (4.02a,
 4.04 e 4.20).
 
@@ -21,20 +24,27 @@ pediu as mudanças em 05/12/2026, e quem mexer no prompt ou no envio do 10 depoi
 
 ```mermaid
 flowchart TB
-  M([Mensagem nova do paciente]) --> A{Só um arquivo,<br/>sem texto?}
+  M([Mensagem nova do paciente]) --> C[Montar: a conversa de agora<br/>1º contato ou 12 h sem mensagem]
+  C --> A{Só um arquivo,<br/>sem texto?}
   A -->|sim, conversa já começada| R[Recebi, obrigada!<br/>+ Precisam de você]
-  A -->|sim, primeiro contato| IA
+  A -->|sim, conversa nova| IA
   A -->|não| IA[IA escreve a resposta]
+  IA -->|passa para a equipe| E{Pedido já<br/>com a equipe?}
+  E -->|sim| J[Junta o detalhe<br/>ao mesmo pedido,<br/>sem outro aviso]
+  E -->|não| AV[Aviso à equipe<br/>+ Precisam de você]
   IA --> P{Preparar a resposta}
-  P -->|repetiu a pergunta,<br/>sem ferramenta, 1ª vez| IA
-  P -->|ok| B[Até 3 balões,<br/>2 s entre eles]
+  P -->|repetiu a pergunta ou a frase,<br/>sem ferramenta, 1ª vez| IA
+  P -->|ok| B[Apresentação na 1ª resposta<br/>da conversa; até 3 balões,<br/>2 s entre eles]
 ```
 
 - **Quem:** o paciente (ou quem quer ser), no WhatsApp da clínica.
 - **Quantas mensagens:** a resposta é uma só, dividida em até 3 balões curtos; nenhuma mensagem sai sem a pessoa ter
   escrito (DEC-272).
-- **O que ela lê:** o cadastro (a saudação, o tom, o nome da clínica), a conversa até agora e a última pergunta feita.
-- **O que muda para a clínica:** nada no painel; o arquivo continua abrindo o "Precisam de você" em Hoje.
+- **O que ela lê:** o cadastro (a saudação, o tom, o nome da clínica), a conversa até agora, a última pergunta feita,
+  a última resposta e, desde a DEC-307, se a conversa é nova e se já há um pedido com a equipe (calculados no "Montar").
+- **O que muda para a clínica:** nada no painel; o arquivo continua abrindo o "Precisam de você" em Hoje; desde a
+  DEC-307, o detalhe que a pessoa manda depois entra no mesmo item ("... Também: ..."), sem outro aviso no WhatsApp de
+  avisos.
 
 ## 3. A pesquisa (com fontes e datas)
 
@@ -53,13 +63,17 @@ orientação de tratamento; T-01) e a urgência, que segue o texto exato da clí
 
 ## 4. As regras que saíram da pesquisa
 
-1. **Apresentação uma vez, na primeira resposta** (F1, F3, F5): a partir da saudação do cadastro, com o nome e o tom da
-   clínica (por exemplo, numa clínica inventada: "Oi! Aqui é a Rúbia, assistente virtual do consultório da Dra. Ana
-   Teste 😊 Como posso ajudar?"). Sem "automatizado", "robô" nem "sistema". Depois, nunca mais. Se perguntarem se é robô
-   ou pessoa, diz com naturalidade que é a assistente virtual da clínica e segue.
+1. **Apresentação na primeira resposta de cada conversa** (F1, F3, F5; DEC-307): a conversa começa no primeiro contato
+   ou na primeira mensagem depois de 12 horas sem mensagem (calculado no "Montar", não pela IA). Antes de tudo, a frase
+   pronta, com o nome da saudação do cadastro e o nome da clínica (numa clínica inventada: "Oi, aqui é a Rúbia,
+   assistente virtual do Consultório da Dra. Ana Teste."; sem nome, "Oi, aqui é a assistente virtual da ..."), com o
+   "Oi" trocado pelo bom dia da pessoa, e o tom da clínica. Sem "automatizado", "robô" nem "sistema". Na mesma conversa,
+   nunca mais. Se perguntarem se é robô ou pessoa, diz com naturalidade que é a assistente virtual da clínica e segue.
 2. **Curto e em balões** (F1, F6): de 1 a 3 mensagens curtas, uma ideia cada, separadas por linha em branco; o 10 manda
    uma de cada vez, com 2 segundos entre elas. Nunca uma palavra solta por balão, nunca um textão.
-3. **Reagir primeiro** (F4, F6): "Entendi", "Certo", "Que bom", sem exagero, e então a resposta.
+3. **Mostrar que entendeu pelo assunto** (F4, F6; DEC-307): com as palavras da pessoa ("Entendi, é sobre a receita
+   pela Memed."), nunca com uma confirmação vazia sozinha ("Entendi.", "Certo.", "Ok."). A um cumprimento, cumprimenta
+   de volta e pergunta como pode ajudar. Nunca a mesma frase duas vezes na conversa.
 4. **Uma pergunta só, no fim, e nunca repetida** (F2, F6): nem a que acabou de ser feita, nem a que a pessoa já
    respondeu. Se a resposta não deu para entender, diz o que entendeu e pergunta de outro jeito, com as opções.
 5. **Sem frases de robô** (F6): sem "Claro!", "Com certeza!", "Ótima pergunta", "Fico à disposição", sem lista com
@@ -89,12 +103,27 @@ O "Preparar a resposta" do 10 confere a resposta antes de sair:
   (com ferramenta usada, sai "Certo!");
 - a resposta vira até 3 balões, mandados um de cada vez e em ordem (um laço que espera 2 segundos depois de cada envio).
 
+Desde a DEC-307, também:
+
+- **a conversa nova** vem do "Montar" (a hora das mensagens do Chatwoot), e a primeira resposta dela diz quem ela é: se
+  a IA não disse ("assistente" ou o nome da saudação nos dois primeiros balões), a apresentação pronta entra no primeiro
+  balão; na urgência, não;
+- **o cumprimento** (a pessoa só cumprimentou, com no máximo um título e até dois nomes, ou um nome com maiúscula): sai
+  o "Entendi."/"Certo."/"Ok."; ela cumprimenta de volta e, sem mais nada, pergunta como pode ajudar;
+- **a frase repetida:** a frase de 4 palavras ou mais, ou o balão, igual (normalizado) a uma das últimas 4 mensagens que
+  saíram nesta conversa conta como a pergunta repetida (pede outra resposta uma vez, sem ferramenta; senão, sai); o que
+  sobrar vazio vira uma variação curta que ainda não saiu nesta conversa ("Anotei isso também. Já está com a equipe,
+  que te responde por aqui.", com a equipe; "Certo!", "Combinado.", "Feito.", com outra ferramenta); o que saiu em
+  outra conversa não conta;
+- **o pedido com a equipe:** o webhook da `acionar_equipe` junta o detalhe novo ao chamado aberto em que a equipe já foi
+  avisada (`rx_chamado_juntar`, `sql/146`), sem outro aviso, nota, notificação nem item, e responde `ja_com_a_equipe`.
+
 Os cenários `10_naturalidade_*` (em `scripts/cenarios/`, só dados inventados) provam: o arquivo recebido sem
 incapacidade, o arquivo no primeiro contato indo para a IA, a apresentação na primeira resposta, a segunda resposta sem
 apresentação (no prompt e no código), a pergunta repetida que pede outra resposta, a que sai na segunda vez, o "Montar"
 com a última pergunta e, depois da revisão independente, a urgência e a barreira clínica intactas, a resposta a "você é
 uma pessoa?" (5 jeitos de perguntar), a resposta com ferramenta que nunca fica vazia e o "automatizado" da clínica que
-fica.
+fica. Os cenários `10_rubia_*` (DEC-307) provam o diálogo do caso da CLI-904, com nomes inventados (seção 7).
 
 ## 6. Questões para o Jean, respondidas em 06/12/2026 com as sugestões (DEC-284)
 
@@ -106,3 +135,16 @@ fica.
 - **Q-RN-3:** os Termos (Cláusula 6.3(ii)) falam em "assistente virtual não humano na primeira interação", e a F3 mostra
   que 33,9% dos pacientes não entendem que a "assistente virtual" é um programa. Sugestão: ficar com "assistente
   virtual", como o Jean pediu, e, se ele quiser, acrescentar "(uma IA)" na apresentação (descartado na DEC-284).
+
+## 7. O caso da CLI-904 (07/12/2026, DEC-307)
+
+O diálogo (os nomes trocados), com o que saía antes e o que sai agora. A pessoa já tinha falado com a clínica dias antes.
+
+| A pessoa escreveu | Antes | Agora (cenário) |
+|---|---|---|
+| "Dra. [médica] bom dia" | "Entendi. Como posso ajudar?" (sem dizer quem era: a "primeira resposta" olhava a conversa inteira) | "Bom dia! Aqui é a Rúbia, assistente virtual da [clínica]." e "Como posso ajudar?" (`10_rubia_montar_conversa_nova`, `10_rubia_cumprimento_apresenta`) |
+| "A senhora enviou para o Sr. [paciente] as receitas e pedidos médicos on line" | "A equipe foi avisada e vai retornar por aqui." (aviso à equipe e "Precisam de você") | O assunto: "Entendi, é sobre as receitas e os pedidos médicos online. Já passei para a equipe, que te responde por aqui." (o prompt, `10_rubia_prompt_passar_equipe`); aviso e item como antes (`10_rubia_primeiro_pedido`) |
+| "O link da memed não conseguimos abrir" | A mesma frase de novo; com a pausa desligada, outro aviso no WhatsApp de avisos, outra nota e outra notificação, e o motivo do item trocado pelo do link | Uma frase nova ("Anotei isso também. Já está com a equipe, que te responde por aqui.", `10_rubia_mesma_frase_com_equipe`); o detalhe junta ao mesmo item, sem outro aviso (`10_rubia_montar_pedido_com_a_equipe`, `10_rubia_detalhe_juntado`) |
+
+O pedido da clínica: dizer sempre quem é no começo da conversa. As 12 horas sem mensagem são a proposta da DEC-307 (a
+mesma medida das 12 horas caladas da DEC-272); outro número entra por uma DEC nova.
