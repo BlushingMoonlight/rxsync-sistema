@@ -18,7 +18,8 @@ function caminhoDeSubworkflow(w, f, gatilho, finais, quem) {
     const nn = w.nodes.find(n => n.name === x);
     if (/respondToWebhook$/.test(nn?.type || '')) erro(`${f}: o "${x}" responde a webhook, mas está no caminho do "${gatilho}" (a resposta é o último nó)`);
     if ((w.connections[x]?.main || []).some(o => (o || []).length > 1)) erro(`${f}: o "${x}" (do caminho do "${gatilho}") manda para dois nós ao mesmo tempo; quem chama recebe o que sai do último nó que roda (DEC-148)`);
-    if (!finais.includes(x) && !(w.connections[x]?.main || []).some(o => (o || []).length)) erro(`${f}: o caminho do "${gatilho}" termina no "${x}"; tem de terminar em ${finais.map(y => `"${y}"`).join(' ou ')} (DEC-148)`);
+    // Parar com erro também fecha o caminho: quem chama recebe o erro, nunca uma resposta pela metade.
+    if (!finais.includes(x) && !/stopAndError$/.test(nn?.type || '') && !(w.connections[x]?.main || []).some(o => (o || []).length)) erro(`${f}: o caminho do "${gatilho}" termina no "${x}"; tem de terminar em ${finais.map(y => `"${y}"`).join(' ou ')} (DEC-148)`);
     if (finais.includes(x) && (w.connections[x]?.main || []).some(o => (o || []).length)) erro(`${f}: o "${x}" é a resposta do "${gatilho}" e não pode mandar para outro nó`);
   }
   for (const y of finais) if (!vistos.has(y)) erro(`${f}: o caminho do "${gatilho}" não chega ao "${y}"`);
@@ -405,6 +406,15 @@ for (const f of fs.existsSync('n8n') ? fs.readdirSync('n8n').filter(x => x.endsW
   // sem senha), e as *_reservio chamam o 12; a clínica, a conversa e o telefone vêm do 10, nunca da IA.
   if (/^10 - /.test(w.name)) {
     caminhoDeSubworkflow(w, f, 'Ferramenta da IA', ['Responder à IA', 'Responder avaliação'], [w.id]);
+    // O "Qual ferramenta?" é um caminho fechado (DEC-296): o acionar_equipe e o registrar_avaliacao pelo nome, e o resto
+    // para com erro, sem avisar a equipe nem gravar nota.
+    const qf = w.nodes.find(n => n.name === 'Qual ferramenta?');
+    const regras = (qf?.parameters?.rules?.values || []).map(r => (r.conditions?.conditions || []).map(c => `${c.operator?.operation}:${c.rightValue}`).join('&'));
+    const saidas = (w.connections['Qual ferramenta?']?.main || []).map(o => (o || []).map(c => c.node).join('|'));
+    const parar = w.nodes.find(n => n.name === saidas[2]);
+    if (!/\.switch$/.test(qf?.type || '') || regras.join() !== 'equals:acionar_equipe,equals:registrar_avaliacao' || qf.parameters.options?.fallbackOutput !== 'extra'
+        || saidas[0] !== 'Montar aviso da equipe' || saidas[1] !== 'Montar avaliação' || !/stopAndError$/.test(parar?.type || '') || saidas.length !== 3)
+      erro(`${f}: o "Qual ferramenta?" manda o acionar_equipe ao "Montar aviso da equipe", o registrar_avaliacao ao "Montar avaliação" e o resto a um "Parar com erro" (DEC-296)`);
     const ALVO = { acionar_equipe: w.id, registrar_avaliacao: w.id, horarios_reservio: 'Em0HKmFVrJyvogPZ', marcar_reservio: 'Em0HKmFVrJyvogPZ', remarcar_reservio: 'Em0HKmFVrJyvogPZ' };
     for (const [nome, alvo] of Object.entries(ALVO)) {
       const n = w.nodes.find(x => x.name === nome), v = n?.parameters?.workflowInputs?.value || {};

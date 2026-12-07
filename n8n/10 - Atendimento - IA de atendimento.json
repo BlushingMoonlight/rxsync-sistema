@@ -1076,7 +1076,8 @@
             "response": {
               "neverError": true
             }
-          }
+          },
+          "timeout": 15000
         }
       },
       "credentials": {
@@ -4993,36 +4994,83 @@
     {
       "id": "f3a8b6d0-10a1-4c2e-9d10-296a1f0e0002",
       "name": "Qual ferramenta?",
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2.2,
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
       "position": [
         -3136,
         1928
       ],
       "parameters": {
-        "conditions": {
-          "options": {
-            "caseSensitive": true,
-            "leftValue": "",
-            "typeValidation": "loose",
-            "version": 2
-          },
-          "conditions": [
+        "rules": {
+          "values": [
             {
-              "id": "f3a8b6d0-10a1-4c2e-9d10-296a1f0e0003",
-              "leftValue": "={{ $json.ferramenta }}",
-              "rightValue": "registrar_avaliacao",
-              "operator": {
-                "type": "string",
-                "operation": "equals"
-              }
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "f3a8b6d0-10a1-4c2e-9d10-296a1f0e0011",
+                    "leftValue": "={{ String($json.ferramenta || '') }}",
+                    "rightValue": "acionar_equipe",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Acionar equipe"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "f3a8b6d0-10a1-4c2e-9d10-296a1f0e0012",
+                    "leftValue": "={{ String($json.ferramenta || '') }}",
+                    "rightValue": "registrar_avaliacao",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Registrar avaliação"
             }
-          ],
-          "combinator": "and"
+          ]
         },
-        "looseTypeValidation": true,
-        "options": {}
+        "options": {
+          "fallbackOutput": "extra",
+          "renameFallbackOutput": "Outra"
+        }
       }
+    },
+    {
+      "parameters": {
+        "errorMessage": "={{ 'Ferramenta da IA desconhecida no 10: ' + String($json.ferramenta || '(vazia)').replace(/[^a-z_]/gi, '').slice(0, 40) }}"
+      },
+      "id": "f3a8b6d0-10a1-4c2e-9d10-296a1f0e0013",
+      "name": "Parar (ferramenta desconhecida)",
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        -2912,
+        2328
+      ]
     }
   ],
   "connections": {
@@ -6638,6 +6686,13 @@
       "main": [
         [
           {
+            "node": "Montar aviso da equipe",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
             "node": "Montar avaliação",
             "type": "main",
             "index": 0
@@ -6645,7 +6700,7 @@
         ],
         [
           {
-            "node": "Montar aviso da equipe",
+            "node": "Parar (ferramenta desconhecida)",
             "type": "main",
             "index": 0
           }

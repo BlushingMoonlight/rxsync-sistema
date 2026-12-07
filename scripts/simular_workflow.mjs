@@ -234,7 +234,9 @@ async function rodarNo(n, entrada) {
     const porSaida = [];
     for (const it of lista) {
       const i = n.parameters.rules.values.findIndex(r => r.conditions.conditions.every(c => condicao(c, it.json, inp([it]))));
-      if (i >= 0) (porSaida[i] = porSaida[i] || []).push(it);
+      // Sem regra que bata, o item vai à saída extra ("fallbackOutput": "extra"), a última; sem ela, some.
+      const j = i >= 0 ? i : (((n.parameters || {}).options || {}).fallbackOutput === 'extra' ? n.parameters.rules.values.length : -1);
+      if (j >= 0) (porSaida[j] = porSaida[j] || []).push(it);
     }
     return { porSaida, vezes: lista.length };
   }

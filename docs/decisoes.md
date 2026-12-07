@@ -8309,7 +8309,11 @@ pergunta repetida; a retomada sai do 10**
     `/acionar-equipe`, `/avaliacao` e `/agenda-reservio` saíram. Quem chama recebe o que sai do último nó que roda, então
     os registros do `acionar_equipe` (o encaminhamento, o "Precisa de você" e os avisos) rodam **antes** da resposta à IA
     ("Responder à IA", "Responder avaliação" e "Responder assistente" viram nós de código no fim do caminho). Só o 10
-    chama o 10, e só o 10 e o 24 chamam o 12 (`callerPolicy`). A publicação conta também essas ferramentas como chamada
+    chama o 10, e só o 10 e o 24 chamam o 12 (`callerPolicy`). O "Qual ferramenta?" é um caminho fechado: o
+    `acionar_equipe` e o `registrar_avaliacao` pelo nome, e qualquer outra para com erro, sem avisar ninguém. O tempo-limite
+    que o HTTP das ferramentas tinha (15 s e 20 s) passa aos nós de dentro: 15 s em cada chamada à Evolution e ao Chatwoot
+    do 10, e 20 s no total na "Agenda do Reservio" do 12 (a leitura usa o que sobra; nada novo começa depois do prazo; a
+    gravação que já começou tem os 20 s dela, para não cortar uma reserva no meio). A publicação conta também essas ferramentas como chamada
     de sub-workflow (`n8n_api.mjs`): o 12 vai antes do 10.
   - O `/notificar-github` (GitHub Actions, de fora do n8n) não muda: já usa o `deploy_token` do `config_segredos`
     (DEC-106, DEC-161), sem a chave da Evolution e sem senha nova.

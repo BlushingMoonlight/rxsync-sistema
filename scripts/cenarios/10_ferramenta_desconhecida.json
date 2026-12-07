@@ -1,0 +1,30 @@
+{
+  "_sobre": "Workflow 10 (DEC-296): o \"Qual ferramenta?\" é um caminho fechado. Uma ferramenta que não é o acionar_equipe nem o registrar_avaliacao para com erro no \"Parar (ferramenta desconhecida)\". Esperado: nada de aviso à equipe, de nota nem de aviso interno.",
+  "inicio": "Ferramenta da IA",
+  "itens": [
+    {
+      "ferramenta": "apagar_tudo",
+      "tipo": "urgencia",
+      "motivo": "Teste de ferramenta inventada",
+      "nome_paciente": "Bia",
+      "conta_id": 1,
+      "conversa_id": 5004,
+      "telefone_paciente": "+5511987654321",
+      "cliente_id": "ag",
+      "instancia": "ag",
+      "whatsapp_alerta": "11988887777",
+      "teste": false
+    }
+  ],
+  "simular": {},
+  "_espera": [
+    "parou com erro",
+    "Ferramenta da IA desconhecida no 10: apagar_tudo"
+  ],
+  "_nao_espera": [
+    "Montar aviso da equipe",
+    "Avisar equipe no WhatsApp",
+    "Montar avaliação",
+    "sub-workflow 02 - Sistema - Avisos"
+  ]
+}
