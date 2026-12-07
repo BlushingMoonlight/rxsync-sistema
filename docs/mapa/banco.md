@@ -835,6 +835,7 @@ Cada ponto leva o rótulo dele: [anotação], [risco aceito, DEC-NNN] ou [pendê
   vazias: tudo desligado).
 - A limpeza só apaga o que a retomada alcançou (um e-mail mandado ou um contato contado pela consulta à Maria), 30 dias
   depois do último contato: nada sai no Merge.
+- O `sql/154`: a `rx_politica_vigente` com a Política v33 (a v32 ainda aceita no criar a conta; a v31 sai).
 
 ### O "Reenviar o onboarding" sem o link (sql/152, DEC-301)
 

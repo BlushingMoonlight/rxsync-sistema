@@ -46,7 +46,7 @@ este resumo divergir delas, valem elas. As decisões, uma linha cada, estão no 
   técnico (o 23 só faz o go-live da conta nova com a aprovação), o `onboarding.html` e o `conectar.html` só levam ao
   painel, o 21 libera o painel, o 20 recusa o contratar antigo e o Hoje mostra o próximo passo em contexto; o CP-6
   (`sql/153`, o workflow 47, DEC-303): a retomada por e-mail, com o "não quero receber" e a consulta à Maria, desligada
-  até as chaves `retomada_*`; falta o CP-7 (a medição).
+  até as chaves `retomada_*`, e a Política v33 (`sql/154`); falta o CP-7 (a medição).
 - Os Termos: a v11 com a Política v29 (DEC-262 e 276, `sql/132`) e a **v12** (DEC-286, `sql/139`), que descreve o
   contratar novo (sem CPF nem CNPJ, o aceite único, o registro do aceite com o nome, o e-mail e o WhatsApp, um teste por
   WhatsApp, o painel também só com um código no e-mail); vale nos contratos novos desde o Merge. DEC-290 (`sql/142`): as

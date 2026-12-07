@@ -8906,7 +8906,7 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
     meses;
   - **o aviso interno:** o "Notificar (retomada)" do 47, pelo 02, em Alertas, quando a consulta à Maria ou o Resend
     falham 3 vezes numa hora (`rx_retomada_alerta`), no máximo um aviso a cada 3 horas, sem dado pessoal;
-  - **a Política v33** diz o e-mail da retomada com as duas bases (a preliminar do contrato e o legítimo interesse, a
+  - **a Política v33** (`sql/154`: a `rx_politica_vigente` com a v33, aceitando a v32; a v31 sai das aceitas) diz o e-mail da retomada com as duas bases (a preliminar do contrato e o legítimo interesse, a
     Q-CP-6), o "não quero receber" guardado para sempre, a consulta à Maria (pelo código e, se preciso, pelo WhatsApp;
     nunca pelo e-mail; sem ela, nenhum e-mail), o "pare" e o que vai no aviso à Maria; o teste de balanceamento está em
     [`lgpd/retomada-balanceamento.md`](lgpd/retomada-balanceamento.md);
