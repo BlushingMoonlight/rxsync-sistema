@@ -327,7 +327,7 @@ correspondente.
 | [DEC-289](#dec-289) | O fechamento da pilha do cadastro progressivo: o mapa, o índice (#89) e o "Onde paramos" em dia; o pente fino do código (sai a `rx_retomada_reservar`, `sql/141`; o 140 fica para a DEC-288) e o que ficou listado para depois | vigente | — |
 | [DEC-290](#dec-290) | Os Termos sem chave na Central: a versão nova vale sozinha (na contratação, na hora; para quem já é cliente, 30 dias depois do aviso àquela clínica), com o e-mail de 30 dias automático pelo 25 e o registro de cada envio (`sql/142`) | vigente | — |
 | [DEC-291](#dec-291) | O chat do site sem a caixa (`sql/143`: a base legal do pedido do titular, "Pediu resposta" na Central) e ligado do lado da RXSync só depois de a Maria ler a base (`sql/144`: o `chat.iniciado` na `maria_eventos`), sem o nome da Maria na janela ("RXSync" e "Atendimento automatizado"), sem o atalho para o chat da equipe e, fora do ar, o formulário de contato; a Política v31 | vigente | — |
-| [DEC-292](#dec-292) | O chat do site sem texto fixo que elogia ou adivinha a mensagem: "Recebi. Para onde eu mando a resposta?" no lugar de "Boa pergunta…", e o aviso do limite sem "dúvidas" nem a promessa "Respondemos todas" | vigente | — |
+| [DEC-292](#dec-292) | O chat do site sem texto fixo que elogia ou adivinha a mensagem: "Recebi. Para onde eu mando a resposta?" no lugar de "Boa pergunta…", sem o "Claro." no pedido de uma pessoa e o aviso do limite sem "dúvidas" nem a promessa "Respondemos todas" | vigente | — |
 | [DEC-099](#dec-099) | Link de pagamento para a consulta marcada pela equipe, só quando ela pede | vigente | — |
 
 ## Códigos antigos
@@ -8181,9 +8181,9 @@ pergunta repetida; a retomada sai do 10**
   neutra, serve para qualquer mensagem, sem elogio e sem adivinhar o que a pessoa escreveu. Na mesma conferência dos
   textos fixos do chat, o aviso do limite por WhatsApp (seção 6.2 do `docs/front/chat-maria.md`) deixa de supor
   "dúvidas" e de prometer "Respondemos todas": passa a "**Recebemos várias mensagens deste WhatsApp agora há pouco.** A
-  conversa segue por lá." Os outros textos fixos já servem para qualquer mensagem: a abertura ("Escreva sua dúvida
-  aqui…"), o "Claro. Eu combino com você…" (só depois do "Quero falar com uma pessoa"), os erros, o enviado e o fora do
-  ar.
+  conversa segue por lá." O pedido de falar com uma pessoa perde o "Claro." e fica "Eu combino com você pelo WhatsApp um horário
+  para conversar com o Jean, da RXSync. Para onde eu mando?". Os outros textos fixos já servem para qualquer mensagem e
+  não elogiam: a abertura ("Escreva sua dúvida aqui…"), os erros, o enviado e o fora do ar.
 - **Por quê:** a janela não finge ter lido a mensagem; a resposta de verdade vem no WhatsApp.
 - **Descartado:** variar a frase pelo conteúdo da mensagem (a janela não lê a dúvida; quem responde é a Maria, no
   WhatsApp).

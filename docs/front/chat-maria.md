@@ -253,7 +253,7 @@ da Maria, no jeito dela.
 | Pedir o contato | "Recebi. Para onde eu mando a resposta?" (neutra, serve para qualquer mensagem, até um "Oi", DEC-292) · "Seu nome" · "Seu WhatsApp, com DDD" · "Vamos continuar pelo WhatsApp." (no lugar da caixa, sem nada para marcar) · botão "Receber a resposta no WhatsApp" · "Para não receber mais, é só responder "pare" no WhatsApp." e o link da Política |
 | WhatsApp inválido | "Confira o WhatsApp: o DDD e o número, só com números." |
 | Enviado | "Enviado. Vou responder no seu WhatsApp terminado em 0000, em poucos minutos. Pode fechar esta janela." · "Fechar" · "Enviar outra dúvida" |
-| Pedir uma pessoa | "Claro. Eu combino com você pelo WhatsApp um horário para conversar com o Jean, da RXSync. Para onde eu mando?" · botão "Pedir o contato no WhatsApp" |
+| Pedir uma pessoa | "Eu combino com você pelo WhatsApp um horário para conversar com o Jean, da RXSync. Para onde eu mando?" · botão "Pedir o contato no WhatsApp" |
 | Sem internet | "Não consegui enviar. Confira a internet e toque em "Tentar de novo". Sua dúvida e o seu contato continuam aqui." · "Tentar de novo" |
 | Fora do ar | "**Para falar com a RXSync agora,** use o formulário de contato." · botão "Abrir o formulário de contato" |
 | Enviado, com a rota da equipe (o estado mudou no meio) | "Enviado. Uma pessoa da RXSync responde no seu WhatsApp terminado em 0000, em horário comercial." |
