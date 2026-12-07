@@ -605,8 +605,8 @@ Cada ponto leva o rótulo dele: [anotação], [risco aceito, DEC-NNN] ou [pendê
   da `estado_workflows` (a última hora em que o teto avisou).
 - Refeita: a `rx_chat_pedido_gravar` (a partir do 126: o primeiro "ocupado" de cada hora volta com `avisar`, que o 45
   manda ao 02; nada vai à Maria). Quem for mexer nela parte do 127.
-- A chave `maria_eventos` não muda aqui: o `chat.iniciado` só entra no `sql/144` (DEC-291), num PR à parte, o último da
-  ordem do Merge, depois do PR da Maria; até lá, o chat fica fora do ar e mostra o formulário de contato.
+- A chave `maria_eventos` não muda aqui: o `chat.iniciado` entrou no `sql/144` (DEC-291), o último PR da ordem do Merge,
+  depois do PR da Maria.
 
 ### O cadastro progressivo (sql/136, DEC-280)
 
@@ -622,7 +622,7 @@ Cada ponto leva o rótulo dele: [anotação], [risco aceito, DEC-NNN] ou [pendê
   `rx_central_ia_prompt` (a partir do 133, os lugares do painel com o "Escolher o plano", gerados pelo
   `scripts/ia_listas.mjs`). Quem for mexer nelas parte do 137.
 
-### O chat sem a caixa (sql/143, DEC-291; ligar é o sql/144, num PR à parte)
+### O chat sem a caixa (sql/143) e ligado (sql/144, DEC-291)
 
 - Novas: as colunas `chat_pedidos.base_legal` (`pedido_do_titular` ou `consentimento`, com a trava
   `chat_pedidos_base_legal_ck`) e `chat_pedidos.base_legal_texto` (a frase "Vamos continuar pelo WhatsApp."; nos pedidos
@@ -633,9 +633,9 @@ Cada ponto leva o rótulo dele: [anotação], [risco aceito, DEC-NNN] ou [pendê
   `pedido-chat-2026-12-v1` e a hora do pedido), a `rx_politica_vigente` (a partir do 138: a v31, com a v30 aceita) e
   a `rx_leads_fontes` (a partir do 125: a `base_legal` no detalhe do pedido do chat, para a Central mostrar "Pediu
   resposta"). Quem for mexer nelas parte do 143.
-- Dados: nenhum. O `sql/143` não liga o chat: o `chat.iniciado` fica fora da chave `maria_eventos` e o chat fica fora do
-  ar, mostrando o formulário de contato, até o `sql/144` ligá-lo, num PR à parte, o último da ordem do Merge da DEC-291,
-  depois do PR da Maria. A `rx_chat_estado` (o "fora do ar") não muda.
+- Dados (o `sql/144`, o último PR da ordem do Merge da DEC-291, depois do PR da Maria): o `chat.iniciado` entrou na
+  chave `maria_eventos` da `central_config`, sem tirar os outros tipos, e a descrição da chave passou a listar os tipos
+  de hoje. A `rx_chat_estado` (o "fora do ar") não muda.
 
 ### Os Termos sem chave (sql/142, DEC-290)
 
@@ -772,7 +772,7 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-276](../decisoes.md#dec-276) · `sql/132`: a chave `termos_v11`, a `rx_termos_vigente` com a v11, a `rx_termos_vigente_v10`, a `rx_termos_v11_data` e a `rx_central_termos_v11`
 - [DEC-289](../decisoes.md#dec-289) · `sql/141`: saiu a `rx_retomada_reservar`, sem uso desde a DEC-282; a tabela das tabelas com as 82 de hoje
 - [DEC-286](../decisoes.md#dec-286) · `sql/139`: a chave `termos_v12`, a `rx_termos_vigente` com a v12, a `rx_termos_vigente_v11`, a `rx_termos_v12_data` e a `rx_central_termos_v12`; as colunas `nome`, `email` e `whatsapp` da `aceites_documentos` e a `rx_conta_pedir` e a `rx_conta_confirmar` com os dados do pedido daquele código (a cláusula 1.3)
-- [DEC-291](../decisoes.md#dec-291) · `sql/143`: a `base_legal` e a `base_legal_texto` do `chat_pedidos`, a `rx_chat_pedido_gravar` sem a caixa, a `rx_maria_evento` com a base legal do pedido do titular, a `rx_politica_vigente` na v31 e a `rx_leads_fontes` com a base legal; o chat fica fora do ar, com o formulário, até o `sql/144` (num PR à parte, o último, depois do PR da Maria) pôr o `chat.iniciado` na `maria_eventos`
+- [DEC-291](../decisoes.md#dec-291) · `sql/143`: a `base_legal` e a `base_legal_texto` do `chat_pedidos`, a `rx_chat_pedido_gravar` sem a caixa, a `rx_maria_evento` com a base legal do pedido do titular, a `rx_politica_vigente` na v31 e a `rx_leads_fontes` com a base legal; `sql/144`: o `chat.iniciado` na `maria_eventos` (o chat ligado do lado da RXSync, por último) e a descrição da chave
 - [DEC-290](../decisoes.md#dec-290) · `sql/142`: os Termos sem chave; a `termos_versoes` e a `termos_avisos`, a `rx_termos_vigente` sem chave, a `rx_termos_vigente_clinica`, o aviso de 30 dias automático pelo 25 e a saída das chaves `termos_v7` a `termos_v12`, das funções e dos gatilhos delas
 - [DEC-262](../decisoes.md#dec-262) · A chave `termos_v10` não é ligada sozinha: os Termos v10, v11 e v12 saem numa versão só, no passo 17
 - [DEC-260](../decisoes.md#dec-260) · A fila `maria_saida`, os gatilhos `rx_maria_*` no `cadastro`, no `mini_teste` e no `pedidos_demonstracao` e a chave `maria_eventos` (`sql/122`)

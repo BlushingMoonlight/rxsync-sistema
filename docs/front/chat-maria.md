@@ -10,9 +10,9 @@ da seção 7, e a sessão que vai escrever o código depois.
 
 **Estado:** o Jean aprovou todas as sugestões em 05/12/2026 ([DEC-266](../decisoes.md#dec-266), seção 7); o código
 saiu pela seção 6: o `sql/125`, o workflow 45, o aviso do 44 e, no `rxsync`, a janela, a CSP e a Política v28 com o pedido
-do chat. **Em 06/12/2026 o Jean mudou a janela** ([DEC-291](../decisoes.md#dec-291), seção 8): o `sql/143` tirou a
-caixa; o chat fica fora do ar, mostrando o formulário de contato, até o `sql/144` pôr o `chat.iniciado` na
-`maria_eventos`, num PR à parte, o último da ordem do Merge, depois do PR da Maria; a janela não mostra mais o nome nem "assistente virtual" (o título
+do chat. **Em 06/12/2026 o Jean mudou a janela e ligou o lado da RXSync** ([DEC-291](../decisoes.md#dec-291), seção 8):
+o `sql/143` tirou a caixa e o `sql/144`, por último, depois de a Maria ler a base legal, pôs o `chat.iniciado` na
+`maria_eventos`; a janela não mostra mais o nome nem "assistente virtual" (o título
 é "RXSync", com "Atendimento automatizado"); saiu a caixa (a base legal é o pedido do titular); saiu o atalho para o chat
 da equipe; e, fora do ar, a janela leva ao formulário de contato do site. As seções abaixo já estão no estado de depois
 da DEC-291; o que era antes está na seção 8.
@@ -148,8 +148,8 @@ chat da equipe" saiu (DEC-291). Foto [C6](fotos/chat-maria/c6-390.png).
 | A Maria fora do ar: um `chat.iniciado` esperando na `maria_saida` há mais de 10 minutos | o n8n, quando a janela abre, e o 44 | o formulário de contato, como acima, para quem abrir a janela depois disso | o 44 continua tentando entregar (até 7 dias, DEC-260), e o que passou de 10 minutos também vai à Central, para o Jean responder à mão se quiser; o que a Maria receber depois ela responde com "desculpa a demora" |
 | O touch point `rxsync.chat` desligado do lado da Maria | ninguém, no site | o site diz "enviado" e ninguém responde | **por isso a ordem de ligar (seção 2.6) liga a Maria antes da RXSync**, e desligar o chat é tirar o `chat.iniciado` da `maria_eventos` (o lado da RXSync), nunca só o touch point |
 
-- **Até o `sql/144`** (num PR à parte, o último da ordem do Merge da DEC-291, depois do PR da Maria), o `chat.iniciado`
-  fica fora da lista e a janela mostra sempre o formulário de contato: nenhum lead fica sem caminho.
+- **Antes do `sql/144`** (o último PR da ordem do Merge da DEC-291), o `chat.iniciado` ficava fora da lista e a janela
+  mostrava sempre o formulário de contato: nenhum lead ficou sem caminho.
 - **A IA de reserva não é fora do ar** (DEC-291): nenhuma das regras acima olha qual IA a Maria usa; com a Maria na
   IA de reserva, a API dela continua recebendo e a entrega continua.
 - **O estado muda entre abrir e enviar** (a janela abriu no ar e o servidor decide `equipe` no envio): o pedido é
