@@ -169,7 +169,8 @@ flowchart LR
   `chat.iniciado` pendentes criados nas últimas 2 horas, 2 ou mais esperam há mais de 10 minutos ou 1 há mais de 30 (os
   mais velhos não contam). Enquanto isso durar, o ramo "Ler a queda do chat" → "Notificar (chat fora do ar)" do 44 avisa
   Alertas (a Central, o aparelho e o e-mail do Jean) uma vez por hora (`rx_chat_queda_aviso`, a hora em
-  `estado_workflows`, `44_chat_queda`), só com quantos pedidos esperam e há quanto tempo; desligado de propósito (o
+  `estado_workflows`, `44_chat_queda`; na Central, o tipo `chat_fora`, "Chat do site fora do ar", DEC-294), só com
+  quantos pedidos esperam e há quanto tempo; desligado de propósito (o
   `chat.iniciado` fora da lista, a URL ou a chave faltando), nada avisa.
 - **As clínicas clientes (DEC-279, `sql/135`, o PR 17 do plano da Maria):** os 8 tipos das clínicas nascem fora da
   `maria_eventos` e ligam um a um, por SQL. A pessoa é sempre o responsável pela conta (o WhatsApp do dono, senão o
