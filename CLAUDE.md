@@ -113,8 +113,8 @@ modelo de PR). DEC-192.
   aviso por e-mail que o 25 manda sozinho a partir da publicação, com a data de cada clínica em `termos_avisos`; o aceite
   antecipado pela faixa "Termos atualizados" fica).
 - DEC-291 (`sql/143` e `sql/144`, decisões do Jean de 06/12/2026): o chat do site sem a caixa (`sql/143`: a base legal é
-  o pedido do titular, "Pediu resposta" na Central) e ligado do lado da RXSync por último (`sql/144`: o `chat.iniciado`
-  na `maria_eventos`, depois de a Maria ler a base legal), sem o nome da Maria na janela ("RXSync" e
+  o pedido do titular, "Pediu resposta" na Central), fora do ar com o formulário de contato até o `sql/144` ligá-lo (num
+  PR à parte, o último da ordem do Merge, depois do PR da Maria), sem o nome da Maria na janela ("RXSync" e
   "Atendimento automatizado"), sem o atalho para o chat da equipe e, fora do ar, o formulário de contato; Política v31.
 - DEC-287: o desenho do programa de indicação (`docs/front/indicacao.md`, as pranchetas no `rxsync`) espera o ok do Jean
   e as respostas às Q-IND-1 a Q-IND-19; o código só depois, desligado (`indicacao_ligada`), com os Termos v13.
