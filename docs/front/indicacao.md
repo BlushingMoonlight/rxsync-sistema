@@ -310,7 +310,7 @@ foi paga; duas indicações no mesmo dia; o anual à vista com a assinatura à f
 **A ordem dos PRs (DEC-297), cada um com o ok do Jean:** 1) o banco e a Central (tudo desligado; dá para conferir à mão; saiu: `sql/147` e o 04);
 2) os 15% e o mês grátis no 30 e no 31, testados no sandbox com a clínica de teste da cobrança (saiu: `sql/148` e o 30,
 DEC-298; o Pix combinado e o anual à vista de quem indicou vão para conferir); 3) o painel, o contratar,
-os Termos v13 e a Política (saiu: `sql/149`, o 24 e o `rxsync`, DEC-299; a ação do painel é a `assinatura_indicacao`); 4) ligar a `indicacao_ligada`; 5) o touch point da Maria.
+os Termos v13 e a Política (saiu: `sql/149`, o 24 e o `rxsync`, DEC-299; a ação do painel é a `assinatura_indicacao`); 4) ligar a `indicacao_ligada` e, no `rxsync`, a linha dos 15% do contratar (`INDICACAO_LIGADA`); 5) o touch point da Maria.
 
 **Medição:** indicações por mês, a parte que vira pagante (comparada com quem chega sem indicação), o total dos
 descontos e dos meses, e as que foram para conferir.

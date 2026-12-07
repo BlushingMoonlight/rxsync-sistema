@@ -8358,7 +8358,7 @@ pergunta repetida; a retomada sai do 10**
     os nomes e as fotos da seção 10), e as sugestões da seção 9 viram as regras (a lista em "Respondidas", abaixo);
   - **a ordem do código** (os PRs empilhados, cada um com base no anterior): 1) o banco e a Central (esta decisão,
     `sql/147` e o 04); 2) os 15% e o mês grátis no 30 e no 31 (DEC-298, `sql/148`), no sandbox; 3) o
-    painel, o contratar, os Termos v13 e a Política v32 (DEC-299, `sql/149`, com o par no `rxsync`); 4) ligar a `indicacao_ligada`, num PR próprio, só depois do aviso de 30 dias dos
+    painel, o contratar, os Termos v13 e a Política v32 (DEC-299, `sql/149`, com o par no `rxsync`); 4) ligar a `indicacao_ligada` (e, no `rxsync`, a linha dos 15% do contratar), num PR próprio, só depois do aviso de 30 dias dos
     Termos v13 aos clientes (pela [DEC-290](#dec-290), o 25 manda o aviso sozinho a partir da publicação); 5) o touch
     point `rxsync.indicacao` da Maria, quando o Jean ligar do lado dela;
   - **a parte 1** (`sql/147`): a tabela `indicacoes` (uma indicação por clínica indicada; guardada 5 anos depois do fim
@@ -8499,10 +8499,12 @@ pergunta repetida; a retomada sai do 10**
     Assinatura e WhatsApp › Indicar uma clínica (o link, "Compartilhar o link" e "Copiar o link", os meses grátis, as
     indicações com o nome só depois do pagamento e sem o motivo do Não valeu, Q-IND-7, e as regras); Plano e pagamento
     mostra o mês grátis por indicação e a linha "Indicar uma clínica";
-  - **o contratar**: o `?indicacao=` mostra só a linha "Você chegou pela indicação de uma clínica cliente: 15% de desconto
-    na primeira mensalidade, se continuar depois do teste." e repassa o código, sem consultar nada;
+  - **o contratar**: o `?indicacao=` repassa o código, sem consultar nada; a linha "Você chegou pela indicação de uma
+    clínica cliente: 15% de desconto na primeira mensalidade, se continuar depois do teste." fica pronta e escondida
+    (`INDICACAO_LIGADA` do `contratar.html`) até o PR que liga o programa, para não prometer o desconto antes;
   - **os Termos v13** (`termos_versoes`, 07/12/2026: o 25 avisa os clientes 30 dias antes de valer, [DEC-290](#dec-290)):
-    o Anexo V (o programa de indicação, com a 20.1 dizendo que ele pode mudar ou acabar preservando os meses ganhos) e,
+    o Anexo V (o programa de indicação; no item 2, a devolução do desconto a quem pagar antes de ele entrar na cobrança;
+    com a 20.1 dizendo que ele pode mudar ou acabar preservando os meses ganhos) e,
     pela decisão do Jean de 07/12/2026 registrada na DEC-302 (J-78), a 4.8 como desistência em 7 dias por liberalidade da
     RXSync, inclusive para pessoa jurídica ou atividade profissional, sem citar o CDC; a 3.4 com as normas do consumidor
     só quando a legislação assim determinar; e a 9.2 com o "Sobre a clínica" do painel no lugar do formulário de coleta;
