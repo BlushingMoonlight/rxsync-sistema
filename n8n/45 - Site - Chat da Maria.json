@@ -15,7 +15,7 @@
       "parameters": {
         "width": 680,
         "height": 300,
-        "content": "## 45 - Chat da Maria (sql/125, DEC-266)\nO chat do site (`assets/chat-maria.js` do rxsync). Ação **estado**, ao abrir a janela: `rx_chat_estado()` diz se a Maria atende (o `chat.iniciado` na `maria_eventos`, a Maria configurada e nenhum pedido parado há 10 minutos); senão, a reserva. Ação **enviar**: confere a origem, o campo-isca, a caixa e os campos, e `rx_chat_pedido_gravar` grava (até 3 por WhatsApp por hora e 30 no total, DEC-268) e, com a Maria atendendo, põe o `chat.iniciado` na fila que o 44 manda.\nAviso em Vendas: com a Maria, sem a dúvida; na reserva, com a dúvida (Q-CM-7) e um e-mail ao Jean sem dado pessoal, dentro do teto do dia. Teto geral (DEC-269, sql/127): o primeiro barrado de cada hora vai a Alertas (\"Notificar (teto do chat)\", sem dado pessoal) (a Central, o aparelho e o e-mail do Jean); não vai à Maria. **Não guarda execuções:** o corpo tem nome, telefone e a dúvida."
+        "content": "## 45 - Chat da Maria (sql/125, DEC-266)\nO chat do site (`assets/chat-maria.js` do rxsync). Ação **estado**, ao abrir a janela: `rx_chat_estado()` diz se a Maria atende (o `chat.iniciado` na `maria_eventos`, a Maria configurada e nenhum pedido parado há 10 minutos); senão, a janela mostra o formulário de contato do site (DEC-291). Fica fora do ar (o formulário de contato) até o sql/144 ligar o chat, num PR à parte, o último da ordem do Merge da DEC-291, depois do PR da Maria. Ação **enviar**: confere a origem, o campo-isca e os campos (sem caixa desde a DEC-291: a base legal é o pedido do titular, LGPD art. 7º, V) e `rx_chat_pedido_gravar` grava (até 3 por WhatsApp por hora e 30 no total, DEC-268) e, com a Maria atendendo, põe o `chat.iniciado` na fila que o 44 manda.\nAviso em Vendas: com a Maria, sem a dúvida; na reserva, com a dúvida (Q-CM-7) e um e-mail ao Jean sem dado pessoal, dentro do teto do dia. Teto geral (DEC-269, sql/127): o primeiro barrado de cada hora vai a Alertas (\"Notificar (teto do chat)\", sem dado pessoal) (a Central, o aparelho e o e-mail do Jean); não vai à Maria. **Não guarda execuções:** o corpo tem nome, telefone e a dúvida."
       }
     },
     {
@@ -47,7 +47,7 @@
         0
       ],
       "parameters": {
-        "jsCode": "// DEC-266 (docs/front/chat-maria.md, seção 6.2): o chat da Maria no site. Duas ações: \"estado\" (ao abrir a janela, sem dado)\n// e \"enviar\" (a dúvida, o nome, o WhatsApp e a caixa). Este workflow não guarda execuções: o corpo tem dado pessoal.\nconst origem = $json.headers?.['x-rxsync-origem'] || '';\nconst b = $json.body || {};\nconst t = (v, max) => String(v == null ? '' : v).replace(/\\s+/g, ' ').trim().slice(0, max);\nif (origem !== 'rxsync-site-2026') return [{ json: { passo: 'recusar', codigo: 403, resposta: { ok: false, motivo: 'origem' } } }];\nconst acao = t(b.acao, 20);\nif (acao === 'estado') return [{ json: { passo: 'estado' } }];\nif (acao !== 'enviar') return [{ json: { passo: 'recusar', codigo: 400, resposta: { ok: false, motivo: 'acao' } } }];\nlet tel = String(b.telefone == null ? '' : b.telefone).replace(/\\D/g, '');\nif (tel.length > 11 && tel.startsWith('55')) tel = tel.slice(2);\n// O campo-isca (Q-CM-5): escondido de quem usa a página; preenchido, é robô. Responde como se tivesse ido, sem gravar nada.\nif (t(b.website, 200)) return [{ json: { passo: 'recusar', codigo: 200, resposta: { ok: true, rota: 'equipe', final: tel.slice(-4) } } }];\n// A caixa da DEC-259 é obrigatória aqui (a resposta só existe pelo WhatsApp); o texto gravado é o do servidor.\nif (!(b.aceite_whatsapp === true || b.aceite_whatsapp === 'SIM')) return [{ json: { passo: 'recusar', codigo: 400, resposta: { ok: false, motivo: 'caixa' } } }];\nconst nome = t(b.nome, 80), duvida = String(b.duvida == null ? '' : b.duvida).trim().slice(0, 1000);\nif (!nome || !duvida || ![10, 11].includes(tel.length)) return [{ json: { passo: 'recusar', codigo: 400, resposta: { ok: false, motivo: 'campos' } } }];\nconst pagina = t(b.pagina, 200).replace(/[?#].*$/, '');\nconst pedido = { nome, telefone: tel, duvida, aceite_whatsapp: 'true', pagina: pagina.startsWith('/') ? pagina : '' };\nfor (const k of ['utm_source', 'utm_medium', 'utm_campaign']) { const v = t(b[k], 80).replace(/[^\\w.+-]/g, ''); if (v) pedido[k] = v; }\nreturn [{ json: { passo: 'enviar', pedido } }];"
+        "jsCode": "// DEC-266 (docs/front/chat-maria.md, seção 6.2): o chat da Maria no site. Duas ações: \"estado\" (ao abrir a janela, sem dado)\n// e \"enviar\" (a dúvida, o nome e o WhatsApp; sem caixa desde a DEC-291). Este workflow não guarda execuções: o corpo tem dado pessoal.\nconst origem = $json.headers?.['x-rxsync-origem'] || '';\nconst b = $json.body || {};\nconst t = (v, max) => String(v == null ? '' : v).replace(/\\s+/g, ' ').trim().slice(0, max);\nif (origem !== 'rxsync-site-2026') return [{ json: { passo: 'recusar', codigo: 403, resposta: { ok: false, motivo: 'origem' } } }];\nconst acao = t(b.acao, 20);\nif (acao === 'estado') return [{ json: { passo: 'estado' } }];\nif (acao !== 'enviar') return [{ json: { passo: 'recusar', codigo: 400, resposta: { ok: false, motivo: 'acao' } } }];\nlet tel = String(b.telefone == null ? '' : b.telefone).replace(/\\D/g, '');\nif (tel.length > 11 && tel.startsWith('55')) tel = tel.slice(2);\n// O campo-isca (Q-CM-5): escondido de quem usa a página; preenchido, é robô. Responde como se tivesse ido, sem gravar nada.\nif (t(b.website, 200)) return [{ json: { passo: 'recusar', codigo: 200, resposta: { ok: true, rota: 'equipe', final: tel.slice(-4) } } }];\n// DEC-291: sem a caixa. Quem pede no chat pede para ser respondido, e responder pelo WhatsApp cumpre o pedido (LGPD\n// art. 7º, V); o aceite_whatsapp, se vier (a página antiga em cache), é ignorado. A base legal e a frase são as do servidor.\nconst nome = t(b.nome, 80), duvida = String(b.duvida == null ? '' : b.duvida).trim().slice(0, 1000);\nif (!nome || !duvida || ![10, 11].includes(tel.length)) return [{ json: { passo: 'recusar', codigo: 400, resposta: { ok: false, motivo: 'campos' } } }];\nconst pagina = t(b.pagina, 200).replace(/[?#].*$/, '');\nconst pedido = { nome, telefone: tel, duvida, pagina: pagina.startsWith('/') ? pagina : '' };\nfor (const k of ['utm_source', 'utm_medium', 'utm_campaign']) { const v = t(b[k], 80).replace(/[^\\w.+-]/g, ''); if (v) pedido[k] = v; }\nreturn [{ json: { passo: 'enviar', pedido } }];"
       }
     },
     {
@@ -98,7 +98,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "-- sql/125: a Maria atende? Se o banco falhar, a janela abre na reserva (o site também espera só 3 segundos).\nSELECT rx_chat_estado() AS estado;",
+        "query": "-- sql/125: a Maria atende? Se o banco falhar, a janela mostra o formulário de contato (o site espera até 5 segundos, DEC-291).\nSELECT rx_chat_estado() AS estado;",
         "options": {}
       },
       "credentials": {
@@ -188,7 +188,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "-- sql/125, 126 e 127: confere de novo, aplica o limite de 3 por WhatsApp e de 30 no total por hora (o primeiro \"ocupado\"\n-- da hora volta com avisar) e grava; com a Maria atendendo, o chat.iniciado entra\n-- na maria_saida na mesma transação. Se o banco falhar, nada foi gravado e o site mostra \"Não consegui enviar\".\nSELECT rx_chat_pedido_gravar($1::jsonb) AS gravou;",
+        "query": "-- sql/125, 126, 127 e 143 (sem a caixa, com a base legal do pedido do titular): confere de novo, aplica o limite de 3 por WhatsApp e de 30 no total por hora (o primeiro \"ocupado\"\n-- da hora volta com avisar) e grava; com a Maria atendendo, o chat.iniciado entra\n-- na maria_saida na mesma transação. Se o banco falhar, nada foi gravado e o site mostra \"Não consegui enviar\".\nSELECT rx_chat_pedido_gravar($1::jsonb) AS gravou;",
         "options": {
           "queryReplacement": "={{ [ JSON.stringify($('Conferir pedido').first().json.pedido) ] }}"
         }
@@ -213,7 +213,7 @@
         "respondWith": "json",
         "responseBody": "={{ (() => { const r = $json.gravou || {}; return JSON.stringify(r.ok === true ? { ok: true, rota: r.rota, final: r.final } : r.motivo ? { ok: false, motivo: r.motivo } : { ok: false, motivo: 'falha' }); })() }}",
         "options": {
-          "responseCode": "={{ ($json.gravou || {}).ok === true ? 200 : ['caixa', 'campos'].includes(($json.gravou || {}).motivo) ? 400 : ($json.gravou || {}).motivo === 'limite' ? 429 : 503 }}"
+          "responseCode": "={{ ($json.gravou || {}).ok === true ? 200 : ($json.gravou || {}).motivo === 'campos' ? 400 : ($json.gravou || {}).motivo === 'limite' ? 429 : 503 }}"
         }
       }
     },

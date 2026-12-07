@@ -1,0 +1,29 @@
+{
+  "_sobre": "Workflow 45 (DEC-291): a caixa saiu. A página antiga, ainda no cache do navegador, manda o aceite_whatsapp (aqui desmarcado): o servidor ignora, grava o pedido com a base legal do pedido do titular (LGPD art. 7º, V) e a frase \"Vamos continuar pelo WhatsApp.\", e o site recebe o ok.",
+  "inicio": "Webhook (chat da Maria)",
+  "itens": [
+    {
+      "body": {
+        "acao": "enviar",
+        "nome": "Pessoa Chat",
+        "telefone": "(48) 90000-0701",
+        "duvida": "Funciona com o Reservio?",
+        "aceite_whatsapp": false,
+        "pagina": "/contratar.html?t=segredo",
+        "utm_campaign": "verao"
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026"
+      }
+    }
+  ],
+  "_espera": [
+    "Gravar pedido → Responder pedido",
+    "Resposta: {\"ok\":true,\"rota\":\"equipe\",\"final\":\"0701\"}",
+    "Banco depois: [{\"aceite_whatsapp\":false,\"base_legal\":\"pedido_do_titular\",\"base_legal_texto\":\"Vamos continuar pelo WhatsApp.\"}]"
+  ],
+  "_nao_espera": [
+    "\"motivo\":\"caixa\""
+  ],
+  "_depois_sql": "SELECT aceite_whatsapp, base_legal, base_legal_texto FROM chat_pedidos"
+}

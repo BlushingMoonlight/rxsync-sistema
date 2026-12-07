@@ -171,7 +171,9 @@ flowchart LR
   endereço `#leads/h-CHAT-NNN` leva ao lead (o link do e-mail ao Jean, DEC-266). As visões Sem resposta (o mais antigo primeiro), Em
   conversa e Encerrados (`#leads`, `#leads/conversa`, `#leads/encerrados`) e o lead em `#leads/<id>` (quem, o que
   pediu, a linha do tempo com o que a Maria recebeu e as marcas, "Abrir a ficha" no cadastro e, no fim, "Encerrar o
-  lead" com o motivo). No item: "WhatsApp" e "Já respondi" (um toque, com "Desfazer"). O Hoje mostra os leads sem
+  lead" com o motivo). No alto do lead, ao lado do estado: "Aceitou o WhatsApp" quando a pessoa marcou uma caixa (no
+  cadastro, no teste ou num pedido do chat de antes) e, sem ela, "Pediu resposta" no pedido do chat sem a caixa (a
+  `base_legal` `pedido_do_titular` no detalhe, `sql/143`, DEC-291). No item: "WhatsApp" e "Já respondi" (um toque, com "Desfazer"). O Hoje mostra os leads sem
   resposta (atenção depois de 24 horas) e o número na seção; o Crescimento ficou só com os números e a medição dos
   leads (as listas saíram, Q-LD-1).
 - **Caminho no topo (iPad e computador):** começa pelo grupo do menu (Operação, Análise, Sistema). Até o pente
@@ -558,6 +560,7 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-276](../decisoes.md#dec-276) · Os Termos v11 e a Política v29 (a versão única da DEC-262, sem a retomada); a chave `termos_v11` (`sql/132`) pela `rx_central_termos_v11`
 - [DEC-286](../decisoes.md#dec-286) · Os Termos v12 (o contratar novo como ele é); a chave `termos_v12` (`sql/139`) pela `rx_central_termos_v12`; a `termos_v11` não precisa ser ligada
 - [DEC-290](../decisoes.md#dec-290) · Os Termos sem chave: saem as chaves `termos_v7` a `termos_v12` (as linhas, as funções, os gatilhos, os ramos do 04 e a parte da página); a versão nova vale sozinha, com o aviso de 30 dias automático pelo 25
+- [DEC-291](../decisoes.md#dec-291) · O lead do chat sem a caixa: "Pediu resposta" no lugar de "Aceitou o WhatsApp" (a `rx_leads_fontes` com a base legal, `sql/143`)
 - [DEC-238](../decisoes.md#dec-238) · A credencial única do Postgres nos workflows fica (risco aceito, ponto 5)
 - [DEC-257](../decisoes.md#dec-257) · A ficha mostra "desconectado pelo WhatsApp, precisa reconectar" (`central_whatsapp.motivo`, `sql/120`)
 - [DEC-264](../decisoes.md#dec-264) · Os leads (desenho aprovado, `docs/front/leads.md`): a seção Leads em Operação, na barra e no trilho; as listas saem do Crescimento; um lead por pessoa; a Maria devolve `lead.atualizado`
