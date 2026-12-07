@@ -8314,7 +8314,8 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
   - **nunca a mesma frase duas vezes:** o prompt traz a última resposta da conversa ("SUA ÚLTIMA RESPOSTA...") e pede
     para não repetir nenhuma frase dela. No código, além da pergunta repetida (DEC-282), a frase de 4 palavras ou mais
     igual (normalizada) a uma das últimas 4 mensagens que saíram nesta conversa, ou o balão igual a uma delas, conta
-    como repetição, menos quando a pessoa pediu de novo (com "?" ou "repete", "de novo", "mesmo"): sem ferramenta, pede
+    como repetição, menos quando a pessoa pede explicitamente para repetir ("repete", "de novo", "manda outra vez",
+    "qual era mesmo"; a pergunta sozinha, como "Alguém vai me responder?", não conta): sem ferramenta, pede
     outra resposta uma vez ("Pedir outra resposta", com o aviso da frase); senão, a frase sai, e, se nada sobrar, sai uma
     variação curta que ainda não saiu nesta conversa (com a equipe acionada ou o pedido com a equipe: "Anotei isso
     também. Já está com a equipe, que te responde por aqui.", depois "Certo, juntei isso ao seu pedido. A equipe te

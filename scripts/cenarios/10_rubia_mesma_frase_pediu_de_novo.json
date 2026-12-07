@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 10, Preparar a resposta (DEC-307, a revisão): a pessoa pede de novo (\"Pode repetir o horário?\") e a IA repete a frase que já saiu. Quando a pessoa pediu, a frase igual pode sair: nada de pedir outra resposta nem de calar. Dados inventados.",
+  "_sobre": "Workflow 10, Preparar a resposta (DEC-307, a revisão): a pessoa pede explicitamente para repetir (\"Pode repetir o horário?\"; a pergunta sozinha não bastaria) e a IA repete a frase que já saiu. Quando a pessoa pediu, a frase igual pode sair: nada de pedir outra resposta nem de calar. Dados inventados.",
   "inicio": "Preparar a resposta",
   "itens": [
     {

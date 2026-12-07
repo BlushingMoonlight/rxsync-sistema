@@ -14,7 +14,7 @@
           "event": "message_created",
           "message_type": "incoming",
           "id": 9303,
-          "content": "Ok, vou aguardar.",
+          "content": "Alguém vai me responder?",
           "account": {
             "id": 1
           },
@@ -62,7 +62,7 @@
     ],
     "Resolver mensagem": [
       {
-        "mensagem_final": "Ok, vou aguardar."
+        "mensagem_final": "Alguém vai me responder?"
       }
     ],
     "Conferir antes de enviar": [
@@ -84,7 +84,7 @@
             "message_type": 0,
             "private": false,
             "created_at": "@EPOCHH-0@",
-            "content": "Ok, vou aguardar."
+            "content": "Alguém vai me responder?"
           }
         ]
       }

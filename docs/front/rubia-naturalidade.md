@@ -75,7 +75,7 @@ orientação de tratamento; T-01) e a urgência, que segue o texto exato da clí
    uma de cada vez, com 2 segundos entre elas. Nunca uma palavra solta por balão, nunca um textão.
 3. **Mostrar que entendeu pelo assunto** (F4, F6; DEC-307): com as palavras da pessoa ("Entendi, é sobre a receita
    pela Memed."), nunca com uma confirmação vazia sozinha ("Entendi.", "Certo.", "Ok."). A um cumprimento, cumprimenta
-   de volta e pergunta como pode ajudar. Nunca a mesma frase duas vezes na conversa, menos quando a pessoa pede de novo;
+   de volta e pergunta como pode ajudar. Nunca a mesma frase duas vezes na conversa, menos quando a pessoa pede para repetir;
    e a frase repetida nunca vira silêncio.
 4. **Uma pergunta só, no fim, e nunca repetida** (F2, F6): nem a que acabou de ser feita, nem a que a pessoa já
    respondeu. Se a resposta não deu para entender, diz o que entendeu e pergunta de outro jeito, com as opções.
@@ -117,7 +117,7 @@ Desde a DEC-307, também:
   e, sem mais nada, pergunta como pode ajudar;
 - **a frase repetida:** a frase de 4 palavras ou mais, ou o balão, igual (normalizado) a uma das últimas 4 mensagens que
   saíram nesta conversa conta como a pergunta repetida (pede outra resposta uma vez, sem ferramenta; senão, sai), menos
-  quando a pessoa pediu de novo ("?", "repete", "de novo", "mesmo"); o que sobrar vazio vira uma variação curta que
+  quando a pessoa pede explicitamente para repetir ("repete", "de novo", "outra vez"; a pergunta sozinha não conta); o que sobrar vazio vira uma variação curta que
   ainda não saiu nesta conversa ("Anotei isso também. Já está com a equipe, que te responde por aqui.", com a equipe, e,
   gastas as variações, "Pode deixar, está anotado."; "Certo!", "Combinado.", "Feito.", com outra ferramenta); sem
   ferramenta e sem pedido com a equipe, sai a resposta original, nunca nada; o que saiu em outra conversa não conta;
