@@ -41,7 +41,7 @@ este resumo divergir delas, valem elas. As decisões, uma linha cada, estão no 
   o CP-1 (o desenho) e o CP-2 (`sql/136`: a conta pelo código no e-mail, sem senha e sem plano, um teste por WhatsApp, o
   mínimo e o `entrar_email`) saíram; o CP-4 (`sql/137`: Conta › Plano e pagamento › "Escolher o plano", o
   `assinatura_escolher_plano` do 24) saiu antes do CP-3; o CP-3 (`sql/138`, a Política v30): o contratar só cria a conta
-  e o painel abre no primeiro acesso ("Sobre a clínica" e "Conectar o WhatsApp"); o CP-5 (`sql/151`, DEC-301): quem está
+  e o painel abre no primeiro acesso ("Sobre a clínica" e "Conectar o WhatsApp"); o CP-5 (`sql/151` e `sql/152`, DEC-301): quem está
   no meio do cadastro antigo entra no primeiro acesso no passo em que parou, "Sobre a clínica" pede o responsável
   técnico (o 23 só faz o go-live da conta nova com a aprovação), o `onboarding.html` e o `conectar.html` só levam ao
   painel, o 21 libera o painel, o 20 recusa o contratar antigo e o Hoje mostra o próximo passo em contexto; faltam o

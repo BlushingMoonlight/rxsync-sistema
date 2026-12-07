@@ -1,0 +1,27 @@
+{
+  "_sobre": "Workflow 25 (DEC-301, a revisão do CP-5): a clínica em teste que paga antes do go-live (marcada \"Pago\") volta à etapa pelo onboarding_status: o cadastro antigo ainda sem o e-mail do 21 fica \"Pago\", para o 21 mandar o \"Entrar no painel\". O cenário roda ao meio-dia (SIMULAR_AGORA). (antes: psql -c \"INSERT INTO cadastro (cliente_id, email, nome_exibicao, representante_nome, status, ativo, modalidade, onboarding_status, token_onboarding, data_aceite, data_golive) VALUES ('CLI-T25PG-NOV', 'nov@clinica-t25pg.test', 'Clínica T25 Antigo', 'Ana Teste', 'Pago', 'NAO', 'teste', 'Nao enviado', '', to_char((now() AT TIME ZONE 'America/Sao_Paulo')::date - 2, 'YYYY-MM-DD'), '')\")",
+  "inicio": "Ler cadastros",
+  "itens": [
+    {}
+  ],
+  "seguir": true,
+  "simular": {
+    "Enviar e-mail do contrato": [
+      {
+        "id": "e1"
+      }
+    ],
+    "Notificar (contrato parado)": [
+      {
+        "ok": true
+      }
+    ]
+  },
+  "_espera": [
+    "Banco depois: [{\"status\":\"Pago\",\"modalidade\":\"contratado\"}]"
+  ],
+  "_depois_sql": "SELECT status, modalidade FROM cadastro WHERE cliente_id = 'CLI-T25PG-NOV'",
+  "_ambiente": {
+    "SIMULAR_AGORA": "12:00"
+  }
+}

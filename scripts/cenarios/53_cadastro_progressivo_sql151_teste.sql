@@ -101,4 +101,12 @@ SELECT pg_temp.ok((pg_temp.minimo(repeat('c5', 32), '{"resp_tecnico_nome": "Dr. 
 SELECT pg_temp.ok((SELECT status = 'Em implantação' AND aprovacao_conteudo = 'SIM' AND instancia_evolution = 'cli-t151-ni' AND token_conexao = 'T151NIconexaoabcdefghijkmn'
   AND numero_whatsapp = '41999995109' FROM cadastro WHERE cliente_id = 'CLI-T151-NI'), 'e segue "Em implantação", com a mesma conexão e o mesmo número');
 SELECT pg_temp.ok(rx_painel_primeiro('CLI-T151-NI') = 'whatsapp', 'e vai a "Conectar o WhatsApp"');
+-- O "Reenviar o onboarding" da Central (sql/152): a resposta fala do e-mail "Entrar no painel", sem link novo nem antigo.
+UPDATE central_config SET valor = 'SIM' WHERE chave = 'editar_onboarding';
+INSERT INTO cadastro (cliente_id, email, status, ativo, modalidade, onboarding_status, interna)
+VALUES ('CLI-T152-RO', 'ro@clinica-t152.test', 'Aguardando dados', 'SIM', 'teste', 'Enviado', '');
+CREATE TEMP TABLE t_ro AS SELECT rx_central_editar('reenviar_onboarding', '{"cliente_id": "CLI-T152-RO", "confirmacao": "CONFIRMAR"}', NULL, '9.9.9.9', 'teste') AS r;
+SELECT pg_temp.ok((SELECT (r->'resposta'->>'ok')::boolean AND r->'resposta'->>'mensagem' = 'Pronto. O workflow 21 manda o e-mail "Entrar no painel" em até 10 minutos.'
+  AND r->'resposta'->>'mensagem' !~ 'link' FROM t_ro), 'o "Reenviar o onboarding" diz o e-mail "Entrar no painel", sem link');
+SELECT pg_temp.ok((SELECT status = 'Em teste' AND onboarding_status = 'Nao enviado' FROM cadastro WHERE cliente_id = 'CLI-T152-RO'), 'e a clínica volta ao ponto em que o 21 manda o e-mail');
 ROLLBACK;

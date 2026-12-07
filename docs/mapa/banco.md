@@ -784,6 +784,11 @@ Cada ponto leva o rótulo dele: [anotação], [risco aceito, DEC-NNN] ou [pendê
   `rx_conta_limpar` todo dia pelo 03: o pedido do código sai 90 dias depois de criado, mesmo sem pedidos novos). Quem
   for mexer nelas parte do 138 (na `rx_conta_pedir`, do 139).
 
+### O "Reenviar o onboarding" sem o link (sql/152, DEC-301)
+
+- Refeita: a `rx_central_editar` (a partir do 110): só a mensagem do `reenviar_onboarding`, que fala do e-mail "Entrar
+  no painel" do 21. Quem for mexer nela parte do 152.
+
 ### O resto em contexto e o fim do cadastro antigo (sql/151, DEC-301)
 
 - Nova: a `rx_painel_primeiro_extra` (o `primeiro_voltar`, se o "Sobre a clínica" pode gravar de novo, e o
@@ -913,7 +918,7 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-279](../decisoes.md#dec-279) · `sql/135`: a coluna `ocorrencia` da `maria_saida`, os gatilhos e as funções dos avisos das clínicas à Maria, desligados
 - [DEC-282](../decisoes.md#dec-282) · A `rx_retomada_reservar` fica sem uso: a retomada saiu do workflow 10 (a função saiu no `sql/141`, DEC-289)
 - [DEC-283](../decisoes.md#dec-283) · `sql/137`: a `rx_conta_pagar`, a `rx_cpf_cnpj_ok`, a `rx_dia_texto` e o `assinatura_escolher_plano` na lista do dono (o pagar do cadastro progressivo)
-- [DEC-301](../decisoes.md#dec-301) · `sql/151`: a `rx_painel_primeiro` e a `rx_painel_primeiro_extra` (o cadastro antigo no primeiro acesso), a `rx_conta_minimo` com o responsável técnico e a chave do painel a quem está no meio
+- [DEC-301](../decisoes.md#dec-301) · `sql/151` e `sql/152`: a `rx_painel_primeiro` e a `rx_painel_primeiro_extra` (o cadastro antigo no primeiro acesso), a `rx_conta_minimo` com o responsável técnico e a chave do painel a quem está no meio
 - [DEC-285](../decisoes.md#dec-285) · `sql/138`: a `rx_politica_vigente`, a `rx_painel_primeiro`, a `rx_conta_pedir` com a Política v30 e o `primeiro_acesso` no `termos_estado` e a `rx_conta_limpar` na limpeza de todo dia (o contratar e o primeiro acesso)
 - [DEC-317](../decisoes.md#dec-317) · A pausa a pedido no `cadastro` (`pausa_pedido_em`, `sql/165`): a clínica retoma pelo painel a pausa que a Central fez a pedido dela; a regra única na `rx_painel_pode_retomar`
 - [DEC-309](../decisoes.md#dec-309) · `sql/156`: o consumo do cache de prompt da OpenAI na `central_ia_pedidos` (e no `central_registro.detalhe` da pergunta) e no `mini_teste`, só números

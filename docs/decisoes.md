@@ -8378,13 +8378,22 @@ pergunta repetida; a retomada sai do 10**
     (uma aba aberta de antes) com "A página de contratar mudou. Recarregue a página para criar a conta.", sem gravar nada,
     e o caminho antigo inteiro sai dele (23 nós, com o "Notificar (cadastro)" e o "Notificar (e-mail do cadastro)"); o
     item "Reenviar o link de conexão" sai do menu da Central (o painel conecta). O 22 fica: uma aba antiga do
-    formulário ainda aberta salva sem perder nada;
+    formulário ainda aberta salva sem perder nada, e o e-mail dele leva direto a `/painel/#codigo` (sem o `conectar.html`);
+  - **o "Reenviar o onboarding" da Central** manda de novo o e-mail "Entrar no painel" (a mensagem do `sql/152` e a
+    confirmação da tela não falam mais de link novo nem antigo);
   - **o 21 libera o painel:** o e-mail diz "Entrar no painel", com os 2 passos ("Sobre a clínica", com a aprovação do
     responsável técnico, e "Conectar o WhatsApp"); o aviso "Notificar (link de onboarding)" muda o texto para "📨 Painel
     liberado";
   - **o e-mail do go-live (o 23):** a conta em teste sem plano escolhe o plano em Conta › Plano e pagamento › "Escolher o
     plano" (o link de pagamento chega por e-mail depois); a entrada no painel é "Entrar só com um código no e-mail", sem
-    "Criar senha";
+    "Criar senha". O go-live pelo caminho do link (o "Conectou" → "Preparar (link)") tem a mesma trava do ciclo de 5
+    minutos: a conta nova só vai ao ar com a aprovação do responsável técnico;
+  - **o 25 (o controle do teste grátis):** os e-mails do contrato parado e do lembrete do dia do cadastro dizem "Entrar
+    no painel" (`/painel/#codigo`, com o código no e-mail), sem o formulário nem o link que saíram. A clínica em teste
+    marcada "Pago" antes do go-live volta à etapa pelo `onboarding_status`: "Concluido" vai a "Em implantação";
+    "Minimo" (a conta nova que pagou antes do "Sobre a clínica") vai a "Aguardando dados", que o painel abre em "Sobre a
+    clínica" (o 21 não manda nada a ela, e "Pago" ficaria preso); o cadastro antigo com o link do 21 vai a "Aguardando
+    dados"; sem nada disso, fica "Pago", para o 21 mandar o "Entrar no painel";
   - **o resto em contexto (o D5):** os "Primeiros passos" do Hoje ganham uma linha "Próximo passo", com o primeiro
     assunto que falta, na ordem da seção 3 do plano: atendimentos e valores, convênios, quem atende, regras de
     agendamento, perguntas frequentes, jeito de falar, contatos de urgência e, só para o dono, o sistema que vocês usam.
@@ -8399,10 +8408,13 @@ pergunta repetida; a retomada sai do 10**
 - **Questões abertas:** a cláusula 9.2 dos Termos diz "formulário de coleta de informações operacionais"; "Sobre a
   clínica" cumpre isso, mas a próxima versão dos Termos (a v13, da indicação) pode citar o painel pelo nome. Sugestão:
   entra na v13, sem e-mail próprio.
-- **Situação:** vigente. Responde à Q-CP2-3. O código: o `sql/151`, os workflows 20, 21 e 23; no `rxsync`, o
+- **Situação:** vigente. Responde à Q-CP2-3. O código: o `sql/151` e o `sql/152` (o "Reenviar o onboarding"), os
+  workflows 20, 21, 22, 23 e 25; no `rxsync`, o
   `painel/primeiro.js`, o Hoje e a entrada do painel, as duas páginas antigas e o menu da Central. Os testes: o
   `53_cadastro_progressivo_sql151_teste.sql` e os cenários `20_contratar_antigo_recusado.json`,
-  `23_golive_espera_aprovacao_rt.json` e `29_conta_minimo.json`; no `rxsync`, o `onboarding_csp.mjs` e o
+  `22_token_seguro.json`, `23_golive_espera_aprovacao_rt.json`, `23_golive_link_espera_aprovacao_rt.json`,
+  `23_golive_link_com_aprovacao_rt.json`, `25_pago_volta_minimo.json`, `25_pago_volta_concluido.json`,
+  `25_pago_volta_antigo.json`, `25_jornada_conectar_dia0.json` e `29_conta_minimo.json`; no `rxsync`, o `onboarding_csp.mjs` e o
   `painel_primeiro_acesso.mjs`.
 - **Código antigo:** —
 - **Origem:** o pedido do Jean de 07/12/2026 (o CP-5, o CP-6 e o CP-7).

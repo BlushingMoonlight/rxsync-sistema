@@ -227,7 +227,7 @@ manda a página para a tela de entrada; `desligada: true` + `chave` dizem que a 
 | `chaves_api` | sim | — | `dados.chaves` (com uso de 7 dias), `dados.chaves_desconhecidas_7d` |
 | `agregados` | sim | — | `dados.clinicas` (contagens e médias por clínica) |
 | `editar_limites` | sim | `cliente_id`, `campos` (`franquia_mensagens`, `limitar_franquia`, `dono_limite_dia`, `relac_limite_dia`, `limite_info_extra`, `envio_limite_dia`); nível 1, ou 2 com "limitar" = SIM | `antes`, `depois`, `registro_id`, `pode_desfazer` |
-| `reenviar_onboarding` | sim | `cliente_id`, `confirmacao` | `antes`, `depois` (o 21 manda o link novo em até 10 minutos) |
+| `reenviar_onboarding` | sim | `cliente_id`, `confirmacao` | `antes`, `depois` (o 21 manda de novo o e-mail "Entrar no painel" em até 10 minutos; `sql/152`, DEC-301) |
 | `chave_api_criar` | sim | `cliente_id`, `nome`, `confirmacao` | `chave` (mostrada uma vez só), `prefixo` |
 | `chave_api_revogar` | sim | `id`, `confirmacao` | `revogadas` |
 | `aviso_destino_definir` | sim | `cliente_id`, `url`, `confirmacao` | `segredo` (uma vez só), `antes`, `depois` |
