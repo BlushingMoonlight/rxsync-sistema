@@ -21,7 +21,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-294**; a DEC-288 é do PR que tira o Chatwoot do site),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-295**; a DEC-288 é do PR que tira o Chatwoot do site),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -329,6 +329,7 @@ correspondente.
 | [DEC-291](#dec-291) | O chat do site sem a caixa (`sql/143`: a base legal do pedido do titular, "Pediu resposta" na Central) e ligado do lado da RXSync só depois de a Maria ler a base (`sql/144`: o `chat.iniciado` na `maria_eventos`), sem o nome da Maria na janela ("RXSync" e "Atendimento automatizado"), sem o atalho para o chat da equipe e, fora do ar, o formulário de contato; a Política v31 | vigente | — |
 | [DEC-292](#dec-292) | O chat do site sem texto fixo que elogia ou adivinha a mensagem: "Recebi. Para onde eu mando a resposta?" no lugar de "Boa pergunta…", sem o "Claro." no pedido de uma pessoa e o aviso do limite sem "dúvidas" nem a promessa "Respondemos todas" | vigente | — |
 | [DEC-293](#dec-293) | O chat do site só cai com a fila parada de verdade (entre os `chat.iniciado` pendentes das últimas 2 horas, 2 ou mais há mais de 10 minutos ou 1 há mais de 30, `sql/145`) e a queda avisa em Alertas uma vez por hora, pelo 44, sem dado pessoal | vigente | — |
+| [DEC-294](#dec-294) | O aviso do chat do site fora do ar (DEC-293) com o tipo próprio `chat_fora` em Central › Avisos, pelo 02 | vigente | — |
 | [DEC-099](#dec-099) | Link de pagamento para a consulta marcada pela equipe, só quando ela pede | vigente | — |
 
 ## Códigos antigos
@@ -8233,3 +8234,21 @@ pergunta repetida; a retomada sai do 10**
 - **Mapa:** [`site.md`](mapa/site.md), [`banco.md`](mapa/banco.md), [`sistema.md`](mapa/sistema.md),
   [`funcionalidades.md`](mapa/funcionalidades.md); o desenho em [`docs/front/chat-maria.md`](front/chat-maria.md)
   (seção 9).
+
+### DEC-294
+**O aviso "o chat caiu" com o tipo próprio na Central**
+- **Data:** 07/12/2026.
+- **Contexto:** o aviso do chat do site fora do ar pela fila parada (DEC-293, o 44) chegava a Alertas como o tipo
+  `outro` ("Outro aviso" na Central), porque o 02 não o reconhecia (a sugestão do revisor do PR da DEC-293).
+- **Decisão:** o "Resumir aviso (central)" do 02 reconhece o começo "O chat do site está fora do ar" como o tipo
+  `chat_fora`, e a Central o mostra como "Chat do site fora do ar" (o `central/fonte/04_hoje.js` do `rxsync`), como o
+  `chat_teto` da DEC-269.
+- **Por quê:** o Jean vê de relance, na lista de Avisos, que é o chat que caiu, sem abrir o aviso.
+- **Descartado:** —
+- **Questões abertas:** nenhuma.
+- **Situação:** vigente. O código: o 02 (a lista dos tipos) e a Central do `rxsync` (o nome do tipo e o teste
+  `central_avisos_app.mjs`); o cenário `02_tipo_chat_fora.json`. A ordem do Merge foi o `rxsync` primeiro (a Central sem o
+  nome mostraria o tipo cru, "chat_fora"), depois o `rxsync-sistema`.
+- **Código antigo:** —
+- **Origem:** o pedido do Jean de 07/12/2026, trazido pelo orquestrador.
+- **Mapa:** [`central.md`](mapa/central.md), [`sistema.md`](mapa/sistema.md), [`site.md`](mapa/site.md).
