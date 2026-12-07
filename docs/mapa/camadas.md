@@ -34,13 +34,14 @@ outras camadas mostraram que não tem uso.
 ## 1. n8n
 
 **27 workflows, 1009 nós** (contados em 01/12/2026), todos ligados, todos com o tratamento de erro apontando para o 01 (menos o próprio 01).
-Credenciais (pelo nome, como estão nos nós): `Postgres RXSync` (233 nós), `Evolution API` (110; era também a senha do
-`/notificar`: desde a DEC-296, só nos que chamam a Evolution, 05, 10, 12, 13, 23, 25 e 31), `Chatwoot - Bot Assistente RXSync` (35), `Resend` (27), `Asaas Sandbox` (25), `OpenAI account` (10),
+Credenciais (pelo nome, como estão nos nós): `Postgres RXSync` (233 nós), `Evolution API` (36 nós em 9 workflows, contados
+em 07/12/2026; era também a senha do `/notificar`: desde a DEC-296, nos que chamam a Evolution, 05, 10, 12, 13, 23, 25
+e 31, e, na troca, no "Receber aviso" do 02 e nos 2 "Notificar" do 00, que ainda usam o webhook antigo), `Chatwoot - Bot Assistente RXSync` (35), `Resend` (27), `Asaas Sandbox` (25), `OpenAI account` (10),
 `Chatwoot - Admin` (9) e `Asaas webhook` (1). A `SerpAPI account` só a prospecção usava (o Jean a apaga, DEC-224).
 
 | Nº | Nome | Nós | Gatilhos (webhook e horário) | Credenciais | Pacote | Cenários |
 | --- | --- | --- | --- | --- | --- | --- |
-| 00 | Sistema - Aplicar SQL (GitHub) | 19 | /aplicar-sql | Postgres RXSync | P17 | 9 |
+| 00 | Sistema - Aplicar SQL (GitHub) | 19 | /aplicar-sql | Postgres RXSync, Evolution API | P17 | 9 |
 | 01 | Sistema - Alerta de erro | 7 | falha de qualquer workflow | Postgres RXSync, Resend | P17 | 5 |
 | 02 | Sistema - Avisos | 16 | chamado por outro workflow (DEC-296); /notificar (só durante a troca); /notificar-github; a cada 1 h | Evolution API, Postgres RXSync, Resend | P17 | 11 |
 | 03 | Sistema - Limpeza de dados | 20 | cron 13 3 * * * | Postgres RXSync | P19 | 11 |

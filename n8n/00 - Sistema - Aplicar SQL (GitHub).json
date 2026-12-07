@@ -228,66 +228,39 @@
     {
       "id": "cc43345f-cc63-4372-94d2-86322da4f056",
       "name": "Notificar (pedido recusado)",
-      "type": "n8n-nodes-base.executeWorkflow",
-      "typeVersion": 1.2,
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
       "onError": "continueRegularOutput",
       "position": [
         1200,
         260
       ],
       "parameters": {
-        "source": "database",
-        "workflowId": {
-          "__rl": true,
-          "mode": "id",
-          "value": "h3mha5Vz9UKKlWZM",
-          "cachedResultName": "02 - Sistema - Avisos"
-        },
-        "workflowInputs": {
-          "mappingMode": "defineBelow",
-          "value": {
-            "categoria": "alertas",
-            "texto": "={{ $json.texto }}"
-          },
-          "matchingColumns": [],
-          "schema": [
+        "method": "POST",
+        "url": "https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io/webhook/notificar",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
             {
-              "id": "categoria",
-              "displayName": "categoria",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "canBeUsedToMatch": true,
-              "type": "string",
-              "removed": false
+              "name": "categoria",
+              "value": "alertas"
             },
             {
-              "id": "texto",
-              "displayName": "texto",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "canBeUsedToMatch": true,
-              "type": "string",
-              "removed": false
-            },
-            {
-              "id": "cliente_id",
-              "displayName": "cliente_id",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "canBeUsedToMatch": true,
-              "type": "string",
-              "removed": true
+              "name": "texto",
+              "value": "={{ $json.texto }}"
             }
-          ],
-          "attemptToConvertTypes": false,
-          "convertFieldsToString": true
+          ]
         },
-        "mode": "each",
         "options": {
-          "waitForSubWorkflow": false
+          "timeout": 15000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "7RJK1QI2PSCAwlSg",
+          "name": "Evolution API"
         }
       }
     },
@@ -401,66 +374,39 @@
     {
       "id": "20d0a576-53cb-4bb6-b705-e28cb0839874",
       "name": "Notificar (Web Crypto indisponível)",
-      "type": "n8n-nodes-base.executeWorkflow",
-      "typeVersion": 1.2,
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
       "onError": "continueRegularOutput",
       "position": [
         1680,
         -300
       ],
       "parameters": {
-        "source": "database",
-        "workflowId": {
-          "__rl": true,
-          "mode": "id",
-          "value": "h3mha5Vz9UKKlWZM",
-          "cachedResultName": "02 - Sistema - Avisos"
-        },
-        "workflowInputs": {
-          "mappingMode": "defineBelow",
-          "value": {
-            "categoria": "alertas",
-            "texto": "⚠️ Aplicar SQL (workflow 00): prova do GitHub não conferida: falta o crypto no n8n (a variável NODE_FUNCTION_ALLOW_BUILTIN=crypto no serviço do n8n, DEC-228). Os SQL estão entrando só com o DEPLOY_TOKEN. Este aviso sai uma vez por dia."
-          },
-          "matchingColumns": [],
-          "schema": [
+        "method": "POST",
+        "url": "https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io/webhook/notificar",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
             {
-              "id": "categoria",
-              "displayName": "categoria",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "canBeUsedToMatch": true,
-              "type": "string",
-              "removed": false
+              "name": "categoria",
+              "value": "alertas"
             },
             {
-              "id": "texto",
-              "displayName": "texto",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "canBeUsedToMatch": true,
-              "type": "string",
-              "removed": false
-            },
-            {
-              "id": "cliente_id",
-              "displayName": "cliente_id",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "canBeUsedToMatch": true,
-              "type": "string",
-              "removed": true
+              "name": "texto",
+              "value": "⚠️ Aplicar SQL (workflow 00): prova do GitHub não conferida: falta o crypto no n8n (a variável NODE_FUNCTION_ALLOW_BUILTIN=crypto no serviço do n8n, DEC-228). Os SQL estão entrando só com o DEPLOY_TOKEN. Este aviso sai uma vez por dia."
             }
-          ],
-          "attemptToConvertTypes": false,
-          "convertFieldsToString": true
+          ]
         },
-        "mode": "each",
         "options": {
-          "waitForSubWorkflow": false
+          "timeout": 15000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "7RJK1QI2PSCAwlSg",
+          "name": "Evolution API"
         }
       }
     },

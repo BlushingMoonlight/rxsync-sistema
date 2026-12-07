@@ -450,8 +450,16 @@ for (const f of fs.existsSync('n8n') ? fs.readdirSync('n8n').filter(x => x.endsW
   // Avisos internos sem senha (DEC-296, #94): todo "Notificar (assunto)" de aviso interno chama o 02 por dentro do n8n (nó "Executar
   // workflow", pelo id do 02, um aviso por item, sem esperar e com "continuar se falhar"), nunca pelo /webhook/notificar;
   // só eles chamam o 02. A credencial "Evolution API" (a chave geral da Evolution) fica só em quem chama a Evolution.
+  // A exceção da troca: o 00 é publicado no passo --infra, antes do 02 com o gatilho novo; por isso, neste primeiro PR, os
+  // "Notificar" dele seguem no /webhook/notificar com a credencial, e só passam ao "Executar workflow" no PR seguinte,
+  // quando o 02 com o gatilho já está no ar (DEC-296).
+  const notificarPeloWebhook = w.name.slice(0, 2) === '00';
+  const ehNotificarAntigo = n => notificarPeloWebhook && /^Notificar \(/.test(n.name) && /\.httpRequest$/.test(n.type)
+    && /^https:\/\/rxsync-n8nwithpostgres-[a-z0-9-]+\.sslip\.io\/webhook\/notificar$/.test(String(n.parameters?.url || ''))
+    && n.onError === 'continueRegularOutput';
   for (const n of w.nodes) {
     const ehChamada02 = /\.executeWorkflow$/.test(n.type) && n.parameters?.workflowId?.value === ID_02;
+    if (ehNotificarAntigo(n)) continue;
     // Os "Notificar (e-mail ...)" que mandam e-mail pelo Resend (20, 40, 41, 45) não são aviso interno.
     if (/^Notificar \(/.test(n.name) && !n.disabled && n.parameters?.url !== 'https://api.resend.com/emails') {
       const p = n.parameters || {};
@@ -658,6 +666,31 @@ for (const { f, w } of lidos) {
 }
 // #225 (DEC-184, DEC-225): todo aviso interno vai à central de avisos pelo 02. Nenhum workflow tem nó de mensageiro
 // (chat ou bot de outro serviço).
+// O 02 recebe os avisos internos só pelo gatilho "Aviso de outro workflow" (DEC-296): campos fechados (categoria, texto e
+// cliente_id, sem "passar tudo", que traria o item inteiro de quem chama, com token e dado de paciente), ligado só ao
+// "Conferir aviso", e só os workflows que têm um "Notificar (assunto)" podem chamar o 02 (a lista no lugar da antiga senha).
+{
+  const a02 = lidos.find(x => x.w.id === ID_02);
+  if (!a02) erro('n8n/02: o workflow 02 (avisos) sumiu');
+  else {
+    const { f, w } = a02;
+    const gat = w.nodes.filter(n => /\.executeWorkflowTrigger$/.test(n.type));
+    const g = gat[0];
+    const campos = (g?.parameters?.workflowInputs?.values || []).map(v => v.name);
+    const destinos = g ? ((w.connections[g.name] || {}).main || []).flat().filter(Boolean).map(c => c.node) : [];
+    if (gat.length !== 1 || g.name !== 'Aviso de outro workflow' || g.disabled
+        || !['workflowInputs', undefined].includes(g.parameters?.inputSource)
+        || campos.join('|') !== 'categoria|texto|cliente_id' || destinos.join('|') !== 'Conferir aviso')
+      erro(`${f}: o 02 recebe os avisos só pelo gatilho "Aviso de outro workflow", com os campos categoria, texto e cliente_id (nunca "passar tudo") e ligado só ao "Conferir aviso" (DEC-296)`);
+    // Na troca, o 00 ainda avisa pelo webhook antigo, mas já fica na lista: no PR seguinte ele é publicado (passo --infra)
+    // antes do 02, e o 02 no ar precisa aceitá-lo desde já.
+    const id00 = lidos.find(x => x.w.name.slice(0, 2) === '00')?.w.id;
+    const chamam = [...new Set([...lidos.filter(x => x.w.nodes.some(n => /\.executeWorkflow$/.test(n.type) && n.parameters?.workflowId?.value === ID_02)).map(x => x.w.id), ...(id00 ? [id00] : [])])].sort();
+    const lista = String(w.settings?.callerPolicy === 'workflowsFromAList' ? (w.settings?.callerIds || '') : '').split(',').map(x => x.trim()).filter(Boolean).sort();
+    if (w.settings?.callerPolicy !== 'workflowsFromAList' || lista.join() !== chamam.join())
+      erro(`${f}: o 02 só aceita ser chamado pelos workflows que têm um "Notificar (assunto)", mais o 00 na troca (callerPolicy "workflowsFromAList", callerIds com ${chamam.length} ids: ${chamam.join(',')}; DEC-296)`);
+  }
+}
 for (const { f, w } of lidos) for (const n of w.nodes) if (/\.(\w*gram|slack|discord|mattermost|matrix|whatsApp)\w*$/i.test(n.type)) erro(`${f}: nó de mensageiro ("${n.name}"); desde a DEC-184, os avisos internos vão à central de avisos (02)`);
 // #66 (sql/062): o endereço do Asaas da RXSync vem do banco (rx_asaas_api, pela central_config.asaas_ambiente). Nos workflows
 // 24, 25, 30 e 31, todo nó Code que escreve o endereço do Asaas lê o _asaas_api; sem ele, só o sandbox (nunca a produção

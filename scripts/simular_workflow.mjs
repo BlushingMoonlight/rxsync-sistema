@@ -274,7 +274,9 @@ async function rodarNo(n, entrada) {
   if (simulada && tipo === 'httpRequest') registrarHttp(n, lista, inp);
   if (tipo === 'executeWorkflow') registrarSub(n, lista, inp);
   if (simulada && ['httpRequest', 'executeWorkflow'].includes(tipo)) return { porSaida: [comoItens(simulada).slice(0, Math.max(lista.length, 1))], vezes: lista.length, simulado: true };
-  // Sem esperar o sub-workflow, o n8n devolve os próprios itens que entraram no nó.
+  // Sem esperar o sub-workflow, o n8n devolve os próprios itens que entraram no nó. Aqui eles saem iguais; no n8n de
+  // verdade, saem com os campos do "workflowInputs" (categoria e texto) por cima e sem os marcados como "removed" no
+  // schema. Nenhum nó depois de um "Notificar" lê esses campos, então a diferença não muda o cenário.
   if (tipo === 'executeWorkflow' && ((n.parameters || {}).options || {}).waitForSubWorkflow === false) return { porSaida: [lista], vezes: lista.length, simulado: true };
   if (tipo === 'executeWorkflow') return { porSaida: [lista.map(() => ({ json: { simulado: 'subworkflow' } }))], vezes: lista.length, simulado: true };
   // Ferramenta da IA em HTTP (httpRequestTool, como o acionar_equipe e as *_reservio do 10): como um nó HTTP, com o $fromAI de "ia".

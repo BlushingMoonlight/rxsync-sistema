@@ -538,6 +538,8 @@
     "binaryMode": "separate",
     "errorWorkflow": "lOXNywTs0XXrWmuu",
     "saveDataSuccessExecution": "none",
-    "availableInMCP": true
+    "availableInMCP": true,
+    "callerPolicy": "workflowsFromAList",
+    "callerIds": "7yiIAo0VeDwi0YKZ,lOXNywTs0XXrWmuu,pubF4BPB0YOKTO9O,FBKYcDZhT3BEROjR,HMbRgvxT6Ej7fgMt,lx2EGsoY1G0yP91i,E8eqfRbvvWH5c4Cb,4wouwhZq0Yxp3Zkr,Em0HKmFVrJyvogPZ,nzHXgz3qLs7oKgV4,pQ3kqS4pCo4jZkRv,xr4Qf6NZk5cg33TI,BgN1B7MALKygp6tn,QvEtvbLJpyX29Asj,StNMIaFCMLq9KHJM,eqPdMwnFUPvwpkcm,ZYqEU6ixwYwncGnU,gObaYpEIKlVhSlVN,veCCSllVe0DOZuNg,uJqOEwd5Xw7aeMVv,jNDrui3wkYexHmnv,9n2DQYA6MQc5ZTLA,TLSo52Co5RbwJDRG,oxm0Yt9WQ4YtIEJM,4n6iaWwtiqAC8MbA"
   }
 }
