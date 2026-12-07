@@ -704,39 +704,66 @@
     {
       "id": "3512dd92-69ef-46ac-a9f9-58fa1b04e571",
       "name": "Notificar (pago em dobro)",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
       "onError": "continueRegularOutput",
       "position": [
         2016,
         992
       ],
       "parameters": {
-        "method": "POST",
-        "url": "https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io/webhook/notificar",
-        "authentication": "genericCredentialType",
-        "genericAuthType": "httpHeaderAuth",
-        "sendBody": true,
-        "bodyParameters": {
-          "parameters": [
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "h3mha5Vz9UKKlWZM",
+          "cachedResultName": "02 - Sistema - Avisos"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "categoria": "financeiro",
+            "texto": "=⚠️ Consulta paga duas vezes pelo Asaas da clínica (F-07, DEC-120)\n\nClínica: {{ $('Voltar para quem pediu').first().json.cliente_id || '?' }}\nO segundo pagamento ficou como \"duplicado\" e não muda a consulta. Avise a clínica para devolver ao paciente pelo Asaas dela."
+          },
+          "matchingColumns": [],
+          "schema": [
             {
-              "name": "categoria",
-              "value": "financeiro"
+              "id": "categoria",
+              "displayName": "categoria",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
             },
             {
-              "name": "texto",
-              "value": "=⚠️ Consulta paga duas vezes pelo Asaas da clínica (F-07, DEC-120)\n\nClínica: {{ $('Voltar para quem pediu').first().json.cliente_id || '?' }}\nO segundo pagamento ficou como \"duplicado\" e não muda a consulta. Avise a clínica para devolver ao paciente pelo Asaas dela."
+              "id": "texto",
+              "displayName": "texto",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "cliente_id",
+              "displayName": "cliente_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": true
             }
-          ]
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
         },
+        "mode": "each",
         "options": {
-          "timeout": 15000
-        }
-      },
-      "credentials": {
-        "httpHeaderAuth": {
-          "id": "7RJK1QI2PSCAwlSg",
-          "name": "Evolution API"
+          "waitForSubWorkflow": false
         }
       }
     }

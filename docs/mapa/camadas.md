@@ -34,40 +34,40 @@ outras camadas mostraram que não tem uso.
 ## 1. n8n
 
 **27 workflows, 1009 nós** (contados em 01/12/2026), todos ligados, todos com o tratamento de erro apontando para o 01 (menos o próprio 01).
-Credenciais (pelo nome, como estão nos nós): `Postgres RXSync` (233 nós), `Evolution API` (110; é também a senha do
-`/notificar`), `Chatwoot - Bot Assistente RXSync` (35), `Resend` (27), `Asaas Sandbox` (25), `OpenAI account` (10),
+Credenciais (pelo nome, como estão nos nós): `Postgres RXSync` (233 nós), `Evolution API` (110; era também a senha do
+`/notificar`: desde a DEC-296, só nos que chamam a Evolution, 05, 10, 12, 13, 23, 25 e 31), `Chatwoot - Bot Assistente RXSync` (35), `Resend` (27), `Asaas Sandbox` (25), `OpenAI account` (10),
 `Chatwoot - Admin` (9) e `Asaas webhook` (1). A `SerpAPI account` só a prospecção usava (o Jean a apaga, DEC-224).
 
 | Nº | Nome | Nós | Gatilhos (webhook e horário) | Credenciais | Pacote | Cenários |
 | --- | --- | --- | --- | --- | --- | --- |
-| 00 | Sistema - Aplicar SQL (GitHub) | 19 | /aplicar-sql | Postgres RXSync, Evolution API | P17 | 9 |
-| 01 | Sistema - Alerta de erro | 7 | falha de qualquer workflow | Postgres RXSync, Resend, Evolution API | P17 | 5 |
-| 02 | Sistema - Avisos | 16 | /notificar; /notificar-github; a cada 1 h | Evolution API, Postgres RXSync, Resend | P17 | 11 |
-| 03 | Sistema - Limpeza de dados | 20 | cron 13 3 * * * | Postgres RXSync, Evolution API | P19 | 11 |
-| 04 | Sistema - Central do administrador | 24 | /central | Postgres RXSync, Resend, Evolution API | P13 | 103 |
+| 00 | Sistema - Aplicar SQL (GitHub) | 19 | /aplicar-sql | Postgres RXSync | P17 | 9 |
+| 01 | Sistema - Alerta de erro | 7 | falha de qualquer workflow | Postgres RXSync, Resend | P17 | 5 |
+| 02 | Sistema - Avisos | 16 | chamado por outro workflow (DEC-296); /notificar (só durante a troca); /notificar-github; a cada 1 h | Evolution API, Postgres RXSync, Resend | P17 | 11 |
+| 03 | Sistema - Limpeza de dados | 20 | cron 13 3 * * * | Postgres RXSync | P19 | 11 |
+| 04 | Sistema - Central do administrador | 24 | /central | Postgres RXSync, Resend | P13 | 103 |
 | 05 | Sistema - Coleta da central | 15 | cron 50 23 * * *; a cada 10 min; /central-github | Postgres RXSync, Evolution API | P13 | 2 |
 | 06 | Sistema - Assistente da Central | 28 | chamado por outro workflow | Postgres RXSync, OpenAI account | P13 | 14 |
 | 10 | Atendimento - IA de atendimento | 132 | /chatwoot; /acionar-equipe; /avaliacao | Chatwoot - Bot Assistente RXSync, Postgres RXSync, OpenAI account, Evolution API | P03 | 71 |
-| 11 | Atendimento - Lembretes e fila de espera | 36 | a cada 10 min | Postgres RXSync, Chatwoot - Bot Assistente RXSync, Evolution API | P07 | 4 |
+| 11 | Atendimento - Lembretes e fila de espera | 36 | a cada 10 min | Postgres RXSync, Chatwoot - Bot Assistente RXSync | P07 | 4 |
 | 12 | Atendimento - Integração de agenda | 33 | /integracao-agenda; a cada 2 min; /agenda-reservio; chamado por outro workflow | Postgres RXSync, Evolution API | P05 | 60 |
 | 13 | Atendimento - Assistente do dono | 75 | /assistente-dono; a cada 15 min; chamado por outro workflow | Postgres RXSync, OpenAI account, Chatwoot - Bot Assistente RXSync, Evolution API | P10 | 54 |
 | 14 | Atendimento - Relacionamento | 23 | a cada 10 min | Postgres RXSync, Chatwoot - Bot Assistente RXSync | P07 | 3 |
-| 20 | Clientes - Cadastro | 21 | /cadastro | Postgres RXSync, Resend, Evolution API | P01 | 13 |
-| 21 | Clientes - Liberar onboarding | 9 | a cada 10 min | Postgres RXSync, Evolution API, Resend | P02 | 1 |
-| 22 | Clientes - Receber onboarding | 24 | /onboarding | Postgres RXSync, Evolution API, Resend | P02 | 6 |
+| 20 | Clientes - Cadastro | 21 | /cadastro | Postgres RXSync, Resend | P01 | 13 |
+| 21 | Clientes - Liberar onboarding | 9 | a cada 10 min | Postgres RXSync, Resend | P02 | 1 |
+| 22 | Clientes - Receber onboarding | 24 | /onboarding | Postgres RXSync, Resend | P02 | 6 |
 | 23 | Clientes - Conexão e go-live | 71 | /conectar; a cada 1 min; a cada 10 min; ? | Postgres RXSync, Evolution API, Chatwoot - Admin, Resend | P02 | 18 |
-| 24 | Clientes - Painel do cliente | 87 | /autoedicao | Postgres RXSync, Resend, Evolution API, Chatwoot - Bot Assistente RXSync, Asaas Sandbox | P09 | 126 |
+| 24 | Clientes - Painel do cliente | 87 | /autoedicao | Postgres RXSync, Resend, Chatwoot - Bot Assistente RXSync, Asaas Sandbox | P09 | 126 |
 | 25 | Clientes - Controle do teste grátis | 58 | a cada 1 h | Postgres RXSync, Resend, Evolution API, Chatwoot - Admin, Asaas Sandbox | P12 | 19 |
 | 26 | Clientes - API para extensões | 17 | /api | Postgres RXSync | P16 | 5 |
-| 27 | Clientes - Avisos de eventos | 12 | a cada 1 min; /avisos-teste | Postgres RXSync, Evolution API | P16 | 2 |
+| 27 | Clientes - Avisos de eventos | 12 | a cada 1 min; /avisos-teste | Postgres RXSync | P16 | 2 |
 | 28 | Clientes - Envio de mensagens | 18 | a cada 1 min | Postgres RXSync, Chatwoot - Bot Assistente RXSync, Chatwoot - Admin | P16 | 2 |
-| 29 | Clientes - Entrada do painel | 15 | /painel-entrada | Postgres RXSync, Resend, Evolution API | P09 | 65 |
-| 30 | Financeiro - Cobrança Asaas | 71 | a cada 15 min; /cobrar-agora; /link-pagamento; /asaas | Postgres RXSync, Asaas Sandbox, Resend, Evolution API, Asaas webhook | P11 | 21 |
+| 29 | Clientes - Entrada do painel | 15 | /painel-entrada | Postgres RXSync, Resend | P09 | 65 |
+| 30 | Financeiro - Cobrança Asaas | 71 | a cada 15 min; /cobrar-agora; /link-pagamento; /asaas | Postgres RXSync, Asaas Sandbox, Resend, Asaas webhook | P11 | 21 |
 | 31 | Financeiro - Gestão de assinantes | 89 | cron 10 8 * * *; a cada 15 min | Postgres RXSync, Asaas Sandbox, Resend, Evolution API, Chatwoot - Admin | P11 | 26 |
-| 32 | Financeiro - Pagamento das consultas | 33 | /pagamento-clinica; chamado por outro workflow; /asaas-clinica; a cada 15 min | Postgres RXSync, Evolution API | P08 | 25 |
-| 40 | Site - Mini teste | 31 | /mini-teste-iniciar; /mini-teste-mensagem | Postgres RXSync, Evolution API, OpenAI account | P01 | 4 |
-| 41 | Site - E-mail e formulário | 22 | /email-recebido; /formulario-site | Resend, Evolution API, Postgres RXSync | P01 | 11 |
-| 44 | Site - Avisar a Maria | 7 | a cada 1 min | Postgres RXSync, Evolution API | P01 | 3 |
+| 32 | Financeiro - Pagamento das consultas | 33 | /pagamento-clinica; chamado por outro workflow; /asaas-clinica; a cada 15 min | Postgres RXSync | P08 | 25 |
+| 40 | Site - Mini teste | 31 | /mini-teste-iniciar; /mini-teste-mensagem | Postgres RXSync, OpenAI account | P01 | 4 |
+| 41 | Site - E-mail e formulário | 22 | /email-recebido; /formulario-site | Resend, Postgres RXSync | P01 | 11 |
+| 44 | Site - Avisar a Maria | 7 | a cada 1 min | Postgres RXSync | P01 | 3 |
 | 46 | Site - Pessoa que saiu da Maria | 4 | /maria/saida | Postgres RXSync | P01 | 3 |
 
 **Teste:** cada workflow tem cenários no simulador (`scripts/cenarios/NN_*.json`, `node scripts/rodar_cenarios.mjs NN`), que
@@ -221,7 +221,7 @@ Os textos estão espalhados pelas três plataformas; o pente fino olha **o texto
 | Mensagens ao paciente no WhatsApp (pelo Chatwoot) | nós dos workflows 10, 11, 13, 14, 24 e 28 | 24 nós | P03, P07, P10, P09, P16 |
 | Mensagens pela Evolution (urgência à equipe, resumo do dia, avisos do Reservio) | nós dos workflows 10, 12 e 13 | — | P03, P05, P10 |
 | Textos fixos do banco que viram mensagem | `rx_pagamento_mensagem`, `rx_teste_jornada`, as respostas da `rx_painel` e da `rx_central` | — | P08, P12, P09, P13 |
-| Avisos internos (Central › Avisos, notificação no aparelho e e-mail dos urgentes) | chamadas ao `/notificar` em 24 workflows; o texto final no 02 | 85 chamadas | do pacote que avisa; o 02 é do P17 |
+| Avisos internos (Central › Avisos, notificação no aparelho e e-mail dos urgentes) | os nós "Notificar (assunto)" que chamam o 02 por dentro do n8n (DEC-296); o texto final no 02 | 85 chamadas | do pacote que avisa; o 02 é do P17 |
 | Prompts que geram texto (IA) | o 10 (assistente), o 13 (assistente de gestão), o 40 (mini teste), o 06 (IA da Central, `rx_central_ia_prompt`) | 4 | P03, P10, P01, P13 |
 | Mensagens do painel e da Central que a pessoa lê na tela | os textos das telas (`painel/fonte/`, `central/fonte/`) | — | camada 3 (a interface); aqui só os que saem por e-mail ou WhatsApp |
 

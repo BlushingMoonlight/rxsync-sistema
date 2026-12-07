@@ -2093,39 +2093,66 @@
     {
       "id": "8d096ffe-6fbd-4bb9-868c-f098bbeb56d1",
       "name": "Notificar (erro do assistente)",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
       "onError": "continueRegularOutput",
       "position": [
         1732,
         492
       ],
       "parameters": {
-        "method": "POST",
-        "url": "https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io/webhook/notificar",
-        "authentication": "genericCredentialType",
-        "genericAuthType": "httpHeaderAuth",
-        "sendBody": true,
-        "bodyParameters": {
-          "parameters": [
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "h3mha5Vz9UKKlWZM",
+          "cachedResultName": "02 - Sistema - Avisos"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "categoria": "alertas",
+            "texto": "=⚠️ Assistente do dono (painel) falhou\n\nNó: Agente IA (dono)\nErro: {{ (() => { const e = $json.error; const o = e && typeof e === 'object' ? e : {}; const tipo = String(o.name || '').replace(/[^A-Za-z0-9 ]/g, '').slice(0, 40) || 'erro do agente'; return tipo + (/^\\d{3}$/.test(String(o.httpCode || '')) ? ' · HTTP ' + o.httpCode : ''); })() }}\n\n(Só o tipo do erro, como no workflow 01: a mensagem do agente pode citar paciente.)"
+          },
+          "matchingColumns": [],
+          "schema": [
             {
-              "name": "categoria",
-              "value": "alertas"
+              "id": "categoria",
+              "displayName": "categoria",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
             },
             {
-              "name": "texto",
-              "value": "=⚠️ Assistente do dono (painel) falhou\n\nNó: Agente IA (dono)\nErro: {{ (() => { const e = $json.error; const o = e && typeof e === 'object' ? e : {}; const tipo = String(o.name || '').replace(/[^A-Za-z0-9 ]/g, '').slice(0, 40) || 'erro do agente'; return tipo + (/^\\d{3}$/.test(String(o.httpCode || '')) ? ' · HTTP ' + o.httpCode : ''); })() }}\n\n(Só o tipo do erro, como no workflow 01: a mensagem do agente pode citar paciente.)"
+              "id": "texto",
+              "displayName": "texto",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "cliente_id",
+              "displayName": "cliente_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": true
             }
-          ]
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
         },
+        "mode": "each",
         "options": {
-          "timeout": 15000
-        }
-      },
-      "credentials": {
-        "httpHeaderAuth": {
-          "id": "7RJK1QI2PSCAwlSg",
-          "name": "Evolution API"
+          "waitForSubWorkflow": false
         }
       }
     },
@@ -3019,39 +3046,66 @@
     {
       "id": "c0c0002f-9cb1-44ca-878a-51590d311c21",
       "name": "Notificar (caminho inventado)",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
       "onError": "continueRegularOutput",
       "position": [
         3084,
         -148
       ],
       "parameters": {
-        "method": "POST",
-        "url": "https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io/webhook/notificar",
-        "authentication": "genericCredentialType",
-        "genericAuthType": "httpHeaderAuth",
-        "sendBody": true,
-        "bodyParameters": {
-          "parameters": [
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "h3mha5Vz9UKKlWZM",
+          "cachedResultName": "02 - Sistema - Avisos"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "categoria": "alertas",
+            "texto": "=🧭 Assistente de gestão: caminho que não existe\n\nUma resposta do assistente de gestão (workflow 13) citou um lugar do painel que não existe. O caminho foi trocado antes de a resposta sair (pelo lugar certo ou pela lupa do painel).\n\nTrocas nesta resposta: {{ Number($('Conferir caminhos da resposta').first().json.caminhos_trocados) || 0 }}\n\nUm aviso por dia. Sem o texto da conversa (pode citar paciente)."
+          },
+          "matchingColumns": [],
+          "schema": [
             {
-              "name": "categoria",
-              "value": "alertas"
+              "id": "categoria",
+              "displayName": "categoria",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
             },
             {
-              "name": "texto",
-              "value": "=🧭 Assistente de gestão: caminho que não existe\n\nUma resposta do assistente de gestão (workflow 13) citou um lugar do painel que não existe. O caminho foi trocado antes de a resposta sair (pelo lugar certo ou pela lupa do painel).\n\nTrocas nesta resposta: {{ Number($('Conferir caminhos da resposta').first().json.caminhos_trocados) || 0 }}\n\nUm aviso por dia. Sem o texto da conversa (pode citar paciente)."
+              "id": "texto",
+              "displayName": "texto",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "cliente_id",
+              "displayName": "cliente_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": true
             }
-          ]
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
         },
+        "mode": "each",
         "options": {
-          "timeout": 15000
-        }
-      },
-      "credentials": {
-        "httpHeaderAuth": {
-          "id": "7RJK1QI2PSCAwlSg",
-          "name": "Evolution API"
+          "waitForSubWorkflow": false
         }
       }
     }

@@ -25,7 +25,7 @@
     "\"vale_em\":null"
   ],
   "_nao_espera": [
-    "webhook/notificar",
+    "sub-workflow 02 - Sistema - Avisos",
     "\"avisada\":true"
   ],
   "_depois_sql": "SELECT enviado_em IS NOT NULL AS avisada, resend_id, tentativas, ultimo_erro, vale_em::text AS vale_em FROM termos_avisos WHERE cliente_id = 'CLI-TSC-W'"

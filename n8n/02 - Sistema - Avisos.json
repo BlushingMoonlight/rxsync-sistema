@@ -27,6 +27,31 @@
       }
     },
     {
+      "id": "d6a1c0e2-5f3b-4a8e-9c71-02a7150f0296",
+      "name": "Aviso de outro workflow",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -720,
+        208
+      ],
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "categoria"
+            },
+            {
+              "name": "texto"
+            },
+            {
+              "name": "cliente_id"
+            }
+          ]
+        }
+      }
+    },
+    {
       "id": "398be927-7eb9-4f44-8581-e5aba392debe",
       "name": "Conferir aviso",
       "type": "n8n-nodes-base.code",
@@ -36,7 +61,7 @@
         400
       ],
       "parameters": {
-        "jsCode": "// Cada workflow manda { categoria, texto }. Categoria desconhecida vai para Sistema.\nconst CATS = [\"vendas\", \"clientes\", \"financeiro\", \"alertas\", \"suporte\", \"painel\", \"sistema\",\n  // #225 (DEC-179, DEC-181): categorias só da Central: entradas da Central (04), falhas (01) e \"Precisa de você\" (10).\n  \"entradas\", \"falhas\", \"painel_chamado\"];\nreturn $input.all().map(i => {\n  const b = i.json.body || {};\n  let c = String(b.categoria || '').toLowerCase().trim();\n  if (!CATS.includes(c)) c = 'sistema';\n  let t = String(b.texto == null ? '' : b.texto).trim() || '(aviso sem texto)';\n  if (t.length > 4000) t = t.slice(0, 4000) + '… (cortado)';\n  // \"Precisa de você\" (10): só o código da clínica, para a notificação ir aos aparelhos dela (sem dado do paciente).\n  const cli = /^(CLI-[A-Za-z0-9_-]{1,40}|RX-TESTE-INTERNA)$/.test(String(b.cliente_id || '')) ? String(b.cliente_id) : '';\n  return { json: { categoria: c, texto: t, cliente_id: cli } };\n});"
+        "jsCode": "// Cada workflow manda { categoria, texto } pelo \"Executar workflow\" (gatilho \"Aviso de outro workflow\", sem senha, DEC-296);\n// o GitHub, pelo /notificar-github (já no formato { body }). Categoria desconhecida vai para Sistema.\nconst CATS = [\"vendas\", \"clientes\", \"financeiro\", \"alertas\", \"suporte\", \"painel\", \"sistema\",\n  // #225 (DEC-179, DEC-181): categorias só da Central: entradas da Central (04), falhas (01) e \"Precisa de você\" (10).\n  \"entradas\", \"falhas\", \"painel_chamado\"];\nreturn $input.all().map(i => {\n  const b = (i.json.body && typeof i.json.body === 'object') ? i.json.body : (i.json || {});\n  let c = String(b.categoria || '').toLowerCase().trim();\n  if (!CATS.includes(c)) c = 'sistema';\n  let t = String(b.texto == null ? '' : b.texto).trim() || '(aviso sem texto)';\n  if (t.length > 4000) t = t.slice(0, 4000) + '… (cortado)';\n  // \"Precisa de você\" (10): só o código da clínica, para a notificação ir aos aparelhos dela (sem dado do paciente).\n  const cli = /^(CLI-[A-Za-z0-9_-]{1,40}|RX-TESTE-INTERNA)$/.test(String(b.cliente_id || '')) ? String(b.cliente_id) : '';\n  return { json: { categoria: c, texto: t, cliente_id: cli } };\n});"
       }
     },
     {
@@ -49,7 +74,7 @@
         128
       ],
       "parameters": {
-        "content": "## 02 - Avisos\n\nDesde o PR 8 da #225 (sql/082 e sql/083, DEC-179 a DEC-181), todo aviso interno vai à Central › Avisos: cada workflow manda `{ categoria, texto }` ao `/notificar`; o 02 grava na central de avisos (com o texto, 90 dias), manda o sinal das notificações aos aparelhos inscritos e, nos urgentes (alertas e falhas), um e-mail ao Jean sem o texto.\n\nO workflow e o arquivo passaram a se chamar \"02 - Sistema - Avisos\" em 01/11/2026 (auditoria de fluxo e design, PR 2); o id e os endereços (`/notificar`, `/notificar-github`) não mudaram.",
+        "content": "## 02 - Avisos\n\nDesde o PR 8 da #225 (sql/082 e sql/083, DEC-179 a DEC-181), todo aviso interno vai à Central › Avisos: cada workflow manda `{ categoria, texto }` ao 02 pelo nó \"Executar workflow\" (o gatilho \"Aviso de outro workflow\"), por dentro do n8n, sem webhook e sem senha (DEC-296); o 02 grava na central de avisos (com o texto, 90 dias), manda o sinal das notificações aos aparelhos inscritos e, nos urgentes (alertas e falhas), um e-mail ao Jean sem o texto.\n\nO workflow e o arquivo passaram a se chamar \"02 - Sistema - Avisos\" em 01/11/2026 (auditoria de fluxo e design, PR 2); o id e o `/notificar-github` não mudaram.\n\nO webhook antigo `/notificar` (\"Receber aviso\", com a credencial \"Evolution API\" como senha) fica só durante a troca, para nenhum aviso cair enquanto os outros workflows são publicados; sai no PR seguinte (DEC-296).",
         "height": 600,
         "width": 420,
         "color": 4
@@ -490,6 +515,17 @@
         [
           {
             "node": "Ler destinos (notificações)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aviso de outro workflow": {
+      "main": [
+        [
+          {
+            "node": "Conferir aviso",
             "type": "main",
             "index": 0
           }

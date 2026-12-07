@@ -19,7 +19,7 @@
   ],
   "_espera": [
     "Enviar aviso dos Termos ✗ FALHOU, seguiu",
-    "webhook/notificar",
+    "sub-workflow 02 - Sistema - Avisos",
     "Aviso dos Termos não saiu",
     "CLI-TSC-W em 3 tentativas",
     "\"avisada\":false",

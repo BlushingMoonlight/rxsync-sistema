@@ -876,39 +876,66 @@
     {
       "id": "274b48aa-b8ff-4235-bd4d-58e63e1e1a47",
       "name": "Notificar (lembrete não saiu)",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
       "onError": "continueRegularOutput",
       "position": [
         448,
         640
       ],
       "parameters": {
-        "method": "POST",
-        "url": "https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io/webhook/notificar",
-        "authentication": "genericCredentialType",
-        "genericAuthType": "httpHeaderAuth",
-        "sendBody": true,
-        "bodyParameters": {
-          "parameters": [
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "h3mha5Vz9UKKlWZM",
+          "cachedResultName": "02 - Sistema - Avisos"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "categoria": "alertas",
+            "texto": "=⚠️ Lembrete de consulta não saiu\n\nClínica: {{ $json.cliente_id }}\nConsulta nº {{ $json.id }}: o Chatwoot recusou o lembrete 3 vezes seguidas (uma a cada 10 minutos) e ele foi dado como tratado.\n\nConfira a conexão do WhatsApp da clínica. Aviso 1 vez por dia por clínica; as outras consultas com o mesmo problema não avisam de novo hoje."
+          },
+          "matchingColumns": [],
+          "schema": [
             {
-              "name": "categoria",
-              "value": "alertas"
+              "id": "categoria",
+              "displayName": "categoria",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
             },
             {
-              "name": "texto",
-              "value": "=⚠️ Lembrete de consulta não saiu\n\nClínica: {{ $json.cliente_id }}\nConsulta nº {{ $json.id }}: o Chatwoot recusou o lembrete 3 vezes seguidas (uma a cada 10 minutos) e ele foi dado como tratado.\n\nConfira a conexão do WhatsApp da clínica. Aviso 1 vez por dia por clínica; as outras consultas com o mesmo problema não avisam de novo hoje."
+              "id": "texto",
+              "displayName": "texto",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "cliente_id",
+              "displayName": "cliente_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": true
             }
-          ]
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
         },
+        "mode": "each",
         "options": {
-          "timeout": 15000
-        }
-      },
-      "credentials": {
-        "httpHeaderAuth": {
-          "id": "7RJK1QI2PSCAwlSg",
-          "name": "Evolution API"
+          "waitForSubWorkflow": false
         }
       }
     },

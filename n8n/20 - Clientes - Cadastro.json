@@ -207,39 +207,66 @@
     {
       "id": "f7fe83f2-9c3d-4b28-a1fe-c4c8b9463c6e",
       "name": "Notificar (cadastro)",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
       "onError": "continueRegularOutput",
       "position": [
         2240,
         288
       ],
       "parameters": {
-        "method": "POST",
-        "url": "https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io/webhook/notificar",
-        "authentication": "genericCredentialType",
-        "genericAuthType": "httpHeaderAuth",
-        "sendBody": true,
-        "bodyParameters": {
-          "parameters": [
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "h3mha5Vz9UKKlWZM",
+          "cachedResultName": "02 - Sistema - Avisos"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "categoria": "vendas",
+            "texto": "={{ $('Montar linha').first().json.modalidade === 'teste' ? '🧪 Teste novo (7 dias grátis)' : '🎉 Contratação nova' }}\n\n{{ $('Montar linha').first().json._nome_fantasia || $('Montar linha').first().json.razao_social }}\nCliente: {{ $('Código da clínica').first().json.cliente_id }}\nProduto: {{ $('Montar linha').first().json.produto }} — plano {{ $('Montar linha').first().json.plano }}\n\nR$ {{ $('Montar linha').first().json.valor_mensal }}{{ $('Montar linha').first().json._sufixo_valor }} · implantação: {{ $('Montar linha').first().json._implantacao_txt }}{{ $('Montar linha').first().json.modalidade === 'teste' ? ' (depois do teste)' : '' }}\n\n{{ $('Montar linha').first().json.representante_nome }}\n{{ $('Montar linha').first().json.email }}\n{{ $('Montar linha').first().json.telefone }}\n{{ $('Montar linha').first().json._cidade }}/{{ $('Montar linha').first().json._uf }}\n\nTermos {{ $('Montar linha').first().json.versao_termos }} aceitos em {{ String($('Montar linha').first().json.data_aceite || '').replace(/^(\\d{4})-(\\d{2})-(\\d{2}) (\\d{2}:\\d{2}).*$/, '$3/$2/$1 às $4') }}\n\n{{ $('Montar linha').first().json.modalidade === 'teste' ? 'Próximo passo: nenhum. Status Em teste, o onboarding dispara sozinho. Os 7 dias contam a partir do go-live. Nada a cobrar agora.' : 'Próximo passo: nenhum. O workflow 30 cria a cobrança no Asaas e manda o link por e-mail; quando o pagamento cair, o status vira Pago e o onboarding dispara sozinho.' }}\n\n{{ $('Montar linha').first().json._repetido_de ? '⚠️ Possível teste repetido: mesmo CNPJ/CPF do ' + $('Montar linha').first().json._repetido_de + ' (cláusula 4.13). O link de onboarding sai em até 10 minutos; para barrar, mude o status desta linha agora.' : '' }}{{ $('Montar linha').first().json._doc_invalido ? '\\n\\n⚠️ ' + $('Montar linha').first().json._doc_invalido + ' — confira o documento antes de cobrar.' : '' }}"
+          },
+          "matchingColumns": [],
+          "schema": [
             {
-              "name": "categoria",
-              "value": "vendas"
+              "id": "categoria",
+              "displayName": "categoria",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
             },
             {
-              "name": "texto",
-              "value": "={{ $('Montar linha').first().json.modalidade === 'teste' ? '🧪 Teste novo (7 dias grátis)' : '🎉 Contratação nova' }}\n\n{{ $('Montar linha').first().json._nome_fantasia || $('Montar linha').first().json.razao_social }}\nCliente: {{ $('Código da clínica').first().json.cliente_id }}\nProduto: {{ $('Montar linha').first().json.produto }} — plano {{ $('Montar linha').first().json.plano }}\n\nR$ {{ $('Montar linha').first().json.valor_mensal }}{{ $('Montar linha').first().json._sufixo_valor }} · implantação: {{ $('Montar linha').first().json._implantacao_txt }}{{ $('Montar linha').first().json.modalidade === 'teste' ? ' (depois do teste)' : '' }}\n\n{{ $('Montar linha').first().json.representante_nome }}\n{{ $('Montar linha').first().json.email }}\n{{ $('Montar linha').first().json.telefone }}\n{{ $('Montar linha').first().json._cidade }}/{{ $('Montar linha').first().json._uf }}\n\nTermos {{ $('Montar linha').first().json.versao_termos }} aceitos em {{ String($('Montar linha').first().json.data_aceite || '').replace(/^(\\d{4})-(\\d{2})-(\\d{2}) (\\d{2}:\\d{2}).*$/, '$3/$2/$1 às $4') }}\n\n{{ $('Montar linha').first().json.modalidade === 'teste' ? 'Próximo passo: nenhum. Status Em teste, o onboarding dispara sozinho. Os 7 dias contam a partir do go-live. Nada a cobrar agora.' : 'Próximo passo: nenhum. O workflow 30 cria a cobrança no Asaas e manda o link por e-mail; quando o pagamento cair, o status vira Pago e o onboarding dispara sozinho.' }}\n\n{{ $('Montar linha').first().json._repetido_de ? '⚠️ Possível teste repetido: mesmo CNPJ/CPF do ' + $('Montar linha').first().json._repetido_de + ' (cláusula 4.13). O link de onboarding sai em até 10 minutos; para barrar, mude o status desta linha agora.' : '' }}{{ $('Montar linha').first().json._doc_invalido ? '\\n\\n⚠️ ' + $('Montar linha').first().json._doc_invalido + ' — confira o documento antes de cobrar.' : '' }}"
+              "id": "texto",
+              "displayName": "texto",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "cliente_id",
+              "displayName": "cliente_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": true
             }
-          ]
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
         },
+        "mode": "each",
         "options": {
-          "timeout": 15000
-        }
-      },
-      "credentials": {
-        "httpHeaderAuth": {
-          "id": "7RJK1QI2PSCAwlSg",
-          "name": "Evolution API"
+          "waitForSubWorkflow": false
         }
       }
     },
@@ -913,39 +940,66 @@
     {
       "id": "9fbbc626-8b40-4ad8-991b-3d1bcac88dac",
       "name": "Notificar (conta nova)",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
       "onError": "continueRegularOutput",
       "position": [
         1792,
         1088
       ],
       "parameters": {
-        "method": "POST",
-        "url": "https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io/webhook/notificar",
-        "authentication": "genericCredentialType",
-        "genericAuthType": "httpHeaderAuth",
-        "sendBody": true,
-        "bodyParameters": {
-          "parameters": [
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "h3mha5Vz9UKKlWZM",
+          "cachedResultName": "02 - Sistema - Avisos"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "categoria": "={{ $json.aviso.startsWith('⚠️') ? 'alertas' : 'vendas' }}",
+            "texto": "={{ $json.aviso }}"
+          },
+          "matchingColumns": [],
+          "schema": [
             {
-              "name": "categoria",
-              "value": "={{ $json.aviso.startsWith('⚠️') ? 'alertas' : 'vendas' }}"
+              "id": "categoria",
+              "displayName": "categoria",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
             },
             {
-              "name": "texto",
-              "value": "={{ $json.aviso }}"
+              "id": "texto",
+              "displayName": "texto",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "cliente_id",
+              "displayName": "cliente_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": true
             }
-          ]
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
         },
+        "mode": "each",
         "options": {
-          "timeout": 15000
-        }
-      },
-      "credentials": {
-        "httpHeaderAuth": {
-          "id": "7RJK1QI2PSCAwlSg",
-          "name": "Evolution API"
+          "waitForSubWorkflow": false
         }
       }
     }

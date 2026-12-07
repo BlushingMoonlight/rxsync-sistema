@@ -43,7 +43,7 @@
     "\"aviso_enviado\":false",
     "telefone da recepção: (11) 3333-4444",
     "⚠️ Aviso à equipe NÃO saiu",
-    "webhook/notificar"
+    "sub-workflow 02 - Sistema - Avisos"
   ],
   "_nao_espera": [
     "🔔 Equipe acionada",

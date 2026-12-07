@@ -13,7 +13,7 @@
     "[{\"tipo\":\"formulario.enviado\",\"estado\":\"entregue\",\"sem_corpo\":true,\"tentativas\":1}]"
   ],
   "_nao_espera": [
-    "/webhook/notificar"
+    "sub-workflow 02 - Sistema - Avisos"
   ],
   "_depois_sql": "SELECT tipo, estado, corpo IS NULL AS sem_corpo, tentativas FROM maria_saida",
   "simular": {

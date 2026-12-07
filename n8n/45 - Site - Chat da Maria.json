@@ -255,39 +255,66 @@
     {
       "id": "53dd84ff-07c9-44b6-90d7-f3131c0626b7",
       "name": "Notificar (pedido do chat)",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
       "onError": "continueRegularOutput",
       "position": [
         1080,
         40
       ],
       "parameters": {
-        "method": "POST",
-        "url": "https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io/webhook/notificar",
-        "authentication": "genericCredentialType",
-        "genericAuthType": "httpHeaderAuth",
-        "sendBody": true,
-        "bodyParameters": {
-          "parameters": [
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "h3mha5Vz9UKKlWZM",
+          "cachedResultName": "02 - Sistema - Avisos"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "categoria": "vendas",
+            "texto": "={{ (() => { const r = $('Gravar pedido').first().json.gravou || {}; const d = String($('Conferir pedido').first().json.pedido.duvida || '').replace(/\\s+/g, ' ').slice(0, 300);\n  return r.rota === 'maria'\n    ? '💬 Pedido do chat (' + r.codigo + '): a Maria responde no WhatsApp. Veja na Central › Leads'\n    : '💬 Pedido do chat para a equipe (' + r.codigo + '), a Maria está fora: \"' + d + '\". Responda no WhatsApp; o contato está na Central › Leads'; })() }}"
+          },
+          "matchingColumns": [],
+          "schema": [
             {
-              "name": "categoria",
-              "value": "vendas"
+              "id": "categoria",
+              "displayName": "categoria",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
             },
             {
-              "name": "texto",
-              "value": "={{ (() => { const r = $('Gravar pedido').first().json.gravou || {}; const d = String($('Conferir pedido').first().json.pedido.duvida || '').replace(/\\s+/g, ' ').slice(0, 300);\n  return r.rota === 'maria'\n    ? '💬 Pedido do chat (' + r.codigo + '): a Maria responde no WhatsApp. Veja na Central › Leads'\n    : '💬 Pedido do chat para a equipe (' + r.codigo + '), a Maria está fora: \"' + d + '\". Responda no WhatsApp; o contato está na Central › Leads'; })() }}"
+              "id": "texto",
+              "displayName": "texto",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "cliente_id",
+              "displayName": "cliente_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": true
             }
-          ]
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
         },
+        "mode": "each",
         "options": {
-          "timeout": 15000
-        }
-      },
-      "credentials": {
-        "httpHeaderAuth": {
-          "id": "7RJK1QI2PSCAwlSg",
-          "name": "Evolution API"
+          "waitForSubWorkflow": false
         }
       }
     },
@@ -432,39 +459,66 @@
     {
       "id": "2eaa0c92-af54-4911-8273-773b92603fb8",
       "name": "Notificar (teto do chat)",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
       "onError": "continueRegularOutput",
       "position": [
         1300,
         240
       ],
       "parameters": {
-        "method": "POST",
-        "url": "https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io/webhook/notificar",
-        "authentication": "genericCredentialType",
-        "genericAuthType": "httpHeaderAuth",
-        "sendBody": true,
-        "bodyParameters": {
-          "parameters": [
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "h3mha5Vz9UKKlWZM",
+          "cachedResultName": "02 - Sistema - Avisos"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "categoria": "alertas",
+            "texto": "={{ (() => { const h = String(($('Gravar pedido').first().json.gravou || {}).hora || '').slice(11, 13);\n  // DEC-269 (sql/127): no máximo um por hora, sem dado pessoal; só na Central, no aparelho e no e-mail (não vai à Maria).\n  return '⚠️ Teto do chat da Maria: 30 pedidos na última hora' + (h ? ' (às ' + h + 'h)' : '') + '. Os próximos pedidos desta hora recebem \"Não consegui enviar\" no site; a contagem volta sozinha. Veja os pedidos na Central › Leads'; })() }}"
+          },
+          "matchingColumns": [],
+          "schema": [
             {
-              "name": "categoria",
-              "value": "alertas"
+              "id": "categoria",
+              "displayName": "categoria",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
             },
             {
-              "name": "texto",
-              "value": "={{ (() => { const h = String(($('Gravar pedido').first().json.gravou || {}).hora || '').slice(11, 13);\n  // DEC-269 (sql/127): no máximo um por hora, sem dado pessoal; só na Central, no aparelho e no e-mail (não vai à Maria).\n  return '⚠️ Teto do chat da Maria: 30 pedidos na última hora' + (h ? ' (às ' + h + 'h)' : '') + '. Os próximos pedidos desta hora recebem \"Não consegui enviar\" no site; a contagem volta sozinha. Veja os pedidos na Central › Leads'; })() }}"
+              "id": "texto",
+              "displayName": "texto",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "cliente_id",
+              "displayName": "cliente_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": true
             }
-          ]
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
         },
+        "mode": "each",
         "options": {
-          "timeout": 15000
-        }
-      },
-      "credentials": {
-        "httpHeaderAuth": {
-          "id": "7RJK1QI2PSCAwlSg",
-          "name": "Evolution API"
+          "waitForSubWorkflow": false
         }
       }
     }

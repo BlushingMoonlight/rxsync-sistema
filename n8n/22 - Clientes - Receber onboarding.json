@@ -346,40 +346,67 @@
     {
       "id": "d1157d33-588b-4a2a-96f2-b886e2161f24",
       "name": "Notificar (onboarding concluído)",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "executeOnce": true,
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
       "onError": "continueRegularOutput",
+      "executeOnce": true,
       "position": [
         1696,
         1088
       ],
       "parameters": {
-        "method": "POST",
-        "url": "https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io/webhook/notificar",
-        "authentication": "genericCredentialType",
-        "genericAuthType": "httpHeaderAuth",
-        "sendBody": true,
-        "bodyParameters": {
-          "parameters": [
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "h3mha5Vz9UKKlWZM",
+          "cachedResultName": "02 - Sistema - Avisos"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "categoria": "clientes",
+            "texto": "=✅ Onboarding concluído\n\n{{ $('Montar linha').first().json.nome_exibicao }}\nCliente: {{ $('Montar linha').first().json.cliente_id }}\n\nResponsável técnico aprovou o conteúdo: {{ $('Montar linha').first().json.linha.resp_tecnico_nome }} ({{ $('Montar linha').first().json.linha.resp_tecnico_conselho }}).\nStatus mudou para Em implantação. Quando o WhatsApp conectar, o workflow 23 liga o cliente e a FAQ sozinho.\nNada a fazer agora, só conferir o conteúdo no cadastro se quiser.{{ (() => { try { return (((($('Preparar o painel').first() || {}).json || {}).painel || {}).painel === true); } catch (e) { return false; } })() ? '' : '\\n\\n⚠️ O painel não ficou pronto (o banco deu erro ao preparar). O formulário foi salvo; o acesso ao painel nasce quando o WhatsApp conectar (workflow 23). Os médicos e os tipos de consulta das listas podem não ter sido criados: confira na ficha da clínica.' }}"
+          },
+          "matchingColumns": [],
+          "schema": [
             {
-              "name": "categoria",
-              "value": "clientes"
+              "id": "categoria",
+              "displayName": "categoria",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
             },
             {
-              "name": "texto",
-              "value": "=✅ Onboarding concluído\n\n{{ $('Montar linha').first().json.nome_exibicao }}\nCliente: {{ $('Montar linha').first().json.cliente_id }}\n\nResponsável técnico aprovou o conteúdo: {{ $('Montar linha').first().json.linha.resp_tecnico_nome }} ({{ $('Montar linha').first().json.linha.resp_tecnico_conselho }}).\nStatus mudou para Em implantação. Quando o WhatsApp conectar, o workflow 23 liga o cliente e a FAQ sozinho.\nNada a fazer agora, só conferir o conteúdo no cadastro se quiser.{{ (() => { try { return (((($('Preparar o painel').first() || {}).json || {}).painel || {}).painel === true); } catch (e) { return false; } })() ? '' : '\\n\\n⚠️ O painel não ficou pronto (o banco deu erro ao preparar). O formulário foi salvo; o acesso ao painel nasce quando o WhatsApp conectar (workflow 23). Os médicos e os tipos de consulta das listas podem não ter sido criados: confira na ficha da clínica.' }}"
+              "id": "texto",
+              "displayName": "texto",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "cliente_id",
+              "displayName": "cliente_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": true
             }
-          ]
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
         },
+        "mode": "each",
         "options": {
-          "timeout": 15000
-        }
-      },
-      "credentials": {
-        "httpHeaderAuth": {
-          "id": "7RJK1QI2PSCAwlSg",
-          "name": "Evolution API"
+          "waitForSubWorkflow": false
         }
       }
     },
@@ -565,39 +592,66 @@
     {
       "id": "c2e752ca-b919-40a6-bed9-d63013e79c34",
       "name": "Notificar (link de conexão não enviado)",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
       "onError": "continueRegularOutput",
       "position": [
         2544,
         1248
       ],
       "parameters": {
-        "method": "POST",
-        "url": "https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io/webhook/notificar",
-        "authentication": "genericCredentialType",
-        "genericAuthType": "httpHeaderAuth",
-        "sendBody": true,
-        "bodyParameters": {
-          "parameters": [
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "h3mha5Vz9UKKlWZM",
+          "cachedResultName": "02 - Sistema - Avisos"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "categoria": "clientes",
+            "texto": "=⚠️ O e-mail com o link de conexão NÃO saiu\n\n{{ $('Montar linha').first().json.nome_exibicao }}\nCliente: {{ $('Montar linha').first().json.cliente_id }}\n\nO onboarding foi gravado e a página mostrou o botão de conectar. Para mandar o link por e-mail de novo: Central › Clientes › (a clínica), botão Ações, Reenviar o link de conexão."
+          },
+          "matchingColumns": [],
+          "schema": [
             {
-              "name": "categoria",
-              "value": "clientes"
+              "id": "categoria",
+              "displayName": "categoria",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
             },
             {
-              "name": "texto",
-              "value": "=⚠️ O e-mail com o link de conexão NÃO saiu\n\n{{ $('Montar linha').first().json.nome_exibicao }}\nCliente: {{ $('Montar linha').first().json.cliente_id }}\n\nO onboarding foi gravado e a página mostrou o botão de conectar. Para mandar o link por e-mail de novo: Central › Clientes › (a clínica), botão Ações, Reenviar o link de conexão."
+              "id": "texto",
+              "displayName": "texto",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "cliente_id",
+              "displayName": "cliente_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": true
             }
-          ]
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
         },
+        "mode": "each",
         "options": {
-          "timeout": 15000
-        }
-      },
-      "credentials": {
-        "httpHeaderAuth": {
-          "id": "7RJK1QI2PSCAwlSg",
-          "name": "Evolution API"
+          "waitForSubWorkflow": false
         }
       }
     },

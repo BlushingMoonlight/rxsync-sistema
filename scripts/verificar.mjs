@@ -4,6 +4,9 @@ import { nomesChamados } from './n8n_api.mjs';
 let erros = 0; const erro = m => { erros++; console.log('❌ ' + m); };
 const nomes = new Map(); const lidos = [];
 const AsyncFunction = (async () => {}).constructor;
+// Avisos internos (DEC-296): o id do 02 (Avisos), a credencial "Evolution API" (a chave geral da Evolution) e os workflows
+// que chamam a Evolution de verdade, os únicos que guardam essa credencial.
+const ID_02 = 'h3mha5Vz9UKKlWZM', ID_EVOLUTION = '7RJK1QI2PSCAwlSg', WF_EVOLUTION = new Set(['05', '10', '12', '13', '23', '25', '31']);
 // Corpo da última versão de uma função do banco (o SQL de número mais alto que a cria).
 const ultimaFuncao = nome => { let t = ''; for (const x of (fs.existsSync('sql') ? fs.readdirSync('sql').filter(x => /^\d{3}_.*\.sql$/.test(x)).sort() : []))
   for (const m of fs.readFileSync(path.join('sql', x), 'utf8').matchAll(new RegExp('REPLACE FUNCTION ' + nome + '\\([\\s\\S]*?\\$\\$([\\s\\S]*?)\\$\\$', 'g'))) t = m[1]; return t; };
@@ -420,9 +423,10 @@ for (const f of fs.existsSync('n8n') ? fs.readdirSync('n8n').filter(x => x.endsW
     // Quem chama o 32: o 10 (link da IA) e, desde a DEC-099, o 24 (link pedido pela equipe). Ninguém mais.
     if (st.callerPolicy !== 'workflowsFromAList' || String(st.callerIds || '') !== 'E8eqfRbvvWH5c4Cb,StNMIaFCMLq9KHJM') erro(`${f}: o 32 só pode ser chamado pelos workflows 10 e 24 (callerPolicy workflowsFromAList e callerIds = ids do 10 e do 24)`);
     for (const n of w.nodes) {
-      // Única exceção (sql/053, F-07): o aviso interno de pagamento em dobro, pelo /notificar (sem a chave nem dado do paciente).
-      if (/httpRequest/i.test(n.type) && !(n.name === 'Notificar (pago em dobro)' && /\/webhook\/notificar$/.test(n.parameters?.url || '') && !/chave/.test(JSON.stringify(n.parameters))))
-        erro(`${f}: o 32 não usa nó HTTP; só o "Falar com o Asaas" fala com o Asaas (e o "Notificar (pago em dobro)" avisa pelo /notificar)`);
+      // O 32 não usa nó HTTP. O aviso interno de pagamento em dobro (sql/053, F-07) vai ao 02 por dentro do n8n (DEC-296),
+      // sem a chave nem dado do paciente.
+      if (/httpRequest/i.test(n.type)) erro(`${f}: o 32 não usa nó HTTP; só o "Falar com o Asaas" fala com o Asaas`);
+      if (n.name === 'Notificar (pago em dobro)' && /chave/.test(JSON.stringify(n.parameters))) erro(`${f}: o "${n.name}" não leva a chave da clínica`);
       if (Object.values(n.credentials || {}).some(c => /asaas/i.test(String(c.name || '')))) erro(`${f}: o nó "${n.name}" usa uma credencial do Asaas da RXSync; o 32 usa só a chave da clínica`);
       const cod = String(n.parameters?.jsCode || '');
       if (n.name !== 'Falar com o Asaas' && /helpers\.httpRequest|fetch\(|asaas\.com/.test(cod)) erro(`${f}: só o "Falar com o Asaas" pode chamar o Asaas (achei no "${n.name}")`);
@@ -442,6 +446,23 @@ for (const f of fs.existsSync('n8n') ? fs.readdirSync('n8n').filter(x => x.endsW
   } else {
     for (const t of textos) if (/integracoes_pagamento|chave_cripto|rx_pagamento_asaas_/.test(t)) { erro(`${f}: só o workflow 32 lê o Asaas da clínica (integracoes_pagamento e rx_pagamento_asaas_*)`); break; }
     if (/^3[01] - /.test(w.name)) for (const t of textos) if (/pagamentos_consulta|pagamento_valor_padrao/.test(t)) { erro(`${f}: o 30 e o 31 são o Asaas da RXSync; não misturam com o Asaas da clínica (DEC-092)`); break; }
+  }
+  // Avisos internos sem senha (DEC-296, #94): todo "Notificar (assunto)" de aviso interno chama o 02 por dentro do n8n (nó "Executar
+  // workflow", pelo id do 02, um aviso por item, sem esperar e com "continuar se falhar"), nunca pelo /webhook/notificar;
+  // só eles chamam o 02. A credencial "Evolution API" (a chave geral da Evolution) fica só em quem chama a Evolution.
+  for (const n of w.nodes) {
+    const ehChamada02 = /\.executeWorkflow$/.test(n.type) && n.parameters?.workflowId?.value === ID_02;
+    // Os "Notificar (e-mail ...)" que mandam e-mail pelo Resend (20, 40, 41, 45) não são aviso interno.
+    if (/^Notificar \(/.test(n.name) && !n.disabled && n.parameters?.url !== 'https://api.resend.com/emails') {
+      const p = n.parameters || {};
+      if (!ehChamada02 || p.workflowId?.cachedResultName !== '02 - Sistema - Avisos' || p.mode !== 'each' || p.options?.waitForSubWorkflow !== false
+          || n.onError !== 'continueRegularOutput' || p.workflowInputs?.mappingMode !== 'defineBelow' || !Object.keys(p.workflowInputs?.value || {}).every(k => ['categoria', 'texto', 'cliente_id'].includes(k)))
+        erro(`${f}: o "${n.name}" chama o 02 pelo "Executar workflow" (id ${ID_02}, um por item, sem esperar, continuar se falhar, só categoria, texto e cliente_id; DEC-296)`);
+    } else if (ehChamada02) erro(`${f}: o nó "${n.name}" chama o 02; só os nós "Notificar (assunto)" chamam o 02 (DEC-296)`);
+    if (/\/webhook\/notificar(?!-)/.test(JSON.stringify(n.parameters || {})) && n.type !== 'n8n-nodes-base.stickyNote') erro(`${f}: o nó "${n.name}" chama o /webhook/notificar; o aviso vai ao 02 por dentro do n8n (DEC-296)`);
+    if (Object.values(n.credentials || {}).some(c => c.id === ID_EVOLUTION || /^Evolution API$/.test(String(c.name || '')))
+        && !WF_EVOLUTION.has(w.name.slice(0, 2)) && !(w.id === ID_02 && n.name === 'Receber aviso'))
+      erro(`${f}: o nó "${n.name}" usa a credencial "Evolution API" (a chave geral da Evolution); ela fica só nos que chamam a Evolution (${[...WF_EVOLUTION].join(', ')}; DEC-296)`);
   }
   // Central RXSync (DEC-056, DEC-179): o nó que grava na Central ("Gravar ... (central)" ou "Resumir ... (central)")
   // precisa "continuar se falhar": gravar no banco nunca pode parar o resto do aviso (o e-mail dos urgentes, a falha).
@@ -467,10 +488,10 @@ for (const f of fs.existsSync('n8n') ? fs.readdirSync('n8n').filter(x => x.endsW
         // DEC-207 (sql/094): o "Marcar aviso do dia" só manda a origem e o número de trocas (rx_central_ia_caminho_aviso).
         const aviso = n.name === 'Marcar aviso do dia' && fns.join() === 'rx_central_ia_caminho_aviso' && n.parameters?.options?.queryReplacement === '={{ [ Number($json.caminhos_trocados) || 0 ] }}';
         if (!aviso && (!fns.length || fns.some(x => !['rx_central_ia_pegar', 'rx_central_ia_passo'].includes(x)))) erro(`${f}: o nó "${n.name}" só pode chamar rx_central_ia_pegar ou rx_central_ia_passo`);
-      } else if (t === 'httpRequest' && n.name === 'Notificar (caminho inventado)') {
-        // DEC-207: o aviso de caminho trocado vai ao 02 só com o número de trocas; nunca a pergunta nem a resposta.
-        const corpo = JSON.stringify(n.parameters?.bodyParameters || {});
-        if (!/\/webhook\/notificar$/.test(n.parameters?.url || '') || /\.r\b|texto\b(?!")|pergunta\s*\}|mensagens|pedido|\$json/.test(corpo.replace(/"name":"texto"/, '')) || !/caminhos_trocados/.test(corpo))
+      } else if (t === 'executeWorkflow' && n.name === 'Notificar (caminho inventado)') {
+        // DEC-207: o aviso de caminho trocado vai ao 02 (DEC-296) só com o número de trocas; nunca a pergunta nem a resposta.
+        const corpo = JSON.stringify(n.parameters?.workflowInputs?.value || {});
+        if (n.parameters?.workflowId?.value !== ID_02 || /\.r\b|texto\b(?!")|pergunta\s*\}|mensagens|pedido|\$json/.test(corpo.replace(/^\{"categoria":"alertas","texto":/, '{')) || !/caminhos_trocados/.test(corpo))
           erro(`${f}: o "${n.name}" só pode levar o número de trocas, nunca a pergunta nem a resposta (DEC-207)`);
       } else if (t === 'httpRequest') {
         if (n.parameters?.url !== 'https://api.openai.com/v1/chat/completions' || !['={{ $json.pedido }}', '={{ $json.r.pedido }}'].includes(n.parameters?.jsonBody))
