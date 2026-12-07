@@ -1,0 +1,67 @@
+# Onde paramos
+
+<!-- caminhos-antigos: começo (resumo histórico do trabalho: os caminhos citados são os da época de cada decisão; não são conferidos, DEC-208) -->
+
+O resumo do estado do trabalho no `rxsync-sistema`, para quem começa uma sessão nova e quer saber o que já saiu e o que
+está na fila. Saiu do `CLAUDE.md` pela DEC-308 (o contexto fixo pequeno, ADR 0017 do `saas-standards`). A fonte de
+verdade é a #89 (o índice das Issues); as tarefas do Jean ficam na saas-standards#2, com o detalhe do RXSync na #167; se
+este resumo divergir delas, valem elas. As decisões, uma linha cada, estão no [`decisoes-indice.md`](decisoes-indice.md).
+
+## Em 06/12/2026
+
+- Até a DEC-221 (o registro completo em `docs/decisoes.md`): a fila do Asaas (DEC-205 e 206), os lugares das assistentes
+  gerados e os caminhos conferidos (DEC-207 a 209), o painel antigo, o link `?t=` e as demonstrações por link fora
+  (DEC-212 a 214), o pente fino de 18/11 (DEC-215 a 218, `sql/103` e `sql/104`), o plano de zerar (`docs/planos/2026-11-18-zerar.md`,
+  #283; DEC-219) e o projeto do antigo cliente Enterprise fora (DEC-221, `sql/107`).
+- DEC-222, 228, 231 e 232: o bloco do `saas-standards` (Merge do orquestrador com a CI verde, ADR 0008; o design por
+  pesquisa, protótipo em HTML e código, ADR 0004); a prova do GitHub no 00 pelo crypto do Node, com o método no resumo.
+- DEC-223, 226 e 227: a clínica CLI-904 paga por Pix combinado fora do Asaas (`sql/108`, marcado na Central pelo
+  `sql/111`), sem atraso nem suspensão; sem cobrança em 15/12/2026, a próxima em 15/01/2027 (`sql/113`).
+- DEC-224 e 229: a prospecção saiu (`sql/109` e `sql/112`, sem guardar os dados) e o formulário da AVX saiu do RXSync
+  (`sql/114`); PR que depende de outro tem a base na branch do outro. DEC-230: o e-mail recebido se lê no Resend.
+- Fase 4 (ADR 0011 e 0012; plano `docs/planos/2026-12-01-fase4.md`), **concluída em 04/12/2026**: o n8n no modelo
+  "n8n with Postgres" (banco `rxsync`), o Chatwoot e a Evolution nos endereços automáticos, o banco e o Redis da
+  Evolution dentro do Compose dela; o Postgres antigo, o Adminer, o n8n antigo e os domínios `app.` e `api.` fora; o n8n
+  no fuso de Brasília (DEC-256). O WhatsApp que cai (DEC-251, 252 e 257, `sql/120`): o código direto no "Reconectar", a
+  vigia de 5 em 5 minutos e o aparelho desfeito avisado na hora.
+- DEC-237 a 243: os Termos v10, a credencial única do Postgres (risco aceito), o padrão de nomes da #265, as respostas
+  do redesenho (`docs/front/redesenho.md`) e o código do WhatsApp que não vem (`sql/116`). DEC-248: as telas do Reservio
+  no padrão do painel (#223, fechada em 05/12, `sql/118`).
+- O plano da Maria (DEC-258 a 261, 266 a 269, 278 e 279; `sql/121` a `sql/127`, `sql/134` e `sql/135`; workflows 44, 45
+  e 46): o `maria/conhecimento.md`, a caixa do WhatsApp, a fila `maria_saida`, o lead novo sempre com e-mail ao Jean e à
+  Maria, os leads na Central, o chat da Maria no site, a pessoa que saiu e os avisos das clínicas clientes. Tudo o que
+  fala com a Maria nasce desligado (J-87).
+- DEC-272, 282 e 284 (a assistente das clínicas, a Rúbia, `docs/front/rubia-naturalidade.md`): só mensagem nova, uma vez
+  cada (`sql/128`); calada 12 horas depois que a clínica responde; a apresentação como assistente virtual uma vez, até 3
+  balões curtos, nunca a mesma pergunta de novo; a retomada saiu do 10 (a `rx_retomada_reservar` saiu no `sql/141`,
+  DEC-289).
+- DEC-270, 271, 273 a 275 e 277: as Q-CP1 e os 29 achados do ajuste fino aprovados e aplicados no painel e na Central
+  (`sql/131` e `sql/133`); o AF-1 e o AF-27 só com a troca do Asaas.
+- Cadastro progressivo (DEC-263, 265, 270, 280, 281, 283 a 285; plano `docs/planos/2026-12-05-cadastro-progressivo.md`):
+  o CP-1 (o desenho) e o CP-2 (`sql/136`: a conta pelo código no e-mail, sem senha e sem plano, um teste por WhatsApp, o
+  mínimo e o `entrar_email`) saíram; o CP-4 (`sql/137`: Conta › Plano e pagamento › "Escolher o plano", o
+  `assinatura_escolher_plano` do 24) saiu antes do CP-3; o CP-3 (`sql/138`, a Política v30): o contratar só cria a conta
+  e o painel abre no primeiro acesso ("Sobre a clínica" e "Conectar o WhatsApp"). Quem está no meio do cadastro antigo
+  segue pelos links do e-mail (o `onboarding.html`, o `conectar.html` e o link de pagamento) até o CP-5 (DEC-281);
+  faltam o CP-5 (o resto em contexto), o CP-6 (a retomada) e o CP-7 (a medição).
+- Os Termos: a v11 com a Política v29 (DEC-262 e 276, `sql/132`) e a **v12** (DEC-286, `sql/139`), que descreve o
+  contratar novo (sem CPF nem CNPJ, o aceite único, o registro do aceite com o nome, o e-mail e o WhatsApp, um teste por
+  WhatsApp, o painel também só com um código no e-mail); vale nos contratos novos desde o Merge. DEC-290 (`sql/142`): as
+  chaves dos Termos saíram da Central; a versão vale sozinha (contrato novo na hora; quem já é cliente, 30 dias depois do
+  aviso por e-mail que o 25 manda sozinho a partir da publicação, com a data de cada clínica em `termos_avisos`; o aceite
+  antecipado pela faixa "Termos atualizados" fica).
+- DEC-291 (`sql/143` e `sql/144`, decisões do Jean de 06/12/2026): o chat do site sem a caixa (`sql/143`: a base legal é
+  o pedido do titular, "Pediu resposta" na Central) e ligado do lado da RXSync por último (`sql/144`: o `chat.iniciado`
+  na `maria_eventos`, depois de a Maria ler a base legal), sem o nome da Maria na janela ("RXSync" e
+  "Atendimento automatizado"), sem o atalho para o chat da equipe e, fora do ar, o formulário de contato; Política v31.
+- DEC-293 (`sql/145`, aprovada pelo Jean em 07/12/2026): o chat do site só cai com a fila parada de verdade (2 pedidos
+  sem entrega há mais de 10 minutos ou 1 há mais de 30, entre os das últimas 2 horas), e o 44 avisa em Alertas uma vez
+  por hora enquanto durar.
+- DEC-287: o desenho do programa de indicação (`docs/front/indicacao.md`, as pranchetas no `rxsync`) espera o ok do Jean
+  e as respostas às Q-IND-1 a Q-IND-19; o código só depois, desligado (`indicacao_ligada`), com os Termos v13.
+- DEC-288 (depois desta pilha, à espera): o Chatwoot sai do site, com o `sql/140` e a Política v31. DEC-289: o
+  fechamento (o mapa, o índice e este trecho em dia; o pente fino do código, `sql/141`).
+- A fila (DEC-245; nenhuma Issue sem etapa): #220, o Reservio (falta o R-14 da parte P da #168); #66 e #323, o Asaas fora
+  do sandbox, quando o token de produção sair (o último PR); #168, o roteiro final de testes do Jean; #94, a senha
+  própria dos avisos internos; #265, a padronização dos nomes. A #89 e a #167 acompanham todas. O detalhe das tarefas
+  do Jean fica na #167; a lista única é a saas-standards#2 (ADR 0015), que só o orquestrador escreve.

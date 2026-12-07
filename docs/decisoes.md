@@ -331,7 +331,7 @@ correspondente.
 | [DEC-294](#dec-294) | O aviso do chat do site fora do ar (DEC-293) com o tipo próprio `chat_fora` em Central › Avisos, pelo 02 | vigente | — |
 | [DEC-296](#dec-296) | Avisos internos e ferramentas da IA sem senha (#94, seção 4): os "Notificar (assunto)" chamam o 02 e as ferramentas da IA do 10 chamam o próprio 10 e o 12 por dentro do n8n, sem webhook e sem senha, e cada um só aceita quem deve chamar; o `/notificar`, o `/acionar-equipe`, o `/avaliacao` e o `/agenda-reservio` saíram; a credencial "Evolution API" só nos nós que chamam a Evolution | vigente | — |
 | [DEC-307](#dec-307) | O caso da CLI-904 de 07/12/2026: a assistente das clínicas se apresenta na primeira resposta de cada conversa (o primeiro contato ou 12 horas sem mensagem, calculado no fluxo, com a frase pronta), não responde "Entendi" a um cumprimento, nunca manda a mesma frase duas vezes (conferido no código) e, ao passar para a equipe, diz o assunto; o detalhe novo vai para o mesmo pedido, sem outro aviso nem outro item, e a urgência sempre avisa (`sql/146`) | vigente | — |
-| [DEC-308](#dec-308) | O índice das decisões vigentes (`docs/decisoes-indice.md`, gerado pelo `scripts/decisoes_indice.mjs` e conferido pelo `verificar.mjs`) (ADR 0017, item 9) | vigente | — |
+| [DEC-308](#dec-308) | O índice das decisões vigentes (`docs/decisoes-indice.md`, gerado pelo `scripts/decisoes_indice.mjs` e conferido pelo `verificar.mjs`) e o `CLAUDE.md` enxuto, só com a regra que vale sempre, provado com 12 tarefas fixas antes e depois (ADR 0017, itens 8 e 9) | vigente | — |
 | [DEC-309](#dec-309) | A medição do cache de prompt da OpenAI (ADR 0017, item 10), sem mudar o texto que o modelo vê: o 06 soma o `cached_tokens` e o `cache_write_tokens` no registro da pergunta e o 40 grava o consumo no teste, só números (`sql/156`); o 10 e o 13 medem-se pelo painel da OpenAI | vigente | — |
 | [DEC-310](#dec-310) | "Conectar o WhatsApp" pergunta antes do código qual número vai atender (o do cadastro como sugestão, ou outro); o código sai para o número escolhido, que vira o WhatsApp da clínica e conta para o teste grátis; o do cadastro fica como o contato de quem criou a conta (`sql/157`) | vigente | — |
 | [DEC-311](#dec-311) | Reservio (incidente de 07/12/2026 na CLI-904): a leitura pela data de criação, a conferência reserva por reserva a cada rodada (a reserva não encontrada sai só na segunda vez), nenhum lembrete sem a conferência no Reservio (sem ela, não manda e a clínica vê a tarefa "conferir"), a pesquisa só para consulta conferida e a conferência geral de todas as clínicas no Merge (`sql/158`), com os números na Central | vigente | — |
@@ -8466,24 +8466,32 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
   [`docs/front/rubia-naturalidade.md`](front/rubia-naturalidade.md).
 
 ### DEC-308
-**O índice das decisões vigentes**
+**O índice das decisões vigentes e o `CLAUDE.md` enxuto**
 - **Data:** 07/12/2026.
 - **Contexto:** o `docs/decisoes.md` passou de 700 KB, e uma sessão que o lê inteiro gasta perto de 200 mil tokens e
-  ainda vê as decisões substituídas como se valessem. O ADR 0017 do `saas-standards` (item 9, aprovado pelo Jean em
-  07/12/2026) pede as decisões lidas por índice.
+  ainda vê as decisões substituídas como se valessem; o `CLAUDE.md` tinha 22 KB (o "Onde paramos", a lista das
+  tabelas), lidos em toda mensagem. O ADR 0017 do `saas-standards` (itens 8 e 9, aprovados pelo Jean em 07/12/2026)
+  pede o contexto fixo pequeno e as decisões lidas por índice.
 - **Decisão:** o `scripts/decisoes_indice.mjs` gera o `docs/decisoes-indice.md` da tabela "Índice" deste registro: só
   as decisões vigentes, uma por linha (o número com a âncora, o assunto, as DEC que a situação cita e as páginas do
   mapa); as substituídas, canceladas, adiadas e concluídas ficam só aqui. O `verificar.mjs` grava o índice quando roda
   na máquina e acusa na CI quando o arquivo não bate com o gerado ("Rode: node scripts/decisoes_indice.mjs"), o que
   também resolve um conflito de Merge no índice. As sessões leem o índice e buscam o trecho da DEC com grep, nunca este
-  arquivo inteiro (a regra está no `CLAUDE.md`).
-- **Por quê:** o índice tem cerca de 7% do tamanho do registro e só o que vale; o registro continua inteiro e igual.
+  arquivo inteiro (a regra está no `CLAUDE.md`). O `CLAUDE.md` fica só com a regra que vale sempre, em seções curtas:
+  o "Onde paramos" saiu para o `docs/onde-paramos.md`, a lista das tabelas fica só no `docs/mapa/banco.md` (seção 8), e
+  os servidores e as credenciais, no `docs/inventario.md`, cada um com um ponteiro de uma linha. O `CLAUDE.md` do
+  `rxsync` (público) saiu enxuto no mesmo par, com o detalhe apontado para os documentos de lá.
+- **Por quê:** o índice tem cerca de 7% do tamanho do registro e só o que vale; o registro continua inteiro e igual. O
+  `CLAUDE.md` caiu de 22 KB para cerca de 10 KB. A prova com 12 tarefas fixas (o próximo SQL, o push na `main`, a
+  Issue, o workflow citado, o preço, o plano no workflow, a cópia antes de editar, o caminho do painel, o CFM, o
+  `index.html` do painel, o Merge e a Política), respondidas com o arquivo antigo e com o novo, deu as mesmas decisões;
+  o que mudava a resposta voltou ao `CLAUDE.md`.
 - **Descartado:** o número da linha no índice (muda a cada DEC nova e criaria conflito em todo PR); o índice escrito à
-  mão.
+  mão; `@import` no `CLAUDE.md` (carrega junto e não economiza).
 - **Questões abertas:** nenhuma.
 - **Situação:** vigente.
 - **Código antigo:** —
-- **Origem:** o ADR 0017 do `saas-standards` (item 9), pedido pelo orquestrador.
+- **Origem:** o ADR 0017 do `saas-standards` (itens 8 e 9), pedido pelo orquestrador.
 - **Mapa:** —
 
 ### DEC-309
