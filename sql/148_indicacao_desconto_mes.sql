@@ -166,23 +166,34 @@ CREATE TRIGGER cadastro_indicacao_valor_trg AFTER UPDATE OF asaas_valor ON cadas
 
 -- O 30 (Marcar Pago): a primeira mensalidade do indicado foi paga. Em teste vira Pagou, com o mês 7 dias depois (Q-IND-2);
 -- para conferir continua para conferir (o "Vale" libera). Um desconto ainda na fila não sai mais. Nunca dá erro.
+-- Pagou antes de os 15% entrarem no Asaas (o desconto não foi gravado): a indicação vai para conferir
+-- (pago_sem_desconto), com o aviso, para o Jean devolver os 15% (Anexo V, item 2); o "Vale" volta a Pagou, com o mesmo prazo.
 CREATE OR REPLACE FUNCTION rx_indicacao_pagou(p_cliente text, p_pagamento text) RETURNS jsonb LANGUAGE plpgsql AS $$
-DECLARE i indicacoes;
+DECLARE i indicacoes; b cadastro; v_sem boolean;
 BEGIN
   SELECT * INTO i FROM indicacoes WHERE indicado = p_cliente FOR UPDATE;
   IF NOT FOUND OR i.pago_em IS NOT NULL OR i.estado NOT IN ('em_teste', 'conferir') THEN RETURN '{}'; END IF;
+  v_sem := i.estado = 'em_teste' AND i.desconto_valor IS NULL;
   UPDATE indicacoes SET pago_em = now(), pagamento_id = left(COALESCE(p_pagamento, ''), 80),
-         estado = CASE WHEN estado = 'em_teste' THEN 'pagou' ELSE estado END,
-         libera_em = CASE WHEN estado = 'em_teste' THEN rx_indicacao_hoje() + 7 END
+         estado = CASE WHEN v_sem THEN 'conferir' WHEN estado = 'em_teste' THEN 'pagou' ELSE estado END,
+         motivo = CASE WHEN v_sem THEN 'pago_sem_desconto' ELSE motivo END,
+         conferir_desde = CASE WHEN v_sem THEN now() ELSE conferir_desde END,
+         libera_em = CASE WHEN estado = 'em_teste' THEN rx_indicacao_hoje() + 7 ELSE libera_em END
    WHERE id = i.id;
   UPDATE central_pedidos_asaas SET status = 'falhou', feito_em = now(), resposta = 'pago antes do desconto'
    WHERE tipo = 'desconto_primeira' AND status = 'pendente' AND efeito->>'indicacao_id' = i.id::text;
-  RETURN jsonb_build_object('indicacao', CASE WHEN i.estado = 'em_teste' THEN 'pagou' ELSE 'conferir' END);
+  IF v_sem THEN
+    SELECT * INTO b FROM cadastro WHERE cliente_id = i.indicado ORDER BY row_number LIMIT 1;
+    PERFORM rx_central_aviso_gravar('financeiro', 'indicacao_conferir', i.indicado,
+      '💸 Indicação: ' || COALESCE(rx_central_nome(b), i.indicado) || ' (' || i.indicado || ') pagou a primeira mensalidade antes de os 15% entrarem no Asaas. '
+      || 'Devolva os 15% no Asaas (Anexo V, item 2) e diga "Vale" em Financeiro › "Ver as indicações".');
+  END IF;
+  RETURN jsonb_build_object('indicacao', CASE WHEN v_sem OR i.estado <> 'em_teste' THEN 'conferir' ELSE 'pagou' END);
 EXCEPTION WHEN OTHERS THEN
   RAISE WARNING 'rx_indicacao_pagou: %', SQLSTATE;
   RETURN '{}';
 END $$;
-COMMENT ON FUNCTION rx_indicacao_pagou(text, text) IS 'O 30 (Marcar Pago): o primeiro pagamento do indicado. Em teste vira Pagou, com o mês grátis 7 dias depois (sql/148, Q-IND-2).';
+COMMENT ON FUNCTION rx_indicacao_pagou(text, text) IS 'O 30 (Marcar Pago): o primeiro pagamento do indicado. Em teste vira Pagou, com o mês grátis 7 dias depois (sql/148, Q-IND-2); pago antes de os 15% entrarem, para conferir (pago_sem_desconto), com o aviso para devolver os 15%.';
 
 -- A cobrança de quem indicou que o mês grátis remove: da assinatura dela, sem taxa, pendente e vencendo daqui a 3 dias
 -- ou mais (Q-IND-5), na foto do Asaas, sem as já puladas nem as que outra indicação está usando.
@@ -380,7 +391,10 @@ BEGIN
       v_aviso := '💳 Indicação: o mês grátis de ' || COALESCE(rx_central_nome(a), i.quem_indicou) || ' (' || i.quem_indicou || ') foi usado: a cobrança de '
         || COALESCE(to_char((v_alvo->>'vencimento')::date, 'DD/MM/YYYY'), '?') || ' saiu do Asaas.';
     ELSE
+      -- A cobrança recusada fica entre as puladas: depois do "Vale", a rodada escolhe a seguinte, sem tentar a mesma todo dia.
       UPDATE indicacoes SET estado = 'conferir', motivo = 'remover_recusado', conferir_desde = now(),
+             puladas = CASE WHEN cobranca_alvo <> '' AND NOT (cobranca_alvo = ANY (puladas)) THEN array_append(puladas, cobranca_alvo) ELSE puladas END,
+             cobranca_alvo = '',
              detalhe = detalhe || jsonb_build_object('resposta', left(COALESCE(p_resumo, ''), 300)) WHERE id = i.id;
       v_aviso := '⚠️ Indicação: o Asaas recusou tirar a cobrança do mês grátis de ' || COALESCE(rx_central_nome(a), i.quem_indicou) || ' (' || i.quem_indicou
         || '). O mês continua ganho; veja em Financeiro › "Ver as indicações".';
@@ -416,4 +430,4 @@ BEGIN
 END $$;
 COMMENT ON FUNCTION rx_asaas_pedido_resultado(bigint, boolean, text, jsonb) IS 'O resultado de um pedido ao Asaas: os 4 tipos da indicação pela rx_indicacao_pedido_resultado (sql/148); os outros, como antes (rx_asaas_pedido_resultado_ind).';
 
-COMMENT ON COLUMN indicacoes.motivo IS 'Por que foi para conferir ou não valeu: mesmo_documento, mesmo_whatsapp, mesmo_email, mesmo_asaas, desconto_recusado, asaas_sem_resposta, pagamento_nao_confirmado, remover_recusado, pix_combinado, anual_a_vista (sql/148), teste_sem_pagamento, desistiu, estorno ou jean.';
+COMMENT ON COLUMN indicacoes.motivo IS 'Por que foi para conferir ou não valeu: mesmo_documento, mesmo_whatsapp, mesmo_email, mesmo_asaas, desconto_recusado, pago_sem_desconto, asaas_sem_resposta, pagamento_nao_confirmado, remover_recusado, pix_combinado, anual_a_vista (sql/148), teste_sem_pagamento, desistiu, estorno ou jean.';

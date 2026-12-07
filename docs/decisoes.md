@@ -8441,7 +8441,9 @@ pergunta repetida; a retomada sai do 10**
     31, que volta a cobrança ao cheio) também. O e-mail com o link diz os 15% (entram no link em até 15 minutos);
   - **o pagamento**: o "Entender evento" aceita o cheio ou o valor com desconto (`rx_indicacao_valor_esperado`,
     Q-IND-19); o "Marcar Pago" passa a indicação a Pagou (`rx_indicacao_pagou`), com o mês 7 dias depois do pagamento;
-    um desconto ainda na fila não sai mais;
+    um desconto ainda na fila não sai mais. Pagou antes de os 15% entrarem no Asaas (o desconto não foi gravado): a
+    indicação vai para conferir (`pago_sem_desconto`), com o aviso para o Jean devolver os 15% (Anexo V, item 2); o "Vale"
+    volta a Pagou, com o mesmo prazo do mês;
   - **a rodada do dia** (`rx_indicacao_rodada`, uma vez por dia depois das 8h10, chamada pela `rx_asaas_pedidos_pegar`
     do 31, sem nó novo): o teste encerrado há mais de 15 dias, a clínica indicada cancelada ou com o cancelamento
     pedido viram Não valeu; depois dos 7 dias, o `GET /payments/{id}` do pagamento do indicado na hora (estorno ou
@@ -8454,7 +8456,8 @@ pergunta repetida; a retomada sai do 10**
     a "Data da próxima cobrança" da ficha) e diz "Vale", que marca o mês como usado. O adiamento automático da anuidade
     (Q-IND-3) fica para quando o sandbox mostrar como o Asaas muda a próxima anuidade de uma assinatura à frente;
   - **o "Vale" depois da parte 2**: num pagamento que o Asaas não confirmou, dá o mês; no desconto recusado, pede os
-    15% de novo; na remoção recusada, o mês volta a ganho e a rodada tenta de novo;
+    15% de novo; na remoção recusada, o mês volta a ganho e a rodada tenta a mensalidade seguinte (a recusada fica entre
+    as puladas, sem nova tentativa todo dia);
   - **desligado**: nada age sem a `indicacao_ligada`, menos no Asaas de testes (`asaas_ambiente` diferente de
     `producao`), para o plano de testes com a clínica de teste da cobrança. O pedido à Maria (`mensagem.pedido`, modelo
     `indicacao-mes-ganho`) só sai quando o tipo entrar na `maria_eventos` (a parte 5);

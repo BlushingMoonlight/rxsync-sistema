@@ -6,7 +6,7 @@
 -- desconto (gravado ou para conferir); o "Vale" que pede os 15%; a troca de valor que pede de novo; o Marcar Pago; a
 -- rodada do dia (uma vez por dia, depois das 8h10): o teste sem pagamento, a desistência, o GET do pagamento e o mês
 -- ganho, o estorno, a mensalidade escolhida (a da assinatura, sem taxa, 3 dias à frente), o GET e o DELETE, a pulada, a
--- recusada, o Pix combinado e o anual à vista; o alerta de volume; os outros pedidos da fila seguem como antes.
+-- recusada (que fica entre as puladas), o pagamento antes dos 15% (para conferir), o Pix combinado e o anual à vista; o alerta de volume; os outros pedidos da fila seguem como antes.
 -- Uso: psql -v ON_ERROR_STOP=1 -d <banco de teste> -f scripts/cenarios/54_indicacao_sql148_teste.sql
 BEGIN;
 SET client_min_messages = warning;
@@ -85,11 +85,25 @@ SELECT pg_temp.ok((SELECT valor_primeira = 509.15 AND desconto_valor IS NULL FRO
                   AND EXISTS (SELECT 1 FROM central_pedidos_asaas WHERE tipo = 'desconto_primeira' AND cliente_id = 'CLI-T148-B' AND status = 'pendente'
                                 AND corpo->>'value' = '509.15'), 'a troca de valor: os 15% de novo, sobre 599,00');
 
--- O Marcar Pago: Pagou, o mês 7 dias depois; o desconto ainda na fila não sai mais.
+-- O Marcar Pago depois de os 15% entrarem no Asaas: Pagou, o mês 7 dias depois.
+SELECT pg_temp.responder('desconto_primeira', true, 'ok PENDING pay_b1');
+SELECT pg_temp.ok((SELECT desconto_valor = 89.85 FROM pg_temp.ind('CLI-T148-B')), 'os 15% sobre 599,00 gravados');
 SELECT pg_temp.ok(rx_indicacao_pagou('CLI-T148-B', 'pay_b1')->>'indicacao' = 'pagou', 'pagou');
 SELECT pg_temp.ok((SELECT estado = 'pagou' AND pagamento_id = 'pay_b1' AND libera_em = rx_indicacao_hoje() + 7 FROM pg_temp.ind('CLI-T148-B')), 'Pagou, com o mês 7 dias depois');
-SELECT pg_temp.ok(NOT EXISTS (SELECT 1 FROM central_pedidos_asaas WHERE tipo = 'desconto_primeira' AND cliente_id = 'CLI-T148-B' AND status = 'pendente'), 'o desconto na fila não sai mais');
 SELECT pg_temp.ok(rx_indicacao_pagou('CLI-T148-B', 'pay_b9') = '{}', 'o segundo pagamento não muda nada');
+-- Pagou antes de os 15% entrarem (o desconto ainda na fila): para conferir, com o aviso para devolver os 15% (Anexo V, item 2).
+INSERT INTO cadastro (cliente_id, nome_exibicao, email, telefone, status, modalidade, plano, valor_mensal, asaas_valor) VALUES
+  ('CLI-T148-I', 'Clínica Exemplo I', 'i@exemplo.invalid', '48900014809', 'Em teste', 'teste', 'Essencial', '299,00', '299,00');
+INSERT INTO indicacoes (quem_indicou, indicado, codigo, estado) VALUES ('CLI-T148-A', 'CLI-T148-I', 'T148AA', 'em_teste');
+SELECT rx_indicacao_desconto('CLI-T148-I', '{"id": "pay_i1", "valor": "299", "vencimento": "2026-12-20", "forma": "UNDEFINED"}');
+SELECT pg_temp.ok(rx_indicacao_pagou('CLI-T148-I', 'pay_i1')->>'indicacao' = 'conferir', 'pago antes dos 15%: para conferir');
+SELECT pg_temp.ok((SELECT estado = 'conferir' AND motivo = 'pago_sem_desconto' AND pago_em IS NOT NULL AND libera_em = rx_indicacao_hoje() + 7 FROM pg_temp.ind('CLI-T148-I')),
+                  'para conferir (pago_sem_desconto), com o pagamento e o prazo do mês guardados');
+SELECT pg_temp.ok(NOT EXISTS (SELECT 1 FROM central_pedidos_asaas WHERE tipo = 'desconto_primeira' AND cliente_id = 'CLI-T148-I' AND status = 'pendente'), 'o desconto na fila não sai mais');
+SELECT pg_temp.ok(EXISTS (SELECT 1 FROM central_avisos WHERE tipo = 'indicacao_conferir' AND cliente_id = 'CLI-T148-I' AND texto LIKE '%Devolva os 15%%'), 'o aviso para devolver os 15%');
+SELECT rx_central_indicacoes('indicacao_marcar', repeat('1', 64), jsonb_build_object('id', (pg_temp.ind('CLI-T148-I')).id, 'valor', 'vale', 'motivo', 'Devolvi os 15% no Asaas'), '10.0.0.1', 'iPad');
+SELECT pg_temp.ok((SELECT estado = 'pagou' AND libera_em = rx_indicacao_hoje() + 7 FROM pg_temp.ind('CLI-T148-I')), 'o "Vale": Pagou, com o mesmo prazo do mês');
+UPDATE indicacoes SET estado = 'nao_valeu', motivo = 'jean' WHERE indicado = 'CLI-T148-I';   -- fora do resto do teste
 
 -- A rodada: o teste encerrado há mais de 15 dias não valeu; a desistência; os 7 dias e o GET.
 UPDATE cadastro SET status = 'Teste encerrado', trial_fim = to_char(rx_indicacao_hoje() - 20, 'YYYY-MM-DD') WHERE cliente_id = 'CLI-T148-C';
@@ -143,8 +157,19 @@ UPDATE indicacoes SET estado = 'usando', cobranca_alvo = 'pay_a9', detalhe = det
 SELECT rx_indicacao_pedido((pg_temp.ind('CLI-T148-F')).id, 'CLI-T148-A', 'indicacao_mes', 'DELETE', 'pay_a9');
 SELECT pg_temp.ok(pg_temp.responder('indicacao_mes', false, 'erro: não pode')->>'aviso_equipe' LIKE '⚠️%recusou tirar%', 'o DELETE recusado: o aviso');
 SELECT pg_temp.ok((SELECT estado = 'conferir' AND motivo = 'remover_recusado' AND mes_ganho_em IS NOT NULL FROM pg_temp.ind('CLI-T148-F')), 'para conferir, o mês continua ganho');
+SELECT pg_temp.ok((SELECT cobranca_alvo = '' AND 'pay_a9' = ANY (puladas) FROM pg_temp.ind('CLI-T148-F')), 'a cobrança recusada fica entre as puladas');
+-- O "Vale" depois da remoção recusada: o mês volta a ganho e a rodada escolhe a seguinte, nunca a mesma de novo.
+SELECT rx_central_indicacoes('indicacao_marcar', repeat('1', 64), jsonb_build_object('id', (pg_temp.ind('CLI-T148-F')).id, 'valor', 'vale', 'motivo', 'Tentar a próxima'), '10.0.0.1', 'iPad');
+SELECT pg_temp.ok((SELECT estado = 'mes_ganho' FROM pg_temp.ind('CLI-T148-F')), 'o "Vale": o mês volta a ganho');
+SELECT rx_asaas_foto_gravar('CLI-T148-A', true, jsonb_build_array(
+  jsonb_build_object('id', 'pay_a9', 'status', 'PENDING', 'valor', 599, 'vencimento', to_char(rx_indicacao_hoje() + 15, 'YYYY-MM-DD'), 'assinatura', 'sub_t148a', 'taxa', false),
+  jsonb_build_object('id', 'pay_a3', 'status', 'PENDING', 'valor', 599, 'vencimento', to_char(rx_indicacao_hoje() + 45, 'YYYY-MM-DD'), 'assinatura', 'sub_t148a', 'taxa', false)));
+SELECT rx_indicacao_rodada();
+SELECT pg_temp.ok((SELECT estado = 'usando' AND cobranca_alvo = 'pay_a3' FROM pg_temp.ind('CLI-T148-F')), 'a rodada pega a seguinte (pay_a3), não a recusada');
+SELECT pg_temp.ok(NOT EXISTS (SELECT 1 FROM central_pedidos_asaas WHERE caminho = '/payments/pay_a9' AND status = 'pendente'), 'nenhum pedido novo para a recusada');
+UPDATE central_pedidos_asaas SET status = 'feito' WHERE caminho = '/payments/pay_a3' AND status = 'pendente';
 -- Pix combinado e anual à vista: para conferir; o "Vale" marca o mês como usado (lançado à mão).
-UPDATE indicacoes SET estado = 'mes_ganho', motivo = '', cobranca_alvo = '' WHERE indicado = 'CLI-T148-F';
+UPDATE indicacoes SET estado = 'mes_ganho', motivo = '', cobranca_alvo = '', decisao = '', conferida_em = NULL WHERE indicado = 'CLI-T148-F';   -- o "Vale" de antes (a mesma hora na transação)
 UPDATE cadastro SET pagamento_fora_asaas = 'SIM' WHERE cliente_id = 'CLI-T148-A';
 SELECT rx_indicacao_rodada();
 SELECT pg_temp.ok((SELECT estado = 'conferir' AND motivo = 'pix_combinado' FROM pg_temp.ind('CLI-T148-F')), 'o Pix combinado: para conferir');
