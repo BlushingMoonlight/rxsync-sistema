@@ -167,10 +167,10 @@ Nunca escritos aqui. Só marcadores, que vêm da tabela oficial no Merge:
 
 ### Como as mensagens são contadas?
 - id: R-017
-- resposta: Conta cada mensagem enviada ou recebida pela assistente. As 5.000 do mês dão cerca de 166 por dia. O consumo aparece no painel; avisamos perto do limite e, se passar, só cobramos a mais com o seu aceite por escrito.
+- resposta: Conta cada mensagem enviada ou recebida pela assistente. As 5.000 do mês dão cerca de 166 por dia. O consumo aparece no painel; podemos avisar perto do limite e, se passar, só cobramos a mais com o seu aceite por escrito.
 - site: sim
 - revisar em: 2027-06-04
-- origem: o FAQ do site, 05/12/2026 (DEC-258)
+- origem: o FAQ do site, 05/12/2026 (DEC-258); "podemos avisar", pela cláusula 11.4 dos Termos, 07/12/2026 (DEC-302)
 
 ### Posso perder o meu número?
 - id: R-018

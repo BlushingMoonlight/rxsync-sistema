@@ -344,7 +344,7 @@ A etapa 3 de 3 da página do painel (DEC-198, DEC-199 e DEC-200). O lugar, o `#g
 - **Preços:** "R$" com espaço fixo (`&nbsp;` no texto, `\u00a0` nos scripts) na página inicial, no contratar, na página
   do anúncio e no onboarding; o `verificar_site.mjs` acusa "R$ " com espaço comum (fora a Central e os Termos).
 - **Planos:** a caixa da Implantação com 2 itens e uma frase; o rodapé com 4 itens ("Troca de plano e ajustes pelo
-  painel"); a nota das mensagens igual à Dúvida "Como as mensagens são contadas?" ("avisamos perto do limite e, se passar,
+  painel"); a nota das mensagens igual à Dúvida "Como as mensagens são contadas?" ("podemos avisar perto do limite e, se passar,
   …").
 - **Ícones:** favicon de 32 e 512 com margem, 180 quadrado de fundo inteiro e os novos `rxsync-maskable-192/512.png` nos
   manifests do painel e da Central (`purpose` "any" e "maskable").

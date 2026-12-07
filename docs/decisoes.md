@@ -8452,6 +8452,9 @@ pergunta repetida; a retomada sai do 10**
   - **os Termos não mudam aqui:** a frase sugerida para a v13 vai ao orquestrador (a cláusula 4.8 passa a dizer que os 7
     dias valem por liberalidade da RXSync, também para quem contrata como pessoa jurídica ou para a sua atividade
     profissional, e a cláusula 3 deixa de chamá-los de "direito de arrependimento" das normas de consumo).
+  - **o aviso perto do limite** (a cláusula 11.4 dos Termos diz que a RXSync pode avisar): o "Resumo do contrato", a
+    resposta R-017 do `maria/conhecimento.md` (a Dúvida "Como as mensagens são contadas?") e a nota das mensagens do site
+    dizem "podemos avisar perto do limite", sem prometer o aviso.
 - **Por quê:** o resumo antes de pagar, com destaque para o que limita direitos (a pesquisa de 02/12/2026, seção 5.3
   de [`front/pesquisa-design.md`](front/pesquisa-design.md)); os números do servidor não ficam velhos quando o preço
   ou a franquia mudam; prometer o direito do CDC a quem não o tem confundiria a clínica, e a devolução em 7 dias continua
