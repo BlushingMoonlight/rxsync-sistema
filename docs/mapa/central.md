@@ -176,7 +176,11 @@ flowchart LR
   cadastro, no teste ou num pedido do chat de antes) e, sem ela, "Pediu resposta" no pedido do chat sem a caixa (a
   `base_legal` `pedido_do_titular` no detalhe, `sql/143`, DEC-291). No item: "WhatsApp" e "Já respondi" (um toque, com "Desfazer"). O Hoje mostra os leads sem
   resposta (atenção depois de 24 horas) e o número na seção; o Crescimento ficou só com os números e a medição dos
-  leads (as listas saíram, Q-LD-1).
+  leads (as listas saíram, Q-LD-1) e, desde o `sql/155` (DEC-304, o CP-7), a medição do cadastro progressivo: o resumo
+  das 4 últimas semanas fechadas com as metas do plano (começou → conta, conta → WhatsApp em 24 horas, primeira
+  resposta em 7 dias, conta → pagou, parados que voltaram e a mediana da conta à primeira resposta, cada um com "na
+  meta" ou "abaixo da meta") e "Cadastro por semana", uma linha por semana do primeiro código pedido (12 semanas; a
+  da semana atual "em andamento"), com os códigos usados, a retomada e o dia do pagamento.
 - **Caminho no topo (iPad e computador):** começa pelo grupo do menu (Operação, Análise, Sistema). Até o pente
   fino da camada 3 (I-08), Segurança, API e Ajustes diziam "Administração"
   e Avisos dizia "Análise"; o `rxsync/scripts/central_caminho.mjs` confere.
@@ -506,6 +510,7 @@ Saiu da lista em 23/10/2026 (N-30): o risco de o n8n não ligar o 06, que só te
 
 Decisões do [registro](../decisoes.md) que valem para esta página. Decisão nova que mexe nesta parte do sistema entra aqui também (DEC-008).
 
+- [DEC-304](../decisoes.md#dec-304) · A medição do cadastro progressivo em Crescimento (30 dias), por semana, com as metas (`sql/155`, o CP-7)
 - [DEC-301](../decisoes.md#dec-301) · "Reenviar o link de conexão" sai do menu Ações (a clínica conecta no painel); "Reenviar o onboarding" manda o e-mail "Entrar no painel" do 21
 - [DEC-052](../decisoes.md#dec-052) · n8n fica no sslip.io
 - [DEC-053](../decisoes.md#dec-053) · Central RXSync: o que é, o que fica fora, fases e prazos
