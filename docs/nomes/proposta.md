@@ -1,8 +1,8 @@
 # O padrão dos nomes (proposta da #265, etapa 2)
 
 **O que é:** o padrão de nomes do sistema numa página, para o Jean aprovar de uma vez. **Para quem:** o Jean, e depois
-quem for renomear. As regras são as que o Jean já aprovou na [DEC-239](../decisoes.md#dec-239) (02/12/2026), mais 2
-escolhas novas que o [levantamento de 07/12](levantamento.md) mostrou. **Nada foi renomeado.**
+quem for renomear. As regras são as que o Jean já aprovou na [DEC-239](../decisoes.md#dec-239) (02/12/2026), mais 3
+escolhas novas que o [levantamento de 07/12](levantamento.md) mostrou (as Q-NOM, no fim; o que é novo está marcado "(novo)"). **Nada foi renomeado.**
 
 ## As regras
 
@@ -19,7 +19,7 @@ escolhas novas que o [levantamento de 07/12](levantamento.md) mostrou. **Nada fo
    `_comum`. Página publicada nunca muda de endereço. Pasta nova usa `LEIA-ME.md`.
 9. **Credencial:** diz o serviço e o dono, nunca o ambiente. *Antes:* "Asaas Sandbox". *Depois:* "Asaas RXSync".
 10. **Palavras:** a do dicionário (`docs/mapa/painel-novo.md`, seção 2) em tudo que se lê. "Clínica" para quem a
-    clínica lê; "cliente" só na Central e no código. A assistente que atende os pacientes é **a assistente**; o nome
+    clínica lê; "cliente" só na Central e no código. (novo, Q-NOM-3) A assistente que atende os pacientes é **a assistente**; o nome
     que cada clínica dá a ela (como a "Rúbia" dos testes) não vira nome do produto.
 
 **Ficam como estão (exceções escritas):** `cliente_id`, `cadastro` e as colunas da planilha, `conta_id` (a conta do
@@ -30,11 +30,11 @@ Chatwoot), os `status` e `estado` de hoje, `utm_*`, o caminho `/webhook/autoedic
 
 | Pacote | O que leva | Tamanho |
 |---|---|---|
-| **B. n8n** | 4 nomes de workflow (04, 05, 13, 24), 7 webhooks, 6 agendamentos, 8 notas, 3 maiúsculas, "Precisam de você" → "Precisa de você", a nota "24 nós" → 25; a linha da "Rúbia" no `CLAUDE.md` | 28 nós e 4 arquivos; ~55 ligações nos workflows, ~50 cenários, 42 citações de "Precisam" |
-| **C. `token_autoedicao` → `chave_interna`** | 1 SQL (a coluna, 16 funções, 1 índice), 6 workflows, cenários, mapa | ~72 trocas em 46 arquivos |
-| **D. site** | `csp_teste.mjs` → `csp_comum.mjs`; `painel_precisam.mjs` → `painel_precisa.mjs` | 2 arquivos, 13 `import`; par com o sistema só se o mapa citar |
-| **E. credencial do Asaas** | "Asaas Sandbox" → "Asaas RXSync" | vai no PR do B-02 (25 nós) |
-| **F. conferência** (Q-NOM-2) | o `verificar.mjs` passa a acusar webhook, agendamento, nota principal e coluna nova fora das regras 3 a 6 | 1 script |
+| **B. n8n** | 4 nomes de workflow (04, 05, 13, 24), 7 webhooks, 6 agendamentos, 8 notas, 3 maiúsculas, "Precisam de você" → "Precisa de você", a nota "24 nós" → 25; (novo, Q-NOM-3) a linha da "Rúbia" no `CLAUDE.md` | 1 PR; 4 arquivos renomeados, 28 nós com nome novo e cerca de 140 trocas (nos workflows, em uns 50 testes e 37 citações de "Precisam") |
+| **C. `token_autoedicao` → `chave_interna`** | 1 SQL (a coluna, 16 funções, 1 índice), 6 workflows, cenários, mapa | 1 PR; cerca de 70 trocas em 46 arquivos, mais 1 SQL |
+| **D. site** | `csp_teste.mjs` → `csp_comum.mjs`; (novo, Q-NOM-3) `painel_precisam.mjs` → `painel_precisa.mjs` | 1 PR no site; 2 arquivos renomeados e 13 trocas; par com o sistema só se o mapa citar |
+| **E. credencial do Asaas** | "Asaas Sandbox" → "Asaas RXSync" | nenhum PR próprio: vai no PR do B-02 (25 nós) |
+| **F. conferência** (Q-NOM-2) | o `verificar.mjs` passa a acusar webhook, agendamento, nota principal e coluna nova fora das regras 3 a 6 | 1 PR; 1 arquivo |
 
 **Ordem:** B, C, D e F, um PR por pacote, cada um com a cópia nova do n8n antes, uma DEC e os testes verdes; E com o
 B-02. A Fase 4 terminou em 04/12, então nada mais espera. Ao fim do último, a #265 fecha.
@@ -43,8 +43,13 @@ B-02. A Fase 4 terminou em 04/12, então nada mais espera. Ao fim do último, a 
 
 - **Q-NOM-1. A coluna da situação.** A DEC-239 disse `situacao` para tabela nova, mas duas tabelas da Maria
   (`maria_saida`, `leads_marcas`) usaram `estado`. *Sugestão:* a regra fica `situacao`; as duas ficam como estão
-  (renomear recriaria 16 funções e mexeria em 3 workflows, por nenhum ganho para quem usa) e a conferência do Pacote F impede o próximo desvio.
+  (renomear recriaria 7 funções e mexeria em 2 workflows, o 44 e o 45, por nenhum ganho para quem usa) e a conferência do Pacote F impede o próximo desvio.
 - **Q-NOM-2. Conferir as regras sozinho.** O que o `verificar.mjs` confere ficou no padrão; o que só estava escrito
   escorregou. *Sugestão:* sim, o Pacote F, depois do B (para não acusar os nomes que o B troca).
+- **Q-NOM-3. Os 3 acertos novos, fora da DEC-239.** (a) Regra 10: a assistente dos pacientes é "a assistente";
+  "Rúbia" é o nome que a clínica inventada dos testes dá a ela, e não vira nome do produto (sai do `CLAUDE.md`; o
+  título do `rubia-naturalidade.md` passa a "a assistente das clínicas", o arquivo fica); (b) a linha do `CLAUDE.md`
+  no Pacote B; (c) `painel_precisam.mjs` → `painel_precisa.mjs` no Pacote D, o nome do bloco desde a DEC-187.
+  *Sugestão:* sim aos três.
 
-Para aprovar: "ok no padrão, Q-NOM-1 e Q-NOM-2 como sugerido" (ou o que mudar).
+Para aprovar: "ok no padrão, Q-NOM-1 a Q-NOM-3 como sugerido" (ou o que mudar).

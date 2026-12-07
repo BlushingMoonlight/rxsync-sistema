@@ -12,7 +12,7 @@ então. O detalhe de cada caso antigo (onde aparece, linha por linha) continua n
 **Base:** `rxsync-sistema` `e45e269` e `rxsync` `f9f1ea7` (07/12/2026). O banco foi contado num banco-modelo montado do
 zero com a `instalacao/`, o `sql/historico/` e todos os `sql/` até o 145 (sem o 140), como o
 `rodar_cenarios.mjs --modelo`. "Vivo" quer dizer fora dos documentos históricos (`docs/decisoes.md`,
-`docs/auditorias/`, `docs/planos/`, `docs/pente-fino/`) e dos `sql/` já aplicados, que nunca se editam.
+`docs/auditorias/`, `docs/planos/`, `docs/pente-fino/`, `docs/front/plano.md`) e dos `sql/` já aplicados, que nunca se editam.
 
 ---
 
@@ -92,7 +92,7 @@ O nome da Maria fica só no nome interno: a janela do site diz "RXSync" e "Atend
 | Caso | Hoje | Situação |
 |---|---|---|
 | `cliente_id` (o código da clínica) | 49 tabelas (eram 47) | exceção escrita (DEC-239) |
-| `token_autoedicao` | 1 coluna; 16 funções e 1 índice no banco; 72 citações vivas em 46 arquivos (6 workflows, 32 cenários, `verificar.mjs`, 4 páginas do mapa, `CLAUDE.md`) | **aberto**: vira `chave_interna` no Pacote C |
+| `token_autoedicao` | 1 coluna; 16 funções e 1 índice no banco; 72 citações vivas em 46 arquivos (6 workflows, 32 cenários, `verificar.mjs`, 4 páginas do mapa, `CLAUDE.md`, `docs/testes/` e `scripts/historico/`) | **aberto**: vira `chave_interna` no Pacote C |
 | `status` × `situacao` × `estado` | `status` em 9 tabelas, `situacao` em 4, `estado` em 3 (eram 9, 4 e 1) | **novo desvio**: `maria_saida.estado` e `leads_marcas.estado` são de depois da regra |
 | `conta_id` (a conta do Chatwoot) | 4 tabelas | exceção escrita; "conta" agora também é a conta da clínica do cadastro progressivo (`conta_codigos`, 15 funções `rx_conta_*`) |
 | colunas da planilha no `cadastro` | 177 colunas (eram 171): `trial_fim`, `valor_setup`, `data_golive`, `website_token`, `inbox_id*`, 15 que começam com `_`… | exceção escrita |
@@ -113,8 +113,8 @@ O nome da Maria fica só no nome interno: a janela do site diz "RXSync" e "Atend
 | a Central | "Central RXSync", "Central do administrador" (04), "Coleta da central" (05) | não |
 | o painel | "painel da clínica", "Painel do cliente" (24), "autoedição" (`token_autoedicao`, `/webhook/autoedicao`) | não; o caminho fica (exceção) |
 | a IA de gestão | "Assistente de gestão" × "Assistente do dono" (13) | não |
-| o bloco de Hoje | "Precisa de você" × "Precisam de você" | 42 citações vivas em 18 arquivos do sistema (10, 24, 29, 7 cenários, `CLAUDE.md`, 6 documentos); 0 no site |
-| a assistente das clínicas | "Assistente" (dicionário), "IA de atendimento" (10), "a Rúbia" (`CLAUDE.md` e `docs/front/rubia-naturalidade.md`) | **novo**: "Rúbia" é o nome de uma clínica inventada nos cenários (cada clínica dá o nome da sua), mas os documentos passaram a usá-lo como nome da assistente |
+| o bloco de Hoje | "Precisa de você" × "Precisam de você" | 37 citações vivas em 17 arquivos do sistema (10, 24, 29, 7 cenários, `CLAUDE.md`, 6 documentos); 0 no site |
+| a assistente das clínicas | "Assistente" (dicionário), "IA de atendimento" (10), "a Rúbia" (`CLAUDE.md`, o título do `docs/front/rubia-naturalidade.md`, `docs/front/plano.md`) | **novo**: nos cenários `10_naturalidade_*`, a clínica inventada é o "consultório da Dra. Ana Teste", e "Rúbia" é o nome que essa clínica dá à assistente na saudação (cada clínica dá o nome da sua); os documentos passaram a usar esse nome como se fosse o da assistente do produto |
 | a credencial do Asaas | "Asaas Sandbox", que vai guardar a chave de produção | não; vai no B-02 (39 citações em 9 arquivos) |
 | o resumo do paciente | "Resumo do paciente" × "Resumo da conversa" | **resolvido** (DEC-273) |
 
