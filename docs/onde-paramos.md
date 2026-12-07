@@ -62,7 +62,8 @@ este resumo divergir delas, valem elas. As decisões, uma linha cada, estão no 
 - DEC-287 e DEC-297: o programa de indicação (`docs/front/indicacao.md`) foi aprovado pelo Jean em 07/12/2026, com as 19
   sugestões das Q-IND-1 a Q-IND-19 aceitas. O código, em PRs empilhados e desligado (`indicacao_ligada`): a parte 1, o
   banco e a Central (`sql/147`, a tabela `indicacoes`, os códigos e Financeiro › "Ver as indicações"); a parte 2, os 15%
-  e o mês grátis pela fila do 31, no 30 e na rodada do dia (`sql/148`, DEC-298). Ligar é um PR próprio,
+  e o mês grátis pela fila do 31, no 30 e na rodada do dia (`sql/148`, DEC-298); a parte 3, o criar a conta, o pagar,
+  Conta › Indicar uma clínica, o contratar, os Termos v13 e a Política v32 (`sql/149`, DEC-299). Ligar é um PR próprio,
   depois do aviso de 30 dias dos Termos v13.
 - DEC-288 (depois desta pilha, à espera): o Chatwoot sai do site, com o `sql/140` e a Política v31. DEC-289: o
   fechamento (o mapa, o índice e este trecho em dia; o pente fino do código, `sql/141`).

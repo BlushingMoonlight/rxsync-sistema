@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 29 (DEC-290, sql/142): a mesma clínica, 31 dias depois do aviso da v12 (o vale_em dela foi ontem). Esperado: grava o aceite tácito da v12 (cláusula 20.4: continuou usando depois da data), uma vez, e não pede mais nada. (antes: psql -f scripts/cenarios/29_painel_dados.sql -c \"INSERT INTO aceites_documentos (cliente_id, documento, versao, contexto) VALUES ('CLI-PNL-A', 'termos', '2026-12-v11', 'painel')\" -c \"INSERT INTO termos_avisos (cliente_id, versao, email, versao_antes, enviado_em, vale_em, resend_id) VALUES ('CLI-PNL-A', '2026-12-v12', 'dono@clinica-a.test', '2026-12-v11', now() - interval '31 days', (now() AT TIME ZONE 'America/Sao_Paulo')::date - 31 + 30, 'email-simulado')\")",
+  "_sobre": "Workflow 29 (DEC-290, sql/142): a mesma clínica, 31 dias depois do aviso da v12 (o vale_em dela foi ontem). Esperado: grava o aceite tácito da v12 (cláusula 20.4: continuou usando depois da data), uma vez, e não pede mais nada. (antes: psql -f scripts/cenarios/29_painel_dados.sql -c \"INSERT INTO aceites_documentos (cliente_id, documento, versao, contexto) VALUES ('CLI-PNL-A', 'termos', '2026-12-v12', 'painel')\" -c \"INSERT INTO termos_avisos (cliente_id, versao, email, versao_antes, enviado_em, vale_em, resend_id) VALUES ('CLI-PNL-A', '2026-12-v13', 'dono@clinica-a.test', '2026-12-v12', now() - interval '31 days', (now() AT TIME ZONE 'America/Sao_Paulo')::date - 31 + 30, 'email-simulado')\")",
   "inicio": "Webhook",
   "itens": [
     {
@@ -36,10 +36,10 @@
   "_espera": [
     "\"ok\":true",
     "\"pendente\":false",
-    "\"versao\":\"2026-12-v12\"",
+    "\"versao\":\"2026-12-v13\"",
     "\"tacito\":true",
-    "[{\"tacitos_v12\":\"1\"}]"
+    "[{\"tacitos_v13\":\"1\"}]"
   ],
-  "_depois_sql": "SELECT count(*) FILTER (WHERE versao = '2026-12-v12' AND contexto = 'uso_apos_vigencia') AS tacitos_v12 FROM aceites_documentos WHERE cliente_id = 'CLI-PNL-A'",
+  "_depois_sql": "SELECT count(*) FILTER (WHERE versao = '2026-12-v13' AND contexto = 'uso_apos_vigencia') AS tacitos_v13 FROM aceites_documentos WHERE cliente_id = 'CLI-PNL-A'",
   "_nao_espera": []
 }

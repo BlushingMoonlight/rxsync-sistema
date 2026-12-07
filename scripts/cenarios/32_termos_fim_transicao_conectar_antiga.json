@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 32 (DEC-150, DEC-290): a clínica aceitou a v11 e o aviso da v12 saiu há 31 dias: para ela vale só a v12. Conectar com a v11 marcada (página antiga) é recusado com o pedido de recarregar; nada é chamado no Asaas. (antes: psql -f scripts/cenarios/10_pagamento_dados.sql -f scripts/cenarios/32_asaas_dados.sql -c \"UPDATE cadastro SET versao_termos = '2026-12-v11' WHERE cliente_id = 'pag-ess'\" -c \"INSERT INTO termos_avisos (cliente_id, versao, email, versao_antes, enviado_em, vale_em, resend_id) VALUES ('pag-ess', '2026-12-v12', 'pag@clinica.test', '2026-12-v11', now() - interval '31 days', (now() AT TIME ZONE 'America/Sao_Paulo')::date - 31 + 30, 'email-simulado')\")",
+  "_sobre": "Workflow 32 (DEC-150, DEC-290): a clínica aceitou a v11 e o aviso da v12 saiu há 31 dias: para ela vale só a v12. Conectar com a v11 marcada (página antiga) é recusado com o pedido de recarregar; nada é chamado no Asaas. (antes: psql -f scripts/cenarios/10_pagamento_dados.sql -f scripts/cenarios/32_asaas_dados.sql -c \"UPDATE cadastro SET versao_termos = '2026-12-v11' WHERE cliente_id = 'pag-ess'\" -c \"INSERT INTO termos_avisos (cliente_id, versao, email, versao_antes, enviado_em, vale_em, resend_id) VALUES ('pag-ess', '2026-12-v13', 'pag@clinica.test', '2026-12-v11', now() - interval '31 days', (now() AT TIME ZONE 'America/Sao_Paulo')::date - 31 + 30, 'email-simulado')\")",
   "_sessao": "pag-ess",
   "inicio": "Webhook (painel)",
   "itens": [
@@ -41,7 +41,7 @@
     ]
   },
   "_espera": [
-    "Os Termos mudaram. Recarregue a página para ver a versão nova (2026-12-v12)."
+    "Os Termos mudaram. Recarregue a página para ver a versão nova (2026-12-v13)."
   ],
   "_nao_espera": [
     "$aact_",

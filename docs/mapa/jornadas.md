@@ -163,7 +163,7 @@ O diagrama e as duas primeiras linhas da tabela são o caminho anterior, de quem
 
 ```mermaid
 flowchart LR
-  F[contratar.html<br/>etapa 3] -->|mostra preenchido| T[termos/2026-12-v12.html]
+  F[contratar.html<br/>etapa 3] -->|mostra preenchido| T[termos/2026-12-v13.html]
   F -->|aceite| W20[20]
   W20 --> CAD[(cadastro: versao_termos,<br/>data_aceite, ip_aceite,<br/>aceite_dpa, _aceite_termos)]
   W20 --> MAIL[Comprovante com o link<br/>da versão aceita]
@@ -172,9 +172,9 @@ flowchart LR
 
 | Origem | Destino | O que passa |
 |---|---|---|
-| `contratar.html` | `termos/2026-12-v12.html` | Os termos vigentes (v12 desde o Merge do par da DEC-286; antes, a v11, DEC-276; antes, a v10, DEC-237; antes, a v9, DEC-219, a v8, DEC-182, e a v7, DEC-150) aparecem preenchidos com os dados digitados. |
+| `contratar.html` | `termos/2026-12-v13.html` | Os termos vigentes (v13 desde o Merge do par da DEC-299, com o Anexo V, o programa de indicação; antes, a v12, DEC-286; antes, a v11, DEC-276; antes, a v10, DEC-237; antes, a v9, DEC-219, a v8, DEC-182, e a v7, DEC-150) aparecem preenchidos com os dados digitados. |
 | `contratar.html` | 20 | `versao_termos = '2026-12-v11'`, `aceite_dpa = 'SIM'`, `_aceite_termos`; o 20 grava a versão pela regra do contrato novo (`rx_termos_vigente`, DEC-150), a data (horário de Brasília) e o IP do cabeçalho. |
-| Criar a conta (`contratar.html`, DEC-285) | 20 `conta_pedir` e `conta_confirmar` | `versao_termos = '2026-12-v12'` e a versão da Política; a `rx_conta_pedir` grava a versão da página se ela está nas aceitas do contrato novo (`rx_termos_vigente`, `sql/139`) e, senão, a vigente; o `conta_confirmar` cria a conta com o nome e o WhatsApp do pedido daquele código (`sql/139`), grava no `cadastro` o nome, o e-mail, o WhatsApp, a data, o IP e a versão, e na `aceites_documentos` (`cadastro_conta`) os Termos, o Anexo II (`dpa`, a mesma versão) e a Política, com o nome, o e-mail, o WhatsApp, a hora, o IP e o navegador. Sem CPF, CNPJ nem razão social (cláusula 1.3 dos Termos v12, DEC-286). |
+| Criar a conta (`contratar.html`, DEC-285) | 20 `conta_pedir` e `conta_confirmar` | `versao_termos = '2026-12-v13'` e a versão da Política (v32); com o link de indicação (`?indicacao=`, DEC-299), também o `indicacao`, que a `rx_conta_pedir` guarda no lead (`cadastro.indicacao_recebida`, o primeiro fica) e a `rx_conta_confirmar` transforma na indicação (Em teste ou Para conferir, `sql/149`); a `rx_conta_pedir` grava a versão da página se ela está nas aceitas do contrato novo (`rx_termos_vigente`, `sql/139`) e, senão, a vigente; o `conta_confirmar` cria a conta com o nome e o WhatsApp do pedido daquele código (`sql/139`), grava no `cadastro` o nome, o e-mail, o WhatsApp, a data, o IP e a versão, e na `aceites_documentos` (`cadastro_conta`) os Termos, o Anexo II (`dpa`, a mesma versão) e a Política, com o nome, o e-mail, o WhatsApp, a hora, o IP e o navegador. Sem CPF, CNPJ nem razão social (cláusula 1.3 dos Termos v12, DEC-286). |
 | 20 | Clínica | E-mail-comprovante com o link da versão aceita. |
 | Painel, "Sobre a clínica" (desde a DEC-301; antes, o `onboarding.html` e o 22) | 29 `conta_minimo` | Aprovação do conteúdo pelo responsável técnico (o nome, o registro no conselho e a declaração), com a data, a hora e a versão do conteúdo (cláusula 9.2). A conta nova só vai ao ar com ela (o 23). |
 

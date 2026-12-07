@@ -38,7 +38,7 @@
   },
   "_espera": [
     "\"ok\":false",
-    "Marque que leu e aceita os Termos de Uso (versão 2026-12-v12)",
+    "Marque que leu e aceita os Termos de Uso (versão 2026-12-v13)",
     "\"aceites\":\"0\""
   ],
   "_depois_sql": "SELECT count(*) AS aceites FROM aceites_documentos WHERE cliente_id = 'CLI-PNL-A'"
