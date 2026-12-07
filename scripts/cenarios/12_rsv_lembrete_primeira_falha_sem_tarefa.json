@@ -1,6 +1,6 @@
 {
   "_sobre": "Workflow 12, conferência antes do lembrete (DEC-311): o Reservio não responde pela primeira vez seguida nesta clínica, e o lembrete ainda tem tempo: não sai, conta a falha e ainda não abre a tarefa nem o WhatsApp de alertas (a próxima rodada do 11 tenta de novo). (antes: psql -f scripts/cenarios/12_reservio_dados.sql)",
-  "inicio": "Quando chamado pelo 24",
+  "inicio": "Quando chamado (24 ou IA do 10)",
   "itens": [
     {
       "acao": "conferir",

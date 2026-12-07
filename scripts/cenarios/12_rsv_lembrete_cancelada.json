@@ -1,6 +1,6 @@
 {
   "_sobre": "Workflow 12, conferência antes do lembrete (DEC-311): a equipe cancelou no Reservio: o lembrete não sai e a consulta é cancelada na RXSync. (antes: psql -f scripts/cenarios/12_reservio_dados.sql)",
-  "inicio": "Quando chamado pelo 24",
+  "inicio": "Quando chamado (24 ou IA do 10)",
   "itens": [
     {
       "acao": "conferir",

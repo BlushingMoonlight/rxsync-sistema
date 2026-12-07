@@ -1,6 +1,6 @@
 {
   "_sobre": "Workflow 12 chamado pelo 24 (R-05): a API do Reservio não cancela; a consulta cancelada (origem painel) vira pendência \"cancelar\" com quem cancelou de verdade (equipe), e quem cancelou vê \"Cancele também no Reservio\". (antes: psql -f scripts/cenarios/12_reservio_dados.sql -c \"UPDATE agendamentos SET status = 'cancelado' WHERE id = 9901\")",
-  "inicio": "Quando chamado pelo 24",
+  "inicio": "Quando chamado (24 ou IA do 10)",
   "itens": [
     {
       "acao": "agenda_cancelar",

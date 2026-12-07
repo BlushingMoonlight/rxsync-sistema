@@ -1,6 +1,6 @@
 {
   "_sobre": "Workflow 12, conferência antes do lembrete (DEC-311): o Reservio não responde pela primeira vez, mas o lembrete se perde em menos de 30 minutos (perto): a tarefa \"conferir\" sai já. (antes: psql -f scripts/cenarios/12_reservio_dados.sql)",
-  "inicio": "Quando chamado pelo 24",
+  "inicio": "Quando chamado (24 ou IA do 10)",
   "itens": [
     {
       "acao": "conferir",

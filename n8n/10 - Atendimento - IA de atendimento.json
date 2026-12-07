@@ -755,53 +755,254 @@
     {
       "id": "a81ca739-2416-4d62-abb3-2dfd1318f7e5",
       "name": "acionar_equipe",
-      "type": "n8n-nodes-base.httpRequestTool",
-      "typeVersion": 4.2,
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
       "position": [
         2960,
         624
       ],
       "parameters": {
-        "toolDescription": "Avisa na hora uma pessoa da equipe da clínica, por WhatsApp, com o nome, o telefone e o motivo. Use SEMPRE que houver sinal de urgência, quando a pessoa pedir para falar com uma pessoa/atendente humano, ou quando o assunto estiver na lista de PASSAR PARA UM HUMANO. Chame antes de responder. Se o pedido já está com a equipe e a pessoa mandou um detalhe novo, chame de novo só com o detalhe novo no motivo: o sistema junta ao mesmo pedido, sem outro aviso (volta ja_com_a_equipe = true). Retorna aviso_enviado = true ou false e uma mensagem com o que dizer à pessoa (com false, o aviso não chegou: não diga que a equipe foi avisada).",
-        "method": "POST",
-        "url": "https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io/webhook/acionar-equipe",
-        "sendBody": true,
-        "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ tipo: $fromAI('tipo', 'urgencia (sinal de urgência) ou atendimento (pediu uma pessoa ou assunto que exige a equipe)', 'string'), motivo: $fromAI('motivo', 'Resumo em 1 ou 2 frases do que a pessoa disse e por que precisa da equipe, sem diagnóstico', 'string'), nome_paciente: $fromAI('nome_paciente', 'Nome da pessoa se ela disse na conversa; senão, vazio', 'string'), conta_id: $('Webhook').first().json.body.account.id, conversa_id: $('Webhook').first().json.body.conversation.id, telefone_paciente: $('Webhook').first().json.body.sender?.phone_number || $('Webhook').first().json.body.conversation?.meta?.sender?.phone_number || '', cliente_id: $('Ler cadastro').first().json.cliente_id, nome_clinica: $('Ler cadastro').first().json.nome_exibicao, instancia: $('Ler cadastro').first().json.instancia_evolution, whatsapp_alerta: $('Ler cadastro').first().json.whatsapp_alerta, telefone_clinica: $('Ler cadastro').first().json.numero_reserva || '', telefone_urgencia: $('Ler cadastro').first().json.telefone_urgencia || '', pausa_horas: $('Ler cadastro').first().json.pausa_humano_horas, teste: (String($('Webhook').first().json.body.inbox?.id || '') !== '' && String($('Webhook').first().json.body.inbox?.id) === String($('Ler cadastro').first().json.inbox_id_teste || '').trim()) || /^teste\\b/i.test(String($('Webhook').first().json.body.inbox?.name || '').trim()) }) }}",
-        "options": {
-          "timeout": 15000
+        "description": "Avisa na hora uma pessoa da equipe da clínica, por WhatsApp, com o nome, o telefone e o motivo. Use SEMPRE que houver sinal de urgência, quando a pessoa pedir para falar com uma pessoa/atendente humano, ou quando o assunto estiver na lista de PASSAR PARA UM HUMANO. Chame antes de responder. Se o pedido já está com a equipe e a pessoa mandou um detalhe novo, chame de novo só com o detalhe novo no motivo: o sistema junta ao mesmo pedido, sem outro aviso (volta ja_com_a_equipe = true). Retorna aviso_enviado = true ou false e uma mensagem com o que dizer à pessoa (com false, o aviso não chegou: não diga que a equipe foi avisada).",
+        "workflowId": {
+          "__rl": true,
+          "value": "E8eqfRbvvWH5c4Cb",
+          "mode": "id",
+          "cachedResultName": "10 - Atendimento - IA de atendimento"
         },
-        "authentication": "genericCredentialType",
-        "genericAuthType": "httpHeaderAuth"
-      },
-      "credentials": {
-        "httpHeaderAuth": {
-          "id": "7RJK1QI2PSCAwlSg",
-          "name": "Evolution API"
-        }
-      }
-    },
-    {
-      "id": "a646d381-c2ae-467e-a298-ce75b61d8355",
-      "name": "Acionar equipe (webhook)",
-      "webhookId": "c6967f8b-1d73-4a6a-86a5-bbc09f716673",
-      "type": "n8n-nodes-base.webhook",
-      "typeVersion": 2,
-      "position": [
-        -2912,
-        1680
-      ],
-      "parameters": {
-        "httpMethod": "POST",
-        "path": "acionar-equipe",
-        "responseMode": "responseNode",
-        "options": {},
-        "authentication": "headerAuth"
-      },
-      "credentials": {
-        "httpHeaderAuth": {
-          "id": "7RJK1QI2PSCAwlSg",
-          "name": "Evolution API"
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "ferramenta": "acionar_equipe",
+            "tipo": "={{ $fromAI('tipo', 'urgencia (sinal de urgência) ou atendimento (pediu uma pessoa ou assunto que exige a equipe)', 'string') }}",
+            "motivo": "={{ $fromAI('motivo', 'Resumo em 1 ou 2 frases do que a pessoa disse e por que precisa da equipe, sem diagnóstico', 'string') }}",
+            "nome_paciente": "={{ $fromAI('nome_paciente', 'Nome da pessoa se ela disse na conversa; senão, vazio', 'string') }}",
+            "conta_id": "={{ $('Webhook').first().json.body.account.id }}",
+            "conversa_id": "={{ $('Webhook').first().json.body.conversation.id }}",
+            "telefone_paciente": "={{ $('Webhook').first().json.body.sender?.phone_number || $('Webhook').first().json.body.conversation?.meta?.sender?.phone_number || '' }}",
+            "cliente_id": "={{ $('Ler cadastro').first().json.cliente_id }}",
+            "nome_clinica": "={{ $('Ler cadastro').first().json.nome_exibicao }}",
+            "instancia": "={{ $('Ler cadastro').first().json.instancia_evolution }}",
+            "whatsapp_alerta": "={{ $('Ler cadastro').first().json.whatsapp_alerta }}",
+            "telefone_clinica": "={{ $('Ler cadastro').first().json.numero_reserva || '' }}",
+            "telefone_urgencia": "={{ $('Ler cadastro').first().json.telefone_urgencia || '' }}",
+            "pausa_horas": "={{ $('Ler cadastro').first().json.pausa_humano_horas }}",
+            "teste": "={{ (String($('Webhook').first().json.body.inbox?.id || '') !== '' && String($('Webhook').first().json.body.inbox?.id) === String($('Ler cadastro').first().json.inbox_id_teste || '').trim()) || /^teste\\b/i.test(String($('Webhook').first().json.body.inbox?.name || '').trim()) }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "ferramenta",
+              "displayName": "ferramenta",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "any",
+              "removed": false
+            },
+            {
+              "id": "tipo",
+              "displayName": "tipo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "any",
+              "removed": false
+            },
+            {
+              "id": "motivo",
+              "displayName": "motivo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "any",
+              "removed": false
+            },
+            {
+              "id": "nome_paciente",
+              "displayName": "nome_paciente",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "any",
+              "removed": false
+            },
+            {
+              "id": "nota",
+              "displayName": "nota",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "any",
+              "removed": true
+            },
+            {
+              "id": "comentario",
+              "displayName": "comentario",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "any",
+              "removed": true
+            },
+            {
+              "id": "conta_id",
+              "displayName": "conta_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "any",
+              "removed": false
+            },
+            {
+              "id": "conversa_id",
+              "displayName": "conversa_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "any",
+              "removed": false
+            },
+            {
+              "id": "telefone_paciente",
+              "displayName": "telefone_paciente",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "any",
+              "removed": false
+            },
+            {
+              "id": "cliente_id",
+              "displayName": "cliente_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "any",
+              "removed": false
+            },
+            {
+              "id": "plano",
+              "displayName": "plano",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "any",
+              "removed": true
+            },
+            {
+              "id": "pesquisa",
+              "displayName": "pesquisa",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "any",
+              "removed": true
+            },
+            {
+              "id": "nome_clinica",
+              "displayName": "nome_clinica",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "any",
+              "removed": false
+            },
+            {
+              "id": "instancia",
+              "displayName": "instancia",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "any",
+              "removed": false
+            },
+            {
+              "id": "whatsapp_alerta",
+              "displayName": "whatsapp_alerta",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "any",
+              "removed": false
+            },
+            {
+              "id": "telefone_clinica",
+              "displayName": "telefone_clinica",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "any",
+              "removed": false
+            },
+            {
+              "id": "telefone_urgencia",
+              "displayName": "telefone_urgencia",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "any",
+              "removed": false
+            },
+            {
+              "id": "pausa_horas",
+              "displayName": "pausa_horas",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "any",
+              "removed": false
+            },
+            {
+              "id": "teste",
+              "displayName": "teste",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "any",
+              "removed": false
+            },
+            {
+              "id": "link",
+              "displayName": "link",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "any",
+              "removed": true
+            },
+            {
+              "id": "nota_minima",
+              "displayName": "nota_minima",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "any",
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
         }
       }
     },
@@ -815,7 +1016,7 @@
         1680
       ],
       "parameters": {
-        "jsCode": "// Recebe o pedido da ferramenta acionar_equipe da IA e monta o aviso para a equipe da clínica.\nconst b = $json.body || {};\nconst t = v => String(v == null ? '' : v).trim();\nconst dig = v => t(v).replace(/\\D/g, '');\nlet alerta = dig(b.whatsapp_alerta);\nif (alerta && (alerta.length === 10 || alerta.length === 11)) alerta = '55' + alerta;   // DDD + número → com DDI\nconst fonePac = dig(b.telefone_paciente);\nconst foneFmt = fonePac.length >= 12 ? `+${fonePac.slice(0, 2)} (${fonePac.slice(2, 4)}) ${fonePac.slice(4, -4)}-${fonePac.slice(-4)}` : (t(b.telefone_paciente) || 'não identificado');\nconst urg = t(b.tipo).toLowerCase().startsWith('urg');\n// Mesmo cálculo do nó \"Verificar silêncio humano\": \"5m\" = minutos, \"4\" = horas, vazio ou \"nao\" = 2 horas.\nconst pRaw = t(b.pausa_horas).toLowerCase();\nconst pNao = /^(nao|não|n|0+|0+\\s*m(in)?|desativad[oa]|off|sem pausa)$/.test(pRaw);\nconst pMin = pNao ? null : pRaw.match(/^(\\d+)\\s*m(in)?$/);\nconst pausaMin = pMin ? Math.min(4320, Math.max(1, Number(pMin[1])))\n  : (pRaw && !pNao) ? Math.round(Math.min(72, Math.max(1 / 60, Number(pRaw.replace(',', '.')) || 2)) * 60) : 120;\nconst pausaTxt = pausaMin < 60 ? `${pausaMin} minutos`\n  : (pausaMin % 60 === 0 ? `${pausaMin / 60} hora${pausaMin / 60 > 1 ? 's' : ''}` : `${(pausaMin / 60).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} horas`);\nconst teste = b.teste === true || String(b.teste) === 'true';\nconst titulo = (teste ? '🧪 TESTE (ambiente de teste do painel, não é paciente de verdade)\\n' : '')\n  + (urg ? '🚨 URGÊNCIA no WhatsApp da clínica' : '🙋 Paciente pediu para falar com alguém da equipe');\nconst texto = `${titulo}\\n\\nPaciente: ${t(b.nome_paciente) || 'não informou o nome'}\\nTelefone: ${foneFmt}\\nMotivo: ${t(b.motivo) || '(não informado)'}\\n\\n`\n  + (urg ? 'A assistente já passou ao paciente a orientação de urgência cadastrada. ' : '')\n  + (teste ? '' : 'Responda o paciente pelo WhatsApp da clínica. ')\n  + (teste ? 'Este aviso veio do ambiente de teste: lá a assistente continua respondendo normalmente.' : (pNao && !urg) ? 'A pausa está desligada no painel, então a assistente continua respondendo o paciente enquanto isso.' : `A assistente fica em silêncio nessa conversa por ${pausaTxt}.`)\n  + '\\n\\n— Assistente RXSync';\n// Nota interna na conversa: registra o acionamento e faz a IA ficar em silêncio (nó \"Verificar silêncio humano\").\nconst nota = `🔔 Equipe acionada (${urg ? 'urgência' : 'atendimento'}) — aviso enviado para ${alerta || 'NENHUM NÚMERO: whatsapp_alerta vazio no cadastro'}. Motivo: ${t(b.motivo)}`;\n// A-05 (DEC-123): o aviso não saiu. A nota não começa com \"🔔 Equipe acionada\" para a IA não ficar em silêncio: ela segue\n// respondendo e passa o telefone da recepção (numero_reserva) e, na urgência, o de urgência.\nconst nota_falhou = `⚠️ Aviso à equipe NÃO saiu (${urg ? 'urgência' : 'atendimento'}) — ${alerta ? 'o WhatsApp de aviso ' + alerta + ' não recebeu' : 'whatsapp_alerta vazio no cadastro'}. A assistente continua respondendo nesta conversa; responda o paciente por aqui. Motivo: ${t(b.motivo)}`;\nreturn [{ json: {\n  cliente_id: t(b.cliente_id), nome_clinica: t(b.nome_clinica), instancia: t(b.instancia),\n  numero: alerta, texto, nota, nota_falhou, urgente: urg,\n  telefone_clinica: t(b.telefone_clinica).slice(0, 20), telefone_urgencia: t(b.telefone_urgencia).slice(0, 20),\n  conta_id: t(b.conta_id), conversa_id: t(b.conversa_id),\n  paciente: t(b.nome_paciente), telefone: foneFmt, motivo: t(b.motivo)\n} }];"
+        "jsCode": "// Recebe o pedido da ferramenta acionar_equipe da IA e monta o aviso para a equipe da clínica.\n// Vem da ferramenta da IA (\"Ferramenta da IA\", por dentro do n8n, sem senha; DEC-296).\nconst b = ($json.body && typeof $json.body === 'object') ? $json.body : ($json || {});\nconst t = v => String(v == null ? '' : v).trim();\nconst dig = v => t(v).replace(/\\D/g, '');\nlet alerta = dig(b.whatsapp_alerta);\nif (alerta && (alerta.length === 10 || alerta.length === 11)) alerta = '55' + alerta;   // DDD + número → com DDI\nconst fonePac = dig(b.telefone_paciente);\nconst foneFmt = fonePac.length >= 12 ? `+${fonePac.slice(0, 2)} (${fonePac.slice(2, 4)}) ${fonePac.slice(4, -4)}-${fonePac.slice(-4)}` : (t(b.telefone_paciente) || 'não identificado');\nconst urg = t(b.tipo).toLowerCase().startsWith('urg');\n// Mesmo cálculo do nó \"Verificar silêncio humano\": \"5m\" = minutos, \"4\" = horas, vazio ou \"nao\" = 2 horas.\nconst pRaw = t(b.pausa_horas).toLowerCase();\nconst pNao = /^(nao|não|n|0+|0+\\s*m(in)?|desativad[oa]|off|sem pausa)$/.test(pRaw);\nconst pMin = pNao ? null : pRaw.match(/^(\\d+)\\s*m(in)?$/);\nconst pausaMin = pMin ? Math.min(4320, Math.max(1, Number(pMin[1])))\n  : (pRaw && !pNao) ? Math.round(Math.min(72, Math.max(1 / 60, Number(pRaw.replace(',', '.')) || 2)) * 60) : 120;\nconst pausaTxt = pausaMin < 60 ? `${pausaMin} minutos`\n  : (pausaMin % 60 === 0 ? `${pausaMin / 60} hora${pausaMin / 60 > 1 ? 's' : ''}` : `${(pausaMin / 60).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} horas`);\nconst teste = b.teste === true || String(b.teste) === 'true';\nconst titulo = (teste ? '🧪 TESTE (ambiente de teste do painel, não é paciente de verdade)\\n' : '')\n  + (urg ? '🚨 URGÊNCIA no WhatsApp da clínica' : '🙋 Paciente pediu para falar com alguém da equipe');\nconst texto = `${titulo}\\n\\nPaciente: ${t(b.nome_paciente) || 'não informou o nome'}\\nTelefone: ${foneFmt}\\nMotivo: ${t(b.motivo) || '(não informado)'}\\n\\n`\n  + (urg ? 'A assistente já passou ao paciente a orientação de urgência cadastrada. ' : '')\n  + (teste ? '' : 'Responda o paciente pelo WhatsApp da clínica. ')\n  + (teste ? 'Este aviso veio do ambiente de teste: lá a assistente continua respondendo normalmente.' : (pNao && !urg) ? 'A pausa está desligada no painel, então a assistente continua respondendo o paciente enquanto isso.' : `A assistente fica em silêncio nessa conversa por ${pausaTxt}.`)\n  + '\\n\\n— Assistente RXSync';\n// Nota interna na conversa: registra o acionamento e faz a IA ficar em silêncio (nó \"Verificar silêncio humano\").\nconst nota = `🔔 Equipe acionada (${urg ? 'urgência' : 'atendimento'}) — aviso enviado para ${alerta || 'NENHUM NÚMERO: whatsapp_alerta vazio no cadastro'}. Motivo: ${t(b.motivo)}`;\n// A-05 (DEC-123): o aviso não saiu. A nota não começa com \"🔔 Equipe acionada\" para a IA não ficar em silêncio: ela segue\n// respondendo e passa o telefone da recepção (numero_reserva) e, na urgência, o de urgência.\nconst nota_falhou = `⚠️ Aviso à equipe NÃO saiu (${urg ? 'urgência' : 'atendimento'}) — ${alerta ? 'o WhatsApp de aviso ' + alerta + ' não recebeu' : 'whatsapp_alerta vazio no cadastro'}. A assistente continua respondendo nesta conversa; responda o paciente por aqui. Motivo: ${t(b.motivo)}`;\nreturn [{ json: {\n  cliente_id: t(b.cliente_id), nome_clinica: t(b.nome_clinica), instancia: t(b.instancia),\n  numero: alerta, texto, nota, nota_falhou, urgente: urg,\n  telefone_clinica: t(b.telefone_clinica).slice(0, 20), telefone_urgencia: t(b.telefone_urgencia).slice(0, 20),\n  conta_id: t(b.conta_id), conversa_id: t(b.conversa_id),\n  paciente: t(b.nome_paciente), telefone: foneFmt, motivo: t(b.motivo)\n} }];"
       }
     },
     {
@@ -989,16 +1190,14 @@
     {
       "id": "eb72328d-8188-4b29-9311-b7ba29b83a2b",
       "name": "Responder à IA",
-      "type": "n8n-nodes-base.respondToWebhook",
-      "typeVersion": 1.5,
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
       "position": [
         -1568,
         1680
       ],
       "parameters": {
-        "respondWith": "json",
-        "responseBody": "={{ (() => {\n  // A-05 (DEC-123): com o aviso que não saiu, a IA não diz que avisou; passa o telefone da recepção (e o de urgência).\n  const m = $('Montar aviso da equipe').first().json;\n  if (($('Avisar equipe no WhatsApp').first().json.key || {}).id) return JSON.stringify({ aviso_enviado: true, mensagem: 'Equipe acionada. Diga numa frase curta qual é o assunto, com as palavras da pessoa, e que já passou para a equipe, que responde por aqui.' });\n  const tel = m.telefone_clinica, urg = m.urgente && m.telefone_urgencia;\n  return JSON.stringify({ aviso_enviado: false, mensagem: 'O aviso à equipe NÃO saiu. Não diga que a equipe foi avisada e continue atendendo normalmente. '\n    + (urg ? `Passe o telefone de urgência da clínica: ${m.telefone_urgencia}` + (tel ? ` e o telefone da recepção: ${tel}` : '') + '.'\n      : tel ? `Para falar com uma pessoa da equipe, passe o telefone da recepção: ${tel}.`\n      : 'Diga que a equipe vai ver a conversa e responder por aqui assim que possível, sem prometer prazo.') });\n})() }}",
-        "options": {}
+        "jsCode": "// A resposta à ferramenta acionar_equipe: é o último nó que roda, depois dos registros (DEC-296).\n// A-05 (DEC-123): com o aviso que não saiu, a IA não diz que avisou; passa o telefone da recepção (e o de urgência).\nconst m = $('Montar aviso da equipe').first().json;\nif ((($('Avisar equipe no WhatsApp').first().json || {}).key || {}).id) return [{ json: { aviso_enviado: true, mensagem: 'Equipe acionada. Diga numa frase curta qual é o assunto, com as palavras da pessoa, e que já passou para a equipe, que responde por aqui.' } }];\nconst tel = m.telefone_clinica, urg = m.urgente && m.telefone_urgencia;\nreturn [{ json: { aviso_enviado: false, mensagem: 'O aviso à equipe NÃO saiu. Não diga que a equipe foi avisada e continue atendendo normalmente. '\n  + (urg ? `Passe o telefone de urgência da clínica: ${m.telefone_urgencia}` + (tel ? ` e o telefone da recepção: ${tel}` : '') + '.'\n    : tel ? `Para falar com uma pessoa da equipe, passe o telefone da recepção: ${tel}.`\n    : 'Diga que a equipe vai ver a conversa e responder por aqui assim que possível, sem prometer prazo.') } }];\n"
       }
     },
     {
@@ -1174,53 +1373,253 @@
     {
       "id": "966c8b07-bb5a-49d4-aa10-e6109a71a04d",
       "name": "registrar_avaliacao",
-      "type": "n8n-nodes-base.httpRequestTool",
-      "typeVersion": 4.2,
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
       "position": [
         3184,
         624
       ],
       "parameters": {
-        "toolDescription": "Registra a nota que a pessoa deu na pesquisa de satisfação enviada depois da consulta (pergunta 'De 0 a 10, que nota você dá?'). Chame quando ela responder a essa pergunta com uma nota. Retorna resultado = 'promotor', 'neutro', 'detrator' ou 'sem_pesquisa', o link para avaliar no Google (quando houver, para qualquer nota) e a instrução do que dizer.",
-        "method": "POST",
-        "url": "https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io/webhook/avaliacao",
-        "sendBody": true,
-        "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ nota: $fromAI('nota', 'Nota de 0 a 10 que a pessoa deu, só o número', 'number'), comentario: $fromAI('comentario', 'O que a pessoa comentou junto com a nota, nas palavras dela; vazio se não comentou', 'string'), conta_id: $('Webhook').first().json.body.account.id, conversa_id: $('Webhook').first().json.body.conversation.id, telefone_paciente: $('Webhook').first().json.body.sender?.phone_number || $('Webhook').first().json.body.conversation?.meta?.sender?.phone_number || '', cliente_id: $('Ler cadastro').first().json.cliente_id, plano: $('Ler cadastro').first().json.plano, pesquisa: ($('Ler cadastro').first().json.recursos || {}).pesquisa === true, nome_clinica: $('Ler cadastro').first().json.nome_exibicao, instancia: $('Ler cadastro').first().json.instancia_evolution, whatsapp_alerta: $('Ler cadastro').first().json.whatsapp_alerta, link: $('Ler cadastro').first().json.link_avaliacao_google, nota_minima: $('Ler cadastro').first().json.pesquisa_nota_minima }) }}",
-        "options": {
-          "timeout": 20000
+        "description": "Registra a nota que a pessoa deu na pesquisa de satisfação enviada depois da consulta (pergunta 'De 0 a 10, que nota você dá?'). Chame quando ela responder a essa pergunta com uma nota. Retorna resultado = 'promotor', 'neutro', 'detrator' ou 'sem_pesquisa', o link para avaliar no Google (quando houver, para qualquer nota) e a instrução do que dizer.",
+        "workflowId": {
+          "__rl": true,
+          "value": "E8eqfRbvvWH5c4Cb",
+          "mode": "id",
+          "cachedResultName": "10 - Atendimento - IA de atendimento"
         },
-        "authentication": "genericCredentialType",
-        "genericAuthType": "httpHeaderAuth"
-      },
-      "credentials": {
-        "httpHeaderAuth": {
-          "id": "7RJK1QI2PSCAwlSg",
-          "name": "Evolution API"
-        }
-      }
-    },
-    {
-      "id": "5952b286-82a5-4040-89de-ff053f7dfd79",
-      "name": "Avaliação (webhook)",
-      "webhookId": "916b81d0-7110-426a-8ee0-ee220eec3143",
-      "type": "n8n-nodes-base.webhook",
-      "typeVersion": 2,
-      "position": [
-        -2912,
-        2176
-      ],
-      "parameters": {
-        "httpMethod": "POST",
-        "path": "avaliacao",
-        "responseMode": "responseNode",
-        "options": {},
-        "authentication": "headerAuth"
-      },
-      "credentials": {
-        "httpHeaderAuth": {
-          "id": "7RJK1QI2PSCAwlSg",
-          "name": "Evolution API"
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "ferramenta": "registrar_avaliacao",
+            "nota": "={{ $fromAI('nota', 'Nota de 0 a 10 que a pessoa deu, só o número', 'number') }}",
+            "comentario": "={{ $fromAI('comentario', 'O que a pessoa comentou junto com a nota, nas palavras dela; vazio se não comentou', 'string') }}",
+            "conta_id": "={{ $('Webhook').first().json.body.account.id }}",
+            "conversa_id": "={{ $('Webhook').first().json.body.conversation.id }}",
+            "telefone_paciente": "={{ $('Webhook').first().json.body.sender?.phone_number || $('Webhook').first().json.body.conversation?.meta?.sender?.phone_number || '' }}",
+            "cliente_id": "={{ $('Ler cadastro').first().json.cliente_id }}",
+            "plano": "={{ $('Ler cadastro').first().json.plano }}",
+            "pesquisa": "={{ ($('Ler cadastro').first().json.recursos || {}).pesquisa === true }}",
+            "nome_clinica": "={{ $('Ler cadastro').first().json.nome_exibicao }}",
+            "instancia": "={{ $('Ler cadastro').first().json.instancia_evolution }}",
+            "whatsapp_alerta": "={{ $('Ler cadastro').first().json.whatsapp_alerta }}",
+            "link": "={{ $('Ler cadastro').first().json.link_avaliacao_google }}",
+            "nota_minima": "={{ $('Ler cadastro').first().json.pesquisa_nota_minima }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "ferramenta",
+              "displayName": "ferramenta",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "any",
+              "removed": false
+            },
+            {
+              "id": "tipo",
+              "displayName": "tipo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "any",
+              "removed": true
+            },
+            {
+              "id": "motivo",
+              "displayName": "motivo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "any",
+              "removed": true
+            },
+            {
+              "id": "nome_paciente",
+              "displayName": "nome_paciente",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "any",
+              "removed": true
+            },
+            {
+              "id": "nota",
+              "displayName": "nota",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "any",
+              "removed": false
+            },
+            {
+              "id": "comentario",
+              "displayName": "comentario",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "any",
+              "removed": false
+            },
+            {
+              "id": "conta_id",
+              "displayName": "conta_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "any",
+              "removed": false
+            },
+            {
+              "id": "conversa_id",
+              "displayName": "conversa_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "any",
+              "removed": false
+            },
+            {
+              "id": "telefone_paciente",
+              "displayName": "telefone_paciente",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "any",
+              "removed": false
+            },
+            {
+              "id": "cliente_id",
+              "displayName": "cliente_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "any",
+              "removed": false
+            },
+            {
+              "id": "plano",
+              "displayName": "plano",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "any",
+              "removed": false
+            },
+            {
+              "id": "pesquisa",
+              "displayName": "pesquisa",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "any",
+              "removed": false
+            },
+            {
+              "id": "nome_clinica",
+              "displayName": "nome_clinica",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "any",
+              "removed": false
+            },
+            {
+              "id": "instancia",
+              "displayName": "instancia",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "any",
+              "removed": false
+            },
+            {
+              "id": "whatsapp_alerta",
+              "displayName": "whatsapp_alerta",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "any",
+              "removed": false
+            },
+            {
+              "id": "telefone_clinica",
+              "displayName": "telefone_clinica",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "any",
+              "removed": true
+            },
+            {
+              "id": "telefone_urgencia",
+              "displayName": "telefone_urgencia",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "any",
+              "removed": true
+            },
+            {
+              "id": "pausa_horas",
+              "displayName": "pausa_horas",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "any",
+              "removed": true
+            },
+            {
+              "id": "teste",
+              "displayName": "teste",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "any",
+              "removed": true
+            },
+            {
+              "id": "link",
+              "displayName": "link",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "any",
+              "removed": false
+            },
+            {
+              "id": "nota_minima",
+              "displayName": "nota_minima",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "any",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
         }
       }
     },
@@ -1234,7 +1633,7 @@
         2176
       ],
       "parameters": {
-        "jsCode": "// Recebe a nota da ferramenta registrar_avaliacao da IA.\nconst b = $json.body || {};\nconst t = v => String(v == null ? '' : v).trim();\nconst nota = Math.round(Number(String(b.nota).replace(',', '.')));\nconst valida = Number.isFinite(nota) && nota >= 0 && nota <= 10;\nconst gestao = b.pesquisa === true || t(b.pesquisa) === 'true';   // recurso pesquisa da clínica (rx_recursos, mandado pela ferramenta registrar_avaliacao)\nconst min = [8, 9, 10].includes(Number(t(b.nota_minima))) ? Number(t(b.nota_minima)) : 9;\nconst link = /^https:\\/\\/\\S+\\.\\S+$/i.test(t(b.link)) ? t(b.link) : '';\nlet alerta = t(b.whatsapp_alerta).replace(/\\D/g, '');\nif (alerta.length === 10 || alerta.length === 11) alerta = '55' + alerta;\nconst fone = t(b.telefone_paciente).replace(/\\D/g, '');\nreturn [{ json: {\n  ok: valida && gestao, nota: valida ? nota : null, comentario: t(b.comentario).slice(0, 500), min, link,\n  cliente_id: t(b.cliente_id), conta_id: t(b.conta_id), conversa_id: t(b.conversa_id), nome_clinica: t(b.nome_clinica),\n  instancia: t(b.instancia), alerta,\n  telefone: fone.length >= 12 ? `+${fone.slice(0, 2)} (${fone.slice(2, 4)}) ${fone.slice(4, -4)}-${fone.slice(-4)}` : (t(b.telefone_paciente) || 'não identificado')\n} }];\n"
+        "jsCode": "// Recebe a nota da ferramenta registrar_avaliacao da IA.\n// Vem da ferramenta da IA (\"Ferramenta da IA\", por dentro do n8n, sem senha; DEC-296).\nconst b = ($json.body && typeof $json.body === 'object') ? $json.body : ($json || {});\nconst t = v => String(v == null ? '' : v).trim();\nconst nota = Math.round(Number(String(b.nota).replace(',', '.')));\nconst valida = Number.isFinite(nota) && nota >= 0 && nota <= 10;\nconst gestao = b.pesquisa === true || t(b.pesquisa) === 'true';   // recurso pesquisa da clínica (rx_recursos, mandado pela ferramenta registrar_avaliacao)\nconst min = [8, 9, 10].includes(Number(t(b.nota_minima))) ? Number(t(b.nota_minima)) : 9;\nconst link = /^https:\\/\\/\\S+\\.\\S+$/i.test(t(b.link)) ? t(b.link) : '';\nlet alerta = t(b.whatsapp_alerta).replace(/\\D/g, '');\nif (alerta.length === 10 || alerta.length === 11) alerta = '55' + alerta;\nconst fone = t(b.telefone_paciente).replace(/\\D/g, '');\nreturn [{ json: {\n  ok: valida && gestao, nota: valida ? nota : null, comentario: t(b.comentario).slice(0, 500), min, link,\n  cliente_id: t(b.cliente_id), conta_id: t(b.conta_id), conversa_id: t(b.conversa_id), nome_clinica: t(b.nome_clinica),\n  instancia: t(b.instancia), alerta,\n  telefone: fone.length >= 12 ? `+${fone.slice(0, 2)} (${fone.slice(2, 4)}) ${fone.slice(4, -4)}-${fone.slice(-4)}` : (t(b.telefone_paciente) || 'não identificado')\n} }];\n"
       }
     },
     {
@@ -1415,16 +1814,14 @@
     {
       "id": "751ab344-f378-4ed4-ae83-c322ed998c6b",
       "name": "Responder avaliação",
-      "type": "n8n-nodes-base.respondToWebhook",
-      "typeVersion": 1.5,
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
       "position": [
         -1120,
         2176
       ],
       "parameters": {
-        "respondWith": "json",
-        "responseBody": "={{ JSON.stringify({ resultado: $('Classificar avaliação').first().json.resultado, link: $('Classificar avaliação').first().json.link, instrucao: $('Classificar avaliação').first().json.instrucao }) }}",
-        "options": {}
+        "jsCode": "// A resposta à ferramenta registrar_avaliacao: é o último nó que roda (DEC-296).\nconst c = $('Classificar avaliação').first().json;\nreturn [{ json: { resultado: c.resultado, link: c.link, instrucao: c.instrucao } }];\n"
       }
     },
     {
@@ -2075,7 +2472,7 @@
         "operation": "executeQuery",
         "query": "-- Aviso de evento \"encaminhado\" (item 31): a IA passou a conversa para a equipe. Leva os códigos dos pacientes desse\n-- telefone (DDD + 8 finais), o tipo e o motivo. Só registra se a clínica tiver destino ligado; nunca dá erro. O teste do\n-- painel (ambiente de teste) não gera aviso.\nSELECT rx_aviso_registrar($1::text, 'encaminhado', 'ia', jsonb_build_object(\n         'conversa_id', NULLIF($2::text, '')::bigint, 'tipo', CASE WHEN $3::boolean THEN 'urgencia' ELSE 'atendimento' END,\n         'motivo', left($4::text, 1000),\n         'paciente_ids', COALESCE((SELECT jsonb_agg(p.paciente_id ORDER BY p.criado_em) FROM pacientes p\n                                   WHERE p.cliente_id = $1::text AND rx_tel_chave(p.telefone) = rx_tel_chave($5::text)), '[]'::jsonb)))\n       AS registrado\nWHERE NOT $6::boolean;",
         "options": {
-          "queryReplacement": "={{ [ $('Montar aviso da equipe').first().json.cliente_id, String($('Montar aviso da equipe').first().json.conversa_id ?? ''), $('Montar aviso da equipe').first().json.urgente === true, $('Montar aviso da equipe').first().json.motivo || '', String(($('Acionar equipe (webhook)').first().json.body || {}).telefone_paciente || ''), (($('Acionar equipe (webhook)').first().json.body || {}).teste === true || String(($('Acionar equipe (webhook)').first().json.body || {}).teste) === 'true') ] }}"
+          "queryReplacement": "={{ [ $('Montar aviso da equipe').first().json.cliente_id, String($('Montar aviso da equipe').first().json.conversa_id ?? ''), $('Montar aviso da equipe').first().json.urgente === true, $('Montar aviso da equipe').first().json.motivo || '', String($('Ferramenta da IA').first().json.telefone_paciente || ''), ($('Ferramenta da IA').first().json.teste === true || String($('Ferramenta da IA').first().json.teste) === 'true') ] }}"
         }
       },
       "credentials": {
@@ -2705,7 +3102,7 @@
         "operation": "executeQuery",
         "query": "-- S3 (sql/067): o pedido de uma pessoa ou a urgência aparece em Hoje › Precisa de você, no painel da clínica (uma linha\n-- aberta por conversa; a equipe toca em \"Resolvido\"). O ambiente de teste do painel não grava. Nunca dá erro.\n-- DEC-307 (sql/146): o último true marca que a equipe recebeu o aviso por este chamado (equipe_avisada), e o motivo novo\n-- se junta ao que já estava.\nSELECT rx_chamado_registrar($1::text, NULLIF($2::text, '')::bigint, NULLIF($3::text, '')::bigint, $4::boolean, $5::text, $6::text, $7::text, $8::boolean, true) AS gravado\nWHERE NOT $9::boolean;",
         "options": {
-          "queryReplacement": "={{ [ $('Montar aviso da equipe').first().json.cliente_id, String($('Montar aviso da equipe').first().json.conversa_id ?? ''), String($('Montar aviso da equipe').first().json.conta_id ?? ''), $('Montar aviso da equipe').first().json.urgente === true, $('Montar aviso da equipe').first().json.paciente || '', String(($('Acionar equipe (webhook)').first().json.body || {}).telefone_paciente || ''), $('Montar aviso da equipe').first().json.motivo || '', !!(($('Avisar equipe no WhatsApp').first().json.key || {}).id), (($('Acionar equipe (webhook)').first().json.body || {}).teste === true || String(($('Acionar equipe (webhook)').first().json.body || {}).teste) === 'true') ] }}"
+          "queryReplacement": "={{ [ $('Montar aviso da equipe').first().json.cliente_id, String($('Montar aviso da equipe').first().json.conversa_id ?? ''), String($('Montar aviso da equipe').first().json.conta_id ?? ''), $('Montar aviso da equipe').first().json.urgente === true, $('Montar aviso da equipe').first().json.paciente || '', String($('Ferramenta da IA').first().json.telefone_paciente || ''), $('Montar aviso da equipe').first().json.motivo || '', !!(($('Avisar equipe no WhatsApp').first().json.key || {}).id), ($('Ferramenta da IA').first().json.teste === true || String($('Ferramenta da IA').first().json.teste) === 'true') ] }}"
         }
       },
       "credentials": {
@@ -2778,87 +3175,663 @@
     {
       "id": "89b89961-3024-5db7-9cde-45f9d41add4d",
       "name": "horarios_reservio",
-      "type": "n8n-nodes-base.httpRequestTool",
-      "typeVersion": 4.2,
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
       "position": [
         3216,
         720
       ],
       "parameters": {
-        "toolDescription": "Só quando as instruções tiverem AGENDA PELO RESERVIO. Lista, na hora, os horários livres no Reservio de um serviço da lista SERVIÇOS DO RESERVIO, com a duração do serviço e o profissional de cada horário, já sem os dias em que a clínica não atende. No máximo 7 dias por consulta. Só ofereça horários que ela devolver. Retorna ok, horarios (inicio, fim, profissional_id, profissional, duracao_min) e mensagem; ou ok = false com motivo (servico, convenio, sem_horarios, token_recusado, sem_servicos, erro) e mensagem com o que fazer.",
-        "method": "POST",
-        "url": "https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io/webhook/agenda-reservio",
-        "sendBody": true,
-        "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ acao: 'horarios', cliente_id: $('Ler cadastro').first().json.cliente_id, conversa_id: $('Webhook').first().json.body.conversation.id, conta_id: $('Webhook').first().json.body.account.id, telefone: ($('Webhook').first().json.body.conversation?.meta?.sender?.phone_number || $('Webhook').first().json.body.sender?.phone_number || ''), servico_id: $fromAI('servico_id', 'Código do serviço, tirado da lista SERVIÇOS DO RESERVIO das instruções', 'string'), data_inicio: $fromAI('data_inicio', 'Primeiro dia da busca, formato AAAA-MM-DD', 'string'), data_fim: $fromAI('data_fim', 'Último dia da busca, formato AAAA-MM-DD (no máximo 7 dias depois do primeiro)', 'string'), profissional: $fromAI('profissional', 'Nome do profissional, só se a pessoa citou um; senão, vazio', 'string', ''), convenio_dito: $fromAI('convenio_dito', 'true só se a pessoa disse qual é o convênio dela; senão, false', 'boolean', false) }) }}",
-        "options": {
-          "timeout": 15000
+        "description": "Só quando as instruções tiverem AGENDA PELO RESERVIO. Lista, na hora, os horários livres no Reservio de um serviço da lista SERVIÇOS DO RESERVIO, com a duração do serviço e o profissional de cada horário, já sem os dias em que a clínica não atende. No máximo 7 dias por consulta. Só ofereça horários que ela devolver. Retorna ok, horarios (inicio, fim, profissional_id, profissional, duracao_min) e mensagem; ou ok = false com motivo (servico, convenio, sem_horarios, token_recusado, sem_servicos, erro) e mensagem com o que fazer.",
+        "workflowId": {
+          "__rl": true,
+          "value": "Em0HKmFVrJyvogPZ",
+          "mode": "id",
+          "cachedResultName": "12 - Atendimento - Integração de agenda"
         },
-        "authentication": "genericCredentialType",
-        "genericAuthType": "httpHeaderAuth"
-      },
-      "credentials": {
-        "httpHeaderAuth": {
-          "id": "7RJK1QI2PSCAwlSg",
-          "name": "Evolution API"
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "origem": "ia_atendimento",
+            "acao": "horarios",
+            "cliente_id": "={{ $('Ler cadastro').first().json.cliente_id }}",
+            "conversa_id": "={{ $('Webhook').first().json.body.conversation.id }}",
+            "conta_id": "={{ $('Webhook').first().json.body.account.id }}",
+            "telefone": "={{ ($('Webhook').first().json.body.conversation?.meta?.sender?.phone_number || $('Webhook').first().json.body.sender?.phone_number || '') }}",
+            "servico_id": "={{ $fromAI('servico_id', 'Código do serviço, tirado da lista SERVIÇOS DO RESERVIO das instruções', 'string') }}",
+            "data_inicio": "={{ $fromAI('data_inicio', 'Primeiro dia da busca, formato AAAA-MM-DD', 'string') }}",
+            "data_fim": "={{ $fromAI('data_fim', 'Último dia da busca, formato AAAA-MM-DD (no máximo 7 dias depois do primeiro)', 'string') }}",
+            "profissional": "={{ $fromAI('profissional', 'Nome do profissional, só se a pessoa citou um; senão, vazio', 'string', '') }}",
+            "convenio_dito": "={{ $fromAI('convenio_dito', 'true só se a pessoa disse qual é o convênio dela; senão, false', 'boolean', false) }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "acao",
+              "displayName": "acao",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "cliente_id",
+              "displayName": "cliente_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": true
+            },
+            {
+              "id": "origem",
+              "displayName": "origem",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "servico_id",
+              "displayName": "servico_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "recurso_id",
+              "displayName": "recurso_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": true
+            },
+            {
+              "id": "conversa_id",
+              "displayName": "conversa_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "any",
+              "removed": false
+            },
+            {
+              "id": "conta_id",
+              "displayName": "conta_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "any",
+              "removed": false
+            },
+            {
+              "id": "telefone",
+              "displayName": "telefone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "any",
+              "removed": false
+            },
+            {
+              "id": "data_inicio",
+              "displayName": "data_inicio",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "any",
+              "removed": false
+            },
+            {
+              "id": "data_fim",
+              "displayName": "data_fim",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "any",
+              "removed": false
+            },
+            {
+              "id": "profissional",
+              "displayName": "profissional",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "any",
+              "removed": false
+            },
+            {
+              "id": "convenio_dito",
+              "displayName": "convenio_dito",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "any",
+              "removed": false
+            },
+            {
+              "id": "inicio",
+              "displayName": "inicio",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "any",
+              "removed": true
+            },
+            {
+              "id": "inicio_atual",
+              "displayName": "inicio_atual",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "any",
+              "removed": true
+            },
+            {
+              "id": "nome_paciente",
+              "displayName": "nome_paciente",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "any",
+              "removed": true
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "any",
+              "removed": true
+            },
+            {
+              "id": "briefing",
+              "displayName": "briefing",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "any",
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
         }
       }
     },
     {
       "id": "651355ca-e3d0-5979-9931-a647e6515da0",
       "name": "marcar_reservio",
-      "type": "n8n-nodes-base.httpRequestTool",
-      "typeVersion": 4.2,
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
       "position": [
         3344,
         720
       ],
       "parameters": {
-        "toolDescription": "Só quando as instruções tiverem AGENDA PELO RESERVIO. Marca a consulta: cria a reserva no Reservio na hora e só então ela fica confirmada aqui. Chame só depois de a pessoa confirmar o serviço, o dia, a hora e com quem, com o inicio e o profissional_id exatamente como vieram de horarios_reservio e o nome completo. Retorna ok = true (está marcado: confirme com o serviço, o dia, a hora e com quem) ou ok = false com motivo (ocupado: ofereça um dos horarios que vieram junto; nome, horario, servico, convenio, token_recusado, erro) e mensagem com o que fazer. Só diga que marcou com ok = true.",
-        "method": "POST",
-        "url": "https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io/webhook/agenda-reservio",
-        "sendBody": true,
-        "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ acao: 'marcar', cliente_id: $('Ler cadastro').first().json.cliente_id, conversa_id: $('Webhook').first().json.body.conversation.id, conta_id: $('Webhook').first().json.body.account.id, telefone: ($('Webhook').first().json.body.conversation?.meta?.sender?.phone_number || $('Webhook').first().json.body.sender?.phone_number || ''), servico_id: $fromAI('servico_id', 'Código do serviço, tirado da lista SERVIÇOS DO RESERVIO das instruções', 'string'), inicio: $fromAI('inicio', 'Início, ISO 8601 exatamente como veio de horarios_reservio (com o fuso)', 'string'), recurso_id: $fromAI('profissional_id', 'profissional_id exatamente como veio de horarios_reservio para esse horário (vazio se veio vazio)', 'string', ''), nome_paciente: $fromAI('nome_paciente', 'Nome completo do paciente', 'string'), email: $fromAI('email', 'E-mail do paciente, só se ele disse; senão, vazio', 'string', ''), briefing: $fromAI('briefing', 'Briefing curto da conversa para o médico ler: o que a paciente quer, queixa ou motivo, urgência e preferências ditas por ela. Só o que ela realmente disse, 2 a 4 frases, sem inventar. Vazio se as instruções disserem BRIEFING DESLIGADO.', 'string', ''), profissional: $fromAI('profissional', 'Nome do profissional, só se a pessoa citou um; senão, vazio', 'string', ''), convenio_dito: $fromAI('convenio_dito', 'true só se a pessoa disse qual é o convênio dela; senão, false', 'boolean', false) }) }}",
-        "options": {
-          "timeout": 15000
+        "description": "Só quando as instruções tiverem AGENDA PELO RESERVIO. Marca a consulta: cria a reserva no Reservio na hora e só então ela fica confirmada aqui. Chame só depois de a pessoa confirmar o serviço, o dia, a hora e com quem, com o inicio e o profissional_id exatamente como vieram de horarios_reservio e o nome completo. Retorna ok = true (está marcado: confirme com o serviço, o dia, a hora e com quem) ou ok = false com motivo (ocupado: ofereça um dos horarios que vieram junto; nome, horario, servico, convenio, token_recusado, erro) e mensagem com o que fazer. Só diga que marcou com ok = true.",
+        "workflowId": {
+          "__rl": true,
+          "value": "Em0HKmFVrJyvogPZ",
+          "mode": "id",
+          "cachedResultName": "12 - Atendimento - Integração de agenda"
         },
-        "authentication": "genericCredentialType",
-        "genericAuthType": "httpHeaderAuth"
-      },
-      "credentials": {
-        "httpHeaderAuth": {
-          "id": "7RJK1QI2PSCAwlSg",
-          "name": "Evolution API"
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "origem": "ia_atendimento",
+            "acao": "marcar",
+            "cliente_id": "={{ $('Ler cadastro').first().json.cliente_id }}",
+            "conversa_id": "={{ $('Webhook').first().json.body.conversation.id }}",
+            "conta_id": "={{ $('Webhook').first().json.body.account.id }}",
+            "telefone": "={{ ($('Webhook').first().json.body.conversation?.meta?.sender?.phone_number || $('Webhook').first().json.body.sender?.phone_number || '') }}",
+            "servico_id": "={{ $fromAI('servico_id', 'Código do serviço, tirado da lista SERVIÇOS DO RESERVIO das instruções', 'string') }}",
+            "inicio": "={{ $fromAI('inicio', 'Início, ISO 8601 exatamente como veio de horarios_reservio (com o fuso)', 'string') }}",
+            "recurso_id": "={{ $fromAI('profissional_id', 'profissional_id exatamente como veio de horarios_reservio para esse horário (vazio se veio vazio)', 'string', '') }}",
+            "nome_paciente": "={{ $fromAI('nome_paciente', 'Nome completo do paciente', 'string') }}",
+            "email": "={{ $fromAI('email', 'E-mail do paciente, só se ele disse; senão, vazio', 'string', '') }}",
+            "briefing": "={{ $fromAI('briefing', 'Briefing curto da conversa para o médico ler: o que a paciente quer, queixa ou motivo, urgência e preferências ditas por ela. Só o que ela realmente disse, 2 a 4 frases, sem inventar. Vazio se as instruções disserem BRIEFING DESLIGADO.', 'string', '') }}",
+            "profissional": "={{ $fromAI('profissional', 'Nome do profissional, só se a pessoa citou um; senão, vazio', 'string', '') }}",
+            "convenio_dito": "={{ $fromAI('convenio_dito', 'true só se a pessoa disse qual é o convênio dela; senão, false', 'boolean', false) }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "acao",
+              "displayName": "acao",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "cliente_id",
+              "displayName": "cliente_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": true
+            },
+            {
+              "id": "origem",
+              "displayName": "origem",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "servico_id",
+              "displayName": "servico_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "recurso_id",
+              "displayName": "recurso_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "conversa_id",
+              "displayName": "conversa_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "any",
+              "removed": false
+            },
+            {
+              "id": "conta_id",
+              "displayName": "conta_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "any",
+              "removed": false
+            },
+            {
+              "id": "telefone",
+              "displayName": "telefone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "any",
+              "removed": false
+            },
+            {
+              "id": "data_inicio",
+              "displayName": "data_inicio",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "any",
+              "removed": true
+            },
+            {
+              "id": "data_fim",
+              "displayName": "data_fim",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "any",
+              "removed": true
+            },
+            {
+              "id": "profissional",
+              "displayName": "profissional",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "any",
+              "removed": false
+            },
+            {
+              "id": "convenio_dito",
+              "displayName": "convenio_dito",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "any",
+              "removed": false
+            },
+            {
+              "id": "inicio",
+              "displayName": "inicio",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "any",
+              "removed": false
+            },
+            {
+              "id": "inicio_atual",
+              "displayName": "inicio_atual",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "any",
+              "removed": true
+            },
+            {
+              "id": "nome_paciente",
+              "displayName": "nome_paciente",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "any",
+              "removed": false
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "any",
+              "removed": false
+            },
+            {
+              "id": "briefing",
+              "displayName": "briefing",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "any",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
         }
       }
     },
     {
       "id": "61505be2-5cfc-5f31-94b1-16d384954be1",
       "name": "remarcar_reservio",
-      "type": "n8n-nodes-base.httpRequestTool",
-      "typeVersion": 4.2,
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
       "position": [
         3472,
         720
       ],
       "parameters": {
-        "toolDescription": "Só quando as instruções tiverem AGENDA PELO RESERVIO. Remarca uma consulta confirmada da própria pessoa (desta conversa ou deste número de WhatsApp; não peça o telefone): cria a reserva nova no Reservio e a mesma consulta muda de horário (os lembretes recomeçam). Informe o início exato da consulta atual e o novo horário, que veio de horarios_reservio. Retorna ok = true (remarcada: confirme o novo dia, a hora e com quem) ou ok = false com motivo (ocupado, nao_encontrado, mais_de_uma, mesmo_horario, servico, token_recusado, erro) e mensagem com o que fazer. Só diga que remarcou com ok = true.",
-        "method": "POST",
-        "url": "https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io/webhook/agenda-reservio",
-        "sendBody": true,
-        "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ acao: 'remarcar', cliente_id: $('Ler cadastro').first().json.cliente_id, conversa_id: $('Webhook').first().json.body.conversation.id, conta_id: $('Webhook').first().json.body.account.id, telefone: ($('Webhook').first().json.body.conversation?.meta?.sender?.phone_number || $('Webhook').first().json.body.sender?.phone_number || ''), servico_id: $fromAI('servico_id', 'Código do serviço da consulta, da lista SERVIÇOS DO RESERVIO; vazio se não souber', 'string', ''), inicio_atual: $fromAI('inicio_atual', 'Início exato da consulta que vai mudar, ISO 8601 com o fuso da clínica', 'string'), inicio: $fromAI('inicio', 'Novo início, ISO 8601 exatamente como veio de horarios_reservio (com o fuso)', 'string'), recurso_id: $fromAI('profissional_id', 'profissional_id exatamente como veio de horarios_reservio para esse horário (vazio se veio vazio)', 'string', ''), profissional: $fromAI('profissional', 'Nome do profissional, só se a pessoa citou um; senão, vazio', 'string', '') }) }}",
-        "options": {
-          "timeout": 15000
+        "description": "Só quando as instruções tiverem AGENDA PELO RESERVIO. Remarca uma consulta confirmada da própria pessoa (desta conversa ou deste número de WhatsApp; não peça o telefone): cria a reserva nova no Reservio e a mesma consulta muda de horário (os lembretes recomeçam). Informe o início exato da consulta atual e o novo horário, que veio de horarios_reservio. Retorna ok = true (remarcada: confirme o novo dia, a hora e com quem) ou ok = false com motivo (ocupado, nao_encontrado, mais_de_uma, mesmo_horario, servico, token_recusado, erro) e mensagem com o que fazer. Só diga que remarcou com ok = true.",
+        "workflowId": {
+          "__rl": true,
+          "value": "Em0HKmFVrJyvogPZ",
+          "mode": "id",
+          "cachedResultName": "12 - Atendimento - Integração de agenda"
         },
-        "authentication": "genericCredentialType",
-        "genericAuthType": "httpHeaderAuth"
-      },
-      "credentials": {
-        "httpHeaderAuth": {
-          "id": "7RJK1QI2PSCAwlSg",
-          "name": "Evolution API"
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "origem": "ia_atendimento",
+            "acao": "remarcar",
+            "cliente_id": "={{ $('Ler cadastro').first().json.cliente_id }}",
+            "conversa_id": "={{ $('Webhook').first().json.body.conversation.id }}",
+            "conta_id": "={{ $('Webhook').first().json.body.account.id }}",
+            "telefone": "={{ ($('Webhook').first().json.body.conversation?.meta?.sender?.phone_number || $('Webhook').first().json.body.sender?.phone_number || '') }}",
+            "servico_id": "={{ $fromAI('servico_id', 'Código do serviço da consulta, da lista SERVIÇOS DO RESERVIO; vazio se não souber', 'string', '') }}",
+            "inicio_atual": "={{ $fromAI('inicio_atual', 'Início exato da consulta que vai mudar, ISO 8601 com o fuso da clínica', 'string') }}",
+            "inicio": "={{ $fromAI('inicio', 'Novo início, ISO 8601 exatamente como veio de horarios_reservio (com o fuso)', 'string') }}",
+            "recurso_id": "={{ $fromAI('profissional_id', 'profissional_id exatamente como veio de horarios_reservio para esse horário (vazio se veio vazio)', 'string', '') }}",
+            "profissional": "={{ $fromAI('profissional', 'Nome do profissional, só se a pessoa citou um; senão, vazio', 'string', '') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "acao",
+              "displayName": "acao",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "cliente_id",
+              "displayName": "cliente_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": true
+            },
+            {
+              "id": "origem",
+              "displayName": "origem",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "servico_id",
+              "displayName": "servico_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "recurso_id",
+              "displayName": "recurso_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "conversa_id",
+              "displayName": "conversa_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "any",
+              "removed": false
+            },
+            {
+              "id": "conta_id",
+              "displayName": "conta_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "any",
+              "removed": false
+            },
+            {
+              "id": "telefone",
+              "displayName": "telefone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "any",
+              "removed": false
+            },
+            {
+              "id": "data_inicio",
+              "displayName": "data_inicio",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "any",
+              "removed": true
+            },
+            {
+              "id": "data_fim",
+              "displayName": "data_fim",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "any",
+              "removed": true
+            },
+            {
+              "id": "profissional",
+              "displayName": "profissional",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "any",
+              "removed": false
+            },
+            {
+              "id": "convenio_dito",
+              "displayName": "convenio_dito",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "any",
+              "removed": true
+            },
+            {
+              "id": "inicio",
+              "displayName": "inicio",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "any",
+              "removed": false
+            },
+            {
+              "id": "inicio_atual",
+              "displayName": "inicio_atual",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "any",
+              "removed": false
+            },
+            {
+              "id": "nome_paciente",
+              "displayName": "nome_paciente",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "any",
+              "removed": true
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "any",
+              "removed": true
+            },
+            {
+              "id": "briefing",
+              "displayName": "briefing",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "any",
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
         }
       }
     },
@@ -3906,18 +4879,150 @@
     },
     {
       "parameters": {
-        "respondWith": "json",
-        "responseBody": "={{ JSON.stringify({ aviso_enviado: true, ja_com_a_equipe: true, mensagem: 'O pedido já estava com a equipe, e o detalhe novo foi juntado a ele (a equipe não recebe outro aviso). Diga em uma frase curta, diferente de tudo o que você já disse nesta conversa, o que anotou, com as palavras da pessoa, e que já está com a equipe.' }) }}",
-        "options": {}
+        "jsCode": "// A resposta à ferramenta acionar_equipe quando o detalhe novo foi juntado ao pedido aberto (DEC-307): é o último nó\n// que roda neste caminho (DEC-296).\nreturn [{ json: { aviso_enviado: true, ja_com_a_equipe: true, mensagem: 'O pedido já estava com a equipe, e o detalhe novo foi juntado a ele (a equipe não recebe outro aviso). Diga em uma frase curta, diferente de tudo o que você já disse nesta conversa, o que anotou, com as palavras da pessoa, e que já está com a equipe.' } }];\n"
       },
       "id": "e0f4b5a7-6c8d-4f9e-8a3a-4b5c6d7e8f94",
       "name": "Responder à IA (detalhe juntado)",
-      "type": "n8n-nodes-base.respondToWebhook",
-      "typeVersion": 1.5,
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
       "position": [
         -2240,
         1480
       ]
+    },
+    {
+      "id": "f3a8b6d0-10a1-4c2e-9d10-296a1f0e0001",
+      "name": "Ferramenta da IA",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -3360,
+        1928
+      ],
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "ferramenta",
+              "type": "any"
+            },
+            {
+              "name": "tipo",
+              "type": "any"
+            },
+            {
+              "name": "motivo",
+              "type": "any"
+            },
+            {
+              "name": "nome_paciente",
+              "type": "any"
+            },
+            {
+              "name": "nota",
+              "type": "any"
+            },
+            {
+              "name": "comentario",
+              "type": "any"
+            },
+            {
+              "name": "conta_id",
+              "type": "any"
+            },
+            {
+              "name": "conversa_id",
+              "type": "any"
+            },
+            {
+              "name": "telefone_paciente",
+              "type": "any"
+            },
+            {
+              "name": "cliente_id",
+              "type": "any"
+            },
+            {
+              "name": "plano",
+              "type": "any"
+            },
+            {
+              "name": "pesquisa",
+              "type": "any"
+            },
+            {
+              "name": "nome_clinica",
+              "type": "any"
+            },
+            {
+              "name": "instancia",
+              "type": "any"
+            },
+            {
+              "name": "whatsapp_alerta",
+              "type": "any"
+            },
+            {
+              "name": "telefone_clinica",
+              "type": "any"
+            },
+            {
+              "name": "telefone_urgencia",
+              "type": "any"
+            },
+            {
+              "name": "pausa_horas",
+              "type": "any"
+            },
+            {
+              "name": "teste",
+              "type": "any"
+            },
+            {
+              "name": "link",
+              "type": "any"
+            },
+            {
+              "name": "nota_minima",
+              "type": "any"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "f3a8b6d0-10a1-4c2e-9d10-296a1f0e0002",
+      "name": "Qual ferramenta?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -3136,
+        1928
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "f3a8b6d0-10a1-4c2e-9d10-296a1f0e0003",
+              "leftValue": "={{ $json.ferramenta }}",
+              "rightValue": "registrar_avaliacao",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      }
     }
   ],
   "connections": {
@@ -4309,17 +5414,6 @@
         ]
       ]
     },
-    "Acionar equipe (webhook)": {
-      "main": [
-        [
-          {
-            "node": "Montar aviso da equipe",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
     "Montar aviso da equipe": {
       "main": [
         [
@@ -4357,7 +5451,7 @@
       "main": [
         [
           {
-            "node": "Responder à IA",
+            "node": "Registrar encaminhamento",
             "type": "main",
             "index": 0
           }
@@ -4375,7 +5469,7 @@
       "main": [
         [
           {
-            "node": "Responder à IA",
+            "node": "Registrar encaminhamento",
             "type": "main",
             "index": 0
           }
@@ -4443,17 +5537,6 @@
           {
             "node": "Agente IA",
             "type": "ai_tool",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Avaliação (webhook)": {
-      "main": [
-        [
-          {
-            "node": "Montar avaliação",
-            "type": "main",
             "index": 0
           }
         ]
@@ -4842,22 +5925,6 @@
         ]
       ]
     },
-    "Responder à IA": {
-      "main": [
-        [
-          {
-            "node": "Registrar encaminhamento",
-            "type": "main",
-            "index": 0
-          },
-          {
-            "node": "Registrar chamado no painel",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
     "Marcar que conversou": {
       "main": [
         [
@@ -5143,7 +6210,13 @@
             "index": 0
           }
         ],
-        []
+        [
+          {
+            "node": "Responder à IA",
+            "type": "main",
+            "index": 0
+          }
+        ]
       ]
     },
     "Reservar mensagem": {
@@ -5549,6 +6622,57 @@
           }
         ]
       ]
+    },
+    "Ferramenta da IA": {
+      "main": [
+        [
+          {
+            "node": "Qual ferramenta?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Qual ferramenta?": {
+      "main": [
+        [
+          {
+            "node": "Montar avaliação",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Montar aviso da equipe",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Registrar encaminhamento": {
+      "main": [
+        [
+          {
+            "node": "Registrar chamado no painel",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Notificar (Precisam de você)": {
+      "main": [
+        [
+          {
+            "node": "Responder à IA",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "settings": {
@@ -5556,8 +6680,9 @@
     "binaryMode": "separate",
     "timeSavedMode": "fixed",
     "errorWorkflow": "lOXNywTs0XXrWmuu",
-    "callerPolicy": "workflowsFromSameOwner",
+    "callerPolicy": "workflowsFromAList",
     "availableInMCP": true,
-    "saveDataSuccessExecution": "none"
+    "saveDataSuccessExecution": "none",
+    "callerIds": "E8eqfRbvvWH5c4Cb"
   }
 }

@@ -1,6 +1,6 @@
 {
   "_sobre": "Workflow 12, conferência antes do lembrete (DEC-311): o 11 pede; a reserva está no Reservio no mesmo horário: o lembrete pode sair (enviar = true) e a consulta fica conferida. (antes: psql -f scripts/cenarios/12_reservio_dados.sql -c \"UPDATE integracoes_agenda SET conferir_falhas = 1 WHERE cliente_id = 'rsv-cli'\")",
-  "inicio": "Quando chamado pelo 24",
+  "inicio": "Quando chamado (24 ou IA do 10)",
   "itens": [
     {
       "acao": "conferir",

@@ -4,14 +4,11 @@
     "\"tipo\":\"contatos_chatwoot_ficaram\""
   ],
   "_depois_sql": "SELECT categoria, tipo, cliente_id FROM central_avisos ORDER BY id DESC LIMIT 1",
-  "inicio": "Receber aviso",
+  "inicio": "Aviso de outro workflow",
   "itens": [
     {
-      "body": {
-        "categoria": "clientes",
-        "texto": "⚠️ Chatwoot: contatos da clínica que saiu não foram apagados\n\nCliente: CLI-001"
-      },
-      "headers": {}
+      "categoria": "clientes",
+      "texto": "⚠️ Chatwoot: contatos da clínica que saiu não foram apagados\n\nCliente: CLI-001"
     }
   ]
 }

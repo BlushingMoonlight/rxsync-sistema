@@ -35,7 +35,8 @@
 //       e endereço, sem cabeçalhos). Sem resposta no cenário, a chamada devolve statusCode 599.
 //       Nós HTTP (não Code) também aparecem em "HTTP simulado": método, endereço, os NOMES dos cabeçalhos ("(vazio)" quando
 //       o valor está vazio; o valor nunca aparece) e, com "mostrar_corpo_http": true no cenário, o corpo montado.
-//       Sub-workflow (nó "Executar workflow", como os "Notificar (...)" que chamam o 02, DEC-296): aparece em "Sub-workflow
+//       Sub-workflow (nó "Executar workflow", como os "Notificar (...)" que chamam o 02, ou a ferramenta "Call n8n Workflow
+//       Tool" do 10, DEC-296): aparece em "Sub-workflow
 //       simulado" com o nome do workflow chamado e, com "mostrar_corpo_http", os campos montados (workflowInputs). Sem
 //       esperar o sub-workflow (waitForSubWorkflow false), o nó devolve os próprios itens, como no n8n.
 //       Webhook com a opção "Raw Body" (o 10, DEC-119): o corpo cru vai como arquivo (binary.data), como no n8n, e os nós
@@ -272,14 +273,15 @@ async function rodarNo(n, entrada) {
   if (tipo === 'stopAndError') { const e = new Error('parou com erro, vai para o workflow de erro (01): ' + avaliar(n.parameters.errorMessage, lista[0].json, inp(lista))); e.paradaDeErro = true; throw e; }
   const simulada = ((cenario || {}).simular || {})[n.name];
   if (simulada && tipo === 'httpRequest') registrarHttp(n, lista, inp);
-  if (tipo === 'executeWorkflow') registrarSub(n, lista, inp);
-  if (simulada && ['httpRequest', 'executeWorkflow'].includes(tipo)) return { porSaida: [comoItens(simulada).slice(0, Math.max(lista.length, 1))], vezes: lista.length, simulado: true };
+  // Ferramenta da IA "Call n8n Workflow Tool" (toolWorkflow, como as do 10, DEC-296): como um sub-workflow, com o $fromAI de "ia".
+  if (tipo === 'executeWorkflow' || tipo === 'toolWorkflow') registrarSub(n, lista, inp);
+  if (simulada && ['httpRequest', 'executeWorkflow', 'toolWorkflow'].includes(tipo)) return { porSaida: [comoItens(simulada).slice(0, Math.max(lista.length, 1))], vezes: lista.length, simulado: true };
   // Sem esperar o sub-workflow, o n8n devolve os próprios itens que entraram no nó. Aqui eles saem iguais; no n8n de
   // verdade, saem com os campos do "workflowInputs" (categoria e texto) por cima e sem os marcados como "removed" no
   // schema. Nenhum nó depois de um "Notificar" lê esses campos, então a diferença não muda o cenário.
   if (tipo === 'executeWorkflow' && ((n.parameters || {}).options || {}).waitForSubWorkflow === false) return { porSaida: [lista], vezes: lista.length, simulado: true };
-  if (tipo === 'executeWorkflow') return { porSaida: [lista.map(() => ({ json: { simulado: 'subworkflow' } }))], vezes: lista.length, simulado: true };
-  // Ferramenta da IA em HTTP (httpRequestTool, como o acionar_equipe e as *_reservio do 10): como um nó HTTP, com o $fromAI de "ia".
+  if (tipo === 'executeWorkflow' || tipo === 'toolWorkflow') return { porSaida: [lista.map(() => ({ json: { simulado: 'subworkflow' } }))], vezes: lista.length, simulado: true };
+  // Ferramenta da IA em HTTP (httpRequestTool): como um nó HTTP, com o $fromAI de "ia".
   if (tipo === 'httpRequest' || tipo === 'httpRequestTool') { registrarHttp(n, lista, inp); return { porSaida: [lista.map(() => ({ json: { simulado: 'http' } }))], vezes: lista.length, simulado: true }; }
   if (tipo === 'postgres' || tipo === 'postgresTool') {
     let out = [];
@@ -294,7 +296,7 @@ async function rodarNo(n, entrada) {
   return null;
 }
 
-let resposta, erro, parada, codigoResposta;
+let resposta, erro, parada, codigoResposta, ultimoNo;
 try {
   let fila;
   if (cenario) {
@@ -332,7 +334,7 @@ try {
       else throw new Error(`o nó "${nome}" falhou (${e.message}) e não tem "continuar se falhar": a execução para aqui`);
     }
     if (!r) { caminho.push(nome + ' (não simulado)'); continue; }
-    saidas[nome] = r.porSaida.flat().filter(Boolean);
+    saidas[nome] = r.porSaida.flat().filter(Boolean); ultimoNo = nome;
     const usadas = r.porSaida.map((x, i) => (x && x.length ? i : -1)).filter(i => i >= 0);
     const info = `${r.vezes > 1 ? ` ×${r.vezes}` : ''}${tipo === 'if' || tipo === 'switch' ? ` [saída ${usadas.join(',') || 'nenhuma'}]` : ''}`;
     caminho.push(nome + info + (falhou ? ' ✗ FALHOU, seguiu' + (n.onError === 'continueErrorOutput' ? ' pela saída de erro' : '') : '') + (r.simulado ? ' (simulado)' : ''));
@@ -349,6 +351,9 @@ if (subSimulado.length) console.log('Sub-workflow simulado (na ordem):\n' + subS
 if (erro && resposta !== undefined) console.log('Resposta (já enviada antes do erro): ' + JSON.stringify(resposta));
 if (erro) console.log('❌ Erro: ' + erro);
 else if (parada) console.log(`Saída de "${parada}" (${saidas[parada].length} item(ns)): ` + JSON.stringify(saidas[parada].map(i => i.json)));
+// Sub-workflow (o gatilho "When Executed by Another Workflow", DEC-148 e DEC-296): quem chama recebe o que sai do último nó que rodou.
+else if (resposta === undefined && cenario && /executeWorkflowTrigger$/.test((N[cenario.inicio] || {}).type || '') && ultimoNo)
+  console.log(`Resposta ao chamador (o último nó, "${ultimoNo}"): ` + JSON.stringify(saidas[ultimoNo].map(i => i.json)));
 else console.log('Resposta: ' + JSON.stringify(resposta));
 if (codigoResposta !== undefined) console.log('Código da resposta: ' + codigoResposta);
 process.exit(erro ? 1 : 0);

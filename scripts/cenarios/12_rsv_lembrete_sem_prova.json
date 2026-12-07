@@ -1,6 +1,6 @@
 {
   "_sobre": "Workflow 12, conferência antes do lembrete (DEC-311): reserva não encontrada, mas a leitura pelo código nunca deu certo nesta conexão: não cancela; o lembrete não sai e vira a tarefa \"conferir\". (antes: psql -f scripts/cenarios/12_reservio_dados.sql)",
-  "inicio": "Quando chamado pelo 24",
+  "inicio": "Quando chamado (24 ou IA do 10)",
   "itens": [
     {
       "acao": "conferir",

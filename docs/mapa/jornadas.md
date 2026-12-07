@@ -227,7 +227,7 @@ flowchart LR
 | Origem | Destino | O que passa |
 |---|---|---|
 | Paciente | 10 | Sinal de urgência, pedido de falar com uma pessoa ou assunto em `gatilhos_escalonamento`. |
-| IA (`acionar_equipe`) | 10 `/acionar-equipe` → Evolution API | WhatsApp para o `whatsapp_alerta`, pelo número da clínica (nome, telefone, motivo). Se não chegar, a IA não diz que avisou: passa o telefone da recepção (e o de urgência) e continua respondendo (DEC-123). |
+| IA (`acionar_equipe`) | 10 ("Ferramenta da IA", por dentro do n8n, DEC-296) → Evolution API | WhatsApp para o `whatsapp_alerta`, pelo número da clínica (nome, telefone, motivo). Se não chegar, a IA não diz que avisou: passa o telefone da recepção (e o de urgência) e continua respondendo (DEC-123). |
 | 10 | Chatwoot | Nota interna "Equipe acionada": a IA fica em silêncio pelo `pausa_humano_horas`. |
 | 10 | Central (Avisos, sem dados do paciente, DEC-194) | Se o WhatsApp não saiu. |
 | 10 | `avisos_saida` | Aviso `encaminhado` (Enterprise). |
@@ -352,3 +352,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-280](../decisoes.md#dec-280) · O cadastro progressivo no servidor (`sql/136`): a conta pelo código do e-mail, sem senha e sem plano; um teste por WhatsApp; o mínimo no lugar do onboarding
 - [DEC-282](../decisoes.md#dec-282) · A assistente responde como uma recepcionista (apresentação uma vez, balões, sem pergunta repetida) e nunca retoma a conversa sozinha: a retomada saiu do 10
 - [DEC-283](../decisoes.md#dec-283) · O pagar do cadastro progressivo (`sql/137`): o plano e os dados de quem paga no painel, a cobrança pelo 30
+- [DEC-296](../decisoes.md#dec-296) · As ferramentas da IA (o `acionar_equipe` e as do Reservio) por dentro do n8n, sem webhook e sem senha

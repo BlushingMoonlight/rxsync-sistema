@@ -1,6 +1,6 @@
 {
   "_sobre": "Workflow 12, conferência antes do lembrete (DEC-311): a equipe remarcou no Reservio: o lembrete do horário antigo não sai; a consulta muda e os lembretes recomeçam (o do horário novo sai numa próxima rodada do 11). (antes: psql -f scripts/cenarios/12_reservio_dados.sql -c \"UPDATE agendamentos SET lembretes_enviados = '24' WHERE id = 9901\")",
-  "inicio": "Quando chamado pelo 24",
+  "inicio": "Quando chamado (24 ou IA do 10)",
   "itens": [
     {
       "acao": "conferir",
