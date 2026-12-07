@@ -2,8 +2,10 @@ SET LOCAL lock_timeout = '5s';
 SET LOCAL statement_timeout = '60s';
 
 -- =====================================================================================================================
--- sql/143 · O chat do site ligado do lado da RXSync, sem a caixa do WhatsApp (DEC-291, decisões do Jean de 06/12/2026;
--- o desenho em docs/front/chat-maria.md).
+-- sql/143 · O chat do site sem a caixa do WhatsApp, com a base legal do pedido do titular (DEC-291, decisões do Jean de
+-- 06/12/2026; o desenho em docs/front/chat-maria.md). NÃO LIGA o chat: o chat.iniciado entra na maria_eventos só no
+-- sql/144, num PR à parte, depois de a Maria ler a base legal (a ordem do Merge na DEC-291); até lá, a janela fica "fora
+-- do ar" e leva ao formulário de contato do site.
 -- O que é:
 --   1) chat_pedidos ganha a base legal: base_legal ('pedido_do_titular' nos pedidos novos: quem pede contato no chat pede
 --      para ser respondido, e responder pelo WhatsApp cumpre o pedido, LGPD art. 7º, V; 'consentimento' nos pedidos de
@@ -15,16 +17,15 @@ SET LOCAL statement_timeout = '60s';
 --   3) rx_maria_evento (cópia da do sql/135): no chat.iniciado, o consentimento vai na mesma forma, com whatsapp: true
 --      (pode responder pelo WhatsApp), base_legal 'pedido_do_titular', o texto_versao da frase e marcado_em = a hora do
 --      pedido; os pedidos de antes (com a caixa) seguem como eram. Os outros tipos não mudam;
---   4) LIGA o lado da RXSync: o chat.iniciado entra na chave maria_eventos, sem tirar os outros tipos (o touch point
---      rxsync.chat da Maria foi ligado pelo Jean em 06/12/2026; a ordem da seção 2.6 do desenho). Desligar de novo é
---      tirar o chat.iniciado da lista, num SQL por PR;
---   5) rx_politica_vigente (cópia da do sql/138): a Política v31 do site, com a v30 ainda aceita.
+--   4) rx_politica_vigente (cópia da do sql/138): a Política v31 do site, com a v30 ainda aceita;
+--   5) rx_leads_fontes (cópia da do sql/125): o pedido do chat leva a base_legal no detalhe, para a Central mostrar
+--      "Pediu resposta" (o pedido sem a caixa) no lugar de "Aceitou o WhatsApp" (a caixa marcada).
 -- O "fora do ar" do chat continua o da rx_chat_estado (sql/125), sem mudança: o chat.iniciado fora da lista, a URL ou a
 -- chave da Maria faltando na config_segredos, ou um chat.iniciado sem entrega há mais de 10 minutos. Nenhuma dessas
 -- olha qual IA a Maria usa: a Maria na IA de reserva continua recebendo os eventos e não é "fora do ar".
--- Quem usa: o workflow 45 (o chat), o 44 (manda o evento à Maria), o 04 (Leads, pela rx_leads_fontes, que não muda) e o
+-- Quem usa: o workflow 45 (o chat), o 44 (manda o evento à Maria), o 04 (Leads, pela rx_leads_fontes) e o
 -- 20 (rx_conta_pedir, pela rx_politica_vigente).
--- Pode rodar de novo: sim (IF NOT EXISTS, os UPDATE só mexem no que falta, CREATE OR REPLACE).
+-- Pode rodar de novo: sim (IF NOT EXISTS, o UPDATE só mexe no que falta, CREATE OR REPLACE).
 -- =====================================================================================================================
 
 -- ============================================================ 1) a base legal de cada pedido
@@ -194,18 +195,64 @@ EXCEPTION WHEN OTHERS THEN
 END $$;
 COMMENT ON FUNCTION rx_maria_evento(text, text) IS 'Grava na maria_saida o evento do tipo para o código: o lead novo (ficha.iniciada, formulario.enviado, mini_teste.concluido) sempre que a URL e a chave da Maria existirem (DEC-261); os outros tipos, se estiverem ligados na maria_eventos; o chat.iniciado com a base legal do pedido do titular (sql/143, DEC-291); um por tipo e código; nunca dá erro (sql/122, sql/123, sql/125, sql/135 e sql/143).';
 
--- ============================================================ 4) liga o lado da RXSync
--- O chat.iniciado entra na lista, sem tirar nenhum tipo; se já estiver lá, nada muda. Lista vazia vira só o chat.iniciado.
-UPDATE central_config
-   SET valor = CASE WHEN btrim(COALESCE(valor, '')) = '' THEN 'chat.iniciado' ELSE regexp_replace(valor, '\s*,?\s*$', '') || ',chat.iniciado' END,
-       atualizado_em = now()
- WHERE chave = 'maria_eventos'
-   AND NOT ('chat.iniciado' = ANY (string_to_array(regexp_replace(COALESCE(valor, ''), '\s', '', 'g'), ',')));
-
--- ============================================================ 5) a Política v31
+-- ============================================================ 4) a Política v31
 -- (cópia da do sql/138, com a versão nova) A Política v31 do site (o chat sem a caixa, DEC-291): a página de criar a conta
 -- manda a v31; a v30 continua aceita para quem abriu a página antes da troca.
 CREATE OR REPLACE FUNCTION rx_politica_vigente() RETURNS jsonb LANGUAGE sql STABLE AS $$
   SELECT jsonb_build_object('versao', '2026-12-v31', 'aceitas', '["2026-12-v30", "2026-12-v31"]'::jsonb);
 $$;
 COMMENT ON FUNCTION rx_politica_vigente() IS 'A Política de Privacidade vigente (sql/138, DEC-285, Q-CP2-1; v31 no sql/143, DEC-291): a versão e as que a página de criar a conta ainda pode mandar (a v30 de quem abriu a página antes da troca). Muda junto com a próxima versão da Política, num SQL novo. Quem usa: rx_conta_pedir.';
+
+-- ============================================================ 5) a base legal do chat na Central
+-- (cópia da versão valendo, do sql/125, só com a base_legal no detalhe do pedido do chat)
+CREATE OR REPLACE FUNCTION rx_leads_fontes()
+ RETURNS TABLE (lead text, fonte text, ref text, criado_em timestamptz, nome text, clinica text, telefone text, email text,
+                origem text, aceite_whatsapp boolean, detalhe jsonb, maria_tipo text)
+ LANGUAGE sql STABLE AS $$
+  WITH f AS (
+    SELECT 'pedido'::text AS fonte, p.id::text AS ref, p.criado_em, NULLIF(btrim(p.nome), '') AS nome, NULLIF(btrim(p.clinica), '') AS clinica,
+           NULLIF(btrim(p.telefone), '') AS telefone, NULLIF(lower(btrim(p.email)), '') AS email, rx_lead_origem(p.origem) AS origem,
+           COALESCE(p.aceite_whatsapp, false) AS aceite_whatsapp,
+           jsonb_build_object('plano_interesse', NULLIF(p.plano_interesse, ''), 'sistema_atual', NULLIF(p.sistema_atual, '')) AS detalhe,
+           'formulario.enviado'::text AS maria_tipo
+      FROM pedidos_demonstracao p
+    UNION ALL
+    SELECT 'teste', m.id::text, m.criado_em, NULL, NULLIF(btrim(m.clinica), ''), NULLIF(btrim(m.telefone), ''), NULL, rx_lead_origem(m.origem),
+           COALESCE(m.aceite_whatsapp, false),
+           jsonb_build_object('especialidade', COALESCE(m.config->>'rotulo', m.especialidade), 'mensagens', m.n_msgs,
+                              'marcou_consulta', m.agendamento IS NOT NULL AND m.agendamento <> 'null'::jsonb),
+           'mini_teste.concluido'
+      FROM mini_teste m
+    UNION ALL
+    SELECT 'cadastro', c.cliente_id,
+           -- A hora: a do aviso à Maria do cadastro começado (ficha.iniciada, 30 dias na maria_saida); senão, o atualizado_em
+           -- (que o 20 grava só com a data: meio-dia, para errar no máximo 12 horas); sem nada, um dia fixo antigo.
+           COALESCE((SELECT max(s.criado_em) FROM maria_saida s WHERE s.tipo = 'ficha.iniciada' AND s.ref_externa = c.cliente_id),
+                    rx_lead_quando(c.atualizado_em) + CASE WHEN btrim(COALESCE(c.atualizado_em, '')) ~ '^\d{4}-\d{2}-\d{2}$' THEN interval '12 hours' ELSE interval '0' END,
+                    timestamptz '2026-01-01 00:00-03'), NULLIF(btrim(c.representante_nome), ''),
+           NULLIF(btrim(COALESCE(NULLIF(c._nome_fantasia, ''), c.razao_social)), ''), NULLIF(btrim(c.telefone), ''), NULLIF(lower(btrim(c.email)), ''),
+           rx_lead_origem(COALESCE(NULLIF(concat_ws('&', '?x=1', 'utm_campaign=' || NULLIF(c.utm_campaign, '')), '?x=1'), '') || ''),
+           COALESCE(c.aceite_whatsapp, '') = 'SIM',
+           jsonb_build_object('cliente_id', c.cliente_id, 'plano', NULLIF(c.plano, ''), 'ciclo', NULLIF(c._ciclo, '')),
+           'ficha.iniciada'
+      FROM cadastro c
+     WHERE btrim(COALESCE(c.status, '')) = 'Lead sem aceite' AND upper(btrim(COALESCE(c.interna, ''))) <> 'SIM'
+       AND btrim(COALESCE(c.data_aceite, '')) = ''
+    UNION ALL
+    -- sql/125 (DEC-266): o pedido do chat da Maria; a dúvida e o nome somem quando a Maria recebe (ou em 30 dias).
+    -- sql/143 (DEC-291): a base_legal no detalhe (pedido_do_titular sem a caixa; consentimento nos de antes).
+    SELECT 'chat', h.codigo, h.criado_em, NULLIF(btrim(COALESCE(h.nome, '')), ''), NULL, NULLIF(h.telefone, ''), NULL,
+           rx_lead_origem(COALESCE(h.pagina, '') || COALESCE('?utm_campaign=' || NULLIF(h.utm_campaign, ''), '')),
+           h.aceite_whatsapp, jsonb_build_object('duvida', h.duvida, 'rota', h.rota, 'entregue_em', h.entregue_em, 'base_legal', h.base_legal),
+           'chat.iniciado'
+      FROM chat_pedidos h
+  ), k AS (
+    SELECT f.*, rx_lead_chave(f.telefone, f.email) AS chave FROM f
+  ), j AS (
+    SELECT k.*, CASE WHEN k.email IS NULL THEN k.chave ELSE min(k.chave) OVER (PARTITION BY k.email) END AS chave_pessoa FROM k WHERE k.chave IS NOT NULL
+  )
+  SELECT md5(min(j.chave_pessoa) OVER (PARTITION BY j.chave)), j.fonte, j.ref, j.criado_em, j.nome, j.clinica, j.telefone, j.email, j.origem,
+         j.aceite_whatsapp, j.detalhe, j.maria_tipo
+    FROM j
+$$;
+COMMENT ON FUNCTION rx_leads_fontes() IS 'Cada pedido de demonstração, teste ao vivo, cadastro parado antes do aceite e pedido do chat da Maria (com a base legal no detalhe, sql/143), com o lead (md5 da pessoa) a que pertence (sql/124, sql/125 e sql/143).';
