@@ -250,14 +250,14 @@ da Maria, no jeito dela.
 | Primeira mensagem | "Escreva sua dúvida aqui. A resposta chega no seu WhatsApp, em poucos minutos." |
 | Sugestões | "Preciso trocar de sistema?" · "Como é o teste grátis?" · "Quanto custa?" · "Quero falar com uma pessoa" (as três primeiras são assuntos do arquivo oficial; a ordem pode mudar por página, seção 4.2) |
 | Campo | rótulo "Sua dúvida"; botão "Continuar" (até 1.000 letras) |
-| Pedir o contato | "Boa pergunta. Para onde eu mando a resposta?" · "Seu nome" · "Seu WhatsApp, com DDD" · "Vamos continuar pelo WhatsApp." (no lugar da caixa, sem nada para marcar) · botão "Receber a resposta no WhatsApp" · "Para não receber mais, é só responder "pare" no WhatsApp." e o link da Política |
+| Pedir o contato | "Recebi. Para onde eu mando a resposta?" (neutra, serve para qualquer mensagem, até um "Oi", DEC-292) · "Seu nome" · "Seu WhatsApp, com DDD" · "Vamos continuar pelo WhatsApp." (no lugar da caixa, sem nada para marcar) · botão "Receber a resposta no WhatsApp" · "Para não receber mais, é só responder "pare" no WhatsApp." e o link da Política |
 | WhatsApp inválido | "Confira o WhatsApp: o DDD e o número, só com números." |
 | Enviado | "Enviado. Vou responder no seu WhatsApp terminado em 0000, em poucos minutos. Pode fechar esta janela." · "Fechar" · "Enviar outra dúvida" |
 | Pedir uma pessoa | "Claro. Eu combino com você pelo WhatsApp um horário para conversar com o Jean, da RXSync. Para onde eu mando?" · botão "Pedir o contato no WhatsApp" |
 | Sem internet | "Não consegui enviar. Confira a internet e toque em "Tentar de novo". Sua dúvida e o seu contato continuam aqui." · "Tentar de novo" |
 | Fora do ar | "**Para falar com a RXSync agora,** use o formulário de contato." · botão "Abrir o formulário de contato" |
 | Enviado, com a rota da equipe (o estado mudou no meio) | "Enviado. Uma pessoa da RXSync responde no seu WhatsApp terminado em 0000, em horário comercial." |
-| Limite (seção 6.2) | "Recebemos várias dúvidas deste WhatsApp agora há pouco. Respondemos todas por lá." |
+| Limite (seção 6.2) | "Recebemos várias mensagens deste WhatsApp agora há pouco. A conversa segue por lá." (DEC-292) |
 
 Linguagem do CFM conferida: nada de "melhor", "garante", "100%" nem promessa de resultado; "em poucos minutos" e não "em
 1 minuto", porque o 44 roda de minuto em minuto e a Maria responde depois (Q-CM-3).

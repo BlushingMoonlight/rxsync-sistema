@@ -21,7 +21,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-292**; a DEC-288 é do PR que tira o Chatwoot do site),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-293**; a DEC-288 é do PR que tira o Chatwoot do site),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -327,6 +327,7 @@ correspondente.
 | [DEC-289](#dec-289) | O fechamento da pilha do cadastro progressivo: o mapa, o índice (#89) e o "Onde paramos" em dia; o pente fino do código (sai a `rx_retomada_reservar`, `sql/141`; o 140 fica para a DEC-288) e o que ficou listado para depois | vigente | — |
 | [DEC-290](#dec-290) | Os Termos sem chave na Central: a versão nova vale sozinha (na contratação, na hora; para quem já é cliente, 30 dias depois do aviso àquela clínica), com o e-mail de 30 dias automático pelo 25 e o registro de cada envio (`sql/142`) | vigente | — |
 | [DEC-291](#dec-291) | O chat do site sem a caixa (`sql/143`: a base legal do pedido do titular, "Pediu resposta" na Central) e ligado do lado da RXSync só depois de a Maria ler a base (`sql/144`: o `chat.iniciado` na `maria_eventos`), sem o nome da Maria na janela ("RXSync" e "Atendimento automatizado"), sem o atalho para o chat da equipe e, fora do ar, o formulário de contato; a Política v31 | vigente | — |
+| [DEC-292](#dec-292) | O chat do site sem texto fixo que elogia ou adivinha a mensagem: "Recebi. Para onde eu mando a resposta?" no lugar de "Boa pergunta…", e o aviso do limite sem "dúvidas" nem a promessa "Respondemos todas" | vigente | — |
 | [DEC-099](#dec-099) | Link de pagamento para a consulta marcada pela equipe, só quando ela pede | vigente | — |
 
 ## Códigos antigos
@@ -8170,3 +8171,24 @@ pergunta repetida; a retomada sai do 10**
 - **Mapa:** [`site.md`](mapa/site.md), [`banco.md`](mapa/banco.md), [`sistema.md`](mapa/sistema.md),
   [`funcionalidades.md`](mapa/funcionalidades.md), [`painel-novo.md`](mapa/painel-novo.md); o desenho em
   [`docs/front/chat-maria.md`](front/chat-maria.md).
+
+### DEC-292
+**O chat do site sem texto fixo que elogia ou adivinha a mensagem**
+- **Data:** 07/12/2026.
+- **Contexto:** com o chat ligado (DEC-291, `sql/144`), a frase fixa depois da primeira mensagem da pessoa era "Boa
+  pergunta. Para onde eu mando a resposta?", que aparecia até para um "Oi" e soava falsa.
+- **Decisão (do Jean, pelo orquestrador, 07/12/2026):** a frase passa a ser **"Recebi. Para onde eu mando a resposta?"**:
+  neutra, serve para qualquer mensagem, sem elogio e sem adivinhar o que a pessoa escreveu. Na mesma conferência dos
+  textos fixos do chat, o aviso do limite por WhatsApp (seção 6.2 do `docs/front/chat-maria.md`) deixa de supor
+  "dúvidas" e de prometer "Respondemos todas": passa a "**Recebemos várias mensagens deste WhatsApp agora há pouco.** A
+  conversa segue por lá." Os outros textos fixos já servem para qualquer mensagem: a abertura ("Escreva sua dúvida
+  aqui…"), o "Claro. Eu combino com você…" (só depois do "Quero falar com uma pessoa"), os erros, o enviado e o fora do
+  ar.
+- **Por quê:** a janela não finge ter lido a mensagem; a resposta de verdade vem no WhatsApp.
+- **Descartado:** variar a frase pelo conteúdo da mensagem (a janela não lê a dúvida; quem responde é a Maria, no
+  WhatsApp).
+- **Questões abertas:** nenhuma.
+- **Situação:** vigente. Muda só o texto da janela (`assets/chat-maria.js` do `rxsync`); nada no servidor.
+- **Código antigo:** —
+- **Origem:** o pedido do Jean de 07/12/2026, trazido pelo orquestrador.
+- **Mapa:** o desenho em [`docs/front/chat-maria.md`](front/chat-maria.md).
