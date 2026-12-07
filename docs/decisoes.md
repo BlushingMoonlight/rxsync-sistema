@@ -331,6 +331,7 @@ correspondente.
 | [DEC-294](#dec-294) | O aviso do chat do site fora do ar (DEC-293) com o tipo próprio `chat_fora` em Central › Avisos, pelo 02 | vigente | — |
 | [DEC-296](#dec-296) | Avisos internos e ferramentas da IA sem senha (#94, seção 4): os "Notificar (assunto)" chamam o 02 e as ferramentas da IA do 10 chamam o próprio 10 e o 12 por dentro do n8n, sem webhook e sem senha, e cada um só aceita quem deve chamar; o `/notificar`, o `/acionar-equipe`, o `/avaliacao` e o `/agenda-reservio` saíram; a credencial "Evolution API" só nos nós que chamam a Evolution | vigente | — |
 | [DEC-297](#dec-297) | O programa de indicação aprovado (as respostas às Q-IND-1 a Q-IND-19) e a parte 1 do código: a tabela `indicacoes`, o código de cada clínica, a chave `indicacao_ligada` desligada e a Central (Financeiro › Indicações, o "Vale" e o "Não vale", o Hoje e a ficha; `sql/147`) | vigente | — |
+| [DEC-298](#dec-298) | O programa de indicação, parte 2: os 15% na primeira mensalidade pela fila do 31, o pagamento no 30 e a rodada do dia (o mês grátis: a cobrança removida no Asaas), tudo desligado; o Pix combinado e o anual à vista de quem indicou para conferir (`sql/148`) | vigente | — |
 | [DEC-301](#dec-301) | O CP-5 do cadastro progressivo: quem está no meio do cadastro antigo segue de onde parou, estado por estado (`sql/151`); "Sobre a clínica" pede o responsável técnico (a cláusula 9.2) e o 23 só faz o go-live da conta nova com a aprovação; o `onboarding.html` e o `conectar.html` levam ao painel; o 21 libera o painel; o próximo passo em contexto no Hoje | vigente | — |
 | [DEC-302](#dec-302) | O resumo do contrato antes de pagar (J-77, Q-RD-6) e os 7 dias para desistir com devolução, por escolha da RXSync (J-78, Q-RD-7): em Conta › Plano e pagamento › "Escolher o plano", 4 pontos com os números do servidor e o link para os Termos; o FAQ e as páginas de preço dizem os 7 dias sem citar o CDC | vigente | — |
 | [DEC-307](#dec-307) | O caso da CLI-904 de 07/12/2026: a assistente das clínicas se apresenta na primeira resposta de cada conversa (o primeiro contato ou 12 horas sem mensagem, calculado no fluxo, com a frase pronta), não responde "Entendi" a um cumprimento, nunca manda a mesma frase duas vezes (conferido no código) e, ao passar para a equipe, diz o assunto; o detalhe novo vai para o mesmo pedido, sem outro aviso nem outro item, e a urgência sempre avisa (`sql/146`) | vigente | — |
@@ -8424,6 +8425,55 @@ pergunta repetida; a retomada sai do 10**
 - **Origem:** a decisão do Jean de 07/12/2026, trazida pelo orquestrador.
 - **Mapa:** [`banco.md`](mapa/banco.md), [`central.md`](mapa/central.md), [`financeiro.md`](mapa/financeiro.md),
   [`funcionalidades.md`](mapa/funcionalidades.md) (2.26); o desenho em [`front/indicacao.md`](front/indicacao.md).
+
+### DEC-298
+**O programa de indicação, parte 2: os 15% na primeira mensalidade e o mês grátis, no 30 e no 31 (desligados)**
+- **Data:** 07/12/2026.
+- **Contexto:** a parte 2 da ordem da [DEC-297](#dec-297): o dinheiro das indicações, como o desenho
+  ([`front/indicacao.md`](front/indicacao.md), seções 2.2, 2.3 e 6) descreve, testado no Asaas de testes antes de ligar.
+- **Decisão:**
+  - **os 15%** (`sql/148`): o 30 ("Gravar cobrança") manda a primeira cobrança da assinatura à `rx_indicacao_desconto`,
+    que guarda a cobrança e grava o pedido `desconto_primeira` na fila do 31 (`POST /payments/{id}` com o valor, o
+    vencimento e a forma; o valor com desconto em `indicacoes.valor_primeira`, nunca no `cadastro.asaas_valor`); no
+    anual à vista, 15% de 1/12 da anuidade. O cliente do Asaas igual ao de quem indicou manda para conferir, com a
+    cobrança cheia. O Asaas aceitou: o `desconto_valor` fica gravado; recusou: para conferir (`desconto_recusado`). O
+    "Vale" do Jean antes do pagamento pede os 15% de novo; a troca de valor antes do pagamento (o `atualizar_valor` do
+    31, que volta a cobrança ao cheio) também. O e-mail com o link diz os 15% (entram no link em até 15 minutos);
+  - **o pagamento**: o "Entender evento" aceita o cheio ou o valor com desconto (`rx_indicacao_valor_esperado`,
+    Q-IND-19); o "Marcar Pago" passa a indicação a Pagou (`rx_indicacao_pagou`), com o mês 7 dias depois do pagamento;
+    um desconto ainda na fila não sai mais;
+  - **a rodada do dia** (`rx_indicacao_rodada`, uma vez por dia depois das 8h10, chamada pela `rx_asaas_pedidos_pegar`
+    do 31, sem nó novo): o teste encerrado há mais de 15 dias, a clínica indicada cancelada ou com o cancelamento
+    pedido viram Não valeu; depois dos 7 dias, o `GET /payments/{id}` do pagamento do indicado na hora (estorno ou
+    chargeback: Não valeu; pago: Mês ganho, com o aviso e o pedido à Maria; 3 dias sem resposta: para conferir); o mês
+    ganho escolhe a próxima mensalidade pendente da assinatura de quem indicou na foto do Asaas (sem taxa, vencendo
+    daqui a 3 dias ou mais, uma por mês ganho), faz o `GET` dela e, ainda pendente, o `DELETE` (Mês usado, com a
+    cobrança e o vencimento); já paga, pula para a seguinte; recusado, para conferir com o mês ainda ganho; mais de 3
+    indicações pagas em 30 dias da mesma clínica dão um aviso, sem bloquear;
+  - **o Pix combinado e o anual à vista** de quem indicou vão para conferir: o Jean lança o mês à mão (no anual à vista,
+    a "Data da próxima cobrança" da ficha) e diz "Vale", que marca o mês como usado. O adiamento automático da anuidade
+    (Q-IND-3) fica para quando o sandbox mostrar como o Asaas muda a próxima anuidade de uma assinatura à frente;
+  - **o "Vale" depois da parte 2**: num pagamento que o Asaas não confirmou, dá o mês; no desconto recusado, pede os
+    15% de novo; na remoção recusada, o mês volta a ganho e a rodada tenta de novo;
+  - **desligado**: nada age sem a `indicacao_ligada`, menos no Asaas de testes (`asaas_ambiente` diferente de
+    `producao`), para o plano de testes com a clínica de teste da cobrança. O pedido à Maria (`mensagem.pedido`, modelo
+    `indicacao-mes-ganho`) só sai quando o tipo entrar na `maria_eventos` (a parte 5);
+  - **o 31 não muda**: os 4 tipos novos da fila (`desconto_primeira`, `indicacao_conferir`, `indicacao_mes_conferir` e
+    `indicacao_mes`) passam pelos nós de hoje, e a `rx_asaas_pedido_resultado` os trata (a de antes ficou com o nome
+    `rx_asaas_pedido_resultado_ind`); o aviso volta pelo "Notificar (pedido ao Asaas)" de hoje. O 30 muda 7 nós, sem
+    nó novo.
+- **Por quê:** a regra no banco e o Asaas só pela fila (a Central nunca chama o Asaas); o 31 sem nó novo não esbarra na
+  troca dos "Notificar" (DEC-296).
+- **Descartado:** o `discount` da assinatura (vale em todas as cobranças); a chamada ao Asaas direto do 30 (a fila já
+  confere e registra); o `GET` e o `DELETE` no mesmo pedido (a fila só tem um método por pedido: o `DELETE` sai na
+  rodada seguinte, até 15 minutos depois do `GET`).
+- **Questões abertas:** nenhuma.
+- **Situação:** vigente. O código: o `sql/148`, o 30 e o teste `54_indicacao_sql148_teste.sql`. Conferir no sandbox (o
+  plano de testes da seção 5 do desenho) antes de ligar.
+- **Código antigo:** a `rx_asaas_pedido_resultado` do `sql/110` (agora `rx_asaas_pedido_resultado_ind`).
+- **Origem:** a ordem do plano da [DEC-297](#dec-297).
+- **Mapa:** [`financeiro.md`](mapa/financeiro.md), [`banco.md`](mapa/banco.md),
+  [`funcionalidades.md`](mapa/funcionalidades.md) (2.26).
 
 ### DEC-301
 **O CP-5 do cadastro progressivo: o resto em contexto, a aprovação do responsável técnico no painel e o fim do cadastro antigo**

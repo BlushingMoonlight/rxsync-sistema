@@ -734,6 +734,18 @@ Cada ponto leva o rótulo dele: [anotação], [risco aceito, DEC-NNN] ou [pendê
 - As duas que gravam seguram a conversa (`pg_advisory_xact_lock`): dois pedidos juntos não abrem duas linhas nem perdem
   um motivo.
 
+### O programa de indicação, parte 2 (sql/148, DEC-298)
+
+- Novas: a `rx_indicacao_age` (ligada ou fora da produção do Asaas), a `rx_indicacao_desconto_previsto` e a
+  `rx_indicacao_valor_esperado` (lidas pelo 30), a `rx_indicacao_pedir_desconto`, a `rx_indicacao_desconto` (o 30
+  "Gravar cobrança"), a `rx_indicacao_pagou` (o 30 "Marcar Pago"), a `rx_indicacao_cobranca_alvo`, a
+  `rx_indicacao_pedido`, a `rx_indicacao_rodada` e a `rx_indicacao_rodada_do_dia` (uma vez por dia, pelo
+  `estado_workflows`), a `rx_indicacao_pedido_resultado`; os gatilhos `indicacoes_vale_trg` (o "Vale" do Jean) e
+  `cadastro_indicacao_valor_trg` (o valor que muda antes do pagamento pede os 15% de novo).
+- Refeitas por cima: a `rx_asaas_pedidos_pegar` (chama a rodada do dia antes) e a `rx_asaas_pedido_resultado` (encaminha
+  os 4 tipos da indicação; a de antes, do `sql/110`, é a `rx_asaas_pedido_resultado_ind`). Quem for mexer nelas parte
+  da `_ind`.
+
 ### O programa de indicação, parte 1 (sql/147, DEC-297)
 
 - Novas: a tabela `indicacoes`; as colunas `indicacao_codigo` (único, 6 sinais sem 0, O, 1 e I) e `indicacao_recebida`
@@ -937,3 +949,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-317](../decisoes.md#dec-317) · A pausa a pedido no `cadastro` (`pausa_pedido_em`, `sql/165`): a clínica retoma pelo painel a pausa que a Central fez a pedido dela; a regra única na `rx_painel_pode_retomar`
 - [DEC-309](../decisoes.md#dec-309) · `sql/156`: o consumo do cache de prompt da OpenAI na `central_ia_pedidos` (e no `central_registro.detalhe` da pergunta) e no `mini_teste`, só números
 - [DEC-297](../decisoes.md#dec-297) · `sql/147`: a `indicacoes`, os códigos no `cadastro` (com o gatilho), a chave `indicacao_ligada`, a autoindicação, o índice único da fila para a indicação e a Central (a `rx_central_indicacoes` e o Hoje, o Financeiro e a ficha por cima das `_ind`)
+- [DEC-298](../decisoes.md#dec-298) · `sql/148`: os 15% e o mês grátis pela fila do 31, o pagamento no 30 e a rodada do dia (a `rx_asaas_pedidos_pegar` e a `rx_asaas_pedido_resultado` por cima)
