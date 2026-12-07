@@ -1,18 +1,19 @@
 {
-  "_sobre": "Workflow 44 (sql/125, DEC-266): o pedido do chat que a Maria não recebeu em 10 minutos vai a Vendas uma vez, com a dúvida e sem o contato. (antes: psql -c \"INSERT INTO chat_pedidos (codigo, nome, telefone, duvida, aceite_whatsapp, rota) VALUES ('CHAT-901', 'Pessoa Atrasada', '48900000901', 'Tem contrato de fidelidade?', true, 'maria')\" -c \"INSERT INTO maria_saida (tipo, ref_externa, corpo, criado_em, proxima_em) VALUES ('chat.iniciado', 'CHAT-901', '{}', now() - interval '11 minutes', now() + interval '1 hour')\")",
+  "_sobre": "Workflow 44 (sql/125, DEC-266): o pedido do chat que a Maria não recebeu em 10 minutos vai a Vendas uma vez, com a dúvida e sem o contato; sem a URL e a chave da Maria (o banco-modelo), o chat está desligado de propósito e o alarme da queda (sql/145) não sai. (antes: psql -c \"INSERT INTO chat_pedidos (codigo, nome, telefone, duvida, aceite_whatsapp, rota) VALUES ('CHAT-901', 'Pessoa Atrasada', '48900000901', 'Tem contrato de fidelidade?', true, 'maria')\" -c \"INSERT INTO maria_saida (tipo, ref_externa, corpo, criado_em, proxima_em) VALUES ('chat.iniciado', 'CHAT-901', '{}', now() - interval '11 minutes', now() + interval '1 hour')\")",
   "inicio": "Todo minuto",
   "itens": [
     {}
   ],
   "mostrar_corpo_http": true,
   "_espera": [
-    "Ler chats atrasados → Notificar (chat atrasado)",
+    "Ler chats atrasados → Ler a queda do chat → Notificar (chat atrasado)",
     "não recebeu em 10 minutos o pedido do chat CHAT-901: \\\"Tem contrato de fidelidade?\\\"",
     "Banco depois: [{\"avisado\":true}]"
   ],
   "_nao_espera": [
     "Pessoa Atrasada",
-    "48900000901"
+    "48900000901",
+    "Notificar (chat fora do ar)"
   ],
   "_depois_sql": "SELECT atraso_avisado_em IS NOT NULL AS avisado FROM chat_pedidos"
 }

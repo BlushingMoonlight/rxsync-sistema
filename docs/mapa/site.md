@@ -64,7 +64,7 @@ Jean ter o código, e as fontes (Figtree e Inter) servidas do próprio site, sem
 |---|---|---|---|---|---|---|
 | 40 | Site - Mini teste | webhooks `POST /mini-teste-iniciar` e `POST /mini-teste-mensagem` (`index.html`) | `mini_teste`, `avisos_internos_dia` | `mini_teste`, `avisos_internos_dia` | 02 | OpenAI |
 | 41 | Site - E-mail e formulário | webhooks `POST /email-recebido` (Resend), `POST /formulario-site` (`index.html`) | `config_segredos` (pela função da assinatura) | `pedidos_demonstracao` (`rx_central_pedido_gravar`) | 02 | Resend |
-| 44 | Site - Avisar a Maria | todo minuto | `maria_saida`, `config_segredos` (`rx_maria_saida_lote`); `chat_pedidos` (`rx_chat_atrasados`, `sql/125`) | `maria_saida` (`rx_maria_saida_resultado`, que também apaga a dúvida do pedido do chat entregue) | 02 (a falha, sem dado pessoal; o pedido do chat não entregue em 10 minutos, em Vendas, com a dúvida e sem o contato) | a API da Maria (`/webhook/api/v1/eventos`), desligada até o Jean ligar (DEC-260) |
+| 44 | Site - Avisar a Maria | todo minuto | `maria_saida`, `config_segredos` (`rx_maria_saida_lote`); `chat_pedidos` (`rx_chat_atrasados`, `sql/125`); `central_config`, `config_segredos`, `maria_saida` (`rx_chat_queda_aviso`, `sql/145`) | `maria_saida` (`rx_maria_saida_resultado`, que também apaga a dúvida do pedido do chat entregue); `estado_workflows` (`44_chat_queda`, a hora do último aviso da queda) | 02 (a falha, sem dado pessoal; o pedido do chat não entregue em 10 minutos, em Vendas, com a dúvida e sem o contato; o chat fora do ar pela fila parada, em Alertas, uma vez por hora, sem dado pessoal, DEC-293) | a API da Maria (`/webhook/api/v1/eventos`), desligada até o Jean ligar (DEC-260) |
 | 45 | Site - Chat da Maria | webhook `POST /chat-maria` (a janela do chat em `assets/chat-maria.js`) | `central_config`, `config_segredos`, `maria_saida` (`rx_chat_estado`); `central_acesso` (o e-mail do Jean) | `chat_pedidos` e, com a Maria atendendo, `maria_saida` (`rx_chat_pedido_gravar`, `sql/125`) | 02 (Vendas: com a Maria, sem a dúvida; na reserva, com a dúvida, Q-CM-7) | Resend (na reserva, um e-mail ao Jean sem dado pessoal, dentro do teto do dia, DEC-267) |
 | 46 | Site - Pessoa que saiu da Maria | webhook `POST /maria/saida` (a Maria, com o cabeçalho `x-ml-chave`) | `config_segredos` (o SHA-256 da chave), `cadastro`, `mini_teste`, `pedidos_demonstracao`, `chat_pedidos` (o telefone de quem tem o código) | `maria_saiu_recebidos`, `maria_bloqueados`, `maria_saida` (o que ia à pessoa desiste) (`rx_maria_pessoa_saiu`, `sql/134`) | — | — (nasce desligado: 503 até o Jean gerar a chave, DEC-278) |
 O 42 (Site - Datalog da demo) existia só pela demonstração do antigo cliente Enterprise e saiu com ela (DEC-221, #267).
@@ -164,8 +164,13 @@ flowchart LR
   `maria_eventos`; nasceu fora dela e entrou no `sql/144` (DEC-291). O `consentimento` dele leva `whatsapp: true`,
   `base_legal: pedido_do_titular` (LGPD art. 7º, V, sem caixa), o `texto_versao` `pedido-chat-2026-12-v1` (a frase "Vamos
   continuar pelo WhatsApp.") e o `marcado_em` na hora do pedido; os pedidos de antes, com a caixa, seguem como eram. Entregue, a dúvida e o nome saem do pedido do chat na hora. Não entregue em 10
-  minutos, o 44 avisa Vendas uma vez (`rx_chat_atrasados`), com a dúvida e sem o contato, e a janela mostra o formulário de
-  contato enquanto houver um esperando.
+  minutos, o 44 avisa Vendas uma vez (`rx_chat_atrasados`), com a dúvida e sem o contato.
+- **O chat fora do ar pela fila parada (DEC-293, `sql/145`):** a janela mostra o formulário de contato quando, entre os
+  `chat.iniciado` pendentes criados nas últimas 2 horas, 2 ou mais esperam há mais de 10 minutos ou 1 há mais de 30 (os
+  mais velhos não contam). Enquanto isso durar, o ramo "Ler a queda do chat" → "Notificar (chat fora do ar)" do 44 avisa
+  Alertas (a Central, o aparelho e o e-mail do Jean) uma vez por hora (`rx_chat_queda_aviso`, a hora em
+  `estado_workflows`, `44_chat_queda`), só com quantos pedidos esperam e há quanto tempo; desligado de propósito (o
+  `chat.iniciado` fora da lista, a URL ou a chave faltando), nada avisa.
 - **As clínicas clientes (DEC-279, `sql/135`, o PR 17 do plano da Maria):** os 8 tipos das clínicas nascem fora da
   `maria_eventos` e ligam um a um, por SQL. A pessoa é sempre o responsável pela conta (o WhatsApp do dono, senão o
   telefone do cadastro), nunca o número da assistente nem um paciente; a clínica interna e quem saiu da Maria (DEC-278)
@@ -200,8 +205,10 @@ flowchart LR
 | Gravou | o código, a rota (`maria` ou `equipe`) e os 4 últimos números do WhatsApp | 200 `{ok, rota, final}` |
 | O banco fora | nada foi gravado | 503 `falha` ("Não consegui enviar") |
 
-- **A rota:** `maria` com o `chat.iniciado` na `maria_eventos`, a URL e a chave da Maria e nenhum `chat.iniciado`
-  esperando há mais de 10 minutos; senão, `equipe`. Se o evento não entrar na fila, o pedido vai à equipe. Nada disso
+- **A rota:** `maria` com o `chat.iniciado` na `maria_eventos`, a URL e a chave da Maria e a fila andando (desde o
+  `sql/145`, DEC-293: fora só com 2 `chat.iniciado` pendentes há mais de 10 minutos ou 1 há mais de 30, entre os das
+  últimas 2 horas); senão, `equipe`. A `rx_chat_estado` devolve também o motivo (`no_ar`, `desligado`, `sem_maria` ou
+  `fila_parada`), só para o servidor: o 45 responde ao site só o `maria`. Se o evento não entrar na fila, o pedido vai à equipe. Nada disso
   olha qual IA a Maria usa: a Maria na IA de reserva continua recebendo e não é "fora do ar" (DEC-291). A rota
   `equipe` com a janela aberta só acontece quando o estado muda entre abrir e enviar: o pedido é gravado e a janela diz
   que a equipe responde no WhatsApp; ao abrir já fora do ar, a janela leva ao formulário de contato e nada passa pelo 45.
@@ -619,6 +626,7 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-266](../decisoes.md#dec-266) · O chat da Maria no site (o passo 15, desenho aprovado em `docs/front/chat-maria.md`): a janela pede a dúvida, o nome, o WhatsApp e a caixa, e a conversa segue no WhatsApp; a reserva na Central; o Chatwoot sai no passo 16. O código saiu: o `sql/125`, o 45, o aviso do 44 e a janela (`assets/chat-maria.js`)
 - [DEC-268](../decisoes.md#dec-268) · O teto geral de 30 pedidos do chat por hora (`sql/126`): o 45 responde 503 e o site mostra "Não consegui enviar"; e a página inicial cabe em 1024 px mesmo com a letra de reserva (o menu do topo mais justo de 1024 a 1199 px; o `site_celular.mjs` confere de 820 a 1280 px, com e sem a fonte do site)
 - [DEC-269](../decisoes.md#dec-269) · O teto geral do chat avisa o Jean uma vez por hora: o 45 manda ao 02 (Alertas: a Central, o aparelho e o e-mail); não vai à Maria, por decisão do Jean (`sql/127`)
+- [DEC-293](../decisoes.md#dec-293) · O chat do site só cai com a fila parada de verdade (2 pedidos há mais de 10 minutos ou 1 há mais de 30, entre os das últimas 2 horas) e a queda avisa Alertas uma vez por hora, pelo 44 (`sql/145`)
 - [DEC-291](../decisoes.md#dec-291) · O chat do site ligado do lado da RXSync (`sql/144`, o último da ordem do Merge, depois de a Maria ler a base legal: o `chat.iniciado` na `maria_eventos`); sem a caixa (`sql/143`) (a base legal do pedido do titular, `base_legal` no pedido e no `consentimento` do evento); sem o nome da Maria e sem "assistente virtual" na janela ("RXSync" e "Atendimento automatizado"); sem o atalho para o chat da equipe; fora do ar, o formulário de contato (numa aba nova nas páginas com `data-chat-fora`); o estado espera 5 segundos e é perguntado de novo a cada abertura até o "sim", sem campo para escrever enquanto espera; na Central, "Pediu resposta"; Política v31 (o "pedido no chat do site" e o "chat da equipe" com nomes distintos)
 - [DEC-267](../decisoes.md#dec-267) · O e-mail do lead ao Jean com o link do lead na Central e o teto de 30 por dia, com um resumo
 - [DEC-279](../decisoes.md#dec-279) · Os avisos das clínicas clientes à Maria pela `maria_saida` (`sql/135`, o PR 17): 8 tipos, desligados; o 44 roda a `rx_maria_parados` uma vez por dia

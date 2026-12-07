@@ -21,7 +21,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-292**; a DEC-288 é do PR que tira o Chatwoot do site),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-294**; a DEC-288 é do PR que tira o Chatwoot do site),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -302,7 +302,7 @@ correspondente.
 | [DEC-263](#dec-263) | O cadastro progressivo: o plano (a conta com 4 coisas, o mínimo, conectar, o resto em contexto, o CPF ou CNPJ só no pagar) e a retomada de quem parou (e-mail a todos; WhatsApp da Maria a todos, com o risco de bloqueio aceito) | vigente (o plano, aprovado pela DEC-265) | — |
 | [DEC-264](#dec-264) | Os leads na Central: as respostas do Jean às Q-LD-1 a Q-LD-6 (as listas saem do Crescimento; a Maria devolve o que fez num evento só; a primeira mensagem dela conta como "Em conversa"; um lead por pessoa; Leads na barra e no trilho; as metas da medição) | vigente (o código saiu com a DEC-267) | — |
 | [DEC-265](#dec-265) | O cadastro progressivo: as respostas do Jean às Q-CP-1 a Q-CP-6 (o fluxo aprovado; só o código no e-mail no começo; o cadastro parado antes da conta apagado em 30 dias; o teste sem cartão; a primeira resposta real; as duas bases na Política) | vigente | — |
-| [DEC-266](#dec-266) | O chat da Maria no site, no lugar do Chatwoot (o passo 15): a janela pede a dúvida, o nome, o WhatsApp e a caixa, e a conversa segue no WhatsApp; a reserva na Central; as respostas do Jean às Q-CM-1 a Q-CM-8 | vigente (o código saiu: `sql/125`, o 45, o 44 e a janela no site; a caixa, a reserva ao abrir, o nome na janela e o chat da equipe: substituída em parte pela DEC-291) | — |
+| [DEC-266](#dec-266) | O chat da Maria no site, no lugar do Chatwoot (o passo 15): a janela pede a dúvida, o nome, o WhatsApp e a caixa, e a conversa segue no WhatsApp; a reserva na Central; as respostas do Jean às Q-CM-1 a Q-CM-8 | vigente (o código saiu: `sql/125`, o 45, o 44 e a janela no site; a caixa, a reserva ao abrir, o nome na janela e o chat da equipe: substituída em parte pela DEC-291; o "um pedido parado há 10 minutos": substituída em parte pela DEC-293) | — |
 | [DEC-267](#dec-267) | O código dos leads (`sql/124`, o 04 e a seção Leads da Central) e o teto de 30 e-mails de lead por dia ao Jean, com um resumo quando passa | vigente | — |
 | [DEC-268](#dec-268) | O pedido do chat em Leads com o próprio prefixo (`h-`) também nas marcas, e o teto geral de 30 pedidos do chat por hora (`sql/126`) | vigente | — |
 | [DEC-269](#dec-269) | O teto geral do chat avisa o Jean uma vez por hora, só na Central, no aparelho e no e-mail (pelo 02; não pela Maria, decisão do Jean), e o índice da contagem por hora (`sql/127`) | vigente | — |
@@ -327,6 +327,8 @@ correspondente.
 | [DEC-289](#dec-289) | O fechamento da pilha do cadastro progressivo: o mapa, o índice (#89) e o "Onde paramos" em dia; o pente fino do código (sai a `rx_retomada_reservar`, `sql/141`; o 140 fica para a DEC-288) e o que ficou listado para depois | vigente | — |
 | [DEC-290](#dec-290) | Os Termos sem chave na Central: a versão nova vale sozinha (na contratação, na hora; para quem já é cliente, 30 dias depois do aviso àquela clínica), com o e-mail de 30 dias automático pelo 25 e o registro de cada envio (`sql/142`) | vigente | — |
 | [DEC-291](#dec-291) | O chat do site sem a caixa (`sql/143`: a base legal do pedido do titular, "Pediu resposta" na Central) e ligado do lado da RXSync só depois de a Maria ler a base (`sql/144`: o `chat.iniciado` na `maria_eventos`), sem o nome da Maria na janela ("RXSync" e "Atendimento automatizado"), sem o atalho para o chat da equipe e, fora do ar, o formulário de contato; a Política v31 | vigente | — |
+| [DEC-292](#dec-292) | O chat do site sem texto fixo que elogia ou adivinha a mensagem: "Recebi. Para onde eu mando a resposta?" no lugar de "Boa pergunta…", sem o "Claro." no pedido de uma pessoa e o aviso do limite sem "dúvidas" nem a promessa "Respondemos todas" | vigente | — |
+| [DEC-293](#dec-293) | O chat do site só cai com a fila parada de verdade (entre os `chat.iniciado` pendentes das últimas 2 horas, 2 ou mais há mais de 10 minutos ou 1 há mais de 30, `sql/145`) e a queda avisa em Alertas uma vez por hora, pelo 44, sem dado pessoal | vigente | — |
 | [DEC-099](#dec-099) | Link de pagamento para a consulta marcada pela equipe, só quando ela pede | vigente | — |
 
 ## Códigos antigos
@@ -6993,7 +6995,8 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
   desligado: o `chat.iniciado` fica fora da `maria_eventos` até o Jean ligar, num SQL próprio (seção 2.6 do desenho).
   Substituída em parte pela [DEC-291](#dec-291): o SQL próprio é o `sql/144`; saem a caixa obrigatória, a reserva à
   equipe ao abrir a janela (fora do ar, o formulário de contato), o nome "Maria" e o selo na janela e o "Abrir o chat da
-  equipe".
+  equipe". Substituída em parte pela [DEC-293](#dec-293): o chat não cai mais por um pedido parado há 10 minutos (só
+  com 2 há mais de 10 minutos ou 1 há mais de 30, entre os das últimas 2 horas, `sql/145`).
 - **Código antigo:** —
 - **Origem:** o plano da Maria (passo 15), o pedido do Jean de 04/12/2026 e a J-93 da #167, respondida em 05/12/2026.
 - **Mapa:** [site](mapa/site.md), [sistema](mapa/sistema.md), [banco](mapa/banco.md), [central](mapa/central.md), [funcionalidades](mapa/funcionalidades.md)
@@ -8170,3 +8173,63 @@ pergunta repetida; a retomada sai do 10**
 - **Mapa:** [`site.md`](mapa/site.md), [`banco.md`](mapa/banco.md), [`sistema.md`](mapa/sistema.md),
   [`funcionalidades.md`](mapa/funcionalidades.md), [`painel-novo.md`](mapa/painel-novo.md); o desenho em
   [`docs/front/chat-maria.md`](front/chat-maria.md).
+
+### DEC-292
+**O chat do site sem texto fixo que elogia ou adivinha a mensagem**
+- **Data:** 07/12/2026.
+- **Contexto:** com o chat ligado (DEC-291, `sql/144`), a frase fixa depois da primeira mensagem da pessoa era "Boa
+  pergunta. Para onde eu mando a resposta?", que aparecia até para um "Oi" e soava falsa.
+- **Decisão (do Jean, pelo orquestrador, 07/12/2026):** a frase passa a ser **"Recebi. Para onde eu mando a resposta?"**:
+  neutra, serve para qualquer mensagem, sem elogio e sem adivinhar o que a pessoa escreveu. Na mesma conferência dos
+  textos fixos do chat, o aviso do limite por WhatsApp (seção 6.2 do `docs/front/chat-maria.md`) deixa de supor
+  "dúvidas" e de prometer "Respondemos todas": passa a "**Recebemos várias mensagens deste WhatsApp agora há pouco.** A
+  conversa segue por lá." O pedido de falar com uma pessoa perde o "Claro." e fica "Eu combino com você pelo WhatsApp um horário
+  para conversar com o Jean, da RXSync. Para onde eu mando?". Os outros textos fixos já servem para qualquer mensagem e
+  não elogiam: a abertura ("Escreva sua dúvida aqui…"), os erros, o enviado e o fora do ar.
+- **Por quê:** a janela não finge ter lido a mensagem; a resposta de verdade vem no WhatsApp.
+- **Descartado:** variar a frase pelo conteúdo da mensagem (a janela não lê a dúvida; quem responde é a Maria, no
+  WhatsApp).
+- **Questões abertas:** nenhuma.
+- **Situação:** vigente. Muda só o texto da janela (`assets/chat-maria.js` do `rxsync`); nada no banco nem nos workflows.
+- **Código antigo:** —
+- **Origem:** o pedido do Jean de 07/12/2026, trazido pelo orquestrador.
+- **Mapa:** o desenho em [`docs/front/chat-maria.md`](front/chat-maria.md) e [`funcionalidades.md`](mapa/funcionalidades.md)
+  (7.39).
+
+### DEC-293
+**O chat do site só cai com a fila parada de verdade, e a queda avisa**
+- **Data:** 07/12/2026.
+- **Contexto:** a `rx_chat_estado` (`sql/125`, DEC-266) derrubava o chat do site para todo mundo com **um**
+  `chat.iniciado` pendente há mais de 10 minutos. Como o 44 tenta de novo um erro da Maria (5xx ou sem resposta) por até
+  7 dias (DEC-260), um único pedido preso podia deixar a janela no formulário de contato por dias, e a queda não avisava
+  ninguém (só o aviso de cada pedido atrasado, em Vendas).
+- **Decisão (proposta aprovada pelo Jean em 07/12/2026):**
+  - **a regra do fora do ar** (`sql/145`, a `rx_chat_estado` refeita): o `chat.iniciado` na `maria_eventos`, a
+    `maria_url` em https e a `maria_eventos_chave` com 32 caracteres ou mais seguem iguais; a fila só derruba o chat
+    se, entre os `chat.iniciado` pendentes **criados nas últimas 2 horas**, houver **2 ou mais com mais de 10
+    minutos, ou 1 com mais de 30 minutos**. Os pendentes com mais de 2 horas não contam (o 44 segue tentando, e cada um
+    já foi a Vendas aos 10 minutos). A resposta segue `{maria: bool}` e ganha o `motivo` (`no_ar`, `desligado`,
+    `sem_maria` ou `fila_parada`), só para o servidor: o 45 responde ao site só o `maria`, e a `rx_chat_pedido_gravar`
+    só lê o `maria`;
+  - **o alarme:** quando o chat está fora **pela fila** (não desligado de propósito), o 44 avisa **uma vez por hora** em
+    Alertas (o `/notificar` do 02: a Central, o aparelho e o e-mail do Jean), pelo ramo novo "Ler a queda do chat" →
+    "Notificar (chat fora do ar)" e a `rx_chat_queda_aviso` (a hora do aviso em `estado_workflows`, `44_chat_queda`).
+    O texto, sem dado pessoal: "⚠️ O chat do site está fora do ar: N pedidos esperam a entrega à Maria, o mais antigo
+    há M minutos. Enquanto isso, a janela do chat mostra o formulário de contato do site. Sem dado pessoal aqui; a fila
+    é a maria_saida. O aviso se repete a cada hora enquanto a fila não andar.";
+  - o aviso de cada pedido atrasado (Vendas, aos 10 minutos) fica, e deixa de dizer que o chat "passou à reserva": diz
+    que, se a fila não andar, o chat passa ao formulário de contato e Alertas avisa.
+- **Por quê:** um pedido preso (um erro de um pedido só) não é a Maria fora do ar; dois parados, ou um parado por meia
+  hora, já são. A janela de 2 horas evita que um pedido esquecido na fila derrube o chat por dias. A queda de verdade
+  precisa chegar ao Jean, sem esperar alguém abrir a Central.
+- **Descartado:** tirar a quarta condição (a Maria caída deixaria os pedidos parados sem a reserva do formulário);
+  avisar a cada minuto (o alarme vira ruído); avisar também quando foi desligado de propósito (quem desligou já sabe).
+- **Questões abertas:** nenhuma.
+- **Situação:** vigente. Substitui em parte a [DEC-266](#dec-266) no "um pedido parado há 10 minutos". O código: o
+  `sql/145` (a `rx_chat_estado` e a `rx_chat_queda_aviso`), o 44 (o ramo do alarme e o texto do atraso) e a nota do 45;
+  os testes: o `52_chat_queda_sql145_teste.sql` e o cenário `44_chat_fora_do_ar.json`.
+- **Código antigo:** —
+- **Origem:** a proposta do orquestrador, aprovada pelo Jean em 07/12/2026.
+- **Mapa:** [`site.md`](mapa/site.md), [`banco.md`](mapa/banco.md), [`sistema.md`](mapa/sistema.md),
+  [`funcionalidades.md`](mapa/funcionalidades.md); o desenho em [`docs/front/chat-maria.md`](front/chat-maria.md)
+  (seção 9).
