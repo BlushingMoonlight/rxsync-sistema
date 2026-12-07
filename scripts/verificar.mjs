@@ -1019,5 +1019,11 @@ for (const x of fs.existsSync('sql') ? fs.readdirSync('sql').filter(x => /^\d{3}
   for (const a of r.avisos) console.log(`::warning title=Conhecimento da Maria::${a}`);
   for (const e of r.erros) erro(e);
 }
+// O índice das decisões vigentes (ADR 0017, item 9, DEC-308): gerado da tabela "Índice" do docs/decisoes.md. Na máquina,
+// o verificar grava o índice; na CI (GITHUB_ACTIONS), só confere, e o arquivo diferente do gerado é erro.
+{
+  const di = await import('./decisoes_indice.mjs');
+  for (const d of di.aplicar(!process.env.GITHUB_ACTIONS)) erro(`${d}. Rode: node scripts/decisoes_indice.mjs e faça o commit do índice (também resolve um conflito de Merge nele)`);
+}
 console.log(erros ? `${erros} problema(s).` : `Tudo certo (${nomes.size} workflows).`);
 process.exit(erros ? 1 : 0);

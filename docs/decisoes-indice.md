@@ -1,0 +1,256 @@
+# Índice das decisões vigentes
+
+<!-- Gerado por scripts/decisoes_indice.mjs a partir da tabela "Índice" do docs/decisoes.md. Não edite à mão: rode o script. -->
+
+Só as decisões **vigentes** (e as substituídas só em parte), uma por linha, na ordem do número (ADR 0017 do `saas-standards`, DEC-308).
+O texto inteiro de cada uma fica no [registro](decisoes.md): busque o trecho com `grep -n -A30 '^### DEC-NNN' docs/decisoes.md`,
+nunca o arquivo inteiro. "ver" aponta as decisões que completam ou substituem uma parte desta; "mapa" diz as páginas de
+`docs/mapa/` que a citam. As substituídas, adiadas e concluídas ficam só no registro.
+
+- [DEC-001](decisoes.md#dec-001) Toda entrega é um PR; o Jean faz o Merge (ver DEC-222)
+- [DEC-002](decisoes.md#dec-002) Trabalho por pacote: perguntas no começo, um PR aberto por vez, roteiro único no fim
+- [DEC-003](decisoes.md#dec-003) Mudança no site e no n8n: um PR em cada, n8n primeiro · mapa: site
+- [DEC-004](decisoes.md#dec-004) O dono é o Jean; o nome do CNPJ não muda (ver DEC-175, DEC-222)
+- [DEC-005](decisoes.md#dec-005) Cópia nova do n8n antes de editar, pedida pelo `backup-agora` · mapa: sistema
+- [DEC-006](decisoes.md#dec-006) Um registro de decisões, um índice de Issues e um quadro
+- [DEC-007](decisoes.md#dec-007) Etiquetas: prioridade separada do assunto
+- [DEC-008](decisoes.md#dec-008) Todo PR que muda um fluxo atualiza o mapa (ver DEC-130) · mapa: README, funcionalidades
+- [DEC-009](decisoes.md#dec-009) A demonstração do Enterprise continua no site público · mapa: site
+- [DEC-011](decisoes.md#dec-011) Política v8: só o link para os Termos · mapa: site
+- [DEC-012](decisoes.md#dec-012) Tudo configurável; função nova entra desligada · mapa: painel, planos
+- [DEC-013](decisoes.md#dec-013) Que plano libera cada lote · mapa: planos
+- [DEC-014](decisoes.md#dec-014) Liga/desliga por clínica e por médico · mapa: banco, planos
+- [DEC-015](decisoes.md#dec-015) O banco só acrescenta; SQL aplicado nunca é editado · mapa: banco, sistema
+- [DEC-016](decisoes.md#dec-016) Código do paciente curto e aleatório · mapa: banco, jornadas
+- [DEC-017](decisoes.md#dec-017) Telefone é contato; como achar o paciente · mapa: atendimento, jornadas
+- [DEC-018](decisoes.md#dec-018) Regras de construção do workflow 10 (ver DEC-122, DEC-123) · mapa: atendimento
+- [DEC-019](decisoes.md#dec-019) Qual credencial do Chatwoot envia cada mensagem · mapa: atendimento, clientes
+- [DEC-020](decisoes.md#dec-020) Clínica de teste interna dentro da produção · mapa: banco, clientes
+- [DEC-021](decisoes.md#dec-021) Item 27 (Reservio por médico) fora do Projeto 1 (ver DEC-173) · mapa: atendimento
+- [DEC-022](decisoes.md#dec-022) Workflow 14: avisos de retorno e convites, com limites · mapa: atendimento, jornadas
+- [DEC-023](decisoes.md#dec-023) Botões do Lote 6 desligados, só no Gestão, com aviso · mapa: painel, planos
+- [DEC-024](decisoes.md#dec-024) SAIR e "não contatar" · mapa: atendimento, banco, painel
+- [DEC-025](decisoes.md#dec-025) Pesquisa de satisfação · mapa: atendimento, painel
+- [DEC-026](decisoes.md#dec-026) Convite para avaliar no Google · mapa: atendimento, jornadas
+- [DEC-027](decisoes.md#dec-027) Mensagens de relacionamento só para quem já conversou · mapa: atendimento, banco
+- [DEC-028](decisoes.md#dec-028) Workflow 14 não envia em feriado · mapa: atendimento
+- [DEC-029](decisoes.md#dec-029) API oficial da Meta: decisão adiada (ver DEC-162) · mapa: README
+- [DEC-030](decisoes.md#dec-030) Campos do Lote 6 entram na API · mapa: clientes
+- [DEC-031](decisoes.md#dec-031) Núcleo da API: chave, limites, lista fechada · mapa: clientes
+- [DEC-032](decisoes.md#dec-032) Avisos de eventos para o sistema da clínica · mapa: banco, clientes
+- [DEC-033](decisoes.md#dec-033) Envio de mensagens pedido pela API · mapa: banco, clientes
+- [DEC-034](decisoes.md#dec-034) Números da equipe (ver DEC-119) · mapa: atendimento, painel
+- [DEC-035](decisoes.md#dec-035) Nome com e sem acento · mapa: banco, jornadas
+- [DEC-036](decisoes.md#dec-036) Juntar e editar pacientes · mapa: banco, painel
+- [DEC-037](decisoes.md#dec-037) Excluir paciente a pedido · mapa: banco, painel
+- [DEC-038](decisoes.md#dec-038) Fim do teste ou do contrato apaga todos os dados da clínica (ver DEC-105, DEC-114) · mapa: banco, clientes, financeiro
+- [DEC-039](decisoes.md#dec-039) A API não avisa "paciente alterado" · mapa: clientes
+- [DEC-040](decisoes.md#dec-040) Importação de pacientes por planilha · mapa: painel
+- [DEC-041](decisoes.md#dec-041) O assistente de gestão só lê pacientes · mapa: atendimento
+- [DEC-042](decisoes.md#dec-042) Mini teste sem CAPTCHA, com limites · mapa: site
+- [DEC-045](decisoes.md#dec-045) Datas guardadas como texto: não migrar · mapa: banco
+- [DEC-046](decisoes.md#dec-046) Token do Chatwoot guardado no banco · mapa: clientes
+- [DEC-047](decisoes.md#dec-047) Como mudar a Política e os Termos (ver DEC-107) · mapa: jornadas, site
+- [DEC-048](decisoes.md#dec-048) Quem decide o preço é o servidor · mapa: financeiro, planos
+- [DEC-049](decisoes.md#dec-049) Projeto 1: código fechado, testes pendentes
+- [DEC-050](decisoes.md#dec-050) Datalog da demonstração: temporário e separado · mapa: banco, site
+- [DEC-051](decisoes.md#dec-051) Prazos de guarda que o sistema aplica · mapa: banco, sistema
+- [DEC-052](decisoes.md#dec-052) n8n fica no sslip.io · mapa: README, central, sistema
+- [DEC-053](decisoes.md#dec-053) Central RXSync: o que é, o que fica fora, fases e prazos · mapa: README, banco, central, sistema, site
+- [DEC-056](decisoes.md#dec-056) Falhas na Central sem a mensagem de erro; o 01 aceita falha no gatilho · mapa: central, sistema
+- [DEC-057](decisoes.md#dec-057) Agregados de pacientes desligados até a análise jurídica · mapa: central, central-design
+- [DEC-058](decisoes.md#dec-058) Bloqueio por tentativas erradas na Central · mapa: central
+- [DEC-060](decisoes.md#dec-060) Coleta da Central sem credencial nova (GitHub pela Action, WhatsApp pelo 05) · mapa: central, sistema
+- [DEC-061](decisoes.md#dec-061) Pedido de demonstração: Telegram sem dados; o 41 não guarda execuções que dão certo (ver DEC-129, DEC-254) · mapa: central, site
+- [DEC-063](decisoes.md#dec-063) Recursos por clínica: o plano + liberações (rx_recursos); Enterprise não se libera (ver DEC-102, DEC-166) · mapa: atendimento, banco, central, clientes, funcionalidades, painel, painel-novo, planos, site
+- [DEC-064](decisoes.md#dec-064) Plano e cobrança pela Central: fila do Asaas, foto diária, preço especial com combinado · mapa: banco, central, financeiro, planos
+- [DEC-065](decisoes.md#dec-065) Cadastro, situação e links pela Central: cópia fixa do aceite, dados sensíveis à parte, suspensão com motivo · mapa: atendimento, banco, central, clientes, financeiro
+- [DEC-066](decisoes.md#dec-066) Central: liga/desliga num toque e confirmação em 3 níveis conferida no servidor · mapa: banco, central, central-design, painel-novo
+- [DEC-067](decisoes.md#dec-067) Central: chaves padrão (telas de leitura e edições de baixo risco ligadas) · mapa: central, central-design
+- [DEC-068](decisoes.md#dec-068) Central redesenhada: seções, navegação, sistema de design "Âncora" e CSP (ver DEC-156) · mapa: central, central-design, painel-novo, site
+- [DEC-080](decisoes.md#dec-080) Sub-workflow fica publicado; o 54 publicado com o relógio desativado (ver DEC-224) · mapa: marketing, sistema
+- [DEC-085](decisoes.md#dec-085) Central: ação de edição sem nível é recusada · mapa: central
+- [DEC-089](decisoes.md#dec-089) Demonstração: Pacote V1 pós-reunião na página do escopo, sem mudar o escopo · mapa: site
+- [DEC-090](decisoes.md#dec-090) Demonstração do antigo cliente Enterprise: nome antigo cliente Enterprise e identidade visual dele · mapa: site
+- [DEC-091](decisoes.md#dec-091) Link de pagamento fixo, marcação de "paga" e filtro de não pagas (ver DEC-099) · mapa: atendimento, banco, painel, planos, site
+- [DEC-092](decisoes.md#dec-092) Asaas da clínica: link por consulta, chave cifrada, aviso conferido por clínica, separado do 30 e do 31 · mapa: atendimento, banco, financeiro, painel, planos, site
+- [DEC-093](decisoes.md#dec-093) Importação da agenda por planilha, no molde da DEC-040 (ver DEC-116) · mapa: atendimento, banco, painel, site
+- [DEC-094](decisoes.md#dec-094) Link de conexão do WhatsApp com prazo; limite no "reenviar" do painel (ver DEC-097) · mapa: banco, central, clientes, painel, site
+- [DEC-097](decisoes.md#dec-097) Entrada do painel com e-mail e senha; o link antigo para quando a clínica cria a senha (ver DEC-115, DEC-156, DEC-212) · mapa: banco, central, clientes, marketing, painel, painel-novo, sistema, site
+- [DEC-099](decisoes.md#dec-099) Link de pagamento para a consulta marcada pela equipe, só quando ela pede · mapa: atendimento, banco, financeiro, painel
+- [DEC-100](decisoes.md#dec-100) Reservio só sincroniza clínica ativa · mapa: atendimento
+- [DEC-101](decisoes.md#dec-101) Sem checagem pública de e-mail na contratação · mapa: clientes, site
+- [DEC-102](decisoes.md#dec-102) Plano numa regra só (rx_plano): vazio ou desconhecido é Essencial; descer desliga os botões do Gestão · mapa: atendimento, banco, funcionalidades, painel, planos
+- [DEC-103](decisoes.md#dec-103) Botão "Agenda por médico": o modo médicos só liga com ele; quem já usava foi ligado · mapa: atendimento, banco, painel, planos
+- [DEC-104](decisoes.md#dec-104) A IA dos pacientes remarca a mesma consulta (remarcar_agendamento) (ver DEC-122, DEC-173) · mapa: atendimento, banco, financeiro, jornadas
+- [DEC-105](decisoes.md#dec-105) Exclusões do titular ficam no fim do contrato; data do aceite num formato só; vaga da fila limpa · mapa: atendimento, banco, clientes, financeiro
+- [DEC-106](decisoes.md#dec-106) Aplicar SQL só da Action da main (prova OIDC do GitHub); aviso a cada token errado (ver DEC-108) · mapa: sistema
+- [DEC-107](decisoes.md#dec-107) Termos novos para quem já é cliente: aceite no painel, com data e IP (ver DEC-113) · mapa: clientes, jornadas, painel
+- [DEC-108](decisoes.md#dec-108) Assinaturas no n8n pelo Web Crypto, sem require; sem ele, o 00 aceita só com o token e avisa (ver DEC-109, DEC-228) · mapa: central, sistema
+- [DEC-109](decisoes.md#dec-109) Central sem Face ID: "Lembrar este aparelho" depois da senha + código, como no painel · mapa: banco, central, sistema
+- [DEC-111](decisoes.md#dec-111) Página inicial só com promessas que têm prova (auditoria de 20/10/2026) · mapa: site
+- [DEC-112](decisoes.md#dec-112) Google Analytics e chat do site só depois do aceite · mapa: site
+- [DEC-113](decisoes.md#dec-113) Termos v6 e Política v15: equipe no mesmo número, aceite no painel e Google Analytics com aceite · mapa: banco, clientes, jornadas, painel, site
+- [DEC-114](decisoes.md#dec-114) Exclusão da conta pelo painel: link por e-mail, confirmação, limites, prova e "Baixar meus dados" (ver DEC-121) · mapa: banco, clientes, financeiro, jornadas, painel, site
+- [DEC-115](decisoes.md#dec-115) Equipe no painel: até 3 pessoas, e o que só o dono faz, conferido no banco (ver DEC-119) · mapa: banco, clientes, painel, painel-novo, planos
+- [DEC-116](decisoes.md#dec-116) Reservio: a consulta importada fica ligada à reserva · mapa: atendimento, banco
+- [DEC-117](decisoes.md#dec-117) Site: SEO, fonte no próprio site, página inicial nova, cartões dos planos (#78) e Política v16 · mapa: planos, site
+- [DEC-118](decisoes.md#dec-118) Auditorias em `docs/auditorias/`, Issues por grupo e cruzamento depois de cada pacote · mapa: README, funcionalidades
+- [DEC-119](decisoes.md#dec-119) Webhook do Chatwoot assinado (observar → recusar), dono conferido no Chatwoot e chat do painel com a sessão de quem conversa · mapa: atendimento, banco, painel, sistema
+- [DEC-120](decisoes.md#dec-120) Asaas da RXSync: ciclo mantido depois da cobrança, cancelamento conferido, atraso por clínica, aviso respondido depois de gravar · mapa: banco, financeiro
+- [DEC-121](decisoes.md#dec-121) A clínica que volta recomeça limpa; o contratado que para antes do go-live tem destino · mapa: banco, clientes, financeiro, jornadas
+- [DEC-122](decisoes.md#dec-122) IA da agenda: só a própria consulta, as regras da grade no banco; SQL novo falha rápido (lock_timeout) · mapa: atendimento, banco, jornadas, sistema
+- [DEC-123](decisoes.md#dec-123) Aviso à equipe que não saiu, uma retomada por mensagem, lembrete com 3 tentativas e a mesma regra do "parar" · mapa: atendimento, banco, jornadas
+- [DEC-129](decisoes.md#dec-129) Telegram em HTML com o texto escapado em todos os bots (01, 02 e 04); o 02 não guarda as execuções que dão certo (ver DEC-184) · mapa: sistema, site
+- [DEC-130](decisoes.md#dec-130) Catálogo de funcionalidades no mapa, atualizado em todo PR · mapa: README, funcionalidades
+- [DEC-131](decisoes.md#dec-131) Fim do contrato: o painel abre nos 15 dias só para baixar e sair, e as conversas vão por e-mail a pedido (ver DEC-206) · mapa: banco, central, clientes, jornadas
+- [DEC-134](decisoes.md#dec-134) Dados pessoais fora do Telegram e os prazos que faltavam (limpezas que avisam, equipe, exclusões, chat do site, demo e execuções do n8n) (ver DEC-254) · mapa: atendimento, banco, painel, sistema, site
+- [DEC-135](decisoes.md#dec-135) Site: teto de chamadas à IA no mini teste, limites com trava, aviso do formulário só dentro do limite e limites do registro da demonstração · mapa: banco, site
+- [DEC-136](decisoes.md#dec-136) Painel: pausar e retomar a assistente (dono e equipe) e os acessos recentes; a Central vê o histórico com o IP · mapa: central, painel, painel-novo
+- [DEC-138](decisoes.md#dec-138) `/email-recebido` (41): a assinatura do Resend conferida no banco, como a do Chatwoot (ver DEC-160) · mapa: site
+- [DEC-139](decisoes.md#dec-139) Clientes e painel: um aviso por formulário e go-live, e-mails que falham avisam, e-mail e telefones conferidos, IP pelo proxy e limites com trava · mapa: clientes, financeiro, painel
+- [DEC-140](decisoes.md#dec-140) Regras repetidas: nome com acento continua (P5), intervalo de 90 s num lugar só e as cópias conferidas pelo `verificar.mjs` (ver DEC-173) · mapa: atendimento, banco, clientes
+- [DEC-141](decisoes.md#dec-141) Publicação: o último commit publicado com sucesso no banco e só os SQL que faltam · mapa: sistema
+- [DEC-142](decisoes.md#dec-142) Miúdos: o 10 segue com o banco fora na assinatura, o "agora" fixo nos cenários do 25 e só a v6 dos Termos · mapa: atendimento, painel
+- [DEC-143](decisoes.md#dec-143) Política de Privacidade v18: o que muda (prospecção só na saúde, prazos novos, Telegram sem dados, fornecedores e só promessas com prova) e quando vale (ver DEC-144) · mapa: site
+- [DEC-144](decisoes.md#dec-144) Política v18 também declara a IA da Central, tira o backup da seção 8 e cita o recebimento de e-mails pelo Resend · mapa: funcionalidades, site
+- [DEC-145](decisoes.md#dec-145) IA da Central: o banco conduz a conversa e roda as ferramentas, filtro do "nunca" na leitura e na proposta, nada muda sem o Confirmar · mapa: banco, central, funcionalidades, painel-novo, sistema
+- [DEC-146](decisoes.md#dec-146) Análise › Métricas: as 8 métricas, o MRR com o anual à vista dividido por 12 e o "Custo de IA (Central e prospecção)" (ver DEC-224) · mapa: banco, central, funcionalidades
+- [DEC-147](decisoes.md#dec-147) Ficha da clínica na Central: a pausa feita pelo painel e os envios das conversas; "fora da saúde" no filtro e no lote dos públicos (ver DEC-224) · mapa: banco, central, funcionalidades, marketing
+- [DEC-148](decisoes.md#dec-148) Entre os workflows, um código de uso único pedido ao banco (10 → 13, ferramentas do 13 → 24, 26 → 24); a IA nunca escolhe a clínica; sai a entrada "ações" do 13 · mapa: atendimento, banco, clientes, painel
+- [DEC-149](decisoes.md#dec-149) Contatos do Chatwoot: saem com a clínica que sai, menos os protegidos; os que sobraram de antes, só com o "pode" do Jean · mapa: atendimento, central, clientes, financeiro, sistema
+- [DEC-150](decisoes.md#dec-150) Termos v7 no banco antes do site: a chave `termos_v7` (nível 3, data gravada uma vez) e as duas regras (contrato novo × quem já é cliente) · mapa: banco, central, clientes, financeiro, funcionalidades, painel, site
+- [DEC-151](decisoes.md#dec-151) Política v19 e Termos v7: sem promessa de backup diário nem de atualização periódica; o resto do texto como está · mapa: funcionalidades, site
+- [DEC-152](decisoes.md#dec-152) CSP em todas as páginas do site; estilos livres só no chat e nos Termos v1 a v6; a demonstração do antigo cliente Enterprise fica de fora · mapa: funcionalidades, painel-novo, site
+- [DEC-155](decisoes.md#dec-155) Cenário do simulador sem resultado esperado reprova; os que estavam assim ganharam o que conferir · mapa: sistema
+- [DEC-156](decisoes.md#dec-156) Rebranding do front: painel novo em `/painel/`, o Âncora como sistema único, 9 PRs em 5 entregas e nada novo no servidor · mapa: README, banco, central, central-design, clientes, financeiro, funcionalidades, jornadas, painel, painel-novo, site
+- [DEC-157](decisoes.md#dec-157) A assistente se apresenta pela frase da clínica; sem texto fixo de emergência (o S6 não será feito) (ver DEC-282) · mapa: atendimento, funcionalidades, painel-novo
+- [DEC-158](decisoes.md#dec-158) Backup do banco: manual, feito pelo Jean · mapa: funcionalidades, sistema
+- [DEC-160](decisoes.md#dec-160) Resend: a recusa do `/email-recebido` foi abandonada; o 41 fica em `observar` · mapa: funcionalidades, site
+- [DEC-161](decisoes.md#dec-161) Credenciais (#94): chave da cifra no banco, `DEPLOY_TOKEN` como está, Telegram num bot; a seção 4 fica para depois (ver DEC-184) · mapa: banco, central, funcionalidades, sistema
+- [DEC-162](decisoes.md#dec-162) API oficial do WhatsApp: não (a DEC-029 fica) · mapa: README
+- [DEC-165](decisoes.md#dec-165) Plano Gestão: o selo continua "Recomendado" · mapa: funcionalidades, site
+- [DEC-166](decisoes.md#dec-166) Teste grátis: libera tudo do Gestão e segue a jornada da P5 · mapa: banco, clientes, funcionalidades, planos
+- [DEC-167](decisoes.md#dec-167) Jurídico sem advogado: cada ponto pelo caminho mais cuidadoso que o código já cumpre · mapa: funcionalidades, marketing
+- [DEC-168](decisoes.md#dec-168) Cadastro da clínica: 5 anos depois do fim, saem os dados pessoais; ficam o código, as datas, o plano e os aceites · mapa: banco, funcionalidades, sistema
+- [DEC-169](decisoes.md#dec-169) Promessas de segurança (#101): TLS e OpenAI com prova; termo de confidencialidade pronto; a #101 fecha · mapa: funcionalidades
+- [DEC-170](decisoes.md#dec-170) Desmarcar "vista" e desfazer o cancelamento pelo painel, só com o horário livre e no futuro; nenhuma mensagem ao paciente · mapa: banco, clientes, funcionalidades, painel, painel-novo
+- [DEC-171](decisoes.md#dec-171) "Atendendo só no teste" ao abrir o painel e "Precisam de você" em Hoje (pedido de pessoa e urgência), 30 dias · mapa: atendimento, banco, funcionalidades, painel, painel-novo
+- [DEC-172](decisoes.md#dec-172) Guias do site: poucos guias úteis, um PR por guia, fonte em Markdown, montador, rascunho, endereço fixo e nenhum JavaScript · mapa: funcionalidades, site
+- [DEC-173](decisoes.md#dec-173) Reservio manda nos horários: serviços marcados pela clínica, horários e duração do Reservio na hora, reserva criada antes de confirmar, equipe pelo mesmo caminho, pendências para o que a API não faz · mapa: atendimento, banco, funcionalidades, jornadas, painel-novo
+- [DEC-174](decisoes.md#dec-174) Página inicial no celular: a conversa volta abaixo dos botões, sem a barra fixa de baixo, topo com movimento leve e o botão do chat igual ao do Chatwoot · mapa: funcionalidades, site
+- [DEC-175](decisoes.md#dec-175) O nome civil do CNPJ (MEI) sai do site; fica "RXSync Tecnologia e Automação em Saúde — CNPJ 52.970.673/0001-78" (risco do Decreto 7.962/2013 aceito) · mapa: site
+- [DEC-176](decisoes.md#dec-176) Grupos, status e canais do WhatsApp nunca são atendidos: na conexão (Evolution) e no atendimento (10 e 52) · mapa: atendimento, clientes, marketing
+- [DEC-177](decisoes.md#dec-177) Onboarding em listas (tipos com duração e valor, formas de pagamento, convênios); o painel fica pronto no fim do onboarding; médicos e tipos criados no Gestão e no teste · mapa: banco, clientes, painel-novo
+- [DEC-178](decisoes.md#dec-178) Tour guiado do painel por pessoa (guardado no servidor) e arquivos à parte no painel (tour, app e service worker) em vez de subir o limite de 400 KB (ver DEC-191) · mapa: banco, clientes, painel-novo
+- [DEC-179](decisoes.md#dec-179) Central de avisos com o texto (90 dias), e-mail dos urgentes e categorias que nunca vão ao Telegram (entradas, falhas, Precisam de você); substitui a DEC-055 · mapa: central, sistema
+- [DEC-181](decisoes.md#dec-181) Notificações no aparelho sem conteúdo (VAPID em JavaScript puro no 02, sem Web Crypto): Central (assuntos escolhidos) e painel (só "Precisam de você") · mapa: central, painel-novo, sistema
+- [DEC-182](decisoes.md#dec-182) Implantação completa: serviço opcional de R$ 999 nos dois planos, cobrado junto com a primeira cobrança, com 1 ano de suporte no WhatsApp; substitui a DEC-164 · mapa: clientes, financeiro, planos
+- [DEC-183](decisoes.md#dec-183) Consentimento separado para e-mails de novidades e promoções na contratação (caixa desmarcada), gravado e visível na Central (ver DEC-270) · mapa: clientes
+- [DEC-184](decisoes.md#dec-184) Nada mais vai ao Telegram: os workflows 01, 02 e 04 sem nós de Telegram; os avisos (inclusive os da AVX) vão à central de avisos (ver DEC-230) · mapa: central, sistema
+- [DEC-186](decisoes.md#dec-186) Entrada da Central pelo código no e-mail de cadastro (workflow 04, "Mandar código por e-mail"); o app autenticador sai; trava do e-mail no `sql/083`; substitui a DEC-180 · mapa: central
+- [DEC-187](decisoes.md#dec-187) Depois da auditoria de fluxo e design: "Precisa de você" em tudo o que se vê; o painel fica em 400 KB e a FAQ vai para um arquivo à parte; "Cobrar a Implantação completa" sai do plano; o workflow 02 passa a se chamar "02 - Sistema - Avisos" · mapa: central, painel-novo, sistema, site
+- [DEC-188](decisoes.md#dec-188) Pix fora do Asaas: `cobranca_inicio` (primeiro vencimento combinado), `implantacao_paga_em`, `asaas_sem_avisos` no 30; a clínica da CLI-904; a receita mensal conta quem já pagou em implantação (muda a DEC-146) (ver DEC-223) · mapa: central, financeiro
+- [DEC-190](decisoes.md#dec-190) Excluir a clínica pela Central (de teste: na hora; de verdade: encerra hoje e os dados saem em 15 dias), marcar como teste só quem nunca pagou, o e-mail de entrada do dono e a origem da campanha · mapa: central, clientes, funcionalidades
+- [DEC-191](decisoes.md#dec-191) A árvore nova da Central (Vendas; barras do iPad e do celular), o tour do painel por tarefa, a demonstração com a faixa branca, o Consent Mode básico, os eventos recomendados (sign_up principal) e a página do anúncio com noindex (ver DEC-211) · mapa: central, funcionalidades, marketing, painel-novo, site
+- [DEC-192](decisoes.md#dec-192) O método de produto obrigatório (docs/front/metodo.md): primeiro o fluxo, depois o design; o PR mostra a árvore e os toques; o que a máquina confere · mapa: central-design, painel-novo
+- [DEC-193](decisoes.md#dec-193) O assistente da Central não propõe as ações da DEC-190 (excluir clínica, marcar como teste, e-mail de entrada e modalidade): só pela tela · mapa: banco, central
+- [DEC-194](decisoes.md#dec-194) O aviso interno "Aviso NÃO chegou à clínica" sem o nome, o telefone e o motivo do paciente · mapa: atendimento
+- [DEC-195](decisoes.md#dec-195) Termos e Política: o horário de cada mensagem e a "mensageria interna" acertados na próxima versão de cada um (ver DEC-219) · mapa: atendimento
+- [DEC-196](decisoes.md#dec-196) Pente fino da camada 3 (interface): o texto de "Cancelar e excluir a conta" sem go-live, o cartão "Pedido anual em análise" fora do mapa, sem o campo "Plano alimentar" na demonstração; o visual do site e da demonstração e a janela da Central ficam como estão · mapa: central, painel-novo
+- [DEC-197](decisoes.md#dec-197) "Ajustes da agenda" no lugar do botão "Horários"; "Como a clínica recebe" (Meus links de pagamento ou Asaas da clínica) com o link de cada tipo num lugar só; token e ID do negócio juntos ao conectar o Reservio, "falta o negócio" em tom neutro; a lista de plataformas leva ao link de agendamento · mapa: atendimento, financeiro, funcionalidades, painel-novo
+- [DEC-198](decisoes.md#dec-198) Revisão de texto da página inicial: sai "Sua equipe no controle", o problema entra na calculadora, 15 Dúvidas, nenhuma marca de sistema na inicial e no contratar, o teste aparece como Gestão, lembretes "entre 8h e 20h" e o FAQPage conferido · mapa: funcionalidades, painel-novo, site
+- [DEC-199](decisoes.md#dec-199) A página do painel (/painel-da-clinica/): prints do próprio painel com uma clínica inventada e telefones mascarados, o chat do assistente de gestão só com o texto fixo, o que é do Gestão marcado, sem preço, link só no rodapé (ver DEC-200) · mapa: funcionalidades, site
+- [DEC-200](decisoes.md#dec-200) A página do painel com o topo e o rodapé dos guias (montados pelo molde), o link no menu do celular e no rodapé dos guias, o caminho nos dados estruturados, o scroll_depth e "Preferências de cookies" (também na página do anúncio) · mapa: funcionalidades, site
+- [DEC-201](decisoes.md#dec-201) A seção "O painel da clínica" (#gestao) da página inicial: o print da tela Resultados, sem os desenhos e a conversa de WhatsApp com botões, os 4 pontos alinhados à página do painel e o link "Ver o painel por dentro" · mapa: funcionalidades, site
+- [DEC-202](decisoes.md#dec-202) A moldura de celular da página inicial (a conversa do topo inteira no celular e o print do painel), a seção do painel com o texto mais largo, o "R$" com espaço fixo, a Implantação, o rodapé dos planos e a nota das mensagens mais curtos, e os ícones com margem e maskable · mapa: funcionalidades, site
+- [DEC-203](decisoes.md#dec-203) A moldura de celular comum do site e uma escala só para os celulares (página inicial e /painel-da-clinica/), os prints do painel na moldura e na altura da tela, o "R$" com espaço fixo no app do painel e a entrada igual no painel e na Central · mapa: central, funcionalidades, painel, site
+- [DEC-204](decisoes.md#dec-204) Página inicial: a retomada sem "uma vez só", a pausa da equipe sem o "(o padrão é 2 horas)" e o teste ao vivo só com a conversa (a agenda de exemplo sai do site e da resposta do workflow 40) · mapa: funcionalidades, jornadas, site
+- [DEC-205](decisoes.md#dec-205) Excluir a clínica de verdade na hora só a pedido dela (abrindo mão dos 15 dias), guardando o mínimo; sem o pedido, encerra hoje e desconecta o WhatsApp na hora; a Central chama o 31 na hora · mapa: banco, central, clientes, financeiro
+- [DEC-206](decisoes.md#dec-206) Congelar, renovar e reativar a clínica; a lista sem as que saíram; o cadastro numa folha só; conversas, agenda e pacientes por e-mail, também congelada; Política v22 · mapa: banco, central, clientes, financeiro, funcionalidades, painel, site
+- [DEC-207](decisoes.md#dec-207) Os lugares das assistentes (06 e 13) gerados da lista oficial, com o que fica em cada lugar; o passo "Conferir caminhos da resposta" antes de enviar; o aviso em Alertas uma vez por dia, sem a conversa; o 06 conhece os lugares do painel da clínica · mapa: atendimento, banco, central, funcionalidades, painel-novo
+- [DEC-208](decisoes.md#dec-208) Revisão completa dos caminhos (#219): a lista gravada guarda os botões de cada tela e o nome de botão entre aspas é conferido; o mapa, a LGPD, o README, o CLAUDE.md e a descrição do PR entram na conferência; os documentos históricos ganham a marca "caminhos-antigos" · mapa: painel-novo
+- [DEC-209](decisoes.md#dec-209) O assistente de gestão muda os ajustes do painel com proposta (antes e depois, 10 minutos) e confirmação posterior; a gravação pelo workflow 24; uma lista só do que entra e do que fica de fora · mapa: atendimento, banco, funcionalidades, painel
+- [DEC-210](decisoes.md#dec-210) GEO: os robôs de busca e de treino pelo nome no `robots.txt` (Bytespider barrado) e as páginas de uso fora; o `lastmod` do sitemap conferido; uma oferta por preço nos dados estruturados; as 4 perguntas diretas nas Dúvidas; um PR por guia; sem `llms.txt` · mapa: funcionalidades, site
+- [DEC-212](decisoes.md#dec-212) O fim do link do painel com token (`?t=`): só a sessão abre o painel; saem a chave `painel_link_antigo`, o `reenviar` do 24, o `senha_pedir_link` e a `rx_email_painel_novo`; as ações da Central passam a "Reenviar o endereço do painel" e "Encerrar todos os acessos" · mapa: atendimento, banco, central, clientes, funcionalidades, painel, painel-novo
+- [DEC-213](decisoes.md#dec-213) O painel antigo sai por inteiro: a página `autoedicao.html`, o aviso do `?t=` e as assinaturas antigas das funções (`sql/101`) · mapa: banco, clientes, funcionalidades, painel, painel-novo, site
+- [DEC-214](decisoes.md#dec-214) As demonstrações por link saem do sistema inteiro (`demo/clinica/`, Central › Demonstrações, workflow 43 e `sql/102`); o formulário "Pedir demonstração" e a demonstração do antigo cliente Enterprise ficam · mapa: banco, camadas, central, central-design, funcionalidades, marketing, pacotes, painel-novo, site
+- [DEC-215](decisoes.md#dec-215) Reativar a clínica do plano anual à vista até o vencimento sugerido (`sql/103`); os relatórios do pente fino podem ganhar uma seção de retomada (exceção à DEC-118) · mapa: banco, central, financeiro
+- [DEC-216](decisoes.md#dec-216) Termos e Política: o Resend com a agenda e os pacientes, e o "Sugerir melhorias" fora da Política, acertados na próxima versão de cada um (ver DEC-219) · mapa: clientes, marketing
+- [DEC-217](decisoes.md#dec-217) Os testes do painel no Safari, no GitHub, com o limite de 45 minutos (como o Chrome)
+- [DEC-218](decisoes.md#dec-218) Política e Termos: a seção 3.1 da Política sem o "Sugerir melhorias" e o Anexo I, 3.1, dos Termos sem a "isenção da Taxa de Implantação", acertados na próxima versão de cada um (ver DEC-219) · mapa: marketing, planos
+- [DEC-219](decisoes.md#dec-219) Os Termos v9 e a Política v24 (aplicam a DEC-195, a DEC-216, a DEC-218 e o J-50; fecham a #257), a chave `termos_v9` e as versões novas aceitas no painel enquanto a chave não é ligada (`sql/105`) · mapa: banco, central, funcionalidades, painel, site
+- [DEC-220](decisoes.md#dec-220) "Números que ela não responde" com até 3000 letras (antes, 300), no painel, na Central (`sql/106`) e nos workflows 13, 22 e 24 · mapa: atendimento, banco, funcionalidades, painel
+- [DEC-221](decisoes.md#dec-221) O projeto do antigo cliente Enterprise sai por inteiro (a demonstração por link do antigo cliente Enterprise, workflow 42, tabelas e funções `demo_*`, Política v25; o repositório do antigo cliente Enterprise é apagado); o plano Enterprise e a API ficam · mapa: banco, funcionalidades, sistema, site
+- [DEC-222](decisoes.md#dec-222) O repositório adota o `saas-standards` (bloco v6 no `CLAUDE.md`, `.gitignore` do modelo); o Merge passa a ser do orquestrador, com a CI verde; PR que apaga dado em produção, só com o ok do Jean
+- [DEC-223](decisoes.md#dec-223) Pix fora do Asaas sem atraso nem suspensão (`pagamento_fora_asaas`, `sql/108`; vencimento todo dia 15) e o WhatsApp que cai: faixa no painel e e-mail à clínica (ver DEC-226, DEC-257) · mapa: banco, clientes, financeiro, funcionalidades, painel-novo
+- [DEC-224](decisoes.md#dec-224) A prospecção sai do RXSync sem sobrar nada: workflows 50 a 54, tabelas `prosp_*`, Central, assistente, site, Política v26, verificadores e documentos; o preço do token da IA fica em Métricas · mapa: README, banco, central, central-design, funcionalidades, sistema, site
+- [DEC-225](decisoes.md#dec-225) Sem Telegram em nenhum lugar: a chave do aviso interno passa a se chamar `aviso_equipe` (`sql/110`, workflows, verificador, cenários e documentos) · mapa: banco, central, sistema
+- [DEC-226](decisoes.md#dec-226) O Pix combinado fora do Asaas marcado e desmarcado pela Central (ficha › Cobrança, nível 3, `sql/111`) · mapa: banco, central, funcionalidades
+- [DEC-227](decisoes.md#dec-227) A clínica CLI-904 fica: sem cobrança em 15/12/2026, a próxima em 15/01/2027, sem cancelamento; o plano não muda (`sql/113`) · mapa: financeiro
+- [DEC-228](decisoes.md#dec-228) A prova do GitHub no 00 pelo crypto do Node (`NODE_FUNCTION_ALLOW_BUILTIN=crypto` no Compose do n8n), com o Web Crypto e o token como reserva (ver DEC-232) · mapa: sistema
+- [DEC-229](decisoes.md#dec-229) O formulário da AVX sai do RXSync: nada no 41 nem no 02; os avisos dela e o assunto AVX saíram da Central no `sql/114` (ADR 0011) · mapa: sistema, site
+- [DEC-230](decisoes.md#dec-230) E-mail recebido: o Jean lê no Resend (o `contato@`, canal da Política para os titulares, inclusive); o 41 continua só com o aviso; ele responde pelo próprio e-mail; nenhuma chave nova no Resend · mapa: site
+- [DEC-231](decisoes.md#dec-231) Design pelo caminho do ADR 0004 reescrito (pesquisa → protótipo em HTML → código, bloco v9); a ferramenta de design de terceiros sai de tudo, inclusive o ícone dela da cópia do Lucide do site
+- [DEC-232](decisoes.md#dec-232) O resumo da Action "Publicar" diz por qual método o 00 conferiu a prova do GitHub (crypto do Node, Web Crypto ou só o token) · mapa: sistema
+- [DEC-233](decisoes.md#dec-233) Fase 4: as respostas do Jean às Q-F4-1 a Q-F4-16 (a CLI-903 não vem, o Chatwoot e a Evolution num Postgres dedicado novo, o n8n num endereço novo trocado em tudo, a clínica de teste nova, Métricas do zero, janelas o quanto antes) (ver DEC-255)
+- [DEC-234](decisoes.md#dec-234) A clínica CLI-903 fica "Suspenso", não passa pelo fim de contrato pelo 31 e não vem para o banco novo; some com o Postgres dedicado (Q-F4-17)
+- [DEC-235](decisoes.md#dec-235) Fase 4, trilha 1: o Chatwoot e a Evolution nos endereços automáticos do Dokploy (os 12 workflows, os cenários, o site e os documentos) e a Política v27 (o sslip.io também no chat e no WhatsApp) · mapa: atendimento, camadas, site
+- [DEC-236](decisoes.md#dec-236) Fase 4: o workflow 07 e a Action "Fase 4" montam, copiam e conferem o banco novo, sem as linhas saírem do n8n; temporários (saem no PR 6) · mapa: sistema
+- [DEC-237](decisoes.md#dec-237) Os Termos v10 com a Fase 4 (a BrasilAPI, o sslip.io e o Reservio no Anexo II; `sql/115`, a chave `termos_v10`; um e-mail só com a v9) (ver DEC-262, DEC-290) · mapa: banco, central, funcionalidades, jornadas, painel, site
+- [DEC-238](decisoes.md#dec-238) A credencial única do Postgres nos workflows fica (risco aceito; ponto 5 da Central) · mapa: central
+- [DEC-239](decisoes.md#dec-239) O padrão de nomes da #265: a seção 3 do relatório, as 6 linhas do dicionário, `cliente_id` e `/webhook/autoedicao` como exceção, os pacotes B a D depois da Fase 4 · mapa: painel-novo
+- [DEC-240](decisoes.md#dec-240) Redesenho: corpo do site em 18 px (`--t-corpo-site`), a tela Hoje como prova, WCAG 2.2 AA só depois dos testes, depoimento sem número, animação que para; sumário do contrato e arrependimento viram tarefas jurídicas do Jean
+- [DEC-241](decisoes.md#dec-241) O card do CFM no site sem "Pronta para", conferido com a resolução · mapa: site
+- [DEC-242](decisoes.md#dec-242) A Fase 4 anda de dia: cada passo que só tira o Chatwoot ou a Evolution do ar pelo "Deploy" (1 a 2 minutos) acontece assim que estiver pronto; as janelas maiores seguem à noite (DEC-233); o calendário da seção 10.2 do plano refeito
+- [DEC-243](decisoes.md#dec-243) O código do WhatsApp que não vem no Reconectar: o 23 responde "gerando" (nunca um código vazio), o painel espera uns 45 segundos, avisa a RXSync (`qr_nao_veio`, `sql/116`) e diz à clínica o que fazer; a Evolution passa à v2.3.8 pelo Jean (o roteiro na descrição do PR) (ver DEC-251, DEC-252) · mapa: clientes, funcionalidades, painel-novo
+- [DEC-244](decisoes.md#dec-244) O ritmo rápido da Fase 4: o ensaio 2 e a janela da trilha 2 na mesma noite (03/12), a trilha 3 no dia seguinte (04/12) e, sem dias de olho, o fim com a cópia completa testada em 05/12; os domínios antigos e o DNS, depois, sem data (ver DEC-249, DEC-253, DEC-250)
+- [DEC-245](decisoes.md#dec-245) A fila do RXSync depois da Fase 4: nenhuma Issue sem etapa (etapa 0, a Fase 4; depois #220, #223, #66, #168, #94 e #265)
+- [DEC-246](decisoes.md#dec-246) A cópia completa do Postgres antigo é apagada logo depois do teste de restauração, no mesmo dia do fim (Q-F4-18)
+- [DEC-248](decisoes.md#dec-248) As telas do Reservio no padrão do painel (#223): "Ajustes da agenda" sem moldura, como as outras entradas da tela; o que fazer no Reservio em Hoje e no "Filtro" da Agenda, com "Já fiz"; a Nova consulta só com os horários livres do Reservio e o serviço obrigatório; "Sincronizar agora" e "Como funciona" no ⋯ · mapa: atendimento, painel-novo
+- [DEC-249](decisoes.md#dec-249) O n8n de hoje usa SQLite: os workflows e as credenciais (criptografadas, com a mesma chave) passam pela linha de comando do n8n; o fuso fica `Europe/Berlin`; o ensaio 2 e a janela em 04/12, a trilha 3 em 05/12 e o fim em 06/12 (ver DEC-253, DEC-256)
+- [DEC-250](decisoes.md#dec-250) Os domínios antigos (`app.` e `api.`) e o DNS saem no dia do fim, depois da 7.2, sem o registro de acessos do Traefik: tirar do Dokploy, conferir a clínica CLI-904 e apagar o DNS; se algo quebrar, o domínio volta
+- [DEC-251](decisoes.md#dec-251) O "Reconectar ou trocar o número" mostra o código direto, sem religar antes: com a conexão travada (`connecting`), o 23 desfaz a sessão (o logout da Evolution) antes de pedir o código; no celular da clínica, o código de números; o "Reconectar" da faixa já começa · mapa: clientes, funcionalidades, painel-novo
+- [DEC-252](decisoes.md#dec-252) A vigia religa sozinha a conexão travada (`connecting`), uma vez por queda (o "Restart" da Evolution), e nunca desconecta ninguém; o alerta da queda traz o motivo guardado pela Evolution (ver DEC-257) · mapa: clientes, funcionalidades
+- [DEC-253](decisoes.md#dec-253) Tudo do RXSync fecha em 04/12/2026: a trilha 3 logo depois da trilha 2 e antes de a clínica CLI-904 reconectar o WhatsApp (ela lê o código uma vez só), depois o conserto do WhatsApp, o fim, o Asaas e a fila (ver DEC-255)
+- [DEC-254](decisoes.md#dec-254) O "Lead sem aceite" não tem data nem IP de aceite (o 20 grava os dois só no aceite; o `sql/119` limpa os que ficaram); o cadastro novo, lead e aceite, vai ao Jean por e-mail com o nome, o telefone, o código e o passo · mapa: clientes, funcionalidades
+- [DEC-255](decisoes.md#dec-255) A trilha 3 só da Evolution, num Postgres dentro do Compose dela (`rxsync-evolution-pg`); o Chatwoot fica no Postgres do próprio Compose; a importação do Chatwoot sai; a chave geral da Evolution e o Redis trocados no fim
+- [DEC-256](decisoes.md#dec-256) O registro do fim da Fase 4 (04/12/2026): o n8n no fuso de Brasília, o Redis antigo da Evolution que já não existia e a causa provável das quedas do WhatsApp da clínica CLI-904
+- [DEC-257](decisoes.md#dec-257) A vigia do WhatsApp de 5 em 5 minutos, com o alerta aos 10 minutos fora; o aparelho desfeito pelo próprio WhatsApp (401 ou 403) avisado na hora, como "precisa reconectar", ao Jean, à clínica, na faixa do painel e na Central; o 10 ignora o contato-robô; os registros da Evolution sem o conteúdo das mensagens · mapa: atendimento, banco, central, clientes, funcionalidades, painel-novo
+- [DEC-258](decisoes.md#dec-258) O conhecimento da Maria para a RXSync (`maria/conhecimento.md` e `maria/perguntas.json`), conferido em todo PR, e a Action "Publicar na Maria", desligada até o Jean gravar a chave · mapa: funcionalidades, sistema
+- [DEC-259](decisoes.md#dec-259) A caixa do WhatsApp (cadastro, mini teste e pedido de demonstração), a campanha (UTM) no cadastro e o cadastro parado há 12 meses apagado; os Termos v11 vão para o passo 17 (ver DEC-262, DEC-265) · mapa: banco, funcionalidades, site
+- [DEC-260](decisoes.md#dec-260) O aviso à Maria: a fila `maria_saida`, os gatilhos do cadastro, do mini teste e do pedido de demonstração e o workflow 44, com os 4 tipos ligados no PR 12; nada sai antes da chave do Jean (J-87) (ver DEC-261) · mapa: banco, funcionalidades, site
+- [DEC-261](decisoes.md#dec-261) Lead novo nunca fica sem resposta: o e-mail ao Jean na hora (pedido de demonstração, cadastro começado e teste ao vivo) e o lead novo sempre à Maria com a chave dela (`sql/123`) · mapa: banco, clientes, funcionalidades, site
+- [DEC-262](decisoes.md#dec-262) Os Termos v10, v11 e v12 numa versão só, no passo 17 do plano da Maria, com um e-mail de 30 dias e um aceite (ver DEC-276, DEC-290) · mapa: banco
+- [DEC-263](decisoes.md#dec-263) O cadastro progressivo: o plano (a conta com 4 coisas, o mínimo, conectar, o resto em contexto, o CPF ou CNPJ só no pagar) e a retomada de quem parou (e-mail a todos; WhatsApp da Maria a todos, com o risco de bloqueio aceito) (ver DEC-265) · mapa: clientes, jornadas
+- [DEC-264](decisoes.md#dec-264) Os leads na Central: as respostas do Jean às Q-LD-1 a Q-LD-6 (as listas saem do Crescimento; a Maria devolve o que fez num evento só; a primeira mensagem dela conta como "Em conversa"; um lead por pessoa; Leads na barra e no trilho; as metas da medição) (ver DEC-267) · mapa: central
+- [DEC-265](decisoes.md#dec-265) O cadastro progressivo: as respostas do Jean às Q-CP-1 a Q-CP-6 (o fluxo aprovado; só o código no e-mail no começo; o cadastro parado antes da conta apagado em 30 dias; o teste sem cartão; a primeira resposta real; as duas bases na Política) · mapa: clientes, jornadas
+- [DEC-266](decisoes.md#dec-266) O chat da Maria no site, no lugar do Chatwoot (o passo 15): a janela pede a dúvida, o nome, o WhatsApp e a caixa, e a conversa segue no WhatsApp; a reserva na Central; as respostas do Jean às Q-CM-1 a Q-CM-8 (ver DEC-291, DEC-293) · mapa: banco, central, funcionalidades, sistema, site
+- [DEC-267](decisoes.md#dec-267) O código dos leads (`sql/124`, o 04 e a seção Leads da Central) e o teto de 30 e-mails de lead por dia ao Jean, com um resumo quando passa · mapa: banco, central, clientes, funcionalidades, site
+- [DEC-268](decisoes.md#dec-268) O pedido do chat em Leads com o próprio prefixo (`h-`) também nas marcas, e o teto geral de 30 pedidos do chat por hora (`sql/126`) · mapa: banco, central, funcionalidades, site
+- [DEC-269](decisoes.md#dec-269) O teto geral do chat avisa o Jean uma vez por hora, só na Central, no aparelho e no e-mail (pelo 02; não pela Maria, decisão do Jean), e o índice da contagem por hora (`sql/127`) · mapa: banco, central, funcionalidades, sistema, site
+- [DEC-270](decisoes.md#dec-270) As Q-CP1-1 a Q-CP1-7 do cadastro progressivo respondidas pelo Jean com as sugestões: o e-mail e o código sem senha, só o código no começo, o WhatsApp da clínica, um aceite só e a caixa de novidades em Conta, o mínimo numa tela, a primeira cobrança no fim do teste e a recusa sem confirmar o número · mapa: clientes, funcionalidades
+- [DEC-271](decisoes.md#dec-271) Os 29 achados do ajuste fino (AF-1 a AF-29) aprovados pelo Jean como sugeridos: o AF-28 fica como está (substituído pela DEC-273); o AF-1 e o AF-27 só junto com a troca do Asaas para a produção; o AF-29 só se o bloqueio for semanal (ver DEC-273) · mapa: central, funcionalidades
+- [DEC-272](decisoes.md#dec-272) A assistente só responde mensagem nova do paciente, uma vez cada (nada do histórico que a reconexão reentrega, do próprio aparelho nem de robô de empresa); fica calada 12 horas depois que a clínica responde; nunca retoma conversa sozinha (a retomada sai para todas); assunto que não é da clínica não vira oferta de consulta; o arquivo que ela não lê vai para a equipe com um "Recebi" só · mapa: atendimento, banco, central, funcionalidades
+- [DEC-273](decisoes.md#dec-273) O ajuste fino do painel no código (AF-2, AF-6, AF-9, AF-19, AF-20, AF-21 e AF-28): os nomes do dicionário, os filtros da Agenda no feminino sem o "Ver as canceladas" no ⋯, e o "Organizar" ao lado do título de Pacientes (o AF-28 entra agora, por escolha da sessão, que o Jean deixou decidir); o AF-25 saiu com a DEC-277 · mapa: central, funcionalidades, painel-novo
+- [DEC-274](decisoes.md#dec-274) O ajuste fino da Central no código (AF-3 a AF-5, AF-7, AF-8, AF-10 a AF-18, AF-22, AF-23 e AF-26): os nomes do painel na ficha, a ordem do menu Ações, o "‹ Voltar" para o Mais, a aparência no Mais, as notas com o nome da chave, sem números repetidos; o AF-24 saiu com a DEC-275 · mapa: central
+- [DEC-275](decisoes.md#dec-275) O número de avisos não lidos no botão Avisos (barra, trilho e menu) e no "Mais" o total das seções que ficaram nele (AF-24, `sql/131`) · mapa: banco, central
+- [DEC-276](decisoes.md#dec-276) Os Termos v11 e a Política v29: a versão única da DEC-262, sem a retomada (DEC-272), com a pausa de 12, 24 ou 48 horas, o suporte pelo WhatsApp de atendimento e as mensagens da assistente da RXSync ao responsável pela conta; a chave `termos_v11` (`sql/132`) (ver DEC-290) · mapa: banco, central, funcionalidades, jornadas, painel, site
+- [DEC-277](decisoes.md#dec-277) O AF-25: "Integração e planilhas" vira um grupo com título dentro de Ajustes da agenda, sem a tela do meio; o Reservio, o link, a importação e as importações ficam a um toque a menos · mapa: central, painel, painel-novo
+- [DEC-278](decisoes.md#dec-278) O webhook da pessoa que saiu da Maria (`pessoa.saiu`, workflow 46, `sql/134`): a chave pelo SHA-256, os campos exatos, o repetido ignorado e o 409; a pessoa achada pelo código, bloqueada pelo código e pelo código do telefone (HMAC com o segredo do banco), sem apagar o cadastro; nasce desligado · mapa: banco, funcionalidades, site
+- [DEC-279](decisoes.md#dec-279) Os avisos das clínicas clientes à Maria pela `maria_saida` (o PR 17, `sql/135`): a implantação parada, o fim do teste, o WhatsApp que cai e volta, o começo da operação, o cancelamento, a clínica parada e a mensalidade em atraso; sempre o responsável pela conta; um por ocorrência; nasce desligado · mapa: banco, clientes, financeiro, funcionalidades, site
+- [DEC-280](decisoes.md#dec-280) O cadastro progressivo no servidor (o CP-2, `sql/136`): a conta nasce com o nome, o e-mail, o WhatsApp e o aceite, pelo código no e-mail, sem senha, "Em teste" e sem plano; um teste por WhatsApp; o faturamento passa ao pagar; o mínimo no lugar do onboarding; entrar só com o e-mail e o código · mapa: banco, clientes, funcionalidades, jornadas
+- [DEC-281](decisoes.md#dec-281) As respostas do Jean de 05/12/2026: as páginas de uso fora do índice; o endereço fixo `/termos/`; a página `/precos/`; os guias 13 a 16 publicados (lembrete e confirmação em dois); as Q-CP2-1 a Q-CP2-8 com as sugestões (o CP-4 antes de o CP-3 ir ao ar; o IP de 90 dias na Política no CP-3); quem está no meio do cadastro antigo continua de onde parou até o CP-5 e vem primeiro na retomada · mapa: site
+- [DEC-282](decisoes.md#dec-282) A assistente das clínicas mais natural (pedidos do Jean de 05/12/2026): o arquivo recebido com "Recebi, obrigada!", sem anunciar limitação; a apresentação como assistente virtual uma vez, na primeira resposta, sem "automatizado"; até 3 balões curtos, uma pergunta por vez e nunca a mesma pergunta de novo (conferido no código, "Preparar a resposta"); o caminho da retomada sai do workflow 10 · mapa: atendimento, banco, funcionalidades, jornadas
+- [DEC-283](decisoes.md#dec-283) O pagar do cadastro progressivo (o CP-4, `sql/137`): a conta em teste sem plano escolhe o plano e passa os dados de quem paga em Conta › Plano e pagamento › "Escolher o plano"; o valor da tabela `precos`; a cobrança pelo mesmo pedido ao 30 do "pagar o teste"; o caminho de hoje igual · mapa: banco, clientes, financeiro, funcionalidades, jornadas, painel, painel-novo
+- [DEC-284](decisoes.md#dec-284) As respostas do Jean de 06/12/2026: as Q-RN-1 a Q-RN-3 da assistente das clínicas (DEC-282) e as Q-CP4-1 a Q-CP4-5 do pagar (DEC-283) ficam com as sugestões
+- [DEC-285](decisoes.md#dec-285) O CP-3 do cadastro progressivo: o contratar só cria a conta (o D1 e o D2), o painel abre no primeiro acesso ("Sobre a clínica" e "Conectar o WhatsApp", `sql/138`), os links sem o plano e a Política v30 · mapa: banco, clientes, funcionalidades, painel-novo, site
+- [DEC-286](decisoes.md#dec-286) Os Termos v12 (a resposta do Jean à Q-CP3-10): o contratar novo como ele é (1.1 sem CPF nem CNPJ e com o aceite único, 1.3 o registro que o código guarda, 4.13 um teste por WhatsApp, o painel também só com um código no e-mail; o topo, 1.2, 1.6, 4.5, 4.9, 4.11 e 7.8 sem o contratar anterior); a chave `termos_v12` (`sql/139`) e o e-mail de 30 dias às clínicas (ver DEC-290) · mapa: banco, central, funcionalidades, jornadas, painel, site
+- [DEC-287](decisoes.md#dec-287) O desenho do programa de indicação (a linha 17c do plano da Maria): o código e o link por clínica, os 15% na primeira mensalidade, o mês grátis depois do pagamento e dos 7 dias, a Central, o painel e a Maria, para o Jean aprovar; o código só depois do ok · mapa: funcionalidades
+- [DEC-289](decisoes.md#dec-289) O fechamento da pilha do cadastro progressivo: o mapa, o índice (#89) e o "Onde paramos" em dia; o pente fino do código (sai a `rx_retomada_reservar`, `sql/141`; o 140 fica para a DEC-288) e o que ficou listado para depois · mapa: banco, funcionalidades, site
+- [DEC-290](decisoes.md#dec-290) Os Termos sem chave na Central: a versão nova vale sozinha (na contratação, na hora; para quem já é cliente, 30 dias depois do aviso àquela clínica), com o e-mail de 30 dias automático pelo 25 e o registro de cada envio (`sql/142`) · mapa: banco, central, clientes, financeiro, funcionalidades, jornadas, painel, sistema
+- [DEC-291](decisoes.md#dec-291) O chat do site sem a caixa (`sql/143`: a base legal do pedido do titular, "Pediu resposta" na Central) e ligado do lado da RXSync só depois de a Maria ler a base (`sql/144`: o `chat.iniciado` na `maria_eventos`), sem o nome da Maria na janela ("RXSync" e "Atendimento automatizado"), sem o atalho para o chat da equipe e, fora do ar, o formulário de contato; a Política v31 · mapa: banco, central, funcionalidades, sistema, site
+- [DEC-292](decisoes.md#dec-292) O chat do site sem texto fixo que elogia ou adivinha a mensagem: "Recebi. Para onde eu mando a resposta?" no lugar de "Boa pergunta…", sem o "Claro." no pedido de uma pessoa e o aviso do limite sem "dúvidas" nem a promessa "Respondemos todas" · mapa: funcionalidades
+- [DEC-293](decisoes.md#dec-293) O chat do site só cai com a fila parada de verdade (entre os `chat.iniciado` pendentes das últimas 2 horas, 2 ou mais há mais de 10 minutos ou 1 há mais de 30, `sql/145`) e a queda avisa em Alertas uma vez por hora, pelo 44, sem dado pessoal · mapa: banco, funcionalidades, sistema, site
+- [DEC-294](decisoes.md#dec-294) O aviso do chat do site fora do ar (DEC-293) com o tipo próprio `chat_fora` em Central › Avisos, pelo 02 · mapa: central, funcionalidades, sistema, site
+- [DEC-308](decisoes.md#dec-308) O índice das decisões vigentes (`docs/decisoes-indice.md`, gerado pelo `scripts/decisoes_indice.mjs` e conferido pelo `verificar.mjs`) (ADR 0017, item 9)
