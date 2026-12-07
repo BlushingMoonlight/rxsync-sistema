@@ -331,6 +331,7 @@ correspondente.
 | [DEC-294](#dec-294) | O aviso do chat do site fora do ar (DEC-293) com o tipo próprio `chat_fora` em Central › Avisos, pelo 02 | vigente | — |
 | [DEC-296](#dec-296) | Avisos internos e ferramentas da IA sem senha (#94, seção 4): os "Notificar (assunto)" chamam o 02 e as ferramentas da IA do 10 chamam o próprio 10 e o 12 por dentro do n8n, sem webhook e sem senha, e cada um só aceita quem deve chamar; o `/notificar`, o `/acionar-equipe`, o `/avaliacao` e o `/agenda-reservio` saíram; a credencial "Evolution API" só nos nós que chamam a Evolution | vigente | — |
 | [DEC-301](#dec-301) | O CP-5 do cadastro progressivo: quem está no meio do cadastro antigo segue de onde parou, estado por estado (`sql/151`); "Sobre a clínica" pede o responsável técnico (a cláusula 9.2) e o 23 só faz o go-live da conta nova com a aprovação; o `onboarding.html` e o `conectar.html` levam ao painel; o 21 libera o painel; o próximo passo em contexto no Hoje | vigente | — |
+| [DEC-302](#dec-302) | O resumo do contrato antes de pagar (J-77, Q-RD-6) e os 7 dias para desistir com devolução, por escolha da RXSync (J-78, Q-RD-7): em Conta › Plano e pagamento › "Escolher o plano", 4 pontos com os números do servidor e o link para os Termos; o FAQ e as páginas de preço dizem os 7 dias sem citar o CDC | vigente | — |
 | [DEC-307](#dec-307) | O caso da CLI-904 de 07/12/2026: a assistente das clínicas se apresenta na primeira resposta de cada conversa (o primeiro contato ou 12 horas sem mensagem, calculado no fluxo, com a frase pronta), não responde "Entendi" a um cumprimento, nunca manda a mesma frase duas vezes (conferido no código) e, ao passar para a equipe, diz o assunto; o detalhe novo vai para o mesmo pedido, sem outro aviso nem outro item, e a urgência sempre avisa (`sql/146`) | vigente | — |
 | [DEC-308](#dec-308) | O índice das decisões vigentes (`docs/decisoes-indice.md`, gerado pelo `scripts/decisoes_indice.mjs` e conferido pelo `verificar.mjs`) e o `CLAUDE.md` enxuto, só com a regra que vale sempre, provado com 12 tarefas fixas antes e depois (ADR 0017, itens 8 e 9) | vigente | — |
 | [DEC-309](#dec-309) | A medição do cache de prompt da OpenAI (ADR 0017, item 10), sem mudar o texto que o modelo vê: o 06 soma o `cached_tokens` e o `cache_write_tokens` no registro da pergunta e o 40 grava o consumo no teste, só números (`sql/156`); o 10 e o 13 medem-se pelo painel da OpenAI | vigente | — |
@@ -6266,7 +6267,8 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Por quê:** as sugestões da pesquisa de 02/12/2026 (GOV.UK, NN/g, WCAG 2.2, CFM, CDC).
 - **Descartado:** 16 px no site; manter a tela Resultados como prova principal; declarar a NBR 17225 já; a animação
   sem fim.
-- **Situação:** vigente. As pranchetas ainda não começaram.
+- **Situação:** vigente. As pranchetas ainda não começaram. As Q-RD-6 e Q-RD-7 foram respondidas em 07/12/2026: o resumo
+  do contrato e os 7 dias para desistir, por escolha da RXSync, estão na DEC-302.
 - **Código antigo:** —
 - **Origem:** `front/pesquisa-design.md`, seção 5.3; `front/redesenho.md`.
 - **Mapa:** —
@@ -8422,6 +8424,49 @@ pergunta repetida; a retomada sai do 10**
   [`central.md`](mapa/central.md), [`jornadas.md`](mapa/jornadas.md), [`banco.md`](mapa/banco.md), [`funcionalidades.md`](mapa/funcionalidades.md); o desenho em
   [`docs/front/cadastro-progressivo.md`](front/cadastro-progressivo.md) (seções 1, 2 e 5).
 
+### DEC-302
+**O resumo do contrato antes de pagar e os 7 dias para desistir, por escolha da RXSync**
+- **Data:** 07/12/2026.
+- **Contexto:** as respostas do Jean de 07/12/2026 às Q-RD-6 e Q-RD-7 (J-77 e J-78), que a DEC-240 tinha deixado como
+  tarefas jurídicas dele. Desde o CP-3 (DEC-284), o contratar só cria a conta; o passo em que a clínica escolhe o plano,
+  a Implantação completa e paga é Conta › Plano e pagamento › "Escolher o plano" (o D6, DEC-283). Em geral, o
+  arrependimento do CDC não vale para a clínica que contrata para o próprio negócio; os Termos v12 já dão os 7 dias a todo
+  cliente (cláusula 4.8), contados da confirmação do primeiro pagamento no teste grátis.
+- **Decisão:**
+  - **o resumo do contrato** fica no "Escolher o plano", antes do "Ir para o pagamento", com 4 pontos curtos, na
+    linguagem do CFM: **prazo e cancelamento** (segue o ciclo escolhido: no mensal, sem fidelidade, cancela pelo painel
+    sem multa, com 30 dias de aviso; no anual, contrato de 12 meses e a diferença para o mensal se sair antes; e os 7
+    dias para desistir); **a Implantação completa** (opcional, uma vez só, com a primeira mensalidade, com o valor da
+    tabela `precos` que o 24 já manda); **o limite de mensagens** (a franquia desta clínica, que o 24 passa a mandar no
+    `assinatura_ver` da conta sem plano, com a regra do "Achar pelo token": a do cadastro ou, vazia, a do Anexo I; contam
+    as enviadas e as recebidas, e o que passar só é cobrado com o aceite por escrito); **o que a assistente não faz**
+    (diagnóstico, exame, tratamento ou remédio; ela passa à equipe o que é de saúde ou urgente). No fim, o link para os
+    Termos de Uso (`/termos/`). Nenhum número escrito à mão: sem a franquia do servidor, o resumo cita o Anexo I;
+  - **os 7 dias para desistir:** o site diz que a RXSync devolve o que a clínica pagou se ela desistir em até 7 dias
+    depois do primeiro pagamento, por escolha da RXSync, sem citar o CDC: a resposta R-016 ("Como cancelo?") do
+    `maria/conhecimento.md` (o FAQ do site e o que a Maria responde) e as condições da página inicial e de `/precos/`;
+  - **a devolução continua à mão** (nada muda no Asaas nem nos workflows): a clínica pede por qualquer canal; o Jean
+    confere na Central que o primeiro pagamento foi há 7 dias ou menos, estorna no Asaas o que foi pago (a mensalidade e,
+    se houver, a Implantação completa), cancela a assinatura lá e, na Central, agenda o cancelamento da clínica para o
+    dia; o 30 e o 31 seguem como em qualquer cancelamento;
+  - **os Termos não mudam aqui:** a frase sugerida para a v13 vai ao orquestrador (a cláusula 4.8 passa a dizer que os 7
+    dias valem por liberalidade da RXSync, também para quem contrata como pessoa jurídica ou para a sua atividade
+    profissional, e a cláusula 3 deixa de chamá-los de "direito de arrependimento" das normas de consumo).
+- **Por quê:** o resumo antes de pagar, com destaque para o que limita direitos (a pesquisa de 02/12/2026, seção 5.3
+  de [`front/pesquisa-design.md`](front/pesquisa-design.md)); os números do servidor não ficam velhos quando o preço
+  ou a franquia mudam; prometer o direito do CDC a quem não o tem confundiria a clínica, e a devolução em 7 dias continua
+  igual para todas.
+- **Descartado:** o resumo no criar a conta do contratar (ali nada é cobrado e não há plano); a franquia escrita no
+  `painel/` (mudaria sem o servidor saber); o estorno automático (raro, e mexe no Asaas; fica para quando o Asaas sair do
+  sandbox, se o Jean pedir).
+- **Situação:** vigente. Substitui, na DEC-240, o "até a resposta da Q-RD-7, o site diz como cancelar, sem prometer o
+  arrependimento"; responde às Q-RD-6 e Q-RD-7. O código: o "Preparar assinatura" e o "Resumo da assinatura" do 24; no
+  `rxsync`, o `painel/plano.js`, o FAQ (copiado do `maria/conhecimento.md`) e as condições do `index.html` e de
+  `precos/index.html`. Os testes: o cenário `24_pagar_ver_sem_plano.json`; no `rxsync`, o `painel_escolher_plano.mjs`.
+- **Código antigo:** —
+- **Origem:** as respostas do Jean de 07/12/2026 (J-77 e J-78).
+- **Mapa:** [`painel-novo.md`](mapa/painel-novo.md), [`financeiro.md`](mapa/financeiro.md),
+
 ### DEC-307
 **A assistente das clínicas se apresenta em cada conversa nova, não responde "Entendi" a um cumprimento, nunca manda a
 mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
@@ -8613,6 +8658,7 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
 - **Código antigo:** —
 - **Origem:** o pedido do orquestrador, aprovado pelo Jean pelo ADR 0017 (item 10).
 - **Mapa:** [`central.md`](mapa/central.md), [`site.md`](mapa/site.md), [`banco.md`](mapa/banco.md),
+
   [`funcionalidades.md`](mapa/funcionalidades.md).
 
 ### DEC-310
