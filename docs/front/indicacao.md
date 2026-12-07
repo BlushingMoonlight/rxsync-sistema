@@ -5,11 +5,13 @@
 **O que é:** o desenho do programa de indicação do RXSync, a linha 17c do plano da Maria
 (`docs/planos/maria-funcionaria.md` do `marialuisa-sistema`, seção 7.14, DEC-249 de lá). O caminho é o do ADR 0004 do
 `saas-standards` e do [método](metodo.md): o fluxo e o encaixe (este documento), a pesquisa, a prancheta em HTML e, só
-com o ok do Jean, o código. **Para quem:** o Jean, que aprova pelas fotos e responde as questões da seção 9, e a sessão
-que vai escrever o código depois. **É dinheiro: alto risco.** Nada aqui muda cobrança, banco ou workflow.
+com o ok do Jean, o código. **Para quem:** o Jean, que aprovou pelas fotos e respondeu as questões da seção 9, e a sessão
+que escreve o código. **É dinheiro: alto risco.** Nada aqui muda cobrança, banco ou workflow.
 
-**Estado:** o desenho saiu para o Jean aprovar ([DEC-287](../decisoes.md#dec-287)); o código só depois do ok dele às
-fotos e às respostas das questões Q-IND-1 a Q-IND-19; até lá, nenhuma sugestão vale como decidida.
+**Estado:** o desenho saiu para o Jean aprovar ([DEC-287](../decisoes.md#dec-287)), e o Jean o **aprovou em
+07/12/2026**, com as 19 sugestões da seção 9 aceitas como estão ([DEC-297](../decisoes.md#dec-297)): elas são as regras.
+O código vem na ordem da seção 5, tudo desligado pela chave `indicacao_ligada`: **a parte 1 saiu** (o banco e a
+Central, `sql/147` e o 04, DEC-297).
 
 **A decisão do Jean (seção 7.14 do plano da Maria):** quem indica ganha **1 mês grátis** quando o indicado passa pelo
 teste grátis e paga a primeira mensalidade; os meses **acumulam sem limite**. Quem é indicado ganha **15% de desconto
@@ -304,7 +306,7 @@ plano e de ciclo antes do pagamento; congelar e reativar, e a assinatura recriad
 chargeback antes e depois do mês; o `DELETE` de cobrança de cartão antes da captura e de boleto; a cobrança removida que
 foi paga; duas indicações no mesmo dia; o anual à vista com a assinatura à frente; duas clínicas do mesmo CNPJ.
 
-**Ordem sugerida dos PRs, cada um com o ok do Jean:** 1) o banco e a Central (tudo desligado; dá para conferir à mão);
+**A ordem dos PRs (DEC-297), cada um com o ok do Jean:** 1) o banco e a Central (tudo desligado; dá para conferir à mão; saiu: `sql/147` e o 04);
 2) os 15% e o mês grátis no 30 e no 31, testados no sandbox com a clínica de teste da cobrança; 3) o painel, o contratar,
 os Termos v13 e a Política; 4) ligar a `indicacao_ligada`; 5) o touch point da Maria.
 
@@ -379,7 +381,9 @@ mensalidade deixa de ser da assinatura). Fica como reserva, se o sandbox mostrar
 | R-12 | Mudar os Termos sem aviso | as regras nos Termos v13, com o aviso de 30 dias como na DEC-262, e a indicação só liga depois (Q-IND-11) |
 | R-13 | A Maria prometer prêmio que não existe | ela só fala do mês pelo modelo `indicacao-mes-ganho`, disparado pelo banco; as regras no `conhecimento.md` sem "R$" |
 
-## 9. Questões abertas para o Jean (cada uma com a sugestão; o código espera as respostas)
+## 9. As questões, respondidas (DEC-297)
+
+O Jean aceitou cada sugestão abaixo como está, em 07/12/2026; o texto ficou como foi perguntado, e a regra é a sugestão.
 
 - **Q-IND-1 (autoindicação, regra "a confirmar" da 7.14):** o mesmo CPF ou CNPJ, WhatsApp, e-mail ou cliente do Asaas
   de quem indicou. Sugestão: não dá nada sozinho e vai para "Para conferir", que nunca vira "Não valeu" sem o Jean; ele

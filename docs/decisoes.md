@@ -322,7 +322,7 @@ correspondente.
 | [DEC-284](#dec-284) | As respostas do Jean de 06/12/2026: as Q-RN-1 a Q-RN-3 da assistente das clínicas (DEC-282) e as Q-CP4-1 a Q-CP4-5 do pagar (DEC-283) ficam com as sugestões | vigente (substituída em parte pela DEC-307: com a equipe, a resposta repetida vira uma variação curta em vez de nada) | — |
 | [DEC-285](#dec-285) | O CP-3 do cadastro progressivo: o contratar só cria a conta (o D1 e o D2), o painel abre no primeiro acesso ("Sobre a clínica" e "Conectar o WhatsApp", `sql/138`), os links sem o plano e a Política v30 | vigente | — |
 | [DEC-286](#dec-286) | Os Termos v12 (a resposta do Jean à Q-CP3-10): o contratar novo como ele é (1.1 sem CPF nem CNPJ e com o aceite único, 1.3 o registro que o código guarda, 4.13 um teste por WhatsApp, o painel também só com um código no e-mail; o topo, 1.2, 1.6, 4.5, 4.9, 4.11 e 7.8 sem o contratar anterior); a chave `termos_v12` (`sql/139`) e o e-mail de 30 dias às clínicas | vigente (a chave e o e-mail à mão: substituída em parte pela DEC-290) | — |
-| [DEC-287](#dec-287) | O desenho do programa de indicação (a linha 17c do plano da Maria): o código e o link por clínica, os 15% na primeira mensalidade, o mês grátis depois do pagamento e dos 7 dias, a Central, o painel e a Maria, para o Jean aprovar; o código só depois do ok | vigente (o código espera o ok do Jean) | — |
+| [DEC-287](#dec-287) | O desenho do programa de indicação (a linha 17c do plano da Maria): o código e o link por clínica, os 15% na primeira mensalidade, o mês grátis depois do pagamento e dos 7 dias, a Central, o painel e a Maria, para o Jean aprovar; o código só depois do ok | vigente (o desenho foi aprovado e as questões respondidas: substituída no "o código espera o ok" pela DEC-297) | — |
 | [DEC-289](#dec-289) | O fechamento da pilha do cadastro progressivo: o mapa, o índice (#89) e o "Onde paramos" em dia; o pente fino do código (sai a `rx_retomada_reservar`, `sql/141`; o 140 fica para a DEC-288) e o que ficou listado para depois | vigente | — |
 | [DEC-290](#dec-290) | Os Termos sem chave na Central: a versão nova vale sozinha (na contratação, na hora; para quem já é cliente, 30 dias depois do aviso àquela clínica), com o e-mail de 30 dias automático pelo 25 e o registro de cada envio (`sql/142`) | vigente | — |
 | [DEC-291](#dec-291) | O chat do site sem a caixa (`sql/143`: a base legal do pedido do titular, "Pediu resposta" na Central) e ligado do lado da RXSync só depois de a Maria ler a base (`sql/144`: o `chat.iniciado` na `maria_eventos`), sem o nome da Maria na janela ("RXSync" e "Atendimento automatizado"), sem o atalho para o chat da equipe e, fora do ar, o formulário de contato; a Política v31 | vigente | — |
@@ -330,6 +330,7 @@ correspondente.
 | [DEC-293](#dec-293) | O chat do site só cai com a fila parada de verdade (entre os `chat.iniciado` pendentes das últimas 2 horas, 2 ou mais há mais de 10 minutos ou 1 há mais de 30, `sql/145`) e a queda avisa em Alertas uma vez por hora, pelo 44, sem dado pessoal | vigente | — |
 | [DEC-294](#dec-294) | O aviso do chat do site fora do ar (DEC-293) com o tipo próprio `chat_fora` em Central › Avisos, pelo 02 | vigente | — |
 | [DEC-296](#dec-296) | Avisos internos e ferramentas da IA sem senha (#94, seção 4): os "Notificar (assunto)" chamam o 02 e as ferramentas da IA do 10 chamam o próprio 10 e o 12 por dentro do n8n, sem webhook e sem senha, e cada um só aceita quem deve chamar; o `/notificar`, o `/acionar-equipe`, o `/avaliacao` e o `/agenda-reservio` saíram; a credencial "Evolution API" só nos nós que chamam a Evolution | vigente | — |
+| [DEC-297](#dec-297) | O programa de indicação aprovado (as respostas às Q-IND-1 a Q-IND-19) e a parte 1 do código: a tabela `indicacoes`, o código de cada clínica, a chave `indicacao_ligada` desligada e a Central (Financeiro › Indicações, o "Vale" e o "Não vale", o Hoje e a ficha; `sql/147`) | vigente | — |
 | [DEC-301](#dec-301) | O CP-5 do cadastro progressivo: quem está no meio do cadastro antigo segue de onde parou, estado por estado (`sql/151`); "Sobre a clínica" pede o responsável técnico (a cláusula 9.2) e o 23 só faz o go-live da conta nova com a aprovação; o `onboarding.html` e o `conectar.html` levam ao painel; o 21 libera o painel; o próximo passo em contexto no Hoje | vigente | — |
 | [DEC-302](#dec-302) | O resumo do contrato antes de pagar (J-77, Q-RD-6) e os 7 dias para desistir com devolução, por escolha da RXSync (J-78, Q-RD-7): em Conta › Plano e pagamento › "Escolher o plano", 4 pontos com os números do servidor e o link para os Termos; o FAQ e as páginas de preço dizem os 7 dias sem citar o CDC | vigente | — |
 | [DEC-307](#dec-307) | O caso da CLI-904 de 07/12/2026: a assistente das clínicas se apresenta na primeira resposta de cada conversa (o primeiro contato ou 12 horas sem mensagem, calculado no fluxo, com a frase pronta), não responde "Entendi" a um cumprimento, nunca manda a mesma frase duas vezes (conferido no código) e, ao passar para a equipe, diz o assunto; o detalhe novo vai para o mesmo pedido, sem outro aviso nem outro item, e a urgência sempre avisa (`sql/146`) | vigente | — |
@@ -7941,7 +7942,8 @@ pergunta repetida; a retomada sai do 10**
   - Q-IND-19: o valor divergente (`pago_verificar`). Sugestão: segue o caminho de hoje, e a indicação espera o Jean
     marcar o pagamento.
 - **Situação:** vigente. O desenho saiu; o código espera o ok do Jean, em PRs pequenos (o banco e a Central desligados; o
-  30 e o 31 no sandbox; o painel, o contratar, os Termos e a Política; ligar; o touch point da Maria).
+  30 e o 31 no sandbox; o painel, o contratar, os Termos e a Política; ligar; o touch point da Maria). O Jean aprovou o
+  desenho e respondeu as questões em 07/12/2026: substituída no "o código espera o ok" pela [DEC-297](#dec-297).
 - **Código antigo:** —
 - **Origem:** o plano da Maria (seção 7.14 e linha 17c, DEC-249 do `marialuisa-sistema`) e a ordem do orquestrador.
 - **Mapa:** o desenho [`front/indicacao.md`](front/indicacao.md) e a linha 2.26 de
@@ -8341,6 +8343,87 @@ pergunta repetida; a retomada sai do 10**
 - **Mapa:** [`sistema.md`](mapa/sistema.md), [`central.md`](mapa/central.md), [`camadas.md`](mapa/camadas.md),
   [`atendimento.md`](mapa/atendimento.md), [`jornadas.md`](mapa/jornadas.md), [`funcionalidades.md`](mapa/funcionalidades.md); o
   [`inventario.md`](inventario.md).
+
+### DEC-297
+**O programa de indicação aprovado (as respostas às Q-IND-1 a Q-IND-19) e a parte 1 do código: o banco e a Central, desligados**
+- **Data:** 07/12/2026.
+- **Contexto:** o desenho da [DEC-287](#dec-287) ([`front/indicacao.md`](front/indicacao.md), com as pranchetas e as
+  fotos) esperava o ok do Jean às fotos e as respostas às questões Q-IND-1 a Q-IND-19. Em 07/12/2026, o Jean aprovou o
+  desenho e aceitou as 19 sugestões como estão no documento. O código vem na ordem do plano (seção 5 do desenho), em
+  PRs empilhados, tudo desligado pela chave `indicacao_ligada`.
+- **Decisão:**
+  - **o desenho está aprovado** como está em [`front/indicacao.md`](front/indicacao.md) (o fluxo, a árvore, os toques,
+    os nomes e as fotos da seção 10), e as sugestões da seção 9 viram as regras (a lista em "Respondidas", abaixo);
+  - **a ordem do código** (os PRs empilhados, cada um com base no anterior): 1) o banco e a Central (esta decisão,
+    `sql/147` e o 04); 2) os 15% e o mês grátis no 30 e no 31 (DEC-298, `sql/148`), no sandbox; 3) o
+    painel, o contratar, os Termos v13 e a Política v32 (DEC-299 e DEC-300, `sql/149` e
+    `sql/150`, com o par no `rxsync`); 4) ligar a `indicacao_ligada`, num PR próprio, só depois do aviso de 30 dias dos
+    Termos v13 aos clientes (pela [DEC-290](#dec-290), o 25 manda o aviso sozinho a partir da publicação); 5) o touch
+    point `rxsync.indicacao` da Maria, quando o Jean ligar do lado dela;
+  - **a parte 1** (`sql/147`): a tabela `indicacoes` (uma indicação por clínica indicada; guardada 5 anos depois do fim
+    do contrato de quem indicou); no `cadastro`, o `indicacao_codigo` (6 letras e números sem 0, O, 1 e I, sorteado no
+    banco e único; nasce sozinho, por um gatilho, quando a clínica passa a poder indicar, e as que já podem ganham o
+    código no próprio SQL) e o `indicacao_recebida` (o código com que o lead chegou); a chave `indicacao_ligada`
+    (desligada, só por SQL); a `rx_indicacao_bate` (o mesmo CPF ou CNPJ, WhatsApp, e-mail ou cliente do Asaas, só
+    verdadeiro ou falso, sem o IP); o índice único parcial da `central_pedidos_asaas` para os pedidos da indicação (só
+    os tipos dela, para não esbarrar nos pedidos que já estão na fila);
+  - **a Central** (o 04 manda as ações `indicacoes`, `indicacao` e `indicacao_marcar` e o desfazer delas à
+    `rx_central_indicacoes`; a tela segue a chave `tela_dinheiro`): Financeiro › Indicações, com os filtros Para conferir
+    (o mais antigo primeiro), Em andamento, Meses ganhos e Não valeram, e o filtro pela clínica; a indicação, com quem
+    indicou, quem foi indicada, o código, o que bate e a linha do tempo; o **"Vale"** e o **"Não vale"**, só numa
+    indicação para conferir, nível 1 com o motivo obrigatório (fica no registro). O "Vale" volta a indicação ao ponto que
+    ela já alcançou (Em teste, Pagou, com o mês 7 dias depois do pagamento, Mês ganho ou Mês usado); o "Não vale" a leva
+    a Não valeu (e é recusado depois de o mês já usado: a cobrança removida só volta por pedido do Jean ao Asaas). O
+    desfazer vale até a primeira cobrança do indicado ser paga ou mudar no Asaas. O Hoje ganha "N indicações para
+    conferir" (atenção), o Financeiro o bloco Indicações e a ficha › Cobrança o bloco Indicação;
+  - **nada muda para as clínicas** com a chave desligada: o código existe no banco, mas nenhuma tela das clínicas, nenhum
+    workflow e nenhum e-mail o usa até a parte 3; a Central mostra a lista e o bloco (vazios) e diz que o programa está
+    desligado.
+- **Respondidas** (o Jean aceitou a sugestão de cada uma, em 07/12/2026; o detalhe está na seção 9 do desenho):
+  - Q-IND-1 → a autoindicação vai para conferir e só o Jean decide; o "Vale" antes do pagamento aplica os 15% na
+    cobrança em aberto; depois do pagamento cheio, não devolve nada ao indicado e só libera o mês de quem indicou; o
+    "Vale" se desfaz até a primeira cobrança ser paga.
+  - Q-IND-2 → os 7 dias contam do pagamento confirmado; quem cancela depois não tira o mês já ganho.
+  - Q-IND-3 → no anual à vista, a próxima anuidade vence 1 mês depois por mês ganho (sem voltar a data); no anual em 12x,
+    a próxima parcela não sai.
+  - Q-IND-4 → o valor da primeira cobrança muda depois de criar a assinatura; o valor com desconto só na `indicacoes`; no
+    anual à vista, 15% de 1/12 da anuidade; nunca na Implantação completa.
+  - Q-IND-5 → o 31 remove a próxima mensalidade pendente da assinatura de quem indicou (sem taxa) que vence daqui a 3 dias
+    ou mais, conferida na hora antes do `DELETE`.
+  - Q-IND-6 → só indica a clínica que já pagou a primeira mensalidade, não interna, não cancelada nem suspensa; a do Pix
+    combinado pode, e o mês dela vai para conferir.
+  - Q-IND-7 → a clínica que indicou vê o nome e a data só depois que a indicada paga; antes, "Uma clínica em teste"; o
+    motivo do "Não valeu" nunca.
+  - Q-IND-8 → o contratar pelo link mostra só a linha da indicação, sem o nome de quem indicou e sem consulta do código
+    pelo navegador.
+  - Q-IND-9 → os meses a usar acabam com o contrato, sem virar dinheiro nem passar a outra clínica.
+  - Q-IND-10 → sem limite; um alerta para conferir quando uma clínica tiver mais de 3 indicações pagas em 30 dias, sem
+    bloquear.
+  - Q-IND-11 → as regras num anexo dos Termos v13 e o dado novo na Política seguinte à vigente (a v32), com o aviso de 30
+    dias aos clientes; a indicação só liga depois.
+  - Q-IND-12 → as indicações ficam 5 anos depois do fim do contrato de quem indicou.
+  - Q-IND-13 → o link vai direto ao contratar; as regras ficam ligadas na linha da indicação e no painel.
+  - Q-IND-14 → os 7 dias valem também no cartão; depois do mês lançado, o mês fica, a cobrança removida não é restaurada e
+    o Jean decide caso a caso (o "restaurar" do Asaas só por pedido dele).
+  - Q-IND-15 → a cobrança removida que foi paga vira pagamento antecipado da próxima mensalidade (o Jean lança), e o mês
+    continua.
+  - Q-IND-16 → o lead com dois códigos fica com o primeiro.
+  - Q-IND-17 → o código tem 6 letras e números, sem 0, O, 1 e I, sorteados no banco.
+  - Q-IND-18 → o IP não é usado.
+  - Q-IND-19 → o pagamento que não é nem o cheio nem o com desconto segue o `pago_verificar`, e a indicação espera o Jean
+    marcar o pagamento.
+- **Por quê:** o banco e a Central primeiro, desligados, deixam o Jean conferir à mão antes de qualquer dinheiro mudar; a
+  regra fica gravada no banco (trava 85 do plano da Maria).
+- **Descartado:** um código mais curto (com a consulta fechada e os limites do `conta_pedir`, 6 sinais bastam); o índice
+  único em todos os tipos da fila (pegaria pedidos antigos iguais que já existem); uma chave de tela própria (a lista é
+  parte do Financeiro, `tela_dinheiro`).
+- **Questões abertas:** nenhuma.
+- **Situação:** vigente. Substitui a [DEC-287](#dec-287) no "o código espera o ok do Jean" (o desenho dela está aprovado).
+  O código da parte 1: o `sql/147` e o 04; o teste `53_indicacao_sql147_teste.sql`.
+- **Código antigo:** —
+- **Origem:** a decisão do Jean de 07/12/2026, trazida pelo orquestrador.
+- **Mapa:** [`banco.md`](mapa/banco.md), [`central.md`](mapa/central.md), [`financeiro.md`](mapa/financeiro.md),
+  [`funcionalidades.md`](mapa/funcionalidades.md) (2.26); o desenho em [`front/indicacao.md`](front/indicacao.md).
 
 ### DEC-301
 **O CP-5 do cadastro progressivo: o resto em contexto, a aprovação do responsável técnico no painel e o fim do cadastro antigo**

@@ -208,7 +208,8 @@ erDiagram
 | `cadastro`, `painel_usuarios` | `conta_exclusoes` | Pedidos de exclusão da conta (DEC-114, `sql/051`): a prova do pedido e da confirmação (o link só como SHA-256). Fica depois de os dados da clínica serem apagados. |
 | `painel_codigos` | Códigos de uso único entre os workflows (DEC-148): só o SHA-256 do código, a clínica, quem chama (dono ou api), quem recebe (13 ou 24), o prazo de 3 minutos e quando foi usado | 062 | 10, 13 e 26 (`rx_painel_codigo_criar`); 13 e 24 marcam o uso (`rx_painel_codigo_usar`) | 13 e 24 | 1 dia depois de vencer (a própria `rx_painel_codigo_criar`) |
 | `painel_usuarios` | `painel_desafios`, `painel_sessoes`, `painel_aparelhos`, `painel_registro` | Códigos de 6 dígitos (só bcrypt, 10 minutos), sessões (só SHA-256, 8 horas, 2 sem uso), aparelhos lembrados (só SHA-256 da lembrança atual e da anterior, folga de 24 horas) e o registro das entradas (12 meses). Tudo pelas funções `rx_painel*` (workflow 29); o 03 limpa todo dia. |
-| `cadastro` | `conta_codigos` | O código do e-mail de criar a conta (DEC-280, `sql/136`): só o SHA-256 do e-mail e o bcrypt do código, com a prova do aceite; 15 minutos, 5 erros; sai em 90 dias. |
+| `cadastro` | `indicacoes` | O programa de indicação (DEC-297): quem indicou quem, o código usado, o estado (em teste, para conferir, pagou, mês ganho, usando, mês usado, não valeu), o motivo, o que bate (só verdadeiro ou falso), o desconto da primeira mensalidade, o pagamento, os 7 dias, o mês e a cobrança removida, e a decisão do Jean | 147 | 04 (`rx_central_indicacoes`) | 04 | 5 anos depois do fim do contrato de quem indicou (Q-IND-12) |
+| `conta_codigos` | O código do e-mail de criar a conta (DEC-280, `sql/136`): só o SHA-256 do e-mail e o bcrypt do código, com a prova do aceite; 15 minutos, 5 erros; sai em 90 dias. |
 
 ## 7. As colunas do `cadastro`
 
@@ -235,8 +236,8 @@ passam por `rx_tabela_atualizar` e `rx_tabela_inserir`, que só mexem nas coluna
 ## 8. Todas as tabelas
 
 As 5 tabelas temporárias da demonstração do antigo cliente Enterprise (`demo_config`, `demo_dispositivos`, `demo_escopo`, `demo_eventos` e
-`demo_respostas`, do `sql/025`) e as 8 funções `demo_*` saíram no `sql/107` (DEC-221, #267), sem exportar os dados. Ficam as 86
-tabelas abaixo (contadas em 06/12/2026 no banco-modelo dos cenários, com todos os `sql/` até o 142; a `conta_codigos` entrou no `sql/136`, DEC-280; a `termos_versoes` e a `termos_avisos`, no `sql/142`, DEC-290; a `integracao_correcoes` entrou no `sql/158`, DEC-311; e a `integracao_reservas_excluidas`, no `sql/160`, DEC-313), todas da RXSync. As 27 tabelas da prospecção (`prosp_*`) saíram no `sql/112` (DEC-224, #295), sem
+`demo_respostas`, do `sql/025`) e as 8 funções `demo_*` saíram no `sql/107` (DEC-221, #267), sem exportar os dados. Ficam as 87
+tabelas abaixo (contadas em 06/12/2026 no banco-modelo dos cenários, com todos os `sql/` até o 163; a `conta_codigos` entrou no `sql/136`, DEC-280; a `termos_versoes` e a `termos_avisos`, no `sql/142`, DEC-290; a `indicacoes`, no `sql/147`, DEC-297; a `integracao_correcoes` entrou no `sql/158`, DEC-311; e a `integracao_reservas_excluidas`, no `sql/160`, DEC-313), todas da RXSync. As 27 tabelas da prospecção (`prosp_*`) saíram no `sql/112` (DEC-224, #295), sem
 exportar os dados.
 
 | Tabela | O que guarda | Criada em | Grava | Lê | Apagada |
@@ -733,6 +734,19 @@ Cada ponto leva o rótulo dele: [anotação], [risco aceito, DEC-NNN] ou [pendê
 - As duas que gravam seguram a conversa (`pg_advisory_xact_lock`): dois pedidos juntos não abrem duas linhas nem perdem
   um motivo.
 
+### O programa de indicação, parte 1 (sql/147, DEC-297)
+
+- Novas: a tabela `indicacoes`; as colunas `indicacao_codigo` (único, 6 sinais sem 0, O, 1 e I) e `indicacao_recebida`
+  do `cadastro`; o gatilho `cadastro_indicacao_codigo_trg` (o código nasce quando a clínica passa a poder indicar, a
+  `rx_indicacao_pode_indicar`; as que já podiam ganharam o código no SQL); a chave `indicacao_ligada` (NAO, só por SQL) e
+  a `rx_indicacao_ligada`; a `rx_indicacao_bate` e a `rx_indicacao_motivo_bate` (a autoindicação, sem o IP); o índice
+  único parcial `central_pedidos_asaas_indicacao_uk` (só os tipos da indicação); a `rx_central_indicacoes`, a
+  `rx_indicacao_item`, a `rx_indicacao_estado_vale`, a `rx_indicacao_resumo`, a `rx_indicacao_da_clinica` e a
+  `rx_central_tela_inicio_indicacoes`.
+- Refeitas por cima (a de antes com outro nome, uma vez só): a `rx_central_tela_inicio` (a `_ind` é a do 145), a
+  `rx_central_tela_dinheiro` e a `rx_central_tela_cliente` (as `_ind` são as de antes). Quem for mexer nelas parte das
+  `_ind`.
+
 ### O chat fora do ar só com a fila parada (sql/145, DEC-293)
 
 - Refeita: a `rx_chat_estado` (a partir do 125). O `chat.iniciado` na `maria_eventos`, a URL e a chave da Maria seguem
@@ -922,3 +936,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-285](../decisoes.md#dec-285) · `sql/138`: a `rx_politica_vigente`, a `rx_painel_primeiro`, a `rx_conta_pedir` com a Política v30 e o `primeiro_acesso` no `termos_estado` e a `rx_conta_limpar` na limpeza de todo dia (o contratar e o primeiro acesso)
 - [DEC-317](../decisoes.md#dec-317) · A pausa a pedido no `cadastro` (`pausa_pedido_em`, `sql/165`): a clínica retoma pelo painel a pausa que a Central fez a pedido dela; a regra única na `rx_painel_pode_retomar`
 - [DEC-309](../decisoes.md#dec-309) · `sql/156`: o consumo do cache de prompt da OpenAI na `central_ia_pedidos` (e no `central_registro.detalhe` da pergunta) e no `mini_teste`, só números
+- [DEC-297](../decisoes.md#dec-297) · `sql/147`: a `indicacoes`, os códigos no `cadastro` (com o gatilho), a chave `indicacao_ligada`, a autoindicação, o índice único da fila para a indicação e a Central (a `rx_central_indicacoes` e o Hoje, o Financeiro e a ficha por cima das `_ind`)

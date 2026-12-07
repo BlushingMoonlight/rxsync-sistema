@@ -59,8 +59,10 @@ este resumo divergir delas, valem elas. As decisões, uma linha cada, estão no 
 - DEC-293 (`sql/145`, aprovada pelo Jean em 07/12/2026): o chat do site só cai com a fila parada de verdade (2 pedidos
   sem entrega há mais de 10 minutos ou 1 há mais de 30, entre os das últimas 2 horas), e o 44 avisa em Alertas uma vez
   por hora enquanto durar.
-- DEC-287: o desenho do programa de indicação (`docs/front/indicacao.md`, as pranchetas no `rxsync`) espera o ok do Jean
-  e as respostas às Q-IND-1 a Q-IND-19; o código só depois, desligado (`indicacao_ligada`), com os Termos v13.
+- DEC-287 e DEC-297: o programa de indicação (`docs/front/indicacao.md`) foi aprovado pelo Jean em 07/12/2026, com as 19
+  sugestões das Q-IND-1 a Q-IND-19 aceitas. O código, em PRs empilhados e desligado (`indicacao_ligada`): a parte 1, o
+  banco e a Central (`sql/147`, a tabela `indicacoes`, os códigos e Financeiro › "Ver as indicações"). Ligar é um PR próprio,
+  depois do aviso de 30 dias dos Termos v13.
 - DEC-288 (depois desta pilha, à espera): o Chatwoot sai do site, com o `sql/140` e a Política v31. DEC-289: o
   fechamento (o mapa, o índice e este trecho em dia; o pente fino do código, `sql/141`).
 - A fila (DEC-245; nenhuma Issue sem etapa): #220, o Reservio (falta o R-14 da parte P da #168); #66 e #323, o Asaas fora
