@@ -12,4 +12,4 @@ que aconteceu, a causa, o conserto e como saber que não volta. Um arquivo por i
 
 | Data | Incidente | Clínica | DEC | Situação |
 |---|---|---|---|---|
-| 07/12/2026 | [A agenda do Reservio parada: lembretes de consultas que já não existiam](2026-12-07-reservio-agenda-parada.md) | CLI-904 | [DEC-311](../decisoes.md#dec-311) | consertado (`sql/158`, workflows 11 e 12); a conferência geral avisa os números depois do Merge |
+| 07/12/2026 | [A agenda do Reservio parada: lembretes de consultas que já não existiam](2026-12-07-reservio-agenda-parada.md) | CLI-904 | [DEC-311](../decisoes.md#dec-311), [DEC-312](../decisoes.md#dec-312) | o que sai consertado (`sql/158`, workflows 11 e 12); o que entra continuou e foi consertado em 08/12 (`sql/159`, workflow 12); fecha com a contagem "Reservio hoje / RXSync hoje" da CLI-904 igual na Central |
