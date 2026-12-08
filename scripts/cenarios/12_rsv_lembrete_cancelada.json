@@ -1,0 +1,70 @@
+{
+  "_sobre": "Workflow 12, conferência antes do lembrete (DEC-311): a equipe cancelou no Reservio: o lembrete não sai e a consulta é cancelada na RXSync. (antes: psql -f scripts/cenarios/12_reservio_dados.sql)",
+  "inicio": "Quando chamado pelo 24",
+  "itens": [
+    {
+      "acao": "conferir",
+      "cliente_id": "rsv-cli",
+      "id": "9901",
+      "origem": "lembrete"
+    }
+  ],
+  "ate": "Resposta ao 24",
+  "http": {
+    "GET /v2/businesses/b1/bookings/bk-old?include=event": {
+      "statusCode": 200,
+      "body": {
+        "data": {
+          "id": "bk-old",
+          "type": "booking",
+          "attributes": {
+            "state": "cancelled",
+            "createdAt": "@DIA-3@T14:00:00Z",
+            "updatedAt": null
+          },
+          "relationships": {
+            "event": {
+              "data": {
+                "type": "event",
+                "id": "ev-bk-old"
+              }
+            }
+          }
+        },
+        "included": [
+          {
+            "type": "event",
+            "id": "ev-bk-old",
+            "attributes": {
+              "start": "@DIA+1@T09:00:00-03:00",
+              "end": "@DIA+1@T09:40:00-03:00"
+            },
+            "relationships": {
+              "resource": {
+                "data": {
+                  "type": "resource",
+                  "id": "r1"
+                }
+              },
+              "service": {
+                "data": {
+                  "type": "service",
+                  "id": "s40"
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "_depois_sql": "SELECT status FROM agendamentos WHERE id = 9901",
+  "_espera": [
+    "\"enviar\":false",
+    "\"motivo\":\"cancelada\"",
+    "\"status\":\"cancelado\""
+  ],
+  "_ambiente": {
+    "SIMULAR_AGORA": "@DIA+0@T12:00:00-03:00"
+  }
+}

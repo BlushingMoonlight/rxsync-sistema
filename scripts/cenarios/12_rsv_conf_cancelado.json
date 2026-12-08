@@ -1,0 +1,75 @@
+{
+  "_sobre": "Workflow 12, rodada, conferência (DEC-311): a equipe cancelou no Reservio uma reserva antiga (a leitura por criação não a traz de novo); a conferência da reserva acha cancelada e a consulta sai da agenda da RXSync, contada em integracao_correcoes. (antes: psql -f scripts/cenarios/12_reservio_dados.sql)",
+  "inicio": "A cada 2 minutos",
+  "itens": [
+    {}
+  ],
+  "seguir": true,
+  "http": {
+    "GET /v2/businesses/b1/bookings?sort=-createdAt&include=event,client": {
+      "statusCode": 200,
+      "body": {
+        "data": [],
+        "included": [],
+        "links": {
+          "next": null
+        }
+      }
+    },
+    "GET /v2/businesses/b1/bookings/bk-old?include=event": {
+      "statusCode": 200,
+      "body": {
+        "data": {
+          "id": "bk-old",
+          "type": "booking",
+          "attributes": {
+            "state": "cancelled",
+            "createdAt": "@DIA-3@T14:00:00Z",
+            "updatedAt": null
+          },
+          "relationships": {
+            "event": {
+              "data": {
+                "type": "event",
+                "id": "ev-bk-old"
+              }
+            }
+          }
+        },
+        "included": [
+          {
+            "type": "event",
+            "id": "ev-bk-old",
+            "attributes": {
+              "start": "@DIA+1@T09:00:00-03:00",
+              "end": "@DIA+1@T09:40:00-03:00"
+            },
+            "relationships": {
+              "resource": {
+                "data": {
+                  "type": "resource",
+                  "id": "r1"
+                }
+              },
+              "service": {
+                "data": {
+                  "type": "service",
+                  "id": "s40"
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "_depois_sql": "SELECT (SELECT status FROM agendamentos WHERE id = 9901) AS consulta, (SELECT string_agg(tipo || '/' || origem, ',') FROM integracao_correcoes WHERE agendamento_id = 9901) AS corr, (SELECT reserva_individual_ok FROM integracoes_agenda WHERE cliente_id = 'rsv-cli') AS provado",
+  "_espera": [
+    "\"consulta\":\"cancelado\"",
+    "\"corr\":\"cancelada/conferencia\"",
+    "\"provado\":true"
+  ],
+  "_ambiente": {
+    "SIMULAR_AGORA": "@DIA+0@T12:00:00-03:00"
+  }
+}

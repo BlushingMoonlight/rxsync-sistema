@@ -28,7 +28,7 @@ flowchart LR
     SI[Sistema 00 a 03<br/>e Site 40]
   end
   subgraph T[Grupos de tabelas]
-    T2[(Agenda<br/>10 tabelas)]
+    T2[(Agenda<br/>11 tabelas)]
     T3[(Pacientes<br/>8 tabelas)]
     T1[(Clínica<br/>cadastro, faq, nichos)]
     T4[(Uso<br/>2 tabelas)]
@@ -82,8 +82,9 @@ erDiagram
 | `cadastro` | `feriados_config` | A cidade (UF e código IBGE), os pontos facultativos em que fecha e os feriados em que decidiu atender. |
 | `feriados_regras` | `feriados_config` | Regras de feriado nacionais, estaduais, municipais (5.570 municípios) e facultativos, cruzadas com a cidade da clínica por `feriado_nome`. |
 | `cadastro` | `integracoes_agenda` | Uma integração por clínica (hoje só Reservio): token criptografado, os serviços que a assistente oferece (`servicos_ia`), profissional, cursor e página da leitura e situação (`token_recusado` pausa). |
-| `integracoes_agenda` | `integracao_pendencias` | O que a API do Reservio não faz e a equipe faz lá (DEC-173). |
-| `integracoes_agenda` | `agendamentos` | Consultas importadas ou enviadas ao Reservio levam `externo_plataforma`, `externo_id`, `origem_externa` e `externo_aviso`; desde o `sql/078`, também o serviço, o profissional e o horário que estão no Reservio (`externo_servico_id`, `externo_recurso_id`, `externo_recurso_nome`, `externo_inicio`, `externo_fim`). |
+| `integracoes_agenda` | `integracao_pendencias` | O que a API do Reservio não faz e a equipe faz lá (DEC-173); desde o `sql/158`, também `conferir` (o lembrete não saiu porque o Reservio não respondeu, DEC-311). |
+| `integracoes_agenda` | `integracao_correcoes` | O que a RXSync corrigiu na agenda pelo Reservio (sumiu, cancelada, mudou, nova), só com os códigos (`sql/158`, DEC-311). |
+| `integracoes_agenda` | `agendamentos` | Consultas importadas ou enviadas ao Reservio levam `externo_plataforma`, `externo_id`, `origem_externa` e `externo_aviso`; desde o `sql/078`, também o serviço, o profissional e o horário que estão no Reservio (`externo_servico_id`, `externo_recurso_id`, `externo_recurso_nome`, `externo_inicio`, `externo_fim`); desde o `sql/158`, `externo_conferido_em` (a última vez que a reserva foi vista lá, DEC-311). |
 | `cadastro` | `fila_espera` | Quem espera vaga: nome, telefone, serviço, preferência, situação (aguardando, oferecida, aceita, expirada, removida) e a vaga oferecida. |
 | `agendamentos` | `fila_espera` | A consulta cancelada vira vaga (`vaga_tratada` marca que já foi tratada) e é oferecida pelo horário; não há código da consulta na fila. |
 
@@ -233,8 +234,8 @@ passam por `rx_tabela_atualizar` e `rx_tabela_inserir`, que só mexem nas coluna
 ## 8. Todas as tabelas
 
 As 5 tabelas temporárias da demonstração do antigo cliente Enterprise (`demo_config`, `demo_dispositivos`, `demo_escopo`, `demo_eventos` e
-`demo_respostas`, do `sql/025`) e as 8 funções `demo_*` saíram no `sql/107` (DEC-221, #267), sem exportar os dados. Ficam as 84
-tabelas abaixo (contadas em 06/12/2026 no banco-modelo dos cenários, com todos os `sql/` até o 142; a `conta_codigos` entrou no `sql/136`, DEC-280; a `termos_versoes` e a `termos_avisos`, no `sql/142`, DEC-290), todas da RXSync. As 27 tabelas da prospecção (`prosp_*`) saíram no `sql/112` (DEC-224, #295), sem
+`demo_respostas`, do `sql/025`) e as 8 funções `demo_*` saíram no `sql/107` (DEC-221, #267), sem exportar os dados. Ficam as 85
+tabelas abaixo (contadas em 06/12/2026 no banco-modelo dos cenários, com todos os `sql/` até o 142; a `conta_codigos` entrou no `sql/136`, DEC-280; a `termos_versoes` e a `termos_avisos`, no `sql/142`, DEC-290; e a `integracao_correcoes` entrou no `sql/158`, DEC-311), todas da RXSync. As 27 tabelas da prospecção (`prosp_*`) saíram no `sql/112` (DEC-224, #295), sem
 exportar os dados.
 
 | Tabela | O que guarda | Criada em | Grava | Lê | Apagada |
@@ -266,8 +267,9 @@ exportar os dados.
 | `aceites_documentos` | Aceites de documentos depois da contratação (ex.: Termos v4 ao conectar o Asaas; Termos v5 ao criar a senha do painel, DEC-097; desde o `sql/050`, a v6 na senha, no Asaas, na tela "Termos atualizados" `painel_nova_versao` e o aceite tácito `uso_apos_vigencia`, DEC-113), com IP e navegador; desde o `sql/139` (DEC-286, cláusula 1.3 dos Termos v12), no contexto `cadastro_conta` (só nele), também o nome, o e-mail e o WhatsApp de quem aceitou; imutável (gatilho) | 038, 139 | 32 (`rx_pagamento_asaas_conectar`), 29 (`rx_painel`, contexto `painel_senha`) | — | nunca (prova do aceite, como o `aceites_registro`) |
 | `termos_versoes` | As versões dos Termos (desde a v6) com a data de publicação escrita em cada documento e o que muda, para o e-mail de 30 dias (DEC-290). A versão nova entra num SQL do PR dela; a atual é a de publicação mais nova até hoje (`rx_termos_atual`) | 142 | SQL do PR de cada versão | 20, 25, 29, 32 (pela `rx_termos_vigente`, a `rx_termos_vigente_clinica` e a `rx_termos_avisos_reservar`) | nunca |
 | `termos_avisos` | O aviso de 30 dias de cada versão a cada clínica com conta (DEC-290): o e-mail, a versão que ela tinha, a reserva da rodada, as tentativas e o último erro, quando o Resend aceitou, o id do envio no Resend e o dia em que a versão passa a valer (o mesmo do e-mail); um por clínica e por versão; só conta como avisada com `enviado_em`; a clínica com conta sem e-mail válido tem a linha sem envio (o aviso ao Jean, uma vez). A prova da cláusula 20 | 142 | 25 (`rx_termos_avisos_reservar`, `rx_termos_aviso_gravar`); o `sql/142` (as datas de troca já gravadas viram avisos manuais); `rx_termos_aviso_manual` (só por SQL, Q-TSC-1) | 29 (`rx_painel_termos`, `rx_painel`), 32 (`rx_termos_vigente_clinica`) | a linha fica (prova do aviso, como o registro do aceite); o `email` sai nos 5 anos, com o do cadastro (`rx_cadastro_cinco_anos`, 03) |
-| `integracoes_agenda` | Integração com o Reservio (+ os serviços da assistente, a leitura inicial, a confirmação da conta de teste, `sql/078`, DEC-173; um negócio do Reservio, uma clínica: o banco recusa, R-12) | historico/09 (+ 078) | 12 | 10 (`rx_reservio_info`), 12, 24; `rx_modo_medicos` | fim do teste ou do contrato; desconectar no painel |
-| `integracao_pendencias` | O que a equipe precisa fazer à mão no Reservio (cancelar, cancelar a reserva antiga, lançar, bloquear), com quem fez a mudança | 078 | 12 | 12 (painel e avisos) | resolvidas: 30 dias depois; fim do teste ou do contrato (`rx_clinica_apagar`) |
+| `integracoes_agenda` | Integração com o Reservio (+ os serviços da assistente, a leitura inicial, a confirmação da conta de teste, `sql/078`, DEC-173; um negócio do Reservio, uma clínica: o banco recusa, R-12; `reserva_individual_ok` e `reconferencia_desde`, `sql/158`, DEC-311) | historico/09 (+ 078, 158) | 12 | 10 (`rx_reservio_info`), 12, 24; `rx_modo_medicos` | fim do teste ou do contrato; desconectar no painel |
+| `integracao_pendencias` | O que a equipe precisa fazer à mão no Reservio (cancelar, cancelar a reserva antiga, lançar, bloquear e, desde o `sql/158`, conferir), com quem fez a mudança | 078 (+ 158) | 12 | 12 (painel e avisos) | resolvidas: 30 dias depois; fim do teste ou do contrato (`rx_clinica_apagar`) |
+| `integracao_correcoes` | Cada consulta que a RXSync corrigiu pelo Reservio (sumiu, cancelada, mudou, nova), de onde veio (leitura, conferência, lembrete), só com os códigos (DEC-311) | 158 | 12 (`rx_reservio_conferencia_aplicar` e a rodada) | 12 (`rx_reservio_reconferencia_relatorio`, o aviso da conferência geral) | 90 dias (a própria função apaga) |
 | `medicos` | Médicos da clínica (remover = desativar) | 010 | 24 | 10, 11, 13, 14, 24, 26 | fim do teste ou do contrato |
 | `tipos_consulta` | Tipos de consulta por médico (+ link de pagamento, 037; + valor cobrado pelo Asaas da clínica, 038) | 010 (+ 037, 038) | 24 | 10, 11, 13, 14, 24, 26 | fim do teste ou do contrato |
 | `grade_medicos` | Grade de cada médico | 010 (+ cópia no 011) | 24 | 10, 13, 24; `rx_na_grade` | fim do teste ou do contrato |
@@ -500,6 +502,7 @@ ligado; qualquer erro dentro deles vira só um aviso no log, e a consulta é gra
 | Avisos recebidos da Maria (`maria_saiu_recebidos`) | 90 dias | 46 (`rx_maria_pessoa_saiu`, `sql/134`) |
 | Avisos à Maria (`maria_saida`) | o corpo (nome, telefone, e-mail), assim que entregue, recusado ou desistido (até 7 dias); a linha, 30 dias depois | 44 (`rx_maria_saida_lote`, `sql/122`) |
 | Cadastro iniciado e não concluído ("Lead sem aceite", fora as internas): os dados pessoais e o aceite do WhatsApp | 12 meses sem mudar (Política v28) | 03 (`rx_limpeza_prazos` → `rx_cadastro_parado_doze_meses`, `sql/121`, DEC-259) |
+| Correções da agenda pelo Reservio (`integracao_correcoes`, só códigos, DEC-311) | 90 dias, e junto com a consulta (a exclusão do paciente ou a da clínica) | 12 (`rx_reservio_conferencia_aplicar`); a consulta apagada leva junto |
 | Chamados de "Precisam de você" (`atendimento_chamados`) | 30 dias, e na hora em que a clínica fica com os dados apagados; os do paciente, na exclusão a pedido dele (`sql/069`) | 03 (`rx_limpeza_prazos`, `sql/067`) |
 | Indicadores diários da Central | 25 meses | 03 |
 | Pedidos da Central ao Asaas | 12 meses | 03 |
