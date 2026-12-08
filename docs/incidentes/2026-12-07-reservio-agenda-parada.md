@@ -252,6 +252,25 @@ Com o conserto: todos os cenários passam (`node scripts/rodar_testes.mjs`). Os
 `12_rsv_janela_cancelada_remarcada_volta` e `12_rsv_sync_cancelada_remarcada_volta` viraram `_nao_volta` (a regra
 mudou), e os cenários que usavam o estado "cancelled" passaram a "canceled", o nome da documentação.
 
+**A segunda revisão (do conserto, antes do Merge).** Outro revisor independente leu este conserto e rodou os
+cenários: ainda não podia sair, pelo item 1. Tudo entrou na DEC-313, com um cenário cada, que falhava na primeira versão
+do conserto e passa agora:
+
+| Achado | Cenário | Na primeira versão do conserto |
+|---|---|---|
+| 1. A cancelada sem a reserva ligada (de antes de conectar, da planilha) e a reserva ativa lá voltava como consulta nova confirmada, com lembrete | `12_rsv_b1_sem_codigo_cancelada_nao_volta` | nasceu uma consulta nova `confirmado` com a reserva; a cancelada ficou sem ela e sem tarefa |
+| 2. O estado de reserva desconhecido parava a conferência da clínica inteira (ele fica sempre no começo da fila) | `12_rsv_estado_desconhecido_nao_trava` | a outra consulta não foi conferida, e a tarefa "conferir" não abriu |
+| 3. A busca só pelo horário ficara para a cancelada com tarefa: outro paciente no horário liberado não entrava | `12_rsv_janela_horario_reaproveitado` | com a leitura pela criação em erro, a reserva nova não entrou |
+| 5. Um link da lista que não responde prendia a leitura pela data para sempre, e o 4xx contava como falha passageira | `12_rsv_janela_pagina_4xx_recomeca`, `12_rsv_janela_terceira_falha_avisa` | o 404 virou falha passageira, e a terceira falha manteve o link |
+| 8. O casamento pelo código não conferia o início | `12_rsv_janela_codigo_com_inicio_mudado` | a consulta ficou no horário velho |
+
+Os menores, sem cenário próprio: a rodada solta só a própria marca (`rodada_marca`; antes, a gravação do "Sincronizar
+agora" do painel soltava a da rodada automática); a consulta que passa a outra reserva perde o código do horário
+antigo; a tarefa "Cancele no Reservio" que a equipe marca como feita sem cancelar lá volta depois de 6 horas (agora
+escrito na DEC-313 e no mapa). O item 4 (as consultas que o erro antigo já voltou a confirmar) e o item 9 (o teste de
+ponta a ponta) estão no critério abaixo. A reserva criada **depois** do cancelamento é uma consulta nova e entra
+(`12_rsv_sync_nova_com_cancelada_no_horario`, da DEC-312, continua passando).
+
 ## Recado para a clínica
 
 **O critério de religar** (todos os itens, não só o aviso "igual"):
@@ -277,9 +296,31 @@ mudou), e os cenários que usavam o estado "cancelled" passaram a "canceled", o 
    Religa com `status` = `ok`, `reserva_individual_ok` = `true`, `janela_falhas` = 0, `contagem` = `igual`,
    `sem_reserva_48h` = 0 e `sem_conferir_48h` = 0; cada tarefa aberta conferida com a clínica (ela aparece em Hoje,
    "Precisa de você").
-4. **O teste de ponta a ponta, com a clínica.** No Reservio, a equipe marca uma consulta de teste para hoje e cancela
+4. **As consultas que o erro antigo já pode ter voltado a confirmar** (só leitura; o resultado tem só o número e o
+   horário de cada consulta). O conserto não cancela de novo o que já voltou: a consulta cancelada que a leitura trouxe
+   de volta desde o #416 (a correção "mudou" da leitura) e a consulta nova confirmada que nasceu da reserva de uma
+   cancelada sem a reserva ligada:
+
+   ```sql
+   SELECT 'voltou' AS caso, a.id, a.inicio
+     FROM integracao_correcoes c JOIN agendamentos a ON a.id = c.agendamento_id AND a.cliente_id = c.cliente_id
+    WHERE c.cliente_id = 'CLI-904' AND c.tipo = 'mudou' AND c.origem = 'leitura' AND c.em >= '2026-12-07'
+      AND a.status = 'confirmado' AND a.alterado_por = 'reservio' AND a.inicio > now()
+   UNION
+   SELECT 'nova_de_cancelada', a.id, a.inicio
+     FROM agendamentos a
+    WHERE a.cliente_id = 'CLI-904' AND a.status = 'confirmado' AND a.externo_id IS NOT NULL AND a.inicio > now()
+      AND EXISTS (SELECT 1 FROM agendamentos b WHERE b.cliente_id = a.cliente_id AND b.id <> a.id AND b.status = 'cancelado'
+                    AND b.externo_id IS NULL AND b.inicio = a.inicio AND rx_tel_chave(b.telefone_paciente) = rx_tel_chave(a.telefone_paciente))
+    ORDER BY 3;
+   ```
+
+   Religa com a lista vazia, ou com cada consulta da lista conferida com a clínica (a lista traz também as que só
+   mudaram de horário no Reservio): a que o paciente tinha cancelado é cancelada de novo pelo painel antes de religar.
+5. **O teste de ponta a ponta, com a clínica.** No Reservio, a equipe marca uma consulta de teste para hoje e cancela
    outra de teste: em até 10 minutos, a nova aparece na RXSync e a cancelada sai. Na RXSync, uma consulta de teste
-   cancelada não volta depois de 2 rodadas (4 minutos), e a tarefa "Cancele no Reservio" aparece.
+   cancelada não volta depois de 2 leituras pela data (uns 20 minutos: o `janela_em` da clínica mudou duas vezes desde
+   o cancelamento), e a tarefa "Cancele no Reservio" aparece.
 
 "Diferente", "confira com a clínica", um erro ou qualquer item acima falhando: nada de "pode religar"; a assistente e
 os lembretes da clínica continuam desligados, e o conserto volta para cá.

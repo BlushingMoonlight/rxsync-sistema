@@ -74,7 +74,7 @@ SELECT pg_temp.ok((rx_reservio_conferencia_aplicar('cf-cli', jsonb_build_array(
     jsonb_build_object('id', 98006, 'eid', 'rb-6', 'estado', 'sumiu'),
     jsonb_build_object('id', 98008, 'eid', 'rb-8', 'estado', 'sumiu'),
     jsonb_build_object('id', 98005, 'eid', 'outra-reserva', 'estado', 'sumiu')), 'conferencia'))
-  = '{"ok": 1, "mudou": 1, "sumiu": 1, "cancelada": 1, "nao_achou": 0}'::jsonb, 'a conferência conta só o que mudou de verdade nesta clínica');
+  = '{"ok": 1, "mudou": 1, "sumiu": 1, "cancelada": 1, "nao_achou": 0, "desconhecido": 0}'::jsonb, 'a conferência conta só o que mudou de verdade nesta clínica');
 SELECT pg_temp.ok((SELECT inicio > now() + interval '4 hours' AND lembretes_enviados = '' AND externo_conferido_em IS NOT NULL FROM agendamentos WHERE id = 98001), 'mudou: horário novo, lembretes recomeçam');
 SELECT pg_temp.ok((SELECT status = 'cancelado' AND externo_aviso = 'cancel_plataforma' AND externo_sumiu_confirmar_em IS NULL FROM agendamentos WHERE id = 98002), 'sumiu depois da hora marcada: a consulta sai da agenda, sem virar pendência de cancelar');
 SELECT pg_temp.ok((SELECT status = 'cancelado' FROM agendamentos WHERE id = 98003), 'cancelada no Reservio: cancelada aqui');

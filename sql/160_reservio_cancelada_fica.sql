@@ -19,7 +19,9 @@ SET LOCAL statement_timeout = '60s';
 --   4) integracao_pendencias.resolvido_por ganha 'sistema': a tarefa "conferir" (o lembrete que não saiu) de uma consulta
 --      que foi cancelada na RXSync sai sozinha (não há mais lembrete para conferir);
 --   5) rx_reservio_conferencia_aplicar (copiada do sql/158): grava também o código do horário (externo_evento_id) da
---      reserva conferida. Mudanças marcadas "sql/160".
+--      reserva conferida, e a reserva com um estado fora da documentação do Reservio (ou sem o horário), "desconhecido",
+--      vira a tarefa "conferir" daquela consulta (o lembrete não sai), sem marcar a consulta como conferida. Mudanças
+--      marcadas "sql/160".
 -- Nada aqui guarda dado de paciente: só códigos.
 -- =====================================================================================================================
 
@@ -42,21 +44,26 @@ ALTER TABLE integracao_pendencias ADD CONSTRAINT integracao_pendencias_resolvido
 COMMENT ON COLUMN integracao_pendencias.resolvido_por IS 'equipe ("Já fiz no Reservio" no painel) | reservio (a reserva voltou cancelada na sincronização) | desconectado (a integração foi desligada) | sistema (sql/160: a tarefa "conferir" de uma consulta cancelada na RXSync)';
 
 -- ============================================================ 5) a conferência grava o horário da reserva
--- Copiada do sql/158. Mudanças (marcadas "sql/160"): o código do horário (evento) da reserva conferida (ok e mudou).
+-- Copiada do sql/158. Mudanças (marcadas "sql/160"): o código do horário (evento) da reserva conferida (ok e mudou) e o
+-- estado "desconhecido" (a tarefa "conferir").
 CREATE OR REPLACE FUNCTION rx_reservio_conferencia_aplicar(p_cliente text, p_res jsonb, p_origem text) RETURNS jsonb LANGUAGE plpgsql AS $$
 DECLARE v jsonb; v_id bigint; v_eid text; v_estado text; v_ini timestamptz; v_fim timestamptz; n int;
         v_evento text;   -- sql/160
-        r jsonb := jsonb_build_object('ok', 0, 'sumiu', 0, 'cancelada', 0, 'mudou', 0, 'nao_achou', 0);
+        r jsonb := jsonb_build_object('ok', 0, 'sumiu', 0, 'cancelada', 0, 'mudou', 0, 'nao_achou', 0, 'desconhecido', 0);   -- sql/160: desconhecido
         v_origem text := CASE WHEN p_origem IN ('leitura', 'conferencia', 'lembrete') THEN p_origem ELSE 'conferencia' END;
 BEGIN
   FOR v IN SELECT * FROM jsonb_array_elements(CASE WHEN jsonb_typeof(p_res) = 'array' THEN p_res ELSE '[]'::jsonb END) LOOP
     v_id := NULLIF(regexp_replace(COALESCE(v->>'id', ''), '\D', '', 'g'), '')::bigint;
     v_eid := NULLIF(btrim(COALESCE(v->>'eid', '')), '');
     v_estado := v->>'estado';
-    CONTINUE WHEN v_id IS NULL OR v_eid IS NULL OR v_estado NOT IN ('ok', 'sumiu', 'cancelada', 'mudou', 'nao_achou');
+    CONTINUE WHEN v_id IS NULL OR v_eid IS NULL OR v_estado NOT IN ('ok', 'sumiu', 'cancelada', 'mudou', 'nao_achou', 'desconhecido');   -- sql/160: desconhecido
     v_evento := NULLIF(btrim(COALESCE(v->>'evento', '')), '');   -- sql/160
     v_ini := NULLIF(v->>'ini', '')::timestamptz; v_fim := NULLIF(v->>'fim', '')::timestamptz;
-    IF v_estado = 'nao_achou' THEN
+    IF v_estado = 'desconhecido' THEN
+      -- sql/160: a tarefa "conferir" desta consulta (uma aberta por consulta); a consulta não fica conferida
+      n := CASE WHEN EXISTS (SELECT 1 FROM agendamentos WHERE cliente_id = p_cliente AND id = v_id AND externo_id = v_eid AND status = 'confirmado')
+                 AND rx_reservio_conferir_pendencia(p_cliente, v_id) THEN 1 ELSE 0 END;
+    ELSIF v_estado = 'nao_achou' THEN
       UPDATE agendamentos SET externo_sumiu_confirmar_em = now() + make_interval(mins => LEAST(GREATEST(COALESCE((v->>'espera')::int, 10), 10), 1440))
        WHERE cliente_id = p_cliente AND id = v_id AND externo_id = v_eid AND status = 'confirmado' AND externo_sumiu_confirmar_em IS NULL;
       GET DIAGNOSTICS n = ROW_COUNT;
@@ -91,7 +98,7 @@ BEGIN
     END IF;
     IF n > 0 THEN
       r := jsonb_set(r, ARRAY[v_estado], to_jsonb((r->>v_estado)::int + 1));
-      IF v_estado NOT IN ('ok', 'nao_achou') THEN
+      IF v_estado NOT IN ('ok', 'nao_achou', 'desconhecido') THEN   -- sql/160: desconhecido
         INSERT INTO integracao_correcoes (cliente_id, agendamento_id, tipo, origem) VALUES (p_cliente, v_id, v_estado, v_origem);
       END IF;
       IF v_estado IN ('ok', 'mudou') THEN

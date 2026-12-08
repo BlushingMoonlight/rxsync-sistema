@@ -160,8 +160,8 @@ o começo de hoje, e casa cada horário com uma consulta; o que não casa tem a 
 contagem "Reservio hoje / RXSync hoje" fica gravada e vai à Central.
 
 **O que a revisão de 08/12/2026 mudou (DEC-313, `sql/160`).** A consulta cancelada na RXSync nunca volta a confirmada
-pela sincronização: se o Reservio ainda tem a reserva ativa, ela fica cancelada e abre a tarefa "Cancele no Reservio".
-A leitura pela data roda sempre (também com a leitura pela criação falhando), pula a página com erro e não para 1 hora
+pela sincronização (também a sem a reserva ligada, de antes de conectar ou da planilha): se o Reservio ainda tem a
+reserva ativa, ela fica cancelada e abre a tarefa "Cancele no Reservio". A leitura pela data roda sempre (também com a leitura pela criação falhando), pula a página com erro e não para 1 hora
 por um 429. O horário casa com a consulta pelo código da reserva, e "RXSync hoje" conta também as confirmadas sem
 código, à parte. A consulta de antes de conectar só recebe lembrete conferida. Uma rodada do 12 por clínica.
 
@@ -228,32 +228,40 @@ flowchart TD
   o próprio Reservio cancelou segue o Reservio). Se ele ainda tem a reserva ativa (no mesmo horário ou em outro), abre
   a tarefa "Cancele no Reservio", com o horário de lá (sem repetir a aberta nem a feita há menos de 6 horas), e a
   tarefa "conferir" dela sai sozinha. Só a tarefa de cancelar já aberta tira a consulta da lista "cancelar"; a
-  "conferir" não (antes, tirava, e a consulta voltava). A consulta cancelada de outro lugar no mesmo horário e telefone
-  não impede a reserva nova de entrar (`rx_agenda_ligar_reserva` e a gravação só olham a confirmada, `sql/159`).
+  "conferir" não (antes, tirava, e a consulta voltava). A equipe que marcar "Já fiz" sem cancelar lá vê a tarefa
+  voltar depois de 6 horas, enquanto a reserva estiver ativa. **A cancelada sem a reserva ligada** (de antes de
+  conectar, da planilha, a que não entrou no Reservio): a reserva do mesmo início e telefone criada antes do
+  cancelamento fica ligada a ela (`ligc`, na gravação), que continua cancelada, e a tarefa abre na rodada seguinte
+  (lista "cancelar"); nenhuma consulta nova confirmada nasce dela. A reserva criada depois do cancelamento é uma
+  consulta nova e entra (DEC-312; `rx_agenda_ligar_reserva` só liga a confirmada, `sql/159`).
 - **A contagem do dia (DEC-312, `janela_contagem`):** "Reservio hoje" são os horários de hoje com reserva ativa (ou
   ainda sem a reserva lida); "RXSync hoje", as consultas confirmadas de hoje: as ligadas a uma reserva, depois da
   rodada, e (DEC-313) as sem o código de uma reserva (de antes de conectar, da planilha, a que não entrou no Reservio),
   à parte (`sem_codigo`, `sem_codigo_de`). O horário casa com a consulta pelo código do horário da reserva
-  (`externo_evento_id`); sem ele, a reserva do horário é buscada e casa pelo código da reserva, nunca só pelo início e
-  pelo profissional. A contagem só diz "igual" com tudo casado pelo código, nenhuma sem código e nenhuma página pulada. O horário
+  (`externo_evento_id`) com o mesmo início (até 1 minuto); sem ele, ou com o início mudado lá, a reserva do horário é
+  buscada e casa pelo código da reserva, nunca só pelo início e pelo profissional, e a gravação corrige o horário. A
+  consulta que passa a outra reserva (remarcada, levada ao Reservio) perde o código do horário antigo. A contagem só diz "igual" com tudo casado pelo código, nenhuma sem código e nenhuma página pulada. O horário
   cuja busca voltou vazia (bloqueio, pausa) não conta e aparece à parte, e a contagem diz "confira com a clínica" em vez
   de "igual" (`estado`: igual, confira ou diferente); o cuja busca trouxe só reservas de outros horários ("filtro
   ignorado") conta, e a contagem fica diferente. Depois de um erro, a primeira contagem boa avisa na hora. O detalhe mostra o que não bate: trazidas agora,
   canceladas aqui e ativas lá, adiadas (mais de 10 por rodada, ou depois de uma falha do Reservio), fora da integração e
   só na RXSync (quem tira essa é a conferência, não a contagem).
-- **O erro da leitura pela data** (fora de ordem, mais de 300 páginas sem chegar a hoje) avisa a Central uma vez,
-  quando aparece, e a próxima tentativa é 1 hora depois; a leitura pela criação e a conferência seguem. **A falha
-  passageira** (429, sem resposta, erro do servidor; DEC-313) não espera 1 hora: a leitura continua do mesmo link na
-  rodada seguinte (`janela_falhas`) e só avisa na terceira seguida; a página com erro é pulada (até 2 por rodada), se o
+- **O erro da leitura pela data** (fora de ordem, uma página que responde 4xx, como o link vencido, mais de 300 páginas
+  sem chegar a hoje) avisa a Central uma vez, quando aparece, limpa o link e a próxima tentativa é 1 hora depois, do
+  começo; a leitura pela criação e a conferência seguem. **A falha passageira** (429, sem resposta, erro do servidor;
+  DEC-313) não espera 1 hora: a leitura continua do mesmo link na rodada seguinte (`janela_falhas`); na terceira
+  seguida, vale como o erro (o aviso, o link limpo e 1 hora); a página com erro é pulada (até 2 por rodada), se o
   link dela permite saber a seguinte. Até 20 páginas por rodada; quando o link do Reservio traz `page[offset]` e
   `page[limit]`, as próximas pedem 100 por página.
 - **A leitura pela data roda sempre (DEC-313):** também quando a leitura pela criação falha; só o token recusado para
   tudo. A conferência de cada consulta e a tarefa "Cancele no Reservio" também seguem.
 - **Os estados da reserva (DEC-313):** um lugar só, pelos nomes da documentação ("accepted" e "confirmed" ativas,
-  "rejected" e "canceled" canceladas). Estado fora da lista não entra na agenda e, na conferência, vale como "sem
-  resposta" (o lembrete não sai).
-- **Uma rodada por clínica (DEC-313):** a rodada marca a clínica (`rodada_em`) antes de ler e solta na gravação; outra
-  rodada que comece antes, ou nos 10 minutos seguintes se a primeira parou no meio, não a lê.
+  "rejected" e "canceled" canceladas). Estado fora da lista não entra na agenda e, na conferência (como a reserva sem
+  horário), é "desconhecido": o lembrete daquela consulta não sai e ela vira a tarefa "conferir", sem parar a
+  conferência das outras nem contar como falha do Reservio (`rx_reservio_conferencia_aplicar`, `sql/160`).
+- **Uma rodada por clínica (DEC-313):** a rodada marca a clínica (`rodada_em`) antes de ler e, na gravação, solta só a
+  própria marca (`rodada_marca`); outra rodada que comece antes, ou nos 10 minutos seguintes se a primeira parou no
+  meio, não a lê. O "Sincronizar agora" do painel não olha a marca (risco aceito).
 
 ```mermaid
 flowchart LR
@@ -277,7 +285,7 @@ flowchart LR
 | Reservio | 12 → `agendamentos`, `pacientes` | A cada 2 minutos: o que é marcado direto no Reservio, pela data de criação (com 10 minutos de folga; a ordem da documentação, DEC-311). Reserva que veio sem o horário não deixa o marco andar e é lida de novo. A primeira leitura traz todas as reservas, página por página, e continua na rodada seguinte de onde parou (`leitura_link`) até a última (R-06); a reserva sem horário não segura essa releitura, e no fim o marco volta ao começo dela (`leitura_inicio_em`, DEC-312). A consulta cancelada na RXSync nunca volta: com a reserva ativa lá, fica cancelada e abre a tarefa "Cancele no Reservio" (DEC-313, substitui a volta da DEC-312). |
 | Reservio | 12 → `agendamentos`, `integracoes_agenda` | A leitura pela data da consulta (DEC-312, `sql/159`): de 10 em 10 minutos, a lista de horários (`GET /events?sort=-start`), de 60 dias à frente até o começo de hoje no fuso da clínica, 20 páginas por rodada (`janela_link`, `janela_parcial`; DEC-313: a página com erro é pulada e a falha passageira continua na rodada seguinte, `janela_falhas`); para com erro se a ordem não vier respeitada. Horário sem consulta casada pelo código do horário da reserva (`externo_evento_id`, DEC-313): a reserva buscada pelo horário (`filter[booking.event.id]`, depois `filter[event.id]`; só vale a do horário pedido), até 10 por rodada para hoje e 10 para os outros dias, e gravada como na leitura pela criação; cancelada ou sem reserva, não buscada de novo por 6 horas (`janela_ignorar`). No fim, `janela_contagem` ("Reservio hoje / RXSync hoje", só números) e o aviso na Central (`janela_aviso_em`). |
 | Reservio | 12 → `agendamentos`, `integracao_correcoes`, `integracao_pendencias` | A conferência (DEC-311, `sql/158`): a cada rodada, até 25 consultas ligadas a uma reserva, confirmadas, de 2 horas atrás a 60 dias à frente (`rx_reservio_a_conferir`: as das próximas 48 horas de 10 em 10 minutos, as outras de 6 em 6 horas, as mais perto primeiro; a não encontrada uma vez, só depois da hora marcada), menos as que a leitura acabou de trazer; para na primeira sem resposta. Não encontrada (com a prova): a primeira vez marca `externo_sumiu_confirmar_em`; cancelada, ou não encontrada de novo depois da hora: `cancelado`, com `cancel_plataforma`, e as pendências da consulta encerradas; outro horário: o horário do Reservio, com lembretes e presença recomeçando; ok: `externo_conferido_em`. Cada correção fica em `integracao_correcoes` (sumiu, cancelada, mudou, nova), só com os códigos, por 90 dias, de todas as clínicas (`rx_reservio_conferencia_aplicar`). |
-| 11 | 12 ("Quando chamado pelo 24", `acao: conferir`) | O lembrete de clínica com o Reservio que não foi conferido há 15 minutos (até 20 por rodada): confere aquela consulta (espera o Reservio até 5 segundos) e responde `enviar`. Sem reserva (também a de antes da conexão, DEC-313): não sai, e a tarefa `conferir`. Sem resposta, não encontrada (aqui nunca cancela) ou token recusado: a tarefa `conferir` (`rx_reservio_conferir_pendencia`) só na segunda falha seguida da clínica (`conferir_falhas`) ou com o lembrete para se perder (`perto`); depois de uma falha, 3 minutos sem chamar o Reservio para a clínica. Mudou ou cancelada: corrige a agenda. O 11 não manda nada nessa rodada; o que ficou conferido sai na próxima, e o que não ficou e está para perder o lembrete (menos de 30 minutos, também o que passou do teto de 20) vira tarefa (`rx_reservio_lembrete_sem_conferencia`). |
+| 11 | 12 ("Quando chamado pelo 24", `acao: conferir`) | O lembrete de clínica com o Reservio que não foi conferido há 15 minutos (até 20 por rodada): confere aquela consulta (espera o Reservio até 5 segundos) e responde `enviar`. Sem reserva (também a de antes da conexão, DEC-313): não sai, e a tarefa `conferir`. Estado da reserva desconhecido (DEC-313): não sai, a tarefa `conferir` na hora, sem contar como falha da clínica. Sem resposta, não encontrada (aqui nunca cancela) ou token recusado: a tarefa `conferir` (`rx_reservio_conferir_pendencia`) só na segunda falha seguida da clínica (`conferir_falhas`) ou com o lembrete para se perder (`perto`); depois de uma falha, 3 minutos sem chamar o Reservio para a clínica. Mudou ou cancelada: corrige a agenda. O 11 não manda nada nessa rodada; o que ficou conferido sai na próxima, e o que não ficou e está para perder o lembrete (menos de 30 minutos, também o que passou do teto de 20) vira tarefa (`rx_reservio_lembrete_sem_conferencia`). |
 | Reservio (antes) | | Até a DEC-311, a leitura era pela data de atualização e parava na primeira reserva antiga: reserva nunca alterada (com a data vazia), remarcação do evento e reserva apagada não chegavam (incidente de 07/12/2026). Consulta nova de lá não é criada quando a RXSync já tem uma confirmada com o mesmo início e telefone (DEC-093, DEC-116; até a DEC-312, também uma cancelada). Os horários de atendimento só trocam a grade com a leitura completa (R-10). |
 | 12 | Reservio | Rede de segurança: o que entrou na RXSync depois de conectar por outro caminho e ficou para trás (há mais de 1 minuto, sem pendência; nunca importação por planilha nem bloqueio) é lançado na rodada; se não der, vira pendência `lancar`. |
 | 12 | `integracoes_agenda` | O token é criptografado com `chave_integracao` e nunca volta ao navegador; o 12 não guarda execuções (N-54). Token recusado (401 ou 403 em qualquer chamada): `status = token_recusado`, aviso na Central uma vez, e nada mais vai ao Reservio até conectar de novo (R-08); a assistente não marca e passa para a equipe. |

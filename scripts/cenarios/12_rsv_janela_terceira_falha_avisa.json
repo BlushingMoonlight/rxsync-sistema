@@ -1,5 +1,5 @@
 {
- "_sobre": "Workflow 12, rodada (DEC-313): a terceira falha passageira seguida da leitura pela data (o Reservio não responde; antes, já 2 seguidas). A contagem vira erro e a Central é avisada uma vez, dizendo que a leitura continua tentando a cada rodada; a próxima tentativa não espera 1 hora (antes: psql -f scripts/cenarios/12_reservio_dados.sql -c \"UPDATE integracoes_agenda SET janela_falhas = 2 WHERE cliente_id = 'rsv-cli'\")",
+ "_sobre": "Workflow 12, rodada (DEC-313): a terceira falha passageira seguida da leitura pela data (o Reservio não responde; antes, já 2 seguidas). A contagem vira erro e a Central é avisada uma vez, e a leitura recomeça do começo depois de 1 hora (a revisão de 08/12/2026: o link que não responde não prende a leitura para sempre) (antes: psql -f scripts/cenarios/12_reservio_dados.sql -c \"UPDATE integracoes_agenda SET janela_falhas = 2 WHERE cliente_id = 'rsv-cli'\")",
  "inicio": "A cada 2 minutos",
  "itens": [
   {}
@@ -66,10 +66,11 @@
  },
  "_depois_sql": "SELECT (SELECT json_agg(json_build_object('eid', externo_id, 'st', status, 'hora', to_char(inicio AT TIME ZONE 'America/Sao_Paulo', 'DD HH24:MI'), 'aviso', externo_aviso) ORDER BY externo_id) FROM agendamentos WHERE cliente_id = 'rsv-cli' AND externo_id IS NOT NULL) AS consultas, (SELECT json_build_object('link', leitura_link, 'completa', leitura_completa, 'cont', janela_contagem, 'jlink', janela_link, 'aviso', janela_aviso_em IS NOT NULL, 'ign', janela_ignorar ? 'ev-hoje', 'jem', to_char(janela_em AT TIME ZONE 'America/Sao_Paulo', 'DD HH24:MI')) FROM integracoes_agenda WHERE cliente_id = 'rsv-cli') AS integ, (SELECT json_agg(json_build_object('tipo', tipo, 'resolvida', resolvido_em IS NOT NULL, 'por', resolvido_por)) FROM integracao_pendencias WHERE cliente_id = 'rsv-cli') AS pend, (SELECT string_agg(tipo || '/' || origem, ',' ORDER BY id) FROM integracao_correcoes WHERE cliente_id = 'rsv-cli') AS corr",
  "_espera": [
-  "\"jem\":\"04 11:54\"",
+  "\"jem\":\"04 12:50\"",
+  "\"jlink\":null",
   "\"erro\":\"HTTP 599",
   "pela data da consulta não funcionou",
-  "continua tentando a cada rodada"
+  "tenta de novo de hora em hora, do começo"
  ],
  "_ambiente": {
   "SIMULAR_AGORA": "@DIA+0@T12:00:00-03:00"
