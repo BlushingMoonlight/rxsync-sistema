@@ -1,5 +1,5 @@
 {
- "_sobre": "Workflow 12, rodada (DEC-312): o Reservio ignora o filtro da reserva pelo horário e devolve outras reservas. Nenhuma delas entra no lugar do horário de hoje; o horário fica \"sem reserva legível\", a contagem mostra a diferença (Reservio 1, RXSync 0) e a Central é avisada; o horário não é buscado de novo por 6 horas (antes: psql -f scripts/cenarios/12_reservio_dados.sql)",
+ "_sobre": "Workflow 12, rodada (DEC-312): a busca da reserva pelo horário de hoje não traz nenhuma reserva daquele horário (um bloqueio ou uma pausa da agenda, ou o filtro ignorado). Nenhuma outra reserva entra no lugar; o horário fica à parte (\"horários ocupados sem paciente\", não conta em \"Reservio hoje\") e não é buscado de novo por 6 horas (antes: psql -f scripts/cenarios/12_reservio_dados.sql)",
  "inicio": "A cada 2 minutos",
  "itens": [
   {}
@@ -232,14 +232,24 @@
      "next": null
     }
    }
+  },
+  "GET /v2/businesses/b1/bookings?filter[event.id]=ev-hoje&include=event,client": {
+   "statusCode": 200,
+   "body": {
+    "data": [],
+    "included": [],
+    "links": {
+     "next": null
+    }
+   }
   }
  },
- "_depois_sql": "SELECT (SELECT json_agg(json_build_object('eid', externo_id, 'st', status, 'hora', to_char(inicio AT TIME ZONE 'America/Sao_Paulo', 'DD HH24:MI'), 'aviso', externo_aviso) ORDER BY externo_id) FROM agendamentos WHERE cliente_id = 'rsv-cli' AND externo_id IS NOT NULL) AS consultas, (SELECT json_build_object('link', leitura_link, 'completa', leitura_completa, 'cont', janela_contagem, 'jlink', janela_link, 'aviso', janela_aviso_em IS NOT NULL, 'ign', janela_ignorar ? 'ev-hoje') FROM integracoes_agenda WHERE cliente_id = 'rsv-cli') AS integ, (SELECT json_agg(json_build_object('tipo', tipo, 'resolvida', resolvido_em IS NOT NULL, 'por', resolvido_por)) FROM integracao_pendencias WHERE cliente_id = 'rsv-cli') AS pend, (SELECT string_agg(tipo || '/' || origem, ',' ORDER BY id) FROM integracao_correcoes WHERE cliente_id = 'rsv-cli') AS corr",
+ "_depois_sql": "SELECT (SELECT json_agg(json_build_object('eid', externo_id, 'st', status, 'hora', to_char(inicio AT TIME ZONE 'America/Sao_Paulo', 'DD HH24:MI'), 'aviso', externo_aviso) ORDER BY externo_id) FROM agendamentos WHERE cliente_id = 'rsv-cli' AND externo_id IS NOT NULL) AS consultas, (SELECT json_build_object('link', leitura_link, 'completa', leitura_completa, 'cont', janela_contagem, 'jlink', janela_link, 'aviso', janela_aviso_em IS NOT NULL, 'ign', janela_ignorar ? 'ev-hoje', 'jem', to_char(janela_em AT TIME ZONE 'America/Sao_Paulo', 'DD HH24:MI')) FROM integracoes_agenda WHERE cliente_id = 'rsv-cli') AS integ, (SELECT json_agg(json_build_object('tipo', tipo, 'resolvida', resolvido_em IS NOT NULL, 'por', resolvido_por)) FROM integracao_pendencias WHERE cliente_id = 'rsv-cli') AS pend, (SELECT string_agg(tipo || '/' || origem, ',' ORDER BY id) FROM integracao_correcoes WHERE cliente_id = 'rsv-cli') AS corr",
  "_espera": [
   "\"sem_reserva\":1",
-  "\"igual\":false",
-  "Reservio hoje: 1 / RXSync hoje: 0",
-  "Horários do Reservio sem reserva legível: 1",
+  "\"igual\":true",
+  "Reservio hoje: 0 / RXSync hoje: 0",
+  "Horários ocupados no Reservio sem paciente, como bloqueio ou pausa (não contam): 1",
   "\"ign\":true"
  ],
  "_ambiente": {

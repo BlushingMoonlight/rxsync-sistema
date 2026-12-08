@@ -162,13 +162,13 @@ contagem "Reservio hoje / RXSync hoje" fica gravada e vai à Central.
 ```mermaid
 flowchart TD
   T10([De 10 em 10 min;<br/>a lista longa continua<br/>na rodada seguinte]) --> EV[Ler os horários do Reservio<br/>do mais longe ao mais perto,<br/>de 60 dias até hoje]
-  EV -->|fora de ordem| ERR[Para; grava o erro;<br/>aviso na Central uma vez por dia]
+  EV -->|fora de ordem, 429<br/>ou mais de 100 páginas| ERR[Para; grava o erro;<br/>aviso na Central uma vez;<br/>tenta de novo em 1 hora]
   EV --> CASA{Casa com uma consulta<br/>ligada a uma reserva?}
   CASA -->|confirmada| OK2[Casada]
   CASA -->|cancelada aqui,<br/>mesmo horário| CL[Espera a equipe<br/>cancelar lá]
-  CASA -->|não| BUSCA[Buscar a reserva do horário<br/>até 10 por rodada]
+  CASA -->|não| BUSCA[Buscar a reserva do horário<br/>até 10 por rodada;<br/>a primeira falha para as buscas]
   BUSCA -->|ativa| GRAVA[A mesma gravação da leitura:<br/>nova entra; cancelada aqui e<br/>em outro horário lá volta]
-  BUSCA -->|cancelada ou nenhuma| IGN[Não busca de novo<br/>por 6 horas]
+  BUSCA -->|cancelada, ou nenhuma:<br/>bloqueio ou pausa| IGN[Não conta; não busca<br/>de novo por 6 horas]
   OK2 & CL & GRAVA & IGN --> CONT[(janela_contagem:<br/>Reservio hoje / RXSync hoje)]
   CONT -->|primeira vez, diferente<br/>a cada 6 h, voltou a igual| AV[Central › Avisos]
 ```
@@ -215,13 +215,16 @@ flowchart TD
 - **A releitura geral (DEC-312)** não para numa reserva antiga sem horário (o marco parado vale só para a leitura pela
   criação) e, no fim, o marco volta ao começo dela (`leitura_inicio_em`): a reserva criada no meio é lida.
 - **A cancelada na RXSync que volta (DEC-312):** a consulta com a tarefa "Cancele no Reservio" continua cancelada
-  enquanto o Reservio a tiver no mesmo horário; se ele a tiver ativa em outro horário (a equipe remarcou lá), ela volta,
-  confirmada no horário novo, e a tarefa sai. A consulta cancelada de outro lugar no mesmo horário e telefone não impede
+  enquanto o Reservio a tiver no mesmo horário (sem o horário do Reservio guardado, vale o início da consulta); se ele a
+  tiver ativa em outro horário (a equipe remarcou lá), ela volta, confirmada no horário novo, e a tarefa sai. A consulta cancelada de outro lugar no mesmo horário e telefone não impede
   a reserva nova de entrar (`rx_agenda_ligar_reserva` e a gravação só olham a confirmada, `sql/159`).
-- **A contagem do dia (DEC-312, `janela_contagem`):** "Reservio hoje" são os horários de hoje com reserva ativa (ou sem
-  reserva legível); "RXSync hoje", as consultas confirmadas ligadas a uma reserva, depois da rodada. O detalhe mostra o
-  que não bate: trazidas agora, canceladas aqui e ativas lá, sem reserva legível, adiadas (mais de 10 por rodada), fora da
-  integração e só na RXSync (quem tira essa é a conferência, não a contagem).
+- **A contagem do dia (DEC-312, `janela_contagem`):** "Reservio hoje" são os horários de hoje com reserva ativa (ou
+  ainda sem a reserva lida); "RXSync hoje", as consultas confirmadas ligadas a uma reserva, depois da rodada. O horário
+  sem nenhuma reserva (bloqueio, pausa) não conta e aparece à parte. O detalhe mostra o que não bate: trazidas agora,
+  canceladas aqui e ativas lá, adiadas (mais de 10 por rodada, ou depois de uma falha do Reservio), fora da integração e
+  só na RXSync (quem tira essa é a conferência, não a contagem).
+- **O erro da leitura pela data** (fora de ordem, 429, mais de 100 páginas sem chegar a hoje) avisa a Central uma vez,
+  quando aparece, e a próxima tentativa é 1 hora depois; a leitura pela criação e a conferência seguem.
 
 ```mermaid
 flowchart LR

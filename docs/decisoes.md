@@ -8340,22 +8340,30 @@ pergunta repetida; a retomada sai do 10**
     no fuso da clínica, 10 páginas por rodada (a lista longa continua na rodada seguinte, `janela_link`). Cada horário é
     casado com uma consulta ligada a uma reserva (mesmo início, mesmo profissional). O que não casa tem as reservas
     buscadas pelo horário (`filter[booking.event.id]`, o filtro da documentação; se não trouxer, `filter[event.id]`), até
-    10 por rodada, e só vale a reserva cujo horário é o pedido (filtro ignorado não traz nada errado). A reserva achada
+    10 por rodada (a primeira falha do Reservio, 429 ou erro do servidor, para as buscas da rodada), e só vale a reserva
+    cujo horário é o pedido (filtro ignorado não traz nada errado). A reserva achada
     vai para a mesma gravação da leitura pela criação. Horário com reserva cancelada ou sem reserva não é buscado de novo
     por 6 horas (`janela_ignorar`). A cancelada na RXSync no mesmo horário (a tarefa "Cancele no Reservio") não é
     buscada;
   - a ordem é conferida: se a lista não vier do mais longe para o mais perto (também entre as rodadas), a leitura pela
-    data para, grava o erro e avisa a Central (no máximo uma vez por dia); a leitura pela criação e a conferência seguem;
+    data para, grava o erro e avisa a Central uma vez só (quando o erro aparece); a próxima tentativa é 1 hora depois. O
+    mesmo vale para o 429 e para mais de 100 páginas sem chegar a hoje (a lista não tem filtro por data na documentação,
+    e uma série que se repete muito à frente custa páginas: os horários depois dos 60 dias são pulados). A leitura pela
+    criação e a conferência seguem;
   - **a contagem do dia**: no fim de cada leitura pela data, `integracoes_agenda.janela_contagem` guarda, só com
-    números, "Reservio hoje" (os horários de hoje com reserva ativa, ou ainda sem reserva lida) e "RXSync hoje" (as
+    números, "Reservio hoje" (os horários de hoje com reserva ativa, ou ainda sem a reserva lida) e "RXSync hoje" (as
     consultas confirmadas ligadas a uma reserva, depois da rodada), com o detalhe (casadas, trazidas, canceladas lá,
-    canceladas aqui e ativas lá, sem reserva legível, adiadas, fora da integração, só na RXSync). Vai à Central › Avisos
+    canceladas aqui e ativas lá, adiadas, fora da integração, só na RXSync). O horário sem nenhuma reserva (bloqueio,
+    pausa, folga) não é consulta: aparece à parte ("ocupados sem paciente") e não conta, senão a contagem nunca ficaria
+    igual. Vai à Central › Avisos
     na primeira vez, quando fica diferente (no máximo a cada 6 horas) e quando volta a ficar igual;
   - **a releitura geral não para** numa reserva sem horário (o marco parado de 30 rodadas vale só para a leitura pela
     criação) e, no fim, o marco volta ao começo dela (`leitura_inicio_em`);
   - **a cancelada na RXSync volta** quando o Reservio a tem ativa em outro horário (a equipe remarcou lá em vez de
     cancelar): confirmada no horário novo, com a tarefa "Cancele no Reservio" encerrada e a correção contada como
-    "mudou". No mesmo horário, continua cancelada (a tarefa espera a equipe); cancelada na própria rodada, também;
+    "mudou". No mesmo horário, continua cancelada (a tarefa espera a equipe); cancelada na própria rodada, também. Sem o
+    horário do Reservio guardado (consulta ligada pela `rx_agenda_ligar_reserva` ou de antes do `sql/078`), vale o
+    início da consulta: a releitura não traz de volta a consulta que o paciente cancelou;
   - a consulta cancelada de outro lugar não impede a reserva nova nem a prende (`rx_agenda_ligar_reserva` e a gravação
     só olham consulta confirmada, `sql/159`);
   - no Merge, o `sql/159` faz a releitura que estiver no meio contar do `sql/158` e volta 1 dia o marco das leituras
@@ -8370,9 +8378,11 @@ pergunta repetida; a retomada sai do 10**
   RXSync" pela contagem (quem tira é a conferência de cada reserva, DEC-311); a contagem a cada rodada de 2 minutos (as
   chamadas dobrariam sem ganho).
 - **Questões abertas:** nenhuma. A primeira contagem da CLI-904, na Central depois do Merge, diz se a ordem da lista de
-  horários e o filtro pelo horário funcionam no Reservio de verdade (o erro ou "sem reserva legível" aparecem no aviso).
+  horários e o filtro pelo horário funcionam no Reservio de verdade (o erro aparece no aviso; um horário com consulta
+  que caia em "ocupados sem paciente" mostra que o filtro não funcionou).
 - **Situação:** vigente. O código: o `sql/159` e o workflow 12; os testes: os cenários `12_rsv_janela_*`,
-  `12_rsv_sync_cancelada_remarcada_volta` e `12_rsv_sync_nova_com_cancelada_no_horario`, que falhavam no código de antes
+  `12_rsv_sync_cancelada_remarcada_volta`, `12_rsv_sync_cancelada_sem_horario_guardado_fica` e
+  `12_rsv_sync_nova_com_cancelada_no_horario`, que falhavam no código de antes
   (o registro do incidente mostra a saída). Só o `rxsync-sistema` (o painel não muda).
 - **Código antigo:** —
 - **Origem:** o incidente da CLI-904, que continuou em 08/12/2026, trazido pelo orquestrador.
