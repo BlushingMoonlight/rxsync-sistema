@@ -21,7 +21,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-295**; a DEC-288 é do PR que tira o Chatwoot do site, e a DEC-310 a DEC-312 foram reservadas para os consertos urgentes do número do WhatsApp e do Reservio),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-313**; a DEC-288 é do PR que tira o Chatwoot do site; as DEC-295 a DEC-310 são dos PRs da pilha aberta em 08/12/2026),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -316,7 +316,7 @@ correspondente.
 | [DEC-277](#dec-277) | O AF-25: "Integração e planilhas" vira um grupo com título dentro de Ajustes da agenda, sem a tela do meio; o Reservio, o link, a importação e as importações ficam a um toque a menos | vigente | — |
 | [DEC-278](#dec-278) | O webhook da pessoa que saiu da Maria (`pessoa.saiu`, workflow 46, `sql/134`): a chave pelo SHA-256, os campos exatos, o repetido ignorado e o 409; a pessoa achada pelo código, bloqueada pelo código e pelo código do telefone (HMAC com o segredo do banco), sem apagar o cadastro; nasce desligado | vigente | — |
 | [DEC-279](#dec-279) | Os avisos das clínicas clientes à Maria pela `maria_saida` (o PR 17, `sql/135`): a implantação parada, o fim do teste, o WhatsApp que cai e volta, o começo da operação, o cancelamento, a clínica parada e a mensalidade em atraso; sempre o responsável pela conta; um por ocorrência; nasce desligado | vigente | — |
-| [DEC-280](#dec-280) | O cadastro progressivo no servidor (o CP-2, `sql/136`): a conta nasce com o nome, o e-mail, o WhatsApp e o aceite, pelo código no e-mail, sem senha, "Em teste" e sem plano; um teste por WhatsApp; o faturamento passa ao pagar; o mínimo no lugar do onboarding; entrar só com o e-mail e o código | vigente | — |
+| [DEC-280](#dec-280) | O cadastro progressivo no servidor (o CP-2, `sql/136`): a conta nasce com o nome, o e-mail, o WhatsApp e o aceite, pelo código no e-mail, sem senha, "Em teste" e sem plano; um teste por WhatsApp; o faturamento passa ao pagar; o mínimo no lugar do onboarding; entrar só com o e-mail e o código | vigente (o número que atende e o teste por esse número: substituída em parte pela DEC-310) | — |
 | [DEC-281](#dec-281) | As respostas do Jean de 05/12/2026: as páginas de uso fora do índice; o endereço fixo `/termos/`; a página `/precos/`; os guias 13 a 16 publicados (lembrete e confirmação em dois); as Q-CP2-1 a Q-CP2-8 com as sugestões (o CP-4 antes de o CP-3 ir ao ar; o IP de 90 dias na Política no CP-3); quem está no meio do cadastro antigo continua de onde parou até o CP-5 e vem primeiro na retomada | vigente | — |
 | [DEC-282](#dec-282) | A assistente das clínicas mais natural (pedidos do Jean de 05/12/2026): o arquivo recebido com "Recebi, obrigada!", sem anunciar limitação; a apresentação como assistente virtual uma vez, na primeira resposta, sem "automatizado"; até 3 balões curtos, uma pergunta por vez e nunca a mesma pergunta de novo (conferido no código, "Preparar a resposta"); o caminho da retomada sai do workflow 10 | vigente | — |
 | [DEC-283](#dec-283) | O pagar do cadastro progressivo (o CP-4, `sql/137`): a conta em teste sem plano escolhe o plano e passa os dados de quem paga em Conta › Plano e pagamento › "Escolher o plano"; o valor da tabela `precos`; a cobrança pelo mesmo pedido ao 30 do "pagar o teste"; o caminho de hoje igual | vigente | — |
@@ -330,6 +330,7 @@ correspondente.
 | [DEC-292](#dec-292) | O chat do site sem texto fixo que elogia ou adivinha a mensagem: "Recebi. Para onde eu mando a resposta?" no lugar de "Boa pergunta…", sem o "Claro." no pedido de uma pessoa e o aviso do limite sem "dúvidas" nem a promessa "Respondemos todas" | vigente | — |
 | [DEC-293](#dec-293) | O chat do site só cai com a fila parada de verdade (entre os `chat.iniciado` pendentes das últimas 2 horas, 2 ou mais há mais de 10 minutos ou 1 há mais de 30, `sql/145`) e a queda avisa em Alertas uma vez por hora, pelo 44, sem dado pessoal | vigente | — |
 | [DEC-294](#dec-294) | O aviso do chat do site fora do ar (DEC-293) com o tipo próprio `chat_fora` em Central › Avisos, pelo 02 | vigente | — |
+| [DEC-310](#dec-310) | "Conectar o WhatsApp" pergunta antes do código qual número vai atender (o do cadastro como sugestão, ou outro); o código sai para o número escolhido, que vira o WhatsApp da clínica e conta para o teste grátis; o do cadastro fica como o contato de quem criou a conta (`sql/157`) | vigente | — |
 | [DEC-311](#dec-311) | Reservio (incidente de 07/12/2026 na CLI-904): a leitura pela data de criação, a conferência reserva por reserva a cada rodada (a reserva não encontrada sai só na segunda vez), nenhum lembrete sem a conferência no Reservio (sem ela, não manda e a clínica vê a tarefa "conferir"), a pesquisa só para consulta conferida e a conferência geral de todas as clínicas no Merge (`sql/158`), com os números na Central | vigente | — |
 | [DEC-312](#dec-312) | Reservio (o incidente da CLI-904 continuou em 08/12/2026): a consulta nova entra também pela data da consulta (a lista de horários de hoje a 60 dias, e a reserva do horário que a RXSync não tem); a releitura geral não para numa reserva antiga sem horário e, no fim, o marco volta ao começo dela; a cancelada na RXSync e remarcada no Reservio volta no horário novo; a cancelada de outro lugar não impede a reserva nova; a contagem "Reservio hoje / RXSync hoje" de cada clínica, gravada e na Central (`sql/159`) | vigente | — |
 | [DEC-099](#dec-099) | Link de pagamento para a consulta marcada pela equipe, só quando ela pede | vigente | — |
@@ -7495,7 +7496,9 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
     texto desse caso;
   - Q-CP2-8: a Política precisa dizer que o IP fica 90 dias na `conta_codigos` e que o aceite guarda o IP e o
     navegador. Sugestão: entra no CP-3, junto com a Política do cadastro parado.
-- **Situação:** vigente (as ações novas só são chamadas quando o CP-3 sair).
+- **Situação:** vigente (as ações novas só são chamadas quando o CP-3 sair). O número do WhatsApp no mínimo (o da conta) e o teste
+  grátis contado só pelo número do criar a conta: substituída em parte pela [DEC-310](#dec-310) (o número que atende é
+  escolhido no "Conectar o WhatsApp" e conta para o teste).
 - **Código antigo:** —
 - **Origem:** o plano do cadastro progressivo aprovado pelo Jean em 05/12/2026 (DEC-265) e as respostas das Q-CP1
   (DEC-270), trazidos pelo orquestrador (o CP-2).
@@ -8254,6 +8257,55 @@ pergunta repetida; a retomada sai do 10**
 - **Código antigo:** —
 - **Origem:** o pedido do Jean de 07/12/2026, trazido pelo orquestrador.
 - **Mapa:** [`central.md`](mapa/central.md), [`sistema.md`](mapa/sistema.md), [`site.md`](mapa/site.md).
+
+### DEC-310
+**"Conectar o WhatsApp" pergunta qual número vai atender, antes do código**
+- **Data:** 08/12/2026.
+- **Contexto:** um caso real de 07/12/2026. Uma clínica criou a conta e, no primeiro acesso do painel, no "Conectar o
+  WhatsApp", o painel pediu o código de pareamento para o WhatsApp do cadastro, que era o celular pessoal da dona, não o
+  da clínica; ela precisou mandar e-mail. A causa, no código: o criar a conta pede um WhatsApp só (o `telefone`), o
+  mínimo (`rx_conta_minimo`, `sql/136`, DEC-280) copia esse número para o WhatsApp da clínica (`numero_whatsapp`), e o
+  workflow 23 pede à Evolution o código de números para o `numero_whatsapp`, sem perguntar. O QR não tinha o problema
+  (conecta o celular que lê), mas no celular da clínica o painel mostra o código de números (DEC-251). E a regra de um
+  teste por WhatsApp (DEC-280) só conferia o número do criar a conta: o número que de fato ia atender só passava a contar
+  depois do go-live, e nada o conferia antes.
+- **Decisão (pedido do Jean de 08/12/2026, trazido pelo orquestrador):**
+  - **a pergunta:** no "Conectar o WhatsApp" do primeiro acesso, antes do código, "Qual número vai atender os
+    pacientes?", com o WhatsApp do cadastro como sugestão e "Outro número" com o campo para digitar; a ação principal é
+    "Pedir o código". O código de números sai para o número escolhido, e o QR continua como alternativa ("Mostrar o
+    código QR"). Na tela do código, "Trocar o número" volta à pergunta;
+  - **o número escolhido vira o WhatsApp da clínica** (`numero_whatsapp`, com o 55): o painel manda o número ao 23 no
+    pedido do código (`qr`), e a `rx_conexao_numero` (`sql/157`) confere o número (o DDD e o número), só aceita o dono,
+    pela sessão, e só antes do go-live, e grava. No go-live, o 23 continua gravando o número que conectou de fato. O
+    WhatsApp do cadastro (`telefone`, o "Telefone do responsável" em Conta › Contato e responsável técnico) não muda:
+    fica como o contato de quem criou a conta;
+  - **o teste grátis conta pelo número que vai atender:** na conta em teste, o número escolhido que já está noutro
+    cadastro que testou, foi ao ar, teve os dados apagados ou passou do lead é recusado com a mesma frase do criar a conta
+    ("Não deu para começar um teste novo com este WhatsApp."), sem dizer de quem é, e a tela volta à pergunta. Gravado, o
+    número escolhido passa a contar para o criar a conta de outra pessoa (a `rx_conta_whatsapp_usado` já olha o
+    `numero_whatsapp`). O contratado do cadastro antigo, que não tem teste, escolhe sem essa regra;
+  - **o menor conserto possível:** a `rx_conta_minimo` não muda (os PRs abertos do CP-5 a refazem); o "Ler cadastros
+    (link)" do 23 chama a `rx_conexao_numero`, e o "Achar cliente" usa o número escolhido no código de números ou devolve
+    a recusa (com o `campo`, pelo "Responder erro").
+- **Por quê:** quem cria a conta nem sempre tem na mão o WhatsApp que atende; perguntar na hora do código, com a
+  sugestão, é o lugar natural (é ali que o número importa) e custa um toque a mais só para quem usa outro número.
+  Conferir o teste pelo número que atende fecha a brecha de testar de novo com outro celular pessoal.
+- **Descartado:** perguntar o número da clínica já no criar a conta (muda o contratar e a Política juntos, e o caso é
+  urgente); tirar a cópia do `telefone` na `rx_conta_minimo` (conflita com o CP-5, e a pergunta já resolve); uma coluna
+  nova no `cadastro` (o `telefone` já é o contato do responsável, e o `numero_whatsapp`, o número que atende).
+- **Questões abertas:** pela câmera (o QR), o celular que lê pode ser de outro número que não o escolhido; o go-live
+  grava o número que conectou, mas não confere de novo o teste grátis por ele. Sugestão: no go-live da conta em teste,
+  se o número que conectou já fez um teste, o go-live espera e o painel avisa (precisa do ok do Jean ao fluxo).
+- **Situação:** vigente. Substitui em parte a [DEC-280](#dec-280) (o número do WhatsApp no mínimo e o teste contado só
+  pelo criar a conta). O código: o `sql/157` (a `rx_conexao_numero`), o 23 (o "Porteiro", o "Ler cadastros (link)", o
+  "Achar cliente" e o "Responder erro") e o `painel/primeiro.js` do `rxsync`; os testes: o
+  `57_conectar_numero_sql157_teste.sql`, os cenários `23_conexao_numero_escolhido`, `23_conexao_numero_repetido` e
+  `23_conexao_numero_depois_golive`, e o `painel_whatsapp_numero.mjs` do `rxsync`.
+- **Código antigo:** —
+- **Origem:** o caso de 07/12/2026, trazido pelo orquestrador em 08/12/2026.
+- **Mapa:** [`clientes.md`](mapa/clientes.md), [`banco.md`](mapa/banco.md), [`painel-novo.md`](mapa/painel-novo.md),
+  [`funcionalidades.md`](mapa/funcionalidades.md); o desenho em
+  [`docs/front/cadastro-progressivo.md`](front/cadastro-progressivo.md).
 
 ### DEC-311
 **Reservio: a agenda conferida reserva por reserva, e nenhum lembrete sem a conferência**

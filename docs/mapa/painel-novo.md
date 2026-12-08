@@ -145,6 +145,7 @@ padrão de nomes da #265 (DEC-239).
 | O mínimo da conta nova, no primeiro acesso (o D3) | **Sobre a clínica** (botão "Continuar"; depois, os campos vivem em Assistente e em Agenda › Ajustes da agenda) | — | — | — | — | 29 `conta_minimo`, `sql/136`; DEC-285 |
 | Conectar o WhatsApp no primeiro acesso (o D4) | **Conectar o WhatsApp** (depois, Conta › WhatsApp da clínica) | — | "Conectar o WhatsApp" (o `conectar.html`, só do cadastro antigo) | — | — | 23 `qr` e `status`; o passo vem do `primeiro_acesso` do 29, `sql/138`; DEC-285 |
 | Copiar o código de 8 letras e números do D4 | **Copiar o código** | — | — | — | — | — (só na tela); DEC-285 |
+| A pergunta do D4, antes do código: o número que a assistente vai atender | **Qual número vai atender os pacientes?** (o WhatsApp do cadastro como sugestão, "Outro número" e o botão **Pedir o código**; na tela do código, **Trocar o número** volta à pergunta) | — | — | — | — | 23 `qr` com o `numero`, `rx_conexao_numero` (`sql/157`); DEC-310 |
 | Pedir outro código quando o WhatsApp não conectou | **Pedir um código novo** | — | — | — | — | 23 `qr`; DEC-285 |
 | Falar com uma pessoa da RXSync no D4 | **Preciso de ajuda** (abre um e-mail ao contato@rxsync.com.br) | — | — | — | — | — (Q-CP3-2); DEC-285 |
 
@@ -985,6 +986,7 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-243](../decisoes.md#dec-243) · O código do WhatsApp que não vem: a tela espera uns 45 segundos, avisa a RXSync e diz à clínica o que fazer
 - [DEC-283](../decisoes.md#dec-283) · Conta › Plano e pagamento › "Escolher o plano" (o D6 do cadastro progressivo): a conta em teste sem plano escolhe o plano e passa os dados de quem paga; a cobrança pelo 30, como no "pagar o teste"
 - [DEC-285](../decisoes.md#dec-285) · O primeiro acesso da conta nova (o D3 "Sobre a clínica" e o D4 "Conectar o WhatsApp", só o dono, sem o menu, pelo `primeiro_acesso` do termos_estado, `sql/138`), a entrada só com o código no e-mail e os nomes novos do dicionário
+- [DEC-310](../decisoes.md#dec-310) · O D4 pergunta antes do código "Qual número vai atender os pacientes?" (o do cadastro como sugestão, ou outro; "Pedir o código" e "Trocar o número"), e o código sai para o número escolhido
 
 ## 13. Depois dos testes do Jean de 31/10/2026 (#225)
 

@@ -33,7 +33,9 @@ flowchart LR
   D1 --> D2[D2 Código no e-mail]
   D1 -. número ou e-mail já com conta .-> D1J[Entrar na conta]
   D2 -->|conta criada, teste grátis| D3[D3 Sobre a clínica<br/>nome, o que atende,<br/>endereço e horários]
-  D3 --> D4[D4 Conectar o WhatsApp<br/>código de números no celular,<br/>QR no computador]
+  D3 --> D4N[D4 Conectar o WhatsApp<br/>Qual número vai atender os pacientes?<br/>o do cadastro ou outro]
+  D4N -->|Pedir o código| D4[o código para o número escolhido:<br/>de números no celular,<br/>QR no computador]
+  D4 -. Trocar o número .-> D4N
   D4 --> D4C[Conectando] --> D4OK[No ar] --> D5[D5 Hoje, dia 1<br/>o próximo passo]
   D4C -. não conectou .-> D4E[O motivo e<br/>Pedir um código novo]
   D5 -->|dias 1 a 5, um assunto por vez| D5L[O pedido em contexto<br/>em Precisa de você]
@@ -41,14 +43,17 @@ flowchart LR
 ```
 
 **Toques, no celular, do "Começar 7 dias grátis" à assistente no ar:** 3 telas com 1 ação principal cada (D1 "Criar a
-conta", D3 "Continuar", D4 "Copiar o código" ou o QR), mais o código do e-mail (D2, colado ou preenchido pelo teclado) e
+conta", D3 "Continuar", D4 "Copiar o código" ou o QR), mais o "Pedir o código" do D4 (a pergunta do número, DEC-310: 1
+toque com o número do cadastro; com outro número, 1 toque em "Outro número", o número digitado e o "Pedir o código"),
+mais o código do e-mail (D2, colado ou preenchido pelo teclado) e
 o que se faz no próprio WhatsApp. Hoje são 5 passos, o formulário do onboarding e o `conectar.html`. Do Hoje ao próximo
 passo em contexto, 1 toque; do Hoje ao pagar, 2 (a linha do estado leva a Conta › Assinatura e WhatsApp › Plano e pagamento, e de lá
 "Escolher o plano").
 
 **Uma ação principal por tela** (regra 1): D1 "Criar a conta"; D2 "Confirmar"; D3 "Continuar"; D4 "Copiar o código" (no
 celular) ou nenhuma (no computador, a ação é apontar a câmera); D4 não conectou: "Pedir um código novo"; D4 no ar: "Ir
-para o painel"; D5 a do próximo passo; D6 "Ir para o pagamento". O resto é link.
+para o painel"; D5 a do próximo passo; D6 "Ir para o pagamento". O resto é link. Desde a DEC-310, o D4 começa pela pergunta do número, com a
+ação principal "Pedir o código".
 
 ## 2. O encaixe
 
@@ -57,7 +62,7 @@ para o painel"; D5 a do próximo passo; D6 "Ir para o pagamento". O resto é lin
 | D1 Criar a conta | o `contratar.html` do site, que deixa de ter 5 passos (CP-3) | página de venda não; folha de uma coisa só, como a entrada do painel | o "Planos" do site leva ao contratar sem `?plano=`; o plano só aparece no D6 |
 | D2 Código no e-mail | a mesma página, segundo estado | o mesmo | — |
 | D3 Sobre a clínica | o painel, logo depois da conta (a sessão já aberta pelo código) | F (passos: Conta, Clínica, WhatsApp) | tela nova de primeiro acesso; depois de feita, os campos vivem onde já estão (Assistente e Agenda › Ajustes da agenda) |
-| D4 Conectar o WhatsApp | o painel, passo 3 do molde F | F | a mesma lógica de Conta › Assinatura e WhatsApp › WhatsApp da clínica (o código de números no celular, o QR no computador, DEC-251), no primeiro acesso; o `conectar.html` deixa de ser o caminho da clínica nova |
+| D4 Conectar o WhatsApp | o painel, passo 3 do molde F | F | a mesma lógica de Conta › Assinatura e WhatsApp › WhatsApp da clínica (o código de números no celular, o QR no computador, DEC-251), no primeiro acesso; o `conectar.html` deixa de ser o caminho da clínica nova. Desde a DEC-310, o D4 começa pela pergunta "Qual número vai atender os pacientes?" (o WhatsApp do cadastro como sugestão, ou "Outro número"), e o código sai para o número escolhido, que vira o WhatsApp da clínica; "Trocar o número" volta à pergunta |
 | D5 Hoje, dia 1 | Hoje (molde A) | A | os "Primeiros passos" ganham o próximo assunto em contexto; o pedido da assistente entra em "Precisa de você" (CP-5) |
 | D6 Pagar | Conta › Assinatura e WhatsApp › Plano e pagamento › "Escolher o plano" | F (uma página) | o plano, o CPF ou CNPJ, o CEP e o titular saem do contratar e vêm para cá (CP-4) |
 
@@ -116,7 +121,10 @@ que decide o desenho. As de fornecedor estão marcadas.
 
 - **O número do D1 é o da clínica**, não o pessoal (hoje o contratar pede o pessoal e diz que "não é o número que a
   assistente vai atender"). É o número que a assistente atende e o que a Maria usa na retomada; o celular pessoal do
-  dono entra depois, em contexto, nos contatos (Q-CP1-3).
+  dono entra depois, em contexto, nos contatos (Q-CP1-3). **Na prática (o caso de 07/12/2026, DEC-310),** quem cria a
+  conta pode dar o celular pessoal: por isso o D4 pergunta, antes do código, qual número vai atender, com o do D1 como
+  sugestão; o escolhido vira o WhatsApp da clínica e conta para o teste grátis, e o do D1 fica como o contato de quem
+  criou a conta.
 - **Um aceite só** no D1, que junta os Termos, o Acordo de Tratamento de Dados (Anexo II) e a Política; hoje são duas
   caixas, mais a de novidades (Q-CP1-4).
 - **O teste grátis começa no D4**, quando a assistente entra no ar, como hoje ("os 7 dias contam a partir do dia em que

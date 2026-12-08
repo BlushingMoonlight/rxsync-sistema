@@ -1,0 +1,44 @@
+{
+  "_sobre": "Workflow 23 (DEC-310, sql/157): a clínica já no ar manda um número no pedido do código. Esperado: a recusa (depois do go-live, o número que atende é o conectado; a troca é pelo \"Reconectar ou trocar o número\"), sem pedido à Evolution e sem mudar o WhatsApp da clínica. (antes: psql -f scripts/cenarios/23_conexao_dados.sql -c \"UPDATE cadastro SET numero_whatsapp = '5548999991234' WHERE cliente_id = 'CLI-CNX-VIVO'; INSERT INTO painel_usuarios (cliente_id, email, senha_hash) VALUES ('CLI-CNX-VIVO', 'viva@clinica.test', 'x'); INSERT INTO painel_sessoes (token_hash, usuario_id, cliente_id, expira_em) SELECT rx_central_sha(repeat('ab', 32)), id, cliente_id, now() + interval '8 hours' FROM painel_usuarios WHERE cliente_id = 'CLI-CNX-VIVO'\")",
+  "inicio": "Webhook",
+  "itens": [
+    {
+      "body": {
+        "acao": "qr",
+        "numeros": true,
+        "numero": "41922220202"
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-real-ip": "10.0.0.1",
+        "x-rxsync-painel": "abababababababababababababababababababababababababababababababab"
+      }
+    }
+  ],
+  "simular": {
+    "Estado (link)": [
+      {
+        "instance": {
+          "instanceName": "cli-cnx-vivo",
+          "state": "close"
+        }
+      }
+    ],
+    "Pegar QR": [
+      {
+        "pairingCode": "ABCD1234",
+        "count": 1
+      }
+    ]
+  },
+  "_depois_sql": "SELECT numero_whatsapp FROM cadastro WHERE cliente_id = 'CLI-CNX-VIVO'",
+  "_espera": [
+    "já está no ar",
+    "\"numero_whatsapp\":\"5548999991234\""
+  ],
+  "_nao_espera": [
+    "instance/connect",
+    "codigo_numeros",
+    "5541922220202"
+  ]
+}
