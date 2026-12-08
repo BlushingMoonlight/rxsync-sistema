@@ -405,7 +405,8 @@ for (const f of fs.existsSync('n8n') ? fs.readdirSync('n8n').filter(x => x.endsW
   // DEC-296: as ferramentas acionar_equipe e registrar_avaliacao chamam a "Ferramenta da IA" do próprio 10 (sem webhook e
   // sem senha), e as *_reservio chamam o 12; a clínica, a conversa e o telefone vêm do 10, nunca da IA.
   if (/^10 - /.test(w.name)) {
-    caminhoDeSubworkflow(w, f, 'Ferramenta da IA', ['Responder à IA', 'Responder avaliação'], [w.id]);
+    // O detalhe novo juntado ao pedido aberto (DEC-307) responde à IA pelo "Responder à IA (detalhe juntado)".
+    caminhoDeSubworkflow(w, f, 'Ferramenta da IA', ['Responder à IA', 'Responder à IA (detalhe juntado)', 'Responder avaliação'], [w.id]);
     // O "Qual ferramenta?" é um caminho fechado (DEC-296): o acionar_equipe e o registrar_avaliacao pelo nome, e o resto
     // para com erro, sem avisar a equipe nem gravar nota.
     const qf = w.nodes.find(n => n.name === 'Qual ferramenta?');

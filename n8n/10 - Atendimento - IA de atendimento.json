@@ -4823,7 +4823,7 @@
         "operation": "executeQuery",
         "query": "-- DEC-307 (sql/146): a conversa já tem um \"Precisam de você\" aberto em que a equipe foi avisada? O detalhe novo se junta\n-- ao mesmo chamado (\"Também: ...\"), e a equipe não recebe outro aviso nem outro item. A urgência num chamado que não era\n-- urgente avisa como antes; o ambiente de teste do painel nunca junta. Nunca dá erro.\nSELECT (r->>'juntou')::boolean AS juntou FROM rx_chamado_juntar($1::text, NULLIF($2::text, '')::bigint, $3::boolean, $4::text, $5::boolean) r;",
         "options": {
-          "queryReplacement": "={{ [ $json.cliente_id, String($json.conversa_id ?? ''), $json.urgente === true, $json.motivo || '', (($('Acionar equipe (webhook)').first().json.body || {}).teste === true || String(($('Acionar equipe (webhook)').first().json.body || {}).teste) === 'true') ] }}"
+          "queryReplacement": "={{ [ $json.cliente_id, String($json.conversa_id ?? ''), $json.urgente === true, $json.motivo || '', ($('Ferramenta da IA').first().json.teste === true || String($('Ferramenta da IA').first().json.teste) === 'true') ] }}"
         }
       },
       "id": "b7c1e2d4-3f5a-4c6b-9d07-1e2f3a4b5c61",
