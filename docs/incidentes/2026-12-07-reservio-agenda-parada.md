@@ -1,7 +1,9 @@
 # 07/12/2026 · A agenda do Reservio parada: lembretes de consultas que já não existiam (CLI-904)
 
 Para o Jean e para quem mexe no workflow 12: o que aconteceu na clínica CLI-904, por que aconteceu, o que mudou e como
-saber que não volta. Decisão: [DEC-311](../decisoes.md#dec-311). Sem dado de paciente: só contagens e códigos.
+saber que não volta. Decisões: [DEC-311](../decisoes.md#dec-311) (o que sai e o lembrete) e
+[DEC-312](../decisoes.md#dec-312) (o que entra, depois que o incidente continuou em 08/12). Sem dado de paciente: só
+contagens e códigos.
 
 ## O que a clínica viu
 
@@ -142,12 +144,79 @@ aparece se não funcionou) e quantas consultas foram conferidas.
    o código cru).
 2. `rxsync-sistema`: o `sql/158`, os workflows 11 e 12, os cenários, o mapa e este registro.
 
+## O incidente continuou (08/12/2026) e o que falhou no primeiro conserto
+
+**O que a clínica viu.** O `sql/158` e os workflows 11 e 12 entraram às 00h30 de 08/12, e a publicação deu certo. Às
+8h10 a CLI-904 disse que tinha **3 consultas no Reservio para o dia e a RXSync mostrava 1** ("Consultas de hoje": uma,
+"Do Reservio", às 8h30). A clínica desligou a assistente.
+
+**O que dá para ver daqui (só leitura, em 08/12).** O 12 está ativo e publicado, mas continua sem guardar execuções
+(nem a hora da última rodada nem erro calado aparecem), e não há acesso ao banco nem ao token do Reservio. Por isso
+**não dá para saber daqui se o aviso da conferência geral chegou à Central**, nem medir "Reservio x RXSync" antes do
+Merge deste conserto. Os números deste registro, por enquanto, são os da clínica: 3 no Reservio, 1 na RXSync.
+
+**O que falhou no primeiro conserto (a causa, no código).** A DEC-311 consertou o que **sai** (cancelada, remarcada,
+apagada) e o lembrete, mas deixou o que **entra** dependendo de uma leitura só, a da lista de reservas pela data de
+criação, e o próprio `sql/158` mandou essa leitura recomeçar do zero:
+
+1. **A releitura geral parada.** Enquanto a releitura de todas as reservas não termina, cada rodada só lê as páginas
+   antigas, de onde parou; a primeira página (as reservas novas) não é lida. E cada página com uma reserva antiga cujo
+   horário não existe mais segurava a releitura no mesmo lugar por 30 rodadas (1 hora), página após página. Numa agenda
+   com anos de reservas, a releitura levava horas: a reserva criada depois do Merge, e a de hoje criada há muito tempo,
+   esperavam. A consulta que entrou (8h30) é compatível com isso: estava nas primeiras páginas lidas.
+2. **A consulta cancelada na RXSync e remarcada no Reservio ficava cancelada para sempre.** A gravação mantinha cancelada
+   a consulta com a tarefa "Cancele no Reservio" mesmo com o Reservio dizendo "ativa, em outro horário"; a leitura pela
+   criação não lê essa reserva de novo, e a conferência só olha as confirmadas. Foi o caminho das consultas que a equipe
+   corrigiu durante o incidente.
+3. **A reserva criada no meio da releitura** nunca era lida: no fim, o marco ficava no começo da última rodada. E uma
+   consulta cancelada de outro lugar no mesmo horário e telefone impedia a reserva nova de entrar (ou a prendia, cancelada).
+4. **Nada contava.** Sem uma contagem "Reservio hoje / RXSync hoje", só a clínica via a diferença.
+
+**O teste que falhava.** Os cenários abaixo rodaram no código de antes (o de 00h30) e falharam; com o conserto, passam
+(912 cenários, nenhuma falha):
+
+| Cenário | No código de antes |
+|---|---|
+| `12_rsv_janela_releitura_presa_entra` | a releitura ficou na página 7 (`leitura_link` igual) e a consulta de hoje não entrou |
+| `12_rsv_janela_cancelada_remarcada_volta` | a consulta ficou `cancelado`, no horário velho, com a tarefa aberta |
+| `12_rsv_sync_cancelada_remarcada_volta` | a leitura trouxe o horário novo, mas a consulta ficou `cancelado` |
+| `12_rsv_sync_nova_com_cancelada_no_horario` | a reserva nova foi ligada à consulta cancelada e não entrou |
+
+**O conserto (DEC-312, `sql/159`, workflow 12).** De 10 em 10 minutos o 12 lê também a **lista de horários** do Reservio
+(de 60 dias à frente até o começo de hoje, do mais longe para o mais perto) e casa cada horário com uma consulta; o que
+não casa tem a reserva buscada pelo horário e trazida. A releitura geral não para mais numa reserva sem horário, e o
+marco volta ao começo dela. A cancelada aqui e remarcada lá volta no horário novo, com a tarefa encerrada. A cancelada de
+outro lugar não impede a nova. O fluxo está no mapa, [atendimento.md, seção 12](../mapa/atendimento.md#12-integração-de-agenda-reservio).
+A documentação do Reservio não tem filtro por data na lista de horários nem na de reservas; por isso a leitura vai pela
+ordem (conferida: fora de ordem, ela para e avisa) e só aceita a reserva cujo horário é o pedido.
+
+**Como medir agora (sem dado de paciente).** Na primeira rodada depois do Merge (em até 2 minutos; a lista longa pode
+levar algumas rodadas), o 12 grava em `integracoes_agenda.janela_contagem` e manda à Central › Avisos:
+"🔁 Integração (CLI-904): a agenda de hoje está igual ao (ou diferente do) Reservio … Reservio hoje: N / RXSync hoje: M",
+com o detalhe do que não bate. A contagem é refeita de 10 em 10 minutos; o aviso sai de novo quando fica diferente (no
+máximo a cada 6 horas) e quando volta a ficar igual. Pelo banco: `SELECT cliente_id, janela_contagem FROM
+integracoes_agenda WHERE plataforma = 'reservio';`.
+
+**Os números: a medir depois do Merge.** O aviso da CLI-904 é o número deste incidente; ele entra aqui, num PR de
+fechamento. Se o aviso trouxer um erro da leitura pela data, o Reservio de verdade não respeita a ordem da lista: o
+conserto volta para cá antes de qualquer recado. Se trouxer "filtro ignorado" (a busca pelo horário devolveu só
+reservas de outros horários), o filtro da reserva pelo horário não funciona lá: a contagem fica diferente e o recado
+também espera. Os horários cuja busca voltou vazia (bloqueio, pausa) aparecem à parte, como "ocupados sem paciente",
+não contam, e a contagem pede "confira com a clínica" em vez de "igual".
+
 ## Recado para a clínica
 
-Só depois do aviso da conferência geral da CLI-904 na Central › Avisos. As frases "também conferimos a agenda
-inteira de novo" e "pode religar os lembretes" só valem depois desse aviso; se ele disser que a conferência não terminou
-(o Reservio fora, ou a leitura pelo código sem funcionar), o recado espera, e os lembretes da clínica continuam
-desligados.
+Só depois do aviso da contagem da CLI-904 na Central › Avisos dizendo **"igual"** ("Reservio hoje: N / RXSync hoje:
+N"), ou dizendo "confira com a clínica" e a clínica confirmando que os horários "ocupados sem paciente" são bloqueios ou
+pausas. "Diferente" (com "filtro ignorado" ou não) ou um erro: nada de "pode religar"; a assistente e os lembretes da
+clínica continuam
+desligados. O texto, sem termo técnico, para quando a contagem estiver igual:
+
+> Olá, Dra., encontramos o motivo: quando a agenda do Reservio era relida por inteiro, as consultas marcadas depois
+> (e algumas que a equipe tinha remarcado) ficavam esperando a leitura terminar. Agora a RXSync confere também, dia a
+> dia, todos os horários do Reservio dos próximos 60 dias, e a agenda de hoje já está igual nos dois. Pode religar a
+> assistente e os lembretes. Se alguma consulta do Reservio não aparecer na RXSync em até 10 minutos, nos avise que
+> olhamos na hora.
 
 > Encontramos o problema: quando a equipe cancelava ou remarcava no Reservio, a RXSync nem sempre ficava
 > sabendo, e as consultas novas de lá podiam não aparecer. Por isso saíram lembretes de consultas que já não existiam. Já

@@ -1,0 +1,180 @@
+{
+ "_sobre": "Workflow 12, rodada (DEC-312): a consulta 9901 foi cancelada na RXSync (a tarefa \"Cancele no Reservio\" aberta), mas a equipe remarcou a reserva no Reservio para hoje, 16h. Antes, a consulta ficava cancelada para sempre: a leitura pela criação não lê a reserva de novo e a conferência só olha as confirmadas. Agora a leitura pela data acha o horário de hoje, busca a reserva, e a consulta volta, confirmada no horário novo; a tarefa sai da lista e a volta conta como \"mudou\" (antes: psql -f scripts/cenarios/12_reservio_dados.sql -c \"UPDATE agendamentos SET status = 'cancelado', externo_aviso = 'cancel_avisado' WHERE id = 9901\" -c \"INSERT INTO integracao_pendencias (cliente_id, plataforma, tipo, agendamento_id, externo_id, inicio, fim, quem, avisado_em) SELECT cliente_id, 'reservio', 'cancelar', id, externo_id, inicio, fim, 'equipe', now() FROM agendamentos WHERE id = 9901\")",
+ "inicio": "A cada 2 minutos",
+ "itens": [
+  {}
+ ],
+ "seguir": true,
+ "http": {
+  "GET /v2/businesses/b1/bookings?sort=-createdAt&include=event,client": {
+   "statusCode": 200,
+   "body": {
+    "data": [],
+    "included": [],
+    "links": {
+     "next": null
+    }
+   }
+  },
+  "GET /v2/businesses/b1/events?sort=-start": {
+   "statusCode": 200,
+   "body": {
+    "data": [
+     {
+      "type": "event",
+      "id": "ev-longe",
+      "attributes": {
+       "start": "@DIA+90@T09:00:00-03:00",
+       "end": "@DIA+90@T09:40:00-03:00",
+       "eventType": "appointment"
+      },
+      "relationships": {
+       "resource": {
+        "data": {
+         "type": "resource",
+         "id": "r1"
+        }
+       },
+       "service": {
+        "data": {
+         "type": "service",
+         "id": "s40"
+        }
+       }
+      }
+     },
+     {
+      "type": "event",
+      "id": "ev-bk-old",
+      "attributes": {
+       "start": "@DIA+0@T16:00:00-03:00",
+       "end": "@DIA+0@T16:40:00-03:00",
+       "eventType": "appointment"
+      },
+      "relationships": {
+       "resource": {
+        "data": {
+         "type": "resource",
+         "id": "r1"
+        }
+       },
+       "service": {
+        "data": {
+         "type": "service",
+         "id": "s40"
+        }
+       }
+      }
+     },
+     {
+      "type": "event",
+      "id": "ev-ontem",
+      "attributes": {
+       "start": "@DIA-1@T17:00:00-03:00",
+       "end": "@DIA-1@T17:40:00-03:00",
+       "eventType": "appointment"
+      },
+      "relationships": {
+       "resource": {
+        "data": {
+         "type": "resource",
+         "id": "r1"
+        }
+       },
+       "service": {
+        "data": {
+         "type": "service",
+         "id": "s40"
+        }
+       }
+      }
+     }
+    ],
+    "included": [],
+    "links": {
+     "next": null
+    }
+   }
+  },
+  "GET /v2/businesses/b1/bookings?filter[booking.event.id]=ev-bk-old&include=event,client": {
+   "statusCode": 200,
+   "body": {
+    "data": [
+     {
+      "id": "bk-old",
+      "type": "booking",
+      "attributes": {
+       "state": "confirmed",
+       "createdAt": "@DIA-3@T14:00:00Z",
+       "updatedAt": null,
+       "note": ""
+      },
+      "relationships": {
+       "event": {
+        "data": {
+         "type": "event",
+         "id": "ev-bk-old"
+        }
+       },
+       "client": {
+        "data": {
+         "type": "client",
+         "id": "cl-old"
+        }
+       }
+      }
+     }
+    ],
+    "included": [
+     {
+      "type": "event",
+      "id": "ev-bk-old",
+      "attributes": {
+       "start": "@DIA+0@T16:00:00-03:00",
+       "end": "@DIA+0@T16:40:00-03:00",
+       "eventType": "appointment"
+      },
+      "relationships": {
+       "resource": {
+        "data": {
+         "type": "resource",
+         "id": "r1"
+        }
+       },
+       "service": {
+        "data": {
+         "type": "service",
+         "id": "s40"
+        }
+       }
+      }
+     },
+     {
+      "type": "client",
+      "id": "cl-old",
+      "attributes": {
+       "name": "Paciente Antiga",
+       "phone": "+55 48 98888-7777"
+      }
+     }
+    ],
+    "links": {
+     "next": null
+    }
+   }
+  }
+ },
+ "_depois_sql": "SELECT (SELECT json_agg(json_build_object('eid', externo_id, 'st', status, 'hora', to_char(inicio AT TIME ZONE 'America/Sao_Paulo', 'DD HH24:MI'), 'aviso', externo_aviso) ORDER BY externo_id) FROM agendamentos WHERE cliente_id = 'rsv-cli' AND externo_id IS NOT NULL) AS consultas, (SELECT json_build_object('link', leitura_link, 'completa', leitura_completa, 'cont', janela_contagem, 'jlink', janela_link, 'aviso', janela_aviso_em IS NOT NULL, 'ign', janela_ignorar ? 'ev-hoje', 'jem', to_char(janela_em AT TIME ZONE 'America/Sao_Paulo', 'DD HH24:MI')) FROM integracoes_agenda WHERE cliente_id = 'rsv-cli') AS integ, (SELECT json_agg(json_build_object('tipo', tipo, 'resolvida', resolvido_em IS NOT NULL, 'por', resolvido_por)) FROM integracao_pendencias WHERE cliente_id = 'rsv-cli') AS pend, (SELECT string_agg(tipo || '/' || origem, ',' ORDER BY id) FROM integracao_correcoes WHERE cliente_id = 'rsv-cli') AS corr",
+ "_espera": [
+  "\"eid\":\"bk-old\",\"st\":\"confirmado\",\"hora\":\"",
+  " 16:00\",\"aviso\":null",
+  "\"tipo\":\"cancelar\",\"resolvida\":true,\"por\":\"reservio\"",
+  "\"corr\":\"mudou/leitura\"",
+  "\"reservio_hoje\":1",
+  "\"rxsync_hoje\":1"
+ ],
+ "_ambiente": {
+  "SIMULAR_AGORA": "@DIA+0@T12:00:00-03:00"
+ },
+ "mostrar_corpo_http": true
+}

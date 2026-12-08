@@ -21,7 +21,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-295**; a DEC-288 é do PR que tira o Chatwoot do site, e a DEC-310 e a DEC-311 foram reservadas para os consertos urgentes do número do WhatsApp e do Reservio),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-295**; a DEC-288 é do PR que tira o Chatwoot do site, e a DEC-310 a DEC-312 foram reservadas para os consertos urgentes do número do WhatsApp e do Reservio),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -331,6 +331,7 @@ correspondente.
 | [DEC-293](#dec-293) | O chat do site só cai com a fila parada de verdade (entre os `chat.iniciado` pendentes das últimas 2 horas, 2 ou mais há mais de 10 minutos ou 1 há mais de 30, `sql/145`) e a queda avisa em Alertas uma vez por hora, pelo 44, sem dado pessoal | vigente | — |
 | [DEC-294](#dec-294) | O aviso do chat do site fora do ar (DEC-293) com o tipo próprio `chat_fora` em Central › Avisos, pelo 02 | vigente | — |
 | [DEC-311](#dec-311) | Reservio (incidente de 07/12/2026 na CLI-904): a leitura pela data de criação, a conferência reserva por reserva a cada rodada (a reserva não encontrada sai só na segunda vez), nenhum lembrete sem a conferência no Reservio (sem ela, não manda e a clínica vê a tarefa "conferir"), a pesquisa só para consulta conferida e a conferência geral de todas as clínicas no Merge (`sql/158`), com os números na Central | vigente | — |
+| [DEC-312](#dec-312) | Reservio (o incidente da CLI-904 continuou em 08/12/2026): a consulta nova entra também pela data da consulta (a lista de horários de hoje a 60 dias, e a reserva do horário que a RXSync não tem); a releitura geral não para numa reserva antiga sem horário e, no fim, o marco volta ao começo dela; a cancelada na RXSync e remarcada no Reservio volta no horário novo; a cancelada de outro lugar não impede a reserva nova; a contagem "Reservio hoje / RXSync hoje" de cada clínica, gravada e na Central (`sql/159`) | vigente | — |
 | [DEC-099](#dec-099) | Link de pagamento para a consulta marcada pela equipe, só quando ela pede | vigente | — |
 
 ## Códigos antigos
@@ -8311,4 +8312,80 @@ pergunta repetida; a retomada sai do 10**
 - **Código antigo:** —
 - **Origem:** o incidente de 07/12/2026 na CLI-904, trazido pelo orquestrador.
 - **Mapa:** [`atendimento.md`](mapa/atendimento.md) (seções 11 e 12), [`banco.md`](mapa/banco.md),
+  [`funcionalidades.md`](mapa/funcionalidades.md); o registro em [`incidentes/`](incidentes/LEIA-ME.md).
+- **Completada por:** [DEC-312](#dec-312) (o que entra: a leitura pela data da consulta e a contagem do dia).
+
+### DEC-312
+**Reservio: a consulta nova entra pela data da consulta, e a RXSync conta "Reservio hoje / RXSync hoje"**
+- **Data:** 08/12/2026.
+- **Contexto:** o incidente da CLI-904 continuou depois do Merge da DEC-311 (00h30 de 08/12): às 8h10 a clínica tinha 3
+  consultas no Reservio para o dia e a RXSync mostrava só uma ([registro](incidentes/2026-12-07-reservio-agenda-parada.md)).
+  A DEC-311 consertou o que sai (cancelada, remarcada, apagada) e o lembrete, mas o que entra ainda dependia só da lista
+  de reservas pela data de criação, e o `sql/158` tinha mandado toda clínica reler essa lista do começo. Lido no código
+  (o 12 não guarda execuções e não há acesso ao banco daqui), três caminhos deixavam a consulta de fora:
+  1. **a releitura geral parada**: enquanto ela não termina, a rodada só lê as páginas antigas (do link onde parou), nunca
+     a primeira; e cada página com uma reserva antiga cujo horário não existe mais segurava a releitura no lugar por 30
+     rodadas (1 hora). Numa agenda com anos de reservas, a releitura levava horas, e a reserva criada depois do Merge,
+     ou a de hoje criada há muito tempo, esperava;
+  2. **a cancelada na RXSync e remarcada no Reservio**: a regra da gravação mantinha cancelada a consulta com a tarefa
+     "Cancele no Reservio" mesmo quando o Reservio a tinha ativa em outro horário; a leitura pela criação não lê a reserva
+     de novo e a conferência só olha as confirmadas: ficava cancelada para sempre;
+  3. **a reserva criada no meio da releitura** (mais nova que a página em que ela começou): no fim, o marco ficava no
+     começo da última rodada, e ela nunca era lida. E a consulta cancelada de outro lugar (painel, importação), no mesmo
+     horário e telefone, impedia a reserva nova de entrar (ou prendia a reserva nela, cancelada).
+  Não havia como medir de fora: nenhuma contagem "Reservio x RXSync" existia.
+- **Decisão:**
+  - **a leitura pela data da consulta**: de 10 em 10 minutos, o 12 lê a lista de horários (eventos) do Reservio do mais
+    longe para o mais perto (`sort=-start`, a ordem genérica da documentação) de 60 dias à frente até o começo de hoje,
+    no fuso da clínica, 10 páginas por rodada (a lista longa continua na rodada seguinte, `janela_link`). Cada horário é
+    casado com uma consulta ligada a uma reserva (mesmo início, mesmo profissional). O que não casa tem as reservas
+    buscadas pelo horário (`filter[booking.event.id]`, o filtro da documentação; se não trouxer, `filter[event.id]`), até
+    10 por rodada (a primeira falha do Reservio, 429 ou erro do servidor, para as buscas da rodada), e só vale a reserva
+    cujo horário é o pedido (filtro ignorado não traz nada errado). A reserva achada
+    vai para a mesma gravação da leitura pela criação. Horário com reserva cancelada ou sem reserva não é buscado de novo
+    por 6 horas (`janela_ignorar`). A cancelada na RXSync no mesmo horário (a tarefa "Cancele no Reservio") não é
+    buscada;
+  - a ordem é conferida: se a lista não vier do mais longe para o mais perto (também entre as rodadas), a leitura pela
+    data para, grava o erro e avisa a Central uma vez só (quando o erro aparece); a próxima tentativa é 1 hora depois. O
+    mesmo vale para o 429 e para mais de 100 páginas sem chegar a hoje (a lista não tem filtro por data na documentação,
+    e uma série que se repete muito à frente custa páginas: os horários depois dos 60 dias são pulados). A leitura pela
+    criação e a conferência seguem;
+  - **a contagem do dia**: no fim de cada leitura pela data, `integracoes_agenda.janela_contagem` guarda, só com
+    números, "Reservio hoje" (os horários de hoje com reserva ativa, ou ainda sem a reserva lida) e "RXSync hoje" (as
+    consultas confirmadas ligadas a uma reserva, depois da rodada), com o detalhe (casadas, trazidas, canceladas lá,
+    canceladas aqui e ativas lá, adiadas, fora da integração, só na RXSync). O horário cuja busca voltou vazia (nenhuma
+    reserva: bloqueio, pausa, folga) não é consulta: aparece à parte ("ocupados sem paciente") e não conta, mas a
+    contagem não diz "igual" enquanto ele existir: diz "confira com a clínica". O horário cuja busca trouxe só reservas de
+    outros horários ("filtro ignorado") conta em "Reservio hoje": a contagem fica diferente. Vai à Central › Avisos
+    na primeira vez, quando fica diferente (no máximo a cada 6 horas) e quando volta a ficar igual (a contagem anterior
+    com erro conta como diferente: a primeira leitura boa depois de um erro avisa na hora);
+  - **a releitura geral não para** numa reserva sem horário (o marco parado de 30 rodadas vale só para a leitura pela
+    criação) e, no fim, o marco volta ao começo dela (`leitura_inicio_em`);
+  - **a cancelada na RXSync volta** quando o Reservio a tem ativa em outro horário (a equipe remarcou lá em vez de
+    cancelar): confirmada no horário novo, com a tarefa "Cancele no Reservio" encerrada e a correção contada como
+    "mudou". No mesmo horário, continua cancelada (a tarefa espera a equipe); cancelada na própria rodada, também. Sem o
+    horário do Reservio guardado (consulta ligada pela `rx_agenda_ligar_reserva` ou de antes do `sql/078`), vale o
+    início da consulta: a releitura não traz de volta a consulta que o paciente cancelou;
+  - a consulta cancelada de outro lugar não impede a reserva nova nem a prende (`rx_agenda_ligar_reserva` e a gravação
+    só olham consulta confirmada, `sql/159`);
+  - no Merge, o `sql/159` faz a releitura que estiver no meio contar do `sql/158` e volta 1 dia o marco das leituras
+    completas; a primeira leitura pela data roda na primeira rodada.
+- **Por quê:** "a consulta nova aparece" não pode depender de uma única leitura cujo marco pode passar por cima de uma
+  reserva. A lista de horários vê a agenda do jeito que a clínica vê (o dia), e a contagem diz, sem dado de paciente, se
+  as duas agendas batem.
+- **Descartado:** um filtro por data na lista de horários ou de reservas (`filter[from]`/`filter[to]` só têm página nas
+  rotas de disponibilidade; mandado a uma rota que não o aceita, o Reservio poderia ignorar e a leitura concluiria
+  errado); reler a lista de reservas inteira a cada rodada (não diz o dia e gasta chamadas); pôr a consulta na agenda só
+  pelo horário, sem a reserva (sem o paciente e sem o código, a conferência a cancelaria); cancelar a consulta "só na
+  RXSync" pela contagem (quem tira é a conferência de cada reserva, DEC-311); a contagem a cada rodada de 2 minutos (as
+  chamadas dobrariam sem ganho).
+- **Questões abertas:** nenhuma. A primeira contagem da CLI-904, na Central depois do Merge, diz se a ordem da lista de
+  horários e o filtro pelo horário funcionam no Reservio de verdade (o erro e o "filtro ignorado" aparecem no aviso).
+- **Situação:** vigente. O código: o `sql/159` e o workflow 12; os testes: os cenários `12_rsv_janela_*`,
+  `12_rsv_sync_cancelada_remarcada_volta`, `12_rsv_sync_cancelada_sem_horario_guardado_fica` e
+  `12_rsv_sync_nova_com_cancelada_no_horario`, que falhavam no código de antes
+  (o registro do incidente mostra a saída). Só o `rxsync-sistema` (o painel não muda).
+- **Código antigo:** —
+- **Origem:** o incidente da CLI-904, que continuou em 08/12/2026, trazido pelo orquestrador.
+- **Mapa:** [`atendimento.md`](mapa/atendimento.md) (seção 12), [`banco.md`](mapa/banco.md),
   [`funcionalidades.md`](mapa/funcionalidades.md); o registro em [`incidentes/`](incidentes/LEIA-ME.md).
