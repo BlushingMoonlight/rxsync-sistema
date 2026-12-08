@@ -8419,7 +8419,7 @@ pergunta repetida; a retomada sai do 10**
   parte do Financeiro, `tela_dinheiro`).
 - **Questões abertas:** nenhuma.
 - **Situação:** vigente. Substitui a [DEC-287](#dec-287) no "o código espera o ok do Jean" (o desenho dela está aprovado).
-  O código da parte 1: o `sql/147` e o 04; o teste `53_indicacao_sql147_teste.sql`.
+  O código da parte 1: o `sql/147` e o 04; o teste `58_indicacao_sql147_teste.sql`.
 - **Código antigo:** —
 - **Origem:** a decisão do Jean de 07/12/2026, trazida pelo orquestrador.
 - **Mapa:** [`banco.md`](mapa/banco.md), [`central.md`](mapa/central.md), [`financeiro.md`](mapa/financeiro.md),

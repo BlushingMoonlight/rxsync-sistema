@@ -5,7 +5,7 @@
 -- nem a cancelada), com 6 sinais sem 0, O, 1 e I, e não muda; o que bate entre duas clínicas; o índice único da fila;
 -- a Central: a lista com as contagens e os filtros, a indicação com a linha do tempo, o "Vale" e o "Não vale" (só
 -- para conferir, com o motivo), o desfazer até o pagamento, o Hoje, o Financeiro e a ficha; o sql/147 roda de novo.
--- Uso: psql -v ON_ERROR_STOP=1 -d <banco de teste> -f scripts/cenarios/53_indicacao_sql147_teste.sql
+-- Uso: psql -v ON_ERROR_STOP=1 -d <banco de teste> -f scripts/cenarios/58_indicacao_sql147_teste.sql
 BEGIN;
 SET client_min_messages = warning;
 CREATE FUNCTION pg_temp.ok(p boolean, p_msg text) RETURNS void LANGUAGE plpgsql AS $$
