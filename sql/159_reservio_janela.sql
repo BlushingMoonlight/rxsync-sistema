@@ -12,7 +12,7 @@ SET LOCAL statement_timeout = '60s';
 --      mais perto, de 60 dias à frente até hoje, de 10 em 10 minutos): janela_em, janela_link, janela_parcial,
 --      janela_ignorar, janela_contagem e janela_aviso_em. O horário que a RXSync não tem tem a reserva buscada e trazida;
 --      a contagem do dia fica gravada a cada leitura e vai à Central › Avisos na primeira vez, quando fica diferente
---      (no máximo a cada 6 horas) e quando volta a ficar igual;
+--      (no máximo a cada 6 horas) e quando volta a ficar igual (também depois de um erro);
 --   2) integracoes_agenda.leitura_inicio_em: o começo da releitura de todas as reservas. Quando ela termina, o marco da
 --      leitura pela criação volta a esse começo (antes ficava no começo da última rodada, e a reserva criada no meio da
 --      releitura nunca era lida);
@@ -34,7 +34,7 @@ COMMENT ON COLUMN integracoes_agenda.janela_em IS 'Quando começou a última lei
 COMMENT ON COLUMN integracoes_agenda.janela_link IS 'A próxima página da leitura pela data que ainda não terminou (a lista longa é lida em várias rodadas, 10 páginas por rodada). Vazio = terminou.';
 COMMENT ON COLUMN integracoes_agenda.janela_parcial IS 'Os números de hoje da leitura pela data que ainda não terminou (só contagens e os números das consultas já casadas); vira janela_contagem no fim.';
 COMMENT ON COLUMN integracoes_agenda.janela_ignorar IS 'Os códigos dos horários do Reservio cuja reserva estava cancelada ou não foi achada, e até quando (6 horas) a leitura pela data não busca de novo. Só códigos.';
-COMMENT ON COLUMN integracoes_agenda.janela_contagem IS 'A última contagem do dia (DEC-312): {em, hoje, reservio_hoje, rxsync_hoje, igual, casadas, trazidas, canceladas_la, cancelar_la, sem_reserva, adiadas, fora, sobrando, paginas} ou {em, erro}. Só números. Lida pelo orquestrador e pelo aviso da Central.';
+COMMENT ON COLUMN integracoes_agenda.janela_contagem IS 'A última contagem do dia (DEC-312): {em, hoje, reservio_hoje, rxsync_hoje, igual, estado (igual | confira | diferente), casadas, trazidas, canceladas_la, cancelar_la, sem_reserva, filtro_ignorado, adiadas, fora, sobrando, paginas} ou {em, erro}. Só números. Lida pelo orquestrador e pelo aviso da Central.';
 COMMENT ON COLUMN integracoes_agenda.janela_aviso_em IS 'Quando a contagem foi à Central › Avisos pela última vez (na primeira vez, quando fica diferente, no máximo a cada 6 horas, e quando volta a ficar igual; o erro, no máximo uma vez por dia).';
 
 -- ============================================================ 2) o começo da releitura

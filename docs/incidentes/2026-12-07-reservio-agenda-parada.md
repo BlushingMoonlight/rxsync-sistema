@@ -173,7 +173,7 @@ criação, e o próprio `sql/158` mandou essa leitura recomeçar do zero:
 4. **Nada contava.** Sem uma contagem "Reservio hoje / RXSync hoje", só a clínica via a diferença.
 
 **O teste que falhava.** Os cenários abaixo rodaram no código de antes (o de 00h30) e falharam; com o conserto, passam
-(910 cenários, nenhuma falha):
+(912 cenários, nenhuma falha):
 
 | Cenário | No código de antes |
 |---|---|
@@ -199,15 +199,17 @@ integracoes_agenda WHERE plataforma = 'reservio';`.
 
 **Os números: a medir depois do Merge.** O aviso da CLI-904 é o número deste incidente; ele entra aqui, num PR de
 fechamento. Se o aviso trouxer um erro da leitura pela data, o Reservio de verdade não respeita a ordem da lista: o
-conserto volta para cá antes de qualquer recado. Os horários sem nenhuma reserva (bloqueio, pausa) aparecem à parte,
-como "ocupados sem paciente", e não contam; se um horário em que a clínica tem consulta cair nessa linha, o filtro da
-reserva pelo horário não funcionou lá, e o recado também espera.
+conserto volta para cá antes de qualquer recado. Se trouxer "filtro ignorado" (a busca pelo horário devolveu só
+reservas de outros horários), o filtro da reserva pelo horário não funciona lá: a contagem fica diferente e o recado
+também espera. Os horários cuja busca voltou vazia (bloqueio, pausa) aparecem à parte, como "ocupados sem paciente",
+não contam, e a contagem pede "confira com a clínica" em vez de "igual".
 
 ## Recado para a clínica
 
-Só depois do aviso da contagem da CLI-904 na Central › Avisos dizendo **"igual"** ("Reservio hoje: N / RXSync hoje: N",
-e, se houver "ocupados sem paciente", conferido com a clínica que são bloqueios ou pausas). Antes disso, nada de "pode
-religar": a assistente e os lembretes da clínica continuam
+Só depois do aviso da contagem da CLI-904 na Central › Avisos dizendo **"igual"** ("Reservio hoje: N / RXSync hoje:
+N"), ou dizendo "confira com a clínica" e a clínica confirmando que os horários "ocupados sem paciente" são bloqueios ou
+pausas. "Diferente" (com "filtro ignorado" ou não) ou um erro: nada de "pode religar"; a assistente e os lembretes da
+clínica continuam
 desligados. O texto, sem termo técnico, para quando a contagem estiver igual:
 
 > Olá, Dra., encontramos o motivo: quando a agenda do Reservio era relida por inteiro, as consultas marcadas depois

@@ -220,7 +220,9 @@ flowchart TD
   a reserva nova de entrar (`rx_agenda_ligar_reserva` e a gravação só olham a confirmada, `sql/159`).
 - **A contagem do dia (DEC-312, `janela_contagem`):** "Reservio hoje" são os horários de hoje com reserva ativa (ou
   ainda sem a reserva lida); "RXSync hoje", as consultas confirmadas ligadas a uma reserva, depois da rodada. O horário
-  sem nenhuma reserva (bloqueio, pausa) não conta e aparece à parte. O detalhe mostra o que não bate: trazidas agora,
+  cuja busca voltou vazia (bloqueio, pausa) não conta e aparece à parte, e a contagem diz "confira com a clínica" em vez
+  de "igual" (`estado`: igual, confira ou diferente); o cuja busca trouxe só reservas de outros horários ("filtro
+  ignorado") conta, e a contagem fica diferente. Depois de um erro, a primeira contagem boa avisa na hora. O detalhe mostra o que não bate: trazidas agora,
   canceladas aqui e ativas lá, adiadas (mais de 10 por rodada, ou depois de uma falha do Reservio), fora da integração e
   só na RXSync (quem tira essa é a conferência, não a contagem).
 - **O erro da leitura pela data** (fora de ordem, 429, mais de 100 páginas sem chegar a hoje) avisa a Central uma vez,
