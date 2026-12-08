@@ -232,7 +232,10 @@ flowchart TD
   voltar depois de 6 horas, enquanto a reserva estiver ativa. **A cancelada sem a reserva ligada** (de antes de
   conectar, da planilha, a que não entrou no Reservio): a reserva do mesmo início e telefone criada antes do
   cancelamento fica ligada a ela (`ligc`, na gravação), que continua cancelada, e a tarefa abre na rodada seguinte
-  (lista "cancelar"); nenhuma consulta nova confirmada nasce dela. A reserva criada depois do cancelamento é uma
+  (lista "cancelar"); nenhuma consulta nova confirmada nasce dela, nem de uma segunda reserva no mesmo início e
+  telefone. Na contagem do dia, a reserva ativa no início de uma cancelada na RXSync (`janela_canceladas`) conta como
+  "a equipe cancela lá". Risco aceito: a cancelada sem `alterado_em` (linhas antigas) segura também a reserva nova de
+  verdade, que vira a tarefa. A reserva criada depois do cancelamento é uma
   consulta nova e entra (DEC-312; `rx_agenda_ligar_reserva` só liga a confirmada, `sql/159`).
 - **A contagem do dia (DEC-312, `janela_contagem`):** "Reservio hoje" são os horários de hoje com reserva ativa (ou
   ainda sem a reserva lida); "RXSync hoje", as consultas confirmadas de hoje: as ligadas a uma reserva, depois da

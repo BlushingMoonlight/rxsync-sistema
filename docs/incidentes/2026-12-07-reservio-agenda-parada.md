@@ -271,6 +271,11 @@ escrito na DEC-313 e no mapa). O item 4 (as consultas que o erro antigo já volt
 ponta a ponta) estão no critério abaixo. A reserva criada **depois** do cancelamento é uma consulta nova e entra
 (`12_rsv_sync_nova_com_cancelada_no_horario`, da DEC-312, continua passando).
 
+Uma terceira leitura do revisor, só das correções, liberou o PR e achou um caso de borda que já existia antes: duas
+reservas ativas no mesmo início e telefone de uma consulta cancelada na RXSync deixavam a segunda entrar como consulta
+nova confirmada (`12_rsv_b1_duas_reservas_nao_volta`, que falhava e passa). Foi corrigido, junto com a contagem do dia
+(a reserva no início de uma cancelada aqui não conta como trazida) e o 4xx da página calculada depois de pular uma.
+
 ## Recado para a clínica
 
 **O critério de religar** (todos os itens, não só o aviso "igual"):

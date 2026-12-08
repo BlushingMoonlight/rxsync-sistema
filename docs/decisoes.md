@@ -8491,8 +8491,12 @@ pergunta repetida; a retomada sai do 10**
     Vale também para a **cancelada sem a reserva ligada** (de antes de conectar, da planilha, a que não entrou no
     Reservio): a reserva do mesmo início e telefone, criada **antes** do cancelamento, fica ligada à consulta, que
     continua cancelada, e a tarefa "Cancele no Reservio" abre na rodada seguinte; nenhuma consulta nova confirmada nasce
-    dela. A reserva criada **depois** do cancelamento é uma consulta nova e entra (isso fica da DEC-312; a frase "a
-    cancelada de outro lugar não impede a reserva nova" passa a valer só para ela);
+    dela, nem de uma segunda reserva no mesmo início e telefone (a cancelada já ligada também a segura). A reserva
+    criada **depois** do cancelamento é uma consulta nova e entra (isso fica da DEC-312; a frase "a cancelada de outro
+    lugar não impede a reserva nova" passa a valer só para ela). Risco aceito: a cancelada sem a hora do cancelamento
+    (`alterado_em` vazio, só em linhas antigas ou importadas) segura também a reserva nova de verdade, que vira a tarefa
+    "Cancele no Reservio" para a equipe conferir. Na contagem do dia, a reserva ativa no início de uma cancelada na
+    RXSync conta como "a equipe cancela lá", não como trazida;
   - **a leitura pela data roda sempre**, também com a leitura pela criação falhando (só o token recusado para tudo); a
     conferência de cada consulta e a tarefa "Cancele no Reservio" também. Uma página da lista de horários com erro é
     pulada (até 2 por rodada), com a linha "Páginas da lista do Reservio que não vieram" no aviso, e a contagem não diz
@@ -8501,7 +8505,8 @@ pergunta repetida; a retomada sai do 10**
     ela tenta de novo na rodada seguinte e conta as falhas seguidas (`janela_falhas`). O erro que não passa sozinho (a
     ordem errada, uma página que responde 4xx, como o link vencido, e a lista longa demais) e a terceira falha
     passageira seguida avisam a Central uma vez, limpam o link e esperam 1 hora; a leitura recomeça do começo (um link
-    que não responde não a prende para sempre);
+    que não responde não a prende para sempre). O 4xx da página calculada depois de pular uma só para ali, como a falha
+    passageira, e o 408 é passageiro;
   - **a contagem casa pelo código**: cada horário do Reservio casa com a consulta pelo código do horário da reserva
     (`agendamentos.externo_evento_id`, gravado pela leitura e pela conferência) e o mesmo início (até 1 minuto), nunca
     só pelo início e pelo profissional; sem o código guardado, ou com o início mudado lá, a reserva do horário é buscada
@@ -8539,7 +8544,7 @@ pergunta repetida; a retomada sai do 10**
   os `12_rsv_*_cancelada_remarcada_nao_volta` (antes `_volta`); os da segunda revisão, que falhavam no código da
   primeira versão deste conserto: `12_rsv_b1_sem_codigo_cancelada_nao_volta`, `12_rsv_estado_desconhecido_nao_trava`,
   `12_rsv_janela_horario_reaproveitado`, `12_rsv_janela_pagina_4xx_recomeca` e
-  `12_rsv_janela_codigo_com_inicio_mudado`; o `12_rsv_sync_nova_com_cancelada_no_horario` (a reserva criada depois do
+  `12_rsv_janela_codigo_com_inicio_mudado`, e da revisão das correções, `12_rsv_b1_duas_reservas_nao_volta`; o `12_rsv_sync_nova_com_cancelada_no_horario` (a reserva criada depois do
   cancelamento entra) continua. Só o `rxsync-sistema` (o painel não muda).
 - **Código antigo:** —
 - **Origem:** a revisão independente dos #415 e #416, trazida pelo orquestrador em 08/12/2026, e a revisão
