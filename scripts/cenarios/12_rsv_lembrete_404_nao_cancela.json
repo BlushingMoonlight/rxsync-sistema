@@ -1,12 +1,13 @@
 {
-  "_sobre": "Workflow 12, conferência antes do lembrete (DEC-311): a reserva não foi encontrada (404), mesmo com a leitura pelo código provada: aqui um 404 sozinho nunca cancela. O lembrete não sai, a consulta fica e a clínica vê a tarefa \"conferir\"; quem confirma o sumiço é a rodada, em duas vezes. (antes: psql -f scripts/cenarios/12_reservio_dados.sql -c \"UPDATE integracoes_agenda SET reserva_individual_ok = true WHERE cliente_id = 'rsv-cli'\")",
+  "_sobre": "Workflow 12, conferência antes do lembrete (DEC-311): a reserva não foi encontrada (404), mesmo com a leitura pelo código provada: aqui um 404 sozinho nunca cancela. O lembrete não sai, a consulta fica e, com o lembrete para se perder (perto), a clínica vê a tarefa \"conferir\"; quem confirma o sumiço é a rodada, em duas vezes. (antes: psql -f scripts/cenarios/12_reservio_dados.sql -c \"UPDATE integracoes_agenda SET reserva_individual_ok = true WHERE cliente_id = 'rsv-cli'\")",
   "inicio": "Quando chamado pelo 24",
   "itens": [
     {
       "acao": "conferir",
       "cliente_id": "rsv-cli",
       "id": "9901",
-      "origem": "lembrete"
+      "origem": "lembrete",
+      "perto": true
     }
   ],
   "ate": "Resposta ao 24",

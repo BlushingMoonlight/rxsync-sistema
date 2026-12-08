@@ -4,7 +4,8 @@
 -- Confere: o que a rodada confere (só as consultas ligadas a uma reserva, de 2 horas atrás a 60 dias, as próximas 48 horas
 -- de 10 em 10 minutos e as outras de 6 em 6 horas, as mais perto primeiro); o que a conferência grava (ok, sumiu,
 -- cancelada, mudou; nada em consulta de outra clínica, já cancelada ou ligada a outra reserva); o sumiço em duas vezes
--- (o primeiro 404 só marca a hora; cancela só depois dela; a reserva que volta tira a marca); a tarefa "conferir" (uma
+-- (o primeiro 404 só marca a hora; cancela só depois dela; a reserva que volta tira a marca; a lista só com marcadas leva
+-- até 2 testemunhas); a tarefa "conferir" (uma
 -- só por consulta; sai quando a conferência dá certo; também sem reserva); a do lembrete que ficou sem conferência; a
 -- rodada reservada do 11 (uma de cada vez); a limpeza das correções de mais de 90 dias, de todas as clínicas; o aviso do
 -- fim da conferência geral (só números, só quando acaba).
@@ -53,6 +54,16 @@ UPDATE agendamentos SET externo_conferido_em = now() - interval '1 day' WHERE id
 SELECT pg_temp.ok(NOT EXISTS (SELECT 1 FROM json_array_elements(rx_reservio_a_conferir('cf-cli', 25)) c WHERE c->>'id' = '98002'), 'antes da hora marcada, a não encontrada não volta à lista');
 UPDATE agendamentos SET externo_sumiu_confirmar_em = now() - interval '1 minute' WHERE id = 98002;
 UPDATE agendamentos SET externo_conferido_em = now() - interval '5 minutes' WHERE id = 98002;
+
+-- 7b) a lista só com marcadas leva junto até 2 reservas sem marca (as testemunhas da segunda vez)
+SAVEPOINT testemunhas;
+UPDATE agendamentos SET externo_conferido_em = now() WHERE id = 98008;
+INSERT INTO agendamentos (id, cliente_id, nome_paciente, telefone_paciente, servico, inicio, fim, status, criado_por, externo_plataforma, externo_id, externo_inicio, externo_fim, externo_sumiu_confirmar_em) VALUES
+  (98009, 'cf-outra', 'Paciente I', '5548900000009', 'Consulta', now() + interval '5 hours', now() + interval '5 hours 30 minutes', 'confirmado', 'manual', 'reservio', 'rb-9', now() + interval '5 hours', now() + interval '5 hours 30 minutes', now() - interval '1 minute');
+SELECT pg_temp.ok((SELECT string_agg(c->>'id', ',') FROM json_array_elements(rx_reservio_a_conferir('cf-outra', 25)) c) = '98009,98008', 'só a marcada na lista: vai junto a testemunha, mesmo conferida agora');
+UPDATE agendamentos SET externo_sumiu_confirmar_em = now() + interval '5 minutes' WHERE id = 98009;
+SELECT pg_temp.ok(json_array_length(rx_reservio_a_conferir('cf-outra', 25)) = 0, 'sem marcada vencida, nenhuma testemunha');
+ROLLBACK TO SAVEPOINT testemunhas;
 
 -- 7) gravar a conferência
 SELECT pg_temp.ok((rx_reservio_conferencia_aplicar('cf-cli', jsonb_build_array(

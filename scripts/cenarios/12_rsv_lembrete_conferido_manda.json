@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 12, conferência antes do lembrete (DEC-311): o 11 pede; a reserva está no Reservio no mesmo horário: o lembrete pode sair (enviar = true) e a consulta fica conferida. (antes: psql -f scripts/cenarios/12_reservio_dados.sql)",
+  "_sobre": "Workflow 12, conferência antes do lembrete (DEC-311): o 11 pede; a reserva está no Reservio no mesmo horário: o lembrete pode sair (enviar = true) e a consulta fica conferida. (antes: psql -f scripts/cenarios/12_reservio_dados.sql -c \"UPDATE integracoes_agenda SET conferir_falhas = 1 WHERE cliente_id = 'rsv-cli'\")",
   "inicio": "Quando chamado pelo 24",
   "itens": [
     {
@@ -58,12 +58,13 @@
       }
     }
   },
-  "_depois_sql": "SELECT status, externo_conferido_em IS NOT NULL AS conferida FROM agendamentos WHERE id = 9901",
+  "_depois_sql": "SELECT status, externo_conferido_em IS NOT NULL AS conferida, (SELECT conferir_falhas FROM integracoes_agenda WHERE cliente_id = 'rsv-cli') AS falhas FROM agendamentos WHERE id = 9901",
   "_espera": [
     "\"enviar\":true",
     "\"motivo\":\"ok\"",
     "\"conferida\":true",
-    "\"status\":\"confirmado\""
+    "\"status\":\"confirmado\"",
+    "\"falhas\":0"
   ],
   "_ambiente": {
     "SIMULAR_AGORA": "@DIA+0@T12:00:00-03:00"

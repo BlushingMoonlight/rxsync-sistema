@@ -56,8 +56,8 @@ O fluxo está no mapa, [atendimento.md, seção 12](../mapa/atendimento.md#12-in
 |---|---|---|
 | O que entra (consulta nova no Reservio) | lida pela data de atualização, que podia vir vazia | lida pela data de criação (a ordem da documentação); reserva sem horário não deixa o marco andar e é lida de novo, até 30 rodadas seguidas: aí o marco anda, a consulta vira a tarefa "conferir" e a RXSync é avisada |
 | O que sai (cancelada ou remarcada no Reservio) | só se a data de atualização da reserva mudasse | **conferência reserva por reserva**: a cada rodada, até 25 consultas, as das próximas 48 horas de 10 em 10 minutos e as outras (até 60 dias) de 6 em 6 horas. Cancelada sai da agenda; remarcada muda de horário, com os lembretes recomeçando; apagada (não encontrada) só sai na segunda vez, abaixo. Se o Reservio não responde a uma, a rodada para ali e tenta na próxima |
-| Antes do lembrete | mandava pela agenda da RXSync | só manda o lembrete de consulta que o Reservio confirmou há menos de 12 minutos, no mesmo horário. A que não foi conferida vai, num ramo à parte do 11, para a conferência do 12 (até 20 por rodada; espera o Reservio até 5 segundos); se o Reservio confirmar, o lembrete sai na rodada seguinte do 11 (de 10 em 10 minutos). Esse caminho **nunca cancela** nada |
-| Reservio fora do ar, consulta sem reserva, reserva não encontrada antes do lembrete ou o 12 com erro | — | não manda; a clínica vê "Confira no Reservio (o lembrete não saiu)" em "Precisa de você" e no WhatsApp de alertas; a tarefa sai sozinha quando a conferência der certo. Depois de uma falha, o 12 não chama mais o Reservio para aquela clínica por 3 minutos (só abre a tarefa), e as outras clínicas não esperam |
+| Antes do lembrete | mandava pela agenda da RXSync | só manda o lembrete de consulta que o Reservio confirmou há menos de 15 minutos, no mesmo horário. A que não foi conferida vai, num ramo à parte do 11, para a conferência do 12 (até 20 por rodada; espera o Reservio até 5 segundos); se o Reservio confirmar, o lembrete sai na rodada seguinte do 11 (de 10 em 10 minutos). Esse caminho **nunca cancela** nada |
+| Reservio fora do ar, consulta sem reserva, reserva não encontrada antes do lembrete ou o 12 com erro | — | não manda; a partir da segunda falha seguida da clínica, ou com o lembrete para se perder (menos de 30 minutos, também o que passou do teto de 20), a clínica vê "Confira no Reservio (o lembrete não saiu)" em "Precisa de você" e no WhatsApp de alertas; a tarefa sai sozinha quando a conferência der certo. Depois de uma falha, o 12 não chama mais o Reservio para aquela clínica por 3 minutos, e as outras clínicas não esperam |
 | Duas rodadas do 11 ao mesmo tempo | podiam mandar o mesmo lembrete duas vezes | uma rodada por vez: a primeira reserva a vez por 8 minutos (`rx_rodada_reservar`); a outra não lê nenhuma clínica |
 | Pesquisa depois da consulta | saía para qualquer consulta "confirmada" | com o Reservio ligado, só sai para consulta do Reservio conferida perto do horário; desligado, como antes |
 
@@ -68,11 +68,15 @@ não tem página na documentação:
   (`integracoes_agenda.reserva_individual_ok`, que volta a zero quando a clínica conecta outro negócio ou outro token).
   Até lá, "não encontrada" vale como "o Reservio não respondeu": o lembrete não sai e a clínica confere.
 - **Não encontrada só cancela na segunda vez**, numa rodada do 12 pelo menos 10 minutos depois da primeira
-  (`agendamentos.externo_sumiu_confirmar_em`). A reserva que aparece de novo tira a marca. A lista de eventos
+  (`agendamentos.externo_sumiu_confirmar_em`), e só se, nessa mesma rodada, alguma reserva foi achada e menos da metade
+  não foi encontrada; senão vale como "sem resposta" (uma falha geral da leitura pelo código não cancela a agenda).
+  Quando a rodada só confere marcadas, vão junto até 2 reservas sem marca da clínica, como testemunhas. A reserva que
+  aparece de novo tira a marca. A lista de eventos
   (`GET /events`) não entrou: o filtro por data dela também não tem página na documentação.
 - **Se 5 ou mais reservas "somem" de uma vez** (mais da metade das conferidas), é o Reservio, não a agenda: a primeira
-  vez espera 1 hora em vez de 10 minutos, e a RXSync é avisada, no máximo uma vez por dia por clínica. Na segunda vez a
-  proporção não vale mais (a trava não fica presa): se as reservas continuam sem aparecer, as consultas saem.
+  vez espera 1 hora em vez de 10 minutos, e a RXSync é avisada, no máximo uma vez por dia por clínica. Na segunda vez,
+  vale a regra acima: com reservas achadas e menos da metade sumida, saem; senão, ficam (nada fica preso: a rodada
+  seguinte confere de novo).
 
 ## A agenda da CLI-904 (e a de toda clínica com o Reservio), corrigida no Merge
 
@@ -113,14 +117,16 @@ O caso da CLI-904 é esse teste, nos dois sentidos, e cada situação dele virou
 | Apagada no Reservio | a primeira vez só marca; a consulta sai na segunda, 10 minutos depois; a que volta tira a marca | `12_rsv_conf_sumiu_primeira`, `12_rsv_conf_sumiu_espera`, `12_rsv_conf_sumiu`, `12_rsv_conf_sumiu_voltou`, `12_reservio_conferir_teste.sql` |
 | Não encontrada antes do lembrete | nunca cancela; o lembrete não sai e vira a tarefa "conferir" | `12_rsv_lembrete_404_nao_cancela` |
 | Apagada, sem a prova | nada é cancelado; a clínica confere | `12_rsv_conf_sumiu_sem_prova`, `12_rsv_lembrete_sem_prova` |
-| Muitas somem de uma vez | nada é cancelado na primeira vez; um aviso por dia; na segunda vez, saem | `12_rsv_conf_muitas_somem`, `12_rsv_conf_muitas_aviso_ja_dado`, `12_rsv_conf_muitas_segunda` |
+| Muitas somem de uma vez | nada é cancelado na primeira vez; um aviso por dia | `12_rsv_conf_muitas_somem`, `12_rsv_conf_muitas_aviso_ja_dado` |
+| Segunda vez: todas somem, ou metade ou mais | nada é cancelado (vale como "sem resposta") | `12_rsv_conf_muitas_segunda`, `12_rsv_conf_segunda_metade_somem` |
+| Segunda vez: uma no meio de achadas | só ela sai; se a rodada só tinha a marcada, vão junto 2 testemunhas | `12_rsv_conf_segunda_uma_entre_achadas`, `12_rsv_conf_sumiu`, `12_reservio_conferir_teste.sql` |
 | Outro negócio ou outro token | a prova da leitura pelo código volta a zero | `12_rsv_painel_conectar_outro_negocio_zera_prova`, `12_rsv_painel_conectar_outro_token_zera_prova`, `12_rsv_painel_conectar_mesmo_mantem_prova` |
 | Nova no Reservio | entra na agenda, já conferida | `12_rsv_sync_nova` |
 | Reserva sem horário | não se perde; lida de novo; depois de 30 rodadas, o marco anda e vira tarefa | `12_rsv_sync_reserva_sem_horario`, `12_rsv_sync_marco_30_rodadas` |
 | Conferida e mandada | o lembrete sai | `12_rsv_conf_ok`, `12_rsv_lembrete_conferido_manda`, `11_lembrete_reservio_conferido` |
-| Sem conferência recente | o 11 pede ao 12 num ramo à parte; nada sai nesta rodada; até 20 por rodada | `11_lembrete_reservio_nao_confere`, `11_lembrete_reservio_marcada_sumiu`, `11_lembrete_reservio_teto_20` |
-| Reservio fora do ar | não manda; tarefa "conferir"; a rodada para na primeira falha; 3 minutos sem chamar o Reservio para a clínica; sai sozinha depois | `12_rsv_conf_fora_do_ar`, `12_rsv_conf_para_no_sem_resposta`, `12_rsv_lembrete_fora_do_ar`, `12_rsv_lembrete_parado`, `12_rsv_lembrete_tarefa_sai` |
-| O 12 com erro | o lembrete não sai; tarefa "conferir" | `11_lembrete_reservio_12_falhou` |
+| Sem conferência recente | o 11 pede ao 12 num ramo à parte; nada sai nesta rodada; até 20 por rodada; tarefa só para o lembrete que se perde em menos de 30 minutos, também os que passaram do teto | `11_lembrete_reservio_nao_confere`, `11_lembrete_reservio_marcada_sumiu`, `11_lembrete_reservio_teto_20`, `11_lembrete_reservio_teto_20_perto` |
+| Reservio fora do ar | não manda; tarefa "conferir" na segunda falha seguida da clínica (ou com o lembrete para se perder); a rodada para na primeira falha; 3 minutos sem chamar o Reservio para a clínica; sai sozinha depois | `12_rsv_conf_fora_do_ar`, `12_rsv_conf_para_no_sem_resposta`, `12_rsv_lembrete_primeira_falha_sem_tarefa`, `12_rsv_lembrete_primeira_falha_perto`, `12_rsv_lembrete_fora_do_ar`, `12_rsv_lembrete_parado`, `12_rsv_lembrete_parado_segunda_falha`, `12_rsv_lembrete_tarefa_sai` |
+| O 12 com erro | o lembrete não sai; tarefa "conferir" com o lembrete para se perder | `11_lembrete_reservio_12_falhou`, `11_lembrete_reservio_12_falhou_perto` |
 | Consulta ainda sem reserva | o lembrete espera; tarefa "conferir" | `12_rsv_lembrete_sem_reserva` |
 | Duas rodadas do 11 ao mesmo tempo | a segunda não lê nenhuma clínica | `11_rodada_ja_rodando`, `11_rodada_anterior_vencida` |
 | Pesquisa | com o Reservio ligado, só para consulta conferida; desligado, como antes | `11_pesquisa_reservio_sem_conferencia`, `11_pesquisa_reservio_desligado` |

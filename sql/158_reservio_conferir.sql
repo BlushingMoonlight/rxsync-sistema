@@ -23,8 +23,9 @@ SET LOCAL statement_timeout = '60s';
 --      Aparece em Hoje, "Precisa de você" ("para fazer no Reservio"), e no WhatsApp de alertas, como as outras; sai sozinha
 --      quando a conferência der certo;
 --   6) rx_reservio_a_conferir(cliente, limite): as consultas que a rodada confere agora;
---   6b) integracoes_agenda.conferir_falhou_em, conferencia_aviso_em e marco_parado_rodadas (novas): o Reservio que não
---      respondeu à conferência antes do lembrete (as outras da mesma rodada do 11 viram tarefa sem chamar o Reservio), o
+--   6b) integracoes_agenda.conferir_falhou_em, conferir_falhas, conferencia_aviso_em e marco_parado_rodadas (novas): o
+--      Reservio que não respondeu à conferência antes do lembrete (as outras da mesma rodada do 11 não chamam o Reservio;
+--      a tarefa só sai na segunda falha seguida da clínica ou com o lembrete para se perder), o
 --      aviso "muitas não encontradas" (no máximo uma vez por dia) e as rodadas com uma reserva sem horário (em 30, o
 --      marco da leitura anda e a consulta vira a tarefa "conferir");
 --   6c) rx_reservio_lembrete_sem_conferencia(ids): a tarefa "conferir" das consultas que o 11 pediu para conferir e não
@@ -57,6 +58,8 @@ ALTER TABLE integracoes_agenda ADD COLUMN IF NOT EXISTS reconferencia_desde time
 ALTER TABLE integracoes_agenda ADD COLUMN IF NOT EXISTS conferir_falhou_em timestamptz;
 ALTER TABLE integracoes_agenda ADD COLUMN IF NOT EXISTS conferencia_aviso_em timestamptz;
 ALTER TABLE integracoes_agenda ADD COLUMN IF NOT EXISTS marco_parado_rodadas int NOT NULL DEFAULT 0;
+ALTER TABLE integracoes_agenda ADD COLUMN IF NOT EXISTS conferir_falhas int NOT NULL DEFAULT 0;
+COMMENT ON COLUMN integracoes_agenda.conferir_falhas IS 'sql/158 (DEC-311): falhas seguidas da conferência antes do lembrete (o Reservio sem resposta ou o token recusado); volta a 0 quando uma dá certo. A tarefa "conferir" sai a partir da segunda, ou antes, com o lembrete para se perder.';
 COMMENT ON COLUMN integracoes_agenda.conferir_falhou_em IS 'sql/158 (DEC-311): a última vez que o Reservio não respondeu (ou demorou mais de 5 segundos) à conferência antes do lembrete. Por 3 minutos, as outras conferências do 11 desta clínica viram tarefa sem chamar o Reservio.';
 COMMENT ON COLUMN integracoes_agenda.conferencia_aviso_em IS 'sql/158 (DEC-311): o último aviso "muitas reservas não encontradas de uma vez" (no máximo um por dia).';
 COMMENT ON COLUMN integracoes_agenda.marco_parado_rodadas IS 'sql/158 (DEC-311): rodadas seguidas com uma reserva lida sem o horário (o marco da leitura parado). Em 30, o marco anda e a consulta dessa reserva vira a tarefa "conferir".';
@@ -92,8 +95,7 @@ COMMENT ON COLUMN integracao_pendencias.tipo IS 'cancelar (a consulta foi cancel
 -- As consultas ligadas a uma reserva, confirmadas, de 2 horas atrás até 60 dias à frente. As das próximas 48 horas são
 -- conferidas de 10 em 10 minutos; as outras, de 6 em 6 horas. Primeiro as mais perto, depois as nunca conferidas.
 CREATE OR REPLACE FUNCTION rx_reservio_a_conferir(p_cliente text, p_limite int) RETURNS json LANGUAGE sql STABLE AS $$
-  SELECT COALESCE(json_agg(json_build_object('id', x.id, 'eid', x.externo_id, 'inicio', x.ini, 'fim', x.fim, 'confirmar_em', x.externo_sumiu_confirmar_em) ORDER BY x.n), '[]'::json)
-  FROM (
+  WITH fila AS (
     SELECT a.id, a.externo_id, COALESCE(a.externo_inicio, a.inicio) AS ini, COALESCE(a.externo_fim, a.fim) AS fim, a.externo_sumiu_confirmar_em,
            row_number() OVER (ORDER BY (a.inicio < now() + interval '48 hours') DESC, a.externo_conferido_em NULLS FIRST, a.inicio) AS n
       FROM agendamentos a
@@ -107,7 +109,24 @@ CREATE OR REPLACE FUNCTION rx_reservio_a_conferir(p_cliente text, p_limite int) 
        AND (a.externo_sumiu_confirmar_em IS NULL OR a.externo_sumiu_confirmar_em <= now())
      ORDER BY n
      LIMIT GREATEST(COALESCE(p_limite, 25), 0)
-  ) x;
+  ), testemunhas AS (
+    -- A segunda conferência de uma não encontrada só cancela se, na mesma rodada, alguma reserva for achada e menos da
+    -- metade sumir (o 12, decidirConferencia). Se a lista só tem as marcadas, vão junto até 2 reservas sem marca da
+    -- mesma clínica (as conferidas há mais tempo), só para provar que a leitura pelo código está respondendo.
+    SELECT a.id, a.externo_id, COALESCE(a.externo_inicio, a.inicio) AS ini, COALESCE(a.externo_fim, a.fim) AS fim, a.externo_sumiu_confirmar_em,
+           1000000 + row_number() OVER (ORDER BY a.externo_conferido_em NULLS FIRST, a.inicio) AS n
+      FROM agendamentos a
+      JOIN integracoes_agenda i ON i.cliente_id = a.cliente_id AND a.externo_plataforma = i.plataforma
+     WHERE a.cliente_id = p_cliente AND a.externo_id IS NOT NULL AND a.status = 'confirmado'
+       AND COALESCE(a.servico, '') <> 'BLOQUEIO' AND a.externo_sumiu_confirmar_em IS NULL
+       AND a.inicio > now() - interval '2 hours' AND a.inicio < now() + interval '60 days'
+       AND EXISTS (SELECT 1 FROM fila f WHERE f.externo_sumiu_confirmar_em IS NOT NULL)
+       AND NOT EXISTS (SELECT 1 FROM fila f WHERE f.externo_sumiu_confirmar_em IS NULL)
+     ORDER BY a.externo_conferido_em NULLS FIRST, a.inicio
+     LIMIT 2
+  )
+  SELECT COALESCE(json_agg(json_build_object('id', x.id, 'eid', x.externo_id, 'inicio', x.ini, 'fim', x.fim, 'confirmar_em', x.externo_sumiu_confirmar_em) ORDER BY x.n), '[]'::json)
+    FROM (SELECT * FROM fila UNION ALL SELECT * FROM testemunhas) x;
 $$;
 
 -- ============================================================ 7) gravar a conferência

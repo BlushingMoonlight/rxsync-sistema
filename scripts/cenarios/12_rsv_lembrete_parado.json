@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 12, conferência antes do lembrete (DEC-311): o Reservio não respondeu a outra conferência desta clínica há menos de 3 minutos (na mesma rodada do 11): o 12 nem chama o Reservio; o lembrete não sai e vira a tarefa \"conferir\". (antes: psql -f scripts/cenarios/12_reservio_dados.sql -c \"UPDATE integracoes_agenda SET conferir_falhou_em = now() - interval '1 minute' WHERE cliente_id = 'rsv-cli'\")",
+  "_sobre": "Workflow 12, conferência antes do lembrete (DEC-311): o Reservio não respondeu a outra conferência desta clínica há menos de 3 minutos (na mesma rodada do 11): o 12 nem chama o Reservio; o lembrete não sai e, na primeira falha seguida e com tempo, ainda sem tarefa. (antes: psql -f scripts/cenarios/12_reservio_dados.sql -c \"UPDATE integracoes_agenda SET conferir_falhou_em = now() - interval '1 minute', conferir_falhas = 1 WHERE cliente_id = 'rsv-cli'\")",
   "inicio": "Quando chamado pelo 24",
   "itens": [
     {
@@ -15,7 +15,7 @@
   "_espera": [
     "\"enviar\":false",
     "\"motivo\":\"sem_resposta\"",
-    "\"tarefas\":\"1\""
+    "\"tarefas\":\"0\""
   ],
   "_ambiente": {
     "SIMULAR_AGORA": "@DIA+0@T12:00:00-03:00"

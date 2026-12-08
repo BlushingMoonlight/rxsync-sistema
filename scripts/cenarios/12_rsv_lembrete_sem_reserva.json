@@ -6,7 +6,8 @@
       "acao": "conferir",
       "cliente_id": "rsv-cli",
       "id": "9901",
-      "origem": "lembrete"
+      "origem": "lembrete",
+      "perto": true
     }
   ],
   "ate": "Resposta ao 24",

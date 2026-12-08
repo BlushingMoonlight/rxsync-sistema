@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 12, rodada, conferência (DEC-311): a reserva não existe mais no Reservio (404) pela segunda vez, numa rodada depois da hora marcada na primeira, e a leitura pelo código já deu certo nesta conexão: a consulta sai da agenda da RXSync. (antes: psql -f scripts/cenarios/12_reservio_dados.sql -c \"UPDATE integracoes_agenda SET reserva_individual_ok = true WHERE cliente_id = 'rsv-cli'; UPDATE agendamentos SET externo_sumiu_confirmar_em = now() - interval '1 minute' WHERE id = 9901\")",
+  "_sobre": "Workflow 12, rodada, conferência (DEC-311): a reserva não existe mais no Reservio (404) pela segunda vez, numa rodada depois da hora marcada na primeira, com a leitura pelo código provada. A rodada só tinha a marcada para conferir: vão junto 2 reservas sem marca, que o Reservio acha; uma some no meio de achadas, menos da metade, e a consulta sai da agenda da RXSync. (antes: psql -f scripts/cenarios/12_reservio_dados.sql -c \"UPDATE integracoes_agenda SET reserva_individual_ok = true WHERE cliente_id = 'rsv-cli'; UPDATE agendamentos SET externo_sumiu_confirmar_em = now() - interval '1 minute' WHERE id = 9901; INSERT INTO agendamentos (id, cliente_id, nome_paciente, telefone_paciente, servico, inicio, fim, status, criado_por, externo_plataforma, externo_id, externo_inicio, externo_fim, externo_conferido_em) SELECT 9920 + g, 'rsv-cli', 'Paciente ' || g, '554899999002' || g, 'Consulta', '@DIA+1@T17:00:00Z'::timestamptz + g * interval '1 hour', '@DIA+1@T17:30:00Z'::timestamptz + g * interval '1 hour', 'confirmado', 'manual', 'reservio', 'bk-t' || g, '@DIA+1@T17:00:00Z'::timestamptz + g * interval '1 hour', '@DIA+1@T17:30:00Z'::timestamptz + g * interval '1 hour', now() - interval '1 minute' FROM generate_series(1, 3) g\")",
   "inicio": "A cada 2 minutos",
   "itens": [
     {}
@@ -22,6 +22,144 @@
         "errors": [
           {
             "title": "Not found"
+          }
+        ]
+      }
+    },
+    "GET /v2/businesses/b1/bookings/bk-t1?include=event": {
+      "statusCode": 200,
+      "body": {
+        "data": {
+          "id": "bk-t1",
+          "type": "booking",
+          "attributes": {
+            "state": "confirmed",
+            "createdAt": "@DIA-3@T14:00:00Z",
+            "updatedAt": null
+          },
+          "relationships": {
+            "event": {
+              "data": {
+                "type": "event",
+                "id": "ev-bk-t1"
+              }
+            }
+          }
+        },
+        "included": [
+          {
+            "type": "event",
+            "id": "ev-bk-t1",
+            "attributes": {
+              "start": "@DIA+1@T18:00:00Z",
+              "end": "@DIA+1@T18:30:00Z"
+            },
+            "relationships": {
+              "resource": {
+                "data": {
+                  "type": "resource",
+                  "id": "r1"
+                }
+              },
+              "service": {
+                "data": {
+                  "type": "service",
+                  "id": "s40"
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "GET /v2/businesses/b1/bookings/bk-t2?include=event": {
+      "statusCode": 200,
+      "body": {
+        "data": {
+          "id": "bk-t2",
+          "type": "booking",
+          "attributes": {
+            "state": "confirmed",
+            "createdAt": "@DIA-3@T14:00:00Z",
+            "updatedAt": null
+          },
+          "relationships": {
+            "event": {
+              "data": {
+                "type": "event",
+                "id": "ev-bk-t2"
+              }
+            }
+          }
+        },
+        "included": [
+          {
+            "type": "event",
+            "id": "ev-bk-t2",
+            "attributes": {
+              "start": "@DIA+1@T19:00:00Z",
+              "end": "@DIA+1@T19:30:00Z"
+            },
+            "relationships": {
+              "resource": {
+                "data": {
+                  "type": "resource",
+                  "id": "r1"
+                }
+              },
+              "service": {
+                "data": {
+                  "type": "service",
+                  "id": "s40"
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "GET /v2/businesses/b1/bookings/bk-t3?include=event": {
+      "statusCode": 200,
+      "body": {
+        "data": {
+          "id": "bk-t3",
+          "type": "booking",
+          "attributes": {
+            "state": "confirmed",
+            "createdAt": "@DIA-3@T14:00:00Z",
+            "updatedAt": null
+          },
+          "relationships": {
+            "event": {
+              "data": {
+                "type": "event",
+                "id": "ev-bk-t3"
+              }
+            }
+          }
+        },
+        "included": [
+          {
+            "type": "event",
+            "id": "ev-bk-t3",
+            "attributes": {
+              "start": "@DIA+1@T20:00:00Z",
+              "end": "@DIA+1@T20:30:00Z"
+            },
+            "relationships": {
+              "resource": {
+                "data": {
+                  "type": "resource",
+                  "id": "r1"
+                }
+              },
+              "service": {
+                "data": {
+                  "type": "service",
+                  "id": "s40"
+                }
+              }
+            }
           }
         ]
       }

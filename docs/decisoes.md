@@ -8271,16 +8271,20 @@ pergunta repetida; a retomada sai do 10**
     próximas 48 horas de 10 em 10 minutos, até 60 dias de 6 em 6 horas), parando na primeira sem resposta. Cancelada:
     sai da agenda; outro horário: muda, com os lembretes e a presença recomeçando;
   - **nenhum lembrete sem conferência**: em clínica com o Reservio, o 11 só manda o lembrete de consulta que o Reservio
-    confirmou há menos de 12 minutos. As outras vão, num ramo à parte que não segura os lembretes das outras clínicas, à
+    confirmou há menos de 15 minutos. As outras vão, num ramo à parte que não segura os lembretes das outras clínicas, à
     conferência do 12 (até 20 por rodada; o 12 espera o Reservio até 5 segundos e, depois de uma falha, não chama mais o
     Reservio para aquela clínica por 3 minutos); nessa rodada nada sai, e o que ficou conferido sai na seguinte. O
     Reservio sem resposta, a consulta sem reserva, a reserva não encontrada ou o 12 com erro: a clínica vê "Confira no
-    Reservio (o lembrete não saiu)" em "Precisa de você" e no WhatsApp de alertas; a tarefa sai sozinha quando a
-    conferência der certo. Uma rodada do 11 por vez (`rx_rodada_reservar`, a vez vale 8 minutos). Com o Reservio ligado,
+    Reservio (o lembrete não saiu)" em "Precisa de você" e no WhatsApp de alertas, mas só a partir da segunda falha
+    seguida da clínica (`conferir_falhas`) ou quando o lembrete está para se perder (menos de 30 minutos, também o que
+    passou do teto de 20); a tarefa sai sozinha quando a conferência der certo. Uma rodada do 11 por vez (`rx_rodada_reservar`, a vez vale 8 minutos). Com o Reservio ligado,
     a pesquisa de satisfação só vai para a consulta do Reservio conferida a partir de 1 hora antes do início;
   - "não existe mais" só cancela pela rodada do 12, nunca pela conferência antes do lembrete; depois de a leitura de uma
     reserva pelo código ter dado certo uma vez naquela conexão (ela não tem página na documentação; a prova volta a zero
-    com outro negócio ou outro token); e só na segunda vez, numa rodada pelo menos 10 minutos depois da primeira. Quando
+    com outro negócio ou outro token); e só na segunda vez, numa rodada pelo menos 10 minutos depois da primeira, e só se, nessa mesma
+    rodada, alguma reserva foi achada e menos da metade não foi encontrada (senão vale como "sem resposta": uma falha
+    geral da leitura pelo código não cancela a agenda; quando a rodada só confere marcadas, vão junto até 2 reservas sem
+    marca da clínica, como testemunhas). Quando
     5 ou mais somem de uma vez (mais da metade), a primeira vez espera 1 hora e a RXSync é avisada, no máximo uma vez
     por dia por clínica; na segunda vez a proporção não vale mais, para a trava não ficar presa;
   - cada correção fica em `integracao_correcoes`, só com os códigos, por 90 dias (a limpeza vale para todas as clínicas);

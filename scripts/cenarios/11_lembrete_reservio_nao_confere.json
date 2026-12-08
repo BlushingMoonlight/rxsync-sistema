@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 11, lembrete de clínica com o Reservio (DEC-311): sem conferência recente, o 11 pede ao 12 num ramo à parte, que não segura os lembretes das outras clínicas. Nada é enviado nem marcado nesta rodada: se o 12 confirmar, o lembrete sai na próxima (de 10 em 10 minutos); se não, a clínica vê a tarefa \"conferir\". (antes: psql -f scripts/cenarios/12_reservio_dados.sql -c \"UPDATE agendamentos SET cliente_id = 'rsv-cli', inicio = ((now() AT TIME ZONE 'America/Sao_Paulo')::date + time '10:00') AT TIME ZONE 'America/Sao_Paulo' + interval '20 hours', fim = ((now() AT TIME ZONE 'America/Sao_Paulo')::date + time '10:00') AT TIME ZONE 'America/Sao_Paulo' + interval '20 hours' + interval '40 minutes', externo_inicio = ((now() AT TIME ZONE 'America/Sao_Paulo')::date + time '10:00') AT TIME ZONE 'America/Sao_Paulo' + interval '20 hours', externo_fim = ((now() AT TIME ZONE 'America/Sao_Paulo')::date + time '10:00') AT TIME ZONE 'America/Sao_Paulo' + interval '20 hours' + interval '40 minutes', criado_em = now() - interval '2 days', lembretes_enviados = '' WHERE id = 9901; DELETE FROM agendamentos WHERE id = 9902\")",
+  "_sobre": "Workflow 11, lembrete de clínica com o Reservio (DEC-311): sem conferência recente, o 11 pede ao 12 num ramo à parte, que não segura os lembretes das outras clínicas. Nada é enviado nem marcado nesta rodada: se o 12 confirmar, o lembrete sai na próxima (de 10 em 10 minutos). O lembrete ainda tem tempo (não está para se perder): o 11 não abre a tarefa \"conferir\" (quem abre, na segunda falha seguida da clínica, é o 12). (antes: psql -f scripts/cenarios/12_reservio_dados.sql -c \"UPDATE agendamentos SET cliente_id = 'rsv-cli', inicio = ((now() AT TIME ZONE 'America/Sao_Paulo')::date + time '10:00') AT TIME ZONE 'America/Sao_Paulo' + interval '20 hours', fim = ((now() AT TIME ZONE 'America/Sao_Paulo')::date + time '10:00') AT TIME ZONE 'America/Sao_Paulo' + interval '20 hours' + interval '40 minutes', externo_inicio = ((now() AT TIME ZONE 'America/Sao_Paulo')::date + time '10:00') AT TIME ZONE 'America/Sao_Paulo' + interval '20 hours', externo_fim = ((now() AT TIME ZONE 'America/Sao_Paulo')::date + time '10:00') AT TIME ZONE 'America/Sao_Paulo' + interval '20 hours' + interval '40 minutes', criado_em = now() - interval '2 days', lembretes_enviados = '' WHERE id = 9901; DELETE FROM agendamentos WHERE id = 9902\")",
   "inicio": "Consultas a lembrar",
   "itens": [
     {
@@ -93,7 +93,7 @@
     "Pedir conferência",
     "Conferir no Reservio (12)",
     "Abrir tarefas (conferir)",
-    "\"tarefas\":\"1\"",
+    "\"tarefas\":\"0\"",
     "\"lemb\":\"\""
   ],
   "_nao_espera": [

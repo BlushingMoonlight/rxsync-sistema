@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 11, lembrete de clínica com o Reservio (DEC-311): a chamada ao 12 falhou: o lembrete não sai e a consulta vira a tarefa \"conferir\" (o 11 junta pelos números pedidos, não pela resposta do 12). (antes: psql -f scripts/cenarios/12_reservio_dados.sql -c \"UPDATE agendamentos SET cliente_id = 'rsv-cli', inicio = ((now() AT TIME ZONE 'America/Sao_Paulo')::date + time '10:00') AT TIME ZONE 'America/Sao_Paulo' + interval '20 hours', fim = ((now() AT TIME ZONE 'America/Sao_Paulo')::date + time '10:00') AT TIME ZONE 'America/Sao_Paulo' + interval '20 hours' + interval '40 minutes', externo_inicio = ((now() AT TIME ZONE 'America/Sao_Paulo')::date + time '10:00') AT TIME ZONE 'America/Sao_Paulo' + interval '20 hours', externo_fim = ((now() AT TIME ZONE 'America/Sao_Paulo')::date + time '10:00') AT TIME ZONE 'America/Sao_Paulo' + interval '20 hours' + interval '40 minutes', criado_em = now() - interval '2 days', lembretes_enviados = '' WHERE id = 9901; DELETE FROM agendamentos WHERE id = 9902\")",
+  "_sobre": "Workflow 11, lembrete de clínica com o Reservio (DEC-311): a chamada ao 12 falhou, mas o lembrete ainda tem tempo: não sai, e a próxima rodada tenta de novo, sem tarefa ainda. (antes: psql -f scripts/cenarios/12_reservio_dados.sql -c \"UPDATE agendamentos SET cliente_id = 'rsv-cli', inicio = ((now() AT TIME ZONE 'America/Sao_Paulo')::date + time '10:00') AT TIME ZONE 'America/Sao_Paulo' + interval '20 hours', fim = ((now() AT TIME ZONE 'America/Sao_Paulo')::date + time '10:00') AT TIME ZONE 'America/Sao_Paulo' + interval '20 hours' + interval '40 minutes', externo_inicio = ((now() AT TIME ZONE 'America/Sao_Paulo')::date + time '10:00') AT TIME ZONE 'America/Sao_Paulo' + interval '20 hours', externo_fim = ((now() AT TIME ZONE 'America/Sao_Paulo')::date + time '10:00') AT TIME ZONE 'America/Sao_Paulo' + interval '20 hours' + interval '40 minutes', criado_em = now() - interval '2 days', lembretes_enviados = '' WHERE id = 9901; DELETE FROM agendamentos WHERE id = 9902\")",
   "inicio": "Consultas a lembrar",
   "itens": [
     {
@@ -91,7 +91,7 @@
   "_espera": [
     "Conferir no Reservio (12)",
     "Abrir tarefas (conferir)",
-    "\"tarefas\":\"1\""
+    "\"tarefas\":\"0\""
   ],
   "_nao_espera": [
     "Enviar lembrete",
