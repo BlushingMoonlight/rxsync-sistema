@@ -1,0 +1,37 @@
+{
+  "_sobre": "Workflow 12, conferência antes do lembrete (DEC-311): o Reservio não responde pela segunda vez seguida nesta clínica: o lembrete não sai, nada muda na agenda e a clínica vê a tarefa \"conferir\" em \"Precisa de você\" (uma só, mesmo pedindo de novo). (antes: psql -f scripts/cenarios/12_reservio_dados.sql -c \"UPDATE integracoes_agenda SET conferir_falhas = 1 WHERE cliente_id = 'rsv-cli'; SELECT rx_reservio_conferir_pendencia('rsv-cli', 9901)\")",
+  "inicio": "Quando chamado pelo 24",
+  "itens": [
+    {
+      "acao": "conferir",
+      "cliente_id": "rsv-cli",
+      "id": "9901",
+      "origem": "lembrete"
+    }
+  ],
+  "ate": "Resposta ao 24",
+  "http": {
+    "GET /v2/businesses/b1/bookings/bk-old?include=event": [
+      {
+        "statusCode": 503,
+        "body": {}
+      },
+      {
+        "statusCode": 503,
+        "body": {}
+      }
+    ]
+  },
+  "_depois_sql": "SELECT status, (SELECT count(*) FROM integracao_pendencias WHERE agendamento_id = 9901 AND tipo = 'conferir' AND resolvido_em IS NULL) AS tarefas, (SELECT conferir_falhou_em IS NOT NULL FROM integracoes_agenda WHERE cliente_id = 'rsv-cli') AS parado, (SELECT conferir_falhas FROM integracoes_agenda WHERE cliente_id = 'rsv-cli') AS falhas FROM agendamentos WHERE id = 9901",
+  "_espera": [
+    "\"enviar\":false",
+    "\"motivo\":\"sem_resposta\"",
+    "\"status\":\"confirmado\"",
+    "\"tarefas\":\"1\"",
+    "\"parado\":true",
+    "\"falhas\":2"
+  ],
+  "_ambiente": {
+    "SIMULAR_AGORA": "@DIA+0@T12:00:00-03:00"
+  }
+}

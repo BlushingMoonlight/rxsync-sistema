@@ -1,0 +1,156 @@
+# 07/12/2026 · A agenda do Reservio parada: lembretes de consultas que já não existiam (CLI-904)
+
+Para o Jean e para quem mexe no workflow 12: o que aconteceu na clínica CLI-904, por que aconteceu, o que mudou e como
+saber que não volta. Decisão: [DEC-311](../decisoes.md#dec-311). Sem dado de paciente: só contagens e códigos.
+
+## O que a clínica viu
+
+- Em Hoje, "Consultas de hoje", 3 consultas marcadas como vindas do Reservio. Duas já não existiam lá (a equipe tinha
+  cancelado ou remarcado) e, mesmo assim, o lembrete pedindo a confirmação saiu para essas pessoas.
+- As consultas que estavam de fato no Reservio para o dia não apareciam na RXSync.
+- Em "Precisa de você", o aviso "2 consultas novas para ver".
+- Os "Lembretes de consulta" da clínica foram desligados até o conserto.
+
+## Diagnóstico (só leitura, em 07 e 08/12/2026)
+
+**Como as mudanças chegam.** O Reservio não tem webhook (a documentação da API v2 não oferece nenhum). A RXSync lê:
+o workflow 12, "A cada 2 minutos", lê as reservas de cada clínica conectada e copia para a agenda. No n8n, o 12 está
+**ativo**, e a versão publicada é a mesma do repositório (atualizada em 05/12/2026).
+
+**Quando rodou por último: não dá para saber.** O 12 não guarda execução nenhuma, nem as de sucesso nem as de erro
+(`saveDataSuccessExecution` e `saveDataErrorExecution` em `none`, por causa do dado de paciente, N-54). A busca de
+execuções do 12 e do workflow de erro voltou vazia. Erro calado existe de um jeito: quando a leitura não termina, o 12
+grava `erro` na integração e avisa a clínica, mas quando a leitura "dá certo" e simplesmente não traz a mudança, nada
+avisa ninguém. Foi o caso.
+
+**A causa, no código (conferida linha a linha).** A suspeita era "leu uma vez na conexão e nunca mais". O 12 roda, mas a
+leitura dele não vê as mudanças que a equipe faz no dia a dia:
+
+1. **A leitura dependia da data de atualização da reserva** (`sort=-updatedAt`) e parava na primeira reserva mais velha
+   que a última rodada. Essa ordem não está na documentação do Reservio (que mostra só `-createdAt`), e a reserva que
+   nunca foi alterada vem com a data de atualização vazia. Com as vazias no fim da lista, a leitura parava antes delas:
+   **reserva nova não entrava**.
+2. **Remarcar no Reservio muda o horário (o evento), não a reserva.** A data de atualização da reserva pode não mudar, e a
+   leitura não via o horário novo: **a consulta ficava no horário antigo**.
+3. **Reserva apagada no Reservio some da lista.** Nenhuma leitura por lista percebe o que deixou de existir: **a consulta
+   ficava "confirmada" na RXSync para sempre**.
+4. **Reserva lida sem o horário** (o evento não veio junto e a busca dele falhou) era pulada, mas o marco da leitura
+   andava: **perdida de vez**.
+5. **O lembrete (workflow 11) saía pela agenda da RXSync**, sem perguntar ao Reservio se a consulta ainda existia.
+
+Os itens 2, 3 e 5 explicam as duas mensagens que não deviam ter saído; os itens 1 e 4, as consultas que faltavam. Qual
+caminho pegou cada consulta só se vê com o banco e a conta do Reservio, e a conferência geral (abaixo) grava isso.
+
+**O "2 consultas novas para ver"** não vem da leitura do Reservio (ela grava as consultas como já vistas): são consultas
+marcadas por outro caminho e ainda não abertas no painel. Não é sinal do defeito.
+
+**A comparação com o Reservio agora: impossível daqui.** Não há acesso ao banco de produção nem ao token do Reservio
+nesta sessão, e o 12 não guarda execuções. Em vez de inventar números, o `sql/158` manda a RXSync medir sozinha, no
+Merge (abaixo).
+
+## O conserto (DEC-311)
+
+O fluxo está no mapa, [atendimento.md, seção 12](../mapa/atendimento.md#12-integração-de-agenda-reservio), antes do código.
+
+| Sentido | Antes | Depois |
+|---|---|---|
+| O que entra (consulta nova no Reservio) | lida pela data de atualização, que podia vir vazia | lida pela data de criação (a ordem da documentação); reserva sem horário não deixa o marco andar e é lida de novo, até 30 rodadas seguidas: aí o marco anda, a consulta vira a tarefa "conferir" e a RXSync é avisada |
+| O que sai (cancelada ou remarcada no Reservio) | só se a data de atualização da reserva mudasse | **conferência reserva por reserva**: a cada rodada, até 25 consultas, as das próximas 48 horas de 10 em 10 minutos e as outras (até 60 dias) de 6 em 6 horas. Cancelada sai da agenda; remarcada muda de horário, com os lembretes recomeçando; apagada (não encontrada) só sai na segunda vez, abaixo. Se o Reservio não responde a uma, a rodada para ali e tenta na próxima |
+| Antes do lembrete | mandava pela agenda da RXSync | só manda o lembrete de consulta que o Reservio confirmou há menos de 15 minutos, no mesmo horário. A que não foi conferida vai, num ramo à parte do 11, para a conferência do 12 (até 20 por rodada; espera o Reservio até 5 segundos); se o Reservio confirmar, o lembrete sai na rodada seguinte do 11 (de 10 em 10 minutos). Esse caminho **nunca cancela** nada |
+| Reservio fora do ar, consulta sem reserva, reserva não encontrada antes do lembrete ou o 12 com erro | — | não manda; a partir da segunda falha seguida da clínica, ou com o lembrete para se perder (menos de 30 minutos, também o que passou do teto de 20), a clínica vê "Confira no Reservio (o lembrete não saiu)" em "Precisa de você" e no WhatsApp de alertas; a tarefa sai sozinha quando a conferência der certo. Depois de uma falha, o 12 não chama mais o Reservio para aquela clínica por 3 minutos, e as outras clínicas não esperam |
+| Duas rodadas do 11 ao mesmo tempo | podiam mandar o mesmo lembrete duas vezes | uma rodada por vez: a primeira reserva a vez por 8 minutos (`rx_rodada_reservar`); a outra não lê nenhuma clínica |
+| Pesquisa depois da consulta | saía para qualquer consulta "confirmada" | com o Reservio ligado, só sai para consulta do Reservio conferida perto do horário; desligado, como antes |
+
+Três travas, porque a leitura de uma reserva pelo código (`GET /bookings/{id}`) é o link da própria reserva na API, mas
+não tem página na documentação:
+
+- **Nada é cancelado por "não encontrada" até a leitura pelo código ter dado certo pelo menos uma vez** naquela conexão
+  (`integracoes_agenda.reserva_individual_ok`, que volta a zero quando a clínica conecta outro negócio ou outro token).
+  Até lá, "não encontrada" vale como "o Reservio não respondeu": o lembrete não sai e a clínica confere.
+- **Não encontrada só cancela na segunda vez**, numa rodada do 12 pelo menos 10 minutos depois da primeira
+  (`agendamentos.externo_sumiu_confirmar_em`), e só se, nessa mesma rodada, alguma reserva foi achada e menos da metade
+  não foi encontrada; senão vale como "sem resposta" (uma falha geral da leitura pelo código não cancela a agenda).
+  Quando a rodada só confere marcadas, vão junto até 2 reservas sem marca da clínica, como testemunhas. A reserva que
+  aparece de novo tira a marca. A lista de eventos
+  (`GET /events`) não entrou: o filtro por data dela também não tem página na documentação.
+- **Se 5 ou mais reservas "somem" de uma vez** (mais da metade das conferidas), é o Reservio, não a agenda: a primeira
+  vez espera 1 hora em vez de 10 minutos, e a RXSync é avisada, no máximo uma vez por dia por clínica. Na segunda vez,
+  vale a regra acima: com reservas achadas e menos da metade sumida, saem; senão, ficam (nada fica preso: a rodada
+  seguinte confere de novo).
+
+## A agenda da CLI-904 (e a de toda clínica com o Reservio), corrigida no Merge
+
+O `sql/158` (item 10) faz cada integração ativa do Reservio ler todas as reservas de novo, do começo e pela data de
+criação, e conferir uma por uma toda consulta dos próximos 60 dias. Não apaga nada. O que estiver errado é corrigido
+pelas regras acima, e cada correção fica em `integracao_correcoes`, só com os códigos.
+
+**Os números: a medir depois do Merge.** Quando a conferência geral termina (em geral, poucas rodadas de 2 minutos), o
+12 manda à Central › Avisos, uma vez por clínica:
+
+- **sobravam** na RXSync (a reserva não existe mais no Reservio);
+- **canceladas** no Reservio e ainda marcadas na RXSync;
+- **horário diferente** do Reservio (remarcadas lá);
+- **faltavam** na RXSync (no Reservio, de hoje em diante);
+- **conferidas sem mudança**.
+
+"Erradas" = canceladas + horário diferente; "sobravam" e "faltavam" são as linhas de mesmo nome. Se em 6 horas a
+conferência não terminar (o Reservio fora, ou a leitura pelo código não funcionar lá), o aviso sai assim mesmo, dizendo
+quantas faltaram conferir e por quê. Esse aviso da CLI-904 é o número deste incidente; ele entra aqui, num PR de
+fechamento, depois do Merge.
+
+## Outras clínicas
+
+Pelo código e pelo que dá para ler daqui (sem o banco), não há como saber quantas clínicas têm o Reservio conectado. O
+defeito é do workflow 12, não da conta da CLI-904: **toda clínica conectada tinha o mesmo risco**. Por isso a
+conferência geral do `sql/158` vale para todas, e cada uma gera o seu aviso com os números na Central. Clínica sem o
+Reservio não muda nada (o lembrete vai direto, como antes; cenário `11_lembrete_sem_reservio_direto`).
+
+## O R-14 da #220, fechado por este caso
+
+O R-14 era "nunca testado com conta real: ler, enviar, conferir e cancelar nunca rodaram contra o Reservio de verdade".
+O caso da CLI-904 é esse teste, nos dois sentidos, e cada situação dele virou um cenário com dados inventados:
+
+| Situação | O que sai e o que entra | Cenário |
+|---|---|---|
+| Cancelada no Reservio | a consulta sai da agenda | `12_rsv_conf_cancelado`, `12_rsv_lembrete_cancelada` |
+| Remarcada no Reservio | a consulta muda de horário, os lembretes recomeçam | `12_rsv_conf_remarcado`, `12_rsv_lembrete_mudou` |
+| Apagada no Reservio | a primeira vez só marca; a consulta sai na segunda, 10 minutos depois; a que volta tira a marca | `12_rsv_conf_sumiu_primeira`, `12_rsv_conf_sumiu_espera`, `12_rsv_conf_sumiu`, `12_rsv_conf_sumiu_voltou`, `12_reservio_conferir_teste.sql` |
+| Não encontrada antes do lembrete | nunca cancela; o lembrete não sai e vira a tarefa "conferir" | `12_rsv_lembrete_404_nao_cancela` |
+| Apagada, sem a prova | nada é cancelado; a clínica confere | `12_rsv_conf_sumiu_sem_prova`, `12_rsv_lembrete_sem_prova` |
+| Muitas somem de uma vez | nada é cancelado na primeira vez; um aviso por dia | `12_rsv_conf_muitas_somem`, `12_rsv_conf_muitas_aviso_ja_dado` |
+| Segunda vez: todas somem, ou metade ou mais | nada é cancelado (vale como "sem resposta") | `12_rsv_conf_muitas_segunda`, `12_rsv_conf_segunda_metade_somem` |
+| Segunda vez: uma no meio de achadas | só ela sai; se a rodada só tinha a marcada, vão junto 2 testemunhas | `12_rsv_conf_segunda_uma_entre_achadas`, `12_rsv_conf_sumiu`, `12_reservio_conferir_teste.sql` |
+| Outro negócio ou outro token | a prova da leitura pelo código volta a zero | `12_rsv_painel_conectar_outro_negocio_zera_prova`, `12_rsv_painel_conectar_outro_token_zera_prova`, `12_rsv_painel_conectar_mesmo_mantem_prova` |
+| Nova no Reservio | entra na agenda, já conferida | `12_rsv_sync_nova` |
+| Reserva sem horário | não se perde; lida de novo; depois de 30 rodadas, o marco anda e vira tarefa | `12_rsv_sync_reserva_sem_horario`, `12_rsv_sync_marco_30_rodadas` |
+| Conferida e mandada | o lembrete sai | `12_rsv_conf_ok`, `12_rsv_lembrete_conferido_manda`, `11_lembrete_reservio_conferido` |
+| Sem conferência recente | o 11 pede ao 12 num ramo à parte; nada sai nesta rodada; até 20 por rodada; tarefa só para o lembrete que se perde em menos de 30 minutos, também os que passaram do teto | `11_lembrete_reservio_nao_confere`, `11_lembrete_reservio_marcada_sumiu`, `11_lembrete_reservio_teto_20`, `11_lembrete_reservio_teto_20_perto` |
+| Reservio fora do ar | não manda; tarefa "conferir" na segunda falha seguida da clínica (ou com o lembrete para se perder); a rodada para na primeira falha; 3 minutos sem chamar o Reservio para a clínica; sai sozinha depois | `12_rsv_conf_fora_do_ar`, `12_rsv_conf_para_no_sem_resposta`, `12_rsv_lembrete_primeira_falha_sem_tarefa`, `12_rsv_lembrete_primeira_falha_perto`, `12_rsv_lembrete_fora_do_ar`, `12_rsv_lembrete_parado`, `12_rsv_lembrete_parado_segunda_falha`, `12_rsv_lembrete_tarefa_sai` |
+| O 12 com erro | o lembrete não sai; tarefa "conferir" com o lembrete para se perder | `11_lembrete_reservio_12_falhou`, `11_lembrete_reservio_12_falhou_perto` |
+| Consulta ainda sem reserva | o lembrete espera; tarefa "conferir" | `12_rsv_lembrete_sem_reserva` |
+| Duas rodadas do 11 ao mesmo tempo | a segunda não lê nenhuma clínica | `11_rodada_ja_rodando`, `11_rodada_anterior_vencida` |
+| Pesquisa | com o Reservio ligado, só para consulta conferida; desligado, como antes | `11_pesquisa_reservio_sem_conferencia`, `11_pesquisa_reservio_desligado` |
+| Fim da conferência geral | o aviso só com os números | `12_rsv_conf_relatorio`, `12_reservio_conferir_teste.sql` |
+
+A parte "com conta real" fecha com a primeira conferência geral da CLI-904 depois do Merge: o aviso dela mostra se a
+leitura pelo código funcionou no Reservio de verdade ("a leitura de uma reserva pelo código ainda não deu certo" só
+aparece se não funcionou) e quantas consultas foram conferidas.
+
+## Os PRs e a ordem do Merge
+
+1. `rxsync`: o painel mostra a tarefa nova "Confira no Reservio (o lembrete não saiu)" (sem ele, a tarefa apareceria com
+   o código cru).
+2. `rxsync-sistema`: o `sql/158`, os workflows 11 e 12, os cenários, o mapa e este registro.
+
+## Recado para a clínica
+
+Só depois do aviso da conferência geral da CLI-904 na Central › Avisos. As frases "também conferimos a agenda
+inteira de novo" e "pode religar os lembretes" só valem depois desse aviso; se ele disser que a conferência não terminou
+(o Reservio fora, ou a leitura pelo código sem funcionar), o recado espera, e os lembretes da clínica continuam
+desligados.
+
+> Encontramos o problema: quando a equipe cancelava ou remarcava no Reservio, a RXSync nem sempre ficava
+> sabendo, e as consultas novas de lá podiam não aparecer. Por isso saíram lembretes de consultas que já não existiam. Já
+> corrigimos: a RXSync agora confere cada consulta no Reservio, e confere de novo na hora, antes de mandar qualquer
+> lembrete. Se não conseguir confirmar, ela não manda e avisa vocês no painel. Também conferimos a agenda inteira de
+> novo. Pode religar os lembretes quando quiser. Pedimos desculpas pelo transtorno.

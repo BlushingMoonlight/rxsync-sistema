@@ -1,0 +1,37 @@
+{
+  "_sobre": "Workflow 12, conferência antes do lembrete (DEC-311): a reserva não foi encontrada (404), mesmo com a leitura pelo código provada: aqui um 404 sozinho nunca cancela. O lembrete não sai, a consulta fica e, com o lembrete para se perder (perto), a clínica vê a tarefa \"conferir\"; quem confirma o sumiço é a rodada, em duas vezes. (antes: psql -f scripts/cenarios/12_reservio_dados.sql -c \"UPDATE integracoes_agenda SET reserva_individual_ok = true WHERE cliente_id = 'rsv-cli'\")",
+  "inicio": "Quando chamado pelo 24",
+  "itens": [
+    {
+      "acao": "conferir",
+      "cliente_id": "rsv-cli",
+      "id": "9901",
+      "origem": "lembrete",
+      "perto": true
+    }
+  ],
+  "ate": "Resposta ao 24",
+  "http": {
+    "GET /v2/businesses/b1/bookings/bk-old?include=event": {
+      "statusCode": 404,
+      "body": {
+        "errors": [
+          {
+            "title": "Not found"
+          }
+        ]
+      }
+    }
+  },
+  "_depois_sql": "SELECT status, (SELECT count(*) FROM integracao_pendencias WHERE agendamento_id = 9901 AND tipo = 'conferir') AS tarefas, (SELECT count(*) FROM integracao_correcoes) AS corr FROM agendamentos WHERE id = 9901",
+  "_espera": [
+    "\"enviar\":false",
+    "\"motivo\":\"nao_achou\"",
+    "\"status\":\"confirmado\"",
+    "\"tarefas\":\"1\"",
+    "\"corr\":\"0\""
+  ],
+  "_ambiente": {
+    "SIMULAR_AGORA": "@DIA+0@T12:00:00-03:00"
+  }
+}

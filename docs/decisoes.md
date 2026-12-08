@@ -21,7 +21,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-295**; a DEC-288 é do PR que tira o Chatwoot do site),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-295**; a DEC-288 é do PR que tira o Chatwoot do site, e a DEC-310 e a DEC-311 foram reservadas para os consertos urgentes do número do WhatsApp e do Reservio),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -330,6 +330,7 @@ correspondente.
 | [DEC-292](#dec-292) | O chat do site sem texto fixo que elogia ou adivinha a mensagem: "Recebi. Para onde eu mando a resposta?" no lugar de "Boa pergunta…", sem o "Claro." no pedido de uma pessoa e o aviso do limite sem "dúvidas" nem a promessa "Respondemos todas" | vigente | — |
 | [DEC-293](#dec-293) | O chat do site só cai com a fila parada de verdade (entre os `chat.iniciado` pendentes das últimas 2 horas, 2 ou mais há mais de 10 minutos ou 1 há mais de 30, `sql/145`) e a queda avisa em Alertas uma vez por hora, pelo 44, sem dado pessoal | vigente | — |
 | [DEC-294](#dec-294) | O aviso do chat do site fora do ar (DEC-293) com o tipo próprio `chat_fora` em Central › Avisos, pelo 02 | vigente | — |
+| [DEC-311](#dec-311) | Reservio (incidente de 07/12/2026 na CLI-904): a leitura pela data de criação, a conferência reserva por reserva a cada rodada (a reserva não encontrada sai só na segunda vez), nenhum lembrete sem a conferência no Reservio (sem ela, não manda e a clínica vê a tarefa "conferir"), a pesquisa só para consulta conferida e a conferência geral de todas as clínicas no Merge (`sql/158`), com os números na Central | vigente | — |
 | [DEC-099](#dec-099) | Link de pagamento para a consulta marcada pela equipe, só quando ela pede | vigente | — |
 
 ## Códigos antigos
@@ -8252,3 +8253,62 @@ pergunta repetida; a retomada sai do 10**
 - **Código antigo:** —
 - **Origem:** o pedido do Jean de 07/12/2026, trazido pelo orquestrador.
 - **Mapa:** [`central.md`](mapa/central.md), [`sistema.md`](mapa/sistema.md), [`site.md`](mapa/site.md).
+
+### DEC-311
+**Reservio: a agenda conferida reserva por reserva, e nenhum lembrete sem a conferência**
+- **Data:** 08/12/2026.
+- **Contexto:** o incidente de 07/12/2026 na CLI-904
+  ([registro](incidentes/2026-12-07-reservio-agenda-parada.md)): consultas canceladas ou remarcadas no Reservio
+  continuavam na agenda da RXSync, o lembrete saiu para duas delas, e as consultas novas de lá não apareciam. O 12 rodava
+  de 2 em 2 minutos, mas lia a lista das reservas pela data de atualização (ordem que a documentação não mostra) e parava
+  na primeira antiga: a reserva nunca alterada (com a data vazia), a remarcação (que muda o evento, não a reserva) e a
+  reserva apagada não chegavam. O 11 mandava o lembrete sem perguntar ao Reservio.
+- **Decisão:**
+  - a leitura da lista é pela data de criação (a da documentação) e traz o que é novo; a reserva que vem sem o horário não
+    deixa o marco andar, até 30 rodadas seguidas: aí o marco anda, a consulta dela vira a tarefa "conferir" e a RXSync é
+    avisada;
+  - o que muda ou some no Reservio se vê **conferindo reserva por reserva**: a cada rodada, até 25 consultas (as das
+    próximas 48 horas de 10 em 10 minutos, até 60 dias de 6 em 6 horas), parando na primeira sem resposta. Cancelada:
+    sai da agenda; outro horário: muda, com os lembretes e a presença recomeçando;
+  - **nenhum lembrete sem conferência**: em clínica com o Reservio, o 11 só manda o lembrete de consulta que o Reservio
+    confirmou há menos de 15 minutos. As outras vão, num ramo à parte que não segura os lembretes das outras clínicas, à
+    conferência do 12 (até 20 por rodada; o 12 espera o Reservio até 5 segundos e, depois de uma falha, não chama mais o
+    Reservio para aquela clínica por 3 minutos); nessa rodada nada sai, e o que ficou conferido sai na seguinte. O
+    Reservio sem resposta, a consulta sem reserva, a reserva não encontrada ou o 12 com erro: a clínica vê "Confira no
+    Reservio (o lembrete não saiu)" em "Precisa de você" e no WhatsApp de alertas, mas só a partir da segunda falha
+    seguida da clínica (`conferir_falhas`) ou quando o lembrete está para se perder (menos de 30 minutos, também o que
+    passou do teto de 20); a tarefa sai sozinha quando a conferência der certo. Uma rodada do 11 por vez (`rx_rodada_reservar`, a vez vale 8 minutos). Com o Reservio ligado,
+    a pesquisa de satisfação só vai para a consulta do Reservio conferida a partir de 1 hora antes do início;
+  - "não existe mais" só cancela pela rodada do 12, nunca pela conferência antes do lembrete; depois de a leitura de uma
+    reserva pelo código ter dado certo uma vez naquela conexão (ela não tem página na documentação; a prova volta a zero
+    com outro negócio ou outro token); e só na segunda vez, numa rodada pelo menos 10 minutos depois da primeira, e só se, nessa mesma
+    rodada, alguma reserva foi achada e menos da metade não foi encontrada (senão vale como "sem resposta": uma falha
+    geral da leitura pelo código não cancela a agenda; quando a rodada só confere marcadas, vão junto até 2 reservas sem
+    marca da clínica, como testemunhas). Quando
+    5 ou mais somem de uma vez (mais da metade), a primeira vez espera 1 hora e a RXSync é avisada, no máximo uma vez
+    por dia por clínica; na segunda vez a proporção não vale mais, para a trava não ficar presa;
+  - cada correção fica em `integracao_correcoes`, só com os códigos, por 90 dias (a limpeza vale para todas as clínicas);
+  - no Merge, o `sql/158` faz toda integração do Reservio ler tudo de novo e conferir toda consulta dos próximos 60 dias,
+    sem apagar nada; no fim (ou em 6 horas, dizendo o que faltou), a Central › Avisos recebe os números de cada clínica.
+- **Por quê:** o pior erro possível para uma clínica é mandar ao paciente a confirmação de uma consulta que não existe.
+  Sem webhook no Reservio, só a conferência de cada reserva vê o que foi apagado ou remarcado; e, na dúvida, não mandar é
+  o lado seguro, desde que a clínica saiba.
+- **Descartado:** reler a lista inteira a cada rodada (não vê a reserva apagada e gasta chamadas numa agenda grande);
+  mandar o lembrete quando o Reservio não responde (repetiria o incidente); cancelar pela primeira resposta "não
+  encontrada" (uma leitura que não funcione lá cancelaria a agenda inteira); confirmar o sumiço pela lista de eventos
+  (`GET /events` com filtro por data: o filtro não tem página na documentação); o 11 esperar a resposta do 12 para
+  mandar o lembrete na mesma rodada (o Reservio lento seguraria os lembretes de todas as clínicas, e o lembrete
+  dependeria de juntar cada resposta do 12 ao seu item); a trava da rodada por `pg_try_advisory_lock` (o n8n usa
+  conexões em pool: a trava de sessão pode ficar presa numa conexão, e a de transação acaba antes da rodada).
+- **Questões abertas:** nenhuma. A leitura pelo código e os limites de chamadas do Reservio se confirmam na primeira
+  conferência geral da CLI-904 (o aviso diz se a leitura pelo código não deu certo).
+- **Situação:** vigente. Fecha o R-14 da #220 (o caso da CLI-904 é o teste, nos dois sentidos). O código: o `sql/158`, os
+  workflows 11 e 12 e o painel do `rxsync` (o nome da tarefa `conferir`); os testes: os cenários `12_rsv_conf_*`,
+  `12_rsv_lembrete_*`, `12_rsv_painel_conectar_*_prova`, `12_rsv_sync_nova`, `12_rsv_sync_reserva_sem_horario`,
+  `12_rsv_sync_marco_30_rodadas`, `11_lembrete_*reservio*`, `11_rodada_*` e `11_pesquisa_reservio_*`, e o
+  `12_reservio_conferir_teste.sql`. A ordem do Merge: o `rxsync` primeiro (sem ele, a tarefa apareceria com o código cru,
+  "conferir"), depois o `rxsync-sistema`.
+- **Código antigo:** —
+- **Origem:** o incidente de 07/12/2026 na CLI-904, trazido pelo orquestrador.
+- **Mapa:** [`atendimento.md`](mapa/atendimento.md) (seções 11 e 12), [`banco.md`](mapa/banco.md),
+  [`funcionalidades.md`](mapa/funcionalidades.md); o registro em [`incidentes/`](incidentes/LEIA-ME.md).

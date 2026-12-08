@@ -1,0 +1,36 @@
+{
+  "_sobre": "Workflow 12, conferência antes do lembrete (DEC-311): o Reservio não responde pela primeira vez seguida nesta clínica, e o lembrete ainda tem tempo: não sai, conta a falha e ainda não abre a tarefa nem o WhatsApp de alertas (a próxima rodada do 11 tenta de novo). (antes: psql -f scripts/cenarios/12_reservio_dados.sql)",
+  "inicio": "Quando chamado pelo 24",
+  "itens": [
+    {
+      "acao": "conferir",
+      "cliente_id": "rsv-cli",
+      "id": "9901",
+      "origem": "lembrete"
+    }
+  ],
+  "ate": "Resposta ao 24",
+  "http": {
+    "GET /v2/businesses/b1/bookings/bk-old?include=event": [
+      {
+        "statusCode": 503,
+        "body": {}
+      },
+      {
+        "statusCode": 503,
+        "body": {}
+      }
+    ]
+  },
+  "_depois_sql": "SELECT (SELECT count(*) FROM integracao_pendencias WHERE agendamento_id = 9901 AND tipo = 'conferir') AS tarefas, conferir_falhas AS falhas, conferir_falhou_em IS NOT NULL AS parado FROM integracoes_agenda WHERE cliente_id = 'rsv-cli'",
+  "_espera": [
+    "\"enviar\":false",
+    "\"motivo\":\"sem_resposta\"",
+    "\"tarefas\":\"0\"",
+    "\"falhas\":1",
+    "\"parado\":true"
+  ],
+  "_ambiente": {
+    "SIMULAR_AGORA": "@DIA+0@T12:00:00-03:00"
+  }
+}
