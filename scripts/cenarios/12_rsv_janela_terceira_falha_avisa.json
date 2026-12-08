@@ -1,0 +1,78 @@
+{
+ "_sobre": "Workflow 12, rodada (DEC-313): a terceira falha passageira seguida da leitura pela data (o Reservio não responde; antes, já 2 seguidas). A contagem vira erro e a Central é avisada uma vez, dizendo que a leitura continua tentando a cada rodada; a próxima tentativa não espera 1 hora (antes: psql -f scripts/cenarios/12_reservio_dados.sql -c \"UPDATE integracoes_agenda SET janela_falhas = 2 WHERE cliente_id = 'rsv-cli'\")",
+ "inicio": "A cada 2 minutos",
+ "itens": [
+  {}
+ ],
+ "seguir": true,
+ "http": {
+  "GET /v2/businesses/b1/bookings?sort=-createdAt&include=event,client": {
+   "statusCode": 200,
+   "body": {
+    "data": [],
+    "included": [],
+    "links": {
+     "next": null
+    }
+   }
+  },
+  "GET /v2/businesses/b1/bookings/bk-old?include=event": {
+   "statusCode": 200,
+   "body": {
+    "data": {
+     "id": "bk-old",
+     "type": "booking",
+     "attributes": {
+      "state": "confirmed",
+      "createdAt": "@DIA-3@T14:00:00Z",
+      "updatedAt": null
+     },
+     "relationships": {
+      "event": {
+       "data": {
+        "type": "event",
+        "id": "ev-bk-old"
+       }
+      }
+     }
+    },
+    "included": [
+     {
+      "type": "event",
+      "id": "ev-bk-old",
+      "attributes": {
+       "start": "@DIA+1@T09:00:00-03:00",
+       "end": "@DIA+1@T09:40:00-03:00",
+       "eventType": "appointment"
+      },
+      "relationships": {
+       "resource": {
+        "data": {
+         "type": "resource",
+         "id": "r1"
+        }
+       },
+       "service": {
+        "data": {
+         "type": "service",
+         "id": "s40"
+        }
+       }
+      }
+     }
+    ]
+   }
+  }
+ },
+ "_depois_sql": "SELECT (SELECT json_agg(json_build_object('eid', externo_id, 'st', status, 'hora', to_char(inicio AT TIME ZONE 'America/Sao_Paulo', 'DD HH24:MI'), 'aviso', externo_aviso) ORDER BY externo_id) FROM agendamentos WHERE cliente_id = 'rsv-cli' AND externo_id IS NOT NULL) AS consultas, (SELECT json_build_object('link', leitura_link, 'completa', leitura_completa, 'cont', janela_contagem, 'jlink', janela_link, 'aviso', janela_aviso_em IS NOT NULL, 'ign', janela_ignorar ? 'ev-hoje', 'jem', to_char(janela_em AT TIME ZONE 'America/Sao_Paulo', 'DD HH24:MI')) FROM integracoes_agenda WHERE cliente_id = 'rsv-cli') AS integ, (SELECT json_agg(json_build_object('tipo', tipo, 'resolvida', resolvido_em IS NOT NULL, 'por', resolvido_por)) FROM integracao_pendencias WHERE cliente_id = 'rsv-cli') AS pend, (SELECT string_agg(tipo || '/' || origem, ',' ORDER BY id) FROM integracao_correcoes WHERE cliente_id = 'rsv-cli') AS corr",
+ "_espera": [
+  "\"jem\":\"04 11:54\"",
+  "\"erro\":\"HTTP 599",
+  "pela data da consulta não funcionou",
+  "continua tentando a cada rodada"
+ ],
+ "_ambiente": {
+  "SIMULAR_AGORA": "@DIA+0@T12:00:00-03:00"
+ },
+ "mostrar_corpo_http": true
+}

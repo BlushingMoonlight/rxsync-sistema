@@ -1,5 +1,5 @@
 {
- "_sobre": "Workflow 12, rodada (DEC-312): a leitura das reservas traz a reserva da consulta 9901, cancelada na RXSync (a tarefa \"Cancele no Reservio\" aberta), já remarcada no Reservio para hoje, 16h. Antes, a regra da gravação a mantinha cancelada; agora a consulta volta no horário novo e a tarefa sai. A leitura pela data não roda (lida há menos de 10 minutos) (antes: psql -f scripts/cenarios/12_reservio_dados.sql -c \"UPDATE agendamentos SET status = 'cancelado', externo_aviso = 'cancel_avisado' WHERE id = 9901\" -c \"INSERT INTO integracao_pendencias (cliente_id, plataforma, tipo, agendamento_id, externo_id, inicio, fim, quem, avisado_em) SELECT cliente_id, 'reservio', 'cancelar', id, externo_id, inicio, fim, 'equipe', now() FROM agendamentos WHERE id = 9901\" -c \"UPDATE integracoes_agenda SET janela_em = '@DIA+0@T14:55:00Z' WHERE cliente_id = 'rsv-cli'\")",
+ "_sobre": "Workflow 12, rodada (DEC-313, substitui a volta da DEC-312): a leitura das reservas traz a reserva da consulta 9901, cancelada na RXSync (a tarefa \"Cancele no Reservio\" aberta), já remarcada no Reservio para hoje, 16h. A consulta cancelada na RXSync nunca volta pela sincronização: fica cancelada, no horário dela, e a tarefa continua aberta. A leitura pela data não roda (lida há menos de 10 minutos) (antes: psql -f scripts/cenarios/12_reservio_dados.sql -c \"UPDATE agendamentos SET status = 'cancelado', externo_aviso = 'cancel_avisado' WHERE id = 9901\" -c \"INSERT INTO integracao_pendencias (cliente_id, plataforma, tipo, agendamento_id, externo_id, inicio, fim, quem, avisado_em) SELECT cliente_id, 'reservio', 'cancelar', id, externo_id, inicio, fim, 'equipe', now() FROM agendamentos WHERE id = 9901\" -c \"UPDATE integracoes_agenda SET janela_em = '@DIA+0@T14:55:00Z' WHERE cliente_id = 'rsv-cli'\")",
  "inicio": "A cada 2 minutos",
  "itens": [
   {}
@@ -76,12 +76,14 @@
  },
  "_depois_sql": "SELECT (SELECT json_agg(json_build_object('eid', externo_id, 'st', status, 'hora', to_char(inicio AT TIME ZONE 'America/Sao_Paulo', 'DD HH24:MI'), 'aviso', externo_aviso) ORDER BY externo_id) FROM agendamentos WHERE cliente_id = 'rsv-cli' AND externo_id IS NOT NULL) AS consultas, (SELECT json_build_object('link', leitura_link, 'completa', leitura_completa, 'cont', janela_contagem, 'jlink', janela_link, 'aviso', janela_aviso_em IS NOT NULL, 'ign', janela_ignorar ? 'ev-hoje', 'jem', to_char(janela_em AT TIME ZONE 'America/Sao_Paulo', 'DD HH24:MI')) FROM integracoes_agenda WHERE cliente_id = 'rsv-cli') AS integ, (SELECT json_agg(json_build_object('tipo', tipo, 'resolvida', resolvido_em IS NOT NULL, 'por', resolvido_por)) FROM integracao_pendencias WHERE cliente_id = 'rsv-cli') AS pend, (SELECT string_agg(tipo || '/' || origem, ',' ORDER BY id) FROM integracao_correcoes WHERE cliente_id = 'rsv-cli') AS corr",
  "_espera": [
-  "\"eid\":\"bk-old\",\"st\":\"confirmado\",\"hora\":\"",
-  " 16:00\",\"aviso\":null",
-  "\"tipo\":\"cancelar\",\"resolvida\":true,\"por\":\"reservio\""
+  "\"eid\":\"bk-old\",\"st\":\"cancelado\",\"hora\":\"05 09:00\",\"aviso\":\"cancel_avisado\"",
+  "\"tipo\":\"cancelar\",\"resolvida\":false"
  ],
  "_ambiente": {
   "SIMULAR_AGORA": "@DIA+0@T12:00:00-03:00"
  },
- "mostrar_corpo_http": true
+ "mostrar_corpo_http": true,
+ "_nao_espera": [
+  "\"st\":\"confirmado\""
+ ]
 }
