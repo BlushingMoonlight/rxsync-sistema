@@ -134,7 +134,7 @@ flowchart LR
 | Origem | Destino | O que passa |
 |---|---|---|
 | 11 | `cadastro` | Clínicas com `ativo = 'SIM'`. A clínica interna só entra na oferta de vagas. |
-| 11 | `agendamentos` → Chatwoot | Lembretes nos horários de `lembrete_horarios`, das 8h às 20h no fuso da clínica, com `func_lembretes` ligado. Sem conversa gravada, procura o contato pelo telefone (DDD + 8) e a conversa mais recente da caixa da clínica. Marca `lembretes_enviados`. Se o Chatwoot recusar, até 3 tentativas (uma por rodada, `lembrete_tentativas`); na 3ª, o lembrete é dado como tratado e a RXSync é avisada, 1 vez por dia por clínica (`rx_lembrete_falhou`, DEC-123). Consulta importada com o lembrete desligado (`lembrete_desligado`, DEC-093) fica de fora. Com `pagamento_no_lembrete` ligado, a consulta ainda não paga leva o link de pagamento no fim (`rx_pagamento_link`, a mesma regra do 10; DEC-091). Desde a DEC-099, a equipe também pode mandar o link na hora pelo painel ou pelo assistente do dono (workflow 24, com a mesma busca pelo telefone). Clínica com o Reservio conectado (DEC-311): antes de mandar, o 11 pede ao 12 a conferência daquela consulta ("Conferir no Reservio (12)", `acao: conferir`); só manda com `enviar = true` (a reserva está lá, no mesmo horário). Sumiu, cancelada, mudou, o Reservio sem resposta ou o 12 com erro: o lembrete não sai e não é marcado (a próxima rodada decide de novo). |
+| 11 | `agendamentos` → Chatwoot | Lembretes nos horários de `lembrete_horarios`, das 8h às 20h no fuso da clínica, com `func_lembretes` ligado. Sem conversa gravada, procura o contato pelo telefone (DDD + 8) e a conversa mais recente da caixa da clínica. Marca `lembretes_enviados`. Se o Chatwoot recusar, até 3 tentativas (uma por rodada, `lembrete_tentativas`); na 3ª, o lembrete é dado como tratado e a RXSync é avisada, 1 vez por dia por clínica (`rx_lembrete_falhou`, DEC-123). Consulta importada com o lembrete desligado (`lembrete_desligado`, DEC-093) fica de fora. Com `pagamento_no_lembrete` ligado, a consulta ainda não paga leva o link de pagamento no fim (`rx_pagamento_link`, a mesma regra do 10; DEC-091). Desde a DEC-099, a equipe também pode mandar o link na hora pelo painel ou pelo assistente do dono (workflow 24, com a mesma busca pelo telefone). Clínica com o Reservio conectado (DEC-311): só manda o lembrete de consulta que o Reservio confirmou há menos de 12 minutos (`externo_conferido_em`, sem a marca de "não encontrada"). As outras vão, pelo "Lembrete pronto?" [saída 1], a um ramo à parte, que roda depois dos lembretes das outras clínicas: "Pedir conferência" (até 20 por rodada; o resto fica para a próxima) → "Conferir no Reservio (12)" (`acao: conferir`) → "Abrir tarefas (conferir)" (`rx_reservio_lembrete_sem_conferencia`, pelos números pedidos, sem depender do item de cada resposta do 12). Nesse ramo nada é enviado nem marcado: se o 12 conferiu, o lembrete sai na rodada seguinte; se não (o Reservio sem resposta, consulta sem reserva, reserva não encontrada, o 12 com erro), a clínica vê a tarefa `conferir`. Uma rodada por vez: "Ler cadastros" só lê as clínicas se `rx_rodada_reservar('11_rodada', 8)` der a vez (`estado_workflows`). |
 | 11 | `fila_espera` → Chatwoot | Oferta vencida volta para a fila e a pessoa é avisada de que a vaga foi repassada; quem espera há mais de 30 dias expira. |
 | 11 | `agendamentos`, `fila_espera` → Chatwoot | Consulta cancelada vira vaga (fora do Essencial, `func_fila`, das 8h às 19h). No modo médicos, a vaga é do médico e do tipo da consulta cancelada; quem prefere outro médico é pulado sem perder a vez. A oferta que não sai entra em `vagas_recusadas` da pessoa e a próxima rodada oferece à próxima da fila (DEC-123). |
 | 11 | `agendamentos` → Chatwoot | Pesquisa de satisfação `pesquisa_horas` depois do fim da consulta (fora do Essencial, `pesquisa_ativa`), das 8h às 20h, uma por paciente a cada 30 dias, nunca para quem pediu para não receber. Consulta do Reservio só recebe a pesquisa se foi conferida lá a partir de 1 hora antes do início (DEC-311). A nota volta pela IA (`registrar_avaliacao`). |
@@ -150,29 +150,42 @@ Reservio não faz (cancelar, mudar, bloquear) vira pendência para a equipe. Sem
 **O que entra e o que sai do Reservio (DEC-311, incidente de 07/12/2026, [registro](../incidentes/2026-12-07-reservio-agenda-parada.md)).**
 O Reservio não tem webhook: a RXSync lê. A leitura da lista (pela data de criação) traz o que é novo; o que muda ou
 some lá (a equipe remarca o evento, cancela ou apaga a reserva) só se vê conferindo reserva por reserva. Por isso, a
-cada rodada de 2 minutos, o 12 confere até 25 consultas, e o 11 pede a conferência de cada lembrete antes de mandar.
+cada rodada de 2 minutos, o 12 confere até 25 consultas, e o 11 só manda o lembrete de consulta conferida há menos de
+12 minutos (a que não foi, ele pede ao 12, num ramo à parte, e manda na rodada seguinte).
 
 ```mermaid
 flowchart TD
   T([A cada 2 min]) --> LER[Ler as reservas<br/>pela data de criação]
   LER -->|reserva nova| NOVA[Entra na agenda,<br/>já conferida]
-  LER -->|reserva sem horário| PARA[O marco não anda:<br/>lida de novo]
+  LER -->|reserva sem horário| PARA[O marco não anda:<br/>lida de novo; na 30ª rodada,<br/>anda e vira tarefa conferir]
   T --> CONF[Conferir até 25 consultas:<br/>próximas 48 h de 10 em 10 min,<br/>até 60 dias de 6 em 6 h]
-  W11([11, antes do lembrete]) --> UMA[Conferir esta consulta]
+  W11([11, sem conferência<br/>há 12 min; até 20]) --> UMA[Conferir esta consulta<br/>espera 5 s]
   CONF & UMA --> RES{Reservio}
-  RES -->|ok| OK[Conferida;<br/>o lembrete sai]
-  RES -->|cancelada ou<br/>não existe mais| SAI[Sai da agenda;<br/>o lembrete não sai]
+  RES -->|ok| OK[Conferida;<br/>o lembrete sai na rodada do 11]
+  RES -->|cancelada| SAI[Sai da agenda;<br/>o lembrete não sai]
+  RES -->|não encontrada,<br/>na rodada| NAO{Primeira vez?}
+  NAO -->|sim| MARCA[Marca: confere de novo<br/>em 10 min, 1 h se muitas]
+  NAO -->|depois da hora| SAI
+  RES -->|não encontrada,<br/>antes do lembrete| FORA
   RES -->|outro horário| MUDA[Muda o horário;<br/>lembretes recomeçam]
-  RES -->|sem resposta| FORA[Nada muda; o lembrete não sai;<br/>tarefa conferir em Precisa de você]
+  RES -->|sem resposta| FORA[Nada muda; o lembrete não sai;<br/>tarefa conferir em Precisa de você;<br/>a clínica sem chamadas por 3 min]
   NOVA & SAI & MUDA --> COR[(integracao_correcoes<br/>só os códigos)]
 ```
 
-- **"Não existe mais" só cancela com a prova.** A leitura de uma reserva pelo código (`GET /bookings/{id}`, o link da
-  própria reserva) não tem página na documentação: até dar certo uma vez na conexão (`reserva_individual_ok`), "não
-  encontrada" vale como "sem resposta". Com 5 ou mais não encontradas de uma vez (mais da metade das que responderam),
-  nada é cancelado e a RXSync é avisada (Central › Avisos).
+- **"Não existe mais" só cancela com a prova e em duas vezes.** A leitura de uma reserva pelo código
+  (`GET /bookings/{id}`, o link da própria reserva) não tem página na documentação: até dar certo uma vez na conexão
+  (`reserva_individual_ok`, zerada quando a clínica conecta outro negócio ou outro token), "não encontrada" vale como
+  "sem resposta". Com a prova, a primeira "não encontrada" só marca a hora da segunda conferência
+  (`externo_sumiu_confirmar_em`, 10 minutos depois); a consulta sai só se a rodada do 12 não a encontrar de novo depois
+  dessa hora. Com 5 ou mais não encontradas de uma vez (mais da metade das que responderam), a espera é de 1 hora e a
+  RXSync é avisada (Central › Avisos), no máximo uma vez por dia por clínica (`conferencia_aviso_em`). A conferência
+  antes do lembrete nunca cancela: "não encontrada" ali vira a tarefa `conferir`.
+- **A rodada para na primeira falha.** O Reservio sem resposta numa conferência: o 12 não chama mais o Reservio para
+  aquela clínica na rodada, e, por 3 minutos (`conferir_falhou_em`), a conferência antes do lembrete só abre a tarefa,
+  sem chamar o Reservio. A conferência antes do lembrete espera o Reservio até 5 segundos.
 - **A tarefa `conferir`** ("Confira no Reservio (o lembrete não saiu)") é uma por consulta, avisada como as outras e
-  fechada sozinha quando a conferência der certo.
+  fechada sozinha quando a conferência der certo. Também a abre: consulta sem reserva numa clínica com o Reservio, o 12
+  com erro e a reserva sem horário que segurou o marco por 30 rodadas (`marco_parado_rodadas`).
 - **A conferência geral do `sql/158`:** todas as integrações leem tudo de novo e conferem toda consulta dos próximos 60
   dias; no fim (ou em 6 horas, dizendo o que faltou), a Central › Avisos recebe os números de cada clínica, sem dado de
   paciente.
@@ -197,8 +210,8 @@ flowchart LR
 | 24 | 12 ("Quando chamado pelo 24") | Depois de `agenda_criar`, `agenda_editar` e `agenda_cancelar` com `func_reservio = SIM` (painel, 13 com `origem = assistente`, API com `origem = api`). Criar e remarcar: reserva nova lá, na hora (R-01, R-04); se o Reservio recusar, a mudança é desfeita e o painel recebe o motivo e os horários livres. Cancelar e bloquear: pendência com quem fez (R-05). Com o Reservio conectado (e o token aceito), o pedido do painel sem o serviço do Reservio não é gravado: a `rx_agenda_reservio_exige` (`sql/118`) decide no banco e o 24 responde `erro: reservio_servico` (DEC-248); a edição que mantém o início e o fim da consulta (corrigir o nome, o telefone ou as observações) passa sem o serviço; o 13 e a API não passam por essa trava. A resposta volta ao 24 ("Agenda Postgres") com `aviso_reservio` ou `erro: reservio`: o 24 recebe o que sai do último nó que roda, o "Resposta ao 24" (o "Gravar (24)" passa antes pelo "Token recusado (24)?", sem saída dupla; pente fino da camada 1, B-02; o `verificar.mjs` confere, como no 13, DEC-148). |
 | 12 | `integracao_pendencias` (`sql/078`) | `cancelar`, `cancelar_antiga` (de uma remarcação), `lancar`, `bloquear` e, desde o `sql/158`, `conferir` ("Confira no Reservio (o lembrete não saiu)", fechada sozinha quando a conferência der certo, DEC-311), com `quem` (paciente, equipe, assistente de gestão, API, sistema). Avisadas uma vez (WhatsApp de alertas, com o nome, que manda olhar Hoje, "Precisa de você"; sem ele, Central › Avisos sem dado do paciente, R-11) e mostradas no painel (Hoje e o "Filtro" da Agenda, DEC-248) até "Já fiz" ou até a reserva voltar cancelada do Reservio. |
 | Reservio | 12 → `agendamentos`, `pacientes` | A cada 2 minutos: o que é marcado direto no Reservio, pela data de criação (com 10 minutos de folga; a ordem da documentação, DEC-311). Reserva que veio sem o horário não deixa o marco andar e é lida de novo. A primeira leitura traz todas as reservas, página por página, e continua na rodada seguinte de onde parou (`leitura_link`) até a última (R-06). |
-| Reservio | 12 → `agendamentos`, `integracao_correcoes`, `integracao_pendencias` | A conferência (DEC-311, `sql/158`): a cada rodada, até 25 consultas ligadas a uma reserva, confirmadas, de 2 horas atrás a 60 dias à frente (`rx_reservio_a_conferir`: as das próximas 48 horas de 10 em 10 minutos, as outras de 6 em 6 horas, as mais perto primeiro), menos as que a leitura acabou de trazer. Cancelada ou não existe mais (com a prova): `cancelado`, com `cancel_plataforma`, e as pendências da consulta encerradas; outro horário: o horário do Reservio, com lembretes e presença recomeçando; ok: `externo_conferido_em`. Cada correção fica em `integracao_correcoes` (sumiu, cancelada, mudou, nova), só com os códigos, por 90 dias (`rx_reservio_conferencia_aplicar`). |
-| 11 | 12 ("Quando chamado pelo 24", `acao: conferir`) | Antes de cada lembrete de clínica com o Reservio: confere aquela consulta e responde `enviar`. Sem reserva: só manda se a consulta é de antes da conexão (senão espera o lançamento). Sem resposta ou token recusado: não manda e abre a tarefa `conferir` (`rx_reservio_conferir_pendencia`). Mudou, cancelada ou sumiu: corrige a agenda e não manda. |
+| Reservio | 12 → `agendamentos`, `integracao_correcoes`, `integracao_pendencias` | A conferência (DEC-311, `sql/158`): a cada rodada, até 25 consultas ligadas a uma reserva, confirmadas, de 2 horas atrás a 60 dias à frente (`rx_reservio_a_conferir`: as das próximas 48 horas de 10 em 10 minutos, as outras de 6 em 6 horas, as mais perto primeiro; a não encontrada uma vez, só depois da hora marcada), menos as que a leitura acabou de trazer; para na primeira sem resposta. Não encontrada (com a prova): a primeira vez marca `externo_sumiu_confirmar_em`; cancelada, ou não encontrada de novo depois da hora: `cancelado`, com `cancel_plataforma`, e as pendências da consulta encerradas; outro horário: o horário do Reservio, com lembretes e presença recomeçando; ok: `externo_conferido_em`. Cada correção fica em `integracao_correcoes` (sumiu, cancelada, mudou, nova), só com os códigos, por 90 dias, de todas as clínicas (`rx_reservio_conferencia_aplicar`). |
+| 11 | 12 ("Quando chamado pelo 24", `acao: conferir`) | O lembrete de clínica com o Reservio que não foi conferido há 12 minutos (até 20 por rodada): confere aquela consulta (espera o Reservio até 5 segundos) e responde `enviar`. Sem reserva: só se a consulta é de antes da conexão; senão, a tarefa `conferir`. Sem resposta, não encontrada (aqui nunca cancela) ou token recusado: abre a tarefa `conferir` (`rx_reservio_conferir_pendencia`); depois de uma falha, 3 minutos sem chamar o Reservio para a clínica. Mudou ou cancelada: corrige a agenda. O 11 não manda nada nessa rodada; o que ficou conferido sai na próxima, e o que não ficou vira tarefa (`rx_reservio_lembrete_sem_conferencia`). |
 | Reservio (antes) | | Até a DEC-311, a leitura era pela data de atualização e parava na primeira reserva antiga: reserva nunca alterada (com a data vazia), remarcação do evento e reserva apagada não chegavam (incidente de 07/12/2026). Consulta nova de lá não é criada quando a RXSync já tem uma com o mesmo início e telefone (DEC-093, DEC-116). Os horários de atendimento só trocam a grade com a leitura completa (R-10). |
 | 12 | Reservio | Rede de segurança: o que entrou na RXSync depois de conectar por outro caminho e ficou para trás (há mais de 1 minuto, sem pendência; nunca importação por planilha nem bloqueio) é lançado na rodada; se não der, vira pendência `lancar`. |
 | 12 | `integracoes_agenda` | O token é criptografado com `chave_integracao` e nunca volta ao navegador; o 12 não guarda execuções (N-54). Token recusado (401 ou 403 em qualquer chamada): `status = token_recusado`, aviso na Central uma vez, e nada mais vai ao Reservio até conectar de novo (R-08); a assistente não marca e passa para a equipe. |
@@ -270,7 +283,9 @@ Cada ponto leva o rótulo dele: [anotação], [risco aceito, DEC-NNN] ou [pendê
    (`event.relationships.resource`; o exemplo da documentação só tem o serviço) e os limites de chamadas (a
    documentação não diz). A ordem por `-updatedAt` saiu (DEC-311): o 12 lê pela data de criação e confere reserva por
    reserva; a leitura de uma reserva pelo código só cancela depois de dar certo uma vez na conexão
-   (`reserva_individual_ok`), e a primeira conferência geral do `sql/158` mostra na Central se deu.
+   (`reserva_individual_ok`) e na segunda "não encontrada", e a primeira conferência geral do `sql/158` mostra na
+   Central se deu. A lista de eventos (`GET /events` com filtro por data) ficou de fora: o filtro também não tem página
+   na documentação.
 8. **[anotação]** **Fila de espera com o Reservio:** o 11 continua oferecendo vagas de consultas canceladas na RXSync; a assistente
    marca a vaga pelo `marcar_reservio`, que confere no Reservio (a vaga só existe lá depois que a equipe cancela).
 4. **[risco aceito, DEC-142]** **Banco fora na conferência da assinatura = segue** (N-06, DEC-142). Desde o PR 1 de 22/10/2026, o "Assinatura

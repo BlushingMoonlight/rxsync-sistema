@@ -1,0 +1,112 @@
+{
+  "_sobre": "Workflow 11, lembrete de clínica com o Reservio (DEC-311): 25 consultas a conferir de uma vez: o 11 pede no máximo 20 ao 12 por rodada; as outras 5 ficam para a próxima, sem lembrete e sem tarefa. (antes: psql -f scripts/cenarios/12_reservio_dados.sql -c \"UPDATE agendamentos SET cliente_id = 'rsv-cli', inicio = ((now() AT TIME ZONE 'America/Sao_Paulo')::date + time '10:00') AT TIME ZONE 'America/Sao_Paulo' + interval '20 hours', fim = ((now() AT TIME ZONE 'America/Sao_Paulo')::date + time '10:00') AT TIME ZONE 'America/Sao_Paulo' + interval '20 hours' + interval '40 minutes', externo_inicio = ((now() AT TIME ZONE 'America/Sao_Paulo')::date + time '10:00') AT TIME ZONE 'America/Sao_Paulo' + interval '20 hours', externo_fim = ((now() AT TIME ZONE 'America/Sao_Paulo')::date + time '10:00') AT TIME ZONE 'America/Sao_Paulo' + interval '20 hours' + interval '40 minutes', criado_em = now() - interval '2 days', lembretes_enviados = '' WHERE id = 9901; DELETE FROM agendamentos WHERE id = 9902; INSERT INTO agendamentos (id, cliente_id, nome_paciente, telefone_paciente, servico, inicio, fim, status, criado_por, externo_plataforma, externo_id, externo_inicio, externo_fim, criado_em, lembretes_enviados) SELECT 9930 + g, 'rsv-cli', 'Paciente ' || g, '55489999931' || lpad(g::text, 2, '0'), 'Consulta', ((now() AT TIME ZONE 'America/Sao_Paulo')::date + time '10:00') AT TIME ZONE 'America/Sao_Paulo' + interval '20 hours' + g * interval '5 minutes', ((now() AT TIME ZONE 'America/Sao_Paulo')::date + time '10:00') AT TIME ZONE 'America/Sao_Paulo' + interval '20 hours' + g * interval '5 minutes' + interval '30 minutes', 'confirmado', 'manual', 'reservio', 'bk-t' || g, ((now() AT TIME ZONE 'America/Sao_Paulo')::date + time '10:00') AT TIME ZONE 'America/Sao_Paulo' + interval '20 hours' + g * interval '5 minutes', ((now() AT TIME ZONE 'America/Sao_Paulo')::date + time '10:00') AT TIME ZONE 'America/Sao_Paulo' + interval '20 hours' + g * interval '5 minutes' + interval '30 minutes', now() - interval '2 days', '' FROM generate_series(1, 24) g\")",
+  "inicio": "Consultas a lembrar",
+  "itens": [
+    {
+      "clientes": [
+        {
+          "cliente_id": "rsv-cli",
+          "inbox_id": "7",
+          "nome_exibicao": "Clínica Reservio",
+          "plano": "Gestao",
+          "fuso": "America/Sao_Paulo",
+          "preconsulta": false,
+          "offsets": [
+            "24"
+          ],
+          "fila": false,
+          "pesquisa": true,
+          "pesquisa_horas": 3
+        },
+        {
+          "cliente_id": "rsv-sem",
+          "inbox_id": "8",
+          "nome_exibicao": "Clínica Sem Reservio",
+          "plano": "Gestao",
+          "fuso": "America/Sao_Paulo",
+          "preconsulta": false,
+          "offsets": [
+            "24"
+          ],
+          "fila": false,
+          "pesquisa": false,
+          "pesquisa_horas": 3
+        }
+      ],
+      "ids_lembrete": [
+        "rsv-cli",
+        "rsv-sem"
+      ],
+      "ids_fila": [],
+      "ids_pesquisa": [
+        "rsv-cli"
+      ]
+    }
+  ],
+  "fixos": {
+    "Preparar clientes": [
+      {
+        "clientes": [
+          {
+            "cliente_id": "rsv-cli",
+            "inbox_id": "7",
+            "nome_exibicao": "Clínica Reservio",
+            "plano": "Gestao",
+            "fuso": "America/Sao_Paulo",
+            "preconsulta": false,
+            "offsets": [
+              "24"
+            ],
+            "fila": false,
+            "pesquisa": true,
+            "pesquisa_horas": 3
+          },
+          {
+            "cliente_id": "rsv-sem",
+            "inbox_id": "8",
+            "nome_exibicao": "Clínica Sem Reservio",
+            "plano": "Gestao",
+            "fuso": "America/Sao_Paulo",
+            "preconsulta": false,
+            "offsets": [
+              "24"
+            ],
+            "fila": false,
+            "pesquisa": false,
+            "pesquisa_horas": 3
+          }
+        ],
+        "ids_lembrete": [
+          "rsv-cli",
+          "rsv-sem"
+        ],
+        "ids_fila": [],
+        "ids_pesquisa": [
+          "rsv-cli"
+        ]
+      }
+    ]
+  },
+  "seguir": true,
+  "_espera": [
+    "Pedir conferência",
+    "\"tarefas\":\"20\""
+  ],
+  "_nao_espera": [
+    "Enviar lembrete"
+  ],
+  "_ambiente": {
+    "SIMULAR_AGORA": "10:00"
+  },
+  "simular": {
+    "Conferir no Reservio (12)": [
+      {
+        "ok": true,
+        "id": "x",
+        "enviar": false,
+        "motivo": "sem_resposta"
+      }
+    ]
+  },
+  "_depois_sql": "SELECT (SELECT count(*) FROM integracao_pendencias WHERE tipo = 'conferir' AND resolvido_em IS NULL) AS tarefas, (SELECT lembretes_enviados FROM agendamentos WHERE id = 9901) AS lemb"
+}

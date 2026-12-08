@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 12, rodada, conferência (DEC-311): a reserva não existe mais no Reservio (404), e a leitura pelo código já deu certo antes nesta conexão: a consulta sai da agenda da RXSync. (antes: psql -f scripts/cenarios/12_reservio_dados.sql -c \"UPDATE integracoes_agenda SET reserva_individual_ok = true WHERE cliente_id = 'rsv-cli'\")",
+  "_sobre": "Workflow 12, rodada, conferência (DEC-311): a reserva não existe mais no Reservio (404) pela segunda vez, numa rodada depois da hora marcada na primeira, e a leitura pelo código já deu certo nesta conexão: a consulta sai da agenda da RXSync. (antes: psql -f scripts/cenarios/12_reservio_dados.sql -c \"UPDATE integracoes_agenda SET reserva_individual_ok = true WHERE cliente_id = 'rsv-cli'; UPDATE agendamentos SET externo_sumiu_confirmar_em = now() - interval '1 minute' WHERE id = 9901\")",
   "inicio": "A cada 2 minutos",
   "itens": [
     {}

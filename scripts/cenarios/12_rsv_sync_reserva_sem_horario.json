@@ -81,10 +81,11 @@
       }
     }
   },
-  "_depois_sql": "SELECT to_char(cursor_em AT TIME ZONE 'UTC', 'YYYY-MM-DD') AS cursor, status FROM integracoes_agenda WHERE cliente_id = 'rsv-cli'",
+  "_depois_sql": "SELECT to_char(cursor_em AT TIME ZONE 'UTC', 'YYYY-MM-DD') AS cursor, status, marco_parado_rodadas AS rodadas FROM integracoes_agenda WHERE cliente_id = 'rsv-cli'",
   "_espera": [
     "\"cursor\":\"2026-01-01\"",
-    "\"status\":\"ok\""
+    "\"status\":\"ok\"",
+    "\"rodadas\":1"
   ],
   "_ambiente": {
     "SIMULAR_AGORA": "@DIA+0@T12:00:00-03:00"

@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 11, lembrete de clínica com o Reservio (DEC-311): antes de mandar, pede ao 12 a conferência da reserva; o 12 confirmou (enviar = true) e o lembrete sai. (antes: psql -f scripts/cenarios/12_reservio_dados.sql -c \"UPDATE agendamentos SET cliente_id = 'rsv-cli', inicio = ((now() AT TIME ZONE 'America/Sao_Paulo')::date + time '10:00') AT TIME ZONE 'America/Sao_Paulo' + interval '20 hours', fim = ((now() AT TIME ZONE 'America/Sao_Paulo')::date + time '10:00') AT TIME ZONE 'America/Sao_Paulo' + interval '20 hours' + interval '40 minutes', externo_inicio = ((now() AT TIME ZONE 'America/Sao_Paulo')::date + time '10:00') AT TIME ZONE 'America/Sao_Paulo' + interval '20 hours', externo_fim = ((now() AT TIME ZONE 'America/Sao_Paulo')::date + time '10:00') AT TIME ZONE 'America/Sao_Paulo' + interval '20 hours' + interval '40 minutes', criado_em = now() - interval '2 days', lembretes_enviados = '' WHERE id = 9901; DELETE FROM agendamentos WHERE id = 9902\")",
+  "_sobre": "Workflow 11, lembrete de clínica com o Reservio (DEC-311): a rodada do 12 conferiu a reserva há menos de 12 minutos: o lembrete sai direto, sem chamar o 12. (antes: psql -f scripts/cenarios/12_reservio_dados.sql -c \"UPDATE agendamentos SET cliente_id = 'rsv-cli', inicio = ((now() AT TIME ZONE 'America/Sao_Paulo')::date + time '10:00') AT TIME ZONE 'America/Sao_Paulo' + interval '20 hours', fim = ((now() AT TIME ZONE 'America/Sao_Paulo')::date + time '10:00') AT TIME ZONE 'America/Sao_Paulo' + interval '20 hours' + interval '40 minutes', externo_inicio = ((now() AT TIME ZONE 'America/Sao_Paulo')::date + time '10:00') AT TIME ZONE 'America/Sao_Paulo' + interval '20 hours', externo_fim = ((now() AT TIME ZONE 'America/Sao_Paulo')::date + time '10:00') AT TIME ZONE 'America/Sao_Paulo' + interval '20 hours' + interval '40 minutes', criado_em = now() - interval '2 days', lembretes_enviados = '' WHERE id = 9901; DELETE FROM agendamentos WHERE id = 9902; UPDATE agendamentos SET externo_conferido_em = now() - interval '5 minutes' WHERE id = 9901\")",
   "inicio": "Consultas a lembrar",
   "itens": [
     {
@@ -15,7 +15,7 @@
             "24"
           ],
           "fila": false,
-          "pesquisa": false,
+          "pesquisa": true,
           "pesquisa_horas": 3
         },
         {
@@ -38,7 +38,9 @@
         "rsv-sem"
       ],
       "ids_fila": [],
-      "ids_pesquisa": []
+      "ids_pesquisa": [
+        "rsv-cli"
+      ]
     }
   ],
   "fixos": {
@@ -56,7 +58,7 @@
               "24"
             ],
             "fila": false,
-            "pesquisa": false,
+            "pesquisa": true,
             "pesquisa_horas": 3
           },
           {
@@ -79,30 +81,22 @@
           "rsv-sem"
         ],
         "ids_fila": [],
-        "ids_pesquisa": []
+        "ids_pesquisa": [
+          "rsv-cli"
+        ]
       }
     ]
   },
   "seguir": true,
   "_espera": [
-    "Conferir no Reservio? [saída 0]",
-    "Pedir conferência",
-    "Conferir no Reservio (12)",
-    "Lembrete conferido",
+    "Lembrete pronto? [saída 0]",
     "Enviar lembrete"
   ],
-  "_nao_espera": [],
+  "_nao_espera": [
+    "Pedir conferência",
+    "Conferir no Reservio (12)"
+  ],
   "_ambiente": {
     "SIMULAR_AGORA": "10:00"
-  },
-  "simular": {
-    "Conferir no Reservio (12)": [
-      {
-        "ok": true,
-        "id": "9901",
-        "enviar": true,
-        "motivo": "ok"
-      }
-    ]
   }
 }

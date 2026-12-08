@@ -22,12 +22,13 @@
       }
     ]
   },
-  "_depois_sql": "SELECT status, (SELECT count(*) FROM integracao_pendencias WHERE agendamento_id = 9901 AND tipo = 'conferir' AND resolvido_em IS NULL) AS tarefas FROM agendamentos WHERE id = 9901",
+  "_depois_sql": "SELECT status, (SELECT count(*) FROM integracao_pendencias WHERE agendamento_id = 9901 AND tipo = 'conferir' AND resolvido_em IS NULL) AS tarefas, (SELECT conferir_falhou_em IS NOT NULL FROM integracoes_agenda WHERE cliente_id = 'rsv-cli') AS parado FROM agendamentos WHERE id = 9901",
   "_espera": [
     "\"enviar\":false",
     "\"motivo\":\"sem_resposta\"",
     "\"status\":\"confirmado\"",
-    "\"tarefas\":\"1\""
+    "\"tarefas\":\"1\"",
+    "\"parado\":true"
   ],
   "_ambiente": {
     "SIMULAR_AGORA": "@DIA+0@T12:00:00-03:00"

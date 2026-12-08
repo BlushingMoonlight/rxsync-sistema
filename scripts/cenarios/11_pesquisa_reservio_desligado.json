@@ -1,0 +1,95 @@
+{
+  "_sobre": "Workflow 11, pesquisa de satisfação (DEC-311): com o Reservio desligado na clínica, a regra da conferência não vale: a pesquisa segue como antes. (antes: psql -f scripts/cenarios/12_reservio_dados.sql -c \"UPDATE agendamentos SET inicio = now() - interval '4 hours', fim = now() - interval '3 hours 20 minutes', conversa_id = 5001, externo_conferido_em = NULL, pesquisa_enviada_em = NULL WHERE id = 9901; DELETE FROM agendamentos WHERE id = 9902; UPDATE cadastro SET func_reservio = 'NAO' WHERE cliente_id = 'rsv-cli'\")",
+  "inicio": "Pesquisas a enviar",
+  "itens": [
+    {
+      "clientes": [
+        {
+          "cliente_id": "rsv-cli",
+          "inbox_id": "7",
+          "nome_exibicao": "Clínica Reservio",
+          "plano": "Gestao",
+          "fuso": "America/Sao_Paulo",
+          "preconsulta": false,
+          "offsets": [
+            "24"
+          ],
+          "fila": false,
+          "pesquisa": true,
+          "pesquisa_horas": 3
+        },
+        {
+          "cliente_id": "rsv-sem",
+          "inbox_id": "8",
+          "nome_exibicao": "Clínica Sem Reservio",
+          "plano": "Gestao",
+          "fuso": "America/Sao_Paulo",
+          "preconsulta": false,
+          "offsets": [
+            "24"
+          ],
+          "fila": false,
+          "pesquisa": false,
+          "pesquisa_horas": 3
+        }
+      ],
+      "ids_lembrete": [
+        "rsv-cli",
+        "rsv-sem"
+      ],
+      "ids_fila": [],
+      "ids_pesquisa": [
+        "rsv-cli"
+      ]
+    }
+  ],
+  "fixos": {
+    "Preparar clientes": [
+      {
+        "clientes": [
+          {
+            "cliente_id": "rsv-cli",
+            "inbox_id": "7",
+            "nome_exibicao": "Clínica Reservio",
+            "plano": "Gestao",
+            "fuso": "America/Sao_Paulo",
+            "preconsulta": false,
+            "offsets": [
+              "24"
+            ],
+            "fila": false,
+            "pesquisa": true,
+            "pesquisa_horas": 3
+          },
+          {
+            "cliente_id": "rsv-sem",
+            "inbox_id": "8",
+            "nome_exibicao": "Clínica Sem Reservio",
+            "plano": "Gestao",
+            "fuso": "America/Sao_Paulo",
+            "preconsulta": false,
+            "offsets": [
+              "24"
+            ],
+            "fila": false,
+            "pesquisa": false,
+            "pesquisa_horas": 3
+          }
+        ],
+        "ids_lembrete": [
+          "rsv-cli",
+          "rsv-sem"
+        ],
+        "ids_fila": [],
+        "ids_pesquisa": [
+          "rsv-cli"
+        ]
+      }
+    ]
+  },
+  "ate": "Montar pesquisas",
+  "_espera": [
+    "Montar pesquisas"
+  ],
+  "_nao_espera": []
+}

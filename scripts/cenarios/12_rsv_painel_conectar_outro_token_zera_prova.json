@@ -1,0 +1,145 @@
+{
+  "_sobre": "Workflow 12, painel (DEC-311): a clínica conecta o mesmo negócio com outro token: a prova volta a zero. (antes: psql -f scripts/cenarios/12_reservio_dados.sql -c \"UPDATE integracoes_agenda SET reserva_individual_ok = true WHERE cliente_id = 'rsv-cli'\")",
+  "inicio": "Webhook (painel)",
+  "itens": [
+    {
+      "body": {
+        "acao": "conectar",
+        "dados": {
+          "plataforma": "reservio",
+          "token": "tok-novo-1234567890"
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-rxsync-painel": "abababababababababababababababababababababababababababababababab"
+      }
+    }
+  ],
+  "ate": "Gravar",
+  "http": {
+    "GET /v2/users/me": {
+      "statusCode": 200,
+      "body": {
+        "data": {
+          "type": "user",
+          "id": "u1",
+          "attributes": {
+            "email": "x@y.z"
+          }
+        }
+      }
+    },
+    "GET /v2/users/me?include=businesses": {
+      "statusCode": 200,
+      "body": {
+        "data": {
+          "type": "user",
+          "id": "u1",
+          "relationships": {
+            "businesses": {
+              "data": [
+                {
+                  "type": "business",
+                  "id": "b1"
+                }
+              ]
+            }
+          }
+        },
+        "included": [
+          {
+            "type": "business",
+            "id": "b1",
+            "attributes": {
+              "name": "Consultório b1"
+            }
+          }
+        ]
+      }
+    },
+    "GET /v2/businesses/b1": {
+      "statusCode": 200,
+      "body": {
+        "data": {
+          "type": "business",
+          "id": "b1",
+          "attributes": {
+            "name": "Consultório b1",
+            "settings": {
+              "timezone": "America/Sao_Paulo"
+            }
+          }
+        }
+      }
+    },
+    "GET /v2/businesses/b1/services": {
+      "statusCode": 200,
+      "body": {
+        "data": [
+          {
+            "type": "service",
+            "id": "s30",
+            "attributes": {
+              "name": "Consulta online",
+              "duration": 1800
+            }
+          },
+          {
+            "type": "service",
+            "id": "s40",
+            "attributes": {
+              "name": "Primeira consulta presencial",
+              "duration": 2400
+            }
+          },
+          {
+            "type": "service",
+            "id": "s45",
+            "attributes": {
+              "name": "Retorno presencial",
+              "duration": 2700
+            }
+          },
+          {
+            "type": "service",
+            "id": "s55",
+            "attributes": {
+              "name": "Consulta CarePlus",
+              "duration": 3300
+            }
+          }
+        ]
+      }
+    },
+    "GET /v2/businesses/b1/resources": {
+      "statusCode": 200,
+      "body": {
+        "data": [
+          {
+            "type": "resource",
+            "id": "r1",
+            "attributes": {
+              "name": "Dra. Ana Lima"
+            }
+          },
+          {
+            "type": "resource",
+            "id": "r2",
+            "attributes": {
+              "name": "Dr. Bruno Melo"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "_depois_sql": "SELECT business_id, reserva_individual_ok AS provado FROM integracoes_agenda WHERE cliente_id = 'rsv-cli'",
+  "_espera": [
+    "\"business_id\":\"b1\"",
+    "\"provado\":false"
+  ],
+  "_ambiente": {
+    "SIMULAR_AGORA": "@DIA+0@T12:00:00-03:00"
+  }
+}

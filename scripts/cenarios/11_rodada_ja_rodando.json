@@ -1,0 +1,15 @@
+{
+  "_sobre": "Workflow 11 (DEC-311): outra rodada do 11 começou há 3 minutos e ainda vale (o n8n reiniciado, uma execução manual): esta não lê nenhuma clínica, e nenhum lembrete sai duas vezes. (antes: psql -f scripts/cenarios/12_reservio_dados.sql -c \"INSERT INTO estado_workflows (workflow, chave, valor, atualizado_em) VALUES ('11_rodada', 'rodada', '{}', now() - interval '3 minutes')\")",
+  "inicio": "Ler cadastros",
+  "itens": [
+    {}
+  ],
+  "ate": "Preparar clientes",
+  "_espera": [
+    "\"reservas\":\"0\""
+  ],
+  "_nao_espera": [
+    "Preparar clientes"
+  ],
+  "_depois_sql": "SELECT count(*) AS reservas FROM estado_workflows WHERE workflow = '11_rodada' AND atualizado_em > now() - interval '1 minute'"
+}
