@@ -3,7 +3,8 @@
 -- desfeita no fim; clínicas, pessoas e números inventados.
 -- Confere: o número escolhido vira o WhatsApp da clínica (numero_whatsapp, com o 55) e o do cadastro (telefone) fica como
 -- o contato de quem criou a conta; o número com o 55, com máscara ou sem o DDD; só o dono, pela sessão, e só antes do
--- go-live; e o teste grátis conta pelo número que vai atender: o número que já fez um teste noutro cadastro é recusado,
+-- go-live; o DDD sem zero e o 9 na frente do celular; o limite de pedidos (5 por hora e 10 por dia por clínica, antes da
+-- regra do teste); e o teste grátis conta pelo número que vai atender: o número que já fez um teste noutro cadastro é recusado,
 -- e o número escolhido passa a contar para o criar a conta de outra pessoa (rx_conta_whatsapp_usado, DEC-280).
 -- Uso: psql -v ON_ERROR_STOP=1 -d <banco de teste> -f scripts/cenarios/57_conectar_numero_sql157_teste.sql
 BEGIN;
@@ -15,6 +16,13 @@ CREATE FUNCTION pg_temp.sessao(p_cliente text, p_papel text, p_token text) RETUR
   INSERT INTO painel_sessoes (token_hash, usuario_id, cliente_id, expira_em, como)
     SELECT rx_central_sha(p_token), id, cliente_id, now() + interval '8 hours', 'codigo' FROM painel_usuarios
      WHERE cliente_id = p_cliente AND papel = p_papel;
+$$;
+-- Zera a contagem dos pedidos das clínicas do teste (cada parte começa sem pedidos).
+CREATE FUNCTION pg_temp.zerar() RETURNS void LANGUAGE sql AS $$
+  DELETE FROM painel_registro WHERE evento = 'conexao_numero' AND cliente_id LIKE 'CLI-T157-%';
+$$;
+CREATE FUNCTION pg_temp.pedidos(p_cliente text) RETURNS bigint LANGUAGE sql AS $$
+  SELECT count(*) FROM painel_registro WHERE evento = 'conexao_numero' AND cliente_id = p_cliente;
 $$;
 CREATE FUNCTION pg_temp.cad(p_cliente text, p_campo text) RETURNS text LANGUAGE sql AS $$
   SELECT to_jsonb(c)->>p_campo FROM cadastro c WHERE cliente_id = p_cliente ORDER BY row_number LIMIT 1;
@@ -37,13 +45,17 @@ SELECT pg_temp.ok(rx_conexao_numero(repeat('a1', 32), '') IS NULL AND rx_conexao
 
 -- 2) Quem pode: só o dono, pela sessão.
 SELECT pg_temp.ok(rx_conexao_numero(repeat('e1', 32), '41988880202')->>'ok' = 'false', 'a equipe não escolhe o número');
-SELECT pg_temp.ok(rx_conexao_numero(repeat('ff', 32), '41988880202')->>'ok' = 'false', 'sem sessão válida, recusado');
+SELECT pg_temp.ok(rx_conexao_numero(repeat('ff', 32), '41988880202')->>'mensagem' LIKE 'Sua entrada no painel venceu.%', 'sem sessão válida, recusado (a entrada venceu)');
 SELECT pg_temp.ok(rx_conexao_numero('', '41988880202')->>'ok' = 'false', 'sem sessão nenhuma (o link de conexão), recusado');
 SELECT pg_temp.ok(pg_temp.cad('CLI-T157-W', 'numero_whatsapp') = '41999990101', 'e nada foi gravado');
 
 -- 3) O número escrito errado.
 SELECT pg_temp.ok(rx_conexao_numero(repeat('a1', 32), '9999-0000')->>'campo' = 'numero', 'sem o DDD, recusado no campo do número');
 SELECT pg_temp.ok(rx_conexao_numero(repeat('a1', 32), '0199999-0000')->>'ok' = 'false', 'o DDD não começa com zero');
+SELECT pg_temp.ok(rx_conexao_numero(repeat('a1', 32), '40999990000')->>'campo' = 'numero', 'o DDD não termina em zero');
+SELECT pg_temp.ok(rx_conexao_numero(repeat('a1', 32), '41888880202')->>'campo' = 'numero', 'com 11 dígitos, o número começa com 9 (o celular)');
+SELECT pg_temp.ok(rx_conexao_numero(repeat('a1', 32), '5541888880202')->>'campo' = 'numero', 'com o 55 também');
+SELECT pg_temp.ok(pg_temp.pedidos('CLI-T157-W') = 0 AND pg_temp.pedidos('CLI-T157-C') = 0, 'o número escrito errado, a equipe e a sessão vencida não contam pedido (nada sai à Evolution)');
 
 -- 4) O número escolhido vira o WhatsApp da clínica; o do cadastro fica como o contato da dona.
 SELECT pg_temp.ok(rx_conexao_numero(repeat('a1', 32), '(41) 98888-0202') = '{"ok": true, "numero": "5541988880202"}'::jsonb,
@@ -56,6 +68,7 @@ SELECT pg_temp.ok(rx_conexao_numero(repeat('a1', 32), '41999990101')->>'ok' = 't
   'o próprio número do cadastro também pode ser o que atende');
 
 -- 5) Um teste por WhatsApp, pelo número que vai atender.
+SELECT pg_temp.zerar();
 SELECT pg_temp.ok(rx_conexao_numero(repeat('a1', 32), '(41) 97777-0303') @> '{"ok": false, "campo": "numero", "whatsapp_repetido": true}'::jsonb,
   'o número que já fez um teste noutra clínica é recusado');
 SELECT pg_temp.ok(rx_conexao_numero(repeat('a1', 32), '(41) 97777-0303')->>'mensagem' LIKE 'Não deu para começar um teste novo com este WhatsApp.%',
@@ -71,7 +84,32 @@ SELECT pg_temp.ok(NOT rx_conta_whatsapp_usado('41988880202', 'CLI-T157-W'), 'for
 SELECT pg_temp.ok(rx_conexao_numero(repeat('c1', 32), '41977770303')->>'ok' = 'true' AND pg_temp.cad('CLI-T157-C', 'numero_whatsapp') = '5541977770303',
   'o contratado (sem teste) escolhe o número sem a regra do teste grátis');
 
--- 6) Depois do go-live, o número não muda por aqui (é o que está conectado).
+-- 6) O limite de pedidos: 5 por hora e 10 por dia por clínica, contados também quando o número é recusado pela regra
+-- do teste (para não servir para descobrir quais números já testaram).
+SELECT pg_temp.zerar();
+SELECT rx_conexao_numero(repeat('a1', 32), '4197777030' || n) FROM generate_series(1, 2) n;
+SELECT pg_temp.ok(rx_conexao_numero(repeat('a1', 32), '41977770303')->>'whatsapp_repetido' = 'true', 'o número repetido, recusado, conta pedido');
+SELECT pg_temp.ok(rx_conexao_numero(repeat('a1', 32), '41988880404')->>'ok' = 'true', 'o 4º pedido da hora passa');
+SELECT pg_temp.ok(rx_conexao_numero(repeat('a1', 32), '41988880505')->>'ok' = 'true' AND pg_temp.pedidos('CLI-T157-W') = 5, 'o 5º também; 5 pedidos contados');
+SELECT pg_temp.ok(rx_conexao_numero(repeat('a1', 32), '41988880606') = '{"ok": false, "campo": "numero", "limite": true, "mensagem": "Muitas tentativas. Tente de novo daqui a uma hora."}'::jsonb,
+  'o 6º da hora é recusado no campo do número');
+SELECT pg_temp.ok(rx_conexao_numero(repeat('a1', 32), '41977770303') ? 'limite' AND NOT (rx_conexao_numero(repeat('a1', 32), '41977770303') ? 'whatsapp_repetido'),
+  'passado o limite, o número repetido não é mais conferido (não dá para descobrir quais números testaram)');
+SELECT pg_temp.ok(pg_temp.cad('CLI-T157-W', 'numero_whatsapp') = '5541988880505' AND pg_temp.pedidos('CLI-T157-W') = 5,
+  'a recusa pelo limite não grava o número nem conta pedido');
+SELECT pg_temp.ok(rx_conexao_numero(repeat('c1', 32), '41988880707')->>'ok' = 'true', 'o limite é por clínica: a outra clínica pede normalmente');
+-- Uma hora depois, volta a pedir, até 10 no dia.
+UPDATE painel_registro SET quando = quando - interval '2 hours' WHERE evento = 'conexao_numero' AND cliente_id = 'CLI-T157-W';
+SELECT pg_temp.ok(rx_conexao_numero(repeat('a1', 32), '4198888' || (1000 + n)::text)->>'ok' = 'true', 'uma hora depois, pede de novo (' || (5 + n) || 'º do dia)')
+  FROM generate_series(1, 5) n;
+UPDATE painel_registro SET quando = quando - interval '2 hours' WHERE evento = 'conexao_numero' AND cliente_id = 'CLI-T157-W';
+SELECT pg_temp.ok(rx_conexao_numero(repeat('a1', 32), '41988882000')->>'mensagem' = 'Muitas tentativas hoje. Tente de novo amanhã.', 'o 11º do dia é recusado');
+UPDATE painel_registro SET quando = quando - interval '1 day' WHERE evento = 'conexao_numero' AND cliente_id = 'CLI-T157-W';
+SELECT pg_temp.ok(rx_conexao_numero(repeat('a1', 32), '41988882000')->>'ok' = 'true', 'no dia seguinte, pede de novo');
+SELECT pg_temp.ok((SELECT detalhe = '{"final": "2000"}'::jsonb FROM painel_registro WHERE evento = 'conexao_numero' AND cliente_id = 'CLI-T157-W' ORDER BY id DESC LIMIT 1),
+  'o registro guarda só os 4 últimos dígitos');
+
+-- 7) Depois do go-live, o número não muda por aqui (é o que está conectado).
 SELECT pg_temp.ok(rx_conexao_numero(repeat('b1', 32), '41922220202')->>'ok' = 'false' AND pg_temp.cad('CLI-T157-L', 'numero_whatsapp') = '5541955550606',
   'no ar, o número não muda pela escolha');
 SELECT pg_temp.ok((SELECT provolatile FROM pg_proc WHERE proname = 'rx_conexao_numero') = 'v', 'a rx_conexao_numero é volátil (grava)');

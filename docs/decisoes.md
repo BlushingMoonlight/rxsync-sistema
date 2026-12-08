@@ -8275,8 +8275,8 @@ pergunta repetida; a retomada sai do 10**
     "Pedir o código". O código de números sai para o número escolhido, e o QR continua como alternativa ("Mostrar o
     código QR"). Na tela do código, "Trocar o número" volta à pergunta;
   - **o número escolhido vira o WhatsApp da clínica** (`numero_whatsapp`, com o 55): o painel manda o número ao 23 no
-    pedido do código (`qr`), e a `rx_conexao_numero` (`sql/157`) confere o número (o DDD e o número), só aceita o dono,
-    pela sessão, e só antes do go-live, e grava. No go-live, o 23 continua gravando o número que conectou de fato. O
+    pedido do código (`qr`), e a `rx_conexao_numero` (`sql/157`) confere o número (o DDD sem zero e o número; com 11
+    dígitos, o 9 na frente), só aceita o dono, pela sessão, e só antes do go-live, e grava. No go-live, o 23 continua gravando o número que conectou de fato. O
     WhatsApp do cadastro (`telefone`, o "Telefone do responsável" em Conta › Contato e responsável técnico) não muda:
     fica como o contato de quem criou a conta;
   - **o teste grátis conta pelo número que vai atender:** na conta em teste, o número escolhido que já está noutro
@@ -8284,6 +8284,13 @@ pergunta repetida; a retomada sai do 10**
     ("Não deu para começar um teste novo com este WhatsApp."), sem dizer de quem é, e a tela volta à pergunta. Gravado, o
     número escolhido passa a contar para o criar a conta de outra pessoa (a `rx_conta_whatsapp_usado` já olha o
     `numero_whatsapp`). O contratado do cadastro antigo, que não tem teste, escolhe sem essa regra;
+  - **o limite de pedidos:** cada número escolhido é um pedido de código que sai à Evolution. Até 5 por hora e 10 por
+    dia por clínica, contados no `painel_registro` (evento `conexao_numero`, só os 4 últimos dígitos), antes da regra do
+    teste, para a recusa do número repetido também contar. Passado o limite, a recusa curta no campo do número ("Muitas
+    tentativas. Tente de novo daqui a uma hora." ou "Muitas tentativas hoje. Tente de novo amanhã."), sem conferir o
+    número nem pedir código. Assim a pergunta não serve para descobrir quais números já testaram (o criar a conta já tem
+    o limite dele, no `sql/136`) nem para mandar código sem parar a números de terceiros, o que poderia fazer o WhatsApp
+    marcar o número da RXSync na Evolution;
   - **o menor conserto possível:** a `rx_conta_minimo` não muda (os PRs abertos do CP-5 a refazem); o "Ler cadastros
     (link)" do 23 chama a `rx_conexao_numero`, e o "Achar cliente" usa o número escolhido no código de números ou devolve
     a recusa (com o `campo`, pelo "Responder erro").
@@ -8299,8 +8306,9 @@ pergunta repetida; a retomada sai do 10**
 - **Situação:** vigente. Substitui em parte a [DEC-280](#dec-280) (o número do WhatsApp no mínimo e o teste contado só
   pelo criar a conta). O código: o `sql/157` (a `rx_conexao_numero`), o 23 (o "Porteiro", o "Ler cadastros (link)", o
   "Achar cliente" e o "Responder erro") e o `painel/primeiro.js` do `rxsync`; os testes: o
-  `57_conectar_numero_sql157_teste.sql`, os cenários `23_conexao_numero_escolhido`, `23_conexao_numero_repetido` e
-  `23_conexao_numero_depois_golive`, e o `painel_whatsapp_numero.mjs` do `rxsync`.
+  `57_conectar_numero_sql157_teste.sql`, os cenários `23_conexao_numero_escolhido`, `23_conexao_numero_repetido`,
+  `23_conexao_numero_depois_golive`, `23_conexao_numero_limite`, `23_conexao_numero_equipe` e
+  `23_conexao_numero_sessao_vencida`, e o `painel_whatsapp_numero.mjs` do `rxsync`.
 - **Código antigo:** —
 - **Origem:** o caso de 07/12/2026, trazido pelo orquestrador em 08/12/2026.
 - **Mapa:** [`clientes.md`](mapa/clientes.md), [`banco.md`](mapa/banco.md), [`painel-novo.md`](mapa/painel-novo.md),
