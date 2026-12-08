@@ -913,6 +913,14 @@
       }
     },
     {
+      "id": "4d46668a-963c-5dcb-83ae-20dc3ed973cd",
+      "name": "Lembrete pronto?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -2128,
+        400
+      ],
       "parameters": {
         "conditions": {
           "options": {
@@ -936,20 +944,9 @@
           "combinator": "and"
         },
         "options": {}
-      },
-      "id": "4d46668a-963c-5dcb-83ae-20dc3ed973cd",
-      "name": "Lembrete pronto?",
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2.2,
-      "position": [
-        -2128,
-        400
-      ]
+      }
     },
     {
-      "parameters": {
-        "jsCode": "// DEC-311: o pedido ao 12 (\"Quando chamado pelo 24\", acao = conferir): só a clínica e o número da consulta. No máximo 20\n// por rodada (o resto fica para a próxima, sem lembrete); o 12 espera o Reservio até 5 segundos e, depois de uma falha,\n// não chama mais o Reservio para aquela clínica por 3 minutos. perto: o lembrete se perde em menos de 30 minutos.\nreturn $input.all().slice(0, 20).map((it, idx) => ({ json: { acao: 'conferir', cliente_id: it.json.cliente_id, id: String(it.json.id), origem: 'lembrete', perto: it.json.perto === true }, pairedItem: { item: idx } }));"
-      },
       "id": "1b1699d4-5e18-5cd8-b2d7-c609083220ae",
       "name": "Pedir conferência",
       "type": "n8n-nodes-base.code",
@@ -957,9 +954,21 @@
       "position": [
         -2128,
         1500
-      ]
+      ],
+      "parameters": {
+        "jsCode": "// DEC-311: o pedido ao 12 (\"Quando chamado pelo 24\", acao = conferir): só a clínica e o número da consulta. No máximo 20\n// por rodada (o resto fica para a próxima, sem lembrete); o 12 espera o Reservio até 5 segundos e, depois de uma falha,\n// não chama mais o Reservio para aquela clínica por 3 minutos. perto: o lembrete se perde em menos de 30 minutos.\nreturn $input.all().slice(0, 20).map((it, idx) => ({ json: { acao: 'conferir', cliente_id: it.json.cliente_id, id: String(it.json.id), origem: 'lembrete', perto: it.json.perto === true }, pairedItem: { item: idx } }));"
+      }
     },
     {
+      "id": "df072f34-9e02-532a-8322-06aad3331d62",
+      "name": "Conferir no Reservio (12)",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1,
+      "onError": "continueRegularOutput",
+      "position": [
+        -1904,
+        1500
+      ],
       "parameters": {
         "source": "database",
         "workflowId": {
@@ -972,25 +981,9 @@
         "options": {
           "waitForSubWorkflow": true
         }
-      },
-      "id": "df072f34-9e02-532a-8322-06aad3331d62",
-      "name": "Conferir no Reservio (12)",
-      "type": "n8n-nodes-base.executeWorkflow",
-      "typeVersion": 1,
-      "onError": "continueRegularOutput",
-      "position": [
-        -1904,
-        1500
-      ]
+      }
     },
     {
-      "parameters": {
-        "operation": "executeQuery",
-        "query": "-- DEC-311 (sql/158): as consultas pedidas nesta rodada que não ficaram conferidas (o Reservio sem resposta, a consulta\n-- ainda sem reserva ou o 12 com erro) viram a tarefa \"conferir\": o lembrete não sai, e a clínica vê em \"Precisa de você\".\n-- Só as que estão para perder o lembrete (menos de 30 minutos), inclusive as que passaram do teto de 20; as outras\n-- esperam a próxima rodada (a tarefa sai antes só na segunda falha seguida, pelo 12). Junta pelos números que o\n-- \"Decidir lembretes\" pediu (não pelo item de cada resposta do 12). Uma vez por rodada.\nSELECT rx_reservio_lembrete_sem_conferencia($1::bigint[]) AS tarefas;",
-        "options": {
-          "queryReplacement": "={{ [ '{' + $('Decidir lembretes').all().filter(x => x.json.acao === 'conferir' && x.json.perto === true).map(x => String(x.json.id).replace(/\\D/g, '')).filter(Boolean).join(',') + '}' ] }}"
-        }
-      },
       "id": "fc519faf-c987-56da-8ddf-c25d5d5079fb",
       "name": "Abrir tarefas (conferir)",
       "type": "n8n-nodes-base.postgres",
@@ -1001,6 +994,13 @@
         -1680,
         1500
       ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- DEC-311 (sql/158): as consultas pedidas nesta rodada que não ficaram conferidas (o Reservio sem resposta, a consulta\n-- ainda sem reserva ou o 12 com erro) viram a tarefa \"conferir\": o lembrete não sai, e a clínica vê em \"Precisa de você\".\n-- Só as que estão para perder o lembrete (menos de 30 minutos), inclusive as que passaram do teto de 20; as outras\n-- esperam a próxima rodada (a tarefa sai antes só na segunda falha seguida, pelo 12). Junta pelos números que o\n-- \"Decidir lembretes\" pediu (não pelo item de cada resposta do 12). Uma vez por rodada.\nSELECT rx_reservio_lembrete_sem_conferencia($1::bigint[]) AS tarefas;",
+        "options": {
+          "queryReplacement": "={{ [ '{' + $('Decidir lembretes').all().filter(x => x.json.acao === 'conferir' && x.json.perto === true).map(x => String(x.json.id).replace(/\\D/g, '')).filter(Boolean).join(',') + '}' ] }}"
+        }
+      },
       "credentials": {
         "postgres": {
           "id": "y4Xsufqpm5xfLr96",
