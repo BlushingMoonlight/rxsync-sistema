@@ -338,6 +338,7 @@ correspondente.
 | [DEC-315](#dec-315) | O go-live que não acontece com o WhatsApp conectado deixa de ser calado: o painel só diz "A assistente está no ar" depois do go-live, diz "A assistente ainda não está no ar" e o que falta, e o 23 avisa em Alertas (`sql/162`) | vigente | — |
 | [DEC-316](#dec-316) | A mensagem de paciente que cai numa regra que cala (o `ativo` NAO, a caixa sem clínica no ar, a caixa do teste no lugar da do WhatsApp, a conversa atribuída) vira aviso em Alertas, um por clínica e por motivo por dia, e o 10 tem o teste de ponta a ponta sem celular (`sql/163`) | vigente | — |
 | [DEC-318](#dec-318) | Reservio (a contagem "diferente" da CLI-904 em 09/12/2026): o horário do Reservio que não casa pelo código procura primeiro a reserva que a RXSync já conhece (o mesmo código do horário, ou o mesmo início e profissional), lida pelo código, antes do filtro por horário, que o Reservio ignora; a contagem diz as horas dos horários sem reserva achada | vigente | — |
+| [DEC-319](#dec-319) | A primeira mensagem não se perde no go-live: a mensagem do WhatsApp que chega antes de a clínica ir ao ar espera até 1 hora e, quando ela vai, a assistente responde à última de cada conversa, uma vez, com as regras de sempre (`sql/166`) | vigente | — |
 | [DEC-320](#dec-320) | Reservio, os riscos menores da cancelada que a equipe excluiu (DEC-313): a hora do cancelamento nunca vazia (a da exclusão, e a reserva marcada de novo pelo paciente entra); a reserva remarcada lá fica guardada com o horário novo; a limpeza pelo 03, todo dia, de todas as clínicas (a guardada pelo código, 400 dias); a tarefa sem a consulta com o nome do paciente (`sql/167`) | vigente | — |
 | [DEC-099](#dec-099) | Link de pagamento para a consulta marcada pela equipe, só quando ela pede | vigente | — |
 
@@ -8761,6 +8762,64 @@ pergunta repetida; a retomada sai do 10**
 - **Código antigo:** —
 - **Origem:** a contagem da CLI-904 de 09/12/2026, rodada pelo Jean às 11h17, trazida pelo orquestrador.
 - **Mapa:** [`atendimento.md`](mapa/atendimento.md).
+
+### DEC-319
+**A primeira mensagem não se perde no go-live: a mensagem que chega antes de a clínica ir ao ar espera até 1 hora**
+- **Data:** 09/12/2026.
+- **Contexto:** a clínica nova conecta o WhatsApp e, como o painel pede, manda um "oi" de teste de outro celular. O
+  go-live é do workflow 23, de 5 em 5 minutos: até ele gravar a caixa do WhatsApp no cadastro e ligar a clínica, o 10
+  não acha clínica no ar para a caixa e para no "Ler cadastro" (desde a DEC-316, com o aviso "calada" em Alertas). A
+  mensagem se perdia: nada a respondia depois do go-live, e a clínica achava que a assistente não funciona. O caso que
+  trouxe isso: o "oi" de teste da CLI-914 às 16h34 de 08/12/2026 (DEC-315); o n8n não guarda as execuções que deram
+  certo, e a consulta só de leitura da descrição do PR diz se ele chegou antes do go-live.
+- **Decisão (pedido do Jean de 09/12/2026, trazido pelo orquestrador):**
+  - **o fluxo:** quem manda é qualquer pessoa que escreve no WhatsApp da clínica antes do go-live (na prática, a própria
+    clínica testando). A mensagem nova do WhatsApp (com o id `WAID:`) numa caixa sem clínica no ar espera: o 10 guarda
+    só o id da mensagem e a hora da chegada (`rx_espera_guardar`, `estado_workflows` `10_espera`, por caixa e conversa)
+    e confere de 2 em 2 minutos (`rx_espera_conferir`). Quando a clínica daquela caixa vai ao ar, a mensagem segue pelo
+    caminho de sempre do 10, e a assistente responde a ela como responderia na hora: a primeira resposta, com a
+    apresentação (DEC-282);
+  - **só a última mensagem de cada contato, uma vez cada:** a mensagem seguinte da mesma conversa toma o lugar da
+    anterior (a anterior para); a marca sai na hora em que a clínica vai ao ar, então a mensagem é respondida uma vez só;
+  - **até 1 hora:** a mensagem que chegou mais de 1 hora antes de a clínica ir ao ar não é respondida (a marca sai);
+  - **as regras da assistente valem iguais** (DEC-272, 282 e 284): a idade da mensagem é medida pela hora em que ela
+    chegou ao 10 (a mensagem tinha de ser nova ao chegar; nada do histórico, do próprio aparelho nem de menu de robô);
+    se a clínica respondeu na conversa enquanto a mensagem esperava, a assistente fica calada as 12 horas de sempre; a
+    franquia e a conferência da última mensagem antes de enviar também valem. **A conversa atribuída é conferida de
+    novo depois da espera:** o 10 lê a conversa no Chatwoot na hora ("Ler a conversa depois da espera"); se alguém da
+    equipe assumiu a conversa enquanto a mensagem esperava, a assistente fica calada e sai o aviso "calada" da conversa
+    atribuída (DEC-316); sem a leitura (o Chatwoot não respondeu), também não responde. A espera não liga a
+    clínica: o go-live continua só do 23, com as conferências dele (o número reservado, DEC-314; o teste por WhatsApp,
+    DEC-270), e a mensagem de uma clínica que não vai ao ar fica sem resposta, como antes;
+  - **não espera:** o chat de um site (`Channel::WebWidget`), a mensagem sem o id do WhatsApp, a caixa de uma clínica
+    pausada, suspensa ou no ar, e mais de 20 conversas esperando na mesma caixa;
+  - **o que fica guardado:** nada do paciente vai para o banco da RXSync (nem o nome, nem o telefone, nem o texto): lá
+    ficam só os números da caixa, da conversa e da mensagem e a hora da chegada, até 2 horas. A execução do 10 que
+    espera fica no n8n por até 1 hora, com o corpo do webhook do Chatwoot (que traz o texto, o nome e o telefone do
+    paciente), e sai no fim, como toda execução do 10 que dá certo (o 10 não guarda as execuções que dão certo).
+- **Por quê:** a primeira mensagem é o teste da clínica; perdê-la faz a clínica nova achar que a assistente não
+  funciona, no primeiro minuto. Responder depois, uma vez e só à última, é o que uma pessoa faria ao chegar.
+- **Descartado:** fazer o go-live na hora da mensagem (o go-live tem o e-mail, a FAQ e as conferências do 23; duplicar o
+  caminho arrisca dois go-lives, como na DEC-315); o 23 reenviar a mensagem ao 10 (precisaria guardar o texto do
+  paciente e assinar um pedido no lugar do Chatwoot); responder a todas as mensagens que chegaram antes (a pessoa
+  receberia uma resposta por mensagem); esperar mais de 1 hora (a resposta viria fora de hora).
+- **Fica como risco aceito:** o aviso "calada" da chegada (DEC-316) sai mesmo quando a clínica vai ao ar logo depois e a
+  mensagem é respondida; cada mensagem que espera é uma execução do 10 parada no n8n por até 1 hora (no máximo 20
+  conversas por caixa); e a caixa que não é de clínica nenhuma também espera. Antes do go-live, a caixa do WhatsApp da
+  clínica nova ainda não está no cadastro (o 23 só grava o `inbox_id` e o `inbox_id_whatsapp` no "Ligar o cliente", o
+  próprio go-live; o cadastro do 20 nasce com a caixa vazia), então não há como saber, na chegada, de qual clínica em
+  implantação ela é: restringir a espera às caixas cadastradas perderia justamente a primeira mensagem. Uma caixa
+  órfã (de uma clínica que saiu, por exemplo) gera execuções que esperam 1 hora e param, no máximo 20 por caixa.
+- **Questões abertas:** nenhuma.
+- **Situação:** vigente. O código: o `sql/166` (a `rx_espera_guardar` e a `rx_espera_conferir`) e o workflow 10
+  ("Guardar na espera", "Esperar o go-live?", "Esperar 2 minutos", "Conferir o go-live", "Foi ao ar?", "Seguir
+  esperando?", "Ler a conversa depois da espera", "Conversa livre depois da espera?" e "Atribuída na espera?"; o "Buscar mensagem na Evolution" e o "Mensagem é nova?" usam a instância e a hora da chegada da espera);
+  os testes: os cenários `10_golive_espera_responde` (falha sem o conserto) e `10_golive_espera_atribuida` e o
+  `10_golive_espera_sql166_teste.sql`.
+- **Código antigo:** —
+- **Origem:** o "oi" de teste da CLI-914 em 08/12/2026, trazido pelo orquestrador em 09/12.
+- **Mapa:** [`atendimento.md`](mapa/atendimento.md), [`banco.md`](mapa/banco.md),
+  [`funcionalidades.md`](mapa/funcionalidades.md).
 
 ### DEC-320
 **Reservio: os riscos menores da consulta cancelada que a equipe excluiu**

@@ -1,0 +1,112 @@
+{
+  "_sobre": "Workflow 10 (DEC-319, sql/166): a clínica nova conecta o WhatsApp e manda um \"oi\" de teste antes do go-live (a caixa 882 ainda não está no cadastro; a clínica está Em implantação, com o ativo NAO). Enquanto a mensagem espera, o go-live acontece (um gatilho só deste teste faz o papel do workflow 23: grava a caixa e liga a clínica quando a mensagem entra na espera). Enquanto a mensagem esperava, alguém da equipe assumiu a conversa no Chatwoot. Esperado: depois do go-live, o 10 lê a conversa de novo, vê a atribuição e fica calado (DEC-316: o aviso \"calada\" da conversa atribuída); nada sai pelo \"Enviar resposta no Chatwoot\". (antes: psql -c \"INSERT INTO config_segredos (nome, valor) VALUES ('chatwoot_webhook_segredo', 'segredo-de-teste')\" -c \"UPDATE config_segredos SET valor = 'recusar' WHERE nome = 'chatwoot_webhook_modo'\" -c \"INSERT INTO cadastro (cliente_id, nome_exibicao, plano, status, ativo, inbox_id, inbox_id_whatsapp, instancia_evolution, numero_whatsapp, token_autoedicao, data_golive, modalidade) VALUES ('CLI-ESP', 'Clínica Espera', 'Essencial', 'Em implantação', 'NAO', '', '', 'cli-esp', '', 'Espabcdefghijkmnopqrstuvwxyz', '', 'contratado')\" -c \"CREATE FUNCTION teste_golive_durante_a_espera() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN UPDATE cadastro SET ativo = 'SIM', status = 'Ativo', inbox_id = '882', inbox_id_whatsapp = '882', numero_whatsapp = '5541900009998', data_golive = to_char(now(), 'YYYY-MM-DD') WHERE cliente_id = 'CLI-ESP'; RETURN NULL; END $$\" -c \"CREATE TRIGGER golive_durante_a_espera AFTER INSERT ON estado_workflows FOR EACH ROW WHEN (NEW.workflow = '10_espera') EXECUTE FUNCTION teste_golive_durante_a_espera()\")",
+  "inicio": "Webhook",
+  "itens": [
+    {
+      "body": {
+        "event": "message_created",
+        "message_type": "incoming",
+        "id": 9201,
+        "source_id": "WAID:ESP0001",
+        "content": "oi",
+        "account": {
+          "id": 1
+        },
+        "inbox": {
+          "id": 882
+        },
+        "conversation": {
+          "id": 7201,
+          "meta": {
+            "assignee": null,
+            "sender": {
+              "phone_number": "+5541900000201",
+              "identifier": "5541900000201@s.whatsapp.net",
+              "name": "Paciente Teste"
+            }
+          }
+        },
+        "sender": {
+          "phone_number": "+5541900000201",
+          "identifier": "5541900000201@s.whatsapp.net",
+          "name": "Paciente Teste"
+        },
+        "attachments": []
+      },
+      "headers": {
+        "content-type": "application/json"
+      },
+      "_corpo_cru": "{\"event\":\"message_created\",\"message_type\":\"incoming\",\"id\":9201,\"source_id\":\"WAID:ESP0001\",\"content\":\"oi\",\"account\":{\"id\":1},\"inbox\":{\"id\":882},\"conversation\":{\"id\":7201,\"meta\":{\"assignee\":null,\"sender\":{\"phone_number\":\"+5541900000201\",\"identifier\":\"5541900000201@s.whatsapp.net\",\"name\":\"Paciente Teste\"}}},\"sender\":{\"phone_number\":\"+5541900000201\",\"identifier\":\"5541900000201@s.whatsapp.net\",\"name\":\"Paciente Teste\"},\"attachments\":[]}",
+      "_assinar": "segredo-de-teste"
+    }
+  ],
+  "simular": {
+    "Agente IA": [
+      {
+        "output": "Olá! Aqui é a assistente da Clínica Espera. Como posso ajudar?"
+      }
+    ],
+    "Conferir última": [
+      {
+        "payload": [
+          {
+            "id": 9201,
+            "message_type": 0,
+            "content": "oi"
+          }
+        ]
+      }
+    ],
+    "Buscar mensagem na Evolution": [
+      {
+        "messages": {
+          "records": [
+            {
+              "key": {
+                "id": "ESP0001",
+                "fromMe": false
+              },
+              "messageTimestamp": "@EPOCH+0@"
+            }
+          ]
+        }
+      }
+    ],
+    "Conferir antes de enviar": [
+      {
+        "payload": [
+          {
+            "id": 9201,
+            "message_type": 0,
+            "content": "oi"
+          }
+        ]
+      }
+    ],
+    "Ler a conversa depois da espera": [
+      {
+        "id": 7201,
+        "inbox_id": 882,
+        "meta": {
+          "assignee": {
+            "id": 5,
+            "name": "Atendente"
+          }
+        }
+      }
+    ]
+  },
+  "mostrar_corpo_http": true,
+  "_espera": [
+    "Foi ao ar? [saída 0]",
+    "Conversa livre depois da espera? [saída 1]",
+    "Atribuída na espera? [saída 0]",
+    "Avisar (conversa atribuída)",
+    "\"atribuida\":1"
+  ],
+  "_nao_espera": [
+    "Enviar resposta no Chatwoot",
+    "Buscar mensagem na Evolution"
+  ],
+  "_depois_sql": "SELECT count(*)::int AS atribuida FROM central_avisos WHERE tipo = 'calada_atribuida' AND cliente_id = 'CLI-ESP'"
+}
