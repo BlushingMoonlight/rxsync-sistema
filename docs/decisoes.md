@@ -353,6 +353,7 @@ correspondente.
 | [DEC-320](#dec-320) | Reservio, os riscos menores da cancelada que a equipe excluiu (DEC-313): a hora do cancelamento nunca vazia (a da exclusão, e a reserva marcada de novo pelo paciente entra); a reserva remarcada lá fica guardada com o horário novo; a limpeza pelo 03, todo dia, de todas as clínicas (a guardada pelo código, 400 dias); a tarefa sem a consulta com o nome do paciente (`sql/167`) | vigente | — |
 | [DEC-321](#dec-321) | A IA das clínicas e da Central no Claude (o Sonnet 5.5), com a OpenAI de reserva automática: o 08 pergunta com o cache de verdade e a falta de crédito liga a reserva com aviso; o 09 volta ao Claude de hora em hora; o 10 e o 13 sem o nó de agente; duas chaves na Central (a clínica interna primeiro, depois todas, cada uma quando os Termos v14 valem para ela); a Anthropic nos Termos v14 (o aviso de 30 dias no dia seguinte; a v13 avisada não muda) e na Política v34 (`sql/168`) | vigente (desligada até as chaves) | — |
 | [DEC-322](#dec-322) | O aceite dos Termos v14 por WhatsApp: o Jean avisa as clínicas pela conversa, e o "ok" de cada uma vale como aceite, gravado com a hora verdadeira do ok e o canal "WhatsApp, confirmado pelo Jean" (`sql/169`); com ele, a clínica passa ao Claude na hora (com a `ia_claude_todas`) e não recebe o aviso de 30 dias | vigente | — |
+| [DEC-323](#dec-323) | A CLI-914 volta depois da exclusão que ela mesma confirmou: 30 dias de teste grátis a contar da aplicação, a Implantação completa dispensada, a exclusão anulada e os dados guardados (`sql/170`) | vigente | — |
 | [DEC-324](#dec-324) | O mini teste: os valores são de exemplo e a assistente diz isso quando fala de um, só fala de valor se perguntarem e termina cada resposta oferecendo o horário do serviço principal (o clínico fica com o profissional); a origem do lead diz "página inicial" em vez de "/" (`sql/171`) | vigente | — |
 | [DEC-325](#dec-325) | De onde a pessoa veio: o site guarda na aba só o domínio do endereço de referência (como google.com, nunca o endereço completo) e o manda com o teste ao vivo, o chat e o pedido de demonstração; a Central › Leads mostra "veio de google.com"; Política v35 (`sql/172`) | vigente | — |
 | [DEC-326](#dec-326) | O assistente de gestão num balão no canto de baixo, com a apresentação de 3 passos na primeira vez, e no painel em todos os planos (o WhatsApp e o resumo do dia seguem do Gestão): nasce ligado, 20 perguntas por dia no Essencial e no teste, "Desfazer" por 24 horas; a Central com o mesmo balão, sem exemplos (desenho em `docs/front/assistente-balao.md`; o código vem depois) | vigente | — |
@@ -9758,6 +9759,47 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
 - **Mapa:** [`banco.md`](mapa/banco.md), [`funcionalidades.md`](mapa/funcionalidades.md); os pontos jurídicos em
   [`lgpd/pontos-juridicos.md`](lgpd/pontos-juridicos.md).
 
+### DEC-323
+**A CLI-914 volta ao teste grátis, com 30 dias e a Implantação completa dispensada**
+- **Data:** 09/12/2026.
+- **Contexto:** em 09/12/2026, às 13h14, a própria CLI-914 confirmou "Cancelar e excluir a conta" pelo link do e-mail
+  (o caso teste da `rx_conta_exclusao_confirmar`, `sql/110`, DEC-114): o teste ficou encerrado, a assistente parou, e a
+  fila do Asaas (o workflow 31) apagou a assinatura do plano Essencial, com as cobranças de 15/12/2026 e 15/01/2027 (o
+  Asaas ainda está no sandbox). Os dados seriam apagados pelo 25 a partir de 25/12/2026. O comportamento foi o da regra,
+  não um erro. O silêncio da assistente em 08/12 foi a regra das 12 horas (a clínica que respondeu cala a assistente, DEC-272), não a exclusão.
+- **Decisão (o Jean, 09/12/2026, trazida pelo orquestrador):**
+  - a CLI-914 volta ao teste grátis, com a assistente no ar, por **30 dias a contar do dia em que o `sql/170` é
+    aplicado** (no horário de Brasília); o plano escolhido (Essencial mensal) não muda;
+  - a **Implantação completa é dispensada** (`valor_setup` 0, como o "Isentar a implantação" da Central): o 30 não cria a
+    taxa quando a clínica pagar;
+  - a exclusão confirmada é **anulada** (`conta_exclusoes.anulado_em`), e os dados não são apagados: quem apagaria é o
+    25, pelo cadastro (o teste encerrado há mais de 15 dias), e a clínica volta a estar Ativa;
+  - os dados da assinatura apagada saem do cadastro (o id, o valor, o link, a marca da cobrança, a taxa, o aviso de fim
+    e o aviso da exclusão), para o 25 e o 30 a tratarem como uma conta em teste que ainda não pediu para pagar: o 25
+    avisa 2 dias antes do fim, e o 30 cria a assinatura nova depois desse aviso (ou quando a clínica pedir para pagar
+    pelo painel), com o vencimento no último dia do teste. O cliente do Asaas fica;
+  - tudo pelos mesmos registros da Central: dois combinados comerciais (`isencao_implantacao` e `extensao_teste`, os 30
+    dias, que também esgotam os 30 dias a mais que a Central pode dar), o registro `teste_reativado` (só marcas, nunca
+    os ids do Asaas) e um aviso em Clientes. A clínica não recebe e-mail pelo arquivo; o combinado é do Jean com ela;
+  - **a trava:** se a fila do Asaas não mostrar como feito o pedido que apagou a assinatura (e o da taxa, se havia), ou
+    se houver um cancelamento agendado, nada muda e a Central ganha um aviso em Financeiro (apagar o id de uma cobrança
+    ainda viva a deixaria solta no Asaas);
+  - feito por SQL e não pela Central porque o "Estender o teste" recusa a conta com a cobrança marcada e sem ela na foto
+    do Asaas (a assinatura foi apagada), e a Central não anula uma exclusão confirmada.
+- **Por quê:** decisão do Jean (09/12/2026).
+- **Descartado:** contar os 30 dias do fim do teste de antes (15/12/2026); pôr a clínica no Pix combinado fora do Asaas
+  agora (ela ainda está em teste, e o Pix combinado só vale para a contratada, DEC-226).
+- **Fica para o Jean:** o Asaas continua no sandbox. Antes do fim dos 30 dias, a clínica recebe o aviso e o link de
+  pagamento do sandbox, que não cobra de verdade; sem o pagamento confirmado, o 25 encerra o teste no dia seguinte ao
+  fim, como em todo teste. O que fazer nessa data (estender, receber à parte ou esperar o Asaas de produção) é decisão
+  dele.
+- **Questões abertas:** nenhuma.
+- **Situação:** vigente. O código: o `sql/170`; os testes: o `25_cli914_volta_sql170_teste.sql` e os cenários
+  `25_cli914_volta_sem_apagar` e `30_cli914_volta_sem_cobrar`.
+- **Código antigo:** —
+- **Origem:** a exclusão confirmada pela CLI-914 em 09/12/2026 e a decisão do Jean do mesmo dia, trazidas pelo
+  orquestrador.
+- **Mapa:** [`financeiro.md`](mapa/financeiro.md), [`clientes.md`](mapa/clientes.md).
 ### DEC-324
 **O mini teste: valores de exemplo, o próximo passo e a origem "página inicial"**
 - **Data:** 10/12/2026.

@@ -345,4 +345,5 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-310](../decisoes.md#dec-310) · O "Conectar o WhatsApp" pergunta qual número vai atender antes do código; o 23 grava o número escolhido (`sql/157`) e pede o código para ele; o teste grátis conta por ele
 - [DEC-314](../decisoes.md#dec-314) · O número do Jean e o da Maria nunca viram o WhatsApp de uma clínica: a recusa no conectar, o go-live parado com aviso e o gatilho no `cadastro` (`sql/161`)
 - [DEC-315](../decisoes.md#dec-315) · O go-live parado com o WhatsApp conectado avisa em Alertas; o painel só diz "no ar" depois do go-live e diz o que falta (`sql/162`)
+- [DEC-323](../decisoes.md#dec-323) · A CLI-914 volta ao teste grátis depois da exclusão que ela confirmou: 30 dias a contar da aplicação, a exclusão anulada e os dados guardados (o 25 só apaga o teste encerrado) (`sql/170`)
 - [DEC-330](../decisoes.md#dec-330) · O resumo do teste grátis com frequência por clínica: diário (o padrão) ou semanal, mudada na Central; a CLI-914 no semanal (`sql/176`)
