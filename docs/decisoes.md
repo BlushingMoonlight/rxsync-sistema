@@ -8472,7 +8472,7 @@ pergunta repetida; a retomada sai do 10**
   - **a última barreira:** o gatilho `cadastro_numero_reservado`, por qualquer caminho, não grava um número reservado
     como o WhatsApp da clínica (fica o de antes, sem erro: o "Sobre a clínica" copia o telefone de quem criou a conta,
     que pode ser o do Jean, e o onboarding antigo do 22 grava o número digitado; nenhum dos dois pode cair por isso) e
-    recusa ligar (`ativo` SIM) uma clínica que já tenha um. Só olha quando o número ou o `ativo` mudam: o cadastro que
+    recusa ligar (`ativo` SIM) uma clínica que já tenha um, ou ligá-la na mesma gravação do número reservado. Só olha quando o número ou o `ativo` mudam: o cadastro que
     já tinha o número continua podendo ser desligado e atualizado no resto;
   - a CLI-916 fica desconectada e não volta a conectar com o número do Jean; o teste de ponta a ponta usa dois números
     próprios do teste.

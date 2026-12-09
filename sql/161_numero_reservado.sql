@@ -21,7 +21,7 @@ SET LOCAL statement_timeout = '60s';
 --   O gatilho cadastro_numero_reservado (novo, BEFORE INSERT OR UPDATE OF numero_whatsapp, ativo): a última barreira,
 --   para qualquer outro caminho (o terminal, outro workflow). O número reservado não é gravado como o WhatsApp da clínica
 --   (fica o de antes, sem erro: o "Sobre a clínica" copia o telefone de quem criou a conta, que pode ser o do Jean, e não
---   pode cair por isso), e ligar (ativo SIM) uma clínica que já tenha um número reservado dá erro. Só olha quando o número
+--   pode cair por isso), e ligar (ativo SIM) uma clínica que já tenha um número reservado, ou ligá-la junto com um, dá erro. Só olha quando o número
 --   ou o "ativo" mudam: um cadastro antigo com um número reservado continua podendo ser atualizado no resto e desligado.
 -- Quem usa: o workflow 23 ("Ler cadastros (link)" e "Conferir o número").
 -- Pode rodar de novo: sim (CREATE OR REPLACE e DROP TRIGGER IF EXISTS; nenhuma linha é criada aqui).
@@ -109,16 +109,18 @@ COMMENT ON FUNCTION rx_golive_numero_reservado(text, text) IS 'O go-live do work
 
 -- 4) A última barreira: nenhum caminho grava um número reservado como o WhatsApp da clínica, nem liga uma clínica com ele.
 CREATE OR REPLACE FUNCTION rx_cadastro_numero_reservado() RETURNS trigger LANGUAGE plpgsql AS $$
+DECLARE v_pedido boolean := false;
 BEGIN
   -- O número reservado não é gravado: fica o de antes (vazio, na clínica nova). Sem erro, para não derrubar quem grava o
   -- cadastro junto com outras coisas (o "Sobre a clínica" copia o telefone de quem criou a conta; o onboarding antigo do
   -- 22; o 20). O número que atende é conferido de novo no "Conectar o WhatsApp" e no go-live.
   IF (TG_OP = 'INSERT' OR NEW.numero_whatsapp IS DISTINCT FROM OLD.numero_whatsapp)
      AND rx_numero_reservado(NEW.numero_whatsapp) THEN
+    v_pedido := true;
     NEW.numero_whatsapp := CASE WHEN TG_OP = 'INSERT' THEN '' ELSE OLD.numero_whatsapp END;
   END IF;
   IF TG_OP = 'UPDATE' AND upper(btrim(COALESCE(NEW.ativo, ''))) = 'SIM'
-     AND upper(btrim(COALESCE(OLD.ativo, ''))) IS DISTINCT FROM 'SIM' AND rx_numero_reservado(NEW.numero_whatsapp) THEN
+     AND upper(btrim(COALESCE(OLD.ativo, ''))) IS DISTINCT FROM 'SIM' AND (v_pedido OR rx_numero_reservado(NEW.numero_whatsapp)) THEN
     RAISE EXCEPTION 'Uma clínica com o número do Jean ou o da Maria não pode ser ligada (DEC-314).' USING ERRCODE = 'check_violation';
   END IF;
   RETURN NEW;

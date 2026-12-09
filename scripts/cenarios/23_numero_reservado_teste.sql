@@ -40,9 +40,8 @@ UPDATE cadastro SET numero_whatsapp = '5548911112222', nome_exibicao = 'Clínica
 SELECT pg_temp.ok((SELECT numero_whatsapp = '5548955556666' AND nome_exibicao = 'Clínica Pré 2' FROM cadastro WHERE cliente_id = 'nr-pre'), 'o número reservado não é gravado (fica o de antes), sem erro e com o resto gravado');
 SELECT rx_tabela_atualizar('cadastro', 'cliente_id', '{"cliente_id":"nr-pre","numero_whatsapp":"48911112222","servicos":"Dermatologia"}'::jsonb);
 SELECT pg_temp.ok((SELECT numero_whatsapp = '5548955556666' AND servicos = 'Dermatologia' FROM cadastro WHERE cliente_id = 'nr-pre'), 'nem pelo rx_tabela_atualizar (o "Sobre a clínica" e o 22 não caem)');
-SELECT pg_temp.ok(pg_temp.recusa($q$SELECT rx_tabela_atualizar('cadastro', 'cliente_id', '{"cliente_id":"nr-pre","numero_whatsapp":"48911112222","ativo":"SIM"}'::jsonb)$q$) IS FALSE, 'ligar junto com o número reservado não dá erro');
-SELECT pg_temp.ok((SELECT numero_whatsapp = '5548955556666' AND ativo = 'SIM' FROM cadastro WHERE cliente_id = 'nr-pre'), 'ligar junto com o número reservado liga com o número de antes');
-UPDATE cadastro SET ativo = 'NAO' WHERE cliente_id = 'nr-pre';
+SELECT pg_temp.ok(pg_temp.recusa($q$SELECT rx_tabela_atualizar('cadastro', 'cliente_id', '{"cliente_id":"nr-pre","numero_whatsapp":"48911112222","ativo":"SIM"}'::jsonb)$q$) , 'ligar junto com o número reservado dá erro (o "Ligar o cliente" do 23 grava os dois juntos)');
+SELECT pg_temp.ok((SELECT numero_whatsapp = '5548955556666' AND ativo = 'NAO' FROM cadastro WHERE cliente_id = 'nr-pre'), 'e a clínica fica como estava');
 INSERT INTO cadastro (cliente_id, ativo, numero_whatsapp) VALUES ('nr-nova', 'NAO', '554833334444');
 SELECT pg_temp.ok((SELECT numero_whatsapp FROM cadastro WHERE cliente_id = 'nr-nova') = '', 'na clínica nova, o número reservado fica vazio');
 UPDATE cadastro SET numero_whatsapp = '5548977778888', ativo = 'SIM', status = 'Ativo' WHERE cliente_id = 'nr-pre';
