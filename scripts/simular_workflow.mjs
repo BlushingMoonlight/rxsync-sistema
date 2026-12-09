@@ -27,7 +27,7 @@
 //       "fixos": {"Nó já rodado": [{...}]}}: "inicio" recebe "itens"; "fixos" são as saídas de nós de antes
 //       que o código consulta com $('Nó'); para depois de rodar "ate" e mostra a saída dele. O cenário também aceita
 //       "falhar": ["Nó", ...] e "seguir": true. "inicio" pode ser o próprio gatilho (webhook, erro, horário, sub-workflow).
-//       "simular": {"Nó": [{...}]} dá a resposta de um nó HTTP ou de sub-workflow (que aqui não saem): por exemplo, o que
+//       "simular": {"Nó": [{...}]} dá a resposta de um nó HTTP, de sub-workflow ou do agente de IA (que aqui não saem): por exemplo, o que
 //       a Evolution devolveria. Sem isso, o nó devolve {simulado: 'http'} (ou 'subworkflow').
 //       "http": {"POST /paymentLinks": {"statusCode": 200, "body": {...}}} responde as chamadas que um nó Code faz com
 //       this.helpers.httpRequest (como o 12 e o 32): a chave é o método + o caminho depois de /v3 (ou da URL toda), e um
@@ -224,6 +224,11 @@ async function rodarNo(n, entrada) {
   }
   // Agente de IA (o "Agente IA" do 10): com "mostrar_prompt" no cenário, monta as instruções (systemMessage) com os dados
   // do cenário e devolve o texto em "prompt", para o cenário conferir o que a IA recebe. Sem isso, o nó não é simulado.
+  // DEC-316 (o teste de ponta a ponta do 10): "simular": {"Agente IA": [{"output": "..."}]} dá a resposta da IA, e a execução
+  // segue depois dela como no n8n (sem chamar modelo nenhum).
+  if (tipo === 'agent' && ((cenario || {}).simular || {})[n.name] && !(cenario || {}).mostrar_prompt) {
+    return { porSaida: [comoItens(cenario.simular[n.name]).slice(0, Math.max(lista.length, 1))], vezes: lista.length, simulado: true };
+  }
   if (tipo === 'agent' && (cenario || {}).mostrar_prompt) {
     return { porSaida: [lista.map(it => ({ json: { prompt: String(avaliar(((n.parameters || {}).options || {}).systemMessage || '', it.json, inp([it]))) } }))], vezes: lista.length, simulado: true };
   }

@@ -1,0 +1,59 @@
+{
+  "inicio": "Resolver inbox",
+  "itens": [
+    {}
+  ],
+  "fixos": {
+    "Um de cada vez": [
+      {
+        "cliente_id": "CLI-CNX-PRE",
+        "instancia": "cli-cnx-pre",
+        "nome_exibicao": "Clínica Conexão Pré",
+        "inbox_id_atual": "",
+        "email": "pre@clinica.test",
+        "modalidade": "teste",
+        "token_autoedicao": "",
+        "token_novo": "Abcdefghijkmnopqrstuvwxyz234"
+      }
+    ],
+    "Estado da instância": [
+      {
+        "instance": {
+          "instanceName": "cli-cnx-pre",
+          "state": "open"
+        }
+      }
+    ],
+    "Buscar instância": [
+      {
+        "instance": {
+          "instanceName": "cli-cnx-pre",
+          "ownerJid": "5541988880303@s.whatsapp.net"
+        }
+      }
+    ],
+    "Buscar inboxes": [
+      {
+        "payload": [
+          {
+            "id": 7,
+            "name": "Outra Clínica",
+            "channel_type": "Channel::Api",
+            "webhook_url": "https://evo.test/chatwoot/webhook/cli-outra"
+          }
+        ]
+      }
+    ]
+  },
+  "seguir": true,
+  "ate": "Ainda não, tenta depois",
+  "_sobre": "Workflow 23 (DEC-315, sql/162): a primeira vez que o go-live acha o WhatsApp conectado sem a caixa. Esperado: a marca guardada (desde agora), sem aviso ainda (só depois de 15 minutos). (antes: psql -f scripts/cenarios/23_conexao_dados.sql)",
+  "_depois_sql": "SELECT (SELECT count(*) FROM central_avisos WHERE cliente_id = 'CLI-CNX-PRE') AS avisos, (SELECT valor->>'motivo' FROM estado_workflows WHERE workflow = '23_golive' AND chave = 'CLI-CNX-PRE') AS motivo",
+  "_espera": [
+    "Guardar o go-live parado",
+    "\"avisos\":\"0\",\"motivo\":\"caixa_nao_encontrada\""
+  ],
+  "_nao_espera": [
+    "Ligar o cliente"
+  ]
+}

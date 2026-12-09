@@ -21,7 +21,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-314**; a DEC-288 é do PR que tira o Chatwoot do site; as DEC-295 a DEC-310 são dos PRs da pilha aberta em 08/12/2026, e as DEC-311 a DEC-313, dos consertos do Reservio),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-317**; a DEC-288 é do PR que tira o Chatwoot do site; as DEC-295 a DEC-310 são dos PRs da pilha aberta em 08/12/2026, e as DEC-311 a DEC-313, dos consertos do Reservio),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -334,6 +334,9 @@ correspondente.
 | [DEC-311](#dec-311) | Reservio (incidente de 07/12/2026 na CLI-904): a leitura pela data de criação, a conferência reserva por reserva a cada rodada (a reserva não encontrada sai só na segunda vez), nenhum lembrete sem a conferência no Reservio (sem ela, não manda e a clínica vê a tarefa "conferir"), a pesquisa só para consulta conferida e a conferência geral de todas as clínicas no Merge (`sql/158`), com os números na Central | vigente | — |
 | [DEC-312](#dec-312) | Reservio (o incidente da CLI-904 continuou em 08/12/2026): a consulta nova entra também pela data da consulta (a lista de horários de hoje a 60 dias, e a reserva do horário que a RXSync não tem); a releitura geral não para numa reserva antiga sem horário e, no fim, o marco volta ao começo dela; a cancelada na RXSync e remarcada no Reservio volta no horário novo; a cancelada de outro lugar não impede a reserva nova; a contagem "Reservio hoje / RXSync hoje" de cada clínica, gravada e na Central (`sql/159`) | vigente (a volta da cancelada na RXSync: substituída pela DEC-313) | — |
 | [DEC-313](#dec-313) | Reservio (a revisão independente de 08/12/2026, "não religar ainda"): a consulta cancelada na RXSync nunca volta a confirmada pela sincronização (a reserva ativa lá abre a tarefa "Cancele no Reservio"); a leitura pela data roda sempre e a página com erro é pulada; a cancelada sem a reserva ligada não vira consulta nova; a contagem casa pelo código da reserva e conta à parte as confirmadas sem código; a consulta de antes de conectar só recebe lembrete conferida; os estados da reserva num lugar só, pela documentação, e o desconhecido vira a tarefa "conferir"; o 429 não desliga a leitura por 1 hora; uma rodada por clínica (`sql/160`) | vigente | — |
+| [DEC-314](#dec-314) | O número do Jean e o da Maria nunca viram o WhatsApp de uma clínica: a lista só no banco (`numeros_reservados` da `config_segredos`), a recusa no "Conectar o WhatsApp", o go-live parado com aviso em Alertas e o gatilho no `cadastro` (`sql/161`) | vigente | — |
+| [DEC-315](#dec-315) | O go-live que não acontece com o WhatsApp conectado deixa de ser calado: o painel só diz "A assistente está no ar" depois do go-live, diz "A assistente ainda não está no ar" e o que falta, e o 23 avisa em Alertas (`sql/162`) | vigente | — |
+| [DEC-316](#dec-316) | A mensagem de paciente que cai numa regra que cala (o `ativo` NAO, a caixa sem clínica no ar, a caixa do teste no lugar da do WhatsApp, a conversa atribuída) vira aviso em Alertas, um por clínica e por motivo por dia, e o 10 tem o teste de ponta a ponta sem celular (`sql/163`) | vigente | — |
 | [DEC-099](#dec-099) | Link de pagamento para a consulta marcada pela equipe, só quando ela pede | vigente | — |
 
 ## Códigos antigos
@@ -8572,3 +8575,126 @@ pergunta repetida; a retomada sai do 10**
   independente deste conserto, antes do Merge, e a do orquestrador (N1), também em 08/12.
 - **Mapa:** [`atendimento.md`](mapa/atendimento.md) (seções 11 e 12), [`banco.md`](mapa/banco.md),
   [`funcionalidades.md`](mapa/funcionalidades.md); o registro em [`incidentes/`](incidentes/LEIA-ME.md).
+
+### DEC-314
+**O número do Jean e o da Maria nunca viram o WhatsApp de uma clínica**
+- **Data:** 08/12/2026.
+- **Contexto:** no teste de 08/12/2026, uma clínica de teste (a CLI-916) foi conectada com o número pessoal do Jean, e o
+  "oi" do teste saiu do número da Maria. Com o número do Jean numa clínica, a Rúbia responderia os contatos pessoais
+  dele e falaria com a Maria pelo número do Jean, que a Maria trata como o chefe (dois agentes conversando entre si, e
+  um deles achando que é o Jean). Nada impedia: o "Conectar o WhatsApp" (`rx_conexao_numero`, `sql/157`) só conferia o
+  formato, o limite de pedidos e o teste por WhatsApp, e o go-live do 23 grava o número que a Evolution diz estar
+  conectado, qualquer que seja.
+- **Decisão (pedido do Jean de 08/12/2026, trazido pelo orquestrador):**
+  - **os números reservados ficam só no banco:** a linha `numeros_reservados` da `config_segredos`, que o Jean grava
+    pelo terminal do Postgres (separados por vírgula, com ou sem o 55). Nunca no repositório, numa Issue ou num PR. A
+    `rx_numero_reservado` compara pela `rx_tel_chave` (vale com ou sem o 55 e com ou sem o 9);
+  - **no "Conectar o WhatsApp"** do primeiro acesso, o número reservado é recusado no campo do número com "Este número
+    não pode atender os pacientes. Escolha outro número ou toque em Preciso de ajuda.", sem dizer de quem é;
+  - **no go-live**, o 23 confere o número que a Evolution diz estar conectado (o nó novo "Conferir o número", com a
+    `rx_golive_numero_reservado`): reservado, a clínica não vai ao ar (tenta de novo de 5 em 5 minutos) e fica um aviso
+    em Alertas da Central, um por dia por clínica, sem o número;
+  - **a última barreira:** o gatilho `cadastro_numero_reservado`, por qualquer caminho, não grava um número reservado
+    como o WhatsApp da clínica (fica o de antes, sem erro: o "Sobre a clínica" copia o telefone de quem criou a conta,
+    que pode ser o do Jean, e o onboarding antigo do 22 grava o número digitado; nenhum dos dois pode cair por isso) e
+    recusa ligar (`ativo` SIM) uma clínica que já tenha um, ou ligá-la na mesma gravação do número reservado. Só olha quando o número ou o `ativo` mudam: o cadastro que
+    já tinha o número continua podendo ser desligado e atualizado no resto;
+  - a CLI-916 fica desconectada e não volta a conectar com o número do Jean; o teste de ponta a ponta usa dois números
+    próprios do teste.
+- **Por quê:** a regra protege alguém (o Jean e a Maria), então é trava técnica, não frase de instrução. A lista no
+  banco mantém os números fora do repositório; o go-live confere o número de verdade (o conectado), não o escolhido.
+- **Descartado:** os números no código ou num segredo do GitHub (ficariam no repositório ou na cópia do n8n); recusar
+  no go-live com erro (o 23 pararia no meio do ciclo e as outras clínicas não iriam ao ar); o gatilho dar erro ao
+  gravar o número (derrubaria o "Sobre a clínica" e o onboarding antigo, achado do revisor; e a execução do 22 com erro
+  guardaria o número); só o "Sobre a clínica" deixar de copiar o telefone (o PR do CP-5 redefine a mesma função); conferir no workflow 10 a
+  cada mensagem (o 10 não sabe o número conectado, e a clínica nem chega a ligar).
+- **Questões abertas:** nenhuma. O ponto que fica (anotado no mapa): a clínica já no ar que reconecta outro aparelho
+  pelo "Reconectar ou trocar o número" não passa de novo pelo go-live; o 23 não lê o número conectado nesse caminho.
+- **Situação:** vigente. O código: o `sql/161` e o workflow 23; os testes: o `23_numero_reservado_teste.sql` e os
+  cenários `23_conexao_numero_reservado`, `23_golive_numero_reservado` e `23_golive_numero_comum`.
+- **Código antigo:** —
+- **Origem:** o teste da CLI-916 de 08/12/2026, trazido pelo orquestrador.
+- **Mapa:** [`clientes.md`](mapa/clientes.md), [`banco.md`](mapa/banco.md),
+  [`funcionalidades.md`](mapa/funcionalidades.md).
+
+### DEC-315
+**O go-live que não acontece com o WhatsApp conectado deixa de ser calado**
+- **Data:** 09/12/2026.
+- **Contexto:** em 08/12/2026, às 16h34, uma clínica nova (o Consultório Dermatovet) criou a conta, salvou "Sobre a
+  clínica", conectou o WhatsApp e mandou um "oi" de teste, como o painel pede. A assistente não respondeu. Em 09/12, a
+  clínica continuava "Em implantação", com o `ativo` NAO e sem caixa. No código:
+  - o "Conectar o WhatsApp" do primeiro acesso dizia "A assistente está no ar" (e "Mande \"oi\" de outro celular") assim
+    que o WhatsApp conectava. Mas a assistente só vai ao ar no go-live do workflow 23, de 5 em 5 minutos, quando ele
+    acha a caixa do Chatwoot da instância e grava a caixa, o número e o `ativo` SIM;
+  - sem a caixa (o Chatwoot recusou a lista ou a caixa não foi criada), o 23 tentava de novo para sempre, sem avisar
+    ninguém ("Ainda não, tenta depois"), e o painel dizia "Falta conectar o WhatsApp" a quem já tinha conectado.
+- **Decisão (pedido do Jean de 09/12/2026, trazido pelo orquestrador):**
+  - **conectado não é no ar:** o `status` do 23 diz também se a clínica já está no ar (`no_ar`, pelo go-live); o
+    primeiro acesso mostra "A assistente ainda não está no ar" com "WhatsApp conectado. Pondo a assistente no ar…" e
+    pergunta de 15 em 15 segundos; com o go-live, "A assistente está no ar". Passados 10 minutos sem ele, diz o que
+    falta (a RXSync terminar de ligar) e que a RXSync é avisada e fala pelo e-mail da clínica, e continua perguntando,
+    de minuto em minuto (sem "Ir para o painel": antes do go-live, o painel da conta nova volta a este passo). Conta ›
+    WhatsApp da clínica e a página `conectar.html` do cadastro antigo também dizem "ainda não está no ar" ao conectar
+    antes do go-live;
+  - **o go-live parado avisa:** com o WhatsApp conectado e sem a caixa, o 23 guarda desde quando e o tipo do motivo
+    (`rx_golive_parado`, `estado_workflows` 23_golive, nunca o nome das caixas, que são de outras clínicas) e, passados
+    15 minutos, grava um aviso em Alertas da Central, um por dia por clínica. Sem o WhatsApp conectado (a clínica ainda
+    não leu o código), nada a avisar;
+  - **o painel diz em palavras:** o cartão de estado e o estado do alto dizem "A assistente ainda não está no ar" e o
+    que falta: "Falta conectar o WhatsApp da clínica" (antes de conectar) ou "falta a RXSync terminar de ligar a
+    assistente" (o go-live parado, `golive_parado` do 24), sem o "Conectar" quando o WhatsApp já está conectado.
+- **Por quê:** a clínica não pode ficar parada sem saber, e a RXSync não pode deixar de saber. O painel só promete o
+  que já aconteceu.
+- **Descartado:** fazer o go-live na hora do `status` (o go-live tem o e-mail, a FAQ e o aviso; duplicar o caminho
+  arrisca dois go-lives); avisar a cada ciclo (12 avisos por hora); avisar quem ainda não conectou (é o passo da
+  clínica, e o painel já diz).
+- **Questões abertas:** nenhuma. Por que a caixa da CLI-915 não foi achada só se sabe pelo aviso novo ou pelas
+  consultas de leitura do PR.
+- **Situação:** vigente. O código: o `sql/162`, os workflows 23 e 24 e, no `rxsync`, o `painel/primeiro.js` e o
+  cartão de estado do painel; os testes: os cenários `23_golive_parado_avisa`, `23_golive_parado_primeira_vez`,
+  `23_golive_nao_conectado_sem_aviso`, `23_conexao_conectado_antes_do_golive`, `23_conexao_conectado_no_ar`,
+  `24_abrir_golive_parado` e `24_abrir_no_ar_sem_golive_parado` e, no `rxsync`, o `painel_primeiro_acesso.mjs` e o
+  `painel_sem_whatsapp.mjs`.
+- **Código antigo:** —
+- **Origem:** as clínicas sem resposta de 08/12/2026, trazidas pelo orquestrador em 09/12.
+- **Mapa:** [`clientes.md`](mapa/clientes.md), [`painel-novo.md`](mapa/painel-novo.md), [`banco.md`](mapa/banco.md),
+  [`funcionalidades.md`](mapa/funcionalidades.md).
+
+### DEC-316
+**A mensagem de paciente que cai numa regra que cala vira aviso em Alertas, e o 10 tem um teste de ponta a ponta**
+- **Data:** 09/12/2026.
+- **Contexto:** em 08/12/2026, clínicas ficaram sem resposta sem ninguém saber: a CLI-904 com o `ativo` NAO (o 10 não
+  a acha) e a CLI-915 sem caixa (o go-live parado, DEC-315). O 10 tem regras que calam de propósito (o `ativo` NAO, a
+  caixa que não é de clínica no ar, a conversa atribuída a alguém da equipe), e todas paravam em silêncio. E não havia
+  um teste que provasse, do webhook à resposta, que uma clínica ativa é respondida.
+- **Decisão (pedido do Jean de 09/12/2026, trazido pelo orquestrador):**
+  - **o teste de ponta a ponta, sem celular:** o cenário `10_ponta_a_ponta_responde` manda ao 10 o webhook assinado do
+    Chatwoot de uma mensagem de paciente numa clínica ativa e confere que ela passa por todas as regras e sai no
+    "Enviar resposta no Chatwoot"; a IA, a Evolution e o Chatwoot são simulados (o simulador passou a simular também o
+    nó do agente). Ele roda em todo PR, com os outros cenários;
+  - **a regra que cala avisa:** a mensagem nova de paciente sem clínica no ar para a caixa (a clínica com o `ativo` NAO,
+    a caixa do teste no lugar da do WhatsApp, a caixa sem clínica) grava um aviso "calada" em Alertas da Central pela
+    `rx_mensagem_reservar` (que já olha o banco em toda mensagem nova); a conversa atribuída, pelo nó novo
+    "Avisar (conversa atribuída)". Um por clínica (ou, sem clínica, por caixa) e por motivo por dia (um motivo não abafa
+    outro), com o motivo e o caminho para
+    voltar (pausada pelo painel: "Retomar a assistente"; pausada pela Central: "Retomar o atendimento" nas Ações), nunca
+    o nome, o telefone ou a mensagem do paciente. As regras continuam calando: o aviso não muda o que a assistente faz.
+    Não avisa: a caixa de um chat de site (canal `Channel::WebWidget`, como o chat do site da RXSync), que não é de
+    clínica; e a clínica no ar que recebe pela caixa do teste antiga (depois do "Voltar"), que não está calada. A
+    "caixa trocada" é só a mensagem na caixa do WhatsApp com a clínica atendendo na do teste.
+- **Por quê:** a regra que cala existe para proteger a clínica, mas calar sem ninguém saber foi o que deixou pacientes
+  sem resposta. O teste de ponta a ponta pega a regra nova que calasse a clínica ativa antes do Merge.
+- **Descartado:** avisar a cada mensagem (uma clínica pausada de propósito geraria um aviso por paciente); avisar a
+  clínica (a pausa pode ser dela, e o painel já mostra o estado); avisar o silêncio humano e a mensagem repetida (são o
+  comportamento esperado, a cada conversa); um limite só por clínica (o aviso da conversa atribuída abafaria, no mesmo
+  dia, o da clínica pausada). Fica como risco aceito: a clínica suspensa, em teste encerrado ou cancelada, com o
+  WhatsApp ainda ligado, gera um aviso "inativa" por dia enquanto os pacientes escreverem (a Central decide se
+  desconecta), e a clínica em implantação parada pode gerar este aviso e o do go-live parado (DEC-315).
+- **Questões abertas:** nenhuma.
+- **Situação:** vigente. O código: o `sql/163` (a `rx_calada_avisar` e a `rx_mensagem_reservar`) e o workflow 10
+  ("Conversa atribuída?" e "Avisar (conversa atribuída)"); os testes: os cenários `10_ponta_a_ponta_responde`,
+  `10_calada_inativa_avisa`, `10_calada_atribuida_avisa` e o `10_calada_sql163_teste.sql`.
+- **Código antigo:** —
+- **Origem:** as clínicas sem resposta de 08/12/2026, trazidas pelo orquestrador em 09/12.
+- **Mapa:** [`atendimento.md`](mapa/atendimento.md), [`banco.md`](mapa/banco.md),
+  [`funcionalidades.md`](mapa/funcionalidades.md).
