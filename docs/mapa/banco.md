@@ -356,7 +356,7 @@ exportar os dados.
 | `rx_retomada_maria_conectar`, `rx_retomada_limpar`, `rx_retomada_alerta` | O `onboarding.parado` (a etapa `conectar_whatsapp`) da conta sem WhatsApp à fila da Maria, com a chave `retomada_maria_conectar`; a limpeza do dia (os links de 60 dias, os envios de 12 meses e os dados do "Lead sem aceite" 30 dias depois do último contato, pelo e-mail ou pelo WhatsApp); e o texto do "Notificar (retomada)" (3 falhas numa hora, um aviso a cada 3 horas, na `estado_workflows` `47_retomada`/`alerta`) | 153 | `rx_retomada_lote`; a `rx_retomada_alerta`, o 47 |
 | `rx_cadastro_marcos`, `rx_uso_marco_resposta`, `rx_central_cadastro_medicao` | A medição do cadastro progressivo (DEC-304): os dois gatilhos que gravam os marcos e a medição por semana do primeiro código pedido, com o resumo das 4 últimas semanas fechadas e as metas; a `rx_central_tela_funil` (cópia da do 124) leva o `cadastro` | 155 | gatilhos; 04 (`funil`) |
 | `rx_ia_escolher`, `rx_ia_claude_termos_ok`, `rx_ia_reserva_ligada`, `rx_ia_reserva_ligar`, `rx_ia_reserva_desligar`, `rx_ia_falha_avisar`, `rx_ia_uso_registrar` | A IA no Claude com a OpenAI de reserva (DEC-321): qual provedor e modelo cada pedido usa (as chaves `ia_claude_*` e, por clínica, os Termos v13 aceitos ou os 30 dias do aviso passados), a reserva ligada e desligada, um aviso por assunto e dia e o consumo de cada pedido | 168 | 08 e 09 |
-| `rx_termos_aceite_whatsapp` | O aceite dos Termos v13 dado pela clínica no WhatsApp e confirmado pelo Jean (DEC-322): grava em `aceites_documentos` com a hora verdadeira do ok e o contexto "WhatsApp, confirmado pelo Jean"; recusa clínica inexistente, hora no futuro ou antes da publicação da v13; não duplica | 169 | o próprio `sql/169` |
+| `rx_termos_aceite_whatsapp` | O aceite dos Termos v13 dado pela clínica no WhatsApp e confirmado pelo Jean (DEC-322): grava em `aceites_documentos` com a hora verdadeira do ok, o número da clínica de onde veio o ok (coluna `whatsapp`, só dígitos, nunca de paciente) e o contexto "WhatsApp, confirmado pelo Jean"; recusa clínica inexistente, número fora do padrão do `sql/157`, hora no futuro ou antes da publicação da v13; não duplica | 169 | o próprio `sql/169` |
 | `rx_cadastro_sem_token`, `rx_cadastro_painel_aberto` | A linha do cadastro sem o token do painel e se o painel está aberto, para o 10, o 13 e o 26, que não leem mais o token (DEC-148) | 062 | 10, 13 |
 | `rx_pagamento_equipe_soltar` | O link de pagamento que a equipe pediu não saiu (sem conversa ou o Asaas recusou): solta a reserva na hora, para o "Enviar link agora" voltar (item 2 da #139) | 062 | 24 |
 | `rx_asaas_api` | O endereço do Asaas da RXSync pela chave `asaas_ambiente` (`producao` = `api.asaas.com/v3`; o resto, sandbox) | 062 | 24, 25, 30, 31 |
@@ -838,7 +838,9 @@ Cada ponto leva o rótulo dele: [anotação], [risco aceito, DEC-NNN] ou [pendê
 ### O aceite da v13 por WhatsApp (sql/169, DEC-322)
 
 - Nova: a `rx_termos_aceite_whatsapp`. Uma vez: o aceite da v13 das clínicas que deram o ok no WhatsApp, com a hora do
-  ok, em `aceites_documentos` (contexto "WhatsApp, confirmado pelo Jean") e no registro da Central.
+  ok e o número da clínica de onde ele veio, em `aceites_documentos` (contexto "WhatsApp, confirmado pelo Jean") e no
+  registro da Central. A restrição `aceites_documentos_quem_so_cadastro_conta` passa a aceitar a coluna `whatsapp`
+  também nesse contexto (nome e e-mail seguem vazios). O canal oficial do aviso continua o e-mail de 30 dias.
 
 ### A IA no Claude (sql/168, DEC-321)
 
