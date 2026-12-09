@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 29, o mínimo do cadastro progressivo (DEC-280, sql/136): o dono da conta nova manda o nome da clínica, o que atende, o endereço e os horários; grava no cadastro e na grade, prepara a conexão (Em implantação, a instância e o token de conexão) e devolve o próximo passo, \"conectar\". (antes: psql -f scripts/cenarios/20_conta_dados.sql)",
+  "_sobre": "Workflow 29, o mínimo do cadastro progressivo (DEC-280, sql/136): o dono da conta nova manda o nome da clínica, o que atende, o endereço, os horários e o responsável técnico com a declaração de que aprova o conteúdo (sql/151, DEC-301); grava no cadastro (com o registro da aprovação, a cláusula 9.2 dos Termos) e na grade, prepara a conexão (Em implantação, a instância e o token de conexão) e devolve o próximo passo, \"conectar\". (antes: psql -f scripts/cenarios/20_conta_dados.sql)",
   "_sessao": "CLI-CT-M",
   "inicio": "Webhook",
   "itens": [
@@ -27,7 +27,10 @@
                 "fecha": "12:00"
               }
             ]
-          }
+          },
+          "resp_tecnico_nome": "Dra. Inventada da Silva",
+          "resp_tecnico_conselho": "CRM-PR 00000",
+          "declaracao_rt": true
         }
       },
       "headers": {
@@ -44,11 +47,12 @@
     "\"proximo\":\"conectar\"",
     "Segunda: 08:00 às 12:00 e 14:00 às 18:00",
     "\"status\":\"Em implantação\",\"onboarding_status\":\"Concluido\",\"numero_whatsapp\":\"41999990505\"",
-    "\"faixas\":\"3\""
+    "\"faixas\":\"3\"",
+    "\"aprovacao_conteudo\":\"SIM\",\"rt\":\"Dra. Inventada da Silva\",\"registro\":true"
   ],
   "_nao_espera": [
     "Sessão inválida",
     "Ação inválida"
   ],
-  "_depois_sql": "SELECT nome_exibicao, horario_funcionamento, status, onboarding_status, numero_whatsapp, instancia_evolution <> '' AS instancia, (SELECT count(*) FROM grade_horarios WHERE cliente_id = 'CLI-CT-M') AS faixas FROM cadastro WHERE cliente_id = 'CLI-CT-M'"
+  "_depois_sql": "SELECT nome_exibicao, horario_funcionamento, status, onboarding_status, numero_whatsapp, instancia_evolution <> '' AS instancia, (SELECT count(*) FROM grade_horarios WHERE cliente_id = 'CLI-CT-M') AS faixas, aprovacao_conteudo, resp_tecnico_nome AS rt, aprovacao_registro LIKE 'Declaração do responsável técnico no painel%' AS registro FROM cadastro WHERE cliente_id = 'CLI-CT-M'"
 }

@@ -72,12 +72,12 @@ flowchart LR
 | Origem | Destino | O que passa |
 | --- | --- | --- |
 | Site | Contratar | `?plano=&ciclo=`; o preço vem do servidor (`rx_precos`). |
-| Contratar | E-mail | Comprovante (20); depois "Falta pouco…" (21) leva ao onboarding. |
-| Onboarding | Conectar | "Último passo — conectar o WhatsApp" (22) leva ao `conectar.html`. |
+| Contratar | Painel | Desde a DEC-285, o criar a conta abre o painel no primeiro acesso; o cadastro antigo pago recebe "Entrar no painel" (21, desde a DEC-301; antes, "Falta pouco…" levava ao onboarding). |
+| E-mails antigos | Painel | O `onboarding.html` e o `conectar.html` só levam ao painel (`/painel/#codigo`, a entrada só com o código; DEC-301). |
 | Conectar | Painel | "Sua assistente está no ar" (23) leva ao painel; a clínica cria a senha (29). |
 | Painel | `teste.html` | "Testar a assistente" (23 `testar`). |
 | Painel | `conta-excluir.html` | O link de 24 horas do e-mail de exclusão (29). |
-| Central | Painel, onboarding, conectar | Ficha › Ações: reenviar o onboarding, o link de conexão e o endereço do painel. |
+| Central | Painel | Ficha › Ações: reenviar o onboarding (desde a DEC-301, o e-mail "Entrar no painel" do 21) e o endereço do painel; o reenvio do link de conexão saiu do menu (DEC-301). |
 
 **Fora do rebranding:** tudo do projeto do antigo cliente Enterprise (a demonstração por link do antigo cliente Enterprise, workflow 42, tabelas `demo_*`, repositório
 repositório do antigo cliente Enterprise; DEC-153, substituída pela DEC-221: o projeto saiu por inteiro em 30/11/2026) e as mensagens ao paciente no WhatsApp.
@@ -143,7 +143,10 @@ padrão de nomes da #265 (DEC-239).
 | O paciente que pediu para não receber o que a clínica inicia (retorno, convite para voltar, convite do Google) | **Não contatar** (filtro e etiqueta; botões "Marcar como não contatar" e "Voltar a contatar", DEC-273) | — (antes da DEC-273, os botões "Não quer receber avisos" e "Voltar a enviar avisos") | — | — | — | `paciente_nao_contatar`, `pacientes.nao_contatar_em` |
 | Criar a conta nova pelo site (o D1) | — | — | **Criar a conta** (o botão do `contratar.html`; a página "Comece os 7 dias grátis") | — | "Código para criar a sua conta na RXSync" | 20 `conta_pedir` e `conta_confirmar`, `sql/136`; DEC-285 |
 | O mínimo da conta nova, no primeiro acesso (o D3) | **Sobre a clínica** (botão "Continuar"; depois, os campos vivem em Assistente e em Agenda › Ajustes da agenda) | — | — | — | — | 29 `conta_minimo`, `sql/136`; DEC-285 |
-| Conectar o WhatsApp no primeiro acesso (o D4) | **Conectar o WhatsApp** (depois, Conta › WhatsApp da clínica) | — | "Conectar o WhatsApp" (o `conectar.html`, só do cadastro antigo) | — | — | 23 `qr` e `status`; o passo vem do `primeiro_acesso` do 29, `sql/138`; DEC-285 |
+| O responsável técnico no D3 (a cláusula 9.2) | **Responsável técnico**, **Registro no conselho** e a caixa "Declaro, como responsável técnico (…), que revisei e aprovo o conteúdo acima…" | — | — | — | — | 29 `conta_minimo`, `sql/151`; DEC-301 |
+| O WhatsApp no D3 do cadastro antigo sem o número | **WhatsApp da clínica** | — | — | — | — | 29 `conta_minimo` (`primeiro_numero`), `sql/151`; DEC-301 |
+| O próximo assunto que falta, no Hoje (o D5) | **Próximo passo** (nos "Primeiros passos") | — | — | — | — | — (só na tela, do que o painel já lê); DEC-301 |
+| Conectar o WhatsApp no primeiro acesso (o D4) | **Conectar o WhatsApp** (depois, Conta › WhatsApp da clínica) | — | — (o `conectar.html` saiu, DEC-301) | — | — | 23 `qr` e `status`; o passo vem do `primeiro_acesso` do 29, `sql/138` e `sql/151`; DEC-285, DEC-301 |
 | Copiar o código de 8 letras e números do D4 | **Copiar o código** | — | — | — | — | — (só na tela); DEC-285 |
 | A pergunta do D4, antes do código: o número que a assistente vai atender | **Qual número vai atender os pacientes?** (o WhatsApp do cadastro como sugestão, "Outro número" e o botão **Pedir o código**; na tela do código, **Trocar o número** volta à pergunta) | — | — | — | — | 23 `qr` com o `numero`, `rx_conexao_numero` (`sql/157`); DEC-310 |
 | Pedir outro código quando o WhatsApp não conectou | **Pedir um código novo** | — | — | — | — | 23 `qr`; DEC-285 |
@@ -186,7 +189,6 @@ Os caminhos antigos que o servidor citava e o que ficou (PR da #219):
 | Central › Marketing (› Leads) e Central › Números de WhatsApp | `sql/031`, `032`, `058` | saíram com a prospecção (DEC-224) |
 | Central › Análise › Crescimento | 40, 41 | Central › Leads (desde o `sql/124`, DEC-264; antes, Central › Crescimento) |
 | Central › Ajustes | 50, `sql/062` | Central › Ajustes da Central (50 e `sql/079`) |
-| Central › Clientes › a clínica › Reenviar link de conexão | 22 | Central › Clientes › (a clínica), botão Ações, Reenviar o link de conexão |
 | Pacientes › Organizar › Importações | painel | Pacientes › Organizar › Importações |
 | Conta › Cancelar e excluir a conta | `conta-excluir.html` | Conta › Plano e pagamento › "Cancelar e excluir a conta" |
 
@@ -990,6 +992,7 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-239](../decisoes.md#dec-239) · O padrão de nomes da #265: as linhas novas do dicionário (Central, clínica × cliente, aviso de evento, resumo do paciente e da agenda) e as exceções escritas; as renomeações depois da Fase 4
 - [DEC-243](../decisoes.md#dec-243) · O código do WhatsApp que não vem: a tela espera uns 45 segundos, avisa a RXSync e diz à clínica o que fazer
 - [DEC-283](../decisoes.md#dec-283) · Conta › Plano e pagamento › "Escolher o plano" (o D6 do cadastro progressivo): a conta em teste sem plano escolhe o plano e passa os dados de quem paga; a cobrança pelo 30, como no "pagar o teste"
+- [DEC-301](../decisoes.md#dec-301) · O cadastro antigo no primeiro acesso, no passo em que parou (`sql/151`); o responsável técnico e, ao cadastro antigo sem o número, o WhatsApp da clínica em "Sobre a clínica"; o "Próximo passo" no Hoje; `/painel/#codigo` abre a entrada só com o código
 - [DEC-285](../decisoes.md#dec-285) · O primeiro acesso da conta nova (o D3 "Sobre a clínica" e o D4 "Conectar o WhatsApp", só o dono, sem o menu, pelo `primeiro_acesso` do termos_estado, `sql/138`), a entrada só com o código no e-mail e os nomes novos do dicionário
 - [DEC-317](../decisoes.md#dec-317) · A pausa visível: "A assistente está pausada" com "Retomar a assistente" em Hoje e em Conta › WhatsApp da clínica, a pergunta ao reconectar com a pausa e o retomar da pausa a pedido da clínica (substitui em parte a DEC-136)
 - [DEC-310](../decisoes.md#dec-310) · O D4 pergunta antes do código "Qual número vai atender os pacientes?" (o do cadastro como sugestão, ou outro; "Pedir o código" e "Trocar o número"), e o código sai para o número escolhido

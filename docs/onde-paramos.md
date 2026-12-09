@@ -37,13 +37,15 @@ este resumo divergir delas, valem elas. As decisões, uma linha cada, estão no 
   DEC-289).
 - DEC-270, 271, 273 a 275 e 277: as Q-CP1 e os 29 achados do ajuste fino aprovados e aplicados no painel e na Central
   (`sql/131` e `sql/133`); o AF-1 e o AF-27 só com a troca do Asaas.
-- Cadastro progressivo (DEC-263, 265, 270, 280, 281, 283 a 285; plano `docs/planos/2026-12-05-cadastro-progressivo.md`):
+- Cadastro progressivo (DEC-263, 265, 270, 280, 281, 283 a 285 e 301; plano `docs/planos/2026-12-05-cadastro-progressivo.md`):
   o CP-1 (o desenho) e o CP-2 (`sql/136`: a conta pelo código no e-mail, sem senha e sem plano, um teste por WhatsApp, o
   mínimo e o `entrar_email`) saíram; o CP-4 (`sql/137`: Conta › Plano e pagamento › "Escolher o plano", o
   `assinatura_escolher_plano` do 24) saiu antes do CP-3; o CP-3 (`sql/138`, a Política v30): o contratar só cria a conta
-  e o painel abre no primeiro acesso ("Sobre a clínica" e "Conectar o WhatsApp"). Quem está no meio do cadastro antigo
-  segue pelos links do e-mail (o `onboarding.html`, o `conectar.html` e o link de pagamento) até o CP-5 (DEC-281);
-  faltam o CP-5 (o resto em contexto), o CP-6 (a retomada) e o CP-7 (a medição).
+  e o painel abre no primeiro acesso ("Sobre a clínica" e "Conectar o WhatsApp"); o CP-5 (`sql/151`, DEC-301): quem está
+  no meio do cadastro antigo entra no primeiro acesso no passo em que parou, "Sobre a clínica" pede o responsável
+  técnico (o 23 só faz o go-live da conta nova com a aprovação), o `onboarding.html` e o `conectar.html` só levam ao
+  painel, o 21 libera o painel, o 20 recusa o contratar antigo e o Hoje mostra o próximo passo em contexto; faltam o
+  CP-6 (a retomada) e o CP-7 (a medição).
 - Os Termos: a v11 com a Política v29 (DEC-262 e 276, `sql/132`) e a **v12** (DEC-286, `sql/139`), que descreve o
   contratar novo (sem CPF nem CNPJ, o aceite único, o registro do aceite com o nome, o e-mail e o WhatsApp, um teste por
   WhatsApp, o painel também só com um código no e-mail); vale nos contratos novos desde o Merge. DEC-290 (`sql/142`): as
