@@ -4,29 +4,6 @@
   "active": true,
   "nodes": [
     {
-      "id": "c910b2c9-c93c-4201-af76-749c3703bcb1",
-      "name": "Receber aviso",
-      "webhookId": "b288e028-9315-44f8-8d85-7a8679250656",
-      "type": "n8n-nodes-base.webhook",
-      "typeVersion": 2,
-      "position": [
-        -720,
-        400
-      ],
-      "parameters": {
-        "httpMethod": "POST",
-        "path": "notificar",
-        "authentication": "headerAuth",
-        "options": {}
-      },
-      "credentials": {
-        "httpHeaderAuth": {
-          "id": "7RJK1QI2PSCAwlSg",
-          "name": "Evolution API"
-        }
-      }
-    },
-    {
       "id": "d6a1c0e2-5f3b-4a8e-9c71-02a7150f0296",
       "name": "Aviso de outro workflow",
       "type": "n8n-nodes-base.executeWorkflowTrigger",
@@ -74,7 +51,7 @@
         128
       ],
       "parameters": {
-        "content": "## 02 - Avisos\n\nDesde o PR 8 da #225 (sql/082 e sql/083, DEC-179 a DEC-181), todo aviso interno vai à Central › Avisos: cada workflow manda `{ categoria, texto }` ao 02 pelo nó \"Executar workflow\" (o gatilho \"Aviso de outro workflow\"), por dentro do n8n, sem webhook e sem senha (DEC-296); o 02 grava na central de avisos (com o texto, 90 dias), manda o sinal das notificações aos aparelhos inscritos e, nos urgentes (alertas e falhas), um e-mail ao Jean sem o texto.\n\nO workflow e o arquivo passaram a se chamar \"02 - Sistema - Avisos\" em 01/11/2026 (auditoria de fluxo e design, PR 2); o id e o `/notificar-github` não mudaram.\n\nO webhook antigo `/notificar` (\"Receber aviso\", com a credencial \"Evolution API\" como senha) fica só durante a troca, para nenhum aviso cair enquanto os outros workflows são publicados; sai no PR seguinte (DEC-296).",
+        "content": "## 02 - Avisos\n\nDesde o PR 8 da #225 (sql/082 e sql/083, DEC-179 a DEC-181), todo aviso interno vai à Central › Avisos: cada workflow manda `{ categoria, texto }` ao 02 pelo nó \"Executar workflow\" (o gatilho \"Aviso de outro workflow\"), por dentro do n8n, sem webhook e sem senha (DEC-296); o 02 grava na central de avisos (com o texto, 90 dias), manda o sinal das notificações aos aparelhos inscritos e, nos urgentes (alertas e falhas), um e-mail ao Jean sem o texto.\n\nO workflow e o arquivo passaram a se chamar \"02 - Sistema - Avisos\" em 01/11/2026 (auditoria de fluxo e design, PR 2); o id e o `/notificar-github` não mudaram.\n\nO webhook antigo `/notificar` (\"Receber aviso\", que usava a credencial \"Evolution API\" como senha) saiu depois da troca (DEC-296).",
         "height": 600,
         "width": 420,
         "color": 4
@@ -365,17 +342,6 @@
     }
   ],
   "connections": {
-    "Receber aviso": {
-      "main": [
-        [
-          {
-            "node": "Conferir aviso",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
     "Conferir aviso": {
       "main": [
         [

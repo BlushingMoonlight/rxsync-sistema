@@ -34,23 +34,23 @@ outras camadas mostraram que não tem uso.
 ## 1. n8n
 
 **27 workflows, 1009 nós** (contados em 01/12/2026), todos ligados, todos com o tratamento de erro apontando para o 01 (menos o próprio 01).
-Credenciais (pelo nome, como estão nos nós): `Postgres RXSync` (233 nós), `Evolution API` (36 nós em 9 workflows, contados
-em 07/12/2026; era também a senha do `/notificar`: desde a DEC-296, nos que chamam a Evolution, 05, 10, 12, 13, 23, 25
-e 31, e, na troca, no "Receber aviso" do 02 e nos 2 "Notificar" do 00, que ainda usam o webhook antigo), `Chatwoot - Bot Assistente RXSync` (35), `Resend` (27), `Asaas Sandbox` (25), `OpenAI account` (10),
+Credenciais (pelo nome, como estão nos nós): `Postgres RXSync` (233 nós), `Evolution API` (25 nós em 7 workflows, contados
+em 07/12/2026; era também a senha do `/notificar`, do 02, e das ferramentas da IA do 10 e do 12: desde a DEC-296, só nos
+nós que chamam a Evolution, no 05, 10, 12, 13, 23, 25 e 31), `Chatwoot - Bot Assistente RXSync` (35), `Resend` (27), `Asaas Sandbox` (25), `OpenAI account` (10),
 `Chatwoot - Admin` (9) e `Asaas webhook` (1). A `SerpAPI account` só a prospecção usava (o Jean a apaga, DEC-224).
 
 | Nº | Nome | Nós | Gatilhos (webhook e horário) | Credenciais | Pacote | Cenários |
 | --- | --- | --- | --- | --- | --- | --- |
-| 00 | Sistema - Aplicar SQL (GitHub) | 19 | /aplicar-sql | Postgres RXSync, Evolution API | P17 | 9 |
+| 00 | Sistema - Aplicar SQL (GitHub) | 19 | /aplicar-sql | Postgres RXSync | P17 | 9 |
 | 01 | Sistema - Alerta de erro | 7 | falha de qualquer workflow | Postgres RXSync, Resend | P17 | 5 |
-| 02 | Sistema - Avisos | 16 | chamado por outro workflow (DEC-296); /notificar (só durante a troca); /notificar-github; a cada 1 h | Evolution API, Postgres RXSync, Resend | P17 | 11 |
+| 02 | Sistema - Avisos | 16 | chamado por outro workflow (DEC-296); /notificar-github; a cada 1 h | Postgres RXSync, Resend | P17 | 11 |
 | 03 | Sistema - Limpeza de dados | 20 | cron 13 3 * * * | Postgres RXSync | P19 | 11 |
 | 04 | Sistema - Central do administrador | 24 | /central | Postgres RXSync, Resend | P13 | 103 |
 | 05 | Sistema - Coleta da central | 15 | cron 50 23 * * *; a cada 10 min; /central-github | Postgres RXSync, Evolution API | P13 | 2 |
 | 06 | Sistema - Assistente da Central | 28 | chamado por outro workflow | Postgres RXSync, OpenAI account | P13 | 14 |
-| 10 | Atendimento - IA de atendimento | 132 | /chatwoot; /acionar-equipe; /avaliacao | Chatwoot - Bot Assistente RXSync, Postgres RXSync, OpenAI account, Evolution API | P03 | 71 |
+| 10 | Atendimento - IA de atendimento | 132 | /chatwoot; chamado pelo próprio 10 (ferramentas da IA, DEC-296) | Chatwoot - Bot Assistente RXSync, Postgres RXSync, OpenAI account, Evolution API | P03 | 71 |
 | 11 | Atendimento - Lembretes e fila de espera | 36 | a cada 10 min | Postgres RXSync, Chatwoot - Bot Assistente RXSync | P07 | 4 |
-| 12 | Atendimento - Integração de agenda | 33 | /integracao-agenda; a cada 2 min; /agenda-reservio; chamado por outro workflow | Postgres RXSync, Evolution API | P05 | 60 |
+| 12 | Atendimento - Integração de agenda | 33 | /integracao-agenda; a cada 2 min; chamado pelo 24 e pelo 10 (DEC-296) | Postgres RXSync, Evolution API | P05 | 60 |
 | 13 | Atendimento - Assistente do dono | 75 | /assistente-dono; a cada 15 min; chamado por outro workflow | Postgres RXSync, OpenAI account, Chatwoot - Bot Assistente RXSync, Evolution API | P10 | 54 |
 | 14 | Atendimento - Relacionamento | 23 | a cada 10 min | Postgres RXSync, Chatwoot - Bot Assistente RXSync | P07 | 3 |
 | 20 | Clientes - Cadastro | 21 | /cadastro | Postgres RXSync, Resend | P01 | 13 |

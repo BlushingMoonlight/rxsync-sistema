@@ -974,6 +974,9 @@
       }
     },
     {
+      "parameters": {
+        "jsCode": "// DEC-311: o pedido ao 12 (\"Quando chamado (24 ou IA do 10)\", acao = conferir): só a clínica e o número da consulta. No máximo 20\n// por rodada (o resto fica para a próxima, sem lembrete); o 12 espera o Reservio até 5 segundos e, depois de uma falha,\n// não chama mais o Reservio para aquela clínica por 3 minutos. perto: o lembrete se perde em menos de 30 minutos.\nreturn $input.all().slice(0, 20).map((it, idx) => ({ json: { acao: 'conferir', cliente_id: it.json.cliente_id, id: String(it.json.id), origem: 'lembrete', perto: it.json.perto === true }, pairedItem: { item: idx } }));"
+      },
       "id": "1b1699d4-5e18-5cd8-b2d7-c609083220ae",
       "name": "Pedir conferência",
       "type": "n8n-nodes-base.code",
@@ -981,10 +984,7 @@
       "position": [
         -2128,
         1500
-      ],
-      "parameters": {
-        "jsCode": "// DEC-311: o pedido ao 12 (\"Quando chamado pelo 24\", acao = conferir): só a clínica e o número da consulta. No máximo 20\n// por rodada (o resto fica para a próxima, sem lembrete); o 12 espera o Reservio até 5 segundos e, depois de uma falha,\n// não chama mais o Reservio para aquela clínica por 3 minutos. perto: o lembrete se perde em menos de 30 minutos.\nreturn $input.all().slice(0, 20).map((it, idx) => ({ json: { acao: 'conferir', cliente_id: it.json.cliente_id, id: String(it.json.id), origem: 'lembrete', perto: it.json.perto === true }, pairedItem: { item: idx } }));"
-      }
+      ]
     },
     {
       "id": "df072f34-9e02-532a-8322-06aad3331d62",

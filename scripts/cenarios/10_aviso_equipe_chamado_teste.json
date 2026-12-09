@@ -1,24 +1,23 @@
 {
   "_sobre": "Workflow 10, acionar_equipe (S3, sql/067): o pedido veio do ambiente de teste do painel. Esperado: o aviso sai (com o selo de teste), mas nenhum chamado é gravado no painel. (antes: psql -c \"INSERT INTO cadastro (cliente_id, status, ativo, nome_exibicao) VALUES ('cham', 'Ativo', 'SIM', 'Clínica Chamados'); INSERT INTO atendimento_chamados (cliente_id, conversa_id, urgente, nome_paciente, telefone, motivo) VALUES ('cham', 5003, false, 'Caio', '5511900000003', 'Quer remarcar com a recepção')\")",
-  "inicio": "Montar aviso da equipe",
+  "inicio": "Ferramenta da IA",
   "itens": [
     {
-      "body": {
-        "tipo": "atendimento",
-        "motivo": "Quer falar com a recepção",
-        "nome_paciente": "Bia",
-        "conta_id": 1,
-        "conversa_id": 5009,
-        "telefone_paciente": "+5511987654321",
-        "cliente_id": "cham",
-        "nome_clinica": "Clínica Teste",
-        "instancia": "ag",
-        "whatsapp_alerta": "11988887777",
-        "pausa_horas": "",
-        "telefone_clinica": "(11) 3333-4444",
-        "telefone_urgencia": "192",
-        "teste": true
-      }
+      "tipo": "atendimento",
+      "motivo": "Quer falar com a recepção",
+      "nome_paciente": "Bia",
+      "conta_id": 1,
+      "conversa_id": 5009,
+      "telefone_paciente": "+5511987654321",
+      "cliente_id": "cham",
+      "nome_clinica": "Clínica Teste",
+      "instancia": "ag",
+      "whatsapp_alerta": "11988887777",
+      "pausa_horas": "",
+      "telefone_clinica": "(11) 3333-4444",
+      "telefone_urgencia": "192",
+      "teste": true,
+      "ferramenta": "acionar_equipe"
     }
   ],
   "mostrar_corpo_http": true,
@@ -48,28 +47,6 @@
   "_nao_espera": [
     "sub-workflow 02 - Sistema - Avisos"
   ],
-  "fixos": {
-    "Acionar equipe (webhook)": [
-      {
-        "body": {
-          "tipo": "atendimento",
-          "motivo": "Quer falar com a recepção",
-          "nome_paciente": "Bia",
-          "conta_id": 1,
-          "conversa_id": 5009,
-          "telefone_paciente": "+5511987654321",
-          "cliente_id": "cham",
-          "nome_clinica": "Clínica Teste",
-          "instancia": "ag",
-          "whatsapp_alerta": "11988887777",
-          "pausa_horas": "",
-          "telefone_clinica": "(11) 3333-4444",
-          "telefone_urgencia": "192",
-          "teste": true
-        }
-      }
-    ]
-  },
   "_depois_sql": "SELECT count(*) FILTER (WHERE conversa_id = 5009) AS novos FROM atendimento_chamados WHERE cliente_id = 'cham'",
   "seguir": true
 }

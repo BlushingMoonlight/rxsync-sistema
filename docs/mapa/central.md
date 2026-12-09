@@ -362,8 +362,7 @@ Desde o PR 6 do plano [`docs/planos/2026-10-31-testes-do-jean.md`](../planos/202
 
 ```mermaid
 flowchart LR
-  W[workflows 01 a 45] -->|Executar workflow, sem senha| W02[02 Avisos]
-  W00[00 Aplicar SQL] -->|/notificar antigo, até o PR seguinte| W02
+  W[workflows 00 a 45] -->|Executar workflow, sem senha| W02[02 Avisos]
   W01[01 falhas] -->|Executar workflow, assunto falhas| W02
   W04[04 entradas e alerta de teste] -->|Executar workflow, assunto entradas| W02
   W10[10 Precisa de você] -->|Executar workflow, painel_chamado| W02

@@ -1,6 +1,6 @@
 {
   "_sobre": "Workflow 12, conferência antes do lembrete (DEC-311): a clínica já está na segunda falha seguida e o Reservio não respondeu há menos de 3 minutos: o 12 não chama o Reservio e abre a tarefa \"conferir\". (antes: psql -f scripts/cenarios/12_reservio_dados.sql -c \"UPDATE integracoes_agenda SET conferir_falhou_em = now() - interval '1 minute', conferir_falhas = 2 WHERE cliente_id = 'rsv-cli'\")",
-  "inicio": "Quando chamado pelo 24",
+  "inicio": "Quando chamado (24 ou IA do 10)",
   "itens": [
     {
       "acao": "conferir",

@@ -1,6 +1,6 @@
 {
   "_sobre": "Workflow 12, conferência antes do lembrete (DEC-311): a tarefa \"conferir\" aberta numa rodada em que o Reservio não respondeu sai sozinha quando a conferência dá certo. (antes: psql -f scripts/cenarios/12_reservio_dados.sql -c \"SELECT rx_reservio_conferir_pendencia('rsv-cli', 9901)\")",
-  "inicio": "Quando chamado pelo 24",
+  "inicio": "Quando chamado (24 ou IA do 10)",
   "itens": [
     {
       "acao": "conferir",

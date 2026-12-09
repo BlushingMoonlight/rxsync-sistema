@@ -330,7 +330,7 @@ correspondente.
 | [DEC-292](#dec-292) | O chat do site sem texto fixo que elogia ou adivinha a mensagem: "Recebi. Para onde eu mando a resposta?" no lugar de "Boa pergunta…", sem o "Claro." no pedido de uma pessoa e o aviso do limite sem "dúvidas" nem a promessa "Respondemos todas" | vigente | — |
 | [DEC-293](#dec-293) | O chat do site só cai com a fila parada de verdade (entre os `chat.iniciado` pendentes das últimas 2 horas, 2 ou mais há mais de 10 minutos ou 1 há mais de 30, `sql/145`) e a queda avisa em Alertas uma vez por hora, pelo 44, sem dado pessoal | vigente | — |
 | [DEC-294](#dec-294) | O aviso do chat do site fora do ar (DEC-293) com o tipo próprio `chat_fora` em Central › Avisos, pelo 02 | vigente | — |
-| [DEC-296](#dec-296) | Avisos internos sem senha (#94, seção 4): os "Notificar (assunto)" chamam o 02 por dentro do n8n (nó "Executar workflow", gatilho "Aviso de outro workflow"), sem webhook e sem senha, e o 02 só aceita quem tem um "Notificar"; a credencial "Evolution API" sai dos 17 workflows que só a usavam como senha (o 00 passa no PR seguinte) | vigente | — |
+| [DEC-296](#dec-296) | Avisos internos e ferramentas da IA sem senha (#94, seção 4): os "Notificar (assunto)" chamam o 02 e as ferramentas da IA do 10 chamam o próprio 10 e o 12 por dentro do n8n, sem webhook e sem senha, e cada um só aceita quem deve chamar; o `/notificar`, o `/acionar-equipe`, o `/avaliacao` e o `/agenda-reservio` saíram; a credencial "Evolution API" só nos nós que chamam a Evolution | vigente | — |
 | [DEC-307](#dec-307) | O caso da CLI-904 de 07/12/2026: a assistente das clínicas se apresenta na primeira resposta de cada conversa (o primeiro contato ou 12 horas sem mensagem, calculado no fluxo, com a frase pronta), não responde "Entendi" a um cumprimento, nunca manda a mesma frase duas vezes (conferido no código) e, ao passar para a equipe, diz o assunto; o detalhe novo vai para o mesmo pedido, sem outro aviso nem outro item, e a urgência sempre avisa (`sql/146`) | vigente | — |
 | [DEC-310](#dec-310) | "Conectar o WhatsApp" pergunta antes do código qual número vai atender (o do cadastro como sugestão, ou outro); o código sai para o número escolhido, que vira o WhatsApp da clínica e conta para o teste grátis; o do cadastro fica como o contato de quem criou a conta (`sql/157`) | vigente | — |
 | [DEC-311](#dec-311) | Reservio (incidente de 07/12/2026 na CLI-904): a leitura pela data de criação, a conferência reserva por reserva a cada rodada (a reserva não encontrada sai só na segunda vez), nenhum lembrete sem a conferência no Reservio (sem ela, não manda e a clínica vê a tarefa "conferir"), a pesquisa só para consulta conferida e a conferência geral de todas as clínicas no Merge (`sql/158`), com os números na Central | vigente | — |
@@ -8273,14 +8273,14 @@ pergunta repetida; a retomada sai do 10**
 - **Mapa:** [`central.md`](mapa/central.md), [`sistema.md`](mapa/sistema.md), [`site.md`](mapa/site.md).
 
 ### DEC-296
-**Avisos internos sem senha: os workflows chamam o 02 por dentro do n8n**
+**Avisos internos e ferramentas da IA sem senha: tudo por dentro do n8n**
 - **Data:** 07/12/2026.
 - **Contexto:** a #94, seção 4 (antes #146): a credencial "Evolution API" do n8n guarda a chave geral da Evolution (cria,
   conecta, apaga e manda mensagem por qualquer número de WhatsApp) e era também a senha do `/notificar` (o webhook do
   02): 93 nós "Notificar (assunto)" em 25 workflows a levavam só para avisar a Central. A DEC-161 deixou a seção para
   depois; a proposta antiga era uma senha nova, criada e guardada pelo Jean.
 - **Decisão (do Jean, 07/12/2026):** nenhuma senha nova para o Jean criar nem guardar.
-  - Os 91 nós "Notificar (assunto)" de 24 workflows (01, 03 a 06, 10 a 13, 20 a 25, 27, 29 a 32, 40, 41, 44 e 45) passam a ser
+  - Os 93 nós "Notificar (assunto)" de 25 workflows (00, 01, 03 a 06, 10 a 13, 20 a 25, 27, 29 a 32, 40, 41, 44 e 45) passam a ser
     nós "Executar workflow" que chamam o 02 pelo id (`h3mha5Vz9UKKlWZM`), com o mesmo nome e o mesmo corpo
     (`categoria`, `texto` e, no "Precisa de você" do 10, `cliente_id`): um aviso por item, sem esperar o 02 (como o
     webhook, que respondia na hora) e com "continuar se falhar" (o aviso nunca derruba quem chama).
@@ -8289,40 +8289,54 @@ pergunta repetida; a retomada sai do 10**
     `categoria`, `texto` e `cliente_id` (nunca "passar tudo", que traria o item inteiro de quem chama, com token e dado
     de paciente).
   - O 02 só aceita ser chamado pelos workflows que têm um "Notificar (assunto)" (a lista de quem pode chamar, nos
-    ajustes do 02: "workflowsFromAList" com os ids deles), o mais perto da antiga senha. O 00 entra na lista já no
-    primeiro PR: no segundo, ele é publicado antes do 02, e o 02 no ar precisa aceitá-lo.
-  - A credencial "Evolution API" sai dos arquivos de 17 workflows que só a usavam como senha (01, 03, 04, 06, 11,
+    ajustes do 02: "workflowsFromAList" com os ids deles), o mais perto da antiga senha. O 00 entrou na lista já no
+    primeiro PR, porque no segundo ele foi publicado antes do 02, e o 02 no ar precisava aceitá-lo.
+  - A credencial "Evolution API" sai dos arquivos de 18 workflows que só a usavam como senha (00, 01, 03, 04, 06, 11,
     20 a 22, 24, 27, 29, 30, 32, 40, 41, 44 e 45); fica só nos que chamam a Evolution de verdade (05, 10, 12, 13, 23,
     25 e 31). Nenhuma credencial foi trocada nem apagada no n8n.
-  - **A troca sem aviso perdido:** a publicação manda o 02 antes de quem o chama (o sub-workflow vai primeiro, e quem
-    chama não é publicado se o 02 falhar). O webhook antigo `/notificar` ("Receber aviso", ainda com a credencial)
-    **fica durante a troca**: um workflow que ainda não foi publicado (ou cuja publicação falhou) continua avisando por
-    ele. **A exceção do 00:** ele é publicado no passo `--infra` da Action, antes do 02 com o gatilho novo; nessa
-    janela (ou se o 02 falhasse), os avisos dele se perderiam calados. Por isso os 2 "Notificar" do 00 seguem no webhook
-    antigo, com a credencial, e passam ao 02 no PR seguinte, quando o 02 com o gatilho já está no ar. O webhook antigo
-    sai nesse PR seguinte, junto dos três webhooks das ferramentas da IA do 10 que ainda usam a mesma credencial
-    como senha (`/acionar-equipe` e `/avaliacao` do 10, `/agenda-reservio` do 12).
+  - **A troca sem aviso perdido, em dois PRs:** a publicação manda o 02 antes de quem o chama (o sub-workflow vai
+    primeiro, e quem chama não é publicado se o 02 falhar). No primeiro PR, o webhook antigo `/notificar` ("Receber
+    aviso", com a credencial) ficou no ar durante a troca, para quem ainda não tinha sido publicado; no segundo, depois
+    da Action verde do primeiro, ele saiu. **A exceção do 00:** ele é publicado no passo `--infra` da Action, antes do 02
+    com o gatilho novo; nessa janela (ou se o 02 falhasse), os avisos dele se perderiam calados. Por isso os 2
+    "Notificar" do 00 ficaram no webhook antigo no primeiro PR e passaram ao 02 no segundo, quando o 02 com o gatilho já
+    estava no ar.
+  - **As ferramentas da IA do 10 (o segundo PR):** o `acionar_equipe` e o `registrar_avaliacao` viram "Call n8n Workflow
+    Tool" do próprio 10 (o gatilho novo "Ferramenta da IA", com o campo `ferramenta`; o "Qual ferramenta?" separa os dois
+    caminhos), e o `horarios_reservio`, o `marcar_reservio` e o `remarcar_reservio` chamam o 12 pelo gatilho que já era do
+    24, agora "Quando chamado (24 ou IA do 10)", com `origem = ia_atendimento` (o "Pedido da IA do 10?" separa os dois
+    caminhos). Os mesmos campos de antes; a clínica, a conversa e o telefone vêm do 10, nunca da IA. Os webhooks
+    `/acionar-equipe`, `/avaliacao` e `/agenda-reservio` saíram. Quem chama recebe o que sai do último nó que roda, então
+    os registros do `acionar_equipe` (o encaminhamento, o "Precisa de você" e os avisos) rodam **antes** da resposta à IA
+    ("Responder à IA", "Responder avaliação" e "Responder assistente" viram nós de código no fim do caminho). Só o 10
+    chama o 10, e só o 10 e o 24 chamam o 12 (`callerPolicy`). O "Qual ferramenta?" é um caminho fechado: o
+    `acionar_equipe` e o `registrar_avaliacao` pelo nome, e qualquer outra para com erro, sem avisar ninguém. O tempo-limite
+    que o HTTP das ferramentas tinha (15 s e 20 s) passa aos nós de dentro: 15 s em cada chamada à Evolution e ao Chatwoot
+    do 10, e 20 s no total na "Agenda do Reservio" do 12 (a leitura usa o que sobra; nada novo começa depois do prazo; a
+    gravação que já começou tem os 20 s dela, para não cortar uma reserva no meio). A publicação conta também essas ferramentas como chamada
+    de sub-workflow (`n8n_api.mjs`): o 12 vai antes do 10.
   - O `/notificar-github` (GitHub Actions, de fora do n8n) não muda: já usa o `deploy_token` do `config_segredos`
     (DEC-106, DEC-161), sem a chave da Evolution e sem senha nova.
   - O `verificar.mjs` acusa: um "Notificar (assunto)" de aviso interno que não chama o 02 desse jeito, outro nó que
     chame o 02, qualquer chamada ao `/webhook/notificar` e a credencial "Evolution API" fora do 05, 10, 12, 13, 23, 25
-    e 31 (menos o "Receber aviso" do 02 e os "Notificar" do 00, até o PR seguinte); o gatilho do 02 com outros campos,
-    com "passar tudo" ou ligado a outro nó; e a lista de quem pode chamar o 02 diferente dos workflows que têm um
-    "Notificar". O simulador dos cenários entende o "Executar workflow" ("Sub-workflow
-    simulado", com o corpo quando o cenário pede), e o cenário `02_aviso_de_outro_workflow.json` prova o gatilho novo.
-- **Por quê:** quem descobrisse a senha de um aviso interno tinha a chave geral da Evolution, e o contrário também. Por
+    e 31, e a credencial em qualquer nó que não seja um HTTP para a Evolution (webhook ou chamada interna com a chave como
+    senha); as ferramentas do 10 e os caminhos dos dois gatilhos (sem resposta a webhook, sem dois nós ao mesmo tempo,
+    terminando na resposta, `callerPolicy`); o gatilho do 02 com outros campos, com "passar tudo" ou ligado a outro nó;
+    e a lista de quem pode chamar o 02 diferente dos workflows que têm um "Notificar". O simulador dos cenários entende o "Executar workflow" ("Sub-workflow
+    simulado", com o corpo quando o cenário pede; no começo por um gatilho de sub-workflow, mostra o que sai do último nó), e o cenário `02_aviso_de_outro_workflow.json` prova o gatilho novo.
+- **Por quê:** quem descobrisse a senha de um aviso interno (ou de uma ferramenta da IA) tinha a chave geral da Evolution, e o contrário também. Por
   dentro do n8n, o aviso não passa pela internet nem precisa de senha; o Jean não guarda nada.
 - **Descartado:** uma credencial nova só para os avisos (é uma senha nova para o Jean criar e guardar); uma chave gerada
   no `config_segredos` (só faz falta para quem chama de fora do n8n, e nenhum chamador do `/notificar` é de fora);
   tirar o webhook antigo no mesmo PR (o aviso de quem ainda não foi publicado cairia durante a troca).
 - **Questões abertas:** nenhuma.
-- **Situação:** vigente. Completa a [DEC-161](#dec-161) (a seção 4 da #94, que ela deixava para depois). Falta o PR
-  seguinte (o 00, a saída do webhook `/notificar` e os três webhooks das ferramentas da IA); a troca da chave geral da
-  Evolution, já feita no fim da Fase 4 (DEC-255), não precisa repetir.
+- **Situação:** vigente. Completa a [DEC-161](#dec-161) (a seção 4 da #94, que ela deixava para depois) e fecha a #94;
+  a troca da chave geral da Evolution, já feita no fim da Fase 4 (DEC-255), não precisa repetir.
 - **Código antigo:** — (a #146, fechada na #94).
 - **Origem:** decisão do Jean de 07/12/2026 ("avisos internos sem senha"); #94, seção 4.
 - **Mapa:** [`sistema.md`](mapa/sistema.md), [`central.md`](mapa/central.md), [`camadas.md`](mapa/camadas.md),
-  [`atendimento.md`](mapa/atendimento.md), [`funcionalidades.md`](mapa/funcionalidades.md).
+  [`atendimento.md`](mapa/atendimento.md), [`jornadas.md`](mapa/jornadas.md), [`funcionalidades.md`](mapa/funcionalidades.md); o
+  [`inventario.md`](inventario.md).
 
 ### DEC-307
 **A assistente das clínicas se apresenta em cada conversa nova, não responde "Entendi" a um cumprimento, nunca manda a

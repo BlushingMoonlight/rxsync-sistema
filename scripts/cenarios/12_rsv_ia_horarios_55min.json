@@ -1,20 +1,18 @@
 {
   "_sobre": "Workflow 12, pedido da assistente (DEC-173, decisões 1 e 3; R-02 e R-03): horários livres do serviço de 55 minutos vêm do Reservio na hora, com a duração do serviço e o profissional de cada horário, mesmo fora da grade de 30 em 30 da RXSync. (antes: psql -f scripts/cenarios/12_reservio_dados.sql)",
-  "inicio": "Webhook (assistente)",
+  "inicio": "Quando chamado (24 ou IA do 10)",
   "itens": [
     {
-      "body": {
-        "cliente_id": "rsv-cli",
-        "conversa_id": "9810",
-        "conta_id": "1",
-        "telefone": "+55 48 97777-6666",
-        "acao": "horarios",
-        "servico_id": "s55",
-        "data_inicio": "@DIA+1@",
-        "data_fim": "@DIA+1@",
-        "convenio_dito": true
-      },
-      "headers": {}
+      "cliente_id": "rsv-cli",
+      "conversa_id": "9810",
+      "conta_id": "1",
+      "telefone": "+55 48 97777-6666",
+      "acao": "horarios",
+      "servico_id": "s55",
+      "data_inicio": "@DIA+1@",
+      "data_fim": "@DIA+1@",
+      "convenio_dito": true,
+      "origem": "ia_atendimento"
     }
   ],
   "http": {

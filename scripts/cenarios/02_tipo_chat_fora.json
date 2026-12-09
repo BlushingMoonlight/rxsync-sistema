@@ -4,14 +4,11 @@
     "\"tipo\":\"chat_fora\""
   ],
   "_depois_sql": "SELECT categoria, tipo, cliente_id FROM central_avisos ORDER BY id DESC LIMIT 1",
-  "inicio": "Receber aviso",
+  "inicio": "Aviso de outro workflow",
   "itens": [
     {
-      "body": {
-        "categoria": "alertas",
-        "texto": "⚠️ O chat do site está fora do ar: 2 pedidos esperam a entrega à Maria, o mais antigo há 12 minutos. Enquanto isso, a janela do chat mostra o formulário de contato do site. Sem dado pessoal aqui; a fila é a maria_saida. O aviso se repete a cada hora enquanto a fila não andar."
-      },
-      "headers": {}
+      "categoria": "alertas",
+      "texto": "⚠️ O chat do site está fora do ar: 2 pedidos esperam a entrega à Maria, o mais antigo há 12 minutos. Enquanto isso, a janela do chat mostra o formulário de contato do site. Sem dado pessoal aqui; a fila é a maria_saida. O aviso se repete a cada hora enquanto a fila não andar."
     }
   ]
 }

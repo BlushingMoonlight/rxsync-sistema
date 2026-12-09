@@ -1,6 +1,6 @@
 {
   "_sobre": "Workflow 12, conferência antes do lembrete (DEC-311): o Reservio não responde pela segunda vez seguida nesta clínica: o lembrete não sai, nada muda na agenda e a clínica vê a tarefa \"conferir\" em \"Precisa de você\" (uma só, mesmo pedindo de novo). (antes: psql -f scripts/cenarios/12_reservio_dados.sql -c \"UPDATE integracoes_agenda SET conferir_falhas = 1 WHERE cliente_id = 'rsv-cli'; SELECT rx_reservio_conferir_pendencia('rsv-cli', 9901)\")",
-  "inicio": "Quando chamado pelo 24",
+  "inicio": "Quando chamado (24 ou IA do 10)",
   "itens": [
     {
       "acao": "conferir",
