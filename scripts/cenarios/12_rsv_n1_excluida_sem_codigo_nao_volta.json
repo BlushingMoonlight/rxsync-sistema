@@ -1,0 +1,134 @@
+{
+ "_sobre": "DEC-313 (N1): a consulta cancelada sem a reserva ligada (de antes de conectar) é excluída pela equipe, e a reserva dela segue ativa no Reservio. A leitura acha a reserva pelo início e telefone guardados: não volta como consulta nova, fica guardada pelo código e abre a tarefa \"Cancele no Reservio\" (antes: psql -f scripts/cenarios/12_reservio_dados.sql -c \"UPDATE agendamentos SET status = 'cancelado', alterado_por = 'ia', externo_aviso = NULL, externo_id = NULL, externo_plataforma = NULL, externo_evento_id = NULL, criado_em = now() - interval '5 days', alterado_em = '@DIA-1@T12:00:00Z' WHERE id = 9901\" -c \"DELETE FROM agendamentos WHERE id = 9901\")",
+ "inicio": "A cada 2 minutos",
+ "itens": [
+  {}
+ ],
+ "seguir": true,
+ "http": {
+  "GET /v2/businesses/b1/bookings?sort=-createdAt&include=event,client": {
+   "statusCode": 200,
+   "body": {
+    "data": [],
+    "included": [],
+    "links": {
+     "next": null
+    }
+   }
+  },
+  "GET /v2/businesses/b1/events?sort=-start": {
+   "statusCode": 200,
+   "body": {
+    "data": [
+     {
+      "type": "event",
+      "id": "ev-bk-old",
+      "attributes": {
+       "start": "@DIA+1@T09:00:00-03:00",
+       "end": "@DIA+1@T09:40:00-03:00",
+       "eventType": "appointment"
+      },
+      "relationships": {
+       "resource": {
+        "data": {
+         "type": "resource",
+         "id": "r1"
+        }
+       },
+       "service": {
+        "data": {
+         "type": "service",
+         "id": "s40"
+        }
+       }
+      }
+     }
+    ],
+    "included": [],
+    "links": {
+     "next": null
+    }
+   }
+  },
+  "GET /v2/businesses/b1/bookings?filter[booking.event.id]=ev-bk-old&include=event,client": {
+   "statusCode": 200,
+   "body": {
+    "data": [
+     {
+      "id": "bk-old",
+      "type": "booking",
+      "attributes": {
+       "state": "confirmed",
+       "createdAt": "@DIA-3@T14:00:00Z",
+       "updatedAt": null,
+       "note": ""
+      },
+      "relationships": {
+       "event": {
+        "data": {
+         "type": "event",
+         "id": "ev-bk-old"
+        }
+       },
+       "client": {
+        "data": {
+         "type": "client",
+         "id": "cl-old"
+        }
+       }
+      }
+     }
+    ],
+    "included": [
+     {
+      "type": "event",
+      "id": "ev-bk-old",
+      "attributes": {
+       "start": "@DIA+1@T09:00:00-03:00",
+       "end": "@DIA+1@T09:40:00-03:00",
+       "eventType": "appointment"
+      },
+      "relationships": {
+       "resource": {
+        "data": {
+         "type": "resource",
+         "id": "r1"
+        }
+       },
+       "service": {
+        "data": {
+         "type": "service",
+         "id": "s40"
+        }
+       }
+      }
+     },
+     {
+      "type": "client",
+      "id": "cl-old",
+      "attributes": {
+       "name": "Paciente Teste",
+       "phone": "+55 48 98888-7777"
+      }
+     }
+    ],
+    "links": {
+     "next": null
+    }
+   }
+  }
+ },
+ "_depois_sql": "SELECT (SELECT json_agg(json_build_object('eid', externo_id, 'ini', inicio IS NOT NULL)) FROM integracao_reservas_excluidas WHERE cliente_id = 'rsv-cli') AS excl, (SELECT json_agg(json_build_object('tipo', tipo, 'ag', agendamento_id, 'eid', externo_id, 'resolvida', resolvido_em IS NOT NULL, 'quem', quem) ORDER BY id) FROM integracao_pendencias WHERE cliente_id = 'rsv-cli') AS pend, (SELECT json_agg(json_build_object('id', id, 'eid', externo_id, 'st', status) ORDER BY id) FROM agendamentos WHERE cliente_id = 'rsv-cli' AND COALESCE(servico, '') <> 'BLOQUEIO') AS consultas",
+ "_espera": [
+  "\"consultas\":null",
+  "\"tipo\":\"cancelar\",\"ag\":null,\"eid\":\"bk-old\",\"resolvida\":false,\"quem\":\"paciente\"",
+  "\"excl\":[{\"eid\":\"bk-old\""
+ ],
+ "_nao_espera": [
+  "\"st\":\"confirmado\""
+ ],
+ "_ambiente": {
+  "SIMULAR_AGORA": "@DIA+0@T12:00:00-03:00"
+ },
+ "mostrar_corpo_http": true
+}

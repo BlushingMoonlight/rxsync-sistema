@@ -130,6 +130,7 @@ CREATE TABLE IF NOT EXISTS integracao_reservas_excluidas (
   fim          timestamptz,                              -- o fim; a linha sai 2 dias depois dele
   tel_chave    text,                                     -- rx_tel_chave do telefone (DDD + 8 finais), só para a sem código
   cancelado_em timestamptz,                              -- quando a consulta foi cancelada (alterado_em): a reserva criada depois é consulta nova e entra
+  quem         text,                                     -- quem cancelou (o mesmo de integracao_pendencias.quem), para a tarefa que o 12 abre
   excluida_em  timestamptz NOT NULL DEFAULT now()        -- quando a equipe excluiu
 );
 COMMENT ON TABLE integracao_reservas_excluidas IS 'Reservio (sql/160, DEC-313, N1): a reserva de uma consulta cancelada na RXSync que foi excluída antes de a reserva sair do Reservio. O 12 não a traz de volta como consulta nova; sai quando a reserva volta cancelada de lá, 2 dias depois do horário, ou quando a integração é apagada. Só códigos, horários e a chave do telefone.';
@@ -141,6 +142,8 @@ CREATE INDEX IF NOT EXISTS integracao_reservas_excluidas_cliente ON integracao_r
 -- passado (mais de 1 dia) não precisa.
 CREATE OR REPLACE FUNCTION rx_agenda_excluida_guardar() RETURNS trigger LANGUAGE plpgsql AS $$
 DECLARE v_plat text;
+        v_quem text := CASE OLD.alterado_por WHEN 'painel' THEN 'equipe' WHEN 'assistente' THEN 'assistente_gestao' WHEN 'api' THEN 'api'
+                                             WHEN 'ia' THEN 'paciente' WHEN 'paciente' THEN 'paciente' ELSE 'sistema' END;
 BEGIN
   -- o "Desconectar" do painel (o 12) marca a clínica antes de apagar as consultas que vieram de lá
   IF current_setting('rx.integracao_saindo', true) = OLD.cliente_id THEN RETURN OLD; END IF;
@@ -152,23 +155,21 @@ BEGIN
    WHERE i.cliente_id = OLD.cliente_id AND i.ativo AND (OLD.externo_plataforma IS NULL OR i.plataforma = OLD.externo_plataforma);
   IF v_plat IS NULL THEN RETURN OLD; END IF;
   IF OLD.externo_id IS NOT NULL THEN
-    INSERT INTO integracao_reservas_excluidas (cliente_id, plataforma, externo_id, inicio, fim, cancelado_em)
-    VALUES (OLD.cliente_id, v_plat, OLD.externo_id, COALESCE(OLD.externo_inicio, OLD.inicio), COALESCE(OLD.externo_fim, OLD.fim), OLD.alterado_em)
+    INSERT INTO integracao_reservas_excluidas (cliente_id, plataforma, externo_id, inicio, fim, cancelado_em, quem)
+    VALUES (OLD.cliente_id, v_plat, OLD.externo_id, COALESCE(OLD.externo_inicio, OLD.inicio), COALESCE(OLD.externo_fim, OLD.fim), OLD.alterado_em, v_quem)
     ON CONFLICT DO NOTHING;
     -- a tarefa aberta fica, sem a consulta (o ON DELETE CASCADE do sql/078 não a leva)
     UPDATE integracao_pendencias SET agendamento_id = NULL
      WHERE agendamento_id = OLD.id AND tipo IN ('cancelar', 'cancelar_antiga') AND resolvido_em IS NULL;
     INSERT INTO integracao_pendencias (cliente_id, plataforma, tipo, externo_id, inicio, fim, quem)
-    SELECT OLD.cliente_id, v_plat, 'cancelar', OLD.externo_id, COALESCE(OLD.externo_inicio, OLD.inicio), COALESCE(OLD.externo_fim, OLD.fim),
-           CASE OLD.alterado_por WHEN 'painel' THEN 'equipe' WHEN 'assistente' THEN 'assistente_gestao' WHEN 'api' THEN 'api'
-                                 WHEN 'ia' THEN 'paciente' WHEN 'paciente' THEN 'paciente' ELSE 'sistema' END
+    SELECT OLD.cliente_id, v_plat, 'cancelar', OLD.externo_id, COALESCE(OLD.externo_inicio, OLD.inicio), COALESCE(OLD.externo_fim, OLD.fim), v_quem
      WHERE NOT EXISTS (SELECT 1 FROM integracao_pendencias q WHERE q.cliente_id = OLD.cliente_id AND q.externo_id = OLD.externo_id
                          AND q.tipo IN ('cancelar', 'cancelar_antiga') AND q.resolvido_em IS NULL)
     ON CONFLICT DO NOTHING;
   ELSIF rx_tel_chave(OLD.telefone_paciente) IS NOT NULL THEN
     -- sem a reserva ligada: o início e a chave do telefone; a leitura liga e abre a tarefa se achar a reserva lá
-    INSERT INTO integracao_reservas_excluidas (cliente_id, plataforma, inicio, fim, tel_chave, cancelado_em)
-    VALUES (OLD.cliente_id, v_plat, OLD.inicio, OLD.fim, rx_tel_chave(OLD.telefone_paciente), OLD.alterado_em);
+    INSERT INTO integracao_reservas_excluidas (cliente_id, plataforma, inicio, fim, tel_chave, cancelado_em, quem)
+    VALUES (OLD.cliente_id, v_plat, OLD.inicio, OLD.fim, rx_tel_chave(OLD.telefone_paciente), OLD.alterado_em, v_quem);
   END IF;
   RETURN OLD;
 END $$;
