@@ -626,7 +626,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        -1344,
+        -1456,
         176
       ],
       "parameters": {
@@ -653,11 +653,21 @@
           "conditions": [
             {
               "id": "pr",
-              "leftValue": "={{ $json.pronto }}",
+              "leftValue": "={{ $('Resolver inbox').first().json.pronto }}",
               "rightValue": "",
               "operator": {
                 "type": "boolean",
                 "operation": "true",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "nr",
+              "leftValue": "={{ $json.numero_reservado }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "false",
                 "singleValue": true
               }
             }
@@ -686,7 +696,7 @@
         "query": "SELECT rx_tabela_atualizar('cadastro', 'cliente_id', $1::jsonb) AS linhas;",
         "options": {
           "queryBatching": "independently",
-          "queryReplacement": "={{ [ JSON.stringify({ \"cliente_id\": (v => v == null ? '' : v)(($json.cliente_id)), \"inbox_id\": (v => v == null ? '' : v)(($json.inbox_id)), \"numero_whatsapp\": (v => v == null ? '' : v)(($json.numero_whatsapp)), \"ativo\": (v => v == null ? '' : v)(\"SIM\"), \"status\": (v => v == null ? '' : v)(\"Ativo\"), \"data_golive\": (v => v == null ? '' : v)(($json.data_golive)), \"atualizado_em\": (v => v == null ? '' : v)(($json.data_golive)), \"token_autoedicao\": (v => v == null ? '' : v)(($json.token_autoedicao)), \"inbox_id_whatsapp\": (v => v == null ? '' : v)(($json.inbox_id)), \"trial_fim\": (v => v == null ? '' : v)(($json.trial_fim)) }) ] }}"
+          "queryReplacement": "={{ [ JSON.stringify({ \"cliente_id\": (v => v == null ? '' : v)(($('Resolver inbox').first().json.cliente_id)), \"inbox_id\": (v => v == null ? '' : v)(($('Resolver inbox').first().json.inbox_id)), \"numero_whatsapp\": (v => v == null ? '' : v)(($('Resolver inbox').first().json.numero_whatsapp)), \"ativo\": (v => v == null ? '' : v)(\"SIM\"), \"status\": (v => v == null ? '' : v)(\"Ativo\"), \"data_golive\": (v => v == null ? '' : v)(($('Resolver inbox').first().json.data_golive)), \"atualizado_em\": (v => v == null ? '' : v)(($('Resolver inbox').first().json.data_golive)), \"token_autoedicao\": (v => v == null ? '' : v)(($('Resolver inbox').first().json.token_autoedicao)), \"inbox_id_whatsapp\": (v => v == null ? '' : v)(($('Resolver inbox').first().json.inbox_id)), \"trial_fim\": (v => v == null ? '' : v)(($('Resolver inbox').first().json.trial_fim)) }) ] }}"
         }
       },
       "credentials": {
@@ -2239,6 +2249,29 @@
           "name": "Evolution API"
         }
       }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- DEC-314 (sql/161): o número que a Evolution diz estar conectado é o do Jean ou o da Maria? Então a clínica não vai ao ar\n-- (tenta de novo no próximo ciclo) e fica um aviso em Alertas da Central, um por dia, sem o número. Só confere quem está pronto.\nSELECT CASE WHEN $3::boolean THEN rx_golive_numero_reservado($1::text, $2::text) ELSE false END AS numero_reservado;",
+        "options": {
+          "queryReplacement": "={{ [ $json.cliente_id || '', $json.numero_whatsapp || '', $json.pronto === true ] }}"
+        }
+      },
+      "name": "Conferir o número",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        -1232,
+        176
+      ],
+      "id": "b7c2e1d4-23aa-4c61-9f0e-161000000001",
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
     }
   ],
   "connections": {
@@ -2526,7 +2559,7 @@
       "main": [
         [
           {
-            "node": "Dá para ligar?",
+            "node": "Conferir o número",
             "type": "main",
             "index": 0
           }
@@ -3190,6 +3223,17 @@
         [
           {
             "node": "Mudou a conexão?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Conferir o número": {
+      "main": [
+        [
+          {
+            "node": "Dá para ligar?",
             "type": "main",
             "index": 0
           }
