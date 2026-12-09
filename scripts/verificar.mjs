@@ -748,6 +748,8 @@ for (const { f, w } of lidos) {
 {
   const achar = re => lidos.find(x => re.test(x.w.name));
   const oito = achar(/^08 - /), nove = achar(/^09 - /);
+  // O nó do Claude usa a credencial pelo tipo oficial do n8n (anthropicApi), nunca Header Auth.
+  const claudeOk = n => n.parameters?.authentication === 'predefinedCredentialType' && n.parameters?.nodeCredentialType === 'anthropicApi' && n.credentials?.anthropicApi?.name === 'API do Claude (RXSync)' && Object.keys(n.credentials).length === 1;
   for (const re of [/^10 - /, /^13 - /]) {
     const x = achar(re); if (!x) continue;
     if (x.w.nodes.some(n => /\.(agent|lmChat\w*)$/.test(n.type))) erro(`${x.f}: a IA pede cada resposta ao 08 (sem o nó de agente nem o modelo da OpenAI); rode node scripts/ia_agente_claude.mjs (DEC-321)`);
@@ -768,15 +770,15 @@ for (const { f, w } of lidos) {
         erro(`${f}: o "${n.name}" chama o 02 e só leva o assunto do aviso, nunca a conversa (DEC-296, DEC-321)`);
     for (const n of w.nodes.filter(n => /httpRequest$/.test(n.type))) {
       const u = String(n.parameters?.url || '');
-      if (u === 'https://api.anthropic.com/v1/messages') { if (Object.values(n.credentials || {})[0]?.name !== 'API do Claude (RXSync)') erro(`${f}: o "${n.name}" usa a credencial "API do Claude (RXSync)" (DEC-321)`); }
+      if (u === 'https://api.anthropic.com/v1/messages') { if (!claudeOk(n)) erro(`${f}: o "${n.name}" usa a credencial "API do Claude (RXSync)", do tipo anthropicApi (predefinedCredentialType, DEC-321)`); }
       else if (u !== 'https://api.openai.com/v1/chat/completions') erro(`${f}: o "${n.name}" só pode falar com a Anthropic, a OpenAI ou o 02 (DEC-321)`);
     }
   }
   if (nove) {
     for (const n of nove.w.nodes.filter(n => /httpRequest$/.test(n.type))) {
       const u = String(n.parameters?.url || '');
-      if (!(u === 'https://api.anthropic.com/v1/messages' && Object.values(n.credentials || {})[0]?.name === 'API do Claude (RXSync)'))
-        erro(`${nove.f}: o "${n.name}" só pode tentar o Claude (com a "API do Claude (RXSync)"); o aviso vai pelo 02 (DEC-296, DEC-321)`);
+      if (!(u === 'https://api.anthropic.com/v1/messages' && claudeOk(n)))
+        erro(`${nove.f}: o "${n.name}" só pode tentar o Claude (com a "API do Claude (RXSync)", anthropicApi); o aviso vai pelo 02 (DEC-296, DEC-321)`);
     }
     for (const n of nove.w.nodes.filter(n => /^Notificar \(/.test(n.name)))
       if (!/\.executeWorkflow$/.test(n.type) || n.parameters?.workflowId?.value !== ID_02) erro(`${nove.f}: o "${n.name}" chama o 02 por dentro do n8n (DEC-296, DEC-321)`);

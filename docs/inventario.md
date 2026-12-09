@@ -74,7 +74,7 @@ O repositório do antigo cliente Enterprise, do projeto do antigo cliente Enterp
   | Evolution API | a chave geral da Evolution; trocada no fim da Fase 4, em 04/12/2026, junto com a `AUTHENTICATION_API_KEY` da Evolution (DEC-255). Não é senha de nada: os avisos internos e as ferramentas da IA vão por dentro do n8n, sem webhook e sem senha (DEC-296, #94 seção 4) | só os nós que chamam a Evolution de verdade, nos workflows 05, 10, 12, 13, 23, 25 e 31; o `verificar.mjs` confere |
   | Chatwoot - Bot Assistente RXSync | mensagens da IA e dos lembretes | 10, 11, 13, 14, 24, 28 |
   | Chatwoot - Admin | caixas, contatos, relatórios, envios da API | 23, 25, 28, 31 |
-  | API do Claude (RXSync) | a IA principal das clínicas, do assistente de gestão e da Central (DEC-321); cabeçalho `x-api-key`, só da RXSync | 08 e 09 (o 06, o 10 e o 13 pedem pelo 08) |
+  | API do Claude (RXSync) | a IA principal das clínicas, do assistente de gestão e da Central (DEC-321); tipo `anthropicApi` do n8n, só da RXSync | 08 e 09 (o 06, o 10 e o 13 pedem pelo 08) |
   | OpenAI account | a reserva da IA quando o Claude falha ou fica sem crédito (08), os áudios, as fotos e os PDFs (10) e o mini teste (40) (DEC-321) | 08, 10, 40 |
   | Resend | e-mails | 01, 02, 04, 20 a 25, 29, 30, 31, 41 |
   | a do mensageiro antigo dos avisos (o nome está na DEC-062) | sem uso desde a DEC-184 (nenhum nó de mensageiro); o Jean apaga | — |
