@@ -949,7 +949,7 @@ for (const x of fs.existsSync('sql') ? fs.readdirSync('sql').filter(x => /^\d{3}
     erro(`sql/${x}: os dois primeiros comandos são SET LOCAL lock_timeout = '5s'; e SET LOCAL statement_timeout = '60s'; (até 5 minutos; DEC-122)`);
   // Marcador de valor a trocar antes do Merge (o código da clínica e a hora do ok no sql/169, DEC-322).
   for (const m of fs.readFileSync(path.join('sql', x), 'utf8').match(/'@[A-Z0-9_]+@'/g) || [])
-    erro(`sql/${x}: troque o marcador ${m} pelo valor de verdade antes do PR (DEC-322)`);
+    erro(`sql/${x}: troque o marcador ${m} pelo valor de verdade antes do Merge (o orquestrador, DEC-322)`);
 }
 // E-mails no visual da P12 (onda 6, DEC-156, entrega 5): todo e-mail montado num workflow (o nó que abre a moldura
 // <div style="font-family…">) e a moldura do banco (rx_email_moldura e rx_email_visual, sql/064) têm 600 px, fonte do

@@ -9728,6 +9728,10 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
     reserva para ela o aviso de 30 dias da v13. O `sql/169` entra antes das 8h do dia seguinte ao `sql/168` (quando o
     aviso da v13 começa a sair); o aviso que o 25 já mandou ou já reservou sai como saiu, e a passagem ao Claude não
     muda.
+  - **a ordem (decisão do Jean de 09/12/2026):** o orquestrador troca os marcadores do `sql/169` pelo código e pela hora
+    do ok de cada clínica antes do Merge, até as 7h de 10/12/2026; em 10/12, liga a `ia_claude_interna` e testa; dando
+    certo, liga a `ia_claude_todas` no mesmo dia. Cada clínica passa ao Claude só com o ok dela registrado (este
+    aceite, ou o fim dos 30 dias do aviso); a que não deu o ok segue na OpenAI.
 - **Por quê:** o caminho mais simples para as clínicas de hoje, com a prova do aceite guardada como a dos outros
   caminhos.
 - **Descartado:** esperar os 30 dias do aviso; o aceite pelo painel (as clínicas não usam a faixa "Termos
