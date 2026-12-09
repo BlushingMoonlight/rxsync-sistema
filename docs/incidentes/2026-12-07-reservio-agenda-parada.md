@@ -4,7 +4,8 @@ Para o Jean e para quem mexe no workflow 12: o que aconteceu na clínica CLI-904
 saber que não volta. Decisões: [DEC-311](../decisoes.md#dec-311) (o que sai e o lembrete) e
 [DEC-312](../decisoes.md#dec-312) (o que entra, depois que o incidente continuou em 08/12) e
 [DEC-313](../decisoes.md#dec-313) (o que a revisão independente de 08/12 achou nos dois consertos) e
-[DEC-318](../decisoes.md#dec-318) (a contagem "diferente" de 09/12). Sem dado de paciente:
+[DEC-318](../decisoes.md#dec-318) (a contagem "diferente" de 09/12) e
+[DEC-320](../decisoes.md#dec-320) (os riscos menores da cancelada que a equipe excluiu). Sem dado de paciente:
 só contagens e códigos.
 
 ## O que a clínica viu
@@ -303,11 +304,27 @@ apagar as consultas que vieram de lá, e o gatilho não guarda nada.
 conferida nos últimos 15 minutos, e a conferência que acha a reserva cancelada, ou que sumiu, cancela a consulta antes
 (`12_rsv_lembrete_cancelada`, `11_lembrete_reservio_marcada_sumiu`).
 
-**Os riscos menores da mesma revisão e da de 09/12** (o `cancelado_em` vazio nas antigas, a remarcação da excluída para mais à frente, a limpeza que depende do 12 ativo, a tarefa sem o nome; a contagem que diz "igual" sem conferir o estado da reserva casada pelo código,
-o `alterado_por` da cancelada que fica, a leitura que atravessa a meia-noite, a rodada lenta e a trava de 10 minutos, o
-4xx depois de pular uma página, as buscas dos outros dias pelos horários mais próximos e os estados fora da lista na
-primeira contagem) vão num PR logo depois deste, para não atrasar o religar; nenhum deles faz uma consulta cancelada
-voltar.
+**Os riscos menores da mesma revisão e da de 09/12** ficaram para depois do Merge, para não atrasar o religar. Os
+quatro da consulta cancelada que a equipe excluiu saíram no PR seguinte (**DEC-320**, `sql/167` e o workflow 12), cada
+um com um teste que falhava no código de antes:
+
+| Risco | O que acontecia | Teste | No código de antes |
+|---|---|---|---|
+| 1. A hora do cancelamento vazia | A cancelada de linha antiga (sem `alterado_em`), sem a reserva ligada, era guardada sem a hora do cancelamento; o 12 a lia como "cancelada no infinito" e prendia a reserva que o paciente marcava de novo, depois da exclusão, no mesmo horário e telefone | `12_rsv_r1_excluida_sem_hora_nova_entra` | a reserva nova ficou guardada como a antiga, com a tarefa "Cancele no Reservio"; a consulta nova não entrou (`"excl":[{"eid":"bk-nova","cancelado_em":false}]`, `"consultas":null`) |
+| 2. A remarcação da excluída para mais à frente | A equipe, em vez de cancelar, remarcou a reserva no Reservio para mais à frente; a guardada saía 2 dias depois do horário antigo, e a leitura seguinte trazia a reserva de volta como consulta nova confirmada, com lembrete | `12_rsv_r2_excluida_remarcada_fica` | a guardada sumiu (`"excl":null`) e a tarefa ficou no horário antigo |
+| 3. A limpeza que dependia do 12 ativo | Só o 12 limpava, e só nas clínicas que ele lê: na clínica pausada, ou com o 12 parado, a chave do telefone ficava guardada para sempre | `12_reservio_excluidas_sql167_teste.sql` | não havia limpeza fora do 12 (`rx_integracao_limpar` não existia) |
+| 4. A tarefa sem o nome | A tarefa sem a consulta perdia o nome: o WhatsApp de alertas dizia só "consulta", e a equipe não sabia qual reserva cancelar | `12_rsv_r4_excluida_tarefa_com_nome` | "Cancele no Reservio: consulta, ter., 05/01, 09:00." |
+
+O conserto: sem a hora do cancelamento, vale a da exclusão; o 12 guarda o horário novo da reserva remarcada lá (e a
+tarefa mostra o horário novo), e a guardada pelo código só sai 400 dias depois da exclusão; a limpeza é do 03, todo dia,
+de todas as clínicas (a guardada que ganha o código perde a chave do telefone, e a tarefa aberta sem a consulta com o
+horário passado há mais de 30 dias sai como resolvida pelo sistema); a tarefa sem a consulta guarda o nome do paciente
+(do painel ou do Reservio), que sai 1 dia depois de resolvida. O risco aceito da DEC-313 (a cancelada **não excluída** sem a hora do cancelamento) continua.
+
+Os outros (a contagem que diz "igual" sem conferir o estado da reserva casada pelo código, o `alterado_por` da cancelada
+que fica, a leitura que atravessa a meia-noite, a rodada lenta e a trava de 10 minutos, o 4xx depois de pular uma página,
+as buscas dos outros dias pelos horários mais próximos e os estados fora da lista na primeira contagem) não fazem uma
+consulta cancelada voltar e seguem para os PRs seguintes.
 
 ## A contagem de 09/12/2026: "diferente" (DEC-318)
 
