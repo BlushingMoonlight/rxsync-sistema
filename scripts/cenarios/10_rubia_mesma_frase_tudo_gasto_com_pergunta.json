@@ -1,0 +1,190 @@
+{
+  "_sobre": "Workflow 10, Preparar a resposta (DEC-307, a revisão): tudo já saiu, mas a pessoa perguntou (\"E aí, alguém vai me responder?\"). Esperado: uma frase que ainda não saiu (\"Sim, o seu pedido está com a equipe, que te responde por aqui.\"). Dados inventados.",
+  "inicio": "Preparar a resposta",
+  "itens": [
+    {
+      "seguir": true
+    }
+  ],
+  "mostrar_corpo_http": true,
+  "fixos": {
+    "Webhook": [
+      {
+        "body": {
+          "event": "message_created",
+          "message_type": "incoming",
+          "id": 9303,
+          "content": "E aí, alguém vai me responder?",
+          "account": {
+            "id": 1
+          },
+          "inbox": {
+            "id": 7701
+          },
+          "conversation": {
+            "id": 5301,
+            "inbox_id": 7701,
+            "meta": {
+              "assignee": null,
+              "sender": {
+                "phone_number": "+5547999990003",
+                "name": "Paciente Inventada"
+              }
+            }
+          },
+          "sender": {
+            "phone_number": "+5547999990003",
+            "name": "Paciente Inventada"
+          }
+        }
+      }
+    ],
+    "Ler cadastro": [
+      {
+        "cliente_id": "CLI-RUB",
+        "nome_exibicao": "Clínica Inventada",
+        "saudacao": "Olá! Aqui é a Rúbia, da Clínica Inventada.",
+        "resposta_urgencia": "Procure agora o pronto-socorro mais próximo ou ligue 192.",
+        "recursos": {}
+      }
+    ],
+    "Montar": [
+      {
+        "historico": "...",
+        "faq": "",
+        "ultima_pergunta_txt": "",
+        "apresentacao": "Oi, aqui é a Rúbia, assistente virtual da Clínica Inventada.",
+        "nome_assistente": "Rúbia",
+        "primeira": false,
+        "inicio_conversa": "@EPOCHH-2@",
+        "chamado_aberto": true
+      }
+    ],
+    "Resolver mensagem": [
+      {
+        "mensagem_final": "E aí, alguém vai me responder?"
+      }
+    ],
+    "Conferir antes de enviar": [
+      {
+        "payload": [
+          {
+            "id": 8001,
+            "message_type": 1,
+            "private": false,
+            "created_at": "@EPOCHH-1@",
+            "content": "Anotei isso também. Já está com a equipe, que te responde por aqui.",
+            "sender": {
+              "type": "user",
+              "name": "Assistente RXSync"
+            }
+          },
+          {
+            "id": 9201,
+            "message_type": 0,
+            "private": false,
+            "created_at": "@EPOCHH-1@",
+            "content": "Mais um detalhe 1"
+          },
+          {
+            "id": 8002,
+            "message_type": 1,
+            "private": false,
+            "created_at": "@EPOCHH-1@",
+            "content": "Certo, juntei isso ao seu pedido. A equipe te responde por aqui.",
+            "sender": {
+              "type": "user",
+              "name": "Assistente RXSync"
+            }
+          },
+          {
+            "id": 9202,
+            "message_type": 0,
+            "private": false,
+            "created_at": "@EPOCHH-1@",
+            "content": "Mais um detalhe 2"
+          },
+          {
+            "id": 8003,
+            "message_type": 1,
+            "private": false,
+            "created_at": "@EPOCHH-1@",
+            "content": "Ficou anotado junto com o seu pedido.",
+            "sender": {
+              "type": "user",
+              "name": "Assistente RXSync"
+            }
+          },
+          {
+            "id": 9203,
+            "message_type": 0,
+            "private": false,
+            "created_at": "@EPOCHH-1@",
+            "content": "Mais um detalhe 3"
+          },
+          {
+            "id": 8004,
+            "message_type": 1,
+            "private": false,
+            "created_at": "@EPOCHH-1@",
+            "content": "Pode deixar, está anotado.",
+            "sender": {
+              "type": "user",
+              "name": "Assistente RXSync"
+            }
+          },
+          {
+            "id": 9204,
+            "message_type": 0,
+            "private": false,
+            "created_at": "@EPOCHH-1@",
+            "content": "Mais um detalhe 4"
+          },
+          {
+            "id": 8005,
+            "message_type": 1,
+            "private": false,
+            "created_at": "@EPOCHH-1@",
+            "content": "A equipe já tem tudo isso e te responde por aqui.",
+            "sender": {
+              "type": "user",
+              "name": "Assistente RXSync"
+            }
+          },
+          {
+            "id": 9205,
+            "message_type": 0,
+            "private": false,
+            "created_at": "@EPOCHH-1@",
+            "content": "Mais um detalhe 5"
+          },
+          {
+            "id": 9303,
+            "message_type": 0,
+            "private": false,
+            "created_at": "@EPOCHH-0@",
+            "content": "E aí, alguém vai me responder?"
+          }
+        ]
+      }
+    ],
+    "Agente IA": [
+      {
+        "output": "A equipe já tem tudo isso e te responde por aqui.",
+        "intermediateSteps": []
+      }
+    ],
+    "Pedir outra resposta": [
+      {
+        "aviso_repeticao": "..."
+      }
+    ]
+  },
+  "ate": "Juntar os balões",
+  "_espera": [
+    "\"content\":\"Sim, o seu pedido está com a equipe, que te responde por aqui.\""
+  ],
+  "_nao_espera": [
+    "\"content\":\"A equipe já tem"
+  ]
+}

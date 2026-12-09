@@ -1,0 +1,83 @@
+{
+  "_sobre": "Workflow 10, acionar_equipe (DEC-307, sql/146, o caso da CLI-904 de 07/12/2026): a assistente já tinha passado à equipe o pedido das receitas (o aviso saiu: equipe_avisada) e a pessoa manda que o link da Memed não abre; a IA chama acionar_equipe de novo. Antes: outro aviso no WhatsApp de avisos da clínica, outra nota \"🔔 Equipe acionada\", outra notificação \"Precisam de você\" e o motivo do chamado trocado pelo último. Esperado: o detalhe se junta ao mesmo chamado (\"... Também: O link da Memed não abre\"), nenhum aviso, nota ou notificação, e a IA recebe ja_com_a_equipe = true. (antes: psql -c \"INSERT INTO cadastro (cliente_id, status, ativo, nome_exibicao) VALUES ('rub', 'Ativo', 'SIM', 'Clínica Inventada'); INSERT INTO atendimento_chamados (cliente_id, conversa_id, urgente, nome_paciente, telefone, motivo, equipe_avisada) VALUES ('rub', 5004, false, '', '5547999990003', 'Pergunta se as receitas e os pedidos médicos online foram enviados', true)\") Dados inventados.",
+  "inicio": "Montar aviso da equipe",
+  "itens": [
+    {
+      "body": {
+        "tipo": "atendimento",
+        "motivo": "O link da Memed não abre",
+        "nome_paciente": "",
+        "conta_id": 1,
+        "conversa_id": 5004,
+        "telefone_paciente": "+5547999990003",
+        "cliente_id": "rub",
+        "nome_clinica": "Clínica Inventada",
+        "instancia": "rub",
+        "whatsapp_alerta": "47900000000",
+        "pausa_horas": "nao",
+        "telefone_clinica": "",
+        "telefone_urgencia": "",
+        "teste": false
+      }
+    }
+  ],
+  "mostrar_corpo_http": true,
+  "simular": {
+    "Avisar equipe no WhatsApp": [
+      {
+        "key": {
+          "id": "ABC"
+        }
+      }
+    ],
+    "Registrar na conversa": [
+      {
+        "id": 1
+      }
+    ],
+    "Notificar (aviso não chegou)": [
+      {
+        "ok": true
+      }
+    ],
+    "Notificar (Precisam de você)": [
+      {
+        "ok": true
+      }
+    ]
+  },
+  "fixos": {
+    "Acionar equipe (webhook)": [
+      {
+        "body": {
+          "tipo": "atendimento",
+          "motivo": "O link da Memed não abre",
+          "nome_paciente": "",
+          "conta_id": 1,
+          "conversa_id": 5004,
+          "telefone_paciente": "+5547999990003",
+          "cliente_id": "rub",
+          "nome_clinica": "Clínica Inventada",
+          "instancia": "rub",
+          "whatsapp_alerta": "47900000000",
+          "pausa_horas": "nao",
+          "telefone_clinica": "",
+          "telefone_urgencia": "",
+          "teste": false
+        }
+      }
+    ]
+  },
+  "_espera": [
+    "Já com a equipe? [saída 0]",
+    "\"ja_com_a_equipe\":true",
+    "\"chamados\":\"1|5004|f|t|Pergunta se as receitas e os pedidos médicos online foram enviados Também: O link da Memed não abre\""
+  ],
+  "_nao_espera": [
+    "sendText",
+    "🔔 Equipe acionada",
+    "painel_chamado"
+  ],
+  "_depois_sql": "SELECT count(*) || '|' || string_agg(concat_ws('|', conversa_id, urgente, equipe_avisada, motivo), ';' ORDER BY conversa_id) AS chamados FROM atendimento_chamados WHERE cliente_id = 'rub'",
+  "seguir": true
+}

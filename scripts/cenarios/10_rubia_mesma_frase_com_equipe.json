@@ -1,0 +1,125 @@
+{
+  "_sobre": "Workflow 10, Preparar a resposta (DEC-307, o caso da CLI-904): a pessoa manda mais um detalhe (\"O link da memed não conseguimos abrir\"), a IA chama acionar_equipe de novo e responde a mesma frase da resposta anterior (\"A equipe foi avisada e vai retornar por aqui.\"). Esperado: a frase igual nunca sai de novo; como a IA usou ferramenta, não pede outra resposta, e sai uma variação curta que ainda não saiu (\"Anotei isso também...\"). Dados inventados.",
+  "inicio": "Preparar a resposta",
+  "itens": [
+    {
+      "seguir": true
+    }
+  ],
+  "mostrar_corpo_http": true,
+  "fixos": {
+    "Webhook": [
+      {
+        "body": {
+          "event": "message_created",
+          "message_type": "incoming",
+          "id": 9303,
+          "content": "O link da memed não conseguimos abrir",
+          "account": {
+            "id": 1
+          },
+          "inbox": {
+            "id": 7701
+          },
+          "conversation": {
+            "id": 5301,
+            "inbox_id": 7701,
+            "meta": {
+              "assignee": null,
+              "sender": {
+                "phone_number": "+5547999990003",
+                "name": "Paciente Inventada"
+              }
+            }
+          },
+          "sender": {
+            "phone_number": "+5547999990003",
+            "name": "Paciente Inventada"
+          }
+        }
+      }
+    ],
+    "Ler cadastro": [
+      {
+        "cliente_id": "CLI-RUB",
+        "nome_exibicao": "Clínica Inventada",
+        "saudacao": "Olá! Aqui é a Rúbia, da Clínica Inventada.",
+        "resposta_urgencia": "Procure agora o pronto-socorro mais próximo ou ligue 192.",
+        "recursos": {}
+      }
+    ],
+    "Montar": [
+      {
+        "historico": "...",
+        "faq": "",
+        "ultima_pergunta_txt": "",
+        "apresentacao": "Oi, aqui é a Rúbia, assistente virtual da Clínica Inventada.",
+        "nome_assistente": "Rúbia",
+        "primeira": false,
+        "inicio_conversa": "@EPOCHH-2@",
+        "chamado_aberto": true
+      }
+    ],
+    "Resolver mensagem": [
+      {
+        "mensagem_final": "O link da memed não conseguimos abrir"
+      }
+    ],
+    "Conferir antes de enviar": [
+      {
+        "payload": [
+          {
+            "id": 9301,
+            "message_type": 0,
+            "private": false,
+            "created_at": "@EPOCHH-1@",
+            "content": "A senhora enviou para o Sr. Caio Inventado as receitas e pedidos médicos on line"
+          },
+          {
+            "id": 8003,
+            "message_type": 1,
+            "private": false,
+            "created_at": "@EPOCHH-1@",
+            "content": "A equipe foi avisada e vai retornar por aqui.",
+            "sender": {
+              "type": "user",
+              "name": "Assistente RXSync"
+            }
+          },
+          {
+            "id": 9303,
+            "message_type": 0,
+            "private": false,
+            "created_at": "@EPOCHH-0@",
+            "content": "O link da memed não conseguimos abrir"
+          }
+        ]
+      }
+    ],
+    "Agente IA": [
+      {
+        "output": "A equipe foi avisada e vai retornar por aqui.",
+        "intermediateSteps": [
+          {
+            "action": {
+              "tool": "acionar_equipe",
+              "toolInput": {
+                "tipo": "atendimento",
+                "motivo": "O link da Memed não abre"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "ate": "Juntar os balões",
+  "_espera": [
+    "\"content\":\"Anotei isso também. Já está com a equipe, que te responde por aqui.\"",
+    "\"baloes\":1"
+  ],
+  "_nao_espera": [
+    "\"content\":\"A equipe foi avisada e vai retornar por aqui.\"",
+    "Pedir outra resposta"
+  ]
+}

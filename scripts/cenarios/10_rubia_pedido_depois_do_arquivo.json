@@ -1,0 +1,81 @@
+{
+  "_sobre": "Workflow 10, acionar_equipe (DEC-307, sql/146): a conversa já tinha um \"Precisa de você\" aberto só pelo arquivo (DEC-272, sem aviso no WhatsApp de avisos: equipe_avisada = false) e agora a pessoa pede uma pessoa. Esperado: não junta (a equipe ainda não foi avisada): o aviso sai, e o mesmo chamado fica com os dois motivos e equipe_avisada = true. (antes: psql -c \"INSERT INTO cadastro (cliente_id, status, ativo, nome_exibicao) VALUES ('rub', 'Ativo', 'SIM', 'Clínica Inventada'); INSERT INTO atendimento_chamados (cliente_id, conversa_id, urgente, nome_paciente, telefone, motivo) VALUES ('rub', 5006, false, '', '5547999990003', 'Mandou foto, PDF ou arquivo (um exame, talvez) para a equipe ver')\") Dados inventados.",
+  "inicio": "Montar aviso da equipe",
+  "itens": [
+    {
+      "body": {
+        "tipo": "atendimento",
+        "motivo": "Quer falar com a recepção sobre o exame",
+        "nome_paciente": "",
+        "conta_id": 1,
+        "conversa_id": 5006,
+        "telefone_paciente": "+5547999990003",
+        "cliente_id": "rub",
+        "nome_clinica": "Clínica Inventada",
+        "instancia": "rub",
+        "whatsapp_alerta": "47900000000",
+        "pausa_horas": "nao",
+        "telefone_clinica": "",
+        "telefone_urgencia": "",
+        "teste": false
+      }
+    }
+  ],
+  "mostrar_corpo_http": true,
+  "simular": {
+    "Avisar equipe no WhatsApp": [
+      {
+        "key": {
+          "id": "ABC"
+        }
+      }
+    ],
+    "Registrar na conversa": [
+      {
+        "id": 1
+      }
+    ],
+    "Notificar (aviso não chegou)": [
+      {
+        "ok": true
+      }
+    ],
+    "Notificar (Precisam de você)": [
+      {
+        "ok": true
+      }
+    ]
+  },
+  "fixos": {
+    "Acionar equipe (webhook)": [
+      {
+        "body": {
+          "tipo": "atendimento",
+          "motivo": "Quer falar com a recepção sobre o exame",
+          "nome_paciente": "",
+          "conta_id": 1,
+          "conversa_id": 5006,
+          "telefone_paciente": "+5547999990003",
+          "cliente_id": "rub",
+          "nome_clinica": "Clínica Inventada",
+          "instancia": "rub",
+          "whatsapp_alerta": "47900000000",
+          "pausa_horas": "nao",
+          "telefone_clinica": "",
+          "telefone_urgencia": "",
+          "teste": false
+        }
+      }
+    ]
+  },
+  "_espera": [
+    "Já com a equipe? [saída 1]",
+    "sendText",
+    "\"chamados\":\"1|5006|f|t|Mandou foto, PDF ou arquivo (um exame, talvez) para a equipe ver Também: Quer falar com a recepção sobre o exame\""
+  ],
+  "_nao_espera": [
+    "ja_com_a_equipe"
+  ],
+  "_depois_sql": "SELECT count(*) || '|' || string_agg(concat_ws('|', conversa_id, urgente, equipe_avisada, motivo), ';' ORDER BY conversa_id) AS chamados FROM atendimento_chamados WHERE cliente_id = 'rub'",
+  "seguir": true
+}

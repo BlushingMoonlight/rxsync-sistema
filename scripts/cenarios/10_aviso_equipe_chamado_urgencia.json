@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 10, acionar_equipe (S3, sql/067): urgência numa conversa que já tinha um chamado aberto (pediu uma pessoa). Esperado: a mesma linha, agora urgente, com o motivo novo; nenhuma linha nova. (antes: psql -c \"INSERT INTO cadastro (cliente_id, status, ativo, nome_exibicao) VALUES ('cham', 'Ativo', 'SIM', 'Clínica Chamados'); INSERT INTO atendimento_chamados (cliente_id, conversa_id, urgente, nome_paciente, telefone, motivo) VALUES ('cham', 5003, false, 'Caio', '5511900000003', 'Quer remarcar com a recepção')\") Desde o sql/082 (#225, DEC-181): o 10 avisa o 02 só com a categoria painel_chamado e o código da clínica (a notificação do painel), sem o nome nem o telefone do paciente.",
+  "_sobre": "Workflow 10, acionar_equipe (S3, sql/067): urgência numa conversa que já tinha um chamado aberto (pediu uma pessoa). Esperado: a mesma linha, agora urgente, com o motivo novo na frente e o antigo depois (DEC-307, sql/146); nenhuma linha nova; a urgência nunca é juntada sem aviso, mesmo com a equipe já avisada pelo pedido de antes (o aviso sai). (antes: psql -c \"INSERT INTO cadastro (cliente_id, status, ativo, nome_exibicao) VALUES ('cham', 'Ativo', 'SIM', 'Clínica Chamados'); INSERT INTO atendimento_chamados (cliente_id, conversa_id, urgente, nome_paciente, telefone, motivo, equipe_avisada) VALUES ('cham', 5003, false, 'Caio', '5511900000003', 'Quer remarcar com a recepção', true)\") Desde o sql/082 (#225, DEC-181): o 10 avisa o 02 só com a categoria painel_chamado e o código da clínica (a notificação do painel), sem o nome nem o telefone do paciente.",
   "inicio": "Montar aviso da equipe",
   "itens": [
     {
@@ -42,7 +42,8 @@
     ]
   },
   "_espera": [
-    "\"chamados\":\"5003|t|Caio|Falta de ar forte agora|1\"",
+    "\"chamados\":\"5003|t|Caio|Falta de ar forte agora Também: Quer remarcar com a recepção|1\"",
+    "Avisar equipe no WhatsApp",
     "\"categoria\":\"painel_chamado\""
   ],
   "_nao_espera": [

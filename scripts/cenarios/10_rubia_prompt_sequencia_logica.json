@@ -1,0 +1,54 @@
+{
+  "_sobre": "Workflow 10, prompt do \"Agente IA\" (DEC-307, a sequência lógica, pedido do Jean de 09/12/2026): o prompt pede responder ao que a pessoa perguntou, na ordem dela, sem pular nem repetir, a apresentação uma vez só no começo da primeira resposta e a pergunta depois das respostas. Dados inventados.",
+  "inicio": "Agente IA",
+  "mostrar_prompt": true,
+  "itens": [
+    {
+      "historico": "Cliente: A senhora enviou as receitas e pedidos médicos on line?\nAssistente: Entendi, é sobre as receitas e os pedidos médicos online. Já passei para a equipe, que te responde por aqui.",
+      "primeira": false,
+      "faq": "",
+      "func_fila": false,
+      "func_agendamento": true,
+      "func_briefing": true,
+      "func_regras": false,
+      "recon_txt": "",
+      "tipo_visita_txt": "",
+      "empilhar_txt": "",
+      "reservio_txt": "",
+      "medicos_txt": "",
+      "ultima_pergunta_txt": "",
+      "ultima_resposta_txt": "SUA ÚLTIMA RESPOSTA NESTA CONVERSA FOI: \"Entendi, é sobre as receitas e os pedidos médicos online. Já passei para a equipe, que te responde por aqui.\". Não mande nenhuma frase dela de novo.",
+      "equipe_txt": "PEDIDO JÁ COM A EQUIPE: nesta conversa você já passou um pedido para a equipe (\"Pergunta pelas receitas online\"), e ninguém da equipe respondeu ainda."
+    }
+  ],
+  "fixos": {
+    "Ler cadastro": [
+      {
+        "cliente_id": "CLI-NAT",
+        "nome_exibicao": "Consultório da Dra. Ana Teste",
+        "tipo_negocio": "Dermatologia",
+        "fuso_horario": "America/Sao_Paulo",
+        "saudacao": "Oi! Aqui é a Rúbia, assistente virtual do consultório da Dra. Ana Teste 😊",
+        "tom_de_voz": "Acolhedor e leve, com um emoji de vez em quando.",
+        "recursos": {}
+      }
+    ],
+    "Buscar nicho": [
+      {}
+    ],
+    "Resolver mensagem": [
+      {
+        "mensagem_final": "O link da memed não conseguimos abrir"
+      }
+    ]
+  },
+  "ate": "Agente IA",
+  "_espera": [
+    "Sequência lógica: responda ao que a pessoa perguntou ou pediu, na ordem em que ela escreveu",
+    "sem pular nenhum e sem repetir o que já respondeu antes",
+    "responda a cada uma, na mesma ordem",
+    "A apresentação vem uma vez só, no começo da primeira resposta da conversa, nunca no meio nem no fim",
+    "A sua pergunta, quando houver, vem depois das respostas"
+  ],
+  "_nao_espera": []
+}
