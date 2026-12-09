@@ -337,6 +337,7 @@ correspondente.
 | [DEC-314](#dec-314) | O número do Jean e o da Maria nunca viram o WhatsApp de uma clínica: a lista só no banco (`numeros_reservados` da `config_segredos`), a recusa no "Conectar o WhatsApp", o go-live parado com aviso em Alertas e o gatilho no `cadastro` (`sql/161`) | vigente | — |
 | [DEC-315](#dec-315) | O go-live que não acontece com o WhatsApp conectado deixa de ser calado: o painel só diz "A assistente está no ar" depois do go-live, diz "A assistente ainda não está no ar" e o que falta, e o 23 avisa em Alertas (`sql/162`) | vigente | — |
 | [DEC-316](#dec-316) | A mensagem de paciente que cai numa regra que cala (o `ativo` NAO, a caixa sem clínica no ar, a caixa do teste no lugar da do WhatsApp, a conversa atribuída) vira aviso em Alertas, um por clínica e por motivo por dia, e o 10 tem o teste de ponta a ponta sem celular (`sql/163`) | vigente | — |
+| [DEC-318](#dec-318) | Reservio (a contagem "diferente" da CLI-904 em 09/12/2026): o horário do Reservio que não casa pelo código procura primeiro a reserva que a RXSync já conhece (o mesmo código do horário, ou o mesmo início e profissional), lida pelo código, antes do filtro por horário, que o Reservio ignora; a contagem diz as horas dos horários sem reserva achada | vigente | — |
 | [DEC-099](#dec-099) | Link de pagamento para a consulta marcada pela equipe, só quando ela pede | vigente | — |
 
 ## Códigos antigos
@@ -8698,3 +8699,57 @@ pergunta repetida; a retomada sai do 10**
 - **Origem:** as clínicas sem resposta de 08/12/2026, trazidas pelo orquestrador em 09/12.
 - **Mapa:** [`atendimento.md`](mapa/atendimento.md), [`banco.md`](mapa/banco.md),
   [`funcionalidades.md`](mapa/funcionalidades.md).
+
+### DEC-318
+**Reservio: o horário que não casa procura primeiro a reserva que a RXSync já conhece, lida pelo código**
+- **Data:** 09/12/2026.
+- **Contexto:** às 11h14 de 09/12/2026, já com o #417 (DEC-313) no ar, a contagem da CLI-904 deu "diferente":
+  Reservio hoje 5, RXSync hoje 4; 3 casadas pelo código do horário, 1 "só na RXSync" e 2 horários com "filtro
+  ignorado", sem tarefa aberta nem consulta sem código. A conta fecha: 5 = 3 casadas + 2 com filtro ignorado; 4 = 3
+  casadas + 1 sobrando. A causa, no código e na documentação do Reservio:
+  1. **o filtro por horário não funciona no Reservio de verdade.** A busca `bookings?filter[booking.event.id]=` (e a
+     `filter[event.id]=`) devolveu reservas de outros horários nos dois casos: o Reservio ignora o filtro e devolve a
+     lista geral. A documentação pública da API v2 (atualizada em 17/07/2026) só cita `filter[booking.event.id]=10`
+     como exemplo genérico da sintaxe JSON:API, sem dizer em que lista ele vale; a lista de horários (`GET /events`) não
+     tem o relacionamento com as reservas, e a lista de reservas não documenta filtro nenhum. Não há caminho
+     documentado do horário para a reserva: só da reserva para o horário (o `event` da reserva);
+  2. **a consulta de hoje cedo ficou sem o código do horário.** O código do horário (`externo_evento_id`) nasceu no
+     `sql/160`, aplicado no Merge do #417 (10h42 de 09/12). Ele é gravado pela leitura pela criação (só as reservas
+     novas) e pela conferência, que só olha as consultas de 2 horas atrás em diante. A consulta confirmada de hoje que
+     já tinha passado dessa janela no Merge nunca ganha o código: o horário dela não casa, a busca pelo filtro não acha
+     a reserva, e ela conta duas vezes, como "só na RXSync" e como "filtro ignorado";
+  3. **a consulta que o Reservio cancelou e cujo horário continua na lista** nunca casa pelo código (a cancelada lá é
+     sempre buscada, porque pode ter voltado) e, com o filtro ignorado, conta como "filtro ignorado" em vez de
+     "cancelada lá" (não conta).
+  Os itens 2 e 3 explicam, cada um, um dos 2 horários com "filtro ignorado"; as consultas de leitura do registro do
+  incidente dizem qual foi o caso de cada um (um horário sem paciente, como bloqueio, ou uma reserva que a RXSync não
+  tem dão o mesmo número).
+- **Decisão:**
+  - **o horário que não casa pelo código procura primeiro a reserva que a RXSync já conhece:** até 3 consultas ligadas
+    a uma reserva e ainda não casadas nesta leitura, a do mesmo código do horário (a cancelada lá, a de início mudado)
+    ou a do mesmo início (até 1 minuto) e do mesmo profissional (a consulta sem o código do horário). Cada reserva é
+    lida pelo código (`GET /bookings/{id}?include=event,client`, o link da própria reserva, o mesmo da conferência) e
+    só vale se o horário dela é o horário lido. Achada, ela segue o caminho de sempre (casa e a gravação guarda o
+    código do horário; cancelada lá não conta; ativa com a consulta cancelada na RXSync conta como "a equipe cancela
+    lá" e a consulta continua cancelada, DEC-313). Só sem nenhuma reserva conhecida (ou com o Reservio sem resposta a
+    essa leitura), a busca pelo filtro, como antes;
+  - **a contagem diz as horas** (no fuso da clínica) dos horários de hoje sem reserva achada (`filtro_ignorado_horas`,
+    até 20), também no aviso da Central, para a equipe conferir no Reservio se é bloqueio, pausa ou uma consulta que a
+    RXSync não tem. Eles continuam contando, e a contagem continua "diferente" com eles.
+- **Por quê:** a busca pelo horário só funcionaria com um filtro que o Reservio não respeita; ler a reserva pelo código
+  já é o caminho provado na conexão (`reserva_individual_ok`) e não depende de filtro. A reserva que a RXSync não
+  conhece continua sem caminho documentado a partir do horário: ela entra pela leitura pela criação, e a contagem não
+  diz "igual" enquanto ela faltar.
+- **Descartado:** casar o horário com a consulta só pelo início e pelo profissional, sem ler a reserva (a DEC-313 tirou
+  isso: outro paciente no mesmo horário "casava"); `GET /events/{id}?include=bookings` (não documentado, e a resposta
+  dos horários não tem esse relacionamento); recuar a janela da conferência para o dia inteiro (custaria chamadas a
+  cada 10 minutos para consultas que já passaram, só para a contagem).
+- **Questões abertas:** nenhuma.
+- **Situação:** vigente. Não muda o que a DEC-313 garantiu: a cancelada na RXSync nunca volta (o caminho novo cai na
+  mesma decisão e na mesma gravação). O código: o "Sincronizar" do workflow 12 (`reservasConhecidas` e a leitura pela
+  data; a cópia do adaptador nos outros três nós do 12 é a mesma); o teste: o cenário
+  `12_rsv_janela_filtro_ignorado_conhecida` (falha no código de antes: "diferente", 2 / 1) e o
+  `12_rsv_janela_filtro_ignorado` (as horas). Sem SQL novo.
+- **Código antigo:** —
+- **Origem:** a contagem da CLI-904 de 09/12/2026, rodada pelo Jean às 11h17, trazida pelo orquestrador.
+- **Mapa:** [`atendimento.md`](mapa/atendimento.md).

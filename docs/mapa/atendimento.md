@@ -182,11 +182,14 @@ flowchart TD
   EV --> CASA{Casa pelo código do horário<br/>da reserva? DEC-313}
   CASA -->|confirmada| OK2[Casada]
   CASA -->|cancelada aqui| CL[Espera a equipe<br/>cancelar lá]
-  CASA -->|não, ou sem o código| BUSCA[Buscar a reserva do horário<br/>até 10 para hoje e 10 para<br/>os outros dias; casa pelo código]
-  BUSCA -->|ativa| GRAVA[A mesma gravação da leitura:<br/>nova entra; cancelada aqui<br/>fica cancelada e abre a tarefa]
+  CASA -->|não, ou sem o código| CONH[Ler pelo código a reserva<br/>que a RXSync já conhece:<br/>mesmo horário, ou mesmo início<br/>e profissional; DEC-318]
+  CONH -->|achada| GRAVA
+  CONH -->|nenhuma| BUSCA[Buscar a reserva do horário<br/>pelo filtro, que o Reservio<br/>ignora; até 10 para hoje e<br/>10 para os outros dias]
+  BUSCA -->|ativa| GRAVA[A mesma gravação da leitura:<br/>nova entra; cancelada aqui<br/>fica cancelada e abre a tarefa;<br/>guarda o código do horário]
+  BUSCA -->|só reservas de outros<br/>horários| FI[Filtro ignorado: conta,<br/>com a hora, para a equipe<br/>conferir no Reservio]
   BUSCA -->|cancelada, ou nenhuma:<br/>bloqueio ou pausa| IGN[Não conta; não busca<br/>de novo por 6 horas]
   SC[(Confirmadas sem código<br/>de hoje, à parte)] --> CONT
-  OK2 & CL & GRAVA & IGN --> CONT[(janela_contagem:<br/>Reservio hoje / RXSync hoje)]
+  OK2 & CL & GRAVA & IGN & FI --> CONT[(janela_contagem:<br/>Reservio hoje / RXSync hoje)]
   CONT -->|primeira vez, diferente<br/>a cada 6 h, voltou a igual| AV[Central › Avisos]
 ```
 
@@ -254,7 +257,12 @@ flowchart TD
   consulta que passa a outra reserva (remarcada, levada ao Reservio) perde o código do horário antigo. A contagem só diz "igual" com tudo casado pelo código, nenhuma sem código e nenhuma página pulada. O horário
   cuja busca voltou vazia (bloqueio, pausa) não conta e aparece à parte, e a contagem diz "confira com a clínica" em vez
   de "igual" (`estado`: igual, confira ou diferente); o cuja busca trouxe só reservas de outros horários ("filtro
-  ignorado") conta, e a contagem fica diferente. Depois de um erro, a primeira contagem boa avisa na hora. O detalhe mostra o que não bate: trazidas agora,
+  ignorado") conta, e a contagem fica diferente, com a hora de cada um (`filtro_ignorado_horas`, DEC-318) para a equipe
+  conferir no Reservio. **Antes da busca (DEC-318):** o horário que não casa pelo código procura a reserva que a RXSync
+  já conhece (até 3: a do mesmo código do horário, como a cancelada lá, ou a do mesmo início e profissional, como a
+  consulta ainda sem o código do horário) e a lê pelo código; achada, segue o caminho de sempre e a gravação guarda o
+  código do horário. O filtro por horário (`filter[booking.event.id]`, `filter[event.id]`) só vem depois: o Reservio de
+  verdade o ignora (CLI-904, 09/12/2026). Depois de um erro, a primeira contagem boa avisa na hora. O detalhe mostra o que não bate: trazidas agora,
   canceladas aqui e ativas lá, adiadas (mais de 10 por rodada, ou depois de uma falha do Reservio), fora da integração e
   só na RXSync (quem tira essa é a conferência, não a contagem).
 - **O erro da leitura pela data** (fora de ordem, uma página que responde 4xx, como o link vencido, mais de 300 páginas
@@ -464,3 +472,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-312](../decisoes.md#dec-312) · Reservio (o incidente continuou em 08/12/2026): a leitura pela data da consulta, a releitura geral que não para e volta o marco ao começo, a cancelada aqui e remarcada lá que volta, a cancelada de outro lugar que não impede a nova e a contagem "Reservio hoje / RXSync hoje" (`sql/159`)
 - [DEC-313](../decisoes.md#dec-313) · Reservio (a revisão independente de 08/12/2026): a cancelada na RXSync nunca volta (a reserva ativa lá abre a tarefa "Cancele no Reservio"), a leitura pela data roda sempre e pula a página com erro, a contagem casa pelo código e conta as confirmadas sem código, a consulta de antes de conectar só recebe lembrete conferida, os estados da reserva pela documentação, o 429 sem a espera de 1 hora e uma rodada por clínica (`sql/160`)
 - [DEC-316](../decisoes.md#dec-316) · A regra que cala (o `ativo` NAO, a caixa sem clínica no ar, a conversa atribuída) avisa em Alertas, um por clínica por dia, e o teste de ponta a ponta do 10 sem celular (`sql/163`)
+- [DEC-318](../decisoes.md#dec-318) · Reservio: o horário que não casa procura primeiro, pelo código, a reserva que a RXSync já conhece (o filtro por horário, que o Reservio ignora, só depois), e a contagem diz as horas dos horários sem reserva achada

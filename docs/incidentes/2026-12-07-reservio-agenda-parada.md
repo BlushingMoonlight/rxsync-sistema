@@ -3,7 +3,8 @@
 Para o Jean e para quem mexe no workflow 12: o que aconteceu na clínica CLI-904, por que aconteceu, o que mudou e como
 saber que não volta. Decisões: [DEC-311](../decisoes.md#dec-311) (o que sai e o lembrete) e
 [DEC-312](../decisoes.md#dec-312) (o que entra, depois que o incidente continuou em 08/12) e
-[DEC-313](../decisoes.md#dec-313) (o que a revisão independente de 08/12 achou nos dois consertos). Sem dado de paciente:
+[DEC-313](../decisoes.md#dec-313) (o que a revisão independente de 08/12 achou nos dois consertos) e
+[DEC-318](../decisoes.md#dec-318) (a contagem "diferente" de 09/12). Sem dado de paciente:
 só contagens e códigos.
 
 ## O que a clínica viu
@@ -308,12 +309,113 @@ o `alterado_por` da cancelada que fica, a leitura que atravessa a meia-noite, a 
 primeira contagem) vão num PR logo depois deste, para não atrasar o religar; nenhum deles faz uma consulta cancelada
 voltar.
 
+## A contagem de 09/12/2026: "diferente" (DEC-318)
+
+**Os números.** Às 11h17 de 09/12, já com o #417 no ar, o Jean rodou as consultas do critério abaixo: `status` ok, sem
+erro, `reserva_individual_ok` true, `janela_falhas` 0, `sem_reserva_48h` 0, `sem_conferir_48h` 0, nenhuma tarefa
+aberta, nenhuma cancelada sem a hora do cancelamento e nenhum paciente com confirmação de consulta que não existia (de
+07 a 10/12). Mas a contagem (11h14) deu **"diferente": Reservio hoje 5, RXSync hoje 4**; 3 casadas, 1 só na RXSync e 2
+horários com "filtro ignorado", nada trazido, adiado, pulado ou sem código. A conta fecha: 5 = 3 casadas + 2 com filtro
+ignorado; 4 = 3 casadas + 1 sobrando.
+
+**A causa, no código e na documentação do Reservio.**
+
+1. **O filtro por horário não funciona no Reservio de verdade.** Os 2 horários sem casamento foram buscados por
+   `bookings?filter[booking.event.id]=` e por `filter[event.id]=`, e as duas buscas trouxeram só reservas de outros
+   horários: o Reservio ignora o filtro e devolve a lista geral. A documentação pública da API v2 (atualizada em
+   17/07/2026) cita `filter[booking.event.id]=10` só como exemplo da sintaxe, sem dizer em que lista ele vale; a lista de
+   horários não traz as reservas, e a de reservas não documenta filtro nenhum. Do horário não há caminho documentado
+   até a reserva; da reserva até o horário, sim (o `event` da reserva).
+2. **A consulta de hoje cedo ficou sem o código do horário.** O código do horário (`externo_evento_id`) nasceu no
+   `sql/160`, aplicado no Merge do #417 (10h42). Quem o grava é a leitura pela criação (só as reservas novas) e a
+   conferência, que só olha as consultas de 2 horas atrás em diante. A confirmada de hoje que já tinha passado dessa
+   janela no Merge (antes de umas 8h40) nunca ganhou o código: o horário dela não casa, a busca pelo filtro não acha a
+   reserva, e ela conta duas vezes, como "só na RXSync" (o sobrando 1) e como "filtro ignorado". **A hipótese de que a
+   sobrando e um dos horários são a mesma consulta, vista dos dois lados, fica de pé pelo código**; a consulta 1 abaixo
+   a confirma (a sobrando aparece com `evt` vazio, `prof` igual e o horário antes das 8h40).
+3. **O outro horário com "filtro ignorado"** é um destes três, e só o banco e o Reservio dizem qual: a consulta que o
+   próprio Reservio cancelou e cujo horário continua na lista (ela nunca casa pelo código, porque a cancelada lá é
+   sempre buscada; com o filtro ignorado, contava em vez de sair da conta); um horário sem paciente (bloqueio, pausa);
+   ou uma reserva de hoje que a RXSync não tem. Na consulta 1, uma linha `cancelado` com `externo_aviso` =
+   `cancel_plataforma` é o primeiro caso. Sem ela, a clínica confere no Reservio o horário de hoje que não está na
+   RXSync (o aviso da Central, depois deste conserto, diz a hora).
+
+**O teste que falhava.** O cenário `12_rsv_janela_filtro_ignorado_conhecida` monta o caso: o filtro ignorado, a
+consulta das 8h sem o código do horário e a das 10h cancelada no Reservio. No código de antes (o da `main` com o #417),
+deu "diferente", 2 / 1, com 2 "filtro ignorado" e 1 "só na RXSync", o mesmo desenho da CLI-904. Com o conserto, dá
+"igual", 1 / 1: a das 8h casa e ganha o código do horário, a das 10h conta como cancelada lá.
+
+**O conserto (DEC-318, workflow 12, sem SQL novo).** O horário que não casa pelo código procura primeiro a reserva que
+a RXSync já conhece (até 3: a do mesmo código do horário, ou a do mesmo início e profissional) e a lê pelo código, o
+mesmo caminho da conferência, que já deu certo nesta conexão. Achada, ela segue o caminho de sempre, e a gravação
+guarda o código do horário (na rodada seguinte, ela casa direto). A cancelada na RXSync continua cancelada (DEC-313).
+Só sem nenhuma reserva conhecida vem a busca pelo filtro, como antes; o que sobrar continua contando, e a contagem diz a
+hora de cada um, para a equipe conferir no Reservio.
+
+**As consultas de leitura** (só leitura, no terminal do Postgres; o resultado tem só números, códigos e horários):
+
+```sql
+-- 1) As consultas de hoje da CLI-904 (qualquer estado), com o código da reserva e o do horário. Só números e horários.
+SELECT a.id, to_char(a.inicio AT TIME ZONE 'America/Sao_Paulo', 'DD/MM HH24:MI') AS hora, a.status, a.criado_por, a.origem_externa,
+       a.externo_id, a.externo_evento_id AS evt, to_char(a.externo_inicio AT TIME ZONE 'America/Sao_Paulo', 'DD/MM HH24:MI') AS hora_reservio,
+       a.externo_recurso_id AS prof, a.externo_aviso, a.externo_conferido_em, a.externo_sumiu_confirmar_em,
+       a.alterado_por, a.alterado_em, a.criado_em, a.motivo_cancelamento, a.importacao_agenda_id IS NOT NULL AS planilha
+  FROM agendamentos a
+ WHERE a.cliente_id = 'CLI-904' AND COALESCE(a.servico, '') <> 'BLOQUEIO'
+   AND ((a.inicio AT TIME ZONE 'America/Sao_Paulo')::date = (now() AT TIME ZONE 'America/Sao_Paulo')::date
+     OR (a.externo_inicio AT TIME ZONE 'America/Sao_Paulo')::date = (now() AT TIME ZONE 'America/Sao_Paulo')::date)
+ ORDER BY a.inicio, a.id;
+
+-- 2) O que a leitura pela data tem da CLI-904: a contagem, os horários postos de lado (só os códigos) e o "conhecidos" de hoje.
+SELECT i.janela_contagem, i.janela_em, i.janela_aviso_em, i.conectado_em, i.recurso_id FROM integracoes_agenda i WHERE i.cliente_id = 'CLI-904';
+SELECT e.key AS horario_reservio, e.value->>'motivo' AS motivo, e.value->>'ate' AS ate
+  FROM integracoes_agenda i, jsonb_each(COALESCE(i.janela_ignorar, '{}'::jsonb)) e WHERE i.cliente_id = 'CLI-904' ORDER BY 3;
+SELECT a.id, a.externo_id AS eid, a.externo_evento_id AS evt, to_char(COALESCE(a.externo_inicio, a.inicio) AT TIME ZONE 'America/Sao_Paulo', 'DD/MM HH24:MI') AS ini,
+       a.externo_recurso_id AS rec, a.status AS st, a.externo_aviso AS aviso
+  FROM agendamentos a JOIN integracoes_agenda i ON i.cliente_id = a.cliente_id
+ WHERE a.cliente_id = 'CLI-904' AND a.externo_plataforma = i.plataforma AND a.externo_id IS NOT NULL AND COALESCE(a.servico, '') <> 'BLOQUEIO'
+   AND (COALESCE(a.externo_inicio, a.inicio) AT TIME ZONE 'America/Sao_Paulo')::date = (now() AT TIME ZONE 'America/Sao_Paulo')::date
+ ORDER BY COALESCE(a.externo_inicio, a.inicio), a.id;
+
+-- 3) As consultas 14 e 18: remarcação no Reservio ou cancelada aqui que voltou?
+SELECT a.id, to_char(a.inicio AT TIME ZONE 'America/Sao_Paulo', 'DD/MM HH24:MI') AS hora, a.status, a.criado_por, a.origem_externa, a.externo_id,
+       a.externo_evento_id AS evt, to_char(a.externo_inicio AT TIME ZONE 'America/Sao_Paulo', 'DD/MM HH24:MI') AS hora_reservio, a.externo_aviso,
+       a.externo_conferido_em, a.alterado_por, a.alterado_em, a.criado_em, a.motivo_cancelamento, COALESCE(a.lembretes_enviados, '') <> '' AS lembrete_marcado
+  FROM agendamentos a WHERE a.cliente_id = 'CLI-904' AND a.id IN (14, 18) ORDER BY a.id;
+SELECT c.agendamento_id, c.tipo, c.origem, c.em FROM integracao_correcoes c
+ WHERE c.cliente_id = 'CLI-904' AND c.agendamento_id IN (14, 18) ORDER BY c.agendamento_id, c.em;
+SELECT p.id, p.agendamento_id, p.tipo, p.externo_id, to_char(p.inicio AT TIME ZONE 'America/Sao_Paulo', 'DD/MM HH24:MI') AS hora, p.quem,
+       p.criado_em, p.avisado_em, p.resolvido_em, p.resolvido_por
+  FROM integracao_pendencias p
+ WHERE p.cliente_id = 'CLI-904' AND (p.agendamento_id IN (14, 18) OR p.externo_id IN (SELECT externo_id FROM agendamentos WHERE cliente_id = 'CLI-904' AND id IN (14, 18)))
+ ORDER BY p.id;
+```
+
+**As consultas 14 e 18** (a consulta "voltou" do critério, 4 abaixo: id 18, 14/12, 16h30 UTC; id 14, 15/12, 12h15 UTC)
+têm a correção "mudou" da leitura desde 07/12. Isso é uma remarcação feita no Reservio ou, no código entre o #416 e o
+#417, a consulta cancelada aqui que voltou. A consulta 3 decide:
+
+| O que a consulta 3 mostra | O que é | O que fazer |
+|---|---|---|
+| `motivo_cancelamento` preenchido, ou uma tarefa `cancelar` dela resolvida por `reservio` | cancelada na RXSync e de volta indevidamente (a volta da DEC-312, que o #417 tirou) | a clínica confirma com o paciente; se ele cancelou, a equipe cancela de novo pelo painel e no Reservio, antes de religar |
+| `motivo_cancelamento` vazio, nenhuma tarefa `cancelar` e `hora_reservio` igual a `hora` | remarcação legítima no Reservio | nada; a consulta está certa |
+| qualquer outra combinação | não dá para saber pelo banco | a clínica confere a consulta no Reservio e com o paciente |
+
+A tarefa resolvida sai do banco depois de 30 dias; em 09/12, a de 07 e 08/12 ainda está lá.
+
+**O que a clínica confere no Reservio**, com a lista da consulta 1 ao lado: as consultas de hoje, uma por uma (o horário
+e o profissional), e qualquer horário de hoje no Reservio que não está na lista (o aviso da Central diz a hora): é
+bloqueio, pausa, consulta cancelada que ainda aparece na agenda, ou uma consulta que a RXSync não tem?
+
+**Religar:** só com a contagem "igual" duas vezes seguidas (pelo menos 10 minutos entre elas) e com a equipe da clínica,
+junto, dizendo que o número dela no Reservio é o mesmo. É o critério abaixo, inteiro.
+
 ## Recado para a clínica
 
 **O critério de religar** (todos os itens, não só o aviso "igual"):
 
-1. **A contagem, duas vezes.** Dois avisos (ou duas leituras de `janela_contagem`) seguidos, com pelo menos 10 minutos
-   entre eles, dizendo "igual", com `sem_codigo`, `paginas_puladas`, `adiadas`, `cancelar_la` e `sobrando` em 0.
+1. **A contagem, duas vezes, com a clínica.** Dois avisos (ou duas leituras de `janela_contagem`) seguidos, com pelo
+   menos 10 minutos entre eles, dizendo "igual", com a equipe da clínica junto (item 2), com `sem_codigo`, `paginas_puladas`, `adiadas`, `cancelar_la` e `sobrando` em 0.
 2. **O número da clínica.** A equipe da clínica diz quantas consultas vê hoje no Reservio, e o número é o mesmo do
    "Reservio hoje" e do "RXSync hoje".
 3. **Os próximos 2 dias, pelo banco** (só leitura, no terminal do Postgres; o resultado tem só números):

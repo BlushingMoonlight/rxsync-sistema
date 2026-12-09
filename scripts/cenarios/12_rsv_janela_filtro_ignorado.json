@@ -252,8 +252,9 @@
   "\"estado\":\"diferente\"",
   "está diferente do Reservio",
   "Reservio hoje: 1 / RXSync hoje: 0",
-  "cuja busca trouxe só reservas de outros horários (filtro ignorado; contam): 1",
-  "\"ign\":true"
+  "\"ign\":true",
+  "sem reserva achada (a busca pelo horário trouxe só reservas de outros horários; contam; confira no Reservio: 15:00): 1",
+  "\"filtro_ignorado_horas\":[\"15:00\"]"
  ],
  "_ambiente": {
   "SIMULAR_AGORA": "@DIA+0@T12:00:00-03:00"
