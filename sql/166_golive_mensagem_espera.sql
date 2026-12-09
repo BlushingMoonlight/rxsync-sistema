@@ -14,7 +14,9 @@ SET LOCAL statement_timeout = '60s';
 --   da mensagem e a hora da chegada; a mensagem seguinte da mesma conversa toma o lugar da anterior (só a última de cada
 --   contato). Não espera (devolve false): a caixa de chat de site, a caixa de uma clínica pausada, suspensa ou no ar (só
 --   a clínica em implantação, ou a caixa que ainda não é de clínica nenhuma, espera) e mais de 20 conversas esperando na
---   mesma caixa. Nada do paciente (nome, telefone, texto) é guardado: só os números da caixa, da conversa e da mensagem.
+--   mesma caixa. Nada do paciente (nome, telefone, texto) vai para o banco: só os números da caixa, da conversa e da
+--   mensagem e a hora da chegada. (A execução do 10 que espera fica no n8n por até 1 hora, com o corpo do webhook, e sai
+--   no fim, como toda execução do 10 que dá certo.)
 --   rx_espera_conferir(caixa, conversa, mensagem) (nova, volátil): o 10 chama de 2 em 2 minutos enquanto espera.
 --   Devolve {acao}: "responder" (a clínica da caixa foi ao ar; a marca sai, então é uma vez só; vai junto a instância da
 --   Evolution e a hora da chegada, para o "Mensagem é nova?" medir a idade pela chegada), "esperar" ou "parar" (chegou

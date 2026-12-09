@@ -3587,6 +3587,106 @@
         "looseTypeValidation": true,
         "options": {}
       }
+    },
+    {
+      "id": "acccd52e-dd25-4b02-9a91-a2c3e2400082",
+      "name": "Ler a conversa depois da espera",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "onError": "continueRegularOutput",
+      "position": [
+        1008,
+        880
+      ],
+      "parameters": {
+        "url": "=https://rxsync-chatwoot-7680ea-187-127-49-110.sslip.io/api/v1/accounts/{{ $('Webhook').first().json.body.account.id }}/conversations/{{ $('Webhook').first().json.body.conversation.id }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          },
+          "timeout": 8000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "B9FHiff3DGB4kklv",
+          "name": "Chatwoot - Bot Assistente RXSync"
+        }
+      }
+    },
+    {
+      "id": "75c1a210-4091-4949-8320-6b4d44689411",
+      "name": "Conversa livre depois da espera?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1232,
+        880
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "e319-livre",
+              "leftValue": "={{ /* DEC-319: depois da espera, a conversa lida agora no Chatwoot não pode estar atribuída a alguém da equipe; sem a leitura, não responde */ String($json.id ?? '') === String($('Webhook').first().json.body.conversation?.id ?? '') && !($json.meta && $json.meta.assignee && $json.meta.assignee.id) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      }
+    },
+    {
+      "id": "065580bd-9d41-4eb9-b00a-0dec14132c96",
+      "name": "Atribuída na espera?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1456,
+        960
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "e319-atribuida",
+              "leftValue": "={{ !!($json.meta && $json.meta.assignee && $json.meta.assignee.id) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      }
     }
   ],
   "connections": {
@@ -5123,7 +5223,7 @@
       "main": [
         [
           {
-            "node": "Buscar mensagem na Evolution",
+            "node": "Ler a conversa depois da espera",
             "type": "main",
             "index": 0
           }
@@ -5142,6 +5242,47 @@
         [
           {
             "node": "Esperar 2 minutos",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Ler a conversa depois da espera": {
+      "main": [
+        [
+          {
+            "node": "Conversa livre depois da espera?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Conversa livre depois da espera?": {
+      "main": [
+        [
+          {
+            "node": "Buscar mensagem na Evolution",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Atribuída na espera?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Atribuída na espera?": {
+      "main": [
+        [
+          {
+            "node": "Avisar (conversa atribuída)",
             "type": "main",
             "index": 0
           }

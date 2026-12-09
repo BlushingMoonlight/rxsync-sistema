@@ -665,7 +665,8 @@ Cada ponto leva o rótulo dele: [anotação], [risco aceito, DEC-NNN] ou [pendê
 
 - Nova: a `rx_espera_guardar(caixa, conversa, mensagem, canal)` (volátil, nunca dá erro): o 10 chama na mensagem nova
   do WhatsApp (`WAID:`) numa caixa sem clínica no ar; grava em `estado_workflows` (`10_espera`, `caixa|conversa`) só o
-  id da mensagem e a hora da chegada (a mais nova da conversa toma o lugar); não espera o chat de site, a caixa de
+  id da mensagem e a hora da chegada (a mais nova da conversa toma o lugar; nada do paciente vai para o banco da
+  RXSync, e a execução do 10 que espera fica no n8n por até 1 hora, com o corpo do webhook, e sai no fim); não espera o chat de site, a caixa de
   clínica pausada, suspensa ou no ar e mais de 20 conversas por caixa; as marcas de mais de 2 horas saem.
 - Nova: a `rx_espera_conferir(caixa, conversa, mensagem)` (volátil, nunca dá erro): `responder` (a clínica da caixa no
   ar até 1 hora depois da chegada; a marca sai, uma vez só; com a instância e a hora da chegada), `esperar` ou `parar`

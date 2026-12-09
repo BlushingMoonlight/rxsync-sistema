@@ -8785,12 +8785,18 @@ pergunta repetida; a retomada sai do 10**
   - **as regras da assistente valem iguais** (DEC-272, 282 e 284): a idade da mensagem é medida pela hora em que ela
     chegou ao 10 (a mensagem tinha de ser nova ao chegar; nada do histórico, do próprio aparelho nem de menu de robô);
     se a clínica respondeu na conversa enquanto a mensagem esperava, a assistente fica calada as 12 horas de sempre; a
-    conversa atribuída, a franquia e a conferência da última mensagem antes de enviar também valem. A espera não liga a
+    franquia e a conferência da última mensagem antes de enviar também valem. **A conversa atribuída é conferida de
+    novo depois da espera:** o 10 lê a conversa no Chatwoot na hora ("Ler a conversa depois da espera"); se alguém da
+    equipe assumiu a conversa enquanto a mensagem esperava, a assistente fica calada e sai o aviso "calada" da conversa
+    atribuída (DEC-316); sem a leitura (o Chatwoot não respondeu), também não responde. A espera não liga a
     clínica: o go-live continua só do 23, com as conferências dele (o número reservado, DEC-314; o teste por WhatsApp,
     DEC-270), e a mensagem de uma clínica que não vai ao ar fica sem resposta, como antes;
   - **não espera:** o chat de um site (`Channel::WebWidget`), a mensagem sem o id do WhatsApp, a caixa de uma clínica
-    pausada, suspensa ou no ar, e mais de 20 conversas esperando na mesma caixa. Nada do paciente é guardado (nem o
-    nome, nem o telefone, nem o texto): só os números da caixa, da conversa e da mensagem, até 2 horas.
+    pausada, suspensa ou no ar, e mais de 20 conversas esperando na mesma caixa;
+  - **o que fica guardado:** nada do paciente vai para o banco da RXSync (nem o nome, nem o telefone, nem o texto): lá
+    ficam só os números da caixa, da conversa e da mensagem e a hora da chegada, até 2 horas. A execução do 10 que
+    espera fica no n8n por até 1 hora, com o corpo do webhook do Chatwoot (que traz o texto, o nome e o telefone do
+    paciente), e sai no fim, como toda execução do 10 que dá certo (o 10 não guarda as execuções que dão certo).
 - **Por quê:** a primeira mensagem é o teste da clínica; perdê-la faz a clínica nova achar que a assistente não
   funciona, no primeiro minuto. Responder depois, uma vez e só à última, é o que uma pessoa faria ao chegar.
 - **Descartado:** fazer o go-live na hora da mensagem (o go-live tem o e-mail, a FAQ e as conferências do 23; duplicar o
@@ -8799,12 +8805,17 @@ pergunta repetida; a retomada sai do 10**
   receberia uma resposta por mensagem); esperar mais de 1 hora (a resposta viria fora de hora).
 - **Fica como risco aceito:** o aviso "calada" da chegada (DEC-316) sai mesmo quando a clínica vai ao ar logo depois e a
   mensagem é respondida; cada mensagem que espera é uma execução do 10 parada no n8n por até 1 hora (no máximo 20
-  conversas por caixa).
+  conversas por caixa); e a caixa que não é de clínica nenhuma também espera. Antes do go-live, a caixa do WhatsApp da
+  clínica nova ainda não está no cadastro (o 23 só grava o `inbox_id` e o `inbox_id_whatsapp` no "Ligar o cliente", o
+  próprio go-live; o cadastro do 20 nasce com a caixa vazia), então não há como saber, na chegada, de qual clínica em
+  implantação ela é: restringir a espera às caixas cadastradas perderia justamente a primeira mensagem. Uma caixa
+  órfã (de uma clínica que saiu, por exemplo) gera execuções que esperam 1 hora e param, no máximo 20 por caixa.
 - **Questões abertas:** nenhuma.
 - **Situação:** vigente. O código: o `sql/166` (a `rx_espera_guardar` e a `rx_espera_conferir`) e o workflow 10
-  ("Guardar na espera", "Esperar o go-live?", "Esperar 2 minutos", "Conferir o go-live", "Foi ao ar?" e "Seguir
-  esperando?"; o "Buscar mensagem na Evolution" e o "Mensagem é nova?" usam a instância e a hora da chegada da espera);
-  os testes: o cenário `10_golive_espera_responde` (falha sem o conserto) e o `10_golive_espera_sql166_teste.sql`.
+  ("Guardar na espera", "Esperar o go-live?", "Esperar 2 minutos", "Conferir o go-live", "Foi ao ar?", "Seguir
+  esperando?", "Ler a conversa depois da espera", "Conversa livre depois da espera?" e "Atribuída na espera?"; o "Buscar mensagem na Evolution" e o "Mensagem é nova?" usam a instância e a hora da chegada da espera);
+  os testes: os cenários `10_golive_espera_responde` (falha sem o conserto) e `10_golive_espera_atribuida` e o
+  `10_golive_espera_sql166_teste.sql`.
 - **Código antigo:** —
 - **Origem:** o "oi" de teste da CLI-914 em 08/12/2026, trazido pelo orquestrador em 09/12.
 - **Mapa:** [`atendimento.md`](mapa/atendimento.md), [`banco.md`](mapa/banco.md),
