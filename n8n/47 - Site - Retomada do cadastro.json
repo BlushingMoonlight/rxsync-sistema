@@ -365,39 +365,66 @@
     {
       "id": "94f714b7-3141-466a-9709-7189e4719232",
       "name": "Notificar (retomada)",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
       "onError": "continueRegularOutput",
       "position": [
         -240,
         160
       ],
       "parameters": {
-        "method": "POST",
-        "url": "https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io/webhook/notificar",
-        "authentication": "genericCredentialType",
-        "genericAuthType": "httpHeaderAuth",
-        "sendBody": true,
-        "bodyParameters": {
-          "parameters": [
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "h3mha5Vz9UKKlWZM",
+          "cachedResultName": "02 - Sistema - Avisos"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "categoria": "alertas",
+            "texto": "={{ $json.texto }}"
+          },
+          "matchingColumns": [],
+          "schema": [
             {
-              "name": "categoria",
-              "value": "alertas"
+              "id": "categoria",
+              "displayName": "categoria",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
             },
             {
-              "name": "texto",
-              "value": "={{ $json.texto }}"
+              "id": "texto",
+              "displayName": "texto",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "cliente_id",
+              "displayName": "cliente_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": true
             }
-          ]
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
         },
+        "mode": "each",
         "options": {
-          "timeout": 15000
-        }
-      },
-      "credentials": {
-        "httpHeaderAuth": {
-          "id": "7RJK1QI2PSCAwlSg",
-          "name": "Evolution API"
+          "waitForSubWorkflow": false
         }
       }
     },
