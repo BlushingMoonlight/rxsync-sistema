@@ -25,12 +25,12 @@ flowchart TB
   ASS -->|sim, ou modo observar| F{Do paciente e<br/>sem atendente?}
   ASS -->|não, modo recusar| PARA[Para aqui<br/>e avisa 1 vez por dia]
   F -->|sim| ANX[Áudio vira texto<br/>foto ou PDF é lido]
-  F -->|do paciente, mas a conversa<br/>está atribuída| ATR[Não responde<br/>e avisa em Alertas<br/>1 vez por dia<br/>DEC-316]
+  F -->|do paciente, mas a conversa<br/>está atribuída| ATR[Não responde<br/>e avisa em Alertas<br/>1 vez por dia e motivo<br/>DEC-316]
   ANX --> ESP[Espera um instante<br/>e junta mensagens]
   ESP --> NOVA{Mensagem nova,<br/>uma vez só?<br/>DEC-272}
   NOVA -->|repetida, do histórico,<br/>do aparelho ou robô| PARA2[Para aqui:<br/>não responde]
   NOVA -->|sim| CAD[Ler cadastro<br/>pela caixa do WhatsApp]
-  NOVA -->|sim, mas nenhuma clínica no ar<br/>para a caixa| CALADA[Não responde<br/>e avisa em Alertas<br/>1 vez por dia<br/>DEC-316]
+  NOVA -->|sim, mas nenhuma clínica no ar<br/>para a caixa| CALADA[Não responde<br/>e avisa em Alertas<br/>1 vez por dia e motivo<br/>DEC-316]
   CAD --> DONO{Número do dono?}
   DONO -->|sim, DDD + 8| CONF{Telefone confere<br/>na conversa do Chatwoot?}
   CONF -->|sim| W13[Workflow 13]
@@ -61,7 +61,7 @@ flowchart TB
 | 10 "Reservar mensagem" | `estado_workflows` (`10_mensagem`) | **Só mensagem nova, uma vez cada** (DEC-272, `sql/128`): `rx_mensagem_reservar` reserva a caixa + o id da mensagem no WhatsApp (`WAID:...`, o mesmo em toda reentrega) ou, sem ele, o id do Chatwoot, pela chave única. Já reservada (a Evolution que reentrega na reconexão, o Chatwoot que avisa de novo, duas execuções juntas): para aqui. Reservas de mais de 7 dias saem. |
 | 10 "Buscar mensagem na Evolution" | Evolution API | **O carimbo de hora do WhatsApp** (DEC-272): o 10 busca a mensagem pelo id (`/chat/findMessages`, pela instância da clínica) e o "Mensagem é nova?" para a mensagem mais velha que 10 minutos (o histórico que a reconexão despeja, com a hora de agora no Chatwoot), a do próprio aparelho (`fromMe`) e o menu automático de empresa (banco, operadora). Sem o carimbo (a Evolution não guardou a mensagem), para só quando a caixa recebeu mensagens de 4 conversas ou mais em 3 minutos (a reconexão); fora disso, segue. |
 | 10 | `cadastro` | Acha a clínica pelo `inbox_id` da conversa com `ativo = 'SIM'`. Sem linha, a IA não responde. Antes, a `rx_mensagem_reservar` já viu que a caixa não tem clínica no ar e gravou o aviso "calada" (abaixo). |
-| 10 "Reservar mensagem", "Avisar (conversa atribuída)" | `central_avisos` (Alertas) | **A regra que cala avisa** (DEC-316, `sql/163`): a mensagem nova de paciente que a assistente não vai responder por uma regra da clínica (o `ativo` NAO: pausada pelo painel, pela Central, suspensa, em implantação; atendendo só na caixa do teste; a caixa sem clínica; a conversa atribuída a alguém da equipe no Chatwoot, pelo "Conversa atribuída?" na saída "não" do "Resposta da equipe?") grava um aviso "calada" pela `rx_calada_avisar`, um por clínica (sem clínica, por caixa) por dia, com o motivo e o caminho para voltar; nunca o nome, o telefone ou a mensagem do paciente. A regra continua calando. |
+| 10 "Reservar mensagem", "Avisar (conversa atribuída)" | `central_avisos` (Alertas) | **A regra que cala avisa** (DEC-316, `sql/163`): a mensagem nova de paciente que a assistente não vai responder por uma regra da clínica (o `ativo` NAO: pausada pelo painel, pela Central, suspensa, em implantação; atendendo só na caixa do teste; a caixa sem clínica; a conversa atribuída a alguém da equipe no Chatwoot, pelo "Conversa atribuída?" na saída "não" do "Resposta da equipe?") grava um aviso "calada" pela `rx_calada_avisar`, um por clínica (sem clínica, por caixa) e por motivo por dia (nunca a caixa de um chat de site; nunca a clínica no ar que recebe pela caixa do teste antiga), com o motivo e o caminho para voltar; nunca o nome, o telefone ou a mensagem do paciente. A regra continua calando. |
 | 10 | 13 | Mensagem de um número de `dono_whatsapp` (fora do Essencial, assistente ligado) vai ao assistente do dono com as últimas 12 mensagens; a resposta volta para a mesma conversa. |
 | 10 | `pacientes` | `rx_marcar_conversou`: todo paciente desse telefone ganha `conversou_em` (vale mesmo se a IA ficar quieta depois). |
 | 10 | `uso_mensagens` | Soma do mês contra `franquia_mensagens` (vazio = 5.000). A IA só para se `limitar_franquia = 'SIM'`; passa de 80% e de 100% avisa a RXSync (Alertas). |

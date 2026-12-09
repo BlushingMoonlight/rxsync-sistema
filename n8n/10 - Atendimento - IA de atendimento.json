@@ -2844,9 +2844,9 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "-- DEC-272 (sql/128): cada mensagem do paciente é reservada uma vez só (caixa + id do WhatsApp, o \"WAID\", o mesmo em toda\n-- reentrega da Evolution; sem ele, o id do Chatwoot desta mensagem). A segunda chegada da mesma mensagem para em \"Mensagem inédita?\".\n-- Devolve também a instância da Evolution (para o carimbo de hora) e a rajada (conversas da caixa nos últimos 3 minutos).\n-- Nunca dá erro.\nSELECT rx_mensagem_reservar($1::text, $2::text, $3::text) AS r;",
+        "query": "-- DEC-272 (sql/128): cada mensagem do paciente é reservada uma vez só (caixa + id do WhatsApp, o \"WAID\", o mesmo em toda\n-- reentrega da Evolution; sem ele, o id do Chatwoot desta mensagem). A segunda chegada da mesma mensagem para em \"Mensagem inédita?\".\n-- Devolve também a instância da Evolution (para o carimbo de hora) e a rajada (conversas da caixa nos últimos 3 minutos).\n-- DEC-316 (sql/163): o canal da conversa vai junto; a mensagem nova sem clínica no ar para a caixa vira aviso em Alertas\n-- (o chat do site, uma caixa de site, nunca é \"sem clínica\").\n-- Nunca dá erro.\nSELECT rx_mensagem_reservar($1::text, $2::text, $3::text, $4::text) AS r;",
         "options": {
-          "queryReplacement": "={{ [ String($('Webhook').first().json.body.inbox?.id ?? ''), (() => { const b = $('Webhook').first().json.body || {}; const s = String(b.source_id || '').trim(); return s || (b.id != null ? 'cw:' + b.id : ''); })(), String($('Webhook').first().json.body.conversation?.id ?? '') ] }}"
+          "queryReplacement": "={{ [ String($('Webhook').first().json.body.inbox?.id ?? ''), (() => { const b = $('Webhook').first().json.body || {}; const s = String(b.source_id || '').trim(); return s || (b.id != null ? 'cw:' + b.id : ''); })(), String($('Webhook').first().json.body.conversation?.id ?? ''), String($('Webhook').first().json.body.conversation?.channel ?? '') ] }}"
         }
       },
       "credentials": {

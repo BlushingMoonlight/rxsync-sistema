@@ -335,6 +335,7 @@ correspondente.
 | [DEC-312](#dec-312) | Reservio (o incidente da CLI-904 continuou em 08/12/2026): a consulta nova entra também pela data da consulta (a lista de horários de hoje a 60 dias, e a reserva do horário que a RXSync não tem); a releitura geral não para numa reserva antiga sem horário e, no fim, o marco volta ao começo dela; a cancelada na RXSync e remarcada no Reservio volta no horário novo; a cancelada de outro lugar não impede a reserva nova; a contagem "Reservio hoje / RXSync hoje" de cada clínica, gravada e na Central (`sql/159`) | vigente | — |
 | [DEC-314](#dec-314) | O número do Jean e o da Maria nunca viram o WhatsApp de uma clínica: a lista só no banco (`numeros_reservados` da `config_segredos`), a recusa no "Conectar o WhatsApp", o go-live parado com aviso em Alertas e o gatilho no `cadastro` (`sql/161`) | vigente | — |
 | [DEC-315](#dec-315) | O go-live que não acontece com o WhatsApp conectado deixa de ser calado: o painel só diz "A assistente está no ar" depois do go-live, diz "A assistente ainda não está no ar" e o que falta, e o 23 avisa em Alertas (`sql/162`) | vigente | — |
+| [DEC-316](#dec-316) | A mensagem de paciente que cai numa regra que cala (o `ativo` NAO, a caixa sem clínica no ar, a caixa do teste no lugar da do WhatsApp, a conversa atribuída) vira aviso em Alertas, um por clínica e por motivo por dia, e o 10 tem o teste de ponta a ponta sem celular (`sql/163`) | vigente | — |
 | [DEC-099](#dec-099) | Link de pagamento para a consulta marcada pela equipe, só quando ela pede | vigente | — |
 
 ## Códigos antigos
@@ -8551,14 +8552,21 @@ pergunta repetida; a retomada sai do 10**
   - **a regra que cala avisa:** a mensagem nova de paciente sem clínica no ar para a caixa (a clínica com o `ativo` NAO,
     a caixa do teste no lugar da do WhatsApp, a caixa sem clínica) grava um aviso "calada" em Alertas da Central pela
     `rx_mensagem_reservar` (que já olha o banco em toda mensagem nova); a conversa atribuída, pelo nó novo
-    "Avisar (conversa atribuída)". Um por clínica (ou, sem clínica, por caixa) por dia, com o motivo e o caminho para
+    "Avisar (conversa atribuída)". Um por clínica (ou, sem clínica, por caixa) e por motivo por dia (um motivo não abafa
+    outro), com o motivo e o caminho para
     voltar (pausada pelo painel: "Retomar a assistente"; pausada pela Central: "Retomar o atendimento" nas Ações), nunca
     o nome, o telefone ou a mensagem do paciente. As regras continuam calando: o aviso não muda o que a assistente faz.
+    Não avisa: a caixa de um chat de site (canal `Channel::WebWidget`, como o chat do site da RXSync), que não é de
+    clínica; e a clínica no ar que recebe pela caixa do teste antiga (depois do "Voltar"), que não está calada. A
+    "caixa trocada" é só a mensagem na caixa do WhatsApp com a clínica atendendo na do teste.
 - **Por quê:** a regra que cala existe para proteger a clínica, mas calar sem ninguém saber foi o que deixou pacientes
   sem resposta. O teste de ponta a ponta pega a regra nova que calasse a clínica ativa antes do Merge.
 - **Descartado:** avisar a cada mensagem (uma clínica pausada de propósito geraria um aviso por paciente); avisar a
   clínica (a pausa pode ser dela, e o painel já mostra o estado); avisar o silêncio humano e a mensagem repetida (são o
-  comportamento esperado, a cada conversa).
+  comportamento esperado, a cada conversa); um limite só por clínica (o aviso da conversa atribuída abafaria, no mesmo
+  dia, o da clínica pausada). Fica como risco aceito: a clínica suspensa, em teste encerrado ou cancelada, com o
+  WhatsApp ainda ligado, gera um aviso "inativa" por dia enquanto os pacientes escreverem (a Central decide se
+  desconecta), e a clínica em implantação parada pode gerar este aviso e o do go-live parado (DEC-315).
 - **Questões abertas:** nenhuma.
 - **Situação:** vigente. O código: o `sql/163` (a `rx_calada_avisar` e a `rx_mensagem_reservar`) e o workflow 10
   ("Conversa atribuída?" e "Avisar (conversa atribuída)"); os testes: os cenários `10_ponta_a_ponta_responde`,

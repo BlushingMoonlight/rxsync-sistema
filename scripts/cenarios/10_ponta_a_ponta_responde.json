@@ -90,9 +90,11 @@
     "Mensagem inédita? [saída 0]",
     "Ler cadastro",
     "Enviar resposta no Chatwoot",
-    "Para quando você quer marcar?"
+    "Para quando você quer marcar?",
+    "\"avisos\":0"
   ],
   "_nao_espera": [
     "Notificar (assinatura do Chatwoot)"
-  ]
+  ],
+  "_depois_sql": "SELECT count(*)::int AS avisos FROM central_avisos WHERE tipo LIKE 'calada%'"
 }

@@ -10,10 +10,10 @@ SET client_min_messages = notice;
 CREATE FUNCTION pg_temp.ok(p boolean, p_msg text) RETURNS void LANGUAGE plpgsql AS $$
 BEGIN IF NOT COALESCE(p, false) THEN RAISE EXCEPTION 'ERRO: %', p_msg; END IF; RAISE NOTICE 'ok: %', p_msg; END $$;
 CREATE FUNCTION pg_temp.n(p_cli text) RETURNS int LANGUAGE sql AS $$
-  SELECT count(*)::int FROM central_avisos WHERE tipo = 'calada' AND cliente_id = p_cli $$;
+  SELECT count(*)::int FROM central_avisos WHERE tipo LIKE 'calada%' AND cliente_id = p_cli $$;
 CREATE FUNCTION pg_temp.t(p_cli text) RETURNS text LANGUAGE sql AS $$
-  SELECT texto FROM central_avisos WHERE tipo = 'calada' AND cliente_id = p_cli ORDER BY id DESC LIMIT 1 $$;
-DELETE FROM central_avisos WHERE tipo = 'calada';
+  SELECT texto FROM central_avisos WHERE tipo LIKE 'calada%' AND cliente_id = p_cli ORDER BY id DESC LIMIT 1 $$;
+DELETE FROM central_avisos WHERE tipo LIKE 'calada%';
 
 INSERT INTO cadastro (cliente_id, nome_exibicao, plano, status, ativo, inbox_id, inbox_id_whatsapp, inbox_id_teste, instancia_evolution, token_autoedicao, pausa_painel_em)
 VALUES ('CLI-T163A', 'Clínica No Ar', 'Essencial', 'Ativo', 'SIM', '9901', '9901', '', 'cli-t163a', 'T163aabcdefghijkmnopqrstuvw', ''),
@@ -31,7 +31,7 @@ SELECT pg_temp.ok(pg_temp.t('CLI-T163B') LIKE '%ativo da clínica está NAO%' AN
 SELECT pg_temp.ok((rx_mensagem_reservar('9902', 'm2', 'c2') ->> 'nova')::boolean AND pg_temp.n('CLI-T163B') = 1, 'pausada pela Central: a segunda mensagem do dia não repete');
 SELECT pg_temp.ok(NOT (rx_mensagem_reservar('9902', 'm2', 'c2') ->> 'nova')::boolean AND pg_temp.n('CLI-T163B') = 1, 'a mensagem repetida não avisa');
 UPDATE central_avisos SET recebido_em = now() - interval '25 hours' WHERE cliente_id = 'CLI-T163B';
-SELECT pg_temp.ok(rx_calada_avisar('9902', '') AND pg_temp.n('CLI-T163B') = 2, 'pausada pela Central: no dia seguinte, avisa de novo');
+SELECT pg_temp.ok(rx_calada_avisar('9902', '', '') AND pg_temp.n('CLI-T163B') = 2, 'pausada pela Central: no dia seguinte, avisa de novo');
 -- pausada pelo painel
 SELECT rx_mensagem_reservar('9903', 'm1', 'c3');
 SELECT pg_temp.ok(pg_temp.t('CLI-T163C') LIKE '%pausada pelo painel em 2026-12-08 10:00%', 'pausada pelo painel: diz quando e como retomar');
@@ -42,11 +42,21 @@ SELECT rx_mensagem_reservar('9906', 'm1', 'c6');
 SELECT pg_temp.ok(pg_temp.t('CLI-T163E') LIKE '%ainda não foi ao ar%', 'em implantação: o aviso diz que não foi ao ar');
 -- caixa sem clínica
 SELECT pg_temp.ok((rx_mensagem_reservar('9999', 'm1', 'c9') ->> 'instancia') = '' AND pg_temp.n('caixa 9999') = 1, 'caixa sem clínica: o aviso pela caixa');
-SELECT pg_temp.ok(NOT rx_calada_avisar('9999', ''), 'caixa sem clínica: um por dia');
+SELECT pg_temp.ok(NOT rx_calada_avisar('9999', '', ''), 'caixa sem clínica: um por dia');
+-- I-6: o chat de um site (WebWidget) nunca é "sem clínica"
+SELECT pg_temp.ok((rx_mensagem_reservar('9998', 'm1', 'c8', 'Channel::WebWidget') ->> 'instancia') = '' AND pg_temp.n('caixa 9998') = 0, 'chat de site: sem aviso');
+-- I-5: clínica no ar que recebe na caixa do teste antiga (depois do "Voltar"): sem aviso
+INSERT INTO cadastro (cliente_id, nome_exibicao, plano, status, ativo, inbox_id, inbox_id_whatsapp, inbox_id_teste, instancia_evolution, token_autoedicao)
+VALUES ('CLI-T163F', 'Clínica Voltou', 'Essencial', 'Ativo', 'SIM', '9907', '9907', '9908', 'cli-t163f', 'T163fabcdefghijkmnopqrstuvw');
+SELECT pg_temp.ok((rx_mensagem_reservar('9908', 'm1', 'c7', 'Channel::WebWidget') ->> 'instancia') = '' AND pg_temp.n('CLI-T163F') = 0, 'caixa do teste antiga de clínica no ar: sem aviso');
 -- conversa atribuída
 SELECT pg_temp.ok(rx_calada_avisar('9901', 'atribuida') AND pg_temp.t('CLI-T163A') LIKE '%atribuída a alguém da equipe%', 'atribuída: o aviso na clínica no ar');
 SELECT pg_temp.ok(NOT rx_calada_avisar('9901', 'atribuida'), 'atribuída: um por dia');
+-- I-4: um motivo não abafa o outro no mesmo dia
+UPDATE cadastro SET ativo = 'NAO' WHERE cliente_id = 'CLI-T163A';
+SELECT pg_temp.ok((rx_mensagem_reservar('9901', 'm9', 'c1') ->> 'instancia') = '' AND pg_temp.n('CLI-T163A') = 2, 'a atribuída de manhã não abafa a pausa da tarde');
 -- caixa vazia
 SELECT pg_temp.ok(NOT rx_calada_avisar('', '') AND NOT rx_calada_avisar(NULL, NULL), 'caixa vazia: nada');
-SELECT pg_temp.ok((SELECT count(*) FROM central_avisos WHERE tipo = 'calada' AND categoria = 'alertas') = (SELECT count(*) FROM central_avisos WHERE tipo = 'calada'), 'a categoria é Alertas');
+SELECT pg_temp.ok((rx_mensagem_reservar('9901', 'm10', 'c1')::jsonb ? 'rajada') AND (rx_mensagem_reservar('', 'x', 'c')::jsonb ->> 'nova')::boolean, 'a de 3 argumentos devolve o mesmo formato');
+SELECT pg_temp.ok((SELECT count(*) FROM central_avisos WHERE tipo LIKE 'calada%' AND categoria = 'alertas') = (SELECT count(*) FROM central_avisos WHERE tipo LIKE 'calada%'), 'a categoria é Alertas');
 ROLLBACK;

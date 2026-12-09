@@ -643,12 +643,14 @@ Cada ponto leva o rótulo dele: [anotação], [risco aceito, DEC-NNN] ou [pendê
 
 ### A regra que cala avisa (sql/163, DEC-316)
 
-- Nova: a `rx_calada_avisar(caixa, tipo)` (volátil, nunca dá erro): acha a clínica pela caixa (a de agora, a do
-  WhatsApp ou a do teste) e grava um aviso em `central_avisos` (categoria `alertas`, tipo `calada`), um por clínica
-  (sem clínica, `caixa NNN`) por dia, com o motivo (`inativa`, `caixa_trocada`, `sem_clinica` ou `atribuida`) e o
-  caminho para voltar, sem dado do paciente.
-- De novo: a `rx_mensagem_reservar` (a do `sql/128`), igual, mais a chamada à `rx_calada_avisar` na mensagem nova sem
-  clínica no ar para a caixa.
+- Nova: a `rx_calada_avisar(caixa, tipo, canal)` (volátil, nunca dá erro): acha a clínica pela caixa (a de agora, a do
+  WhatsApp ou a do teste) e grava um aviso em `central_avisos` (categoria `alertas`, tipo `calada_<motivo>`: `inativa`,
+  `caixa_trocada`, `sem_clinica` ou `atribuida`), um por clínica (sem clínica, `caixa NNN`) e por motivo por dia, com o
+  caminho para voltar, sem dado do paciente; nunca a caixa de um chat de site (`Channel::WebWidget`), nem a clínica no
+  ar que recebe pela caixa do teste antiga.
+- Nova: a `rx_mensagem_reservar` de 4 argumentos (a do `sql/128` com o canal da conversa, que o 10 passa), igual, mais
+  a chamada à `rx_calada_avisar` na mensagem nova sem clínica no ar para a caixa. A de 3 argumentos chama esta, com o
+  canal vazio.
 
 ### O go-live parado avisa (sql/162, DEC-315)
 

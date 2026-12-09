@@ -101,5 +101,5 @@
     "Paciente Teste",
     "5541900000101"
   ],
-  "_depois_sql": "SELECT count(*)::int AS avisos, max(cliente_id) AS cliente, max(texto) AS texto FROM central_avisos WHERE tipo = 'calada'"
+  "_depois_sql": "SELECT count(*)::int AS avisos, max(cliente_id) AS cliente, max(texto) AS texto FROM central_avisos WHERE tipo LIKE 'calada%'"
 }
