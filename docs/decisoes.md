@@ -8732,7 +8732,10 @@ pergunta repetida; a retomada sai do 10**
     só vale se o horário dela é o horário lido. Achada, ela segue o caminho de sempre (casa e a gravação guarda o
     código do horário; cancelada lá não conta; ativa com a consulta cancelada na RXSync conta como "a equipe cancela
     lá" e a consulta continua cancelada, DEC-313). Só sem nenhuma reserva conhecida (ou com o Reservio sem resposta a
-    essa leitura), a busca pelo filtro, como antes;
+    essa leitura), a busca pelo filtro, como antes. O horário guardado como "filtro ignorado" (por 6 horas, em
+    `janela_ignorar`) não segura o que tem reserva conhecida para ler: o caminho novo vale já na primeira rodada depois
+    do Merge, também para os horários que a CLI-904 tinha guardado. A reserva desconhecida no mesmo horário de uma
+    conhecida não entra por aqui (entra pela leitura pela criação);
   - **a contagem diz as horas** (no fuso da clínica) dos horários de hoje sem reserva achada (`filtro_ignorado_horas`,
     até 20), também no aviso da Central, para a equipe conferir no Reservio se é bloqueio, pausa ou uma consulta que a
     RXSync não tem. Eles continuam contando, e a contagem continua "diferente" com eles.
@@ -8748,8 +8751,10 @@ pergunta repetida; a retomada sai do 10**
 - **Situação:** vigente. Não muda o que a DEC-313 garantiu: a cancelada na RXSync nunca volta (o caminho novo cai na
   mesma decisão e na mesma gravação). O código: o "Sincronizar" do workflow 12 (`reservasConhecidas` e a leitura pela
   data; a cópia do adaptador nos outros três nós do 12 é a mesma); o teste: o cenário
-  `12_rsv_janela_filtro_ignorado_conhecida` (falha no código de antes: "diferente", 2 / 1) e o
-  `12_rsv_janela_filtro_ignorado` (as horas). Sem SQL novo.
+  `12_rsv_janela_filtro_ignorado_conhecida` (falha no código de antes: "diferente", 2 / 1), o
+  `12_rsv_janela_filtro_ignorado_guardado` (os horários já guardados, como na CLI-904; falhava na primeira versão do
+  conserto, achado da revisão independente), o `12_rsv_janela_b1_conhecida_cancelada_aqui` (a cancelada na RXSync
+  achada pelo caminho novo fica cancelada e abre a tarefa) e o `12_rsv_janela_filtro_ignorado` (as horas). Sem SQL novo.
 - **Código antigo:** —
 - **Origem:** a contagem da CLI-904 de 09/12/2026, rodada pelo Jean às 11h17, trazida pelo orquestrador.
 - **Mapa:** [`atendimento.md`](mapa/atendimento.md).

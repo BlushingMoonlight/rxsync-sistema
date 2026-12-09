@@ -350,7 +350,11 @@ a RXSync já conhece (até 3: a do mesmo código do horário, ou a do mesmo iní
 mesmo caminho da conferência, que já deu certo nesta conexão. Achada, ela segue o caminho de sempre, e a gravação
 guarda o código do horário (na rodada seguinte, ela casa direto). A cancelada na RXSync continua cancelada (DEC-313).
 Só sem nenhuma reserva conhecida vem a busca pelo filtro, como antes; o que sobrar continua contando, e a contagem diz a
-hora de cada um, para a equipe conferir no Reservio.
+hora de cada um, para a equipe conferir no Reservio. Os 2 horários que a CLI-904 tinha guardado como "filtro ignorado"
+(por 6 horas) não seguram o caminho novo: a revisão independente pegou isso na primeira versão do conserto, e o cenário
+`12_rsv_janela_filtro_ignorado_guardado` prova que, já na primeira rodada depois do Merge, a consulta da manhã casa. A
+cancelada na RXSync achada pelo caminho novo fica cancelada e abre a tarefa
+(`12_rsv_janela_b1_conhecida_cancelada_aqui`).
 
 **As consultas de leitura** (só leitura, no terminal do Postgres; o resultado tem só números, códigos e horários):
 
