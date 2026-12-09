@@ -352,6 +352,7 @@ correspondente.
 | [DEC-319](#dec-319) | A primeira mensagem não se perde no go-live: a mensagem do WhatsApp que chega antes de a clínica ir ao ar espera até 1 hora e, quando ela vai, a assistente responde à última de cada conversa, uma vez, com as regras de sempre (`sql/166`) | vigente | — |
 | [DEC-320](#dec-320) | Reservio, os riscos menores da cancelada que a equipe excluiu (DEC-313): a hora do cancelamento nunca vazia (a da exclusão, e a reserva marcada de novo pelo paciente entra); a reserva remarcada lá fica guardada com o horário novo; a limpeza pelo 03, todo dia, de todas as clínicas (a guardada pelo código, 400 dias); a tarefa sem a consulta com o nome do paciente (`sql/167`) | vigente | — |
 | [DEC-321](#dec-321) | A IA das clínicas e da Central no Claude (o Sonnet 5.5), com a OpenAI de reserva automática: o 08 pergunta com o cache de verdade e a falta de crédito liga a reserva com aviso; o 09 volta ao Claude de hora em hora; o 10 e o 13 sem o nó de agente; duas chaves na Central (a clínica interna primeiro, depois todas, cada uma quando os Termos v13 valem para ela); a Anthropic nos Termos v13 (um aviso só da leva, no dia seguinte) e na Política v34 (`sql/168`) | vigente (desligada até as chaves) | — |
+| [DEC-322](#dec-322) | O aceite dos Termos v13 por WhatsApp: o Jean avisa as clínicas pela conversa, e o "ok" de cada uma vale como aceite, gravado com a hora verdadeira do ok e o canal "WhatsApp, confirmado pelo Jean" (`sql/169`); com ele, a clínica passa ao Claude na hora (com a `ia_claude_todas`) e não recebe o aviso de 30 dias | vigente | — |
 | [DEC-099](#dec-099) | Link de pagamento para a consulta marcada pela equipe, só quando ela pede | vigente | — |
 
 ## Códigos antigos
@@ -9706,3 +9707,27 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
 - **Origem:** decisão do Jean de 09/12/2026, trazida pelo orquestrador.
 - **Mapa:** [`atendimento.md`](mapa/atendimento.md), [`central.md`](mapa/central.md), [`sistema.md`](mapa/sistema.md),
   [`banco.md`](mapa/banco.md), [`funcionalidades.md`](mapa/funcionalidades.md).
+
+### DEC-322
+**O aceite dos Termos v13 por WhatsApp, confirmado pelo Jean**
+- **Data:** 09/12/2026.
+- **Contexto:** a passagem das clínicas ao Claude (DEC-321) espera os Termos v13 valerem para cada uma: o aceite, ou o
+  fim dos 30 dias do aviso. Não há aceite pelo painel para estas clínicas; o Jean preferiu falar com elas.
+- **Decisão:**
+  - o Jean avisa as clínicas pelo WhatsApp (a assistente passa a usar o Claude, da Anthropic; os dados são os mesmos e
+    ficam guardados do mesmo jeito), e o "ok" de cada uma nessa conversa vale como o aceite da atualização dos Termos;
+  - o aceite é gravado pelo `sql/169` (a `rx_termos_aceite_whatsapp`) em `aceites_documentos`, com a hora verdadeira do
+    ok (nunca uma anterior), o contexto "WhatsApp, confirmado pelo Jean" e sem IP nem navegador, e uma linha no registro
+    da Central; a função recusa a clínica que não existe, a hora no futuro e a hora antes da publicação da v13, e não
+    duplica;
+  - com o aceite gravado, a clínica passa ao Claude na próxima mensagem (com a `ia_claude_todas` ligada) e o 25 não
+    manda a ela o aviso de 30 dias da v13.
+- **Por quê:** o caminho mais simples para as clínicas de hoje, com a prova do aceite guardada como a dos outros
+  caminhos.
+- **Descartado:** esperar os 30 dias do aviso; o aceite pelo painel (as clínicas não usam a faixa "Termos
+  atualizados"); gravar o aceite com a hora do Merge (não seria a hora verdadeira do ok).
+- **Questões abertas:** nenhuma.
+- **Situação:** vigente. O código: o `sql/169`; o teste: o `59_aceite_whatsapp_sql169_teste.sql`.
+- **Código antigo:** —
+- **Origem:** decisão do Jean de 09/12/2026, trazida pelo orquestrador.
+- **Mapa:** [`banco.md`](mapa/banco.md).
