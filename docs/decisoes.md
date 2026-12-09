@@ -8502,12 +8502,15 @@ pergunta repetida; a retomada sai do 10**
   - **o contratar**: o `?indicacao=` repassa o código, sem consultar nada; a linha "Você chegou pela indicação de uma
     clínica cliente: 15% de desconto na primeira mensalidade, se continuar depois do teste." fica pronta e escondida
     (`INDICACAO_LIGADA` do `contratar.html`) até o PR que liga o programa, para não prometer o desconto antes;
-  - **os Termos v13** (`termos_versoes`, 07/12/2026: o 25 avisa os clientes 30 dias antes de valer, [DEC-290](#dec-290)):
+  - **os Termos v13** (`termos_versoes`, 09/12/2026: o 25 avisa os clientes 30 dias antes de valer, [DEC-290](#dec-290)):
     o Anexo V (o programa de indicação; no item 2, a devolução do desconto a quem pagar antes de ele entrar na cobrança;
     com a 20.1 dizendo que ele pode mudar ou acabar preservando os meses ganhos) e,
     pela decisão do Jean de 07/12/2026 registrada na DEC-302 (J-78), a 4.8 como desistência em 7 dias por liberalidade da
     RXSync, inclusive para pessoa jurídica ou atividade profissional, sem citar o CDC; a 3.4 com as normas do consumidor
     só quando a legislação assim determinar; e a 9.2 com o "Sobre a clínica" do painel no lugar do formulário de coleta;
+    pela decisão do Jean de 09/12/2026, o topo aceita a nova versão também por mensagem escrita do Cliente à RXSync, no
+    WhatsApp, em resposta à comunicação, e a 1.3 diz que esse registro guarda a data e a hora da mensagem e o canal no
+    lugar do IP e do navegador (a lista "O que mudou" fica como estava);
   - **a Política v32** (`rx_politica_vigente`, v31 e v32 aceitas): o programa de indicação nas seções 3 (os dados, a
     finalidade e a base legal: execução do contrato e legítimo interesse contra fraude) e 8 (5 anos depois do fim do
     contrato de quem indicou, Q-IND-12).

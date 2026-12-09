@@ -231,7 +231,7 @@ COMMENT ON FUNCTION rx_painel_acao_nivel(text) IS 'Quem pode cada ação do pain
 
 -- ============================================================ 6) os Termos v13 e a Política v32
 INSERT INTO termos_versoes (versao, publicada_em, mudancas, nota) VALUES
-  ('2026-12-v13', '2026-12-07', jsonb_build_array(
+  ('2026-12-v13', '2026-12-09', jsonb_build_array(
      jsonb_build_object('titulo', 'O programa de indicação (Anexo V, novo):', 'texto', 'a clínica que já pagou a primeira mensalidade ganha um link de indicação no Painel de Configuração. A clínica indicada ganha 15% de desconto na primeira mensalidade, se continuar depois do teste; quem indicou ganha 1 mês grátis quando a indicada pagar e passarem os 7 dias para desistir: a próxima mensalidade dela não sai. Os meses se somam, não viram dinheiro e acabam com o contrato. A indicação da própria clínica é conferida pela RXSync.'),
      jsonb_build_object('titulo', 'A desistência em 7 dias (cláusulas 3.4 e 4.8):', 'texto', 'a desistência em 7 dias corridos, com a devolução do que foi pago, passa a ser uma concessão da RXSync a todos os clientes, inclusive a quem contrata como pessoa jurídica ou para a sua atividade profissional; as normas de proteção ao consumidor valem só quando a legislação assim determinar.'),
      jsonb_build_object('titulo', 'A aprovação do responsável técnico (cláusula 9.2):', 'texto', 'o responsável técnico, o registro no conselho e a declaração de aprovação passam a ser informados no painel, em "Sobre a clínica", e não mais num formulário de coleta.')),
