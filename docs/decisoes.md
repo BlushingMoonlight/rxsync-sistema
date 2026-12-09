@@ -9686,8 +9686,14 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
 - **Situação:** vigente, desligada até as chaves. O código: o `sql/168`, os workflows 06, 08, 09, 10 e 13, os scripts
   `ia_agente_claude.mjs`, `ia_credencial.mjs` e `ia_comparar.mjs`, a publicação (a credencial "a criar") e o simulador
   (a volta das ferramentas); os testes: os cenários `08_*`, `09_*`, `10_ia_*`, `13_ia_*` e o
-  `08_ia_claude_sql168_teste.sql`. A ordem do Merge: o PR do #423 (DEC-319) antes; depois este par, o `rxsync-sistema`
-  primeiro e o `rxsync` (a Política v34 e os Termos v13) logo depois.
+  `08_ia_claude_sql168_teste.sql`. A ordem do Merge: o #423 (DEC-319) antes; a pilha que traz os Termos v13 (#404 a
+  #413, a v13 no `sql/149`) e este PR **em seguida, fora das 8h às 20h** (Brasília, quando o 25 não manda aviso), porque
+  o 25 com a v13 e sem a espera do dia seguinte mandaria o aviso da v13 sem a Anthropic (e o `sql/168` pararia com
+  erro); no `rxsync`,
+  a pilha do site e o par da Política v34 juntos, logo depois. Quem entrar depois deste e mexer no 10 ou no 13 a partir
+  do nó de agente (o #402, da DEC-296, e o #403) roda de novo o `node scripts/ia_agente_claude.mjs`; o #402 passa
+  também os "Notificar" do 08 e do 09; o #408 (DEC-309) lê o consumo da OpenAI do 06 na `resposta` que o 08 devolve
+  (o mesmo `usage` da OpenAI).
 - **Origem:** decisão do Jean de 09/12/2026, trazida pelo orquestrador.
 - **Mapa:** [`atendimento.md`](mapa/atendimento.md), [`central.md`](mapa/central.md), [`sistema.md`](mapa/sistema.md),
   [`banco.md`](mapa/banco.md), [`funcionalidades.md`](mapa/funcionalidades.md).

@@ -36,7 +36,7 @@ const W10 = 'n8n/10 - Atendimento - IA de atendimento.json';
 const num = v => (v === undefined || v === '' ? null : Number(v));
 const MODELOS = [
   { nome: 'Claude Sonnet 5.5', prov: 'claude', id: 'claude-sonnet-5-5', esforco: 'low', preco: { e: 2, s: 10, l: 0.10, g: 2.5 } },
-  { nome: 'Claude Opus 5.5', prov: 'claude', id: 'claude-opus-5-5', esforco: 'low', preco: { e: 4, s: 20, l: num(process.env.PRECO_OPUS_CACHE) ?? 0.40, g: 5 } },
+  { nome: 'Claude Opus 5.5', prov: 'claude', id: 'claude-opus-5-5', esforco: 'low', preco: { e: 4, s: 20, l: num(process.env.PRECO_OPUS_CACHE) ?? 0.20, g: 5 } },
   { nome: 'OpenAI (o de hoje)', prov: 'openai', id: 'gpt-5.6-luna', esforco: 'none',
     preco: [process.env.PRECO_OPENAI_ENTRADA, process.env.PRECO_OPENAI_SAIDA].every(v => v) ? { e: num(process.env.PRECO_OPENAI_ENTRADA), s: num(process.env.PRECO_OPENAI_SAIDA), l: num(process.env.PRECO_OPENAI_CACHE) ?? num(process.env.PRECO_OPENAI_ENTRADA), g: num(process.env.PRECO_OPENAI_ENTRADA) } : null }
 ];

@@ -4,7 +4,7 @@
   "active": true,
   "nodes": [
     {
-      "id": "89a0084a-9272-4962-81ba-ee519a2239cd",
+      "id": "2bdeabf2-04f9-454d-b127-9c2bfd5ec5d7",
       "name": "Leia-me",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -20,7 +20,7 @@
       }
     },
     {
-      "id": "66871e28-607b-4844-b884-908d76944207",
+      "id": "98c86f77-714a-41b6-97ab-38014abb66fb",
       "name": "De hora em hora",
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.2,
@@ -41,7 +41,7 @@
       }
     },
     {
-      "id": "27aad7b5-31b3-4f05-b100-6557ebb0800d",
+      "id": "9f622e48-3cb2-4e54-aa46-5933c56f27ef",
       "name": "Ler a reserva",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
@@ -62,7 +62,7 @@
       }
     },
     {
-      "id": "8a77b46b-87fe-4d93-aeff-7bd1cf941b08",
+      "id": "023afb12-d7e3-4c56-9756-b85c10b36f8a",
       "name": "Na reserva?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -80,7 +80,7 @@
           },
           "conditions": [
             {
-              "id": "7ec47ce2-8646-4cba-88cd-eec912bd5dfa",
+              "id": "46d9b6bd-92b4-43ca-b10d-0358c15b87ee",
               "leftValue": "={{ $json.reserva === true }}",
               "rightValue": "",
               "operator": {
@@ -97,7 +97,7 @@
       }
     },
     {
-      "id": "0097722f-919d-473f-ba7a-fe46f6a13e80",
+      "id": "7819c8c4-08d6-4ad6-a381-386f6356934c",
       "name": "Tentar o Claude",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -141,7 +141,7 @@
       "onError": "continueRegularOutput"
     },
     {
-      "id": "74646087-a5a9-461b-ad16-6d50509e57df",
+      "id": "d5a2d200-c491-40ea-a1df-492f5ddb48e6",
       "name": "O Claude respondeu?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -159,7 +159,7 @@
           },
           "conditions": [
             {
-              "id": "242acab4-13db-4ca5-9340-6a2a12d543aa",
+              "id": "788019c2-8dca-4d9f-ac58-9fff445c5f1c",
               "leftValue": "={{ Number($json.statusCode) === 200 && Array.isArray(($json.body || {}).content) }}",
               "rightValue": "",
               "operator": {
@@ -176,7 +176,7 @@
       }
     },
     {
-      "id": "eda1aec5-24cb-4686-bb07-fc14c29ee92b",
+      "id": "600f89a5-085e-43ab-8634-f7bda02b38ce",
       "name": "Desligar a reserva",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
@@ -197,7 +197,7 @@
       }
     },
     {
-      "id": "fbee227f-eb83-4fd2-bb9b-ac2af021896e",
+      "id": "1d503c9c-b37f-4362-b916-1591d37251c4",
       "name": "A reserva mudou?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -215,7 +215,7 @@
           },
           "conditions": [
             {
-              "id": "2dd2f291-e371-44e9-9cc6-49c8f3a47338",
+              "id": "79b5ddc4-498f-4f29-b8d0-d5dc7129a834",
               "leftValue": "={{ $json.mudou === true }}",
               "rightValue": "",
               "operator": {
@@ -232,7 +232,7 @@
       }
     },
     {
-      "id": "29171bdc-38e2-4250-8ffc-d0e9f491d597",
+      "id": "9091d648-2dbe-4107-bd28-95d51fd02971",
       "name": "Notificar (o Claude voltou)",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,

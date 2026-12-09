@@ -4,7 +4,7 @@
   "active": true,
   "nodes": [
     {
-      "id": "450df2eb-01d7-4ab0-aecc-ad8e8c7e1642",
+      "id": "9d33d9f6-d393-4c68-9c64-72be11f478a4",
       "name": "Leia-me",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -20,7 +20,7 @@
       }
     },
     {
-      "id": "fb1153d6-7585-4a50-adb8-53d205680930",
+      "id": "3a884b89-fd0b-4729-9b49-9d66ecd3d9eb",
       "name": "Pedido de outro workflow",
       "type": "n8n-nodes-base.executeWorkflowTrigger",
       "typeVersion": 1.1,
@@ -50,7 +50,7 @@
       }
     },
     {
-      "id": "c48f3662-f2ce-49b4-870d-7241de1c842f",
+      "id": "3d036933-5480-4788-aa99-0a0ea570c47a",
       "name": "Escolher o provedor",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
@@ -75,7 +75,7 @@
       "alwaysOutputData": true
     },
     {
-      "id": "32e9c3ce-c447-4d61-a64a-e3de8fdaad3f",
+      "id": "58768218-562b-42ec-b798-f93cc21056d5",
       "name": "Montar os pedidos",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -88,7 +88,7 @@
       }
     },
     {
-      "id": "94476644-9cfd-4245-82d7-0daca8d5833d",
+      "id": "aaabfd10-e3b5-4866-8691-c584c9ab0ffe",
       "name": "Vai ao Claude?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -106,7 +106,7 @@
           },
           "conditions": [
             {
-              "id": "7a01773d-7e2d-4224-b719-a032e29bd704",
+              "id": "0eff8bd7-5b3e-41b8-9f90-78fa050f0e70",
               "leftValue": "={{ $json.provedor === 'claude' }}",
               "rightValue": "",
               "operator": {
@@ -123,7 +123,7 @@
       }
     },
     {
-      "id": "87f87e66-b4b3-47cf-a4c5-b292467771fc",
+      "id": "1e27709b-98d4-4b1c-a250-334ff7c9a897",
       "name": "Perguntar ao Claude",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -171,7 +171,7 @@
       "onError": "continueRegularOutput"
     },
     {
-      "id": "43588ede-f60c-4499-98b0-2fdffc8d9398",
+      "id": "f5e802f0-96c5-48eb-b8a3-91652a112126",
       "name": "Ver a resposta do Claude",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -184,7 +184,7 @@
       }
     },
     {
-      "id": "07027ecb-0c62-4503-8072-7b6fb40fd296",
+      "id": "a1741080-7636-449c-ade9-c355d664e8c9",
       "name": "Como foi o Claude?",
       "type": "n8n-nodes-base.switch",
       "typeVersion": 3.2,
@@ -205,7 +205,7 @@
                 },
                 "conditions": [
                   {
-                    "id": "10ff294c-dbc5-4ca7-9f18-72c83c1db821",
+                    "id": "4356933c-2bf6-4253-91a6-c1747ffe5e8f",
                     "leftValue": "={{ $json.situacao }}",
                     "rightValue": "ok",
                     "operator": {
@@ -229,7 +229,7 @@
                 },
                 "conditions": [
                   {
-                    "id": "82f29cd9-0d9c-4670-bfc1-d7baf5b378ad",
+                    "id": "110988a3-66e0-4caa-a258-d6f17bc88ed3",
                     "leftValue": "={{ $json.situacao }}",
                     "rightValue": "credito",
                     "operator": {
@@ -253,7 +253,7 @@
                 },
                 "conditions": [
                   {
-                    "id": "0022ebbb-be58-4a98-9f59-3f403180b135",
+                    "id": "934886d0-0fd8-4f0d-aa6c-37cb4bbdfe4d",
                     "leftValue": "={{ $json.situacao }}",
                     "rightValue": "recusa",
                     "operator": {
@@ -276,7 +276,7 @@
       }
     },
     {
-      "id": "4e2843f0-6a72-4e6f-a407-13f83ecc70da",
+      "id": "a0a7a5af-73a6-4ef5-ae78-633e6c0903c1",
       "name": "Registrar o uso (Claude)",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
@@ -301,7 +301,7 @@
       "alwaysOutputData": true
     },
     {
-      "id": "e73d6117-3243-45ab-b33f-997983d5041f",
+      "id": "e0ce2c7f-baad-4952-aa54-ed90fa597249",
       "name": "Registrar o uso (sem crédito)",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
@@ -326,7 +326,7 @@
       "alwaysOutputData": true
     },
     {
-      "id": "07cd3c2e-7c90-42e5-9b43-7e227723b205",
+      "id": "78d530b4-c8ad-4bbe-84d2-bc2c6bf62aa2",
       "name": "Registrar o uso (erro)",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
@@ -351,7 +351,7 @@
       "alwaysOutputData": true
     },
     {
-      "id": "46371516-e782-4438-822a-ab5d9afa0bec",
+      "id": "5b210c84-d530-4941-869e-6a0e580c60b9",
       "name": "Ligar a reserva",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
@@ -374,7 +374,7 @@
       "alwaysOutputData": true
     },
     {
-      "id": "00246640-8b73-4569-b804-ab7ded5955a1",
+      "id": "178d2728-772f-4c0d-a6c3-37c83c7eb98f",
       "name": "A reserva mudou?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -392,7 +392,7 @@
           },
           "conditions": [
             {
-              "id": "3757f71e-129b-4160-ba56-d067fbaeb2fd",
+              "id": "1ad79192-bbc8-435c-8acc-cfb5f7a35bda",
               "leftValue": "={{ $json.mudou === true }}",
               "rightValue": "",
               "operator": {
@@ -409,7 +409,7 @@
       }
     },
     {
-      "id": "dbff3e02-ae2b-44ef-aaae-bbd6d2f55e58",
+      "id": "5e179b5e-b3c8-46df-b840-9bafd23d6472",
       "name": "Notificar (IA na reserva)",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -448,7 +448,7 @@
       "onError": "continueRegularOutput"
     },
     {
-      "id": "739668cf-80b6-491e-b1dd-cd13666ec44b",
+      "id": "3c217d18-5346-457a-9759-7df16f4e24e3",
       "name": "Avisar hoje? (erro)",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
@@ -471,7 +471,7 @@
       "alwaysOutputData": true
     },
     {
-      "id": "887c01a0-c51b-48eb-8180-e4552837cb8c",
+      "id": "2f4e66e0-b41f-484c-9467-4c9ef4b0648f",
       "name": "Avisar a falha?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -489,7 +489,7 @@
           },
           "conditions": [
             {
-              "id": "1214c2ca-a8ee-4ac9-b1fc-c5bc03918cca",
+              "id": "00922ec7-e239-41f0-9ba9-cdf022d69375",
               "leftValue": "={{ $json.avisar === true }}",
               "rightValue": "",
               "operator": {
@@ -506,7 +506,7 @@
       }
     },
     {
-      "id": "018f2079-bf7c-4f72-9332-5471fe9e4e25",
+      "id": "7ad419f1-b161-44c9-b983-8b1d46a0d03a",
       "name": "Notificar (falha do Claude)",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -545,7 +545,7 @@
       "onError": "continueRegularOutput"
     },
     {
-      "id": "44b32991-ea90-4084-b94f-a94233376ffe",
+      "id": "379afffd-cb53-44df-aeb4-5d758b065d08",
       "name": "Avisar hoje? (recusa)",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
@@ -568,7 +568,7 @@
       "alwaysOutputData": true
     },
     {
-      "id": "31d83ce4-b78c-4410-a061-7bd988f2fe86",
+      "id": "f2eff276-4067-45ad-bb82-68f057f0e4ac",
       "name": "Avisar a recusa?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -586,7 +586,7 @@
           },
           "conditions": [
             {
-              "id": "7d4f2402-7beb-4aab-94f0-8d46a93ec0bd",
+              "id": "35a0ec46-59c9-4ecf-a70e-0d895dc50df7",
               "leftValue": "={{ $json.avisar === true }}",
               "rightValue": "",
               "operator": {
@@ -603,7 +603,7 @@
       }
     },
     {
-      "id": "dcceeedd-eb5e-4221-9791-a48a7b229b96",
+      "id": "c0fc3495-2411-4e1c-b447-dbfbf8ac0d32",
       "name": "Notificar (recusa do Claude)",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -642,7 +642,7 @@
       "onError": "continueRegularOutput"
     },
     {
-      "id": "15b11f90-824f-4a7c-b838-b9778d8e8d02",
+      "id": "e2d54c1c-d1ba-4804-8b99-a51fb58e9622",
       "name": "Registrar o uso (recusa)",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
@@ -667,7 +667,7 @@
       "alwaysOutputData": true
     },
     {
-      "id": "6ea0ff12-d4f8-4984-bd09-b306251ee29c",
+      "id": "7fb0152f-1c5d-40cf-95f4-8a043f57d79f",
       "name": "Parar (recusa)",
       "type": "n8n-nodes-base.stopAndError",
       "typeVersion": 1,
@@ -680,7 +680,7 @@
       }
     },
     {
-      "id": "9800ac6f-58ca-491b-ad9b-031b5793b9d2",
+      "id": "3eb21361-547d-438d-b726-1a71b60cf4bf",
       "name": "Perguntar à OpenAI",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -699,7 +699,6 @@
         "options": {
           "response": {
             "response": {
-              "neverError": true,
               "fullResponse": true
             }
           },
@@ -713,10 +712,13 @@
         }
       },
       "onError": "continueRegularOutput",
-      "executeOnce": true
+      "executeOnce": true,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
     },
     {
-      "id": "1dc4e3d2-31e3-4f16-9bb6-3199f671659b",
+      "id": "f0056f80-f2cb-4963-ab75-7f4e10ab8989",
       "name": "Ver a resposta da OpenAI",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -725,11 +727,11 @@
         0
       ],
       "parameters": {
-        "jsCode": "// A resposta da OpenAI (a reserva, ou quem responde enquanto o Claude não está ligado para esta clínica): ok ou falha.\nconst r = $input.first().json || {};\nconst st = Number(r.statusCode || 0); const b = r.body || {};\nconst ch = ((b.choices || [])[0] || {}).message;\nconst u = b.usage || {}; const d = u.prompt_tokens_details || {};\nconst lidos = Number(d.cached_tokens) || 0, gravados = Number(d.cache_write_tokens) || 0;\nconst uso = { entrada: Math.max((Number(u.prompt_tokens) || 0) - lidos - gravados, 0), saida: Number(u.completion_tokens) || 0, cache_leitura: lidos, cache_escrita: gravados };\nconst modelo = String(b.model || 'gpt-5.6-luna');\nif (st !== 200 || !ch || ch.refusal) return [{ json: { situacao: 'erro', modelo, uso, tipo: 'openai ' + (st || 'sem resposta') } }];\nconst message = { role: 'assistant', content: String(ch.content || '') };\nif (Array.isArray(ch.tool_calls) && ch.tool_calls.length) message.tool_calls = ch.tool_calls;\nreturn [{ json: { situacao: 'ok', provedor: 'openai', modelo, uso, message, usage: u } }];\n"
+        "jsCode": "// A resposta da OpenAI (a reserva, ou quem responde enquanto o Claude não está ligado para esta clínica): ok ou falha.\nconst r = $input.first().json || {};\nconst st = Number(r.statusCode || 0); const b = r.body || {};\nconst ch = ((b.choices || [])[0] || {}).message;\nconst u = b.usage || {}; const d = u.prompt_tokens_details || {};\nconst lidos = Number(d.cached_tokens) || 0, gravados = Number(d.cache_write_tokens) || 0;\nconst uso = { entrada: Math.max((Number(u.prompt_tokens) || 0) - lidos - gravados, 0), saida: Number(u.completion_tokens) || 0, cache_leitura: lidos, cache_escrita: gravados };\nconst modelo = String(b.model || 'gpt-5.6-luna');\n// A falha (depois das 3 tentativas do nó, como o modelo da OpenAI do agente antigo) chega como { error }: o tipo leva só o\n// código HTTP, se houver.\nconst cod = r.error ? ((JSON.stringify(r.error).match(/\\b([45]\\d\\d)\\b/) || [])[1] || '') : '';\nif (st !== 200 || !ch || ch.refusal) return [{ json: { situacao: 'erro', modelo, uso, tipo: 'openai ' + (st || cod || 'sem resposta') } }];\nconst message = { role: 'assistant', content: String(ch.content || '') };\nif (Array.isArray(ch.tool_calls) && ch.tool_calls.length) message.tool_calls = ch.tool_calls;\nreturn [{ json: { situacao: 'ok', provedor: 'openai', modelo, uso, message, usage: u } }];\n"
       }
     },
     {
-      "id": "a21f6956-536c-48a2-9129-12d2661a8ae0",
+      "id": "1cb291d2-8a7e-4998-b5b7-ef149b4871e4",
       "name": "Registrar o uso (OpenAI)",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
@@ -754,7 +756,7 @@
       "alwaysOutputData": true
     },
     {
-      "id": "5a51a62b-2ad4-4b2f-8089-eb51acdc95bd",
+      "id": "26d4aeb2-bfdb-49c4-a5a6-87590aab0bce",
       "name": "A OpenAI respondeu?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -772,7 +774,7 @@
           },
           "conditions": [
             {
-              "id": "44390d54-1bb3-4d71-bfb3-976fa851201f",
+              "id": "c2fae687-2f36-4aec-ab86-c905c54acf56",
               "leftValue": "={{ $('Ver a resposta da OpenAI').first().json.situacao === 'ok' }}",
               "rightValue": "",
               "operator": {
@@ -789,7 +791,7 @@
       }
     },
     {
-      "id": "9bb36d73-d508-4680-b2c6-b2a70c88541c",
+      "id": "e9021ef3-1e63-43e2-aec7-1fcda6530291",
       "name": "Avisar hoje? (OpenAI)",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
@@ -812,7 +814,7 @@
       "alwaysOutputData": true
     },
     {
-      "id": "418109c9-0a95-4b83-8bee-921fde79b9f0",
+      "id": "ea2fecd4-335e-4c5a-a640-99e12174f6d8",
       "name": "Avisar a falha da OpenAI?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -830,7 +832,7 @@
           },
           "conditions": [
             {
-              "id": "afa4a412-4e35-4994-a09d-12d29a1ef379",
+              "id": "264cfc3d-b7d2-4d83-a282-2d255d07d36c",
               "leftValue": "={{ $json.avisar === true }}",
               "rightValue": "",
               "operator": {
@@ -847,7 +849,7 @@
       }
     },
     {
-      "id": "e1a7fb15-c000-442b-b52c-ce456657560e",
+      "id": "8f978412-d6bb-45cf-aa89-ee6c5a4619ea",
       "name": "Notificar (falha da OpenAI)",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -886,7 +888,7 @@
       "onError": "continueRegularOutput"
     },
     {
-      "id": "d282e2b9-fac2-42fe-8b76-2fa9af5b16e1",
+      "id": "28ba597d-2333-4752-91e1-9fabe5d8b084",
       "name": "Parar (sem IA)",
       "type": "n8n-nodes-base.stopAndError",
       "typeVersion": 1,
@@ -899,7 +901,7 @@
       }
     },
     {
-      "id": "f773a7a0-fab2-49d7-a021-00faa5474000",
+      "id": "8adda0af-5129-400c-8ef4-2a2ad6083dce",
       "name": "Devolver a resposta",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
