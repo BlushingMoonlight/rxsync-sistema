@@ -8469,15 +8469,19 @@ pergunta repetida; a retomada sai do 10**
   - **no go-live**, o 23 confere o número que a Evolution diz estar conectado (o nó novo "Conferir o número", com a
     `rx_golive_numero_reservado`): reservado, a clínica não vai ao ar (tenta de novo de 5 em 5 minutos) e fica um aviso
     em Alertas da Central, um por dia por clínica, sem o número;
-  - **a última barreira:** o gatilho `cadastro_numero_reservado` recusa gravar um número reservado como o WhatsApp da
-    clínica e ligar (`ativo` SIM) uma clínica com ele, por qualquer caminho. Só olha quando o número ou o `ativo`
-    mudam: o cadastro que já tinha o número continua podendo ser desligado e atualizado no resto;
+  - **a última barreira:** o gatilho `cadastro_numero_reservado`, por qualquer caminho, não grava um número reservado
+    como o WhatsApp da clínica (fica o de antes, sem erro: o "Sobre a clínica" copia o telefone de quem criou a conta,
+    que pode ser o do Jean, e o onboarding antigo do 22 grava o número digitado; nenhum dos dois pode cair por isso) e
+    recusa ligar (`ativo` SIM) uma clínica que já tenha um. Só olha quando o número ou o `ativo` mudam: o cadastro que
+    já tinha o número continua podendo ser desligado e atualizado no resto;
   - a CLI-916 fica desconectada e não volta a conectar com o número do Jean; o teste de ponta a ponta usa dois números
     próprios do teste.
 - **Por quê:** a regra protege alguém (o Jean e a Maria), então é trava técnica, não frase de instrução. A lista no
   banco mantém os números fora do repositório; o go-live confere o número de verdade (o conectado), não o escolhido.
 - **Descartado:** os números no código ou num segredo do GitHub (ficariam no repositório ou na cópia do n8n); recusar
-  no go-live com erro (o 23 pararia no meio do ciclo e as outras clínicas não iriam ao ar); conferir no workflow 10 a
+  no go-live com erro (o 23 pararia no meio do ciclo e as outras clínicas não iriam ao ar); o gatilho dar erro ao
+  gravar o número (derrubaria o "Sobre a clínica" e o onboarding antigo, achado do revisor; e a execução do 22 com erro
+  guardaria o número); só o "Sobre a clínica" deixar de copiar o telefone (o PR do CP-5 redefine a mesma função); conferir no workflow 10 a
   cada mensagem (o 10 não sabe o número conectado, e a clínica nem chega a ligar).
 - **Questões abertas:** nenhuma. O ponto que fica (anotado no mapa): a clínica já no ar que reconecta outro aparelho
   pelo "Reconectar ou trocar o número" não passa de novo pelo go-live; o 23 não lê o número conectado nesse caminho.

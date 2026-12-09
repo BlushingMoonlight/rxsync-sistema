@@ -19,9 +19,10 @@ SET LOCAL statement_timeout = '60s';
 --   (tenta de novo no próximo ciclo, de 5 em 5 minutos) e fica um aviso em Alertas da Central, um por dia por clínica,
 --   sem o número no texto.
 --   O gatilho cadastro_numero_reservado (novo, BEFORE INSERT OR UPDATE OF numero_whatsapp, ativo): a última barreira,
---   para qualquer outro caminho (o terminal, outro workflow). Recusa gravar um número reservado no WhatsApp da clínica, e
---   ligar (ativo SIM) uma clínica com um número reservado. Só olha quando o número ou o "ativo" mudam: um cadastro antigo
---   que já tenha um número reservado continua podendo ser atualizado no resto (e pode ser desligado).
+--   para qualquer outro caminho (o terminal, outro workflow). O número reservado não é gravado como o WhatsApp da clínica
+--   (fica o de antes, sem erro: o "Sobre a clínica" copia o telefone de quem criou a conta, que pode ser o do Jean, e não
+--   pode cair por isso), e ligar (ativo SIM) uma clínica que já tenha um número reservado dá erro. Só olha quando o número
+--   ou o "ativo" mudam: um cadastro antigo com um número reservado continua podendo ser atualizado no resto e desligado.
 -- Quem usa: o workflow 23 ("Ler cadastros (link)" e "Conferir o número").
 -- Pode rodar de novo: sim (CREATE OR REPLACE e DROP TRIGGER IF EXISTS; nenhuma linha é criada aqui).
 -- =====================================================================================================================
@@ -109,9 +110,12 @@ COMMENT ON FUNCTION rx_golive_numero_reservado(text, text) IS 'O go-live do work
 -- 4) A última barreira: nenhum caminho grava um número reservado como o WhatsApp da clínica, nem liga uma clínica com ele.
 CREATE OR REPLACE FUNCTION rx_cadastro_numero_reservado() RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN
+  -- O número reservado não é gravado: fica o de antes (vazio, na clínica nova). Sem erro, para não derrubar quem grava o
+  -- cadastro junto com outras coisas (o "Sobre a clínica" copia o telefone de quem criou a conta; o onboarding antigo do
+  -- 22; o 20). O número que atende é conferido de novo no "Conectar o WhatsApp" e no go-live.
   IF (TG_OP = 'INSERT' OR NEW.numero_whatsapp IS DISTINCT FROM OLD.numero_whatsapp)
      AND rx_numero_reservado(NEW.numero_whatsapp) THEN
-    RAISE EXCEPTION 'O número do Jean ou o da Maria não pode ser o WhatsApp de uma clínica (DEC-314).' USING ERRCODE = 'check_violation';
+    NEW.numero_whatsapp := CASE WHEN TG_OP = 'INSERT' THEN '' ELSE OLD.numero_whatsapp END;
   END IF;
   IF TG_OP = 'UPDATE' AND upper(btrim(COALESCE(NEW.ativo, ''))) = 'SIM'
      AND upper(btrim(COALESCE(OLD.ativo, ''))) IS DISTINCT FROM 'SIM' AND rx_numero_reservado(NEW.numero_whatsapp) THEN
@@ -119,7 +123,7 @@ BEGIN
   END IF;
   RETURN NEW;
 END $$;
-COMMENT ON FUNCTION rx_cadastro_numero_reservado() IS 'Gatilho do cadastro (sql/161, DEC-314): recusa gravar um número reservado (o do Jean ou o da Maria) como o WhatsApp da clínica e ligar uma clínica com ele. Só olha quando o número ou o ativo mudam.';
+COMMENT ON FUNCTION rx_cadastro_numero_reservado() IS 'Gatilho do cadastro (sql/161, DEC-314): não grava um número reservado (o do Jean ou o da Maria) como o WhatsApp da clínica (fica o de antes, sem erro) e recusa ligar uma clínica com ele. Só olha quando o número ou o ativo mudam.';
 DROP TRIGGER IF EXISTS cadastro_numero_reservado ON cadastro;
 CREATE TRIGGER cadastro_numero_reservado BEFORE INSERT OR UPDATE OF numero_whatsapp, ativo ON cadastro
   FOR EACH ROW EXECUTE FUNCTION rx_cadastro_numero_reservado();

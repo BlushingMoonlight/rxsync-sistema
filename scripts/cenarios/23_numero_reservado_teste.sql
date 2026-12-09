@@ -3,7 +3,7 @@
 -- fim; só números e clínicas inventados.
 -- Confere: rx_numero_reservado (com e sem o 55, com e sem o 9, a lista separada por vírgula, com máscara; sem a linha, nada é
 -- reservado); rx_golive_numero_reservado (true e um aviso só por dia, sem o número no texto; número comum, false e sem
--- aviso); o gatilho (recusa gravar o número reservado e ligar uma clínica com ele; o cadastro antigo com o número segue
+-- aviso); o gatilho (não grava o número reservado, sem erro, e recusa ligar uma clínica com ele; o cadastro antigo com o número segue
 -- podendo ser atualizado no resto e desligado).
 -- Uso: psql -v ON_ERROR_STOP=1 -d <banco de teste> -f scripts/cenarios/23_numero_reservado_teste.sql
 BEGIN;
@@ -36,9 +36,15 @@ SELECT pg_temp.ok((SELECT bool_and(texto NOT LIKE '%1111%' AND texto NOT LIKE '%
 SELECT pg_temp.ok(NOT rx_golive_numero_reservado('nr-pre', '5548955556666'), 'go-live com o número da clínica: false');
 SELECT pg_temp.ok((SELECT count(*) FROM central_avisos WHERE cliente_id = 'nr-pre') = 1, 'sem aviso novo para o número comum');
 
-SELECT pg_temp.ok(pg_temp.recusa($q$UPDATE cadastro SET numero_whatsapp = '5548911112222' WHERE cliente_id = 'nr-pre'$q$), 'o gatilho recusa gravar o número reservado');
-SELECT pg_temp.ok(pg_temp.recusa($q$SELECT rx_tabela_atualizar('cadastro', 'cliente_id', '{"cliente_id":"nr-pre","numero_whatsapp":"48911112222","ativo":"SIM"}'::jsonb)$q$), 'nem pelo rx_tabela_atualizar do go-live');
-SELECT pg_temp.ok(pg_temp.recusa($q$INSERT INTO cadastro (cliente_id, ativo, numero_whatsapp) VALUES ('nr-nova', 'NAO', '554833334444')$q$), 'nem numa clínica nova');
+UPDATE cadastro SET numero_whatsapp = '5548911112222', nome_exibicao = 'Clínica Pré 2' WHERE cliente_id = 'nr-pre';
+SELECT pg_temp.ok((SELECT numero_whatsapp = '5548955556666' AND nome_exibicao = 'Clínica Pré 2' FROM cadastro WHERE cliente_id = 'nr-pre'), 'o número reservado não é gravado (fica o de antes), sem erro e com o resto gravado');
+SELECT rx_tabela_atualizar('cadastro', 'cliente_id', '{"cliente_id":"nr-pre","numero_whatsapp":"48911112222","servicos":"Dermatologia"}'::jsonb);
+SELECT pg_temp.ok((SELECT numero_whatsapp = '5548955556666' AND servicos = 'Dermatologia' FROM cadastro WHERE cliente_id = 'nr-pre'), 'nem pelo rx_tabela_atualizar (o "Sobre a clínica" e o 22 não caem)');
+SELECT pg_temp.ok(pg_temp.recusa($q$SELECT rx_tabela_atualizar('cadastro', 'cliente_id', '{"cliente_id":"nr-pre","numero_whatsapp":"48911112222","ativo":"SIM"}'::jsonb)$q$) IS FALSE, 'ligar junto com o número reservado não dá erro');
+SELECT pg_temp.ok((SELECT numero_whatsapp = '5548955556666' AND ativo = 'SIM' FROM cadastro WHERE cliente_id = 'nr-pre'), 'ligar junto com o número reservado liga com o número de antes');
+UPDATE cadastro SET ativo = 'NAO' WHERE cliente_id = 'nr-pre';
+INSERT INTO cadastro (cliente_id, ativo, numero_whatsapp) VALUES ('nr-nova', 'NAO', '554833334444');
+SELECT pg_temp.ok((SELECT numero_whatsapp FROM cadastro WHERE cliente_id = 'nr-nova') = '', 'na clínica nova, o número reservado fica vazio');
 UPDATE cadastro SET numero_whatsapp = '5548977778888', ativo = 'SIM', status = 'Ativo' WHERE cliente_id = 'nr-pre';
 SELECT pg_temp.ok((SELECT ativo FROM cadastro WHERE cliente_id = 'nr-pre') = 'SIM', 'o número comum vai ao ar');
 

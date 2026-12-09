@@ -650,8 +650,9 @@ Cada ponto leva o rótulo dele: [anotação], [risco aceito, DEC-NNN] ou [pendê
 - Nova: a `rx_golive_numero_reservado` (volátil), que o 23 chama no go-live ("Conferir o número") com o número
   conectado: reservado, devolve true e grava um aviso em `central_avisos` (tipo `numero_reservado`), um por dia por
   clínica, sem o número.
-- Novo: o gatilho `cadastro_numero_reservado` (BEFORE INSERT OR UPDATE OF `numero_whatsapp`, `ativo`) recusa gravar um
-  número reservado como o WhatsApp da clínica e ligar uma clínica com ele; só olha quando o número ou o `ativo` mudam.
+- Novo: o gatilho `cadastro_numero_reservado` (BEFORE INSERT OR UPDATE OF `numero_whatsapp`, `ativo`) não grava um
+  número reservado como o WhatsApp da clínica (fica o de antes, sem erro) e recusa ligar uma clínica que já tenha um;
+  só olha quando o número ou o `ativo` mudam.
 
 ### O número que vai atender, escolhido no conectar (sql/157, DEC-310)
 
