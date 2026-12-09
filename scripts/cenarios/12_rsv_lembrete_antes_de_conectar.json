@@ -1,0 +1,29 @@
+{
+ "_sobre": "Workflow 12, conferência antes do lembrete (DEC-313, B3): consulta marcada na RXSync antes de conectar o Reservio, sem a reserva de lá. Antes, o 12 respondia \"pode enviar\" (antes_da_conexao) e o lembrete saía sem conferir. Agora ela é tratada como a marcada depois: o lembrete espera, sem chamar o Reservio, e, com o lembrete para se perder, a clínica vê a tarefa \"conferir\". (antes: psql -f scripts/cenarios/12_reservio_dados.sql -c \"UPDATE agendamentos SET externo_id = NULL, externo_plataforma = NULL, criado_em = now() - interval '3 days' WHERE id = 9901\")",
+ "inicio": "Quando chamado pelo 24",
+ "itens": [
+  {
+   "acao": "conferir",
+   "cliente_id": "rsv-cli",
+   "id": "9901",
+   "origem": "lembrete",
+   "perto": true
+  }
+ ],
+ "ate": "Resposta ao 24",
+ "http": {},
+ "_depois_sql": "SELECT status, (SELECT count(*) FROM integracao_pendencias WHERE agendamento_id = 9901 AND tipo = 'conferir') AS tarefas FROM agendamentos WHERE id = 9901",
+ "_espera": [
+  "\"enviar\":false",
+  "\"motivo\":\"sem_reserva\"",
+  "\"tarefas\":\"1\""
+ ],
+ "_ambiente": {
+  "SIMULAR_AGORA": "@DIA+0@T12:00:00-03:00"
+ },
+ "_nao_espera": [
+  "api.reservio.com",
+  "antes_da_conexao",
+  "\"enviar\":true"
+ ]
+}

@@ -12,4 +12,4 @@ que aconteceu, a causa, o conserto e como saber que não volta. Um arquivo por i
 
 | Data | Incidente | Clínica | DEC | Situação |
 |---|---|---|---|---|
-| 07/12/2026 | [A agenda do Reservio parada: lembretes de consultas que já não existiam](2026-12-07-reservio-agenda-parada.md) | CLI-904 | [DEC-311](../decisoes.md#dec-311), [DEC-312](../decisoes.md#dec-312) | o que sai consertado (`sql/158`, workflows 11 e 12); o que entra continuou e foi consertado em 08/12 (`sql/159`, workflow 12); fecha com a contagem "Reservio hoje / RXSync hoje" da CLI-904 igual na Central |
+| 07/12/2026 | [A agenda do Reservio parada: lembretes de consultas que já não existiam](2026-12-07-reservio-agenda-parada.md) | CLI-904 | [DEC-311](../decisoes.md#dec-311), [DEC-312](../decisoes.md#dec-312), [DEC-313](../decisoes.md#dec-313) | o que sai consertado (`sql/158`, workflows 11 e 12); o que entra continuou e foi consertado em 08/12 (`sql/159`, workflow 12); a revisão independente de 08/12 consertada (`sql/160`, workflows 11 e 12); fecha com o critério de religar do registro (a contagem igual duas vezes, o número da clínica, os próximos 2 dias pelo banco e o teste com a clínica) |

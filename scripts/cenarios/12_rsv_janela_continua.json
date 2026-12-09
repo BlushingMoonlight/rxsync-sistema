@@ -1,5 +1,5 @@
 {
- "_sobre": "Workflow 12, rodada (DEC-312): a lista de horários tem mais páginas do que uma rodada lê (10). O link da próxima página fica gravado e a rodada seguinte continua dali; a contagem só sai quando a leitura chega a hoje (antes: psql -f scripts/cenarios/12_reservio_dados.sql -c \"UPDATE integracoes_agenda SET janela_contagem = NULL WHERE cliente_id = 'rsv-cli'\")",
+ "_sobre": "Workflow 12, rodada (DEC-312): a lista de horários tem mais páginas do que uma rodada lê (20 desde a DEC-313; eram 10). O link da próxima página fica gravado e a rodada seguinte continua dali; a contagem só sai quando a leitura chega a hoje (antes: psql -f scripts/cenarios/12_reservio_dados.sql -c \"UPDATE integracoes_agenda SET janela_contagem = NULL WHERE cliente_id = 'rsv-cli'\")",
  "inicio": "A cada 2 minutos",
  "itens": [
   {}
@@ -436,11 +436,317 @@
      "next": "https://api.reservio.com/v2/businesses/b1/events?sort=-start&page=12"
     }
    }
+  },
+  "GET /v2/businesses/b1/events?sort=-start&page=12": {
+   "statusCode": 200,
+   "body": {
+    "data": [
+     {
+      "type": "event",
+      "id": "ev-longe",
+      "attributes": {
+       "start": "@DIA+90@T09:00:00-03:00",
+       "end": "@DIA+90@T09:40:00-03:00",
+       "eventType": "appointment"
+      },
+      "relationships": {
+       "resource": {
+        "data": {
+         "type": "resource",
+         "id": "r1"
+        }
+       },
+       "service": {
+        "data": {
+         "type": "service",
+         "id": "s40"
+        }
+       }
+      }
+     }
+    ],
+    "included": [],
+    "links": {
+     "next": "https://api.reservio.com/v2/businesses/b1/events?sort=-start&page=13"
+    }
+   }
+  },
+  "GET /v2/businesses/b1/events?sort=-start&page=13": {
+   "statusCode": 200,
+   "body": {
+    "data": [
+     {
+      "type": "event",
+      "id": "ev-longe",
+      "attributes": {
+       "start": "@DIA+90@T09:00:00-03:00",
+       "end": "@DIA+90@T09:40:00-03:00",
+       "eventType": "appointment"
+      },
+      "relationships": {
+       "resource": {
+        "data": {
+         "type": "resource",
+         "id": "r1"
+        }
+       },
+       "service": {
+        "data": {
+         "type": "service",
+         "id": "s40"
+        }
+       }
+      }
+     }
+    ],
+    "included": [],
+    "links": {
+     "next": "https://api.reservio.com/v2/businesses/b1/events?sort=-start&page=14"
+    }
+   }
+  },
+  "GET /v2/businesses/b1/events?sort=-start&page=14": {
+   "statusCode": 200,
+   "body": {
+    "data": [
+     {
+      "type": "event",
+      "id": "ev-longe",
+      "attributes": {
+       "start": "@DIA+90@T09:00:00-03:00",
+       "end": "@DIA+90@T09:40:00-03:00",
+       "eventType": "appointment"
+      },
+      "relationships": {
+       "resource": {
+        "data": {
+         "type": "resource",
+         "id": "r1"
+        }
+       },
+       "service": {
+        "data": {
+         "type": "service",
+         "id": "s40"
+        }
+       }
+      }
+     }
+    ],
+    "included": [],
+    "links": {
+     "next": "https://api.reservio.com/v2/businesses/b1/events?sort=-start&page=15"
+    }
+   }
+  },
+  "GET /v2/businesses/b1/events?sort=-start&page=15": {
+   "statusCode": 200,
+   "body": {
+    "data": [
+     {
+      "type": "event",
+      "id": "ev-longe",
+      "attributes": {
+       "start": "@DIA+90@T09:00:00-03:00",
+       "end": "@DIA+90@T09:40:00-03:00",
+       "eventType": "appointment"
+      },
+      "relationships": {
+       "resource": {
+        "data": {
+         "type": "resource",
+         "id": "r1"
+        }
+       },
+       "service": {
+        "data": {
+         "type": "service",
+         "id": "s40"
+        }
+       }
+      }
+     }
+    ],
+    "included": [],
+    "links": {
+     "next": "https://api.reservio.com/v2/businesses/b1/events?sort=-start&page=16"
+    }
+   }
+  },
+  "GET /v2/businesses/b1/events?sort=-start&page=16": {
+   "statusCode": 200,
+   "body": {
+    "data": [
+     {
+      "type": "event",
+      "id": "ev-longe",
+      "attributes": {
+       "start": "@DIA+90@T09:00:00-03:00",
+       "end": "@DIA+90@T09:40:00-03:00",
+       "eventType": "appointment"
+      },
+      "relationships": {
+       "resource": {
+        "data": {
+         "type": "resource",
+         "id": "r1"
+        }
+       },
+       "service": {
+        "data": {
+         "type": "service",
+         "id": "s40"
+        }
+       }
+      }
+     }
+    ],
+    "included": [],
+    "links": {
+     "next": "https://api.reservio.com/v2/businesses/b1/events?sort=-start&page=17"
+    }
+   }
+  },
+  "GET /v2/businesses/b1/events?sort=-start&page=17": {
+   "statusCode": 200,
+   "body": {
+    "data": [
+     {
+      "type": "event",
+      "id": "ev-longe",
+      "attributes": {
+       "start": "@DIA+90@T09:00:00-03:00",
+       "end": "@DIA+90@T09:40:00-03:00",
+       "eventType": "appointment"
+      },
+      "relationships": {
+       "resource": {
+        "data": {
+         "type": "resource",
+         "id": "r1"
+        }
+       },
+       "service": {
+        "data": {
+         "type": "service",
+         "id": "s40"
+        }
+       }
+      }
+     }
+    ],
+    "included": [],
+    "links": {
+     "next": "https://api.reservio.com/v2/businesses/b1/events?sort=-start&page=18"
+    }
+   }
+  },
+  "GET /v2/businesses/b1/events?sort=-start&page=18": {
+   "statusCode": 200,
+   "body": {
+    "data": [
+     {
+      "type": "event",
+      "id": "ev-longe",
+      "attributes": {
+       "start": "@DIA+90@T09:00:00-03:00",
+       "end": "@DIA+90@T09:40:00-03:00",
+       "eventType": "appointment"
+      },
+      "relationships": {
+       "resource": {
+        "data": {
+         "type": "resource",
+         "id": "r1"
+        }
+       },
+       "service": {
+        "data": {
+         "type": "service",
+         "id": "s40"
+        }
+       }
+      }
+     }
+    ],
+    "included": [],
+    "links": {
+     "next": "https://api.reservio.com/v2/businesses/b1/events?sort=-start&page=19"
+    }
+   }
+  },
+  "GET /v2/businesses/b1/events?sort=-start&page=19": {
+   "statusCode": 200,
+   "body": {
+    "data": [
+     {
+      "type": "event",
+      "id": "ev-longe",
+      "attributes": {
+       "start": "@DIA+90@T09:00:00-03:00",
+       "end": "@DIA+90@T09:40:00-03:00",
+       "eventType": "appointment"
+      },
+      "relationships": {
+       "resource": {
+        "data": {
+         "type": "resource",
+         "id": "r1"
+        }
+       },
+       "service": {
+        "data": {
+         "type": "service",
+         "id": "s40"
+        }
+       }
+      }
+     }
+    ],
+    "included": [],
+    "links": {
+     "next": "https://api.reservio.com/v2/businesses/b1/events?sort=-start&page=20"
+    }
+   }
+  },
+  "GET /v2/businesses/b1/events?sort=-start&page=20": {
+   "statusCode": 200,
+   "body": {
+    "data": [
+     {
+      "type": "event",
+      "id": "ev-longe",
+      "attributes": {
+       "start": "@DIA+90@T09:00:00-03:00",
+       "end": "@DIA+90@T09:40:00-03:00",
+       "eventType": "appointment"
+      },
+      "relationships": {
+       "resource": {
+        "data": {
+         "type": "resource",
+         "id": "r1"
+        }
+       },
+       "service": {
+        "data": {
+         "type": "service",
+         "id": "s40"
+        }
+       }
+      }
+     }
+    ],
+    "included": [],
+    "links": {
+     "next": "https://api.reservio.com/v2/businesses/b1/events?sort=-start&page=21"
+    }
+   }
   }
  },
  "_depois_sql": "SELECT (SELECT json_agg(json_build_object('eid', externo_id, 'st', status, 'hora', to_char(inicio AT TIME ZONE 'America/Sao_Paulo', 'DD HH24:MI'), 'aviso', externo_aviso) ORDER BY externo_id) FROM agendamentos WHERE cliente_id = 'rsv-cli' AND externo_id IS NOT NULL) AS consultas, (SELECT json_build_object('link', leitura_link, 'completa', leitura_completa, 'cont', janela_contagem, 'jlink', janela_link, 'aviso', janela_aviso_em IS NOT NULL, 'ign', janela_ignorar ? 'ev-hoje', 'jem', to_char(janela_em AT TIME ZONE 'America/Sao_Paulo', 'DD HH24:MI')) FROM integracoes_agenda WHERE cliente_id = 'rsv-cli') AS integ, (SELECT json_agg(json_build_object('tipo', tipo, 'resolvida', resolvido_em IS NOT NULL, 'por', resolvido_por)) FROM integracao_pendencias WHERE cliente_id = 'rsv-cli') AS pend, (SELECT string_agg(tipo || '/' || origem, ',' ORDER BY id) FROM integracao_correcoes WHERE cliente_id = 'rsv-cli') AS corr",
  "_espera": [
-  "\"jlink\":\"https://api.reservio.com/v2/businesses/b1/events?sort=-start&page=11\"",
+  "\"jlink\":\"https://api.reservio.com/v2/businesses/b1/events?sort=-start&page=21\"",
   "\"cont\":null"
  ],
  "_ambiente": {

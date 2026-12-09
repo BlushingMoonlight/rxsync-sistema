@@ -15,7 +15,7 @@
             "id": "bk-old",
             "type": "booking",
             "attributes": {
-              "state": "cancelled",
+              "state": "canceled",
               "updatedAt": "@DIA+0@T14:00:00Z",
               "createdAt": "@DIA+0@T14:00:00Z",
               "note": ""

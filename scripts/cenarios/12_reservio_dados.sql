@@ -35,4 +35,6 @@ INSERT INTO agendamentos (id, cliente_id, nome_paciente, telefone_paciente, serv
    'reservio', 'bk-old', 's40', 'r1', 'Dra. Ana Lima', '@DIA+1@T12:00:00Z', '@DIA+1@T12:40:00Z'),
   (9902, 'rsv-cli', 'Bloqueio', '', 'BLOQUEIO', '@DIA+1@T13:00:00Z', '@DIA+1@T14:00:00Z', 'confirmado', 'manual', NULL, NULL, now() - interval '1 hour',
    NULL, NULL, NULL, 'r1', NULL, NULL, NULL);
+-- DEC-313 (sql/160): o horário (evento) da reserva bk-old já lido, como depois da primeira conferência.
+UPDATE agendamentos SET externo_evento_id = 'ev-bk-old' WHERE id = 9901;
 SELECT 1;

@@ -1,0 +1,132 @@
+{
+ "_sobre": "Workflow 12, rodada (DEC-313, a revisão de 08/12/2026): o mesmo horário (o mesmo código de evento) mudou de início no Reservio, e a conferência da consulta não roda nesta rodada. Antes, a leitura pela data casava pelo código sem olhar o início, e a contagem podia dizer \"igual\" com a consulta em outro horário na RXSync. Agora o casamento exige o mesmo início, a reserva é buscada e o horário é corrigido (antes: psql -f scripts/cenarios/12_reservio_dados.sql -c \"UPDATE agendamentos SET externo_conferido_em = now() WHERE id = 9901\")",
+ "inicio": "A cada 2 minutos",
+ "itens": [
+  {}
+ ],
+ "seguir": true,
+ "http": {
+  "GET /v2/businesses/b1/bookings?sort=-createdAt&include=event,client": {
+   "statusCode": 200,
+   "body": {
+    "data": [],
+    "included": [],
+    "links": {
+     "next": null
+    }
+   }
+  },
+  "GET /v2/businesses/b1/events?sort=-start": {
+   "statusCode": 200,
+   "body": {
+    "data": [
+     {
+      "type": "event",
+      "id": "ev-bk-old",
+      "attributes": {
+       "start": "@DIA+1@T10:00:00-03:00",
+       "end": "@DIA+1@T10:40:00-03:00",
+       "eventType": "appointment"
+      },
+      "relationships": {
+       "resource": {
+        "data": {
+         "type": "resource",
+         "id": "r1"
+        }
+       },
+       "service": {
+        "data": {
+         "type": "service",
+         "id": "s40"
+        }
+       }
+      }
+     }
+    ],
+    "included": [],
+    "links": {
+     "next": null
+    }
+   }
+  },
+  "GET /v2/businesses/b1/bookings?filter[booking.event.id]=ev-bk-old&include=event,client": {
+   "statusCode": 200,
+   "body": {
+    "data": [
+     {
+      "id": "bk-old",
+      "type": "booking",
+      "attributes": {
+       "state": "confirmed",
+       "createdAt": "@DIA-3@T14:00:00Z",
+       "updatedAt": null,
+       "note": ""
+      },
+      "relationships": {
+       "event": {
+        "data": {
+         "type": "event",
+         "id": "ev-bk-old"
+        }
+       },
+       "client": {
+        "data": {
+         "type": "client",
+         "id": "cl-old"
+        }
+       }
+      }
+     }
+    ],
+    "included": [
+     {
+      "type": "event",
+      "id": "ev-bk-old",
+      "attributes": {
+       "start": "@DIA+1@T10:00:00-03:00",
+       "end": "@DIA+1@T10:40:00-03:00",
+       "eventType": "appointment"
+      },
+      "relationships": {
+       "resource": {
+        "data": {
+         "type": "resource",
+         "id": "r1"
+        }
+       },
+       "service": {
+        "data": {
+         "type": "service",
+         "id": "s40"
+        }
+       }
+      }
+     },
+     {
+      "type": "client",
+      "id": "cl-old",
+      "attributes": {
+       "name": "Paciente Teste",
+       "phone": "+55 48 98888-7777"
+      }
+     }
+    ],
+    "links": {
+     "next": null
+    }
+   }
+  }
+ },
+ "_depois_sql": "SELECT (SELECT json_agg(json_build_object('id', id, 'eid', externo_id, 'st', status, 'hora', to_char(inicio AT TIME ZONE 'America/Sao_Paulo', 'DD HH24:MI'), 'aviso', externo_aviso, 'evt', externo_evento_id) ORDER BY id) FROM agendamentos WHERE cliente_id = 'rsv-cli' AND COALESCE(servico, '') <> 'BLOQUEIO') AS consultas, (SELECT json_build_object('status', status, 'erro', ultimo_erro, 'cont', janela_contagem, 'jlink', janela_link, 'jparc', janela_parcial IS NOT NULL, 'jfalhas', janela_falhas, 'jem', to_char(janela_em AT TIME ZONE 'America/Sao_Paulo', 'DD HH24:MI'), 'rodada', rodada_em) FROM integracoes_agenda WHERE cliente_id = 'rsv-cli') AS integ, (SELECT json_agg(json_build_object('tipo', tipo, 'ag', agendamento_id, 'resolvida', resolvido_em IS NOT NULL, 'por', resolvido_por) ORDER BY id) FROM integracao_pendencias WHERE cliente_id = 'rsv-cli') AS pend",
+ "_espera": [
+  "\"id\":9901,\"eid\":\"bk-old\",\"st\":\"confirmado\",\"hora\":\"05 10:00\""
+ ],
+ "_nao_espera": [
+  "\"hora\":\"05 09:00\""
+ ],
+ "_ambiente": {
+  "SIMULAR_AGORA": "@DIA+0@T12:00:00-03:00"
+ },
+ "mostrar_corpo_http": true
+}

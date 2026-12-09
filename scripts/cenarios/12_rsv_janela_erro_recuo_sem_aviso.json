@@ -1,5 +1,5 @@
 {
- "_sobre": "Workflow 12, rodada (DEC-312): a leitura pela data já tinha dado erro (o aviso já saiu) e o Reservio não responde de novo. A próxima tentativa fica para 1 hora depois (janela_em 50 minutos à frente, mais os 10 da espera) e a Central não é avisada outra vez (antes: psql -f scripts/cenarios/12_reservio_dados.sql -c \"UPDATE integracoes_agenda SET janela_contagem = '{\"erro\": \"antes\"}', janela_aviso_em = now() - interval '2 days' WHERE cliente_id = 'rsv-cli'\")",
+ "_sobre": "Workflow 12, rodada (DEC-312, DEC-313): a leitura pela data já tinha dado erro (o aviso já saiu) e o Reservio não responde de novo (falha passageira). Desde a DEC-313, ela não espera 1 hora: tenta de novo em uns 4 minutos (janela_em 6 minutos para trás), conta a falha seguida e a Central não é avisada outra vez (antes: psql -f scripts/cenarios/12_reservio_dados.sql -c \"UPDATE integracoes_agenda SET janela_contagem = '{\"erro\": \"antes\"}', janela_aviso_em = now() - interval '2 days' WHERE cliente_id = 'rsv-cli'\")",
  "inicio": "A cada 2 minutos",
  "itens": [
   {}
@@ -66,9 +66,8 @@
  },
  "_depois_sql": "SELECT (SELECT json_agg(json_build_object('eid', externo_id, 'st', status, 'hora', to_char(inicio AT TIME ZONE 'America/Sao_Paulo', 'DD HH24:MI'), 'aviso', externo_aviso) ORDER BY externo_id) FROM agendamentos WHERE cliente_id = 'rsv-cli' AND externo_id IS NOT NULL) AS consultas, (SELECT json_build_object('link', leitura_link, 'completa', leitura_completa, 'cont', janela_contagem, 'jlink', janela_link, 'aviso', janela_aviso_em IS NOT NULL, 'ign', janela_ignorar ? 'ev-hoje', 'jem', to_char(janela_em AT TIME ZONE 'America/Sao_Paulo', 'DD HH24:MI')) FROM integracoes_agenda WHERE cliente_id = 'rsv-cli') AS integ, (SELECT json_agg(json_build_object('tipo', tipo, 'resolvida', resolvido_em IS NOT NULL, 'por', resolvido_por)) FROM integracao_pendencias WHERE cliente_id = 'rsv-cli') AS pend, (SELECT string_agg(tipo || '/' || origem, ',' ORDER BY id) FROM integracao_correcoes WHERE cliente_id = 'rsv-cli') AS corr",
  "_espera": [
-  "\"jem\":\"",
-  " 12:50\"",
-  "\"erro\":\"HTTP 599"
+  "\"jem\":\"04 11:54\"",
+  "\"cont\":{\"erro\":\"antes\"}"
  ],
  "_ambiente": {
   "SIMULAR_AGORA": "@DIA+0@T12:00:00-03:00"

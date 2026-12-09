@@ -21,7 +21,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-317**; a DEC-313 é do PR do Reservio (#417); a DEC-288 é do PR que tira o Chatwoot do site; as DEC-295 a DEC-310 são dos PRs da pilha aberta em 08/12/2026),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-317**; a DEC-288 é do PR que tira o Chatwoot do site; as DEC-295 a DEC-310 são dos PRs da pilha aberta em 08/12/2026, e as DEC-311 a DEC-313, dos consertos do Reservio),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -332,7 +332,8 @@ correspondente.
 | [DEC-294](#dec-294) | O aviso do chat do site fora do ar (DEC-293) com o tipo próprio `chat_fora` em Central › Avisos, pelo 02 | vigente | — |
 | [DEC-310](#dec-310) | "Conectar o WhatsApp" pergunta antes do código qual número vai atender (o do cadastro como sugestão, ou outro); o código sai para o número escolhido, que vira o WhatsApp da clínica e conta para o teste grátis; o do cadastro fica como o contato de quem criou a conta (`sql/157`) | vigente | — |
 | [DEC-311](#dec-311) | Reservio (incidente de 07/12/2026 na CLI-904): a leitura pela data de criação, a conferência reserva por reserva a cada rodada (a reserva não encontrada sai só na segunda vez), nenhum lembrete sem a conferência no Reservio (sem ela, não manda e a clínica vê a tarefa "conferir"), a pesquisa só para consulta conferida e a conferência geral de todas as clínicas no Merge (`sql/158`), com os números na Central | vigente | — |
-| [DEC-312](#dec-312) | Reservio (o incidente da CLI-904 continuou em 08/12/2026): a consulta nova entra também pela data da consulta (a lista de horários de hoje a 60 dias, e a reserva do horário que a RXSync não tem); a releitura geral não para numa reserva antiga sem horário e, no fim, o marco volta ao começo dela; a cancelada na RXSync e remarcada no Reservio volta no horário novo; a cancelada de outro lugar não impede a reserva nova; a contagem "Reservio hoje / RXSync hoje" de cada clínica, gravada e na Central (`sql/159`) | vigente | — |
+| [DEC-312](#dec-312) | Reservio (o incidente da CLI-904 continuou em 08/12/2026): a consulta nova entra também pela data da consulta (a lista de horários de hoje a 60 dias, e a reserva do horário que a RXSync não tem); a releitura geral não para numa reserva antiga sem horário e, no fim, o marco volta ao começo dela; a cancelada na RXSync e remarcada no Reservio volta no horário novo; a cancelada de outro lugar não impede a reserva nova; a contagem "Reservio hoje / RXSync hoje" de cada clínica, gravada e na Central (`sql/159`) | vigente (a volta da cancelada na RXSync: substituída pela DEC-313) | — |
+| [DEC-313](#dec-313) | Reservio (a revisão independente de 08/12/2026, "não religar ainda"): a consulta cancelada na RXSync nunca volta a confirmada pela sincronização (a reserva ativa lá abre a tarefa "Cancele no Reservio"); a leitura pela data roda sempre e a página com erro é pulada; a cancelada sem a reserva ligada não vira consulta nova; a contagem casa pelo código da reserva e conta à parte as confirmadas sem código; a consulta de antes de conectar só recebe lembrete conferida; os estados da reserva num lugar só, pela documentação, e o desconhecido vira a tarefa "conferir"; o 429 não desliga a leitura por 1 hora; uma rodada por clínica (`sql/160`) | vigente | — |
 | [DEC-314](#dec-314) | O número do Jean e o da Maria nunca viram o WhatsApp de uma clínica: a lista só no banco (`numeros_reservados` da `config_segredos`), a recusa no "Conectar o WhatsApp", o go-live parado com aviso em Alertas e o gatilho no `cadastro` (`sql/161`) | vigente | — |
 | [DEC-315](#dec-315) | O go-live que não acontece com o WhatsApp conectado deixa de ser calado: o painel só diz "A assistente está no ar" depois do go-live, diz "A assistente ainda não está no ar" e o que falta, e o 23 avisa em Alertas (`sql/162`) | vigente | — |
 | [DEC-316](#dec-316) | A mensagem de paciente que cai numa regra que cala (o `ativo` NAO, a caixa sem clínica no ar, a caixa do teste no lugar da do WhatsApp, a conversa atribuída) vira aviso em Alertas, um por clínica e por motivo por dia, e o 10 tem o teste de ponta a ponta sem celular (`sql/163`) | vigente | — |
@@ -8444,13 +8445,135 @@ pergunta repetida; a retomada sai do 10**
   chamadas dobrariam sem ganho).
 - **Questões abertas:** nenhuma. A primeira contagem da CLI-904, na Central depois do Merge, diz se a ordem da lista de
   horários e o filtro pelo horário funcionam no Reservio de verdade (o erro e o "filtro ignorado" aparecem no aviso).
-- **Situação:** vigente. O código: o `sql/159` e o workflow 12; os testes: os cenários `12_rsv_janela_*`,
-  `12_rsv_sync_cancelada_remarcada_volta`, `12_rsv_sync_cancelada_sem_horario_guardado_fica` e
+- **Situação:** vigente; **a volta da cancelada na RXSync (o item "a cancelada na RXSync volta") foi substituída pela
+  [DEC-313](#dec-313)**: a cancelada na RXSync nunca volta pela sincronização. O 429 e o teto de 100 páginas também
+  mudaram na DEC-313. O código: o `sql/159` e o workflow 12; os testes: os cenários `12_rsv_janela_*`,
+  `12_rsv_sync_cancelada_remarcada_volta` (hoje `_nao_volta`, DEC-313), `12_rsv_sync_cancelada_sem_horario_guardado_fica` e
   `12_rsv_sync_nova_com_cancelada_no_horario`, que falhavam no código de antes
   (o registro do incidente mostra a saída). Só o `rxsync-sistema` (o painel não muda).
 - **Código antigo:** —
 - **Origem:** o incidente da CLI-904, que continuou em 08/12/2026, trazido pelo orquestrador.
 - **Mapa:** [`atendimento.md`](mapa/atendimento.md) (seção 12), [`banco.md`](mapa/banco.md),
+  [`funcionalidades.md`](mapa/funcionalidades.md); o registro em [`incidentes/`](incidentes/LEIA-ME.md).
+- **Completada por:** [DEC-313](#dec-313) (a revisão independente: a cancelada na RXSync que não volta, a leitura pela
+  data que roda sempre e a contagem pelo código).
+
+### DEC-313
+**Reservio: a cancelada na RXSync nunca volta, a leitura pela data roda sempre e a contagem casa pelo código**
+- **Data:** 08/12/2026.
+- **Contexto:** depois do Merge das DEC-311 e DEC-312 (#415 e #416), um revisor independente leu os dois consertos e
+  rodou os 912 cenários; o veredito foi "não religar ainda" a CLI-904. Três defeitos, conferidos no código e provados
+  por cenários que falhavam:
+  1. **B1, o cancelamento do paciente revivia.** A lista "cancelar" (a tarefa "Cancele no Reservio") deixava de fora a
+     consulta com qualquer tarefa aberta da mesma reserva, também a "conferir" (o lembrete que não saiu). A consulta
+     cancelada pelo paciente ficava sem a marca da tarefa, a leitura pela data achava a reserva ativa no Reservio e a
+     gravação a voltava para "confirmado": o lembrete sairia para quem cancelou;
+  2. **B2, a leitura pela data travava.** Ela só rodava se a leitura pela criação desse certo; e uma página com erro, ou
+     um 429, parava a leitura pela data por 1 hora;
+  3. **B3, a contagem não provava a agenda.** "RXSync hoje" só contava consulta ligada a uma reserva (a confirmada sem
+     código, da assistente que não conseguiu lançar, da planilha ou de antes de conectar, ficava de fora), e o horário
+     do Reservio casava com a consulta só pelo início e pelo profissional (outro paciente no mesmo horário "casava").
+     E a consulta de antes de conectar recebia lembrete sem conferência nenhuma.
+  Riscos menores: a gravação e a conferência com listas diferentes de estado cancelado; a lista sem tamanho de página e
+  o teto de 100 páginas; nenhuma trava contra duas rodadas do 12 juntas.
+  Uma segunda revisão independente, do próprio conserto e antes do Merge, achou mais um caminho do B1 (a consulta
+  cancelada sem a reserva ligada, de antes de conectar ou da planilha, voltava como consulta nova confirmada, com
+  lembrete), o estado de reserva desconhecido que parava a conferência da clínica inteira, a busca só pelo horário que
+  ficara para a cancelada com tarefa, o link da lista que podia prender a leitura pela data para sempre e quatro pontos
+  menores; tudo entrou nesta decisão, com um cenário cada.
+- **Decisão:**
+  - **a consulta cancelada na RXSync nunca volta a confirmada pela sincronização** (cancelada pelo paciente, pela equipe,
+    pela assistente; tudo menos a que o próprio Reservio cancelou). Se o Reservio ainda tem a reserva ativa, a consulta
+    fica cancelada, no horário dela, e abre a tarefa "Cancele no Reservio" (com quem cancelou e o horário de lá), sem
+    repetir a tarefa aberta nem a que a equipe marcou como feita nas últimas 6 horas. O lembrete não sai (ela está
+    cancelada), e a tarefa "conferir" dela sai sozinha (`resolvido_por = 'sistema'`, `sql/160`). Só a tarefa de cancelar
+    já aberta tira a consulta da lista "cancelar"; a "conferir" não. **Substitui a volta da DEC-312** (a cancelada aqui e
+    remarcada lá voltava no horário novo): se a equipe remarcou no Reservio em vez de cancelar, a consulta continua
+    cancelada na RXSync, a tarefa fica aberta e a contagem mostra "Canceladas na RXSync e ainda ativas no Reservio"; a
+    equipe que marcar "Já fiz" sem cancelar lá vê a tarefa voltar depois de 6 horas, enquanto a reserva estiver ativa.
+    Vale também para a **cancelada sem a reserva ligada** (de antes de conectar, da planilha, a que não entrou no
+    Reservio): a reserva do mesmo início e telefone, criada **antes** do cancelamento, fica ligada à consulta, que
+    continua cancelada, e a tarefa "Cancele no Reservio" abre na rodada seguinte; nenhuma consulta nova confirmada nasce
+    dela, nem de uma segunda reserva no mesmo início e telefone (a cancelada já ligada também a segura). A reserva
+    criada **depois** do cancelamento é uma consulta nova e entra (isso fica da DEC-312; a frase "a cancelada de outro
+    lugar não impede a reserva nova" passa a valer só para ela). Risco aceito: a cancelada sem a hora do cancelamento
+    (`alterado_em` vazio, só em linhas antigas ou importadas) segura também a reserva nova de verdade, que vira a tarefa
+    "Cancele no Reservio" para a equipe conferir. Na contagem do dia, a reserva ativa no início de uma cancelada na
+    RXSync conta como "a equipe cancela lá", não como trazida;
+  - **a leitura pela data roda sempre**, também com a leitura pela criação falhando (só o token recusado para tudo); a
+    conferência de cada consulta e a tarefa "Cancele no Reservio" também. Uma página da lista de horários com erro é
+    pulada (até 2 por rodada), com a linha "Páginas da lista do Reservio que não vieram" no aviso, e a contagem não diz
+    "igual"; quando o link não permite saber a página seguinte, ou com o 429, a leitura para ali e a rodada seguinte
+    continua do mesmo link. A falha passageira (429, sem resposta, erro do servidor) não desliga a leitura por 1 hora:
+    ela tenta de novo na rodada seguinte e conta as falhas seguidas (`janela_falhas`). O erro que não passa sozinho (a
+    ordem errada, uma página que responde 4xx, como o link vencido, e a lista longa demais) e a terceira falha
+    passageira seguida avisam a Central uma vez, limpam o link e esperam 1 hora; a leitura recomeça do começo (um link
+    que não responde não a prende para sempre). O 4xx da página calculada depois de pular uma só para ali, como a falha
+    passageira, e o 408 é passageiro;
+  - **a contagem casa pelo código**: cada horário do Reservio casa com a consulta pelo código do horário da reserva
+    (`agendamentos.externo_evento_id`, gravado pela leitura e pela conferência) e o mesmo início (até 1 minuto), nunca
+    só pelo início e pelo profissional; sem o código guardado, ou com o início mudado lá, a reserva do horário é buscada
+    e casa pelo código da reserva (até 10 buscas por rodada para hoje e 10 para os outros dias), e a gravação corrige o
+    horário. Quando a consulta passa a outra reserva (remarcada pelo painel, pela assistente ou levada ao Reservio), o
+    código do horário antigo sai.
+    "RXSync hoje" conta também as confirmadas sem código, à parte ("Confirmadas na RXSync sem a reserva do Reservio"),
+    e a contagem só diz "igual" com tudo casado pelo código, nenhuma sem código e nenhuma página pulada;
+  - **a consulta de antes de conectar não recebe lembrete sem conferência**: com o Reservio ligado, só a consulta ligada
+    a uma reserva conferida nos últimos 15 minutos recebe lembrete (workflow 11); a sem reserva espera, e a clínica vê
+    a tarefa "conferir" com o lembrete para se perder. A leitura pela data a liga à reserva, se estiver lá (mesmo início
+    e telefone);
+  - **os estados da reserva num lugar só**, pelos nomes da documentação do Reservio ("accepted", "confirmed",
+    "rejected", "canceled"): a leitura, a busca pelo horário e a conferência usam a mesma lista. Estado fora dela não
+    entra na agenda e, na conferência (como a reserva sem horário), é "desconhecido": o lembrete daquela consulta não
+    sai e ela vira a tarefa "conferir", sem parar a conferência das outras consultas nem contar como falha do Reservio;
+  - **as páginas**: até 20 por rodada e 300 por leitura (eram 10 e 100); quando o próprio link do Reservio traz o
+    tamanho da página com o deslocamento (`page[offset]` e `page[limit]`), as próximas pedem 100;
+  - **uma rodada por clínica**: a rodada marca a clínica (`integracoes_agenda.rodada_em`) antes de ler e, na gravação,
+    solta só a própria marca; outra rodada que comece antes (ou nos 10 minutos seguintes, se a primeira parou no meio)
+    não a lê. O "Sincronizar agora" do painel não olha a marca nem a solta (risco aceito: é um toque da equipe, raro, e
+    a gravação dele é a mesma).
+  - **a cancelada que a equipe exclui também não volta** (N1, a terceira revisão, do orquestrador, em 08/12/2026): o
+    paciente cancela, a equipe toca "Excluir" ou "Excluir todas as canceladas" (ou a API apaga) e a reserva segue ativa
+    no Reservio. Antes, a tarefa "Cancele no Reservio" saía junto com a consulta (`ON DELETE CASCADE`, `sql/078`) e a
+    leitura pela data trazia a reserva de volta como consulta nova confirmada, já conferida, com lembrete. Agora, um
+    gatilho antes de apagar (`rx_agenda_excluida_guardar`, `sql/160`) guarda a reserva da consulta cancelada na RXSync
+    (não pelo Reservio, nem bloqueio, nem do passado) em `integracao_reservas_excluidas`: o código ou, sem ele, o início
+    e a chave do telefone (DDD + 8 finais), com a hora do cancelamento; a tarefa "Cancele no Reservio" fica aberta, sem
+    a consulta (abre uma, se não havia). O 12 não traz de volta a reserva guardada; a sem código, ele liga pelo início
+    e telefone, guarda pelo código e abre a tarefa. A reserva criada **depois** do cancelamento continua sendo consulta
+    nova. A linha sai quando a reserva volta cancelada de lá, 2 dias depois do horário ou com a integração apagada; o
+    "Desconectar" do painel marca a clínica antes de apagar as consultas que vieram de lá, e o gatilho não guarda nada;
+    a revisão do orquestrador de 09/12/2026: a tarefa "cancelar" já resolvida ("Já fiz no Reservio" ou o Reservio) não
+    reabre quando a equipe exclui a consulta (o gatilho confere a aberta e a resolvida, antes de o `CASCADE` apagar a
+    resolvida), e o WhatsApp de alertas não recebe "Cancele no Reservio" de novo; no 12, a guardada pelo código barra a
+    reserva sempre, e a guardada sem código só a reserva ainda sem consulta ligada (a já ligada segue cancelando e
+    remarcando pela leitura; o texto anterior já fazia isso pela precedência do `AND`, agora explícito);
+  - **a consulta desmarcada no Reservio não recebe a confirmação que ia sair**: já vale desde a DEC-311 e a DEC-313 (o
+    11 só manda o lembrete da consulta conferida nos últimos 15 minutos; a conferência acha a reserva cancelada, ou que
+    sumiu, e cancela a consulta antes). Os cenários `12_rsv_lembrete_cancelada` e `11_lembrete_reservio_marcada_sumiu`
+    conferem;
+- **Por quê:** a regra que protege o paciente tem de valer em todo caminho: quem cancelou não recebe lembrete, e a
+  sincronização não desfaz o que a clínica ou o paciente fizeram na RXSync. A contagem só serve como prova se cada
+  consulta casar pelo código e nenhuma consulta da RXSync ficar de fora.
+- **Descartado:** manter a volta da DEC-312 só para a cancelada pela equipe (o caso da equipe que remarca lá em vez de
+  cancelar): a sincronização não tem como saber a intenção, e a regra "nunca volta" é a que a revisão pediu; pedir o
+  tamanho da página na primeira chamada (`page[size]` não tem página na documentação); a trava da rodada por
+  `pg_try_advisory_lock` (as conexões do n8n são em pool, DEC-311).
+- **Questões abertas:** nenhuma.
+- **Situação:** vigente. O código: o `sql/160` e os workflows 11 e 12; os testes: os cenários `12_rsv_b1_*`,
+  `12_rsv_b2_*`, `12_rsv_b3_*`, `12_rsv_estado_desconhecido_nao_entra`, `12_rsv_rodada_ja_rodando`,
+  `12_rsv_janela_pagina_tamanho`, `12_rsv_janela_terceira_falha_avisa`, `12_rsv_lembrete_antes_de_conectar` e
+  `11_lembrete_reservio_antes_de_conectar`, que falhavam no código de antes (o registro do incidente mostra a saída), e
+  os `12_rsv_*_cancelada_remarcada_nao_volta` (antes `_volta`); os da segunda revisão, que falhavam no código da
+  primeira versão deste conserto: `12_rsv_b1_sem_codigo_cancelada_nao_volta`, `12_rsv_estado_desconhecido_nao_trava`,
+  `12_rsv_janela_horario_reaproveitado`, `12_rsv_janela_pagina_4xx_recomeca` e
+  `12_rsv_janela_codigo_com_inicio_mudado`, da revisão das correções, `12_rsv_b1_duas_reservas_nao_volta`, e da terceira revisão (N1),
+  `12_rsv_n1_excluida_nao_volta` e `12_rsv_n1_excluida_sem_codigo_nao_volta`, e da revisão de 09/12, `12_rsv_n1_excluida_tarefa_resolvida_nao_reabre` (falhava no código de antes) e `12_rsv_ups_ligada_sem_codigo_atualiza` (trava a regra); o `12_rsv_sync_nova_com_cancelada_no_horario` (a reserva criada depois do
+  cancelamento entra) continua. Só o `rxsync-sistema` (o painel não muda).
+- **Código antigo:** —
+- **Origem:** a revisão independente dos #415 e #416, trazida pelo orquestrador em 08/12/2026, a revisão
+  independente deste conserto, antes do Merge, e a do orquestrador (N1), também em 08/12.
+- **Mapa:** [`atendimento.md`](mapa/atendimento.md) (seções 11 e 12), [`banco.md`](mapa/banco.md),
   [`funcionalidades.md`](mapa/funcionalidades.md); o registro em [`incidentes/`](incidentes/LEIA-ME.md).
 
 ### DEC-314
