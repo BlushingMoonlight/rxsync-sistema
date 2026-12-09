@@ -4819,13 +4819,6 @@
       }
     },
     {
-      "parameters": {
-        "operation": "executeQuery",
-        "query": "-- DEC-307 (sql/146): a conversa já tem um \"Precisam de você\" aberto em que a equipe foi avisada? O detalhe novo se junta\n-- ao mesmo chamado (\"Também: ...\"), e a equipe não recebe outro aviso nem outro item. A urgência num chamado que não era\n-- urgente avisa como antes; o ambiente de teste do painel nunca junta. Nunca dá erro.\nSELECT (r->>'juntou')::boolean AS juntou FROM rx_chamado_juntar($1::text, NULLIF($2::text, '')::bigint, $3::boolean, $4::text, $5::boolean) r;",
-        "options": {
-          "queryReplacement": "={{ [ $json.cliente_id, String($json.conversa_id ?? ''), $json.urgente === true, $json.motivo || '', ($('Ferramenta da IA').first().json.teste === true || String($('Ferramenta da IA').first().json.teste) === 'true') ] }}"
-        }
-      },
       "id": "b7c1e2d4-3f5a-4c6b-9d07-1e2f3a4b5c61",
       "name": "Juntar ao chamado aberto",
       "type": "n8n-nodes-base.postgres",
@@ -4837,6 +4830,13 @@
         -2688,
         1480
       ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- DEC-307 (sql/146): a conversa já tem um \"Precisam de você\" aberto em que a equipe foi avisada? O detalhe novo se junta\n-- ao mesmo chamado (\"Também: ...\"), e a equipe não recebe outro aviso nem outro item. A urgência num chamado que não era\n-- urgente avisa como antes; o ambiente de teste do painel nunca junta. Nunca dá erro.\nSELECT (r->>'juntou')::boolean AS juntou FROM rx_chamado_juntar($1::text, NULLIF($2::text, '')::bigint, $3::boolean, $4::text, $5::boolean) r;",
+        "options": {
+          "queryReplacement": "={{ [ $json.cliente_id, String($json.conversa_id ?? ''), $json.urgente === true, $json.motivo || '', ($('Ferramenta da IA').first().json.teste === true || String($('Ferramenta da IA').first().json.teste) === 'true') ] }}"
+        }
+      },
       "credentials": {
         "postgres": {
           "id": "y4Xsufqpm5xfLr96",
@@ -4845,6 +4845,14 @@
       }
     },
     {
+      "id": "d9e3a4f6-5b7c-4e8d-9f29-3a4b5c6d7e83",
+      "name": "Já com a equipe?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -2464,
+        1480
+      ],
       "parameters": {
         "conditions": {
           "options": {
@@ -4868,20 +4876,9 @@
         },
         "looseTypeValidation": true,
         "options": {}
-      },
-      "id": "d9e3a4f6-5b7c-4e8d-9f29-3a4b5c6d7e83",
-      "name": "Já com a equipe?",
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2.2,
-      "position": [
-        -2464,
-        1480
-      ]
+      }
     },
     {
-      "parameters": {
-        "jsCode": "// A resposta à ferramenta acionar_equipe quando o detalhe novo foi juntado ao pedido aberto (DEC-307): é o último nó\n// que roda neste caminho (DEC-296).\nreturn [{ json: { aviso_enviado: true, ja_com_a_equipe: true, mensagem: 'O pedido já estava com a equipe, e o detalhe novo foi juntado a ele (a equipe não recebe outro aviso). Diga em uma frase curta, diferente de tudo o que você já disse nesta conversa, o que anotou, com as palavras da pessoa, e que já está com a equipe.' } }];\n"
-      },
       "id": "e0f4b5a7-6c8d-4f9e-8a3a-4b5c6d7e8f94",
       "name": "Responder à IA (detalhe juntado)",
       "type": "n8n-nodes-base.code",
@@ -4889,7 +4886,10 @@
       "position": [
         -2240,
         1480
-      ]
+      ],
+      "parameters": {
+        "jsCode": "// A resposta à ferramenta acionar_equipe quando o detalhe novo foi juntado ao pedido aberto (DEC-307): é o último nó\n// que roda neste caminho (DEC-296).\nreturn [{ json: { aviso_enviado: true, ja_com_a_equipe: true, mensagem: 'O pedido já estava com a equipe, e o detalhe novo foi juntado a ele (a equipe não recebe outro aviso). Diga em uma frase curta, diferente de tudo o que você já disse nesta conversa, o que anotou, com as palavras da pessoa, e que já está com a equipe.' } }];\n"
+      }
     },
     {
       "id": "f3a8b6d0-10a1-4c2e-9d10-296a1f0e0001",
@@ -5060,9 +5060,6 @@
       }
     },
     {
-      "parameters": {
-        "errorMessage": "={{ 'Ferramenta da IA desconhecida no 10: ' + String($json.ferramenta || '(vazia)').replace(/[^a-z_]/gi, '').slice(0, 40) }}"
-      },
       "id": "f3a8b6d0-10a1-4c2e-9d10-296a1f0e0013",
       "name": "Parar (ferramenta desconhecida)",
       "type": "n8n-nodes-base.stopAndError",
@@ -5070,7 +5067,10 @@
       "position": [
         -2912,
         2328
-      ]
+      ],
+      "parameters": {
+        "errorMessage": "={{ 'Ferramenta da IA desconhecida no 10: ' + String($json.ferramenta || '(vazia)').replace(/[^a-z_]/gi, '').slice(0, 40) }}"
+      }
     }
   ],
   "connections": {
