@@ -8719,15 +8719,18 @@ pergunta repetida; a retomada sai do 10**
     duas telas a faixa da pausa no alto some (um aviso por vez); nas outras ela continua. Parada pela RXSync, o texto
     diz que só a RXSync desfaz, sem o botão;
   - **reconectar com a assistente pausada pergunta:** quando o WhatsApp conecta e a assistente está pausada, a tela diz
-    "A assistente continua pausada" (nunca "volta a responder") e abre a janela "Retomar a assistente?" (nível 2 do
-    método, com "Deixar pausada" e "Retomar a assistente"; nunca o `confirm()` do navegador);
+    "A assistente continua pausada" (nunca "volta a responder") e, quando o painel pode retomar, abre a janela
+    "Retomar a assistente?" (nível 2 do método, com "Deixar pausada" e "Retomar a assistente"; nunca o `confirm()` do
+    navegador); parada pela RXSync, diz que ela continua pausada pela RXSync e que a volta é falando com a RXSync;
   - **a DEC-136 muda em parte:** o painel retoma a pausa que ele mesmo fez **e a que a Central fez a pedido da
     clínica**. A Central marca essa pausa no `cadastro.pausa_pedido_em` (novo, `sql/165`); o gatilho que já limpava a
     marca do painel limpa as duas sempre que a assistente volta a atender, por qualquer caminho. A parada por
     **suspensão, cobrança, congelamento, cancelamento ou fim do teste continua só pela RXSync**: a regra única é a
     `rx_painel_pode_retomar` (a assistente parada, a clínica "Ativo", com uma das duas marcas e sem o contrato
-    encerrado hoje ou antes). O 29 devolve o `pausa_motivo` (`painel`, `pedido` ou `rxsync`) e o `pausada_em` de cada
-    uma, e o aviso de Alertas da clínica parada (DEC-316) diz o caminho do painel também na pausa a pedido.
+    encerrado hoje ou antes nem o teste grátis vencido, que o 25 só encerra com a assistente no ar). O 29 devolve o `pausa_motivo` (`painel`, `pedido` ou `rxsync`) e o `pausada_em` de cada
+    uma, e o aviso de Alertas da clínica parada (DEC-316) diz o caminho do painel também na pausa a pedido. A ficha da
+    Central não mostra a marca (o texto de "Pausar a pedido da clínica" diz que a clínica retoma pelo painel), e o
+    "Desfazer" de um "Retomar o atendimento" da Central volta à parada sem a marca: essa, só a Central retoma.
 - **Por quê:** a pausa é rara e esquecível; dita só numa faixa que divide o lugar com outras, ela some justamente quando
   a clínica tem outro problema (o WhatsApp caído). Reconectar é o gesto natural de quem acha que "a assistente parou",
   e é ali que a pergunta resolve. A pausa a pedido é da clínica: não faz sentido ela pedir à RXSync para desfazer o que
@@ -8744,7 +8747,8 @@ pergunta repetida; a retomada sai do 10**
   › WhatsApp da clínica e o "Reconectar ou trocar o número") e o texto de "Pausar a pedido da clínica" na Central. Os
   testes: os cenários `29_retomar_pausa_a_pedido`, `29_estado_pausa_a_pedido`, `29_estado_pausa_do_painel`,
   `29_retomar_suspensa_recusado`, `29_retomar_cobranca_recusado`, `29_retomar_congelada_recusado`,
-  `29_retomar_cancelada_recusado`, `29_retomar_cancelamento_agendado` e `29_retomar_teste_encerrado_recusado`, o
+  `29_retomar_cancelada_recusado`, `29_retomar_cancelamento_agendado`, `29_retomar_teste_encerrado_recusado` e
+  `29_retomar_teste_vencido_recusado`, o
   `04_pausa_pedido_sql165_teste.sql` e, no `rxsync`, o `painel_pausa_visivel.mjs` (390, 820 e 1024 px).
 - **Código antigo:** —
 - **Origem:** o caso da CLI-904 de 07/12/2026 e a resposta do Jean de 09/12/2026, trazidos pelo orquestrador.

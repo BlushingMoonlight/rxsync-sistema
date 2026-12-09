@@ -45,6 +45,12 @@ SELECT pg_temp.ok(rx_calada_avisar('9951', '', '') AND pg_temp.aviso('CLI-T165A'
 UPDATE cadastro SET cancelar_em = (rx_central_hoje() + 20)::text WHERE cliente_id = 'CLI-T165A';
 SELECT pg_temp.ok(pg_temp.pode('CLI-T165A'), 'cancelamento agendado para depois: retoma');
 UPDATE cadastro SET cancelar_em = '' WHERE cliente_id = 'CLI-T165A';
+-- o teste grátis que venceu durante a pausa (o 25 só encerra com a assistente no ar): só a RXSync
+UPDATE cadastro SET modalidade = 'teste', trial_fim = (rx_central_hoje() - 1)::text WHERE cliente_id = 'CLI-T165A';
+SELECT pg_temp.ok(NOT pg_temp.pode('CLI-T165A'), 'teste grátis vencido ontem, ainda Ativo: não');
+UPDATE cadastro SET trial_fim = rx_central_hoje()::text WHERE cliente_id = 'CLI-T165A';
+SELECT pg_temp.ok(pg_temp.pode('CLI-T165A'), 'teste grátis no último dia: retoma');
+UPDATE cadastro SET modalidade = '', trial_fim = '' WHERE cliente_id = 'CLI-T165A';
 
 -- a Central retoma: o gatilho limpa a marca; uma parada depois, sem marca, não volta pelo painel
 SELECT pg_temp.ok((rx_central_cliente('situacao_retomar', '{"cliente_id":"CLI-T165A","confirmacao":"CONFIRMAR"}', NULL, '10.0.0.1', 'teste') -> 'resposta' ->> 'ok')::boolean, 'Central: retoma');

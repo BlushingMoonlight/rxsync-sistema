@@ -14,9 +14,11 @@ SET LOCAL statement_timeout = '60s';
 --   rx_painel_pode_retomar(cadastro) (nova): a regra única de quando o painel retoma: a assistente parada, a clínica
 --   "Ativo" (no ar; em teste, suspensa, congelada ou encerrada, a situação é da RXSync), com a marca do painel ou a da
 --   pausa a pedido, e sem o contrato encerrado (cancelar_em hoje ou antes: a assistente parou pelo encerramento, mesmo
---   que a marca de uma pausa de antes tenha ficado).
+--   que a marca de uma pausa de antes tenha ficado) nem o teste grátis vencido durante a pausa (modalidade "teste" e
+--   trial_fim antes de hoje: o 25 só encerra o teste com a assistente no ar, e quem decide é a RXSync).
 --   rx_painel_pausa (a do sql/110): usa a regra nova e devolve também pausa_motivo ("painel", "pedido" ou "rxsync") e
---   pausada_em de cada uma, para o painel dizer quem pausou; a recusa diz que a parada é da RXSync.
+--   pausada_em de cada uma, para o painel dizer quem pausou (o pausada_pelo_painel passa a ser só o motivo "painel":
+--   a marca de antes de uma parada da RXSync não conta); a recusa diz que a parada é da RXSync.
 --   rx_central_cliente (a do sql/110): "Pausar a pedido da clínica" (situacao_pausar) grava a pausa_pedido_em (e o
 --   "Desfazer" da Central a devolve ao que era).
 --   rx_calada_avisar (a do sql/163): o aviso em Alertas diz que a clínica retoma pelo painel também na pausa a pedido.
@@ -51,9 +53,13 @@ CREATE OR REPLACE FUNCTION rx_painel_pode_retomar(c cadastro) RETURNS boolean LA
   SELECT upper(btrim(COALESCE(c.ativo, ''))) <> 'SIM'
      AND btrim(COALESCE(c.status, '')) = 'Ativo'
      AND (btrim(COALESCE(c.pausa_painel_em, '')) <> '' OR btrim(COALESCE(c.pausa_pedido_em, '')) <> '')
-     AND COALESCE(rx_central_dia(c.cancelar_em) > rx_central_hoje(), true);
+     AND COALESCE(rx_central_dia(c.cancelar_em) > rx_central_hoje(), true)
+     -- o teste grátis que venceu durante a pausa: o 25 só encerra com a assistente no ar (hoje > trial_fim), então
+     -- quem encerra é a RXSync, nunca o painel religando um teste vencido.
+     AND NOT (lower(btrim(COALESCE(c.modalidade, ''))) = 'teste'
+              AND COALESCE(rx_central_dia(c.trial_fim) < rx_central_hoje(), false));
 $$;
-COMMENT ON FUNCTION rx_painel_pode_retomar(cadastro) IS 'Se o painel pode retomar a assistente (sql/165, DEC-317): parada, a clínica "Ativo", com a marca da pausa do painel ou da pausa a pedido feita pela Central, e sem o contrato encerrado (cancelar_em hoje ou antes). Suspensão, cobrança, congelamento, cancelamento e fim do teste: só a RXSync. Quem usa: rx_painel_pausa e rx_calada_avisar.';
+COMMENT ON FUNCTION rx_painel_pode_retomar(cadastro) IS 'Se o painel pode retomar a assistente (sql/165, DEC-317): parada, a clínica "Ativo", com a marca da pausa do painel ou da pausa a pedido feita pela Central, e sem o contrato encerrado (cancelar_em hoje ou antes) e sem o teste grátis vencido (trial_fim antes de hoje). Suspensão, cobrança, congelamento, cancelamento e fim do teste: só a RXSync. Quem usa: rx_painel_pausa e rx_calada_avisar.';
 
 -- ============================================================ 3) estado, pausar e retomar pelo painel (29)
 
@@ -75,7 +81,7 @@ BEGIN
                    WHEN v_pode AND btrim(c.pausa_painel_em) <> '' THEN 'painel'
                    WHEN v_pode THEN 'pedido'
                    ELSE 'rxsync' END;
-  v_estado := jsonb_build_object('ativo', upper(btrim(c.ativo)) = 'SIM', 'pausada_pelo_painel', btrim(c.pausa_painel_em) <> '',
+  v_estado := jsonb_build_object('ativo', upper(btrim(c.ativo)) = 'SIM', 'pausada_pelo_painel', v_motivo IS NOT DISTINCT FROM 'painel',
     'pausada_em', CASE v_motivo WHEN 'painel' THEN btrim(c.pausa_painel_em) WHEN 'pedido' THEN btrim(c.pausa_pedido_em) END,
     'pausa_motivo', v_motivo, 'status', btrim(c.status),
     'pode_pausar', upper(btrim(c.ativo)) = 'SIM' AND btrim(c.status) = 'Ativo',
