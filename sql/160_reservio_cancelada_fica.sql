@@ -21,8 +21,14 @@ SET LOCAL statement_timeout = '60s';
 --   5) rx_reservio_conferencia_aplicar (copiada do sql/158): grava também o código do horário (externo_evento_id) da
 --      reserva conferida, e a reserva com um estado fora da documentação do Reservio (ou sem o horário), "desconhecido",
 --      vira a tarefa "conferir" daquela consulta (o lembrete não sai), sem marcar a consulta como conferida. Mudanças
---      marcadas "sql/160".
--- Nada aqui guarda dado de paciente: só códigos.
+--      marcadas "sql/160";
+--   6) integracao_reservas_excluidas e os gatilhos rx_agenda_excluida_guardar e rx_integracao_excluidas_limpar (N1, a
+--      revisão do orquestrador): a consulta cancelada na RXSync que a equipe exclui ("Excluir", "Excluir todas as
+--      canceladas", a API) antes de a reserva ser cancelada no Reservio. A reserva (o código ou, sem ele, o início e a
+--      chave do telefone) fica guardada, e o 12 não a traz de volta como consulta nova; a tarefa "Cancele no Reservio"
+--      fica aberta, sem a consulta (antes, saía junto, ON DELETE CASCADE do sql/078).
+-- Nada aqui guarda dado de paciente: só códigos, horários e a chave do telefone (DDD + 8 finais, rx_tel_chave), que a
+-- própria agenda já usa para casar consultas.
 -- =====================================================================================================================
 
 -- ============================================================ 1) o horário da reserva
@@ -111,3 +117,71 @@ BEGIN
   DELETE FROM integracao_correcoes WHERE em < now() - interval '90 days';
   RETURN r;
 END $$;
+
+-- ============================================================ 6) a reserva da consulta cancelada que a equipe excluiu
+-- (N1, a revisão do orquestrador de 08/12/2026) O paciente cancela, a equipe exclui a consulta cancelada e a reserva
+-- segue ativa no Reservio: sem isto, a leitura a trazia de volta como consulta nova confirmada, com lembrete.
+CREATE TABLE IF NOT EXISTS integracao_reservas_excluidas (
+  id           bigserial   PRIMARY KEY,                  -- número
+  cliente_id   text        NOT NULL,                     -- a clínica
+  plataforma   text        NOT NULL DEFAULT 'reservio',  -- a plataforma da integração
+  externo_id   text,                                     -- a reserva lá; vazio = a consulta excluída não tinha a reserva ligada (casa pelo início e telefone)
+  inicio       timestamptz NOT NULL,                     -- o início da consulta excluída (o da reserva lá, se havia)
+  fim          timestamptz,                              -- o fim; a linha sai 2 dias depois dele
+  tel_chave    text,                                     -- rx_tel_chave do telefone (DDD + 8 finais), só para a sem código
+  cancelado_em timestamptz,                              -- quando a consulta foi cancelada (alterado_em): a reserva criada depois é consulta nova e entra
+  excluida_em  timestamptz NOT NULL DEFAULT now()        -- quando a equipe excluiu
+);
+COMMENT ON TABLE integracao_reservas_excluidas IS 'Reservio (sql/160, DEC-313, N1): a reserva de uma consulta cancelada na RXSync que foi excluída antes de a reserva sair do Reservio. O 12 não a traz de volta como consulta nova; sai quando a reserva volta cancelada de lá, 2 dias depois do horário, ou quando a integração é apagada. Só códigos, horários e a chave do telefone.';
+CREATE UNIQUE INDEX IF NOT EXISTS integracao_reservas_excluidas_uk ON integracao_reservas_excluidas (cliente_id, plataforma, externo_id) WHERE externo_id IS NOT NULL;
+CREATE INDEX IF NOT EXISTS integracao_reservas_excluidas_cliente ON integracao_reservas_excluidas (cliente_id, inicio);
+
+-- Antes de apagar uma consulta: se ela foi cancelada na RXSync (não pelo Reservio) e a clínica tem a integração ativa,
+-- guarda a reserva e deixa a tarefa "Cancele no Reservio" aberta sem a consulta (abre uma, se não havia). A consulta do
+-- passado (mais de 1 dia) não precisa.
+CREATE OR REPLACE FUNCTION rx_agenda_excluida_guardar() RETURNS trigger LANGUAGE plpgsql AS $$
+DECLARE v_plat text;
+BEGIN
+  -- o "Desconectar" do painel (o 12) marca a clínica antes de apagar as consultas que vieram de lá
+  IF current_setting('rx.integracao_saindo', true) = OLD.cliente_id THEN RETURN OLD; END IF;
+  IF OLD.status <> 'cancelado' OR OLD.externo_aviso IS NOT DISTINCT FROM 'cancel_plataforma' OR COALESCE(OLD.servico, '') = 'BLOQUEIO'
+     OR COALESCE(OLD.externo_fim, OLD.fim, OLD.inicio) < now() - interval '1 day' THEN
+    RETURN OLD;
+  END IF;
+  SELECT i.plataforma INTO v_plat FROM integracoes_agenda i
+   WHERE i.cliente_id = OLD.cliente_id AND i.ativo AND (OLD.externo_plataforma IS NULL OR i.plataforma = OLD.externo_plataforma);
+  IF v_plat IS NULL THEN RETURN OLD; END IF;
+  IF OLD.externo_id IS NOT NULL THEN
+    INSERT INTO integracao_reservas_excluidas (cliente_id, plataforma, externo_id, inicio, fim, cancelado_em)
+    VALUES (OLD.cliente_id, v_plat, OLD.externo_id, COALESCE(OLD.externo_inicio, OLD.inicio), COALESCE(OLD.externo_fim, OLD.fim), OLD.alterado_em)
+    ON CONFLICT DO NOTHING;
+    -- a tarefa aberta fica, sem a consulta (o ON DELETE CASCADE do sql/078 não a leva)
+    UPDATE integracao_pendencias SET agendamento_id = NULL
+     WHERE agendamento_id = OLD.id AND tipo IN ('cancelar', 'cancelar_antiga') AND resolvido_em IS NULL;
+    INSERT INTO integracao_pendencias (cliente_id, plataforma, tipo, externo_id, inicio, fim, quem)
+    SELECT OLD.cliente_id, v_plat, 'cancelar', OLD.externo_id, COALESCE(OLD.externo_inicio, OLD.inicio), COALESCE(OLD.externo_fim, OLD.fim),
+           CASE OLD.alterado_por WHEN 'painel' THEN 'equipe' WHEN 'assistente' THEN 'assistente_gestao' WHEN 'api' THEN 'api'
+                                 WHEN 'ia' THEN 'paciente' WHEN 'paciente' THEN 'paciente' ELSE 'sistema' END
+     WHERE NOT EXISTS (SELECT 1 FROM integracao_pendencias q WHERE q.cliente_id = OLD.cliente_id AND q.externo_id = OLD.externo_id
+                         AND q.tipo IN ('cancelar', 'cancelar_antiga') AND q.resolvido_em IS NULL)
+    ON CONFLICT DO NOTHING;
+  ELSIF rx_tel_chave(OLD.telefone_paciente) IS NOT NULL THEN
+    -- sem a reserva ligada: o início e a chave do telefone; a leitura liga e abre a tarefa se achar a reserva lá
+    INSERT INTO integracao_reservas_excluidas (cliente_id, plataforma, inicio, fim, tel_chave, cancelado_em)
+    VALUES (OLD.cliente_id, v_plat, OLD.inicio, OLD.fim, rx_tel_chave(OLD.telefone_paciente), OLD.alterado_em);
+  END IF;
+  RETURN OLD;
+END $$;
+DROP TRIGGER IF EXISTS agendamentos_excluida_guardar ON agendamentos;
+CREATE TRIGGER agendamentos_excluida_guardar BEFORE DELETE ON agendamentos FOR EACH ROW EXECUTE FUNCTION rx_agenda_excluida_guardar();
+
+-- A integração apagada (o fim do contrato, rx_clinica_apagar, apaga as consultas antes dela): sai o que o gatilho acima
+-- guardou e as tarefas que ele deixou sem a consulta.
+CREATE OR REPLACE FUNCTION rx_integracao_excluidas_limpar() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+  DELETE FROM integracao_reservas_excluidas WHERE cliente_id = OLD.cliente_id;
+  DELETE FROM integracao_pendencias WHERE cliente_id = OLD.cliente_id;
+  RETURN OLD;
+END $$;
+DROP TRIGGER IF EXISTS integracoes_agenda_excluidas_limpar ON integracoes_agenda;
+CREATE TRIGGER integracoes_agenda_excluidas_limpar AFTER DELETE ON integracoes_agenda FOR EACH ROW EXECUTE FUNCTION rx_integracao_excluidas_limpar();
