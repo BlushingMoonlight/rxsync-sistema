@@ -9715,13 +9715,19 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
   fim dos 30 dias do aviso. Não há aceite pelo painel para estas clínicas; o Jean preferiu falar com elas.
 - **Decisão:**
   - o Jean avisa as clínicas pelo WhatsApp (a assistente passa a usar o Claude, da Anthropic; os dados são os mesmos e
-    ficam guardados do mesmo jeito), e o "ok" de cada uma nessa conversa vale como o aceite da atualização dos Termos;
-  - o aceite é gravado pelo `sql/169` (a `rx_termos_aceite_whatsapp`) em `aceites_documentos`, com a hora verdadeira do
-    ok (nunca uma anterior), o contexto "WhatsApp, confirmado pelo Jean" e sem IP nem navegador, e uma linha no registro
-    da Central; a função recusa a clínica que não existe, a hora no futuro e a hora antes da publicação da v13, e não
-    duplica;
+    ficam guardados do mesmo jeito), com o link da v13 (`https://rxsync.com.br/termos/2026-12-v13.html`), para o ok
+    valer para um texto definido; o "ok" de cada uma nessa conversa vale como o aceite da atualização dos Termos;
+  - a prova de verdade é a conversa: o Jean guarda a conversa de cada clínica (exportada ou em captura de tela), pelo
+    mesmo prazo do registro do aceite;
+  - o aceite é gravado pelo `sql/169` em `aceites_documentos`, com o contexto "WhatsApp, confirmado pelo Jean", sem IP
+    nem navegador, e uma linha no registro da Central. A hora é a do ok, como o WhatsApp mostra (ao minuto, em
+    Brasília), gravada no fim daquele minuto, para nunca ficar antes do ok. A `rx_termos_aceite_whatsapp` recusa a
+    clínica que não existe, a hora no futuro e a hora antes de 9/12/2026 (quando a Anthropic entrou na v13), e não
+    duplica; a hora em texto só vale no formato AAAA-MM-DD HH:MM; o código errado na lista para o arquivo com erro;
   - com o aceite gravado, a clínica passa ao Claude na próxima mensagem (com a `ia_claude_todas` ligada) e o 25 não
-    manda a ela o aviso de 30 dias da v13.
+    reserva para ela o aviso de 30 dias da v13. O `sql/169` entra antes das 8h do dia seguinte ao `sql/168` (quando o
+    aviso da v13 começa a sair); o aviso que o 25 já mandou ou já reservou sai como saiu, e a passagem ao Claude não
+    muda.
 - **Por quê:** o caminho mais simples para as clínicas de hoje, com a prova do aceite guardada como a dos outros
   caminhos.
 - **Descartado:** esperar os 30 dias do aviso; o aceite pelo painel (as clínicas não usam a faixa "Termos
@@ -9730,4 +9736,5 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
 - **Situação:** vigente. O código: o `sql/169`; o teste: o `59_aceite_whatsapp_sql169_teste.sql`.
 - **Código antigo:** —
 - **Origem:** decisão do Jean de 09/12/2026, trazida pelo orquestrador.
-- **Mapa:** [`banco.md`](mapa/banco.md).
+- **Mapa:** [`banco.md`](mapa/banco.md), [`funcionalidades.md`](mapa/funcionalidades.md); os pontos jurídicos em
+  [`lgpd/pontos-juridicos.md`](lgpd/pontos-juridicos.md).

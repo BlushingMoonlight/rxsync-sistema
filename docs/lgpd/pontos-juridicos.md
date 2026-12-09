@@ -26,6 +26,9 @@ as DEC-157 a DEC-169.
    art. 39), obrigações da operadora (item 6), segurança (item 7), suboperadores (item 9), retenção (item 10) e
    incidentes (Cláusula 13.4). O fluxo de aceite das versões novas por quem já é cliente existe desde a DEC-113
    (`termos_estado`, `sql/050`), e a troca para os Termos v7 seguiu por ele (aviso de 30 dias, DEC-150).
+   **Canal fora dos Termos (DEC-322, 09/12/2026):** o aceite da v13 de algumas clínicas foi o "ok" delas no WhatsApp,
+   confirmado pelo Jean (`sql/169`), um canal que os Termos não descrevem (o topo da v13 fala do aceite no painel e a
+   cláusula 1.3, do IP e do navegador). A prova é a conversa guardada pelo Jean. Rever com um advogado no futuro.
 4. **Transferência internacional (OpenAI, Resend, Google, GitHub, Meta; o mensageiro antigo dos avisos saiu em 01/11/2026, DEC-184).** A Política e o Anexo II citam o
    art. 33 e as cláusulas-padrão da Resolução CD/ANPD nº 19/2024. Avaliar se os contratos com cada fornecedor trazem as
    cláusulas e se o prazo de adaptação da resolução já terminou.
