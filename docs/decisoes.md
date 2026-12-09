@@ -8529,6 +8529,21 @@ pergunta repetida; a retomada sai do 10**
     solta só a própria marca; outra rodada que comece antes (ou nos 10 minutos seguintes, se a primeira parou no meio)
     não a lê. O "Sincronizar agora" do painel não olha a marca nem a solta (risco aceito: é um toque da equipe, raro, e
     a gravação dele é a mesma).
+  - **a cancelada que a equipe exclui também não volta** (N1, a terceira revisão, do orquestrador, em 08/12/2026): o
+    paciente cancela, a equipe toca "Excluir" ou "Excluir todas as canceladas" (ou a API apaga) e a reserva segue ativa
+    no Reservio. Antes, a tarefa "Cancele no Reservio" saía junto com a consulta (`ON DELETE CASCADE`, `sql/078`) e a
+    leitura pela data trazia a reserva de volta como consulta nova confirmada, já conferida, com lembrete. Agora, um
+    gatilho antes de apagar (`rx_agenda_excluida_guardar`, `sql/160`) guarda a reserva da consulta cancelada na RXSync
+    (não pelo Reservio, nem bloqueio, nem do passado) em `integracao_reservas_excluidas`: o código ou, sem ele, o início
+    e a chave do telefone (DDD + 8 finais), com a hora do cancelamento; a tarefa "Cancele no Reservio" fica aberta, sem
+    a consulta (abre uma, se não havia). O 12 não traz de volta a reserva guardada; a sem código, ele liga pelo início
+    e telefone, guarda pelo código e abre a tarefa. A reserva criada **depois** do cancelamento continua sendo consulta
+    nova. A linha sai quando a reserva volta cancelada de lá, 2 dias depois do horário ou com a integração apagada; o
+    "Desconectar" do painel marca a clínica antes de apagar as consultas que vieram de lá, e o gatilho não guarda nada;
+  - **a consulta desmarcada no Reservio não recebe a confirmação que ia sair**: já vale desde a DEC-311 e a DEC-313 (o
+    11 só manda o lembrete da consulta conferida nos últimos 15 minutos; a conferência acha a reserva cancelada, ou que
+    sumiu, e cancela a consulta antes). Os cenários `12_rsv_lembrete_cancelada` e `11_lembrete_reservio_marcada_sumiu`
+    conferem;
 - **Por quê:** a regra que protege o paciente tem de valer em todo caminho: quem cancelou não recebe lembrete, e a
   sincronização não desfaz o que a clínica ou o paciente fizeram na RXSync. A contagem só serve como prova se cada
   consulta casar pelo código e nenhuma consulta da RXSync ficar de fora.
@@ -8544,10 +8559,11 @@ pergunta repetida; a retomada sai do 10**
   os `12_rsv_*_cancelada_remarcada_nao_volta` (antes `_volta`); os da segunda revisão, que falhavam no código da
   primeira versão deste conserto: `12_rsv_b1_sem_codigo_cancelada_nao_volta`, `12_rsv_estado_desconhecido_nao_trava`,
   `12_rsv_janela_horario_reaproveitado`, `12_rsv_janela_pagina_4xx_recomeca` e
-  `12_rsv_janela_codigo_com_inicio_mudado`, e da revisão das correções, `12_rsv_b1_duas_reservas_nao_volta`; o `12_rsv_sync_nova_com_cancelada_no_horario` (a reserva criada depois do
+  `12_rsv_janela_codigo_com_inicio_mudado`, da revisão das correções, `12_rsv_b1_duas_reservas_nao_volta`, e da terceira revisão (N1),
+  `12_rsv_n1_excluida_nao_volta` e `12_rsv_n1_excluida_sem_codigo_nao_volta`; o `12_rsv_sync_nova_com_cancelada_no_horario` (a reserva criada depois do
   cancelamento entra) continua. Só o `rxsync-sistema` (o painel não muda).
 - **Código antigo:** —
-- **Origem:** a revisão independente dos #415 e #416, trazida pelo orquestrador em 08/12/2026, e a revisão
-  independente deste conserto, antes do Merge.
+- **Origem:** a revisão independente dos #415 e #416, trazida pelo orquestrador em 08/12/2026, a revisão
+  independente deste conserto, antes do Merge, e a do orquestrador (N1), também em 08/12.
 - **Mapa:** [`atendimento.md`](mapa/atendimento.md) (seções 11 e 12), [`banco.md`](mapa/banco.md),
   [`funcionalidades.md`](mapa/funcionalidades.md); o registro em [`incidentes/`](incidentes/LEIA-ME.md).

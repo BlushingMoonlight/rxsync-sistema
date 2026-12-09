@@ -276,6 +276,36 @@ reservas ativas no mesmo início e telefone de uma consulta cancelada na RXSync 
 nova confirmada (`12_rsv_b1_duas_reservas_nao_volta`, que falhava e passa). Foi corrigido, junto com a contagem do dia
 (a reserva no início de uma cancelada aqui não conta como trazida) e o 4xx da página calculada depois de pular uma.
 
+## A revisão do orquestrador (N1, 08/12/2026)
+
+O revisor do orquestrador leu o #417 e rodou os 931 cenários: B1, B2 e B3 resolvidos, mas **mais um caminho do B1**, e o
+veredito "não religar ainda". O paciente cancela e a equipe toca "Excluir" ou "Excluir todas as canceladas" no painel: a
+consulta é apagada, e a tarefa "Cancele no Reservio" cai junto (`ON DELETE CASCADE`, `sql/078`). A reserva segue ativa
+no Reservio, e a leitura pela data a grava como consulta nova confirmada, já conferida: o 11 manda o lembrete para quem
+cancelou.
+
+**O conserto (DEC-313, `sql/160` e workflow 12).** Antes de apagar uma consulta cancelada na RXSync (não pelo Reservio,
+nem bloqueio, nem do passado), um gatilho guarda a reserva dela em `integracao_reservas_excluidas` (o código ou, sem
+ele, o início e a chave do telefone, com a hora do cancelamento) e deixa a tarefa "Cancele no Reservio" aberta, sem a
+consulta. O 12 não traz de volta a reserva guardada; a sem código, ele liga pelo início e telefone e abre a tarefa. A
+reserva criada depois do cancelamento continua sendo consulta nova. O "Desconectar" do painel marca a clínica antes de
+apagar as consultas que vieram de lá, e o gatilho não guarda nada.
+
+| Achado | Cenário | Esperado |
+|---|---|---|
+| A cancelada excluída pela equipe, com a reserva ligada e ativa lá | `12_rsv_n1_excluida_nao_volta` | a reserva não volta como consulta; a tarefa "Cancele no Reservio" fica aberta |
+| A cancelada sem a reserva ligada (de antes de conectar), excluída | `12_rsv_n1_excluida_sem_codigo_nao_volta` | a leitura acha a reserva pelo início e telefone, não a traz, guarda pelo código e abre a tarefa |
+
+**A consulta desmarcada no Reservio** não recebe a confirmação que ia sair: o 11 só manda o lembrete da consulta
+conferida nos últimos 15 minutos, e a conferência que acha a reserva cancelada, ou que sumiu, cancela a consulta antes
+(`12_rsv_lembrete_cancelada`, `11_lembrete_reservio_marcada_sumiu`).
+
+**Os riscos menores da mesma revisão** (a contagem que diz "igual" sem conferir o estado da reserva casada pelo código,
+o `alterado_por` da cancelada que fica, a leitura que atravessa a meia-noite, a rodada lenta e a trava de 10 minutos, o
+4xx depois de pular uma página, as buscas dos outros dias pelos horários mais próximos e os estados fora da lista na
+primeira contagem) vão num PR logo depois deste, para não atrasar o religar; nenhum deles faz uma consulta cancelada
+voltar.
+
 ## Recado para a clínica
 
 **O critério de religar** (todos os itens, não só o aviso "igual"):
@@ -322,6 +352,30 @@ nova confirmada (`12_rsv_b1_duas_reservas_nao_volta`, que falhava e passa). Foi 
 
    Religa com a lista vazia, ou com cada consulta da lista conferida com a clínica (a lista traz também as que só
    mudaram de horário no Reservio): a que o paciente tinha cancelado é cancelada de novo pelo painel antes de religar.
+   As canceladas futuras sem a hora do cancelamento (o risco aceito da DEC-313: cada uma segura também uma reserva nova
+   de verdade no mesmo início e telefone, que vira a tarefa "Cancele no Reservio" para a equipe conferir); só o número:
+
+   ```sql
+   SELECT count(*) AS canceladas_sem_hora
+     FROM agendamentos
+    WHERE cliente_id = 'CLI-904' AND status = 'cancelado' AND alterado_em IS NULL AND inicio > now();
+   ```
+
+   E, para o Jean decidir se avisa, quantos pacientes receberam em 07/12 e 08/12 a confirmação (o lembrete) de uma
+   consulta que não estava mais no Reservio (a conferência a achou cancelada lá, ou sumida); só números:
+
+   ```sql
+   SELECT count(DISTINCT rx_tel_chave(a.telefone_paciente)) AS pacientes, count(DISTINCT a.id) AS consultas
+     FROM agendamentos a
+     JOIN integracao_correcoes c ON c.agendamento_id = a.id AND c.cliente_id = a.cliente_id AND c.tipo IN ('sumiu', 'cancelada')
+    WHERE a.cliente_id = 'CLI-904' AND COALESCE(a.lembretes_enviados, '') <> ''
+      AND a.inicio >= '2026-12-07' AND a.inicio < '2026-12-11' AND c.em >= '2026-12-07';
+   ```
+
+   O número é o de pacientes cuja consulta tinha lembrete marcado e depois foi achada fora do Reservio; o lembrete
+   pode ter saído antes ou depois dessa conferência (o banco guarda que saiu, não a hora). A consulta apagada antes da
+   conferência não aparece.
+
 5. **O teste de ponta a ponta, com a clínica.** No Reservio, a equipe marca uma consulta de teste para hoje e cancela
    outra de teste: em até 10 minutos, a nova aparece na RXSync e a cancelada sai. Na RXSync, uma consulta de teste
    cancelada não volta depois de 2 leituras pela data (uns 20 minutos: o `janela_em` da clínica mudou duas vezes desde
