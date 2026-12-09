@@ -295,12 +295,14 @@ apagar as consultas que vieram de lá, e o gatilho não guarda nada.
 |---|---|---|
 | A cancelada excluída pela equipe, com a reserva ligada e ativa lá | `12_rsv_n1_excluida_nao_volta` | a reserva não volta como consulta; a tarefa "Cancele no Reservio" fica aberta |
 | A cancelada sem a reserva ligada (de antes de conectar), excluída | `12_rsv_n1_excluida_sem_codigo_nao_volta` | a leitura acha a reserva pelo início e telefone, não a traz, guarda pelo código e abre a tarefa |
+| A tarefa já resolvida ("Já fiz no Reservio") e depois a consulta excluída (revisão de 09/12) | `12_rsv_n1_excluida_tarefa_resolvida_nao_reabre` | nenhuma tarefa nova: o WhatsApp de alertas não recebe "Cancele no Reservio" de novo (falhava no código de antes) |
+| A consulta já ligada, com uma guardada sem código no mesmo horário e telefone (revisão de 09/12) | `12_rsv_ups_ligada_sem_codigo_atualiza` | a remarcação no Reservio chega pela leitura; a guardada sem código só barra a reserva sem consulta ligada |
 
 **A consulta desmarcada no Reservio** não recebe a confirmação que ia sair: o 11 só manda o lembrete da consulta
 conferida nos últimos 15 minutos, e a conferência que acha a reserva cancelada, ou que sumiu, cancela a consulta antes
 (`12_rsv_lembrete_cancelada`, `11_lembrete_reservio_marcada_sumiu`).
 
-**Os riscos menores da mesma revisão** (a contagem que diz "igual" sem conferir o estado da reserva casada pelo código,
+**Os riscos menores da mesma revisão e da de 09/12** (o `cancelado_em` vazio nas antigas, a remarcação da excluída para mais à frente, a limpeza que depende do 12 ativo, a tarefa sem o nome; a contagem que diz "igual" sem conferir o estado da reserva casada pelo código,
 o `alterado_por` da cancelada que fica, a leitura que atravessa a meia-noite, a rodada lenta e a trava de 10 minutos, o
 4xx depois de pular uma página, as buscas dos outros dias pelos horários mais próximos e os estados fora da lista na
 primeira contagem) vão num PR logo depois deste, para não atrasar o religar; nenhum deles faz uma consulta cancelada

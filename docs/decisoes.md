@@ -8540,6 +8540,11 @@ pergunta repetida; a retomada sai do 10**
     e telefone, guarda pelo código e abre a tarefa. A reserva criada **depois** do cancelamento continua sendo consulta
     nova. A linha sai quando a reserva volta cancelada de lá, 2 dias depois do horário ou com a integração apagada; o
     "Desconectar" do painel marca a clínica antes de apagar as consultas que vieram de lá, e o gatilho não guarda nada;
+    a revisão do orquestrador de 09/12/2026: a tarefa "cancelar" já resolvida ("Já fiz no Reservio" ou o Reservio) não
+    reabre quando a equipe exclui a consulta (o gatilho confere a aberta e a resolvida, antes de o `CASCADE` apagar a
+    resolvida), e o WhatsApp de alertas não recebe "Cancele no Reservio" de novo; no 12, a guardada pelo código barra a
+    reserva sempre, e a guardada sem código só a reserva ainda sem consulta ligada (a já ligada segue cancelando e
+    remarcando pela leitura; o texto anterior já fazia isso pela precedência do `AND`, agora explícito);
   - **a consulta desmarcada no Reservio não recebe a confirmação que ia sair**: já vale desde a DEC-311 e a DEC-313 (o
     11 só manda o lembrete da consulta conferida nos últimos 15 minutos; a conferência acha a reserva cancelada, ou que
     sumiu, e cancela a consulta antes). Os cenários `12_rsv_lembrete_cancelada` e `11_lembrete_reservio_marcada_sumiu`
@@ -8560,7 +8565,7 @@ pergunta repetida; a retomada sai do 10**
   primeira versão deste conserto: `12_rsv_b1_sem_codigo_cancelada_nao_volta`, `12_rsv_estado_desconhecido_nao_trava`,
   `12_rsv_janela_horario_reaproveitado`, `12_rsv_janela_pagina_4xx_recomeca` e
   `12_rsv_janela_codigo_com_inicio_mudado`, da revisão das correções, `12_rsv_b1_duas_reservas_nao_volta`, e da terceira revisão (N1),
-  `12_rsv_n1_excluida_nao_volta` e `12_rsv_n1_excluida_sem_codigo_nao_volta`; o `12_rsv_sync_nova_com_cancelada_no_horario` (a reserva criada depois do
+  `12_rsv_n1_excluida_nao_volta` e `12_rsv_n1_excluida_sem_codigo_nao_volta`, e da revisão de 09/12, `12_rsv_n1_excluida_tarefa_resolvida_nao_reabre` (falhava no código de antes) e `12_rsv_ups_ligada_sem_codigo_atualiza` (trava a regra); o `12_rsv_sync_nova_com_cancelada_no_horario` (a reserva criada depois do
   cancelamento entra) continua. Só o `rxsync-sistema` (o painel não muda).
 - **Código antigo:** —
 - **Origem:** a revisão independente dos #415 e #416, trazida pelo orquestrador em 08/12/2026, a revisão

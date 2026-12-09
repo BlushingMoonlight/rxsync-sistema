@@ -163,8 +163,10 @@ BEGIN
      WHERE agendamento_id = OLD.id AND tipo IN ('cancelar', 'cancelar_antiga') AND resolvido_em IS NULL;
     INSERT INTO integracao_pendencias (cliente_id, plataforma, tipo, externo_id, inicio, fim, quem)
     SELECT OLD.cliente_id, v_plat, 'cancelar', OLD.externo_id, COALESCE(OLD.externo_inicio, OLD.inicio), COALESCE(OLD.externo_fim, OLD.fim), v_quem
+     -- nem a aberta nem a já resolvida (a equipe tocou "Já fiz no Reservio", ou o Reservio cancelou): a resolvida cai no
+     -- CASCADE junto com a consulta, e uma nova mandaria "Cancele no Reservio" de novo ao WhatsApp da clínica
      WHERE NOT EXISTS (SELECT 1 FROM integracao_pendencias q WHERE q.cliente_id = OLD.cliente_id AND q.externo_id = OLD.externo_id
-                         AND q.tipo IN ('cancelar', 'cancelar_antiga') AND q.resolvido_em IS NULL)
+                         AND q.tipo IN ('cancelar', 'cancelar_antiga'))
     ON CONFLICT DO NOTHING;
   ELSIF rx_tel_chave(OLD.telefone_paciente) IS NOT NULL THEN
     -- sem a reserva ligada: o início e a chave do telefone; a leitura liga e abre a tarefa se achar a reserva lá
