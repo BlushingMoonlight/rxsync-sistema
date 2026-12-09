@@ -7,7 +7,7 @@
   "mostrar_corpo_http": true,
   "_espera": [
     "[{\"tipo\":\"formulario.enviado\",\"estado\":\"erro\",\"sem_corpo\":true,\"tentativas\":1}]",
-    "/webhook/notificar",
+    "sub-workflow 02 - Sistema - Avisos",
     "foi recusado por ela (código 409)"
   ],
   "_nao_espera": [

@@ -428,39 +428,66 @@
     {
       "id": "cd662569-70d6-4ba4-8075-56c9a388e762",
       "name": "Notificar (aviso)",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
       "onError": "continueRegularOutput",
       "position": [
         672,
         0
       ],
       "parameters": {
-        "method": "POST",
-        "url": "https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io/webhook/notificar",
-        "authentication": "genericCredentialType",
-        "genericAuthType": "httpHeaderAuth",
-        "sendBody": true,
-        "bodyParameters": {
-          "parameters": [
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "h3mha5Vz9UKKlWZM",
+          "cachedResultName": "02 - Sistema - Avisos"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "categoria": "clientes",
+            "texto": "=⏳ Teste chegando ao fim\n\n{{ $('Classificar').item.json.nome_exibicao }}\nCliente: {{ $('Classificar').item.json.cliente_id }}\nÚltimo dia: {{ $('Classificar').item.json.trial_fim_br }}\nPlano: {{ $('Classificar').item.json.plano }}\n\nAviso enviado por e-mail."
+          },
+          "matchingColumns": [],
+          "schema": [
             {
-              "name": "categoria",
-              "value": "clientes"
+              "id": "categoria",
+              "displayName": "categoria",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
             },
             {
-              "name": "texto",
-              "value": "=⏳ Teste chegando ao fim\n\n{{ $('Classificar').item.json.nome_exibicao }}\nCliente: {{ $('Classificar').item.json.cliente_id }}\nÚltimo dia: {{ $('Classificar').item.json.trial_fim_br }}\nPlano: {{ $('Classificar').item.json.plano }}\n\nAviso enviado por e-mail."
+              "id": "texto",
+              "displayName": "texto",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "cliente_id",
+              "displayName": "cliente_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": true
             }
-          ]
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
         },
+        "mode": "each",
         "options": {
-          "timeout": 15000
-        }
-      },
-      "credentials": {
-        "httpHeaderAuth": {
-          "id": "7RJK1QI2PSCAwlSg",
-          "name": "Evolution API"
+          "waitForSubWorkflow": false
         }
       }
     },
@@ -549,39 +576,66 @@
     {
       "id": "258301e8-302a-4be5-8ce8-cbc563857a6b",
       "name": "Notificar (encerrado)",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
       "onError": "continueRegularOutput",
       "position": [
         672,
         192
       ],
       "parameters": {
-        "method": "POST",
-        "url": "https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io/webhook/notificar",
-        "authentication": "genericCredentialType",
-        "genericAuthType": "httpHeaderAuth",
-        "sendBody": true,
-        "bodyParameters": {
-          "parameters": [
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "h3mha5Vz9UKKlWZM",
+          "cachedResultName": "02 - Sistema - Avisos"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "categoria": "clientes",
+            "texto": "=🔒 Teste encerrado, assistente pausada\n\n{{ $('Classificar').item.json.nome_exibicao }}\nCliente: {{ $('Classificar').item.json.cliente_id }}\nPlano: {{ $('Classificar').item.json.plano }} — R$ {{ $('Classificar').item.json.valor_mensal }}/mês\n\nLink de pagamento enviado pelo Asaas (workflow 30). Quando pagar, o status vira Pago sozinho e o workflow 25 religa sozinho."
+          },
+          "matchingColumns": [],
+          "schema": [
             {
-              "name": "categoria",
-              "value": "clientes"
+              "id": "categoria",
+              "displayName": "categoria",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
             },
             {
-              "name": "texto",
-              "value": "=🔒 Teste encerrado, assistente pausada\n\n{{ $('Classificar').item.json.nome_exibicao }}\nCliente: {{ $('Classificar').item.json.cliente_id }}\nPlano: {{ $('Classificar').item.json.plano }} — R$ {{ $('Classificar').item.json.valor_mensal }}/mês\n\nLink de pagamento enviado pelo Asaas (workflow 30). Quando pagar, o status vira Pago sozinho e o workflow 25 religa sozinho."
+              "id": "texto",
+              "displayName": "texto",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "cliente_id",
+              "displayName": "cliente_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": true
             }
-          ]
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
         },
+        "mode": "each",
         "options": {
-          "timeout": 15000
-        }
-      },
-      "credentials": {
-        "httpHeaderAuth": {
-          "id": "7RJK1QI2PSCAwlSg",
-          "name": "Evolution API"
+          "waitForSubWorkflow": false
         }
       }
     },
@@ -669,39 +723,66 @@
     {
       "id": "37d3c789-128b-4d7f-9871-26e3228d383c",
       "name": "Notificar (reativado)",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
       "onError": "continueRegularOutput",
       "position": [
         672,
         384
       ],
       "parameters": {
-        "method": "POST",
-        "url": "https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io/webhook/notificar",
-        "authentication": "genericCredentialType",
-        "genericAuthType": "httpHeaderAuth",
-        "sendBody": true,
-        "bodyParameters": {
-          "parameters": [
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "h3mha5Vz9UKKlWZM",
+          "cachedResultName": "02 - Sistema - Avisos"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "categoria": "clientes",
+            "texto": "=✅ Teste virou contrato\n\n{{ $('Classificar').item.json.nome_exibicao }}\nCliente: {{ $('Classificar').item.json.cliente_id }}\nAssistente no ar. Modalidade: contratado."
+          },
+          "matchingColumns": [],
+          "schema": [
             {
-              "name": "categoria",
-              "value": "clientes"
+              "id": "categoria",
+              "displayName": "categoria",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
             },
             {
-              "name": "texto",
-              "value": "=✅ Teste virou contrato\n\n{{ $('Classificar').item.json.nome_exibicao }}\nCliente: {{ $('Classificar').item.json.cliente_id }}\nAssistente no ar. Modalidade: contratado."
+              "id": "texto",
+              "displayName": "texto",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "cliente_id",
+              "displayName": "cliente_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": true
             }
-          ]
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
         },
+        "mode": "each",
         "options": {
-          "timeout": 15000
-        }
-      },
-      "credentials": {
-        "httpHeaderAuth": {
-          "id": "7RJK1QI2PSCAwlSg",
-          "name": "Evolution API"
+          "waitForSubWorkflow": false
         }
       }
     },
@@ -737,39 +818,66 @@
     {
       "id": "847486a9-718c-4cf0-b2d6-bacb4cbe88bb",
       "name": "Notificar (convertido)",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
       "onError": "continueRegularOutput",
       "position": [
         224,
         576
       ],
       "parameters": {
-        "method": "POST",
-        "url": "https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io/webhook/notificar",
-        "authentication": "genericCredentialType",
-        "genericAuthType": "httpHeaderAuth",
-        "sendBody": true,
-        "bodyParameters": {
-          "parameters": [
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "h3mha5Vz9UKKlWZM",
+          "cachedResultName": "02 - Sistema - Avisos"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "categoria": "clientes",
+            "texto": "=✅ Pago durante a implantação\n\n{{ $('Classificar').item.json.nome_exibicao }}\nCliente: {{ $('Classificar').item.json.cliente_id }}\nModalidade: contratado. Etapa do onboarding: {{ $('Classificar').item.json.status_novo }}."
+          },
+          "matchingColumns": [],
+          "schema": [
             {
-              "name": "categoria",
-              "value": "clientes"
+              "id": "categoria",
+              "displayName": "categoria",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
             },
             {
-              "name": "texto",
-              "value": "=✅ Pago durante a implantação\n\n{{ $('Classificar').item.json.nome_exibicao }}\nCliente: {{ $('Classificar').item.json.cliente_id }}\nModalidade: contratado. Etapa do onboarding: {{ $('Classificar').item.json.status_novo }}."
+              "id": "texto",
+              "displayName": "texto",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "cliente_id",
+              "displayName": "cliente_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": true
             }
-          ]
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
         },
+        "mode": "each",
         "options": {
-          "timeout": 15000
-        }
-      },
-      "credentials": {
-        "httpHeaderAuth": {
-          "id": "7RJK1QI2PSCAwlSg",
-          "name": "Evolution API"
+          "waitForSubWorkflow": false
         }
       }
     },
@@ -820,39 +928,66 @@
     {
       "id": "4967034e-6c42-450e-a08c-fd03ee7a3ed5",
       "name": "Notificar (aviso de exclusão)",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
       "onError": "continueRegularOutput",
       "position": [
         224,
         768
       ],
       "parameters": {
-        "method": "POST",
-        "url": "https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io/webhook/notificar",
-        "authentication": "genericCredentialType",
-        "genericAuthType": "httpHeaderAuth",
-        "sendBody": true,
-        "bodyParameters": {
-          "parameters": [
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "h3mha5Vz9UKKlWZM",
+          "cachedResultName": "02 - Sistema - Avisos"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "categoria": "sistema",
+            "texto": "=🗑️ Dados serão apagados amanhã\n\n{{ $('Classificar').item.json.nome_exibicao }}\nCliente: {{ $('Classificar').item.json.cliente_id }}\nMotivo: {{ $('Classificar').item.json.motivo === 'abandono' ? 'abandonou o cadastro (sem conectar o WhatsApp há mais de 30 dias)' : 'teste encerrado sem pagamento há mais de 15 dias' }}\nContato: {{ $('Classificar').item.json.email }} / {{ $('Classificar').item.json.telefone }}\n\nPara SEGURAR: escreva uma data futura (AAAA-MM-DD) na coluna expurgo_aviso desta linha.\nSe ele fechou: marque status = Pago.\nSem ação, apago no primeiro ciclo depois das 8h de amanhã."
+          },
+          "matchingColumns": [],
+          "schema": [
             {
-              "name": "categoria",
-              "value": "sistema"
+              "id": "categoria",
+              "displayName": "categoria",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
             },
             {
-              "name": "texto",
-              "value": "=🗑️ Dados serão apagados amanhã\n\n{{ $('Classificar').item.json.nome_exibicao }}\nCliente: {{ $('Classificar').item.json.cliente_id }}\nMotivo: {{ $('Classificar').item.json.motivo === 'abandono' ? 'abandonou o cadastro (sem conectar o WhatsApp há mais de 30 dias)' : 'teste encerrado sem pagamento há mais de 15 dias' }}\nContato: {{ $('Classificar').item.json.email }} / {{ $('Classificar').item.json.telefone }}\n\nPara SEGURAR: escreva uma data futura (AAAA-MM-DD) na coluna expurgo_aviso desta linha.\nSe ele fechou: marque status = Pago.\nSem ação, apago no primeiro ciclo depois das 8h de amanhã."
+              "id": "texto",
+              "displayName": "texto",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "cliente_id",
+              "displayName": "cliente_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": true
             }
-          ]
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
         },
+        "mode": "each",
         "options": {
-          "timeout": 15000
-        }
-      },
-      "credentials": {
-        "httpHeaderAuth": {
-          "id": "7RJK1QI2PSCAwlSg",
-          "name": "Evolution API"
+          "waitForSubWorkflow": false
         }
       }
     },
@@ -887,39 +1022,66 @@
     {
       "id": "48b956ca-5e6c-4017-89ef-2e110d220533",
       "name": "Notificar (teste parado)",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
       "onError": "continueRegularOutput",
       "position": [
         224,
         960
       ],
       "parameters": {
-        "method": "POST",
-        "url": "https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io/webhook/notificar",
-        "authentication": "genericCredentialType",
-        "genericAuthType": "httpHeaderAuth",
-        "sendBody": true,
-        "bodyParameters": {
-          "parameters": [
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "h3mha5Vz9UKKlWZM",
+          "cachedResultName": "02 - Sistema - Avisos"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "categoria": "clientes",
+            "texto": "=🐌 Teste parado\n\n{{ $('Classificar').item.json.nome_exibicao }}\nCliente: {{ $('Classificar').item.json.cliente_id }}\nCadastrou há {{ $('Classificar').item.json.dias_desde_aceite }} dias e ainda não foi ao ar. Etapa: {{ $('Classificar').item.json.status_atual }}.\nContato: {{ $('Classificar').item.json.email }} / {{ $('Classificar').item.json.telefone }}\n\nVale uma mensagem pessoal para destravar. Se ficar 30 dias parado, os dados são apagados."
+          },
+          "matchingColumns": [],
+          "schema": [
             {
-              "name": "categoria",
-              "value": "clientes"
+              "id": "categoria",
+              "displayName": "categoria",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
             },
             {
-              "name": "texto",
-              "value": "=🐌 Teste parado\n\n{{ $('Classificar').item.json.nome_exibicao }}\nCliente: {{ $('Classificar').item.json.cliente_id }}\nCadastrou há {{ $('Classificar').item.json.dias_desde_aceite }} dias e ainda não foi ao ar. Etapa: {{ $('Classificar').item.json.status_atual }}.\nContato: {{ $('Classificar').item.json.email }} / {{ $('Classificar').item.json.telefone }}\n\nVale uma mensagem pessoal para destravar. Se ficar 30 dias parado, os dados são apagados."
+              "id": "texto",
+              "displayName": "texto",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "cliente_id",
+              "displayName": "cliente_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": true
             }
-          ]
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
         },
+        "mode": "each",
         "options": {
-          "timeout": 15000
-        }
-      },
-      "credentials": {
-        "httpHeaderAuth": {
-          "id": "7RJK1QI2PSCAwlSg",
-          "name": "Evolution API"
+          "waitForSubWorkflow": false
         }
       }
     },
@@ -1118,78 +1280,132 @@
     {
       "id": "fa595822-76cf-423f-a9c1-786a4feade00",
       "name": "Notificar (dados apagados)",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
       "onError": "continueRegularOutput",
       "position": [
         2016,
         1056
       ],
       "parameters": {
-        "method": "POST",
-        "url": "https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io/webhook/notificar",
-        "authentication": "genericCredentialType",
-        "genericAuthType": "httpHeaderAuth",
-        "sendBody": true,
-        "bodyParameters": {
-          "parameters": [
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "h3mha5Vz9UKKlWZM",
+          "cachedResultName": "02 - Sistema - Avisos"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "categoria": "sistema",
+            "texto": "=🧹 Dados apagados\n\n{{ $('Classificar').item.json.nome_exibicao }}\nCliente: {{ $('Classificar').item.json.cliente_id }}\nMotivo: {{ $('Classificar').item.json.motivo === 'abandono' ? 'abandonou o cadastro (sem conectar o WhatsApp há mais de 30 dias)' : 'teste encerrado sem pagamento há mais de 15 dias' }}\n\nEvolution: {{ $('Conferir exclusão').item.json.evolution }} · Inbox WhatsApp: {{ $('Conferir exclusão').item.json.inbox_whatsapp }} · Inbox teste: {{ $('Conferir exclusão').item.json.inbox_teste }}\nAsaas, assinatura: {{ $('Conferir exclusão').item.json.asaas_assinatura }} · taxa: {{ $('Conferir exclusão').item.json.asaas_taxa }}\nPostgres: {{ $('Conferir exclusão').item.json.postgres }}\n\nFaltou só o que não fica no sistema: se ele pediu exportação, ela já deveria ter ido antes."
+          },
+          "matchingColumns": [],
+          "schema": [
             {
-              "name": "categoria",
-              "value": "sistema"
+              "id": "categoria",
+              "displayName": "categoria",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
             },
             {
-              "name": "texto",
-              "value": "=🧹 Dados apagados\n\n{{ $('Classificar').item.json.nome_exibicao }}\nCliente: {{ $('Classificar').item.json.cliente_id }}\nMotivo: {{ $('Classificar').item.json.motivo === 'abandono' ? 'abandonou o cadastro (sem conectar o WhatsApp há mais de 30 dias)' : 'teste encerrado sem pagamento há mais de 15 dias' }}\n\nEvolution: {{ $('Conferir exclusão').item.json.evolution }} · Inbox WhatsApp: {{ $('Conferir exclusão').item.json.inbox_whatsapp }} · Inbox teste: {{ $('Conferir exclusão').item.json.inbox_teste }}\nAsaas, assinatura: {{ $('Conferir exclusão').item.json.asaas_assinatura }} · taxa: {{ $('Conferir exclusão').item.json.asaas_taxa }}\nPostgres: {{ $('Conferir exclusão').item.json.postgres }}\n\nFaltou só o que não fica no sistema: se ele pediu exportação, ela já deveria ter ido antes."
+              "id": "texto",
+              "displayName": "texto",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "cliente_id",
+              "displayName": "cliente_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": true
             }
-          ]
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
         },
+        "mode": "each",
         "options": {
-          "timeout": 15000
-        }
-      },
-      "credentials": {
-        "httpHeaderAuth": {
-          "id": "7RJK1QI2PSCAwlSg",
-          "name": "Evolution API"
+          "waitForSubWorkflow": false
         }
       }
     },
     {
       "id": "758062e2-a5ef-417a-a2c1-6c1173bac50d",
       "name": "Notificar (falha na exclusão)",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
       "onError": "continueRegularOutput",
       "position": [
         1792,
         1248
       ],
       "parameters": {
-        "method": "POST",
-        "url": "https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io/webhook/notificar",
-        "authentication": "genericCredentialType",
-        "genericAuthType": "httpHeaderAuth",
-        "sendBody": true,
-        "bodyParameters": {
-          "parameters": [
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "h3mha5Vz9UKKlWZM",
+          "cachedResultName": "02 - Sistema - Avisos"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "categoria": "sistema",
+            "texto": "=⚠️ Falha ao apagar dados\n\n{{ $('Classificar').item.json.nome_exibicao }}\nCliente: {{ $('Classificar').item.json.cliente_id }}\nEvolution: {{ $json.evolution }} · Inbox WhatsApp: {{ $json.inbox_whatsapp }} · Inbox teste: {{ $json.inbox_teste }}\nAsaas, assinatura: {{ $json.asaas_assinatura }} · taxa: {{ $json.asaas_taxa }} · Postgres: {{ $json.postgres }}\n\nNada foi marcado como apagado. Vou tentar de novo no próximo ciclo; se persistir, apague na mão."
+          },
+          "matchingColumns": [],
+          "schema": [
             {
-              "name": "categoria",
-              "value": "sistema"
+              "id": "categoria",
+              "displayName": "categoria",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
             },
             {
-              "name": "texto",
-              "value": "=⚠️ Falha ao apagar dados\n\n{{ $('Classificar').item.json.nome_exibicao }}\nCliente: {{ $('Classificar').item.json.cliente_id }}\nEvolution: {{ $json.evolution }} · Inbox WhatsApp: {{ $json.inbox_whatsapp }} · Inbox teste: {{ $json.inbox_teste }}\nAsaas, assinatura: {{ $json.asaas_assinatura }} · taxa: {{ $json.asaas_taxa }} · Postgres: {{ $json.postgres }}\n\nNada foi marcado como apagado. Vou tentar de novo no próximo ciclo; se persistir, apague na mão."
+              "id": "texto",
+              "displayName": "texto",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "cliente_id",
+              "displayName": "cliente_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": true
             }
-          ]
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
         },
+        "mode": "each",
         "options": {
-          "timeout": 15000
-        }
-      },
-      "credentials": {
-        "httpHeaderAuth": {
-          "id": "7RJK1QI2PSCAwlSg",
-          "name": "Evolution API"
+          "waitForSubWorkflow": false
         }
       }
     },
@@ -1448,39 +1664,66 @@
     {
       "id": "92997c16-16d1-48f9-82e1-4c9a1e8bea57",
       "name": "Notificar (contrato parado)",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
       "onError": "continueRegularOutput",
       "position": [
         448,
         1632
       ],
       "parameters": {
-        "method": "POST",
-        "url": "https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io/webhook/notificar",
-        "authentication": "genericCredentialType",
-        "genericAuthType": "httpHeaderAuth",
-        "sendBody": true,
-        "bodyParameters": {
-          "parameters": [
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "h3mha5Vz9UKKlWZM",
+          "cachedResultName": "02 - Sistema - Avisos"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "categoria": "clientes",
+            "texto": "={{ $('Classificar').item.json.aviso_equipe }}"
+          },
+          "matchingColumns": [],
+          "schema": [
             {
-              "name": "categoria",
-              "value": "clientes"
+              "id": "categoria",
+              "displayName": "categoria",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
             },
             {
-              "name": "texto",
-              "value": "={{ $('Classificar').item.json.aviso_equipe }}"
+              "id": "texto",
+              "displayName": "texto",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "cliente_id",
+              "displayName": "cliente_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": true
             }
-          ]
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
         },
+        "mode": "each",
         "options": {
-          "timeout": 15000
-        }
-      },
-      "credentials": {
-        "httpHeaderAuth": {
-          "id": "7RJK1QI2PSCAwlSg",
-          "name": "Evolution API"
+          "waitForSubWorkflow": false
         }
       }
     },
@@ -1589,39 +1832,66 @@
     {
       "id": "9774c36d-eeaf-431d-a2ca-3e5b85fcf416",
       "name": "Notificar (contrato encerrado)",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
       "onError": "continueRegularOutput",
       "position": [
         896,
         1728
       ],
       "parameters": {
-        "method": "POST",
-        "url": "https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io/webhook/notificar",
-        "authentication": "genericCredentialType",
-        "genericAuthType": "httpHeaderAuth",
-        "sendBody": true,
-        "bodyParameters": {
-          "parameters": [
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "h3mha5Vz9UKKlWZM",
+          "cachedResultName": "02 - Sistema - Avisos"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "categoria": "clientes",
+            "texto": "=🛑 Contrato encerrado por falta de pagamento\n\n{{ $('Classificar').item.json.nome_exibicao }} ({{ $('Classificar').item.json.cliente_id }})\n{{ $('Classificar').item.json.dias_desde_aceite }} dias do aceite, sem pagamento no Asaas. O 31 encerra na próxima rodada das 8h10 (e-mail de cancelamento à clínica), {{ ($json.r || {}).fila ? 'a assinatura é cancelada pela fila do Asaas' : 'não havia assinatura no Asaas' }} e os dados são apagados 15 dias depois (DEC-121)."
+          },
+          "matchingColumns": [],
+          "schema": [
             {
-              "name": "categoria",
-              "value": "clientes"
+              "id": "categoria",
+              "displayName": "categoria",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
             },
             {
-              "name": "texto",
-              "value": "=🛑 Contrato encerrado por falta de pagamento\n\n{{ $('Classificar').item.json.nome_exibicao }} ({{ $('Classificar').item.json.cliente_id }})\n{{ $('Classificar').item.json.dias_desde_aceite }} dias do aceite, sem pagamento no Asaas. O 31 encerra na próxima rodada das 8h10 (e-mail de cancelamento à clínica), {{ ($json.r || {}).fila ? 'a assinatura é cancelada pela fila do Asaas' : 'não havia assinatura no Asaas' }} e os dados são apagados 15 dias depois (DEC-121)."
+              "id": "texto",
+              "displayName": "texto",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "cliente_id",
+              "displayName": "cliente_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": true
             }
-          ]
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
         },
+        "mode": "each",
         "options": {
-          "timeout": 15000
-        }
-      },
-      "credentials": {
-        "httpHeaderAuth": {
-          "id": "7RJK1QI2PSCAwlSg",
-          "name": "Evolution API"
+          "waitForSubWorkflow": false
         }
       }
     },
@@ -1652,39 +1922,66 @@
     {
       "id": "58cec9fa-d8c3-49cb-b4e2-a322a9a86748",
       "name": "Notificar (encerramento adiado)",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
       "onError": "continueRegularOutput",
       "position": [
         896,
         1920
       ],
       "parameters": {
-        "method": "POST",
-        "url": "https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io/webhook/notificar",
-        "authentication": "genericCredentialType",
-        "genericAuthType": "httpHeaderAuth",
-        "sendBody": true,
-        "bodyParameters": {
-          "parameters": [
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "h3mha5Vz9UKKlWZM",
+          "cachedResultName": "02 - Sistema - Avisos"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "categoria": "clientes",
+            "texto": "=⏸️ Contrato sem pagamento NÃO encerrado\n\n{{ $('Classificar').item.json.nome_exibicao }} ({{ $('Classificar').item.json.cliente_id }})\n{{ $('Classificar').item.json.dias_desde_aceite }} dias do aceite: {{ $('Pode encerrar?').item.json.motivo }}. Confira no Asaas; amanhã o 25 confere de novo (DEC-121)."
+          },
+          "matchingColumns": [],
+          "schema": [
             {
-              "name": "categoria",
-              "value": "clientes"
+              "id": "categoria",
+              "displayName": "categoria",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
             },
             {
-              "name": "texto",
-              "value": "=⏸️ Contrato sem pagamento NÃO encerrado\n\n{{ $('Classificar').item.json.nome_exibicao }} ({{ $('Classificar').item.json.cliente_id }})\n{{ $('Classificar').item.json.dias_desde_aceite }} dias do aceite: {{ $('Pode encerrar?').item.json.motivo }}. Confira no Asaas; amanhã o 25 confere de novo (DEC-121)."
+              "id": "texto",
+              "displayName": "texto",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "cliente_id",
+              "displayName": "cliente_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": true
             }
-          ]
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
         },
+        "mode": "each",
         "options": {
-          "timeout": 15000
-        }
-      },
-      "credentials": {
-        "httpHeaderAuth": {
-          "id": "7RJK1QI2PSCAwlSg",
-          "name": "Evolution API"
+          "waitForSubWorkflow": false
         }
       }
     },
@@ -1804,39 +2101,66 @@
     {
       "id": "1a86dcf2-c455-43b5-ade7-b2eb0a8abc1b",
       "name": "Notificar (contatos do Chatwoot)",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
       "onError": "continueRegularOutput",
       "position": [
         1232,
         1552
       ],
       "parameters": {
-        "method": "POST",
-        "url": "https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io/webhook/notificar",
-        "authentication": "genericCredentialType",
-        "genericAuthType": "httpHeaderAuth",
-        "sendBody": true,
-        "bodyParameters": {
-          "parameters": [
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "h3mha5Vz9UKKlWZM",
+          "cachedResultName": "02 - Sistema - Avisos"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "categoria": "clientes",
+            "texto": "=⚠️ Chatwoot: contatos da clínica que saiu não foram apagados\n\nCliente: {{ $json.cliente_id }}\n{{ $json.erro ? 'Motivo: ' + $json.erro + '. Nenhum contato foi apagado.' : $json.falhas + ' contato(s) não foram apagados (' + $json.apagados + ' foram).' }}\n\nConfira no Chatwoot (Contatos). A caixa da clínica foi apagada do mesmo jeito."
+          },
+          "matchingColumns": [],
+          "schema": [
             {
-              "name": "categoria",
-              "value": "clientes"
+              "id": "categoria",
+              "displayName": "categoria",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
             },
             {
-              "name": "texto",
-              "value": "=⚠️ Chatwoot: contatos da clínica que saiu não foram apagados\n\nCliente: {{ $json.cliente_id }}\n{{ $json.erro ? 'Motivo: ' + $json.erro + '. Nenhum contato foi apagado.' : $json.falhas + ' contato(s) não foram apagados (' + $json.apagados + ' foram).' }}\n\nConfira no Chatwoot (Contatos). A caixa da clínica foi apagada do mesmo jeito."
+              "id": "texto",
+              "displayName": "texto",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "cliente_id",
+              "displayName": "cliente_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": true
             }
-          ]
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
         },
+        "mode": "each",
         "options": {
-          "timeout": 15000
-        }
-      },
-      "credentials": {
-        "httpHeaderAuth": {
-          "id": "7RJK1QI2PSCAwlSg",
-          "name": "Evolution API"
+          "waitForSubWorkflow": false
         }
       }
     },
@@ -2094,39 +2418,66 @@
     {
       "id": "33a04bab-5341-4229-b00c-e1f70d84e59b",
       "name": "Notificar (aviso dos Termos)",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
       "onError": "continueRegularOutput",
       "position": [
         448,
         2400
       ],
       "parameters": {
-        "method": "POST",
-        "url": "https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io/webhook/notificar",
-        "authentication": "genericCredentialType",
-        "genericAuthType": "httpHeaderAuth",
-        "sendBody": true,
-        "bodyParameters": {
-          "parameters": [
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "h3mha5Vz9UKKlWZM",
+          "cachedResultName": "02 - Sistema - Avisos"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "categoria": "clientes",
+            "texto": "=📄 Aviso dos Termos não saiu\n\n{{ ($json.r || {}).aviso_equipe || $json.aviso_equipe }}"
+          },
+          "matchingColumns": [],
+          "schema": [
             {
-              "name": "categoria",
-              "value": "clientes"
+              "id": "categoria",
+              "displayName": "categoria",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
             },
             {
-              "name": "texto",
-              "value": "=📄 Aviso dos Termos não saiu\n\n{{ ($json.r || {}).aviso_equipe || $json.aviso_equipe }}"
+              "id": "texto",
+              "displayName": "texto",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "cliente_id",
+              "displayName": "cliente_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": true
             }
-          ]
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
         },
+        "mode": "each",
         "options": {
-          "timeout": 15000
-        }
-      },
-      "credentials": {
-        "httpHeaderAuth": {
-          "id": "7RJK1QI2PSCAwlSg",
-          "name": "Evolution API"
+          "waitForSubWorkflow": false
         }
       }
     }

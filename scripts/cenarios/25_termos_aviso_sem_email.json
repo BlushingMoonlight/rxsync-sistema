@@ -24,7 +24,7 @@
   "_espera": [
     "Tem aviso dos Termos? [saída 1]",
     "Tem falha a avisar? [saída 0]",
-    "POST https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io/webhook/notificar",
+    "sub-workflow 02 - Sistema - Avisos",
     "não tem e-mail válido no cadastro"
   ],
   "_nao_espera": [

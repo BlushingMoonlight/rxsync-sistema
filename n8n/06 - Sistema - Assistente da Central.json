@@ -667,39 +667,66 @@
     {
       "id": "e042b359-1a27-bdb1-6c52-1d4c0c1a0372",
       "name": "Notificar (caminho inventado)",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
       "onError": "continueRegularOutput",
       "position": [
         4620,
         160
       ],
       "parameters": {
-        "method": "POST",
-        "url": "https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io/webhook/notificar",
-        "authentication": "genericCredentialType",
-        "genericAuthType": "httpHeaderAuth",
-        "sendBody": true,
-        "bodyParameters": {
-          "parameters": [
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "h3mha5Vz9UKKlWZM",
+          "cachedResultName": "02 - Sistema - Avisos"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "categoria": "alertas",
+            "texto": "=🧭 Assistente da Central: caminho que não existe\n\nUma resposta do assistente da Central (workflow 06) citou um lugar da Central ou do painel que não existe. O caminho foi trocado antes de a resposta sair (pelo lugar certo ou pela busca).\n\nTrocas nesta resposta: {{ Number($('Conferir caminhos da resposta').first().json.caminhos_trocados) || 0 }}\n\nUm aviso por dia. Sem a pergunta e sem a resposta."
+          },
+          "matchingColumns": [],
+          "schema": [
             {
-              "name": "categoria",
-              "value": "alertas"
+              "id": "categoria",
+              "displayName": "categoria",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
             },
             {
-              "name": "texto",
-              "value": "=🧭 Assistente da Central: caminho que não existe\n\nUma resposta do assistente da Central (workflow 06) citou um lugar da Central ou do painel que não existe. O caminho foi trocado antes de a resposta sair (pelo lugar certo ou pela busca).\n\nTrocas nesta resposta: {{ Number($('Conferir caminhos da resposta').first().json.caminhos_trocados) || 0 }}\n\nUm aviso por dia. Sem a pergunta e sem a resposta."
+              "id": "texto",
+              "displayName": "texto",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "cliente_id",
+              "displayName": "cliente_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": true
             }
-          ]
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
         },
+        "mode": "each",
         "options": {
-          "timeout": 15000
-        }
-      },
-      "credentials": {
-        "httpHeaderAuth": {
-          "id": "7RJK1QI2PSCAwlSg",
-          "name": "Evolution API"
+          "waitForSubWorkflow": false
         }
       }
     }

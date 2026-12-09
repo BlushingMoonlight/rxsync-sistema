@@ -71,7 +71,7 @@ O repositório do antigo cliente Enterprise, do projeto do antigo cliente Enterp
   | Credencial | Para quê | Workflows |
   |---|---|---|
   | Postgres RXSync | o banco | todos (00 a 41) |
-  | Evolution API | a chave geral da Evolution **e** a senha do cabeçalho do `/notificar` e dos webhooks internos (#94, seção 4); trocada no fim da Fase 4, em 04/12/2026, junto com a `AUTHENTICATION_API_KEY` da Evolution (DEC-255) | chamam a Evolution de verdade: 05, 10, 12, 13, 23, 25 e 31; como senha: 00 a 04, 06, 11, 20 a 22, 24, 27, 29, 30, 32, 40 e 41 (conferido nos arquivos de `n8n/` em 01/12/2026) |
+  | Evolution API | a chave geral da Evolution; trocada no fim da Fase 4, em 04/12/2026, junto com a `AUTHENTICATION_API_KEY` da Evolution (DEC-255). Os avisos internos não a usam mais: vão ao 02 por dentro do n8n, sem senha (DEC-296); ela ainda é a senha do `/notificar` antigo (só durante a troca, para os 2 "Notificar" do 00) e dos webhooks das ferramentas da IA (`/acionar-equipe`, `/avaliacao`, `/agenda-reservio`; #94, seção 4) | só os que chamam a Evolution de verdade: 05, 10, 12, 13, 23, 25 e 31, mais o 02 (o `/notificar` antigo, durante a troca); o `verificar.mjs` confere |
   | Chatwoot - Bot Assistente RXSync | mensagens da IA e dos lembretes | 10, 11, 13, 14, 24, 28 |
   | Chatwoot - Admin | caixas, contatos, relatórios, envios da API | 23, 25, 28, 31 |
   | OpenAI account | IA dos pacientes, do assistente de gestão, da Central e do mini teste | 06, 10, 13, 40 |

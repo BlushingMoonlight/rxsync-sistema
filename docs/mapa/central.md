@@ -58,8 +58,8 @@ flowchart LR
   W06 -. falha: só o tipo do erro .-> W01
   W04 -->|código de 6 dígitos:<br/>só o e-mail de cadastro| RSC[Resend: e-mail<br/>de cadastro da Central]
   W04 -. entrada, bloqueio, edição .-> W02[02 Notificações]
-  W01[01 Alerta de erro] -->|/notificar| W02
-  W41[41 Formulário] -->|/notificar| W02
+  W01[01 Alerta de erro] -->|sub-workflow| W02
+  W41[41 Formulário] -->|sub-workflow| W02
   W02 -->|categoria, tipo, clínica, texto| F
   W02 -. notificação sem conteúdo<br/>e e-mail dos urgentes .-> AP[iPad do Jean]
   W05[05 Coleta] -->|foto do dia, WhatsApp, GitHub| F
@@ -362,10 +362,11 @@ Desde o PR 6 do plano [`docs/planos/2026-10-31-testes-do-jean.md`](../planos/202
 
 ```mermaid
 flowchart LR
-  W[workflows 00 a 41] -->|/notificar| W02[02 Avisos]
-  W01[01 falhas] -->|/notificar, assunto falhas| W02
-  W04[04 entradas e alerta de teste] -->|/notificar, assunto entradas| W02
-  W10[10 Precisa de você] -->|/notificar, painel_chamado| W02
+  W[workflows 01 a 45] -->|Executar workflow, sem senha| W02[02 Avisos]
+  W00[00 Aplicar SQL] -->|/notificar antigo, até o PR seguinte| W02
+  W01[01 falhas] -->|Executar workflow, assunto falhas| W02
+  W04[04 entradas e alerta de teste] -->|Executar workflow, assunto entradas| W02
+  W10[10 Precisa de você] -->|Executar workflow, painel_chamado| W02
   W02 -->|texto, 90 dias| AV[(central_avisos)]
   W02 -->|sinal vazio, VAPID| AP[Apple, Google...]
   AP --> SW[service worker da Central ou do painel] -->|push_resumo: só números| W04
@@ -576,3 +577,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-274](../decisoes.md#dec-274) · O ajuste fino da Central: os rótulos dos campos da ficha lidos do catálogo do painel, "O que ela faz", "Clínicas de teste", o menu Ações reordenado, o "‹ Voltar" para o Mais, a aparência no Mais, "Receita do mês" e "ir ao ar", sem números repetidos
 - [DEC-275](../decisoes.md#dec-275) · O número de avisos não lidos no botão Avisos (barra, trilho e menu), pelo `avisos_nao_lidos` do `inicio` (`sql/131`), e no "Mais" a soma das seções que ficaram nele
 - [DEC-277](../decisoes.md#dec-277) · O assistente da Central (06) sem a tela do meio da integração: o Reservio, o link, a importação e as importações em Agenda › Ajustes da agenda (`sql/133`)
+- [DEC-296](../decisoes.md#dec-296) · Avisos internos sem senha: os "Notificar (assunto)" (entradas, ações, falhas) chamam o 02 por dentro do n8n

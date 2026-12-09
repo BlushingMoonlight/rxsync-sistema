@@ -46,7 +46,7 @@
     "🔔 Equipe acionada"
   ],
   "_nao_espera": [
-    "webhook/notificar",
+    "sub-workflow 02 - Sistema - Avisos",
     "NÃO saiu"
   ]
 }

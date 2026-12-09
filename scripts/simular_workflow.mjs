@@ -35,6 +35,9 @@
 //       e endereço, sem cabeçalhos). Sem resposta no cenário, a chamada devolve statusCode 599.
 //       Nós HTTP (não Code) também aparecem em "HTTP simulado": método, endereço, os NOMES dos cabeçalhos ("(vazio)" quando
 //       o valor está vazio; o valor nunca aparece) e, com "mostrar_corpo_http": true no cenário, o corpo montado.
+//       Sub-workflow (nó "Executar workflow", como os "Notificar (...)" que chamam o 02, DEC-296): aparece em "Sub-workflow
+//       simulado" com o nome do workflow chamado e, com "mostrar_corpo_http", os campos montados (workflowInputs). Sem
+//       esperar o sub-workflow (waitForSubWorkflow false), o nó devolve os próprios itens, como no n8n.
 //       Webhook com a opção "Raw Body" (o 10, DEC-119): o corpo cru vai como arquivo (binary.data), como no n8n, e os nós
 //       Code o leem com this.helpers.getBinaryDataBuffer. No cenário, "_corpo_cru" no item dá os bytes exatos (sem ele,
 //       vale o JSON do body). "_assinar": "<segredo>" monta X-Chatwoot-Timestamp/Signature como o Chatwoot (com
@@ -170,6 +173,18 @@ function registrarHttp(n, lista, inp) {
     httpSimulado.push(`${p.method || 'GET'} ${ev(p.url)}${cab.length ? ' · cabeçalhos: ' + cab.join(', ') : ''}${corpo ? ' · corpo: ' + corpo : ''}`);
   }
 }
+// Nó "Executar workflow" simulado: anota o workflow chamado e, com "mostrar_corpo_http", os campos (workflowInputs).
+const subSimulado = [];
+function registrarSub(n, lista, inp) {
+  const p = n.parameters || {}, alvo = p.workflowId || {};
+  const nome = alvo.cachedResultName || String(alvo.value || '?');
+  const campos = (p.workflowInputs || {}).value || null;
+  for (const it of lista) {
+    const ev = v => { try { return avaliar(v, it.json, inp([it])); } catch (e) { return `(não montou: ${e.message})`; } };
+    const corpo = (cenario || {}).mostrar_corpo_http && campos ? JSON.stringify(Object.fromEntries(Object.entries(campos).map(([k, v]) => [k, ev(v)]))) : '';
+    subSimulado.push(`sub-workflow ${nome}${corpo ? ' · corpo: ' + corpo : ''}`);
+  }
+}
 // Webhook com "Raw Body": o corpo cru vai junto como arquivo (binary.data, base64), como no n8n.
 const comCorpoCru = (no, itens, cru) => (((no || {}).parameters || {}).options || {}).rawBody !== true ? itens : itens.map(i => {
   const json = { ...i.json }; const bruto = cru ?? json._corpo_cru ?? JSON.stringify(json.body ?? {}); delete json._corpo_cru;
@@ -257,7 +272,12 @@ async function rodarNo(n, entrada) {
   if (tipo === 'stopAndError') { const e = new Error('parou com erro, vai para o workflow de erro (01): ' + avaliar(n.parameters.errorMessage, lista[0].json, inp(lista))); e.paradaDeErro = true; throw e; }
   const simulada = ((cenario || {}).simular || {})[n.name];
   if (simulada && tipo === 'httpRequest') registrarHttp(n, lista, inp);
+  if (tipo === 'executeWorkflow') registrarSub(n, lista, inp);
   if (simulada && ['httpRequest', 'executeWorkflow'].includes(tipo)) return { porSaida: [comoItens(simulada).slice(0, Math.max(lista.length, 1))], vezes: lista.length, simulado: true };
+  // Sem esperar o sub-workflow, o n8n devolve os próprios itens que entraram no nó. Aqui eles saem iguais; no n8n de
+  // verdade, saem com os campos do "workflowInputs" (categoria e texto) por cima e sem os marcados como "removed" no
+  // schema. Nenhum nó depois de um "Notificar" lê esses campos, então a diferença não muda o cenário.
+  if (tipo === 'executeWorkflow' && ((n.parameters || {}).options || {}).waitForSubWorkflow === false) return { porSaida: [lista], vezes: lista.length, simulado: true };
   if (tipo === 'executeWorkflow') return { porSaida: [lista.map(() => ({ json: { simulado: 'subworkflow' } }))], vezes: lista.length, simulado: true };
   // Ferramenta da IA em HTTP (httpRequestTool, como o acionar_equipe e as *_reservio do 10): como um nó HTTP, com o $fromAI de "ia".
   if (tipo === 'httpRequest' || tipo === 'httpRequestTool') { registrarHttp(n, lista, inp); return { porSaida: [lista.map(() => ({ json: { simulado: 'http' } }))], vezes: lista.length, simulado: true }; }
@@ -324,6 +344,7 @@ await db.end();
 console.log('Caminho: ' + caminho.join(' → '));
 if (Object.keys(memoria).length) console.log('Memória do workflow: ' + JSON.stringify(memoria));
 if (httpSimulado.length) console.log('HTTP simulado (na ordem):\n' + httpSimulado.map(t => '  🌐 ' + t).join('\n'));
+if (subSimulado.length) console.log('Sub-workflow simulado (na ordem):\n' + subSimulado.map(t => '  ↪ ' + t).join('\n'));
 // A página já recebeu a resposta antes do erro (ex.: o workflow responde "indisponivel" e só depois para com o alerta).
 if (erro && resposta !== undefined) console.log('Resposta (já enviada antes do erro): ' + JSON.stringify(resposta));
 if (erro) console.log('❌ Erro: ' + erro);

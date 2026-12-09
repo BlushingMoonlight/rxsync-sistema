@@ -94,39 +94,66 @@
     {
       "id": "8242c7b9-6ebb-45cd-8a24-2a1d2401c1fc",
       "name": "Notificar (link de onboarding)",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
       "onError": "continueRegularOutput",
       "position": [
         448,
         96
       ],
       "parameters": {
-        "method": "POST",
-        "url": "https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io/webhook/notificar",
-        "authentication": "genericCredentialType",
-        "genericAuthType": "httpHeaderAuth",
-        "sendBody": true,
-        "bodyParameters": {
-          "parameters": [
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "h3mha5Vz9UKKlWZM",
+          "cachedResultName": "02 - Sistema - Avisos"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "categoria": "clientes",
+            "texto": "=📨 Link de onboarding enviado{{ $('Achar quem pagou').item.json.status_origem === 'Em teste' ? ' (TESTE 7 dias)' : '' }}\n\n{{ $('Achar quem pagou').item.json.nome_exibicao }}\nCliente: {{ $('Achar quem pagou').item.json.cliente_id }}\nE-mail: {{ $('Achar quem pagou').item.json.email }}\nVale até: {{ $('Achar quem pagou').item.json.onboarding_expira }}"
+          },
+          "matchingColumns": [],
+          "schema": [
             {
-              "name": "categoria",
-              "value": "clientes"
+              "id": "categoria",
+              "displayName": "categoria",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
             },
             {
-              "name": "texto",
-              "value": "=📨 Link de onboarding enviado{{ $('Achar quem pagou').item.json.status_origem === 'Em teste' ? ' (TESTE 7 dias)' : '' }}\n\n{{ $('Achar quem pagou').item.json.nome_exibicao }}\nCliente: {{ $('Achar quem pagou').item.json.cliente_id }}\nE-mail: {{ $('Achar quem pagou').item.json.email }}\nVale até: {{ $('Achar quem pagou').item.json.onboarding_expira }}"
+              "id": "texto",
+              "displayName": "texto",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "cliente_id",
+              "displayName": "cliente_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": true
             }
-          ]
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
         },
+        "mode": "each",
         "options": {
-          "timeout": 15000
-        }
-      },
-      "credentials": {
-        "httpHeaderAuth": {
-          "id": "7RJK1QI2PSCAwlSg",
-          "name": "Evolution API"
+          "waitForSubWorkflow": false
         }
       }
     },

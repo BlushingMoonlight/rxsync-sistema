@@ -411,7 +411,7 @@ e segredos, SQL livre, apagar clínica, ligar ou desligar workflow, modo suporte
 |---|---|---|---|---|---|---|---|
 | 7.01 | 00 Aplicar SQL | Roda cada `sql/` novo, com o token e a prova OIDC do GitHub | `/aplicar-sql` · `rx_aplicar_sql` | Action | — | ✅ | DEC-106, DEC-108 · #94, #144 |
 | 7.02 | 01 Alerta de erro | Falha em qualquer workflow → Central (`central_falhas`) e, pelo 02, Avisos e o e-mail dos urgentes (DEC-184): workflow, nó e o tipo do erro; a mensagem só no "Parar com erro", mascarada (PR B da #191) | gatilho de erro | rotina | — | ✅ | DEC-056 · #179 |
-| 7.03 | 02 Avisos (o nome mudou em 01/11/2026, DEC-187) | Grava o aviso com o texto em Central › Avisos (90 dias), manda as notificações e o e-mail dos urgentes; desde o PR 8 da #225, todo aviso interno fica aqui (o nome mudou em 01/11/2026, sem mudar o id nem os endereços) | `/notificar`, `/notificar-github` | workflows, Action | — | ✅ | DEC-055, DEC-128 · #94, #179 |
+| 7.03 | 02 Avisos (o nome mudou em 01/11/2026, DEC-187) | Grava o aviso com o texto em Central › Avisos (90 dias), manda as notificações e o e-mail dos urgentes; desde o PR 8 da #225, todo aviso interno fica aqui (o nome mudou em 01/11/2026, sem mudar o id); os workflows chamam o 02 por dentro do n8n, sem webhook e sem senha (DEC-296) | gatilho "Aviso de outro workflow" (o `/notificar` antigo só durante a troca), `/notificar-github` | workflows, Action | — | ✅ | DEC-055, DEC-128, DEC-296 · #94, #179 |
 | 7.04 | 03 Limpeza | Prazos de guarda todo dia às 3h13 (com o mini teste, desde o `sql/062`, e os dados pessoais do cadastro 5 anos depois do fim, desde o `sql/065`, DEC-168) | relógio · `rx_limpeza_prazos`, `rx_central_limpar`, `rx_painel_limpar` | rotina | — | ✅ (etapa que falha avisa em Alertas) | DEC-051, DEC-134 |
 | 7.05 | 04, 05 e 06 Central | Seção 6 | — | — | — | ✅ | — |
 | 7.06 | 10 a 14 Atendimento | Seção 4 e 5 | — | — | — | ✅ | — |
@@ -487,7 +487,7 @@ e segredos, SQL livre, apagar clínica, ligar ou desligar workflow, modo suporte
 | 9.01 | Asaas da RXSync | Clientes, assinaturas, taxa, avisos de pagamento, foto, fila da Central | 24, 25, 30, 31 | "Asaas Sandbox" (25 nós); webhook com "Asaas webhook" (cabeçalho) | 🟡 sandbox | DEC-064, DEC-120 · #66 |
 | 9.02 | Asaas da clínica | Link por consulta, aviso de pagamento | 32 (lista fechada de 6 chamadas) | chave da clínica cifrada no banco; aviso com token por clínica (`?c=`) | 🔘 | DEC-092 · #94 |
 | 9.03 | Chatwoot | Caixas, conversas, notas, relatórios, widget do site | 03 (chat do site e contatos antigos), 10, 11, 13, 14, 23, 24, 25, 28, 31 | "Chatwoot - Bot", "Chatwoot - Admin", `chatwoot_token` no banco; webhook assinado | ✅ | DEC-019, DEC-046, DEC-119 · #94 |
-| 9.04 | Evolution API | Instâncias, QR, estado, avisos pelo WhatsApp da clínica | 05, 10, 12, 13, 23, 25, 31 | chave geral "Evolution API" (também senha do `/notificar`) | ✅ | #94 |
+| 9.04 | Evolution API | Instâncias, QR, estado, avisos pelo WhatsApp da clínica | 05, 10, 12, 13, 23, 25, 31 | chave geral "Evolution API", só nesses workflows (os avisos internos não a usam mais, DEC-296; ainda é a senha do `/notificar` antigo, durante a troca, nos 2 "Notificar" do 00, e das ferramentas da IA, C-03) | ✅ | DEC-296 · #94 |
 | 9.05 | OpenAI | IA dos pacientes, assistente de gestão, IA da Central, Whisper, documentos, mini teste | 06, 10, 13, 40 | "OpenAI account" (uma chave para tudo) | ✅ | DEC-075 · #161 (W-01: chave separada para o site?) |
 | 9.06 | Resend | E-mails (comprovante, links, avisos, códigos do painel; no visual da P12 desde a entrega 5, DEC-156: 600 px, Arial, o logo `assets/email/rxsync-email.png`, botão em tabela, `sql/064` para os do banco; o endereço do painel é `rxsync.com.br/painel/` desde o `sql/065`, S14) e e-mail recebido (lido no Resend; o aviso interno leva só "Chegou e-mail de alguém @dominio", DEC-154) | 20 a 25, 29, 30, 31, 04, 01; webhook `/email-recebido` | credencial "Resend"; o webhook confere a assinatura svix no banco (DEC-138; recusa depois do J-40) | ✅ / 🟡 | #167 (J-40) |
 | 9.07 | Mensageiro antigo dos avisos | ~~Avisos internos por categoria e o código da Central~~: saiu no PR 8 da #225 (DEC-184); o Jean apaga as credenciais e os robôs (M5) | — | — | ❌ (saiu) | DEC-184, DEC-186 |
@@ -550,7 +550,7 @@ flowchart LR
 | C-09 | Asaas da clínica | 32 | `POST /asaas-clinica?c=` | token por clínica (resumo no banco) | ⬜ id do pagamento | 401 / 503 (o Asaas manda de novo) |
 | C-10 | Visitante | 40 | `/mini-teste-iniciar`, `/mini-teste-mensagem` | cabeçalho `x-rxsync-origem` + CORS (não prova nada, W-07) + limites | 🟧 WhatsApp, clínica, profissionais, conversa | devolve a mensagem gasta; teto do dia avisa |
 | C-11 | 40 | OpenAI | API | mesma chave do 10 | 🟧 conversa do teste | idem |
-| C-12 | 40 | 02 (Vendas) | `/notificar` | headerAuth | ⬜ só especialidade, origem e se agendou (DEC-134) | o 02 grava na Central › Avisos; se o 02 falhar, o 01 avisa por e-mail (DEC-184) |
+| C-12 | 40 | 02 (Vendas) | executar workflow (DEC-296) | por dentro do n8n, sem senha | ⬜ só especialidade, origem e se agendou (DEC-134) | o 02 grava na Central › Avisos; se o 02 falhar, o 01 avisa por e-mail (DEC-184) |
 | C-13 | Visitante | 41 | `/formulario-site` | cabeçalho + CORS | 🟧 nome, clínica, e-mail, WhatsApp | aviso "não foi guardado" |
 | C-14 | Resend | 41 | `/email-recebido` | assinatura svix no banco (fica em observar: a recusa foi abandonada, DEC-160) | 🟧 corpo do e-mail recebido (a Central › Avisos recebe só o aviso e o domínio do remetente, N-34, DEC-154) | responde 200 sempre; aviso 1 vez por dia |
 | C-15 | ~~Site da AVX~~ | — | — | — | — | saiu (DEC-229): o formulário da AVX fala com o n8n dela |
@@ -571,7 +571,7 @@ flowchart LR
 | C-30 | 12 | Reservio | API | token cifrado no banco | 🟥 nome, telefone, horário | integração "erro" + Alertas |
 | C-31 | `conta-excluir.html` | 29 | `/painel-entrada` | link de 24 h (só o SHA-256 no banco) | 🟨 IP, navegador | conta como tentativa errada |
 | C-32 | ~~Médico convidado~~ | ~~43~~ | ~~`/demonstracao`~~ | saiu com a demonstração por link (DEC-214) | — | — |
-| C-33 | 41, 20… | 02 | `/notificar` | headerAuth (chave da Evolution, #94) | 🟧 clínica (sem paciente nem mini teste desde o `sql/059`, DEC-134) | se o 02 falhar, o 01 avisa por e-mail (DEC-184) |
+| C-33 | 41, 20… (os "Notificar (assunto)") | 02 | executar workflow (DEC-296) | por dentro do n8n, sem senha (a chave da Evolution saiu dos avisos) | 🟧 clínica (sem paciente nem mini teste desde o `sql/059`, DEC-134) | se o 02 falhar, o 01 avisa por e-mail (DEC-184) |
 | C-34 | Qualquer falha | 01 | gatilho de erro | n8n | ⬜ workflow, nó e o tipo do erro (a mensagem só do "Parar com erro", com e-mails e números mascarados) | `central_falhas` e o aviso pelo 02; a falha do próprio 02, por e-mail (DEC-184) |
 | C-35 | Central | 04 | `/central` | sessão `x-rxsync-sessao` (senha + código ou aparelho lembrado) + nível no banco | 🟧 dados de clientes; 🟨 IP | "o banco não respondeu" + Central › Avisos |
 | C-36 | ~~04~~ | ~~mensageiro antigo~~ | — | — | — | saiu no PR 8 da #225: o código vai ao e-mail de cadastro (DEC-186) e o aviso de entrada vai a Avisos (DEC-184) |
@@ -633,7 +633,7 @@ Comparei o catálogo com os Termos v6, a Política v18, o site, o mapa e as Issu
 | # | Endereço | Problema | Issue | Prioridade |
 |---|---|---|---|---|
 | C1 | ~~`/email-recebido` (41) sem autenticação~~ | assinatura svix conferida no banco (PR 1 de 22/10, DEC-138), em observar; a recusa (J-40) foi abandonada (DEC-160) | — | feito no sistema |
-| C2 | **[pendência, #94]** `/notificar`, `/acionar-equipe`, `/avaliacao` (o `/assistente-dono-acao` saiu, DEC-148) | a senha é a chave geral da Evolution | #94 | P2 |
+| C2 | **[pendência, #94]** `/acionar-equipe`, `/avaliacao` (10), `/agenda-reservio` (12) e o `/notificar` antigo, só durante a troca e só para o 00 (os outros avisos internos já vão ao 02 por dentro do n8n, DEC-296; o `/assistente-dono-acao` saiu, DEC-148) | a senha é a chave geral da Evolution | #94 | P2 |
 | C3 | **[risco aceito, DEC-161]** `/aplicar-sql`, `/notificar-github`, `/central-github` | o mesmo `DEPLOY_TOKEN`; fica assim, sem separar nem trocar agora (a porta do SQL exige a prova do GitHub, DEC-106 e DEC-161) | — | risco aceito |
 | C4 | **[anotação]** (quem protege são os limites no banco, `sql/059`; a DEC-050 era do registro da demonstração, que saiu com a DEC-221) `x-rxsync-origem` em todos os webhooks do site | é público; não prova nada | #161 (W-07) | P3 |
 | C5 | ~~`/chatwoot` ainda em `observar`~~ | `recusar` desde 24/10/2026 (J-02b); conferir em 25/10 que as clínicas seguem atendidas (J-02c) | #167 (J-02b, J-02c) | feito |
@@ -735,6 +735,7 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-290](../decisoes.md#dec-290) · Os Termos sem chave (1.13, 3.05 e 3.05a): a versão nova vale sozinha e o aviso de 30 dias sai pelo 25
 - [DEC-291](../decisoes.md#dec-291) · O chat do site (7.39): ligado do lado da RXSync (`sql/144`, por último), sem a caixa (`sql/143`, "Pediu resposta" na Central), sem o nome da Maria na janela, sem o atalho para o chat da equipe e, fora do ar, o formulário de contato
 - [DEC-292](../decisoes.md#dec-292) · O chat do site (7.39): as frases fixas neutras ("Recebi." no lugar de "Boa pergunta.", sem o "Claro." e o aviso do limite sem promessa)
+- [DEC-296](../decisoes.md#dec-296) · Os avisos internos (7.03, 9.04, C-12, C-33): os "Notificar (assunto)" chamam o 02 por dentro do n8n, sem webhook e sem senha
 - [DEC-293](../decisoes.md#dec-293) · O chat do site (7.39): só fora do ar com a fila parada de verdade, e o alarme em Alertas uma vez por hora (`sql/145`, o 44)
 - [DEC-294](../decisoes.md#dec-294) · O chat do site (7.39): o alarme da queda com o tipo próprio na Central (`chat_fora`, "Chat do site fora do ar")
 - [DEC-279](../decisoes.md#dec-279) · Os avisos das clínicas clientes à Maria (7.42), desligados

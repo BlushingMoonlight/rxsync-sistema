@@ -1,0 +1,22 @@
+{
+  "_sobre": "Workflow 02 (DEC-296): o aviso chega pelo gatilho \"Aviso de outro workflow\" (o \"Executar workflow\" de um \"Notificar (assunto)\"), sem webhook e sem senha. Esperado: o \"Conferir aviso\" lê o aviso direto do item (sem body), com a categoria, o texto e o código da clínica.",
+  "inicio": "Aviso de outro workflow",
+  "itens": [
+    {
+      "categoria": "painel_chamado",
+      "texto": "🙋 Precisam de você: um paciente pediu uma pessoa (CLI-1).",
+      "cliente_id": "CLI-1"
+    }
+  ],
+  "ate": "Conferir aviso",
+  "_espera": [
+    "Aviso de outro workflow → Conferir aviso",
+    "\"categoria\":\"painel_chamado\"",
+    "\"cliente_id\":\"CLI-1\"",
+    "Precisam de você: um paciente pediu uma pessoa"
+  ],
+  "_nao_espera": [
+    "(aviso sem texto)",
+    "\"categoria\":\"sistema\""
+  ]
+}

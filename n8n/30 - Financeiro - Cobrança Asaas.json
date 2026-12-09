@@ -603,39 +603,66 @@
     {
       "id": "7d216998-54c9-445d-abdd-e45a4ea81d88",
       "name": "Notificar (cobrança criada)",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
       "onError": "continueRegularOutput",
       "position": [
         5904,
         160
       ],
       "parameters": {
-        "method": "POST",
-        "url": "https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io/webhook/notificar",
-        "authentication": "genericCredentialType",
-        "genericAuthType": "httpHeaderAuth",
-        "sendBody": true,
-        "bodyParameters": {
-          "parameters": [
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "h3mha5Vz9UKKlWZM",
+          "cachedResultName": "02 - Sistema - Avisos"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "categoria": "financeiro",
+            "texto": "=💳 Cobrança criada no Asaas\n\n{{ $('Montar e-mail').item.json.nome_exibicao }}\nCliente: {{ $('Montar e-mail').item.json.cliente_id }}\nTipo: {{ $('Montar e-mail').item.json.tipo === 'taxa' ? 'Implantação completa' : ($('Montar e-mail').item.json.tipo === 'teste' ? 'fim do teste' : 'contrato novo') }}\n{{ $('Montar e-mail').item.json.tipo === 'taxa' ? '' : 'Plano ' + $('Montar e-mail').item.json.plano + ' (' + $('Montar e-mail').item.json.descricao_ciclo + '): R$ ' + $('Montar e-mail').item.json.valor + '\\n' }}{{ Number($('Montar e-mail').item.json.taxa_valor) > 0 ? 'Implantação completa: R$ ' + $('Montar e-mail').item.json.taxa_valor + '\\n' : '' }}Vencimento: {{ $('Montar e-mail').item.json.vencimento }}\n\n{{ $('Montar e-mail').item.json.sem_avisos === true ? 'Sem e-mail à clínica: os avisos do Asaas estão desligados para ela (sandbox, DEC-188).' : 'Link enviado por e-mail. Quando pagar, o status vira Pago sozinho.' }}"
+          },
+          "matchingColumns": [],
+          "schema": [
             {
-              "name": "categoria",
-              "value": "financeiro"
+              "id": "categoria",
+              "displayName": "categoria",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
             },
             {
-              "name": "texto",
-              "value": "=💳 Cobrança criada no Asaas\n\n{{ $('Montar e-mail').item.json.nome_exibicao }}\nCliente: {{ $('Montar e-mail').item.json.cliente_id }}\nTipo: {{ $('Montar e-mail').item.json.tipo === 'taxa' ? 'Implantação completa' : ($('Montar e-mail').item.json.tipo === 'teste' ? 'fim do teste' : 'contrato novo') }}\n{{ $('Montar e-mail').item.json.tipo === 'taxa' ? '' : 'Plano ' + $('Montar e-mail').item.json.plano + ' (' + $('Montar e-mail').item.json.descricao_ciclo + '): R$ ' + $('Montar e-mail').item.json.valor + '\\n' }}{{ Number($('Montar e-mail').item.json.taxa_valor) > 0 ? 'Implantação completa: R$ ' + $('Montar e-mail').item.json.taxa_valor + '\\n' : '' }}Vencimento: {{ $('Montar e-mail').item.json.vencimento }}\n\n{{ $('Montar e-mail').item.json.sem_avisos === true ? 'Sem e-mail à clínica: os avisos do Asaas estão desligados para ela (sandbox, DEC-188).' : 'Link enviado por e-mail. Quando pagar, o status vira Pago sozinho.' }}"
+              "id": "texto",
+              "displayName": "texto",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "cliente_id",
+              "displayName": "cliente_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": true
             }
-          ]
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
         },
+        "mode": "each",
         "options": {
-          "timeout": 15000
-        }
-      },
-      "credentials": {
-        "httpHeaderAuth": {
-          "id": "7RJK1QI2PSCAwlSg",
-          "name": "Evolution API"
+          "waitForSubWorkflow": false
         }
       }
     },
@@ -669,78 +696,132 @@
     {
       "id": "8e12ae4b-a978-4ac9-a93a-ba4bddc2c847",
       "name": "Notificar (faltam dados)",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
       "onError": "continueRegularOutput",
       "position": [
         1648,
         352
       ],
       "parameters": {
-        "method": "POST",
-        "url": "https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io/webhook/notificar",
-        "authentication": "genericCredentialType",
-        "genericAuthType": "httpHeaderAuth",
-        "sendBody": true,
-        "bodyParameters": {
-          "parameters": [
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "h3mha5Vz9UKKlWZM",
+          "cachedResultName": "02 - Sistema - Avisos"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "categoria": "financeiro",
+            "texto": "=⚠️ Não consegui cobrar pelo Asaas\n\n{{ $('O que fazer?').item.json.nome_exibicao }}\nCliente: {{ $('O que fazer?').item.json.cliente_id }}\nFalta no cadastro: {{ $('O que fazer?').item.json.falta }}\n\nCorrija o cadastro e apague o valor de asaas_cobranca_em para tentar de novo: peça ao orquestrador o comando para o terminal do Postgres no Dokploy."
+          },
+          "matchingColumns": [],
+          "schema": [
             {
-              "name": "categoria",
-              "value": "financeiro"
+              "id": "categoria",
+              "displayName": "categoria",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
             },
             {
-              "name": "texto",
-              "value": "=⚠️ Não consegui cobrar pelo Asaas\n\n{{ $('O que fazer?').item.json.nome_exibicao }}\nCliente: {{ $('O que fazer?').item.json.cliente_id }}\nFalta no cadastro: {{ $('O que fazer?').item.json.falta }}\n\nCorrija o cadastro e apague o valor de asaas_cobranca_em para tentar de novo: peça ao orquestrador o comando para o terminal do Postgres no Dokploy."
+              "id": "texto",
+              "displayName": "texto",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "cliente_id",
+              "displayName": "cliente_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": true
             }
-          ]
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
         },
+        "mode": "each",
         "options": {
-          "timeout": 15000
-        }
-      },
-      "credentials": {
-        "httpHeaderAuth": {
-          "id": "7RJK1QI2PSCAwlSg",
-          "name": "Evolution API"
+          "waitForSubWorkflow": false
         }
       }
     },
     {
       "id": "11d2239a-f8ac-454f-b33f-26977dbe5829",
       "name": "Notificar (cobrança incompleta)",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
       "onError": "continueRegularOutput",
       "position": [
         1424,
         544
       ],
       "parameters": {
-        "method": "POST",
-        "url": "https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io/webhook/notificar",
-        "authentication": "genericCredentialType",
-        "genericAuthType": "httpHeaderAuth",
-        "sendBody": true,
-        "bodyParameters": {
-          "parameters": [
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "h3mha5Vz9UKKlWZM",
+          "cachedResultName": "02 - Sistema - Avisos"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "categoria": "financeiro",
+            "texto": "=⚠️ Cobrança no Asaas ficou pela metade\n\n{{ $json.nome_exibicao }}\nCliente: {{ $json.cliente_id }}\n\nComeçou há mais de 1 hora e não terminou. Confira no Asaas o que foi criado. Para tentar de novo, apague no cadastro o valor de asaas_cobranca_em (e de asaas_taxa_em, se for o caso): peça ao orquestrador o comando para o terminal do Postgres no Dokploy."
+          },
+          "matchingColumns": [],
+          "schema": [
             {
-              "name": "categoria",
-              "value": "financeiro"
+              "id": "categoria",
+              "displayName": "categoria",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
             },
             {
-              "name": "texto",
-              "value": "=⚠️ Cobrança no Asaas ficou pela metade\n\n{{ $json.nome_exibicao }}\nCliente: {{ $json.cliente_id }}\n\nComeçou há mais de 1 hora e não terminou. Confira no Asaas o que foi criado. Para tentar de novo, apague no cadastro o valor de asaas_cobranca_em (e de asaas_taxa_em, se for o caso): peça ao orquestrador o comando para o terminal do Postgres no Dokploy."
+              "id": "texto",
+              "displayName": "texto",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "cliente_id",
+              "displayName": "cliente_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": true
             }
-          ]
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
         },
+        "mode": "each",
         "options": {
-          "timeout": 15000
-        }
-      },
-      "credentials": {
-        "httpHeaderAuth": {
-          "id": "7RJK1QI2PSCAwlSg",
-          "name": "Evolution API"
+          "waitForSubWorkflow": false
         }
       }
     },
@@ -1202,39 +1283,66 @@
     {
       "id": "13db7fb4-ead5-4eae-aa7d-3a9f24fc202b",
       "name": "Notificar (pago)",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
       "onError": "continueRegularOutput",
       "position": [
         1648,
         768
       ],
       "parameters": {
-        "method": "POST",
-        "url": "https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io/webhook/notificar",
-        "authentication": "genericCredentialType",
-        "genericAuthType": "httpHeaderAuth",
-        "sendBody": true,
-        "bodyParameters": {
-          "parameters": [
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "h3mha5Vz9UKKlWZM",
+          "cachedResultName": "02 - Sistema - Avisos"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "categoria": "financeiro",
+            "texto": "=✅ Pagamento confirmado pelo Asaas\n\n{{ $('Entender evento').item.json.nome_exibicao }}\nCliente: {{ $('Entender evento').item.json.cliente_id }}\nValor: R$ {{ $('Entender evento').item.json.valor }} ({{ $('Entender evento').item.json.forma }})\n\nStatus marcado como Pago. {{ $('Entender evento').item.json.status_atual === 'Teste encerrado' || $('Entender evento').item.json.status_atual === 'Ativo' ? 'O workflow 25 religa ou mantém a assistente no ar sozinho.' : 'O onboarding segue sozinho.' }}"
+          },
+          "matchingColumns": [],
+          "schema": [
             {
-              "name": "categoria",
-              "value": "financeiro"
+              "id": "categoria",
+              "displayName": "categoria",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
             },
             {
-              "name": "texto",
-              "value": "=✅ Pagamento confirmado pelo Asaas\n\n{{ $('Entender evento').item.json.nome_exibicao }}\nCliente: {{ $('Entender evento').item.json.cliente_id }}\nValor: R$ {{ $('Entender evento').item.json.valor }} ({{ $('Entender evento').item.json.forma }})\n\nStatus marcado como Pago. {{ $('Entender evento').item.json.status_atual === 'Teste encerrado' || $('Entender evento').item.json.status_atual === 'Ativo' ? 'O workflow 25 religa ou mantém a assistente no ar sozinho.' : 'O onboarding segue sozinho.' }}"
+              "id": "texto",
+              "displayName": "texto",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "cliente_id",
+              "displayName": "cliente_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": true
             }
-          ]
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
         },
+        "mode": "each",
         "options": {
-          "timeout": 15000
-        }
-      },
-      "credentials": {
-        "httpHeaderAuth": {
-          "id": "7RJK1QI2PSCAwlSg",
-          "name": "Evolution API"
+          "waitForSubWorkflow": false
         }
       }
     },
@@ -1268,156 +1376,264 @@
     {
       "id": "556c3265-6567-42da-9018-2032f6c9a7ac",
       "name": "Notificar (mensalidade)",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
       "onError": "continueRegularOutput",
       "position": [
         1648,
         960
       ],
       "parameters": {
-        "method": "POST",
-        "url": "https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io/webhook/notificar",
-        "authentication": "genericCredentialType",
-        "genericAuthType": "httpHeaderAuth",
-        "sendBody": true,
-        "bodyParameters": {
-          "parameters": [
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "h3mha5Vz9UKKlWZM",
+          "cachedResultName": "02 - Sistema - Avisos"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "categoria": "financeiro",
+            "texto": "=💰 Mensalidade recebida\n\n{{ $('Entender evento').item.json.nome_exibicao }} ({{ $('Entender evento').item.json.cliente_id }})\nR$ {{ $('Entender evento').item.json.valor }} ({{ $('Entender evento').item.json.forma }})"
+          },
+          "matchingColumns": [],
+          "schema": [
             {
-              "name": "categoria",
-              "value": "financeiro"
+              "id": "categoria",
+              "displayName": "categoria",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
             },
             {
-              "name": "texto",
-              "value": "=💰 Mensalidade recebida\n\n{{ $('Entender evento').item.json.nome_exibicao }} ({{ $('Entender evento').item.json.cliente_id }})\nR$ {{ $('Entender evento').item.json.valor }} ({{ $('Entender evento').item.json.forma }})"
+              "id": "texto",
+              "displayName": "texto",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "cliente_id",
+              "displayName": "cliente_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": true
             }
-          ]
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
         },
+        "mode": "each",
         "options": {
-          "timeout": 15000
-        }
-      },
-      "credentials": {
-        "httpHeaderAuth": {
-          "id": "7RJK1QI2PSCAwlSg",
-          "name": "Evolution API"
+          "waitForSubWorkflow": false
         }
       }
     },
     {
       "id": "18ca4105-3bb2-47f8-aa7c-a1b4f39bf729",
       "name": "Notificar (taxa paga)",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
       "onError": "continueRegularOutput",
       "position": [
         1424,
         1152
       ],
       "parameters": {
-        "method": "POST",
-        "url": "https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io/webhook/notificar",
-        "authentication": "genericCredentialType",
-        "genericAuthType": "httpHeaderAuth",
-        "sendBody": true,
-        "bodyParameters": {
-          "parameters": [
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "h3mha5Vz9UKKlWZM",
+          "cachedResultName": "02 - Sistema - Avisos"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "categoria": "financeiro",
+            "texto": "=💰 Implantação completa recebida\n\n{{ $json.nome_exibicao }} ({{ $json.cliente_id }})\nR$ {{ $json.valor }} ({{ $json.forma }})"
+          },
+          "matchingColumns": [],
+          "schema": [
             {
-              "name": "categoria",
-              "value": "financeiro"
+              "id": "categoria",
+              "displayName": "categoria",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
             },
             {
-              "name": "texto",
-              "value": "=💰 Implantação completa recebida\n\n{{ $json.nome_exibicao }} ({{ $json.cliente_id }})\nR$ {{ $json.valor }} ({{ $json.forma }})"
+              "id": "texto",
+              "displayName": "texto",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "cliente_id",
+              "displayName": "cliente_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": true
             }
-          ]
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
         },
+        "mode": "each",
         "options": {
-          "timeout": 15000
-        }
-      },
-      "credentials": {
-        "httpHeaderAuth": {
-          "id": "7RJK1QI2PSCAwlSg",
-          "name": "Evolution API"
+          "waitForSubWorkflow": false
         }
       }
     },
     {
       "id": "65654960-22e8-40cb-aa22-8d205544dfc0",
       "name": "Notificar (atrasado)",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
       "onError": "continueRegularOutput",
       "position": [
         1424,
         1344
       ],
       "parameters": {
-        "method": "POST",
-        "url": "https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io/webhook/notificar",
-        "authentication": "genericCredentialType",
-        "genericAuthType": "httpHeaderAuth",
-        "sendBody": true,
-        "bodyParameters": {
-          "parameters": [
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "h3mha5Vz9UKKlWZM",
+          "cachedResultName": "02 - Sistema - Avisos"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "categoria": "financeiro",
+            "texto": "=⏰ Pagamento atrasado\n\n{{ $json.nome_exibicao }} ({{ $json.cliente_id }})\n{{ $json.o_que }} de R$ {{ $json.valor }}, vencida em {{ $json.vencimento }}\nLink: {{ $json.link }}\n\n{{ $json.pix ? 'A clínica paga por Pix combinado com a RXSync (DEC-223): ela não recebe aviso de atraso nem é suspensa. Se o Pix chegou, marque \"Recebi em dinheiro\" na ficha.' : 'O Asaas já manda lembretes ao cliente. Se passar de 10 dias, a cláusula 11.7 permite suspender (com aviso de 5 dias).' }}"
+          },
+          "matchingColumns": [],
+          "schema": [
             {
-              "name": "categoria",
-              "value": "financeiro"
+              "id": "categoria",
+              "displayName": "categoria",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
             },
             {
-              "name": "texto",
-              "value": "=⏰ Pagamento atrasado\n\n{{ $json.nome_exibicao }} ({{ $json.cliente_id }})\n{{ $json.o_que }} de R$ {{ $json.valor }}, vencida em {{ $json.vencimento }}\nLink: {{ $json.link }}\n\n{{ $json.pix ? 'A clínica paga por Pix combinado com a RXSync (DEC-223): ela não recebe aviso de atraso nem é suspensa. Se o Pix chegou, marque \"Recebi em dinheiro\" na ficha.' : 'O Asaas já manda lembretes ao cliente. Se passar de 10 dias, a cláusula 11.7 permite suspender (com aviso de 5 dias).' }}"
+              "id": "texto",
+              "displayName": "texto",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "cliente_id",
+              "displayName": "cliente_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": true
             }
-          ]
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
         },
+        "mode": "each",
         "options": {
-          "timeout": 15000
-        }
-      },
-      "credentials": {
-        "httpHeaderAuth": {
-          "id": "7RJK1QI2PSCAwlSg",
-          "name": "Evolution API"
+          "waitForSubWorkflow": false
         }
       }
     },
     {
       "id": "06d578a2-d602-46bb-ae26-281d2686586e",
       "name": "Notificar (não identificado)",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
       "onError": "continueRegularOutput",
       "position": [
         1424,
         1536
       ],
       "parameters": {
-        "method": "POST",
-        "url": "https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io/webhook/notificar",
-        "authentication": "genericCredentialType",
-        "genericAuthType": "httpHeaderAuth",
-        "sendBody": true,
-        "bodyParameters": {
-          "parameters": [
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "h3mha5Vz9UKKlWZM",
+          "cachedResultName": "02 - Sistema - Avisos"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "categoria": "financeiro",
+            "texto": "=❓ Pagamento de cliente que não achei no cadastro\n\nAsaas: {{ $json.cliente_id }}\nR$ {{ $json.valor }} ({{ $json.evento }})\n\nConfira no Asaas a quem pertence e preencha asaas_cliente_id no cadastro."
+          },
+          "matchingColumns": [],
+          "schema": [
             {
-              "name": "categoria",
-              "value": "financeiro"
+              "id": "categoria",
+              "displayName": "categoria",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
             },
             {
-              "name": "texto",
-              "value": "=❓ Pagamento de cliente que não achei no cadastro\n\nAsaas: {{ $json.cliente_id }}\nR$ {{ $json.valor }} ({{ $json.evento }})\n\nConfira no Asaas a quem pertence e preencha asaas_cliente_id no cadastro."
+              "id": "texto",
+              "displayName": "texto",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "cliente_id",
+              "displayName": "cliente_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": true
             }
-          ]
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
         },
+        "mode": "each",
         "options": {
-          "timeout": 15000
-        }
-      },
-      "credentials": {
-        "httpHeaderAuth": {
-          "id": "7RJK1QI2PSCAwlSg",
-          "name": "Evolution API"
+          "waitForSubWorkflow": false
         }
       }
     },
@@ -1560,39 +1776,66 @@
     {
       "id": "10ec87c8-95fc-4d24-aba9-d5759de872c3",
       "name": "Notificar (nota com erro)",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
       "onError": "continueRegularOutput",
       "position": [
         1424,
         1728
       ],
       "parameters": {
-        "method": "POST",
-        "url": "https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io/webhook/notificar",
-        "authentication": "genericCredentialType",
-        "genericAuthType": "httpHeaderAuth",
-        "sendBody": true,
-        "bodyParameters": {
-          "parameters": [
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "h3mha5Vz9UKKlWZM",
+          "cachedResultName": "02 - Sistema - Avisos"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "categoria": "financeiro",
+            "texto": "=🧾 Erro ao emitir nota fiscal no Asaas\n\nCliente Asaas: {{ $json.cliente_id }}\nValor: R$ {{ $json.valor }}\nMotivo: {{ $json.erro }}\n\nAbra a nota no Asaas para corrigir e emitir de novo."
+          },
+          "matchingColumns": [],
+          "schema": [
             {
-              "name": "categoria",
-              "value": "financeiro"
+              "id": "categoria",
+              "displayName": "categoria",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
             },
             {
-              "name": "texto",
-              "value": "=🧾 Erro ao emitir nota fiscal no Asaas\n\nCliente Asaas: {{ $json.cliente_id }}\nValor: R$ {{ $json.valor }}\nMotivo: {{ $json.erro }}\n\nAbra a nota no Asaas para corrigir e emitir de novo."
+              "id": "texto",
+              "displayName": "texto",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "cliente_id",
+              "displayName": "cliente_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": true
             }
-          ]
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
         },
+        "mode": "each",
         "options": {
-          "timeout": 15000
-        }
-      },
-      "credentials": {
-        "httpHeaderAuth": {
-          "id": "7RJK1QI2PSCAwlSg",
-          "name": "Evolution API"
+          "waitForSubWorkflow": false
         }
       }
     },
@@ -1667,39 +1910,66 @@
     {
       "id": "5dd32b85-7d2e-4d43-8715-4a414ee5c9b5",
       "name": "Notificar (reativado)",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
       "onError": "continueRegularOutput",
       "position": [
         2096,
         1920
       ],
       "parameters": {
-        "method": "POST",
-        "url": "https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io/webhook/notificar",
-        "authentication": "genericCredentialType",
-        "genericAuthType": "httpHeaderAuth",
-        "sendBody": true,
-        "bodyParameters": {
-          "parameters": [
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "h3mha5Vz9UKKlWZM",
+          "cachedResultName": "02 - Sistema - Avisos"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "categoria": "financeiro",
+            "texto": "=✅ Pagou o atraso, assistente de volta ao ar\n\n{{ $('Entender evento').item.json.nome_exibicao }} ({{ $('Entender evento').item.json.cliente_id }})\nR$ {{ $('Entender evento').item.json.valor }} ({{ $('Entender evento').item.json.forma }})"
+          },
+          "matchingColumns": [],
+          "schema": [
             {
-              "name": "categoria",
-              "value": "financeiro"
+              "id": "categoria",
+              "displayName": "categoria",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
             },
             {
-              "name": "texto",
-              "value": "=✅ Pagou o atraso, assistente de volta ao ar\n\n{{ $('Entender evento').item.json.nome_exibicao }} ({{ $('Entender evento').item.json.cliente_id }})\nR$ {{ $('Entender evento').item.json.valor }} ({{ $('Entender evento').item.json.forma }})"
+              "id": "texto",
+              "displayName": "texto",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "cliente_id",
+              "displayName": "cliente_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": true
             }
-          ]
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
         },
+        "mode": "each",
         "options": {
-          "timeout": 15000
-        }
-      },
-      "credentials": {
-        "httpHeaderAuth": {
-          "id": "7RJK1QI2PSCAwlSg",
-          "name": "Evolution API"
+          "waitForSubWorkflow": false
         }
       }
     },
@@ -1805,39 +2075,66 @@
     {
       "id": "09515297-64e6-4594-88bd-41cb5957b190",
       "name": "Notificar (valor divergente)",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
       "onError": "continueRegularOutput",
       "position": [
         1424,
         1680
       ],
       "parameters": {
-        "method": "POST",
-        "url": "https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io/webhook/notificar",
-        "authentication": "genericCredentialType",
-        "genericAuthType": "httpHeaderAuth",
-        "sendBody": true,
-        "bodyParameters": {
-          "parameters": [
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "h3mha5Vz9UKKlWZM",
+          "cachedResultName": "02 - Sistema - Avisos"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "categoria": "financeiro",
+            "texto": "=⚠️ Pagamento com valor diferente do esperado — confira antes de liberar\n\n{{ $json.nome_exibicao }} ({{ $json.cliente_id }})\nRecebido: R$ {{ $json.valor }} ({{ $json.forma }}){{ $json.valor_original ? '\\nValor da cobrança: R$ ' + $json.valor_original : '' }}\nEsperado: R$ {{ $json.esperado }}\n\nNÃO marquei como Pago sozinho. Pode ser pagamento parcial/ajuste, ou um asaas_cliente_id apontando para o cliente errado. Confira no Asaas e, se estiver certo, marque o status à mão."
+          },
+          "matchingColumns": [],
+          "schema": [
             {
-              "name": "categoria",
-              "value": "financeiro"
+              "id": "categoria",
+              "displayName": "categoria",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
             },
             {
-              "name": "texto",
-              "value": "=⚠️ Pagamento com valor diferente do esperado — confira antes de liberar\n\n{{ $json.nome_exibicao }} ({{ $json.cliente_id }})\nRecebido: R$ {{ $json.valor }} ({{ $json.forma }}){{ $json.valor_original ? '\\nValor da cobrança: R$ ' + $json.valor_original : '' }}\nEsperado: R$ {{ $json.esperado }}\n\nNÃO marquei como Pago sozinho. Pode ser pagamento parcial/ajuste, ou um asaas_cliente_id apontando para o cliente errado. Confira no Asaas e, se estiver certo, marque o status à mão."
+              "id": "texto",
+              "displayName": "texto",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "cliente_id",
+              "displayName": "cliente_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": true
             }
-          ]
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
         },
+        "mode": "each",
         "options": {
-          "timeout": 15000
-        }
-      },
-      "credentials": {
-        "httpHeaderAuth": {
-          "id": "7RJK1QI2PSCAwlSg",
-          "name": "Evolution API"
+          "waitForSubWorkflow": false
         }
       }
     },

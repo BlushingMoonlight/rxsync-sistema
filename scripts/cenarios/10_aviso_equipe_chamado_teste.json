@@ -46,7 +46,7 @@
     "\"novos\":\"0\""
   ],
   "_nao_espera": [
-    "webhook/notificar"
+    "sub-workflow 02 - Sistema - Avisos"
   ],
   "fixos": {
     "Acionar equipe (webhook)": [

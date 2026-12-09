@@ -29,7 +29,7 @@
     "POST https://api.resend.com/emails · cabeçalhos: Idempotency-Key · corpo:"
   ],
   "_nao_espera": [
-    "webhook/notificar"
+    "sub-workflow 02 - Sistema - Avisos"
   ],
   "_depois_sql": "SELECT enviado_em IS NOT NULL AS avisada, resend_id, tentativas, ultimo_erro, vale_em::text AS vale_em FROM termos_avisos WHERE cliente_id = 'CLI-TSC-W'"
 }
