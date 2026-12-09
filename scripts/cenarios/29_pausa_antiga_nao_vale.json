@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 29 (sql/060, #183): o painel pausou, a Central retomou (o gatilho limpa a marca) e depois a Central pausou de novo: o painel não pode retomar essa pausa da Central. (antes: psql -f scripts/cenarios/29_painel_dados.sql -f scripts/cenarios/29_equipe_dados.sql -c \"UPDATE cadastro SET ativo = 'NAO', pausa_painel_em = '2026-10-20 10:00', pausa_painel_por = '1' WHERE cliente_id = 'CLI-PNL-A'; UPDATE cadastro SET ativo = 'SIM' WHERE cliente_id = 'CLI-PNL-A'; UPDATE cadastro SET ativo = 'NAO' WHERE cliente_id = 'CLI-PNL-A'\")",
+  "_sobre": "Workflow 29 (sql/060, #183): o painel pausou, a Central retomou (o gatilho limpa a marca) e depois a Central pausou de novo: o painel não pode retomar essa pausa da Central. Desde o sql/165 (DEC-317), a recusa diz que a parada é da RXSync. (antes: psql -f scripts/cenarios/29_painel_dados.sql -f scripts/cenarios/29_equipe_dados.sql -c \"UPDATE cadastro SET ativo = 'NAO', pausa_painel_em = '2026-10-20 10:00', pausa_painel_por = '1' WHERE cliente_id = 'CLI-PNL-A'; UPDATE cadastro SET ativo = 'SIM' WHERE cliente_id = 'CLI-PNL-A'; UPDATE cadastro SET ativo = 'NAO' WHERE cliente_id = 'CLI-PNL-A'\")",
   "inicio": "Webhook",
   "itens": [
     {
@@ -35,7 +35,7 @@
   },
   "_espera": [
     "\"ok\":false",
-    "pausada pela RXSync",
+    "parada pela RXSync, não pelo painel nem a pedido",
     "\"estado\":\"NAO|false\""
   ],
   "_nao_espera": [],

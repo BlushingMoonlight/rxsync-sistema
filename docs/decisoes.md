@@ -103,7 +103,7 @@ correspondente.
 | [DEC-129](#dec-129) | Telegram em HTML com o texto escapado em todos os bots (01, 02 e 04); o 02 não guarda as execuções que dão certo | vigente (a parte do Telegram saiu na DEC-184; o 02 continua sem guardar as execuções que dão certo) | #179, #98 (parte) |
 | [DEC-134](#dec-134) | Dados pessoais fora do Telegram e os prazos que faltavam (limpezas que avisam, equipe, exclusões, chat do site, demo e execuções do n8n) | vigente (em parte substituída pela DEC-254) | — |
 | [DEC-135](#dec-135) | Site: teto de chamadas à IA no mini teste, limites com trava, aviso do formulário só dentro do limite e limites do registro da demonstração | vigente | — |
-| [DEC-136](#dec-136) | Painel: pausar e retomar a assistente (dono e equipe) e os acessos recentes; a Central vê o histórico com o IP | vigente | #183, #184 |
+| [DEC-136](#dec-136) | Painel: pausar e retomar a assistente (dono e equipe) e os acessos recentes; a Central vê o histórico com o IP | vigente, menos o "só retoma a pausa que ele mesmo fez" (substituída em parte por DEC-317) | #183, #184 |
 | [DEC-137](#dec-137) | Painel: o fim do link antigo (`?t=`) por uma chave na Central, `painel_link_antigo` | substituída por DEC-212 (o `?t=` e a chave saíram no `sql/100`; antes, em parte, pela DEC-159; corrigida pela DEC-148) | #139 |
 | [DEC-138](#dec-138) | `/email-recebido` (41): a assinatura do Resend conferida no banco, como a do Chatwoot | vigente (o `recusar` foi abandonado pela DEC-160; fica em `observar`) | #71 |
 | [DEC-139](#dec-139) | Clientes e painel: um aviso por formulário e go-live, e-mails que falham avisam, e-mail e telefones conferidos, IP pelo proxy e limites com trava | vigente | #160 |
@@ -337,6 +337,7 @@ correspondente.
 | [DEC-314](#dec-314) | O número do Jean e o da Maria nunca viram o WhatsApp de uma clínica: a lista só no banco (`numeros_reservados` da `config_segredos`), a recusa no "Conectar o WhatsApp", o go-live parado com aviso em Alertas e o gatilho no `cadastro` (`sql/161`) | vigente | — |
 | [DEC-315](#dec-315) | O go-live que não acontece com o WhatsApp conectado deixa de ser calado: o painel só diz "A assistente está no ar" depois do go-live, diz "A assistente ainda não está no ar" e o que falta, e o 23 avisa em Alertas (`sql/162`) | vigente | — |
 | [DEC-316](#dec-316) | A mensagem de paciente que cai numa regra que cala (o `ativo` NAO, a caixa sem clínica no ar, a caixa do teste no lugar da do WhatsApp, a conversa atribuída) vira aviso em Alertas, um por clínica e por motivo por dia, e o 10 tem o teste de ponta a ponta sem celular (`sql/163`) | vigente | — |
+| [DEC-317](#dec-317) | A pausa visível: o painel diz "A assistente está pausada", com quem pausou, quando e "Retomar a assistente" ao lado, em Hoje e em Conta › WhatsApp da clínica, e pergunta se quer retomar ao reconectar o WhatsApp; a clínica retoma pelo painel também a pausa que a Central fez a pedido dela (`sql/165`) | vigente | — |
 | [DEC-318](#dec-318) | Reservio (a contagem "diferente" da CLI-904 em 09/12/2026): o horário do Reservio que não casa pelo código procura primeiro a reserva que a RXSync já conhece (o mesmo código do horário, ou o mesmo início e profissional), lida pelo código, antes do filtro por horário, que o Reservio ignora; a contagem diz as horas dos horários sem reserva achada | vigente | — |
 | [DEC-320](#dec-320) | Reservio, os riscos menores da cancelada que a equipe excluiu (DEC-313): a hora do cancelamento nunca vazia (a da exclusão, e a reserva marcada de novo pelo paciente entra); a reserva remarcada lá fica guardada com o horário novo; a limpeza pelo 03, todo dia, de todas as clínicas (a guardada pelo código, 400 dias); a tarefa sem a consulta com o nome do paciente (`sql/167`) | vigente | — |
 | [DEC-099](#dec-099) | Link de pagamento para a consulta marcada pela equipe, só quando ela pede | vigente | — |
@@ -3393,7 +3394,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Descartado:** só o dono pausar (decisão do Jean: dono e equipe, com registro); o painel retomar qualquer pausa (uma
   suspensão por falta de pagamento ou um pedido à Central seriam desfeitos pelo painel); mostrar o IP ao dono (dado de
   quem entrou, inclusive da equipe, sem necessidade para a clínica).
-- **Situação:** vigente. Pela DEC-156, a tela da Central se chama "Acessos recentes" (era "Histórico do painel"), como no painel (Conta › Pessoas › Acessos recentes). Completa a DEC-065 (situação pela Central) e a DEC-115 (equipe).
+- **Situação:** vigente, menos o "o painel **só retoma a pausa que ele mesmo fez**": **substituída em parte pela [DEC-317](#dec-317)** (09/12/2026): o painel retoma também a pausa que a Central fez a pedido da clínica; a parada por suspensão, cobrança, congelamento, cancelamento ou fim do teste continua só pela RXSync. Pela DEC-156, a tela da Central se chama "Acessos recentes" (era "Histórico do painel"), como no painel (Conta › Pessoas › Acessos recentes). Completa a DEC-065 (situação pela Central) e a DEC-115 (equipe).
 - **Código antigo:** —
 - **Origem:** #183 e #184 (achados N-11 e N-14 do catálogo de 22/10); respostas do Jean de 22/10/2026 (pergunta 15 e
   ajuste N-11 da segunda mensagem). PR 1 de 22/10/2026.
@@ -8701,6 +8702,53 @@ pergunta repetida; a retomada sai do 10**
 - **Código antigo:** —
 - **Origem:** as clínicas sem resposta de 08/12/2026, trazidas pelo orquestrador em 09/12.
 - **Mapa:** [`atendimento.md`](mapa/atendimento.md), [`banco.md`](mapa/banco.md),
+  [`funcionalidades.md`](mapa/funcionalidades.md).
+
+### DEC-317
+**A pausa visível: o painel diz que a assistente está pausada e pergunta ao reconectar; a clínica retoma a pausa a pedido**
+- **Data:** 09/12/2026.
+- **Contexto:** em 07/12/2026, às 22h06, a CLI-904 pausou a assistente pelo painel. Ninguém tocou em "Retomar a
+  assistente": a pausa só aparecia na faixa do alto (uma faixa por vez, e a do WhatsApp desconectado vinha antes) e no
+  ponto do alto, nunca em Hoje. A clínica reconectou o WhatsApp achando que isso religava, e o painel ainda dizia
+  "WhatsApp conectado. A assistente volta a responder em instantes.". E, pela DEC-136, a pausa que a Central fazia a
+  pedido da clínica ("Pausar a pedido da clínica", cláusula 8.4) só a Central desfazia.
+- **Decisão (resposta do Jean de 09/12/2026: sim, trazida pelo orquestrador):**
+  - **a pausa em palavra, com o botão ao lado, em dois lugares:** Hoje e Conta › WhatsApp da clínica dizem "A
+    assistente está pausada", quem pausou ("pelo painel" ou "pela RXSync a pedido da clínica") e quando, o que para e
+    que reconectar o WhatsApp não religa, com "Retomar a assistente" ao lado (dono e equipe, como na DEC-136). Nessas
+    duas telas a faixa da pausa no alto some (um aviso por vez); nas outras ela continua. Parada pela RXSync, o texto
+    diz que só a RXSync desfaz, sem o botão;
+  - **reconectar com a assistente pausada pergunta:** quando o WhatsApp conecta e a assistente está pausada, a tela diz
+    "A assistente continua pausada" (nunca "volta a responder") e abre a janela "Retomar a assistente?" (nível 2 do
+    método, com "Deixar pausada" e "Retomar a assistente"; nunca o `confirm()` do navegador);
+  - **a DEC-136 muda em parte:** o painel retoma a pausa que ele mesmo fez **e a que a Central fez a pedido da
+    clínica**. A Central marca essa pausa no `cadastro.pausa_pedido_em` (novo, `sql/165`); o gatilho que já limpava a
+    marca do painel limpa as duas sempre que a assistente volta a atender, por qualquer caminho. A parada por
+    **suspensão, cobrança, congelamento, cancelamento ou fim do teste continua só pela RXSync**: a regra única é a
+    `rx_painel_pode_retomar` (a assistente parada, a clínica "Ativo", com uma das duas marcas e sem o contrato
+    encerrado hoje ou antes). O 29 devolve o `pausa_motivo` (`painel`, `pedido` ou `rxsync`) e o `pausada_em` de cada
+    uma, e o aviso de Alertas da clínica parada (DEC-316) diz o caminho do painel também na pausa a pedido.
+- **Por quê:** a pausa é rara e esquecível; dita só numa faixa que divide o lugar com outras, ela some justamente quando
+  a clínica tem outro problema (o WhatsApp caído). Reconectar é o gesto natural de quem acha que "a assistente parou",
+  e é ali que a pergunta resolve. A pausa a pedido é da clínica: não faz sentido ela pedir à RXSync para desfazer o que
+  ela mesma pediu.
+- **Descartado:** reconectar religar sozinho (a pausa pode ser de propósito, e a equipe pode estar atendendo à mão);
+  retomar pelo painel qualquer pausa (a suspensão por cobrança e o encerramento seriam desfeitos pela clínica); deixar a
+  faixa e o cartão juntos em Hoje (dois avisos iguais na mesma tela); marcar as pausas a pedido de antes pelo registro
+  da Central (o registro não prova que nada mudou depois: elas continuam só pela Central; para passar ao painel, a
+  Central retoma e pausa de novo).
+- **Questões abertas:** nenhuma.
+- **Situação:** vigente. Substitui em parte a [DEC-136](#dec-136) (o "só retoma a pausa que ele mesmo fez"). O código:
+  o `sql/165` (a coluna `pausa_pedido_em`, a `rx_painel_pode_retomar`, a `rx_painel_pausa`, o "situacao_pausar" da
+  `rx_central_cliente`, o gatilho `cadastro_pausa_limpar` e a `rx_calada_avisar`) e, no `rxsync`, o painel (Hoje, Conta
+  › WhatsApp da clínica e o "Reconectar ou trocar o número") e o texto de "Pausar a pedido da clínica" na Central. Os
+  testes: os cenários `29_retomar_pausa_a_pedido`, `29_estado_pausa_a_pedido`, `29_estado_pausa_do_painel`,
+  `29_retomar_suspensa_recusado`, `29_retomar_cobranca_recusado`, `29_retomar_congelada_recusado`,
+  `29_retomar_cancelada_recusado`, `29_retomar_cancelamento_agendado` e `29_retomar_teste_encerrado_recusado`, o
+  `04_pausa_pedido_sql165_teste.sql` e, no `rxsync`, o `painel_pausa_visivel.mjs` (390, 820 e 1024 px).
+- **Código antigo:** —
+- **Origem:** o caso da CLI-904 de 07/12/2026 e a resposta do Jean de 09/12/2026, trazidos pelo orquestrador.
+- **Mapa:** [`painel-novo.md`](mapa/painel-novo.md), [`painel.md`](mapa/painel.md), [`banco.md`](mapa/banco.md),
   [`funcionalidades.md`](mapa/funcionalidades.md).
 
 ### DEC-318

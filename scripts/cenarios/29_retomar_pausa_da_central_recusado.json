@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 29 (sql/060, #183): a assistente foi pausada pela Central (sem a marca do painel): o painel não retoma. (antes: psql -f scripts/cenarios/29_painel_dados.sql -f scripts/cenarios/29_equipe_dados.sql -c \"UPDATE cadastro SET ativo = 'NAO' WHERE cliente_id = 'CLI-PNL-A'\")",
+  "_sobre": "Workflow 29 (sql/060, #183): a assistente foi pausada pela Central (sem a marca do painel): o painel não retoma. Desde o sql/165 (DEC-317), a recusa diz que a parada é da RXSync. (antes: psql -f scripts/cenarios/29_painel_dados.sql -f scripts/cenarios/29_equipe_dados.sql -c \"UPDATE cadastro SET ativo = 'NAO' WHERE cliente_id = 'CLI-PNL-A'\")",
   "inicio": "Webhook",
   "itens": [
     {
@@ -35,7 +35,7 @@
   },
   "_espera": [
     "\"ok\":false",
-    "pausada pela RXSync, não pelo painel",
+    "parada pela RXSync, não pelo painel nem a pedido",
     "\"estado\":\"NAO|false\""
   ],
   "_nao_espera": [
