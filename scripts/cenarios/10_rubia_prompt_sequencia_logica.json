@@ -1,6 +1,6 @@
 {
-  "_sobre": "Workflow 10, prompt do \"Agente IA\" (DEC-307, a sequência lógica, pedido do Jean de 09/12/2026): o prompt pede responder ao que a pessoa perguntou, na ordem dela, sem pular nem repetir, a apresentação uma vez só no começo da primeira resposta e a pergunta depois das respostas. Dados inventados.",
-  "inicio": "Agente IA",
+  "_sobre": "Workflow 10, prompt (o \"Montar as instruções\", DEC-321) (DEC-307, a sequência lógica, pedido do Jean de 09/12/2026): o prompt pede responder ao que a pessoa perguntou, na ordem dela, sem pular nem repetir, a apresentação uma vez só no começo da primeira resposta e a pergunta depois das respostas. Dados inventados.",
+  "inicio": "Montar as instruções",
   "mostrar_prompt": true,
   "itens": [
     {
@@ -42,7 +42,7 @@
       }
     ]
   },
-  "ate": "Agente IA",
+  "ate": "Montar as instruções",
   "_espera": [
     "Sequência lógica: responda ao que a pessoa perguntou ou pediu, na ordem em que ela escreveu",
     "sem pular nenhum e sem repetir o que já respondeu antes",

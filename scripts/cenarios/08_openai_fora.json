@@ -1,0 +1,75 @@
+{
+  "_sobre": "Workflow 08 (DEC-321): as chaves desligadas (tudo na OpenAI, como antes) e a OpenAI devolve 500. Esperado: o Claude não é chamado, o aviso da falha da OpenAI sai (só o tipo) e o 08 para com \"sem resposta\". Dados inventados.",
+  "inicio": "Pedido de outro workflow",
+  "ate": "Devolver a resposta",
+  "itens": [
+    {
+      "origem": "06",
+      "cliente_id": "",
+      "pedido": {
+        "messages": [
+          {
+            "role": "system",
+            "content": "Instruções fixas inventadas da assistente."
+          },
+          {
+            "role": "system",
+            "content": "O QUE VALE SÓ PARA ESTA MENSAGEM\nAgora: segunda, 10:00."
+          },
+          {
+            "role": "user",
+            "content": "Quais telas existem?"
+          }
+        ],
+        "tools": [
+          {
+            "type": "function",
+            "function": {
+              "name": "ler",
+              "description": "Lê uma tela.",
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "tela": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "tela"
+                ]
+              }
+            }
+          }
+        ],
+        "tool_choice": "auto",
+        "reasoning_effort": "none"
+      },
+      "estado": {
+        "volta": 0
+      }
+    }
+  ],
+  "mostrar_corpo_http": true,
+  "seguir": true,
+  "simular": {
+    "Perguntar à OpenAI": [
+      {
+        "statusCode": 500,
+        "body": {
+          "error": {
+            "message": "erro inventado"
+          }
+        }
+      }
+    ]
+  },
+  "_espera": [
+    "POST https://api.openai.com/v1/chat/completions",
+    "A OpenAI falhou numa resposta",
+    "openai 500",
+    "IA (08): sem resposta (openai 500)"
+  ],
+  "_nao_espera": [
+    "api.anthropic.com"
+  ]
+}

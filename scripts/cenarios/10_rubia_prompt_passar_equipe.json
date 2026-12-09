@@ -1,6 +1,6 @@
 {
-  "_sobre": "Workflow 10, prompt do \"Agente IA\" (DEC-307, o caso da CLI-904 de 07/12/2026): ao passar para a equipe, a frase mostra o assunto com as palavras da pessoa, em vez de \"a equipe foi avisada e vai retornar por aqui\"; com o pedido já com a equipe (do \"Montar\"), o detalhe novo vai pela acionar_equipe para o mesmo pedido, com uma resposta diferente da anterior. Dados inventados.",
-  "inicio": "Agente IA",
+  "_sobre": "Workflow 10, prompt (o \"Montar as instruções\", DEC-321) (DEC-307, o caso da CLI-904 de 07/12/2026): ao passar para a equipe, a frase mostra o assunto com as palavras da pessoa, em vez de \"a equipe foi avisada e vai retornar por aqui\"; com o pedido já com a equipe (do \"Montar\"), o detalhe novo vai pela acionar_equipe para o mesmo pedido, com uma resposta diferente da anterior. Dados inventados.",
+  "inicio": "Montar as instruções",
   "mostrar_prompt": true,
   "itens": [
     {
@@ -42,7 +42,7 @@
       }
     ]
   },
-  "ate": "Agente IA",
+  "ate": "Montar as instruções",
   "_espera": [
     "diga numa frase curta qual é o assunto, com as palavras da pessoa, e que já passou para a equipe",
     "Entendi, é sobre a receita pela Memed. Já passei para a equipe, que te responde por aqui.",

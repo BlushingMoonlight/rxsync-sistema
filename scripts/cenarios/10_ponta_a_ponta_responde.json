@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 10, de ponta a ponta (DEC-316, o \"nunca mais calado\"): a mensagem nova de um paciente chega pelo webhook do Chatwoot numa clínica no ar (ativo SIM, a caixa dela), sem celular. Esperado: passa por todas as regras que calam (assinatura, mensagem nova, inédita, cadastro, dono, franquia, equipe, silêncio humano, última) e a resposta da IA sai pelo \"Enviar resposta no Chatwoot\". Falha se alguma regra calar a clínica ativa. (antes: psql -c \"INSERT INTO config_segredos (nome, valor) VALUES ('chatwoot_webhook_segredo', 'segredo-de-teste')\" -c \"UPDATE config_segredos SET valor = 'recusar' WHERE nome = 'chatwoot_webhook_modo'\" -c \"INSERT INTO cadastro (cliente_id, nome_exibicao, plano, status, ativo, inbox_id, inbox_id_whatsapp, instancia_evolution, numero_whatsapp, token_autoedicao, data_golive, modalidade) VALUES ('CLI-E2E', 'Clínica Ponta a Ponta', 'Essencial', 'Ativo', 'SIM', '881', '881', 'cli-e2e', '5541900009999', 'E2eabcdefghijkmnopqrstuvwxy', '2026-11-01', 'contratado')\")",
+  "_sobre": "Workflow 10, de ponta a ponta (DEC-316, o \"nunca mais calado\"): a mensagem nova de um paciente chega pelo webhook do Chatwoot numa clínica no ar (ativo SIM, a caixa dela), sem celular. Esperado: passa por todas as regras que calam (assinatura, mensagem nova, inédita, cadastro, dono, franquia, equipe, silêncio humano, última) e a resposta da IA (pelo 08, DEC-321) sai pelo \"Enviar resposta no Chatwoot\". Falha se alguma regra calar a clínica ativa. (antes: psql -c \"INSERT INTO config_segredos (nome, valor) VALUES ('chatwoot_webhook_segredo', 'segredo-de-teste')\" -c \"UPDATE config_segredos SET valor = 'recusar' WHERE nome = 'chatwoot_webhook_modo'\" -c \"INSERT INTO cadastro (cliente_id, nome_exibicao, plano, status, ativo, inbox_id, inbox_id_whatsapp, instancia_evolution, numero_whatsapp, token_autoedicao, data_golive, modalidade) VALUES ('CLI-E2E', 'Clínica Ponta a Ponta', 'Essencial', 'Ativo', 'SIM', '881', '881', 'cli-e2e', '5541900009999', 'E2eabcdefghijkmnopqrstuvwxy', '2026-11-01', 'contratado')\")",
   "inicio": "Webhook",
   "itens": [
     {
@@ -41,9 +41,31 @@
     }
   ],
   "simular": {
-    "Agente IA": [
+    "Perguntar à IA": [
       {
-        "output": "Bom dia! Aqui é a assistente da Clínica Ponta a Ponta. Para quando você quer marcar?"
+        "provedor": "claude",
+        "modelo": "claude-sonnet-5-5",
+        "resposta": {
+          "statusCode": 200,
+          "body": {
+            "model": "claude-sonnet-5-5",
+            "choices": [
+              {
+                "message": {
+                  "role": "assistant",
+                  "content": "Bom dia! Aqui é a assistente da Clínica Ponta a Ponta. Para quando você quer marcar?",
+                  "_claude": [
+                    {
+                      "type": "text",
+                      "text": "Bom dia! Aqui é a assistente da Clínica Ponta a Ponta. Para quando você quer marcar?"
+                    }
+                  ]
+                }
+              }
+            ],
+            "usage": {}
+          }
+        }
       }
     ],
     "Conferir última": [
@@ -96,5 +118,9 @@
   "_nao_espera": [
     "Notificar (assinatura do Chatwoot)"
   ],
-  "_depois_sql": "SELECT count(*)::int AS avisos FROM central_avisos WHERE tipo LIKE 'calada%'"
+  "_depois_sql": "SELECT count(*)::int AS avisos FROM central_avisos WHERE tipo LIKE 'calada%'",
+  "ecoar_entrada": [
+    "pedido",
+    "estado"
+  ]
 }

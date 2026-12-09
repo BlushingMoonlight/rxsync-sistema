@@ -1,0 +1,1277 @@
+{
+  "id": "RXPerguntarIA008",
+  "name": "08 - Sistema - Perguntar à IA",
+  "active": true,
+  "nodes": [
+    {
+      "id": "450df2eb-01d7-4ab0-aecc-ad8e8c7e1642",
+      "name": "Leia-me",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -260,
+        -420
+      ],
+      "parameters": {
+        "width": 560,
+        "height": 560,
+        "color": 4,
+        "content": "## 08 - Perguntar à IA (DEC-321, sql/168)\n\nChamado **só pelo 06, pelo 10 e pelo 13** (a lista de quem pode chamar, nos ajustes), com a origem, a clínica, o pedido no formato da OpenAI (o mesmo de antes) e, no 10 e no 13, o estado da volta das ferramentas, que volta como veio.\n\n**Quem responde é o banco** (`rx_ia_escolher`): o Claude (Sonnet 5.5) com a chave `ia_claude_interna` (a clínica interna e a Central) ou `ia_claude_todas` (as clínicas com os Termos v13 valendo), em Mais › Ajustes da Central; senão, a OpenAI de hoje.\n\n**A reserva (o padrão da Maria Luísa):** o crédito do Claude acabou → a reserva liga sozinha, avisa e tudo vai à OpenAI até o 09 ver o Claude de volta (de hora em hora). Outro erro do Claude → só esta mensagem vai à OpenAI (aviso uma vez por dia). A recusa do Claude não vai à OpenAI (aviso uma vez por dia).\n\n**O cache de verdade (ADR 0017, item 10):** o pedido ao Claude vai por HTTP, com o ponto de cache no fim do texto fixo e na última mensagem; o consumo (`cache_read_input_tokens` e `cache_creation_input_tokens`) vai à `ia_uso`, só números.\n\n**Não guarda execuções** (passam conversas de pacientes). A credencial do Claude é a \"API do Claude (RXSync)\" (Header Auth, `x-api-key`), só da RXSync."
+      }
+    },
+    {
+      "id": "fb1153d6-7585-4a50-adb8-53d205680930",
+      "name": "Pedido de outro workflow",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "origem"
+            },
+            {
+              "name": "cliente_id"
+            },
+            {
+              "name": "pedido",
+              "type": "object"
+            },
+            {
+              "name": "estado",
+              "type": "object"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "c48f3662-f2ce-49b4-870d-7241de1c842f",
+      "name": "Escolher o provedor",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        220,
+        0
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Quem responde (sql/168): o Claude ou a OpenAI, pelas chaves da Central, a clínica e a reserva.\nSELECT rx_ia_escolher($1::text, $2::text) AS e;",
+        "options": {
+          "queryReplacement": "={{ [ String($json.cliente_id || ''), String($json.origem || '') ] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "alwaysOutputData": true
+    },
+    {
+      "id": "32e9c3ce-c447-4d61-a64a-e3de8fdaad3f",
+      "name": "Montar os pedidos",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        0
+      ],
+      "parameters": {
+        "jsCode": "// Os dois pedidos (DEC-321). Quem chama (o 06, o 10 ou o 13) manda o pedido no formato da OpenAI (o mesmo de antes);\n// aqui sai o pedido ao Claude e o pedido à OpenAI (a reserva, igual ao de hoje).\n// O cache de prompt de verdade (ADR 0017, item 10): no Claude, as ferramentas e a primeira mensagem de sistema (o texto\n// fixo: as instruções e o que a clínica cadastrou, igual em toda chamada) vêm primeiro, com o ponto de cache no fim dela;\n// o que muda a cada mensagem (a segunda mensagem de sistema, a conversa) vem depois. O segundo ponto de cache fica na\n// última mensagem: nas voltas das ferramentas, o pedido seguinte lê do cache tudo o que veio antes.\n// O pensamento do Claude (os blocos \"thinking\") volta como veio, no _claude de cada resposta (o 10 e o 13 guardam; o 06\n// manda só o texto e as chamadas, e o Claude aceita sem o pensamento).\nconst p = $('Pedido de outro workflow').first().json || {};\nconst e = ($('Escolher o provedor').first().json || {}).e || {};\nconst ped = p.pedido && typeof p.pedido === 'object' ? p.pedido : {};\nconst msgs = Array.isArray(ped.messages) ? ped.messages : [];\nconst ferramentas = (Array.isArray(ped.tools) ? ped.tools : []).filter(t => t && t.function && t.function.name);\nconst texto = c => Array.isArray(c) ? c.map(x => (x && typeof x === 'object' ? String(x.text || '') : String(x || ''))).join('\\n') : String(c == null ? '' : c);\n// O Claude: o sistema (as mensagens de sistema do começo), as ferramentas e a conversa.\nlet i = 0; const system = [];\nwhile (i < msgs.length && ['system', 'developer'].includes(msgs[i].role)) { const t = texto(msgs[i].content); if (t.trim()) system.push({ type: 'text', text: t }); i++; }\nif (system.length) system[0].cache_control = { type: 'ephemeral' };\nconst conversa = [];\nconst juntar = (role, blocos) => { if (!blocos.length) return; const u = conversa[conversa.length - 1]; if (u && u.role === role) u.content.push(...blocos); else conversa.push({ role, content: blocos }); };\nfor (; i < msgs.length; i++) {\n  const m = msgs[i] || {};\n  if (m.role === 'assistant') {\n    if (Array.isArray(m._claude) && m._claude.length) { juntar('assistant', m._claude); continue; }\n    const b = [];\n    if (texto(m.content).trim()) b.push({ type: 'text', text: texto(m.content) });\n    for (const t of Array.isArray(m.tool_calls) ? m.tool_calls : []) {\n      let ent = {}; try { ent = JSON.parse((t.function || {}).arguments || '{}'); } catch (err) { ent = {}; }\n      b.push({ type: 'tool_use', id: String(t.id || ''), name: String((t.function || {}).name || ''), input: ent && typeof ent === 'object' && !Array.isArray(ent) ? ent : {} });\n    }\n    juntar('assistant', b.length ? b : [{ type: 'text', text: '(sem texto)' }]);\n  } else if (m.role === 'tool') {\n    juntar('user', [{ type: 'tool_result', tool_use_id: String(m.tool_call_id || ''), content: texto(m.content) || '(vazio)' }]);\n  } else {\n    juntar('user', [{ type: 'text', text: texto(m.content).trim() ? texto(m.content) : '(sem texto)' }]);\n  }\n}\nconst ult = conversa[conversa.length - 1];\nif (ult && ult.role === 'user') ult.content[ult.content.length - 1] = { ...ult.content[ult.content.length - 1], cache_control: { type: 'ephemeral' } };\n// O pensamento fica ligado (o padrão do Sonnet 5.5); o bloco de pensamento que não bate mais com a conversa (o modelo de\n// reserva do próprio Claude respondeu, ou o pedido mudou) é descartado em vez de dar erro.\nconst claude = { model: e.modelo || 'claude-sonnet-5-5', max_tokens: 8000, thinking: { type: 'adaptive', block_binding: { prefix_mismatch_behavior: 'drop_block' } },\n  output_config: { effort: e.esforco || 'low' }, fallbacks: 'default', system, messages: conversa };\nif (ferramentas.length) {\n  claude.tools = ferramentas.map(t => ({ name: String(t.function.name), description: String(t.function.description || ''),\n    input_schema: t.function.parameters && typeof t.function.parameters === 'object' ? t.function.parameters : { type: 'object', properties: {} } }));\n  claude.tool_choice = ped.tool_choice === 'none' ? { type: 'none' } : { type: 'auto', disable_parallel_tool_use: true };\n}\n// A OpenAI: o pedido de hoje, sem o pensamento do Claude, com o modelo de hoje e uma ferramenta por vez.\nconst openai = { model: 'gpt-5.6-luna', reasoning_effort: ped.reasoning_effort || 'none', max_completion_tokens: Number(ped.max_completion_tokens) || 4000,\n  messages: msgs.map(m => { const c = { ...m }; delete c._claude; return c; }) };\nif (ferramentas.length) { openai.tools = ferramentas; openai.tool_choice = ped.tool_choice === 'none' ? 'none' : 'auto'; openai.parallel_tool_calls = false; }\nreturn [{ json: { provedor: e.provedor === 'claude' ? 'claude' : 'openai', modelo: claude.model, claude, openai } }];\n"
+      }
+    },
+    {
+      "id": "94476644-9cfd-4245-82d7-0daca8d5833d",
+      "name": "Vai ao Claude?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        660,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "7a01773d-7e2d-4224-b719-a032e29bd704",
+              "leftValue": "={{ $json.provedor === 'claude' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      }
+    },
+    {
+      "id": "87f87e66-b4b3-47cf-a4c5-b292467771fc",
+      "name": "Perguntar ao Claude",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        880,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.anthropic.com/v1/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "anthropic-version",
+              "value": "2026-10-21"
+            },
+            {
+              "name": "anthropic-beta",
+              "value": "server-side-fallback-2026-07-01,thinking-binding-controls-2026-08-01"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.claude) }}",
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true,
+              "fullResponse": true
+            }
+          },
+          "timeout": 90000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "a-criar-api-do-claude-rxsync",
+          "name": "API do Claude (RXSync)"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "43588ede-f60c-4499-98b0-2fdffc8d9398",
+      "name": "Ver a resposta do Claude",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1100,
+        0
+      ],
+      "parameters": {
+        "jsCode": "// A resposta do Claude (DEC-321, o padrão da Maria Luísa): ok; o crédito acabou (402, billing_error ou \"credit balance\":\n// liga a reserva e tudo vai à OpenAI até o 09 ver o Claude de volta); a recusa (stop_reason \"refusal\": não vai à OpenAI);\n// ou outro erro (limite, sobrecarga, fora do ar, a resposta cortada): só esta mensagem vai à OpenAI.\n// A resposta sai no formato da OpenAI (o que o 06, o 10 e o 13 já leem), com o conteúdo do Claude inteiro em _claude\n// (os blocos de pensamento voltam como vieram na próxima volta). O consumo: entrada, saída, cache lido e cache gravado.\nconst r = $input.first().json || {};\nconst st = Number(r.statusCode || 0); const b = r.body || {}; const erro = (b && b.error) || {};\nconst u = b.usage || {};\nconst uso = { entrada: Number(u.input_tokens) || 0, saida: Number(u.output_tokens) || 0, cache_leitura: Number(u.cache_read_input_tokens) || 0, cache_escrita: Number(u.cache_creation_input_tokens) || 0 };\nconst modelo = String(b.model || $('Montar os pedidos').first().json.modelo || '');\nif (st === 402 || erro.type === 'billing_error' || /credit balance/i.test(String(erro.message || ''))) return [{ json: { situacao: 'credito', modelo, uso } }];\nif (st === 200 && b.stop_reason === 'refusal') return [{ json: { situacao: 'recusa', modelo, uso } }];\nconst blocos = Array.isArray(b.content) ? b.content : [];\nconst chamadas = blocos.filter(x => x && x.type === 'tool_use');\nconst txt = blocos.filter(x => x && x.type === 'text').map(x => String(x.text || '')).join('\\n\\n').trim();\nif (st !== 200 || b.stop_reason === 'max_tokens' || (!txt && !chamadas.length)) return [{ json: { situacao: 'erro', modelo, uso, tipo: 'claude ' + (st || 'sem resposta') + (b.stop_reason ? ' ' + b.stop_reason : '') } }];\nconst message = { role: 'assistant', content: txt, _claude: blocos };\nif (chamadas.length) message.tool_calls = chamadas.map(t => ({ id: String(t.id || ''), type: 'function', function: { name: String(t.name || ''), arguments: JSON.stringify(t.input || {}) } }));\nreturn [{ json: { situacao: 'ok', provedor: 'claude', modelo, uso, message,\n  usage: { prompt_tokens: uso.entrada + uso.cache_leitura + uso.cache_escrita, completion_tokens: uso.saida,\n           prompt_tokens_details: { cached_tokens: uso.cache_leitura, cache_write_tokens: uso.cache_escrita } } } }];\n"
+      }
+    },
+    {
+      "id": "07027ecb-0c62-4503-8072-7b6fb40fd296",
+      "name": "Como foi o Claude?",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        1320,
+        0
+      ],
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "10ff294c-dbc5-4ca7-9f18-72c83c1db821",
+                    "leftValue": "={{ $json.situacao }}",
+                    "rightValue": "ok",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "ok"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "82f29cd9-0d9c-4670-bfc1-d7baf5b378ad",
+                    "leftValue": "={{ $json.situacao }}",
+                    "rightValue": "credito",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "credito"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "0022ebbb-be58-4a98-9f59-3f403180b135",
+                    "leftValue": "={{ $json.situacao }}",
+                    "rightValue": "recusa",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "recusa"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra",
+          "renameFallbackOutput": "erro"
+        }
+      }
+    },
+    {
+      "id": "4e2843f0-6a72-4e6f-a407-13f83ecc70da",
+      "name": "Registrar o uso (Claude)",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        1540,
+        0
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- O consumo do dia, só números (sql/168).\nSELECT rx_ia_uso_registrar($1::jsonb) AS ok;",
+        "options": {
+          "queryReplacement": "={{ [ JSON.stringify({ origem: $('Pedido de outro workflow').first().json.origem, provedor: 'claude', modelo: $json.modelo, ok: $json.situacao === 'ok', entrada: ($json.uso || {}).entrada, saida: ($json.uso || {}).saida, cache_leitura: ($json.uso || {}).cache_leitura, cache_escrita: ($json.uso || {}).cache_escrita }) ] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "alwaysOutputData": true
+    },
+    {
+      "id": "e73d6117-3243-45ab-b33f-997983d5041f",
+      "name": "Registrar o uso (sem crédito)",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        1760,
+        0
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- A chamada sem crédito conta como falha no consumo do dia (sql/168).\nSELECT rx_ia_uso_registrar($1::jsonb) AS ok;",
+        "options": {
+          "queryReplacement": "={{ [ JSON.stringify({ origem: $('Pedido de outro workflow').first().json.origem, provedor: 'claude', modelo: $json.modelo, ok: $json.situacao === 'ok', entrada: ($json.uso || {}).entrada, saida: ($json.uso || {}).saida, cache_leitura: ($json.uso || {}).cache_leitura, cache_escrita: ($json.uso || {}).cache_escrita }) ] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "alwaysOutputData": true
+    },
+    {
+      "id": "07cd3c2e-7c90-42e5-9b43-7e227723b205",
+      "name": "Registrar o uso (erro)",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        1980,
+        0
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- O erro do Claude conta como falha no consumo do dia (sql/168).\nSELECT rx_ia_uso_registrar($1::jsonb) AS ok;",
+        "options": {
+          "queryReplacement": "={{ [ JSON.stringify({ origem: $('Pedido de outro workflow').first().json.origem, provedor: 'claude', modelo: $json.modelo, ok: $json.situacao === 'ok', entrada: ($json.uso || {}).entrada, saida: ($json.uso || {}).saida, cache_leitura: ($json.uso || {}).cache_leitura, cache_escrita: ($json.uso || {}).cache_escrita }) ] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "alwaysOutputData": true
+    },
+    {
+      "id": "46371516-e782-4438-822a-ab5d9afa0bec",
+      "name": "Ligar a reserva",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        2200,
+        0
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- O crédito do Claude acabou: a reserva liga (devolve true só na troca, para o aviso sair uma vez).\nSELECT rx_ia_reserva_ligar('credito') AS mudou;",
+        "options": {}
+      },
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "alwaysOutputData": true
+    },
+    {
+      "id": "00246640-8b73-4569-b804-ab7ded5955a1",
+      "name": "A reserva mudou?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2420,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "3757f71e-129b-4160-ba56-d067fbaeb2fd",
+              "leftValue": "={{ $json.mudou === true }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      }
+    },
+    {
+      "id": "dbff3e02-ae2b-44ef-aaae-bbd6d2f55e58",
+      "name": "Notificar (IA na reserva)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2640,
+        300
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io/webhook/notificar",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "categoria",
+              "value": "alertas"
+            },
+            {
+              "name": "texto",
+              "value": "=🔁 IA das clínicas na reserva\n\nO crédito da API do Claude acabou. A partir de agora, a assistente das clínicas, o assistente de gestão e a IA da Central respondem pela OpenAI, como antes do Claude.\n\nQuando o crédito voltar, o workflow 09 confere de hora em hora e volta ao Claude sozinho, com outro aviso. Nada a fazer agora, a não ser pôr crédito na conta da Anthropic."
+            }
+          ]
+        },
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "7RJK1QI2PSCAwlSg",
+          "name": "Evolution API"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "739668cf-80b6-491e-b1dd-cd13666ec44b",
+      "name": "Avisar hoje? (erro)",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        2860,
+        0
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Um aviso por dia da falha do Claude que foi à OpenAI (sql/168).\nSELECT rx_ia_falha_avisar('erro') AS avisar;",
+        "options": {}
+      },
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "alwaysOutputData": true
+    },
+    {
+      "id": "887c01a0-c51b-48eb-8180-e4552837cb8c",
+      "name": "Avisar a falha?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        3080,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "1214c2ca-a8ee-4ac9-b1fc-c5bc03918cca",
+              "leftValue": "={{ $json.avisar === true }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      }
+    },
+    {
+      "id": "018f2079-bf7c-4f72-9332-5471fe9e4e25",
+      "name": "Notificar (falha do Claude)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3300,
+        300
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io/webhook/notificar",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "categoria",
+              "value": "alertas"
+            },
+            {
+              "name": "texto",
+              "value": "=⚠️ O Claude falhou numa resposta\n\nUma chamada ao Claude falhou ({{ String($('Ver a resposta do Claude').first().json.tipo || '').replace(/[^a-z0-9 _]/gi, '').slice(0, 40) }}) e essa mensagem foi respondida pela OpenAI. As próximas continuam tentando o Claude.\n\nUm aviso por dia. Sem a conversa."
+            }
+          ]
+        },
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "7RJK1QI2PSCAwlSg",
+          "name": "Evolution API"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "44b32991-ea90-4084-b94f-a94233376ffe",
+      "name": "Avisar hoje? (recusa)",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        3520,
+        0
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Um aviso por dia da recusa do Claude (sql/168).\nSELECT rx_ia_falha_avisar('recusa') AS avisar;",
+        "options": {}
+      },
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "alwaysOutputData": true
+    },
+    {
+      "id": "31d83ce4-b78c-4410-a061-7bd988f2fe86",
+      "name": "Avisar a recusa?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        3740,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "7d4f2402-7beb-4aab-94f0-8d46a93ec0bd",
+              "leftValue": "={{ $json.avisar === true }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      }
+    },
+    {
+      "id": "dcceeedd-eb5e-4221-9791-a48a7b229b96",
+      "name": "Notificar (recusa do Claude)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3960,
+        300
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io/webhook/notificar",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "categoria",
+              "value": "alertas"
+            },
+            {
+              "name": "texto",
+              "value": "=🚫 O Claude recusou uma resposta\n\nO Claude recusou responder uma mensagem (as regras de segurança dele). A mensagem não foi à OpenAI e ficou sem resposta da IA; o workflow que chamou trata como falha da IA.\n\nUm aviso por dia. Sem a conversa."
+            }
+          ]
+        },
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "7RJK1QI2PSCAwlSg",
+          "name": "Evolution API"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "15b11f90-824f-4a7c-b838-b9778d8e8d02",
+      "name": "Registrar o uso (recusa)",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        4180,
+        0
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- A recusa conta como falha no consumo do dia (sql/168).\nSELECT rx_ia_uso_registrar($1::jsonb) AS ok;",
+        "options": {
+          "queryReplacement": "={{ [ JSON.stringify({ origem: $('Pedido de outro workflow').first().json.origem, provedor: 'claude', modelo: $json.modelo, ok: $json.situacao === 'ok', entrada: ($json.uso || {}).entrada, saida: ($json.uso || {}).saida, cache_leitura: ($json.uso || {}).cache_leitura, cache_escrita: ($json.uso || {}).cache_escrita }) ] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "alwaysOutputData": true
+    },
+    {
+      "id": "6ea0ff12-d4f8-4984-bd09-b306251ee29c",
+      "name": "Parar (recusa)",
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        4400,
+        0
+      ],
+      "parameters": {
+        "errorMessage": "IA (08): o Claude recusou a resposta"
+      }
+    },
+    {
+      "id": "9800ac6f-58ca-491b-ad9b-031b5793b9d2",
+      "name": "Perguntar à OpenAI",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        4620,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.openai.com/v1/chat/completions",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "openAiApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($('Montar os pedidos').first().json.openai) }}",
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true,
+              "fullResponse": true
+            }
+          },
+          "timeout": 60000
+        }
+      },
+      "credentials": {
+        "openAiApi": {
+          "id": "k67qvlMn7T67gGpV",
+          "name": "OpenAI account"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "executeOnce": true
+    },
+    {
+      "id": "1dc4e3d2-31e3-4f16-9bb6-3199f671659b",
+      "name": "Ver a resposta da OpenAI",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4840,
+        0
+      ],
+      "parameters": {
+        "jsCode": "// A resposta da OpenAI (a reserva, ou quem responde enquanto o Claude não está ligado para esta clínica): ok ou falha.\nconst r = $input.first().json || {};\nconst st = Number(r.statusCode || 0); const b = r.body || {};\nconst ch = ((b.choices || [])[0] || {}).message;\nconst u = b.usage || {}; const d = u.prompt_tokens_details || {};\nconst lidos = Number(d.cached_tokens) || 0, gravados = Number(d.cache_write_tokens) || 0;\nconst uso = { entrada: Math.max((Number(u.prompt_tokens) || 0) - lidos - gravados, 0), saida: Number(u.completion_tokens) || 0, cache_leitura: lidos, cache_escrita: gravados };\nconst modelo = String(b.model || 'gpt-5.6-luna');\nif (st !== 200 || !ch || ch.refusal) return [{ json: { situacao: 'erro', modelo, uso, tipo: 'openai ' + (st || 'sem resposta') } }];\nconst message = { role: 'assistant', content: String(ch.content || '') };\nif (Array.isArray(ch.tool_calls) && ch.tool_calls.length) message.tool_calls = ch.tool_calls;\nreturn [{ json: { situacao: 'ok', provedor: 'openai', modelo, uso, message, usage: u } }];\n"
+      }
+    },
+    {
+      "id": "a21f6956-536c-48a2-9129-12d2661a8ae0",
+      "name": "Registrar o uso (OpenAI)",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        5060,
+        0
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- O consumo do dia, só números (sql/168).\nSELECT rx_ia_uso_registrar($1::jsonb) AS ok;",
+        "options": {
+          "queryReplacement": "={{ [ JSON.stringify({ origem: $('Pedido de outro workflow').first().json.origem, provedor: 'openai', modelo: $json.modelo, ok: $json.situacao === 'ok', entrada: ($json.uso || {}).entrada, saida: ($json.uso || {}).saida, cache_leitura: ($json.uso || {}).cache_leitura, cache_escrita: ($json.uso || {}).cache_escrita }) ] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "alwaysOutputData": true
+    },
+    {
+      "id": "5a51a62b-2ad4-4b2f-8089-eb51acdc95bd",
+      "name": "A OpenAI respondeu?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        5280,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "44390d54-1bb3-4d71-bfb3-976fa851201f",
+              "leftValue": "={{ $('Ver a resposta da OpenAI').first().json.situacao === 'ok' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      }
+    },
+    {
+      "id": "9bb36d73-d508-4680-b2c6-b2a70c88541c",
+      "name": "Avisar hoje? (OpenAI)",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        5500,
+        0
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Um aviso por dia da falha da OpenAI (sql/168).\nSELECT rx_ia_falha_avisar('openai') AS avisar;",
+        "options": {}
+      },
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "alwaysOutputData": true
+    },
+    {
+      "id": "418109c9-0a95-4b83-8bee-921fde79b9f0",
+      "name": "Avisar a falha da OpenAI?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        5720,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "afa4a412-4e35-4994-a09d-12d29a1ef379",
+              "leftValue": "={{ $json.avisar === true }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      }
+    },
+    {
+      "id": "e1a7fb15-c000-442b-b52c-ce456657560e",
+      "name": "Notificar (falha da OpenAI)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        5940,
+        300
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io/webhook/notificar",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "categoria",
+              "value": "alertas"
+            },
+            {
+              "name": "texto",
+              "value": "=⚠️ A OpenAI falhou numa resposta\n\nA chamada à OpenAI falhou ({{ String($('Ver a resposta da OpenAI').first().json.tipo || '').replace(/[^a-z0-9 _]/gi, '').slice(0, 40) }}) e a mensagem ficou sem resposta da IA; o workflow que chamou trata como falha da IA.\n\nUm aviso por dia. Sem a conversa."
+            }
+          ]
+        },
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "7RJK1QI2PSCAwlSg",
+          "name": "Evolution API"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "d282e2b9-fac2-42fe-8b76-2fa9af5b16e1",
+      "name": "Parar (sem IA)",
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        6160,
+        0
+      ],
+      "parameters": {
+        "errorMessage": "={{ 'IA (08): sem resposta (' + String($('Ver a resposta da OpenAI').first().json.tipo || '').replace(/[^a-z0-9 ]/gi, '').slice(0, 40) + ')' }}"
+      }
+    },
+    {
+      "id": "f773a7a0-fab2-49d7-a021-00faa5474000",
+      "name": "Devolver a resposta",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        6380,
+        0
+      ],
+      "parameters": {
+        "jsCode": "// Devolve a quem chamou o que a OpenAI devolvia antes (statusCode 200 e o body com choices e usage), mais o provedor e o\n// modelo. A resposta é a da OpenAI quando ela respondeu por último (a reserva); senão, a do Claude.\nconst pega = n => { try { const j = $(n).first().json; return j && j.situacao === 'ok' ? j : null; } catch (e) { return null; } };\nconst r = pega('Ver a resposta da OpenAI') || pega('Ver a resposta do Claude');\n// O pedido e o estado voltam como vieram: o 10 e o 13 seguem a volta das ferramentas com eles.\nconst g = $('Pedido de outro workflow').first().json;\nreturn [{ json: { provedor: r.provedor, modelo: r.modelo, pedido: g.pedido, estado: g.estado, resposta: { statusCode: 200, body: { model: r.modelo, choices: [{ message: r.message }], usage: r.usage } } } }];\n"
+      }
+    }
+  ],
+  "connections": {
+    "Pedido de outro workflow": {
+      "main": [
+        [
+          {
+            "node": "Escolher o provedor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Escolher o provedor": {
+      "main": [
+        [
+          {
+            "node": "Montar os pedidos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Montar os pedidos": {
+      "main": [
+        [
+          {
+            "node": "Vai ao Claude?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Vai ao Claude?": {
+      "main": [
+        [
+          {
+            "node": "Perguntar ao Claude",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Perguntar à OpenAI",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Perguntar ao Claude": {
+      "main": [
+        [
+          {
+            "node": "Ver a resposta do Claude",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ver a resposta do Claude": {
+      "main": [
+        [
+          {
+            "node": "Como foi o Claude?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Como foi o Claude?": {
+      "main": [
+        [
+          {
+            "node": "Registrar o uso (Claude)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Registrar o uso (sem crédito)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Registrar o uso (recusa)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Registrar o uso (erro)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Registrar o uso (Claude)": {
+      "main": [
+        [
+          {
+            "node": "Devolver a resposta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Registrar o uso (sem crédito)": {
+      "main": [
+        [
+          {
+            "node": "Ligar a reserva",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ligar a reserva": {
+      "main": [
+        [
+          {
+            "node": "A reserva mudou?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "A reserva mudou?": {
+      "main": [
+        [
+          {
+            "node": "Notificar (IA na reserva)",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Perguntar à OpenAI",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Perguntar à OpenAI",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Registrar o uso (recusa)": {
+      "main": [
+        [
+          {
+            "node": "Avisar hoje? (recusa)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Avisar hoje? (recusa)": {
+      "main": [
+        [
+          {
+            "node": "Avisar a recusa?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Avisar a recusa?": {
+      "main": [
+        [
+          {
+            "node": "Notificar (recusa do Claude)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Parar (recusa)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Notificar (recusa do Claude)": {
+      "main": [
+        [
+          {
+            "node": "Parar (recusa)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Registrar o uso (erro)": {
+      "main": [
+        [
+          {
+            "node": "Avisar hoje? (erro)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Avisar hoje? (erro)": {
+      "main": [
+        [
+          {
+            "node": "Avisar a falha?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Avisar a falha?": {
+      "main": [
+        [
+          {
+            "node": "Notificar (falha do Claude)",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Perguntar à OpenAI",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Perguntar à OpenAI",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Perguntar à OpenAI": {
+      "main": [
+        [
+          {
+            "node": "Ver a resposta da OpenAI",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ver a resposta da OpenAI": {
+      "main": [
+        [
+          {
+            "node": "Registrar o uso (OpenAI)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Registrar o uso (OpenAI)": {
+      "main": [
+        [
+          {
+            "node": "A OpenAI respondeu?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "A OpenAI respondeu?": {
+      "main": [
+        [
+          {
+            "node": "Devolver a resposta",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Avisar hoje? (OpenAI)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Avisar hoje? (OpenAI)": {
+      "main": [
+        [
+          {
+            "node": "Avisar a falha da OpenAI?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Avisar a falha da OpenAI?": {
+      "main": [
+        [
+          {
+            "node": "Notificar (falha da OpenAI)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Parar (sem IA)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Notificar (falha da OpenAI)": {
+      "main": [
+        [
+          {
+            "node": "Parar (sem IA)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "saveExecutionProgress": false,
+    "saveManualExecutions": false,
+    "saveDataErrorExecution": "none",
+    "saveDataSuccessExecution": "none",
+    "errorWorkflow": "lOXNywTs0XXrWmuu",
+    "timezone": "America/Sao_Paulo",
+    "executionOrder": "v1",
+    "callerPolicy": "workflowsFromAList",
+    "callerIds": "lx2EGsoY1G0yP91i,E8eqfRbvvWH5c4Cb,nzHXgz3qLs7oKgV4",
+    "availableInMCP": false
+  }
+}

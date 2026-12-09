@@ -1,6 +1,6 @@
 {
-  "_sobre": "Workflow 10, prompt do \"Agente IA\" (DEC-282): na primeira resposta da conversa, a assistente se apresenta uma vez, curto, a partir da saudação da clínica (o nome e o tom vêm do cadastro), sem \"automatizado\"; as regras de naturalidade (balões, uma pergunta, sem repetir) vão junto. DEC-307: a conversa nova (o primeiro contato, ou 12 horas sem mensagem) vem do \"Montar\", e a apresentação pronta (\"Oi, aqui é a Rúbia, assistente virtual do ...\") vai no prompt, antes de qualquer outra coisa; sem o \"Reaja primeiro ... Entendi\". Dados inventados.",
-  "inicio": "Agente IA",
+  "_sobre": "Workflow 10, prompt (o \"Montar as instruções\", DEC-321) (DEC-282): na primeira resposta da conversa, a assistente se apresenta uma vez, curto, a partir da saudação da clínica (o nome e o tom vêm do cadastro), sem \"automatizado\"; as regras de naturalidade (balões, uma pergunta, sem repetir) vão junto. DEC-307: a conversa nova (o primeiro contato, ou 12 horas sem mensagem) vem do \"Montar\", e a apresentação pronta (\"Oi, aqui é a Rúbia, assistente virtual do ...\") vai no prompt, antes de qualquer outra coisa; sem o \"Reaja primeiro ... Entendi\". Dados inventados.",
+  "inicio": "Montar as instruções",
   "mostrar_prompt": true,
   "itens": [
     {
@@ -41,7 +41,7 @@
       }
     ]
   },
-  "ate": "Agente IA",
+  "ate": "Montar as instruções",
   "_espera": [
     "ESTA É A PRIMEIRA RESPOSTA DESTA CONVERSA (é o primeiro contato da pessoa, ou ela voltou a escrever depois de 12 horas sem mensagem). Se houver sinal de urgência, nada disto vale: responda só com o texto de URGÊNCIA, sem se apresentar. Senão, antes de qualquer outra coisa, no primeiro balão, diga quem você é",
     "\\\"Oi, aqui é a Rúbia, assistente virtual do Consultório da Dra. Ana Teste.\\\"",

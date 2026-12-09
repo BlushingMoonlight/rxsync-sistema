@@ -1,0 +1,79 @@
+{
+  "_sobre": "Workflow 10 (DEC-321): a IA pede ferramenta em toda volta. Esperado: na 10ª volta, o pedido vai sem ferramentas (tool_choice none) e a resposta da volta seguinte é a final, mesmo que ela ainda peça ferramenta. Sem o corpo dos pedidos na saída (ficaria grande demais). Dados inventados.",
+  "inicio": "Montar o pedido à IA",
+  "ate": "Agente IA",
+  "itens": [
+    {
+      "sistema": "Instruções fixas inventadas.\n\nO QUE VALE SÓ PARA ESTA MENSAGEM\nAgora: segunda, 10:00.",
+      "mensagem": "Quais os horários da clínica?"
+    }
+  ],
+  "fixos": {
+    "Ler cadastro": [
+      {
+        "cliente_id": "CLI-T168-L"
+      }
+    ]
+  },
+  "ecoar_entrada": [
+    "pedido",
+    "estado"
+  ],
+  "mostrar_corpo_http": false,
+  "simular": {
+    "Perguntar à IA": {
+      "_por_vez": [
+        [
+          {
+            "provedor": "claude",
+            "modelo": "claude-sonnet-5-5",
+            "resposta": {
+              "statusCode": 200,
+              "body": {
+                "model": "claude-sonnet-5-5",
+                "choices": [
+                  {
+                    "message": {
+                      "role": "assistant",
+                      "content": "Vou conferir.",
+                      "_claude": [
+                        {
+                          "type": "thinking",
+                          "thinking": "pensamento inventado",
+                          "signature": "sig"
+                        },
+                        {
+                          "type": "tool_use",
+                          "id": "toolu_3",
+                          "name": "ver_grade",
+                          "input": {}
+                        }
+                      ],
+                      "tool_calls": [
+                        {
+                          "id": "toolu_3",
+                          "type": "function",
+                          "function": {
+                            "name": "ver_grade",
+                            "arguments": "{}"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ],
+                "usage": {}
+              }
+            }
+          }
+        ]
+      ]
+    }
+  },
+  "_espera": [
+    "\"output\":\"Vou conferir.\"",
+    "\"tool\":\"ver_grade\"",
+    "Devolver o resultado à IA → Perguntar à IA (simulado) → Ver a resposta da IA → A IA pediu ferramenta? [saída 1] → Agente IA"
+  ],
+  "_nao_espera": []
+}

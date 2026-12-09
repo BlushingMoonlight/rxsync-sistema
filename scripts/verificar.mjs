@@ -314,8 +314,9 @@ for (const f of fs.existsSync('n8n') ? fs.readdirSync('n8n').filter(x => x.endsW
   // pela rx_cadastro_sem_token); o 10 → 13, as ferramentas do 13 → 24 e o 26 → 24 vão com um código de uso único pedido ao
   // banco a cada chamada; a entrada "ações" do 13 pela internet saiu, e só o próprio 13 chama a "Ferramenta do assistente".
   for (const t of textos) {
-    const m = t.match(/\$fromAI\(\s*['"](cliente_id|cliente|clinica|codigo|token|token_autoedicao|sessao)['"]/);
-    if (m) { erro(`${f}: a IA não pode preencher "${m[1]}" ($fromAI); a clínica e o código vêm fixos da entrada do workflow (DEC-148)`); break; }
+    // DEC-321: na volta das ferramentas do 10 e do 13, o que a IA preenche chega em $json.entrada.
+    const m = t.match(/(?:\$fromAI\(\s*['"]|\$json\.entrada \|\| \{\}\)\[")(cliente_id|cliente|clinica|codigo|token|token_autoedicao|sessao)['"]/);
+    if (m) { erro(`${f}: a IA não pode preencher "${m[1]}" ($fromAI ou $json.entrada); a clínica e o código vêm fixos da entrada do workflow (DEC-148)`); break; }
   }
   if (textos.some(t => /webhook\/assistente-dono-acao/.test(t))) erro(`${f}: a entrada "ações" do 13 pela internet saiu (DEC-148); as ferramentas chamam a "Ferramenta do assistente"`);
   if (/^(10|13|26) - /.test(w.name)) {
@@ -326,7 +327,7 @@ for (const f of fs.existsSync('n8n') ? fs.readdirSync('n8n').filter(x => x.endsW
       const al = (q.match(/\bFROM\s+cadastro(?:\s+(?!WHERE\b|ORDER\b|CROSS\b|JOIN\b|LIMIT\b)(\w+))?/i) || [])[1];
       if (/\bFROM\s+cadastro\b/i.test(q) && (/SELECT\s+\*/i.test(q) || (al && new RegExp(`\\b${al}\\.\\*`).test(q))) && !/rx_cadastro_sem_token\(/.test(q))
         erro(`${f}: o nó "${n.name}" lê a linha inteira do cadastro, com o token do painel; use a rx_cadastro_sem_token (DEC-148)`);
-      if (/agent$/i.test(n.type) && /Pedir código|rx_painel_codigo|cliente_id/.test(t)) erro(`${f}: o prompt do "${n.name}" não pode levar a clínica nem o código (DEC-148)`);
+      if ((/agent$/i.test(n.type) || /^Montar (as instruções|o pedido à IA)/.test(n.name)) && /Pedir código|rx_painel_codigo|cliente_id/.test(t)) erro(`${f}: o prompt do "${n.name}" não pode levar a clínica nem o código (DEC-148)`);
     }
     if (/^13 - /.test(w.name) && /webhook\/autoedicao/.test(textos.join(' ')) && w.nodes.some(n => n.name !== 'Executar no painel' && /webhook\/autoedicao/.test(JSON.stringify(n.parameters || {}))))
       erro(`${f}: no 13, só o "Executar no painel" chama o 24 (com o código ou a sessão, DEC-148)`);
@@ -342,12 +343,15 @@ for (const f of fs.existsSync('n8n') ? fs.readdirSync('n8n').filter(x => x.endsW
     const st = w.settings || {};
     if (st.callerPolicy !== 'workflowsFromAList' || String(st.callerIds || '') !== w.id) erro(`${f}: só o próprio 13 pode chamar a "Ferramenta do assistente" (callerPolicy workflowsFromAList e callerIds = ${w.id}, DEC-148)`);
     if (w.nodes.some(n => n.name === 'Webhook (ações)')) erro(`${f}: a entrada "ações" pela internet saiu (DEC-148)`);
-    const ferr = w.nodes.filter(n => w.connections[n.name]?.ai_tool?.[0]?.some(c => c.node === 'Agente IA (dono)'));
+    // DEC-321: as ferramentas são as saídas do "Qual ferramenta a IA pediu? (dono)" (a volta que pede ao 08), menos a
+    // última (a ferramenta desconhecida, que vai direto ao "Devolver o resultado à IA (dono)").
+    const saidasQual = (w.connections['Qual ferramenta a IA pediu? (dono)']?.main || []);
+    const ferr = saidasQual.slice(0, -1).flat().filter(Boolean).map(c => w.nodes.find(n => n.name === c.node)).filter(Boolean);
     for (const n of ferr) {
       const v = n.parameters?.workflowInputs?.value || {};
-      const ok = /toolWorkflow$/.test(n.type) && n.parameters?.workflowId?.value === w.id
+      const ok = /executeWorkflow$/.test(n.type) && n.parameters?.workflowId?.value === w.id
         && ['cliente_id', 'sessao', 'ip', 'nav'].every(k => v[k] === `={{ $('Achar cliente').first().json.${k} }}`)
-        && /^[a-z_]+$/.test(String(v.acao || '')) && !/\$fromAI/.test(['acao', 'cliente_id', 'sessao', 'ip', 'nav', 'rodada'].map(k => v[k]).join(' '))
+        && /^[a-z_]+$/.test(String(v.acao || '')) && !/\$fromAI|\$json\.entrada/.test(['acao', 'cliente_id', 'sessao', 'ip', 'nav', 'rodada'].map(k => v[k]).join(' '))
         // DEC-209: a rodada da conversa (a confirmação dos ajustes) também vem do "Achar cliente", nunca da IA.
         && (v.rodada === undefined ? !/_ajuste$/.test(String(v.acao || '')) : v.rodada === "={{ $('Achar cliente').first().json.rodada }}");
       if (!ok) erro(`${f}: a ferramenta "${n.name}" chama a "Ferramenta do assistente" deste workflow, com a ação fixa e a clínica e a sessão do "Achar cliente" (nunca da IA, DEC-148)`);
@@ -391,13 +395,14 @@ for (const f of fs.existsSync('n8n') ? fs.readdirSync('n8n').filter(x => x.endsW
   // cláusula 6.3, (i); Política 4.3), e não só nas restrições do nicho (tabela de produção, fora do repositório) ou da
   // clínica (que ela pode desligar em "regras de linguagem").
   if (/^10 - /.test(w.name)) {
-    const sm = String(w.nodes.find(n => n.name === 'Agente IA')?.parameters?.options?.systemMessage || '');
+    // DEC-321: as instruções ficam no "Montar as instruções" (o campo sistema), que o 08 manda ao Claude ou à OpenAI.
+    const sm = String((w.nodes.find(n => n.name === 'Montar as instruções')?.parameters?.assignments?.assignments || []).find(a => a.name === 'sistema')?.value || '');
     if (!/- Dar diagnóstico, prognóstico, prescrição, nome ou dose de remédio, orientação de tratamento ou aconselhamento clínico, ou interpretar sintomas, exames, receitas e laudos/.test(sm))
-      erro(`${f}: o prompt do "Agente IA" perdeu a proibição fixa de diagnóstico, prescrição e orientação clínica (Termos, cláusula 6.3; pente fino da camada 4, T-01)`);
+      erro(`${f}: as instruções do "Montar as instruções" perderam a proibição fixa de diagnóstico, prescrição e orientação clínica (Termos, cláusula 6.3; pente fino da camada 4, T-01)`);
     // A mesma linha deixa repassar o que a clínica cadastrou (preparo, jejum, suspender remédio antes de procedimento,
     // cuidados depois), sem acrescentar: sem isso, a barreira faria a assistente recusar a FAQ da própria clínica.
     if (!/Repassar as orientações que a própria clínica cadastrou[^\n]*continua permitido: com as palavras da clínica, sem acrescentar nada/.test(sm))
-      erro(`${f}: o prompt do "Agente IA" perdeu a exceção das orientações cadastradas pela clínica (repassar sem acrescentar; pente fino da camada 4, T-01)`);
+      erro(`${f}: as instruções do "Montar as instruções" perderam a exceção das orientações cadastradas pela clínica (repassar sem acrescentar; pente fino da camada 4, T-01)`);
   }
   // Desde a DEC-296, o mesmo gatilho recebe as ferramentas da IA do 10 (origem ia_atendimento, sem webhook), e esse caminho
   // termina no "Responder assistente"; o 12 só pode ser chamado pelo 10 e pelo 24.
@@ -533,9 +538,13 @@ for (const f of fs.existsSync('n8n') ? fs.readdirSync('n8n').filter(x => x.endsW
         const corpo = JSON.stringify(n.parameters?.workflowInputs?.value || {});
         if (n.parameters?.workflowId?.value !== ID_02 || /\.r\b|texto\b(?!")|pergunta\s*\}|mensagens|pedido|\$json/.test(corpo.replace(/^\{"categoria":"alertas","texto":/, '{')) || !/caminhos_trocados/.test(corpo))
           erro(`${f}: o "${n.name}" só pode levar o número de trocas, nunca a pergunta nem a resposta (DEC-207)`);
-      } else if (t === 'httpRequest') {
-        if (n.parameters?.url !== 'https://api.openai.com/v1/chat/completions' || !['={{ $json.pedido }}', '={{ $json.r.pedido }}'].includes(n.parameters?.jsonBody))
-          erro(`${f}: o nó "${n.name}" só pode mandar à OpenAI o pedido que o banco montou`);
+      } else if (t === 'executeWorkflow' && /^Perguntar à IA \(\d\)$/.test(n.name)) {
+        // DEC-321: a IA (o Claude, com a OpenAI de reserva) só pelo 08, com o pedido que o banco montou, a origem 06 e
+        // nenhuma clínica.
+        const v = n.parameters?.workflowInputs?.value || {};
+        if (n.parameters?.workflowId?.value !== 'nome:08 - Sistema - Perguntar à IA' || !['={{ $json.pedido }}', '={{ $json.r.pedido }}'].includes(v.pedido)
+            || v.origem !== "={{ '06' }}" || v.cliente_id !== "={{ '' }}" || Object.keys(v).sort().join() !== 'cliente_id,origem,pedido')
+          erro(`${f}: o nó "${n.name}" só pode mandar ao 08 o pedido que o banco montou, com a origem 06 (DEC-321)`);
       } else if (t === 'stopAndError') {
         const m = String(n.parameters?.errorMessage || '');
         if (!/erro_tipo/.test(m) || !/replace\(\/\[\^a-z0-9 \]\/gi, ''\)/.test(m) || /texto|mensagens|pedido|\$\('/.test(m.replace(/sem fim depois de 4 rodadas|banco sem resposta/g, '')))
@@ -728,6 +737,50 @@ for (const { f, w } of lidos) {
       erro(`${f}: o 02 só aceita ser chamado pelos workflows que têm um "Notificar (assunto)" (callerPolicy "workflowsFromAList", callerIds com ${chamam.length} ids: ${chamam.join(',')}; DEC-296)`);
   }
 }
+// DEC-321 (sql/168): a IA das clínicas e da Central é o Claude, pelo 08, com a OpenAI de reserva. O 10 e o 13 não têm mais
+// o nó de agente nem o modelo da OpenAI (a volta das ferramentas pede cada resposta ao 08; scripts/ia_agente_claude.mjs);
+// o 08 só é chamado pelo 06, pelo 10 e pelo 13, não guarda execuções e só fala com a Anthropic, a OpenAI e o 02; o 09 só
+// tenta o Claude e avisa. A credencial do Claude entra pelo nome; enquanto o id começar com "a-criar", a publicação deixa
+// o 08, o 09 e quem chama o 08 com a versão que estava no ar (só aviso aqui).
+{
+  const achar = re => lidos.find(x => re.test(x.w.name));
+  const oito = achar(/^08 - /), nove = achar(/^09 - /);
+  for (const re of [/^10 - /, /^13 - /]) {
+    const x = achar(re); if (!x) continue;
+    if (x.w.nodes.some(n => /\.(agent|lmChat\w*)$/.test(n.type))) erro(`${x.f}: a IA pede cada resposta ao 08 (sem o nó de agente nem o modelo da OpenAI); rode node scripts/ia_agente_claude.mjs (DEC-321)`);
+    if (x.w.nodes.some(n => /Tool$/.test(n.type))) erro(`${x.f}: ferramenta de agente sobrando; as ferramentas da IA são nós comuns na volta do 08 (DEC-321)`);
+  }
+  if (!oito) erro('n8n/: falta o 08 - Sistema - Perguntar à IA (DEC-321)');
+  else {
+    const { f, w } = oito, st = w.settings || {};
+    const ids = ['06', '10', '13'].map(n => (achar(new RegExp(`^${n} - `)) || { w: {} }).w.id).sort().join(',');
+    if (st.callerPolicy !== 'workflowsFromAList' || String(st.callerIds || '').split(',').map(x => x.trim()).sort().join(',') !== ids)
+      erro(`${f}: só o 06, o 10 e o 13 podem chamar o 08 (callerPolicy workflowsFromAList e callerIds = ${ids}, DEC-321)`);
+    if (st.saveDataSuccessExecution !== 'none' || st.saveDataErrorExecution !== 'none' || st.saveManualExecutions !== false)
+      erro(`${f}: o 08 não pode guardar execuções (passam as conversas; DEC-321)`);
+    // Os "Notificar (assunto)" do 08 chamam o 02 por dentro do n8n (DEC-296) e só levam o assunto, nunca a conversa.
+    for (const n of w.nodes.filter(n => /^Notificar \(/.test(n.name)))
+      if (!/\.executeWorkflow$/.test(n.type) || n.parameters?.workflowId?.value !== ID_02
+          || /pedido|messages?\b|content|Montar os pedidos|Pedido de outro workflow|\$json(?!\.tipo)/.test((JSON.stringify(n.parameters?.workflowInputs?.value || {}).match(/\{\{[\s\S]*?\}\}/g) || []).join(' ')))
+        erro(`${f}: o "${n.name}" chama o 02 e só leva o assunto do aviso, nunca a conversa (DEC-296, DEC-321)`);
+    for (const n of w.nodes.filter(n => /httpRequest$/.test(n.type))) {
+      const u = String(n.parameters?.url || '');
+      if (u === 'https://api.anthropic.com/v1/messages') { if (Object.values(n.credentials || {})[0]?.name !== 'API do Claude (RXSync)') erro(`${f}: o "${n.name}" usa a credencial "API do Claude (RXSync)" (DEC-321)`); }
+      else if (u !== 'https://api.openai.com/v1/chat/completions') erro(`${f}: o "${n.name}" só pode falar com a Anthropic, a OpenAI ou o 02 (DEC-321)`);
+    }
+  }
+  if (nove) {
+    for (const n of nove.w.nodes.filter(n => /httpRequest$/.test(n.type))) {
+      const u = String(n.parameters?.url || '');
+      if (!(u === 'https://api.anthropic.com/v1/messages' && Object.values(n.credentials || {})[0]?.name === 'API do Claude (RXSync)'))
+        erro(`${nove.f}: o "${n.name}" só pode tentar o Claude (com a "API do Claude (RXSync)"); o aviso vai pelo 02 (DEC-296, DEC-321)`);
+    }
+    for (const n of nove.w.nodes.filter(n => /^Notificar \(/.test(n.name)))
+      if (!/\.executeWorkflow$/.test(n.type) || n.parameters?.workflowId?.value !== ID_02) erro(`${nove.f}: o "${n.name}" chama o 02 por dentro do n8n (DEC-296, DEC-321)`);
+  }
+  const pend = [oito, nove].filter(Boolean).filter(x => x.w.nodes.some(n => Object.values(n.credentials || {}).some(c => /^a-criar/.test(String(c?.id || '')))));
+  if (pend.length) console.log(`⚠️ ${pend.map(x => x.f).join(' e ')}: a credencial "API do Claude (RXSync)" ainda está "a criar"; até o PR do id (node scripts/ia_credencial.mjs <id>), a publicação deixa o 08, o 09, o 06, o 10 e o 13 como estão no ar (só aviso).`);
+}
 for (const { f, w } of lidos) for (const n of w.nodes) if (/\.(\w*gram|slack|discord|mattermost|matrix|whatsApp)\w*$/i.test(n.type)) erro(`${f}: nó de mensageiro ("${n.name}"); desde a DEC-184, os avisos internos vão à central de avisos (02)`);
 // #66 (sql/062): o endereço do Asaas da RXSync vem do banco (rx_asaas_api, pela central_config.asaas_ambiente). Nos workflows
 // 24, 25, 30 e 31, todo nó Code que escreve o endereço do Asaas lê o _asaas_api; sem ele, só o sandbox (nunca a produção
@@ -855,7 +908,7 @@ if (/DELETE FROM pacientes_exclusoes/.test(ultimaFuncao('rx_clinica_apagar'))) e
     const no = nome => dez.w.nodes.find(n => n.name === nome);
     for (const nome of ['cancelar_agendamento', 'remarcar_agendamento', 'confirmar_presenca']) {
       const n = no(nome);
-      if (n && /\$fromAI\(\s*'telefone/.test(JSON.stringify(n.parameters))) erro(`${dez.f}: "${nome}" acha a consulta pelo telefone do WhatsApp (Webhook), nunca pelo que a IA escreveu (DEC-122)`);
+      if (n && /\$fromAI\(\s*'telefone|entrada \|\| \{\}\)\[\\"telefone/.test(JSON.stringify(n.parameters))) erro(`${dez.f}: "${nome}" acha a consulta pelo telefone do WhatsApp (Webhook), nunca pelo que a IA escreveu (DEC-122)`);
     }
     if (no('criar_agendamento') && !/rx_agenda_regras\(/.test(no('criar_agendamento').parameters.query || '')) erro(`${dez.f}: o criar_agendamento passa pela rx_agenda_regras (DEC-122)`);
     if (ultimaFuncao('rx_agenda_remarcar') && fs.existsSync('sql/054_ia_agenda_regras.sql') && !/rx_agenda_regras\(/.test(ultimaFuncao('rx_agenda_remarcar'))) erro('sql/: a última rx_agenda_remarcar passa pela rx_agenda_regras (DEC-122)');

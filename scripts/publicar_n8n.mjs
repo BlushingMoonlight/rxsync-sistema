@@ -66,7 +66,17 @@ let fila;
 try { fila = ordenarPorChamadas(arquivos.map(arq => ({ arq, w: JSON.parse(fs.readFileSync(arq, 'utf8')) }))); }
 catch (e) { console.log(`::error title=Publicação::${e.message}`); process.exit(1); }
 const falhou = new Set();
+// Credencial ainda não criada no n8n (o id no arquivo começa com "a-criar", DEC-321): o workflow fica de fora, sem erro,
+// e quem o chama também, com a versão que estava no ar. Depois que o Jean cria a credencial, um PR troca o id e publica.
+const adiado = new Set();
+const pendentes = w => w.nodes.flatMap(n => Object.values(n.credentials || {})).filter(c => /^a-criar/.test(String((c || {}).id || '')));
 for (const { arq, w: lido } of fila) {
+  const pend = pendentes(lido), esperando = nomesChamados(lido).filter(n => adiado.has(n));
+  if (pend.length || esperando.length) {
+    adiado.add(lido.name);
+    console.log(`::warning title=n8n::não publiquei "${lido.name}": ` + (pend.length ? `a credencial "${pend[0].name}" ainda não existe no n8n (o id no arquivo é "${pend[0].id}"); crie a credencial e troque o id por PR` : `o sub-workflow ${esperando.map(n => `"${n}"`).join(', ')} espera uma credencial`) + '. Ele continua com a versão que estava no ar.');
+    continue;
+  }
   try {
     const travado = nomesChamados(lido).filter(n => falhou.has(n));
     if (travado.length) throw new Error(`não publiquei "${lido.name}" porque o sub-workflow ${travado.map(n => `"${n}"`).join(', ')} falhou acima; ele continua com a versão que estava no ar`);
@@ -113,7 +123,7 @@ for (const { arq, w: lido } of fila) {
   }
 }
 // Religa quem chama um sub-workflow publicado agora e ficou desligado no n8n (ex.: o 04 depois do 54).
-const publicados = new Set(fila.map(i => i.w.name).filter(n => !falhou.has(n)));
+const publicados = new Set(fila.map(i => i.w.name).filter(n => !falhou.has(n) && !adiado.has(n)));
 for (const w of todos) {
   if (!w.active || fila.some(i => i.w.name === w.name) || !nomesChamados(w).some(n => publicados.has(n))) continue;
   const v = acharVivo(w);

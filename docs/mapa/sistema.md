@@ -1,4 +1,4 @@
-# Sistema (workflows 00 a 06)
+# Sistema (workflows 00 a 09)
 
 [← Mapa](README.md)
 
@@ -15,6 +15,8 @@ Junto vem o caminho de publicação pelo GitHub Actions, que é o que leva este 
 | 03 | Sistema - Limpeza de dados | todo dia às 3h13 (Brasília) | apaga em `respostas_preconsulta`, `agendamentos` (corta o briefing), `api_uso`, `relacionamento_envios`, `avisos_saida`, `avisos_teste_recebidos`, `api_envios` e, pela `rx_central_limpar` e pela `rx_painel_limpar`, nas tabelas da Central e da entrada do painel (desde o `sql/059`, também a equipe removida e os convites vencidos); pela `rx_limpeza_prazos`, `pacientes_exclusoes` (5 anos), `conversas_envios` (12 meses), o `mini_teste` (90 dias, desde o `sql/062`, N-35), o pedido do chat da Maria (`chat_pedidos`: a dúvida e o nome quando entregues ou em 30 dias, a linha em 6 meses, `sql/125`) e o pedido do código de criar a conta (`conta_codigos`, 90 dias, `sql/138`, DEC-285); o chat do site no Chatwoot (180 dias, nó "Apagar chat do site", `chatwoot_token`); e os contatos do Chatwoot sem conversa que sobraram das clínicas que já saíram (N-33, DEC-149: só a contagem até o Jean ligar a chave `chatwoot_contatos_antigos`). Os outros prazos (`conta_exclusoes`, `central_lembrancas`) estão no [banco](banco.md), seção 10. Etapa que falha avisa em Alertas ("Notificar (limpeza falhou)", DEC-134) | `config_segredos` (`chatwoot_token`) | Chatwoot (só a caixa do site) |
 | 04 | Sistema - Central do administrador | webhook `POST /central` (página `central/`) | `rx_central*` (ver [central](central.md)) | o 02 (avisos de entrada e das ações) | Resend (o código de entrada ao e-mail de cadastro, DEC-186); o 06 (IA da Central, DEC-145) e o 31 (na hora, DEC-205) como sub-workflows; sem Face ID desde a DEC-109: a entrada lembrada vai pela lembrança do aparelho, conferida no banco |
 | 05 | Sistema - Coleta da central | todo dia às 23h50; a cada 10 minutos; webhook `POST /central-github` (Action) | `indicadores_dia`, `central_whatsapp`, `central_github` | — | Evolution API (leitura) |
+| 08 | Sistema - Perguntar à IA (DEC-321) | só pelo 06, pelo 10 e pelo 13 (Executar outro workflow; a lista de quem pode chamar nos ajustes), com a origem, a clínica, o pedido e o estado da volta | `rx_ia_escolher`, `rx_ia_uso_registrar` → `ia_uso`, `rx_ia_reserva_ligar`, `rx_ia_falha_avisar` (`sql/168`); não guarda execuções | o 02 (`/notificar`, Alertas: a reserva ligada, a falha do Claude, a recusa e a falha da OpenAI, sem a conversa) | Anthropic (credencial "API do Claude (RXSync)", o Sonnet 5.5, com o cache) e OpenAI (a reserva, "OpenAI account") |
+| 09 | Sistema - Voltar à IA (DEC-321) | de hora em hora (minuto 17) | `estado_workflows` (`ia`, `reserva`): `rx_ia_reserva_desligar` | o 02 (o Claude voltou) | Anthropic (uma chamada mínima ao Haiku 5.5, só com a reserva ligada) |
 | 06 | Sistema - Assistente da Central | só pelo 04 (Executar outro workflow), com o número do pedido (`sql/061`, DEC-145) | `rx_central_ia_pegar`, `rx_central_ia_passo` (só estas, o `verificar.mjs` confere) | — | OpenAI (até 4 rodadas, o modelo do 10 e do 13). Não guarda execuções, nem as com erro (passam dados de clientes); falha vai ao 01 só com o tipo do erro. Os lugares que ele cita e o "Conferir caminhos da resposta" saem da lista dos caminhos (`scripts/ia_listas.mjs --gravar`), regravada sem a prospecção (DEC-224) |
 
 Todos os workflows, menos o 01, têm o 01 como "workflow de erro": quando um nó falha, o n8n chama o 01.
@@ -138,6 +140,34 @@ flowchart LR
 | `maria/conhecimento.md` e `maria/perguntas.json` | `scripts/maria_conhecimento.mjs` (pelo `verificar.mjs`, em todo PR) | As seções do modelo; preço só por marcador; nada de "R$" nem desconto; as palavras do CFM; revisão em até 6 meses; o modelo de alto risco só com "travado" no título do PR; as perguntas apontam para respostas que existem e as iscas dão "outra_marca". |
 | Merge que muda `maria/` | Action `maria.yml` → n8n da Maria (o workflow 91) | O arquivo inteiro (sem o comentário do começo), o commit e os preços oficiais em número (da cópia do site). Os blocos "site: só" ficam de fora. Sem os segredos `MARIA_URL` e `MARIA_CHAVE_CONHECIMENTO`, a Action diz que está desligada e não manda nada. Mudou o preço: depois do Merge do `rxsync`, "Run workflow" na Action. |
 
+## 08 e 09: a IA no Claude, com a OpenAI de reserva (DEC-321)
+
+```mermaid
+flowchart LR
+  W[06, 10 ou 13] -->|pedido no formato de antes| E{rx_ia_escolher}
+  E -->|Claude| C[Anthropic<br/>texto fixo com o ponto de cache]
+  E -->|OpenAI| O[OpenAI]
+  C -->|ok| U[ia_uso] --> R[a resposta volta]
+  C -->|sem crédito| RL[liga a reserva<br/>aviso uma vez] --> O
+  C -->|outro erro| AV[aviso uma vez por dia] --> O
+  C -->|recusa| P[para: falha da IA]
+  O -->|ok| R
+  O -->|falha| P
+  H[09, de hora em hora] -->|reserva ligada| T[Haiku 5.5, 16 tokens]
+  T -->|respondeu| D[desliga a reserva<br/>aviso]
+```
+
+- **Quem responde** (`rx_ia_escolher`): o Claude Sonnet 5.5 quando a chave vale para a origem (a `ia_claude_interna`: a
+  clínica interna e a IA da Central; a `ia_claude_todas`: todas as clínicas com os Termos v13 valendo, em Mais › Ajustes da Central) e a reserva está
+  desligada; senão, a OpenAI de hoje. Na dúvida (o banco sem resposta), a OpenAI.
+- **O cache:** as instruções vêm em duas partes (o texto fixo e o que vale só para esta mensagem); o 08 põe o ponto de
+  cache no fim do texto fixo e na última mensagem. O consumo (entrada, saída, cache lido e cache gravado) fica na
+  `ia_uso`, só números, por dia, por 13 meses.
+- **A credencial** "API do Claude (RXSync)" (cabeçalho `x-api-key`) entra pelo nome; enquanto o id no arquivo for "a
+  criar", a publicação deixa o 06, o 08, o 09, o 10 e o 13 como estão no ar (`scripts/ia_credencial.mjs` grava o id).
+- Os cenários `08_*` e `09_*` e o `08_ia_claude_sql168_teste.sql` provam: a resposta com o cache, o crédito acabado, a
+  reserva ligada, o erro, a recusa, a OpenAI fora e a volta ao Claude.
+
 ## Pontos de atenção
 
 Cada ponto leva o rótulo dele: [anotação], [risco aceito, DEC-NNN] ou [pendência, #NN]; as listas do que já saiu não levam.
@@ -234,6 +264,7 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-266](../decisoes.md#dec-266) · O chat da Maria: o workflow 45 (sem guardar execuções; Vendas e, na reserva, o e-mail ao Jean sem dado pessoal), o 44 avisa o pedido do chat não entregue em 10 minutos e o 03 apaga a dúvida e o pedido nos prazos (`sql/125`)
 - [DEC-269](../decisoes.md#dec-269) · O 02 reconhece o aviso do teto do chat ("Teto do chat da Maria") como o tipo `chat_teto`
 - [DEC-294](../decisoes.md#dec-294) · O 02 reconhece o aviso do chat do site fora do ar ("O chat do site está fora do ar", o 44, DEC-293) como o tipo `chat_fora`
+- [DEC-321](../decisoes.md#dec-321) · A IA no Claude, com a OpenAI de reserva: o 08 (o cache de verdade e a reserva) e o 09 (a volta de hora em hora); a credencial "a criar" segura a publicação
 - [DEC-290](../decisoes.md#dec-290) · A versão nova dos Termos se publica pelo SQL do PR dela (`termos_versoes`), sem chave na Central; o 25 manda o aviso de 30 dias sozinho
 - [DEC-293](../decisoes.md#dec-293) · O 44 avisa em Alertas, uma vez por hora e sem dado pessoal, quando o chat do site está fora pela fila parada (`rx_chat_queda_aviso`, `sql/145`)
 - [DEC-291](../decisoes.md#dec-291) · O 45 sem a caixa: grava a base legal do pedido do titular (`sql/143`); o `chat.iniciado` entrou na `maria_eventos` no `sql/144`, o último PR, depois de a Maria ler a base legal (o chat ligado do lado da RXSync)
