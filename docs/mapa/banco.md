@@ -641,6 +641,18 @@ Cada ponto leva o rótulo dele: [anotação], [risco aceito, DEC-NNN] ou [pendê
   chave `maria_eventos` da `central_config`, sem tirar os outros tipos, e a descrição da chave passou a listar os tipos
   de hoje. A `rx_chat_estado` (o "fora do ar") não mudou aqui; mudou no `sql/145` (DEC-293).
 
+### O número do Jean e o da Maria fora das clínicas (sql/161, DEC-314)
+
+- Nova: a `rx_numero_reservado` (estável): o número é um dos da linha `numeros_reservados` da `config_segredos` (o do
+  Jean e o da Maria, gravados pelo Jean no terminal; nunca no repositório)? Compara pela `rx_tel_chave`.
+- De novo: a `rx_conexao_numero` (a do `sql/157`) recusa o número reservado no campo do número, depois do limite de
+  pedidos e antes da regra do teste.
+- Nova: a `rx_golive_numero_reservado` (volátil), que o 23 chama no go-live ("Conferir o número") com o número
+  conectado: reservado, devolve true e grava um aviso em `central_avisos` (tipo `numero_reservado`), um por dia por
+  clínica, sem o número.
+- Novo: o gatilho `cadastro_numero_reservado` (BEFORE INSERT OR UPDATE OF `numero_whatsapp`, `ativo`) recusa gravar um
+  número reservado como o WhatsApp da clínica e ligar uma clínica com ele; só olha quando o número ou o `ativo` mudam.
+
 ### O número que vai atender, escolhido no conectar (sql/157, DEC-310)
 
 - Nova: a `rx_conexao_numero` (volátil), que o 23 chama no pedido do código (`qr`) quando o painel manda o número
@@ -797,6 +809,7 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-289](../decisoes.md#dec-289) · `sql/141`: saiu a `rx_retomada_reservar`, sem uso desde a DEC-282; a tabela das tabelas com as 82 de hoje
 - [DEC-286](../decisoes.md#dec-286) · `sql/139`: a chave `termos_v12`, a `rx_termos_vigente` com a v12, a `rx_termos_vigente_v11`, a `rx_termos_v12_data` e a `rx_central_termos_v12`; as colunas `nome`, `email` e `whatsapp` da `aceites_documentos` e a `rx_conta_pedir` e a `rx_conta_confirmar` com os dados do pedido daquele código (a cláusula 1.3)
 - [DEC-310](../decisoes.md#dec-310) · `sql/157`: a `rx_conexao_numero` (o número que vai atender, escolhido no conectar, e o teste grátis por ele)
+- [DEC-314](../decisoes.md#dec-314) · `sql/161`: a `rx_numero_reservado`, a `rx_conexao_numero` com a recusa do número reservado, a `rx_golive_numero_reservado` e o gatilho `cadastro_numero_reservado`
 - [DEC-293](../decisoes.md#dec-293) · `sql/145`: a `rx_chat_estado` com a fila parada nova (2 pedidos há mais de 10 minutos ou 1 há mais de 30, entre os das últimas 2 horas) e o `motivo` só para o servidor; a `rx_chat_queda_aviso` e a linha `44_chat_queda` da `estado_workflows` (o alarme do 44, uma vez por hora)
 - [DEC-291](../decisoes.md#dec-291) · `sql/143`: a `base_legal` e a `base_legal_texto` do `chat_pedidos`, a `rx_chat_pedido_gravar` sem a caixa, a `rx_maria_evento` com a base legal do pedido do titular, a `rx_politica_vigente` na v31 e a `rx_leads_fontes` com a base legal; `sql/144`: o `chat.iniciado` na `maria_eventos` (o chat ligado do lado da RXSync, por último) e a descrição da chave
 - [DEC-290](../decisoes.md#dec-290) · `sql/142`: os Termos sem chave; a `termos_versoes` e a `termos_avisos`, a `rx_termos_vigente` sem chave, a `rx_termos_vigente_clinica`, o aviso de 30 dias automático pelo 25 e a saída das chaves `termos_v7` a `termos_v12`, das funções e dos gatilhos delas

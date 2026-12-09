@@ -21,7 +21,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-313**; a DEC-288 é do PR que tira o Chatwoot do site; as DEC-295 a DEC-310 são dos PRs da pilha aberta em 08/12/2026),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-315**; a DEC-313 é do PR do Reservio (#417); a DEC-288 é do PR que tira o Chatwoot do site; as DEC-295 a DEC-310 são dos PRs da pilha aberta em 08/12/2026),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -333,6 +333,7 @@ correspondente.
 | [DEC-310](#dec-310) | "Conectar o WhatsApp" pergunta antes do código qual número vai atender (o do cadastro como sugestão, ou outro); o código sai para o número escolhido, que vira o WhatsApp da clínica e conta para o teste grátis; o do cadastro fica como o contato de quem criou a conta (`sql/157`) | vigente | — |
 | [DEC-311](#dec-311) | Reservio (incidente de 07/12/2026 na CLI-904): a leitura pela data de criação, a conferência reserva por reserva a cada rodada (a reserva não encontrada sai só na segunda vez), nenhum lembrete sem a conferência no Reservio (sem ela, não manda e a clínica vê a tarefa "conferir"), a pesquisa só para consulta conferida e a conferência geral de todas as clínicas no Merge (`sql/158`), com os números na Central | vigente | — |
 | [DEC-312](#dec-312) | Reservio (o incidente da CLI-904 continuou em 08/12/2026): a consulta nova entra também pela data da consulta (a lista de horários de hoje a 60 dias, e a reserva do horário que a RXSync não tem); a releitura geral não para numa reserva antiga sem horário e, no fim, o marco volta ao começo dela; a cancelada na RXSync e remarcada no Reservio volta no horário novo; a cancelada de outro lugar não impede a reserva nova; a contagem "Reservio hoje / RXSync hoje" de cada clínica, gravada e na Central (`sql/159`) | vigente | — |
+| [DEC-314](#dec-314) | O número do Jean e o da Maria nunca viram o WhatsApp de uma clínica: a lista só no banco (`numeros_reservados` da `config_segredos`), a recusa no "Conectar o WhatsApp", o go-live parado com aviso em Alertas e o gatilho no `cadastro` (`sql/161`) | vigente | — |
 | [DEC-099](#dec-099) | Link de pagamento para a consulta marcada pela equipe, só quando ela pede | vigente | — |
 
 ## Códigos antigos
@@ -8449,3 +8450,40 @@ pergunta repetida; a retomada sai do 10**
 - **Origem:** o incidente da CLI-904, que continuou em 08/12/2026, trazido pelo orquestrador.
 - **Mapa:** [`atendimento.md`](mapa/atendimento.md) (seção 12), [`banco.md`](mapa/banco.md),
   [`funcionalidades.md`](mapa/funcionalidades.md); o registro em [`incidentes/`](incidentes/LEIA-ME.md).
+
+### DEC-314
+**O número do Jean e o da Maria nunca viram o WhatsApp de uma clínica**
+- **Data:** 08/12/2026.
+- **Contexto:** no teste de 08/12/2026, uma clínica de teste (a CLI-916) foi conectada com o número pessoal do Jean, e o
+  "oi" do teste saiu do número da Maria. Com o número do Jean numa clínica, a Rúbia responderia os contatos pessoais
+  dele e falaria com a Maria pelo número do Jean, que a Maria trata como o chefe (dois agentes conversando entre si, e
+  um deles achando que é o Jean). Nada impedia: o "Conectar o WhatsApp" (`rx_conexao_numero`, `sql/157`) só conferia o
+  formato, o limite de pedidos e o teste por WhatsApp, e o go-live do 23 grava o número que a Evolution diz estar
+  conectado, qualquer que seja.
+- **Decisão (pedido do Jean de 08/12/2026, trazido pelo orquestrador):**
+  - **os números reservados ficam só no banco:** a linha `numeros_reservados` da `config_segredos`, que o Jean grava
+    pelo terminal do Postgres (separados por vírgula, com ou sem o 55). Nunca no repositório, numa Issue ou num PR. A
+    `rx_numero_reservado` compara pela `rx_tel_chave` (vale com ou sem o 55 e com ou sem o 9);
+  - **no "Conectar o WhatsApp"** do primeiro acesso, o número reservado é recusado no campo do número com "Este número
+    não pode atender os pacientes. Escolha outro número ou toque em Preciso de ajuda.", sem dizer de quem é;
+  - **no go-live**, o 23 confere o número que a Evolution diz estar conectado (o nó novo "Conferir o número", com a
+    `rx_golive_numero_reservado`): reservado, a clínica não vai ao ar (tenta de novo de 5 em 5 minutos) e fica um aviso
+    em Alertas da Central, um por dia por clínica, sem o número;
+  - **a última barreira:** o gatilho `cadastro_numero_reservado` recusa gravar um número reservado como o WhatsApp da
+    clínica e ligar (`ativo` SIM) uma clínica com ele, por qualquer caminho. Só olha quando o número ou o `ativo`
+    mudam: o cadastro que já tinha o número continua podendo ser desligado e atualizado no resto;
+  - a CLI-916 fica desconectada e não volta a conectar com o número do Jean; o teste de ponta a ponta usa dois números
+    próprios do teste.
+- **Por quê:** a regra protege alguém (o Jean e a Maria), então é trava técnica, não frase de instrução. A lista no
+  banco mantém os números fora do repositório; o go-live confere o número de verdade (o conectado), não o escolhido.
+- **Descartado:** os números no código ou num segredo do GitHub (ficariam no repositório ou na cópia do n8n); recusar
+  no go-live com erro (o 23 pararia no meio do ciclo e as outras clínicas não iriam ao ar); conferir no workflow 10 a
+  cada mensagem (o 10 não sabe o número conectado, e a clínica nem chega a ligar).
+- **Questões abertas:** nenhuma. O ponto que fica (anotado no mapa): a clínica já no ar que reconecta outro aparelho
+  pelo "Reconectar ou trocar o número" não passa de novo pelo go-live; o 23 não lê o número conectado nesse caminho.
+- **Situação:** vigente. O código: o `sql/161` e o workflow 23; os testes: o `23_numero_reservado_teste.sql` e os
+  cenários `23_conexao_numero_reservado`, `23_golive_numero_reservado` e `23_golive_numero_comum`.
+- **Código antigo:** —
+- **Origem:** o teste da CLI-916 de 08/12/2026, trazido pelo orquestrador.
+- **Mapa:** [`clientes.md`](mapa/clientes.md), [`banco.md`](mapa/banco.md),
+  [`funcionalidades.md`](mapa/funcionalidades.md).
