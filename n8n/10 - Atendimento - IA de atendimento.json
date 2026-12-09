@@ -3358,6 +3358,65 @@
         "amount": 2,
         "unit": "seconds"
       }
+    },
+    {
+      "id": "1869ec98-a9f5-4c65-a29b-58bf1e5bca65",
+      "name": "Conversa atribuída?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -2240,
+        860
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c9623632-e2c5-4fa7-8085-ca547cc9775c",
+              "leftValue": "={{ (() => { const b = $('Webhook').first().json.body || {}; const m = (b.conversation && b.conversation.meta) || {}; const s = m.sender || b.sender || {}; const id = String(s.identifier || ''); const nome = String(s.name || ''); const fone = String(s.phone_number || '').replace(/\\D/g, ''); /* DEC-316: mensagem de paciente numa conversa atribuída a alguém da equipe; a assistente não responde, e a Central sabe (um aviso por dia) */ return b.event === 'message_created' && b.message_type === 'incoming' && b.private !== true && !!(m.assignee && m.assignee.id) && !!(b.inbox && b.inbox.id) && !/@g\\.us$|@broadcast$|@newsletter$/i.test(id) && !/\\(GROUP\\)\\s*$/.test(nome) && fone !== '123456' && id.replace(/@.*$/, '') !== '123456'; })() }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      }
+    },
+    {
+      "id": "e089b544-0062-4fef-bff5-d47fb02d61a6",
+      "name": "Avisar (conversa atribuída)",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "onError": "continueRegularOutput",
+      "position": [
+        -2016,
+        860
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- DEC-316 (sql/163): a conversa atribuída cala a assistente; vira aviso em Alertas, um por clínica por dia, sem dado do paciente.\nSELECT rx_calada_avisar($1::text, 'atribuida') AS avisou;",
+        "options": {
+          "queryReplacement": "={{ [ (v => v == null ? '' : String(v))($('Webhook').first().json.body.inbox.id) ] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
     }
   ],
   "connections": {
@@ -4521,7 +4580,13 @@
             "index": 0
           }
         ],
-        []
+        [
+          {
+            "node": "Conversa atribuída?",
+            "type": "main",
+            "index": 0
+          }
+        ]
       ]
     },
     "horarios_reservio": {
@@ -4819,6 +4884,18 @@
             "index": 0
           }
         ]
+      ]
+    },
+    "Conversa atribuída?": {
+      "main": [
+        [
+          {
+            "node": "Avisar (conversa atribuída)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
       ]
     }
   },

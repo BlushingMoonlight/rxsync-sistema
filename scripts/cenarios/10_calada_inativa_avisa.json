@@ -1,0 +1,101 @@
+{
+  "_sobre": "Workflow 10, a clínica pausada (DEC-316): a mensagem nova de um paciente chega numa clínica com o ativo NAO (pausada pela Central, sem a pausa do painel). Esperado: a assistente não responde (o \"Ler cadastro\" não a acha) e o \"Reservar mensagem\" grava um aviso \"calada\" em Alertas, com o motivo e o caminho para voltar, sem dado do paciente. (antes: psql -c \"INSERT INTO config_segredos (nome, valor) VALUES ('chatwoot_webhook_segredo', 'segredo-de-teste')\" -c \"UPDATE config_segredos SET valor = 'recusar' WHERE nome = 'chatwoot_webhook_modo'\" -c \"INSERT INTO cadastro (cliente_id, nome_exibicao, plano, status, ativo, inbox_id, inbox_id_whatsapp, instancia_evolution, numero_whatsapp, token_autoedicao, data_golive, modalidade) VALUES ('CLI-E2E', 'Clínica Ponta a Ponta', 'Essencial', 'Ativo', 'NAO', '881', '881', 'cli-e2e', '5541900009999', 'E2eabcdefghijkmnopqrstuvwxy', '2026-11-01', 'contratado')\")",
+  "inicio": "Webhook",
+  "itens": [
+    {
+      "body": {
+        "event": "message_created",
+        "message_type": "incoming",
+        "id": 9101,
+        "source_id": "WAID:E2E0001",
+        "content": "Bom dia, queria marcar uma consulta",
+        "account": {
+          "id": 1
+        },
+        "inbox": {
+          "id": 881
+        },
+        "conversation": {
+          "id": 7101,
+          "meta": {
+            "assignee": null,
+            "sender": {
+              "phone_number": "+5541900000101",
+              "identifier": "5541900000101@s.whatsapp.net",
+              "name": "Paciente Teste"
+            }
+          }
+        },
+        "sender": {
+          "phone_number": "+5541900000101",
+          "identifier": "5541900000101@s.whatsapp.net",
+          "name": "Paciente Teste"
+        },
+        "attachments": []
+      },
+      "headers": {
+        "content-type": "application/json"
+      },
+      "_corpo_cru": "{\"event\":\"message_created\",\"message_type\":\"incoming\",\"id\":9101,\"source_id\":\"WAID:E2E0001\",\"content\":\"Bom dia, queria marcar uma consulta\",\"account\":{\"id\":1},\"inbox\":{\"id\":881},\"conversation\":{\"id\":7101,\"meta\":{\"assignee\":null,\"sender\":{\"phone_number\":\"+5541900000101\",\"identifier\":\"5541900000101@s.whatsapp.net\",\"name\":\"Paciente Teste\"}}},\"sender\":{\"phone_number\":\"+5541900000101\",\"identifier\":\"5541900000101@s.whatsapp.net\",\"name\":\"Paciente Teste\"},\"attachments\":[]}",
+      "_assinar": "segredo-de-teste"
+    }
+  ],
+  "simular": {
+    "Agente IA": [
+      {
+        "output": "Bom dia! Aqui é a assistente da Clínica Ponta a Ponta. Para quando você quer marcar?"
+      }
+    ],
+    "Conferir última": [
+      {
+        "payload": [
+          {
+            "id": 9101,
+            "message_type": 0,
+            "content": "Bom dia, queria marcar uma consulta"
+          }
+        ]
+      }
+    ],
+    "Buscar mensagem na Evolution": [
+      {
+        "messages": {
+          "records": [
+            {
+              "key": {
+                "id": "E2E0001",
+                "fromMe": false
+              },
+              "messageTimestamp": "@EPOCH+0@"
+            }
+          ]
+        }
+      }
+    ],
+    "Conferir antes de enviar": [
+      {
+        "payload": [
+          {
+            "id": 9101,
+            "message_type": 0,
+            "content": "Bom dia, queria marcar uma consulta"
+          }
+        ]
+      }
+    ]
+  },
+  "mostrar_corpo_http": true,
+  "_espera": [
+    "Mensagem inédita?",
+    "Ler cadastro",
+    "\"avisos\":1",
+    "Retomar o atendimento"
+  ],
+  "_nao_espera": [
+    "Enviar resposta no Chatwoot",
+    "Agente IA",
+    "Paciente Teste",
+    "5541900000101"
+  ],
+  "_depois_sql": "SELECT count(*)::int AS avisos, max(cliente_id) AS cliente, max(texto) AS texto FROM central_avisos WHERE tipo = 'calada'"
+}
