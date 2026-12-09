@@ -881,3 +881,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-282](../decisoes.md#dec-282) · A `rx_retomada_reservar` fica sem uso: a retomada saiu do workflow 10 (a função saiu no `sql/141`, DEC-289)
 - [DEC-283](../decisoes.md#dec-283) · `sql/137`: a `rx_conta_pagar`, a `rx_cpf_cnpj_ok`, a `rx_dia_texto` e o `assinatura_escolher_plano` na lista do dono (o pagar do cadastro progressivo)
 - [DEC-285](../decisoes.md#dec-285) · `sql/138`: a `rx_politica_vigente`, a `rx_painel_primeiro`, a `rx_conta_pedir` com a Política v30 e o `primeiro_acesso` no `termos_estado` e a `rx_conta_limpar` na limpeza de todo dia (o contratar e o primeiro acesso)
+- [DEC-317](../decisoes.md#dec-317) · A pausa a pedido no `cadastro` (`pausa_pedido_em`, `sql/165`): a clínica retoma pelo painel a pausa que a Central fez a pedido dela; a regra única na `rx_painel_pode_retomar`

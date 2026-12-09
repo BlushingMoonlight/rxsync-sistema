@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 04 · níveis de confirmação (sql/030, DEC-066) (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql). Nível 2 com o Confirmar (a página manda, sem digitar). Esperado: ok, assistente pausada. Desde o PR 8 da #225 (DEC-184): o aviso vai à central de avisos (corpo do /notificar).",
+  "_sobre": "Workflow 04 · níveis de confirmação (sql/030, DEC-066) (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql). Nível 2 com o Confirmar (a página manda, sem digitar). Esperado: ok, assistente pausada. Desde o PR 8 da #225 (DEC-184): o aviso vai à central de avisos (corpo do /notificar). Desde o sql/165 (DEC-317): a pausa a pedido grava a pausa_pedido_em, e o aviso diz que a clínica pode retomar pelo painel.",
   "inicio": "Webhook (central)",
   "itens": [
     {
@@ -22,7 +22,8 @@
   "seguir": true,
   "_espera": [
     "PAUSADA a pedido (cláusula 8.4)",
-    "\"ok\":true,\"antes\":{\"ativo\":\"SIM\"},\"depois\":{\"ativo\":\"NAO\"}"
+    "\"ok\":true,\"antes\":{\"ativo\":\"SIM\",\"pausa_pedido_em\":\"\"},\"depois\":{\"ativo\":\"NAO\",\"pausa_pedido_em\":\"",
+    "A clínica pode retomar pelo painel"
   ],
   "mostrar_corpo_http": true
 }
