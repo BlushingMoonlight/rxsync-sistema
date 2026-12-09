@@ -8508,7 +8508,10 @@ pergunta repetida; a retomada sai do 10**
   - **conectado não é no ar:** o `status` do 23 diz também se a clínica já está no ar (`no_ar`, pelo go-live); o
     primeiro acesso mostra "A assistente ainda não está no ar" com "WhatsApp conectado. Pondo a assistente no ar…" e
     pergunta de 15 em 15 segundos; com o go-live, "A assistente está no ar". Passados 10 minutos sem ele, diz o que
-    falta (a RXSync terminar de ligar), que a RXSync recebe um aviso e fala pelo e-mail da clínica, e "Ir para o painel";
+    falta (a RXSync terminar de ligar) e que a RXSync é avisada e fala pelo e-mail da clínica, e continua perguntando,
+    de minuto em minuto (sem "Ir para o painel": antes do go-live, o painel da conta nova volta a este passo). Conta ›
+    WhatsApp da clínica e a página `conectar.html` do cadastro antigo também dizem "ainda não está no ar" ao conectar
+    antes do go-live;
   - **o go-live parado avisa:** com o WhatsApp conectado e sem a caixa, o 23 guarda desde quando e o tipo do motivo
     (`rx_golive_parado`, `estado_workflows` 23_golive, nunca o nome das caixas, que são de outras clínicas) e, passados
     15 minutos, grava um aviso em Alertas da Central, um por dia por clínica. Sem o WhatsApp conectado (a clínica ainda
