@@ -641,6 +641,17 @@ Cada ponto leva o rótulo dele: [anotação], [risco aceito, DEC-NNN] ou [pendê
   chave `maria_eventos` da `central_config`, sem tirar os outros tipos, e a descrição da chave passou a listar os tipos
   de hoje. A `rx_chat_estado` (o "fora do ar") não mudou aqui; mudou no `sql/145` (DEC-293).
 
+### A regra que cala avisa (sql/163, DEC-316)
+
+- Nova: a `rx_calada_avisar(caixa, tipo, canal)` (volátil, nunca dá erro): acha a clínica pela caixa (a de agora, a do
+  WhatsApp ou a do teste) e grava um aviso em `central_avisos` (categoria `alertas`, tipo `calada_<motivo>`: `inativa`,
+  `caixa_trocada`, `sem_clinica` ou `atribuida`), um por clínica (sem clínica, `caixa NNN`) e por motivo por dia, com o
+  caminho para voltar, sem dado do paciente; nunca a caixa de um chat de site (`Channel::WebWidget`), nem a clínica no
+  ar que recebe pela caixa do teste antiga.
+- Nova: a `rx_mensagem_reservar` de 4 argumentos (a do `sql/128` com o canal da conversa, que o 10 passa), igual, mais
+  a chamada à `rx_calada_avisar` na mensagem nova sem clínica no ar para a caixa. A de 3 argumentos chama esta, com o
+  canal vazio.
+
 ### O go-live parado avisa (sql/162, DEC-315)
 
 - Nova: a `rx_golive_parado` (volátil), que o 23 chama quando não deu para ligar a clínica: sem o WhatsApp conectado,
@@ -821,6 +832,7 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-310](../decisoes.md#dec-310) · `sql/157`: a `rx_conexao_numero` (o número que vai atender, escolhido no conectar, e o teste grátis por ele)
 - [DEC-314](../decisoes.md#dec-314) · `sql/161`: a `rx_numero_reservado`, a `rx_conexao_numero` com a recusa do número reservado, a `rx_golive_numero_reservado` e o gatilho `cadastro_numero_reservado`
 - [DEC-315](../decisoes.md#dec-315) · `sql/162`: a `rx_golive_parado` e o gatilho `cadastro_golive_limpar` (o go-live parado com o WhatsApp conectado)
+- [DEC-316](../decisoes.md#dec-316) · `sql/163`: a `rx_calada_avisar` e a `rx_mensagem_reservar` de novo (a regra que cala avisa em Alertas)
 - [DEC-293](../decisoes.md#dec-293) · `sql/145`: a `rx_chat_estado` com a fila parada nova (2 pedidos há mais de 10 minutos ou 1 há mais de 30, entre os das últimas 2 horas) e o `motivo` só para o servidor; a `rx_chat_queda_aviso` e a linha `44_chat_queda` da `estado_workflows` (o alarme do 44, uma vez por hora)
 - [DEC-291](../decisoes.md#dec-291) · `sql/143`: a `base_legal` e a `base_legal_texto` do `chat_pedidos`, a `rx_chat_pedido_gravar` sem a caixa, a `rx_maria_evento` com a base legal do pedido do titular, a `rx_politica_vigente` na v31 e a `rx_leads_fontes` com a base legal; `sql/144`: o `chat.iniciado` na `maria_eventos` (o chat ligado do lado da RXSync, por último) e a descrição da chave
 - [DEC-290](../decisoes.md#dec-290) · `sql/142`: os Termos sem chave; a `termos_versoes` e a `termos_avisos`, a `rx_termos_vigente` sem chave, a `rx_termos_vigente_clinica`, o aviso de 30 dias automático pelo 25 e a saída das chaves `termos_v7` a `termos_v12`, das funções e dos gatilhos delas
