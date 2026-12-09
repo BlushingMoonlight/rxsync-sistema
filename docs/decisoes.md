@@ -21,7 +21,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-315**; a DEC-313 é do PR do Reservio (#417); a DEC-288 é do PR que tira o Chatwoot do site; as DEC-295 a DEC-310 são dos PRs da pilha aberta em 08/12/2026),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-316**; a DEC-313 é do PR do Reservio (#417); a DEC-288 é do PR que tira o Chatwoot do site; as DEC-295 a DEC-310 são dos PRs da pilha aberta em 08/12/2026),
 acrescente uma linha no índice e, se a decisão mexer num fluxo, cite o número dela na seção "Decisões" da página do mapa
 correspondente.
 
@@ -334,6 +334,7 @@ correspondente.
 | [DEC-311](#dec-311) | Reservio (incidente de 07/12/2026 na CLI-904): a leitura pela data de criação, a conferência reserva por reserva a cada rodada (a reserva não encontrada sai só na segunda vez), nenhum lembrete sem a conferência no Reservio (sem ela, não manda e a clínica vê a tarefa "conferir"), a pesquisa só para consulta conferida e a conferência geral de todas as clínicas no Merge (`sql/158`), com os números na Central | vigente | — |
 | [DEC-312](#dec-312) | Reservio (o incidente da CLI-904 continuou em 08/12/2026): a consulta nova entra também pela data da consulta (a lista de horários de hoje a 60 dias, e a reserva do horário que a RXSync não tem); a releitura geral não para numa reserva antiga sem horário e, no fim, o marco volta ao começo dela; a cancelada na RXSync e remarcada no Reservio volta no horário novo; a cancelada de outro lugar não impede a reserva nova; a contagem "Reservio hoje / RXSync hoje" de cada clínica, gravada e na Central (`sql/159`) | vigente | — |
 | [DEC-314](#dec-314) | O número do Jean e o da Maria nunca viram o WhatsApp de uma clínica: a lista só no banco (`numeros_reservados` da `config_segredos`), a recusa no "Conectar o WhatsApp", o go-live parado com aviso em Alertas e o gatilho no `cadastro` (`sql/161`) | vigente | — |
+| [DEC-315](#dec-315) | O go-live que não acontece com o WhatsApp conectado deixa de ser calado: o painel só diz "A assistente está no ar" depois do go-live, diz "A assistente ainda não está no ar" e o que falta, e o 23 avisa em Alertas (`sql/162`) | vigente | — |
 | [DEC-099](#dec-099) | Link de pagamento para a consulta marcada pela equipe, só quando ela pede | vigente | — |
 
 ## Códigos antigos
@@ -8490,4 +8491,44 @@ pergunta repetida; a retomada sai do 10**
 - **Código antigo:** —
 - **Origem:** o teste da CLI-916 de 08/12/2026, trazido pelo orquestrador.
 - **Mapa:** [`clientes.md`](mapa/clientes.md), [`banco.md`](mapa/banco.md),
+  [`funcionalidades.md`](mapa/funcionalidades.md).
+
+### DEC-315
+**O go-live que não acontece com o WhatsApp conectado deixa de ser calado**
+- **Data:** 09/12/2026.
+- **Contexto:** em 08/12/2026, às 16h34, uma clínica nova (o Consultório Dermatovet) criou a conta, salvou "Sobre a
+  clínica", conectou o WhatsApp e mandou um "oi" de teste, como o painel pede. A assistente não respondeu. Em 09/12, a
+  clínica continuava "Em implantação", com o `ativo` NAO e sem caixa. No código:
+  - o "Conectar o WhatsApp" do primeiro acesso dizia "A assistente está no ar" (e "Mande \"oi\" de outro celular") assim
+    que o WhatsApp conectava. Mas a assistente só vai ao ar no go-live do workflow 23, de 5 em 5 minutos, quando ele
+    acha a caixa do Chatwoot da instância e grava a caixa, o número e o `ativo` SIM;
+  - sem a caixa (o Chatwoot recusou a lista ou a caixa não foi criada), o 23 tentava de novo para sempre, sem avisar
+    ninguém ("Ainda não, tenta depois"), e o painel dizia "Falta conectar o WhatsApp" a quem já tinha conectado.
+- **Decisão (pedido do Jean de 09/12/2026, trazido pelo orquestrador):**
+  - **conectado não é no ar:** o `status` do 23 diz também se a clínica já está no ar (`no_ar`, pelo go-live); o
+    primeiro acesso mostra "A assistente ainda não está no ar" com "WhatsApp conectado. Pondo a assistente no ar…" e
+    pergunta de 15 em 15 segundos; com o go-live, "A assistente está no ar". Passados 10 minutos sem ele, diz o que
+    falta (a RXSync terminar de ligar), que a RXSync recebe um aviso e fala pelo e-mail da clínica, e "Ir para o painel";
+  - **o go-live parado avisa:** com o WhatsApp conectado e sem a caixa, o 23 guarda desde quando e o tipo do motivo
+    (`rx_golive_parado`, `estado_workflows` 23_golive, nunca o nome das caixas, que são de outras clínicas) e, passados
+    15 minutos, grava um aviso em Alertas da Central, um por dia por clínica. Sem o WhatsApp conectado (a clínica ainda
+    não leu o código), nada a avisar;
+  - **o painel diz em palavras:** o cartão de estado e o estado do alto dizem "A assistente ainda não está no ar" e o
+    que falta: "Falta conectar o WhatsApp da clínica" (antes de conectar) ou "falta a RXSync terminar de ligar a
+    assistente" (o go-live parado, `golive_parado` do 24), sem o "Conectar" quando o WhatsApp já está conectado.
+- **Por quê:** a clínica não pode ficar parada sem saber, e a RXSync não pode deixar de saber. O painel só promete o
+  que já aconteceu.
+- **Descartado:** fazer o go-live na hora do `status` (o go-live tem o e-mail, a FAQ e o aviso; duplicar o caminho
+  arrisca dois go-lives); avisar a cada ciclo (12 avisos por hora); avisar quem ainda não conectou (é o passo da
+  clínica, e o painel já diz).
+- **Questões abertas:** nenhuma. Por que a caixa da CLI-915 não foi achada só se sabe pelo aviso novo ou pelas
+  consultas de leitura do PR.
+- **Situação:** vigente. O código: o `sql/162`, os workflows 23 e 24 e, no `rxsync`, o `painel/primeiro.js` e o
+  cartão de estado do painel; os testes: os cenários `23_golive_parado_avisa`, `23_golive_parado_primeira_vez`,
+  `23_golive_nao_conectado_sem_aviso`, `23_conexao_conectado_antes_do_golive`, `23_conexao_conectado_no_ar`,
+  `24_abrir_golive_parado` e `24_abrir_no_ar_sem_golive_parado` e, no `rxsync`, o `painel_primeiro_acesso.mjs` e o
+  `painel_sem_whatsapp.mjs`.
+- **Código antigo:** —
+- **Origem:** as clínicas sem resposta de 08/12/2026, trazidas pelo orquestrador em 09/12.
+- **Mapa:** [`clientes.md`](mapa/clientes.md), [`painel-novo.md`](mapa/painel-novo.md), [`banco.md`](mapa/banco.md),
   [`funcionalidades.md`](mapa/funcionalidades.md).

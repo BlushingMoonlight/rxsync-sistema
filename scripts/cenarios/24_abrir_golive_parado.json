@@ -1,0 +1,25 @@
+{
+  "_sobre": "Workflow 24 (DEC-315, sql/162): a clínica nova conectou o WhatsApp, mas o 23 não conseguiu pôr a assistente no ar (sem a caixa do Chatwoot). Esperado: ao abrir, conta.no_ar = false e conta.golive_parado = true (o painel diz \"A assistente ainda não está no ar\" e que a RXSync já foi avisada). (antes: psql -f scripts/cenarios/23_conexao_dados.sql -c \"UPDATE cadastro SET token_autoedicao = 'PnlPreabcdefghijkmnopqrstuv' WHERE cliente_id = 'CLI-CNX-PRE'; INSERT INTO estado_workflows (workflow, chave, valor) VALUES ('23_golive', 'CLI-CNX-PRE', jsonb_build_object('desde', now() - interval '20 minutes', 'motivo', 'caixa_nao_encontrada')); INSERT INTO painel_usuarios (cliente_id, email, senha_hash) VALUES ('CLI-CNX-PRE', 'pre@clinica.test', 'x'); INSERT INTO painel_sessoes (token_hash, usuario_id, cliente_id, expira_em) SELECT rx_central_sha(repeat('ab', 32)), id, cliente_id, now() + interval '8 hours' FROM painel_usuarios WHERE cliente_id = 'CLI-CNX-PRE'\")",
+  "inicio": "Webhook",
+  "itens": [
+    {
+      "body": {
+        "acao": "abrir",
+        "dados": {}
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-real-ip": "10.0.0.1",
+        "x-rxsync-painel": "abababababababababababababababababababababababababababababababab"
+      }
+    }
+  ],
+  "_espera": [
+    "\"ok\":true",
+    "\"no_ar\":false",
+    "\"golive_parado\":true"
+  ],
+  "_nao_espera": [
+    "\"golive_parado\":false"
+  ]
+}

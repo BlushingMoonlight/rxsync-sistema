@@ -1,0 +1,59 @@
+{
+  "inicio": "Resolver inbox",
+  "itens": [
+    {}
+  ],
+  "fixos": {
+    "Um de cada vez": [
+      {
+        "cliente_id": "CLI-CNX-PRE",
+        "instancia": "cli-cnx-pre",
+        "nome_exibicao": "Clínica Conexão Pré",
+        "inbox_id_atual": "",
+        "email": "pre@clinica.test",
+        "modalidade": "teste",
+        "token_autoedicao": "",
+        "token_novo": "Abcdefghijkmnopqrstuvwxyz234"
+      }
+    ],
+    "Estado da instância": [
+      {
+        "instance": {
+          "instanceName": "cli-cnx-pre",
+          "state": "open"
+        }
+      }
+    ],
+    "Buscar instância": [
+      {
+        "instance": {
+          "instanceName": "cli-cnx-pre",
+          "ownerJid": "5541988880303@s.whatsapp.net"
+        }
+      }
+    ],
+    "Buscar inboxes": [
+      {
+        "payload": [
+          {
+            "id": 7,
+            "name": "Outra Clínica",
+            "channel_type": "Channel::Api",
+            "webhook_url": "https://evo.test/chatwoot/webhook/cli-outra"
+          }
+        ]
+      }
+    ]
+  },
+  "seguir": true,
+  "ate": "Ainda não, tenta depois",
+  "_sobre": "Workflow 23 (DEC-315, sql/162): o go-live acha o WhatsApp conectado, mas não acha a caixa do Chatwoot da instância, e já está assim há mais de 15 minutos. Esperado: a clínica não vai ao ar e fica um aviso em Alertas da Central (golive_parado), sem o nome das caixas de outras clínicas. (antes: psql -f scripts/cenarios/23_conexao_dados.sql -c \"INSERT INTO estado_workflows (workflow, chave, valor) VALUES ('23_golive', 'CLI-CNX-PRE', jsonb_build_object('desde', now() - interval '20 minutes', 'motivo', 'caixa_nao_encontrada'))\")",
+  "_depois_sql": "SELECT (SELECT count(*) FROM central_avisos WHERE cliente_id = 'CLI-CNX-PRE' AND tipo = 'golive_parado') AS avisos, (SELECT bool_and(texto NOT LIKE '%Outra Clínica%' AND texto LIKE '%caixa do Chatwoot%') FROM central_avisos WHERE cliente_id = 'CLI-CNX-PRE') AS texto_ok, (SELECT valor->>'motivo' FROM estado_workflows WHERE workflow = '23_golive' AND chave = 'CLI-CNX-PRE') AS motivo, (SELECT ativo FROM cadastro WHERE cliente_id = 'CLI-CNX-PRE') AS ativo",
+  "_espera": [
+    "Dá para ligar? [saída 1] → Guardar o go-live parado → Ainda não, tenta depois",
+    "\"avisos\":\"1\",\"texto_ok\":true,\"motivo\":\"caixa_nao_encontrada\",\"ativo\":\"NAO\""
+  ],
+  "_nao_espera": [
+    "Ligar o cliente"
+  ]
+}
