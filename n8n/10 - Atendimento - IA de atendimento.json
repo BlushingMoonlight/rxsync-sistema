@@ -2938,7 +2938,7 @@
       ],
       "parameters": {
         "method": "POST",
-        "url": "=https://rxsync-evolution-93znus-2c5a61-187-127-49-110.sslip.io/chat/findMessages/{{ encodeURIComponent(String((($('Reservar mensagem').first().json || {}).r || {}).instancia || '')) }}",
+        "url": "=https://rxsync-evolution-93znus-2c5a61-187-127-49-110.sslip.io/chat/findMessages/{{ encodeURIComponent((() => { try { const g = $('Conferir o go-live').first().json.g || {}; if (g.acao === 'responder' && g.instancia) return String(g.instancia); } catch (e) {} return String((($('Reservar mensagem').first().json || {}).r || {}).instancia || ''); })()) }}",
         "authentication": "genericCredentialType",
         "genericAuthType": "httpHeaderAuth",
         "sendBody": true,
@@ -2970,7 +2970,7 @@
         640
       ],
       "parameters": {
-        "jsCode": "// DEC-272 (sql/128, P1 de 05/12/2026): a assistente só responde mensagem NOVA do paciente.\n// Na reconexão, a Evolution reentrega o histórico, e o Chatwoot cria cada mensagem velha como se chegasse agora (com a hora\n// de agora). O carimbo de verdade é o do WhatsApp (messageTimestamp), que a Evolution guarda: busca pelo id (\"WAID\").\n//   - mandada pelo próprio aparelho da clínica (fromMe): não responde;\n//   - mais velha que 10 minutos: não responde (histórico, reentrega, mensagem de quando o WhatsApp estava fora);\n//   - sem o carimbo (a Evolution não achou) e a caixa recebendo mensagem de 4 conversas ou mais em 3 minutos: é a\n//     reconexão despejando o histórico; não responde;\n//   - menu ou botões de robô de empresa (banco, operadora): não é paciente; não responde.\nconst b = $('Webhook').first().json.body || {};\nconst r = (($('Reservar mensagem').first() || { json: {} }).json || {}).r || {};\nconst agora = Math.floor(Date.now() / 1000);\nconst VELHA_SEG = 10 * 60;\n\nconst texto = String(b.content || '');\nif (/^\\s*\\*\\*(List Menu|Buttons?|Template|Interactive)[^*\\n]*:?\\*\\*/i.test(texto)) return [];\n\nlet ev = null;\ntry { ev = $('Buscar mensagem na Evolution').first().json; } catch (e) { ev = null; }\nconst waid = String(b.source_id || '').replace(/^WAID:/, '').trim();\nconst lista = ev ? ((ev.messages && ev.messages.records) || ev.records || (Array.isArray(ev) ? ev : [])) : [];\nconst rec = (Array.isArray(lista) ? lista : []).find(m => m && m.key && String(m.key.id) === waid) || null;\n\nif (rec && rec.key && (rec.key.fromMe === true || String(rec.key.fromMe) === 'true')) return [];\nconst bruto = rec ? (rec.messageTimestamp && typeof rec.messageTimestamp === 'object' ? rec.messageTimestamp.low : rec.messageTimestamp) : null;\nlet carimbo = Number(bruto);\nif (Number.isFinite(carimbo) && carimbo > 1e12) carimbo = Math.floor(carimbo / 1000);\nif (rec && Number.isFinite(carimbo) && carimbo > 0) {\n  if (agora - carimbo > VELHA_SEG) return [];\n} else if (waid && Number(r.rajada) >= 4) {\n  return [];\n}\nreturn [{ json: { nova: true, carimbo: Number.isFinite(carimbo) && carimbo > 0 ? carimbo : null }, pairedItem: { item: 0 } }];\n"
+        "jsCode": "// DEC-272 (sql/128, P1 de 05/12/2026): a assistente só responde mensagem NOVA do paciente.\n// Na reconexão, a Evolution reentrega o histórico, e o Chatwoot cria cada mensagem velha como se chegasse agora (com a hora\n// de agora). O carimbo de verdade é o do WhatsApp (messageTimestamp), que a Evolution guarda: busca pelo id (\"WAID\").\n//   - mandada pelo próprio aparelho da clínica (fromMe): não responde;\n//   - mais velha que 10 minutos: não responde (histórico, reentrega, mensagem de quando o WhatsApp estava fora);\n//   - sem o carimbo (a Evolution não achou) e a caixa recebendo mensagem de 4 conversas ou mais em 3 minutos: é a\n//     reconexão despejando o histórico; não responde;\n//   - menu ou botões de robô de empresa (banco, operadora): não é paciente; não responde.\nconst b = $('Webhook').first().json.body || {};\nconst r = (($('Reservar mensagem').first() || { json: {} }).json || {}).r || {};\n// DEC-319 (sql/166): a mensagem que esperou o go-live mede a idade pela hora em que chegou ao 10 (era nova ao chegar).\nlet agora = Math.floor(Date.now() / 1000);\ntry { const g = $('Conferir o go-live').first().json.g || {}; if (g.acao === 'responder' && Number(g.chegou) > 0) agora = Number(g.chegou); } catch (e) { /* não esperou */ }\nconst VELHA_SEG = 10 * 60;\n\nconst texto = String(b.content || '');\nif (/^\\s*\\*\\*(List Menu|Buttons?|Template|Interactive)[^*\\n]*:?\\*\\*/i.test(texto)) return [];\n\nlet ev = null;\ntry { ev = $('Buscar mensagem na Evolution').first().json; } catch (e) { ev = null; }\nconst waid = String(b.source_id || '').replace(/^WAID:/, '').trim();\nconst lista = ev ? ((ev.messages && ev.messages.records) || ev.records || (Array.isArray(ev) ? ev : [])) : [];\nconst rec = (Array.isArray(lista) ? lista : []).find(m => m && m.key && String(m.key.id) === waid) || null;\n\nif (rec && rec.key && (rec.key.fromMe === true || String(rec.key.fromMe) === 'true')) return [];\nconst bruto = rec ? (rec.messageTimestamp && typeof rec.messageTimestamp === 'object' ? rec.messageTimestamp.low : rec.messageTimestamp) : null;\nlet carimbo = Number(bruto);\nif (Number.isFinite(carimbo) && carimbo > 1e12) carimbo = Math.floor(carimbo / 1000);\nif (rec && Number.isFinite(carimbo) && carimbo > 0) {\n  if (agora - carimbo > VELHA_SEG) return [];\n} else if (waid && Number(r.rajada) >= 4) {\n  return [];\n}\nreturn [{ json: { nova: true, carimbo: Number.isFinite(carimbo) && carimbo > 0 ? carimbo : null }, pairedItem: { item: 0 } }];\n"
       }
     },
     {
@@ -3416,6 +3416,176 @@
           "id": "y4Xsufqpm5xfLr96",
           "name": "Postgres RXSync"
         }
+      }
+    },
+    {
+      "id": "e8932e5f-da24-4bfe-8ea6-8b7d34260047",
+      "name": "Guardar na espera",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
+      "position": [
+        -112,
+        880
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- DEC-319 (sql/166): a mensagem do WhatsApp que chega antes do go-live (a caixa ainda sem clínica no ar) espera a clínica ir ao ar,\n-- até 1 hora. Guarda só os números da caixa, da conversa e da mensagem; a mais nova da conversa toma o lugar da anterior.\n-- Não espera (false): chat de site, clínica pausada, suspensa ou no ar, mais de 20 conversas na caixa. Nunca dá erro.\nSELECT rx_espera_guardar($1::text, $2::text, $3::text, $4::text) AS esperar;",
+        "options": {
+          "queryReplacement": "={{ [ String($('Webhook').first().json.body.inbox?.id ?? ''), String($('Webhook').first().json.body.conversation?.id ?? ''), String($('Webhook').first().json.body.source_id || '').trim(), String($('Webhook').first().json.body.conversation?.channel ?? '') ] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
+    },
+    {
+      "id": "d5d431b1-3ab1-4bae-9583-54b7f08483ca",
+      "name": "Esperar o go-live?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        112,
+        880
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "e319-esperar",
+              "leftValue": "={{ $json.esperar === true }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      }
+    },
+    {
+      "id": "de53eb3c-64ec-45e0-a190-b329df69f520",
+      "name": "Esperar 2 minutos",
+      "webhookId": "04515f2a-3ba8-466f-8479-78f5b8b94a37",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        336,
+        960
+      ],
+      "parameters": {
+        "amount": 2,
+        "unit": "minutes"
+      }
+    },
+    {
+      "id": "d9a11bc3-9dab-4056-9519-d312884c0b94",
+      "name": "Conferir o go-live",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
+      "position": [
+        560,
+        960
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- DEC-319 (sql/166): a clínica da caixa já foi ao ar? \"responder\" (uma vez só; com a instância e a hora da chegada),\n-- \"esperar\" (de novo daqui a 2 minutos) ou \"parar\" (chegou mensagem mais nova na conversa, ou passou 1 hora). Nunca dá erro.\nSELECT rx_espera_conferir($1::text, $2::text, $3::text) AS g;",
+        "options": {
+          "queryReplacement": "={{ [ String($('Webhook').first().json.body.inbox?.id ?? ''), String($('Webhook').first().json.body.conversation?.id ?? ''), String($('Webhook').first().json.body.source_id || '').trim() ] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
+    },
+    {
+      "id": "e7f8d3a0-ebd2-4025-9da3-676934bad259",
+      "name": "Foi ao ar?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        784,
+        960
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "e319-no-ar",
+              "leftValue": "={{ ($json.g || {}).acao === 'responder' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      }
+    },
+    {
+      "id": "4a8a599c-81a8-4107-8eef-b04502577368",
+      "name": "Seguir esperando?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1008,
+        1040
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "e319-seguir",
+              "leftValue": "={{ ($json.g || {}).acao === 'esperar' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
       }
     }
   ],
@@ -4679,7 +4849,7 @@
         ],
         [
           {
-            "node": "Mensagem é nova?",
+            "node": "Guardar na espera",
             "type": "main",
             "index": 0
           }
@@ -4891,6 +5061,87 @@
         [
           {
             "node": "Avisar (conversa atribuída)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Guardar na espera": {
+      "main": [
+        [
+          {
+            "node": "Esperar o go-live?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Esperar o go-live?": {
+      "main": [
+        [
+          {
+            "node": "Esperar 2 minutos",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Mensagem é nova?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Esperar 2 minutos": {
+      "main": [
+        [
+          {
+            "node": "Conferir o go-live",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Conferir o go-live": {
+      "main": [
+        [
+          {
+            "node": "Foi ao ar?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Foi ao ar?": {
+      "main": [
+        [
+          {
+            "node": "Buscar mensagem na Evolution",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Seguir esperando?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Seguir esperando?": {
+      "main": [
+        [
+          {
+            "node": "Esperar 2 minutos",
             "type": "main",
             "index": 0
           }
