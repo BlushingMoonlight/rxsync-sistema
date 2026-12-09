@@ -29,7 +29,7 @@ as DEC-157 a DEC-169.
    **Canal fora dos Termos (DEC-322, 09/12/2026):** o aceite da v13 de algumas clínicas foi o "ok" delas no WhatsApp,
    confirmado pelo Jean (`sql/169`), um canal que os Termos não descrevem (o topo da v13 fala do aceite no painel e a
    cláusula 1.3, do IP e do navegador). O e-mail do aviso de 30 dias continua o canal oficial; o WhatsApp é um canal a
-   mais. A prova é a conversa guardada pelo Jean, e o aceite grava o número da clínica de onde veio o ok. Rever com um advogado no futuro.
+   mais. A prova é a conversa, que o Jean guarda em captura de tela; o aceite grava só a clínica, a hora e o canal. Rever com um advogado no futuro.
 4. **Transferência internacional (OpenAI, Resend, Google, GitHub, Meta; o mensageiro antigo dos avisos saiu em 01/11/2026, DEC-184).** A Política e o Anexo II citam o
    art. 33 e as cláusulas-padrão da Resolução CD/ANPD nº 19/2024. Avaliar se os contratos com cada fornecedor trazem as
    cláusulas e se o prazo de adaptação da resolução já terminou.

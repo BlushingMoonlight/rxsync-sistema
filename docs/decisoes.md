@@ -9720,29 +9720,28 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
   - **o canal oficial continua o e-mail:** o aviso de 30 dias por e-mail (o 25) segue o canal oficial das versões novas
     dos Termos; o WhatsApp é um canal a mais, que só antecipa o aceite de quem respondeu; quem não respondeu segue pelo
     e-mail e pelos 30 dias;
-  - a prova de verdade é a conversa: o Jean guarda a conversa de cada clínica (exportada ou em captura de tela), pelo
-    mesmo prazo do registro do aceite;
+  - a prova de verdade é a conversa: o Jean guarda a conversa de cada clínica em captura de tela, fora do repositório,
+    pelo mesmo prazo do registro do aceite;
   - o aceite é gravado pelo `sql/169` em `aceites_documentos`, com o contexto "WhatsApp, confirmado pelo Jean", sem IP
-    nem navegador, com o número da clínica de onde veio o "ok" (só dígitos, o DDD e o número, no padrão do `sql/157`;
-    nunca de paciente) na coluna `whatsapp`, e uma linha no registro da Central. O número entra como mais um marcador por
-    clínica, e não lido do cadastro: o "ok" pode vir de outro número da clínica que não o de contato, e a prova tem de
-    dizer o número de onde ele veio de verdade. A hora é a do ok, como o WhatsApp mostra (ao minuto, em
+    nem navegador: o aceite grava só a clínica, a hora e o canal, e uma linha no registro da Central. Nenhum telefone
+    entra no repositório nem no aceite, nem o da clínica (a prova é a captura de tela que o Jean guarda). A hora é a do
+    ok, como o WhatsApp mostra (ao minuto, em
     Brasília), gravada no fim daquele minuto, para nunca ficar antes do ok. A `rx_termos_aceite_whatsapp` recusa a
-    clínica que não existe, o número fora do padrão, a hora no futuro e a hora antes de 9/12/2026 (quando a Anthropic
-    entrou na v13), e não
+    clínica que não existe, a hora no futuro e a hora antes de 9/12/2026 (quando a Anthropic entrou na v13), e não
     duplica; a hora em texto só vale no formato AAAA-MM-DD HH:MM; o código errado na lista para o arquivo com erro;
   - com o aceite gravado, a clínica passa ao Claude na próxima mensagem (com a `ia_claude_todas` ligada) e o 25 não
     reserva para ela o aviso de 30 dias da v13. O `sql/169` entra antes das 8h do dia seguinte ao `sql/168` (quando o
     aviso da v13 começa a sair); o aviso que o 25 já mandou ou já reservou sai como saiu, e a passagem ao Claude não
     muda.
-  - **a ordem (decisão do Jean de 09/12/2026):** o orquestrador troca os marcadores do `sql/169` pelo código, pela hora e pelo número
+  - **a ordem (decisão do Jean de 09/12/2026):** o orquestrador troca os marcadores do `sql/169` pelo código e pela hora
     do ok de cada clínica antes do Merge, até as 7h de 10/12/2026; em 10/12, liga a `ia_claude_interna` e testa; dando
     certo, liga a `ia_claude_todas` no mesmo dia. Cada clínica passa ao Claude só com o ok dela registrado (este
     aceite, ou o fim dos 30 dias do aviso); a que não deu o ok segue na OpenAI.
 - **Por quê:** o caminho mais simples para as clínicas de hoje, com a prova do aceite guardada como a dos outros
   caminhos.
 - **Descartado:** esperar os 30 dias do aviso; o aceite pelo painel (as clínicas não usam a faixa "Termos
-  atualizados"); gravar o aceite com a hora do Merge (não seria a hora verdadeira do ok).
+  atualizados"); gravar o aceite com a hora do Merge (não seria a hora verdadeira do ok); gravar o
+  número de onde veio o ok (seria telefone no repositório, que nunca tem telefone, nem de clínica).
 - **Questões abertas:** nenhuma.
 - **Situação:** vigente. O código: o `sql/169`; o teste: o `59_aceite_whatsapp_sql169_teste.sql`.
 - **Código antigo:** —
