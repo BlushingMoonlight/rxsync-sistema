@@ -28,7 +28,7 @@
     "\"model\":\"claude-haiku-5-5\"",
     "\"max_tokens\":16",
     "\"disabled\"",
-    "webhook/notificar",
+    "sub-workflow 02 - Sistema - Avisos",
     "\"reserva\":false"
   ],
   "_nao_espera": [

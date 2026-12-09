@@ -411,41 +411,68 @@
     {
       "id": "5e179b5e-b3c8-46df-b840-9bafd23d6472",
       "name": "Notificar (IA na reserva)",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "onError": "continueRegularOutput",
       "position": [
         2640,
         300
       ],
       "parameters": {
-        "method": "POST",
-        "url": "https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io/webhook/notificar",
-        "authentication": "genericCredentialType",
-        "genericAuthType": "httpHeaderAuth",
-        "sendBody": true,
-        "bodyParameters": {
-          "parameters": [
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "h3mha5Vz9UKKlWZM",
+          "cachedResultName": "02 - Sistema - Avisos"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "categoria": "alertas",
+            "texto": "=🔁 IA das clínicas na reserva\n\nO crédito da API do Claude acabou. A partir de agora, a assistente das clínicas, o assistente de gestão e a IA da Central respondem pela OpenAI, como antes do Claude.\n\nQuando o crédito voltar, o workflow 09 confere de hora em hora e volta ao Claude sozinho, com outro aviso. Nada a fazer agora, a não ser pôr crédito na conta da Anthropic."
+          },
+          "matchingColumns": [],
+          "schema": [
             {
-              "name": "categoria",
-              "value": "alertas"
+              "id": "categoria",
+              "displayName": "categoria",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
             },
             {
-              "name": "texto",
-              "value": "=🔁 IA das clínicas na reserva\n\nO crédito da API do Claude acabou. A partir de agora, a assistente das clínicas, o assistente de gestão e a IA da Central respondem pela OpenAI, como antes do Claude.\n\nQuando o crédito voltar, o workflow 09 confere de hora em hora e volta ao Claude sozinho, com outro aviso. Nada a fazer agora, a não ser pôr crédito na conta da Anthropic."
+              "id": "texto",
+              "displayName": "texto",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "cliente_id",
+              "displayName": "cliente_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": true
             }
-          ]
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
         },
+        "mode": "each",
         "options": {
-          "timeout": 15000
+          "waitForSubWorkflow": false
         }
-      },
-      "credentials": {
-        "httpHeaderAuth": {
-          "id": "7RJK1QI2PSCAwlSg",
-          "name": "Evolution API"
-        }
-      },
-      "onError": "continueRegularOutput"
+      }
     },
     {
       "id": "3c217d18-5346-457a-9759-7df16f4e24e3",
@@ -508,41 +535,68 @@
     {
       "id": "7ad419f1-b161-44c9-b983-8b1d46a0d03a",
       "name": "Notificar (falha do Claude)",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "onError": "continueRegularOutput",
       "position": [
         3300,
         300
       ],
       "parameters": {
-        "method": "POST",
-        "url": "https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io/webhook/notificar",
-        "authentication": "genericCredentialType",
-        "genericAuthType": "httpHeaderAuth",
-        "sendBody": true,
-        "bodyParameters": {
-          "parameters": [
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "h3mha5Vz9UKKlWZM",
+          "cachedResultName": "02 - Sistema - Avisos"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "categoria": "alertas",
+            "texto": "=⚠️ O Claude falhou numa resposta\n\nUma chamada ao Claude falhou ({{ String($('Ver a resposta do Claude').first().json.tipo || '').replace(/[^a-z0-9 _]/gi, '').slice(0, 40) }}) e essa mensagem foi respondida pela OpenAI. As próximas continuam tentando o Claude.\n\nUm aviso por dia. Sem a conversa."
+          },
+          "matchingColumns": [],
+          "schema": [
             {
-              "name": "categoria",
-              "value": "alertas"
+              "id": "categoria",
+              "displayName": "categoria",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
             },
             {
-              "name": "texto",
-              "value": "=⚠️ O Claude falhou numa resposta\n\nUma chamada ao Claude falhou ({{ String($('Ver a resposta do Claude').first().json.tipo || '').replace(/[^a-z0-9 _]/gi, '').slice(0, 40) }}) e essa mensagem foi respondida pela OpenAI. As próximas continuam tentando o Claude.\n\nUm aviso por dia. Sem a conversa."
+              "id": "texto",
+              "displayName": "texto",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "cliente_id",
+              "displayName": "cliente_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": true
             }
-          ]
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
         },
+        "mode": "each",
         "options": {
-          "timeout": 15000
+          "waitForSubWorkflow": false
         }
-      },
-      "credentials": {
-        "httpHeaderAuth": {
-          "id": "7RJK1QI2PSCAwlSg",
-          "name": "Evolution API"
-        }
-      },
-      "onError": "continueRegularOutput"
+      }
     },
     {
       "id": "379afffd-cb53-44df-aeb4-5d758b065d08",
@@ -605,41 +659,68 @@
     {
       "id": "c0fc3495-2411-4e1c-b447-dbfbf8ac0d32",
       "name": "Notificar (recusa do Claude)",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "onError": "continueRegularOutput",
       "position": [
         3960,
         300
       ],
       "parameters": {
-        "method": "POST",
-        "url": "https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io/webhook/notificar",
-        "authentication": "genericCredentialType",
-        "genericAuthType": "httpHeaderAuth",
-        "sendBody": true,
-        "bodyParameters": {
-          "parameters": [
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "h3mha5Vz9UKKlWZM",
+          "cachedResultName": "02 - Sistema - Avisos"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "categoria": "alertas",
+            "texto": "=🚫 O Claude recusou uma resposta\n\nO Claude recusou responder uma mensagem (as regras de segurança dele). A mensagem não foi à OpenAI e ficou sem resposta da IA; o workflow que chamou trata como falha da IA.\n\nUm aviso por dia. Sem a conversa."
+          },
+          "matchingColumns": [],
+          "schema": [
             {
-              "name": "categoria",
-              "value": "alertas"
+              "id": "categoria",
+              "displayName": "categoria",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
             },
             {
-              "name": "texto",
-              "value": "=🚫 O Claude recusou uma resposta\n\nO Claude recusou responder uma mensagem (as regras de segurança dele). A mensagem não foi à OpenAI e ficou sem resposta da IA; o workflow que chamou trata como falha da IA.\n\nUm aviso por dia. Sem a conversa."
+              "id": "texto",
+              "displayName": "texto",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "cliente_id",
+              "displayName": "cliente_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": true
             }
-          ]
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
         },
+        "mode": "each",
         "options": {
-          "timeout": 15000
+          "waitForSubWorkflow": false
         }
-      },
-      "credentials": {
-        "httpHeaderAuth": {
-          "id": "7RJK1QI2PSCAwlSg",
-          "name": "Evolution API"
-        }
-      },
-      "onError": "continueRegularOutput"
+      }
     },
     {
       "id": "e2d54c1c-d1ba-4804-8b99-a51fb58e9622",
@@ -851,41 +932,68 @@
     {
       "id": "8f978412-d6bb-45cf-aa89-ee6c5a4619ea",
       "name": "Notificar (falha da OpenAI)",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "onError": "continueRegularOutput",
       "position": [
         5940,
         300
       ],
       "parameters": {
-        "method": "POST",
-        "url": "https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io/webhook/notificar",
-        "authentication": "genericCredentialType",
-        "genericAuthType": "httpHeaderAuth",
-        "sendBody": true,
-        "bodyParameters": {
-          "parameters": [
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "h3mha5Vz9UKKlWZM",
+          "cachedResultName": "02 - Sistema - Avisos"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "categoria": "alertas",
+            "texto": "=⚠️ A OpenAI falhou numa resposta\n\nA chamada à OpenAI falhou ({{ String($('Ver a resposta da OpenAI').first().json.tipo || '').replace(/[^a-z0-9 _]/gi, '').slice(0, 40) }}) e a mensagem ficou sem resposta da IA; o workflow que chamou trata como falha da IA.\n\nUm aviso por dia. Sem a conversa."
+          },
+          "matchingColumns": [],
+          "schema": [
             {
-              "name": "categoria",
-              "value": "alertas"
+              "id": "categoria",
+              "displayName": "categoria",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
             },
             {
-              "name": "texto",
-              "value": "=⚠️ A OpenAI falhou numa resposta\n\nA chamada à OpenAI falhou ({{ String($('Ver a resposta da OpenAI').first().json.tipo || '').replace(/[^a-z0-9 _]/gi, '').slice(0, 40) }}) e a mensagem ficou sem resposta da IA; o workflow que chamou trata como falha da IA.\n\nUm aviso por dia. Sem a conversa."
+              "id": "texto",
+              "displayName": "texto",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "cliente_id",
+              "displayName": "cliente_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": true
             }
-          ]
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
         },
+        "mode": "each",
         "options": {
-          "timeout": 15000
+          "waitForSubWorkflow": false
         }
-      },
-      "credentials": {
-        "httpHeaderAuth": {
-          "id": "7RJK1QI2PSCAwlSg",
-          "name": "Evolution API"
-        }
-      },
-      "onError": "continueRegularOutput"
+      }
     },
     {
       "id": "28ba597d-2333-4752-91e1-9fabe5d8b084",

@@ -96,7 +96,7 @@
   ],
   "_nao_espera": [
     "api.openai.com",
-    "webhook/notificar"
+    "sub-workflow 02 - Sistema - Avisos"
   ],
   "_depois_sql": "SELECT origem, provedor, chamadas, falhas, entrada, saida, cache_leitura, cache_escrita FROM ia_uso ORDER BY provedor"
 }

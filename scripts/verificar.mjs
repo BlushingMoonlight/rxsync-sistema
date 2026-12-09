@@ -425,9 +425,12 @@ for (const f of fs.existsSync('n8n') ? fs.readdirSync('n8n').filter(x => x.endsW
     for (const [nome, alvo] of Object.entries(ALVO)) {
       const n = w.nodes.find(x => x.name === nome), v = n?.parameters?.workflowInputs?.value || {};
       const fixo = alvo === w.id ? v.ferramenta === nome : v.origem === 'ia_atendimento';
-      if (!n || !/toolWorkflow$/.test(n.type) || n.parameters?.workflowId?.value !== alvo || !fixo || !w.connections[nome]?.ai_tool?.[0]?.some(c => c.node === 'Agente IA')
-          || ['cliente_id', 'conversa_id', 'conta_id', 'telefone', 'telefone_paciente', 'whatsapp_alerta', 'instancia', 'teste'].some(k => /\$fromAI/.test(String(v[k] ?? ''))))
-        erro(`${f}: a ferramenta "${nome}" é um "Call n8n Workflow Tool" do Agente IA para ${alvo === w.id ? 'a "Ferramenta da IA" deste workflow' : 'o 12'}, com a clínica e a conversa do 10, nunca da IA (DEC-296)`);
+      // Desde a DEC-321, a ferramenta é um "Executar workflow" comum na volta do 08 (scripts/ia_agente_claude.mjs): sai do
+      // "Qual ferramenta a IA pediu?", e o que a IA pediu chega em $json.entrada, nunca nos campos da clínica e da conversa.
+      const daVolta = Object.values(w.connections['Qual ferramenta a IA pediu?']?.main || []).flat().filter(Boolean).some(c => c.node === nome);
+      if (!n || !/\.executeWorkflow$/.test(n.type) || n.parameters?.workflowId?.value !== alvo || !fixo || !daVolta
+          || ['cliente_id', 'conversa_id', 'conta_id', 'telefone', 'telefone_paciente', 'whatsapp_alerta', 'instancia', 'teste'].some(k => /\$fromAI|\.entrada\b/.test(String(v[k] ?? ''))))
+        erro(`${f}: a ferramenta "${nome}" é um "Executar workflow" da volta do 08 ("Qual ferramenta a IA pediu?") para ${alvo === w.id ? 'a "Ferramenta da IA" deste workflow' : 'o 12'}, com a clínica e a conversa do 10, nunca da IA (DEC-296, DEC-321)`);
     }
   }
   if (/^26 - /.test(w.name)) {

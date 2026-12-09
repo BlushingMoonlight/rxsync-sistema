@@ -25,7 +25,7 @@
     "\"reserva\":true"
   ],
   "_nao_espera": [
-    "webhook/notificar"
+    "sub-workflow 02 - Sistema - Avisos"
   ],
   "_depois_sql": "SELECT rx_ia_reserva_ligada() AS reserva"
 }

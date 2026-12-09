@@ -9688,13 +9688,17 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
 - **Situação:** vigente, desligada até as chaves. O código: o `sql/168`, os workflows 06, 08, 09, 10 e 13, os scripts
   `ia_agente_claude.mjs`, `ia_credencial.mjs` e `ia_comparar.mjs`, a publicação (a credencial "a criar") e o simulador
   (a volta das ferramentas); os testes: os cenários `08_*`, `09_*`, `10_ia_*`, `13_ia_*` e o
-  `08_ia_claude_sql168_teste.sql`. A ordem do Merge: o #423 (DEC-319) antes; a pilha que traz os Termos v13 (#404 a
-  #413, a v13 no `sql/149`) e este PR **em seguida, fora das 8h às 20h** (Brasília, quando o 25 não manda aviso), porque
-  o 25 com a v13 e sem a espera do dia seguinte mandaria o aviso da v13 sem a Anthropic (e o `sql/168` pararia com
-  erro); no `rxsync`, a pilha do site e o par da Política v34 juntos, logo depois. Quem entrar depois deste e mexer no
-  10 ou no 13 a partir do nó de agente (o #402, da DEC-296, e o #403) roda de novo o
-  `node scripts/ia_agente_claude.mjs`; o #402 passa também os "Notificar" do 08 e do 09; o #408 (DEC-309) lê o consumo
-  da OpenAI do 06 na `resposta` que o 08 devolve (o mesmo `usage` da OpenAI).
+  `08_ia_claude_sql168_teste.sql`. A ordem do Merge: a pilha linear (o #403, o #401, o #402, o #400, o #408, o #406, o
+  #407 e o #404 a #413, com a v13 no `sql/149`) e este PR **em seguida, fora das 8h às 20h** (Brasília, quando o 25 não
+  manda aviso), porque o 25 com a v13 e sem a espera do dia seguinte mandaria o aviso da v13 sem a Anthropic (e o
+  `sql/168` pararia com erro); no `rxsync`, a pilha do site e o par da Política v34 juntos, logo depois. O 10 e o 13
+  saem da versão que já tem o #402 (DEC-296: as ferramentas do 10 chamam o próprio 10 e o 12 por dentro do n8n) e o
+  #403, trocados pelo `node scripts/ia_agente_claude.mjs` (as ferramentas viram "Executar workflow" da volta do 08, com
+  a clínica e a conversa do 10, nunca da IA); quem mexer depois no 10 ou no 13 a partir do nó de agente roda o script de
+  novo. Os "Notificar" do 08 e do 09 chamam o 02 por dentro do n8n, como os outros (DEC-296), e o 08 e o 09 entram na
+  lista de quem pode chamar o 02. O 06 manda à `rx_central_ia_passo` o `usage` que o 08 devolve na `resposta`, no
+  formato da OpenAI (com o `prompt_tokens_details.cached_tokens` e o `.cache_write_tokens`, também quando responde o
+  Claude), e o `sql/156` (DEC-309) soma o cache como antes.
 - **Código antigo:** —
 - **Origem:** decisão do Jean de 09/12/2026, trazida pelo orquestrador.
 - **Mapa:** [`atendimento.md`](mapa/atendimento.md), [`central.md`](mapa/central.md), [`sistema.md`](mapa/sistema.md),

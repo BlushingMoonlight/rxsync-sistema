@@ -87,7 +87,7 @@
   },
   "_espera": [
     "POST https://api.anthropic.com/v1/messages",
-    "webhook/notificar",
+    "sub-workflow 02 - Sistema - Avisos",
     "IA das clínicas na reserva",
     "POST https://api.openai.com/v1/chat/completions",
     "Resposta inventada da OpenAI.",

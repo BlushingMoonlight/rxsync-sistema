@@ -12,7 +12,7 @@
   ],
   "_nao_espera": [
     "api.anthropic.com",
-    "webhook/notificar"
+    "sub-workflow 02 - Sistema - Avisos"
   ],
   "_depois_sql": "SELECT rx_ia_reserva_ligada() AS reserva"
 }
