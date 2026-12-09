@@ -8352,8 +8352,9 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
     diz no lugar dela), e se apresenta uma vez só, no começo da primeira resposta da conversa. É regra do prompt
     ("Sequência lógica", em "COMO VOCÊ ESCREVE") e, no que dá para conferir sem a IA, do "Preparar a resposta": a
     apresentação que a IA pôs no meio ou no fim sobe para o primeiro balão, a segunda sai e, depois da primeira resposta,
-    sai de qualquer lugar (menos a que responde se ela é pessoa ou robô); a pergunta que fecha um balão, com resposta num
-    balão depois dela, vai para o fim. Se respondeu a tudo e na ordem, o código não sabe julgar: fica no prompt e no
+    sai de qualquer lugar (menos a que responde se ela é pessoa ou robô, quem fala ou o nome dela); a pergunta que fecha
+    um balão, com resposta num balão depois dela, vai para o fim, numa linha só dela (não a que o balão seguinte completa,
+    como "Se sim, ..." ou um link, nem a do meio do balão: o código olha só a forma). Se respondeu a tudo e na ordem, o código não sabe julgar: fica no prompt e no
     ensaio da Rúbia (seção 8 da `docs/front/rubia-naturalidade.md`), que roda com a chave da OpenAI do 10, numa clínica
     de teste. Os cenários `10_rubia_sequencia_*` e `10_rubia_prompt_sequencia_logica` provam a parte do código e do
     prompt.

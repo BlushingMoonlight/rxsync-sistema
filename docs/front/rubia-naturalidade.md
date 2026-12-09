@@ -132,10 +132,12 @@ Desde a DEC-307, também:
   urgente;
 - **a sequência lógica** (09/12/2026): a apresentação sai uma vez só, no primeiro balão da primeira resposta da conversa
   (a que a IA pôs no meio ou no fim sobe para o primeiro balão, sozinha ou com o cumprimento que abria a resposta; a
-  segunda sai; depois da primeira resposta, sai de qualquer lugar, menos a que responde se ela é pessoa ou robô); e a
-  pergunta que fecha um balão, com uma resposta num balão depois dela, vai para o fim do último balão. A pergunta no
-  meio do próprio balão não muda ("Quer saber o valor? A consulta é R$ 200." é um bloco só). Responder a tudo, na ordem
-  e sem pular, o código não tem como saber: fica no prompt e no ensaio (seção 8).
+  segunda sai; com 3 balões, ela entra na frente do primeiro, para não passar de 3; depois da primeira resposta, sai
+  de qualquer lugar, menos a que responde se ela é pessoa ou robô, quem fala, ou o nome dela); e a pergunta que fecha um
+  balão, com uma resposta num balão depois dela, vai para o fim do último balão, numa linha só dela. Não mudam a
+  pergunta no meio do próprio balão ("Quer saber o valor? A consulta é R$ 200." é um bloco só) nem a que o balão
+  seguinte completa ("Você já é paciente?" e "Se sim, ...", "Caso", "Então", "Aí", ou um link). O código só olha a
+  forma, não o sentido: responder a tudo, na ordem e sem pular, fica no prompt e no ensaio (seção 8).
 
 Os cenários `10_naturalidade_*` (em `scripts/cenarios/`, só dados inventados) provam: o arquivo recebido sem
 incapacidade, o arquivo no primeiro contato indo para a IA, a apresentação na primeira resposta, a segunda resposta sem

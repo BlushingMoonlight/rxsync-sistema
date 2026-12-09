@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 10, Preparar a resposta (DEC-307, a sequência lógica, pedido do Jean de 09/12/2026): a pessoa pergunta duas coisas, e a IA responde à primeira, pergunta no meio e responde à segunda depois. Esperado: as duas respostas na ordem e a pergunta por último. Dados inventados.",
+  "_sobre": "Workflow 10, Preparar a resposta (DEC-307, a sequência lógica, pedido do Jean de 09/12/2026): a pessoa pergunta duas coisas, e a IA responde à primeira, pergunta no meio e responde à segunda depois. Esperado: as duas respostas na ordem e a pergunta por último, numa linha só dela. Dados inventados.",
   "inicio": "Preparar a resposta",
   "itens": [
     {
@@ -99,7 +99,7 @@
   "ate": "Preparar a resposta",
   "_espera": [
     "\"texto\":\"Tem sim, na quinta às 10h.\",\"balao\":1,\"de\":2",
-    "\"texto\":\"A consulta particular é R$ 200. Quer que eu marque?\",\"balao\":2,\"de\":2"
+    "\"texto\":\"A consulta particular é R$ 200.\\nQuer que eu marque?\",\"balao\":2,\"de\":2"
   ],
   "_nao_espera": [
     "Pedir outra resposta"

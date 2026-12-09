@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 10, Preparar a resposta (DEC-307, a sequência lógica, pedido do Jean de 09/12/2026): a pergunta no meio do próprio balão (\"Quer saber o valor? ...\") é uma frase só com a resposta e não muda; a pergunta que fecha a resposta também não. Dados inventados.",
+  "_sobre": "Workflow 10, Preparar a resposta (DEC-307, a sequência lógica, pedido do Jean de 09/12/2026): a pergunta no meio do próprio balão (\"Quer saber o valor? A consulta particular é R$ 200.\") é um bloco só com a resposta e não muda. Dados inventados.",
   "inicio": "Preparar a resposta",
   "itens": [
     {
@@ -91,7 +91,7 @@
     ],
     "Agente IA": [
       {
-        "output": "Tem sim, na quinta às 10h.\n\nSe preferir, a sexta também tem horário? Tenho às 9h. Quer que eu marque a quinta?",
+        "output": "Tem sim, na quinta às 10h.\n\nQuer saber o valor? A consulta particular é R$ 200.",
         "intermediateSteps": []
       }
     ]
@@ -99,7 +99,7 @@
   "ate": "Preparar a resposta",
   "_espera": [
     "\"texto\":\"Tem sim, na quinta às 10h.\",\"balao\":1,\"de\":2",
-    "\"texto\":\"Se preferir, a sexta também tem horário? Tenho às 9h. Quer que eu marque a quinta?\",\"balao\":2,\"de\":2"
+    "\"texto\":\"Quer saber o valor? A consulta particular é R$ 200.\",\"balao\":2,\"de\":2"
   ],
   "_nao_espera": [
     "Pedir outra resposta"
