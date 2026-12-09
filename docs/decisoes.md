@@ -338,6 +338,7 @@ correspondente.
 | [DEC-315](#dec-315) | O go-live que não acontece com o WhatsApp conectado deixa de ser calado: o painel só diz "A assistente está no ar" depois do go-live, diz "A assistente ainda não está no ar" e o que falta, e o 23 avisa em Alertas (`sql/162`) | vigente | — |
 | [DEC-316](#dec-316) | A mensagem de paciente que cai numa regra que cala (o `ativo` NAO, a caixa sem clínica no ar, a caixa do teste no lugar da do WhatsApp, a conversa atribuída) vira aviso em Alertas, um por clínica e por motivo por dia, e o 10 tem o teste de ponta a ponta sem celular (`sql/163`) | vigente | — |
 | [DEC-318](#dec-318) | Reservio (a contagem "diferente" da CLI-904 em 09/12/2026): o horário do Reservio que não casa pelo código procura primeiro a reserva que a RXSync já conhece (o mesmo código do horário, ou o mesmo início e profissional), lida pelo código, antes do filtro por horário, que o Reservio ignora; a contagem diz as horas dos horários sem reserva achada | vigente | — |
+| [DEC-320](#dec-320) | Reservio, os riscos menores da cancelada que a equipe excluiu (DEC-313): a hora do cancelamento nunca vazia (a da exclusão, e a reserva marcada de novo pelo paciente entra); a reserva remarcada lá fica guardada com o horário novo; a limpeza pelo 03, todo dia, de todas as clínicas (a guardada pelo código, 400 dias); a tarefa sem a consulta com o nome do paciente (`sql/167`) | vigente | — |
 | [DEC-099](#dec-099) | Link de pagamento para a consulta marcada pela equipe, só quando ela pede | vigente | — |
 
 ## Códigos antigos
@@ -8576,6 +8577,8 @@ pergunta repetida; a retomada sai do 10**
   independente deste conserto, antes do Merge, e a do orquestrador (N1), também em 08/12.
 - **Mapa:** [`atendimento.md`](mapa/atendimento.md) (seções 11 e 12), [`banco.md`](mapa/banco.md),
   [`funcionalidades.md`](mapa/funcionalidades.md); o registro em [`incidentes/`](incidentes/LEIA-ME.md).
+- **Completada por:** [DEC-320](#dec-320) (os riscos menores da cancelada que a equipe excluiu: a hora do cancelamento
+  vazia, a reserva remarcada lá, a limpeza e o nome na tarefa).
 
 ### DEC-314
 **O número do Jean e o da Maria nunca viram o WhatsApp de uma clínica**
@@ -8758,3 +8761,67 @@ pergunta repetida; a retomada sai do 10**
 - **Código antigo:** —
 - **Origem:** a contagem da CLI-904 de 09/12/2026, rodada pelo Jean às 11h17, trazida pelo orquestrador.
 - **Mapa:** [`atendimento.md`](mapa/atendimento.md).
+
+### DEC-320
+**Reservio: os riscos menores da consulta cancelada que a equipe excluiu**
+- **Data:** 09/12/2026.
+- **Contexto:** o #417 (DEC-313, N1) fez a reserva da consulta cancelada que a equipe exclui ficar guardada
+  (`integracao_reservas_excluidas`), para a leitura não a trazer de volta como consulta nova confirmada. A revisão do
+  orquestrador de 08/12 e a de 09/12 deixaram quatro riscos menores para um PR logo depois do Merge (nenhum fazia uma
+  consulta cancelada voltar no dia):
+  1. **a hora do cancelamento vazia.** A consulta de uma linha antiga (sem `alterado_em`) excluída era guardada sem a hora
+     do cancelamento, e o 12 a lia como "cancelada no infinito": a reserva que o paciente marca de novo no Reservio, no
+     mesmo horário e com o mesmo telefone, depois da exclusão, ficava presa como se fosse a antiga. A consulta nova não
+     entrava, e a equipe recebia a tarefa "Cancele no Reservio" de uma reserva de verdade;
+  2. **a remarcação para mais à frente.** A guardada pelo código saía 2 dias depois do horário antigo. Se a equipe, em
+     vez de cancelar, remarcou a reserva no Reservio para mais à frente, a leitura seguinte trazia a reserva de volta
+     como consulta nova confirmada, com lembrete (o cancelamento do paciente revivia, dias depois);
+  3. **a limpeza dependia do 12.** Só o 12 apagava o que a integração guarda (a guardada 2 dias depois do horário, a tarefa
+     resolvida há mais de 30 dias), e só nas clínicas que ele lê (a integração ativa, a clínica no ar, o token aceito): na
+     clínica pausada, ou com o 12 parado, a chave do telefone ficava guardada para sempre;
+  4. **a tarefa sem o nome.** A tarefa que fica sem a consulta (a excluída) perdia o nome do paciente, que vinha da
+     consulta: o WhatsApp de alertas dizia "Cancele no Reservio: consulta, ter., 05/01, 09:00", e o painel, sem nome. A
+     equipe não sabia qual reserva cancelar.
+- **Decisão:**
+  - **a hora do cancelamento nunca vazia:** sem `alterado_em`, a guardada leva a hora da exclusão (que é sempre depois do
+    cancelamento); as linhas vazias de hoje recebem a própria `excluida_em`, e a coluna passa a não aceitar vazio
+    (`sql/167`). A reserva criada depois da exclusão é uma consulta nova e entra. Fica como antes (o risco aceito da
+    DEC-313) a reserva criada entre o cancelamento de verdade, sem hora, e a exclusão: vira a tarefa para a equipe
+    conferir;
+  - **a reserva remarcada lá fica guardada com o horário novo:** quando a leitura vê a reserva guardada ainda ativa no
+    Reservio, o 12 grava o horário de lá na guardada e na tarefa "Cancele no Reservio" (a equipe a acha no horário
+    novo). E a guardada pelo código (só códigos e horários) sai 2 dias depois do horário **e** 400 dias depois da
+    exclusão: a reserva remarcada para além dos 60 dias da leitura pela data só aparece mais tarde, e o 12 ainda precisa
+    reconhecê-la. A guardada que ganha o código perde a chave do telefone (o 12 a tira quando liga; as de hoje, no
+    `sql/167`). O WhatsApp de alertas não sai de novo com o horário novo: a tarefa já avisada mostra o horário novo no
+    painel (Hoje, "Precisa de você");
+  - **a limpeza é do 03, todo dia, de todas as clínicas:** a `rx_integracao_limpar` (chamada pela `rx_limpeza_prazos`)
+    apaga a guardada sem código 2 dias depois do horário, a com código pela regra acima, a tarefa resolvida há mais de
+    30 dias e o nome da tarefa resolvida há mais de 1 dia; a tarefa "Cancele no Reservio" sem a consulta, ainda aberta,
+    com o horário passado há mais de 30 dias, sai como resolvida pelo sistema (a reserva ficou no passado e nenhuma
+    leitura a vê mais; sem isso, o nome ficaria enquanto a integração existisse). O 12 só tira a guardada quando a reserva volta cancelada do
+    Reservio (a de agora) e continua apagando as tarefas resolvidas da clínica que lê;
+  - **a tarefa sem a consulta guarda o nome do paciente** (`integracao_pendencias.nome_paciente`): o gatilho põe o nome da
+    consulta excluída na tarefa aberta e na nova; na guardada sem código que o 12 acha depois, o nome que o Reservio tem.
+    O aviso do 12 e o painel (Hoje, "Precisa de você") usam o nome da consulta ou, sem ela, o da tarefa. O nome sai 1 dia
+    depois de a tarefa ser resolvida.
+- **Por quê:** a regra da DEC-313 (a cancelada na RXSync nunca volta) precisa valer também quando a equipe remarca lá em
+  vez de cancelar, sem prender a consulta nova de verdade; o que a integração guarda tem prazo, e o prazo não pode
+  depender de a clínica estar no ar; e a tarefa só serve se a equipe souber qual reserva cancelar.
+- **Descartado:** manter a guardada pelo código para sempre (ela não sai nunca se a reserva ficar no passado); guardar o
+  nome na `integracao_reservas_excluidas` (o nome só serve à tarefa, e a guardada sem código vira tarefa com o nome que o
+  Reservio tem); tirar a hora do cancelamento de todas as canceladas antigas (`alterado_em` é a hora da última mudança e
+  não dá para inventar a do cancelamento: o risco aceito da DEC-313 para a cancelada não excluída continua).
+- **Questões abertas:** nenhuma.
+- **Situação:** vigente. O código: o `sql/167` (o gatilho `rx_agenda_excluida_guardar`, a `rx_integracao_pendencias`, a
+  `rx_integracao_limpar` e a `rx_limpeza_prazos`) e o workflow 12 ("Integrações ativas" e o código compartilhado: a
+  leitura guarda o horário novo da guardada, a gravação o grava e a tarefa nova leva o nome); os testes: os cenários
+  `12_rsv_r1_excluida_sem_hora_nova_entra`, `12_rsv_r2_excluida_remarcada_fica` e `12_rsv_r4_excluida_tarefa_com_nome`,
+  que falhavam no código de antes (o registro do incidente mostra a saída), o `12_rsv_n1_excluida_sem_codigo_nao_volta`
+  (agora com o nome e sem a chave do telefone depois de ligar) e o `12_reservio_excluidas_sql167_teste.sql`; o
+  `03_prazos_sem_demo` conta a chave nova da `rx_limpeza_prazos`. A revisão independente (Opus) pediu a chave do
+  telefone fora da guardada que ganha o código e o prazo da tarefa aberta sem a consulta; os dois entraram.
+- **Código antigo:** —
+- **Origem:** os riscos menores das revisões do orquestrador de 08/12 e 09/12/2026 ao #417, trazidos em 09/12.
+- **Mapa:** [`atendimento.md`](mapa/atendimento.md) (seção 12), [`banco.md`](mapa/banco.md),
+  [`funcionalidades.md`](mapa/funcionalidades.md); o registro em [`incidentes/`](incidentes/LEIA-ME.md).

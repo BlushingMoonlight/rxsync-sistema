@@ -1,5 +1,5 @@
 {
- "_sobre": "DEC-313 (N1): a consulta cancelada sem a reserva ligada (de antes de conectar) é excluída pela equipe, e a reserva dela segue ativa no Reservio. A leitura acha a reserva pelo início e telefone guardados: não volta como consulta nova, fica guardada pelo código e abre a tarefa \"Cancele no Reservio\" (antes: psql -f scripts/cenarios/12_reservio_dados.sql -c \"UPDATE agendamentos SET status = 'cancelado', alterado_por = 'ia', externo_aviso = NULL, externo_id = NULL, externo_plataforma = NULL, externo_evento_id = NULL, criado_em = now() - interval '5 days', alterado_em = '@DIA-1@T12:00:00Z' WHERE id = 9901\" -c \"DELETE FROM agendamentos WHERE id = 9901\")",
+ "_sobre": "DEC-313 (N1): a consulta cancelada sem a reserva ligada (de antes de conectar) é excluída pela equipe, e a reserva dela segue ativa no Reservio. A leitura acha a reserva pelo início e telefone guardados: não volta como consulta nova, fica guardada pelo código e abre a tarefa \"Cancele no Reservio\", com o nome que o Reservio tem (DEC-320) (antes: psql -f scripts/cenarios/12_reservio_dados.sql -c \"UPDATE agendamentos SET status = 'cancelado', alterado_por = 'ia', externo_aviso = NULL, externo_id = NULL, externo_plataforma = NULL, externo_evento_id = NULL, criado_em = now() - interval '5 days', alterado_em = '@DIA-1@T12:00:00Z' WHERE id = 9901\" -c \"DELETE FROM agendamentos WHERE id = 9901\")",
  "inicio": "A cada 2 minutos",
  "itens": [
   {}
@@ -118,11 +118,11 @@
    }
   }
  },
- "_depois_sql": "SELECT (SELECT json_agg(json_build_object('eid', externo_id, 'ini', inicio IS NOT NULL)) FROM integracao_reservas_excluidas WHERE cliente_id = 'rsv-cli') AS excl, (SELECT json_agg(json_build_object('tipo', tipo, 'ag', agendamento_id, 'eid', externo_id, 'resolvida', resolvido_em IS NOT NULL, 'quem', quem) ORDER BY id) FROM integracao_pendencias WHERE cliente_id = 'rsv-cli') AS pend, (SELECT json_agg(json_build_object('id', id, 'eid', externo_id, 'st', status) ORDER BY id) FROM agendamentos WHERE cliente_id = 'rsv-cli' AND COALESCE(servico, '') <> 'BLOQUEIO') AS consultas",
+ "_depois_sql": "SELECT (SELECT json_agg(json_build_object('eid', externo_id, 'ini', inicio IS NOT NULL, 'tel', tel_chave)) FROM integracao_reservas_excluidas WHERE cliente_id = 'rsv-cli') AS excl, (SELECT json_agg(json_build_object('tipo', tipo, 'ag', agendamento_id, 'eid', externo_id, 'resolvida', resolvido_em IS NOT NULL, 'quem', quem, 'nome', nome_paciente) ORDER BY id) FROM integracao_pendencias WHERE cliente_id = 'rsv-cli') AS pend, (SELECT json_agg(json_build_object('id', id, 'eid', externo_id, 'st', status) ORDER BY id) FROM agendamentos WHERE cliente_id = 'rsv-cli' AND COALESCE(servico, '') <> 'BLOQUEIO') AS consultas",
  "_espera": [
   "\"consultas\":null",
-  "\"tipo\":\"cancelar\",\"ag\":null,\"eid\":\"bk-old\",\"resolvida\":false,\"quem\":\"paciente\"",
-  "\"excl\":[{\"eid\":\"bk-old\""
+  "\"tipo\":\"cancelar\",\"ag\":null,\"eid\":\"bk-old\",\"resolvida\":false,\"quem\":\"paciente\",\"nome\":\"Paciente Teste\"",
+  "\"excl\":[{\"eid\":\"bk-old\",\"ini\":true,\"tel\":null}]"
  ],
  "_nao_espera": [
   "\"st\":\"confirmado\""
