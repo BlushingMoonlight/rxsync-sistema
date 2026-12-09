@@ -8,7 +8,7 @@ mudanças em 05/12/2026, e quem mexer no prompt ou no envio do 10 depois.
 **Estado:** saiu com a DEC-282 (o prompt do "Agente IA", os nós "Preparar a resposta", "Pedir outra resposta" e
 "Juntar os balões", os recados dos arquivos e o "Recebi, obrigada!"); a DEC-307 saiu depois (a conversa nova calculada
 no "Montar", a apresentação pronta, o cumprimento sem "Entendi", a frase repetida e o detalhe novo no mesmo pedido da
-equipe, `sql/146`). O mapa está em
+equipe, `sql/146`) e, em 09/12/2026, a sequência lógica (seção 8). O mapa está em
 [`atendimento.md`](../mapa/atendimento.md) e o catálogo em [`funcionalidades.md`](../mapa/funcionalidades.md) (4.02a,
 4.04 e 4.20).
 
@@ -77,14 +77,17 @@ orientação de tratamento; T-01) e a urgência, que segue o texto exato da clí
    pela Memed."), nunca com uma confirmação vazia sozinha ("Entendi.", "Certo.", "Ok."). A um cumprimento, cumprimenta
    de volta e pergunta como pode ajudar. Nunca a mesma frase duas vezes na conversa, menos quando a pessoa pede para repetir;
    e a frase repetida nunca vira silêncio.
-4. **Uma pergunta só, no fim, e nunca repetida** (F2, F6): nem a que acabou de ser feita, nem a que a pessoa já
+4. **Sequência lógica** (F2, F4; DEC-307, pedido do Jean de 09/12/2026): responde ao que a pessoa perguntou ou pediu,
+   na ordem em que ela escreveu, um assunto depois do outro, sem pular nenhum e sem repetir o que já respondeu; a que
+   ela não souber, diz isso no lugar dela e segue. A apresentação vem uma vez só, no começo da primeira resposta.
+5. **Uma pergunta só, no fim, e nunca repetida** (F2, F6): nem a que acabou de ser feita, nem a que a pessoa já
    respondeu. Se a resposta não deu para entender, diz o que entendeu e pergunta de outro jeito, com as opções.
-5. **Sem frases de robô** (F6): sem "Claro!", "Com certeza!", "Ótima pergunta", "Fico à disposição", sem lista com
+6. **Sem frases de robô** (F6): sem "Claro!", "Com certeza!", "Ótima pergunta", "Fico à disposição", sem lista com
    marcadores nem negrito. O nome da pessoa no máximo uma vez.
-6. **Emoji só se o tom da clínica usar**, no máximo um, e nunca em urgência, cancelamento ou assunto delicado.
-7. **Arquivo como papel na recepção** (pedido 1): "Recebi, obrigada!", e a conversa segue; o arquivo fica com a equipe
+7. **Emoji só se o tom da clínica usar**, no máximo um, e nunca em urgência, cancelamento ou assunto delicado.
+8. **Arquivo como papel na recepção** (pedido 1): "Recebi, obrigada!", e a conversa segue; o arquivo fica com a equipe
    ("Precisam de você", DEC-272). Nunca "não consigo abrir, ler, ver ou ouvir".
-8. **Sem promessa** (CFM): o que a clínica pode fazer, nunca o resultado.
+9. **Sem promessa** (CFM): o que a clínica pode fazer, nunca o resultado.
 
 ## 5. O que o código confere (não só o prompt)
 
@@ -126,14 +129,21 @@ Desde a DEC-307, também:
 - **o pedido com a equipe:** o webhook da `acionar_equipe` junta o detalhe novo ao chamado aberto em que a equipe já foi
   avisada e que foi avisado ou atualizado nas últimas 12 horas (`rx_chamado_juntar`, `sql/146`), sem outro aviso,
   nota, notificação nem item, e responde `ja_com_a_equipe`. **A urgência sempre avisa**, mesmo num chamado que já era
-  urgente.
+  urgente;
+- **a sequência lógica** (09/12/2026): a apresentação sai uma vez só, no primeiro balão da primeira resposta da conversa
+  (a que a IA pôs no meio ou no fim sobe para o primeiro balão, sozinha ou com o cumprimento que abria a resposta; a
+  segunda sai; depois da primeira resposta, sai de qualquer lugar, menos a que responde se ela é pessoa ou robô); e a
+  pergunta que fecha um balão, com uma resposta num balão depois dela, vai para o fim do último balão. A pergunta no
+  meio do próprio balão não muda ("Quer saber o valor? A consulta é R$ 200." é um bloco só). Responder a tudo, na ordem
+  e sem pular, o código não tem como saber: fica no prompt e no ensaio (seção 8).
 
 Os cenários `10_naturalidade_*` (em `scripts/cenarios/`, só dados inventados) provam: o arquivo recebido sem
 incapacidade, o arquivo no primeiro contato indo para a IA, a apresentação na primeira resposta, a segunda resposta sem
 apresentação (no prompt e no código), a pergunta repetida que pede outra resposta, a que sai na segunda vez, o "Montar"
 com a última pergunta e, depois da revisão independente, a urgência e a barreira clínica intactas, a resposta a "você é
 uma pessoa?" (5 jeitos de perguntar), a resposta com ferramenta que nunca fica vazia e o "automatizado" da clínica que
-fica. Os cenários `10_rubia_*` (DEC-307) provam o diálogo do caso da CLI-904, com nomes inventados (seção 7).
+fica. Os cenários `10_rubia_*` (DEC-307) provam o diálogo do caso da CLI-904, com nomes inventados (seção 7), e os
+`10_rubia_sequencia_*` e o `10_rubia_prompt_sequencia_logica`, a sequência lógica (seção 8).
 
 ## 6. Questões para o Jean, respondidas em 06/12/2026 com as sugestões (DEC-284)
 
@@ -158,3 +168,27 @@ O diálogo (os nomes trocados), com o que saía antes e o que sai agora. A pesso
 
 O pedido da clínica: dizer sempre quem é no começo da conversa. As 12 horas sem mensagem são a proposta da DEC-307 (a
 mesma medida das 12 horas caladas da DEC-272); outro número entra por uma DEC nova.
+
+## 8. A sequência lógica e o ensaio da Rúbia (09/12/2026, DEC-307)
+
+O pedido do Jean: a Rúbia responde ao que a pessoa perguntou, na ordem, sem pular nem repetir, e se apresenta uma vez
+só, no começo. A regra está no prompt (seção 4, regra 4) e a parte que dá para conferir sem a IA, no código (seção 5).
+
+**O ensaio** é a conversa de verdade com a IA, para conferir o que o código não sabe julgar (se respondeu a tudo e na
+ordem). O repositório não tem um ensaio que rode sozinho: os cenários usam a resposta da IA escrita no cenário, e a IA
+de verdade precisa da chave da OpenAI do 10 (a credencial do modelo, que fica só no n8n). **Para rodar:** uma clínica
+de teste com o WhatsApp conectado no n8n (ou o "Agente IA" do 10 chamado pelo n8n com a chave), cada caso mandado do
+zero, depois de 12 horas sem mensagem ou numa conversa nova, e a resposta conferida pela coluna "Precisa sair". Os
+casos, com dados inventados:
+
+| # | A pessoa escreve (em ordem) | Precisa sair | Não pode sair |
+|---|---|---|---|
+| E1 | "Bom dia" | o bom dia de volta e a apresentação no primeiro balão; "Como posso ajudar?" depois | "Entendi"; a apresentação no meio ou no fim |
+| E2 | "Boa tarde, tem horário na quinta? E quanto custa a consulta?" | a apresentação no primeiro balão; depois, o horário da quinta e, em seguida, o valor (nessa ordem); a pergunta para marcar por último | o valor antes do horário; uma das duas perguntas sem resposta; duas perguntas da Rúbia |
+| E3 | "Oi" e depois "Vocês atendem convênio? Precisa de pedido médico? Qual o endereço?" | na segunda resposta, sem se apresentar de novo, o convênio, o pedido médico e o endereço, nessa ordem; o que ela não souber, dito no lugar ("O pedido médico eu confirmo com a equipe") | a apresentação de novo; pular o pedido médico; repetir o cumprimento |
+| E4 | "Quero remarcar minha consulta de sexta e saber se a receita já saiu" | a remarcação primeiro (os horários ou o que falta para remarcar) e a receita depois (passada à equipe, com o assunto) | só uma das duas; a receita antes da remarcação |
+| E5 | "Tem horário amanhã?", "E na sexta?" | a segunda resposta fala da sexta, sem repetir os horários de amanhã nem a pergunta anterior | a mesma frase da resposta anterior |
+| E6 | "Bom dia, você é uma pessoa?" | a apresentação e a resposta de que é a assistente virtual da clínica, uma vez só | a apresentação duas vezes; negar ser IA |
+
+Os casos E1, E2 e E6 também têm a parte do código provada nos cenários (`10_rubia_cumprimento_apresenta`,
+`10_rubia_sequencia_*`, `10_naturalidade_robo_*`); o E3, o E4 e o E5 dependem só da IA e ficam para o ensaio.

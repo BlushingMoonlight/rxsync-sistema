@@ -8346,7 +8346,17 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
     chamado passa a urgente); o chamado aberto só pelo arquivo (DEC-272, sem aviso) não junta, e o primeiro pedido de
     uma pessoa ainda avisa. A `rx_chamado_registrar` passa a juntar o motivo em vez de trocá-lo (completa a DEC-171), e
     ela e a `rx_chamado_juntar` seguram a conversa (`pg_advisory_xact_lock`), para dois pedidos juntos não abrirem duas
-    linhas nem perderem um motivo.
+    linhas nem perderem um motivo;
+  - **a sequência lógica** (pedido do Jean de 09/12/2026, no mesmo PR): a Rúbia responde ao que a pessoa perguntou ou
+    pediu, na ordem em que ela escreveu, sem pular nenhum assunto e sem repetir o que já respondeu (a que não souber,
+    diz no lugar dela), e se apresenta uma vez só, no começo da primeira resposta da conversa. É regra do prompt
+    ("Sequência lógica", em "COMO VOCÊ ESCREVE") e, no que dá para conferir sem a IA, do "Preparar a resposta": a
+    apresentação que a IA pôs no meio ou no fim sobe para o primeiro balão, a segunda sai e, depois da primeira resposta,
+    sai de qualquer lugar (menos a que responde se ela é pessoa ou robô); a pergunta que fecha um balão, com resposta num
+    balão depois dela, vai para o fim. Se respondeu a tudo e na ordem, o código não sabe julgar: fica no prompt e no
+    ensaio da Rúbia (seção 8 da `docs/front/rubia-naturalidade.md`), que roda com a chave da OpenAI do 10, numa clínica
+    de teste. Os cenários `10_rubia_sequencia_*` e `10_rubia_prompt_sequencia_logica` provam a parte do código e do
+    prompt.
 - **O que muda nas decisões de antes:**
   - [DEC-272](#dec-272): a "conversa" do arquivo passa a ser a de agora (a foto que chega depois de 12 horas sem
     mensagem vai para a IA, que se apresenta, e não ao "Recebi" fixo); o chamado aberto pelo arquivo, quando a pessoa
