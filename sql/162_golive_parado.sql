@@ -43,7 +43,7 @@ BEGIN
     RETURN false;
   END IF;
   SELECT COALESCE(NULLIF(btrim(c.nome_exibicao), ''), c.cliente_id) INTO v_nome FROM cadastro c WHERE c.cliente_id = v_cli ORDER BY c.row_number LIMIT 1;
-  PERFORM rx_central_aviso_gravar('clientes', 'golive_parado', v_cli,
+  PERFORM rx_central_aviso_gravar('alertas', 'golive_parado', v_cli,
     'A clínica ' || COALESCE(v_nome, v_cli) || ' (' || v_cli || ') está com o WhatsApp conectado desde '
     || to_char(v_desde AT TIME ZONE 'America/Sao_Paulo', 'DD/MM HH24:MI') || ' e ainda não foi ao ar: '
     || CASE v_mot WHEN 'caixa_nao_encontrada' THEN 'o workflow 23 não acha a caixa do Chatwoot desta instância'
