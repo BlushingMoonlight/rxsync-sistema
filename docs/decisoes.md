@@ -9784,6 +9784,8 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
   - **a trava:** se a fila do Asaas não mostrar como feito o pedido que apagou a assinatura (e o da taxa, se havia), ou
     se houver um cancelamento agendado, nada muda e a Central ganha um aviso em Financeiro (apagar o id de uma cobrança
     ainda viva a deixaria solta no Asaas);
+  - **uma vez só:** a marca é o registro `teste_reativado` do `sql/170`; uma exclusão que a clínica confirme no futuro
+    nunca é desfeita por este arquivo;
   - feito por SQL e não pela Central porque o "Estender o teste" recusa a conta com a cobrança marcada e sem ela na foto
     do Asaas (a assinatura foi apagada), e a Central não anula uma exclusão confirmada.
 - **Por quê:** decisão do Jean (09/12/2026).

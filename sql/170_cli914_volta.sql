@@ -28,8 +28,9 @@ SET LOCAL statement_timeout = '60s';
 --   pedir para pagar pelo painel.
 -- Quem usa: este arquivo (uma vez) e o teste 25_cli914_volta_sql170_teste.sql; depois, os workflows 25, 30 e 31 e o
 --   painel (24) leem o cadastro como de qualquer conta em teste.
--- Pode rodar de novo: sim. Só age na CLI-914 que ainda está "Teste encerrado", em teste, com a exclusão confirmada e não
---   anulada; depois disso, nada muda. Se a clínica não existir (o banco de teste), nada muda.
+-- Pode rodar de novo: sim. Só age uma vez (o registro teste_reativado do sql/170 é a marca) e só na CLI-914 que ainda está
+--   "Teste encerrado", em teste, com a exclusão confirmada e não anulada; depois disso, nada muda, nem diante de uma
+--   exclusão nova. Se a clínica não existir (o banco de teste), nada muda.
 -- =====================================================================================================================
 
 DO $$
@@ -44,6 +45,11 @@ DECLARE
 BEGIN
   SELECT * INTO c FROM cadastro WHERE cliente_id = 'CLI-914' ORDER BY row_number LIMIT 1 FOR UPDATE;
   IF NOT FOUND THEN RETURN; END IF;   -- banco de teste: a clínica não existe
+  -- Uma vez só: depois de devolvida, uma exclusão nova (confirmada pela clínica no futuro) nunca é desfeita por este arquivo.
+  IF EXISTS (SELECT 1 FROM central_registro WHERE evento = 'teste_reativado' AND detalhe ->> 'cliente_id' = c.cliente_id
+             AND navegador = 'sql/170') THEN
+    RETURN;
+  END IF;
   SELECT * INTO e FROM conta_exclusoes WHERE cliente_id = c.cliente_id AND confirmado_em IS NOT NULL AND anulado_em IS NULL
    ORDER BY confirmado_em DESC LIMIT 1 FOR UPDATE;
   IF btrim(COALESCE(c.status, '')) <> 'Teste encerrado' OR lower(btrim(COALESCE(c.modalidade, ''))) <> 'teste' OR e.id IS NULL THEN
