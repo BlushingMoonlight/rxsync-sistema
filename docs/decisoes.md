@@ -9978,7 +9978,7 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
 **O resumo do teste grátis por e-mail tem frequência por clínica: diária (o padrão) ou semanal**
 - **Data:** 10/12/2026.
 - **Contexto:** a decisão do Jean de 10/12/2026, trazida pelo orquestrador. O resumo do teste (DEC-166) sai todo dia,
-  com os números de ontem; num teste mais longo, como o de 30 dias da CLI-914 (DEC-323, `sql/170`), seriam 30 e-mails.
+  com os números de ontem; num teste mais longo, como um de 30 dias, seriam 30 e-mails.
 - **Decisão:**
   - **o fluxo (sem visual):** quem escolhe é a equipe da RXSync, na Central, na página da clínica (a ficha em Clientes, aba
     Cadastro, grupo Configurações, "Frequência do resumo do teste"), uma lista fechada de duas opções: **diário** (o

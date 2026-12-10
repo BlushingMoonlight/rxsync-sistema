@@ -17,7 +17,7 @@ SET LOCAL statement_timeout = '60s';
 --      pelos 10 primeiros caracteres do data_golive (o cadastro grava "AAAA-MM-DD HH:MM"; antes, com a hora, os números do
 --      teste no aviso de 2 dias antes contavam só o dia de hoje). O workflow 25 decide quando o semanal sai (7 dias ou
 --      mais desde o começo do período), com os números e as datas da semana;
---   5) a CLI-914 fica no semanal (decisão do Jean de 10/12/2026: ela está num teste de 30 dias, sql/170).
+--   5) a CLI-914 fica no semanal (decisão do Jean de 10/12/2026: o teste dela é mais longo que o comum).
 -- Quem usa: o workflow 25 (Ler cadastros e Classificar, pela rx_teste_jornada) e a Central (workflow 04:
 --   rx_central_cliente → rx_central_campos e rx_central_validar; a ficha pela rx_central_ficha_completa).
 -- Funções copiadas (um SQL futuro que mexer nelas parte desta versão): rx_central_campos (sql/029), rx_central_validar
