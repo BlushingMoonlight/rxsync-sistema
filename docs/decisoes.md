@@ -9987,8 +9987,8 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
       lembrete vale se a clínica marcar "Mandar lembrete", e que dá para pôr o telefone na planilha (ou no título do
       evento) antes; (4) "Importar N" e a confirmação, que diz "menos as sem telefone (até alguém pôr o telefone)"; o fim
       diz quantas entraram sem telefone e onde completar. Os toques da importação não mudam (DEC-093, DEC-328);
-    - **depois, no dia a dia:** Hoje, em "Precisa de você", uma linha "N consultas sem telefone" ("Sem lembrete até
-      alguém completar o telefone"), só quando há alguma: as futuras, confirmadas, sem bloqueio e sem nenhum dígito no
+    - **depois, no dia a dia:** Hoje, em "Precisa de você", uma linha "N consultas sem telefone" ("Sem lembrete
+      enquanto estiver sem telefone"; 2.000 ou mais aparece assim), só quando há alguma: as que ainda não começaram, confirmadas, sem bloqueio e sem nenhum dígito no
       telefone. Tocar abre a Agenda em lista, no filtro "Sem telefone", que só aparece quando há alguma (como o "Para
       fazer no Reservio"), com a dica "Abra a consulta, toque em "Remarcar" e ponha o telefone". Toques de Hoje até o
       telefone salvo: 4 (a linha, a consulta, "Remarcar" e "Salvar"), mais digitar o telefone. Quando a última é
@@ -10005,8 +10005,9 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
     não mexe no lembrete. Vale para o .ics e para a planilha;
   - **o servidor:** a `rx_agenda_importar` (cópia do `sql/174`) aceita o telefone vazio de qualquer sistema (`reservio`,
     `outro` e `ics`), com as mesmas regras da DEC-328 (sem paciente ligado, lembrete desligado, "já existe" pelo código ou
-    pelo início e pelo nome); o workflow 24 ganha a lista `agenda_listar` com `sem_telefone` (as futuras confirmadas sem
-    telefone, sem bloqueio, até 2.000), que alimenta a linha de Hoje e o filtro;
+    pelo início e pelo nome, tenha a que existe telefone ou não, para a reimportação depois de a equipe pôr o telefone
+    não duplicar); o workflow 24 ganha a lista `agenda_listar` com `sem_telefone` (as confirmadas que ainda não
+    começaram, sem telefone, sem bloqueio, até 2.000), que alimenta a linha de Hoje e o filtro;
   - **Q-ICS-3:** fica como está (a prévia mostra até 5 nomes de exemplo e o desfazer vale 7 dias);
   - **o código (saiu):** o `sql/174` continua como estava; o `sql/175` (a `rx_agenda_importar` e o gatilho); o workflow
     24 (`agenda_listar` com `sem_telefone`); o painel (`painel/importar.js`: a coluna do telefone opcional, a linha sem
