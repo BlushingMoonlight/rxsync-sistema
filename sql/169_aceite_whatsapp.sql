@@ -73,8 +73,7 @@ DECLARE r record; v_total int; v_existem int;
 BEGIN
   DROP TABLE IF EXISTS t169_lista;
   CREATE TEMP TABLE t169_lista ON COMMIT DROP AS SELECT * FROM (VALUES
-      ('@CLINICA_1@', '@HORA_DO_OK_1@'),
-      ('@CLINICA_2@', '@HORA_DO_OK_2@')
+      ('CLI-904', '2026-12-10 14:22')
     ) AS x(cliente_id, hora);
   IF EXISTS (SELECT 1 FROM t169_lista WHERE cliente_id LIKE '%@%' OR hora LIKE '%@%') THEN
     RAISE EXCEPTION 'sql/169: troque os marcadores pelo código da clínica e pela hora do ok (Brasília) antes do Merge';
