@@ -25,7 +25,10 @@ for (const f of arquivos) {
   try { r = await pedir00({ arquivo: f, sql }); } catch (e) { console.log('::error::' + e.message); process.exit(1); }
   const j = r.j;
   anotarProva(j, 'Aplicar SQL');
-  if (!r.ok) { const txt = j.erro || ('HTTP ' + r.status + (j.message ? ' - ' + j.message : '')); console.log(`::error title=SQL ${f}::${String(txt).replace(/\n/g, ' ')}`); console.log(`❌ ${f}: ${txt}`); console.log('Nada deste arquivo ficou no banco. Corrija e publique de novo.'); process.exit(1); }
+  // O erro vem como texto; se vier como objeto (o 00 de antes do #430 mandava "[object Object]"), vira JSON, para o erro
+  // de verdade aparecer no registro da Action.
+  const comoTexto = v => typeof v === 'string' ? v : JSON.stringify(v);
+  if (!r.ok) { const txt = (j.erro ? comoTexto(j.erro) : '') || ('HTTP ' + r.status + (j.message ? ' - ' + comoTexto(j.message) : '')); console.log(`::error title=SQL ${f}::${String(txt).replace(/\n/g, ' ')}`); console.log(`❌ ${f}: ${txt}`); console.log('Nada deste arquivo ficou no banco. Corrija e publique de novo.'); process.exit(1); }
   if (j.resultado === 'aplicado') console.log(`::notice title=SQL::${f} aplicado`);
   else if (j.resultado === 'ja_aplicado_diferente') console.log(`⚠️ ${f} já tinha sido aplicado e foi alterado depois. Ele não roda de novo: para mudar o banco, crie um arquivo novo.`);
   else console.log(`• ${f} já estava aplicado`);
