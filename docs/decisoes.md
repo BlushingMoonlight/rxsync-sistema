@@ -9760,9 +9760,14 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
   - **o servidor** (`sql/172`): a `rx_lead_dominio` limpa o domínio (qualquer coisa que não seja um domínio vira nulo);
     o chat (45 e `rx_chat_pedido_gravar`) guarda a página com o `?ref=dominio`; a `rx_lead_origem` acrescenta
     "veio de google.com" na Central › Leads. Sem coluna nova: o domínio fica junto da página, com o mesmo prazo dela;
-  - **a Política v35** diz isso na lista do que o site guarda na aba, e a página de criar a conta aceita a v34 e a v35.
+  - **a Política v35** diz isso na lista do que o site guarda na aba (seção 9) e nas operações do pedido de demonstração,
+    do teste, da Maria e do chat (seção 3); a página de criar a conta aceita a v34 e a v35;
+  - **o que fica de fora:** o domínio só existe quando a primeira página da visita carrega o `consentimento.js` (quem
+    chega por um guia, sem JavaScript, fica sem); um IP ou o próprio site nunca entram. O evento do chat para a Maria
+    leva o domínio dentro da página (`origem.pagina`); passá-lo ao campo `origem.referrer` fica para outro PR.
 - **Descartado:** guardar o endereço completo de referência (pode trazer a busca da pessoa ou um identificador);
   uma coluna nova só para o domínio (o PR menor guarda junto da página).
 - **Código antigo:** —
 - **Origem:** resposta do Jean de 10/12/2026, trazida pelo orquestrador.
-- **Mapa:** [`site.md`](mapa/site.md), [`banco.md`](mapa/banco.md).
+- **Mapa:** [`site.md`](mapa/site.md), [`banco.md`](mapa/banco.md), [`funcionalidades.md`](mapa/funcionalidades.md);
+  [`lgpd/controladora.md`](lgpd/controladora.md) (C2, C4 e C5).

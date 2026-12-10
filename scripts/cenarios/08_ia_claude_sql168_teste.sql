@@ -95,7 +95,7 @@ SELECT pg_temp.ok((SELECT count(*) = 0 FROM information_schema.columns WHERE tab
                      AND column_name NOT IN ('origem', 'provedor', 'modelo')), 'a ia_uso guarda só números (e a origem, o provedor e o modelo)');
 
 -- 5) A Política v34.
-SELECT pg_temp.ok((rx_politica_vigente()->'aceitas') ? '2026-12-v34', 'a Política v34 aceita (a vigente é a v35 desde o sql/172), como a v34, com a v33 aceita');
+SELECT pg_temp.ok((rx_politica_vigente()->'aceitas') ? '2026-12-v34', 'a Política v34 aceita (a vigente é a v35 desde o sql/172)');
 
 -- 6) Os Termos v14 com a Anthropic; a v13 sem.
 SELECT pg_temp.ok((SELECT publicada_em = DATE '2026-12-10' AND jsonb_array_length(mudancas) = 1

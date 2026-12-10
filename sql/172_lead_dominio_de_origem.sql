@@ -18,10 +18,10 @@ SET LOCAL statement_timeout = '60s';
 
 -- ============================================================ 1) o domínio limpo
 CREATE OR REPLACE FUNCTION rx_lead_dominio(p text) RETURNS text LANGUAGE sql IMMUTABLE AS $$
-  SELECT CASE WHEN d ~ '^[a-z0-9-]+(\.[a-z0-9-]+)+$' AND length(d) <= 80 THEN d END
+  SELECT CASE WHEN d ~ '^([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+[a-z]([a-z0-9-]*[a-z0-9])?$' AND length(d) <= 80 THEN d END
   FROM (SELECT regexp_replace(lower(btrim(COALESCE(p, ''))), '^www\.', '') AS d) x
 $$;
-COMMENT ON FUNCTION rx_lead_dominio(text) IS 'O domínio de onde a pessoa veio, limpo (sql/172, DEC-325): minúsculas, sem www., só letras, números, ponto e hífen, até 80; qualquer outra coisa vira nulo.';
+COMMENT ON FUNCTION rx_lead_dominio(text) IS 'O domínio de onde a pessoa veio, limpo (sql/172, DEC-325): minúsculas, sem www., só letras, números, ponto e hífen (nunca na ponta de uma parte), a última parte começando por letra (um IP não passa), até 80; qualquer outra coisa vira nulo.';
 
 COMMENT ON COLUMN chat_pedidos.pagina IS 'O caminho da página, sem a parte depois do "?" (o ?t= e o identificador do clique nunca entram); desde o sql/172, com "?ref=dominio" quando a pessoa veio de outro site (só o domínio).';
 

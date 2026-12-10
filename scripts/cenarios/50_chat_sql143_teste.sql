@@ -81,7 +81,8 @@ SELECT pg_temp.ok(NOT (rx_chat_estado()->>'maria')::boolean, 'um pedido sem entr
 DELETE FROM chat_pedidos WHERE telefone IN ('48900017201', '48900017202');
 SELECT pg_temp.ok((pg_temp.g('48900017201', jsonb_build_object('referencia', 'www.Google.com'))->>'ok')::boolean, 'sql/172: o pedido com a referência entra');
 SELECT pg_temp.ok((SELECT pagina FROM chat_pedidos WHERE telefone = '48900017201') = '/contratar.html?ref=google.com', 'sql/172: a página do chat leva só o domínio');
-SELECT pg_temp.ok((pg_temp.g('48900017202', jsonb_build_object('referencia', 'https://google.com/busca?q=x'))->>'ok')::boolean
-  AND (SELECT pagina FROM chat_pedidos WHERE telefone = '48900017202') = '/contratar.html', 'sql/172: o endereço completo não entra');
+SELECT pg_temp.ok((pg_temp.g('48900017202', jsonb_build_object('referencia', 'https://google.com/busca?q=x'))->>'ok')::boolean, 'sql/172: o pedido com o endereço completo entra');
+SELECT pg_temp.ok((SELECT pagina FROM chat_pedidos WHERE telefone = '48900017202') = '/contratar.html', 'sql/172: o endereço completo não entra');
+SELECT pg_temp.ok(rx_lead_dominio('192.168.0.1') IS NULL AND rx_lead_dominio('-a.com') IS NULL AND rx_lead_dominio('xn--80ak6aa92e.com') = 'xn--80ak6aa92e.com', 'sql/172: IP e hífen na ponta não passam; domínio internacional (punycode) passa');
 
 ROLLBACK;
