@@ -9885,7 +9885,7 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
     baixa um .zip com o .ics dentro, do Outlook e do Calendário do Mac, no menu Arquivo, Exportar; que o Calendário do
     iPhone não exporta; e que a RXSync não se conecta à conta). O .zip escolhido por engano recebe "Abra o .zip (no
     iPad, toque nele no app Arquivos) e escolha o arquivo .ics de dentro"; enquanto o arquivo é lido, "Lendo o
-    arquivo…". (2) Colunas: o .ics pula este passo, porque as
+    arquivo…" (a leitura ou a prévia de um arquivo antigo, terminada depois, não sobrescreve a do novo). (2) Colunas: o .ics pula este passo, porque as
     informações já são conhecidas; só com a agenda por médico ligada, a clínica escolhe o médico (e o tipo) de todas as
     consultas do arquivo, porque o conflito de horário depende dele. (3) Prévia: as contagens de sempre, até 5 nomes de exemplo
     (a clínica vê se o calendário certo foi escolhido), quantas entram sem telefone, com o aviso de que não recebem
@@ -9900,18 +9900,22 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
     fica fora e a passada entra como histórico, como na DEC-093);
   - **o telefone:** procurado só no texto do evento, pelo padrão de telefone brasileiro com DDD, e só os dígitos vão ao
     servidor. Do **título**, qualquer telefone; da **descrição e do local**, só o **celular** (11 dígitos com o DDD, o
-    terceiro é 9), porque o fixo ali costuma ser o da clínica; o texto depois de "meet.google.com", "teams.microsoft",
-    "zoom.us", "PIN" ou "(BR)" é ignorado (o número da sala da videochamada). O **número que aparece em eventos com
-    nomes diferentes é descartado** (é da clínica ou de outra pessoa, não do paciente): essas consultas entram sem
-    telefone, e a prévia diz quantos números foram descartados. A **descrição e o local nunca saem do aparelho** (nada
+    terceiro é 9), porque o fixo ali costuma ser o da clínica; o texto depois do link da videochamada
+    ("meet.google.com", "teams.microsoft", "zoom.us") é ignorado, e também o número logo depois de "(BR)" ou de "PIN"
+    (a sala); "PIN" em texto comum ("PIN do estacionamento") não corta nada. O **número achado na descrição ou no local
+    que aparece em eventos com nomes diferentes é descartado** (é da clínica ou da recepção, não do paciente): essas
+    consultas entram sem telefone, e a prévia diz quantos números foram descartados. O **telefone do título fica
+    sempre**, mesmo repetido em nomes diferentes ("Ana" e "Ana Souza retorno", a família no mesmo celular): o servidor
+    já separa as pessoas pelo nome e pelo telefone (`rx_paciente_achar_criar`). A origem do telefone fica no aparelho. A **descrição e o local nunca saem do aparelho** (nada
     clínico, DEC-093): só servem para achar o telefone. Sem telefone, a consulta **entra sem telefone e sem lembrete**:
     o lembrete fica desligado nela mesmo que a clínica marque "Mandar lembrete", e a prévia, o fim da importação e a
     lista das importações dizem quantas;
   - **a consulta sem telefone (`sql/174`):** nenhum paciente é achado nem criado (o paciente é achado pelo telefone e
     pelo nome, `rx_paciente_achar_criar`; um nome igual pode ser outra pessoa). A consulta fica sem paciente até a equipe
     pôr o telefone nela (editar a consulta já liga o paciente). A consulta sem telefone pode ser editada e remarcada
-    sem telefone (o workflow 24 aceita o telefone vazio só quando ela já está sem telefone; tirar o telefone de uma
-    consulta que tem continua recusado). Na ficha, a consulta sem telefone diz "Sem telefone: não recebe lembrete", e a
+    sem telefone (o workflow 24 aceita o telefone sem dígito, vazio ou "-", só quando ela já está sem telefone, e grava
+    vazio; tirar o telefone de uma consulta que tem continua recusado, e a folha diz "Esta consulta tem telefone: ele
+    não pode ficar vazio."). Na ficha, a consulta sem telefone diz "Sem telefone: não recebe lembrete", e a
     importada que ganhou o telefone depois diz que o lembrete continua desligado nela (`lembrete_desligado`, que o
     `agenda_listar` devolve). "Já existe" (sem duplicar): o mesmo código de origem, ou
     o mesmo início e o mesmo nome numa consulta também sem telefone; a repetida no mesmo lote, o mesmo início e o mesmo
@@ -9943,9 +9947,9 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
     muda, e o `verificar.mjs` continua conferindo); o painel (`painel/importar.js` do `rxsync`, o leitor do .ics; a lista
     das importações com o .ics e as sem telefone; a consulta sem telefone mostra "Sem telefone: não recebe lembrete" e
     não oferece "Abrir no WhatsApp"); o teste de tela `scripts/painel_importar_ics.mjs` do `rxsync` (arquivos inventados
-    do Google, do Outlook e do Mac; o fixo da clínica, a sala do Meet, o número repetido, a data que não existe e o
-    .zip), os cenários `24_agenda_importar_ics.json` e `24_agenda_editar_*` (editar e remarcar sem telefone, pôr o
-    telefone depois, tirar o telefone recusado) e o teste `24_agenda_ics_sql174_teste.sql`.
+    do Google, do Outlook e do Mac; o fixo da clínica, a sala do Meet, o número repetido na descrição, o do título em
+    nomes diferentes e na família, o "PIN" em texto comum, a data que não existe e o .zip), os cenários `24_agenda_importar_ics.json` e `24_agenda_editar_*` (editar e remarcar sem telefone, também com
+    "-", pôr o telefone depois, tirar o telefone recusado) e o teste `24_agenda_ics_sql174_teste.sql`.
     O conhecimento da Maria e o guia da agenda dizem a novidade.
 - **Por quê:** a maioria das clínicas pequenas usa o Google Agenda; o .ics é o jeito de trazer a agenda sem dar à
   RXSync acesso à conta do Google e sem mandar nada clínico ao servidor.

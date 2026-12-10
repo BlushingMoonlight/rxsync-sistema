@@ -237,8 +237,8 @@ Nunca escritos aqui. Só marcadores, que vêm da tabela oficial no Merge:
 - Bloqueio, Meta, banimento ou risco do número, nem para tranquilizar (a resposta R-018 é só do site).
 - Preço fora da tabela, "a partir de", desconto, condição especial, "só pra você": valor final, desconto e exceção são
   do Jean ("isso eu vejo com o Jean").
-- Integração com outro sistema além do Reservio. O Google Agenda, o Outlook e o iPhone não se conectam: entram pela
-  importação do arquivo .ics.
+- Integração com outro sistema além do Reservio. O Google Agenda, o Outlook e o Calendário do Mac não se
+  conectam: entram pela importação do arquivo .ics.
 - Prazo de entrada no ar que este arquivo não diz.
 
 ## Os modelos de mensagem
