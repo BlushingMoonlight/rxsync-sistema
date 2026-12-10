@@ -95,9 +95,10 @@ SELECT pg_temp.ok(rx_ia_escolher('CLI-T169-W', '10')->>'provedor' = 'claude' AND
   'com o aceite, a clínica passa ao Claude na hora (10 e 13)');
 SELECT pg_temp.ok(rx_ia_escolher('CLI-T169-S', '10')->>'provedor' = 'openai', 'quem não aceitou continua na OpenAI');
 CREATE TEMP TABLE t169_rodada AS SELECT * FROM rx_termos_avisos_reservar(500, pg_temp.em(1, 10));
-SELECT pg_temp.ok(NOT EXISTS (SELECT 1 FROM t169_rodada WHERE cliente_id IN ('CLI-T169-W', 'CLI-T169-J')),
+-- Desde o sql/173 a versão mais nova é a v15: quem aceitou a v14 ainda recebe o aviso da v15, nunca o da v14.
+SELECT pg_temp.ok(NOT EXISTS (SELECT 1 FROM t169_rodada WHERE cliente_id IN ('CLI-T169-W', 'CLI-T169-J') AND versao = '2026-12-v14'),
   'o 25 não manda o aviso de 30 dias da v14 a quem aceitou (pelo WhatsApp ou no painel)');
-SELECT pg_temp.ok(EXISTS (SELECT 1 FROM t169_rodada WHERE cliente_id = 'CLI-T169-S' AND versao = '2026-12-v14'),
-  'e manda a quem não aceitou');
+SELECT pg_temp.ok(EXISTS (SELECT 1 FROM t169_rodada WHERE cliente_id = 'CLI-T169-S'),
+  'e manda a quem não aceitou (a versão mais nova)');
 
 ROLLBACK;
