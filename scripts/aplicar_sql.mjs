@@ -25,7 +25,7 @@ for (const f of arquivos) {
   try { r = await pedir00({ arquivo: f, sql }); } catch (e) { console.log('::error::' + e.message); process.exit(1); }
   const j = r.j;
   anotarProva(j, 'Aplicar SQL');
-  // O erro vem como texto; se vier como objeto (o 00 de antes do #430 mandava "[object Object]"), vira JSON, para o erro
+  // O erro vem como texto; se vier como objeto (o 00 de antes do #431 mandava "[object Object]"), vira JSON, para o erro
   // de verdade aparecer no registro da Action.
   const comoTexto = v => typeof v === 'string' ? v : JSON.stringify(v);
   if (!r.ok) { const txt = (j.erro ? comoTexto(j.erro) : '') || ('HTTP ' + r.status + (j.message ? ' - ' + comoTexto(j.message) : '')); console.log(`::error title=SQL ${f}::${String(txt).replace(/\n/g, ' ')}`); console.log(`❌ ${f}: ${String(txt).replace(/\n/g, ' ')}`); console.log('Nada deste arquivo ficou no banco. Corrija e publique de novo.'); process.exit(1); }

@@ -9691,8 +9691,8 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
   `ia_agente_claude.mjs`, `ia_credencial.mjs` e `ia_comparar.mjs`, a publicação (a credencial "a criar") e o simulador
   (a volta das ferramentas); os testes: os cenários `08_*`, `09_*`, `10_ia_*`, `13_ia_*` e o
   `08_ia_claude_sql168_teste.sql`. A ordem do Merge: a pilha linear (o #403, o #401, o #402, o #400, o #408, o #406, o
-  #407 e o #404 a #413, com a v13 no `sql/149`), o #425, o #430 (o erro do SQL visível na publicação), o #431 (a
-  Anthropic na v14, o `sql/168` acertado antes de chegar ao banco) e, logo depois da publicação do #431, o par do site
+  #407 e o #404 a #413, com a v13 no `sql/149`), o #425, o #431 (a Anthropic na v14, com o `sql/168` acertado antes
+  de chegar ao banco, e o erro do SQL visível na publicação) e, logo depois da publicação do #431, o par do site
   (a página dos Termos v14 e a Política v34); por último, o #426 (o id da credencial). O 10 e o 13
   saem da versão que já tem o #402 (DEC-296: as ferramentas do 10 chamam o próprio 10 e o 12 por dentro do n8n) e o
   #403, trocados pelo `node scripts/ia_agente_claude.mjs` (as ferramentas viram "Executar workflow" da volta do 08, com
