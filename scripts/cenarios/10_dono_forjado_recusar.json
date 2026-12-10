@@ -50,6 +50,12 @@
       {
         "mensagem_final": "Quantas consultas amanhã?"
       }
+    ],
+    "Mensagem é nova?": [
+      {
+        "nova": true,
+        "confirmada": true
+      }
     ]
   },
   "simular": {
