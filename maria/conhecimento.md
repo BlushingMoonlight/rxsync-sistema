@@ -36,8 +36,9 @@ Versão do modelo: 1. Quem muda: só o Jean, por PR (ou o PR automático da resp
 - Onde fecha: o link oficial (https://rxsync.com.br/contratar.html).
 - Até 2 perguntas, uma por mensagem:
   - se atende sozinho ou com equipe (o motivo: com 3 ou mais profissionais, a reunião com o Jean ajuda);
-  - que agenda usa hoje (o motivo: a agenda da RXSync, o Google Agenda e o Reservio conectam direto; os outros
-    sistemas recebem o link de agendamento da própria clínica).
+  - que agenda usa hoje (o motivo: a agenda da RXSync e o Reservio conectam direto; o Google Agenda, o Outlook e o
+    Calendário do iPhone entram pela importação do arquivo .ics, sem ligar a conta; os outros sistemas recebem o link
+    de agendamento da própria clínica).
 - O que nunca perguntar: faturamento, quantos pacientes a clínica tem, dado de paciente, quanto quer pagar.
 - O registro: o de WhatsApp, próximo e simples, sem emoji, sem pressa.
 - O sinal para o link: a pessoa entendeu o que a assistente faz e quer testar, ou só pediu o link (manda o link e pronto).
@@ -236,7 +237,8 @@ Nunca escritos aqui. Só marcadores, que vêm da tabela oficial no Merge:
 - Bloqueio, Meta, banimento ou risco do número, nem para tranquilizar (a resposta R-018 é só do site).
 - Preço fora da tabela, "a partir de", desconto, condição especial, "só pra você": valor final, desconto e exceção são
   do Jean ("isso eu vejo com o Jean").
-- Integração com outro sistema além do Google Agenda e do Reservio.
+- Integração com outro sistema além do Reservio. O Google Agenda, o Outlook e o iPhone não se conectam: entram pela
+  importação do arquivo .ics.
 - Prazo de entrada no ar que este arquivo não diz.
 
 ## Os modelos de mensagem
