@@ -224,7 +224,7 @@ Nunca escritos aqui. Só marcadores, que vêm da tabela oficial no Merge:
 
 ### Trazer a agenda do Google Agenda, do Outlook ou do iPhone
 - id: R-025
-- resposta: Dá, sim. No Google Agenda, no Outlook ou no Calendário do Mac, você exporta a agenda como um arquivo .ics (o Google baixa um .zip: abra e escolha o .ics de dentro; o Calendário do iPhone não exporta, use o do Mac) e importa esse arquivo no painel da RXSync, em Agenda › Ajustes da agenda › Integração e planilhas › "Importar a agenda de outro sistema". A RXSync não se conecta à sua conta do Google: o arquivo é lido no seu aparelho, e só a data, a hora, o título do evento (como o nome do paciente), o telefone e o código do evento vão para a RXSync. Antes de gravar, o painel mostra uma prévia; a consulta sem telefone no evento entra sem lembrete, e a importação pode ser desfeita em até 7 dias. Vale em todos os planos.
+- resposta: Dá, sim. No Google Agenda, no Outlook ou no Calendário do Mac, você exporta a agenda como um arquivo .ics (o Google baixa um .zip: abra e escolha o .ics de dentro; o Calendário do iPhone não exporta, use o do Mac) e importa esse arquivo no painel da RXSync, em Agenda › Ajustes da agenda › Integração e planilhas › "Importar a agenda de outro sistema". A RXSync não se conecta à sua conta do Google: o arquivo é lido no seu aparelho, e só a data, a hora, o título do evento (como o nome do paciente), o telefone e o código do evento vão para a RXSync. Antes de gravar, o painel mostra uma prévia; a consulta sem telefone no evento entra sem lembrete até a equipe pôr o telefone (o painel mostra quantas faltam), e a importação pode ser desfeita em até 7 dias. Vale em todos os planos.
 - site: não
 - revisar em: 2027-06-10
 - origem: a decisão do Jean de 10/12/2026 (DEC-328)

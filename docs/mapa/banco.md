@@ -423,7 +423,8 @@ exportar os dados.
 | `rx_pagamento_a_enviar` | Consultas que a IA marcou na conversa e que recebem o link agora (herda o "paga" na remarcação antes) | 037 | 10 |
 | `rx_pagamento_herdar` | Remarcação pela IA: a consulta nova herda o "paga" (só com um candidato de cada lado) | 037 | `rx_pagamento_a_enviar` |
 | `rx_agenda_pago` | Marca e desmarca a consulta como paga | 037 | 24 (`agenda_pago`); `rx_pagamento_asaas_confirmar` |
-| `rx_agenda_importar`, `rx_agenda_importacao_desfazer`, `rx_agenda_importacoes` | Importação da agenda (DEC-093): prévia e gravação de até 500 linhas, desfazer em 7 dias, lista. Desde o `sql/174` (DEC-328), o sistema `ics`: a linha sem telefone entra sem paciente e com o lembrete desligado | 039 (+ 174) | 24 |
+| `rx_agenda_importar`, `rx_agenda_importacao_desfazer`, `rx_agenda_importacoes` | Importação da agenda (DEC-093): prévia e gravação de até 500 linhas, desfazer em 7 dias, lista. Desde o `sql/174` (DEC-328), o sistema `ics`: a linha sem telefone entra sem paciente e com o lembrete desligado; desde o `sql/175` (DEC-329), de qualquer sistema, também da planilha | 039 (+ 174, 175) | 24 |
+| `rx_agenda_telefone_completo` (gatilho `agendamentos_telefone_completo`) | A consulta importada sem telefone que ganha um telefone com DDD passa a receber o lembrete (`lembrete_desligado` = false), se a importação dela foi feita com "Mandar lembrete" (`importacoes_agenda.lembretes`; DEC-329) | 175 | `agendamentos` (antes de mudar o telefone) |
 | `rx_pagamento_dados` | O que vale para o pagamento da consulta: `{modo: asaas \| fixo, link, valor}` (DEC-092); a `rx_pagamento_link` passa a ler dela | 038 | `rx_pagamento_link`, `rx_pagamento_a_enviar`, funções do 32 |
 | `rx_pagamento_equipe`, `rx_pagamento_mensagem`, `rx_pagamento_equipe_marcar` | Link de pagamento pedido pela equipe (DEC-099): se pode mandar agora (pela `rx_pagamento_dados`, com o motivo quando não pode) e a reserva do envio num UPDATE só (`pagamento_link_reservado_em`; o segundo pedido recebe "já está sendo enviado", reserva com mais de 2 minutos vale de novo; o não aceito pelo WhatsApp limpa a reserva), o texto fixo igual ao do 10 e onde mandar; depois do envio, marca `pagamento_link_enviado_em` só com o aceite do Chatwoot, guarda a conversa e conta 1 enviada em `uso_mensagens` | 044 | 24 (`agenda_criar` com `enviar_link`, `agenda_pagamento_enviar`) |
 | `rx_valor_dinheiro` | "350", "350,00" ou "350.00" para número, sem dar erro | 038 | `rx_pagamento_dados` |
@@ -935,6 +936,7 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-092](../decisoes.md#dec-092) · Asaas da clínica: link por consulta, chave cifrada, aviso conferido por clínica, separado do 30 e do 31
 - [DEC-099](../decisoes.md#dec-099) · Link de pagamento para a consulta marcada pela equipe, só quando ela pede
 - [DEC-093](../decisoes.md#dec-093) · Importação da agenda por planilha, no molde da DEC-040
+- [DEC-329](../decisoes.md#dec-329) · A planilha também aceita a consulta sem telefone; o gatilho que liga o lembrete quando o telefone chega (`sql/175`)
 - [DEC-328](../decisoes.md#dec-328) · A importação da agenda aceita o arquivo .ics; a consulta sem telefone entra sem paciente e sem lembrete (`sql/174`)
 - [DEC-095](../decisoes.md#dec-095) · Central com Face ID (passkey): substituída pela DEC-109
 - [DEC-109](../decisoes.md#dec-109) · Central sem Face ID: "Lembrar este aparelho" depois da senha + código, como no painel
