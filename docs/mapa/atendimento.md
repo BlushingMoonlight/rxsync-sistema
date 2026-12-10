@@ -428,16 +428,17 @@ Cada ponto leva o rótulo dele: [anotação], [risco aceito, DEC-NNN] ou [pendê
    o detalhe fica só na conversa (a equipe vê no WhatsApp da clínica), sem outro aviso. A conversa nova é medida nas
    mensagens que o Chatwoot devolve (as mais recentes da conversa): a resposta a um lembrete do 11 enviado há menos de
    12 horas conta como a mesma conversa (o lembrete é da assistente), sem nova apresentação.
+13. **[risco aceito, DEC-327]** **A mensagem da clínica sem registro na Evolution** (DEC-327). O fromMe chega como "incoming"; sem o registro
+   na Evolution, o 10 não sabe que foi a clínica que mandou. Na conversa com um número de `dono_whatsapp`, ela para no
+   "É o dono?" (nem responde nem conta): a mensagem de verdade do dono sem o registro (a Evolution fora ou lenta, um áudio
+   não gravado) também fica sem resposta. Na conversa com um paciente, segue como antes ao atendimento (DEC-272): se a
+   Evolution não achar a mensagem que a clínica mandou ao paciente, a assistente pode responder a ela.
 
 **Auditoria "pente fino" de 19/10/2026** (cruzamentos de 20 e 21/10/2026, [`docs/auditorias/`](../auditorias/LEIA-ME.md), DEC-118):
 - #155 e #156 resolvidas no pacote 3 (DEC-122 e DEC-123). A regra do "parar" é a mesma no 11 e no 14 (a do 10 saiu com a retomada, DEC-282) e o
   `verificar.mjs` confere (DEC-123); a cópia dupla do adaptador do Reservio no 12 continua (ponto 3).
 
 - **Formato do assistente de gestão (#225, item 24):** o 13 limpa o Markdown que o modelo às vezes devolve (`**`, `#`, listas com `*`) no "Dizer o que mudou", antes de responder ao painel e ao WhatsApp; o prompt traz os lugares do painel tirados da lista de caminhos (regra 12) e o `verificar.mjs` confere cada caminho. Lugar novo no painel: acrescentar na regra 12.
-13. **[anotação]** **A mensagem da clínica sem registro na Evolution** (DEC-327). O fromMe chega como "incoming"; sem o registro
-   na Evolution, o 10 não sabe que foi a clínica que mandou. Na conversa com um número de `dono_whatsapp`, ela para no
-   "É o dono?" (nem responde nem conta). Na conversa com um paciente, segue como antes ao atendimento (DEC-272): se a
-   Evolution não achar a mensagem que a clínica mandou ao paciente, a assistente pode responder a ela.
 
 
 ## Decisões

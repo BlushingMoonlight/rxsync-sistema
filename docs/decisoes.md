@@ -9859,7 +9859,10 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
   - o "É o dono?" só abre o 13 com a mensagem confirmada; sem a confirmação, a mensagem do número do dono **para ali**:
     nem o assistente de gestão nem o atendimento respondem, e nada conta no limite;
   - a conversa com paciente e com qualquer outro contato não muda (o assistente de gestão nunca respondeu nelas: o 10 só
-    vai ao 13 quando o contato da conversa é um número de `dono_whatsapp`).
+    vai ao 13 quando o contato da conversa é um número de `dono_whatsapp`; a única escrita do 13 em conversa de paciente
+    é o recado que o dono pede, a `avisar_pacientes`);
+  - risco aceito: a mensagem de verdade do dono que a Evolution não acha (fora, lenta, áudio não gravado) fica sem
+    resposta, em vez de virar mensagem de paciente.
 - **Por quê:** a mensagem que a clínica manda nunca é pedido ao assistente; responder ou contar por ela gasta o limite do
   dia e escreve dentro de uma conversa da clínica.
 - **Descartado:** reler a Evolution até achar a mensagem (atrasa toda mensagem do dono; fica para depois, se o dono de
