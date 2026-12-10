@@ -355,6 +355,7 @@ correspondente.
 | [DEC-324](#dec-324) | O mini teste: os valores são de exemplo e a assistente diz isso quando fala de um, só fala de valor se perguntarem e termina cada resposta oferecendo o horário do serviço principal (o clínico fica com o profissional); a origem do lead diz "página inicial" em vez de "/" (`sql/171`) | vigente | — |
 | [DEC-325](#dec-325) | De onde a pessoa veio: o site guarda na aba só o domínio do endereço de referência (como google.com, nunca o endereço completo) e o manda com o teste ao vivo, o chat e o pedido de demonstração; a Central › Leads mostra "veio de google.com"; Política v35 (`sql/172`) | vigente | — |
 | [DEC-326](#dec-326) | O assistente de gestão num balão no canto de baixo, com a apresentação de 3 passos na primeira vez, e no painel em todos os planos (o WhatsApp e o resumo do dia seguem do Gestão): nasce ligado, 20 perguntas por dia no Essencial e no teste, "Desfazer" por 24 horas; a Central com o mesmo balão, sem exemplos (desenho em `docs/front/assistente-balao.md`; o código vem depois) | vigente | — |
+| [DEC-327](#dec-327) | Mensagem que a própria clínica manda do celular (fromMe) nunca é pergunta ao assistente de gestão: o 10 só abre o 13 com a mensagem confirmada na Evolution como vinda do contato; sem a confirmação, a mensagem do número do dono não é respondida nem conta no limite | vigente | — |
 | [DEC-328](#dec-328) | A importação da agenda aceita o arquivo .ics do Google Agenda, do Outlook e do iPhone (RFC 5545), em todos os planos, no molde da DEC-093: lido no aparelho, sem escolher colunas, o título vira o nome, o telefone vem do texto do evento; a consulta sem telefone entra sem paciente e sem lembrete, e a prévia diz quantas; eventos repetidos só de 12 meses atrás a 12 à frente; nenhuma integração com o Google (`sql/174`) | vigente | — |
 | [DEC-099](#dec-099) | Link de pagamento para a consulta marcada pela equipe, só quando ela pede | vigente | — |
 
@@ -9842,6 +9843,33 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
 - **Origem:** decisão e respostas do Jean de 10/12/2026 (Q-AB-1 a Q-AB-8 do desenho), trazidas pelo orquestrador.
 - **Mapa:** [`painel-novo.md`](mapa/painel-novo.md), [`planos.md`](mapa/planos.md),
   [`funcionalidades.md`](mapa/funcionalidades.md), [`central.md`](mapa/central.md) (no PR do código).
+
+### DEC-327
+**Mensagem da própria clínica nunca é pergunta ao assistente de gestão**
+- **Data:** 10/12/2026.
+- **Contexto:** em 10/12/2026, às 13h42, o aviso "Você chegou ao limite de 20 perguntas por dia ao assistente" saiu do
+  número de uma clínica do Essencial dentro da conversa dela com um número de `dono_whatsapp`, sem que ninguém da clínica
+  tivesse usado o assistente. A mensagem que a clínica manda do próprio celular (fromMe) chega ao Chatwoot como
+  "incoming", na conversa com o contato (DEC-272). O "Mensagem é nova?" só a barrava quando a Evolution achava a
+  mensagem pelo id; sem o registro (um áudio, por exemplo), ela seguia. Na conversa com um número de `dono_whatsapp`, o
+  "É o dono?" via o número do contato e mandava a mensagem ao 13: ela contava no limite do dia (`uso_mensagens.dono`) e a
+  resposta saía nessa conversa. O limite de 20 do Essencial, que entrou no mesmo dia (DEC-326), fez o aviso aparecer.
+- **Decisão:**
+  - uma pergunta ao assistente é só uma mensagem de um número autorizado (`dono_whatsapp`) **confirmada** como vinda dele:
+    o "Mensagem é nova?" marca `confirmada` quando a Evolution acha a mensagem e ela não é fromMe;
+  - o "É o dono?" só abre o 13 com a mensagem confirmada; sem a confirmação, a mensagem do número do dono **para ali**:
+    nem o assistente de gestão nem o atendimento respondem, e nada conta no limite;
+  - a conversa com paciente e com qualquer outro contato não muda (o assistente de gestão nunca respondeu nelas: o 10 só
+    vai ao 13 quando o contato da conversa é um número de `dono_whatsapp`; a única escrita do 13 em conversa de paciente
+    é o recado que o dono pede, a `avisar_pacientes`);
+  - risco aceito: a mensagem de verdade do dono que a Evolution não acha (fora, lenta, áudio não gravado) fica sem
+    resposta, em vez de virar mensagem de paciente.
+- **Por quê:** a mensagem que a clínica manda nunca é pedido ao assistente; responder ou contar por ela gasta o limite do
+  dia e escreve dentro de uma conversa da clínica.
+- **Descartado:** reler a Evolution até achar a mensagem (atrasa toda mensagem do dono; fica para depois, se o dono de
+  verdade tiver mensagem sem resposta por falta do registro).
+- **Origem:** o caso de 10/12/2026 trazido pelo orquestrador.
+- **Mapa:** [`atendimento.md`](mapa/atendimento.md).
 
 ### DEC-328
 **A importação da agenda aceita o arquivo .ics (Google Agenda, Outlook e iPhone), sem integração com o Google**

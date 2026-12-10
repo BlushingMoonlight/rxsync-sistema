@@ -1,0 +1,102 @@
+{
+  "_sobre": "Workflow 10 (DEC-327): um contato fora de dono_whatsapp (paciente) com a mensagem sem registro na Evolution (\"confirmada\": false). Esperado: o \"É o dono?\" não para; segue para o atendimento como antes (\"Marcar que conversou\").",
+  "inicio": "É o dono?",
+  "itens": [
+    {}
+  ],
+  "fixos": {
+    "Webhook": [
+      {
+        "body": {
+          "account": {
+            "id": 1
+          },
+          "conversation": {
+            "id": 5001,
+            "meta": {
+              "sender": {
+                "phone_number": "+5547999990001"
+              }
+            }
+          },
+          "sender": {
+            "phone_number": "+5547999990001"
+          },
+          "message_type": "incoming"
+        },
+        "headers": {}
+      }
+    ],
+    "Ler cadastro": [
+      {
+        "cliente_id": "CLI-DONO",
+        "dono_whatsapp": "41999998888",
+        "recursos": {
+          "assistente_dono": true
+        },
+        "assistente_dono_ativa": "SIM",
+        "_painel_aberto": true
+      }
+    ],
+    "Assinatura vale?": [
+      {
+        "r": {
+          "modo": "recusar",
+          "seguir": true
+        }
+      }
+    ],
+    "Resolver mensagem": [
+      {
+        "mensagem_final": "Oi, tudo bem? Te mando o áudio já já."
+      }
+    ],
+    "Mensagem é nova?": [
+      {
+        "nova": true,
+        "confirmada": false
+      }
+    ]
+  },
+  "simular": {
+    "Confirmar dono no Chatwoot": [
+      {
+        "id": 5001,
+        "meta": {
+          "sender": {
+            "phone_number": "+55 41 99999-8888"
+          }
+        }
+      }
+    ],
+    "Histórico do dono": [
+      {
+        "payload": []
+      }
+    ],
+    "Notificar (dono não confirmado)": [
+      {
+        "ok": true
+      }
+    ],
+    "Perguntar ao assistente do dono": [
+      {
+        "resposta": "ok"
+      }
+    ],
+    "Responder ao dono": [
+      {
+        "id": 1
+      }
+    ]
+  },
+  "ate": "Marcar que conversou",
+  "_espera": [
+    "Falar com o assistente do dono? [saída 1]",
+    "Marcar que conversou"
+  ],
+  "_nao_espera": [
+    "Confirmar dono no Chatwoot",
+    "Perguntar ao assistente do dono"
+  ]
+}

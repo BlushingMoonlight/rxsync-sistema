@@ -1,0 +1,106 @@
+{
+  "_sobre": "Workflow 10 (DEC-327, 10/12/2026): a clínica manda uma mensagem do próprio celular (fromMe) na conversa com um número de dono_whatsapp; ela chega ao Chatwoot como \"incoming\" e a Evolution não a confirma como vinda do contato. Esperado: para no \"É o dono?\": não vai ao assistente de gestão (nada conta no limite, nenhuma resposta nessa conversa) nem ao atendimento.",
+  "inicio": "É o dono?",
+  "itens": [
+    {}
+  ],
+  "fixos": {
+    "Webhook": [
+      {
+        "body": {
+          "account": {
+            "id": 1
+          },
+          "conversation": {
+            "id": 5001,
+            "meta": {
+              "sender": {
+                "phone_number": "+5541999998888"
+              }
+            }
+          },
+          "sender": {
+            "phone_number": "+5541999998888"
+          },
+          "message_type": "incoming"
+        },
+        "headers": {}
+      }
+    ],
+    "Ler cadastro": [
+      {
+        "cliente_id": "CLI-DONO",
+        "dono_whatsapp": "41999998888",
+        "recursos": {
+          "assistente_dono": true
+        },
+        "assistente_dono_ativa": "SIM",
+        "_painel_aberto": true
+      }
+    ],
+    "Assinatura vale?": [
+      {
+        "r": {
+          "modo": "recusar",
+          "seguir": true
+        }
+      }
+    ],
+    "Resolver mensagem": [
+      {
+        "mensagem_final": "Oi, tudo bem? Te mando o áudio já já."
+      }
+    ],
+    "Mensagem é nova?": [
+      {
+        "nova": true,
+        "confirmada": false
+      }
+    ]
+  },
+  "simular": {
+    "Confirmar dono no Chatwoot": [
+      {
+        "id": 5001,
+        "meta": {
+          "sender": {
+            "phone_number": "+55 41 99999-8888"
+          }
+        }
+      }
+    ],
+    "Histórico do dono": [
+      {
+        "payload": []
+      }
+    ],
+    "Notificar (dono não confirmado)": [
+      {
+        "ok": true
+      }
+    ],
+    "Perguntar ao assistente do dono": [
+      {
+        "resposta": "ok"
+      }
+    ],
+    "Responder ao dono": [
+      {
+        "id": 1
+      }
+    ]
+  },
+  "ate": "Histórico do dono",
+  "_espera": [
+    "É o dono?"
+  ],
+  "_nao_espera": [
+    "Falar com o assistente do dono?",
+    "Confirmar dono no Chatwoot",
+    "Histórico do dono",
+    "Perguntar ao assistente do dono",
+    "Pedir código (assistente do dono)",
+    "Marcar que conversou",
+    "Responder ao dono"
+  ]
+}
