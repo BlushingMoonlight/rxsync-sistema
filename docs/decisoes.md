@@ -353,6 +353,7 @@ correspondente.
 | [DEC-320](#dec-320) | Reservio, os riscos menores da cancelada que a equipe excluiu (DEC-313): a hora do cancelamento nunca vazia (a da exclusão, e a reserva marcada de novo pelo paciente entra); a reserva remarcada lá fica guardada com o horário novo; a limpeza pelo 03, todo dia, de todas as clínicas (a guardada pelo código, 400 dias); a tarefa sem a consulta com o nome do paciente (`sql/167`) | vigente | — |
 | [DEC-321](#dec-321) | A IA das clínicas e da Central no Claude (o Sonnet 5.5), com a OpenAI de reserva automática: o 08 pergunta com o cache de verdade e a falta de crédito liga a reserva com aviso; o 09 volta ao Claude de hora em hora; o 10 e o 13 sem o nó de agente; duas chaves na Central (a clínica interna primeiro, depois todas, cada uma quando os Termos v14 valem para ela); a Anthropic nos Termos v14 (o aviso de 30 dias no dia seguinte; a v13 avisada não muda) e na Política v34 (`sql/168`) | vigente (desligada até as chaves) | — |
 | [DEC-324](#dec-324) | O mini teste: os valores são de exemplo e a assistente diz isso quando fala de um, só fala de valor se perguntarem e termina cada resposta oferecendo o horário do serviço principal (o clínico fica com o profissional); a origem do lead diz "página inicial" em vez de "/" (`sql/171`) | vigente | — |
+| [DEC-325](#dec-325) | De onde a pessoa veio: o site guarda na aba só o domínio do endereço de referência (como google.com, nunca o endereço completo) e o manda com o teste ao vivo, o chat e o pedido de demonstração; a Central › Leads mostra "veio de google.com"; Política v35 (`sql/172`) | vigente | — |
 | [DEC-099](#dec-099) | Link de pagamento para a consulta marcada pela equipe, só quando ela pede | vigente | — |
 
 ## Códigos antigos
@@ -9738,11 +9739,35 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
     a origem sem página (o cadastro parado, só com a campanha) segue como antes.
     De onde a pessoa veio antes do site (o endereço de referência) o site não manda: guardá-lo muda a Política de
     Privacidade, e fica como questão para o Jean (abaixo).
-- **Questões abertas para o Jean:** guardar também de onde a pessoa veio antes do site, só o domínio (como
-  "google.com" ou "instagram.com"), no teste e no chat? Pede uma linha nova na Política (uma versão nova, num par de PRs
-  com o site). Sugestão: sim, só o domínio, junto da próxima versão da Política.
+- **Questão respondida:** guardar também de onde a pessoa veio antes do site, só o domínio → sim (DEC-325).
 - **Descartado:** tirar os valores do teste (a demonstração deixaria de mostrar como a assistente responde preço);
   mandar o endereço de referência sem mudar a Política.
 - **Código antigo:** —
 - **Origem:** pedido do orquestrador de 10/12/2026, a partir do lead do mini teste.
 - **Mapa:** [`site.md`](mapa/site.md), [`banco.md`](mapa/banco.md), [`funcionalidades.md`](mapa/funcionalidades.md).
+
+### DEC-325
+**De onde a pessoa veio: só o domínio, com a Política v35**
+- **Data:** 10/12/2026.
+- **Contexto:** a resposta do Jean de 10/12/2026 à questão da DEC-324: guardar de onde a pessoa veio antes do site, só o
+  domínio (como google.com), nunca o endereço completo, com a linha nova na Política, no menor PR possível.
+- **Decisão:**
+  - **o site** (`assets/consentimento.js` do `rxsync`): na primeira página da visita, se o endereço de referência é de
+    outro site, guarda na aba (`sessionStorage`, some quando a aba fecha) só o domínio, em minúsculas e sem "www.". Não
+    depende do "Aceitar" dos cookies e não vai ao Google: vai só com o que a própria pessoa manda (o teste ao vivo, o
+    pedido de demonstração e o chat), como a campanha (DEC-259). O teste e o pedido de demonstração levam o domínio na
+    página (`?ref=dominio`); o chat, no campo `referencia`;
+  - **o servidor** (`sql/172`): a `rx_lead_dominio` limpa o domínio (qualquer coisa que não seja um domínio vira nulo);
+    o chat (45 e `rx_chat_pedido_gravar`) guarda a página com o `?ref=dominio`; a `rx_lead_origem` acrescenta
+    "veio de google.com" na Central › Leads. Sem coluna nova: o domínio fica junto da página, com o mesmo prazo dela;
+  - **a Política v35** diz isso na lista do que o site guarda na aba (seção 9) e nas operações do pedido de demonstração,
+    do teste, da Maria e do chat (seção 3); a página de criar a conta aceita a v34 e a v35;
+  - **o que fica de fora:** o domínio só existe quando a primeira página da visita carrega o `consentimento.js` (quem
+    chega por um guia, sem JavaScript, fica sem); um IP ou o próprio site nunca entram. O evento do chat para a Maria
+    leva o domínio dentro da página (`origem.pagina`); passá-lo ao campo `origem.referrer` fica para outro PR.
+- **Descartado:** guardar o endereço completo de referência (pode trazer a busca da pessoa ou um identificador);
+  uma coluna nova só para o domínio (o PR menor guarda junto da página).
+- **Código antigo:** —
+- **Origem:** resposta do Jean de 10/12/2026, trazida pelo orquestrador.
+- **Mapa:** [`site.md`](mapa/site.md), [`banco.md`](mapa/banco.md), [`funcionalidades.md`](mapa/funcionalidades.md);
+  [`lgpd/controladora.md`](lgpd/controladora.md) (C2, C4 e C5).
