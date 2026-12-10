@@ -93,7 +93,10 @@ padrão de nomes da #265 (DEC-239).
 | Coisa | Painel novo | Painel antigo | Onboarding e contratação | Central | E-mails e avisos | Servidor (ação, campo) |
 | --- | --- | --- | --- | --- | --- | --- |
 | A IA que atende os pacientes | **Assistente** | Assistente | "sua assistente" | Assistente (ficha › Cadastro) | "Sua assistente está no ar" | `cadastro.ativo`, workflow 10 |
-| A IA do dono (Gestão) | **Assistente de gestão** | Assistente de gestão; botão "Perguntar" | — | Assistente de gestão | "Assistente de gestão" | `assistente_dono_ativa`, workflow 13 |
+| A IA do dono (no painel, todos os planos; no WhatsApp, Gestão) | **Assistente de gestão** | Assistente de gestão; botão "Perguntar" | — | Assistente de gestão | "Assistente de gestão" | `assistente_dono_ativa`, workflow 13 (`assistente_painel`, `assistente_dono`) |
+| O botão do canto que abre a conversa (DEC-326) | **balão do assistente** | o ícone de conversa no alto | — | o balão "Assistente" | — | `#btnBalao` (painel), `#btn-assistente` (Central) |
+| Os 3 passos da primeira vez (DEC-326) | **apresentação do assistente** (para a pessoa, "Como funciona") | — | — | — | — | `painel_usuarios.tour`, chave `assistente_gestao` |
+| Voltar o que o assistente mudou (DEC-326) | **"Desfazer"** (no "O que mudou"); "desfaz" no WhatsApp | — | — | — | — | `rx_assistente_ajuste_desfazer` (`sql/173`) |
 | A IA da Central | **Assistente da Central** | — | — | "assistente ao lado" | — | workflow 06, chave `tela_assistente` |
 | Teste de 7 dias | **Teste grátis** | Em teste grátis | "7 dias grátis" | Em teste | "Seu teste grátis vai até…" | `status = 'Em teste'`, `trial_fim` |
 | A assistente atendendo no site, fora do WhatsApp | **Atendendo só no teste** | modo teste | — | — | "Seu ambiente de teste está pronto" | 23 `testar` / `whatsapp` |
@@ -424,7 +427,7 @@ Nível = nível de confirmação (seção 7, regra 8). Workflow 24 quando não d
 | 69 | Desconectar o Reservio | idem | botão de perigo → janela | 2 | 12 `desconectar` (encerra as pendências) | dono | rara |
 | 70 | Integração com o Reservio | idem (topo da página) | liga/desliga | 0 | `salvar` (`func_reservio`) | dono | uma vez |
 | 71 | Enviar link de agendamento + o link | idem › Link do seu sistema | liga/desliga + campo | 0 / salva ao sair | `salvar` (`link_agendamento_ativo`, `link_agendamento`) | dono | uma vez |
-| 72 | Importar agenda (4 passos) | idem › Importar agenda | molde F | "Importar N": 2 | `agenda_importar` | dono | uma vez |
+| 72 | Importar agenda (4 passos; planilha CSV ou arquivo .ics, DEC-328: o .ics pula as colunas) | idem › Importar agenda | molde F | "Importar N": 2 | `agenda_importar` | dono | uma vez |
 | 73 | Desfazer importação da agenda | idem › Importações | botão de perigo → janela | 2 | `agenda_importacoes`, `agenda_importacao_desfazer` | dono | rara |
 | 74 | Pedir ajuda para configurar | fim de Agenda › Ajustes da agenda | botão | 1 | `salvar` (`pedir_ajuda_agendamento`) | dono | uma vez |
 | 75 | Buscar paciente | Pacientes | busca | — | `paciente_listar` | equipe | diária |
@@ -470,9 +473,11 @@ Nível = nível de confirmação (seção 7, regra 8). Workflow 24 quando não d
 | 112 | Termos, Privacidade, Falar com a RXSync | Conta › Ajuda | links → página externa | — | — | dono, equipe | rara |
 | 113 | Sair | Conta (fim) | botão | 0 | 29 `sair` | dono, equipe | rara |
 | 114b | Confirmar pelo cartão e ver o que mudou (S11, #203) | chat | "Confirmar" e "Não" debaixo da resposta que pergunta "Confirma?"; depois, "O que mudou" | 1 (a confirmação é a mensagem) | 13 `/assistente-dono` | dono, equipe | diária (Gestão) |
-| 114 | Abrir e fechar o chat | ícone no alto (só no Gestão) | ícone → ao lado ou tela cheia | — | 13 `/assistente-dono` | dono | diária (Gestão) |
+| 114 | Abrir e fechar o chat | balão do assistente, no canto de baixo (todos os planos; DEC-326) | balão → ao lado ou tela cheia; a apresentação no primeiro toque | — | 13 `/assistente-dono` | dono, equipe | diária |
+| 114c | Rever a apresentação | chat, no alto: "Como funciona" | 3 passos, "Pular" em todos | — | 29 `tour_ler`, `tour_marcar` | dono, equipe | rara |
+| 114d | Desfazer um ajuste | chat › "O que mudou" › "Desfazer" (24 horas; ao abrir a conversa, volta o que ainda dá para desfazer, de qualquer pessoa da clínica) | botão | 0 | 13 `/assistente-dono` (`desfazer`: o número; `listar`: a lista) | dono, equipe | rara |
 | 115 | Sugestões prontas | chat | chips | — | 13 | dono | semanal |
-| 116 | Escrever e enviar | chat | campo + botão | — | 13 (60 por dia) | dono | diária (Gestão) |
+| 116 | Escrever e enviar | chat | campo + botão | — | 13 (20 por dia no Essencial e no teste, 60 nos outros) | dono | diária |
 | 117 | Confirmar uma mudança pedida | chat | responder "sim" | a do assistente | 13 (`dono_pode_editar`) | dono | semanal |
 | 118 | Ligar o assistente (quando desligado) | chat | atalho → 107 | — | — | só o dono | uma vez |
 | 119 | Buscar | lupa ou ⌘K no alto | tela cheia ou janela | — | — (no aparelho) | dono, equipe | semanal |
@@ -652,9 +657,12 @@ de mim → o conteúdo → o resto → o que é perigoso, no fim.
 14. Um jeito de salvar por seção: chave salva na hora; campo salva ao sair; nunca os dois com "Salvar" na mesma seção.
 15. Sempre um "‹ Voltar" visível fora do primeiro nível.
 
-**O chat:** ícone no alto, como na Central (DEC-145): ao lado a partir de 1.180 px, tela cheia abaixo. No Essencial o
-ícone não aparece; o benefício aparece uma vez em Hoje (dá para fechar) e na Conta. No topo do chat: "Também no seu
-WhatsApp, pelos números autorizados". Depois de uma mudança confirmada com "sim", a tela recarrega a agenda e avisa "A
+**O chat (DEC-326):** o balão do assistente, no canto de baixo de todas as telas, em todos os planos (no celular só o
+desenho, ao lado da ação fixa, que encolhe; do iPad em diante com o nome; some com a conversa aberta e com o teclado);
+ao lado a partir de 1.180 px, tela cheia abaixo. O balão não conta como ação principal da tela (o `painel_alcance.mjs`
+o ignora). No primeiro toque, a apresentação do assistente (3 passos); "Como funciona" revê. No topo do chat, só com o
+`assistente_dono`: "Também no seu WhatsApp, pelos números autorizados"; no Essencial, o convite do WhatsApp aparece uma
+vez em Hoje (dá para fechar). Depois de uma mudança confirmada com "sim", a tela recarrega a agenda e avisa "A
 agenda foi atualizada".
 
 **Os moldes nas outras ondas:** o site segue a ordem de página de venda (promessa, prova, como funciona, preço, perguntas,
@@ -672,7 +680,8 @@ flowchart LR
   REC --> PRE[pré-consulta] --> FP[func_preconsulta] --> PER[Perguntas<br/>gerais ou por tipo]
   MM -.->|tipos| PER
   REC --> REL[relacionamento] --> RET[retorno + prazo] & REA[reativação + quando] --> LIM[limite por dia]
-  REC --> GES[assistente de gestão] --> ADA[assistente_dono_ativa] --> CHAT[números, pode alterar, resumo, CHAT]
+  REC --> GP[assistente_painel, todos] --> ADA[assistente_dono_ativa] --> CHAT[pode alterar, CHAT, balão]
+  REC --> GES[assistente_dono] --> ZAP[números autorizados, resumo do dia]
   REC --> PAC[pacientes] --> APAC[aba Pacientes, importar]
   PL[func_pagamento_link] --> LK[link, frase, valor, no lembrete]
   PL --> NC[nova consulta: Enviar link · consulta: Enviar link agora · Não paga]
@@ -824,7 +833,7 @@ para a entrada (estado "Sessão vencida"). O formato completo de cada resposta e
 | Perguntas antes de agendar | `agenda_preconsulta_listar`, `agenda_pergunta_salvar`, `agenda_pergunta_ativo` | as perguntas (texto, vale para, obrigatória, ordem, ativa) |
 | Feriados | `agenda_feriados_ver`, `agenda_feriados_salvar` | estado, cidade, facultativos, "Atendo" e "Não atender" (`assets/municipios/` para a lista) |
 | Receber dos pacientes | `salvar`; 32 `situacao`, `conectar`, `desconectar`; `agenda_medicos_listar` e `agenda_tipo_salvar` (os tipos) | os campos `func_pagamento_link`, `pagamento_link`, `pagamento_texto`, `pagamento_valor_padrao`, `pagamento_no_lembrete`; a situação do Asaas (a chave nunca volta) |
-| Integração e planilhas | 12 `status`, `conectar`, `configurar`, `atualizar_opcoes`, `sincronizar`, `desconectar`, `pendencia_resolver`, `pendencia_reabrir` (também em Hoje e na Agenda, DEC-248); `agenda_importar`, `agenda_importacoes`, `agenda_importacao_desfazer` | a situação do Reservio, os serviços e profissionais; o relatório da importação (o arquivo é lido no aparelho) |
+| Integração e planilhas | 12 `status`, `conectar`, `configurar`, `atualizar_opcoes`, `sincronizar`, `desconectar`, `pendencia_resolver`, `pendencia_reabrir` (também em Hoje e na Agenda, DEC-248); `agenda_importar`, `agenda_importacoes`, `agenda_importacao_desfazer` | a situação do Reservio, os serviços e profissionais; o relatório da importação (o arquivo, CSV ou .ics, é lido no aparelho; do .ics, a prévia diz quantas entram sem telefone e sem lembrete, DEC-328) |
 | Pacientes e Paciente | `paciente_listar`, `paciente_ver`, `paciente_salvar`, `paciente_juntar`, `paciente_nao_contatar`, `paciente_excluir`, `paciente_duplicados`, `paciente_importar`, `paciente_importacoes`, `paciente_importacao_desfazer` | a lista paginada (50 por vez) e a ficha: `nome`, `telefone`, `email`, `data_nascimento`, `observacao`, código, consultas futuras e passadas, "não contatar", de onde veio |
 | Assistente (páginas) | `salvar` (campo a campo, ao sair) | `ok`, `mensagem` (o motivo quando recusa, por exemplo recurso do Gestão) |
 | Assistente › Perguntas frequentes (S2, `sql/076`) | 24 `faq_listar`; `faq_salvar` (`itens`: a lista inteira, cada uma com `id` quando já existe, `pergunta` e `resposta`) | `itens`, `antigas` (as sem o marcador, que só a RXSync muda), `limite` (20), `limite_pergunta` (200), `limite_resposta` (800); ao salvar, `ok` ou `mensagem` |
@@ -1041,3 +1050,4 @@ painel, por PR do `rxsync`:
 - **"Precisa de você"** em tudo o que se vê, também na notificação e na Central (FD-04).
 - [DEC-290](../decisoes.md#dec-290) · A faixa "Termos atualizados" pela data do aviso de cada clínica, sem chave na Central
 - [DEC-291](../decisoes.md#dec-291) · O dicionário: a janela do chat do site com o título "RXSync" e "Atendimento automatizado", sem o nome da Maria; o "chat da equipe" sem atalho na janela
+- [DEC-326](../decisoes.md#dec-326) · O dicionário: o balão do assistente, a apresentação do assistente ("Como funciona") e o "Desfazer" no "O que mudou"; as ações 114 a 116

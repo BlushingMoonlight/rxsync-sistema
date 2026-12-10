@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 29 (DEC-290, sql/142): clínica que aceitou a v11, 10 dias depois do aviso automático da v12 (termos_avisos). Esperado: o painel pede o \"Li e aceito\" da v12 (pendente, com o link e a data dos 30 dias do aviso dela), sem aceite tácito ainda. (antes: psql -f scripts/cenarios/29_painel_dados.sql -c \"INSERT INTO aceites_documentos (cliente_id, documento, versao, contexto) VALUES ('CLI-PNL-A', 'termos', '2026-12-v12', 'painel')\" -c \"INSERT INTO termos_avisos (cliente_id, versao, email, versao_antes, enviado_em, vale_em, resend_id) VALUES ('CLI-PNL-A', '2026-12-v14', 'dono@clinica-a.test', '2026-12-v12', now() - interval '10 days', (now() AT TIME ZONE 'America/Sao_Paulo')::date - 10 + 30, 'email-simulado')\")",
+  "_sobre": "Workflow 29 (DEC-290, sql/142): clínica que aceitou a v11, 10 dias depois do aviso automático da v12 (termos_avisos). Esperado: o painel pede o \"Li e aceito\" da v12 (pendente, com o link e a data dos 30 dias do aviso dela), sem aceite tácito ainda. (antes: psql -f scripts/cenarios/29_painel_dados.sql -c \"INSERT INTO aceites_documentos (cliente_id, documento, versao, contexto) VALUES ('CLI-PNL-A', 'termos', '2026-12-v12', 'painel')\" -c \"INSERT INTO termos_avisos (cliente_id, versao, email, versao_antes, enviado_em, vale_em, resend_id) VALUES ('CLI-PNL-A', '2026-12-v15', 'dono@clinica-a.test', '2026-12-v12', now() - interval '10 days', (now() AT TIME ZONE 'America/Sao_Paulo')::date - 10 + 30, 'email-simulado')\")",
   "inicio": "Webhook",
   "itens": [
     {
@@ -36,12 +36,12 @@
   "_espera": [
     "\"ok\":true",
     "\"pendente\":true",
-    "\"versao\":\"2026-12-v14\"",
-    "termos/2026-12-v14.html",
+    "\"versao\":\"2026-12-v15\"",
+    "termos/2026-12-v15.html",
     "\"clientes_desde_texto\":\"",
     "[{\"aceites_v12\":\"0\"}]"
   ],
-  "_depois_sql": "SELECT count(*) FILTER (WHERE versao = '2026-12-v14') AS aceites_v12 FROM aceites_documentos WHERE cliente_id = 'CLI-PNL-A'",
+  "_depois_sql": "SELECT count(*) FILTER (WHERE versao = '2026-12-v15') AS aceites_v12 FROM aceites_documentos WHERE cliente_id = 'CLI-PNL-A'",
   "_nao_espera": [
     "tacito",
     "\"clientes_desde_texto\":null"

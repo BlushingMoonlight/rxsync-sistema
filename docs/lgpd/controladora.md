@@ -51,7 +51,8 @@ Fornecedores comuns a várias operações:
 - **Contato pelo WhatsApp (DEC-259):** desde o `sql/121`, a caixa desmarcada "Aceito que a RXSync fale comigo pelo
   WhatsApp, inclusive pela assistente virtual dela." fica no pedido (`aceite_whatsapp`, a hora e o texto), também no
   teste ao vivo (`mini_teste`) e no cadastro (`cadastro.aceite_whatsapp*`); é o consentimento (art. 7º, I) da Política v28,
-  retirado respondendo "pare". A campanha (UTM) fica no cadastro, e a página de origem, no pedido.
+  retirado respondendo "pare". A campanha (UTM) fica no cadastro, e a página de origem, no pedido, com o domínio do
+  site de onde a pessoa veio, quando houver (só o domínio, como google.com; Política v35, DEC-325).
 - **Compartilhamento:** nenhum.
 - **Fora do Brasil:** não.
 - **Medidas:** cabeçalho de origem; validação dos campos; no máximo 30 pedidos gravados por hora; aviso na Central
@@ -73,7 +74,8 @@ Fornecedores comuns a várias operações:
 
 - **Titulares:** visitantes que fazem o teste.
 - **Dados:** especialidade, nome da clínica, nomes de quem atende, WhatsApp, mensagens do teste, consulta de exemplo,
-  página de origem e um código derivado do IP.
+  página de origem (com a campanha e o domínio do site de onde a pessoa veio, quando houver; Política v35, DEC-325) e um
+  código derivado do IP.
 - **Finalidade:** permitir o teste, falar com a pessoa sobre ele e apresentar a plataforma; o código do IP limita abusos.
 - **Base legal (Política diz):** art. 7º, V e IX.
 - **Onde fica:** tabela `mini_teste` (mostrada na Central › Crescimento); a Central (Avisos) recebe só a especialidade e a
@@ -87,7 +89,9 @@ Fornecedores comuns a várias operações:
 ## C5. Chat do site
 
 - **Titulares:** visitantes que usam o chat.
-- **Dados:** mensagens e o que a pessoa informar; identificador do navegador para manter a conversa.
+- **Dados:** mensagens e o que a pessoa informar; identificador do navegador para manter a conversa. No pedido do chat
+  da Maria (`chat_pedidos`), a página, a campanha e o domínio do site de onde a pessoa veio, quando houver (só o domínio,
+  Política v35, DEC-325).
 - **Finalidade:** atender dúvidas sobre a RXSync.
 - **Base legal (Política diz):** art. 7º, V.
 - **Onde fica:** Chatwoot (`rxsync-chatwoot-7680ea-187-127-49-110.sslip.io`, Fase 4).

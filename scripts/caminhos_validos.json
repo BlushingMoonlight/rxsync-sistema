@@ -356,7 +356,7 @@
     "Cancelar",
     "Conectar",
     "Fechar",
-    "Termos de Uso, versão 2026-12-v14"
+    "Termos de Uso, versão 2026-12-v15"
    ],
    "Agenda › Ajustes da agenda › Regras da agenda": [
     "Agenda",
@@ -2942,7 +2942,7 @@
    "nome": "Assistente de gestão",
    "tipo": "switch",
    "lugar": "Conta › Assistente de gestão",
-   "recurso": "assistente_dono",
+   "recurso": "assistente_painel",
    "so_dono": true
   },
   {
@@ -2962,7 +2962,7 @@
    "nome": "Pode fazer alterações",
    "tipo": "switch",
    "lugar": "Conta › Assistente de gestão",
-   "recurso": "assistente_dono",
+   "recurso": "assistente_painel",
    "depende": [
     "assistente_dono_ativa"
    ],

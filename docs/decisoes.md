@@ -207,7 +207,7 @@ correspondente.
 | **Pagamento das consultas** | | | |
 | [DEC-091](#dec-091) | Link de pagamento fixo, marcação de "paga" e filtro de não pagas | vigente (completada pela DEC-099) | — |
 | [DEC-092](#dec-092) | Asaas da clínica: link por consulta, chave cifrada, aviso conferido por clínica, separado do 30 e do 31 | vigente | — |
-| [DEC-093](#dec-093) | Importação da agenda por planilha, no molde da DEC-040 | vigente (o ponto em aberto fechou na DEC-116) | — |
+| [DEC-093](#dec-093) | Importação da agenda por planilha, no molde da DEC-040 | vigente (o ponto em aberto fechou na DEC-116; o arquivo .ics entrou na DEC-328) | — |
 | [DEC-116](#dec-116) | Reservio: a consulta importada fica ligada à reserva | vigente | — |
 | [DEC-173](#dec-173) | Reservio manda nos horários: serviços marcados pela clínica, horários e duração do Reservio na hora, reserva criada antes de confirmar, equipe pelo mesmo caminho, pendências para o que a API não faz | vigente | R-01 a R-14 (#220) |
 | [DEC-174](#dec-174) | Página inicial no celular: a conversa volta abaixo dos botões, sem a barra fixa de baixo, topo com movimento leve e o botão do chat igual ao do Chatwoot | vigente | — |
@@ -353,6 +353,11 @@ correspondente.
 | [DEC-320](#dec-320) | Reservio, os riscos menores da cancelada que a equipe excluiu (DEC-313): a hora do cancelamento nunca vazia (a da exclusão, e a reserva marcada de novo pelo paciente entra); a reserva remarcada lá fica guardada com o horário novo; a limpeza pelo 03, todo dia, de todas as clínicas (a guardada pelo código, 400 dias); a tarefa sem a consulta com o nome do paciente (`sql/167`) | vigente | — |
 | [DEC-321](#dec-321) | A IA das clínicas e da Central no Claude (o Sonnet 5.5), com a OpenAI de reserva automática: o 08 pergunta com o cache de verdade e a falta de crédito liga a reserva com aviso; o 09 volta ao Claude de hora em hora; o 10 e o 13 sem o nó de agente; duas chaves na Central (a clínica interna primeiro, depois todas, cada uma quando os Termos v14 valem para ela); a Anthropic nos Termos v14 (o aviso de 30 dias no dia seguinte; a v13 avisada não muda) e na Política v34 (`sql/168`) | vigente (desligada até as chaves) | — |
 | [DEC-322](#dec-322) | O aceite dos Termos v14 por WhatsApp: o Jean avisa as clínicas pela conversa, e o "ok" de cada uma vale como aceite, gravado com a hora verdadeira do ok e o canal "WhatsApp, confirmado pelo Jean" (`sql/169`); com ele, a clínica passa ao Claude na hora (com a `ia_claude_todas`) e não recebe o aviso de 30 dias | vigente | — |
+| [DEC-324](#dec-324) | O mini teste: os valores são de exemplo e a assistente diz isso quando fala de um, só fala de valor se perguntarem e termina cada resposta oferecendo o horário do serviço principal (o clínico fica com o profissional); a origem do lead diz "página inicial" em vez de "/" (`sql/171`) | vigente | — |
+| [DEC-325](#dec-325) | De onde a pessoa veio: o site guarda na aba só o domínio do endereço de referência (como google.com, nunca o endereço completo) e o manda com o teste ao vivo, o chat e o pedido de demonstração; a Central › Leads mostra "veio de google.com"; Política v35 (`sql/172`) | vigente | — |
+| [DEC-326](#dec-326) | O assistente de gestão num balão no canto de baixo, com a apresentação de 3 passos na primeira vez, e no painel em todos os planos (o WhatsApp e o resumo do dia seguem do Gestão): nasce ligado, 20 perguntas por dia no Essencial e no teste, "Desfazer" por 24 horas; a Central com o mesmo balão, sem exemplos (desenho em `docs/front/assistente-balao.md`; o código vem depois) | vigente | — |
+| [DEC-327](#dec-327) | Mensagem que a própria clínica manda do celular (fromMe) nunca é pergunta ao assistente de gestão: o 10 só abre o 13 com a mensagem confirmada na Evolution como vinda do contato; sem a confirmação, a mensagem do número do dono não é respondida nem conta no limite | vigente | — |
+| [DEC-328](#dec-328) | A importação da agenda aceita o arquivo .ics do Google Agenda, do Outlook e do Calendário do Mac (RFC 5545), em todos os planos, no molde da DEC-093: lido no aparelho, sem escolher colunas, o título vira o nome, o telefone vem do título (ou o celular da descrição e do local), e o número repetido em nomes diferentes é descartado; a consulta sem telefone entra sem paciente e sem lembrete, e a prévia diz quantas; eventos repetidos só de 12 meses atrás a 12 à frente; nenhuma integração com o Google (`sql/174`) | vigente | — |
 | [DEC-099](#dec-099) | Link de pagamento para a consulta marcada pela equipe, só quando ela pede | vigente | — |
 
 ## Códigos antigos
@@ -9751,3 +9756,260 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
 - **Origem:** decisão do Jean de 09/12/2026, trazida pelo orquestrador.
 - **Mapa:** [`banco.md`](mapa/banco.md), [`funcionalidades.md`](mapa/funcionalidades.md); os pontos jurídicos em
   [`lgpd/pontos-juridicos.md`](lgpd/pontos-juridicos.md).
+### DEC-324
+**O mini teste: valores de exemplo, o próximo passo e a origem "página inicial"**
+- **Data:** 10/12/2026.
+- **Contexto:** um lead do mini teste (fisioterapia, 10/12 às 0h22) mostrou três pontos, trazidos pelo orquestrador:
+  - a assistente deu a avaliação por R$ 150 (50 min), a sessão por R$ 120 e o pacote de 10 por R$ 1.000. Não foram
+    inventados: são os valores de exemplo fixos da fisioterapia no workflow 40 (o "Validar cadastro", desde a DEC-042),
+    mas a assistente os dizia como se fossem da clínica de quem testava, sem ninguém perguntar;
+  - a conversa acabou em "vou encaminhar", sem oferecer o próximo passo;
+  - a origem do lead aparecia só como "/".
+- **Decisão:**
+  - **valores:** os valores do teste continuam (mostram como a assistente responde preço), mas o pedido à IA diz que
+    são de exemplo. A assistente só fala de valor, duração ou pacote se a pessoa perguntar, como a Rúbia (workflow 10),
+    e, ao dizer um, avisa na mesma frase que é um valor de exemplo deste teste. Nada fora da lista, como antes;
+  - **próximo passo:** cada resposta termina com um próximo passo, numa pergunta só, sem repetir pergunta já feita.
+    Quando a pessoa conta o que precisa, a assistente oferece o serviço principal do modelo (a avaliação, na
+    fisioterapia) com até 3 horários livres; logo depois de marcar, só confirma. O que é clínico ela não responde:
+    diz que quem vê é o profissional, na consulta, e que é ele quem indica o tratamento, e oferece o horário. Na urgência, nada muda (pronto-socorro ou 192,
+    sem horário). O teste segue com uma resposta por mensagem, de até 3 frases curtas;
+  - **a Rúbia (workflow 10) não muda:** ela já oferece horários (o valor só se perguntarem), só passa à equipe nos
+    casos da lista ("PASSAR PARA UM HUMANO", urgência, consulta de outro número) e, ao devolver o diagnóstico, oferece
+    agendar; os balões seguem a DEC-272 e a DEC-284 (de 1 a 3, uma pergunta só, no fim). A regra da DEC-272 de não
+    oferecer consulta a quem não pediu vale para o assunto que não é da clínica, não para quem conta o que precisa;
+  - **origem:** o teste já guarda a página em que a pessoa estava e a campanha (utm_source, utm_medium e utm_campaign,
+    DEC-261). O "/" era a página inicial sem campanha: a `rx_lead_origem` passa a escrever "página inicial" (`sql/171`);
+    a origem sem página (o cadastro parado, só com a campanha) segue como antes.
+    De onde a pessoa veio antes do site (o endereço de referência) o site não manda: guardá-lo muda a Política de
+    Privacidade, e fica como questão para o Jean (abaixo).
+- **Questão respondida:** guardar também de onde a pessoa veio antes do site, só o domínio → sim (DEC-325).
+- **Descartado:** tirar os valores do teste (a demonstração deixaria de mostrar como a assistente responde preço);
+  mandar o endereço de referência sem mudar a Política.
+- **Código antigo:** —
+- **Origem:** pedido do orquestrador de 10/12/2026, a partir do lead do mini teste.
+- **Mapa:** [`site.md`](mapa/site.md), [`banco.md`](mapa/banco.md), [`funcionalidades.md`](mapa/funcionalidades.md).
+
+### DEC-325
+**De onde a pessoa veio: só o domínio, com a Política v35**
+- **Data:** 10/12/2026.
+- **Contexto:** a resposta do Jean de 10/12/2026 à questão da DEC-324: guardar de onde a pessoa veio antes do site, só o
+  domínio (como google.com), nunca o endereço completo, com a linha nova na Política, no menor PR possível.
+- **Decisão:**
+  - **o site** (`assets/consentimento.js` do `rxsync`): na primeira página da visita, se o endereço de referência é de
+    outro site, guarda na aba (`sessionStorage`, some quando a aba fecha) só o domínio, em minúsculas e sem "www.". Não
+    depende do "Aceitar" dos cookies e não vai ao Google: vai só com o que a própria pessoa manda (o teste ao vivo, o
+    pedido de demonstração e o chat), como a campanha (DEC-259). O teste e o pedido de demonstração levam o domínio na
+    página (`?ref=dominio`); o chat, no campo `referencia`;
+  - **o servidor** (`sql/172`): a `rx_lead_dominio` limpa o domínio (qualquer coisa que não seja um domínio vira nulo);
+    o chat (45 e `rx_chat_pedido_gravar`) guarda a página com o `?ref=dominio`; a `rx_lead_origem` acrescenta
+    "veio de google.com" na Central › Leads. Sem coluna nova: o domínio fica junto da página, com o mesmo prazo dela;
+  - **a Política v35** diz isso na lista do que o site guarda na aba (seção 9) e nas operações do pedido de demonstração,
+    do teste, da Maria e do chat (seção 3); a página de criar a conta aceita a v34 e a v35;
+  - **o que fica de fora:** o domínio só existe quando a primeira página da visita carrega o `consentimento.js` (quem
+    chega por um guia, sem JavaScript, fica sem); um IP ou o próprio site nunca entram. O evento do chat para a Maria
+    leva o domínio dentro da página (`origem.pagina`); passá-lo ao campo `origem.referrer` fica para outro PR.
+- **Descartado:** guardar o endereço completo de referência (pode trazer a busca da pessoa ou um identificador);
+  uma coluna nova só para o domínio (o PR menor guarda junto da página).
+- **Código antigo:** —
+- **Origem:** resposta do Jean de 10/12/2026, trazida pelo orquestrador.
+- **Mapa:** [`site.md`](mapa/site.md), [`banco.md`](mapa/banco.md), [`funcionalidades.md`](mapa/funcionalidades.md);
+  [`lgpd/controladora.md`](lgpd/controladora.md) (C2, C4 e C5).
+
+### DEC-326
+**O assistente de gestão num balão, e no painel em todos os planos**
+- **Data:** 10/12/2026.
+- **Contexto:** a decisão do Jean de 10/12/2026: o assistente de gestão (o workflow 13) era difícil de achar (um ícone
+  no alto, só no Gestão) e passa a ser de todos os planos, inclusive do teste de 7 dias; a IA da Central (o 06) ganha o
+  mesmo lugar. O desenho, a conferência dos exemplos, a pesquisa e a prancheta estão em
+  [`front/assistente-balao.md`](front/assistente-balao.md) (prancheta `_pranchetas/assistente-balao.html` do `rxsync`);
+  o Jean aprovou as fotos e respondeu as 8 questões no mesmo dia.
+- **Decisão:**
+  - **o balão:** o ícone de conversa sai do cabeçalho do painel e da Central e vira um botão no canto de baixo, à
+    direita, em todas as telas; no celular, só o desenho, acima da barra de baixo e ao lado da ação fixa da tela (que
+    encolhe para ele nunca a cobrir); do iPad em diante, com o nome "Assistente de gestão";
+  - **a apresentação:** no primeiro toque no balão (nunca sozinha), 3 passos dentro da conversa: o que ele faz, um
+    exemplo de cada nível (simples, médio, mais completo) só do que o plano da clínica tem (`rx_recursos`), e "nada muda
+    sem o sim", com o "Desfazer"; "Pular" em todos; rever por "Como funciona", no alto da conversa, e por "Rever o tour",
+    em Conta. A marca fica em `painel_usuarios.tour` (chave `assistente_gestao`, `sql/081`), por pessoa;
+  - **os exemplos:** os 12 do Jean conferidos contra o `scripts/ajustes_assistente.json`, com 4 frases trocadas e
+    confirmadas (o 1 sem número escrito; as vésperas de Natal e de Ano Novo no 5; 2 dias e 3 horas antes no 6; "antes de
+    marcar" no 10). O que está fora da lista (o link de pagamento, o telefone de urgência, a equipe, o plano) não entra;
+  - **em todos os planos, no painel:** uma chave nova da `rx_recursos`, `assistente_painel`, sempre verdadeira; o
+    `assistente_dono` continua do Gestão, do Enterprise, da liberação e do teste e passa a cobrir só o assistente **pelo
+    WhatsApp** (os números autorizados) e o **resumo do dia**. Nenhum workflow confere o nome do plano (DEC-063, DEC-102,
+    DEC-166). O teste de 7 dias segue com o que tem hoje (tudo do Gestão, DEC-166);
+  - **o nome:** "o assistente de gestão", no masculino (o dicionário e os Termos), para não confundir com "a
+    assistente" que atende os pacientes;
+  - **nasce ligado:** o assistente de gestão e o "Pode fazer alterações" vêm ligados nas contas novas, inclusive no
+    teste; nada muda sem o "sim" (DEC-209). Descer para o Essencial não desliga o assistente no painel;
+  - **o limite:** 20 perguntas por dia no Essencial e no teste; 60 no Gestão e no Enterprise, como hoje (pela
+    `rx_recursos`; o limite próprio da clínica continua valendo por cima);
+  - **o "Desfazer":** no cartão "O que mudou" e no WhatsApp ("desfaz"), por 24 horas, sem nova pergunta, só se o ajuste
+    não mudou depois;
+  - **a Central:** o mesmo balão, sem apresentação e sem exemplos na conversa vazia;
+  - **o código (saiu):** o `sql/173` (a `rx_recursos` com o `assistente_painel` e o `assistente_limite_dia`; o
+    `assistente_dono_ativa` e o `dono_pode_editar` com `SIM` por padrão nas contas novas; a `rx_cadastro_plano_desce` sem
+    desligar o assistente; a `rx_central_validar` com o recurso novo; a `rx_assistente_ajuste_propor` e a
+    `_confirmar` com o recurso por canal; o "Desfazer" no servidor: a confirmação guarda o retrato de antes, a
+    `rx_assistente_ajuste_gravada` o de depois, e a `rx_assistente_ajuste_desfazer` volta uma vez, até 24 horas depois da
+    confirmação, só o que a própria proposta mudou e só se o ajuste está como ela deixou; os Termos v15 e a Política v36);
+    o workflow 13 (o recurso pelo canal, o limite da `rx_recursos`, o "Desfazer" pelo painel e o "desfaz" no WhatsApp,
+    gravados pelo 24 como toda mudança);
+  - **o que a revisão do código acertou (saiu no mesmo par de PRs):** no painel do Essencial, as ferramentas do plano
+    Gestão ficam de fora das instruções e do pedido à IA e o "Validar ação" do 13 recusa com a frase do plano: o recado aos
+    pacientes pede o `assistente_dono`, e as leituras dos documentos, da lista de espera e das pesquisas, o `documentos`,
+    a `fila` e a `pesquisa` (os Termos v15, Anexo I, item 3). O "Desfazer" é da clínica, não da sessão: qualquer pessoa do
+    painel da clínica desfaz dentro das 24 horas (quem pode mudar o ajuste, o 24 confere pela sessão de quem tocou), fica
+    quem pediu (`desfeita_por`) e, ao abrir a conversa, o painel pede ao 13 a lista do que ainda dá para desfazer
+    (`rx_assistente_ajuste_desfaziveis`), para o "O que mudou" voltar depois de recarregar ou em outro aparelho. No
+    WhatsApp, "desfaz" com uma proposta esperando a confirmação é um "não" a ela (a anterior não é desfeita); sem
+    proposta, desfaz a última de lá, e a resposta diz a hora da mudança. Um segundo pedido em menos de 2 minutos é
+    recusado, e o pedido sai se o 24 não gravou. A criação de um item novo não se desfaz (os Termos v15 dizem). As
+    propostas saem 2 dias depois da criação, numa limpeza de todo dia no workflow 03 (`rx_assistente_propostas_limpar`):
+    nenhuma fica mais de 3 dias, como diz a Política v36. No painel, a recusa de vez deixa o botão desligado e o toque
+    entra no histórico da conversa; o 24 (ligar o assistente pede o `assistente_painel`; o limite em Resultados);
+    o painel (o balão, a apresentação, o "Desfazer", o Essencial sem o WhatsApp, os documentos, o recado aos pacientes
+    e o resumo do dia); a Central (o
+    balão, sem os exemplos); os Termos v15 e a Política v36; a página inicial, os preços e a página do painel; o
+    mapa e o catálogo.
+- **Por quê:** pedido do Jean: o que a clínica teria de achar nos Ajustes, ela só pede; o ícone do alto passava
+  despercebido. O balão aberto pela pessoa, curto e com "Pular", é o que a pesquisa do desenho (seção 5) indica.
+- **Descartado:** a apresentação abrindo sozinha (disputaria a primeira vista com o tour e o cartão de estado); o nome
+  escrito no balão do celular (ocupa a linha da ação fixa); o WhatsApp e o resumo do dia no Essencial; as 60 perguntas
+  no Essencial e no teste.
+- **Código antigo:** o ícone do assistente no alto do painel (`#btnChat`) e da Central (`#btn-assistente` no cabeçalho)
+  e os 3 exemplos da conversa vazia da Central saíram; a recusa "faz parte do plano Gestão" no pedido pelo painel (o 13,
+  o 24 e a `rx_assistente_ajuste_propor`) passou a valer só para o WhatsApp.
+- **Origem:** decisão e respostas do Jean de 10/12/2026 (Q-AB-1 a Q-AB-8 do desenho), trazidas pelo orquestrador.
+- **Mapa:** [`painel-novo.md`](mapa/painel-novo.md), [`planos.md`](mapa/planos.md),
+  [`funcionalidades.md`](mapa/funcionalidades.md), [`central.md`](mapa/central.md) (no PR do código).
+
+### DEC-327
+**Mensagem da própria clínica nunca é pergunta ao assistente de gestão**
+- **Data:** 10/12/2026.
+- **Contexto:** em 10/12/2026, às 13h42, o aviso "Você chegou ao limite de 20 perguntas por dia ao assistente" saiu do
+  número de uma clínica do Essencial dentro da conversa dela com um número de `dono_whatsapp`, sem que ninguém da clínica
+  tivesse usado o assistente. A mensagem que a clínica manda do próprio celular (fromMe) chega ao Chatwoot como
+  "incoming", na conversa com o contato (DEC-272). O "Mensagem é nova?" só a barrava quando a Evolution achava a
+  mensagem pelo id; sem o registro (um áudio, por exemplo), ela seguia. Na conversa com um número de `dono_whatsapp`, o
+  "É o dono?" via o número do contato e mandava a mensagem ao 13: ela contava no limite do dia (`uso_mensagens.dono`) e a
+  resposta saía nessa conversa. O limite de 20 do Essencial, que entrou no mesmo dia (DEC-326), fez o aviso aparecer.
+- **Decisão:**
+  - uma pergunta ao assistente é só uma mensagem de um número autorizado (`dono_whatsapp`) **confirmada** como vinda dele:
+    o "Mensagem é nova?" marca `confirmada` quando a Evolution acha a mensagem e ela não é fromMe;
+  - o "É o dono?" só abre o 13 com a mensagem confirmada; sem a confirmação, a mensagem do número do dono **para ali**:
+    nem o assistente de gestão nem o atendimento respondem, e nada conta no limite;
+  - a conversa com paciente e com qualquer outro contato não muda (o assistente de gestão nunca respondeu nelas: o 10 só
+    vai ao 13 quando o contato da conversa é um número de `dono_whatsapp`; a única escrita do 13 em conversa de paciente
+    é o recado que o dono pede, a `avisar_pacientes`);
+  - risco aceito: a mensagem de verdade do dono que a Evolution não acha (fora, lenta, áudio não gravado) fica sem
+    resposta, em vez de virar mensagem de paciente.
+- **Por quê:** a mensagem que a clínica manda nunca é pedido ao assistente; responder ou contar por ela gasta o limite do
+  dia e escreve dentro de uma conversa da clínica.
+- **Descartado:** reler a Evolution até achar a mensagem (atrasa toda mensagem do dono; fica para depois, se o dono de
+  verdade tiver mensagem sem resposta por falta do registro).
+- **Origem:** o caso de 10/12/2026 trazido pelo orquestrador.
+- **Mapa:** [`atendimento.md`](mapa/atendimento.md).
+
+### DEC-328
+**A importação da agenda aceita o arquivo .ics (Google Agenda, Outlook e Calendário do Mac), sem integração com o Google**
+- **Data:** 10/12/2026.
+- **Contexto:** a decisão do Jean de 10/12/2026: a clínica que usa o Google Agenda (ou o Outlook, ou o Calendário do
+  iPhone) quer trazer a agenda para a RXSync. O Google Agenda, o Outlook e o Calendário do Mac exportam o mesmo formato, o
+  arquivo .ics (iCalendar, RFC 5545); o Calendário do iPhone e do iPad não exporta (a agenda do iCloud sai pelo Mac). A
+  importação da DEC-093 só aceitava a planilha CSV.
+- **Decisão:**
+  - **o fluxo (sem visual):** quem importa é o dono ou a equipe, uma vez, na chegada da clínica, em todos os planos. Em
+    Agenda › Ajustes da agenda › Integração e planilhas › Importar a agenda de outro sistema, a mesma página aceita a
+    planilha CSV e o arquivo .ics. (1) Arquivo: a clínica escolhe o .ics (o texto diz como exportar do Google Agenda, que
+    baixa um .zip com o .ics dentro, do Outlook e do Calendário do Mac, no menu Arquivo, Exportar; que o Calendário do
+    iPhone não exporta; e que a RXSync não se conecta à conta). O .zip escolhido por engano recebe "Abra o .zip (no
+    iPad, toque nele no app Arquivos) e escolha o arquivo .ics de dentro"; enquanto o arquivo é lido, "Lendo o
+    arquivo…" (a leitura ou a prévia de um arquivo antigo, terminada depois, não sobrescreve a do novo). (2) Colunas: o .ics pula este passo, porque as
+    informações já são conhecidas; só com a agenda por médico ligada, a clínica escolhe o médico (e o tipo) de todas as
+    consultas do arquivo, porque o conflito de horário depende dele. (3) Prévia: as contagens de sempre, até 5 nomes de exemplo
+    (a clínica vê se o calendário certo foi escolhido), quantas entram sem telefone, com o aviso de que não recebem
+    lembrete ("ponha o telefone no título do evento antes de exportar"), e quantos telefones foram descartados. (4) "Importar N" e a confirmação, como na DEC-093. Toques do
+    arquivo escolhido até a gravação: 1 sem a agenda por médico ("Importar N"; a planilha pede 2, com o "Ver a prévia"),
+    4 com ela (médico, tipo, "Ver a prévia" e "Importar N"), mais a confirmação;
+  - **o que sai de cada evento (VEVENT), no aparelho:** o início e o fim (DTSTART e DTEND, ou DTSTART e DURATION; sem os
+    dois, a duração padrão da clínica), sempre convertidos para o fuso da clínica; o título (SUMMARY) vira o **nome do
+    paciente**, inteiro, sem o telefone quando ele estiver no título; o serviço fica "Consulta" (ou o do tipo escolhido,
+    com a agenda por médico); o UID vira o **código de origem** (o código longo do Outlook vira um código curto e fixo,
+    até 80 caracteres; cada ocorrência de um evento repetido ganha o seu); STATUS:CANCELLED vira cancelada (a futura
+    fica fora e a passada entra como histórico, como na DEC-093);
+  - **o telefone:** procurado só no texto do evento, pelo padrão de telefone brasileiro com DDD, e só os dígitos vão ao
+    servidor. Do **título**, qualquer telefone; da **descrição e do local**, só o **celular** (11 dígitos com o DDD, o
+    terceiro é 9), porque o fixo ali costuma ser o da clínica; o texto depois do link da videochamada
+    ("meet.google.com", "teams.microsoft", "zoom.us") é ignorado, e também o número logo depois de "(BR)" ou de "PIN"
+    (a sala); "PIN" em texto comum ("PIN do estacionamento") não corta nada. O **número achado na descrição ou no local
+    que aparece em eventos com nomes diferentes é descartado** (é da clínica ou da recepção, não do paciente): essas
+    consultas entram sem telefone, e a prévia diz quantos números foram descartados. O **telefone do título fica
+    sempre**, mesmo repetido em nomes diferentes ("Ana" e "Ana Souza retorno", a família no mesmo celular): o servidor
+    já separa as pessoas pelo nome e pelo telefone (`rx_paciente_achar_criar`). A origem do telefone fica no aparelho. A **descrição e o local nunca saem do aparelho** (nada
+    clínico, DEC-093): só servem para achar o telefone. Sem telefone, a consulta **entra sem telefone e sem lembrete**:
+    o lembrete fica desligado nela mesmo que a clínica marque "Mandar lembrete", e a prévia, o fim da importação e a
+    lista das importações dizem quantas;
+  - **a consulta sem telefone (`sql/174`):** nenhum paciente é achado nem criado (o paciente é achado pelo telefone e
+    pelo nome, `rx_paciente_achar_criar`; um nome igual pode ser outra pessoa). A consulta fica sem paciente até a equipe
+    pôr o telefone nela (editar a consulta já liga o paciente). A consulta sem telefone pode ser editada e remarcada
+    sem telefone (o workflow 24 aceita o telefone sem dígito, vazio ou "-", só quando ela já está sem telefone, e grava
+    vazio; tirar o telefone de uma consulta que tem continua recusado, e a folha diz "Esta consulta tem telefone: ele
+    não pode ficar vazio."). Na ficha, a consulta sem telefone diz "Sem telefone: não recebe lembrete", e a
+    importada que ganhou o telefone depois diz que o lembrete continua desligado nela (`lembrete_desligado`, que o
+    `agenda_listar` devolve). "Já existe" (sem duplicar): o mesmo código de origem, ou
+    o mesmo início e o mesmo nome numa consulta também sem telefone; a repetida no mesmo lote, o mesmo início e o mesmo
+    nome. Da planilha, o telefone continua obrigatório (o servidor só aceita o vazio com o sistema `ics`);
+  - **o fuso:** a hora com TZID usa o fuso nomeado (os nomes do Windows que o Outlook usa para o Brasil, como "E. South
+    America Standard Time", são traduzidos; um fuso que o próprio arquivo descreve com um deslocamento fixo também
+    serve); a hora em UTC (com Z) é convertida; a hora sem fuso é a da clínica. Fuso desconhecido: o evento fica fora,
+    com o motivo no relatório;
+  - **o evento de dia inteiro** (data sem hora) fica fora, com o motivo no relatório: não é uma consulta com horário;
+  - **o evento repetido (RRULE):** entram só as ocorrências de **12 meses atrás a 12 meses à frente**, nas formas
+    simples (todo dia, toda semana com os dias da semana, todo mês no mesmo dia ou no "2ª terça", todo ano; com
+    INTERVAL, COUNT e UNTIL). EXDATE tira a ocorrência; a ocorrência mudada (RECURRENCE-ID) entra no lugar da original.
+    A regra mais complicada (BYSETPOS, BYHOUR e outras) deixa a série fora, com o motivo no relatório ("importe as
+    consultas uma a uma"). Datas extras de uma série (RDATE) não entram. A data que não existe (30/02, 31/04, também
+    no UNTIL) deixa o evento fora; o laço de cada série tem um limite de 20.000 voltas (contadas mesmo quando nenhuma
+    data sai), e a série cortada nele vai ao relatório com o motivo. A série diária e a semanal sem COUNT começam perto
+    da janela (a série de 1990 não percorre os anos até hoje), e o formato de data de cada fuso é guardado: 15.000
+    eventos e 100 séries levam cerca de 1,3 s (antes, 78 s);
+  - **o arquivo:** o leitor não usa sintaxe nova (nada de lookbehind), para carregar no Safari antes do 16.4; a
+    linha que continua na seguinte (dobra de linhas) é juntada e os escapes (`\n`, `\,`, `\;`) são lidos; o alarme
+    dentro do evento (VALARM) é ignorado. O relatório de conflitos e erros continua (CSV gerado no aparelho, com o
+    início, o fim, o título e o código; nunca a descrição);
+  - **a origem:** a importação fica com o sistema `ics` (`importacoes_agenda.sistema`), para a lista das importações
+    ("Arquivo .ics") e o desfazer em 7 dias, que não muda;
+  - **nenhuma integração com o Google:** nada de ler, marcar nem pedir autorização ao Google, à Microsoft ou à Apple;
+    o leitor é código do próprio painel, sem biblioteca externa e sem chamada de rede (o teste de tela confere);
+  - **o código (saiu):** o `sql/174` (a `rx_agenda_importar` e a `rx_agenda_importacoes`, cópias das do `sql/039`, e a
+    coluna `importacoes_agenda.sem_telefone`); o workflow 24 passa o sistema `ics` (a lista fechada das colunas não
+    muda, e o `verificar.mjs` continua conferindo); o painel (`painel/importar.js` do `rxsync`, o leitor do .ics; a lista
+    das importações com o .ics e as sem telefone; a consulta sem telefone mostra "Sem telefone: não recebe lembrete" e
+    não oferece "Abrir no WhatsApp"); o teste de tela `scripts/painel_importar_ics.mjs` do `rxsync` (arquivos inventados
+    do Google, do Outlook e do Mac; o fixo da clínica, a sala do Meet, o número repetido na descrição, o do título em
+    nomes diferentes e na família, o "PIN" em texto comum, a data que não existe e o .zip), os cenários `24_agenda_importar_ics.json` e `24_agenda_editar_*` (editar e remarcar sem telefone, também com
+    "-", pôr o telefone depois, tirar o telefone recusado) e o teste `24_agenda_ics_sql174_teste.sql`.
+    O conhecimento da Maria e o guia da agenda dizem a novidade.
+- **Por quê:** a maioria das clínicas pequenas usa o Google Agenda; o .ics é o jeito de trazer a agenda sem dar à
+  RXSync acesso à conta do Google e sem mandar nada clínico ao servidor.
+- **Descartado:** a integração com o Google Agenda (ler ou marcar pela conta, pedir autorização); criar um paciente sem
+  telefone (duplicaria e misturaria pessoas de mesmo nome); ligar a consulta sem telefone ao paciente de mesmo nome;
+  expandir todas as ocorrências de um evento repetido (sem fim, sem limite); importar o evento de dia inteiro; mandar
+  a descrição ao servidor para achar o telefone lá.
+- **Questões abertas para o Jean:**
+  - **Q-ICS-1 (a planilha sem telefone):** a planilha CSV também deveria aceitar a linha sem telefone, como o .ics?
+    Sugestão: não por enquanto; a planilha quase sempre tem a coluna do telefone.
+  - **Q-ICS-2 (o telefone posto depois):** quando a equipe põe o telefone numa consulta que entrou sem, o paciente é
+    ligado, mas o lembrete continua desligado nela (a ficha diz isso). Sugestão: ligar o lembrete nesse momento, se a importação foi feita
+    com "Mandar lembrete", num PR pequeno.
+  - **Q-ICS-3 (eventos que não são consultas):** "Almoço" ou "Reunião" no mesmo calendário entram como consultas sem
+    telefone. Sugestão: deixar como está (a prévia mostra quantas entram sem telefone, até 5 nomes de exemplo, e o
+    desfazer vale 7 dias); se aparecer na prática, a prévia pode listar os títulos sem telefone para a clínica tirar os
+    que não são consultas.
+- **Situação:** vigente. Completa a DEC-093.
+- **Código antigo:** —
+- **Origem:** decisão do Jean de 10/12/2026, trazida pelo orquestrador.
+- **Mapa:** [painel](mapa/painel.md), [painel-novo](mapa/painel-novo.md), [atendimento](mapa/atendimento.md),
+  [banco](mapa/banco.md), [funcionalidades](mapa/funcionalidades.md)

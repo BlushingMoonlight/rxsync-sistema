@@ -14,7 +14,9 @@ saiu em 01/12/2026 (DEC-224).
   `localStorage` (o `verificar_site.mjs` confere). Desde o `sql/048` (DEC-109, no lugar
   do Face ID da DEC-095), depois da senha + código a Central **lembra o aparelho** e abre direto da próxima vez.
 - **IA da Central e Métricas na tela (`rxsync` #77, 23/10/2026, DEC-145 a DEC-147):**
-  - **Assistente:** botão no topo, só com a chave `tela_assistente`. No iPad deitado e no computador (1180 px ou mais)
+  - **Assistente:** o balão do canto de baixo (desde a DEC-326; antes, um botão no topo), só com a chave
+    `tela_assistente`; no celular, só o desenho, acima da barra de baixo; do iPad em diante, com o nome; some com a
+    conversa aberta. A conversa vazia não tem exemplos (DEC-326). No iPad deitado e no computador (1180 px ou mais)
     abre como painel à direita, e o menu recolhe; no iPad em pé e no celular, ocupa a tela. Aviso fixo do "nunca" no
     alto. A conversa fica **só na memória da página** (some ao recarregar, em "Nova conversa" e ao sair); vão as últimas 6
     falas como `historico`. O texto da IA vira só texto (tópicos com "- "), nunca HTML nem link.
@@ -565,6 +567,7 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-214](../decisoes.md#dec-214) · As demonstrações por link saem: a seção Demonstrações, as ações `dem_*`, as chaves `tela_demonstracoes`, `editar_demonstracoes`, `demo_links` e `demo_politica_v17` e os 3 avisos (`sql/102`)
 - [DEC-215](../decisoes.md#dec-215) · Reativar a clínica do plano anual à vista até o vencimento sugerido (`sql/103`)
 - [DEC-219](../decisoes.md#dec-219) · Termos v9 e Política v24 (aplicam a DEC-195, a DEC-216 e a DEC-218); a chave `termos_v9` (`sql/105`); quem contratou numa versão mais nova que a de quem já é cliente segue nela
+- [DEC-326](../decisoes.md#dec-326) · O assistente da Central no balão do canto de baixo, no lugar do botão do topo, e a conversa vazia sem exemplos
 - [DEC-321](../decisoes.md#dec-321) · A IA da Central pelo 08: o Claude Sonnet 5.5 (esforço médio), com a OpenAI de reserva; a chave `ia_claude_interna` liga a Central
 - [DEC-224](../decisoes.md#dec-224) · A prospecção saiu: a seção, o grupo Vendas, as ações `prosp_*`, as chaves, os avisos e o sinal de vida; o "Custo de IA (assistente da Central)" com o preço da OpenAI em 2 chaves e a ação `custo_ia_preco_salvar` (nível 1)
 - [DEC-225](../decisoes.md#dec-225) · Sem o nome antigo do mensageiro: a chave do aviso interno se chama `aviso_equipe` (`sql/110`), nos workflows, no verificador e nos cenários
