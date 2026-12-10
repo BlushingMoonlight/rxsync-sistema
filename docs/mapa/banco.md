@@ -599,7 +599,7 @@ Cada ponto leva o rótulo dele: [anotação], [risco aceito, DEC-NNN] ou [pendê
 ### Os leads (sql/124, DEC-264 e DEC-267)
 
 - A tabela `leads_marcas` (a marca guarda as fontes do lead, `p-`, `t-` e `c-` com o código, e vale enquanto uma delas existir, mesmo que o lead ganhe ou perca uma fonte) e as funções `rx_lead_chave` (o telefone só com dígitos, com o 55, ou o e-mail),
-  `rx_lead_origem` (a página e a campanha, sem o identificador do clique), `rx_lead_quando`, `rx_leads_fontes` (o pedido,
+  `rx_lead_origem` (a página e a campanha, sem o identificador do clique; desde o `sql/171`, "página inicial" no lugar de "/"), `rx_lead_quando`, `rx_leads_fontes` (o pedido,
   o teste e o cadastro parado, juntados pela pessoa), `rx_leads` (o estado de cada lead), `rx_lead_resolver`,
   `rx_lead_item`, `rx_central_leads` (a seção Leads, pelo 04), `rx_lead_email_cota` (o teto de e-mails de lead ao Jean:
   a chave `leads_email_teto`, 30 por dia, contada em `estado_workflows`) e `rx_leads_marcas_limpar`.
