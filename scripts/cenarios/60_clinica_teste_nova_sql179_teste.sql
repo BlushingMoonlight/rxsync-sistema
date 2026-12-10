@@ -80,4 +80,15 @@ SELECT pg_temp.ok((SELECT a.antiga IS NOT DISTINCT FROM (SELECT to_jsonb(c) FROM
                      FROM antes a), 'a RX-TESTE-INTERNA não mudou');
 SELECT pg_temp.ok((SELECT a.cobranca IS NOT DISTINCT FROM (SELECT valor FROM central_config WHERE chave = 'cobranca_teste_cliente')
                      FROM antes a), 'a clínica de teste da cobrança não mudou');
+-- o e-mail do dono já numa clínica de verdade: o sql/179 não grava nada e não dá erro (a publicação segue)
+SAVEPOINT antes_outra;
+DELETE FROM painel_usuarios WHERE cliente_id = 'RX-TESTE';
+DELETE FROM cadastro WHERE cliente_id = 'RX-TESTE';
+INSERT INTO painel_usuarios (cliente_id, email, papel) VALUES ('CLI-OUTRA-179', 'jean@rxsync.com.br', 'dono');
+\i sql/179_clinica_teste_nova.sql
+SELECT pg_temp.ok(NOT EXISTS (SELECT 1 FROM cadastro WHERE cliente_id = 'RX-TESTE')
+  AND (SELECT count(*) FROM painel_usuarios WHERE email = 'jean@rxsync.com.br') = 1,
+  'e-mail já em outra clínica: nada é gravado, sem erro');
+ROLLBACK TO SAVEPOINT antes_outra;
+
 ROLLBACK;

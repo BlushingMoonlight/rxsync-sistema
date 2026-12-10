@@ -10135,8 +10135,8 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
     que apaga vem depois, com o ok do Jean e o snapshot do dia (DEC-222);
   - **o que não muda:** a `RX-TESTE-INTERNA` (nem o e-mail) e a clínica de teste da cobrança
     (`cobranca_teste_cliente`).
-- **O código (saiu):** o `sql/179` (a clínica e o dono; pode rodar de novo; para com erro, sem gravar nada, se o e-mail
-  já for de uma pessoa do painel de outra clínica); o teste `60_clinica_teste_nova_sql179_teste.sql` e os cenários
+- **O código (saiu):** o `sql/179` (a clínica e o dono; pode rodar de novo; se o e-mail já for de uma pessoa do painel de
+  outra clínica, não grava nada e só avisa, sem erro, para não travar a publicação); o teste `60_clinica_teste_nova_sql179_teste.sql` e os cenários
   `25_clinica_teste_nova_sql179` e `30_clinica_teste_nova_sql179`.
 - **Pendências:** (1) o workflow 02 só aceita `CLI-*` ou `RX-TESTE-INTERNA` como clínica de uma notificação do painel:
   a `RX-TESTE` não recebe a notificação do painel até o 02 aceitar o código novo (mexer no 02 pede uma cópia nova do

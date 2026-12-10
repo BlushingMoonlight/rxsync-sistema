@@ -75,7 +75,7 @@ O que volta, linha a linha:
 - `linhas|maria_saida (ref_externa)`: os avisos à Maria que citam uma clínica de teste (o esperado é zero);
 - `email_dono_*` e `rx_teste_ja_existe`: se o e-mail do dono da clínica nova já está no painel ou num cadastro, e se o
   código `RX-TESTE` já existe (antes do Merge do `sql/179`, o esperado é zero em tudo; se o e-mail já for de uma
-  pessoa do painel de outra clínica, o `sql/179` para com erro e não grava nada);
+  pessoa do painel de outra clínica, o `sql/179` não grava nada e só avisa, sem travar a publicação);
 - `email_de_teste|tabela|n`: linhas com e-mail de domínio de teste (`.test`, `example.*`) em qualquer tabela, fora das
   clínicas (pedidos de demonstração, mini teste, chat, leads).
 

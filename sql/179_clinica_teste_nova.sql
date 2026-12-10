@@ -14,17 +14,18 @@
 --   cobrança" (central_config.cobranca_teste_cliente) também não muda aqui: é decisão do Jean, pela ficha da Central.
 -- Quem usa: o Jean, para testar o painel e o atendimento (entra no painel pelo e-mail, com o código, como qualquer dono).
 -- Pode rodar de novo sem problema: a clínica e o dono só entram se faltarem (ON CONFLICT DO NOTHING); nada é apagado nem
---   trocado. Se o e-mail já for de uma pessoa do painel de OUTRA clínica, o arquivo para com erro (nada é gravado), para
---   não criar a clínica sem dono.
+--   trocado. Se o e-mail já for de uma pessoa do painel de OUTRA clínica, nada é gravado (nem a clínica sem dono) e o
+--   arquivo só deixa um aviso (WARNING) no registro da publicação: sem erro, para não travar a publicação dos outros arquivos e workflows.
 SET LOCAL lock_timeout = '5s';
 SET LOCAL statement_timeout = '60s';
 SET client_min_messages = warning;
 
--- O e-mail do painel é único (painel_usuarios_email, sql/042): confere antes de gravar qualquer coisa.
+-- O e-mail do painel é único (painel_usuarios_email, sql/042): confere antes de gravar qualquer coisa. Se já for de
+-- outra clínica, a clínica e o dono não entram (o WHERE abaixo) e fica o aviso; o resto da publicação segue.
 DO $$
 BEGIN
   IF EXISTS (SELECT 1 FROM painel_usuarios WHERE email = 'jean@rxsync.com.br' AND cliente_id <> 'RX-TESTE') THEN
-    RAISE EXCEPTION 'sql/179: o e-mail do dono já entra no painel de outra clínica; a RX-TESTE não foi criada (DEC-333).';
+    RAISE WARNING 'sql/179: o e-mail do dono já entra no painel de outra clínica; a RX-TESTE não foi criada (DEC-333).';
   END IF;
 END $$;
 
@@ -36,13 +37,13 @@ INSERT INTO cadastro (
   plano, status, modalidade, ativo, fuso_horario, instancia_evolution,
   token_conexao, token_autoedicao
 )
-VALUES (
+SELECT
   'RX-TESTE', 'SIM', 'Clínica de Teste RXSync',
   'RXSync — clínica de teste', 'Equipe RXSync', 'jean@rxsync.com.br',
   'Gestao', 'Em implantação', 'contratado', '', 'America/Sao_Paulo', 'rx-teste',
   substr(md5(random()::text || clock_timestamp()::text), 1, 28),
   substr(md5(random()::text || clock_timestamp()::text), 1, 28)
-)
+ WHERE NOT EXISTS (SELECT 1 FROM painel_usuarios WHERE email = 'jean@rxsync.com.br' AND cliente_id <> 'RX-TESTE')
 ON CONFLICT (cliente_id) DO NOTHING;
 
 -- O dono do painel, sem senha (ele entra pelo código de 6 dígitos ao e-mail e cria a senha no primeiro acesso, sql/042).
