@@ -585,6 +585,12 @@ Cada ponto leva o rótulo dele: [anotação], [risco aceito, DEC-NNN] ou [pendê
   `rx_asaas_pedido_resultado`. A `rx_central_clinicas` vale a do `sql/103` (o limite do vencimento ao reativar o plano
   anual à vista, DEC-215).
 
+### A clínica de teste nova (sql/179, DEC-333)
+
+- O `sql/179` cria a `RX-TESTE` no `cadastro` (interna, zerada, o e-mail `jean@rxsync.com.br`) e o dono dela no
+  `painel_usuarios`; nenhuma tabela nem função nova. A `RX-TESTE-INTERNA` (`sql/005`) fica; o inventário do que é de
+  teste está em [`auditorias/2026-12-10-dados-de-teste.md`](../auditorias/2026-12-10-dados-de-teste.md).
+
 ### A saída da prospecção (sql/109 e sql/112, DEC-224)
 
 - `sql/109`: as 15 funções da Central recriadas sem a prospecção (`rx_central`, `rx_central_nivel`, `rx_central_niveis`,

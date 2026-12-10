@@ -361,6 +361,7 @@ correspondente.
 | [DEC-329](#dec-329) | As respostas do Jean às questões da DEC-328: a planilha CSV também aceita a consulta sem telefone (sem lembrete); Hoje ("Precisa de você") e o filtro "Sem telefone" da Agenda mostram quantas e onde completar; quando o telefone chega, o lembrete passa a valer se a importação foi feita com "Mandar lembrete" (gatilho no banco, `sql/175`); os eventos que não são consultas ficam como estão | vigente | — |
 | [DEC-330](#dec-330) | O resumo do teste grátis por e-mail tem frequência por clínica: diária (o padrão de todas) ou semanal (a semana toda, quando o período desde o último resumo, ou o go-live, chega a 7 dias), mudada na Central (Configurações da clínica), sem código de clínica no workflow 25; a CLI-914 fica no semanal (`sql/176`) | vigente | — |
 | [DEC-332](#dec-332) | Todas as clínicas no Claude com a chave `ia_claude_todas`, sem esperar os Termos v14 (a `rx_ia_claude_termos_ok` sai da escolha); a OpenAI fica só de reserva; a Política em vigor já cita a Anthropic, sem versão nova nem aviso; o risco jurídico escrito (`sql/178`) | vigente | — |
+| [DEC-333](#dec-333) | A clínica de teste nova, do zero: a `RX-TESTE`, interna, zerada, com o e-mail e o dono do painel `jean@rxsync.com.br` (`sql/179`); a marca de interna a deixa fora de leads, Maria, retomada, Termos, cobrança, teste e resumo; a `RX-TESTE-INTERNA` antiga fica até o PR que apaga os dados de teste | vigente | — |
 | [DEC-099](#dec-099) | Link de pagamento para a consulta marcada pela equipe, só quando ela pede | vigente | — |
 
 ## Códigos antigos
@@ -10165,3 +10166,39 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
 - **Código antigo:** —
 - **Origem:** decisão do Jean de 10/12/2026, 15h45, trazida pelo orquestrador.
 - **Mapa:** [sistema](mapa/sistema.md), [banco](mapa/banco.md), [funcionalidades](mapa/funcionalidades.md)
+### DEC-333
+**A clínica de teste nova, do zero (RX-TESTE)**
+- **Data:** 10/12/2026.
+- **Contexto:** a decisão do Jean de 10/12/2026 (15h55), trazida pelo orquestrador: a `RX-TESTE-INTERNA` (`sql/005`)
+  tem no cadastro o e-mail antigo do `sql/005`, que ninguém reconhece, e nenhum dono no painel.
+- **Decisão:**
+  - **o fluxo (sem visual, não muda tela):** o Jean entra no painel da clínica nova como qualquer dono (o e-mail, o
+    código de 6 dígitos e a senha no primeiro acesso, DEC-097); nada sai para fora por causa dela;
+  - **a clínica nova:** `RX-TESTE`, `interna = 'SIM'`, Gestão, "Em implantação", contratada, sem WhatsApp, o e-mail do
+    cadastro e o dono do painel `jean@rxsync.com.br`, zerada (nenhuma linha fora do `cadastro` e do dono). Nasce por
+    SQL, sem passar pelo formulário do site (workflow 20) nem pelo onboarding (21 e 22): nenhum e-mail de cadastro ou
+    de boas-vindas;
+  - **o que a protege de cada disparo** é a marca de interna, que já existe: leads (`sql/124`), avisos à Maria
+    (`sql/135`), retomada por e-mail (`sql/153`, workflow 47), aviso de 30 dias dos Termos (`sql/142`), cobrança
+    (workflow 30), teste grátis e resumo (workflow 25), gestão de assinantes (31), medição do cadastro (`sql/155`) e o
+    "Reenviar o onboarding" (`sql/152`). Nenhum workflow nem função precisou mudar;
+  - **o inventário** do que é de teste no banco de produção (só a lista, com a consulta só de leitura) está em
+    [`auditorias/2026-12-10-dados-de-teste.md`](auditorias/2026-12-10-dados-de-teste.md). **Nada foi apagado**: o PR
+    que apaga vem depois, com o ok do Jean e o snapshot do dia (DEC-222);
+  - **o que não muda:** a `RX-TESTE-INTERNA` (nem o e-mail) e a clínica de teste da cobrança
+    (`cobranca_teste_cliente`).
+- **O código (saiu):** o `sql/179` (a clínica e o dono; pode rodar de novo; se o e-mail já for de uma pessoa do painel de
+  outra clínica, não grava nada e só avisa, sem erro, para não travar a publicação); o teste `60_clinica_teste_nova_sql179_teste.sql` e os cenários
+  `25_clinica_teste_nova_sql179` e `30_clinica_teste_nova_sql179`.
+- **Pendências:** (1) o workflow 02 só aceita `CLI-*` ou `RX-TESTE-INTERNA` como clínica de uma notificação do painel:
+  a `RX-TESTE` não recebe a notificação do painel até o 02 aceitar o código novo (mexer no 02 pede uma cópia nova do
+  n8n; fica para o PR seguinte).
+- **Decisões para o Jean:** (1) a `RX-TESTE` passa a ser a clínica de teste da cobrança (pela ficha da Central)?
+  (2) o roteiro de testes (`docs/testes/roteiro-final.md`) passa a usar a `RX-TESTE`?
+- **Por quê:** uma clínica de teste com dono conhecido e sem dado antigo; a marca de interna que já existe evita código
+  novo em cada workflow.
+- **Descartado:** trocar o e-mail da `RX-TESTE-INTERNA` (o Jean pediu uma clínica do zero); apagar a antiga neste PR.
+- **Situação:** vigente.
+- **Código antigo:** —
+- **Origem:** decisão do Jean de 10/12/2026, trazida pelo orquestrador.
+- **Mapa:** [banco](mapa/banco.md)
