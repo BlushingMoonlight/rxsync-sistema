@@ -9,7 +9,8 @@
 --      (10/12/2026, 0h em Brasília) e a hora em texto fora do formato AAAA-MM-DD HH:MM;
 --   5) a hora em texto (a da lista do sql/169): lida em Brasília e gravada no fim do minuto (10:30 vira 10:30:59 de
 --      Brasília, 13:30:59 em UTC), nunca antes do ok;
---   4) o efeito: com a ia_claude_todas ligada, a clínica passa ao Claude logo depois do aceite (antes, a OpenAI); e o 25
+--   4) o efeito: com a ia_claude_todas ligada, a clínica está no Claude antes e depois do aceite (desde o sql/178,
+--      DEC-332; antes, só depois); e o 25
 --      não manda o aviso de 30 dias da v14 a quem aceitou, mas manda a quem não aceitou.
 -- Uso: psql -v ON_ERROR_STOP=1 -d <banco de teste> -f scripts/cenarios/59_aceite_whatsapp_sql169_teste.sql
 BEGIN;
@@ -45,7 +46,8 @@ INSERT INTO cadastro (cliente_id, email, nome_exibicao, status, ativo, modalidad
 INSERT INTO aceites_documentos (cliente_id, documento, versao, contexto, ip, user_agent)
 VALUES ('CLI-T169-J', 'termos', '2026-12-v14', 'painel_nova_versao', '203.0.113.9', 'Navegador de teste');
 
-SELECT pg_temp.ok(rx_ia_escolher('CLI-T169-W', '10')->>'provedor' = 'openai', 'antes do aceite, a clínica fica na OpenAI');
+-- Desde o sql/178 (DEC-332), com a ia_claude_todas ligada a clínica já está no Claude antes do aceite.
+SELECT pg_temp.ok(rx_ia_escolher('CLI-T169-W', '10')->>'provedor' = 'claude', 'antes do aceite, a clínica já está no Claude (sql/178)');
 
 -- 3) As recusas (antes de gravar).
 SELECT pg_temp.ok(pg_temp.recusa('CLI-T169-NAO-EXISTE', now() - interval '1 hour', 'não existe'), 'recusa a clínica que não existe');
@@ -93,7 +95,7 @@ SELECT pg_temp.ok(pg_temp.aceites('CLI-T169-J') = 1, 'e fica com o aceite do pai
 -- 4) O efeito.
 SELECT pg_temp.ok(rx_ia_escolher('CLI-T169-W', '10')->>'provedor' = 'claude' AND rx_ia_escolher('CLI-T169-W', '13')->>'provedor' = 'claude',
   'com o aceite, a clínica passa ao Claude na hora (10 e 13)');
-SELECT pg_temp.ok(rx_ia_escolher('CLI-T169-S', '10')->>'provedor' = 'openai', 'quem não aceitou continua na OpenAI');
+SELECT pg_temp.ok(rx_ia_escolher('CLI-T169-S', '10')->>'provedor' = 'claude', 'quem não aceitou também está no Claude (sql/178)');
 CREATE TEMP TABLE t169_rodada AS SELECT * FROM rx_termos_avisos_reservar(500, pg_temp.em(1, 10));
 -- Desde o sql/173 a versão mais nova é a v15: quem aceitou a v14 ainda recebe o aviso da v15, nunca o da v14.
 SELECT pg_temp.ok(NOT EXISTS (SELECT 1 FROM t169_rodada WHERE cliente_id IN ('CLI-T169-W', 'CLI-T169-J') AND versao = '2026-12-v14'),

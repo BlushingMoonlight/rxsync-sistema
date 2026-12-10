@@ -1,0 +1,16 @@
+{
+  "_sobre": "Workflow 30 (sql/179, DEC-333): a clínica de teste nova (RX-TESTE, interna) com o aceite registrado, CPF e valor, como uma clínica de verdade, nunca entra no \"Quem cobrar\" (nem na produção); a clínica de verdade, sim. (antes: psql -c \"INSERT INTO cadastro (cliente_id, email, nome_exibicao, representante_nome, representante_cpf, status, ativo, modalidade, valor_mensal, data_aceite) VALUES ('CLI-COB-REAL', 'real@clinica.test', 'Clínica Real', 'Ana', '52998224725', 'Aceite registrado', 'NAO', 'contratado', '299', '2026-10-01 10:00:00'); UPDATE cadastro SET status = 'Aceite registrado', representante_cpf = '11144477735', valor_mensal = '299', data_aceite = '2026-10-01 10:00:00' WHERE cliente_id = 'RX-TESTE'; UPDATE central_config SET valor = 'producao' WHERE chave = 'asaas_ambiente'\")",
+  "inicio": "Ler cadastros",
+  "itens": [
+    {}
+  ],
+  "ate": "Quem cobrar",
+  "_espera": [
+    "\"cliente_id\":\"CLI-COB-REAL\"",
+    "\"tipo\":\"contrato\""
+  ],
+  "_nao_espera": [
+    "RX-TESTE",
+    "jean@rxsync.com.br"
+  ]
+}
