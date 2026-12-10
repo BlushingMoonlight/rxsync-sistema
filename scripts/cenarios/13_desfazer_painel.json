@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 13 (DEC-326): o botão \"Desfazer\" do painel manda o número da proposta, sem mensagem. Esperado: não passa pela IA nem pelo limite; pede à \"Ferramenta do assistente\" o desfazer_ajuste com a proposta e a clínica e a sessão do \"Achar cliente\"; a resposta diz o que foi desfeito. (antes: psql -f scripts/cenarios/29_painel_dados.sql)",
+  "_sobre": "Workflow 13 (DEC-326): o botão \"Desfazer\" do painel manda o número da proposta, sem mensagem. Esperado: não passa pela IA nem pelo limite; pede à \"Ferramenta do assistente\" o desfazer_ajuste com a proposta e a clínica e a sessão do \"Achar cliente\"; a resposta diz o que foi desfeito e a hora da mudança. (antes: psql -f scripts/cenarios/29_painel_dados.sql)",
   "inicio": "Webhook (assistente)",
   "itens": [
     {
@@ -20,14 +20,15 @@
         "ok": true,
         "desfeito": true,
         "o_que": "Serviços e consultas (Assistente › Sua clínica)",
-        "como_ficou": "Consulta dermatológica"
+        "como_ficou": "Consulta dermatológica",
+        "quando": "hoje às 14:32"
       }
     ]
   },
   "_espera": [
     "desfazer_ajuste",
     "\"proposta\":\"9001\"",
-    "Desfeito: Serviços e consultas voltou a ficar como estava (Consulta dermatológica).",
+    "Desfeito: a mudança de hoje às 14:32. Serviços e consultas voltou a ficar como estava (Consulta dermatológica).",
     "\"desfeito\":true",
     "\"areas\":[\"ajustes\"]"
   ],

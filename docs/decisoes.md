@@ -9812,8 +9812,22 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
     `rx_assistente_ajuste_gravada` o de depois, e a `rx_assistente_ajuste_desfazer` volta uma vez, até 24 horas depois da
     confirmação, só o que a própria proposta mudou e só se o ajuste está como ela deixou; os Termos v15 e a Política v36);
     o workflow 13 (o recurso pelo canal, o limite da `rx_recursos`, o "Desfazer" pelo painel e o "desfaz" no WhatsApp,
-    gravados pelo 24 como toda mudança); o 24 (ligar o assistente pede o `assistente_painel`; o limite em Resultados);
-    o painel (o balão, a apresentação, o "Desfazer", o Essencial sem o WhatsApp e sem os documentos); a Central (o
+    gravados pelo 24 como toda mudança);
+  - **o que a revisão do código acertou (saiu no mesmo par de PRs):** no painel do Essencial, as ferramentas do plano
+    Gestão ficam de fora das instruções e do pedido à IA e o "Validar ação" do 13 recusa com a frase do plano: o recado aos
+    pacientes pede o `assistente_dono`, e as leituras dos documentos, da lista de espera e das pesquisas, o `documentos`,
+    a `fila` e a `pesquisa` (os Termos v15, Anexo I, item 3). O "Desfazer" é da clínica, não da sessão: qualquer pessoa do
+    painel da clínica desfaz dentro das 24 horas (quem pode mudar o ajuste, o 24 confere pela sessão de quem tocou), fica
+    quem pediu (`desfeita_por`) e, ao abrir a conversa, o painel pede ao 13 a lista do que ainda dá para desfazer
+    (`rx_assistente_ajuste_desfaziveis`), para o "O que mudou" voltar depois de recarregar ou em outro aparelho. No
+    WhatsApp, "desfaz" com uma proposta esperando a confirmação é um "não" a ela (a anterior não é desfeita); sem
+    proposta, desfaz a última de lá, e a resposta diz a hora da mudança. Um segundo pedido em menos de 2 minutos é
+    recusado, e o pedido sai se o 24 não gravou. A criação de um item novo não se desfaz (os Termos v15 dizem). As
+    propostas saem 2 dias depois da criação, numa limpeza de todo dia no workflow 03 (`rx_assistente_propostas_limpar`):
+    nenhuma fica mais de 3 dias, como diz a Política v36. No painel, a recusa de vez deixa o botão desligado e o toque
+    entra no histórico da conversa; o 24 (ligar o assistente pede o `assistente_painel`; o limite em Resultados);
+    o painel (o balão, a apresentação, o "Desfazer", o Essencial sem o WhatsApp, os documentos, o recado aos pacientes
+    e o resumo do dia); a Central (o
     balão, sem os exemplos); os Termos v15 e a Política v36; a página inicial, os preços e a página do painel; o
     mapa e o catálogo.
 - **Por quê:** pedido do Jean: o que a clínica teria de achar nos Ajustes, ela só pede; o ícone do alto passava

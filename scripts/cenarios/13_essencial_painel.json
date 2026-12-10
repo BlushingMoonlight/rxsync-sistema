@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 13 (DEC-326, sql/173): o Essencial conversa com o assistente de gestão pelo painel. A conta nasceu com o assistente ligado (o DEFAULT do sql/173; o 29_painel_dados.sql não liga nada). Esperado: ok, pelo painel, com o limite de 20 perguntas por dia do Essencial. (antes: psql -f scripts/cenarios/29_painel_dados.sql)",
+  "_sobre": "Workflow 13 (DEC-326, sql/173): o Essencial conversa com o assistente de gestão pelo painel. A conta nasceu com o assistente ligado (o DEFAULT do sql/173; o 29_painel_dados.sql não liga nada). Esperado: ok, pelo painel, com o limite de 20 perguntas por dia do Essencial e sem as ferramentas do plano Gestão (documentos, lista de espera, pesquisa e recado aos pacientes). (antes: psql -f scripts/cenarios/29_painel_dados.sql)",
   "inicio": "Webhook (assistente)",
   "itens": [
     {
@@ -17,9 +17,10 @@
     "\"ok\":true",
     "\"canal\":\"painel\"",
     "\"limite\":20",
-    "\"desfazer\":\"\""
+    "\"desfazer\":\"\"",
+    "\"fora\":[\"ver_documentos\",\"ver_lista_espera\",\"ver_avaliacoes\",\"avisar_pacientes\"]"
   ],
   "_nao_espera": [
-    "faz parte do plano"
+    "\"ok\":false"
   ]
 }

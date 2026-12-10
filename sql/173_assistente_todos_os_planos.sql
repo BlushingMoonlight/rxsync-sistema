@@ -15,19 +15,23 @@
 --      rx_assistente_ajuste_foto (o retrato só do que a ação mexe), rx_assistente_ajuste_propor e
 --      rx_assistente_ajuste_confirmar (cópias das do sql/094: conferem o assistente_painel no pedido do painel e o
 --      assistente_dono no do WhatsApp; a confirmação guarda o retrato de antes), rx_assistente_ajuste_gravada (o 13 avisa
---      que o 24 gravou: guarda o retrato de depois; ou que o desfazer gravou) e rx_assistente_ajuste_desfazer (devolve o
---      pedido que volta o ajuste: uma vez, só dentro de 24 horas da confirmação, só o que a própria proposta mudou e só
---      se ninguém mudou o ajuste depois). As propostas passam a sair 2 dias depois (antes, 1), para o "Desfazer" valer
---      as 24 horas inteiras;
+--      que o 24 gravou: guarda o retrato de depois; ou que o desfazer gravou, ou não, e aí o pedido sai),
+--      rx_assistente_ajuste_desfazer (devolve o pedido que volta o ajuste: qualquer pessoa da clínica pelo painel, e pelo
+--      WhatsApp a última mudança de lá ou o "não" à proposta esperando; uma vez, só dentro de 24 horas da confirmação, só
+--      o que a própria proposta mudou, não a criação de item novo, só se ninguém mudou o ajuste depois e sem um segundo
+--      pedido em 2 minutos; guarda quem pediu), rx_assistente_ajuste_desfaziveis (o que ainda pode ser desfeito, para o
+--      painel mostrar ao abrir a conversa) e rx_assistente_quando (a hora no fuso da clínica). As propostas passam a sair
+--      2 dias depois (antes, 1), pela rx_assistente_propostas_limpar, todo dia no workflow 03 e a cada proposta nova;
 --   6) os Termos 2026-12-v15 (publicados em 10/12/2026): o assistente de gestão no Painel de Configuração em todos os
 --      planos, com o limite de perguntas e o "Desfazer"; o aviso de 30 dias sai a partir do dia seguinte (sql/168).
 --   7) rx_politica_vigente: a Política v36 (aceita também a v35), que diz as conversas com o assistente de gestão no
 --      painel em todos os planos.
--- Quem usa: workflow 13 (rx_recursos, propor, confirmar, gravada e desfazer), workflow 24 (rx_recursos), a Central
+-- Quem usa: workflow 13 (rx_recursos, propor, confirmar, gravada, desfazer e desfaziveis), workflow 03
+--   (rx_assistente_propostas_limpar), workflow 24 (rx_recursos), a Central
 --   (rx_central_validar), o painel (pela rx_recursos que o 24 devolve), os Termos (rx_termos_vigente, sql/142) e a página
 --   de criar a conta (rx_politica_vigente, pela rx_conta_pedir).
--- Pode rodar de novo: sim (CREATE OR REPLACE, ADD COLUMN IF NOT EXISTS, ALTER ... SET DEFAULT, ON CONFLICT DO NOTHING; a
---   v15 só entra uma vez).
+-- Pode rodar de novo: sim (CREATE OR REPLACE, ADD COLUMN IF NOT EXISTS, DROP CONSTRAINT IF EXISTS e ADD CONSTRAINT,
+--   ALTER ... SET DEFAULT, ON CONFLICT DO NOTHING; a v15 só entra uma vez).
 -- Funções copiadas (um SQL futuro que mexer nelas parte desta versão): rx_recursos (sql/068), rx_cadastro_plano_desce
 --   (sql/046), rx_central_validar (sql/029), rx_assistente_ajuste_propor e rx_assistente_ajuste_confirmar (sql/094); só os
 --   trechos marcados "sql/173" mudam.
@@ -212,7 +216,15 @@ COMMENT ON COLUMN assistente_propostas.foto_antes IS 'O retrato do ajuste na con
 COMMENT ON COLUMN assistente_propostas.foto_depois IS 'O retrato do ajuste logo depois de o workflow 24 gravar. O "Desfazer" só vale enquanto o ajuste continua igual a este retrato: se alguém mudou depois, não desfaz (sql/173, DEC-326).';
 COMMENT ON COLUMN assistente_propostas.gravada_em IS 'Quando o workflow 24 gravou a mudança confirmada (o 13 avisa pela rx_assistente_ajuste_gravada). Vazio: não gravou, e não há o que desfazer (sql/173).';
 COMMENT ON COLUMN assistente_propostas.desfeita_em IS 'Quando a mudança foi desfeita pelo "Desfazer" do painel ou pelo "desfaz" do WhatsApp. Uma vez só, até 24 horas depois da confirmação (sql/173, DEC-326).';
-COMMENT ON TABLE assistente_propostas IS 'Assistente de gestão (workflow 13, DEC-209, DEC-326): a proposta de mudança de um ajuste (antes e depois), válida por 10 minutos; só grava depois da confirmação da pessoa, numa mensagem posterior; a mudança gravada pode ser desfeita por 24 horas. Sai 2 dias depois (na proposta seguinte de qualquer clínica).';
+ALTER TABLE assistente_propostas ADD COLUMN IF NOT EXISTS desfazer_pedido_em timestamptz;   -- sql/173: quando o "Desfazer" foi pedido (segura um segundo pedido por 2 minutos; sai se o 24 não gravou)
+ALTER TABLE assistente_propostas ADD COLUMN IF NOT EXISTS desfeita_por text;               -- sql/173: quem pediu o "Desfazer": o número da pessoa do painel (painel_usuarios.id) ou 'whatsapp'
+COMMENT ON COLUMN assistente_propostas.desfazer_pedido_em IS 'Quando o "Desfazer" foi pedido. Um segundo pedido da mesma mudança em menos de 2 minutos é recusado; se o workflow 24 não gravou, volta a vazio (sql/173, DEC-326).';
+COMMENT ON COLUMN assistente_propostas.desfeita_por IS 'Quem pediu o "Desfazer": o número da pessoa do painel (painel_usuarios.id, qualquer pessoa da clínica que pode mudar o ajuste) ou ''whatsapp'' (o dono pelo WhatsApp). Vazio se o workflow 24 não gravou (sql/173, DEC-326).';
+-- A proposta que a pessoa recusou ("desfaz" pelo WhatsApp com uma proposta esperando a confirmação) fica como 'recusada'.
+ALTER TABLE assistente_propostas DROP CONSTRAINT IF EXISTS assistente_propostas_situacao_check;
+ALTER TABLE assistente_propostas ADD CONSTRAINT assistente_propostas_situacao_check CHECK (situacao IN ('aberta', 'confirmada', 'trocada', 'recusada'));
+COMMENT ON COLUMN assistente_propostas.situacao IS 'aberta (esperando a confirmação), confirmada, trocada por outra proposta da mesma pessoa ou recusada (o "desfaz" do WhatsApp com a proposta esperando; sql/173).';
+COMMENT ON TABLE assistente_propostas IS 'Assistente de gestão (workflow 13, DEC-209, DEC-326): a proposta de mudança de um ajuste (antes e depois), válida por 10 minutos; só grava depois da confirmação da pessoa, numa mensagem posterior; a mudança gravada pode ser desfeita por 24 horas. Sai 2 dias depois da criação, na limpeza de todo dia (workflow 03) ou na proposta seguinte: no máximo 3 dias (sql/173).';
 
 -- O retrato de um ajuste, só do que a ação mexe, tirado da rx_assistente_ajuste_estado (sql/094): os campos do "salvar",
 -- a lista inteira das perguntas frequentes, os feriados, um médico, um tipo de consulta, os horários de um médico, uma
@@ -280,6 +292,15 @@ BEGIN
 END $$;
 COMMENT ON FUNCTION rx_assistente_ajuste_foto(text, text, jsonb) IS 'Assistente de gestão (sql/173, DEC-326): o retrato de um ajuste, só do que a ação mexe, no formato do pedido ao workflow 24 (para o "Desfazer" mandar o de antes). Vazio quando a ação cria um item novo ou o item não existe.';
 
+-- A limpeza das propostas: 2 dias depois da criação (o "Desfazer" vale 24 horas da confirmação, que vem até 10 minutos
+-- depois). Roda todo dia no workflow 03 ("Apagar propostas do assistente") e também a cada proposta nova: cada proposta fica
+-- no máximo 3 dias, como diz a Política v36. Devolve quantas saíram.
+CREATE OR REPLACE FUNCTION rx_assistente_propostas_limpar() RETURNS int LANGUAGE sql AS $$
+  WITH apagadas AS (DELETE FROM assistente_propostas WHERE criada_em < now() - interval '2 days' RETURNING 1)
+  SELECT count(*)::int FROM apagadas;
+$$;
+COMMENT ON FUNCTION rx_assistente_propostas_limpar() IS 'Assistente de gestão (sql/173, DEC-326): apaga as propostas de mudança 2 dias depois da criação (as conversas e o "como estava antes" do "Desfazer"); rodando todo dia, nenhuma fica mais de 3 dias, como diz a Política v36. Quem usa: workflow 03 (todo dia) e rx_assistente_ajuste_propor.';
+
 -- Guarda a proposta. (cópia do sql/094; sql/173: o recurso pelo canal, assistente_painel no painel e assistente_dono no
 -- WhatsApp, e a limpeza de 2 dias)
 -- Recusa sem o "pode fazer alterações", ação fora da lista, campo de fora e o link de pagamento do tipo de consulta. A
@@ -309,8 +330,8 @@ BEGIN
   END IF;
   -- O link de pagamento do tipo de consulta leva dinheiro para outro lugar: nunca pelo assistente (sem o campo, o 24 mantém o link).
   IF p_acao = 'agenda_tipo_salvar' THEN v_dados := v_dados - 'link_pagamento'; END IF;
-  -- sql/173: 2 dias (antes, 1), para a mudança confirmada poder ser desfeita nas 24 horas inteiras.
-  DELETE FROM assistente_propostas WHERE criada_em < now() - interval '2 days';
+  -- sql/173: 2 dias (antes, 1), para a mudança confirmada poder ser desfeita nas 24 horas inteiras (também todo dia, no 03).
+  PERFORM rx_assistente_propostas_limpar();
   UPDATE assistente_propostas SET situacao = 'trocada', decidida_em = now() WHERE cliente_id = c.cliente_id AND quem = v_quem AND situacao = 'aberta';
   INSERT INTO assistente_propostas (cliente_id, quem, rodada, acao, dados, o_que, antes, depois)
   VALUES (c.cliente_id, v_quem, p_rodada, p_acao, v_dados, left(COALESCE(p_o_que, ''), 200), left(COALESCE(p_antes, ''), 3000), left(COALESCE(p_depois, ''), 3000))
@@ -354,15 +375,22 @@ BEGIN
 END $$;
 COMMENT ON FUNCTION rx_assistente_ajuste_confirmar(text, text, text) IS 'Assistente de gestão (workflow 13, DEC-209, DEC-326): entrega a última proposta aberta da pessoa para o workflow 24 gravar; só em outra rodada da conversa (a resposta da pessoa veio depois da proposta) e dentro dos 10 minutos. Guarda o retrato de antes (o "Desfazer") e devolve o número da proposta.';
 
--- O 13 avisa o que o workflow 24 gravou (só quando o 24 respondeu ok): p_passo 'confirmar' guarda o retrato de depois
--- (a partir daí o "Desfazer" vale); 'desfazer' marca a proposta como desfeita. Devolve true só quando marcou agora.
--- Nunca dá erro (o aviso é o último passo da ferramenta).
+-- O 13 avisa o que o workflow 24 gravou: p_passo 'confirmar' guarda o retrato de depois (a partir daí o "Desfazer" vale);
+-- 'desfazer' marca a proposta como desfeita. Se o 24 não gravou o desfazer (p_ok falso), o pedido sai (o "Desfazer" volta
+-- a valer). Devolve true só quando marcou agora. Nunca dá erro (o aviso é o último passo da ferramenta).
 CREATE OR REPLACE FUNCTION rx_assistente_ajuste_gravada(p_cliente text, p_proposta text, p_passo text, p_ok boolean) RETURNS boolean LANGUAGE plpgsql AS $$
 DECLARE p assistente_propostas;
 BEGIN
-  IF p_ok IS NOT TRUE OR COALESCE(p_proposta, '') !~ '^\d{1,18}$' THEN RETURN false; END IF;
+  IF COALESCE(p_proposta, '') !~ '^\d{1,18}$' THEN RETURN false; END IF;
   SELECT * INTO p FROM assistente_propostas WHERE id = p_proposta::bigint AND cliente_id = btrim(COALESCE(p_cliente, '')) AND situacao = 'confirmada' FOR UPDATE;
   IF p.id IS NULL THEN RETURN false; END IF;
+  IF p_ok IS NOT TRUE THEN
+    -- O 24 recusou ou falhou: o pedido de desfazer sai, e a mudança pode ser desfeita de novo.
+    IF p_passo = 'desfazer' AND p.desfeita_em IS NULL THEN
+      UPDATE assistente_propostas SET desfazer_pedido_em = NULL, desfeita_por = NULL WHERE id = p.id;
+    END IF;
+    RETURN false;
+  END IF;
   IF p_passo = 'confirmar' AND p.gravada_em IS NULL THEN
     UPDATE assistente_propostas SET gravada_em = now(), foto_depois = rx_assistente_ajuste_foto(p.cliente_id, p.acao, p.dados) WHERE id = p.id;
     RETURN true;
@@ -374,33 +402,62 @@ BEGIN
 EXCEPTION WHEN others THEN
   RETURN false;
 END $$;
-COMMENT ON FUNCTION rx_assistente_ajuste_gravada(text, text, text, boolean) IS 'Assistente de gestão (workflow 13, sql/173, DEC-326): o 24 gravou. ''confirmar'': guarda o retrato de depois (o "Desfazer" passa a valer). ''desfazer'': marca a proposta como desfeita. Devolve true só quando marcou agora; nunca dá erro.';
+COMMENT ON FUNCTION rx_assistente_ajuste_gravada(text, text, text, boolean) IS 'Assistente de gestão (workflow 13, sql/173, DEC-326): o 24 gravou. ''confirmar'': guarda o retrato de depois (o "Desfazer" passa a valer). ''desfazer'': marca a proposta como desfeita; se o 24 não gravou, tira o pedido (o "Desfazer" volta a valer). Devolve true só quando marcou agora; nunca dá erro.';
 
--- O "Desfazer" (o botão do painel, com o número da proposta, ou o "desfaz" do WhatsApp, a última mudança da pessoa):
--- devolve o pedido ao workflow 24 que volta o ajuste ao retrato de antes. Só a mudança que a própria pessoa (a mesma
--- sessão do painel, ou o WhatsApp) confirmou; uma vez; até 24 horas da confirmação; só depois de gravada; só se o ajuste
--- continua igual ao retrato de depois (se alguém mudou depois, não desfaz). Nada é gravado aqui: o 13 manda ao 24 e avisa
--- pela rx_assistente_ajuste_gravada.
+-- A hora de uma mudança no fuso da clínica, para a resposta ("hoje às 14:32", "ontem às 18:05").
+CREATE OR REPLACE FUNCTION rx_assistente_quando(p_fuso text, p_em timestamptz) RETURNS text LANGUAGE sql STABLE AS $$
+  WITH z AS (SELECT CASE WHEN p_fuso IN ('America/Sao_Paulo', 'America/Cuiaba', 'America/Manaus', 'America/Rio_Branco', 'America/Noronha')
+                         THEN p_fuso ELSE 'America/Sao_Paulo' END AS tz)
+  SELECT CASE WHEN (p_em AT TIME ZONE z.tz)::date = (now() AT TIME ZONE z.tz)::date THEN 'hoje'
+              WHEN (p_em AT TIME ZONE z.tz)::date = (now() AT TIME ZONE z.tz)::date - 1 THEN 'ontem'
+              ELSE to_char(p_em AT TIME ZONE z.tz, 'DD/MM') END || ' às ' || to_char(p_em AT TIME ZONE z.tz, 'HH24:MI')
+    FROM z;
+$$;
+COMMENT ON FUNCTION rx_assistente_quando(text, timestamptz) IS 'Assistente de gestão (sql/173, DEC-326): a hora de uma mudança no fuso da clínica, como a pessoa lê ("hoje às 14:32", "ontem às 18:05" ou "09/12 às 10:00"). Fuso fora da lista: o de Brasília.';
+
+-- O "Desfazer" (o botão do painel, com o número da proposta, ou o "desfaz" do WhatsApp): devolve o pedido ao workflow 24
+-- que volta o ajuste ao retrato de antes.
+--   Pelo painel: qualquer mudança do assistente nesta clínica (feita por qualquer pessoa da equipe ou pelo WhatsApp); quem
+--     pode mudar o ajuste é conferido pelo 24, com a sessão de quem tocou (as regras da equipe). Fica registrado quem desfez.
+--   Pelo WhatsApp ("desfaz", sem número): se há uma proposta esperando a confirmação, ela é recusada e nada é desfeito; se
+--     não, a última mudança feita pelo WhatsApp.
+-- Sempre: uma vez; até 24 horas da confirmação; só depois de gravada; não a criação de um item novo; só se o ajuste
+-- continua igual ao retrato de depois (se alguém mudou depois, não desfaz); um segundo pedido em menos de 2 minutos é
+-- recusado (o primeiro ainda está gravando). Nada do ajuste é gravado aqui: o 13 manda ao 24 e avisa pela
+-- rx_assistente_ajuste_gravada (que tira o pedido se o 24 não gravou).
 CREATE OR REPLACE FUNCTION rx_assistente_ajuste_desfazer(p_cliente text, p_sessao text, p_proposta text) RETURNS jsonb LANGUAGE plpgsql AS $$
-DECLARE c cadastro; p assistente_propostas; v_quem text := CASE WHEN COALESCE(p_sessao, '') ~ '^[0-9a-f]{64}$' THEN md5(p_sessao) ELSE 'whatsapp' END;
-  v_agora jsonb; v_dados jsonb; v_onde text;
+DECLARE c cadastro; p assistente_propostas; v_zap boolean := COALESCE(p_sessao, '') !~ '^[0-9a-f]{64}$'; v_por text;
+  v_agora jsonb; v_dados jsonb; v_onde text; v_nome text;
 BEGIN
   SELECT * INTO c FROM cadastro WHERE cliente_id = btrim(COALESCE(p_cliente, '')) AND btrim(COALESCE(p_cliente, '')) <> '' ORDER BY row_number LIMIT 1;
   IF c.cliente_id IS NULL THEN RETURN jsonb_build_object('ok', false, 'mensagem', 'Clínica não encontrada. Entre de novo no painel.'); END IF;
-  IF (rx_recursos(c)->>CASE WHEN v_quem = 'whatsapp' THEN 'assistente_dono' ELSE 'assistente_painel' END) IS DISTINCT FROM 'true' THEN
+  IF (rx_recursos(c)->>CASE WHEN v_zap THEN 'assistente_dono' ELSE 'assistente_painel' END) IS DISTINCT FROM 'true' THEN
     RETURN jsonb_build_object('ok', false, 'erro', 'plano', 'mensagem', 'O assistente de gestão pelo WhatsApp faz parte do plano Gestão Inteligente. Você pode mudar de plano em Conta › Plano e pagamento, no painel.');
   END IF;
   IF upper(btrim(COALESCE(c.dono_pode_editar, ''))) <> 'SIM' THEN
     RETURN jsonb_build_object('ok', false, 'mensagem', 'Alterações pelo assistente estão desligadas. Ligue "O assistente pode fazer alterações" em Conta › Assistente de gestão, no painel.');
   END IF;
-  IF COALESCE(p_proposta, '') ~ '^\d{1,18}$' THEN
-    SELECT * INTO p FROM assistente_propostas WHERE id = p_proposta::bigint AND cliente_id = c.cliente_id AND quem = v_quem AND situacao = 'confirmada' FOR UPDATE;
-  ELSE
-    SELECT * INTO p FROM assistente_propostas WHERE cliente_id = c.cliente_id AND quem = v_quem AND situacao = 'confirmada' AND gravada_em IS NOT NULL
+  IF v_zap THEN
+    v_por := 'whatsapp';
+    -- "desfaz" com uma proposta esperando a confirmação: é um "não" a ela (nada muda, nada é desfeito).
+    SELECT * INTO p FROM assistente_propostas WHERE cliente_id = c.cliente_id AND quem = 'whatsapp' AND situacao = 'aberta' AND vale_ate >= now()
+     ORDER BY id DESC LIMIT 1 FOR UPDATE;
+    IF p.id IS NOT NULL THEN
+      UPDATE assistente_propostas SET situacao = 'recusada', decidida_em = now() WHERE id = p.id;
+      RETURN jsonb_build_object('ok', false, 'erro', 'recusou', 'mensagem',
+        'Certo, não mudei nada: ' || COALESCE(NULLIF(regexp_replace(p.o_que, '\s*\([^()]*\)\s*$', ''), ''), 'o ajuste') || ' continua como estava.');
+    END IF;
+    SELECT * INTO p FROM assistente_propostas WHERE cliente_id = c.cliente_id AND quem = 'whatsapp' AND situacao = 'confirmada' AND gravada_em IS NOT NULL
      ORDER BY decidida_em DESC, id DESC LIMIT 1 FOR UPDATE;
+  ELSE
+    SELECT s.usuario_id::text INTO v_por FROM painel_sessoes s WHERE s.token_hash = rx_central_sha(p_sessao) AND s.cliente_id = c.cliente_id;
+    IF COALESCE(p_proposta, '') ~ '^\d{1,18}$' THEN
+      SELECT * INTO p FROM assistente_propostas WHERE id = p_proposta::bigint AND cliente_id = c.cliente_id AND situacao = 'confirmada' FOR UPDATE;
+    END IF;
   END IF;
   IF p.id IS NULL THEN RETURN jsonb_build_object('ok', false, 'erro', 'sem_mudanca', 'mensagem', 'Não há mudança do assistente para desfazer.'); END IF;
   v_onde := COALESCE(NULLIF(substring(p.o_que FROM '\(([^()]*)\)\s*$'), ''), 'Conta › Acessos recentes');
+  v_nome := COALESCE(NULLIF(regexp_replace(p.o_que, '\s*\([^()]*\)\s*$', ''), ''), 'o ajuste');
   IF p.desfeita_em IS NOT NULL THEN RETURN jsonb_build_object('ok', false, 'erro', 'ja_desfeita', 'mensagem', 'Essa mudança já foi desfeita.'); END IF;
   IF p.decidida_em < now() - interval '24 hours' THEN
     RETURN jsonb_build_object('ok', false, 'erro', 'vencida', 'mensagem', 'O "Desfazer" vale por 24 horas, e esse prazo passou. Mude em ' || v_onde || '.');
@@ -408,6 +465,9 @@ BEGIN
   IF p.gravada_em IS NULL THEN RETURN jsonb_build_object('ok', false, 'erro', 'nao_gravada', 'mensagem', 'Essa mudança não chegou a ser gravada: não há o que desfazer.'); END IF;
   IF p.foto_antes IS NULL THEN
     RETURN jsonb_build_object('ok', false, 'erro', 'criou', 'mensagem', 'Essa mudança criou um item novo, que não se desfaz pelo assistente. Para tirar, use ' || v_onde || '.');
+  END IF;
+  IF p.desfazer_pedido_em > now() - interval '2 minutes' THEN
+    RETURN jsonb_build_object('ok', false, 'erro', 'em_andamento', 'mensagem', 'Essa mudança já está sendo desfeita. Espere um instante e confira em ' || v_onde || '.');
   END IF;
   v_agora := rx_assistente_ajuste_foto(c.cliente_id, p.acao, p.dados);
   IF v_agora IS DISTINCT FROM p.foto_depois THEN
@@ -419,9 +479,31 @@ BEGIN
     v_dados := jsonb_build_object('itens', COALESCE((SELECT jsonb_agg(CASE WHEN i->>'id' <> '' AND EXISTS (SELECT 1 FROM jsonb_array_elements(v_agora->'itens') a WHERE a->>'id' = i->>'id')
         THEN i ELSE i - 'id' END ORDER BY n) FROM jsonb_array_elements(p.foto_antes->'itens') WITH ORDINALITY q(i, n)), '[]'::jsonb));
   END IF;
-  RETURN jsonb_build_object('ok', true, 'proposta', p.id::text, 'acao', p.acao, 'dados', v_dados, 'o_que', p.o_que, 'antes', p.depois, 'depois', p.antes);
+  -- O pedido fica marcado (um segundo pedido espera) com quem pediu; sai se o 24 não gravar (rx_assistente_ajuste_gravada).
+  UPDATE assistente_propostas SET desfazer_pedido_em = now(), desfeita_por = COALESCE(v_por, '') WHERE id = p.id;
+  RETURN jsonb_build_object('ok', true, 'proposta', p.id::text, 'acao', p.acao, 'dados', v_dados, 'o_que', p.o_que, 'antes', p.depois, 'depois', p.antes,
+    'quando', rx_assistente_quando(c.fuso_horario, p.decidida_em));
 END $$;
-COMMENT ON FUNCTION rx_assistente_ajuste_desfazer(text, text, text) IS 'Assistente de gestão (workflow 13, sql/173, DEC-326): o "Desfazer" (painel, pelo número da proposta) ou o "desfaz" (WhatsApp, a última): o pedido ao 24 que volta o ajuste ao retrato de antes. Uma vez, até 24 horas da confirmação, só o que a proposta mudou e só se ninguém mudou o ajuste depois. Não grava nada.';
+COMMENT ON FUNCTION rx_assistente_ajuste_desfazer(text, text, text) IS 'Assistente de gestão (workflow 13, sql/173, DEC-326): o "Desfazer" (painel: qualquer mudança do assistente na clínica, pelo número da proposta; WhatsApp: recusa a proposta esperando ou desfaz a última mudança feita por lá): o pedido ao 24 que volta o ajuste ao retrato de antes. Uma vez, até 24 horas da confirmação, só o que a proposta mudou, não a criação de item novo, só se ninguém mudou o ajuste depois e sem um segundo pedido em 2 minutos. Marca o pedido e quem pediu.';
+
+-- As mudanças do assistente nesta clínica que ainda podem ser desfeitas (o painel mostra ao abrir a conversa, para quem
+-- recarregou a página ou é outra pessoa da equipe): confirmadas e gravadas nas últimas 24 horas, não desfeitas, que não
+-- criaram item novo e com o ajuste ainda igual ao retrato de depois. Até 5, da mais nova para a mais velha.
+CREATE OR REPLACE FUNCTION rx_assistente_ajuste_desfaziveis(p_cliente text) RETURNS jsonb LANGUAGE plpgsql STABLE AS $$
+DECLARE c cadastro; r jsonb := '[]'::jsonb; p assistente_propostas;
+BEGIN
+  SELECT * INTO c FROM cadastro WHERE cliente_id = btrim(COALESCE(p_cliente, '')) AND btrim(COALESCE(p_cliente, '')) <> '' ORDER BY row_number LIMIT 1;
+  IF c.cliente_id IS NULL OR upper(btrim(COALESCE(c.dono_pode_editar, ''))) <> 'SIM' THEN RETURN r; END IF;
+  FOR p IN SELECT * FROM assistente_propostas WHERE cliente_id = c.cliente_id AND situacao = 'confirmada' AND gravada_em IS NOT NULL
+             AND desfeita_em IS NULL AND foto_antes IS NOT NULL AND decidida_em >= now() - interval '24 hours'
+           ORDER BY decidida_em DESC, id DESC LIMIT 5 LOOP
+    IF rx_assistente_ajuste_foto(c.cliente_id, p.acao, p.dados) IS NOT DISTINCT FROM p.foto_depois THEN
+      r := r || jsonb_build_array(jsonb_build_object('proposta', p.id::text, 'o_que', p.o_que, 'quando', rx_assistente_quando(c.fuso_horario, p.decidida_em)));
+    END IF;
+  END LOOP;
+  RETURN r;
+END $$;
+COMMENT ON FUNCTION rx_assistente_ajuste_desfaziveis(text) IS 'Assistente de gestão (workflow 13, sql/173, DEC-326): as mudanças do assistente na clínica que ainda podem ser desfeitas (últimas 24 horas, gravadas, não desfeitas, sem item novo e sem mudança depois), até 5: o número da proposta, o que mudou e quando. O painel mostra ao abrir a conversa.';
 
 -- ============================================================ 6) os Termos v15
 -- O assistente de gestão no Painel de Configuração em todos os planos (DEC-326). O aviso de 30 dias sai a partir do dia
@@ -430,7 +512,7 @@ COMMENT ON FUNCTION rx_assistente_ajuste_desfazer(text, text, text) IS 'Assisten
 INSERT INTO termos_versoes (versao, publicada_em, mudancas, nota) VALUES
   ('2026-12-v15', '2026-12-10', jsonb_build_array(
      jsonb_build_object('titulo', 'O assistente de gestão no Painel em todos os planos (Anexo I, itens 1 e 3, e Cláusula 4.11):',
-       'texto', 'o assistente de gestão no Painel de Configuração passa a fazer parte de todos os planos e do Teste, com até 20 perguntas por dia no Plano Essencial e no Teste e 60 nos outros planos. Cada mudança de ajuste feita por ele continua pedindo a sua confirmação e pode ser desfeita em até 24 horas. O assistente de gestão pelo Canal de Mensageria (os números autorizados) e o resumo diário da agenda continuam no Plano Gestão Inteligente.')),
+       'texto', 'o assistente de gestão no Painel de Configuração passa a fazer parte de todos os planos e do Teste, com até 20 perguntas por dia no Plano Essencial e no Teste e 60 nos outros planos. Cada mudança de ajuste feita por ele continua pedindo a sua confirmação e pode ser desfeita em até 24 horas, menos a criação de um item novo (médico, tipo de consulta ou pergunta) e o ajuste que foi alterado de novo depois. O assistente de gestão pelo Canal de Mensageria (os números autorizados) e o resumo diário da agenda continuam no Plano Gestão Inteligente.')),
    'Nada muda no seu plano, no valor nem na cobrança.')
 ON CONFLICT (versao) DO NOTHING;
 

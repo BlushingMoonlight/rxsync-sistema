@@ -99,7 +99,7 @@
         -300
       ],
       "parameters": {
-        "content": "## Limpeza de dados\nTodo dia às 3h13 (Brasília).\n\n**Pré-consulta (Lote 4):** 90 dias depois do início da consulta, apaga as respostas guardadas (`respostas_preconsulta`) e o trecho \"Pré-consulta: …\" do fim do briefing. Todas as clínicas. Prazo citado na `privacidade.html` (seção 8).\n\n**API (Lote 5):** apaga o registro de uso da API (`api_uso`) com mais de 90 dias.\n\n**Avisos (Lote 6):** apaga o registro de avisos de retorno e convites (`relacionamento_envios`) com mais de 400 dias.\n\nSe uma etapa falhar, as outras seguem e o \"Notificar (limpeza falhou)\" avisa em Alertas, com o erro (desde o PR 1 de 22/10/2026, S-03).\n\n**Cadastro (sql/065, DEC-168):** 5 anos depois do fim do contrato ou do teste, saem os dados pessoais do `cadastro`; ficam o código, as datas, o plano e o aceite.\n\n**Prazos do sql/059 (DEC-134):** pedidos de exclusão do titular (5 anos depois do fim do contrato), equipe do painel removida (30 dias), convite vencido (7 dias depois de vencer), pedidos de reenviar o link (2 dias) e o chat do site no Chatwoot (180 dias depois da última mensagem).\n- Fila de avisos de eventos (workflow 27): 30 dias. Avisos do receptor de teste: 7 dias.\n- Pedidos de envio de mensagens pela API (workflow 28): 90 dias.\n\n**Central RXSync (sql/027):** registro de acessos 12 meses; avisos e falhas 90 dias; pedidos de demonstração 180 dias (Política v9, seção 8); indicadores 25 meses.\n\n**Entrada do painel (sql/042, DEC-097):** registro 12 meses; códigos vencidos; sessões e aparelhos lembrados 30 dias depois do fim; as pessoas (e-mail e senha) das clínicas com os dados apagados.",
+        "content": "## Limpeza de dados\nTodo dia às 3h13 (Brasília).\n\n**Pré-consulta (Lote 4):** 90 dias depois do início da consulta, apaga as respostas guardadas (`respostas_preconsulta`) e o trecho \"Pré-consulta: …\" do fim do briefing. Todas as clínicas. Prazo citado na `privacidade.html` (seção 8).\n\n**API (Lote 5):** apaga o registro de uso da API (`api_uso`) com mais de 90 dias.\n\n**Avisos (Lote 6):** apaga o registro de avisos de retorno e convites (`relacionamento_envios`) com mais de 400 dias.\n\nSe uma etapa falhar, as outras seguem e o \"Notificar (limpeza falhou)\" avisa em Alertas, com o erro (desde o PR 1 de 22/10/2026, S-03).\n\n**Cadastro (sql/065, DEC-168):** 5 anos depois do fim do contrato ou do teste, saem os dados pessoais do `cadastro`; ficam o código, as datas, o plano e o aceite.\n\n**Prazos do sql/059 (DEC-134):** pedidos de exclusão do titular (5 anos depois do fim do contrato), equipe do painel removida (30 dias), convite vencido (7 dias depois de vencer), pedidos de reenviar o link (2 dias) e o chat do site no Chatwoot (180 dias depois da última mensagem).\n- Fila de avisos de eventos (workflow 27): 30 dias. Avisos do receptor de teste: 7 dias.\n- Pedidos de envio de mensagens pela API (workflow 28): 90 dias.\n\n**Central RXSync (sql/027):** registro de acessos 12 meses; avisos e falhas 90 dias; pedidos de demonstração 180 dias (Política v9, seção 8); indicadores 25 meses.\n\n**Entrada do painel (sql/042, DEC-097):** registro 12 meses; códigos vencidos; sessões e aparelhos lembrados 30 dias depois do fim; as pessoas (e-mail e senha) das clínicas com os dados apagados.\n\n**Assistente de gestão (sql/173, DEC-326):** as propostas de mudança de ajuste (com como estava antes, para o \"Desfazer\" de 24 horas) saem 2 dias depois da criação (no máximo 3 dias, como diz a Política).",
         "height": 260,
         "width": 420
       }
@@ -185,6 +185,28 @@
       "parameters": {
         "operation": "executeQuery",
         "query": "-- Entrada do painel (sql/042, DEC-097): registro 12 meses, códigos vencidos, sessões e aparelhos lembrados 30 dias depois\n-- do fim, e as pessoas (e-mail e senha) das clínicas com os dados apagados.\nSELECT rx_painel_limpar() AS apagados;",
+        "options": {}
+      },
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
+    },
+    {
+      "id": "e7a1c0de-0420-4097-8000-000000000173",
+      "name": "Apagar propostas do assistente",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "onError": "continueErrorOutput",
+      "position": [
+        224,
+        1000
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Assistente de gestão (sql/173, DEC-326): as propostas de mudança de ajuste (o que mudaria, como estava antes, para o\n-- \"Desfazer\", e quem pediu) saem 2 dias depois da criação; rodando todo dia,\n-- nenhuma fica mais de 3 dias, como diz a Política.\nSELECT rx_assistente_propostas_limpar() AS apagados;",
         "options": {}
       },
       "credentials": {
@@ -567,6 +589,11 @@
             "node": "Ler token do Chatwoot",
             "type": "main",
             "index": 0
+          },
+          {
+            "node": "Apagar propostas do assistente",
+            "type": "main",
+            "index": 0
           }
         ]
       ]
@@ -790,6 +817,18 @@
         [
           {
             "node": "Notificar (contatos antigos)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Apagar propostas do assistente": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Notificar (limpeza falhou)",
             "type": "main",
             "index": 0
           }

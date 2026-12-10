@@ -475,7 +475,7 @@ Nível = nível de confirmação (seção 7, regra 8). Workflow 24 quando não d
 | 114b | Confirmar pelo cartão e ver o que mudou (S11, #203) | chat | "Confirmar" e "Não" debaixo da resposta que pergunta "Confirma?"; depois, "O que mudou" | 1 (a confirmação é a mensagem) | 13 `/assistente-dono` | dono, equipe | diária (Gestão) |
 | 114 | Abrir e fechar o chat | balão do assistente, no canto de baixo (todos os planos; DEC-326) | balão → ao lado ou tela cheia; a apresentação no primeiro toque | — | 13 `/assistente-dono` | dono, equipe | diária |
 | 114c | Rever a apresentação | chat, no alto: "Como funciona" | 3 passos, "Pular" em todos | — | 29 `tour_ler`, `tour_marcar` | dono, equipe | rara |
-| 114d | Desfazer um ajuste | chat › "O que mudou" › "Desfazer" (24 horas) | botão | 0 | 13 `/assistente-dono` (`desfazer`) | dono, equipe | rara |
+| 114d | Desfazer um ajuste | chat › "O que mudou" › "Desfazer" (24 horas; ao abrir a conversa, volta o que ainda dá para desfazer, de qualquer pessoa da clínica) | botão | 0 | 13 `/assistente-dono` (`desfazer`: o número; `listar`: a lista) | dono, equipe | rara |
 | 115 | Sugestões prontas | chat | chips | — | 13 | dono | semanal |
 | 116 | Escrever e enviar | chat | campo + botão | — | 13 (20 por dia no Essencial e no teste, 60 nos outros) | dono | diária |
 | 117 | Confirmar uma mudança pedida | chat | responder "sim" | a do assistente | 13 (`dono_pode_editar`) | dono | semanal |

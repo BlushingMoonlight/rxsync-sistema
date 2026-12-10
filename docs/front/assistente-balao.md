@@ -192,9 +192,11 @@ flowchart TD
 - **O "Desfazer" é novo:** hoje o cartão "O que mudou" só lista. O "Desfazer" volta o que aquela confirmação mudou para o
   "como está" guardado na proposta (a `rx_assistente_ajuste_propor` já guarda o antes e o depois), sem nova pergunta
   (nível 0, como o "Desfazer" das chaves do painel), **por 24 horas**, no painel (o botão, também depois de fechar e
-  abrir a conversa) e no WhatsApp ("desfaz", nos planos com o WhatsApp), e só se ninguém mudou aquele ajuste depois (se
-  mudou, "Não dá para desfazer: o ajuste mudou depois. Confira em …", com o caminho). Vale para os ajustes; na agenda,
-  o desfazer de hoje (`sql/066`) cobre o cancelamento.
+  abrir a conversa, de recarregar a página e para outra pessoa da equipe: a mudança é da clínica) e no WhatsApp
+  ("desfaz", nos planos com o WhatsApp: a última de lá; com uma proposta esperando a confirmação, é um "não" a ela), e
+  só se ninguém mudou aquele ajuste depois (se mudou, "Não dá para desfazer: o ajuste mudou depois. Confira em …", com o
+  caminho). A criação de um item novo (médico, tipo de consulta, pergunta) não se desfaz. Vale para os ajustes; na
+  agenda, o desfazer de hoje (`sql/066`) cobre o cancelamento.
 - **O que o Essencial vê:** a mesma apresentação e a mesma conversa, com os exemplos e as sugestões do plano dele, **sem**
   a linha "Também no seu WhatsApp" e sem citar os documentos dos pacientes nem o resumo do dia (prancheta, B5 e B7e). Em
   Conta › Assistente de gestão, ele liga o assistente e o "Pode fazer alterações"; os números autorizados e o resumo do

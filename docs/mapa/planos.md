@@ -86,6 +86,7 @@ flowchart LR
 | Aviso de retorno vencido e convite para quem sumiu | não | sim (botões) | sim | `relacionamento`: 14 "Escolher envios"; 24 "Validar e montar" |
 | Assistente de gestão no painel (o balão) | sim | sim | sim | `assistente_painel` (sempre verdadeiro, DEC-326): 13 "Achar cliente" (pedido do painel); 24 (ligar o assistente); painel (o balão) |
 | Assistente de gestão pelo WhatsApp (números autorizados) e resumo do dia | não | sim | sim | `assistente_dono`: 10 "É o dono?"; 13 "Achar cliente" (pedido do WhatsApp) e "Ler cadastros (briefing)"; painel (os números e o resumo) |
+| No assistente de gestão do painel: documentos, lista de espera, pesquisas e recado aos pacientes | não | sim | sim | `documentos`, `fila`, `pesquisa` e `assistente_dono` (DEC-326): 13 "Achar cliente" (as ferramentas de fora das instruções e do pedido à IA) e "Validar ação" (a recusa com a frase do plano) |
 | Aba Pacientes (cadastro e importação) | não (vitrine) | sim | sim | `pacientes`: 24 "Montar consulta de pacientes" |
 | Informações extras para a assistente | 500 letras | 2.000 | 10.000 | `info_extra`: 10 "Agente IA"; 24 "Achar pelo token" (pelo nome exato, ou `limite_info_extra` da clínica) |
 | Mensagens por mês (franquia) | 5.000 | 5.000 | 5.000 | `cadastro.franquia_mensagens` (vazio = 5.000), por clínica, não por plano; 10 |
