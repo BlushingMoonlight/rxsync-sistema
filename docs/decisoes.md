@@ -336,6 +336,7 @@ correspondente.
 | [DEC-301](#dec-301) | O CP-5 do cadastro progressivo: quem está no meio do cadastro antigo segue de onde parou, estado por estado (`sql/151`); "Sobre a clínica" pede o responsável técnico (a cláusula 9.2) e o 23 só faz o go-live da conta nova com a aprovação; o `onboarding.html` e o `conectar.html` levam ao painel; o 21 libera o painel; o próximo passo em contexto no Hoje | vigente | — |
 | [DEC-302](#dec-302) | O resumo do contrato antes de pagar (J-77, Q-RD-6) e os 7 dias para desistir com devolução, por escolha da RXSync (J-78, Q-RD-7): em Conta › Plano e pagamento › "Escolher o plano", 4 pontos com os números do servidor e o link para os Termos; o FAQ e as páginas de preço dizem os 7 dias sem citar o CDC | vigente | — |
 | [DEC-303](#dec-303) | O CP-6 do cadastro progressivo: a retomada por e-mail (workflow 47, `sql/153`), primeiro o cadastro antigo, um e-mail só a quem tem WhatsApp e a cadência a quem não tem; o "não quero receber" (`parar-de-receber.html` e o `List-Unsubscribe`) para sempre; a consulta à Maria antes de mandar; o gatilho da conta sem WhatsApp à Maria; a limpeza do cadastro parado 30 dias depois do último e-mail; a Política v33. Tudo nasce desligado | vigente (desligada até as chaves) | — |
+| [DEC-304](#dec-304) | O CP-7 do cadastro progressivo: a medição em Central › Crescimento (30 dias), por semana do primeiro código pedido, com o resumo das 4 últimas semanas fechadas e as metas do plano; os marcos de cada clínica gravados por gatilhos (`sql/155`) | vigente | — |
 | [DEC-307](#dec-307) | O caso da CLI-904 de 07/12/2026: a assistente das clínicas se apresenta na primeira resposta de cada conversa (o primeiro contato ou 12 horas sem mensagem, calculado no fluxo, com a frase pronta), não responde "Entendi" a um cumprimento, nunca manda a mesma frase duas vezes (conferido no código) e, ao passar para a equipe, diz o assunto; o detalhe novo vai para o mesmo pedido, sem outro aviso nem outro item, e a urgência sempre avisa (`sql/146`) | vigente | — |
 | [DEC-308](#dec-308) | O índice das decisões vigentes (`docs/decisoes-indice.md`, gerado pelo `scripts/decisoes_indice.mjs` e conferido pelo `verificar.mjs`) e o `CLAUDE.md` enxuto, só com a regra que vale sempre, provado com 12 tarefas fixas antes e depois (ADR 0017, itens 8 e 9) | vigente | — |
 | [DEC-309](#dec-309) | A medição do cache de prompt da OpenAI (ADR 0017, item 10), sem mudar o texto que o modelo vê: o 06 soma o `cached_tokens` e o `cache_write_tokens` no registro da pergunta e o 40 grava o consumo no teste, só números (`sql/156`); o 10 e o 13 medem-se pelo painel da OpenAI | vigente | — |
@@ -8929,6 +8930,41 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
   e os bloqueios da revisão independente de 07/12/2026 (a lista de permissão, a segunda consulta pelo WhatsApp e nada
   sem a consulta).
 - **Mapa:** [`site.md`](mapa/site.md), [`banco.md`](mapa/banco.md), [`funcionalidades.md`](mapa/funcionalidades.md).
+
+### DEC-304
+**A medição do cadastro progressivo em Central › Crescimento (o CP-7)**
+- **Data:** 07/12/2026.
+- **Contexto:** a seção 6 do plano do cadastro progressivo: os indicadores com as metas iniciais, por coorte de semana, em
+  Central › Crescimento. Até aqui, o banco não guardava a hora em que a clínica conectava o WhatsApp, pagava pela
+  primeira vez ou recebia a primeira resposta da assistente (o `data_golive` é só o dia, e o `asaas_ultimo_pagamento`
+  é o último).
+- **Decisão:**
+  - **os marcos** (`cadastro_marcos`, `sql/155`): a primeira vez que cada clínica passa pela conta criada, pelo
+    WhatsApp conectado (o go-live do 23, que só acontece com o WhatsApp conectado), pelo plano escolhido, pelo primeiro
+    pagamento (pelo Asaas ou combinado fora dele) e pela primeira resposta real (a primeira mensagem enviada a um
+    paciente depois do go-live, pela `uso_mensagens`), com a hora; gravados por gatilhos, só na primeira vez, nunca da
+    clínica interna. Sem dado pessoal; saem em 25 meses. Os de quem já existe entram uma vez, pelo que o cadastro
+    guarda, marcados como aproximados;
+  - **a coorte** é a semana (segunda a domingo) do primeiro código pedido no e-mail (a `conta_codigos`, que guarda 90
+    dias: até 12 semanas), fora quem já tinha conta;
+  - **a tela:** no Crescimento de 30 dias, depois dos leads, o resumo das 4 últimas semanas fechadas (fechada = 14 dias
+    depois do começo dela, para a primeira resposta ter os 7 dias): começou → conta (meta 60%), conta → WhatsApp em 24
+    horas (50%), primeira resposta em 7 dias (35%), conta → pagou (6%), parados que receberam a retomada e voltaram
+    (10%) e a mediana da conta à primeira resposta (menos de 24 horas), cada um com "na meta" ou "abaixo da meta"; e
+    "Cadastro por semana", uma linha por semana, com os códigos pedidos e usados, a retomada e a mediana do dia do
+    pagamento; a semana atual fica "em andamento". Sem botão novo e sem chave nova (a `tela_funil`);
+  - **o que fica para depois** (um PR com o 24): o QR mostrado e lido, o "Escolher o plano" aberto sem concluir; o tempo
+    por campo do formulário seria o Google Analytics (só com o aceite dos cookies), fora daqui.
+- **Por quê:** a hora de cada marco é o que permite medir "em 24 horas" e "em 7 dias"; o gatilho grava sem mudar
+  nenhum workflow; a coorte pela semana do código é o começo de verdade do cadastro novo; o resumo só com semanas
+  fechadas não mostra uma queda falsa na semana que ainda corre.
+- **Descartado:** medir pelo `data_golive` e pela `uso_mensagens` (só o dia); a coorte pela semana da conta criada
+  (esconderia quem parou antes da conta); um gráfico (poucas semanas ainda; a lista basta).
+- **Situação:** vigente. O código: o `sql/155`; no `rxsync`, o `central/fonte/06_telas.js` (a `medicaoCadastro`). Os
+  testes: o `56_medicao_sql155_teste.sql`; no `rxsync`, o `central_acoes.mjs` e o `central_telas.mjs`.
+- **Código antigo:** —
+- **Origem:** o plano do cadastro progressivo (CP-7, seção 6).
+- **Mapa:** [`central.md`](mapa/central.md), [`banco.md`](mapa/banco.md), [`funcionalidades.md`](mapa/funcionalidades.md).
 
 ### DEC-310
 **"Conectar o WhatsApp" pergunta qual número vai atender, antes do código**

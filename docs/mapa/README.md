@@ -18,7 +18,7 @@ flowchart TB
   CW -->|mensagem nova| N8N{{n8n<br/>30 workflows}}
   N8N -->|resposta e avisos| CW
   SITE[Site e painel<br/>GitHub Pages] -->|webhooks| N8N
-  N8N <--> PG[(Postgres<br/>87 tabelas)]
+  N8N <--> PG[(Postgres<br/>88 tabelas)]
   N8N --> IA[OpenAI]
   N8N --> MAIL[Resend<br/>e-mail]
   N8N <--> ASA[Asaas<br/>cobrança]

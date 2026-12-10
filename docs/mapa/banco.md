@@ -236,8 +236,8 @@ passam por `rx_tabela_atualizar` e `rx_tabela_inserir`, que só mexem nas coluna
 ## 8. Todas as tabelas
 
 As 5 tabelas temporárias da demonstração do antigo cliente Enterprise (`demo_config`, `demo_dispositivos`, `demo_escopo`, `demo_eventos` e
-`demo_respostas`, do `sql/025`) e as 8 funções `demo_*` saíram no `sql/107` (DEC-221, #267), sem exportar os dados. Ficam as 90
-tabelas abaixo (contadas em 06/12/2026 no banco-modelo dos cenários, com todos os `sql/` até o 163; as 3 `retomada_*` entraram no `sql/153`, DEC-303; a `conta_codigos` entrou no `sql/136`, DEC-280; a `termos_versoes` e a `termos_avisos`, no `sql/142`, DEC-290; a `indicacoes`, no `sql/147`, DEC-297; a `integracao_correcoes` entrou no `sql/158`, DEC-311; e a `integracao_reservas_excluidas`, no `sql/160`, DEC-313), todas da RXSync. As 27 tabelas da prospecção (`prosp_*`) saíram no `sql/112` (DEC-224, #295), sem
+`demo_respostas`, do `sql/025`) e as 8 funções `demo_*` saíram no `sql/107` (DEC-221, #267), sem exportar os dados. Ficam as 91
+tabelas abaixo (contadas em 06/12/2026 no banco-modelo dos cenários, com todos os `sql/` até o 163; as 3 `retomada_*` entraram no `sql/153`, DEC-303, e a `cadastro_marcos`, no `sql/155`, DEC-304; a `conta_codigos` entrou no `sql/136`, DEC-280; a `termos_versoes` e a `termos_avisos`, no `sql/142`, DEC-290; a `indicacoes`, no `sql/147`, DEC-297; a `integracao_correcoes` entrou no `sql/158`, DEC-311; e a `integracao_reservas_excluidas`, no `sql/160`, DEC-313), todas da RXSync. As 27 tabelas da prospecção (`prosp_*`) saíram no `sql/112` (DEC-224, #295), sem
 exportar os dados.
 
 | Tabela | O que guarda | Criada em | Grava | Lê | Apagada |
@@ -328,6 +328,7 @@ exportar os dados.
 | `retomada_envios` | Cada vez da retomada do cadastro por e-mail (DEC-303): a clínica, a fase (`lead` ou `conta`), a vez (1 a 3), o passo, se é do cadastro antigo, o resultado (`reservado`, `enviado`, `falhou`, `em_conversa`, `parou`, `consulta_falhou`, `jornada_25`), o último contato que a consulta à Maria contou (`maria_contato_em`) e o id do Resend; sem o texto | 153 | 47 (`rx_retomada_lote`, `rx_retomada_decidir`, `rx_retomada_gravar`, `rx_retomada_alerta`) | 47 | 12 meses (`rx_retomada_limpar`) |
 | `retomada_links` | O link de cada e-mail da retomada: só o SHA-256 do link, a clínica e o SHA-256 do e-mail | 153 | 47 | 47 (`rx_retomada_parar`) | 60 dias |
 | `retomada_parar` | Quem não quer receber os e-mails da retomada: só o SHA-256 do e-mail, a clínica, a origem (`email` ou `maria`) e a hora | 153 | 47 (`rx_retomada_parar`, `rx_retomada_decidir`) e o gatilho `rx_retomada_maria_saiu` da `maria_bloqueados` (o 46) | 47 | nunca (para sempre, Política v33) |
+| `cadastro_marcos` | A primeira vez que cada clínica passa por um marco do cadastro progressivo (DEC-304): `conta`, `whatsapp` (o go-live), `plano`, `pago` e `resposta` (a primeira mensagem enviada depois do go-live), com a hora; os de antes do `sql/155` só com o dia (`aproximado`). Sem dado pessoal | 155 | os gatilhos `cadastro_marcos_gatilho` (cadastro) e `uso_marco_resposta_gatilho` (uso_mensagens) | 04 (`rx_central_cadastro_medicao`) | 25 meses (a cada conta nova) |
 
 ### Tabelas novas do sql/082 (#225)
 
@@ -352,6 +353,7 @@ exportar os dados.
 | `rx_retomada_etapa`, `rx_retomada_inicio`, `rx_retomada_quando`, `rx_retomada_dia_util`, `rx_retomada_janela`, `rx_retomada_email` | O passo em que a clínica parou, o começo da contagem, a hora de cada vez (1 hora; às 9h do dia útil seguinte; às 9h do 4º dia corrido ou do dia útil seguinte), a janela da 2ª e da 3ª (dia útil, das 9h às 21h) e o e-mail na moldura da P12 | 153 | `rx_retomada_lote` |
 | `rx_retomada_maria_saiu` | O gatilho da `maria_bloqueados`: o aviso de que a pessoa saiu da Maria (o `pessoa.saiu`) grava o resumo do e-mail do cadastro dela (pelo código ou pelo telefone) na `retomada_parar`, para sempre | 153 | o 46 (`rx_maria_pessoa_saiu`) |
 | `rx_retomada_maria_conectar`, `rx_retomada_limpar`, `rx_retomada_alerta` | O `onboarding.parado` (a etapa `conectar_whatsapp`) da conta sem WhatsApp à fila da Maria, com a chave `retomada_maria_conectar`; a limpeza do dia (os links de 60 dias, os envios de 12 meses e os dados do "Lead sem aceite" 30 dias depois do último contato, pelo e-mail ou pelo WhatsApp); e o texto do "Notificar (retomada)" (3 falhas numa hora, um aviso a cada 3 horas, na `estado_workflows` `47_retomada`/`alerta`) | 153 | `rx_retomada_lote`; a `rx_retomada_alerta`, o 47 |
+| `rx_cadastro_marcos`, `rx_uso_marco_resposta`, `rx_central_cadastro_medicao` | A medição do cadastro progressivo (DEC-304): os dois gatilhos que gravam os marcos e a medição por semana do primeiro código pedido, com o resumo das 4 últimas semanas fechadas e as metas; a `rx_central_tela_funil` (cópia da do 124) leva o `cadastro` | 155 | gatilhos; 04 (`funil`) |
 | `rx_cadastro_sem_token`, `rx_cadastro_painel_aberto` | A linha do cadastro sem o token do painel e se o painel está aberto, para o 10, o 13 e o 26, que não leem mais o token (DEC-148) | 062 | 10, 13 |
 | `rx_pagamento_equipe_soltar` | O link de pagamento que a equipe pediu não saiu (sem conversa ou o Asaas recusou): solta a reserva na hora, para o "Enviar link agora" voltar (item 2 da #139) | 062 | 24 |
 | `rx_asaas_api` | O endereço do Asaas da RXSync pela chave `asaas_ambiente` (`producao` = `api.asaas.com/v3`; o resto, sandbox) | 062 | 24, 25, 30, 31 |
@@ -500,6 +502,7 @@ ligado; qualquer erro dentro deles vira só um aviso no log, e a consulta é gra
 | Códigos de criar a conta (`conta_codigos`, DEC-280) | 90 dias depois de criados (valem 15 minutos) | a cada pedido de código (`rx_conta_limpar`, no `conta_pedir` do 20) |
 | Cadastro parado antes da conta ("Lead sem aceite") que recebeu a retomada: os dados pessoais | 30 dias depois do último contato, pelo e-mail da retomada ou pelo WhatsApp (o aviso à Maria e o último contato que a consulta dela contou), Política v33, seção 8 (Q-CP-3, DEC-265; o status vira "Dados apagados") | 47 (`rx_retomada_limpar`, `sql/153`) |
 | A retomada: os links / os envios / quem não quer receber | 60 dias / 12 meses / para sempre (só o SHA-256 do e-mail) | 47 (`rx_retomada_limpar`, `sql/153`) |
+| Os marcos do cadastro (`cadastro_marcos`) | 25 meses | a cada conta nova (o gatilho `rx_cadastro_marcos`, `sql/155`) |
 | Pedidos de exclusão da conta (prova) | sem confirmação: 12 meses; confirmados: 5 anos depois do fim do contrato (DEC-114) | 03 e 29 (`rx_painel_limpar`) |
 | Central: aparelhos lembrados (só o SHA-256 da lembrança) | 30 dias depois de vencer ou ser esquecido | 03 (`rx_central_limpar`) |
 | Central: aparelhos com Face ID (sem uso desde o `sql/048`) | 30 dias depois de desativado | 03 (`rx_central_limpar`) |
@@ -828,6 +831,14 @@ Cada ponto leva o rótulo dele: [anotação], [risco aceito, DEC-NNN] ou [pendê
   `rx_conta_limpar` todo dia pelo 03: o pedido do código sai 90 dias depois de criado, mesmo sem pedidos novos). Quem
   for mexer nelas parte do 138 (na `rx_conta_pedir`, do 139).
 
+### A medição do cadastro (sql/155, DEC-304)
+
+- Novas: a tabela `cadastro_marcos`, os gatilhos `cadastro_marcos_gatilho` (no `cadastro`: o aceite, o go-live, o plano
+  e o pagamento) e `uso_marco_resposta_gatilho` (na `uso_mensagens`: a primeira resposta depois do go-live) e a
+  `rx_central_cadastro_medicao`; refeita a `rx_central_tela_funil` (a partir do 124).
+- Uma vez: os marcos de quem já existe, pelo que o cadastro guarda (a conta, o go-live e a primeira resposta, estes
+  dois só com o dia).
+
 ### A retomada do cadastro (sql/153, DEC-303)
 
 - Novas: as tabelas `retomada_envios`, `retomada_links` e `retomada_parar`; as funções `rx_retomada_*` (o 47); as
@@ -976,6 +987,7 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-317](../decisoes.md#dec-317) · A pausa a pedido no `cadastro` (`pausa_pedido_em`, `sql/165`): a clínica retoma pelo painel a pausa que a Central fez a pedido dela; a regra única na `rx_painel_pode_retomar`
 - [DEC-309](../decisoes.md#dec-309) · `sql/156`: o consumo do cache de prompt da OpenAI na `central_ia_pedidos` (e no `central_registro.detalhe` da pergunta) e no `mini_teste`, só números
 - [DEC-303](../decisoes.md#dec-303) · `sql/153`: as `retomada_*` e as `rx_retomada_*` (a retomada do cadastro por e-mail, o CP-6), desligadas
+- [DEC-304](../decisoes.md#dec-304) · `sql/155`: a `cadastro_marcos`, os gatilhos e a `rx_central_cadastro_medicao` (a medição do cadastro progressivo em Crescimento, o CP-7)
 - [DEC-297](../decisoes.md#dec-297) · `sql/147`: a `indicacoes`, os códigos no `cadastro` (com o gatilho), a chave `indicacao_ligada`, a autoindicação, o índice único da fila para a indicação e a Central (a `rx_central_indicacoes` e o Hoje, o Financeiro e a ficha por cima das `_ind`)
 - [DEC-299](../decisoes.md#dec-299) · `sql/149`: o código no criar a conta, a conferência no pagar, o painel (a `rx_indicacao_painel`), os Termos v13 e a Política v32 (a `rx_conta_pedir`, a `rx_conta_confirmar` e a `rx_conta_pagar` por cima)
 - [DEC-298](../decisoes.md#dec-298) · `sql/148`: os 15% e o mês grátis pela fila do 31, o pagamento no 30 e a rodada do dia (a `rx_asaas_pedidos_pegar` e a `rx_asaas_pedido_resultado` por cima)
