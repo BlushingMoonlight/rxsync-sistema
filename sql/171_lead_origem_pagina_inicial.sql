@@ -7,8 +7,9 @@ SET LOCAL statement_timeout = '60s';
 -- Pode rodar de novo (CREATE OR REPLACE).
 -- O que é: o mini teste e o chat guardam a página em que a pessoa estava (o endereço sem a query, mais só a campanha,
 --   utm_source, utm_medium e utm_campaign; DEC-261). Quem chega na página inicial sem campanha aparecia na Central só
---   como "/". Agora o caminho "/" (ou vazio, quando só há a campanha) aparece como "página inicial"; os outros caminhos
---   e a campanha seguem como antes, e o identificador do clique continua fora.
+--   como "/". Agora o caminho "/" (ou o endereço do site sem caminho) aparece como "página inicial"; os outros caminhos,
+--   a origem só com a campanha (o cadastro parado, que não tem página) e a campanha seguem como antes, e o
+--   identificador do clique continua fora.
 -- =====================================================================================================================
 
 CREATE OR REPLACE FUNCTION rx_lead_origem(p text) RETURNS text LANGUAGE sql IMMUTABLE AS $$
@@ -19,7 +20,7 @@ CREATE OR REPLACE FUNCTION rx_lead_origem(p text) RETURNS text LANGUAGE sql IMMU
   )
   SELECT CASE WHEN bruto IS NULL THEN NULL ELSE
            NULLIF(btrim(concat_ws(' · ',
-             CASE WHEN caminho IN ('', '/') THEN 'página inicial' ELSE caminho END,
+             CASE WHEN caminho = '/' OR (caminho = '' AND bruto ~* '^https?://') THEN 'página inicial' ELSE NULLIF(caminho, '') END,
              'campanha ' || campanha)), '')
          END
   FROM c

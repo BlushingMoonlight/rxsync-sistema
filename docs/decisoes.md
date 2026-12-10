@@ -352,7 +352,7 @@ correspondente.
 | [DEC-319](#dec-319) | A primeira mensagem não se perde no go-live: a mensagem do WhatsApp que chega antes de a clínica ir ao ar espera até 1 hora e, quando ela vai, a assistente responde à última de cada conversa, uma vez, com as regras de sempre (`sql/166`) | vigente | — |
 | [DEC-320](#dec-320) | Reservio, os riscos menores da cancelada que a equipe excluiu (DEC-313): a hora do cancelamento nunca vazia (a da exclusão, e a reserva marcada de novo pelo paciente entra); a reserva remarcada lá fica guardada com o horário novo; a limpeza pelo 03, todo dia, de todas as clínicas (a guardada pelo código, 400 dias); a tarefa sem a consulta com o nome do paciente (`sql/167`) | vigente | — |
 | [DEC-321](#dec-321) | A IA das clínicas e da Central no Claude (o Sonnet 5.5), com a OpenAI de reserva automática: o 08 pergunta com o cache de verdade e a falta de crédito liga a reserva com aviso; o 09 volta ao Claude de hora em hora; o 10 e o 13 sem o nó de agente; duas chaves na Central (a clínica interna primeiro, depois todas, cada uma quando os Termos v13 valem para ela); a Anthropic nos Termos v13 (um aviso só da leva, no dia seguinte) e na Política v34 (`sql/168`) | vigente (desligada até as chaves) | — |
-| [DEC-324](#dec-324) | O mini teste: os valores são de exemplo e a assistente diz isso quando fala de um, só fala de valor se perguntarem e termina cada resposta oferecendo o horário da avaliação (a liberação do tratamento fica com a profissional); a origem do lead diz "página inicial" em vez de "/" (`sql/171`) | vigente | — |
+| [DEC-324](#dec-324) | O mini teste: os valores são de exemplo e a assistente diz isso quando fala de um, só fala de valor se perguntarem e termina cada resposta oferecendo o horário do serviço principal (o clínico fica com o profissional); a origem do lead diz "página inicial" em vez de "/" (`sql/171`) | vigente | — |
 | [DEC-099](#dec-099) | Link de pagamento para a consulta marcada pela equipe, só quando ela pede | vigente | — |
 
 ## Códigos antigos
@@ -9720,15 +9720,16 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
     e, ao dizer um, avisa na mesma frase que é um valor de exemplo deste teste. Nada fora da lista, como antes;
   - **próximo passo:** cada resposta termina com um próximo passo, numa pergunta só, sem repetir pergunta já feita.
     Quando a pessoa conta o que precisa, a assistente oferece o serviço principal do modelo (a avaliação, na
-    fisioterapia) com até 3 horários livres. O que é clínico ela não responde: diz que a profissional vê isso na
-    avaliação e que é ela quem libera o tratamento, e oferece o horário. Na urgência, nada muda (pronto-socorro ou 192,
+    fisioterapia) com até 3 horários livres; logo depois de marcar, só confirma. O que é clínico ela não responde:
+    diz que quem vê é o profissional, na consulta, e que é ele quem indica o tratamento, e oferece o horário. Na urgência, nada muda (pronto-socorro ou 192,
     sem horário). O teste segue com uma resposta por mensagem, de até 3 frases curtas;
   - **a Rúbia (workflow 10) não muda:** ela já oferece horários (o valor só se perguntarem), só passa à equipe nos
     casos da lista ("PASSAR PARA UM HUMANO", urgência, consulta de outro número) e, ao devolver o diagnóstico, oferece
     agendar; os balões seguem a DEC-272 e a DEC-284 (de 1 a 3, uma pergunta só, no fim). A regra da DEC-272 de não
     oferecer consulta a quem não pediu vale para o assunto que não é da clínica, não para quem conta o que precisa;
   - **origem:** o teste já guarda a página em que a pessoa estava e a campanha (utm_source, utm_medium e utm_campaign,
-    DEC-261). O "/" era a página inicial sem campanha: a `rx_lead_origem` passa a escrever "página inicial" (`sql/171`).
+    DEC-261). O "/" era a página inicial sem campanha: a `rx_lead_origem` passa a escrever "página inicial" (`sql/171`);
+    a origem sem página (o cadastro parado, só com a campanha) segue como antes.
     De onde a pessoa veio antes do site (o endereço de referência) o site não manda: guardá-lo muda a Política de
     Privacidade, e fica como questão para o Jean (abaixo).
 - **Questões abertas para o Jean:** guardar também de onde a pessoa veio antes do site, só o domínio (como
