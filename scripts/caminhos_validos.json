@@ -116,8 +116,11 @@
   "Mais › API (Enterprise) › Revogar",
   "Mais › Crescimento",
   "Mais › Financeiro",
+  "Mais › Financeiro › Não vale",
+  "Mais › Financeiro › Vale",
   "Mais › Métricas",
   "Mais › Métricas › Mudar o preço",
+  "Mais › Saúde do sistema",
   "Mais › Segurança",
   "Mais › Segurança › Registro",
   "Mais › Uso e limites",
@@ -1886,7 +1889,8 @@
     "Sair",
     "Saúde do sistema",
     "Segurança",
-    "Uso e limites"
+    "Uso e limites",
+    "Ver as indicações"
    ],
    "Leads": [
     "Agregados de pacientes",
@@ -1903,7 +1907,6 @@
     "Crescimento",
     "Em conversa2",
     "Encerrados1",
-    "Fechar",
     "Financeiro",
     "Hoje",
     "Já respondi",
@@ -2045,19 +2048,29 @@
     "Voltar"
    ],
    "Mais › Financeiro": [
+    "Abrir a ficha da Aurora Centro",
     "Assistente",
     "Atualizar",
     "Avisos",
     "Buscar clínica ou tela",
     "Clientes",
-    "Clínica Sorriso",
-    "Clínica Vida",
-    "Derma Sul",
+    "Fechar",
     "Hoje",
     "Leads",
     "Mais",
-    "Odonto Mais",
+    "Não vale",
+    "Vale",
     "Voltar"
+   ],
+   "Mais › Financeiro › Não vale": [
+    "Cancelar",
+    "Fechar",
+    "Não vale"
+   ],
+   "Mais › Financeiro › Vale": [
+    "Cancelar",
+    "Fechar",
+    "Vale"
    ],
    "Mais › Métricas": [
     "Assistente",
@@ -2078,6 +2091,22 @@
     "Cancelar",
     "Fechar",
     "Salvar"
+   ],
+   "Mais › Saúde do sistema": [
+    "Assistente",
+    "Atualizar",
+    "Avisos",
+    "Buscar clínica ou tela",
+    "Buscar clínica, código ou tela⌘K",
+    "Clientes",
+    "Clínica Sorriso",
+    "Clínica Vida",
+    "Financeiro",
+    "Hoje",
+    "Leads",
+    "Mais",
+    "Sair",
+    "Voltar"
    ],
    "Mais › Segurança": [
     "Aparelhos",
