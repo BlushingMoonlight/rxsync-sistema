@@ -1,0 +1,25 @@
+{
+  "_sobre": "Workflow 13 (DEC-326, sql/173): o Essencial conversa com o assistente de gestão pelo painel. A conta nasceu com o assistente ligado (o DEFAULT do sql/173; o 29_painel_dados.sql não liga nada). Esperado: ok, pelo painel, com o limite de 20 perguntas por dia do Essencial. (antes: psql -f scripts/cenarios/29_painel_dados.sql)",
+  "inicio": "Webhook (assistente)",
+  "itens": [
+    {
+      "body": {
+        "mensagem": "Quantas consultas amanhã?"
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-rxsync-painel": "abababababababababababababababababababababababababababababababab"
+      }
+    }
+  ],
+  "ate": "Achar cliente",
+  "_espera": [
+    "\"ok\":true",
+    "\"canal\":\"painel\"",
+    "\"limite\":20",
+    "\"desfazer\":\"\""
+  ],
+  "_nao_espera": [
+    "faz parte do plano"
+  ]
+}

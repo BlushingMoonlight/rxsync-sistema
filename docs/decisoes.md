@@ -9805,15 +9805,25 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
   - **o "Desfazer":** no cartão "O que mudou" e no WhatsApp ("desfaz"), por 24 horas, sem nova pergunta, só se o ajuste
     não mudou depois;
   - **a Central:** o mesmo balão, sem apresentação e sem exemplos na conversa vazia;
-  - **o que vem no código** (seção 6 do desenho): um SQL novo (a `rx_recursos`, o nascer ligado, o gatilho de descida, o
-    "Desfazer"), o 13, o painel, a Central, os Termos v15, a Política v36, a página inicial, os preços e a página do
-    painel, e o mapa.
+  - **o código (saiu):** o `sql/173` (a `rx_recursos` com o `assistente_painel` e o `assistente_limite_dia`; o
+    `assistente_dono_ativa` e o `dono_pode_editar` com `SIM` por padrão nas contas novas; a `rx_cadastro_plano_desce` sem
+    desligar o assistente; a `rx_central_validar` com o recurso novo; a `rx_assistente_ajuste_propor` e a
+    `_confirmar` com o recurso por canal; o "Desfazer" no servidor: a confirmação guarda o retrato de antes, a
+    `rx_assistente_ajuste_gravada` o de depois, e a `rx_assistente_ajuste_desfazer` volta uma vez, até 24 horas depois da
+    confirmação, só o que a própria proposta mudou e só se o ajuste está como ela deixou; os Termos v15 e a Política v36);
+    o workflow 13 (o recurso pelo canal, o limite da `rx_recursos`, o "Desfazer" pelo painel e o "desfaz" no WhatsApp,
+    gravados pelo 24 como toda mudança); o 24 (ligar o assistente pede o `assistente_painel`; o limite em Resultados);
+    o painel (o balão, a apresentação, o "Desfazer", o Essencial sem o WhatsApp e sem os documentos); a Central (o
+    balão, sem os exemplos); os Termos v15 e a Política v36; a página inicial, os preços e a página do painel; o
+    mapa e o catálogo.
 - **Por quê:** pedido do Jean: o que a clínica teria de achar nos Ajustes, ela só pede; o ícone do alto passava
   despercebido. O balão aberto pela pessoa, curto e com "Pular", é o que a pesquisa do desenho (seção 5) indica.
 - **Descartado:** a apresentação abrindo sozinha (disputaria a primeira vista com o tour e o cartão de estado); o nome
   escrito no balão do celular (ocupa a linha da ação fixa); o WhatsApp e o resumo do dia no Essencial; as 60 perguntas
   no Essencial e no teste.
-- **Código antigo:** —
+- **Código antigo:** o ícone do assistente no alto do painel (`#btnChat`) e da Central (`#btn-assistente` no cabeçalho)
+  e os 3 exemplos da conversa vazia da Central saíram; a recusa "faz parte do plano Gestão" no pedido pelo painel (o 13,
+  o 24 e a `rx_assistente_ajuste_propor`) passou a valer só para o WhatsApp.
 - **Origem:** decisão e respostas do Jean de 10/12/2026 (Q-AB-1 a Q-AB-8 do desenho), trazidas pelo orquestrador.
 - **Mapa:** [`painel-novo.md`](mapa/painel-novo.md), [`planos.md`](mapa/planos.md),
   [`funcionalidades.md`](mapa/funcionalidades.md), [`central.md`](mapa/central.md) (no PR do código).

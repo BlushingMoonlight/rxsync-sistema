@@ -36,7 +36,7 @@
   "_espera": [
     "\"ok\":true",
     "\"pendente\":true",
-    "\"versao\":\"2026-12-v14\"",
+    "\"versao\":\"2026-12-v15\"",
     "[{\"aceites\":\"0\"}]"
   ],
   "_depois_sql": "SELECT count(*) AS aceites FROM aceites_documentos WHERE cliente_id = 'CLI-PNL-A'",

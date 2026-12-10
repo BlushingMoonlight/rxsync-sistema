@@ -9,9 +9,10 @@ o mesmo balão. O caminho é o do ADR 0004 do `saas-standards` e do [método](me
 documento), a pesquisa, a prancheta em HTML e, só com o ok do Jean, o código. **Para quem:** a sessão que escreve o
 código e quem quiser saber por que o balão é assim.
 
-**Estado:** o Jean **aprovou as fotos em 10/12/2026** e respondeu as 8 questões (seção 9; [DEC-326](../decisoes.md#dec-326)).
-O desenho abaixo já está de acordo com as respostas. Nada de código, SQL, workflow, Termos ou Política muda neste
-documento; o que vem no código está na seção 6.
+**Estado: feito.** O Jean aprovou as fotos em 10/12/2026 e respondeu as 8 questões (seção 9;
+[DEC-326](../decisoes.md#dec-326)); o código saiu no mesmo dia, como a seção 6 pede: o `sql/173`, os workflows 13 e 24,
+o painel, a Central, os Termos v15, a Política v36, a página inicial, os preços, a página do painel e o mapa. O que o
+código fez está na DEC-326; este documento fica como o registro do desenho.
 
 **A prancheta:** `_pranchetas/assistente-balao.html` no `rxsync` (a pasta começa com "_", então o GitHub Pages não a
 publica; tem `noindex`). A casca e as telas Hoje e Agenda são as do próprio painel, montadas pelo servidor simulado do
