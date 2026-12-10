@@ -159,7 +159,7 @@ flowchart LR
 ```
 
 - **Quem responde** (`rx_ia_escolher`): o Claude Sonnet 5.5 quando a chave vale para a origem (a `ia_claude_interna`: a
-  clínica interna e a IA da Central; a `ia_claude_todas`: todas as clínicas com os Termos v14 valendo, em Mais › Ajustes da Central) e a reserva está
+  clínica interna e a IA da Central; a `ia_claude_todas`: todas as clínicas, sem esperar os Termos v14 desde o `sql/178`, DEC-332, em Mais › Ajustes da Central) e a reserva está
   desligada; senão, a OpenAI de hoje. Na dúvida (o banco sem resposta), a OpenAI.
 - **O cache:** as instruções vêm em duas partes (o texto fixo e o que vale só para esta mensagem); o 08 põe o ponto de
   cache no fim do texto fixo e na última mensagem. O consumo (entrada, saída, cache lido e cache gravado) fica na
@@ -168,7 +168,8 @@ flowchart LR
   Claude no 08 e no 09 a usam pelo tipo (`predefinedCredentialType`), com o cabeçalho `anthropic-version` no próprio
   nó. O id entrou por PR (`scripts/ia_credencial.mjs` grava o id e o tipo); sem ele, a publicação deixaria o 06, o 08, o
   09, o 10 e o 13 como estavam no ar.
-- Os cenários `08_*` e `09_*` e o `08_ia_claude_sql168_teste.sql` provam: a resposta com o cache, o crédito acabado, a
+- Os cenários `08_*` e `09_*`, o `08_ia_claude_sql168_teste.sql` e o `08_ia_claude_todas_sql178_teste.sql` (a clínica
+  sem o aceite da v14 no Claude com a `ia_claude_todas`, na OpenAI sem ela, e a reserva) provam: a resposta com o cache, o crédito acabado, a
   reserva ligada, o erro, a recusa, a OpenAI fora e a volta ao Claude.
 
 ## Pontos de atenção
@@ -271,4 +272,5 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-290](../decisoes.md#dec-290) · A versão nova dos Termos se publica pelo SQL do PR dela (`termos_versoes`), sem chave na Central; o 25 manda o aviso de 30 dias sozinho
 - [DEC-293](../decisoes.md#dec-293) · O 44 avisa em Alertas, uma vez por hora e sem dado pessoal, quando o chat do site está fora pela fila parada (`rx_chat_queda_aviso`, `sql/145`)
 - [DEC-291](../decisoes.md#dec-291) · O 45 sem a caixa: grava a base legal do pedido do titular (`sql/143`); o `chat.iniciado` entrou na `maria_eventos` no `sql/144`, o último PR, depois de a Maria ler a base legal (o chat ligado do lado da RXSync)
+- [DEC-332](../decisoes.md#dec-332) · Todas as clínicas no Claude com a `ia_claude_todas`, sem esperar os Termos v14 (`sql/178`); a OpenAI segue de reserva
 - [DEC-326](../decisoes.md#dec-326) · O workflow 03 apaga as propostas do assistente de gestão 2 dias depois da criação (`sql/173`)
