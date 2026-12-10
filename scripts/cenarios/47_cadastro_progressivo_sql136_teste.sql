@@ -12,7 +12,7 @@ CREATE FUNCTION pg_temp.ok(p boolean, p_msg text) RETURNS void LANGUAGE plpgsql 
 BEGIN IF NOT COALESCE(p, false) THEN RAISE EXCEPTION 'ERRO: %', p_msg; END IF; RAISE NOTICE 'ok: %', p_msg; END $$;
 CREATE FUNCTION pg_temp.pedir(p_email text, p_tel text, p_ip text) RETURNS jsonb LANGUAGE sql AS $$
   SELECT rx_conta('conta_pedir', jsonb_build_object('nome', 'Pessoa Inventada', 'email', p_email, 'whatsapp', p_tel, 'aceite', true,
-    'versao_termos', '2026-12-v14', 'versao_politica', 'v29'), p_ip, 'iPhone · Safari');
+    'versao_termos', '2026-12-v15', 'versao_politica', 'v29'), p_ip, 'iPhone · Safari');
 $$;
 
 INSERT INTO cadastro (cliente_id, representante_nome, email, telefone, produto, status, ativo, modalidade, plano, token_autoedicao, data_golive, onboarding_status, data_aceite)

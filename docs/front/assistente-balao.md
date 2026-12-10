@@ -9,9 +9,10 @@ o mesmo balão. O caminho é o do ADR 0004 do `saas-standards` e do [método](me
 documento), a pesquisa, a prancheta em HTML e, só com o ok do Jean, o código. **Para quem:** a sessão que escreve o
 código e quem quiser saber por que o balão é assim.
 
-**Estado:** o Jean **aprovou as fotos em 10/12/2026** e respondeu as 8 questões (seção 9; [DEC-326](../decisoes.md#dec-326)).
-O desenho abaixo já está de acordo com as respostas. Nada de código, SQL, workflow, Termos ou Política muda neste
-documento; o que vem no código está na seção 6.
+**Estado: feito.** O Jean aprovou as fotos em 10/12/2026 e respondeu as 8 questões (seção 9;
+[DEC-326](../decisoes.md#dec-326)); o código saiu no mesmo dia, como a seção 6 pede: o `sql/173`, os workflows 13 e 24,
+o painel, a Central, os Termos v15, a Política v36, a página inicial, os preços, a página do painel e o mapa. O que o
+código fez está na DEC-326; este documento fica como o registro do desenho.
 
 **A prancheta:** `_pranchetas/assistente-balao.html` no `rxsync` (a pasta começa com "_", então o GitHub Pages não a
 publica; tem `noindex`). A casca e as telas Hoje e Agenda são as do próprio painel, montadas pelo servidor simulado do
@@ -191,9 +192,11 @@ flowchart TD
 - **O "Desfazer" é novo:** hoje o cartão "O que mudou" só lista. O "Desfazer" volta o que aquela confirmação mudou para o
   "como está" guardado na proposta (a `rx_assistente_ajuste_propor` já guarda o antes e o depois), sem nova pergunta
   (nível 0, como o "Desfazer" das chaves do painel), **por 24 horas**, no painel (o botão, também depois de fechar e
-  abrir a conversa) e no WhatsApp ("desfaz", nos planos com o WhatsApp), e só se ninguém mudou aquele ajuste depois (se
-  mudou, "Não dá para desfazer: o ajuste mudou depois. Confira em …", com o caminho). Vale para os ajustes; na agenda,
-  o desfazer de hoje (`sql/066`) cobre o cancelamento.
+  abrir a conversa, de recarregar a página e para outra pessoa da equipe: a mudança é da clínica) e no WhatsApp
+  ("desfaz", nos planos com o WhatsApp: a última de lá; com uma proposta esperando a confirmação, é um "não" a ela), e
+  só se ninguém mudou aquele ajuste depois (se mudou, "Não dá para desfazer: o ajuste mudou depois. Confira em …", com o
+  caminho). A criação de um item novo (médico, tipo de consulta, pergunta) não se desfaz. Vale para os ajustes; na
+  agenda, o desfazer de hoje (`sql/066`) cobre o cancelamento.
 - **O que o Essencial vê:** a mesma apresentação e a mesma conversa, com os exemplos e as sugestões do plano dele, **sem**
   a linha "Também no seu WhatsApp" e sem citar os documentos dos pacientes nem o resumo do dia (prancheta, B5 e B7e). Em
   Conta › Assistente de gestão, ele liga o assistente e o "Pode fazer alterações"; os números autorizados e o resumo do

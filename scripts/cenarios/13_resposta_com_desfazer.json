@@ -1,0 +1,27 @@
+{
+  "_sobre": "Workflow 13 (DEC-326): o ajuste confirmado e gravado (a ferramenta devolveu o número da proposta e o \"pode desfazer\"). Esperado: a resposta ao painel leva o \"Desfazer\" com o número da proposta.",
+  "inicio": "Dizer o que mudou",
+  "itens": [
+    {}
+  ],
+  "fixos": {
+    "Agente IA (dono)": [
+      {
+        "output": "Pronto, mudei os serviços e consultas.",
+        "intermediateSteps": [
+          {
+            "action": {
+              "tool": "confirmar_ajuste",
+              "toolInput": {}
+            },
+            "observation": "[{\"ok\":true,\"proposta\":\"9001\",\"pode_desfazer\":true}]"
+          }
+        ]
+      }
+    ]
+  },
+  "_espera": [
+    "\"desfazer\":[{\"proposta\":\"9001\",\"o_que\":\"Ajuste do painel alterado\"}]",
+    "\"areas\":[\"ajustes\"]"
+  ]
+}

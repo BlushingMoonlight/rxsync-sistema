@@ -1,0 +1,23 @@
+{
+  "_sobre": "Workflow 13 (DEC-326): pelo WhatsApp, a mensagem \"desfaz\" desfaz a última mudança feita pelo WhatsApp (no Gestão). Esperado: o desfazer_ajuste sem número (a última); sem IA. (antes: psql -f scripts/cenarios/29_painel_dados.sql -c \"UPDATE cadastro SET plano = 'Gestao' WHERE cliente_id = 'CLI-PNL-A'; INSERT INTO painel_codigos (codigo_sha, cliente_id, quem, para, vence_em) VALUES (rx_central_sha('c0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0de'), 'CLI-PNL-A', 'dono', '13', now() + interval '3 minutes')\")",
+  "inicio": "Webhook (assistente)",
+  "itens": [
+    {
+      "body": {
+        "codigo": "c0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0de",
+        "cliente_id": "CLI-PNL-A",
+        "mensagem": "Desfaz"
+      },
+      "headers": {}
+    }
+  ],
+  "ate": "Pedir o desfazer",
+  "mostrar_corpo_http": true,
+  "_espera": [
+    "desfazer_ajuste",
+    "\"proposta\":\"\""
+  ],
+  "_nao_espera": [
+    "Perguntar à IA"
+  ]
+}

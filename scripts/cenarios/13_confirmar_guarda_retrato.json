@@ -1,0 +1,29 @@
+{
+  "_sobre": "Workflow 13 (DEC-326, sql/173): a confirmação foi gravada pelo 24. Esperado: o banco guarda o retrato de depois (gravada), e a ferramenta devolve o número da proposta e o \"pode desfazer\". (antes: psql -f scripts/cenarios/29_painel_dados.sql -f scripts/cenarios/13_ajustes_dados.sql -c \"SELECT rx_assistente_ajuste_propor('CLI-PNL-A', repeat('ab', 32), 'rodada-aaaa-0001', 'salvar', jsonb_build_object('servicos', 'Consulta e limpeza de pele'), 'Serviços e consultas (Assistente › Sua clínica)', 'Consulta dermatológica', 'Consulta e limpeza de pele'); UPDATE assistente_propostas SET id = 9001 WHERE cliente_id = 'CLI-PNL-A'\")",
+  "inicio": "Ferramenta do assistente",
+  "itens": [
+    {
+      "acao": "confirmar_ajuste",
+      "dados": {},
+      "cliente_id": "CLI-PNL-A",
+      "sessao": "abababababababababababababababababababababababababababababababab",
+      "ip": "",
+      "nav": "",
+      "rodada": "rodada-cccc-0003"
+    }
+  ],
+  "ate": "Devolver gravação",
+  "simular": {
+    "Executar no painel": [
+      {
+        "ok": true
+      }
+    ]
+  },
+  "_espera": [
+    "\"proposta\":\"9001\"",
+    "\"pode_desfazer\":true",
+    "gravada:{\\\"servicos\\\": \\\"Consulta dermatológica\\\"}"
+  ],
+  "_depois_sql": "SELECT string_agg('gravada:' || foto_depois::text, ';') AS propostas FROM assistente_propostas WHERE id = 9001 AND gravada_em IS NOT NULL"
+}
