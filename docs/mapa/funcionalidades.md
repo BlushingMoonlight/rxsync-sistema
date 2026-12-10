@@ -595,7 +595,7 @@ flowchart LR
 | C-46 | ~~52, 53~~ | ~~OpenAI~~ | — | — | — | saiu com a prospecção (DEC-224) |
 | C-47 | Sistema Enterprise | 26 | `/api` | Bearer `rx_…` (SHA-256 no banco) + plano + limites | 🟥 pacientes e consultas | 401/403/429 |
 | C-48 | 27 | Sistema Enterprise | endereço `https` da clínica | HMAC-SHA256 | 🟥 código do paciente, motivo, mensagem da equipe | 6 novas tentativas; Alertas |
-| C-49 | 08, 09 | Anthropic | API | "API do Claude (RXSync)" (cabeçalho `x-api-key`) | 🟥 conversa, agenda e pacientes lidos (o mesmo que ia à OpenAI; DEC-321) | sem crédito: a reserva liga e tudo vai à OpenAI, com aviso; outro erro: aquela mensagem vai à OpenAI, aviso uma vez por dia |
+| C-49 | 08, 09 | Anthropic | API | "API do Claude (RXSync)" (tipo `anthropicApi` do n8n) | 🟥 conversa, agenda e pacientes lidos (o mesmo que ia à OpenAI; DEC-321) | sem crédito: a reserva liga e tudo vai à OpenAI, com aviso; outro erro: aquela mensagem vai à OpenAI, aviso uma vez por dia |
 
 **Rotinas (sem endereço):** 03 às 3h13; 31 às 8h10 e a cada 15 min; 05 às 23h50 e a cada
 10 min; 25 de hora em hora; 11, 14 e 21 a cada 10 min; 23 (go-live e vigia) a cada 5 min; 12 a cada 2 min; 13, 30
