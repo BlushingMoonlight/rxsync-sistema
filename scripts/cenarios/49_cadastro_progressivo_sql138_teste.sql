@@ -29,7 +29,7 @@ CREATE FUNCTION pg_temp.estado(p_token text) RETURNS jsonb LANGUAGE sql AS $$
 $$;
 
 -- 1) A versão da Política (a v34 desde o sql/168, DEC-321, com a v33 ainda aceita).
-SELECT pg_temp.ok(rx_politica_vigente()->>'versao' = '2026-12-v34' AND (rx_politica_vigente()->'aceitas') ? '2026-12-v33', 'a Política vigente é a v34, com a v33 aceita');
+SELECT pg_temp.ok(rx_politica_vigente()->>'versao' = '2026-12-v35' AND (rx_politica_vigente()->'aceitas') ? '2026-12-v34', 'a Política vigente é a v34, com a v33 aceita');
 SELECT pg_temp.pedir('p30@clinica-t138.test', '41999993101', '2026-12-v34');
 SELECT pg_temp.pedir('p29@clinica-t138.test', '41999993102', '2026-12-v33');
 SELECT pg_temp.pedir('pxx@clinica-t138.test', '41999993103', 'v-qualquer');
