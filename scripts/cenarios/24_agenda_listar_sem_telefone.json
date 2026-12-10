@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 24, agenda_listar com sem_telefone (DEC-329): as consultas futuras sem telefone. Esperado: só a 9690 (futura, confirmada, sem telefone); fora a 9691 (passada sem telefone, em 05/01/2026), a 9692 (cancelada sem telefone), a 9693 (bloqueio) e as com telefone (9601). (antes: psql -f scripts/cenarios/10_pagamento_dados.sql -c \"INSERT INTO agendamentos (id, cliente_id, nome_paciente, telefone_paciente, servico, inicio, fim, status, criado_por, lembrete_desligado) VALUES (9690, 'pag-ess', 'Carla Exemplo', '', 'Consulta', '@DIA+1@ 09:00-03', '@DIA+1@ 09:50-03', 'confirmado', 'manual', true), (9691, 'pag-ess', 'Passada Exemplo', '', 'Consulta', '2026-01-05 09:00-03', '2026-01-05 09:50-03', 'confirmado', 'manual', true), (9692, 'pag-ess', 'Cancelada Exemplo', '-', 'Consulta', '@DIA+2@ 09:00-03', '@DIA+2@ 09:50-03', 'cancelado', 'manual', true), (9693, 'pag-ess', 'Bloqueio', '', 'BLOQUEIO', '@DIA+3@ 09:00-03', '@DIA+3@ 09:50-03', 'confirmado', 'manual', false)\")",
+  "_sobre": "Workflow 24, agenda_listar com sem_telefone (DEC-329): as consultas futuras sem telefone. Esperado: só a 9690 (futura, confirmada, sem telefone); fora a 9691 (passada sem telefone, em 05/01/2026), a 9692 (cancelada sem telefone), a 9693 (bloqueio), a 9694 (em andamento: já começou, ainda não acabou) e as com telefone (9601). (antes: psql -f scripts/cenarios/10_pagamento_dados.sql -c \"INSERT INTO agendamentos (id, cliente_id, nome_paciente, telefone_paciente, servico, inicio, fim, status, criado_por, lembrete_desligado) VALUES (9690, 'pag-ess', 'Carla Exemplo', '', 'Consulta', '@DIA+1@ 09:00-03', '@DIA+1@ 09:50-03', 'confirmado', 'manual', true), (9691, 'pag-ess', 'Passada Exemplo', '', 'Consulta', '2026-01-05 09:00-03', '2026-01-05 09:50-03', 'confirmado', 'manual', true), (9692, 'pag-ess', 'Cancelada Exemplo', '-', 'Consulta', '@DIA+2@ 09:00-03', '@DIA+2@ 09:50-03', 'cancelado', 'manual', true), (9693, 'pag-ess', 'Bloqueio', '', 'BLOQUEIO', '@DIA+3@ 09:00-03', '@DIA+3@ 09:50-03', 'confirmado', 'manual', false), (9694, 'pag-ess', 'Andamento Exemplo', '', 'Consulta', now() - interval '10 minutes', now() + interval '40 minutes', 'confirmado', 'manual', true)\")",
   "_sessao": "pag-ess",
   "inicio": "Porteiro",
   "itens": [
@@ -41,6 +41,7 @@
     "\"id\":9691",
     "\"id\":9692",
     "\"id\":9693",
+    "\"id\":9694",
     "\"id\":9601"
   ],
   "_ambiente": {
