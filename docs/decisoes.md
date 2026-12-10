@@ -354,6 +354,7 @@ correspondente.
 | [DEC-321](#dec-321) | A IA das clínicas e da Central no Claude (o Sonnet 5.5), com a OpenAI de reserva automática: o 08 pergunta com o cache de verdade e a falta de crédito liga a reserva com aviso; o 09 volta ao Claude de hora em hora; o 10 e o 13 sem o nó de agente; duas chaves na Central (a clínica interna primeiro, depois todas, cada uma quando os Termos v14 valem para ela); a Anthropic nos Termos v14 (o aviso de 30 dias no dia seguinte; a v13 avisada não muda) e na Política v34 (`sql/168`) | vigente (desligada até as chaves) | — |
 | [DEC-324](#dec-324) | O mini teste: os valores são de exemplo e a assistente diz isso quando fala de um, só fala de valor se perguntarem e termina cada resposta oferecendo o horário do serviço principal (o clínico fica com o profissional); a origem do lead diz "página inicial" em vez de "/" (`sql/171`) | vigente | — |
 | [DEC-325](#dec-325) | De onde a pessoa veio: o site guarda na aba só o domínio do endereço de referência (como google.com, nunca o endereço completo) e o manda com o teste ao vivo, o chat e o pedido de demonstração; a Central › Leads mostra "veio de google.com"; Política v35 (`sql/172`) | vigente | — |
+| [DEC-326](#dec-326) | O assistente de gestão num balão no canto de baixo, com a apresentação de 3 passos na primeira vez, e no painel em todos os planos (o WhatsApp e o resumo do dia seguem do Gestão): nasce ligado, 20 perguntas por dia no Essencial e no teste, "Desfazer" por 24 horas; a Central com o mesmo balão, sem exemplos (desenho em `docs/front/assistente-balao.md`; o código vem depois) | vigente | — |
 | [DEC-099](#dec-099) | Link de pagamento para a consulta marcada pela equipe, só quando ela pede | vigente | — |
 
 ## Códigos antigos
@@ -9771,3 +9772,48 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
 - **Origem:** resposta do Jean de 10/12/2026, trazida pelo orquestrador.
 - **Mapa:** [`site.md`](mapa/site.md), [`banco.md`](mapa/banco.md), [`funcionalidades.md`](mapa/funcionalidades.md);
   [`lgpd/controladora.md`](lgpd/controladora.md) (C2, C4 e C5).
+
+### DEC-326
+**O assistente de gestão num balão, e no painel em todos os planos**
+- **Data:** 10/12/2026.
+- **Contexto:** a decisão do Jean de 10/12/2026: o assistente de gestão (o workflow 13) era difícil de achar (um ícone
+  no alto, só no Gestão) e passa a ser de todos os planos, inclusive do teste de 7 dias; a IA da Central (o 06) ganha o
+  mesmo lugar. O desenho, a conferência dos exemplos, a pesquisa e a prancheta estão em
+  [`front/assistente-balao.md`](front/assistente-balao.md) (prancheta `_pranchetas/assistente-balao.html` do `rxsync`);
+  o Jean aprovou as fotos e respondeu as 8 questões no mesmo dia.
+- **Decisão:**
+  - **o balão:** o ícone de conversa sai do cabeçalho do painel e da Central e vira um botão no canto de baixo, à
+    direita, em todas as telas; no celular, só o desenho, acima da barra de baixo e ao lado da ação fixa da tela (que
+    encolhe para ele nunca a cobrir); do iPad em diante, com o nome "Assistente de gestão";
+  - **a apresentação:** no primeiro toque no balão (nunca sozinha), 3 passos dentro da conversa: o que ele faz, um
+    exemplo de cada nível (simples, médio, mais completo) só do que o plano da clínica tem (`rx_recursos`), e "nada muda
+    sem o sim", com o "Desfazer"; "Pular" em todos; rever por "Como funciona", no alto da conversa, e por "Rever o tour",
+    em Conta. A marca fica em `painel_usuarios.tour` (chave `assistente_gestao`, `sql/081`), por pessoa;
+  - **os exemplos:** os 12 do Jean conferidos contra o `scripts/ajustes_assistente.json`, com 4 frases trocadas e
+    confirmadas (o 1 sem número escrito; as vésperas de Natal e de Ano Novo no 5; 2 dias e 3 horas antes no 6; "antes de
+    marcar" no 10). O que está fora da lista (o link de pagamento, o telefone de urgência, a equipe, o plano) não entra;
+  - **em todos os planos, no painel:** uma chave nova da `rx_recursos`, `assistente_painel`, sempre verdadeira; o
+    `assistente_dono` continua do Gestão, do Enterprise, da liberação e do teste e passa a cobrir só o assistente **pelo
+    WhatsApp** (os números autorizados) e o **resumo do dia**. Nenhum workflow confere o nome do plano (DEC-063, DEC-102,
+    DEC-166). O teste de 7 dias segue com o que tem hoje (tudo do Gestão, DEC-166);
+  - **o nome:** "o assistente de gestão", no masculino (o dicionário e os Termos), para não confundir com "a
+    assistente" que atende os pacientes;
+  - **nasce ligado:** o assistente de gestão e o "Pode fazer alterações" vêm ligados nas contas novas, inclusive no
+    teste; nada muda sem o "sim" (DEC-209). Descer para o Essencial não desliga o assistente no painel;
+  - **o limite:** 20 perguntas por dia no Essencial e no teste; 60 no Gestão e no Enterprise, como hoje (pela
+    `rx_recursos`; o limite próprio da clínica continua valendo por cima);
+  - **o "Desfazer":** no cartão "O que mudou" e no WhatsApp ("desfaz"), por 24 horas, sem nova pergunta, só se o ajuste
+    não mudou depois;
+  - **a Central:** o mesmo balão, sem apresentação e sem exemplos na conversa vazia;
+  - **o que vem no código** (seção 6 do desenho): um SQL novo (a `rx_recursos`, o nascer ligado, o gatilho de descida, o
+    "Desfazer"), o 13, o painel, a Central, os Termos v15, a Política v36, a página inicial, os preços e a página do
+    painel, e o mapa.
+- **Por quê:** pedido do Jean: o que a clínica teria de achar nos Ajustes, ela só pede; o ícone do alto passava
+  despercebido. O balão aberto pela pessoa, curto e com "Pular", é o que a pesquisa do desenho (seção 5) indica.
+- **Descartado:** a apresentação abrindo sozinha (disputaria a primeira vista com o tour e o cartão de estado); o nome
+  escrito no balão do celular (ocupa a linha da ação fixa); o WhatsApp e o resumo do dia no Essencial; as 60 perguntas
+  no Essencial e no teste.
+- **Código antigo:** —
+- **Origem:** decisão e respostas do Jean de 10/12/2026 (Q-AB-1 a Q-AB-8 do desenho), trazidas pelo orquestrador.
+- **Mapa:** [`painel-novo.md`](mapa/painel-novo.md), [`planos.md`](mapa/planos.md),
+  [`funcionalidades.md`](mapa/funcionalidades.md), [`central.md`](mapa/central.md) (no PR do código).

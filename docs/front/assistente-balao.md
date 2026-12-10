@@ -4,20 +4,21 @@
 
 **O que é:** o desenho da decisão do Jean de 10/12/2026: o assistente de gestão (o workflow 13, no painel da clínica)
 fica mais fácil de achar, num balão no canto de baixo com uma apresentação curta na primeira vez, e passa a valer em
-todos os planos, inclusive no teste grátis de 7 dias. A IA da Central (o workflow 06) ganha o mesmo balão. O caminho é o
-do ADR 0004 do `saas-standards` e do [método](metodo.md): o fluxo e o encaixe (este documento), a pesquisa, a prancheta
-em HTML e, só com o ok do Jean, o código. **Para quem:** o Jean, que aprova pelas fotos e responde as questões da seção
-9, e a sessão que escreve o código depois.
+todos os planos, inclusive no teste grátis de 7 dias (no Essencial, só no painel). A IA da Central (o workflow 06) ganha
+o mesmo balão. O caminho é o do ADR 0004 do `saas-standards` e do [método](metodo.md): o fluxo e o encaixe (este
+documento), a pesquisa, a prancheta em HTML e, só com o ok do Jean, o código. **Para quem:** a sessão que escreve o
+código e quem quiser saber por que o balão é assim.
 
-**Estado:** desenho para o Jean aprovar. Nada de código, SQL, workflow, Termos ou Política muda neste documento; a lista
-do que muda está na seção 6.
+**Estado:** o Jean **aprovou as fotos em 10/12/2026** e respondeu as 8 questões (seção 9; [DEC-326](../decisoes.md#dec-326)).
+O desenho abaixo já está de acordo com as respostas. Nada de código, SQL, workflow, Termos ou Política muda neste
+documento; o que vem no código está na seção 6.
 
 **A prancheta:** `_pranchetas/assistente-balao.html` no `rxsync` (a pasta começa com "_", então o GitHub Pages não a
 publica; tem `noindex`). A casca e as telas Hoje e Agenda são as do próprio painel, montadas pelo servidor simulado do
 `scripts/painel_prints.mjs` (a "Clínica Exemplo", com nomes abreviados e inventados); o balão, a apresentação e a
 conversa usam só o `tokens.css` e o estilo do painel. As fotos estão na seção 8.
 
-## 0. A proposta em 8 linhas
+## 0. O desenho em 8 linhas
 
 - **O balão** sai do alto (o ícone de conversa ao lado da busca, que era discreto) e vai para o canto de baixo, à
   direita, em todas as telas do painel. No celular, fica acima da barra de baixo, na mesma linha da ação fixa da tela,
@@ -27,12 +28,16 @@ conversa usam só o `tokens.css` e o estilo do painel. As fotos estão na seçã
 - **Rever:** "Como funciona", no alto da conversa, abre a apresentação de novo. "Rever o tour", em Conta, também.
 - **Os exemplos** vão do simples ao mais completo e mostram a ideia: o que a pessoa teria de achar nos Ajustes, ela só
   pede. Só aparecem os exemplos do que o plano dela tem (`rx_recursos`).
-- **Nada muda sem o "sim"**, como hoje (DEC-209). O que muda é o **"Desfazer"** no cartão "O que mudou", novo.
-- **Em todos os planos:** o recurso `assistente_dono` da `rx_recursos` passa a valer sempre, num SQL novo; nenhum
-  workflow passa a conferir o nome do plano (DEC-063, DEC-102, DEC-166). O que cada ajuste exige continua igual
-  (a pesquisa de satisfação, os médicos, as perguntas antes de agendar e o convidar quem sumiu seguem do Gestão).
-- **No teste grátis, já vale hoje:** o teste novo libera tudo do Gestão desde o `sql/068` (DEC-166). Muda o Essencial.
-- **A Central:** o mesmo balão, no lugar do ícone do alto. A IA da Central é só do Jean e não depende de plano.
+- **Nasce ligado:** o assistente de gestão e o "Pode fazer alterações" vêm ligados nas contas novas, inclusive no teste.
+  Nada muda sem o "sim", como hoje (DEC-209); o que entra é o **"Desfazer"**, por 24 horas, no painel e no WhatsApp.
+- **Em todos os planos, no painel:** um recurso novo da `rx_recursos`, `assistente_painel`, vale sempre; o
+  `assistente_dono` de hoje continua do Gestão e cobre o que fica nele: o assistente **pelo WhatsApp** (os números
+  autorizados) e o **resumo do dia**. Nenhum workflow passa a conferir o nome do plano (DEC-063, DEC-102, DEC-166). O que
+  cada ajuste exige continua igual (a pesquisa de satisfação, os médicos, as perguntas antes de agendar e o convidar
+  quem sumiu seguem do Gestão).
+- **O limite:** 20 perguntas por dia no Essencial e no teste; 60 no Gestão e no Enterprise, como hoje.
+- **A Central:** o mesmo balão, no lugar do ícone do alto, sem apresentação e sem exemplos. A IA da Central é só do Jean
+  e não depende de plano.
 
 ## 1. O que existe hoje (levantamento de 10/12/2026)
 
@@ -118,6 +123,8 @@ A lista é o `scripts/ajustes_assistente.json` (DEC-209): entram os campos do ca
 plano, que estão em "fora" e "fora_sem_campo" do `ajustes_assistente.json`. Nenhum dos 12 caiu fora: 4 foram trocados
 ou ajustados (1, 5, 6 e 10), pelo motivo da tabela.
 
+**As trocas** dos exemplos 1, 5, 6 e 10 foram confirmadas pelo Jean em 10/12/2026 (DEC-326).
+
 **Por plano:** no Essencial ficam 8 (1, 2, 3, 5, 6, 7, 8 e 11); no Gestão, no Enterprise e no teste, os 12. A lista sai
 da `rx_recursos` da clínica: o painel já recebe `recursos` no `abrir`, então o filtro é no próprio painel.
 
@@ -154,10 +161,10 @@ flowchart TD
   E -- Pular --> G
   E -- toca num exemplo --> G2[marca como visto; a conversa abre com o exemplo no campo, sem enviar]
   F -- Começar --> G[marca como visto]
-  C -- sim --> H
-  G --> L{o assistente está ligado?}
+  C -- sim --> L
+  G --> L{o assistente está ligado?<br/>nasce ligado; só está desligado se o dono desligou}
   G2 --> L
-  L -- não, é o dono --> M[Começar liga o assistente de gestão<br/>e o Pode fazer alterações, ver Q-AB-2]
+  L -- não, é o dono --> M[Ligar, nível 0, com Desfazer]
   L -- não, é a equipe --> N[Só o dono da conta liga o assistente]
   L -- sim --> H[a conversa: o oi, as sugestões do plano e o campo]
   M --> H
@@ -167,7 +174,7 @@ flowchart TD
   K -- Não --> H
   K -- sim --> O[13: confirmar_ajuste, gravado pelo 24 com as mesmas regras do painel]
   O --> P[O que mudou, com Desfazer; a tela aberta recarrega o que mudou]
-  P -- Desfazer --> Q[volta ao valor de antes, nível 0; mensagem rápida Desfeito]
+  P -- Desfazer, até 24 horas --> Q[volta ao valor de antes, nível 0; mensagem rápida Desfeito]
 ```
 
 - **A apresentação não aparece sozinha:** só no primeiro toque no balão. Assim ela não disputa a primeira vista com o
@@ -179,24 +186,34 @@ flowchart TD
 - **Onde fica a marca:** em `painel_usuarios.tour`, a chave `assistente_gestao` ("visto"), pela `rx_painel_tour` de hoje
   (`sql/081`; o nome passa na regra `^[a-z_/]{2,40}$`): por pessoa, em todos os aparelhos, **sem SQL novo**. Nada no
   armazenamento do navegador.
-- **O "Desfazer" é novo:** hoje o cartão "O que mudou" só lista. A proposta: o "Desfazer" volta o que aquela confirmação
-  mudou para o "como está" guardado na proposta (a `rx_assistente_ajuste_propor` já guarda o antes e o depois), sem
-  nova pergunta (nível 0, como o "Desfazer" das chaves do painel), enquanto a conversa estiver aberta e até 10 minutos,
-  e só se ninguém mudou aquele ajuste depois (se mudou, "Não dá para desfazer: o ajuste mudou depois. Confira em …",
-  com o caminho). Vale para os ajustes; na agenda, o desfazer de hoje (`sql/066`) cobre o cancelamento. Ver Q-AB-4.
-- **O que não muda:** a confirmação no banco (DEC-209), as 60 perguntas por dia de hoje (no Essencial e no teste, ver Q-AB-3), o WhatsApp pelos números autorizados,
-  o registro "pelo assistente de gestão" em Conta › Acessos recentes, os ajustes que exigem recurso (no Essencial, pedir
-  a pesquisa de satisfação continua respondendo que é do Gestão, com o caminho Conta › Plano e pagamento).
+- **"Começar"** só fecha a apresentação: o assistente e o "Pode fazer alterações" já nascem ligados (DEC-326). O
+  "Ligar" aparece só na conta em que o dono desligou.
+- **O "Desfazer" é novo:** hoje o cartão "O que mudou" só lista. O "Desfazer" volta o que aquela confirmação mudou para o
+  "como está" guardado na proposta (a `rx_assistente_ajuste_propor` já guarda o antes e o depois), sem nova pergunta
+  (nível 0, como o "Desfazer" das chaves do painel), **por 24 horas**, no painel (o botão, também depois de fechar e
+  abrir a conversa) e no WhatsApp ("desfaz", nos planos com o WhatsApp), e só se ninguém mudou aquele ajuste depois (se
+  mudou, "Não dá para desfazer: o ajuste mudou depois. Confira em …", com o caminho). Vale para os ajustes; na agenda,
+  o desfazer de hoje (`sql/066`) cobre o cancelamento.
+- **O que o Essencial vê:** a mesma apresentação e a mesma conversa, com os exemplos e as sugestões do plano dele, **sem**
+  a linha "Também no seu WhatsApp" e sem citar os documentos dos pacientes nem o resumo do dia (prancheta, B5 e B7e). Em
+  Conta › Assistente de gestão, ele liga o assistente e o "Pode fazer alterações"; os números autorizados e o resumo do
+  dia aparecem com a trava do plano. Se pedir na conversa algo do WhatsApp ou do resumo, a resposta diz que é do Gestão,
+  com o caminho Conta › Plano e pagamento.
+- **O que não muda:** a confirmação no banco (DEC-209), o registro "pelo assistente de gestão" em Conta › Acessos
+  recentes, os ajustes que exigem recurso (no Essencial, pedir a pesquisa de satisfação continua respondendo que é do
+  Gestão, com o caminho Conta › Plano e pagamento). O limite passa a vir da `rx_recursos`: 20 perguntas por dia no
+  Essencial e no teste, 60 no Gestão e no Enterprise (um limite próprio da clínica, `cadastro.dono_limite_dia`, continua
+  valendo por cima).
 
 ### 3.3 Os toques (celular)
 
-| Do início até | Hoje | Proposta |
+| Do início até | Hoje | Depois |
 | --- | --- | --- |
 | Abrir a conversa | 1 (o ícone do alto, pequeno, entre a busca e a Conta) | **1** (o balão, no alcance do polegar) |
-| Pedir uma mudança, da primeira vez | 1 + achar o ícone; desligado: + Conta › Assistente de gestão + ligar 2 chaves + voltar (6 ou mais) | **5**: balão, "Continuar", "Continuar", "Começar" (para o dono, liga o assistente, Q-AB-2) e "Enviar", depois de escrever; ou **4** pelo exemplo: balão, "Continuar", tocar num exemplo e "Enviar" (desligado, o dono toca antes em "Ligar": 5) |
+| Pedir uma mudança, da primeira vez | 1 + achar o ícone; desligado: + Conta › Assistente de gestão + ligar 2 chaves + voltar (6 ou mais) | **5**: balão, "Continuar", "Continuar", "Começar" e "Enviar", depois de escrever; ou **4** pelo exemplo: balão, "Continuar", tocar num exemplo e "Enviar" (o assistente já nasce ligado) |
 | Pedir uma mudança, da segunda vez em diante | 2 (ícone, enviar) | **2**: balão, escrever e "Enviar" (ou 2 tocando numa sugestão) |
 | Confirmar | 1 ("Confirmar") | **1** |
-| Desfazer | não existe (pedir de novo ou ir ao ajuste) | **1** ("Desfazer"; o prazo e o alcance são a Q-AB-4) |
+| Desfazer | não existe (pedir de novo ou ir ao ajuste) | **1** ("Desfazer", por 24 horas; no WhatsApp, "desfaz") |
 | Rever a apresentação | não existe | **2**: balão, "Como funciona" |
 
 ### 3.4 A Central (06)
@@ -209,8 +226,8 @@ flowchart TD
 ```
 
 - O balão só aparece com a chave `tela_assistente` ligada (Ajustes da Central), como o ícone de hoje.
-- **Sem apresentação:** quem usa é só o Jean, que conhece o assistente; os exemplos da Central (Q-AB-6) podem ir nas
-  sugestões da conversa vazia, se ele quiser.
+- **Sem apresentação e sem exemplos** na conversa vazia (DEC-326): quem usa é só o Jean, que conhece o assistente. Os
+  exemplos são só das clínicas.
 - O atalho "Perguntar ao assistente" da ficha da clínica continua (abre a conversa com o nome dela no campo).
 - No celular, o balão fica acima da barra de baixo da Central (5 abas); a Central não tem ação fixa embaixo, então
   nada encolhe.
@@ -238,13 +255,14 @@ flowchart LR
 - **Não é tela nova nem nível novo:** a conversa é a folha de hoje (molde H, que não conta nível). A apresentação mora
   dentro dela, no lugar da conversa vazia.
 - **Conta › Assistente de gestão** continua o lugar de ligar, dos números autorizados, do "Pode fazer alterações" e do
-  resumo do dia; o texto do campo muda de "pelo ícone de conversa no alto" para "pelo balão, no canto de baixo".
+  resumo do dia (os números e o resumo, só nos planos com o WhatsApp); o texto do campo muda de "pelo ícone de conversa
+  no alto" para "pelo balão, no canto de baixo".
 - **Uma ação principal por tela continua:** o balão é a entrada de uma ferramenta da casca, como a barra e a busca, não
   uma segunda ação da tela. O `painel_alcance.mjs` precisa ignorá-lo na contagem (seção 6).
 
 ### 4.2 Onde o balão fica (as regras que a prancheta confere)
 
-Proposta (o nome escrito no celular é a Q-AB-5):
+No celular, só o desenho do balão; do iPad em diante, com o nome (DEC-326):
 
 | Largura | Lugar | O que ele nunca cobre |
 | --- | --- | --- |
@@ -292,39 +310,59 @@ produto B2B; os números de tours são de fornecedores. A medida certa é a noss
 Na ordem do Merge: **1)** `rxsync-sistema` (o SQL, os workflows, o mapa e a DEC); **2)** `rxsync` (o painel, a Central,
 os Termos, a Política e as páginas de venda).
 
-- **SQL novo** (o próximo número livre na hora; 164, 169 e 170 estão vagos na pasta e podem ser de PRs abertos):
-  `rx_recursos` (cópia da do `sql/068`) com `assistente_dono` sempre verdadeiro, por uma lista nova
-  `rx_recursos_todos_planos()` (sem nome de plano); `rx_cadastro_plano_desce` sem apagar `assistente_dono_ativa`;
-  `rx_teste_nao_inclui` sem "assistente de gestão pelo seu WhatsApp"; `assistente_dono` sai de
-  `rx_recursos_liberaveis()` (não há o que liberar), se a Central não precisar dele na lista; o "Desfazer" (uma ação nova
-  que volta a proposta confirmada, seção 3.2); se o Jean quiser (Q-AB-2), o assistente nasce ligado nas contas novas.
-- **Workflows:** o 13 tira a frase "faz parte do plano Gestão Inteligente" do "Achar cliente" (não acontece mais) e
-  ganha o "Desfazer"; o 25 não muda (lê a `rx_teste_nao_inclui`); o 06 não muda.
-- **Painel** (`painel/fonte/`, montado): o balão no lugar do `#btnChat`; a apresentação em `12_chat.js` (ou num arquivo à
-  parte, como o `tour.js`, para o painel caber nos 400 KB); o "Desfazer" no "O que mudou"; o texto do campo em
-  `04_campos_dados.js:56`; a trava do plano sai do `chatAbrir`; o `painel_alcance.mjs` ignora o balão na contagem de
-  ações principais; as fotos do `painel_prints.mjs`; `node scripts/painel_alcance.mjs --gravar` e a cópia dos caminhos.
-- **Central** (`central/fonte/`, montada): o balão no lugar do `#btn-assistente`.
-- **Termos v15** (`node scripts/termos_fixo.mjs`): o item do assistente de gestão sai do "3. Plano Gestão Inteligente"
-  e vai para o "1" (todos os planos), com o limite de 60 perguntas (ou o que o Jean decidir, Q-AB-3).
-- **Política v35:** `privacidade.html:175` sem "no plano Gestão Inteligente" (os números autorizados e as conversas, em
-  todos os planos); nada novo é coletado (a marca da apresentação é do tour, já dita).
-- **Site:** `index.html:1179` (sem a etiqueta "Gestão"), `:1260` (sai do cartão do Gestão e vai para o que todos têm) e
-  `:1298` (Essencial "Sim"); `precos/index.html:184` e `:221`; `painel-da-clinica/index.html:164-168` e `:248`; o
-  `lastmod` de cada página no `sitemap.xml`. O FAQ não muda.
-- **Mapa:** `docs/mapa/planos.md` (o 57 e o 86), `docs/mapa/funcionalidades.md` (3.59, 3.61, 4.23 e uma linha nova para
-  a apresentação), `docs/mapa/painel-novo.md` (o dicionário, as ações 114 a 118, a disposição e o "O chat"),
-  `docs/mapa/central.md` (o balão).
-- **DEC nova** com a decisão do Jean de 10/12/2026 e as respostas da seção 9.
+- **SQL novo** (o próximo número livre na hora; o `sql/172` já é da DEC-325, e 164, 169 e 170 estão vagos na pasta e
+  podem ser de PRs abertos):
+  - `rx_recursos` (cópia da do `sql/068`) com duas chaves novas, sem nome de plano: **`assistente_painel`**, sempre
+    verdadeira (o assistente de gestão no painel, em todos os planos e no teste), e **`assistente_limite_dia`**: 20 no
+    Essencial e no teste, 60 nos outros (a regra fica na função, pela `rx_plano` e pela `rx_teste_libera`, como o
+    `info_extra`). O **`assistente_dono`** continua como hoje (Gestão, Enterprise, liberação e teste) e passa a querer
+    dizer só o WhatsApp pelos números autorizados e o resumo do dia;
+  - **nasce ligado:** `assistente_dono_ativa` e `dono_pode_editar` com `'SIM'` nas contas novas, inclusive no teste (o
+    `DEFAULT` das duas colunas e a criação da conta). As contas que já existem ficam como estão; quem tem o assistente
+    desligado vê o "Ligar" na conversa (só o dono);
+  - `rx_cadastro_plano_desce` deixa de apagar `assistente_dono_ativa` e `dono_pode_editar` ao descer para o Essencial
+    (o assistente no painel continua; o WhatsApp e o resumo param pelo recurso);
+  - `rx_assistente_ajuste_propor` e `rx_assistente_ajuste_confirmar` (`sql/094`) passam a conferir `assistente_painel`
+    no pedido do painel e `assistente_dono` no do WhatsApp;
+  - o **"Desfazer"**: uma ação nova que volta a proposta confirmada ao "como está", por 24 horas, só se o ajuste não
+    mudou depois, com o mesmo registro "pelo assistente de gestão";
+  - `rx_teste_nao_inclui` não muda (o Essencial continua sem o assistente pelo WhatsApp).
+- **Workflows:** o 13 confere `assistente_painel` quando o pedido vem do painel e `assistente_dono` quando vem do
+  WhatsApp (e no resumo do dia, como hoje); o limite do dia vem de `assistente_limite_dia` (com o
+  `cadastro.dono_limite_dia` por cima, se houver); a ação "Desfazer" (o botão do painel e o "desfaz" no WhatsApp); a
+  frase "faz parte do plano Gestão Inteligente" passa a valer só para o WhatsApp e o resumo. O 10 ("É o dono?") continua
+  com `assistente_dono`. O 25 e o 06 não mudam.
+- **Painel** (`painel/fonte/`, montado): o balão no lugar do `#btnChat`, visível com `assistente_painel`; a apresentação
+  em `12_chat.js` (ou num arquivo à parte, como o `tour.js`, para o painel caber nos 400 KB), com os exemplos filtrados
+  pelos `recursos`; a linha "Também no seu WhatsApp" e as sugestões de documentos só com `assistente_dono`; o
+  "Desfazer" no "O que mudou", por 24 horas; em Conta › Assistente de gestão, o liga/desliga e o "Pode fazer alterações"
+  para todos, e os números autorizados e o resumo do dia com a trava do plano (`CAMPO_RECURSO` em `05_campos.js`); o
+  texto do campo em `04_campos_dados.js:56`; o `painel_alcance.mjs` ignora o balão na contagem de ações principais; as
+  fotos do `painel_prints.mjs`; `node scripts/painel_alcance.mjs --gravar` e a cópia dos caminhos.
+- **Central** (`central/fonte/`, montada): o balão no lugar do `#btn-assistente`; sem apresentação e sem exemplos.
+- **Termos v15** (`node scripts/termos_fixo.mjs`): o assistente de gestão **no Painel de Configuração** entra no item "1"
+  (todos os planos), com 20 perguntas por dia no Essencial e no Teste e 60 nos outros, e com o "Desfazer" por 24 horas;
+  o assistente **pelo Canal de Mensageria** (números autorizados) e o resumo diário ficam no "3. Plano Gestão
+  Inteligente"; a cláusula do Teste diz o limite de 20.
+- **Política v36** (a v35 é da DEC-325): `privacidade.html:175` passa a dizer as conversas com o assistente de gestão no
+  painel, em todos os planos, e, no plano Gestão Inteligente, os números autorizados e as conversas pelo WhatsApp; nada
+  novo é coletado (a marca da apresentação é a do tour, já dita).
+- **Site:** `index.html:1179` (o assistente no painel para todos; o WhatsApp com a etiqueta "Gestão"), `:1260` (o cartão
+  do Gestão fica com "no seu WhatsApp") e `:1298` (a linha do WhatsApp fica igual; entra a linha "Assistente de gestão no
+  painel", "Sim" nos três); `precos/index.html:184` e `:221` do mesmo jeito; `painel-da-clinica/index.html:164-168` e
+  `:248`; o `lastmod` de cada página no `sitemap.xml`. O FAQ não muda.
+- **Mapa:** `docs/mapa/planos.md` (o 57, o 86 e o 90, com os limites de 20 e 60), `docs/mapa/funcionalidades.md` (3.59,
+  3.61, 4.23 e uma linha nova para a apresentação), `docs/mapa/painel-novo.md` (o dicionário, as ações 114 a 118, a
+  disposição e o "O chat"), `docs/mapa/central.md` (o balão).
 - **As medidas:** quantas clínicas usam o 13 pelo painel por semana (antes e depois), quantas propostas viram "sim" e
   quantas são desfeitas (do registro que já existe).
 
 ## 7. Os riscos
 
-- **Custo:** o Essencial passa a usar a IA do 13 (a API do Claude, com a OpenAI de reserva, DEC-321). Com o limite de 60
-  perguntas por dia por clínica, o teto é conhecido; Q-AB-3.
+- **Custo:** o Essencial passa a usar a IA do 13 (a API do Claude, com a OpenAI de reserva, DEC-321). Com o limite de 20
+  perguntas por dia no Essencial e no teste, o teto é conhecido.
 - **Dois "Assistente" na tela do celular:** a aba "Assistente" (a IA dos pacientes) e o balão do assistente de gestão,
-  a poucos centímetros. O nome sempre completo no balão (leitor de tela e iPad) e o título da conversa ajudam; Q-AB-5.
+  a poucos centímetros. O nome sempre completo no balão (leitor de tela e iPad) e o título da conversa ajudam.
 - **O balão sobre o conteúdo enquanto rola:** é o normal desse padrão; o fim de cada página tem folga e a prancheta
   confere que, parado no alto e no fim, ele não cobre nenhum botão.
 
@@ -343,36 +381,27 @@ não é botão; o código dá à lista um espaço no fim do tamanho do balão).
 | B3 · Apresentação 1 de 3: o que ele faz | [foto](fotos/assistente-balao/b3-390.png) | [foto](fotos/assistente-balao/b3-820.png) | [foto](fotos/assistente-balao/b3-1024.png) |
 | B4 · 2 de 3: os exemplos, com Médicos e tipos | [foto](fotos/assistente-balao/b4-390.png) | [foto](fotos/assistente-balao/b4-820.png) | [foto](fotos/assistente-balao/b4-1024.png) |
 | B5 · 2 de 3: os exemplos do Essencial | [foto](fotos/assistente-balao/b5-390.png) | [foto](fotos/assistente-balao/b5-820.png) | [foto](fotos/assistente-balao/b5-1024.png) |
-| B6 · 3 de 3: nada muda sem o "sim" e "Começar" | [foto](fotos/assistente-balao/b6-390.png) | [foto](fotos/assistente-balao/b6-820.png) | [foto](fotos/assistente-balao/b6-1024.png) |
-| B7 · A conversa da segunda vez: "Como funciona" e as sugestões | [foto](fotos/assistente-balao/b7-390.png) | [foto](fotos/assistente-balao/b7-820.png) | [foto](fotos/assistente-balao/b7-1024.png) |
+| B6 · 3 de 3: nada muda sem o "sim" e o "Desfazer" de 24 horas | [foto](fotos/assistente-balao/b6-390.png) | [foto](fotos/assistente-balao/b6-820.png) | [foto](fotos/assistente-balao/b6-1024.png) |
+| B7 · A conversa da segunda vez, plano com WhatsApp: "Como funciona" e as sugestões | [foto](fotos/assistente-balao/b7-390.png) | [foto](fotos/assistente-balao/b7-820.png) | [foto](fotos/assistente-balao/b7-1024.png) |
+| B7e · A mesma conversa no Essencial: sem WhatsApp nem documentos | [foto](fotos/assistente-balao/b7e-390.png) | [foto](fotos/assistente-balao/b7e-820.png) | [foto](fotos/assistente-balao/b7e-1024.png) |
 | B8 · O pedido vira proposta | [foto](fotos/assistente-balao/b8-390.png) | [foto](fotos/assistente-balao/b8-820.png) | [foto](fotos/assistente-balao/b8-1024.png) |
-| B9 · "O que mudou", com "Desfazer" | [foto](fotos/assistente-balao/b9-390.png) | [foto](fotos/assistente-balao/b9-820.png) | [foto](fotos/assistente-balao/b9-1024.png) |
-| B10 · Equipe, com o assistente desligado | [foto](fotos/assistente-balao/b10-390.png) | [foto](fotos/assistente-balao/b10-820.png) | [foto](fotos/assistente-balao/b10-1024.png) |
+| B9 · "O que mudou", com "Desfazer" (24 horas) | [foto](fotos/assistente-balao/b9-390.png) | [foto](fotos/assistente-balao/b9-820.png) | [foto](fotos/assistente-balao/b9-1024.png) |
+| B10 · Equipe, numa conta em que o dono desligou o assistente | [foto](fotos/assistente-balao/b10-390.png) | [foto](fotos/assistente-balao/b10-820.png) | [foto](fotos/assistente-balao/b10-1024.png) |
 
-## 9. Questões abertas para o Jean
+## 9. Decisões do Jean (10/12/2026)
 
-Cada uma com a sugestão; nada disto está decidido.
+O Jean aprovou as fotos e respondeu as 8 questões ([DEC-326](../decisoes.md#dec-326)):
 
-- **Q-AB-1 · O gênero.** O painel, os Termos e o dicionário dizem "**o** assistente de gestão"; a decisão fala em "**a**
-  assistente que ajuda". Sugestão: manter "o assistente de gestão", para não confundir com "a assistente" (a IA dos
-  pacientes).
-- **Q-AB-2 · Ligado de fábrica?** Os botões "Assistente de gestão" e "Pode fazer alterações" nascem desligados; quem toca
-  no balão pela primeira vez encontraria "desligado". Sugestão: o "Começar" do passo 3 liga os dois, para o dono (com a
-  frase "Ao começar, o assistente de gestão fica ligado e pode propor mudanças nos ajustes"); a equipe vê "Só o dono
-  da conta liga". Alternativa: nascer ligado nas contas novas, só no painel (os números do WhatsApp continuam vazios).
-- **Q-AB-3 · O limite no Essencial e no teste.** Hoje são 60 perguntas por dia no Gestão e no Enterprise. Sugestão: as
-  mesmas 60 em todos os planos (simples de explicar); alternativa: 20 no Essencial.
-- **Q-AB-4 · O "Desfazer".** Sugestão: nível 0, sem nova pergunta, até 10 minutos depois e com a conversa aberta, e só se
-  ninguém mudou o ajuste depois. Vale também pelo WhatsApp ("desfaz")?
-- **Q-AB-5 · O nome escrito no celular.** Sugestão: só o desenho do balão no celular (o padrão de mercado e a barra de
-  baixo); o nome "Assistente de gestão" do iPad em diante. Alternativa: o nome escrito também no celular nas primeiras
-  vezes, encolhendo ao rolar.
-- **Q-AB-6 · A Central.** Sugestão: o balão sem apresentação (só você usa). Quer exemplos nas sugestões da conversa
-  vazia da Central?
-- **Q-AB-7 · O WhatsApp e o resumo do dia no Essencial.** O recurso é um só (`assistente_dono`): liberar o assistente
-  libera também os números autorizados e o resumo da agenda no WhatsApp. Sugestão: tudo junto, como no Gestão.
-- **Q-AB-8 · Os exemplos trocados.** Confirma as 4 trocas da seção 2 (o número inteiro no 1, as vésperas no 5, 2 dias e
-  3 horas no 6, "antes de marcar" no 10)?
+1. **O gênero (Q-AB-1):** "o assistente de gestão", no masculino, como no dicionário e nos Termos.
+2. **Ligado de fábrica (Q-AB-2):** o assistente de gestão e o "Pode fazer alterações" já nascem ligados, inclusive no
+   teste de 7 dias. O "Começar" só fecha a apresentação.
+3. **O limite (Q-AB-3):** 20 perguntas por dia no Essencial e no teste; 60 no Gestão e no Enterprise, como hoje.
+4. **O "Desfazer" (Q-AB-4):** vale por 24 horas, no painel e no WhatsApp.
+5. **O nome no balão (Q-AB-5):** no celular, só o desenho; do iPad em diante, com o nome.
+6. **A Central (Q-AB-6):** sem exemplos na conversa vazia; os exemplos são só das clínicas.
+7. **O Essencial (Q-AB-7):** libera só o assistente no painel. O assistente pelo WhatsApp e o resumo do dia continuam
+   nos planos acima; o teste de 7 dias segue com o que tem hoje (tudo do Gestão).
+8. **Os exemplos trocados (Q-AB-8):** as 4 frases da seção 2 (1, 5, 6 e 10) estão confirmadas.
 
 ## Fontes
 
