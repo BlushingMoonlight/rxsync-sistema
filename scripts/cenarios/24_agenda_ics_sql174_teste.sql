@@ -2,8 +2,8 @@
 -- e sql/ aplicados (o banco-modelo dos cenários serve). Tudo roda numa transação desfeita no fim. Nomes e telefones
 -- inventados.
 -- Confere: o sistema 'ics' é aceito; do .ics, a linha sem telefone entra sem paciente ligado e com o lembrete desligado
--- sempre (mesmo com os lembretes escolhidos), e a com telefone continua como na DEC-093; da planilha, o telefone vazio
--- continua recusado; sem telefone, "já existe" é o mesmo código ou o mesmo início e o mesmo nome, e a repetida no lote
+-- sempre (mesmo com os lembretes escolhidos), e a com telefone continua como na DEC-093; da planilha, desde o sql/175
+-- (DEC-329), também entra; sem telefone, "já existe" é o mesmo código ou o mesmo início e o mesmo nome, e a repetida no lote
 -- também; a contagem sem_telefone na prévia, na importação e na lista; o desfazer leva as consultas sem telefone.
 -- Uso: psql -v ON_ERROR_STOP=1 -d <banco de teste> -f scripts/cenarios/24_agenda_ics_sql174_teste.sql
 BEGIN;
@@ -23,8 +23,8 @@ CREATE FUNCTION pg_temp.linhas() RETURNS jsonb LANGUAGE sql AS $$ SELECT jsonb_b
   jsonb_build_object('linha', '7', 'inicio', pg_temp.d(-30, '15:00'), 'fim', pg_temp.d(-30, '16:00'), 'nome', 'Dani Exemplo', 'telefone', '', 'codigo', 'dani@exemplo.ics', 'cancelada', true),
   jsonb_build_object('linha', '8', 'inicio', pg_temp.d(22, '08:00'), 'nome', 'Telefone Ruim', 'telefone', '1234')) $$;
 
--- 1) a planilha continua pedindo o telefone
-SELECT pg_temp.ok((r ->> 'novas')::int = 1 AND (r ->> 'erros')::int = 6 AND (r ->> 'sem_telefone')::int = 0, 'planilha: só a linha com telefone entra; as sem telefone e a ruim ficam fora')
+-- 1) a planilha: desde o sql/175 (DEC-329), aceita a linha sem telefone como o .ics; o telefone ruim continua fora
+SELECT pg_temp.ok((r ->> 'novas')::int = 5 AND (r ->> 'erros')::int = 1 AND (r ->> 'sem_telefone')::int = 4, 'planilha (sql/175): as sem telefone entram, a ruim fica fora')
 FROM (SELECT rx_agenda_importar('pag-ess', pg_temp.linhas(), false, NULL, true, 'outro') AS r) x;
 SELECT pg_temp.ok(NOT (rx_agenda_importar('pag-ess', '[]', false, NULL, false, 'google') ->> 'ok')::boolean, 'sistema desconhecido é recusado');
 

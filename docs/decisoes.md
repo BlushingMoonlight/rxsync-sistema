@@ -357,7 +357,8 @@ correspondente.
 | [DEC-325](#dec-325) | De onde a pessoa veio: o site guarda na aba só o domínio do endereço de referência (como google.com, nunca o endereço completo) e o manda com o teste ao vivo, o chat e o pedido de demonstração; a Central › Leads mostra "veio de google.com"; Política v35 (`sql/172`) | vigente | — |
 | [DEC-326](#dec-326) | O assistente de gestão num balão no canto de baixo, com a apresentação de 3 passos na primeira vez, e no painel em todos os planos (o WhatsApp e o resumo do dia seguem do Gestão): nasce ligado, 20 perguntas por dia no Essencial e no teste, "Desfazer" por 24 horas; a Central com o mesmo balão, sem exemplos (desenho em `docs/front/assistente-balao.md`; o código vem depois) | vigente | — |
 | [DEC-327](#dec-327) | Mensagem que a própria clínica manda do celular (fromMe) nunca é pergunta ao assistente de gestão: o 10 só abre o 13 com a mensagem confirmada na Evolution como vinda do contato; sem a confirmação, a mensagem do número do dono não é respondida nem conta no limite | vigente | — |
-| [DEC-328](#dec-328) | A importação da agenda aceita o arquivo .ics do Google Agenda, do Outlook e do Calendário do Mac (RFC 5545), em todos os planos, no molde da DEC-093: lido no aparelho, sem escolher colunas, o título vira o nome, o telefone vem do título (ou o celular da descrição e do local), e o número repetido em nomes diferentes é descartado; a consulta sem telefone entra sem paciente e sem lembrete, e a prévia diz quantas; eventos repetidos só de 12 meses atrás a 12 à frente; nenhuma integração com o Google (`sql/174`) | vigente | — |
+| [DEC-328](#dec-328) | A importação da agenda aceita o arquivo .ics do Google Agenda, do Outlook e do Calendário do Mac (RFC 5545), em todos os planos, no molde da DEC-093: lido no aparelho, sem escolher colunas, o título vira o nome, o telefone vem do título (ou o celular da descrição e do local), e o número repetido em nomes diferentes é descartado; a consulta sem telefone entra sem paciente e sem lembrete, e a prévia diz quantas; eventos repetidos só de 12 meses atrás a 12 à frente; nenhuma integração com o Google (`sql/174`) | vigente (as questões responderam na DEC-329) | — |
+| [DEC-329](#dec-329) | As respostas do Jean às questões da DEC-328: a planilha CSV também aceita a consulta sem telefone (sem lembrete); Hoje ("Precisa de você") e o filtro "Sem telefone" da Agenda mostram quantas e onde completar; quando o telefone chega, o lembrete passa a valer se a importação foi feita com "Mandar lembrete" (gatilho no banco, `sql/175`); os eventos que não são consultas ficam como estão | vigente | — |
 | [DEC-330](#dec-330) | O resumo do teste grátis por e-mail tem frequência por clínica: diária (o padrão de todas) ou semanal (a semana toda, quando o período desde o último resumo, ou o go-live, chega a 7 dias), mudada na Central (Configurações da clínica), sem código de clínica no workflow 25; a CLI-914 fica no semanal (`sql/176`) | vigente | — |
 | [DEC-099](#dec-099) | Link de pagamento para a consulta marcada pela equipe, só quando ela pede | vigente | — |
 
@@ -9962,7 +9963,8 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
     importada que ganhou o telefone depois diz que o lembrete continua desligado nela (`lembrete_desligado`, que o
     `agenda_listar` devolve). "Já existe" (sem duplicar): o mesmo código de origem, ou
     o mesmo início e o mesmo nome numa consulta também sem telefone; a repetida no mesmo lote, o mesmo início e o mesmo
-    nome. Da planilha, o telefone continua obrigatório (o servidor só aceita o vazio com o sistema `ics`);
+    nome. Da planilha, o telefone continuava obrigatório (o servidor só aceitava o vazio com o sistema `ics`); desde a
+    DEC-329, a planilha também aceita;
   - **o fuso:** a hora com TZID usa o fuso nomeado (os nomes do Windows que o Outlook usa para o Brasil, como "E. South
     America Standard Time", são traduzidos; um fuso que o próprio arquivo descreve com um deslocamento fixo também
     serve); a hora em UTC (com Z) é convertida; a hora sem fuso é a da clínica. Fuso desconhecido: o evento fica fora,
@@ -10000,19 +10002,73 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
   telefone (duplicaria e misturaria pessoas de mesmo nome); ligar a consulta sem telefone ao paciente de mesmo nome;
   expandir todas as ocorrências de um evento repetido (sem fim, sem limite); importar o evento de dia inteiro; mandar
   a descrição ao servidor para achar o telefone lá.
-- **Questões abertas para o Jean:**
-  - **Q-ICS-1 (a planilha sem telefone):** a planilha CSV também deveria aceitar a linha sem telefone, como o .ics?
-    Sugestão: não por enquanto; a planilha quase sempre tem a coluna do telefone.
-  - **Q-ICS-2 (o telefone posto depois):** quando a equipe põe o telefone numa consulta que entrou sem, o paciente é
-    ligado, mas o lembrete continua desligado nela (a ficha diz isso). Sugestão: ligar o lembrete nesse momento, se a importação foi feita
-    com "Mandar lembrete", num PR pequeno.
-  - **Q-ICS-3 (eventos que não são consultas):** "Almoço" ou "Reunião" no mesmo calendário entram como consultas sem
-    telefone. Sugestão: deixar como está (a prévia mostra quantas entram sem telefone, até 5 nomes de exemplo, e o
-    desfazer vale 7 dias); se aparecer na prática, a prévia pode listar os títulos sem telefone para a clínica tirar os
-    que não são consultas.
+- **Questões respondidas:**
+  - Q-ICS-1 → DEC-329 (a planilha CSV também aceita a consulta sem telefone; o Jean mudou a sugestão).
+  - Q-ICS-2 → DEC-329 (com o telefone, o lembrete passa a valer, se a importação foi feita com "Mandar lembrete").
+  - Q-ICS-3 → DEC-329 (fica como está).
 - **Situação:** vigente. Completa a DEC-093.
 - **Código antigo:** —
 - **Origem:** decisão do Jean de 10/12/2026, trazida pelo orquestrador.
+- **Mapa:** [painel](mapa/painel.md), [painel-novo](mapa/painel-novo.md), [atendimento](mapa/atendimento.md),
+  [banco](mapa/banco.md), [funcionalidades](mapa/funcionalidades.md)
+
+### DEC-329
+**As respostas do Jean às questões da DEC-328: a consulta sem telefone também pela planilha, o aviso de quantas faltam e o lembrete quando o telefone chega**
+- **Data:** 10/12/2026.
+- **Contexto:** a DEC-328 deixou três questões (Q-ICS-1 a Q-ICS-3). O Jean respondeu em 10/12/2026: a planilha CSV
+  também passa a aceitar a consulta sem telefone (mudou em relação à sugestão, para adiantar a chegada da clínica e a
+  assistente já operar), com um aviso claro no painel de quantas consultas estão sem telefone e o caminho para
+  completar; quando a equipe põe o telefone, o lembrete passa a valer, se a importação foi feita com "Mandar lembrete";
+  os eventos que não são consultas ficam como estão. Padrão para todas as clínicas, em todos os planos.
+- **Decisão:**
+  - **o fluxo (sem visual):** quem usa é o dono ou a equipe.
+    - **Na importação** (Agenda › Ajustes da agenda › Integração e planilhas › Importar a agenda de outro sistema, da
+      planilha ou do .ics): (1) Arquivo; (2) Colunas: só a data e o nome são obrigatórias; a coluna do telefone é
+      reconhecida como antes, mas pode faltar, e a linha com o telefone vazio entra sem telefone (o telefone que veio e
+      não tem DDD continua com erro); (3) Prévia: o número "sem telefone" e o aviso de que essas consultas não recebem
+      lembrete até alguém pôr o telefone, que depois ficam na Agenda, no filtro "Sem telefone", que com o telefone o
+      lembrete vale se a clínica marcar "Mandar lembrete", e que dá para pôr o telefone na planilha (ou no título do
+      evento) antes; (4) "Importar N" e a confirmação, que diz "menos as sem telefone (até alguém pôr o telefone)"; o fim
+      diz quantas entraram sem telefone e onde completar. Os toques da importação não mudam (DEC-093, DEC-328);
+    - **depois, no dia a dia:** Hoje, em "Precisa de você", uma linha "N consultas sem telefone" ("Sem lembrete
+      enquanto estiver sem telefone"; 2.000 ou mais aparece assim), só quando há alguma: as que ainda não começaram, confirmadas, sem bloqueio e sem nenhum dígito no
+      telefone. Tocar abre a Agenda em lista, no filtro "Sem telefone", que só aparece quando há alguma (como o "Para
+      fazer no Reservio"), com a dica "Abra a consulta, toque em "Remarcar" e ponha o telefone". Toques de Hoje até o
+      telefone salvo: 4 (a linha, a consulta, "Remarcar" e "Salvar"), mais digitar o telefone. Quando a última é
+      completada, a linha e o filtro somem;
+  - **o encaixe:** a linha entra no "Precisa de você" de Hoje (molde A), ao lado das não pagas e das novas, um item por
+    assunto; o filtro entra nos filtros da Lista da Agenda (molde B), com a contagem, ao lado do "Não pagas". Nomes do
+    dicionário: "Sem telefone", "Precisa de você", "Remarcar". Nenhuma tela nova;
+  - **o lembrete quando o telefone chega:** a regra fica no banco, num gatilho (`agendamentos_telefone_completo`,
+    `sql/175`): a consulta importada sem telefone (nenhum dígito) que ganha um telefone com DDD, por qualquer caminho (o
+    painel, a assistente de gestão, a API), passa a receber o lembrete se a importação dela
+    (`importacao_agenda_id`) foi feita com "Mandar lembrete" (`importacoes_agenda.lembretes`). A escolha já fica na
+    importação e a consulta já aponta para ela: nada novo é guardado. Sem importação, com a importação sem "Mandar
+    lembrete" ou com um telefone sem DDD, o lembrete continua desligado (a ficha diz isso); trocar um telefone por outro
+    não mexe no lembrete. Vale para o .ics e para a planilha;
+  - **o servidor:** a `rx_agenda_importar` (cópia do `sql/174`) aceita o telefone vazio de qualquer sistema (`reservio`,
+    `outro` e `ics`), com as mesmas regras da DEC-328 (sem paciente ligado, lembrete desligado, "já existe" pelo código ou
+    pelo início e pelo nome, tenha a que existe telefone ou não, para a reimportação depois de a equipe pôr o telefone
+    não duplicar); o workflow 24 ganha a lista `agenda_listar` com `sem_telefone` (as confirmadas que ainda não
+    começaram, sem telefone, sem bloqueio, até 2.000), que alimenta a linha de Hoje e o filtro;
+  - **Q-ICS-3:** fica como está (a prévia mostra até 5 nomes de exemplo e o desfazer vale 7 dias);
+  - **o código (saiu):** o `sql/174` continua como estava; o `sql/175` (a `rx_agenda_importar` e o gatilho); o workflow
+    24 (`agenda_listar` com `sem_telefone`); o painel (`painel/importar.js`: a coluna do telefone opcional, a linha sem
+    telefone, a prévia e o fim; `06_hoje.js`: a linha em "Precisa de você"; `07_agenda.js`: o filtro "Sem telefone" e a
+    dica); os testes: `scripts/painel_sem_telefone.mjs` do `rxsync` (a planilha com e sem a coluna do telefone, Hoje, o
+    filtro e as fotos), os cenários `24_agenda_listar_sem_telefone.json` e `24_agenda_editar_poe_telefone_lembrete.json`
+    e o teste `24_agenda_sem_telefone_sql175_teste.sql` (o teste do `sql/174` passa a esperar a planilha sem telefone).
+- **Por quê:** a clínica chega mais rápido com a agenda inteira, mesmo a que não tem telefone, e a assistente já opera
+  com ela; o aviso em Hoje e o filtro garantem que a falta do telefone não fique esquecida, e o lembrete volta sozinho
+  quando o telefone chega, sem a equipe precisar lembrar de ligar.
+- **Descartado:** exigir a coluna do telefone na planilha (era a sugestão da Q-ICS-1); guardar na consulta a escolha do
+  lembrete (a importação já guarda e a consulta aponta para ela); ligar o lembrete sem a escolha da importação; um
+  cartão ou uma faixa no alto de Hoje (o "Precisa de você" já é o lugar das pendências, um item por assunto); contar as
+  sem telefone pela lista da agenda que o painel já carrega (ela vem com até 500 consultas desde 90 dias atrás e
+  deixaria de fora parte de uma importação grande).
+- **Situação:** vigente. Responde as Q-ICS-1 a Q-ICS-3 da DEC-328.
+- **Código antigo:** —
+- **Origem:** respostas do Jean de 10/12/2026, trazidas pelo orquestrador.
 - **Mapa:** [painel](mapa/painel.md), [painel-novo](mapa/painel-novo.md), [atendimento](mapa/atendimento.md),
   [banco](mapa/banco.md), [funcionalidades](mapa/funcionalidades.md)
 
