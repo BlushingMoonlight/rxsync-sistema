@@ -207,7 +207,7 @@ correspondente.
 | **Pagamento das consultas** | | | |
 | [DEC-091](#dec-091) | Link de pagamento fixo, marcação de "paga" e filtro de não pagas | vigente (completada pela DEC-099) | — |
 | [DEC-092](#dec-092) | Asaas da clínica: link por consulta, chave cifrada, aviso conferido por clínica, separado do 30 e do 31 | vigente | — |
-| [DEC-093](#dec-093) | Importação da agenda por planilha, no molde da DEC-040 | vigente (o ponto em aberto fechou na DEC-116) | — |
+| [DEC-093](#dec-093) | Importação da agenda por planilha, no molde da DEC-040 | vigente (o ponto em aberto fechou na DEC-116; o arquivo .ics entrou na DEC-328) | — |
 | [DEC-116](#dec-116) | Reservio: a consulta importada fica ligada à reserva | vigente | — |
 | [DEC-173](#dec-173) | Reservio manda nos horários: serviços marcados pela clínica, horários e duração do Reservio na hora, reserva criada antes de confirmar, equipe pelo mesmo caminho, pendências para o que a API não faz | vigente | R-01 a R-14 (#220) |
 | [DEC-174](#dec-174) | Página inicial no celular: a conversa volta abaixo dos botões, sem a barra fixa de baixo, topo com movimento leve e o botão do chat igual ao do Chatwoot | vigente | — |
@@ -356,6 +356,7 @@ correspondente.
 | [DEC-325](#dec-325) | De onde a pessoa veio: o site guarda na aba só o domínio do endereço de referência (como google.com, nunca o endereço completo) e o manda com o teste ao vivo, o chat e o pedido de demonstração; a Central › Leads mostra "veio de google.com"; Política v35 (`sql/172`) | vigente | — |
 | [DEC-326](#dec-326) | O assistente de gestão num balão no canto de baixo, com a apresentação de 3 passos na primeira vez, e no painel em todos os planos (o WhatsApp e o resumo do dia seguem do Gestão): nasce ligado, 20 perguntas por dia no Essencial e no teste, "Desfazer" por 24 horas; a Central com o mesmo balão, sem exemplos (desenho em `docs/front/assistente-balao.md`; o código vem depois) | vigente | — |
 | [DEC-327](#dec-327) | Mensagem que a própria clínica manda do celular (fromMe) nunca é pergunta ao assistente de gestão: o 10 só abre o 13 com a mensagem confirmada na Evolution como vinda do contato; sem a confirmação, a mensagem do número do dono não é respondida nem conta no limite | vigente | — |
+| [DEC-328](#dec-328) | A importação da agenda aceita o arquivo .ics do Google Agenda, do Outlook e do Calendário do Mac (RFC 5545), em todos os planos, no molde da DEC-093: lido no aparelho, sem escolher colunas, o título vira o nome, o telefone vem do título (ou o celular da descrição e do local), e o número repetido em nomes diferentes é descartado; a consulta sem telefone entra sem paciente e sem lembrete, e a prévia diz quantas; eventos repetidos só de 12 meses atrás a 12 à frente; nenhuma integração com o Google (`sql/174`) | vigente | — |
 | [DEC-099](#dec-099) | Link de pagamento para a consulta marcada pela equipe, só quando ela pede | vigente | — |
 
 ## Códigos antigos
@@ -9869,3 +9870,105 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
   verdade tiver mensagem sem resposta por falta do registro).
 - **Origem:** o caso de 10/12/2026 trazido pelo orquestrador.
 - **Mapa:** [`atendimento.md`](mapa/atendimento.md).
+
+### DEC-328
+**A importação da agenda aceita o arquivo .ics (Google Agenda, Outlook e Calendário do Mac), sem integração com o Google**
+- **Data:** 10/12/2026.
+- **Contexto:** a decisão do Jean de 10/12/2026: a clínica que usa o Google Agenda (ou o Outlook, ou o Calendário do
+  iPhone) quer trazer a agenda para a RXSync. O Google Agenda, o Outlook e o Calendário do Mac exportam o mesmo formato, o
+  arquivo .ics (iCalendar, RFC 5545); o Calendário do iPhone e do iPad não exporta (a agenda do iCloud sai pelo Mac). A
+  importação da DEC-093 só aceitava a planilha CSV.
+- **Decisão:**
+  - **o fluxo (sem visual):** quem importa é o dono ou a equipe, uma vez, na chegada da clínica, em todos os planos. Em
+    Agenda › Ajustes da agenda › Integração e planilhas › Importar a agenda de outro sistema, a mesma página aceita a
+    planilha CSV e o arquivo .ics. (1) Arquivo: a clínica escolhe o .ics (o texto diz como exportar do Google Agenda, que
+    baixa um .zip com o .ics dentro, do Outlook e do Calendário do Mac, no menu Arquivo, Exportar; que o Calendário do
+    iPhone não exporta; e que a RXSync não se conecta à conta). O .zip escolhido por engano recebe "Abra o .zip (no
+    iPad, toque nele no app Arquivos) e escolha o arquivo .ics de dentro"; enquanto o arquivo é lido, "Lendo o
+    arquivo…" (a leitura ou a prévia de um arquivo antigo, terminada depois, não sobrescreve a do novo). (2) Colunas: o .ics pula este passo, porque as
+    informações já são conhecidas; só com a agenda por médico ligada, a clínica escolhe o médico (e o tipo) de todas as
+    consultas do arquivo, porque o conflito de horário depende dele. (3) Prévia: as contagens de sempre, até 5 nomes de exemplo
+    (a clínica vê se o calendário certo foi escolhido), quantas entram sem telefone, com o aviso de que não recebem
+    lembrete ("ponha o telefone no título do evento antes de exportar"), e quantos telefones foram descartados. (4) "Importar N" e a confirmação, como na DEC-093. Toques do
+    arquivo escolhido até a gravação: 1 sem a agenda por médico ("Importar N"; a planilha pede 2, com o "Ver a prévia"),
+    4 com ela (médico, tipo, "Ver a prévia" e "Importar N"), mais a confirmação;
+  - **o que sai de cada evento (VEVENT), no aparelho:** o início e o fim (DTSTART e DTEND, ou DTSTART e DURATION; sem os
+    dois, a duração padrão da clínica), sempre convertidos para o fuso da clínica; o título (SUMMARY) vira o **nome do
+    paciente**, inteiro, sem o telefone quando ele estiver no título; o serviço fica "Consulta" (ou o do tipo escolhido,
+    com a agenda por médico); o UID vira o **código de origem** (o código longo do Outlook vira um código curto e fixo,
+    até 80 caracteres; cada ocorrência de um evento repetido ganha o seu); STATUS:CANCELLED vira cancelada (a futura
+    fica fora e a passada entra como histórico, como na DEC-093);
+  - **o telefone:** procurado só no texto do evento, pelo padrão de telefone brasileiro com DDD, e só os dígitos vão ao
+    servidor. Do **título**, qualquer telefone; da **descrição e do local**, só o **celular** (11 dígitos com o DDD, o
+    terceiro é 9), porque o fixo ali costuma ser o da clínica; o texto depois do link da videochamada
+    ("meet.google.com", "teams.microsoft", "zoom.us") é ignorado, e também o número logo depois de "(BR)" ou de "PIN"
+    (a sala); "PIN" em texto comum ("PIN do estacionamento") não corta nada. O **número achado na descrição ou no local
+    que aparece em eventos com nomes diferentes é descartado** (é da clínica ou da recepção, não do paciente): essas
+    consultas entram sem telefone, e a prévia diz quantos números foram descartados. O **telefone do título fica
+    sempre**, mesmo repetido em nomes diferentes ("Ana" e "Ana Souza retorno", a família no mesmo celular): o servidor
+    já separa as pessoas pelo nome e pelo telefone (`rx_paciente_achar_criar`). A origem do telefone fica no aparelho. A **descrição e o local nunca saem do aparelho** (nada
+    clínico, DEC-093): só servem para achar o telefone. Sem telefone, a consulta **entra sem telefone e sem lembrete**:
+    o lembrete fica desligado nela mesmo que a clínica marque "Mandar lembrete", e a prévia, o fim da importação e a
+    lista das importações dizem quantas;
+  - **a consulta sem telefone (`sql/174`):** nenhum paciente é achado nem criado (o paciente é achado pelo telefone e
+    pelo nome, `rx_paciente_achar_criar`; um nome igual pode ser outra pessoa). A consulta fica sem paciente até a equipe
+    pôr o telefone nela (editar a consulta já liga o paciente). A consulta sem telefone pode ser editada e remarcada
+    sem telefone (o workflow 24 aceita o telefone sem dígito, vazio ou "-", só quando ela já está sem telefone, e grava
+    vazio; tirar o telefone de uma consulta que tem continua recusado, e a folha diz "Esta consulta tem telefone: ele
+    não pode ficar vazio."). Na ficha, a consulta sem telefone diz "Sem telefone: não recebe lembrete", e a
+    importada que ganhou o telefone depois diz que o lembrete continua desligado nela (`lembrete_desligado`, que o
+    `agenda_listar` devolve). "Já existe" (sem duplicar): o mesmo código de origem, ou
+    o mesmo início e o mesmo nome numa consulta também sem telefone; a repetida no mesmo lote, o mesmo início e o mesmo
+    nome. Da planilha, o telefone continua obrigatório (o servidor só aceita o vazio com o sistema `ics`);
+  - **o fuso:** a hora com TZID usa o fuso nomeado (os nomes do Windows que o Outlook usa para o Brasil, como "E. South
+    America Standard Time", são traduzidos; um fuso que o próprio arquivo descreve com um deslocamento fixo também
+    serve); a hora em UTC (com Z) é convertida; a hora sem fuso é a da clínica. Fuso desconhecido: o evento fica fora,
+    com o motivo no relatório;
+  - **o evento de dia inteiro** (data sem hora) fica fora, com o motivo no relatório: não é uma consulta com horário;
+  - **o evento repetido (RRULE):** entram só as ocorrências de **12 meses atrás a 12 meses à frente**, nas formas
+    simples (todo dia, toda semana com os dias da semana, todo mês no mesmo dia ou no "2ª terça", todo ano; com
+    INTERVAL, COUNT e UNTIL). EXDATE tira a ocorrência; a ocorrência mudada (RECURRENCE-ID) entra no lugar da original.
+    A regra mais complicada (BYSETPOS, BYHOUR e outras) deixa a série fora, com o motivo no relatório ("importe as
+    consultas uma a uma"). Datas extras de uma série (RDATE) não entram. A data que não existe (30/02, 31/04, também
+    no UNTIL) deixa o evento fora; o laço de cada série tem um limite de 20.000 voltas (contadas mesmo quando nenhuma
+    data sai), e a série cortada nele vai ao relatório com o motivo. A série diária e a semanal sem COUNT começam perto
+    da janela (a série de 1990 não percorre os anos até hoje), e o formato de data de cada fuso é guardado: 15.000
+    eventos e 100 séries levam cerca de 1,3 s (antes, 78 s);
+  - **o arquivo:** o leitor não usa sintaxe nova (nada de lookbehind), para carregar no Safari antes do 16.4; a
+    linha que continua na seguinte (dobra de linhas) é juntada e os escapes (`\n`, `\,`, `\;`) são lidos; o alarme
+    dentro do evento (VALARM) é ignorado. O relatório de conflitos e erros continua (CSV gerado no aparelho, com o
+    início, o fim, o título e o código; nunca a descrição);
+  - **a origem:** a importação fica com o sistema `ics` (`importacoes_agenda.sistema`), para a lista das importações
+    ("Arquivo .ics") e o desfazer em 7 dias, que não muda;
+  - **nenhuma integração com o Google:** nada de ler, marcar nem pedir autorização ao Google, à Microsoft ou à Apple;
+    o leitor é código do próprio painel, sem biblioteca externa e sem chamada de rede (o teste de tela confere);
+  - **o código (saiu):** o `sql/174` (a `rx_agenda_importar` e a `rx_agenda_importacoes`, cópias das do `sql/039`, e a
+    coluna `importacoes_agenda.sem_telefone`); o workflow 24 passa o sistema `ics` (a lista fechada das colunas não
+    muda, e o `verificar.mjs` continua conferindo); o painel (`painel/importar.js` do `rxsync`, o leitor do .ics; a lista
+    das importações com o .ics e as sem telefone; a consulta sem telefone mostra "Sem telefone: não recebe lembrete" e
+    não oferece "Abrir no WhatsApp"); o teste de tela `scripts/painel_importar_ics.mjs` do `rxsync` (arquivos inventados
+    do Google, do Outlook e do Mac; o fixo da clínica, a sala do Meet, o número repetido na descrição, o do título em
+    nomes diferentes e na família, o "PIN" em texto comum, a data que não existe e o .zip), os cenários `24_agenda_importar_ics.json` e `24_agenda_editar_*` (editar e remarcar sem telefone, também com
+    "-", pôr o telefone depois, tirar o telefone recusado) e o teste `24_agenda_ics_sql174_teste.sql`.
+    O conhecimento da Maria e o guia da agenda dizem a novidade.
+- **Por quê:** a maioria das clínicas pequenas usa o Google Agenda; o .ics é o jeito de trazer a agenda sem dar à
+  RXSync acesso à conta do Google e sem mandar nada clínico ao servidor.
+- **Descartado:** a integração com o Google Agenda (ler ou marcar pela conta, pedir autorização); criar um paciente sem
+  telefone (duplicaria e misturaria pessoas de mesmo nome); ligar a consulta sem telefone ao paciente de mesmo nome;
+  expandir todas as ocorrências de um evento repetido (sem fim, sem limite); importar o evento de dia inteiro; mandar
+  a descrição ao servidor para achar o telefone lá.
+- **Questões abertas para o Jean:**
+  - **Q-ICS-1 (a planilha sem telefone):** a planilha CSV também deveria aceitar a linha sem telefone, como o .ics?
+    Sugestão: não por enquanto; a planilha quase sempre tem a coluna do telefone.
+  - **Q-ICS-2 (o telefone posto depois):** quando a equipe põe o telefone numa consulta que entrou sem, o paciente é
+    ligado, mas o lembrete continua desligado nela (a ficha diz isso). Sugestão: ligar o lembrete nesse momento, se a importação foi feita
+    com "Mandar lembrete", num PR pequeno.
+  - **Q-ICS-3 (eventos que não são consultas):** "Almoço" ou "Reunião" no mesmo calendário entram como consultas sem
+    telefone. Sugestão: deixar como está (a prévia mostra quantas entram sem telefone, até 5 nomes de exemplo, e o
+    desfazer vale 7 dias); se aparecer na prática, a prévia pode listar os títulos sem telefone para a clínica tirar os
+    que não são consultas.
+- **Situação:** vigente. Completa a DEC-093.
+- **Código antigo:** —
+- **Origem:** decisão do Jean de 10/12/2026, trazida pelo orquestrador.
+- **Mapa:** [painel](mapa/painel.md), [painel-novo](mapa/painel-novo.md), [atendimento](mapa/atendimento.md),
+  [banco](mapa/banco.md), [funcionalidades](mapa/funcionalidades.md)
