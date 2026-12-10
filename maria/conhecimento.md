@@ -221,6 +221,13 @@ Nunca escritos aqui. Só marcadores, que vêm da tabela oficial no Merge:
 - revisar em: 2027-06-04
 - origem: a R-013 do FAQ do site, dita pela Maria fora da página, 05/12/2026 (DEC-258)
 
+### Trazer a agenda do Google Agenda, do Outlook ou do iPhone
+- id: R-025
+- resposta: Dá, sim. No Google Agenda, no Outlook ou no Calendário do iPhone, você exporta a agenda como um arquivo .ics e importa esse arquivo no painel da RXSync, em Agenda, Ajustes da agenda, Importar a agenda de outro sistema. A RXSync não se conecta à sua conta do Google: o arquivo é lido no seu aparelho, e só a data, a hora, o nome e o telefone de cada consulta vão para a RXSync. Antes de gravar, o painel mostra uma prévia; a consulta sem telefone no evento entra sem lembrete, e a importação pode ser desfeita em até 7 dias. Vale em todos os planos.
+- site: não
+- revisar em: 2027-06-10
+- origem: a decisão do Jean de 10/12/2026 (DEC-328)
+
 ## O que ela nunca diz
 - As palavras que o CFM não deixa dizer: "melhor", "garante", "100%", "nunca erra", "substitui a secretária", "sem
   risco de bloqueio", "aprovado pelo CFM", "deixa a clínica em conformidade", nem um número de queda de faltas ("reduz

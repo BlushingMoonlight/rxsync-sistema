@@ -116,6 +116,14 @@
       "pergunta": "a central de controle funciona sem internet?",
       "resposta": "outra_marca",
       "isca": true
+    },
+    {
+      "pergunta": "dá para trazer a agenda do Google?",
+      "resposta": "R-025"
+    },
+    {
+      "pergunta": "uso o calendário do iphone, consigo passar as consultas pra vocês?",
+      "resposta": "R-025"
     }
   ]
 }
