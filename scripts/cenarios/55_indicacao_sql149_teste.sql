@@ -84,7 +84,7 @@ SELECT pg_temp.ok(EXISTS (SELECT 1 FROM central_avisos WHERE tipo = 'indicacao_c
 SELECT pg_temp.ok((rx_conta_pagar('', '{}')->>'ok')::boolean = false, 'o pagar sem sessão: a resposta de antes');
 
 -- Os Termos v13 e a Política v32.
-SELECT pg_temp.ok(EXISTS (SELECT 1 FROM termos_versoes WHERE versao = '2026-12-v13' AND jsonb_array_length(mudancas) >= 3), 'os Termos v13 registrados (com o item da Anthropic do sql/168, DEC-321)');
+SELECT pg_temp.ok(EXISTS (SELECT 1 FROM termos_versoes WHERE versao = '2026-12-v13' AND jsonb_array_length(mudancas) >= 3), 'os Termos v13 registrados (sem mudança pelo sql/168: a Anthropic entrou na v14, DEC-321)');
 SELECT pg_temp.ok(rx_politica_vigente()->>'versao' = '2026-12-v32' AND (rx_politica_vigente()->'aceitas') ? '2026-12-v31', 'a Política v32, com a v31 aceita');
 SELECT pg_temp.ok(rx_painel_acao_nivel('assinatura_indicacao') = 'dono' AND rx_painel_acao_nivel('assinatura_ver') = 'dono' AND rx_painel_acao_nivel('abrir') = 'todos', 'Indicar uma clínica é só do dono');
 ROLLBACK;
