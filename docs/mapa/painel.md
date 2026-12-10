@@ -59,10 +59,11 @@ flowchart LR
 
 | Ação na tela | Chama | O que faz |
 |---|---|---|
-| Abrir a área | `agenda_listar`, `agenda_documentos`, `agenda_chamados` (24) | A faixa de estado, os primeiros passos (só no começo), "Precisa de você" (desde o `sql/067`, S3: primeiro os pacientes que pediram uma pessoa ou tiveram urgência nas últimas 48 horas, com "Abrir no WhatsApp" e "Resolvido", `agenda_chamado_resolver`; desde o `sql/074`, também a hora em que a assistente volta a responder a conversa, `volta_em`, ou "a assistente continua respondendo", e o chamado sai sozinho quando a equipe responde o paciente; depois as consultas novas para ver, as não pagas, com o link de pagamento ligado, e os documentos dos últimos 7 dias), as consultas de hoje (com "confirmou presença" e quem marcou), "Amanhã: N consultas" e 3 números do mês com "Ver resultados". |
+| Abrir a área | `agenda_listar`, `agenda_documentos`, `agenda_chamados` (24) | A faixa de estado, os primeiros passos (só no começo), "Precisa de você" (desde o `sql/067`, S3: primeiro os pacientes que pediram uma pessoa ou tiveram urgência nas últimas 48 horas, com "Abrir no WhatsApp" e "Resolvido", `agenda_chamado_resolver`; desde o `sql/074`, também a hora em que a assistente volta a responder a conversa, `volta_em`, ou "a assistente continua respondendo", e o chamado sai sozinho quando a equipe responde o paciente; depois as consultas novas para ver, as não pagas, com o link de pagamento ligado, as consultas futuras sem telefone, DEC-329, e os documentos dos últimos 7 dias), as consultas de hoje (com "confirmou presença" e quem marcou), "Amanhã: N consultas" e 3 números do mês com "Ver resultados". |
 | Estado da assistente (no cabeçalho de todas as telas, tocável, e a faixa abaixo dele) | `abrir` (24, `situacao`, `no_ar`, `dias_restantes`) e 29 `assistente_estado` | Atendendo, pausada, em teste grátis, falta conectar, teste encerrado ou suspensa, com a ação certa (Testar, Conectar, Continuar, Pagar agora). |
 | Consultas novas para ver | — (leva à Agenda, visão Consultas em lista, filtro Novas) | — |
 | Não pagas | `agenda_listar` com `nao_pagas` | Leva à Agenda em lista, filtro "Não pagas". |
+| Sem telefone | `agenda_listar` com `sem_telefone` | "N consultas sem telefone" (as futuras confirmadas sem telefone, só quando há alguma; DEC-329). Leva à Agenda em lista, filtro "Sem telefone". |
 | Documentos recebidos | — (leva à Agenda, visão Documentos) | — |
 | Abrir uma consulta de hoje | — (leva à Agenda, visão Dia, com a consulta aberta) | — |
 | Retomar (faixa "Assistente pausada") | 29 `assistente_retomar` | Só a pausa feita pelo painel (ver Assistente). |
@@ -90,7 +91,7 @@ flowchart LR
 ```
 
 A Agenda tem 3 visões do mesmo conteúdo: Consultas, Lista de espera e Documentos. Em Consultas: Lista, Dia, Semana e
-Mês, Anterior, Hoje e Próximo, os filtros Todos, Novas, Próximas, Passadas, Canceladas e "Não pagas" (na Lista), o
+Mês, Anterior, Hoje e Próximo, os filtros Todos, Novas, Próximas, Passadas, Canceladas, "Não pagas" e "Sem telefone" (na Lista; este só com alguma, DEC-329), o
 filtro por médico (só com a Agenda por médico), "+ Nova consulta" e, no ⋯ Mais, "Bloquear horário" e "Exportar para
 Google Agenda, Outlook ou iPhone" (as canceladas ficam no filtro Canceladas, DEC-273). A consulta abre numa folha (celular) ou ao lado da lista (iPad
 deitado e computador). **Bloquear horário** é um botão próprio, mas no servidor continua sendo uma consulta com
@@ -108,6 +109,7 @@ Agenda › Ajustes da agenda (um índice com 7 páginas e o "Pedir ajuda para co
 | Consultas | Marcar como não vista (S10, `sql/066`, DEC-170) | `agenda_visto_desfazer` | `agendamentos.visto` = false (só consulta confirmada, sem bloqueio) |
 | Consultas | Marcar como paga / desmarcar (todos os planos, DEC-091) | `agenda_pago` | `rx_agenda_pago` (`agendamentos.pago_em`, `pago_origem` = painel). Só registro: nada cancela sozinho. A lista mostra "Paga", "Paga (remarcada)" ou "Não paga". |
 | Consultas | Filtro "Não pagas" | `agenda_listar` com `nao_pagas` | Confirmadas sem pagamento, passadas e futuras (sem período: dos últimos 180 dias em diante), sem bloqueios. |
+| Consultas | Filtro "Sem telefone" | `agenda_listar` com `sem_telefone` | As futuras confirmadas sem telefone (vieram da importação), sem bloqueios, até 2.000; só aparece com alguma, com a dica de abrir a consulta e pôr o telefone em "Remarcar" (DEC-329). |
 | Consultas | Cancelar, com o motivo opcional (S4, `sql/075`: lista curta e "outro", até 100 letras) | `agenda_cancelar` | `agendamentos` (vira vaga para a fila, no 11); `motivo_cancelamento` e `motivo_cancelamento_outro` |
 | Consultas | "Chegou" e "Faltou" (S4, `sql/075`), só na consulta confirmada que já começou; desmarcar | `agenda_comparecimento` | `agendamentos.comparecimento` e `comparecimento_em` (nada vai ao paciente) |
 | Hoje | Precisa de você › Resolvido (S3, `sql/067`) | `agenda_chamado_resolver` → `rx_chamado_resolver` | `atendimento_chamados.resolvido_em` e `resolvido_por` (a pessoa da sessão) |
@@ -129,7 +131,7 @@ Agenda › Ajustes da agenda (um índice com 7 páginas e o "Pedir ajuda para co
 | Ajustes da agenda (fim do índice) | Pedir ajuda para configurar | `salvar` com `pedir_ajuda_agendamento` | Avisa a RXSync em Central › Avisos (Suporte). |
 | Lista de espera | Ver a lista de espera | `agenda_fila` | `fila_espera` |
 | Documentos | Ver e excluir documentos lidos | `agenda_documentos`, `agenda_documento_excluir` | `documentos_recebidos` |
-| Ajustes da agenda › Integração e planilhas › Importar agenda | Prévia e gravação da planilha ou do arquivo .ics do Google Agenda, do Outlook ou do Calendário do Mac (lotes de 500), com a escolha do lembrete das futuras e o relatório de conflitos e erros em CSV gerado no aparelho (todos os planos; DEC-093, DEC-328). Do .ics, as colunas já são conhecidas (com a agenda por médico, escolhe o médico e o tipo de todas) e a prévia diz quantas entram sem telefone, sem lembrete, quantos telefones foram descartados e até 5 nomes de exemplo | `agenda_importar` | `rx_agenda_importar`: o arquivo é lido no aparelho; só data, hora, fim ou duração, nome, telefone, serviço, médico, tipo, código de origem, cancelada e paga são enviados (do .ics, a descrição e o local do evento ficam no aparelho; sistema `ics`, `sql/174`) |
+| Ajustes da agenda › Integração e planilhas › Importar agenda | Prévia e gravação da planilha ou do arquivo .ics do Google Agenda, do Outlook ou do Calendário do Mac (lotes de 500), com a escolha do lembrete das futuras e o relatório de conflitos e erros em CSV gerado no aparelho (todos os planos; DEC-093, DEC-328). Do .ics, as colunas já são conhecidas (com a agenda por médico, escolhe o médico e o tipo de todas) e a prévia diz quantas entram sem telefone, sem lembrete, quantos telefones foram descartados e até 5 nomes de exemplo. Da planilha, a coluna do telefone é opcional e a linha sem telefone também entra (DEC-329) | `agenda_importar` | `rx_agenda_importar`: o arquivo é lido no aparelho; só data, hora, fim ou duração, nome, telefone, serviço, médico, tipo, código de origem, cancelada e paga são enviados (do .ics, a descrição e o local do evento ficam no aparelho; sistema `ics`, `sql/174`) |
 | Ajustes da agenda › Integração e planilhas › Importações | Ver e desfazer (até 7 dias) | `agenda_importacoes`, `agenda_importacao_desfazer` | `importacoes_agenda`, `rx_agenda_importacao_desfazer` |
 | Ajustes da agenda › Integração e planilhas › Reservio | Conectar o Reservio e escolher serviço e profissional | 12: `status`, `conectar`, `configurar`, `atualizar_opcoes`, `sincronizar`, `desconectar` | `integracoes_agenda`, `agendamentos`, `grade_horarios` |
 
@@ -369,6 +371,7 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-091](../decisoes.md#dec-091) · Link de pagamento fixo, marcação de "paga" e filtro de não pagas
 - [DEC-092](../decisoes.md#dec-092) · Asaas da clínica: link por consulta, chave cifrada, aviso conferido por clínica, separado do 30 e do 31
 - [DEC-093](../decisoes.md#dec-093) · Importação da agenda por planilha, no molde da DEC-040
+- [DEC-329](../decisoes.md#dec-329) · A planilha também aceita a consulta sem telefone; "Sem telefone" em Hoje e na Agenda; o lembrete quando o telefone chega
 - [DEC-328](../decisoes.md#dec-328) · A importação da agenda aceita o arquivo .ics (Google Agenda, Outlook, Calendário do Mac), sem integração com o Google
 - [DEC-099](../decisoes.md#dec-099) · Link de pagamento para a consulta marcada pela equipe, só quando ela pede
 - [DEC-094](../decisoes.md#dec-094) · Link de conexão do WhatsApp com prazo; limite no "reenviar" do painel

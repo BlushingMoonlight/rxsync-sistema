@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 24, agenda_editar (DEC-328): a equipe põe o telefone na consulta importada do .ics sem telefone (9690). Esperado: ok, o paciente ligado e o lembrete continua desligado (a Q-ICS-2 segue aberta). (antes: psql -f scripts/cenarios/10_pagamento_dados.sql -c \"INSERT INTO agendamentos (id, cliente_id, nome_paciente, telefone_paciente, servico, inicio, fim, status, criado_por, lembrete_desligado, externo_plataforma, externo_id) VALUES (9690, 'pag-ess', 'Carla Exemplo', '', 'Consulta', '@DIA+1@ 09:00-03', '@DIA+1@ 09:50-03', 'confirmado', 'manual', true, 'importacao', 'serie@exemplo.ics|1')\")",
+  "_sobre": "Workflow 24, agenda_editar (DEC-328): a equipe põe o telefone na consulta importada do .ics sem telefone (9690). Esperado: ok, o paciente ligado e o lembrete continua desligado, porque a consulta não aponta para uma importação feita com \"Mandar lembrete\" (DEC-329, sql/175). (antes: psql -f scripts/cenarios/10_pagamento_dados.sql -c \"INSERT INTO agendamentos (id, cliente_id, nome_paciente, telefone_paciente, servico, inicio, fim, status, criado_por, lembrete_desligado, externo_plataforma, externo_id) VALUES (9690, 'pag-ess', 'Carla Exemplo', '', 'Consulta', '@DIA+1@ 09:00-03', '@DIA+1@ 09:50-03', 'confirmado', 'manual', true, 'importacao', 'serie@exemplo.ics|1')\")",
   "_sessao": "pag-ess",
   "inicio": "Porteiro",
   "itens": [
