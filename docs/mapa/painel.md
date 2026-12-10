@@ -129,7 +129,7 @@ Agenda › Ajustes da agenda (um índice com 7 páginas e o "Pedir ajuda para co
 | Ajustes da agenda (fim do índice) | Pedir ajuda para configurar | `salvar` com `pedir_ajuda_agendamento` | Avisa a RXSync em Central › Avisos (Suporte). |
 | Lista de espera | Ver a lista de espera | `agenda_fila` | `fila_espera` |
 | Documentos | Ver e excluir documentos lidos | `agenda_documentos`, `agenda_documento_excluir` | `documentos_recebidos` |
-| Ajustes da agenda › Integração e planilhas › Importar agenda | Prévia e gravação da planilha ou do arquivo .ics do Google Agenda, do Outlook ou do iPhone (lotes de 500), com a escolha do lembrete das futuras e o relatório de conflitos e erros em CSV gerado no aparelho (todos os planos; DEC-093, DEC-328). Do .ics, as colunas já são conhecidas (com a agenda por médico, escolhe o médico e o tipo de todas) e a prévia diz quantas entram sem telefone, sem lembrete | `agenda_importar` | `rx_agenda_importar`: o arquivo é lido no aparelho; só data, hora, fim ou duração, nome, telefone, serviço, médico, tipo, código de origem, cancelada e paga são enviados (do .ics, a descrição e o local do evento ficam no aparelho; sistema `ics`, `sql/174`) |
+| Ajustes da agenda › Integração e planilhas › Importar agenda | Prévia e gravação da planilha ou do arquivo .ics do Google Agenda, do Outlook ou do Calendário do Mac (lotes de 500), com a escolha do lembrete das futuras e o relatório de conflitos e erros em CSV gerado no aparelho (todos os planos; DEC-093, DEC-328). Do .ics, as colunas já são conhecidas (com a agenda por médico, escolhe o médico e o tipo de todas) e a prévia diz quantas entram sem telefone, sem lembrete, quantos telefones foram descartados e até 5 nomes de exemplo | `agenda_importar` | `rx_agenda_importar`: o arquivo é lido no aparelho; só data, hora, fim ou duração, nome, telefone, serviço, médico, tipo, código de origem, cancelada e paga são enviados (do .ics, a descrição e o local do evento ficam no aparelho; sistema `ics`, `sql/174`) |
 | Ajustes da agenda › Integração e planilhas › Importações | Ver e desfazer (até 7 dias) | `agenda_importacoes`, `agenda_importacao_desfazer` | `importacoes_agenda`, `rx_agenda_importacao_desfazer` |
 | Ajustes da agenda › Integração e planilhas › Reservio | Conectar o Reservio e escolher serviço e profissional | 12: `status`, `conectar`, `configurar`, `atualizar_opcoes`, `sincronizar`, `desconectar` | `integracoes_agenda`, `agendamentos`, `grade_horarios` |
 
@@ -369,7 +369,7 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-091](../decisoes.md#dec-091) · Link de pagamento fixo, marcação de "paga" e filtro de não pagas
 - [DEC-092](../decisoes.md#dec-092) · Asaas da clínica: link por consulta, chave cifrada, aviso conferido por clínica, separado do 30 e do 31
 - [DEC-093](../decisoes.md#dec-093) · Importação da agenda por planilha, no molde da DEC-040
-- [DEC-328](../decisoes.md#dec-328) · A importação da agenda aceita o arquivo .ics (Google Agenda, Outlook, iPhone), sem integração com o Google
+- [DEC-328](../decisoes.md#dec-328) · A importação da agenda aceita o arquivo .ics (Google Agenda, Outlook, Calendário do Mac), sem integração com o Google
 - [DEC-099](../decisoes.md#dec-099) · Link de pagamento para a consulta marcada pela equipe, só quando ela pede
 - [DEC-094](../decisoes.md#dec-094) · Link de conexão do WhatsApp com prazo; limite no "reenviar" do painel
 - [DEC-097](../decisoes.md#dec-097) · Entrada do painel com e-mail e senha; o link antigo para quando a clínica cria a senha

@@ -37,7 +37,7 @@ Versão do modelo: 1. Quem muda: só o Jean, por PR (ou o PR automático da resp
 - Até 2 perguntas, uma por mensagem:
   - se atende sozinho ou com equipe (o motivo: com 3 ou mais profissionais, a reunião com o Jean ajuda);
   - que agenda usa hoje (o motivo: a agenda da RXSync e o Reservio conectam direto; o Google Agenda, o Outlook e o
-    Calendário do iPhone entram pela importação do arquivo .ics, sem ligar a conta; os outros sistemas recebem o link
+    Calendário do Mac entram pela importação do arquivo .ics, sem ligar a conta; os outros sistemas recebem o link
     de agendamento da própria clínica).
 - O que nunca perguntar: faturamento, quantos pacientes a clínica tem, dado de paciente, quanto quer pagar.
 - O registro: o de WhatsApp, próximo e simples, sem emoji, sem pressa.
@@ -224,7 +224,7 @@ Nunca escritos aqui. Só marcadores, que vêm da tabela oficial no Merge:
 
 ### Trazer a agenda do Google Agenda, do Outlook ou do iPhone
 - id: R-025
-- resposta: Dá, sim. No Google Agenda, no Outlook ou no Calendário do iPhone, você exporta a agenda como um arquivo .ics e importa esse arquivo no painel da RXSync, em Agenda, Ajustes da agenda, Importar a agenda de outro sistema. A RXSync não se conecta à sua conta do Google: o arquivo é lido no seu aparelho, e só a data, a hora, o nome e o telefone de cada consulta vão para a RXSync. Antes de gravar, o painel mostra uma prévia; a consulta sem telefone no evento entra sem lembrete, e a importação pode ser desfeita em até 7 dias. Vale em todos os planos.
+- resposta: Dá, sim. No Google Agenda, no Outlook ou no Calendário do Mac, você exporta a agenda como um arquivo .ics (o Google baixa um .zip: abra e escolha o .ics de dentro; o Calendário do iPhone não exporta, use o do Mac) e importa esse arquivo no painel da RXSync, em Agenda › Ajustes da agenda › Integração e planilhas › "Importar a agenda de outro sistema". A RXSync não se conecta à sua conta do Google: o arquivo é lido no seu aparelho, e só a data, a hora, o título do evento (como o nome do paciente), o telefone e o código do evento vão para a RXSync. Antes de gravar, o painel mostra uma prévia; a consulta sem telefone no evento entra sem lembrete, e a importação pode ser desfeita em até 7 dias. Vale em todos os planos.
 - site: não
 - revisar em: 2027-06-10
 - origem: a decisão do Jean de 10/12/2026 (DEC-328)
