@@ -10104,7 +10104,12 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
   cópia da do `sql/165`, que limpa também as duas marcas novas; a `rx_espera_guardar`, cópia da do `sql/166`, com a
   clínica parada pela desconexão; a marca do Merge); o workflow 23 (a vigia lê também quem
   parou pela desconexão; o "Mudou a conexão?" guarda o estado do WhatsApp; o "Gravar estado da conexão" chama a
-  `rx_assistente_conexao_lote`); o teste `23_conectou_responde_sql177_teste.sql`.
+  `rx_assistente_conexao_lote`); a `rx_painel_pausa`, cópia da do `sql/165`, com o `pausa_motivo` "desconectado" (nunca
+  "rxsync") e sem retomar pela clínica; o teste `23_conectou_responde_sql177_teste.sql`. No site (`rxsync`), o painel diz
+  só "Conectado, a assistente está respondendo" ou "Desconectado, a assistente parou" (a parada de propósito, o texto que
+  já existia); saíram a pergunta ao reconectar e os textos de "continua pausada"; o "Retomar a assistente" fica só para
+  desfazer a pausa que o próprio painel fez (o "Pausar a assistente" continua, questão para o Jean); a pausa a pedido volta
+  pela RXSync.
 - **Por quê:** o passo extra entre conectar e funcionar custou uma clínica. A regra no banco, numa função só, vale igual
   para todas as clínicas, sem nome de plano nem código de clínica no workflow.
 - **Descartado:** religar todas as paradas na reconexão (ligaria quem foi pausado de propósito); religar no Merge as
@@ -10112,7 +10117,8 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
 - **Situação:** vigente. Muda em parte a DEC-317 (a reconexão religa a parada da desconexão).
 - **Código antigo:** —
 - **Origem:** decisão do Jean de 10/12/2026, trazida pelo orquestrador.
-- **Mapa:** [clientes](mapa/clientes.md), [atendimento](mapa/atendimento.md)
+- **Mapa:** [clientes](mapa/clientes.md), [atendimento](mapa/atendimento.md), [painel-novo](mapa/painel-novo.md),
+  [funcionalidades](mapa/funcionalidades.md), [banco](mapa/banco.md)
 
 ### DEC-330
 **O resumo do teste grátis por e-mail tem frequência por clínica: diária (o padrão) ou semanal**

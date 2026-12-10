@@ -76,4 +76,37 @@ UPDATE cadastro SET pausa_pedido_em = '' WHERE cliente_id = 'CLI-T177A';
 SELECT pg_temp.ok(pg_temp.lote('CLI-T177A', '{"falhas":0,"estado":"open"}') ->> 'voltou' = '1', 'a vigia religa');
 SELECT pg_temp.ok(rx_espera_conferir('9971', '501', 'WAID:T177X') ->> 'acao' = 'responder', 'religada: a mensagem que esperou é respondida');
 
+-- o painel diz a parada da desconexão com motivo próprio (nunca "rxsync"), sem retomar pela clínica
+UPDATE cadastro SET ativo = 'NAO', pausa_conexao_em = '2026-12-10 14:20' WHERE cliente_id = 'CLI-T177A';
+CREATE FUNCTION pg_temp.pausa(p_acao text) RETURNS jsonb LANGUAGE sql AS $$
+  SELECT rx_painel_pausa(p_acao, jsonb_populate_record(NULL::painel_usuarios, '{"cliente_id":"CLI-T177A","papel":"dono"}'), '10.0.0.1', 'teste') -> 'resposta' $$;
+SELECT pg_temp.ok(pg_temp.pausa('assistente_estado') ->> 'pausa_motivo' = 'desconectado' AND NOT (pg_temp.pausa('assistente_estado') ->> 'pode_retomar')::boolean, 'painel: motivo desconectado, sem retomar');
+SELECT pg_temp.ok(NOT (pg_temp.pausa('assistente_retomar') ->> 'ok')::boolean AND pg_temp.pausa('assistente_retomar') ->> 'mensagem' LIKE 'Desconectado, a assistente parou.%' AND pg_temp.ativo('CLI-T177A') = 'NAO', 'painel: o retomar diz que volta sozinha e não liga');
+UPDATE cadastro SET pausa_central_em = '2026-12-10 15:00' WHERE cliente_id = 'CLI-T177A';
+SELECT pg_temp.ok(pg_temp.pausa('assistente_estado') ->> 'pausa_motivo' = 'rxsync', 'painel: a pausa da RXSync continua rxsync');
+
+-- pausar de propósito a clínica parada só pela desconexão: a Central e o painel aceitam, e a reconexão não liga
+UPDATE cadastro SET ativo = 'NAO', pausa_central_em = '', pausa_pedido_em = '', pausa_painel_em = '', pausa_conexao_em = '2026-12-10 14:20' WHERE cliente_id = 'CLI-T177A';
+SELECT pg_temp.ok((rx_central_cliente('situacao_pausar', '{"cliente_id":"CLI-T177A","confirmacao":"CONFIRMAR"}', NULL, '10.0.0.1', 'teste') -> 'resposta' ->> 'ok')::boolean, 'Central: pausa a pedido a clínica desconectada');
+SELECT pg_temp.ok((SELECT pausa_pedido_em <> '' AND pausa_conexao_em = '' FROM cadastro WHERE cliente_id = 'CLI-T177A'), 'a pausa a pedido grava, a marca da conexão sai');
+SELECT pg_temp.ok(pg_temp.lote('CLI-T177A', '{"falhas":0,"estado":"open"}') ->> 'voltou' = '0' AND pg_temp.ativo('CLI-T177A') = 'NAO', 'pausada a pedido desconectada: reconectar não liga');
+UPDATE cadastro SET pausa_pedido_em = '', pausa_conexao_em = '2026-12-10 14:20' WHERE cliente_id = 'CLI-T177A';
+SELECT pg_temp.ok((pg_temp.pausa('assistente_estado') ->> 'pode_pausar')::boolean, 'painel: desconectada, pode pausar');
+SELECT pg_temp.ok((pg_temp.pausa('assistente_pausar') ->> 'ok')::boolean, 'painel: pausa a clínica desconectada');
+SELECT pg_temp.ok((SELECT pausa_painel_em <> '' AND pausa_conexao_em = '' FROM cadastro WHERE cliente_id = 'CLI-T177A'), 'painel: a pausa do painel grava, a marca da conexão sai');
+SELECT pg_temp.ok(pg_temp.lote('CLI-T177A', '{"falhas":0,"estado":"open"}') ->> 'voltou' = '0' AND pg_temp.ativo('CLI-T177A') = 'NAO', 'pausada pelo painel desconectada: reconectar não liga');
+-- a pausa da RXSync (a marca do Merge) nunca volta pelo painel, nem com a marca do painel
+UPDATE cadastro SET pausa_central_em = '2026-12-10 15:00' WHERE cliente_id = 'CLI-T177A';
+SELECT pg_temp.ok(NOT rx_painel_pode_retomar((SELECT c FROM cadastro c WHERE cliente_id = 'CLI-T177A')) AND NOT (pg_temp.pausa('assistente_retomar') ->> 'ok')::boolean, 'a pausa da RXSync: o painel não retoma');
+
+-- a espera da reconexão: 25 conversas velhas do histórico e depois 1 nova; a nova é guardada
+UPDATE cadastro SET pausa_central_em = '', pausa_painel_em = '', pausa_conexao_em = '2026-12-10 14:20' WHERE cliente_id = 'CLI-T177A';
+DELETE FROM estado_workflows WHERE workflow = '10_espera';
+SELECT rx_espera_guardar('9971', 'v' || g, 'WAID:VELHA' || g, '') FROM generate_series(1, 25) g;
+UPDATE estado_workflows SET atualizado_em = now() - interval '1 minute' WHERE workflow = '10_espera';
+SELECT pg_temp.ok(rx_espera_guardar('9971', 'nova', 'WAID:NOVA', ''), 'reconexão: a mensagem nova depois de 25 velhas é guardada');
+SELECT pg_temp.ok((SELECT count(*) FROM estado_workflows WHERE workflow = '10_espera' AND chave LIKE '9971|%') = 20, 'a espera continua com no máximo 20 por caixa');
+UPDATE cadastro SET pausa_conexao_em = '', pausa_pedido_em = '2026-12-10 15:00' WHERE cliente_id = 'CLI-T177A';
+SELECT pg_temp.ok(NOT rx_espera_guardar('9971', 'outra', 'WAID:OUTRA', ''), 'pausada a pedido: não espera');
+
 ROLLBACK;
