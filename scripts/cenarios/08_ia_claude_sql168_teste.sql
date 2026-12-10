@@ -3,18 +3,18 @@
 -- clínicas inventadas.
 -- Confere:
 --   1) quem responde (rx_ia_escolher): as duas chaves desligadas, tudo na OpenAI; a ia_claude_interna liga a clínica
---      interna e a Central (06), e só elas; a ia_claude_todas liga as clínicas com os Termos v13 valendo (aceite da v13,
---      ou o fim dos 30 dias do aviso da v13), e não as que ainda estão antes disso; o esforço baixo no 10 e no 13, o
+--      interna e a Central (06), e só elas; a ia_claude_todas liga as clínicas com os Termos v14 valendo (aceite da v14,
+--      ou o fim dos 30 dias do aviso da v14), e não as que ainda estão antes disso (nem quem só aceitou a v13); o esforço baixo no 10 e no 13, o
 --      médio no 06; origem desconhecida, a OpenAI;
 --   2) a reserva: ligar devolve true só na troca (o aviso sai uma vez), e com ela tudo vai à OpenAI, marcado como
 --      reserva; desligar devolve true só na troca;
 --   3) o aviso de falha: um por dia por assunto; assunto fora da lista, nada;
 --   4) o consumo (ia_uso): soma as chamadas do dia, só números; origem fora de 06, 10 e 13, nada; nunca dá erro;
 --   5) a Política v34, com a v33 aceita;
---   6) os Termos v13 com o item da Anthropic, uma vez só (o sql/168 aplicado de novo não repete), e a mudou_em de hoje;
---   7) o aviso único da leva: no dia em que a v13 mudou, nenhum aviso sai (nem às 10h); no dia seguinte, um aviso por
---      clínica, com o item da Anthropic no e-mail; a rodada seguinte não repete; enviado, nunca de novo; e a v13 já
---      avisada não aceita mais mudança pelo sql/168 (o DO para com erro).
+--   6) os Termos v14, publicados em 10/12/2026, só com o item da Anthropic, e a mudou_em de hoje; a v13 sem o item;
+--   7) o aviso no dia seguinte: no dia em que a v14 entrou, nenhum aviso sai (nem às 10h); no dia seguinte, um aviso
+--      por clínica, com o item da Anthropic e, para quem está na v12, também o que a v13 mudou; a rodada seguinte não
+--      repete; enviado, nunca de novo; e o sql/168 aplicado de novo, com a v13 já avisada, roda sem erro e não muda nada.
 -- Uso: psql -v ON_ERROR_STOP=1 -d <banco de teste> -f scripts/cenarios/08_ia_claude_sql168_teste.sql
 BEGIN;
 SET client_min_messages = notice;
@@ -30,17 +30,18 @@ CREATE FUNCTION pg_temp.cfg(p_chave text, p_valor text) RETURNS void LANGUAGE sq
 CREATE FUNCTION pg_temp.prov(p_cli text, p_origem text) RETURNS text LANGUAGE sql AS $$
   SELECT rx_ia_escolher(p_cli, p_origem)->>'provedor' $$;
 
--- As clínicas inventadas: I (interna), N (na v12, sem aviso), A (aceitou a v13), V (aviso da v13 vencido ontem),
--- P (aviso da v13 que vence hoje: ainda não vale).
+-- As clínicas inventadas: I (interna), N (na v12, sem aviso), A (aceitou a v14), T (aceitou só a v13), V (aviso da v14
+-- vencido ontem), P (aviso da v14 que vence hoje: ainda não vale).
 INSERT INTO cadastro (cliente_id, email, nome_exibicao, status, ativo, modalidade, versao_termos, interna) VALUES
   ('CLI-T168-I', 'i@clinica-t168.test', 'Clínica T168 I', 'Ativo', 'SIM', 'contratado', '2026-12-v12', 'SIM'),
   ('CLI-T168-N', 'n@clinica-t168.test', 'Clínica T168 N', 'Ativo', 'SIM', 'contratado', '2026-12-v12', 'NAO'),
-  ('CLI-T168-A', 'a@clinica-t168.test', 'Clínica T168 A', 'Ativo', 'SIM', 'contratado', '2026-12-v13', 'NAO'),
+  ('CLI-T168-A', 'a@clinica-t168.test', 'Clínica T168 A', 'Ativo', 'SIM', 'contratado', '2026-12-v14', 'NAO'),
+  ('CLI-T168-T', 't@clinica-t168.test', 'Clínica T168 T', 'Ativo', 'SIM', 'contratado', '2026-12-v13', 'NAO'),
   ('CLI-T168-V', 'v@clinica-t168.test', 'Clínica T168 V', 'Ativo', 'SIM', 'contratado', '2026-12-v12', 'NAO'),
   ('CLI-T168-P', 'p@clinica-t168.test', 'Clínica T168 P', 'Ativo', 'SIM', 'contratado', '2026-12-v12', 'NAO');
 INSERT INTO termos_avisos (cliente_id, versao, email, versao_antes, enviado_em, vale_em, resend_id) VALUES
-  ('CLI-T168-V', '2026-12-v13', 'v@clinica-t168.test', '2026-12-v12', now() - interval '31 days', pg_temp.hoje() - 1, 'resend-t168-v'),
-  ('CLI-T168-P', '2026-12-v13', 'p@clinica-t168.test', '2026-12-v12', now() - interval '30 days', pg_temp.hoje(), 'resend-t168-p');
+  ('CLI-T168-V', '2026-12-v14', 'v@clinica-t168.test', '2026-12-v12', now() - interval '31 days', pg_temp.hoje() - 1, 'resend-t168-v'),
+  ('CLI-T168-P', '2026-12-v14', 'p@clinica-t168.test', '2026-12-v12', now() - interval '30 days', pg_temp.hoje(), 'resend-t168-p');
 
 -- 1) Quem responde.
 SELECT pg_temp.ok((SELECT count(*) = 2 FROM central_config WHERE chave IN ('ia_claude_interna', 'ia_claude_todas') AND valor = 'NAO' AND NOT so_por_sql),
@@ -58,9 +59,10 @@ SELECT pg_temp.ok(pg_temp.prov('CLI-T168-A', '10') = 'openai' AND pg_temp.prov('
 SELECT pg_temp.cfg('ia_claude_interna', 'NAO');
 SELECT pg_temp.cfg('ia_claude_todas', 'SIM');
 SELECT pg_temp.ok(pg_temp.prov('CLI-T168-A', '10') = 'claude' AND pg_temp.prov('CLI-T168-V', '13') = 'claude' AND pg_temp.prov('CLI-T168-I', '10') = 'claude'
-    AND pg_temp.prov('', '06') = 'claude', 'a ia_claude_todas: quem aceitou a v13, o aviso vencido, a clínica interna e a Central no Claude');
-SELECT pg_temp.ok(pg_temp.prov('CLI-T168-N', '10') = 'openai' AND pg_temp.prov('CLI-T168-P', '10') = 'openai' AND pg_temp.prov('CLI-SEM-CADASTRO', '10') = 'openai',
-  'a ia_claude_todas não liga quem ainda está antes da v13 (sem aviso, ou no último dia do aviso)');
+    AND pg_temp.prov('', '06') = 'claude', 'a ia_claude_todas: quem aceitou a v14, o aviso vencido, a clínica interna e a Central no Claude');
+SELECT pg_temp.ok(pg_temp.prov('CLI-T168-N', '10') = 'openai' AND pg_temp.prov('CLI-T168-P', '10') = 'openai' AND pg_temp.prov('CLI-T168-T', '10') = 'openai'
+    AND pg_temp.prov('CLI-SEM-CADASTRO', '10') = 'openai',
+  'a ia_claude_todas não liga quem ainda está antes da v14 (sem aviso, no último dia do aviso ou só com a v13 aceita)');
 SELECT pg_temp.ok(pg_temp.prov('CLI-T168-A', '99') = 'openai' AND pg_temp.prov('CLI-T168-A', NULL) = 'openai', 'origem desconhecida: a OpenAI');
 
 -- 2) A reserva.
@@ -95,47 +97,47 @@ SELECT pg_temp.ok((SELECT count(*) = 0 FROM information_schema.columns WHERE tab
 -- 5) A Política v34.
 SELECT pg_temp.ok(rx_politica_vigente()->>'versao' = '2026-12-v34' AND (rx_politica_vigente()->'aceitas') ? '2026-12-v33', 'a Política v34, com a v33 aceita');
 
--- 6) Os Termos v13 com a Anthropic, uma vez só.
-SELECT pg_temp.ok((SELECT count(*) = 1 FROM termos_versoes v, jsonb_array_elements(v.mudancas) m
-                     WHERE v.versao = '2026-12-v13' AND m->>'titulo' = 'A Anthropic como suboperadora (Anexo II, item 9):'),
-  'a v13 tem o item da Anthropic uma vez só (o banco-modelo já aplicou o sql/168 duas vezes)');
-SELECT pg_temp.ok((SELECT (mudou_em AT TIME ZONE 'America/Sao_Paulo')::date = pg_temp.hoje() FROM termos_versoes WHERE versao = '2026-12-v13'),
-  'a mudou_em da v13 é a de hoje');
+-- 6) Os Termos v14 com a Anthropic; a v13 sem.
+SELECT pg_temp.ok((SELECT publicada_em = DATE '2026-12-10' AND jsonb_array_length(mudancas) = 1
+                          AND mudancas->0->>'titulo' = 'A Anthropic como suboperadora (Anexo II, item 9):'
+                          AND nota = 'Nada muda no seu plano, no valor nem na cobrança.'
+                     FROM termos_versoes WHERE versao = '2026-12-v14'),
+  'a v14, publicada em 10/12/2026, só com o item da Anthropic (o banco-modelo já aplicou o sql/168 duas vezes)');
+SELECT pg_temp.ok(NOT EXISTS (SELECT 1 FROM termos_versoes v, jsonb_array_elements(v.mudancas) m
+                               WHERE v.versao = '2026-12-v13' AND m->>'titulo' LIKE 'A Anthropic%'), 'a v13 avisada não muda');
+SELECT pg_temp.ok((SELECT (mudou_em AT TIME ZONE 'America/Sao_Paulo')::date = pg_temp.hoje() FROM termos_versoes WHERE versao = '2026-12-v14'),
+  'a mudou_em da v14 é a de hoje');
 
--- 7) O aviso único da leva. Só as clínicas deste teste: as outras saem da conta (as do banco-modelo não importam aqui).
+-- 7) O aviso no dia seguinte. Só as clínicas deste teste: as outras saem da conta (as do banco-modelo não importam aqui).
 DELETE FROM termos_avisos WHERE cliente_id LIKE 'CLI-T168-%';
 UPDATE cadastro SET status = 'Cancelado' WHERE cliente_id NOT LIKE 'CLI-T168-%';
-SELECT pg_temp.ok((rx_termos_atual()).versao = '2026-12-v13', 'a v13 é a versão mais nova');
-SELECT pg_temp.ok((SELECT count(*) = 0 FROM rx_termos_avisos_reservar(500, pg_temp.em(0, 10))), 'no dia em que a v13 mudou, nenhum aviso sai (10h)');
-SELECT pg_temp.ok((SELECT count(*) = 0 FROM rx_termos_avisos_reservar(500, pg_temp.em(0, 19))), 'no dia em que a v13 mudou, nenhum aviso sai (19h)');
+SELECT pg_temp.ok((rx_termos_atual()).versao = '2026-12-v14', 'a v14 é a versão mais nova');
+SELECT pg_temp.ok((SELECT count(*) = 0 FROM rx_termos_avisos_reservar(500, pg_temp.em(0, 10))), 'no dia em que a v14 entrou, nenhum aviso sai (10h)');
+SELECT pg_temp.ok((SELECT count(*) = 0 FROM rx_termos_avisos_reservar(500, pg_temp.em(0, 19))), 'no dia em que a v14 entrou, nenhum aviso sai (19h)');
 CREATE TEMP TABLE t168_rodada AS SELECT * FROM rx_termos_avisos_reservar(500, pg_temp.em(1, 10));
-SELECT pg_temp.ok((SELECT count(*) = 3 AND count(DISTINCT cliente_id) = 3 AND bool_and(versao = '2026-12-v13') FROM t168_rodada)
+SELECT pg_temp.ok((SELECT count(*) = 4 AND count(DISTINCT cliente_id) = 4 AND bool_and(versao = '2026-12-v14') FROM t168_rodada)
     AND NOT EXISTS (SELECT 1 FROM t168_rodada WHERE cliente_id IN ('CLI-T168-I', 'CLI-T168-A')),
-  'no dia seguinte, um aviso por clínica que ainda não aceitou a v13 (sem a interna e sem quem já aceitou)');
+  'no dia seguinte, um aviso por clínica que ainda não aceitou a v14 (sem a interna e sem quem já aceitou)');
 SELECT pg_temp.ok((SELECT bool_and(html LIKE '%A Anthropic como suboperadora%') FROM t168_rodada), 'o e-mail leva o item da Anthropic');
+SELECT pg_temp.ok((SELECT bool_and(html LIKE '%programa de indicação%') FROM t168_rodada WHERE cliente_id = 'CLI-T168-N')
+    AND (SELECT html NOT LIKE '%programa de indicação%' FROM t168_rodada WHERE cliente_id = 'CLI-T168-T'),
+  'quem está na v12 lê também o que a v13 mudou; quem aceitou a v13, só a v14');
 SELECT pg_temp.ok((SELECT count(*) = 0 FROM rx_termos_avisos_reservar(500, pg_temp.em(1, 10) + interval '5 minutes')), 'a rodada seguinte não repete o aviso');
 SELECT rx_termos_aviso_gravar(cliente_id, versao, vale_em::date, 'resend-t168-' || cliente_id, '', pg_temp.em(1, 10)) FROM t168_rodada;
 SELECT pg_temp.ok((SELECT count(*) = 0 FROM rx_termos_avisos_reservar(500, pg_temp.em(1, 11))) AND (SELECT count(*) = 0 FROM rx_termos_avisos_reservar(500, pg_temp.em(3, 10))),
   'enviado, o aviso nunca sai de novo (nem uma hora depois, nem dias depois)');
-SELECT pg_temp.ok((SELECT count(*) = 3 FROM termos_avisos WHERE cliente_id LIKE 'CLI-T168-%' AND versao = '2026-12-v13' AND enviado_em IS NOT NULL),
-  'um aviso só por clínica na leva');
--- A v13 já avisada não aceita mais mudança: o sql/168 aplicado de novo, sem o item (como se fosse a primeira vez), para
--- com erro no bloco da v13. Roda num ponto de volta; o erro é o esperado.
-UPDATE termos_versoes SET mudancas = (SELECT jsonb_agg(m) FROM jsonb_array_elements(mudancas) m WHERE m->>'titulo' <> 'A Anthropic como suboperadora (Anexo II, item 9):')
- WHERE versao = '2026-12-v13';
-SAVEPOINT t168_v13;
-\set ON_ERROR_STOP 0
+SELECT pg_temp.ok((SELECT count(*) = 4 FROM termos_avisos WHERE cliente_id LIKE 'CLI-T168-%' AND versao = '2026-12-v14' AND enviado_em IS NOT NULL),
+  'um aviso só por clínica');
+-- O sql/168 aplicado de novo com a v13 já avisada (como em produção em 10/12/2026): roda sem erro e não muda as versões.
+INSERT INTO termos_avisos (cliente_id, versao, email, versao_antes, enviado_em, vale_em, resend_id)
+VALUES ('CLI-T168-N', '2026-12-v13', 'n@clinica-t168.test', '2026-12-v12', now(), pg_temp.hoje() + 30, 'resend-t168-n13');
+CREATE TEMP TABLE t168_versoes AS SELECT versao, mudancas, mudou_em FROM termos_versoes;
 \set QUIET 1
 \o /dev/null
 \i sql/168_ia_claude.sql
 \o
-\set ON_ERROR_STOP 1
-\if :ERROR
-  ROLLBACK TO SAVEPOINT t168_v13;
-  SELECT pg_temp.ok(NOT EXISTS (SELECT 1 FROM termos_versoes v, jsonb_array_elements(v.mudancas) m WHERE v.versao = '2026-12-v13'
-                                  AND m->>'titulo' = 'A Anthropic como suboperadora (Anexo II, item 9):'),
-    'a v13 já avisada não aceita o item novo: o sql/168 para com erro (a Anthropic vira uma versão nova)');
-\else
-  SELECT pg_temp.ok(false, 'a v13 já avisada aceitou o item novo (a trava do sql/168 não pegou)');
-\endif
+\set QUIET 0
+SELECT pg_temp.ok(NOT EXISTS (SELECT 1 FROM termos_versoes v FULL JOIN t168_versoes a USING (versao)
+                               WHERE v.mudancas IS DISTINCT FROM a.mudancas OR v.mudou_em IS DISTINCT FROM a.mudou_em),
+  'o sql/168 de novo, com a v13 já avisada: sem erro e sem mudar nenhuma versão');
 ROLLBACK;
