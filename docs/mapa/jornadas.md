@@ -110,10 +110,9 @@ sequenceDiagram
   N->>A: cliente e assinatura
   N->>C: comprovante e link de pagamento
   A->>N: 30 pagamento confirmado → Pago
-  N->>C: 21 link do onboarding
-  C->>N: 22 formulário → Em implantação
-  N->>C: link do conectar.html
-  C->>N: 23 QR → WhatsApp conectado → Ativo
+  N->>C: 21 Entrar no painel (desde a DEC-301; antes, o link do onboarding)
+  C->>N: 29 Sobre a clínica, com o responsável técnico → Em implantação
+  C->>N: 23 Conectar o WhatsApp no painel → WhatsApp conectado → Ativo
   N->>C: no ar + link do painel
   N->>A: 30 Implantação completa (se contratada) junto da primeira cobrança
 ```
@@ -168,7 +167,7 @@ flowchart LR
   F -->|aceite| W20[20]
   W20 --> CAD[(cadastro: versao_termos,<br/>data_aceite, ip_aceite,<br/>aceite_dpa, _aceite_termos)]
   W20 --> MAIL[Comprovante com o link<br/>da versão aceita]
-  O[onboarding.html] -->|responsável técnico aprova| W22[22] --> AP[(aprovacao_conteudo,<br/>data_aprovacao)]
+  O[painel: Sobre a clínica,<br/>desde a DEC-301] -->|responsável técnico aprova| W29[29 conta_minimo] --> AP[(aprovacao_conteudo,<br/>data_aprovacao,<br/>aprovacao_registro)]
 ```
 
 | Origem | Destino | O que passa |
@@ -177,7 +176,7 @@ flowchart LR
 | `contratar.html` | 20 | `versao_termos = '2026-12-v11'`, `aceite_dpa = 'SIM'`, `_aceite_termos`; o 20 grava a versão pela regra do contrato novo (`rx_termos_vigente`, DEC-150), a data (horário de Brasília) e o IP do cabeçalho. |
 | Criar a conta (`contratar.html`, DEC-285) | 20 `conta_pedir` e `conta_confirmar` | `versao_termos = '2026-12-v12'` e a versão da Política; a `rx_conta_pedir` grava a versão da página se ela está nas aceitas do contrato novo (`rx_termos_vigente`, `sql/139`) e, senão, a vigente; o `conta_confirmar` cria a conta com o nome e o WhatsApp do pedido daquele código (`sql/139`), grava no `cadastro` o nome, o e-mail, o WhatsApp, a data, o IP e a versão, e na `aceites_documentos` (`cadastro_conta`) os Termos, o Anexo II (`dpa`, a mesma versão) e a Política, com o nome, o e-mail, o WhatsApp, a hora, o IP e o navegador. Sem CPF, CNPJ nem razão social (cláusula 1.3 dos Termos v12, DEC-286). |
 | 20 | Clínica | E-mail-comprovante com o link da versão aceita. |
-| `onboarding.html` | 22 | Aprovação do conteúdo pelo responsável técnico (nome e conselho), com data e hora (cláusula 9.2). |
+| Painel, "Sobre a clínica" (desde a DEC-301; antes, o `onboarding.html` e o 22) | 29 `conta_minimo` | Aprovação do conteúdo pelo responsável técnico (o nome, o registro no conselho e a declaração), com a data, a hora e a versão do conteúdo (cláusula 9.2). A conta nova só vai ao ar com ela (o 23). |
 
 ## 7. Pacientes: cadastro e importação
 

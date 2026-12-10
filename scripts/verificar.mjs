@@ -447,7 +447,9 @@ for (const f of fs.existsSync('n8n') ? fs.readdirSync('n8n').filter(x => x.endsW
   // versões escrita no código; o 20 segue a regra do contrato novo (aceitas_contrato, com a v6 recusada depois da troca) e o
   // 32 a de quem já é cliente (aceitas).
   for (const n of w.nodes) if (/\[\s*['"]\d{4}-\d{2}-v\d+['"]/.test(String(n.parameters?.jsCode || ''))) erro(`${f}: o nó "${n.name}" tem uma lista de versões dos Termos escrita no código; use a rx_termos_vigente (DEC-150)`);
-  if (/^20 - /.test(w.name) && !/aceitas_contrato/.test(String((w.nodes.find(n => n.name === 'Montar linha') || {}).parameters?.jsCode || '')))
+  // O "Montar linha" do 20 saiu com o caminho antigo do contratar (DEC-301): a conta nova grava a versão pela
+  // rx_conta_pedir (sql/138 e sql/139), no banco. A regra vale enquanto o nó existir.
+  if (/^20 - /.test(w.name) && w.nodes.some(n => n.name === 'Montar linha') && !/aceitas_contrato/.test(String((w.nodes.find(n => n.name === 'Montar linha') || {}).parameters?.jsCode || '')))
     erro(`${f}: o "Montar linha" grava a versão dos Termos pela regra do contrato novo (aceitas_contrato, DEC-150)`);
   if (/^32 - /.test(w.name) && !/termos\.aceitas/.test(String((w.nodes.find(n => n.name === 'Montar pedido ao Asaas (painel)') || {}).parameters?.jsCode || '')))
     erro(`${f}: o "Montar pedido ao Asaas (painel)" confere a versão dos Termos pela regra de quem já é cliente (aceitas, DEC-150)`);

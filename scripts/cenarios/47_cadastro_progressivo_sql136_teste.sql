@@ -2,8 +2,9 @@
 -- com instalacao/, sql/historico/ e sql/ aplicados (o banco-modelo dos cenários serve). Tudo roda numa transação
 -- desfeita no fim; os dados são inventados.
 -- Confere: o WhatsApp é conferido antes do e-mail (o e-mail que já é cliente recebe a mesma recusa); a recusa do
--- WhatsApp conta nos limites por e-mail e por IP; a falha do Resend dá a mesma mensagem com ou sem conta; o mínimo só
--- vale para a conta que nasceu pelo caminho novo, e só o texto dos horários apaga a grade de antes.
+-- WhatsApp conta nos limites por e-mail e por IP; a falha do Resend dá a mesma mensagem com ou sem conta; o mínimo pede
+-- o responsável técnico (desde o sql/151, DEC-301, que também abriu o mínimo a quem está no meio do cadastro antigo), e
+-- só o texto dos horários apaga a grade de antes.
 -- Uso: psql -v ON_ERROR_STOP=1 -d <banco de teste> -f scripts/cenarios/47_cadastro_progressivo_sql136_teste.sql
 BEGIN;
 SET client_min_messages = notice;
@@ -56,9 +57,9 @@ INSERT INTO aceites_documentos (cliente_id, documento, versao, contexto, ip, use
 VALUES ('CLI-T136-N', 'termos', '2026-12-v11', 'cadastro_conta', '9.9.9.7', 'teste', now());
 INSERT INTO grade_horarios (cliente_id, dia_semana, hora_inicio, hora_fim) VALUES ('CLI-T136-N', 1, '08:00', '12:00');
 SELECT pg_temp.ok(NOT (rx_conta_minimo(repeat('a1', 32), '{"nome": "Clínica Antiga", "o_que_atende": "Clínica geral", "horario_texto": "Segunda a sexta, das 8h às 18h"}', '9.9.9.8', 'iPad · Safari')->'resposta'->>'ok')::boolean
-  , 'a conta sem a marca do caminho novo não passa pelo mínimo');
+  , 'sem o responsável técnico, o mínimo não passa (sql/151)');
 SELECT pg_temp.ok((SELECT status FROM cadastro WHERE cliente_id = 'CLI-T136-V') = 'Em teste', 'e continua "Em teste"');
-SELECT pg_temp.ok((rx_conta_minimo(repeat('b2', 32), '{"nome": "Clínica Nova", "o_que_atende": "Clínica geral", "horario_texto": "Segunda a sexta, das 8h às 18h"}', '9.9.9.8', 'iPad · Safari')->'resposta'->>'ok')::boolean
+SELECT pg_temp.ok((rx_conta_minimo(repeat('b2', 32), '{"nome": "Clínica Nova", "o_que_atende": "Clínica geral", "horario_texto": "Segunda a sexta, das 8h às 18h", "resp_tecnico_nome": "Dra. Inventada", "resp_tecnico_conselho": "CRO-PR 00000", "declaracao_rt": true}', '9.9.9.8', 'iPad · Safari')->'resposta'->>'ok')::boolean
   , 'a conta do caminho novo passa pelo mínimo');
 SELECT pg_temp.ok((SELECT status FROM cadastro WHERE cliente_id = 'CLI-T136-N') = 'Em implantação', 'e fica "Em implantação"');
 SELECT pg_temp.ok(NOT EXISTS (SELECT 1 FROM grade_horarios WHERE cliente_id = 'CLI-T136-N'), 'só o texto dos horários apaga a grade de antes');

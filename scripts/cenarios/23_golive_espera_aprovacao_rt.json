@@ -1,0 +1,13 @@
+{
+  "_sobre": "Workflow 23 (DEC-301, cláusula 9.2 dos Termos): o ciclo de 5 em 5 minutos só leva ao go-live a conta nova (o criar a conta) que já tem a aprovação do responsável técnico, dada em \"Sobre a clínica\"; a que fez o mínimo antes do sql/151, sem a aprovação, espera no painel. O cadastro antigo segue como antes (aprovou no formulário do onboarding). (antes: psql -c \"INSERT INTO cadastro (cliente_id, email, status, ativo, modalidade, instancia_evolution, token_conexao, aprovacao_conteudo, data_golive) VALUES ('CLI-T23RT-SEM', 'sem@clinica-t23rt.test', 'Em implantação', 'NAO', 'teste', 'cli-t23rt-sem', 'T23RTSEMabcdefghijkmnopqrs', '', ''), ('CLI-T23RT-COM', 'com@clinica-t23rt.test', 'Em implantação', 'NAO', 'teste', 'cli-t23rt-com', 'T23RTCOMabcdefghijkmnopqrs', 'SIM', ''), ('CLI-T23RT-ANT', 'ant@clinica-t23rt.test', 'Em implantação', 'NAO', 'contratado', 'cli-t23rt-ant', 'T23RTANTabcdefghijkmnopqrs', '', ''); INSERT INTO aceites_documentos (cliente_id, documento, versao, contexto, ip, user_agent) VALUES ('CLI-T23RT-SEM', 'termos', '2026-12-v12', 'cadastro_conta', '9.9.6.1', 'teste'), ('CLI-T23RT-COM', 'termos', '2026-12-v12', 'cadastro_conta', '9.9.6.1', 'teste')\")",
+  "inicio": "Ler cadastros (ciclo)",
+  "itens": [{}],
+  "ate": "Ler cadastros (ciclo)",
+  "_espera": [
+    "CLI-T23RT-COM",
+    "CLI-T23RT-ANT"
+  ],
+  "_nao_espera": [
+    "CLI-T23RT-SEM"
+  ]
+}

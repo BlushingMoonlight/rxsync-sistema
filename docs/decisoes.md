@@ -330,6 +330,7 @@ correspondente.
 | [DEC-293](#dec-293) | O chat do site só cai com a fila parada de verdade (entre os `chat.iniciado` pendentes das últimas 2 horas, 2 ou mais há mais de 10 minutos ou 1 há mais de 30, `sql/145`) e a queda avisa em Alertas uma vez por hora, pelo 44, sem dado pessoal | vigente | — |
 | [DEC-294](#dec-294) | O aviso do chat do site fora do ar (DEC-293) com o tipo próprio `chat_fora` em Central › Avisos, pelo 02 | vigente | — |
 | [DEC-296](#dec-296) | Avisos internos e ferramentas da IA sem senha (#94, seção 4): os "Notificar (assunto)" chamam o 02 e as ferramentas da IA do 10 chamam o próprio 10 e o 12 por dentro do n8n, sem webhook e sem senha, e cada um só aceita quem deve chamar; o `/notificar`, o `/acionar-equipe`, o `/avaliacao` e o `/agenda-reservio` saíram; a credencial "Evolution API" só nos nós que chamam a Evolution | vigente | — |
+| [DEC-301](#dec-301) | O CP-5 do cadastro progressivo: quem está no meio do cadastro antigo segue de onde parou, estado por estado (`sql/151`); "Sobre a clínica" pede o responsável técnico (a cláusula 9.2) e o 23 só faz o go-live da conta nova com a aprovação; o `onboarding.html` e o `conectar.html` levam ao painel; o 21 libera o painel; o próximo passo em contexto no Hoje | vigente | — |
 | [DEC-307](#dec-307) | O caso da CLI-904 de 07/12/2026: a assistente das clínicas se apresenta na primeira resposta de cada conversa (o primeiro contato ou 12 horas sem mensagem, calculado no fluxo, com a frase pronta), não responde "Entendi" a um cumprimento, nunca manda a mesma frase duas vezes (conferido no código) e, ao passar para a equipe, diz o assunto; o detalhe novo vai para o mesmo pedido, sem outro aviso nem outro item, e a urgência sempre avisa (`sql/146`) | vigente | — |
 | [DEC-308](#dec-308) | O índice das decisões vigentes (`docs/decisoes-indice.md`, gerado pelo `scripts/decisoes_indice.mjs` e conferido pelo `verificar.mjs`) e o `CLAUDE.md` enxuto, só com a regra que vale sempre, provado com 12 tarefas fixas antes e depois (ADR 0017, itens 8 e 9) | vigente | — |
 | [DEC-309](#dec-309) | A medição do cache de prompt da OpenAI (ADR 0017, item 10), sem mudar o texto que o modelo vê: o 06 soma o `cached_tokens` e o `cache_write_tokens` no registro da pergunta e o 40 grava o consumo no teste, só números (`sql/156`); o 10 e o 13 medem-se pelo painel da OpenAI | vigente | — |
@@ -8338,6 +8339,88 @@ pergunta repetida; a retomada sai do 10**
 - **Mapa:** [`sistema.md`](mapa/sistema.md), [`central.md`](mapa/central.md), [`camadas.md`](mapa/camadas.md),
   [`atendimento.md`](mapa/atendimento.md), [`jornadas.md`](mapa/jornadas.md), [`funcionalidades.md`](mapa/funcionalidades.md); o
   [`inventario.md`](inventario.md).
+
+### DEC-301
+**O CP-5 do cadastro progressivo: o resto em contexto, a aprovação do responsável técnico no painel e o fim do cadastro antigo**
+- **Data:** 07/12/2026.
+- **Contexto:** o CP-5 do [plano](planos/2026-12-05-cadastro-progressivo.md) (seção 4), decidido pelo Jean em
+  07/12/2026: o `onboarding.html`, o `conectar.html` e o link de pagamento do e-mail saem; quem está no meio do cadastro
+  antigo continua de onde parou, sem dar de novo o que já deu (DEC-281); a aprovação do conteúdo pelo responsável
+  técnico entra antes do go-live (a Q-CP2-3; a cláusula 9.2 dos Termos: não há go-live sem o registro); o e-mail do
+  go-live da conta sem plano manda escolher o plano no painel (DEC-284).
+- **Decisão:**
+  - **quem está no meio, estado por estado** (a `rx_painel_primeiro` refeita no `sql/151`; o teste
+    `53_cadastro_progressivo_sql151_teste.sql` prova cada um):
+    - "Lead sem aceite": refaz o criar a conta no contratar novo (nada foi aceito; a retomada é do CP-6);
+    - "Aceite registrado" (o link do Asaas mandado, sem pagar): o link continua valendo; quando paga, o 21 libera o
+      painel no lugar do link do onboarding;
+    - "Pago" e "Em teste" do cadastro antigo: o 21 manda o e-mail "Entrar no painel" (sem formulário), e o painel abre
+      em **"Sobre a clínica"**; "Aguardando dados" (o link do onboarding já mandado) também abre ali;
+    - "Em implantação" (mandou o formulário do onboarding e parou no conectar): o painel abre em **"Conectar o
+      WhatsApp"**, sem o "‹ Sobre a clínica" (o que ele deu no formulário fica como está, sem virar um resumo);
+    - no ar, encerrada ou suspensa: o painel de sempre;
+    - o `sql/151` dá a chave interna do painel a quem está em "Aguardando dados" ou "Em implantação", sem go-live e sem a
+      chave (fora a clínica interna), para a entrada só com o código no e-mail achar a clínica; nada mais muda nessas
+      linhas. O dono do painel nasce na primeira entrada, como na conta nova;
+  - **"Sobre a clínica" pede o responsável técnico** (o `conta_minimo` do 29, `rx_conta_minimo` refeita): o nome, o
+    registro no conselho e a declaração, desmarcada, com o texto do formulário do onboarding ("Declaro, como
+    responsável técnico (ou em nome dele, com a autorização dele), que revisei e aprovo o conteúdo acima para uso pela
+    assistente virtual, conforme a cláusula 9 dos Termos de Uso…"); grava o `aprovacao_conteudo` "SIM", a data e a
+    hora e o registro com a versão do conteúdo (os 8 primeiros caracteres do md5 do que foi dado), como o 22 gravava no fim do onboarding. Ao cadastro antigo sem o
+    número, pede também o WhatsApp da clínica (o contratar antigo pedia o celular pessoal, que não é o número que a
+    assistente atende; o `primeiro_numero` do `termos_estado`);
+  - **a conta nova que fez o mínimo antes do `sql/151`** (sem a aprovação) volta a "Sobre a clínica" com o que já deu,
+    marca a declaração e segue "Em implantação" com a mesma conexão; o 23 só faz o go-live da conta nova com a aprovação
+    (o cadastro antigo aprovou no formulário do onboarding);
+  - **as páginas antigas saem:** o `onboarding.html` e o `conectar.html` viram páginas sem script, com noindex, que só
+    dizem que o cadastro continua no painel e levam a **"Entrar no painel"** (`/painel/#codigo`, que abre direto a
+    entrada só com o código no e-mail); os e-mails antigos chegam ali, nunca a um 404. O 20 recusa o contratar antigo
+    (uma aba aberta de antes) com "A página de contratar mudou. Recarregue a página para criar a conta.", sem gravar nada,
+    e o caminho antigo inteiro sai dele (23 nós, com o "Notificar (cadastro)" e o "Notificar (e-mail do cadastro)"); o
+    item "Reenviar o link de conexão" sai do menu da Central (o painel conecta). O 22 fica: uma aba antiga do
+    formulário ainda aberta salva sem perder nada, e o e-mail dele leva direto a `/painel/#codigo` (sem o `conectar.html`);
+  - **o "Reenviar o onboarding" da Central** manda de novo o e-mail "Entrar no painel" (a mensagem do `sql/152` e a
+    confirmação da tela não falam mais de link novo nem antigo);
+  - **o 21 libera o painel:** o e-mail diz "Entrar no painel", com os 2 passos ("Sobre a clínica", com a aprovação do
+    responsável técnico, e "Conectar o WhatsApp"); o aviso "Notificar (link de onboarding)" muda o texto para "📨 Painel
+    liberado";
+  - **o e-mail do go-live (o 23):** a conta em teste sem plano escolhe o plano em Conta › Plano e pagamento › "Escolher o
+    plano" (o link de pagamento chega por e-mail depois); a entrada no painel é "Entrar só com um código no e-mail", sem
+    "Criar senha". O go-live pelo caminho do link (o "Conectou" → "Preparar (link)") tem a mesma trava do ciclo de 5
+    minutos: a conta nova só vai ao ar com a aprovação do responsável técnico;
+  - **o 25 (o controle do teste grátis):** os e-mails do contrato parado e do lembrete do dia do cadastro dizem "Entrar
+    no painel" (`/painel/#codigo`, com o código no e-mail), sem o formulário nem o link que saíram. A clínica em teste
+    marcada "Pago" antes do go-live volta à etapa pelo `onboarding_status`: "Concluido" vai a "Em implantação";
+    "Minimo" (a conta nova que pagou antes do "Sobre a clínica") vai a "Aguardando dados", que o painel abre em "Sobre a
+    clínica" (o 21 não manda nada a ela, e "Pago" ficaria preso); o cadastro antigo com o link do 21 vai a "Aguardando
+    dados"; sem nada disso, fica "Pago", para o 21 mandar o "Entrar no painel";
+  - **o resto em contexto (o D5):** os "Primeiros passos" do Hoje ganham uma linha "Próximo passo", com o primeiro
+    assunto que falta, na ordem da seção 3 do plano: atendimentos e valores, convênios, quem atende, regras de
+    agendamento, perguntas frequentes, jeito de falar, contatos de urgência e, só para o dono, o sistema que vocês usam.
+    Um toque leva à tela onde o assunto já vive (Assistente ou Conta). O responsável técnico já veio no D3.
+- **Por quê:** ninguém no meio fica sem caminho nem perde o que deu; o formulário longo some sem quebrar link de e-mail;
+  a cláusula 9.2 continua valendo na conta nova (o "formulário de coleta" passa a ser "Sobre a clínica"); um assunto por
+  vez, sem formulário novo.
+- **Descartado:** redirecionar as páginas antigas por script (o GitHub Pages não redireciona, e a página sem script não
+  precisa de CSP com exceção); pedir de novo, a quem mandou o onboarding, o que já está no cadastro; tirar o 22 agora
+  (uma aba aberta perderia o que a clínica digitou); o pedido da assistente em "Precisa de você" quando ela não soube
+  responder (a lacuna do D5): precisa do 10 contar as lacunas por tipo e fica para um PR depois, com o 10.
+- **Questões abertas:** a cláusula 9.2 dos Termos diz "formulário de coleta de informações operacionais"; "Sobre a
+  clínica" cumpre isso, mas a próxima versão dos Termos (a v13, da indicação) pode citar o painel pelo nome. Sugestão:
+  entra na v13, sem e-mail próprio.
+- **Situação:** vigente. Responde à Q-CP2-3. O código: o `sql/151` e o `sql/152` (o "Reenviar o onboarding"), os
+  workflows 20, 21, 22, 23 e 25; no `rxsync`, o
+  `painel/primeiro.js`, o Hoje e a entrada do painel, as duas páginas antigas e o menu da Central. Os testes: o
+  `53_cadastro_progressivo_sql151_teste.sql` e os cenários `20_contratar_antigo_recusado.json`,
+  `22_token_seguro.json`, `23_golive_espera_aprovacao_rt.json`, `23_golive_link_espera_aprovacao_rt.json`,
+  `23_golive_link_com_aprovacao_rt.json`, `25_pago_volta_minimo.json`, `25_pago_volta_concluido.json`,
+  `25_pago_volta_antigo.json`, `25_jornada_conectar_dia0.json` e `29_conta_minimo.json`; no `rxsync`, o `onboarding_csp.mjs` e o
+  `painel_primeiro_acesso.mjs`.
+- **Código antigo:** —
+- **Origem:** o pedido do Jean de 07/12/2026 (o CP-5, o CP-6 e o CP-7).
+- **Mapa:** [`clientes.md`](mapa/clientes.md), [`painel-novo.md`](mapa/painel-novo.md), [`site.md`](mapa/site.md),
+  [`central.md`](mapa/central.md), [`jornadas.md`](mapa/jornadas.md), [`banco.md`](mapa/banco.md), [`funcionalidades.md`](mapa/funcionalidades.md); o desenho em
+  [`docs/front/cadastro-progressivo.md`](front/cadastro-progressivo.md) (seções 1, 2 e 5).
 
 ### DEC-307
 **A assistente das clínicas se apresenta em cada conversa nova, não responde "Entendi" a um cumprimento, nunca manda a
