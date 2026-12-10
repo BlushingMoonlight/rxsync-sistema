@@ -9670,7 +9670,7 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
     suboperador novo com 30 dias. Não é um PR novo: é tocar a chave;
   - **os documentos:** a Anthropic entra no Anexo II dos **Termos v14** (publicados em 10/12/2026, só com essa mudança)
     e na **Política v34**, junto com a mensagem que chega antes do go-live (DEC-319, #423). O aviso de uma versão só
-    começa no dia seguinte ao da última mudança dela (`termos_versoes.mudou_em`): o da v14 sai a partir de 11/12, com o
+    começa no dia seguinte ao da última mudança dela (`termos_versoes.mudou_em`): o da v14 sai a partir do dia seguinte ao da publicação deste SQL (11/12, se entrar em 10/12), com o
     aceite antecipado pela faixa "Termos atualizados", e lista também o que a v13 mudou para quem ainda está na v12. A
     primeira forma deste PR punha a Anthropic na própria v13, ainda não avisada; o #425 entrou às 8h de 10/12, quando o
     25 já tinha começado a avisar a v13, e o `sql/168` parou com erro, como previsto, sem nada no banco e sem publicar
@@ -9695,8 +9695,8 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
   `ia_agente_claude.mjs`, `ia_credencial.mjs` e `ia_comparar.mjs`, a publicação (a credencial sem id fica de fora) e o simulador
   (a volta das ferramentas); os testes: os cenários `08_*`, `09_*`, `10_ia_*`, `13_ia_*` e o
   `08_ia_claude_sql168_teste.sql`. A ordem do Merge: a pilha linear (o #403, o #401, o #402, o #400, o #408, o #406, o
-  #407 e o #404 a #413, com a v13 no `sql/149`), o #425, o #430 (o erro do SQL visível na publicação), o #431 (a
-  Anthropic na v14, o `sql/168` acertado antes de chegar ao banco) e, logo depois da publicação do #431, o par do site
+  #407 e o #404 a #413, com a v13 no `sql/149`), o #425, o #431 (a Anthropic na v14, com o `sql/168` acertado antes
+  de chegar ao banco, e o erro do SQL visível na publicação) e, logo depois da publicação do #431, o par do site
   (a página dos Termos v14 e a Política v34); por último, o #426 (o id da credencial). O 10 e o 13
   saem da versão que já tem o #402 (DEC-296: as ferramentas do 10 chamam o próprio 10 e o 12 por dentro do n8n) e o
   #403, trocados pelo `node scripts/ia_agente_claude.mjs` (as ferramentas viram "Executar workflow" da volta do 08, com
