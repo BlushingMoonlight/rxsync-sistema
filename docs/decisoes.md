@@ -351,7 +351,7 @@ correspondente.
 | [DEC-318](#dec-318) | Reservio (a contagem "diferente" da CLI-904 em 09/12/2026): o horário do Reservio que não casa pelo código procura primeiro a reserva que a RXSync já conhece (o mesmo código do horário, ou o mesmo início e profissional), lida pelo código, antes do filtro por horário, que o Reservio ignora; a contagem diz as horas dos horários sem reserva achada | vigente | — |
 | [DEC-319](#dec-319) | A primeira mensagem não se perde no go-live: a mensagem do WhatsApp que chega antes de a clínica ir ao ar espera até 1 hora e, quando ela vai, a assistente responde à última de cada conversa, uma vez, com as regras de sempre (`sql/166`) | vigente | — |
 | [DEC-320](#dec-320) | Reservio, os riscos menores da cancelada que a equipe excluiu (DEC-313): a hora do cancelamento nunca vazia (a da exclusão, e a reserva marcada de novo pelo paciente entra); a reserva remarcada lá fica guardada com o horário novo; a limpeza pelo 03, todo dia, de todas as clínicas (a guardada pelo código, 400 dias); a tarefa sem a consulta com o nome do paciente (`sql/167`) | vigente | — |
-| [DEC-321](#dec-321) | A IA das clínicas e da Central no Claude (o Sonnet 5.5), com a OpenAI de reserva automática: o 08 pergunta com o cache de verdade e a falta de crédito liga a reserva com aviso; o 09 volta ao Claude de hora em hora; o 10 e o 13 sem o nó de agente; duas chaves na Central (a clínica interna primeiro, depois todas, cada uma quando os Termos v13 valem para ela); a Anthropic nos Termos v13 (um aviso só da leva, no dia seguinte) e na Política v34 (`sql/168`) | vigente (desligada até as chaves) | — |
+| [DEC-321](#dec-321) | A IA das clínicas e da Central no Claude (o Sonnet 5.5), com a OpenAI de reserva automática: o 08 pergunta com o cache de verdade e a falta de crédito liga a reserva com aviso; o 09 volta ao Claude de hora em hora; o 10 e o 13 sem o nó de agente; duas chaves na Central (a clínica interna primeiro, depois todas, cada uma quando os Termos v14 valem para ela); a Anthropic nos Termos v14 (o aviso de 30 dias no dia seguinte; a v13 avisada não muda) e na Política v34 (`sql/168`) | vigente (desligada até as chaves) | — |
 | [DEC-324](#dec-324) | O mini teste: os valores são de exemplo e a assistente diz isso quando fala de um, só fala de valor se perguntarem e termina cada resposta oferecendo o horário do serviço principal (o clínico fica com o profissional); a origem do lead diz "página inicial" em vez de "/" (`sql/171`) | vigente | — |
 | [DEC-099](#dec-099) | Link de pagamento para a consulta marcada pela equipe, só quando ela pede | vigente | — |
 
@@ -9641,7 +9641,7 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
 
 ### DEC-321
 **A IA das clínicas e da Central no Claude, com a OpenAI de reserva**
-- **Data:** 09/12/2026.
+- **Data:** 09/12/2026 (os documentos acertados em 10/12/2026: a Anthropic nos Termos v14).
 - **Contexto:** a decisão do Jean de 09/12/2026: a assistente das clínicas (a Rúbia, workflow 10), o assistente de
   gestão (13) e a IA da Central (06), que respondiam pela OpenAI, passam ao Claude, como a Maria Luísa (o padrão dela:
   falha ou crédito acabado vai à reserva com aviso, e uma conferência de hora em hora volta ao Claude com outro aviso).
@@ -9665,34 +9665,40 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
     da linha "O QUE VALE SÓ PARA ESTA MENSAGEM"), as mesmas ferramentas e os mesmos limites de voltas, uma ferramenta por
     vez, e o "Agente IA" devolve o mesmo que antes aos nós de depois. A IA da Central (06) pede ao 08 nas 4 rodadas;
   - **ligar aos poucos (duas chaves em Mais › Ajustes da Central, desligadas):** a `ia_claude_interna` liga a clínica
-    interna e a IA da Central; depois de um dia sem problema, a `ia_claude_todas` liga todas. Cada clínica só passa ao
-    Claude quando os Termos v13 já valem para ela (o aceite, ou o fim dos 30 dias do aviso): o Anexo II promete avisar
+    interna e a IA da Central; a `ia_claude_todas` liga todas. **A ordem (decisão do Jean de 09/12/2026):** em 10/12/2026,
+    liga a `ia_claude_interna` e testa; dando certo, liga a `ia_claude_todas` no mesmo dia. Cada clínica só passa ao
+    Claude com o ok dela aos Termos v14 registrado (o aceite, ou o fim dos 30 dias do aviso): o Anexo II promete avisar
     suboperador novo com 30 dias. Não é um PR novo: é tocar a chave;
-  - **os documentos:** a Anthropic entra no Anexo II dos **Termos v13** (ainda não avisada a ninguém, por isso a v13 muda,
-    sem versão nova) e na **Política v34**, junto com a mensagem que chega antes do go-live (DEC-319, #423). O aviso de 30
-    dias da leva (os Termos v13 e as Políticas v32 a v34) sai **uma vez**: o aviso de uma versão só começa no dia seguinte
-    ao da última mudança dela (`termos_versoes.mudou_em`); se o aviso da v13 já tiver saído para alguém, o `sql/168` para
-    com erro e a Anthropic vira uma versão nova num PR próprio;
-  - **a credencial:** "API do Claude (RXSync)", só da RXSync, que o Jean cria no n8n; o repositório guarda só o nome e o
-    id. Até o id entrar por PR (`node scripts/ia_credencial.mjs <id>`), a publicação deixa o 06, o 08, o 09, o 10 e o 13
-    como estão no ar.
+  - **os documentos:** a Anthropic entra no Anexo II dos **Termos v14** (publicados em 10/12/2026, só com essa mudança)
+    e na **Política v34**, junto com a mensagem que chega antes do go-live (DEC-319, #423). O aviso de uma versão só
+    começa no dia seguinte ao da última mudança dela (`termos_versoes.mudou_em`): o da v14 sai a partir do dia seguinte ao da publicação deste SQL (11/12, se entrar em 10/12), com o
+    aceite antecipado pela faixa "Termos atualizados", e lista também o que a v13 mudou para quem ainda está na v12. A
+    primeira forma deste PR punha a Anthropic na própria v13, ainda não avisada; o #425 entrou às 8h de 10/12, quando o
+    25 já tinha começado a avisar a v13, e o `sql/168` parou com erro, como previsto, sem nada no banco e sem publicar
+    os workflows. Por isso a Anthropic virou a v14, e a v13 avisada não muda. O aceite pelo WhatsApp (DEC-322) passa a
+    ser o da v14;
+  - **a credencial:** "API do Claude (RXSync)", só da RXSync, do tipo oficial do n8n para a Anthropic (`anthropicApi`,
+    não Header Auth), criada pelo Jean no n8n em 09/12/2026 com a conexão testada; o repositório guarda só o nome e o id.
+    Os nós do Claude no 08 e no 09 usam a credencial pelo tipo (`predefinedCredentialType`, `anthropicApi`) e mantêm
+    o cabeçalho `anthropic-version` (o `verificar.mjs` confere). O id entrou por PR (`node scripts/ia_credencial.mjs <id>`,
+    que também troca o tipo); antes dele, a publicação deixava o 06, o 08, o 09, o 10 e o 13 como estavam no ar.
 - **Por quê:** a mesma IA da Maria nos negócios do Jean, com o cache de verdade (o texto fixo das instruções é a maior
   parte de cada pedido) e sem a conversa parar quando o crédito acaba. A chave por etapa deixa o Jean ver a clínica interna
   antes de todas.
 - **Descartado:** o nó de agente do n8n com o modelo da Anthropic (sem o ponto de cache e sem o consumo do cache); uma
   ponte por webhook entre o agente e o 08 (seria uma senha nova, DEC-296); esperar e tentar o Claude de novo antes da
-  reserva, como a Maria (a pessoa esperaria no WhatsApp); uma versão nova dos Termos só para a Anthropic (seria um
-  segundo aviso de 30 dias na mesma semana); ligar todas as clínicas sem esperar os Termos v13 (o Anexo II pede os 30
-  dias).
+  reserva, como a Maria (a pessoa esperaria no WhatsApp); mudar a v13 depois de avisada (o aviso que a clínica
+  recebeu não falava da Anthropic); ligar todas as clínicas sem esperar os Termos v14 (o Anexo II pede os 30 dias); a
+  credencial genérica de cabeçalho (Header Auth com `x-api-key`), trocada pelo tipo oficial da Anthropic no n8n.
 - **Questões abertas:** nenhuma. A comparação dos modelos nas conversas de ensaio da Rúbia (Sonnet 5.5, Opus 5.5 e a
   OpenAI de hoje) é o `scripts/ia_comparar.mjs`, rodado com chaves de teste antes de ligar a chave das clínicas.
 - **Situação:** vigente, desligada até as chaves. O código: o `sql/168`, os workflows 06, 08, 09, 10 e 13, os scripts
-  `ia_agente_claude.mjs`, `ia_credencial.mjs` e `ia_comparar.mjs`, a publicação (a credencial "a criar") e o simulador
+  `ia_agente_claude.mjs`, `ia_credencial.mjs` e `ia_comparar.mjs`, a publicação (a credencial sem id fica de fora) e o simulador
   (a volta das ferramentas); os testes: os cenários `08_*`, `09_*`, `10_ia_*`, `13_ia_*` e o
   `08_ia_claude_sql168_teste.sql`. A ordem do Merge: a pilha linear (o #403, o #401, o #402, o #400, o #408, o #406, o
-  #407 e o #404 a #413, com a v13 no `sql/149`) e este PR **em seguida, fora das 8h às 20h** (Brasília, quando o 25 não
-  manda aviso), porque o 25 com a v13 e sem a espera do dia seguinte mandaria o aviso da v13 sem a Anthropic (e o
-  `sql/168` pararia com erro); no `rxsync`, a pilha do site e o par da Política v34 juntos, logo depois. O 10 e o 13
+  #407 e o #404 a #413, com a v13 no `sql/149`), o #425, o #431 (a Anthropic na v14, com o `sql/168` acertado antes
+  de chegar ao banco, e o erro do SQL visível na publicação) e, logo depois da publicação do #431, o par do site
+  (a página dos Termos v14 e a Política v34); por último, o #426 (o id da credencial). O 10 e o 13
   saem da versão que já tem o #402 (DEC-296: as ferramentas do 10 chamam o próprio 10 e o 12 por dentro do n8n) e o
   #403, trocados pelo `node scripts/ia_agente_claude.mjs` (as ferramentas viram "Executar workflow" da volta do 08, com
   a clínica e a conversa do 10, nunca da IA); quem mexer depois no 10 ou no 13 a partir do nó de agente roda o script de

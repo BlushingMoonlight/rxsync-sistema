@@ -47,7 +47,7 @@ flowchart LR
 |---|---|---|
 | Merge na `main` | Action "Publicar no banco e no n8n" | Roda quando muda algo em `n8n/` ou `sql/`. Pula só a cópia do robô (autor `rxsync-backup` e mensagem começando por `[backup]`, #96); um commit de pessoa com "[backup]" no texto é publicado. Só lê o repositório (`permissions: contents: read`, #97). |
 | Action de publicação | workflow 00 | Desde o PR 1 de 22/10/2026 (#144, DEC-141): primeiro o pedido `estado` (`scripts/publicacao.mjs`), que devolve o último commit publicado com sucesso e os SQL já aplicados (`rx_publicacao`); a lista de workflows compara com aquele commit (o que ficou para trás numa publicação que falhou entra na seguinte; o "Run workflow" sem "todos" também), e só os SQL que faltam vão ao 00, cada um com o cabeçalho `X-Deploy-Token` e a prova do GitHub. O banco roda só o que ainda não rodou; se um falhar, para tudo e nenhum workflow é publicado. No fim, a etapa 4 grava o commit (pedido `publicado`, em `estado_workflows`, `00_publicacao`). Sem o estado (00 antigo ou fora do ar), faz como antes: o push atual e todos os SQL. Teste: `node scripts/testar_publicacao.mjs`. |
-| workflow 00 | Postgres | `rx_aplicar_sql(token, arquivo, conteúdo)`: confere o token em `config_segredos`, roda o arquivo numa transação e anota em `deploy_sql` (devolve aplicado, já aplicado ou já aplicado com conteúdo diferente). Do `sql/054` em diante, o arquivo começa com `SET LOCAL lock_timeout = '5s'`: se outra transação segurar uma tabela dele, falha em 5 segundos (a publicação fica vermelha; é só rodar de novo) em vez de travar a agenda ou o cadastro (DEC-122). |
+| workflow 00 | Postgres | `rx_aplicar_sql(token, arquivo, conteúdo)`: confere o token em `config_segredos`, roda o arquivo numa transação e anota em `deploy_sql` (devolve aplicado, já aplicado ou já aplicado com conteúdo diferente). Do `sql/054` em diante, o arquivo começa com `SET LOCAL lock_timeout = '5s'`: se outra transação segurar uma tabela dele, falha em 5 segundos (a publicação fica vermelha; é só rodar de novo) em vez de travar a agenda ou o cadastro (DEC-122). Se o arquivo falhar, o "Responder erro" devolve a mensagem do Postgres (com o detalhe, a dica e a linha, quando houver), que aparece no registro da Action; até o #431, o erro do Postgres do n8n (um objeto) chegava como "[object Object]". |
 | Action de publicação | API do n8n | Atualiza os workflows alterados (achados pelo `id`, ou pelo nome) e religa os que estão ativos. Sub-workflow chamado pelo nome (`nome:NN - Área - Nome` no nó "Executar workflow"): o chamado é publicado **e ligado** antes e o nome vira o código real (`n8n_api.mjs`); se o nome não existir ou existir duas vezes no n8n, aquele workflow não é publicado. Se o sub-workflow falhar, quem o chama não é mexido (fica com a versão do ar); no fim, quem chama e ficou desligado no n8n é religado. Se o n8n recusar ligar, a mensagem diz que o workflow ficou DESLIGADO (DEC-080). |
 | Action de publicação | API do n8n | Passo "Arquivar no n8n os workflows que saíram do repositório" (`scripts/despublicar_n8n.mjs`, DEC-224): o workflow cujo arquivo saiu da pasta `n8n/` é desligado e arquivado no n8n, só com o mesmo id e o mesmo nome do arquivo, nunca um 00 nem um que ainda é chamado por outro. Antes, apagar o arquivo não mudava o n8n (o 42 foi apagado à mão). |
 | Merge com uma versão nova dos Termos | `termos_versoes` → workflow 25 | Desde a DEC-290 (`sql/142`), a versão nova dos Termos se publica pelo SQL do PR dela (uma linha na `termos_versoes`, com a data escrita no documento), sem chave na Central: o 00 aplica o SQL no Merge, a versão vale na contratação na hora e o 25 manda o aviso de 30 dias às clínicas com conta a partir da rodada seguinte (das 8h às 20h). |
@@ -158,13 +158,15 @@ flowchart LR
 ```
 
 - **Quem responde** (`rx_ia_escolher`): o Claude Sonnet 5.5 quando a chave vale para a origem (a `ia_claude_interna`: a
-  clínica interna e a IA da Central; a `ia_claude_todas`: todas as clínicas com os Termos v13 valendo, em Mais › Ajustes da Central) e a reserva está
+  clínica interna e a IA da Central; a `ia_claude_todas`: todas as clínicas com os Termos v14 valendo, em Mais › Ajustes da Central) e a reserva está
   desligada; senão, a OpenAI de hoje. Na dúvida (o banco sem resposta), a OpenAI.
 - **O cache:** as instruções vêm em duas partes (o texto fixo e o que vale só para esta mensagem); o 08 põe o ponto de
   cache no fim do texto fixo e na última mensagem. O consumo (entrada, saída, cache lido e cache gravado) fica na
   `ia_uso`, só números, por dia, por 13 meses.
-- **A credencial** "API do Claude (RXSync)" (cabeçalho `x-api-key`) entra pelo nome; enquanto o id no arquivo for "a
-  criar", a publicação deixa o 06, o 08, o 09, o 10 e o 13 como estão no ar (`scripts/ia_credencial.mjs` grava o id).
+- **A credencial** "API do Claude (RXSync)" é do tipo oficial do n8n para a Anthropic (`anthropicApi`); os nós do
+  Claude no 08 e no 09 a usam pelo tipo (`predefinedCredentialType`), com o cabeçalho `anthropic-version` no próprio
+  nó. O id entrou por PR (`scripts/ia_credencial.mjs` grava o id e o tipo); sem ele, a publicação deixaria o 06, o 08, o
+  09, o 10 e o 13 como estavam no ar.
 - Os cenários `08_*` e `09_*` e o `08_ia_claude_sql168_teste.sql` provam: a resposta com o cache, o crédito acabado, a
   reserva ligada, o erro, a recusa, a OpenAI fora e a volta ao Claude.
 
@@ -264,7 +266,7 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-266](../decisoes.md#dec-266) · O chat da Maria: o workflow 45 (sem guardar execuções; Vendas e, na reserva, o e-mail ao Jean sem dado pessoal), o 44 avisa o pedido do chat não entregue em 10 minutos e o 03 apaga a dúvida e o pedido nos prazos (`sql/125`)
 - [DEC-269](../decisoes.md#dec-269) · O 02 reconhece o aviso do teto do chat ("Teto do chat da Maria") como o tipo `chat_teto`
 - [DEC-294](../decisoes.md#dec-294) · O 02 reconhece o aviso do chat do site fora do ar ("O chat do site está fora do ar", o 44, DEC-293) como o tipo `chat_fora`
-- [DEC-321](../decisoes.md#dec-321) · A IA no Claude, com a OpenAI de reserva: o 08 (o cache de verdade e a reserva) e o 09 (a volta de hora em hora); a credencial "a criar" segura a publicação
+- [DEC-321](../decisoes.md#dec-321) · A IA no Claude, com a OpenAI de reserva: o 08 (o cache de verdade e a reserva) e o 09 (a volta de hora em hora); a credencial (anthropicApi) com o id gravado
 - [DEC-290](../decisoes.md#dec-290) · A versão nova dos Termos se publica pelo SQL do PR dela (`termos_versoes`), sem chave na Central; o 25 manda o aviso de 30 dias sozinho
 - [DEC-293](../decisoes.md#dec-293) · O 44 avisa em Alertas, uma vez por hora e sem dado pessoal, quando o chat do site está fora pela fila parada (`rx_chat_queda_aviso`, `sql/145`)
 - [DEC-291](../decisoes.md#dec-291) · O 45 sem a caixa: grava a base legal do pedido do titular (`sql/143`); o `chat.iniciado` entrou na `maria_eventos` no `sql/144`, o último PR, depois de a Maria ler a base legal (o chat ligado do lado da RXSync)
