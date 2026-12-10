@@ -9669,7 +9669,7 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
     suboperador novo com 30 dias. Não é um PR novo: é tocar a chave;
   - **os documentos:** a Anthropic entra no Anexo II dos **Termos v14** (publicados em 10/12/2026, só com essa mudança)
     e na **Política v34**, junto com a mensagem que chega antes do go-live (DEC-319, #423). O aviso de uma versão só
-    começa no dia seguinte ao da última mudança dela (`termos_versoes.mudou_em`): o da v14 sai a partir de 11/12, com o
+    começa no dia seguinte ao da última mudança dela (`termos_versoes.mudou_em`): o da v14 sai a partir do dia seguinte ao da publicação deste SQL (11/12, se entrar em 10/12), com o
     aceite antecipado pela faixa "Termos atualizados", e lista também o que a v13 mudou para quem ainda está na v12. A
     primeira forma deste PR punha a Anthropic na própria v13, ainda não avisada; o #425 entrou às 8h de 10/12, quando o
     25 já tinha começado a avisar a v13, e o `sql/168` parou com erro, como previsto, sem nada no banco e sem publicar
