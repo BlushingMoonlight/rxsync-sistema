@@ -70,7 +70,7 @@
       ],
       "parameters": {
         "respondWith": "json",
-        "responseBody": "={{ JSON.stringify({ ok: false, erro: (() => { const e = $json.error; const o = e && typeof e === 'object' ? e : {}; const m = $json.message || o.message || (typeof e === 'string' ? e : '') || (e ? JSON.stringify(e) : '') || 'erro desconhecido'; const extra = [o.detail, o.hint, o.where].filter(x => x && !String(m).includes(String(x))).join(' | '); return String(m + (extra ? ' (' + extra + ')' : '')).slice(0, 2000); })(), prova: $('Conferir origem').first().json.prova }) }}",
+        "responseBody": "={{ JSON.stringify({ ok: false, erro: (() => { const e = $json.error; const o = e && typeof e === 'object' ? e : {}; const m = $json.message || o.message || (typeof e === 'string' ? e : '') || (e ? JSON.stringify(e) : '') || 'erro desconhecido'; const extra = [o.detail, o.hint, o.where].filter(x => x && !String(m).includes(String(x))).join(' | '); return String(m + (extra ? ' (' + extra + ')' : '')).replace(/\\)=\\([^)]*\\)/g, ')=(…)').replace(/\\s*\\n\\s*/g, ' ').slice(0, 2000); })(), prova: $('Conferir origem').first().json.prova }) }}",
         "options": {
           "responseCode": 500
         }
