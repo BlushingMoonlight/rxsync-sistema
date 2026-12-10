@@ -1,0 +1,18 @@
+{
+  "_sobre": "Workflow 47 (sql/153, DEC-303): 3 falhas na última hora (2 consultas à Maria e 1 envio pelo Resend) mandam um aviso pelo Notificar (retomada), que chama o 02 por dentro do n8n (DEC-296), em Alertas, sem dado pessoal. (antes: psql -c \"INSERT INTO retomada_envios (cliente_id, fase, n, etapa, resultado, fim_em) VALUES ('CLI-T47-F1', 'lead', 1, 'conta', 'consulta_falhou', now()), ('CLI-T47-F2', 'lead', 1, 'conta', 'consulta_falhou', now()), ('CLI-T47-F3', 'lead', 1, 'conta', 'falhou', now())\")",
+  "inicio": "De 15 em 15 minutos",
+  "itens": [
+    {}
+  ],
+  "mostrar_corpo_http": true,
+  "_espera": [
+    "sub-workflow 02 - Sistema - Avisos",
+    "alertas",
+    "falhou 3 vezes na última hora: 2 consultas à Maria e 1 envio pelo Resend"
+  ],
+  "_nao_espera": [
+    "CLI-T47-F1",
+    "api.resend.com",
+    "maria.exemplo.test"
+  ]
+}

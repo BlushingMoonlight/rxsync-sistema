@@ -1,4 +1,4 @@
-# Site (páginas e workflows 40 a 42)
+# Site (páginas e workflows 40 a 47)
 
 [← Mapa](README.md)
 
@@ -23,6 +23,9 @@ flowchart LR
   PN -->|entrar, senha, sair| W29[29]
   PN -->|agenda, pacientes, ajustes| W24[24, 12, 13, 23, 32]
   E5([e-mail do 29: exclusão]) --> EXC[conta-excluir.html] -->|ver, confirmar| W29
+  E6([e-mail do 47: retomada]) --> PAR[parar-de-receber.html] -->|parar| W47[47]
+  E6 -->|link do passo| CON
+  E6 -->|link do passo| PN
 ```
 
 | Página | Origem | Destino | O que passa |
@@ -36,6 +39,7 @@ flowchart LR
 | `teste.html` | clínica (link do e-mail do 23) | Chatwoot → 10 | Abre o chat do Chatwoot com o `website_token` da caixa de teste (`?token=`); a conversa cai no workflow 10 como uma mensagem de paciente. |
 | `painel/` (desde a entrega 3 do novo front, DEC-156) | clínica ("Entrar no painel" nos e-mails do 23, do 24, do 31 e da Central, que levam ao `rxsync.com.br/painel/` desde o `sql/065`, S14) | 29, 24, 13, 12, 23, 32 | O painel. Entrada com e-mail, senha e código no e-mail (29, DEC-097); a sessão vai no cabeçalho `x-rxsync-painel`. No navegador ficam só a sessão (`sessionStorage`, `painel_sessao`) e, com "Lembrar este aparelho", a lembrança (`localStorage`, `painel_lembranca`); o `verificar_site.mjs` confere. Testes: os 27 `scripts/painel_*.mjs` (além do `painel_montar.mjs`, que monta a página) (entre eles `painel_entrada.mjs` e `painel_importar_agenda.mjs`, Agenda › Ajustes da agenda › Integração e planilhas › Importar a agenda de outro sistema, DEC-093), no Chrome e no motor do Safari. Os recursos do Gestão valem pelo `recursos` que o 24 manda (DEC-063). Ver [painel.md](painel.md). |
 | `conta-excluir.html` (DEC-114, no ar desde o PR do site depois do `sql/051`) | dono (link do e-mail "Confirme o cancelamento e a exclusão da conta", que vale 24 horas) | 29 (`/painel-entrada`) | O link vem depois do `#` (não vai ao servidor do site nem a lugar nenhum além do 29). `conta_exclusao_ver` ao abrir (só mostra o que vai acontecer); `conta_exclusao_confirmar` no botão. `noindex`, sem Google Analytics nem chat. |
+| `parar-de-receber.html` (DEC-303) | quem recebeu o e-mail da retomada do cadastro (o link "Não quero receber" no rodapé) | 47 (`/retomada/parar`) | O "não quero receber": abrir não chama nada (um leitor de e-mail que abre o link sozinho não tira ninguém); o botão "Parar de receber" manda o link do e-mail (64 letras, depois do `#`, que sai do endereço). Noindex, fora do `robots.txt` e do sitemap, sem Google Analytics, sem chat, nada guardado no navegador. A resposta é sempre a mesma. |
 | `guias/` (DEC-172; instalada em 28/10/2026, sem texto) | visitante (Google, link) | `contratar.html` | Os guias do site: uma página por guia (`guias/<endereço>/`) e, com pelo menos um guia publicado, a página Guias (`guias/`). Nada chama o n8n; sem Google Analytics, sem chat e sem JavaScript. A chamada e o cartão "Teste na sua clínica" levam ao contratar (com `data-origem="guia-<endereço>"`, só para o Google Analytics; a origem no endereço saiu com a DEC-224). Com os PRs do lote 1 (28/10/2026), 6 guias publicados; com os do lote 2 (05/12/2026), mais 6, escritos em rascunho, um PR por guia, e publicados juntos pelo último PR do lote (lista e situação em `docs/front/guias.md`); o guia de exemplo saiu com o primeiro. Ver "Guias" abaixo. |
 | `404.html` (DEC-156, entrega 4) | quem abre um endereço que não existe | — | A página "não encontrada" do GitHub Pages, no visual do Âncora, com "Ir para a página inicial" e "Entrar no painel da clínica". Nada roda. |
 | `precos/` (DEC-281) | visitante (busca "rxsync preço") | `contratar.html`; `/#contato` (Enterprise) | A página de preços (`rxsync` #191): abertura com o preço a partir de, os planos (Essencial e Gestão Inteligente, mensal e anual; Enterprise "Sob consulta"), a tabela "Compare os planos" da página inicial, a implantação completa e as condições, as perguntas de preço e contrato e a chamada final; uma chamada só ("Começar 7 dias grátis", com a origem `precos_pagina_topo`, `precos_pagina_final` ou `precos_pagina_menu` no Google Analytics, só depois do "Aceitar"). Os preços só do `scripts/precos_oficiais.json` (o espelho da tabela `precos`); as perguntas do `faq.json` pela lista `pagina_precos` do `faq_abas.json`; o topo e o rodapé do `guias/_fonte/molde.html`, montados pelo `guias_montar.mjs`. O "Preços" do menu do molde e o "Planos e preços" do rodapé (do molde e da página inicial) levam a ela; o menu da página inicial segue em `#planos`. No `sitemap.xml`; o teste é o `scripts/precos_pagina.mjs`. **Pontos de atenção:** mudou um preço, mudam também o `precos/index.html` e as ofertas do JSON-LD dela (o `verificar_site.mjs` acusa); uma resposta nova sobre preço só aparece na página se o id entrar em `pagina_precos`. |
@@ -67,6 +71,7 @@ Jean ter o código, e as fontes (Figtree e Inter) servidas do próprio site, sem
 | 44 | Site - Avisar a Maria | todo minuto | `maria_saida`, `config_segredos` (`rx_maria_saida_lote`); `chat_pedidos` (`rx_chat_atrasados`, `sql/125`); `central_config`, `config_segredos`, `maria_saida` (`rx_chat_queda_aviso`, `sql/145`) | `maria_saida` (`rx_maria_saida_resultado`, que também apaga a dúvida do pedido do chat entregue); `estado_workflows` (`44_chat_queda`, a hora do último aviso da queda) | 02 (a falha, sem dado pessoal; o pedido do chat não entregue em 10 minutos, em Vendas, com a dúvida e sem o contato; o chat fora do ar pela fila parada, em Alertas, uma vez por hora, sem dado pessoal, DEC-293) | a API da Maria (`/webhook/api/v1/eventos`), desligada até o Jean ligar (DEC-260) |
 | 45 | Site - Chat da Maria | webhook `POST /chat-maria` (a janela do chat em `assets/chat-maria.js`) | `central_config`, `config_segredos`, `maria_saida` (`rx_chat_estado`); `central_acesso` (o e-mail do Jean) | `chat_pedidos` e, com a Maria atendendo, `maria_saida` (`rx_chat_pedido_gravar`, `sql/125`) | 02 (Vendas: com a Maria, sem a dúvida; na reserva, com a dúvida, Q-CM-7) | Resend (na reserva, um e-mail ao Jean sem dado pessoal, dentro do teto do dia, DEC-267) |
 | 46 | Site - Pessoa que saiu da Maria | webhook `POST /maria/saida` (a Maria, com o cabeçalho `x-ml-chave`) | `config_segredos` (o SHA-256 da chave), `cadastro`, `mini_teste`, `pedidos_demonstracao`, `chat_pedidos` (o telefone de quem tem o código) | `maria_saiu_recebidos`, `maria_bloqueados`, `maria_saida` (o que ia à pessoa desiste) (`rx_maria_pessoa_saiu`, `sql/134`) | — | — (nasce desligado: 503 até o Jean gerar a chave, DEC-278) |
+| 47 | Site - Retomada do cadastro | de 15 em 15 minutos; webhook `POST /retomada/parar` (a `parar-de-receber.html` e o `List-Unsubscribe`) | `cadastro`, `conta_codigos`, `estado_workflows` (o 25 e a retomada), `retomada_parar`, `maria_bloqueados`, a API da Maria (`/webhook/api/v1/leads`) | o Resend (o e-mail), `retomada_envios`, `retomada_links`, `retomada_parar`, `maria_saida` (o conectar) (`sql/153`) | o 02 ("Notificar (retomada)") | — (nasce desligado: as chaves `retomada_*` da `central_config`, DEC-303) |
 O 42 (Site - Datalog da demo) existia só pela demonstração do antigo cliente Enterprise e saiu com ela (DEC-221, #267).
 
 ## 40: mini teste da assistente
@@ -250,6 +255,60 @@ flowchart LR
   credencial do n8n da Maria (Header Auth, cabeçalho `x-ml-chave`); o banco guarda só o SHA-256. Rodar de novo troca a
   chave. Desligar: apagar a linha `maria_saida_chave_sha256` da `config_segredos`.
 - O 46 não guarda execuções. O telefone e o HMAC não são guardados; só o código do telefone (HMAC-SHA256 com o segredo `maria_bloqueio_segredo`, gerado no banco), na `maria_bloqueados`. O que ia à Maria sobre a pessoa sai da fila no estado `saiu`.
+
+## 47: a retomada do cadastro (sql/153, DEC-303)
+
+O CP-6 do cadastro progressivo: o e-mail a quem parou no meio do cadastro, com o link que volta ao ponto onde parou.
+Primeiro o cadastro antigo (DEC-281).
+
+```mermaid
+flowchart LR
+  T[de 15 em 15 minutos] --> L{rx_retomada_lote}
+  L -->|retomada_email vazia, sem a URL ou a chave da Maria ou consulta desligada| N[nada]
+  L -->|consultar| M[API da Maria: o código do cadastro]
+  M -->|achou: false e WhatsApp válido| M2[API da Maria: o telefone]
+  M --> D{rx_retomada_decidir}
+  M2 --> D
+  D -->|parou, outra etapa, contato recente ou falhou| G[(retomada_envios: não manda)]
+  D -->|mandar| E[Resend]
+  E --> R[(rx_retomada_gravar)]
+  T --> A{rx_retomada_alerta}
+  A -->|3 falhas em 1 hora| NT[Notificar retomada: o 02]
+  P[parar-de-receber.html e List-Unsubscribe] -->|POST /retomada/parar| W[rx_retomada_parar] --> S[(retomada_parar: o SHA-256 do e-mail)]
+```
+
+| Passo em que parou | Assunto | O link |
+|---|---|---|
+| o criar a conta (Lead sem aceite, com o código pedido) | "Sua conta na RXSync ficou pela metade" | `contratar.html` |
+| "Sobre a clínica" | "Falta contar sobre a clínica" | o painel (`/painel/#codigo`), que abre no passo (DEC-301) |
+| "Conectar o WhatsApp" | "Falta conectar o WhatsApp da clínica" | o painel, que abre no passo |
+
+- **Quando:** a 1ª vez 1 hora depois do começo (o último código pedido, antes da conta; o aceite, depois). A quem não
+  tem WhatsApp válido, também a 2ª (às 9h do dia útil seguinte) e a 3ª (às 9h do 4º dia corrido ou, se ele não for dia
+  útil, do dia útil seguinte). A 2ª e a 3ª só saem em dia útil, das 9h às 21h (`rx_retomada_janela`), com 12 horas
+  depois da anterior. O cadastro antigo conta do dia em que a retomada ligou (`estado_workflows` `47_retomada`/`ligada`),
+  vem primeiro e fica de fora depois de 30 dias.
+- **O teto é do cadastro:** somando antes e depois da conta, um e-mail a quem tem WhatsApp válido e até 3 a quem não
+  tem, todos em até 5 dias do primeiro (o que a Política v33 promete).
+- **Nada em dobro:** o lembrete do conectar do 25 já mandado conta como a 1ª vez (`jornada_25`), e o envio da retomada
+  marca o do 25. Fora: a clínica interna, o que está no ar, quem disse que não quer e quem a Maria bloqueou (o "pare"
+  dito a ela, pelo 46, que grava também o resumo do e-mail no "parar" da retomada, o gatilho `rx_retomada_maria_saiu`:
+  um cadastro novo com o mesmo e-mail e outro telefone não recebe nada).
+- **A consulta à Maria, uma lista de permissão:** cada e-mail pergunta antes, pelo código do cadastro; se ela não acha e
+  há WhatsApp válido, o 47 pergunta de novo pelo telefone. O e-mail nunca vai à consulta. Só manda se ela não achou, ou
+  se achou, a pessoa não parou, a etapa é `a_contatar`, `contatado` ou `sem_resposta` e o último contato tem mais de 72
+  horas. Outra etapa, etapa desconhecida e consulta que falha não mandam; `parou` grava o "parar" do e-mail. **Sem a
+  consulta (sem a URL ou a chave da Maria, ou com a `retomada_consulta_maria` desligada), nada sai.**
+- **A conta sem WhatsApp:** com a chave `retomada_maria_conectar`, o `onboarding.parado` (a etapa `conectar_whatsapp`,
+  com o nome, o WhatsApp e o e-mail do responsável, o contrato do `sql/135`) vai à fila da Maria, uma vez por conta,
+  entre 1 hora e 5 dias depois do aceite; o 44 entrega.
+- **A limpeza:** os dados do "Lead sem aceite" que a retomada alcançou saem 30 dias depois do último contato, pelo
+  e-mail ou pelo WhatsApp (a `maria_saida` e o `maria_contato_em` da consulta).
+- **Ligar:** três chaves da `central_config`, só por SQL, por PR: `retomada_email` (o e-mail), `retomada_consulta_maria`
+  (a consulta; sem ela, nada sai) e `retomada_maria_conectar`.
+- **O aviso interno:** o "Notificar (retomada)", pelo 02, em Alertas, quando a consulta ou o Resend falham 3 vezes numa
+  hora (`rx_retomada_alerta`), no máximo um a cada 3 horas, sem dado pessoal. O 47 não guarda execuções; o e-mail que
+  falha fica como `falhou` e a cadência segue.
 
 ## Visual e identidade (DEC-156, entrega 4 do novo front)
 
@@ -478,6 +537,7 @@ site (a lista das páginas e o que cada uma pode chamar, com o motivo).
 | `contratar.html` | o n8n e o Google Analytics (com aceite); desde a DEC-285, sem a BrasilAPI e sem os Termos num quadro (o CEP e o CNPJ passaram ao painel) | criar a conta (o código no e-mail), medição |
 | `onboarding.html` e `conectar.html` | nada (sem script; `connect-src 'none'`, desde a DEC-301) | levar ao painel |
 | `conta-excluir.html` | o n8n | a confirmação da exclusão |
+| `parar-de-receber.html` | o n8n | o "não quero receber" da retomada |
 | `index.html` | o n8n, o Google Analytics, o chat (`rxsync-chatwoot-7680ea-187-127-49-110.sslip.io`: script, janela, `wss`, imagens); estilos livres | o teste ao vivo, o formulário, a medição e o chat; o widget do Chatwoot põe os próprios estilos |
 | `teste.html` | o chat (`rxsync-chatwoot-7680ea-187-127-49-110.sslip.io`); estilos livres | o mesmo do chat (o "Fale com o suporte" segue em `/?suporte=1`, o chat da equipe, até o passo 16, seção 2.6 do desenho) |
 | (no `contratar`, `onboarding`, `conectar`, `assistente-whatsapp-clinica/` e `painel-da-clinica/`) | sem o Chatwoot; o chat da Maria pelo n8n que já está no `connect-src` | a janela do chat na própria página (DEC-266); sem atalho para o chat da equipe (DEC-291) |
@@ -631,4 +691,5 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-291](../decisoes.md#dec-291) · O chat do site ligado do lado da RXSync (`sql/144`, o último da ordem do Merge, depois de a Maria ler a base legal: o `chat.iniciado` na `maria_eventos`); sem a caixa (`sql/143`) (a base legal do pedido do titular, `base_legal` no pedido e no `consentimento` do evento); sem o nome da Maria e sem "assistente virtual" na janela ("RXSync" e "Atendimento automatizado"); sem o atalho para o chat da equipe; fora do ar, o formulário de contato (numa aba nova nas páginas com `data-chat-fora`); o estado espera 5 segundos e é perguntado de novo a cada abertura até o "sim", sem campo para escrever enquanto espera; na Central, "Pediu resposta"; Política v31 (o "pedido no chat do site" e o "chat da equipe" com nomes distintos)
 - [DEC-267](../decisoes.md#dec-267) · O e-mail do lead ao Jean com o link do lead na Central e o teto de 30 por dia, com um resumo
 - [DEC-279](../decisoes.md#dec-279) · Os avisos das clínicas clientes à Maria pela `maria_saida` (`sql/135`, o PR 17): 8 tipos, desligados; o 44 roda a `rx_maria_parados` uma vez por dia
+- [DEC-303](../decisoes.md#dec-303) · O workflow 47 e a `parar-de-receber.html`: a retomada do cadastro por e-mail (`sql/153`), com o "não quero receber" e a consulta à Maria; nasce desligado (o CP-6)
 - [DEC-309](../decisoes.md#dec-309) · O mini teste (40) grava o consumo do cache de prompt da OpenAI no teste, só números, sem mudar o pedido à OpenAI (`sql/156`)

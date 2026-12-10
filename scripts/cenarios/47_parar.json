@@ -1,0 +1,22 @@
+{
+  "_sobre": "Workflow 47 (sql/153, DEC-303): a página parar-de-receber.html manda o token do link; o e-mail entra na lista de quem não quer receber, para sempre, e a resposta é a mesma de sempre. (antes: psql -c \"INSERT INTO retomada_links (token_hash, cliente_id, email_hash) VALUES (rx_central_sha(repeat('c', 64)), 'CLI-T47-L1', rx_central_sha('l1@clinica-t47.test'))\")",
+  "inicio": "Webhook (parar de receber)",
+  "itens": [
+    {
+      "body": {
+        "t": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026"
+      }
+    }
+  ],
+  "_espera": [
+    "você não vai mais receber estes lembretes",
+    "Banco depois: [{\"cliente_id\":\"CLI-T47-L1\",\"origem\":\"email\"}]"
+  ],
+  "_nao_espera": [
+    "/webhook/notificar"
+  ],
+  "_depois_sql": "SELECT cliente_id, origem FROM retomada_parar"
+}

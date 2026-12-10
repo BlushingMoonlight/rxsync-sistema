@@ -335,6 +335,7 @@ correspondente.
 | [DEC-299](#dec-299) | O programa de indicação, parte 3: o código no criar a conta e a conferência no pagar (o 20 e o 24 pelo banco), Conta › Indicar uma clínica e o mês grátis em Plano e pagamento, a linha do contratar, os Termos v13 (o Anexo V, a desistência em 7 dias por liberalidade e o "Sobre a clínica" na 9.2, DEC-302) e a Política v32 (`sql/149`); desligado | vigente | — |
 | [DEC-301](#dec-301) | O CP-5 do cadastro progressivo: quem está no meio do cadastro antigo segue de onde parou, estado por estado (`sql/151`); "Sobre a clínica" pede o responsável técnico (a cláusula 9.2) e o 23 só faz o go-live da conta nova com a aprovação; o `onboarding.html` e o `conectar.html` levam ao painel; o 21 libera o painel; o próximo passo em contexto no Hoje | vigente | — |
 | [DEC-302](#dec-302) | O resumo do contrato antes de pagar (J-77, Q-RD-6) e os 7 dias para desistir com devolução, por escolha da RXSync (J-78, Q-RD-7): em Conta › Plano e pagamento › "Escolher o plano", 4 pontos com os números do servidor e o link para os Termos; o FAQ e as páginas de preço dizem os 7 dias sem citar o CDC | vigente | — |
+| [DEC-303](#dec-303) | O CP-6 do cadastro progressivo: a retomada por e-mail (workflow 47, `sql/153`), primeiro o cadastro antigo, um e-mail só a quem tem WhatsApp e a cadência a quem não tem; o "não quero receber" (`parar-de-receber.html` e o `List-Unsubscribe`) para sempre; a consulta à Maria antes de mandar; o gatilho da conta sem WhatsApp à Maria; a limpeza do cadastro parado 30 dias depois do último e-mail; a Política v33. Tudo nasce desligado | vigente (desligada até as chaves) | — |
 | [DEC-307](#dec-307) | O caso da CLI-904 de 07/12/2026: a assistente das clínicas se apresenta na primeira resposta de cada conversa (o primeiro contato ou 12 horas sem mensagem, calculado no fluxo, com a frase pronta), não responde "Entendi" a um cumprimento, nunca manda a mesma frase duas vezes (conferido no código) e, ao passar para a equipe, diz o assunto; o detalhe novo vai para o mesmo pedido, sem outro aviso nem outro item, e a urgência sempre avisa (`sql/146`) | vigente | — |
 | [DEC-308](#dec-308) | O índice das decisões vigentes (`docs/decisoes-indice.md`, gerado pelo `scripts/decisoes_indice.mjs` e conferido pelo `verificar.mjs`) e o `CLAUDE.md` enxuto, só com a regra que vale sempre, provado com 12 tarefas fixas antes e depois (ADR 0017, itens 8 e 9) | vigente | — |
 | [DEC-309](#dec-309) | A medição do cache de prompt da OpenAI (ADR 0017, item 10), sem mudar o texto que o modelo vê: o 06 soma o `cached_tokens` e o `cache_write_tokens` no registro da pergunta e o 40 grava o consumo no teste, só números (`sql/156`); o 10 e o 13 medem-se pelo painel da OpenAI | vigente | — |
@@ -8851,6 +8852,83 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
 - **Mapa:** [`central.md`](mapa/central.md), [`site.md`](mapa/site.md), [`banco.md`](mapa/banco.md),
 
   [`funcionalidades.md`](mapa/funcionalidades.md).
+
+### DEC-303
+**A retomada do cadastro por e-mail (o CP-6 do cadastro progressivo)**
+- **Data:** 07/12/2026.
+- **Contexto:** a seção 5 do plano do cadastro progressivo (DEC-263 e DEC-265): o e-mail a todos os que pararam, um só
+  junto do 1º contato da Maria e a cadência inteira a quem não tem WhatsApp válido; o "parar" na hora e para sempre; a
+  conta sem WhatsApp conectado com a oferta de ajuda da Maria; o cadastro parado antes da conta apagado 30 dias depois
+  do último contato; primeiro as clínicas do meio do cadastro antigo (DEC-281). O CP-5 (DEC-301) deixou o painel abrir
+  no ponto em que cada uma parou.
+- **Decisão:**
+  - **o workflow 47** ("Site - Retomada do cadastro"), de 15 em 15 minutos, pede ao banco as vezes a mandar
+    (`rx_retomada_lote`, até 30 por rodada), já reservadas e com o e-mail pronto, e grava o envio (`rx_retomada_gravar`,
+    só com o id do Resend). Os três passos: o criar a conta (o link do `contratar.html`), "Sobre a clínica" e "Conectar
+    o WhatsApp" (o link do painel, que abre no passo, DEC-301). O começo é o último código pedido (antes da conta) ou o
+    aceite (depois); o cadastro antigo conta do dia em que a retomada ligou, vem primeiro e fica de fora depois de 30
+    dias. A 1ª vez 1 hora depois do começo; a quem não tem WhatsApp válido, também a 2ª (às 9h do dia útil seguinte) e a
+    3ª (às 9h do 4º dia corrido ou, se ele não for dia útil, do dia útil seguinte). A 2ª e a 3ª só saem em dia útil, das
+    9h às 21h (fora disso, esperam as 9h do dia útil seguinte), com 12 horas depois da anterior. **O teto é do
+    cadastro**, somando antes e depois da conta (o e-mail mandado, o reservado e o lembrete do 25): um e-mail a quem tem
+    WhatsApp válido e até 3 a quem não tem, todos em até 5 dias do primeiro, como a Política v33 promete (mudou o código,
+    não o texto). O lembrete do conectar do 25 já mandado conta como a 1ª vez, e o envio da retomada marca o do 25 (nada
+    em dobro). Fora: a clínica interna, o que já está no ar, quem disse que não quer e quem a Maria bloqueou (o 46, a
+    pessoa que saiu dela: o "pare" dito à Maria chega por ali);
+  - **o "não quero receber"** em todo e-mail: o link do rodapé leva à página `parar-de-receber.html` (do `rxsync`), que
+    só manda no botão (um leitor de e-mail que abre o link sozinho não tira ninguém), e o cabeçalho `List-Unsubscribe`
+    com o `List-Unsubscribe-Post` (um toque no Gmail). Os dois chamam o `POST /webhook/retomada/parar` do 47
+    (`rx_retomada_parar`), que responde sempre a mesma coisa. Fica só o SHA-256 do e-mail, para sempre
+    (`retomada_parar`); os links valem 60 dias;
+  - **a consulta à Maria, uma lista de permissão** (a API dela, `POST /webhook/api/v1/leads`, com a mesma chave dos
+    eventos): cada e-mail pergunta antes, pelo código do cadastro (`ref_externa`); se ela não acha por ele e há WhatsApp
+    válido, o 47 pergunta de novo pelo `telefone`. O e-mail nunca vai à consulta. A `rx_retomada_decidir` só manda se a
+    Maria não achou a pessoa, ou se achou, a pessoa não parou, a etapa é `a_contatar`, `contatado` ou `sem_resposta` e o
+    último contato tem mais de 72 horas (na `a_contatar`, também sem contato nenhum). Qualquer outra etapa
+    (`interessado`, `lead`, `agora_nao`, `sem_interesse`, as de conversa e a que a função não conhece) não manda; a
+    consulta que falha (sem resposta, fora de 2xx ou com a hora ilegível) não manda; quem parou com ela não recebe mais,
+    para sempre (o "parar" do e-mail é gravado). **Sem a consulta, nada sai:** sem a URL ou a chave da Maria na
+    `config_segredos`, ou com a `retomada_consulta_maria` desligada, a decisão é não mandar, nunca mandar;
+  - **o "pare" dito à Maria:** vale para o e-mail de dois jeitos, sem mudar o contrato com ela: o aviso da pessoa que
+    saiu (o 46, `maria_bloqueados`) grava na hora o resumo do e-mail do cadastro dela no "parar" da retomada (o gatilho
+    `rx_retomada_maria_saiu`, pelo código e pelo telefone), para sempre, e um cadastro novo com o mesmo e-mail e outro
+    telefone não recebe nada; e a consulta que devolve `parou: true` grava o "parar" do e-mail para sempre. O que a Maria não contou ainda (o "pare" entre o aviso dela e a
+    consulta seguinte) é pego pela própria consulta, antes de cada e-mail;
+  - **a conta sem WhatsApp conectado:** a chave `retomada_maria_conectar` põe na fila da Maria o `onboarding.parado`,
+    com a etapa `conectar_whatsapp` e os dias parados, uma vez por conta (a conta nova "Em implantação", entre 1 hora e
+    5 dias depois do aceite). Sem campo novo na API da Maria (o contrato do `sql/135`): o evento leva, como todo
+    `onboarding.parado`, o nome, o WhatsApp e o e-mail do responsável (`pessoa.email`) e o nome da clínica, e a
+    Política v33 diz isso; o texto da oferta de ajuda é dela;
+  - **a limpeza** (uma vez por dia, na `rx_retomada_lote`): os dados pessoais do "Lead sem aceite" que a retomada
+    alcançou saem 30 dias depois do último contato que a RXSync conhece, pelo e-mail (o último da retomada que saiu) ou
+    pelo WhatsApp (o último aviso à Maria, na `maria_saida`, e o último contato que a consulta dela contou,
+    `maria_contato_em`), como a seção 8 da Política diz (o status vira "Dados apagados"); o registro dos envios, em 12
+    meses;
+  - **o aviso interno:** o "Notificar (retomada)" do 47, pelo 02, em Alertas, quando a consulta à Maria ou o Resend
+    falham 3 vezes numa hora (`rx_retomada_alerta`), no máximo um aviso a cada 3 horas, sem dado pessoal;
+  - **a Política v33** (`sql/154`: a `rx_politica_vigente` com a v33, aceitando a v32; a v31 sai das aceitas) diz o e-mail da retomada com as duas bases (a preliminar do contrato e o legítimo interesse, a
+    Q-CP-6), o "não quero receber" guardado para sempre, a consulta à Maria (pelo código e, se preciso, pelo WhatsApp;
+    nunca pelo e-mail; sem ela, nenhum e-mail), o "pare" e o que vai no aviso à Maria; o teste de balanceamento está em
+    [`lgpd/retomada-balanceamento.md`](lgpd/retomada-balanceamento.md);
+  - **tudo nasce desligado:** as chaves `retomada_email`, `retomada_consulta_maria` e `retomada_maria_conectar` da
+    `central_config` (só por SQL), vazias. Liga por um PR de SQL, depois do ok do Jean ao teste de balanceamento e, para
+    a consulta, depois de a Maria confirmar o direito "consulta" na chave da RXSync e a regra acima.
+- **Por quê:** o e-mail devolve à pessoa o link do ponto em que parou, sem somar contatos à cadência da Maria; a
+  consulta evita o e-mail a quem já está falando com ela ou disse "pare"; na dúvida, não manda; o "não quero receber"
+  só no botão e o resumo do e-mail não guardam nada além do necessário.
+- **Descartado:** a lista de bloqueio (só as etapas de conversa não mandavam; uma etapa nova da Maria mandaria e-mail a
+  quem conversa com ela); mandar sem a consulta, com a fila da Maria desligada; o teto por fase (um e-mail antes e
+  outro depois da conta passaria do que a Política promete); um campo
+  novo na API da Maria para o conectar (o `onboarding.parado` com a etapa basta); o "não quero receber" ao abrir a
+  página (os leitores de e-mail abrem links sozinhos); mandar quando a consulta à Maria falha.
+- **Situação:** vigente, desligada até as chaves. O código: o workflow 47, o `sql/153`; no `rxsync`, a
+  `parar-de-receber.html` e a Política v33. Os testes: o `47_retomada_teste.sql` e os cenários `47_*.json`; no `rxsync`,
+  o `parar_de_receber.mjs`.
+- **Código antigo:** —
+- **Origem:** o plano do cadastro progressivo (CP-6); a regra do Jean de nunca mandar e-mail a quem conversa com a Maria,
+  e os bloqueios da revisão independente de 07/12/2026 (a lista de permissão, a segunda consulta pelo WhatsApp e nada
+  sem a consulta).
+- **Mapa:** [`site.md`](mapa/site.md), [`banco.md`](mapa/banco.md), [`funcionalidades.md`](mapa/funcionalidades.md).
 
 ### DEC-310
 **"Conectar o WhatsApp" pergunta qual número vai atender, antes do código**
