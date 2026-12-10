@@ -7,7 +7,8 @@ SET LOCAL statement_timeout = '60s';
 -- O que é:
 --   1) rx_agenda_importar: cópia da do sql/174, com o trecho marcado "sql/175": a linha sem telefone entra de qualquer
 --      sistema (a planilha CSV também, não só o .ics), sem paciente ligado e com o lembrete desligado. O telefone que veio
---      e não serve (sem DDD) continua recusado;
+--      e não serve (sem DDD) continua recusado. A linha sem telefone já existe quando há consulta no mesmo horário com o
+--      mesmo nome, tenha ela telefone ou não (reimportar depois de a equipe pôr o telefone não duplica);
 --   2) o gatilho agendamentos_telefone_completo: quando a consulta importada sem telefone ganha um telefone com DDD (pelo
 --      painel, pela assistente de gestão ou pela API), o lembrete passa a valer nela, se a importação dela foi feita com
 --      "Mandar lembrete" (importacoes_agenda.lembretes). A escolha já fica na importação e a consulta aponta para ela
@@ -124,7 +125,7 @@ BEGIN
     IF EXISTS (SELECT 1 FROM agendamentos a WHERE a.cliente_id = p_cliente_id AND a.inicio = v_ini
                  AND COALESCE(a.servico, '') <> 'BLOQUEIO' AND rx_tel_chave(a.telefone_paciente) = v_chave)
        OR (v_chave IS NULL AND EXISTS (SELECT 1 FROM agendamentos a WHERE a.cliente_id = p_cliente_id AND a.inicio = v_ini
-                 AND COALESCE(a.servico, '') <> 'BLOQUEIO' AND regexp_replace(COALESCE(a.telefone_paciente, ''), '\D', '', 'g') = ''
+                 AND COALESCE(a.servico, '') <> 'BLOQUEIO'   -- sql/175: sem olhar o telefone da que existe (ela pode ter ganhado um)
                  AND lower(btrim(a.nome_paciente)) = lower(v_nome)))
        OR (v_cod IS NOT NULL AND EXISTS (SELECT 1 FROM agendamentos a WHERE a.cliente_id = p_cliente_id
                  AND a.externo_plataforma = v_plat AND a.externo_id = v_cod)) THEN

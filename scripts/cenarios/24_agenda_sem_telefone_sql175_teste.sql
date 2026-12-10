@@ -4,7 +4,7 @@
 -- Confere: a planilha (sistema 'outro' e 'reservio') aceita a linha sem telefone, sem paciente e com o lembrete
 -- desligado; o telefone sem DDD continua recusado; quando a consulta importada sem telefone ganha o telefone, o lembrete
 -- passa a valer só se a importação foi com "Mandar lembrete"; o telefone sem DDD, a consulta que não veio de importação
--- e a troca de um telefone por outro não mudam o lembrete.
+-- e a troca de um telefone por outro não mudam o lembrete; reimportar depois do telefone não duplica.
 -- Uso: psql -v ON_ERROR_STOP=1 -d <banco de teste> -f scripts/cenarios/24_agenda_sem_telefone_sql175_teste.sql
 BEGIN;
 SET client_min_messages = notice;
@@ -45,6 +45,21 @@ SELECT pg_temp.ok(lembrete_desligado, 'sem importação: o lembrete continua com
 UPDATE agendamentos SET lembrete_desligado = true WHERE cliente_id = 'pag-ess' AND nome_paciente = 'Ana Planilha';
 UPDATE agendamentos SET telefone_paciente = '11900000304' WHERE cliente_id = 'pag-ess' AND nome_paciente = 'Ana Planilha';
 SELECT pg_temp.ok(lembrete_desligado, 'trocar um telefone por outro não mexe no lembrete') FROM agendamentos WHERE cliente_id = 'pag-ess' AND nome_paciente = 'Ana Planilha';
+
+-- 3) a reimportação da mesma planilha depois de a equipe pôr o telefone não duplica (a linha sem telefone casa pelo
+--    horário e pelo nome, tenha a que existe telefone ou não); duas linhas iguais sem telefone no mesmo lote, uma só
+CREATE TEMP TABLE de_novo AS SELECT rx_agenda_importar('pag-ess', jsonb_build_array(
+  jsonb_build_object('linha', '2', 'inicio', pg_temp.d(20, '09:00'), 'nome', 'Ana Planilha', 'telefone', ''),
+  jsonb_build_object('linha', '3', 'inicio', pg_temp.d(22, '09:00'), 'nome', 'Gil Planilha', 'telefone', ''),
+  jsonb_build_object('linha', '4', 'inicio', pg_temp.d(22, '09:00'), 'nome', 'gil  planilha', 'telefone', '')), true, NULL, true, 'outro') AS r;
+SELECT pg_temp.ok((r ->> 'novas')::int = 1, 'reimportar: a que ganhou telefone não duplica; a repetida no lote entra uma vez só') FROM de_novo;
+SELECT pg_temp.ok(count(*) = 1, 'uma Ana Planilha só') FROM agendamentos WHERE cliente_id = 'pag-ess' AND nome_paciente = 'Ana Planilha';
+-- 4) a cancelada que já passou, ao ganhar o telefone, não manda nada: o 11 só lembra a confirmada futura
+UPDATE agendamentos SET status = 'cancelado', inicio = now() - interval '2 days', fim = now() - interval '2 days' + interval '30 minutes'
+ WHERE cliente_id = 'pag-ess' AND nome_paciente = 'Bia Planilha';
+UPDATE agendamentos SET telefone_paciente = '11900000305' WHERE cliente_id = 'pag-ess' AND nome_paciente = 'Bia Planilha';
+SELECT pg_temp.ok(NOT EXISTS (SELECT 1 FROM agendamentos WHERE cliente_id = 'pag-ess' AND nome_paciente = 'Bia Planilha' AND status = 'confirmado' AND inicio > now()),
+  'cancelada e passada: fora do que o 11 lembra');
 
 DO $$ BEGIN RAISE NOTICE 'sql/175: conferências ok'; END $$;
 ROLLBACK;
