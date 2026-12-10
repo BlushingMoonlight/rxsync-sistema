@@ -7,7 +7,7 @@
         "acao": "termos_aceitar",
         "dados": {
           "aceite_termos": true,
-          "versao_termos": "2026-12-v12",
+          "versao_termos": "2026-12-v13",
           "_ua": "falso"
         }
       },
@@ -42,5 +42,5 @@
     "\"pendente\":false",
     "\"contexto\":\"painel_nova_versao\",\"ip\":\"10.0.0.9\",\"navegador_inteiro\":true,\"pendente_depois\":false"
   ],
-  "_depois_sql": "SELECT a.contexto, a.ip, a.user_agent LIKE 'Mozilla/5.0 (Macintosh%' AS navegador_inteiro, (rx_painel_termos('CLI-PNL-A', '', '')->>'pendente')::boolean AS pendente_depois FROM aceites_documentos a WHERE a.cliente_id = 'CLI-PNL-A' AND a.versao = '2026-12-v12'"
+  "_depois_sql": "SELECT a.contexto, a.ip, a.user_agent LIKE 'Mozilla/5.0 (Macintosh%' AS navegador_inteiro, (rx_painel_termos('CLI-PNL-A', '', '')->>'pendente')::boolean AS pendente_depois FROM aceites_documentos a WHERE a.cliente_id = 'CLI-PNL-A' AND a.versao = '2026-12-v13'"
 }

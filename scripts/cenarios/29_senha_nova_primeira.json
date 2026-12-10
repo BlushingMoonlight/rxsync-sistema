@@ -10,7 +10,7 @@
           "codigo": "654321",
           "senha": "uma-senha-boa-1",
           "aceite_termos": true,
-          "versao_termos": "2026-12-v12",
+          "versao_termos": "2026-12-v13",
           "_ua": "falso"
         }
       },
@@ -49,5 +49,5 @@
   "_nao_espera": [
     "uma-senha-boa-1"
   ],
-  "_depois_sql": "SELECT (SELECT token_autoedicao <> 'PnlNabcdefghijkmnopqrstuvwxy' FROM cadastro WHERE cliente_id = 'CLI-PNL-N') AS token_novo, a.contexto AS aceite, a.ip, a.user_agent LIKE 'Mozilla/5.0 (Macintosh%' AS navegador_inteiro, rx_painel_token('PnlNabcdefghijkmnopqrstuvwxy') AS link_antigo FROM aceites_documentos a WHERE a.cliente_id = 'CLI-PNL-N' AND a.versao = '2026-12-v12'"
+  "_depois_sql": "SELECT (SELECT token_autoedicao <> 'PnlNabcdefghijkmnopqrstuvwxy' FROM cadastro WHERE cliente_id = 'CLI-PNL-N') AS token_novo, a.contexto AS aceite, a.ip, a.user_agent LIKE 'Mozilla/5.0 (Macintosh%' AS navegador_inteiro, rx_painel_token('PnlNabcdefghijkmnopqrstuvwxy') AS link_antigo FROM aceites_documentos a WHERE a.cliente_id = 'CLI-PNL-N' AND a.versao = '2026-12-v13'"
 }

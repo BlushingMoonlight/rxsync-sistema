@@ -332,6 +332,7 @@ correspondente.
 | [DEC-296](#dec-296) | Avisos internos e ferramentas da IA sem senha (#94, seção 4): os "Notificar (assunto)" chamam o 02 e as ferramentas da IA do 10 chamam o próprio 10 e o 12 por dentro do n8n, sem webhook e sem senha, e cada um só aceita quem deve chamar; o `/notificar`, o `/acionar-equipe`, o `/avaliacao` e o `/agenda-reservio` saíram; a credencial "Evolution API" só nos nós que chamam a Evolution | vigente | — |
 | [DEC-297](#dec-297) | O programa de indicação aprovado (as respostas às Q-IND-1 a Q-IND-19) e a parte 1 do código: a tabela `indicacoes`, o código de cada clínica, a chave `indicacao_ligada` desligada e a Central (Financeiro › Indicações, o "Vale" e o "Não vale", o Hoje e a ficha; `sql/147`) | vigente | — |
 | [DEC-298](#dec-298) | O programa de indicação, parte 2: os 15% na primeira mensalidade pela fila do 31, o pagamento no 30 e a rodada do dia (o mês grátis: a cobrança removida no Asaas), tudo desligado; o Pix combinado e o anual à vista de quem indicou para conferir (`sql/148`) | vigente | — |
+| [DEC-299](#dec-299) | O programa de indicação, parte 3: o código no criar a conta e a conferência no pagar (o 20 e o 24 pelo banco), Conta › Indicar uma clínica e o mês grátis em Plano e pagamento, a linha do contratar, os Termos v13 (o Anexo V, a desistência em 7 dias por liberalidade e o "Sobre a clínica" na 9.2, DEC-302) e a Política v32 (`sql/149`); desligado | vigente | — |
 | [DEC-301](#dec-301) | O CP-5 do cadastro progressivo: quem está no meio do cadastro antigo segue de onde parou, estado por estado (`sql/151`); "Sobre a clínica" pede o responsável técnico (a cláusula 9.2) e o 23 só faz o go-live da conta nova com a aprovação; o `onboarding.html` e o `conectar.html` levam ao painel; o 21 libera o painel; o próximo passo em contexto no Hoje | vigente | — |
 | [DEC-302](#dec-302) | O resumo do contrato antes de pagar (J-77, Q-RD-6) e os 7 dias para desistir com devolução, por escolha da RXSync (J-78, Q-RD-7): em Conta › Plano e pagamento › "Escolher o plano", 4 pontos com os números do servidor e o link para os Termos; o FAQ e as páginas de preço dizem os 7 dias sem citar o CDC | vigente | — |
 | [DEC-307](#dec-307) | O caso da CLI-904 de 07/12/2026: a assistente das clínicas se apresenta na primeira resposta de cada conversa (o primeiro contato ou 12 horas sem mensagem, calculado no fluxo, com a frase pronta), não responde "Entendi" a um cumprimento, nunca manda a mesma frase duas vezes (conferido no código) e, ao passar para a equipe, diz o assunto; o detalhe novo vai para o mesmo pedido, sem outro aviso nem outro item, e a urgência sempre avisa (`sql/146`) | vigente | — |
@@ -8357,8 +8358,7 @@ pergunta repetida; a retomada sai do 10**
     os nomes e as fotos da seção 10), e as sugestões da seção 9 viram as regras (a lista em "Respondidas", abaixo);
   - **a ordem do código** (os PRs empilhados, cada um com base no anterior): 1) o banco e a Central (esta decisão,
     `sql/147` e o 04); 2) os 15% e o mês grátis no 30 e no 31 (DEC-298, `sql/148`), no sandbox; 3) o
-    painel, o contratar, os Termos v13 e a Política v32 (DEC-299 e DEC-300, `sql/149` e
-    `sql/150`, com o par no `rxsync`); 4) ligar a `indicacao_ligada`, num PR próprio, só depois do aviso de 30 dias dos
+    painel, o contratar, os Termos v13 e a Política v32 (DEC-299, `sql/149`, com o par no `rxsync`); 4) ligar a `indicacao_ligada` (e, no `rxsync`, a linha dos 15% do contratar), num PR próprio, só depois do aviso de 30 dias dos
     Termos v13 aos clientes (pela [DEC-290](#dec-290), o 25 manda o aviso sozinho a partir da publicação); 5) o touch
     point `rxsync.indicacao` da Maria, quando o Jean ligar do lado dela;
   - **a parte 1** (`sql/147`): a tabela `indicacoes` (uma indicação por clínica indicada; guardada 5 anos depois do fim
@@ -8477,6 +8477,58 @@ pergunta repetida; a retomada sai do 10**
 - **Origem:** a ordem do plano da [DEC-297](#dec-297).
 - **Mapa:** [`financeiro.md`](mapa/financeiro.md), [`banco.md`](mapa/banco.md),
   [`funcionalidades.md`](mapa/funcionalidades.md) (2.26).
+
+### DEC-299
+**O programa de indicação, parte 3: o criar a conta, o pagar, o painel, o contratar, os Termos v13 e a Política v32 (desligados)**
+- **Data:** 07/12/2026.
+- **Contexto:** a parte 3 da ordem da [DEC-297](#dec-297), depois do dinheiro ([DEC-298](#dec-298)); as regras são as
+  respostas às Q-IND-1 a Q-IND-19 ([`front/indicacao.md`](front/indicacao.md), seção 9).
+- **Decisão:**
+  - **quem vale** (`sql/149`, `rx_indicacao_vale_para`): só com a chave `indicacao_ligada` ou, no Asaas de testes, para a
+    clínica de teste da cobrança (o plano de testes do sandbox). Nenhuma clínica de verdade ganha indicação antes de
+    ligar, mesmo com o Asaas ainda no sandbox;
+  - **o criar a conta** (o 20 não muda: ele já repassa os `dados` ao banco): a `rx_conta_pedir` guarda o código do link
+    (`dados.indicacao`) no lead (`cadastro.indicacao_recebida`), se é de uma clínica que pode indicar; fica o primeiro
+    (Q-IND-16); o código errado não dá erro e a resposta da página é a mesma (Q-IND-8). A `rx_conta_confirmar` cria a
+    indicação Em teste ou, se o WhatsApp ou o e-mail batem com os de quem indicou, Para conferir, com o aviso na Central;
+  - **o pagar** (`assinatura_escolher_plano` do 24): a `rx_conta_pagar` confere o CPF ou CNPJ de quem paga com o de quem
+    indicou (Para conferir, com o aviso); o pagar segue igual;
+  - **o painel** (o 24, sem nó novo: "Porteiro", "Ler cadastros", "Achar pelo token", "Preparar assinatura" e "Resumo da
+    assinatura"): a ação `assinatura_indicacao` (só o dono; o desenho a chamava de `indicacao_ver`, e o nome com
+    `assinatura_` usa o caminho de Plano e pagamento, sem chamar o Asaas) lê a `rx_indicacao_painel`; Conta ›
+    Assinatura e WhatsApp › Indicar uma clínica (o link, "Compartilhar o link" e "Copiar o link", os meses grátis, as
+    indicações com o nome só depois do pagamento e sem o motivo do Não valeu, Q-IND-7, e as regras); Plano e pagamento
+    mostra o mês grátis por indicação e a linha "Indicar uma clínica";
+  - **o contratar**: o `?indicacao=` repassa o código, sem consultar nada; a linha "Você chegou pela indicação de uma
+    clínica cliente: 15% de desconto na primeira mensalidade, se continuar depois do teste." fica pronta e escondida
+    (`INDICACAO_LIGADA` do `contratar.html`) até o PR que liga o programa, para não prometer o desconto antes;
+  - **os Termos v13** (`termos_versoes`, 09/12/2026: o 25 avisa os clientes 30 dias antes de valer, [DEC-290](#dec-290)):
+    o Anexo V (o programa de indicação; no item 2, a devolução do desconto a quem pagar antes de ele entrar na cobrança;
+    com a 20.1 dizendo que ele pode mudar ou acabar preservando os meses ganhos) e,
+    pela decisão do Jean de 07/12/2026 registrada na DEC-302 (J-78), a 4.8 como desistência em 7 dias por liberalidade da
+    RXSync, inclusive para pessoa jurídica ou atividade profissional, sem citar o CDC; a 3.4 com as normas do consumidor
+    só quando a legislação assim determinar; e a 9.2 com o "Sobre a clínica" do painel no lugar do formulário de coleta;
+    pela decisão do Jean de 09/12/2026, o topo aceita a nova versão também por mensagem escrita do Cliente à RXSync, no
+    WhatsApp, em resposta à comunicação, e a 1.3 diz que esse registro guarda a data e a hora da mensagem e o canal no
+    lugar do IP e do navegador (a lista "O que mudou" fica como estava);
+  - **a Política v32** (`rx_politica_vigente`, v31 e v32 aceitas): o programa de indicação nas seções 3 (os dados, a
+    finalidade e a base legal: execução do contrato e legítimo interesse contra fraude) e 8 (5 anos depois do fim do
+    contrato de quem indicou, Q-IND-12).
+- **Por quê:** o código entra todo antes de ligar, para o aviso de 30 dias dos Termos v13 sair com o texto pronto; a
+  chave continua desligada, e ligar é o PR 4.
+- **Descartado:** um nó novo no 24 para a página (a saída "erro" do "Operação da assinatura" já só devolve a resposta);
+  mostrar o nome da indicada antes do pagamento.
+- **Questões abertas:** nenhuma. A Política v32 usa o número que a DEC-288 tinha reservado para tirar o Chatwoot do
+  site, que passa a usar a seguinte livre; a v33 (a retomada do cadastro, o CP-6) vem depois desta.
+- **Situação:** vigente. O código: o `sql/149`, o 24, o teste `55_indicacao_sql149_teste.sql` e o par no `rxsync`
+  (o painel, o contratar, os Termos v13, a Política v32 e o teste `painel_indicacao.mjs`). A DEC-300 e o `sql/150`
+  ficam para o PR 4 (ligar).
+- **Código antigo:** a `rx_conta_pedir` e a `rx_conta_confirmar` do `sql/139` e a `rx_conta_pagar` do `sql/137` (agora
+  com o sufixo `_ind`).
+- **Origem:** a ordem do plano da [DEC-297](#dec-297); a DEC-302 (J-78) para a 3.4, a 4.8 e a 9.2.
+- **Mapa:** [`clientes.md`](mapa/clientes.md), [`painel-novo.md`](mapa/painel-novo.md), [`banco.md`](mapa/banco.md),
+  [`site.md`](mapa/site.md), [`jornadas.md`](mapa/jornadas.md), [`funcionalidades.md`](mapa/funcionalidades.md) (1.12,
+  1.13 e 2.26).
 
 ### DEC-301
 **O CP-5 do cadastro progressivo: o resto em contexto, a aprovação do responsável técnico no painel e o fim do cadastro antigo**
