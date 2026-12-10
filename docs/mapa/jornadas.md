@@ -163,7 +163,7 @@ O diagrama e as duas primeiras linhas da tabela são o caminho anterior, de quem
 
 ```mermaid
 flowchart LR
-  F[contratar.html<br/>etapa 3] -->|mostra preenchido| T[termos/2026-12-v13.html]
+  F[contratar.html<br/>etapa 3] -->|mostra preenchido| T[termos/2026-12-v14.html]
   F -->|aceite| W20[20]
   W20 --> CAD[(cadastro: versao_termos,<br/>data_aceite, ip_aceite,<br/>aceite_dpa, _aceite_termos)]
   W20 --> MAIL[Comprovante com o link<br/>da versão aceita]

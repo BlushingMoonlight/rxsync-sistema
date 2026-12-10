@@ -7,7 +7,7 @@ SET LOCAL statement_timeout = '60s';
 --   1) as duas chaves da entrada no ar, desligadas, num toque em Mais › Ajustes da Central:
 --      - ia_claude_interna: o Claude na clínica interna (cadastro.interna = SIM) e na IA da Central (workflow 06);
 --      - ia_claude_todas: o Claude em todas as clínicas. Mesmo ligada, uma clínica só passa ao Claude quando os Termos
---        2026-12-v13 (a Anthropic no Anexo II) já valem para ela: aceitou a v13, ou já passou o fim dos 30 dias do aviso
+--        2026-12-v14 (a Anthropic no Anexo II) já valem para ela: aceitou a v14, ou já passou o fim dos 30 dias do aviso
 --        dela (cláusula 9 do Anexo II: a inclusão de suboperador é comunicada com 30 dias). Antes disso, ela fica na OpenAI;
 --   2) a reserva (o padrão da Maria Luísa, DEC-069 e DEC-160 de lá): o crédito do Claude acabou, a reserva liga sozinha
 --      e todas as conversas vão à OpenAI até o workflow 09 ver o Claude de volta (de hora em hora); outro erro do Claude
@@ -18,20 +18,20 @@ SET LOCAL statement_timeout = '60s';
 --      apagado depois de 13 meses;
 --   4) rx_ia_escolher(cliente, origem): quem responde esta chamada (o Claude ou a OpenAI), com o modelo e o esforço;
 --   5) a Política de Privacidade v34 (rx_politica_vigente; a Anthropic como operadora na IA das clínicas e da Central);
---   6) os Termos 2026-12-v13 ganham a mudança da Anthropic no "O que muda" do aviso de 30 dias (a v13 ainda não foi
---      avisada a ninguém: se já foi, este arquivo para com erro e nada muda), e o aviso de 30 dias só sai no dia seguinte
---      ao da última mudança da versão (termos_versoes.mudou_em): a leva que entra no mesmo dia (os Termos v13 e as
---      Políticas v32, v33 e v34) vira um aviso só, no dia seguinte (rx_termos_avisos_reservar, cópia da do sql/142).
+--   6) os Termos 2026-12-v14, publicados em 10/12/2026, com uma mudança só: a Anthropic no Anexo II (a v13 já estava sendo
+--      avisada às clínicas na manhã de 10/12, sem a Anthropic, e a v13 avisada não muda); e o aviso de 30 dias só sai no dia
+--      seguinte ao da última mudança da versão (termos_versoes.mudou_em): o da v14 sai a partir de 11/12, com o aceite
+--      antecipado pela faixa "Termos atualizados" (rx_termos_avisos_reservar, cópia da do sql/142).
 -- Quem usa: o workflow 08 (Perguntar à IA: rx_ia_escolher, rx_ia_uso_registrar, rx_ia_reserva_ligar, rx_ia_falha_avisar),
 --   o 09 (Voltar à IA: rx_ia_reserva_ligada, rx_ia_reserva_desligar), o 04 (as chaves, na Central), o 20 (a Política,
 --   pela rx_politica_vigente) e o 25 (o aviso dos Termos).
--- Pode rodar de novo: sim (IF NOT EXISTS, ON CONFLICT DO NOTHING, CREATE OR REPLACE; a mudança da v13 só entra uma vez).
+-- Pode rodar de novo: sim (IF NOT EXISTS, ON CONFLICT DO NOTHING, CREATE OR REPLACE; a v14 só entra uma vez).
 -- =====================================================================================================================
 
 -- ============================================================ 1) as chaves da entrada no ar
 INSERT INTO central_config (chave, valor, descricao, fase, so_por_sql) VALUES
   ('ia_claude_interna', 'NAO', 'IA no Claude (DEC-321), primeiro passo: a clínica interna e a IA da Central respondem pelo Claude, com a OpenAI de reserva. Desligada, tudo segue na OpenAI', 4, false),
-  ('ia_claude_todas', 'NAO', 'IA no Claude (DEC-321), segundo passo: todas as clínicas respondem pelo Claude, com a OpenAI de reserva. Ligue depois de um dia sem problema na clínica interna. Cada clínica só passa quando os Termos v13 já valem para ela', 4, false)
+  ('ia_claude_todas', 'NAO', 'IA no Claude (DEC-321), segundo passo: todas as clínicas respondem pelo Claude, com a OpenAI de reserva. Ligue depois de um dia sem problema na clínica interna. Cada clínica só passa quando os Termos v14 já valem para ela', 4, false)
 ON CONFLICT (chave) DO NOTHING;
 
 -- ============================================================ 2) o consumo por dia (só números)
@@ -128,14 +128,14 @@ END $$;
 COMMENT ON FUNCTION rx_ia_falha_avisar(text) IS 'O aviso de falha da IA sai uma vez por dia por assunto (erro do Claude, recusa, falha da OpenAI): sql/168, DEC-321.';
 
 -- ============================================================ 4) quem responde
--- Os Termos 2026-12-v13 (a Anthropic no Anexo II) já valem para esta clínica? Aceitou a v13 ou uma mais nova, ou já
--- passou o fim dos 30 dias do aviso da v13 (ou de uma mais nova) que recebeu.
+-- Os Termos 2026-12-v14 (a Anthropic no Anexo II) já valem para esta clínica? Aceitou a v14 ou uma mais nova, ou já
+-- passou o fim dos 30 dias do aviso da v14 (ou de uma mais nova) que recebeu.
 CREATE OR REPLACE FUNCTION rx_ia_claude_termos_ok(p_cliente text) RETURNS boolean LANGUAGE sql STABLE AS $$
-  SELECT COALESCE(rx_termos_num(rx_termos_ultima_aceita(p_cliente)), 0) >= 13
-      OR EXISTS (SELECT 1 FROM termos_avisos t WHERE t.cliente_id = p_cliente AND rx_termos_num(t.versao) >= 13
+  SELECT COALESCE(rx_termos_num(rx_termos_ultima_aceita(p_cliente)), 0) >= 14
+      OR EXISTS (SELECT 1 FROM termos_avisos t WHERE t.cliente_id = p_cliente AND rx_termos_num(t.versao) >= 14
                     AND t.enviado_em IS NOT NULL AND t.vale_em IS NOT NULL AND rx_central_hoje() > t.vale_em);
 $$;
-COMMENT ON FUNCTION rx_ia_claude_termos_ok(text) IS 'Os Termos v13, com a Anthropic no Anexo II, já valem para a clínica (aceite da v13 ou mais nova, ou o fim dos 30 dias do aviso)? Só então ela pode passar ao Claude (sql/168, DEC-321).';
+COMMENT ON FUNCTION rx_ia_claude_termos_ok(text) IS 'Os Termos v14, com a Anthropic no Anexo II, já valem para a clínica (aceite da v14 ou mais nova, ou o fim dos 30 dias do aviso)? Só então ela pode passar ao Claude (sql/168, DEC-321).';
 
 -- Quem responde: {"provedor": "claude"|"openai", "modelo", "esforco", "reserva"}. p_origem: 06, 10 ou 13. Nunca dá erro
 -- (na dúvida, a OpenAI, que é o que já roda hoje).
@@ -161,7 +161,7 @@ BEGIN
 EXCEPTION WHEN others THEN
   RETURN jsonb_build_object('provedor', 'openai', 'modelo', 'gpt-5.6-luna', 'esforco', 'none', 'reserva', false);
 END $$;
-COMMENT ON FUNCTION rx_ia_escolher(text, text) IS 'Quem responde a chamada da IA (sql/168, DEC-321): o Claude (Sonnet 5.5) com as chaves ia_claude_interna (a clínica interna e a Central) ou ia_claude_todas (as clínicas com os Termos v13 valendo), fora da reserva; senão, a OpenAI de hoje. Quem usa: workflow 08 ("Escolher o provedor").';
+COMMENT ON FUNCTION rx_ia_escolher(text, text) IS 'Quem responde a chamada da IA (sql/168, DEC-321): o Claude (Sonnet 5.5) com as chaves ia_claude_interna (a clínica interna e a Central) ou ia_claude_todas (as clínicas com os Termos v14 valendo), fora da reserva; senão, a OpenAI de hoje. Quem usa: workflow 08 ("Escolher o provedor").';
 
 -- ============================================================ 5) a Política v34
 CREATE OR REPLACE FUNCTION rx_politica_vigente() RETURNS jsonb LANGUAGE sql STABLE AS $$
@@ -169,26 +169,19 @@ CREATE OR REPLACE FUNCTION rx_politica_vigente() RETURNS jsonb LANGUAGE sql STAB
 $$;
 COMMENT ON FUNCTION rx_politica_vigente() IS 'A Política de Privacidade vigente (sql/138, DEC-285, Q-CP2-1; v31 no sql/143, DEC-291; v32 no sql/149, DEC-299, a indicação; v33 no sql/154, DEC-303; v34 no sql/168, DEC-321, a Anthropic na IA das clínicas): a versão e as que a página de criar a conta ainda pode mandar (a anterior, de quem abriu a página antes da troca). Muda junto com a próxima versão da Política, num SQL novo. Quem usa: rx_conta_pedir.';
 
--- ============================================================ 6) os Termos v13 e o aviso único da leva
+-- ============================================================ 6) os Termos v14 e o aviso no dia seguinte
 ALTER TABLE termos_versoes ADD COLUMN IF NOT EXISTS mudou_em timestamptz;
 UPDATE termos_versoes SET mudou_em = criado_em WHERE mudou_em IS NULL;
 ALTER TABLE termos_versoes ALTER COLUMN mudou_em SET DEFAULT now();
 COMMENT ON COLUMN termos_versoes.mudou_em IS 'A última mudança da linha (a entrada ou uma mudança no que muda; sql/168, DEC-321). O aviso de 30 dias da versão só sai a partir do dia seguinte (Brasília): as versões e as mudanças que entram no mesmo dia viram um aviso só.';
 
--- A Anthropic entra no "O que muda" da v13, que ainda não foi avisada a ninguém. Se algum aviso da v13 já saiu (ou está
--- reservado), a v13 avisada não falava da Anthropic: para aqui, nada muda, e a Anthropic vira uma versão nova num PR
--- próprio (o Claude não liga para as clínicas antes disso, pela rx_ia_claude_termos_ok).
-DO $$
-DECLARE v_item jsonb := jsonb_build_object('titulo', 'A Anthropic como suboperadora (Anexo II, item 9):',
-  'texto', 'as respostas da assistente virtual e do assistente de gestão passam a ser geradas pela Anthropic, nos Estados Unidos, com a OpenAI como reserva quando a Anthropic não responde. A OpenAI continua transcrevendo os áudios e lendo as fotos e os documentos enviados pelos pacientes. Os dados enviados são os mesmos de hoje.');
-BEGIN
-  IF EXISTS (SELECT 1 FROM termos_versoes WHERE versao = '2026-12-v13' AND NOT mudancas @> jsonb_build_array(v_item)) THEN
-    IF EXISTS (SELECT 1 FROM termos_avisos WHERE versao = '2026-12-v13' AND (enviado_em IS NOT NULL OR reservado_em IS NOT NULL)) THEN
-      RAISE EXCEPTION 'sql/168: o aviso dos Termos 2026-12-v13 já saiu para alguma clínica; a Anthropic precisa de uma versão nova dos Termos (DEC-321)';
-    END IF;
-    UPDATE termos_versoes SET mudancas = mudancas || jsonb_build_array(v_item), mudou_em = now() WHERE versao = '2026-12-v13';
-  END IF;
-END $$;
+-- A Anthropic entra nos Termos 2026-12-v14 (Anexo II, item 9). A v13, já avisada, não muda.
+INSERT INTO termos_versoes (versao, publicada_em, mudancas, nota) VALUES
+  ('2026-12-v14', '2026-12-10', jsonb_build_array(
+     jsonb_build_object('titulo', 'A Anthropic como suboperadora (Anexo II, item 9):',
+       'texto', 'as respostas da assistente virtual e do assistente de gestão passam a ser geradas pela Anthropic, nos Estados Unidos, com a OpenAI como reserva quando a Anthropic não responde. A OpenAI continua transcrevendo os áudios e lendo as fotos e os documentos enviados pelos pacientes. Os dados enviados são os mesmos de hoje.')),
+   'Nada muda no seu plano, no valor nem na cobrança.')
+ON CONFLICT (versao) DO NOTHING;
 
 -- rx_termos_avisos_reservar copiada do sql/142. Mudança (sql/168, DEC-321): o aviso da versão mais nova só sai a partir
 -- do dia seguinte ao da última mudança dela (mudou_em, ou criado_em), em Brasília. O resto é igual.
