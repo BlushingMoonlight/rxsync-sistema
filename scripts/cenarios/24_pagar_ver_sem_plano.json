@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 24 (DEC-283): a conta nova sem plano abre Conta › Plano e pagamento (assinatura_ver). Esperado: sem_plano, a data da primeira cobrança (o último dia do teste, como o 30 decide), o valor da Implantação completa da tabela precos e o e-mail que recebe o link. (antes: psql -f scripts/cenarios/24_pagar_dados.sql)",
+  "_sobre": "Workflow 24 (DEC-283): a conta nova sem plano abre Conta › Plano e pagamento (assinatura_ver). Esperado: sem_plano, a data da primeira cobrança (o último dia do teste, como o 30 decide), o valor da Implantação completa da tabela precos, o e-mail que recebe o link e a franquia de mensagens do mês, para o resumo do contrato (DEC-302; vazia no cadastro = a do Anexo I). (antes: psql -f scripts/cenarios/24_pagar_dados.sql)",
   "_sessao": "CLI-PG-N",
   "inicio": "Porteiro",
   "itens": [
@@ -42,6 +42,7 @@
     "\"sem_plano\":true",
     "\"primeira_cobranca\":\"@DMA+0@\"",
     "\"implantacao_valor\":\"999\"",
-    "\"email_cobranca\":\"nova@clinica-pagar.test\""
+    "\"email_cobranca\":\"nova@clinica-pagar.test\"",
+    "\"franquia\":5000"
   ]
 }

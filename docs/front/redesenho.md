@@ -131,5 +131,5 @@ A Central não entra no redesenho público, mas qualquer token ou componente que
 Nenhuma. As oito da pesquisa (**Q-RD-1 a Q-RD-8**) foram respondidas em 02/12/2026 com as sugestões (DEC-240): o corpo
 do site em 18 px e o painel em 16 px (`--t-corpo-site`); a tela Hoje no celular como prova principal; "segue a WCAG 2.2,
 nível AA" só depois dos testes; o card do CFM já, fora do redesenho (DEC-241); depoimento de médico sem número; o
-sumário do contrato e o direito de arrependimento como tarefas jurídicas do Jean (#167); a animação do topo para depois
+sumário do contrato e os 7 dias para desistir, respondidos pelo Jean em 07/12/2026 (DEC-302: o resumo antes de pagar e os 7 dias por escolha da RXSync); a animação do topo para depois
 de uma volta. Tudo, menos o card do CFM, entra nas pranchetas depois da Fase 4.

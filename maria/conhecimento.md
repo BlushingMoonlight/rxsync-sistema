@@ -160,17 +160,17 @@ Nunca escritos aqui. Só marcadores, que vêm da tabela oficial no Merge:
 
 ### Como cancelo?
 - id: R-016
-- resposta: No plano mensal, pelo painel, a qualquer momento e sem multa, com 30 dias de aviso. No mensal, se a assistente ainda não entrou no ar, o contrato termina no dia em que você confirma. No anual, o contrato é de 12 meses; se sair antes, paga a diferença para o preço do mensal nos meses usados. Em qualquer caso, você tem 7 dias para desistir, com devolução do que pagou.
+- resposta: No plano mensal, pelo painel, a qualquer momento e sem multa, com 30 dias de aviso. No mensal, se a assistente ainda não entrou no ar, o contrato termina no dia em que você confirma. No anual, o contrato é de 12 meses; se sair antes, paga a diferença para o preço do mensal nos meses usados. Em qualquer plano, a RXSync dá 7 dias depois do primeiro pagamento para desistir, com devolução do que você pagou: basta pedir por qualquer canal de atendimento.
 - site: sim
 - revisar em: 2027-06-04
-- origem: o FAQ do site, 05/12/2026 (DEC-258)
+- origem: o FAQ do site, 05/12/2026 (DEC-258); os 7 dias por escolha da RXSync, 07/12/2026 (DEC-302)
 
 ### Como as mensagens são contadas?
 - id: R-017
-- resposta: Conta cada mensagem enviada ou recebida pela assistente. As 5.000 do mês dão cerca de 166 por dia. O consumo aparece no painel; avisamos perto do limite e, se passar, só cobramos a mais com o seu aceite por escrito.
+- resposta: Conta cada mensagem enviada ou recebida pela assistente. As 5.000 do mês dão cerca de 166 por dia. O consumo aparece no painel; podemos avisar perto do limite e, se passar, só cobramos a mais com o seu aceite por escrito.
 - site: sim
 - revisar em: 2027-06-04
-- origem: o FAQ do site, 05/12/2026 (DEC-258)
+- origem: o FAQ do site, 05/12/2026 (DEC-258); "podemos avisar", pela cláusula 11.4 dos Termos, 07/12/2026 (DEC-302)
 
 ### Posso perder o meu número?
 - id: R-018

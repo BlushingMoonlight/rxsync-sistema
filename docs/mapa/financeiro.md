@@ -252,3 +252,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-279](../decisoes.md#dec-279) · O 31 põe a mensalidade em atraso na fila da Maria (`cobranca.atrasada`, `sql/135`), desligado
 - [DEC-283](../decisoes.md#dec-283) · O pagar da conta em teste sem plano (`sql/137`): a `rx_conta_pagar` grava o plano, o valor da tabela `precos` e os dados de quem paga, e o 24 pede a cobrança ao 30 como no "pagar o teste"; o 30 não muda
 - [DEC-290](../decisoes.md#dec-290) · O conectar do Asaas confere a versão dos Termos pela regra da clínica (`rx_termos_vigente_clinica`), não mais pela geral
+- [DEC-302](../decisoes.md#dec-302) · O resumo do contrato no "Escolher o plano" (o 24 manda a franquia no `assinatura_ver` da conta sem plano) e os 7 dias para desistir por escolha da RXSync; a devolução é à mão: o Jean confere o primeiro pagamento, estorna no Asaas, cancela a assinatura lá e agenda o cancelamento na Central
