@@ -6,7 +6,7 @@
       "body": {
         "acao": "equipe_remover",
         "dados": {
-          "pessoa": "3"
+          "pessoa": "4"
         }
       },
       "headers": {
