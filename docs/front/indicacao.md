@@ -10,8 +10,8 @@ que escreve o código. **É dinheiro: alto risco.** Nada aqui muda cobrança, ba
 
 **Estado:** o desenho saiu para o Jean aprovar ([DEC-287](../decisoes.md#dec-287)), e o Jean o **aprovou em
 07/12/2026**, com as 19 sugestões da seção 9 aceitas como estão ([DEC-297](../decisoes.md#dec-297)): elas são as regras.
-O código vem na ordem da seção 5, tudo desligado pela chave `indicacao_ligada`: **a parte 1 saiu** (o banco e a
-Central, `sql/147` e o 04, DEC-297).
+O código vem na ordem da seção 5, tudo desligado pela chave `indicacao_ligada`: **as partes 1 e 2 saíram** (o banco e a
+Central, `sql/147` e o 04, DEC-297; os 15% e o mês grátis, `sql/148`, o 30 e o 31, DEC-298).
 
 **A decisão do Jean (seção 7.14 do plano da Maria):** quem indica ganha **1 mês grátis** quando o indicado passa pelo
 teste grátis e paga a primeira mensalidade; os meses **acumulam sem limite**. Quem é indicado ganha **15% de desconto
@@ -307,7 +307,8 @@ chargeback antes e depois do mês; o `DELETE` de cobrança de cartão antes da c
 foi paga; duas indicações no mesmo dia; o anual à vista com a assinatura à frente; duas clínicas do mesmo CNPJ.
 
 **A ordem dos PRs (DEC-297), cada um com o ok do Jean:** 1) o banco e a Central (tudo desligado; dá para conferir à mão; saiu: `sql/147` e o 04);
-2) os 15% e o mês grátis no 30 e no 31, testados no sandbox com a clínica de teste da cobrança; 3) o painel, o contratar,
+2) os 15% e o mês grátis no 30 e no 31, testados no sandbox com a clínica de teste da cobrança (saiu: `sql/148` e o 30,
+DEC-298; o Pix combinado e o anual à vista de quem indicou vão para conferir); 3) o painel, o contratar,
 os Termos v13 e a Política; 4) ligar a `indicacao_ligada`; 5) o touch point da Maria.
 
 **Medição:** indicações por mês, a parte que vira pagante (comparada com quem chega sem indicação), o total dos
