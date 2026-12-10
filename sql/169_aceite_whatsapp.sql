@@ -2,15 +2,15 @@ SET LOCAL lock_timeout = '5s';
 SET LOCAL statement_timeout = '60s';
 
 -- =====================================================================================================================
--- sql/169 · O aceite dos Termos 2026-12-v13 por WhatsApp, confirmado pelo Jean (DEC-322).
--- O que é: o Jean avisou as clínicas pelo WhatsApp da mudança da v13 (a Anthropic no Anexo II, DEC-321), com o link da
---   v13, e o "ok" de cada uma, naquela conversa, vale como o aceite da v13. O canal oficial do aviso continua sendo o
+-- sql/169 · O aceite dos Termos 2026-12-v14 por WhatsApp, confirmado pelo Jean (DEC-322).
+-- O que é: o Jean avisou as clínicas pelo WhatsApp da mudança da v14 (a Anthropic no Anexo II, DEC-321), com o link da
+--   v14, e o "ok" de cada uma, naquela conversa, vale como o aceite da v14. O canal oficial do aviso continua sendo o
 --   e-mail de 30 dias (o 25, sql/142): o WhatsApp é um canal a mais, que só antecipa o aceite de quem respondeu. A prova
 --   da conversa fica com o Jean, em captura de tela; o banco guarda só a clínica, a hora e o canal. Este arquivo:
 --   1) cria a rx_termos_aceite_whatsapp(cliente, hora do ok), que grava o aceite em aceites_documentos (documento
---      termos, versão 2026-12-v13, contexto "WhatsApp, confirmado pelo Jean", aceito_em = a hora do ok, sem IP nem
+--      termos, versão 2026-12-v14, contexto "WhatsApp, confirmado pelo Jean", aceito_em = a hora do ok, sem IP nem
 --      navegador) e uma linha no registro da Central. Recusa: a clínica que não existe, a hora vazia, a hora no futuro e
---      a hora antes de a Anthropic entrar na v13 (9/12/2026, 0h em Brasília). Não duplica: quem já aceitou a v13 (por
+--      a hora antes da publicação da v14, com a Anthropic (10/12/2026, 0h em Brasília). Não duplica: quem já aceitou a v14 (por
 --      qualquer caminho) fica como está;
 --   2) cria a rx_termos_aceite_whatsapp_texto(cliente, hora em texto), que lê a hora como o WhatsApp mostra, só no
 --      formato AAAA-MM-DD HH:MM, em Brasília, e grava o fim daquele minuto (HH:MM:59): o WhatsApp não mostra os
@@ -18,7 +18,7 @@ SET LOCAL statement_timeout = '60s';
 --   3) grava o aceite de cada clínica da lista abaixo. Se só algumas clínicas da lista existirem, para com erro (código
 --      escrito errado); se nenhuma existir, é o banco de teste, e nada muda.
 --   Com o aceite gravado: a clínica passa ao Claude na próxima mensagem, se a chave ia_claude_todas estiver ligada
---   (rx_ia_escolher → rx_ia_claude_termos_ok, sql/168), e o 25 não reserva para ela o aviso de 30 dias da v13
+--   (rx_ia_escolher → rx_ia_claude_termos_ok, sql/168), e o 25 não reserva para ela o aviso de 30 dias da v14
 --   (rx_termos_avisos_reservar → rx_termos_aceitou, sql/142). O aviso que já saiu, ou que o 25 já reservou, sai como saiu.
 -- Quem usa: este arquivo (uma vez) e o teste 59_aceite_whatsapp_sql169_teste.sql.
 -- Pode rodar de novo: sim. O aceite já gravado não se repete. Enquanto os marcadores (@...@) não forem trocados pelo
@@ -27,10 +27,10 @@ SET LOCAL statement_timeout = '60s';
 
 CREATE OR REPLACE FUNCTION rx_termos_aceite_whatsapp(p_cliente text, p_hora timestamptz) RETURNS jsonb LANGUAGE plpgsql AS $$
 DECLARE
-  v_versao constant text := '2026-12-v13';
+  v_versao constant text := '2026-12-v14';
   v_canal constant text := 'WhatsApp, confirmado pelo Jean';
-  -- A Anthropic entrou na v13 em 9/12/2026 (DEC-321): um ok de antes não foi para este texto.
-  v_desde constant timestamptz := TIMESTAMP '2026-12-09 00:00' AT TIME ZONE 'America/Sao_Paulo';
+  -- A Anthropic entrou nos Termos na v14, publicada em 10/12/2026 (DEC-321): um ok de antes não foi para este texto.
+  v_desde constant timestamptz := TIMESTAMP '2026-12-10 00:00' AT TIME ZONE 'America/Sao_Paulo';
 BEGIN
   IF NOT EXISTS (SELECT 1 FROM cadastro WHERE cliente_id = COALESCE(p_cliente, '')) THEN
     RAISE EXCEPTION 'sql/169: a clínica % não existe no cadastro', COALESCE(p_cliente, '(vazia)');
@@ -43,7 +43,7 @@ BEGIN
     RAISE EXCEPTION 'sql/169: os Termos % não estão em termos_versoes', v_versao;
   END IF;
   IF p_hora < v_desde THEN
-    RAISE EXCEPTION 'sql/169: a hora do ok da clínica % (%) é antes de a Anthropic entrar nos Termos % (9/12/2026)', p_cliente,
+    RAISE EXCEPTION 'sql/169: a hora do ok da clínica % (%) é antes de a Anthropic entrar nos Termos % (10/12/2026)', p_cliente,
       p_hora AT TIME ZONE 'America/Sao_Paulo', v_versao;
   END IF;
   IF rx_termos_aceitou(p_cliente, v_versao) THEN
@@ -55,7 +55,7 @@ BEGIN
     jsonb_build_object('cliente_id', p_cliente, 'versao', v_versao, 'canal', v_canal, 'aceito_em', p_hora), '', 'sql/169', NULL);
   RETURN jsonb_build_object('ok', true, 'gravado', true, 'cliente_id', p_cliente);
 END $$;
-COMMENT ON FUNCTION rx_termos_aceite_whatsapp(text, timestamptz) IS 'O aceite dos Termos 2026-12-v13 dado pela clínica no WhatsApp e confirmado pelo Jean (sql/169, DEC-322; o canal oficial do aviso segue o e-mail de 30 dias): grava em aceites_documentos com a hora do ok e o contexto "WhatsApp, confirmado pelo Jean"; recusa clínica inexistente, hora vazia, no futuro ou antes de 9/12/2026 (a Anthropic na v13); não duplica. Quem usa: o sql/169 e o teste dele.';
+COMMENT ON FUNCTION rx_termos_aceite_whatsapp(text, timestamptz) IS 'O aceite dos Termos 2026-12-v14 dado pela clínica no WhatsApp e confirmado pelo Jean (sql/169, DEC-322; o canal oficial do aviso segue o e-mail de 30 dias): grava em aceites_documentos com a hora do ok e o contexto "WhatsApp, confirmado pelo Jean"; recusa clínica inexistente, hora vazia, no futuro ou antes de 10/12/2026 (a Anthropic na v14); não duplica. Quem usa: o sql/169 e o teste dele.';
 
 CREATE OR REPLACE FUNCTION rx_termos_aceite_whatsapp_texto(p_cliente text, p_hora text) RETURNS jsonb LANGUAGE plpgsql AS $$
 BEGIN

@@ -1,16 +1,16 @@
--- Teste do sql/169 (DEC-322): o aceite dos Termos 2026-12-v13 por WhatsApp, confirmado pelo Jean, num banco LOCAL com
+-- Teste do sql/169 (DEC-322): o aceite dos Termos 2026-12-v14 por WhatsApp, confirmado pelo Jean, num banco LOCAL com
 -- instalacao/, sql/historico/ e sql/ aplicados (o banco-modelo dos cenários serve). Tudo roda numa transação desfeita no
 -- fim. Só clínicas inventadas.
 -- Confere:
---   1) a gravação: o aceite da v13 em aceites_documentos com a hora do ok (não a de agora), o contexto "WhatsApp,
+--   1) a gravação: o aceite da v14 em aceites_documentos com a hora do ok (não a de agora), o contexto "WhatsApp,
 --      confirmado pelo Jean", sem IP nem navegador, e uma linha no registro da Central;
---   2) não duplica: chamar de novo, ou para quem já aceitou a v13 por outro caminho, não grava outra linha;
---   3) as recusas: a clínica que não existe, a hora vazia, a hora no futuro, a hora antes de a Anthropic entrar na v13
---      (9/12/2026, 0h em Brasília) e a hora em texto fora do formato AAAA-MM-DD HH:MM;
+--   2) não duplica: chamar de novo, ou para quem já aceitou a v14 por outro caminho, não grava outra linha;
+--   3) as recusas: a clínica que não existe, a hora vazia, a hora no futuro, a hora antes de a Anthropic entrar na v14
+--      (10/12/2026, 0h em Brasília) e a hora em texto fora do formato AAAA-MM-DD HH:MM;
 --   5) a hora em texto (a da lista do sql/169): lida em Brasília e gravada no fim do minuto (10:30 vira 10:30:59 de
 --      Brasília, 13:30:59 em UTC), nunca antes do ok;
 --   4) o efeito: com a ia_claude_todas ligada, a clínica passa ao Claude logo depois do aceite (antes, a OpenAI); e o 25
---      não manda o aviso de 30 dias da v13 a quem aceitou, mas manda a quem não aceitou.
+--      não manda o aviso de 30 dias da v14 a quem aceitou, mas manda a quem não aceitou.
 -- Uso: psql -v ON_ERROR_STOP=1 -d <banco de teste> -f scripts/cenarios/59_aceite_whatsapp_sql169_teste.sql
 BEGIN;
 SET client_min_messages = notice;
@@ -29,21 +29,21 @@ EXCEPTION WHEN others THEN
   RETURN position(p_trecho IN SQLERRM) > 0;
 END $$;
 CREATE FUNCTION pg_temp.aceites(p_cli text) RETURNS bigint LANGUAGE sql AS $$
-  SELECT count(*) FROM aceites_documentos WHERE cliente_id = p_cli AND documento = 'termos' AND versao = '2026-12-v13' $$;
+  SELECT count(*) FROM aceites_documentos WHERE cliente_id = p_cli AND documento = 'termos' AND versao = '2026-12-v14' $$;
 
--- A v13 mudou anteontem (o aviso de 30 dias já pode sair hoje e amanhã).
-UPDATE termos_versoes SET mudou_em = now() - interval '2 days' WHERE versao = '2026-12-v13';
+-- A v14 mudou anteontem (o aviso de 30 dias já pode sair hoje e amanhã).
+UPDATE termos_versoes SET mudou_em = now() - interval '2 days' WHERE versao = '2026-12-v14';
 UPDATE central_config SET valor = 'NAO' WHERE chave = 'ia_claude_interna';
 UPDATE central_config SET valor = 'SIM' WHERE chave = 'ia_claude_todas';
 
--- As clínicas inventadas, todas na v12 e sem aviso da v13: W (vai aceitar pelo WhatsApp), J (já aceitou a v13 no
+-- As clínicas inventadas, todas na v12 e sem aviso da v14: W (vai aceitar pelo WhatsApp), J (já aceitou a v14 no
 -- painel) e S (não aceita).
 INSERT INTO cadastro (cliente_id, email, nome_exibicao, status, ativo, modalidade, versao_termos, interna) VALUES
   ('CLI-T169-W', 'w@clinica-t169.test', 'Clínica T169 W', 'Ativo', 'SIM', 'contratado', '2026-12-v12', 'NAO'),
   ('CLI-T169-J', 'j@clinica-t169.test', 'Clínica T169 J', 'Ativo', 'SIM', 'contratado', '2026-12-v12', 'NAO'),
   ('CLI-T169-S', 's@clinica-t169.test', 'Clínica T169 S', 'Ativo', 'SIM', 'contratado', '2026-12-v12', 'NAO');
 INSERT INTO aceites_documentos (cliente_id, documento, versao, contexto, ip, user_agent)
-VALUES ('CLI-T169-J', 'termos', '2026-12-v13', 'painel_nova_versao', '203.0.113.9', 'Navegador de teste');
+VALUES ('CLI-T169-J', 'termos', '2026-12-v14', 'painel_nova_versao', '203.0.113.9', 'Navegador de teste');
 
 SELECT pg_temp.ok(rx_ia_escolher('CLI-T169-W', '10')->>'provedor' = 'openai', 'antes do aceite, a clínica fica na OpenAI');
 
@@ -51,8 +51,8 @@ SELECT pg_temp.ok(rx_ia_escolher('CLI-T169-W', '10')->>'provedor' = 'openai', 'a
 SELECT pg_temp.ok(pg_temp.recusa('CLI-T169-NAO-EXISTE', now() - interval '1 hour', 'não existe'), 'recusa a clínica que não existe');
 SELECT pg_temp.ok(pg_temp.recusa('CLI-T169-W', NULL, 'falta a hora'), 'recusa a hora vazia');
 SELECT pg_temp.ok(pg_temp.recusa('CLI-T169-W', now() + interval '10 minutes', 'no futuro'), 'recusa a hora no futuro');
-SELECT pg_temp.ok(pg_temp.recusa('CLI-T169-W', TIMESTAMP '2026-12-08 23:59' AT TIME ZONE 'America/Sao_Paulo', 'antes de a Anthropic'),
-  'recusa a hora antes de a Anthropic entrar na v13 (8/12 às 23h59 em Brasília)');
+SELECT pg_temp.ok(pg_temp.recusa('CLI-T169-W', TIMESTAMP '2026-12-09 23:59' AT TIME ZONE 'America/Sao_Paulo', 'antes de a Anthropic'),
+  'recusa a hora antes de a Anthropic entrar na v14 (9/12 às 23h59 em Brasília)');
 CREATE FUNCTION pg_temp.recusa_texto(p_cli text, p_hora text, p_trecho text) RETURNS boolean LANGUAGE plpgsql AS $$
 BEGIN
   PERFORM rx_termos_aceite_whatsapp_texto(p_cli, p_hora);
@@ -69,20 +69,20 @@ SELECT pg_temp.ok(pg_temp.aceites('CLI-T169-W') = 0, 'nenhuma recusa gravou nada
 CREATE TEMP TABLE t169_hora AS SELECT date_trunc('second', now() - interval '1 hour') AS hora;
 SELECT pg_temp.ok((rx_termos_aceite_whatsapp('CLI-T169-W', (SELECT hora FROM t169_hora))->>'gravado')::boolean, 'grava o aceite');
 SELECT pg_temp.ok((SELECT count(*) = 1 FROM aceites_documentos a, t169_hora h WHERE a.cliente_id = 'CLI-T169-W' AND a.documento = 'termos'
-    AND a.versao = '2026-12-v13' AND a.contexto = 'WhatsApp, confirmado pelo Jean' AND a.aceito_em = h.hora AND a.ip = '' AND a.user_agent = ''),
+    AND a.versao = '2026-12-v14' AND a.contexto = 'WhatsApp, confirmado pelo Jean' AND a.aceito_em = h.hora AND a.ip = '' AND a.user_agent = ''),
   'o aceite tem a versão, o canal "WhatsApp, confirmado pelo Jean" e a hora do ok, sem IP nem navegador');
 SELECT pg_temp.ok((SELECT count(*) = 1 FROM central_registro WHERE evento = 'termos_aceite_whatsapp' AND detalhe->>'cliente_id' = 'CLI-T169-W'),
   'uma linha no registro da Central');
-SELECT pg_temp.ok(rx_termos_aceitou('CLI-T169-W', '2026-12-v13'), 'a clínica conta como quem aceitou a v13');
+SELECT pg_temp.ok(rx_termos_aceitou('CLI-T169-W', '2026-12-v14'), 'a clínica conta como quem aceitou a v14');
 SELECT pg_temp.ok(pg_temp.recusa('CLI-T169-W', now() + interval '1 day', 'no futuro'), 'a recusa da hora no futuro vale também depois do aceite');
 
 -- 5) A hora em texto: Brasília, no fim do minuto (a T, que aceita assim).
 INSERT INTO cadastro (cliente_id, email, nome_exibicao, status, ativo, modalidade, versao_termos, interna)
 VALUES ('CLI-T169-T', 't@clinica-t169.test', 'Clínica T169 T', 'Ativo', 'SIM', 'contratado', '2026-12-v12', 'NAO');
 -- Uma chamada por comando: a ordem dentro de um AND não é garantida.
-SELECT pg_temp.ok((rx_termos_aceite_whatsapp_texto('CLI-T169-T', '2026-12-09 10:30')->>'gravado')::boolean, 'grava o aceite pela hora em texto');
-SELECT pg_temp.ok((SELECT aceito_em = TIMESTAMPTZ '2026-12-09 13:30:59+00' FROM aceites_documentos WHERE cliente_id = 'CLI-T169-T' AND versao = '2026-12-v13'),
-  '"2026-12-09 10:30" (Brasília) vira 13:30:59 em UTC: o fim do minuto, nunca antes do ok');
+SELECT pg_temp.ok((rx_termos_aceite_whatsapp_texto('CLI-T169-T', '2026-12-10 08:30')->>'gravado')::boolean, 'grava o aceite pela hora em texto');
+SELECT pg_temp.ok((SELECT aceito_em = TIMESTAMPTZ '2026-12-10 11:30:59+00' FROM aceites_documentos WHERE cliente_id = 'CLI-T169-T' AND versao = '2026-12-v14'),
+  '"2026-12-10 08:30" (Brasília) vira 11:30:59 em UTC: o fim do minuto, nunca antes do ok');
 
 -- 2) Não duplica.
 SELECT pg_temp.ok(NOT (rx_termos_aceite_whatsapp('CLI-T169-W', now() - interval '5 minutes')->>'gravado')::boolean, 'chamar de novo devolve "não gravado"');
@@ -96,8 +96,8 @@ SELECT pg_temp.ok(rx_ia_escolher('CLI-T169-W', '10')->>'provedor' = 'claude' AND
 SELECT pg_temp.ok(rx_ia_escolher('CLI-T169-S', '10')->>'provedor' = 'openai', 'quem não aceitou continua na OpenAI');
 CREATE TEMP TABLE t169_rodada AS SELECT * FROM rx_termos_avisos_reservar(500, pg_temp.em(1, 10));
 SELECT pg_temp.ok(NOT EXISTS (SELECT 1 FROM t169_rodada WHERE cliente_id IN ('CLI-T169-W', 'CLI-T169-J')),
-  'o 25 não manda o aviso de 30 dias da v13 a quem aceitou (pelo WhatsApp ou no painel)');
-SELECT pg_temp.ok(EXISTS (SELECT 1 FROM t169_rodada WHERE cliente_id = 'CLI-T169-S' AND versao = '2026-12-v13'),
+  'o 25 não manda o aviso de 30 dias da v14 a quem aceitou (pelo WhatsApp ou no painel)');
+SELECT pg_temp.ok(EXISTS (SELECT 1 FROM t169_rodada WHERE cliente_id = 'CLI-T169-S' AND versao = '2026-12-v14'),
   'e manda a quem não aceitou');
 
 ROLLBACK;

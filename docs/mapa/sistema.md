@@ -158,7 +158,7 @@ flowchart LR
 ```
 
 - **Quem responde** (`rx_ia_escolher`): o Claude Sonnet 5.5 quando a chave vale para a origem (a `ia_claude_interna`: a
-  clínica interna e a IA da Central; a `ia_claude_todas`: todas as clínicas com os Termos v13 valendo, em Mais › Ajustes da Central) e a reserva está
+  clínica interna e a IA da Central; a `ia_claude_todas`: todas as clínicas com os Termos v14 valendo, em Mais › Ajustes da Central) e a reserva está
   desligada; senão, a OpenAI de hoje. Na dúvida (o banco sem resposta), a OpenAI.
 - **O cache:** as instruções vêm em duas partes (o texto fixo e o que vale só para esta mensagem); o 08 põe o ponto de
   cache no fim do texto fixo e na última mensagem. O consumo (entrada, saída, cache lido e cache gravado) fica na

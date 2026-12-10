@@ -517,3 +517,23 @@ O texto, sem termo técnico, para quando o critério estiver cumprido:
 > agendas estão iguais. Pode religar a assistente e os lembretes. A consulta que não estiver no Reservio não recebe
 > lembrete e aparece para vocês conferirem em "Precisa de você". Se alguma consulta do Reservio não aparecer na RXSync
 > em até 10 minutos, nos avise que olhamos na hora.
+
+## O religar (09/12/2026): liberado, e o incidente fecha com a clínica religando
+
+**A contagem deu "igual" duas vezes seguidas** (itens 1 e 3 do critério acima), às 14h14 e às 15h24 de 09/12/2026
+(horário de Brasília), com 70 minutos entre elas (o mínimo era 10). Na consulta do item 3, tudo zerado:
+`sem_reserva_48h` 0, `sem_conferir_48h` 0 e tarefas abertas 0.
+
+**As consultas 14 e 18** (as da "voltou" do critério, item 4) têm o `motivo_cancelamento` vazio. Pela regra da tabela
+da seção "A contagem de 09/12/2026", isso quer dizer que são **remarcações legítimas feitas no Reservio**, e não
+consultas canceladas que voltaram: nada a cancelar de novo.
+
+**A CLI-904 está liberada para religar.** O que falta é só o que não é do banco:
+
+1. O Jean faz a conferência com a clínica (o número da clínica no Reservio igual ao "Reservio hoje" e ao "RXSync hoje",
+   item 2, e o teste de ponta a ponta, item 5).
+2. A clínica toca em "Retomar a assistente" no painel (o cartão "A assistente está pausada", DEC-317); os lembretes
+   voltam junto, pela regra da própria assistente.
+
+**O incidente fecha com o religar feito pela clínica.** Nenhum conserto novo e nenhuma DEC nova: o que mudou no
+sistema está nas DEC-311, DEC-312, DEC-313, DEC-318 e DEC-320.
