@@ -1,0 +1,26 @@
+{
+  "_sobre": "Workflow 25 (DEC-330, sql/176): resumo do teste na frequência semanal; no ar há 7 dias, nenhum resumo ainda; 3 mensagens ontem, 4 há 5 dias, 1 consulta há 3 dias e 50 mensagens antes do go-live (fora). Esperado: às 9h, o resumo da semana, com o período (do go-live até ontem) e os números da semana toda, não os de ontem. (antes: psql -c \"UPDATE estado_workflows SET valor = jsonb_build_object('em', now() - interval '60 days') WHERE workflow = 'teste_gestao' AND chave = 'desde'; INSERT INTO cadastro (cliente_id, email, nome_exibicao, representante_nome, status, ativo, modalidade, plano, valor_mensal, valor_setup, data_aceite, data_golive, trial_fim, trial_aviso, resumo_teste_frequencia) VALUES ('CLI-RS7', 'cli-rs7@clinica.test', 'Clínica CLI-RS7', 'Ana Souza', 'Ativo', 'SIM', 'teste', 'Essencial', '299', '999', to_char((now() AT TIME ZONE 'America/Sao_Paulo')::date - 8, 'YYYY-MM-DD') || ' 10:00:00', to_char((now() AT TIME ZONE 'America/Sao_Paulo')::date - 7, 'YYYY-MM-DD') || ' 14:38', to_char((now() AT TIME ZONE 'America/Sao_Paulo')::date + 23, 'YYYY-MM-DD'), '', 'semanal'); INSERT INTO uso_mensagens (cliente_id, dia, recebidas, enviadas) VALUES ('CLI-RS7', (now() AT TIME ZONE 'America/Sao_Paulo')::date - 1, 3, 3); INSERT INTO uso_mensagens (cliente_id, dia, recebidas, enviadas) VALUES ('CLI-RS7', (now() AT TIME ZONE 'America/Sao_Paulo')::date - 5, 4, 4); INSERT INTO uso_mensagens (cliente_id, dia, recebidas, enviadas) VALUES ('CLI-RS7', (now() AT TIME ZONE 'America/Sao_Paulo')::date - 8, 50, 50); INSERT INTO agendamentos (cliente_id, nome_paciente, telefone_paciente, servico, inicio, fim, status, criado_por, criado_em) VALUES ('CLI-RS7', 'Paciente Teste', '11900000001', 'Consulta', now() + interval '2 days', now() + interval '2 days 30 min', 'confirmado', 'ia', ((((now() AT TIME ZONE 'America/Sao_Paulo')::date - 3) + time '15:00') AT TIME ZONE 'America/Sao_Paulo'));\")",
+  "inicio": "Ler cadastros",
+  "itens": [
+    {}
+  ],
+  "ate": "Classificar",
+  "_espera": [
+    "\"acao\":\"jornada\"",
+    "\"jornada_tipo\":\"resumo\"",
+    "Seu teste: o que a assistente fez nesta semana",
+    "este é o resumo da semana da assistente do Clínica CLI-RS7, de ",
+    "Mensagens de pacientes</td><td style=\\\"padding:8px 0;border-bottom:1px solid #E3E7E8;text-align:right\\\"><strong>7</strong>",
+    "Consultas marcadas pela assistente</td><td style=\\\"padding:8px 0;border-bottom:1px solid #E3E7E8;text-align:right\\\"><strong>1</strong>",
+    "Faltam 23 dias de teste"
+  ],
+  "_nao_espera": [
+    "o que a assistente fez ontem",
+    "Mensagens de pacientes</td><td style=\\\"padding:8px 0;border-bottom:1px solid #E3E7E8;text-align:right\\\"><strong>3</strong>",
+    "Mensagens de pacientes</td><td style=\\\"padding:8px 0;border-bottom:1px solid #E3E7E8;text-align:right\\\"><strong>57</strong>",
+    "Ela ainda não atendeu ninguém"
+  ],
+  "_ambiente": {
+    "SIMULAR_AGORA": "09:00"
+  }
+}
