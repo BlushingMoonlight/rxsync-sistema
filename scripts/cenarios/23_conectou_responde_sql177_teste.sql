@@ -67,4 +67,13 @@ SELECT pg_temp.ok((rx_central_cliente('situacao_retomar', '{"cliente_id":"CLI-T1
 SELECT pg_temp.ok(pg_temp.ativo('CLI-T177B') = 'SIM' AND (SELECT pausa_central_em FROM cadastro WHERE cliente_id = 'CLI-T177B') = '', 'retomada pela Central: a marca sai');
 SELECT pg_temp.ok(rx_assistente_conexao('CLI-NAO-EXISTE', true) = 'igual', 'a clínica que não existe: igual, sem erro');
 
+-- a mensagem que chega na reconexão, antes de a vigia religar, espera; a da clínica pausada de propósito, não
+UPDATE cadastro SET pausa_central_em = '', ativo = 'NAO', pausa_conexao_em = '2026-12-10 14:20' WHERE cliente_id = 'CLI-T177A';
+SELECT pg_temp.ok(rx_espera_guardar('9971', '501', 'WAID:T177X', ''), 'parada pela desconexão: a mensagem espera');
+UPDATE cadastro SET pausa_pedido_em = '2026-12-10 15:00' WHERE cliente_id = 'CLI-T177A';
+SELECT pg_temp.ok(NOT rx_espera_guardar('9971', '502', 'WAID:T177Y', ''), 'pausada a pedido: não espera');
+UPDATE cadastro SET pausa_pedido_em = '' WHERE cliente_id = 'CLI-T177A';
+SELECT pg_temp.ok(pg_temp.lote('CLI-T177A', '{"falhas":0,"estado":"open"}') ->> 'voltou' = '1', 'a vigia religa');
+SELECT pg_temp.ok(rx_espera_conferir('9971', '501', 'WAID:T177X') ->> 'acao' = 'responder', 'religada: a mensagem que esperou é respondida');
+
 ROLLBACK;

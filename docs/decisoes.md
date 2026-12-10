@@ -10090,6 +10090,10 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
   - **a pausa de propósito continua:** a pausa a pedido e a do Jean pela Central, a do painel, a suspensão (equipe ou
     cobrança), o congelamento, o fim do teste, o teste vencido e o contrato encerrado nunca são desfeitos pela
     reconexão. Só a parada que a própria desconexão fez (a marca `pausa_conexao_em`) volta sozinha;
+  - **a mensagem da reconexão não se perde:** a mensagem nova que chega depois de reconectar e antes de a vigia religar
+    (até 5 minutos) espera, como a do go-live (DEC-319), e é respondida quando a assistente volta. A mensagem de quando
+    o WhatsApp estava fora, que o WhatsApp entrega na reconexão, continua sem resposta (mais velha que 10 minutos pelo
+    carimbo do WhatsApp, DEC-272);
   - **uma falha do nosso lado nunca cala as clínicas:** sem um estado real do WhatsApp (`close` ou `connecting`), ou com
     metade ou mais das clínicas fora juntas (DEC-223), ninguém para;
   - **no Merge, ninguém liga sozinho:** as clínicas no ar (Ativo ou Em teste, go-live feito) com a assistente parada
@@ -10097,7 +10101,8 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
     (Clientes › a clínica › Ações › "Retomar o atendimento"). A lista sai da consulta só de leitura da descrição do PR.
 - **O código (saiu):** o `sql/177` (as colunas `cadastro.pausa_conexao_em` e `cadastro.pausa_central_em`; a
   `rx_assistente_pode_voltar`, a `rx_assistente_conexao` e a `rx_assistente_conexao_lote`; a `rx_cadastro_pausa_limpar`,
-  cópia da do `sql/165`, que limpa também as duas marcas novas; a marca do Merge); o workflow 23 (a vigia lê também quem
+  cópia da do `sql/165`, que limpa também as duas marcas novas; a `rx_espera_guardar`, cópia da do `sql/166`, com a
+  clínica parada pela desconexão; a marca do Merge); o workflow 23 (a vigia lê também quem
   parou pela desconexão; o "Mudou a conexão?" guarda o estado do WhatsApp; o "Gravar estado da conexão" chama a
   `rx_assistente_conexao_lote`); o teste `23_conectou_responde_sql177_teste.sql`.
 - **Por quê:** o passo extra entre conectar e funcionar custou uma clínica. A regra no banco, numa função só, vale igual

@@ -23,8 +23,12 @@ SET LOCAL statement_timeout = '60s';
 --     da Evolution nunca cala as clínicas.
 --   rx_cadastro_pausa_limpar (a do sql/165): também limpa a pausa_conexao_em e a pausa_central_em quando a assistente
 --     volta a atender, por qualquer caminho.
--- Quem usa: o workflow 23 (a vigia da conexão) e, pela marca, o 04 (a Central) e o 29 (o painel).
--- Funções copiadas (só os trechos marcados "sql/177" mudam): rx_cadastro_pausa_limpar (sql/165).
+-- Quem usa: o workflow 23 (a vigia da conexão), o 10 (Guardar na espera) e, pela marca, o 04 (a Central) e o 29 (o painel).
+--   rx_espera_guardar (a do sql/166): a clínica parada só pela desconexão também guarda a mensagem nova na espera
+--     (DEC-319): a que chega na reconexão, antes de a vigia religar (até 5 minutos), é respondida quando a assistente
+--     volta; a do histórico (mais velha que 10 minutos pelo carimbo do WhatsApp) continua sem resposta (DEC-272).
+-- Funções copiadas (só os trechos marcados "sql/177" mudam): rx_cadastro_pausa_limpar (sql/165) e rx_espera_guardar
+-- (sql/166).
 -- Pode rodar de novo: sim (ADD COLUMN IF NOT EXISTS, CREATE OR REPLACE; a marca do item 4 só vai para quem não a tem).
 -- =====================================================================================================================
 SET client_min_messages = warning;
@@ -105,6 +109,40 @@ BEGIN
   RETURN jsonb_build_object('parou', v_parou, 'voltou', v_voltou);
 END $$;
 COMMENT ON FUNCTION rx_assistente_conexao_lote(jsonb, boolean) IS 'A vigia do 23 (Gravar estado da conexão) aplica a regra a cada clínica vigiada (sql/177, DEC-331): aberta agora, volta; a queda confirmada com o estado real do WhatsApp (close ou connecting), sem o problema geral do nosso lado, para. Devolve as contagens.';
+
+-- ============================================================ 3b) a mensagem da reconexão espera (a do sql/166)
+
+CREATE OR REPLACE FUNCTION rx_espera_guardar(p_caixa text, p_conversa text, p_mensagem text, p_canal text DEFAULT '') RETURNS boolean
+LANGUAGE plpgsql AS $$
+DECLARE v_caixa text := left(btrim(COALESCE(p_caixa, '')), 40); v_conv text := left(btrim(COALESCE(p_conversa, '')), 30);
+        v_msg text := left(btrim(COALESCE(p_mensagem, '')), 200); c cadastro;
+BEGIN
+  IF v_caixa = '' OR v_conv = '' OR v_msg !~ '^WAID:.+' OR COALESCE(p_canal, '') = 'Channel::WebWidget' THEN RETURN false; END IF;
+  DELETE FROM estado_workflows WHERE workflow = '10_espera' AND atualizado_em < now() - interval '2 hours';
+  -- A caixa já é de uma clínica? Só a em implantação espera; a no ar não precisa, e a pausada ou suspensa fica calada.
+  SELECT * INTO c FROM cadastro
+   WHERE inbox_id = v_caixa OR inbox_id_whatsapp = v_caixa OR inbox_id_teste = v_caixa
+   ORDER BY COALESCE(ativo = 'SIM', false) DESC, row_number LIMIT 1;
+  -- sql/177 (DEC-331): a clínica parada só pela desconexão também espera: na reconexão, a mensagem nova que chega antes
+  -- de a vigia do 23 religar a assistente (até 5 minutos) é respondida quando ela volta, e não se perde.
+  IF c.cliente_id IS NOT NULL AND (c.ativo IS NOT DISTINCT FROM 'SIM'
+     OR (btrim(COALESCE(c.status, '')) <> 'Em implantação' AND NOT rx_assistente_pode_voltar(c))) THEN
+    RETURN false;
+  END IF;
+  PERFORM pg_advisory_xact_lock(hashtext('rx_espera_guardar|' || v_caixa));
+  IF NOT EXISTS (SELECT 1 FROM estado_workflows WHERE workflow = '10_espera' AND chave = v_caixa || '|' || v_conv)
+     AND (SELECT count(*) FROM estado_workflows WHERE workflow = '10_espera' AND chave LIKE v_caixa || '|%') >= 20 THEN
+    RETURN false;
+  END IF;
+  INSERT INTO estado_workflows (workflow, chave, valor, atualizado_em)
+  VALUES ('10_espera', v_caixa || '|' || v_conv, jsonb_build_object('mensagem', v_msg, 'chegou', now()), now())
+  ON CONFLICT (workflow, chave) DO UPDATE SET valor = EXCLUDED.valor, atualizado_em = now();
+  RETURN true;
+EXCEPTION WHEN others THEN
+  RAISE WARNING 'rx_espera_guardar: %', SQLERRM;
+  RETURN false;
+END $$;
+COMMENT ON FUNCTION rx_espera_guardar(text, text, text, text) IS 'A mensagem do WhatsApp que chega antes do go-live espera a clínica ir ao ar (sql/166, DEC-319; sql/177, DEC-331: também a clínica parada só pela desconexão, até a vigia religar): guarda em estado_workflows (10_espera, caixa|conversa) só o id da última mensagem da conversa e a hora da chegada. Não espera: chat de site, caixa de clínica pausada, suspensa ou no ar, mais de 20 conversas na caixa. Nunca dá erro. Quem usa: workflow 10 (Guardar na espera).';
 
 -- ============================================================ 4) no Merge, ninguém liga sozinho
 
