@@ -142,7 +142,7 @@ correspondente.
 | [DEC-157](#dec-157) | A assistente se apresenta pela frase da clínica; sem texto fixo de emergência (o S6 não será feito) | substituída em parte pela DEC-282 (o prompt já não acrescenta "um atendimento automatizado e não uma pessoa": ela se apresenta como assistente virtual uma vez; a frase da clínica continua decidindo) | S6 |
 | [DEC-164](#dec-164) | Taxa de implantação de R$ 999 mantida e explicada no site | substituída por DEC-182 | — |
 | [DEC-165](#dec-165) | Plano Gestão: o selo continua "Recomendado" | vigente | — |
-| [DEC-166](#dec-166) | Teste grátis: libera tudo do Gestão e segue a jornada da P5 | vigente | — |
+| [DEC-166](#dec-166) | Teste grátis: libera tudo do Gestão e segue a jornada da P5 | vigente (a frequência do resumo, diária ou semanal, entrou na DEC-330) | — |
 | [DEC-167](#dec-167) | Jurídico sem advogado: cada ponto pelo caminho mais cuidadoso que o código já cumpre | vigente | J-47 |
 | [DEC-168](#dec-168) | Cadastro da clínica: 5 anos depois do fim, saem os dados pessoais; ficam o código, as datas, o plano e os aceites | vigente | N-71 |
 | [DEC-169](#dec-169) | Promessas de segurança (#101): TLS e OpenAI com prova; termo de confidencialidade pronto; a #101 fecha | vigente | T-6, T-7 |
@@ -357,6 +357,7 @@ correspondente.
 | [DEC-326](#dec-326) | O assistente de gestão num balão no canto de baixo, com a apresentação de 3 passos na primeira vez, e no painel em todos os planos (o WhatsApp e o resumo do dia seguem do Gestão): nasce ligado, 20 perguntas por dia no Essencial e no teste, "Desfazer" por 24 horas; a Central com o mesmo balão, sem exemplos (desenho em `docs/front/assistente-balao.md`; o código vem depois) | vigente | — |
 | [DEC-327](#dec-327) | Mensagem que a própria clínica manda do celular (fromMe) nunca é pergunta ao assistente de gestão: o 10 só abre o 13 com a mensagem confirmada na Evolution como vinda do contato; sem a confirmação, a mensagem do número do dono não é respondida nem conta no limite | vigente | — |
 | [DEC-328](#dec-328) | A importação da agenda aceita o arquivo .ics do Google Agenda, do Outlook e do Calendário do Mac (RFC 5545), em todos os planos, no molde da DEC-093: lido no aparelho, sem escolher colunas, o título vira o nome, o telefone vem do título (ou o celular da descrição e do local), e o número repetido em nomes diferentes é descartado; a consulta sem telefone entra sem paciente e sem lembrete, e a prévia diz quantas; eventos repetidos só de 12 meses atrás a 12 à frente; nenhuma integração com o Google (`sql/174`) | vigente | — |
+| [DEC-330](#dec-330) | O resumo do teste grátis por e-mail tem frequência por clínica: diária (o padrão de todas) ou semanal (a semana toda, quando o período desde o último resumo, ou o go-live, chega a 7 dias), mudada na Central (Configurações da clínica), sem código de clínica no workflow 25; a CLI-914 fica no semanal (`sql/176`) | vigente | — |
 | [DEC-099](#dec-099) | Link de pagamento para a consulta marcada pela equipe, só quando ela pede | vigente | — |
 
 ## Códigos antigos
@@ -9972,3 +9973,44 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
 - **Origem:** decisão do Jean de 10/12/2026, trazida pelo orquestrador.
 - **Mapa:** [painel](mapa/painel.md), [painel-novo](mapa/painel-novo.md), [atendimento](mapa/atendimento.md),
   [banco](mapa/banco.md), [funcionalidades](mapa/funcionalidades.md)
+
+### DEC-330
+**O resumo do teste grátis por e-mail tem frequência por clínica: diária (o padrão) ou semanal**
+- **Data:** 10/12/2026.
+- **Contexto:** a decisão do Jean de 10/12/2026, trazida pelo orquestrador. O resumo do teste (DEC-166) sai todo dia,
+  com os números de ontem; num teste mais longo, como o de 30 dias da CLI-914 (DEC-323, `sql/170`), seriam 30 e-mails.
+- **Decisão:**
+  - **o fluxo (sem visual):** quem escolhe é a equipe da RXSync, na Central, na página da clínica (a ficha em Clientes, aba
+    Cadastro, grupo Configurações, "Frequência do resumo do teste"), uma lista fechada de duas opções: **diário** (o
+    padrão de todas as clínicas, também das que já existiam) ou **semanal**. Uso raro (na chegada de um teste longo);
+    toques da ficha da clínica até salvar: 4 (a aba Cadastro, o grupo Configurações, a lista e "Salvar"), mais a
+    confirmação de sempre (nível 1, o registro e Avisos só com o nome do campo). A clínica não vê nem muda isso no painel;
+  - **diário:** exatamente como na DEC-166 (do dia seguinte ao go-live até o último dia do teste, depois das 8h, com os
+    números de ontem);
+  - **semanal:** o workflow 25 manda o resumo quando o período (do dia do último resumo, ou do go-live se nunca saiu um,
+    até ontem) chega a **7 dias ou mais**, com os números do período inteiro (mensagens de pacientes, consultas marcadas
+    pela assistente e presenças confirmadas), o assunto "Seu teste: o que a assistente fez nesta semana" e as datas no
+    texto ("de DD/MM/AAAA a DD/MM/AAAA"). Trocar de diário para semanal conta a semana a partir do último resumo; de
+    semanal para diário, o diário volta no dia seguinte. O pedaço final do teste com menos de 7 dias não ganha resumo
+    próprio: os números do teste vão no aviso de 2 dias antes do fim e o e-mail do fim fecha o teste (DEC-166);
+  - **o que não muda:** um e-mail por dia no máximo, o aviso, a suspensão e a exclusão antes do resumo, só no teste
+    novo (DEC-166), nada de paciente no e-mail, gravado depois que o Resend aceita (`25_jornada`). **Nenhum código de
+    clínica no workflow**: o 25 lê a frequência pela `rx_teste_jornada`;
+  - **a CLI-914 fica no semanal** (o `sql/176` grava; pode rodar de novo e não faz nada se ela não existir).
+- **O código (saiu):** o `sql/176` (a coluna `cadastro.resumo_teste_frequencia`, `'diario'` por padrão; a
+  `rx_central_campos`, cópia da do `sql/029`, com o campo nas configurações; a `rx_central_validar`, cópia da do
+  `sql/173`, com a lista fechada, o vazio vale diário; a `rx_teste_jornada`, cópia da do `sql/068`, com a `frequencia` e,
+  no semanal, a `semana` com o período e os números; o go-live lido pelos 10 primeiros caracteres do `data_golive`, que o
+  cadastro grava com a hora, o que também corrige os números do teste no aviso de 2 dias antes); o nó "Classificar" do
+  workflow 25; a Central (`central/fonte/05_clientes.js` do `rxsync`, o campo como lista); os cenários
+  `25_resumo_semanal_*` e `25_resumo_diario_padrao` e o teste `25_resumo_frequencia_sql176_teste.sql`.
+- **Por quê:** um e-mail por dia ao longo de um teste longo cansa a clínica; a semana inteira mostra melhor o que a
+  assistente fez. Um ajuste por clínica, e não um código de clínica no workflow, deixa a regra igual para todas.
+- **Descartado:** o código da CLI-914 no workflow (regra só para uma clínica); o ajuste no painel da clínica (o pedido é
+  da equipe; fica para depois, se uma clínica pedir); semanal com dia fixo da semana (a contagem desde o último resumo
+  não depende do dia do go-live nem de um dia perdido por outra ação).
+- **Situação:** vigente. Completa a DEC-166.
+- **Código antigo:** —
+- **Origem:** decisão do Jean de 10/12/2026, trazida pelo orquestrador.
+- **Mapa:** [clientes](mapa/clientes.md), [banco](mapa/banco.md), [funcionalidades](mapa/funcionalidades.md),
+  [central](mapa/central.md), [painel-novo](mapa/painel-novo.md)

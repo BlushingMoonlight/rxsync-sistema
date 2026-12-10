@@ -247,7 +247,7 @@ Todos saem pelo Resend. A entrega 5 muda só o visual (P12, onda 6) e o texto, c
 | 02 | Alerta na Central | aviso de Alertas ou falha (e o "Mandar alerta de teste"), só ao e-mail de cadastro da Central, sem o texto (DEC-179) | — |
 | 04 (banco) | Código de entrada na Central: (código) | entrar, criar ou trocar a senha da Central (DEC-186) | — |
 | 30 | Implantação completa — RXSync | quem marcou a Implantação completa, junto com a primeira cobrança (DEC-182; antes, "Taxa de implantação") | — |
-| 25 | Conecte o WhatsApp hoje e comece o teste · Seu teste: o que a assistente fez ontem (e os outros da jornada do teste) | jornada do dia 0 ao dia 5 do teste grátis (DEC-166, `sql/068`) | — |
+| 25 | Conecte o WhatsApp hoje e comece o teste · Seu teste: o que a assistente fez ontem · Seu teste: o que a assistente fez nesta semana (e os outros da jornada do teste) | jornada do dia 0 ao dia 5 do teste grátis (DEC-166, `sql/068`); o da semana na clínica com a frequência semanal (DEC-330, `sql/176`) | — |
 | banco (`termos_versoes`, `termos_avisos`) | Termos atualizados (a faixa, com o aceite antecipado) | desde a publicação da versão nova; sem o aviso por e-mail, "A versão nova está disponível para aceite", sem data; com ele, "Valem para a sua clínica depois de" a data do aviso mais 30 dias (DEC-290; antes, a chave de cada versão na Central, da `termos_v8` à `termos_v12`) | — |
 
 Regras da onda 6 (P12): fonte do sistema (Arial ou Helvetica), cores escritas em cada elemento, 600 px de largura,

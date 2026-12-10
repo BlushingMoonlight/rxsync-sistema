@@ -161,7 +161,7 @@ flowchart LR
   C --> EN[encerrar: passou o trial_fim]
   C --> RE[reativar ou converter:<br/>status Pago]
   C --> PA[parado: 3 dias sem ir ao ar]
-  C --> JO[jornada do teste novo:<br/>dia 0 conectar, resumo diário]
+  C --> JO[jornada do teste novo:<br/>dia 0 conectar, resumo diário<br/>ou semanal pela clínica]
   C --> AX[avisar exclusão]
   C --> EX[expurgar]
   EX --> FORA[Asaas, Evolution,<br/>Chatwoot, rx_clinica_apagar]
@@ -178,7 +178,7 @@ flowchart LR
 | 25 (parado) | 02 | Cadastrou há 3 dias e não foi ao ar: aviso único em Clientes (`parado_aviso`). |
 | 25 (e-mails de etapa, DEC-301) | Resend | O contrato parado e o lembrete do dia do cadastro levam ao "Entrar no painel" (`/painel/#codigo`, com o código no e-mail; o painel abre no passo em que a clínica parou), sem o formulário nem o link do e-mail que saíram. |
 | 25 (parado, fim do teste) | `maria_saida` | Desde o `sql/135` (DEC-279): o `parado_aviso` e o `trial_aviso` gravados põem o `onboarding.parado` (etapa e dias parado) e o `teste.acabando` (fim do teste e plano) na fila da Maria, pelos gatilhos do `cadastro`; desligados até cada tipo entrar na `maria_eventos`. |
-| 25 (jornada, DEC-166, `sql/068`) | Resend, `estado_workflows` | Só no teste aceito depois do `sql/068` (`_jornada` do "Ler cadastros", `rx_teste_jornada`): no dia 0, às 18h, sem WhatsApp, o e-mail "Conecte o WhatsApp hoje e comece o teste"; do dia seguinte ao go-live até o último dia, depois das 8h, o resumo diário (mensagens, consultas marcadas pela assistente e presenças confirmadas de ontem); um por dia, só quando não há outra ação, gravado depois que o Resend aceita (`rx_teste_jornada_marcar`, `25_jornada`). O aviso do dia 5 e o e-mail do fim ganham os números do teste e o que o plano escolhido não inclui. Durante o teste novo, a `rx_recursos` libera tudo do Gestão (sem o Enterprise). |
+| 25 (jornada, DEC-166, `sql/068`) | Resend, `estado_workflows` | Só no teste aceito depois do `sql/068` (`_jornada` do "Ler cadastros", `rx_teste_jornada`): no dia 0, às 18h, sem WhatsApp, o e-mail "Conecte o WhatsApp hoje e comece o teste"; do dia seguinte ao go-live até o último dia, depois das 8h, o resumo diário (mensagens, consultas marcadas pela assistente e presenças confirmadas de ontem) ou, na clínica com a frequência semanal (`resumo_teste_frequencia`, DEC-330, `sql/176`, mudada na Central, nas Configurações da ficha), o resumo da semana, quando o período desde o último resumo (ou o go-live) chega a 7 dias, com os números do período e as datas, assunto "Seu teste: o que a assistente fez nesta semana" (a `rx_teste_jornada` devolve a `frequencia` e a `semana`; nenhum código de clínica no 25); um por dia, só quando não há outra ação, gravado depois que o Resend aceita (`rx_teste_jornada_marcar`, `25_jornada`). O aviso do dia 5 e o e-mail do fim ganham os números do teste e o que o plano escolhido não inclui. Durante o teste novo, a `rx_recursos` libera tudo do Gestão (sem o Enterprise). |
 | 25 (avisar exclusão, expurgar) | Asaas, Evolution API, Chatwoot, Postgres | Avisa em Sistema; no ciclo seguinte cancela assinatura e taxa, apaga a instância, os contatos da clínica no Chatwoot (menos os protegidos, e só com o token de um administrador do Chatwoot, conferido em `/api/v1/profile`; DEC-149) e as caixas, roda `rx_clinica_apagar`, esvazia a FAQ e limpa o cadastro (`status = 'Dados apagados'`). Para adiar, data futura em `expurgo_aviso`. |
 
 ## 26 a 28: plano Enterprise
@@ -345,3 +345,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-310](../decisoes.md#dec-310) · O "Conectar o WhatsApp" pergunta qual número vai atender antes do código; o 23 grava o número escolhido (`sql/157`) e pede o código para ele; o teste grátis conta por ele
 - [DEC-314](../decisoes.md#dec-314) · O número do Jean e o da Maria nunca viram o WhatsApp de uma clínica: a recusa no conectar, o go-live parado com aviso e o gatilho no `cadastro` (`sql/161`)
 - [DEC-315](../decisoes.md#dec-315) · O go-live parado com o WhatsApp conectado avisa em Alertas; o painel só diz "no ar" depois do go-live e diz o que falta (`sql/162`)
+- [DEC-330](../decisoes.md#dec-330) · O resumo do teste grátis com frequência por clínica: diário (o padrão) ou semanal, mudada na Central; a CLI-914 no semanal (`sql/176`)
