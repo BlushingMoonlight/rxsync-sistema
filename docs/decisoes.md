@@ -360,6 +360,7 @@ correspondente.
 | [DEC-328](#dec-328) | A importação da agenda aceita o arquivo .ics do Google Agenda, do Outlook e do Calendário do Mac (RFC 5545), em todos os planos, no molde da DEC-093: lido no aparelho, sem escolher colunas, o título vira o nome, o telefone vem do título (ou o celular da descrição e do local), e o número repetido em nomes diferentes é descartado; a consulta sem telefone entra sem paciente e sem lembrete, e a prévia diz quantas; eventos repetidos só de 12 meses atrás a 12 à frente; nenhuma integração com o Google (`sql/174`) | vigente (as questões responderam na DEC-329) | — |
 | [DEC-329](#dec-329) | As respostas do Jean às questões da DEC-328: a planilha CSV também aceita a consulta sem telefone (sem lembrete); Hoje ("Precisa de você") e o filtro "Sem telefone" da Agenda mostram quantas e onde completar; quando o telefone chega, o lembrete passa a valer se a importação foi feita com "Mandar lembrete" (gatilho no banco, `sql/175`); os eventos que não são consultas ficam como estão | vigente | — |
 | [DEC-330](#dec-330) | O resumo do teste grátis por e-mail tem frequência por clínica: diária (o padrão de todas) ou semanal (a semana toda, quando o período desde o último resumo, ou o go-live, chega a 7 dias), mudada na Central (Configurações da clínica), sem código de clínica no workflow 25; a CLI-914 fica no semanal (`sql/176`) | vigente | — |
+| [DEC-331](#dec-331) | Conectou, responde: o WhatsApp conectado é a assistente funcionando; desconectou (queda confirmada), para; reconectou, volta sozinha, sem botão; a pausa de propósito (Central, Jean, painel, suspensão, cobrança, fim do teste, contrato) nunca liga com a reconexão; no Merge, as clínicas conectadas com a assistente parada ficam paradas, com a marca da RXSync (`sql/177`) | vigente | — |
 | [DEC-332](#dec-332) | Todas as clínicas no Claude com a chave `ia_claude_todas`, sem esperar os Termos v14 (a `rx_ia_claude_termos_ok` sai da escolha); a OpenAI fica só de reserva; a Política em vigor já cita a Anthropic, sem versão nova nem aviso; o risco jurídico escrito (`sql/178`) | vigente | — |
 | [DEC-333](#dec-333) | A clínica de teste nova, do zero: a `RX-TESTE`, interna, zerada, com o e-mail e o dono do painel `jean@rxsync.com.br` (`sql/179`); a marca de interna a deixa fora de leads, Maria, retomada, Termos, cobrança, teste e resumo; a `RX-TESTE-INTERNA` antiga fica até o PR que apaga os dados de teste | vigente | — |
 | [DEC-099](#dec-099) | Link de pagamento para a consulta marcada pela equipe, só quando ela pede | vigente | — |
@@ -10114,6 +10115,53 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
 - **Origem:** decisão do Jean de 10/12/2026, trazida pelo orquestrador.
 - **Mapa:** [clientes](mapa/clientes.md), [banco](mapa/banco.md), [funcionalidades](mapa/funcionalidades.md),
   [central](mapa/central.md), [painel-novo](mapa/painel-novo.md)
+
+### DEC-331
+**Conectou, responde: o WhatsApp conectado é a assistente funcionando**
+- **Data:** 10/12/2026.
+- **Contexto:** a decisão do Jean de 10/12/2026, às 18h35, trazida pelo orquestrador (uma clínica foi perdida por
+  isso). A assistente só responde com o `ativo` SIM (o "Ler cadastro" do workflow 10). Até aqui, a desconexão do
+  WhatsApp não mudava o `ativo`, e toda parada (a do painel, a da Central, a de antes) só voltava com um toque:
+  "Retomar a assistente" no painel ou "Retomar o atendimento" na Central. A clínica que reconectava achando que isso
+  religava ficava calada (o caso da DEC-317).
+- **Decisão:**
+  - **o fluxo (sem visual):** quem age é a clínica, no WhatsApp. Antes: conectar → (go-live do 23, até 5 minutos) →
+    responde; desconectar → nada muda no `ativo`; pausada → reconectar não basta, mais 1 toque ("Retomar a
+    assistente") ou o pedido à RXSync. Depois: conectar → responde (o go-live do 23, sem toque); desconectar (a queda
+    confirmada da DEC-257: 10 minutos fora, ou o aparelho desfeito) → para; reconectar → volta na checagem seguinte da
+    vigia (até 5 minutos), **0 toques**;
+  - **a pausa de propósito continua:** a pausa a pedido e a do Jean pela Central, a do painel, a suspensão (equipe ou
+    cobrança), o congelamento, o fim do teste, o teste vencido e o contrato encerrado nunca são desfeitos pela
+    reconexão. Só a parada que a própria desconexão fez (a marca `pausa_conexao_em`) volta sozinha;
+  - **a mensagem da reconexão não se perde:** a mensagem nova que chega depois de reconectar e antes de a vigia religar
+    (até 5 minutos) espera, como a do go-live (DEC-319), e é respondida quando a assistente volta. A mensagem de quando
+    o WhatsApp estava fora, que o WhatsApp entrega na reconexão, continua sem resposta (mais velha que 10 minutos pelo
+    carimbo do WhatsApp, DEC-272);
+  - **uma falha do nosso lado nunca cala as clínicas:** sem um estado real do WhatsApp (`close` ou `connecting`), ou com
+    metade ou mais das clínicas fora juntas (DEC-223), ninguém para;
+  - **no Merge, ninguém liga sozinho:** as clínicas no ar (Ativo ou Em teste, go-live feito) com a assistente parada
+    ganham a marca de pausa da RXSync (`pausa_central_em`) e só voltam quando o Jean liga cada uma pela Central
+    (Clientes › a clínica › Ações › "Retomar o atendimento"). A lista sai da consulta só de leitura da descrição do PR.
+- **O código (saiu):** o `sql/177` (as colunas `cadastro.pausa_conexao_em` e `cadastro.pausa_central_em`; a
+  `rx_assistente_pode_voltar`, a `rx_assistente_conexao` e a `rx_assistente_conexao_lote`; a `rx_cadastro_pausa_limpar`,
+  cópia da do `sql/165`, que limpa também as duas marcas novas; a `rx_espera_guardar`, cópia da do `sql/166`, com a
+  clínica parada pela desconexão; a marca do Merge); o workflow 23 (a vigia lê também quem
+  parou pela desconexão; o "Mudou a conexão?" guarda o estado do WhatsApp; o "Gravar estado da conexão" chama a
+  `rx_assistente_conexao_lote`); a `rx_painel_pausa`, cópia da do `sql/165`, com o `pausa_motivo` "desconectado" (nunca
+  "rxsync") e sem retomar pela clínica; o teste `23_conectou_responde_sql177_teste.sql`. No site (`rxsync`), o painel diz
+  só "Conectado, a assistente está respondendo" ou "Desconectado, a assistente parou" (a parada de propósito, o texto que
+  já existia); saíram a pergunta ao reconectar e os textos de "continua pausada"; o "Retomar a assistente" fica só para
+  desfazer a pausa que o próprio painel fez (o "Pausar a assistente" continua, questão para o Jean); a pausa a pedido volta
+  pela RXSync.
+- **Por quê:** o passo extra entre conectar e funcionar custou uma clínica. A regra no banco, numa função só, vale igual
+  para todas as clínicas, sem nome de plano nem código de clínica no workflow.
+- **Descartado:** religar todas as paradas na reconexão (ligaria quem foi pausado de propósito); religar no Merge as
+  conectadas e paradas (o Jean decide uma por uma).
+- **Situação:** vigente. Muda em parte a DEC-317 (a reconexão religa a parada da desconexão).
+- **Código antigo:** —
+- **Origem:** decisão do Jean de 10/12/2026, trazida pelo orquestrador.
+- **Mapa:** [clientes](mapa/clientes.md), [atendimento](mapa/atendimento.md), [painel-novo](mapa/painel-novo.md),
+  [funcionalidades](mapa/funcionalidades.md), [banco](mapa/banco.md)
 
 ### DEC-332
 **Todas as clínicas no Claude com a chave `ia_claude_todas`, sem esperar os Termos v14; a OpenAI fica só de reserva**

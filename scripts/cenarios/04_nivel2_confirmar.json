@@ -22,7 +22,7 @@
   "seguir": true,
   "_espera": [
     "PAUSADA a pedido (cláusula 8.4)",
-    "\"ok\":true,\"antes\":{\"ativo\":\"SIM\",\"pausa_pedido_em\":\"\"},\"depois\":{\"ativo\":\"NAO\",\"pausa_pedido_em\":\"",
+    "\"ok\":true,\"antes\":{\"ativo\":\"SIM\",\"pausa_pedido_em\":\"\",\"pausa_conexao_em\":\"\"},\"depois\":{\"ativo\":\"NAO\",\"pausa_pedido_em\":\"",
     "A clínica pode retomar pelo painel"
   ],
   "mostrar_corpo_http": true
