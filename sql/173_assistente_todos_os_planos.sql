@@ -512,7 +512,7 @@ COMMENT ON FUNCTION rx_assistente_ajuste_desfaziveis(text) IS 'Assistente de ges
 INSERT INTO termos_versoes (versao, publicada_em, mudancas, nota) VALUES
   ('2026-12-v15', '2026-12-10', jsonb_build_array(
      jsonb_build_object('titulo', 'O assistente de gestão no Painel em todos os planos (Anexo I, itens 1 e 3, e Cláusula 4.11):',
-       'texto', 'o assistente de gestão no Painel de Configuração passa a fazer parte de todos os planos e do Teste, com até 20 perguntas por dia no Plano Essencial e no Teste e 60 nos outros planos. Cada mudança de ajuste feita por ele continua pedindo a sua confirmação e pode ser desfeita em até 24 horas, menos a criação de um item novo (médico, tipo de consulta ou pergunta) e o ajuste que foi alterado de novo depois. O assistente de gestão pelo Canal de Mensageria (os números autorizados) e o resumo diário da agenda continuam no Plano Gestão Inteligente.')),
+       'texto', 'o assistente de gestão no Painel de Configuração passa a fazer parte de todos os planos e do Teste, com até 20 perguntas por dia no Plano Essencial e no Teste e 60 nos outros planos. Cada mudança de ajuste feita por ele continua pedindo a sua confirmação e pode ser desfeita em até 24 horas, menos a criação de um item novo (médico, tipo de consulta ou pergunta) e o ajuste que foi alterado de novo depois, enquanto o assistente estiver ligado e puder fazer alterações. O assistente de gestão pelo Canal de Mensageria (os números autorizados) e o resumo diário da agenda continuam no Plano Gestão Inteligente.')),
    'Nada muda no seu plano, no valor nem na cobrança.')
 ON CONFLICT (versao) DO NOTHING;
 
