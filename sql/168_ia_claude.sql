@@ -20,7 +20,7 @@ SET LOCAL statement_timeout = '60s';
 --   5) a Política de Privacidade v34 (rx_politica_vigente; a Anthropic como operadora na IA das clínicas e da Central);
 --   6) os Termos 2026-12-v14, publicados em 10/12/2026, com uma mudança só: a Anthropic no Anexo II (a v13 já estava sendo
 --      avisada às clínicas na manhã de 10/12, sem a Anthropic, e a v13 avisada não muda); e o aviso de 30 dias só sai no dia
---      seguinte ao da última mudança da versão (termos_versoes.mudou_em): o da v14 sai a partir de 11/12, com o aceite
+--      seguinte ao da última mudança da versão (termos_versoes.mudou_em): o da v14 sai a partir do dia seguinte ao da publicação (11/12, se entrar em 10/12), com o aceite
 --      antecipado pela faixa "Termos atualizados" (rx_termos_avisos_reservar, cópia da do sql/142).
 -- Quem usa: o workflow 08 (Perguntar à IA: rx_ia_escolher, rx_ia_uso_registrar, rx_ia_reserva_ligar, rx_ia_falha_avisar),
 --   o 09 (Voltar à IA: rx_ia_reserva_ligada, rx_ia_reserva_desligar), o 04 (as chaves, na Central), o 20 (a Política,
