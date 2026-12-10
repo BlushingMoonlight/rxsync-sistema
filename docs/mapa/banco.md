@@ -355,7 +355,7 @@ exportar os dados.
 | `rx_retomada_maria_saiu` | O gatilho da `maria_bloqueados`: o aviso de que a pessoa saiu da Maria (o `pessoa.saiu`) grava o resumo do e-mail do cadastro dela (pelo código ou pelo telefone) na `retomada_parar`, para sempre | 153 | o 46 (`rx_maria_pessoa_saiu`) |
 | `rx_retomada_maria_conectar`, `rx_retomada_limpar`, `rx_retomada_alerta` | O `onboarding.parado` (a etapa `conectar_whatsapp`) da conta sem WhatsApp à fila da Maria, com a chave `retomada_maria_conectar`; a limpeza do dia (os links de 60 dias, os envios de 12 meses e os dados do "Lead sem aceite" 30 dias depois do último contato, pelo e-mail ou pelo WhatsApp); e o texto do "Notificar (retomada)" (3 falhas numa hora, um aviso a cada 3 horas, na `estado_workflows` `47_retomada`/`alerta`) | 153 | `rx_retomada_lote`; a `rx_retomada_alerta`, o 47 |
 | `rx_cadastro_marcos`, `rx_uso_marco_resposta`, `rx_central_cadastro_medicao` | A medição do cadastro progressivo (DEC-304): os dois gatilhos que gravam os marcos e a medição por semana do primeiro código pedido, com o resumo das 4 últimas semanas fechadas e as metas; a `rx_central_tela_funil` (cópia da do 124) leva o `cadastro` | 155 | gatilhos; 04 (`funil`) |
-| `rx_ia_escolher`, `rx_ia_claude_termos_ok`, `rx_ia_reserva_ligada`, `rx_ia_reserva_ligar`, `rx_ia_reserva_desligar`, `rx_ia_falha_avisar`, `rx_ia_uso_registrar` | A IA no Claude com a OpenAI de reserva (DEC-321): qual provedor e modelo cada pedido usa (as chaves `ia_claude_*` e, por clínica, os Termos v14 aceitos ou os 30 dias do aviso passados), a reserva ligada e desligada, um aviso por assunto e dia e o consumo de cada pedido | 168 | 08 e 09 |
+| `rx_ia_escolher`, `rx_ia_claude_termos_ok`, `rx_ia_reserva_ligada`, `rx_ia_reserva_ligar`, `rx_ia_reserva_desligar`, `rx_ia_falha_avisar`, `rx_ia_uso_registrar` | A IA no Claude com a OpenAI de reserva (DEC-321): qual provedor e modelo cada pedido usa (as chaves `ia_claude_*`; desde o `sql/178`, DEC-332, a `ia_claude_todas` basta e a `rx_ia_claude_termos_ok` fica fora da escolha), a reserva ligada e desligada, um aviso por assunto e dia e o consumo de cada pedido | 168, 178 | 08 e 09 |
 | `rx_termos_aceite_whatsapp` | O aceite dos Termos v14 dado pela clínica no WhatsApp e confirmado pelo Jean (DEC-322): grava em `aceites_documentos` com a hora verdadeira do ok e o contexto "WhatsApp, confirmado pelo Jean"; recusa clínica inexistente, hora no futuro ou antes da publicação da v14; não duplica | 169 | o próprio `sql/169` |
 | `rx_cadastro_sem_token`, `rx_cadastro_painel_aberto` | A linha do cadastro sem o token do painel e se o painel está aberto, para o 10, o 13 e o 26, que não leem mais o token (DEC-148) | 062 | 10, 13 |
 | `rx_pagamento_equipe_soltar` | O link de pagamento que a equipe pediu não saiu (sem conversa ou o Asaas recusou): solta a reserva na hora, para o "Enviar link agora" voltar (item 2 da #139) | 062 | 24 |
@@ -844,6 +844,12 @@ Cada ponto leva o rótulo dele: [anotação], [risco aceito, DEC-NNN] ou [pendê
   `rx_conta_limpar` todo dia pelo 03: o pedido do código sai 90 dias depois de criado, mesmo sem pedidos novos). Quem
   for mexer nelas parte do 138 (na `rx_conta_pedir`, do 139).
 
+### Todas as clínicas no Claude sem esperar os Termos v14 (sql/178, DEC-332)
+
+- Refeita: a `rx_ia_escolher` (cópia da do 168): no 10 e no 13, a chave `ia_claude_todas` basta; a
+  `rx_ia_claude_termos_ok` continua no banco, fora da escolha. A reserva OpenAI não muda. Quem for mexer nela parte do 178.
+- Uma vez: a descrição da chave `ia_claude_todas` (o valor não muda).
+
 ### O aceite da v14 por WhatsApp (sql/169, DEC-322)
 
 - Nova: a `rx_termos_aceite_whatsapp`. Uma vez: o aceite da v14 das clínicas que deram o ok no WhatsApp, com a hora do
@@ -1025,4 +1031,5 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-299](../decisoes.md#dec-299) · `sql/149`: o código no criar a conta, a conferência no pagar, o painel (a `rx_indicacao_painel`), os Termos v13 e a Política v32 (a `rx_conta_pedir`, a `rx_conta_confirmar` e a `rx_conta_pagar` por cima)
 - [DEC-298](../decisoes.md#dec-298) · `sql/148`: os 15% e o mês grátis pela fila do 31, o pagamento no 30 e a rodada do dia (a `rx_asaas_pedidos_pegar` e a `rx_asaas_pedido_resultado` por cima)
 - [DEC-326](../decisoes.md#dec-326) · `sql/173`: o `assistente_painel` e o `assistente_limite_dia` na `rx_recursos`, o assistente nascendo ligado, a descida sem desligá-lo, o "Desfazer" (`assistente_propostas` com os retratos) e a Política v36
+- [DEC-332](../decisoes.md#dec-332) · `sql/178`: a `rx_ia_escolher` sem a `rx_ia_claude_termos_ok` (a `ia_claude_todas` basta para todas as clínicas) e a descrição da chave
 - [DEC-330](../decisoes.md#dec-330) · `sql/176`: a coluna `cadastro.resumo_teste_frequencia`, a `rx_teste_jornada` com a frequência e a semana, o campo na Central (`rx_central_campos` e `rx_central_validar` por cima) e a CLI-914 no semanal

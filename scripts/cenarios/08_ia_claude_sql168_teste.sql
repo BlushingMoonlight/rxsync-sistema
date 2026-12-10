@@ -4,7 +4,7 @@
 -- Confere:
 --   1) quem responde (rx_ia_escolher): as duas chaves desligadas, tudo na OpenAI; a ia_claude_interna liga a clínica
 --      interna e a Central (06), e só elas; a ia_claude_todas liga as clínicas com os Termos v14 valendo (aceite da v14,
---      ou o fim dos 30 dias do aviso da v14), e não as que ainda estão antes disso (nem quem só aceitou a v13); o esforço baixo no 10 e no 13, o
+--      ou o fim dos 30 dias do aviso da v14) e, desde o sql/178 (DEC-332), também as que ainda estão antes disso; o esforço baixo no 10 e no 13, o
 --      médio no 06; origem desconhecida, a OpenAI;
 --   2) a reserva: ligar devolve true só na troca (o aviso sai uma vez), e com ela tudo vai à OpenAI, marcado como
 --      reserva; desligar devolve true só na troca;
@@ -60,9 +60,11 @@ SELECT pg_temp.cfg('ia_claude_interna', 'NAO');
 SELECT pg_temp.cfg('ia_claude_todas', 'SIM');
 SELECT pg_temp.ok(pg_temp.prov('CLI-T168-A', '10') = 'claude' AND pg_temp.prov('CLI-T168-V', '13') = 'claude' AND pg_temp.prov('CLI-T168-I', '10') = 'claude'
     AND pg_temp.prov('', '06') = 'claude', 'a ia_claude_todas: quem aceitou a v14, o aviso vencido, a clínica interna e a Central no Claude');
-SELECT pg_temp.ok(pg_temp.prov('CLI-T168-N', '10') = 'openai' AND pg_temp.prov('CLI-T168-P', '10') = 'openai' AND pg_temp.prov('CLI-T168-T', '10') = 'openai'
-    AND pg_temp.prov('CLI-SEM-CADASTRO', '10') = 'openai',
-  'a ia_claude_todas não liga quem ainda está antes da v14 (sem aviso, no último dia do aviso ou só com a v13 aceita)');
+-- Desde o sql/178 (DEC-332), a ia_claude_todas basta: quem ainda está antes da v14 também vai ao Claude (o teste do
+-- sql/178 confere o resto).
+SELECT pg_temp.ok(pg_temp.prov('CLI-T168-N', '10') = 'claude' AND pg_temp.prov('CLI-T168-P', '10') = 'claude' AND pg_temp.prov('CLI-T168-T', '10') = 'claude'
+    AND pg_temp.prov('CLI-SEM-CADASTRO', '10') = 'claude',
+  'a ia_claude_todas liga também quem ainda está antes da v14 (sql/178: sem aviso, no último dia do aviso ou só com a v13 aceita)');
 SELECT pg_temp.ok(pg_temp.prov('CLI-T168-A', '99') = 'openai' AND pg_temp.prov('CLI-T168-A', NULL) = 'openai', 'origem desconhecida: a OpenAI');
 
 -- 2) A reserva.
@@ -71,7 +73,7 @@ SELECT pg_temp.ok(NOT rx_ia_reserva_ligada(), 'a reserva começa desligada');
 SELECT pg_temp.ok(rx_ia_reserva_ligar('credito'), 'ligar a reserva: true na troca');
 SELECT pg_temp.ok(NOT rx_ia_reserva_ligar('credito') AND rx_ia_reserva_ligada(), 'ligar de novo: false (o aviso sai uma vez)');
 SELECT pg_temp.ok(rx_ia_escolher('CLI-T168-A', '10') = '{"provedor": "openai", "modelo": "gpt-5.6-luna", "esforco": "none", "reserva": true}'::jsonb
-    AND (rx_ia_escolher('CLI-T168-N', '10')->>'reserva')::boolean = false, 'com a reserva, quem iria ao Claude vai à OpenAI, marcado como reserva');
+    AND (rx_ia_escolher('CLI-T168-N', '10')->>'reserva')::boolean, 'com a reserva, quem iria ao Claude vai à OpenAI, marcado como reserva (desde o sql/178, também quem está antes da v14)');
 SELECT pg_temp.ok(rx_ia_reserva_desligar(), 'desligar a reserva: true na troca');
 SELECT pg_temp.ok(NOT rx_ia_reserva_desligar() AND NOT rx_ia_reserva_ligada() AND pg_temp.prov('CLI-T168-A', '10') = 'claude',
   'desligar de novo: false, e o Claude volta');
