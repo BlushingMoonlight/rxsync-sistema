@@ -260,7 +260,7 @@ depois; CPF e CNPJ mascarados) e avisa na central de avisos. As de plano e cobra
 
 | Ação | Chave | O que faz |
 |---|---|---|
-| `cliente` (ficha) | `tela_cliente_completa`, `tela_cliente_asaas` | Ficha básica de antes; com a chave, a completa (assistente, configurações, recursos, liberações, linha do tempo, combinados, pedidos) e as cobranças da foto. |
+| `cliente` (ficha) | `tela_cliente_completa`, `tela_cliente_asaas` | Ficha básica de antes; com a chave, a completa (assistente, configurações, recursos, liberações, linha do tempo, combinados, pedidos) e as cobranças da foto. Nas configurações, desde o `sql/176` (DEC-330), a "Frequência do resumo do teste" (diário, o padrão, ou semanal), uma lista fechada. |
 | `cliente_sensivel` | `tela_cliente_sensivel` | CPF, CNPJ, faturamento, IP e a cópia fixa do aceite (DEC-065). |
 | `cliente_editar_empresa`, `_assistente`, `_configuracoes`, `_recursos` | `editar_empresa`, `editar_assistente`, `editar_configuracoes`, `editar_recursos` | Os mesmos campos e regras do painel (24), pela `rx_tabela_atualizar`. Antes da 1ª edição da empresa, garante a cópia fixa do aceite. O registro do aceite nunca é editável. |
 | `editar_limites` (amplia) | `editar_limites` | Agora também `relac_limite_dia`, `limite_info_extra` e `envio_limite_dia`. Franquia abaixo de 5.000: recusada; limitar só depois de 2 meses acima e 15 dias do aviso. |
@@ -593,3 +593,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-296](../decisoes.md#dec-296) · Avisos internos sem senha: os "Notificar (assunto)" (entradas, ações, falhas) chamam o 02 por dentro do n8n
 - [DEC-297](../decisoes.md#dec-297) · O programa de indicação na Central (`sql/147`): Financeiro › "Ver as indicações" (os filtros, a indicação, o "Vale" e o "Não vale" no nível 1, com o motivo e o desfazer), o Hoje ("N indicações para conferir"), o bloco do Financeiro e o da ficha › Cobrança; a chave `indicacao_ligada`, só por SQL
 - [DEC-309](../decisoes.md#dec-309) · A medição do cache de prompt da OpenAI no assistente da Central (06): o `cached_tokens` e o `cache_write_tokens` no registro da pergunta, sem mudar o pedido nem a resposta (`sql/156`)
+- [DEC-330](../decisoes.md#dec-330) · A "Frequência do resumo do teste" (diário ou semanal) nas configurações da ficha, uma lista fechada (`sql/176`)

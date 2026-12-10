@@ -142,7 +142,7 @@ correspondente.
 | [DEC-157](#dec-157) | A assistente se apresenta pela frase da clínica; sem texto fixo de emergência (o S6 não será feito) | substituída em parte pela DEC-282 (o prompt já não acrescenta "um atendimento automatizado e não uma pessoa": ela se apresenta como assistente virtual uma vez; a frase da clínica continua decidindo) | S6 |
 | [DEC-164](#dec-164) | Taxa de implantação de R$ 999 mantida e explicada no site | substituída por DEC-182 | — |
 | [DEC-165](#dec-165) | Plano Gestão: o selo continua "Recomendado" | vigente | — |
-| [DEC-166](#dec-166) | Teste grátis: libera tudo do Gestão e segue a jornada da P5 | vigente | — |
+| [DEC-166](#dec-166) | Teste grátis: libera tudo do Gestão e segue a jornada da P5 | vigente (a frequência do resumo, diária ou semanal, entrou na DEC-330) | — |
 | [DEC-167](#dec-167) | Jurídico sem advogado: cada ponto pelo caminho mais cuidadoso que o código já cumpre | vigente | J-47 |
 | [DEC-168](#dec-168) | Cadastro da clínica: 5 anos depois do fim, saem os dados pessoais; ficam o código, as datas, o plano e os aceites | vigente | N-71 |
 | [DEC-169](#dec-169) | Promessas de segurança (#101): TLS e OpenAI com prova; termo de confidencialidade pronto; a #101 fecha | vigente | T-6, T-7 |
@@ -352,12 +352,14 @@ correspondente.
 | [DEC-319](#dec-319) | A primeira mensagem não se perde no go-live: a mensagem do WhatsApp que chega antes de a clínica ir ao ar espera até 1 hora e, quando ela vai, a assistente responde à última de cada conversa, uma vez, com as regras de sempre (`sql/166`) | vigente | — |
 | [DEC-320](#dec-320) | Reservio, os riscos menores da cancelada que a equipe excluiu (DEC-313): a hora do cancelamento nunca vazia (a da exclusão, e a reserva marcada de novo pelo paciente entra); a reserva remarcada lá fica guardada com o horário novo; a limpeza pelo 03, todo dia, de todas as clínicas (a guardada pelo código, 400 dias); a tarefa sem a consulta com o nome do paciente (`sql/167`) | vigente | — |
 | [DEC-321](#dec-321) | A IA das clínicas e da Central no Claude (o Sonnet 5.5), com a OpenAI de reserva automática: o 08 pergunta com o cache de verdade e a falta de crédito liga a reserva com aviso; o 09 volta ao Claude de hora em hora; o 10 e o 13 sem o nó de agente; duas chaves na Central (a clínica interna primeiro, depois todas, cada uma quando os Termos v14 valem para ela); a Anthropic nos Termos v14 (o aviso de 30 dias no dia seguinte; a v13 avisada não muda) e na Política v34 (`sql/168`) | vigente (desligada até as chaves) | — |
+| [DEC-322](#dec-322) | O aceite dos Termos v14 por WhatsApp: o Jean avisa as clínicas pela conversa, e o "ok" de cada uma vale como aceite, gravado com a hora verdadeira do ok e o canal "WhatsApp, confirmado pelo Jean" (`sql/169`); com ele, a clínica passa ao Claude na hora (com a `ia_claude_todas`) e não recebe o aviso de 30 dias | vigente | — |
 | [DEC-324](#dec-324) | O mini teste: os valores são de exemplo e a assistente diz isso quando fala de um, só fala de valor se perguntarem e termina cada resposta oferecendo o horário do serviço principal (o clínico fica com o profissional); a origem do lead diz "página inicial" em vez de "/" (`sql/171`) | vigente | — |
 | [DEC-325](#dec-325) | De onde a pessoa veio: o site guarda na aba só o domínio do endereço de referência (como google.com, nunca o endereço completo) e o manda com o teste ao vivo, o chat e o pedido de demonstração; a Central › Leads mostra "veio de google.com"; Política v35 (`sql/172`) | vigente | — |
 | [DEC-326](#dec-326) | O assistente de gestão num balão no canto de baixo, com a apresentação de 3 passos na primeira vez, e no painel em todos os planos (o WhatsApp e o resumo do dia seguem do Gestão): nasce ligado, 20 perguntas por dia no Essencial e no teste, "Desfazer" por 24 horas; a Central com o mesmo balão, sem exemplos (desenho em `docs/front/assistente-balao.md`; o código vem depois) | vigente | — |
 | [DEC-327](#dec-327) | Mensagem que a própria clínica manda do celular (fromMe) nunca é pergunta ao assistente de gestão: o 10 só abre o 13 com a mensagem confirmada na Evolution como vinda do contato; sem a confirmação, a mensagem do número do dono não é respondida nem conta no limite | vigente | — |
 | [DEC-328](#dec-328) | A importação da agenda aceita o arquivo .ics do Google Agenda, do Outlook e do Calendário do Mac (RFC 5545), em todos os planos, no molde da DEC-093: lido no aparelho, sem escolher colunas, o título vira o nome, o telefone vem do título (ou o celular da descrição e do local), e o número repetido em nomes diferentes é descartado; a consulta sem telefone entra sem paciente e sem lembrete, e a prévia diz quantas; eventos repetidos só de 12 meses atrás a 12 à frente; nenhuma integração com o Google (`sql/174`) | vigente (as questões responderam na DEC-329) | — |
 | [DEC-329](#dec-329) | As respostas do Jean às questões da DEC-328: a planilha CSV também aceita a consulta sem telefone (sem lembrete); Hoje ("Precisa de você") e o filtro "Sem telefone" da Agenda mostram quantas e onde completar; quando o telefone chega, o lembrete passa a valer se a importação foi feita com "Mandar lembrete" (gatilho no banco, `sql/175`); os eventos que não são consultas ficam como estão | vigente | — |
+| [DEC-330](#dec-330) | O resumo do teste grátis por e-mail tem frequência por clínica: diária (o padrão de todas) ou semanal (a semana toda, quando o período desde o último resumo, ou o go-live, chega a 7 dias), mudada na Central (Configurações da clínica), sem código de clínica no workflow 25; a CLI-914 fica no semanal (`sql/176`) | vigente | — |
 | [DEC-099](#dec-099) | Link de pagamento para a consulta marcada pela equipe, só quando ela pede | vigente | — |
 
 ## Códigos antigos
@@ -9716,6 +9718,47 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
 - **Mapa:** [`atendimento.md`](mapa/atendimento.md), [`central.md`](mapa/central.md), [`sistema.md`](mapa/sistema.md),
   [`banco.md`](mapa/banco.md), [`funcionalidades.md`](mapa/funcionalidades.md).
 
+### DEC-322
+**O aceite dos Termos v14 por WhatsApp, confirmado pelo Jean**
+- **Data:** 09/12/2026 (a versão passou à v14 em 10/12/2026, com a DEC-321).
+- **Contexto:** a passagem das clínicas ao Claude (DEC-321) espera os Termos v14 valerem para cada uma: o aceite, ou o
+  fim dos 30 dias do aviso. Não há aceite pelo painel para estas clínicas; o Jean preferiu falar com elas.
+- **Decisão:**
+  - o Jean avisa as clínicas pelo WhatsApp (a assistente passa a usar o Claude, da Anthropic; os dados são os mesmos e
+    ficam guardados do mesmo jeito), com o link da v14 (`https://rxsync.com.br/termos/2026-12-v14.html`), para o ok
+    valer para um texto definido; o "ok" de cada uma nessa conversa vale como o aceite da atualização dos Termos;
+  - **o canal oficial continua o e-mail:** o aviso de 30 dias por e-mail (o 25) segue o canal oficial das versões novas
+    dos Termos; o WhatsApp é um canal a mais, que só antecipa o aceite de quem respondeu; quem não respondeu segue pelo
+    e-mail e pelos 30 dias;
+  - a prova de verdade é a conversa: o Jean guarda a conversa de cada clínica em captura de tela, fora do repositório,
+    pelo mesmo prazo do registro do aceite;
+  - o aceite é gravado pelo `sql/169` em `aceites_documentos`, com o contexto "WhatsApp, confirmado pelo Jean", sem IP
+    nem navegador: o aceite grava só a clínica, a hora e o canal, e uma linha no registro da Central. Nenhum telefone
+    entra no repositório nem no aceite, nem o da clínica (a prova é a captura de tela que o Jean guarda). A hora é a do
+    ok, como o WhatsApp mostra (ao minuto, em
+    Brasília), gravada no fim daquele minuto, para nunca ficar antes do ok. A `rx_termos_aceite_whatsapp` recusa a
+    clínica que não existe, a hora no futuro e a hora antes de 10/12/2026 (quando a v14, com a Anthropic, foi publicada), e não
+    duplica; a hora em texto só vale no formato AAAA-MM-DD HH:MM; o código errado na lista para o arquivo com erro;
+  - com o aceite gravado, a clínica passa ao Claude na próxima mensagem (com a `ia_claude_todas` ligada) e o 25 não
+    reserva para ela o aviso de 30 dias da v14 (que começa a sair no dia seguinte ao `sql/168`); o aviso que o 25 já
+    mandou ou já reservou sai como saiu, e a passagem ao Claude não muda.
+  - **a ordem (decisão do Jean de 09/12/2026; a v14 em 10/12/2026):** o ok vale para a v14 e é dado depois de ela ser
+    publicada (o `sql/168` aplicado e a página no site); o orquestrador troca os marcadores do `sql/169` pelo código e
+    pela hora do ok de cada clínica antes do Merge (com uma clínica só, apaga a outra linha); liga a `ia_claude_interna` e testa; dando
+    certo, liga a `ia_claude_todas` no mesmo dia. Cada clínica passa ao Claude só com o ok dela registrado (este
+    aceite, ou o fim dos 30 dias do aviso); a que não deu o ok segue na OpenAI.
+- **Por quê:** o caminho mais simples para as clínicas de hoje, com a prova do aceite guardada como a dos outros
+  caminhos.
+- **Descartado:** esperar os 30 dias do aviso; o aceite pelo painel (as clínicas não usam a faixa "Termos
+  atualizados"); gravar o aceite com a hora do Merge (não seria a hora verdadeira do ok); gravar o
+  número de onde veio o ok (seria telefone no repositório, que nunca tem telefone, nem de clínica).
+- **Questões abertas:** nenhuma.
+- **Situação:** vigente. O código: o `sql/169`; o teste: o `59_aceite_whatsapp_sql169_teste.sql`.
+- **Código antigo:** —
+- **Origem:** decisão do Jean de 09/12/2026, trazida pelo orquestrador.
+- **Mapa:** [`banco.md`](mapa/banco.md), [`funcionalidades.md`](mapa/funcionalidades.md); os pontos jurídicos em
+  [`lgpd/pontos-juridicos.md`](lgpd/pontos-juridicos.md).
+
 ### DEC-324
 **O mini teste: valores de exemplo, o próximo passo e a origem "página inicial"**
 - **Data:** 10/12/2026.
@@ -10028,3 +10071,44 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
 - **Origem:** respostas do Jean de 10/12/2026, trazidas pelo orquestrador.
 - **Mapa:** [painel](mapa/painel.md), [painel-novo](mapa/painel-novo.md), [atendimento](mapa/atendimento.md),
   [banco](mapa/banco.md), [funcionalidades](mapa/funcionalidades.md)
+
+### DEC-330
+**O resumo do teste grátis por e-mail tem frequência por clínica: diária (o padrão) ou semanal**
+- **Data:** 10/12/2026.
+- **Contexto:** a decisão do Jean de 10/12/2026, trazida pelo orquestrador. O resumo do teste (DEC-166) sai todo dia,
+  com os números de ontem; num teste mais longo, como um de 30 dias, seriam 30 e-mails.
+- **Decisão:**
+  - **o fluxo (sem visual):** quem escolhe é a equipe da RXSync, na Central, na página da clínica (a ficha em Clientes, aba
+    Cadastro, grupo Configurações, "Frequência do resumo do teste"), uma lista fechada de duas opções: **diário** (o
+    padrão de todas as clínicas, também das que já existiam) ou **semanal**. Uso raro (na chegada de um teste longo);
+    toques da ficha da clínica até salvar: 4 (a aba Cadastro, o grupo Configurações, a lista e "Salvar"), mais a
+    confirmação de sempre (nível 1, o registro e Avisos só com o nome do campo). A clínica não vê nem muda isso no painel;
+  - **diário:** exatamente como na DEC-166 (do dia seguinte ao go-live até o último dia do teste, depois das 8h, com os
+    números de ontem);
+  - **semanal:** o workflow 25 manda o resumo quando o período (do dia do último resumo, ou do go-live se nunca saiu um,
+    até ontem) chega a **7 dias ou mais**, com os números do período inteiro (mensagens de pacientes, consultas marcadas
+    pela assistente e presenças confirmadas), o assunto "Seu teste: o que a assistente fez nesta semana" e as datas no
+    texto ("de DD/MM/AAAA a DD/MM/AAAA"). Trocar de diário para semanal conta a semana a partir do último resumo; de
+    semanal para diário, o diário volta no dia seguinte. O pedaço final do teste com menos de 7 dias não ganha resumo
+    próprio: os números do teste vão no aviso de 2 dias antes do fim e o e-mail do fim fecha o teste (DEC-166);
+  - **o que não muda:** um e-mail por dia no máximo, o aviso, a suspensão e a exclusão antes do resumo, só no teste
+    novo (DEC-166), nada de paciente no e-mail, gravado depois que o Resend aceita (`25_jornada`). **Nenhum código de
+    clínica no workflow**: o 25 lê a frequência pela `rx_teste_jornada`;
+  - **a CLI-914 fica no semanal** (o `sql/176` grava; pode rodar de novo e não faz nada se ela não existir).
+- **O código (saiu):** o `sql/176` (a coluna `cadastro.resumo_teste_frequencia`, `'diario'` por padrão; a
+  `rx_central_campos`, cópia da do `sql/029`, com o campo nas configurações; a `rx_central_validar`, cópia da do
+  `sql/173`, com a lista fechada, o vazio vale diário; a `rx_teste_jornada`, cópia da do `sql/068`, com a `frequencia` e,
+  no semanal, a `semana` com o período e os números; o go-live lido pelos 10 primeiros caracteres do `data_golive`, que o
+  cadastro grava com a hora, o que também corrige os números do teste no aviso de 2 dias antes); o nó "Classificar" do
+  workflow 25; a Central (`central/fonte/05_clientes.js` do `rxsync`, o campo como lista); os cenários
+  `25_resumo_semanal_*` e `25_resumo_diario_padrao` e o teste `25_resumo_frequencia_sql176_teste.sql`.
+- **Por quê:** um e-mail por dia ao longo de um teste longo cansa a clínica; a semana inteira mostra melhor o que a
+  assistente fez. Um ajuste por clínica, e não um código de clínica no workflow, deixa a regra igual para todas.
+- **Descartado:** o código da CLI-914 no workflow (regra só para uma clínica); o ajuste no painel da clínica (o pedido é
+  da equipe; fica para depois, se uma clínica pedir); semanal com dia fixo da semana (a contagem desde o último resumo
+  não depende do dia do go-live nem de um dia perdido por outra ação).
+- **Situação:** vigente. Completa a DEC-166.
+- **Código antigo:** —
+- **Origem:** decisão do Jean de 10/12/2026, trazida pelo orquestrador.
+- **Mapa:** [clientes](mapa/clientes.md), [banco](mapa/banco.md), [funcionalidades](mapa/funcionalidades.md),
+  [central](mapa/central.md), [painel-novo](mapa/painel-novo.md)
