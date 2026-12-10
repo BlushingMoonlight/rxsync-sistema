@@ -348,8 +348,8 @@
       "name": "Notificar (onboarding concluído)",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
-      "onError": "continueRegularOutput",
       "executeOnce": true,
+      "onError": "continueRegularOutput",
       "position": [
         1696,
         1088

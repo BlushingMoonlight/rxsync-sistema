@@ -2386,13 +2386,7 @@
       }
     },
     {
-      "parameters": {
-        "operation": "executeQuery",
-        "query": "-- DEC-314 (sql/161): o número que a Evolution diz estar conectado é o do Jean ou o da Maria? Então a clínica não vai ao ar\n-- (tenta de novo no próximo ciclo) e fica um aviso em Alertas da Central, um por dia, sem o número. Só confere quem está pronto.\nSELECT CASE WHEN $3::boolean THEN rx_golive_numero_reservado($1::text, $2::text) ELSE false END AS numero_reservado;",
-        "options": {
-          "queryReplacement": "={{ [ $json.cliente_id || '', $json.numero_whatsapp || '', $json.pronto === true ] }}"
-        }
-      },
+      "id": "b7c2e1d4-23aa-4c61-9f0e-161000000001",
       "name": "Conferir o número",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
@@ -2400,7 +2394,13 @@
         -1232,
         176
       ],
-      "id": "b7c2e1d4-23aa-4c61-9f0e-161000000001",
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- DEC-314 (sql/161): o número que a Evolution diz estar conectado é o do Jean ou o da Maria? Então a clínica não vai ao ar\n-- (tenta de novo no próximo ciclo) e fica um aviso em Alertas da Central, um por dia, sem o número. Só confere quem está pronto.\nSELECT CASE WHEN $3::boolean THEN rx_golive_numero_reservado($1::text, $2::text) ELSE false END AS numero_reservado;",
+        "options": {
+          "queryReplacement": "={{ [ $json.cliente_id || '', $json.numero_whatsapp || '', $json.pronto === true ] }}"
+        }
+      },
       "credentials": {
         "postgres": {
           "id": "y4Xsufqpm5xfLr96",
@@ -2409,6 +2409,15 @@
       }
     },
     {
+      "id": "c3d4e5f6-23bb-4d62-8a10-162000000001",
+      "name": "Guardar o go-live parado",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "onError": "continueRegularOutput",
+      "position": [
+        -1008,
+        368
+      ],
       "parameters": {
         "operation": "executeQuery",
         "query": "-- DEC-315 (sql/162): o go-live que não aconteceu. Com o WhatsApp conectado e sem a caixa do Chatwoot, guarda desde quando e,\n-- passados 15 minutos, avisa em Alertas da Central (um por dia por clínica); sem conectar, apaga a marca. Nunca leva o nome das caixas.\nSELECT rx_golive_parado($1::text, $2::text, $3::boolean) AS avisou;",
@@ -2416,21 +2425,12 @@
           "queryReplacement": "={{ [ $('Resolver inbox').first().json.cliente_id || '', $json.numero_reservado === true ? 'numero_reservado' : ($('Resolver inbox').first().json.motivo_tipo || ''), $json.numero_reservado === true || $('Resolver inbox').first().json.conectado === true ] }}"
         }
       },
-      "name": "Guardar o go-live parado",
-      "type": "n8n-nodes-base.postgres",
-      "typeVersion": 2.5,
-      "position": [
-        -1008,
-        368
-      ],
-      "id": "c3d4e5f6-23bb-4d62-8a10-162000000001",
       "credentials": {
         "postgres": {
           "id": "y4Xsufqpm5xfLr96",
           "name": "Postgres RXSync"
         }
-      },
-      "onError": "continueRegularOutput"
+      }
     }
   ],
   "connections": {
