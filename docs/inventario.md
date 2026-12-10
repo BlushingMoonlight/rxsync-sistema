@@ -192,7 +192,7 @@ Quem recebe dados da RXSync, de onde, e onde isso está declarado (#104). Detalh
 | Fornecedor | O que recebe | Declarado em |
 |---|---|---|
 | Hostinger (São Paulo) | todos os servidores (n8n, Postgres, Chatwoot, Evolution; conferido em 22/10, #105; o Adminer saiu no fim da Fase 4) | Política 6; Termos, Anexo II 9 |
-| Anthropic (Claude) | conversas (10), assistente de gestão (13) e IA da Central (06), pelo 08; a principal desde a DEC-321 | Política 6 (v34); Anexo II 9 (Termos v13) |
+| Anthropic (Claude) | conversas (10), assistente de gestão (13) e IA da Central (06), pelo 08; a principal desde a DEC-321 | Política 6 (v34); Anexo II 9 (Termos v14) |
 | OpenAI | a reserva das conversas, do assistente de gestão e da IA da Central (pelo 08, DEC-321); áudios, fotos e PDFs (10); mini teste (40) | Política 6 (v18, v34); Anexo II 9 |
 | Meta (WhatsApp, pela Evolution, conexão não oficial) | mensagens | Política 6; Anexo II 9; Termos 10.2 |
 | Resend | e-mails enviados (inclusive o arquivo das conversas no fim do contrato, 31) e recebidos nas caixas da RXSync (41) | Política 6 (v18); Anexo II 9 |

@@ -542,7 +542,7 @@ site (a lista das páginas e o que cada uma pode chamar, com o motivo).
 | `teste.html` | o chat (`rxsync-chatwoot-7680ea-187-127-49-110.sslip.io`); estilos livres | o mesmo do chat (o "Fale com o suporte" segue em `/?suporte=1`, o chat da equipe, até o passo 16, seção 2.6 do desenho) |
 | (no `contratar`, `onboarding`, `conectar`, `assistente-whatsapp-clinica/` e `painel-da-clinica/`) | sem o Chatwoot; o chat da Maria pelo n8n que já está no `connect-src` | a janela do chat na própria página (DEC-266); sem atalho para o chat da equipe (DEC-291) |
 | `privacidade.html` | nada | estática |
-| `termos/2026-10-v7.html` a `termos/2026-12-v13.html` e `termos/` | só o script da própria página (o preenchimento dos dados de quem contrata) | o quadro do contratar anterior (saiu com a DEC-285; o script fica, porque o texto de cada versão não muda) |
+| `termos/2026-10-v7.html` a `termos/2026-12-v14.html` e `termos/` | só o script da própria página (o preenchimento dos dados de quem contrata) | o quadro do contratar anterior (saiu com a DEC-285; o script fica, porque o texto de cada versão não muda) |
 | `404.html` | nada (só o estilo, as fontes e o ícone do site) | a página "não encontrada" |
 | `guias/` (DEC-172) | nada: nenhum script (`script-src 'none'`), só os estilos e as fontes do site; gravada pelo `guias_montar.mjs` | os guias não têm JavaScript |
 | `guias/_fonte/molde.html` | nada (`default-src 'none'`) | é só o molde dos guias (a pasta não é publicada) |
