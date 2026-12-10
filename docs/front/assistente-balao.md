@@ -101,7 +101,7 @@ A lista é o `scripts/ajustes_assistente.json` (DEC-209): entram os campos do ca
 
 | # | Exemplo do Jean | Ajuste (chave) | Recurso do plano | A frase final (no dicionário) |
 | --- | --- | --- | --- | --- |
-| 1 | "Não responda mais o número que termina em 4455, é do meu marido." | `numeros_sem_ia` (Números que ela não responde, Assistente › Limites) | nenhum | **trocada:** "Não responda mais o número do meu marido." O campo guarda o número inteiro: com só o final, ele não tem como achar o número, então o assistente pede o número inteiro, com o DDD, antes de mostrar a mudança (nenhum número escrito no exemplo) |
+| 1 | "Não responda mais o número que termina em XXXX, é do meu marido." (o final do Jean, aqui escondido) | `numeros_sem_ia` (Números que ela não responde, Assistente › Limites) | nenhum | **trocada:** "Não responda mais o número do meu marido." O campo guarda o número inteiro: com só o final, ele não tem como achar o número, então o assistente pede o número inteiro, com o DDD, antes de mostrar a mudança (nenhum número escrito no exemplo) |
 | 2 | "Sábado agora é das 8h às 12h." | `horario_funcionamento` (Horário de funcionamento, Assistente › Jeito de conversar) | nenhum | "Sábado agora atendemos das 8h às 12h." O horário em que ela marca é outro lugar (Agenda › Ajustes da agenda › Horários de atendimento, a grade, que o 13 também muda): a proposta mostra os dois |
 | 3 | "A consulta particular passou para R$ 280." | `politica_precos` (Preços, Assistente › Valores, convênios e regras) | nenhum | igual. Se a clínica cobra pelo Asaas com valor padrão, a proposta mostra também o `pagamento_valor_padrao` (está na lista) |
 | 4 | "Liga a pesquisa de satisfação depois das consultas." | `pesquisa_ativa` (Pesquisa de satisfação, Assistente › Mensagens automáticas) | `pesquisa` | "Liga a pesquisa de satisfação depois das consultas." Só no Gestão (e no teste). No painel, ligar é nível 2 (diz que ela passa a escrever sem o paciente pedir); a proposta leva o mesmo texto |
@@ -184,7 +184,7 @@ flowchart TD
   nova pergunta (nível 0, como o "Desfazer" das chaves do painel), enquanto a conversa estiver aberta e até 10 minutos,
   e só se ninguém mudou aquele ajuste depois (se mudou, "Não dá para desfazer: o ajuste mudou depois. Confira em …",
   com o caminho). Vale para os ajustes; na agenda, o desfazer de hoje (`sql/066`) cobre o cancelamento. Ver Q-AB-4.
-- **O que não muda:** a confirmação no banco (DEC-209), as 60 perguntas por dia, o WhatsApp pelos números autorizados,
+- **O que não muda:** a confirmação no banco (DEC-209), as 60 perguntas por dia de hoje (no Essencial e no teste, ver Q-AB-3), o WhatsApp pelos números autorizados,
   o registro "pelo assistente de gestão" em Conta › Acessos recentes, os ajustes que exigem recurso (no Essencial, pedir
   a pesquisa de satisfação continua respondendo que é do Gestão, com o caminho Conta › Plano e pagamento).
 
@@ -196,7 +196,7 @@ flowchart TD
 | Pedir uma mudança, da primeira vez | 1 + achar o ícone; desligado: + Conta › Assistente de gestão + ligar 2 chaves + voltar (6 ou mais) | **5**: balão, "Continuar", "Continuar", "Começar" (para o dono, liga o assistente, Q-AB-2) e "Enviar", depois de escrever; ou **4** pelo exemplo: balão, "Continuar", tocar num exemplo e "Enviar" (desligado, o dono toca antes em "Ligar": 5) |
 | Pedir uma mudança, da segunda vez em diante | 2 (ícone, enviar) | **2**: balão, escrever e "Enviar" (ou 2 tocando numa sugestão) |
 | Confirmar | 1 ("Confirmar") | **1** |
-| Desfazer | não existe (pedir de novo ou ir ao ajuste) | **1** ("Desfazer") |
+| Desfazer | não existe (pedir de novo ou ir ao ajuste) | **1** ("Desfazer"; o prazo e o alcance são a Q-AB-4) |
 | Rever a apresentação | não existe | **2**: balão, "Como funciona" |
 
 ### 3.4 A Central (06)
@@ -243,6 +243,8 @@ flowchart LR
   uma segunda ação da tela. O `painel_alcance.mjs` precisa ignorá-lo na contagem (seção 6).
 
 ### 4.2 Onde o balão fica (as regras que a prancheta confere)
+
+Proposta (o nome escrito no celular é a Q-AB-5):
 
 | Largura | Lugar | O que ele nunca cobre |
 | --- | --- | --- |
@@ -331,7 +333,8 @@ os Termos, a Política e as páginas de venda).
 Da prancheta, em 390 px (celular, 390 × 844), 820 px (iPad em pé, 820 × 1180) e 1024 px (iPad deitado, 1024 × 768), na
 escala 1. Conferido em cada uma, no alto e no fim da página: nada passa da largura, e o balão não cobre a ação principal
 (nem a fixa do celular nem a do alto), as ações rápidas ("Abrir no WhatsApp", "Resolvido"), a barra de baixo nem, no fim
-da página, nenhum botão ou link.
+da página, nenhum botão ou link (em 1024 px, na última linha da lista, ele fica sobre a etiqueta de estado "Não paga", que
+não é botão; o código dá à lista um espaço no fim do tamanho do balão).
 
 | Tela | 390 px | 820 px | 1024 px |
 | --- | --- | --- | --- |
