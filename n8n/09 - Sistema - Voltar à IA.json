@@ -1,0 +1,390 @@
+{
+  "id": "RXVoltarAIA00009",
+  "name": "09 - Sistema - Voltar à IA",
+  "active": true,
+  "nodes": [
+    {
+      "id": "2bdeabf2-04f9-454d-b127-9c2bfd5ec5d7",
+      "name": "Leia-me",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -260,
+        -360
+      ],
+      "parameters": {
+        "width": 520,
+        "height": 340,
+        "color": 4,
+        "content": "## 09 - Voltar à IA (DEC-321, sql/168)\n\nDe hora em hora. Só faz algo com a **reserva** ligada (o crédito do Claude acabou e o 08 manda tudo à OpenAI):\n- tenta o Claude com uma chamada mínima ao Haiku 5.5 (16 tokens, sem dado nenhum);\n- respondeu: desliga a reserva e avisa a Central que o Claude voltou (um aviso só, na troca).\n\nA credencial é a mesma do 08, \"API do Claude (RXSync)\"."
+      }
+    },
+    {
+      "id": "98c86f77-714a-41b6-97ab-38014abb66fb",
+      "name": "De hora em hora",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 1,
+              "triggerAtMinute": 17
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "9f622e48-3cb2-4e54-aa46-5933c56f27ef",
+      "name": "Ler a reserva",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        220,
+        0
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- A reserva da IA está ligada? (sql/168)\nSELECT rx_ia_reserva_ligada() AS reserva;",
+        "options": {}
+      },
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
+    },
+    {
+      "id": "023afb12-d7e3-4c56-9756-b85c10b36f8a",
+      "name": "Na reserva?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        440,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "46d9b6bd-92b4-43ca-b10d-0358c15b87ee",
+              "leftValue": "={{ $json.reserva === true }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      }
+    },
+    {
+      "id": "7819c8c4-08d6-4ad6-a381-386f6356934c",
+      "name": "Tentar o Claude",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        660,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.anthropic.com/v1/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "anthropic-version",
+              "value": "2026-10-21"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ model: 'claude-haiku-5-5', max_tokens: 16, thinking: { type: 'disabled' }, messages: [ { role: 'user', content: 'ok' } ] }) }}",
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true,
+              "fullResponse": true
+            }
+          },
+          "timeout": 30000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "a-criar-api-do-claude-rxsync",
+          "name": "API do Claude (RXSync)"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "d5a2d200-c491-40ea-a1df-492f5ddb48e6",
+      "name": "O Claude respondeu?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        880,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "788019c2-8dca-4d9f-ac58-9fff445c5f1c",
+              "leftValue": "={{ Number($json.statusCode) === 200 && Array.isArray(($json.body || {}).content) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      }
+    },
+    {
+      "id": "600f89a5-085e-43ab-8634-f7bda02b38ce",
+      "name": "Desligar a reserva",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        1100,
+        0
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- O Claude voltou: a reserva desliga (devolve true só na troca, sql/168).\nSELECT rx_ia_reserva_desligar() AS mudou;",
+        "options": {}
+      },
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
+    },
+    {
+      "id": "1d503c9c-b37f-4362-b916-1591d37251c4",
+      "name": "A reserva mudou?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1320,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "79b5ddc4-498f-4f29-b8d0-d5dc7129a834",
+              "leftValue": "={{ $json.mudou === true }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      }
+    },
+    {
+      "id": "9091d648-2dbe-4107-bd28-95d51fd02971",
+      "name": "Notificar (o Claude voltou)",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "onError": "continueRegularOutput",
+      "position": [
+        1540,
+        300
+      ],
+      "parameters": {
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "h3mha5Vz9UKKlWZM",
+          "cachedResultName": "02 - Sistema - Avisos"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "categoria": "alertas",
+            "texto": "=✅ A IA das clínicas voltou ao Claude\n\nO crédito da API do Claude voltou. A assistente das clínicas, o assistente de gestão e a IA da Central voltaram a responder pelo Claude, com a OpenAI de reserva."
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "categoria",
+              "displayName": "categoria",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "texto",
+              "displayName": "texto",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "cliente_id",
+              "displayName": "cliente_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "mode": "each",
+        "options": {
+          "waitForSubWorkflow": false
+        }
+      }
+    }
+  ],
+  "connections": {
+    "De hora em hora": {
+      "main": [
+        [
+          {
+            "node": "Ler a reserva",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ler a reserva": {
+      "main": [
+        [
+          {
+            "node": "Na reserva?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Na reserva?": {
+      "main": [
+        [
+          {
+            "node": "Tentar o Claude",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tentar o Claude": {
+      "main": [
+        [
+          {
+            "node": "O Claude respondeu?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "O Claude respondeu?": {
+      "main": [
+        [
+          {
+            "node": "Desligar a reserva",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Desligar a reserva": {
+      "main": [
+        [
+          {
+            "node": "A reserva mudou?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "A reserva mudou?": {
+      "main": [
+        [
+          {
+            "node": "Notificar (o Claude voltou)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "saveExecutionProgress": false,
+    "saveManualExecutions": false,
+    "saveDataErrorExecution": "none",
+    "saveDataSuccessExecution": "none",
+    "errorWorkflow": "lOXNywTs0XXrWmuu",
+    "timezone": "America/Sao_Paulo",
+    "executionOrder": "v1",
+    "availableInMCP": false
+  }
+}

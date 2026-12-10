@@ -147,6 +147,10 @@ uma pessoa?" (5 jeitos de perguntar), a resposta com ferramenta que nunca fica v
 fica. Os cenários `10_rubia_*` (DEC-307) provam o diálogo do caso da CLI-904, com nomes inventados (seção 7), e os
 `10_rubia_sequencia_*` e o `10_rubia_prompt_sequencia_logica`, a sequência lógica (seção 8).
 
+Desde a DEC-321, a resposta vem do Claude (a OpenAI fica de reserva), pelo 08; as regras e as conferências acima são
+as mesmas para os dois. O `scripts/ia_comparar.mjs` compara os modelos nessas mesmas conversas, pela régua desta página
+(naturalidade, regras e sequência) e pelo custo de cada conversa.
+
 ## 6. Questões para o Jean, respondidas em 06/12/2026 com as sugestões (DEC-284)
 
 - **Q-RN-1:** quando a IA repete a pergunta duas vezes seguidas e a pergunta era a resposta inteira, nada sai, e a

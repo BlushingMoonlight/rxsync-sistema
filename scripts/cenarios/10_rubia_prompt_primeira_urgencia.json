@@ -1,6 +1,6 @@
 {
-  "_sobre": "Workflow 10, prompt do \"Agente IA\" (DEC-307, a revisão): na primeira resposta da conversa, o pedido de apresentação abre exceção para a urgência: havendo sinal de urgência, só o texto de URGÊNCIA, sem se apresentar. Dados inventados.",
-  "inicio": "Agente IA",
+  "_sobre": "Workflow 10, prompt (o \"Montar as instruções\", DEC-321) (DEC-307, a revisão): na primeira resposta da conversa, o pedido de apresentação abre exceção para a urgência: havendo sinal de urgência, só o texto de URGÊNCIA, sem se apresentar. Dados inventados.",
+  "inicio": "Montar as instruções",
   "mostrar_prompt": true,
   "itens": [
     {
@@ -43,7 +43,7 @@
       }
     ]
   },
-  "ate": "Agente IA",
+  "ate": "Montar as instruções",
   "_espera": [
     "ESTA É A PRIMEIRA RESPOSTA DESTA CONVERSA",
     "Se houver sinal de urgência, nada disto vale: responda só com o texto de URGÊNCIA, sem se apresentar.",

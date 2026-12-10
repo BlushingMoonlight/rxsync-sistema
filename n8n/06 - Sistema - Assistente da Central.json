@@ -13,7 +13,7 @@
         -340
       ],
       "parameters": {
-        "content": "## 06 - Assistente da Central (IA da Central, DEC-145)\n\nChamado **só pelo 04** (Executar outro workflow), com **só o número do pedido** que o banco montou (`rx_central_ia`, `sql/061`). Sem webhook próprio.\n\n**Quem decide é o banco:** a `rx_central_ia_pegar` monta cada pedido à OpenAI (modelo do 10 e do 13, prompt e ferramentas do banco) e a `rx_central_ia_passo` roda as ferramentas (`ler` e `propor`) com a sessão guardada no pedido, nunca vinda da IA. O que volta à IA já passou pelo filtro do \"nunca\" (CPF, CNPJ, e-mail e telefone completos, senhas, chaves, IP, texto das conversas). Aqui só se manda à OpenAI e se devolve ao banco a mensagem e o consumo.\n\nAté **4 rodadas**; na 4ª a IA responde sem ferramentas. **Nenhuma mudança roda aqui:** o `propor` só grava a proposta; ela roda pelo 04 depois do \"Confirmar\" na tela.\n\n**Não guarda execuções** (nem as com erro): passam dados de clientes. Falha da OpenAI ou do banco: a página recebe \"não respondeu agora\" e o 01 avisa **só com o tipo do erro**, nunca com a pergunta.\n\nMapa: `docs/mapa/central.md`.",
+        "content": "## 06 - Assistente da Central (IA da Central, DEC-145)\n\nChamado **só pelo 04** (Executar outro workflow), com **só o número do pedido** que o banco montou (`rx_central_ia`, `sql/061`). Sem webhook próprio.\n\n**Quem decide é o banco:** a `rx_central_ia_pegar` monta cada pedido à IA (no formato da OpenAI, que o 08 converte para o Claude; prompt e ferramentas do banco) e a `rx_central_ia_passo` roda as ferramentas (`ler` e `propor`) com a sessão guardada no pedido, nunca vinda da IA. O que volta à IA já passou pelo filtro do \"nunca\" (CPF, CNPJ, e-mail e telefone completos, senhas, chaves, IP, texto das conversas). Aqui só se manda ao 08 (o Claude, com a OpenAI de reserva, DEC-321) e se devolve ao banco a mensagem e o consumo.\n\nAté **4 rodadas**; na 4ª a IA responde sem ferramentas. **Nenhuma mudança roda aqui:** o `propor` só grava a proposta; ela roda pelo 04 depois do \"Confirmar\" na tela.\n\n**Não guarda execuções** (nem as com erro): passam dados de clientes. Falha da IA (o Claude e a reserva) ou do banco: a página recebe \"não respondeu agora\" e o 01 avisa **só com o tipo do erro**, nunca com a pergunta.\n\nMapa: `docs/mapa/central.md`.\n\nCredencial do Claude (no 08 e no 09): a criar.",
         "height": 520,
         "width": 460,
         "color": 4
@@ -42,7 +42,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "-- O primeiro pedido à OpenAI, montado pelo banco (sql/061). Vazio se o pedido não existe ou venceu (10 minutos).\nSELECT rx_central_ia_pegar($1::bigint) AS pedido;",
+        "query": "-- O primeiro pedido à IA, montado pelo banco (sql/061). Vazio se o pedido não existe ou venceu (10 minutos).\nSELECT rx_central_ia_pegar($1::bigint) AS pedido;",
         "options": {
           "queryReplacement": "={{ [ String($json.pedido_id || '0').replace(/\\D/g, '').slice(0, 18) || '0' ] }}"
         }
@@ -99,43 +99,75 @@
         220
       ],
       "parameters": {
-        "jsCode": "// Pedido que não existe ou venceu (ou o banco não respondeu): nada foi à OpenAI.\nreturn [{ json: { r: { fim: true, ok: false, vencido: true, mensagem: 'A pergunta venceu. Tente de novo.' } } }];"
+        "jsCode": "// Pedido que não existe ou venceu (ou o banco não respondeu): nada foi à IA.\nreturn [{ json: { r: { fim: true, ok: false, vencido: true, mensagem: 'A pergunta venceu. Tente de novo.' } } }];"
       }
     },
     {
       "id": "33eeeda2-84b4-41ee-aee0-b885438ddcb9",
-      "name": "Perguntar à OpenAI (1)",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
+      "name": "Perguntar à IA (1)",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
       "onError": "continueRegularOutput",
       "position": [
         660,
         0
       ],
       "parameters": {
-        "method": "POST",
-        "url": "https://api.openai.com/v1/chat/completions",
-        "authentication": "predefinedCredentialType",
-        "nodeCredentialType": "openAiApi",
-        "sendBody": true,
-        "specifyBody": "json",
-        "jsonBody": "={{ $json.pedido }}",
-        "options": {
-          "response": {
-            "response": {
-              "neverError": true,
-              "fullResponse": true
-            }
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "nome:08 - Sistema - Perguntar à IA"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "origem": "={{ '06' }}",
+            "cliente_id": "={{ '' }}",
+            "pedido": "={{ $json.pedido }}"
           },
-          "timeout": 60000
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "origem",
+              "displayName": "origem",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "cliente_id",
+              "displayName": "cliente_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "pedido",
+              "displayName": "pedido",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "object",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
         }
       },
-      "credentials": {
-        "openAiApi": {
-          "id": "k67qvlMn7T67gGpV",
-          "name": "OpenAI account"
-        }
-      }
+      "alwaysOutputData": true
     },
     {
       "id": "cb592e61-eeb8-4584-abf6-81a631ce9223",
@@ -147,7 +179,7 @@
         0
       ],
       "parameters": {
-        "jsCode": "// Ao banco vão só a mensagem da IA (texto e chamadas de ferramenta) e o consumo. O erro é só o tipo (nunca a pergunta).\nconst id = String($('Pedido da Central').first().json.pedido_id || '0').replace(/\\D/g, '').slice(0, 18) || '0';\nconst r = $json || {}; const b = r.body || {}; const m = r.statusCode === 200 && b.choices && b.choices[0] && b.choices[0].message;\nconst msg = m ? { content: String(m.content || '') } : null;\nif (m && Array.isArray(m.tool_calls)) msg.tool_calls = m.tool_calls.slice(0, 6).map(t => ({ id: String(t.id || ''), type: 'function',\n  function: { name: String((t.function || {}).name || ''), arguments: String((t.function || {}).arguments || '{}') } }));\nreturn [{ json: { pedido_id: id, erro: m ? '' : 'openai ' + (Number(r.statusCode) || 'sem resposta'),\n  resposta: JSON.stringify({ message: msg, usage: b.usage || {} }) } }];"
+        "jsCode": "// Ao banco vão só a mensagem da IA (texto e chamadas de ferramenta) e o consumo. O erro é só o tipo (nunca a pergunta).\nconst id = String($('Pedido da Central').first().json.pedido_id || '0').replace(/\\D/g, '').slice(0, 18) || '0';\n// O 08 (DEC-321) devolve a resposta do Claude ou da OpenAI de reserva no formato de antes, em resposta.\nconst r = ($json && $json.resposta) || $json || {}; const b = r.body || {}; const m = r.statusCode === 200 && b.choices && b.choices[0] && b.choices[0].message;\nconst msg = m ? { content: String(m.content || '') } : null;\nif (m && Array.isArray(m.tool_calls)) msg.tool_calls = m.tool_calls.slice(0, 6).map(t => ({ id: String(t.id || ''), type: 'function',\n  function: { name: String((t.function || {}).name || ''), arguments: String((t.function || {}).arguments || '{}') } }));\nreturn [{ json: { pedido_id: id, erro: m ? '' : 'ia ' + (Number(r.statusCode) || 'sem resposta'),\n  resposta: JSON.stringify({ message: msg, usage: b.usage || {} }) } }];"
       }
     },
     {
@@ -211,38 +243,70 @@
     },
     {
       "id": "8445beeb-6b23-40a1-b3cc-f894cbd9544b",
-      "name": "Perguntar à OpenAI (2)",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
+      "name": "Perguntar à IA (2)",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
       "onError": "continueRegularOutput",
       "position": [
         1540,
         0
       ],
       "parameters": {
-        "method": "POST",
-        "url": "https://api.openai.com/v1/chat/completions",
-        "authentication": "predefinedCredentialType",
-        "nodeCredentialType": "openAiApi",
-        "sendBody": true,
-        "specifyBody": "json",
-        "jsonBody": "={{ $json.r.pedido }}",
-        "options": {
-          "response": {
-            "response": {
-              "neverError": true,
-              "fullResponse": true
-            }
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "nome:08 - Sistema - Perguntar à IA"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "origem": "={{ '06' }}",
+            "cliente_id": "={{ '' }}",
+            "pedido": "={{ $json.r.pedido }}"
           },
-          "timeout": 60000
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "origem",
+              "displayName": "origem",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "cliente_id",
+              "displayName": "cliente_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "pedido",
+              "displayName": "pedido",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "object",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
         }
       },
-      "credentials": {
-        "openAiApi": {
-          "id": "k67qvlMn7T67gGpV",
-          "name": "OpenAI account"
-        }
-      }
+      "alwaysOutputData": true
     },
     {
       "id": "a4ec811d-ffd6-4d06-97d4-86fe27e13e0b",
@@ -254,7 +318,7 @@
         0
       ],
       "parameters": {
-        "jsCode": "// Ao banco vão só a mensagem da IA (texto e chamadas de ferramenta) e o consumo. O erro é só o tipo (nunca a pergunta).\nconst id = String($('Pedido da Central').first().json.pedido_id || '0').replace(/\\D/g, '').slice(0, 18) || '0';\nconst r = $json || {}; const b = r.body || {}; const m = r.statusCode === 200 && b.choices && b.choices[0] && b.choices[0].message;\nconst msg = m ? { content: String(m.content || '') } : null;\nif (m && Array.isArray(m.tool_calls)) msg.tool_calls = m.tool_calls.slice(0, 6).map(t => ({ id: String(t.id || ''), type: 'function',\n  function: { name: String((t.function || {}).name || ''), arguments: String((t.function || {}).arguments || '{}') } }));\nreturn [{ json: { pedido_id: id, erro: m ? '' : 'openai ' + (Number(r.statusCode) || 'sem resposta'),\n  resposta: JSON.stringify({ message: msg, usage: b.usage || {} }) } }];"
+        "jsCode": "// Ao banco vão só a mensagem da IA (texto e chamadas de ferramenta) e o consumo. O erro é só o tipo (nunca a pergunta).\nconst id = String($('Pedido da Central').first().json.pedido_id || '0').replace(/\\D/g, '').slice(0, 18) || '0';\n// O 08 (DEC-321) devolve a resposta do Claude ou da OpenAI de reserva no formato de antes, em resposta.\nconst r = ($json && $json.resposta) || $json || {}; const b = r.body || {}; const m = r.statusCode === 200 && b.choices && b.choices[0] && b.choices[0].message;\nconst msg = m ? { content: String(m.content || '') } : null;\nif (m && Array.isArray(m.tool_calls)) msg.tool_calls = m.tool_calls.slice(0, 6).map(t => ({ id: String(t.id || ''), type: 'function',\n  function: { name: String((t.function || {}).name || ''), arguments: String((t.function || {}).arguments || '{}') } }));\nreturn [{ json: { pedido_id: id, erro: m ? '' : 'ia ' + (Number(r.statusCode) || 'sem resposta'),\n  resposta: JSON.stringify({ message: msg, usage: b.usage || {} }) } }];"
       }
     },
     {
@@ -318,38 +382,70 @@
     },
     {
       "id": "45d4b688-4c2c-4831-ae2f-73ea0469ee7c",
-      "name": "Perguntar à OpenAI (3)",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
+      "name": "Perguntar à IA (3)",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
       "onError": "continueRegularOutput",
       "position": [
         2420,
         0
       ],
       "parameters": {
-        "method": "POST",
-        "url": "https://api.openai.com/v1/chat/completions",
-        "authentication": "predefinedCredentialType",
-        "nodeCredentialType": "openAiApi",
-        "sendBody": true,
-        "specifyBody": "json",
-        "jsonBody": "={{ $json.r.pedido }}",
-        "options": {
-          "response": {
-            "response": {
-              "neverError": true,
-              "fullResponse": true
-            }
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "nome:08 - Sistema - Perguntar à IA"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "origem": "={{ '06' }}",
+            "cliente_id": "={{ '' }}",
+            "pedido": "={{ $json.r.pedido }}"
           },
-          "timeout": 60000
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "origem",
+              "displayName": "origem",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "cliente_id",
+              "displayName": "cliente_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "pedido",
+              "displayName": "pedido",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "object",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
         }
       },
-      "credentials": {
-        "openAiApi": {
-          "id": "k67qvlMn7T67gGpV",
-          "name": "OpenAI account"
-        }
-      }
+      "alwaysOutputData": true
     },
     {
       "id": "9c77b379-a35a-442a-bdbd-6bb547dd81f2",
@@ -361,7 +457,7 @@
         0
       ],
       "parameters": {
-        "jsCode": "// Ao banco vão só a mensagem da IA (texto e chamadas de ferramenta) e o consumo. O erro é só o tipo (nunca a pergunta).\nconst id = String($('Pedido da Central').first().json.pedido_id || '0').replace(/\\D/g, '').slice(0, 18) || '0';\nconst r = $json || {}; const b = r.body || {}; const m = r.statusCode === 200 && b.choices && b.choices[0] && b.choices[0].message;\nconst msg = m ? { content: String(m.content || '') } : null;\nif (m && Array.isArray(m.tool_calls)) msg.tool_calls = m.tool_calls.slice(0, 6).map(t => ({ id: String(t.id || ''), type: 'function',\n  function: { name: String((t.function || {}).name || ''), arguments: String((t.function || {}).arguments || '{}') } }));\nreturn [{ json: { pedido_id: id, erro: m ? '' : 'openai ' + (Number(r.statusCode) || 'sem resposta'),\n  resposta: JSON.stringify({ message: msg, usage: b.usage || {} }) } }];"
+        "jsCode": "// Ao banco vão só a mensagem da IA (texto e chamadas de ferramenta) e o consumo. O erro é só o tipo (nunca a pergunta).\nconst id = String($('Pedido da Central').first().json.pedido_id || '0').replace(/\\D/g, '').slice(0, 18) || '0';\n// O 08 (DEC-321) devolve a resposta do Claude ou da OpenAI de reserva no formato de antes, em resposta.\nconst r = ($json && $json.resposta) || $json || {}; const b = r.body || {}; const m = r.statusCode === 200 && b.choices && b.choices[0] && b.choices[0].message;\nconst msg = m ? { content: String(m.content || '') } : null;\nif (m && Array.isArray(m.tool_calls)) msg.tool_calls = m.tool_calls.slice(0, 6).map(t => ({ id: String(t.id || ''), type: 'function',\n  function: { name: String((t.function || {}).name || ''), arguments: String((t.function || {}).arguments || '{}') } }));\nreturn [{ json: { pedido_id: id, erro: m ? '' : 'ia ' + (Number(r.statusCode) || 'sem resposta'),\n  resposta: JSON.stringify({ message: msg, usage: b.usage || {} }) } }];"
       }
     },
     {
@@ -425,38 +521,70 @@
     },
     {
       "id": "ad48936a-e00c-44d7-a8a0-dab8882a845a",
-      "name": "Perguntar à OpenAI (4)",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
+      "name": "Perguntar à IA (4)",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
       "onError": "continueRegularOutput",
       "position": [
         3300,
         0
       ],
       "parameters": {
-        "method": "POST",
-        "url": "https://api.openai.com/v1/chat/completions",
-        "authentication": "predefinedCredentialType",
-        "nodeCredentialType": "openAiApi",
-        "sendBody": true,
-        "specifyBody": "json",
-        "jsonBody": "={{ $json.r.pedido }}",
-        "options": {
-          "response": {
-            "response": {
-              "neverError": true,
-              "fullResponse": true
-            }
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "nome:08 - Sistema - Perguntar à IA"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "origem": "={{ '06' }}",
+            "cliente_id": "={{ '' }}",
+            "pedido": "={{ $json.r.pedido }}"
           },
-          "timeout": 60000
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "origem",
+              "displayName": "origem",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "cliente_id",
+              "displayName": "cliente_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "pedido",
+              "displayName": "pedido",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "object",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
         }
       },
-      "credentials": {
-        "openAiApi": {
-          "id": "k67qvlMn7T67gGpV",
-          "name": "OpenAI account"
-        }
-      }
+      "alwaysOutputData": true
     },
     {
       "id": "0ace59f7-bd9e-4fa0-8e9f-2443905e8f2e",
@@ -468,7 +596,7 @@
         0
       ],
       "parameters": {
-        "jsCode": "// Ao banco vão só a mensagem da IA (texto e chamadas de ferramenta) e o consumo. O erro é só o tipo (nunca a pergunta).\nconst id = String($('Pedido da Central').first().json.pedido_id || '0').replace(/\\D/g, '').slice(0, 18) || '0';\nconst r = $json || {}; const b = r.body || {}; const m = r.statusCode === 200 && b.choices && b.choices[0] && b.choices[0].message;\nconst msg = m ? { content: String(m.content || '') } : null;\nif (m && Array.isArray(m.tool_calls)) msg.tool_calls = m.tool_calls.slice(0, 6).map(t => ({ id: String(t.id || ''), type: 'function',\n  function: { name: String((t.function || {}).name || ''), arguments: String((t.function || {}).arguments || '{}') } }));\nreturn [{ json: { pedido_id: id, erro: m ? '' : 'openai ' + (Number(r.statusCode) || 'sem resposta'),\n  resposta: JSON.stringify({ message: msg, usage: b.usage || {} }) } }];"
+        "jsCode": "// Ao banco vão só a mensagem da IA (texto e chamadas de ferramenta) e o consumo. O erro é só o tipo (nunca a pergunta).\nconst id = String($('Pedido da Central').first().json.pedido_id || '0').replace(/\\D/g, '').slice(0, 18) || '0';\n// O 08 (DEC-321) devolve a resposta do Claude ou da OpenAI de reserva no formato de antes, em resposta.\nconst r = ($json && $json.resposta) || $json || {}; const b = r.body || {}; const m = r.statusCode === 200 && b.choices && b.choices[0] && b.choices[0].message;\nconst msg = m ? { content: String(m.content || '') } : null;\nif (m && Array.isArray(m.tool_calls)) msg.tool_calls = m.tool_calls.slice(0, 6).map(t => ({ id: String(t.id || ''), type: 'function',\n  function: { name: String((t.function || {}).name || ''), arguments: String((t.function || {}).arguments || '{}') } }));\nreturn [{ json: { pedido_id: id, erro: m ? '' : 'ia ' + (Number(r.statusCode) || 'sem resposta'),\n  resposta: JSON.stringify({ message: msg, usage: b.usage || {} }) } }];"
       }
     },
     {
@@ -758,7 +886,7 @@
       "main": [
         [
           {
-            "node": "Perguntar à OpenAI (1)",
+            "node": "Perguntar à IA (1)",
             "type": "main",
             "index": 0
           }
@@ -783,7 +911,7 @@
         ]
       ]
     },
-    "Perguntar à OpenAI (1)": {
+    "Perguntar à IA (1)": {
       "main": [
         [
           {
@@ -827,14 +955,14 @@
         ],
         [
           {
-            "node": "Perguntar à OpenAI (2)",
+            "node": "Perguntar à IA (2)",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Perguntar à OpenAI (2)": {
+    "Perguntar à IA (2)": {
       "main": [
         [
           {
@@ -878,14 +1006,14 @@
         ],
         [
           {
-            "node": "Perguntar à OpenAI (3)",
+            "node": "Perguntar à IA (3)",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Perguntar à OpenAI (3)": {
+    "Perguntar à IA (3)": {
       "main": [
         [
           {
@@ -929,14 +1057,14 @@
         ],
         [
           {
-            "node": "Perguntar à OpenAI (4)",
+            "node": "Perguntar à IA (4)",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Perguntar à OpenAI (4)": {
+    "Perguntar à IA (4)": {
       "main": [
         [
           {

@@ -1,6 +1,6 @@
 {
-  "_sobre": "Workflow 10, prompt do \"Agente IA\" (DEC-282): da segunda resposta em diante, o prompt diz que ela já se apresentou e não deve dizer de novo que é assistente virtual; a última pergunta feita vai junto. DEC-307: só cumprimenta se a pessoa cumprimentou agora, e a última resposta vai junto para não ser repetida. Dados inventados.",
-  "inicio": "Agente IA",
+  "_sobre": "Workflow 10, prompt (o \"Montar as instruções\", DEC-321) (DEC-282): da segunda resposta em diante, o prompt diz que ela já se apresentou e não deve dizer de novo que é assistente virtual; a última pergunta feita vai junto. DEC-307: só cumprimenta se a pessoa cumprimentou agora, e a última resposta vai junto para não ser repetida. Dados inventados.",
+  "inicio": "Montar as instruções",
   "mostrar_prompt": true,
   "itens": [
     {
@@ -41,7 +41,7 @@
       }
     ]
   },
-  "ate": "Agente IA",
+  "ate": "Montar as instruções",
   "_espera": [
     "VOCÊ JÁ SE APRESENTOU NESTA CONVERSA",
     "não diga de novo que é assistente virtual",

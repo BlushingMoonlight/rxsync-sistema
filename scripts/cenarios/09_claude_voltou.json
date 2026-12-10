@@ -1,0 +1,38 @@
+{
+  "_sobre": "Workflow 09 (DEC-321): com a reserva ligada, o Claude responde ao teste de hora em hora (o Haiku 5.5, 16 tokens, sem pensamento). Esperado: a reserva desliga e o aviso \"o Claude voltou\" sai uma vez. Dados inventados. (antes: psql -c \"SELECT rx_ia_reserva_ligar('credito')\")",
+  "inicio": "De hora em hora",
+  "itens": [
+    {}
+  ],
+  "mostrar_corpo_http": true,
+  "seguir": true,
+  "simular": {
+    "Tentar o Claude": [
+      {
+        "statusCode": 200,
+        "body": {
+          "model": "claude-haiku-5-5",
+          "stop_reason": "end_turn",
+          "content": [
+            {
+              "type": "text",
+              "text": "ok"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "_espera": [
+    "POST https://api.anthropic.com/v1/messages",
+    "\"model\":\"claude-haiku-5-5\"",
+    "\"max_tokens\":16",
+    "\"disabled\"",
+    "sub-workflow 02 - Sistema - Avisos",
+    "\"reserva\":false"
+  ],
+  "_nao_espera": [
+    "\"reserva\":true"
+  ],
+  "_depois_sql": "SELECT rx_ia_reserva_ligada() AS reserva"
+}

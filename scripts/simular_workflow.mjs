@@ -176,6 +176,8 @@ function registrarHttp(n, lista, inp) {
 }
 // Nó "Executar workflow" simulado: anota o workflow chamado e, com "mostrar_corpo_http", os campos (workflowInputs).
 const subSimulado = [];
+// A resposta simulada da 1ª, 2ª... vez que o nó roda ("_por_vez", DEC-321).
+const vezesSimulado = {};
 function registrarSub(n, lista, inp) {
   const p = n.parameters || {}, alvo = p.workflowId || {};
   const nome = alvo.cachedResultName || String(alvo.value || '?');
@@ -208,7 +210,11 @@ const comCorpoCru = (no, itens, cru) => (((no || {}).parameters || {}).options |
 // Roda um nó com os itens recebidos. Devolve { porSaida: [[itens da saída 0], [itens da saída 1], ...], vezes }.
 async function rodarNo(n, entrada) {
   const tipo = n.type.split('.').pop();
-  const lista = n.executeOnce ? entrada.slice(0, 1) : entrada;
+  let lista = n.executeOnce ? entrada.slice(0, 1) : entrada;
+  // A ferramenta da IA do 10 e do 13 (DEC-321) lê o que a IA preencheu em $json.entrada: no cenário que começa nela, vem de
+  // "ia" (como o antigo $fromAI).
+  if ((cenario || {}).ia && n.name === cenario.inicio && ['postgres', 'httpRequest', 'executeWorkflow'].includes(tipo))
+    lista = lista.map(it => (it.json && it.json.entrada !== undefined ? it : { ...it, json: { ...(it.json || {}), entrada: cenario.ia } }));
   const inp = itens => ({ first: () => itens[0], all: () => itens, item: itens[0] });
   if (tipo === 'code') {
     // this.helpers do nó Code: httpRequest (simulado) e o arquivo do item (Raw Body do Webhook).
@@ -268,15 +274,32 @@ async function rodarNo(n, entrada) {
   // Editar campos (Set, versão 3): cada atribuição vira um campo do item (com "incluir os outros campos" quando pedido).
   if (tipo === 'set') {
     const at = ((n.parameters.assignments || {}).assignments) || [];
-    return { porSaida: [lista.map(it => ({ json: { ...(n.parameters.includeOtherFields ? it.json : {}),
-      ...Object.fromEntries(at.map(a => [a.name, avaliar(a.value, it.json, inp([it]))])) } }))], vezes: lista.length };
+    const saida = lista.map(it => ({ json: { ...(n.parameters.includeOtherFields ? it.json : {}),
+      ...Object.fromEntries(at.map(a => [a.name, avaliar(a.value, it.json, inp([it]))])) } }));
+    // As instruções da IA do 10 e do 13 (DEC-321): com "mostrar_prompt" no cenário, o "Montar as instruções" devolve
+    // também o texto em "prompt", como o antigo nó de agente.
+    if ((cenario || {}).mostrar_prompt && /^Montar as instruções/.test(n.name)) for (const x of saida) x.json.prompt = String(x.json.sistema || '');
+    return { porSaida: [saida], vezes: lista.length };
   }
   // "Parar com erro" (Stop and Error): a execução termina com erro e o n8n chama o workflow de erro (01).
   if (tipo === 'stopAndError') { const e = new Error('parou com erro, vai para o workflow de erro (01): ' + avaliar(n.parameters.errorMessage, lista[0].json, inp(lista))); e.paradaDeErro = true; throw e; }
-  const simulada = ((cenario || {}).simular || {})[n.name];
+  // "simular": {"Nó": {"_por_vez": [r1, r2, ...]}}: a resposta da 1ª vez que o nó roda, da 2ª etc. (a volta das
+  // ferramentas do 10 e do 13, DEC-321, pede ao 08 várias vezes); depois da última, repete a última.
+  let simulada = ((cenario || {}).simular || {})[n.name];
+  if (simulada && typeof simulada === 'object' && Array.isArray(simulada._por_vez)) {
+    const k = vezesSimulado[n.name] = (vezesSimulado[n.name] || 0) + 1;
+    simulada = simulada._por_vez[Math.min(k, simulada._por_vez.length) - 1];
+  }
   if (simulada && tipo === 'httpRequest') registrarHttp(n, lista, inp);
   // Ferramenta da IA "Call n8n Workflow Tool" (toolWorkflow, como as do 10, DEC-296): como um sub-workflow, com o $fromAI de "ia".
   if (tipo === 'executeWorkflow' || tipo === 'toolWorkflow') registrarSub(n, lista, inp);
+  // "ecoar_entrada": ["pedido", "estado"]: o sub-workflow simulado devolve também esses campos da entrada, como o 08 faz
+  // (DEC-321), para a volta das ferramentas do 10 e do 13 seguir com a conversa.
+  if (simulada && tipo === 'executeWorkflow' && Array.isArray((cenario || {}).ecoar_entrada)) {
+    const v = ((n.parameters.workflowInputs || {}).value) || {}, it0 = lista[0] || { json: {} };
+    const eco = Object.fromEntries(cenario.ecoar_entrada.filter(k => k in v).map(k => [k, avaliar(v[k], it0.json, inp([it0]))]));
+    return { porSaida: [comoItens(simulada).slice(0, Math.max(lista.length, 1)).map(x => ({ ...x, json: { ...eco, ...x.json } }))], vezes: lista.length, simulado: true };
+  }
   if (simulada && ['httpRequest', 'executeWorkflow', 'toolWorkflow'].includes(tipo)) return { porSaida: [comoItens(simulada).slice(0, Math.max(lista.length, 1))], vezes: lista.length, simulado: true };
   // Sem esperar o sub-workflow, o n8n devolve os próprios itens que entraram no nó. Aqui eles saem iguais; no n8n de
   // verdade, saem com os campos do "workflowInputs" (categoria e texto) por cima e sem os marcados como "removed" no

@@ -9,7 +9,7 @@
   ],
   "mostrar_corpo_http": true,
   "simular": {
-    "Perguntar à OpenAI (1)": [
+    "Perguntar à IA (1)": [
       {
         "statusCode": 200,
         "body": {
@@ -37,7 +37,7 @@
         }
       }
     ],
-    "Perguntar à OpenAI (2)": [
+    "Perguntar à IA (2)": [
       {
         "statusCode": 200,
         "body": {
@@ -65,7 +65,7 @@
         }
       }
     ],
-    "Perguntar à OpenAI (3)": [
+    "Perguntar à IA (3)": [
       {
         "statusCode": 200,
         "body": {
@@ -93,7 +93,7 @@
         }
       }
     ],
-    "Perguntar à OpenAI (4)": [
+    "Perguntar à IA (4)": [
       {
         "statusCode": 200,
         "body": {

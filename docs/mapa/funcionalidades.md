@@ -224,7 +224,8 @@ Em negrito, no começo do "O que faz", o lugar no painel novo (conferido no cód
 |---|---|---|---|---|---|---|---|
 | 4.01 | Receber a mensagem (webhook assinado) | Confere a assinatura do Chatwoot no banco; modo observar ou recusar | 10 "Conferir assinatura", `rx_chatwoot_assinatura` | rotina | todos | ✅ (em `recusar` desde 24/10/2026; conferir em 25/10, J-02c) | DEC-119, DEC-142 · #167 (J-02b) |
 | 4.01a | Grupos, status e canais ignorados | A assistente nunca responde grupo, status nem canal: a instância ignora grupos (23) e o 10 descarta o que passar | 10 "Mensagem nova do paciente?", 23 "Criar instância" e "Ignorar grupos na instância" | — | todos | ✅ | DEC-176 · #224 |
-| 4.02 | Responder com IA | Agente com cadastro, nicho, FAQ, histórico, pacientes e ferramentas | 10 "Agente IA" (OpenAI) | paciente | todos | ✅ | DEC-018 |
+| 4.02 | Responder com IA | A IA com cadastro, nicho, FAQ, histórico, pacientes e ferramentas, pelo 08: o Claude Sonnet 5.5 (com o cache), com a OpenAI de reserva (DEC-321) | 10 "Montar as instruções" → "Perguntar à IA" (08) → "Agente IA" | paciente | todos | ✅ (no Claude quando a chave e os Termos v13 deixam) | DEC-018, DEC-321 |
+| 4.02b | IA no Claude, com reserva | Quem responde (o Claude ou a OpenAI) pelas chaves `ia_claude_interna` e `ia_claude_todas` (Mais › Ajustes da Central), a clínica e a reserva; sem crédito, a reserva liga com aviso e o 09 volta ao Claude de hora em hora; o consumo com o cache na `ia_uso` | 08, 09, `rx_ia_escolher`, `ia_uso` | rotina | todos | ✅ (desligada até as chaves) | DEC-321 |
 | 4.02a | Conversa natural | Como uma recepcionista no WhatsApp: a apresentação ("Oi, aqui é a Rúbia, assistente virtual da [clínica]", com o nome da saudação e o tom do cadastro) na primeira resposta de cada conversa (o primeiro contato ou 12 horas sem mensagem, calculado no código; entra pronta se a IA não disser); ao cumprimento, cumprimenta de volta e pergunta como pode ajudar, sem "Entendi" vazio; até 3 balões curtos, 2 segundos entre eles; uma pergunta por vez, depois das respostas; responde ao que a pessoa perguntou, na ordem dela, sem pular nem repetir, e a apresentação uma vez só, no começo (a sequência lógica, conferida no código); a pergunta ou a frase repetida é reescrita uma vez ou sai, nunca a mesma frase duas vezes, menos quando a pessoa pede para repetir, e nunca vira silêncio (conferido no código); se perguntarem se é robô, diz que é a assistente virtual | 10 "Montar" · "Agente IA" · "Preparar a resposta" · "Pedir outra resposta" · "Enviar resposta no Chatwoot" | paciente | todos | ✅ | DEC-282, DEC-307 |
 | 4.03 | Áudio para texto | Whisper (`whisper-1`); só baixa anexo do endereço exato do Chatwoot da RXSync | 10 "Detectar áudio", "Transcrever áudio" | paciente | todos | ✅ | — |
 | 4.04 | Fotos e PDFs | Lê até 8 MB, nota interna e `documentos_recebidos`. O que ela não lê (Essencial, desligado, grande demais, áudio sem fala), sem texto junto: um "Recebi, obrigada!" por conversa (no começo de cada conversa, a IA se apresenta e agradece) e o "Precisam de você" em Hoje; ela nunca diz que não consegue abrir, ler, ver ou ouvir o arquivo (DEC-272, DEC-282) | 10 "Ler documento" · "Arquivo para a equipe" · "Preparar a resposta" | paciente | Gestão (o "Recebi": todos) | 🔘 (`func_documentos`) | DEC-272, DEC-282 |
@@ -491,7 +492,7 @@ e segredos, SQL livre, apagar clínica, ligar ou desligar workflow, modo suporte
 | 9.02 | Asaas da clínica | Link por consulta, aviso de pagamento | 32 (lista fechada de 6 chamadas) | chave da clínica cifrada no banco; aviso com token por clínica (`?c=`) | 🔘 | DEC-092 · #94 |
 | 9.03 | Chatwoot | Caixas, conversas, notas, relatórios, widget do site | 03 (chat do site e contatos antigos), 10, 11, 13, 14, 23, 24, 25, 28, 31 | "Chatwoot - Bot", "Chatwoot - Admin", `chatwoot_token` no banco; webhook assinado | ✅ | DEC-019, DEC-046, DEC-119 · #94 |
 | 9.04 | Evolution API | Instâncias, QR, estado, avisos pelo WhatsApp da clínica | 05, 10, 12, 13, 23, 25, 31 | chave geral "Evolution API", só nos nós que chamam a Evolution (nunca como senha de webhook nem de aviso, DEC-296) | ✅ | DEC-296 |
-| 9.05 | OpenAI | IA dos pacientes, assistente de gestão, IA da Central, Whisper, documentos, mini teste | 06, 10, 13, 40 | "OpenAI account" (uma chave para tudo) | ✅ | DEC-075 · #161 (W-01: chave separada para o site?) |
+| 9.05 | OpenAI | A reserva da IA dos pacientes, do assistente de gestão e da IA da Central (DEC-321), Whisper, documentos, mini teste | 06, 08, 10, 13, 40 | "OpenAI account" (uma chave para tudo) | ✅ | DEC-075 · #161 (W-01: chave separada para o site?) |
 | 9.06 | Resend | E-mails (comprovante, links, avisos, códigos do painel; no visual da P12 desde a entrega 5, DEC-156: 600 px, Arial, o logo `assets/email/rxsync-email.png`, botão em tabela, `sql/064` para os do banco; o endereço do painel é `rxsync.com.br/painel/` desde o `sql/065`, S14) e e-mail recebido (lido no Resend; o aviso interno leva só "Chegou e-mail de alguém @dominio", DEC-154) | 20 a 25, 29, 30, 31, 04, 01; webhook `/email-recebido` | credencial "Resend"; o webhook confere a assinatura svix no banco (DEC-138; recusa depois do J-40) | ✅ / 🟡 | #167 (J-40) |
 | 9.07 | Mensageiro antigo dos avisos | ~~Avisos internos por categoria e o código da Central~~: saiu no PR 8 da #225 (DEC-184); o Jean apaga as credenciais e os robôs (M5) | — | — | ❌ (saiu) | DEC-184, DEC-186 |
 | 9.08 | Reservio | Agenda externa | 12 | token da clínica cifrado no banco | 🔘 | DEC-100, DEC-116 · #94 |
@@ -524,6 +525,7 @@ flowchart LR
   N04 <--> PG
   N10 --> PG
   N8N --> OAI[OpenAI]
+  N8N --> ANT[Anthropic]
   N8N --> RS[Resend]
   RS -- "/email-recebido (assinado, DEC-138)" --> N8N
   N8N <--> ASA[Asaas RXSync]
@@ -593,10 +595,11 @@ flowchart LR
 | C-46 | ~~52, 53~~ | ~~OpenAI~~ | — | — | — | saiu com a prospecção (DEC-224) |
 | C-47 | Sistema Enterprise | 26 | `/api` | Bearer `rx_…` (SHA-256 no banco) + plano + limites | 🟥 pacientes e consultas | 401/403/429 |
 | C-48 | 27 | Sistema Enterprise | endereço `https` da clínica | HMAC-SHA256 | 🟥 código do paciente, motivo, mensagem da equipe | 6 novas tentativas; Alertas |
+| C-49 | 08, 09 | Anthropic | API | "API do Claude (RXSync)" (cabeçalho `x-api-key`) | 🟥 conversa, agenda e pacientes lidos (o mesmo que ia à OpenAI; DEC-321) | sem crédito: a reserva liga e tudo vai à OpenAI, com aviso; outro erro: aquela mensagem vai à OpenAI, aviso uma vez por dia |
 
 **Rotinas (sem endereço):** 03 às 3h13; 31 às 8h10 e a cada 15 min; 05 às 23h50 e a cada
 10 min; 25 de hora em hora; 11, 14 e 21 a cada 10 min; 23 (go-live e vigia) a cada 5 min; 12 a cada 2 min; 13, 30
-e 32 a cada 15 min; 27 e 28 a cada minuto.
+e 32 a cada 15 min; 27 e 28 a cada minuto; 09 de hora em hora (só chama o Claude com a reserva ligada).
 
 ---
 
@@ -754,3 +757,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-298](../decisoes.md#dec-298) · O programa de indicação (2.26), parte 2: os 15% e o mês grátis no 30 e no 31 (`sql/148`), desligada
 - [DEC-299](../decisoes.md#dec-299) · O programa de indicação (2.26), parte 3: o criar a conta, o pagar, o painel e o contratar (`sql/149`); os Termos v13 (1.13) e a Política v32 (1.12)
 - [DEC-309](../decisoes.md#dec-309) · A medição do cache de prompt da OpenAI no mini teste (1.02) e na IA da Central (6.61), sem mudar o que o modelo vê
+- [DEC-321](../decisoes.md#dec-321) · A IA no Claude, com a OpenAI de reserva (4.02, 4.02b, 9.05, C-49): o 08, o 09, as chaves por etapa e a `ia_uso`

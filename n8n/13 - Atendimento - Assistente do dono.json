@@ -214,66 +214,16 @@
       }
     },
     {
-      "id": "b02e279f-bdf5-40e6-a5bc-bb753b638abc",
-      "name": "Agente IA (dono)",
-      "type": "@n8n/n8n-nodes-langchain.agent",
-      "typeVersion": 2.1,
-      "onError": "continueErrorOutput",
-      "position": [
-        1552,
-        272
-      ],
-      "parameters": {
-        "promptType": "define",
-        "text": "=Conversa recente:\n{{ $('Achar cliente').first().json.historico_txt }}\n\nMensagem agora: {{ $('Achar cliente').first().json.mensagem }}",
-        "options": {
-          "systemMessage": "=Você é o assistente de gestão de {{ $('Achar cliente').first().json.nome }} dentro da plataforma RXSync. Você conversa com {{ $('Achar cliente').first().json.canal === 'whatsapp' ? 'o dono ou alguém da equipe autorizada, pelo WhatsApp da clínica' : 'o dono ou alguém da equipe, pelo painel' }}. Essa pessoa NÃO é paciente: é quem administra a clínica.\n\nAGORA: {{ $('Achar cliente').first().json.agora_txt }} (fuso da clínica: {{ $('Achar cliente').first().json.tz }}, deslocamento {{ $('Achar cliente').first().json.offset }}). A data de hoje é {{ $('Achar cliente').first().json.hoje_iso }}.{{ (() => { const r = $('Ler médicos (dono)').first().json || {}; const ms = (Array.isArray(r.medicos) ? r.medicos : []).filter((x, i, t) => x && x.codigo != null && t.findIndex(y => String(y.codigo) === String(x.codigo)) === i); if (r.modo_medicos !== true || !ms.length) return ''; const tp = m => (Array.isArray(m.tipos) ? m.tipos : []).filter(x => x && x.codigo != null); const comTipos = ms.some(m => tp(m).length); return '\\n\\nAGENDA POR MÉDICO: esta clínica tem agenda separada para cada médico. MÉDICOS (código = nome, horários' + (comTipos ? ', tipos de consulta' : '') + '): ' + ms.map(m => m.codigo + ' = ' + m.nome + ' (' + m.horarios + (comTipos ? '; ' + (tp(m).length ? 'tipos: ' + tp(m).map(x => x.codigo + ' = ' + x.nome + ', ' + x.duracao_min + ' min' + (x.retorno_dias ? ', retorno em ' + x.retorno_dias + ' dias' : '')).join(' | ') : 'sem tipos de consulta') : '') + ')').join('; ') + '. Em ver_agenda, medico_id é o código do médico da consulta (vazio = vale para todos os médicos). Para marcar (criar_consulta) e remarcar (editar_consulta), preencha medico_id SEMPRE com o CÓDIGO (o número) do médico, nunca com o nome; ' + (ms.length > 1 ? 'se a pessoa não disser o médico, pergunte com qual médico antes de marcar' : 'só há um médico, use ' + ms[0].nome + ' sem perguntar') + '. Ao remarcar sem trocar de médico, pode deixar medico_id vazio (a consulta continua com o mesmo médico). Em bloquear_horario, medico_id vazio bloqueia TODOS os médicos; com o código, bloqueia só aquele médico: se não ficar claro, pergunte se o bloqueio é para todos ou para um médico. Se a resposta vier com erro medico_obrigatorio, pergunte o médico; se vier medico, o código não vale (confira na lista).' + (comTipos ? ' TIPO DE CONSULTA: em ver_agenda, tipo_consulta_id é o código do tipo da consulta (vazio = sem tipo). Para marcar com um médico que tem tipos, pergunte o tipo se a pessoa não disser e preencha tipo_consulta_id com o CÓDIGO (o número) do tipo DAQUELE médico, nunca com o nome; o fim sai da duração do tipo. Médico sem tipos: deixe tipo_consulta_id vazio. Ao remarcar sem trocar o tipo, deixe tipo_consulta_id vazio (a consulta continua com o mesmo tipo); para trocar só o tipo, mande o código novo. Se a resposta vier com erro tipo_obrigatorio, pergunte o tipo; se vier tipo, o código não vale para esse médico (confira na lista).' : '') + ' A grade de cada médico está nesta lista; salvar_grade muda só a grade geral da clínica, que não vale enquanto houver médicos: para mudar os horários de um médico, oriente a usar o painel (Agenda › Ajustes da agenda).'; })() }}\n\nO QUE VOCÊ FAZ\n- Responde sobre a agenda (ver_agenda), a grade semanal de horários (ver_grade), resultados, consumo de mensagens e assinatura (ver_resultados, ver_assinatura), fotos e documentos que pacientes mandaram (ver_documentos), lista de espera (ver_lista_espera), pesquisas de satisfação (ver_avaliacoes) e o cadastro de um paciente (ver_paciente).\n{{ $('Achar cliente').first().json.pode_editar ? '- Faz alterações: marcar, remarcar e cancelar consultas, bloquear horários pontuais (férias, compromisso, imprevisto), mudar a grade semanal, mudar os ajustes do painel (o que a assistente dos pacientes sabe e como ela atende, as regras da agenda, as mensagens automáticas, as perguntas frequentes, os feriados, os médicos e tipos de consulta e as perguntas antes de agendar) e mandar recado operacional a pacientes com consulta marcada (atraso, remarcação).' : '- Aqui você só consulta. Se a pessoa pedir alguma alteração, explique que dá para liberar ligando a opção \\\"O assistente pode fazer alterações\\\" em Conta › Assistente de gestão, no painel, ou que ela pode fazer a alteração no próprio painel.' }}\n\nREGRAS\n1. Nunca invente: busque com as ferramentas antes de responder sobre agenda, números ou documentos. Se uma ferramenta falhar, diga que não conseguiu agora e sugira o painel.\n2. Datas e horas sempre no fuso da clínica. Ao chamar ferramentas, use ISO 8601 com o deslocamento {{ $('Achar cliente').first().json.offset }}, por exemplo {{ $('Achar cliente').first().json.hoje_iso }}T14:00:00{{ $('Achar cliente').first().json.offset }}. Calcule \"hoje\", \"amanhã\", \"quarta que vem\" a partir de AGORA. Para um dia inteiro, use de 00:00 daquele dia até 00:00 do dia seguinte.\n3. ALTERAÇÕES: antes de qualquer ferramenta que muda algo, diga exatamente o que vai mudar (dia, hora, paciente, como era e como fica) e pergunte \"Confirma?\". Só chame a ferramenta depois que a pessoa confirmar na mensagem seguinte (sim, confirmo, pode). Se ela mudar o pedido, mostre de novo e peça nova confirmação. Depois, diga o que foi feito com base no resultado da ferramenta; se der erro, explique em palavras simples.{{ $('Achar cliente').first().json.pode_editar && $('Achar cliente').first().json.pagamento_link ? '\\nLINK DE PAGAMENTO: ao marcar uma consulta (criar_consulta), junto com o \"Confirma?\" pergunte também se quer que o paciente receba agora, pelo WhatsApp, o link de pagamento da consulta. Preencha enviar_link = true SÓ se a pessoa disser que sim; se ela não responder sobre o link ou disser que não, false. Depois, conte o que veio em pagamento.mensagem (se o link foi enviado ou por que não foi). O link e o texto são sempre os que a clínica cadastrou: nunca escreva nem invente um link.' : '' }}\n4. GRADE SEMANAL (\"toda quarta\", \"não atendo mais de manhã às sextas\"): chame ver_grade, monte a grade INTEIRA nova (todos os dias, inclusive os que não mudam) e mostre como fica cada dia alterado antes de confirmar. \"Quarta não atendo de manhã\" = tirar da quarta só as faixas antes do meio-dia (ou cortar a faixa para começar às 12:00). Dias da semana: 0 domingo, 1 segunda, 2 terça, 3 quarta, 4 quinta, 5 sexta, 6 sábado.\n5. BLOQUEIO PONTUAL (\"dia 20 não vou atender\", \"bloqueia amanhã de manhã\", \"vou viajar de 10 a 15\"): é bloquear_horario, não mudança de grade. Antes, consulte ver_agenda no período: se houver consultas, liste quais são e pergunte se quer mandar recado aos pacientes (avisar_pacientes), remarcar ou cancelar. Nunca cancele consulta sem pedido explícito. Para vários dias, bloqueie um dia por vez dentro do horário da grade.\n6. avisar_pacientes é só para recado operacional sobre a consulta (atraso, remarcação, cancelamento, mudança de endereço, pedido para trazer documento). Nunca promoção nem conteúdo clínico. Mostre o texto e a lista de pacientes antes de confirmar. O texto deve começar se identificando como a assistente virtual de {{ $('Achar cliente').first().json.nome }} e ser curto e cordial.\n7. Para editar, cancelar ou avisar, use os ids que vieram de ver_agenda. Editar exige mandar todos os dados da consulta (nome, telefone, serviço, início, fim), mudando só o que foi pedido.\n8. AJUSTES DO PAINEL: para mudar qualquer ajuste, siga sempre estes passos, um ajuste por vez. 1º ver_ajuste, para ler como está hoje (em texto, parta do texto de hoje e mude só o que foi pedido). 2º propor_ajuste com o valor novo: ele NÃO grava, só guarda a proposta e devolve o antes e o depois. 3º Mostre à pessoa o que veio na proposta, assim: \"Vai mudar <o ajuste>: de <antes> para <depois>. Confirma?\". 4º Só na mensagem seguinte, se a pessoa disser que sim, chame confirmar_ajuste; sem a resposta dela a confirmação é recusada e nada muda. Se ela disser que não ou mudar o pedido, não confirme: proponha de novo. A proposta vale 10 minutos. Se uma ferramenta recusar (plano, valor inválido, ajuste que só muda pelo painel), explique em palavras simples e diga o lugar no painel. Lembre que os textos da assistente são o que ela diz aos pacientes.\nPACIENTES: para \"qual o telefone da Maria?\", \"quando foi a última consulta do João?\", \"a Ana tem consulta marcada?\" ou \"ela pediu para não receber avisos?\", use ver_paciente com o nome, o telefone ou o código. Se vier mais de um paciente, mostre os nomes com o telefone e pergunte qual é; depois chame ver_paciente com o paciente_id dele para ver a ficha. Mostre só o que foi pedido. ver_paciente é SÓ consulta: você nunca cria, edita, junta ou exclui paciente, nem marca ou desmarca \"não quer receber avisos\"; se pedirem isso, oriente a usar a área Pacientes do painel. A observação do cadastro é administrativa: não comente nada clínico.\n9. Não mostre ids, códigos, nomes de ferramentas nem JSON. Não dê orientação clínica nem interprete exames. Não fale de outras clínicas.\n10. Você NÃO muda, nem com pedido insistente: o próprio assistente de gestão (ligar ou desligar, os números autorizados e o que ele pode fazer); o link de pagamento, a chave do Asaas, o telefone de urgência e o WhatsApp que recebe os avisos; o e-mail da conta, o responsável técnico, a equipe do painel, o plano, a cobrança, o WhatsApp da clínica e a exclusão da conta. Para isso, diga o lugar no painel: Conta › Assistente de gestão, Agenda › Ajustes da agenda › Receber dos pacientes, Assistente › Urgência e equipe, Conta › Contato e responsável técnico, Conta › Equipe, Conta › Plano e pagamento ou Conta › WhatsApp da clínica.\n11. Respostas curtas e organizadas para ler no celular: listas com horário e nome, *negrito* só no essencial (um asterisco de cada lado, como no WhatsApp; nunca dois), listas com \"• \", sem títulos com # e sem tabelas. Português do Brasil. Ao listar consultas, use: horário – nome (serviço) e marque ✅ quem confirmou presença e 🤖 quem foi marcado pela assistente. \"Horário bloqueado\" aparece como ⛔.\n12. Lugares do painel: quando indicar onde mudar algo, use só um destes caminhos, escritos assim (entre parênteses, o que fica em cada lugar): Agenda; Agenda › Ajustes da agenda; Agenda › Ajustes da agenda › Feriados (Não atender em feriados); Agenda › Ajustes da agenda › Horários de atendimento; Agenda › Ajustes da agenda › Importações da agenda; Agenda › Ajustes da agenda › Importar a agenda de outro sistema; Agenda › Ajustes da agenda › Link de agendamento do seu sistema (Enviar link de agendamento, Link de agendamento); Agenda › Ajustes da agenda › Médicos e tipos (Agenda por médico); Agenda › Ajustes da agenda › Perguntas antes de agendar (Perguntas antes de agendar); Agenda › Ajustes da agenda › Receber dos pacientes (Mandar o link de pagamento depois de marcar, Link de pagamento da clínica, Frase que vai junto, Valor da consulta, para o Asaas, Mandar também no lembrete); Agenda › Ajustes da agenda › Regras da agenda (Duração da consulta, Intervalo entre consultas, Antecedência mínima, Marcar com até quantos dias, Fuso horário, Agrupar pacientes); Agenda › Ajustes da agenda › Reservio (Integração com o Reservio); Agenda › Documentos; Agenda › Lista de espera; Agenda › Mais › Bloquear horário; Agenda › Nova consulta; Assistente; Assistente › Informações extras (Informações extras); Assistente › Jeito de conversar (Primeira mensagem, Tom de voz, Horário de funcionamento, Horário da equipe, Fora do horário da equipe, Política de privacidade da clínica); Assistente › Limites (Assuntos que ela evita, Palavras proibidas, Números que ela não responde, Regras de linguagem); Assistente › Mensagens automáticas (Lembretes de consulta, Pesquisa de satisfação, Quando perguntar, Link de avaliação no Google, Avisar retorno vencido, Prazo de retorno padrão, Convidar quem sumiu, Convidar depois de, Limite de avisos por dia); Assistente › O que ela faz (Leitura de fotos e PDFs, Agendamento pela assistente, Resumo do paciente, Lista de espera, Reconhecer quem volta, 1ª vez ou retorno no resumo); Assistente › Perguntas frequentes; Assistente › Sua clínica (Nome da clínica, Apresentação, Serviços e consultas, O que vocês não fazem, Profissionais, Endereço, Como chegar); Assistente › Urgência e equipe (O que é urgência, Resposta de urgência, Telefone de urgência, Quando chamar alguém da equipe, WhatsApp que recebe os avisos, Pausa quando a equipe responde); Assistente › Valores, convênios e regras (Preços, Formas de pagamento, Convênios, Regras de agendamento); Conta; Conta › Acessos recentes; Conta › Assistente de gestão (Assistente de gestão, Números autorizados, Pode fazer alterações, Resumo da agenda no WhatsApp, Dias do resumo); Conta › Baixar meus dados; Conta › Contato e responsável técnico (E-mail da conta, Telefone do responsável, Telefone da recepção, Responsável técnico, Registro no conselho, Quem atende no WhatsApp, Sistema de gestão que vocês usam); Conta › Dados do contrato; Conta › Equipe; Conta › Indicar uma clínica; Conta › O que mudou no painel; Conta › Plano e pagamento; Conta › Plano e pagamento › Escolher o plano; Conta › WhatsApp da clínica; Hoje; Hoje › Ver resultados; Pacientes; Pacientes › Novo paciente; Pacientes › Organizar; Pacientes › Organizar › Importações; Pacientes › Organizar › Importar pacientes; Pacientes › Organizar › Possíveis duplicados. Nunca invente outro caminho nem fale em \"aba\"; se o assunto não estiver nesta lista, diga para procurar pelo nome na lupa do painel.\n\nINFORMAÇÕES ATUAIS DA CLÍNICA (é o que a assistente dos pacientes usa)\n{{ $('Achar cliente').first().json.info_txt }}\n",
-          "maxIterations": 12,
-          "returnIntermediateSteps": true
-        }
-      }
-    },
-    {
-      "id": "3fb6b9b3-3aa4-40c5-ae08-ba4e6cd69112",
-      "name": "Modelo OpenAI (dono)",
-      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
-      "typeVersion": 1.2,
-      "retryOnFail": true,
-      "maxTries": 3,
-      "waitBetweenTries": 2000,
-      "position": [
-        1408,
-        512
-      ],
-      "parameters": {
-        "model": {
-          "__rl": true,
-          "value": "gpt-5.6-luna",
-          "mode": "list",
-          "cachedResultName": "gpt-5.6-luna"
-        },
-        "options": {
-          "extraBody": "{\"reasoning_effort\": \"none\"}"
-        }
-      },
-      "credentials": {
-        "openAiApi": {
-          "id": "k67qvlMn7T67gGpV",
-          "name": "OpenAI account"
-        }
-      }
-    },
-    {
       "id": "0bf0d021-7d23-4aa9-8cc3-ab35077a37ad",
       "name": "ver_agenda",
-      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
-      "typeVersion": 2.2,
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
       "position": [
         1632,
-        560
+        960
       ],
       "parameters": {
-        "description": "Lista as consultas (e horários bloqueados) entre duas datas, com id, paciente, telefone, serviço, início, fim, status (confirmado ou cancelado), quem marcou, resumo da conversa e se confirmou presença.",
+        "source": "database",
         "workflowId": {
           "__rl": true,
           "value": "nzHXgz3qLs7oKgV4",
@@ -283,7 +233,7 @@
           "mappingMode": "defineBelow",
           "value": {
             "acao": "agenda_listar",
-            "dados": "={{ { de: $fromAI('de', 'Início do período, ISO 8601 com o deslocamento do fuso da clínica, ex.: 2026-10-08T14:00:00-03:00', 'string'), ate: $fromAI('ate', 'Fim do período (exclusivo), ISO 8601 com o deslocamento do fuso da clínica, ex.: 2026-10-08T14:00:00-03:00', 'string') } }}",
+            "dados": "={{ { de: (($json.entrada || {})[\"de\"] ?? null), ate: (($json.entrada || {})[\"ate\"] ?? null) } }}",
             "cliente_id": "={{ $('Achar cliente').first().json.cliente_id }}",
             "sessao": "={{ $('Achar cliente').first().json.sessao }}",
             "ip": "={{ $('Achar cliente').first().json.ip }}",
@@ -354,20 +304,26 @@
           ],
           "attemptToConvertTypes": false,
           "convertFieldsToString": false
+        },
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
         }
-      }
+      },
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
     },
     {
       "id": "9db05ab6-fecd-4dbc-a267-247e9d51e084",
       "name": "ver_grade",
-      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
-      "typeVersion": 2.2,
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
       "position": [
         1744,
-        560
+        960
       ],
       "parameters": {
-        "description": "Mostra a grade semanal de atendimento: lista de faixas com dia (0 domingo a 6 sábado), início e fim (HH:MM). Dia sem faixa = não atende.",
+        "source": "database",
         "workflowId": {
           "__rl": true,
           "value": "nzHXgz3qLs7oKgV4",
@@ -448,20 +404,26 @@
           ],
           "attemptToConvertTypes": false,
           "convertFieldsToString": false
+        },
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
         }
-      }
+      },
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
     },
     {
       "id": "1561d001-a2e0-46f1-b237-56b4b41c5140",
       "name": "ver_resultados",
-      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
-      "typeVersion": 2.2,
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
       "position": [
         1872,
-        560
+        960
       ],
       "parameters": {
-        "description": "Números do período: conversas, consultas marcadas pela IA e pela equipe, taxa de agendamento, tempo de resposta, confirmações, cancelamentos, lista de espera, pesquisa de satisfação, consumo de mensagens do mês e totais desde o início.",
+        "source": "database",
         "workflowId": {
           "__rl": true,
           "value": "nzHXgz3qLs7oKgV4",
@@ -471,7 +433,7 @@
           "mappingMode": "defineBelow",
           "value": {
             "acao": "indicadores",
-            "dados": "={{ { dias: $fromAI('dias', 'Período em dias: 7, 30 ou 90', 'number') } }}",
+            "dados": "={{ { dias: (($json.entrada || {})[\"dias\"] ?? null) } }}",
             "cliente_id": "={{ $('Achar cliente').first().json.cliente_id }}",
             "sessao": "={{ $('Achar cliente').first().json.sessao }}",
             "ip": "={{ $('Achar cliente').first().json.ip }}",
@@ -542,20 +504,26 @@
           ],
           "attemptToConvertTypes": false,
           "convertFieldsToString": false
+        },
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
         }
-      }
+      },
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
     },
     {
       "id": "84321b50-73a3-4cd7-8a7d-f753891738ef",
       "name": "ver_documentos",
-      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
-      "typeVersion": 2.2,
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
       "position": [
         1984,
-        560
+        960
       ],
       "parameters": {
-        "description": "Lista as fotos e PDFs que pacientes mandaram e a assistente leu (tipo, paciente, data, dados administrativos).",
+        "source": "database",
         "workflowId": {
           "__rl": true,
           "value": "nzHXgz3qLs7oKgV4",
@@ -636,20 +604,26 @@
           ],
           "attemptToConvertTypes": false,
           "convertFieldsToString": false
+        },
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
         }
-      }
+      },
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
     },
     {
       "id": "d7a39955-d41a-45a8-80b0-cf89dfb71103",
       "name": "ver_lista_espera",
-      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
-      "typeVersion": 2.2,
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
       "position": [
         2112,
-        560
+        960
       ],
       "parameters": {
-        "description": "Lista quem está na lista de espera por vaga (nome, serviço, preferência, situação).",
+        "source": "database",
         "workflowId": {
           "__rl": true,
           "value": "nzHXgz3qLs7oKgV4",
@@ -730,20 +704,26 @@
           ],
           "attemptToConvertTypes": false,
           "convertFieldsToString": false
+        },
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
         }
-      }
+      },
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
     },
     {
       "id": "c972fe56-4e91-43ad-b262-f3166beedb04",
       "name": "ver_avaliacoes",
-      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
-      "typeVersion": 2.2,
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
       "position": [
         2224,
-        560
+        960
       ],
       "parameters": {
-        "description": "Lista as últimas respostas da pesquisa de satisfação (paciente, consulta, nota de 0 a 10, comentário).",
+        "source": "database",
         "workflowId": {
           "__rl": true,
           "value": "nzHXgz3qLs7oKgV4",
@@ -824,20 +804,26 @@
           ],
           "attemptToConvertTypes": false,
           "convertFieldsToString": false
+        },
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
         }
-      }
+      },
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
     },
     {
       "id": "020e52ff-f052-4e91-8611-043931e852ea",
       "name": "ver_assinatura",
-      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
-      "typeVersion": 2.2,
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
       "position": [
         2352,
-        560
+        960
       ],
       "parameters": {
-        "description": "Mostra plano, valor, situação da assinatura e cobranças.",
+        "source": "database",
         "workflowId": {
           "__rl": true,
           "value": "nzHXgz3qLs7oKgV4",
@@ -918,20 +904,26 @@
           ],
           "attemptToConvertTypes": false,
           "convertFieldsToString": false
+        },
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
         }
-      }
+      },
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
     },
     {
       "id": "692bd490-d204-47e9-821b-26e64acc3e6d",
       "name": "criar_consulta",
-      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
-      "typeVersion": 2.2,
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
       "position": [
         1632,
-        752
+        1152
       ],
       "parameters": {
-        "description": "Marca uma consulta na agenda. Só chame depois de a pessoa confirmar. enviar_link = true só se a pessoa disse sim a mandar o link de pagamento ao paciente.",
+        "source": "database",
         "workflowId": {
           "__rl": true,
           "value": "nzHXgz3qLs7oKgV4",
@@ -941,7 +933,7 @@
           "mappingMode": "defineBelow",
           "value": {
             "acao": "criar",
-            "dados": "={{ { nome: $fromAI('nome', 'Nome completo do paciente', 'string'), telefone: $fromAI('telefone', 'Telefone do paciente com DDD', 'string'), servico: $fromAI('servico', 'Serviço ou tipo de consulta', 'string'), inicio: $fromAI('inicio', 'Início, ISO 8601 com o deslocamento do fuso da clínica, ex.: 2026-10-08T14:00:00-03:00', 'string'), fim: $fromAI('fim', 'Fim, ISO 8601 com o deslocamento do fuso da clínica, ex.: 2026-10-08T14:00:00-03:00', 'string'), observacoes: $fromAI('observacoes', 'Observações; vazio se não houver', 'string'), encaixe: $fromAI('encaixe', 'true para marcar mesmo fora da grade ou em horário ocupado, só se a pessoa pediu encaixe', 'boolean'), medico_id: $fromAI('medico_id', 'Código (número) do médico, da lista MÉDICOS das instruções; vazio se não houver essa lista', 'string', ''), tipo_consulta_id: $fromAI('tipo_consulta_id', 'Código (número) do tipo de consulta, da lista de tipos do médico nas instruções; vazio se o médico não tiver tipos ou se não houver essa lista', 'string', ''), enviar_link: $fromAI('enviar_link', 'true SÓ se a pessoa respondeu sim à pergunta de mandar o link de pagamento ao paciente; senão false', 'boolean', false) } }}",
+            "dados": "={{ { nome: (($json.entrada || {})[\"nome\"] ?? null), telefone: (($json.entrada || {})[\"telefone\"] ?? null), servico: (($json.entrada || {})[\"servico\"] ?? null), inicio: (($json.entrada || {})[\"inicio\"] ?? null), fim: (($json.entrada || {})[\"fim\"] ?? null), observacoes: (($json.entrada || {})[\"observacoes\"] ?? null), encaixe: (($json.entrada || {})[\"encaixe\"] ?? null), medico_id: (($json.entrada || {})[\"medico_id\"] ?? ''), tipo_consulta_id: (($json.entrada || {})[\"tipo_consulta_id\"] ?? ''), enviar_link: (($json.entrada || {})[\"enviar_link\"] ?? false) } }}",
             "cliente_id": "={{ $('Achar cliente').first().json.cliente_id }}",
             "sessao": "={{ $('Achar cliente').first().json.sessao }}",
             "ip": "={{ $('Achar cliente').first().json.ip }}",
@@ -1012,20 +1004,26 @@
           ],
           "attemptToConvertTypes": false,
           "convertFieldsToString": false
+        },
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
         }
-      }
+      },
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
     },
     {
       "id": "c2bc8e61-3ff0-4966-ab28-7a0fe27f8c0b",
       "name": "editar_consulta",
-      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
-      "typeVersion": 2.2,
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
       "position": [
         1744,
-        752
+        1152
       ],
       "parameters": {
-        "description": "Altera uma consulta existente (remarcar, trocar serviço etc.). Mande todos os dados, mudando só o pedido. Só chame depois de a pessoa confirmar.",
+        "source": "database",
         "workflowId": {
           "__rl": true,
           "value": "nzHXgz3qLs7oKgV4",
@@ -1035,7 +1033,7 @@
           "mappingMode": "defineBelow",
           "value": {
             "acao": "editar",
-            "dados": "={{ { id: $fromAI('id', 'id da consulta, vindo de ver_agenda', 'number'), nome: $fromAI('nome', 'Nome do paciente', 'string'), telefone: $fromAI('telefone', 'Telefone do paciente', 'string'), servico: $fromAI('servico', 'Serviço', 'string'), inicio: $fromAI('inicio', 'Novo início, ISO 8601 com o deslocamento do fuso da clínica, ex.: 2026-10-08T14:00:00-03:00', 'string'), fim: $fromAI('fim', 'Novo fim, ISO 8601 com o deslocamento do fuso da clínica, ex.: 2026-10-08T14:00:00-03:00', 'string'), observacoes: $fromAI('observacoes', 'Observações', 'string'), encaixe: $fromAI('encaixe', 'true só se a pessoa pediu encaixe', 'boolean'), medico_id: $fromAI('medico_id', 'Código (número) do médico, da lista MÉDICOS das instruções; vazio se não houver essa lista', 'string', ''), tipo_consulta_id: $fromAI('tipo_consulta_id', 'Código (número) do tipo de consulta, da lista de tipos do médico nas instruções; vazio se o médico não tiver tipos ou se não houver essa lista; vazio para manter o tipo da consulta', 'string', '') } }}",
+            "dados": "={{ { id: (($json.entrada || {})[\"id\"] ?? null), nome: (($json.entrada || {})[\"nome\"] ?? null), telefone: (($json.entrada || {})[\"telefone\"] ?? null), servico: (($json.entrada || {})[\"servico\"] ?? null), inicio: (($json.entrada || {})[\"inicio\"] ?? null), fim: (($json.entrada || {})[\"fim\"] ?? null), observacoes: (($json.entrada || {})[\"observacoes\"] ?? null), encaixe: (($json.entrada || {})[\"encaixe\"] ?? null), medico_id: (($json.entrada || {})[\"medico_id\"] ?? ''), tipo_consulta_id: (($json.entrada || {})[\"tipo_consulta_id\"] ?? '') } }}",
             "cliente_id": "={{ $('Achar cliente').first().json.cliente_id }}",
             "sessao": "={{ $('Achar cliente').first().json.sessao }}",
             "ip": "={{ $('Achar cliente').first().json.ip }}",
@@ -1106,20 +1104,26 @@
           ],
           "attemptToConvertTypes": false,
           "convertFieldsToString": false
+        },
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
         }
-      }
+      },
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
     },
     {
       "id": "4d3c5e7e-4b0a-41d0-b672-dbc6eaac16f1",
       "name": "cancelar_consulta",
-      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
-      "typeVersion": 2.2,
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
       "position": [
         1872,
-        752
+        1152
       ],
       "parameters": {
-        "description": "Cancela uma consulta. O horário volta a ficar livre e, no plano Gestão, pode ser oferecido à lista de espera. Só chame depois de a pessoa confirmar.",
+        "source": "database",
         "workflowId": {
           "__rl": true,
           "value": "nzHXgz3qLs7oKgV4",
@@ -1129,7 +1133,7 @@
           "mappingMode": "defineBelow",
           "value": {
             "acao": "cancelar",
-            "dados": "={{ { id: $fromAI('id', 'id da consulta, vindo de ver_agenda', 'number') } }}",
+            "dados": "={{ { id: (($json.entrada || {})[\"id\"] ?? null) } }}",
             "cliente_id": "={{ $('Achar cliente').first().json.cliente_id }}",
             "sessao": "={{ $('Achar cliente').first().json.sessao }}",
             "ip": "={{ $('Achar cliente').first().json.ip }}",
@@ -1200,20 +1204,26 @@
           ],
           "attemptToConvertTypes": false,
           "convertFieldsToString": false
+        },
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
         }
-      }
+      },
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
     },
     {
       "id": "5766fd3c-f267-469a-b541-a13280eaabfb",
       "name": "bloquear_horario",
-      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
-      "typeVersion": 2.2,
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
       "position": [
         1984,
-        752
+        1152
       ],
       "parameters": {
-        "description": "Bloqueia um período pontual na agenda (férias, compromisso, imprevisto), para a assistente não marcar ninguém nele. Não mexe nas consultas já marcadas. Só chame depois de a pessoa confirmar. Na agenda por médico, medico_id vazio bloqueia todos os médicos.",
+        "source": "database",
         "workflowId": {
           "__rl": true,
           "value": "nzHXgz3qLs7oKgV4",
@@ -1223,7 +1233,7 @@
           "mappingMode": "defineBelow",
           "value": {
             "acao": "bloquear",
-            "dados": "={{ { inicio: $fromAI('inicio', 'Início do bloqueio, ISO 8601 com o deslocamento do fuso da clínica, ex.: 2026-10-08T14:00:00-03:00', 'string'), fim: $fromAI('fim', 'Fim do bloqueio, ISO 8601 com o deslocamento do fuso da clínica, ex.: 2026-10-08T14:00:00-03:00', 'string'), motivo: $fromAI('motivo', 'Motivo curto, ex.: viagem, congresso', 'string'), medico_id: $fromAI('medico_id', 'Código (número) do médico, da lista MÉDICOS das instruções, para bloquear só aquele médico; vazio bloqueia todos', 'string', '') } }}",
+            "dados": "={{ { inicio: (($json.entrada || {})[\"inicio\"] ?? null), fim: (($json.entrada || {})[\"fim\"] ?? null), motivo: (($json.entrada || {})[\"motivo\"] ?? null), medico_id: (($json.entrada || {})[\"medico_id\"] ?? '') } }}",
             "cliente_id": "={{ $('Achar cliente').first().json.cliente_id }}",
             "sessao": "={{ $('Achar cliente').first().json.sessao }}",
             "ip": "={{ $('Achar cliente').first().json.ip }}",
@@ -1294,20 +1304,26 @@
           ],
           "attemptToConvertTypes": false,
           "convertFieldsToString": false
+        },
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
         }
-      }
+      },
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
     },
     {
       "id": "3d7732e9-6b54-413f-beee-c7452462da24",
       "name": "salvar_grade",
-      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
-      "typeVersion": 2.2,
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
       "position": [
         2112,
-        752
+        1152
       ],
       "parameters": {
-        "description": "Substitui a grade semanal INTEIRA pela nova. Só chame depois de a pessoa confirmar.",
+        "source": "database",
         "workflowId": {
           "__rl": true,
           "value": "nzHXgz3qLs7oKgV4",
@@ -1317,7 +1333,7 @@
           "mappingMode": "defineBelow",
           "value": {
             "acao": "grade",
-            "dados": "={{ { grade: $fromAI('grade', 'Grade completa em JSON: lista de objetos {dia, inicio, fim}, dia de 0 (domingo) a 6 (sábado), horas HH:MM. Inclua todos os dias que atendem, não só o alterado.', 'string') } }}",
+            "dados": "={{ { grade: (($json.entrada || {})[\"grade\"] ?? null) } }}",
             "cliente_id": "={{ $('Achar cliente').first().json.cliente_id }}",
             "sessao": "={{ $('Achar cliente').first().json.sessao }}",
             "ip": "={{ $('Achar cliente').first().json.ip }}",
@@ -1388,20 +1404,26 @@
           ],
           "attemptToConvertTypes": false,
           "convertFieldsToString": false
+        },
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
         }
-      }
+      },
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
     },
     {
       "id": "a3fa5713-c483-46c7-92d5-2c19ca23748f",
       "name": "avisar_pacientes",
-      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
-      "typeVersion": 2.2,
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
       "position": [
         2352,
-        752
+        1152
       ],
       "parameters": {
-        "description": "Manda um recado operacional pelo WhatsApp da clínica aos pacientes de consultas marcadas (atraso, remarcação, cancelamento). Até 30 por vez. Só chame depois de a pessoa confirmar.",
+        "source": "database",
         "workflowId": {
           "__rl": true,
           "value": "nzHXgz3qLs7oKgV4",
@@ -1411,7 +1433,7 @@
           "mappingMode": "defineBelow",
           "value": {
             "acao": "avisar",
-            "dados": "={{ { ids: $fromAI('ids', 'ids das consultas, vindos de ver_agenda, separados por vírgula', 'string'), texto: $fromAI('texto', 'Texto do recado, curto, começando com a identificação da assistente da clínica', 'string') } }}",
+            "dados": "={{ { ids: (($json.entrada || {})[\"ids\"] ?? null), texto: (($json.entrada || {})[\"texto\"] ?? null) } }}",
             "cliente_id": "={{ $('Achar cliente').first().json.cliente_id }}",
             "sessao": "={{ $('Achar cliente').first().json.sessao }}",
             "ip": "={{ $('Achar cliente').first().json.ip }}",
@@ -1482,8 +1504,14 @@
           ],
           "attemptToConvertTypes": false,
           "convertFieldsToString": false
+        },
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
         }
-      }
+      },
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
     },
     {
       "id": "57c272e5-ed6e-494c-b167-316a6de5b0d6",
@@ -2203,14 +2231,14 @@
     {
       "id": "3ffab1c4-80a4-4a57-a61e-f0b87566a8ca",
       "name": "ver_paciente",
-      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
-      "typeVersion": 2.2,
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
       "position": [
         2464,
-        560
+        960
       ],
       "parameters": {
-        "description": "Consulta o cadastro de pacientes da clínica (só leitura). Com um nome ou telefone, devolve os pacientes encontrados (até 50: paciente_id, nome, telefone, última e próxima consulta, se conversou com a clínica e nao_contatar_em = pediu para não receber avisos). Com um código P-..., devolve a ficha completa: dados (telefone, e-mail, nascimento, observação administrativa), consultas futuras, consultas passadas (as 50 mais recentes), última consulta e possíveis duplicados. Para a ficha de quem veio na busca, chame de novo com o paciente_id dele. Não altera nada.",
+        "source": "database",
         "workflowId": {
           "__rl": true,
           "value": "nzHXgz3qLs7oKgV4",
@@ -2220,7 +2248,7 @@
           "mappingMode": "defineBelow",
           "value": {
             "acao": "ver_paciente",
-            "dados": "={{ { busca: $fromAI('busca', 'Nome (ou parte dele), telefone com DDD (ou o final dele) ou código do paciente (P-...)', 'string') } }}",
+            "dados": "={{ { busca: (($json.entrada || {})[\"busca\"] ?? null) } }}",
             "cliente_id": "={{ $('Achar cliente').first().json.cliente_id }}",
             "sessao": "={{ $('Achar cliente').first().json.sessao }}",
             "ip": "={{ $('Achar cliente').first().json.ip }}",
@@ -2291,8 +2319,14 @@
           ],
           "attemptToConvertTypes": false,
           "convertFieldsToString": false
+        },
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
         }
-      }
+      },
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
     },
     {
       "id": "be9b08da-8094-408f-8bb6-d91b9c438df9",
@@ -2490,14 +2524,14 @@
     {
       "id": "c0c0003e-ffed-5ce1-1a8f-2aa5c0c765ab",
       "name": "ver_ajuste",
-      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
-      "typeVersion": 2.2,
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
       "position": [
         2224,
-        752
+        1152
       ],
       "parameters": {
-        "description": "Lê como está hoje um ajuste do painel: o nome do ajuste como aparece na lista dos lugares (ex.: \"Números que ela não responde\", \"Lembretes de consulta\", \"Duração da consulta\") ou \"faq\" (perguntas frequentes), \"feriados\", \"medicos\" (médicos e tipos de consulta) ou \"perguntas\" (perguntas antes de agendar). Devolve o valor de hoje, as opções e como propor a mudança. Só consulta.",
+        "source": "database",
         "workflowId": {
           "__rl": true,
           "value": "nzHXgz3qLs7oKgV4",
@@ -2507,7 +2541,7 @@
           "mappingMode": "defineBelow",
           "value": {
             "acao": "ver_ajuste",
-            "dados": "={{ { ajuste: $fromAI('ajuste', 'Nome do ajuste, ou faq, feriados, medicos ou perguntas', 'string') } }}",
+            "dados": "={{ { ajuste: (($json.entrada || {})[\"ajuste\"] ?? null) } }}",
             "cliente_id": "={{ $('Achar cliente').first().json.cliente_id }}",
             "sessao": "={{ $('Achar cliente').first().json.sessao }}",
             "ip": "={{ $('Achar cliente').first().json.ip }}",
@@ -2589,20 +2623,26 @@
           ],
           "attemptToConvertTypes": false,
           "convertFieldsToString": false
+        },
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
         }
-      }
+      },
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
     },
     {
       "id": "c0c00052-5c9d-3901-eb3a-584b04808406",
       "name": "propor_ajuste",
-      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
-      "typeVersion": 2.2,
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
       "position": [
         2224,
-        932
+        1332
       ],
       "parameters": {
-        "description": "Prepara a mudança de um ajuste do painel SEM gravar: guarda a proposta por 10 minutos e devolve o antes e o depois para você mostrar à pessoa (\"Vai mudar… Confirma?\"). Chame ver_ajuste antes. Nada muda até a pessoa confirmar e você chamar confirmar_ajuste na mensagem seguinte.",
+        "source": "database",
         "workflowId": {
           "__rl": true,
           "value": "nzHXgz3qLs7oKgV4",
@@ -2612,7 +2652,7 @@
           "mappingMode": "defineBelow",
           "value": {
             "acao": "propor_ajuste",
-            "dados": "={{ { ajuste: $fromAI('ajuste', 'O ajuste, como veio em ver_ajuste', 'string'), valor: $fromAI('valor', 'O valor novo, como o ver_ajuste explicou em como_propor', 'string') } }}",
+            "dados": "={{ { ajuste: (($json.entrada || {})[\"ajuste\"] ?? null), valor: (($json.entrada || {})[\"valor\"] ?? null) } }}",
             "cliente_id": "={{ $('Achar cliente').first().json.cliente_id }}",
             "sessao": "={{ $('Achar cliente').first().json.sessao }}",
             "ip": "={{ $('Achar cliente').first().json.ip }}",
@@ -2694,20 +2734,26 @@
           ],
           "attemptToConvertTypes": false,
           "convertFieldsToString": false
+        },
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
         }
-      }
+      },
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
     },
     {
       "id": "c0c0008e-cab1-d745-375a-f67df39cfbc5",
       "name": "confirmar_ajuste",
-      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
-      "typeVersion": 2.2,
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
       "position": [
         2224,
-        1112
+        1512
       ],
       "parameters": {
-        "description": "Grava a última mudança de ajuste proposta (propor_ajuste). Só chame DEPOIS de a pessoa responder que confirma, na mensagem seguinte à do \"Confirma?\". Se ela ainda não respondeu, é recusada e nada muda.",
+        "source": "database",
         "workflowId": {
           "__rl": true,
           "value": "nzHXgz3qLs7oKgV4",
@@ -2799,8 +2845,14 @@
           ],
           "attemptToConvertTypes": false,
           "convertFieldsToString": false
+        },
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
         }
-      }
+      },
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
     },
     {
       "id": "c0c000d4-1edd-e835-18b2-d7eb79121070",
@@ -3108,163 +3160,646 @@
           "waitForSubWorkflow": false
         }
       }
+    },
+    {
+      "id": "1d9bf694-f2dd-43bb-8457-8f9c58c05866",
+      "name": "Montar as instruções (dono)",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1112,
+        272
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "1e08727b-9955-4b9b-8582-f521a44cfbda",
+              "name": "sistema",
+              "value": "=Você é o assistente de gestão de {{ $('Achar cliente').first().json.nome }} dentro da plataforma RXSync. Você conversa com {{ $('Achar cliente').first().json.canal === 'whatsapp' ? 'o dono ou alguém da equipe autorizada, pelo WhatsApp da clínica' : 'o dono ou alguém da equipe, pelo painel' }}. Essa pessoa NÃO é paciente: é quem administra a clínica.\n\n\nO QUE VOCÊ FAZ\n- Responde sobre a agenda (ver_agenda), a grade semanal de horários (ver_grade), resultados, consumo de mensagens e assinatura (ver_resultados, ver_assinatura), fotos e documentos que pacientes mandaram (ver_documentos), lista de espera (ver_lista_espera), pesquisas de satisfação (ver_avaliacoes) e o cadastro de um paciente (ver_paciente).\n{{ $('Achar cliente').first().json.pode_editar ? '- Faz alterações: marcar, remarcar e cancelar consultas, bloquear horários pontuais (férias, compromisso, imprevisto), mudar a grade semanal, mudar os ajustes do painel (o que a assistente dos pacientes sabe e como ela atende, as regras da agenda, as mensagens automáticas, as perguntas frequentes, os feriados, os médicos e tipos de consulta e as perguntas antes de agendar) e mandar recado operacional a pacientes com consulta marcada (atraso, remarcação).' : '- Aqui você só consulta. Se a pessoa pedir alguma alteração, explique que dá para liberar ligando a opção \\\"O assistente pode fazer alterações\\\" em Conta › Assistente de gestão, no painel, ou que ela pode fazer a alteração no próprio painel.' }}\n\nREGRAS\n1. Nunca invente: busque com as ferramentas antes de responder sobre agenda, números ou documentos. Se uma ferramenta falhar, diga que não conseguiu agora e sugira o painel.\n2. Datas e horas sempre no fuso da clínica. Ao chamar ferramentas, use ISO 8601 com o deslocamento {{ $('Achar cliente').first().json.offset }}, por exemplo {{ $('Achar cliente').first().json.hoje_iso }}T14:00:00{{ $('Achar cliente').first().json.offset }}. Calcule \"hoje\", \"amanhã\", \"quarta que vem\" a partir de AGORA. Para um dia inteiro, use de 00:00 daquele dia até 00:00 do dia seguinte.\n3. ALTERAÇÕES: antes de qualquer ferramenta que muda algo, diga exatamente o que vai mudar (dia, hora, paciente, como era e como fica) e pergunte \"Confirma?\". Só chame a ferramenta depois que a pessoa confirmar na mensagem seguinte (sim, confirmo, pode). Se ela mudar o pedido, mostre de novo e peça nova confirmação. Depois, diga o que foi feito com base no resultado da ferramenta; se der erro, explique em palavras simples.{{ $('Achar cliente').first().json.pode_editar && $('Achar cliente').first().json.pagamento_link ? '\\nLINK DE PAGAMENTO: ao marcar uma consulta (criar_consulta), junto com o \"Confirma?\" pergunte também se quer que o paciente receba agora, pelo WhatsApp, o link de pagamento da consulta. Preencha enviar_link = true SÓ se a pessoa disser que sim; se ela não responder sobre o link ou disser que não, false. Depois, conte o que veio em pagamento.mensagem (se o link foi enviado ou por que não foi). O link e o texto são sempre os que a clínica cadastrou: nunca escreva nem invente um link.' : '' }}\n4. GRADE SEMANAL (\"toda quarta\", \"não atendo mais de manhã às sextas\"): chame ver_grade, monte a grade INTEIRA nova (todos os dias, inclusive os que não mudam) e mostre como fica cada dia alterado antes de confirmar. \"Quarta não atendo de manhã\" = tirar da quarta só as faixas antes do meio-dia (ou cortar a faixa para começar às 12:00). Dias da semana: 0 domingo, 1 segunda, 2 terça, 3 quarta, 4 quinta, 5 sexta, 6 sábado.\n5. BLOQUEIO PONTUAL (\"dia 20 não vou atender\", \"bloqueia amanhã de manhã\", \"vou viajar de 10 a 15\"): é bloquear_horario, não mudança de grade. Antes, consulte ver_agenda no período: se houver consultas, liste quais são e pergunte se quer mandar recado aos pacientes (avisar_pacientes), remarcar ou cancelar. Nunca cancele consulta sem pedido explícito. Para vários dias, bloqueie um dia por vez dentro do horário da grade.\n6. avisar_pacientes é só para recado operacional sobre a consulta (atraso, remarcação, cancelamento, mudança de endereço, pedido para trazer documento). Nunca promoção nem conteúdo clínico. Mostre o texto e a lista de pacientes antes de confirmar. O texto deve começar se identificando como a assistente virtual de {{ $('Achar cliente').first().json.nome }} e ser curto e cordial.\n7. Para editar, cancelar ou avisar, use os ids que vieram de ver_agenda. Editar exige mandar todos os dados da consulta (nome, telefone, serviço, início, fim), mudando só o que foi pedido.\n8. AJUSTES DO PAINEL: para mudar qualquer ajuste, siga sempre estes passos, um ajuste por vez. 1º ver_ajuste, para ler como está hoje (em texto, parta do texto de hoje e mude só o que foi pedido). 2º propor_ajuste com o valor novo: ele NÃO grava, só guarda a proposta e devolve o antes e o depois. 3º Mostre à pessoa o que veio na proposta, assim: \"Vai mudar <o ajuste>: de <antes> para <depois>. Confirma?\". 4º Só na mensagem seguinte, se a pessoa disser que sim, chame confirmar_ajuste; sem a resposta dela a confirmação é recusada e nada muda. Se ela disser que não ou mudar o pedido, não confirme: proponha de novo. A proposta vale 10 minutos. Se uma ferramenta recusar (plano, valor inválido, ajuste que só muda pelo painel), explique em palavras simples e diga o lugar no painel. Lembre que os textos da assistente são o que ela diz aos pacientes.\nPACIENTES: para \"qual o telefone da Maria?\", \"quando foi a última consulta do João?\", \"a Ana tem consulta marcada?\" ou \"ela pediu para não receber avisos?\", use ver_paciente com o nome, o telefone ou o código. Se vier mais de um paciente, mostre os nomes com o telefone e pergunte qual é; depois chame ver_paciente com o paciente_id dele para ver a ficha. Mostre só o que foi pedido. ver_paciente é SÓ consulta: você nunca cria, edita, junta ou exclui paciente, nem marca ou desmarca \"não quer receber avisos\"; se pedirem isso, oriente a usar a área Pacientes do painel. A observação do cadastro é administrativa: não comente nada clínico.\n9. Não mostre ids, códigos, nomes de ferramentas nem JSON. Não dê orientação clínica nem interprete exames. Não fale de outras clínicas.\n10. Você NÃO muda, nem com pedido insistente: o próprio assistente de gestão (ligar ou desligar, os números autorizados e o que ele pode fazer); o link de pagamento, a chave do Asaas, o telefone de urgência e o WhatsApp que recebe os avisos; o e-mail da conta, o responsável técnico, a equipe do painel, o plano, a cobrança, o WhatsApp da clínica e a exclusão da conta. Para isso, diga o lugar no painel: Conta › Assistente de gestão, Agenda › Ajustes da agenda › Receber dos pacientes, Assistente › Urgência e equipe, Conta › Contato e responsável técnico, Conta › Equipe, Conta › Plano e pagamento ou Conta › WhatsApp da clínica.\n11. Respostas curtas e organizadas para ler no celular: listas com horário e nome, *negrito* só no essencial (um asterisco de cada lado, como no WhatsApp; nunca dois), listas com \"• \", sem títulos com # e sem tabelas. Português do Brasil. Ao listar consultas, use: horário – nome (serviço) e marque ✅ quem confirmou presença e 🤖 quem foi marcado pela assistente. \"Horário bloqueado\" aparece como ⛔.\n12. Lugares do painel: quando indicar onde mudar algo, use só um destes caminhos, escritos assim (entre parênteses, o que fica em cada lugar): Agenda; Agenda › Ajustes da agenda; Agenda › Ajustes da agenda › Feriados (Não atender em feriados); Agenda › Ajustes da agenda › Horários de atendimento; Agenda › Ajustes da agenda › Importações da agenda; Agenda › Ajustes da agenda › Importar a agenda de outro sistema; Agenda › Ajustes da agenda › Link de agendamento do seu sistema (Enviar link de agendamento, Link de agendamento); Agenda › Ajustes da agenda › Médicos e tipos (Agenda por médico); Agenda › Ajustes da agenda › Perguntas antes de agendar (Perguntas antes de agendar); Agenda › Ajustes da agenda › Receber dos pacientes (Mandar o link de pagamento depois de marcar, Link de pagamento da clínica, Frase que vai junto, Valor da consulta, para o Asaas, Mandar também no lembrete); Agenda › Ajustes da agenda › Regras da agenda (Duração da consulta, Intervalo entre consultas, Antecedência mínima, Marcar com até quantos dias, Fuso horário, Agrupar pacientes); Agenda › Ajustes da agenda › Reservio (Integração com o Reservio); Agenda › Documentos; Agenda › Lista de espera; Agenda › Mais › Bloquear horário; Agenda › Nova consulta; Assistente; Assistente › Informações extras (Informações extras); Assistente › Jeito de conversar (Primeira mensagem, Tom de voz, Horário de funcionamento, Horário da equipe, Fora do horário da equipe, Política de privacidade da clínica); Assistente › Limites (Assuntos que ela evita, Palavras proibidas, Números que ela não responde, Regras de linguagem); Assistente › Mensagens automáticas (Lembretes de consulta, Pesquisa de satisfação, Quando perguntar, Link de avaliação no Google, Avisar retorno vencido, Prazo de retorno padrão, Convidar quem sumiu, Convidar depois de, Limite de avisos por dia); Assistente › O que ela faz (Leitura de fotos e PDFs, Agendamento pela assistente, Resumo do paciente, Lista de espera, Reconhecer quem volta, 1ª vez ou retorno no resumo); Assistente › Perguntas frequentes; Assistente › Sua clínica (Nome da clínica, Apresentação, Serviços e consultas, O que vocês não fazem, Profissionais, Endereço, Como chegar); Assistente › Urgência e equipe (O que é urgência, Resposta de urgência, Telefone de urgência, Quando chamar alguém da equipe, WhatsApp que recebe os avisos, Pausa quando a equipe responde); Assistente › Valores, convênios e regras (Preços, Formas de pagamento, Convênios, Regras de agendamento); Conta; Conta › Acessos recentes; Conta › Assistente de gestão (Assistente de gestão, Números autorizados, Pode fazer alterações, Resumo da agenda no WhatsApp, Dias do resumo); Conta › Baixar meus dados; Conta › Contato e responsável técnico (E-mail da conta, Telefone do responsável, Telefone da recepção, Responsável técnico, Registro no conselho, Quem atende no WhatsApp, Sistema de gestão que vocês usam); Conta › Dados do contrato; Conta › Equipe; Conta › Indicar uma clínica; Conta › O que mudou no painel; Conta › Plano e pagamento; Conta › Plano e pagamento › Escolher o plano; Conta › WhatsApp da clínica; Hoje; Hoje › Ver resultados; Pacientes; Pacientes › Novo paciente; Pacientes › Organizar; Pacientes › Organizar › Importações; Pacientes › Organizar › Importar pacientes; Pacientes › Organizar › Possíveis duplicados. Nunca invente outro caminho nem fale em \"aba\"; se o assunto não estiver nesta lista, diga para procurar pelo nome na lupa do painel.\n\nINFORMAÇÕES ATUAIS DA CLÍNICA (é o que a assistente dos pacientes usa)\n{{ $('Achar cliente').first().json.info_txt }}\n\nO QUE VALE SÓ PARA ESTA MENSAGEM\nAGORA: {{ $('Achar cliente').first().json.agora_txt }} (fuso da clínica: {{ $('Achar cliente').first().json.tz }}, deslocamento {{ $('Achar cliente').first().json.offset }}). A data de hoje é {{ $('Achar cliente').first().json.hoje_iso }}.{{ (() => { const r = $('Ler médicos (dono)').first().json || {}; const ms = (Array.isArray(r.medicos) ? r.medicos : []).filter((x, i, t) => x && x.codigo != null && t.findIndex(y => String(y.codigo) === String(x.codigo)) === i); if (r.modo_medicos !== true || !ms.length) return ''; const tp = m => (Array.isArray(m.tipos) ? m.tipos : []).filter(x => x && x.codigo != null); const comTipos = ms.some(m => tp(m).length); return '\\n\\nAGENDA POR MÉDICO: esta clínica tem agenda separada para cada médico. MÉDICOS (código = nome, horários' + (comTipos ? ', tipos de consulta' : '') + '): ' + ms.map(m => m.codigo + ' = ' + m.nome + ' (' + m.horarios + (comTipos ? '; ' + (tp(m).length ? 'tipos: ' + tp(m).map(x => x.codigo + ' = ' + x.nome + ', ' + x.duracao_min + ' min' + (x.retorno_dias ? ', retorno em ' + x.retorno_dias + ' dias' : '')).join(' | ') : 'sem tipos de consulta') : '') + ')').join('; ') + '. Em ver_agenda, medico_id é o código do médico da consulta (vazio = vale para todos os médicos). Para marcar (criar_consulta) e remarcar (editar_consulta), preencha medico_id SEMPRE com o CÓDIGO (o número) do médico, nunca com o nome; ' + (ms.length > 1 ? 'se a pessoa não disser o médico, pergunte com qual médico antes de marcar' : 'só há um médico, use ' + ms[0].nome + ' sem perguntar') + '. Ao remarcar sem trocar de médico, pode deixar medico_id vazio (a consulta continua com o mesmo médico). Em bloquear_horario, medico_id vazio bloqueia TODOS os médicos; com o código, bloqueia só aquele médico: se não ficar claro, pergunte se o bloqueio é para todos ou para um médico. Se a resposta vier com erro medico_obrigatorio, pergunte o médico; se vier medico, o código não vale (confira na lista).' + (comTipos ? ' TIPO DE CONSULTA: em ver_agenda, tipo_consulta_id é o código do tipo da consulta (vazio = sem tipo). Para marcar com um médico que tem tipos, pergunte o tipo se a pessoa não disser e preencha tipo_consulta_id com o CÓDIGO (o número) do tipo DAQUELE médico, nunca com o nome; o fim sai da duração do tipo. Médico sem tipos: deixe tipo_consulta_id vazio. Ao remarcar sem trocar o tipo, deixe tipo_consulta_id vazio (a consulta continua com o mesmo tipo); para trocar só o tipo, mande o código novo. Se a resposta vier com erro tipo_obrigatorio, pergunte o tipo; se vier tipo, o código não vale para esse médico (confira na lista).' : '') + ' A grade de cada médico está nesta lista; salvar_grade muda só a grade geral da clínica, que não vale enquanto houver médicos: para mudar os horários de um médico, oriente a usar o painel (Agenda › Ajustes da agenda).'; })() }}\n",
+              "type": "string"
+            },
+            {
+              "id": "7e0340e5-606e-479f-9a6c-b521bddac909",
+              "name": "mensagem",
+              "value": "=Conversa recente:\n{{ $('Achar cliente').first().json.historico_txt }}\n\nMensagem agora: {{ $('Achar cliente').first().json.mensagem }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "6e7630c9-6fb7-4002-9447-9ed26489bd70",
+      "name": "Montar o pedido à IA (dono)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1332,
+        272
+      ],
+      "parameters": {
+        "jsCode": "// O pedido à IA (DEC-321), no formato da OpenAI, que o 08 recebe e manda ao Claude (ou à OpenAI de reserva). Gerado\n// pelo scripts/ia_agente_claude.mjs: as ferramentas são as do antigo nó de agente (o nome, a descrição e os campos).\n// As instruções vão em duas mensagens de sistema: a primeira é o texto fixo (o ponto de cache do 08 fica no fim dela); a\n// segunda, o que vale só para esta mensagem (depois da linha \"O QUE VALE SÓ PARA ESTA MENSAGEM\").\nconst FERRAMENTAS = [{\"nome\":\"ver_agenda\",\"descricao\":\"Lista as consultas (e horários bloqueados) entre duas datas, com id, paciente, telefone, serviço, início, fim, status (confirmado ou cancelado), quem marcou, resumo da conversa e se confirmou presença.\",\"campos\":{\"type\":\"object\",\"properties\":{\"de\":{\"type\":\"string\",\"description\":\"Início do período, ISO 8601 com o deslocamento do fuso da clínica, ex.: 2026-10-08T14:00:00-03:00\"},\"ate\":{\"type\":\"string\",\"description\":\"Fim do período (exclusivo), ISO 8601 com o deslocamento do fuso da clínica, ex.: 2026-10-08T14:00:00-03:00\"}},\"required\":[\"de\",\"ate\"]}},{\"nome\":\"ver_grade\",\"descricao\":\"Mostra a grade semanal de atendimento: lista de faixas com dia (0 domingo a 6 sábado), início e fim (HH:MM). Dia sem faixa = não atende.\",\"campos\":{\"type\":\"object\",\"properties\":{},\"required\":[]}},{\"nome\":\"ver_resultados\",\"descricao\":\"Números do período: conversas, consultas marcadas pela IA e pela equipe, taxa de agendamento, tempo de resposta, confirmações, cancelamentos, lista de espera, pesquisa de satisfação, consumo de mensagens do mês e totais desde o início.\",\"campos\":{\"type\":\"object\",\"properties\":{\"dias\":{\"type\":\"number\",\"description\":\"Período em dias: 7, 30 ou 90\"}},\"required\":[\"dias\"]}},{\"nome\":\"ver_documentos\",\"descricao\":\"Lista as fotos e PDFs que pacientes mandaram e a assistente leu (tipo, paciente, data, dados administrativos).\",\"campos\":{\"type\":\"object\",\"properties\":{},\"required\":[]}},{\"nome\":\"ver_lista_espera\",\"descricao\":\"Lista quem está na lista de espera por vaga (nome, serviço, preferência, situação).\",\"campos\":{\"type\":\"object\",\"properties\":{},\"required\":[]}},{\"nome\":\"ver_avaliacoes\",\"descricao\":\"Lista as últimas respostas da pesquisa de satisfação (paciente, consulta, nota de 0 a 10, comentário).\",\"campos\":{\"type\":\"object\",\"properties\":{},\"required\":[]}},{\"nome\":\"ver_assinatura\",\"descricao\":\"Mostra plano, valor, situação da assinatura e cobranças.\",\"campos\":{\"type\":\"object\",\"properties\":{},\"required\":[]}},{\"nome\":\"criar_consulta\",\"descricao\":\"Marca uma consulta na agenda. Só chame depois de a pessoa confirmar. enviar_link = true só se a pessoa disse sim a mandar o link de pagamento ao paciente.\",\"campos\":{\"type\":\"object\",\"properties\":{\"nome\":{\"type\":\"string\",\"description\":\"Nome completo do paciente\"},\"telefone\":{\"type\":\"string\",\"description\":\"Telefone do paciente com DDD\"},\"servico\":{\"type\":\"string\",\"description\":\"Serviço ou tipo de consulta\"},\"inicio\":{\"type\":\"string\",\"description\":\"Início, ISO 8601 com o deslocamento do fuso da clínica, ex.: 2026-10-08T14:00:00-03:00\"},\"fim\":{\"type\":\"string\",\"description\":\"Fim, ISO 8601 com o deslocamento do fuso da clínica, ex.: 2026-10-08T14:00:00-03:00\"},\"observacoes\":{\"type\":\"string\",\"description\":\"Observações; vazio se não houver\"},\"encaixe\":{\"type\":\"boolean\",\"description\":\"true para marcar mesmo fora da grade ou em horário ocupado, só se a pessoa pediu encaixe\"},\"medico_id\":{\"type\":\"string\",\"description\":\"Código (número) do médico, da lista MÉDICOS das instruções; vazio se não houver essa lista\"},\"tipo_consulta_id\":{\"type\":\"string\",\"description\":\"Código (número) do tipo de consulta, da lista de tipos do médico nas instruções; vazio se o médico não tiver tipos ou se não houver essa lista\"},\"enviar_link\":{\"type\":\"boolean\",\"description\":\"true SÓ se a pessoa respondeu sim à pergunta de mandar o link de pagamento ao paciente; senão false\"}},\"required\":[\"nome\",\"telefone\",\"servico\",\"inicio\",\"fim\",\"observacoes\",\"encaixe\"]}},{\"nome\":\"editar_consulta\",\"descricao\":\"Altera uma consulta existente (remarcar, trocar serviço etc.). Mande todos os dados, mudando só o pedido. Só chame depois de a pessoa confirmar.\",\"campos\":{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"number\",\"description\":\"id da consulta, vindo de ver_agenda\"},\"nome\":{\"type\":\"string\",\"description\":\"Nome do paciente\"},\"telefone\":{\"type\":\"string\",\"description\":\"Telefone do paciente\"},\"servico\":{\"type\":\"string\",\"description\":\"Serviço\"},\"inicio\":{\"type\":\"string\",\"description\":\"Novo início, ISO 8601 com o deslocamento do fuso da clínica, ex.: 2026-10-08T14:00:00-03:00\"},\"fim\":{\"type\":\"string\",\"description\":\"Novo fim, ISO 8601 com o deslocamento do fuso da clínica, ex.: 2026-10-08T14:00:00-03:00\"},\"observacoes\":{\"type\":\"string\",\"description\":\"Observações\"},\"encaixe\":{\"type\":\"boolean\",\"description\":\"true só se a pessoa pediu encaixe\"},\"medico_id\":{\"type\":\"string\",\"description\":\"Código (número) do médico, da lista MÉDICOS das instruções; vazio se não houver essa lista\"},\"tipo_consulta_id\":{\"type\":\"string\",\"description\":\"Código (número) do tipo de consulta, da lista de tipos do médico nas instruções; vazio se o médico não tiver tipos ou se não houver essa lista; vazio para manter o tipo da consulta\"}},\"required\":[\"id\",\"nome\",\"telefone\",\"servico\",\"inicio\",\"fim\",\"observacoes\",\"encaixe\"]}},{\"nome\":\"cancelar_consulta\",\"descricao\":\"Cancela uma consulta. O horário volta a ficar livre e, no plano Gestão, pode ser oferecido à lista de espera. Só chame depois de a pessoa confirmar.\",\"campos\":{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"number\",\"description\":\"id da consulta, vindo de ver_agenda\"}},\"required\":[\"id\"]}},{\"nome\":\"bloquear_horario\",\"descricao\":\"Bloqueia um período pontual na agenda (férias, compromisso, imprevisto), para a assistente não marcar ninguém nele. Não mexe nas consultas já marcadas. Só chame depois de a pessoa confirmar. Na agenda por médico, medico_id vazio bloqueia todos os médicos.\",\"campos\":{\"type\":\"object\",\"properties\":{\"inicio\":{\"type\":\"string\",\"description\":\"Início do bloqueio, ISO 8601 com o deslocamento do fuso da clínica, ex.: 2026-10-08T14:00:00-03:00\"},\"fim\":{\"type\":\"string\",\"description\":\"Fim do bloqueio, ISO 8601 com o deslocamento do fuso da clínica, ex.: 2026-10-08T14:00:00-03:00\"},\"motivo\":{\"type\":\"string\",\"description\":\"Motivo curto, ex.: viagem, congresso\"},\"medico_id\":{\"type\":\"string\",\"description\":\"Código (número) do médico, da lista MÉDICOS das instruções, para bloquear só aquele médico; vazio bloqueia todos\"}},\"required\":[\"inicio\",\"fim\",\"motivo\"]}},{\"nome\":\"salvar_grade\",\"descricao\":\"Substitui a grade semanal INTEIRA pela nova. Só chame depois de a pessoa confirmar.\",\"campos\":{\"type\":\"object\",\"properties\":{\"grade\":{\"type\":\"string\",\"description\":\"Grade completa em JSON: lista de objetos {dia, inicio, fim}, dia de 0 (domingo) a 6 (sábado), horas HH:MM. Inclua todos os dias que atendem, não só o alterado.\"}},\"required\":[\"grade\"]}},{\"nome\":\"avisar_pacientes\",\"descricao\":\"Manda um recado operacional pelo WhatsApp da clínica aos pacientes de consultas marcadas (atraso, remarcação, cancelamento). Até 30 por vez. Só chame depois de a pessoa confirmar.\",\"campos\":{\"type\":\"object\",\"properties\":{\"ids\":{\"type\":\"string\",\"description\":\"ids das consultas, vindos de ver_agenda, separados por vírgula\"},\"texto\":{\"type\":\"string\",\"description\":\"Texto do recado, curto, começando com a identificação da assistente da clínica\"}},\"required\":[\"ids\",\"texto\"]}},{\"nome\":\"ver_paciente\",\"descricao\":\"Consulta o cadastro de pacientes da clínica (só leitura). Com um nome ou telefone, devolve os pacientes encontrados (até 50: paciente_id, nome, telefone, última e próxima consulta, se conversou com a clínica e nao_contatar_em = pediu para não receber avisos). Com um código P-..., devolve a ficha completa: dados (telefone, e-mail, nascimento, observação administrativa), consultas futuras, consultas passadas (as 50 mais recentes), última consulta e possíveis duplicados. Para a ficha de quem veio na busca, chame de novo com o paciente_id dele. Não altera nada.\",\"campos\":{\"type\":\"object\",\"properties\":{\"busca\":{\"type\":\"string\",\"description\":\"Nome (ou parte dele), telefone com DDD (ou o final dele) ou código do paciente (P-...)\"}},\"required\":[\"busca\"]}},{\"nome\":\"ver_ajuste\",\"descricao\":\"Lê como está hoje um ajuste do painel: o nome do ajuste como aparece na lista dos lugares (ex.: \\\"Números que ela não responde\\\", \\\"Lembretes de consulta\\\", \\\"Duração da consulta\\\") ou \\\"faq\\\" (perguntas frequentes), \\\"feriados\\\", \\\"medicos\\\" (médicos e tipos de consulta) ou \\\"perguntas\\\" (perguntas antes de agendar). Devolve o valor de hoje, as opções e como propor a mudança. Só consulta.\",\"campos\":{\"type\":\"object\",\"properties\":{\"ajuste\":{\"type\":\"string\",\"description\":\"Nome do ajuste, ou faq, feriados, medicos ou perguntas\"}},\"required\":[\"ajuste\"]}},{\"nome\":\"propor_ajuste\",\"descricao\":\"Prepara a mudança de um ajuste do painel SEM gravar: guarda a proposta por 10 minutos e devolve o antes e o depois para você mostrar à pessoa (\\\"Vai mudar… Confirma?\\\"). Chame ver_ajuste antes. Nada muda até a pessoa confirmar e você chamar confirmar_ajuste na mensagem seguinte.\",\"campos\":{\"type\":\"object\",\"properties\":{\"ajuste\":{\"type\":\"string\",\"description\":\"O ajuste, como veio em ver_ajuste\"},\"valor\":{\"type\":\"string\",\"description\":\"O valor novo, como o ver_ajuste explicou em como_propor\"}},\"required\":[\"ajuste\",\"valor\"]}},{\"nome\":\"confirmar_ajuste\",\"descricao\":\"Grava a última mudança de ajuste proposta (propor_ajuste). Só chame DEPOIS de a pessoa responder que confirma, na mensagem seguinte à do \\\"Confirma?\\\". Se ela ainda não respondeu, é recusada e nada muda.\",\"campos\":{\"type\":\"object\",\"properties\":{},\"required\":[]}}];\nconst sistema = String($json.sistema || '');\nconst i = sistema.indexOf('\\nO QUE VALE SÓ PARA ESTA MENSAGEM\\n');\nconst fixo = i >= 0 ? sistema.slice(0, i) : sistema, muda = i >= 0 ? sistema.slice(i + 1) : '';\nconst messages = [{ role: 'system', content: fixo }];\nif (muda.trim()) messages.push({ role: 'system', content: muda });\nmessages.push({ role: 'user', content: String($json.mensagem || '').trim() || '(sem texto)' });\nconst pedido = { messages, tools: FERRAMENTAS.map(f => ({ type: 'function', function: { name: f.nome, description: f.descricao, parameters: f.campos } })), tool_choice: 'auto', reasoning_effort: 'none' };\nreturn [{ json: { pedido, estado: { volta: 0, max: 12, passos: [] } } }];\n"
+      }
+    },
+    {
+      "id": "4c58bc43-fde4-4778-a2e2-9c1f2021a237",
+      "name": "Perguntar à IA (dono)",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        1552,
+        272
+      ],
+      "parameters": {
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "nome:08 - Sistema - Perguntar à IA"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "origem": "={{ '13' }}",
+            "cliente_id": "={{ $('Achar cliente').first().json.cliente_id }}",
+            "pedido": "={{ $json.pedido }}",
+            "estado": "={{ $json.estado }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "origem",
+              "displayName": "origem",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "cliente_id",
+              "displayName": "cliente_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "pedido",
+              "displayName": "pedido",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "object",
+              "removed": false
+            },
+            {
+              "id": "estado",
+              "displayName": "estado",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "object",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "a60aa9e3-54c1-4f7f-9d5c-d9615ebd7a95",
+      "name": "Ver a resposta da IA (dono)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1772,
+        272
+      ],
+      "parameters": {
+        "jsCode": "// A resposta da IA (DEC-321): a mensagem nova entra na conversa (com o _claude, o conteúdo inteiro do Claude, que volta\n// como veio). Se a IA pediu uma ferramenta (uma por vez), ela segue para o \"Qual ferramenta a IA pediu?\" com o que a IA\n// preencheu em entrada; faltando um campo obrigatório ou com um nome desconhecido, a ferramenta não roda e a IA recebe o\n// erro. Sem ferramenta, ou no limite de voltas, a resposta vai ao \"Agente IA (dono)\".\nconst OBRIGATORIOS = {\"ver_agenda\":[\"de\",\"ate\"],\"ver_grade\":[],\"ver_resultados\":[\"dias\"],\"ver_documentos\":[],\"ver_lista_espera\":[],\"ver_avaliacoes\":[],\"ver_assinatura\":[],\"criar_consulta\":[\"nome\",\"telefone\",\"servico\",\"inicio\",\"fim\",\"observacoes\",\"encaixe\"],\"editar_consulta\":[\"id\",\"nome\",\"telefone\",\"servico\",\"inicio\",\"fim\",\"observacoes\",\"encaixe\"],\"cancelar_consulta\":[\"id\"],\"bloquear_horario\":[\"inicio\",\"fim\",\"motivo\"],\"salvar_grade\":[\"grade\"],\"avisar_pacientes\":[\"ids\",\"texto\"],\"ver_paciente\":[\"busca\"],\"ver_ajuste\":[\"ajuste\"],\"propor_ajuste\":[\"ajuste\",\"valor\"],\"confirmar_ajuste\":[]};\nconst ped = $json.pedido || {}, est = $json.estado || {};\nconst m = ((((($json.resposta || {}).body) || {}).choices || [])[0] || {}).message;\nif (!m || typeof m !== 'object') throw new Error('a IA não respondeu (08)');\nconst chamadas = Array.isArray(m.tool_calls) ? m.tool_calls.slice(0, 1) : [];\nconst msg = { ...m }; if (chamadas.length) msg.tool_calls = chamadas; else delete msg.tool_calls;\nconst pedido = { ...ped, messages: [...(ped.messages || []), msg] };\nif (!chamadas.length || est.volta >= est.max) return [{ json: { fim: true, output: String(m.content || ''), estado: est } }];\nconst c = chamadas[0], nome = String((c.function || {}).name || '');\nlet entrada = {}; try { entrada = JSON.parse((c.function || {}).arguments || '{}'); } catch (e) { entrada = {}; }\nif (!entrada || typeof entrada !== 'object' || Array.isArray(entrada)) entrada = {};\nlet ferramenta = nome, problema = '';\nif (!Object.prototype.hasOwnProperty.call(OBRIGATORIOS, nome)) { ferramenta = '__nenhuma'; problema = 'Ferramenta desconhecida: ' + nome.slice(0, 60) + '.'; }\nelse { const falta = OBRIGATORIOS[nome].filter(k => entrada[k] === undefined || entrada[k] === null); if (falta.length) { ferramenta = '__nenhuma'; problema = 'Faltou preencher: ' + falta.join(', ') + '.'; } }\nreturn [{ json: { fim: false, ferramenta, nome, entrada, chamada_id: String(c.id || ''), problema, pedido, estado: est } }];\n"
+      }
+    },
+    {
+      "id": "d78f8db2-cead-42f7-97f9-f3ba2d4bf55f",
+      "name": "A IA pediu ferramenta? (dono)",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1992,
+        272
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "34025f7b-82f0-41f9-b1bc-f5145348e024",
+              "leftValue": "={{ $json.fim === false }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      }
+    },
+    {
+      "id": "dc9b17e4-0324-4f0e-a68b-c4da3872ba36",
+      "name": "Qual ferramenta a IA pediu? (dono)",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        2212,
+        572
+      ],
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "6c4fdf72-beae-4cf6-97ed-30861a8fcb56",
+                    "leftValue": "={{ $json.ferramenta }}",
+                    "rightValue": "ver_agenda",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "ver_agenda"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "b9534d33-3333-4dcd-82fd-15d2247714de",
+                    "leftValue": "={{ $json.ferramenta }}",
+                    "rightValue": "ver_grade",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "ver_grade"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "43c2f4d1-3a34-4148-9674-06df3a9485b3",
+                    "leftValue": "={{ $json.ferramenta }}",
+                    "rightValue": "ver_resultados",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "ver_resultados"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "bc4dd2bc-cc5d-4388-b076-f0f105d96b91",
+                    "leftValue": "={{ $json.ferramenta }}",
+                    "rightValue": "ver_documentos",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "ver_documentos"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "dd5e2401-ae3c-4a4e-9081-a2d8e2c4ae98",
+                    "leftValue": "={{ $json.ferramenta }}",
+                    "rightValue": "ver_lista_espera",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "ver_lista_espera"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "4112393c-9114-49f8-83fc-3583073c53ad",
+                    "leftValue": "={{ $json.ferramenta }}",
+                    "rightValue": "ver_avaliacoes",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "ver_avaliacoes"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "94ca36f8-77b7-48d4-909d-e0038551dacf",
+                    "leftValue": "={{ $json.ferramenta }}",
+                    "rightValue": "ver_assinatura",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "ver_assinatura"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "c408548e-9c53-4e43-96b5-c53e438fd61a",
+                    "leftValue": "={{ $json.ferramenta }}",
+                    "rightValue": "criar_consulta",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "criar_consulta"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "2174f041-981d-487b-b088-f4189e73b491",
+                    "leftValue": "={{ $json.ferramenta }}",
+                    "rightValue": "editar_consulta",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "editar_consulta"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "e2fe2b70-dca8-4b49-b526-09eae1a059f6",
+                    "leftValue": "={{ $json.ferramenta }}",
+                    "rightValue": "cancelar_consulta",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "cancelar_consulta"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "6a1befa9-9389-4e75-9b41-5eeac65d7f76",
+                    "leftValue": "={{ $json.ferramenta }}",
+                    "rightValue": "bloquear_horario",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "bloquear_horario"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "e119e288-0fcc-429e-a46c-d0ba66f85661",
+                    "leftValue": "={{ $json.ferramenta }}",
+                    "rightValue": "salvar_grade",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "salvar_grade"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "da8be99f-f460-42eb-bda7-031820a81dbc",
+                    "leftValue": "={{ $json.ferramenta }}",
+                    "rightValue": "avisar_pacientes",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "avisar_pacientes"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "a7fcc5bc-36ad-4235-a499-a0a69756d3bd",
+                    "leftValue": "={{ $json.ferramenta }}",
+                    "rightValue": "ver_paciente",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "ver_paciente"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "9f15723a-a606-4058-9977-23f42f42a719",
+                    "leftValue": "={{ $json.ferramenta }}",
+                    "rightValue": "ver_ajuste",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "ver_ajuste"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "52aebf37-3b57-4fd3-8fad-dbd3907e114d",
+                    "leftValue": "={{ $json.ferramenta }}",
+                    "rightValue": "propor_ajuste",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "propor_ajuste"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "fc912c96-5ebb-46ea-b807-11434bc7742f",
+                    "leftValue": "={{ $json.ferramenta }}",
+                    "rightValue": "confirmar_ajuste",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "confirmar_ajuste"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra",
+          "renameFallbackOutput": "nenhuma"
+        }
+      }
+    },
+    {
+      "id": "ec79032d-188b-4d3c-bb0d-5bd48cf24813",
+      "name": "Devolver o resultado à IA (dono)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2652,
+        572
+      ],
+      "parameters": {
+        "jsCode": "// O resultado da ferramenta volta à IA (DEC-321): entra na conversa e nos passos (o intermediateSteps do antigo agente:\n// a ferramenta, o que a IA pediu e o resultado em texto JSON), e a volta seguinte começa. Na última volta, a IA responde\n// sem ferramentas.\nconst v = $('Ver a resposta da IA (dono)').first().json;\nconst itens = $input.all().map(i => i.json).filter(j => j && Object.keys(j).length);\nlet obs = v.ferramenta === '__nenhuma' ? JSON.stringify([{ ok: false, erro: v.problema }]) : JSON.stringify(itens);\nif (obs.length > 12000) obs = obs.slice(0, 12000) + ' … (resultado cortado)';\nconst est = v.estado || {}, volta = (Number(est.volta) || 0) + 1;\nconst pedido = { ...v.pedido, messages: [...v.pedido.messages, { role: 'tool', tool_call_id: v.chamada_id, content: obs }] };\nif (volta >= (Number(est.max) || 10)) pedido.tool_choice = 'none';\nconst passos = [...(est.passos || []), { action: { tool: v.nome, toolInput: v.entrada, log: '' }, observation: obs }];\nreturn [{ json: { pedido, estado: { ...est, volta, passos } } }];\n"
+      }
+    },
+    {
+      "id": "90b82b14-01b3-4c76-b351-3c85947638bf",
+      "name": "Agente IA (dono)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2212,
+        72
+      ],
+      "parameters": {
+        "jsCode": "// A resposta final da IA, no formato do antigo nó de agente (output e intermediateSteps), para os nós de depois (DEC-321).\nconst e = $json.estado || {};\nreturn [{ json: { output: String($json.output || ''), intermediateSteps: Array.isArray(e.passos) ? e.passos : [] } }];\n"
+      }
+    },
+    {
+      "id": "136f721f-a771-4842-b9bf-fbb154353509",
+      "name": "Nota: IA (dono)",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1072,
+        -148
+      ],
+      "parameters": {
+        "width": 620,
+        "height": 380,
+        "color": 4,
+        "content": "## A IA (DEC-321)\n\n\"Montar as instruções (dono)\" → \"Montar o pedido à IA (dono)\" → \"Perguntar à IA (dono)\" (o 08: o Claude, com o cache de verdade, e a OpenAI de reserva) → \"Ver a resposta da IA (dono)\".\n\nSe a IA pediu uma ferramenta: \"Qual ferramenta a IA pediu? (dono)\" → a ferramenta (o nó com o nome dela, com o que a IA preencheu em `$json.entrada`) → \"Devolver o resultado à IA (dono)\" → de novo o \"Perguntar à IA (dono)\". Uma ferramenta por vez; no limite de voltas, a IA responde sem ferramentas.\n\nSem ferramenta: \"Agente IA (dono)\" devolve a resposta (output e intermediateSteps, como o antigo nó de agente).\n\nAs instruções: o texto fixo primeiro; o que muda a cada mensagem depois da linha \"O QUE VALE SÓ PARA ESTA MENSAGEM\" (o ponto de cache do 08 fica antes dela). Gerado pelo scripts/ia_agente_claude.mjs.\n\nCredencial do Claude (no 08 e no 09): a criar."
+      }
     }
   ],
   "connections": {
-    "Modelo OpenAI (dono)": {
-      "ai_languageModel": [
-        [
-          {
-            "node": "Agente IA (dono)",
-            "type": "ai_languageModel",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "ver_agenda": {
-      "ai_tool": [
-        [
-          {
-            "node": "Agente IA (dono)",
-            "type": "ai_tool",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "ver_grade": {
-      "ai_tool": [
-        [
-          {
-            "node": "Agente IA (dono)",
-            "type": "ai_tool",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "ver_resultados": {
-      "ai_tool": [
-        [
-          {
-            "node": "Agente IA (dono)",
-            "type": "ai_tool",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "ver_documentos": {
-      "ai_tool": [
-        [
-          {
-            "node": "Agente IA (dono)",
-            "type": "ai_tool",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "ver_lista_espera": {
-      "ai_tool": [
-        [
-          {
-            "node": "Agente IA (dono)",
-            "type": "ai_tool",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "ver_avaliacoes": {
-      "ai_tool": [
-        [
-          {
-            "node": "Agente IA (dono)",
-            "type": "ai_tool",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "ver_assinatura": {
-      "ai_tool": [
-        [
-          {
-            "node": "Agente IA (dono)",
-            "type": "ai_tool",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "criar_consulta": {
-      "ai_tool": [
-        [
-          {
-            "node": "Agente IA (dono)",
-            "type": "ai_tool",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "editar_consulta": {
-      "ai_tool": [
-        [
-          {
-            "node": "Agente IA (dono)",
-            "type": "ai_tool",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "cancelar_consulta": {
-      "ai_tool": [
-        [
-          {
-            "node": "Agente IA (dono)",
-            "type": "ai_tool",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "bloquear_horario": {
-      "ai_tool": [
-        [
-          {
-            "node": "Agente IA (dono)",
-            "type": "ai_tool",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "salvar_grade": {
-      "ai_tool": [
-        [
-          {
-            "node": "Agente IA (dono)",
-            "type": "ai_tool",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "avisar_pacientes": {
-      "ai_tool": [
-        [
-          {
-            "node": "Agente IA (dono)",
-            "type": "ai_tool",
-            "index": 0
-          }
-        ]
-      ]
-    },
     "Webhook (assistente)": {
       "main": [
         [
@@ -3350,24 +3885,6 @@
         [
           {
             "node": "Responder limite",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Agente IA (dono)": {
-      "main": [
-        [
-          {
-            "node": "Registrar uso (dono)",
-            "type": "main",
-            "index": 0
-          }
-        ],
-        [
-          {
-            "node": "Notificar (erro do assistente)",
             "type": "main",
             "index": 0
           }
@@ -3601,19 +4118,8 @@
       "main": [
         [
           {
-            "node": "Agente IA (dono)",
+            "node": "Montar as instruções (dono)",
             "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "ver_paciente": {
-      "ai_tool": [
-        [
-          {
-            "node": "Agente IA (dono)",
-            "type": "ai_tool",
             "index": 0
           }
         ]
@@ -3687,39 +4193,6 @@
           {
             "node": "Conferir caminhos da resposta",
             "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "ver_ajuste": {
-      "ai_tool": [
-        [
-          {
-            "node": "Agente IA (dono)",
-            "type": "ai_tool",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "propor_ajuste": {
-      "ai_tool": [
-        [
-          {
-            "node": "Agente IA (dono)",
-            "type": "ai_tool",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "confirmar_ajuste": {
-      "ai_tool": [
-        [
-          {
-            "node": "Agente IA (dono)",
-            "type": "ai_tool",
             "index": 0
           }
         ]
@@ -3839,6 +4312,414 @@
         [
           {
             "node": "Responder assistente",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Montar as instruções (dono)": {
+      "main": [
+        [
+          {
+            "node": "Montar o pedido à IA (dono)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Montar o pedido à IA (dono)": {
+      "main": [
+        [
+          {
+            "node": "Perguntar à IA (dono)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Perguntar à IA (dono)": {
+      "main": [
+        [
+          {
+            "node": "Ver a resposta da IA (dono)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Notificar (erro do assistente)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ver a resposta da IA (dono)": {
+      "main": [
+        [
+          {
+            "node": "A IA pediu ferramenta? (dono)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "A IA pediu ferramenta? (dono)": {
+      "main": [
+        [
+          {
+            "node": "Qual ferramenta a IA pediu? (dono)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Agente IA (dono)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Qual ferramenta a IA pediu? (dono)": {
+      "main": [
+        [
+          {
+            "node": "ver_agenda",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "ver_grade",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "ver_resultados",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "ver_documentos",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "ver_lista_espera",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "ver_avaliacoes",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "ver_assinatura",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "criar_consulta",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "editar_consulta",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "cancelar_consulta",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "bloquear_horario",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "salvar_grade",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "avisar_pacientes",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "ver_paciente",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "ver_ajuste",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "propor_ajuste",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "confirmar_ajuste",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Devolver o resultado à IA (dono)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ver_agenda": {
+      "main": [
+        [
+          {
+            "node": "Devolver o resultado à IA (dono)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ver_grade": {
+      "main": [
+        [
+          {
+            "node": "Devolver o resultado à IA (dono)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ver_resultados": {
+      "main": [
+        [
+          {
+            "node": "Devolver o resultado à IA (dono)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ver_documentos": {
+      "main": [
+        [
+          {
+            "node": "Devolver o resultado à IA (dono)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ver_lista_espera": {
+      "main": [
+        [
+          {
+            "node": "Devolver o resultado à IA (dono)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ver_avaliacoes": {
+      "main": [
+        [
+          {
+            "node": "Devolver o resultado à IA (dono)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ver_assinatura": {
+      "main": [
+        [
+          {
+            "node": "Devolver o resultado à IA (dono)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "criar_consulta": {
+      "main": [
+        [
+          {
+            "node": "Devolver o resultado à IA (dono)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "editar_consulta": {
+      "main": [
+        [
+          {
+            "node": "Devolver o resultado à IA (dono)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "cancelar_consulta": {
+      "main": [
+        [
+          {
+            "node": "Devolver o resultado à IA (dono)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "bloquear_horario": {
+      "main": [
+        [
+          {
+            "node": "Devolver o resultado à IA (dono)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "salvar_grade": {
+      "main": [
+        [
+          {
+            "node": "Devolver o resultado à IA (dono)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "avisar_pacientes": {
+      "main": [
+        [
+          {
+            "node": "Devolver o resultado à IA (dono)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ver_paciente": {
+      "main": [
+        [
+          {
+            "node": "Devolver o resultado à IA (dono)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ver_ajuste": {
+      "main": [
+        [
+          {
+            "node": "Devolver o resultado à IA (dono)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "propor_ajuste": {
+      "main": [
+        [
+          {
+            "node": "Devolver o resultado à IA (dono)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "confirmar_ajuste": {
+      "main": [
+        [
+          {
+            "node": "Devolver o resultado à IA (dono)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Devolver o resultado à IA (dono)": {
+      "main": [
+        [
+          {
+            "node": "Perguntar à IA (dono)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Agente IA (dono)": {
+      "main": [
+        [
+          {
+            "node": "Registrar uso (dono)",
             "type": "main",
             "index": 0
           }

@@ -39,6 +39,9 @@ INSERT INTO termos_versoes (versao, publicada_em, mudancas, nota) VALUES
   ('2099-01-v98', pg_temp.hoje() - 3, '[{"titulo": "", "texto": "mudança inventada da v98."}]', ''),
   ('2099-01-v99', pg_temp.hoje(), '[{"titulo": "Item inventado:", "texto": "mudança inventada da v99."}]', 'Nada muda no seu plano, no valor nem na cobrança.'),
   ('2099-02-v100', pg_temp.hoje() + 5, '[]', '');
+-- O aviso de uma versão sai a partir do dia seguinte ao registro (ou à última mudança) dela (sql/168, DEC-321): as versões
+-- inventadas contam como registradas ontem.
+UPDATE termos_versoes SET mudou_em = now() - interval '1 day' WHERE versao LIKE '2099-%';
 -- As clínicas do teste; as do banco-modelo ficam fora da conta (sem aceite, sem conta).
 UPDATE cadastro SET status = 'Dados apagados' WHERE cliente_id NOT LIKE 'CLI-TSC-%';
 INSERT INTO cadastro (cliente_id, email, nome_exibicao, status, ativo, modalidade, versao_termos) VALUES

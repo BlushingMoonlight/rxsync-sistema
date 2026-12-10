@@ -41,9 +41,31 @@
     }
   ],
   "simular": {
-    "Agente IA": [
+    "Perguntar à IA": [
       {
-        "output": "Olá! Aqui é a assistente da Clínica Espera. Como posso ajudar?"
+        "provedor": "claude",
+        "modelo": "claude-sonnet-5-5",
+        "resposta": {
+          "statusCode": 200,
+          "body": {
+            "model": "claude-sonnet-5-5",
+            "choices": [
+              {
+                "message": {
+                  "role": "assistant",
+                  "content": "Olá! Aqui é a assistente da Clínica Espera. Como posso ajudar?",
+                  "_claude": [
+                    {
+                      "type": "text",
+                      "text": "Olá! Aqui é a assistente da Clínica Espera. Como posso ajudar?"
+                    }
+                  ]
+                }
+              }
+            ],
+            "usage": {}
+          }
+        }
       }
     ],
     "Conferir última": [
@@ -107,5 +129,9 @@
   "_nao_espera": [
     "Seguir esperando?"
   ],
-  "_depois_sql": "SELECT count(*)::int AS espera FROM estado_workflows WHERE workflow = '10_espera'"
+  "_depois_sql": "SELECT count(*)::int AS espera FROM estado_workflows WHERE workflow = '10_espera'",
+  "ecoar_entrada": [
+    "pedido",
+    "estado"
+  ]
 }

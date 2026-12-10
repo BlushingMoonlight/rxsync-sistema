@@ -351,6 +351,7 @@ correspondente.
 | [DEC-318](#dec-318) | Reservio (a contagem "diferente" da CLI-904 em 09/12/2026): o horário do Reservio que não casa pelo código procura primeiro a reserva que a RXSync já conhece (o mesmo código do horário, ou o mesmo início e profissional), lida pelo código, antes do filtro por horário, que o Reservio ignora; a contagem diz as horas dos horários sem reserva achada | vigente | — |
 | [DEC-319](#dec-319) | A primeira mensagem não se perde no go-live: a mensagem do WhatsApp que chega antes de a clínica ir ao ar espera até 1 hora e, quando ela vai, a assistente responde à última de cada conversa, uma vez, com as regras de sempre (`sql/166`) | vigente | — |
 | [DEC-320](#dec-320) | Reservio, os riscos menores da cancelada que a equipe excluiu (DEC-313): a hora do cancelamento nunca vazia (a da exclusão, e a reserva marcada de novo pelo paciente entra); a reserva remarcada lá fica guardada com o horário novo; a limpeza pelo 03, todo dia, de todas as clínicas (a guardada pelo código, 400 dias); a tarefa sem a consulta com o nome do paciente (`sql/167`) | vigente | — |
+| [DEC-321](#dec-321) | A IA das clínicas e da Central no Claude (o Sonnet 5.5), com a OpenAI de reserva automática: o 08 pergunta com o cache de verdade e a falta de crédito liga a reserva com aviso; o 09 volta ao Claude de hora em hora; o 10 e o 13 sem o nó de agente; duas chaves na Central (a clínica interna primeiro, depois todas, cada uma quando os Termos v13 valem para ela); a Anthropic nos Termos v13 (um aviso só da leva, no dia seguinte) e na Política v34 (`sql/168`) | vigente (desligada até as chaves) | — |
 | [DEC-099](#dec-099) | Link de pagamento para a consulta marcada pela equipe, só quando ela pede | vigente | — |
 
 ## Códigos antigos
@@ -9636,3 +9637,69 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
 - **Origem:** os riscos menores das revisões do orquestrador de 08/12 e 09/12/2026 ao #417, trazidos em 09/12.
 - **Mapa:** [`atendimento.md`](mapa/atendimento.md) (seção 12), [`banco.md`](mapa/banco.md),
   [`funcionalidades.md`](mapa/funcionalidades.md); o registro em [`incidentes/`](incidentes/LEIA-ME.md).
+
+### DEC-321
+**A IA das clínicas e da Central no Claude, com a OpenAI de reserva**
+- **Data:** 09/12/2026.
+- **Contexto:** a decisão do Jean de 09/12/2026: a assistente das clínicas (a Rúbia, workflow 10), o assistente de
+  gestão (13) e a IA da Central (06), que respondiam pela OpenAI, passam ao Claude, como a Maria Luísa (o padrão dela:
+  falha ou crédito acabado vai à reserva com aviso, e uma conferência de hora em hora volta ao Claude com outro aviso).
+  O cache de prompt de verdade é o do ADR 0017 do `saas-standards` (item 10).
+- **Decisão:**
+  - **quem responde:** o Claude Sonnet 5.5 nas três (conversa com ferramentas), com o esforço baixo no 10 e no 13 e o
+    médio no 06; o Haiku 5.5 fica com a tarefa simples (a conferência do 09). A OpenAI continua com o que já fazia fora
+    da conversa (transcrever o áudio e ler a foto e o documento) e vira a **reserva automática**;
+  - **o 08 ("Perguntar à IA")** é o único lugar que fala com a IA na conversa: recebe do 06, do 10 e do 13 (só eles
+    podem chamar) o pedido no formato de antes e escolhe quem responde (`rx_ia_escolher`). Ao Claude, por HTTP: o texto
+    fixo primeiro, com o ponto de cache no fim dele, e o que muda a cada mensagem depois; o segundo ponto na última
+    mensagem (nas voltas das ferramentas, o pedido seguinte lê do cache o que veio antes). O consumo, com o
+    `cache_read_input_tokens` e o `cache_creation_input_tokens`, vai à `ia_uso`, só números, por dia, por 13 meses;
+  - **a reserva (o padrão da Maria):** crédito acabado (402, `billing_error` ou "credit balance") liga a reserva, com um
+    aviso só na troca, e tudo vai à OpenAI; outro erro (sobrecarga, limite, fora do ar) manda só aquela mensagem à
+    OpenAI, com um aviso por dia, sem esperar; a recusa do Claude não vai à OpenAI (o workflow que chamou trata como
+    falha da IA), com um aviso por dia. **O 09**, de hora em hora, só com a reserva ligada, faz uma chamada mínima ao
+    Claude; respondeu, desliga a reserva e avisa. Nenhum aviso leva a conversa;
+  - **o 10 e o 13 sem o nó de agente:** o agente do n8n não põe o ponto de cache nem devolve o consumo do cache. A volta
+    das ferramentas virou nós comuns (`scripts/ia_agente_claude.mjs`): as mesmas instruções (com o que muda no fim, depois
+    da linha "O QUE VALE SÓ PARA ESTA MENSAGEM"), as mesmas ferramentas e os mesmos limites de voltas, uma ferramenta por
+    vez, e o "Agente IA" devolve o mesmo que antes aos nós de depois. A IA da Central (06) pede ao 08 nas 4 rodadas;
+  - **ligar aos poucos (duas chaves em Mais › Ajustes da Central, desligadas):** a `ia_claude_interna` liga a clínica
+    interna e a IA da Central; depois de um dia sem problema, a `ia_claude_todas` liga todas. Cada clínica só passa ao
+    Claude quando os Termos v13 já valem para ela (o aceite, ou o fim dos 30 dias do aviso): o Anexo II promete avisar
+    suboperador novo com 30 dias. Não é um PR novo: é tocar a chave;
+  - **os documentos:** a Anthropic entra no Anexo II dos **Termos v13** (ainda não avisada a ninguém, por isso a v13 muda,
+    sem versão nova) e na **Política v34**, junto com a mensagem que chega antes do go-live (DEC-319, #423). O aviso de 30
+    dias da leva (os Termos v13 e as Políticas v32 a v34) sai **uma vez**: o aviso de uma versão só começa no dia seguinte
+    ao da última mudança dela (`termos_versoes.mudou_em`); se o aviso da v13 já tiver saído para alguém, o `sql/168` para
+    com erro e a Anthropic vira uma versão nova num PR próprio;
+  - **a credencial:** "API do Claude (RXSync)", só da RXSync, que o Jean cria no n8n; o repositório guarda só o nome e o
+    id. Até o id entrar por PR (`node scripts/ia_credencial.mjs <id>`), a publicação deixa o 06, o 08, o 09, o 10 e o 13
+    como estão no ar.
+- **Por quê:** a mesma IA da Maria nos negócios do Jean, com o cache de verdade (o texto fixo das instruções é a maior
+  parte de cada pedido) e sem a conversa parar quando o crédito acaba. A chave por etapa deixa o Jean ver a clínica interna
+  antes de todas.
+- **Descartado:** o nó de agente do n8n com o modelo da Anthropic (sem o ponto de cache e sem o consumo do cache); uma
+  ponte por webhook entre o agente e o 08 (seria uma senha nova, DEC-296); esperar e tentar o Claude de novo antes da
+  reserva, como a Maria (a pessoa esperaria no WhatsApp); uma versão nova dos Termos só para a Anthropic (seria um
+  segundo aviso de 30 dias na mesma semana); ligar todas as clínicas sem esperar os Termos v13 (o Anexo II pede os 30
+  dias).
+- **Questões abertas:** nenhuma. A comparação dos modelos nas conversas de ensaio da Rúbia (Sonnet 5.5, Opus 5.5 e a
+  OpenAI de hoje) é o `scripts/ia_comparar.mjs`, rodado com chaves de teste antes de ligar a chave das clínicas.
+- **Situação:** vigente, desligada até as chaves. O código: o `sql/168`, os workflows 06, 08, 09, 10 e 13, os scripts
+  `ia_agente_claude.mjs`, `ia_credencial.mjs` e `ia_comparar.mjs`, a publicação (a credencial "a criar") e o simulador
+  (a volta das ferramentas); os testes: os cenários `08_*`, `09_*`, `10_ia_*`, `13_ia_*` e o
+  `08_ia_claude_sql168_teste.sql`. A ordem do Merge: a pilha linear (o #403, o #401, o #402, o #400, o #408, o #406, o
+  #407 e o #404 a #413, com a v13 no `sql/149`) e este PR **em seguida, fora das 8h às 20h** (Brasília, quando o 25 não
+  manda aviso), porque o 25 com a v13 e sem a espera do dia seguinte mandaria o aviso da v13 sem a Anthropic (e o
+  `sql/168` pararia com erro); no `rxsync`, a pilha do site e o par da Política v34 juntos, logo depois. O 10 e o 13
+  saem da versão que já tem o #402 (DEC-296: as ferramentas do 10 chamam o próprio 10 e o 12 por dentro do n8n) e o
+  #403, trocados pelo `node scripts/ia_agente_claude.mjs` (as ferramentas viram "Executar workflow" da volta do 08, com
+  a clínica e a conversa do 10, nunca da IA); quem mexer depois no 10 ou no 13 a partir do nó de agente roda o script de
+  novo. Os "Notificar" do 08 e do 09 chamam o 02 por dentro do n8n, como os outros (DEC-296), e o 08 e o 09 entram na
+  lista de quem pode chamar o 02. O 06 manda à `rx_central_ia_passo` o `usage` que o 08 devolve na `resposta`, no
+  formato da OpenAI (com o `prompt_tokens_details.cached_tokens` e o `.cache_write_tokens`, também quando responde o
+  Claude), e o `sql/156` (DEC-309) soma o cache como antes.
+- **Código antigo:** —
+- **Origem:** decisão do Jean de 09/12/2026, trazida pelo orquestrador.
+- **Mapa:** [`atendimento.md`](mapa/atendimento.md), [`central.md`](mapa/central.md), [`sistema.md`](mapa/sistema.md),
+  [`banco.md`](mapa/banco.md), [`funcionalidades.md`](mapa/funcionalidades.md).

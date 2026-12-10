@@ -1,0 +1,18 @@
+{
+  "_sobre": "Workflow 09 (DEC-321): sem a reserva ligada, o teste de hora em hora não chama o Claude (nada a fazer). Dados inventados.",
+  "inicio": "De hora em hora",
+  "itens": [
+    {}
+  ],
+  "mostrar_corpo_http": true,
+  "seguir": true,
+  "simular": {},
+  "_espera": [
+    "\"reserva\":false"
+  ],
+  "_nao_espera": [
+    "api.anthropic.com",
+    "sub-workflow 02 - Sistema - Avisos"
+  ],
+  "_depois_sql": "SELECT rx_ia_reserva_ligada() AS reserva"
+}
