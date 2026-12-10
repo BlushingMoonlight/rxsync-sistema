@@ -10141,11 +10141,15 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
   Termos que ela aceitou (até a v13) listam os suboperadores no Anexo II sem a Anthropic, e o item 9 do Anexo II
   promete comunicar a inclusão de um suboperador com 30 dias. Na prática: é um descumprimento contratual desse prazo,
   que a clínica pode alegar (pedir rescisão, reclamar ou cobrar perdas, se mostrar dano), e um ponto fraco se a ANPD
-  perguntar pela transferência internacional (art. 33) feita antes de a controladora ser avisada. **O que mitiga:** a
-  Política pública já cita a Anthropic desde a v34 (os pacientes e as clínicas podem ler); o aviso de 30 dias da v14 já
-  sai às clínicas (o e-mail do 25) e o aceite pode ser antecipado (a faixa "Termos atualizados" e o WhatsApp, DEC-322);
+  perguntar pela transferência internacional (art. 33) feita antes de a controladora ser avisada. A própria Política em vigor
+  também fica em desacordo com a prática nova: a seção 6 diz que a lista oficial de suboperadores é a do Anexo II dos
+  Termos e que as alterações são comunicadas com 30 dias, e o histórico da v34 diz que, para as clínicas, a mudança
+  vale com os Termos v14; essa promessa pública dos 30 dias também deixa de ser cumprida para quem ainda não aceitou. **O que mitiga:** a
+  Política pública já cita a Anthropic desde a v34 (os pacientes e as clínicas podem ler); o aviso de 30 dias da v14 começa a
+  sair às clínicas em 11/12/2026 (o e-mail do 25) e o aceite pode ser antecipado (a faixa "Termos atualizados" e o WhatsApp, DEC-322);
   a Anthropic faz a mesma função que a OpenAI já fazia (as respostas da IA, no exterior, já previstas no Anexo II), sem
-  dado novo e sem uso para treino pelos termos comerciais da API; as execuções do 08 não guardam a conversa e a
+  dado novo (que a Anthropic não usa os dados da API para treino, como a Política promete na seção 4.3, ainda não está
+  conferido no repositório: só a OpenAI foi conferida, DEC-169; fica como pendência do Jean); as execuções do 08 não guardam a conversa e a
   `ia_uso` só guarda números; a decisão volta atrás num toque (desligar a `ia_claude_todas`) ou pelo revert do
   `sql/178`. O risco termina, clínica a clínica, no aceite da v14 ou no fim dos 30 dias do aviso dela.
 - **O código (saiu):** o `sql/178` (a `rx_ia_escolher`, cópia da do `sql/168`, sem a `rx_ia_claude_termos_ok` no 10 e
