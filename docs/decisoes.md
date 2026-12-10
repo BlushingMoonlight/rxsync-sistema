@@ -9756,6 +9756,7 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
 - **Origem:** decisão do Jean de 09/12/2026, trazida pelo orquestrador.
 - **Mapa:** [`banco.md`](mapa/banco.md), [`funcionalidades.md`](mapa/funcionalidades.md); os pontos jurídicos em
   [`lgpd/pontos-juridicos.md`](lgpd/pontos-juridicos.md).
+
 ### DEC-324
 **O mini teste: valores de exemplo, o próximo passo e a origem "página inicial"**
 - **Data:** 10/12/2026.
