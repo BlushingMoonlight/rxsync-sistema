@@ -351,7 +351,7 @@ correspondente.
 | [DEC-318](#dec-318) | Reservio (a contagem "diferente" da CLI-904 em 09/12/2026): o horário do Reservio que não casa pelo código procura primeiro a reserva que a RXSync já conhece (o mesmo código do horário, ou o mesmo início e profissional), lida pelo código, antes do filtro por horário, que o Reservio ignora; a contagem diz as horas dos horários sem reserva achada | vigente | — |
 | [DEC-319](#dec-319) | A primeira mensagem não se perde no go-live: a mensagem do WhatsApp que chega antes de a clínica ir ao ar espera até 1 hora e, quando ela vai, a assistente responde à última de cada conversa, uma vez, com as regras de sempre (`sql/166`) | vigente | — |
 | [DEC-320](#dec-320) | Reservio, os riscos menores da cancelada que a equipe excluiu (DEC-313): a hora do cancelamento nunca vazia (a da exclusão, e a reserva marcada de novo pelo paciente entra); a reserva remarcada lá fica guardada com o horário novo; a limpeza pelo 03, todo dia, de todas as clínicas (a guardada pelo código, 400 dias); a tarefa sem a consulta com o nome do paciente (`sql/167`) | vigente | — |
-| [DEC-321](#dec-321) | A IA das clínicas e da Central no Claude (o Sonnet 5.5), com a OpenAI de reserva automática: o 08 pergunta com o cache de verdade e a falta de crédito liga a reserva com aviso; o 09 volta ao Claude de hora em hora; o 10 e o 13 sem o nó de agente; duas chaves na Central (a clínica interna primeiro, depois todas, cada uma quando os Termos v14 valem para ela); a Anthropic nos Termos v14 (o aviso de 30 dias no dia seguinte; a v13 avisada não muda) e na Política v34 (`sql/168`) | vigente (desligada até as chaves) | — |
+| [DEC-321](#dec-321) | A IA das clínicas e da Central no Claude (o Sonnet 5.5), com a OpenAI de reserva automática: o 08 pergunta com o cache de verdade e a falta de crédito liga a reserva com aviso; o 09 volta ao Claude de hora em hora; o 10 e o 13 sem o nó de agente; duas chaves na Central (a clínica interna primeiro, depois todas, cada uma quando os Termos v14 valem para ela); a Anthropic nos Termos v14 (o aviso de 30 dias no dia seguinte; a v13 avisada não muda) e na Política v34 (`sql/168`) | vigente (desligada até as chaves; a espera pelos Termos v14 substituída pela DEC-332) | — |
 | [DEC-322](#dec-322) | O aceite dos Termos v14 por WhatsApp: o Jean avisa as clínicas pela conversa, e o "ok" de cada uma vale como aceite, gravado com a hora verdadeira do ok e o canal "WhatsApp, confirmado pelo Jean" (`sql/169`); com ele, a clínica passa ao Claude na hora (com a `ia_claude_todas`) e não recebe o aviso de 30 dias | vigente | — |
 | [DEC-324](#dec-324) | O mini teste: os valores são de exemplo e a assistente diz isso quando fala de um, só fala de valor se perguntarem e termina cada resposta oferecendo o horário do serviço principal (o clínico fica com o profissional); a origem do lead diz "página inicial" em vez de "/" (`sql/171`) | vigente | — |
 | [DEC-325](#dec-325) | De onde a pessoa veio: o site guarda na aba só o domínio do endereço de referência (como google.com, nunca o endereço completo) e o manda com o teste ao vivo, o chat e o pedido de demonstração; a Central › Leads mostra "veio de google.com"; Política v35 (`sql/172`) | vigente | — |
@@ -360,6 +360,7 @@ correspondente.
 | [DEC-328](#dec-328) | A importação da agenda aceita o arquivo .ics do Google Agenda, do Outlook e do Calendário do Mac (RFC 5545), em todos os planos, no molde da DEC-093: lido no aparelho, sem escolher colunas, o título vira o nome, o telefone vem do título (ou o celular da descrição e do local), e o número repetido em nomes diferentes é descartado; a consulta sem telefone entra sem paciente e sem lembrete, e a prévia diz quantas; eventos repetidos só de 12 meses atrás a 12 à frente; nenhuma integração com o Google (`sql/174`) | vigente (as questões responderam na DEC-329) | — |
 | [DEC-329](#dec-329) | As respostas do Jean às questões da DEC-328: a planilha CSV também aceita a consulta sem telefone (sem lembrete); Hoje ("Precisa de você") e o filtro "Sem telefone" da Agenda mostram quantas e onde completar; quando o telefone chega, o lembrete passa a valer se a importação foi feita com "Mandar lembrete" (gatilho no banco, `sql/175`); os eventos que não são consultas ficam como estão | vigente | — |
 | [DEC-330](#dec-330) | O resumo do teste grátis por e-mail tem frequência por clínica: diária (o padrão de todas) ou semanal (a semana toda, quando o período desde o último resumo, ou o go-live, chega a 7 dias), mudada na Central (Configurações da clínica), sem código de clínica no workflow 25; a CLI-914 fica no semanal (`sql/176`) | vigente | — |
+| [DEC-332](#dec-332) | Todas as clínicas no Claude com a chave `ia_claude_todas`, sem esperar os Termos v14 (a `rx_ia_claude_termos_ok` sai da escolha); a OpenAI fica só de reserva; a Política em vigor já cita a Anthropic, sem versão nova nem aviso; o risco jurídico escrito (`sql/178`) | vigente | — |
 | [DEC-099](#dec-099) | Link de pagamento para a consulta marcada pela equipe, só quando ela pede | vigente | — |
 
 ## Códigos antigos
@@ -8931,7 +8932,7 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
   outro depois da conta passaria do que a Política promete); um campo
   novo na API da Maria para o conectar (o `onboarding.parado` com a etapa basta); o "não quero receber" ao abrir a
   página (os leitores de e-mail abrem links sozinhos); mandar quando a consulta à Maria falha.
-- **Situação:** vigente, desligada até as chaves. O código: o workflow 47, o `sql/153`; no `rxsync`, a
+- **Situação:** vigente, desligada até as chaves; a espera pelos Termos v14 por clínica foi substituída pela DEC-332 (a `ia_claude_todas` basta, `sql/178`). O código: o workflow 47, o `sql/153`; no `rxsync`, a
   `parar-de-receber.html` e a Política v33. Os testes: o `47_retomada_teste.sql` e os cenários `47_*.json`; no `rxsync`,
   o `parar_de_receber.mjs`.
 - **Código antigo:** —
@@ -10112,3 +10113,51 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
 - **Origem:** decisão do Jean de 10/12/2026, trazida pelo orquestrador.
 - **Mapa:** [clientes](mapa/clientes.md), [banco](mapa/banco.md), [funcionalidades](mapa/funcionalidades.md),
   [central](mapa/central.md), [painel-novo](mapa/painel-novo.md)
+
+### DEC-332
+**Todas as clínicas no Claude com a chave `ia_claude_todas`, sem esperar os Termos v14; a OpenAI fica só de reserva**
+- **Data:** 10/12/2026.
+- **Contexto:** a decisão do Jean de 10/12/2026, 15h45, trazida pelo orquestrador, ciente do risco: "todas as clínicas
+  no Claude agora". Pela DEC-321, mesmo com a `ia_claude_todas` ligada, cada clínica só passava ao Claude quando os
+  Termos v14 (os primeiros com a Anthropic no Anexo II) valessem para ela: o aceite (no painel ou pelo WhatsApp,
+  DEC-322) ou o fim dos 30 dias do aviso (`rx_ia_claude_termos_ok`). O Jean já ligou a `ia_claude_todas`.
+- **Decisão:**
+  - **quem responde:** no 10 (a assistente das clínicas) e no 13 (o assistente de gestão), a `ia_claude_todas` basta:
+    com ela ligada, **todas as clínicas** respondem pelo Claude, também as que ainda não aceitaram a v14. A
+    `rx_ia_claude_termos_ok` sai do caminho da `rx_ia_escolher` (fica no banco, sem uso na escolha). A
+    `ia_claude_interna`, a Central (06), os modelos e os esforços ficam como na DEC-321;
+  - **a OpenAI fica só de reserva**, como na DEC-321: o crédito do Claude acabado liga a reserva e tudo vai à OpenAI
+    (marcado "reserva"), até o 09 ver o Claude de volta; outro erro do Claude manda só aquela mensagem à OpenAI. Com a
+    `ia_claude_todas` desligada, tudo volta a ser como antes (a clínica comum na OpenAI);
+  - **os documentos não mudam:** a Política em vigor (v36, no `rxsync`) já cita a Anthropic, PBC na seção 6 ("Com
+    quem compartilhamos"), na geração das respostas da assistente dos pacientes, do assistente de gestão e da
+    assistente da Central, com a OpenAI como reserva, e na transferência internacional; desde a v34. Sem versão nova,
+    sem aviso extra: nenhum e-mail novo às clínicas. Os Termos v14, o aviso de 30 dias (workflow 25) e o aceite pelo
+    WhatsApp seguem como estão.
+- **O risco (escrito a pedido do Jean):** a clínica que ainda não aceitou os Termos v14, nem chegou ao fim dos 30 dias
+  do aviso, passa a ter as conversas dos pacientes dela tratadas pela Anthropic (nos Estados Unidos) **antes** de a
+  versão dos Termos que cita a Anthropic valer para ela. Para essas clínicas, a RXSync é operadora (a clínica é a
+  controladora), e a LGPD (art. 39) pede que a operadora trate os dados segundo as instruções da controladora; os
+  Termos que ela aceitou (até a v13) listam os suboperadores no Anexo II sem a Anthropic, e o item 9 do Anexo II
+  promete comunicar a inclusão de um suboperador com 30 dias. Na prática: é um descumprimento contratual desse prazo,
+  que a clínica pode alegar (pedir rescisão, reclamar ou cobrar perdas, se mostrar dano), e um ponto fraco se a ANPD
+  perguntar pela transferência internacional (art. 33) feita antes de a controladora ser avisada. **O que mitiga:** a
+  Política pública já cita a Anthropic desde a v34 (os pacientes e as clínicas podem ler); o aviso de 30 dias da v14 já
+  sai às clínicas (o e-mail do 25) e o aceite pode ser antecipado (a faixa "Termos atualizados" e o WhatsApp, DEC-322);
+  a Anthropic faz a mesma função que a OpenAI já fazia (as respostas da IA, no exterior, já previstas no Anexo II), sem
+  dado novo e sem uso para treino pelos termos comerciais da API; as execuções do 08 não guardam a conversa e a
+  `ia_uso` só guarda números; a decisão volta atrás num toque (desligar a `ia_claude_todas`) ou pelo revert do
+  `sql/178`. O risco termina, clínica a clínica, no aceite da v14 ou no fim dos 30 dias do aviso dela.
+- **O código (saiu):** o `sql/178` (a `rx_ia_escolher`, cópia da do `sql/168`, sem a `rx_ia_claude_termos_ok` no 10 e
+  no 13; a descrição da chave `ia_claude_todas`); o teste `08_ia_claude_todas_sql178_teste.sql` (a clínica sem o aceite
+  da v14 no Claude com a chave ligada, na OpenAI sem ela, e a reserva OpenAI); os testes do `sql/168` e do `sql/169`
+  acertados para a regra nova.
+- **Por quê:** o Jean quer todas as clínicas no Claude já, com a OpenAI só de reserva; esperar os 30 dias deixaria a
+  maior parte das clínicas na OpenAI até janeiro.
+- **Descartado:** esperar o aceite ou os 30 dias (a DEC-321, que o Jean trocou ciente do risco); uma versão nova da
+  Política com aviso (a Política em vigor já cita a Anthropic, e o Jean pediu sem aviso extra); apagar a
+  `rx_ia_claude_termos_ok` (fica para voltar atrás rápido, se precisar).
+- **Situação:** vigente. Muda a DEC-321 só na espera pelos Termos v14 por clínica.
+- **Código antigo:** —
+- **Origem:** decisão do Jean de 10/12/2026, 15h45, trazida pelo orquestrador.
+- **Mapa:** [sistema](mapa/sistema.md), [banco](mapa/banco.md), [funcionalidades](mapa/funcionalidades.md)
