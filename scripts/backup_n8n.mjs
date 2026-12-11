@@ -9,6 +9,24 @@ const lista = await listarWorkflows();
 // Lista vazia não é "o n8n não tem workflows": é a API respondendo outra coisa (chave de outro usuário, endereço errado).
 // Sem esta parada, a cópia apagaria todos os arquivos da pasta n8n/ e gravaria isso na main.
 if (!lista.length) { console.log('::error title=Cópia::O n8n devolveu a lista de workflows vazia. A cópia parou sem apagar nada: confira os secrets N8N_URL e N8N_API_KEY.'); process.exit(1); }
+// Chamada de sub-workflow pelo nome ("nome:NN - Área - Nome"): o n8n devolve o código real do chamado, que muda quando
+// o chamado é recriado (o 08, em 10/12/2026). A cópia volta ao "nome:" quando o arquivo anterior já chamava pelo nome,
+// e sempre na chamada ao 08 (o verificar.mjs exige, DEC-321). Assim, a cópia não troca o nome pelo código.
+const SEMPRE_PELO_NOME = new Set(['08 - Sistema - Perguntar à IA']);
+function manterPeloNome(nodes, arqAnterior) {
+  let antes = [];
+  try { antes = JSON.parse(fs.readFileSync(arqAnterior, 'utf8')).nodes || []; } catch { /* arquivo novo */ }
+  const peloNome = new Map(antes.map(n => [n.name, n.parameters?.workflowId?.value]).filter(([, v]) => typeof v === 'string' && v.startsWith('nome:')));
+  for (const n of nodes) {
+    const a = n.parameters?.workflowId;
+    if (!a?.__rl || !a.cachedResultName) continue;
+    const nome = 'nome:' + a.cachedResultName;
+    if (peloNome.get(n.name) !== nome && !SEMPRE_PELO_NOME.has(a.cachedResultName)) continue;
+    const { cachedResultName, cachedResultUrl, ...resto } = a;
+    n.parameters.workflowId = { ...resto, mode: 'id', value: nome };
+  }
+  return nodes;
+}
 const usados = new Map();
 for (const w of lista) {
   let arq = nomeArquivo(w.name);
@@ -16,7 +34,7 @@ for (const w of lista) {
   usados.set(arq, w.id);
   const completo = await api('GET', '/workflows/' + w.id);
   if (!Array.isArray(completo.nodes)) { console.log(`::error title=Cópia::O workflow "${w.name}" veio sem os nós. A cópia parou e não guardou nada no repositório.`); process.exit(1); }
-  const salvar = { id: completo.id, name: completo.name, active: !!completo.active, nodes: completo.nodes, connections: completo.connections, settings: completo.settings || {} };
+  const salvar = { id: completo.id, name: completo.name, active: !!completo.active, nodes: manterPeloNome(completo.nodes, path.join(PASTA, arq)), connections: completo.connections, settings: completo.settings || {} };
   fs.writeFileSync(path.join(PASTA, arq), JSON.stringify(salvar, null, 2) + '\n');
 }
 // Workflow apagado no n8n: tira o arquivo daqui também (fica no histórico do Git).
