@@ -6,7 +6,8 @@
 WhatsApp da clínica e o "Reconectar" na primeira tela (Hoje), e o "Testar a assistente" que nunca tira a assistente do
 WhatsApp. Este documento é para o Jean (que aprova pelas fotos) e para a sessão que vai escrever o código.
 
-**Estado:** o fluxo, o encaixe e a prancheta saíram; o código espera o ok do Jean na prancheta e as respostas da seção 7.
+**Estado:** o fluxo, o encaixe e a prancheta saíram, e o Jean aprovou a prancheta e as 5 respostas da seção 7 como
+estavam sugeridas (11/12/2026, 19h05; DEC-352). Está pronto para o código, que entra depois do conserto urgente do 23.
 O conserto urgente do mesmo dia (a vigia olhando também a clínica com o teste aberto, DEC-351) é anterior e não depende
 deste desenho.
 
@@ -50,7 +51,7 @@ mesma configuração, enquanto os pacientes seguem atendidos. Não existe estado
 **O único motivo para o contrário** seria testar uma mudança **antes** de ela valer para os pacientes (o "release" do
 Intercom). No painel não há rascunho: cada campo salva ao sair (P13, regra 6), então o que se testa já é o que os
 pacientes recebem. Tirar a assistente do WhatsApp nunca protegeu ninguém disso; só calou os pacientes. Um rascunho de
-verdade seria outra função, com outro fluxo (fica como questão, seção 7).
+verdade seria outra função, com outro fluxo (resposta 5, seção 7: não agora).
 
 **O que o mercado faz e entra aqui:** as conversas do teste ficam fora dos números (Intercom e Zendesk).
 
@@ -85,9 +86,7 @@ Passo a passo:
    respondendo", o número mascarado e a hora da última checagem). Um toque leva a Conta › WhatsApp da clínica (o número
    e "Trocar o número", que é raro).
 
-**A equipe:** vê o mesmo bloco. Pela sugestão da questão 1, ela também reconecta o **mesmo** número; trocar o número
-continua só do dono. Se o Jean disser que não, o botão some para a equipe e o texto diz "Peça ao dono da conta para
-reconectar".
+**A equipe:** vê o mesmo bloco e também reconecta o **mesmo** número (resposta 1); trocar o número continua só do dono.
 
 **Nunca conectou:** o bloco é "Falta conectar o WhatsApp", com "Conectar o WhatsApp" (principal) e "Testar a
 assistente" (secundário), como o cartão de hoje (#225, item 22), agora no mesmo lugar dos outros estados.
@@ -101,7 +100,8 @@ assistente" (secundário), como o cartão de hoje (#225, item 22), agora no mesm
    não entram em Resultados." "Abrir o teste" abre o `teste.html`.
 4. **Nada sai do ar**, então não há confirmação (nível 0, antes nível 2) e **não há "Voltar"**: fechar a aba do teste é
    o fim do teste. O link do teste continua valendo para a próxima vez.
-5. Com o WhatsApp caído, o teste continua funcionando (questão 3), e o Assistente mostra a faixa com "Reconectar".
+5. Com o WhatsApp caído, o teste continua funcionando (resposta 3), e o Assistente mostra a faixa com "Reconectar".
+6. A consulta marcada no teste nunca tira a vaga de um paciente (resposta 4).
 
 ```mermaid
 flowchart TD
@@ -159,14 +159,14 @@ Ficam como estão: "Conectado, a assistente está respondendo", "Desconectado, a
 | Ação | Onde | Toques no celular | Confirmação | Quem |
 | --- | --- | --- | --- | --- |
 | Ver se o WhatsApp está conectado | Hoje (e o estado no alto) | 0 | — | dono e equipe |
-| Reconectar | Hoje, ou a faixa de qualquer tela | 1 | 0 (só mostra o código) | dono; equipe pela questão 1 |
+| Reconectar | Hoje, ou a faixa de qualquer tela | 1 | 0 (só mostra o código) | dono e equipe (só o mesmo número; resposta 1) |
 | A assistente volta | — | 0 (sozinha) | — | — |
 | Testar a assistente | Assistente; Hoje sem WhatsApp | 2 (Testar › Abrir o teste) | 0 (nada sai do ar) | dono e equipe |
 | Voltar a atender no WhatsApp | — | sai | — | — |
 
 ## 5. O que muda no servidor (só descrito, para o PR de código)
 
-Nada disto está feito; é a lista para o PR de código, depois do ok do Jean.
+Nada disto está feito; é a lista para o PR de código, que entra depois do conserto urgente do 23 (DEC-351).
 
 1. **O workflow 23, `testar`:** cria ou reaproveita a caixa de teste do Chatwoot como hoje, mas grava **só** o
    `inbox_id_teste` e o `website_token`. **Nunca** grava o `inbox_id` (que fica sempre a caixa do WhatsApp) e **nunca**
@@ -174,18 +174,19 @@ Nada disto está feito; é a lista para o PR de código, depois do ok do Jean.
    e a parada pela desconexão (DEC-331, DEC-334). A confirmação de nível 2 e o aviso "saiu do WhatsApp" saem da resposta.
 2. **O workflow 10, "Ler cadastro":** acha a clínica pela caixa do WhatsApp **ou** pela do teste
    (`inbox_id = $1 OR inbox_id_teste = $1`). A conversa do teste já é reconhecida (`EH_TESTE`); ela não entra nos números
-   de Resultados e não manda nada pelo WhatsApp. Com o `ativo` NAO, o teste segue a questão 3.
+   de Resultados e não manda nada pelo WhatsApp. Com o `ativo` NAO, o teste segue a resposta 3. A consulta do teste segue
+   a resposta 4: o PR de código confere primeiro o que o teste faz hoje na agenda.
 3. **A troca de caixa acaba:** saem o `whatsapp` do 23 ("Voltar inbox ao WhatsApp", "Pode voltar ao WhatsApp?",
    "Responder (voltou)" e "Responder (não voltou)") e o `conta.atendendo_teste` do 24. Para o painel em cache, o `whatsapp`
    responde `ok` por um tempo ("O teste não tira mais a assistente do WhatsApp."), depois sai.
 4. **As clínicas que estão com o teste aberto hoje** (o `inbox_id` igual ao `inbox_id_teste`): um SQL novo devolve o
-   `inbox_id` para o `inbox_id_whatsapp`, uma vez, no Merge (questão 2). Não apaga nada. A lista sai de uma consulta só
+   `inbox_id` para o `inbox_id_whatsapp`, uma vez, no Merge (resposta 2). Não apaga nada. A lista sai de uma consulta só
    de leitura na descrição do PR, sem nomes.
 5. **A vigia (23):** com a DEC-351 ela já olha toda clínica no ar; sem a troca de caixa, não sobra caso "com o teste
    aberto". Nada mais muda nela.
 6. **O 24 (`abrir`):** manda o estado do WhatsApp num campo só (`conectado`, `desconectado`, `precisa_ler`,
    `nunca_conectou`), com a hora da última checagem; o "reconectando" é só da tela (entre o "Reconectar" e o `status`).
-   A permissão do `qr` para a equipe, só o mesmo número, se o Jean disser sim na questão 1 (`rx_painel_acao_nivel`).
+   A permissão do `qr` para a equipe, só o mesmo número (resposta 1; `rx_painel_acao_nivel`); trocar o número segue só do dono.
 7. **Os textos que citam o caminho antigo:** o e-mail "WhatsApp desconectado" do 23, o texto do "Voltar" da DEC-351 e a
    lista dos caminhos (`caminhos_validos.json`, gravada no `rxsync` e copiada para cá) passam a "Hoje, botão
    Reconectar". A assistente de gestão e o assistente da Central leem a lista nova (`node scripts/ia_listas.mjs --gravar`).
@@ -202,21 +203,20 @@ prancheta usa o `tokens.css` e o estilo do painel). 13. Fotos a 390, 820 e 1024 
 muda. 18. Nenhum cartão dentro de cartão. 21. Sem "garante" nem promessa: "em até 5 minutos" é o intervalo da vigia.
 22. O estado com cor, ponto e palavra.
 
-## 7. Questões abertas para o Jean
+## 7. As respostas do Jean (11/12/2026, 19h05; DEC-352)
 
-Cada uma com a sugestão; nada aqui está decidido.
+O Jean aprovou a prancheta e as 5 questões como estavam sugeridas.
 
-1. **A equipe também reconecta?** Hoje só o dono. *Sugestão:* sim, só o **mesmo** número (é a equipe que costuma estar
-   com o celular da clínica, e o código só conecta quem tem o WhatsApp daquele número na mão); trocar o número continua
-   só do dono. A prancheta (H3) mostra a sugestão.
-2. **As clínicas que estão com o teste aberto hoje voltam ao WhatsApp sozinhas, no Merge do código?** *Sugestão:* sim,
-   pelo SQL do item 4 da seção 5 ("conectou, volta sozinho"), com a lista conferida na descrição do PR.
-3. **O teste responde quando a assistente está parada?** *Sugestão:* com a parada pela desconexão, sim (dá para conferir
-   enquanto reconecta, e a mensagem não vai ao WhatsApp); com a pausa de propósito, a suspensão ou o fim do contrato, o
-   teste diz que ela está pausada, como hoje.
-4. **A consulta marcada no teste ocupa um horário de verdade?** Com o teste em paralelo, um horário marcado no teste
-   pode tirar a vaga de um paciente. *Sugestão:* conferir no PR de código o que o teste faz hoje; se ele grava a
-   consulta, ela entra marcada como teste e é desfeita sozinha no fim da conversa do teste (ou o teste mostra os
-   horários livres e não grava).
-5. **Um rascunho, para testar antes de valer para os pacientes (o "release" do Intercom)?** *Sugestão:* não agora; o
-   painel salva ao sair de cada campo, e um rascunho seria outra função, com fluxo próprio, se as clínicas pedirem.
+1. **A equipe também reconecta:** sim, só o **mesmo** número (é a equipe que costuma estar com o celular da clínica, e o
+   código só conecta quem tem o WhatsApp daquele número na mão); trocar o número continua só do dono. A prancheta (H3)
+   já mostra assim.
+2. **As clínicas com o teste aberto voltam ao WhatsApp sozinhas, no Merge do código:** sim, pelo SQL do item 4 da
+   seção 5 ("conectou, volta sozinho"), com a lista conferida na descrição do PR, sem nomes.
+3. **O teste com a assistente parada:** com a parada pela desconexão, o teste responde (dá para conferir enquanto
+   reconecta, e nada vai ao WhatsApp); com a pausa de propósito, a suspensão ou o fim do contrato, o teste diz que ela
+   está pausada, como hoje.
+4. **A consulta marcada no teste não tira a vaga de um paciente:** o PR de código confere primeiro o que o teste faz hoje;
+   se ele grava a consulta, ela entra marcada como teste e é desfeita sozinha no fim da conversa do teste (ou o teste
+   mostra os horários livres e não grava).
+5. **Sem rascunho agora:** o painel salva ao sair de cada campo; um rascunho para testar antes de valer seria outra
+   função, com fluxo próprio, se as clínicas pedirem.

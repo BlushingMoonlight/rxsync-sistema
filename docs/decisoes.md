@@ -369,7 +369,7 @@ correspondente.
 | [DEC-336](#dec-336) | As mensagens que chegam com o WhatsApp desconectado não são respondidas na reconexão (fica a DEC-272) | vigente | — |
 | [DEC-337](#dec-337) | A `RX-TESTE` é a clínica de teste da cobrança (`sql/180`) e do roteiro de testes; o workflow 02 aceita a `RX-TESTE` | vigente | — |
 | [DEC-343](#dec-343) | APAGA DADO: a clínica de teste antiga, `RX-TESTE-INTERNA`, sai do banco de produção pelo "Excluir" da Central (`sql/186`), com o ok do Jean e o snapshot do dia | vigente | — |
-| [DEC-352](#dec-352) | O WhatsApp da clínica (o estado e o "Reconectar") em Hoje, a 1 toque; o "Testar a assistente" roda em paralelo e nunca tira a assistente do WhatsApp; sai o "Voltar a atender no WhatsApp" (o fluxo, o encaixe e a prancheta; o código depois do ok do Jean) | vigente | — |
+| [DEC-352](#dec-352) | O WhatsApp da clínica (o estado e o "Reconectar") em Hoje, a 1 toque; o "Testar a assistente" roda em paralelo e nunca tira a assistente do WhatsApp; sai o "Voltar a atender no WhatsApp" (o fluxo, o encaixe e a prancheta, aprovados com as 5 respostas; o código depois do conserto do 23) | vigente | — |
 | [DEC-351](#dec-351) | A vigia da conexão (workflow 23) olha também a clínica no ar com o teste aberto, que antes ficava de fora e não tinha a queda do WhatsApp detectada; conectou ou reconectou o WhatsApp, o teste aberto fecha sozinho (`sql/193`); o "Voltar a atender no WhatsApp" com o WhatsApp fora do ar diz o caminho (o dono reconecta, a equipe pede ao dono) e o painel liga a faixa "Desconectado" | vigente | — |
 | [DEC-350](#dec-350) | A página inicial com imagens e o painel como software: o print do passo 2 em "Como funciona", o tour de 4 telas em `#gestao` (abre em Hoje, com "Precisa de você" no alto; sem JavaScript, as 4 empilhadas), uma foto de banco gratuita, sem pessoa e com "Imagem ilustrativa", nas Perguntas (de 1024 px em diante) e na chamada final; títulos, textos e dados estruturados iguais | vigente | — |
 | [DEC-348](#dec-348) | O aviso à Maria de quem criou a conta e parou no meio do cadastro está ligado (`sql/191`): o `onboarding.parado` entra na `maria_eventos` (o teste parado no 3º dia e o pago parado, no máximo 3 vezes por clínica) e a chave `retomada_maria_conectar` passa a `SIM` (parou em "Conectar o WhatsApp"); o e-mail da retomada segue desligado | vigente | — |
@@ -10760,13 +10760,19 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
   - **separado e certo:** o fluxo, o encaixe e a prancheta em
     [`docs/front/whatsapp-hoje.md`](front/whatsapp-hoje.md) e no `_pranchetas/whatsapp-hoje.html` do `rxsync`; o código
     (o 23, o 10, o 24, um SQL que devolve a caixa do WhatsApp a quem está com o teste aberto e o painel) só depois do ok
-    do Jean na prancheta e nas questões da seção 7 de lá.
+    do Jean, que veio em 11/12/2026, 19h05; o código entra depois do conserto urgente do 23 (DEC-351).
+  - **as respostas do Jean (11/12/2026, 19h05), como estavam sugeridas, e a prancheta aprovada:** (1) a equipe também
+    reconecta, só o mesmo número; trocar o número segue só do dono; (2) as clínicas com o teste aberto voltam ao WhatsApp
+    sozinhas no Merge do código, por um SQL que devolve a caixa do WhatsApp, sem apagar nada; (3) com a parada pela
+    desconexão o teste responde, e com a pausa de propósito, a suspensão ou o fim do contrato ele diz que ela está
+    pausada; (4) a consulta do teste nunca tira a vaga de um paciente (o PR de código confere o que o teste faz hoje; se
+    grava, ela entra marcada como teste e é desfeita sozinha, ou o teste não grava); (5) sem rascunho agora.
 - **Por quê:** o teste que tira a assistente do ar cala os pacientes sem proteger nada (o painel salva cada campo na hora,
   então o que se testa já vale); e o reconectar escondido custa paciente sem resposta.
 - **Descartado:** manter o teste que tira do WhatsApp com um prazo para voltar sozinho (o estado "só no teste" continuaria
   existindo); deixar o reconectar só na Conta.
-- **Situação:** vigente (o desenho; o código é o próximo PR).
+- **Situação:** vigente (o desenho aprovado; o código é o próximo PR).
 - **Código antigo:** —
-- **Origem:** decisão do Jean de 11/12/2026, trazida pelo orquestrador.
+- **Origem:** decisão do Jean de 11/12/2026, e as respostas e a aprovação da prancheta às 19h05, trazidas pelo orquestrador.
 - **Mapa:** `docs/mapa/painel-novo.md` (ponto de atenção e decisões) e `docs/mapa/clientes.md` (ponto de atenção); o
   resto no PR de código.
