@@ -369,6 +369,7 @@ correspondente.
 | [DEC-336](#dec-336) | As mensagens que chegam com o WhatsApp desconectado não são respondidas na reconexão (fica a DEC-272) | vigente | — |
 | [DEC-337](#dec-337) | A `RX-TESTE` é a clínica de teste da cobrança (`sql/180`) e do roteiro de testes; o workflow 02 aceita a `RX-TESTE` | vigente | — |
 | [DEC-343](#dec-343) | APAGA DADO: a clínica de teste antiga, `RX-TESTE-INTERNA`, sai do banco de produção pelo "Excluir" da Central (`sql/186`), com o ok do Jean e o snapshot do dia | vigente | — |
+| [DEC-352](#dec-352) | O WhatsApp da clínica (o estado e o "Reconectar") em Hoje, a 1 toque; o "Testar a assistente" roda em paralelo e nunca tira a assistente do WhatsApp; sai o "Voltar a atender no WhatsApp" (o fluxo, o encaixe e a prancheta; o código depois do ok do Jean) | vigente | — |
 | [DEC-351](#dec-351) | A vigia da conexão (workflow 23) olha também a clínica no ar com o teste aberto, que antes ficava de fora e não tinha a queda do WhatsApp detectada; conectou ou reconectou o WhatsApp, o teste aberto fecha sozinho (`sql/193`); o "Voltar a atender no WhatsApp" com o WhatsApp fora do ar diz o caminho (o dono reconecta, a equipe pede ao dono) e o painel liga a faixa "Desconectado" | vigente | — |
 | [DEC-350](#dec-350) | A página inicial com imagens e o painel como software: o print do passo 2 em "Como funciona", o tour de 4 telas em `#gestao` (abre em Hoje, com "Precisa de você" no alto; sem JavaScript, as 4 empilhadas), uma foto de banco gratuita, sem pessoa e com "Imagem ilustrativa", nas Perguntas (de 1024 px em diante) e na chamada final; títulos, textos e dados estruturados iguais | vigente | — |
 | [DEC-348](#dec-348) | O aviso à Maria de quem criou a conta e parou no meio do cadastro está ligado (`sql/191`): o `onboarding.parado` entra na `maria_eventos` (o teste parado no 3º dia e o pago parado, no máximo 3 vezes por clínica) e a chave `retomada_maria_conectar` passa a `SIM` (parou em "Conectar o WhatsApp"); o e-mail da retomada segue desligado | vigente | — |
@@ -10740,3 +10741,32 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
 - **Código antigo:** —
 - **Origem:** o caso de 11/12/2026, cerca de 18h30, trazido pelo orquestrador.
 - **Mapa:** [clientes](mapa/clientes.md) (23), `docs/mapa/funcionalidades.md` (3.56a), `docs/mapa/painel-novo.md` (93).
+
+### DEC-352
+**O WhatsApp da clínica em Hoje e o teste em paralelo: conectou, volta sozinho**
+- **Data:** 11/12/2026.
+- **Contexto:** uma clínica cliente ficou sem atendimento em 11/12/2026: o "Testar a assistente" troca a caixa da clínica
+  pela do teste e tira a assistente do WhatsApp até alguém tocar em "Voltar a atender no WhatsApp"; o teste ficou aberto,
+  o WhatsApp caiu, e a dona não achou o reconectar (em Conta › Assinatura e WhatsApp › WhatsApp da clínica; ela foi parar
+  em Plano e pagamento). O conserto urgente da vigia é a DEC-351.
+- **Decisão (do Jean, 11/12/2026, trazida pelo orquestrador):**
+  - **conectou, volta sozinho:** o botão "Voltar a atender no WhatsApp" sai, e o estado "Atendendo só no teste" também;
+  - **o teste roda em paralelo:** no link do teste, com a mesma configuração, enquanto os pacientes seguem atendidos no
+    WhatsApp; o teste nunca troca a caixa do WhatsApp nem mexe no `ativo` (a pesquisa de mercado confirma: Intercom Fin,
+    Zendesk, ManyChat, WATI e Blip testam à parte, sem tirar o robô do canal);
+  - **o WhatsApp da clínica fica na primeira tela:** o bloco "WhatsApp da clínica" em Hoje, sempre (uma linha quando
+    conectado; quando cai, sobe para o alto com "Reconectar", e o código abre no próprio bloco); fora de Hoje, a faixa com
+    "Reconectar" leva a ele. Do Hoje à assistente de volta: 1 toque (eram 5);
+  - **separado e certo:** o fluxo, o encaixe e a prancheta em
+    [`docs/front/whatsapp-hoje.md`](front/whatsapp-hoje.md) e no `_pranchetas/whatsapp-hoje.html` do `rxsync`; o código
+    (o 23, o 10, o 24, um SQL que devolve a caixa do WhatsApp a quem está com o teste aberto e o painel) só depois do ok
+    do Jean na prancheta e nas questões da seção 7 de lá.
+- **Por quê:** o teste que tira a assistente do ar cala os pacientes sem proteger nada (o painel salva cada campo na hora,
+  então o que se testa já vale); e o reconectar escondido custa paciente sem resposta.
+- **Descartado:** manter o teste que tira do WhatsApp com um prazo para voltar sozinho (o estado "só no teste" continuaria
+  existindo); deixar o reconectar só na Conta.
+- **Situação:** vigente (o desenho; o código é o próximo PR).
+- **Código antigo:** —
+- **Origem:** decisão do Jean de 11/12/2026, trazida pelo orquestrador.
+- **Mapa:** `docs/mapa/painel-novo.md` (ponto de atenção e decisões) e `docs/mapa/clientes.md` (ponto de atenção); o
+  resto no PR de código.

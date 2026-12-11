@@ -274,6 +274,9 @@ Cada ponto leva o rótulo dele: [anotação], [risco aceito, DEC-NNN] ou [pendê
    número conectado nesse caminho; o gatilho do `cadastro` só age quando alguém grava o número. Enquanto ninguém desconecta, o aparelho do número reservado
    continua ligado à instância da clínica parada (a Rúbia não responde, a clínica não está ativa); o aviso em Alertas é o
    que pede a desconexão.
+8. **[pendência, DEC-352]** **O "Testar a assistente" ainda troca a caixa do WhatsApp pela do teste** (o 23 `testar` grava
+   o `inbox_id` e o `ativo`). O desenho do teste em paralelo, que nunca tira a assistente do WhatsApp, saiu em
+   [`docs/front/whatsapp-hoje.md`](../front/whatsapp-hoje.md) (seção 5, o que muda no servidor); o código espera o ok do Jean.
 
 **Saiu da lista no `sql/100` (DEC-212):** o link antigo do painel (`?t=`), que abria sem senha: o 24, o 12, o 13, o 23 e o 32 só aceitam a sessão (e o código de uso único do 10, do 13 e do 26).
 
@@ -350,3 +353,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-314](../decisoes.md#dec-314) · O número do Jean e o da Maria nunca viram o WhatsApp de uma clínica: a recusa no conectar, o go-live parado com aviso e o gatilho no `cadastro` (`sql/161`)
 - [DEC-315](../decisoes.md#dec-315) · O go-live parado com o WhatsApp conectado avisa em Alertas; o painel só diz "no ar" depois do go-live e diz o que falta (`sql/162`)
 - [DEC-330](../decisoes.md#dec-330) · O resumo do teste grátis com frequência por clínica: diário (o padrão) ou semanal, mudada na Central; a CLI-914 no semanal (`sql/176`)
+- [DEC-352](../decisoes.md#dec-352) · O WhatsApp da clínica em Hoje e o teste em paralelo: o teste nunca tira a assistente do WhatsApp, e sai o "Voltar a atender no WhatsApp" (o desenho; o código depois do ok do Jean)
