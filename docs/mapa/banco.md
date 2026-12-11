@@ -314,6 +314,7 @@ exportar os dados.
 | `maria_saida` | Os avisos do site à Maria, com reenvio (DEC-260); o estado `saiu` desde o `sql/134` (a pessoa pediu à Maria para parar, DEC-278); desde o `sql/135`, também os avisos das clínicas clientes e a coluna `ocorrencia` (um aviso por ocorrência, DEC-279) | 122, 134, 135 | gatilhos do `cadastro`, do `mini_teste` e do `pedidos_demonstracao` (`rx_maria_evento`, refeita no `sql/123`: o lead novo sempre com a chave, DEC-261, no `sql/125`: o `chat.iniciado`, e no `sql/143`: a base legal do pedido do titular, DEC-291); 45 (`rx_chat_pedido_gravar`); 44 (`rx_maria_saida_resultado`) | 44 (`rx_maria_saida_lote`) | o 44: o corpo sai ao terminar; a linha, 30 dias depois |
 | `leads_marcas` | As marcas do Jean nos leads: o "Já respondi" (em conversa) e o "Encerrar o lead" (o motivo), com o "Desfazer" (DEC-264, DEC-267) | 124 | 04 (`rx_central_leads`) | 04 (`rx_leads`) | 03 (`rx_leads_marcas_limpar`: 12 meses, ou antes quando o lead sai) |
 | `maria_bloqueados` | De quem a RXSync não manda mais nada à Maria: o código e o código do telefone (HMAC-SHA256 com o segredo `maria_bloqueio_segredo` da `config_segredos`, pseudonimizado: não é o número), e o motivo (`pare` ou `esquecer`) (DEC-278) | 134 | 46 (`rx_maria_pessoa_saiu`) | o gatilho `maria_saida_bloqueado` da `maria_saida` (`rx_maria_bloqueado`); o 47 (`rx_retomada_lote`, pela `rx_maria_bloqueado`); o gatilho `retomada_maria_saiu_gatilho` (`rx_retomada_maria_saiu`) | para sempre (o "pare" é para sempre) |
+| `maria_lead_eventos` | O que a Maria fez com cada lead (o `lead.atualizado`): o `evento_id`, o SHA-256 do conteúdo, o código do lead, o estado e a hora; nada da conversa (DEC-341) | 182 | 48 (`rx_maria_lead_atualizado`) | 48 (o repetido e o limite de 120 por minuto), 04 (`rx_lead_maria_eventos`, a Central) | 90 dias (a própria `rx_maria_lead_atualizado`) |
 | `maria_saiu_recebidos` | Os avisos `pessoa.saiu` recebidos da Maria: o `evento_id`, o SHA-256 do conteúdo, o código e o motivo, para o repetido e o 409 (DEC-278) | 134 | 46 (`rx_maria_pessoa_saiu`) | 46 (o repetido e o limite de 60 por minuto) | 90 dias (a própria `rx_maria_pessoa_saiu`) |
 | `chat_pedidos` | O pedido do chat da Maria no site (desde o `sql/172`, a página leva `?ref=dominio` quando a pessoa veio de outro site, só o domínio, DEC-325): a dúvida, o nome, o WhatsApp só com dígitos, a base legal (`base_legal` e `base_legal_texto`: o pedido do titular desde o `sql/143`, DEC-291; nos pedidos de antes, a prova da caixa, que fica nas colunas `aceite_whatsapp*`), a página e a campanha e a rota (`maria` ou `equipe`) (DEC-266) | 125, 143 | 45 (`rx_chat_pedido_gravar`); 44 (`rx_maria_saida_resultado`: a entrega; `rx_chat_atrasados`: o aviso do atraso) | 04 (`rx_leads_fontes`, a fonte `chat`); 45 (`rx_chat_estado`, o limite) | 03 (`rx_limpeza_prazos`: a dúvida e o nome quando entregues ou em 30 dias; a linha em 6 meses) |
 | `central_whatsapp` | Estado do WhatsApp de cada clínica no ar; o `motivo` (`whatsapp`: o próprio WhatsApp desfez o aparelho, pela marca da vigia do 23, DEC-257) | 027, 120 | 05 | 04, 05 | 05 (sai quem deixou de ser vigiado) |
@@ -584,6 +585,17 @@ Cada ponto leva o rótulo dele: [anotação], [risco aceito, DEC-NNN] ou [pendê
   `rx_central_ia_acoes`, `rx_central_tela_clientes`, `rx_central_tela_cliente`, `rx_painel_aberto` e
   `rx_asaas_pedido_resultado`. A `rx_central_clinicas` vale a do `sql/103` (o limite do vencimento ao reativar o plano
   anual à vista, DEC-215).
+
+### O lead atualizado pela Maria (sql/182, DEC-341)
+
+- Nova: a tabela `maria_lead_eventos` e a chave `maria_lead_atualizado` da `central_config` (vazia = desligada; só por
+  SQL); as funções `rx_maria_lead_atualizado` (a entrada do 48: chave, campos, repetido, lead, limite e a marca da
+  Maria na `leads_marcas`) e `rx_lead_maria_eventos` (o que a Maria fez com um lead: os `lead.atualizado` e o
+  `pessoa.saiu`).
+- Refeitas: a `rx_lead_item` (a partir do 124, com o `maria`: o estado mais novo e a hora) e a `rx_central_leads` (a
+  partir do 124: os estados da Maria na linha do tempo, sem a marca da Maria como "Você marcou").
+- A `leads_marcas` ganha marcas com `por = 'maria'`: "Em conversa" (a Maria escreveu, a pessoa respondeu, pediu o link
+  ou criou o teste) e "encerrado, não quis" (sem interesse), com as regras das marcas do Jean.
 
 ### Sem botão e sem a aprovação do responsável técnico (sql/180, DEC-334, DEC-335 e DEC-337)
 

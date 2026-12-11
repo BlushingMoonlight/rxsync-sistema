@@ -367,6 +367,7 @@ correspondente.
 | [DEC-335](#dec-335) | A assistente começa sem a aprovação do responsável técnico: o go-live não espera a declaração, que fica opcional no "Sobre a clínica" (`sql/180`, workflow 23); os Termos pedem a v16, não publicada | vigente | — |
 | [DEC-336](#dec-336) | As mensagens que chegam com o WhatsApp desconectado não são respondidas na reconexão (fica a DEC-272) | vigente | — |
 | [DEC-337](#dec-337) | A `RX-TESTE` é a clínica de teste da cobrança (`sql/180`) e do roteiro de testes; o workflow 02 aceita a `RX-TESTE` | vigente | — |
+| [DEC-341](#dec-341) | A Central sabe o que a Maria fez com cada lead: o `lead.atualizado` (workflow 48, `sql/182`), com o lead a "Em conversa" ou "Não quis" e o estado da Maria no lead; nasce desligado | vigente | — |
 | [DEC-338](#dec-338) | O que ficou da DEC-334 e da DEC-335: o pausar e o retomar saem da lista fechada do workflow 29 ("Ação inválida."), e o e-mail do 21 não cita mais a aprovação do responsável técnico | vigente | — |
 | [DEC-099](#dec-099) | Link de pagamento para a consulta marcada pela equipe, só quando ela pede | vigente | — |
 
@@ -6961,7 +6962,8 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Por quê:** um lugar só para o que precisa de ação, com estado, e a análise separada.
 - **Descartado:** —
 - **Situação:** vigente; o código saiu com a DEC-267 (`sql/124`, o 04 e a seção Leads da Central). O `lead.atualizado`
-  da Maria (Q-LD-2) espera o PR no `marialuisa-sistema` e nasce desligado.
+  da Maria (Q-LD-2): o lado da RXSync saiu com a DEC-341 (o workflow 48, desligado); o envio espera o PR no
+  `marialuisa-sistema`.
 - **Código antigo:** —
 - **Origem:** J-91 da #167, respondida pelo Jean em 05/12/2026.
 - **Mapa:** [central](mapa/central.md)
@@ -10363,6 +10365,39 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
 - **Código antigo:** —
 - **Origem:** resposta do Jean de 10/12/2026, trazida pelo orquestrador.
 - **Mapa:** [banco](mapa/banco.md)
+### DEC-341
+**A Central sabe o que a Maria fez com cada lead: o `lead.atualizado` (workflow 48)**
+- **Data:** 11/12/2026.
+- **Contexto:** a decisão do Jean de 11/12/2026, trazida pelo orquestrador: a Central precisa saber o que a Maria fez
+  com cada lead. É a Q-LD-2 da [DEC-264](#dec-264) (a Maria devolve o `lead.atualizado`, com o estado), que esperava o
+  lado da Maria; a RXSync só recebia o `pessoa.saiu` (DEC-278).
+- **Decisão:**
+  - **a entrada:** o workflow 48 (`POST /webhook/maria/lead`), com a mesma chave da Maria do 46 (`x-ml-chave`, só o
+    SHA-256 no banco), recebe o `lead.atualizado` com um `dados.estado` entre `conversa_abriu`, `respondeu`,
+    `pediu_link`, `virou_teste` e `sem_interesse`. A regra fica na `rx_maria_lead_atualizado` (`sql/182`): os campos
+    exatos, o repetido pelo `evento_id` (200 igual, 409 diferente), o lead que a RXSync não conhece (404), o limite
+    (120 por minuto) e nada da conversa (só o estado, a hora e o código do lead, 90 dias);
+  - **o "saiu"** não é um `lead.atualizado`: continua sendo o `pessoa.saiu` do 46, que além de aparecer no lead para de
+    mandar à Maria; a Central lê os dois;
+  - **o estado do lead** (Q-LD-3 da DEC-264): a Maria escreveu, a pessoa respondeu, pediu o link ou criou a conta de
+    teste, o lead sai de "Sem resposta" e vai a "Em conversa"; "sem interesse" encerra como "Não quis". É uma marca da
+    Maria (`por = 'maria'`) com as regras das marcas do Jean (vale até a pessoa fazer algo novo pelo site); o que o Jean
+    encerrou e o cliente não mudam;
+  - **a Central:** no item da lista e no alto do lead, o que a Maria fez por último ("Pediu o link à Maria"); na linha
+    do tempo, cada estado com a hora, sem repetir a marca da Maria como "Você marcou";
+  - **nasce desligado:** a chave `maria_lead_atualizado` da `central_config` vazia (só por SQL num PR) responde 503; liga
+    depois de a Maria ter o envio pronto, pelo contrato do PR;
+  - **o lado da Maria** (o envio) é um PR no `marialuisa-sistema`, com o contrato escrito no PR desta decisão.
+- **O código (saiu):** o `sql/182`, o workflow 48, os cenários `48_*` e o teste `48_maria_lead_sql182_teste.sql`; no
+  `rxsync`, a seção Leads da Central (o estado da Maria no item, no lead e na linha do tempo).
+- **Por quê:** o Jean vê num lugar só o que a Maria já fez, e o lead que ela atende sai de "Sem resposta" sozinho.
+- **Descartado:** um evento por estado com tipos diferentes (um tipo só, como a DEC-264 decidiu); o "saiu" também
+  como `lead.atualizado` (duas portas para a mesma coisa); guardar o texto da conversa.
+- **Situação:** vigente; desligado até o `SIM` na `maria_lead_atualizado` (depois do PR da Maria). Responde à Q-LD-2 da
+  DEC-264.
+- **Código antigo:** —
+- **Origem:** decisão do Jean de 11/12/2026, trazida pelo orquestrador.
+- **Mapa:** [site](mapa/site.md), [banco](mapa/banco.md), [central](mapa/central.md)
 ### DEC-338
 **O que ficou da DEC-334 e da DEC-335: o 29 sem o pausar e o retomar; o e-mail do 21 sem a aprovação**
 - **Data:** 10/12/2026.

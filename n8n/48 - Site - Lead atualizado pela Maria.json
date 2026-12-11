@@ -1,0 +1,114 @@
+{
+  "name": "48 - Site - Lead atualizado pela Maria",
+  "active": true,
+  "nodes": [
+    {
+      "id": "ef670c1d-d79e-446f-8d6f-d1f0084930b6",
+      "name": "Leia-me",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -420,
+        -360
+      ],
+      "parameters": {
+        "width": 680,
+        "height": 300,
+        "content": "## 48 - Lead atualizado pela Maria (sql/182, DEC-341)\nA Maria (a agente que atende pela RXSync) avisa aqui o que fez com cada lead que a RXSync mandou a ela: `conversa_abriu`, `respondeu`, `pediu_link`, `virou_teste` ou `sem_interesse` (o `lead.atualizado`). A `rx_maria_lead_atualizado` confere a chave `x-ml-chave` (a mesma do 46; só o SHA-256 fica no banco), os campos exatos, o limite, o repetido e o lead, e grava só a situação e a hora (nada da conversa). A Central mostra no lead. O \"saiu\" continua pelo 46 (`pessoa.saiu`).\nRespostas: 202 (recebido), 200 (o mesmo evento de novo, ignorado), 400 (campo), 401 (chave), 403 (outro tipo), 404 (lead que a RXSync não conhece), 409 (o mesmo evento_id com outro conteúdo), 429 (mais de 120 por minuto) e 503 (desligado ou o banco fora: a Maria tenta de novo).\n**Nasce desligado:** sem `SIM` na chave `maria_lead_atualizado` da `central_config` (só por SQL num PR), tudo recebe 503. Não guarda execuções."
+      }
+    },
+    {
+      "id": "ed20b76d-f6f5-4075-8b9e-c2f5ac75644b",
+      "name": "Webhook (lead atualizado)",
+      "webhookId": "fe114ec7-26c2-4c00-b85a-bbfc34523823",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -400,
+        0
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "maria/lead",
+        "responseMode": "responseNode",
+        "options": {}
+      }
+    },
+    {
+      "id": "30453c06-6604-496d-8fc4-287f985b2c06",
+      "name": "Conferir e gravar o lead atualizado",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
+      "position": [
+        -160,
+        0
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- sql/182 (DEC-341): confere a chave, os campos, o limite, o repetido e o lead; grava a situação e a hora.\n-- Devolve o código HTTP e o corpo da resposta.\nSELECT rx_maria_lead_atualizado($1, $2::jsonb) AS r;",
+        "options": {
+          "queryReplacement": "={{ [ String(($json.headers || {})['x-ml-chave'] || ''), JSON.stringify($json.body === undefined ? null : $json.body) ] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
+    },
+    {
+      "id": "a37c09c4-e22b-4f9a-b708-4dec8cbe4bbd",
+      "name": "Responder à Maria",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        80,
+        0
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify(($json.r || {}).corpo || { erro: 'indisponivel' }) }}",
+        "options": {
+          "responseCode": "={{ ($json.r || {}).codigo || 503 }}"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Webhook (lead atualizado)": {
+      "main": [
+        [
+          {
+            "node": "Conferir e gravar o lead atualizado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Conferir e gravar o lead atualizado": {
+      "main": [
+        [
+          {
+            "node": "Responder à Maria",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "saveManualExecutions": false,
+    "saveDataErrorExecution": "none",
+    "saveDataSuccessExecution": "none",
+    "errorWorkflow": "lOXNywTs0XXrWmuu",
+    "timezone": "America/Sao_Paulo",
+    "executionOrder": "v1",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  }
+}
