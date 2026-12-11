@@ -18,6 +18,9 @@ if (acao === 'estado') {
     if (r.ok) estado = JSON.parse(r.j.resultado || '{}');
     else console.log(`::warning::O 00 não deu o estado da publicação (${r.j.erro || 'HTTP ' + r.status}); a publicação faz como antes.`);
   } catch (e) { console.log('::warning::Sem o estado da publicação: ' + e.message); }
+  // Sem o último commit (banco zerado, estado vazio): avisa, para a conferência da cópia não contar esta publicação como
+  // "leu o estado" (DEC-340).
+  if (!/^[0-9a-f]{40}$/.test(estado.ultimo_commit || '')) console.log('::warning::Sem o último commit no estado da publicação: a publicação compara com o push dela.');
   fs.writeFileSync(ARQ, JSON.stringify(estado));
   console.log('Último commit publicado: ' + (estado.ultimo_commit || '(nenhum guardado)') + '; SQL aplicados: ' + Object.keys(estado.aplicados || {}).length);
 } else if (acao === 'publicado') {

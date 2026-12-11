@@ -292,4 +292,5 @@ nunca o arquivo inteiro. "ver" aponta as decisões que completam ou substituem u
 - [DEC-336](decisoes.md#dec-336) As mensagens que chegam com o WhatsApp desconectado não são respondidas na reconexão (fica a DEC-272) · mapa: atendimento
 - [DEC-337](decisoes.md#dec-337) A `RX-TESTE` é a clínica de teste da cobrança (`sql/180`) e do roteiro de testes; o workflow 02 aceita a `RX-TESTE` · mapa: banco
 - [DEC-338](decisoes.md#dec-338) O que ficou da DEC-334 e da DEC-335: o pausar e o retomar saem da lista fechada do workflow 29 ("Ação inválida."), e o e-mail do 21 não cita mais a aprovação do responsável técnico · mapa: clientes, painel-novo
+- [DEC-340](decisoes.md#dec-340) A cópia diária do n8n não trava mais por uma publicação antiga que falhou, quando uma publicação verde mais nova, que leu o estado, já cobriu a falha
 - [DEC-341](decisoes.md#dec-341) A Central sabe o que a Maria fez com cada lead: o `lead.atualizado` (workflow 48, `sql/182`), com o lead a "Em conversa" ou "Não quis" e o estado da Maria no lead; nasce desligado · mapa: banco, central, site
