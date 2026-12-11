@@ -367,6 +367,7 @@ correspondente.
 | [DEC-335](#dec-335) | A assistente começa sem a aprovação do responsável técnico: o go-live não espera a declaração, que fica opcional no "Sobre a clínica" (`sql/180`, workflow 23); os Termos pedem a v16, não publicada | vigente | — |
 | [DEC-336](#dec-336) | As mensagens que chegam com o WhatsApp desconectado não são respondidas na reconexão (fica a DEC-272) | vigente | — |
 | [DEC-337](#dec-337) | A `RX-TESTE` é a clínica de teste da cobrança (`sql/180`) e do roteiro de testes; o workflow 02 aceita a `RX-TESTE` | vigente | — |
+| [DEC-338](#dec-338) | O que ficou da DEC-334 e da DEC-335: o pausar e o retomar saem da lista fechada do workflow 29 ("Ação inválida."), e o e-mail do 21 não cita mais a aprovação do responsável técnico | vigente | — |
 | [DEC-099](#dec-099) | Link de pagamento para a consulta marcada pela equipe, só quando ela pede | vigente | — |
 
 ## Códigos antigos
@@ -10362,3 +10363,23 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
 - **Código antigo:** —
 - **Origem:** resposta do Jean de 10/12/2026, trazida pelo orquestrador.
 - **Mapa:** [banco](mapa/banco.md)
+### DEC-338
+**O que ficou da DEC-334 e da DEC-335: o 29 sem o pausar e o retomar; o e-mail do 21 sem a aprovação**
+- **Data:** 10/12/2026.
+- **Contexto:** as pendências do #443, trazidas pelo orquestrador: o servidor já recusava o pausar e o retomar do painel
+  (`sql/180`), mas as duas ações continuavam na lista fechada do workflow 29; o e-mail "Entrar no painel" do 21 ainda
+  listava "a aprovação do responsável técnico" entre os itens do "Sobre a clínica", que ficou opcional.
+- **Decisão:**
+  - **o 29** tira `assistente_pausar` e `assistente_retomar` da lista fechada do "Porteiro": uma aba antiga do painel
+    que ainda mande uma delas recebe "Ação inválida.", sem chegar ao banco. O `assistente_estado` fica;
+  - **o e-mail do 21** diz os 2 passos como "Sobre a clínica" (o nome, o que vocês atendem, o endereço e os horários) e
+    "Conectar o WhatsApp", sem a aprovação;
+  - **a cópia do n8n:** a "Cópia diária" pedida antes desta mudança parou por uma publicação antiga que falhou (a do
+    #425, no `sql/168`; todas as publicações depois dela passaram). O 29 e o 21 foram conferidos no n8n pela data da
+    última mudança: a do 29 é a publicação do #401 e a do 21, a do #404, os mesmos Merges dos arquivos daqui.
+- **O código (saiu):** o 29 e o 21; os cenários `29_pausar_recusado_na_porta` e `29_retomar_recusado_na_porta` no lugar
+  dos 12 cenários do pausar e do retomar do painel, que não chegam mais ao banco.
+- **Situação:** vigente. Completa a DEC-334 e a DEC-335.
+- **Código antigo:** —
+- **Origem:** pedido do orquestrador de 10/12/2026.
+- **Mapa:** [clientes](mapa/clientes.md), [painel novo](mapa/painel-novo.md)
