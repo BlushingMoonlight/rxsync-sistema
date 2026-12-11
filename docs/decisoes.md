@@ -21,7 +21,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-345**; a DEC-342 é do #450 (indicação); a DEC-288 é do PR que tira o Chatwoot do site; as DEC-295 a DEC-310 são dos PRs da pilha aberta em 08/12/2026, e as DEC-311 a DEC-313, dos consertos do Reservio),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-346**; a DEC-342 é do #450 (indicação); a DEC-288 é do PR que tira o Chatwoot do site; as DEC-295 a DEC-310 são dos PRs da pilha aberta em 08/12/2026, e as DEC-311 a DEC-313, dos consertos do Reservio),
 correspondente.
 
 ## Índice
@@ -368,6 +368,7 @@ correspondente.
 | [DEC-336](#dec-336) | As mensagens que chegam com o WhatsApp desconectado não são respondidas na reconexão (fica a DEC-272) | vigente | — |
 | [DEC-337](#dec-337) | A `RX-TESTE` é a clínica de teste da cobrança (`sql/180`) e do roteiro de testes; o workflow 02 aceita a `RX-TESTE` | vigente | — |
 | [DEC-343](#dec-343) | APAGA DADO: a clínica de teste antiga, `RX-TESTE-INTERNA`, sai do banco de produção pelo "Excluir" da Central (`sql/186`), com o ok do Jean e o snapshot do dia | vigente | — |
+| [DEC-345](#dec-345) | O conhecimento da Maria para o suporte ganha as respostas dos guias já publicados do site (R-026 a R-041; `site: não`, fora do FAQ) | vigente | — |
 | [DEC-344](#dec-344) | O chat que vem do "Fale com o suporte" (o `?suporte=1` da `teste.html`) é suporte: a janela manda a origem `suporte`, o 45 deixa passar só esse valor, o `chat_pedidos` guarda a `origem` e o `chat.iniciado` sai com a `origem.canal` `suporte` (`sql/188`); a Maria atende com o manual de clientes e o que não souber vai ao Jean (marialuisa-sistema DEC-399) | vigente | — |
 | [DEC-341](#dec-341) | A Central sabe o que a Maria fez com cada lead: o `lead.atualizado` (workflow 48, `sql/182`), com o lead a "Em conversa" ou "Não quis" e o estado da Maria no lead; nasce desligado | vigente | — |
 | [DEC-338](#dec-338) | O que ficou da DEC-334 e da DEC-335: o pausar e o retomar saem da lista fechada do workflow 29 ("Ação inválida."), e o e-mail do 21 não cita mais a aprovação do responsável técnico | vigente | — |
@@ -10539,3 +10540,19 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
 - **Código antigo:** —
 - **Origem:** decisão do Jean de 11/12/2026, 14h37, trazida pelo orquestrador.
 - **Mapa:** `docs/mapa/site.md` (o 45 e o `chat.iniciado`), `docs/mapa/banco.md` (o `chat_pedidos`), `docs/front/chat-maria.md`.
+
+### DEC-345
+**O suporte da Maria responde pelos guias já publicados do site**
+- **Data:** 11/12/2026.
+- **Contexto:** a DEC-344 fez o chat do "Fale com o suporte" atender como suporte, só pelas respostas do
+  `maria/conhecimento.md`. Os guias publicados do site já explicam, com os caminhos do painel, o que as clínicas mais perguntam.
+- **Decisão (do Jean, 11/12/2026, 15h16):** a Maria, no suporte, passa a ter as respostas dos guias **já publicados** de
+  `guias/_fonte/` do `rxsync` (nunca os rascunhos com noindex): o que o guia ensina, os caminhos do painel conferidos na
+  `scripts/caminhos_validos.json` e o link do guia. Entraram os 16 guias, como R-026 a R-041, com `site: não` (resposta de
+  suporte não vai ao FAQ público) e duas ou três perguntas cada (33 no total) em `maria/perguntas.json`. Só o que o guia diz, nada inventado.
+- **Por quê:** o texto já foi escrito, revisado e conferido; a Maria não inventa resposta (DEC-344).
+- **Descartado:** mandar essas respostas ao FAQ público.
+- **Situação:** vigente.
+- **Código antigo:** —
+- **Origem:** decisão do Jean de 11/12/2026, 15h16, trazida pelo orquestrador.
+- **Mapa:** não muda (só `maria/`).

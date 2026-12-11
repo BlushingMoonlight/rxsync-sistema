@@ -124,6 +124,138 @@
     {
       "pergunta": "uso o calendário do iphone, consigo passar as consultas pra vocês?",
       "resposta": "R-025"
+    },
+    {
+      "pergunta": "como configuro os horários de atendimento da agenda?",
+      "resposta": "R-026"
+    },
+    {
+      "pergunta": "onde bloqueio um horário na agenda?",
+      "resposta": "R-026"
+    },
+    {
+      "pergunta": "a rxsync faz encaixe de consulta?",
+      "resposta": "R-026"
+    },
+    {
+      "pergunta": "como a assistente marca consulta pelo whatsapp?",
+      "resposta": "R-027"
+    },
+    {
+      "pergunta": "o paciente consegue remarcar ou desmarcar pela conversa?",
+      "resposta": "R-027"
+    },
+    {
+      "pergunta": "onde vejo a taxa de faltas da clínica?",
+      "resposta": "R-028"
+    },
+    {
+      "pergunta": "como calculo quanto perco com as faltas?",
+      "resposta": "R-028"
+    },
+    {
+      "pergunta": "o cfm deixa usar whatsapp com paciente?",
+      "resposta": "R-029"
+    },
+    {
+      "pergunta": "a assistente pode dar orientação médica?",
+      "resposta": "R-029"
+    },
+    {
+      "pergunta": "como sei quem confirmou a consulta?",
+      "resposta": "R-030"
+    },
+    {
+      "pergunta": "a rxsync desmarca quem não responde a confirmação?",
+      "resposta": "R-030"
+    },
+    {
+      "pergunta": "como levo meus dados embora se eu cancelar?",
+      "resposta": "R-031"
+    },
+    {
+      "pergunta": "cada pessoa da equipe tem login próprio?",
+      "resposta": "R-031"
+    },
+    {
+      "pergunta": "o cfm permite usar ia no atendimento da clínica?",
+      "resposta": "R-032"
+    },
+    {
+      "pergunta": "a assistente avisa o paciente que é uma ia?",
+      "resposta": "R-032"
+    },
+    {
+      "pergunta": "como mudo o horário dos lembretes?",
+      "resposta": "R-033"
+    },
+    {
+      "pergunta": "posso mudar o texto do lembrete?",
+      "resposta": "R-033"
+    },
+    {
+      "pergunta": "a rxsync está de acordo com a lgpd?",
+      "resposta": "R-034"
+    },
+    {
+      "pergunta": "quem é o controlador dos dados dos pacientes?",
+      "resposta": "R-034"
+    },
+    {
+      "pergunta": "onde fica a lista de espera?",
+      "resposta": "R-035"
+    },
+    {
+      "pergunta": "a lista de espera vem em qual plano?",
+      "resposta": "R-035"
+    },
+    {
+      "pergunta": "onde escrevo a mensagem de boas-vindas da assistente?",
+      "resposta": "R-036"
+    },
+    {
+      "pergunta": "onde coloco a resposta de fora do horário?",
+      "resposta": "R-036"
+    },
+    {
+      "pergunta": "a assistente entende áudio?",
+      "resposta": "R-037"
+    },
+    {
+      "pergunta": "ela lê foto ou pdf que o paciente manda?",
+      "resposta": "R-037"
+    },
+    {
+      "pergunta": "onde vejo as conversas que precisam da equipe?",
+      "resposta": "R-038"
+    },
+    {
+      "pergunta": "a assistente para de responder quando eu respondo?",
+      "resposta": "R-038"
+    },
+    {
+      "pergunta": "o que a rxsync faz para diminuir as faltas?",
+      "resposta": "R-039"
+    },
+    {
+      "pergunta": "a rxsync cobra multa de quem falta?",
+      "resposta": "R-039"
+    },
+    {
+      "pergunta": "a rxsync tem secretária de verdade ou é só ia?",
+      "resposta": "R-040"
+    },
+    {
+      "pergunta": "posso pausar a assistente?",
+      "resposta": "R-040"
+    },
+    {
+      "pergunta": "posso usar meu número pessoal na rxsync?",
+      "resposta": "R-041"
+    },
+    {
+      "pergunta": "os números da equipe são tratados como paciente?",
+      "resposta": "R-041"
     }
   ]
 }
