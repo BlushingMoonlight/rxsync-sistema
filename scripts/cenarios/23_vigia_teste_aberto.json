@@ -1,0 +1,32 @@
+{
+  "_sobre": "Workflow 23 (DEC-351, o caso de 11/12/2026): a clínica no ar está com o teste aberto (o inbox_id é a caixa do teste, não a do WhatsApp) e o WhatsApp dela continua fora do ar na 2ª checagem. Antes ela ficava fora da vigia e a queda não aparecia. Esperado: a vigia olha a clínica, confirma a queda (o aviso ao Jean e o e-mail à clínica), grava a marca \"clinica\" (a faixa Desconectado do painel) e a assistente para pela desconexão (pausa_conexao_em). (antes: psql -c \"INSERT INTO cadastro (cliente_id, nome_exibicao, email, plano, status, ativo, instancia_evolution, data_golive, inbox_id, inbox_id_whatsapp, inbox_id_teste, representante_nome) VALUES ('CLI-T351', 'Clínica Teste Aberto', 't351@clinica.test', 'Essencial', 'Ativo', 'SIM', 'cli-t351', '2026-10-01 10:00:00', '9352', '9351', '9352', 'Dra. Ana'); INSERT INTO estado_workflows (workflow, chave, valor) VALUES ('23_conexao', 'CLI-T351', jsonb_build_object('falhas', 1, 'avisado', false, 'desde', '11/12/2026, 18:00:00', 'inicio', '2026-12-11T21:00:00.000Z'))\")",
+  "inicio": "Ler cadastros (vigia)",
+  "itens": [
+    {}
+  ],
+  "simular": {
+    "Estado (vigia)": [
+      {
+        "instance": {
+          "state": "close"
+        }
+      }
+    ],
+    "Ler motivo (vigia)": [
+      {
+        "data": "[]"
+      }
+    ]
+  },
+  "seguir": true,
+  "mostrar_corpo_http": true,
+  "_espera": [
+    "Clínica Teste Aberto (CLI-T351)",
+    "estado: close",
+    "Avisar a clínica (WhatsApp caiu)",
+    "WhatsApp desconectado — Clínica Teste Aberto",
+    "t351@clinica.test",
+    "[{\"clinica\":\"true\",\"avisado\":\"true\",\"ativo\":\"NAO\",\"parou_pela_conexao\":true}]"
+  ],
+  "_depois_sql": "SELECT e.valor->>'clinica' AS clinica, e.valor->>'avisado' AS avisado, c.ativo, c.pausa_conexao_em <> '' AS parou_pela_conexao FROM estado_workflows e JOIN cadastro c ON c.cliente_id = e.chave WHERE e.workflow = '23_conexao' AND e.chave = 'CLI-T351'"
+}

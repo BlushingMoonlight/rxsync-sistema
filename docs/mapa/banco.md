@@ -487,6 +487,7 @@ exportar os dados.
 | `rx_central_niveis`, `rx_central_nivel`, `rx_central_conferir_nivel` | Níveis de confirmação da Central (DEC-066): a tabela de níveis, o nível de uma ação e a conferência (Confirmar ou nome da clínica) | 030 | `rx_central` |
 | `rx_central_cliente`, `rx_central_campos`, `rx_central_validar`, `rx_central_limite_campo`, `rx_central_pode_limitar`, `rx_central_mascara`, `rx_central_email`, `rx_central_linha_tempo`, `rx_central_ficha_completa`, `rx_central_ficha_sensivel`, `rx_central_desfaziveis` | Aba Clientes da Central (fase 4): edições, validação (as mesmas regras do 24), ficha completa e sensível, e-mail à clínica. A `rx_central_limite_campo` tem a versão valendo no `sql/106` (DEC-220: `numeros_sem_ia` com 3000) | 029, 106 | `rx_central` |
 | `rx_email_moldura`, `rx_email_visual` | A moldura dos e-mails do banco no visual da P12 (600 px, Arial, fundo branco, logo em PNG) e a troca das cores e do botão (vira tabela), sem mudar o texto (DEC-156, entrega 5). A `rx_central_email` e a `rx_painel_email` usam a moldura desde o `sql/064` | 064 | 04, 29 |
+| `rx_teste_aberto`, `rx_teste_fechar` | Conectou ou reconectou o WhatsApp, o teste aberto fecha (o `inbox_id` volta à caixa do WhatsApp), sem clique (DEC-351) | 193 | 23 ("Fechar o teste ao conectar") |
 | `rx_central_dia`, `rx_central_valor`, `rx_central_nome` e outras de apoio | Data em dois formatos (#86), valor em reais, nome da clínica, sorteio, resumo, bloqueio, sessão | 027 | funções da Central |
 
 

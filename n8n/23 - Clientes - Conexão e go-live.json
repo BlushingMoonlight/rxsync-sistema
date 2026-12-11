@@ -50,7 +50,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "-- DEC-094 (sql/040) e DEC-212 (sql/100): acha a clínica pela sessão do painel (via \"painel\": o \"Reconectar\" de dentro do\n-- painel mostra o código) ou pelo token do link de conexão (via \"conexao\", com o prazo). O token do painel não vale mais.\n-- _token_novo: a chave interna do painel para quem ainda não tem, sorteada no banco (rx_token_28, gen_random_bytes; #92).\n-- DEC-310 (sql/157): _numero = o número que vai atender, escolhido no painel e gravado como o WhatsApp da clínica (só o\n-- dono, pela sessão, antes do go-live; confere o número e um teste por WhatsApp); sem número, NULL. O c.* desta leitura\n-- ainda tem o número de antes: o \"Achar cliente\" usa o _numero.\n-- DEC-335 (sql/180): _aprovado = true sempre; a aprovação do responsável técnico deixou de ser condição do go-live (DEC-301).\n-- DEC-115 (sql/051): _recusa = o que só o dono faz pela sessão do painel (o código para conectar; rx_painel_pode).\nSELECT c.*, rx_token_28() AS _token_novo,\n       true AS _aprovado, a.via AS _via, a.prazo_ok AS _prazo_ok, a.vale_ate AS _vale_ate, (a.via = 'painel') AS _sessao,\n       rx_painel_pode(NULLIF($2::text, ''), 'conexao_' || $3::text, '{}'::jsonb) AS _recusa,\n       rx_conexao_numero(NULLIF($2::text, ''), $4::text) AS _numero\n  FROM rx_conexao_achar($1::text, $2::text) a JOIN cadastro c ON c.cliente_id = a.cliente_id ORDER BY c.row_number LIMIT 1;",
+        "query": "-- DEC-094 (sql/040) e DEC-212 (sql/100): acha a clínica pela sessão do painel (via \"painel\": o \"Reconectar\" de dentro do\n-- painel mostra o código) ou pelo token do link de conexão (via \"conexao\", com o prazo). O token do painel não vale mais.\n-- _token_novo: a chave interna do painel para quem ainda não tem, sorteada no banco (rx_token_28, gen_random_bytes; #92).\n-- DEC-310 (sql/157): _numero = o número que vai atender, escolhido no painel e gravado como o WhatsApp da clínica (só o\n-- dono, pela sessão, antes do go-live; confere o número e um teste por WhatsApp); sem número, NULL. O c.* desta leitura\n-- ainda tem o número de antes: o \"Achar cliente\" usa o _numero.\n-- DEC-335 (sql/180): _aprovado = true sempre; a aprovação do responsável técnico deixou de ser condição do go-live (DEC-301).\n-- DEC-351: _papel = dono ou equipe (rx_painel_papel, sql/100), para a resposta do \"Voltar a atender no WhatsApp\".\n-- DEC-115 (sql/051): _recusa = o que só o dono faz pela sessão do painel (o código para conectar; rx_painel_pode).\nSELECT c.*, rx_token_28() AS _token_novo,\n       true AS _aprovado, a.via AS _via, a.prazo_ok AS _prazo_ok, a.vale_ate AS _vale_ate, (a.via = 'painel') AS _sessao, rx_painel_papel(NULLIF($2::text, '')) AS _papel,\n       rx_painel_pode(NULLIF($2::text, ''), 'conexao_' || $3::text, '{}'::jsonb) AS _recusa,\n       rx_conexao_numero(NULLIF($2::text, ''), $4::text) AS _numero\n  FROM rx_conexao_achar($1::text, $2::text) a JOIN cadastro c ON c.cliente_id = a.cliente_id ORDER BY c.row_number LIMIT 1;",
         "options": {
           "queryReplacement": "={{ [ $json.token || '', $json.sessao || '', $json.acao || '', $json.numero || '' ] }}"
         }
@@ -419,7 +419,7 @@
       ],
       "parameters": {
         "respondWith": "json",
-        "responseBody": "={{ JSON.stringify((() => {\n  // DEC-315: conectado ainda não é no ar (no_ar só depois do go-live do ciclo).\n  if ($json.status === 'conectado') return { ok: true, status: 'conectado', no_ar: $json.no_ar === true };\n  // DEC-243: sem o código ainda (a Evolution responde só {\"count\": 0} enquanto gera, ou deu erro), \"gerando\": o painel\n  // continua esperando e, depois de uns 45 segundos, diz à clínica o que fazer e chama o qr_nao_veio.\n  const qr = $json.base64 || ($json.qrcode && $json.qrcode.base64) || '';\n  // DEC-251: o código de números (pairingCode) vem quando o painel pede, com o número da clínica no cadastro.\n  const numeros = $json.pairingCode || ($json.qrcode && $json.qrcode.pairingCode) || '';\n  const pediu = $('Porteiro').first().json.numeros === true;\n  const num = String($('Achar cliente').first().json.numero_conexao || '');\n  const extra = pediu ? (num ? { final_numero: num.slice(-4) } : { sem_numero: true }) : {};\n  if (pediu && numeros) return Object.assign({ ok: true, status: 'pendente', codigo_numeros: numeros }, qr ? { qr } : {}, extra);\n  return Object.assign(qr ? { ok: true, status: 'pendente', qr } : { ok: true, status: 'gerando' }, extra);\n})()) }}",
+        "responseBody": "={{ JSON.stringify((() => {\n  // DEC-315: conectado ainda não é no ar (no_ar só depois do go-live do ciclo).\n  // DEC-351: teste_fechado, o teste aberto fechou ao conectar (o painel tira a faixa do teste).\n  if ($json.status === 'conectado') return { ok: true, status: 'conectado', no_ar: $json.no_ar === true, teste_fechado: $json.teste_fechado === true };\n  // DEC-243: sem o código ainda (a Evolution responde só {\"count\": 0} enquanto gera, ou deu erro), \"gerando\": o painel\n  // continua esperando e, depois de uns 45 segundos, diz à clínica o que fazer e chama o qr_nao_veio.\n  const qr = $json.base64 || ($json.qrcode && $json.qrcode.base64) || '';\n  // DEC-251: o código de números (pairingCode) vem quando o painel pede, com o número da clínica no cadastro.\n  const numeros = $json.pairingCode || ($json.qrcode && $json.qrcode.pairingCode) || '';\n  const pediu = $('Porteiro').first().json.numeros === true;\n  const num = String($('Achar cliente').first().json.numero_conexao || '');\n  const extra = pediu ? (num ? { final_numero: num.slice(-4) } : { sem_numero: true }) : {};\n  if (pediu && numeros) return Object.assign({ ok: true, status: 'pendente', codigo_numeros: numeros }, qr ? { qr } : {}, extra);\n  return Object.assign(qr ? { ok: true, status: 'pendente', qr } : { ok: true, status: 'gerando' }, extra);\n})()) }}",
         "options": {}
       }
     },
@@ -433,7 +433,7 @@
         368
       ],
       "parameters": {
-        "jsCode": "const c = $('Achar cliente').first().json;\nreturn [{ json: {\n  ok: true,\n  status: 'conectado',\n  no_ar: c.no_ar === true,   // DEC-315: conectado ainda não é no ar (o go-live do ciclo, de 5 em 5 minutos)\n  cliente_id: c.cliente_id,\n  instancia: c.instancia\n}}];"
+        "jsCode": "const c = $('Achar cliente').first().json;\nreturn [{ json: {\n  ok: true,\n  status: 'conectado',\n  no_ar: c.no_ar === true,   // DEC-315: conectado ainda não é no ar (o go-live do ciclo, de 5 em 5 minutos)\n  cliente_id: c.cliente_id,\n  instancia: c.instancia,\n  // DEC-351: o teste aberto fechou ao conectar (o painel tira a faixa do teste)\n  teste_fechado: (() => { try { return $('Fechar o teste ao conectar').first().json.teste_fechado === true; } catch (e) { return false; } })()\n}}];"
       }
     },
     {
@@ -1425,7 +1425,7 @@
       ],
       "parameters": {
         "respondWith": "json",
-        "responseBody": "={{ (() => { const c = $('Achar cliente').first().json; /* #225, item 22: quem nunca conectou o WhatsApp não tem para onde voltar; o teste só termina */ if (!String(c.inbox_id_whatsapp || '').trim() && !String(c.data_golive || '').trim()) return JSON.stringify({ ok: true, sem_whatsapp: true, mensagem: 'Teste encerrado. A assistente começa a atender quando você conectar o WhatsApp.' }); return JSON.stringify({ ok: false, mensagem: 'Não consegui voltar ao WhatsApp: ele não está conectado ou não há um WhatsApp anterior. Use o botão Reconectar ou trocar o número, em Conta › WhatsApp da clínica, para conectar de novo.' }); })() }}",
+        "responseBody": "={{ (() => { const c = $('Achar cliente').first().json; /* #225, item 22: quem nunca conectou o WhatsApp não tem para onde voltar; o teste só termina */ if (!String(c.inbox_id_whatsapp || '').trim() && !String(c.data_golive || '').trim()) return JSON.stringify({ ok: true, sem_whatsapp: true, mensagem: 'Teste encerrado. A assistente começa a atender quando você conectar o WhatsApp.' }); /* DEC-351: o WhatsApp da clínica está desconectado (só o estado real, close ou connecting, como a vigia; erro ou sem resposta da Evolution, a mensagem de antes); o dono reconecta, a equipe pede ao dono (o painel liga a faixa Desconectado) */ const estado = String((($('Estado p/ voltar ao WhatsApp').first() || {}).json || {}).instance?.state || ''); if (['close', 'connecting'].includes(estado)) { const equipe = String(($('Ler cadastros (link)').first().json || {})._papel || '') === 'equipe'; return JSON.stringify({ ok: false, desconectado: true, mensagem: 'O WhatsApp da clínica está desconectado, por isso a assistente não voltou a atender nele. ' + (equipe ? 'Só o dono da conta reconecta: peça a ele para reconectar em Conta › WhatsApp da clínica, no botão “Reconectar ou trocar o número”.' : 'Reconecte em Conta › WhatsApp da clínica, no botão “Reconectar ou trocar o número”: ao conectar, ela volta a atender sozinha.') }); } return JSON.stringify({ ok: false, mensagem: 'Não consegui voltar ao WhatsApp: ele não está conectado ou não há um WhatsApp anterior. Use o botão Reconectar ou trocar o número, em Conta › WhatsApp da clínica, para conectar de novo.' }); })() }}",
         "options": {}
       }
     },
@@ -1527,7 +1527,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "-- sql/177 (DEC-331): vigia também quem parou porque o WhatsApp desconectou (pausa_conexao_em), para religar na reconexão.\n-- #84 (sql/046): o estado da última checagem vem do banco (estado_workflows), não da memória do workflow.\nSELECT c.*, (SELECT e.valor FROM estado_workflows e WHERE e.workflow = '23_conexao' AND e.chave = c.cliente_id) AS _conexao FROM cadastro c WHERE (upper(btrim(ativo)) = 'SIM' OR btrim(COALESCE(pausa_conexao_em, '')) <> '') AND COALESCE(btrim(data_golive), '') <> '' AND COALESCE(btrim(instancia_evolution), '') <> '' AND btrim(status) IN ('Ativo', 'Em teste') AND (COALESCE(btrim(inbox_id_whatsapp), '') = '' OR btrim(inbox_id) = btrim(inbox_id_whatsapp)) ORDER BY row_number;",
+        "query": "-- sql/177 (DEC-331): vigia também quem parou porque o WhatsApp desconectou (pausa_conexao_em), para religar na reconexão.\n-- DEC-351: vigia também a clínica com o teste aberto (inbox_id na caixa do teste): o WhatsApp dela pode cair igual.\n-- #84 (sql/046): o estado da última checagem vem do banco (estado_workflows), não da memória do workflow.\nSELECT c.*, (SELECT e.valor FROM estado_workflows e WHERE e.workflow = '23_conexao' AND e.chave = c.cliente_id) AS _conexao FROM cadastro c WHERE (upper(btrim(ativo)) = 'SIM' OR btrim(COALESCE(pausa_conexao_em, '')) <> '') AND COALESCE(btrim(data_golive), '') <> '' AND COALESCE(btrim(instancia_evolution), '') <> '' AND btrim(status) IN ('Ativo', 'Em teste') ORDER BY row_number;",
         "options": {}
       },
       "credentials": {
@@ -1547,7 +1547,7 @@
         2208
       ],
       "parameters": {
-        "jsCode": "// Quem vigiar: cliente no ar, com a assistente ligada e atendendo pelo WhatsApp\n// (não vigia quem está no ambiente de teste do site, onde a instância pode estar desligada de propósito).\nconst t = v => String(v == null ? '' : v).trim();\nreturn $input.all().map(i => i.json)\n  .filter(l => l && l.cliente_id && (t(l.ativo).toUpperCase() === 'SIM' || t(l.pausa_conexao_em) !== '') && t(l.data_golive) && t(l.instancia_evolution)\n    && ['Ativo', 'Em teste'].includes(t(l.status))\n    && (!t(l.inbox_id_whatsapp) || t(l.inbox_id) === t(l.inbox_id_whatsapp)))\n  .map(l => ({ json: { cliente_id: t(l.cliente_id), nome: t(l.nome_exibicao) || t(l.cliente_id), instancia: t(l.instancia_evolution),\n                       numero: t(l.numero_whatsapp), email: t(l.email), alerta: t(l.whatsapp_alerta), representante: t(l.representante_nome),\n                       _conexao: l._conexao || null } }));"
+        "jsCode": "// Quem vigiar: cliente no ar (go-live feito), com a assistente ligada ou parada pela desconexão.\n// DEC-351: também a clínica com o teste aberto (a caixa do teste no lugar da do WhatsApp): o WhatsApp dela continua\n// conectado e pode cair; antes ela ficava fora da vigia e a queda não aparecia (o caso de 11/12/2026).\nconst t = v => String(v == null ? '' : v).trim();\nreturn $input.all().map(i => i.json)\n  .filter(l => l && l.cliente_id && (t(l.ativo).toUpperCase() === 'SIM' || t(l.pausa_conexao_em) !== '') && t(l.data_golive) && t(l.instancia_evolution)\n    && ['Ativo', 'Em teste'].includes(t(l.status)))\n  .map(l => ({ json: { cliente_id: t(l.cliente_id), nome: t(l.nome_exibicao) || t(l.cliente_id), instancia: t(l.instancia_evolution),\n                       numero: t(l.numero_whatsapp), email: t(l.email), alerta: t(l.whatsapp_alerta), representante: t(l.representante_nome),\n                       _conexao: l._conexao || null } }));"
       }
     },
     {
@@ -1669,7 +1669,7 @@
         1872
       ],
       "parameters": {
-        "content": "## Vigiar conexão (F2)\nA cada 5 minutos confere o WhatsApp de cada cliente no ar e o motivo guardado pela Evolution (DEC-257). Com 10 minutos fora (3 checagens), manda o aviso interno; com o aparelho desfeito pelo próprio WhatsApp (401 ou 403 depois da última vez conectado, `precisa_ler`), avisa na hora o Jean e a clínica (\"precisa reconectar\") e não religa; quando voltar, avisa de novo. Só avisa na mudança, nunca repete.\n\nO estado de cada clínica fica no banco (tabela `estado_workflows`, #84): publicar o workflow de novo não apaga.\n\nDEC-252: o alerta da queda traz o motivo guardado pela Evolution (o código da última desconexão); conexão travada (connecting) na queda confirmada: a vigia religa uma vez (o \"Restart\"), nunca desconecta.",
+        "content": "## Vigiar conexão (F2)\nA cada 5 minutos confere o WhatsApp de cada cliente no ar (também com o teste aberto, DEC-351) e o motivo guardado pela Evolution (DEC-257). Com 10 minutos fora (3 checagens), manda o aviso interno; com o aparelho desfeito pelo próprio WhatsApp (401 ou 403 depois da última vez conectado, `precisa_ler`), avisa na hora o Jean e a clínica (\"precisa reconectar\") e não religa; quando voltar, avisa de novo. Só avisa na mudança, nunca repete.\n\nO estado de cada clínica fica no banco (tabela `estado_workflows`, #84): publicar o workflow de novo não apaga.\n\nDEC-252: o alerta da queda traz o motivo guardado pela Evolution (o código da última desconexão); conexão travada (connecting) na queda confirmada: a vigia religa uma vez (o \"Restart\"), nunca desconecta.",
         "height": 300,
         "width": 760,
         "color": 5
@@ -2431,6 +2431,31 @@
           "name": "Postgres RXSync"
         }
       }
+    },
+    {
+      "id": "b9ec92fe-017a-4947-b7ac-89cd80b94a6a",
+      "name": "Fechar o teste ao conectar",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        -2800,
+        368
+      ],
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      },
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- DEC-351 (sql/193): conectou ou reconectou o WhatsApp, o teste aberto fecha e a assistente volta a atender nele, sem\n-- clique (o inbox_id volta à caixa do WhatsApp). Sem teste aberto, ou antes do go-live, nada muda.\nSELECT rx_teste_fechar($1::text) AS teste_fechado;",
+        "options": {
+          "queryReplacement": "={{ [ String($('Achar cliente').first().json.cliente_id || '') ] }}"
+        }
+      }
     }
   ],
   "connections": {
@@ -2555,7 +2580,7 @@
       "main": [
         [
           {
-            "node": "Conectou",
+            "node": "Fechar o teste ao conectar",
             "type": "main",
             "index": 0
           }
@@ -3404,6 +3429,17 @@
         [
           {
             "node": "Ainda não, tenta depois",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fechar o teste ao conectar": {
+      "main": [
+        [
+          {
+            "node": "Conectou",
             "type": "main",
             "index": 0
           }

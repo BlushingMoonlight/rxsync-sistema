@@ -369,6 +369,7 @@ correspondente.
 | [DEC-336](#dec-336) | As mensagens que chegam com o WhatsApp desconectado não são respondidas na reconexão (fica a DEC-272) | vigente | — |
 | [DEC-337](#dec-337) | A `RX-TESTE` é a clínica de teste da cobrança (`sql/180`) e do roteiro de testes; o workflow 02 aceita a `RX-TESTE` | vigente | — |
 | [DEC-343](#dec-343) | APAGA DADO: a clínica de teste antiga, `RX-TESTE-INTERNA`, sai do banco de produção pelo "Excluir" da Central (`sql/186`), com o ok do Jean e o snapshot do dia | vigente | — |
+| [DEC-351](#dec-351) | A vigia da conexão (workflow 23) olha também a clínica no ar com o teste aberto, que antes ficava de fora e não tinha a queda do WhatsApp detectada; conectou ou reconectou o WhatsApp, o teste aberto fecha sozinho (`sql/193`); o "Voltar a atender no WhatsApp" com o WhatsApp fora do ar diz o caminho (o dono reconecta, a equipe pede ao dono) e o painel liga a faixa "Desconectado" | vigente | — |
 | [DEC-350](#dec-350) | A página inicial com imagens e o painel como software: o print do passo 2 em "Como funciona", o tour de 4 telas em `#gestao` (abre em Hoje, com "Precisa de você" no alto; sem JavaScript, as 4 empilhadas), uma foto de banco gratuita, sem pessoa e com "Imagem ilustrativa", nas Perguntas (de 1024 px em diante) e na chamada final; títulos, textos e dados estruturados iguais | vigente | — |
 | [DEC-348](#dec-348) | O aviso à Maria de quem criou a conta e parou no meio do cadastro está ligado (`sql/191`): o `onboarding.parado` entra na `maria_eventos` (o teste parado no 3º dia e o pago parado, no máximo 3 vezes por clínica) e a chave `retomada_maria_conectar` passa a `SIM` (parou em "Conectar o WhatsApp"); o e-mail da retomada segue desligado | vigente | — |
 | [DEC-346](#dec-346) | A falha avisa como a da Maria: uma vez por e-mail, de novo a cada 6 horas se continua (juntando as repetidas) e "Voltou a funcionar" quando se resolve sozinha (6 horas sem repetir); a Central mostra o estado em palavra ("Aberta", "Resolvida sozinha") e o "lido" das falhas é só "Já vi" (`sql/189`, o 01 e o 02); nada vai ao WhatsApp | vigente | — |
@@ -10697,3 +10698,45 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
 - **Código antigo:** —
 - **Origem:** decisão do Jean de 11/12/2026, trazida pelo orquestrador.
 - **Mapa:** `docs/mapa/site.md` (a seção do painel na página inicial), `docs/mapa/funcionalidades.md` (1.01, 1.06 e 1.09).
+### DEC-351
+**A vigia da conexão olha também a clínica com o teste aberto; conectou o WhatsApp, o teste fecha; o "Voltar a atender no WhatsApp" diz o que fazer com o WhatsApp desconectado**
+- **Data:** 11/12/2026.
+- **Contexto:** a clínica do caso de 11/12 (uma clínica cliente parada): o WhatsApp caiu, a assistente parou de responder
+  e nada avisou. A clínica estava com o teste aberto ("Testar a assistente", que troca a caixa do WhatsApp pela do teste
+  no `cadastro.inbox_id`). A vigia do 23 ("Ler cadastros (vigia)" e "Quem vigiar") deixava de fora de propósito quem
+  tinha o `inbox_id` diferente do `inbox_id_whatsapp` ("o ambiente de teste do site, onde a instância pode estar
+  desligada"), um resto de antes do go-live: depois do go-live, abrir o teste não desconecta o WhatsApp. Sem a vigia,
+  não havia estado em `estado_workflows` (`23_conexao`): nem a faixa "Desconectado" com o "Reconectar", nem o e-mail
+  "WhatsApp desconectado", nem o aviso ao Jean, nem a parada pela desconexão (DEC-331). E o "Voltar a atender no
+  WhatsApp" falhava (a conexão não estava aberta) com um texto que não dizia que o WhatsApp tinha caído.
+- **Decisão:**
+  - **a vigia olha toda clínica no ar** (go-live feito, Ativo ou Em teste, com a instância), com o teste aberto ou não:
+    a queda dela tem o mesmo aviso, a mesma faixa, o mesmo e-mail e a mesma parada pela desconexão (DEC-331); com o
+    teste aberto, a parada pela desconexão também cala o chat do teste até a reconexão (o WhatsApp é o que importa);
+  - **o "Voltar a atender no WhatsApp" com o WhatsApp fora do ar** (só com o estado real da Evolution, `close` ou
+    `connecting`, como a vigia; erro ou falta de resposta dá a mensagem de antes, sem a faixa) responde
+    `desconectado: true` e diz o caminho: o dono reconecta em Conta › WhatsApp da clínica › "Reconectar ou trocar o
+    número" (ao conectar, ela volta a atender sozinha); a equipe, que não vê o botão, pede ao dono da conta (o papel vem
+    da `rx_painel_papel`, `sql/100`);
+  - **conectou ou reconectou o WhatsApp, o teste aberto fecha sozinho** e a assistente volta a atender nele, sem clique
+    (`sql/193`, `rx_teste_fechar`; o nó "Fechar o teste ao conectar" do 23, no "Reconectar ou trocar o número" e no
+    "Conectar"; a resposta leva `teste_fechado`). Tocar em "Reconectar ou trocar o número" com o WhatsApp já no ar
+    também fecha o teste (o "Já conectado?" passa pelo mesmo nó). O teste aberto antes de conectar já fechava no go-live;
+  - **o painel** (`rxsync`) liga a faixa "Desconectado" ao receber a resposta do "Voltar" com o WhatsApp desconectado e
+    tira a faixa do teste quando a conexão fecha o teste.
+- **Fica para o redesenho (decisão do Jean, 11/12/2026, 18h51):** o prazo do teste e a mudança na faixa saíram deste
+  conserto; o teste vai deixar de tirar a assistente do WhatsApp, o "Voltar" some e o estado do WhatsApp com o
+  reconectar vai para a primeira tela, pelo fluxo, pela prancheta e pelo código, em outro trabalho.
+- **O código (saiu):** o workflow 23 ("Ler cadastros (vigia)", "Quem vigiar", "Ler cadastros (link)", "Responder (não
+  voltou)" e a nota); os cenários `23_vigia_teste_aberto`, `23_voltar_com_whatsapp_caiu` e
+  `23_voltar_com_whatsapp_caiu_equipe`; o `sql/193` (`rx_teste_aberto`, `rx_teste_fechar`), o nó "Fechar o teste ao
+  conectar", o "Conectou" e o "Responder" do 23, o cenário `23_conectado_fecha_o_teste` e o teste
+  `23_conectou_fecha_o_teste_sql193_teste.sql`; no `rxsync`, o `painel/fonte/10_assistente.js` e o
+  `painel/fonte/11_conta.js`.
+- **Por quê:** a queda do WhatsApp de uma clínica no ar nunca pode passar calada; o texto de erro diz o que fazer.
+- **Descartado:** não parar o chat do teste na queda do WhatsApp (a regra da DEC-331 vale igual; o redesenho do teste
+  resolve).
+- **Situação:** vigente.
+- **Código antigo:** —
+- **Origem:** o caso de 11/12/2026, cerca de 18h30, trazido pelo orquestrador.
+- **Mapa:** [clientes](mapa/clientes.md) (23), `docs/mapa/funcionalidades.md` (3.56a), `docs/mapa/painel-novo.md` (93).

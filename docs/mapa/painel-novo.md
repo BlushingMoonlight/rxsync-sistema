@@ -449,7 +449,7 @@ Nível = nível de confirmação (seção 7, regra 8). Workflow 24 quando não d
 | 90 | ~~Pausar a assistente~~ (saiu, DEC-334: a pausa é pedida à RXSync, que pausa pela Central) | — | — | — | — | — | — |
 | 91 | ~~Retomar~~ (saiu, DEC-334) | — | — | — | — | — | — |
 | 92 | Testar a assistente | estado no alto e Assistente | botão → janela, depois o link | 2 | `salvar` (pendentes) e 23 `testar` | dono | rara |
-| 93 | Voltar a atender no WhatsApp | Assistente e faixa "Atendendo só no teste" | botão | 1 | 23 `whatsapp` | dono | rara |
+| 93 | Voltar a atender no WhatsApp | Assistente e faixa "Atendendo só no teste" (com o WhatsApp desconectado, a resposta liga a faixa "Desconectado", DEC-351) | botão | 1 | 23 `whatsapp` | dono | rara |
 | 94 | Sua clínica (7), Jeito de conversar (6), Valores (4), Urgência (6), Limites (3), Informações extras (1) | Assistente, cada assunto | campos · página | salva ao sair | `salvar` | dono | mensal |
 | 94b | Perguntas frequentes (S2, `sql/076`): lista e folha (desde a DEC-187, no arquivo à parte `painel/faq.js`): mudar, remover e adicionar | Assistente › O que ela sabe › Perguntas frequentes | lista · "Salvar as perguntas" | salva a lista inteira, de uma vez | `faq_listar`, `faq_salvar` | dono e equipe | rara |
 | 95 | Lembretes | Assistente › Como ela fala › Mensagens automáticas | várias escolhas | salva na hora | `salvar` (`lembrete_horarios`, `func_lembretes`); a retomada da conversa parada saiu (DEC-272) | dono | rara |

@@ -1,0 +1,34 @@
+{
+  "_sobre": "Workflow 23 (DEC-351, sql/193): a clínica no ar está com o teste aberto e o dono conecta o WhatsApp pelo \"Reconectar ou trocar o número\" (o status, com a sessão do painel). Esperado: \"conectado\" com teste_fechado true, e o inbox_id volta à caixa do WhatsApp, sem clique. (antes: psql -c \"INSERT INTO cadastro (cliente_id, nome_exibicao, email, plano, status, ativo, instancia_evolution, token_autoedicao, data_golive, inbox_id, inbox_id_whatsapp, inbox_id_teste) VALUES ('CLI-T351C', 'Clínica Conecta no Teste', 't351c@clinica.test', 'Essencial', 'Ativo', 'SIM', 'cli-t351c', 'T351cabcdefghijkmnopqrstuvw', '2026-10-01 10:00:00', '9362', '9361', '9362')\")",
+  "inicio": "Webhook",
+  "itens": [
+    {
+      "body": {
+        "acao": "status"
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-real-ip": "10.0.0.1",
+        "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
+      }
+    }
+  ],
+  "simular": {
+    "Estado (link)": [
+      {
+        "instance": {
+          "instanceName": "cli-t351c",
+          "state": "open"
+        }
+      }
+    ]
+  },
+  "_espera": [
+    "Fechar o teste ao conectar",
+    "\"status\":\"conectado\"",
+    "\"teste_fechado\":true",
+    "[{\"inbox_id\":\"9361\"}]"
+  ],
+  "_depois_sql": "SELECT inbox_id FROM cadastro WHERE cliente_id = 'CLI-T351C'",
+  "_sessao": "CLI-T351C"
+}
