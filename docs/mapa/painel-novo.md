@@ -121,7 +121,7 @@ padrão de nomes da #265 (DEC-239).
 | Feriados (1 chave desde o `sql/072`, S12) | **Não atender em feriados** (um controle, que grava o `func_feriados`) | "Bloquear feriados" (Funções, até a DEC-273) e "Não atender" (Feriados) | — | — | — | `func_feriados` (o `feriados_config` guarda a cidade, os facultativos e as exceções) |
 | Lembretes (2 controles no banco) | **Lembretes de consulta** (um controle) | "Lembretes de consulta" (Funções) e os horários (Mensagens automáticas) | — | — | — | `func_lembretes` + `lembrete_horarios` |
 | WhatsApp conectado e a assistente no ar (DEC-331) | **"Conectado, a assistente está respondendo"**; desconectado (a queda confirmada): **"Desconectado, a assistente parou"**, e ela volta sozinha ao reconectar, sem botão | Conectado; Desconectado | — | — | — | 29 `assistente_estado` (`pausa_motivo` "desconectado"); `cadastro.pausa_conexao_em` (`sql/177`) |
-| Pausa pedida pela clínica | **Pausada** (em palavra: "A assistente está pausada", com quem pausou, "pelo painel" ou "pela RXSync a pedido da clínica", e quando; o botão: **"Retomar a assistente"**, DEC-317) | Assistente pausada | — | Pausada (pelo painel); "Pausar a pedido da clínica" | — | 29 `assistente_pausar`, `assistente_retomar`, `pausa_motivo`; `pausa_painel_*`, `pausa_pedido_em` (`sql/165`) |
+| Pausa pedida pela clínica | **Pausada** (em palavra: "A assistente está pausada", pela RXSync a pedido da clínica, e quando; sem botão: a volta é com a RXSync, DEC-334) | Assistente pausada | — | "Pausar a pedido da clínica" (só a Central) | — | 29 `assistente_estado` (`pausa_motivo`); `pausa_pedido_em` (`sql/165`); o pausar e o retomar do painel saíram (`sql/180`) |
 | Parada por falta de pagamento | **Suspensa** | Assistente suspensa | — | Suspenso | "Assistente suspensa por falta de pagamento" | `status = 'Suspenso'` |
 | A clínica que paga por Pix combinado fora do Asaas (DEC-223) | **Pagamento por Pix combinado com a RXSync** (situação em Conta › Assinatura e WhatsApp › Plano e pagamento; sem cobranças nem "Pagar agora") | — | — | ficha › Cobrança ("Recebi em dinheiro") | não recebe "Pagamento em atraso" nem "Assistente suspensa" | `pagamento_fora_asaas`, 24 `pix_combinado`, `sql/108` |
 | O WhatsApp da clínica caiu depois do go-live (DEC-223) | **WhatsApp desconectado** (faixa: "WhatsApp desconectado: a assistente não está respondendo.", botão "Reconectar"; quando o próprio WhatsApp desfez o aparelho, DEC-257: "WhatsApp desconectado pelo WhatsApp: precisa reconectar para a assistente voltar a responder.") | — | — | Avisos (Alertas): "WhatsApp DESCONECTADO" | "WhatsApp desconectado — (clínica)" | vigia do 23 (`estado_workflows`, marca `clinica`: só estado real, nunca queda geral), 24 `conta.whatsapp_desconectado` e `conta.whatsapp_precisa_ler` (DEC-257) |
@@ -332,7 +332,7 @@ passo acontece; ⚠ marca um buraco e diz como o rebranding cobre (ou por que fi
 | Cancelar | equipe | Agenda → consulta → Cancelar → confirmar |
 | Enviar o link de pagamento | equipe | Agenda → consulta → Enviar link → confirmar |
 | Achar um paciente | equipe | Pacientes → buscar → tocar |
-| Pausar a assistente | dono, equipe | estado no alto › Pausar › confirmar |
+| Conectado ou desconectado (sem botão, DEC-334) | dono, equipe | estado no alto (só leitura) |
 | Testar a assistente | dono | estado no alto › Testar › confirmar |
 | Mudar o horário de atendimento | dono | Agenda › Ajustes da agenda › Horários de atendimento → Salvar |
 | Mudar um preço | dono | Assistente › O que ela sabe › Valores, convênios e regras → campo (salva ao sair) |
@@ -360,8 +360,8 @@ Nível = nível de confirmação (seção 7, regra 8). Workflow 24 quando não d
 | 8 | Retomar pelo aparelho lembrado | — | automático | — | 29 `retomar`, `lembranca_usada` | dono, equipe | diária |
 | 10 | Aceitar os Termos novos | faixa no alto | caixa + Aceitar | caixa | 29 `termos_aceitar` (`termos_estado` ao abrir) | dono | a cada versão |
 | 11 | Ver os Termos depois | faixa no alto | botão | — | — | dono | a cada versão |
-| 12 | Retomar a assistente | faixa no alto (fora de Hoje e de Conta › WhatsApp da clínica, DEC-317) | botão | 0 | 29 `assistente_retomar` | dono, equipe | rara |
-| 12b | Retomar a assistente (só a pausa que o próprio painel fez, DEC-331; a pausa a pedido volta pela RXSync) | Hoje, cartão "A assistente está pausada"; Conta › WhatsApp da clínica, o mesmo cartão | botão | 0 | 29 `assistente_retomar` | dono, equipe | rara |
+| 12 | ~~Retomar a assistente~~ (saiu, DEC-334: reconectou, volta sozinha; a pausa de propósito só a Central desfaz) | — | — | — | — | — | — |
+| 12b | ~~Retomar a assistente~~ (saiu, DEC-334) | — | — | — | — | — | — |
 | 12c | ~~Retomar ao reconectar (DEC-317)~~ saiu (DEC-331): conectou, responde; reconectar não pergunta nada, e a parada pela desconexão volta sozinha | — | — | 0 | 29 `assistente_estado` (só relê) | dono | — |
 | 13 | Ação do estado (Testar, Conectar, Pagar agora, Continuar) | Hoje, cartão de estado | botão → tela | — | `abrir` (`conta`) | dono | rara |
 | 14 | Abrir uma consulta de hoje | Hoje, Consultas de hoje | linha → folha (celular) ou ao lado | — | (dados do `agenda_listar`) | equipe, dono | várias/dia |
@@ -447,8 +447,8 @@ Nível = nível de confirmação (seção 7, regra 8). Workflow 24 quando não d
 | 87 | Importar pacientes (4 passos) | Pacientes › Organizar | molde F | 2 | `paciente_importar` | dono | uma vez |
 | 88 | Desfazer importação de pacientes | Pacientes › Organizar › Importações | botão de perigo → janela | 2 | `paciente_importacoes`, `paciente_importacao_desfazer` | dono | rara |
 | 89 | Conhecer o plano Gestão (vitrine) | onde Pacientes seria usado (Essencial) | cartão do benefício → folha | — | (`recursos` do `abrir`) | dono | uma vez |
-| 90 | Pausar a assistente | estado no alto e Assistente | botão → janela | 2 (cláusula 8.4) | 29 `assistente_pausar` | dono, equipe | rara |
-| 91 | Retomar | idem, faixa, Hoje e Conta › WhatsApp da clínica (DEC-317) | botão | 0 | 29 `assistente_retomar` | dono, equipe | rara |
+| 90 | ~~Pausar a assistente~~ (saiu, DEC-334: a pausa é pedida à RXSync, que pausa pela Central) | — | — | — | — | — | — |
+| 91 | ~~Retomar~~ (saiu, DEC-334) | — | — | — | — | — | — |
 | 92 | Testar a assistente | estado no alto e Assistente | botão → janela, depois o link | 2 | `salvar` (pendentes) e 23 `testar` | dono | rara |
 | 93 | Voltar a atender no WhatsApp | Assistente e faixa "Atendendo só no teste" | botão | 1 | 23 `whatsapp` | dono | rara |
 | 94 | Sua clínica (7), Jeito de conversar (6), Valores (4), Urgência (6), Limites (3), Informações extras (1) | Assistente, cada assunto | campos · página | salva ao sair | `salvar` | dono | mensal |
@@ -543,7 +543,7 @@ travar recurso de outro plano e 21 janelinhas de confirmação do navegador).
 | Salvo | "Salvo" some em 3 s; chave: mensagem com "Desfazer" | mensagem rápida; a folha fecha | a linha atualiza | — |
 | Sem conexão | faixa no alto; o texto fica com "Não foi salvo · Tentar de novo" (não salva sozinho depois); chaves travadas | travados | o que já estava carregado continua | — |
 | Sessão vencida (`entrar: true`) | a entrada abre por cima, sem recarregar e sem perder o texto (só na memória) | o pedido refaz depois de entrar | — | precisa de teste novo (entrega 2) |
-| Pausada | em Hoje e em Conta › WhatsApp da clínica, o cartão "A assistente está pausada" (quem pausou, quando, o que para) com "Retomar a assistente" só na pausa feita pelo próprio painel (DEC-331); a pausa a pedido e a parada da RXSync dizem que a volta é com a RXSync, sem o botão; nas outras telas, a faixa; tudo continua editável. Reconectar não pergunta nada (DEC-331) | Testar avisa que está pausada | normal | `painel_pausa_acessos.mjs`, `painel_pausa_visivel.mjs` |
+| Pausada | em Hoje e em Conta › WhatsApp da clínica, o cartão "A assistente está pausada" (quem pausou, quando, o que para), sem botão: a volta é com a RXSync (DEC-334); a clínica "Em teste" pausada aparece parada, nunca atendendo; nas outras telas, a faixa; tudo continua editável. Desconectado, "Desconectado, a assistente parou"; reconectou, volta sozinha (DEC-331) | Testar avisa que está pausada | normal | `painel_pausa_acessos.mjs`, `painel_pausa_visivel.mjs` |
 | Desconectado (DEC-331) | o estado no alto "Desconectado"; em Hoje e em Conta › WhatsApp da clínica, o cartão "Desconectado, a assistente parou" ("Ela volta a responder sozinha quando o WhatsApp da clínica conectar de novo.", com "Reconectar"); a faixa "Desconectado, a assistente parou."; conectado de novo, "Conectado, a assistente está respondendo" (o servidor: `pausa_motivo` "desconectado", `sql/177`) | — | normal | `painel_pausa_visivel.mjs`, `painel_whatsapp_pix.mjs` |
 | Atendendo só no teste | faixa "Não está atendendo no WhatsApp · Voltar" (desde o PR E de 27/10/2026, S1, aparece já ao abrir: `conta.atendendo_teste` do 24) | normal | normal | — |
 | WhatsApp desconectado | faixa "WhatsApp desconectado: a assistente não está respondendo. · Reconectar" no alto de todas as telas (DEC-223, `conta.whatsapp_desconectado`); o "Reconectar" abre a tela do WhatsApp da clínica já pedindo o código (1 toque, DEC-251); some quando a conexão volta | normal | normal | `painel_whatsapp_pix.mjs` |
@@ -841,7 +841,7 @@ para a entrada (estado "Sessão vencida"). O formato completo de cada resposta e
 | Assistente (páginas) | `salvar` (campo a campo, ao sair) | `ok`, `mensagem` (o motivo quando recusa, por exemplo recurso do Gestão) |
 | Assistente › Perguntas frequentes (S2, `sql/076`) | 24 `faq_listar`; `faq_salvar` (`itens`: a lista inteira, cada uma com `id` quando já existe, `pergunta` e `resposta`) | `itens`, `antigas` (as sem o marcador, que só a RXSync muda), `limite` (20), `limite_pergunta` (200), `limite_resposta` (800); ao salvar, `ok` ou `mensagem` |
 | Consulta › Ver a conversa (S5, `sql/077`) | 24 `agenda_conversa` (`id`) | `ok`, `mensagens` (`de`: `paciente`, `assistente` ou `equipe`; `texto`; `em`), `sem_conversa` ou `mensagem` |
-| Assistente (estado) | 29 `assistente_pausar`, `assistente_retomar`; 23 `testar`, `whatsapp` | a pausa; o link do teste |
+| Assistente (estado) | 29 `assistente_estado` (o pausar e o retomar saíram, DEC-334); 23 `testar`, `whatsapp` | o estado; o link do teste |
 | Resultados | `indicadores` (`dias`), `agenda_avaliacoes` | `conversas`, `tempo_resposta_seg`, `agendadas_ia`, `agendadas_manual`, `taxa_agendamento`, `canceladas`, `fila_entradas`, `vagas_repostas` (e os do período anterior); as avaliações (`pesquisa_nota`, `pesquisa_comentario`) |
 | Conta › Plano e pagamento | `assinatura_ver`, `assinatura_trocar_plano`, `assinatura_pagar_teste`, `assinatura_escolher_plano` (DEC-283), `assinatura_pedido`, `assinatura_desistir`; 29 `conta_exclusao_pedir` | `plano`, `plano_chave`, `valor`, `situacao`, `proximo_vencimento`, `cancelar_em`, `trial_fim`, as cobranças (`historico`, `abertas`); na conta em teste sem plano, `sem_plano`, `primeira_cobranca`, `implantacao_valor` e `email_cobranca` |
 | Conta › Assinatura e WhatsApp › WhatsApp da clínica | 23 `status`, `qr` | a situação da conexão e o código (só na tela) |

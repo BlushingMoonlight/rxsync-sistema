@@ -413,8 +413,8 @@ Cada ponto leva o rótulo dele: [anotação], [risco aceito, DEC-NNN] ou [pendê
 8. **[anotação]** **A retomada saiu do 10** (DEC-282): os nós da retomada não existem mais no workflow. Depois da
    publicação da DEC-272 (05/12/2026), não havia nenhuma execução do 10 em espera (conferido pelo conector só de
    leitura e pelo Jean).
-9. **[pendência]** **Devolver uma conversa à assistente antes das 12 horas**: o painel só tem o "Retomar a assistente"
-   geral; falta um "Devolver à assistente" por conversa (fluxo primeiro).
+9. **[pendência]** **Devolver uma conversa à assistente antes das 12 horas**: o painel não tem botão para ligar ou
+   desligar a assistente (DEC-334); falta um "Devolver à assistente" por conversa (fluxo primeiro).
 10. **[risco aceito, DEC-282]** **A pergunta repetida que sobra sozinha não sai.** Quando a IA repete a pergunta mesmo
    depois do pedido de outra resposta (ou usou uma ferramenta, e pedir de novo poderia repetir uma ação), a pergunta
    sai da resposta; se ela era a resposta inteira, nada sai, e a pessoa escreve de novo. A conferência é por palavras
