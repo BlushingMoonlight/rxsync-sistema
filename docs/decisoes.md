@@ -21,7 +21,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-344**; a DEC-342 é do #450 (indicação); a DEC-288 é do PR que tira o Chatwoot do site; as DEC-295 a DEC-310 são dos PRs da pilha aberta em 08/12/2026, e as DEC-311 a DEC-313, dos consertos do Reservio),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-345**; a DEC-342 é do #450 (indicação); a DEC-288 é do PR que tira o Chatwoot do site; as DEC-295 a DEC-310 são dos PRs da pilha aberta em 08/12/2026, e as DEC-311 a DEC-313, dos consertos do Reservio),
 correspondente.
 
 ## Índice
@@ -368,6 +368,7 @@ correspondente.
 | [DEC-336](#dec-336) | As mensagens que chegam com o WhatsApp desconectado não são respondidas na reconexão (fica a DEC-272) | vigente | — |
 | [DEC-337](#dec-337) | A `RX-TESTE` é a clínica de teste da cobrança (`sql/180`) e do roteiro de testes; o workflow 02 aceita a `RX-TESTE` | vigente | — |
 | [DEC-343](#dec-343) | APAGA DADO: a clínica de teste antiga, `RX-TESTE-INTERNA`, sai do banco de produção pelo "Excluir" da Central (`sql/186`), com o ok do Jean e o snapshot do dia | vigente | — |
+| [DEC-344](#dec-344) | O chat que vem do "Fale com o suporte" (o `?suporte=1` da `teste.html`) é suporte: a janela manda a origem `suporte`, o 45 deixa passar só esse valor, o `chat_pedidos` guarda a `origem` e o `chat.iniciado` sai com a `origem.canal` `suporte` (`sql/188`); a Maria atende com o manual de clientes e o que não souber vai ao Jean (marialuisa-sistema DEC-399) | vigente | — |
 | [DEC-341](#dec-341) | A Central sabe o que a Maria fez com cada lead: o `lead.atualizado` (workflow 48, `sql/182`), com o lead a "Em conversa" ou "Não quis" e o estado da Maria no lead; nasce desligado | vigente | — |
 | [DEC-338](#dec-338) | O que ficou da DEC-334 e da DEC-335: o pausar e o retomar saem da lista fechada do workflow 29 ("Ação inválida."), e o e-mail do 21 não cita mais a aprovação do responsável técnico | vigente | — |
 | [DEC-339](#dec-339) | Os Termos 2026-12-v16: a aprovação do responsável técnico deixa de ser condição para o go-live (5.4, 5.5, 9.1 a 9.4); o aviso de 30 dias pelo `termos_versoes` (`sql/181`) e o 25 | vigente | — |
@@ -10511,3 +10512,30 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
 - **Código antigo:** —
 - **Origem:** pedido do orquestrador de 11/12/2026.
 - **Mapa:** —
+
+### DEC-344
+**O chat que vem do "Fale com o suporte" é suporte, não venda (`sql/188`)**
+- **Data:** 11/12/2026.
+- **Contexto:** desde a DEC-288 (o #394 e o rxsync#200), o "Fale com o suporte" da `teste.html`, a página da clínica
+  cliente, abre a janela do chat do site com a Maria (o `?suporte=1`). A janela mandava só o caminho da página, sem a
+  query: a Maria não tinha como saber que a pessoa veio do suporte e atendia com o roteiro de venda.
+- **Decisão (do Jean, 11/12/2026, 14h37):** quem chega por esse botão é uma clínica cliente pedindo suporte, e a Maria
+  atende como suporte, não com o roteiro de venda; se ela não souber a resposta pelo conhecimento, avisa o Jean pelo
+  caminho que já existe para a pergunta ao Jean. No código:
+  - **o site (rxsync, `assets/chat-maria.js`):** com o `?suporte=1` no endereço, o pedido leva `origem: "suporte"`;
+  - **o 45:** deixa passar só o valor `suporte` (qualquer outro fica de fora);
+  - **o `sql/188`:** a coluna `origem` do `chat_pedidos`, a `rx_chat_pedido_gravar` que grava e a `rx_maria_evento`
+    que manda o `chat.iniciado` com a `origem.canal` `suporte` no lugar de `chat`. Nenhum campo novo no contrato com a
+    Maria: o canal é o campo que ela já guarda de cada evento;
+  - **a Maria (marialuisa-sistema DEC-399, `sql/182`):** o canal `suporte` troca o manual de vendas pelo de clientes,
+    na vez do chat e na conversa que segue (o papel 2, a RXSync, como sempre);
+  - **o `maria/conhecimento.md`:** "O suporte", em "O jeito": nada do jeito de venda; só as respostas que já existem; o
+    que não estiver lá vai ao Jean.
+- **Por quê:** o canal é o molde das outras origens (a ficha, o mini teste, o formulário e o chat já chegam com o
+  canal); um texto na dúvida seria inventado e a Maria leria como texto de terceiro.
+- **Descartado:** um tipo de evento novo (`suporte.iniciado`), que pediria um touch point e uma fila novos do lado da
+  Maria; mandar a query inteira na página (o `?t=` do onboarding nunca sai).
+- **Situação:** vigente.
+- **Código antigo:** —
+- **Origem:** decisão do Jean de 11/12/2026, 14h37, trazida pelo orquestrador.
+- **Mapa:** `docs/mapa/site.md` (o 45 e o `chat.iniciado`), `docs/mapa/banco.md` (o `chat_pedidos`), `docs/front/chat-maria.md`.
