@@ -21,7 +21,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-347**; a DEC-342 é do #450 (indicação); as DEC-295 a DEC-310 são dos PRs da pilha aberta em 08/12/2026, e as DEC-311 a DEC-313, dos consertos do Reservio),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-349**; a DEC-347 está reservada para outro PR; a DEC-342 é do #450 (indicação); as DEC-295 a DEC-310 são dos PRs da pilha aberta em 08/12/2026, e as DEC-311 a DEC-313, dos consertos do Reservio),
 correspondente.
 
 ## Índice
@@ -369,6 +369,7 @@ correspondente.
 | [DEC-336](#dec-336) | As mensagens que chegam com o WhatsApp desconectado não são respondidas na reconexão (fica a DEC-272) | vigente | — |
 | [DEC-337](#dec-337) | A `RX-TESTE` é a clínica de teste da cobrança (`sql/180`) e do roteiro de testes; o workflow 02 aceita a `RX-TESTE` | vigente | — |
 | [DEC-343](#dec-343) | APAGA DADO: a clínica de teste antiga, `RX-TESTE-INTERNA`, sai do banco de produção pelo "Excluir" da Central (`sql/186`), com o ok do Jean e o snapshot do dia | vigente | — |
+| [DEC-348](#dec-348) | O aviso à Maria de quem criou a conta e parou no meio do cadastro está ligado (`sql/191`): o `onboarding.parado` entra na `maria_eventos` (parou em "Sobre a clínica") e a chave `retomada_maria_conectar` passa a `SIM` (parou em "Conectar o WhatsApp"); o e-mail da retomada segue desligado | vigente | — |
 | [DEC-346](#dec-346) | A falha avisa como a da Maria: uma vez por e-mail, de novo a cada 6 horas se continua (juntando as repetidas) e "Voltou a funcionar" quando se resolve sozinha (6 horas sem repetir); a Central mostra o estado em palavra ("Aberta", "Resolvida sozinha") e o "lido" das falhas é só "Já vi" (`sql/189`, o 01 e o 02); nada vai ao WhatsApp | vigente | — |
 | [DEC-345](#dec-345) | O conhecimento da Maria para o suporte ganha as respostas dos guias já publicados do site (R-026 a R-041; `site: não`, fora do FAQ) | vigente | — |
 | [DEC-344](#dec-344) | O chat que vem do "Fale com o suporte" (o `?suporte=1` da `teste.html`) é suporte: a janela manda a origem `suporte`, o 45 deixa passar só esse valor, o `chat_pedidos` guarda a `origem` e o `chat.iniciado` sai com a `origem.canal` `suporte` (`sql/188`); a Maria atende com o manual de clientes e o que não souber vai ao Jean (marialuisa-sistema DEC-399) | vigente | — |
@@ -10633,3 +10634,23 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
 - **Origem:** decisão do Jean de 11/12/2026, 17h29, trazida pelo orquestrador.
 - **Mapa:** `docs/mapa/sistema.md` (01 e 02), `docs/mapa/banco.md` (`central_falhas_estado`, `central_avisos.falha_id`),
   `docs/mapa/central.md`, `docs/mapa/funcionalidades.md` (6.55, 6.67 e 7.02).
+
+### DEC-348
+**Liga o aviso à Maria de quem criou a conta e parou no meio do cadastro**
+- **Data:** 11/12/2026.
+- **Contexto:** os dois avisos já existiam e nasceram desligados: o `onboarding.parado` do workflow 25 (`sql/135`, DEC-279)
+  e a chave `retomada_maria_conectar` (`sql/153`, DEC-303). Do lado da Maria, o touch point `rxsync.onboarding` já está
+  ligado.
+- **Decisão (do Jean, 11/12/2026):** ligar os dois, no molde do `sql/144`, no `sql/191`:
+  - **quem para em "Sobre a clínica":** o `onboarding.parado` entra na lista `maria_eventos`, sem tirar nenhum tipo e sem
+    repetir;
+  - **quem para em "Conectar o WhatsApp":** a chave `retomada_maria_conectar` passa a `SIM` (o aviso sai uma vez por conta,
+    de 1 hora a 5 dias depois do aceite);
+  - as duas chaves são da `central_config`, sem valor secreto (a URL e a chave da Maria seguem na `config_segredos`);
+  - **não muda:** o e-mail da retomada (`retomada_email` e `retomada_consulta_maria`) segue desligado; desligar de novo
+    é tirar o tipo da lista e esvaziar a chave, por SQL num PR.
+- **Por quê:** quem já criou a conta e parou é o abandono mais caro; a Maria já está pronta para ajudar.
+- **Situação:** vigente.
+- **Código antigo:** —
+- **Origem:** decisão do Jean de 11/12/2026, trazida pelo orquestrador.
+- **Mapa:** `docs/mapa/banco.md`, `docs/mapa/site.md`, `docs/mapa/clientes.md`, `docs/mapa/funcionalidades.md` (7.37 e 7.43).
