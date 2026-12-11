@@ -10390,7 +10390,7 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
 - **Data:** 11/12/2026.
 - **Contexto:** a "Cópia diária do n8n" parou em 11/12 (a agendada e a pedida pelo `backup-agora`) por causa da
   publicação do #425, que falhou em 10/12 no `sql/168` (o 00 da época mandava o erro como "[object Object]"; o #431 já
-  corrigiu a mensagem). A publicação seguinte aplicou o `sql/168` e todas as 22 depois dela ficaram verdes, mas a
+  corrigiu a mensagem). A publicação seguinte aplicou o `sql/168` e todas as seguintes ficaram verdes, mas a
   conferência antes da cópia (`scripts/conferir_publicacao.mjs`) olhava só "alguma falhou desde a última cópia" e pedia o
   "Copiar mesmo assim" à mão.
 - **Decisão:** uma publicação que falhou deixa de travar a cópia quando existe uma publicação verde **mais nova** que

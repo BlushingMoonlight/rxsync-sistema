@@ -74,6 +74,7 @@ async function principal() {
   const repo = process.env.GITHUB_REPOSITORY;
   const ghUrl = async url => {
     const r = await fetch(url, {
+      signal: AbortSignal.timeout(15000),
       headers: { Authorization: `Bearer ${process.env.GITHUB_TOKEN}`, Accept: 'application/vnd.github+json' },
     });
     if (!r.ok) throw new Error('HTTP ' + r.status);
@@ -87,7 +88,8 @@ async function principal() {
       const anot = await ghUrl(`https://api.github.com/repos/${repo}/check-runs/${j.id}/annotations?per_page=100`);
       if ((anot || []).some(a => SEM_ESTADO.test(a.message || ''))) return false;
     }
-    return jobs.length > 0;
+    // Só conta a verde cujo job "publicar" terminou bem (um job pulado não leu nada).
+    return jobs.some(j => j.name === 'publicar' && j.conclusion === 'success');
   };
   let execucoes, desde;
   try {
