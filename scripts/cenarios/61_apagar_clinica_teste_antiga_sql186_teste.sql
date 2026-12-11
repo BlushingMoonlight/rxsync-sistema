@@ -1,5 +1,5 @@
 -- Teste do sql/186 (DEC-343): a RX-TESTE-INTERNA sai, e nenhuma outra clínica é tocada. Num banco LOCAL com instalacao/,
--- sql/historico/ e sql/ aplicados até o sql/185 (o banco-modelo dos cenários serve). Tudo roda numa transação desfeita
+-- sql/historico/ e sql/ aplicados (o banco-modelo dos cenários serve; nele o sql/186 já rodou, e o teste põe a antiga de volta como antes). Tudo roda numa transação desfeita
 -- no fim. Dados inventados.
 -- Confere:
 --   1) as travas: a antiga ainda como clínica de teste da cobrança, ou sem a marca de interna: nada sai;
@@ -12,6 +12,10 @@ BEGIN;
 SET client_min_messages = notice;
 CREATE FUNCTION pg_temp.ok(p boolean, p_msg text) RETURNS void LANGUAGE plpgsql AS $$
 BEGIN IF NOT COALESCE(p, false) THEN RAISE EXCEPTION 'ERRO: %', p_msg; END IF; RAISE NOTICE 'ok: %', p_msg; END $$;
+
+-- A antiga como era antes do sql/186 (no banco-modelo, ele já rodou): interna, "Em implantação".
+INSERT INTO cadastro (cliente_id, interna, status) VALUES ('RX-TESTE-INTERNA', 'SIM', 'Em implantação') ON CONFLICT DO NOTHING;
+UPDATE cadastro SET interna = 'SIM', status = 'Em implantação', ativo = 'SIM' WHERE cliente_id = 'RX-TESTE-INTERNA';
 
 -- Os dados: a mesma coisa na antiga, na RX-TESTE e numa clínica de verdade inventada (CLI-T186).
 INSERT INTO cadastro (cliente_id, status, interna, email) VALUES ('CLI-T186', 'Ativo', '', 'contato@clinica-inventada.test');
