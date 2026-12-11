@@ -10617,7 +10617,7 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
     voltar depois, abre de novo como falha nova. Os limites têm 5 minutos de folga (5 h 55 min), como os da Maria;
   - **a falha do próprio 02** vai por e-mail direto do 01 (DEC-184) só quando é nova; a que continua e a que voltou do 02
     fecham em silêncio (como a do 30 da Maria, DEC-402 de lá);
-  - **a Central (Avisos › Falhas):** cada falha mostra o estado em palavra, além da cor ("Aberta", "Resolvida sozinha") e
+  - **a Central (Avisos, no assunto Falhas):** cada falha mostra o estado em palavra, além da cor ("Aberta", "Resolvida sozinha") e
     as vezes; o "lido" passa a ser só "Já vi" (não resolve nada). O 02 liga o aviso à falha pelo número no fim do texto
     ("(falha nº 12)"), porque o gatilho do 02 segue com os 3 campos fechados (DEC-296); a `rx_central_extra` devolve o
     estado no `avisos_ver`;
