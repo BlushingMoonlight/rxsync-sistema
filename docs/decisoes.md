@@ -21,7 +21,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-346**; a DEC-342 é do #450 (indicação); as DEC-295 a DEC-310 são dos PRs da pilha aberta em 08/12/2026, e as DEC-311 a DEC-313, dos consertos do Reservio),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-347**; a DEC-342 é do #450 (indicação); as DEC-295 a DEC-310 são dos PRs da pilha aberta em 08/12/2026, e as DEC-311 a DEC-313, dos consertos do Reservio),
 correspondente.
 
 ## Índice
@@ -369,6 +369,7 @@ correspondente.
 | [DEC-336](#dec-336) | As mensagens que chegam com o WhatsApp desconectado não são respondidas na reconexão (fica a DEC-272) | vigente | — |
 | [DEC-337](#dec-337) | A `RX-TESTE` é a clínica de teste da cobrança (`sql/180`) e do roteiro de testes; o workflow 02 aceita a `RX-TESTE` | vigente | — |
 | [DEC-343](#dec-343) | APAGA DADO: a clínica de teste antiga, `RX-TESTE-INTERNA`, sai do banco de produção pelo "Excluir" da Central (`sql/186`), com o ok do Jean e o snapshot do dia | vigente | — |
+| [DEC-346](#dec-346) | A falha avisa como a da Maria: uma vez por e-mail, de novo a cada 6 horas se continua (juntando as repetidas) e "Voltou a funcionar" quando se resolve sozinha (6 horas sem repetir); a Central mostra o estado em palavra ("Aberta", "Resolvida sozinha") e o "lido" das falhas é só "Já vi" (`sql/189`, o 01 e o 02); nada vai ao WhatsApp | vigente | — |
 | [DEC-345](#dec-345) | O conhecimento da Maria para o suporte ganha as respostas dos guias já publicados do site (R-026 a R-041; `site: não`, fora do FAQ) | vigente | — |
 | [DEC-344](#dec-344) | O chat que vem do "Fale com o suporte" (o `?suporte=1` da `teste.html`) é suporte: a janela manda a origem `suporte`, o 45 deixa passar só esse valor, o `chat_pedidos` guarda a `origem` e o `chat.iniciado` sai com a `origem.canal` `suporte` (`sql/188`); a Maria atende com o manual de clientes e o que não souber vai ao Jean (marialuisa-sistema DEC-399) | vigente | — |
 | [DEC-341](#dec-341) | A Central sabe o que a Maria fez com cada lead: o `lead.atualizado` (workflow 48, `sql/182`), com o lead a "Em conversa" ou "Não quis" e o estado da Maria no lead; nasce desligado | vigente | — |
@@ -10597,3 +10598,38 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
 - **Código antigo:** —
 - **Origem:** decisão do Jean de 11/12/2026, 15h16, trazida pelo orquestrador.
 - **Mapa:** não muda (só `maria/`).
+
+### DEC-346
+**A falha avisa como a da Maria: uma vez, a cada 6 horas se continua, e "Voltou a funcionar"**
+- **Data:** 11/12/2026.
+- **Contexto:** até aqui, cada vez que um workflow falhava, o 01 mandava um aviso à Central e o 02, um e-mail ("Alerta na
+  Central"): a mesma falha repetida cem vezes eram cem e-mails, e nada dizia quando ela tinha parado. A Maria já trata a
+  falha do jeito simples (marialuisa-sistema DEC-038, DEC-162 e DEC-402; a Q-151 de lá).
+- **Decisão (do Jean, 11/12/2026, 17h29: padronizar do jeito simples), pelo molde da Maria:**
+  - **uma falha** é o workflow mais o tipo do erro (sem a mensagem, DEC-056), numa linha de `central_falhas_estado`
+    (`sql/189`); a `central_falhas` segue com cada vez (a Saúde do sistema e o Hoje contam por ela, como antes);
+  - **a falha nova avisa uma vez:** o 01 grava pela `rx_central_falha_registrar`, que diz se ela é nova; só a nova vai ao
+    02 (a Central e o e-mail "Falha num workflow"). A repetida, com ela aberta, só soma as vezes;
+  - **a que continua avisa a cada 6 horas, juntando as repetidas:** de hora em hora, o 01 ("A cada hora (falhas
+    abertas)" → `rx_central_falhas_vigiar`) manda "A falha continua", com as vezes, quando ela se repetiu depois do último
+    aviso, feito há 6 horas ou mais (e-mail "A falha continua");
+  - **ela se dá por resolvida sozinha** depois de 6 horas sem repetir, com o aviso e o e-mail "Voltou a funcionar"; se
+    voltar depois, abre de novo como falha nova. Os limites têm 5 minutos de folga (5 h 55 min), como os da Maria;
+  - **a falha do próprio 02** vai por e-mail direto do 01 (DEC-184) só quando é nova; a que continua e a que voltou do 02
+    fecham em silêncio (como a do 30 da Maria, DEC-402 de lá);
+  - **a Central (Avisos › Falhas):** cada falha mostra o estado em palavra, além da cor ("Aberta", "Resolvida sozinha") e
+    as vezes; o "lido" passa a ser só "Já vi" (não resolve nada). O 02 liga o aviso à falha pelo número no fim do texto
+    ("(falha nº 12)"), porque o gatilho do 02 segue com os 3 campos fechados (DEC-296); a `rx_central_extra` devolve o
+    estado no `avisos_ver`;
+  - **nada vai ao WhatsApp do Jean;** o e-mail continua sem o texto do aviso.
+- **O limite, escrito:** num workflow que roda uma vez por dia, "6 horas sem repetir" pode ser só porque ele não rodou: o
+  aviso "Voltou a funcionar" diz isso.
+- **Por quê:** um jeito só para os dois sistemas, o que a Maria já usa e foi testado; menos e-mail repetido e o fim da
+  falha avisado.
+- **Descartado:** fechar a falha pelo "lido" (o "lido" não diz que voltou a funcionar); um campo novo no gatilho do 02
+  (mexeria na trava da DEC-296).
+- **Situação:** vigente.
+- **Código antigo:** —
+- **Origem:** decisão do Jean de 11/12/2026, 17h29, trazida pelo orquestrador.
+- **Mapa:** `docs/mapa/sistema.md` (01 e 02), `docs/mapa/banco.md` (`central_falhas_estado`, `central_avisos.falha_id`),
+  `docs/mapa/central.md`, `docs/mapa/funcionalidades.md` (6.55, 6.67 e 7.02).

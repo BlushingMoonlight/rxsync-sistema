@@ -24,7 +24,7 @@
         0
       ],
       "parameters": {
-        "content": "## Falhas do n8n\n\nTodos os workflows mandam as falhas para cá.\n\n**Caminho do aviso (#225, DEC-179 e DEC-184):** o nó **Gravar falha (central)** anota workflow, nó e número da execução (sem a mensagem de erro; se o banco falhar, o aviso segue do mesmo jeito). Depois, o nó **Notificar (falha na Central)** manda o aviso à Central › Avisos pelo 02 (categoria falhas). Quando a falha é do próprio 02, ela vai pelo nó **Avisar por e-mail (falha)** (Resend, para contato@rxsync.com.br; #84).\n\n**O que o aviso leva (N-60):** o nó **Montar aviso** monta o texto do e-mail: workflow, nó e só o tipo do erro (e o código HTTP). A mensagem crua do n8n nunca vai (pode trazer telefone, e-mail ou o corpo de uma resposta); só a de um \"Parar com erro\" nosso, com números e e-mails mascarados. O aviso da Central leva só workflow, nó e número da execução (DEC-056).\n\n**Falha no gatilho:** quando o erro é no gatilho de um workflow, o n8n não manda os dados da execução; os textos acima aceitam isso.",
+        "content": "## Falhas do n8n\n\nTodos os workflows mandam as falhas para cá.\n\n**Caminho do aviso (#225, DEC-179 e DEC-184):** o nó **Gravar falha (central)** anota workflow, nó e número da execução (sem a mensagem de erro; se o banco falhar, o aviso segue do mesmo jeito). Depois, o nó **Notificar (falha na Central)** manda o aviso à Central › Avisos pelo 02 (categoria falhas). Quando a falha é do próprio 02, ela vai pelo nó **Avisar por e-mail (falha)** (Resend, para contato@rxsync.com.br; #84).\n\n**O que o aviso leva (N-60):** o nó **Montar aviso** monta o texto do e-mail: workflow, nó e só o tipo do erro (e o código HTTP). A mensagem crua do n8n nunca vai (pode trazer telefone, e-mail ou o corpo de uma resposta); só a de um \"Parar com erro\" nosso, com números e e-mails mascarados. O aviso da Central leva só workflow, nó e número da execução (DEC-056).\n\n**Uma vez, a cada 6 horas e \"Voltou a funcionar\" (DEC-346, sql/189, o molde da Maria):** o **Gravar falha (central)** guarda cada vez e diz se a falha (workflow e tipo do erro) é nova; só a nova vai à Central (e ao e-mail). De hora em hora, o **Vigiar falhas abertas** dá por resolvida a que não se repete há 6 horas (\"Voltou a funcionar\") e avisa de novo a que continua (a cada 6 horas, com as vezes). A do próprio 02 fecha em silêncio. Nada vai ao WhatsApp.\n\n**Falha no gatilho:** quando o erro é no gatilho de um workflow, o n8n não manda os dados da execução; os textos acima aceitam isso.",
         "height": 300,
         "width": 380
       }
@@ -42,9 +42,9 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "-- Central RXSync (sql/027): anota a falha, sem a mensagem de erro (DEC-056). Desde o PR 8 da #225: depois daqui, o aviso vai à\n-- central de avisos pelo 02 (que manda o e-mail dos urgentes), ou por e-mail direto quando a falha é do próprio 02.\nSELECT rx_central_falha_gravar($1::text, $2::text, $3::text) AS ok;",
+        "query": "-- Central RXSync (sql/189, DEC-346): anota a vez em central_falhas e a falha em central_falhas_estado (workflow e tipo do\n-- erro, sem a mensagem, DEC-056) e diz se ela é nova: só a nova avisa (a Central e o e-mail). Se o banco falhar, avisa\n-- como nova (DEC-184).\nSELECT r->>'id' AS falha_id, (r->>'nova')::boolean AS nova FROM rx_central_falha_registrar($1::text, $2::text, $3::text, $4::text) r;",
         "options": {
-          "queryReplacement": "={{ [ String(($('Falha em workflow').first().json.workflow || {}).name || ''), String(($('Falha em workflow').first().json.execution || {}).lastNodeExecuted || ''), String(($('Falha em workflow').first().json.execution || {}).id || '') ] }}"
+          "queryReplacement": "={{ [ String(($('Falha em workflow').first().json.workflow || {}).name || ''), String(($('Falha em workflow').first().json.execution || {}).lastNodeExecuted || ''), String(($('Falha em workflow').first().json.execution || {}).id || ''), String($('Montar aviso').first().json.tipo || 'erro') ] }}"
         }
       },
       "credentials": {
@@ -92,7 +92,7 @@
         128
       ],
       "parameters": {
-        "jsCode": "// N-60: o aviso de falha leva o workflow, o nó e só o TIPO do erro (com o código HTTP, se houver), nunca a mensagem crua\n// do n8n: um erro do banco ou de uma API pode trazer telefone, e-mail ou o corpo da resposta. A mensagem só vai quando o\n// erro é um \"Parar com erro\" escrito por nós, e mesmo assim com números longos e e-mails mascarados.\n// Nunca falha: se algo der errado aqui, sai um aviso curto (esta é a última linha de defesa dos avisos).\nconst j = $input.first().json || {};\nlet texto;\ntry {\n  const ex = j.execution || {}, e = ex.error || (j.trigger || {}).error || {};\n  const limpo = s => String(s == null ? '' : s).replace(/[^\\s@]+@[^\\s@]+\\.[^\\s@]+/g, '[e-mail]').replace(/\\d[\\d\\s().\\/-]{2,}\\d/g, '••••');\n  const tipo = [String(e.name || '').replace(/[^A-Za-z0-9 ]/g, '').slice(0, 40) || 'erro',\n    /^\\d{3}$/.test(String(e.httpCode || '')) ? 'HTTP ' + e.httpCode : ''].filter(Boolean).join(' · ');\n  const nosso = ((e.node || {}).type || '') === 'n8n-nodes-base.stopAndError';\n  texto = '🔴 Falha no n8n\\n\\nWorkflow: ' + String((j.workflow || {}).name || '?').slice(0, 80) + '\\nNó: '\n    + String(ex.lastNodeExecuted || '(gatilho do workflow)').slice(0, 80) + '\\nErro: ' + tipo\n    + (nosso && e.message ? '\\nDetalhe: ' + limpo(e.message).slice(0, 200) : '') + '\\n\\n' + String(ex.url || '').slice(0, 300);\n} catch (err) {\n  texto = '🔴 Falha no n8n (não consegui montar os detalhes)';\n}\nreturn [{ json: { texto } }];"
+        "jsCode": "// N-60: o aviso de falha leva o workflow, o nó e só o TIPO do erro (com o código HTTP, se houver), nunca a mensagem crua\n// do n8n: um erro do banco ou de uma API pode trazer telefone, e-mail ou o corpo da resposta. A mensagem só vai quando o\n// erro é um \"Parar com erro\" escrito por nós, e mesmo assim com números longos e e-mails mascarados.\n// Nunca falha: se algo der errado aqui, sai um aviso curto (esta é a última linha de defesa dos avisos).\nconst j = $input.first().json || {};\nlet texto, tipoFalha = 'erro';\ntry {\n  const ex = j.execution || {}, e = ex.error || (j.trigger || {}).error || {};\n  const limpo = s => String(s == null ? '' : s).replace(/[^\\s@]+@[^\\s@]+\\.[^\\s@]+/g, '[e-mail]').replace(/\\d[\\d\\s().\\/-]{2,}\\d/g, '••••');\n  const tipo = [String(e.name || '').replace(/[^A-Za-z0-9 ]/g, '').slice(0, 40) || 'erro',\n    /^\\d{3}$/.test(String(e.httpCode || '')) ? 'HTTP ' + e.httpCode : ''].filter(Boolean).join(' · ');\n  tipoFalha = tipo;\n  const nosso = ((e.node || {}).type || '') === 'n8n-nodes-base.stopAndError';\n  texto = '🔴 Falha no n8n\\n\\nWorkflow: ' + String((j.workflow || {}).name || '?').slice(0, 80) + '\\nNó: '\n    + String(ex.lastNodeExecuted || '(gatilho do workflow)').slice(0, 80) + '\\nErro: ' + tipo\n    + (nosso && e.message ? '\\nDetalhe: ' + limpo(e.message).slice(0, 200) : '') + '\\n\\n' + String(ex.url || '').slice(0, 300);\n} catch (err) {\n  texto = '🔴 Falha no n8n (não consegui montar os detalhes)';\n}\n// DEC-346: o tipo (sem a mensagem) separa as falhas abertas de um mesmo workflow (central_falhas_estado).\nreturn [{ json: { texto, tipo: tipoFalha } }];"
       }
     },
     {
@@ -151,7 +151,161 @@
           "mappingMode": "defineBelow",
           "value": {
             "categoria": "falhas",
-            "texto": "={{ '⚠️ Falha no workflow ' + String(($('Falha em workflow').first().json.workflow || {}).name || '?') + ' (nó ' + String(($('Falha em workflow').first().json.execution || {}).lastNodeExecuted || '?') + ', execução ' + String(($('Falha em workflow').first().json.execution || {}).id || '?') + '). Sem a mensagem de erro (DEC-056).' }}"
+            "texto": "={{ '🔴 Falha nova no workflow ' + String(($('Falha em workflow').first().json.workflow || {}).name || '?') + ' (nó ' + String(($('Falha em workflow').first().json.execution || {}).lastNodeExecuted || '?') + ', ' + String($('Montar aviso').first().json.tipo || 'erro') + ', execução ' + String(($('Falha em workflow').first().json.execution || {}).id || '?') + '). Sem a mensagem de erro (DEC-056). Se ela se repetir, aviso de novo a cada 6 horas; 6 horas sem repetir, ela se dá por resolvida sozinha.' + ($('Gravar falha (central)').first().json.falha_id ? ' (falha nº ' + $('Gravar falha (central)').first().json.falha_id + ')' : '') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "categoria",
+              "displayName": "categoria",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "texto",
+              "displayName": "texto",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "cliente_id",
+              "displayName": "cliente_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "mode": "each",
+        "options": {
+          "waitForSubWorkflow": false
+        }
+      }
+    },
+    {
+      "id": "9d4048aa-2dab-4930-b110-aeeb9bd92781",
+      "name": "A falha é nova?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1010,
+        128
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "91d698b6-fe7f-4a25-bdad-a5461e4793fa",
+              "leftValue": "={{ $json.nova !== false }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "ffcf935d-1d9b-43cb-bf82-ef3988ebb4ed",
+      "name": "A cada hora (falhas abertas)",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        448,
+        560
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 1
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "8812cfe5-8090-4237-9ffb-2e3dca402e1e",
+      "name": "Vigiar falhas abertas",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "onError": "continueRegularOutput",
+      "position": [
+        680,
+        560
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      },
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- sql/189 (DEC-346, o molde da DEC-162 da Maria): a que não se repete há 6 horas voltou a funcionar; a que se repetiu depois\n-- do último aviso, feito há 6 horas ou mais, continua. Uma linha por aviso; a do 02 fecha em silêncio.\nSELECT evento, falha_id, workflow, tipo, vezes FROM rx_central_falhas_vigiar();",
+        "options": {}
+      }
+    },
+    {
+      "id": "b6802bdf-7321-4ab2-a275-9cd803e22612",
+      "name": "Montar aviso (falha continua ou voltou)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        900,
+        560
+      ],
+      "parameters": {
+        "jsCode": "// DEC-346: um aviso por linha da rx_central_falhas_vigiar (sem a mensagem de erro, DEC-056). Linha sem evento (o banco\n// fora) não avisa: a rodada seguinte confere de novo.\nconst out = [];\nfor (const i of $input.all()) {\n  const f = i.json || {};\n  if (!['falha_continua', 'falha_voltou'].includes(f.evento)) continue;\n  const onde = String(f.workflow || '?').slice(0, 120) + ' (' + String(f.tipo || 'erro').slice(0, 80) + ')';\n  const texto = f.evento === 'falha_continua'\n    ? '🔴 A falha continua: ' + onde + ', ' + Number(f.vezes || 0) + ' vezes desde que abriu. Aviso de novo a cada 6 horas enquanto ela se repetir.'\n    : '✅ Voltou a funcionar: ' + onde + '. Sem a falha há 6 horas, ela se deu por resolvida sozinha. Num workflow que roda uma vez por dia, pode ser só porque ele não rodou.';\n  // O número da falha vai no fim do texto (o 02 lê dali, DEC-296: o gatilho só tem categoria, texto e cliente_id).\n  out.push({ json: { categoria: 'falhas', texto: texto + (/^\\d{1,18}$/.test(String(f.falha_id || '')) ? ' (falha nº ' + f.falha_id + ')' : '') } });\n}\nreturn out;"
+      }
+    },
+    {
+      "id": "fd2a2ed5-dd27-4613-9bd8-f05367ea1b4e",
+      "name": "Notificar (falha continua ou voltou)",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "onError": "continueRegularOutput",
+      "position": [
+        1120,
+        560
+      ],
+      "parameters": {
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "h3mha5Vz9UKKlWZM",
+          "cachedResultName": "02 - Sistema - Avisos"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "categoria": "falhas",
+            "texto": "={{ $json.texto }}"
           },
           "matchingColumns": [],
           "schema": [
@@ -223,7 +377,7 @@
       "main": [
         [
           {
-            "node": "A falha não é do 02?",
+            "node": "A falha é nova?",
             "type": "main",
             "index": 0
           }
@@ -242,6 +396,51 @@
         [
           {
             "node": "Avisar por e-mail (falha)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "A falha é nova?": {
+      "main": [
+        [
+          {
+            "node": "A falha não é do 02?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "A cada hora (falhas abertas)": {
+      "main": [
+        [
+          {
+            "node": "Vigiar falhas abertas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Vigiar falhas abertas": {
+      "main": [
+        [
+          {
+            "node": "Montar aviso (falha continua ou voltou)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Montar aviso (falha continua ou voltou)": {
+      "main": [
+        [
+          {
+            "node": "Notificar (falha continua ou voltou)",
             "type": "main",
             "index": 0
           }
