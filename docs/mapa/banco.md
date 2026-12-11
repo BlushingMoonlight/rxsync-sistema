@@ -718,7 +718,7 @@ Cada ponto leva o rótulo dele: [anotação], [risco aceito, DEC-NNN] ou [pendê
 - Dados, sem tabela nem função nova (no molde do `sql/144`): o `onboarding.parado` entrou na chave `maria_eventos` da
   `central_config` (em "Sobre a clínica", pelo `parado_aviso` do 25, `sql/135`), sem tirar os outros tipos e sem repetir;
   a chave `retomada_maria_conectar` (`sql/153`) passou a `SIM` (em "Conectar o WhatsApp", pela `rx_retomada_maria_conectar`);
-  a descrição da `maria_eventos` diz que o tipo está ligado. As duas chaves são da `central_config`, nunca da
+  a descrição da `maria_eventos` diz que o tipo está ligado; e a `rx_maria_gatilho_cliente` (a do `sql/135`) ganha o teto do pago parado: no máximo 3 `onboarding.parado` de 15 dias parada ou mais por clínica (o do 3º dia e o do "conectar" não entram na conta). As duas chaves são da `central_config`, nunca da
   `config_segredos` (nenhum valor secreto). O `retomada_email` e o `retomada_consulta_maria` seguem vazios.
 
 ### Os riscos menores da cancelada excluída do Reservio (sql/167, DEC-320)

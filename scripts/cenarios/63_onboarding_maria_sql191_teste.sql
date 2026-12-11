@@ -57,4 +57,21 @@ UPDATE cadastro SET parado_aviso = to_char(now(), 'YYYY-MM-DD') WHERE cliente_id
 SELECT pg_temp.ok((SELECT count(*) FROM maria_saida WHERE ref_externa = 'CLI-T191-C1' AND tipo = 'onboarding.parado') = 1,
   'parou em "Sobre a clínica" (o parado_aviso do 25): o onboarding.parado entra na fila');
 
+-- 4) O teto de 3 do pago parado: o 4º aviso não sai; o do 3º dia (teste) e o do conectar não entram na conta.
+INSERT INTO cadastro (cliente_id, email, telefone, status, ativo, modalidade, plano, data_golive, onboarding_status, data_aceite,
+                      numero_whatsapp, aprovacao_conteudo, interna, representante_nome, atualizado_em, dono_whatsapp)
+VALUES ('CLI-T191-P1', 'p1@clinica-t191.test', '41999991105', 'Pago', 'NAO', 'contratado', 'Essencial', '', '', pg_temp.h(24 * 3),
+        '', '', '', 'Eva Inventada', '', '41999991197');
+UPDATE cadastro SET parado_aviso = to_char(now(), 'YYYY-MM-DD') WHERE cliente_id = 'CLI-T191-P1';
+SELECT pg_temp.ok((SELECT count(*) FROM maria_saida WHERE ref_externa = 'CLI-T191-P1' AND tipo = 'onboarding.parado') = 1, 'o aviso do 3º dia sai');
+UPDATE cadastro SET data_aceite = pg_temp.h(24 * 200) WHERE cliente_id = 'CLI-T191-P1';
+UPDATE cadastro SET parado_aviso = to_char(now() - interval '60 days', 'YYYY-MM-DD') WHERE cliente_id = 'CLI-T191-P1';
+UPDATE cadastro SET parado_aviso = to_char(now() - interval '30 days', 'YYYY-MM-DD') WHERE cliente_id = 'CLI-T191-P1';
+UPDATE cadastro SET parado_aviso = to_char(now() - interval '10 days', 'YYYY-MM-DD') WHERE cliente_id = 'CLI-T191-P1';
+SELECT pg_temp.ok((SELECT count(*) FROM maria_saida WHERE ref_externa = 'CLI-T191-P1' AND tipo = 'onboarding.parado') = 4,
+  'o do 3º dia mais os 3 do pago parado saem (o do 3º dia não entra na conta do teto)');
+UPDATE cadastro SET parado_aviso = to_char(now() - interval '5 days', 'YYYY-MM-DD') WHERE cliente_id = 'CLI-T191-P1';
+SELECT pg_temp.ok((SELECT count(*) FROM maria_saida WHERE ref_externa = 'CLI-T191-P1' AND tipo = 'onboarding.parado') = 4,
+  'o 4º aviso do pago parado não sai');
+
 ROLLBACK;

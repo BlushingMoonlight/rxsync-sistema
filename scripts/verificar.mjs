@@ -982,7 +982,7 @@ for (const x of fs.existsSync('sql') ? fs.readdirSync('sql').filter(x => /^\d{3}
 {
   const f191 = fs.existsSync('sql') ? fs.readdirSync('sql').find(x => /^191_/.test(x)) : null;
   if (f191) {
-    const t = fs.readFileSync(path.join('sql', f191), 'utf8').replace(/--[^\n]*/g, '').replace(/^SET LOCAL [^;]*;/gm, '');
+    const t = fs.readFileSync(path.join('sql', f191), 'utf8').replace(/--[^\n]*/g, '').replace(/^SET LOCAL [^;]*;/gm, '').replace(/CREATE OR REPLACE FUNCTION rx_maria_gatilho_cliente\(\)[\s\S]*?END \$\$;/, ''); // o teto de 3 do pago parado é a única função (DEC-348)
     const cmds = t.split(/;[ \t]*(?:\n|$)/).map(c => c.trim()).filter(Boolean);
     for (const c of cmds) {
       if (!/^UPDATE central_config\b/i.test(c)) erro(`sql/${f191}: só liga: cada comando é um UPDATE da central_config (DEC-348)`);

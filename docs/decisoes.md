@@ -369,7 +369,7 @@ correspondente.
 | [DEC-336](#dec-336) | As mensagens que chegam com o WhatsApp desconectado não são respondidas na reconexão (fica a DEC-272) | vigente | — |
 | [DEC-337](#dec-337) | A `RX-TESTE` é a clínica de teste da cobrança (`sql/180`) e do roteiro de testes; o workflow 02 aceita a `RX-TESTE` | vigente | — |
 | [DEC-343](#dec-343) | APAGA DADO: a clínica de teste antiga, `RX-TESTE-INTERNA`, sai do banco de produção pelo "Excluir" da Central (`sql/186`), com o ok do Jean e o snapshot do dia | vigente | — |
-| [DEC-348](#dec-348) | O aviso à Maria de quem criou a conta e parou no meio do cadastro está ligado (`sql/191`): o `onboarding.parado` entra na `maria_eventos` (parou em "Sobre a clínica") e a chave `retomada_maria_conectar` passa a `SIM` (parou em "Conectar o WhatsApp"); o e-mail da retomada segue desligado | vigente | — |
+| [DEC-348](#dec-348) | O aviso à Maria de quem criou a conta e parou no meio do cadastro está ligado (`sql/191`): o `onboarding.parado` entra na `maria_eventos` (o teste parado no 3º dia e o pago parado, no máximo 3 vezes por clínica) e a chave `retomada_maria_conectar` passa a `SIM` (parou em "Conectar o WhatsApp"); o e-mail da retomada segue desligado | vigente | — |
 | [DEC-346](#dec-346) | A falha avisa como a da Maria: uma vez por e-mail, de novo a cada 6 horas se continua (juntando as repetidas) e "Voltou a funcionar" quando se resolve sozinha (6 horas sem repetir); a Central mostra o estado em palavra ("Aberta", "Resolvida sozinha") e o "lido" das falhas é só "Já vi" (`sql/189`, o 01 e o 02); nada vai ao WhatsApp | vigente | — |
 | [DEC-345](#dec-345) | O conhecimento da Maria para o suporte ganha as respostas dos guias já publicados do site (R-026 a R-041; `site: não`, fora do FAQ) | vigente | — |
 | [DEC-344](#dec-344) | O chat que vem do "Fale com o suporte" (o `?suporte=1` da `teste.html`) é suporte: a janela manda a origem `suporte`, o 45 deixa passar só esse valor, o `chat_pedidos` guarda a `origem` e o `chat.iniciado` sai com a `origem.canal` `suporte` (`sql/188`); a Maria atende com o manual de clientes e o que não souber vai ao Jean (marialuisa-sistema DEC-399) | vigente | — |
@@ -10642,15 +10642,22 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
   e a chave `retomada_maria_conectar` (`sql/153`, DEC-303). Do lado da Maria, o touch point `rxsync.onboarding` já está
   ligado.
 - **Decisão (do Jean, 11/12/2026):** ligar os dois, no molde do `sql/144`, no `sql/191`:
-  - **quem para em "Sobre a clínica":** o `onboarding.parado` entra na lista `maria_eventos`, sem tirar nenhum tipo e sem
-    repetir;
+  - **na lista `maria_eventos`:** o `onboarding.parado` entra, sem tirar nenhum tipo e sem repetir (o teste parado e o pago
+    parado, que o 25 já marca);
   - **quem para em "Conectar o WhatsApp":** a chave `retomada_maria_conectar` passa a `SIM` (o aviso sai uma vez por conta,
     de 1 hora a 5 dias depois do aceite);
+  - **as etapas que geram o aviso** (o contrato do `sql/135`, sem campo novo): o teste parado no 3º dia; quem parou em
+    "Conectar o WhatsApp"; e o pago parado (a clínica que já pagou e não foi ao ar, o "Pago e parou" do 25, que se repete
+    aos 15 e 30 dias e a cada 30), **no máximo 3 vezes por clínica**: depois disso, só o Jean (o aviso interno do 25
+    segue). O teto é da RXSync, no próprio `sql/191` (a `rx_maria_gatilho_cliente`): conta os `onboarding.parado` já
+    postos na fila da clínica com 15 dias parada ou mais, fora o do "conectar"; o do 3º dia não entra na conta;
+  - **a duplicata** entre o aviso do "conectar" e o do 3º dia é segurada pela Maria (uma vez por pessoa e por vez aberta),
+    não pela RXSync;
   - as duas chaves são da `central_config`, sem valor secreto (a URL e a chave da Maria seguem na `config_segredos`);
   - **não muda:** o e-mail da retomada (`retomada_email` e `retomada_consulta_maria`) segue desligado; desligar de novo
     é tirar o tipo da lista e esvaziar a chave, por SQL num PR.
 - **Por quê:** quem já criou a conta e parou é o abandono mais caro; a Maria já está pronta para ajudar.
 - **Situação:** vigente.
 - **Código antigo:** —
-- **Origem:** decisão do Jean de 11/12/2026, trazida pelo orquestrador.
-- **Mapa:** `docs/mapa/banco.md`, `docs/mapa/site.md`, `docs/mapa/clientes.md`, `docs/mapa/funcionalidades.md` (7.37 e 7.43).
+- **Origem:** decisão do Jean de 11/12/2026, e o teto de 3 do pago parado, das 19h06, trazidos pelo orquestrador.
+- **Mapa:** `docs/mapa/banco.md`, `docs/mapa/site.md`, `docs/mapa/clientes.md`, `docs/mapa/funcionalidades.md` (7.37, 7.42 e 7.43).
