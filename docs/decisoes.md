@@ -360,7 +360,7 @@ correspondente.
 | [DEC-328](#dec-328) | A importação da agenda aceita o arquivo .ics do Google Agenda, do Outlook e do Calendário do Mac (RFC 5545), em todos os planos, no molde da DEC-093: lido no aparelho, sem escolher colunas, o título vira o nome, o telefone vem do título (ou o celular da descrição e do local), e o número repetido em nomes diferentes é descartado; a consulta sem telefone entra sem paciente e sem lembrete, e a prévia diz quantas; eventos repetidos só de 12 meses atrás a 12 à frente; nenhuma integração com o Google (`sql/174`) | vigente (as questões responderam na DEC-329) | — |
 | [DEC-329](#dec-329) | As respostas do Jean às questões da DEC-328: a planilha CSV também aceita a consulta sem telefone (sem lembrete); Hoje ("Precisa de você") e o filtro "Sem telefone" da Agenda mostram quantas e onde completar; quando o telefone chega, o lembrete passa a valer se a importação foi feita com "Mandar lembrete" (gatilho no banco, `sql/175`); os eventos que não são consultas ficam como estão | vigente | — |
 | [DEC-330](#dec-330) | O resumo do teste grátis por e-mail tem frequência por clínica: diária (o padrão de todas) ou semanal (a semana toda, quando o período desde o último resumo, ou o go-live, chega a 7 dias), mudada na Central (Configurações da clínica), sem código de clínica no workflow 25; a CLI-914 fica no semanal (`sql/176`) | vigente | — |
-| [DEC-331](#dec-331) | Conectou, responde: o WhatsApp conectado é a assistente funcionando; desconectou (queda confirmada), para; reconectou, volta sozinha, sem botão; a pausa de propósito (Central, Jean, painel, suspensão, cobrança, fim do teste, contrato) nunca liga com a reconexão; no Merge, as clínicas conectadas com a assistente parada ficam paradas, com a marca da RXSync (`sql/177`) | vigente | — |
+| [DEC-331](#dec-331) | Conectou, responde: o WhatsApp conectado é a assistente funcionando; desconectou (queda confirmada), para; reconectou, volta sozinha, sem botão; a pausa de propósito (Central, Jean, painel, suspensão, cobrança, fim do teste, contrato) nunca liga com a reconexão; no Merge, as clínicas conectadas com a assistente parada ficam paradas, com a marca da RXSync (`sql/177`) | vigente (em parte pela DEC-334) | — |
 | [DEC-332](#dec-332) | Todas as clínicas no Claude com a chave `ia_claude_todas`, sem esperar os Termos v14 (a `rx_ia_claude_termos_ok` sai da escolha); a OpenAI fica só de reserva; a Política em vigor já cita a Anthropic, sem versão nova nem aviso; o risco jurídico escrito (`sql/178`) | vigente | — |
 | [DEC-333](#dec-333) | A clínica de teste nova, do zero: a `RX-TESTE`, interna, zerada, com o e-mail e o dono do painel `jean@rxsync.com.br` (`sql/179`); a marca de interna a deixa fora de leads, Maria, retomada, Termos, cobrança, teste e resumo; a `RX-TESTE-INTERNA` antiga fica até o PR que apaga os dados de teste | vigente | — |
 | [DEC-334](#dec-334) | Sem botão no painel: saem o "Pausar a assistente" e o "Retomar a assistente"; conectou, responde; desconectou, para; reconectou, volta sozinha; a pausa de propósito é só da Central (`sql/180`) | vigente | — |
@@ -10271,8 +10271,9 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
     volta à RXSync (pelo e-mail ou pela conversa), como pediu a pausa;
   - **o aviso da Central** depois do "Pausar a pedido da clínica" diz que só a Central retoma, nunca "A clínica pode
     retomar pelo painel";
-  - **a clínica "Em teste" pausada pela Central** aparece parada no painel, nunca "atendendo" (o painel não exige mais o
-    status Ativo para mostrar a pausa);
+  - **a clínica "Em teste" pausada pela Central** aparece parada no painel, nunca "atendendo" (a correção é no painel,
+    que não exige mais o status Ativo para mostrar a pausa; o servidor já dizia parada e chama essa pausa de "rxsync",
+    porque a `rx_painel_pode_retomar` continua só para o status Ativo);
   - **uma aba antiga do painel** que ainda mande pausar ou retomar recebe a recusa, sem gravar nada nem avisar;
   - **a pausa antiga do painel** (a `pausa_painel_em` de antes desta decisão) continua parada até a Central retomar; a
     consulta do Jean mostrou que nenhuma clínica conectada está nesse caso.
@@ -10311,7 +10312,11 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
   go-live sem o registro) fica em desacordo com a 9.2 para quem não deu a aprovação: o risco é a clínica alegar que o
   conteúdo não foi aprovado e discutir a 9.3 (a aprovação transfere ao Cliente a responsabilidade pelo teor das
   informações). O que mitiga: o conteúdo é o que a própria clínica escreveu no "Sobre a clínica"; a declaração continua
-  disponível e é registrada quando dada.
+  disponível e é registrada quando dada. Contraria também a 5.5 ("registrada a aprovação de conteúdo na forma da
+  Cláusula 9 (...) a Plataforma passa a operar"). O risco maior é da RXSync: sem o registro, a 9.3 não transfere ao
+  Cliente a responsabilidade pelo teor das informações, que pode ficar com a RXSync. O desacordo dura, clínica a clínica,
+  até a v16 valer para ela (o aviso de 30 dias ou o aceite). **Publicar a v16 é a próxima tarefa** (a versão, a cópia
+  para o endereço fixo e o aviso; o texto proposto está na descrição do PR).
 - **O código (saiu):** o `sql/180` (a `rx_painel_primeiro`, cópia da do `sql/151` sem o caso da aprovação; a
   `rx_conta_minimo`, cópia da do `sql/151`, com a declaração opcional); o workflow 23 sem a trava (o `_aprovado` sempre
   verdadeiro no "Ler cadastros (link)" e sem o filtro no "Ler cadastros (ciclo)"); o painel com a declaração opcional (no

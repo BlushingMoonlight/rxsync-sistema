@@ -35,7 +35,8 @@
   },
   "_espera": [
     "\"ok\":false",
-    "O painel não pausa nem retoma a assistente"
+    "O painel não pausa nem retoma a assistente",
+    "\"estado\":\"NAO|"
   ],
   "_nao_espera": [
     "assistente_pausada|",

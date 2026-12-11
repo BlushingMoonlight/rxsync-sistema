@@ -29,7 +29,7 @@ AS $$
 DECLARE c cadastro; v_nome text; v_agora text := to_char(now() AT TIME ZONE 'America/Sao_Paulo', 'YYYY-MM-DD HH24:MI'); v_quem text;
         v_estado jsonb; v_motivo text; v_pode boolean;
 BEGIN
-  SELECT * INTO c FROM cadastro WHERE cliente_id = u.cliente_id ORDER BY row_number LIMIT 1 FOR UPDATE;
+  SELECT * INTO c FROM cadastro WHERE cliente_id = u.cliente_id ORDER BY row_number LIMIT 1;   -- sql/180: só lê, sem travar
   v_nome := rx_painel_nome(u.cliente_id);
   v_quem := CASE WHEN u.papel = 'equipe' THEN 'uma pessoa da equipe' ELSE 'o dono' END;
   -- sql/165: quem pausou, em palavra para o painel: "painel" (o dono ou a equipe), "pedido" (a Central, a pedido da
@@ -617,7 +617,9 @@ BEGIN
     || CASE WHEN length(v_rtc) >= 3 THEN jsonb_build_object('resp_tecnico_conselho', v_rtc) ELSE '{}' END
     || CASE WHEN v_aprov THEN jsonb_build_object('aprovacao_conteudo', 'SIM', 'data_aprovacao', v_quando,
       'aprovacao_registro', 'Declaração do responsável técnico no painel (Sobre a clínica): ' || v_rt || ' (' || v_rtc || '), em ' || v_quando
-        || ', versão do conteúdo ' || left(md5(v_nome || chr(10) || v_atende || chr(10) || v_end || chr(10) || COALESCE(NULLIF(v_htxt, ''), v_txt)), 8) || '.') ELSE '{}' END
+        || ', versão do conteúdo ' || left(md5(v_nome || chr(10) || v_atende || chr(10) || v_end || chr(10) || COALESCE(NULLIF(v_htxt, ''), v_txt)), 8) || '.') 
+       -- sem a declaração agora, a aprovação de antes não fica marcada sobre o conteúdo novo (o registro fica como histórico)
+       ELSE jsonb_build_object('aprovacao_conteudo', '', 'data_aprovacao', '') END
     || CASE WHEN v_end <> '' THEN jsonb_build_object('endereco_atendimento', v_end) ELSE '{}' END
     || CASE WHEN btrim(COALESCE(c._nome_fantasia, '')) = '' THEN jsonb_build_object('_nome_fantasia', v_nome) ELSE '{}' END
     || CASE WHEN v_zap <> '' THEN jsonb_build_object('numero_whatsapp', v_zap)

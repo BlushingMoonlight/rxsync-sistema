@@ -336,7 +336,7 @@ Em negrito, no começo do "O que faz", o lugar no painel novo (conferido no cód
 | 6.28a | Cobrança: "Pix combinado fora do Asaas" (3), marcar e desmarcar, com motivo e, para marcar, como foi combinado; só clínica contratada | Grava `cadastro.pagamento_fora_asaas` (2.07a), uma linha em combinados e o registro | `cobranca_pix_combinado` (`rx_central_pix_combinado`, `sql/111`) | Jean | — | ⏸️ (`editar_cobranca`) | DEC-223 · DEC-226 |
 | 6.29 | Foto do Asaas (1) | Pede uma foto nova | `asaas_foto_atualizar` | Jean | — | ✅ | DEC-064 |
 | 6.30 | Estender o teste (3) | Até 30 dias a mais | `teste_estender` | Jean | — | ⏸️ (`editar_teste`) | DEC-064 |
-| 6.31 | Suspender (3), reativar (2), pausar e retomar (2) | Suspensão com motivo; pausa a pedido (8.4), que grava a `pausa_pedido_em` e a clínica também retoma pelo painel (`sql/165`) | `situacao_*` | Jean | — | ⏸️ (`editar_situacao`) | DEC-065, DEC-317 |
+| 6.31 | Suspender (3), reativar (2), pausar e retomar (2) | Suspensão com motivo; pausa a pedido (8.4), que grava a `pausa_pedido_em`; só a Central retoma (desde a DEC-334, o painel não retoma) | `situacao_*` | Jean | — | ⏸️ (`editar_situacao`) | DEC-065, DEC-317, DEC-334 |
 | 6.32 | Agendar (3) e desfazer (2) cancelamento | Com e-mail à clínica | `cancelamento_*` | Jean | — | ⏸️ (`editar_situacao`) | DEC-064 |
 | 6.33 | Links: como entrar (2), encerrar acessos (3); o link da conexão saiu do menu com a DEC-301 (o `link_conectar_reenviar` fica só no servidor) | E-mail ao e-mail do cadastro | `link_painel_reenviar`, `link_painel_novo`, `link_conectar_reenviar` | Jean | — | ✅ (`editar_links`) | DEC-094, DEC-097 |
 | 6.34 | Reenviar onboarding (2) | Volta a clínica ao estado do 20 ou 30 | `reenviar_onboarding` | Jean | — | ✅ (`editar_onboarding`) | DEC-053 |

@@ -79,6 +79,9 @@ SELECT pg_temp.ok((SELECT aprovacao_conteudo = 'SIM' AND aprovacao_registro LIKE
 SELECT pg_temp.ok((pg_temp.minimo(repeat('e8', 32), '{"resp_tecnico_nome": "Dra. Inventada", "resp_tecnico_conselho": "CRO-PR 00000"}') ->> 'ok')::boolean, 'de novo, com o nome e sem a declaração, passa');
 SELECT pg_temp.ok((SELECT COALESCE(aprovacao_conteudo, '') = '' AND resp_tecnico_nome = 'Dra. Inventada' FROM cadastro WHERE cliente_id = 'CLI-T180N'),
   'o nome sem a declaração: guarda o nome, sem registrar aprovação');
+SELECT pg_temp.ok((pg_temp.minimo(repeat('f8', 32), '{"nome": "Clínica Inventada Nova"}') ->> 'ok')::boolean, 'a que aprovou grava de novo, sem a declaração');
+SELECT pg_temp.ok((SELECT COALESCE(aprovacao_conteudo, '') = '' AND COALESCE(data_aprovacao, '') = '' FROM cadastro WHERE cliente_id = 'CLI-T180R'),
+  'a aprovação de antes não fica marcada sobre o conteúdo novo');
 
 -- 5) a RX-TESTE é a clínica de teste da cobrança (o banco-modelo tem a RX-TESTE do sql/179)
 SELECT pg_temp.ok(rx_central_cfg('cobranca_teste_cliente') = 'RX-TESTE', 'a RX-TESTE é a clínica de teste da cobrança');

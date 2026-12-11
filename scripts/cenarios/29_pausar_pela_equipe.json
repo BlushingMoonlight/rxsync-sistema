@@ -35,7 +35,8 @@
   },
   "_espera": [
     "\"ok\":false",
-    "O painel não pausa nem retoma a assistente"
+    "O painel não pausa nem retoma a assistente",
+    "\"estado\":\"SIM|false\""
   ],
   "_nao_espera": [
     "sec@clinica-a.test",

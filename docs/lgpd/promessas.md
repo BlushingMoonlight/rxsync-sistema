@@ -48,7 +48,7 @@ repositório (tarefa do Jean). ★ = linha que não estava na versão anterior d
 | 23 | Link da política da clínica na primeira mensagem | Anexo I 1 | 🟡 | só se a clínica preencher `link_privacidade` (opcional) | — |
 | 24 | Sem diagnóstico, prescrição nem interpretação de exames | Política 4.3; Termos 8.6 | ✅ | prompt do 10; leitura de documentos só administrativa | — |
 | 25 ★ | No Essencial, a assistente não abre anexos e diz que a equipe vai ver | Anexo I 3 | ✅ | 10 "Ler o documento?" (recurso `documentos`) | — |
-| 26 ★ | Pausa a pedido; a resposta da equipe na conversa pausa a IA (padrão 2 h) | Termos 8.4, 10.3(iii); Anexo I 1 | ✅ | 29 `assistente_pausar` (DEC-136); 10 "Verificar silêncio humano" | — |
+| 26 ★ | Pausa a pedido; a resposta da equipe na conversa pausa a IA (padrão 2 h) | Termos 8.4, 10.3(iii); Anexo I 1 | ✅ | a Central, "Pausar a pedido da clínica" (`situacao_pausar`; desde a DEC-334 o painel não pausa); 10 "Verificar silêncio humano" | — |
 | 27 ★ | Retomada (padrão 3 h), lembretes (padrão 24 e 2 h), cancelamento pelo paciente na hora | Anexo I 1 | ✅ | 10 e 11; painel (padrões) | — |
 | 28 ★ | Fila: uma pessoa por vez, 1 hora; documentos até 8 MB; assistente de gestão 60 perguntas/dia | Anexo I 3 | ✅ | 11; 10; 13 `dono_limite_dia` | — |
 | 29 ★ | Pesquisa: 1 a cada 30 dias; convite do Google a todos, 1 por ano; nota de 0 a 6 avisa a equipe | Anexo I 3; Política 4.2 | ✅ | 11, 10 "Classificar avaliação" (`nota <= 6`), 14 | — |
