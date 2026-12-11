@@ -5994,6 +5994,8 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Situação:** vigente. Substitui em parte a DEC-108 (o `require` no 00).
 - **Código antigo:** —
 - **Origem:** decisão do Jean de 01/12/2026; `toada-sistema#94`.
+- **Nota (11/12/2026):** o Toada foi encerrado (ADR 0020 do `saas-standards`); o `toada-sistema#94` deixa de abrir
+  quando o Jean apagar o repositório, e o que ele ensinou (a variável no Compose) fica registrado acima.
 - **Mapa:** [sistema](mapa/sistema.md)
 
 ### DEC-229
