@@ -368,6 +368,7 @@ correspondente.
 | [DEC-336](#dec-336) | As mensagens que chegam com o WhatsApp desconectado não são respondidas na reconexão (fica a DEC-272) | vigente | — |
 | [DEC-337](#dec-337) | A `RX-TESTE` é a clínica de teste da cobrança (`sql/180`) e do roteiro de testes; o workflow 02 aceita a `RX-TESTE` | vigente | — |
 | [DEC-338](#dec-338) | O que ficou da DEC-334 e da DEC-335: o pausar e o retomar saem da lista fechada do workflow 29 ("Ação inválida."), e o e-mail do 21 não cita mais a aprovação do responsável técnico | vigente | — |
+| [DEC-340](#dec-340) | A cópia diária do n8n não trava mais por uma publicação antiga que falhou, quando uma publicação verde mais nova, que leu o estado, já cobriu a falha | vigente | — |
 | [DEC-099](#dec-099) | Link de pagamento para a consulta marcada pela equipe, só quando ela pede | vigente | — |
 
 ## Códigos antigos
@@ -10383,3 +10384,25 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
 - **Código antigo:** —
 - **Origem:** pedido do orquestrador de 10/12/2026.
 - **Mapa:** [clientes](mapa/clientes.md), [painel novo](mapa/painel-novo.md)
+
+### DEC-340
+**A cópia diária do n8n não trava mais por uma falha antiga já coberta**
+- **Data:** 11/12/2026.
+- **Contexto:** a "Cópia diária do n8n" parou em 11/12 (a agendada e a pedida pelo `backup-agora`) por causa da
+  publicação do #425, que falhou em 10/12 no `sql/168` (o 00 da época mandava o erro como "[object Object]"; o #431 já
+  corrigiu a mensagem). A publicação seguinte aplicou o `sql/168` e todas as 22 depois dela ficaram verdes, mas a
+  conferência antes da cópia (`scripts/conferir_publicacao.mjs`) olhava só "alguma falhou desde a última cópia" e pedia o
+  "Copiar mesmo assim" à mão.
+- **Decisão:** uma publicação que falhou deixa de travar a cópia quando existe uma publicação verde **mais nova** que
+  **leu o estado** da publicação (o último commit publicado por inteiro e os SQL aplicados, DEC-141): essa verde comparou
+  com o último commit publicado e mandou os SQL que faltavam, então cobriu tudo o que a falha deixou para trás. A
+  conferência lê os avisos dos jobs da verde: se ela rodou sem o estado ("estado da publicação" nos avisos), não cobre
+  nada e a falha continua travando. Publicação ainda rodando sempre trava. O "Copiar mesmo assim" fica para o caso raro.
+- **Descartado:** apagar ou repetir a execução antiga (repetir publicaria versões velhas por cima das novas); trocar a
+  data da "última cópia" à mão.
+- **O código (saiu):** `scripts/conferir_publicacao.mjs` (as funções `candidatas` e `semSuperadas`), a permissão
+  `checks: read` no `backup.yml` (para ler os avisos) e a parte 7 do `scripts/testar_publicacao.mjs`.
+- **Situação:** vigente. Completa a DEC-141.
+- **Código antigo:** —
+- **Origem:** pedido do orquestrador de 11/12/2026.
+- **Mapa:** —
