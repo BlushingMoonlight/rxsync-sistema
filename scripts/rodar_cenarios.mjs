@@ -15,6 +15,8 @@
 //   @DMA+N@: o mesmo dia em DD/MM/AAAA;   "@EPOCH-N@": agora menos N dias, em segundos Unix, como número (as aspas saem;
 //   o last_activity_at do Chatwoot); "@EPOCHH-N@": o mesmo em horas (a pausa de 12 horas do 10, DEC-272). Marcador escrito errado (sem o @ do fim, por exemplo) é falha. Nunca ponha marcador num
 //   .sql que um *_teste.sql inclua (esses rodam no psql puro, sem a troca).
+// @TERMOS@: a versão dos Termos mais nova do banco-modelo (rx_termos_vigente()), para o cenário não depender de uma
+//   versão fixa e não quebrar quando uma versão nova passa a valer (DEC-339).
 // Cenário sem "_espera" é falha: ele rodaria sem conferir nada e passaria sempre (só "_nao_espera" também passaria
 // com o workflow parado no primeiro nó). Nunca roda fora de um banco local.
 // Uso: node scripts/rodar_cenarios.mjs --modelo            (recria o banco-modelo a partir dos SQL)
@@ -38,9 +40,11 @@ if (args.includes('--modelo')) {
 const filtro = args.find(a => !a.startsWith('--')) || '';
 const pasta = (args.find(a => a.startsWith('--saida=')) || '').slice(8);
 if (pasta) fs.mkdirSync(pasta, { recursive: true });
+let termosVigente = '';
 const ancora = await (async () => {
   const db = await conectar(MODELO);
   try {
+    termosVigente = (await db.query(`SELECT rx_termos_vigente()->>'versao' AS v`)).rows[0]?.v || '';
     return (await db.query(`SELECT to_char(s, 'YYYY-MM-DD') AS d FROM generate_series(
         (now() AT TIME ZONE 'America/Sao_Paulo')::date + 14, (now() AT TIME ZONE 'America/Sao_Paulo')::date + 400, interval '1 day') s
       WHERE extract(isodow FROM s) = 1 AND NOT EXISTS (SELECT 1 FROM generate_series(0, 6) k WHERE feriado_nome('', (s + k * interval '1 day')::date) IS NOT NULL)
@@ -49,7 +53,9 @@ const ancora = await (async () => {
 })();
 if (!ancora) { console.log('Nenhuma semana sem feriado nacional nos próximos 400 dias: a âncora das datas relativas não existe.'); process.exit(1); }
 const dia = n => { const d = new Date(ancora + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+if (!termosVigente) { console.log('O banco-modelo não tem versão dos Termos vigente: o marcador @TERMOS@ não tem valor.'); process.exit(1); }
 const datas = t => t
+  .replace(/@TERMOS@/g, termosVigente)
   .replace(/@DIA([+-]\d+)@/g, (_, n) => dia(+n))
   .replace(/@DM([+-]\d+)@/g, (_, n) => dia(+n).slice(8, 10) + '/' + dia(+n).slice(5, 7))
   .replace(/@DMA([+-]\d+)@/g, (_, n) => { const x = dia(+n); return x.slice(8, 10) + '/' + x.slice(5, 7) + '/' + x.slice(0, 4); })
@@ -57,7 +63,7 @@ const datas = t => t
   .replace(/"@EPOCHH([+-]\d+)@"/g, (_, n) => String(Math.floor(Date.now() / 1000) + Number(n) * 3600));
 const resolvidos = fs.mkdtempSync(path.join(os.tmpdir(), 'rx-cenarios-'));
 process.on('exit', () => fs.rmSync(resolvidos, { recursive: true, force: true }));
-const sobrouMarcador = t => (t.match(/@(DIA|DMA|DM|EPOCHH|EPOCH)[+-]\d*@?/) || [])[0];
+const sobrouMarcador = t => (t.match(/@TERMOS?@?|@(DIA|DMA|DM|EPOCHH|EPOCH)[+-]\d*@?/) || [])[0];
 const arquivos = fs.readdirSync('scripts/cenarios').filter(f => f.endsWith('.json') && f.startsWith(filtro)).sort();
 let falhas = 0, conferidos = 0;
 for (const f of arquivos) {

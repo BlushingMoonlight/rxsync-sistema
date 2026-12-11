@@ -36,7 +36,7 @@
   "_espera": [
     "\"ok\":true",
     "\"pendente\":true",
-    "\"versao\":\"2026-12-v15\"",
+    "\"versao\":\"@TERMOS@\"",
     "\"clientes_desde_texto\":null"
   ],
   "_nao_espera": [
