@@ -1,0 +1,38 @@
+{
+  "_sobre": "Workflow 23 (DEC-351): o mesmo do 23_voltar_com_whatsapp_caiu, tocado por uma pessoa da equipe, que não vê o botão de reconectar. Esperado: não voltou, com a marca desconectado, e o texto diz para pedir ao dono da conta.",
+  "inicio": "Responder (não voltou)",
+  "itens": [
+    {}
+  ],
+  "ate": "Responder (não voltou)",
+  "fixos": {
+    "Achar cliente": [
+      {
+        "cliente_id": "CLI-X",
+        "inbox_id_whatsapp": "12",
+        "data_golive": "2026-10-01 10:00:00"
+      }
+    ],
+    "Ler cadastros (link)": [
+      {
+        "cliente_id": "CLI-X",
+        "_papel": "equipe"
+      }
+    ],
+    "Estado p/ voltar ao WhatsApp": [
+      {
+        "instance": {
+          "state": "connecting"
+        }
+      }
+    ]
+  },
+  "_espera": [
+    "\"desconectado\":true",
+    "Só o dono da conta reconecta: peça a ele para reconectar em Conta › WhatsApp da clínica, no botão “Reconectar ou trocar o número”."
+  ],
+  "_nao_espera": [
+    "sem_whatsapp",
+    "Reconecte em"
+  ]
+}
