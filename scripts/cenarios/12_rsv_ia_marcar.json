@@ -1,22 +1,20 @@
 {
   "_sobre": "Workflow 12, assistente (decisões 3 e 4; R-03, R-09): marcar cria a reserva no Reservio na hora, com o serviço, o profissional e o paciente como cliente (nome, telefone deste WhatsApp e e-mail), e só então a consulta entra na RXSync, com o início e o fim que o Reservio deu (40 minutos). (antes: psql -f scripts/cenarios/12_reservio_dados.sql)",
-  "inicio": "Webhook (assistente)",
+  "inicio": "Quando chamado (24 ou IA do 10)",
   "itens": [
     {
-      "body": {
-        "cliente_id": "rsv-cli",
-        "conversa_id": "9810",
-        "conta_id": "1",
-        "telefone": "+55 48 97777-6666",
-        "acao": "marcar",
-        "servico_id": "s40",
-        "inicio": "@DIA+1@T09:50:00-03:00",
-        "recurso_id": "r2",
-        "nome_paciente": "Joana Pereira",
-        "email": "joana@exemplo.com",
-        "briefing": "Quer uma primeira consulta presencial."
-      },
-      "headers": {}
+      "cliente_id": "rsv-cli",
+      "conversa_id": "9810",
+      "conta_id": "1",
+      "telefone": "+55 48 97777-6666",
+      "acao": "marcar",
+      "servico_id": "s40",
+      "inicio": "@DIA+1@T09:50:00-03:00",
+      "recurso_id": "r2",
+      "nome_paciente": "Joana Pereira",
+      "email": "joana@exemplo.com",
+      "briefing": "Quer uma primeira consulta presencial.",
+      "origem": "ia_atendimento"
     }
   ],
   "http": {

@@ -4,14 +4,11 @@
     "\"tipo\":\"lembrete_nao_saiu\""
   ],
   "_depois_sql": "SELECT categoria, tipo, cliente_id FROM central_avisos ORDER BY id DESC LIMIT 1",
-  "inicio": "Receber aviso",
+  "inicio": "Aviso de outro workflow",
   "itens": [
     {
-      "body": {
-        "categoria": "alertas",
-        "texto": "⚠️ Lembrete de consulta não saiu\n\nClínica Teste (CLI-001)"
-      },
-      "headers": {}
+      "categoria": "alertas",
+      "texto": "⚠️ Lembrete de consulta não saiu\n\nClínica Teste (CLI-001)"
     }
   ]
 }

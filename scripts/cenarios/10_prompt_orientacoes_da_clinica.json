@@ -1,6 +1,6 @@
 {
-  "_sobre": "Workflow 10, prompt do \"Agente IA\" (pente fino da camada 4, T-01): a barreira clínica é fixa (sem nicho e com as regras de linguagem da clínica desligadas, ela continua) e, na mesma linha, repassar as orientações que a clínica cadastrou (preparo de exame, jejum, suspender um remédio antes de um procedimento, cuidados depois) continua permitido, com as palavras da clínica e sem acrescentar nada. O prompt traz também o texto cadastrado na base de conhecimento, que a assistente pode repassar.",
-  "inicio": "Agente IA",
+  "_sobre": "Workflow 10, prompt (o \"Montar as instruções\", DEC-321) (pente fino da camada 4, T-01): a barreira clínica é fixa (sem nicho e com as regras de linguagem da clínica desligadas, ela continua) e, na mesma linha, repassar as orientações que a clínica cadastrou (preparo de exame, jejum, suspender um remédio antes de um procedimento, cuidados depois) continua permitido, com as palavras da clínica e sem acrescentar nada. O prompt traz também o texto cadastrado na base de conhecimento, que a assistente pode repassar.",
+  "inicio": "Montar as instruções",
   "mostrar_prompt": true,
   "itens": [
     {
@@ -39,7 +39,7 @@
       }
     ]
   },
-  "ate": "Agente IA",
+  "ate": "Montar as instruções",
   "_espera": [
     "- Dar diagnóstico, prognóstico, prescrição, nome ou dose de remédio, orientação de tratamento ou aconselhamento clínico, ou interpretar sintomas, exames, receitas e laudos: quem avalia é o profissional, na consulta.",
     "Repassar as orientações que a própria clínica cadastrou (na base de conhecimento, nas informações adicionais ou nas regras), como preparo de exame, jejum, suspender um remédio antes de um procedimento e cuidados depois, continua permitido: com as palavras da clínica, sem acrescentar nada, sem adaptar ao caso da pessoa e sem interpretar",

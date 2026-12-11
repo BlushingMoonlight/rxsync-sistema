@@ -12,7 +12,7 @@
           "email": "ativo@clinica-conta.test",
           "whatsapp": "41999990707",
           "aceite": true,
-          "versao_termos": "2026-12-v12",
+          "versao_termos": "@TERMOS@",
           "versao_politica": "v29"
         }
       },
@@ -27,7 +27,7 @@
     "Mandamos um código de 6 dígitos para a•••@clinica-conta.test",
     "Este e-mail já tem cadastro na RXSync",
     "\"to\":[\"ativo@clinica-conta.test\"]",
-    "[{\"cadastros\":\"5\",\"fim\":\"ja_tem_conta\"}]"
+    "[{\"cadastros\":\"6\",\"fim\":\"ja_tem_conta\"}]"
   ],
   "_nao_espera": [
     "Seu código:",

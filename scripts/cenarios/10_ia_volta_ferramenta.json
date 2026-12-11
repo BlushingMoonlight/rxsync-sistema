@@ -1,0 +1,117 @@
+{
+  "_sobre": "Workflow 10 (DEC-321): a IA pede uma ferramenta (ver_grade), o resultado volta a ela pelo 08 e a resposta final sai no formato do antigo nó de agente (output e intermediateSteps). O texto fixo vai na primeira mensagem de sistema e o que muda, na segunda; o pensamento do Claude volta como veio. Dados inventados.",
+  "inicio": "Montar o pedido à IA",
+  "ate": "Agente IA",
+  "itens": [
+    {
+      "sistema": "Instruções fixas inventadas.\n\nO QUE VALE SÓ PARA ESTA MENSAGEM\nAgora: segunda, 10:00.",
+      "mensagem": "Quais os horários da clínica?"
+    }
+  ],
+  "fixos": {
+    "Ler cadastro": [
+      {
+        "cliente_id": "CLI-T168-L"
+      }
+    ]
+  },
+  "ecoar_entrada": [
+    "pedido",
+    "estado"
+  ],
+  "mostrar_corpo_http": true,
+  "simular": {
+    "Perguntar à IA": {
+      "_por_vez": [
+        [
+          {
+            "provedor": "claude",
+            "modelo": "claude-sonnet-5-5",
+            "resposta": {
+              "statusCode": 200,
+              "body": {
+                "model": "claude-sonnet-5-5",
+                "choices": [
+                  {
+                    "message": {
+                      "role": "assistant",
+                      "content": "",
+                      "_claude": [
+                        {
+                          "type": "thinking",
+                          "thinking": "pensamento inventado",
+                          "signature": "sig"
+                        },
+                        {
+                          "type": "tool_use",
+                          "id": "toolu_1",
+                          "name": "ver_grade",
+                          "input": {}
+                        }
+                      ],
+                      "tool_calls": [
+                        {
+                          "id": "toolu_1",
+                          "type": "function",
+                          "function": {
+                            "name": "ver_grade",
+                            "arguments": "{}"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ],
+                "usage": {}
+              }
+            }
+          }
+        ],
+        [
+          {
+            "provedor": "claude",
+            "modelo": "claude-sonnet-5-5",
+            "resposta": {
+              "statusCode": 200,
+              "body": {
+                "model": "claude-sonnet-5-5",
+                "choices": [
+                  {
+                    "message": {
+                      "role": "assistant",
+                      "content": "A clínica atende de segunda a sexta.",
+                      "_claude": [
+                        {
+                          "type": "text",
+                          "text": "A clínica atende de segunda a sexta."
+                        }
+                      ]
+                    }
+                  }
+                ],
+                "usage": {}
+              }
+            }
+          }
+        ]
+      ]
+    }
+  },
+  "_espera": [
+    "sub-workflow nome:08 - Sistema - Perguntar à IA",
+    "\"origem\":\"10\"",
+    "\"cliente_id\":\"CLI-T168-L\"",
+    "{\"role\":\"system\",\"content\":\"Instruções fixas inventadas.\\n\"}",
+    "{\"role\":\"system\",\"content\":\"O QUE VALE SÓ PARA ESTA MENSAGEM\\nAgora: segunda, 10:00.\"}",
+    "\"name\":\"ver_grade\"",
+    "\"role\":\"tool\",\"tool_call_id\":\"toolu_1\"",
+    "\"thinking\":\"pensamento inventado\"",
+    "\"output\":\"A clínica atende de segunda a sexta.\"",
+    "\"tool\":\"ver_grade\"",
+    "ver_grade"
+  ],
+  "_nao_espera": [
+    "Ferramenta desconhecida",
+    "\"tool_choice\":\"none\""
+  ]
+}

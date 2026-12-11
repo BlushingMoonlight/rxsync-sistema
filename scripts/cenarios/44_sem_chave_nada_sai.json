@@ -10,7 +10,7 @@
   ],
   "_nao_espera": [
     "maria.exemplo.test",
-    "/webhook/notificar"
+    "sub-workflow 02 - Sistema - Avisos"
   ],
   "_depois_sql": "SELECT tipo, estado, corpo IS NULL AS sem_corpo, tentativas FROM maria_saida"
 }

@@ -6,7 +6,9 @@
 //   4) o aplicar_sql.mjs manda só o SQL que falta (o já aplicado nem vai) e avisa o que mudou depois de aplicado;
 //   5) com o 00 antigo (sem o pedido "estado"), tudo volta a ser como antes: o push atual e todos os SQL;
 //   6) a cópia diária (backup_n8n.mjs), com uma API do n8n de mentira: se a resposta vier 200 mas sem a lista de verdade
-//      (lista vazia ou uma página que não é JSON), a cópia para com erro e não apaga nada da pasta n8n/.
+//      (lista vazia ou uma página que não é JSON), a cópia para com erro e não apaga nada da pasta n8n/;
+//   7) a conferência antes da cópia (conferir_publicacao.mjs, DEC-340): uma falha antiga, coberta por uma publicação verde
+//      mais nova que leu o estado, não trava mais a cópia; sem o estado, ou com uma publicação ainda rodando, trava.
 // Uso: node scripts/testar_publicacao.mjs (não fala com nada fora desta máquina).
 import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import http from 'node:http';
 import { execFileSync } from 'node:child_process'; import { createHash } from 'node:crypto';
@@ -87,6 +89,23 @@ try {
   }
   n8nLista = { data: vivos }; n8nWorkflow = completo;
   ok(await copia() === 0 && JSON.parse(fs.readFileSync(path.join(dir, 'n8n/11 - B.json'), 'utf8')).id === 'b', 'cópia do n8n com a lista certa: copia');
+  // 7) A conferência antes da cópia (DEC-340).
+  const cp = await import(path.join(SCRIPTS, 'conferir_publicacao.mjs'));
+  const run = (id, h, conclusion, status = 'completed') => ({ id, created_at: `2026-12-10T${h}:00:00Z`, status, conclusion, display_title: 'x', html_url: 'u' });
+  const falha = run(1, '11', 'failure'), verde2 = run(2, '12', 'success'), verde3 = run(3, '13', 'success');
+  let execs = [verde3, verde2, falha];
+  let ruins = cp.travas(execs, '2026-12-09T23:00:00Z');
+  ok(ruins.length === 1 && ruins[0].id === 1, 'conferência: a falha depois da última cópia aparece');
+  ok(JSON.stringify(cp.candidatas(ruins, execs).map(e => e.id)) === '[3,2]', 'conferência: as verdes mais novas são as candidatas, da mais nova');
+  ok(cp.semSuperadas(ruins, execs, new Set([3])).length === 0, 'conferência: a verde mais nova que leu o estado supera a falha antiga');
+  ok(cp.semSuperadas(ruins, execs, new Set()).length === 1, 'conferência: sem o estado, a falha continua travando');
+  const antiga = run(4, '10', 'success');
+  ok(cp.semSuperadas(ruins, [verde3, falha, antiga], new Set([4])).length === 1, 'conferência: uma verde MAIS VELHA que a falha não supera');
+  execs = [run(5, '14', null, 'in_progress'), verde3, falha];
+  ruins = cp.travas(execs, '2026-12-09T23:00:00Z');
+  ok(cp.candidatas(ruins, execs).length === 0 && cp.semSuperadas(ruins, execs, new Set([3])).length === 1, 'conferência: com uma publicação ainda rodando, trava');
+  ok(cp.SEM_ESTADO.test('O 00 não deu o estado da publicação (HTTP 500); a publicação faz como antes.') && cp.SEM_ESTADO.test('Sem o estado da publicação: x')
+    && !cp.SEM_ESTADO.test('Prova do GitHub (Ler o estado): conferida pelo crypto do Node (DEC-228).'), 'conferência: reconhece os dois avisos de "sem o estado"');
 } finally { srv.close(); fs.rmSync(dir, { recursive: true, force: true }); }
 console.log(falhas ? `${falhas} falha(s).` : 'Tudo certo.');
 process.exit(falhas ? 1 : 0);

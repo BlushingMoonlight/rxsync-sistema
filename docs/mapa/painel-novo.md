@@ -72,12 +72,12 @@ flowchart LR
 | Origem | Destino | O que passa |
 | --- | --- | --- |
 | Site | Contratar | `?plano=&ciclo=`; o preço vem do servidor (`rx_precos`). |
-| Contratar | E-mail | Comprovante (20); depois "Falta pouco…" (21) leva ao onboarding. |
-| Onboarding | Conectar | "Último passo — conectar o WhatsApp" (22) leva ao `conectar.html`. |
+| Contratar | Painel | Desde a DEC-285, o criar a conta abre o painel no primeiro acesso; o cadastro antigo pago recebe "Entrar no painel" (21, desde a DEC-301; antes, "Falta pouco…" levava ao onboarding). |
+| E-mails antigos | Painel | O `onboarding.html` e o `conectar.html` só levam ao painel (`/painel/#codigo`, a entrada só com o código; DEC-301). |
 | Conectar | Painel | "Sua assistente está no ar" (23) leva ao painel; a clínica cria a senha (29). |
 | Painel | `teste.html` | "Testar a assistente" (23 `testar`). |
 | Painel | `conta-excluir.html` | O link de 24 horas do e-mail de exclusão (29). |
-| Central | Painel, onboarding, conectar | Ficha › Ações: reenviar o onboarding, o link de conexão e o endereço do painel. |
+| Central | Painel | Ficha › Ações: reenviar o onboarding (desde a DEC-301, o e-mail "Entrar no painel" do 21) e o endereço do painel; o reenvio do link de conexão saiu do menu (DEC-301). |
 
 **Fora do rebranding:** tudo do projeto do antigo cliente Enterprise (a demonstração por link do antigo cliente Enterprise, workflow 42, tabelas `demo_*`, repositório
 repositório do antigo cliente Enterprise; DEC-153, substituída pela DEC-221: o projeto saiu por inteiro em 30/11/2026) e as mensagens ao paciente no WhatsApp.
@@ -93,7 +93,10 @@ padrão de nomes da #265 (DEC-239).
 | Coisa | Painel novo | Painel antigo | Onboarding e contratação | Central | E-mails e avisos | Servidor (ação, campo) |
 | --- | --- | --- | --- | --- | --- | --- |
 | A IA que atende os pacientes | **Assistente** | Assistente | "sua assistente" | Assistente (ficha › Cadastro) | "Sua assistente está no ar" | `cadastro.ativo`, workflow 10 |
-| A IA do dono (Gestão) | **Assistente de gestão** | Assistente de gestão; botão "Perguntar" | — | Assistente de gestão | "Assistente de gestão" | `assistente_dono_ativa`, workflow 13 |
+| A IA do dono (no painel, todos os planos; no WhatsApp, Gestão) | **Assistente de gestão** | Assistente de gestão; botão "Perguntar" | — | Assistente de gestão | "Assistente de gestão" | `assistente_dono_ativa`, workflow 13 (`assistente_painel`, `assistente_dono`) |
+| O botão do canto que abre a conversa (DEC-326) | **balão do assistente** | o ícone de conversa no alto | — | o balão "Assistente" | — | `#btnBalao` (painel), `#btn-assistente` (Central) |
+| Os 3 passos da primeira vez (DEC-326) | **apresentação do assistente** (para a pessoa, "Como funciona") | — | — | — | — | `painel_usuarios.tour`, chave `assistente_gestao` |
+| Voltar o que o assistente mudou (DEC-326) | **"Desfazer"** (no "O que mudou"); "desfaz" no WhatsApp | — | — | — | — | `rx_assistente_ajuste_desfazer` (`sql/173`) |
 | A IA da Central | **Assistente da Central** | — | — | "assistente ao lado" | — | workflow 06, chave `tela_assistente` |
 | Teste de 7 dias | **Teste grátis** | Em teste grátis | "7 dias grátis" | Em teste | "Seu teste grátis vai até…" | `status = 'Em teste'`, `trial_fim` |
 | A assistente atendendo no site, fora do WhatsApp | **Atendendo só no teste** | modo teste | — | — | "Seu ambiente de teste está pronto" | 23 `testar` / `whatsapp` |
@@ -117,12 +120,13 @@ padrão de nomes da #265 (DEC-239).
 | Perguntas da pré-consulta | **Perguntas antes de agendar** | idem | site e `contratar.html` desde a DEC-198 (antes "Perguntas antes de marcar") | Perguntas antes de agendar (em Agregados, era "Pré-consulta" até a entrega 5) | Termos: "pré-consulta" | `func_preconsulta`, `perguntas_preconsulta` |
 | Feriados (1 chave desde o `sql/072`, S12) | **Não atender em feriados** (um controle, que grava o `func_feriados`) | "Bloquear feriados" (Funções, até a DEC-273) e "Não atender" (Feriados) | — | — | — | `func_feriados` (o `feriados_config` guarda a cidade, os facultativos e as exceções) |
 | Lembretes (2 controles no banco) | **Lembretes de consulta** (um controle) | "Lembretes de consulta" (Funções) e os horários (Mensagens automáticas) | — | — | — | `func_lembretes` + `lembrete_horarios` |
-| Pausa pedida pela clínica | **Pausada** | Assistente pausada | — | Pausada (pelo painel) | — | 29 `assistente_pausar`, `pausa_painel_*` |
+| WhatsApp conectado e a assistente no ar (DEC-331) | **"Conectado, a assistente está respondendo"**; desconectado (a queda confirmada): **"Desconectado, a assistente parou"**, e ela volta sozinha ao reconectar, sem botão | Conectado; Desconectado | — | — | — | 29 `assistente_estado` (`pausa_motivo` "desconectado"); `cadastro.pausa_conexao_em` (`sql/177`) |
+| Pausa pedida pela clínica | **Pausada** (em palavra: "A assistente está pausada", pela RXSync a pedido da clínica, e quando; sem botão: a volta é com a RXSync, DEC-334) | Assistente pausada | — | "Pausar a pedido da clínica" (só a Central) | — | 29 `assistente_estado` (`pausa_motivo`); `pausa_pedido_em` (`sql/165`); o pausar e o retomar do painel saíram (`sql/180`) |
 | Parada por falta de pagamento | **Suspensa** | Assistente suspensa | — | Suspenso | "Assistente suspensa por falta de pagamento" | `status = 'Suspenso'` |
 | A clínica que paga por Pix combinado fora do Asaas (DEC-223) | **Pagamento por Pix combinado com a RXSync** (situação em Conta › Assinatura e WhatsApp › Plano e pagamento; sem cobranças nem "Pagar agora") | — | — | ficha › Cobrança ("Recebi em dinheiro") | não recebe "Pagamento em atraso" nem "Assistente suspensa" | `pagamento_fora_asaas`, 24 `pix_combinado`, `sql/108` |
 | O WhatsApp da clínica caiu depois do go-live (DEC-223) | **WhatsApp desconectado** (faixa: "WhatsApp desconectado: a assistente não está respondendo.", botão "Reconectar"; quando o próprio WhatsApp desfez o aparelho, DEC-257: "WhatsApp desconectado pelo WhatsApp: precisa reconectar para a assistente voltar a responder.") | — | — | Avisos (Alertas): "WhatsApp DESCONECTADO" | "WhatsApp desconectado — (clínica)" | vigia do 23 (`estado_workflows`, marca `clinica`: só estado real, nunca queda geral), 24 `conta.whatsapp_desconectado` e `conta.whatsapp_precisa_ler` (DEC-257) |
 | O perfil | **Conta** | Conta | — | — | "Conta" e o nome da página | — |
-| O que espera a equipe em Hoje (pedido de pessoa, urgência, consultas novas, não pagas, documentos, o que fazer no Reservio) | **Precisa de você** (título do bloco em Hoje) | — | — | assunto "Precisa de você" (era "Precisam de você" até a DEC-187) | notificação "Um paciente precisa de você" | `agenda_chamados`, `atendimento_chamados`, DEC-171 |
+| O que espera a equipe em Hoje (pedido de pessoa, urgência, consultas novas, não pagas, sem telefone, documentos, o que fazer no Reservio) | **Precisa de você** (título do bloco em Hoje) | — | — | assunto "Precisa de você" (era "Precisam de você" até a DEC-187) | notificação "Um paciente precisa de você" | `agenda_chamados`, `atendimento_chamados`, DEC-171 |
 | Marcar se o paciente veio | **Chegou / Faltou** (na consulta que já começou) | — | — | — | — | `agenda_comparecimento`, `sql/075` |
 | O serviço opcional de R$ 999 (era a taxa de implantação) | **Implantação completa** | taxa de implantação | "Quero a Implantação completa" (opcional) | ficha › Contato "Implantação completa"; ação "Cancelar a cobrança da implantação" | "Implantação completa — RXSync" | `implantacao_completa`, `implantacao_suporte_ate`, DEC-182 |
 | As dicas da primeira vez em cada tela | **Tour**; "Rever o tour" (Conta › Ajuda) | — | — | — | — | `painel_usuarios.tour`, `tour_ler`, `tour_marcar` (29), DEC-178 |
@@ -137,14 +141,22 @@ padrão de nomes da #265 (DEC-239).
 | Quem contrata o RXSync | **clínica** (em tudo o que a clínica lê) | — | clínica | **cliente** só na Central (área "Clientes") e no código | clínica | exceções: `cliente_id` ("o código da clínica"), `cadastro`, "assinante" (o 31); DEC-239 |
 | O aviso ao sistema da clínica (Enterprise) | **aviso de evento** | — | — | aviso de evento | — | as tabelas `avisos_*`; DEC-239 |
 | O resumo de cada consulta e o do dia | **resumo do paciente** e **resumo da agenda** (a legenda "Resumo da conversa" da Agenda passou a "Resumo do paciente", DEC-273) | — | — | — | — | as colunas `briefing*`; DEC-239 |
-| A janela do site onde o visitante deixa a dúvida para a Maria (a assistente virtual da RXSync, uma IA) | — | — | — (o botão do canto do site) | — | **chat da Maria** (nunca "Assistente" sozinho: "Assistente" é a IA da clínica) | `assets/chat-maria.js`, workflow 45; DEC-266 |
+| A janela do site onde o visitante deixa a dúvida para a Maria (a IA da RXSync) | — | — | — (o botão do canto do site) | — | **chat do site** para o visitante: o título da janela é **"RXSync"**, com a linha "Atendimento automatizado", sem o nome da Maria nem "assistente virtual" (DEC-291); **chat da Maria** só nos documentos e no código (nunca "Assistente" sozinho: "Assistente" é a IA da clínica) | `assets/chat-maria.js`, workflow 45; DEC-266, DEC-291 |
 | O que a RXSync grava quando alguém envia pelo chat da Maria | — | — | — | **pedido do chat** (em Leads, "Chat do site") | "Pedido do chat" | `chat_pedidos`, `CHAT-NNN`, `sql/125`; DEC-266 |
-| ~~O Chatwoot do site~~ (saiu no passo 16, DEC-288) | — | — | — | — | ~~**chat da equipe**~~ (o nome saiu com ele; o `?suporte=1` abre o chat da Maria) | DEC-266, DEC-288 |
+| O Chatwoot do site, só até a faxina dele (DEC-288) | — | — | — | — | **chat da equipe** (só pelo `?suporte=1`; o atalho "Abrir o chat da equipe" saiu da janela do chat, DEC-291) | `?suporte=1`; DEC-266, DEC-291 |
+| O programa de indicação (DEC-297) | **Indicar uma clínica** (a linha e a página, a partir da parte 3) | — | — | **Indicações** (o bloco do Financeiro e a lista Financeiro › "Ver as indicações", com os filtros Para conferir, Em andamento, Meses ganhos e Não valeram); **Indicação** (o bloco da ficha › Cobrança) | "indicação" | `indicacoes`, `indicacao_ligada`, `sql/147`; DEC-297 |
+| O código de quem indica | **Seu link de indicação** (a partir da parte 3) | — | — | **Código dela** | o link do contratar com `?indicacao=` | `cadastro.indicacao_codigo`, `sql/147`; DEC-297 |
+| O prêmio de quem indica e o de quem é indicado | **mês grátis** e **15% de desconto na primeira mensalidade** | — | — | **Meses grátis** (ganhos, usados, a usar) e **Descontos de 15%** | "1 mês grátis" e "15% de desconto na primeira mensalidade" | `indicacoes.estado`, `indicacoes.desconto_valor`; DEC-297 |
 | O paciente que pediu para não receber o que a clínica inicia (retorno, convite para voltar, convite do Google) | **Não contatar** (filtro e etiqueta; botões "Marcar como não contatar" e "Voltar a contatar", DEC-273) | — (antes da DEC-273, os botões "Não quer receber avisos" e "Voltar a enviar avisos") | — | — | — | `paciente_nao_contatar`, `pacientes.nao_contatar_em` |
 | Criar a conta nova pelo site (o D1) | — | — | **Criar a conta** (o botão do `contratar.html`; a página "Comece os 7 dias grátis") | — | "Código para criar a sua conta na RXSync" | 20 `conta_pedir` e `conta_confirmar`, `sql/136`; DEC-285 |
 | O mínimo da conta nova, no primeiro acesso (o D3) | **Sobre a clínica** (botão "Continuar"; depois, os campos vivem em Assistente e em Agenda › Ajustes da agenda) | — | — | — | — | 29 `conta_minimo`, `sql/136`; DEC-285 |
-| Conectar o WhatsApp no primeiro acesso (o D4) | **Conectar o WhatsApp** (depois, Conta › WhatsApp da clínica) | — | "Conectar o WhatsApp" (o `conectar.html`, só do cadastro antigo) | — | — | 23 `qr` e `status`; o passo vem do `primeiro_acesso` do 29, `sql/138`; DEC-285 |
+| O responsável técnico no D3 (a cláusula 9.2) | **Responsável técnico**, **Registro no conselho** e a caixa "Declaro, como responsável técnico (…), que revisei e aprovo o conteúdo acima…" | — | — | — | — | 29 `conta_minimo`, `sql/151`; DEC-301 |
+| O WhatsApp no D3 do cadastro antigo sem o número | **WhatsApp da clínica** | — | — | — | — | 29 `conta_minimo` (`primeiro_numero`), `sql/151`; DEC-301 |
+| O próximo assunto que falta, no Hoje (o D5) | **Próximo passo** (nos "Primeiros passos") | — | — | — | — | — (só na tela, do que o painel já lê); DEC-301 |
+| O que a clínica contrata, antes de pagar (o D6) | **Resumo do contrato** (Prazo e cancelamento, Implantação completa, Limite de mensagens, O que a assistente não faz e o link "Termos de Uso") | — | — | — | — | 24 `assinatura_ver` (a franquia e a Implantação completa); DEC-302 |
+| Conectar o WhatsApp no primeiro acesso (o D4) | **Conectar o WhatsApp** (depois, Conta › WhatsApp da clínica) | — | — (o `conectar.html` saiu, DEC-301) | — | — | 23 `qr` e `status`; o passo vem do `primeiro_acesso` do 29, `sql/138` e `sql/151`; DEC-285, DEC-301 |
 | Copiar o código de 8 letras e números do D4 | **Copiar o código** | — | — | — | — | — (só na tela); DEC-285 |
+| A pergunta do D4, antes do código: o número que a assistente vai atender | **Qual número vai atender os pacientes?** (o WhatsApp do cadastro como sugestão, "Outro número" e o botão **Pedir o código**; na tela do código, **Trocar o número** volta à pergunta) | — | — | — | — | 23 `qr` com o `numero`, `rx_conexao_numero` (`sql/157`); DEC-310 |
 | Pedir outro código quando o WhatsApp não conectou | **Pedir um código novo** | — | — | — | — | 23 `qr`; DEC-285 |
 | Falar com uma pessoa da RXSync no D4 | **Preciso de ajuda** (abre um e-mail ao contato@rxsync.com.br) | — | — | — | — | — (Q-CP3-2); DEC-285 |
 
@@ -185,7 +197,6 @@ Os caminhos antigos que o servidor citava e o que ficou (PR da #219):
 | Central › Marketing (› Leads) e Central › Números de WhatsApp | `sql/031`, `032`, `058` | saíram com a prospecção (DEC-224) |
 | Central › Análise › Crescimento | 40, 41 | Central › Leads (desde o `sql/124`, DEC-264; antes, Central › Crescimento) |
 | Central › Ajustes | 50, `sql/062` | Central › Ajustes da Central (50 e `sql/079`) |
-| Central › Clientes › a clínica › Reenviar link de conexão | 22 | Central › Clientes › (a clínica), botão Ações, Reenviar o link de conexão |
 | Pacientes › Organizar › Importações | painel | Pacientes › Organizar › Importações |
 | Conta › Cancelar e excluir a conta | `conta-excluir.html` | Conta › Plano e pagamento › "Cancelar e excluir a conta" |
 
@@ -237,8 +248,8 @@ Todos saem pelo Resend. A entrega 5 muda só o visual (P12, onda 6) e o texto, c
 | 02 | Alerta na Central | aviso de Alertas ou falha (e o "Mandar alerta de teste"), só ao e-mail de cadastro da Central, sem o texto (DEC-179) | — |
 | 04 (banco) | Código de entrada na Central: (código) | entrar, criar ou trocar a senha da Central (DEC-186) | — |
 | 30 | Implantação completa — RXSync | quem marcou a Implantação completa, junto com a primeira cobrança (DEC-182; antes, "Taxa de implantação") | — |
-| 25 | Conecte o WhatsApp hoje e comece o teste · Seu teste: o que a assistente fez ontem (e os outros da jornada do teste) | jornada do dia 0 ao dia 5 do teste grátis (DEC-166, `sql/068`) | — |
-| banco (`termos_v12`) | Aviso dos Termos v12 (30 dias) | quando o Jean liga a chave `termos_v12` (DEC-286; antes, a `termos_v11`, a `termos_v10`, a `termos_v9` e a `termos_v8`) | — |
+| 25 | Conecte o WhatsApp hoje e comece o teste · Seu teste: o que a assistente fez ontem · Seu teste: o que a assistente fez nesta semana (e os outros da jornada do teste) | jornada do dia 0 ao dia 5 do teste grátis (DEC-166, `sql/068`); o da semana na clínica com a frequência semanal (DEC-330, `sql/176`) | — |
+| banco (`termos_versoes`, `termos_avisos`) | Termos atualizados (a faixa, com o aceite antecipado) | desde a publicação da versão nova; sem o aviso por e-mail, "A versão nova está disponível para aceite", sem data; com ele, "Valem para a sua clínica depois de" a data do aviso mais 30 dias (DEC-290; antes, a chave de cada versão na Central, da `termos_v8` à `termos_v12`) | — |
 
 Regras da onda 6 (P12): fonte do sistema (Arial ou Helvetica), cores escritas em cada elemento, 600 px de largura,
 fundo branco, logo em PNG, botão feito com tabela na cor da marca `#0A5148`, corpo de 16 px, sem SVG, sombra ou fundo
@@ -321,7 +332,7 @@ passo acontece; ⚠ marca um buraco e diz como o rebranding cobre (ou por que fi
 | Cancelar | equipe | Agenda → consulta → Cancelar → confirmar |
 | Enviar o link de pagamento | equipe | Agenda → consulta → Enviar link → confirmar |
 | Achar um paciente | equipe | Pacientes → buscar → tocar |
-| Pausar a assistente | dono, equipe | estado no alto › Pausar › confirmar |
+| Conectado ou desconectado (sem botão, DEC-334) | dono, equipe | estado no alto (só leitura) |
 | Testar a assistente | dono | estado no alto › Testar › confirmar |
 | Mudar o horário de atendimento | dono | Agenda › Ajustes da agenda › Horários de atendimento → Salvar |
 | Mudar um preço | dono | Assistente › O que ela sabe › Valores, convênios e regras → campo (salva ao sair) |
@@ -349,13 +360,16 @@ Nível = nível de confirmação (seção 7, regra 8). Workflow 24 quando não d
 | 8 | Retomar pelo aparelho lembrado | — | automático | — | 29 `retomar`, `lembranca_usada` | dono, equipe | diária |
 | 10 | Aceitar os Termos novos | faixa no alto | caixa + Aceitar | caixa | 29 `termos_aceitar` (`termos_estado` ao abrir) | dono | a cada versão |
 | 11 | Ver os Termos depois | faixa no alto | botão | — | — | dono | a cada versão |
-| 12 | Retomar a assistente | faixa no alto | botão | 0 | 29 `assistente_retomar` | dono, equipe | rara |
+| 12 | ~~Retomar a assistente~~ (saiu, DEC-334: reconectou, volta sozinha; a pausa de propósito só a Central desfaz) | — | — | — | — | — | — |
+| 12b | ~~Retomar a assistente~~ (saiu, DEC-334) | — | — | — | — | — | — |
+| 12c | ~~Retomar ao reconectar (DEC-317)~~ saiu (DEC-331): conectou, responde; reconectar não pergunta nada, e a parada pela desconexão volta sozinha | — | — | 0 | 29 `assistente_estado` (só relê) | dono | — |
 | 13 | Ação do estado (Testar, Conectar, Pagar agora, Continuar) | Hoje, cartão de estado | botão → tela | — | `abrir` (`conta`) | dono | rara |
 | 14 | Abrir uma consulta de hoje | Hoje, Consultas de hoje | linha → folha (celular) ou ao lado | — | (dados do `agenda_listar`) | equipe, dono | várias/dia |
 | 14b | Ver quem pediu uma pessoa ou teve urgência, e a hora em que a assistente volta a responder; "Resolvido" (S3, `sql/067`; a hora e o chamado que sai sozinho quando a equipe responde, `sql/074`) | Hoje › Precisa de você (no alto) | item → "Abrir no WhatsApp"; botão "Resolvido" | 0 | `agenda_chamados`, `agenda_chamado_resolver` | equipe | várias/dia |
 | 15 | Ver as consultas novas | Hoje › Precisa de você | item → Agenda, filtro Novas | — | `agenda_listar` | equipe | várias/dia |
 | 16 | Ver os documentos recebidos | Hoje › Precisa de você | item → Agenda › Documentos | — | `agenda_documentos` | equipe | semanal |
 | 17 | Ver as não pagas | Hoje › Precisa de você | item → Agenda, filtro Não pagas | — | `agenda_listar` (`nao_pagas`) | equipe | diária |
+| 17a | Ver as sem telefone e completar (DEC-329) | Hoje › Precisa de você | item → Agenda, filtro Sem telefone → consulta → "Remarcar" | 4 até salvar | `agenda_listar` (`sem_telefone`), `agenda_editar` | equipe | depois de importar |
 | 17a | Ver o que fazer no Reservio (DEC-248) | Hoje › Precisa de você | item → Agenda, filtro Para fazer no Reservio | — | 12 `status` (`pendencias`) | equipe | semanal |
 | 18 | Ver resultados | Hoje (números do mês) | link → Resultados | — | `indicadores` | dono | semanal |
 | 19 | Trocar o período (7/30/90) | Resultados | escolha · no lugar | — | `indicadores` (`dias`) | dono | mensal |
@@ -363,7 +377,7 @@ Nível = nível de confirmação (seção 7, regra 8). Workflow 24 quando não d
 | 21 | Trocar a visão (Lista, Dia, Semana, Mês) | Agenda | botões lado a lado | — | — (no aparelho) | equipe | diária |
 | 22 | Anterior, Hoje, Próximo | Agenda | 3 botões | — | `agenda_listar` (`de`, `ate`) | equipe | várias/dia |
 | 23 | Filtrar por médico | Agenda (só no modo médicos) | lista → folha | — | — (filtra no aparelho) | equipe | diária |
-| 24 | Filtros Todos, Novas, Próximas, Passadas, Canceladas, Não pagas e, com o Reservio, Para fazer no Reservio (DEC-248) | Agenda | filtros com contagem | — | `agenda_listar`; 12 `status` | equipe | várias/dia |
+| 24 | Filtros Todos, Novas, Próximas, Passadas, Canceladas, Não pagas, com o Reservio, Para fazer no Reservio (DEC-248) e, só com alguma, Sem telefone (DEC-329) | Agenda | filtros com contagem | — | `agenda_listar`; 12 `status` | equipe | várias/dia |
 | 25 | Nova consulta | Agenda (fixo embaixo no celular) | botão principal → folha | 1 | `agenda_criar` (o fim vai com os milissegundos do navegador; o 24 aceita desde 03/12/2026, antes recusava com `erro: dados`) | equipe | várias/dia |
 | 26 | Bloquear horário | Agenda › ⋯ Mais | botão → folha | 1 | `agenda_criar` (`servico = BLOQUEIO`) | equipe, dono | semanal |
 | 27 | Abrir uma consulta | Agenda | linha ou calendário → folha ou ao lado | — | (dados do `agenda_listar`) | equipe | várias/dia |
@@ -415,7 +429,7 @@ Nível = nível de confirmação (seção 7, regra 8). Workflow 24 quando não d
 | 69 | Desconectar o Reservio | idem | botão de perigo → janela | 2 | 12 `desconectar` (encerra as pendências) | dono | rara |
 | 70 | Integração com o Reservio | idem (topo da página) | liga/desliga | 0 | `salvar` (`func_reservio`) | dono | uma vez |
 | 71 | Enviar link de agendamento + o link | idem › Link do seu sistema | liga/desliga + campo | 0 / salva ao sair | `salvar` (`link_agendamento_ativo`, `link_agendamento`) | dono | uma vez |
-| 72 | Importar agenda (4 passos) | idem › Importar agenda | molde F | "Importar N": 2 | `agenda_importar` | dono | uma vez |
+| 72 | Importar agenda (4 passos; planilha CSV ou arquivo .ics, DEC-328: o .ics pula as colunas; a linha sem telefone entra, DEC-329) | idem › Importar agenda | molde F | "Importar N": 2 | `agenda_importar` | dono | uma vez |
 | 73 | Desfazer importação da agenda | idem › Importações | botão de perigo → janela | 2 | `agenda_importacoes`, `agenda_importacao_desfazer` | dono | rara |
 | 74 | Pedir ajuda para configurar | fim de Agenda › Ajustes da agenda | botão | 1 | `salvar` (`pedir_ajuda_agendamento`) | dono | uma vez |
 | 75 | Buscar paciente | Pacientes | busca | — | `paciente_listar` | equipe | diária |
@@ -433,8 +447,8 @@ Nível = nível de confirmação (seção 7, regra 8). Workflow 24 quando não d
 | 87 | Importar pacientes (4 passos) | Pacientes › Organizar | molde F | 2 | `paciente_importar` | dono | uma vez |
 | 88 | Desfazer importação de pacientes | Pacientes › Organizar › Importações | botão de perigo → janela | 2 | `paciente_importacoes`, `paciente_importacao_desfazer` | dono | rara |
 | 89 | Conhecer o plano Gestão (vitrine) | onde Pacientes seria usado (Essencial) | cartão do benefício → folha | — | (`recursos` do `abrir`) | dono | uma vez |
-| 90 | Pausar a assistente | estado no alto e Assistente | botão → janela | 2 (cláusula 8.4) | 29 `assistente_pausar` | dono, equipe | rara |
-| 91 | Retomar | idem e faixa | botão | 0 | 29 `assistente_retomar` | dono, equipe | rara |
+| 90 | ~~Pausar a assistente~~ (saiu, DEC-334: a pausa é pedida à RXSync, que pausa pela Central) | — | — | — | — | — | — |
+| 91 | ~~Retomar~~ (saiu, DEC-334) | — | — | — | — | — | — |
 | 92 | Testar a assistente | estado no alto e Assistente | botão → janela, depois o link | 2 | `salvar` (pendentes) e 23 `testar` | dono | rara |
 | 93 | Voltar a atender no WhatsApp | Assistente e faixa "Atendendo só no teste" | botão | 1 | 23 `whatsapp` | dono | rara |
 | 94 | Sua clínica (7), Jeito de conversar (6), Valores (4), Urgência (6), Limites (3), Informações extras (1) | Assistente, cada assunto | campos · página | salva ao sair | `salvar` | dono | mensal |
@@ -446,7 +460,8 @@ Nível = nível de confirmação (seção 7, regra 8). Workflow 24 quando não d
 | 99 | Ver plano, valor e cobranças | Conta › Plano e pagamento | leitura · página | — | `assinatura_ver` | só o dono | mensal |
 | 100 | Trocar de plano | idem | botão por plano → janela | 2 (valor antes e depois) | `assinatura_trocar_plano` | só o dono | rara |
 | 101 | Pagar o teste agora | idem (e cartão em Hoje) | botão → janela | 2 | `assinatura_pagar_teste` | só o dono | uma vez |
-| 101a | Escolher o plano e os dados de quem paga (a conta em teste sem plano, o cadastro progressivo, DEC-283) | Conta › Plano e pagamento › "Escolher o plano" | página (molde F): o plano, o ciclo, o CPF ou CNPJ com a consulta pública, o nome, o CEP, o endereço, o número, a Implantação completa + "Ir para o pagamento" | 2 de Hoje ("Pagar" na linha da situação e "Escolher o plano") | `assinatura_escolher_plano` (24 → `rx_conta_pagar`, `sql/137` → 30 `/cobrar-agora`) | só o dono | uma vez |
+| 101a | Escolher o plano e os dados de quem paga (a conta em teste sem plano, o cadastro progressivo, DEC-283) | Conta › Plano e pagamento › "Escolher o plano" | página (molde F): o plano, o ciclo, o CPF ou CNPJ com a consulta pública, o nome, o CEP, o endereço, o número, a Implantação completa, o resumo do contrato (DEC-302: 4 pontos e o link para os Termos) + "Ir para o pagamento" | 2 de Hoje ("Pagar" na linha da situação e "Escolher o plano") | `assinatura_escolher_plano` (24 → `rx_conta_pagar`, `sql/137` → 30 `/cobrar-agora`) | só o dono | uma vez |
+| 101b | Indicar uma clínica: o link, os meses grátis e as indicações (DEC-299) | Conta › Indicar uma clínica | página (molde D): o link e o código + "Compartilhar o link" (principal) e "Copiar o link"; os meses grátis; as indicações; as regras | 2 (Conta, "Indicar uma clínica") | `assinatura_indicacao` (24 → `rx_indicacao_painel`, `sql/149`) | só o dono | às vezes |
 | 102 | Pedir mudança de ciclo ou plano | idem | texto longo + Enviar | 1 | `assinatura_pedido` | só o dono | rara |
 | 103 | Desistir do cancelamento | idem (e cartão em Hoje) | botão | 1 | `assinatura_desistir` | só o dono | rara |
 | 104 | Cancelar e excluir a conta | Conta (fim, separado) | botão de perigo → janela → e-mail | 2 + e-mail | 29 `conta_exclusao_pedir` | só o dono | uma vez |
@@ -460,9 +475,11 @@ Nível = nível de confirmação (seção 7, regra 8). Workflow 24 quando não d
 | 112 | Termos, Privacidade, Falar com a RXSync | Conta › Ajuda | links → página externa | — | — | dono, equipe | rara |
 | 113 | Sair | Conta (fim) | botão | 0 | 29 `sair` | dono, equipe | rara |
 | 114b | Confirmar pelo cartão e ver o que mudou (S11, #203) | chat | "Confirmar" e "Não" debaixo da resposta que pergunta "Confirma?"; depois, "O que mudou" | 1 (a confirmação é a mensagem) | 13 `/assistente-dono` | dono, equipe | diária (Gestão) |
-| 114 | Abrir e fechar o chat | ícone no alto (só no Gestão) | ícone → ao lado ou tela cheia | — | 13 `/assistente-dono` | dono | diária (Gestão) |
+| 114 | Abrir e fechar o chat | balão do assistente, no canto de baixo (todos os planos; DEC-326) | balão → ao lado ou tela cheia; a apresentação no primeiro toque | — | 13 `/assistente-dono` | dono, equipe | diária |
+| 114c | Rever a apresentação | chat, no alto: "Como funciona" | 3 passos, "Pular" em todos | — | 29 `tour_ler`, `tour_marcar` | dono, equipe | rara |
+| 114d | Desfazer um ajuste | chat › "O que mudou" › "Desfazer" (24 horas; ao abrir a conversa, volta o que ainda dá para desfazer, de qualquer pessoa da clínica) | botão | 0 | 13 `/assistente-dono` (`desfazer`: o número; `listar`: a lista) | dono, equipe | rara |
 | 115 | Sugestões prontas | chat | chips | — | 13 | dono | semanal |
-| 116 | Escrever e enviar | chat | campo + botão | — | 13 (60 por dia) | dono | diária (Gestão) |
+| 116 | Escrever e enviar | chat | campo + botão | — | 13 (20 por dia no Essencial e no teste, 60 nos outros) | dono | diária |
 | 117 | Confirmar uma mudança pedida | chat | responder "sim" | a do assistente | 13 (`dono_pode_editar`) | dono | semanal |
 | 118 | Ligar o assistente (quando desligado) | chat | atalho → 107 | — | — | só o dono | uma vez |
 | 119 | Buscar | lupa ou ⌘K no alto | tela cheia ou janela | — | — (no aparelho) | dono, equipe | semanal |
@@ -526,7 +543,8 @@ travar recurso de outro plano e 21 janelinhas de confirmação do navegador).
 | Salvo | "Salvo" some em 3 s; chave: mensagem com "Desfazer" | mensagem rápida; a folha fecha | a linha atualiza | — |
 | Sem conexão | faixa no alto; o texto fica com "Não foi salvo · Tentar de novo" (não salva sozinho depois); chaves travadas | travados | o que já estava carregado continua | — |
 | Sessão vencida (`entrar: true`) | a entrada abre por cima, sem recarregar e sem perder o texto (só na memória) | o pedido refaz depois de entrar | — | precisa de teste novo (entrega 2) |
-| Pausada | faixa; tudo continua editável | Testar avisa que está pausada | normal | `painel_pausa_acessos.mjs` |
+| Pausada | em Hoje e em Conta › WhatsApp da clínica, o cartão "A assistente está pausada" (quem pausou, quando, o que para), sem botão: a volta é com a RXSync (DEC-334); a clínica "Em teste" pausada aparece parada, nunca atendendo; nas outras telas, a faixa; tudo continua editável. Desconectado, "Desconectado, a assistente parou"; reconectou, volta sozinha (DEC-331) | Testar avisa que está pausada | normal | `painel_pausa_acessos.mjs`, `painel_pausa_visivel.mjs` |
+| Desconectado (DEC-331) | o estado no alto "Desconectado"; em Hoje e em Conta › WhatsApp da clínica, o cartão "Desconectado, a assistente parou" ("Ela volta a responder sozinha quando o WhatsApp da clínica conectar de novo.", com "Reconectar"); a faixa "Desconectado, a assistente parou."; conectado de novo, "Conectado, a assistente está respondendo" (o servidor: `pausa_motivo` "desconectado", `sql/177`) | — | normal | `painel_pausa_visivel.mjs`, `painel_whatsapp_pix.mjs` |
 | Atendendo só no teste | faixa "Não está atendendo no WhatsApp · Voltar" (desde o PR E de 27/10/2026, S1, aparece já ao abrir: `conta.atendendo_teste` do 24) | normal | normal | — |
 | WhatsApp desconectado | faixa "WhatsApp desconectado: a assistente não está respondendo. · Reconectar" no alto de todas as telas (DEC-223, `conta.whatsapp_desconectado`); o "Reconectar" abre a tela do WhatsApp da clínica já pedindo o código (1 toque, DEC-251); some quando a conexão volta | normal | normal | `painel_whatsapp_pix.mjs` |
 | Link de antes, com `?t=` (DEC-212, DEC-213) | o painel não abre: a entrada normal, sem aviso; o `?t=` não é lido | idem | normal | `painel_entrada.mjs` |
@@ -539,12 +557,14 @@ travar recurso de outro plano e 21 janelinhas de confirmação do navegador).
 | Cancelamento agendado (30 dias) | cartão em Hoje com a data e "Desistir do cancelamento" | — | — | — |
 | Teste encerrado, falta pagar | cartão em Hoje com "Pagar o teste agora" | — | — | — |
 | Nunca conectou o WhatsApp (PR 5 da #225, item 22) | sem a faixa "Atendendo só no teste"; o cartão "Falta conectar o WhatsApp" em Hoje com "Conectar" (principal) e "Testar a assistente" ou "Testar de novo" (secundário) | "Testar a assistente" abre a folha do teste sem confirmação e sem tirar nada do ar | normal | `painel_sem_whatsapp.mjs` |
+| A assistente ainda não está no ar (DEC-315) | o cartão de estado e o estado do alto dizem "A assistente ainda não está no ar" e o que falta: "Falta conectar o WhatsApp da clínica" (com "Conectar") ou, com o WhatsApp conectado e o go-live parado (`golive_parado` do 24, só com a clínica ainda indo ao ar), "falta a RXSync terminar de ligar a assistente", sem "Conectar"; nos primeiros passos, "WhatsApp conectado" fica feito. No primeiro acesso, conectado antes do go-live: "A assistente ainda não está no ar" e "WhatsApp conectado. Pondo a assistente no ar…" (de 15 em 15 segundos; passados 10 minutos, o que falta, e a página continua perguntando de minuto em minuto, sem "Ir para o painel", que voltaria a este passo). Em Conta › WhatsApp da clínica e no `conectar.html`, conectado antes do go-live também diz "ainda não está no ar" | normal | normal | `painel_sem_whatsapp.mjs`, `painel_primeiro_acesso.mjs` |
 | No navegador, sem o app instalado (PR 7, DEC-178; auditoria de 01/11/2026) | a linha "Instalar o painel" nos primeiros passos ou, sem eles, no bloco "Neste aparelho", no fim de Hoje; abre a folha com o passo a passo do iPad e do iPhone e "Agora não" (30 dias neste aparelho) | — | — | `painel_sem_whatsapp.mjs` |
 | App instalado, sem notificações (PR 7, DEC-181; auditoria de 01/11/2026) | a linha "Ativar notificações", no mesmo lugar; a folha explica e tem "Ativar notificações" e "Agora não"; desligar é nos Ajustes do aparelho (não há linha em Conta) | — | — | — |
 | Primeira vez numa tela da tarefa (PR 10, DEC-178; por tarefa desde a DEC-191) | o cartão do tour no canto: 9 paradas na ordem do primeiro dia (Hoje com os Primeiros passos, o estado da assistente e "Precisa de você"; Conta › WhatsApp da clínica; Agenda › Ajustes da agenda › Horários de atendimento; Assistente › Mensagens automáticas; Assistente, "O que ela sabe"; Agenda; Conta › Pessoas › Equipe), cada uma com o que fazer, com "Continuar", "Ver depois" e "Pular"; "Rever o tour" em Conta › Ajuda. Com o cartão de estado em Hoje, o tour de Hoje espera Hoje abrir de novo, e o cartão do tour vai para o alto se cobrir a área apontada (auditoria de 01/11/2026) | — | — | `painel_tour.mjs` |
 
 A faixa no alto mostra um estado por vez, nesta ordem: sem conexão › fim ou suspensa › pausada › atendendo só no
-teste › Termos › crie sua senha.
+teste › Termos › crie sua senha. A faixa da pausa não aparece em Hoje nem em Conta › WhatsApp da clínica, onde o
+próprio cartão diz a pausa (DEC-317): assim, a pausa fica à vista mesmo com a faixa do WhatsApp desconectado no alto.
 
 ## 9. Arquitetura, os 8 moldes e as regras de disposição
 
@@ -597,7 +617,7 @@ de mim → o conteúdo → o resto → o que é perigoso, no fim.
 
 | Tela nova | Molde | Ordem dos blocos | Vem de |
 | --- | --- | --- | --- |
-| Hoje | A | faixa de estado · primeiros passos (só no começo; com o cartão de estado, sem repetir o WhatsApp; com a linha de instalar ou de notificações) · precisa de você (não pagas, não vistas, documentos) · consultas de hoje · amanhã em uma linha · 3 números do mês + "Ver resultados" · "Neste aparelho" (instalar ou notificações, quando não há primeiros passos; [auditoria de 01/11/2026](../auditorias/2026-11-01-fluxo-e-design.md), FD-01) | Hoje |
+| Hoje | A | faixa de estado · primeiros passos (só no começo; com o cartão de estado, sem repetir o WhatsApp; com a linha de instalar ou de notificações) · precisa de você (não pagas, não vistas, sem telefone, documentos) · consultas de hoje · amanhã em uma linha · 3 números do mês + "Ver resultados" · "Neste aparelho" (instalar ou notificações, quando não há primeiros passos; [auditoria de 01/11/2026](../auditorias/2026-11-01-fluxo-e-design.md), FD-01) | Hoje |
 | Agenda | B | visão (Dia, Semana) e data na mesma fileira · filtro por médico (só com médicos) · lista ou calendário · "+ Nova consulta" fixo · botão "Ajustes da agenda" ao lado do ⋯ (antes "Horários", DEC-197; #219: antes só pela lupa; não é uma quarta aba porque as abas são visões do mesmo conteúdo, regra 5) · ⋯ Mais: Bloquear horário, Exportar (as canceladas no filtro Canceladas, DEC-273) | aba Consultas da Agenda |
 | Consulta | C (folha no celular) | paciente, hora e estado · Paga, Enviar link, Remarcar · dados, perguntas antes de agendar, observações · abrir no WhatsApp · Cancelar (no fim) | linha da agenda |
 | Agenda › Lista de espera | B (visão da Agenda) | lista da fila | aba Espera |
@@ -640,9 +660,12 @@ de mim → o conteúdo → o resto → o que é perigoso, no fim.
 14. Um jeito de salvar por seção: chave salva na hora; campo salva ao sair; nunca os dois com "Salvar" na mesma seção.
 15. Sempre um "‹ Voltar" visível fora do primeiro nível.
 
-**O chat:** ícone no alto, como na Central (DEC-145): ao lado a partir de 1.180 px, tela cheia abaixo. No Essencial o
-ícone não aparece; o benefício aparece uma vez em Hoje (dá para fechar) e na Conta. No topo do chat: "Também no seu
-WhatsApp, pelos números autorizados". Depois de uma mudança confirmada com "sim", a tela recarrega a agenda e avisa "A
+**O chat (DEC-326):** o balão do assistente, no canto de baixo de todas as telas, em todos os planos (no celular só o
+desenho, ao lado da ação fixa, que encolhe; do iPad em diante com o nome; some com a conversa aberta e com o teclado);
+ao lado a partir de 1.180 px, tela cheia abaixo. O balão não conta como ação principal da tela (o `painel_alcance.mjs`
+o ignora). No primeiro toque, a apresentação do assistente (3 passos); "Como funciona" revê. No topo do chat, só com o
+`assistente_dono`: "Também no seu WhatsApp, pelos números autorizados"; no Essencial, o convite do WhatsApp aparece uma
+vez em Hoje (dá para fechar). Depois de uma mudança confirmada com "sim", a tela recarrega a agenda e avisa "A
 agenda foi atualizada".
 
 **Os moldes nas outras ondas:** o site segue a ordem de página de venda (promessa, prova, como funciona, preço, perguntas,
@@ -660,7 +683,8 @@ flowchart LR
   REC --> PRE[pré-consulta] --> FP[func_preconsulta] --> PER[Perguntas<br/>gerais ou por tipo]
   MM -.->|tipos| PER
   REC --> REL[relacionamento] --> RET[retorno + prazo] & REA[reativação + quando] --> LIM[limite por dia]
-  REC --> GES[assistente de gestão] --> ADA[assistente_dono_ativa] --> CHAT[números, pode alterar, resumo, CHAT]
+  REC --> GP[assistente_painel, todos] --> ADA[assistente_dono_ativa] --> CHAT[pode alterar, CHAT, balão]
+  REC --> GES[assistente_dono] --> ZAP[números autorizados, resumo do dia]
   REC --> PAC[pacientes] --> APAC[aba Pacientes, importar]
   PL[func_pagamento_link] --> LK[link, frase, valor, no lembrete]
   PL --> NC[nova consulta: Enviar link · consulta: Enviar link agora · Não paga]
@@ -677,8 +701,9 @@ com os horários de lembrete (≠ "Não enviar"). Outras: `func_tipo_visita` só
 
 **Quem e em que estado:** papel equipe → somem Plano, Equipe, Acessos, Baixar dados, Reconectar e conectar o Asaas;
 Contato e Assistente de gestão travados. Sessão → Pausar, Reconectar, Termos, Equipe, Acessos e
-Baixar dados. Situação da conta → cartão de estado. Pausa → faixa em todas as telas; o painel só retoma a pausa que ele
-fez. Testar → o WhatsApp para até "Voltar a atender". Fim do contrato → só baixar e sair.
+Baixar dados. Situação da conta → cartão de estado. Pausa → o cartão em Hoje e em Conta › WhatsApp da clínica e a faixa
+nas outras telas; o painel retoma a pausa que ele fez e a que a Central fez a pedido da clínica, nunca a parada da
+RXSync (DEC-317). Testar → o WhatsApp para até "Voltar a atender". Fim do contrato → só baixar e sair.
 
 Na tela: a chave fica no alto do bloco que ela libera; o bloco que depende de outra coisa diz a dependência numa linha
 com atalho ("Pausada enquanto o Reservio estiver ligado. Ver Integração →"); "O que ela faz" mostra todas as funções
@@ -801,9 +826,9 @@ para a entrada (estado "Sessão vencida"). O formato completo de cada resposta e
 | Tela | Chama | Usa da resposta |
 | --- | --- | --- |
 | Abertura (todas) | 24 `abrir` | `ok`, `mensagem`, `entrar`, `papel` (`dono` ou `equipe`), `editaveis` (os 74 campos), `somenteLeitura` (`razao_social`, `cnpj`, `representante_nome`, `representante_cpf`, `endereco_faturamento`, `plano`, `valor_mensal`, `numero_whatsapp`), `recursos` (`documentos`, `fila`, `pesquisa`, `reconhecer`, `tipo_visita`, `empilhamento`, `preconsulta`, `medicos`, `relacionamento`, `assistente_dono`, `pacientes`; `teste_gestao`, desde o `sql/068`: a faixa do teste em Hoje diz "Durante o teste, tudo do plano Gestão está liberado.", DEC-166), `conta` (`situacao`: `em_teste`, `teste_aguardando`, `teste_encerrado`, `suspenso`, `cancelado`; `no_ar`, `dias_restantes`, `trial_fim_br`, `cancelar_em` em dd/mm/aaaa enquanto o dia não chegou: o 24 só passou a mandar no pente fino da camada 3, I-03, e até lá o aviso "Cancelamento agendado … Desistir do cancelamento" de Hoje nunca aparecia) e o limite de Informações extras (`limite_catalogo`) |
-| Abertura (com sessão) | 29 `termos_estado`, `assistente_estado` | `pendente`, link e data dos Termos; `so_baixar` (fim do contrato); a pausa (`ativo`, `status`, `pausada_em`, `pode_pausar`, `pode_retomar`); `sair` |
+| Abertura (com sessão) | 29 `termos_estado`, `assistente_estado` | `pendente`, link e data dos Termos; `so_baixar` (fim do contrato); a pausa (`ativo`, `status`, `pausada_em`, `pausa_motivo`: `painel`, `pedido` ou `rxsync`, DEC-317; `pode_pausar`, `pode_retomar`); `sair` |
 | Hoje | `agenda_listar`, `agenda_documentos`, `indicadores` (os 3 números, depois) | consulta: `id`, `inicio`, `fim`, `nome_paciente`, `telefone_paciente`, `servico`, `observacoes`, `criado_por` (`ia` ou equipe), `visto`, `presenca_confirmada`, `pago_em`, `pago_origem`, `status`; documento: `recebido_em` |
-| Agenda | `agenda_listar` (`de`, `ate`; `nao_pagas`) | o mesmo da consulta, mais `medico_id`, `tipo_consulta_id`, `pagamento_link_enviado_em`, `origem_externa`, `no_externo`, `externo_plataforma`, `preconsulta` (as respostas), `paciente_id` |
+| Agenda | `agenda_listar` (`de`, `ate`; `nao_pagas`; `sem_telefone`, DEC-329) | o mesmo da consulta, mais `medico_id`, `tipo_consulta_id`, `pagamento_link_enviado_em`, `origem_externa`, `no_externo`, `externo_plataforma`, `preconsulta` (as respostas), `paciente_id` |
 | Consulta | `agenda_criar`, `agenda_editar` (de novo, com o encaixe permitido, depois do erro "conflito" ou "fora da grade"), `agenda_pago`, `agenda_visto`, `agenda_visto_desfazer`, `agenda_pagamento_enviar`, `agenda_cancelar` (com `motivo` e `motivo_outro`, opcionais), `agenda_cancelar_desfazer`, `agenda_comparecimento` (`valor`: `chegou`, `faltou` ou vazio), `agenda_excluir` | `ok`, `mensagem`, `pagamento.mensagem` (o resultado do envio do link) |
 | Agenda › Lista de espera, Documentos | `agenda_fila`; `agenda_documentos`, `agenda_documento_excluir` | as linhas da fila; os documentos com `recebido_em` |
 | Agenda › Ajustes da agenda (grade) | `agenda_grade_listar`, `agenda_grade_salvar` | a grade por dia (faixas de início e fim); o aviso do Reservio ou do modo médicos |
@@ -811,12 +836,12 @@ para a entrada (estado "Sessão vencida"). O formato completo de cada resposta e
 | Perguntas antes de agendar | `agenda_preconsulta_listar`, `agenda_pergunta_salvar`, `agenda_pergunta_ativo` | as perguntas (texto, vale para, obrigatória, ordem, ativa) |
 | Feriados | `agenda_feriados_ver`, `agenda_feriados_salvar` | estado, cidade, facultativos, "Atendo" e "Não atender" (`assets/municipios/` para a lista) |
 | Receber dos pacientes | `salvar`; 32 `situacao`, `conectar`, `desconectar`; `agenda_medicos_listar` e `agenda_tipo_salvar` (os tipos) | os campos `func_pagamento_link`, `pagamento_link`, `pagamento_texto`, `pagamento_valor_padrao`, `pagamento_no_lembrete`; a situação do Asaas (a chave nunca volta) |
-| Integração e planilhas | 12 `status`, `conectar`, `configurar`, `atualizar_opcoes`, `sincronizar`, `desconectar`, `pendencia_resolver`, `pendencia_reabrir` (também em Hoje e na Agenda, DEC-248); `agenda_importar`, `agenda_importacoes`, `agenda_importacao_desfazer` | a situação do Reservio, os serviços e profissionais; o relatório da importação (o arquivo é lido no aparelho) |
+| Integração e planilhas | 12 `status`, `conectar`, `configurar`, `atualizar_opcoes`, `sincronizar`, `desconectar`, `pendencia_resolver`, `pendencia_reabrir` (também em Hoje e na Agenda, DEC-248); `agenda_importar`, `agenda_importacoes`, `agenda_importacao_desfazer` | a situação do Reservio, os serviços e profissionais; o relatório da importação (o arquivo, CSV ou .ics, é lido no aparelho; do .ics, a prévia diz quantas entram sem telefone e sem lembrete, DEC-328) |
 | Pacientes e Paciente | `paciente_listar`, `paciente_ver`, `paciente_salvar`, `paciente_juntar`, `paciente_nao_contatar`, `paciente_excluir`, `paciente_duplicados`, `paciente_importar`, `paciente_importacoes`, `paciente_importacao_desfazer` | a lista paginada (50 por vez) e a ficha: `nome`, `telefone`, `email`, `data_nascimento`, `observacao`, código, consultas futuras e passadas, "não contatar", de onde veio |
 | Assistente (páginas) | `salvar` (campo a campo, ao sair) | `ok`, `mensagem` (o motivo quando recusa, por exemplo recurso do Gestão) |
 | Assistente › Perguntas frequentes (S2, `sql/076`) | 24 `faq_listar`; `faq_salvar` (`itens`: a lista inteira, cada uma com `id` quando já existe, `pergunta` e `resposta`) | `itens`, `antigas` (as sem o marcador, que só a RXSync muda), `limite` (20), `limite_pergunta` (200), `limite_resposta` (800); ao salvar, `ok` ou `mensagem` |
 | Consulta › Ver a conversa (S5, `sql/077`) | 24 `agenda_conversa` (`id`) | `ok`, `mensagens` (`de`: `paciente`, `assistente` ou `equipe`; `texto`; `em`), `sem_conversa` ou `mensagem` |
-| Assistente (estado) | 29 `assistente_pausar`, `assistente_retomar`; 23 `testar`, `whatsapp` | a pausa; o link do teste |
+| Assistente (estado) | 29 `assistente_estado` (o pausar e o retomar saíram do painel, DEC-334, e da lista do 29, DEC-338); 23 `testar`, `whatsapp` | o estado; o link do teste |
 | Resultados | `indicadores` (`dias`), `agenda_avaliacoes` | `conversas`, `tempo_resposta_seg`, `agendadas_ia`, `agendadas_manual`, `taxa_agendamento`, `canceladas`, `fila_entradas`, `vagas_repostas` (e os do período anterior); as avaliações (`pesquisa_nota`, `pesquisa_comentario`) |
 | Conta › Plano e pagamento | `assinatura_ver`, `assinatura_trocar_plano`, `assinatura_pagar_teste`, `assinatura_escolher_plano` (DEC-283), `assinatura_pedido`, `assinatura_desistir`; 29 `conta_exclusao_pedir` | `plano`, `plano_chave`, `valor`, `situacao`, `proximo_vencimento`, `cancelar_em`, `trial_fim`, as cobranças (`historico`, `abertas`); na conta em teste sem plano, `sem_plano`, `primeira_cobranca`, `implantacao_valor` e `email_cobranca` |
 | Conta › Assinatura e WhatsApp › WhatsApp da clínica | 23 `status`, `qr` | a situação da conexão e o código (só na tela) |
@@ -984,7 +1009,11 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-239](../decisoes.md#dec-239) · O padrão de nomes da #265: as linhas novas do dicionário (Central, clínica × cliente, aviso de evento, resumo do paciente e da agenda) e as exceções escritas; as renomeações depois da Fase 4
 - [DEC-243](../decisoes.md#dec-243) · O código do WhatsApp que não vem: a tela espera uns 45 segundos, avisa a RXSync e diz à clínica o que fazer
 - [DEC-283](../decisoes.md#dec-283) · Conta › Plano e pagamento › "Escolher o plano" (o D6 do cadastro progressivo): a conta em teste sem plano escolhe o plano e passa os dados de quem paga; a cobrança pelo 30, como no "pagar o teste"
+- [DEC-302](../decisoes.md#dec-302) · O resumo do contrato no "Escolher o plano", antes do "Ir para o pagamento": prazo e cancelamento conforme o ciclo e os 7 dias para desistir, a Implantação completa e a franquia vindas do 24, o que a assistente não faz e o link para os Termos
+- [DEC-301](../decisoes.md#dec-301) · O cadastro antigo no primeiro acesso, no passo em que parou (`sql/151`); o responsável técnico e, ao cadastro antigo sem o número, o WhatsApp da clínica em "Sobre a clínica"; o "Próximo passo" no Hoje; `/painel/#codigo` abre a entrada só com o código
 - [DEC-285](../decisoes.md#dec-285) · O primeiro acesso da conta nova (o D3 "Sobre a clínica" e o D4 "Conectar o WhatsApp", só o dono, sem o menu, pelo `primeiro_acesso` do termos_estado, `sql/138`), a entrada só com o código no e-mail e os nomes novos do dicionário
+- [DEC-317](../decisoes.md#dec-317) · A pausa visível: "A assistente está pausada" com "Retomar a assistente" em Hoje e em Conta › WhatsApp da clínica, a pergunta ao reconectar com a pausa e o retomar da pausa a pedido da clínica (substitui em parte a DEC-136)
+- [DEC-310](../decisoes.md#dec-310) · O D4 pergunta antes do código "Qual número vai atender os pacientes?" (o do cadastro como sugestão, ou outro; "Pedir o código" e "Trocar o número"), e o código sai para o número escolhido
 
 ## 13. Depois dos testes do Jean de 31/10/2026 (#225)
 
@@ -1022,4 +1051,6 @@ painel, por PR do `rxsync`:
 - **Entrada:** o botão se chama "Criar senha" (o nome que os e-mails do 22, 23 e 24 e o `sql/079` já citavam) e a caixa
   dos Termos diz a versão do link (FD-18, FD-19).
 - **"Precisa de você"** em tudo o que se vê, também na notificação e na Central (FD-04).
-
+- [DEC-290](../decisoes.md#dec-290) · A faixa "Termos atualizados" pela data do aviso de cada clínica, sem chave na Central
+- [DEC-291](../decisoes.md#dec-291) · O dicionário: a janela do chat do site com o título "RXSync" e "Atendimento automatizado", sem o nome da Maria; o "chat da equipe" sem atalho na janela
+- [DEC-326](../decisoes.md#dec-326) · O dicionário: o balão do assistente, a apresentação do assistente ("Como funciona") e o "Desfazer" no "O que mudou"; as ações 114 a 116

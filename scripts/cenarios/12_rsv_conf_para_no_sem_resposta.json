@@ -1,0 +1,81 @@
+{
+  "_sobre": "Workflow 12, rodada, conferência (DEC-311): o Reservio não responde à primeira conferência: a rodada para ali e não chama o Reservio para as outras consultas (tenta na próxima). (antes: psql -f scripts/cenarios/12_reservio_dados.sql -c \"INSERT INTO agendamentos (id, cliente_id, nome_paciente, telefone_paciente, servico, inicio, fim, status, criado_por, externo_plataforma, externo_id, externo_inicio, externo_fim) VALUES (9920, 'rsv-cli', 'Paciente Dois', '5548999990020', 'Consulta', '@DIA+1@T14:00:00-03:00', '@DIA+1@T14:40:00-03:00', 'confirmado', 'manual', 'reservio', 'bk-dois', '@DIA+1@T14:00:00-03:00', '@DIA+1@T14:40:00-03:00')\")",
+  "inicio": "A cada 2 minutos",
+  "itens": [
+    {}
+  ],
+  "seguir": true,
+  "http": {
+    "GET /v2/businesses/b1/bookings?sort=-createdAt&include=event,client": {
+      "statusCode": 200,
+      "body": {
+        "data": [],
+        "included": [],
+        "links": {
+          "next": null
+        }
+      }
+    },
+    "GET /v2/businesses/b1/bookings/bk-old?include=event": {
+      "statusCode": 503,
+      "body": {}
+    },
+    "GET /v2/businesses/b1/bookings/bk-dois?include=event": {
+      "statusCode": 200,
+      "body": {
+        "data": {
+          "id": "bk-old",
+          "type": "booking",
+          "attributes": {
+            "state": "confirmed",
+            "createdAt": "@DIA-3@T14:00:00Z",
+            "updatedAt": null
+          },
+          "relationships": {
+            "event": {
+              "data": {
+                "type": "event",
+                "id": "ev-bk-old"
+              }
+            }
+          }
+        },
+        "included": [
+          {
+            "type": "event",
+            "id": "ev-bk-old",
+            "attributes": {
+              "start": "@DIA+1@T09:00:00-03:00",
+              "end": "@DIA+1@T09:40:00-03:00"
+            },
+            "relationships": {
+              "resource": {
+                "data": {
+                  "type": "resource",
+                  "id": "r1"
+                }
+              },
+              "service": {
+                "data": {
+                  "type": "service",
+                  "id": "s40"
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "_depois_sql": "SELECT (SELECT externo_conferido_em IS NULL FROM agendamentos WHERE id = 9901) AS c1, (SELECT externo_conferido_em IS NULL FROM agendamentos WHERE id = 9920) AS c2",
+  "_espera": [
+    "\"c1\":true",
+    "\"c2\":true"
+  ],
+  "_nao_espera": [
+    "bk-dois"
+  ],
+  "_ambiente": {
+    "SIMULAR_AGORA": "@DIA+0@T12:00:00-03:00"
+  }
+}

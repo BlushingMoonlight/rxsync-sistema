@@ -1,0 +1,38 @@
+{
+  "_sobre": "Workflow 13 (DEC-326, sql/173): no painel do Essencial, o pedido à IA vai sem as ferramentas do plano Gestão (o \"Achar cliente\" diz quais ficam de fora: documentos, lista de espera, pesquisa e recado aos pacientes). Dados inventados.",
+  "inicio": "Montar o pedido à IA (dono)",
+  "ate": "Montar o pedido à IA (dono)",
+  "itens": [
+    {
+      "sistema": "Instruções fixas inventadas do assistente.\n\nO QUE VALE SÓ PARA ESTA MENSAGEM\nAGORA: segunda.",
+      "mensagem": "Avisa os pacientes de amanhã que vou atrasar."
+    }
+  ],
+  "fixos": {
+    "Achar cliente": [
+      {
+        "cliente_id": "CLI-T173-E",
+        "sessao": "sessao-inventada",
+        "ip": "",
+        "nav": "",
+        "rodada": 1,
+        "fora": [
+          "ver_documentos",
+          "ver_lista_espera",
+          "ver_avaliacoes",
+          "avisar_pacientes"
+        ]
+      }
+    ]
+  },
+  "_espera": [
+    "\"name\":\"ver_agenda\"",
+    "\"name\":\"propor_ajuste\""
+  ],
+  "_nao_espera": [
+    "\"name\":\"avisar_pacientes\"",
+    "\"name\":\"ver_documentos\"",
+    "\"name\":\"ver_lista_espera\"",
+    "\"name\":\"ver_avaliacoes\""
+  ]
+}

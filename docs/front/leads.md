@@ -9,7 +9,7 @@ para a sessão que vai escrever o código.
 
 **Estado:** o fluxo, o encaixe e a prancheta saíram e o Jean aprovou todas as sugestões em 05/12/2026 (DEC-264, seção
 6), e o código saiu com a DEC-267 (`sql/124`, o 04 e a seção Leads da Central), com o teto de 30 e-mails de lead por
-dia ao Jean. O `lead.atualizado` da Maria (Q-LD-2) espera o PR no `marialuisa-sistema` e nasce desligado. O e-mail ao Jean a
+dia ao Jean. O `lead.atualizado` da Maria (Q-LD-2): o lado da RXSync saiu com a DEC-341 (o workflow 48 e o `sql/182`) e ligou com o `sql/185`; o envio da Maria saiu no marialuisa-sistema#223 e liga pelo "liga rxsync.lead" do Jean. O e-mail ao Jean a
 cada lead novo (o 20, o 40 e o 41) e o lead novo sempre à Maria com a chave dela (`sql/123`) já saíram com a DEC-261;
 esta visão não muda nenhum dos dois.
 
@@ -70,13 +70,17 @@ reversível e não apaga nada.
 
 **Os estados** (cada um com cor, ícone e palavra):
 - **Sem resposta:** ninguém respondeu ainda. Depois de 24 horas, sobe para **atenção** no Hoje (o número da seção conta);
-- **Em conversa:** o Jean marcou "Já respondi" (ou a Maria escreveu, quando ela devolver isso, Q-LD-2);
+- **Em conversa:** o Jean marcou "Já respondi", ou a Maria escreveu, a pessoa respondeu, pediu o link ou criou a conta
+  de teste (o `lead.atualizado`, DEC-341);
 - **Encerrado:** virou cliente (sozinho, quando o mesmo telefone ou e-mail aceita os Termos), não quis, pediu para parar
   (`pessoa.saiu` da Maria, ou o Jean) ou sem retorno (o Jean).
 
 **O que a Maria fez** (a linha do tempo do lead): "Avisada" (o evento entrou na fila), "Recebeu" (2xx), "Não recebeu"
 (erro ou desistência, com o tipo), e, quando ela devolver, "Escreveu", "Respondeu", "Marcou conversa com o Jean",
-"Pediu para parar". Hoje a Maria só devolve o `pessoa.saiu` (seção 8.4 do plano dela); o resto é a Q-LD-2.
+"Pediu para parar". Com a DEC-341, a Maria devolve o `lead.atualizado` (workflow 48): "A Maria abriu a conversa",
+"Respondeu à Maria", "Pediu o link à Maria", "Criou a conta de teste" e "Disse à Maria que não quer" (este encerra como
+"Não quis"), cada um com a hora e sem nada da conversa; o "Pediu para a Maria parar" vem do `pessoa.saiu` (46). O mais
+novo aparece também no item da lista e no alto do lead (0 toque a mais: está onde o Jean já olha).
 
 **Sem internet ou com a Central fora:** o e-mail ao Jean continua sendo a garantia; a visão é o lugar de trabalhar e
 de conferir, não o único aviso.

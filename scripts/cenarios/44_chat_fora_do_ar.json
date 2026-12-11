@@ -1,0 +1,20 @@
+{
+  "_sobre": "Workflow 44 (sql/145, DEC-293): com a Maria configurada e 2 chat.iniciado pendentes há mais de 10 minutos (a próxima tentativa longe, como depois de um 5xx), o chat do site está fora pela fila parada: o 44 avisa Alertas, sem dado pessoal, só com quantos esperam e há quanto tempo, e grava a hora do aviso. (antes: psql -c \"INSERT INTO config_segredos (nome, valor) VALUES ('maria_url', 'https://maria.exemplo.test'), ('maria_eventos_chave', repeat('k', 40)) ON CONFLICT (nome) DO UPDATE SET valor = EXCLUDED.valor\" -c \"INSERT INTO maria_saida (tipo, ref_externa, corpo, criado_em, proxima_em) VALUES ('chat.iniciado', 'CHAT-951', '{}', now() - interval '11 minutes', now() + interval '1 hour'), ('chat.iniciado', 'CHAT-952', '{}', now() - interval '12 minutes 30 seconds', now() + interval '1 hour')\")",
+  "inicio": "Todo minuto",
+  "itens": [
+    {}
+  ],
+  "mostrar_corpo_http": true,
+  "_espera": [
+    "Ler a queda do chat → Notificar (chat fora do ar)",
+    "alertas",
+    "O chat do site está fora do ar: 2 pedidos esperam a entrega à Maria, o mais antigo há 12 minutos. Enquanto isso, a janela do chat mostra o formulário de contato do site.",
+    "Banco depois: [{\"avisado\":true}]"
+  ],
+  "_nao_espera": [
+    "CHAT-951",
+    "CHAT-952",
+    "Mandar à Maria"
+  ],
+  "_depois_sql": "SELECT valor ? 'avisado_em' AS avisado FROM estado_workflows WHERE workflow = '44_chat_queda' AND chave = 'ultimo'"
+}

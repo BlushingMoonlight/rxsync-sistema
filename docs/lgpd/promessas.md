@@ -48,7 +48,7 @@ repositório (tarefa do Jean). ★ = linha que não estava na versão anterior d
 | 23 | Link da política da clínica na primeira mensagem | Anexo I 1 | 🟡 | só se a clínica preencher `link_privacidade` (opcional) | — |
 | 24 | Sem diagnóstico, prescrição nem interpretação de exames | Política 4.3; Termos 8.6 | ✅ | prompt do 10; leitura de documentos só administrativa | — |
 | 25 ★ | No Essencial, a assistente não abre anexos e diz que a equipe vai ver | Anexo I 3 | ✅ | 10 "Ler o documento?" (recurso `documentos`) | — |
-| 26 ★ | Pausa a pedido; a resposta da equipe na conversa pausa a IA (padrão 2 h) | Termos 8.4, 10.3(iii); Anexo I 1 | ✅ | 29 `assistente_pausar` (DEC-136); 10 "Verificar silêncio humano" | — |
+| 26 ★ | Pausa a pedido; a resposta da equipe na conversa pausa a IA (padrão 2 h) | Termos 8.4, 10.3(iii); Anexo I 1 | ✅ | a Central, "Pausar a pedido da clínica" (`situacao_pausar`; desde a DEC-334 o painel não pausa); 10 "Verificar silêncio humano" | — |
 | 27 ★ | Retomada (padrão 3 h), lembretes (padrão 24 e 2 h), cancelamento pelo paciente na hora | Anexo I 1 | ✅ | 10 e 11; painel (padrões) | — |
 | 28 ★ | Fila: uma pessoa por vez, 1 hora; documentos até 8 MB; assistente de gestão 60 perguntas/dia | Anexo I 3 | ✅ | 11; 10; 13 `dono_limite_dia` | — |
 | 29 ★ | Pesquisa: 1 a cada 30 dias; convite do Google a todos, 1 por ano; nota de 0 a 6 avisa a equipe | Anexo I 3; Política 4.2 | ✅ | 11, 10 "Classificar avaliação" (`nota <= 6`), 14 | — |
@@ -66,6 +66,7 @@ repositório (tarefa do Jean). ★ = linha que não estava na versão anterior d
 | 36 | ~~Chat do site~~ (saiu na Política v31, DEC-288) | — | ✅ o chat do site no Chatwoot saiu; a caixa sai pela mão do Jean, e os **contatos** dela sem conversa entram na rotina dos contatos antigos, que só conta até o Jean dizer "pode" (chave `chatwoot_contatos_antigos`, DEC-149) | **N-33** |
 | 36a | Cadastro iniciado e não concluído (Política v28) | 12 meses depois da última mudança no cadastro | ✅ o 03 (`rx_cadastro_parado_doze_meses`, `sql/121`, DEC-259); cenário `35_aceite_whatsapp_sql121_teste` | — |
 | 36b | Aviso à Maria (nome, telefone e e-mail do lead à assistente virtual, Política v28) | o corpo sai assim que o aviso termina; a linha, 30 dias depois | ✅ o 44 (`rx_maria_saida_lote` e `rx_maria_saida_resultado`, `sql/122`, DEC-260); teste `36_maria_saida_sql122_teste` | — |
+| 36c | O que a Maria fez com cada lead (o `lead.atualizado`: só a situação e a hora, sem a conversa; DEC-341) e a marca da Maria na `leads_marcas` ("Em conversa" ou encerrado como "Não quis", com os códigos do pedido) | o evento: 90 dias, todo dia; a marca: 12 meses, ou quando o lead some (decisão do Jean de 11/12/2026: a Política diz a verdade, sem mudar o sistema) | ✅ o 03 (`rx_limpeza_prazos`, `sql/182`; `rx_leads_marcas_limpar`, `sql/124`); teste `48_maria_lead_sql182_teste` | Política v37 (seções 3, 5 e 8; `sql/183`) |
 | 37 | ~~Prazos da prospecção~~ | saíram da Política na v26 (DEC-224); os dados saíram no `sql/112` | — | — |
 | 38 | ~~Demonstração por link: uso 180 d do último acesso; o link, até 180 d~~ | saiu da Política na v23 (DEC-214) | — | — |
 | 39 | ~~Demonstração do projeto sob medida: 90 d do último uso por aparelho; IP resumido~~ | saiu da Política na v25 (DEC-221); as tabelas e a `demo_limpar` saíram no `sql/107` | — | — |

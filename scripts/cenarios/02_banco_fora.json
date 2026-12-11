@@ -1,13 +1,10 @@
 {
   "_sobre": "Workflow 02 (DEC-055): aviso do 12 com nome de paciente e o banco fora. Esperado: Resumir aviso e Gravar aviso vêm primeiro; Gravar falha, segue (procura os aparelhos para a notificação) e a execução termina normalmente (DEC-184).",
-  "inicio": "Receber aviso",
+  "inicio": "Aviso de outro workflow",
   "itens": [
     {
-      "body": {
-        "categoria": "alertas",
-        "texto": "🔁 Integração (CLI-007): conflito ao enviar para o Reservio. Maria da Silva, seg 14/10 10:00."
-      },
-      "headers": {}
+      "categoria": "alertas",
+      "texto": "🔁 Integração (CLI-007): conflito ao enviar para o Reservio. Maria da Silva, seg 14/10 10:00."
     }
   ],
   "falhar": [

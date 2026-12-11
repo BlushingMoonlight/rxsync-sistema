@@ -169,44 +169,66 @@
     {
       "id": "438d1df6-a372-4468-8799-99ad0d813e8e",
       "name": "Notificar (aviso de evento não entregue)",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
       "onError": "continueRegularOutput",
       "position": [
         1344,
         220
       ],
       "parameters": {
-        "method": "POST",
-        "url": "https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io/webhook/notificar",
-        "authentication": "genericCredentialType",
-        "genericAuthType": "httpHeaderAuth",
-        "sendBody": true,
-        "bodyParameters": {
-          "parameters": [
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "h3mha5Vz9UKKlWZM",
+          "cachedResultName": "02 - Sistema - Avisos"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "categoria": "alertas",
+            "texto": "=⚠️ Aviso de evento NÃO entregue (7 tentativas em cerca de 21 horas)\n\nCliente: {{ $json.cliente_id }}\nEvento: {{ $json.evento }}\nAviso: {{ $json.aviso_id }}\nÚltima resposta: {{ $json.ultimo_status || 'sem resposta' }} {{ $json.ultimo_erro }}\n\nConfira o endereço do sistema da clínica (avisos_destinos) e fale com a clínica."
+          },
+          "matchingColumns": [],
+          "schema": [
             {
-              "name": "categoria",
-              "value": "alertas"
+              "id": "categoria",
+              "displayName": "categoria",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
             },
             {
-              "name": "texto",
-              "value": "=⚠️ Aviso de evento NÃO entregue (7 tentativas em cerca de 21 horas)\n\nCliente: {{ $json.cliente_id }}\nEvento: {{ $json.evento }}\nAviso: {{ $json.aviso_id }}\nÚltima resposta: {{ $json.ultimo_status || 'sem resposta' }} {{ $json.ultimo_erro }}\n\nConfira o endereço do sistema da clínica (avisos_destinos) e fale com a clínica."
+              "id": "texto",
+              "displayName": "texto",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "cliente_id",
+              "displayName": "cliente_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": true
             }
-          ]
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
         },
+        "mode": "each",
         "options": {
-          "response": {
-            "response": {
-              "neverError": true
-            }
-          },
-          "timeout": 15000
-        }
-      },
-      "credentials": {
-        "httpHeaderAuth": {
-          "id": "7RJK1QI2PSCAwlSg",
-          "name": "Evolution API"
+          "waitForSubWorkflow": false
         }
       }
     },

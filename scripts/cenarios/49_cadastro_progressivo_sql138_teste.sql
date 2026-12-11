@@ -2,8 +2,9 @@
 -- sql/historico/ e sql/ aplicados (o banco-modelo dos cenários serve). Tudo roda numa transação desfeita no fim; os dados
 -- são inventados.
 -- Confere: a versão da Política gravada no código (a aceita fica, a outra vira a vigente); o passo do primeiro acesso
--- (clinica, whatsapp ou vazio) só para a conta que nasceu pelo código no e-mail e ainda sem go-live; e que o
--- termos_estado leva o passo sem mudar o resto (a conta do cadastro antigo e a equipe ficam iguais); e que a limpeza
+-- (clinica, whatsapp ou vazio) para a conta ainda sem go-live (desde o sql/151, DEC-301, também a do cadastro antigo:
+-- a em teste vai a "Sobre a clínica", a em implantação a "Conectar o WhatsApp"); e que o termos_estado leva o passo sem
+-- mudar o resto (a equipe fica igual); e que a limpeza
 -- de todo dia (rx_limpeza_prazos, o 03) apaga o pedido do código com mais de 90 dias.
 -- Uso: psql -v ON_ERROR_STOP=1 -d <banco de teste> -f scripts/cenarios/49_cadastro_progressivo_sql138_teste.sql
 BEGIN;
@@ -12,7 +13,8 @@ CREATE FUNCTION pg_temp.ok(p boolean, p_msg text) RETURNS void LANGUAGE plpgsql 
 BEGIN IF NOT COALESCE(p, false) THEN RAISE EXCEPTION 'ERRO: %', p_msg; END IF; RAISE NOTICE 'ok: %', p_msg; END $$;
 CREATE FUNCTION pg_temp.pedir(p_email text, p_tel text, p_politica text) RETURNS jsonb LANGUAGE sql AS $$
   SELECT rx_conta('conta_pedir', jsonb_build_object('nome', 'Pessoa Inventada', 'email', p_email, 'whatsapp', p_tel, 'aceite', true,
-    'versao_termos', '2026-12-v11', 'versao_politica', p_politica), '9.9.8.' || right(p_tel, 1), 'iPhone · Safari');
+    'versao_termos', rx_termos_vigente()->>'versao',  -- a versão mais nova do banco, não uma fixa
+    'versao_politica', p_politica), '9.9.8.' || right(p_tel, 1), 'iPhone · Safari');
 $$;
 CREATE FUNCTION pg_temp.politica(p_email text) RETURNS text LANGUAGE sql AS $$
   SELECT aceite->>'versao_politica' FROM conta_codigos WHERE email_hash = rx_central_sha(p_email) ORDER BY id DESC LIMIT 1;
@@ -27,32 +29,33 @@ CREATE FUNCTION pg_temp.estado(p_token text) RETURNS jsonb LANGUAGE sql AS $$
   SELECT rx_painel('termos_estado', p_token, '{}', '9.9.8.9', 'iPad · Safari')->'resposta';
 $$;
 
--- 1) A versão da Política (desde o sql/140, a vigente é a v31 e a v30 continua aceita; o 50_politica_sql140_teste.sql
--- confere a troca).
-SELECT pg_temp.ok((rx_politica_vigente()->'aceitas') ? '2026-12-v30', 'a v30 é uma das versões aceitas');
-SELECT pg_temp.pedir('p30@clinica-t138.test', '41999993101', '2026-12-v30');
-SELECT pg_temp.pedir('p29@clinica-t138.test', '41999993102', rx_politica_vigente()->>'versao');
+-- 1) A versão da Política (a v37 desde o sql/183, DEC-341, com a v36 ainda aceita).
+SELECT pg_temp.ok(rx_politica_vigente()->>'versao' = '2026-12-v37' AND (rx_politica_vigente()->'aceitas') ? '2026-12-v36', 'a Política vigente é a v37, com a v36 aceita');
+SELECT pg_temp.pedir('p30@clinica-t138.test', '41999993101', '2026-12-v37');
+SELECT pg_temp.pedir('p29@clinica-t138.test', '41999993102', '2026-12-v36');
 SELECT pg_temp.pedir('pxx@clinica-t138.test', '41999993103', 'v-qualquer');
 SELECT pg_temp.pedir('pvz@clinica-t138.test', '41999993104', '');
-SELECT pg_temp.ok(pg_temp.politica('p30@clinica-t138.test') = '2026-12-v30' AND pg_temp.politica('p29@clinica-t138.test') = rx_politica_vigente()->>'versao',
+SELECT pg_temp.ok(pg_temp.politica('p30@clinica-t138.test') = '2026-12-v37' AND pg_temp.politica('p29@clinica-t138.test') = '2026-12-v36',
   'a versão aceita que a página mandou fica gravada');
-SELECT pg_temp.ok(pg_temp.politica('pxx@clinica-t138.test') = rx_politica_vigente()->>'versao' AND pg_temp.politica('pvz@clinica-t138.test') = rx_politica_vigente()->>'versao',
+SELECT pg_temp.ok(pg_temp.politica('pxx@clinica-t138.test') = '2026-12-v37' AND pg_temp.politica('pvz@clinica-t138.test') = '2026-12-v37',
   'a versão desconhecida ou vazia vira a vigente');
 
 -- 2) O primeiro acesso. N (conta nova, antes do mínimo), W (conta nova, depois do mínimo), L (conta nova no ar),
 -- A (cadastro antigo em implantação, no conectar), T (cadastro antigo em teste).
 INSERT INTO cadastro (cliente_id, email, status, ativo, modalidade, plano, token_autoedicao, data_golive, onboarding_status, data_aceite, versao_termos)
-VALUES ('CLI-T138P-N', 'n@clinica-t138.test', 'Em teste', 'NAO', 'teste', '', 'T138PNabcdefghijkmnopqrstu', '', 'Minimo', '2026-12-06 09:00:00', '2026-12-v11'),
-       ('CLI-T138P-W', 'w@clinica-t138.test', 'Em implantação', 'NAO', 'teste', '', 'T138PWabcdefghijkmnopqrstu', '', 'Concluido', '2026-12-06 09:00:00', '2026-12-v11'),
-       ('CLI-T138P-L', 'l@clinica-t138.test', 'Ativo', 'SIM', 'teste', '', 'T138PLabcdefghijkmnopqrstu', '2026-12-06 10:00:00', 'Concluido', '2026-12-06 09:00:00', '2026-12-v11'),
-       ('CLI-T138P-A', 'a@clinica-t138.test', 'Em implantação', 'NAO', 'contratado', 'Essencial', 'T138PAabcdefghijkmnopqrstu', '', 'Concluido', '2026-11-20 09:00:00', '2026-12-v11'),
-       ('CLI-T138P-T', 't@clinica-t138.test', 'Em teste', 'NAO', 'teste', 'Gestao', 'T138PTabcdefghijkmnopqrstu', '', 'Enviado', '2026-11-20 09:00:00', '2026-12-v11');
+VALUES ('CLI-T138P-N', 'n@clinica-t138.test', 'Em teste', 'NAO', 'teste', '', 'T138PNabcdefghijkmnopqrstu', '', 'Minimo', '2026-12-06 09:00:00', (rx_termos_vigente()->>'versao')),
+       ('CLI-T138P-W', 'w@clinica-t138.test', 'Em implantação', 'NAO', 'teste', '', 'T138PWabcdefghijkmnopqrstu', '', 'Concluido', '2026-12-06 09:00:00', (rx_termos_vigente()->>'versao')),
+       ('CLI-T138P-L', 'l@clinica-t138.test', 'Ativo', 'SIM', 'teste', '', 'T138PLabcdefghijkmnopqrstu', '2026-12-06 10:00:00', 'Concluido', '2026-12-06 09:00:00', (rx_termos_vigente()->>'versao')),
+       ('CLI-T138P-A', 'a@clinica-t138.test', 'Em implantação', 'NAO', 'contratado', 'Essencial', 'T138PAabcdefghijkmnopqrstu', '', 'Concluido', '2026-11-20 09:00:00', (rx_termos_vigente()->>'versao')),
+       ('CLI-T138P-T', 't@clinica-t138.test', 'Em teste', 'NAO', 'teste', 'Gestao', 'T138PTabcdefghijkmnopqrstu', '', 'Enviado', '2026-11-20 09:00:00', (rx_termos_vigente()->>'versao'));
 INSERT INTO aceites_documentos (cliente_id, documento, versao, contexto, ip, user_agent, aceito_em)
-SELECT x, 'termos', '2026-12-v11', 'cadastro_conta', '9.9.8.7', 'teste', now() FROM unnest(ARRAY['CLI-T138P-N', 'CLI-T138P-W', 'CLI-T138P-L']) x;
+SELECT x, 'termos', (rx_termos_vigente()->>'versao'), 'cadastro_conta', '9.9.8.7', 'teste', now() FROM unnest(ARRAY['CLI-T138P-N', 'CLI-T138P-W', 'CLI-T138P-L']) x;
+UPDATE cadastro SET aprovacao_conteudo = 'SIM' WHERE cliente_id = 'CLI-T138P-W';   -- o mínimo grava a aprovação do RT (sql/151)
 SELECT pg_temp.ok(rx_painel_primeiro('CLI-T138P-N') = 'clinica', 'a conta nova antes do mínimo vai a "Sobre a clínica"');
 SELECT pg_temp.ok(rx_painel_primeiro('CLI-T138P-W') = 'whatsapp', 'a conta nova depois do mínimo vai a "Conectar o WhatsApp"');
 SELECT pg_temp.ok(rx_painel_primeiro('CLI-T138P-L') = '', 'a conta nova no ar vê o painel de sempre');
-SELECT pg_temp.ok(rx_painel_primeiro('CLI-T138P-A') = '' AND rx_painel_primeiro('CLI-T138P-T') = '', 'o cadastro antigo não passa pelo primeiro acesso');
+SELECT pg_temp.ok(rx_painel_primeiro('CLI-T138P-A') = 'whatsapp' AND rx_painel_primeiro('CLI-T138P-T') = 'clinica',
+  'o cadastro antigo continua no primeiro acesso, de onde parou (sql/151)');
 SELECT pg_temp.ok(rx_painel_primeiro('CLI-NAO-EXISTE') = '' AND rx_painel_primeiro(NULL) = '', 'cliente que não existe: vazio');
 
 -- 3) O termos_estado leva o passo; o resto fica igual.
@@ -62,7 +65,7 @@ SELECT pg_temp.ok(pg_temp.estado(repeat('a1', 32))->>'primeiro_acesso' = 'clinic
   AND pg_temp.estado(repeat('a1', 32))->>'papel' = 'dono' AND NOT (pg_temp.estado(repeat('a1', 32))->>'pendente')::boolean,
   'o dono da conta nova recebe o passo "clinica", sem Termos pendentes');
 SELECT pg_temp.ok(pg_temp.estado(repeat('b1', 32))->>'primeiro_acesso' = 'whatsapp', 'depois do mínimo, o passo "whatsapp"');
-SELECT pg_temp.ok(pg_temp.estado(repeat('c1', 32))->>'primeiro_acesso' = '', 'o dono do cadastro antigo recebe o passo vazio');
+SELECT pg_temp.ok(pg_temp.estado(repeat('c1', 32))->>'primeiro_acesso' = 'whatsapp', 'o dono do cadastro antigo em implantação recebe o passo "whatsapp" (sql/151)');
 SELECT pg_temp.ok(NOT (pg_temp.estado(repeat('e1', 32)) ? 'primeiro_acesso') AND pg_temp.estado(repeat('e1', 32))->>'papel' = 'equipe',
   'a equipe recebe a resposta de antes, sem o passo');
 

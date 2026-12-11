@@ -1,6 +1,6 @@
 {
-  "_sobre": "Workflow 10, prompt do \"Agente IA\" (DEC-282): da segunda resposta em diante, o prompt diz que ela já se apresentou e não deve dizer de novo que é assistente virtual; a última pergunta feita vai junto. Dados inventados.",
-  "inicio": "Agente IA",
+  "_sobre": "Workflow 10, prompt (o \"Montar as instruções\", DEC-321) (DEC-282): da segunda resposta em diante, o prompt diz que ela já se apresentou e não deve dizer de novo que é assistente virtual; a última pergunta feita vai junto. DEC-307: só cumprimenta se a pessoa cumprimentou agora, e a última resposta vai junto para não ser repetida. Dados inventados.",
+  "inicio": "Montar as instruções",
   "mostrar_prompt": true,
   "itens": [
     {
@@ -16,7 +16,8 @@
       "empilhar_txt": "",
       "reservio_txt": "",
       "medicos_txt": "",
-      "ultima_pergunta_txt": "A ÚLTIMA PERGUNTA FEITA À PESSOA NESTA CONVERSA: \"Como posso ajudar?\"."
+      "ultima_pergunta_txt": "A ÚLTIMA PERGUNTA FEITA À PESSOA NESTA CONVERSA: \"Como posso ajudar?\".",
+      "ultima_resposta_txt": "SUA ÚLTIMA RESPOSTA NESTA CONVERSA FOI: \"Oi! Aqui é a Rúbia, assistente virtual do consultório da Dra. Ana Teste. Como posso ajudar?\". Não mande nenhuma frase dela de novo."
     }
   ],
   "fixos": {
@@ -40,11 +41,13 @@
       }
     ]
   },
-  "ate": "Agente IA",
+  "ate": "Montar as instruções",
   "_espera": [
-    "VOCÊ JÁ CUMPRIMENTOU E SE APRESENTOU NESTA CONVERSA",
+    "VOCÊ JÁ SE APRESENTOU NESTA CONVERSA",
     "não diga de novo que é assistente virtual",
-    "A ÚLTIMA PERGUNTA FEITA À PESSOA NESTA CONVERSA: \\\"Como posso ajudar?\\\""
+    "A ÚLTIMA PERGUNTA FEITA À PESSOA NESTA CONVERSA: \\\"Como posso ajudar?\\\"",
+    "Só cumprimente (oi, bom dia, boa tarde, boa noite) se a pessoa cumprimentou agora",
+    "SUA ÚLTIMA RESPOSTA NESTA CONVERSA FOI"
   ],
   "_nao_espera": [
     "ESTA É A PRIMEIRA RESPOSTA"

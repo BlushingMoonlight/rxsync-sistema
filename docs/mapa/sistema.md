@@ -1,4 +1,4 @@
-# Sistema (workflows 00 a 06)
+# Sistema (workflows 00 a 09)
 
 [← Mapa](README.md)
 
@@ -9,12 +9,14 @@ Junto vem o caminho de publicação pelo GitHub Actions, que é o que leva este 
 
 | Nº | Workflow | Dispara | Banco | Chama | Serviços externos |
 |---|---|---|---|---|---|
-| 00 | Sistema - Aplicar SQL (GitHub) | webhook `POST /aplicar-sql` (GitHub Actions) | `config_segredos` (token); chaves públicas do GitHub (`token.actions.githubusercontent.com`, sem credencial; assinatura pelo crypto do Node, DEC-228, ou pelo Web Crypto, DEC-108); `rx_aplicar_sql` → `deploy_sql`; `estado_workflows` (aviso do dia sem o crypto no n8n) | — | GitHub (quem chama); Central › Avisos (Alertas) a cada pedido recusado, pelo `/notificar` (DEC-106) |
-| 01 | Sistema - Alerta de erro | falha em qualquer workflow (gatilho de erro do n8n) | `rx_central_falha_gravar` → `central_falhas` (workflow, nó e execução, sem a mensagem) | o 02 (`/notificar`, assunto Falhas), menos quando a falha é do próprio 02 | Resend: "Falha no n8n (no workflow de avisos)" a contato@rxsync.com.br quando a falha é do 02 (DEC-184) |
-| 02 | Sistema - Avisos (o nome mudou em 01/11/2026; o id e os endereços não mudaram) | webhook `POST /notificar` (os workflows) e `POST /notificar-github` (GitHub Actions); de hora em hora, a chave das notificações | lê `config_segredos` (token do GitHub; token errado avisa em Alertas, DEC-106); `rx_central_aviso_gravar` → `central_avisos` (com o texto, 90 dias, DEC-179); as inscrições das notificações (`central_push`, `painel_push`) | — | o serviço de notificações da Apple e dos navegadores (sinal vazio, VAPID, DEC-181); Resend: "Alerta na Central" (só os urgentes, sem o texto) |
-| 03 | Sistema - Limpeza de dados | todo dia às 3h13 (Brasília) | apaga em `respostas_preconsulta`, `agendamentos` (corta o briefing), `api_uso`, `relacionamento_envios`, `avisos_saida`, `avisos_teste_recebidos`, `api_envios` e, pela `rx_central_limpar` e pela `rx_painel_limpar`, nas tabelas da Central e da entrada do painel (desde o `sql/059`, também a equipe removida e os convites vencidos); pela `rx_limpeza_prazos`, `pacientes_exclusoes` (5 anos), `conversas_envios` (12 meses), o `mini_teste` (90 dias, desde o `sql/062`, N-35), o pedido do chat da Maria (`chat_pedidos`: a dúvida e o nome quando entregues ou em 30 dias, a linha em 6 meses, `sql/125`) e o pedido do código de criar a conta (`conta_codigos`, 90 dias, `sql/138`, DEC-285); e os contatos do Chatwoot sem conversa que sobraram das clínicas que já saíram e da caixa do chat do site (N-33, DEC-149: só a contagem até o Jean ligar a chave `chatwoot_contatos_antigos`). Os outros prazos (`conta_exclusoes`, `central_lembrancas`) estão no [banco](banco.md), seção 10. Etapa que falha avisa em Alertas ("Notificar (limpeza falhou)", DEC-134). O nó "Apagar chat do site" (as conversas da caixa do site com mais de 180 dias) saiu com o Chatwoot do site (DEC-288) | `config_segredos` (`chatwoot_token`) | Chatwoot (só os contatos sem conversa) |
+| 00 | Sistema - Aplicar SQL (GitHub) | webhook `POST /aplicar-sql` (GitHub Actions) | `config_segredos` (token); chaves públicas do GitHub (`token.actions.githubusercontent.com`, sem credencial; assinatura pelo crypto do Node, DEC-228, ou pelo Web Crypto, DEC-108); `rx_aplicar_sql` → `deploy_sql`; `estado_workflows` (aviso do dia sem o crypto no n8n) | — | GitHub (quem chama); Central › Avisos (Alertas) a cada pedido recusado, pelo 02 (DEC-106, DEC-296) |
+| 01 | Sistema - Alerta de erro | falha em qualquer workflow (gatilho de erro do n8n) | `rx_central_falha_gravar` → `central_falhas` (workflow, nó e execução, sem a mensagem) | o 02 (sub-workflow, assunto Falhas, DEC-296), menos quando a falha é do próprio 02 | Resend: "Falha no n8n (no workflow de avisos)" a contato@rxsync.com.br quando a falha é do 02 (DEC-184) |
+| 02 | Sistema - Avisos (o nome mudou em 01/11/2026; o id e o `/notificar-github` não mudaram) | os workflows, pelo gatilho "Aviso de outro workflow" (sub-workflow, sem webhook e sem senha; o `/notificar` saiu, DEC-296); webhook `POST /notificar-github` (GitHub Actions); de hora em hora, a chave das notificações | lê `config_segredos` (token do GitHub; token errado avisa em Alertas, DEC-106); `rx_central_aviso_gravar` → `central_avisos` (com o texto, 90 dias, DEC-179); as inscrições das notificações (`central_push`, `painel_push`) | — | o serviço de notificações da Apple e dos navegadores (sinal vazio, VAPID, DEC-181); Resend: "Alerta na Central" (só os urgentes, sem o texto) |
+| 03 | Sistema - Limpeza de dados | todo dia às 3h13 (Brasília) | apaga em `respostas_preconsulta`, `agendamentos` (corta o briefing), `api_uso`, `relacionamento_envios`, `avisos_saida`, `avisos_teste_recebidos`, `api_envios` e, pela `rx_central_limpar` e pela `rx_painel_limpar`, nas tabelas da Central e da entrada do painel (desde o `sql/059`, também a equipe removida e os convites vencidos); pela `rx_limpeza_prazos`, `pacientes_exclusoes` (5 anos), `conversas_envios` (12 meses), o `mini_teste` (90 dias, desde o `sql/062`, N-35), o pedido do chat da Maria (`chat_pedidos`: a dúvida e o nome quando entregues ou em 30 dias, a linha em 6 meses, `sql/125`) e o pedido do código de criar a conta (`conta_codigos`, 90 dias, `sql/138`, DEC-285); as propostas do assistente de gestão (`assistente_propostas`, 2 dias, nó "Apagar propostas do assistente", `rx_assistente_propostas_limpar`, `sql/173`, DEC-326); o chat do site no Chatwoot (180 dias, nó "Apagar chat do site", `chatwoot_token`); e os contatos do Chatwoot sem conversa que sobraram das clínicas que já saíram (N-33, DEC-149: só a contagem até o Jean ligar a chave `chatwoot_contatos_antigos`). Os outros prazos (`conta_exclusoes`, `central_lembrancas`) estão no [banco](banco.md), seção 10. Etapa que falha avisa em Alertas ("Notificar (limpeza falhou)", DEC-134) | `config_segredos` (`chatwoot_token`) | Chatwoot (só a caixa do site) |
 | 04 | Sistema - Central do administrador | webhook `POST /central` (página `central/`) | `rx_central*` (ver [central](central.md)) | o 02 (avisos de entrada e das ações) | Resend (o código de entrada ao e-mail de cadastro, DEC-186); o 06 (IA da Central, DEC-145) e o 31 (na hora, DEC-205) como sub-workflows; sem Face ID desde a DEC-109: a entrada lembrada vai pela lembrança do aparelho, conferida no banco |
 | 05 | Sistema - Coleta da central | todo dia às 23h50; a cada 10 minutos; webhook `POST /central-github` (Action) | `indicadores_dia`, `central_whatsapp`, `central_github` | — | Evolution API (leitura) |
+| 08 | Sistema - Perguntar à IA (DEC-321) | só pelo 06, pelo 10 e pelo 13 (Executar outro workflow; a lista de quem pode chamar nos ajustes), com a origem, a clínica, o pedido e o estado da volta | `rx_ia_escolher`, `rx_ia_uso_registrar` → `ia_uso`, `rx_ia_reserva_ligar`, `rx_ia_falha_avisar` (`sql/168`); não guarda execuções | o 02 (por dentro do n8n, sem senha, DEC-296; Alertas: a reserva ligada, a falha do Claude, a recusa e a falha da OpenAI, sem a conversa) | Anthropic (credencial "API do Claude (RXSync)", o Sonnet 5.5, com o cache) e OpenAI (a reserva, "OpenAI account") |
+| 09 | Sistema - Voltar à IA (DEC-321) | de hora em hora (minuto 17) | `estado_workflows` (`ia`, `reserva`): `rx_ia_reserva_desligar` | o 02 (o Claude voltou) | Anthropic (uma chamada mínima ao Haiku 5.5, só com a reserva ligada) |
 | 06 | Sistema - Assistente da Central | só pelo 04 (Executar outro workflow), com o número do pedido (`sql/061`, DEC-145) | `rx_central_ia_pegar`, `rx_central_ia_passo` (só estas, o `verificar.mjs` confere) | — | OpenAI (até 4 rodadas, o modelo do 10 e do 13). Não guarda execuções, nem as com erro (passam dados de clientes); falha vai ao 01 só com o tipo do erro. Os lugares que ele cita e o "Conferir caminhos da resposta" saem da lista dos caminhos (`scripts/ia_listas.mjs --gravar`), regravada sem a prospecção (DEC-224) |
 
 Todos os workflows, menos o 01, têm o 01 como "workflow de erro": quando um nó falha, o n8n chama o 01.
@@ -45,9 +47,10 @@ flowchart LR
 |---|---|---|
 | Merge na `main` | Action "Publicar no banco e no n8n" | Roda quando muda algo em `n8n/` ou `sql/`. Pula só a cópia do robô (autor `rxsync-backup` e mensagem começando por `[backup]`, #96); um commit de pessoa com "[backup]" no texto é publicado. Só lê o repositório (`permissions: contents: read`, #97). |
 | Action de publicação | workflow 00 | Desde o PR 1 de 22/10/2026 (#144, DEC-141): primeiro o pedido `estado` (`scripts/publicacao.mjs`), que devolve o último commit publicado com sucesso e os SQL já aplicados (`rx_publicacao`); a lista de workflows compara com aquele commit (o que ficou para trás numa publicação que falhou entra na seguinte; o "Run workflow" sem "todos" também), e só os SQL que faltam vão ao 00, cada um com o cabeçalho `X-Deploy-Token` e a prova do GitHub. O banco roda só o que ainda não rodou; se um falhar, para tudo e nenhum workflow é publicado. No fim, a etapa 4 grava o commit (pedido `publicado`, em `estado_workflows`, `00_publicacao`). Sem o estado (00 antigo ou fora do ar), faz como antes: o push atual e todos os SQL. Teste: `node scripts/testar_publicacao.mjs`. |
-| workflow 00 | Postgres | `rx_aplicar_sql(token, arquivo, conteúdo)`: confere o token em `config_segredos`, roda o arquivo numa transação e anota em `deploy_sql` (devolve aplicado, já aplicado ou já aplicado com conteúdo diferente). Do `sql/054` em diante, o arquivo começa com `SET LOCAL lock_timeout = '5s'`: se outra transação segurar uma tabela dele, falha em 5 segundos (a publicação fica vermelha; é só rodar de novo) em vez de travar a agenda ou o cadastro (DEC-122). |
+| workflow 00 | Postgres | `rx_aplicar_sql(token, arquivo, conteúdo)`: confere o token em `config_segredos`, roda o arquivo numa transação e anota em `deploy_sql` (devolve aplicado, já aplicado ou já aplicado com conteúdo diferente). Do `sql/054` em diante, o arquivo começa com `SET LOCAL lock_timeout = '5s'`: se outra transação segurar uma tabela dele, falha em 5 segundos (a publicação fica vermelha; é só rodar de novo) em vez de travar a agenda ou o cadastro (DEC-122). Se o arquivo falhar, o "Responder erro" devolve a mensagem do Postgres (com o detalhe, a dica e a linha, quando houver), que aparece no registro da Action; até o #431, o erro do Postgres do n8n (um objeto) chegava como "[object Object]". |
 | Action de publicação | API do n8n | Atualiza os workflows alterados (achados pelo `id`, ou pelo nome) e religa os que estão ativos. Sub-workflow chamado pelo nome (`nome:NN - Área - Nome` no nó "Executar workflow"): o chamado é publicado **e ligado** antes e o nome vira o código real (`n8n_api.mjs`); se o nome não existir ou existir duas vezes no n8n, aquele workflow não é publicado. Se o sub-workflow falhar, quem o chama não é mexido (fica com a versão do ar); no fim, quem chama e ficou desligado no n8n é religado. Se o n8n recusar ligar, a mensagem diz que o workflow ficou DESLIGADO (DEC-080). |
 | Action de publicação | API do n8n | Passo "Arquivar no n8n os workflows que saíram do repositório" (`scripts/despublicar_n8n.mjs`, DEC-224): o workflow cujo arquivo saiu da pasta `n8n/` é desligado e arquivado no n8n, só com o mesmo id e o mesmo nome do arquivo, nunca um 00 nem um que ainda é chamado por outro. Antes, apagar o arquivo não mudava o n8n (o 42 foi apagado à mão). |
+| Merge com uma versão nova dos Termos | `termos_versoes` → workflow 25 | Desde a DEC-290 (`sql/142`), a versão nova dos Termos se publica pelo SQL do PR dela (uma linha na `termos_versoes`, com a data escrita no documento), sem chave na Central: o 00 aplica o SQL no Merge, a versão vale na contratação na hora e o 25 manda o aviso de 30 dias às clínicas com conta a partir da rodada seguinte (das 8h às 20h). |
 | Action "Cópia diária" | API do n8n → pasta `n8n/` | Às 6h, ou quando muda `.github/backup-agora`, copia todos os workflows para a `main` (commit `[backup]`). Apaga o arquivo de workflow que sumiu do n8n. Se a API responder sem a lista de verdade (lista vazia, uma página que não é JSON ou um workflow sem os nós), a cópia para com erro e não grava nada (antes, apagaria toda a pasta `n8n/`; o `scripts/testar_publicacao.mjs` prova). |
 | Action "Cópia diária" | workflow 02 | Se alguma publicação desde a última cópia falhou ou não terminou, não copia (para não gravar a versão velha por cima) e avisa em Alertas (`/notificar-github`). |
 | Action "Central: dados do GitHub" (`central.yml`) | workflow 05 (`/central-github`) | A cada 3 horas e depois de cada publicação ou cópia: últimas execuções das Actions e Issues e PRs abertos, com o `GITHUB_TOKEN` (só leitura) e o `DEPLOY_TOKEN` (DEC-060). |
@@ -61,7 +64,7 @@ flowchart LR
   W01 --> CF[(central_falhas)]
   W01 -->|assunto Falhas| W02
   W01 -. falha do próprio 02 .-> EM[E-mail pelo Resend<br/>contato@rxsync.com.br]
-  WF([Workflows 00 a 41]) -->|categoria e texto| W02[02 Avisos]
+  WF([Workflows 00 a 45]) -->|categoria e texto, por dentro do n8n| W02[02 Avisos]
   GH([GitHub Actions]) -->|token de deploy| W02
   W02 --> CA[(central_avisos<br/>com o texto, 90 dias)]
   CA --> NOT[Notificações sem conteúdo<br/>Central por assunto, painel só Precisa de você]
@@ -73,7 +76,7 @@ flowchart LR
 | Qualquer workflow que falha | workflow 01 | Nome do workflow, nó, o **tipo** do erro (com o código HTTP, se houver) e o link da execução; a mensagem crua do n8n não vai (pode trazer telefone, e-mail ou o corpo de uma resposta), só a de um "Parar com erro" escrito por nós, com números longos e e-mails mascarados (N-60, nó **Montar aviso**). Não passa pelo 02 de propósito: se o 02 quebrar, as falhas continuam chegando. Falha no gatilho de um workflow (sem dados da execução) também chega ("Nó: (gatilho do workflow)"). |
 | workflow 01 | `central_falhas` | Workflow, último nó e número da execução, **sem a mensagem de erro**; depois, o aviso vai ao 02 (assunto Falhas). |
 | workflow 01 | Resend (só se a falha for do 02) | "Falha no n8n (no workflow de avisos)" a contato@rxsync.com.br: o 02 não pode avisar da própria falha. |
-| Workflows | workflow 02 (`/notificar`) | `{categoria, texto}` com o cabeçalho de autenticação. Categoria desconhecida vai para Sistema; texto com mais de 4.000 letras é cortado. |
+| Workflows | workflow 02 (gatilho "Aviso de outro workflow") | `{categoria, texto}` (e `cliente_id` no "Precisa de você" do 10) pelo nó "Executar workflow" de cada "Notificar (assunto)", por dentro do n8n, sem senha (DEC-296): um aviso por item, sem esperar o 02 e com "continuar se falhar". Categoria desconhecida vai para Sistema; texto com mais de 4.000 letras é cortado. O webhook antigo `/notificar` (com a credencial "Evolution API" como senha) saiu (DEC-296). |
 | GitHub Actions | workflow 02 (`/notificar-github`) | Só o texto. O token é conferido em `config_segredos` (`deploy_token`); a categoria é sempre Alertas. |
 | workflow 02 | notificações (`central_push`, `painel_push`) | Um sinal vazio (VAPID em JavaScript puro, DEC-181) a cada inscrição do assunto; o aparelho pergunta só os números (`push_resumo`). O painel só recebe "Precisa de você" da própria clínica. |
 | todos os workflows | execuções do n8n | Desde o PR 1 de 22/10/2026 (DEC-134, #98), **nenhum workflow guarda as execuções que dão certo** (o 02 e o 41 já não guardavam, DEC-129 e DEC-061; entraram o 00, 01, 03, 20, 21, 22, 25, 30 e 31). As com erro continuam guardadas, pelo prazo do servidor: 7 dias, com `EXECUTIONS_DATA_PRUNE=true` e `EXECUTIONS_DATA_MAX_AGE=168` no serviço do n8n (J-39). O `verificar.mjs` acusa o workflow que voltar a guardar. |
@@ -86,7 +89,7 @@ flowchart LR
 | vendas | 20 (cadastro novo), 40 (mini teste começou e terminou), 41 (pedido de demonstração) |
 | clientes | 03 (contatos antigos do Chatwoot), 21, 22, 23 (go-live, ambiente de teste), 25 (teste grátis, contatos do Chatwoot), 29 (entrada do painel), 31 (conversas, contatos do Chatwoot) |
 | financeiro | 24 (pedidos de assinatura), 30, 31, 32 (consulta paga duas vezes) |
-| alertas | 00 (pedido recusado, sem o crypto no n8n), 03 (limpeza falhou), 05 (token errado), 10 (aviso que não chegou, franquia, assinatura do Chatwoot, dono não confirmado), 11 (lembrete não saiu), 12 (agenda externa), 13 (erro do assistente), 23 (WhatsApp caiu ou voltou), 24 (reenvio sem IP), 27 (aviso não entregue), 40 (teto do mini teste), 41 (assinatura do Resend), GitHub |
+| alertas | 00 (pedido recusado, sem o crypto no n8n), 03 (limpeza falhou), 05 (token errado), 10 (aviso que não chegou, franquia, assinatura do Chatwoot, dono não confirmado), 11 (lembrete não saiu), 12 (agenda externa), 13 (erro do assistente), 23 (WhatsApp caiu ou voltou), 24 (reenvio sem IP), 27 (aviso não entregue), 40 (teto do mini teste), 41 (assinatura do Resend), 44 (o chat do site fora do ar pela fila parada, uma vez por hora, DEC-293), 45 (teto do chat), GitHub |
 | suporte | 24 (pedido de ajuda com a agenda), 41 (e-mail recebido) |
 | painel | 24 (alterações feitas pela clínica no painel, na agenda e nos pacientes), 29 (entrada do painel) |
 | sistema | 25 e 31 (exclusão de dados) e qualquer categoria desconhecida |
@@ -109,6 +112,7 @@ flowchart LR
 | workflow 03 | `respostas_preconsulta` e `agendamentos` | Apaga as respostas de consultas que começaram há mais de 90 dias e corta do briefing o trecho "Pré-consulta: ...". |
 | workflow 03 | `api_uso` | Apaga o registro de chamadas com mais de 90 dias. |
 | workflow 03 | `relacionamento_envios` | Apaga o registro com mais de 400 dias (o convite para voltar olha até 365 dias para trás). |
+| workflow 03 | `assistente_propostas` | Apaga as propostas do assistente de gestão 2 dias depois da criação (`rx_assistente_propostas_limpar`, `sql/173`, DEC-326): nenhuma fica mais de 3 dias. |
 | workflow 03 | `avisos_saida` e `avisos_teste_recebidos` | Apaga a fila com mais de 30 dias e o que o receptor de teste recebeu há mais de 7. |
 | workflow 03 | `api_envios` | Apaga pedidos com mais de 90 dias que já terminaram. |
 | workflow 03 | tabelas da Central | `rx_central_limpar`: registro 12 meses; avisos e falhas 90 dias; pedidos de demonstração 180 dias; indicadores 25 meses; sessões 30 dias depois do fim (DEC-053). |
@@ -116,7 +120,7 @@ flowchart LR
 | workflow 03 | `mini_teste` | Pela `rx_limpeza_prazos` (`sql/062`, N-35): o teste do site com mais de 90 dias sai todo dia (antes, só quando alguém criava um teste novo). |
 | workflow 03 | `chat_pedidos` | Pela `rx_limpeza_prazos` (`sql/125`, DEC-266): a dúvida e o nome do pedido do chat da Maria saem quando ela recebeu (a `rx_maria_saida_resultado` já apaga na entrega; aqui é a segunda chance) ou, na reserva, 30 dias depois; a linha inteira, com o telefone e a prova da caixa, 6 meses depois (Q-CM-4). |
 | workflow 03 | `cadastro` | Pela `rx_limpeza_prazos` → `rx_cadastro_cinco_anos` (`sql/065`, #190, DEC-168): 5 anos depois do fim do contrato ou do teste (`expurgo_em` − 15 dias), saem os dados pessoais da clínica (lista na `rx_cadastro_campos_pessoais`); ficam o código, as datas, o plano e o aceite, com a cópia fixa em `aceites_registro` feita antes, se faltar. Nunca a clínica interna. |
-| workflow 03 | Chatwoot (contatos) | Contatos sem nenhuma conversa que sobraram das clínicas que já saíram e do chat do site (também os da caixa do site, depois que o Jean a apagar, DEC-288) (N-33, DEC-149, `sql/062`): uma leva por dia (até 20 páginas de 15). Com a chave `chatwoot_contatos_antigos` em NAO (como começa), só conta e manda à Central (Avisos, Clientes) quantos poderiam sair e quantos ficam pelas proteções; ligada pelo Jean, avisa e só começa a apagar no dia seguinte. Nunca sai o telefone de paciente de outra clínica, de dono, de equipe ou de número de clínica (`rx_chatwoot_contatos_filtrar`). |
+| workflow 03 | Chatwoot (contatos) | Contatos sem nenhuma conversa que sobraram das clínicas que já saíram e do chat do site (N-33, DEC-149, `sql/062`): uma leva por dia (até 20 páginas de 15). Com a chave `chatwoot_contatos_antigos` em NAO (como começa), só conta e manda à Central (Avisos, Clientes) quantos poderiam sair e quantos ficam pelas proteções; ligada pelo Jean, avisa e só começa a apagar no dia seguinte. Nunca sai o telefone de paciente de outra clínica, de dono, de equipe ou de número de clínica (`rx_chatwoot_contatos_filtrar`). |
 
 ## A Maria: o conhecimento da RXSync (DEC-258)
 
@@ -137,14 +141,47 @@ flowchart LR
 | `maria/conhecimento.md` e `maria/perguntas.json` | `scripts/maria_conhecimento.mjs` (pelo `verificar.mjs`, em todo PR) | As seções do modelo; preço só por marcador; nada de "R$" nem desconto; as palavras do CFM; revisão em até 6 meses; o modelo de alto risco só com "travado" no título do PR; as perguntas apontam para respostas que existem e as iscas dão "outra_marca". |
 | Merge que muda `maria/` | Action `maria.yml` → n8n da Maria (o workflow 91) | O arquivo inteiro (sem o comentário do começo), o commit e os preços oficiais em número (da cópia do site). Os blocos "site: só" ficam de fora. Sem os segredos `MARIA_URL` e `MARIA_CHAVE_CONHECIMENTO`, a Action diz que está desligada e não manda nada. Mudou o preço: depois do Merge do `rxsync`, "Run workflow" na Action. |
 
+## 08 e 09: a IA no Claude, com a OpenAI de reserva (DEC-321)
+
+```mermaid
+flowchart LR
+  W[06, 10 ou 13] -->|pedido no formato de antes| E{rx_ia_escolher}
+  E -->|Claude| C[Anthropic<br/>texto fixo com o ponto de cache]
+  E -->|OpenAI| O[OpenAI]
+  C -->|ok| U[ia_uso] --> R[a resposta volta]
+  C -->|sem crédito| RL[liga a reserva<br/>aviso uma vez] --> O
+  C -->|outro erro| AV[aviso uma vez por dia] --> O
+  C -->|recusa| P[para: falha da IA]
+  O -->|ok| R
+  O -->|falha| P
+  H[09, de hora em hora] -->|reserva ligada| T[Haiku 5.5, 16 tokens]
+  T -->|respondeu| D[desliga a reserva<br/>aviso]
+```
+
+- **Quem responde** (`rx_ia_escolher`): o Claude Sonnet 5.5 quando a chave vale para a origem (a `ia_claude_interna`: a
+  clínica interna e a IA da Central; a `ia_claude_todas`: todas as clínicas, sem esperar os Termos v14 desde o `sql/178`, DEC-332, em Mais › Ajustes da Central) e a reserva está
+  desligada; senão, a OpenAI de hoje. Na dúvida (o banco sem resposta), a OpenAI.
+- **O cache:** as instruções vêm em duas partes (o texto fixo e o que vale só para esta mensagem); o 08 põe o ponto de
+  cache no fim do texto fixo e na última mensagem. O consumo (entrada, saída, cache lido e cache gravado) fica na
+  `ia_uso`, só números, por dia, por 13 meses.
+- **A credencial** "API do Claude (RXSync)" é do tipo oficial do n8n para a Anthropic (`anthropicApi`); os nós do
+  Claude no 08 e no 09 a usam pelo tipo (`predefinedCredentialType`), com o cabeçalho `anthropic-version` no próprio
+  nó. O id entrou por PR (`scripts/ia_credencial.mjs` grava o id e o tipo); sem ele, a publicação deixaria o 06, o 08, o
+  09, o 10 e o 13 como estavam no ar.
+- Os cenários `08_*` e `09_*`, o `08_ia_claude_sql168_teste.sql` e o `08_ia_claude_todas_sql178_teste.sql` (a clínica
+  sem o aceite da v14 no Claude com a `ia_claude_todas`, na OpenAI sem ela, e a reserva) provam: a resposta com o cache, o crédito acabado, a
+  reserva ligada, o erro, a recusa, a OpenAI fora e a volta ao Claude.
+
 ## Pontos de atenção
 
 Cada ponto leva o rótulo dele: [anotação], [risco aceito, DEC-NNN] ou [pendência, #NN]; as listas do que já saiu não levam.
 
 1. ~~**Todos os avisos internos iam para o mesmo chat**~~: desde o PR 8 da #225 (DEC-184), todos vão à Central › Avisos
    pelo 02; o Jean apaga a credencial e os robôs do mensageiro antigo (M5 do plano da #225).
-2. **[pendência, #94]** **A credencial "Evolution API" é também a senha do `/notificar` e dos webhooks internos** (#94, seção 4). Está em 106 nós (fora
-   os 4 webhooks) de 24 workflows (contados em 01/12/2026); os que chamam a Evolution de verdade são o 05, 10, 12, 13, 23, 25 e 31 (N-09).
+2. ~~**A credencial "Evolution API" era também a senha do `/notificar` e dos webhooks internos**~~ (#94, seção 4): desde a
+   DEC-296, os 93 "Notificar (assunto)" chamam o 02 por dentro do n8n, as ferramentas da IA do 10 chamam o próprio 10 e o
+   12 pela "Call n8n Workflow Tool", e o `/notificar`, o `/acionar-equipe`, o `/avaliacao` e o `/agenda-reservio` saíram.
+   A credencial fica só nos nós que chamam a Evolution (05, 10, 12, 13, 23, 25 e 31, N-09), o que o `verificar.mjs` confere.
 3. **[anotação]** **Contatos antigos do Chatwoot levam dias para contar** (N-33, DEC-149). O 03 lê até 300 contatos por dia; numa conta
    com milhares, a contagem chega a Central › Avisos depois de alguns dias, e o apagar (com a chave ligada) também vai aos poucos.
    Toda etapa do 03 que falha avisa em Alertas e as outras seguem (DEC-134). Antes de apagar, o 03 confere no Chatwoot
@@ -206,6 +243,7 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-097](../decisoes.md#dec-097) · Entrada do painel com e-mail e senha; o link antigo para quando a clínica cria a senha
 - [DEC-106](../decisoes.md#dec-106) · Aplicar SQL só da Action da main (prova OIDC do GitHub); aviso a cada token errado
 - [DEC-108](../decisoes.md#dec-108) · Assinaturas no n8n pelo Web Crypto, sem require; sem ele, o 00 aceita só com o token e avisa
+- [DEC-296](../decisoes.md#dec-296) · Avisos internos sem senha: os "Notificar (assunto)" chamam o 02 por dentro do n8n; a credencial "Evolution API" só nos que chamam a Evolution
 - [DEC-228](../decisoes.md#dec-228) · A prova do GitHub no 00 pelo crypto do Node (`NODE_FUNCTION_ALLOW_BUILTIN=crypto` no Compose do n8n), com o Web Crypto e o token de reserva
 - [DEC-232](../decisoes.md#dec-232) · O resumo da publicação diz por qual método o 00 conferiu a prova do GitHub (crypto, Web Crypto ou só o token)
 - [DEC-236](../decisoes.md#dec-236) · Fase 4: o workflow 07 e a Action "Fase 4" (montar, copiar e conferir o banco novo; as sobras), temporários; saíram no PR 6, no dia do fim (04/12/2026)
@@ -228,5 +266,11 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-225](../decisoes.md#dec-225) · Sem o nome antigo do mensageiro: a chave do aviso interno se chama `aviso_equipe` (`sql/110`), nos workflows, no verificador e nos cenários
 - [DEC-258](../decisoes.md#dec-258) · O conhecimento da Maria (`maria/`), a conferência no `verificar.mjs` e a Action "Publicar na Maria", desligada até o Jean gravar a chave
 - [DEC-266](../decisoes.md#dec-266) · O chat da Maria: o workflow 45 (sem guardar execuções; Vendas e, na reserva, o e-mail ao Jean sem dado pessoal), o 44 avisa o pedido do chat não entregue em 10 minutos e o 03 apaga a dúvida e o pedido nos prazos (`sql/125`)
-- [DEC-288](../decisoes.md#dec-288) · O Chatwoot sai do site: sai o nó "Apagar chat do site" do 03 (o "Ler token do Chatwoot" fica, para os contatos antigos); a caixa do site sai pelo passo do Jean
 - [DEC-269](../decisoes.md#dec-269) · O 02 reconhece o aviso do teto do chat ("Teto do chat da Maria") como o tipo `chat_teto`
+- [DEC-294](../decisoes.md#dec-294) · O 02 reconhece o aviso do chat do site fora do ar ("O chat do site está fora do ar", o 44, DEC-293) como o tipo `chat_fora`
+- [DEC-321](../decisoes.md#dec-321) · A IA no Claude, com a OpenAI de reserva: o 08 (o cache de verdade e a reserva) e o 09 (a volta de hora em hora); a credencial (anthropicApi) com o id gravado
+- [DEC-290](../decisoes.md#dec-290) · A versão nova dos Termos se publica pelo SQL do PR dela (`termos_versoes`), sem chave na Central; o 25 manda o aviso de 30 dias sozinho
+- [DEC-293](../decisoes.md#dec-293) · O 44 avisa em Alertas, uma vez por hora e sem dado pessoal, quando o chat do site está fora pela fila parada (`rx_chat_queda_aviso`, `sql/145`)
+- [DEC-291](../decisoes.md#dec-291) · O 45 sem a caixa: grava a base legal do pedido do titular (`sql/143`); o `chat.iniciado` entrou na `maria_eventos` no `sql/144`, o último PR, depois de a Maria ler a base legal (o chat ligado do lado da RXSync)
+- [DEC-332](../decisoes.md#dec-332) · Todas as clínicas no Claude com a `ia_claude_todas`, sem esperar os Termos v14 (`sql/178`); a OpenAI segue de reserva
+- [DEC-326](../decisoes.md#dec-326) · O workflow 03 apaga as propostas do assistente de gestão 2 dias depois da criação (`sql/173`)

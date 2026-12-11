@@ -1,0 +1,17 @@
+{
+  "_sobre": "Workflow 47 (sql/153, DEC-303): com a retomada desligada (retomada_email vazia), quem parou no criar a conta não recebe nada e nada fica reservado. (antes: psql -c \"INSERT INTO cadastro (cliente_id, email, telefone, status, ativo, atualizado_em) VALUES ('CLI-T47-L1', 'l1@clinica-t47.test', '', 'Lead sem aceite', 'NAO', to_char(now(), 'YYYY-MM-DD'))\" -c \"INSERT INTO conta_codigos (email_hash, cliente_id, codigo_hash, criado_em, expira_em, fim) VALUES (rx_central_sha('l1@clinica-t47.test'), 'CLI-T47-L1', 'x', now() - interval '2 hours', now() - interval '1 hour', '')\")",
+  "inicio": "De 15 em 15 minutos",
+  "itens": [
+    {}
+  ],
+  "mostrar_corpo_http": true,
+  "_espera": [
+    "Banco depois: []"
+  ],
+  "_nao_espera": [
+    "api.resend.com",
+    "maria.exemplo.test",
+    "/webhook/notificar"
+  ],
+  "_depois_sql": "SELECT fase, n, etapa, resultado FROM retomada_envios ORDER BY id"
+}

@@ -8,7 +8,7 @@
           "id": 8001,
           "message_type": 1,
           "private": false,
-          "created_at": "@EPOCHH-20@",
+          "created_at": "@EPOCHH-6@",
           "content": "Olá, como posso ajudar?",
           "sender": {
             "type": "user",

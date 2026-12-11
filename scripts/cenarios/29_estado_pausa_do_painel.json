@@ -1,0 +1,45 @@
+{
+  "_sobre": "Workflow 29 (sql/165, DEC-317): o estado da pausa do painel: quem pausou, quando e o Retomar. (antes: psql -f scripts/cenarios/29_painel_dados.sql -f scripts/cenarios/29_equipe_dados.sql -c \"UPDATE cadastro SET ativo = 'NAO', pausa_painel_em = '2026-12-07 22:06', pausa_painel_por = '1' WHERE cliente_id = 'CLI-PNL-A'\") DEC-334 (sql/180): o painel não pausa nem retoma; o estado mostra a pausa, sempre sem retomar.",
+  "inicio": "Webhook",
+  "itens": [
+    {
+      "body": {
+        "acao": "assistente_estado",
+        "dados": {}
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "user-agent": "Mozilla/5.0 (iPad; CPU OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Safari/605.1.15",
+        "x-rxsync-aparelho": "iPad",
+        "x-real-ip": "10.0.0.9",
+        "x-rxsync-painel": "abababababababababababababababababababababababababababababababab"
+      }
+    }
+  ],
+  "simular": {
+    "Mandar código por e-mail": [
+      {
+        "id": "email-simulado"
+      }
+    ],
+    "Mandar aviso por e-mail": [
+      {
+        "id": "email-simulado"
+      }
+    ],
+    "Notificar (entrada do painel)": [
+      {
+        "ok": true
+      }
+    ]
+  },
+  "_espera": [
+    "\"ok\":true",
+    "\"pausa_motivo\":\"painel\"",
+    "\"pausada_em\":\"2026-12-07 22:06\"",
+    "\"pode_retomar\":false"
+  ],
+  "_nao_espera": [],
+  "_depois_sql": "SELECT (SELECT ativo || '|' || (pausa_painel_em <> '') || '|' || (pausa_pedido_em <> '') FROM cadastro WHERE cliente_id = 'CLI-PNL-A') AS estado, (SELECT string_agg(r.evento || '|' || u.papel || '|' || r.detalhe::text, ',' ORDER BY r.id) FROM painel_registro r JOIN painel_usuarios u ON u.id = r.usuario_id WHERE r.evento LIKE 'assistente_%') AS registro",
+  "mostrar_corpo_http": true
+}

@@ -32,8 +32,12 @@ flowchart LR
   S[Site: Começar 7 dias grátis] --> D1[D1 Criar a conta<br/>nome, e-mail, WhatsApp da clínica,<br/>aceite; caixa opcional]
   D1 --> D2[D2 Código no e-mail]
   D1 -. número ou e-mail já com conta .-> D1J[Entrar na conta]
-  D2 -->|conta criada, teste grátis| D3[D3 Sobre a clínica<br/>nome, o que atende,<br/>endereço e horários]
-  D3 --> D4[D4 Conectar o WhatsApp<br/>código de números no celular,<br/>QR no computador]
+  D2 -->|conta criada, teste grátis| D3[D3 Sobre a clínica<br/>nome, o que atende,<br/>endereço e horários,<br/>responsável técnico]
+  D3 --> D4N[D4 Conectar o WhatsApp<br/>Qual número vai atender os pacientes?<br/>o do cadastro ou outro]
+  D4N -->|Pedir o código| D4[o código para o número escolhido:<br/>de números no celular,<br/>QR no computador]
+  D4 -. Trocar o número .-> D4N
+  ANT([cadastro antigo, DEC-301:<br/>e-mail do 21 ou página antiga]) -->|Entrar no painel,<br/>código no e-mail| D3
+  ANT -. já mandou o onboarding .-> D4N
   D4 --> D4C[Conectando] --> D4OK[No ar] --> D5[D5 Hoje, dia 1<br/>o próximo passo]
   D4C -. não conectou .-> D4E[O motivo e<br/>Pedir um código novo]
   D5 -->|dias 1 a 5, um assunto por vez| D5L[O pedido em contexto<br/>em Precisa de você]
@@ -41,14 +45,22 @@ flowchart LR
 ```
 
 **Toques, no celular, do "Começar 7 dias grátis" à assistente no ar:** 3 telas com 1 ação principal cada (D1 "Criar a
-conta", D3 "Continuar", D4 "Copiar o código" ou o QR), mais o código do e-mail (D2, colado ou preenchido pelo teclado) e
+conta", D3 "Continuar", D4 "Copiar o código" ou o QR), mais o "Pedir o código" do D4 (a pergunta do número, DEC-310: 1
+toque com o número do cadastro; com outro número, 1 toque em "Outro número", o número digitado e o "Pedir o código"),
+mais o código do e-mail (D2, colado ou preenchido pelo teclado) e
 o que se faz no próprio WhatsApp. Hoje são 5 passos, o formulário do onboarding e o `conectar.html`. Do Hoje ao próximo
 passo em contexto, 1 toque; do Hoje ao pagar, 2 (a linha do estado leva a Conta › Assinatura e WhatsApp › Plano e pagamento, e de lá
 "Escolher o plano").
 
+**Desde o CP-5 (DEC-301):** o D3 continua com 1 ação principal ("Continuar"), com 3 campos a mais (o responsável
+técnico, o registro no conselho e a declaração; e o WhatsApp da clínica só no cadastro antigo sem o número). Quem está
+no meio do cadastro antigo chega pelo e-mail ou pela página antiga em 2 toques até a entrada ("Entrar no painel" e o
+código do e-mail) e cai direto no passo em que parou. O próximo assunto em contexto fica a 1 toque do Hoje.
+
 **Uma ação principal por tela** (regra 1): D1 "Criar a conta"; D2 "Confirmar"; D3 "Continuar"; D4 "Copiar o código" (no
 celular) ou nenhuma (no computador, a ação é apontar a câmera); D4 não conectou: "Pedir um código novo"; D4 no ar: "Ir
-para o painel"; D5 a do próximo passo; D6 "Ir para o pagamento". O resto é link.
+para o painel"; D5 a do próximo passo; D6 "Ir para o pagamento". O resto é link. Desde a DEC-310, o D4 começa pela pergunta do número, com a
+ação principal "Pedir o código".
 
 ## 2. O encaixe
 
@@ -57,7 +69,7 @@ para o painel"; D5 a do próximo passo; D6 "Ir para o pagamento". O resto é lin
 | D1 Criar a conta | o `contratar.html` do site, que deixa de ter 5 passos (CP-3) | página de venda não; folha de uma coisa só, como a entrada do painel | o "Planos" do site leva ao contratar sem `?plano=`; o plano só aparece no D6 |
 | D2 Código no e-mail | a mesma página, segundo estado | o mesmo | — |
 | D3 Sobre a clínica | o painel, logo depois da conta (a sessão já aberta pelo código) | F (passos: Conta, Clínica, WhatsApp) | tela nova de primeiro acesso; depois de feita, os campos vivem onde já estão (Assistente e Agenda › Ajustes da agenda) |
-| D4 Conectar o WhatsApp | o painel, passo 3 do molde F | F | a mesma lógica de Conta › Assinatura e WhatsApp › WhatsApp da clínica (o código de números no celular, o QR no computador, DEC-251), no primeiro acesso; o `conectar.html` deixa de ser o caminho da clínica nova |
+| D4 Conectar o WhatsApp | o painel, passo 3 do molde F | F | a mesma lógica de Conta › Assinatura e WhatsApp › WhatsApp da clínica (o código de números no celular, o QR no computador, DEC-251), no primeiro acesso; o `conectar.html` deixa de ser o caminho da clínica nova. Desde a DEC-310, o D4 começa pela pergunta "Qual número vai atender os pacientes?" (o WhatsApp do cadastro como sugestão, ou "Outro número"), e o código sai para o número escolhido, que vira o WhatsApp da clínica; "Trocar o número" volta à pergunta |
 | D5 Hoje, dia 1 | Hoje (molde A) | A | os "Primeiros passos" ganham o próximo assunto em contexto; o pedido da assistente entra em "Precisa de você" (CP-5) |
 | D6 Pagar | Conta › Assinatura e WhatsApp › Plano e pagamento › "Escolher o plano" | F (uma página) | o plano, o CPF ou CNPJ, o CEP e o titular saem do contratar e vêm para cá (CP-4) |
 
@@ -116,7 +128,10 @@ que decide o desenho. As de fornecedor estão marcadas.
 
 - **O número do D1 é o da clínica**, não o pessoal (hoje o contratar pede o pessoal e diz que "não é o número que a
   assistente vai atender"). É o número que a assistente atende e o que a Maria usa na retomada; o celular pessoal do
-  dono entra depois, em contexto, nos contatos (Q-CP1-3).
+  dono entra depois, em contexto, nos contatos (Q-CP1-3). **Na prática (o caso de 07/12/2026, DEC-310),** quem cria a
+  conta pode dar o celular pessoal: por isso o D4 pergunta, antes do código, qual número vai atender, com o do D1 como
+  sugestão; o escolhido vira o WhatsApp da clínica e conta para o teste grátis, e o do D1 fica como o contato de quem
+  criou a conta.
 - **Um aceite só** no D1, que junta os Termos, o Acordo de Tratamento de Dados (Anexo II) e a Política; hoje são duas
   caixas, mais a de novidades (Q-CP1-4).
 - **O teste grátis começa no D4**, quando a assistente entra no ar, como hoje ("os 7 dias contam a partir do dia em que
@@ -162,14 +177,14 @@ lateral do painel, que não muda; o QR do D4 é uma ilustração. As fotos de 82
 | CP-2 (`rxsync-sistema`) | o SQL e o 20: a conta nasce do D1 (nome, e-mail, WhatsApp da clínica, o aceite com a versão, a hora, o IP e o navegador), em "Em teste", sem plano e com o Gestão liberado; o código do e-mail (6 dígitos, 15 minutos, o reenvio com espera, o limite de tentativas); um teste por número de WhatsApp; o mínimo grava no lugar das respostas do onboarding; os eventos do código pedido e usado |
 | CP-3 (`rxsync` e `rxsync-sistema`) | **saiu** (DEC-285, `sql/138`): o contratar novo (D1 e D2) e o painel com o D3 e o D4 no primeiro acesso; o dicionário com os nomes novos (seção 2); a lista de caminhos gravada de novo; a Política |
 | CP-4 (`rxsync-sistema` e `rxsync`) | **saiu** (DEC-283, `sql/137`): o D6 em Conta › Plano e pagamento: o plano, o CPF ou CNPJ com a consulta pública, o CEP, o número, o titular e a Implantação completa; a cobrança no Asaas só daí. Diferenças da prancheta: três ciclos (os do contratar de hoje), a primeira cobrança no último dia do teste (como o 30 já faz, Q-CP4-1, DEC-284) e o botão só depois do go-live (Q-CP4-2) |
-| CP-5 (`rxsync-sistema` e `rxsync`) | os pedidos em contexto do D5, na ordem da seção 3 do plano; o 21 deixa de mandar o formulário longo |
+| CP-5 (`rxsync-sistema` e `rxsync`) | **saiu** (DEC-301, `sql/151`): o D3 ganha o responsável técnico (o nome, o registro no conselho e a declaração, a cláusula 9.2) e, ao cadastro antigo sem o número, o WhatsApp da clínica; o D5 mostra nos "Primeiros passos" uma linha "Próximo passo" com o primeiro assunto que falta, na ordem da seção 3 do plano (1 toque até a tela onde ele mora); o cadastro antigo entra no D3 ou no D4, no passo em que parou (sem o "‹ Sobre a clínica" para quem mandou o onboarding); o 21 libera o painel; o `onboarding.html` e o `conectar.html` só levam ao painel. Fica para um PR com o 10: o pedido da assistente em "Precisa de você" quando ela não soube responder (a foto d5-lacuna) |
 
 ## 6. O que fica de fora deste desenho
 
 - A entrada pelo Google (decidida para um PR depois, com a Política).
 - A retomada de quem parou (CP-6) e a medição (CP-7): não têm tela nova para a clínica.
-- O `conectar.html` e o `onboarding.html` de hoje ficam para as clínicas que já estão no meio do fluxo antigo, até o
-  CP-5 dizer quando saem.
+- O `conectar.html` e o `onboarding.html` saíram no CP-5 (DEC-301): só levam ao painel, e quem estava no meio do fluxo
+  antigo segue no primeiro acesso, no passo em que parou.
 
 ## 7. Questões do Jean (respondidas em 05/12/2026 com as sugestões, DEC-270)
 

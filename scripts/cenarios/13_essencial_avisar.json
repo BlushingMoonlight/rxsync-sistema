@@ -1,0 +1,28 @@
+{
+  "_sobre": "Workflow 13 (DEC-326, sql/173): no painel do Essencial, a ferramenta \"avisar\" é do plano Gestão (rx_recursos). Esperado: recusada no \"Validar ação\", com a frase do plano; nada vai ao 24. (antes: psql -f scripts/cenarios/29_painel_dados.sql)",
+  "inicio": "Ferramenta do assistente",
+  "itens": [
+    {
+      "acao": "avisar",
+      "dados": {
+        "ids": "1",
+        "texto": "Olá, a consulta vai atrasar 20 minutos."
+      },
+      "cliente_id": "CLI-PNL-A",
+      "sessao": "abababababababababababababababababababababababababababababababab",
+      "ip": "",
+      "nav": "",
+      "rodada": "rodada-cccc-0003"
+    }
+  ],
+  "ate": "Validar ação",
+  "_espera": [
+    "\"tipo\":\"direto\"",
+    "\"erro\":\"plano\"",
+    "O recado aos pacientes pelo assistente faz parte do plano Gestão Inteligente."
+  ],
+  "_nao_espera": [
+    "\"tipo\":\"autoedicao\"",
+    "\"tipo\":\"avisar\""
+  ]
+}

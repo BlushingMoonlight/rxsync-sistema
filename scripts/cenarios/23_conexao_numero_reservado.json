@@ -1,0 +1,47 @@
+{
+  "_sobre": "Workflow 23 (DEC-314, sql/161): no \"Conectar o WhatsApp\" do primeiro acesso, a dona escolhe um número reservado (o do Jean ou o da Maria; aqui, inventado). Esperado: a recusa no campo do número, sem dizer de quem é, sem pedido de código à Evolution e sem mudar o WhatsApp da clínica. (antes: psql -f scripts/cenarios/23_conexao_dados.sql -c \"INSERT INTO config_segredos (nome, valor) VALUES ('numeros_reservados', '5541988880202') ON CONFLICT (nome) DO UPDATE SET valor = EXCLUDED.valor; UPDATE cadastro SET modalidade = 'teste', telefone = '41999990101', numero_whatsapp = '41999990101', token_autoedicao = 'PnlPreabcdefghijkmnopqrstuv' WHERE cliente_id = 'CLI-CNX-PRE'; INSERT INTO painel_usuarios (cliente_id, email, senha_hash) VALUES ('CLI-CNX-PRE', 'pre@clinica.test', 'x'); INSERT INTO painel_sessoes (token_hash, usuario_id, cliente_id, expira_em) SELECT rx_central_sha(repeat('cd', 32)), id, cliente_id, now() + interval '8 hours' FROM painel_usuarios WHERE cliente_id = 'CLI-CNX-PRE'\")",
+  "inicio": "Webhook",
+  "itens": [
+    {
+      "body": {
+        "acao": "qr",
+        "numeros": true,
+        "numero": "(41) 98888-0202"
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-real-ip": "10.0.0.1",
+        "x-rxsync-painel": "cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd"
+      }
+    }
+  ],
+  "simular": {
+    "Estado (link)": [
+      {
+        "instance": {
+          "instanceName": "cli-cnx-pre",
+          "state": "close"
+        }
+      }
+    ],
+    "Pegar QR": [
+      {
+        "pairingCode": "WXYZ5678",
+        "base64": "data:image/png;base64,QRTESTE",
+        "count": 1
+      }
+    ]
+  },
+  "_depois_sql": "SELECT telefone, numero_whatsapp FROM cadastro WHERE cliente_id = 'CLI-CNX-PRE'",
+  "_espera": [
+    "Este número não pode atender os pacientes",
+    "\"telefone\":\"41999990101\",\"numero_whatsapp\":\"41999990101\""
+  ],
+  "_nao_espera": [
+    "instance/connect",
+    "codigo_numeros",
+    "5541988880202\"",
+    "Jean",
+    "Maria"
+  ]
+}

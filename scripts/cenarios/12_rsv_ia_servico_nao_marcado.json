@@ -1,19 +1,17 @@
 {
   "_sobre": "Workflow 12, assistente (decisão 1): serviço do Reservio que a clínica não marcou para a assistente é recusado. (antes: psql -f scripts/cenarios/12_reservio_dados.sql)",
-  "inicio": "Webhook (assistente)",
+  "inicio": "Quando chamado (24 ou IA do 10)",
   "itens": [
     {
-      "body": {
-        "cliente_id": "rsv-cli",
-        "conversa_id": "9810",
-        "conta_id": "1",
-        "telefone": "+55 48 97777-6666",
-        "acao": "horarios",
-        "servico_id": "s90",
-        "data_inicio": "@DIA+1@",
-        "data_fim": "@DIA+1@"
-      },
-      "headers": {}
+      "cliente_id": "rsv-cli",
+      "conversa_id": "9810",
+      "conta_id": "1",
+      "telefone": "+55 48 97777-6666",
+      "acao": "horarios",
+      "servico_id": "s90",
+      "data_inicio": "@DIA+1@",
+      "data_fim": "@DIA+1@",
+      "origem": "ia_atendimento"
     }
   ],
   "ate": "Gravar (assistente)",

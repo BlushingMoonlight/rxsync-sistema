@@ -1,0 +1,31 @@
+{
+  "_sobre": "Workflow 09 (DEC-321): com a reserva ligada, o Claude ainda devolve billing_error. Esperado: a reserva continua ligada, sem aviso. Dados inventados. (antes: psql -c \"SELECT rx_ia_reserva_ligar('credito')\")",
+  "inicio": "De hora em hora",
+  "itens": [
+    {}
+  ],
+  "mostrar_corpo_http": true,
+  "seguir": true,
+  "simular": {
+    "Tentar o Claude": [
+      {
+        "statusCode": 400,
+        "body": {
+          "type": "error",
+          "error": {
+            "type": "billing_error",
+            "message": "Your credit balance is too low."
+          }
+        }
+      }
+    ]
+  },
+  "_espera": [
+    "POST https://api.anthropic.com/v1/messages",
+    "\"reserva\":true"
+  ],
+  "_nao_espera": [
+    "sub-workflow 02 - Sistema - Avisos"
+  ],
+  "_depois_sql": "SELECT rx_ia_reserva_ligada() AS reserva"
+}

@@ -11,7 +11,7 @@
           "email": "fabio@clinica-inventada.test",
           "whatsapp": "(41) 9 9999-0404",
           "aceite": true,
-          "versao_termos": "2026-12-v12",
+          "versao_termos": "@TERMOS@",
           "versao_politica": "v29"
         }
       },
@@ -26,7 +26,7 @@
     "\"whatsapp_repetido\":true",
     "\"campo\":\"whatsapp\"",
     "Não deu para começar um teste novo com este WhatsApp.",
-    "[{\"cadastros\":\"5\",\"codigos\":\"1\",\"recusas\":\"1\"}]"
+    "[{\"cadastros\":\"6\",\"codigos\":\"1\",\"recusas\":\"1\"}]"
   ],
   "_nao_espera": [
     "Mandar e-mail da conta",

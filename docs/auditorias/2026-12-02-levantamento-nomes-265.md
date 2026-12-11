@@ -8,6 +8,9 @@ padrão. **Só relatório: nada foi mudado em nenhum repositório.**
 **Respondido em 02/12/2026:** o Jean aprovou todas as sugestões da seção 5 (**DEC-239**). O Pacote A (as 6 linhas do
 dicionário) saiu com a DEC; os Pacotes B, C e D esperam o fim da Fase 4, e o E vai no B-02.
 
+**Refeito em 07/12/2026:** as contas na `main` de depois da Fase 4 e o padrão numa página estão em
+[`nomes/levantamento.md`](../nomes/levantamento.md) e [`nomes/proposta.md`](../nomes/proposta.md).
+
 **Base:** a `main` do `rxsync-sistema` (`e56712c`, 02/12/2026) e a `main` do `rxsync` (`4010eba`, 01/12/2026). As
 tabelas, colunas e funções foram contadas num banco-modelo montado do zero com todos os `sql/` até o 114 (o mesmo jeito
 do `rodar_cenarios.mjs --modelo`): **76 tabelas, 890 colunas e 304 funções `rx_*`**. Os workflows foram lidos dos 27

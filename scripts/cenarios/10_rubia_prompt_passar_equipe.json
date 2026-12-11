@@ -1,0 +1,58 @@
+{
+  "_sobre": "Workflow 10, prompt (o \"Montar as instruções\", DEC-321) (DEC-307, o caso da CLI-904 de 07/12/2026): ao passar para a equipe, a frase mostra o assunto com as palavras da pessoa, em vez de \"a equipe foi avisada e vai retornar por aqui\"; com o pedido já com a equipe (do \"Montar\"), o detalhe novo vai pela acionar_equipe para o mesmo pedido, com uma resposta diferente da anterior. Dados inventados.",
+  "inicio": "Montar as instruções",
+  "mostrar_prompt": true,
+  "itens": [
+    {
+      "historico": "Cliente: A senhora enviou as receitas e pedidos médicos on line?\nAssistente: Entendi, é sobre as receitas e os pedidos médicos online. Já passei para a equipe, que te responde por aqui.",
+      "primeira": false,
+      "faq": "",
+      "func_fila": false,
+      "func_agendamento": true,
+      "func_briefing": true,
+      "func_regras": false,
+      "recon_txt": "",
+      "tipo_visita_txt": "",
+      "empilhar_txt": "",
+      "reservio_txt": "",
+      "medicos_txt": "",
+      "ultima_pergunta_txt": "",
+      "ultima_resposta_txt": "SUA ÚLTIMA RESPOSTA NESTA CONVERSA FOI: \"Entendi, é sobre as receitas e os pedidos médicos online. Já passei para a equipe, que te responde por aqui.\". Não mande nenhuma frase dela de novo.",
+      "equipe_txt": "PEDIDO JÁ COM A EQUIPE: nesta conversa você já passou um pedido para a equipe (\"Pergunta pelas receitas online\"), e ninguém da equipe respondeu ainda."
+    }
+  ],
+  "fixos": {
+    "Ler cadastro": [
+      {
+        "cliente_id": "CLI-NAT",
+        "nome_exibicao": "Consultório da Dra. Ana Teste",
+        "tipo_negocio": "Dermatologia",
+        "fuso_horario": "America/Sao_Paulo",
+        "saudacao": "Oi! Aqui é a Rúbia, assistente virtual do consultório da Dra. Ana Teste 😊",
+        "tom_de_voz": "Acolhedor e leve, com um emoji de vez em quando.",
+        "recursos": {}
+      }
+    ],
+    "Buscar nicho": [
+      {}
+    ],
+    "Resolver mensagem": [
+      {
+        "mensagem_final": "O link da memed não conseguimos abrir"
+      }
+    ]
+  },
+  "ate": "Montar as instruções",
+  "_espera": [
+    "diga numa frase curta qual é o assunto, com as palavras da pessoa, e que já passou para a equipe",
+    "Entendi, é sobre a receita pela Memed. Já passei para a equipe, que te responde por aqui.",
+    "Se vier também ja_com_a_equipe = true",
+    "PEDIDO JÁ COM A EQUIPE: nesta conversa você já passou um pedido para a equipe",
+    "SUA ÚLTIMA RESPOSTA NESTA CONVERSA FOI",
+    "Nunca mande a mesma frase duas vezes na conversa"
+  ],
+  "_nao_espera": [
+    "diga que a equipe foi avisada e vai retornar por aqui, e encerre",
+    "ESTA É A PRIMEIRA RESPOSTA"
+  ]
+}

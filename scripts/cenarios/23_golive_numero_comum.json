@@ -1,0 +1,40 @@
+{
+  "inicio": "Conferir o número",
+  "fixos": {
+    "Resolver inbox": [
+      {
+        "pronto": true,
+        "cliente_id": "CLI-CNX-PRE",
+        "nome_exibicao": "Clínica Conexão Pré",
+        "representante_nome": "Ana",
+        "email": "pre@clinica.test",
+        "inbox_id": "41",
+        "instancia": "cli-cnx-pre",
+        "numero_whatsapp": "5541988880202",
+        "data_golive": "2026-12-09",
+        "token_autoedicao": "PnlPreabcdefghijkmnopqrstuv",
+        "modalidade": "contratado",
+        "trial_fim": ""
+      }
+    ]
+  },
+  "seguir": true,
+  "ate": "Ler FAQ",
+  "_sobre": "Workflow 23 (DEC-314, sql/161): o go-live com o número da clínica, havendo números reservados. Esperado: a clínica vai ao ar com o que o \"Resolver inbox\" achou (inbox, número, ativo SIM) e sem aviso. (antes: psql -f scripts/cenarios/23_conexao_dados.sql -c \"INSERT INTO config_segredos (nome, valor) VALUES ('numeros_reservados', '41977770000') ON CONFLICT (nome) DO UPDATE SET valor = EXCLUDED.valor\")",
+  "itens": [
+    {
+      "pronto": true,
+      "cliente_id": "CLI-CNX-PRE",
+      "numero_whatsapp": "5541988880202"
+    }
+  ],
+  "_depois_sql": "SELECT c.ativo, c.status, c.inbox_id, c.numero_whatsapp, (SELECT count(*) FROM central_avisos a WHERE a.cliente_id = 'CLI-CNX-PRE') AS avisos FROM cadastro c WHERE c.cliente_id = 'CLI-CNX-PRE'",
+  "_espera": [
+    "Conferir o número → Dá para ligar? [saída 0] → Ligar o cliente",
+    "Ligar o cliente",
+    "\"ativo\":\"SIM\",\"status\":\"Ativo\",\"inbox_id\":\"41\",\"numero_whatsapp\":\"5541988880202\",\"avisos\":\"0\""
+  ],
+  "_nao_espera": [
+    "Ainda não, tenta depois"
+  ]
+}

@@ -58,12 +58,12 @@ Peso = o que acontece se quebrar.
 
 **Peças:**
 - **Site:** `index.html`, `contratar.html`, `teste.html`, `assistente-whatsapp-clinica/`, `404.html`, `privacidade.html`,
-  `termos/2026-10-v1` a `v7`, `2026-11-v8`, `2026-11-v9`, `2026-12-v10`, `2026-12-v11` e `2026-12-v12`, `guias/` (a página Guias, o molde `guias/_fonte/molde.html` e os 6 guias
+  `termos/2026-10-v1` a `v7`, `2026-11-v8`, `2026-11-v9`, `2026-12-v10`, `2026-12-v11`, `2026-12-v12`, `2026-12-v13` e `2026-12-v14`, `guias/` (a página Guias, o molde `guias/_fonte/molde.html` e os 6 guias
   publicados), o arquivo do Search Console `google2b7c7f402d3f3d85.html` e `assets/consentimento.js` (aviso de cookies,
   Consent Mode, chegada pelo anúncio, o chat da Maria sob demanda).
 - **Workflows:** 20 (Cadastro), 40 (Mini teste), 41 (E-mail e formulário).
 - **Banco:** `cadastro` (dono; quase todos usam), `mini_teste`, `avisos_internos_dia`, `pedidos_demonstracao`; funções
-  `rx_cadastro_novo`, `rx_mini_teste_*`, `rx_termos_vigente`, `rx_resend_assinatura`.
+  `rx_cadastro_novo`, `rx_mini_teste_*`, `rx_termos_vigente` (sem chave desde o `sql/142`, DEC-290, com a `rx_termos_vigente_clinica`), `rx_resend_assinatura`.
 - **Integrações:** OpenAI (mini teste), Resend (e-mail recebido), BrasilAPI (CEP e CNPJ), Google Analytics, Chatwoot
   (só o chat de teste da clínica, na `teste.html`; o chat do site saiu, DEC-288), Asaas (pelo P11, no pagamento).
 
@@ -379,7 +379,7 @@ painel (P09).
 
 **Testes:** cenários `04_*` (103, contados em 01/12/2026), `05_*` (2), `06_*` (14),
 `04_avisos_app_notificacoes_teste.sql`, `04_clinicas_congelar_teste.sql`, `04_clinicas_excluir_teste.sql`,
-`04_reativar_anual_teste.sql`, `04_termos_v7_teste.sql`,
+`04_reativar_anual_teste.sql`, `25_termos_sem_chave_teste.sql`,
 `trava_email_teste.mjs`; na Central, `central_telas`, `central_acoes`, `central_assistente`, `central_lembrar`,
 `central_avisos_app`, `central_csp`, `painel_alcance` (parte da Central). **Sem teste:** a Central instalada no iPad e
 as notificações no aparelho de verdade.

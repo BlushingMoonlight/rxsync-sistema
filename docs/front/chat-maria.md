@@ -10,12 +10,13 @@ da seção 7, e a sessão que vai escrever o código depois.
 
 **Estado:** o Jean aprovou todas as sugestões em 05/12/2026 ([DEC-266](../decisoes.md#dec-266), seção 7); o código
 saiu pela seção 6: o `sql/125`, o workflow 45, o aviso do 44 e, no `rxsync`, a janela, a CSP e a Política v28 com o pedido
-do chat. A janela nasce na reserva: o `chat.iniciado` só entra na `maria_eventos` num SQL próprio, depois do teste com a
-marca `teste` (seção 2.6). Depois das 2 semanas com os dois, o Chatwoot saiu do site inteiro no passo 16
-([DEC-288](../decisoes.md#dec-288)): o widget, o "Abrir o chat da equipe", a CSP, os testes que o simulavam, o nó "Apagar
-chat do site" do 03 e, na Política v31, a conversa, o prazo e o cookie do chat do site; o `?suporte=1` abre a janela da
-Maria. A caixa "RXSync" do Chatwoot sai pela mão do Jean. As menções ao "chat da equipe" e às "2 semanas" abaixo são o
-registro do desenho do passo 15.
+do chat. **Em 06/12/2026 o Jean mudou a janela e ligou o lado da RXSync** ([DEC-291](../decisoes.md#dec-291), seção 8):
+o `sql/143` tirou a caixa e o `sql/144`, por último, depois de a Maria ler a base legal, pôs o `chat.iniciado` na
+`maria_eventos`; a janela não mostra mais o nome nem "assistente virtual" (o título
+é "RXSync", com "Atendimento automatizado"); saiu a caixa (a base legal é o pedido do titular); saiu o atalho para o chat
+da equipe; e, fora do ar, a janela leva ao formulário de contato do site. As seções abaixo já estão no estado de depois
+da DEC-291; o que era antes está na seção 8. **Em 07/12/2026, a fila parada ficou mais exigente para derrubar o
+chat e a queda passou a avisar** ([DEC-293](../decisoes.md#dec-293), `sql/145`, seção 9).
 
 **A prancheta:** `_pranchetas/chat-maria.html` no `rxsync`. A pasta começa com "_", então o GitHub Pages não a publica
 (o mesmo padrão da [prancheta do Reservio](reservio-telas.md)). As fotos são feitas pelo `scripts/prancheta_fotos.mjs`
@@ -24,22 +25,22 @@ navegador; os nomes, os números e as conversas são inventados.
 
 ## 0. A proposta em 6 linhas
 
-- **Um botão só**, no mesmo canto de hoje, em todas as páginas de venda e de cadastro do site. Ele abre a janela da
-  Maria, que diz logo no começo que é uma IA e que a resposta chega no WhatsApp.
-- **A janela é uma entrada curta** (seção 7.3 do plano): a dúvida, o nome, o WhatsApp e a caixa da DEC-259, aqui
-  obrigatória. **A conversa de verdade é no WhatsApp**: o navegador nunca chama a Maria (ADR 0014, item 2).
+- **Um botão só**, no mesmo canto de hoje, em todas as páginas de venda e de cadastro do site. Ele abre a janela do chat,
+  com o título "RXSync" e a linha "Atendimento automatizado" (o aviso de IA), sem o nome da Maria (DEC-291); a primeira
+  mensagem diz que a resposta chega no WhatsApp.
+- **A janela é uma entrada curta** (seção 7.3 do plano): a dúvida, o nome e o WhatsApp, sem caixa (DEC-291: a base legal
+  é o pedido do titular; no lugar da caixa, "Vamos continuar pelo WhatsApp."). **A conversa de verdade é no WhatsApp**:
+  o navegador nunca chama a Maria (ADR 0014, item 2).
 - O site grava primeiro e avisa a Maria pela fila `maria_saida` e pelo workflow 44 (DEC-260), com o tipo
   `chat.iniciado`. Ela responde no WhatsApp em poucos minutos e avisa o Jean.
-- **Sem a Maria** (desligada, ou a fila parada), a mesma janela vira a reserva: a dúvida vai à equipe, na Central.
-- **Nas 2 semanas com os dois** (passo 15), o Chatwoot continuou a um toque, como "Abrir o chat da equipe", e no
-  `?suporte=1`; no passo 16 ele saiu inteiro (DEC-288).
+- **Fora do ar** (desligada, ou a fila parada: 2 pedidos esperando há mais de 10 minutos ou 1 há mais de 30, entre os
+  das últimas 2 horas, DEC-293), a janela leva ao formulário de contato do site (DEC-291); a dúvida só
+  vai à equipe quando o estado muda entre abrir e enviar.
+- O Chatwoot fica só no `?suporte=1`, sem atalho na janela (DEC-291), até sair inteiro (DEC-288).
 - **Sem cookie e sem nada no navegador**: a janela é código da RXSync, sem script de terceiro, e por isso cabe também
   no contratar, no onboarding e no conectar, onde hoje o chat abre numa aba nova.
 
-## 1. O que existia antes (05/12/2026)
-
-Tudo o que é do Chatwoot nesta tabela saiu no passo 16 (DEC-288); a `teste.html` ficou, com o chat de teste da clínica.
-
+## 1. O que existe hoje
 
 | O quê | Onde | O que faz |
 | --- | --- | --- |
@@ -68,17 +69,14 @@ no máximo.
 ```mermaid
 flowchart TD
   A[o visitante toca no botão do chat, em qualquer página do site] --> B[o site pergunta ao n8n da RXSync se a Maria está atendendo]
-  B -- "sim" --> C[a janela abre com a primeira mensagem fixa: quem é, que é uma IA, que a resposta vai no WhatsApp]
-  B -- "não, ou sem resposta em 3 segundos" --> R[a janela abre na reserva: a dúvida vai à equipe, seção 2.4]
+  B -- "sim" --> C[a janela abre: RXSync, Atendimento automatizado, e a primeira mensagem fixa: a resposta vai no WhatsApp]
+  B -- "não, ou sem resposta em 5 segundos" --> R[a janela leva ao formulário de contato do site, seção 2.4]
   C --> D[o visitante toca numa sugestão ou escreve a dúvida e toca em Continuar]
-  D --> E[a janela pede o nome, o WhatsApp e a caixa da DEC-259]
-  E --> F{a caixa está marcada?}
-  F -- não --> G[a janela diz que a resposta só vem pelo WhatsApp e mostra as perguntas frequentes; nada sai do navegador]
-  G --> E
-  F -- sim --> H[o site manda a dúvida, o nome, o WhatsApp, a caixa, a página e a campanha ao n8n da RXSync]
+  D --> E[a janela pede o nome e o WhatsApp e diz: Vamos continuar pelo WhatsApp.]
+  E --> H[o site manda a dúvida, o nome, o WhatsApp, a página e a campanha ao n8n da RXSync]
   H -- "sem internet ou sem resposta" --> I[a janela diz que não enviou e oferece Tentar de novo; a dúvida e o contato continuam na janela]
   I --> H
-  H --> J[(o n8n confere e grava: o pedido do chat com a prova da caixa, e o evento na maria_saida, na mesma transação)]
+  H --> J[(o n8n confere e grava: o pedido do chat com a base legal do pedido do titular, e o evento na maria_saida, na mesma transação)]
   J --> K[a janela confirma: vai responder no WhatsApp terminado em 0000, em poucos minutos]
   J --> L[o workflow 44 manda o chat.iniciado à Maria, com a chave da RXSync]
   L --> M[a Maria responde no WhatsApp, já com a resposta da dúvida]
@@ -98,7 +96,7 @@ flowchart TD
   "pessoa": { "nome": "Ana", "telefone": "5500900000000", "email": null },
   "empresa": { "nome": null },
   "origem": { "canal": "chat", "pagina": "/contratar.html", "referrer": "direto", "utm_source": null, "utm_medium": null, "utm_campaign": null },
-  "consentimento": { "whatsapp": true, "texto_versao": "2026-12-v1", "marcado_em": "2026-12-05T21:13:00-03:00" },
+  "consentimento": { "whatsapp": true, "base_legal": "pedido_do_titular", "texto_versao": "pedido-chat-2026-12-v1", "marcado_em": "2026-12-05T21:13:00-03:00" },
   "dados": { "duvida": "Preciso trocar de sistema? Hoje uso o Reservio na clínica" }
 }
 ```
@@ -107,6 +105,10 @@ flowchart TD
   uma dúvida como as outras ("Quero falar com uma pessoa"), e a Maria segue o "Falar com uma pessoa da RXSync" do arquivo
   oficial (R-023).
 - `ref_externa` é o código do pedido do chat (`CHAT-NNN`, seção 6.3), porque quem pergunta ainda não tem `CLI-NNN`.
+- `consentimento` (DEC-291): sem caixa, `whatsapp: true` quer dizer que pode responder pelo WhatsApp, e `base_legal:
+  pedido_do_titular` diz por quê (LGPD art. 7º, V): o contato serve só para responder ao pedido. O `texto_versao` é o da
+  frase "Vamos continuar pelo WhatsApp." e o `marcado_em`, a hora do pedido. Os pedidos de antes, com a caixa, vão sem
+  `base_legal` e com o `texto_versao` `2026-12-v1`.
 - `origem.pagina` é só o caminho da página, sem a query (o `?t=` do onboarding nunca sai, como no Google Analytics).
 - A dúvida vai à Maria marcada como texto de terceiro (seção 8.3 do plano); a IA dela recebe só o primeiro nome e a
   conversa (trava 81).
@@ -130,26 +132,31 @@ Tudo isso acontece **no WhatsApp**, pelo fluxo de lá (seções 7.3 e 7.4 do pla
 ```mermaid
 flowchart TD
   A[o visitante toca em Quero falar com uma pessoa, ou escreve isso] --> B[a janela responde com o texto fixo: avisa a equipe e pede para onde mandar]
-  B --> C[o nome, o WhatsApp e a caixa, como em 2.1]
+  B --> C[o nome e o WhatsApp, como em 2.1]
   C --> D[(grava e manda o chat.iniciado, com a dúvida Quero falar com uma pessoa)]
   D --> E[no WhatsApp: a Maria oferece a conversa com o Jean, por vídeo ou ligação, e marca o horário]
   D --> F[aviso ao Jean: quer falar com você, com a frase]
-  B -- "só nas 2 semanas com os dois; saiu no passo 16" --> G[Prefere agora? Abrir o chat da equipe: o Chatwoot]
 ```
 
-A pessoa nunca fica sem caminho: a Maria combina pelo WhatsApp um horário com o Jean (ou, na reserva, a equipe
-responde pela Central); nas 2 semanas, o Chatwoot ficou a um toque, e saiu no passo 16 (DEC-288). Foto [C6](fotos/chat-maria/c6-390.png).
+A pessoa nunca fica sem caminho: a Maria combina pelo WhatsApp um horário com o Jean. O atalho "Prefere agora? Abrir o
+chat da equipe" saiu (DEC-291). Foto [C6](fotos/chat-maria/c6-390.png).
 
-### 2.4 Sem internet e a Maria fora (a reserva)
+### 2.4 Sem internet e o atendimento fora do ar (o formulário de contato)
 
 | Caso | Quem percebe | O que a pessoa vê | O que acontece por trás |
 | --- | --- | --- | --- |
 | O aparelho sem internet, ou o n8n da RXSync sem responder em 10 segundos | o navegador | "Não consegui enviar." com "Tentar de novo"; a dúvida e o contato continuam na janela ([C7](fotos/chat-maria/c7-390.png)) | nada foi gravado; nada fica no aparelho depois de fechar a janela |
-| O `chat.iniciado` fora da lista `maria_eventos` (desligado na RXSync, DEC-260) | o n8n, quando a janela abre | a janela na reserva: "A Maria não está respondendo agora. Deixe sua dúvida e o seu WhatsApp: uma pessoa da RXSync responde, em horário comercial." ([C8](fotos/chat-maria/c8-390.png)) | grava igual, sem evento para a Maria; a dúvida aparece na Central (Avisos, Vendas), como o pedido de demonstração |
-| A Maria fora do ar: um `chat.iniciado` esperando na `maria_saida` há mais de 10 minutos | o n8n, quando a janela abre, e o 44 | a reserva, como acima, para quem abrir a janela depois disso | o 44 continua tentando entregar (até 7 dias, DEC-260), e o que passou de 10 minutos também vai à Central, para o Jean responder à mão se quiser; o que a Maria receber depois ela responde com "desculpa a demora" |
+| O `chat.iniciado` fora da lista `maria_eventos` (desligado na RXSync), a URL ou a chave da Maria faltando, ou o estado sem resposta em 5 segundos | o n8n (ou o navegador, no tempo), quando a janela abre | enquanto pergunta, só "Abrindo o chat…", sem campo para escrever; depois, "**Para falar com a RXSync agora,** use o formulário de contato." e o botão "Abrir o formulário de contato", que fecha a janela e leva ao formulário de demonstração da página inicial: na própria página inicial, rola até ele; nas outras (com `data-chat-fora`), abre `/#contato` numa aba nova, para não perder o cadastro (DEC-291). Sem o "sim", a janela pergunta de novo a cada abertura | nada passa pelo 45: o formulário vai ao workflow 41, como sempre |
+| A Maria fora do ar: a fila de `chat.iniciado` parada (DEC-293, `sql/145`): entre os pendentes na `maria_saida` criados nas últimas 2 horas, 2 ou mais esperando há mais de 10 minutos, ou 1 há mais de 30; os pendentes com mais de 2 horas não contam | o n8n, quando a janela abre, e o 44 | o formulário de contato, como acima, para quem abrir a janela depois disso | o 44 continua tentando entregar (até 7 dias, DEC-260); cada pedido que passou de 10 minutos também vai à Central (Vendas), para o Jean responder à mão se quiser; e, a cada hora em que o chat estiver fora por isso, o alarme do sistema (Alertas: a Central, o aparelho e o e-mail do Jean) avisa quantos pedidos esperam e há quanto tempo, sem dado pessoal; o que a Maria receber depois ela responde com "desculpa a demora" |
 | O touch point `rxsync.chat` desligado do lado da Maria | ninguém, no site | o site diz "enviado" e ninguém responde | **por isso a ordem de ligar (seção 2.6) liga a Maria antes da RXSync**, e desligar o chat é tirar o `chat.iniciado` da `maria_eventos` (o lado da RXSync), nunca só o touch point |
 
-A reserva é a mesma janela, com um texto e um botão diferentes: um jeito só de perguntar, com ou sem a Maria.
+- **Antes do `sql/144`** (o último PR da ordem do Merge da DEC-291), o `chat.iniciado` ficava fora da lista e a janela
+  mostrava sempre o formulário de contato: nenhum lead ficou sem caminho.
+- **A IA de reserva não é fora do ar** (DEC-291): nenhuma das regras acima olha qual IA a Maria usa; com a Maria na
+  IA de reserva, a API dela continua recebendo e a entrega continua.
+- **O estado muda entre abrir e enviar** (a janela abriu no ar e o servidor decide `equipe` no envio): o pedido é
+  gravado como antes (nunca se perde), vai à Central (Avisos, Vendas) e ao e-mail do Jean, e a janela diz "Enviado. Uma
+  pessoa da RXSync responde no seu WhatsApp terminado em 0000, em horário comercial.
 
 ### 2.5 O fim, o que se guarda e por quanto tempo
 
@@ -160,10 +167,10 @@ A reserva é a mesma janela, com um texto e um botão diferentes: um jeito só d
 - **No WhatsApp, o fim** é o de qualquer conversa da Maria: a conversa fica parada; "pare" faz ela confirmar uma vez e
   nunca mais escrever, para nenhuma marca (trava 1 do `marialuisa-sistema`).
 
-| Dado | Onde | Prazo proposto | Base legal (Política v28) |
+| Dado | Onde | Prazo | Base legal (Política v31) |
 | --- | --- | --- | --- |
-| A dúvida, o nome e o WhatsApp | o pedido do chat na RXSync | a dúvida e o nome saem quando a Maria recebe (ou, na reserva, 30 dias depois); o telefone fica com a prova da caixa | procedimentos preliminares (art. 7º, V) |
-| A prova da caixa (o sim, a hora e o texto) | o pedido do chat na RXSync | 6 meses depois do pedido, o mesmo prazo das conversas da Maria (Q-CM-4) | consentimento (art. 7º, I e art. 8º) |
+| A dúvida, o nome e o WhatsApp | o pedido do chat na RXSync | a dúvida e o nome saem quando a Maria recebe (ou, se forem à equipe, 30 dias depois); o telefone fica com a base legal | procedimentos preliminares a pedido do titular (art. 7º, V) |
+| A base legal e a frase vista (DEC-291) | o pedido do chat na RXSync (`base_legal`, `base_legal_texto`) | 6 meses depois do pedido, o mesmo prazo das conversas da Maria (Q-CM-4) | procedimentos preliminares a pedido do titular (art. 7º, V); nos pedidos de antes, a prova da caixa, consentimento (art. 7º, I e art. 8º) |
 | O corpo do evento | a `maria_saida` | sai quando entregue; a linha, 30 dias depois (DEC-260) | — |
 | A conversa no WhatsApp | o banco da Maria | 6 meses depois da última mensagem; o "pare" fica para sempre, só como código (seção 11.1 do plano) | consentimento e procedimentos preliminares |
 | A página e a campanha | o pedido do chat e o envelope | os mesmos prazos | legítimo interesse já descrito na Política v28 |
@@ -175,33 +182,30 @@ flowchart LR
   P15[passo 15: o código do chat da Maria entra, com o chat.iniciado fora da maria_eventos] --> R[a janela abre na reserva; o Chatwoot a um toque]
   R --> T[a marca teste de ponta a ponta, do site à Maria]
   T --> L1[Jean liga o touch point rxsync.chat na Maria]
-  L1 --> L2[SQL por PR: o chat.iniciado entra na maria_eventos]
+  L1 --> L2[sql/144 por PR, depois de a Maria ler a base legal: o chat.iniciado entra na maria_eventos]
   L2 --> D[2 semanas: um botão só, a Maria responde; o Chatwoot no Abrir o chat da equipe e no ?suporte=1]
   D --> C{o Jean está satisfeito?}
   C -- não --> V[volta: o chat.iniciado sai da maria_eventos; a janela volta à reserva no mesmo minuto]
   C -- sim --> P16[passo 16: o Chatwoot sai do site inteiro, com o ok do Jean]
-  P16 --> J[saiu, DEC-288: o Jean apaga a caixa RXSync no Chatwoot, à mão; voltar à reserva continua sendo o SQL, sem o Chatwoot]
 ```
 
 - **Um botão só, nunca dois** (NN/g, guideline 1, seção 4): nas 2 semanas, o Chatwoot não tem botão próprio; fica no
   "Abrir o chat da equipe" da reserva e do pedido de uma pessoa, e no `?suporte=1` da `teste.html`.
 - **Voltar é um SQL**: tirar o `chat.iniciado` da `maria_eventos` põe a janela na reserva no mesmo minuto; o site não
   muda.
-- **No passo 16** ([DEC-288](../decisoes.md#dec-288)) saíram o Chatwoot do `consentimento.js` (o widget, o
-  `data-chat-fora` e o `rxChat.equipe`), a CSP da página inicial (o domínio e o estilo livre), os testes que simulavam o
-  widget, o "Abrir o chat da equipe", o nó "Apagar chat do site" do 03 e, na Política v31 (não na v29, que saiu antes
-  com outro assunto), a linha, o prazo e o cookie do chat do site; o `?suporte=1` abre a janela da Maria, e o "Fale com
-  o suporte" da `teste.html` chega nela por ele (Q-CM-6). O `verificar_site.mjs` acusa a volta do widget.
+- **No passo 16** saem o Chatwoot do `consentimento.js`, o CSS, a CSP, os testes que simulam o widget, o "Abrir o chat da
+  equipe", o nó "Apagar chat do site" do 03, a linha e o prazo da Política (v29) e o cookie dela; o `?suporte=1` passa a
+  abrir a janela da Maria; o "Fale com o suporte" da `teste.html` aponta para ela (Q-CM-6).
 
 ### 2.7 Os toques
 
 | Do início até | Toques no celular | Frequência |
 | --- | --- | --- |
 | A janela aberta | 1 (o botão) | uma vez por visita |
-| A dúvida enviada, com uma sugestão | 4: o botão, a sugestão, a caixa, "Receber a resposta no WhatsApp" (mais digitar o nome e o WhatsApp) | uma vez |
-| A dúvida enviada, escrita | 5: o botão, o campo, "Continuar", a caixa, "Receber a resposta no WhatsApp" (mais digitar) | uma vez |
-| O pedido de uma pessoa | 4, como a sugestão | raro |
-| O chat da equipe, nas 2 semanas (saiu no passo 16) | 3: o botão, "Quero falar com uma pessoa", "Abrir o chat da equipe" | raro |
+| A dúvida enviada, com uma sugestão | 3: o botão, a sugestão, "Receber a resposta no WhatsApp" (mais digitar o nome e o WhatsApp; antes da DEC-291, 4, com a caixa) | uma vez |
+| A dúvida enviada, escrita | 4: o botão, o campo, "Continuar", "Receber a resposta no WhatsApp" (mais digitar; antes, 5, com a caixa) | uma vez |
+| O pedido de uma pessoa | 3, como a sugestão | raro |
+| Fora do ar, até o formulário de contato | 2: o botão, "Abrir o formulário de contato" (o formulário de demonstração da página inicial, com o foco no primeiro campo) | raro |
 
 O nome e o WhatsApp vêm preenchidos pelo celular (`autocomplete="name"` e `"tel"`), o que tira a maior parte da
 digitação.
@@ -223,15 +227,16 @@ inteira (folha); do iPad em diante, é uma janela no canto, e a página continua
 
 ### 3.2 Os nomes
 
-- **"Maria"** no título da janela, com o selo **IA** e a linha "Assistente virtual da RXSync · responde no WhatsApp". A
-  Política v28 já a chama de "assistente virtual da RXSync, a Maria Luísa" (Q-CM-1).
+- **"RXSync"** no título da janela, com a linha pequena "Atendimento automatizado" (o aviso de IA), sem o nome da Maria,
+  sem o selo "IA" e sem "assistente virtual" (DEC-291; antes, "Maria", o selo "IA" e "Assistente virtual da RXSync ·
+  responde no WhatsApp", Q-CM-1). A Política v31 não cita o nome no trecho do chat.
 - **Nunca "Assistente" sozinho:** no dicionário (`docs/mapa/painel-novo.md`, seção 2), "Assistente" é a IA que atende os
   pacientes da clínica, e a página inicial tem o mini teste "Teste a assistente agora", com um chat de exemplo. A janela
   da Maria precisa ser diferente dele no nome (a Maria, a dúvida sobre a RXSync) e no lugar (o canto, nunca no meio da
   página).
-- **"o chat da equipe"** para o Chatwoot nas 2 semanas (o nome saiu com ele, DEC-288).
-- Nomes novos para o dicionário, no PR do código: **chat da Maria** (a janela), **pedido do chat** (o que a RXSync grava),
-  **chat da equipe** (o Chatwoot, só até o passo 16; saiu com a DEC-288).
+- **"o chat da equipe"** para o Chatwoot, sem atalho na janela desde a DEC-291 (só o `?suporte=1`).
+- No dicionário: **chat da Maria** (o nome interno da janela; para o visitante, o "chat do site", com o título
+  "RXSync"), **pedido do chat** (o que a RXSync grava), **chat da equipe** (o Chatwoot, até a faxina dele).
 
 ### 3.3 Os textos de cada estado (UX writing)
 
@@ -240,21 +245,21 @@ da Maria, no jeito dela.
 
 | Estado | Texto |
 | --- | --- |
-| Botão (nome para leitor de tela) | "Tirar uma dúvida com a Maria, assistente virtual da RXSync" |
-| Dica, uma vez por visita | "Dúvidas? Pergunte à Maria" |
-| Título | "Maria" · selo "IA" · "Assistente virtual da RXSync · responde no WhatsApp" |
-| Primeira mensagem | "Oi, eu sou a Maria, a assistente virtual da RXSync. Sou uma inteligência artificial, e uma pessoa da equipe acompanha as conversas." / "Escreva sua dúvida aqui. A resposta chega no seu WhatsApp, em poucos minutos." |
+| Botão (nome para leitor de tela) | "Tirar uma dúvida com a RXSync" |
+| Dica, uma vez por visita | "Dúvidas? Fale com a gente" |
+| Título | "RXSync" · embaixo, pequena: "Atendimento automatizado" |
+| A conversa (nome para leitor de tela) | "Conversa com a RXSync" |
+| Primeira mensagem | "Escreva sua dúvida aqui. A resposta chega no seu WhatsApp, em poucos minutos." |
 | Sugestões | "Preciso trocar de sistema?" · "Como é o teste grátis?" · "Quanto custa?" · "Quero falar com uma pessoa" (as três primeiras são assuntos do arquivo oficial; a ordem pode mudar por página, seção 4.2) |
 | Campo | rótulo "Sua dúvida"; botão "Continuar" (até 1.000 letras) |
-| Pedir o contato | "Boa pergunta. Para onde eu mando a resposta?" · "Seu nome" · "Seu WhatsApp, com DDD" · a caixa da DEC-259, palavra por palavra · botão "Receber a resposta no WhatsApp" · "Para não receber mais, é só responder "pare" no WhatsApp." e o link da Política |
-| Caixa desmarcada | "A resposta só chega pelo WhatsApp. Marque a caixa para receber, ou veja as perguntas frequentes. Nada foi enviado." |
+| Pedir o contato | "Recebi. Para onde eu mando a resposta?" (neutra, serve para qualquer mensagem, até um "Oi", DEC-292) · "Seu nome" · "Seu WhatsApp, com DDD" · "Vamos continuar pelo WhatsApp." (no lugar da caixa, sem nada para marcar) · botão "Receber a resposta no WhatsApp" · "Para não receber mais, é só responder "pare" no WhatsApp." e o link da Política |
 | WhatsApp inválido | "Confira o WhatsApp: o DDD e o número, só com números." |
 | Enviado | "Enviado. Vou responder no seu WhatsApp terminado em 0000, em poucos minutos. Pode fechar esta janela." · "Fechar" · "Enviar outra dúvida" |
-| Pedir uma pessoa | "Claro. Eu combino com você pelo WhatsApp um horário para conversar com o Jean, da RXSync. Para onde eu mando?" · botão "Pedir o contato no WhatsApp" · nas 2 semanas (saiu no passo 16): "Prefere agora? Abrir o chat da equipe" |
+| Pedir uma pessoa | "Eu combino com você pelo WhatsApp um horário para conversar com o Jean, da RXSync. Para onde eu mando?" · botão "Pedir o contato no WhatsApp" |
 | Sem internet | "Não consegui enviar. Confira a internet e toque em "Tentar de novo". Sua dúvida e o seu contato continuam aqui." · "Tentar de novo" |
-| Reserva | "A Maria não está respondendo agora. Deixe sua dúvida e o seu WhatsApp: uma pessoa da RXSync responde, em horário comercial." · botão "Enviar para a equipe" · nas 2 semanas (saiu no passo 16): "Prefere agora? Abrir o chat da equipe" |
-| Reserva, enviado | "Enviado. Uma pessoa da RXSync responde no seu WhatsApp terminado em 0000, em horário comercial." |
-| Limite (seção 6.2) | "Recebemos várias dúvidas deste WhatsApp agora há pouco. A Maria responde todas por lá." |
+| Fora do ar | "**Para falar com a RXSync agora,** use o formulário de contato." · botão "Abrir o formulário de contato" |
+| Enviado, com a rota da equipe (o estado mudou no meio) | "Enviado. Uma pessoa da RXSync responde no seu WhatsApp terminado em 0000, em horário comercial." |
+| Limite (seção 6.2) | "Recebemos várias mensagens deste WhatsApp agora há pouco. A conversa segue por lá." (DEC-292) |
 
 Linguagem do CFM conferida: nada de "melhor", "garante", "100%" nem promessa de resultado; "em poucos minutos" e não "em
 1 minuto", porque o 44 roda de minuto em minuto e a Maria responde depois (Q-CM-3).
@@ -264,12 +269,12 @@ Linguagem do CFM conferida: nada de "melhor", "garante", "100%" nem promessa de 
 - **Diálogo:** `role="dialog"` com o título como nome. No celular, modal (`aria-modal="true"`, o resto da página
   `inert`); do iPad em diante, não modal (a página continua usável), com "Esc" fechando nos dois. Ao abrir, o foco vai
   ao campo da dúvida; ao fechar, volta ao botão (WAI-ARIA APG, seção 4.3).
-- **A conversa:** `role="log"` com nome ("Conversa com a Maria"), que anuncia só o que entra de novo; a confirmação e os
+- **A conversa:** `role="log"` com nome ("Conversa com a RXSync"), que anuncia só o que entra de novo; a confirmação e os
   erros com `role="status"` ou `role="alert"`. Sem rolar sozinho para o fim quando a mensagem é longa (NN/g, guideline 7).
 - **Formulário em uma coluna** (regra 18), um jeito de enviar (regra 19), **uma ação principal** por estado (regra 1); o
   pedido do chat da equipe é link, nunca um segundo botão principal.
-- **Estado com cor, ícone e palavra** (regra 23): "Enviado" (verde e o visto), "não está respondendo" (atenção e o
-  triângulo), "Não consegui enviar" (perigo e o círculo).
+- **Estado com cor, ícone e palavra** (regra 23): "Enviado" (verde e o visto), "Para falar com a RXSync agora" (atenção
+  e o triângulo), "Não consegui enviar" (perigo e o círculo).
 - **Celular:** a folha usa a altura visível (`100dvh`), e o campo focado não pode ficar escondido pelo teclado (WCAG
   2.4.11, seção 4.3); a ação fixa do contratar não cobre o botão.
 - **Movimento:** abrir e fechar em até 200 ms (`--mov`), nada com "Reduzir movimento".
@@ -317,9 +322,9 @@ Feita em 05/12/2026. Cada linha diz a fonte e a data. As de fornecedor estão ma
 | O que | Fonte (data) | O que isso muda aqui |
 | --- | --- | --- |
 | O opt-in do WhatsApp precisa dizer claramente o nome da empresa e que a pessoa aceita receber mensagens dela; desde 11/2024 pode ser geral, não só do WhatsApp | Meta, "Get opt-in for WhatsApp" (vista em 05/12/2026); CM.com, "WhatsApp updates opt-in and quality rating policy" ([sem data]) | a caixa da DEC-259 já diz "a RXSync" e "pelo WhatsApp" |
-| Consentimento livre, informado e inequívoco, por escrito ou outro meio que mostre a vontade; quem trata prova; a caixa marcada por padrão não vale | LGPD, art. 5º, XII, e art. 8º, caput e § 2º (Lei 13.709/2018, texto do Planalto) | a caixa desmarcada; no chat, obrigatória (a resposta só existe no WhatsApp, seção 11.4 do plano); a prova gravada (seção 2.5) |
+| Consentimento livre, informado e inequívoco, por escrito ou outro meio que mostre a vontade; quem trata prova; a caixa marcada por padrão não vale | LGPD, art. 5º, XII, e art. 8º, caput e § 2º (Lei 13.709/2018, texto do Planalto) | a caixa desmarcada no cadastro, no teste e no pedido de demonstração (DEC-259); no chat, sem caixa: a base é o pedido do titular (art. 7º, V, DEC-291), com a base e a frase vista gravadas (seção 2.5) |
 | O que se coleta, para quê e por quanto tempo, antes de coletar | LGPD, art. 9º | o link da Política embaixo do botão de enviar; a Política v28 já diz o chat (seção 11.1 do plano) |
-| Quem decide sobre o lead é a RXSync; a Maria é operadora | ANPD, Guia de Agentes de Tratamento, 2ª versão; `saas-standards`, `orquestrador/fila/maria-funcionaria-pesquisa.md` (04/12/2026) | a prova da caixa fica na RXSync, não só na Maria |
+| Quem decide sobre o lead é a RXSync; a Maria é operadora | ANPD, Guia de Agentes de Tratamento, 2ª versão; `saas-standards`, `orquestrador/fila/maria-funcionaria-pesquisa.md` (04/12/2026) | a base legal de cada pedido (e, nos de antes, a prova da caixa) fica na RXSync, não só na Maria |
 | 59% dos brasileiros não gostam de resposta automática | Agendor/Opinion Box, citado na pesquisa da Maria (04/12/2026) | o aviso honesto no começo e a pessoa a um toque, nunca escondida |
 
 ## 5. A prancheta e as fotos
@@ -330,7 +335,7 @@ site), para o Jean ver a conversa inteira; o texto delas é da Maria e aqui est�
 - [C1](fotos/chat-maria/c1-390.png) ([820](fotos/chat-maria/c1-820.png)): fechado, o botão e a dica;
 - [C2](fotos/chat-maria/c2-390.png) ([820](fotos/chat-maria/c2-820.png)): aberto, a primeira mensagem e as sugestões;
 - [C3](fotos/chat-maria/c3-390.png) ([820](fotos/chat-maria/c3-820.png)): deixar o contato;
-- [C4](fotos/chat-maria/c4-390.png) ([820](fotos/chat-maria/c4-820.png)): a caixa desmarcada;
+- [C4](fotos/chat-maria/c4-390.png) ([820](fotos/chat-maria/c4-820.png)): a caixa desmarcada (saiu na DEC-291; a foto é de antes);
 - [C5](fotos/chat-maria/c5-390.png) ([820](fotos/chat-maria/c5-820.png)): enviado e o fim no site;
 - [W1](fotos/chat-maria/w1-390.png) ([820](fotos/chat-maria/w1-820.png)): no WhatsApp, a Maria responde;
 - [W2](fotos/chat-maria/w2-390.png) ([820](fotos/chat-maria/w2-820.png)): no WhatsApp, a pergunta que ela não sabe;
@@ -352,13 +357,15 @@ Um par de PRs (o `rxsync-sistema` primeiro, depois o `rxsync`), mais um no `mari
 
 - um arquivo novo `assets/chat-maria.js` (e o estilo em `assets/css/`), carregado pelo `consentimento.js` no lugar do
   widget; a janela, os estados da seção 3.3, o `role="log"`, o foco e o `inert`;
-- o `consentimento.js`: o botão abre a janela da Maria; o Chatwoot só pelo "Abrir o chat da equipe" e pelo `?suporte=1`,
-  até o passo 16, quando saiu de vez com o `data-chat-fora` (DEC-288);
+- o `consentimento.js`: o botão abre a janela da Maria; o Chatwoot só pelo `?suporte=1` (o "Abrir o chat da equipe" saiu
+  na DEC-291), até o passo 16; o `data-chat-fora` fica nas páginas de cadastro e de venda: com ele, o "Abrir o
+  formulário de contato" abre numa aba nova;
 - o "Pergunte no chat." das Dúvidas abre a janela;
 - a página e a campanha pelo `rxPagina()` de hoje (sem query; as UTMs da aba, como o cadastro da DEC-259);
 - Google Analytics, só depois do "Aceitar": `abrir_chat` (já existe) e `enviar_chat`, sem a dúvida, o nome nem o
   telefone;
-- os testes: um `chat_maria.mjs` (a janela em cada página, a caixa, o sem internet, a reserva, o limite, o foco e o "Esc",
+- os testes: um `chat_maria.mjs` (a janela em cada página, a frase no lugar da caixa, o sem internet, o fora do ar com o
+  formulário, o estado perguntado de novo, o limite, o foco e o "Esc",
   360 a 1024 px, Chrome e WebKit) com o servidor simulado; o `site_celular.mjs` e o `index_csp.mjs` ajustados;
 - o `sitemap.xml` não muda (nenhuma página nova).
 
@@ -367,38 +374,40 @@ Um par de PRs (o `rxsync-sistema` primeiro, depois o `rxsync`), mais um no `mari
 - um workflow novo **45 "Site - Chat da Maria"** (faixa 40 a 49, Site), com o webhook `chat-maria` e o cabeçalho de
   origem do site, como os outros:
   - **"estado"** (ao abrir a janela, sem dado): responde se a Maria está atendendo (o `chat.iniciado` na
-    `maria_eventos` e nenhum esperando há mais de 10 minutos);
-  - **"enviar"**: confere os campos (o nome até 80 letras, o WhatsApp com DDD, a dúvida até 1.000, a caixa marcada, o
-    campo-isca vazio), o limite (até 3 pedidos por WhatsApp por hora, Q-CM-5) e chama a função que grava;
+    `maria_eventos` e a fila andando: desde a DEC-293, o chat só cai com 2 pedidos esperando há mais de 10 minutos ou
+    1 há mais de 30, entre os das últimas 2 horas);
+  - **"enviar"**: confere os campos (o nome até 80 letras, o WhatsApp com DDD, a dúvida até 1.000, o campo-isca vazio;
+    sem caixa desde a DEC-291), o limite (até 3 pedidos por WhatsApp por hora, Q-CM-5) e chama a função que grava;
   - não guarda execuções (o corpo tem dado pessoal), como o 44;
 - o **44** passa a avisar a Central do `chat.iniciado` não entregue em 10 minutos (Vendas, com a dúvida), além da
-  desistência de 7 dias de hoje;
+  desistência de 7 dias de hoje; desde a DEC-293, também avisa Alertas, uma vez por hora, quando o chat está fora pela
+  fila parada;
 - a Central: os pedidos do chat em Avisos (Vendas), como o pedido de demonstração (o mesmo bloco, com "chat" na origem);
-- **no passo 16**, saiu o nó "Apagar chat do site" do 03 (DEC-288); a `chatwoot_token` continua lida pelo "Ler token do
-  Chatwoot", para os contatos antigos.
+- **no passo 16**, sai o nó "Apagar chat do site" do 03 (e a `chatwoot_token` deixa de ser lida por ele).
 
 ### 6.3 No SQL (`rxsync-sistema`)
 
 - o próximo `sql/` livre: a tabela do pedido do chat (`chat_pedidos`: o código `CHAT-NNN`, a hora, a página, a campanha,
-  o nome, o telefone só com dígitos, a dúvida, o sim da caixa com a hora e o texto do servidor, a rota `maria` ou
-  `equipe`, quando foi entregue), um comentário por coluna;
+  o nome, o telefone só com dígitos, a dúvida, a base legal e a frase vista (o `sql/143`, DEC-291; nos pedidos de antes,
+  o sim da caixa com a hora e o texto do servidor), a rota `maria` ou `equipe`, quando foi entregue), um comentário por
+  coluna;
 - a função `rx_chat_pedido_gravar(...)`, que grava o pedido e, com a rota `maria`, o `chat.iniciado` na `maria_saida` na
   mesma transação (o gatilho da DEC-260, como no cadastro);
-- a função `rx_chat_estado()`, que o "estado" do 45 chama;
+- a função `rx_chat_estado()`, que o "estado" do 45 chama (refeita no `sql/145`, DEC-293, com o motivo só para o
+  servidor), e a `rx_chat_queda_aviso()`, que o 44 chama para o alarme da queda;
 - a limpeza pela `rx_limpeza_prazos` (o 03): a dúvida e o nome quando entregues (ou 30 dias na reserva); a linha inteira
   em 6 meses;
-- a chave `maria_eventos` **não muda** neste SQL: o `chat.iniciado` entra num SQL próprio, só depois do teste com a
-  marca `teste` (seção 2.6).
+- a chave `maria_eventos` **não muda** neste SQL: o `chat.iniciado` entra num SQL próprio, o `sql/144` (DEC-291), o
+  último da ordem do Merge, depois de a Maria ler a base legal (seção 2.6).
 
 ### 6.4 Na Política (`rxsync`)
 
-- A **v28** (o passo 11, DEC-259) já diz que a dúvida do chat é respondida no WhatsApp, só com a caixa, e os prazos das
+- A **v28** (o passo 11, DEC-259) dizia que a dúvida do chat é respondida no WhatsApp, só com a caixa (até a v31, DEC-291), e os prazos das
   conversas com a Maria. O passo 15 acrescenta, numa **v28 a mais** (ou na mesma, se o passo 11 ainda não tiver entrado,
-  Q-CM-4): o pedido do chat guardado pela RXSync (a dúvida até a Maria receber, a prova da caixa por 6 meses) e "se a
+  Q-CM-4): o pedido do chat guardado pela RXSync (a dúvida até a Maria receber, a base legal por 6 meses) e "se a
   assistente estiver fora, a dúvida vai à equipe da RXSync". A data e a versão no topo e o `lastmod` mudam juntos.
-- A **v31** (o passo 16, DEC-288; a numeração andou, e a v29 foi outra) tirou a linha "Conversa no chat do site", o
-  prazo "Conversas do chat do site", o cookie do chat do site (o item fala só do chat de teste da clínica) e "o do chat
-  do site" da linha do sslip.io; os Termos v12 já não citavam o endereço do chat.
+- A **v29** (o passo 16) tira a linha "Conversa no chat do site", o prazo "Conversas do chat do site", o cookie do
+  Chatwoot e "o do chat do site" da linha do sslip.io; os Termos tiram o endereço do chat da lista (seção 11.2 do plano).
 
 ### 6.5 Na CSP (`scripts/csp.mjs` do `rxsync`)
 
@@ -406,8 +415,8 @@ Um par de PRs (o `rxsync-sistema` primeiro, depois o `rxsync`), mais um no `mari
   de arquivo (sem `style-src` livre);
 - as páginas que hoje não carregam o chat (o contratar, o onboarding, o conectar) ganham o `assets/chat-maria.js` no
   `script-src 'self'`, que já têm;
-- **no passo 16**, saiu o `CHAT_DENTRO` (o domínio do Chatwoot e os estilos livres) da página inicial (DEC-288); a
-  `teste.html` continua com ele (hoje `CHATWOOT_TESTE`), porque é o chat da clínica.
+- **no passo 16**, sai o `CHAT_DENTRO` (o domínio do Chatwoot e os estilos livres) da página inicial; a `teste.html`
+  continua com ele, porque é o chat da clínica.
 
 ### 6.6 No lado da Maria (`marialuisa-sistema`)
 
@@ -436,6 +445,93 @@ O Jean aprovou todas as sugestões em 05/12/2026 ([DEC-266](../decisoes.md#dec-2
   quando a pessoa é cliente.
 - Q-CM-7 → DEC-266: na reserva, a dúvida vai à Central (Avisos, Vendas) e um e-mail sem dado pessoal avisa o Jean.
 - Q-CM-8 → DEC-266: a Política e os Termos continuam sem o botão.
+
+## 8. As mudanças de 06/12/2026 (DEC-291)
+
+O Jean ligou o touch point `rxsync.chat` do lado da Maria em 06/12/2026, às 20h14, e a janela continuou na reserva ("A
+Maria não está respondendo agora."): o lado da RXSync nunca tinha sido ligado (o `chat.iniciado` fora da
+`maria_eventos`, então a `rx_chat_estado()` respondia `{maria: false}`). No mesmo dia, ele decidiu as mudanças abaixo.
+
+**O fluxo, antes e depois:**
+
+```mermaid
+flowchart TD
+  subgraph Antes
+    A1[botão] --> A2{estado em 3 s}
+    A2 -- sim --> A3[Maria, selo IA, Oi eu sou a Maria] --> A4[dúvida] --> A5[nome, WhatsApp e a caixa obrigatória] --> A6[Receber a resposta no WhatsApp]
+    A2 -- não --> A7[A Maria não está respondendo agora] --> A8[dúvida, nome, WhatsApp e a caixa] --> A9[Enviar para a equipe]
+    A7 --> A10[Prefere agora? Abrir o chat da equipe]
+  end
+  subgraph Depois
+    B1[botão]
+    B2{estado em 5 s}
+    B2 -- sim --> B3[RXSync, Atendimento automatizado] --> B4[dúvida] --> B5[nome e WhatsApp; Vamos continuar pelo WhatsApp.] --> B6[Receber a resposta no WhatsApp]
+    B1 --> B0[Abrindo o chat, sem campo para escrever] --> B2
+    B2 -- não --> B7[Para falar com a RXSync agora, use o formulário de contato] --> B8[Abrir o formulário de contato: o formulário de demonstração da página inicial, o 41; numa aba nova fora da página inicial]
+    B7 -. abrir de novo pergunta de novo .-> B0
+  end
+```
+
+**A árvore** (o site, sem tela nova): o botão do canto, em todas as páginas de venda e de cadastro, abre a janela do
+chat; dentro dela, no ar: a dúvida (ou uma sugestão), depois o contato, depois "Enviado"; fora do ar: um passo só, que
+leva ao formulário de demonstração da página inicial (a seção de contato do fim da página). Nenhum nível novo.
+
+**Os toques até enviar:** antes, o botão, a dúvida (ou a sugestão), "Continuar", a caixa e "Receber a resposta no
+WhatsApp" (mais digitar o nome e o WhatsApp); depois, o mesmo sem a caixa. Fora do ar, 2 toques até o formulário (antes,
+a dúvida ia à equipe pela janela).
+
+| O quê | Antes | Depois |
+| --- | --- | --- |
+| O lado da RXSync | o `chat.iniciado` fora da `maria_eventos` | dentro, pelo `sql/144`, o último PR (depois de a Maria ler a base legal); até lá, o formulário de contato |
+| A pergunta do estado | uma vez por página; o que se digitava enquanto esperava sumia no "não" | sem o "sim", de novo a cada abertura; nada para escrever enquanto espera |
+| Quanto o site espera o estado | 3 segundos | 5 segundos |
+| O título | "Maria" · selo "IA" · "Assistente virtual da RXSync · responde no WhatsApp" · o avatar "M" | "RXSync" · "Atendimento automatizado" |
+| A primeira mensagem | "Oi, eu sou a Maria, a assistente virtual da RXSync…" e "Escreva sua dúvida aqui…" | só "Escreva sua dúvida aqui. A resposta chega no seu WhatsApp, em poucos minutos." |
+| O botão do canto e a dica | "Tirar uma dúvida com a Maria, assistente virtual da RXSync"; "Dúvidas? Pergunte à Maria" | "Tirar uma dúvida com a RXSync"; "Dúvidas? Fale com a gente" |
+| A caixa | "Aceito que a RXSync fale comigo pelo WhatsApp, inclusive pela assistente virtual dela.", obrigatória | sem caixa; "Vamos continuar pelo WhatsApp." (a base legal é o pedido do titular, art. 7º, V) |
+| O chat da equipe | "Prefere agora? Abrir o chat da equipe" na reserva e no pedido de uma pessoa | sem atalho (só o `?suporte=1`, até a DEC-288) |
+| Fora do ar | a reserva: a dúvida à equipe pela janela | o formulário de contato do site (na página inicial, rola até ele; nas outras, numa aba nova); a dúvida só vai à equipe quando o estado muda entre abrir e enviar |
+| A Central (o lead do chat) | "Aceitou o WhatsApp" | "Pediu resposta" (o pedido sem a caixa); "Aceitou o WhatsApp" só para quem marcou uma caixa |
+| O que vai à Maria | `consentimento: {whatsapp: true, texto_versao: 2026-12-v1, marcado_em}` | o mesmo, com `base_legal: pedido_do_titular`, o `texto_versao` `pedido-chat-2026-12-v1` e a hora do pedido |
+| A Política | v30 | v31: o chat sem a caixa, o contato só para responder ao pedido, o formulário fora do ar, sem o nome no trecho do chat; o "pedido no chat do site" e o "chat da equipe" (o link de suporte) com nomes e prazos distintos |
+
+As fotos da seção 5 são da prancheta de 05/12/2026, de antes desta mudança (a C4, da caixa, e a C8, da reserva, não
+valem mais); as da janela de depois estão na descrição do PR da DEC-291.
+
+As fotos novas mostraram um erro que já existia: os botões principais da janela saíam com letra escura no verde (a base
+"cor herdada" dos botões vencia a cor do texto do botão). Saiu no mesmo PR do site, com um teste que confere a cor.
+
+**No lado da Maria** (`marialuisa-sistema`, pelo orquestrador): ler o `consentimento.base_legal` do `chat.iniciado` e
+guardar a base "pedido do titular" (origem "chat"), não consentimento, e usar esse contato só para responder ao pedido.
+
+**A ordem do Merge:** 1) `rxsync-sistema`, o `sql/143` (sem a caixa, a base legal, a Política v31 aceita; o chat segue
+desligado); 2) o site; 3) a Maria (ler a base legal); 4) `rxsync-sistema`, o `sql/144` (liga o chat).
+
+## 9. O chat só cai com a fila parada de verdade (DEC-293, 07/12/2026)
+
+Até aqui, **um** `chat.iniciado` sem entrega há mais de 10 minutos derrubava o chat para todo mundo, e o 44 tenta de novo
+um erro da Maria (5xx ou sem resposta) por até 7 dias: um pedido preso podia deixar a janela no formulário de contato por
+dias, e a queda não avisava ninguém. O Jean aprovou em 07/12/2026:
+
+- **a regra nova** (`rx_chat_estado`, `sql/145`): o `chat.iniciado` na `maria_eventos`, a URL e a chave da Maria seguem
+  iguais; a fila só derruba o chat se, entre os `chat.iniciado` pendentes **criados nas últimas 2 horas**, houver **2 ou
+  mais com mais de 10 minutos, ou 1 com mais de 30 minutos**. Os pendentes com mais de 2 horas não contam (o 44 segue
+  tentando entregá-los, e cada um já foi à Central aos 10 minutos);
+- **o alarme**: quando o chat está fora **por causa da fila** (não porque foi desligado de propósito), o 44 avisa uma vez
+  por hora no alarme do sistema (Alertas: a Central, o aparelho e o e-mail do Jean), sem dado pessoal, só com quantos
+  pedidos esperam e há quanto tempo, e que a janela mostra o formulário de contato;
+- **a hora conta do último aviso**: se o chat volta e cai de novo dentro da mesma hora, a segunda queda não avisa; o aviso
+  seguinte sai quando completar 1 hora do anterior, se a fila ainda estiver parada;
+- **a janela não muda**: o site recebe só `{maria: true}` ou `{maria: false}`; o motivo (`no_ar`, `desligado`,
+  `sem_maria` ou `fila_parada`) fica no servidor.
+
+| Fila de `chat.iniciado` pendentes | Antes | Depois |
+| --- | --- | --- |
+| 1 com 15 minutos | fora | no ar |
+| 2 com mais de 10 minutos | fora | fora, com o alarme |
+| 1 com 31 minutos | fora | fora, com o alarme |
+| 1 com 3 horas | fora | no ar (fora da janela de 2 horas) |
+| o `chat.iniciado` fora da lista, a URL ou a chave faltando | fora | fora, sem alarme (desligado de propósito) |
 
 ## Fontes
 

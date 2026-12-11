@@ -542,39 +542,66 @@
     {
       "id": "7da6acf1-ff59-47e1-b8b6-7197ce7303de",
       "name": "Notificar (aviso de atraso)",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
       "onError": "continueRegularOutput",
       "position": [
         2304,
         16
       ],
       "parameters": {
-        "method": "POST",
-        "url": "https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io/webhook/notificar",
-        "authentication": "genericCredentialType",
-        "genericAuthType": "httpHeaderAuth",
-        "sendBody": true,
-        "bodyParameters": {
-          "parameters": [
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "h3mha5Vz9UKKlWZM",
+          "cachedResultName": "02 - Sistema - Avisos"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "categoria": "financeiro",
+            "texto": "=⏰ Aviso de suspensão enviado\n\n{{ $('O que fazer?').item.json.nome_exibicao }} ({{ $('O que fazer?').item.json.cliente_id }})\nAtraso: {{ $('O que fazer?').item.json.atraso }} dias · R$ {{ $('O que fazer?').item.json.total }}\nSe não pagar, a assistente é suspensa em {{ $('O que fazer?').item.json.suspende_em }}."
+          },
+          "matchingColumns": [],
+          "schema": [
             {
-              "name": "categoria",
-              "value": "financeiro"
+              "id": "categoria",
+              "displayName": "categoria",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
             },
             {
-              "name": "texto",
-              "value": "=⏰ Aviso de suspensão enviado\n\n{{ $('O que fazer?').item.json.nome_exibicao }} ({{ $('O que fazer?').item.json.cliente_id }})\nAtraso: {{ $('O que fazer?').item.json.atraso }} dias · R$ {{ $('O que fazer?').item.json.total }}\nSe não pagar, a assistente é suspensa em {{ $('O que fazer?').item.json.suspende_em }}."
+              "id": "texto",
+              "displayName": "texto",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "cliente_id",
+              "displayName": "cliente_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": true
             }
-          ]
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
         },
+        "mode": "each",
         "options": {
-          "timeout": 15000
-        }
-      },
-      "credentials": {
-        "httpHeaderAuth": {
-          "id": "7RJK1QI2PSCAwlSg",
-          "name": "Evolution API"
+          "waitForSubWorkflow": false
         }
       }
     },
@@ -649,39 +676,66 @@
     {
       "id": "d70b6081-7baf-4a7b-82b8-dd766b1a8c18",
       "name": "Notificar (suspenso)",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
       "onError": "continueRegularOutput",
       "position": [
         2304,
         208
       ],
       "parameters": {
-        "method": "POST",
-        "url": "https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io/webhook/notificar",
-        "authentication": "genericCredentialType",
-        "genericAuthType": "httpHeaderAuth",
-        "sendBody": true,
-        "bodyParameters": {
-          "parameters": [
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "h3mha5Vz9UKKlWZM",
+          "cachedResultName": "02 - Sistema - Avisos"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "categoria": "financeiro",
+            "texto": "=⛔ Assistente suspensa por falta de pagamento\n\n{{ $('O que fazer?').item.json.nome_exibicao }} ({{ $('O que fazer?').item.json.cliente_id }})\nAtraso: {{ $('O que fazer?').item.json.atraso }} dias · R$ {{ $('O que fazer?').item.json.total }}\n\nQuando pagar, ela volta ao ar sozinha."
+          },
+          "matchingColumns": [],
+          "schema": [
             {
-              "name": "categoria",
-              "value": "financeiro"
+              "id": "categoria",
+              "displayName": "categoria",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
             },
             {
-              "name": "texto",
-              "value": "=⛔ Assistente suspensa por falta de pagamento\n\n{{ $('O que fazer?').item.json.nome_exibicao }} ({{ $('O que fazer?').item.json.cliente_id }})\nAtraso: {{ $('O que fazer?').item.json.atraso }} dias · R$ {{ $('O que fazer?').item.json.total }}\n\nQuando pagar, ela volta ao ar sozinha."
+              "id": "texto",
+              "displayName": "texto",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "cliente_id",
+              "displayName": "cliente_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": true
             }
-          ]
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
         },
+        "mode": "each",
         "options": {
-          "timeout": 15000
-        }
-      },
-      "credentials": {
-        "httpHeaderAuth": {
-          "id": "7RJK1QI2PSCAwlSg",
-          "name": "Evolution API"
+          "waitForSubWorkflow": false
         }
       }
     },
@@ -756,39 +810,66 @@
     {
       "id": "3dcad36e-8047-4fcf-a31c-8f2365875b1e",
       "name": "Notificar (reativado)",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
       "onError": "continueRegularOutput",
       "position": [
         2304,
         400
       ],
       "parameters": {
-        "method": "POST",
-        "url": "https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io/webhook/notificar",
-        "authentication": "genericCredentialType",
-        "genericAuthType": "httpHeaderAuth",
-        "sendBody": true,
-        "bodyParameters": {
-          "parameters": [
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "h3mha5Vz9UKKlWZM",
+          "cachedResultName": "02 - Sistema - Avisos"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "categoria": "financeiro",
+            "texto": "=✅ Pagamento em dia, assistente de volta ao ar\n\n{{ $('O que fazer?').item.json.nome_exibicao }} ({{ $('O que fazer?').item.json.cliente_id }})"
+          },
+          "matchingColumns": [],
+          "schema": [
             {
-              "name": "categoria",
-              "value": "financeiro"
+              "id": "categoria",
+              "displayName": "categoria",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
             },
             {
-              "name": "texto",
-              "value": "=✅ Pagamento em dia, assistente de volta ao ar\n\n{{ $('O que fazer?').item.json.nome_exibicao }} ({{ $('O que fazer?').item.json.cliente_id }})"
+              "id": "texto",
+              "displayName": "texto",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "cliente_id",
+              "displayName": "cliente_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": true
             }
-          ]
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
         },
+        "mode": "each",
         "options": {
-          "timeout": 15000
-        }
-      },
-      "credentials": {
-        "httpHeaderAuth": {
-          "id": "7RJK1QI2PSCAwlSg",
-          "name": "Evolution API"
+          "waitForSubWorkflow": false
         }
       }
     },
@@ -822,78 +903,132 @@
     {
       "id": "a7fafe87-0e5d-491f-8de9-114d0614d069",
       "name": "Notificar (atraso na implantação)",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
       "onError": "continueRegularOutput",
       "position": [
         1632,
         784
       ],
       "parameters": {
-        "method": "POST",
-        "url": "https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io/webhook/notificar",
-        "authentication": "genericCredentialType",
-        "genericAuthType": "httpHeaderAuth",
-        "sendBody": true,
-        "bodyParameters": {
-          "parameters": [
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "h3mha5Vz9UKKlWZM",
+          "cachedResultName": "02 - Sistema - Avisos"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "categoria": "financeiro",
+            "texto": "={{ $json.pix ? '⏰ Pagamento por Pix atrasado (combinado fora do Asaas)' : '⏰ Pagamento atrasado (cliente ainda não está no ar)' }}\n\n{{ $json.nome_exibicao }} ({{ $json.cliente_id }})\nAtraso: {{ $json.atraso }} dias · R$ {{ $json.total }}\n{{ $json.pix ? 'A clínica paga por Pix combinado com a RXSync (DEC-223): ela não recebe e-mail de atraso nem é suspensa. Se o Pix chegou, marque \"Recebi em dinheiro\" na ficha; se não, vale um contato.' : 'Link: ' + $json.link + '\\n\\nComo a assistente ainda não está no ar, não há o que suspender. Vale um contato.' }}"
+          },
+          "matchingColumns": [],
+          "schema": [
             {
-              "name": "categoria",
-              "value": "financeiro"
+              "id": "categoria",
+              "displayName": "categoria",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
             },
             {
-              "name": "texto",
-              "value": "={{ $json.pix ? '⏰ Pagamento por Pix atrasado (combinado fora do Asaas)' : '⏰ Pagamento atrasado (cliente ainda não está no ar)' }}\n\n{{ $json.nome_exibicao }} ({{ $json.cliente_id }})\nAtraso: {{ $json.atraso }} dias · R$ {{ $json.total }}\n{{ $json.pix ? 'A clínica paga por Pix combinado com a RXSync (DEC-223): ela não recebe e-mail de atraso nem é suspensa. Se o Pix chegou, marque \"Recebi em dinheiro\" na ficha; se não, vale um contato.' : 'Link: ' + $json.link + '\\n\\nComo a assistente ainda não está no ar, não há o que suspender. Vale um contato.' }}"
+              "id": "texto",
+              "displayName": "texto",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "cliente_id",
+              "displayName": "cliente_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": true
             }
-          ]
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
         },
+        "mode": "each",
         "options": {
-          "timeout": 15000
-        }
-      },
-      "credentials": {
-        "httpHeaderAuth": {
-          "id": "7RJK1QI2PSCAwlSg",
-          "name": "Evolution API"
+          "waitForSubWorkflow": false
         }
       }
     },
     {
       "id": "a51a8a6b-895c-4315-b8fe-6ddf491b1abe",
       "name": "Notificar (30 dias)",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
       "onError": "continueRegularOutput",
       "position": [
         1632,
         976
       ],
       "parameters": {
-        "method": "POST",
-        "url": "https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io/webhook/notificar",
-        "authentication": "genericCredentialType",
-        "genericAuthType": "httpHeaderAuth",
-        "sendBody": true,
-        "bodyParameters": {
-          "parameters": [
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "h3mha5Vz9UKKlWZM",
+          "cachedResultName": "02 - Sistema - Avisos"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "categoria": "financeiro",
+            "texto": "=🚨 30 dias sem pagamento\n\n{{ $json.nome_exibicao }} ({{ $json.cliente_id }})\nR$ {{ $json.total }} em aberto ({{ $json.qtd }} cobrança(s))\n\nPela cláusula 11.7 você já pode encerrar o contrato. Para encerrar, escreva a data de hoje em cancelar_em; amanhã o workflow 31 cancela a assinatura no Asaas."
+          },
+          "matchingColumns": [],
+          "schema": [
             {
-              "name": "categoria",
-              "value": "financeiro"
+              "id": "categoria",
+              "displayName": "categoria",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
             },
             {
-              "name": "texto",
-              "value": "=🚨 30 dias sem pagamento\n\n{{ $json.nome_exibicao }} ({{ $json.cliente_id }})\nR$ {{ $json.total }} em aberto ({{ $json.qtd }} cobrança(s))\n\nPela cláusula 11.7 você já pode encerrar o contrato. Para encerrar, escreva a data de hoje em cancelar_em; amanhã o workflow 31 cancela a assinatura no Asaas."
+              "id": "texto",
+              "displayName": "texto",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "cliente_id",
+              "displayName": "cliente_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": true
             }
-          ]
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
         },
+        "mode": "each",
         "options": {
-          "timeout": 15000
-        }
-      },
-      "credentials": {
-        "httpHeaderAuth": {
-          "id": "7RJK1QI2PSCAwlSg",
-          "name": "Evolution API"
+          "waitForSubWorkflow": false
         }
       }
     },
@@ -999,39 +1134,66 @@
     {
       "id": "1a5acb31-acea-42fc-b73c-a325036ca5cf",
       "name": "Notificar (cancelado)",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
       "onError": "continueRegularOutput",
       "position": [
         2528,
         1168
       ],
       "parameters": {
-        "method": "POST",
-        "url": "https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io/webhook/notificar",
-        "authentication": "genericCredentialType",
-        "genericAuthType": "httpHeaderAuth",
-        "sendBody": true,
-        "bodyParameters": {
-          "parameters": [
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "h3mha5Vz9UKKlWZM",
+          "cachedResultName": "02 - Sistema - Avisos"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "categoria": "financeiro",
+            "texto": "=👋 Contrato encerrado\n\n{{ $('O que fazer?').item.json.nome_exibicao }} ({{ $('O que fazer?').item.json.cliente_id }})\n{{ (() => { const s = Number(($('Cancelar assinatura no Asaas').item.json || {}).statusCode); return !$('O que fazer?').item.json.asaas_assinatura_id || (s >= 200 && s < 300) || s === 404 ? 'Assinatura cancelada no Asaas e assistente desligada.' : '⚠️ O Asaas NÃO cancelou a assinatura (código ' + (s || 'sem resposta') + '). A assistente foi desligada; o 31 tenta cancelar de novo todo dia, e os dados só são apagados depois (DEC-120).'; })() }}{{ $('O que fazer?').item.json.asaas_taxa_id ? '\\nHá uma cobrança da Implantação completa no Asaas (' + $('O que fazer?').item.json.asaas_taxa_id + '): confira se está em aberto e decida (não é cancelada sozinha).' : '' }}\nWhatsApp desconectado: {{ ($('Desconectar WhatsApp').item.json.statusCode >= 200 && $('Desconectar WhatsApp').item.json.statusCode < 300) || $('Desconectar WhatsApp').item.json.statusCode === 404 ? 'sim' : 'NÃO (código ' + $('Desconectar WhatsApp').item.json.statusCode + '), desconecte na mão' }}. Painel e link de conexão desativados.\n\nCobranças já vencidas continuam em aberto no Asaas. Se for anual com permanência, confira a recomposição da cláusula 18.4.\nOs dados ficam guardados 15 dias para exportação (cláusula 19.2) e são apagados sozinhos em {{ $('O que fazer?').item.json.apagar_em }}. Se o cliente pedir cópia do histórico, exporte antes dessa data."
+          },
+          "matchingColumns": [],
+          "schema": [
             {
-              "name": "categoria",
-              "value": "financeiro"
+              "id": "categoria",
+              "displayName": "categoria",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
             },
             {
-              "name": "texto",
-              "value": "=👋 Contrato encerrado\n\n{{ $('O que fazer?').item.json.nome_exibicao }} ({{ $('O que fazer?').item.json.cliente_id }})\n{{ (() => { const s = Number(($('Cancelar assinatura no Asaas').item.json || {}).statusCode); return !$('O que fazer?').item.json.asaas_assinatura_id || (s >= 200 && s < 300) || s === 404 ? 'Assinatura cancelada no Asaas e assistente desligada.' : '⚠️ O Asaas NÃO cancelou a assinatura (código ' + (s || 'sem resposta') + '). A assistente foi desligada; o 31 tenta cancelar de novo todo dia, e os dados só são apagados depois (DEC-120).'; })() }}{{ $('O que fazer?').item.json.asaas_taxa_id ? '\\nHá uma cobrança da Implantação completa no Asaas (' + $('O que fazer?').item.json.asaas_taxa_id + '): confira se está em aberto e decida (não é cancelada sozinha).' : '' }}\nWhatsApp desconectado: {{ ($('Desconectar WhatsApp').item.json.statusCode >= 200 && $('Desconectar WhatsApp').item.json.statusCode < 300) || $('Desconectar WhatsApp').item.json.statusCode === 404 ? 'sim' : 'NÃO (código ' + $('Desconectar WhatsApp').item.json.statusCode + '), desconecte na mão' }}. Painel e link de conexão desativados.\n\nCobranças já vencidas continuam em aberto no Asaas. Se for anual com permanência, confira a recomposição da cláusula 18.4.\nOs dados ficam guardados 15 dias para exportação (cláusula 19.2) e são apagados sozinhos em {{ $('O que fazer?').item.json.apagar_em }}. Se o cliente pedir cópia do histórico, exporte antes dessa data."
+              "id": "texto",
+              "displayName": "texto",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "cliente_id",
+              "displayName": "cliente_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": true
             }
-          ]
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
         },
+        "mode": "each",
         "options": {
-          "timeout": 15000
-        }
-      },
-      "credentials": {
-        "httpHeaderAuth": {
-          "id": "7RJK1QI2PSCAwlSg",
-          "name": "Evolution API"
+          "waitForSubWorkflow": false
         }
       }
     },
@@ -1099,39 +1261,66 @@
     {
       "id": "9e07a908-8fda-4b61-94ce-5fa559b6b058",
       "name": "Notificar (valor atualizado)",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
       "onError": "continueRegularOutput",
       "position": [
         2752,
         1552
       ],
       "parameters": {
-        "method": "POST",
-        "url": "https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io/webhook/notificar",
-        "authentication": "genericCredentialType",
-        "genericAuthType": "httpHeaderAuth",
-        "sendBody": true,
-        "bodyParameters": {
-          "parameters": [
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "h3mha5Vz9UKKlWZM",
+          "cachedResultName": "02 - Sistema - Avisos"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "categoria": "financeiro",
+            "texto": "=🔁 Valor da assinatura atualizado no Asaas\n\n{{ $('O que fazer?').item.json.nome_exibicao }} ({{ $('O que fazer?').item.json.cliente_id }})\nDe R$ {{ $('O que fazer?').item.json.valor_antigo }} para R$ {{ $('O que fazer?').item.json.valor }}, já na próxima cobrança em aberto."
+          },
+          "matchingColumns": [],
+          "schema": [
             {
-              "name": "categoria",
-              "value": "financeiro"
+              "id": "categoria",
+              "displayName": "categoria",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
             },
             {
-              "name": "texto",
-              "value": "=🔁 Valor da assinatura atualizado no Asaas\n\n{{ $('O que fazer?').item.json.nome_exibicao }} ({{ $('O que fazer?').item.json.cliente_id }})\nDe R$ {{ $('O que fazer?').item.json.valor_antigo }} para R$ {{ $('O que fazer?').item.json.valor }}, já na próxima cobrança em aberto."
+              "id": "texto",
+              "displayName": "texto",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "cliente_id",
+              "displayName": "cliente_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": true
             }
-          ]
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
         },
+        "mode": "each",
         "options": {
-          "timeout": 15000
-        }
-      },
-      "credentials": {
-        "httpHeaderAuth": {
-          "id": "7RJK1QI2PSCAwlSg",
-          "name": "Evolution API"
+          "waitForSubWorkflow": false
         }
       }
     },
@@ -1165,39 +1354,66 @@
     {
       "id": "d1d3c121-5286-4331-bc59-5c7eade3c4d7",
       "name": "Notificar (resumo do dia)",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
       "onError": "continueRegularOutput",
       "position": [
         1632,
         1936
       ],
       "parameters": {
-        "method": "POST",
-        "url": "https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io/webhook/notificar",
-        "authentication": "genericCredentialType",
-        "genericAuthType": "httpHeaderAuth",
-        "sendBody": true,
-        "bodyParameters": {
-          "parameters": [
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "h3mha5Vz9UKKlWZM",
+          "cachedResultName": "02 - Sistema - Avisos"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "categoria": "financeiro",
+            "texto": "=📊 Assinantes RXSync, {{ $json.hoje.split('-').reverse().join('/') }}\n\nPagantes no ar: {{ $json.ativos }}\nReceita mensal: R$ {{ $json.mrr }}\nEm teste: {{ $json.teste }}\nEm implantação: {{ $json.implantacao }}\n\n{{ $json.atrasados.length ? '⏰ Em atraso:\\n• ' + $json.atrasados.join('\\n• ') + '\\n\\n' : '✅ Ninguém em atraso.\\n\\n' }}{{ $json.suspensos.length ? '⛔ Suspensos:\\n• ' + $json.suspensos.join('\\n• ') + '\\n\\n' : '' }}{{ $json.cancelamentos.length ? '👋 Cancelamentos agendados:\\n• ' + $json.cancelamentos.join('\\n• ') : '' }}"
+          },
+          "matchingColumns": [],
+          "schema": [
             {
-              "name": "categoria",
-              "value": "financeiro"
+              "id": "categoria",
+              "displayName": "categoria",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
             },
             {
-              "name": "texto",
-              "value": "=📊 Assinantes RXSync, {{ $json.hoje.split('-').reverse().join('/') }}\n\nPagantes no ar: {{ $json.ativos }}\nReceita mensal: R$ {{ $json.mrr }}\nEm teste: {{ $json.teste }}\nEm implantação: {{ $json.implantacao }}\n\n{{ $json.atrasados.length ? '⏰ Em atraso:\\n• ' + $json.atrasados.join('\\n• ') + '\\n\\n' : '✅ Ninguém em atraso.\\n\\n' }}{{ $json.suspensos.length ? '⛔ Suspensos:\\n• ' + $json.suspensos.join('\\n• ') + '\\n\\n' : '' }}{{ $json.cancelamentos.length ? '👋 Cancelamentos agendados:\\n• ' + $json.cancelamentos.join('\\n• ') : '' }}"
+              "id": "texto",
+              "displayName": "texto",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "cliente_id",
+              "displayName": "cliente_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": true
             }
-          ]
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
         },
+        "mode": "each",
         "options": {
-          "timeout": 15000
-        }
-      },
-      "credentials": {
-        "httpHeaderAuth": {
-          "id": "7RJK1QI2PSCAwlSg",
-          "name": "Evolution API"
+          "waitForSubWorkflow": false
         }
       }
     },
@@ -1443,78 +1659,132 @@
     {
       "id": "3d01bff1-773b-4cbd-8056-b8fd088d38b0",
       "name": "Notificar (dados apagados)",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
       "onError": "continueRegularOutput",
       "position": [
         3200,
         1280
       ],
       "parameters": {
-        "method": "POST",
-        "url": "https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io/webhook/notificar",
-        "authentication": "genericCredentialType",
-        "genericAuthType": "httpHeaderAuth",
-        "sendBody": true,
-        "bodyParameters": {
-          "parameters": [
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "h3mha5Vz9UKKlWZM",
+          "cachedResultName": "02 - Sistema - Avisos"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "categoria": "sistema",
+            "texto": "=🧹 Dados apagados ({{ $('O que fazer?').item.json.porque || '15 dias após o cancelamento, cláusula 19.3' }})\n\n{{ $('O que fazer?').item.json.nome_exibicao }}\nCliente: {{ $('O que fazer?').item.json.cliente_id }}\n\nEvolution: {{ $('Conferir exclusão').item.json.evolution }} · Inbox WhatsApp: {{ $('Conferir exclusão').item.json.inbox_whatsapp }} · Inbox teste: {{ $('Conferir exclusão').item.json.inbox_teste }}\nPostgres: {{ $('Conferir exclusão').item.json.postgres }}\n\nO cadastro ficou como Dados apagados. Dados do contrato e do Asaas foram mantidos (registro fiscal)."
+          },
+          "matchingColumns": [],
+          "schema": [
             {
-              "name": "categoria",
-              "value": "sistema"
+              "id": "categoria",
+              "displayName": "categoria",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
             },
             {
-              "name": "texto",
-              "value": "=🧹 Dados apagados ({{ $('O que fazer?').item.json.porque || '15 dias após o cancelamento, cláusula 19.3' }})\n\n{{ $('O que fazer?').item.json.nome_exibicao }}\nCliente: {{ $('O que fazer?').item.json.cliente_id }}\n\nEvolution: {{ $('Conferir exclusão').item.json.evolution }} · Inbox WhatsApp: {{ $('Conferir exclusão').item.json.inbox_whatsapp }} · Inbox teste: {{ $('Conferir exclusão').item.json.inbox_teste }}\nPostgres: {{ $('Conferir exclusão').item.json.postgres }}\n\nO cadastro ficou como Dados apagados. Dados do contrato e do Asaas foram mantidos (registro fiscal)."
+              "id": "texto",
+              "displayName": "texto",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "cliente_id",
+              "displayName": "cliente_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": true
             }
-          ]
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
         },
+        "mode": "each",
         "options": {
-          "timeout": 15000
-        }
-      },
-      "credentials": {
-        "httpHeaderAuth": {
-          "id": "7RJK1QI2PSCAwlSg",
-          "name": "Evolution API"
+          "waitForSubWorkflow": false
         }
       }
     },
     {
       "id": "ccf3c92b-13af-4586-a53a-d6b4e6aed401",
       "name": "Notificar (falha na exclusão)",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
       "onError": "continueRegularOutput",
       "position": [
         3200,
         1488
       ],
       "parameters": {
-        "method": "POST",
-        "url": "https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io/webhook/notificar",
-        "authentication": "genericCredentialType",
-        "genericAuthType": "httpHeaderAuth",
-        "sendBody": true,
-        "bodyParameters": {
-          "parameters": [
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "h3mha5Vz9UKKlWZM",
+          "cachedResultName": "02 - Sistema - Avisos"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "categoria": "sistema",
+            "texto": "=⚠️ Falha ao apagar dados de cliente cancelado\n\n{{ $('O que fazer?').item.json.nome_exibicao }}\nCliente: {{ $('O que fazer?').item.json.cliente_id }}\nEvolution: {{ $json.evolution }} · Inbox WhatsApp: {{ $json.inbox_whatsapp }} · Inbox teste: {{ $json.inbox_teste }} · Postgres: {{ $json.postgres }}\n\nNada foi marcado como apagado. Tento de novo amanhã; se persistir, apague na mão."
+          },
+          "matchingColumns": [],
+          "schema": [
             {
-              "name": "categoria",
-              "value": "sistema"
+              "id": "categoria",
+              "displayName": "categoria",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
             },
             {
-              "name": "texto",
-              "value": "=⚠️ Falha ao apagar dados de cliente cancelado\n\n{{ $('O que fazer?').item.json.nome_exibicao }}\nCliente: {{ $('O que fazer?').item.json.cliente_id }}\nEvolution: {{ $json.evolution }} · Inbox WhatsApp: {{ $json.inbox_whatsapp }} · Inbox teste: {{ $json.inbox_teste }} · Postgres: {{ $json.postgres }}\n\nNada foi marcado como apagado. Tento de novo amanhã; se persistir, apague na mão."
+              "id": "texto",
+              "displayName": "texto",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "cliente_id",
+              "displayName": "cliente_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": true
             }
-          ]
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
         },
+        "mode": "each",
         "options": {
-          "timeout": 15000
-        }
-      },
-      "credentials": {
-        "httpHeaderAuth": {
-          "id": "7RJK1QI2PSCAwlSg",
-          "name": "Evolution API"
+          "waitForSubWorkflow": false
         }
       }
     },
@@ -1955,39 +2225,66 @@
     {
       "id": "9e30f1ff-d211-4f78-84f2-89c3697c1edd",
       "name": "Notificar (pedido ao Asaas)",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
       "onError": "continueRegularOutput",
       "position": [
         2080,
         2400
       ],
       "parameters": {
-        "method": "POST",
-        "url": "https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io/webhook/notificar",
-        "authentication": "genericCredentialType",
-        "genericAuthType": "httpHeaderAuth",
-        "sendBody": true,
-        "bodyParameters": {
-          "parameters": [
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "h3mha5Vz9UKKlWZM",
+          "cachedResultName": "02 - Sistema - Avisos"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "categoria": "financeiro",
+            "texto": "={{ $json.r.aviso_equipe }}"
+          },
+          "matchingColumns": [],
+          "schema": [
             {
-              "name": "categoria",
-              "value": "financeiro"
+              "id": "categoria",
+              "displayName": "categoria",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
             },
             {
-              "name": "texto",
-              "value": "={{ $json.r.aviso_equipe }}"
+              "id": "texto",
+              "displayName": "texto",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "cliente_id",
+              "displayName": "cliente_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": true
             }
-          ]
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
         },
+        "mode": "each",
         "options": {
-          "timeout": 15000
-        }
-      },
-      "credentials": {
-        "httpHeaderAuth": {
-          "id": "7RJK1QI2PSCAwlSg",
-          "name": "Evolution API"
+          "waitForSubWorkflow": false
         }
       }
     },
@@ -2049,39 +2346,66 @@
     {
       "id": "50fef6c2-5a14-490e-9308-fbbeed7175b0",
       "name": "Notificar (recancelamento)",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
       "onError": "continueRegularOutput",
       "position": [
         2080,
         2000
       ],
       "parameters": {
-        "method": "POST",
-        "url": "https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io/webhook/notificar",
-        "authentication": "genericCredentialType",
-        "genericAuthType": "httpHeaderAuth",
-        "sendBody": true,
-        "bodyParameters": {
-          "parameters": [
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "h3mha5Vz9UKKlWZM",
+          "cachedResultName": "02 - Sistema - Avisos"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "categoria": "financeiro",
+            "texto": "={{ (() => { const s = Number(($('Recancelar no Asaas').item.json || {}).statusCode); return !$('O que fazer?').item.json.asaas_assinatura_id || (s >= 200 && s < 300) || s === 404; })() ? '✅ Assinatura cancelada no Asaas (nova tentativa)\\n\\n' + $('O que fazer?').item.json.nome_exibicao + ' (' + $('O que fazer?').item.json.cliente_id + ')\\nPendente desde ' + $('O que fazer?').item.json.falta_desde + '. Os dados seguem o prazo de 15 dias.' : '⚠️ O Asaas ainda NÃO cancelou a assinatura\\n\\n' + $('O que fazer?').item.json.nome_exibicao + ' (' + $('O que fazer?').item.json.cliente_id + ')\\nPendente desde ' + $('O que fazer?').item.json.falta_desde + ' (código ' + (Number(($('Recancelar no Asaas').item.json || {}).statusCode) || 'sem resposta') + '). O 31 tenta de novo amanhã; os dados não são apagados enquanto isso. Se continuar, cancele à mão no Asaas.' }}"
+          },
+          "matchingColumns": [],
+          "schema": [
             {
-              "name": "categoria",
-              "value": "financeiro"
+              "id": "categoria",
+              "displayName": "categoria",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
             },
             {
-              "name": "texto",
-              "value": "={{ (() => { const s = Number(($('Recancelar no Asaas').item.json || {}).statusCode); return !$('O que fazer?').item.json.asaas_assinatura_id || (s >= 200 && s < 300) || s === 404; })() ? '✅ Assinatura cancelada no Asaas (nova tentativa)\\n\\n' + $('O que fazer?').item.json.nome_exibicao + ' (' + $('O que fazer?').item.json.cliente_id + ')\\nPendente desde ' + $('O que fazer?').item.json.falta_desde + '. Os dados seguem o prazo de 15 dias.' : '⚠️ O Asaas ainda NÃO cancelou a assinatura\\n\\n' + $('O que fazer?').item.json.nome_exibicao + ' (' + $('O que fazer?').item.json.cliente_id + ')\\nPendente desde ' + $('O que fazer?').item.json.falta_desde + ' (código ' + (Number(($('Recancelar no Asaas').item.json || {}).statusCode) || 'sem resposta') + '). O 31 tenta de novo amanhã; os dados não são apagados enquanto isso. Se continuar, cancele à mão no Asaas.' }}"
+              "id": "texto",
+              "displayName": "texto",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "cliente_id",
+              "displayName": "cliente_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": true
             }
-          ]
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
         },
+        "mode": "each",
         "options": {
-          "timeout": 15000
-        }
-      },
-      "credentials": {
-        "httpHeaderAuth": {
-          "id": "7RJK1QI2PSCAwlSg",
-          "name": "Evolution API"
+          "waitForSubWorkflow": false
         }
       }
     },
@@ -2202,39 +2526,66 @@
     {
       "id": "58bfb243-036d-49c8-868d-0ae7613aecee",
       "name": "Notificar (valor não atualizado)",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
       "onError": "continueRegularOutput",
       "position": [
         2528,
         1776
       ],
       "parameters": {
-        "method": "POST",
-        "url": "https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io/webhook/notificar",
-        "authentication": "genericCredentialType",
-        "genericAuthType": "httpHeaderAuth",
-        "sendBody": true,
-        "bodyParameters": {
-          "parameters": [
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "h3mha5Vz9UKKlWZM",
+          "cachedResultName": "02 - Sistema - Avisos"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "categoria": "financeiro",
+            "texto": "=⚠️ Valor da assinatura NÃO atualizado no Asaas\n\n{{ $('O que fazer?').item.json.nome_exibicao }} ({{ $('O que fazer?').item.json.cliente_id }})\nDe R$ {{ $('O que fazer?').item.json.valor_antigo }} para R$ {{ $('O que fazer?').item.json.valor }}: {{ $json.motivo || ('o Asaas recusou a troca (código ' + (Number($json.statusCode) || 'sem resposta') + ')') }}. Nada mudou; confira o cadastro e a assinatura (DEC-120)."
+          },
+          "matchingColumns": [],
+          "schema": [
             {
-              "name": "categoria",
-              "value": "financeiro"
+              "id": "categoria",
+              "displayName": "categoria",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
             },
             {
-              "name": "texto",
-              "value": "=⚠️ Valor da assinatura NÃO atualizado no Asaas\n\n{{ $('O que fazer?').item.json.nome_exibicao }} ({{ $('O que fazer?').item.json.cliente_id }})\nDe R$ {{ $('O que fazer?').item.json.valor_antigo }} para R$ {{ $('O que fazer?').item.json.valor }}: {{ $json.motivo || ('o Asaas recusou a troca (código ' + (Number($json.statusCode) || 'sem resposta') + ')') }}. Nada mudou; confira o cadastro e a assinatura (DEC-120)."
+              "id": "texto",
+              "displayName": "texto",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "cliente_id",
+              "displayName": "cliente_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": true
             }
-          ]
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
         },
+        "mode": "each",
         "options": {
-          "timeout": 15000
-        }
-      },
-      "credentials": {
-        "httpHeaderAuth": {
-          "id": "7RJK1QI2PSCAwlSg",
-          "name": "Evolution API"
+          "waitForSubWorkflow": false
         }
       }
     },
@@ -2369,39 +2720,66 @@
     {
       "id": "43b864b8-9a3a-4cde-b9a7-9648189a82a6",
       "name": "Notificar (conversas)",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
       "onError": "continueRegularOutput",
       "position": [
         1612,
         2800
       ],
       "parameters": {
-        "method": "POST",
-        "url": "https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io/webhook/notificar",
-        "authentication": "genericCredentialType",
-        "genericAuthType": "httpHeaderAuth",
-        "sendBody": true,
-        "bodyParameters": {
-          "parameters": [
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "h3mha5Vz9UKKlWZM",
+          "cachedResultName": "02 - Sistema - Avisos"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "categoria": "clientes",
+            "texto": "={{ $json.texto }}"
+          },
+          "matchingColumns": [],
+          "schema": [
             {
-              "name": "categoria",
-              "value": "clientes"
+              "id": "categoria",
+              "displayName": "categoria",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
             },
             {
-              "name": "texto",
-              "value": "={{ $json.texto }}"
+              "id": "texto",
+              "displayName": "texto",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "cliente_id",
+              "displayName": "cliente_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": true
             }
-          ]
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
         },
+        "mode": "each",
         "options": {
-          "timeout": 15000
-        }
-      },
-      "credentials": {
-        "httpHeaderAuth": {
-          "id": "7RJK1QI2PSCAwlSg",
-          "name": "Evolution API"
+          "waitForSubWorkflow": false
         }
       }
     },
@@ -2521,39 +2899,66 @@
     {
       "id": "5c39b97e-41f2-4839-89f7-bfa2a413c935",
       "name": "Notificar (contatos do Chatwoot)",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
       "onError": "continueRegularOutput",
       "position": [
         2864,
         1760
       ],
       "parameters": {
-        "method": "POST",
-        "url": "https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io/webhook/notificar",
-        "authentication": "genericCredentialType",
-        "genericAuthType": "httpHeaderAuth",
-        "sendBody": true,
-        "bodyParameters": {
-          "parameters": [
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "h3mha5Vz9UKKlWZM",
+          "cachedResultName": "02 - Sistema - Avisos"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "categoria": "clientes",
+            "texto": "=⚠️ Chatwoot: contatos da clínica que saiu não foram apagados\n\nCliente: {{ $json.cliente_id }}\n{{ $json.erro ? 'Motivo: ' + $json.erro + '. Nenhum contato foi apagado.' : $json.falhas + ' contato(s) não foram apagados (' + $json.apagados + ' foram).' }}\n\nConfira no Chatwoot (Contatos). A caixa da clínica foi apagada do mesmo jeito."
+          },
+          "matchingColumns": [],
+          "schema": [
             {
-              "name": "categoria",
-              "value": "clientes"
+              "id": "categoria",
+              "displayName": "categoria",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
             },
             {
-              "name": "texto",
-              "value": "=⚠️ Chatwoot: contatos da clínica que saiu não foram apagados\n\nCliente: {{ $json.cliente_id }}\n{{ $json.erro ? 'Motivo: ' + $json.erro + '. Nenhum contato foi apagado.' : $json.falhas + ' contato(s) não foram apagados (' + $json.apagados + ' foram).' }}\n\nConfira no Chatwoot (Contatos). A caixa da clínica foi apagada do mesmo jeito."
+              "id": "texto",
+              "displayName": "texto",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "cliente_id",
+              "displayName": "cliente_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": true
             }
-          ]
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
         },
+        "mode": "each",
         "options": {
-          "timeout": 15000
-        }
-      },
-      "credentials": {
-        "httpHeaderAuth": {
-          "id": "7RJK1QI2PSCAwlSg",
-          "name": "Evolution API"
+          "waitForSubWorkflow": false
         }
       }
     },
@@ -2697,78 +3102,132 @@
     {
       "id": "bc8b7b8f-cd6a-4cc4-bcd7-5e69d2a25d33",
       "name": "Notificar (desconectar falhou)",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
       "onError": "continueRegularOutput",
       "position": [
         2192,
         3296
       ],
       "parameters": {
-        "method": "POST",
-        "url": "https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io/webhook/notificar",
-        "authentication": "genericCredentialType",
-        "genericAuthType": "httpHeaderAuth",
-        "sendBody": true,
-        "bodyParameters": {
-          "parameters": [
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "h3mha5Vz9UKKlWZM",
+          "cachedResultName": "02 - Sistema - Avisos"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "categoria": "clientes",
+            "texto": "=⚠️ WhatsApp não desconectou\n\n{{ $('O que fazer?').item.json.nome_exibicao }}\nCliente: {{ $('O que fazer?').item.json.cliente_id }} ({{ $('O que fazer?').item.json.porque }})\nEvolution: {{ $json.statusCode || 'sem resposta' }}\n\nA assistente já parou (ativo = NAO). Desconecte a instância na Evolution à mão."
+          },
+          "matchingColumns": [],
+          "schema": [
             {
-              "name": "categoria",
-              "value": "clientes"
+              "id": "categoria",
+              "displayName": "categoria",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
             },
             {
-              "name": "texto",
-              "value": "=⚠️ WhatsApp não desconectou\n\n{{ $('O que fazer?').item.json.nome_exibicao }}\nCliente: {{ $('O que fazer?').item.json.cliente_id }} ({{ $('O que fazer?').item.json.porque }})\nEvolution: {{ $json.statusCode || 'sem resposta' }}\n\nA assistente já parou (ativo = NAO). Desconecte a instância na Evolution à mão."
+              "id": "texto",
+              "displayName": "texto",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "cliente_id",
+              "displayName": "cliente_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": true
             }
-          ]
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
         },
+        "mode": "each",
         "options": {
-          "timeout": 15000
-        }
-      },
-      "credentials": {
-        "httpHeaderAuth": {
-          "id": "7RJK1QI2PSCAwlSg",
-          "name": "Evolution API"
+          "waitForSubWorkflow": false
         }
       }
     },
     {
       "id": "a521d53b-fc71-4e9e-85ea-c23e4a152387",
       "name": "Notificar (congelamento)",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
       "onError": "continueRegularOutput",
       "position": [
         1744,
         3408
       ],
       "parameters": {
-        "method": "POST",
-        "url": "https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io/webhook/notificar",
-        "authentication": "genericCredentialType",
-        "genericAuthType": "httpHeaderAuth",
-        "sendBody": true,
-        "bodyParameters": {
-          "parameters": [
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "h3mha5Vz9UKKlWZM",
+          "cachedResultName": "02 - Sistema - Avisos"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "categoria": "clientes",
+            "texto": "=🧊 Clínica congelada: {{ $json.texto }}\n\n{{ $json.nome_exibicao }}\nCliente: {{ $json.cliente_id }}\n\nPara renovar (mais 90 dias) ou reativar: Central › Clientes › (a clínica) › Ações."
+          },
+          "matchingColumns": [],
+          "schema": [
             {
-              "name": "categoria",
-              "value": "clientes"
+              "id": "categoria",
+              "displayName": "categoria",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
             },
             {
-              "name": "texto",
-              "value": "=🧊 Clínica congelada: {{ $json.texto }}\n\n{{ $json.nome_exibicao }}\nCliente: {{ $json.cliente_id }}\n\nPara renovar (mais 90 dias) ou reativar: Central › Clientes › (a clínica) › Ações."
+              "id": "texto",
+              "displayName": "texto",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "cliente_id",
+              "displayName": "cliente_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": true
             }
-          ]
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
         },
+        "mode": "each",
         "options": {
-          "timeout": 15000
-        }
-      },
-      "credentials": {
-        "httpHeaderAuth": {
-          "id": "7RJK1QI2PSCAwlSg",
-          "name": "Evolution API"
+          "waitForSubWorkflow": false
         }
       }
     },

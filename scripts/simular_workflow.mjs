@@ -27,7 +27,7 @@
 //       "fixos": {"Nó já rodado": [{...}]}}: "inicio" recebe "itens"; "fixos" são as saídas de nós de antes
 //       que o código consulta com $('Nó'); para depois de rodar "ate" e mostra a saída dele. O cenário também aceita
 //       "falhar": ["Nó", ...] e "seguir": true. "inicio" pode ser o próprio gatilho (webhook, erro, horário, sub-workflow).
-//       "simular": {"Nó": [{...}]} dá a resposta de um nó HTTP ou de sub-workflow (que aqui não saem): por exemplo, o que
+//       "simular": {"Nó": [{...}]} dá a resposta de um nó HTTP, de sub-workflow ou do agente de IA (que aqui não saem): por exemplo, o que
 //       a Evolution devolveria. Sem isso, o nó devolve {simulado: 'http'} (ou 'subworkflow').
 //       "http": {"POST /paymentLinks": {"statusCode": 200, "body": {...}}} responde as chamadas que um nó Code faz com
 //       this.helpers.httpRequest (como o 12 e o 32): a chave é o método + o caminho depois de /v3 (ou da URL toda), e um
@@ -35,6 +35,10 @@
 //       e endereço, sem cabeçalhos). Sem resposta no cenário, a chamada devolve statusCode 599.
 //       Nós HTTP (não Code) também aparecem em "HTTP simulado": método, endereço, os NOMES dos cabeçalhos ("(vazio)" quando
 //       o valor está vazio; o valor nunca aparece) e, com "mostrar_corpo_http": true no cenário, o corpo montado.
+//       Sub-workflow (nó "Executar workflow", como os "Notificar (...)" que chamam o 02, ou a ferramenta "Call n8n Workflow
+//       Tool" do 10, DEC-296): aparece em "Sub-workflow
+//       simulado" com o nome do workflow chamado e, com "mostrar_corpo_http", os campos montados (workflowInputs). Sem
+//       esperar o sub-workflow (waitForSubWorkflow false), o nó devolve os próprios itens, como no n8n.
 //       Webhook com a opção "Raw Body" (o 10, DEC-119): o corpo cru vai como arquivo (binary.data), como no n8n, e os nós
 //       Code o leem com this.helpers.getBinaryDataBuffer. No cenário, "_corpo_cru" no item dá os bytes exatos (sem ele,
 //       vale o JSON do body). "_assinar": "<segredo>" monta X-Chatwoot-Timestamp/Signature como o Chatwoot (com
@@ -170,6 +174,20 @@ function registrarHttp(n, lista, inp) {
     httpSimulado.push(`${p.method || 'GET'} ${ev(p.url)}${cab.length ? ' · cabeçalhos: ' + cab.join(', ') : ''}${corpo ? ' · corpo: ' + corpo : ''}`);
   }
 }
+// Nó "Executar workflow" simulado: anota o workflow chamado e, com "mostrar_corpo_http", os campos (workflowInputs).
+const subSimulado = [];
+// A resposta simulada da 1ª, 2ª... vez que o nó roda ("_por_vez", DEC-321).
+const vezesSimulado = {};
+function registrarSub(n, lista, inp) {
+  const p = n.parameters || {}, alvo = p.workflowId || {};
+  const nome = alvo.cachedResultName || String(alvo.value || '?');
+  const campos = (p.workflowInputs || {}).value || null;
+  for (const it of lista) {
+    const ev = v => { try { return avaliar(v, it.json, inp([it])); } catch (e) { return `(não montou: ${e.message})`; } };
+    const corpo = (cenario || {}).mostrar_corpo_http && campos ? JSON.stringify(Object.fromEntries(Object.entries(campos).map(([k, v]) => [k, ev(v)]))) : '';
+    subSimulado.push(`sub-workflow ${nome}${corpo ? ' · corpo: ' + corpo : ''}`);
+  }
+}
 // Webhook com "Raw Body": o corpo cru vai junto como arquivo (binary.data, base64), como no n8n.
 const comCorpoCru = (no, itens, cru) => (((no || {}).parameters || {}).options || {}).rawBody !== true ? itens : itens.map(i => {
   const json = { ...i.json }; const bruto = cru ?? json._corpo_cru ?? JSON.stringify(json.body ?? {}); delete json._corpo_cru;
@@ -192,7 +210,11 @@ const comCorpoCru = (no, itens, cru) => (((no || {}).parameters || {}).options |
 // Roda um nó com os itens recebidos. Devolve { porSaida: [[itens da saída 0], [itens da saída 1], ...], vezes }.
 async function rodarNo(n, entrada) {
   const tipo = n.type.split('.').pop();
-  const lista = n.executeOnce ? entrada.slice(0, 1) : entrada;
+  let lista = n.executeOnce ? entrada.slice(0, 1) : entrada;
+  // A ferramenta da IA do 10 e do 13 (DEC-321) lê o que a IA preencheu em $json.entrada: no cenário que começa nela, vem de
+  // "ia" (como o antigo $fromAI).
+  if ((cenario || {}).ia && n.name === cenario.inicio && ['postgres', 'httpRequest', 'executeWorkflow'].includes(tipo))
+    lista = lista.map(it => (it.json && it.json.entrada !== undefined ? it : { ...it, json: { ...(it.json || {}), entrada: cenario.ia } }));
   const inp = itens => ({ first: () => itens[0], all: () => itens, item: itens[0] });
   if (tipo === 'code') {
     // this.helpers do nó Code: httpRequest (simulado) e o arquivo do item (Raw Body do Webhook).
@@ -218,12 +240,19 @@ async function rodarNo(n, entrada) {
     const porSaida = [];
     for (const it of lista) {
       const i = n.parameters.rules.values.findIndex(r => r.conditions.conditions.every(c => condicao(c, it.json, inp([it]))));
-      if (i >= 0) (porSaida[i] = porSaida[i] || []).push(it);
+      // Sem regra que bata, o item vai à saída extra ("fallbackOutput": "extra"), a última; sem ela, some.
+      const j = i >= 0 ? i : (((n.parameters || {}).options || {}).fallbackOutput === 'extra' ? n.parameters.rules.values.length : -1);
+      if (j >= 0) (porSaida[j] = porSaida[j] || []).push(it);
     }
     return { porSaida, vezes: lista.length };
   }
   // Agente de IA (o "Agente IA" do 10): com "mostrar_prompt" no cenário, monta as instruções (systemMessage) com os dados
   // do cenário e devolve o texto em "prompt", para o cenário conferir o que a IA recebe. Sem isso, o nó não é simulado.
+  // DEC-316 (o teste de ponta a ponta do 10): "simular": {"Agente IA": [{"output": "..."}]} dá a resposta da IA, e a execução
+  // segue depois dela como no n8n (sem chamar modelo nenhum).
+  if (tipo === 'agent' && ((cenario || {}).simular || {})[n.name] && !(cenario || {}).mostrar_prompt) {
+    return { porSaida: [comoItens(cenario.simular[n.name]).slice(0, Math.max(lista.length, 1))], vezes: lista.length, simulado: true };
+  }
   if (tipo === 'agent' && (cenario || {}).mostrar_prompt) {
     return { porSaida: [lista.map(it => ({ json: { prompt: String(avaliar(((n.parameters || {}).options || {}).systemMessage || '', it.json, inp([it]))) } }))], vezes: lista.length, simulado: true };
   }
@@ -245,16 +274,39 @@ async function rodarNo(n, entrada) {
   // Editar campos (Set, versão 3): cada atribuição vira um campo do item (com "incluir os outros campos" quando pedido).
   if (tipo === 'set') {
     const at = ((n.parameters.assignments || {}).assignments) || [];
-    return { porSaida: [lista.map(it => ({ json: { ...(n.parameters.includeOtherFields ? it.json : {}),
-      ...Object.fromEntries(at.map(a => [a.name, avaliar(a.value, it.json, inp([it]))])) } }))], vezes: lista.length };
+    const saida = lista.map(it => ({ json: { ...(n.parameters.includeOtherFields ? it.json : {}),
+      ...Object.fromEntries(at.map(a => [a.name, avaliar(a.value, it.json, inp([it]))])) } }));
+    // As instruções da IA do 10 e do 13 (DEC-321): com "mostrar_prompt" no cenário, o "Montar as instruções" devolve
+    // também o texto em "prompt", como o antigo nó de agente.
+    if ((cenario || {}).mostrar_prompt && /^Montar as instruções/.test(n.name)) for (const x of saida) x.json.prompt = String(x.json.sistema || '');
+    return { porSaida: [saida], vezes: lista.length };
   }
   // "Parar com erro" (Stop and Error): a execução termina com erro e o n8n chama o workflow de erro (01).
   if (tipo === 'stopAndError') { const e = new Error('parou com erro, vai para o workflow de erro (01): ' + avaliar(n.parameters.errorMessage, lista[0].json, inp(lista))); e.paradaDeErro = true; throw e; }
-  const simulada = ((cenario || {}).simular || {})[n.name];
+  // "simular": {"Nó": {"_por_vez": [r1, r2, ...]}}: a resposta da 1ª vez que o nó roda, da 2ª etc. (a volta das
+  // ferramentas do 10 e do 13, DEC-321, pede ao 08 várias vezes); depois da última, repete a última.
+  let simulada = ((cenario || {}).simular || {})[n.name];
+  if (simulada && typeof simulada === 'object' && Array.isArray(simulada._por_vez)) {
+    const k = vezesSimulado[n.name] = (vezesSimulado[n.name] || 0) + 1;
+    simulada = simulada._por_vez[Math.min(k, simulada._por_vez.length) - 1];
+  }
   if (simulada && tipo === 'httpRequest') registrarHttp(n, lista, inp);
-  if (simulada && ['httpRequest', 'executeWorkflow'].includes(tipo)) return { porSaida: [comoItens(simulada).slice(0, Math.max(lista.length, 1))], vezes: lista.length, simulado: true };
-  if (tipo === 'executeWorkflow') return { porSaida: [lista.map(() => ({ json: { simulado: 'subworkflow' } }))], vezes: lista.length, simulado: true };
-  // Ferramenta da IA em HTTP (httpRequestTool, como o acionar_equipe e as *_reservio do 10): como um nó HTTP, com o $fromAI de "ia".
+  // Ferramenta da IA "Call n8n Workflow Tool" (toolWorkflow, como as do 10, DEC-296): como um sub-workflow, com o $fromAI de "ia".
+  if (tipo === 'executeWorkflow' || tipo === 'toolWorkflow') registrarSub(n, lista, inp);
+  // "ecoar_entrada": ["pedido", "estado"]: o sub-workflow simulado devolve também esses campos da entrada, como o 08 faz
+  // (DEC-321), para a volta das ferramentas do 10 e do 13 seguir com a conversa.
+  if (simulada && tipo === 'executeWorkflow' && Array.isArray((cenario || {}).ecoar_entrada)) {
+    const v = ((n.parameters.workflowInputs || {}).value) || {}, it0 = lista[0] || { json: {} };
+    const eco = Object.fromEntries(cenario.ecoar_entrada.filter(k => k in v).map(k => [k, avaliar(v[k], it0.json, inp([it0]))]));
+    return { porSaida: [comoItens(simulada).slice(0, Math.max(lista.length, 1)).map(x => ({ ...x, json: { ...eco, ...x.json } }))], vezes: lista.length, simulado: true };
+  }
+  if (simulada && ['httpRequest', 'executeWorkflow', 'toolWorkflow'].includes(tipo)) return { porSaida: [comoItens(simulada).slice(0, Math.max(lista.length, 1))], vezes: lista.length, simulado: true };
+  // Sem esperar o sub-workflow, o n8n devolve os próprios itens que entraram no nó. Aqui eles saem iguais; no n8n de
+  // verdade, saem com os campos do "workflowInputs" (categoria e texto) por cima e sem os marcados como "removed" no
+  // schema. Nenhum nó depois de um "Notificar" lê esses campos, então a diferença não muda o cenário.
+  if (tipo === 'executeWorkflow' && ((n.parameters || {}).options || {}).waitForSubWorkflow === false) return { porSaida: [lista], vezes: lista.length, simulado: true };
+  if (tipo === 'executeWorkflow' || tipo === 'toolWorkflow') return { porSaida: [lista.map(() => ({ json: { simulado: 'subworkflow' } }))], vezes: lista.length, simulado: true };
+  // Ferramenta da IA em HTTP (httpRequestTool): como um nó HTTP, com o $fromAI de "ia".
   if (tipo === 'httpRequest' || tipo === 'httpRequestTool') { registrarHttp(n, lista, inp); return { porSaida: [lista.map(() => ({ json: { simulado: 'http' } }))], vezes: lista.length, simulado: true }; }
   if (tipo === 'postgres' || tipo === 'postgresTool') {
     let out = [];
@@ -269,7 +321,7 @@ async function rodarNo(n, entrada) {
   return null;
 }
 
-let resposta, erro, parada, codigoResposta;
+let resposta, erro, parada, codigoResposta, ultimoNo;
 try {
   let fila;
   if (cenario) {
@@ -307,7 +359,7 @@ try {
       else throw new Error(`o nó "${nome}" falhou (${e.message}) e não tem "continuar se falhar": a execução para aqui`);
     }
     if (!r) { caminho.push(nome + ' (não simulado)'); continue; }
-    saidas[nome] = r.porSaida.flat().filter(Boolean);
+    saidas[nome] = r.porSaida.flat().filter(Boolean); ultimoNo = nome;
     const usadas = r.porSaida.map((x, i) => (x && x.length ? i : -1)).filter(i => i >= 0);
     const info = `${r.vezes > 1 ? ` ×${r.vezes}` : ''}${tipo === 'if' || tipo === 'switch' ? ` [saída ${usadas.join(',') || 'nenhuma'}]` : ''}`;
     caminho.push(nome + info + (falhou ? ' ✗ FALHOU, seguiu' + (n.onError === 'continueErrorOutput' ? ' pela saída de erro' : '') : '') + (r.simulado ? ' (simulado)' : ''));
@@ -319,10 +371,14 @@ await db.end();
 console.log('Caminho: ' + caminho.join(' → '));
 if (Object.keys(memoria).length) console.log('Memória do workflow: ' + JSON.stringify(memoria));
 if (httpSimulado.length) console.log('HTTP simulado (na ordem):\n' + httpSimulado.map(t => '  🌐 ' + t).join('\n'));
+if (subSimulado.length) console.log('Sub-workflow simulado (na ordem):\n' + subSimulado.map(t => '  ↪ ' + t).join('\n'));
 // A página já recebeu a resposta antes do erro (ex.: o workflow responde "indisponivel" e só depois para com o alerta).
 if (erro && resposta !== undefined) console.log('Resposta (já enviada antes do erro): ' + JSON.stringify(resposta));
 if (erro) console.log('❌ Erro: ' + erro);
 else if (parada) console.log(`Saída de "${parada}" (${saidas[parada].length} item(ns)): ` + JSON.stringify(saidas[parada].map(i => i.json)));
+// Sub-workflow (o gatilho "When Executed by Another Workflow", DEC-148 e DEC-296): quem chama recebe o que sai do último nó que rodou.
+else if (resposta === undefined && cenario && /executeWorkflowTrigger$/.test((N[cenario.inicio] || {}).type || '') && ultimoNo)
+  console.log(`Resposta ao chamador (o último nó, "${ultimoNo}"): ` + JSON.stringify(saidas[ultimoNo].map(i => i.json)));
 else console.log('Resposta: ' + JSON.stringify(resposta));
 if (codigoResposta !== undefined) console.log('Código da resposta: ' + codigoResposta);
 process.exit(erro ? 1 : 0);

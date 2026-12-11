@@ -51,7 +51,8 @@ Fornecedores comuns a várias operações:
 - **Contato pelo WhatsApp (DEC-259):** desde o `sql/121`, a caixa desmarcada "Aceito que a RXSync fale comigo pelo
   WhatsApp, inclusive pela assistente virtual dela." fica no pedido (`aceite_whatsapp`, a hora e o texto), também no
   teste ao vivo (`mini_teste`) e no cadastro (`cadastro.aceite_whatsapp*`); é o consentimento (art. 7º, I) da Política v28,
-  retirado respondendo "pare". A campanha (UTM) fica no cadastro, e a página de origem, no pedido.
+  retirado respondendo "pare". A campanha (UTM) fica no cadastro, e a página de origem, no pedido, com o domínio do
+  site de onde a pessoa veio, quando houver (só o domínio, como google.com; Política v35, DEC-325).
 - **Compartilhamento:** nenhum.
 - **Fora do Brasil:** não.
 - **Medidas:** cabeçalho de origem; validação dos campos; no máximo 30 pedidos gravados por hora; aviso na Central
@@ -73,7 +74,8 @@ Fornecedores comuns a várias operações:
 
 - **Titulares:** visitantes que fazem o teste.
 - **Dados:** especialidade, nome da clínica, nomes de quem atende, WhatsApp, mensagens do teste, consulta de exemplo,
-  página de origem e um código derivado do IP.
+  página de origem (com a campanha e o domínio do site de onde a pessoa veio, quando houver; Política v35, DEC-325) e um
+  código derivado do IP.
 - **Finalidade:** permitir o teste, falar com a pessoa sobre ele e apresentar a plataforma; o código do IP limita abusos.
 - **Base legal (Política diz):** art. 7º, V e IX.
 - **Onde fica:** tabela `mini_teste` (mostrada na Central › Crescimento); a Central (Avisos) recebe só a especialidade e a
@@ -84,14 +86,19 @@ Fornecedores comuns a várias operações:
 - **Fora do Brasil:** sim (OpenAI).
 - **Medidas:** limites de 3 testes por WhatsApp, 8 por IP e 300 por dia (DEC-042); o IP é guardado só como código.
 
-## C5. ~~Chat do site no Chatwoot~~ (saiu, DEC-288)
+## C5. Chat do site
 
-O tratamento acabou com o passo 16 do plano da Maria (DEC-288): o widget do Chatwoot saiu do site, o 03 deixou de
-apagar as conversas da caixa do site (o nó "Apagar chat do site" saiu) e a Política v31 deixou de descrever a conversa,
-o prazo dela e o cookie dela. A caixa "RXSync" do Chatwoot, com as conversas que sobraram, sai pela mão do Jean; os
-contatos dela que ficarem sem conversa entram na rotina dos contatos antigos do 03 (N-33, DEC-149). O chat do site é o
-da Maria (o pedido do chat, `chat_pedidos`, DEC-266). O Chatwoot fica só na `teste.html`, o chat de teste da própria
-clínica, que é dado da clínica (seção 4 da Política). O número C5 não é reaproveitado.
+- **Titulares:** visitantes que usam o chat.
+- **Dados:** mensagens e o que a pessoa informar; identificador do navegador para manter a conversa. No pedido do chat
+  da Maria (`chat_pedidos`), a página, a campanha e o domínio do site de onde a pessoa veio, quando houver (só o domínio,
+  Política v35, DEC-325).
+- **Finalidade:** atender dúvidas sobre a RXSync.
+- **Base legal (Política diz):** art. 7º, V.
+- **Onde fica:** Chatwoot (`rxsync-chatwoot-7680ea-187-127-49-110.sslip.io`, Fase 4).
+- **Prazo:** Política: até 180 dias da última mensagem. Código: o 03 apaga as conversas da caixa do site nesse prazo (DEC-134, N-12).
+- **Compartilhamento:** nenhum além da hospedagem.
+- **Fora do Brasil:** não (se o Chatwoot estiver em São Paulo, a conferir).
+- **Medidas:** o `websiteToken` é de widget, público de propósito (#7, item 29).
 
 ## C6. Contratação e teste grátis
 
@@ -275,3 +282,24 @@ reaproveitado.
 
 O tratamento acabou: o `sql/102` apagou as tabelas `demonstracao*` (nada foi guardado, decisão do Jean), o workflow 43
 saiu e a Política v23 deixou de descrever a demonstração por link. O número C16 não é reaproveitado.
+
+## C17. Andamento do contato da Maria com quem pediu contato pelo site (DEC-341)
+
+- **Titulares:** quem deixou o contato no site e foi mandado à Maria (o cadastro, o teste ao vivo, o pedido de
+  demonstração ou o chat do site).
+- **Dados:** o que a Maria conta à RXSync (o `lead.atualizado`): a situação (escreveu, a pessoa respondeu, pediu o link,
+  criou a conta de teste ou sem interesse), a hora e o código do lead; nada da conversa. O corpo recebido fica só como
+  SHA-256, para conferir o reenvio.
+- **Finalidade:** a equipe acompanhar, na Central (Leads), em que ponto está o contato da Maria com cada lead.
+- **Base legal (Política diz):** art. 7º, IX (legítimo interesse), Política v37, seções 3 e 5.
+- **Onde fica:** a tabela `maria_lead_eventos` (o workflow 48, `sql/182`); a marca da Maria na `leads_marcas`.
+- **Prazo:** Política v37 (seção 8): o evento, 90 dias do recebimento; a situação do pedido que resulta dele (a marca
+  da Maria), até 12 meses ou até o pedido ser apagado (decisão do Jean de 11/12/2026: a Política diz a verdade, sem
+  mudar o sistema). Código: o 03 apaga todo dia (`rx_limpeza_prazos`, `sql/182`), e a própria entrada também; a marca
+  da Maria segue as marcas do Jean (`rx_leads_marcas_limpar`, `sql/124`: 12 meses, ou quando o lead some).
+- **Teste de balanceamento:** [lead-maria-balanceamento.md](lead-maria-balanceamento.md).
+- **Compartilhamento:** nenhum; os dados vêm do servidor da Maria, operado pelo Jean em nome da RXSync.
+- **Fora do Brasil:** não.
+- **Medidas:** nasceu desligado e ligou pelo `sql/185`, depois da Política v37 (a chave `maria_lead_atualizado`, só
+  por SQL num PR); a chave da Maria só em
+  SHA-256; só o lead que a RXSync mandou à Maria; o 48 não guarda execuções.

@@ -48,7 +48,7 @@
         0
       ],
       "parameters": {
-        "jsCode": "// Pedido do painel (Agenda › Ajustes da agenda › Receber dos pacientes). A clínica vem só da sessão do painel (conferida no\n// banco pela rx_painel_token, DEC-097 e DEC-212), nunca do navegador.\nconst w = $('Webhook (painel)').first().json;\nconst b = w.body || {}, h = w.headers || {};\nconst t = v => String(v == null ? '' : v).trim();\nconst parar = m => [{ json: { ok: false, resposta: { ok: false, mensagem: m } } }];\nif (h['x-rxsync-origem'] !== 'rxsync-site-2026') return parar('Requisição não reconhecida.');\nconst sessao = t(h['x-rxsync-painel']), acao = t(b.acao), d = b.dados || {};\nif (!/^[0-9a-f]{64}$/.test(sessao)) return [{ json: { ok: false, resposta: { ok: false, entrar: true, mensagem: 'Entre no painel com o seu e-mail e a senha.' } } }];\nif (!['situacao', 'conectar', 'desconectar'].includes(acao)) return parar('Ação inválida.');\n// DEC-150 (sql/063): o aceite grava a versão que a clínica viu. Aqui só o formato; quais versões valem para quem já é\n// cliente (v6 e v7 durante a troca, só a v7 depois dos 30 dias) é o banco que diz, no \"Montar pedido ao Asaas (painel)\".\nconst VERSAO_TERMOS = /^\\d{4}-\\d{2}-v\\d{1,3}$/.test(t(d.versao_termos)) ? t(d.versao_termos) : '';\nlet chave = '';\nif (acao === 'conectar') {\n  chave = t(d.chave);\n  if (!/^\\$aact_(prod|hmlg)_\\S{20,}$/.test(chave) || chave.length > 300) return parar('Essa não parece uma chave da API do Asaas. Ela começa com $aact_prod_ (ou $aact_hmlg_, na conta de testes). Copie em Asaas › Integrações › Chaves de API.');\n  if (d.aceite_termos !== true || !VERSAO_TERMOS) return parar('Para conectar, marque que leu e concorda com os Termos de Uso.');\n}\nconst ip = t(h['x-forwarded-for']).split(',')[0].trim() || t(h['x-real-ip']);\nreturn [{ json: { ok: true, acao, sessao, chave, versao_termos: VERSAO_TERMOS, ip: ip.slice(0, 60), user_agent: t(h['user-agent']).slice(0, 300) } }];"
+        "jsCode": "// Pedido do painel (Agenda › Ajustes da agenda › Receber dos pacientes). A clínica vem só da sessão do painel (conferida no\n// banco pela rx_painel_token, DEC-097 e DEC-212), nunca do navegador.\nconst w = $('Webhook (painel)').first().json;\nconst b = w.body || {}, h = w.headers || {};\nconst t = v => String(v == null ? '' : v).trim();\nconst parar = m => [{ json: { ok: false, resposta: { ok: false, mensagem: m } } }];\nif (h['x-rxsync-origem'] !== 'rxsync-site-2026') return parar('Requisição não reconhecida.');\nconst sessao = t(h['x-rxsync-painel']), acao = t(b.acao), d = b.dados || {};\nif (!/^[0-9a-f]{64}$/.test(sessao)) return [{ json: { ok: false, resposta: { ok: false, entrar: true, mensagem: 'Entre no painel com o seu e-mail e a senha.' } } }];\nif (!['situacao', 'conectar', 'desconectar'].includes(acao)) return parar('Ação inválida.');\n// DEC-150 (sql/063): o aceite grava a versão que a clínica viu. Aqui só o formato; quais versões valem para quem já é\n// cliente é o banco que diz, pela regra da clínica (DEC-290), no \"Montar pedido ao Asaas (painel)\".\nconst VERSAO_TERMOS = /^\\d{4}-\\d{2}-v\\d{1,3}$/.test(t(d.versao_termos)) ? t(d.versao_termos) : '';\nlet chave = '';\nif (acao === 'conectar') {\n  chave = t(d.chave);\n  if (!/^\\$aact_(prod|hmlg)_\\S{20,}$/.test(chave) || chave.length > 300) return parar('Essa não parece uma chave da API do Asaas. Ela começa com $aact_prod_ (ou $aact_hmlg_, na conta de testes). Copie em Asaas › Integrações › Chaves de API.');\n  if (d.aceite_termos !== true || !VERSAO_TERMOS) return parar('Para conectar, marque que leu e concorda com os Termos de Uso.');\n}\nconst ip = t(h['x-forwarded-for']).split(',')[0].trim() || t(h['x-real-ip']);\nreturn [{ json: { ok: true, acao, sessao, chave, versao_termos: VERSAO_TERMOS, ip: ip.slice(0, 60), user_agent: t(h['user-agent']).slice(0, 300) } }];"
       }
     },
     {
@@ -96,7 +96,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "-- Acha a clínica pela sessão do painel e prepara a ação (sql/038). A chave só vem no desconectar, para apagar o aviso\n-- e os links no Asaas; nunca volta ao navegador.\n-- DEC-097 (sql/042) e DEC-212 (sql/100): a chave interna da clínica vem só da sessão do painel (rx_painel_token; vazio = não vale).\n-- DEC-115 (sql/051): conectar e desconectar o Asaas só o dono (rx_painel_pode; a equipe vê a situação).\nSELECT CASE WHEN rx_painel_pode($2::text, 'asaas_' || $1::text, '{}'::jsonb) IS NULL\n            THEN rx_pagamento_asaas_painel(COALESCE(rx_painel_token($2::text), ''), $1::text)\n            ELSE jsonb_build_object('ok', false, 'erro', 'so_dono') END AS r,\n       rx_termos_vigente() AS _termos;   -- DEC-150 (sql/063): as versões que valem para quem já é cliente",
+        "query": "-- Acha a clínica pela sessão do painel e prepara a ação (sql/038). A chave só vem no desconectar, para apagar o aviso\n-- e os links no Asaas; nunca volta ao navegador.\n-- DEC-097 (sql/042) e DEC-212 (sql/100): a chave interna da clínica vem só da sessão do painel (rx_painel_token; vazio = não vale).\n-- DEC-115 (sql/051): conectar e desconectar o Asaas só o dono (rx_painel_pode; a equipe vê a situação).\nSELECT CASE WHEN rx_painel_pode($2::text, 'asaas_' || $1::text, '{}'::jsonb) IS NULL\n            THEN rx_pagamento_asaas_painel(COALESCE(rx_painel_token($2::text), ''), $1::text)\n            ELSE jsonb_build_object('ok', false, 'erro', 'so_dono') END AS r,\n       rx_termos_vigente_clinica(rx_painel_sessao_cliente($2::text)) AS _termos;   -- DEC-290 (sql/142): as versões que valem para esta clínica",
         "options": {
           "queryReplacement": "={{ [ $json.acao, $json.sessao || '' ] }}"
         }
@@ -118,7 +118,7 @@
         -96
       ],
       "parameters": {
-        "jsCode": "// O que pedir ao Asaas da clínica. \"situacao\" não fala com o Asaas.\nconst v = $('Validar pedido (painel)').first().json, r = $json.r || {};\nconst MSG = { token: 'Sua entrada no painel venceu. Entre de novo com o e-mail e a senha.', ja_conectado: 'O Asaas já está conectado. Para trocar a chave, desconecte antes.', nao_conectado: 'O Asaas não está conectado.', dados: 'Pedido inválido.', so_dono: 'Só o dono da conta pode conectar ou desconectar o Asaas.', interno: 'Não consegui agora. Tente de novo em instantes.' };\nif (!r.ok) return [{ json: { caminho: 'painel', acao: v.acao, pedidos: [], resposta: Object.assign({ ok: false, mensagem: MSG[r.erro] || MSG.interno, situacao: r.situacao || null }, r.erro === 'token' ? { entrar: true } : {}) } }];\n// DEC-150 (sql/063): ao conectar, a versão dos Termos que a clínica marcou precisa estar entre as que valem para quem já é\n// cliente (a v6 e a v7 durante os 30 dias da troca; depois, só a v7). Fora disso, pede a página nova.\nconst termos = $json._termos || {};\nif (v.acao === 'conectar' && !(Array.isArray(termos.aceitas) ? termos.aceitas.map(String) : []).includes(String(v.versao_termos || '')))\n  return [{ json: { caminho: 'painel', acao: v.acao, pedidos: [], resposta: { ok: false, mensagem: 'Os Termos mudaram. Recarregue a página para ver a versão nova (' + String(termos.versao || '') + ').' } } }];\nif (v.acao === 'conectar') return [{ json: { caminho: 'painel', acao: 'conectar', cliente_id: r.cliente_id, chave: v.chave, parar_no_erro: true, publico: r.publico,\n  pedidos: [\n    { metodo: 'GET', rota: '/myAccount/commercialInfo/' },\n    { metodo: 'POST', rota: '/webhooks', corpo: { name: 'RXSync - pagamento das consultas', url: 'https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io/webhook/asaas-clinica?c=' + r.publico,\n      email: r.email || undefined, enabled: true, interrupted: false, apiVersion: 3, authToken: r.token, sendType: 'SEQUENTIALLY',\n      events: ['PAYMENT_RECEIVED', 'PAYMENT_CONFIRMED', 'PAYMENT_REFUNDED'] } }\n  ] } }];\nif (v.acao === 'desconectar') {\n  const pedidos = [];\n  if (/^[A-Za-z0-9_-]{1,64}$/.test(String(r.webhook_id || ''))) pedidos.push({ metodo: 'DELETE', rota: '/webhooks/' + r.webhook_id });\n  for (const l of r.links_abertos || []) if (/^[A-Za-z0-9_-]{1,64}$/.test(String(l))) pedidos.push({ metodo: 'DELETE', rota: '/paymentLinks/' + l });\n  return [{ json: { caminho: 'painel', acao: 'desconectar', cliente_id: r.cliente_id, chave: r.chave, parar_no_erro: false, pedidos } }];\n}\nreturn [{ json: { caminho: 'painel', acao: 'situacao', cliente_id: r.cliente_id, pedidos: [], resposta: { ok: true, situacao: r.situacao } } }];"
+        "jsCode": "// O que pedir ao Asaas da clínica. \"situacao\" não fala com o Asaas.\nconst v = $('Validar pedido (painel)').first().json, r = $json.r || {};\nconst MSG = { token: 'Sua entrada no painel venceu. Entre de novo com o e-mail e a senha.', ja_conectado: 'O Asaas já está conectado. Para trocar a chave, desconecte antes.', nao_conectado: 'O Asaas não está conectado.', dados: 'Pedido inválido.', so_dono: 'Só o dono da conta pode conectar ou desconectar o Asaas.', interno: 'Não consegui agora. Tente de novo em instantes.' };\nif (!r.ok) return [{ json: { caminho: 'painel', acao: v.acao, pedidos: [], resposta: Object.assign({ ok: false, mensagem: MSG[r.erro] || MSG.interno, situacao: r.situacao || null }, r.erro === 'token' ? { entrar: true } : {}) } }];\n// DEC-150 e DEC-290 (sql/142): ao conectar, a versão dos Termos que a clínica marcou precisa estar entre as que valem\n// para esta clínica (rx_termos_vigente_clinica: a que ela aceitou e as mais novas, durante os 30 dias do aviso dela;\n// depois, ou numa conta sem aceite, só a mais nova). Fora disso, pede a página nova.\nconst termos = $json._termos || {};\nif (v.acao === 'conectar' && !(Array.isArray(termos.aceitas) ? termos.aceitas.map(String) : []).includes(String(v.versao_termos || '')))\n  return [{ json: { caminho: 'painel', acao: v.acao, pedidos: [], resposta: { ok: false, mensagem: 'Os Termos mudaram. Recarregue a página para ver a versão nova (' + String(termos.versao || '') + ').' } } }];\nif (v.acao === 'conectar') return [{ json: { caminho: 'painel', acao: 'conectar', cliente_id: r.cliente_id, chave: v.chave, parar_no_erro: true, publico: r.publico,\n  pedidos: [\n    { metodo: 'GET', rota: '/myAccount/commercialInfo/' },\n    { metodo: 'POST', rota: '/webhooks', corpo: { name: 'RXSync - pagamento das consultas', url: 'https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io/webhook/asaas-clinica?c=' + r.publico,\n      email: r.email || undefined, enabled: true, interrupted: false, apiVersion: 3, authToken: r.token, sendType: 'SEQUENTIALLY',\n      events: ['PAYMENT_RECEIVED', 'PAYMENT_CONFIRMED', 'PAYMENT_REFUNDED'] } }\n  ] } }];\nif (v.acao === 'desconectar') {\n  const pedidos = [];\n  if (/^[A-Za-z0-9_-]{1,64}$/.test(String(r.webhook_id || ''))) pedidos.push({ metodo: 'DELETE', rota: '/webhooks/' + r.webhook_id });\n  for (const l of r.links_abertos || []) if (/^[A-Za-z0-9_-]{1,64}$/.test(String(l))) pedidos.push({ metodo: 'DELETE', rota: '/paymentLinks/' + l });\n  return [{ json: { caminho: 'painel', acao: 'desconectar', cliente_id: r.cliente_id, chave: r.chave, parar_no_erro: false, pedidos } }];\n}\nreturn [{ json: { caminho: 'painel', acao: 'situacao', cliente_id: r.cliente_id, pedidos: [], resposta: { ok: true, situacao: r.situacao } } }];"
       }
     },
     {
@@ -704,39 +704,66 @@
     {
       "id": "3512dd92-69ef-46ac-a9f9-58fa1b04e571",
       "name": "Notificar (pago em dobro)",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
       "onError": "continueRegularOutput",
       "position": [
         2016,
         992
       ],
       "parameters": {
-        "method": "POST",
-        "url": "https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io/webhook/notificar",
-        "authentication": "genericCredentialType",
-        "genericAuthType": "httpHeaderAuth",
-        "sendBody": true,
-        "bodyParameters": {
-          "parameters": [
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "h3mha5Vz9UKKlWZM",
+          "cachedResultName": "02 - Sistema - Avisos"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "categoria": "financeiro",
+            "texto": "=⚠️ Consulta paga duas vezes pelo Asaas da clínica (F-07, DEC-120)\n\nClínica: {{ $('Voltar para quem pediu').first().json.cliente_id || '?' }}\nO segundo pagamento ficou como \"duplicado\" e não muda a consulta. Avise a clínica para devolver ao paciente pelo Asaas dela."
+          },
+          "matchingColumns": [],
+          "schema": [
             {
-              "name": "categoria",
-              "value": "financeiro"
+              "id": "categoria",
+              "displayName": "categoria",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
             },
             {
-              "name": "texto",
-              "value": "=⚠️ Consulta paga duas vezes pelo Asaas da clínica (F-07, DEC-120)\n\nClínica: {{ $('Voltar para quem pediu').first().json.cliente_id || '?' }}\nO segundo pagamento ficou como \"duplicado\" e não muda a consulta. Avise a clínica para devolver ao paciente pelo Asaas dela."
+              "id": "texto",
+              "displayName": "texto",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "cliente_id",
+              "displayName": "cliente_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": true
             }
-          ]
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
         },
+        "mode": "each",
         "options": {
-          "timeout": 15000
-        }
-      },
-      "credentials": {
-        "httpHeaderAuth": {
-          "id": "7RJK1QI2PSCAwlSg",
-          "name": "Evolution API"
+          "waitForSubWorkflow": false
         }
       }
     }

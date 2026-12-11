@@ -8,7 +8,6 @@
         "nome": "Pessoa Chat",
         "telefone": "(48) 90000-0701",
         "duvida": "Funciona com o Reservio?",
-        "aceite_whatsapp": true,
         "pagina": "/contratar.html?t=segredo",
         "utm_campaign": "verao",
         "website": "https://spam.exemplo.test"

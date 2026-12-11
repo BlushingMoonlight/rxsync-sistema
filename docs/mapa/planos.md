@@ -20,8 +20,9 @@ e-mails) perguntam a ela.
   ser que a clínica tenha um limite próprio (`limite_info_extra`, pela Central).
 - **Ao descer para o Essencial** (painel, Central ou à mão), o gatilho `rx_cadastro_plano_desce` desliga os botões do
   Gestão (`func_documentos`, `func_fila`, `pesquisa_ativa`, `func_reconhecer`, `func_tipo_visita`, `func_empilhamento`,
-  `func_preconsulta`, `func_medicos`, `func_retorno`, `func_reativacao` e `assistente_dono_ativa`), menos os de recurso
-  liberado em vigor.
+  `func_preconsulta`, `func_medicos`, `func_retorno` e `func_reativacao`), menos os de recurso liberado em vigor. Desde
+  o `sql/173` (DEC-326), o `assistente_dono_ativa` fica: o assistente no painel é de todos os planos, e o WhatsApp e o
+  resumo do dia param pelo recurso.
 - **Liberação por clínica:** um recurso do Gestão pode ser liberado para uma clínica do Essencial pela Central
   (`recursos_liberados`, com motivo e data de fim opcional). Os do Enterprise (API, avisos de eventos, envio de
   mensagens) **não se liberam**: troca-se o plano. O botão `func_*` de cada recurso continua valendo por cima.
@@ -53,8 +54,8 @@ flowchart LR
 flowchart LR
   E[Essencial<br/>R$ 299/mês] -->|tudo do Essencial +| G[Gestão Inteligente<br/>R$ 599/mês]
   G -->|tudo do Gestão +| X[Enterprise<br/>sob consulta]
-  E --- E1[Atendimento, agenda,<br/>lembretes, retomada,<br/>urgência, painel,<br/>feriados, Reservio]
-  G --- G1[Lista de espera, documentos,<br/>pesquisa e Google, pacientes,<br/>assistente de gestão, médicos,<br/>pré-consulta, relacionamento]
+  E --- E1[Atendimento, agenda,<br/>lembretes, retomada,<br/>urgência, painel,<br/>assistente de gestão no painel,<br/>feriados, Reservio]
+  G --- G1[Lista de espera, documentos,<br/>pesquisa e Google, pacientes,<br/>assistente de gestão no WhatsApp,<br/>médicos, pré-consulta, relacionamento]
   X --- X1[API, avisos de eventos,<br/>envio de mensagens]
 ```
 
@@ -83,11 +84,13 @@ flowchart LR
 | Perguntas antes de agendar (pré-consulta) | não | sim (botão) | sim | `preconsulta`: 10 (`perguntas_*`, `criar_agendamento`, `aceitar_vaga`); 11; 24 |
 | "Não contatar" | não | sim | sim | `relacionamento`: 10 `nao_contatar` |
 | Aviso de retorno vencido e convite para quem sumiu | não | sim (botões) | sim | `relacionamento`: 14 "Escolher envios"; 24 "Validar e montar" |
-| Assistente de gestão (painel e WhatsApp) e resumo do dia | não | sim | sim | `assistente_dono`: 10 "É o dono?"; 13 "Achar cliente" e "Ler cadastros (briefing)"; painel |
+| Assistente de gestão no painel (o balão) | sim | sim | sim | `assistente_painel` (sempre verdadeiro, DEC-326): 13 "Achar cliente" (pedido do painel); 24 (ligar o assistente); painel (o balão) |
+| Assistente de gestão pelo WhatsApp (números autorizados) e resumo do dia | não | sim | sim | `assistente_dono`: 10 "É o dono?"; 13 "Achar cliente" (pedido do WhatsApp) e "Ler cadastros (briefing)"; painel (os números e o resumo) |
+| No assistente de gestão do painel: documentos, lista de espera, pesquisas e recado aos pacientes | não | sim | sim | `documentos`, `fila`, `pesquisa` e `assistente_dono` (DEC-326): 13 "Achar cliente" (as ferramentas de fora das instruções e do pedido à IA) e "Validar ação" (a recusa com a frase do plano) |
 | Aba Pacientes (cadastro e importação) | não (vitrine) | sim | sim | `pacientes`: 24 "Montar consulta de pacientes" |
 | Informações extras para a assistente | 500 letras | 2.000 | 10.000 | `info_extra`: 10 "Agente IA"; 24 "Achar pelo token" (pelo nome exato, ou `limite_info_extra` da clínica) |
 | Mensagens por mês (franquia) | 5.000 | 5.000 | 5.000 | `cadastro.franquia_mensagens` (vazio = 5.000), por clínica, não por plano; 10 |
-| Perguntas ao assistente de gestão por dia | — | 60 | 60 | `cadastro.dono_limite_dia` (vazio = 60); 13 |
+| Perguntas ao assistente de gestão por dia | 20 (e no teste) | 60 | 60 | `assistente_limite_dia` (DEC-326), com o `cadastro.dono_limite_dia` da clínica por cima; 13; 24 (Resultados) |
 | API para extensões | não | não | sim (não se libera) | `rx_plano_enterprise`: `rx_api_chave_criar` e `rx_api_autorizar` (`sql/029`); 26 |
 | Avisos de eventos | não | não | sim (e a clínica interna; não se libera) | `rx_plano_enterprise`: `rx_aviso_destino_definir` e `rx_aviso_ligado` (`sql/029`); 27 |
 | Envio de mensagens pela API | não | não | sim (não se libera) | `rx_api_mensagem` (`sql/029`, pela chave; limite por dia em `envio_limite_dia`, vazio = 50/200); 28 "Pegar mensagens a enviar" (`rx_plano_enterprise`) |
@@ -162,3 +165,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-166](../decisoes.md#dec-166) · Teste grátis: libera tudo do Gestão e segue a jornada da P5
 - [DEC-182](../decisoes.md#dec-182) · A taxa de implantação obrigatória sai; entra a Implantação completa opcional (R$ 999, a mesma chave `implantacao` da tabela `precos`), com 1 ano de suporte no WhatsApp
 - [DEC-218](../decisoes.md#dec-218) · Os Termos (Anexo I, 3.1) deixam de citar a "isenção da Taxa de Implantação" no anual, na próxima versão
+- [DEC-326](../decisoes.md#dec-326) · O assistente de gestão no painel em todos os planos (`assistente_painel`); o WhatsApp e o resumo do dia continuam do Gestão (`assistente_dono`); 20 ou 60 perguntas por dia

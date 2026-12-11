@@ -1,0 +1,102 @@
+{
+  "_sobre": "Workflow 10 (DEC-327): a mensagem do número autorizado, confirmada na Evolution como vinda do contato (não fromMe), continua indo ao assistente de gestão: é ela, e só ela, que conta como pergunta.",
+  "inicio": "É o dono?",
+  "itens": [
+    {}
+  ],
+  "fixos": {
+    "Webhook": [
+      {
+        "body": {
+          "account": {
+            "id": 1
+          },
+          "conversation": {
+            "id": 5001,
+            "meta": {
+              "sender": {
+                "phone_number": "+5541999998888"
+              }
+            }
+          },
+          "sender": {
+            "phone_number": "+5541999998888"
+          },
+          "message_type": "incoming"
+        },
+        "headers": {}
+      }
+    ],
+    "Ler cadastro": [
+      {
+        "cliente_id": "CLI-DONO",
+        "dono_whatsapp": "41999998888",
+        "recursos": {
+          "assistente_dono": true
+        },
+        "assistente_dono_ativa": "SIM",
+        "_painel_aberto": true
+      }
+    ],
+    "Assinatura vale?": [
+      {
+        "r": {
+          "modo": "recusar",
+          "seguir": true
+        }
+      }
+    ],
+    "Resolver mensagem": [
+      {
+        "mensagem_final": "Quantas consultas amanhã?"
+      }
+    ],
+    "Mensagem é nova?": [
+      {
+        "nova": true,
+        "confirmada": true
+      }
+    ]
+  },
+  "simular": {
+    "Confirmar dono no Chatwoot": [
+      {
+        "id": 5001,
+        "meta": {
+          "sender": {
+            "phone_number": "+55 41 99999-8888"
+          }
+        }
+      }
+    ],
+    "Histórico do dono": [
+      {
+        "payload": []
+      }
+    ],
+    "Notificar (dono não confirmado)": [
+      {
+        "ok": true
+      }
+    ],
+    "Perguntar ao assistente do dono": [
+      {
+        "resposta": "ok"
+      }
+    ],
+    "Responder ao dono": [
+      {
+        "id": 1
+      }
+    ]
+  },
+  "ate": "Histórico do dono",
+  "_espera": [
+    "Falar com o assistente do dono? [saída 0]",
+    "É mesmo o dono? [saída 0]",
+    "Histórico do dono"
+  ],
+  "_nao_espera": [
+    "Notificar (dono não confirmado)"
+  ]
+}

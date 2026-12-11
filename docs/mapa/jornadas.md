@@ -110,10 +110,9 @@ sequenceDiagram
   N->>A: cliente e assinatura
   N->>C: comprovante e link de pagamento
   A->>N: 30 pagamento confirmado → Pago
-  N->>C: 21 link do onboarding
-  C->>N: 22 formulário → Em implantação
-  N->>C: link do conectar.html
-  C->>N: 23 QR → WhatsApp conectado → Ativo
+  N->>C: 21 Entrar no painel (desde a DEC-301; antes, o link do onboarding)
+  C->>N: 29 Sobre a clínica, com o responsável técnico → Em implantação
+  C->>N: 23 Conectar o WhatsApp no painel → WhatsApp conectado → Ativo
   N->>C: no ar + link do painel
   N->>A: 30 Implantação completa (se contratada) junto da primeira cobrança
 ```
@@ -164,20 +163,20 @@ O diagrama e as duas primeiras linhas da tabela são o caminho anterior, de quem
 
 ```mermaid
 flowchart LR
-  F[contratar.html<br/>etapa 3] -->|mostra preenchido| T[termos/2026-12-v12.html]
+  F[contratar.html<br/>etapa 3] -->|mostra preenchido| T[termos/2026-12-v14.html]
   F -->|aceite| W20[20]
   W20 --> CAD[(cadastro: versao_termos,<br/>data_aceite, ip_aceite,<br/>aceite_dpa, _aceite_termos)]
   W20 --> MAIL[Comprovante com o link<br/>da versão aceita]
-  O[onboarding.html] -->|responsável técnico aprova| W22[22] --> AP[(aprovacao_conteudo,<br/>data_aprovacao)]
+  O[painel: Sobre a clínica,<br/>desde a DEC-301] -->|responsável técnico aprova, opcional desde a DEC-335| W29[29 conta_minimo] --> AP[(aprovacao_conteudo,<br/>data_aprovacao,<br/>aprovacao_registro)]
 ```
 
 | Origem | Destino | O que passa |
 |---|---|---|
-| `contratar.html` | `termos/2026-12-v12.html` | Os termos vigentes (v12 desde o Merge do par da DEC-286; antes, a v11, DEC-276; antes, a v10, DEC-237; antes, a v9, DEC-219, a v8, DEC-182, e a v7, DEC-150) aparecem preenchidos com os dados digitados. |
+| `contratar.html` | `termos/2026-12-v13.html` | Os termos vigentes (v13 desde o Merge do par da DEC-299, com o Anexo V, o programa de indicação; antes, a v12, DEC-286; antes, a v11, DEC-276; antes, a v10, DEC-237; antes, a v9, DEC-219, a v8, DEC-182, e a v7, DEC-150) aparecem preenchidos com os dados digitados. |
 | `contratar.html` | 20 | `versao_termos = '2026-12-v11'`, `aceite_dpa = 'SIM'`, `_aceite_termos`; o 20 grava a versão pela regra do contrato novo (`rx_termos_vigente`, DEC-150), a data (horário de Brasília) e o IP do cabeçalho. |
-| Criar a conta (`contratar.html`, DEC-285) | 20 `conta_pedir` e `conta_confirmar` | `versao_termos = '2026-12-v12'` e a versão da Política; a `rx_conta_pedir` grava a versão da página se ela está nas aceitas do contrato novo (`rx_termos_vigente`, `sql/139`) e, senão, a vigente; o `conta_confirmar` cria a conta com o nome e o WhatsApp do pedido daquele código (`sql/139`), grava no `cadastro` o nome, o e-mail, o WhatsApp, a data, o IP e a versão, e na `aceites_documentos` (`cadastro_conta`) os Termos, o Anexo II (`dpa`, a mesma versão) e a Política, com o nome, o e-mail, o WhatsApp, a hora, o IP e o navegador. Sem CPF, CNPJ nem razão social (cláusula 1.3 dos Termos v12, DEC-286). |
+| Criar a conta (`contratar.html`, DEC-285) | 20 `conta_pedir` e `conta_confirmar` | `versao_termos = '2026-12-v13'` e a versão da Política (v32); com o link de indicação (`?indicacao=`, DEC-299), também o `indicacao`, que a `rx_conta_pedir` guarda no lead (`cadastro.indicacao_recebida`, o primeiro fica) e a `rx_conta_confirmar` transforma na indicação (Em teste ou Para conferir, `sql/149`); a `rx_conta_pedir` grava a versão da página se ela está nas aceitas do contrato novo (`rx_termos_vigente`, `sql/139`) e, senão, a vigente; o `conta_confirmar` cria a conta com o nome e o WhatsApp do pedido daquele código (`sql/139`), grava no `cadastro` o nome, o e-mail, o WhatsApp, a data, o IP e a versão, e na `aceites_documentos` (`cadastro_conta`) os Termos, o Anexo II (`dpa`, a mesma versão) e a Política, com o nome, o e-mail, o WhatsApp, a hora, o IP e o navegador. Sem CPF, CNPJ nem razão social (cláusula 1.3 dos Termos v12, DEC-286). |
 | 20 | Clínica | E-mail-comprovante com o link da versão aceita. |
-| `onboarding.html` | 22 | Aprovação do conteúdo pelo responsável técnico (nome e conselho), com data e hora (cláusula 9.2). |
+| Painel, "Sobre a clínica" (desde a DEC-301; antes, o `onboarding.html` e o 22) | 29 `conta_minimo` | Aprovação do conteúdo pelo responsável técnico (o nome, o registro no conselho e a declaração), com a data, a hora e a versão do conteúdo (cláusula 9.2). A conta nova só vai ao ar com ela (o 23). |
 
 ## 7. Pacientes: cadastro e importação
 
@@ -227,7 +226,7 @@ flowchart LR
 | Origem | Destino | O que passa |
 |---|---|---|
 | Paciente | 10 | Sinal de urgência, pedido de falar com uma pessoa ou assunto em `gatilhos_escalonamento`. |
-| IA (`acionar_equipe`) | 10 `/acionar-equipe` → Evolution API | WhatsApp para o `whatsapp_alerta`, pelo número da clínica (nome, telefone, motivo). Se não chegar, a IA não diz que avisou: passa o telefone da recepção (e o de urgência) e continua respondendo (DEC-123). |
+| IA (`acionar_equipe`) | 10 ("Ferramenta da IA", por dentro do n8n, DEC-296) → Evolution API | WhatsApp para o `whatsapp_alerta`, pelo número da clínica (nome, telefone, motivo). Se não chegar, a IA não diz que avisou: passa o telefone da recepção (e o de urgência) e continua respondendo (DEC-123). |
 | 10 | Chatwoot | Nota interna "Equipe acionada": a IA fica em silêncio pelo `pausa_humano_horas`. |
 | 10 | Central (Avisos, sem dados do paciente, DEC-194) | Se o WhatsApp não saiu. |
 | 10 | `avisos_saida` | Aviso `encaminhado` (Enterprise). |
@@ -310,7 +309,9 @@ Cada ponto leva o rótulo dele: [anotação], [risco aceito, DEC-NNN] ou [pendê
 3. **[anotação]** **Termos atualizados (DEC-113, `sql/050`).** Desde a v6, o painel pergunta ao abrir (`termos_estado`) e mostra "Termos
    atualizados" a quem ainda não aceitou; o aceite vai para `aceites_documentos` com data, IP e navegador. Antes da
    vigência (20/11/2026) dá para deixar para depois; depois dela, o uso grava o aceite tácito (cláusula 20.4). Quem não
-   abre o painel só tem o aceite tácito registrado quando abrir: o e-mail do Jean continua sendo o aviso de 30 dias.
+   abre o painel só tem o aceite tácito registrado quando abrir. Desde a DEC-290 (`sql/142`), o aviso de 30 dias é o
+   e-mail que o 25 manda sozinho a cada clínica com conta, a partir da publicação, e a data de cada uma é a desse envio
+   mais 30 dias (`termos_avisos`); antes, era o e-mail do Jean, com a chave ligada na Central no mesmo dia.
 4. **[anotação]** **Quem cuida do que na cobrança do teste.** A cobrança do teste é criada pelo 30 a partir do aviso do 25, o pagamento
    é marcado pelo 30 e a religação é do 25 (de hora em hora): entre pagar e voltar ao ar pode passar até 1 hora.
 5. **[risco aceito, DEC-140]** **Duas formas de achar o paciente.** Agenda e IA (nome com acento) e Pacientes do painel (sem acento) podem criar dois
@@ -344,8 +345,10 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-237](../decisoes.md#dec-237) · Os Termos v10 (a BrasilAPI, o sslip.io e o Reservio no Anexo II); a chave `termos_v10` (`sql/115`); um e-mail só com a v9
 - [DEC-276](../decisoes.md#dec-276) · Os Termos v11 na contratação (`versao_termos = '2026-12-v11'`); a chave `termos_v11` (`sql/132`)
 - [DEC-286](../decisoes.md#dec-286) · Os Termos v12 no criar a conta (`versao_termos = '2026-12-v12'`; 1.1, 1.3 e 4.13 como o código faz); a chave `termos_v12` (`sql/139`)
+- [DEC-290](../decisoes.md#dec-290) · Os Termos sem chave: quem contrata aceita a versão mais nova na hora; quem já é cliente passa a ela 30 dias depois do aviso automático do 25
 - [DEC-263](../decisoes.md#dec-263) · O cadastro progressivo (o plano) e a retomada de quem parou: e-mail a todos, WhatsApp da Maria a todos
 - [DEC-265](../decisoes.md#dec-265) · O plano do cadastro progressivo aprovado: só o código no e-mail no começo, o cadastro parado antes da conta apagado em 30 dias, o teste sem cartão
 - [DEC-280](../decisoes.md#dec-280) · O cadastro progressivo no servidor (`sql/136`): a conta pelo código do e-mail, sem senha e sem plano; um teste por WhatsApp; o mínimo no lugar do onboarding
 - [DEC-282](../decisoes.md#dec-282) · A assistente responde como uma recepcionista (apresentação uma vez, balões, sem pergunta repetida) e nunca retoma a conversa sozinha: a retomada saiu do 10
 - [DEC-283](../decisoes.md#dec-283) · O pagar do cadastro progressivo (`sql/137`): o plano e os dados de quem paga no painel, a cobrança pelo 30
+- [DEC-296](../decisoes.md#dec-296) · As ferramentas da IA (o `acionar_equipe` e as do Reservio) por dentro do n8n, sem webhook e sem senha

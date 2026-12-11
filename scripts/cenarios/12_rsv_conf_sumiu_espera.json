@@ -1,0 +1,37 @@
+{
+  "_sobre": "Workflow 12, rodada, conferência (DEC-311): de novo não encontrada, mas antes dos 10 minutos da primeira vez: ainda não cancela (dois 404 em rodadas diferentes, com 10 minutos entre eles). (antes: psql -f scripts/cenarios/12_reservio_dados.sql -c \"UPDATE integracoes_agenda SET reserva_individual_ok = true WHERE cliente_id = 'rsv-cli'; UPDATE agendamentos SET externo_sumiu_confirmar_em = now() + interval '6 minutes' WHERE id = 9901\")",
+  "inicio": "A cada 2 minutos",
+  "itens": [
+    {}
+  ],
+  "seguir": true,
+  "http": {
+    "GET /v2/businesses/b1/bookings?sort=-createdAt&include=event,client": {
+      "statusCode": 200,
+      "body": {
+        "data": [],
+        "included": [],
+        "links": {
+          "next": null
+        }
+      }
+    },
+    "GET /v2/businesses/b1/bookings/bk-old?include=event": {
+      "statusCode": 404,
+      "body": {
+        "errors": [
+          {
+            "title": "Not found"
+          }
+        ]
+      }
+    }
+  },
+  "_depois_sql": "SELECT status FROM agendamentos WHERE id = 9901",
+  "_espera": [
+    "\"status\":\"confirmado\""
+  ],
+  "_ambiente": {
+    "SIMULAR_AGORA": "@DIA+0@T12:00:00-03:00"
+  }
+}
