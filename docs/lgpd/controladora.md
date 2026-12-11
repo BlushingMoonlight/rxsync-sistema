@@ -282,3 +282,20 @@ reaproveitado.
 
 O tratamento acabou: o `sql/102` apagou as tabelas `demonstracao*` (nada foi guardado, decisão do Jean), o workflow 43
 saiu e a Política v23 deixou de descrever a demonstração por link. O número C16 não é reaproveitado.
+
+## C17. Andamento do contato da Maria com quem pediu contato pelo site (DEC-341)
+
+- **Titulares:** quem deixou o contato no site e foi mandado à Maria (o cadastro, o teste ao vivo, o pedido de
+  demonstração ou o chat do site).
+- **Dados:** o que a Maria conta à RXSync (o `lead.atualizado`): a situação (escreveu, a pessoa respondeu, pediu o link,
+  criou a conta de teste ou sem interesse), a hora e o código do lead; nada da conversa. O corpo recebido fica só como
+  SHA-256, para conferir o reenvio.
+- **Finalidade:** a equipe acompanhar, na Central (Leads), em que ponto está o contato da Maria com cada lead.
+- **Base legal (Política diz):** art. 7º, IX (legítimo interesse), Política v37, seções 3 e 5.
+- **Onde fica:** a tabela `maria_lead_eventos` (o workflow 48, `sql/182`); a marca da Maria na `leads_marcas`.
+- **Prazo:** Política v37 (seção 8): 90 dias do recebimento. Código: o 03 apaga todo dia (`rx_limpeza_prazos`,
+  `sql/182`), e a própria entrada também; a marca da Maria segue as marcas do Jean (12 meses, ou quando o lead some).
+- **Compartilhamento:** nenhum; os dados vêm do servidor da Maria, operado pelo Jean em nome da RXSync.
+- **Fora do Brasil:** não.
+- **Medidas:** nasce desligado (a chave `maria_lead_atualizado` vazia, só por SQL num PR); a chave da Maria só em
+  SHA-256; só o lead que a RXSync mandou à Maria; o 48 não guarda execuções.
