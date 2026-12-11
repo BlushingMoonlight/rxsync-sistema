@@ -293,3 +293,4 @@ nunca o arquivo inteiro. "ver" aponta as decisões que completam ou substituem u
 - [DEC-337](decisoes.md#dec-337) A `RX-TESTE` é a clínica de teste da cobrança (`sql/180`) e do roteiro de testes; o workflow 02 aceita a `RX-TESTE` · mapa: banco
 - [DEC-338](decisoes.md#dec-338) O que ficou da DEC-334 e da DEC-335: o pausar e o retomar saem da lista fechada do workflow 29 ("Ação inválida."), e o e-mail do 21 não cita mais a aprovação do responsável técnico · mapa: clientes, painel-novo
 - [DEC-339](decisoes.md#dec-339) Os Termos 2026-12-v16: a aprovação do responsável técnico deixa de ser condição para o go-live (5.4, 5.5, 9.1 a 9.4); o aviso de 30 dias pelo `termos_versoes` (`sql/181`) e o 25 · mapa: banco, funcionalidades
+- [DEC-340](decisoes.md#dec-340) A cópia diária do n8n não trava mais por uma publicação antiga que falhou, quando uma publicação verde mais nova, que leu o estado, já cobriu a falha
