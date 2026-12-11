@@ -266,7 +266,7 @@ mostra no lead. Só o estado e a hora; nada da conversa.
 flowchart LR
   M[Maria: escreveu, a pessoa respondeu,<br/>pediu o link, criou o teste, sem interesse] -->|POST /maria/lead, x-ml-chave| W[48]
   W --> F{rx_maria_lead_atualizado}
-  F -->|maria_lead_atualizado vazia ou sem a chave| D[503: desligado]
+  F -->|maria_lead_atualizado vazia ou sem a chave; ligada desde o sql/185| D[503: desligado]
   F -->|chave, campos, tipo, repetido, limite| E[401, 400, 403, 409, 429 ou 200 duplicado]
   F -->|código que a RXSync não conhece| N[404]
   F -->|certo| A[202]
@@ -287,8 +287,9 @@ flowchart LR
 | 429 `{erro: "limite", tente_depois_min: 1}` | mais de 120 eventos num minuto |
 | 503 | desligado ou o banco fora: a Maria tenta de novo |
 
-- **Ligar:** depois do PR da Maria, um SQL num PR põe `SIM` na `maria_lead_atualizado`. A chave é a do 46
-  (`rx_maria_saida_chave_nova()`, já gerada quando o 46 ligou).
+- **Ligado:** o `sql/185` (11/12/2026) pôs `SIM` na `maria_lead_atualizado`, depois do PR da Maria
+  (marialuisa-sistema#223); os eventos chegam quando o Jean liga o envio pela Maria ("liga rxsync.lead"). A chave é a
+  do 46 (`rx_maria_saida_chave_nova()`, já gerada quando o 46 ligou). Desligar: a chave vazia de novo, num PR.
 - A Política v37 (11/12/2026, `sql/183`) diz o que chega e o prazo: entrou antes do SQL que liga a entrada.
 - O 48 não guarda execuções. A linha da `maria_lead_eventos` sai em 90 dias; a marca da Maria segue as marcas do Jean
   (12 meses, ou quando o lead some).
@@ -731,5 +732,5 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-303](../decisoes.md#dec-303) · O workflow 47 e a `parar-de-receber.html`: a retomada do cadastro por e-mail (`sql/153`), com o "não quero receber" e a consulta à Maria; nasce desligado (o CP-6)
 - [DEC-309](../decisoes.md#dec-309) · O mini teste (40) grava o consumo do cache de prompt da OpenAI no teste, só números, sem mudar o pedido à OpenAI (`sql/156`)
 - [DEC-324](../decisoes.md#dec-324) · O mini teste: valores de exemplo ditos como exemplo e só se perguntarem, o próximo passo (o horário da avaliação) em toda resposta e a origem "página inicial" (`sql/171`)
-- [DEC-341](../decisoes.md#dec-341) · O workflow 48: o `lead.atualizado` da Maria chega à Central (`sql/182`); o lead vai a "Em conversa" ou "Não quis"; nasce desligado
+- [DEC-341](../decisoes.md#dec-341) · O workflow 48: o `lead.atualizado` da Maria chega à Central (`sql/182`); o lead vai a "Em conversa" ou "Não quis"; ligado pelo `sql/185`
 - [DEC-325](../decisoes.md#dec-325) · De onde a pessoa veio: só o domínio, guardado na aba e mandado com o teste, o chat e o pedido de demonstração; "veio de" na Central › Leads; Política v35 (`sql/172`)

@@ -6964,8 +6964,8 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Por quê:** um lugar só para o que precisa de ação, com estado, e a análise separada.
 - **Descartado:** —
 - **Situação:** vigente; o código saiu com a DEC-267 (`sql/124`, o 04 e a seção Leads da Central). O `lead.atualizado`
-  da Maria (Q-LD-2): o lado da RXSync saiu com a DEC-341 (o workflow 48, desligado); o envio espera o PR no
-  `marialuisa-sistema`.
+  da Maria (Q-LD-2): o lado da RXSync saiu com a DEC-341 (o workflow 48) e ligou com o `sql/185`; o envio da Maria saiu
+  no marialuisa-sistema#223 e liga pelo "liga rxsync.lead".
 - **Código antigo:** —
 - **Origem:** J-91 da #167, respondida pelo Jean em 05/12/2026.
 - **Mapa:** [central](mapa/central.md)
@@ -10391,17 +10391,18 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
     do tempo, cada estado com a hora, sem repetir a marca da Maria como "Você marcou";
   - **só o lead que a RXSync mandou à Maria** (a `maria_saida`): outro código é "lead desconhecido" (404);
   - **90 dias:** os eventos saem todo dia pela `rx_limpeza_prazos` (o 03);
-  - **nasce desligado:** a chave `maria_lead_atualizado` da `central_config` vazia (só por SQL num PR) responde 503; liga
-    depois de a Maria ter o envio pronto, pelo contrato do PR;
+  - **nasceu desligado:** a chave `maria_lead_atualizado` da `central_config` vazia (só por SQL num PR) respondia 503;
+    ligou com o `sql/185` (11/12/2026, ok do Jean das 13h55), depois de a Maria ter o envio pronto
+    (marialuisa-sistema#223, DEC-396 de lá), pela ordem de ligar do #447;
   - **o lado da Maria** (o envio) é um PR no `marialuisa-sistema`, com o contrato escrito no PR desta decisão.
-- **O código (saiu):** o `sql/182`, o workflow 48, os cenários `48_*` e o teste `48_maria_lead_sql182_teste.sql`; no
+- **O código (saiu):** o `sql/182`, o `sql/185` (liga), o workflow 48, os cenários `48_*` e o teste `48_maria_lead_sql182_teste.sql`; no
   `rxsync`, a seção Leads da Central (o estado da Maria no item, no lead e na linha do tempo). A Política v37
   (`privacidade.html`, seções 3, 5 e 8; a `rx_politica_vigente` no `sql/183`) diz o que chega e os 90 dias, antes do SQL que liga.
 - **Por quê:** o Jean vê num lugar só o que a Maria já fez, e o lead que ela atende sai de "Sem resposta" sozinho.
 - **Descartado:** um evento por estado com tipos diferentes (um tipo só, como a DEC-264 decidiu); o "saiu" também
   como `lead.atualizado` (duas portas para a mesma coisa); guardar o texto da conversa.
-- **Situação:** vigente; desligado até o `SIM` na `maria_lead_atualizado` (depois do PR da Maria). Responde à Q-LD-2 da
-  DEC-264.
+- **Situação:** vigente; a entrada ligada pelo `sql/185` (o `SIM` na `maria_lead_atualizado`); os eventos chegam quando o
+  Jean liga o envio pela Maria ("liga rxsync.lead"). Responde à Q-LD-2 da DEC-264.
 - **Código antigo:** —
 - **Origem:** decisão do Jean de 11/12/2026, trazida pelo orquestrador.
 - **Mapa:** [site](mapa/site.md), [banco](mapa/banco.md), [central](mapa/central.md)
