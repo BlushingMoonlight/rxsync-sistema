@@ -39,7 +39,9 @@ CREATE TEMP TABLE t_ref AS SELECT (SELECT id::text FROM pedidos_demonstracao WHE
 INSERT INTO maria_saida (tipo, ref_externa, criado_em) SELECT 'lead.novo', x, now() - interval '3 hours' FROM (SELECT m AS x FROM t_ref UNION ALL SELECT n FROM t_ref) s;
 
 -- 1) desligado
-SELECT pg_temp.ok((SELECT valor FROM central_config WHERE chave = 'maria_lead_atualizado') = '', 'nasce desligado (a chave vazia)');
+-- Desde o sql/185 (DEC-341) a chave está ligada no banco; o teste desliga para conferir o desligado.
+SELECT pg_temp.ok((SELECT valor FROM central_config WHERE chave = 'maria_lead_atualizado') = 'SIM', 'o sql/185 ligou a entrada (SIM)');
+UPDATE central_config SET valor = '' WHERE chave = 'maria_lead_atualizado';
 CREATE TEMP TABLE t_chave AS SELECT rx_maria_saida_chave_nova() AS k;
 SELECT pg_temp.ok((pg_temp.m((SELECT k FROM t_chave), pg_temp.ev(gen_random_uuid()::text, (SELECT m FROM t_ref), 'respondeu'))->>'codigo')::int = 503, 'com a chave da Maria, mas a entrada desligada: 503');
 UPDATE central_config SET valor = 'SIM' WHERE chave = 'maria_lead_atualizado';
