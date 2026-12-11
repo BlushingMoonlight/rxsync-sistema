@@ -10374,8 +10374,9 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
     Canal de Mensageria; 5.5, a Plataforma passa a operar conectado o Canal (e concluído o Piloto, quando pedido); 9.1, o
     conteúdo poderá ser submetido ao Responsável Técnico antes ou depois do Go-live; 9.2, o registro é facultativo e
     pode ser feito a qualquer tempo, e o Go-live ocorre com ou sem ele; 9.3, a aprovação, quando registrada, transfere ao
-    Cliente a responsabilidade pelo teor, e sem o registro o conteúdo informado no Painel de Configuração é de
-    responsabilidade do Cliente; 9.4, o mesmo procedimento, também facultativo. A Política não muda (só os links passam
+    Cliente a responsabilidade pelo teor, e sem o registro o teor do que a assistente diz a partir do conteúdo
+    fornecido pelo Cliente (no Painel, no formulário, nos insumos do Anexo IV ou à RXSync na implantação e no suporte)
+    continua do Cliente, pelas Cláusulas 7.1 e 17.1; 9.4, o mesmo procedimento, também facultativo. A Política não muda (só os links passam
     à v16);
   - **o aviso às clínicas** pelo mesmo caminho da v14: a linha da v16 no `termos_versoes` (`sql/181`) leva o texto do
     e-mail de 30 dias que o workflow 25 manda sozinho (a partir do dia seguinte à entrada da linha) e a faixa "Termos
@@ -10387,7 +10388,7 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
   o endereço fixo, os links e a `VERSAO_TERMOS` do painel e do contratar.
 - **Por quê:** os Termos dizem o que o produto faz: a assistente começa com a conexão, e a aprovação continua
   disponível, com o mesmo efeito quando registrada.
-- **Situação:** vigente. Fecha o risco dos Termos da DEC-335.
+- **Situação:** vigente. Fecha o risco dos Termos da DEC-335 para cada clínica quando a v16 passa a valer para ela (30 dias depois do aviso do 25, ou antes, no aceite); até lá, para quem já é cliente, vale a 9.2 da versão aceita.
 - **Código antigo:** —
 - **Origem:** pedido do orquestrador de 10/12/2026 (item 1).
 - **Mapa:** [banco](mapa/banco.md), [funcionalidades](mapa/funcionalidades.md)

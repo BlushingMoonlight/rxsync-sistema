@@ -15,6 +15,6 @@ SET LOCAL statement_timeout = '60s';
 INSERT INTO termos_versoes (versao, publicada_em, mudancas, nota) VALUES
   ('2026-12-v16', '2026-12-11', jsonb_build_array(
      jsonb_build_object('titulo', 'A aprovação do conteúdo pelo responsável técnico (Cláusulas 5.4, 5.5 e 9):',
-       'texto', 'deixa de ser condição para a assistente começar: ela começa com a conexão do WhatsApp da clínica. A aprovação continua disponível em Sobre a clínica, e quem a registra transfere à clínica a responsabilidade pelo conteúdo, como antes. Sem o registro, o conteúdo informado no painel é de responsabilidade da clínica.')),
+       'texto', 'deixa de ser condição para a assistente começar: ela começa com a conexão do WhatsApp da clínica. A aprovação continua disponível em Sobre a clínica, e quem a registra transfere à clínica a responsabilidade pelo conteúdo, como antes. Sem o registro, o que a assistente diz a partir do que a clínica informa (no painel, no formulário ou à RXSync na implantação e no suporte) continua de responsabilidade da clínica.')),
    'Nada muda no seu plano, no valor nem na cobrança.')
 ON CONFLICT (versao) DO NOTHING;
