@@ -63,7 +63,7 @@ repositório (tarefa do Jean). ★ = linha que não estava na versão anterior d
 |---|---|---|---|---|
 | 34 | Teste ao vivo do site | 90 dias, "apagamos automaticamente" | ✅ o 40 a cada teste e o 03 todo dia (`rx_limpeza_prazos`, `sql/062`); cenário `03_mini_teste_90_dias` | — |
 | 35 | Pedido de demonstração | 180 dias | ✅ `rx_central_limpar` | — |
-| 36 | Chat do site | 180 dias da última mensagem | 🟡 as conversas saem (03); os **contatos** do widget sem conversa entram na rotina dos contatos antigos, que só conta até o Jean dizer "pode" (chave `chatwoot_contatos_antigos`, DEC-149) | **N-33** |
+| 36 | ~~Chat do site~~ (saiu na Política v38, DEC-288) | — | ✅ o chat do site no Chatwoot saiu; a caixa sai pela mão do Jean, e os **contatos** dela sem conversa entram na rotina dos contatos antigos, que só conta até o Jean dizer "pode" (chave `chatwoot_contatos_antigos`, DEC-149) | **N-33** |
 | 36a | Cadastro iniciado e não concluído (Política v28) | 12 meses depois da última mudança no cadastro | ✅ o 03 (`rx_cadastro_parado_doze_meses`, `sql/121`, DEC-259); cenário `35_aceite_whatsapp_sql121_teste` | — |
 | 36b | Aviso à Maria (nome, telefone e e-mail do lead à assistente virtual, Política v28) | o corpo sai assim que o aviso termina; a linha, 30 dias depois | ✅ o 44 (`rx_maria_saida_lote` e `rx_maria_saida_resultado`, `sql/122`, DEC-260); teste `36_maria_saida_sql122_teste` | — |
 | 36c | O que a Maria fez com cada lead (o `lead.atualizado`: só a situação e a hora, sem a conversa; DEC-341) e a marca da Maria na `leads_marcas` ("Em conversa" ou encerrado como "Não quis", com os códigos do pedido) | o evento: 90 dias, todo dia; a marca: 12 meses, ou quando o lead some (decisão do Jean de 11/12/2026: a Política diz a verdade, sem mudar o sistema) | ✅ o 03 (`rx_limpeza_prazos`, `sql/182`; `rx_leads_marcas_limpar`, `sql/124`); teste `48_maria_lead_sql182_teste` | Política v37 (seções 3, 5 e 8; `sql/183`) |
@@ -95,7 +95,7 @@ repositório (tarefa do Jean). ★ = linha que não estava na versão anterior d
 |---|---|---|---|
 | 58 ★ | Google Analytics só depois de "Aceitar"; "Só os necessários" não carrega nada | ✅ `assets/consentimento.js` | — |
 | 59 ★ | Nas páginas com link pessoal, o endereço vai ao Google sem o código | ✅ desde o PR A da #191 (`rxsync` #78); o `?ref=` saiu do site com a prospecção (DEC-224) | — |
-| 60 ★ | Chat só carrega no toque ou com `?suporte=1` | ✅ | — |
+| 60 ★ | Chat só carrega no toque ou com `?suporte=1` (desde a DEC-288, o chat da Maria; nenhum script de terceiro) | ✅ | — |
 | 61 ★ | Armazenamento do painel: só a sessão (na aba) e a lembrança; nada de e-mail, senha ou paciente | ✅ (teste `painel_entrada`) | — |
 | 62 | ~~Armazenamento da demonstração por link~~ | saiu da Política na v23 (DEC-214) | — |
 | 63 ★ | Fontes e bibliotecas no próprio site | ✅ (nenhum script de fora em nenhuma página do site, sem exceção desde a DEC-221; o `verificar_site.mjs` confere) | — |

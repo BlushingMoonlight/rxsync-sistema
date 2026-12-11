@@ -16,7 +16,10 @@ o `sql/143` tirou a caixa e o `sql/144`, por último, depois de a Maria ler a ba
 é "RXSync", com "Atendimento automatizado"); saiu a caixa (a base legal é o pedido do titular); saiu o atalho para o chat
 da equipe; e, fora do ar, a janela leva ao formulário de contato do site. As seções abaixo já estão no estado de depois
 da DEC-291; o que era antes está na seção 8. **Em 07/12/2026, a fila parada ficou mais exigente para derrubar o
-chat e a queda passou a avisar** ([DEC-293](../decisoes.md#dec-293), `sql/145`, seção 9).
+chat e a queda passou a avisar** ([DEC-293](../decisoes.md#dec-293), `sql/145`, seção 9). **Em 11/12/2026 saiu o passo 16** ([DEC-288](../decisoes.md#dec-288)): o
+Chatwoot saiu do site (o chat da equipe, o `?suporte=1` pelo Chatwoot, o nó "Apagar chat do site" do 03), o
+`?suporte=1` abre a janela do chat do site e a Política passou à v38 (`sql/187`); o Chatwoot fica só na `teste.html`. As
+menções ao chat da equipe nas seções abaixo são do tempo antes do passo 16.
 
 **A prancheta:** `_pranchetas/chat-maria.html` no `rxsync`. A pasta começa com "_", então o GitHub Pages não a publica
 (o mesmo padrão da [prancheta do Reservio](reservio-telas.md)). As fotos são feitas pelo `scripts/prancheta_fotos.mjs`
@@ -196,9 +199,10 @@ flowchart LR
   "Abrir o chat da equipe" da reserva e do pedido de uma pessoa, e no `?suporte=1` da `teste.html`.
 - **Voltar é um SQL**: tirar o `chat.iniciado` da `maria_eventos` põe a janela na reserva no mesmo minuto; o site não
   muda.
-- **No passo 16** saem o Chatwoot do `consentimento.js`, o CSS, a CSP, os testes que simulam o widget, o "Abrir o chat da
-  equipe", o nó "Apagar chat do site" do 03, a linha e o prazo da Política (v29) e o cookie dela; o `?suporte=1` passa a
-  abrir a janela da Maria; o "Fale com o suporte" da `teste.html` aponta para ela (Q-CM-6).
+- **No passo 16 (saiu em 11/12/2026, DEC-288)** saíram o Chatwoot do `consentimento.js`, a CSP da página inicial, os
+  testes que simulavam o widget, o `rxChat.equipe()`, o nó "Apagar chat do site" do 03, a linha e o prazo da Política
+  (na v38, não na v29) e o cookie do chat da equipe; o `?suporte=1` abre a janela da Maria; o "Fale com o suporte" da
+  `teste.html` aponta para ela (Q-CM-6).
 
 ### 2.7 Os toques
 
