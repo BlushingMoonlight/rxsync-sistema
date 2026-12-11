@@ -9,7 +9,7 @@
         "dados": {
           "chave": "$aact_hmlg_SOMENTEFORMATODECENARIOyyyyyyyy",
           "aceite_termos": true,
-          "versao_termos": "2026-12-v15"
+          "versao_termos": "@TERMOS@"
         }
       },
       "headers": {
@@ -28,7 +28,7 @@
           "dados": {
             "chave": "$aact_hmlg_SOMENTEFORMATODECENARIOyyyyyyyy",
             "aceite_termos": true,
-            "versao_termos": "2026-12-v15"
+            "versao_termos": "@TERMOS@"
           }
         },
         "headers": {
@@ -44,7 +44,7 @@
     "Asaas conectado à conta Consultório Teste",
     "GET https://api-sandbox.asaas.com/v3/myAccount/commercialInfo/",
     "POST https://api-sandbox.asaas.com/v3/webhooks",
-    "\"ambiente\":\"sandbox\",\"conta_nome\":\"Consultório Teste\",\"webhook_id\":\"wh_novo\",\"hash\":64,\"aceite\":\"2026-12-v15\",\"ip\":\"200.100.50.25\""
+    "\"ambiente\":\"sandbox\",\"conta_nome\":\"Consultório Teste\",\"webhook_id\":\"wh_novo\",\"hash\":64,\"aceite\":\"@TERMOS@\",\"ip\":\"200.100.50.25\""
   ],
   "_nao_espera": [
     "$aact_",

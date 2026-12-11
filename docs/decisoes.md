@@ -21,7 +21,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-317**; a DEC-288 é do PR que tira o Chatwoot do site; as DEC-295 a DEC-310 são dos PRs da pilha aberta em 08/12/2026, e as DEC-311 a DEC-313, dos consertos do Reservio),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-341**; a DEC-288 é do PR que tira o Chatwoot do site; as DEC-295 a DEC-310 são dos PRs da pilha aberta em 08/12/2026, e as DEC-311 a DEC-313, dos consertos do Reservio),
 correspondente.
 
 ## Índice
@@ -368,6 +368,7 @@ correspondente.
 | [DEC-336](#dec-336) | As mensagens que chegam com o WhatsApp desconectado não são respondidas na reconexão (fica a DEC-272) | vigente | — |
 | [DEC-337](#dec-337) | A `RX-TESTE` é a clínica de teste da cobrança (`sql/180`) e do roteiro de testes; o workflow 02 aceita a `RX-TESTE` | vigente | — |
 | [DEC-338](#dec-338) | O que ficou da DEC-334 e da DEC-335: o pausar e o retomar saem da lista fechada do workflow 29 ("Ação inválida."), e o e-mail do 21 não cita mais a aprovação do responsável técnico | vigente | — |
+| [DEC-339](#dec-339) | Os Termos 2026-12-v16: a aprovação do responsável técnico deixa de ser condição para o go-live (5.4, 5.5, 9.1 a 9.4); o aviso de 30 dias pelo `termos_versoes` (`sql/181`) e o 25 | vigente | — |
 | [DEC-340](#dec-340) | A cópia diária do n8n não trava mais por uma publicação antiga que falhou, quando uma publicação verde mais nova, que leu o estado, já cobriu a falha | vigente | — |
 | [DEC-099](#dec-099) | Link de pagamento para a consulta marcada pela equipe, só quando ela pede | vigente | — |
 
@@ -10317,8 +10318,8 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
   disponível e é registrada quando dada. Contraria também a 5.5 ("registrada a aprovação de conteúdo na forma da
   Cláusula 9 (...) a Plataforma passa a operar"). O risco maior é da RXSync: sem o registro, a 9.3 não transfere ao
   Cliente a responsabilidade pelo teor das informações, que pode ficar com a RXSync. O desacordo dura, clínica a clínica,
-  até a v16 valer para ela (o aviso de 30 dias ou o aceite). **Publicar a v16 é a próxima tarefa** (a versão, a cópia
-  para o endereço fixo e o aviso; o texto proposto está na descrição do PR).
+  até a v16 valer para ela (o aviso de 30 dias ou o aceite). A v16 saiu na [DEC-339](#dec-339) (a versão, a cópia para o
+  endereço fixo e o aviso de 30 dias), que fecha esse risco clínica a clínica, quando a v16 passa a valer para ela.
 - **O código (saiu):** o `sql/180` (a `rx_painel_primeiro`, cópia da do `sql/151` sem o caso da aprovação; a
   `rx_conta_minimo`, cópia da do `sql/151`, com a declaração opcional); o workflow 23 sem a trava (o `_aprovado` sempre
   verdadeiro no "Ler cadastros (link)" e sem o filtro no "Ler cadastros (ciclo)"); o painel com a declaração opcional (no
@@ -10385,6 +10386,37 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
 - **Origem:** pedido do orquestrador de 10/12/2026.
 - **Mapa:** [clientes](mapa/clientes.md), [painel novo](mapa/painel-novo.md)
 
+### DEC-339
+**Os Termos 2026-12-v16: a aprovação do responsável técnico deixa de ser condição para o go-live**
+- **Data:** 11/12/2026.
+- **Contexto:** a [DEC-335](#dec-335) tirou a trava do go-live, e os Termos v15 ainda diziam "Não há Go-live sem esse
+  registro" (9.2). O orquestrador pediu a v16 pelo caminho de sempre, com o aviso às clínicas.
+- **Decisão:**
+  - **a v16** (`termos/2026-12-v16.html` no `rxsync`, publicada em 11/12/2026): 5.4, o Go-live ocorre com a conexão do
+    Canal de Mensageria; 5.5, a Plataforma passa a operar conectado o Canal (e concluído o Piloto, quando pedido); 9.1, o
+    conteúdo poderá ser submetido ao Responsável Técnico antes ou depois do Go-live; 9.2, o registro é facultativo e
+    pode ser feito a qualquer tempo, e o Go-live ocorre com ou sem ele; 9.3, a aprovação, quando registrada, transfere ao
+    Cliente a responsabilidade pelo teor, e sem o registro o teor do que a assistente diz a partir do conteúdo
+    fornecido pelo Cliente (no Painel, no formulário, nos insumos do Anexo IV ou à RXSync na implantação e no suporte)
+    continua do Cliente, pelas Cláusulas 7.1 e 17.1; 9.4, o mesmo procedimento, também facultativo. A Política não muda (só os links passam
+    à v16);
+  - **o aviso às clínicas** pelo mesmo caminho da v14: a linha da v16 no `termos_versoes` (`sql/181`) leva o texto do
+    e-mail de 30 dias que o workflow 25 manda sozinho (a partir do dia seguinte à entrada da linha) e a faixa "Termos
+    atualizados" do painel; vale em 30 dias, ou antes, com o aceite no painel;
+  - **a ordem do Merge:** este PR primeiro, o do `rxsync` logo depois, no mesmo dia (o painel e o contratar mandam a
+    v16 no aceite). Se o Merge for em outro dia, a data muda junto no documento e no `sql/181`;
+  - **não entra sem o ok do Jean**, que lê o texto das cláusulas no PR do `rxsync`;
+  - **os testes sem versão fixa:** os cenários e os testes que esperavam a v15 como a mais nova leem a versão mais nova
+    do banco (`rx_termos_vigente()`; nos cenários, o marcador `@TERMOS@` do `scripts/rodar_cenarios.mjs`), para a CI
+    não quebrar no dia em que uma versão nova passa a valer (a do #445 quebrou à 0h de 11/12).
+- **O código (saiu):** o `sql/181`; o marcador `@TERMOS@` e os cenários 20, 29 e 32 que o usam; os testes 47, 49 e 59; o teste `scripts/cenarios/32_termos_v16_sql181_teste.sql`; no `rxsync`, o documento,
+  o endereço fixo, os links e a `VERSAO_TERMOS` do painel e do contratar.
+- **Por quê:** os Termos dizem o que o produto faz: a assistente começa com a conexão, e a aprovação continua
+  disponível, com o mesmo efeito quando registrada.
+- **Situação:** vigente. Fecha o risco dos Termos da DEC-335 para cada clínica quando a v16 passa a valer para ela (30 dias depois do aviso do 25, ou antes, no aceite); até lá, para quem já é cliente, vale a 9.2 da versão aceita.
+- **Código antigo:** —
+- **Origem:** pedido do orquestrador de 10/12/2026 (item 1).
+- **Mapa:** [banco](mapa/banco.md), [funcionalidades](mapa/funcionalidades.md)
 ### DEC-340
 **A cópia diária do n8n não trava mais por uma falha antiga já coberta**
 - **Data:** 11/12/2026.

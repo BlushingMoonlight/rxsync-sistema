@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 29 (DEC-150, DEC-290): a CLI-PNL-N aceitou a v11 e o aviso da v12 saiu há 31 dias: para ela vale só a v12. Criar a senha marcando a v11 (página antiga) é recusado, pedindo os Termos (nenhuma sessão aberta). (antes: psql -f scripts/cenarios/29_painel_dados.sql -c \"UPDATE cadastro SET versao_termos = '2026-12-v12' WHERE cliente_id = 'CLI-PNL-N'\" -c \"INSERT INTO termos_avisos (cliente_id, versao, email, versao_antes, enviado_em, vale_em, resend_id) VALUES ('CLI-PNL-N', '2026-12-v15', 'novo@clinica-n.test', '2026-12-v12', now() - interval '31 days', (now() AT TIME ZONE 'America/Sao_Paulo')::date - 31 + 30, 'email-simulado')\")",
+  "_sobre": "Workflow 29 (DEC-150, DEC-290): a CLI-PNL-N aceitou a v11 e o aviso da v12 saiu há 31 dias: para ela vale só a v12. Criar a senha marcando a v11 (página antiga) é recusado, pedindo os Termos (nenhuma sessão aberta). (antes: psql -f scripts/cenarios/29_painel_dados.sql -c \"UPDATE cadastro SET versao_termos = '2026-12-v12' WHERE cliente_id = 'CLI-PNL-N'\" -c \"INSERT INTO termos_avisos (cliente_id, versao, email, versao_antes, enviado_em, vale_em, resend_id) VALUES ('CLI-PNL-N', '@TERMOS@', 'novo@clinica-n.test', '2026-12-v12', now() - interval '31 days', (now() AT TIME ZONE 'America/Sao_Paulo')::date - 31 + 30, 'email-simulado')\")",
   "inicio": "Webhook",
   "itens": [
     {
