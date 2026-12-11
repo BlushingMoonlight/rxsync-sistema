@@ -1,5 +1,5 @@
 {
-  "id": "RXPerguntarIA008",
+  "id": "PPmuF9uBcVa35mOT",
   "name": "08 - Sistema - Perguntar à IA",
   "active": true,
   "nodes": [
@@ -54,6 +54,8 @@
       "name": "Escolher o provedor",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
       "position": [
         220,
         0
@@ -70,9 +72,7 @@
           "id": "y4Xsufqpm5xfLr96",
           "name": "Postgres RXSync"
         }
-      },
-      "onError": "continueRegularOutput",
-      "alwaysOutputData": true
+      }
     },
     {
       "id": "58768218-562b-42ec-b798-f93cc21056d5",
@@ -127,6 +127,7 @@
       "name": "Perguntar ao Claude",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
+      "onError": "continueRegularOutput",
       "position": [
         880,
         0
@@ -167,8 +168,7 @@
           "id": "Jktt96mOpy3LAwvV",
           "name": "API do Claude (RXSync)"
         }
-      },
-      "onError": "continueRegularOutput"
+      }
     },
     {
       "id": "f5e802f0-96c5-48eb-b8a3-91652a112126",
@@ -280,6 +280,8 @@
       "name": "Registrar o uso (Claude)",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
       "position": [
         1540,
         0
@@ -296,15 +298,15 @@
           "id": "y4Xsufqpm5xfLr96",
           "name": "Postgres RXSync"
         }
-      },
-      "onError": "continueRegularOutput",
-      "alwaysOutputData": true
+      }
     },
     {
       "id": "e0ce2c7f-baad-4952-aa54-ed90fa597249",
       "name": "Registrar o uso (sem crédito)",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
       "position": [
         1760,
         0
@@ -321,15 +323,15 @@
           "id": "y4Xsufqpm5xfLr96",
           "name": "Postgres RXSync"
         }
-      },
-      "onError": "continueRegularOutput",
-      "alwaysOutputData": true
+      }
     },
     {
       "id": "78d530b4-c8ad-4bbe-84d2-bc2c6bf62aa2",
       "name": "Registrar o uso (erro)",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
       "position": [
         1980,
         0
@@ -346,15 +348,15 @@
           "id": "y4Xsufqpm5xfLr96",
           "name": "Postgres RXSync"
         }
-      },
-      "onError": "continueRegularOutput",
-      "alwaysOutputData": true
+      }
     },
     {
       "id": "5b210c84-d530-4941-869e-6a0e580c60b9",
       "name": "Ligar a reserva",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
       "position": [
         2200,
         0
@@ -369,9 +371,7 @@
           "id": "y4Xsufqpm5xfLr96",
           "name": "Postgres RXSync"
         }
-      },
-      "onError": "continueRegularOutput",
-      "alwaysOutputData": true
+      }
     },
     {
       "id": "178d2728-772f-4c0d-a6c3-37c83c7eb98f",
@@ -479,6 +479,8 @@
       "name": "Avisar hoje? (erro)",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
       "position": [
         2860,
         0
@@ -493,9 +495,7 @@
           "id": "y4Xsufqpm5xfLr96",
           "name": "Postgres RXSync"
         }
-      },
-      "onError": "continueRegularOutput",
-      "alwaysOutputData": true
+      }
     },
     {
       "id": "2f4e66e0-b41f-484c-9467-4c9ef4b0648f",
@@ -603,6 +603,8 @@
       "name": "Avisar hoje? (recusa)",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
       "position": [
         3520,
         0
@@ -617,9 +619,7 @@
           "id": "y4Xsufqpm5xfLr96",
           "name": "Postgres RXSync"
         }
-      },
-      "onError": "continueRegularOutput",
-      "alwaysOutputData": true
+      }
     },
     {
       "id": "f2eff276-4067-45ad-bb82-68f057f0e4ac",
@@ -727,6 +727,8 @@
       "name": "Registrar o uso (recusa)",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
       "position": [
         4180,
         0
@@ -743,9 +745,7 @@
           "id": "y4Xsufqpm5xfLr96",
           "name": "Postgres RXSync"
         }
-      },
-      "onError": "continueRegularOutput",
-      "alwaysOutputData": true
+      }
     },
     {
       "id": "7fb0152f-1c5d-40cf-95f4-8a043f57d79f",
@@ -765,6 +765,11 @@
       "name": "Perguntar à OpenAI",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
+      "executeOnce": true,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "onError": "continueRegularOutput",
       "position": [
         4620,
         0
@@ -791,12 +796,7 @@
           "id": "k67qvlMn7T67gGpV",
           "name": "OpenAI account"
         }
-      },
-      "onError": "continueRegularOutput",
-      "executeOnce": true,
-      "retryOnFail": true,
-      "maxTries": 3,
-      "waitBetweenTries": 2000
+      }
     },
     {
       "id": "f0056f80-f2cb-4963-ab75-7f4e10ab8989",
@@ -816,6 +816,8 @@
       "name": "Registrar o uso (OpenAI)",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
       "position": [
         5060,
         0
@@ -832,9 +834,7 @@
           "id": "y4Xsufqpm5xfLr96",
           "name": "Postgres RXSync"
         }
-      },
-      "onError": "continueRegularOutput",
-      "alwaysOutputData": true
+      }
     },
     {
       "id": "26d4aeb2-bfdb-49c4-a5a6-87590aab0bce",
@@ -876,6 +876,8 @@
       "name": "Avisar hoje? (OpenAI)",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
       "position": [
         5500,
         0
@@ -890,9 +892,7 @@
           "id": "y4Xsufqpm5xfLr96",
           "name": "Postgres RXSync"
         }
-      },
-      "onError": "continueRegularOutput",
-      "alwaysOutputData": true
+      }
     },
     {
       "id": "ea2fecd4-335e-4c5a-a640-99e12174f6d8",

@@ -147,7 +147,7 @@ flowchart LR
 | `ficha.concluida` | a `data_aceite` preenchida (o aceite dos Termos) | `cliente_id` |
 | `mini_teste.concluido` | a 5ª mensagem, ou de 6 a 12 horas depois de começar com pelo menos 1 mensagem | o id do teste |
 | `formulario.enviado` | o pedido de demonstração gravado | o id do pedido |
-| `chat.iniciado` | o pedido do chat da Maria gravado com a rota `maria` (45, `sql/125`); na `maria_eventos` desde o `sql/144` (DEC-291, o último PR, depois de a Maria ler a base legal), com a base legal do pedido do titular no `consentimento` | o código `CHAT-NNN` |
+| `chat.iniciado` | o pedido do chat da Maria gravado com a rota `maria` (45, `sql/125`); na `maria_eventos` desde o `sql/144` (DEC-291, o último PR, depois de a Maria ler a base legal), com a base legal do pedido do titular no `consentimento`; a `origem.canal` é `suporte` quando o pedido veio do "Fale com o suporte" (o `?suporte=1`, `sql/188`, DEC-344) e `chat` nos outros | o código `CHAT-NNN` |
 | `onboarding.parado` | o 25 marca a implantação parada (`parado_aviso`), só antes do go-live (`sql/135`, DEC-279) | `cliente_id` |
 | `teste.acabando` | o 25 grava o aviso do fim do teste (`trial_aviso`) | `cliente_id` |
 | `whatsapp.caiu`, `whatsapp.voltou` | a vigia do 23 marca a queda real da clínica (a mesma do e-mail a ela) e a volta depois dela | `cliente_id` |
@@ -734,3 +734,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-288](../decisoes.md#dec-288) · O Chatwoot sai do site (o passo 16): sem o chat da equipe e sem o `rxChat.equipe()`; o `?suporte=1` abre a janela do chat do site; a página inicial sem o Chatwoot e sem estilo livre na regra de segurança; o Chatwoot só na `teste.html`; Política v38
 - [DEC-341](../decisoes.md#dec-341) · O workflow 48: o `lead.atualizado` da Maria chega à Central (`sql/182`); o lead vai a "Em conversa" ou "Não quis"; ligado pelo `sql/185`
 - [DEC-325](../decisoes.md#dec-325) · De onde a pessoa veio: só o domínio, guardado na aba e mandado com o teste, o chat e o pedido de demonstração; "veio de" na Central › Leads; Política v35 (`sql/172`)
+- [DEC-344](../decisoes.md#dec-344) · O chat do "Fale com o suporte": a origem `suporte` no 45 e no `chat_pedidos`, e a `origem.canal` `suporte` no `chat.iniciado` (`sql/188`); a Maria atende como suporte

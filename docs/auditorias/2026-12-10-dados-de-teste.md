@@ -79,7 +79,11 @@ O que volta, linha a linha:
 - `email_de_teste|tabela|n`: linhas com e-mail de domínio de teste (`.test`, `example.*`) em qualquer tabela, fora das
   clínicas (pedidos de demonstração, mini teste, chat, leads).
 
-## 3. O que apagar depois (proposta, nunca executada)
+## 3. O que apagar depois (a proposta; os itens 1 a 3 saíram pelo `sql/186`, DEC-343)
+
+> **11/12/2026:** com o ok do Jean (13h55) e o snapshot do dia, o `sql/186` (DEC-343) faz os itens 1 a 3 pelo "Excluir"
+> da Central (o banco na hora; a Evolution, o Chatwoot e a linha do `cadastro` pelo 31, às 8h10). O item 4 espera a
+> consulta do dia e a decisão do Jean; o item 5 é outro PR.
 
 Num PR próprio, com o ok do Jean e o snapshot do dia, depois que a `RX-TESTE` estiver em uso:
 

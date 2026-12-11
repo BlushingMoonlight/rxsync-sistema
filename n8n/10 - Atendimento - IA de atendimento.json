@@ -452,6 +452,8 @@
       "name": "horarios_livres",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
       "position": [
         1968,
         1024
@@ -468,15 +470,15 @@
           "id": "y4Xsufqpm5xfLr96",
           "name": "Postgres RXSync"
         }
-      },
-      "alwaysOutputData": true,
-      "onError": "continueRegularOutput"
+      }
     },
     {
       "id": "2813fd57-cbd7-4308-97ca-31bfd1c571d7",
       "name": "criar_agendamento",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
       "position": [
         1712,
         1024
@@ -493,15 +495,15 @@
           "id": "y4Xsufqpm5xfLr96",
           "name": "Postgres RXSync"
         }
-      },
-      "alwaysOutputData": true,
-      "onError": "continueRegularOutput"
+      }
     },
     {
       "id": "654c5869-b9af-4fc3-b89a-3c8e902b3019",
       "name": "cancelar_agendamento",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
       "position": [
         1840,
         1024
@@ -518,15 +520,15 @@
           "id": "y4Xsufqpm5xfLr96",
           "name": "Postgres RXSync"
         }
-      },
-      "alwaysOutputData": true,
-      "onError": "continueRegularOutput"
+      }
     },
     {
       "id": "bb4df85f-503a-436e-a21b-b4b9b139371b",
       "name": "ver_grade",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
       "position": [
         2096,
         1024
@@ -543,9 +545,7 @@
           "id": "y4Xsufqpm5xfLr96",
           "name": "Postgres RXSync"
         }
-      },
-      "alwaysOutputData": true,
-      "onError": "continueRegularOutput"
+      }
     },
     {
       "id": "a9fefe2a-e493-44cf-a28e-5271569f62a4",
@@ -587,6 +587,8 @@
       "name": "confirmar_presenca",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
       "position": [
         2224,
         1024
@@ -603,15 +605,15 @@
           "id": "y4Xsufqpm5xfLr96",
           "name": "Postgres RXSync"
         }
-      },
-      "alwaysOutputData": true,
-      "onError": "continueRegularOutput"
+      }
     },
     {
       "id": "f4a73789-378b-4cd5-9707-a6df1def2248",
       "name": "entrar_na_fila",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
       "position": [
         2352,
         1024
@@ -628,15 +630,15 @@
           "id": "y4Xsufqpm5xfLr96",
           "name": "Postgres RXSync"
         }
-      },
-      "alwaysOutputData": true,
-      "onError": "continueRegularOutput"
+      }
     },
     {
       "id": "3102fb29-b802-4ae7-a356-02c4f1461d09",
       "name": "aceitar_vaga",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
       "position": [
         2480,
         1024
@@ -653,15 +655,15 @@
           "id": "y4Xsufqpm5xfLr96",
           "name": "Postgres RXSync"
         }
-      },
-      "alwaysOutputData": true,
-      "onError": "continueRegularOutput"
+      }
     },
     {
       "id": "8f8d50eb-6651-4f82-bd5e-17c3cc22fdab",
       "name": "recusar_vaga",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
       "position": [
         2608,
         1024
@@ -678,15 +680,15 @@
           "id": "y4Xsufqpm5xfLr96",
           "name": "Postgres RXSync"
         }
-      },
-      "alwaysOutputData": true,
-      "onError": "continueRegularOutput"
+      }
     },
     {
       "id": "b027e6f1-9c17-48e8-b22f-c9bb01e4aa82",
       "name": "sair_da_fila",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
       "position": [
         2736,
         1024
@@ -703,15 +705,15 @@
           "id": "y4Xsufqpm5xfLr96",
           "name": "Postgres RXSync"
         }
-      },
-      "alwaysOutputData": true,
-      "onError": "continueRegularOutput"
+      }
     },
     {
       "id": "a81ca739-2416-4d62-abb3-2dfd1318f7e5",
       "name": "acionar_equipe",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
       "position": [
         2960,
         1024
@@ -963,9 +965,7 @@
         "options": {
           "waitForSubWorkflow": true
         }
-      },
-      "alwaysOutputData": true,
-      "onError": "continueRegularOutput"
+      }
     },
     {
       "id": "68fd27bf-99e2-4de8-920b-db417d3bbe45",
@@ -1337,6 +1337,8 @@
       "name": "registrar_avaliacao",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
       "position": [
         3184,
         1024
@@ -1587,9 +1589,7 @@
         "options": {
           "waitForSubWorkflow": true
         }
-      },
-      "alwaysOutputData": true,
-      "onError": "continueRegularOutput"
+      }
     },
     {
       "id": "0f6f7a90-9a1a-4dd9-b81a-1d72981cda9d",
@@ -2267,6 +2267,8 @@
       "name": "perguntas_preconsulta",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
       "position": [
         2320,
         1024
@@ -2283,15 +2285,15 @@
           "id": "y4Xsufqpm5xfLr96",
           "name": "Postgres RXSync"
         }
-      },
-      "alwaysOutputData": true,
-      "onError": "continueRegularOutput"
+      }
     },
     {
       "id": "6e391ee8-36a3-4335-8e9c-0ce07e672910",
       "name": "perguntas_vaga",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
       "position": [
         2160,
         1184
@@ -2308,15 +2310,15 @@
           "id": "y4Xsufqpm5xfLr96",
           "name": "Postgres RXSync"
         }
-      },
-      "alwaysOutputData": true,
-      "onError": "continueRegularOutput"
+      }
     },
     {
       "id": "92f91997-4da6-45f6-8a84-b2571135ee97",
       "name": "nao_contatar",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
       "position": [
         2000,
         1344
@@ -2333,9 +2335,7 @@
           "id": "y4Xsufqpm5xfLr96",
           "name": "Postgres RXSync"
         }
-      },
-      "alwaysOutputData": true,
-      "onError": "continueRegularOutput"
+      }
     },
     {
       "id": "9ac16385-3fdd-4c6f-9505-cd488c34621c",
@@ -2636,6 +2636,8 @@
       "name": "remarcar_agendamento",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
       "position": [
         1952,
         1120
@@ -2652,9 +2654,7 @@
           "id": "y4Xsufqpm5xfLr96",
           "name": "Postgres RXSync"
         }
-      },
-      "alwaysOutputData": true,
-      "onError": "continueRegularOutput"
+      }
     },
     {
       "id": "18d904e5-a5fe-4578-9d68-cf876840f4b7",
@@ -3145,6 +3145,8 @@
       "name": "horarios_reservio",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
       "position": [
         3216,
         1120
@@ -3362,15 +3364,15 @@
         "options": {
           "waitForSubWorkflow": true
         }
-      },
-      "alwaysOutputData": true,
-      "onError": "continueRegularOutput"
+      }
     },
     {
       "id": "651355ca-e3d0-5979-9931-a647e6515da0",
       "name": "marcar_reservio",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
       "position": [
         3344,
         1120
@@ -3591,15 +3593,15 @@
         "options": {
           "waitForSubWorkflow": true
         }
-      },
-      "alwaysOutputData": true,
-      "onError": "continueRegularOutput"
+      }
     },
     {
       "id": "61505be2-5cfc-5f31-94b1-16d384954be1",
       "name": "remarcar_reservio",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
       "position": [
         3472,
         1120
@@ -3817,9 +3819,7 @@
         "options": {
           "waitForSubWorkflow": true
         }
-      },
-      "alwaysOutputData": true,
-      "onError": "continueRegularOutput"
+      }
     },
     {
       "id": "68b6e4b8-cfbf-45d5-96e6-3b89eb0aa8c0",
@@ -4804,13 +4804,6 @@
       }
     },
     {
-      "parameters": {
-        "operation": "executeQuery",
-        "query": "-- DEC-307 (sql/146): a conversa já tem um \"Precisam de você\" aberto em que a equipe foi avisada? O detalhe novo se junta\n-- ao mesmo chamado (\"Também: ...\"), e a equipe não recebe outro aviso nem outro item. A urgência num chamado que não era\n-- urgente avisa como antes; o ambiente de teste do painel nunca junta. Nunca dá erro.\nSELECT (r->>'juntou')::boolean AS juntou FROM rx_chamado_juntar($1::text, NULLIF($2::text, '')::bigint, $3::boolean, $4::text, $5::boolean) r;",
-        "options": {
-          "queryReplacement": "={{ [ $json.cliente_id, String($json.conversa_id ?? ''), $json.urgente === true, $json.motivo || '', ($('Ferramenta da IA').first().json.teste === true || String($('Ferramenta da IA').first().json.teste) === 'true') ] }}"
-        }
-      },
       "id": "b7c1e2d4-3f5a-4c6b-9d07-1e2f3a4b5c61",
       "name": "Juntar ao chamado aberto",
       "type": "n8n-nodes-base.postgres",
@@ -4822,6 +4815,13 @@
         -2688,
         1480
       ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- DEC-307 (sql/146): a conversa já tem um \"Precisam de você\" aberto em que a equipe foi avisada? O detalhe novo se junta\n-- ao mesmo chamado (\"Também: ...\"), e a equipe não recebe outro aviso nem outro item. A urgência num chamado que não era\n-- urgente avisa como antes; o ambiente de teste do painel nunca junta. Nunca dá erro.\nSELECT (r->>'juntou')::boolean AS juntou FROM rx_chamado_juntar($1::text, NULLIF($2::text, '')::bigint, $3::boolean, $4::text, $5::boolean) r;",
+        "options": {
+          "queryReplacement": "={{ [ $json.cliente_id, String($json.conversa_id ?? ''), $json.urgente === true, $json.motivo || '', ($('Ferramenta da IA').first().json.teste === true || String($('Ferramenta da IA').first().json.teste) === 'true') ] }}"
+        }
+      },
       "credentials": {
         "postgres": {
           "id": "y4Xsufqpm5xfLr96",
@@ -4830,6 +4830,14 @@
       }
     },
     {
+      "id": "d9e3a4f6-5b7c-4e8d-9f29-3a4b5c6d7e83",
+      "name": "Já com a equipe?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -2464,
+        1480
+      ],
       "parameters": {
         "conditions": {
           "options": {
@@ -4853,20 +4861,9 @@
         },
         "looseTypeValidation": true,
         "options": {}
-      },
-      "id": "d9e3a4f6-5b7c-4e8d-9f29-3a4b5c6d7e83",
-      "name": "Já com a equipe?",
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2.2,
-      "position": [
-        -2464,
-        1480
-      ]
+      }
     },
     {
-      "parameters": {
-        "jsCode": "// A resposta à ferramenta acionar_equipe quando o detalhe novo foi juntado ao pedido aberto (DEC-307): é o último nó\n// que roda neste caminho (DEC-296).\nreturn [{ json: { aviso_enviado: true, ja_com_a_equipe: true, mensagem: 'O pedido já estava com a equipe, e o detalhe novo foi juntado a ele (a equipe não recebe outro aviso). Diga em uma frase curta, diferente de tudo o que você já disse nesta conversa, o que anotou, com as palavras da pessoa, e que já está com a equipe.' } }];\n"
-      },
       "id": "e0f4b5a7-6c8d-4f9e-8a3a-4b5c6d7e8f94",
       "name": "Responder à IA (detalhe juntado)",
       "type": "n8n-nodes-base.code",
@@ -4874,7 +4871,10 @@
       "position": [
         -2240,
         1480
-      ]
+      ],
+      "parameters": {
+        "jsCode": "// A resposta à ferramenta acionar_equipe quando o detalhe novo foi juntado ao pedido aberto (DEC-307): é o último nó\n// que roda neste caminho (DEC-296).\nreturn [{ json: { aviso_enviado: true, ja_com_a_equipe: true, mensagem: 'O pedido já estava com a equipe, e o detalhe novo foi juntado a ele (a equipe não recebe outro aviso). Diga em uma frase curta, diferente de tudo o que você já disse nesta conversa, o que anotou, com as palavras da pessoa, e que já está com a equipe.' } }];\n"
+      }
     },
     {
       "id": "f3a8b6d0-10a1-4c2e-9d10-296a1f0e0001",
@@ -5045,9 +5045,6 @@
       }
     },
     {
-      "parameters": {
-        "errorMessage": "={{ 'Ferramenta da IA desconhecida no 10: ' + String($json.ferramenta || '(vazia)').replace(/[^a-z_]/gi, '').slice(0, 40) }}"
-      },
       "id": "f3a8b6d0-10a1-4c2e-9d10-296a1f0e0013",
       "name": "Parar (ferramenta desconhecida)",
       "type": "n8n-nodes-base.stopAndError",
@@ -5055,7 +5052,10 @@
       "position": [
         -2912,
         2328
-      ]
+      ],
+      "parameters": {
+        "errorMessage": "={{ 'Ferramenta da IA desconhecida no 10: ' + String($json.ferramenta || '(vazia)').replace(/[^a-z_]/gi, '').slice(0, 40) }}"
+      }
     },
     {
       "id": "78dca1aa-76f5-4ea8-b97b-b6d539aedec0",

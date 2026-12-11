@@ -113,6 +113,9 @@ flowchart TD
   frase "Vamos continuar pelo WhatsApp." e o `marcado_em`, a hora do pedido. Os pedidos de antes, com a caixa, vão sem
   `base_legal` e com o `texto_versao` `2026-12-v1`.
 - `origem.pagina` é só o caminho da página, sem a query (o `?t=` do onboarding nunca sai, como no Google Analytics).
+- `origem.canal` é `chat`, ou `suporte` quando a janela abriu pelo "Fale com o suporte" da `teste.html` (o `?suporte=1`,
+  DEC-344, `sql/188`): a Maria atende a clínica cliente como suporte, com o manual de clientes, e o que ela não souber vai ao
+  Jean (marialuisa-sistema DEC-399).
 - A dúvida vai à Maria marcada como texto de terceiro (seção 8.3 do plano); a IA dela recebe só o primeiro nome e a
   conversa (trava 81).
 

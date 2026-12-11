@@ -21,7 +21,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-342**; as DEC-295 a DEC-310 são dos PRs da pilha aberta em 08/12/2026, e as DEC-311 a DEC-313, dos consertos do Reservio),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-346**; a DEC-342 é do #450 (indicação); as DEC-295 a DEC-310 são dos PRs da pilha aberta em 08/12/2026, e as DEC-311 a DEC-313, dos consertos do Reservio),
 correspondente.
 
 ## Índice
@@ -368,6 +368,9 @@ correspondente.
 | [DEC-335](#dec-335) | A assistente começa sem a aprovação do responsável técnico: o go-live não espera a declaração, que fica opcional no "Sobre a clínica" (`sql/180`, workflow 23); os Termos pedem a v16, não publicada | vigente | — |
 | [DEC-336](#dec-336) | As mensagens que chegam com o WhatsApp desconectado não são respondidas na reconexão (fica a DEC-272) | vigente | — |
 | [DEC-337](#dec-337) | A `RX-TESTE` é a clínica de teste da cobrança (`sql/180`) e do roteiro de testes; o workflow 02 aceita a `RX-TESTE` | vigente | — |
+| [DEC-343](#dec-343) | APAGA DADO: a clínica de teste antiga, `RX-TESTE-INTERNA`, sai do banco de produção pelo "Excluir" da Central (`sql/186`), com o ok do Jean e o snapshot do dia | vigente | — |
+| [DEC-345](#dec-345) | O conhecimento da Maria para o suporte ganha as respostas dos guias já publicados do site (R-026 a R-041; `site: não`, fora do FAQ) | vigente | — |
+| [DEC-344](#dec-344) | O chat que vem do "Fale com o suporte" (o `?suporte=1` da `teste.html`) é suporte: a janela manda a origem `suporte`, o 45 deixa passar só esse valor, o `chat_pedidos` guarda a `origem` e o `chat.iniciado` sai com a `origem.canal` `suporte` (`sql/188`); a Maria atende com o manual de clientes e o que não souber vai ao Jean (marialuisa-sistema DEC-399) | vigente | — |
 | [DEC-341](#dec-341) | A Central sabe o que a Maria fez com cada lead: o `lead.atualizado` (workflow 48, `sql/182`), com o lead a "Em conversa" ou "Não quis" e o estado da Maria no lead; nasce desligado | vigente | — |
 | [DEC-338](#dec-338) | O que ficou da DEC-334 e da DEC-335: o pausar e o retomar saem da lista fechada do workflow 29 ("Ação inválida."), e o e-mail do 21 não cita mais a aprovação do responsável técnico | vigente | — |
 | [DEC-339](#dec-339) | Os Termos 2026-12-v16: a aprovação do responsável técnico deixa de ser condição para o go-live (5.4, 5.5, 9.1 a 9.4); o aviso de 30 dias pelo `termos_versoes` (`sql/181`) e o 25 | vigente | — |
@@ -10297,7 +10300,8 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
 - **Por quê:** uma clínica de teste com dono conhecido e sem dado antigo; a marca de interna que já existe evita código
   novo em cada workflow.
 - **Descartado:** trocar o e-mail da `RX-TESTE-INTERNA` (o Jean pediu uma clínica do zero); apagar a antiga neste PR.
-- **Situação:** vigente. As decisões para o Jean e a pendência do 02 foram respondidas na [DEC-337](#dec-337).
+- **Situação:** vigente. As decisões para o Jean e a pendência do 02 foram respondidas na [DEC-337](#dec-337); a
+  `RX-TESTE-INTERNA` saiu pela [DEC-343](#dec-343) (`sql/186`).
 - **Código antigo:** —
 - **Origem:** decisão do Jean de 10/12/2026, trazida pelo orquestrador.
 - **Mapa:** [banco](mapa/banco.md)
@@ -10407,6 +10411,36 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
 - **Situação:** vigente. Responde às decisões para o Jean da DEC-333.
 - **Código antigo:** —
 - **Origem:** resposta do Jean de 10/12/2026, trazida pelo orquestrador.
+- **Mapa:** [banco](mapa/banco.md)
+### DEC-343
+**APAGA DADO: a clínica de teste antiga, `RX-TESTE-INTERNA`, sai do banco de produção (`sql/186`)**
+- **Data:** 11/12/2026.
+- **Contexto:** o ok do Jean de 11/12/2026 (13h55), trazido pelo orquestrador, para apagar os dados de teste do banco de
+  produção, com o snapshot da Hostinger do dia já feito (DEC-222, ADR 0008). O plano é a seção 3 da
+  [auditoria de 10/12/2026](auditorias/2026-12-10-dados-de-teste.md) (DEC-333), que esperava a `RX-TESTE` assumir o
+  papel da antiga: a DEC-337 fez dela a clínica de teste da cobrança e do roteiro.
+- **Decisão:**
+  - **o que sai (itens 1 a 3 do plano):** a `RX-TESTE-INTERNA`, pelo mesmo caminho do "Excluir" da Central para uma
+    clínica de teste (`rx_clinica_apagar_ja`, DEC-205): no `sql/186`, as linhas dela nas tabelas da exclusão de conta e
+    o cadastro "Excluir agora"; na rodada das 8h10 do 31, a instância da Evolution e as caixas do Chatwoot, se
+    existirem, e depois a linha do `cadastro` (`rx_clinica_teste_remover`). Nada para o Jean fazer à mão;
+  - **o critério:** só o código `RX-TESTE-INTERNA`, escrito no SQL, e só se ela for interna; se não existir, já estiver
+    excluída, não for interna, ainda for a clínica de teste da cobrança ou a `RX-TESTE` não existir, nada sai (só um
+    aviso no registro da publicação);
+  - **o que não sai agora:** a `RX-TESTE`; os registros de aceite (a exclusão de conta também os guarda); as linhas de
+    e-mail de domínio de teste fora das clínicas (item 4 do plano: o Jean decide pela consulta do dia, que vai no PR);
+    o código fixo `RX-TESTE-INTERNA` nos workflows 02 e 12 e no `docs/api.md` (item 5: outro PR, com a cópia nova do
+    n8n; sem a clínica, o código não acha nada).
+- **O código (saiu):** o `sql/186` e o teste `61_apagar_clinica_teste_antiga_sql186_teste.sql` (as travas, só a antiga
+  sai, as outras clínicas iguais linha por linha, rodar de novo não faz nada).
+- **Por quê:** a antiga tinha o e-mail do `sql/005` que ninguém reconhece e nenhum dono; a `RX-TESTE` já faz o papel
+  dela. O caminho da Central já é o testado para apagar clínica de teste.
+- **Descartado:** um DELETE novo tabela por tabela (o "Excluir" da Central já faz, com o 31 fora do banco); apagar as
+  linhas de e-mail de teste sem a consulta do dia.
+- **Situação:** vigente. Cumpre os itens 1 a 3 da seção 3 da auditoria de 10/12/2026; os itens 4 e 5 ficam para o
+  Jean decidir e para outro PR.
+- **Código antigo:** —
+- **Origem:** ok do Jean de 11/12/2026, 13h55, trazido pelo orquestrador.
 - **Mapa:** [banco](mapa/banco.md)
 ### DEC-341
 **A Central sabe o que a Maria fez com cada lead: o `lead.atualizado` (workflow 48)**
@@ -10520,3 +10554,46 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
 - **Código antigo:** —
 - **Origem:** pedido do orquestrador de 11/12/2026.
 - **Mapa:** —
+
+### DEC-344
+**O chat que vem do "Fale com o suporte" é suporte, não venda (`sql/188`)**
+- **Data:** 11/12/2026.
+- **Contexto:** desde a DEC-288 (o #394 e o rxsync#200), o "Fale com o suporte" da `teste.html`, a página da clínica
+  cliente, abre a janela do chat do site com a Maria (o `?suporte=1`). A janela mandava só o caminho da página, sem a
+  query: a Maria não tinha como saber que a pessoa veio do suporte e atendia com o roteiro de venda.
+- **Decisão (do Jean, 11/12/2026, 14h37):** quem chega por esse botão é uma clínica cliente pedindo suporte, e a Maria
+  atende como suporte, não com o roteiro de venda; se ela não souber a resposta pelo conhecimento, avisa o Jean pelo
+  caminho que já existe para a pergunta ao Jean. No código:
+  - **o site (rxsync, `assets/chat-maria.js`):** com o `?suporte=1` no endereço, o pedido leva `origem: "suporte"`;
+  - **o 45:** deixa passar só o valor `suporte` (qualquer outro fica de fora);
+  - **o `sql/188`:** a coluna `origem` do `chat_pedidos`, a `rx_chat_pedido_gravar` que grava e a `rx_maria_evento`
+    que manda o `chat.iniciado` com a `origem.canal` `suporte` no lugar de `chat`. Nenhum campo novo no contrato com a
+    Maria: o canal é o campo que ela já guarda de cada evento;
+  - **a Maria (marialuisa-sistema DEC-399, `sql/182`):** o canal `suporte` troca o manual de vendas pelo de clientes,
+    na vez do chat e na conversa que segue (o papel 2, a RXSync, como sempre);
+  - **o `maria/conhecimento.md`:** "O suporte", em "O jeito": nada do jeito de venda; só as respostas que já existem; o
+    que não estiver lá vai ao Jean.
+- **Por quê:** o canal é o molde das outras origens (a ficha, o mini teste, o formulário e o chat já chegam com o
+  canal); um texto na dúvida seria inventado e a Maria leria como texto de terceiro.
+- **Descartado:** um tipo de evento novo (`suporte.iniciado`), que pediria um touch point e uma fila novos do lado da
+  Maria; mandar a query inteira na página (o `?t=` do onboarding nunca sai).
+- **Situação:** vigente.
+- **Código antigo:** —
+- **Origem:** decisão do Jean de 11/12/2026, 14h37, trazida pelo orquestrador.
+- **Mapa:** `docs/mapa/site.md` (o 45 e o `chat.iniciado`), `docs/mapa/banco.md` (o `chat_pedidos`), `docs/front/chat-maria.md`.
+
+### DEC-345
+**O suporte da Maria responde pelos guias já publicados do site**
+- **Data:** 11/12/2026.
+- **Contexto:** a DEC-344 fez o chat do "Fale com o suporte" atender como suporte, só pelas respostas do
+  `maria/conhecimento.md`. Os guias publicados do site já explicam, com os caminhos do painel, o que as clínicas mais perguntam.
+- **Decisão (do Jean, 11/12/2026, 15h16):** a Maria, no suporte, passa a ter as respostas dos guias **já publicados** de
+  `guias/_fonte/` do `rxsync` (nunca os rascunhos com noindex): o que o guia ensina, os caminhos do painel conferidos na
+  `scripts/caminhos_validos.json` e o link do guia. Entraram os 16 guias, como R-026 a R-041, com `site: não` (resposta de
+  suporte não vai ao FAQ público) e duas ou três perguntas cada (33 no total) em `maria/perguntas.json`. Só o que o guia diz, nada inventado.
+- **Por quê:** o texto já foi escrito, revisado e conferido; a Maria não inventa resposta (DEC-344).
+- **Descartado:** mandar essas respostas ao FAQ público.
+- **Situação:** vigente.
+- **Código antigo:** —
+- **Origem:** decisão do Jean de 11/12/2026, 15h16, trazida pelo orquestrador.
+- **Mapa:** não muda (só `maria/`).
