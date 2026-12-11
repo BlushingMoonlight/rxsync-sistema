@@ -1,8 +1,18 @@
 // Conferência que roda em todo pull request: JSON válido, nomes únicos, ligações entre nós e nomes dos SQL.
 import fs from 'node:fs'; import path from 'node:path'; import { execFileSync } from 'node:child_process';
 import { nomesChamados } from './n8n_api.mjs';
+import { mesmoConteudo } from './conteudo_json.mjs';
 let erros = 0; const erro = m => { erros++; console.log('❌ ' + m); };
 const nomes = new Map(); const lidos = [];
+const CREDENCIAIS = JSON.parse(fs.readFileSync('scripts/credenciais.json', 'utf8')).credenciais;
+// A lista em si: nome e id únicos, id no formato do n8n, sem valor secreto.
+for (const [i, k] of CREDENCIAIS.entries()) {
+  if (!k.nome || !k.tipo || !k.servico || !Array.isArray(k.nos) || !Array.isArray(k.hosts)) erro(`scripts/credenciais.json: a credencial ${i + 1} precisa de nome, tipo, servico, nos e hosts`);
+  if (!/^[A-Za-z0-9]{16}$/.test(String(k.id || ''))) erro(`scripts/credenciais.json: "${k.nome}" sem um id válido do n8n`);
+  if (CREDENCIAIS.findIndex(x => x.nome === k.nome) !== i || CREDENCIAIS.findIndex(x => x.id === k.id) !== i) erro(`scripts/credenciais.json: nome ou id repetido em "${k.nome}"`);
+}
+// A comparação de JSON é pelo conteúdo, nunca pelo texto (ordem das chaves e espaço não contam).
+if (!mesmoConteudo({ a: 1, b: { c: [1, { y: 1, x: 2 }] } }, { b: { c: [1, { x: 2, y: 1 }] }, a: 1 }) || mesmoConteudo({ a: [1, 2] }, { a: [2, 1] })) erro('scripts/conteudo_json.mjs: a comparação por conteúdo não funciona');
 const AsyncFunction = (async () => {}).constructor;
 // Avisos internos (DEC-296): o id do 02 (Avisos), a credencial "Evolution API" (a chave geral da Evolution) e os workflows
 // que chamam a Evolution de verdade, os únicos que guardam essa credencial.
@@ -32,6 +42,21 @@ const ultimaFuncao = nome => { let t = ''; for (const x of (fs.existsSync('sql')
 for (const f of fs.existsSync('n8n') ? fs.readdirSync('n8n').filter(x => x.endsWith('.json')) : []) {
   let w; try { w = JSON.parse(fs.readFileSync(path.join('n8n', f), 'utf8')); } catch (e) { erro(`${f}: JSON inválido (${e.message})`); continue; }
   if (!w.name || !Array.isArray(w.nodes)) { erro(`${f}: falta name ou nodes`); continue; }
+  // Credencial sempre pelo nome e pelo id da lista (scripts/credenciais.json), e só no serviço dela (no molde do marialuisa-sistema, DEC-079 de lá).
+  for (const n of w.nodes) for (const [tipo, c] of Object.entries(n.credentials || {})) {
+    if (!c || !c.name) { erro(`${f}: o nó "${n.name}" usa uma credencial ${tipo} sem nome`); continue; }
+    if (!c.id) { erro(`${f}: o nó "${n.name}" cita a credencial "${c.name}" sem id: só o nome deixa o n8n ligar outra credencial do mesmo tipo`); continue; }
+    const k = CREDENCIAIS.find(x => x.nome === c.name);
+    if (!k) { erro(`${f}: o nó "${n.name}" usa a credencial "${c.name}", que não está em scripts/credenciais.json`); continue; }
+    if (k.tipo !== tipo) erro(`${f}: o nó "${n.name}" usa "${c.name}" como ${tipo}, mas ela é ${k.tipo}`);
+    if (c.id !== k.id) erro(`${f}: o nó "${n.name}" cita "${c.name}" com o id ${c.id}, mas a lista (scripts/credenciais.json) diz ${k.id}`);
+    const tn = String(n.type).split('.').pop();
+    if (!k.nos.includes(tn)) erro(`${f}: o nó "${n.name}" (${tn}) usa "${c.name}", que é só de ${k.nos.join(', ')} (serviço: ${k.servico})`);
+    if (tn === 'httpRequest') {
+      const u = String(n.parameters?.url || '').replace(/^=/, '').trim(), h = (u.match(/^https?:\/\/([A-Za-z0-9.-]+)/) || [])[1];
+      if (h ? !k.hosts.includes(h.toLowerCase()) : !k.url_dinamica) erro(`${f}: o nó "${n.name}" usa "${c.name}" em ${h || 'um endereço de expressão'}, fora do serviço dela (${k.servico}; scripts/credenciais.json)`);
+    }
+  }
   lidos.push({ f, w });
   if (nomes.has(w.name)) erro(`"${w.name}" aparece em ${nomes.get(w.name)} e em ${f}`); nomes.set(w.name, f);
   const nos = new Set(w.nodes.map(n => n.name));

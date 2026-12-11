@@ -6,7 +6,7 @@
 // o valor da chave. Troca também a linha "Credencial do Claude ...: a criar." das notas do 06, do 10 e do 13, para que
 // os cinco arquivos mudem no mesmo PR e a publicação leve os cinco. Pode rodar de novo (não muda nada na segunda vez).
 // Uso: node scripts/ia_credencial.mjs <id da credencial>
-import fs from 'node:fs';
+import fs from 'node:fs'; import { mesmoConteudo } from './conteudo_json.mjs';
 const id = String(process.argv[2] || '').trim();
 if (!/^[A-Za-z0-9]{8,32}$/.test(id) || /^a-criar/.test(id)) { console.log('Uso: node scripts/ia_credencial.mjs <id da credencial "API do Claude (RXSync)">'); process.exit(1); }
 const NOME = 'API do Claude (RXSync)', TIPO = 'anthropicApi';
@@ -16,10 +16,10 @@ for (const f of arquivos) {
   const w = JSON.parse(fs.readFileSync(f, 'utf8')); let mudou = 0;
   for (const n of w.nodes) {
     if (Object.values(n.credentials || {}).some(c => c && c.name === NOME)) {
-      const p = n.parameters, antes = JSON.stringify([p, n.credentials]);
+      const p = n.parameters, antes = structuredClone([p, n.credentials]);
       p.authentication = 'predefinedCredentialType'; p.nodeCredentialType = TIPO; delete p.genericAuthType;
       n.credentials = { [TIPO]: { id, name: NOME } };
-      if (JSON.stringify([p, n.credentials]) !== antes) mudou++;
+      if (!mesmoConteudo([p, n.credentials], antes)) mudou++;
     }
     if (/stickyNote$/.test(n.type)) {
       const c0 = n.parameters.content || '';

@@ -1,6 +1,7 @@
 // Copia todos os workflows do n8n para a pasta n8n/ (um arquivo por workflow).
 // Roda todo dia pelo GitHub Actions; assim o que for mudado direto na tela do n8n também fica guardado.
 import fs from 'node:fs'; import path from 'node:path';
+import { mesmoConteudoTexto } from './conteudo_json.mjs';
 import { api, listarWorkflows, nomeArquivo, exigirConfig } from './n8n_api.mjs';
 exigirConfig();
 const PASTA = path.resolve('n8n');
@@ -35,7 +36,9 @@ for (const w of lista) {
   const completo = await api('GET', '/workflows/' + w.id);
   if (!Array.isArray(completo.nodes)) { console.log(`::error title=Cópia::O workflow "${w.name}" veio sem os nós. A cópia parou e não guardou nada no repositório.`); process.exit(1); }
   const salvar = { id: completo.id, name: completo.name, active: !!completo.active, nodes: manterPeloNome(completo.nodes, path.join(PASTA, arq)), connections: completo.connections, settings: completo.settings || {} };
-  fs.writeFileSync(path.join(PASTA, arq), JSON.stringify(salvar, null, 2) + '\n');
+  // Compara o conteúdo, não o texto: se só a ordem das chaves ou o espaço mudou, o arquivo fica como está (sem commit à toa).
+  const destino = path.join(PASTA, arq), texto = JSON.stringify(salvar, null, 2) + '\n';
+  if (!(fs.existsSync(destino) && mesmoConteudoTexto(fs.readFileSync(destino, 'utf8'), texto))) fs.writeFileSync(destino, texto);
 }
 // Workflow apagado no n8n: tira o arquivo daqui também (fica no histórico do Git).
 for (const f of fs.readdirSync(PASTA)) if (f.endsWith('.json') && !usados.has(f)) { fs.unlinkSync(path.join(PASTA, f)); console.log('removido do repositório (não existe mais no n8n):', f); }
