@@ -419,7 +419,7 @@
       ],
       "parameters": {
         "respondWith": "json",
-        "responseBody": "={{ JSON.stringify((() => {\n  // DEC-315: conectado ainda não é no ar (no_ar só depois do go-live do ciclo).\n  if ($json.status === 'conectado') return { ok: true, status: 'conectado', no_ar: $json.no_ar === true };\n  // DEC-243: sem o código ainda (a Evolution responde só {\"count\": 0} enquanto gera, ou deu erro), \"gerando\": o painel\n  // continua esperando e, depois de uns 45 segundos, diz à clínica o que fazer e chama o qr_nao_veio.\n  const qr = $json.base64 || ($json.qrcode && $json.qrcode.base64) || '';\n  // DEC-251: o código de números (pairingCode) vem quando o painel pede, com o número da clínica no cadastro.\n  const numeros = $json.pairingCode || ($json.qrcode && $json.qrcode.pairingCode) || '';\n  const pediu = $('Porteiro').first().json.numeros === true;\n  const num = String($('Achar cliente').first().json.numero_conexao || '');\n  const extra = pediu ? (num ? { final_numero: num.slice(-4) } : { sem_numero: true }) : {};\n  if (pediu && numeros) return Object.assign({ ok: true, status: 'pendente', codigo_numeros: numeros }, qr ? { qr } : {}, extra);\n  return Object.assign(qr ? { ok: true, status: 'pendente', qr } : { ok: true, status: 'gerando' }, extra);\n})()) }}",
+        "responseBody": "={{ JSON.stringify((() => {\n  // DEC-315: conectado ainda não é no ar (no_ar só depois do go-live do ciclo).\n  // DEC-351: teste_fechado, o teste aberto fechou ao conectar (o painel tira a faixa do teste).\n  if ($json.status === 'conectado') return { ok: true, status: 'conectado', no_ar: $json.no_ar === true, teste_fechado: $json.teste_fechado === true };\n  // DEC-243: sem o código ainda (a Evolution responde só {\"count\": 0} enquanto gera, ou deu erro), \"gerando\": o painel\n  // continua esperando e, depois de uns 45 segundos, diz à clínica o que fazer e chama o qr_nao_veio.\n  const qr = $json.base64 || ($json.qrcode && $json.qrcode.base64) || '';\n  // DEC-251: o código de números (pairingCode) vem quando o painel pede, com o número da clínica no cadastro.\n  const numeros = $json.pairingCode || ($json.qrcode && $json.qrcode.pairingCode) || '';\n  const pediu = $('Porteiro').first().json.numeros === true;\n  const num = String($('Achar cliente').first().json.numero_conexao || '');\n  const extra = pediu ? (num ? { final_numero: num.slice(-4) } : { sem_numero: true }) : {};\n  if (pediu && numeros) return Object.assign({ ok: true, status: 'pendente', codigo_numeros: numeros }, qr ? { qr } : {}, extra);\n  return Object.assign(qr ? { ok: true, status: 'pendente', qr } : { ok: true, status: 'gerando' }, extra);\n})()) }}",
         "options": {}
       }
     },
@@ -433,7 +433,7 @@
         368
       ],
       "parameters": {
-        "jsCode": "const c = $('Achar cliente').first().json;\nreturn [{ json: {\n  ok: true,\n  status: 'conectado',\n  no_ar: c.no_ar === true,   // DEC-315: conectado ainda não é no ar (o go-live do ciclo, de 5 em 5 minutos)\n  cliente_id: c.cliente_id,\n  instancia: c.instancia\n}}];"
+        "jsCode": "const c = $('Achar cliente').first().json;\nreturn [{ json: {\n  ok: true,\n  status: 'conectado',\n  no_ar: c.no_ar === true,   // DEC-315: conectado ainda não é no ar (o go-live do ciclo, de 5 em 5 minutos)\n  cliente_id: c.cliente_id,\n  instancia: c.instancia,\n  // DEC-351: o teste aberto fechou ao conectar (o painel tira a faixa do teste)\n  teste_fechado: (() => { try { return $('Fechar o teste ao conectar').first().json.teste_fechado === true; } catch (e) { return false; } })()\n}}];"
       }
     },
     {
@@ -2431,6 +2431,31 @@
           "name": "Postgres RXSync"
         }
       }
+    },
+    {
+      "id": "b9ec92fe-017a-4947-b7ac-89cd80b94a6a",
+      "name": "Fechar o teste ao conectar",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        -2800,
+        368
+      ],
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      },
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- DEC-351 (sql/193): conectou ou reconectou o WhatsApp, o teste aberto fecha e a assistente volta a atender nele, sem\n-- clique (o inbox_id volta à caixa do WhatsApp). Sem teste aberto, ou antes do go-live, nada muda.\nSELECT rx_teste_fechar($1::text) AS teste_fechado;",
+        "options": {
+          "queryReplacement": "={{ [ String($('Achar cliente').first().json.cliente_id || '') ] }}"
+        }
+      }
     }
   ],
   "connections": {
@@ -2555,7 +2580,7 @@
       "main": [
         [
           {
-            "node": "Conectou",
+            "node": "Fechar o teste ao conectar",
             "type": "main",
             "index": 0
           }
@@ -3404,6 +3429,17 @@
         [
           {
             "node": "Ainda não, tenta depois",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fechar o teste ao conectar": {
+      "main": [
+        [
+          {
+            "node": "Conectou",
             "type": "main",
             "index": 0
           }
