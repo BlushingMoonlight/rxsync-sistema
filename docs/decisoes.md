@@ -10765,7 +10765,7 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
     reconecta, só o mesmo número; trocar o número segue só do dono; (2) as clínicas com o teste aberto voltam ao WhatsApp
     sozinhas no Merge do código, por um SQL que devolve a caixa do WhatsApp, sem apagar nada; (3) com a parada pela
     desconexão o teste responde, e com a pausa de propósito, a suspensão ou o fim do contrato ele diz que ela está
-    pausada; (4) a consulta do teste nunca tira a vaga de um paciente (o PR de código confere o que o teste faz hoje; se
+    pausada (muda, da DEC-351, só a parte em que a parada pela desconexão calava o chat do teste); (4) a consulta do teste nunca tira a vaga de um paciente (o PR de código confere o que o teste faz hoje; se
     grava, ela entra marcada como teste e é desfeita sozinha, ou o teste não grava); (5) sem rascunho agora.
 - **Por quê:** o teste que tira a assistente do ar cala os pacientes sem proteger nada (o painel salva cada campo na hora,
   então o que se testa já vale); e o reconectar escondido custa paciente sem resposta.

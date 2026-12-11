@@ -147,9 +147,13 @@ Nenhum nível novo: Hoje é o primeiro nível (regra 6).
 | **Voltar a atender no WhatsApp** (o botão) | — |
 | — | **WhatsApp da clínica** passa a ser também o nome do bloco de Hoje |
 | — | **Reconectando** e "Esperando o WhatsApp ler o código…" (o estado em palavra entre o "Reconectar" e o "Conectado") |
+| — | **Voltando** (o estado no alto entre o "Conectado" e a assistente de volta, até 5 minutos; foto H5) |
+| "Ainda não está no ar" no estado do alto de quem **nunca conectou** | **Falta conectar** no estado do alto, e **Falta conectar o WhatsApp** no bloco de Hoje. "A assistente ainda não está no ar" fica só para o WhatsApp conectado com o go-live parado (DEC-315) |
 | — | "Conectado. A assistente volta a responder sozinha em até 5 minutos." (a volta, sem botão) |
 | — | **Estou no celular da clínica** (o código de números, DEC-251, no bloco) |
 | — | **Abrir o teste** (o botão da folha "Testar a assistente") |
+
+A prancheta (H6) mostra "Ainda não está no ar" no estado do alto: no código, vale o nome desta tabela.
 
 Ficam como estão: "Conectado, a assistente está respondendo", "Desconectado, a assistente parou", "Reconectar",
 "Pedir um código novo", "Falta conectar o WhatsApp", "Conectar o WhatsApp", "Testar a assistente".
@@ -179,11 +183,23 @@ Nada disto está feito; é a lista para o PR de código, que entra depois do con
 3. **A troca de caixa acaba:** saem o `whatsapp` do 23 ("Voltar inbox ao WhatsApp", "Pode voltar ao WhatsApp?",
    "Responder (voltou)" e "Responder (não voltou)") e o `conta.atendendo_teste` do 24. Para o painel em cache, o `whatsapp`
    responde `ok` por um tempo ("O teste não tira mais a assistente do WhatsApp."), depois sai.
-4. **As clínicas que estão com o teste aberto hoje** (o `inbox_id` igual ao `inbox_id_teste`): um SQL novo devolve o
-   `inbox_id` para o `inbox_id_whatsapp`, uma vez, no Merge (resposta 2). Não apaga nada. A lista sai de uma consulta só
-   de leitura na descrição do PR, sem nomes.
+4. **As clínicas que estão com o teste aberto hoje** (resposta 2): um SQL novo devolve o `inbox_id` para o
+   `inbox_id_whatsapp`, no molde da `rx_teste_fechar` (`sql/193`, DEC-351). Não apaga nada. A lista sai de uma consulta só
+   de leitura na descrição do PR, sem nomes. Os pontos do revisor:
+   - **só age onde deve:** `inbox_id = inbox_id_teste` **e** o `inbox_id_whatsapp` não vazio; sem a caixa do WhatsApp
+     guardada (quem nunca conectou), a linha fica como está;
+   - **é idempotente:** rodar de novo não acha ninguém (o `inbox_id` já é o do WhatsApp) e não muda nada;
+   - **a ordem:** o 23 novo (o `testar` sem a troca de caixa) e o 10 novo (que acha a clínica também pela caixa do teste)
+     são publicados **antes** desse SQL. Se o SQL viesse antes, o `testar` antigo poderia trocar a caixa de novo, e o
+     10 antigo deixaria o chat do teste sem clínica. Por isso o SQL vai num segundo PR, depois que a Action publicou o
+     23 e o 10 (ou na mesma publicação, com a ordem conferida no PR);
+   - **o `ativo`:** o SQL **não mexe no `ativo`**. O `testar` antigo gravava `ativo = 'SIM'`, e não há como distinguir
+     esse SIM de um SIM legítimo. A descrição do PR traz uma consulta só de leitura das clínicas com o teste aberto e o
+     `ativo` SIM com uma marca de pausa de propósito (`pausa_pedido_em`, `pausa_central_em`) ou suspensas: se houver
+     alguma, o Jean decide uma a uma, pela Central, antes do Merge.
 5. **A vigia (23):** com a DEC-351 ela já olha toda clínica no ar; sem a troca de caixa, não sobra caso "com o teste
-   aberto". Nada mais muda nela.
+   aberto". O "Fechar o teste ao conectar" (`rx_teste_fechar`, DEC-351) deixa de ter o que fechar e sai junto com o
+   `whatsapp`, depois do SQL do item 4.
 6. **O 24 (`abrir`):** manda o estado do WhatsApp num campo só (`conectado`, `desconectado`, `precisa_ler`,
    `nunca_conectou`), com a hora da última checagem; o "reconectando" é só da tela (entre o "Reconectar" e o `status`).
    A permissão do `qr` para a equipe, só o mesmo número (resposta 1; `rx_painel_acao_nivel`); trocar o número segue só do dono.
@@ -212,7 +228,8 @@ O Jean aprovou a prancheta e as 5 questões como estavam sugeridas.
    já mostra assim.
 2. **As clínicas com o teste aberto voltam ao WhatsApp sozinhas, no Merge do código:** sim, pelo SQL do item 4 da
    seção 5 ("conectou, volta sozinho"), com a lista conferida na descrição do PR, sem nomes.
-3. **O teste com a assistente parada:** com a parada pela desconexão, o teste responde (dá para conferir enquanto
+3. **O teste com a assistente parada** (muda, da DEC-351, só a parte em que a parada pela desconexão calava o chat do
+   teste): com a parada pela desconexão, o teste responde (dá para conferir enquanto
    reconecta, e nada vai ao WhatsApp); com a pausa de propósito, a suspensão ou o fim do contrato, o teste diz que ela
    está pausada, como hoje.
 4. **A consulta marcada no teste não tira a vaga de um paciente:** o PR de código confere primeiro o que o teste faz hoje;
