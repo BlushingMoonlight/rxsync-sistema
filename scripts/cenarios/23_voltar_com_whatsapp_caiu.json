@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 23 (#225, item 22; DEC-351): a clínica já esteve no ar (tem a caixa do WhatsApp e o go-live), o dono tocou em \"Voltar a atender no WhatsApp\" e o WhatsApp não está conectado agora. Esperado: não voltou, com a marca desconectado (o painel liga a faixa) e o texto do dono: reconectar em Conta › WhatsApp da clínica › \"Reconectar ou trocar o número\" e depois tocar em \"Voltar a atender no WhatsApp\".",
+  "_sobre": "Workflow 23 (#225, item 22; DEC-351): a clínica já esteve no ar (tem a caixa do WhatsApp e o go-live), o dono tocou em \"Voltar a atender no WhatsApp\" e a Evolution diz que o WhatsApp está fechado (close). Esperado: não voltou, com a marca desconectado (o painel liga a faixa) e o texto do dono: reconectar em Conta › WhatsApp da clínica, no botão “Reconectar ou trocar o número”; ao conectar, ela volta sozinha.",
   "inicio": "Responder (não voltou)",
   "itens": [
     {}
@@ -30,10 +30,11 @@
   "_espera": [
     "\"desconectado\":true",
     "O WhatsApp da clínica está desconectado",
-    "Reconecte em Conta › WhatsApp da clínica, no botão “Reconectar ou trocar o número”, e depois toque em “Voltar a atender no WhatsApp”."
+    "Reconecte em Conta › WhatsApp da clínica, no botão “Reconectar ou trocar o número”: ao conectar, ela volta a atender sozinha."
   ],
   "_nao_espera": [
     "sem_whatsapp",
-    "peça a ele"
+    "peça a ele",
+    "depois toque"
   ]
 }

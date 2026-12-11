@@ -10713,12 +10713,15 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
   - **a vigia olha toda clínica no ar** (go-live feito, Ativo ou Em teste, com a instância), com o teste aberto ou não:
     a queda dela tem o mesmo aviso, a mesma faixa, o mesmo e-mail e a mesma parada pela desconexão (DEC-331); com o
     teste aberto, a parada pela desconexão também cala o chat do teste até a reconexão (o WhatsApp é o que importa);
-  - **o "Voltar a atender no WhatsApp" com o WhatsApp fora do ar** responde `desconectado: true` e diz o caminho:
-    o dono reconecta em Conta › WhatsApp da clínica › "Reconectar ou trocar o número" e depois toca em "Voltar a atender
-    no WhatsApp"; a equipe, que não vê o botão, pede ao dono da conta (o papel vem da `rx_painel_papel`, `sql/100`);
+  - **o "Voltar a atender no WhatsApp" com o WhatsApp fora do ar** (só com o estado real da Evolution, `close` ou
+    `connecting`, como a vigia; erro ou falta de resposta dá a mensagem de antes, sem a faixa) responde
+    `desconectado: true` e diz o caminho: o dono reconecta em Conta › WhatsApp da clínica › "Reconectar ou trocar o
+    número" (ao conectar, ela volta a atender sozinha); a equipe, que não vê o botão, pede ao dono da conta (o papel vem
+    da `rx_painel_papel`, `sql/100`);
   - **conectou ou reconectou o WhatsApp, o teste aberto fecha sozinho** e a assistente volta a atender nele, sem clique
     (`sql/193`, `rx_teste_fechar`; o nó "Fechar o teste ao conectar" do 23, no "Reconectar ou trocar o número" e no
-    "Conectar"; a resposta leva `teste_fechado`). O teste aberto antes de conectar já fechava no go-live;
+    "Conectar"; a resposta leva `teste_fechado`). Tocar em "Reconectar ou trocar o número" com o WhatsApp já no ar
+    também fecha o teste (o "Já conectado?" passa pelo mesmo nó). O teste aberto antes de conectar já fechava no go-live;
   - **o painel** (`rxsync`) liga a faixa "Desconectado" ao receber a resposta do "Voltar" com o WhatsApp desconectado e
     tira a faixa do teste quando a conexão fecha o teste.
 - **Fica para o redesenho (decisão do Jean, 11/12/2026, 18h51):** o prazo do teste e a mudança na faixa saíram deste
