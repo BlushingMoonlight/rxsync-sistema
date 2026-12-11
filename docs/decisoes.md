@@ -10549,7 +10549,7 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
 - **Decisão (do Jean, 11/12/2026, 15h16):** a Maria, no suporte, passa a ter as respostas dos guias **já publicados** de
   `guias/_fonte/` do `rxsync` (nunca os rascunhos com noindex): o que o guia ensina, os caminhos do painel conferidos na
   `scripts/caminhos_validos.json` e o link do guia. Entraram os 16 guias, como R-026 a R-041, com `site: não` (resposta de
-  suporte não vai ao FAQ público) e duas perguntas cada em `maria/perguntas.json`. Só o que o guia diz, nada inventado.
+  suporte não vai ao FAQ público) e duas ou três perguntas cada (33 no total) em `maria/perguntas.json`. Só o que o guia diz, nada inventado.
 - **Por quê:** o texto já foi escrito, revisado e conferido; a Maria não inventa resposta (DEC-344).
 - **Descartado:** mandar essas respostas ao FAQ público.
 - **Situação:** vigente.
