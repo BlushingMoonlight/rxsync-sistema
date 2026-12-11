@@ -34,6 +34,8 @@ Demonstração por link: saiu em 13/11/2026 (DEC-214), com o teste de balanceame
 mais.
 A retomada do cadastro por e-mail (o CP-6, DEC-303) tem o teste de balanceamento dela em
 [retomada-balanceamento.md](retomada-balanceamento.md).
+O andamento do contato da Maria com o lead (a C17, DEC-341) tem o teste de balanceamento dele em
+[lead-maria-balanceamento.md](lead-maria-balanceamento.md).
 
 ## Onde o código foge do que foi publicado
 

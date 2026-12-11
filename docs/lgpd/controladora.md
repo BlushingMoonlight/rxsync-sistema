@@ -293,8 +293,11 @@ saiu e a Política v23 deixou de descrever a demonstração por link. O número 
 - **Finalidade:** a equipe acompanhar, na Central (Leads), em que ponto está o contato da Maria com cada lead.
 - **Base legal (Política diz):** art. 7º, IX (legítimo interesse), Política v37, seções 3 e 5.
 - **Onde fica:** a tabela `maria_lead_eventos` (o workflow 48, `sql/182`); a marca da Maria na `leads_marcas`.
-- **Prazo:** Política v37 (seção 8): 90 dias do recebimento. Código: o 03 apaga todo dia (`rx_limpeza_prazos`,
-  `sql/182`), e a própria entrada também; a marca da Maria segue as marcas do Jean (12 meses, ou quando o lead some).
+- **Prazo:** Política v37 (seção 8): o evento, 90 dias do recebimento; a situação do pedido que resulta dele (a marca
+  da Maria), até 12 meses ou até o pedido ser apagado (decisão do Jean de 11/12/2026: a Política diz a verdade, sem
+  mudar o sistema). Código: o 03 apaga todo dia (`rx_limpeza_prazos`, `sql/182`), e a própria entrada também; a marca
+  da Maria segue as marcas do Jean (`rx_leads_marcas_limpar`, `sql/124`: 12 meses, ou quando o lead some).
+- **Teste de balanceamento:** [lead-maria-balanceamento.md](lead-maria-balanceamento.md).
 - **Compartilhamento:** nenhum; os dados vêm do servidor da Maria, operado pelo Jean em nome da RXSync.
 - **Fora do Brasil:** não.
 - **Medidas:** nasce desligado (a chave `maria_lead_atualizado` vazia, só por SQL num PR); a chave da Maria só em
