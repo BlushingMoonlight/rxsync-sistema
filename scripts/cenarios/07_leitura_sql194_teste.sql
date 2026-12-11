@@ -1,7 +1,8 @@
 -- Teste do sql/194 (DEC-353): a leitura do orquestrador. Num banco LOCAL com instalacao/, sql/historico/ e sql/ aplicados
 -- (o banco-modelo dos cenários serve), rodado da raiz do repositório. Tudo roda numa transação desfeita no fim (o
 -- usuário rx_leitura também); a clínica, as pessoas, os telefones e os segredos são inventados.
--- Confere, como rx_leitura: lê o cadastro e a conversa, mas não a config_segredos nem coluna de token, senha ou hash;
+-- Confere, como rx_leitura: lê o cadastro e a conversa, mas não a config_segredos, a visão nem coluna de token, senha,
+-- hash, totp ou o código público do aviso do Asaas; não cria no public;
 -- não grava nada (nem por função); as leituras prontas respondem; a consulta livre recusa escrita, catálogo, segredo,
 -- função fora da lista e dois comandos, corta em 1.000 linhas e para no tempo.
 -- Uso: psql -v ON_ERROR_STOP=1 -d <banco de teste> -f scripts/cenarios/07_leitura_sql194_teste.sql
@@ -17,7 +18,12 @@ GRANT EXECUTE ON FUNCTION pg_temp.ok(boolean, text), pg_temp.recusa(text) TO PUB
 
 CREATE ROLE rx_leitura NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE;
 DO $$ BEGIN EXECUTE format('GRANT USAGE ON SCHEMA %s TO rx_leitura', pg_my_temp_schema()::regnamespace); END $$;
+CREATE VIEW public.v194_teste AS SELECT cliente_id, token_conexao FROM cadastro;
 SELECT pg_temp.ok(rx_leitura_liberar() LIKE 'rx_leitura lê %', 'a liberação roda com o usuário criado');
+SELECT pg_temp.ok(NOT has_table_privilege('rx_leitura', 'public.v194_teste', 'SELECT'), 'a visão fica fora da liberação');
+SELECT pg_temp.ok(NOT has_column_privilege('rx_leitura', 'central_acesso', 'totp_pendente', 'SELECT'), 'o totp pendente fica fora');
+SELECT pg_temp.ok(NOT has_column_privilege('rx_leitura', 'integracoes_pagamento', 'webhook_publico', 'SELECT'), 'o código público do aviso do Asaas fica fora');
+SELECT pg_temp.ok(NOT has_schema_privilege('rx_leitura', 'public', 'CREATE'), 'não cria no esquema public');
 INSERT INTO config_segredos (nome, valor) VALUES ('teste_194', 'segredo-inventado') ON CONFLICT (nome) DO UPDATE SET valor = EXCLUDED.valor;
 INSERT INTO cadastro (cliente_id, status, plano, modalidade, nome_exibicao, email, telefone, token_conexao, trial_fim, atualizado_em)
   VALUES ('CLI-990', 'Em teste', 'Essencial', 'teste', 'Clínica Inventada', 'contato@exemplo.invalid', '48900000990', 'tok-inventado',
@@ -36,6 +42,7 @@ SELECT pg_temp.ok(pg_temp.recusa('SELECT * FROM cadastro'), 'o SELECT * do cadas
 SELECT pg_temp.ok(pg_temp.recusa('UPDATE cadastro SET status = ''x'' WHERE cliente_id = ''CLI-990'''), 'não grava no cadastro');
 SELECT pg_temp.ok(pg_temp.recusa('DELETE FROM central_whatsapp'), 'não apaga');
 SELECT pg_temp.ok(pg_temp.recusa('CREATE TABLE public.x194 (a int)'), 'não cria tabela');
+SELECT pg_temp.ok(pg_temp.recusa('INSERT INTO central_whatsapp (cliente_id, estado) VALUES (''CLI-991'', ''conectado'')'), 'o INSERT direto é recusado');
 SELECT pg_temp.ok(rx_teste_fechar('CLI-990') IS NOT TRUE, 'não grava por função (a função esbarra na permissão)');
 -- 3) As leituras prontas
 SELECT pg_temp.ok((rx_leitura_clinica('990')->'cadastro'->>'nome_exibicao') = 'Clínica Inventada', 'a clínica pelo número');

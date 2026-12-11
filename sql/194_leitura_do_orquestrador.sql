@@ -8,7 +8,7 @@ SET LOCAL statement_timeout = '60s';
 --       de senha, token, chave cifrada, hash ou segredo, mais a lembrança da sessão e o endereço do push, que valem
 --       como chave). Decisão do Jean de 11/12/2026: fora isso, nada é mascarado;
 --     rx_leitura_liberar(): dá ao rx_leitura o SELECT em cada tabela do esquema public, só nas colunas que a regra
---       deixa (o GRANT por coluna); nenhuma escrita. Rodar de novo quando uma tabela nova entrar (as Pendências do PR);
+--       deixa (o GRANT por coluna); nenhuma escrita. A visão fica fora (leria a tabela com os direitos do dono). Rodar de novo quando uma tabela nova entrar (as Pendências do PR);
 --     as leituras prontas (STABLE, com os direitos de quem chama, nunca SECURITY DEFINER): rx_leitura_clinica(código),
 --       rx_leitura_whatsapp(), rx_leitura_testes(), rx_leitura_falhas(), rx_leitura_leads(dias),
 --       rx_leitura_cadastros_parados() e rx_leitura_dicionario(tabela);
@@ -18,7 +18,8 @@ SET LOCAL statement_timeout = '60s';
 --   A trava de verdade é a permissão do banco (o rx_leitura não tem escrita nem as colunas secretas); a conferência é a
 --   segunda linha. O tempo (5 segundos), a espera por trava (1 segundo), a transação só de leitura e o limite de 2
 --   conexões ficam no próprio usuário (ALTER ROLE, no passo do Jean), porque o rxsync_n8n não muda usuário.
---   Fecha também a tabela temporária para quem não é o dono do banco (REVOKE TEMPORARY do PUBLIC).
+--   Fecha também a tabela temporária para quem não é o dono do banco (REVOKE TEMPORARY do PUBLIC) e, explícito, o criar
+--   no esquema public (REVOKE CREATE; o Postgres 15 em diante já nasce assim).
 -- Quem usa: o workflow 07 ("07 - Sistema - Leitura do orquestrador", MCP Server Trigger), pela credencial
 --   "Postgres RXSync (leitura)". Nenhum outro workflow.
 -- Pode rodar de novo: sim (CREATE OR REPLACE; o GRANT só roda quando o rx_leitura existe). Apaga dado: não.
@@ -28,11 +29,13 @@ SET client_min_messages = warning;
 -- 1. O que fica fora (a regra única) ---------------------------------------------------------------------------------
 CREATE OR REPLACE FUNCTION rx_leitura_coluna_secreta(p_tabela text, p_coluna text) RETURNS boolean LANGUAGE sql IMMUTABLE AS $$
   SELECT p_tabela = 'config_segredos'
-      OR p_coluna ~* '(^|_)(token|senha|segredo|secret|password|hash|cripto|sha)(_|$)'
+      OR p_coluna ~* '(^|_)(token|senha|segredo|secret|password|hash|cripto|sha|totp)(_|$)'
+      OR p_coluna = 'webhook_publico'
+      OR (p_tabela = 'demonstracoes' AND p_coluna = 'codigo')
       OR (p_tabela IN ('central_sessoes', 'painel_sessoes') AND p_coluna = 'lembranca_id')
       OR (p_tabela IN ('central_push', 'painel_push') AND p_coluna = 'endpoint');
 $$;
-COMMENT ON FUNCTION rx_leitura_coluna_secreta(text, text) IS 'A leitura do orquestrador (sql/194, DEC-353): se a coluna fica fora do rx_leitura. A config_segredos inteira; toda coluna de token, senha, segredo, hash, chave cifrada ou sha; a lembrança da sessão; o endereço do push. Fora isso, nada é mascarado (decisão do Jean de 11/12/2026).';
+COMMENT ON FUNCTION rx_leitura_coluna_secreta(text, text) IS 'A leitura do orquestrador (sql/194, DEC-353): se a coluna fica fora do rx_leitura. A config_segredos inteira; toda coluna de token, senha, segredo, hash, chave cifrada, sha ou totp; o código público do aviso do Asaas da clínica (webhook_publico, que abre o webhook); o código da demonstração; a lembrança da sessão; o endereço do push. Fora isso, nada é mascarado (decisão do Jean de 11/12/2026).';
 
 -- 2. A permissão (só SELECT, só as colunas que a regra deixa) ---------------------------------------------------------
 CREATE OR REPLACE FUNCTION rx_leitura_liberar() RETURNS text LANGUAGE plpgsql AS $$
@@ -44,7 +47,7 @@ BEGIN
   EXECUTE 'REVOKE ALL ON ALL TABLES IN SCHEMA public FROM rx_leitura';
   EXECUTE 'REVOKE ALL ON ALL SEQUENCES IN SCHEMA public FROM rx_leitura';
   FOR t IN SELECT c.relname FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
-            WHERE n.nspname = 'public' AND c.relkind IN ('r', 'p', 'v', 'm') AND c.relname <> 'config_segredos' ORDER BY 1 LOOP
+            WHERE n.nspname = 'public' AND c.relkind IN ('r', 'p') AND c.relname <> 'config_segredos' ORDER BY 1 LOOP
     SELECT string_agg(quote_ident(a.attname), ', ' ORDER BY a.attnum) INTO v_cols
       FROM pg_attribute a JOIN pg_class c ON c.oid = a.attrelid JOIN pg_namespace n ON n.oid = c.relnamespace
      WHERE n.nspname = 'public' AND c.relname = t.relname AND a.attnum > 0 AND NOT a.attisdropped
@@ -56,7 +59,7 @@ BEGIN
   END LOOP;
   RETURN format('rx_leitura lê %s tabelas, sem as colunas secretas e sem a config_segredos', v_n);
 END $$;
-COMMENT ON FUNCTION rx_leitura_liberar() IS 'A leitura do orquestrador (sql/194, DEC-353): refaz o SELECT do rx_leitura em cada tabela do public, coluna por coluna, sem as da rx_leitura_coluna_secreta. Nenhuma escrita. Rodar de novo quando entrar tabela nova.';
+COMMENT ON FUNCTION rx_leitura_liberar() IS 'A leitura do orquestrador (sql/194, DEC-353): refaz o SELECT do rx_leitura em cada tabela do public (só tabelas: a visão fica fora, porque leria com os direitos do dono), coluna por coluna, sem as da rx_leitura_coluna_secreta. Nenhuma escrita. Rodar de novo quando entrar tabela nova.';
 
 -- 3. As leituras prontas ----------------------------------------------------------------------------------------------
 -- O código da clínica do jeito que vier ("cli-914", "914" ou "CLI-914").
@@ -167,7 +170,7 @@ CREATE OR REPLACE FUNCTION rx_leitura_dicionario(p_tabela text DEFAULT '') RETUR
   SELECT CASE WHEN btrim(COALESCE(p_tabela, '')) = '' THEN
     (SELECT jsonb_agg(jsonb_build_object('tabela', c.relname, 'o_que_e', obj_description(c.oid, 'pg_class')) ORDER BY c.relname)
        FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
-      WHERE n.nspname = 'public' AND c.relkind IN ('r', 'p', 'v', 'm') AND c.relname <> 'config_segredos')
+      WHERE n.nspname = 'public' AND c.relkind IN ('r', 'p') AND c.relname <> 'config_segredos')
   ELSE
     (SELECT jsonb_agg(jsonb_build_object('coluna', a.attname, 'tipo', format_type(a.atttypid, a.atttypmod), 'o_que_e', col_description(c.oid, a.attnum)) ORDER BY a.attnum)
        FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace JOIN pg_attribute a ON a.attrelid = c.oid
@@ -238,6 +241,7 @@ COMMENT ON FUNCTION rx_leitura_consultar(text) IS 'A leitura do orquestrador (sq
 
 -- 5. Ninguém de fora: as funções da leitura só para o rx_leitura (e o dono); sem tabela temporária para quem não é dono
 REVOKE ALL ON FUNCTION rx_leitura_liberar() FROM PUBLIC;
+REVOKE CREATE ON SCHEMA public FROM PUBLIC;
 DO $$ BEGIN EXECUTE format('REVOKE TEMPORARY ON DATABASE %I FROM PUBLIC', current_database()); END $$;
 DO $$ BEGIN
   IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'rx_leitura') THEN PERFORM rx_leitura_liberar(); END IF;

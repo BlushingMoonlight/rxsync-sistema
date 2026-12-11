@@ -1030,6 +1030,31 @@ for (const x of fs.existsSync('sql') ? fs.readdirSync('sql').filter(x => /^\d{3}
   for (const m of fs.readFileSync(path.join('sql', x), 'utf8').match(/'@[A-Z0-9_]+@'/g) || [])
     erro(`sql/${x}: troque o marcador ${m} pelo valor de verdade antes do Merge (o orquestrador, DEC-322)`);
 }
+// A leitura do orquestrador (sql/194, DEC-353), do sql/194 em diante:
+//   - coluna nova com cara de segredo (código, chave, pin, otp, webhook, assinatura, credencial, api) que a regra da
+//     rx_leitura_coluna_secreta não pega (token, senha, segredo, secret, password, hash, cripto, sha, totp, webhook_publico)
+//     é acusada: ponha no nome uma dessas palavras, ou mude a regra no mesmo SQL, ou escreva no SQL a linha
+//     "-- rx_leitura: <coluna> não é segredo";
+//   - toda função SECURITY DEFINER nova leva "REVOKE EXECUTE ON FUNCTION <nome>... FROM PUBLIC" no mesmo SQL (o rx_leitura,
+//     como todo usuário, pode chamar o que o PUBLIC pode).
+for (const x of fs.existsSync('sql') ? fs.readdirSync('sql').filter(x => /^\d{3}_.*\.sql$/.test(x) && Number(x.slice(0, 3)) >= 194) : []) {
+  const bruto = fs.readFileSync(path.join('sql', x), 'utf8'), t = bruto.replace(/--[^\n]*/g, '');
+  const colunas = new Set();
+  for (const m of t.matchAll(/ADD COLUMN (?:IF NOT EXISTS )?"?([a-z_][a-z0-9_]*)"?/gi)) colunas.add(m[1].toLowerCase());
+  for (const bloco of t.matchAll(/CREATE TABLE[^(]*\(([\s\S]*?)\n\s*\);/gi))
+    for (const m of bloco[1].matchAll(/^\s*"?([a-z_][a-z0-9_]*)"?\s+(?:text|varchar|char|bigint|int|integer|smallint|uuid|jsonb|json|boolean|bool|timestamptz|timestamp|bytea|date|numeric|bigserial|serial)\b/gim))
+      colunas.add(m[1].toLowerCase());
+  const pega = c => /(^|_)(token|senha|segredo|secret|password|hash|cripto|sha|totp)(_|$)/.test(c) || c === 'webhook_publico';
+  const cara = c => /(codigo|chave|key|pin|otp|webhook|assinatura|credencial|api)/.test(c);
+  const mudouRegra = /FUNCTION rx_leitura_coluna_secreta/.test(t) && x !== '194_leitura_do_orquestrador.sql';
+  for (const c of colunas) if (cara(c) && !pega(c) && !mudouRegra && !new RegExp(`-- rx_leitura: ${c} não é segredo`).test(bruto))
+    erro(`sql/${x}: a coluna "${c}" parece segredo e a leitura do orquestrador a mostraria; ponha token, senha, segredo, hash, cripto, sha ou totp no nome, mude a rx_leitura_coluna_secreta no mesmo SQL ou escreva "-- rx_leitura: ${c} não é segredo" (DEC-353)`);
+  for (const m of t.matchAll(/FUNCTION\s+([a-z_][a-z0-9_]*)\s*\([^$]*?SECURITY DEFINER/gi)) {
+    const nome = m[1];
+    if (!new RegExp(`REVOKE (?:ALL|EXECUTE) ON FUNCTION ${nome}\\b[^;]*FROM PUBLIC`, 'i').test(t))
+      erro(`sql/${x}: a função ${nome} é SECURITY DEFINER e precisa de "REVOKE EXECUTE ON FUNCTION ${nome}(...) FROM PUBLIC" no mesmo SQL (DEC-353)`);
+  }
+}
 // O aviso à Maria de quem parou no meio do cadastro (sql/191, DEC-348) só liga: o SQL só tem UPDATE na central_config das
 // chaves maria_eventos e retomada_maria_conectar, sem tocar na config_segredos, nem criar, apagar ou inserir nada; e o item
 // 7.37 do mapa não volta a dizer que nada sai antes da chave do Jean (J-87).

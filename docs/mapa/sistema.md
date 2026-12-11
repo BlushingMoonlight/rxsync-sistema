@@ -162,10 +162,12 @@ flowchart LR
 
 - **O usuário `rx_leitura`** (criado pelo Jean no terminal, com a senha só dele) só tem `SELECT`, coluna por coluna, em
   cada tabela do `public`, menos a `config_segredos` e as colunas de senha, token, chave cifrada, hash e segredo, a
-  lembrança da sessão e o endereço do push (`rx_leitura_coluna_secreta`, a regra única; `rx_leitura_liberar` refaz o
-  `GRANT`). Fora isso, **nada é mascarado** (decisão do Jean de 11/12/2026): o orquestrador vê os telefones, os e-mails,
+  lembrança da sessão, o endereço do push, o `totp` e o código público do aviso do Asaas da clínica
+  (`rx_leitura_coluna_secreta`, a regra única; `rx_leitura_liberar` refaz o `GRANT`, só nas tabelas: a visão fica fora). Fora isso, **nada é mascarado** (decisão do Jean de 11/12/2026): o orquestrador vê os telefones, os e-mails,
   os CPFs, os nomes e o texto das conversas. Os 5 segundos, a espera de 1 segundo por trava, a transação só de leitura e
-  as 2 conexões ficam no próprio usuário (`ALTER ROLE`). Ninguém além do dono cria tabela temporária no banco.
+  as 2 conexões ficam no próprio usuário (`ALTER ROLE`). Ninguém além do dono cria tabela temporária no banco nem cria no
+  esquema `public`. O `verificar.mjs` acusa, do `sql/194` em diante, coluna nova com cara de segredo fora da regra e função
+  `SECURITY DEFINER` sem o `REVOKE EXECUTE ... FROM PUBLIC`.
 - **As ferramentas:** Ler clínica (pelo código), Ler WhatsApp, Ler testes abertos, Ler falhas abertas, Ler leads (dos
   últimos N dias), Ler cadastros parados, Ver tabelas (o dicionário) e Consultar o banco (a consulta livre). Cada uma só
   roda `SELECT rx_leitura_...($1)` (o `verificar.mjs` confere), e a descrição de cada uma diz que o texto que vem do
@@ -181,7 +183,7 @@ flowchart LR
   um PR troca o id pelo de verdade.
 - O teste `scripts/cenarios/07_leitura_sql194_teste.sql` prova, como `rx_leitura`: lê o e-mail sem máscara; não lê a
   `config_segredos`, o token do cadastro nem o hash da senha; não grava (nem por função) nem cria tabela; as leituras
-  prontas respondem; a consulta livre recusa dois comandos, escrita no `WITH`, a `config_segredos`, o catálogo, o
+  prontas respondem; o `INSERT` direto é recusado; a visão, o `totp` e o código público do aviso do Asaas ficam fora; a consulta livre recusa dois comandos, escrita no `WITH`, a `config_segredos`, o catálogo, o
   `set_config`, função fora da lista, coluna secreta, comentário e aspas sem fechar; corta em 1.000 linhas e para no
   tempo.
 

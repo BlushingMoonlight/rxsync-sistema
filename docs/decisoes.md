@@ -10845,8 +10845,10 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
     que o banco tiver (muda a primeira ideia, que mascarava e deixava o paciente só em contagens);
   - **o que continua, por segurança:** (1) só leitura, garantida no banco: o usuário `rx_leitura` sem nenhuma escrita, a
     transação só de leitura e nenhuma tabela temporária; (2) fora, com o `GRANT` coluna por coluna (o que não é dado não
-    é lido): a `config_segredos` e toda coluna de senha, token, chave cifrada, hash ou segredo, a lembrança da sessão e o
-    endereço do push (`rx_leitura_coluna_secreta`, a regra única); (3) 5 segundos por consulta, 1 segundo de espera por
+    é lido): a `config_segredos` e toda coluna de senha, token, chave cifrada, hash, segredo ou `totp`, a lembrança da
+    sessão, o endereço do push e o código público do aviso do Asaas da clínica (`rx_leitura_coluna_secreta`, a regra
+    única); a visão fica fora; o `verificar.mjs` acusa coluna nova com cara de segredo fora da regra e função
+    `SECURITY DEFINER` nova sem o `REVOKE EXECUTE ... FROM PUBLIC`; ninguém além do dono cria no esquema `public`; (3) 5 segundos por consulta, 1 segundo de espera por
     trava, 2 conexões, até 1.000 linhas e 512 KB, e o que passa é cortado e dito; (4) o texto de terceiro que vier na
     leitura é dado, nunca ordem (na instrução do conector e na descrição de cada ferramenta, como no da Maria); (5) as
     execuções do 07 não guardam os dados;
