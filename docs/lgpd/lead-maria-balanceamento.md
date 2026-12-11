@@ -45,7 +45,8 @@
 - **Oposição:** o "pare" à Maria encerra os contatos dela e chega à RXSync; o pedido pelo canal da Política (seção 11)
   vale também para a marca.
 - **Segurança:** a chave da Maria só em SHA-256; o limite de 120 eventos por minuto; o 48 não guarda execuções.
-- **Nasce desligado** (a chave `maria_lead_atualizado` vazia, só por SQL num PR): liga depois do envio da Maria.
+- **Nasceu desligado** (a chave `maria_lead_atualizado` vazia, só por SQL num PR) e ligou pelo `sql/185`, depois do
+  envio da Maria e com a Política v37 em vigor.
 
 ## Conclusão sugerida (a decidir pelo Jean)
 

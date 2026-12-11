@@ -9,7 +9,7 @@ para a sessão que vai escrever o código.
 
 **Estado:** o fluxo, o encaixe e a prancheta saíram e o Jean aprovou todas as sugestões em 05/12/2026 (DEC-264, seção
 6), e o código saiu com a DEC-267 (`sql/124`, o 04 e a seção Leads da Central), com o teto de 30 e-mails de lead por
-dia ao Jean. O `lead.atualizado` da Maria (Q-LD-2): o lado da RXSync saiu com a DEC-341 (o workflow 48 e o `sql/182`, desligado), e o envio espera o PR no `marialuisa-sistema`. O e-mail ao Jean a
+dia ao Jean. O `lead.atualizado` da Maria (Q-LD-2): o lado da RXSync saiu com a DEC-341 (o workflow 48 e o `sql/182`) e ligou com o `sql/185`; o envio da Maria saiu no marialuisa-sistema#223 e liga pelo "liga rxsync.lead" do Jean. O e-mail ao Jean a
 cada lead novo (o 20, o 40 e o 41) e o lead novo sempre à Maria com a chave dela (`sql/123`) já saíram com a DEC-261;
 esta visão não muda nenhum dos dois.
 
