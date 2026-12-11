@@ -218,6 +218,8 @@
       "name": "ver_agenda",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
       "position": [
         1632,
         960
@@ -309,15 +311,15 @@
         "options": {
           "waitForSubWorkflow": true
         }
-      },
-      "alwaysOutputData": true,
-      "onError": "continueRegularOutput"
+      }
     },
     {
       "id": "9db05ab6-fecd-4dbc-a267-247e9d51e084",
       "name": "ver_grade",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
       "position": [
         1744,
         960
@@ -409,15 +411,15 @@
         "options": {
           "waitForSubWorkflow": true
         }
-      },
-      "alwaysOutputData": true,
-      "onError": "continueRegularOutput"
+      }
     },
     {
       "id": "1561d001-a2e0-46f1-b237-56b4b41c5140",
       "name": "ver_resultados",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
       "position": [
         1872,
         960
@@ -509,15 +511,15 @@
         "options": {
           "waitForSubWorkflow": true
         }
-      },
-      "alwaysOutputData": true,
-      "onError": "continueRegularOutput"
+      }
     },
     {
       "id": "84321b50-73a3-4cd7-8a7d-f753891738ef",
       "name": "ver_documentos",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
       "position": [
         1984,
         960
@@ -609,15 +611,15 @@
         "options": {
           "waitForSubWorkflow": true
         }
-      },
-      "alwaysOutputData": true,
-      "onError": "continueRegularOutput"
+      }
     },
     {
       "id": "d7a39955-d41a-45a8-80b0-cf89dfb71103",
       "name": "ver_lista_espera",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
       "position": [
         2112,
         960
@@ -709,15 +711,15 @@
         "options": {
           "waitForSubWorkflow": true
         }
-      },
-      "alwaysOutputData": true,
-      "onError": "continueRegularOutput"
+      }
     },
     {
       "id": "c972fe56-4e91-43ad-b262-f3166beedb04",
       "name": "ver_avaliacoes",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
       "position": [
         2224,
         960
@@ -809,15 +811,15 @@
         "options": {
           "waitForSubWorkflow": true
         }
-      },
-      "alwaysOutputData": true,
-      "onError": "continueRegularOutput"
+      }
     },
     {
       "id": "020e52ff-f052-4e91-8611-043931e852ea",
       "name": "ver_assinatura",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
       "position": [
         2352,
         960
@@ -909,15 +911,15 @@
         "options": {
           "waitForSubWorkflow": true
         }
-      },
-      "alwaysOutputData": true,
-      "onError": "continueRegularOutput"
+      }
     },
     {
       "id": "692bd490-d204-47e9-821b-26e64acc3e6d",
       "name": "criar_consulta",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
       "position": [
         1632,
         1152
@@ -1009,15 +1011,15 @@
         "options": {
           "waitForSubWorkflow": true
         }
-      },
-      "alwaysOutputData": true,
-      "onError": "continueRegularOutput"
+      }
     },
     {
       "id": "c2bc8e61-3ff0-4966-ab28-7a0fe27f8c0b",
       "name": "editar_consulta",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
       "position": [
         1744,
         1152
@@ -1109,15 +1111,15 @@
         "options": {
           "waitForSubWorkflow": true
         }
-      },
-      "alwaysOutputData": true,
-      "onError": "continueRegularOutput"
+      }
     },
     {
       "id": "4d3c5e7e-4b0a-41d0-b672-dbc6eaac16f1",
       "name": "cancelar_consulta",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
       "position": [
         1872,
         1152
@@ -1209,15 +1211,15 @@
         "options": {
           "waitForSubWorkflow": true
         }
-      },
-      "alwaysOutputData": true,
-      "onError": "continueRegularOutput"
+      }
     },
     {
       "id": "5766fd3c-f267-469a-b541-a13280eaabfb",
       "name": "bloquear_horario",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
       "position": [
         1984,
         1152
@@ -1309,15 +1311,15 @@
         "options": {
           "waitForSubWorkflow": true
         }
-      },
-      "alwaysOutputData": true,
-      "onError": "continueRegularOutput"
+      }
     },
     {
       "id": "3d7732e9-6b54-413f-beee-c7452462da24",
       "name": "salvar_grade",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
       "position": [
         2112,
         1152
@@ -1409,15 +1411,15 @@
         "options": {
           "waitForSubWorkflow": true
         }
-      },
-      "alwaysOutputData": true,
-      "onError": "continueRegularOutput"
+      }
     },
     {
       "id": "a3fa5713-c483-46c7-92d5-2c19ca23748f",
       "name": "avisar_pacientes",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
       "position": [
         2352,
         1152
@@ -1509,9 +1511,7 @@
         "options": {
           "waitForSubWorkflow": true
         }
-      },
-      "alwaysOutputData": true,
-      "onError": "continueRegularOutput"
+      }
     },
     {
       "id": "57c272e5-ed6e-494c-b167-316a6de5b0d6",
@@ -2255,6 +2255,8 @@
       "name": "ver_paciente",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
       "position": [
         2464,
         960
@@ -2346,9 +2348,7 @@
         "options": {
           "waitForSubWorkflow": true
         }
-      },
-      "alwaysOutputData": true,
-      "onError": "continueRegularOutput"
+      }
     },
     {
       "id": "be9b08da-8094-408f-8bb6-d91b9c438df9",
@@ -2548,6 +2548,8 @@
       "name": "ver_ajuste",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
       "position": [
         2224,
         1152
@@ -2650,15 +2652,15 @@
         "options": {
           "waitForSubWorkflow": true
         }
-      },
-      "alwaysOutputData": true,
-      "onError": "continueRegularOutput"
+      }
     },
     {
       "id": "c0c00052-5c9d-3901-eb3a-584b04808406",
       "name": "propor_ajuste",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
       "position": [
         2224,
         1332
@@ -2761,15 +2763,15 @@
         "options": {
           "waitForSubWorkflow": true
         }
-      },
-      "alwaysOutputData": true,
-      "onError": "continueRegularOutput"
+      }
     },
     {
       "id": "c0c0008e-cab1-d745-375a-f67df39cfbc5",
       "name": "confirmar_ajuste",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
       "position": [
         2224,
         1512
@@ -2872,9 +2874,7 @@
         "options": {
           "waitForSubWorkflow": true
         }
-      },
-      "alwaysOutputData": true,
-      "onError": "continueRegularOutput"
+      }
     },
     {
       "id": "c0c000d4-1edd-e835-18b2-d7eb79121070",
@@ -3230,6 +3230,7 @@
       "name": "Perguntar à IA (dono)",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
+      "onError": "continueErrorOutput",
       "position": [
         1552,
         272
@@ -3239,7 +3240,8 @@
         "workflowId": {
           "__rl": true,
           "mode": "id",
-          "value": "nome:08 - Sistema - Perguntar à IA"
+          "value": "PPmuF9uBcVa35mOT",
+          "cachedResultName": "08 - Sistema - Perguntar à IA"
         },
         "workflowInputs": {
           "mappingMode": "defineBelow",
@@ -3299,8 +3301,7 @@
         "options": {
           "waitForSubWorkflow": true
         }
-      },
-      "onError": "continueErrorOutput"
+      }
     },
     {
       "id": "a60aa9e3-54c1-4f7f-9d5c-d9615ebd7a95",
@@ -4193,17 +4194,17 @@
         1100,
         -320
       ],
-      "credentials": {
-        "postgres": {
-          "id": "y4Xsufqpm5xfLr96",
-          "name": "Postgres RXSync"
-        }
-      },
       "parameters": {
         "operation": "executeQuery",
         "query": "-- DEC-326 (sql/173): as mudanças do assistente nesta clínica que ainda podem ser desfeitas (24 horas, gravadas, não desfeitas,\n-- sem item novo e sem mudança depois), para o painel mostrar o \"O que mudou\" com o \"Desfazer\" ao abrir a conversa\n-- (depois de recarregar a página, ou para outra pessoa da equipe). Só leitura.\nSELECT rx_assistente_ajuste_desfaziveis($1::text) AS lista;",
         "options": {
           "queryReplacement": "={{ [ String($('Achar cliente').first().json.cliente_id || '') ] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
         }
       }
     },

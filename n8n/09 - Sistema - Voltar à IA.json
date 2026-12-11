@@ -1,5 +1,5 @@
 {
-  "id": "RXVoltarAIA00009",
+  "id": "GgknTzDb3E5QAh7Q",
   "name": "09 - Sistema - Voltar à IA",
   "active": true,
   "nodes": [
@@ -101,6 +101,7 @@
       "name": "Tentar o Claude",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
+      "onError": "continueRegularOutput",
       "position": [
         660,
         0
@@ -137,8 +138,7 @@
           "id": "Jktt96mOpy3LAwvV",
           "name": "API do Claude (RXSync)"
         }
-      },
-      "onError": "continueRegularOutput"
+      }
     },
     {
       "id": "d5a2d200-c491-40ea-a1df-492f5ddb48e6",

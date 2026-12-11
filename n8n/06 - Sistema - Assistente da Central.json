@@ -107,6 +107,7 @@
       "name": "Perguntar à IA (1)",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
+      "alwaysOutputData": true,
       "onError": "continueRegularOutput",
       "position": [
         660,
@@ -117,7 +118,8 @@
         "workflowId": {
           "__rl": true,
           "mode": "id",
-          "value": "nome:08 - Sistema - Perguntar à IA"
+          "value": "PPmuF9uBcVa35mOT",
+          "cachedResultName": "08 - Sistema - Perguntar à IA"
         },
         "workflowInputs": {
           "mappingMode": "defineBelow",
@@ -166,8 +168,7 @@
         "options": {
           "waitForSubWorkflow": true
         }
-      },
-      "alwaysOutputData": true
+      }
     },
     {
       "id": "cb592e61-eeb8-4584-abf6-81a631ce9223",
@@ -246,6 +247,7 @@
       "name": "Perguntar à IA (2)",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
+      "alwaysOutputData": true,
       "onError": "continueRegularOutput",
       "position": [
         1540,
@@ -256,7 +258,8 @@
         "workflowId": {
           "__rl": true,
           "mode": "id",
-          "value": "nome:08 - Sistema - Perguntar à IA"
+          "value": "PPmuF9uBcVa35mOT",
+          "cachedResultName": "08 - Sistema - Perguntar à IA"
         },
         "workflowInputs": {
           "mappingMode": "defineBelow",
@@ -305,8 +308,7 @@
         "options": {
           "waitForSubWorkflow": true
         }
-      },
-      "alwaysOutputData": true
+      }
     },
     {
       "id": "a4ec811d-ffd6-4d06-97d4-86fe27e13e0b",
@@ -385,6 +387,7 @@
       "name": "Perguntar à IA (3)",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
+      "alwaysOutputData": true,
       "onError": "continueRegularOutput",
       "position": [
         2420,
@@ -395,7 +398,8 @@
         "workflowId": {
           "__rl": true,
           "mode": "id",
-          "value": "nome:08 - Sistema - Perguntar à IA"
+          "value": "PPmuF9uBcVa35mOT",
+          "cachedResultName": "08 - Sistema - Perguntar à IA"
         },
         "workflowInputs": {
           "mappingMode": "defineBelow",
@@ -444,8 +448,7 @@
         "options": {
           "waitForSubWorkflow": true
         }
-      },
-      "alwaysOutputData": true
+      }
     },
     {
       "id": "9c77b379-a35a-442a-bdbd-6bb547dd81f2",
@@ -524,6 +527,7 @@
       "name": "Perguntar à IA (4)",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
+      "alwaysOutputData": true,
       "onError": "continueRegularOutput",
       "position": [
         3300,
@@ -534,7 +538,8 @@
         "workflowId": {
           "__rl": true,
           "mode": "id",
-          "value": "nome:08 - Sistema - Perguntar à IA"
+          "value": "PPmuF9uBcVa35mOT",
+          "cachedResultName": "08 - Sistema - Perguntar à IA"
         },
         "workflowInputs": {
           "mappingMode": "defineBelow",
@@ -583,8 +588,7 @@
         "options": {
           "waitForSubWorkflow": true
         }
-      },
-      "alwaysOutputData": true
+      }
     },
     {
       "id": "0ace59f7-bd9e-4fa0-8e9f-2443905e8f2e",
