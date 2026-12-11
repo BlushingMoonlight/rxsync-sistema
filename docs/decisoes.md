@@ -10404,8 +10404,11 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
     atualizados" do painel; vale em 30 dias, ou antes, com o aceite no painel;
   - **a ordem do Merge:** este PR primeiro, o do `rxsync` logo depois, no mesmo dia (o painel e o contratar mandam a
     v16 no aceite). Se o Merge for em outro dia, a data muda junto no documento e no `sql/181`;
-  - **não entra sem o ok do Jean**, que lê o texto das cláusulas no PR do `rxsync`.
-- **O código (saiu):** o `sql/181`; o teste `scripts/cenarios/32_termos_v16_sql181_teste.sql`; no `rxsync`, o documento,
+  - **não entra sem o ok do Jean**, que lê o texto das cláusulas no PR do `rxsync`;
+  - **os testes sem versão fixa:** os cenários e os testes que esperavam a v15 como a mais nova leem a versão mais nova
+    do banco (`rx_termos_vigente()`; nos cenários, o marcador `@TERMOS@` do `scripts/rodar_cenarios.mjs`), para a CI
+    não quebrar no dia em que uma versão nova passa a valer (a do #445 quebrou à 0h de 11/12).
+- **O código (saiu):** o `sql/181`; o marcador `@TERMOS@` e os cenários 20, 29 e 32 que o usam; os testes 47, 49 e 59; o teste `scripts/cenarios/32_termos_v16_sql181_teste.sql`; no `rxsync`, o documento,
   o endereço fixo, os links e a `VERSAO_TERMOS` do painel e do contratar.
 - **Por quê:** os Termos dizem o que o produto faz: a assistente começa com a conexão, e a aprovação continua
   disponível, com o mesmo efeito quando registrada.

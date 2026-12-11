@@ -42,7 +42,7 @@
   "_espera": [
     "\"ok\":false",
     "\"termos\":true",
-    "versão 2026-12-v15"
+    "versão @TERMOS@"
   ],
   "_nao_espera": [
     "\"sessao\":\""
