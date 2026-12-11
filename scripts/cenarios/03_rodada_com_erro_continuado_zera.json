@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 03 (DEC-349, sql/192): um nó que \\\"continua se falhar\\\" falhou nesta rodada (o \\\"Contatos antigos: somar\\\" saiu com o campo error). O n8n segue até o fim, mas a rodada não é sucesso de verdade: não conta, e a sequência da falha aberta volta a zero. (antes: psql -c \"INSERT INTO central_falhas_estado (workflow, tipo, no, primeira_em, ultima_em, vezes, sucessos, sucesso_execucao) VALUES ('03 - Sistema - Limpeza de dados', 'erro', 'x', now() - interval '30 hours', now() - interval '24 hours', 1, 2, 'anterior')\")",
+  "_sobre": "Workflow 03 (DEC-349, sql/192): um nó que \\\"continua se falhar\\\" falhou nesta rodada (o \\\"Contatos antigos: somar\\\" saiu com o campo error). O n8n segue até o fim, mas a rodada não é sucesso de verdade: não conta, e a sequência da falha desse caminho volta a zero. (antes: psql -c \"INSERT INTO central_falhas_estado (workflow, tipo, no, primeira_em, ultima_em, vezes, sucessos, sucesso_execucao) VALUES ('03 - Sistema - Limpeza de dados', 'erro', 'Contatos antigos: somar', now() - interval '30 hours', now() - interval '24 hours', 1, 2, 'anterior')\")",
   "inicio": "Conferir erros da rodada",
   "itens": [
     {}
@@ -14,10 +14,10 @@
   },
   "_espera": [
     "\"falhas_com_sucesso\":0",
-    "Banco depois: [{\"linha\":\"0|aberta\"}]"
+    "Banco depois: [{\"linha\":\"Contatos antigos: somar:0:aberta\"}]"
   ],
   "_nao_espera": [
     "❌ Erro"
   ],
-  "_depois_sql": "SELECT sucessos || '|' || CASE WHEN resolvida_em IS NULL THEN 'aberta' ELSE 'fechada' END AS linha FROM central_falhas_estado"
+  "_depois_sql": "SELECT string_agg(no || ':' || sucessos || ':' || CASE WHEN resolvida_em IS NULL THEN 'aberta' ELSE 'fechada' END, ' ; ' ORDER BY no) AS linha FROM central_falhas_estado"
 }

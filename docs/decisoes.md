@@ -372,7 +372,7 @@ correspondente.
 | [DEC-352](#dec-352) | O WhatsApp da clínica (o estado e o "Reconectar") em Hoje, a 1 toque; o "Testar a assistente" roda em paralelo e nunca tira a assistente do WhatsApp; sai o "Voltar a atender no WhatsApp" (o fluxo, o encaixe e a prancheta, aprovados com as 5 respostas; o código depois do conserto do 23) | vigente | — |
 | [DEC-351](#dec-351) | A vigia da conexão (workflow 23) olha também a clínica no ar com o teste aberto, que antes ficava de fora e não tinha a queda do WhatsApp detectada; conectou ou reconectou o WhatsApp, o teste aberto fecha sozinho (`sql/193`); o "Voltar a atender no WhatsApp" com o WhatsApp fora do ar diz o caminho (o dono reconecta, a equipe pede ao dono) e o painel liga a faixa "Desconectado" | vigente | — |
 | [DEC-350](#dec-350) | A página inicial com imagens e o painel como software: o print do passo 2 em "Como funciona", o tour de 4 telas em `#gestao` (abre em Hoje, com "Precisa de você" no alto; sem JavaScript, as 4 empilhadas), uma foto de banco gratuita, sem pessoa e com "Imagem ilustrativa", nas Perguntas (de 1024 px em diante) e na chamada final; títulos, textos e dados estruturados iguais | vigente | — |
-| [DEC-349](#dec-349) | A falha só "Voltou a funcionar" depois de 3 rodadas com sucesso seguidas do mesmo workflow, sem falha no meio nem erro de nó que "continua se falhar" (os nós "Conferir erros da rodada" e "Registrar rodada com sucesso", último ramo de cada gatilho, e a `rx_central_rodada_ok`, `sql/192`), nunca por silêncio; a que não roda mais fica aberta, sem lembrete; na Central, "Voltou a funcionar" no lugar de "Resolvida sozinha" | vigente | — |
+| [DEC-349](#dec-349) | A falha só "Voltou a funcionar" depois de 3 rodadas com sucesso seguidas do mesmo workflow, sem falha no meio nem erro de nó que "continua se falhar" (os nós "Conferir erros da rodada" e "Registrar rodada com sucesso", último ramo de cada gatilho, e a `rx_central_rodada_ok`, `sql/192`), nunca por silêncio; só pelo caminho da falha (o nó dela) e nunca pela chamada sem assinatura (DEC-119); a que não roda mais fica aberta, sem lembrete; na Central, "Voltou a funcionar" ou "Fechada" (as do `sql/189`) no lugar de "Resolvida sozinha"; a fechada sai em 90 dias | vigente | — |
 | [DEC-348](#dec-348) | O aviso à Maria de quem criou a conta e parou no meio do cadastro está ligado (`sql/191`): o `onboarding.parado` entra na `maria_eventos` (o teste parado no 3º dia e o pago parado, no máximo 3 vezes por clínica) e a chave `retomada_maria_conectar` passa a `SIM` (parou em "Conectar o WhatsApp"); o e-mail da retomada segue desligado | vigente | — |
 | [DEC-346](#dec-346) | A falha avisa como a da Maria: uma vez por e-mail, de novo a cada 6 horas se continua (juntando as repetidas) e "Voltou a funcionar" quando se resolve sozinha (6 horas sem repetir); a Central mostra o estado em palavra ("Aberta", "Resolvida sozinha") e o "lido" das falhas é só "Já vi" (`sql/189`, o 01 e o 02); nada vai ao WhatsApp | vigente, menos o "resolvida sozinha" por 6 horas sem repetir (substituída em parte por DEC-349) | — |
 | [DEC-345](#dec-345) | O conhecimento da Maria para o suporte ganha as respostas dos guias já publicados do site (R-026 a R-041; `site: não`, fora do FAQ) | vigente | — |
@@ -10796,15 +10796,26 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
     execução seguir até o fim. O "Conferir erros da rodada" confere esses nós (a lista é gerada de cada workflow): se
     algum falhou nesta rodada (o item com o campo `error` na saída normal, ou um item na saída de erro), a rodada não é
     sucesso e a sequência volta a zero;
-  - **3 seguidas:** a rodada sem erro soma 1 em `central_falhas_estado.sucessos`, só nas falhas abertas do workflow, uma
+  - **pelo caminho da falha:** o "Conferir erros da rodada" devolve os nós que rodaram nesta execução, e a rodada só conta
+    para a falha aberta cujo nó (`central_falhas_estado.no`, o nó que falhou) está entre eles. O outro gatilho do mesmo
+    workflow (o 05, o 23, o 31), outra ação do mesmo webhook (o 24, o 10) e o caminho de sub-workflow (sem os nós novos)
+    nunca fecham a falha de um caminho que segue quebrado; a falha no gatilho (sem nó) fica aberta;
+  - **a trava da DEC-119:** no 10 e no webhook do Asaas do 32, a chamada sem a assinatura certa (mesmo no modo observar) ou
+    sem o token do Asaas nunca conta (a PORTA do "Conferir erros da rodada");
+  - **os dois nós nunca param a execução** (`continueRegularOutput`); o `verificar.mjs` confere o lugar deles, as listas e
+    a PORTA;
+  - **3 seguidas:** a rodada sem erro soma 1 em `central_falhas_estado.sucessos`, só nas falhas abertas desse caminho, uma
     vez por execução (o número da execução fica em `sucesso_execucao`); a falha que se repete (ou outra falha do mesmo
     workflow) volta a zero. Sem falha aberta, nada é gravado. Com o banco fora, o nó segue sem erro;
   - **voltou a funcionar:** de hora em hora, a `rx_central_falhas_vigiar` (`sql/192`) fecha só a falha com 3 sucessos
     seguidos depois da última falha, e o 01 manda "Voltou a funcionar" **uma vez** (a Central e o e-mail);
   - **continua:** "A falha continua", a cada 6 horas, só enquanto ela se repete (como na DEC-346);
   - **não rodou mais:** a falha fica aberta, sem aviso nenhum (nem lembrete repetido sem fim);
-  - **a Central:** o estado da falha em Avisos, no assunto Falhas, passa de "Resolvida sozinha" a "Voltou a funcionar" (o
-    `estado` devolvido segue `resolvida`; muda só a palavra na tela, rxsync).
+  - **a Central:** o estado da falha em Avisos, no assunto Falhas, é "Aberta", "Voltou a funcionar" (`voltou`, com os 3
+    sucessos) ou "Fechada" (`fechada`: as que o `sql/189` fechou por 6 horas sem repetir, que não provaram que voltaram);
+    a `rx_central_extra` devolve o estado novo (`sql/192`), e o rxsync mostra a palavra;
+  - **a limpeza:** a falha fechada há mais de 90 dias sai na limpeza diária (`rx_central_limpar`, o 03), como as vezes e
+    os avisos; a aberta fica.
 - **Por quê:** um aviso de "voltou" que pode ser falso não serve; o sucesso de verdade é o único sinal seguro.
 - **Descartado:** a API de execuções do n8n (os workflows não guardam as execuções com sucesso, `saveDataSuccessExecution`
   "none", DEC-056 e DEC-145; e o n8n não tem credencial da própria API); ler o banco do próprio n8n (é outro banco, ADR

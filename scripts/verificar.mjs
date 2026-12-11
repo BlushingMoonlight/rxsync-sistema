@@ -57,9 +57,17 @@ for (const f of fs.existsSync('n8n') ? fs.readdirSync('n8n').filter(x => x.endsW
         if (m === 'continueErrorOutput') { const k = (w.connections[n.name]?.main || []).length; return [[n.name, k >= 2 ? k - 1 : 1]]; }
         return [];
       });
-      const lido = (String(no(CONF).parameters?.jsCode || '').match(/^const NOS = (.*);$/m) || [])[1];
-      let lista; try { lista = JSON.parse(lido || 'null'); } catch { lista = null; }
-      if (JSON.stringify(lista) !== JSON.stringify(nos)) erro(`${f}: a lista do "${CONF}" não bate com os nós que "continuam se falhar" (DEC-349); gere de novo`);
+      const js = String(no(CONF).parameters?.jsCode || '');
+      const ler = k => { try { return JSON.parse((js.match(new RegExp('^const ' + k + ' = (.*);$', 'm')) || [])[1] || 'null'); } catch { return null; } };
+      if (JSON.stringify(ler('NOS')) !== JSON.stringify(nos)) erro(`${f}: a lista NOS do "${CONF}" não bate com os nós que "continuam se falhar" (DEC-349); gere de novo`);
+      // TODOS: os nós que rodaram dizem de que caminho é a rodada (a falha só conta pelo nó dela, DEC-349).
+      const todos = w.nodes.filter(n => n.name !== CONF && n.name !== REG && !/stickyNote$/.test(n.type)).map(n => n.name);
+      if (JSON.stringify(ler('TODOS')) !== JSON.stringify(todos)) erro(`${f}: a lista TODOS do "${CONF}" não bate com os nós do workflow (DEC-349); gere de novo`);
+      // A chamada sem assinatura (o 10) ou sem o token do Asaas (o 32) nunca conta como sucesso (DEC-119).
+      if (f.startsWith('10 ') && !/^const PORTA = .*\$\('Assinatura vale\?'\).*motivo === 'ok'/m.test(js)) erro(`${f}: o "${CONF}" precisa da PORTA da assinatura (a chamada sem assinatura certa não conta, DEC-119 e DEC-349)`);
+      if (f.startsWith('32 ') && !/^const PORTA = .*\$\('Conferir token'\).*valido === true/m.test(js)) erro(`${f}: o "${CONF}" precisa da PORTA do token (a chamada sem o token do Asaas não conta, DEC-119 e DEC-349)`);
+      // Os dois nós nunca param a execução: com o banco fora ou um erro aqui, ela segue sem falha.
+      for (const x of [CONF, REG]) if (no(x)?.onError !== 'continueRegularOutput') erro(`${f}: o "${x}" precisa de "continuar se falhar" (onError continueRegularOutput; DEC-349)`);
       if ((w.connections[CONF]?.main?.[0] || []).map(c => c.node).join() !== REG) erro(`${f}: o "${CONF}" tem de ir só para o "${REG}" (DEC-349)`);
       const pais = Object.entries(w.connections).filter(([, v]) => (v.main || []).some(o => (o || []).some(c => c.node === CONF))).map(([k]) => k);
       const esperados = gatilhos.map(g => f.startsWith('10 ') && g.name === 'Webhook' ? 'Conferir assinatura' : f.startsWith('32 ') && g.name === 'Webhook (Asaas da clínica)' ? 'Conferir token' : g.name);

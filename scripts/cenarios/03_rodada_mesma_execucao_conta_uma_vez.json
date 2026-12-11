@@ -1,16 +1,28 @@
 {
-  "_sobre": "Workflow 03 (DEC-349, sql/192): a mesma execução (o simulador usa o número \\\"simulada\\\") não conta duas vezes: a falha já contou esta execução e fica com 2. (antes: psql -c \"INSERT INTO central_falhas_estado (workflow, tipo, no, primeira_em, ultima_em, vezes, sucessos, sucesso_execucao) VALUES ('03 - Sistema - Limpeza de dados', 'erro', 'x', now() - interval '30 hours', now() - interval '24 hours', 1, 2, 'simulada')\")",
+  "_sobre": "Workflow 03 (DEC-349, sql/192): a mesma execução (o simulador usa o número \\\"simulada\\\") não conta duas vezes: a falha já contou esta execução e fica com 2. (antes: psql -c \"INSERT INTO central_falhas_estado (workflow, tipo, no, primeira_em, ultima_em, vezes, sucessos, sucesso_execucao) VALUES ('03 - Sistema - Limpeza de dados', 'erro', 'Apagar registro de avisos', now() - interval '30 hours', now() - interval '24 hours', 1, 2, 'simulada')\")",
   "inicio": "Conferir erros da rodada",
   "itens": [
     {}
   ],
   "ate": "Registrar rodada com sucesso",
+  "fixos": {
+    "Apagar registro de avisos": {
+      "_saidas": [
+        [
+          {
+            "apagados": 2
+          }
+        ],
+        []
+      ]
+    }
+  },
   "_espera": [
     "\"falhas_com_sucesso\":0",
-    "Banco depois: [{\"linha\":\"2\"}]"
+    "Banco depois: [{\"linha\":\"Apagar registro de avisos:2:aberta\"}]"
   ],
   "_nao_espera": [
     "❌ Erro"
   ],
-  "_depois_sql": "SELECT sucessos::text AS linha FROM central_falhas_estado"
+  "_depois_sql": "SELECT string_agg(no || ':' || sucessos || ':' || CASE WHEN resolvida_em IS NULL THEN 'aberta' ELSE 'fechada' END, ' ; ' ORDER BY no) AS linha FROM central_falhas_estado"
 }

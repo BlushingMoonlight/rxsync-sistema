@@ -524,7 +524,7 @@
     },
     {
       "parameters": {
-        "jsCode": "// DEC-349 (sql/192): o último ramo de cada gatilho (o n8n 1.x roda os ramos de cima para baixo, um inteiro antes do outro,\n// e para no erro). Só chega aqui a rodada sem erro que pare; mas um nó que \"continua se falhar\" deixa a execução seguir, então\n// esta lista (gerada dos nós com essa regra) confere se algum deles falhou nesta rodada: falhou, a rodada não conta como\n// sucesso. [nó, saída de erro]: 0 = falha pela saída normal (o item com o campo error), N = a saída de erro N.\nconst NOS = [[\"Aplicar no banco\", 1], [\"Buscar chaves do GitHub\", 0], [\"Notificar (pedido recusado)\", 0], [\"Avisar hoje?\", 0], [\"Notificar (Web Crypto indisponível)\", 0], [\"Responder à publicação\", 1]];\nconst teveErro = NOS.some(([n, s]) => {\n  try {\n    const x = $(n);\n    if (!x.isExecuted) return false;\n    return s ? x.all(s).length > 0 : x.all().some(i => i && i.json && typeof i.json === 'object' && 'error' in i.json && Object.keys(i.json).length <= 3);\n  } catch (e) { return false; }\n});\nreturn [{ json: { workflow: $workflow.name, execucao: String($execution.id || ''), teve_erro: teveErro } }];"
+        "jsCode": "// DEC-349 (sql/192): o último ramo de cada gatilho (o n8n 1.x roda os ramos de cima para baixo, um inteiro antes do outro,\n// e para no erro). Devolve os nós que rodaram nesta execução: a rodada só conta para a falha aberta cujo nó está entre\n// eles (o caminho dela; o outro gatilho, outra ação do webhook ou o sub-workflow não fecham a falha de um caminho quebrado).\n// NOS: os nós que \"continuam se falhar\", [nó, saída de erro] (0 = o item com o campo error na saída normal; N = a saída de\n// erro N): se um deles falhou, a rodada não é sucesso. TODOS: os nós do workflow. As duas listas são geradas; o\n// verificar.mjs confere. PORTA: a chamada sem assinatura ou token certo nunca conta (DEC-119).\nconst NOS = [[\"Aplicar no banco\", 1], [\"Buscar chaves do GitHub\", 0], [\"Notificar (pedido recusado)\", 0], [\"Avisar hoje?\", 0], [\"Notificar (Web Crypto indisponível)\", 0], [\"Responder à publicação\", 1]];\nconst TODOS = [\"Receber do GitHub\", \"Aplicar no banco\", \"Responder ok\", \"Responder erro\", \"Conferir token\", \"Token vale?\", \"Buscar chaves do GitHub\", \"Conferir origem\", \"Veio da main?\", \"Montar aviso (pedido recusado)\", \"Notificar (pedido recusado)\", \"Responder recusado\", \"Sem Web Crypto?\", \"Avisar hoje?\", \"Primeiro aviso do dia?\", \"Notificar (Web Crypto indisponível)\", \"É pedido da publicação?\", \"Responder à publicação\"];\nconst PORTA = () => true;\nif (!PORTA()) return [];\nconst rodou = n => { try { return $(n).isExecuted === true; } catch (e) { return false; } };\nconst falhou = ([n, s]) => {\n  try {\n    const x = $(n);\n    if (!x.isExecuted) return false;\n    return s ? x.all(s).length > 0 : x.all().some(i => i && i.json && typeof i.json === 'object' && 'error' in i.json && Object.keys(i.json).length <= 3);\n  } catch (e) { return false; }\n};\nconst comErro = NOS.filter(falhou).map(([n]) => n);\nconst nos = TODOS.filter(n => rodou(n) && !comErro.includes(n));\nreturn [{ json: { workflow: $workflow.name, execucao: String($execution.id || ''), teve_erro: comErro.length > 0, nos: nos.concat(comErro) } }];"
       },
       "id": "9b030fbf-921d-5537-95ce-843fadc7f8bf",
       "name": "Conferir erros da rodada",
@@ -533,14 +533,15 @@
       "position": [
         -460,
         660
-      ]
+      ],
+      "onError": "continueRegularOutput"
     },
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "-- DEC-349 (sql/192), o padrão dos monitores de rotina (o recovery threshold do Sentry Crons): grava a rodada nas falhas\n-- abertas deste workflow. Sem erro, ela conta (uma vez por execução); 3 seguidas, o 01 manda \"Voltou a funcionar\". Com\n-- erro de um nó que \"continua se falhar\", a sequência volta a zero. Sem falha aberta, não faz nada.\nSELECT rx_central_rodada_ok($1::text, $2::text, $3::boolean) AS falhas_com_sucesso;",
+        "query": "-- DEC-349 (sql/192), o padrão dos monitores de rotina (o recovery threshold do Sentry Crons): soma a rodada só nas falhas\n-- abertas deste workflow cujo nó rodou nesta execução (o caminho dela), uma vez por execução; 3 seguidas, o 01 manda\n-- \"Voltou a funcionar\". Com erro de um nó que \"continua se falhar\", a sequência delas zera. Sem falha aberta, nada.\nSELECT rx_central_rodada_ok($1::text, $2::text, $3::boolean, $4::jsonb) AS falhas_com_sucesso;",
         "options": {
-          "queryReplacement": "={{ [ $json.workflow, $json.execucao, $json.teve_erro ] }}"
+          "queryReplacement": "={{ [ $json.workflow, $json.execucao, $json.teve_erro, JSON.stringify($json.nos || []) ] }}"
         }
       },
       "id": "b6fd6db6-e15e-5a61-adf6-475ec9852b6e",
