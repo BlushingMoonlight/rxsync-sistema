@@ -980,6 +980,10 @@ Cada ponto leva o rótulo dele: [anotação], [risco aceito, DEC-NNN] ou [pendê
    equipe estranhar no uso entra como ajuste num PR do painel; voltar atrás é reverter o PR da troca.
 9. ~~**O endereço escrito nos e-mails**~~ passou a `rxsync.com.br/painel/` no PR B de 27/10/2026 (S14: workflows 23, 24 e 31
    e, pelo `sql/065`, os e-mails do banco); o link de antes, com o `?t=`, acabou no `sql/100` (DEC-212), e a página do painel antigo, no par 2 (DEC-213).
+10. **[pendência, DEC-352]** **O estado do WhatsApp e o reconectar ainda ficam longe de Hoje, e o teste ainda tira a assistente do
+    WhatsApp** ("Atendendo só no teste" e o "Voltar a atender no WhatsApp", ações 92 e 93). O desenho novo (o bloco
+    "WhatsApp da clínica" em Hoje, a 1 toque, e o teste em paralelo) saiu em [`docs/front/whatsapp-hoje.md`](../front/whatsapp-hoje.md),
+    com a prancheta; o código, o dicionário e os estados desta página mudam no PR de código (o desenho foi aprovado em 11/12/2026; o código entra depois do conserto urgente do 23).
 
 ## Decisões
 
@@ -1012,6 +1016,7 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-301](../decisoes.md#dec-301) · O cadastro antigo no primeiro acesso, no passo em que parou (`sql/151`); o responsável técnico e, ao cadastro antigo sem o número, o WhatsApp da clínica em "Sobre a clínica"; o "Próximo passo" no Hoje; `/painel/#codigo` abre a entrada só com o código
 - [DEC-285](../decisoes.md#dec-285) · O primeiro acesso da conta nova (o D3 "Sobre a clínica" e o D4 "Conectar o WhatsApp", só o dono, sem o menu, pelo `primeiro_acesso` do termos_estado, `sql/138`), a entrada só com o código no e-mail e os nomes novos do dicionário
 - [DEC-317](../decisoes.md#dec-317) · A pausa visível: "A assistente está pausada" com "Retomar a assistente" em Hoje e em Conta › WhatsApp da clínica, a pergunta ao reconectar com a pausa e o retomar da pausa a pedido da clínica (substitui em parte a DEC-136)
+- [DEC-352](../decisoes.md#dec-352) · O WhatsApp da clínica em Hoje (o estado e o "Reconectar", 1 toque) e o teste em paralelo, sem "Atendendo só no teste" nem "Voltar a atender no WhatsApp" (o desenho aprovado; o código depois do conserto do 23)
 - [DEC-310](../decisoes.md#dec-310) · O D4 pergunta antes do código "Qual número vai atender os pacientes?" (o do cadastro como sugestão, ou outro; "Pedir o código" e "Trocar o número"), e o código sai para o número escolhido
 
 ## 13. Depois dos testes do Jean de 31/10/2026 (#225)
