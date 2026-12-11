@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 29 (sql/060, #183): a assistente foi pausada pela Central (sem a marca do painel): o painel não retoma. Desde o sql/165 (DEC-317), a recusa diz que a parada é da RXSync. (antes: psql -f scripts/cenarios/29_painel_dados.sql -f scripts/cenarios/29_equipe_dados.sql -c \"UPDATE cadastro SET ativo = 'NAO' WHERE cliente_id = 'CLI-PNL-A'\")",
+  "_sobre": "Workflow 29 (sql/060, #183): a assistente foi pausada pela Central (sem a marca do painel): o painel não retoma. Desde o sql/165 (DEC-317), a recusa diz que a parada é da RXSync. (antes: psql -f scripts/cenarios/29_painel_dados.sql -f scripts/cenarios/29_equipe_dados.sql -c \"UPDATE cadastro SET ativo = 'NAO' WHERE cliente_id = 'CLI-PNL-A'\") DEC-334 (sql/180): o painel não pausa nem retoma mais; a ação é recusada, sem gravar nem avisar.",
   "inicio": "Webhook",
   "itens": [
     {
@@ -35,10 +35,14 @@
   },
   "_espera": [
     "\"ok\":false",
-    "parada pela RXSync, não pelo painel nem a pedido",
+    "O painel não pausa nem retoma a assistente",
     "\"estado\":\"NAO|false\""
   ],
   "_nao_espera": [
+    "voltou a atender",
+    "assistente_pausada|",
+    "assistente_retomada|",
+    "Assistente pausada.",
     "voltou a atender"
   ],
   "_depois_sql": "SELECT (SELECT ativo || '|' || (pausa_painel_em <> '') FROM cadastro WHERE cliente_id = 'CLI-PNL-A') AS estado, (SELECT string_agg(r.evento || '|' || u.papel, ',' ORDER BY r.id) FROM painel_registro r JOIN painel_usuarios u ON u.id = r.usuario_id WHERE r.evento LIKE 'assistente_%') AS registro"

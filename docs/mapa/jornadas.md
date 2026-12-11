@@ -167,7 +167,7 @@ flowchart LR
   F -->|aceite| W20[20]
   W20 --> CAD[(cadastro: versao_termos,<br/>data_aceite, ip_aceite,<br/>aceite_dpa, _aceite_termos)]
   W20 --> MAIL[Comprovante com o link<br/>da versão aceita]
-  O[painel: Sobre a clínica,<br/>desde a DEC-301] -->|responsável técnico aprova| W29[29 conta_minimo] --> AP[(aprovacao_conteudo,<br/>data_aprovacao,<br/>aprovacao_registro)]
+  O[painel: Sobre a clínica,<br/>desde a DEC-301] -->|responsável técnico aprova, opcional desde a DEC-335| W29[29 conta_minimo] --> AP[(aprovacao_conteudo,<br/>data_aprovacao,<br/>aprovacao_registro)]
 ```
 
 | Origem | Destino | O que passa |

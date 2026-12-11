@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 29 (sql/165, DEC-317): o estado da pausa a pedido: quem pausou, quando e o Retomar. (antes: psql -f scripts/cenarios/29_painel_dados.sql -f scripts/cenarios/29_equipe_dados.sql -c \"UPDATE cadastro SET ativo = 'NAO', pausa_pedido_em = '2026-12-07 22:06' WHERE cliente_id = 'CLI-PNL-A'\")",
+  "_sobre": "Workflow 29 (sql/165, DEC-317): o estado da pausa a pedido: quem pausou, quando e o Retomar. (antes: psql -f scripts/cenarios/29_painel_dados.sql -f scripts/cenarios/29_equipe_dados.sql -c \"UPDATE cadastro SET ativo = 'NAO', pausa_pedido_em = '2026-12-07 22:06' WHERE cliente_id = 'CLI-PNL-A'\") DEC-334 (sql/180): o painel não pausa nem retoma; o estado mostra a pausa, sempre sem retomar.",
   "inicio": "Webhook",
   "itens": [
     {
@@ -37,7 +37,7 @@
     "\"ok\":true",
     "\"pausa_motivo\":\"pedido\"",
     "\"pausada_em\":\"2026-12-07 22:06\"",
-    "\"pode_retomar\":true",
+    "\"pode_retomar\":false",
     "\"estado\":\"NAO|false|true\""
   ],
   "_nao_espera": [

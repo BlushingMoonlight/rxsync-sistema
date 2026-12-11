@@ -333,7 +333,7 @@ correspondente.
 | [DEC-297](#dec-297) | O programa de indicação aprovado (as respostas às Q-IND-1 a Q-IND-19) e a parte 1 do código: a tabela `indicacoes`, o código de cada clínica, a chave `indicacao_ligada` desligada e a Central (Financeiro › Indicações, o "Vale" e o "Não vale", o Hoje e a ficha; `sql/147`) | vigente | — |
 | [DEC-298](#dec-298) | O programa de indicação, parte 2: os 15% na primeira mensalidade pela fila do 31, o pagamento no 30 e a rodada do dia (o mês grátis: a cobrança removida no Asaas), tudo desligado; o Pix combinado e o anual à vista de quem indicou para conferir (`sql/148`) | vigente | — |
 | [DEC-299](#dec-299) | O programa de indicação, parte 3: o código no criar a conta e a conferência no pagar (o 20 e o 24 pelo banco), Conta › Indicar uma clínica e o mês grátis em Plano e pagamento, a linha do contratar, os Termos v13 (o Anexo V, a desistência em 7 dias por liberalidade e o "Sobre a clínica" na 9.2, DEC-302) e a Política v32 (`sql/149`); desligado | vigente | — |
-| [DEC-301](#dec-301) | O CP-5 do cadastro progressivo: quem está no meio do cadastro antigo segue de onde parou, estado por estado (`sql/151`); "Sobre a clínica" pede o responsável técnico (a cláusula 9.2) e o 23 só faz o go-live da conta nova com a aprovação; o `onboarding.html` e o `conectar.html` levam ao painel; o 21 libera o painel; o próximo passo em contexto no Hoje | vigente | — |
+| [DEC-301](#dec-301) | O CP-5 do cadastro progressivo: quem está no meio do cadastro antigo segue de onde parou, estado por estado (`sql/151`); "Sobre a clínica" pede o responsável técnico (a cláusula 9.2) e o 23 só faz o go-live da conta nova com a aprovação; o `onboarding.html` e o `conectar.html` levam ao painel; o 21 libera o painel; o próximo passo em contexto no Hoje | vigente (em parte pela DEC-335) | — |
 | [DEC-302](#dec-302) | O resumo do contrato antes de pagar (J-77, Q-RD-6) e os 7 dias para desistir com devolução, por escolha da RXSync (J-78, Q-RD-7): em Conta › Plano e pagamento › "Escolher o plano", 4 pontos com os números do servidor e o link para os Termos; o FAQ e as páginas de preço dizem os 7 dias sem citar o CDC | vigente | — |
 | [DEC-303](#dec-303) | O CP-6 do cadastro progressivo: a retomada por e-mail (workflow 47, `sql/153`), primeiro o cadastro antigo, um e-mail só a quem tem WhatsApp e a cadência a quem não tem; o "não quero receber" (`parar-de-receber.html` e o `List-Unsubscribe`) para sempre; a consulta à Maria antes de mandar; o gatilho da conta sem WhatsApp à Maria; a limpeza do cadastro parado 30 dias depois do último e-mail; a Política v33. Tudo nasce desligado | vigente (desligada até as chaves) | — |
 | [DEC-304](#dec-304) | O CP-7 do cadastro progressivo: a medição em Central › Crescimento (30 dias), por semana do primeiro código pedido, com o resumo das 4 últimas semanas fechadas e as metas do plano; os marcos de cada clínica gravados por gatilhos (`sql/155`) | vigente | — |
@@ -347,7 +347,7 @@ correspondente.
 | [DEC-314](#dec-314) | O número do Jean e o da Maria nunca viram o WhatsApp de uma clínica: a lista só no banco (`numeros_reservados` da `config_segredos`), a recusa no "Conectar o WhatsApp", o go-live parado com aviso em Alertas e o gatilho no `cadastro` (`sql/161`) | vigente | — |
 | [DEC-315](#dec-315) | O go-live que não acontece com o WhatsApp conectado deixa de ser calado: o painel só diz "A assistente está no ar" depois do go-live, diz "A assistente ainda não está no ar" e o que falta, e o 23 avisa em Alertas (`sql/162`) | vigente | — |
 | [DEC-316](#dec-316) | A mensagem de paciente que cai numa regra que cala (o `ativo` NAO, a caixa sem clínica no ar, a caixa do teste no lugar da do WhatsApp, a conversa atribuída) vira aviso em Alertas, um por clínica e por motivo por dia, e o 10 tem o teste de ponta a ponta sem celular (`sql/163`) | vigente | — |
-| [DEC-317](#dec-317) | A pausa visível: o painel diz "A assistente está pausada", com quem pausou, quando e "Retomar a assistente" ao lado, em Hoje e em Conta › WhatsApp da clínica, e pergunta se quer retomar ao reconectar o WhatsApp; a clínica retoma pelo painel também a pausa que a Central fez a pedido dela (`sql/165`) | vigente | — |
+| [DEC-317](#dec-317) | A pausa visível: o painel diz "A assistente está pausada", com quem pausou, quando e "Retomar a assistente" ao lado, em Hoje e em Conta › WhatsApp da clínica, e pergunta se quer retomar ao reconectar o WhatsApp; a clínica retoma pelo painel também a pausa que a Central fez a pedido dela (`sql/165`) | vigente (em parte pela DEC-334) | — |
 | [DEC-318](#dec-318) | Reservio (a contagem "diferente" da CLI-904 em 09/12/2026): o horário do Reservio que não casa pelo código procura primeiro a reserva que a RXSync já conhece (o mesmo código do horário, ou o mesmo início e profissional), lida pelo código, antes do filtro por horário, que o Reservio ignora; a contagem diz as horas dos horários sem reserva achada | vigente | — |
 | [DEC-319](#dec-319) | A primeira mensagem não se perde no go-live: a mensagem do WhatsApp que chega antes de a clínica ir ao ar espera até 1 hora e, quando ela vai, a assistente responde à última de cada conversa, uma vez, com as regras de sempre (`sql/166`) | vigente | — |
 | [DEC-320](#dec-320) | Reservio, os riscos menores da cancelada que a equipe excluiu (DEC-313): a hora do cancelamento nunca vazia (a da exclusão, e a reserva marcada de novo pelo paciente entra); a reserva remarcada lá fica guardada com o horário novo; a limpeza pelo 03, todo dia, de todas as clínicas (a guardada pelo código, 400 dias); a tarefa sem a consulta com o nome do paciente (`sql/167`) | vigente | — |
@@ -363,6 +363,10 @@ correspondente.
 | [DEC-331](#dec-331) | Conectou, responde: o WhatsApp conectado é a assistente funcionando; desconectou (queda confirmada), para; reconectou, volta sozinha, sem botão; a pausa de propósito (Central, Jean, painel, suspensão, cobrança, fim do teste, contrato) nunca liga com a reconexão; no Merge, as clínicas conectadas com a assistente parada ficam paradas, com a marca da RXSync (`sql/177`) | vigente | — |
 | [DEC-332](#dec-332) | Todas as clínicas no Claude com a chave `ia_claude_todas`, sem esperar os Termos v14 (a `rx_ia_claude_termos_ok` sai da escolha); a OpenAI fica só de reserva; a Política em vigor já cita a Anthropic, sem versão nova nem aviso; o risco jurídico escrito (`sql/178`) | vigente | — |
 | [DEC-333](#dec-333) | A clínica de teste nova, do zero: a `RX-TESTE`, interna, zerada, com o e-mail e o dono do painel `jean@rxsync.com.br` (`sql/179`); a marca de interna a deixa fora de leads, Maria, retomada, Termos, cobrança, teste e resumo; a `RX-TESTE-INTERNA` antiga fica até o PR que apaga os dados de teste | vigente | — |
+| [DEC-334](#dec-334) | Sem botão no painel: saem o "Pausar a assistente" e o "Retomar a assistente"; conectou, responde; desconectou, para; reconectou, volta sozinha; a pausa de propósito é só da Central (`sql/180`) | vigente | — |
+| [DEC-335](#dec-335) | A assistente começa sem a aprovação do responsável técnico: o go-live não espera a declaração, que fica opcional no "Sobre a clínica" (`sql/180`, workflow 23); os Termos pedem a v16, não publicada | vigente | — |
+| [DEC-336](#dec-336) | As mensagens que chegam com o WhatsApp desconectado não são respondidas na reconexão (fica a DEC-272) | vigente | — |
+| [DEC-337](#dec-337) | A `RX-TESTE` é a clínica de teste da cobrança (`sql/180`) e do roteiro de testes; o workflow 02 aceita a `RX-TESTE` | vigente | — |
 | [DEC-099](#dec-099) | Link de pagamento para a consulta marcada pela equipe, só quando ela pede | vigente | — |
 
 ## Códigos antigos
@@ -8612,7 +8616,7 @@ pergunta repetida; a retomada sai do 10**
 - **Questões abertas:** a cláusula 9.2 dos Termos diz "formulário de coleta de informações operacionais"; "Sobre a
   clínica" cumpre isso, mas a próxima versão dos Termos (a v13, da indicação) pode citar o painel pelo nome. Sugestão:
   entra na v13, sem e-mail próprio.
-- **Situação:** vigente. Responde à Q-CP2-3. O código: o `sql/151` e o `sql/152` (o "Reenviar o onboarding"), os
+- **Situação:** vigente; substituída em parte pela [DEC-335](#dec-335) (a aprovação do responsável técnico deixou de ser condição do go-live). Responde à Q-CP2-3. O código: o `sql/151` e o `sql/152` (o "Reenviar o onboarding"), os
   workflows 20, 21, 22, 23 e 25; no `rxsync`, o
   `painel/primeiro.js`, o Hoje e a entrada do painel, as duas páginas antigas e o menu da Central. Os testes: o
   `53_cadastro_progressivo_sql151_teste.sql` e os cenários `20_contratar_antigo_recusado.json`,
@@ -9454,7 +9458,7 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
   da Central (o registro não prova que nada mudou depois: elas continuam só pela Central; para passar ao painel, a
   Central retoma e pausa de novo).
 - **Questões abertas:** nenhuma.
-- **Situação:** vigente. Substitui em parte a [DEC-136](#dec-136) (o "só retoma a pausa que ele mesmo fez"). O código:
+- **Situação:** vigente; substituída em parte pela [DEC-334](#dec-334) (a pausa e a retomada pelo painel saíram). Substitui em parte a [DEC-136](#dec-136) (o "só retoma a pausa que ele mesmo fez"). O código:
   o `sql/165` (a coluna `pausa_pedido_em`, a `rx_painel_pode_retomar`, a `rx_painel_pausa`, o "situacao_pausar" da
   `rx_central_cliente`, o gatilho `cadastro_pausa_limpar` e a `rx_calada_avisar`) e, no `rxsync`, o painel (Hoje, Conta
   › WhatsApp da clínica e o "Reconectar ou trocar o número") e o texto de "Pausar a pedido da clínica" na Central. Os
@@ -10157,7 +10161,7 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
   para todas as clínicas, sem nome de plano nem código de clínica no workflow.
 - **Descartado:** religar todas as paradas na reconexão (ligaria quem foi pausado de propósito); religar no Merge as
   conectadas e paradas (o Jean decide uma por uma).
-- **Situação:** vigente. Muda em parte a DEC-317 (a reconexão religa a parada da desconexão).
+- **Situação:** vigente. Muda em parte pela [DEC-334](#dec-334) (o painel não pausa nem retoma). Muda em parte a DEC-317 (a reconexão religa a parada da desconexão).
 - **Código antigo:** —
 - **Origem:** decisão do Jean de 10/12/2026, trazida pelo orquestrador.
 - **Mapa:** [clientes](mapa/clientes.md), [atendimento](mapa/atendimento.md), [painel-novo](mapa/painel-novo.md),
@@ -10197,8 +10201,9 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
   Política pública já cita a Anthropic desde a v34 (os pacientes e as clínicas podem ler); o aviso de 30 dias da v14 começa a
   sair às clínicas em 11/12/2026 (o e-mail do 25) e o aceite pode ser antecipado (a faixa "Termos atualizados" e o WhatsApp, DEC-322);
   a Anthropic faz a mesma função que a OpenAI já fazia (as respostas da IA, no exterior, já previstas no Anexo II), sem
-  dado novo (que a Anthropic não usa os dados da API para treino, como a Política promete na seção 4.3, ainda não está
-  conferido no repositório: só a OpenAI foi conferida, DEC-169; fica como pendência do Jean); as execuções do 08 não guardam a conversa e a
+  dado novo, e não treina com os dados da API, como a Política promete na seção 4.3: os Termos Comerciais da Anthropic
+  dizem "Anthropic may not train models on Customer Content from Services"
+  (anthropic.com/legal/commercial-terms; conferido pelo Jean em 10/12/2026); as execuções do 08 não guardam a conversa e a
   `ia_uso` só guarda números; a decisão volta atrás num toque (desligar a `ia_claude_todas`) ou pelo revert do
   `sql/178`. O risco termina, clínica a clínica, no aceite da v14 ou no fim dos 30 dias do aviso dela.
 - **O código (saiu):** o `sql/178` (a `rx_ia_escolher`, cópia da do `sql/168`, sem a `rx_ia_claude_termos_ok` no 10 e
@@ -10246,7 +10251,109 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
 - **Por quê:** uma clínica de teste com dono conhecido e sem dado antigo; a marca de interna que já existe evita código
   novo em cada workflow.
 - **Descartado:** trocar o e-mail da `RX-TESTE-INTERNA` (o Jean pediu uma clínica do zero); apagar a antiga neste PR.
-- **Situação:** vigente.
+- **Situação:** vigente. As decisões para o Jean e a pendência do 02 foram respondidas na [DEC-337](#dec-337).
 - **Código antigo:** —
 - **Origem:** decisão do Jean de 10/12/2026, trazida pelo orquestrador.
+- **Mapa:** [banco](mapa/banco.md)
+### DEC-334
+**Sem botão no painel: sai o "Pausar a assistente" e o "Retomar a assistente"; conectou, responde; desconectou, para; reconectou, volta sozinha**
+- **Data:** 10/12/2026.
+- **Contexto:** a resposta do Jean (10/12/2026) à questão da DEC-331, trazida pelo orquestrador: o "Pausar a assistente"
+  do painel sai, e com ele o "Retomar a assistente". A consulta das clínicas conectadas com a assistente parada, rodada
+  pelo Jean antes do Merge da DEC-331, voltou vazia: nenhuma clínica ficou parada pela marca do Merge.
+- **Decisão:**
+  - **o fluxo (sem visual):** a clínica não tem nenhum toque para ligar ou desligar a assistente. O estado segue a
+    conexão: conectado, "Conectado, a assistente está respondendo"; desconectado, "Desconectado, a assistente parou"
+    (volta sozinha ao reconectar, DEC-331). Zero toques entre conectar e funcionar;
+  - **a pausa de propósito é só da Central:** "Pausar a pedido da clínica", suspensão, cobrança, fim do teste e o
+    encerramento continuam, e só a Central desfaz ("Retomar o atendimento" ou "Reativar"). No painel, a clínica pausada
+    pela Central vê o texto da situação, que manda falar com a RXSync, sem botão. A clínica que pediu a pausa pede a
+    volta à RXSync (pelo e-mail ou pela conversa), como pediu a pausa;
+  - **o aviso da Central** depois do "Pausar a pedido da clínica" diz que só a Central retoma, nunca "A clínica pode
+    retomar pelo painel";
+  - **a clínica "Em teste" pausada pela Central** aparece parada no painel, nunca "atendendo" (o painel não exige mais o
+    status Ativo para mostrar a pausa);
+  - **uma aba antiga do painel** que ainda mande pausar ou retomar recebe a recusa, sem gravar nada nem avisar;
+  - **a pausa antiga do painel** (a `pausa_painel_em` de antes desta decisão) continua parada até a Central retomar; a
+    consulta do Jean mostrou que nenhuma clínica conectada está nesse caso.
+- **O código (saiu):** o `sql/180` (a `rx_painel_pausa`, cópia da do `sql/177`, com o estado sempre sem pausar nem
+  retomar e as duas ações recusadas; a `rx_central_cliente`, cópia da do `sql/177`, com o aviso novo); o painel sem os
+  dois botões e sem o diálogo (no `rxsync`, no PR em par); a lista dos caminhos gravada de novo e copiada para cá, com as
+  listas das assistentes (`ia_listas.mjs --gravar`); o teste `23_sem_botao_sql180_teste.sql`; o teste do `sql/177` e os
+  cenários do 29 acertados para a regra nova.
+- **Por quê:** o Jean perdeu uma cliente por um passo a mais entre conectar e funcionar; um botão de pausar no painel é
+  um jeito de a assistente ficar parada sem ninguém perceber.
+- **Descartado:** manter o "Pausar a assistente" só para o dono (o Jean pediu nenhum botão).
+- **Situação:** vigente. Muda em parte a [DEC-317](#dec-317) (a pausa e a retomada pelo painel saem) e a
+  [DEC-331](#dec-331) (o painel não pausa mais a clínica desconectada).
+- **Código antigo:** —
+- **Origem:** resposta do Jean de 10/12/2026, trazida pelo orquestrador.
+- **Mapa:** [atendimento](mapa/atendimento.md), [painel novo](mapa/painel-novo.md), [funcionalidades](mapa/funcionalidades.md)
+### DEC-335
+**A assistente começa sem a aprovação do responsável técnico: conectou, vai ao ar**
+- **Data:** 10/12/2026.
+- **Contexto:** a resposta do Jean (10/12/2026) à questão da DEC-331: a aprovação do conteúdo pelo responsável técnico
+  deixa de ser condição para começar. Pela [DEC-301](#dec-301), o workflow 23 só fazia o go-live da conta nova com a
+  aprovação dada em "Sobre a clínica" (a cláusula 9.2 dos Termos: "Não há Go-live sem esse registro"), e o "Sobre a
+  clínica" não passava sem a declaração.
+- **Decisão:**
+  - **o fluxo (sem visual):** criar a conta, "Sobre a clínica" (o nome, o que atende, o endereço e os horários),
+    "Conectar o WhatsApp" e a assistente no ar. O responsável técnico, o registro no conselho e a declaração ficam no
+    "Sobre a clínica" como **opcionais**: dados, ficam registrados como antes (o nome, o registro, a data, a hora e a
+    versão do conteúdo); sem eles, o cadastro segue;
+  - **o go-live** (o ciclo de 5 minutos e o caminho do link do 23) não confere mais a aprovação: conectou, vai ao ar;
+  - **a conta nova "Em implantação" sem a aprovação** vai a "Conectar o WhatsApp", não volta mais a "Sobre a clínica".
+- **Os Termos (pedem versão nova, ainda não publicada):** a versão em vigor (2026-12-v15) diz na 9.1 que o conteúdo
+  "será submetido ao Responsável Técnico (...) antes do Go-live", na 9.2 "Não há Go-live sem esse registro" e na 5.4
+  (Piloto Supervisionado) que o Go-live ocorre "assim que o Canal de Mensageria é conectado e o conteúdo é aprovado na
+  forma da Cláusula 9". O ajuste é uma versão nova (a v16), com o aviso às clínicas; **não foi publicada** neste PR. O que
+  muda e o aviso estão na descrição do PR (rxsync-sistema, "Os Termos v16 propostos"). Até ela valer, a prática (o
+  go-live sem o registro) fica em desacordo com a 9.2 para quem não deu a aprovação: o risco é a clínica alegar que o
+  conteúdo não foi aprovado e discutir a 9.3 (a aprovação transfere ao Cliente a responsabilidade pelo teor das
+  informações). O que mitiga: o conteúdo é o que a própria clínica escreveu no "Sobre a clínica"; a declaração continua
+  disponível e é registrada quando dada.
+- **O código (saiu):** o `sql/180` (a `rx_painel_primeiro`, cópia da do `sql/151` sem o caso da aprovação; a
+  `rx_conta_minimo`, cópia da do `sql/151`, com a declaração opcional); o workflow 23 sem a trava (o `_aprovado` sempre
+  verdadeiro no "Ler cadastros (link)" e sem o filtro no "Ler cadastros (ciclo)"); o painel com a declaração opcional (no
+  `rxsync`); os cenários `23_golive_sem_aprovacao_rt` e `23_golive_link_sem_aprovacao_rt` (no lugar dos que esperavam
+  a aprovação) e o teste `23_sem_botao_sql180_teste.sql`.
+- **Por quê:** a mesma regra da DEC-334: nenhum passo a mais entre conectar e funcionar.
+- **Descartado:** publicar a v16 neste PR (o orquestrador pediu só o texto e o aviso); tirar o campo do responsável
+  técnico (fica opcional, para quem quer registrar a aprovação).
+- **Situação:** vigente. Substitui em parte a [DEC-301](#dec-301) (a aprovação como condição do go-live).
+- **Código antigo:** —
+- **Origem:** resposta do Jean de 10/12/2026, trazida pelo orquestrador.
+- **Mapa:** [sistema](mapa/sistema.md), [funcionalidades](mapa/funcionalidades.md)
+### DEC-336
+**As mensagens que chegam com o WhatsApp desconectado não são respondidas na reconexão**
+- **Data:** 10/12/2026.
+- **Contexto:** a resposta do Jean (10/12/2026) à questão da DEC-331 (a conferência da CLI-904, que desconectou em
+  10/12, 14h20): pelo código, a mensagem com mais de 10 minutos que a Evolution entrega na reconexão não é respondida
+  ([DEC-272](#dec-272), o "Mensagem é nova?" do 10).
+- **Decisão:** fica como hoje. Na reconexão, a assistente responde só a mensagem nova (até 10 minutos); a que chegou com
+  o WhatsApp desconectado fica para a equipe, na conversa. Nenhum código muda.
+- **Por quê:** responder horas depois a mensagens antigas foi o que causou a DEC-272 (respostas a robôs de banco e
+  repetidas).
+- **Descartado:** responder na reconexão as mensagens do tempo desconectado.
+- **Situação:** vigente. Confirma a DEC-272.
+- **Código antigo:** —
+- **Origem:** resposta do Jean de 10/12/2026, trazida pelo orquestrador.
+- **Mapa:** [atendimento](mapa/atendimento.md)
+### DEC-337
+**A RX-TESTE é a clínica de teste da cobrança e do roteiro de testes**
+- **Data:** 10/12/2026.
+- **Contexto:** as respostas do Jean (10/12/2026) às decisões da [DEC-333](#dec-333).
+- **Decisão:**
+  - **a cobrança de teste:** a `RX-TESTE` é a clínica de teste da cobrança (`cobranca_teste_cliente`, no `sql/180`): as
+    edições de plano e cobrança da ficha da Central valem para ela no sandbox; na produção, ela nunca é cobrada (o 30);
+  - **o roteiro de testes** (`docs/testes/roteiro-final.md`) usa a `RX-TESTE` no lugar da `RX-TESTE-INTERNA`;
+  - **o workflow 02** aceita a `RX-TESTE` como clínica de uma notificação do painel (o "Precisa de você" e o código no
+    aviso), como a `RX-TESTE-INTERNA`;
+  - **o workflow 24** (a aba Assinatura do painel) já aceita a `RX-TESTE`: o "E-mail da assinatura" vai ao e-mail do
+    cadastro dela, que é o do Jean; é o que o teste da cobrança precisa. Nenhuma mudança.
+- **O código (saiu):** o `sql/180` (o passo 5); o 02 (as duas conferências do código da clínica); o roteiro.
+- **Por quê:** uma clínica de teste com dono conhecido para todos os testes.
+- **Situação:** vigente. Responde às decisões para o Jean da DEC-333.
+- **Código antigo:** —
+- **Origem:** resposta do Jean de 10/12/2026, trazida pelo orquestrador.
 - **Mapa:** [banco](mapa/banco.md)

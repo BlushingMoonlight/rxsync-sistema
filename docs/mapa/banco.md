@@ -585,6 +585,15 @@ Cada ponto leva o rótulo dele: [anotação], [risco aceito, DEC-NNN] ou [pendê
   `rx_asaas_pedido_resultado`. A `rx_central_clinicas` vale a do `sql/103` (o limite do vencimento ao reativar o plano
   anual à vista, DEC-215).
 
+### Sem botão e sem a aprovação do responsável técnico (sql/180, DEC-334, DEC-335 e DEC-337)
+
+- Refeitas: a `rx_painel_pausa` (a partir do 177: o estado sempre com `pode_pausar` e `pode_retomar` falsos; o pausar e o
+  retomar do painel recusados, sem gravar); a `rx_central_cliente` (a partir do 177: o aviso do "Pausar a pedido da
+  clínica" diz que só a Central retoma); a `rx_painel_primeiro` (a partir do 151: sem o caso da aprovação) e a
+  `rx_conta_minimo` (a partir do 151: o responsável técnico e a declaração opcionais; dados, a aprovação é registrada
+  como antes). Quem for mexer nessas funções parte do 180.
+- `central_config.cobranca_teste_cliente` passa a `RX-TESTE` (a clínica de teste da cobrança, DEC-337).
+
 ### A clínica de teste nova (sql/179, DEC-333)
 
 - O `sql/179` cria a `RX-TESTE` no `cadastro` (interna, zerada, o e-mail `jean@rxsync.com.br`) e o dono dela no

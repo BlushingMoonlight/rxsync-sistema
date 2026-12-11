@@ -16,7 +16,7 @@ Nunca escreva token, senha ou dado de paciente na #168 nem aqui. Nos testes, use
   - o Adminer saiu: as conferências de banco passam ao **terminal do Postgres** (logo abaixo).
 - **O WhatsApp que cai** (#328 e `rxsync` #156, DEC-251 e DEC-252): o "Reconectar" mostra o código direto, no celular
   é o código de 8 letras e números, e a vigia religa sozinha a conexão travada. A parte Q é nova.
-- **A `RX-TESTE-INTERNA` é a interna nova:** a senha do painel, a chave sandbox do Asaas, o WhatsApp e a chave da API são feitos de novo (itens 2, 4 e 5 da parte 0; passo 0.3 da parte M).
+- **A clínica de teste é a `RX-TESTE`** (DEC-333 e DEC-337): a clínica de teste do roteiro e da cobrança, com o e-mail e o dono do painel `jean@rxsync.com.br`. A senha do painel, a chave sandbox do Asaas, o WhatsApp e a chave da API são feitos nela (itens 2, 4 e 5 da parte 0; passo 0.3 da parte M). A `RX-TESTE-INTERNA` antiga não entra mais no roteiro.
 - **O Reservio** (#220, DEC-173) e as telas dele no padrão do painel (#223, DEC-248):
   - o que fazer no Reservio aparece em Hoje e no "Filtro" da Agenda, com "Já fiz" e "Desfazer";
   - a Nova consulta mostra só os horários livres do Reservio;
@@ -49,11 +49,11 @@ Cada comando termina com `;`. Para sair, `\q`. Onde o roteiro diz "Terminal:", r
 
 | # | O que | Para quê | Como |
 |---|---|---|---|
-| 1 | **Dois e-mails que você abre no iPad** | O do dono da RX-TESTE-INTERNA e um segundo para fazer o papel da secretária | O segundo não pode estar no cadastro de nenhuma clínica nem entrar no painel de outra (o e-mail é único no sistema) |
-| 2 | **Senha do painel da RX-TESTE-INTERNA** (a interna nova) | Equipe, Baixar meus dados, o pedido de exclusão, a pausa, os acessos, a importação (G) e o Projeto 1 (M e N) só funcionam entrando com e-mail, senha e código | rxsync.com.br/painel/, botão "Criar senha", com o e-mail do cadastro da interna nova |
+| 1 | **Dois e-mails que você abre no iPad** | O do dono da RX-TESTE (`jean@rxsync.com.br`) e um segundo para fazer o papel da secretária | O segundo não pode estar no cadastro de nenhuma clínica nem entrar no painel de outra (o e-mail é único no sistema) |
+| 2 | **Senha do painel da RX-TESTE** (a clínica de teste) | Equipe, Baixar meus dados, o pedido de exclusão, os acessos, a importação (G) e o Projeto 1 (M e N) só funcionam entrando com e-mail, senha e código | rxsync.com.br/painel/, botão "Criar senha", com o e-mail do cadastro da RX-TESTE |
 | 3 | **Uma clínica descartável em teste grátis** | Testar a exclusão de verdade (na interna é só "simulado"), o fim do contrato (parte J) e, se quiser, os lembretes e a pesquisa (parte O) | contratar.html, "Começar 7 dias grátis", com um e-mail seu e um CNPJ ou CPF que possa usar. Sem conectar o WhatsApp, o teste não vai ao ar e o Asaas (no sandbox) não cobra nada |
-| 4 | **Chave sandbox do Asaas na RX-TESTE-INTERNA** (parte B) | Link por consulta e pagamento | Terminal: `SELECT cliente_id, ativo, ambiente, conta_nome, status, conectado_em FROM integracoes_pagamento WHERE cliente_id = 'RX-TESTE-INTERNA';`. Sem linha (o normal na interna nova): em Agenda › Ajustes da agenda › Receber dos pacientes, escolha "Asaas da clínica" em "Como a clínica recebe" e toque em "Conectar o Asaas", com uma chave `$aact_hmlg_` (do sandbox, nunca a de produção) |
-| 5 | **WhatsApp conectado na RX-TESTE-INTERNA** (partes A, B, H, M, N e P) | O link pela conversa, os lembretes, a pausa, o Projeto 1 (workflow 23, conexão e go-live) e a assistente com o Reservio | Conecte de novo na interna nova. Sem isso, as partes A2, B2, H2, M, N e P3 a P5 ficam para depois. Quando conectar, A2, B2, M e N podem rodar no mesmo dia |
+| 4 | **Chave sandbox do Asaas na RX-TESTE** (parte B) | Link por consulta e pagamento | Terminal: `SELECT cliente_id, ativo, ambiente, conta_nome, status, conectado_em FROM integracoes_pagamento WHERE cliente_id = 'RX-TESTE';`. Sem linha (o normal na clínica de teste nova): em Agenda › Ajustes da agenda › Receber dos pacientes, escolha "Asaas da clínica" em "Como a clínica recebe" e toque em "Conectar o Asaas", com uma chave `$aact_hmlg_` (do sandbox, nunca a de produção) |
+| 5 | **WhatsApp conectado na RX-TESTE** (partes A, B, H, M, N e P) | O link pela conversa, os lembretes, a pausa, o Projeto 1 (workflow 23, conexão e go-live) e a assistente com o Reservio | Conecte na RX-TESTE. Sem isso, as partes A2, B2, H2, M, N e P3 a P5 ficam para depois. Quando conectar, A2, B2, M e N podem rodar no mesmo dia |
 | 6 | **Conta de teste do Reservio** (nunca a de uma clínica) | A integração (DEC-173 e DEC-248) | Uma conta só para teste no Reservio (a API é do plano Pro), com 2 profissionais e 4 serviços. Para conectar, tenha o token e o ID do negócio. Sem ela, a parte P fica só nos testes automáticos |
 | 7 | **O terminal do Postgres aberto** | Conferir no banco os passos marcados "Terminal" | Acima |
 | 8 | **A Central, em Avisos, aberta** | Os avisos da equipe e de exclusão | — |
@@ -102,7 +102,7 @@ Cada comando termina com `;`. Para sair, `\q`. Onde o roteiro diz "Terminal:", r
 2. No segundo e-mail chega "Convite para o painel da RXSync".
    → Em rxsync.com.br/painel/, botão "Criar senha", com esse e-mail: chega o código. Crie a senha marcando os Termos.
    → Entra no painel. A Central avisa em Avisos (assunto Painel): "uma pessoa da equipe … criou a senha".
-3. Terminal: `SELECT token_autoedicao FROM cadastro WHERE cliente_id = 'RX-TESTE-INTERNA';` antes e depois do passo 2.
+3. Terminal: `SELECT token_autoedicao FROM cadastro WHERE cliente_id = 'RX-TESTE';` antes e depois do passo 2.
    → **Não muda** (só a primeira senha do dono troca a chave interna, `sql/100`).
 4. Como a secretária: abra Agenda, Pacientes e Assistente.
    → Abrem e salvam normalmente.
@@ -111,7 +111,7 @@ Cada comando termina com `;`. Para sair, `\q`. Onde o roteiro diz "Terminal:", r
    → Em Contato e responsável técnico e em Assistente de gestão, os campos ficam travados, com o aviso "Só o dono da conta…".
 6. Como a secretária, em Agenda › Ajustes da agenda › Receber dos pacientes, com "Asaas da clínica":
    → Só a situação aparece, sem "Conectar o Asaas" nem "Desconectar o Asaas".
-7. Terminal: `SELECT quando, detalhe, usuario_id FROM painel_registro WHERE cliente_id = 'RX-TESTE-INTERNA' AND evento = 'acao' ORDER BY quando DESC LIMIT 10;`
+7. Terminal: `SELECT quando, detalhe, usuario_id FROM painel_registro WHERE cliente_id = 'RX-TESTE' AND evento = 'acao' ORDER BY quando DESC LIMIT 10;`
    → As ações da secretária têm `"papel": "equipe"`; as suas, `"papel": "dono"`.
 8. Como dono: Conta › Pessoas › Equipe: remova a secretária.
    → Na aba dela, o próximo toque leva para a tela de entrada.
@@ -126,7 +126,7 @@ Cada comando termina com `;`. Para sair, `\q`. Onde o roteiro diz "Terminal:", r
    → "Mandamos um link para …".
 3. Abra o link do e-mail.
    → A página mostra o que vai acontecer e as datas, e **não confirma sozinha**.
-   → Terminal: `SELECT pedido_em, visto_em, confirmado_em, resultado FROM conta_exclusoes WHERE cliente_id = 'RX-TESTE-INTERNA' ORDER BY id DESC LIMIT 1;` mostra `visto_em` preenchido e `confirmado_em` vazio.
+   → Terminal: `SELECT pedido_em, visto_em, confirmado_em, resultado FROM conta_exclusoes WHERE cliente_id = 'RX-TESTE' ORDER BY id DESC LIMIT 1;` mostra `visto_em` preenchido e `confirmado_em` vazio.
 4. Toque em "Confirmar o cancelamento".
    → Na interna: "Confirmação registrada (clínica interna: simulado…)". O status, o `ativo` e o `cancelar_em` não mudam.
 5. Abra o mesmo link de novo.
@@ -160,7 +160,7 @@ A importação de pacientes por planilha (item 211) está no ar desde o rxsync#3
 **Onde:** painel (`rxsync.com.br/painel/`): **Pacientes › Organizar › Importar pacientes** e **Pacientes › Organizar › Importações** (não confundir com **Agenda › Ajustes da agenda › Integração e planilhas › Importações da agenda**, da DEC-093). Servidor: workflow 24 → `rx_paciente_painel` → `rx_paciente_importar` e `rx_importacao_desfazer` (`sql/026`); tabela `importacoes_pacientes`. Mapa: [painel.md · Pacientes](https://github.com/BlushingMoonlight/rxsync-sistema/blob/main/docs/mapa/painel.md#pacientes) e [jornada 7](https://github.com/BlushingMoonlight/rxsync-sistema/blob/main/docs/mapa/jornadas.md#7-pacientes-cadastro-e-importação).
 
 - [ ] **1. Planilha de teste:** no Numbers, uma planilha com 3 pacientes de teste e as colunas Nome, Telefone, Data de nascimento, Observação e CPF. Exportar como CSV (⋯ › Exportar › CSV).
-- [ ] **2. Importar:** entrar no painel de uma clínica **Gestão** (de preferência a RX-TESTE-INTERNA) com o e-mail e a senha (DEC-097); se a clínica de teste ainda não tem senha, usar o botão **Criar senha**. Depois, **Pacientes › Organizar › Importar pacientes** e escolher o arquivo.
+- [ ] **2. Importar:** entrar no painel de uma clínica **Gestão** (de preferência a RX-TESTE) com o e-mail e a senha (DEC-097); se a clínica de teste ainda não tem senha, usar o botão **Criar senha**. Depois, **Pacientes › Organizar › Importar pacientes** e escolher o arquivo.
   - Na etapa Colunas, **Observação começa em "Não importar"**, e CPF e Observação aparecem em "Ficam só no aparelho".
   - Escolher a coluna Observação: aparece o aviso amarelo.
   - Ver a prévia (com a contagem de observações), marcar a caixa e importar.
@@ -170,23 +170,23 @@ A importação de pacientes por planilha (item 211) está no ar desde o rxsync#3
 
 **Pronta quando:** os 5 passos passaram no iPad, e o resultado foi anotado aqui (o que deu certo e o que estranhou). Se algo der errado: `rxsync` (tela) ou `rxsync-sistema` (servidor).
 
-## H. Pausar a assistente (#185, parte 3; rxsync #76)
+## H. Conectado e desconectado, sem botão (DEC-331, DEC-334)
 
-1. Painel da interna (como dono) › **Assistente** › "Pausar a assistente" › confirme ("Pausar").
-   → A faixa "Assistente pausada" aparece no alto.
-2. *(precisa do item 5)* Mande uma mensagem de paciente para o WhatsApp da interna.
-   → A assistente **não** responde.
-3. Toque em "Retomar a assistente", na faixa.
-   → A faixa some; a próxima mensagem é respondida.
-4. Repita 1 e 3 como a secretária (parte D, antes do passo 8).
-   → Ela também pausa e retoma.
-5. Central › Clientes, a ficha da interna, Ações, "Pausar a pedido da clínica". Depois, no painel, tente retomar.
-   → O painel **não** desfaz a pausa da Central; só a Central desfaz.
+1. Painel da RX-TESTE (como dono) › **Assistente**.
+   → Diz "Conectado, a assistente está respondendo"; **não** há "Pausar a assistente" nem "Retomar a assistente".
+2. *(precisa do item 5)* No WhatsApp da RX-TESTE, em Aparelhos conectados, desconecte o aparelho da RXSync. Espere 15 minutos.
+   → O painel diz "Desconectado, a assistente parou"; uma mensagem de paciente **não** é respondida.
+3. Conecte de novo pelo painel, sem tocar em mais nada.
+   → Em até 5 minutos, volta "Conectado, a assistente está respondendo"; a próxima mensagem é respondida (a do tempo desconectado não, DEC-336).
+4. Central › Clientes, a ficha da RX-TESTE, Ações, "Pausar a pedido da clínica".
+   → O aviso diz que só a Central retoma; o painel mostra a pausa, sem botão. Desconectar e conectar de novo **não** liga.
+5. Central, a mesma ficha, Ações, "Retomar o atendimento".
+   → A assistente volta a responder.
 
 ## I. Acessos recentes (rxsync #76)
 
 1. Painel da interna, como dono › **Conta › Pessoas › Acessos recentes**.
-   → A pausa e a retomada da parte H aparecem, com quem fez, **sem IP**.
+   → As entradas e as ações da parte D aparecem, com quem fez, **sem IP**.
 2. Como a secretária, em Conta.
    → "Acessos recentes" **não** aparece.
 3. Central › Clientes, a ficha da interna, aba **Histórico**, cartão "Acessos recentes" (era "Histórico do painel").
@@ -230,7 +230,7 @@ Os passos 1 (o Telegram), 2 (o formulário da AVX) e 4 (os links de demonstraç�
 
 O código do Projeto 1 fechou em 11/10/2026 sem o teste final (DEC-049). As Partes A e B do roteiro, escritas na #15, nunca foram feitas. O envio pela API, os avisos de eventos e o workflow 14 mandam mensagem a pacientes sem ninguém pedir na hora; o SAIR e o "não contatar" estão prometidos na Política.
 
-**Depende de:** conectar um WhatsApp à RX-TESTE-INTERNA (item 5; J-14 na #167). Sem isso, a IA não responde, os workflows 14 e 28 não enviam e o "paciente" de teste não tem conversa.
+**Depende de:** conectar um WhatsApp à RX-TESTE (item 5; J-14 na #167). Sem isso, a IA não responde, os workflows 14 e 28 não enviam e o "paciente" de teste não tem conversa.
 
 **Onde:**
 - **Parte M (= Parte A do Projeto 1):** workflow 26 (`/webhook/api`); workflow 28 (envio de mensagens); workflow 27 (avisos de eventos e o receptor de teste `/webhook/avisos-teste`); workflow 10 (reconhecer quem volta, pré-consulta, resumo, encaminhado, mensagem da equipe); workflow 24 e o painel (`rxsync.com.br/painel/`: Agenda, Agenda › Lista de espera, Assistente › O que ela faz).
@@ -246,8 +246,8 @@ O código do Projeto 1 fechou em 11/10/2026 sem o teste final (DEC-049). As Part
 
 **Antes de começar:**
 - **Painel:** entre com o e-mail e a senha da clínica de teste e o código que chega no e-mail (DEC-097). Se ela ainda não tem senha, use o botão **Criar senha** com o e-mail do cadastro.
-- **Em todos os comandos:** troque `99998888` pelos 8 últimos números do seu celular, que faz o papel do "paciente". Todo comando do terminal só mexe na `RX-TESTE-INTERNA`.
-- **Médico de teste:** a interna nova nasceu sem médicos. Para os passos 3 a 5, cadastre no painel um médico "Dr. Teste", com um tipo de consulta e horários de atendimento.
+- **Em todos os comandos:** troque `99998888` pelos 8 últimos números do seu celular, que faz o papel do "paciente". Todo comando do terminal só mexe na `RX-TESTE`.
+- **Médico de teste:** a RX-TESTE nasceu sem médicos. Para os passos 3 a 5, cadastre no painel um médico "Dr. Teste", com um tipo de consulta e horários de atendimento.
 - **Anote a hora em que começou** (ex.: `2026-10-20 10:00-03`). Ela é usada na limpeza da Parte M.
 - **Como responder:** passo a passo, com ✅ ou ❌. No ❌, mande o print da conversa ou o resultado do terminal.
 
@@ -255,16 +255,16 @@ O código do Projeto 1 fechou em 11/10/2026 sem o teste final (DEC-049). As Part
 - [ ] **0.1 Como a clínica está hoje.** No terminal, rode e tire um print, que é usado no passo 9:
   ```sql
   SELECT plano, ativo, pausa_humano_horas, numeros_sem_ia, func_agendamento, func_briefing, func_fila, func_reconhecer, func_preconsulta, func_medicos
-  FROM cadastro WHERE cliente_id = 'RX-TESTE-INTERNA';
+  FROM cadastro WHERE cliente_id = 'RX-TESTE';
   ```
   ✅ `plano` = Gestao e `ativo` = SIM.
 - [ ] **0.2 Enterprise e receptor de teste:**
   ```sql
-  UPDATE cadastro SET plano = 'Enterprise' WHERE cliente_id = 'RX-TESTE-INTERNA';
-  SELECT rx_aviso_destino_definir('RX-TESTE-INTERNA', 'https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io/webhook/avisos-teste');
+  UPDATE cadastro SET plano = 'Enterprise' WHERE cliente_id = 'RX-TESTE';
+  SELECT rx_aviso_destino_definir('RX-TESTE', 'https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io/webhook/avisos-teste');
   ```
   ✅ "UPDATE 1" e um texto `whsec_...`. Não precisa guardar.
-- [ ] **0.3 Chave da API:** a interna nova nasceu sem chave, e a do seu atalho era da antiga. Crie uma e copie na hora para o atalho (ela aparece uma vez só): `SELECT rx_api_chave_criar('RX-TESTE-INTERNA', 'Teste Parte A');`. Confira: `SELECT prefixo, nome, criada_em, revogada_em FROM api_chaves WHERE cliente_id = 'RX-TESTE-INTERNA' ORDER BY id DESC;`
+- [ ] **0.3 Chave da API:** a RX-TESTE nasceu sem chave, e a do seu atalho era da antiga. Crie uma e copie na hora para o atalho (ela aparece uma vez só): `SELECT rx_api_chave_criar('RX-TESTE', 'Teste Parte A');`. Confira: `SELECT prefixo, nome, criada_em, revogada_em FROM api_chaves WHERE cliente_id = 'RX-TESTE' ORDER BY id DESC;`
 - [ ] **1. Envio pela API (antes das 20h).** No Atalhos, mande:
   - POST para `https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io/webhook/api`;
   - cabeçalho `Authorization: Bearer rx_...`;
@@ -278,14 +278,14 @@ O código do Projeto 1 fechou em 11/10/2026 sem o teste final (DEC-049). As Part
   5. Responda "ok" no WhatsApp. ✅ A assistente **não** responde: depois de uma mensagem da clínica, ela fica calada naquela conversa por 12 horas (DEC-272).
 - [ ] **2. Avisos de eventos.** No painel, em Agenda: marque uma consulta para "Teste Aviso", telefone `11900000000`, num dia útil; depois mude o horário; depois cancele. Espere 2 minutos e rode:
   ```sql
-  SELECT evento, origem, status, tentativas, ultimo_status, ultimo_erro, criado_em FROM avisos_saida WHERE cliente_id = 'RX-TESTE-INTERNA' ORDER BY id DESC LIMIT 10;
+  SELECT evento, origem, status, tentativas, ultimo_status, ultimo_erro, criado_em FROM avisos_saida WHERE cliente_id = 'RX-TESTE' ORDER BY id DESC LIMIT 10;
   SELECT evento, assinatura_ok, recebido_em FROM avisos_teste_recebidos WHERE recebido_em > now() - interval '2 hours' ORDER BY id DESC LIMIT 10;
   ```
   ✅ Na primeira consulta: `mensagem_enviada · api`, `agendou · painel`, `remarcou · painel` e `cancelou · painel`, todos `enviado` com 200. Na segunda: os mesmos 4, com `assinatura_ok` = true.
 - [ ] **3. Reconhecer quem volta, pré-consulta e resumo.** Ligue os dois botões e veja as perguntas:
   ```sql
-  UPDATE cadastro SET func_reconhecer = 'SIM', func_preconsulta = 'SIM' WHERE cliente_id = 'RX-TESTE-INTERNA';
-  SELECT id, tipo_consulta_id, texto, obrigatoria FROM perguntas_preconsulta WHERE cliente_id = 'RX-TESTE-INTERNA' AND ativo;
+  UPDATE cadastro SET func_reconhecer = 'SIM', func_preconsulta = 'SIM' WHERE cliente_id = 'RX-TESTE';
+  SELECT id, tipo_consulta_id, texto, obrigatoria FROM perguntas_preconsulta WHERE cliente_id = 'RX-TESTE' AND ativo;
   ```
   Se a lista vier vazia, crie no painel a pergunta "Qual o motivo da consulta?" (geral, obrigatória).
 
@@ -298,7 +298,7 @@ O código do Projeto 1 fechou em 11/10/2026 sem o teste final (DEC-049). As Part
   ```sql
   SELECT a.id, a.nome_paciente, a.paciente_id, a.telefone_paciente, a.briefing,
          (SELECT count(*) FROM respostas_preconsulta r WHERE r.agendamento_id = a.id) AS respostas
-  FROM agendamentos a WHERE a.cliente_id = 'RX-TESTE-INTERNA' AND a.criado_em > now() - interval '30 minutes' ORDER BY a.id DESC;
+  FROM agendamentos a WHERE a.cliente_id = 'RX-TESTE' AND a.criado_em > now() - interval '30 minutes' ORDER BY a.id DESC;
   ```
   ✅ Seu telefone, seu código P-, resumo preenchido, `respostas` ≥ 1, e `agendou · ia` no `avisos_saida`.
 - [ ] **4. Botões das funções (Assistente › O que ela faz):**
@@ -315,33 +315,33 @@ O código do Projeto 1 fechou em 11/10/2026 sem o teste final (DEC-049). As Part
          vaga_fim    = date_trunc('day', now()) + interval '3 days 10 hours 30 minutes',
          vaga_medico_id = v.medico_id, vaga_tipo_id = v.id
   FROM (SELECT t.id, t.medico_id FROM tipos_consulta t JOIN medicos m ON m.id = t.medico_id
-        WHERE t.cliente_id = 'RX-TESTE-INTERNA' AND t.ativo AND m.ativo ORDER BY t.id LIMIT 1) v
-  WHERE f.cliente_id = 'RX-TESTE-INTERNA' AND f.status = 'aguardando' AND f.telefone LIKE '%99998888';
+        WHERE t.cliente_id = 'RX-TESTE' AND t.ativo AND m.ativo ORDER BY t.id LIMIT 1) v
+  WHERE f.cliente_id = 'RX-TESTE' AND f.status = 'aguardando' AND f.telefone LIKE '%99998888';
   ```
   ✅ Em Agenda › Lista de espera aparecem o médico preferido e, na vaga, o médico e o tipo.
 - [ ] **6. Painel:** saia e entre de novo. ✅ **Não** chega "👀 Painel aberto" (DEC-043).
 - [ ] **7. Encaminhado:** mande "quero falar com um atendente". ✅ O aviso de atendimento chega, e aparece `encaminhado · ia` no `avisos_saida`.
 - [ ] **8. Mensagem da equipe (por 2 minutos).** Ponha seu celular como número da equipe:
   ```sql
-  UPDATE cadastro SET numeros_sem_ia = CASE WHEN COALESCE(numeros_sem_ia, '') = '' THEN '<seu celular com DDD>' ELSE numeros_sem_ia || ',<seu celular com DDD>' END WHERE cliente_id = 'RX-TESTE-INTERNA';
+  UPDATE cadastro SET numeros_sem_ia = CASE WHEN COALESCE(numeros_sem_ia, '') = '' THEN '<seu celular com DDD>' ELSE numeros_sem_ia || ',<seu celular com DDD>' END WHERE cliente_id = 'RX-TESTE';
   ```
   Mande "teste da equipe". ✅ Ela não responde, e aparece `mensagem_equipe · equipe · enviado`.
 
-  Volte na hora: `UPDATE cadastro SET numeros_sem_ia = '<valor do print 0.1>' WHERE cliente_id = 'RX-TESTE-INTERNA';`
+  Volte na hora: `UPDATE cadastro SET numeros_sem_ia = '<valor do print 0.1>' WHERE cliente_id = 'RX-TESTE';`
 - [ ] **9. Voltar ao normal (obrigatório).** Primeiro desfaça as mudanças e veja as consultas criadas no teste:
   ```sql
-  SELECT rx_aviso_destino_desligar('RX-TESTE-INTERNA');
-  UPDATE cadastro SET plano = 'Gestao', func_preconsulta = '<print 0.1>', func_reconhecer = '<print 0.1>', pausa_humano_horas = '<print 0.1>' WHERE cliente_id = 'RX-TESTE-INTERNA';
-  UPDATE fila_espera SET status = 'removida' WHERE cliente_id = 'RX-TESTE-INTERNA' AND status IN ('aguardando', 'oferecida') AND telefone LIKE '%99998888';
+  SELECT rx_aviso_destino_desligar('RX-TESTE');
+  UPDATE cadastro SET plano = 'Gestao', func_preconsulta = '<print 0.1>', func_reconhecer = '<print 0.1>', pausa_humano_horas = '<print 0.1>' WHERE cliente_id = 'RX-TESTE';
+  UPDATE fila_espera SET status = 'removida' WHERE cliente_id = 'RX-TESTE' AND status IN ('aguardando', 'oferecida') AND telefone LIKE '%99998888';
   SELECT rx_api_chave_revogar('<prefixo da chave do 0.3>');
-  SELECT id, nome_paciente, inicio, status, criado_em FROM agendamentos WHERE cliente_id = 'RX-TESTE-INTERNA' AND criado_em >= '<hora do início do teste>' ORDER BY id;
+  SELECT id, nome_paciente, inicio, status, criado_em FROM agendamentos WHERE cliente_id = 'RX-TESTE' AND criado_em >= '<hora do início do teste>' ORDER BY id;
   ```
   Se só aparecerem consultas do teste, apague-as e confira o cadastro:
   ```sql
-  DELETE FROM respostas_preconsulta WHERE cliente_id = 'RX-TESTE-INTERNA' AND agendamento_id IN (SELECT id FROM agendamentos WHERE cliente_id = 'RX-TESTE-INTERNA' AND criado_em >= '<hora do início do teste>');
-  DELETE FROM agendamentos WHERE cliente_id = 'RX-TESTE-INTERNA' AND criado_em >= '<hora do início do teste>';
-  DELETE FROM pacientes WHERE cliente_id = 'RX-TESTE-INTERNA' AND nome = 'Teste Aviso';
-  SELECT plano, pausa_humano_horas, numeros_sem_ia, func_agendamento, func_briefing, func_fila, func_reconhecer, func_preconsulta, rx_aviso_ligado('RX-TESTE-INTERNA') AS avisos_ligados FROM cadastro WHERE cliente_id = 'RX-TESTE-INTERNA';
+  DELETE FROM respostas_preconsulta WHERE cliente_id = 'RX-TESTE' AND agendamento_id IN (SELECT id FROM agendamentos WHERE cliente_id = 'RX-TESTE' AND criado_em >= '<hora do início do teste>');
+  DELETE FROM agendamentos WHERE cliente_id = 'RX-TESTE' AND criado_em >= '<hora do início do teste>';
+  DELETE FROM pacientes WHERE cliente_id = 'RX-TESTE' AND nome = 'Teste Aviso';
+  SELECT plano, pausa_humano_horas, numeros_sem_ia, func_agendamento, func_briefing, func_fila, func_reconhecer, func_preconsulta, rx_aviso_ligado('RX-TESTE') AS avisos_ligados FROM cadastro WHERE cliente_id = 'RX-TESTE';
   ```
   ✅ Gestao, `avisos_ligados` = false e o resto igual ao print 0.1.
 
@@ -356,19 +356,19 @@ Conte uns 35 minutos.
 - [ ] **0. Preparo.** Os pacientes de teste nascem com `conversou_em` preenchido; sem isso, nenhum aviso sai:
   ```sql
   INSERT INTO pacientes (paciente_id, cliente_id, telefone, nome, conversou_em)
-  SELECT rx_novo_paciente_id(), 'RX-TESTE-INTERNA', p.telefone, n, now() - interval '1 day'
-  FROM (SELECT telefone FROM pacientes WHERE cliente_id = 'RX-TESTE-INTERNA' AND telefone LIKE '%99998888' LIMIT 1) p,
+  SELECT rx_novo_paciente_id(), 'RX-TESTE', p.telefone, n, now() - interval '1 day'
+  FROM (SELECT telefone FROM pacientes WHERE cliente_id = 'RX-TESTE' AND telefone LIKE '%99998888' LIMIT 1) p,
        unnest(ARRAY['Teste Retorno', 'Teste Google', 'Teste Sumiu']) n;
   INSERT INTO agendamentos (cliente_id, paciente_id, nome_paciente, telefone_paciente, servico, inicio, fim, status, criado_por, conversa_id, pesquisa_enviada_em)
-  SELECT 'RX-TESTE-INTERNA', p.paciente_id, p.nome, p.telefone, 'Consulta de teste',
+  SELECT 'RX-TESTE', p.paciente_id, p.nome, p.telefone, 'Consulta de teste',
          now() - x.dias, now() - x.dias + interval '30 minutes', 'confirmado', 'manual',
-         (SELECT conversa_id FROM agendamentos WHERE cliente_id = 'RX-TESTE-INTERNA' AND telefone_paciente LIKE '%99998888' AND conversa_id IS NOT NULL ORDER BY criado_em DESC LIMIT 1),
+         (SELECT conversa_id FROM agendamentos WHERE cliente_id = 'RX-TESTE' AND telefone_paciente LIKE '%99998888' AND conversa_id IS NOT NULL ORDER BY criado_em DESC LIMIT 1),
          x.pesquisa
   FROM pacientes p
   JOIN (VALUES ('Teste Retorno', interval '35 days',  NULL::timestamptz),
                ('Teste Google',  interval '3 days',   now() - interval '2 days 5 minutes'),
                ('Teste Sumiu',   interval '200 days', NULL::timestamptz)) x(nome, dias, pesquisa) ON x.nome = p.nome
-  WHERE p.cliente_id = 'RX-TESTE-INTERNA' AND p.telefone LIKE '%99998888';
+  WHERE p.cliente_id = 'RX-TESTE' AND p.telefone LIKE '%99998888';
   ```
   ✅ "INSERT 0 3" duas vezes. Se der "INSERT 0 0": mande uma mensagem para o WhatsApp da clínica de teste e rode de novo.
 - [ ] **1. Ligar os avisos.**
@@ -377,20 +377,20 @@ Conte uns 35 minutos.
   - Não escreva para a clínica até o passo 3. Se escrever, o convite do Google fica `parado`.
 - [ ] **2. Os 3 avisos.** Em até uns 35 minutos chegam os 3, cada um terminando com "…responda SAIR.". Confira:
   ```sql
-  SELECT p.nome, e.tipo, e.status, e.motivo, e.enviado_em FROM relacionamento_envios e JOIN pacientes p ON p.paciente_id = e.paciente_id WHERE e.cliente_id = 'RX-TESTE-INTERNA' ORDER BY e.id DESC LIMIT 10;
+  SELECT p.nome, e.tipo, e.status, e.motivo, e.enviado_em FROM relacionamento_envios e JOIN pacientes p ON p.paciente_id = e.paciente_id WHERE e.cliente_id = 'RX-TESTE' ORDER BY e.id DESC LIMIT 10;
   ```
   ✅ `google · enviado`, `retorno · enviado` e `reativacao · enviado`, com pelo menos 90 segundos entre eles.
 - [ ] **3. Responder e SAIR.**
   1. Mande "quero marcar". ✅ Ela oferece horários.
   2. Mande "SAIR". ✅ Ela confirma em uma frase.
-  3. Rode `SELECT nome, nao_contatar_em FROM pacientes WHERE cliente_id = 'RX-TESTE-INTERNA' AND telefone LIKE '%99998888';`. ✅ Todos com data.
-  4. Prova: rode `DELETE FROM relacionamento_envios WHERE cliente_id = 'RX-TESTE-INTERNA' AND tipo = 'retorno';` e espere 20 minutos. ✅ Nenhum aviso novo.
+  3. Rode `SELECT nome, nao_contatar_em FROM pacientes WHERE cliente_id = 'RX-TESTE' AND telefone LIKE '%99998888';`. ✅ Todos com data.
+  4. Prova: rode `DELETE FROM relacionamento_envios WHERE cliente_id = 'RX-TESTE' AND tipo = 'retorno';` e espere 20 minutos. ✅ Nenhum aviso novo.
 - [ ] **4. Limpeza:**
   ```sql
-  DELETE FROM relacionamento_envios WHERE cliente_id = 'RX-TESTE-INTERNA';
-  DELETE FROM agendamentos WHERE cliente_id = 'RX-TESTE-INTERNA' AND nome_paciente LIKE 'Teste %';
-  DELETE FROM pacientes WHERE cliente_id = 'RX-TESTE-INTERNA' AND nome LIKE 'Teste %';
-  UPDATE pacientes SET nao_contatar_em = NULL WHERE cliente_id = 'RX-TESTE-INTERNA' AND telefone LIKE '%99998888';
+  DELETE FROM relacionamento_envios WHERE cliente_id = 'RX-TESTE';
+  DELETE FROM agendamentos WHERE cliente_id = 'RX-TESTE' AND nome_paciente LIKE 'Teste %';
+  DELETE FROM pacientes WHERE cliente_id = 'RX-TESTE' AND nome LIKE 'Teste %';
+  UPDATE pacientes SET nao_contatar_em = NULL WHERE cliente_id = 'RX-TESTE' AND telefone LIKE '%99998888';
   ```
   No painel (Assistente › Como ela fala › Mensagens automáticas), desligue os dois avisos (e a pesquisa, se quiser).
 
@@ -401,7 +401,7 @@ As outras sobras (o print do `sql/023`, a grade do Dr. Teste e a limpeza da cons
 
 ## O. Lembretes de consulta e pesquisa de satisfação (workflow 11; escrita em 27/10/2026)
 
-**Por que não na interna:** o workflow 11 pula a RX-TESTE-INTERNA nos lembretes e na pesquisa (`interna = 'SIM'`, decisão do Jean de 11/10 e DEC-020); ela só recebe a oferta da lista de espera. **Não mude o `interna` da interna para testar:** os workflows 25 e 31 passariam a tratá-la como cliente (fim do teste, cobrança).
+**Por que não na interna:** o workflow 11 pula a RX-TESTE nos lembretes e na pesquisa (`interna = 'SIM'`, decisão do Jean de 11/10 e DEC-020); ela só recebe a oferta da lista de espera. **Não mude o `interna` da interna para testar:** os workflows 25 e 31 passariam a tratá-la como cliente (fim do teste, cobrança).
 
 **Como testar sem mexer em cliente real:** use a **clínica descartável** (item 3 / J-16), em teste grátis **no plano Gestão** (a pesquisa é só do Gestão e do Enterprise), **antes** da parte E7 (a exclusão encerra o teste). Ela não é interna, então recebe lembretes e pesquisa como qualquer clínica. Para isso ela precisa de um WhatsApp conectado (go-live): use o mesmo número de teste do J-14, conectado nela durante este teste (um número só fica numa clínica por vez; depois, reconecte na interna). O "paciente" é o seu celular. Use só dados inventados.
 
@@ -454,7 +454,7 @@ a primeira clínica de verdade pode conectar.
   2. Marque "Esta conta do Reservio é só de teste".
   3. Toque em **Conectar**.
   → Abre o passo 2, "Quais serviços a assistente oferece?", com os 4 serviços e a duração de cada um.
-  → Terminal: `SELECT business_id, status, teste_confirmado_em IS NOT NULL AS teste, leitura_completa FROM integracoes_agenda WHERE cliente_id = 'RX-TESTE-INTERNA';` ✅ `teste` = true.
+  → Terminal: `SELECT business_id, status, teste_confirmado_em IS NOT NULL AS teste, leitura_completa FROM integracoes_agenda WHERE cliente_id = 'RX-TESTE';` ✅ `teste` = true.
 - [ ] **2. Conectar, passo 2, e a página do Reservio.**
   1. Marque os 4 serviços e toque em **Concluir**.
      → "Reservio conectado." e a página do Reservio, sem "Salvar" e sem cartões.
@@ -486,7 +486,7 @@ a primeira clínica de verdade pode conectar.
   ✅ Ela não confirma e oferece outro horário. Nada novo aparece no Reservio.
 - [ ] **5. Remarcar e cancelar pela assistente; o que fazer no Reservio.** Peça para remarcar a consulta do passo 3.
   - ✅ A reserva nova aparece no Reservio na hora.
-  - ✅ O WhatsApp de avisos da interna recebe o aviso da reserva antiga, que manda olhar Hoje, em "Precisa de você". Se a interna nova ainda não tem esse número, o aviso vai à Central, em Avisos, sem dado do paciente.
+  - ✅ O WhatsApp de avisos da interna recebe o aviso da reserva antiga, que manda olhar Hoje, em "Precisa de você". Se a RX-TESTE ainda não tem esse número, o aviso vai à Central, em Avisos, sem dado do paciente.
   - ✅ No painel, **Hoje** mostra, em "Precisa de você", "1 para fazer no Reservio". O toque abre a Agenda no "Filtro" **Para fazer no Reservio**, com "Cancele a reserva antiga (remarcada)", feito pelo paciente.
   - Toque em **Já fiz**. ✅ A tarefa sai da lista e aparece "Feito." com **Desfazer**.
   - Toque em **Desfazer** (em poucos segundos). ✅ A tarefa volta.
@@ -517,14 +517,14 @@ a primeira clínica de verdade pode conectar.
   - ✅ A Central avisa uma vez, em Avisos.
   - ✅ A assistente, pedida para marcar, passa para a equipe.
   - ✅ A Nova consulta volta à folha de sempre, com a hora à mão.
-  - Terminal: `SELECT status FROM integracoes_agenda WHERE cliente_id = 'RX-TESTE-INTERNA';` ✅ `token_recusado`.
+  - Terminal: `SELECT status FROM integracoes_agenda WHERE cliente_id = 'RX-TESTE';` ✅ `token_recusado`.
   - Toque em **Conectar de novo** e use o token novo. ✅ O passo 2 abre com os serviços que estavam marcados, e **Concluir** volta tudo. O "quando usar" fica; o profissional volta a "Todos".
 - [ ] **9. O mesmo negócio em duas clínicas.** Na clínica descartável (item 3), tente conectar o **mesmo** token.
   ✅ "Este negócio do Reservio já está ligado a outra clínica da RXSync", e nada é gravado.
 - [ ] **10. Desconectar.** Na interna, no fim da página do Reservio, **Desconectar do Reservio**, e confirme.
   - ✅ As consultas que vieram do Reservio somem da Agenda.
   - ✅ "Para fazer no Reservio" some de Hoje e do "Filtro".
-  - ✅ Terminal: `SELECT ativo, token_cripto IS NULL AS sem_token FROM integracoes_agenda WHERE cliente_id = 'RX-TESTE-INTERNA';` mostra `ativo` = false e `sem_token` = true.
+  - ✅ Terminal: `SELECT ativo, token_cripto IS NULL AS sem_token FROM integracoes_agenda WHERE cliente_id = 'RX-TESTE';` mostra `ativo` = false e `sem_token` = true.
 
 **O que este roteiro ainda confirma (perguntas da #220):**
 - se a reserva aceita o profissional escolhido (passo 3, item 4);
@@ -535,7 +535,7 @@ a primeira clínica de verdade pode conectar.
 
 ## Q. O WhatsApp que cai (DEC-251 e DEC-252; #328 e `rxsync` #156)
 
-Com a `RX-TESTE-INTERNA` conectada (item 5 da parte 0) e o celular dela na mão. O código só aparece com o WhatsApp
+Com a `RX-TESTE` conectada (item 5 da parte 0) e o celular dela na mão. O código só aparece com o WhatsApp
 desconectado: por isso, cada passo começa desconectando.
 
 1. **A queda e o alerta.** No WhatsApp da interna, em Aparelhos conectados, desconecte o aparelho da RXSync.
