@@ -2,7 +2,7 @@
   "_sobre": "Workflow 03 · a limpeza dos prazos depois do sql/107 (DEC-221, #267): as tabelas e funções demo_* saíram e a rx_limpeza_prazos não chama mais a demo_limpar. Esperado: o nó \"Apagar prazos do sistema\" roda sem erro e segue para o próximo; a função devolve as 9 chaves (a do cadastro parado há 12 meses desde o sql/121, a das marcas dos leads desde o sql/124, as duas do chat da Maria desde o sql/125 e a da integração de agenda desde o sql/167), sem a \"demo\"; não sobra nenhuma tabela nem função demo_*; o mini teste de 100 dias sai (a função continua apagando). (antes: psql -c \"INSERT INTO mini_teste (telefone, clinica, especialidade, criado_em) VALUES ('5541999990003', 'Clínica Velha', 'cardiologia', now() - interval '100 days')\")",
   "_espera": [
     "Apagar prazos do sistema → Ler token do Chatwoot",
-    "\"chaves\":\"cadastro_5_anos,cadastro_parado_12_meses,chamados,chat_pedidos,chat_textos,integracao_agenda,leads_marcas,mini_teste,pacientes_exclusoes\"",
+    "\"chaves\":\"cadastro_5_anos,cadastro_parado_12_meses,chamados,chat_pedidos,chat_textos,integracao_agenda,leads_marcas,maria_lead_eventos,mini_teste,pacientes_exclusoes\"",
     "\"demo_tabelas\":\"0\"",
     "\"demo_funcoes\":\"0\"",
     "\"mini_teste\":\"0\""

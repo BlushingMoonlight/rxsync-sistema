@@ -71,6 +71,7 @@ Jean ter o código, e as fontes (Figtree e Inter) servidas do próprio site, sem
 | 44 | Site - Avisar a Maria | todo minuto | `maria_saida`, `config_segredos` (`rx_maria_saida_lote`); `chat_pedidos` (`rx_chat_atrasados`, `sql/125`); `central_config`, `config_segredos`, `maria_saida` (`rx_chat_queda_aviso`, `sql/145`) | `maria_saida` (`rx_maria_saida_resultado`, que também apaga a dúvida do pedido do chat entregue); `estado_workflows` (`44_chat_queda`, a hora do último aviso da queda) | 02 (a falha, sem dado pessoal; o pedido do chat não entregue em 10 minutos, em Vendas, com a dúvida e sem o contato; o chat fora do ar pela fila parada, em Alertas, uma vez por hora, sem dado pessoal, DEC-293) | a API da Maria (`/webhook/api/v1/eventos`), desligada até o Jean ligar (DEC-260) |
 | 45 | Site - Chat da Maria | webhook `POST /chat-maria` (a janela do chat em `assets/chat-maria.js`) | `central_config`, `config_segredos`, `maria_saida` (`rx_chat_estado`); `central_acesso` (o e-mail do Jean) | `chat_pedidos` e, com a Maria atendendo, `maria_saida` (`rx_chat_pedido_gravar`, `sql/125`) | 02 (Vendas: com a Maria, sem a dúvida; na reserva, com a dúvida, Q-CM-7) | Resend (na reserva, um e-mail ao Jean sem dado pessoal, dentro do teto do dia, DEC-267) |
 | 46 | Site - Pessoa que saiu da Maria | webhook `POST /maria/saida` (a Maria, com o cabeçalho `x-ml-chave`) | `config_segredos` (o SHA-256 da chave), `cadastro`, `mini_teste`, `pedidos_demonstracao`, `chat_pedidos` (o telefone de quem tem o código) | `maria_saiu_recebidos`, `maria_bloqueados`, `maria_saida` (o que ia à pessoa desiste) (`rx_maria_pessoa_saiu`, `sql/134`) | — | — (nasce desligado: 503 até o Jean gerar a chave, DEC-278) |
+| 48 | Site - Lead atualizado pela Maria | webhook `POST /maria/lead` (a Maria, com o cabeçalho `x-ml-chave`, a mesma do 46) | `config_segredos` (o SHA-256 da chave), `central_config` (`maria_lead_atualizado`), as fontes dos leads (`rx_maria_ref_telefone`, `rx_leads`) | `maria_lead_eventos`, `leads_marcas` (a marca da Maria) (`rx_maria_lead_atualizado`, `sql/182`) | — | — (nasce desligado: 503 até o `SIM`, DEC-341) |
 | 47 | Site - Retomada do cadastro | de 15 em 15 minutos; webhook `POST /retomada/parar` (a `parar-de-receber.html` e o `List-Unsubscribe`) | `cadastro`, `conta_codigos`, `estado_workflows` (o 25 e a retomada), `retomada_parar`, `maria_bloqueados`, a API da Maria (`/webhook/api/v1/leads`) | o Resend (o e-mail), `retomada_envios`, `retomada_links`, `retomada_parar`, `maria_saida` (o conectar) (`sql/153`) | o 02 ("Notificar (retomada)") | — (nasce desligado: as chaves `retomada_*` da `central_config`, DEC-303) |
 O 42 (Site - Datalog da demo) existia só pela demonstração do antigo cliente Enterprise e saiu com ela (DEC-221, #267).
 
@@ -255,6 +256,41 @@ flowchart LR
   credencial do n8n da Maria (Header Auth, cabeçalho `x-ml-chave`); o banco guarda só o SHA-256. Rodar de novo troca a
   chave. Desligar: apagar a linha `maria_saida_chave_sha256` da `config_segredos`.
 - O 46 não guarda execuções. O telefone e o HMAC não são guardados; só o código do telefone (HMAC-SHA256 com o segredo `maria_bloqueio_segredo`, gerado no banco), na `maria_bloqueados`. O que ia à Maria sobre a pessoa sai da fila no estado `saiu`.
+
+## 48: o lead atualizado pela Maria (sql/182, DEC-341)
+
+A Maria conta o que fez com cada lead que a RXSync mandou a ela (o `lead.atualizado`, Q-LD-2 da DEC-264), e a Central
+mostra no lead. Só o estado e a hora; nada da conversa.
+
+```mermaid
+flowchart LR
+  M[Maria: escreveu, a pessoa respondeu,<br/>pediu o link, criou o teste, sem interesse] -->|POST /maria/lead, x-ml-chave| W[48]
+  W --> F{rx_maria_lead_atualizado}
+  F -->|maria_lead_atualizado vazia ou sem a chave| D[503: desligado]
+  F -->|chave, campos, tipo, repetido, limite| E[401, 400, 403, 409, 429 ou 200 duplicado]
+  F -->|código que a RXSync não conhece| N[404]
+  F -->|certo| A[202]
+  A --> T[(maria_lead_eventos: o estado, a hora, o código)]
+  A --> K[(leads_marcas: Em conversa, ou encerrado Não quis)]
+  T -.-> C[Central › Leads: no item, no lead e na linha do tempo]
+```
+
+| Resposta | Quando |
+|---|---|
+| 202 `{recebido, evento_id, duplicado: false}` | o evento certo de um lead que a RXSync conhece |
+| 200 `{…, duplicado: true}` | o mesmo `evento_id` com o mesmo conteúdo |
+| 400 `{erro: "campo", campo}` | campo faltando, a mais ou fora do formato (o corpo tem exatamente `versao`, `evento_id`, `tipo`, `ocorrido_em`, `ref_externa` e `dados.estado`; a data no futuro também) |
+| 401 `{erro: "chave"}` | a chave não bate com o SHA-256 guardado |
+| 403 `{erro: "tipo_nao_permitido"}` | outro tipo que não `lead.atualizado` |
+| 404 `{erro: "lead_desconhecido"}` | o código não é de nenhum lead da RXSync (ou o lead já saiu no prazo da Política) |
+| 409 `{erro: "evento_id_repetido"}` | o mesmo `evento_id` com outro conteúdo |
+| 429 `{erro: "limite", tente_depois_min: 1}` | mais de 120 eventos num minuto |
+| 503 | desligado ou o banco fora: a Maria tenta de novo |
+
+- **Ligar:** depois do PR da Maria, um SQL num PR põe `SIM` na `maria_lead_atualizado`. A chave é a do 46
+  (`rx_maria_saida_chave_nova()`, já gerada quando o 46 ligou).
+- O 48 não guarda execuções. A linha da `maria_lead_eventos` sai em 90 dias; a marca da Maria segue as marcas do Jean
+  (12 meses, ou quando o lead some).
 
 ## 47: a retomada do cadastro (sql/153, DEC-303)
 
@@ -694,4 +730,5 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-303](../decisoes.md#dec-303) · O workflow 47 e a `parar-de-receber.html`: a retomada do cadastro por e-mail (`sql/153`), com o "não quero receber" e a consulta à Maria; nasce desligado (o CP-6)
 - [DEC-309](../decisoes.md#dec-309) · O mini teste (40) grava o consumo do cache de prompt da OpenAI no teste, só números, sem mudar o pedido à OpenAI (`sql/156`)
 - [DEC-324](../decisoes.md#dec-324) · O mini teste: valores de exemplo ditos como exemplo e só se perguntarem, o próximo passo (o horário da avaliação) em toda resposta e a origem "página inicial" (`sql/171`)
+- [DEC-341](../decisoes.md#dec-341) · O workflow 48: o `lead.atualizado` da Maria chega à Central (`sql/182`); o lead vai a "Em conversa" ou "Não quis"; nasce desligado
 - [DEC-325](../decisoes.md#dec-325) · De onde a pessoa veio: só o domínio, guardado na aba e mandado com o teste, o chat e o pedido de demonstração; "veio de" na Central › Leads; Política v35 (`sql/172`)

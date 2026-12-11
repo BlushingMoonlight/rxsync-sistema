@@ -580,6 +580,7 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-238](../decisoes.md#dec-238) · A credencial única do Postgres nos workflows fica (risco aceito, ponto 5)
 - [DEC-257](../decisoes.md#dec-257) · A ficha mostra "desconectado pelo WhatsApp, precisa reconectar" (`central_whatsapp.motivo`, `sql/120`)
 - [DEC-264](../decisoes.md#dec-264) · Os leads (desenho aprovado, `docs/front/leads.md`): a seção Leads em Operação, na barra e no trilho; as listas saem do Crescimento; um lead por pessoa; a Maria devolve `lead.atualizado`
+- [DEC-341](../decisoes.md#dec-341) · O que a Maria fez com cada lead (o `lead.atualizado`, workflow 48, `sql/182`): no item, no lead e na linha do tempo; o lead vai a "Em conversa" ou "Não quis"
 - [DEC-267](../decisoes.md#dec-267) · O código dos leads (`sql/124`, o 04, a seção Leads) e o teto de 30 e-mails de lead por dia ao Jean, com um resumo quando passa
 - [DEC-266](../decisoes.md#dec-266) · O chat da Maria: o pedido do chat em Avisos (Vendas, com a dúvida na reserva) e como lead ("Chat do site", `#leads/h-CHAT-NNN`, `sql/125`)
 - [DEC-268](../decisoes.md#dec-268) · O pedido do chat com o mesmo `h-CHAT-NNN` no endereço e nas marcas do "Já respondi" e do "Encerrar o lead" (`sql/126`)
