@@ -32,7 +32,7 @@ O repositório do antigo cliente Enterprise, do projeto do antigo cliente Enterp
   `n8n/` ou `sql/`: primeiro o workflow 00 (se mudou), depois os SQL novos (pelo `/webhook/aplicar-sql`), depois os
   outros workflows (pela API do n8n); o workflow cujo arquivo saiu da pasta `n8n/` é desligado e arquivado no n8n
   (`scripts/despublicar_n8n.mjs`, DEC-224). Todo dia às 6h a Action **Cópia diária do n8n** (`backup.yml`) traz os workflows de
-  volta (commits `[backup]`). Documentos (`docs/`, `.github/`, `README.md`) não publicam nada.
+  volta (commits `[backup]`; a cópia compara o conteúdo do JSON, não o texto, e não regrava o arquivo quando só mudou a ordem das chaves ou o espaço). Documentos (`docs/`, `.github/`, `README.md`) não publicam nada.
 - **Dados que o repositório guarda:** só a estrutura do banco, código e dados de teste fictícios
   (`scripts/cenarios/`). Exceções conhecidas:
   - um e-mail pessoal em `sql/005_clinica_teste_interna.sql` (SQL já aplicado; não se edita);
@@ -66,7 +66,7 @@ O repositório do antigo cliente Enterprise, do projeto do antigo cliente Enterp
   | `etiquetas.yml` (Sincronizar etiquetas) | só pelo botão (Actions › Run workflow) | `contents: read`, `issues: write` | nenhum |
   | `maria.yml` (Publicar na Maria) | Merge que muda `maria/`; à mão (também depois de mudar o preço) | `contents: read` | `MARIA_URL`, `MARIA_CHAVE_CONHECIMENTO` (sem eles, desligada) |
 
-- **Credenciais do n8n** (o valor fica só no n8n; aqui, o nome e quem usa):
+- **Credenciais do n8n** (o valor fica só no n8n; aqui, o nome e quem usa). A lista com nome, tipo, id e serviço de cada uma é `scripts/credenciais.json`: todo nó de `n8n/` cita a credencial pelo nome e pelo id, e só no serviço dela (o `verificar.mjs` acusa credencial sem id, fora da lista ou em outro serviço). Credencial nova entra na lista no mesmo PR que a usa:
 
   | Credencial | Para quê | Workflows |
   |---|---|---|
