@@ -367,6 +367,7 @@ correspondente.
 | [DEC-335](#dec-335) | A assistente começa sem a aprovação do responsável técnico: o go-live não espera a declaração, que fica opcional no "Sobre a clínica" (`sql/180`, workflow 23); os Termos pedem a v16, não publicada | vigente | — |
 | [DEC-336](#dec-336) | As mensagens que chegam com o WhatsApp desconectado não são respondidas na reconexão (fica a DEC-272) | vigente | — |
 | [DEC-337](#dec-337) | A `RX-TESTE` é a clínica de teste da cobrança (`sql/180`) e do roteiro de testes; o workflow 02 aceita a `RX-TESTE` | vigente | — |
+| [DEC-339](#dec-339) | Os Termos 2026-12-v16: a aprovação do responsável técnico deixa de ser condição para o go-live (5.4, 5.5, 9.1 a 9.4); o aviso de 30 dias pelo `termos_versoes` (`sql/181`) e o 25 | vigente | — |
 | [DEC-099](#dec-099) | Link de pagamento para a consulta marcada pela equipe, só quando ela pede | vigente | — |
 
 ## Códigos antigos
@@ -10315,8 +10316,8 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
   disponível e é registrada quando dada. Contraria também a 5.5 ("registrada a aprovação de conteúdo na forma da
   Cláusula 9 (...) a Plataforma passa a operar"). O risco maior é da RXSync: sem o registro, a 9.3 não transfere ao
   Cliente a responsabilidade pelo teor das informações, que pode ficar com a RXSync. O desacordo dura, clínica a clínica,
-  até a v16 valer para ela (o aviso de 30 dias ou o aceite). **Publicar a v16 é a próxima tarefa** (a versão, a cópia
-  para o endereço fixo e o aviso; o texto proposto está na descrição do PR).
+  até a v16 valer para ela (o aviso de 30 dias ou o aceite). A v16 saiu na [DEC-339](#dec-339) (a versão, a cópia para o
+  endereço fixo e o aviso de 30 dias), que fecha esse risco clínica a clínica, quando a v16 passa a valer para ela.
 - **O código (saiu):** o `sql/180` (a `rx_painel_primeiro`, cópia da do `sql/151` sem o caso da aprovação; a
   `rx_conta_minimo`, cópia da do `sql/151`, com a declaração opcional); o workflow 23 sem a trava (o `_aprovado` sempre
   verdadeiro no "Ler cadastros (link)" e sem o filtro no "Ler cadastros (ciclo)"); o painel com a declaração opcional (no
@@ -10362,3 +10363,31 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
 - **Código antigo:** —
 - **Origem:** resposta do Jean de 10/12/2026, trazida pelo orquestrador.
 - **Mapa:** [banco](mapa/banco.md)
+
+### DEC-339
+**Os Termos 2026-12-v16: a aprovação do responsável técnico deixa de ser condição para o go-live**
+- **Data:** 11/12/2026.
+- **Contexto:** a [DEC-335](#dec-335) tirou a trava do go-live, e os Termos v15 ainda diziam "Não há Go-live sem esse
+  registro" (9.2). O orquestrador pediu a v16 pelo caminho de sempre, com o aviso às clínicas.
+- **Decisão:**
+  - **a v16** (`termos/2026-12-v16.html` no `rxsync`, publicada em 11/12/2026): 5.4, o Go-live ocorre com a conexão do
+    Canal de Mensageria; 5.5, a Plataforma passa a operar conectado o Canal (e concluído o Piloto, quando pedido); 9.1, o
+    conteúdo poderá ser submetido ao Responsável Técnico antes ou depois do Go-live; 9.2, o registro é facultativo e
+    pode ser feito a qualquer tempo, e o Go-live ocorre com ou sem ele; 9.3, a aprovação, quando registrada, transfere ao
+    Cliente a responsabilidade pelo teor, e sem o registro o conteúdo informado no Painel de Configuração é de
+    responsabilidade do Cliente; 9.4, o mesmo procedimento, também facultativo. A Política não muda (só os links passam
+    à v16);
+  - **o aviso às clínicas** pelo mesmo caminho da v14: a linha da v16 no `termos_versoes` (`sql/181`) leva o texto do
+    e-mail de 30 dias que o workflow 25 manda sozinho (a partir do dia seguinte à entrada da linha) e a faixa "Termos
+    atualizados" do painel; vale em 30 dias, ou antes, com o aceite no painel;
+  - **a ordem do Merge:** este PR primeiro, o do `rxsync` logo depois, no mesmo dia (o painel e o contratar mandam a
+    v16 no aceite). Se o Merge for em outro dia, a data muda junto no documento e no `sql/181`;
+  - **não entra sem o ok do Jean**, que lê o texto das cláusulas no PR do `rxsync`.
+- **O código (saiu):** o `sql/181`; o teste `scripts/cenarios/32_termos_v16_sql181_teste.sql`; no `rxsync`, o documento,
+  o endereço fixo, os links e a `VERSAO_TERMOS` do painel e do contratar.
+- **Por quê:** os Termos dizem o que o produto faz: a assistente começa com a conexão, e a aprovação continua
+  disponível, com o mesmo efeito quando registrada.
+- **Situação:** vigente. Fecha o risco dos Termos da DEC-335.
+- **Código antigo:** —
+- **Origem:** pedido do orquestrador de 10/12/2026 (item 1).
+- **Mapa:** [banco](mapa/banco.md), [funcionalidades](mapa/funcionalidades.md)

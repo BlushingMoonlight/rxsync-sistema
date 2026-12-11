@@ -291,3 +291,4 @@ nunca o arquivo inteiro. "ver" aponta as decisões que completam ou substituem u
 - [DEC-335](decisoes.md#dec-335) A assistente começa sem a aprovação do responsável técnico: o go-live não espera a declaração, que fica opcional no "Sobre a clínica" (`sql/180`, workflow 23); os Termos pedem a v16, não publicada · mapa: funcionalidades, sistema
 - [DEC-336](decisoes.md#dec-336) As mensagens que chegam com o WhatsApp desconectado não são respondidas na reconexão (fica a DEC-272) · mapa: atendimento
 - [DEC-337](decisoes.md#dec-337) A `RX-TESTE` é a clínica de teste da cobrança (`sql/180`) e do roteiro de testes; o workflow 02 aceita a `RX-TESTE` · mapa: banco
+- [DEC-339](decisoes.md#dec-339) Os Termos 2026-12-v16: a aprovação do responsável técnico deixa de ser condição para o go-live (5.4, 5.5, 9.1 a 9.4); o aviso de 30 dias pelo `termos_versoes` (`sql/181`) e o 25 · mapa: banco, funcionalidades
