@@ -345,6 +345,7 @@ exportar os dados.
 
 | Função | O que faz | Criada em | Quem chama |
 |---|---|---|---|
+| `rx_leitura_coluna_secreta`, `rx_leitura_liberar`, `rx_leitura_codigo`, `rx_leitura_linhas`, `rx_leitura_clinica`, `rx_leitura_whatsapp`, `rx_leitura_testes`, `rx_leitura_falhas`, `rx_leitura_leads`, `rx_leitura_cadastros_parados`, `rx_leitura_dicionario`, `rx_leitura_consultar` | A leitura do orquestrador (DEC-353): a regra das colunas que ficam fora (a `config_segredos` e as de senha, token, chave cifrada, hash e segredo), o `GRANT` coluna por coluna ao `rx_leitura`, as leituras prontas e a consulta livre conferida (só SELECT, até 1.000 linhas). Com os direitos de quem chama; nenhuma grava | 194 | 07 |
 | `rx_texto` | Converte um valor JSON em texto (nulo vira vazio) | historico/11, 002 | `rx_tabela_*` |
 | `rx_pagamento_asaas_confirmar` (cópia do 053) | Pente fino da camada 2: no estorno, o link `duplicado` também conta como pagamento que continua valendo; a consulta paga duas vezes não fica "não paga" quando a clínica devolve o primeiro pagamento | 088 | 32 |
 | `rx_central_ia_acoes` (cópia do 061) | As ações que o assistente da Central pode propor, agora sem as 5 da DEC-190 (excluir, marcar como teste, e-mail de entrada e modalidade): só pela tela (DEC-193) | 090 | 04, 06 |
@@ -576,6 +577,10 @@ Cada ponto leva o rótulo dele: [anotação], [risco aceito, DEC-NNN] ou [pendê
     `rx_central_nivel`, no último SQL que a redefiniu. Quem for mexer nelas parte da versão mais nova (procure `CREATE OR REPLACE FUNCTION rx_central(` em
     `sql/`).
 
+
+### A leitura do orquestrador (sql/194, DEC-353)
+
+O usuário `rx_leitura` lê o banco inteiro, menos a `config_segredos` e as colunas secretas (`rx_leitura_coluna_secreta`), sem máscara, e não grava nada. **Tabela nova não entra sozinha:** o `GRANT` é coluna por coluna; o SQL que criar uma tabela termina com `SELECT rx_leitura_liberar();` (ou o Jean roda no terminal). Coluna nova de senha, token ou chave tem de ter `token`, `senha`, `segredo`, `hash`, `cripto` ou `sha` no nome, para ficar fora. O `sql/194` tira também a tabela temporária do `PUBLIC` (`REVOKE TEMPORARY`): só o dono do banco (`rxsync_n8n`) cria.
 ### Congelamento e exclusão na hora (sql/093, DEC-205 e DEC-206)
 
 - `cadastro`: `congelado_em`, `congelado_ate`, `congelado_status_antes`, `congelado_proximo_venc` e
