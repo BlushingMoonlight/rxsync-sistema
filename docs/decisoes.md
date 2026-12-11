@@ -10696,4 +10696,4 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
 - **Situação:** vigente.
 - **Código antigo:** —
 - **Origem:** decisão do Jean de 11/12/2026, trazida pelo orquestrador.
-- **Mapa:** `docs/mapa/site.md` (a seção do painel na página inicial), `docs/mapa/funcionalidades.md` (1.01 e 1.06).
+- **Mapa:** `docs/mapa/site.md` (a seção do painel na página inicial), `docs/mapa/funcionalidades.md` (1.01, 1.06 e 1.09).
