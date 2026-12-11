@@ -148,7 +148,7 @@ flowchart LR
 | `mini_teste.concluido` | a 5ª mensagem, ou de 6 a 12 horas depois de começar com pelo menos 1 mensagem | o id do teste |
 | `formulario.enviado` | o pedido de demonstração gravado | o id do pedido |
 | `chat.iniciado` | o pedido do chat da Maria gravado com a rota `maria` (45, `sql/125`); na `maria_eventos` desde o `sql/144` (DEC-291, o último PR, depois de a Maria ler a base legal), com a base legal do pedido do titular no `consentimento`; a `origem.canal` é `suporte` quando o pedido veio do "Fale com o suporte" (o `?suporte=1`, `sql/188`, DEC-344) e `chat` nos outros | o código `CHAT-NNN` |
-| `onboarding.parado` | o 25 marca a implantação parada (`parado_aviso`), só antes do go-live (`sql/135`, DEC-279) | `cliente_id` |
+| `onboarding.parado` | o 25 marca a implantação parada (`parado_aviso`), só antes do go-live (`sql/135`, DEC-279); a conta sem WhatsApp conectado (`rx_retomada_maria_conectar`, `sql/153`); na `maria_eventos` e com a `retomada_maria_conectar` ligada desde o `sql/191` (DEC-348) | `cliente_id` |
 | `teste.acabando` | o 25 grava o aviso do fim do teste (`trial_aviso`) | `cliente_id` |
 | `whatsapp.caiu`, `whatsapp.voltou` | a vigia do 23 marca a queda real da clínica (a mesma do e-mail a ela) e a volta depois dela | `cliente_id` |
 | `cliente.golive` | o 23 grava a `data_golive` | `cliente_id` |
@@ -178,7 +178,7 @@ flowchart LR
   quantos pedidos esperam e há quanto tempo; desligado de propósito (o
   `chat.iniciado` fora da lista, a URL ou a chave faltando), nada avisa.
 - **As clínicas clientes (DEC-279, `sql/135`, o PR 17 do plano da Maria):** os 8 tipos das clínicas nascem fora da
-  `maria_eventos` e ligam um a um, por SQL. A pessoa é sempre o responsável pela conta (o WhatsApp do dono, senão o
+  `maria_eventos` e ligam um a um, por SQL (o `onboarding.parado` ligou no `sql/191`, DEC-348). A pessoa é sempre o responsável pela conta (o WhatsApp do dono, senão o
   telefone do cadastro), nunca o número da assistente nem um paciente; a clínica interna e quem saiu da Maria (DEC-278)
   não entram. Um aviso por ocorrência (a coluna `ocorrencia`: a data, o começo da queda ou o número do pedido de
   cancelamento). O `motivo_escolhido` do cancelamento vai vazio até o painel perguntar o motivo.
@@ -336,7 +336,7 @@ flowchart LR
   se achou, a pessoa não parou, a etapa é `a_contatar`, `contatado` ou `sem_resposta` e o último contato tem mais de 72
   horas. Outra etapa, etapa desconhecida e consulta que falha não mandam; `parou` grava o "parar" do e-mail. **Sem a
   consulta (sem a URL ou a chave da Maria, ou com a `retomada_consulta_maria` desligada), nada sai.**
-- **A conta sem WhatsApp:** com a chave `retomada_maria_conectar`, o `onboarding.parado` (a etapa `conectar_whatsapp`,
+- **A conta sem WhatsApp:** com a chave `retomada_maria_conectar` (ligada no `sql/191`, DEC-348), o `onboarding.parado` (a etapa `conectar_whatsapp`,
   com o nome, o WhatsApp e o e-mail do responsável, o contrato do `sql/135`) vai à fila da Maria, uma vez por conta,
   entre 1 hora e 5 dias depois do aceite; o 44 entrega.
 - **A limpeza:** os dados do "Lead sem aceite" que a retomada alcançou saem 30 dias depois do último contato, pelo
@@ -725,6 +725,7 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-269](../decisoes.md#dec-269) · O teto geral do chat avisa o Jean uma vez por hora: o 45 manda ao 02 (Alertas: a Central, o aparelho e o e-mail); não vai à Maria, por decisão do Jean (`sql/127`)
 - [DEC-301](../decisoes.md#dec-301) · O `onboarding.html` e o `conectar.html` viram páginas sem script que levam ao painel (`/painel/#codigo`); o cadastro antigo segue no primeiro acesso do painel (o CP-5)
 - [DEC-293](../decisoes.md#dec-293) · O chat do site só cai com a fila parada de verdade (2 pedidos há mais de 10 minutos ou 1 há mais de 30, entre os das últimas 2 horas) e a queda avisa Alertas uma vez por hora, pelo 44 (`sql/145`)
+- [DEC-348](../decisoes.md#dec-348) · Liga o aviso à Maria de quem criou a conta e parou no meio do cadastro (`sql/191`): o `onboarding.parado` na `maria_eventos` e a chave `retomada_maria_conectar`
 - [DEC-291](../decisoes.md#dec-291) · O chat do site ligado do lado da RXSync (`sql/144`, o último da ordem do Merge, depois de a Maria ler a base legal: o `chat.iniciado` na `maria_eventos`); sem a caixa (`sql/143`) (a base legal do pedido do titular, `base_legal` no pedido e no `consentimento` do evento); sem o nome da Maria e sem "assistente virtual" na janela ("RXSync" e "Atendimento automatizado"); sem o atalho para o chat da equipe; fora do ar, o formulário de contato (numa aba nova nas páginas com `data-chat-fora`); o estado espera 5 segundos e é perguntado de novo a cada abertura até o "sim", sem campo para escrever enquanto espera; na Central, "Pediu resposta"; Política v31 (o "pedido no chat do site" e o "chat da equipe" com nomes distintos)
 - [DEC-267](../decisoes.md#dec-267) · O e-mail do lead ao Jean com o link do lead na Central e o teto de 30 por dia, com um resumo
 - [DEC-279](../decisoes.md#dec-279) · Os avisos das clínicas clientes à Maria pela `maria_saida` (`sql/135`, o PR 17): 8 tipos, desligados; o 44 roda a `rx_maria_parados` uma vez por dia

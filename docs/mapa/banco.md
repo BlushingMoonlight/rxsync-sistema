@@ -355,7 +355,7 @@ exportar os dados.
 | `rx_retomada_lote`, `rx_retomada_decidir`, `rx_retomada_gravar`, `rx_retomada_parar` | A retomada do cadastro por e-mail (DEC-303): as vezes a mandar, já reservadas, com o e-mail e a consulta à Maria (pelo código e, se preciso, pelo WhatsApp; sem a consulta, nada); a regra da Maria, uma lista de permissão (só manda se ela não achou, ou na `a_contatar`, `contatado` ou `sem_resposta` com o último contato há mais de 72 horas); o envio gravado; o "não quero receber" | 153 | 47 |
 | `rx_retomada_etapa`, `rx_retomada_inicio`, `rx_retomada_quando`, `rx_retomada_dia_util`, `rx_retomada_janela`, `rx_retomada_email` | O passo em que a clínica parou, o começo da contagem, a hora de cada vez (1 hora; às 9h do dia útil seguinte; às 9h do 4º dia corrido ou do dia útil seguinte), a janela da 2ª e da 3ª (dia útil, das 9h às 21h) e o e-mail na moldura da P12 | 153 | `rx_retomada_lote` |
 | `rx_retomada_maria_saiu` | O gatilho da `maria_bloqueados`: o aviso de que a pessoa saiu da Maria (o `pessoa.saiu`) grava o resumo do e-mail do cadastro dela (pelo código ou pelo telefone) na `retomada_parar`, para sempre | 153 | o 46 (`rx_maria_pessoa_saiu`) |
-| `rx_retomada_maria_conectar`, `rx_retomada_limpar`, `rx_retomada_alerta` | O `onboarding.parado` (a etapa `conectar_whatsapp`) da conta sem WhatsApp à fila da Maria, com a chave `retomada_maria_conectar`; a limpeza do dia (os links de 60 dias, os envios de 12 meses e os dados do "Lead sem aceite" 30 dias depois do último contato, pelo e-mail ou pelo WhatsApp); e o texto do "Notificar (retomada)" (3 falhas numa hora, um aviso a cada 3 horas, na `estado_workflows` `47_retomada`/`alerta`) | 153 | `rx_retomada_lote`; a `rx_retomada_alerta`, o 47 |
+| `rx_retomada_maria_conectar`, `rx_retomada_limpar`, `rx_retomada_alerta` | O `onboarding.parado` (a etapa `conectar_whatsapp`) da conta sem WhatsApp à fila da Maria, com a chave `retomada_maria_conectar` (ligada no `sql/191`, DEC-348); a limpeza do dia (os links de 60 dias, os envios de 12 meses e os dados do "Lead sem aceite" 30 dias depois do último contato, pelo e-mail ou pelo WhatsApp); e o texto do "Notificar (retomada)" (3 falhas numa hora, um aviso a cada 3 horas, na `estado_workflows` `47_retomada`/`alerta`) | 153, 191 | `rx_retomada_lote`; a `rx_retomada_alerta`, o 47 |
 | `rx_cadastro_marcos`, `rx_uso_marco_resposta`, `rx_central_cadastro_medicao` | A medição do cadastro progressivo (DEC-304): os dois gatilhos que gravam os marcos e a medição por semana do primeiro código pedido, com o resumo das 4 últimas semanas fechadas e as metas; a `rx_central_tela_funil` (cópia da do 124) leva o `cadastro` | 155 | gatilhos; 04 (`funil`) |
 | `rx_ia_escolher`, `rx_ia_claude_termos_ok`, `rx_ia_reserva_ligada`, `rx_ia_reserva_ligar`, `rx_ia_reserva_desligar`, `rx_ia_falha_avisar`, `rx_ia_uso_registrar` | A IA no Claude com a OpenAI de reserva (DEC-321): qual provedor e modelo cada pedido usa (as chaves `ia_claude_*`; desde o `sql/178`, DEC-332, a `ia_claude_todas` basta e a `rx_ia_claude_termos_ok` fica fora da escolha), a reserva ligada e desligada, um aviso por assunto e dia e o consumo de cada pedido | 168, 178 | 08 e 09 |
 | `rx_termos_aceite_whatsapp` | O aceite dos Termos v14 dado pela clínica no WhatsApp e confirmado pelo Jean (DEC-322): grava em `aceites_documentos` com a hora verdadeira do ok e o contexto "WhatsApp, confirmado pelo Jean"; recusa clínica inexistente, hora no futuro ou antes da publicação da v14; não duplica | 169 | o próprio `sql/169` |
@@ -713,6 +713,14 @@ Cada ponto leva o rótulo dele: [anotação], [risco aceito, DEC-NNN] ou [pendê
   chave `maria_eventos` da `central_config`, sem tirar os outros tipos, e a descrição da chave passou a listar os tipos
   de hoje. A `rx_chat_estado` (o "fora do ar") não mudou aqui; mudou no `sql/145` (DEC-293).
 
+### O aviso à Maria de quem parou no meio do cadastro, ligado (sql/191, DEC-348)
+
+- Dados, sem tabela nem função nova (no molde do `sql/144`): o `onboarding.parado` entrou na chave `maria_eventos` da
+  `central_config` (em "Sobre a clínica", pelo `parado_aviso` do 25, `sql/135`), sem tirar os outros tipos e sem repetir;
+  a chave `retomada_maria_conectar` (`sql/153`) passou a `SIM` (em "Conectar o WhatsApp", pela `rx_retomada_maria_conectar`);
+  a descrição da `maria_eventos` diz que o tipo está ligado; e a `rx_maria_gatilho_cliente` (a do `sql/135`) ganha o teto do pago parado: no máximo 3 `onboarding.parado` de 15 dias parada ou mais por clínica (o do 3º dia e o do "conectar" não entram na conta). As duas chaves são da `central_config`, nunca da
+  `config_segredos` (nenhum valor secreto). O `retomada_email` e o `retomada_consulta_maria` seguem vazios.
+
 ### Os riscos menores da cancelada excluída do Reservio (sql/167, DEC-320)
 
 - `integracao_reservas_excluidas.cancelado_em` não aceita mais vazio: sem a hora do cancelamento, a da exclusão (as
@@ -924,7 +932,7 @@ Cada ponto leva o rótulo dele: [anotação], [risco aceito, DEC-NNN] ou [pendê
 
 - Novas: as tabelas `retomada_envios`, `retomada_links` e `retomada_parar`; as funções `rx_retomada_*` (o 47); as
   chaves `retomada_email`, `retomada_consulta_maria` e `retomada_maria_conectar` da `central_config` (só por SQL,
-  vazias: tudo desligado).
+  vazias: tudo desligado; a `retomada_maria_conectar` foi ligada depois, no `sql/191`).
 - A limpeza só apaga o que a retomada alcançou (um e-mail mandado ou um contato contado pela consulta à Maria), 30 dias
   depois do último contato: nada sai no Merge.
 - O `sql/154`: a `rx_politica_vigente` com a Política v33 (a v32 ainda aceita no criar a conta; a v31 sai).
@@ -957,7 +965,7 @@ Cada ponto leva o rótulo dele: [anotação], [risco aceito, DEC-NNN] ou [pendê
   `estado_workflows`, `23_conexao`) e `rx_maria_cancelamento` (a `conta_exclusoes`).
 - Refeitas: a `rx_maria_evento` (a partir do 125, só com o índice novo) e a `rx_maria_saida_lote` (a partir do 122, com
   a `rx_maria_parados` antes da limpeza). Quem for mexer nessas duas parte do 135.
-- A chave `maria_eventos` não muda: os 8 tipos ligam um a um, por SQL.
+- A chave `maria_eventos` não muda aqui: os 8 tipos ligam um a um, por SQL (o `onboarding.parado` ligou no `sql/191`, DEC-348).
 
 ### Os avisos não lidos no início da Central (sql/131, DEC-275)
 

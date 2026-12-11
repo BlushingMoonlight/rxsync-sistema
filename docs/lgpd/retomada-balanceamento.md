@@ -68,7 +68,7 @@
 - **Falha avisada:** a consulta ou o Resend que falham 3 vezes numa hora geram o "Notificar (retomada)" (pelo 02, sem
   dado pessoal, um aviso a cada 3 horas).
 - **Nasce desligada** (as chaves `retomada_email` e `retomada_consulta_maria`, só por SQL): liga por PR, depois do ok
-  do Jean a este teste.
+  do Jean a este teste. O aviso à Maria da conta sem WhatsApp (`retomada_maria_conectar`) foi ligado no `sql/191` (DEC-348).
 
 ## Conclusão sugerida (a decidir pelo Jean)
 

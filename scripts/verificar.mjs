@@ -976,6 +976,27 @@ for (const x of fs.existsSync('sql') ? fs.readdirSync('sql').filter(x => /^\d{3}
   for (const m of fs.readFileSync(path.join('sql', x), 'utf8').match(/'@[A-Z0-9_]+@'/g) || [])
     erro(`sql/${x}: troque o marcador ${m} pelo valor de verdade antes do Merge (o orquestrador, DEC-322)`);
 }
+// O aviso à Maria de quem parou no meio do cadastro (sql/191, DEC-348) só liga: o SQL só tem UPDATE na central_config das
+// chaves maria_eventos e retomada_maria_conectar, sem tocar na config_segredos, nem criar, apagar ou inserir nada; e o item
+// 7.37 do mapa não volta a dizer que nada sai antes da chave do Jean (J-87).
+{
+  const f191 = fs.existsSync('sql') ? fs.readdirSync('sql').find(x => /^191_/.test(x)) : null;
+  if (f191) {
+    const t = fs.readFileSync(path.join('sql', f191), 'utf8').replace(/--[^\n]*/g, '').replace(/^SET LOCAL [^;]*;/gm, '').replace(/CREATE OR REPLACE FUNCTION rx_maria_gatilho_cliente\(\)[\s\S]*?END \$\$;/, ''); // o teto de 3 do pago parado é a única função (DEC-348)
+    const cmds = t.split(/;[ \t]*(?:\n|$)/).map(c => c.trim()).filter(Boolean);
+    for (const c of cmds) {
+      if (!/^UPDATE central_config\b/i.test(c)) erro(`sql/${f191}: só liga: cada comando é um UPDATE da central_config (DEC-348)`);
+      else if (!/WHERE\s+chave\s*=\s*'(maria_eventos|retomada_maria_conectar)'/i.test(c)) erro(`sql/${f191}: o UPDATE só mexe nas chaves maria_eventos e retomada_maria_conectar (DEC-348)`);
+    }
+    if (/config_segredos/i.test(t)) erro(`sql/${f191}: nada de config_segredos: o SQL só liga as chaves (DEC-348)`);
+  }
+  const fn = 'docs/mapa/funcionalidades.md';
+  if (f191 && fs.existsSync(fn)) {
+    const l = fs.readFileSync(fn, 'utf8').split('\n').find(x => x.startsWith('| 7.37 |')) || '';
+    if (/J-87|nada sai antes/.test(l)) erro(`${fn}: o item 7.37 ainda diz que nada sai antes da chave do Jean (J-87); acerte para o estado de depois do Merge (DEC-348)`);
+    if (!/sql\/191/.test(l)) erro(`${fn}: o item 7.37 precisa citar o sql/191 (o onboarding.parado ligado, DEC-348)`);
+  }
+}
 // E-mails no visual da P12 (onda 6, DEC-156, entrega 5): todo e-mail montado num workflow (o nó que abre a moldura
 // <div style="font-family…">) e a moldura do banco (rx_email_moldura e rx_email_visual, sql/064) têm 600 px, fonte do
 // sistema, o logo em PNG e só as cores da lista; sem fonte de fora, SVG, sombra nem degradê.
