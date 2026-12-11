@@ -431,6 +431,28 @@ A etapa 3 de 3 da página do painel (DEC-198, DEC-199 e DEC-200). O lugar, o `#g
 - **Medidas:** a seção caiu de 1.747 para 1.596 px no celular (820: 1.526 → 1.349; 1280: 1.027 → 842); a página, de 20.019
   para 19.868 px no celular; a abertura, de 256 para 254 KB. O print (26 KB; 63 KB em tela 2x) chega ao rolar. Fotos em
   `docs/auditorias/fotos/2026-11-04-secao-painel/`.
+- **Desde a DEC-350 (11/12/2026):** o print único deu lugar a um tour de 4 telas (Hoje, Agenda, Pacientes e Resultados,
+  os prints da "Clínica Exemplo" gerados de novo pelo `scripts/painel_prints.mjs`). Abre em Hoje, com "Precisa de você" no
+  alto; as abas (`role="tab"`, setas do teclado) ficam acima da tela; cada painel (`role="tabpanel"`, `tabindex="0"`) tem
+  a frase dele na legenda; só a tela escolhida fica à mostra e por isso só ela carrega. Sem JavaScript, as abas somem e as
+  4 telas ficam empilhadas. O clique numa aba manda o `tour_painel` (só depois do "Aceitar"). O estilo e o script ficam em
+  `assets/css/inicio.css` e `assets/inicio-tour.js` (a CSP do `index.html` só com `'self'` para eles).
+
+### As imagens da página inicial (11/12/2026, DEC-350)
+
+A prancheta `_pranchetas/inicio-imagens.html` (rxsync#231), aprovada pelo Jean, levada ao `index.html` sem mudança drástica:
+- **Como funciona:** o print do passo 2 (Assistente › Valores, convênios e regras) ao lado dos passos de 1024 px em
+  diante (os passos numa coluna); antes, depois dos passos.
+- **O painel da clínica:** o tour de 4 telas (acima).
+- **Perguntas frequentes:** de 1024 px em diante, uma foto de banco (o balcão de uma recepção vazia), 320 px, ao lado das
+  perguntas, fixa ao rolar; no celular não entra nem carrega.
+- **Chamada final:** uma foto de banco (um celular com um estetoscópio na mesa do consultório) abaixo do título e do
+  texto, até 560 px.
+- As fotos: Unsplash, gratuitas (Unsplash License), sem pessoa, recortadas e em WebP (1x de até 17 KB; 2x de até 40 KB),
+  com a legenda "Imagem ilustrativa", largura, altura, texto alternativo e `loading="lazy"`; autor e endereço de cada uma
+  em `assets/fotos/LICENCAS.md` do `rxsync`.
+- **SEO e GEO:** o title, a description, os dados estruturados, o h1, os 10 h2 e os 33 h3 iguais aos de antes; o texto
+  ganhou as frases do tour e as legendas (3.389 → 3.478 palavras); os textos alternativos, de 1 para 7.
 
 ### A moldura de celular, os preços e os ícones (04/11/2026, DEC-202)
 
@@ -736,3 +758,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-341](../decisoes.md#dec-341) · O workflow 48: o `lead.atualizado` da Maria chega à Central (`sql/182`); o lead vai a "Em conversa" ou "Não quis"; ligado pelo `sql/185`
 - [DEC-325](../decisoes.md#dec-325) · De onde a pessoa veio: só o domínio, guardado na aba e mandado com o teste, o chat e o pedido de demonstração; "veio de" na Central › Leads; Política v35 (`sql/172`)
 - [DEC-344](../decisoes.md#dec-344) · O chat do "Fale com o suporte": a origem `suporte` no 45 e no `chat_pedidos`, e a `origem.canal` `suporte` no `chat.iniciado` (`sql/188`); a Maria atende como suporte
+- [DEC-350](../decisoes.md#dec-350) · A página inicial com imagens e o painel como software: o print do passo 2, o tour de 4 telas em `#gestao` e as fotos de banco nas Perguntas e na chamada final

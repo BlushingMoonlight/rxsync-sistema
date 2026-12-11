@@ -369,6 +369,7 @@ correspondente.
 | [DEC-336](#dec-336) | As mensagens que chegam com o WhatsApp desconectado não são respondidas na reconexão (fica a DEC-272) | vigente | — |
 | [DEC-337](#dec-337) | A `RX-TESTE` é a clínica de teste da cobrança (`sql/180`) e do roteiro de testes; o workflow 02 aceita a `RX-TESTE` | vigente | — |
 | [DEC-343](#dec-343) | APAGA DADO: a clínica de teste antiga, `RX-TESTE-INTERNA`, sai do banco de produção pelo "Excluir" da Central (`sql/186`), com o ok do Jean e o snapshot do dia | vigente | — |
+| [DEC-350](#dec-350) | A página inicial com imagens e o painel como software: o print do passo 2 em "Como funciona", o tour de 4 telas em `#gestao` (abre em Hoje, com "Precisa de você" no alto; sem JavaScript, as 4 empilhadas), uma foto de banco gratuita, sem pessoa e com "Imagem ilustrativa", nas Perguntas (de 1024 px em diante) e na chamada final; títulos, textos e dados estruturados iguais | vigente | — |
 | [DEC-348](#dec-348) | O aviso à Maria de quem criou a conta e parou no meio do cadastro está ligado (`sql/191`): o `onboarding.parado` entra na `maria_eventos` (o teste parado no 3º dia e o pago parado, no máximo 3 vezes por clínica) e a chave `retomada_maria_conectar` passa a `SIM` (parou em "Conectar o WhatsApp"); o e-mail da retomada segue desligado | vigente | — |
 | [DEC-346](#dec-346) | A falha avisa como a da Maria: uma vez por e-mail, de novo a cada 6 horas se continua (juntando as repetidas) e "Voltou a funcionar" quando se resolve sozinha (6 horas sem repetir); a Central mostra o estado em palavra ("Aberta", "Resolvida sozinha") e o "lido" das falhas é só "Já vi" (`sql/189`, o 01 e o 02); nada vai ao WhatsApp | vigente | — |
 | [DEC-345](#dec-345) | O conhecimento da Maria para o suporte ganha as respostas dos guias já publicados do site (R-026 a R-041; `site: não`, fora do FAQ) | vigente | — |
@@ -10663,3 +10664,36 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
 - **Código antigo:** —
 - **Origem:** decisão do Jean de 11/12/2026, e o teto de 3 do pago parado, das 19h06, trazidos pelo orquestrador.
 - **Mapa:** `docs/mapa/banco.md`, `docs/mapa/site.md`, `docs/mapa/clientes.md`, `docs/mapa/funcionalidades.md` (7.37, 7.42 e 7.43).
+
+### DEC-350
+**A página inicial com imagens e o painel como software (a prancheta `inicio-imagens`)**
+- **Data:** 11/12/2026.
+- **Contexto:** a página inicial do site (`rxsync`) mostrava o painel só por um print (a tela Resultados) e não tinha
+  foto. A prancheta `_pranchetas/inicio-imagens.html` (rxsync#231) propôs onde entra imagem em cada parte da página de
+  venda, pela pesquisa (Baymard, "Highlight the SaaS UI"; Nielsen Norman Group, "Photos as Web Content"; Google, "image
+  SEO best practices"; a `docs/front/pesquisa-design.md`, seção 1).
+- **Decisão (do Jean, 11/12/2026, aprovando a prancheta):**
+  - **Como funciona:** o print da tela Assistente › Valores, convênios e regras ao lado dos 3 passos (de 1024 px em
+    diante; antes, depois dos passos), com "O passo 2 no painel de uma clínica de exemplo.";
+  - **o painel da clínica (`#gestao`):** um tour de 4 telas (Hoje, Agenda, Pacientes e Resultados) no lugar do print
+    único, com os prints do `scripts/painel_prints.mjs` gerados de novo; abre em Hoje, com "Precisa de você" no alto; as
+    abas com as setas do teclado, os painéis com `tabindex="0"`; sem JavaScript, as 4 telas empilhadas, cada uma com a
+    frase dela; o link "Ver o painel por dentro" continua indo a `/painel-da-clinica/` (`data-cta="painel_ver_por_dentro"`);
+    o clique numa aba manda o evento `tour_painel` (só depois do "Aceitar");
+  - **fotos de banco gratuitas** (Unsplash, com a licença registrada em `assets/fotos/LICENCAS.md` do `rxsync`), sem rosto
+    e sem pessoa, com a legenda "Imagem ilustrativa", só em duas vagas: as Perguntas frequentes, ao lado das perguntas, de
+    1024 px em diante (no celular não entra nem carrega), e a chamada final, abaixo do título; WebP com largura, altura,
+    texto alternativo e `loading="lazy"`;
+  - **SEO e GEO preservados:** o title, a description, os dados estruturados (JSON-LD), o h1, os h2 e os h3 ficam iguais;
+    o texto só ganha as frases do tour e as legendas; as seções `#recursos`, `#seguranca` e `#depoimentos` ficam intactas;
+  - o estilo e o script do tour ficam em arquivos próprios (`assets/css/inicio.css` e `assets/inicio-tour.js`), e a
+    regra de segurança (CSP) do `index.html` foi gravada de novo pelo `scripts/csp.mjs`.
+- **Por quê:** quem compra software quer ver a tela antes, e o print real funciona mais do que ilustração; a foto que só
+  enfeita é ignorada, por isso só nas duas vagas onde ela descansa a leitura ou põe o produto no lugar real, sem pessoa
+  (foto genérica de gente é a mais ignorada e não pode parecer cliente).
+- **Descartado:** foto no topo, na prova e nos preços (mexeria no que carrega primeiro ou empurraria os números para
+  baixo); foto com pessoas; ilustração no lugar dos prints.
+- **Situação:** vigente.
+- **Código antigo:** —
+- **Origem:** decisão do Jean de 11/12/2026, trazida pelo orquestrador.
+- **Mapa:** `docs/mapa/site.md` (a seção do painel na página inicial), `docs/mapa/funcionalidades.md` (1.01, 1.06 e 1.09).
