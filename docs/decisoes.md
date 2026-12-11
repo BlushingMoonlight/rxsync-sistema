@@ -10379,12 +10379,16 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
     (120 por minuto) e nada da conversa (só o estado, a hora e o código do lead, 90 dias);
   - **o "saiu"** não é um `lead.atualizado`: continua sendo o `pessoa.saiu` do 46, que além de aparecer no lead para de
     mandar à Maria; a Central lê os dois;
-  - **o estado do lead** (Q-LD-3 da DEC-264): a Maria escreveu, a pessoa respondeu, pediu o link ou criou a conta de
-    teste, o lead sai de "Sem resposta" e vai a "Em conversa"; "sem interesse" encerra como "Não quis". É uma marca da
+  - **o estado do lead:** a Maria escreveu, a pessoa respondeu, pediu o link ou criou a conta de teste, o lead sai de
+    "Sem resposta" e vai a "Em conversa" (a Q-LD-3 da DEC-264); **decisão nova desta DEC**, que o Jean confirma no PR:
+    "sem interesse" encerra como "Não quis" (a Q-LD-3 só falava da primeira mensagem). Evento mais velho que um já
+    recebido do mesmo lead entra na linha do tempo, mas não muda o estado. É uma marca da
     Maria (`por = 'maria'`) com as regras das marcas do Jean (vale até a pessoa fazer algo novo pelo site); o que o Jean
     encerrou e o cliente não mudam;
   - **a Central:** no item da lista e no alto do lead, o que a Maria fez por último ("Pediu o link à Maria"); na linha
     do tempo, cada estado com a hora, sem repetir a marca da Maria como "Você marcou";
+  - **só o lead que a RXSync mandou à Maria** (a `maria_saida`): outro código é "lead desconhecido" (404);
+  - **90 dias:** os eventos saem todo dia pela `rx_limpeza_prazos` (o 03);
   - **nasce desligado:** a chave `maria_lead_atualizado` da `central_config` vazia (só por SQL num PR) responde 503; liga
     depois de a Maria ter o envio pronto, pelo contrato do PR;
   - **o lado da Maria** (o envio) é um PR no `marialuisa-sistema`, com o contrato escrito no PR desta decisão.

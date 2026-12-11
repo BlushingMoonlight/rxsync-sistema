@@ -21,7 +21,7 @@ BEGIN IF NOT COALESCE(p, false) THEN RAISE EXCEPTION 'ERRO: %', p_msg; END IF; R
 \i scripts/cenarios/04_central_dados.sql
 CREATE FUNCTION pg_temp.c(p_acao text, p_dados jsonb) RETURNS jsonb LANGUAGE sql AS $$
   SELECT rx_central_leads(p_acao, repeat('1', 64), p_dados, '10.0.0.1', 'iPad · Safari')->'resposta' $$;
-CREATE FUNCTION pg_temp.ev(p_id text, p_ref text, p_sit text, p_quando text DEFAULT '2026-12-05T10:00:00-03:00') RETURNS jsonb LANGUAGE sql AS $$
+CREATE FUNCTION pg_temp.ev(p_id text, p_ref text, p_sit text, p_quando text DEFAULT to_char(now() - interval '1 minute', 'YYYY-MM-DD"T"HH24:MI:SS"Z"')) RETURNS jsonb LANGUAGE sql AS $$
   SELECT jsonb_build_object('versao', 1, 'evento_id', p_id, 'tipo', 'lead.atualizado', 'ocorrido_em', p_quando,
                             'ref_externa', p_ref, 'dados', jsonb_build_object('estado', p_sit)) $$;
 CREATE FUNCTION pg_temp.m(p_chave text, p_corpo jsonb) RETURNS jsonb LANGUAGE sql AS $$ SELECT rx_maria_lead_atualizado(p_chave, p_corpo) $$;
@@ -35,6 +35,8 @@ UPDATE central_config SET valor = 'SIM' WHERE chave = 'tela_leads';
 INSERT INTO pedidos_demonstracao (nome, clinica, email, telefone, criado_em) VALUES ('Pessoa M', 'Clínica M', 'm@exemplo.com.br', '48900004801', now() - interval '3 hours');
 INSERT INTO pedidos_demonstracao (nome, clinica, email, telefone, criado_em) VALUES ('Pessoa N', 'Clínica N', 'n@exemplo.com.br', '48900004802', now() - interval '2 hours');
 CREATE TEMP TABLE t_ref AS SELECT (SELECT id::text FROM pedidos_demonstracao WHERE nome = 'Pessoa M') AS m, (SELECT id::text FROM pedidos_demonstracao WHERE nome = 'Pessoa N') AS n;
+-- Os dois foram mandados à Maria (a maria_saida): só esses ela pode atualizar.
+INSERT INTO maria_saida (tipo, ref_externa, criado_em) SELECT 'lead.novo', x, now() - interval '3 hours' FROM (SELECT m AS x FROM t_ref UNION ALL SELECT n FROM t_ref) s;
 
 -- 1) desligado
 SELECT pg_temp.ok((SELECT valor FROM central_config WHERE chave = 'maria_lead_atualizado') = '', 'nasce desligado (a chave vazia)');
@@ -90,6 +92,8 @@ SELECT pg_temp.ok((SELECT count(*) FROM leads_marcas WHERE por = 'maria' AND est
 SELECT pg_temp.ok((SELECT x->'maria'->>'situacao' FROM t_lista2, jsonb_array_elements(r->'dados'->'leads') x WHERE x->>'nome' = 'Pessoa N') = 'saiu', 'o pessoa.saiu aparece como "saiu"');
 INSERT INTO pedidos_demonstracao (nome, clinica, email, telefone, criado_em) VALUES ('Pessoa O', 'Clínica O', 'o@exemplo.com.br', '48900004803', now() - interval '1 hour');
 SELECT pg_temp.ok((SELECT x->'maria' FROM jsonb_array_elements(pg_temp.c('leads', '{}')->'dados'->'leads') x WHERE x->>'nome' = 'Pessoa O') = 'null'::jsonb, 'o lead sem nada da Maria: "maria" nulo');
+SELECT pg_temp.ok((pg_temp.m((SELECT k FROM t_chave), pg_temp.ev(gen_random_uuid()::text, (SELECT id::text FROM pedidos_demonstracao WHERE nome = 'Pessoa O'), 'respondeu'))->>'codigo')::int = 404,
+  'o lead que existe, mas nunca foi mandado à Maria: 404 (revisão)');
 CREATE TEMP TABLE t_lead AS SELECT pg_temp.c('lead', jsonb_build_object('id', (SELECT x->>'id' FROM t_lista, jsonb_array_elements(r->'dados'->'leads') x WHERE x->>'nome' = 'Pessoa M'))) AS r;
 SELECT pg_temp.ok((SELECT count(*) FROM t_lead, jsonb_array_elements(r->'dados'->'linha') x WHERE x->>'tipo' IN ('maria_conversa_abriu', 'maria_pediu_link')) = 2, 'a linha do tempo traz as duas situações da Maria');
 SELECT pg_temp.ok((SELECT (r->'dados'->'linha'->0->>'tipo') FROM t_lead) = 'maria_pediu_link', 'a mais nova em cima');
@@ -100,7 +104,22 @@ SELECT pg_temp.ok((SELECT x->>'motivo' FROM jsonb_array_elements(pg_temp.c('lead
 SELECT pg_temp.ok((pg_temp.m((SELECT k FROM t_chave), pg_temp.ev(gen_random_uuid()::text, (SELECT m FROM t_ref), 'respondeu'))->>'codigo')::int = 202
                   AND (SELECT count(*) FROM leads_marcas WHERE por = 'maria') = 2, 'depois de encerrado, um evento novo da Maria não reabre o lead');
 
--- 7) o limite
+-- Fora de ordem (revisão): um "sem interesse" mais velho que um "respondeu" já recebido entra na linha do tempo, mas não encerra.
+INSERT INTO pedidos_demonstracao (nome, clinica, email, telefone, criado_em) VALUES ('Pessoa P', 'Clínica P', 'p@exemplo.com.br', '48900004804', now() - interval '4 hours');
+INSERT INTO maria_saida (tipo, ref_externa, criado_em) SELECT 'lead.novo', id::text, now() - interval '4 hours' FROM pedidos_demonstracao WHERE nome = 'Pessoa P';
+SELECT pg_temp.ok((pg_temp.m((SELECT k FROM t_chave), pg_temp.ev(gen_random_uuid()::text, (SELECT id::text FROM pedidos_demonstracao WHERE nome = 'Pessoa P'), 'respondeu', to_char(now() - interval '1 hour', 'YYYY-MM-DD"T"HH24:MI:SS"Z"')))->>'codigo')::int = 202
+                  AND (pg_temp.m((SELECT k FROM t_chave), pg_temp.ev(gen_random_uuid()::text, (SELECT id::text FROM pedidos_demonstracao WHERE nome = 'Pessoa P'), 'sem_interesse', to_char(now() - interval '3 hours', 'YYYY-MM-DD"T"HH24:MI:SS"Z"')))->>'codigo')::int = 202,
+  'P: respondeu (1 h atrás) e depois chega um sem_interesse de 3 h atrás: os dois 202');
+SELECT pg_temp.ok((SELECT x->>'estado' FROM jsonb_array_elements(pg_temp.c('leads', '{"visao": "conversa"}')->'dados'->'leads') x WHERE x->>'nome' = 'Pessoa P') = 'conversa'
+                  AND NOT EXISTS (SELECT 1 FROM leads_marcas m WHERE m.por = 'maria' AND m.estado = 'encerrado' AND m.lead = (SELECT x->>'id' FROM jsonb_array_elements(pg_temp.c('leads', '{"visao": "conversa"}')->'dados'->'leads') x WHERE x->>'nome' = 'Pessoa P')),
+  'o sem_interesse fora de ordem não encerra o P (fica Em conversa)');
+
+-- 7) a limpeza de todo dia (o 03): os eventos de mais de 90 dias saem mesmo sem evento novo.
+UPDATE maria_lead_eventos SET recebido_em = now() - interval '91 days' WHERE situacao = 'conversa_abriu';
+SELECT pg_temp.ok((rx_limpeza_prazos()->>'maria_lead_eventos')::int >= 1, 'a rx_limpeza_prazos conta os eventos de mais de 90 dias');
+SELECT pg_temp.ok(NOT EXISTS (SELECT 1 FROM maria_lead_eventos WHERE situacao = 'conversa_abriu'), 'e eles saíram');
+
+-- 8) o limite
 INSERT INTO maria_lead_eventos (evento_id, conteudo, ref_externa, situacao, ocorrido_em) SELECT gen_random_uuid(), 'x', 'CLI-X', 'respondeu', now() FROM generate_series(1, 120);
 SELECT pg_temp.ok((pg_temp.m((SELECT k FROM t_chave), pg_temp.ev(gen_random_uuid()::text, (SELECT m FROM t_ref), 'respondeu'))->>'codigo')::int = 429, 'mais de 120 num minuto: 429');
 ROLLBACK;

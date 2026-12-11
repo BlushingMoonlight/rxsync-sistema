@@ -115,7 +115,9 @@ BEGIN
   END IF;
 
   -- O lead: só um código que a RXSync mandou à Maria e que ainda existe (o mesmo achador do pessoa.saiu).
-  IF rx_maria_ref_telefone(v_ref) IS NULL THEN
+  -- (revisão: e só um código que a RXSync de fato mandou à Maria, pela maria_saida; o código de outra clínica, de um
+  -- pedido ou de um chat que nunca foi à Maria é desconhecido para ela.)
+  IF rx_maria_ref_telefone(v_ref) IS NULL OR NOT EXISTS (SELECT 1 FROM maria_saida s WHERE s.ref_externa = v_ref) THEN
     RETURN jsonb_build_object('codigo', 404, 'corpo', '{"erro": "lead_desconhecido"}'::jsonb);
   END IF;
   INSERT INTO maria_lead_eventos (evento_id, conteudo, ref_externa, situacao, ocorrido_em)
@@ -124,7 +126,10 @@ BEGIN
   -- "Em conversa"; "sem interesse" encerra como "Não quis". A marca é da Maria (por = 'maria') e segue as regras das
   -- marcas do Jean (vale até a pessoa fazer algo novo pelo site); o que o Jean encerrou e o cliente não mudam.
   SELECT x.lead, x.estado, x.refs INTO l FROM rx_leads() x WHERE EXISTS (SELECT 1 FROM unnest(x.refs) r WHERE substr(r, 3) = v_ref) LIMIT 1;
-  IF FOUND THEN
+  -- (revisão) Fora de ordem: o evento mais velho que um já recebido do mesmo lead só entra na linha do tempo; não muda
+  -- o estado (um "sem interesse" antigo não encerra um lead que respondeu depois).
+  IF FOUND AND NOT EXISTS (SELECT 1 FROM maria_lead_eventos e WHERE e.ref_externa = v_ref AND e.evento_id <> (p_corpo->>'evento_id')::uuid
+                              AND e.ocorrido_em > (p_corpo->>'ocorrido_em')::timestamptz) THEN
     IF v_sit = 'sem_interesse' AND l.estado <> 'encerrado' THEN
       INSERT INTO leads_marcas (lead, estado, motivo, por, fontes) VALUES (l.lead, 'encerrado', 'nao_quis', 'maria', l.refs);
     ELSIF v_sit <> 'sem_interesse' AND l.estado = 'sem_resposta' THEN
@@ -270,3 +275,53 @@ EXCEPTION WHEN others THEN
     'aviso_equipe', '⚠️ Central RXSync: erro interno na ação "' || p_acao || '" (código ' || SQLSTATE || ').');
 END $$;
 COMMENT ON FUNCTION rx_central_leads(text, text, jsonb, text, text) IS 'A seção Leads da Central (sql/124, DEC-264): leads (a lista de uma visão e as contagens), lead (um lead, com as fontes e a linha do tempo, com o que a Maria fez desde o sql/182), lead_marcar ("Já respondi", sem confirmação), lead_encerrar (com o motivo) e o desfazer das duas. O workflow 04 manda para cá.';
+
+-- ============================================================ 6) a limpeza de todo dia (workflow 03)
+-- Copiada do sql/167. Mudança (marcada "sql/182"): os eventos da Maria com mais de 90 dias saem todo dia.
+CREATE OR REPLACE FUNCTION rx_limpeza_prazos() RETURNS jsonb LANGUAGE plpgsql AS $$
+DECLARE v_hoje date := (now() AT TIME ZONE 'America/Sao_Paulo')::date; n int; v_mini int; v_cad int; v_cham int; v_parado int; v_marcas int; v_chat int; v_chat_txt int;
+        v_integ jsonb;   -- sql/167
+        v_maria int;     -- sql/182
+BEGIN
+  DELETE FROM pacientes_exclusoes x
+   WHERE x.excluido_em < now() - interval '5 years'
+     AND NOT EXISTS (SELECT 1 FROM cadastro c WHERE c.cliente_id = x.cliente_id
+                      AND (btrim(COALESCE(c.status, '')) <> 'Dados apagados' OR COALESCE(rx_data_segura(c.expurgo_em), v_hoje) > v_hoje - interval '5 years'));
+  GET DIAGNOSTICS n = ROW_COUNT;
+  -- Os pedidos de envio das conversas (#67, sql/059): 12 meses, como o registro da Central.
+  DELETE FROM conversas_envios WHERE pedido_em < now() - interval '12 months';
+  -- sql/062 (N-35): o mini teste do site (telefone e conversa do visitante) sai 90 dias depois, todo dia, como diz a
+  -- Política; antes, só saía quando alguém criava um teste novo.
+  DELETE FROM mini_teste WHERE criado_em < now() - interval '90 days';
+  GET DIAGNOSTICS v_mini = ROW_COUNT;
+  -- sql/065 (#190, DEC-168): os dados pessoais do cadastro, 5 anos depois do fim do contrato ou do teste.
+  v_cad := rx_cadastro_cinco_anos();
+  -- sql/121 (DEC-259): o cadastro parado há 12 meses.
+  v_parado := rx_cadastro_parado_doze_meses();
+  -- sql/067 (S3): os chamados de "Precisam de você" saem 30 dias depois, e na hora em que a clínica fica com os dados apagados.
+  DELETE FROM atendimento_chamados h WHERE h.criado_em < now() - interval '30 days'
+     OR EXISTS (SELECT 1 FROM cadastro c WHERE c.cliente_id = h.cliente_id AND btrim(COALESCE(c.status, '')) = 'Dados apagados');
+  GET DIAGNOSTICS v_cham = ROW_COUNT;
+  -- sql/125 (DEC-266, Q-CM-4): o pedido do chat da Maria. A dúvida e o nome saem quando a Maria recebe (a
+  -- rx_maria_saida_resultado já limpa na hora; aqui é a segunda chance) ou, na reserva, 30 dias depois; a linha inteira
+  -- (o telefone com a prova da caixa) sai em 6 meses.
+  UPDATE chat_pedidos SET duvida = NULL, nome = NULL
+   WHERE (duvida IS NOT NULL OR nome IS NOT NULL) AND (entregue_em IS NOT NULL OR criado_em < now() - interval '30 days');
+  GET DIAGNOSTICS v_chat_txt = ROW_COUNT;
+  DELETE FROM chat_pedidos WHERE criado_em < now() - interval '6 months';
+  GET DIAGNOSTICS v_chat = ROW_COUNT;
+  -- sql/124 (DEC-264): as marcas dos leads, depois do mini teste e do cadastro parado (o lead que saiu leva as marcas).
+  v_marcas := rx_leads_marcas_limpar();
+  -- sql/138 (DEC-285): o pedido do código de criar a conta sai 90 dias depois de criado (a rx_conta_pedir também limpa,
+  -- mas só quando chega um pedido novo).
+  PERFORM rx_conta_limpar();
+  -- sql/167 (DEC-320): o que a integração de agenda guarda, de todas as clínicas (antes, só o 12 limpava, e só nas
+  -- clínicas com a integração ativa).
+  v_integ := rx_integracao_limpar();
+  -- sql/182 (DEC-341): o que a Maria fez com cada lead fica 90 dias, todo dia, mesmo sem evento novo.
+  DELETE FROM maria_lead_eventos WHERE recebido_em < now() - interval '90 days';
+  GET DIAGNOSTICS v_maria = ROW_COUNT;
+  RETURN jsonb_build_object('pacientes_exclusoes', n, 'mini_teste', v_mini, 'cadastro_5_anos', v_cad, 'cadastro_parado_12_meses', v_parado, 'chamados', v_cham,
+                            'leads_marcas', v_marcas, 'chat_textos', v_chat_txt, 'chat_pedidos', v_chat, 'integracao_agenda', v_integ, 'maria_lead_eventos', v_maria);
+END $$;
+COMMENT ON FUNCTION rx_limpeza_prazos() IS 'Prazos do sistema que o workflow 03 apaga todo dia: exclusões do titular (5 anos), pedidos de envio das conversas (12 meses), mini teste (90 dias), cadastro 5 anos depois do fim, cadastro parado há 12 meses (sql/121), chamados de "Precisam de você" (30 dias) as marcas dos leads (12 meses ou sem o lead, sql/124) e o pedido do chat da Maria (a dúvida e o nome quando entregues ou em 30 dias, a linha em 6 meses, sql/125), o pedido do código de criar a conta (90 dias, sql/138) e o que a integração de agenda guarda (rx_integracao_limpar, sql/167). e o que a Maria fez com cada lead (90 dias, sql/182). sql/059, 062, 065, 067, 107, 121, 124, 125, 138, 167 e 182.';

@@ -66,6 +66,7 @@ repositório (tarefa do Jean). ★ = linha que não estava na versão anterior d
 | 36 | Chat do site | 180 dias da última mensagem | 🟡 as conversas saem (03); os **contatos** do widget sem conversa entram na rotina dos contatos antigos, que só conta até o Jean dizer "pode" (chave `chatwoot_contatos_antigos`, DEC-149) | **N-33** |
 | 36a | Cadastro iniciado e não concluído (Política v28) | 12 meses depois da última mudança no cadastro | ✅ o 03 (`rx_cadastro_parado_doze_meses`, `sql/121`, DEC-259); cenário `35_aceite_whatsapp_sql121_teste` | — |
 | 36b | Aviso à Maria (nome, telefone e e-mail do lead à assistente virtual, Política v28) | o corpo sai assim que o aviso termina; a linha, 30 dias depois | ✅ o 44 (`rx_maria_saida_lote` e `rx_maria_saida_resultado`, `sql/122`, DEC-260); teste `36_maria_saida_sql122_teste` | — |
+| 36c | O que a Maria fez com cada lead (o `lead.atualizado`: só a situação e a hora, sem a conversa; DEC-341) | 90 dias, todo dia | ✅ o 03 (`rx_limpeza_prazos`, `sql/182`); teste `48_maria_lead_sql182_teste` | A Política ainda não cita: versão nova antes de ligar a entrada |
 | 37 | ~~Prazos da prospecção~~ | saíram da Política na v26 (DEC-224); os dados saíram no `sql/112` | — | — |
 | 38 | ~~Demonstração por link: uso 180 d do último acesso; o link, até 180 d~~ | saiu da Política na v23 (DEC-214) | — | — |
 | 39 | ~~Demonstração do projeto sob medida: 90 d do último uso por aparelho; IP resumido~~ | saiu da Política na v25 (DEC-221); as tabelas e a `demo_limpar` saíram no `sql/107` | — | — |
