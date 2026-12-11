@@ -6964,8 +6964,8 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Por quê:** um lugar só para o que precisa de ação, com estado, e a análise separada.
 - **Descartado:** —
 - **Situação:** vigente; o código saiu com a DEC-267 (`sql/124`, o 04 e a seção Leads da Central). O `lead.atualizado`
-  da Maria (Q-LD-2): o lado da RXSync saiu com a DEC-341 (o workflow 48, desligado); o envio espera o PR no
-  `marialuisa-sistema`.
+  da Maria (Q-LD-2): o lado da RXSync saiu com a DEC-341 (o workflow 48) e ligou com o `sql/185`; o envio da Maria saiu
+  no marialuisa-sistema#223 e liga pelo "liga rxsync.lead".
 - **Código antigo:** —
 - **Origem:** J-91 da #167, respondida pelo Jean em 05/12/2026.
 - **Mapa:** [central](mapa/central.md)
