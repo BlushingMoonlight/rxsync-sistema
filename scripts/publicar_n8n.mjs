@@ -91,6 +91,9 @@ for (const { arq, w: lido } of fila) {
       const mesmos = vivos.filter(v => v.name === w.name);
       if (mesmos.length > 1) throw new Error(`existem ${mesmos.length} workflows chamados "${w.name}" no n8n. Apague as cópias e rode de novo.`);
       alvo = mesmos[0];
+      // O id do arquivo não existe no n8n, mas o nome existe: grava por cima pelo nome (nunca cria outro) e avisa, porque
+      // quem guarda o id do arquivo (os callerIds do 02) fica errado até a próxima cópia gravar o id real.
+      if (alvo && w.id) console.log(`::warning title=n8n::${w.name}: o id do arquivo (${w.id}) não existe no n8n; gravei por cima do mesmo nome (id ${alvo.id}). A próxima cópia grava o id real; confira os callerIds do 02.`);
     }
     // Manda as configurações completas; se esta versão do n8n recusar alguma, manda só as básicas.
     const enviar = async (metodo, caminho) => {
@@ -111,6 +114,9 @@ for (const { arq, w: lido } of fila) {
     } else {
       const novo = await enviar('POST', '/workflows');
       id = novo.id;
+      // O n8n escolhe o id do workflow novo e ignora o do arquivo. Até a próxima cópia gravar o id real, quem guarda o
+      // id do arquivo (os callerIds do 02, que recusa o "Notificar" de quem não está lá) fica errado.
+      if (w.id !== id) console.log(`::warning title=n8n::${w.name}: criado com o id ${id} (o arquivo dizia ${w.id || 'nenhum'}). Peça uma cópia nova e ponha o id ${id} nos callerIds do 02 se ele tiver um "Notificar".`);
       vivos.push({ id, name: w.name, active: false });   // um workflow chamado pelo nome já pode ser achado pelos seguintes
     }
     // Sub-workflow chamado pelo nome é sempre ligado (o verificar.mjs também exige "active": true no arquivo).

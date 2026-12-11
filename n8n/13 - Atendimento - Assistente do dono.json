@@ -3240,8 +3240,7 @@
         "workflowId": {
           "__rl": true,
           "mode": "id",
-          "value": "PPmuF9uBcVa35mOT",
-          "cachedResultName": "08 - Sistema - Perguntar à IA"
+          "value": "nome:08 - Sistema - Perguntar à IA"
         },
         "workflowInputs": {
           "mappingMode": "defineBelow",
