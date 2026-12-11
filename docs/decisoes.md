@@ -10395,7 +10395,8 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
     depois de a Maria ter o envio pronto, pelo contrato do PR;
   - **o lado da Maria** (o envio) é um PR no `marialuisa-sistema`, com o contrato escrito no PR desta decisão.
 - **O código (saiu):** o `sql/182`, o workflow 48, os cenários `48_*` e o teste `48_maria_lead_sql182_teste.sql`; no
-  `rxsync`, a seção Leads da Central (o estado da Maria no item, no lead e na linha do tempo).
+  `rxsync`, a seção Leads da Central (o estado da Maria no item, no lead e na linha do tempo). A Política v37
+  (`privacidade.html`, seções 3, 5 e 8; a `rx_politica_vigente` no `sql/183`) diz o que chega e os 90 dias, antes do SQL que liga.
 - **Por quê:** o Jean vê num lugar só o que a Maria já fez, e o lead que ela atende sai de "Sem resposta" sozinho.
 - **Descartado:** um evento por estado com tipos diferentes (um tipo só, como a DEC-264 decidiu); o "saiu" também
   como `lead.atualizado` (duas portas para a mesma coisa); guardar o texto da conversa.
