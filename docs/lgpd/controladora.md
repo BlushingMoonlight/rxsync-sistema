@@ -300,5 +300,6 @@ saiu e a Política v23 deixou de descrever a demonstração por link. O número 
 - **Teste de balanceamento:** [lead-maria-balanceamento.md](lead-maria-balanceamento.md).
 - **Compartilhamento:** nenhum; os dados vêm do servidor da Maria, operado pelo Jean em nome da RXSync.
 - **Fora do Brasil:** não.
-- **Medidas:** nasce desligado (a chave `maria_lead_atualizado` vazia, só por SQL num PR); a chave da Maria só em
+- **Medidas:** nasceu desligado e ligou pelo `sql/185`, depois da Política v37 (a chave `maria_lead_atualizado`, só
+  por SQL num PR); a chave da Maria só em
   SHA-256; só o lead que a RXSync mandou à Maria; o 48 não guarda execuções.

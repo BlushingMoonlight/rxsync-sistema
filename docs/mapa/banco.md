@@ -586,6 +586,11 @@ Cada ponto leva o rótulo dele: [anotação], [risco aceito, DEC-NNN] ou [pendê
   `rx_asaas_pedido_resultado`. A `rx_central_clinicas` vale a do `sql/103` (o limite do vencimento ao reativar o plano
   anual à vista, DEC-215).
 
+### A entrada do lead da Maria liga (sql/185, DEC-341)
+
+- A chave `maria_lead_atualizado` da `central_config` passa a `SIM` (a descrição diz quando ligou): o 48 deixa de
+  responder 503. Nenhuma função muda.
+
 ### A Política v37 (sql/183, DEC-341)
 
 - Refeita: a `rx_politica_vigente` (a v37, com a v36 aceita no criar a conta; a v35 sai). Nada é ligado: a
@@ -594,7 +599,7 @@ Cada ponto leva o rótulo dele: [anotação], [risco aceito, DEC-NNN] ou [pendê
 ### O lead atualizado pela Maria (sql/182, DEC-341)
 
 - Nova: a tabela `maria_lead_eventos` e a chave `maria_lead_atualizado` da `central_config` (vazia = desligada; só por
-  SQL); as funções `rx_maria_lead_atualizado` (a entrada do 48: chave, campos, repetido, lead, limite e a marca da
+  SQL; ligada pelo `sql/185`); as funções `rx_maria_lead_atualizado` (a entrada do 48: chave, campos, repetido, lead, limite e a marca da
   Maria na `leads_marcas`) e `rx_lead_maria_eventos` (o que a Maria fez com um lead: os `lead.atualizado` e o
   `pessoa.saiu`).
 - Refeitas: a `rx_lead_item` (a partir do 124, com o `maria`: o estado mais novo e a hora) e a `rx_central_leads` (a
