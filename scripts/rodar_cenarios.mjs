@@ -63,7 +63,7 @@ const datas = t => t
   .replace(/"@EPOCHH([+-]\d+)@"/g, (_, n) => String(Math.floor(Date.now() / 1000) + Number(n) * 3600));
 const resolvidos = fs.mkdtempSync(path.join(os.tmpdir(), 'rx-cenarios-'));
 process.on('exit', () => fs.rmSync(resolvidos, { recursive: true, force: true }));
-const sobrouMarcador = t => (t.match(/@(DIA|DMA|DM|EPOCHH|EPOCH)[+-]\d*@?/) || [])[0];
+const sobrouMarcador = t => (t.match(/@(TERMOS|TERMO|DIA|DMA|DM|EPOCHH|EPOCH)[+-]?\d*@?/) || [])[0];
 const arquivos = fs.readdirSync('scripts/cenarios').filter(f => f.endsWith('.json') && f.startsWith(filtro)).sort();
 let falhas = 0, conferidos = 0;
 for (const f of arquivos) {

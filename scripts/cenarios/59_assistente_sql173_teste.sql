@@ -224,7 +224,7 @@ SELECT pg_temp.ok(publicada_em = '2026-12-10' AND mudancas->0->>'texto' LIKE '%a
   AND mudancas::text LIKE '%20 perguntas por dia%' AND mudancas::text LIKE '%24 horas, menos a criação de um item novo%' AND mudancas::text LIKE '%alterado de novo depois%', 'os Termos v15: publicados em 10/12/2026, com o assistente em todos os planos')
   FROM termos_versoes WHERE versao = '2026-12-v15';
 -- A contratação nova aceita a versão mais nova já publicada (a v15 neste PR; depois, a que vier), lida do banco.
-SELECT pg_temp.ok(rx_termos_vigente()->>'versao' >= '2026-12-v15' AND rx_termos_vigente()->>'versao' =
-  (SELECT versao FROM termos_versoes WHERE publicada_em <= (now() AT TIME ZONE 'America/Sao_Paulo')::date ORDER BY publicada_em DESC, versao DESC LIMIT 1),
+SELECT pg_temp.ok(rx_termos_num(rx_termos_vigente()->>'versao') >= 15 AND rx_termos_vigente()->>'versao' =
+  (SELECT versao FROM termos_versoes WHERE publicada_em <= (now() AT TIME ZONE 'America/Sao_Paulo')::date ORDER BY publicada_em DESC, rx_termos_num(versao) DESC LIMIT 1),
   'a contratação nova aceita a versão mais nova publicada (a v15 ou uma posterior)');
 ROLLBACK;
