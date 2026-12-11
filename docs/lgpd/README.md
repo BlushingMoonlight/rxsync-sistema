@@ -51,7 +51,7 @@ Pontos em que o código trata dados de um jeito que a Política ou os Termos nã
    (DEC-052: o n8n fica no `…sslip.io` em definitivo). Desde a Política v18 a lista cita a BrasilAPI e o sslip.io, e as fontes e bibliotecas ficam no próprio site (DEC-117); a #104 está fechada.
 4. **Pedidos de demonstração e chat do site.** Desde a Política v9, o pedido tem prazo de 180 dias: fica só em
    `pedidos_demonstracao` (Central RXSync), apagada nesse prazo pelo 03; a Central › Avisos recebe só um aviso sem dados e o 41
-   não guarda execuções que dão certo (DEC-061). O chat do site no Chatwoot saiu do site (DEC-288, Política v31): o chat do site é o da Maria (DEC-266), e a caixa do Chatwoot sai pela mão do Jean.
+   não guarda execuções que dão certo (DEC-061). O chat do site no Chatwoot saiu do site (DEC-288, Política v38): o chat do site é o da Maria (DEC-266), e a caixa do Chatwoot sai pela mão do Jean.
 5. **Cadastro da clínica.** A Política diz "durante o contrato e, depois dele, pelo prazo necessário (em regra, 5
    anos)". O `cadastro` nunca é apagado por nenhuma rotina, nem depois desse prazo. **Decidido sem advogado em
    26/10/2026 (DEC-168):** 5 anos do fim do contrato ou do teste, saem os dados pessoais e ficam o código, as datas, o

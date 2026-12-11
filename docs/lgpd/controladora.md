@@ -89,15 +89,16 @@ Fornecedores comuns a várias operações:
 ## C5. Chat do site
 
 - **Titulares:** visitantes que usam o chat.
-- **Dados:** mensagens e o que a pessoa informar; identificador do navegador para manter a conversa. No pedido do chat
-  da Maria (`chat_pedidos`), a página, a campanha e o domínio do site de onde a pessoa veio, quando houver (só o domínio,
-  Política v35, DEC-325).
+- **Dados:** o pedido do chat da Maria (`chat_pedidos`): a dúvida, o nome, o WhatsApp, a página, a campanha e o domínio
+  do site de onde a pessoa veio, quando houver (só o domínio, Política v35, DEC-325). Nada fica no navegador. O chat da
+  equipe no Chatwoot (as mensagens e o identificador do navegador) saiu do site na Política v38 (DEC-288).
 - **Finalidade:** atender dúvidas sobre a RXSync.
 - **Base legal (Política diz):** art. 7º, V.
-- **Onde fica:** Chatwoot (`rxsync-chatwoot-7680ea-187-127-49-110.sslip.io`, Fase 4).
-- **Prazo:** Política: até 180 dias da última mensagem. Código: o 03 apaga as conversas da caixa do site nesse prazo (DEC-134, N-12).
-- **Compartilhamento:** nenhum além da hospedagem.
-- **Fora do Brasil:** não (se o Chatwoot estiver em São Paulo, a conferir).
+- **Onde fica:** o banco `rxsync` (`chat_pedidos`) e a fila à Maria (`maria_saida`); desde a DEC-288, nada no Chatwoot.
+- **Prazo:** Política (seção 8, "Pedido no chat do site"): a dúvida e o nome até a Maria receber (ou 30 dias), o resto 6 meses; código: o 03 (`rx_limpeza_prazos`, `sql/125`). As conversas antigas da caixa do site no Chatwoot saem com a caixa, apagada pelo Jean (DEC-288).
+- **Compartilhamento:** o atendimento automatizado da RXSync (a Maria, que responde no WhatsApp) e os fornecedores dele
+  (Política, seções 5 e 6), além da hospedagem.
+- **Fora do Brasil:** o banco fica na VPS em São Paulo; o que vai à IA da Maria segue a seção 7 da Política.
 - **Medidas:** o `websiteToken` é de widget, público de propósito (#7, item 29).
 
 ## C6. Contratação e teste grátis

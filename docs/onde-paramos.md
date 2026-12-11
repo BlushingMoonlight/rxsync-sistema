@@ -67,7 +67,8 @@ este resumo divergir delas, valem elas. As decisões, uma linha cada, estão no 
   e o mês grátis pela fila do 31, no 30 e na rodada do dia (`sql/148`, DEC-298); a parte 3, o criar a conta, o pagar,
   Conta › Indicar uma clínica, o contratar, os Termos v13 e a Política v32 (`sql/149`, DEC-299). Ligar é um PR próprio,
   depois do aviso de 30 dias dos Termos v13.
-- DEC-288 (depois desta pilha, à espera): o Chatwoot sai do site, com o `sql/140` e a Política v31. DEC-289: o
+- DEC-288 (11/12/2026, o item 20 da lista do Jean): o Chatwoot saiu do site (o passo 16 do plano da Maria), com o
+  `sql/187` e a Política v38; o chat do site é só o da Maria, pelo `rxsync.chat`. DEC-289: o
   fechamento (o mapa, o índice e este trecho em dia; o pente fino do código, `sql/141`).
 - A fila (DEC-245; nenhuma Issue sem etapa): #220, o Reservio (falta o R-14 da parte P da #168); #66 e #323, o Asaas fora
   do sandbox, quando o token de produção sair (o último PR); #168, o roteiro final de testes do Jean; #94, a senha
