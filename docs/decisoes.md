@@ -21,7 +21,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-349**; a DEC-347 está reservada para outro PR; a DEC-342 é do #450 (indicação); as DEC-295 a DEC-310 são dos PRs da pilha aberta em 08/12/2026, e as DEC-311 a DEC-313, dos consertos do Reservio),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-353**; a DEC-347 está reservada para outro PR; a DEC-342 é do #450 (indicação); as DEC-295 a DEC-310 são dos PRs da pilha aberta em 08/12/2026, e as DEC-311 a DEC-313, dos consertos do Reservio),
 correspondente.
 
 ## Índice
@@ -372,8 +372,9 @@ correspondente.
 | [DEC-352](#dec-352) | O WhatsApp da clínica (o estado e o "Reconectar") em Hoje, a 1 toque; o "Testar a assistente" roda em paralelo e nunca tira a assistente do WhatsApp; sai o "Voltar a atender no WhatsApp" (o fluxo, o encaixe e a prancheta, aprovados com as 5 respostas; o código depois do conserto do 23) | vigente | — |
 | [DEC-351](#dec-351) | A vigia da conexão (workflow 23) olha também a clínica no ar com o teste aberto, que antes ficava de fora e não tinha a queda do WhatsApp detectada; conectou ou reconectou o WhatsApp, o teste aberto fecha sozinho (`sql/193`); o "Voltar a atender no WhatsApp" com o WhatsApp fora do ar diz o caminho (o dono reconecta, a equipe pede ao dono) e o painel liga a faixa "Desconectado" | vigente | — |
 | [DEC-350](#dec-350) | A página inicial com imagens e o painel como software: o print do passo 2 em "Como funciona", o tour de 4 telas em `#gestao` (abre em Hoje, com "Precisa de você" no alto; sem JavaScript, as 4 empilhadas), uma foto de banco gratuita, sem pessoa e com "Imagem ilustrativa", nas Perguntas (de 1024 px em diante) e na chamada final; títulos, textos e dados estruturados iguais | vigente | — |
+| [DEC-349](#dec-349) | A falha só "Voltou a funcionar" depois de 3 rodadas com sucesso seguidas do mesmo workflow, sem falha no meio nem erro de nó que "continua se falhar" (os nós "Conferir erros da rodada" e "Registrar rodada com sucesso", último ramo de cada gatilho, e a `rx_central_rodada_ok`, `sql/192`), nunca por silêncio; a que não roda mais fica aberta, sem lembrete; na Central, "Voltou a funcionar" no lugar de "Resolvida sozinha" | vigente | — |
 | [DEC-348](#dec-348) | O aviso à Maria de quem criou a conta e parou no meio do cadastro está ligado (`sql/191`): o `onboarding.parado` entra na `maria_eventos` (o teste parado no 3º dia e o pago parado, no máximo 3 vezes por clínica) e a chave `retomada_maria_conectar` passa a `SIM` (parou em "Conectar o WhatsApp"); o e-mail da retomada segue desligado | vigente | — |
-| [DEC-346](#dec-346) | A falha avisa como a da Maria: uma vez por e-mail, de novo a cada 6 horas se continua (juntando as repetidas) e "Voltou a funcionar" quando se resolve sozinha (6 horas sem repetir); a Central mostra o estado em palavra ("Aberta", "Resolvida sozinha") e o "lido" das falhas é só "Já vi" (`sql/189`, o 01 e o 02); nada vai ao WhatsApp | vigente | — |
+| [DEC-346](#dec-346) | A falha avisa como a da Maria: uma vez por e-mail, de novo a cada 6 horas se continua (juntando as repetidas) e "Voltou a funcionar" quando se resolve sozinha (6 horas sem repetir); a Central mostra o estado em palavra ("Aberta", "Resolvida sozinha") e o "lido" das falhas é só "Já vi" (`sql/189`, o 01 e o 02); nada vai ao WhatsApp | vigente, menos o "resolvida sozinha" por 6 horas sem repetir (substituída em parte por DEC-349) | — |
 | [DEC-345](#dec-345) | O conhecimento da Maria para o suporte ganha as respostas dos guias já publicados do site (R-026 a R-041; `site: não`, fora do FAQ) | vigente | — |
 | [DEC-344](#dec-344) | O chat que vem do "Fale com o suporte" (o `?suporte=1` da `teste.html`) é suporte: a janela manda a origem `suporte`, o 45 deixa passar só esse valor, o `chat_pedidos` guarda a `origem` e o `chat.iniciado` sai com a `origem.canal` `suporte` (`sql/188`); a Maria atende com o manual de clientes e o que não souber vai ao Jean (marialuisa-sistema DEC-399) | vigente | — |
 | [DEC-341](#dec-341) | A Central sabe o que a Maria fez com cada lead: o `lead.atualizado` (workflow 48, `sql/182`), com o lead a "Em conversa" ou "Não quis" e o estado da Maria no lead; nasce desligado | vigente | — |
@@ -10634,7 +10635,7 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
   falha avisado.
 - **Descartado:** fechar a falha pelo "lido" (o "lido" não diz que voltou a funcionar); um campo novo no gatilho do 02
   (mexeria na trava da DEC-296).
-- **Situação:** vigente.
+- **Situação:** vigente, menos o "resolvida sozinha" por 6 horas sem repetir e o "O limite, escrito": a falha só volta a funcionar com uma rodada com sucesso (substituída em parte por DEC-349, 11/12/2026).
 - **Código antigo:** —
 - **Origem:** decisão do Jean de 11/12/2026, 17h29, trazida pelo orquestrador.
 - **Mapa:** `docs/mapa/sistema.md` (01 e 02), `docs/mapa/banco.md` (`central_falhas_estado`, `central_avisos.falha_id`),
@@ -10776,3 +10777,43 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
 - **Origem:** decisão do Jean de 11/12/2026, e as respostas e a aprovação da prancheta às 19h05, trazidas pelo orquestrador.
 - **Mapa:** `docs/mapa/painel-novo.md` (ponto de atenção e decisões) e `docs/mapa/clientes.md` (ponto de atenção); o
   resto no PR de código.
+
+
+### DEC-349
+**A falha só "Voltou a funcionar" depois de 3 rodadas com sucesso seguidas do mesmo workflow, nunca por silêncio**
+- **Data:** 11/12/2026.
+- **Contexto:** a DEC-346 (`sql/189`, #456) dava a falha por resolvida depois de 6 horas sem repetir. Num workflow que roda
+  uma vez por dia e falha todo dia, isso mandava "Voltou a funcionar" toda manhã sem ele ter voltado. O Jean decidiu
+  (11/12/2026) que isso não fica assim: tem de funcionar direito, e igual à Maria.
+- **Decisão:** o padrão dos monitores de rotina (Sentry Crons, com o recovery threshold; Healthchecks.io; Better Stack): o
+  próprio trabalho avisa como terminou, e só os sucessos fecham a falha.
+  - **o sinal:** cada workflow com gatilho de horário ou webhook ganha os nós "Conferir erros da rodada" (Code) e
+    "Registrar rodada com sucesso" (Postgres, `rx_central_rodada_ok`, `sql/192`), ligados como o **último ramo** de cada
+    gatilho (no 10 e no "Webhook (Asaas da clínica)" do 32, do nó que confere a assinatura ou o token, que tem de vir
+    logo depois do gatilho, DEC-119) e postos abaixo de todos os nós: no n8n 1.x, os ramos rodam de cima para baixo, um
+    inteiro antes do outro, e a execução para no erro;
+  - **o erro que não para:** um nó com "continuar se falhar" (`continueRegularOutput` ou `continueErrorOutput`) deixa a
+    execução seguir até o fim. O "Conferir erros da rodada" confere esses nós (a lista é gerada de cada workflow): se
+    algum falhou nesta rodada (o item com o campo `error` na saída normal, ou um item na saída de erro), a rodada não é
+    sucesso e a sequência volta a zero;
+  - **3 seguidas:** a rodada sem erro soma 1 em `central_falhas_estado.sucessos`, só nas falhas abertas do workflow, uma
+    vez por execução (o número da execução fica em `sucesso_execucao`); a falha que se repete (ou outra falha do mesmo
+    workflow) volta a zero. Sem falha aberta, nada é gravado. Com o banco fora, o nó segue sem erro;
+  - **voltou a funcionar:** de hora em hora, a `rx_central_falhas_vigiar` (`sql/192`) fecha só a falha com 3 sucessos
+    seguidos depois da última falha, e o 01 manda "Voltou a funcionar" **uma vez** (a Central e o e-mail);
+  - **continua:** "A falha continua", a cada 6 horas, só enquanto ela se repete (como na DEC-346);
+  - **não rodou mais:** a falha fica aberta, sem aviso nenhum (nem lembrete repetido sem fim);
+  - **a Central:** o estado da falha em Avisos, no assunto Falhas, passa de "Resolvida sozinha" a "Voltou a funcionar" (o
+    `estado` devolvido segue `resolvida`; muda só a palavra na tela, rxsync).
+- **Por quê:** um aviso de "voltou" que pode ser falso não serve; o sucesso de verdade é o único sinal seguro.
+- **Descartado:** a API de execuções do n8n (os workflows não guardam as execuções com sucesso, `saveDataSuccessExecution`
+  "none", DEC-056 e DEC-145; e o n8n não tem credencial da própria API); ler o banco do próprio n8n (é outro banco, ADR
+  0012); o silêncio, em qualquer prazo.
+- **O limite, escrito:** o 06 e o 08 só rodam chamados por outro workflow (não têm gatilho próprio): o nó não entra neles,
+  porque quem chama recebe o que sai do último nó (DEC-148). Uma falha deles fica aberta até a correção; a que já
+  aparece na Central fica como "Aberta".
+- **Situação:** vigente.
+- **Código antigo:** —
+- **Origem:** decisão do Jean de 11/12/2026, trazida pelo orquestrador.
+- **Mapa:** `docs/mapa/sistema.md` (01 e 02), `docs/mapa/banco.md` (`central_falhas_estado`), `docs/mapa/central.md`,
+  `docs/mapa/funcionalidades.md` (6.55 e 7.02).

@@ -1,10 +1,10 @@
 {
-  "_sobre": "Workflow 02 (DEC-346, sql/189): o \"Voltou a funcionar\" do 01 entra na Central como falha_voltou, ligado à falha pelo número do fim do texto (para a tela mostrar \"Resolvida sozinha\"). (antes: psql -c \"INSERT INTO central_falhas_estado (id, workflow, tipo, resolvida_em) VALUES (7, '20 - Clientes - Contratar', 'erro', now())\")",
+  "_sobre": "Workflow 02 (DEC-346, sql/189): o \"Voltou a funcionar\" do 01 entra na Central como falha_voltou, ligado à falha pelo número do fim do texto (para a tela mostrar \"Voltou a funcionar\", DEC-349). (antes: psql -c \"INSERT INTO central_falhas_estado (id, workflow, tipo, resolvida_em) VALUES (7, '20 - Clientes - Contratar', 'erro', now())\")",
   "inicio": "Aviso de outro workflow",
   "itens": [
     {
       "categoria": "falhas",
-      "texto": "✅ Voltou a funcionar: 20 - Clientes - Contratar (erro). Sem a falha há 6 horas, ela se deu por resolvida sozinha. (falha nº 7)"
+      "texto": "✅ Voltou a funcionar: 20 - Clientes - Contratar (erro). O workflow rodou 3 vezes seguidas com sucesso depois da última falha. (falha nº 7)"
     }
   ],
   "_espera": [

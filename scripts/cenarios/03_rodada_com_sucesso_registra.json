@@ -1,0 +1,16 @@
+{
+  "_sobre": "Workflow 03 (DEC-349, sql/192): a rodada que termina sem erro (nenhum nó que \\\"continua se falhar\\\" falhou) passa pelo \\\"Conferir erros da rodada\\\" e soma 1 só na falha aberta do próprio workflow (de 1 para 2; a já resolvida e a de outro workflow ficam como estão). (antes: psql -c \"INSERT INTO central_falhas_estado (workflow, tipo, no, primeira_em, ultima_em, vezes, resolvida_em, sucessos, sucesso_execucao) VALUES ('03 - Sistema - Limpeza de dados', 'erro', 'x', now() - interval '30 hours', now() - interval '24 hours', 1, NULL, 1, 'anterior'), ('03 - Sistema - Limpeza de dados', 'erro', 'x', now() - interval '90 hours', now() - interval '80 hours', 1, now() - interval '70 hours', 0, NULL), ('11 - Atendimento - Lembretes e fila de espera', 'erro', 'x', now() - interval '2 hours', now() - interval '1 hour', 1, NULL, 0, NULL)\")",
+  "inicio": "Conferir erros da rodada",
+  "itens": [
+    {}
+  ],
+  "ate": "Registrar rodada com sucesso",
+  "_espera": [
+    "\"falhas_com_sucesso\":1",
+    "Banco depois: [{\"linha\":\"03 - Sistema - Limpeza de dados:resolvida_antes:0 ; 03 - Sistema - Limpeza de dados:aberta:2 ; 11 - Atendimento - Lembretes e fila de espera:aberta:0\"}]"
+  ],
+  "_nao_espera": [
+    "❌ Erro"
+  ],
+  "_depois_sql": "SELECT string_agg(workflow || ':' || CASE WHEN resolvida_em IS NOT NULL THEN 'resolvida_antes' ELSE 'aberta' END || ':' || sucessos, ' ; ' ORDER BY workflow, resolvida_em NULLS LAST) AS linha FROM central_falhas_estado"
+}

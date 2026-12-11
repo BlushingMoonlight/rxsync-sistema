@@ -525,6 +525,44 @@
           "waitForSubWorkflow": false
         }
       }
+    },
+    {
+      "parameters": {
+        "jsCode": "// DEC-349 (sql/192): o último ramo de cada gatilho (o n8n 1.x roda os ramos de cima para baixo, um inteiro antes do outro,\n// e para no erro). Só chega aqui a rodada sem erro que pare; mas um nó que \"continua se falhar\" deixa a execução seguir, então\n// esta lista (gerada dos nós com essa regra) confere se algum deles falhou nesta rodada: falhou, a rodada não conta como\n// sucesso. [nó, saída de erro]: 0 = falha pela saída normal (o item com o campo error), N = a saída de erro N.\nconst NOS = [[\"Apagar respostas da pré-consulta\", 1], [\"Apagar registro de uso da API\", 1], [\"Apagar registro de avisos\", 1], [\"Apagar fila de avisos de eventos\", 1], [\"Apagar pedidos de envio da API\", 1], [\"Apagar dados da central\", 1], [\"Apagar dados do painel\", 1], [\"Apagar propostas do assistente\", 1], [\"Apagar prazos do sistema\", 1], [\"Ler token do Chatwoot\", 1], [\"Notificar (limpeza falhou)\", 0], [\"Contatos antigos: estado\", 1], [\"Ler contatos antigos\", 1], [\"Contatos antigos: registrar\", 1], [\"Apagar contatos antigos\", 1], [\"Contatos antigos: somar\", 0], [\"Notificar (contatos antigos)\", 0]];\nconst teveErro = NOS.some(([n, s]) => {\n  try {\n    const x = $(n);\n    if (!x.isExecuted) return false;\n    return s ? x.all(s).length > 0 : x.all().some(i => i && i.json && typeof i.json === 'object' && 'error' in i.json && Object.keys(i.json).length <= 3);\n  } catch (e) { return false; }\n});\nreturn [{ json: { workflow: $workflow.name, execucao: String($execution.id || ''), teve_erro: teveErro } }];"
+      },
+      "id": "726ec5f8-1a8a-5517-9e0a-b4b408727826",
+      "name": "Conferir erros da rodada",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -40,
+        1820
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- DEC-349 (sql/192), o padrão dos monitores de rotina (o recovery threshold do Sentry Crons): grava a rodada nas falhas\n-- abertas deste workflow. Sem erro, ela conta (uma vez por execução); 3 seguidas, o 01 manda \"Voltou a funcionar\". Com\n-- erro de um nó que \"continua se falhar\", a sequência volta a zero. Sem falha aberta, não faz nada.\nSELECT rx_central_rodada_ok($1::text, $2::text, $3::boolean) AS falhas_com_sucesso;",
+        "options": {
+          "queryReplacement": "={{ [ $json.workflow, $json.execucao, $json.teve_erro ] }}"
+        }
+      },
+      "id": "dfe10597-3569-51f8-9d24-ab6417782d7b",
+      "name": "Registrar rodada com sucesso",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        220,
+        1820
+      ],
+      "executeOnce": true,
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
     }
   ],
   "connections": {
@@ -578,6 +616,11 @@
           },
           {
             "node": "Apagar propostas do assistente",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Conferir erros da rodada",
             "type": "main",
             "index": 0
           }
@@ -798,6 +841,17 @@
         [
           {
             "node": "Notificar (limpeza falhou)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Conferir erros da rodada": {
+      "main": [
+        [
+          {
+            "node": "Registrar rodada com sucesso",
             "type": "main",
             "index": 0
           }

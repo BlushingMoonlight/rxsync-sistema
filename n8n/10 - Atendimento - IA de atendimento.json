@@ -5716,6 +5716,44 @@
         "color": 4,
         "content": "## A IA (DEC-321)\n\n\"Montar as instruções\" → \"Montar o pedido à IA\" → \"Perguntar à IA\" (o 08: o Claude, com o cache de verdade, e a OpenAI de reserva) → \"Ver a resposta da IA\".\n\nSe a IA pediu uma ferramenta: \"Qual ferramenta a IA pediu?\" → a ferramenta (o nó com o nome dela, com o que a IA preencheu em `$json.entrada`) → \"Devolver o resultado à IA\" → de novo o \"Perguntar à IA\". Uma ferramenta por vez; no limite de voltas, a IA responde sem ferramentas.\n\nSem ferramenta: \"Agente IA\" devolve a resposta (output e intermediateSteps, como o antigo nó de agente).\n\nAs instruções: o texto fixo primeiro; o que muda a cada mensagem depois da linha \"O QUE VALE SÓ PARA ESTA MENSAGEM\" (o ponto de cache do 08 fica antes dela). Gerado pelo scripts/ia_agente_claude.mjs.\n\nCredencial do Claude (no 08 e no 09): criada."
       }
+    },
+    {
+      "parameters": {
+        "jsCode": "// DEC-349 (sql/192): o último ramo de cada gatilho (o n8n 1.x roda os ramos de cima para baixo, um inteiro antes do outro,\n// e para no erro). Só chega aqui a rodada sem erro que pare; mas um nó que \"continua se falhar\" deixa a execução seguir, então\n// esta lista (gerada dos nós com essa regra) confere se algum deles falhou nesta rodada: falhou, a rodada não conta como\n// sucesso. [nó, saída de erro]: 0 = falha pela saída normal (o item com o campo error), N = a saída de erro N.\nconst NOS = [[\"horarios_livres\", 0], [\"criar_agendamento\", 0], [\"cancelar_agendamento\", 0], [\"ver_grade\", 0], [\"confirmar_presenca\", 0], [\"entrar_na_fila\", 0], [\"aceitar_vaga\", 0], [\"recusar_vaga\", 0], [\"sair_da_fila\", 0], [\"acionar_equipe\", 0], [\"Avisar equipe no WhatsApp\", 0], [\"Registrar na conversa\", 0], [\"Notificar (aviso não chegou)\", 0], [\"Uso do mês\", 0], [\"Registrar uso\", 0], [\"Notificar (franquia)\", 0], [\"registrar_avaliacao\", 0], [\"Gravar nota\", 0], [\"Nota interna (avaliação)\", 0], [\"Prioridade urgente\", 0], [\"Avisar equipe (avaliação)\", 0], [\"Baixar documento\", 1], [\"Ler documento\", 0], [\"Nota do documento\", 0], [\"Guardar documento\", 0], [\"Histórico do dono\", 0], [\"Perguntar ao assistente do dono\", 0], [\"Responder ao dono\", 0], [\"Achar pacientes\", 0], [\"Ler médicos\", 0], [\"perguntas_preconsulta\", 0], [\"perguntas_vaga\", 0], [\"nao_contatar\", 0], [\"Registrar convite (avaliação)\", 0], [\"Registrar mensagem da equipe\", 0], [\"Registrar encaminhamento\", 0], [\"Marcar que conversou\", 0], [\"Consultas para pagar\", 0], [\"Enviar link de pagamento\", 0], [\"Marcar link enviado\", 0], [\"Gerar cobranças no Asaas (32)\", 0], [\"remarcar_agendamento\", 0], [\"Assinatura vale?\", 0], [\"Notificar (assinatura do Chatwoot)\", 0], [\"Confirmar dono no Chatwoot\", 0], [\"Marcar aviso do dono\", 0], [\"Notificar (dono não confirmado)\", 0], [\"Registrar chamado no painel\", 0], [\"Fechar chamado respondido\", 0], [\"horarios_reservio\", 0], [\"marcar_reservio\", 0], [\"remarcar_reservio\", 0], [\"Notificar (Precisam de você)\", 0], [\"Reservar mensagem\", 0], [\"Buscar mensagem na Evolution\", 0], [\"Arquivo para a equipe\", 0], [\"Enviar recebi no Chatwoot\", 0], [\"Notificar (arquivo para a equipe)\", 0], [\"Avisar (conversa atribuída)\", 0], [\"Guardar na espera\", 0], [\"Conferir o go-live\", 0], [\"Ler a conversa depois da espera\", 0], [\"Juntar ao chamado aberto\", 0]];\nconst teveErro = NOS.some(([n, s]) => {\n  try {\n    const x = $(n);\n    if (!x.isExecuted) return false;\n    return s ? x.all(s).length > 0 : x.all().some(i => i && i.json && typeof i.json === 'object' && 'error' in i.json && Object.keys(i.json).length <= 3);\n  } catch (e) { return false; }\n});\nreturn [{ json: { workflow: $workflow.name, execucao: String($execution.id || ''), teve_erro: teveErro } }];"
+      },
+      "id": "a066f164-1d56-5eb6-9527-41195746bb2f",
+      "name": "Conferir erros da rodada",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -3808,
+        2736
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- DEC-349 (sql/192), o padrão dos monitores de rotina (o recovery threshold do Sentry Crons): grava a rodada nas falhas\n-- abertas deste workflow. Sem erro, ela conta (uma vez por execução); 3 seguidas, o 01 manda \"Voltou a funcionar\". Com\n-- erro de um nó que \"continua se falhar\", a sequência volta a zero. Sem falha aberta, não faz nada.\nSELECT rx_central_rodada_ok($1::text, $2::text, $3::boolean) AS falhas_com_sucesso;",
+        "options": {
+          "queryReplacement": "={{ [ $json.workflow, $json.execucao, $json.teve_erro ] }}"
+        }
+      },
+      "id": "aa29b713-e69c-5df5-a310-d7d599ff58b4",
+      "name": "Registrar rodada com sucesso",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        -3548,
+        2736
+      ],
+      "executeOnce": true,
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
     }
   ],
   "connections": {
@@ -6520,6 +6558,11 @@
         [
           {
             "node": "Assinatura vale?",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Conferir erros da rodada",
             "type": "main",
             "index": 0
           }
@@ -7567,6 +7610,17 @@
         [
           {
             "node": "Conferir antes de enviar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Conferir erros da rodada": {
+      "main": [
+        [
+          {
+            "node": "Registrar rodada com sucesso",
             "type": "main",
             "index": 0
           }

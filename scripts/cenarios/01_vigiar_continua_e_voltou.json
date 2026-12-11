@@ -1,22 +1,23 @@
 {
-  "_sobre": "Workflow 01, de hora em hora (DEC-346, sql/189, o molde da DEC-162 da Maria): a falha sem repetir há 6 horas se dá por resolvida (\"Voltou a funcionar\"); a que se repetiu e teve o último aviso há 6 horas ou mais ganha \"A falha continua\", com as vezes; a aberta há 1 hora não avisa; a do 02 fecha em silêncio. (antes: psql -c \"INSERT INTO central_falhas_estado (workflow, tipo, no, primeira_em, ultima_em, vezes) VALUES ('20 - Clientes - Contratar', 'erro', 'x', now() - interval '8 hours', now() - interval '6 hours', 1), ('10 - Atendimento - IA de atendimento', 'NodeApiError · HTTP 409', 'x', now() - interval '7 hours', now() - interval '10 minutes', 5), ('30 - Financeiro - Cobranca', 'erro', 'x', now() - interval '1 hour', now() - interval '5 minutes', 2), ('02 - Sistema - Avisos', 'erro', 'x', now() - interval '9 hours', now() - interval '7 hours', 1)\")",
+  "_sobre": "Workflow 01, de hora em hora (DEC-346 e DEC-349, sql/192): voltou a funcionar só a que teve 3 rodadas com sucesso seguidas depois da última falha; a que se repetiu e teve o último aviso há 6 horas ou mais ganha \\\"A falha continua\\\", com as vezes; a aberta há 1 hora não avisa; a do 02 fecha em silêncio. (antes: psql -c \"INSERT INTO central_falhas_estado (workflow, tipo, no, primeira_em, ultima_em, vezes, sucesso_em, sucessos) VALUES ('20 - Clientes - Contratar', 'erro', 'x', now() - interval '8 hours', now() - interval '6 hours', 1, now() - interval '5 minutes', 3), ('10 - Atendimento - IA de atendimento', 'NodeApiError · HTTP 409', 'x', now() - interval '7 hours', now() - interval '10 minutes', 5, NULL, 0), ('30 - Financeiro - Cobranca', 'erro', 'x', now() - interval '1 hour', now() - interval '5 minutes', 2, NULL, 0), ('02 - Sistema - Avisos', 'erro', 'x', now() - interval '9 hours', now() - interval '7 hours', 1, now() - interval '1 hour', 3)\")",
   "inicio": "A cada hora (falhas abertas)",
   "itens": [
     {}
   ],
   "ate": "Montar aviso (falha continua ou voltou)",
   "_espera": [
-    "Vigiar falhas abertas → Montar aviso (falha continua ou voltou)",
-    "✅ Voltou a funcionar: 20 - Clientes - Contratar (erro). Sem a falha há 6 horas, ela se deu por resolvida sozinha.",
+    "Vigiar falhas abertas →",
+    "✅ Voltou a funcionar: 20 - Clientes - Contratar (erro). O workflow rodou 3 vezes seguidas com sucesso depois da última falha.",
     "🔴 A falha continua: 10 - Atendimento - IA de atendimento (NodeApiError · HTTP 409), 5 vezes desde que abriu.",
     "(falha nº 1)",
     "(falha nº 2)",
-    "Banco depois: [{\"linha\":\"02 - Sistema - Avisos:resolvida ; 10 - Atendimento - IA de atendimento:avisada ; 20 - Clientes - Contratar:resolvida ; 30 - Financeiro - Cobranca:aberta\"}]"
+    "Banco depois: [{\"linha\":\"02 - Sistema - Avisos:voltou ; 10 - Atendimento - IA de atendimento:avisada ; 20 - Clientes - Contratar:voltou ; 30 - Financeiro - Cobranca:aberta\"}]"
   ],
   "_nao_espera": [
     "❌ Erro",
     "30 - Financeiro - Cobranca (erro)",
-    "02 - Sistema - Avisos (erro)"
+    "02 - Sistema - Avisos (erro)",
+    "sozinha"
   ],
-  "_depois_sql": "SELECT string_agg(workflow || ':' || CASE WHEN resolvida_em IS NOT NULL THEN 'resolvida' WHEN avisada_em IS NOT NULL THEN 'avisada' ELSE 'aberta' END, ' ; ' ORDER BY workflow) AS linha FROM central_falhas_estado"
+  "_depois_sql": "SELECT string_agg(workflow || ':' || CASE WHEN resolvida_em IS NOT NULL THEN 'voltou' WHEN avisada_em IS NOT NULL THEN 'avisada' ELSE 'aberta' END, ' ; ' ORDER BY workflow) AS linha FROM central_falhas_estado"
 }

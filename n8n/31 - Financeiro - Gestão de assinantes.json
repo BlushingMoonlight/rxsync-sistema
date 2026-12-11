@@ -3253,6 +3253,44 @@
           "name": "Postgres RXSync"
         }
       }
+    },
+    {
+      "parameters": {
+        "jsCode": "// DEC-349 (sql/192): o último ramo de cada gatilho (o n8n 1.x roda os ramos de cima para baixo, um inteiro antes do outro,\n// e para no erro). Só chega aqui a rodada sem erro que pare; mas um nó que \"continua se falhar\" deixa a execução seguir, então\n// esta lista (gerada dos nós com essa regra) confere se algum deles falhou nesta rodada: falhou, a rodada não conta como\n// sucesso. [nó, saída de erro]: 0 = falha pela saída normal (o item com o campo error), N = a saída de erro N.\nconst NOS = [[\"Enviar aviso de atraso\", 0], [\"Notificar (aviso de atraso)\", 0], [\"Enviar suspensão\", 0], [\"Notificar (suspenso)\", 0], [\"Enviar reativação\", 0], [\"Notificar (reativado)\", 0], [\"Notificar (atraso na implantação)\", 0], [\"Notificar (30 dias)\", 0], [\"Cancelar assinatura no Asaas\", 0], [\"Enviar cancelamento\", 0], [\"Notificar (cancelado)\", 0], [\"Atualizar valor no Asaas\", 0], [\"Notificar (valor atualizado)\", 0], [\"Notificar (resumo do dia)\", 0], [\"Desconectar WhatsApp\", 0], [\"Apagar agenda no Postgres\", 0], [\"Notificar (dados apagados)\", 0], [\"Notificar (falha na exclusão)\", 0], [\"Ler cobranças do Asaas\", 0], [\"Gravar foto do Asaas\", 0], [\"Pedir ao Asaas (GET)\", 0], [\"Pedir ao Asaas (POST)\", 0], [\"Pedir ao Asaas (DELETE)\", 0], [\"Notificar (pedido ao Asaas)\", 0], [\"Recancelar no Asaas\", 0], [\"Notificar (recancelamento)\", 0], [\"Ler assinatura no Asaas\", 0], [\"Notificar (valor não atualizado)\", 0], [\"Montar arquivo das conversas\", 0], [\"Enviar conversas\", 0], [\"Notificar (conversas)\", 0], [\"Ler token do Chatwoot (contatos)\", 0], [\"Achar contatos da clínica\", 0], [\"Filtrar contatos protegidos\", 0], [\"Apagar contatos da clínica\", 0], [\"Notificar (contatos do Chatwoot)\", 0], [\"Desconectar WhatsApp (agora)\", 0], [\"Notificar (desconectar falhou)\", 0], [\"Notificar (congelamento)\", 0]];\nconst teveErro = NOS.some(([n, s]) => {\n  try {\n    const x = $(n);\n    if (!x.isExecuted) return false;\n    return s ? x.all(s).length > 0 : x.all().some(i => i && i.json && typeof i.json === 'object' && 'error' in i.json && Object.keys(i.json).length <= 3);\n  } catch (e) { return false; }\n});\nreturn [{ json: { workflow: $workflow.name, execucao: String($execution.id || ''), teve_erro: teveErro } }];"
+      },
+      "id": "149150c4-6394-5208-b7fc-ca9a8edc9d14",
+      "name": "Conferir erros da rodada",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        0,
+        3808
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- DEC-349 (sql/192), o padrão dos monitores de rotina (o recovery threshold do Sentry Crons): grava a rodada nas falhas\n-- abertas deste workflow. Sem erro, ela conta (uma vez por execução); 3 seguidas, o 01 manda \"Voltou a funcionar\". Com\n-- erro de um nó que \"continua se falhar\", a sequência volta a zero. Sem falha aberta, não faz nada.\nSELECT rx_central_rodada_ok($1::text, $2::text, $3::boolean) AS falhas_com_sucesso;",
+        "options": {
+          "queryReplacement": "={{ [ $json.workflow, $json.execucao, $json.teve_erro ] }}"
+        }
+      },
+      "id": "a9224bfb-7ab8-58ec-9a73-77f4fd8670be",
+      "name": "Registrar rodada com sucesso",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        260,
+        3808
+      ],
+      "executeOnce": true,
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
     }
   ],
   "connections": {
@@ -3535,6 +3573,11 @@
             "node": "Ler cadastros",
             "type": "main",
             "index": 0
+          },
+          {
+            "node": "Conferir erros da rodada",
+            "type": "main",
+            "index": 0
           }
         ]
       ]
@@ -3811,6 +3854,11 @@
           },
           {
             "node": "Pegar pedido de conversas",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Conferir erros da rodada",
             "type": "main",
             "index": 0
           }
@@ -4135,6 +4183,17 @@
         [
           {
             "node": "Montar arquivo das conversas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Conferir erros da rodada": {
+      "main": [
+        [
+          {
+            "node": "Registrar rodada com sucesso",
             "type": "main",
             "index": 0
           }

@@ -408,6 +408,44 @@
         "height": 420,
         "width": 700
       }
+    },
+    {
+      "parameters": {
+        "jsCode": "// DEC-349 (sql/192): o último ramo de cada gatilho (o n8n 1.x roda os ramos de cima para baixo, um inteiro antes do outro,\n// e para no erro). Só chega aqui a rodada sem erro que pare; mas um nó que \"continua se falhar\" deixa a execução seguir, então\n// esta lista (gerada dos nós com essa regra) confere se algum deles falhou nesta rodada: falhou, a rodada não conta como\n// sucesso. [nó, saída de erro]: 0 = falha pela saída normal (o item com o campo error), N = a saída de erro N.\nconst NOS = [[\"Buscar contato\", 0], [\"Buscar conversas do contato\", 0], [\"Enviar mensagem\", 0]];\nconst teveErro = NOS.some(([n, s]) => {\n  try {\n    const x = $(n);\n    if (!x.isExecuted) return false;\n    return s ? x.all(s).length > 0 : x.all().some(i => i && i.json && typeof i.json === 'object' && 'error' in i.json && Object.keys(i.json).length <= 3);\n  } catch (e) { return false; }\n});\nreturn [{ json: { workflow: $workflow.name, execucao: String($execution.id || ''), teve_erro: teveErro } }];"
+      },
+      "id": "35476ac4-4d20-57a0-918d-18583087d7fb",
+      "name": "Conferir erros da rodada",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        0,
+        960
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- DEC-349 (sql/192), o padrão dos monitores de rotina (o recovery threshold do Sentry Crons): grava a rodada nas falhas\n-- abertas deste workflow. Sem erro, ela conta (uma vez por execução); 3 seguidas, o 01 manda \"Voltou a funcionar\". Com\n-- erro de um nó que \"continua se falhar\", a sequência volta a zero. Sem falha aberta, não faz nada.\nSELECT rx_central_rodada_ok($1::text, $2::text, $3::boolean) AS falhas_com_sucesso;",
+        "options": {
+          "queryReplacement": "={{ [ $json.workflow, $json.execucao, $json.teve_erro ] }}"
+        }
+      },
+      "id": "78ef0b00-ebb5-553e-b6d0-f2c292e127a7",
+      "name": "Registrar rodada com sucesso",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        260,
+        960
+      ],
+      "executeOnce": true,
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
     }
   ],
   "connections": {
@@ -416,6 +454,11 @@
         [
           {
             "node": "Pegar mensagens a enviar",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Conferir erros da rodada",
             "type": "main",
             "index": 0
           }
@@ -603,6 +646,17 @@
         [
           {
             "node": "Registrar resultado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Conferir erros da rodada": {
+      "main": [
+        [
+          {
+            "node": "Registrar rodada com sucesso",
             "type": "main",
             "index": 0
           }
