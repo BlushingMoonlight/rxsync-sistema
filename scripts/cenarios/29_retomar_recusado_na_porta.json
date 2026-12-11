@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 29 (DEC-334): o \"assistente_retomar\" saiu da lista fechada do Porteiro; uma aba antiga do painel que ainda mande a ação recebe \"Ação inválida.\", sem chegar ao banco nem gravar nada. (antes: psql -f scripts/cenarios/29_painel_dados.sql -f scripts/cenarios/29_equipe_dados.sql)",
+  "_sobre": "Workflow 29 (DEC-334, DEC-338): o \"assistente_retomar\" saiu da lista fechada do Porteiro; uma aba antiga do painel que ainda mande a ação recebe \"Ação inválida.\", sem chegar ao banco nem gravar nada. (antes: psql -f scripts/cenarios/29_painel_dados.sql -f scripts/cenarios/29_equipe_dados.sql)",
   "inicio": "Webhook",
   "itens": [
     {
