@@ -1,0 +1,70 @@
+{
+  "_sobre": "Workflow 23 (DEC-355, decisão do Jean): antes do go-live, o link de conexão do e-mail (sem a sessão do painel, o _papel vazio) com outro número, não o escolhido no painel (DEC-310). Esperado: desconecta na hora, nada é gravado (não passa pelo \"Gravar o número novo (dono)\" nem pelo go-live), a resposta diz que o número se escolhe no painel e o dono recebe o e-mail.",
+  "inicio": "Já conectado?",
+  "itens": [
+    {
+      "instance": {
+        "state": "open"
+      }
+    }
+  ],
+  "fixos": {
+    "Achar cliente": [
+      {
+        "cliente_id": "CLI-T352N",
+        "instancia": "cli-t352n",
+        "no_ar": false,
+        "email": "t352n@clinica.test",
+        "nome_exibicao": "Clínica Número Certo",
+        "numero_conexao": "5548999990000"
+      }
+    ],
+    "Ler cadastros (link)": [
+      {
+        "cliente_id": "CLI-T352N",
+        "_papel": null,
+        "_sessao": false
+      }
+    ]
+  },
+  "simular": {
+    "Ler o número conectado": [
+      {
+        "instance": {
+          "ownerJid": "5548988887777@s.whatsapp.net"
+        }
+      }
+    ],
+    "Fechar o teste ao conectar": [
+      {
+        "teste_fechado": false
+      }
+    ],
+    "Desconectar o outro número": [
+      {
+        "status": "SUCCESS"
+      }
+    ],
+    "Avisar o dono (outro número)": [
+      {
+        "id": "x"
+      }
+    ]
+  },
+  "seguir": true,
+  "mostrar_corpo_http": true,
+  "_espera": [
+    "Conferir o número conectado → Outro número? [saída 0] → Foi o dono pela sessão? [saída 1] → Desconectar o outro número",
+    "\"numero_trocado\":true",
+    "se escolhe no painel",
+    "Avisar o dono (outro número)",
+    "não é o escolhido no seu painel"
+  ],
+  "_nao_espera": [
+    "Gravar o número novo (dono)",
+    "Fechar o teste ao conectar",
+    "Preparar (link)",
+    "\"status\":\"conectado\"",
+    "Trocar o número"
+  ]
+}

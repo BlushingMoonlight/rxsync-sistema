@@ -1,0 +1,70 @@
+{
+  "inicio": "Resolver inbox",
+  "itens": [
+    {}
+  ],
+  "fixos": {
+    "Um de cada vez": [
+      {
+        "cliente_id": "CLI-CNX-PRE",
+        "instancia": "cli-cnx-pre",
+        "nome_exibicao": "Clínica Conexão Pré",
+        "inbox_id_atual": "",
+        "email": "pre@clinica.test",
+        "modalidade": "teste",
+        "token_autoedicao": "",
+        "token_novo": "Abcdefghijkmnopqrstuvwxyz234",
+        "numero_cadastro": "41988880202"
+      }
+    ],
+    "Estado da instância": [
+      {
+        "instance": {
+          "instanceName": "cli-cnx-pre",
+          "state": "open"
+        }
+      }
+    ],
+    "Buscar instância": [
+      {
+        "instance": {
+          "instanceName": "cli-cnx-pre",
+          "ownerJid": "5541977776666@s.whatsapp.net"
+        }
+      }
+    ],
+    "Buscar inboxes": [
+      {
+        "payload": [
+          {
+            "id": 7,
+            "name": "Outra Clínica",
+            "channel_type": "Channel::Api",
+            "webhook_url": "https://evo.test/chatwoot/webhook/cli-outra"
+          }
+        ]
+      }
+    ]
+  },
+  "seguir": true,
+  "ate": "Ainda não, tenta depois",
+  "_sobre": "Workflow 23 (DEC-355, decisão do Jean): o ciclo do go-live acha conectado outro número, não o escolhido no painel (DEC-310: 41988880202). Esperado: a clínica não vai ao ar, nada é gravado (o número escolhido fica), e o \"Desconectar o outro número (go-live)\" desconecta. (antes: psql -f scripts/cenarios/23_conexao_dados.sql -c \"UPDATE cadastro SET numero_whatsapp = '41988880202' WHERE cliente_id = 'CLI-CNX-PRE'\")",
+  "_depois_sql": "SELECT ativo, status, numero_whatsapp, COALESCE(data_golive, '') AS golive FROM cadastro WHERE cliente_id = 'CLI-CNX-PRE'",
+  "_espera": [
+    "Dá para ligar? [saída 1] → Outro número no go-live? [saída 0] → Desconectar o outro número (go-live)",
+    "logout/cli-cnx-pre",
+    "\"ativo\":\"NAO\",\"status\":\"Em implantação\",\"numero_whatsapp\":\"41988880202\",\"golive\":\"\""
+  ],
+  "_nao_espera": [
+    "Ligar o cliente",
+    "Guardar o go-live parado"
+  ],
+  "simular": {
+    "Desconectar o outro número (go-live)": [
+      {
+        "status": "SUCCESS"
+      }
+    ]
+  },
+  "mostrar_corpo_http": true
+}

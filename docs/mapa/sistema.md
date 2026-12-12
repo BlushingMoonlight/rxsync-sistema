@@ -166,8 +166,10 @@ flowchart LR
   (`rx_leitura_coluna_secreta`, a regra única; `rx_leitura_liberar` refaz o `GRANT`, só nas tabelas: a visão fica fora). Fora isso, **nada é mascarado** (decisão do Jean de 11/12/2026): o orquestrador vê os telefones, os e-mails,
   os CPFs, os nomes e o texto das conversas. Os 5 segundos, a espera de 1 segundo por trava, a transação só de leitura e
   as 2 conexões ficam no próprio usuário (`ALTER ROLE`). Ninguém além do dono cria tabela temporária no banco nem cria no
-  esquema `public`. O `verificar.mjs` acusa, do `sql/194` em diante, coluna nova com cara de segredo fora da regra e função
-  `SECURITY DEFINER` sem o `REVOKE EXECUTE ... FROM PUBLIC`.
+  esquema `public`. O `verificar.mjs` acusa, do `sql/194` em diante, coluna nova com cara de segredo fora da regra, função
+  `SECURITY DEFINER` sem o `REVOKE EXECUTE ... FROM PUBLIC` (antes ou depois do corpo `$ ... $`, a marca também com dígito, e o `ALTER FUNCTION`; DEC-355)
+  e o SQL que cria tabela, acrescenta coluna ou renomeia coluna sem terminar com `SELECT rx_leitura_liberar();` (a tabela ou a
+  coluna nova entra na leitura, e a renomeada não fica com o acesso de antes; DEC-355).
 - **As ferramentas:** Ler clínica (pelo código), Ler WhatsApp, Ler testes abertos, Ler falhas abertas, Ler leads (dos
   últimos N dias), Ler cadastros parados, Ver tabelas (o dicionário) e Consultar o banco (a consulta livre). Cada uma só
   roda `SELECT rx_leitura_...($1)` (o `verificar.mjs` confere), e a descrição de cada uma diz que o texto que vem do
@@ -278,6 +280,7 @@ do 05 responde 401 e avisa em Alertas com token errado, S-08). Fica a Política 
 Decisões do [registro](../decisoes.md) que valem para esta página. Decisão nova que mexe nesta parte do sistema entra aqui também (DEC-008).
 
 - [DEC-353](../decisoes.md#dec-353) · A leitura do orquestrador: o 07 (MCP), o usuário `rx_leitura` só de leitura e sem segredos, sem máscara (decisão do Jean), e a consulta livre (`sql/194`)
+- [DEC-355](../decisoes.md#dec-355) · O `verificar.mjs` acusa o SQL que cria tabela, acrescenta ou renomeia coluna sem `SELECT rx_leitura_liberar();` e enxerga o `SECURITY DEFINER` depois do corpo
 - [DEC-005](../decisoes.md#dec-005) · Cópia nova do n8n antes de editar, pedida pelo `backup-agora`
 - [DEC-015](../decisoes.md#dec-015) · O banco só acrescenta; SQL aplicado nunca é editado
 - [DEC-051](../decisoes.md#dec-051) · Prazos de guarda que o sistema aplica
