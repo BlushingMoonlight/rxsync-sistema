@@ -7,7 +7,7 @@ WhatsApp da clínica e o "Reconectar" na primeira tela (Hoje), e o "Testar a ass
 WhatsApp. Este documento é para o Jean (que aprova pelas fotos) e para a sessão que vai escrever o código.
 
 **Estado:** o fluxo, o encaixe e a prancheta saíram, e o Jean aprovou a prancheta e as 5 respostas da seção 7 como
-estavam sugeridas (11/12/2026, 19h05; DEC-352). Está pronto para o código, que entra depois do conserto urgente do 23.
+estavam sugeridas (11/12/2026, 19h05; DEC-352). O código saiu em 11/12/2026 (o 23, o 10, o 24, o `sql/195`, o `sql/196` e o painel; a seção 5 diz como ficou).
 O conserto urgente do mesmo dia (a vigia olhando também a clínica com o teste aberto, DEC-351) é anterior e não depende
 deste desenho.
 
@@ -168,9 +168,12 @@ Ficam como estão: "Conectado, a assistente está respondendo", "Desconectado, a
 | Testar a assistente | Assistente; Hoje sem WhatsApp | 2 (Testar › Abrir o teste) | 0 (nada sai do ar) | dono e equipe |
 | Voltar a atender no WhatsApp | — | sai | — | — |
 
-## 5. O que muda no servidor (só descrito, para o PR de código)
+## 5. O que muda no servidor
 
-Nada disto está feito; é a lista para o PR de código, que entra depois do conserto urgente do 23 (DEC-351).
+Saiu no código de 11/12/2026 (DEC-352), com três ajustes ao que estava escrito: no item 2, a consulta do teste não é
+gravada (no teste, criar, cancelar, remarcar, a fila e o Reservio não gravam; os horários livres são os de verdade); no item
+6, a equipe reconecta só depois do go-live (`sql/195`); e o "Fechar o teste ao conectar" do item 5 fica até o `sql/196`
+rodar (sai num PR seguinte).
 
 1. **O workflow 23, `testar`:** cria ou reaproveita a caixa de teste do Chatwoot como hoje, mas grava **só** o
    `inbox_id_teste` e o `website_token`. **Nunca** grava o `inbox_id` (que fica sempre a caixa do WhatsApp) e **nunca**

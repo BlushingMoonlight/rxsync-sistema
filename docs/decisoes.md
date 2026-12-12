@@ -370,7 +370,7 @@ correspondente.
 | [DEC-337](#dec-337) | A `RX-TESTE` é a clínica de teste da cobrança (`sql/180`) e do roteiro de testes; o workflow 02 aceita a `RX-TESTE` | vigente | — |
 | [DEC-343](#dec-343) | APAGA DADO: a clínica de teste antiga, `RX-TESTE-INTERNA`, sai do banco de produção pelo "Excluir" da Central (`sql/186`), com o ok do Jean e o snapshot do dia | vigente | — |
 | [DEC-353](#dec-353) | A leitura do orquestrador: o workflow 07 (MCP Server Trigger) e o usuário `rx_leitura`, só de leitura, sem a `config_segredos` e as colunas de senha, token, chave e hash, sem máscara (decisão do Jean); as leituras prontas e a consulta livre conferida, até 1.000 linhas (`sql/194`) | vigente | — |
-| [DEC-352](#dec-352) | O WhatsApp da clínica (o estado e o "Reconectar") em Hoje, a 1 toque; o "Testar a assistente" roda em paralelo e nunca tira a assistente do WhatsApp; sai o "Voltar a atender no WhatsApp" (o fluxo, o encaixe e a prancheta, aprovados com as 5 respostas; o código depois do conserto do 23) | vigente | — |
+| [DEC-352](#dec-352) | O WhatsApp da clínica (o estado e o "Reconectar") em Hoje, a 1 toque; o "Testar a assistente" roda em paralelo e nunca tira a assistente do WhatsApp; sai o "Voltar a atender no WhatsApp" (o fluxo, o encaixe, a prancheta e o código: o 23, o 10, o 24, o `sql/195`, o `sql/196` e o painel) | vigente | — |
 | [DEC-351](#dec-351) | A vigia da conexão (workflow 23) olha também a clínica no ar com o teste aberto, que antes ficava de fora e não tinha a queda do WhatsApp detectada; conectou ou reconectou o WhatsApp, o teste aberto fecha sozinho (`sql/193`); o "Voltar a atender no WhatsApp" com o WhatsApp fora do ar diz o caminho (o dono reconecta, a equipe pede ao dono) e o painel liga a faixa "Desconectado" | vigente | — |
 | [DEC-350](#dec-350) | A página inicial com imagens e o painel como software: o print do passo 2 em "Como funciona", o tour de 4 telas em `#gestao` (abre em Hoje, com "Precisa de você" no alto; sem JavaScript, as 4 empilhadas), uma foto de banco gratuita, sem pessoa e com "Imagem ilustrativa", nas Perguntas (de 1024 px em diante) e na chamada final; títulos, textos e dados estruturados iguais | vigente | — |
 | [DEC-349](#dec-349) | A falha só "Voltou a funcionar" depois de 3 rodadas com sucesso seguidas do mesmo workflow, sem falha no meio nem erro de nó que "continua se falhar" (os nós "Conferir erros da rodada" e "Registrar rodada com sucesso", último ramo de cada gatilho, e a `rx_central_rodada_ok`, `sql/192`), nunca por silêncio; só pelo caminho da falha (o nó dela) e nunca pela chamada sem assinatura (DEC-119); a que não roda mais fica aberta, sem lembrete; na Central, "Voltou a funcionar" ou "Fechada" (as do `sql/189`) no lugar de "Resolvida sozinha"; a fechada sai em 90 dias | vigente | — |
@@ -10773,7 +10773,21 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
   então o que se testa já vale); e o reconectar escondido custa paciente sem resposta.
 - **Descartado:** manter o teste que tira do WhatsApp com um prazo para voltar sozinho (o estado "só no teste" continuaria
   existindo); deixar o reconectar só na Conta.
-- **Situação:** vigente (o desenho aprovado; o código é o próximo PR).
+- **O código (11/12/2026):** o `testar` do workflow 23 grava só a caixa do teste, o `website_token` e a chave do painel
+  (nunca o `inbox_id` nem o `ativo`) e não pede confirmação; o `whatsapp` do 23 só responde `ok` ("O teste não tira mais a
+  assistente do WhatsApp."), para o painel em cache; o 10 acha a clínica também pela caixa do teste e, nela, responde com a
+  assistente no ar, parada só pela desconexão ou antes do go-live (com a pausa de propósito, a suspensão ou o fim do
+  contrato, fica calado, como antes); no teste, as ferramentas que gravam na agenda, na fila ou no Reservio não gravam
+  nada (o teste mostra os horários livres de verdade e não marca: resposta 4); o 24 manda o `whatsapp_estado`
+  (`conectado`, `desconectado`, `precisa_ler`, `nunca_conectou`) no lugar do `atendendo_teste`; o `sql/195` deixa a equipe
+  reconectar depois do go-live (o código do mesmo número; antes do go-live e o "Trocar o número", só o dono), e o 23
+  confere o número depois que o código é lido: a equipe que conectou outro número (o `ownerJid` da Evolution diferente do
+  número da clínica) é desconectada na hora, nada muda no cadastro, o dono recebe um e-mail e a equipe ouve que trocar o
+  número é só com o dono (decisão do Jean, 11/12/2026); para o dono, nada muda. O mesmo `sql/195` tira o aviso falso
+  "calada" (DEC-316) da caixa do teste (`rx_mensagem_reservar`). O `sql/196`
+  (num PR à parte, depois da publicação do 23 e do 10) devolve a caixa do WhatsApp a quem estava com o teste aberto; o
+  painel mostra o bloco "WhatsApp da clínica" em Hoje, com o código no próprio bloco.
+- **Situação:** vigente (o código saiu em 11/12/2026).
 - **Código antigo:** —
 - **Origem:** decisão do Jean de 11/12/2026, e as respostas e a aprovação da prancheta às 19h05, trazidas pelo orquestrador.
 - **Mapa:** `docs/mapa/painel-novo.md` (ponto de atenção e decisões) e `docs/mapa/clientes.md` (ponto de atenção); o

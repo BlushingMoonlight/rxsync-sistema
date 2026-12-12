@@ -69,7 +69,7 @@ UPDATE cadastro SET congelado_em = pg_temp.hoje(-10) WHERE cliente_id = 'CLI-TES
 SELECT pg_temp.ok((pg_temp.x('cliente_descongelar', pg_temp.c3('CLI-TESTE-ESS', 'Clínica Teste Essencial', jsonb_build_object('vencimento', pg_temp.hoje())))
                    -> 'resposta' ->> 'mensagem') LIKE 'Escolha o próximo vencimento%', 'reativar: o vencimento precisa ser depois de hoje');
 CREATE TEMP TABLE rv AS SELECT pg_temp.x('cliente_descongelar', pg_temp.c3('CLI-TESTE-ESS', 'Clínica Teste Essencial', jsonb_build_object('vencimento', pg_temp.hoje(5)))) AS r;
-SELECT pg_temp.ok((SELECT r -> 'resposta' ->> 'ok' = 'true' AND r -> 'email_clinica' ->> 'html' LIKE '%Reconectar ou trocar o número%' FROM rv), 'reativar: ok, e o e-mail diz como reconectar o WhatsApp');
+SELECT pg_temp.ok((SELECT r -> 'resposta' ->> 'ok' = 'true' AND r -> 'email_clinica' ->> 'html' LIKE '%a tela Hoje, botão "Reconectar"%' FROM rv), 'reativar: ok, e o e-mail diz como reconectar o WhatsApp');
 SELECT pg_temp.ok((SELECT status = 'Ativo' AND ativo = 'SIM' AND congelado_em = '' AND congelado_ate = '' AND congelado_dias_total = '10'
                    FROM cadastro WHERE cliente_id = 'CLI-TESTE-ESS'), 'reativar: volta ao que era e soma os 10 dias congelados');
 SELECT pg_temp.ok((SELECT corpo ->> 'nextDueDate' = pg_temp.hoje(5) AND corpo ->> 'cycle' = 'MONTHLY' AND corpo ->> 'customer' = 'cus_teste1'
