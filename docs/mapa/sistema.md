@@ -238,6 +238,11 @@ flowchart LR
 - Os cenários `08_*` e `09_*`, o `08_ia_claude_sql168_teste.sql` e o `08_ia_claude_todas_sql178_teste.sql` (a clínica
   sem o aceite da v14 no Claude com a `ia_claude_todas`, na OpenAI sem ela, e a reserva) provam: a resposta com o cache, o crédito acabado, a
   reserva ligada, o erro, a recusa, a OpenAI fora e a volta ao Claude.
+- **O aviso antes da reserva** (DEC-361): o "Notificar (falha do Claude)" e o "Notificar (IA na reserva)" ficam acima do
+  "Perguntar à OpenAI" no desenho. Pela ordem do n8n (o ramo de cima roda inteiro antes, DEC-360), o aviso sai primeiro
+  e o ramo da OpenAI fica por último: quem chama o 08 recebe a resposta (um sub-workflow devolve o último nó, DEC-148).
+  Antes, o aviso rodava por último e quem chamava recebia a saída dele. Os cenários `08_claude_erro_devolve_a_resposta` e
+  `08_claude_sem_credito_devolve_a_resposta` provam.
 
 ## Pontos de atenção
 
@@ -304,6 +309,7 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-355](../decisoes.md#dec-355) · O `verificar.mjs` acusa o SQL que cria tabela, acrescenta ou renomeia coluna sem `SELECT rx_leitura_liberar();` e enxerga o `SECURITY DEFINER` depois do corpo
 - [DEC-359](../decisoes.md#dec-359) · O `verificar.mjs` também acusa o `ALTER TABLE ... ADD x tipo`, sem a palavra `COLUMN`, sem o `SELECT rx_leitura_liberar();`
 - [DEC-360](../decisoes.md#dec-360) · O simulador dos cenários segue o n8n 2.x: a ordem v1 (o ramo de cima inteiro antes do de baixo; o noOp roda e o laço do "Um de cada vez" dá a volta) e o `{success: true}` do Postgres que não é só SELECT e não devolve linha
+- [DEC-361](../decisoes.md#dec-361) · O 08 avisa a falha do Claude e a reserva ligada antes de perguntar à OpenAI, e quem chama o 08 recebe a resposta, e não a saída do aviso
 - [DEC-005](../decisoes.md#dec-005) · Cópia nova do n8n antes de editar, pedida pelo `backup-agora`
 - [DEC-015](../decisoes.md#dec-015) · O banco só acrescenta; SQL aplicado nunca é editado
 - [DEC-051](../decisoes.md#dec-051) · Prazos de guarda que o sistema aplica

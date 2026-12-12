@@ -6,7 +6,7 @@
   ],
   "mostrar_corpo_http": true,
   "_espera": [
-    "Ler chats atrasados → Ler a queda do chat → Notificar (chat atrasado)",
+    "Ler chats atrasados → Notificar (chat atrasado) (simulado) → Ler a queda do chat",
     "não recebeu em 10 minutos o pedido do chat CHAT-901: \\\"Tem contrato de fidelidade?\\\"",
     "Banco depois: [{\"avisado\":true}]"
   ],
