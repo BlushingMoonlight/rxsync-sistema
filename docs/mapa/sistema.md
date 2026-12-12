@@ -125,7 +125,7 @@ flowchart LR
 | workflow 03 | `mini_teste` | Pela `rx_limpeza_prazos` (`sql/062`, N-35): o teste do site com mais de 90 dias sai todo dia (antes, só quando alguém criava um teste novo). |
 | workflow 03 | `chat_pedidos` | Pela `rx_limpeza_prazos` (`sql/125`, DEC-266): a dúvida e o nome do pedido do chat da Maria saem quando ela recebeu (a `rx_maria_saida_resultado` já apaga na entrega; aqui é a segunda chance) ou, na reserva, 30 dias depois; a linha inteira, com o telefone e a prova da caixa, 6 meses depois (Q-CM-4). |
 | workflow 03 | `cadastro` | Pela `rx_limpeza_prazos` → `rx_cadastro_cinco_anos` (`sql/065`, #190, DEC-168): 5 anos depois do fim do contrato ou do teste (`expurgo_em` − 15 dias), saem os dados pessoais da clínica (lista na `rx_cadastro_campos_pessoais`); ficam o código, as datas, o plano e o aceite, com a cópia fixa em `aceites_registro` feita antes, se faltar. Nunca a clínica interna. |
-| workflow 03 | Chatwoot (contatos) | Contatos sem nenhuma conversa que sobraram das clínicas que já saíram e da caixa do site, apagada pelo Jean (DEC-288) (N-33, DEC-149, `sql/062`): uma leva por dia (até 20 páginas de 15). Com a chave `chatwoot_contatos_antigos` em NAO (como começa), só conta e manda à Central (Avisos, Clientes) quantos poderiam sair e quantos ficam pelas proteções; ligada pelo Jean, avisa e só começa a apagar no dia seguinte. Nunca sai o telefone de paciente de outra clínica, de dono, de equipe ou de número de clínica (`rx_chatwoot_contatos_filtrar`). |
+| workflow 03 | Chatwoot (contatos) | Contatos sem nenhuma conversa que sobraram das clínicas que já saíram e da caixa do site, apagada pelo Jean em 12/12/2026 (DEC-288, DEC-358) (N-33, DEC-149, `sql/062`): uma leva por dia (até 20 páginas de 15). Com a chave `chatwoot_contatos_antigos` em NAO (como começa), só conta e manda à Central (Avisos, Clientes) quantos poderiam sair e quantos ficam pelas proteções; ligada pelo Jean, avisa e só começa a apagar no dia seguinte. Nunca sai o telefone de paciente de outra clínica, de dono, de equipe ou de número de clínica (`rx_chatwoot_contatos_filtrar`). |
 
 ## A Maria: o conhecimento da RXSync (DEC-258)
 
@@ -277,6 +277,7 @@ do 05 responde 401 e avisa em Alertas com token errado, S-08). Fica a Política 
 
 Decisões do [registro](../decisoes.md) que valem para esta página. Decisão nova que mexe nesta parte do sistema entra aqui também (DEC-008).
 
+- [DEC-358](../decisoes.md#dec-358) · A caixa do site apagada no Chatwoot (12/12/2026): nada no 03 era só dela; os contatos que ela deixou sem conversa entram nos contatos antigos (só com a chave do Jean)
 - [DEC-353](../decisoes.md#dec-353) · A leitura do orquestrador: o 07 (MCP), o usuário `rx_leitura` só de leitura e sem segredos, sem máscara (decisão do Jean), e a consulta livre (`sql/194`)
 - [DEC-005](../decisoes.md#dec-005) · Cópia nova do n8n antes de editar, pedida pelo `backup-agora`
 - [DEC-015](../decisoes.md#dec-015) · O banco só acrescenta; SQL aplicado nunca é editado

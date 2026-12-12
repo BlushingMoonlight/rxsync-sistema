@@ -597,8 +597,8 @@ site (a lista das páginas e o que cada uma pode chamar, com o motivo).
 | `onboarding.html` e `conectar.html` | nada (sem script; `connect-src 'none'`, desde a DEC-301) | levar ao painel |
 | `conta-excluir.html` | o n8n | a confirmação da exclusão |
 | `parar-de-receber.html` | o n8n | o "não quero receber" da retomada |
-| `index.html` | o n8n, o Google Analytics, o chat (`rxsync-chatwoot-7680ea-187-127-49-110.sslip.io`: script, janela, `wss`, imagens); estilos livres | o teste ao vivo, o formulário, a medição e o chat; o widget do Chatwoot põe os próprios estilos |
-| `teste.html` | o chat (`rxsync-chatwoot-7680ea-187-127-49-110.sslip.io`); estilos livres | o mesmo do chat (o "Fale com o suporte" segue em `/?suporte=1`, que abre a janela do chat do site desde o passo 16, DEC-288) |
+| `index.html` | o n8n e o Google Analytics (com aceite); sem o Chatwoot e sem estilo livre desde a DEC-288 | o teste ao vivo, o formulário, a medição e o chat da Maria (pelo n8n) |
+| `teste.html` | o chat de teste da clínica (`rxsync-chatwoot-7680ea-187-127-49-110.sslip.io`, a caixa "Teste Widget" dela; a única página com o Chatwoot); estilos livres | o chat de teste da clínica (o "Fale com o suporte" segue em `/?suporte=1`, que abre a janela do chat do site desde o passo 16, DEC-288) |
 | (no `contratar`, `onboarding`, `conectar`, `assistente-whatsapp-clinica/` e `painel-da-clinica/`) | sem o Chatwoot; o chat da Maria pelo n8n que já está no `connect-src` | a janela do chat na própria página (DEC-266); sem atalho para o chat da equipe (DEC-291) |
 | `privacidade.html` | nada | estática |
 | `termos/2026-10-v7.html` a `termos/2026-12-v14.html` e `termos/` | só o script da própria página (o preenchimento dos dados de quem contrata) | o quadro do contratar anterior (saiu com a DEC-285; o script fica, porque o texto de cada versão não muda) |
@@ -759,3 +759,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-325](../decisoes.md#dec-325) · De onde a pessoa veio: só o domínio, guardado na aba e mandado com o teste, o chat e o pedido de demonstração; "veio de" na Central › Leads; Política v35 (`sql/172`)
 - [DEC-344](../decisoes.md#dec-344) · O chat do "Fale com o suporte": a origem `suporte` no 45 e no `chat_pedidos`, e a `origem.canal` `suporte` no `chat.iniciado` (`sql/188`); a Maria atende como suporte
 - [DEC-350](../decisoes.md#dec-350) · A página inicial com imagens e o painel como software: o print do passo 2, o tour de 4 telas em `#gestao` e as fotos de banco nas Perguntas e na chamada final
+- [DEC-358](../decisoes.md#dec-358) · A caixa do site apagada no Chatwoot (12/12/2026): a `index.html` sem o Chatwoot na tabela da regra de segurança; a `teste.html` é a única página com ele (o chat de teste da clínica)

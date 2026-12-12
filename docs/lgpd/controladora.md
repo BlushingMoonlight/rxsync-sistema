@@ -95,11 +95,12 @@ Fornecedores comuns a várias operações:
 - **Finalidade:** atender dúvidas sobre a RXSync.
 - **Base legal (Política diz):** art. 7º, V.
 - **Onde fica:** o banco `rxsync` (`chat_pedidos`) e a fila à Maria (`maria_saida`); desde a DEC-288, nada no Chatwoot.
-- **Prazo:** Política (seção 8, "Pedido no chat do site"): a dúvida e o nome até a Maria receber (ou 30 dias), o resto 6 meses; código: o 03 (`rx_limpeza_prazos`, `sql/125`). As conversas antigas da caixa do site no Chatwoot saem com a caixa, apagada pelo Jean (DEC-288).
+- **Prazo:** Política (seção 8, "Pedido no chat do site"): a dúvida e o nome até a Maria receber (ou 30 dias), o resto 6 meses; código: o 03 (`rx_limpeza_prazos`, `sql/125`). As conversas antigas da caixa do site no Chatwoot saíram com a caixa, apagada pelo Jean em 12/12/2026 (DEC-288, DEC-358); os contatos que ela deixou sem conversa entram nos contatos antigos do 03 (DEC-149).
 - **Compartilhamento:** o atendimento automatizado da RXSync (a Maria, que responde no WhatsApp) e os fornecedores dele
   (Política, seções 5 e 6), além da hospedagem.
 - **Fora do Brasil:** o banco fica na VPS em São Paulo; o que vai à IA da Maria segue a seção 7 da Política.
-- **Medidas:** o `websiteToken` é de widget, público de propósito (#7, item 29).
+- **Medidas:** nada fica no navegador; o `websiteToken` do widget da caixa do site (público de propósito, #7, item 29) saiu
+  com ela (DEC-288, DEC-358). O da caixa de teste de cada clínica (a `teste.html`) segue público de propósito.
 
 ## C6. Contratação e teste grátis
 
