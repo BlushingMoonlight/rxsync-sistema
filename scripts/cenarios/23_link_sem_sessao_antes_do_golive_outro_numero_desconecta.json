@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 23 (DEC-355, decisão do Jean): antes do go-live, o link de conexão do e-mail (sem a sessão do painel, o _papel vazio) com outro número, não o escolhido no painel (DEC-310). Esperado: desconecta na hora, nada é gravado (não passa pelo \"Gravar o número novo (dono)\" nem pelo go-live), a resposta diz que o número se escolhe no painel e o dono recebe o e-mail.",
+  "_sobre": "Workflow 23 (DEC-355, decisão do Jean): antes do go-live, o link de conexão do e-mail (sem a sessão do painel, o _papel vazio) com outro número, não o escolhido no painel (DEC-310). Esperado: desconecta na hora, nada é gravado (não passa pelo \"Gravar o número novo (dono)\" nem pelo go-live), a resposta diz que o número se escolhe no painel e o dono recebe o e-mail. DEC-359: o e-mail do status, antes do go-live, cria a marca do aviso (o ciclo do go-live não manda o e-mail em dobro).",
   "inicio": "Já conectado?",
   "itens": [
     {
@@ -58,7 +58,9 @@
     "\"numero_trocado\":true",
     "se escolhe no painel",
     "Avisar o dono (outro número)",
-    "não é o escolhido no seu painel"
+    "não é o escolhido no seu painel",
+    "Marcar o aviso (outro número)",
+    "\"marcas\":\"CLI-T352N\""
   ],
   "_nao_espera": [
     "Gravar o número novo (dono)",
@@ -66,5 +68,6 @@
     "Preparar (link)",
     "\"status\":\"conectado\"",
     "Trocar o número"
-  ]
+  ],
+  "_depois_sql": "SELECT string_agg(chave, ',') AS marcas FROM estado_workflows WHERE workflow = '23_golive_outro_numero'"
 }
