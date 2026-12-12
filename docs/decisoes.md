@@ -21,7 +21,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-353**; a DEC-347 está reservada para outro PR; a DEC-342 é do #450 (indicação); as DEC-295 a DEC-310 são dos PRs da pilha aberta em 08/12/2026, e as DEC-311 a DEC-313, dos consertos do Reservio),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-355**; a DEC-353 é do PR da leitura do orquestrador (#464); a DEC-347 está reservada para outro PR; as DEC-295 a DEC-310 são dos PRs da pilha aberta em 08/12/2026, e as DEC-311 a DEC-313, dos consertos do Reservio),
 correspondente.
 
 ## Índice
@@ -368,6 +368,7 @@ correspondente.
 | [DEC-335](#dec-335) | A assistente começa sem a aprovação do responsável técnico: o go-live não espera a declaração, que fica opcional no "Sobre a clínica" (`sql/180`, workflow 23); os Termos pedem a v16, não publicada | vigente | — |
 | [DEC-336](#dec-336) | As mensagens que chegam com o WhatsApp desconectado não são respondidas na reconexão (fica a DEC-272) | vigente | — |
 | [DEC-337](#dec-337) | A `RX-TESTE` é a clínica de teste da cobrança (`sql/180`) e do roteiro de testes; o workflow 02 aceita a `RX-TESTE` | vigente | — |
+| [DEC-354](#dec-354) | Tirar uma clínica do programa de indicação (o caso de abuso): a `indicacao_fora` e a `rx_indicacao_fora` (`sql/198`); o link não vale, nenhum mês novo, o que já ganhou fica; na Central, o bloco Indicação da ficha › Cobrança, nível 2, com o motivo | vigente | — |
 | [DEC-343](#dec-343) | APAGA DADO: a clínica de teste antiga, `RX-TESTE-INTERNA`, sai do banco de produção pelo "Excluir" da Central (`sql/186`), com o ok do Jean e o snapshot do dia | vigente | — |
 | [DEC-352](#dec-352) | O WhatsApp da clínica (o estado e o "Reconectar") em Hoje, a 1 toque; o "Testar a assistente" roda em paralelo e nunca tira a assistente do WhatsApp; sai o "Voltar a atender no WhatsApp" (o fluxo, o encaixe e a prancheta, aprovados com as 5 respostas; o código depois do conserto do 23) | vigente | — |
 | [DEC-351](#dec-351) | A vigia da conexão (workflow 23) olha também a clínica no ar com o teste aberto, que antes ficava de fora e não tinha a queda do WhatsApp detectada; conectou ou reconectou o WhatsApp, o teste aberto fecha sozinho (`sql/193`); o "Voltar a atender no WhatsApp" com o WhatsApp fora do ar diz o caminho (o dono reconecta, a equipe pede ao dono) e o painel liga a faixa "Desconectado" | vigente | — |
@@ -377,6 +378,7 @@ correspondente.
 | [DEC-346](#dec-346) | A falha avisa como a da Maria: uma vez por e-mail, de novo a cada 6 horas se continua (juntando as repetidas) e "Voltou a funcionar" quando se resolve sozinha (6 horas sem repetir); a Central mostra o estado em palavra ("Aberta", "Resolvida sozinha") e o "lido" das falhas é só "Já vi" (`sql/189`, o 01 e o 02); nada vai ao WhatsApp | vigente, menos o "resolvida sozinha" por 6 horas sem repetir (substituída em parte por DEC-349) | — |
 | [DEC-345](#dec-345) | O conhecimento da Maria para o suporte ganha as respostas dos guias já publicados do site (R-026 a R-041; `site: não`, fora do FAQ) | vigente | — |
 | [DEC-344](#dec-344) | O chat que vem do "Fale com o suporte" (o `?suporte=1` da `teste.html`) é suporte: a janela manda a origem `suporte`, o 45 deixa passar só esse valor, o `chat_pedidos` guarda a `origem` e o `chat.iniciado` sai com a `origem.canal` `suporte` (`sql/188`); a Maria atende com o manual de clientes e o que não souber vai ao Jean (marialuisa-sistema DEC-399) | vigente | — |
+| [DEC-342](#dec-342) | O programa de indicação liga (a parte 4): a chave `indicacao_ligada` a SIM (`sql/197`) e a linha dos 15% no contratar, depois do Asaas em produção (#323) e do Anexo V valendo para todas as clínicas que podem indicar | vigente | — |
 | [DEC-341](#dec-341) | A Central sabe o que a Maria fez com cada lead: o `lead.atualizado` (workflow 48, `sql/182`), com o lead a "Em conversa" ou "Não quis" e o estado da Maria no lead; nasce desligado | vigente | — |
 | [DEC-338](#dec-338) | O que ficou da DEC-334 e da DEC-335: o pausar e o retomar saem da lista fechada do workflow 29 ("Ação inválida."), e o e-mail do 21 não cita mais a aprovação do responsável técnico | vigente | — |
 | [DEC-339](#dec-339) | Os Termos 2026-12-v16: a aprovação do responsável técnico deixa de ser condição para o go-live (5.4, 5.5, 9.1 a 9.4); o aviso de 30 dias pelo `termos_versoes` (`sql/181`) e o 25 | vigente | — |
@@ -10828,3 +10830,77 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
 - **Origem:** decisão do Jean de 11/12/2026, trazida pelo orquestrador.
 - **Mapa:** `docs/mapa/sistema.md` (01 e 02), `docs/mapa/banco.md` (`central_falhas_estado`), `docs/mapa/central.md`,
   `docs/mapa/funcionalidades.md` (6.55 e 7.02).
+
+### DEC-342
+**O programa de indicação liga (a parte 4 da DEC-297)**
+- **Data:** 11/12/2026.
+- **Contexto:** a decisão do Jean de 11/12/2026, 13h42, trazida pelo orquestrador: o programa de indicação passa a
+  valer, de ponta a ponta. As partes 1 a 3 ([DEC-297](#dec-297), [DEC-298](#dec-298), [DEC-299](#dec-299)) saíram
+  desligadas pela chave `indicacao_ligada`; o Anexo V dos Termos (v13 a v16) diz as regras e, no item 7, que o programa
+  começa na data informada pela RXSync, depois de a versão valer para todos os clientes; a Política v32 e as seguintes
+  já descrevem o dado (seções 3 e 8).
+- **Decisão:**
+  - **a chave** `indicacao_ligada` passa a SIM (`sql/197`), sem mudar função nem workflow: o código de toda clínica que
+    pode indicar vale, Conta › Indicar uma clínica mostra o link ao dono de quem já pagou a primeira mensalidade (a
+    clínica em teste vê que abre depois do pagamento; a equipe não vê), o 20 guarda o código do link, o 24 confere o CPF
+    ou CNPJ no pagar, o 30 dá os 15% e o 31 roda o mês grátis;
+  - **o contratar** do `rxsync` mostra a linha dos 15% a quem chega pelo link (`INDICACAO_LIGADA`);
+  - **a ordem:** o #323 (o Asaas em produção) antes; com o Asaas no sandbox, os 15% e os meses cairiam em cobranças de
+    teste, apagadas na troca. O Anexo V valendo para todas as clínicas que podem indicar (o item 7) antes do Merge;
+  - **a Maria:** o conhecimento da indicação (R-042, o #449) entra junto com este par ou logo depois, nunca antes; o
+    aviso do mês ganho pela Maria (`mensagem.pedido`) continua a parte 5;
+  - **desligar** é outro PR, só por SQL (a chave volta a NAO; as indicações gravadas ficam, e a Central continua a
+    mostrá-las).
+- **O código (saiu):** o `sql/197` e o teste `65_indicacao_ligar_sql197_teste.sql`; os testes 54, 55 e 58 começam com a
+  chave desligada; no `rxsync`, a `INDICACAO_LIGADA` do contratar.
+- **Por quê:** tudo já estava construído e testado com a chave; ligar é um passo só, que se desfaz por SQL.
+- **Descartado:** ligar com o Asaas no sandbox (o dinheiro do programa não chegaria a ninguém); uma chave por clínica
+  (o "Não vale" do Jean e as regras de quem pode indicar já tiram a clínica que não deve indicar). A chave por clínica
+  veio depois, para o caso de abuso, na [DEC-354](#dec-354), no mesmo PR.
+- **Situação:** vigente.
+- **Código antigo:** —
+- **Origem:** a decisão do Jean de 11/12/2026, 13h42.
+- **Mapa:** [central](mapa/central.md), [financeiro](mapa/financeiro.md), [funcionalidades](mapa/funcionalidades.md)
+
+### DEC-354
+**Tirar uma clínica do programa de indicação (o caso de abuso)**
+- **Data:** 11/12/2026.
+- **Contexto:** a decisão do Jean de 11/12/2026, 14h45, trazida pelo orquestrador: uma chave na Central para tirar uma
+  clínica do programa de indicação, para o caso de abuso. Com a chave ligada, a clínica não indica nem ganha meses novos,
+  e o link dela deixa de valer; o que ela já ganhou fica. Entra no mesmo par de PRs que liga o programa
+  ([DEC-342](#dec-342), o #450 e o rxsync#228), para tudo valer no mesmo dia.
+- **Decisão:**
+  - **o banco** (`sql/198`): a tabela `indicacao_fora` (uma linha por clínica fora: desde quando, o motivo e quem tirou)
+    e a `rx_indicacao_fora(cliente)`, a pergunta que o link, o registro da indicação e o mês grátis fazem;
+  - **o link deixa de valer:** a `rx_indicacao_quem` não devolve a dona de um código que está fora, então o 20 não guarda
+    o código no lead nem cria a indicação ao confirmar a conta; o painel não mostra mais Conta › Indicar uma clínica a
+    ela (a `rx_indicacao_painel` devolve nulo, como com o programa desligado);
+  - **nenhum mês novo:** a indicação dela que já pagou e espera o mês passa a "não valeu" (o motivo
+    `fora_do_programa`) na hora, e a conferência do pagamento que estava na fila do 31 fica sem efeito; as que pagarem
+    depois também não valem (a `rx_indicacao_pedido` não pede a conferência). Um gatilho da `indicacoes` é a rede:
+    nenhum caminho (a resposta do Asaas já a caminho, o "Vale" do Jean) faz nascer um mês para quem está fora;
+  - **o que já ganhou fica:** os meses ganhos, na fila e usados seguem pela rodada do 31, como antes;
+  - **a clínica indicada por ela** que está em teste segue com os 15% na primeira mensalidade (o Anexo V, item 2, dá o
+    desconto à clínica indicada); se for o caso, o Jean diz "Não vale" na indicação para conferir;
+  - **a Central:** na ficha da clínica, aba Cobrança, o bloco Indicação ganha a linha Programa ("Participa" ou "Fora do
+    programa desde", com a data e o motivo) e o botão "Tirar do programa de indicação" (nível 2, a janela diz o que
+    acontece e pede o motivo); fora, o botão vira "Devolver ao programa" (nível 2), e o mesmo código volta a valer. As
+    indicações que não valeram enquanto ela estava fora continuam sem valer. Os dois ficam no registro
+    (`indicacao_fora`). É a ação `indicacao_marcar`, com o `cliente_id` e o valor `fora` ou `volta`, para não mudar o
+    Porteiro nem o "Executar ação" do 04;
+  - **o painel da clínica** não diz nada além de não mostrar mais a indicação; o motivo nunca vai ao painel.
+- **O fluxo:** quem usa é só o Jean, no caso raro de abuso; o lugar natural é a ficha da clínica, onde ele já vê o bloco
+  Indicação (quem ela indicou, os meses) e de onde chega pelo "Abrir a ficha" de uma indicação. Os toques: Clientes, a
+  clínica, a aba Cobrança, "Tirar do programa de indicação" e "Tirar do programa" na janela (5 toques, uso raro, o
+  perigoso no fim do bloco).
+- **O código (saiu):** o `sql/198` e o teste `66_indicacao_fora_sql198_teste.sql`; no `rxsync`, a ficha da Central
+  (`central/fonte/05_clientes.js` e o motivo novo na lista, `06_telas.js`) e o teste `central_acoes.mjs`.
+- **Por quê:** a regra de quem pode indicar e o "Não vale" de cada indicação não param uma clínica que abusa do link; a
+  chave para na origem e não tira o que já foi dado.
+- **Descartado:** uma coluna no `cadastro` (a tabela própria não mexe no cadastro e guarda o motivo); uma ação nova no 04
+  (mudaria o Porteiro e o "Executar ação", com a cópia nova do n8n); tirar também os 15% da clínica indicada em teste (o
+  desconto é dela, pelo Anexo V); mostrar um aviso no painel da clínica (fica para o Jean decidir, nas questões do PR).
+- **Situação:** vigente.
+- **Código antigo:** —
+- **Origem:** a decisão do Jean de 11/12/2026, 14h45.
+- **Mapa:** [banco](mapa/banco.md), [central](mapa/central.md), [financeiro](mapa/financeiro.md), [funcionalidades](mapa/funcionalidades.md)

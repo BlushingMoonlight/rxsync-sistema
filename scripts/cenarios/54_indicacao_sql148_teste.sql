@@ -25,6 +25,8 @@ CREATE FUNCTION pg_temp.ind(p_indicado text) RETURNS indicacoes LANGUAGE sql AS 
 
 -- O sql/148 roda de novo sem erro.
 \i sql/148_indicacao_desconto_mes.sql
+-- O banco-modelo já tem o sql/197 (a chave ligada): este teste começa desligado.
+UPDATE central_config SET valor = 'NAO' WHERE chave = 'indicacao_ligada';
 
 INSERT INTO cadastro (cliente_id, nome_exibicao, email, telefone, cnpj, status, modalidade, plano, valor_mensal, _ciclo, _forma_pagamento,
                       asaas_ultimo_pagamento, asaas_cliente_id, asaas_assinatura_id, asaas_valor, interna)
