@@ -1,0 +1,15 @@
+{
+  "_sobre": "Workflow 07 · a consulta livre pelo registro (sql/199, DEC-357). O orquestrador pede um SELECT com um telefone inventado de 13 dígitos. Esperado: a consulta passa pela vaga, é lida e devolvida; o registro guarda a ferramenta, a consulta com o número trocado por ######## e quantas linhas voltaram (1), nunca o resultado.",
+  "_espera": [
+    "\"quantas\":1",
+    "\"ferramenta\":\"consultar\"",
+    "\"consulta\":\"SELECT count(*) AS n FROM cadastro WHERE telefone = '########'\"",
+    "\"linhas\":1",
+    "\"barrada\":false"
+  ],
+  "_depois_sql": "SELECT ferramenta, consulta, linhas, barrada FROM leitura_registro",
+  "inicio": "Ferramenta da leitura",
+  "itens": [
+    { "ferramenta": "consultar", "parametro": "SELECT count(*) AS n FROM cadastro WHERE telefone = '5548900001234'" }
+  ]
+}

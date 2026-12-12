@@ -21,7 +21,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-360**; estão reservadas a DEC-354 (do #450, tirar uma clínica do programa de indicação) e as DEC-356 a DEC-358; a DEC-355 e a DEC-359 já entraram; a DEC-347 está reservada para outro PR; a DEC-342 é do #450 (indicação); as DEC-295 a DEC-310 são dos PRs da pilha aberta em 08/12/2026, e as DEC-311 a DEC-313, dos consertos do Reservio),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-360**; estão reservadas a DEC-354 (do #450, tirar uma clínica do programa de indicação) a DEC-357 é do #470 (o registro e o limite da leitura do orquestrador) e as DEC-356 e DEC-358; a DEC-355 e a DEC-359 já entraram; a DEC-347 está reservada para outro PR; a DEC-342 é do #450 (indicação); as DEC-295 a DEC-310 são dos PRs da pilha aberta em 08/12/2026, e as DEC-311 a DEC-313, dos consertos do Reservio),
 correspondente.
 
 ## Índice
@@ -369,9 +369,10 @@ correspondente.
 | [DEC-336](#dec-336) | As mensagens que chegam com o WhatsApp desconectado não são respondidas na reconexão (fica a DEC-272) | vigente | — |
 | [DEC-337](#dec-337) | A `RX-TESTE` é a clínica de teste da cobrança (`sql/180`) e do roteiro de testes; o workflow 02 aceita a `RX-TESTE` | vigente | — |
 | [DEC-343](#dec-343) | APAGA DADO: a clínica de teste antiga, `RX-TESTE-INTERNA`, sai do banco de produção pelo "Excluir" da Central (`sql/186`), com o ok do Jean e o snapshot do dia | vigente | — |
-| [DEC-355](#dec-355) | O número conectado é sempre o da clínica, antes e depois do go-live (decisão do Jean): outro número desconecta na hora e nada é gravado; só o dono, pela sessão, troca; o go-live nunca grava um número diferente do escolhido; a Evolution sem o `ownerJid` fica sem reserva (a documentação não traz outro caminho); o `verificar.mjs` acusa o SQL que cria tabela, acrescenta ou renomeia coluna sem `SELECT rx_leitura_liberar();` e enxerga o `SECURITY DEFINER` depois do corpo (também `$f1$`) | vigente | — |
 | [DEC-359](#dec-359) | O aviso ao dono, uma vez por ocorrência, quando o ciclo de 5 minutos do go-live desconecta outro número; o conferidor pega o `ADD x tipo` sem a palavra `COLUMN` | vigente | — |
-| [DEC-353](#dec-353) | A leitura do orquestrador: o workflow 07 (MCP Server Trigger) e o usuário `rx_leitura`, só de leitura, sem a `config_segredos` e as colunas de senha, token, chave e hash, sem máscara (decisão do Jean); as leituras prontas e a consulta livre conferida, até 1.000 linhas (`sql/194`) | vigente | — |
+| [DEC-357](#dec-357) | A leitura do orquestrador ganha o registro de cada consulta (a consulta sem os números de 8 ou mais dígitos e quantas linhas voltaram, nunca o resultado; 30 dias) e o limite de 30 consultas por hora, somando as ferramentas do 07; quem grava é o n8n, o `rx_leitura` continua sem gravar (`sql/199`, o 07 e o 03) | vigente | — |
+| [DEC-355](#dec-355) | O número conectado é sempre o da clínica, antes e depois do go-live (decisão do Jean): outro número desconecta na hora e nada é gravado; só o dono, pela sessão, troca; o go-live nunca grava um número diferente do escolhido; a Evolution sem o `ownerJid` fica sem reserva (a documentação não traz outro caminho); o `verificar.mjs` acusa o SQL que cria tabela, acrescenta ou renomeia coluna sem `SELECT rx_leitura_liberar();` e enxerga o `SECURITY DEFINER` depois do corpo (também `$f1$`) | vigente | — |
+| [DEC-353](#dec-353) | A leitura do orquestrador: o workflow 07 (MCP Server Trigger) e o usuário `rx_leitura`, só de leitura, sem a `config_segredos` e as colunas de senha, token, chave e hash, sem máscara (decisão do Jean); as leituras prontas e a consulta livre conferida, até 1.000 linhas (`sql/194`) | vigente (o registro e o limite de 30 por hora entraram pela DEC-357) | — |
 | [DEC-352](#dec-352) | O WhatsApp da clínica (o estado e o "Reconectar") em Hoje, a 1 toque; o "Testar a assistente" roda em paralelo e nunca tira a assistente do WhatsApp; sai o "Voltar a atender no WhatsApp" (o fluxo, o encaixe, a prancheta e o código: o 23, o 10, o 24, o `sql/195`, o `sql/196` e o painel) | vigente | — |
 | [DEC-351](#dec-351) | A vigia da conexão (workflow 23) olha também a clínica no ar com o teste aberto, que antes ficava de fora e não tinha a queda do WhatsApp detectada; conectou ou reconectou o WhatsApp, o teste aberto fecha sozinho (`sql/193`); o "Voltar a atender no WhatsApp" com o WhatsApp fora do ar diz o caminho (o dono reconecta, a equipe pede ao dono) e o painel liga a faixa "Desconectado" | vigente | — |
 | [DEC-350](#dec-350) | A página inicial com imagens e o painel como software: o print do passo 2 em "Como funciona", o tour de 4 telas em `#gestao` (abre em Hoje, com "Precisa de você" no alto; sem JavaScript, as 4 empilhadas), uma foto de banco gratuita, sem pessoa e com "Imagem ilustrativa", nas Perguntas (de 1024 px em diante) e na chamada final; títulos, textos e dados estruturados iguais | vigente | — |
@@ -10896,7 +10897,7 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
 - **Descartado:** as visões mascaradas num esquema próprio (o molde da Maria; a decisão do Jean tirou a máscara, e o
   `GRANT` por coluna faz o mesmo com menos código); o `pg_read_all_data` (leria os segredos); o limite de 30 consultas
   por hora da Maria (pediria um registro gravado pelo próprio usuário de leitura; seguram a aprovação a cada uso no app,
-  os 5 segundos e as 2 conexões).
+  os 5 segundos e as 2 conexões; **entrou depois, pela DEC-357**).
 - **Situação:** vigente (o usuário e a credencial criados pelo Jean; o 07 desligado até o Jean ligar e adicionar o
   conector).
 - **Código antigo:** —
@@ -10997,3 +10998,39 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
 - **Origem:** as pendências do #467, trazidas pelo orquestrador em 12/12/2026.
 - **Mapa:** `docs/mapa/clientes.md` (o ciclo do go-live e as decisões), `docs/mapa/sistema.md` (o conferidor e as decisões)
   e `docs/mapa/funcionalidades.md` (3.57 e 7.45).
+### DEC-357
+**A leitura do orquestrador ganha o registro de cada consulta e o limite de 30 por hora (o 07, o 03 e o `sql/199`)**
+- **Data:** 12/12/2026.
+- **Contexto:** a DEC-353 deixou de fora o limite de 30 consultas por hora do molde da Maria e o registro das consultas,
+  porque pediam gravar com o próprio usuário de leitura. O Jean pediu os dois em 12/12/2026 (pendência 3 do #464), com a
+  condição de o `rx_leitura` continuar sem gravar nada.
+- **Decisão (do Jean, 12/12/2026):**
+  - **um registro de cada consulta** (`leitura_registro`, `sql/199`): quando, qual ferramenta, a consulta ou o parâmetro
+    (as sequências de 8 ou mais dígitos trocadas por `########`, até 2.000 letras) e quantas linhas voltaram; **nunca o
+    resultado**. O que passa de 30 dias é apagado pelo workflow 03, todo dia (`rx_leitura_registro_limpar`);
+  - **o `rx_leitura` continua sem gravar:** quem grava é o n8n, pela credencial "Postgres RXSync" (a que já grava), nos
+    nós "Registrar a consulta" (antes de ler) e "Registrar as linhas" (depois); o `rx_leitura` só lê o registro, e o teste
+    prova que ele não grava nem pelas funções;
+  - **o limite de 30 consultas por hora**, somando as 8 ferramentas: passou disso, a ferramenta responde que o limite da
+    hora acabou e diz a hora da próxima vaga (Brasília), sem rodar a consulta. A consulta barrada fica no registro e não
+    conta no limite (quem insiste não prolonga o bloqueio); duas consultas ao mesmo tempo não furam o limite (uma de cada
+    vez passa pela contagem);
+  - **como o 07 faz isso:** cada ferramenta passa a chamar o próprio 07 pelo gatilho "Ferramenta da leitura" (como o 13
+    faz com a "Ferramenta do assistente", DEC-148), com a ferramenta fixa e só o parâmetro vindo da IA; o caminho é
+    registrar, ver a vaga, ler, contar as linhas, registrar as linhas e devolver. O único nó que lê é o "Ler pelo
+    rx_leitura", com a consulta escolhida numa lista fixa de 8 `SELECT rx_leitura_...` (o `verificar.mjs` confere a lista
+    e que nenhum outro nó use a credencial da leitura); a credencial da leitura passa de `postgresTool` para `postgres`
+    no `scripts/credenciais.json`;
+  - **o que o registro não esconde:** só os números longos são trocados; o texto entre aspas de uma consulta livre (um
+    nome, um e-mail) fica no registro como foi pedido, por 30 dias. A leitura em si continua sem máscara (DEC-353).
+- **Por quê:** o Jean quer saber o que o orquestrador consultou e que um laço ou uma instrução de terceiro não esvazie o
+  banco aos poucos; o limite e o registro ficam fora do usuário de leitura, no n8n, para ele nunca ganhar escrita.
+- **Descartado:** gravar pelo próprio `rx_leitura` ou por função `SECURITY DEFINER` (daria escrita ao usuário de leitura,
+  ao contrário do pedido); trocar de papel dentro da função (`SET ROLE`, pediria um `GRANT` à mão e misturaria os dois
+  poderes numa conexão só); um workflow novo só para o registro (o próprio 07 serve, sem número nem id novos); guardar o
+  resultado (é o que o registro nunca faz).
+- **Situação:** vigente. Muda a parte da DEC-353 que descartava o limite e o registro.
+- **Código antigo:** —
+- **Origem:** pedido do Jean de 12/12/2026, trazido pelo orquestrador (pendência 3 do #464).
+- **Mapa:** `docs/mapa/sistema.md` (o 07 e o 03), `docs/mapa/banco.md` (a tabela, as funções e a seção da leitura),
+  `docs/mapa/funcionalidades.md` (7.45) e `docs/inventario.md` (a credencial).

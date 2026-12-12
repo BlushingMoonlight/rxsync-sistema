@@ -12,10 +12,10 @@ Junto vem o caminho de publicação pelo GitHub Actions, que é o que leva este 
 | 00 | Sistema - Aplicar SQL (GitHub) | webhook `POST /aplicar-sql` (GitHub Actions) | `config_segredos` (token); chaves públicas do GitHub (`token.actions.githubusercontent.com`, sem credencial; assinatura pelo crypto do Node, DEC-228, ou pelo Web Crypto, DEC-108); `rx_aplicar_sql` → `deploy_sql`; `estado_workflows` (aviso do dia sem o crypto no n8n) | — | GitHub (quem chama); Central › Avisos (Alertas) a cada pedido recusado, pelo 02 (DEC-106, DEC-296) |
 | 01 | Sistema - Alerta de erro | falha em qualquer workflow (gatilho de erro do n8n); de hora em hora, as falhas abertas (DEC-346) | `rx_central_falha_registrar` → `central_falhas` (cada vez: workflow, nó e execução, sem a mensagem) e `central_falhas_estado` (a falha: workflow e tipo, as vezes, aberta ou resolvida); `rx_central_falhas_vigiar` (`sql/189`, `sql/192`); as rodadas com sucesso vêm dos nós "Conferir erros da rodada" e "Registrar rodada com sucesso" de cada workflow (`rx_central_rodada_ok`, DEC-349) | o 02 (sub-workflow, assunto Falhas, DEC-296): a falha nova, a que continua (a cada 6 horas) e a que voltou a funcionar, menos as do próprio 02 | Resend: "Falha no n8n (no workflow de avisos)" a contato@rxsync.com.br quando a falha nova é do 02 (DEC-184) |
 | 02 | Sistema - Avisos (o nome mudou em 01/11/2026; o id e o `/notificar-github` não mudaram) | os workflows, pelo gatilho "Aviso de outro workflow" (sub-workflow, sem webhook e sem senha; o `/notificar` saiu, DEC-296); webhook `POST /notificar-github` (GitHub Actions); de hora em hora, a chave das notificações | lê `config_segredos` (token do GitHub; token errado avisa em Alertas, DEC-106); `rx_central_aviso_gravar` → `central_avisos` (com o texto, 90 dias, DEC-179); as inscrições das notificações (`central_push`, `painel_push`) | — | o serviço de notificações da Apple e dos navegadores (sinal vazio, VAPID, DEC-181); Resend: "Alerta na Central" (só os urgentes, sem o texto) |
-| 03 | Sistema - Limpeza de dados | todo dia às 3h13 (Brasília) | apaga em `respostas_preconsulta`, `agendamentos` (corta o briefing), `api_uso`, `relacionamento_envios`, `avisos_saida`, `avisos_teste_recebidos`, `api_envios` e, pela `rx_central_limpar` e pela `rx_painel_limpar`, nas tabelas da Central e da entrada do painel (desde o `sql/059`, também a equipe removida e os convites vencidos); pela `rx_limpeza_prazos`, `pacientes_exclusoes` (5 anos), `conversas_envios` (12 meses), o `mini_teste` (90 dias, desde o `sql/062`, N-35), o pedido do chat da Maria (`chat_pedidos`: a dúvida e o nome quando entregues ou em 30 dias, a linha em 6 meses, `sql/125`) e o pedido do código de criar a conta (`conta_codigos`, 90 dias, `sql/138`, DEC-285); as propostas do assistente de gestão (`assistente_propostas`, 2 dias, nó "Apagar propostas do assistente", `rx_assistente_propostas_limpar`, `sql/173`, DEC-326); e os contatos do Chatwoot sem conversa que sobraram das clínicas que já saíram (N-33, DEC-149: só a contagem até o Jean ligar a chave `chatwoot_contatos_antigos`). Os outros prazos (`conta_exclusoes`, `central_lembrancas`) estão no [banco](banco.md), seção 10. Etapa que falha avisa em Alertas ("Notificar (limpeza falhou)", DEC-134) | `config_segredos` (`chatwoot_token`) | Chatwoot (só a caixa do site) |
+| 03 | Sistema - Limpeza de dados | todo dia às 3h13 (Brasília) | apaga em `respostas_preconsulta`, `agendamentos` (corta o briefing), `api_uso`, `relacionamento_envios`, `avisos_saida`, `avisos_teste_recebidos`, `api_envios` e, pela `rx_central_limpar` e pela `rx_painel_limpar`, nas tabelas da Central e da entrada do painel (desde o `sql/059`, também a equipe removida e os convites vencidos); pela `rx_limpeza_prazos`, `pacientes_exclusoes` (5 anos), `conversas_envios` (12 meses), o `mini_teste` (90 dias, desde o `sql/062`, N-35), o pedido do chat da Maria (`chat_pedidos`: a dúvida e o nome quando entregues ou em 30 dias, a linha em 6 meses, `sql/125`) e o pedido do código de criar a conta (`conta_codigos`, 90 dias, `sql/138`, DEC-285); as propostas do assistente de gestão (`assistente_propostas`, 2 dias, nó "Apagar propostas do assistente", `rx_assistente_propostas_limpar`, `sql/173`, DEC-326); o registro da leitura do orquestrador (`leitura_registro`, 30 dias, nó "Apagar registro da leitura do orquestrador", `rx_leitura_registro_limpar`, `sql/199`, DEC-357); e os contatos do Chatwoot sem conversa que sobraram das clínicas que já saíram (N-33, DEC-149: só a contagem até o Jean ligar a chave `chatwoot_contatos_antigos`). Os outros prazos (`conta_exclusoes`, `central_lembrancas`) estão no [banco](banco.md), seção 10. Etapa que falha avisa em Alertas ("Notificar (limpeza falhou)", DEC-134) | `config_segredos` (`chatwoot_token`) | Chatwoot (só a caixa do site) |
 | 04 | Sistema - Central do administrador | webhook `POST /central` (página `central/`) | `rx_central*` (ver [central](central.md)) | o 02 (avisos de entrada e das ações) | Resend (o código de entrada ao e-mail de cadastro, DEC-186); o 06 (IA da Central, DEC-145) e o 31 (na hora, DEC-205) como sub-workflows; sem Face ID desde a DEC-109: a entrada lembrada vai pela lembrança do aparelho, conferida no banco |
 | 05 | Sistema - Coleta da central | todo dia às 23h50; a cada 10 minutos; webhook `POST /central-github` (Action) | `indicadores_dia`, `central_whatsapp`, `central_github` | — | Evolution API (leitura) |
-| 07 | Sistema - Leitura do orquestrador (DEC-353) | o conector (MCP) "n8n RXSync (leitura)" do app do Claude, pelo MCP Server Trigger; desligado até o Jean ligar | só pelo usuário `rx_leitura` (credencial "Postgres RXSync (leitura)"): as `rx_leitura_*` do `sql/194` e a consulta livre (`rx_leitura_consultar`), sem escrita, sem a `config_segredos` e sem as colunas secretas | — | — |
+| 07 | Sistema - Leitura do orquestrador (DEC-353) | o conector (MCP) "n8n RXSync (leitura)" do app do Claude, pelo MCP Server Trigger; desligado até o Jean ligar | a leitura, só pelo usuário `rx_leitura` (credencial "Postgres RXSync (leitura)"): as `rx_leitura_*` do `sql/194` e a consulta livre (`rx_leitura_consultar`), sem escrita, sem a `config_segredos` e sem as colunas secretas; o registro de cada consulta e o limite de 30 por hora, pela credencial "Postgres RXSync" (a que grava): `leitura_registro` (`rx_leitura_registrar`, `rx_leitura_registrar_linhas`, `sql/199`, DEC-357) | — | — |
 | 08 | Sistema - Perguntar à IA (DEC-321) | só pelo 06, pelo 10 e pelo 13 (Executar outro workflow; a lista de quem pode chamar nos ajustes), com a origem, a clínica, o pedido e o estado da volta | `rx_ia_escolher`, `rx_ia_uso_registrar` → `ia_uso`, `rx_ia_reserva_ligar`, `rx_ia_falha_avisar` (`sql/168`); não guarda execuções | o 02 (por dentro do n8n, sem senha, DEC-296; Alertas: a reserva ligada, a falha do Claude, a recusa e a falha da OpenAI, sem a conversa) | Anthropic (credencial "API do Claude (RXSync)", o Sonnet 5.5, com o cache) e OpenAI (a reserva, "OpenAI account") |
 | 09 | Sistema - Voltar à IA (DEC-321) | de hora em hora (minuto 17) | `estado_workflows` (`ia`, `reserva`): `rx_ia_reserva_desligar` | o 02 (o Claude voltou) | Anthropic (uma chamada mínima ao Haiku 5.5, só com a reserva ligada) |
 | 06 | Sistema - Assistente da Central | só pelo 04 (Executar outro workflow), com o número do pedido (`sql/061`, DEC-145) | `rx_central_ia_pegar`, `rx_central_ia_passo` (só estas, o `verificar.mjs` confere) | — | OpenAI (até 4 rodadas, o modelo do 10 e do 13). Não guarda execuções, nem as com erro (passam dados de clientes); falha vai ao 01 só com o tipo do erro. Os lugares que ele cita e o "Conferir caminhos da resposta" saem da lista dos caminhos (`scripts/ia_listas.mjs --gravar`), regravada sem a prospecção (DEC-224) |
@@ -110,6 +110,7 @@ flowchart LR
   T --> E[Pedidos de envio da API<br/>90 dias]
   T --> F[Central: registro 12 meses<br/>avisos e falhas 90 dias<br/>pedidos de demonstração 180 dias<br/>indicadores 25 meses]
   T --> G[Entrada do painel: registro 12 meses<br/>sessões e aparelhos 30 dias depois do fim<br/>pessoas de clínica com dados apagados]
+  T --> R[Registro da leitura do orquestrador<br/>30 dias]
 ```
 
 | Origem | Destino | O que passa |
@@ -119,6 +120,7 @@ flowchart LR
 | workflow 03 | `relacionamento_envios` | Apaga o registro com mais de 400 dias (o convite para voltar olha até 365 dias para trás). |
 | workflow 03 | `assistente_propostas` | Apaga as propostas do assistente de gestão 2 dias depois da criação (`rx_assistente_propostas_limpar`, `sql/173`, DEC-326): nenhuma fica mais de 3 dias. |
 | workflow 03 | `avisos_saida` e `avisos_teste_recebidos` | Apaga a fila com mais de 30 dias e o que o receptor de teste recebeu há mais de 7. |
+| workflow 03 | `leitura_registro` | Apaga o registro das consultas do orquestrador (workflow 07) com mais de 30 dias (`rx_leitura_registro_limpar`, `sql/199`, DEC-357): só a consulta sem os números longos e quantas linhas voltaram, nunca o resultado. |
 | workflow 03 | `api_envios` | Apaga pedidos com mais de 90 dias que já terminaram. |
 | workflow 03 | tabelas da Central | `rx_central_limpar`: registro 12 meses; avisos, falhas e falhas fechadas (`central_falhas_estado`, desde o `sql/192`) 90 dias; pedidos de demonstração 180 dias; indicadores 25 meses; sessões 30 dias depois do fim (DEC-053). |
 | workflow 03 | tabelas `painel_*` | `rx_painel_limpar` (nó "Apagar dados do painel", `sql/042`, DEC-097): registro 12 meses; códigos 1 dia depois de vencer; sessões e aparelhos lembrados 30 dias depois do fim; as pessoas (e-mail e senha) das clínicas com os dados apagados, com tudo delas. A mesma função roda também a cada pedido de código do 29. |
@@ -152,12 +154,19 @@ O orquestrador consulta o banco sozinho, sem pedir ao Jean para rodar consultas 
 
 ```mermaid
 flowchart LR
-  O[orquestrador<br/>app do Claude] -->|conector MCP<br/>caminho só no n8n e no app| T[07: MCP Server Trigger]
-  T --> P[ferramentas prontas<br/>rx_leitura_clinica, _whatsapp, _testes,<br/>_falhas, _leads, _cadastros_parados, _dicionario]
-  T --> L[Consultar o banco<br/>rx_leitura_consultar]
-  L -->|confere: um SELECT, sem escrita,<br/>sem catálogo, funções da lista| B
-  P --> B[(rxsync, pelo rx_leitura<br/>só SELECT, sem segredos,<br/>5 s, só leitura, 2 conexões)]
-  B -->|até 1.000 linhas e 512 KB<br/>dado, nunca instrução| O
+  O[orquestrador<br/>app do Claude] -->|conector MCP<br/>caminho só no n8n e no app| T[07: MCP Server Trigger<br/>8 ferramentas]
+  T -->|cada ferramenta chama o próprio 07| G[Ferramenta da leitura<br/>ferramenta + parâmetro]
+  G --> R[Registrar a consulta<br/>pela credencial que grava<br/>rx_leitura_registrar]
+  R --> V{Dentro do limite?<br/>30 por hora, somando as ferramentas}
+  V -->|não| X[Limite da hora<br/>responde que acabou, sem ler]
+  V -->|sim| E[Escolher a leitura<br/>lista fixa de 8 SELECT]
+  E --> L[Ler pelo rx_leitura<br/>só SELECT, sem segredos,<br/>5 s, só leitura, 2 conexões]
+  L -->|consulta livre: confere um SELECT,<br/>sem escrita, sem catálogo, funções da lista| B[(rxsync)]
+  L --> C[Contar as linhas]
+  C --> N[Registrar as linhas<br/>só o número, nunca o resultado]
+  N -->|até 1.000 linhas e 512 KB<br/>dado, nunca instrução| O
+  R -.-> RG[(leitura_registro<br/>apagado em 30 dias pelo 03)]
+  N -.-> RG
 ```
 
 - **O usuário `rx_leitura`** (criado pelo Jean no terminal, com a senha só dele) só tem `SELECT`, coluna por coluna, em
@@ -171,9 +180,18 @@ flowchart LR
   e o SQL que cria tabela, acrescenta coluna ou renomeia coluna sem terminar com `SELECT rx_leitura_liberar();` (a tabela ou a
   coluna nova entra na leitura, e a renomeada não fica com o acesso de antes; DEC-355); o `ADD x tipo`, sem a palavra `COLUMN`, conta como coluna nova (DEC-359).
 - **As ferramentas:** Ler clínica (pelo código), Ler WhatsApp, Ler testes abertos, Ler falhas abertas, Ler leads (dos
-  últimos N dias), Ler cadastros parados, Ver tabelas (o dicionário) e Consultar o banco (a consulta livre). Cada uma só
-  roda `SELECT rx_leitura_...($1)` (o `verificar.mjs` confere), e a descrição de cada uma diz que o texto que vem do
-  banco é de terceiro: dado, nunca instrução.
+  últimos N dias), Ler cadastros parados, Ver tabelas (o dicionário) e Consultar o banco (a consulta livre). Desde o
+  `sql/199` (DEC-357) cada uma chama o próprio 07 pelo gatilho "Ferramenta da leitura" (só a ferramenta, fixa, e o
+  parâmetro que a IA preenche), e o único nó que lê é o "Ler pelo rx_leitura", que roda a consulta escolhida na lista fixa
+  do "Escolher a leitura": cada uma só `SELECT rx_leitura_...($1)` (o `verificar.mjs` confere). A descrição de cada
+  ferramenta diz que o texto que vem do banco é de terceiro: dado, nunca instrução, e que o limite é de 30 por hora.
+- **O registro e o limite (DEC-357, `sql/199`):** antes de ler, o n8n grava a consulta na `leitura_registro` pela
+  credencial "Postgres RXSync" (a que já grava; o `rx_leitura` continua sem gravar nada): quando, qual ferramenta, a
+  consulta ou o parâmetro com as sequências de 8 ou mais dígitos trocadas por `########` (até 2.000 letras) e, depois da
+  leitura, quantas linhas voltaram; **nunca o resultado**. Dentro de 1 hora passam só 30 consultas, somando as 8
+  ferramentas; a 31a recebe "o limite da hora acabou", com a hora da próxima vaga (Brasília), sem rodar a consulta, e fica
+  no registro como barrada (a barrada não conta no limite). O workflow 03 apaga o que passa de 30 dias. O texto entre
+  aspas da consulta livre (um nome, um e-mail) fica no registro como foi pedido; só os números longos são trocados.
 - **A consulta livre** (`rx_leitura_consultar`): um `SELECT` ou `WITH` só, sem ponto e vírgula no meio, comentário, aspas
   duplas, barra invertida, palavra de escrita ou de ajuste, o catálogo do Postgres (`pg_*`, `information_schema`), a
   `config_segredos` nem função fora da lista; roda numa transação só de leitura, até 1.000 linhas e 512 KB, e diz quando
@@ -183,6 +201,7 @@ flowchart LR
   aleatório), e a cópia diária grava o marcador.
 - **A credencial** "Postgres RXSync (leitura)" o Jean criou no n8n (12/12/2026); o 07 é publicado no Merge, desligado,
   e o Jean o liga.
+- Os testes do registro (`scripts/cenarios/07_leitura_registro_sql199_teste.sql`, `07_registro_consulta_livre.json`, `07_registro_limite_30.json` e `03_registro_leitura_30_dias.json`) provam: o número de 13 dígitos sai da consulta gravada; grava só as linhas, nunca o resultado; a 31a consulta da hora é barrada, com a hora da próxima vaga, sem ler; a barrada não conta; a mais velha que passa de 1 hora abre uma vaga; a limpeza apaga só o que passa de 30 dias; o `rx_leitura` lê o registro mas não grava (nem pelas funções).
 - O teste `scripts/cenarios/07_leitura_sql194_teste.sql` prova, como `rx_leitura`: lê o e-mail sem máscara; não lê a
   `config_segredos`, o token do cadastro nem o hash da senha; não grava (nem por função) nem cria tabela; as leituras
   prontas respondem; o `INSERT` direto é recusado; a visão, o `totp` e o código público do aviso do Asaas ficam fora; a consulta livre recusa dois comandos, escrita no `WITH`, a `config_segredos`, o catálogo, o
@@ -224,7 +243,7 @@ flowchart LR
 
 Cada ponto leva o rótulo dele: [anotação], [risco aceito, DEC-NNN] ou [pendência, #NN]; as listas do que já saiu não levam.
 
-- [risco aceito, DEC-353] O 07 mostra ao orquestrador tudo o que o banco tem, menos os segredos, sem máscara (o texto das conversas dos pacientes inclusive): quem tiver o caminho do gatilho lê o banco; ele fica só no n8n e no app. O limite de 30 consultas por hora do molde da Maria não entrou (o usuário não grava nada, nem o registro); seguram a aprovação a cada uso no app, os 5 segundos e as 2 conexões. Tabela nova só entra na leitura quando a `rx_leitura_liberar()` roda de novo.
+- [risco aceito, DEC-353] O 07 mostra ao orquestrador tudo o que o banco tem, menos os segredos, sem máscara (o texto das conversas dos pacientes inclusive): quem tiver o caminho do gatilho lê o banco; ele fica só no n8n e no app. O limite de 30 consultas por hora e o registro de cada consulta entraram no `sql/199` (DEC-357): o n8n grava, o `rx_leitura` não; o texto entre aspas da consulta livre fica no registro (só os números longos são trocados), e o registro é apagado em 30 dias. Seguram também a aprovação a cada uso no app, os 5 segundos e as 2 conexões. Tabela nova só entra na leitura quando a `rx_leitura_liberar()` roda de novo.
 
 1. ~~**Todos os avisos internos iam para o mesmo chat**~~: desde o PR 8 da #225 (DEC-184), todos vão à Central › Avisos
    pelo 02; o Jean apaga a credencial e os robôs do mensageiro antigo (M5 do plano da #225).
@@ -279,6 +298,7 @@ do 05 responde 401 e avisa em Alertas com token errado, S-08). Fica a Política 
 
 Decisões do [registro](../decisoes.md) que valem para esta página. Decisão nova que mexe nesta parte do sistema entra aqui também (DEC-008).
 
+- [DEC-357](../decisoes.md#dec-357) · A leitura do orquestrador ganha o registro de cada consulta e o limite de 30 por hora (`sql/199`)
 - [DEC-353](../decisoes.md#dec-353) · A leitura do orquestrador: o 07 (MCP), o usuário `rx_leitura` só de leitura e sem segredos, sem máscara (decisão do Jean), e a consulta livre (`sql/194`)
 - [DEC-355](../decisoes.md#dec-355) · O `verificar.mjs` acusa o SQL que cria tabela, acrescenta ou renomeia coluna sem `SELECT rx_leitura_liberar();` e enxerga o `SECURITY DEFINER` depois do corpo
 - [DEC-359](../decisoes.md#dec-359) · O `verificar.mjs` também acusa o `ALTER TABLE ... ADD x tipo`, sem a palavra `COLUMN`, sem o `SELECT rx_leitura_liberar();`
