@@ -21,7 +21,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-359**; as DEC-356 e DEC-357 estão reservadas para outros PRs; a DEC-354 é do #450 (tirar uma clínica do programa de indicação); a DEC-347 está reservada para outro PR; a DEC-342 é do #450 (indicação); as DEC-295 a DEC-310 são dos PRs da pilha aberta em 08/12/2026, e as DEC-311 a DEC-313, dos consertos do Reservio),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-360**; estão reservadas a DEC-354 (do #450, tirar uma clínica do programa de indicação) e as DEC-356 e DEC-357; a DEC-355, a DEC-358 e a DEC-359 já entraram; a DEC-347 está reservada para outro PR; a DEC-342 é do #450 (indicação); as DEC-295 a DEC-310 são dos PRs da pilha aberta em 08/12/2026, e as DEC-311 a DEC-313, dos consertos do Reservio),
 correspondente.
 
 ## Índice
@@ -371,6 +371,7 @@ correspondente.
 | [DEC-343](#dec-343) | APAGA DADO: a clínica de teste antiga, `RX-TESTE-INTERNA`, sai do banco de produção pelo "Excluir" da Central (`sql/186`), com o ok do Jean e o snapshot do dia | vigente | — |
 | [DEC-358](#dec-358) | O que sobrou do chat antigo do site no Chatwoot, depois de o Jean apagar a caixa do site (12/12/2026): nenhum nó, workflow, SQL nem configuração era só dela; saem as menções nos comentários do 10, do 25 e do 31 e nos mapas; fica tudo o que serve às clínicas (o chat de teste, o `website_token`, a regra do `Channel::WebWidget` e os contatos antigos do 03) | vigente | — |
 | [DEC-355](#dec-355) | O número conectado é sempre o da clínica, antes e depois do go-live (decisão do Jean): outro número desconecta na hora e nada é gravado; só o dono, pela sessão, troca; o go-live nunca grava um número diferente do escolhido; a Evolution sem o `ownerJid` fica sem reserva (a documentação não traz outro caminho); o `verificar.mjs` acusa o SQL que cria tabela, acrescenta ou renomeia coluna sem `SELECT rx_leitura_liberar();` e enxerga o `SECURITY DEFINER` depois do corpo (também `$f1$`) | vigente | — |
+| [DEC-359](#dec-359) | O aviso ao dono, uma vez por ocorrência, quando o ciclo de 5 minutos do go-live desconecta outro número; o conferidor pega o `ADD x tipo` sem a palavra `COLUMN` | vigente | — |
 | [DEC-353](#dec-353) | A leitura do orquestrador: o workflow 07 (MCP Server Trigger) e o usuário `rx_leitura`, só de leitura, sem a `config_segredos` e as colunas de senha, token, chave e hash, sem máscara (decisão do Jean); as leituras prontas e a consulta livre conferida, até 1.000 linhas (`sql/194`) | vigente | — |
 | [DEC-352](#dec-352) | O WhatsApp da clínica (o estado e o "Reconectar") em Hoje, a 1 toque; o "Testar a assistente" roda em paralelo e nunca tira a assistente do WhatsApp; sai o "Voltar a atender no WhatsApp" (o fluxo, o encaixe, a prancheta e o código: o 23, o 10, o 24, o `sql/195`, o `sql/196` e o painel) | vigente | — |
 | [DEC-351](#dec-351) | A vigia da conexão (workflow 23) olha também a clínica no ar com o teste aberto, que antes ficava de fora e não tinha a queda do WhatsApp detectada; conectou ou reconectou o WhatsApp, o teste aberto fecha sozinho (`sql/193`); o "Voltar a atender no WhatsApp" com o WhatsApp fora do ar diz o caminho (o dono reconecta, a equipe pede ao dono) e o painel liga a faixa "Desconectado" | vigente | — |
@@ -10988,11 +10989,45 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
   `funcionalidades.md`; o `docs/lgpd/controladora.md`. Nenhum SQL, nada apagado no banco.
 - **Por quê:** o repositório diz o estado de depois da caixa apagada, sem apontar para o que não existe mais, e sem
   mexer no que as clínicas usam.
-- **Descartado:** tirar a regra `Channel::WebWidget` dos SQL (ela protege o chat de teste das clínicas, não só a caixa
-  do site); tirar os contatos antigos do 03 (servem às clínicas que já saíram); apagar agora os contatos da caixa do
+- **Descartado:** tirar a regra `Channel::WebWidget` dos SQL (ela protege qualquer caixa de chat de site que não seja de
+  uma clínica; hoje, na prática, o chat de teste); tirar os contatos antigos do 03 (servem às clínicas que já saíram); apagar agora os contatos da caixa do
   site que sobraram no Chatwoot (é apagar dado: fica com a chave do Jean, na rotina que já existe).
 - **Situação:** vigente.
 - **Código antigo:** —
 - **Origem:** a caixa do site apagada pelo Jean no Chatwoot em 12/12/2026, trazida pelo orquestrador.
 - **Mapa:** [site](mapa/site.md), [sistema](mapa/sistema.md), [atendimento](mapa/atendimento.md),
   [funcionalidades](mapa/funcionalidades.md).
+
+### DEC-359
+**O aviso ao dono quando o ciclo de 5 minutos do go-live desconecta outro número, uma vez por ocorrência; o conferidor pega o `ADD x tipo` sem `COLUMN`**
+- **Data:** 12/12/2026.
+- **Contexto:** duas sobras do #467 (DEC-355). (1) Antes do go-live, quando só o ciclo de 5 minutos do 23 pegava um número
+  diferente do escolhido no painel (a página do link já estava fechada), o "Desconectar o outro número (go-live)"
+  desconectava, mas ninguém era avisado: só o `status` mandava o e-mail "Outro número apareceu conectado". (2) O
+  `verificar.mjs` só via o `ADD COLUMN`; o Postgres aceita o `ALTER TABLE ... ADD x text`, sem a palavra `COLUMN`.
+- **Decisão (pedida pelo orquestrador):**
+  - **o aviso no ciclo:** depois do "Desconectar o outro número (go-live)", o "Marcar o aviso (go-live)" cria uma marca por
+    clínica em `estado_workflows` (`23_golive_outro_numero`, a clínica); só quem cria a marca segue ao "Montar e-mail
+    (outro número no go-live)" e ao "Avisar o dono (outro número no go-live)", o mesmo e-mail do `status` (assunto
+    "Outro número apareceu conectado", moldura da P12, sem o número de ninguém). O aviso fica **em série, antes da volta ao
+    laço** (o n8n roda um ramo inteiro antes do outro): Desconectar → Marcar (sempre devolve um item) → "Avisar?" (confere
+    a `chave` que o `INSERT ... RETURNING` devolve) → Montar → Avisar → "Ainda não, tenta depois"; o "não" do "Avisar?"
+    também vai ao "Ainda não". Os nós novos leem o item que chega (o "Marcar" leva o e-mail e o nome da clínica), nunca o
+    `.first()` de outro nó. Se a marca já existe (o ciclo seguinte achou o outro número ainda conectado), o aviso não
+    repete. O "Guardar o go-live parado" apaga a marca quando o ciclo não acha mais o outro número (a conexão fechou) e o
+    "Ligar o cliente", quando a clínica vai ao ar: um outro número que voltar é uma ocorrência nova e avisa de novo. O
+    e-mail do `status`, antes do go-live, cria a mesma marca ("Marcar o aviso (outro número)"), para o ciclo não mandar
+    outro. Sem SQL novo (a tabela e a chave já existem; a marca está no `docs/mapa/banco.md`);
+  - **o conferidor:** o `verificar.mjs` passa a pegar também o `ALTER TABLE ... ADD x tipo` (com ou sem `IF NOT EXISTS`),
+    escrito sem a palavra `COLUMN`, na regra do `SELECT rx_leitura_liberar();` no fim do SQL e na da coluna com cara de
+    segredo, também o `ADD` depois de vírgula no mesmo `ALTER TABLE`; o `ADD CONSTRAINT`, `PRIMARY KEY`, `UNIQUE`, `CHECK`, `FOREIGN KEY`, `EXCLUDE` e o `ALTER COLUMN ... ADD GENERATED` não contam como coluna.
+- **Por quê:** o dono precisa saber que o número que ele não escolheu foi desconectado, também quando ninguém estava na
+  página; sem a marca, uma desconexão que ainda não se refletiu mandaria o e-mail a cada 5 minutos. A coluna nova sem
+  `COLUMN` ficaria fora da leitura do orquestrador em silêncio.
+- **Descartado:** avisar a cada ciclo; uma função nova no banco para a marca (a tabela `estado_workflows` já guarda marcas
+  assim); contar o `ADD CONSTRAINT` como coluna.
+- **Situação:** vigente.
+- **Código antigo:** —
+- **Origem:** as pendências do #467, trazidas pelo orquestrador em 12/12/2026.
+- **Mapa:** `docs/mapa/clientes.md` (o ciclo do go-live e as decisões), `docs/mapa/sistema.md` (o conferidor e as decisões)
+  e `docs/mapa/funcionalidades.md` (3.57 e 7.45).

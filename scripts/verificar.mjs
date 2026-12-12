@@ -1030,18 +1030,21 @@ for (const x of fs.existsSync('sql') ? fs.readdirSync('sql').filter(x => /^\d{3}
   for (const m of fs.readFileSync(path.join('sql', x), 'utf8').match(/'@[A-Z0-9_]+@'/g) || [])
     erro(`sql/${x}: troque o marcador ${m} pelo valor de verdade antes do Merge (o orquestrador, DEC-322)`);
 }
+// DEC-359: o ADD de coluna com ou sem a palavra COLUMN ("ADD x text"), dentro de um ALTER TABLE; o ADD de CONSTRAINT, PRIMARY KEY,
+// UNIQUE, CHECK, FOREIGN KEY, EXCLUDE e o ADD GENERATED (de um ALTER COLUMN) não é coluna; o ADD depois de vírgula, no mesmo ALTER TABLE, conta. O grupo 1 é o nome da coluna.
+const ADD_COLUNA = /(?:\bALTER\s+TABLE\b[^;]*?|,\s*)\bADD\s+(?:COLUMN\s+)?(?:IF\s+NOT\s+EXISTS\s+)?(?!(?:CONSTRAINT|PRIMARY|UNIQUE|CHECK|FOREIGN|EXCLUDE|GENERATED)\b)"?([a-z_][a-z0-9_]*)"?\s+(?:[a-z]|")/i;
 // A leitura do orquestrador (sql/194, DEC-353), do sql/194 em diante:
 //   - coluna nova com cara de segredo (código, chave, pin, otp, webhook, assinatura, credencial, api) que a regra da
 //     rx_leitura_coluna_secreta não pega (token, senha, segredo, secret, password, hash, cripto, sha, totp, webhook_publico)
 //     é acusada: ponha no nome uma dessas palavras, ou mude a regra no mesmo SQL, ou escreva no SQL a linha
 //     "-- rx_leitura: <coluna> não é segredo";
-//   - o SQL que cria tabela, acrescenta coluna ou renomeia coluna termina com "SELECT rx_leitura_liberar();" (DEC-355);
+//   - o SQL que cria tabela, acrescenta coluna (com ou sem a palavra COLUMN) ou renomeia coluna termina com "SELECT rx_leitura_liberar();" (DEC-355);
 //   - toda função SECURITY DEFINER nova leva "REVOKE EXECUTE ON FUNCTION <nome>... FROM PUBLIC" no mesmo SQL (o rx_leitura,
 //     como todo usuário, pode chamar o que o PUBLIC pode).
 for (const x of fs.existsSync('sql') ? fs.readdirSync('sql').filter(x => /^\d{3}_.*\.sql$/.test(x) && Number(x.slice(0, 3)) >= 194) : []) {
   const bruto = fs.readFileSync(path.join('sql', x), 'utf8'), t = bruto.replace(/--[^\n]*/g, '');
   const colunas = new Set();
-  for (const m of t.matchAll(/ADD COLUMN (?:IF NOT EXISTS )?"?([a-z_][a-z0-9_]*)"?/gi)) colunas.add(m[1].toLowerCase());
+  for (const m of t.matchAll(new RegExp(ADD_COLUNA.source, 'gi'))) colunas.add(m[1].toLowerCase());
   for (const bloco of t.matchAll(/CREATE TABLE[^(]*\(([\s\S]*?)\n\s*\);/gi))
     for (const m of bloco[1].matchAll(/^\s*"?([a-z_][a-z0-9_]*)"?\s+(?:text|varchar|char|bigint|int|integer|smallint|uuid|jsonb|json|boolean|bool|timestamptz|timestamp|bytea|date|numeric|bigserial|serial)\b/gim))
       colunas.add(m[1].toLowerCase());
@@ -1055,9 +1058,9 @@ for (const x of fs.existsSync('sql') ? fs.readdirSync('sql').filter(x => /^\d{3}
       erro(`sql/${x}: a função ${nome} é SECURITY DEFINER e precisa de "REVOKE EXECUTE ON FUNCTION ${nome}(...) FROM PUBLIC" no mesmo SQL (DEC-353)`);
   // DEC-355: tabela ou coluna nova só entra na leitura do orquestrador quando a rx_leitura_liberar() roda de novo, e a
   // coluna renomeada mantém o GRANT antigo (com um nome de segredo, vazaria); o SQL que cria tabela (a temporária não
-  // conta), acrescenta coluna (ADD COLUMN) ou renomeia coluna (RENAME [COLUMN] a TO b) termina com ela.
+  // conta), acrescenta coluna (ADD COLUMN, ou só ADD x tipo, sem a palavra COLUMN; DEC-359) ou renomeia coluna (RENAME [COLUMN] a TO b) termina com ela.
   const mudaColunas = /\bCREATE\s+(?:UNLOGGED\s+)?TABLE\b/i.test(t) ? 'cria tabela'
-    : /\bADD\s+COLUMN\b/i.test(t) ? 'acrescenta coluna'
+    : ADD_COLUNA.test(t) ? 'acrescenta coluna'
     : /\bRENAME\s+(?:COLUMN\s+)?(?!TO\b)"?[a-z_][a-z0-9_]*"?\s+TO\b/i.test(t) ? 'renomeia coluna' : '';
   if (mudaColunas && !/SELECT\s+rx_leitura_liberar\(\)\s*;\s*$/i.test(t))
     erro(`sql/${x}: ${mudaColunas} e não termina com "SELECT rx_leitura_liberar();" (a leitura do orquestrador ficaria com o acesso de antes; DEC-355)`);

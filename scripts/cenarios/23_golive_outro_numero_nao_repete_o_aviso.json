@@ -1,0 +1,71 @@
+{
+  "inicio": "Resolver inbox",
+  "itens": [
+    {}
+  ],
+  "fixos": {
+    "Um de cada vez": [
+      {
+        "cliente_id": "CLI-CNX-PRE",
+        "instancia": "cli-cnx-pre",
+        "nome_exibicao": "Clínica Conexão Pré",
+        "inbox_id_atual": "",
+        "email": "pre@clinica.test",
+        "modalidade": "teste",
+        "token_autoedicao": "",
+        "token_novo": "Abcdefghijkmnopqrstuvwxyz234",
+        "numero_cadastro": "41988880202"
+      }
+    ],
+    "Estado da instância": [
+      {
+        "instance": {
+          "instanceName": "cli-cnx-pre",
+          "state": "open"
+        }
+      }
+    ],
+    "Buscar instância": [
+      {
+        "instance": {
+          "instanceName": "cli-cnx-pre",
+          "ownerJid": "5541977776666@s.whatsapp.net"
+        }
+      }
+    ],
+    "Buscar inboxes": [
+      {
+        "payload": [
+          {
+            "id": 7,
+            "name": "Outra Clínica",
+            "channel_type": "Channel::Api",
+            "webhook_url": "https://evo.test/chatwoot/webhook/cli-outra"
+          }
+        ]
+      }
+    ]
+  },
+  "seguir": true,
+  "ate": "Ainda não, tenta depois",
+  "_sobre": "Workflow 23 (DEC-359): o ciclo seguinte acha o outro número ainda conectado (a desconexão não se refletiu) e o aviso do dono já saiu. Esperado: desconecta de novo, mas a marca já existe e o e-mail não repete; a marca continua uma só. (antes: psql -f scripts/cenarios/23_conexao_dados.sql -c \"UPDATE cadastro SET numero_whatsapp = '41988880202' WHERE cliente_id = 'CLI-CNX-PRE'\" -c \"INSERT INTO estado_workflows (workflow, chave, valor) VALUES ('23_golive_outro_numero', 'CLI-CNX-PRE', '{}'::jsonb)\")",
+  "_depois_sql": "SELECT ativo, status, numero_whatsapp, (SELECT count(*) FROM estado_workflows WHERE workflow = '23_golive_outro_numero' AND chave = 'CLI-CNX-PRE') AS marcas FROM cadastro WHERE cliente_id = 'CLI-CNX-PRE'",
+  "_espera": [
+    "Marcar o aviso (go-live) → Avisar? [saída 1] → Ainda não, tenta depois",
+    "logout/cli-cnx-pre",
+    "\"marcas\":\"1\""
+  ],
+  "_nao_espera": [
+    "Montar e-mail (outro número no go-live)",
+    "Avisar o dono (outro número no go-live)",
+    "Ligar o cliente"
+  ],
+  "simular": {
+    "Desconectar o outro número (go-live)": [
+      {
+        "status": "SUCCESS"
+      }
+    ]
+  },
+  "mostrar_corpo_http": true
+}

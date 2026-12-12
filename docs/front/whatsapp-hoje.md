@@ -123,7 +123,9 @@ conecta o número da clínica: antes do go-live, o escolhido no painel (DEC-310)
 desconecta na hora, nada é gravado e a resposta diz "o número se escolhe no painel" (antes do go-live) ou "trocar o
 número é só com o dono" (depois); o go-live nunca grava um número diferente do escolhido. Só o dono, pela sessão do
 painel e depois do go-live, troca o número ("Trocar o número"). Nenhum toque a mais e nenhuma tela nova: muda só a
-resposta e o e-mail ao dono.
+resposta e o e-mail ao dono. Quando só o ciclo de 5 minutos do go-live acha o outro número (a página do link já estava
+fechada), o dono recebe o mesmo e-mail, uma vez por ocorrência (DEC-359): o ciclo seguinte, com a conexão ainda aberta ou já
+fechada, não repete.
 
 ```mermaid
 flowchart TD

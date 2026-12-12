@@ -169,7 +169,7 @@ flowchart LR
   esquema `public`. O `verificar.mjs` acusa, do `sql/194` em diante, coluna nova com cara de segredo fora da regra, função
   `SECURITY DEFINER` sem o `REVOKE EXECUTE ... FROM PUBLIC` (antes ou depois do corpo `$ ... $`, a marca também com dígito, e o `ALTER FUNCTION`; DEC-355)
   e o SQL que cria tabela, acrescenta coluna ou renomeia coluna sem terminar com `SELECT rx_leitura_liberar();` (a tabela ou a
-  coluna nova entra na leitura, e a renomeada não fica com o acesso de antes; DEC-355).
+  coluna nova entra na leitura, e a renomeada não fica com o acesso de antes; DEC-355); o `ADD x tipo`, sem a palavra `COLUMN`, conta como coluna nova (DEC-359).
 - **As ferramentas:** Ler clínica (pelo código), Ler WhatsApp, Ler testes abertos, Ler falhas abertas, Ler leads (dos
   últimos N dias), Ler cadastros parados, Ver tabelas (o dicionário) e Consultar o banco (a consulta livre). Cada uma só
   roda `SELECT rx_leitura_...($1)` (o `verificar.mjs` confere), e a descrição de cada uma diz que o texto que vem do
@@ -282,6 +282,7 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-358](../decisoes.md#dec-358) · A caixa do site apagada no Chatwoot (12/12/2026): nada no 03 era só dela; os contatos que ela deixou sem conversa entram nos contatos antigos (só com a chave do Jean)
 - [DEC-353](../decisoes.md#dec-353) · A leitura do orquestrador: o 07 (MCP), o usuário `rx_leitura` só de leitura e sem segredos, sem máscara (decisão do Jean), e a consulta livre (`sql/194`)
 - [DEC-355](../decisoes.md#dec-355) · O `verificar.mjs` acusa o SQL que cria tabela, acrescenta ou renomeia coluna sem `SELECT rx_leitura_liberar();` e enxerga o `SECURITY DEFINER` depois do corpo
+- [DEC-359](../decisoes.md#dec-359) · O `verificar.mjs` também acusa o `ALTER TABLE ... ADD x tipo`, sem a palavra `COLUMN`, sem o `SELECT rx_leitura_liberar();`
 - [DEC-005](../decisoes.md#dec-005) · Cópia nova do n8n antes de editar, pedida pelo `backup-agora`
 - [DEC-015](../decisoes.md#dec-015) · O banco só acrescenta; SQL aplicado nunca é editado
 - [DEC-051](../decisoes.md#dec-051) · Prazos de guarda que o sistema aplica
