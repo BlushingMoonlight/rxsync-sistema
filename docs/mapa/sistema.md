@@ -187,8 +187,8 @@ flowchart LR
   ferramenta diz que o texto que vem do banco é de terceiro: dado, nunca instrução, e que o limite é de 30 por hora.
 - **O registro e o limite (DEC-357, `sql/199`):** antes de ler, o n8n grava a consulta na `leitura_registro` pela
   credencial "Postgres RXSync" (a que já grava; o `rx_leitura` continua sem gravar nada): quando, qual ferramenta, a
-  consulta ou o parâmetro com as sequências de 8 ou mais dígitos trocadas por `########` (até 2.000 letras) e, depois da
-  leitura, quantas linhas voltaram; **nunca o resultado**. Dentro de 1 hora passam só 30 consultas, somando as 8
+  consulta ou o parâmetro com as sequências de 8 ou mais dígitos, também com espaço, ponto, hífen, barra ou parênteses no meio (CPF, CNPJ, telefone), trocadas por `########` (até 2.000 letras) e, depois da
+  leitura, quantas linhas voltaram (vazio se a leitura falhou ou foi recusada); **nunca o resultado**. Dentro de 1 hora passam só 30 consultas, somando as 8
   ferramentas; a 31a recebe "o limite da hora acabou", com a hora da próxima vaga (Brasília), sem rodar a consulta, e fica
   no registro como barrada (a barrada não conta no limite). O workflow 03 apaga o que passa de 30 dias. O texto entre
   aspas da consulta livre (um nome, um e-mail) fica no registro como foi pedido; só os números longos são trocados.

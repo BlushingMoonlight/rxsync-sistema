@@ -5,7 +5,7 @@ SET LOCAL statement_timeout = '60s';
 -- O que é: pedido do Jean de 12/12/2026 (pendência 3 do #464). O workflow 07 passa cada ferramenta por um registro antes
 --   de ler. Aqui, no banco:
 --     1) a tabela leitura_registro: uma linha por consulta do orquestrador, com quando, qual ferramenta, a consulta ou o
---        parâmetro (as sequências de 8 ou mais dígitos trocadas por ########), quantas linhas voltaram e se foi barrada
+--        parâmetro (as sequências de 8 ou mais dígitos, também com espaço, ponto, hífen, barra ou parênteses no meio, trocadas por ########), quantas linhas voltaram e se foi barrada
 --        pelo limite. Nunca o resultado;
 --     2) rx_leitura_registrar(ferramenta, consulta): grava a consulta e responde se pode ler. Dentro de uma hora, só 30
 --        consultas passam, somando as ferramentas do 07; a 31a é gravada como barrada e a resposta diz que o limite da
@@ -33,7 +33,7 @@ COMMENT ON COLUMN leitura_registro.id IS 'O número da consulta no registro.';
 COMMENT ON COLUMN leitura_registro.quando IS 'A hora em que o orquestrador pediu a consulta.';
 COMMENT ON COLUMN leitura_registro.ferramenta IS 'A ferramenta do 07: clinica, whatsapp, testes, falhas, leads, cadastros_parados, dicionario ou consultar.';
 COMMENT ON COLUMN leitura_registro.consulta IS 'A consulta livre ou o parâmetro da ferramenta (o código da clínica, os dias, a tabela), com as sequências de 8 ou mais dígitos trocadas por ######## e até 2.000 letras; vazio nas ferramentas sem parâmetro.';
-COMMENT ON COLUMN leitura_registro.linhas IS 'Quantas linhas voltaram (o resultado nunca é guardado); vazio enquanto a leitura não terminou, ou se falhou, e nas barradas.';
+COMMENT ON COLUMN leitura_registro.linhas IS 'Quantas linhas voltaram (o resultado nunca é guardado); vazio enquanto a leitura não terminou, se a leitura falhou ou foi recusada, e nas barradas.';
 COMMENT ON COLUMN leitura_registro.barrada IS 'Verdadeiro: o limite de 30 consultas por hora tinha acabado e a ferramenta respondeu isso sem ler; a barrada não conta no limite.';
 CREATE INDEX IF NOT EXISTS leitura_registro_quando_idx ON leitura_registro (quando);
 
@@ -41,7 +41,9 @@ CREATE INDEX IF NOT EXISTS leitura_registro_quando_idx ON leitura_registro (quan
 CREATE OR REPLACE FUNCTION rx_leitura_registrar(p_ferramenta text, p_consulta text DEFAULT NULL) RETURNS jsonb LANGUAGE plpgsql AS $$
 DECLARE
   v_f text := lower(btrim(COALESCE(p_ferramenta, '')));
-  v_q text := left(regexp_replace(COALESCE(p_consulta, ''), '\d{8,}', '########', 'g'), 2000);
+  -- 8 ou mais dígitos no total viram ########, também com espaço, ponto, hífen, barra ou parênteses no meio
+  -- (123.456.789-01, (48) 99000-1234, 48 99000 1234, 12.345.678/0001-90).
+  v_q text := left(regexp_replace(COALESCE(p_consulta, ''), '\(?\d(?:[[:space:].\-/()]*\d){7,}', '########', 'g'), 2000);
   v_n int; v_liberta timestamptz; v_id bigint;
   c_limite constant int := 30;
 BEGIN
@@ -64,9 +66,9 @@ END $$;
 COMMENT ON FUNCTION rx_leitura_registrar(text, text) IS 'A leitura do orquestrador (sql/199, DEC-357): o nó "Registrar a consulta" do 07. Grava a consulta (sem as sequências de 8 ou mais dígitos) e responde {ok, id}; passadas 30 consultas na última hora, somando as ferramentas, grava a barrada e responde {ok: false, erro} sem dar a vaga. Chamada pelo n8n (credencial que grava); o rx_leitura não consegue gravar por ela.';
 
 CREATE OR REPLACE FUNCTION rx_leitura_registrar_linhas(p_id bigint, p_linhas int) RETURNS void LANGUAGE sql AS $$
-  UPDATE leitura_registro SET linhas = greatest(0, p_linhas) WHERE id = p_id AND NOT barrada;
+  UPDATE leitura_registro SET linhas = CASE WHEN p_linhas IS NULL THEN NULL ELSE greatest(0, p_linhas) END WHERE id = p_id AND NOT barrada;
 $$;
-COMMENT ON FUNCTION rx_leitura_registrar_linhas(bigint, int) IS 'A leitura do orquestrador (sql/199, DEC-357): o nó "Registrar as linhas" do 07 grava quantas linhas voltaram da consulta já registrada. Só o número, nunca o resultado.';
+COMMENT ON FUNCTION rx_leitura_registrar_linhas(bigint, int) IS 'A leitura do orquestrador (sql/199, DEC-357): o nó "Registrar as linhas" do 07 grava quantas linhas voltaram da consulta já registrada (vazio quando a leitura falhou). Só o número, nunca o resultado.';
 
 -- 3) A limpeza dos 30 dias ---------------------------------------------------------------------------------------------
 CREATE OR REPLACE FUNCTION rx_leitura_registro_limpar() RETURNS int LANGUAGE plpgsql AS $$
@@ -78,5 +80,16 @@ BEGIN
 END $$;
 COMMENT ON FUNCTION rx_leitura_registro_limpar() IS 'A leitura do orquestrador (sql/199, DEC-357): apaga o registro das consultas com mais de 30 dias; o workflow 03 chama todo dia (nó "Apagar registro da leitura do orquestrador").';
 
--- 4) A tabela nova entra na leitura (só SELECT; o registro da própria leitura não tem segredo)
+-- 4) Ninguém de fora executa: só o dono (o usuário do n8n, que aplica o SQL) e, se existir, o rxsync_n8n. O rx_leitura (como
+--    todo usuário) poderia chamá-las pelo PUBLIC; sem o EXECUTE ele não grava nem por função.
+REVOKE EXECUTE ON FUNCTION rx_leitura_registrar(text, text) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION rx_leitura_registrar_linhas(bigint, int) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION rx_leitura_registro_limpar() FROM PUBLIC;
+DO $$ BEGIN
+  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'rxsync_n8n') THEN
+    GRANT EXECUTE ON FUNCTION rx_leitura_registrar(text, text), rx_leitura_registrar_linhas(bigint, int), rx_leitura_registro_limpar() TO rxsync_n8n;
+  END IF;
+END $$;
+
+-- 5) A tabela nova entra na leitura (só SELECT; o registro da própria leitura não tem segredo)
 SELECT rx_leitura_liberar();

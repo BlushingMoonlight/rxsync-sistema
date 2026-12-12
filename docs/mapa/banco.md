@@ -583,7 +583,10 @@ Cada ponto leva o rótulo dele: [anotação], [risco aceito, DEC-NNN] ou [pendê
 ### A leitura do orquestrador (sql/194, DEC-353)
 
 O usuário `rx_leitura` lê o banco inteiro, menos a `config_segredos` e as colunas secretas (`rx_leitura_coluna_secreta`), sem máscara, e não grava nada. **Tabela nova não entra sozinha:** o `GRANT` é coluna por coluna; o SQL que criar uma tabela termina com `SELECT rx_leitura_liberar();` (ou o Jean roda no terminal). Coluna nova de senha, token ou chave tem de ter `token`, `senha`, `segredo`, `hash`, `cripto`, `sha` ou `totp` no nome, para ficar fora (o `verificar.mjs` acusa, do `sql/194` em diante, coluna com cara de segredo, como `codigo`, `chave`, `pin`, `otp`, `webhook` ou `api`, que a regra não pega). A visão fica fora da leitura (leria a tabela com os direitos do dono). Função `SECURITY DEFINER` nova leva `REVOKE EXECUTE ... FROM PUBLIC` no mesmo SQL (o `verificar.mjs` confere). O `sql/194` tira também do `PUBLIC` a tabela temporária (`REVOKE TEMPORARY`) e, explícito, o criar no esquema `public` (`REVOKE CREATE`): só o dono do banco (`rxsync_n8n`) cria.
-### Congelamento e exclusão na hora (sql/093, DEC-205 e DEC-206) Desde o `sql/199` (DEC-357), a `leitura_registro` guarda cada consulta do 07 (sem as sequências de 8 ou mais dígitos e sem o resultado), gravada pelo n8n com a credencial que grava; o `rx_leitura` a lê e não escreve nela, e o limite de 30 consultas por hora sai dela.
+
+Registro e limite (`sql/199`, DEC-357): a `leitura_registro` guarda cada consulta do 07 (sem as sequências de 8 ou mais dígitos e sem o resultado), gravada pelo n8n com a credencial que grava; o `rx_leitura` a lê e não escreve nela, e o limite de 30 consultas por hora sai dela.
+
+### Congelamento e exclusão na hora (sql/093, DEC-205 e DEC-206)
 
 - `cadastro`: `congelado_em`, `congelado_ate`, `congelado_status_antes`, `congelado_proximo_venc` e
   `congelado_dias_total` (dias congelados somados; o fim do ano contratado anda junto).

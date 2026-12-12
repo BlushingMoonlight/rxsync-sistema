@@ -1,7 +1,7 @@
 -- Teste do sql/199 (DEC-357): o registro e o limite da leitura do orquestrador. Num banco LOCAL com instalacao/,
 -- sql/historico/ e sql/ aplicados (o banco-modelo dos cenários serve), rodado da raiz do repositório. Tudo roda numa
 -- transação desfeita no fim (o usuário rx_leitura também); os números e as consultas são inventados.
--- Confere: grava a consulta com as sequências de 8 ou mais dígitos trocadas por ########; grava quantas linhas voltaram
+-- Confere: grava a consulta com as sequências de 8 ou mais dígitos (também com espaço, ponto, hífen, barra ou parênteses no meio) trocadas por ########; grava quantas linhas voltaram
 -- (nunca o resultado); ferramenta desconhecida não grava; passadas 30 consultas na hora, a 31a é barrada (com a hora da
 -- próxima vaga) e a barrada não conta no limite; a consulta velha deixa de contar; a limpeza apaga só o que passa de 30
 -- dias; o rx_leitura lê o registro mas não grava nele, nem pelas funções.
@@ -30,6 +30,12 @@ SELECT pg_temp.ok((SELECT consulta FROM leitura_registro WHERE id = (SELECT (r->
 SELECT pg_temp.ok((SELECT consulta FROM leitura_registro WHERE id = (SELECT (r->>'id')::bigint FROM t1)) NOT LIKE '%5548900001234%', 'o telefone não fica no registro');
 SELECT pg_temp.ok(pg_temp.guardado('clinica', '1234567') = '1234567', '7 dígitos ficam (não é número longo)');
 SELECT pg_temp.ok(pg_temp.guardado('clinica', '12345678') = '########', '8 dígitos viram ########');
+SELECT pg_temp.ok(pg_temp.guardado('consultar', 'cpf 123.456.789-01 fim') = 'cpf ######## fim', 'o CPF com pontos e hífen é trocado');
+SELECT pg_temp.ok(pg_temp.guardado('consultar', 'tel (48) 99000-1234 fim') = 'tel ######## fim', 'o telefone com parênteses, espaço e hífen é trocado');
+SELECT pg_temp.ok(pg_temp.guardado('consultar', 'tel 48 99000 1234 fim') = 'tel ######## fim', 'o telefone só com espaços é trocado');
+SELECT pg_temp.ok(pg_temp.guardado('consultar', 'cnpj 12.345.678/0001-90 fim') = 'cnpj ######## fim', 'o CNPJ com pontos, barra e hífen é trocado');
+SELECT pg_temp.ok(pg_temp.guardado('consultar', 'a 12 b 34 c 56') = 'a 12 b 34 c 56', 'números curtos separados por letras ficam');
+SELECT pg_temp.ok(pg_temp.guardado('consultar', 'LIMIT 1234567') = 'LIMIT 1234567', '7 dígitos seguidos ficam');
 SELECT pg_temp.ok(pg_temp.guardado('whatsapp') = '<vazio>', 'a ferramenta sem parâmetro grava a consulta vazia');
 SELECT pg_temp.ok(length(pg_temp.guardado('consultar', repeat('a', 5000))) = 2000, 'a consulta é cortada em 2.000 letras');
 SELECT pg_temp.ok(NOT (rx_leitura_registrar('apagar_tudo', 'x')->>'ok')::boolean, 'ferramenta desconhecida não tem vaga');
@@ -40,6 +46,8 @@ SELECT rx_leitura_registrar_linhas((SELECT (r->>'id')::bigint FROM t1), 7);
 SELECT pg_temp.ok((SELECT linhas FROM leitura_registro WHERE id = (SELECT (r->>'id')::bigint FROM t1)) = 7, 'grava quantas linhas voltaram');
 SELECT rx_leitura_registrar_linhas((SELECT (r->>'id')::bigint FROM t1), -3);
 SELECT pg_temp.ok((SELECT linhas FROM leitura_registro WHERE id = (SELECT (r->>'id')::bigint FROM t1)) = 0, 'número negativo vira zero');
+SELECT rx_leitura_registrar_linhas((SELECT (r->>'id')::bigint FROM t1), NULL);
+SELECT pg_temp.ok((SELECT linhas IS NULL FROM leitura_registro WHERE id = (SELECT (r->>'id')::bigint FROM t1)), 'a leitura que falhou grava as linhas vazias (NULL), não zero');
 SELECT pg_temp.ok((SELECT array_agg(column_name::text ORDER BY ordinal_position) FROM information_schema.columns WHERE table_name = 'leitura_registro')
                   = ARRAY['id', 'quando', 'ferramenta', 'consulta', 'linhas', 'barrada'], 'o registro guarda só quando, ferramenta, consulta, linhas e barrada (nunca o resultado)');
 
@@ -76,4 +84,7 @@ SELECT pg_temp.ok(pg_temp.recusa('SELECT rx_leitura_registrar(''clinica'', ''x''
 SELECT pg_temp.ok(pg_temp.recusa('SELECT rx_leitura_registro_limpar()'), 'o rx_leitura não apaga pela limpeza');
 SELECT pg_temp.ok(pg_temp.recusa('SELECT rx_leitura_registrar_linhas(1, 1)'), 'o rx_leitura não altera pelas linhas');
 RESET ROLE;
+SELECT pg_temp.ok(NOT has_function_privilege('rx_leitura', 'rx_leitura_registrar(text, text)', 'EXECUTE')
+              AND NOT has_function_privilege('rx_leitura', 'rx_leitura_registrar_linhas(bigint, int)', 'EXECUTE')
+              AND NOT has_function_privilege('rx_leitura', 'rx_leitura_registro_limpar()', 'EXECUTE'), 'o rx_leitura não tem EXECUTE nas três funções do registro (o PUBLIC foi tirado)');
 ROLLBACK;

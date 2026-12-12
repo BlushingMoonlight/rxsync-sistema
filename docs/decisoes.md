@@ -11006,7 +11006,7 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
   condição de o `rx_leitura` continuar sem gravar nada.
 - **Decisão (do Jean, 12/12/2026):**
   - **um registro de cada consulta** (`leitura_registro`, `sql/199`): quando, qual ferramenta, a consulta ou o parâmetro
-    (as sequências de 8 ou mais dígitos trocadas por `########`, até 2.000 letras) e quantas linhas voltaram; **nunca o
+    (8 ou mais dígitos, também com espaço, ponto, hífen, barra ou parênteses no meio, trocados por `########`; até 2.000 letras) e quantas linhas voltaram; **nunca o
     resultado**. O que passa de 30 dias é apagado pelo workflow 03, todo dia (`rx_leitura_registro_limpar`);
   - **o `rx_leitura` continua sem gravar:** quem grava é o n8n, pela credencial "Postgres RXSync" (a que já grava), nos
     nós "Registrar a consulta" (antes de ler) e "Registrar as linhas" (depois); o `rx_leitura` só lê o registro, e o teste
@@ -11023,6 +11023,7 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
     no `scripts/credenciais.json`;
   - **o que o registro não esconde:** só os números longos são trocados; o texto entre aspas de uma consulta livre (um
     nome, um e-mail) fica no registro como foi pedido, por 30 dias. A leitura em si continua sem máscara (DEC-353).
+  - **a permissão:** as três funções do registro (`rx_leitura_registrar`, `rx_leitura_registrar_linhas`, `rx_leitura_registro_limpar`) têm o `EXECUTE` tirado do `PUBLIC` e dado só ao usuário do n8n; o `rx_leitura` não as executa.
 - **Por quê:** o Jean quer saber o que o orquestrador consultou e que um laço ou uma instrução de terceiro não esvazie o
   banco aos poucos; o limite e o registro ficam fora do usuário de leitura, no n8n, para ele nunca ganhar escrita.
 - **Descartado:** gravar pelo próprio `rx_leitura` ou por função `SECURITY DEFINER` (daria escrita ao usuário de leitura,
