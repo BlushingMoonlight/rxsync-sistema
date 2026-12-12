@@ -5716,6 +5716,45 @@
         "color": 4,
         "content": "## A IA (DEC-321)\n\n\"Montar as instruções\" → \"Montar o pedido à IA\" → \"Perguntar à IA\" (o 08: o Claude, com o cache de verdade, e a OpenAI de reserva) → \"Ver a resposta da IA\".\n\nSe a IA pediu uma ferramenta: \"Qual ferramenta a IA pediu?\" → a ferramenta (o nó com o nome dela, com o que a IA preencheu em `$json.entrada`) → \"Devolver o resultado à IA\" → de novo o \"Perguntar à IA\". Uma ferramenta por vez; no limite de voltas, a IA responde sem ferramentas.\n\nSem ferramenta: \"Agente IA\" devolve a resposta (output e intermediateSteps, como o antigo nó de agente).\n\nAs instruções: o texto fixo primeiro; o que muda a cada mensagem depois da linha \"O QUE VALE SÓ PARA ESTA MENSAGEM\" (o ponto de cache do 08 fica antes dela). Gerado pelo scripts/ia_agente_claude.mjs.\n\nCredencial do Claude (no 08 e no 09): criada."
       }
+    },
+    {
+      "parameters": {
+        "jsCode": "// DEC-349 (sql/192): o último ramo de cada gatilho (o n8n 1.x roda os ramos de cima para baixo, um inteiro antes do outro,\n// e para no erro). Devolve os nós que rodaram nesta execução: a rodada só conta para a falha aberta cujo nó está entre\n// eles (o caminho dela; o outro gatilho, outra ação do webhook ou o sub-workflow não fecham a falha de um caminho quebrado).\n// NOS: os nós que \"continuam se falhar\", [nó, saída de erro] (0 = o item com o campo error na saída normal; N = a saída de\n// erro N): se um deles falhou, a rodada não é sucesso. TODOS: os nós do workflow. As duas listas são geradas; o\n// verificar.mjs confere. PORTA: a chamada sem assinatura ou token certo nunca conta (DEC-119).\nconst NOS = [[\"horarios_livres\", 0], [\"criar_agendamento\", 0], [\"cancelar_agendamento\", 0], [\"ver_grade\", 0], [\"confirmar_presenca\", 0], [\"entrar_na_fila\", 0], [\"aceitar_vaga\", 0], [\"recusar_vaga\", 0], [\"sair_da_fila\", 0], [\"acionar_equipe\", 0], [\"Avisar equipe no WhatsApp\", 0], [\"Registrar na conversa\", 0], [\"Notificar (aviso não chegou)\", 0], [\"Uso do mês\", 0], [\"Registrar uso\", 0], [\"Notificar (franquia)\", 0], [\"registrar_avaliacao\", 0], [\"Gravar nota\", 0], [\"Nota interna (avaliação)\", 0], [\"Prioridade urgente\", 0], [\"Avisar equipe (avaliação)\", 0], [\"Baixar documento\", 1], [\"Ler documento\", 0], [\"Nota do documento\", 0], [\"Guardar documento\", 0], [\"Histórico do dono\", 0], [\"Perguntar ao assistente do dono\", 0], [\"Responder ao dono\", 0], [\"Achar pacientes\", 0], [\"Ler médicos\", 0], [\"perguntas_preconsulta\", 0], [\"perguntas_vaga\", 0], [\"nao_contatar\", 0], [\"Registrar convite (avaliação)\", 0], [\"Registrar mensagem da equipe\", 0], [\"Registrar encaminhamento\", 0], [\"Marcar que conversou\", 0], [\"Consultas para pagar\", 0], [\"Enviar link de pagamento\", 0], [\"Marcar link enviado\", 0], [\"Gerar cobranças no Asaas (32)\", 0], [\"remarcar_agendamento\", 0], [\"Assinatura vale?\", 0], [\"Notificar (assinatura do Chatwoot)\", 0], [\"Confirmar dono no Chatwoot\", 0], [\"Marcar aviso do dono\", 0], [\"Notificar (dono não confirmado)\", 0], [\"Registrar chamado no painel\", 0], [\"Fechar chamado respondido\", 0], [\"horarios_reservio\", 0], [\"marcar_reservio\", 0], [\"remarcar_reservio\", 0], [\"Notificar (Precisam de você)\", 0], [\"Reservar mensagem\", 0], [\"Buscar mensagem na Evolution\", 0], [\"Arquivo para a equipe\", 0], [\"Enviar recebi no Chatwoot\", 0], [\"Notificar (arquivo para a equipe)\", 0], [\"Avisar (conversa atribuída)\", 0], [\"Guardar na espera\", 0], [\"Conferir o go-live\", 0], [\"Ler a conversa depois da espera\", 0], [\"Juntar ao chamado aberto\", 0]];\nconst TODOS = [\"Webhook\", \"Mensagem nova do paciente?\", \"Enviar resposta no Chatwoot\", \"Ler cadastro\", \"Buscar FAQ\", \"Juntar FAQ\", \"Buscar histórico\", \"Montar\", \"Aguardar\", \"Conferir última\", \"Ainda vale?\", \"Buscar nicho\", \"Detectar áudio\", \"Tem áudio?\", \"Baixar áudio\", \"Transcrever áudio\", \"Resultado: transcrição\", \"Resultado: texto normal\", \"Resolver mensagem\", \"Verificar silêncio humano\", \"horarios_livres\", \"criar_agendamento\", \"cancelar_agendamento\", \"ver_grade\", \"Conferir antes de enviar\", \"Ainda é a última?\", \"confirmar_presenca\", \"entrar_na_fila\", \"aceitar_vaga\", \"recusar_vaga\", \"sair_da_fila\", \"acionar_equipe\", \"Montar aviso da equipe\", \"Avisar equipe no WhatsApp\", \"Registrar na conversa\", \"Aviso chegou?\", \"Notificar (aviso não chegou)\", \"Responder à IA\", \"Uso do mês\", \"Dentro da franquia?\", \"Contar resposta\", \"Registrar uso\", \"Aviso de franquia\", \"Notificar (franquia)\", \"registrar_avaliacao\", \"Montar avaliação\", \"Gravar nota\", \"Classificar avaliação\", \"Nota baixa?\", \"Nota interna (avaliação)\", \"Prioridade urgente\", \"Avisar equipe (avaliação)\", \"Responder avaliação\", \"Tem documento?\", \"Cadastro (documento)\", \"Ler o documento?\", \"Vai ler?\", \"Baixar documento\", \"Preparar leitura\", \"Ler documento\", \"Extrair dados\", \"Nota do documento\", \"Guardar documento\", \"Resultado: documento\", \"Resultado: documento não lido\", \"É o dono?\", \"Falar com o assistente do dono?\", \"Histórico do dono\", \"Montar pedido do dono\", \"Perguntar ao assistente do dono\", \"Responder ao dono\", \"Achar pacientes\", \"Ler médicos\", \"perguntas_preconsulta\", \"perguntas_vaga\", \"nao_contatar\", \"Registrar convite (avaliação)\", \"Mensagem da equipe?\", \"Registrar mensagem da equipe\", \"Registrar encaminhamento\", \"Marcar que conversou\", \"Consultas para pagar\", \"Montar mensagem de pagamento\", \"Enviar link de pagamento\", \"Marcar link enviado\", \"Tem cobrança do Asaas?\", \"Gerar cobranças no Asaas (32)\", \"remarcar_agendamento\", \"Conferir assinatura\", \"Assinatura vale?\", \"Seguir?\", \"Avisar (assinatura)?\", \"Notificar (assinatura do Chatwoot)\", \"Confirmar dono no Chatwoot\", \"Dono confirmado?\", \"É mesmo o dono?\", \"Avisar (dono)?\", \"Marcar aviso do dono\", \"Notificar (dono não confirmado)\", \"Pedir código (assistente do dono)\", \"Registrar chamado no painel\", \"Resposta da equipe?\", \"Fechar chamado respondido\", \"horarios_reservio\", \"marcar_reservio\", \"remarcar_reservio\", \"Chamado gravado?\", \"Notificar (Precisam de você)\", \"Reservar mensagem\", \"Mensagem inédita?\", \"Veio do WhatsApp?\", \"Buscar mensagem na Evolution\", \"Mensagem é nova?\", \"Só arquivo?\", \"Arquivo para a equipe\", \"Primeiro arquivo?\", \"Mandar o recebi?\", \"Responder o texto?\", \"Enviar recebi no Chatwoot\", \"Notificar (arquivo para a equipe)\", \"Chamado aberto agora?\", \"Preparar a resposta\", \"Repetiu a pergunta?\", \"Pedir outra resposta\", \"Juntar os balões\", \"Passar um balão por vez\", \"Esperar entre os balões\", \"Conversa atribuída?\", \"Avisar (conversa atribuída)\", \"Guardar na espera\", \"Esperar o go-live?\", \"Esperar 2 minutos\", \"Conferir o go-live\", \"Foi ao ar?\", \"Seguir esperando?\", \"Ler a conversa depois da espera\", \"Conversa livre depois da espera?\", \"Atribuída na espera?\", \"Juntar ao chamado aberto\", \"Já com a equipe?\", \"Responder à IA (detalhe juntado)\", \"Ferramenta da IA\", \"Qual ferramenta?\", \"Parar (ferramenta desconhecida)\", \"Montar as instruções\", \"Montar o pedido à IA\", \"Perguntar à IA\", \"Ver a resposta da IA\", \"A IA pediu ferramenta?\", \"Qual ferramenta a IA pediu?\", \"Devolver o resultado à IA\", \"Agente IA\"];\nconst PORTA = () => { try { return ((($('Assinatura vale?').first().json || {}).r) || {}).motivo === 'ok'; } catch (e) { return false; } };\nif (!PORTA()) return [];\nconst rodou = n => { try { return $(n).isExecuted === true; } catch (e) { return false; } };\nconst falhou = ([n, s]) => {\n  try {\n    const x = $(n);\n    if (!x.isExecuted) return false;\n    return s ? x.all(s).length > 0 : x.all().some(i => i && i.json && typeof i.json === 'object' && 'error' in i.json && Object.keys(i.json).length <= 3);\n  } catch (e) { return false; }\n};\nconst comErro = NOS.filter(falhou).map(([n]) => n);\nconst nos = TODOS.filter(n => rodou(n) && !comErro.includes(n));\nreturn [{ json: { workflow: $workflow.name, execucao: String($execution.id || ''), teve_erro: comErro.length > 0, nos: nos.concat(comErro) } }];"
+      },
+      "id": "a066f164-1d56-5eb6-9527-41195746bb2f",
+      "name": "Conferir erros da rodada",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -3808,
+        2736
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- DEC-349 (sql/192), o padrão dos monitores de rotina (o recovery threshold do Sentry Crons): soma a rodada só nas falhas\n-- abertas deste workflow cujo nó rodou nesta execução (o caminho dela), uma vez por execução; 3 seguidas, o 01 manda\n-- \"Voltou a funcionar\". Com erro de um nó que \"continua se falhar\", a sequência delas zera. Sem falha aberta, nada.\nSELECT rx_central_rodada_ok($1::text, $2::text, $3::boolean, $4::jsonb) AS falhas_com_sucesso;",
+        "options": {
+          "queryReplacement": "={{ [ $json.workflow, $json.execucao, $json.teve_erro, JSON.stringify($json.nos || []) ] }}"
+        }
+      },
+      "id": "aa29b713-e69c-5df5-a310-d7d599ff58b4",
+      "name": "Registrar rodada com sucesso",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        -3548,
+        2736
+      ],
+      "executeOnce": true,
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
     }
   ],
   "connections": {
@@ -6520,6 +6559,11 @@
         [
           {
             "node": "Assinatura vale?",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Conferir erros da rodada",
             "type": "main",
             "index": 0
           }
@@ -7567,6 +7611,17 @@
         [
           {
             "node": "Conferir antes de enviar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Conferir erros da rodada": {
+      "main": [
+        [
+          {
+            "node": "Registrar rodada com sucesso",
             "type": "main",
             "index": 0
           }

@@ -42,6 +42,41 @@ const ultimaFuncao = nome => { let t = ''; for (const x of (fs.existsSync('sql')
 for (const f of fs.existsSync('n8n') ? fs.readdirSync('n8n').filter(x => x.endsWith('.json')) : []) {
   let w; try { w = JSON.parse(fs.readFileSync(path.join('n8n', f), 'utf8')); } catch (e) { erro(`${f}: JSON inválido (${e.message})`); continue; }
   if (!w.name || !Array.isArray(w.nodes)) { erro(`${f}: falta name ou nodes`); continue; }
+  // DEC-349 (sql/192): o "Conferir erros da rodada" e o "Registrar rodada com sucesso" são o último ramo de cada gatilho de
+  // horário ou webhook (no 10 e no webhook do Asaas do 32, do nó que confere a assinatura ou o token), e a lista do
+  // "Conferir" tem todos os nós que "continuam se falhar", com a saída de erro certa: um nó desses fora dela daria um
+  // sucesso falso. O 06 e o 08 (só sub-workflows) ficam sem eles (DEC-148).
+  {
+    const CONF = 'Conferir erros da rodada', REG = 'Registrar rodada com sucesso', no = x => w.nodes.find(n => n.name === x);
+    const gatilhos = w.nodes.filter(n => /\.(scheduleTrigger|webhook)$/.test(n.type));
+    if (gatilhos.length && !no(CONF)) erro(`${f}: falta o "${CONF}" (DEC-349)`);
+    else if (no(CONF)) {
+      const nos = w.nodes.filter(n => n.name !== CONF && n.name !== REG).flatMap(n => {
+        const m = n.onError || (n.continueOnFail ? 'continueRegularOutput' : '');
+        if (m === 'continueRegularOutput') return [[n.name, 0]];
+        if (m === 'continueErrorOutput') { const k = (w.connections[n.name]?.main || []).length; return [[n.name, k >= 2 ? k - 1 : 1]]; }
+        return [];
+      });
+      const js = String(no(CONF).parameters?.jsCode || '');
+      const ler = k => { try { return JSON.parse((js.match(new RegExp('^const ' + k + ' = (.*);$', 'm')) || [])[1] || 'null'); } catch { return null; } };
+      if (JSON.stringify(ler('NOS')) !== JSON.stringify(nos)) erro(`${f}: a lista NOS do "${CONF}" não bate com os nós que "continuam se falhar" (DEC-349); gere de novo`);
+      // TODOS: os nós que rodaram dizem de que caminho é a rodada (a falha só conta pelo nó dela, DEC-349).
+      const todos = w.nodes.filter(n => n.name !== CONF && n.name !== REG && !/stickyNote$/.test(n.type)).map(n => n.name);
+      if (JSON.stringify(ler('TODOS')) !== JSON.stringify(todos)) erro(`${f}: a lista TODOS do "${CONF}" não bate com os nós do workflow (DEC-349); gere de novo`);
+      // A chamada sem assinatura (o 10) ou sem o token do Asaas (o 32) nunca conta como sucesso (DEC-119).
+      if (f.startsWith('10 ') && !/^const PORTA = .*\$\('Assinatura vale\?'\).*motivo === 'ok'/m.test(js)) erro(`${f}: o "${CONF}" precisa da PORTA da assinatura (a chamada sem assinatura certa não conta, DEC-119 e DEC-349)`);
+      if (f.startsWith('32 ') && !/^const PORTA = .*\$\('Conferir token'\).*valido === true/m.test(js)) erro(`${f}: o "${CONF}" precisa da PORTA do token (a chamada sem o token do Asaas não conta, DEC-119 e DEC-349)`);
+      // Os dois nós nunca param a execução: com o banco fora ou um erro aqui, ela segue sem falha.
+      for (const x of [CONF, REG]) if (no(x)?.onError !== 'continueRegularOutput') erro(`${f}: o "${x}" precisa de "continuar se falhar" (onError continueRegularOutput; DEC-349)`);
+      if ((w.connections[CONF]?.main?.[0] || []).map(c => c.node).join() !== REG) erro(`${f}: o "${CONF}" tem de ir só para o "${REG}" (DEC-349)`);
+      const pais = Object.entries(w.connections).filter(([, v]) => (v.main || []).some(o => (o || []).some(c => c.node === CONF))).map(([k]) => k);
+      const esperados = gatilhos.map(g => f.startsWith('10 ') && g.name === 'Webhook' ? 'Conferir assinatura' : f.startsWith('32 ') && g.name === 'Webhook (Asaas da clínica)' ? 'Conferir token' : g.name);
+      if (pais.sort().join('|') !== esperados.sort().join('|')) erro(`${f}: o "${CONF}" tem de sair de cada gatilho (${esperados.join(', ')}), como o último ramo (DEC-349)`);
+      const y = no(CONF).position?.[1] ?? 0;
+      if (w.nodes.some(n => n.name !== CONF && n.name !== REG && (n.position?.[1] ?? 0) >= y)) erro(`${f}: o "${CONF}" tem de ficar abaixo de todos os nós (o n8n roda os ramos de cima para baixo; DEC-349)`);
+      for (const p of pais) { const o = w.connections[p].main[0] || []; if (o[o.length - 1]?.node !== CONF) erro(`${f}: o "${CONF}" tem de ser a última ligação do "${p}" (DEC-349)`); }
+    }
+  }
   // Credencial sempre pelo nome e pelo id da lista (scripts/credenciais.json), e só no serviço dela (no molde do marialuisa-sistema, DEC-079 de lá).
   for (const n of w.nodes) for (const [tipo, c] of Object.entries(n.credentials || {})) {
     if (!c || !c.name) { erro(`${f}: o nó "${n.name}" usa uma credencial ${tipo} sem nome`); continue; }

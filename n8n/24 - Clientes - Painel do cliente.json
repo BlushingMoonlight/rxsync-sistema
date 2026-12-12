@@ -2566,6 +2566,45 @@
         "responseBody": "={{ JSON.stringify($json.r || { ok: false, mensagem: 'Não deu para escolher o plano agora. Tente de novo.' }) }}",
         "options": {}
       }
+    },
+    {
+      "parameters": {
+        "jsCode": "// DEC-349 (sql/192): o último ramo de cada gatilho (o n8n 1.x roda os ramos de cima para baixo, um inteiro antes do outro,\n// e para no erro). Devolve os nós que rodaram nesta execução: a rodada só conta para a falha aberta cujo nó está entre\n// eles (o caminho dela; o outro gatilho, outra ação do webhook ou o sub-workflow não fecham a falha de um caminho quebrado).\n// NOS: os nós que \"continuam se falhar\", [nó, saída de erro] (0 = o item com o campo error na saída normal; N = a saída de\n// erro N): se um deles falhou, a rodada não é sucesso. TODOS: os nós do workflow. As duas listas são geradas; o\n// verificar.mjs confere. PORTA: a chamada sem assinatura ou token certo nunca conta (DEC-119).\nconst NOS = [[\"Notificar (ajuda com agenda)\", 0], [\"Ler resumo no Chatwoot\", 0], [\"Cobranças do cliente\", 0], [\"Assinatura no Asaas\", 0], [\"Enviar e-mail da assinatura\", 0], [\"Notificar (assinatura)\", 0], [\"Notificar (pedido de assinatura)\", 0], [\"Atualizar e-mail no Asaas\", 0], [\"Pedir cobrança ao workflow 30\", 0], [\"Notificar (teste quer pagar)\", 0], [\"Aviso de alteração\", 0], [\"Notificar (alteração)\", 0], [\"Aviso de agenda\", 0], [\"Notificar (agenda)\", 0], [\"Aviso de pacientes\", 0], [\"Notificar (pacientes)\", 0], [\"Criar link no Asaas (32)\", 0], [\"Buscar contato (equipe)\", 0], [\"Buscar conversas do contato (equipe)\", 0], [\"Enviar link (equipe)\", 0], [\"Registrar ação (painel)\", 0], [\"Ler mensagens no Chatwoot\", 0], [\"Levar ao Reservio (12)\", 0]];\nconst TODOS = [\"Webhook\", \"Porteiro\", \"Passou no porteiro?\", \"Ler cadastros\", \"Achar pelo token\", \"Token vale?\", \"Abrir ou salvar?\", \"Responder abertura\", \"Validar e montar\", \"Salvou?\", \"Só a linha\", \"Atualizar cadastro\", \"Pediu ajuda com agenda?\", \"Notificar (ajuda com agenda)\", \"Responder sucesso\", \"Responder recusa\", \"Montar consulta agenda\", \"Gravar na agenda\", \"Responder agenda\", \"Montar indicadores\", \"Indicadores Postgres\", \"Ler resumo no Chatwoot\", \"Juntar indicadores\", \"Responder indicadores\", \"Preparar assinatura\", \"Operação da assinatura\", \"Cobranças do cliente\", \"Assinatura no Asaas\", \"Resumo da assinatura\", \"Responder assinatura\", \"Linha da assinatura\", \"Gravar assinatura\", \"Atualiza o Asaas?\", \"Atualizar assinatura no Asaas\", \"E-mail da assinatura\", \"Enviar e-mail da assinatura\", \"Notificar (assinatura)\", \"Responder alteração\", \"Notificar (pedido de assinatura)\", \"Responder pedido\", \"Responder erro da assinatura\", \"Mudou o e-mail de cobrança?\", \"Atualizar e-mail no Asaas\", \"Linha do pedido de pagamento\", \"Gravar pedido de pagamento\", \"Pedir cobrança ao workflow 30\", \"Notificar (teste quer pagar)\", \"Responder pedido de pagamento\", \"Aviso de alteração\", \"Notificar (alteração)\", \"Aviso de agenda\", \"Notificar (agenda)\", \"Montar consulta de pacientes\", \"Executar consulta de pacientes\", \"Responder pacientes\", \"Aviso de pacientes\", \"Notificar (pacientes)\", \"Pedir link de conexão\", \"Responder link de conexão\", \"Mandar link de pagamento?\", \"Ler pagamento (equipe)\", \"Precisa criar no Asaas?\", \"Criar link no Asaas (32)\", \"Reler pagamento (equipe)\", \"Tem link para mandar?\", \"Tem conversa? (equipe)\", \"Buscar contato (equipe)\", \"Pegar contato (equipe)\", \"Achou contato? (equipe)\", \"Buscar conversas do contato (equipe)\", \"Escolher conversa (equipe)\", \"Achou conversa? (equipe)\", \"Montar envio (equipe)\", \"Enviar link (equipe)\", \"Marcar link enviado (equipe)\", \"Resultado do link\", \"Responder agenda (link)\", \"Registrar ação (painel)\", \"Soltar reserva (equipe)\", \"Ler a conversa?\", \"Ler mensagens no Chatwoot\", \"Montar linha do tempo\", \"Responder agenda (conversa)\", \"Levar ao Reservio?\", \"Pedido ao 12\", \"Levar ao Reservio (12)\", \"Agenda Postgres\", \"Gravar plano e dados da cobrança\", \"Plano gravado?\", \"Responder plano recusado\"];\nconst PORTA = () => true;\nif (!PORTA()) return [];\nconst rodou = n => { try { return $(n).isExecuted === true; } catch (e) { return false; } };\nconst falhou = ([n, s]) => {\n  try {\n    const x = $(n);\n    if (!x.isExecuted) return false;\n    return s ? x.all(s).length > 0 : x.all().some(i => i && i.json && typeof i.json === 'object' && 'error' in i.json && Object.keys(i.json).length <= 3);\n  } catch (e) { return false; }\n};\nconst comErro = NOS.filter(falhou).map(([n]) => n);\nconst nos = TODOS.filter(n => rodou(n) && !comErro.includes(n));\nreturn [{ json: { workflow: $workflow.name, execucao: String($execution.id || ''), teve_erro: comErro.length > 0, nos: nos.concat(comErro) } }];"
+      },
+      "id": "5bf1ed43-e1ab-5f2c-9d65-f9d3f920401e",
+      "name": "Conferir erros da rodada",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1568,
+        3680
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- DEC-349 (sql/192), o padrão dos monitores de rotina (o recovery threshold do Sentry Crons): soma a rodada só nas falhas\n-- abertas deste workflow cujo nó rodou nesta execução (o caminho dela), uma vez por execução; 3 seguidas, o 01 manda\n-- \"Voltou a funcionar\". Com erro de um nó que \"continua se falhar\", a sequência delas zera. Sem falha aberta, nada.\nSELECT rx_central_rodada_ok($1::text, $2::text, $3::boolean, $4::jsonb) AS falhas_com_sucesso;",
+        "options": {
+          "queryReplacement": "={{ [ $json.workflow, $json.execucao, $json.teve_erro, JSON.stringify($json.nos || []) ] }}"
+        }
+      },
+      "id": "fdda3582-eada-5fbc-a1a7-1416ff6e7fc3",
+      "name": "Registrar rodada com sucesso",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        -1308,
+        3680
+      ],
+      "executeOnce": true,
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
     }
   ],
   "connections": {
@@ -2574,6 +2613,11 @@
         [
           {
             "node": "Porteiro",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Conferir erros da rodada",
             "type": "main",
             "index": 0
           }
@@ -3540,6 +3584,17 @@
         [
           {
             "node": "Responder plano recusado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Conferir erros da rodada": {
+      "main": [
+        [
+          {
+            "node": "Registrar rodada com sucesso",
             "type": "main",
             "index": 0
           }

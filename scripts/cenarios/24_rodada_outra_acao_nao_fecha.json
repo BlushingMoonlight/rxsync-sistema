@@ -1,0 +1,46 @@
+{
+  "_sobre": "Workflow 24 (DEC-349, sql/192): a ação da assinatura do painel quebra (\\\"Operação da assinatura\\\"); a da agenda roda bem no mesmo webhook. A rodada da outra ação não passa pelo nó da falha: não conta. A falha do nó \\\"Porteiro\\\", que rodou, conta. (antes: psql -c \"INSERT INTO central_falhas_estado (workflow, tipo, no, primeira_em, ultima_em, vezes, sucessos, sucesso_execucao) VALUES ('24 - Clientes - Painel do cliente', 'erro', 'Operação da assinatura', now() - interval '3 hours', now() - interval '2 hours', 4, 0, NULL), ('24 - Clientes - Painel do cliente', 'NodeApiError', 'Porteiro', now() - interval '3 hours', now() - interval '2 hours', 1, 0, NULL)\")",
+  "inicio": "Conferir erros da rodada",
+  "itens": [
+    {}
+  ],
+  "ate": "Registrar rodada com sucesso",
+  "fixos": {
+    "Webhook": [
+      {}
+    ],
+    "Porteiro": [
+      {
+        "ok": true
+      }
+    ],
+    "Passou no porteiro?": [
+      {
+        "ok": true
+      }
+    ],
+    "Montar consulta agenda": [
+      {
+        "x": 1
+      }
+    ],
+    "Gravar na agenda": [
+      {
+        "x": 1
+      }
+    ],
+    "Responder agenda": [
+      {
+        "x": 1
+      }
+    ]
+  },
+  "_espera": [
+    "\"falhas_com_sucesso\":1",
+    "Banco depois: [{\"linha\":\"Operação da assinatura:0:aberta ; Porteiro:1:aberta\"}]"
+  ],
+  "_nao_espera": [
+    "❌ Erro"
+  ],
+  "_depois_sql": "SELECT string_agg(no || ':' || sucessos || ':' || CASE WHEN resolvida_em IS NULL THEN 'aberta' ELSE 'fechada' END, ' ; ' ORDER BY no) AS linha FROM central_falhas_estado"
+}

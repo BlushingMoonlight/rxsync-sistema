@@ -1,0 +1,32 @@
+{
+  "_sobre": "Workflow 01 (DEC-349, sql/192): a falha aberta já tinha 2 rodadas com sucesso seguidas e se repete: a sequência volta a zero (só 3 seguidas, sem falha no meio, fecham), e a outra falha aberta do mesmo workflow também zera. (antes: psql -c \"INSERT INTO central_falhas_estado (workflow, tipo, no, vezes, sucessos) VALUES ('10 - Atendimento - IA de atendimento', 'NodeApiError · HTTP 409', 'Gravar paciente', 2, 2), ('10 - Atendimento - IA de atendimento', 'erro', 'x', 1, 2)\")",
+  "inicio": "Falha em workflow",
+  "itens": [
+    {
+      "workflow": {
+        "id": "E8eqfRbvvWH5c4Cb",
+        "name": "10 - Atendimento - IA de atendimento"
+      },
+      "execution": {
+        "id": "88",
+        "lastNodeExecuted": "Gravar paciente",
+        "url": "https://exemplo.invalid/execution/88",
+        "error": {
+          "name": "NodeApiError",
+          "message": "Timeout",
+          "httpCode": "409"
+        }
+      }
+    }
+  ],
+  "_espera": [
+    "Gravar falha (central) → A falha é nova? [saída 1]",
+    "Banco depois: [{\"linha\":\"NodeApiError · HTTP 409:3:0 ; erro:1:0\"}]"
+  ],
+  "_nao_espera": [
+    "❌ Erro",
+    "Notificar (falha na Central)",
+    "Avisar por e-mail (falha)"
+  ],
+  "_depois_sql": "SELECT string_agg(tipo || ':' || vezes || ':' || sucessos, ' ; ' ORDER BY vezes DESC) AS linha FROM central_falhas_estado"
+}

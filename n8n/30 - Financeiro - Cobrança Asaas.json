@@ -2353,6 +2353,45 @@
         },
         "options": {}
       }
+    },
+    {
+      "parameters": {
+        "jsCode": "// DEC-349 (sql/192): o último ramo de cada gatilho (o n8n 1.x roda os ramos de cima para baixo, um inteiro antes do outro,\n// e para no erro). Devolve os nós que rodaram nesta execução: a rodada só conta para a falha aberta cujo nó está entre\n// eles (o caminho dela; o outro gatilho, outra ação do webhook ou o sub-workflow não fecham a falha de um caminho quebrado).\n// NOS: os nós que \"continuam se falhar\", [nó, saída de erro] (0 = o item com o campo error na saída normal; N = a saída de\n// erro N): se um deles falhou, a rodada não é sucesso. TODOS: os nós do workflow. As duas listas são geradas; o\n// verificar.mjs confere. PORTA: a chamada sem assinatura ou token certo nunca conta (DEC-119).\nconst NOS = [[\"Enviar e-mail\", 0], [\"Notificar (cobrança criada)\", 0], [\"Notificar (faltam dados)\", 0], [\"Notificar (cobrança incompleta)\", 0], [\"Configurar nota da assinatura\", 0], [\"Notificar (pago)\", 0], [\"Notificar (mensalidade)\", 0], [\"Notificar (taxa paga)\", 0], [\"Notificar (atrasado)\", 0], [\"Notificar (não identificado)\", 0], [\"Enviar confirmação de pagamento\", 0], [\"Emitir nota da taxa\", 0], [\"Notificar (nota com erro)\", 0], [\"Enviar reativação\", 0], [\"Notificar (reativado)\", 0], [\"Notificar (valor divergente)\", 0], [\"Desligar avisos do Asaas\", 0]];\nconst TODOS = [\"A cada 15 minutos\", \"Ler cadastros\", \"Cobrar agora\", \"Quem cobrar\", \"O que fazer?\", \"Marcar início\", \"Procurar cliente\", \"Achou cliente?\", \"Já existe no Asaas?\", \"Criar cliente\", \"Cliente criado\", \"É taxa avulsa?\", \"Criar taxa avulsa\", \"Taxa avulsa criada\", \"Criar assinatura\", \"Assinatura criada\", \"Primeira cobrança\", \"Link da assinatura\", \"Taxa junto?\", \"Criar taxa\", \"Taxa criada\", \"Montar e-mail\", \"Gravar cobrança\", \"Enviar e-mail\", \"Notificar (cobrança criada)\", \"Marcar falta de dados\", \"Notificar (faltam dados)\", \"Notificar (cobrança incompleta)\", \"Emitir nota?\", \"Configurar nota da assinatura\", \"Nota configurada\", \"Link de pagamento\", \"Ler cadastros (link)\", \"Achar link\", \"Responder link\", \"Webhook (Asaas)\", \"Ler cadastros (pagamento)\", \"Entender evento\", \"Ação\", \"Marcar Pago\", \"Notificar (pago)\", \"Registrar pagamento\", \"Notificar (mensalidade)\", \"Notificar (taxa paga)\", \"Notificar (atrasado)\", \"Notificar (não identificado)\", \"E-mail de pagamento confirmado\", \"É contrato?\", \"Enviar confirmação de pagamento\", \"Emitir nota da taxa?\", \"Emitir nota da taxa\", \"Notificar (nota com erro)\", \"Reativar após atraso\", \"E-mail de reativação\", \"Enviar reativação\", \"Notificar (reativado)\", \"Começou agora?\", \"Notificar (valor divergente)\", \"Conferir pedido (cobrar agora)\", \"Pode cobrar agora?\", \"Responder ao Asaas (marcar pago)\", \"Responder ao Asaas (registrar pagamento)\", \"Responder ao Asaas (reativar após atraso)\", \"Desligar avisos do cliente?\", \"Desligar avisos do Asaas\", \"Seguir com a cobrança\", \"Mandar e-mail do link?\"];\nconst PORTA = () => true;\nif (!PORTA()) return [];\nconst rodou = n => { try { return $(n).isExecuted === true; } catch (e) { return false; } };\nconst falhou = ([n, s]) => {\n  try {\n    const x = $(n);\n    if (!x.isExecuted) return false;\n    return s ? x.all(s).length > 0 : x.all().some(i => i && i.json && typeof i.json === 'object' && 'error' in i.json && Object.keys(i.json).length <= 3);\n  } catch (e) { return false; }\n};\nconst comErro = NOS.filter(falhou).map(([n]) => n);\nconst nos = TODOS.filter(n => rodou(n) && !comErro.includes(n));\nreturn [{ json: { workflow: $workflow.name, execucao: String($execution.id || ''), teve_erro: comErro.length > 0, nos: nos.concat(comErro) } }];"
+      },
+      "id": "96355ea7-d856-58db-9a34-2166306dc94f",
+      "name": "Conferir erros da rodada",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        0,
+        2544
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- DEC-349 (sql/192), o padrão dos monitores de rotina (o recovery threshold do Sentry Crons): soma a rodada só nas falhas\n-- abertas deste workflow cujo nó rodou nesta execução (o caminho dela), uma vez por execução; 3 seguidas, o 01 manda\n-- \"Voltou a funcionar\". Com erro de um nó que \"continua se falhar\", a sequência delas zera. Sem falha aberta, nada.\nSELECT rx_central_rodada_ok($1::text, $2::text, $3::boolean, $4::jsonb) AS falhas_com_sucesso;",
+        "options": {
+          "queryReplacement": "={{ [ $json.workflow, $json.execucao, $json.teve_erro, JSON.stringify($json.nos || []) ] }}"
+        }
+      },
+      "id": "9bed8306-8b90-5345-a1ce-3ad3eab7415b",
+      "name": "Registrar rodada com sucesso",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        260,
+        2544
+      ],
+      "executeOnce": true,
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
     }
   ],
   "connections": {
@@ -2361,6 +2400,11 @@
         [
           {
             "node": "Conferir pedido (cobrar agora)",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Conferir erros da rodada",
             "type": "main",
             "index": 0
           }
@@ -2372,6 +2416,11 @@
         [
           {
             "node": "Ler cadastros",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Conferir erros da rodada",
             "type": "main",
             "index": 0
           }
@@ -2713,6 +2762,11 @@
             "node": "Ler cadastros (link)",
             "type": "main",
             "index": 0
+          },
+          {
+            "node": "Conferir erros da rodada",
+            "type": "main",
+            "index": 0
           }
         ]
       ]
@@ -2744,6 +2798,11 @@
         [
           {
             "node": "Ler cadastros (pagamento)",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Conferir erros da rodada",
             "type": "main",
             "index": 0
           }
@@ -3043,6 +3102,17 @@
         [
           {
             "node": "Notificar (cobrança criada)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Conferir erros da rodada": {
+      "main": [
+        [
+          {
+            "node": "Registrar rodada com sucesso",
             "type": "main",
             "index": 0
           }

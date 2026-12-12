@@ -120,11 +120,16 @@ const cabecalhos = { 'x-rxsync-origem': origem };
 for (const a of args.filter(a => a.startsWith('--cabecalho='))) { const t = a.slice(12); const i = t.indexOf(':'); if (i > 0) cabecalhos[t.slice(0, i).trim().toLowerCase()] = t.slice(i + 1).trim(); }
 const w = JSON.parse(fs.readFileSync(arquivo, 'utf8'));
 const N = Object.fromEntries(w.nodes.map(n => [n.name, n]));
-const saidas = {}; const caminho = []; const lotes = {};
+const saidas = {}; const caminho = []; const lotes = {}; const porSaidaNo = {};
+// $workflow e $execution (o nó "Conferir erros da rodada" e o "Registrar rodada com sucesso", DEC-349).
+const $workflow = { name: w.name, id: w.id, active: w.active }; const $execution = { id: 'simulada', mode: 'integrated' };
 const AF = (async () => {}).constructor;
+// Como no n8n: isExecuted diz se o nó rodou (sem erro); first, all e item param quando ele não rodou; all(n) é a saída n
+// (a de erro de um nó com "continuar pela saída de erro", por exemplo).
 const $ = nome => {
-  if (!saidas[nome]) throw new Error(`o nó "${nome}" ainda não rodou`);
-  return { first: () => saidas[nome][0] || { json: {} }, all: () => saidas[nome], item: saidas[nome][0] || { json: {} } };
+  const rodou = () => { if (!saidas[nome]) throw new Error(`o nó "${nome}" ainda não rodou`); return saidas[nome]; };
+  return { isExecuted: !!saidas[nome], first: () => rodou()[0] || { json: {} },
+    all: b => (rodou(), b === undefined ? saidas[nome] : ((porSaidaNo[nome] || [])[b] || [])), get item() { return rodou()[0] || { json: {} }; } };
 };
 // $fromAI das ferramentas da IA (nós "...Tool", rodados como um nó comum): o valor vem de "ia" no cenário; sem ele, vale o
 // padrão da ferramenta; sem padrão, o nó falha (a IA teria de preencher).
@@ -141,7 +146,7 @@ const $now = { setZone() { return this; }, setLocale() { return this; }, toForma
 function avaliar(expr, json, input) {
   if (typeof expr !== 'string') return expr;
   const s = expr.startsWith('=') ? expr.slice(1) : expr;
-  const roda = c => new Function('$', '$json', '$input', '$fromAI', '$now', 'return (' + c + ');')($, json, input, $fromAI, $now);
+  const roda = c => new Function('$', '$json', '$input', '$fromAI', '$now', '$workflow', '$execution', 'return (' + c + ');')($, json, input, $fromAI, $now, $workflow, $execution);
   // Um {{ }} só do começo ao fim devolve o valor (número, lista); com mais de um {{ }} (o texto começa e termina com
   // chaves, como um aviso), cada um vira texto, como no n8n.
   const m = s.match(/^\{\{([\s\S]*)\}\}$/);
@@ -223,13 +228,13 @@ async function rodarNo(n, entrada) {
       if (!b) throw new Error(`o item ${i} não tem o arquivo "${prop}"`);
       return Buffer.from(b.data, 'base64');
     } } };
-    const fn = new AF('$', '$input', '$json', '$getWorkflowStaticData', 'require', 'globalThis', 'Date', n.parameters.jsCode);
+    const fn = new AF('$', '$input', '$json', '$getWorkflowStaticData', 'require', 'globalThis', 'Date', '$workflow', '$execution', n.parameters.jsCode);
     if (n.parameters.mode === 'runOnceForEachItem') {
       let out = [];
-      for (const it of lista) out = out.concat(comoItens(await fn.call(ctx, $, inp([it]), it.json, () => memoria, requireCode, globalCode(), DataCode)));
+      for (const it of lista) out = out.concat(comoItens(await fn.call(ctx, $, inp([it]), it.json, () => memoria, requireCode, globalCode(), DataCode, $workflow, $execution)));
       return { porSaida: [out], vezes: lista.length };
     }
-    return { porSaida: [comoItens(await fn.call(ctx, $, inp(lista), (lista[0] || {}).json || {}, () => memoria, requireCode, globalCode(), DataCode))], vezes: 1 };
+    return { porSaida: [comoItens(await fn.call(ctx, $, inp(lista), (lista[0] || {}).json || {}, () => memoria, requireCode, globalCode(), DataCode, $workflow, $execution))], vezes: 1 };
   }
   if (tipo === 'if') {
     const sim = [], nao = [];
@@ -325,7 +330,11 @@ let resposta, erro, parada, codigoResposta, ultimoNo;
 try {
   let fila;
   if (cenario) {
-    for (const [nome, itens] of Object.entries(cenario.fixos || {})) saidas[nome] = comoItens(itens);
+    // "fixos": {"Nó": [...]} é a saída normal; {"Nó": {"_saidas": [[...], [...]]}} dá cada saída (a 1, a de erro).
+    for (const [nome, itens] of Object.entries(cenario.fixos || {})) {
+      if (itens && Array.isArray(itens._saidas)) { porSaidaNo[nome] = itens._saidas.map(comoItens); saidas[nome] = porSaidaNo[nome].flat(); }
+      else saidas[nome] = comoItens(itens);
+    }
     fila = [[cenario.inicio, comCorpoCru(N[cenario.inicio], comoItens(cenario.itens || [{}]))]];
   } else {
     const inicio = w.nodes.find(n => n.type.endsWith('.webhook'));
@@ -334,7 +343,10 @@ try {
     fila = proximos(inicio.name, 0).map(c => [c.node, saidas[inicio.name]]);
   }
   while (fila.length && (seguir || resposta === undefined) && !parada) {
-    const [nome, entrada] = fila.shift(); const n = N[nome];
+    // O "Conferir erros da rodada" (DEC-349) é o último ramo de cada gatilho e fica abaixo de todos os nós: no n8n 1.x,
+    // ele só roda depois de todo o resto. Aqui, ele espera a fila esvaziar.
+    const ix = fila.findIndex(([x]) => x !== 'Conferir erros da rodada');
+    const [nome, entrada] = fila.splice(ix < 0 ? 0 : ix, 1)[0]; const n = N[nome];
     if (!n) throw new Error(`nó "${nome}" não existe`);
     const tipo = n.type.split('.').pop();
     if (tipo === 'respondToWebhook') {
@@ -359,7 +371,7 @@ try {
       else throw new Error(`o nó "${nome}" falhou (${e.message}) e não tem "continuar se falhar": a execução para aqui`);
     }
     if (!r) { caminho.push(nome + ' (não simulado)'); continue; }
-    saidas[nome] = r.porSaida.flat().filter(Boolean); ultimoNo = nome;
+    saidas[nome] = r.porSaida.flat().filter(Boolean); porSaidaNo[nome] = r.porSaida; ultimoNo = nome;
     const usadas = r.porSaida.map((x, i) => (x && x.length ? i : -1)).filter(i => i >= 0);
     const info = `${r.vezes > 1 ? ` ×${r.vezes}` : ''}${tipo === 'if' || tipo === 'switch' ? ` [saída ${usadas.join(',') || 'nenhuma'}]` : ''}`;
     caminho.push(nome + info + (falhou ? ' ✗ FALHOU, seguiu' + (n.onError === 'continueErrorOutput' ? ' pela saída de erro' : '') : '') + (r.simulado ? ' (simulado)' : ''));

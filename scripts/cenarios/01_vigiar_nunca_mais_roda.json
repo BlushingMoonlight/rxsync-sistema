@@ -1,0 +1,18 @@
+{
+  "_sobre": "Workflow 01 (DEC-349, sql/192): o workflow que falhou há 3 dias, já teve o \\\"A falha continua\\\" e nunca mais rodou: a falha fica aberta, sem \\\"Voltou a funcionar\\\" (nunca por silêncio) e sem lembrete repetido. (antes: psql -c \"INSERT INTO central_falhas_estado (workflow, tipo, no, primeira_em, ultima_em, vezes, avisada_em) VALUES ('47 - Site - Retomada do cadastro', 'erro', 'x', now() - interval '80 hours', now() - interval '72 hours', 4, now() - interval '70 hours')\")",
+  "inicio": "A cada hora (falhas abertas)",
+  "itens": [
+    {}
+  ],
+  "ate": "Montar aviso (falha continua ou voltou)",
+  "_espera": [
+    "Vigiar falhas abertas →",
+    "Banco depois: [{\"linha\":\"47 - Site - Retomada do cadastro:avisada\"}]"
+  ],
+  "_nao_espera": [
+    "❌ Erro",
+    "✅ Voltou a funcionar",
+    "🔴 A falha continua"
+  ],
+  "_depois_sql": "SELECT string_agg(workflow || ':' || CASE WHEN resolvida_em IS NOT NULL THEN 'voltou' WHEN avisada_em IS NOT NULL THEN 'avisada' ELSE 'aberta' END, ' ; ' ORDER BY workflow) AS linha FROM central_falhas_estado"
+}
