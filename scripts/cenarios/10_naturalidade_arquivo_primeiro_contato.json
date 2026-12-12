@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 10 (DEC-282, pedido do Jean de 05/12/2026): a primeira mensagem da conversa é só a foto de um exame. Esperado: o \"Precisa de você\" abre, mas o \"Recebi\" fixo não sai: a IA responde (segue para \"Achar pacientes\"), se apresenta uma vez e agradece, sem anunciar limitação. (antes: psql -f scripts/cenarios/10_mensagem_nova_dados.sql)",
+  "_sobre": "Pela ordem do n8n (DEC-360), o aviso à equipe (\"Chamado aberto agora?\", abaixo no desenho) só roda depois que a IA responde o texto, e este cenário para antes, no \"Achar pacientes\"; o aviso é provado no 10_arquivo_primeiro e o chamado aberto, aqui, no banco. Workflow 10 (DEC-282, pedido do Jean de 05/12/2026): a primeira mensagem da conversa é só a foto de um exame. Esperado: o \"Precisa de você\" abre, mas o \"Recebi\" fixo não sai: a IA responde (segue para \"Achar pacientes\"), se apresenta uma vez e agradece, sem anunciar limitação. (antes: psql -f scripts/cenarios/10_mensagem_nova_dados.sql)",
   "inicio": "Só arquivo?",
   "itens": [
     {
@@ -69,7 +69,6 @@
   "_espera": [
     "Primeiro arquivo? [saída 0]",
     "Mandar o recebi? [saída 1]",
-    "Chamado aberto agora? [saída 0]",
     "Achar pacientes",
     "Banco depois: [{\"chamados\":1}]"
   ],

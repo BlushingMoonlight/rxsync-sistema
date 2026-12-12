@@ -35,7 +35,7 @@
       "_assinar": "segredo-de-teste"
     }
   ],
-  "ate": "Mensagem nova do paciente?",
+  "ate": "Avisar (assinatura)?",
   "_espera": [
     "Seguir? [saída 0]",
     "Avisar (assinatura)? [saída 1]",
