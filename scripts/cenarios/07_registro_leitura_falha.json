@@ -1,0 +1,13 @@
+{
+  "_sobre": "Workflow 07 · a leitura recusada pela consulta livre (sql/199, DEC-357): o orquestrador pede um UPDATE pela Consultar o banco. Esperado: a consulta é registrada, a leitura devolve a recusa e o registro fica com as linhas vazias (NULL), nunca zero.",
+  "_espera": [
+    "\"erro\":\"só SELECT ou WITH\"",
+    "\"ferramenta\":\"consultar\"",
+    "\"linhas\":null"
+  ],
+  "_depois_sql": "SELECT ferramenta, linhas, barrada FROM leitura_registro",
+  "inicio": "Ferramenta da leitura",
+  "itens": [
+    { "ferramenta": "consultar", "parametro": "UPDATE cadastro SET status = 'x'" }
+  ]
+}

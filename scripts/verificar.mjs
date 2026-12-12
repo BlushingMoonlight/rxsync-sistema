@@ -370,18 +370,43 @@ for (const f of fs.existsSync('n8n') ? fs.readdirSync('n8n').filter(x => x.endsW
   if (/^01 - /.test(w.name)) {
     if (w.connections['A falha não é do 02?']?.main?.[1]?.[0]?.node !== 'Avisar por e-mail (falha)') erro(`${f}: a falha do próprio 02 precisa sair por e-mail ("A falha não é do 02?" → "Avisar por e-mail (falha)")`);
   }
-  // O 07 (a leitura do orquestrador, sql/194, DEC-353): só o MCP Server Trigger, as ferramentas do banco e a nota; toda
-  // ferramenta pela credencial da leitura, só "SELECT rx_leitura_...($1)" (nada que grave); a credencial da leitura e o
-  // MCP Server Trigger não aparecem em outro workflow; o 07 não guarda execuções.
+  // O 07 (a leitura do orquestrador, sql/194, DEC-353; o registro e o limite, sql/199, DEC-357): o MCP Server Trigger, as 8
+  // ferramentas (cada uma chama o próprio 07 pelo gatilho "Ferramenta da leitura", com a ferramenta fixa e só o parâmetro
+  // vindo da IA), o caminho do registro (o n8n grava pela credencial "Postgres RXSync", só rx_leitura_registrar e
+  // rx_leitura_registrar_linhas) e UM nó que lê, pela credencial da leitura, a consulta escolhida na lista fixa do nó
+  // "Escolher a leitura" (cada uma só "SELECT rx_leitura_...($1)"); a credencial da leitura e o MCP Server Trigger não
+  // aparecem em outro workflow; o 07 não guarda execuções.
   {
     const ehSete = /^07 - /.test(w.name);
+    const FERRAMENTAS = ['clinica', 'whatsapp', 'testes', 'falhas', 'leads', 'cadastros_parados', 'dicionario', 'consultar'];
     for (const n of w.nodes) {
       const leitura = Object.values(n.credentials || {}).some(c => c?.name === 'Postgres RXSync (leitura)');
       if (!ehSete && (leitura || /mcpTrigger$/.test(n.type))) erro(`${f}: o nó "${n.name}" usa a leitura do orquestrador (a credencial ou o MCP Server Trigger) fora do 07 (DEC-353)`);
       if (!ehSete) continue;
-      if (!['@n8n/n8n-nodes-langchain.mcpTrigger', 'n8n-nodes-base.postgresTool', 'n8n-nodes-base.stickyNote'].includes(n.type)) erro(`${f}: o 07 só tem o MCP Server Trigger, as ferramentas do banco e a nota; "${n.name}" é ${n.type} (DEC-353)`);
-      if (n.type === 'n8n-nodes-base.postgresTool' && (!leitura || n.parameters?.operation !== 'executeQuery' || !/^SELECT rx_leitura_[a-z_]+\(\$1(::int)?\) AS [a-z_]+;$|^SELECT rx_leitura_[a-z_]+\(\) AS [a-z_]+;$/.test(String(n.parameters?.query || ''))))
-        erro(`${f}: a ferramenta "${n.name}" do 07 só roda "SELECT rx_leitura_...($1)" pela credencial "Postgres RXSync (leitura)" (DEC-353)`);
+      if (!['@n8n/n8n-nodes-langchain.mcpTrigger', '@n8n/n8n-nodes-langchain.toolWorkflow', 'n8n-nodes-base.executeWorkflowTrigger', 'n8n-nodes-base.postgres', 'n8n-nodes-base.if', 'n8n-nodes-base.code', 'n8n-nodes-base.stickyNote'].includes(n.type)) erro(`${f}: o 07 só tem o MCP Server Trigger, as ferramentas, o registro, a leitura e a nota; "${n.name}" é ${n.type} (DEC-353, DEC-357)`);
+      if (n.type === '@n8n/n8n-nodes-langchain.toolWorkflow') {
+        const v = n.parameters?.workflowInputs?.value || {};
+        if (n.parameters?.workflowId?.value !== w.id || !FERRAMENTAS.includes(v.ferramenta) || Object.keys(v).some(k => !['ferramenta', 'parametro'].includes(k)) || (v.parametro !== undefined && !/^=\{\{ \$fromAI\('[a-z]+', '[^']*', 'string'\) \}\}$/.test(v.parametro)))
+          erro(`${f}: a ferramenta "${n.name}" do 07 chama o próprio 07 com a ferramenta fixa (uma de ${FERRAMENTAS.join(', ')}) e só o parâmetro da IA (DEC-357)`);
+      }
+      if (n.type === 'n8n-nodes-base.postgres') {
+        const q = String(n.parameters?.query || '').replace(/^(--[^\n]*\n)+/, '').trim();
+        if (n.name === 'Ler pelo rx_leitura') {
+          if (!leitura || q !== '={{ $json.consulta }}') erro(`${f}: o "Ler pelo rx_leitura" lê pela credencial "Postgres RXSync (leitura)" a consulta escolhida pelo "Escolher a leitura" (DEC-357)`);
+        } else if (leitura || !/^SELECT rx_leitura_registrar(_linhas)?\(\$1(::bigint)?, \$2(::int)?\)( AS r)?;$/.test(q)) erro(`${f}: o nó "${n.name}" do 07 só grava o registro (rx_leitura_registrar e rx_leitura_registrar_linhas) pela credencial "Postgres RXSync"; a leitura é só o "Ler pelo rx_leitura" (DEC-357)`);
+      }
+      if (n.name === 'Escolher a leitura') {
+        const lista = [...String(n.parameters?.jsCode || '').matchAll(/^  [a-z_]+: '([^']*)'/gm)].map(m => m[1]);
+        if (lista.length !== FERRAMENTAS.length || lista.some(x => !/^SELECT rx_leitura_[a-z_]+\(\$1(::int)?\) AS [a-z_]+;$|^SELECT rx_leitura_[a-z_]+\(\) AS [a-z_]+;$/.test(x)))
+          erro(`${f}: o "Escolher a leitura" tem de listar as ${FERRAMENTAS.length} leituras, cada uma só "SELECT rx_leitura_...($1)" (DEC-353, DEC-357)`);
+      }
+    }
+    if (ehSete) {
+      for (const [de, para] of [['Ferramenta da leitura', 'Registrar a consulta'], ['Registrar a consulta', 'Dentro do limite?'], ['Escolher a leitura', 'Ler pelo rx_leitura'], ['Ler pelo rx_leitura', 'Contar as linhas'], ['Contar as linhas', 'Registrar as linhas'], ['Registrar as linhas', 'Devolver o resultado']])
+        if (w.connections[de]?.main?.[0]?.[0]?.node !== para) erro(`${f}: o 07 tem de ir de "${de}" a "${para}" (registro antes e depois da leitura, DEC-357)`);
+      if (w.connections['Dentro do limite?']?.main?.[0]?.[0]?.node !== 'Escolher a leitura' || w.connections['Dentro do limite?']?.main?.[1]?.[0]?.node !== 'Limite da hora')
+        erro(`${f}: no 07, "Dentro do limite?" leva a "Escolher a leitura" e, sem vaga, a "Limite da hora" (DEC-357)`);
+      if (w.settings?.callerPolicy !== 'workflowsFromAList' || String(w.settings?.callerIds || '') !== w.id) erro(`${f}: só o próprio 07 chama a "Ferramenta da leitura" (callerPolicy workflowsFromAList e callerIds = ${w.id}, DEC-357)`);
     }
     if (ehSete && (w.settings?.saveDataSuccessExecution !== 'none' || w.settings?.saveDataErrorExecution !== 'none' || w.settings?.saveManualExecutions !== false))
       erro(`${f}: o 07 não pode guardar execuções (o resultado da leitura passa pelos nós; DEC-353)`);

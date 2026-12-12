@@ -1,0 +1,20 @@
+{
+  "_sobre": "Workflow 07 · o limite de 30 consultas por hora (sql/199, DEC-357). Já houve 30 consultas na última hora (de ferramentas diferentes). Esperado: a 31a (Ler WhatsApp) responde que o limite da hora acabou, com a hora da próxima vaga, sem ler nada; o registro guarda a barrada (que não conta no limite). (antes: psql -c \"INSERT INTO leitura_registro (quando, ferramenta) SELECT now() - interval '50 minutes' + g * interval '1 minute', CASE WHEN g % 2 = 0 THEN 'clinica' ELSE 'consultar' END FROM generate_series(1, 30) g\")",
+  "_espera": [
+    "\"erro\":\"o limite da hora acabou: 30 consultas por hora",
+    "A próxima vaga abre às",
+    "Limite da hora",
+    "\"total\":\"31\"",
+    "\"barradas\":\"1\"",
+    "\"barrada_ferramenta\":\"whatsapp\""
+  ],
+  "_nao_espera": [
+    "Contar as linhas",
+    "Ler pelo rx_leitura"
+  ],
+  "_depois_sql": "SELECT count(*) AS total, count(*) FILTER (WHERE barrada) AS barradas, (SELECT ferramenta FROM leitura_registro WHERE barrada) AS barrada_ferramenta FROM leitura_registro",
+  "inicio": "Ferramenta da leitura",
+  "itens": [
+    { "ferramenta": "whatsapp", "parametro": "" }
+  ]
+}
