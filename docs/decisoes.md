@@ -21,7 +21,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-353**; a DEC-347 está reservada para outro PR; a DEC-342 é do #450 (indicação); as DEC-295 a DEC-310 são dos PRs da pilha aberta em 08/12/2026, e as DEC-311 a DEC-313, dos consertos do Reservio),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-356**; a DEC-354 é do #450 (tirar uma clínica do programa de indicação); a DEC-347 está reservada para outro PR; a DEC-342 é do #450 (indicação); as DEC-295 a DEC-310 são dos PRs da pilha aberta em 08/12/2026, e as DEC-311 a DEC-313, dos consertos do Reservio),
 correspondente.
 
 ## Índice
@@ -369,6 +369,7 @@ correspondente.
 | [DEC-336](#dec-336) | As mensagens que chegam com o WhatsApp desconectado não são respondidas na reconexão (fica a DEC-272) | vigente | — |
 | [DEC-337](#dec-337) | A `RX-TESTE` é a clínica de teste da cobrança (`sql/180`) e do roteiro de testes; o workflow 02 aceita a `RX-TESTE` | vigente | — |
 | [DEC-343](#dec-343) | APAGA DADO: a clínica de teste antiga, `RX-TESTE-INTERNA`, sai do banco de produção pelo "Excluir" da Central (`sql/186`), com o ok do Jean e o snapshot do dia | vigente | — |
+| [DEC-355](#dec-355) | Sem a sessão do painel (o link de conexão do e-mail), nunca é dono: o 23 nunca grava nem troca o número; a Evolution sem o `ownerJid` fica sem reserva (a documentação não traz outro caminho); o `verificar.mjs` acusa o SQL que cria tabela sem `SELECT rx_leitura_liberar();` e enxerga o `SECURITY DEFINER` depois do corpo | vigente | — |
 | [DEC-353](#dec-353) | A leitura do orquestrador: o workflow 07 (MCP Server Trigger) e o usuário `rx_leitura`, só de leitura, sem a `config_segredos` e as colunas de senha, token, chave e hash, sem máscara (decisão do Jean); as leituras prontas e a consulta livre conferida, até 1.000 linhas (`sql/194`) | vigente | — |
 | [DEC-352](#dec-352) | O WhatsApp da clínica (o estado e o "Reconectar") em Hoje, a 1 toque; o "Testar a assistente" roda em paralelo e nunca tira a assistente do WhatsApp; sai o "Voltar a atender no WhatsApp" (o fluxo, o encaixe, a prancheta e o código: o 23, o 10, o 24, o `sql/195`, o `sql/196` e o painel) | vigente | — |
 | [DEC-351](#dec-351) | A vigia da conexão (workflow 23) olha também a clínica no ar com o teste aberto, que antes ficava de fora e não tinha a queda do WhatsApp detectada; conectou ou reconectou o WhatsApp, o teste aberto fecha sozinho (`sql/193`); o "Voltar a atender no WhatsApp" com o WhatsApp fora do ar diz o caminho (o dono reconecta, a equipe pede ao dono) e o painel liga a faixa "Desconectado" | vigente | — |
@@ -10901,3 +10902,43 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
 - **Origem:** pedido do Jean de 11/12/2026, 20h26, e a decisão das 20h31, trazidos pelo orquestrador.
 - **Mapa:** `docs/mapa/sistema.md` (o 07, a seção, o ponto de atenção e as decisões), `docs/mapa/banco.md` (as funções e o
   ponto de atenção), `docs/mapa/funcionalidades.md` (7.45) e `docs/inventario.md` (a credencial e o conector).
+
+### DEC-355
+**Sem a sessão do painel nunca é dono; a Evolution sem o `ownerJid`; o conferidor da leitura do orquestrador**
+- **Data:** 12/12/2026.
+- **Contexto:** três pendências do #465 e do #464 (DEC-352 e DEC-353). (1) Pelo link de conexão do e-mail, sem a sessão do
+  painel, o `_papel` vinha vazio, e o "Foi a equipe?" do 23 tratava quem não era a equipe como dono: com outro número
+  conectado, gravava o número novo no cadastro. (2) Quando a Evolution não devolve o `ownerJid`, a vigia não compara e não
+  religa a assistente parada pela desconexão. (3) A tabela nova só entra na leitura do orquestrador quando a
+  `rx_leitura_liberar()` roda de novo, e a conferência do `SECURITY DEFINER` do `verificar.mjs` só via a palavra antes
+  do corpo (`[^$]*?`): a função escrita com o `SECURITY DEFINER` depois do `$$ ... $$` passava sem ser vista.
+- **Decisão (pedida pelo orquestrador, 12/12/2026):**
+  - **sem a sessão, nunca é dono (fechado na dúvida):** o nó virou "Foi o dono pela sessão?": só o dono **com a sessão do
+    painel** (`_sessao` verdadeiro e o `_papel` dono) grava o número novo; sem a sessão (o link de conexão, depois do
+    go-live), outro número conectado segue como o da equipe: é desconectado na hora, nada muda no cadastro, o dono recebe o
+    e-mail (o texto e o assunto dizem "Outro número apareceu conectado", achado pela conferência do link) e a resposta diz
+    que trocar o número é só com o dono. Antes do go-live nada muda: o 23 não confere o número (o "Já foi ao ar?" pula a
+    conferência, como o fluxo de hoje), e assim também nada grava nem troca. Se o link antes do go-live deve conferir o
+    número com o escolhido no painel (DEC-310) ficou como questão aberta do PR, sem decidir;
+  - **a Evolution sem o `ownerJid`:** nenhuma reserva, porque a documentação oficial não traz outro caminho para ler o
+    número conectado; o que foi pesquisado, com os links, está no ponto de atenção 9 do `docs/mapa/clientes.md`;
+  - **o conferidor:** do `sql/194` em diante, o `verificar.mjs` acusa o SQL que cria tabela (a temporária não conta) e não
+    termina com `SELECT rx_leitura_liberar();`, e acha a função `SECURITY DEFINER` com a palavra antes ou depois do corpo
+    entre as marcas `$tag$` (o texto dentro do corpo não conta) e no `ALTER FUNCTION`.
+- **Por quê:** quem tem só o link do e-mail não provou ser o dono; trocar o número é do dono (DEC-352), e a dúvida fecha.
+  Inventar um campo que a documentação não traz poderia comparar com o número errado. A conferência que não vê a função
+  ou a tabela nova deixa o buraco aberto em silêncio.
+- **Fontes:** a documentação oficial da Evolution API (`GET /instance/connectionState/{instanceName}`:
+  <https://docs.evolutionfoundation.com.br/evolution-api/get-connection-state>; `GET /instance/fetchInstances`:
+  <https://docs.evolutionfoundation.com.br/evolution-api/fetch-all-instances>; os eventos do webhook:
+  <https://docs.evolutionfoundation.com.br/evolution-api/configuration/webhooks>), lida em 12/12/2026; a documentação do
+  Postgres sobre o `CREATE FUNCTION` (o `SECURITY DEFINER` pode vir antes ou depois do corpo:
+  <https://www.postgresql.org/docs/current/sql-createfunction.html>).
+- **Descartado:** tratar o link sem sessão como dono antes do go-live (o 23 nem confere ali); ler o campo `number` do
+  `fetchInstances` como reserva (não está documentado como o número conectado); um aviso em vez do erro no conferidor (a
+  tabela fora da leitura e a função aberta ao `PUBLIC` são o que a DEC-353 quis evitar).
+- **Situação:** vigente.
+- **Código antigo:** —
+- **Origem:** as pendências do #465 e do #464, trazidas pelo orquestrador em 12/12/2026.
+- **Mapa:** `docs/mapa/clientes.md` (o `status` da equipe, o ponto de atenção 9 e as decisões), `docs/mapa/sistema.md`
+  (o 07 e as decisões) e `docs/mapa/funcionalidades.md` (3.57 e 7.45).
