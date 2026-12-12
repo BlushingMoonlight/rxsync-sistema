@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 23 (DEC-355): antes do go-live, o primeiro conectar pelo link de conexão do e-mail (sem a sessão do painel, o _papel vazio). Esperado: como o fluxo de hoje, o 23 não confere o número antes do go-live (o \"Já foi ao ar?\" pula a conferência) e nada grava nem troca o número: segue como conectado, sem desconectar. Conferir o número antes do go-live é a questão aberta do PR.",
+  "_sobre": "Workflow 23 (DEC-355, decisão do Jean): antes do go-live, o link de conexão do e-mail (sem a sessão do painel, o _papel vazio) com outro número, não o escolhido no painel (DEC-310). Esperado: desconecta na hora, nada é gravado (não passa pelo \"Gravar o número novo (dono)\" nem pelo go-live), a resposta diz que o número se escolhe no painel e o dono recebe o e-mail.",
   "inicio": "Já conectado?",
   "itens": [
     {
@@ -54,14 +54,17 @@
   "seguir": true,
   "mostrar_corpo_http": true,
   "_espera": [
-    "Já foi ao ar? [saída 1]",
-    "Fechar o teste ao conectar",
-    "\"status\":\"conectado\""
+    "Conferir o número conectado → Outro número? [saída 0] → Foi o dono pela sessão? [saída 1] → Desconectar o outro número",
+    "\"numero_trocado\":true",
+    "se escolhe no painel",
+    "Avisar o dono (outro número)",
+    "não é o escolhido no seu painel"
   ],
   "_nao_espera": [
-    "Ler o número conectado",
     "Gravar o número novo (dono)",
-    "Desconectar o outro número",
-    "numero_trocado"
+    "Fechar o teste ao conectar",
+    "Preparar (link)",
+    "\"status\":\"conectado\"",
+    "Trocar o número"
   ]
 }
