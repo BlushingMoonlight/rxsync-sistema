@@ -99,7 +99,8 @@ padrão de nomes da #265 (DEC-239).
 | Voltar o que o assistente mudou (DEC-326) | **"Desfazer"** (no "O que mudou"); "desfaz" no WhatsApp | — | — | — | — | `rx_assistente_ajuste_desfazer` (`sql/173`) |
 | A IA da Central | **Assistente da Central** | — | — | "assistente ao lado" | — | workflow 06, chave `tela_assistente` |
 | Teste de 7 dias | **Teste grátis** | Em teste grátis | "7 dias grátis" | Em teste | "Seu teste grátis vai até…" | `status = 'Em teste'`, `trial_fim` |
-| A assistente atendendo no site, fora do WhatsApp | **Atendendo só no teste** | modo teste | — | — | "Seu ambiente de teste está pronto" | 23 `testar` / `whatsapp` |
+| O teste da assistente, em paralelo (DEC-352) | **Testar a assistente** e **Abrir o teste** (a folha do teste) | modo teste | — | — | "Seu ambiente de teste está pronto" | 23 `testar` |
+| O bloco do WhatsApp em Hoje e os estados entre o "Reconectar" e a volta (DEC-352) | **WhatsApp da clínica**, **Reconectando** ("Esperando o WhatsApp ler o código…"), **Voltando**, **Falta conectar** (o estado do alto de quem nunca conectou), **Estou no celular da clínica**, **Trocar o número** | — | — | — | — | 23 `qr`, `status`; 24 `whatsapp_estado` |
 | Botão que abre o teste | **Testar a assistente** | Testar | — | — | — | 23 `testar`, `teste.html` |
 | Conversa de exemplo do site | **Teste a assistente agora** (mini teste) | — | — | Crescimento (bloco Mini testes) | Central › Avisos (Vendas, DEC-184) | workflow 40, `mini_teste` |
 | Clínica interna da RXSync | **clínica de teste** | — | — | clínica de teste da cobrança | — | `interna` |
@@ -449,7 +450,7 @@ Nível = nível de confirmação (seção 7, regra 8). Workflow 24 quando não d
 | 90 | ~~Pausar a assistente~~ (saiu, DEC-334: a pausa é pedida à RXSync, que pausa pela Central) | — | — | — | — | — | — |
 | 91 | ~~Retomar~~ (saiu, DEC-334) | — | — | — | — | — | — |
 | 92 | Testar a assistente | estado no alto e Assistente | botão → janela, depois o link | 2 | `salvar` (pendentes) e 23 `testar` | dono | rara |
-| 93 | Voltar a atender no WhatsApp | Assistente e faixa "Atendendo só no teste" (com o WhatsApp desconectado, a resposta liga a faixa "Desconectado", DEC-351) | botão | 1 | 23 `whatsapp` | dono | rara |
+| 93 | ~~Voltar a atender no WhatsApp~~ (saiu, DEC-352: o teste roda em paralelo; o `whatsapp` do 23 só responde `ok` para o painel em cache) | — | — | — | 23 `whatsapp` | — | — |
 | 94 | Sua clínica (7), Jeito de conversar (6), Valores (4), Urgência (6), Limites (3), Informações extras (1) | Assistente, cada assunto | campos · página | salva ao sair | `salvar` | dono | mensal |
 | 94b | Perguntas frequentes (S2, `sql/076`): lista e folha (desde a DEC-187, no arquivo à parte `painel/faq.js`): mudar, remover e adicionar | Assistente › O que ela sabe › Perguntas frequentes | lista · "Salvar as perguntas" | salva a lista inteira, de uma vez | `faq_listar`, `faq_salvar` | dono e equipe | rara |
 | 95 | Lembretes | Assistente › Como ela fala › Mensagens automáticas | várias escolhas | salva na hora | `salvar` (`lembrete_horarios`, `func_lembretes`); a retomada da conversa parada saiu (DEC-272) | dono | rara |
@@ -544,7 +545,8 @@ travar recurso de outro plano e 21 janelinhas de confirmação do navegador).
 | Sessão vencida (`entrar: true`) | a entrada abre por cima, sem recarregar e sem perder o texto (só na memória) | o pedido refaz depois de entrar | — | precisa de teste novo (entrega 2) |
 | Pausada | em Hoje e em Conta › WhatsApp da clínica, o cartão "A assistente está pausada" (quem pausou, quando, o que para), sem botão: a volta é com a RXSync (DEC-334); a clínica "Em teste" pausada aparece parada, nunca atendendo; nas outras telas, a faixa; tudo continua editável. Desconectado, "Desconectado, a assistente parou"; reconectou, volta sozinha (DEC-331) | Testar avisa que está pausada | normal | `painel_pausa_acessos.mjs`, `painel_pausa_visivel.mjs` |
 | Desconectado (DEC-331) | o estado no alto "Desconectado"; em Hoje e em Conta › WhatsApp da clínica, o cartão "Desconectado, a assistente parou" ("Ela volta a responder sozinha quando o WhatsApp da clínica conectar de novo.", com "Reconectar"); a faixa "Desconectado, a assistente parou."; conectado de novo, "Conectado, a assistente está respondendo" (o servidor: `pausa_motivo` "desconectado", `sql/177`) | — | normal | `painel_pausa_visivel.mjs`, `painel_whatsapp_pix.mjs` |
-| Atendendo só no teste | faixa "Não está atendendo no WhatsApp · Voltar" (desde o PR E de 27/10/2026, S1, aparece já ao abrir: `conta.atendendo_teste` do 24) | normal | normal | — |
+| ~~Atendendo só no teste~~ | saiu (DEC-352): o teste nunca tira a assistente do WhatsApp; o 24 manda o `whatsapp_estado` no lugar do `atendendo_teste` | — | — | — |
+| WhatsApp da clínica (DEC-352) | Hoje, sempre no alto: conectado (uma linha: "Conectado, a assistente está respondendo", o número mascarado; leva a Conta › WhatsApp da clínica); caiu ("Desconectado, a assistente parou", "Reconectar", a ação principal, para o dono e a equipe; a equipe lê "Trocar o número é com o dono da conta."); reconectando (os 3 passos e o código no próprio bloco, "Estou no celular da clínica", "Pedir um código novo"); voltou ("Conectado. A assistente volta a responder sozinha em até 5 minutos."; no alto, "Voltando"); nunca conectou ("Falta conectar o WhatsApp", "Conectar o WhatsApp" e "Testar a assistente"). Fora de Hoje, caiu, a faixa "WhatsApp desconectado: a assistente parou." com "Reconectar", que leva ao bloco já pedindo o código | normal | normal | `painel_whatsapp_pix.mjs` |
 | WhatsApp desconectado | faixa "WhatsApp desconectado: a assistente não está respondendo. · Reconectar" no alto de todas as telas (DEC-223, `conta.whatsapp_desconectado`); o "Reconectar" abre a tela do WhatsApp da clínica já pedindo o código (1 toque, DEC-251); some quando a conexão volta | normal | normal | `painel_whatsapp_pix.mjs` |
 | Link de antes, com `?t=` (DEC-212, DEC-213) | o painel não abre: a entrada normal, sem aviso; o `?t=` não é lido | idem | normal | `painel_entrada.mjs` |
 | Termos atualizados | faixa com "Li e aceito" | normal | normal | — |
@@ -980,10 +982,9 @@ Cada ponto leva o rótulo dele: [anotação], [risco aceito, DEC-NNN] ou [pendê
    equipe estranhar no uso entra como ajuste num PR do painel; voltar atrás é reverter o PR da troca.
 9. ~~**O endereço escrito nos e-mails**~~ passou a `rxsync.com.br/painel/` no PR B de 27/10/2026 (S14: workflows 23, 24 e 31
    e, pelo `sql/065`, os e-mails do banco); o link de antes, com o `?t=`, acabou no `sql/100` (DEC-212), e a página do painel antigo, no par 2 (DEC-213).
-10. **[pendência, DEC-352]** **O estado do WhatsApp e o reconectar ainda ficam longe de Hoje, e o teste ainda tira a assistente do
-    WhatsApp** ("Atendendo só no teste" e o "Voltar a atender no WhatsApp", ações 92 e 93). O desenho novo (o bloco
-    "WhatsApp da clínica" em Hoje, a 1 toque, e o teste em paralelo) saiu em [`docs/front/whatsapp-hoje.md`](../front/whatsapp-hoje.md),
-    com a prancheta; o código, o dicionário e os estados desta página mudam no PR de código (o desenho foi aprovado em 11/12/2026; o código entra depois do conserto urgente do 23).
+10. ~~**O estado do WhatsApp e o reconectar longe de Hoje, e o teste que tirava a assistente do WhatsApp**~~ saíram no
+    código de 11/12/2026 (DEC-352, [`docs/front/whatsapp-hoje.md`](../front/whatsapp-hoje.md)): o bloco "WhatsApp da
+    clínica" em Hoje, a 1 toque, e o teste em paralelo; o "Atendendo só no teste" e o "Voltar a atender no WhatsApp" saíram.
 
 ## Decisões
 
@@ -1016,7 +1017,7 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-301](../decisoes.md#dec-301) · O cadastro antigo no primeiro acesso, no passo em que parou (`sql/151`); o responsável técnico e, ao cadastro antigo sem o número, o WhatsApp da clínica em "Sobre a clínica"; o "Próximo passo" no Hoje; `/painel/#codigo` abre a entrada só com o código
 - [DEC-285](../decisoes.md#dec-285) · O primeiro acesso da conta nova (o D3 "Sobre a clínica" e o D4 "Conectar o WhatsApp", só o dono, sem o menu, pelo `primeiro_acesso` do termos_estado, `sql/138`), a entrada só com o código no e-mail e os nomes novos do dicionário
 - [DEC-317](../decisoes.md#dec-317) · A pausa visível: "A assistente está pausada" com "Retomar a assistente" em Hoje e em Conta › WhatsApp da clínica, a pergunta ao reconectar com a pausa e o retomar da pausa a pedido da clínica (substitui em parte a DEC-136)
-- [DEC-352](../decisoes.md#dec-352) · O WhatsApp da clínica em Hoje (o estado e o "Reconectar", 1 toque) e o teste em paralelo, sem "Atendendo só no teste" nem "Voltar a atender no WhatsApp" (o desenho aprovado; o código depois do conserto do 23)
+- [DEC-352](../decisoes.md#dec-352) · O WhatsApp da clínica em Hoje (o estado e o "Reconectar", 1 toque) e o teste em paralelo, sem "Atendendo só no teste" nem "Voltar a atender no WhatsApp" (o desenho e o código de 11/12/2026)
 - [DEC-310](../decisoes.md#dec-310) · O D4 pergunta antes do código "Qual número vai atender os pacientes?" (o do cadastro como sugestão, ou outro; "Pedir o código" e "Trocar o número"), e o código sai para o número escolhido
 
 ## 13. Depois dos testes do Jean de 31/10/2026 (#225)

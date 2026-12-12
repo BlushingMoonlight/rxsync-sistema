@@ -1,0 +1,24 @@
+{
+  "_sobre": "Workflow 23 (DEC-352): o \"whatsapp\" (o antigo \"Voltar a atender no WhatsApp\") não troca mais caixa nenhuma. Para o painel em cache, responde ok por um tempo, com a frase de que o teste não tira mais a assistente do WhatsApp. (antes: psql -f scripts/cenarios/23_conexao_dados.sql)",
+  "_sessao": "CLI-CNX-VIVO",
+  "inicio": "Webhook",
+  "itens": [
+    {
+      "body": {
+        "acao": "whatsapp"
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-real-ip": "10.0.0.1",
+        "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
+      }
+    }
+  ],
+  "_espera": [
+    "Responder (o teste não troca a caixa)",
+    "O teste não tira mais a assistente do WhatsApp."
+  ],
+  "_nao_espera": [
+    "Voltar inbox ao WhatsApp"
+  ]
+}
