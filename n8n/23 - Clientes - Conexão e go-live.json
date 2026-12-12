@@ -630,7 +630,7 @@
         176
       ],
       "parameters": {
-        "jsCode": "\nconst c = $('Um de cada vez').first().json;\n\n// ---------- a instância está mesmo conectada? ----------\nlet conectado = false;\ntry {\n  const r = $('Estado da instância').first().json;\n  const est = String(r?.instance?.state || r?.state || '').toLowerCase();\n  conectado = est === 'open';\n} catch (e) { conectado = false; }\n\nif (!conectado) {\n  return [{ json: { pronto: false, conectado: false, motivo: 'instancia ainda nao conectada', ...c } }];\n}\n\n// ---------- número, pela Evolution ----------\nlet numero = '';\ntry {\n  const r = $('Buscar instância').first().json;\n  const inst = Array.isArray(r) ? r[0] : (r.instance || r);\n  const jid = inst.ownerJid || inst.owner || '';\n  numero = String(jid).split('@')[0].replace(/\\D/g, '');\n} catch (e) { numero = ''; }\n\n// ---------- inbox, pelo Chatwoot ----------\nconst norm = s => String(s || '').normalize('NFD').replace(/[\\u0300-\\u036f]/g, '')\n                  .toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();\n\nlet lista = [];\nlet falhaApi = '';\ntry {\n  const r = $('Buscar inboxes').first().json;\n  if (r && (r.error || r.message) && !r.payload && !r.data) {\n    falhaApi = String(r.error || r.message).slice(0, 160);\n  }\n  const c0 = r?.body ?? r;\n  const bruto = c0?.payload ?? c0?.data?.payload ?? c0?.data ?? c0;\n  lista = Array.isArray(bruto) ? bruto : [];\n} catch (e) {\n  falhaApi = 'resposta do Chatwoot ilegível';\n}\n\n// Nomes que a inbox pode ter. O 'Conectar WhatsApp' cria com o\n// nome_exibicao da época, que pode ter sido o cliente_id se a linha\n// ainda estava incompleta. O Chatwoot também acrescenta sufixo quando\n// já existe outra com o mesmo nome.\nconst candidatos = [c.nome_exibicao, c.instancia, c.cliente_id].filter(Boolean).map(norm);\n\n// 1º: pela instância. A Evolution cria a inbox com o webhook terminando no nome da instância\n// (…/chatwoot/webhook/cli-123), que é único por cliente. Não confunde clínicas de nomes parecidos.\nconst inst = String(c.instancia || '').trim().toLowerCase();\nconst fimWebhook = i => decodeURIComponent(String(i.webhook_url || '').trim().replace(/\\/+$/, '')).toLowerCase();\nlet achou = inst ? lista.find(i => fimWebhook(i).endsWith('/' + inst)) : null;\n\n// 2º: nome exatamente igual (sem acento e sem pontuação).\nif (!achou) {\n  const iguais = lista.filter(i => candidatos.includes(norm(i.name)));\n  if (iguais.length === 1) achou = iguais[0];\n}\n\n// 3º: nome que comece com um dos candidatos (sufixo tipo \"Clínica Vida 1\"), só se houver UMA\n// inbox de WhatsApp assim. Com duas ou mais (\"Clínica Vida\" e \"Clínica Vida Plena\") não escolhe.\nif (!achou) {\n  const parecidas = lista.filter(i => String(i.channel_type || '') !== 'Channel::WebWidget'\n    && candidatos.some(cand => cand && norm(i.name).startsWith(cand)));\n  if (parecidas.length === 1) achou = parecidas[0];\n}\n\nconst inboxFinal = (achou ? String(achou.id) : '') || c.inbox_id_atual;\n\nif (!inboxFinal) {\n  // Não grava nada e tenta de novo no próximo ciclo.\n  // O motivo carrega o que foi visto, para não precisar abrir o nó anterior.\n  const vistos = lista.map(i => `${i.id}:${i.name}`).join(' | ') || '(lista vazia)';\n  // DEC-315 (sql/162): conectado e sem a caixa, o \"Guardar o go-live parado\" avisa em Alertas (só o tipo do motivo).\n  return [{ json: {\n    pronto: false,\n    conectado: true,\n    motivo_tipo: falhaApi ? 'chatwoot_recusou' : 'caixa_nao_encontrada',\n    motivo: falhaApi\n      ? 'Chatwoot recusou: ' + falhaApi\n      : `inbox nao encontrada. Procurei por [${candidatos.join(', ')}]. Inboxes existentes: ${vistos}`,\n    ...c\n  }}];\n}\n\nconst agora = new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' });   // AAAA-MM-DD, igual às outras datas do cadastro\n\n\n// Link do painel para quem ainda não tem: o token sorteado no banco (rx_token_28, gen_random_bytes; #92), nunca\n// Math.random. Sem ele, para aqui (nunca grava link do painel vazio).\nfunction gerarTokenAutoedicao(t) {\n  if (!/^[A-Za-z0-9]{28}$/.test(String(t || ''))) throw new Error('O token do painel não veio do banco (rx_token_28)');\n  return String(t);\n}\n\nconst tokenAutoedicao = c.token_autoedicao || gerarTokenAutoedicao(c.token_novo);\n\n// Trial: os 7 dias contam a partir do go-live (agora), não do cadastro.\n// trial_fim = último dia de uso (AAAA-MM-DD, horário de Brasília). Só para quem está em teste.\nlet trialFim = '';\nif (c.modalidade === 'teste') {\n  const hojeSP = new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' });\n  const dt = new Date(hojeSP + 'T12:00:00Z');\n  dt.setUTCDate(dt.getUTCDate() + 7);\n  trialFim = dt.toISOString().slice(0, 10);\n}\n\nreturn [{ json: {\n  pronto: true,\n  cliente_id: c.cliente_id,\n  inbox_id: inboxFinal,\n  inbox_nome: achou ? achou.name : '(mantido o que já estava no cadastro)',\n  numero_whatsapp: numero || '',\n  nome_exibicao: c.nome_exibicao,\n  email: c.email,\n  representante_nome: c.representante_nome,\n  produto: c.produto,\n  instancia: c.instancia,\n  data_golive: agora,\n  token_autoedicao: tokenAutoedicao,\n  modalidade: c.modalidade || '',\n  trial_fim: trialFim,\n  trial_fim_br: trialFim ? trialFim.split('-').reverse().join('/') : ''\n}}];\n"
+        "jsCode": "\nconst c = $('Um de cada vez').first().json;\n\n// ---------- a instância está mesmo conectada? ----------\nlet conectado = false;\ntry {\n  const r = $('Estado da instância').first().json;\n  const est = String(r?.instance?.state || r?.state || '').toLowerCase();\n  conectado = est === 'open';\n} catch (e) { conectado = false; }\n\nif (!conectado) {\n  return [{ json: { pronto: false, conectado: false, motivo: 'instancia ainda nao conectada', ...c } }];\n}\n\n// ---------- número, pela Evolution ----------\n// DEC-352: a mesma limpeza do número no go-live, no status do painel e na vigia. O jid do WhatsApp vira só os dígitos do\n// número: sai o \":NN\" do aparelho; outro formato (o \"@lid\", um grupo) não vira número (\"\" = não compara, nunca \"diferente\").\nconst numeroDoJid = jid => { const s = String(jid || '').trim(); const [antes, dominio] = s.split('@'); if (dominio !== undefined && dominio !== 's.whatsapp.net' && dominio !== 'c.us') return ''; const d = String(antes || '').split(':')[0].replace(/\\D/g, ''); return /^\\d{10,13}$/.test(d) ? d : ''; };\n// A chave para comparar: o DDD e os 8 últimos dígitos (com ou sem o 55, com ou sem o 9 a mais; o fixo também).\nconst chaveTel = v => { let d = String(v || '').replace(/\\D/g, ''); if (d.length >= 12 && d.startsWith('55')) d = d.slice(2); return d.length === 10 || d.length === 11 ? d.slice(0, 2) + d.slice(-8) : ''; };\nlet numero = '';\ntry {\n  const r = $('Buscar instância').first().json;\n  const inst = Array.isArray(r) ? r[0] : (r.instance || r);\n  const jid = inst.ownerJid || inst.owner || '';\n  numero = numeroDoJid(jid);\n} catch (e) { numero = ''; }\n\n// ---------- inbox, pelo Chatwoot ----------\nconst norm = s => String(s || '').normalize('NFD').replace(/[\\u0300-\\u036f]/g, '')\n                  .toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();\n\nlet lista = [];\nlet falhaApi = '';\ntry {\n  const r = $('Buscar inboxes').first().json;\n  if (r && (r.error || r.message) && !r.payload && !r.data) {\n    falhaApi = String(r.error || r.message).slice(0, 160);\n  }\n  const c0 = r?.body ?? r;\n  const bruto = c0?.payload ?? c0?.data?.payload ?? c0?.data ?? c0;\n  lista = Array.isArray(bruto) ? bruto : [];\n} catch (e) {\n  falhaApi = 'resposta do Chatwoot ilegível';\n}\n\n// Nomes que a inbox pode ter. O 'Conectar WhatsApp' cria com o\n// nome_exibicao da época, que pode ter sido o cliente_id se a linha\n// ainda estava incompleta. O Chatwoot também acrescenta sufixo quando\n// já existe outra com o mesmo nome.\nconst candidatos = [c.nome_exibicao, c.instancia, c.cliente_id].filter(Boolean).map(norm);\n\n// 1º: pela instância. A Evolution cria a inbox com o webhook terminando no nome da instância\n// (…/chatwoot/webhook/cli-123), que é único por cliente. Não confunde clínicas de nomes parecidos.\nconst inst = String(c.instancia || '').trim().toLowerCase();\nconst fimWebhook = i => decodeURIComponent(String(i.webhook_url || '').trim().replace(/\\/+$/, '')).toLowerCase();\nlet achou = inst ? lista.find(i => fimWebhook(i).endsWith('/' + inst)) : null;\n\n// 2º: nome exatamente igual (sem acento e sem pontuação).\nif (!achou) {\n  const iguais = lista.filter(i => candidatos.includes(norm(i.name)));\n  if (iguais.length === 1) achou = iguais[0];\n}\n\n// 3º: nome que comece com um dos candidatos (sufixo tipo \"Clínica Vida 1\"), só se houver UMA\n// inbox de WhatsApp assim. Com duas ou mais (\"Clínica Vida\" e \"Clínica Vida Plena\") não escolhe.\nif (!achou) {\n  const parecidas = lista.filter(i => String(i.channel_type || '') !== 'Channel::WebWidget'\n    && candidatos.some(cand => cand && norm(i.name).startsWith(cand)));\n  if (parecidas.length === 1) achou = parecidas[0];\n}\n\nconst inboxFinal = (achou ? String(achou.id) : '') || c.inbox_id_atual;\n\nif (!inboxFinal) {\n  // Não grava nada e tenta de novo no próximo ciclo.\n  // O motivo carrega o que foi visto, para não precisar abrir o nó anterior.\n  const vistos = lista.map(i => `${i.id}:${i.name}`).join(' | ') || '(lista vazia)';\n  // DEC-315 (sql/162): conectado e sem a caixa, o \"Guardar o go-live parado\" avisa em Alertas (só o tipo do motivo).\n  return [{ json: {\n    pronto: false,\n    conectado: true,\n    motivo_tipo: falhaApi ? 'chatwoot_recusou' : 'caixa_nao_encontrada',\n    motivo: falhaApi\n      ? 'Chatwoot recusou: ' + falhaApi\n      : `inbox nao encontrada. Procurei por [${candidatos.join(', ')}]. Inboxes existentes: ${vistos}`,\n    ...c\n  }}];\n}\n\nconst agora = new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' });   // AAAA-MM-DD, igual às outras datas do cadastro\n\n\n// Link do painel para quem ainda não tem: o token sorteado no banco (rx_token_28, gen_random_bytes; #92), nunca\n// Math.random. Sem ele, para aqui (nunca grava link do painel vazio).\nfunction gerarTokenAutoedicao(t) {\n  if (!/^[A-Za-z0-9]{28}$/.test(String(t || ''))) throw new Error('O token do painel não veio do banco (rx_token_28)');\n  return String(t);\n}\n\nconst tokenAutoedicao = c.token_autoedicao || gerarTokenAutoedicao(c.token_novo);\n\n// Trial: os 7 dias contam a partir do go-live (agora), não do cadastro.\n// trial_fim = último dia de uso (AAAA-MM-DD, horário de Brasília). Só para quem está em teste.\nlet trialFim = '';\nif (c.modalidade === 'teste') {\n  const hojeSP = new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' });\n  const dt = new Date(hojeSP + 'T12:00:00Z');\n  dt.setUTCDate(dt.getUTCDate() + 7);\n  trialFim = dt.toISOString().slice(0, 10);\n}\n\nreturn [{ json: {\n  pronto: true,\n  cliente_id: c.cliente_id,\n  inbox_id: inboxFinal,\n  inbox_nome: achou ? achou.name : '(mantido o que já estava no cadastro)',\n  numero_whatsapp: numero || '',\n  nome_exibicao: c.nome_exibicao,\n  email: c.email,\n  representante_nome: c.representante_nome,\n  produto: c.produto,\n  instancia: c.instancia,\n  data_golive: agora,\n  token_autoedicao: tokenAutoedicao,\n  modalidade: c.modalidade || '',\n  trial_fim: trialFim,\n  trial_fim_br: trialFim ? trialFim.split('-').reverse().join('/') : ''\n}}];\n"
       }
     },
     {
@@ -1366,7 +1366,7 @@
         2208
       ],
       "parameters": {
-        "jsCode": "// Compara com a última checagem e só avisa quando o estado MUDA. Caiu (DEC-257): fora do ar há 10 minutos ou mais (a vigia\n// roda de 5 em 5 minutos; 3 checagens seguidas), para não avisar por oscilação; o aparelho desfeito pelo WhatsApp (401 ou\n// 403 guardado pela Evolution depois da última vez conectado, com o estado close) avisa na primeira checagem, porque não\n// volta sozinho. Voltou: na hora.\n// A última checagem vem do banco (#84, estado_workflows, lida no \"Ler cadastros (vigia)\") e o estado novo é gravado no\n// \"Gravar estado da conexão\": publicar o workflow de novo não faz a vigia \"esquecer\" quem estava fora do ar.\nconst clientes = $('Quem vigiar').all().map(i => i.json);\nconst estados = $('Estado (vigia)').all().map(i => i.json);\n// DEC-257: o motivo guardado pela Evolution (o \"Ler motivo (vigia)\", em texto, um item por clínica).\nconst lerMotivo = j => { try { const r = JSON.parse(j && j.data || '[]'); return (Array.isArray(r) ? r : [r]).filter(x => x && x.name); } catch (e) { return []; } };\nconst motivos = $input.all().flatMap(i => lerMotivo(i.json));\nconst agoraISO = new Date().toISOString();\nconst minutosDesde = iso => (Date.now() - Date.parse(iso)) / 60000;\nconst agoraBR = new Date().toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' });\nconst novo = {};\nconst avisos = [];\n// DEC-223: o aviso à clínica (o e-mail \"WhatsApp desconectado\" e a faixa do painel, marca \"clinica\") só sai com um estado\n// real do WhatsApp (close ou connecting). Sem resposta da Evolution (erro, desconhecido) ou com metade ou mais das clínicas\n// vigiadas fora na mesma checagem (pelo menos 3), o problema é do nosso lado: só o Jean é avisado.\nconst avisosClinica = [];\nconst religar = [];\n// DEC-352: o DDD e os 8 últimos dígitos (com ou sem o 55 e o 9 a mais), como no status do painel.\nconst chaveTel = v => { let d = String(v || '').replace(/\\D/g, ''); if (d.length > 11 && d.startsWith('55')) d = d.slice(2); return d.length >= 10 ? d.slice(0, 2) + d.slice(-8) : ''; };\nconst trocados = [];\nconst estadoDe = r => String(r?.instance?.state || r?.state || (r?.error ? 'erro' : '') || 'desconhecido').toLowerCase();\nconst foraAgora = clientes.filter((c, k) => estadoDe(estados[k] || {}) !== 'open').length;\nconst geral = clientes.length >= 3 && foraAgora * 2 >= clientes.length;\nclientes.forEach((c, k) => {\n  const r = estados[k] || {};\n  const estado = estadoDe(r);\n  const { _conexao, ...dados } = c;\n  const s = Object.assign({ falhas: 0, avisado: false, desde: '', clinica: false, religou: false }, _conexao || {});\n  const m = motivos.find(x => x.name === c.instancia) || {};\n  const cod = Number(m.disconnectionReasonCode) || 0;\n  const codEm = m.disconnectionAt ? Date.parse(m.disconnectionAt) : 0;\n  if (estado === 'open') {\n    // DEC-352 (a decisão do Jean: a equipe reconecta só o mesmo número): o número que está conectado (o ownerJid, do mesmo\n    // fetchInstances do motivo) tem de ser o da clínica. Outro número: a assistente não volta (e para, se estava\n    // respondendo), o número é desconectado e o dono é avisado uma vez. Sem ler o número (a Evolution não respondeu), na\n    // dúvida a assistente parada não volta (a que está respondendo segue). Sem número no cadastro, não há o que comparar.\n    const dono = chaveTel(c.numero), conectado = chaveTel(String(m.ownerJid || m.owner || '').split('@')[0]);\n    if (dono && conectado && dono !== conectado) {\n      if (!s.trocado_avisado) trocados.push({ ...dados, agora: agoraBR, avisar: true });\n      else trocados.push({ ...dados, agora: agoraBR, avisar: false });\n      novo[c.cliente_id] = { falhas: 0, avisado: false, desde: '', clinica: false, religou: false, aberto_em: agoraISO, estado, numero_trocado: true, trocado_avisado: true };\n      return;\n    }\n    if (s.avisado) avisos.push({ ...dados, evento: 'voltou', estado, desde: s.desde, agora: agoraBR });\n    novo[c.cliente_id] = Object.assign({ falhas: 0, avisado: false, desde: '', clinica: false, religou: false, aberto_em: agoraISO, estado }, dono && !conectado ? { numero_duvida: true } : {});\n    return;\n  }\n  s.falhas += 1;\n  if (!s.desde) s.desde = agoraBR;\n  // O começo da queda em ISO. Estado gravado antes da DEC-257 (vigia de 10 em 10 minutos), sem o campo: conta 10 minutos\n  // por checagem anterior.\n  if (!s.inicio) s.inicio = new Date(Date.now() - (s.falhas - 1) * 10 * 60000).toISOString();\n  // DEC-257: o WhatsApp desfez o aparelho (401 ou 403, estado close, guardado depois da última vez conectado; sem essa hora (estado de antes da DEC-257),\n  // vale o começo desta queda, com 10 minutos de folga: um 401 de uma queda antiga, que a Evolution não apaga, não conta).\n  // Não volta sozinho: a clínica precisa reconectar, e ninguém religa.\n  const desdeLer = s.aberto_em ? Date.parse(s.aberto_em) - 60000 : Date.parse(s.inicio) - 10 * 60000;\n  if (estado === 'close' && [401, 403].includes(cod) && codEm && codEm >= desdeLer) s.precisa_ler = true;\n  const confirmada = s.precisa_ler || (s.falhas >= 2 && minutosDesde(s.inicio) >= 9);\n  const ler = !!s.precisa_ler;\n  if (confirmada && (!s.avisado || (ler && !s.avisado_ler))) {\n    s.avisado = true; if (ler) s.avisado_ler = true;\n    avisos.push({ ...dados, evento: 'caiu', estado, desde: s.desde, agora: agoraBR, precisa_ler: ler, minutos: Math.round(minutosDesde(s.inicio)) });\n  }\n  if (confirmada && (!s.clinica || (ler && !s.clinica_ler)) && ['close', 'connecting'].includes(estado) && !geral) {\n    s.clinica = true; if (ler) s.clinica_ler = true;\n    if (dados.email) avisosClinica.push({ ...dados, estado, desde: s.desde, agora: agoraBR, precisa_ler: ler });\n  }\n  // DEC-252: conexão travada (connecting) na queda confirmada: a vigia religa uma vez por queda (o \"Restart\" da\n  // Evolution, pela sessão guardada). Nunca desconecta ninguém (o logout é só do toque do dono, DEC-251).\n  if (confirmada && estado === 'connecting' && !ler && !s.religou && !geral) { s.religou = true; religar.push({ ...dados, desde: s.desde, agora: agoraBR }); }\n  s.estado = estado;   // sql/177 (DEC-331): a rx_assistente_conexao_lote para a assistente só com o estado real do WhatsApp\n  novo[c.cliente_id] = s;\n});\nreturn [{ json: { estados: novo, avisos, avisos_clinica: avisosClinica, religar, geral, trocados } }];"
+        "jsCode": "// Compara com a última checagem e só avisa quando o estado MUDA. Caiu (DEC-257): fora do ar há 10 minutos ou mais (a vigia\n// roda de 5 em 5 minutos; 3 checagens seguidas), para não avisar por oscilação; o aparelho desfeito pelo WhatsApp (401 ou\n// 403 guardado pela Evolution depois da última vez conectado, com o estado close) avisa na primeira checagem, porque não\n// volta sozinho. Voltou: na hora.\n// A última checagem vem do banco (#84, estado_workflows, lida no \"Ler cadastros (vigia)\") e o estado novo é gravado no\n// \"Gravar estado da conexão\": publicar o workflow de novo não faz a vigia \"esquecer\" quem estava fora do ar.\nconst clientes = $('Quem vigiar').all().map(i => i.json);\nconst estados = $('Estado (vigia)').all().map(i => i.json);\n// DEC-257: o motivo guardado pela Evolution (o \"Ler motivo (vigia)\", em texto, um item por clínica).\nconst lerMotivo = j => { try { const r = JSON.parse(j && j.data || '[]'); return (Array.isArray(r) ? r : [r]).filter(x => x && x.name); } catch (e) { return []; } };\nconst motivos = $input.all().flatMap(i => lerMotivo(i.json));\nconst agoraISO = new Date().toISOString();\nconst minutosDesde = iso => (Date.now() - Date.parse(iso)) / 60000;\nconst agoraBR = new Date().toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' });\nconst novo = {};\nconst avisos = [];\n// DEC-223: o aviso à clínica (o e-mail \"WhatsApp desconectado\" e a faixa do painel, marca \"clinica\") só sai com um estado\n// real do WhatsApp (close ou connecting). Sem resposta da Evolution (erro, desconhecido) ou com metade ou mais das clínicas\n// vigiadas fora na mesma checagem (pelo menos 3), o problema é do nosso lado: só o Jean é avisado.\nconst avisosClinica = [];\nconst religar = [];\n// DEC-352: a mesma limpeza do número no go-live, no status do painel e na vigia. O jid do WhatsApp vira só os dígitos do\n// número: sai o \":NN\" do aparelho; outro formato (o \"@lid\", um grupo) não vira número (\"\" = não compara, nunca \"diferente\").\nconst numeroDoJid = jid => { const s = String(jid || '').trim(); const [antes, dominio] = s.split('@'); if (dominio !== undefined && dominio !== 's.whatsapp.net' && dominio !== 'c.us') return ''; const d = String(antes || '').split(':')[0].replace(/\\D/g, ''); return /^\\d{10,13}$/.test(d) ? d : ''; };\n// A chave para comparar: o DDD e os 8 últimos dígitos (com ou sem o 55, com ou sem o 9 a mais; o fixo também).\nconst chaveTel = v => { let d = String(v || '').replace(/\\D/g, ''); if (d.length >= 12 && d.startsWith('55')) d = d.slice(2); return d.length === 10 || d.length === 11 ? d.slice(0, 2) + d.slice(-8) : ''; };\nconst trocados = [];\nconst estadoDe = r => String(r?.instance?.state || r?.state || (r?.error ? 'erro' : '') || 'desconhecido').toLowerCase();\nconst foraAgora = clientes.filter((c, k) => estadoDe(estados[k] || {}) !== 'open').length;\nconst geral = clientes.length >= 3 && foraAgora * 2 >= clientes.length;\nclientes.forEach((c, k) => {\n  const r = estados[k] || {};\n  const estado = estadoDe(r);\n  const { _conexao, ...dados } = c;\n  const s = Object.assign({ falhas: 0, avisado: false, desde: '', clinica: false, religou: false }, _conexao || {});\n  const m = motivos.find(x => x.name === c.instancia) || {};\n  const cod = Number(m.disconnectionReasonCode) || 0;\n  const codEm = m.disconnectionAt ? Date.parse(m.disconnectionAt) : 0;\n  if (estado === 'open') {\n    // DEC-352 (a decisão do Jean: a equipe reconecta só o mesmo número): a vigia nunca derruba nem para ninguém. Com outro\n    // número conectado (o ownerJid, do mesmo fetchInstances do motivo), ou sem conseguir ler o número, a assistente que\n    // estava parada pela desconexão não volta (numero_duvida) e o Jean é avisado uma vez; a que está respondendo segue. O\n    // desconectar fica só no status do painel, quando se sabe que foi a equipe que leu o código.\n    const dono = chaveTel(c.numero), conectado = chaveTel(numeroDoJid(m.ownerJid || m.owner || ''));\n    const diferente = !!dono && !!conectado && dono !== conectado;\n    if (diferente && !s.diferente_avisado) trocados.push({ ...dados, agora: agoraBR });\n    if (s.avisado) avisos.push({ ...dados, evento: 'voltou', estado, desde: s.desde, agora: agoraBR });\n    novo[c.cliente_id] = Object.assign({ falhas: 0, avisado: false, desde: '', clinica: false, religou: false, aberto_em: agoraISO, estado },\n      dono && (!conectado || diferente) ? { numero_duvida: true } : {}, diferente ? { diferente_avisado: true } : {});\n    return;\n  }\n  s.falhas += 1;\n  if (!s.desde) s.desde = agoraBR;\n  // O começo da queda em ISO. Estado gravado antes da DEC-257 (vigia de 10 em 10 minutos), sem o campo: conta 10 minutos\n  // por checagem anterior.\n  if (!s.inicio) s.inicio = new Date(Date.now() - (s.falhas - 1) * 10 * 60000).toISOString();\n  // DEC-257: o WhatsApp desfez o aparelho (401 ou 403, estado close, guardado depois da última vez conectado; sem essa hora (estado de antes da DEC-257),\n  // vale o começo desta queda, com 10 minutos de folga: um 401 de uma queda antiga, que a Evolution não apaga, não conta).\n  // Não volta sozinho: a clínica precisa reconectar, e ninguém religa.\n  const desdeLer = s.aberto_em ? Date.parse(s.aberto_em) - 60000 : Date.parse(s.inicio) - 10 * 60000;\n  if (estado === 'close' && [401, 403].includes(cod) && codEm && codEm >= desdeLer) s.precisa_ler = true;\n  const confirmada = s.precisa_ler || (s.falhas >= 2 && minutosDesde(s.inicio) >= 9);\n  const ler = !!s.precisa_ler;\n  if (confirmada && (!s.avisado || (ler && !s.avisado_ler))) {\n    s.avisado = true; if (ler) s.avisado_ler = true;\n    avisos.push({ ...dados, evento: 'caiu', estado, desde: s.desde, agora: agoraBR, precisa_ler: ler, minutos: Math.round(minutosDesde(s.inicio)) });\n  }\n  if (confirmada && (!s.clinica || (ler && !s.clinica_ler)) && ['close', 'connecting'].includes(estado) && !geral) {\n    s.clinica = true; if (ler) s.clinica_ler = true;\n    if (dados.email) avisosClinica.push({ ...dados, estado, desde: s.desde, agora: agoraBR, precisa_ler: ler });\n  }\n  // DEC-252: conexão travada (connecting) na queda confirmada: a vigia religa uma vez por queda (o \"Restart\" da\n  // Evolution, pela sessão guardada). Nunca desconecta ninguém (o logout é só do toque do dono, DEC-251).\n  if (confirmada && estado === 'connecting' && !ler && !s.religou && !geral) { s.religou = true; religar.push({ ...dados, desde: s.desde, agora: agoraBR }); }\n  s.estado = estado;   // sql/177 (DEC-331): a rx_assistente_conexao_lote para a assistente só com o estado real do WhatsApp\n  novo[c.cliente_id] = s;\n});\nreturn [{ json: { estados: novo, avisos, avisos_clinica: avisosClinica, religar, geral, trocados } }];"
       }
     },
     {
@@ -2235,7 +2235,7 @@
     },
     {
       "parameters": {
-        "jsCode": "// DEC-349 (sql/192): o último ramo de cada gatilho (o n8n 1.x roda os ramos de cima para baixo, um inteiro antes do outro,\n// e para no erro). Devolve os nós que rodaram nesta execução: a rodada só conta para a falha aberta cujo nó está entre\n// eles (o caminho dela; o outro gatilho, outra ação do webhook ou o sub-workflow não fecham a falha de um caminho quebrado).\n// NOS: os nós que \"continuam se falhar\", [nó, saída de erro] (0 = o item com o campo error na saída normal; N = a saída de\n// erro N): se um deles falhou, a rodada não é sucesso. TODOS: os nós do workflow. As duas listas são geradas; o\n// verificar.mjs confere. PORTA: a chamada sem assinatura ou token certo nunca conta (DEC-119).\nconst NOS = [[\"Estado (link)\", 0], [\"Pegar QR\", 0], [\"Estado da instância\", 0], [\"Buscar instância\", 0], [\"Buscar inboxes\", 0], [\"Avisar o cliente\", 0], [\"Notificar (no ar)\", 0], [\"Notificar (teste criado)\", 0], [\"Conferir inbox de teste\", 0], [\"Estado (vigia)\", 0], [\"Notificar (conexão)\", 0], [\"Registrar ação (painel)\", 0], [\"Avisar a clínica (WhatsApp caiu)\", 0], [\"Notificar (código não veio)\", 0], [\"Desfazer a sessão travada\", 1], [\"Religar a conexão travada\", 0], [\"Notificar (religou)\", 0], [\"Ler motivo da queda\", 0], [\"Religar para desfazer\", 0], [\"Desfazer de novo\", 0], [\"Ler motivo (vigia)\", 0], [\"Guardar o go-live parado\", 0], [\"Fechar o teste ao conectar\", 0], [\"Ler o número conectado\", 0], [\"Desconectar o outro número\", 0], [\"Avisar o dono (outro número)\", 0], [\"Gravar o número novo (dono)\", 0], [\"Desconectar o número trocado\", 0], [\"Avisar o dono (número trocado)\", 0], [\"Fechar o teste (Voltar)\", 0]];\nconst TODOS = [\"Webhook\", \"Porteiro\", \"Ler cadastros (link)\", \"Achar cliente\", \"Token vale?\", \"Responder erro\", \"Qual ação?\", \"Estado (link)\", \"Já conectado?\", \"Existe instância?\", \"Pegar QR\", \"Criar instância\", \"Responder\", \"Conectou\", \"De 5 em 5 minutos\", \"Ler cadastros (ciclo)\", \"Quem espera go-live\", \"Preparar (link)\", \"Preparar (ciclo)\", \"Um de cada vez\", \"Estado da instância\", \"Buscar instância\", \"Buscar inboxes\", \"Resolver inbox\", \"Dá para ligar?\", \"Ligar o cliente\", \"Ler FAQ\", \"Achar FAQ do cliente\", \"Tem FAQ?\", \"Ligar a FAQ\", \"Montar corpo do e-mail\", \"Avisar o cliente\", \"Notificar (no ar)\", \"Ainda não, tenta depois\", \"Criar inbox de teste\", \"Ajustar inbox de teste\", \"Montar dados do teste\", \"Gravar inbox no cadastro\", \"Montar e-mail de teste\", \"Enviar e-mail de teste\", \"Notificar (teste criado)\", \"Responder (teste)\", \"Tem inbox de teste?\", \"Conferir inbox de teste\", \"Inbox de teste existe?\", \"De 5 em 5 minutos (vigiar conexão)\", \"Ler cadastros (vigia)\", \"Quem vigiar\", \"Estado (vigia)\", \"Mudou a conexão?\", \"Notificar (conexão)\", \"Ler token do Chatwoot\", \"Pode mostrar o código?\", \"Responder (só pelo painel)\", \"Registrar ação (painel)\", \"Gravar estado da conexão\", \"Separar avisos (conexão)\", \"Uma vez por dia (grupos)\", \"Ler instâncias sem o ajuste\", \"Ignorar grupos na instância\", \"Marcar grupos ajustados\", \"Montar e-mail (WhatsApp caiu)\", \"Avisar a clínica (WhatsApp caiu)\", \"Separar avisos à clínica\", \"Notificar (código não veio)\", \"Responder (avisado)\", \"Sessão travada?\", \"Desfazer a sessão travada\", \"Separar quem religar\", \"Religar a conexão travada\", \"Notificar (religou)\", \"Ler motivo da queda\", \"Juntar o motivo\", \"Religar para desfazer\", \"Esperar a conexão abrir\", \"Desfazer de novo\", \"Esperar a limpeza da sessão\", \"Ler motivo (vigia)\", \"Conferir o número\", \"Guardar o go-live parado\", \"Fechar o teste ao conectar\", \"Responder (o teste fechou)\", \"Já foi ao ar?\", \"Ler o número conectado\", \"Conferir o número conectado\", \"Outro número?\", \"Desconectar o outro número\", \"Responder (outro número)\", \"Montar e-mail (outro número)\", \"Avisar o dono (outro número)\", \"Foi a equipe?\", \"Gravar o número novo (dono)\", \"Separar números trocados\", \"Desconectar o número trocado\", \"Montar e-mail (número trocado)\", \"Avisar o dono (número trocado)\", \"Fechar o teste (Voltar)\"];\nconst PORTA = () => true;\nif (!PORTA()) return [];\nconst rodou = n => { try { return $(n).isExecuted === true; } catch (e) { return false; } };\nconst falhou = ([n, s]) => {\n  try {\n    const x = $(n);\n    if (!x.isExecuted) return false;\n    return s ? x.all(s).length > 0 : x.all().some(i => i && i.json && typeof i.json === 'object' && 'error' in i.json && Object.keys(i.json).length <= 3);\n  } catch (e) { return false; }\n};\nconst comErro = NOS.filter(falhou).map(([n]) => n);\nconst nos = TODOS.filter(n => rodou(n) && !comErro.includes(n));\nreturn [{ json: { workflow: $workflow.name, execucao: String($execution.id || ''), teve_erro: comErro.length > 0, nos: nos.concat(comErro) } }];"
+        "jsCode": "// DEC-349 (sql/192): o último ramo de cada gatilho (o n8n 1.x roda os ramos de cima para baixo, um inteiro antes do outro,\n// e para no erro). Devolve os nós que rodaram nesta execução: a rodada só conta para a falha aberta cujo nó está entre\n// eles (o caminho dela; o outro gatilho, outra ação do webhook ou o sub-workflow não fecham a falha de um caminho quebrado).\n// NOS: os nós que \"continuam se falhar\", [nó, saída de erro] (0 = o item com o campo error na saída normal; N = a saída de\n// erro N): se um deles falhou, a rodada não é sucesso. TODOS: os nós do workflow. As duas listas são geradas; o\n// verificar.mjs confere. PORTA: a chamada sem assinatura ou token certo nunca conta (DEC-119).\nconst NOS = [[\"Estado (link)\", 0], [\"Pegar QR\", 0], [\"Estado da instância\", 0], [\"Buscar instância\", 0], [\"Buscar inboxes\", 0], [\"Avisar o cliente\", 0], [\"Notificar (no ar)\", 0], [\"Notificar (teste criado)\", 0], [\"Conferir inbox de teste\", 0], [\"Estado (vigia)\", 0], [\"Notificar (conexão)\", 0], [\"Registrar ação (painel)\", 0], [\"Avisar a clínica (WhatsApp caiu)\", 0], [\"Notificar (código não veio)\", 0], [\"Desfazer a sessão travada\", 1], [\"Religar a conexão travada\", 0], [\"Notificar (religou)\", 0], [\"Ler motivo da queda\", 0], [\"Religar para desfazer\", 0], [\"Desfazer de novo\", 0], [\"Ler motivo (vigia)\", 0], [\"Guardar o go-live parado\", 0], [\"Fechar o teste ao conectar\", 0], [\"Ler o número conectado\", 0], [\"Desconectar o outro número\", 0], [\"Avisar o dono (outro número)\", 0], [\"Gravar o número novo (dono)\", 0], [\"Fechar o teste (Voltar)\", 0], [\"Notificar (número diferente)\", 0]];\nconst TODOS = [\"Webhook\", \"Porteiro\", \"Ler cadastros (link)\", \"Achar cliente\", \"Token vale?\", \"Responder erro\", \"Qual ação?\", \"Estado (link)\", \"Já conectado?\", \"Existe instância?\", \"Pegar QR\", \"Criar instância\", \"Responder\", \"Conectou\", \"De 5 em 5 minutos\", \"Ler cadastros (ciclo)\", \"Quem espera go-live\", \"Preparar (link)\", \"Preparar (ciclo)\", \"Um de cada vez\", \"Estado da instância\", \"Buscar instância\", \"Buscar inboxes\", \"Resolver inbox\", \"Dá para ligar?\", \"Ligar o cliente\", \"Ler FAQ\", \"Achar FAQ do cliente\", \"Tem FAQ?\", \"Ligar a FAQ\", \"Montar corpo do e-mail\", \"Avisar o cliente\", \"Notificar (no ar)\", \"Ainda não, tenta depois\", \"Criar inbox de teste\", \"Ajustar inbox de teste\", \"Montar dados do teste\", \"Gravar inbox no cadastro\", \"Montar e-mail de teste\", \"Enviar e-mail de teste\", \"Notificar (teste criado)\", \"Responder (teste)\", \"Tem inbox de teste?\", \"Conferir inbox de teste\", \"Inbox de teste existe?\", \"De 5 em 5 minutos (vigiar conexão)\", \"Ler cadastros (vigia)\", \"Quem vigiar\", \"Estado (vigia)\", \"Mudou a conexão?\", \"Notificar (conexão)\", \"Ler token do Chatwoot\", \"Pode mostrar o código?\", \"Responder (só pelo painel)\", \"Registrar ação (painel)\", \"Gravar estado da conexão\", \"Separar avisos (conexão)\", \"Uma vez por dia (grupos)\", \"Ler instâncias sem o ajuste\", \"Ignorar grupos na instância\", \"Marcar grupos ajustados\", \"Montar e-mail (WhatsApp caiu)\", \"Avisar a clínica (WhatsApp caiu)\", \"Separar avisos à clínica\", \"Notificar (código não veio)\", \"Responder (avisado)\", \"Sessão travada?\", \"Desfazer a sessão travada\", \"Separar quem religar\", \"Religar a conexão travada\", \"Notificar (religou)\", \"Ler motivo da queda\", \"Juntar o motivo\", \"Religar para desfazer\", \"Esperar a conexão abrir\", \"Desfazer de novo\", \"Esperar a limpeza da sessão\", \"Ler motivo (vigia)\", \"Conferir o número\", \"Guardar o go-live parado\", \"Fechar o teste ao conectar\", \"Responder (o teste fechou)\", \"Já foi ao ar?\", \"Ler o número conectado\", \"Conferir o número conectado\", \"Outro número?\", \"Desconectar o outro número\", \"Responder (outro número)\", \"Montar e-mail (outro número)\", \"Avisar o dono (outro número)\", \"Foi a equipe?\", \"Gravar o número novo (dono)\", \"Separar números trocados\", \"Fechar o teste (Voltar)\", \"Gravou o número?\", \"Responder (número não gravado)\", \"Notificar (número diferente)\"];\nconst PORTA = () => true;\nif (!PORTA()) return [];\nconst rodou = n => { try { return $(n).isExecuted === true; } catch (e) { return false; } };\nconst falhou = ([n, s]) => {\n  try {\n    const x = $(n);\n    if (!x.isExecuted) return false;\n    return s ? x.all(s).length > 0 : x.all().some(i => i && i.json && typeof i.json === 'object' && 'error' in i.json && Object.keys(i.json).length <= 3);\n  } catch (e) { return false; }\n};\nconst comErro = NOS.filter(falhou).map(([n]) => n);\nconst nos = TODOS.filter(n => rodou(n) && !comErro.includes(n));\nreturn [{ json: { workflow: $workflow.name, execucao: String($execution.id || ''), teve_erro: comErro.length > 0, nos: nos.concat(comErro) } }];"
       },
       "id": "be04c0aa-3541-5e92-b6c5-6bf02f215d3f",
       "name": "Conferir erros da rodada",
@@ -2354,7 +2354,7 @@
     },
     {
       "parameters": {
-        "jsCode": "// DEC-352 (decisão do Jean): a equipe reconecta só o mesmo número; trocar o número é só do dono. Compara o número que\n// leu o código (o ownerJid da Evolution) com o número da clínica no cadastro, pelo DDD e os 8 últimos dígitos. Sem ler o\n// número (a Evolution não respondeu) ou sem número no cadastro, segue como conectado: quem decide se a assistente volta é a\n// vigia (de 5 em 5 minutos), que confere o número de novo e, na dúvida, não religa.\nconst c = $('Achar cliente').first().json;\nconst chave = v => { let d = String(v || '').replace(/\\D/g, ''); if (d.length > 11 && d.startsWith('55')) d = d.slice(2); return d.length >= 10 ? d.slice(0, 2) + d.slice(-8) : ''; };\nlet jid = '';\ntry { const r = $input.first().json; const inst = Array.isArray(r) ? r[0] : (r.instance || r); jid = String((inst && (inst.ownerJid || inst.owner)) || '').split('@')[0]; } catch (e) { jid = ''; }\nconst conectado = chave(jid), cadastro = chave(c.numero_conexao);\nreturn [{ json: { trocou: !!conectado && !!cadastro && conectado !== cadastro, numero_novo: String(jid || '').replace(/\\D/g, ''), final_cadastro: String(c.numero_conexao || '').slice(-4) } }];\n"
+        "jsCode": "// DEC-352 (decisão do Jean): a equipe reconecta só o mesmo número; trocar o número é só do dono. Compara o número que\n// leu o código (o ownerJid da Evolution) com o número da clínica no cadastro, pelo DDD e os 8 últimos dígitos. Sem ler o\n// número (a Evolution não respondeu) ou sem número no cadastro, segue como conectado: quem decide se a assistente volta é a\n// vigia (de 5 em 5 minutos), que confere o número de novo e, na dúvida, não religa.\nconst c = $('Achar cliente').first().json;\n// DEC-352: a mesma limpeza do número no go-live, no status do painel e na vigia. O jid do WhatsApp vira só os dígitos do\n// número: sai o \":NN\" do aparelho; outro formato (o \"@lid\", um grupo) não vira número (\"\" = não compara, nunca \"diferente\").\nconst numeroDoJid = jid => { const s = String(jid || '').trim(); const [antes, dominio] = s.split('@'); if (dominio !== undefined && dominio !== 's.whatsapp.net' && dominio !== 'c.us') return ''; const d = String(antes || '').split(':')[0].replace(/\\D/g, ''); return /^\\d{10,13}$/.test(d) ? d : ''; };\n// A chave para comparar: o DDD e os 8 últimos dígitos (com ou sem o 55, com ou sem o 9 a mais; o fixo também).\nconst chaveTel = v => { let d = String(v || '').replace(/\\D/g, ''); if (d.length >= 12 && d.startsWith('55')) d = d.slice(2); return d.length === 10 || d.length === 11 ? d.slice(0, 2) + d.slice(-8) : ''; };\nlet jid = '';\ntry { const r = $input.first().json; const inst = Array.isArray(r) ? r[0] : (r.instance || r); jid = numeroDoJid((inst && (inst.ownerJid || inst.owner)) || ''); } catch (e) { jid = ''; }\nconst conectado = chaveTel(jid), cadastro = chaveTel(c.numero_conexao);\nreturn [{ json: { trocou: !!conectado && !!cadastro && conectado !== cadastro, numero_novo: jid, final_cadastro: String(c.numero_conexao || '').slice(-4) } }];\n"
       },
       "id": "79944c77-99a7-468b-b1ef-f6b7019a281a",
       "name": "Conferir o número conectado",
@@ -2525,7 +2525,7 @@
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "-- DEC-352: o dono trocou o número pelo \"Trocar o número\": o número novo (o ownerJid, com o 55) vira o WhatsApp da clínica,\n-- para a vigia conferir contra ele. Só o dono chega aqui (a equipe com outro número é desconectada).\nSELECT rx_tabela_atualizar('cadastro', 'cliente_id', $1::jsonb) AS linhas;",
+        "query": "-- DEC-352: o dono trocou o número pelo \"Trocar o número\": o número novo (o ownerJid, com o 55) vira o WhatsApp da clínica,\n-- para a vigia conferir contra ele. Só o dono chega aqui (a equipe com outro número é desconectada).\nSELECT rx_tabela_atualizar('cadastro', 'cliente_id', $1::jsonb) AS linhas;\n-- Sem gravar (erro ou nenhuma linha), o \"Gravou o número?\" responde dizendo isso, nunca só \"conectado\".",
         "options": {
           "queryReplacement": "={{ [ JSON.stringify({ cliente_id: String($('Achar cliente').first().json.cliente_id || ''), numero_whatsapp: String($('Conferir o número conectado').first().json.numero_novo || '') }) ] }}"
         }
@@ -2562,82 +2562,6 @@
     },
     {
       "parameters": {
-        "method": "DELETE",
-        "url": "=https://rxsync-evolution-93znus-2c5a61-187-127-49-110.sslip.io/instance/logout/{{ $json.instancia }}",
-        "authentication": "genericCredentialType",
-        "genericAuthType": "httpHeaderAuth",
-        "options": {
-          "timeout": 15000
-        }
-      },
-      "id": "bc9cc6de-3696-4b05-beb6-11c46115a47d",
-      "name": "Desconectar o número trocado",
-      "notes": "DEC-352: outro número no WhatsApp da clínica: desconecta. Se falhar, a assistente continua parada (a vigia tenta de novo na próxima checagem).",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "alwaysOutputData": true,
-      "retryOnFail": true,
-      "maxTries": 2,
-      "waitBetweenTries": 3000,
-      "onError": "continueRegularOutput",
-      "position": [
-        -1516,
-        2658
-      ],
-      "credentials": {
-        "httpHeaderAuth": {
-          "id": "7RJK1QI2PSCAwlSg",
-          "name": "Evolution API"
-        }
-      }
-    },
-    {
-      "parameters": {
-        "jsCode": "// DEC-352: o e-mail ao dono, uma vez por troca (moldura da P12), sem o número de ninguém no texto.\nconst esc = s => String(s == null ? '' : s).replace(/[&<>\"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;', \"'\": '&#39;' })[ch]);\nreturn $input.all().map(i => i.json).filter(a => a.avisar && a.email).map(a => ({ json: { email: a.email, nome: a.nome, corpo:\n  '<div style=\"font-family:Arial,Helvetica,sans-serif;max-width:600px;margin:0 auto;padding:24px 16px;background:#FFFFFF;color:#15191C;font-size:16px;line-height:1.5\">'\n  + '<table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"margin:0 0 24px\"><tr><td style=\"vertical-align:middle;padding:0 10px 0 0\"><img src=\"https://rxsync.com.br/assets/email/rxsync-email.png\" width=\"32\" height=\"32\" alt=\"\" style=\"display:block;border:0\"></td><td style=\"vertical-align:middle;font-family:Arial,Helvetica,sans-serif;font-size:18px;font-weight:bold;color:#15191C\">RXSync</td></tr></table>'\n  + '<p style=\"font-size:18px;color:#15191C;margin:0 0 20px\"><strong>Outro número foi conectado ao WhatsApp do ' + esc(a.nome) + '.</strong></p>'\n  + '<p>O código do painel foi lido por um WhatsApp que não é o número da clínica. Por segurança, a RXSync desconectou esse número, e a assistente não responde por ele.</p>'\n  + '<p>Para reconectar o número da clínica: no painel, a tela Hoje, botão “Reconectar”, com o celular da clínica. Se a clínica trocou de número, a troca é sua: Conta › WhatsApp da clínica, botão “Trocar o número”, com o painel aberto até aparecer “Conectado”.</p>'\n  + '<p style=\"margin-top:28px\"><a href=\"https://rxsync.com.br/painel/#hoje\" style=\"color:#0A5148;font-weight:600\">Abrir o painel em Hoje</a></p>'\n  + '<p style=\"margin-top:28px\">Se não foi ninguém da clínica, responda este e-mail. Uma pessoa lê.</p>'\n  + '<p style=\"margin-top:28px\">Equipe RXSync<br><a href=\"mailto:contato@rxsync.com.br\" style=\"color:#4A545A\">contato@rxsync.com.br</a></p>'\n  + '<p style=\"font-size:12px;color:#4A545A;margin-top:32px;border-top:1px solid #E3E7E8;padding-top:16px\">RXSync Tecnologia e Automação em Saúde — CNPJ 52.970.673/0001-78</p></div>' } }));\n"
-      },
-      "id": "aeab9e97-07de-48e2-8b47-fa9a941989df",
-      "name": "Montar e-mail (número trocado)",
-      "type": "n8n-nodes-base.code",
-      "typeVersion": 2,
-      "position": [
-        -1516,
-        2858
-      ]
-    },
-    {
-      "parameters": {
-        "method": "POST",
-        "url": "https://api.resend.com/emails",
-        "authentication": "genericCredentialType",
-        "genericAuthType": "httpHeaderAuth",
-        "sendBody": true,
-        "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ from: 'RXSync <contato@rxsync.com.br>', to: [$json.email], reply_to: 'contato@rxsync.com.br', subject: 'Outro número foi conectado ao WhatsApp da clínica — ' + $json.nome, html: $json.corpo }) }}",
-        "options": {
-          "timeout": 15000
-        }
-      },
-      "id": "80f1e465-fa02-43d2-8ffa-09991f8e6702",
-      "name": "Avisar o dono (número trocado)",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "retryOnFail": true,
-      "maxTries": 3,
-      "waitBetweenTries": 3000,
-      "onError": "continueRegularOutput",
-      "position": [
-        -1266,
-        2858
-      ],
-      "credentials": {
-        "httpHeaderAuth": {
-          "id": "go96Vh6kalFyVktS",
-          "name": "Resend"
-        }
-      }
-    },
-    {
-      "parameters": {
         "operation": "executeQuery",
         "query": "-- DEC-352: o \"Voltar a atender no WhatsApp\" do painel em cache fecha o teste aberto de verdade (rx_teste_fechar, sql/193):\n-- o inbox_id volta à caixa do WhatsApp. Sem teste aberto, nada muda.\nSELECT rx_teste_fechar($1::text) AS teste_fechado;",
         "options": {
@@ -2658,6 +2582,120 @@
         "postgres": {
           "id": "y4Xsufqpm5xfLr96",
           "name": "Postgres RXSync"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "e352-0004",
+              "leftValue": "={{ Number($json.linhas) >= 1 }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "ef8e2fd8-7fa2-4776-b8a9-e065eaf77e31",
+      "name": "Gravou o número?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -2050,
+        118
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: false, numero_nao_gravado: true, mensagem: 'O WhatsApp conectou, mas não consegui guardar o número novo da clínica. A assistente não volta a responder por ele até isso ser resolvido: responda um e-mail da RXSync ou toque em \"Trocar o número\" de novo daqui a alguns minutos.' }) }}",
+        "options": {}
+      },
+      "id": "ee94e942-e9d2-4d5c-b382-2b534cb108a6",
+      "name": "Responder (número não gravado)",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        -1850,
+        268
+      ]
+    },
+    {
+      "id": "82d4d4e7-9058-4d7e-9171-93cbd7ecf610",
+      "name": "Notificar (número diferente)",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "onError": "continueRegularOutput",
+      "position": [
+        -1516,
+        2708
+      ],
+      "parameters": {
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "h3mha5Vz9UKKlWZM",
+          "cachedResultName": "02 - Sistema - Avisos"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "categoria": "alertas",
+            "texto": "=🔁 WhatsApp com outro número\n\n{{ $json.nome }} ({{ $json.cliente_id }})\nInstância: {{ $json.instancia }}\n\nO número conectado não é o do cadastro da clínica (o número mascarado fica fora deste aviso). A vigia não desconectou ninguém: só não religa a assistente que estava parada pela desconexão. Se a clínica trocou de número de verdade, o dono faz em Conta › WhatsApp da clínica, botão \"Trocar o número\" (o número novo é gravado); se não, peça para reconectar o número da clínica pelo \"Reconectar\" da tela Hoje.\nContato: {{ $json.alerta || $json.email || '-' }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "categoria",
+              "displayName": "categoria",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "texto",
+              "displayName": "texto",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "cliente_id",
+              "displayName": "cliente_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "mode": "each",
+        "options": {
+          "waitForSubWorkflow": false
         }
       }
     }
@@ -3706,7 +3744,7 @@
       "main": [
         [
           {
-            "node": "Fechar o teste ao conectar",
+            "node": "Gravou o número?",
             "type": "main",
             "index": 0
           }
@@ -3717,23 +3755,7 @@
       "main": [
         [
           {
-            "node": "Desconectar o número trocado",
-            "type": "main",
-            "index": 0
-          },
-          {
-            "node": "Montar e-mail (número trocado)",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Montar e-mail (número trocado)": {
-      "main": [
-        [
-          {
-            "node": "Avisar o dono (número trocado)",
+            "node": "Notificar (número diferente)",
             "type": "main",
             "index": 0
           }
@@ -3745,6 +3767,24 @@
         [
           {
             "node": "Responder (o teste fechou)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gravou o número?": {
+      "main": [
+        [
+          {
+            "node": "Fechar o teste ao conectar",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Responder (número não gravado)",
             "type": "main",
             "index": 0
           }

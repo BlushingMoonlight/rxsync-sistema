@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 23 (DEC-352, a aba fechada antes da enquete): a assistente parou pela desconexão, alguém da equipe leu o código com outro número e fechou o painel antes da conferência. Esperado: a vigia vê outro número conectado, não religa a assistente, desconecta o número e avisa o dono. (antes: psql -c \"INSERT INTO cadastro (cliente_id, nome_exibicao, email, plano, status, ativo, instancia_evolution, data_golive, inbox_id, inbox_id_whatsapp, numero_whatsapp, representante_nome, pausa_conexao_em) VALUES ('CLI-T352V', 'Clínica CLI-T352V', 'cli-t352v@clinica.test', 'Essencial', 'Ativo', 'NAO', 'cli-t352v', '2026-10-01 10:00:00', '9361', '9361', '5548999990000', 'Dra. Ana', '2026-12-11 18:00')\")",
+  "_sobre": "Workflow 23 (DEC-352, a aba fechada antes da enquete): a assistente parou pela desconexão, alguém da equipe leu o código com outro número e fechou o painel antes da conferência. Esperado: a vigia vê outro número conectado e só não religa a assistente parada; não desconecta ninguém e avisa o Jean (uma vez). (antes: psql -c \"INSERT INTO cadastro (cliente_id, nome_exibicao, email, plano, status, ativo, instancia_evolution, data_golive, inbox_id, inbox_id_whatsapp, numero_whatsapp, representante_nome, pausa_conexao_em) VALUES ('CLI-T352V', 'Clínica CLI-T352V', 'cli-t352v@clinica.test', 'Essencial', 'Ativo', 'NAO', 'cli-t352v', '2026-10-01 10:00:00', '9361', '9361', '5548999990000', 'Dra. Ana', '2026-12-11 18:00')\")",
   "inicio": "Ler cadastros (vigia)",
   "itens": [
     {}
@@ -22,13 +22,12 @@
   "mostrar_corpo_http": true,
   "_depois_sql": "SELECT ativo FROM cadastro WHERE cliente_id = 'CLI-T352V'",
   "_espera": [
-    "Desconectar o número trocado",
-    "logout/cli-t352v",
-    "Outro número foi conectado ao WhatsApp",
-    "cli-t352v@clinica.test",
+    "Notificar (número diferente)",
+    "WhatsApp com outro número",
     "[{\"ativo\":\"NAO\"}]"
   ],
   "_nao_espera": [
+    "logout",
     "\"ativo\":\"SIM\""
   ]
 }

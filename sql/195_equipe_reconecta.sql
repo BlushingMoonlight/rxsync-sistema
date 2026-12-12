@@ -7,12 +7,14 @@ SET LOCAL statement_timeout = '60s';
 --   (conexao_qr_nao_veio) passam a valer também para a equipe: é a reconexão da mesma instância, do número que já
 --   atende. Antes do go-live (o primeiro "Conectar o WhatsApp", em que se escolhe o número) e o "Trocar o número"
 --   continuam só do dono (rx_conexao_numero, sql/157 e sql/161, segue só do dono). Depois que o código é lido, o
---   workflow 23 confere o número: a equipe que conectou outro número é desconectada na hora (DEC-352).
+--   workflow 23 confere o número: a equipe que conectou outro número é desconectada na hora (DEC-352); a vigia só não
+--   religa (abaixo).
 --   rx_painel_pode (a do sql/100): igual, com a exceção acima marcada "sql/195".
 --   rx_mensagem_reservar (a de 4 argumentos, do sql/163): igual, e a mensagem na caixa do teste de uma clínica nunca
 --     chama a rx_calada_avisar (o aviso falso "calada" da DEC-316 com a assistente parada e alguém testando).
 --   rx_assistente_conexao_lote (a do sql/177): a vigia do 23 confere o número conectado (o ownerJid) contra o do cadastro;
---     com outro número (numero_trocado), a assistente para e não volta; sem ler o número (numero_duvida), a parada não volta.
+--     com outro número ou sem ler o número (numero_duvida), a assistente parada pela desconexão não volta. Nunca para nem
+--     derruba ninguém por isso (o desconectar é só do status do painel, quando foi a equipe que leu o código).
 --   rx_central_clinicas (a do sql/110): igual, só o e-mail "Sua conta RXSync foi reativada" passa a citar o "Reconectar"
 --     da tela Hoje (o trecho marcado "sql/195"; o caminho antigo, Conta › WhatsApp da clínica, saiu do painel).
 -- Quem usa: o workflow 23 ("Ler cadastros (link)", _recusa), o rx_painel_cadastro_gravar, o workflow 10 ("Reservar mensagem")
@@ -425,11 +427,9 @@ CREATE OR REPLACE FUNCTION rx_assistente_conexao_lote(p_estados jsonb, p_geral b
 DECLARE r record; v_res text; v_parou int := 0; v_voltou int := 0;
 BEGIN
   FOR r IN SELECT key AS cli, value AS s FROM jsonb_each(COALESCE(p_estados, '{}'::jsonb)) LOOP
-    -- sql/195 (DEC-352): outro número no WhatsApp da clínica (o ownerJid diferente do número do cadastro): a assistente para e
-    -- não volta; sem ler o número (numero_duvida), a parada não volta (fechado na dúvida).
-    IF COALESCE((r.s ->> 'numero_trocado')::boolean, false) THEN
-      v_res := rx_assistente_conexao(r.cli, false);
-    ELSIF COALESCE((r.s ->> 'falhas')::int, 0) = 0 AND COALESCE((r.s ->> 'numero_duvida')::boolean, false) THEN
+    -- sql/195 (DEC-352): outro número no WhatsApp da clínica (o ownerJid diferente do número do cadastro) ou o número que não
+    -- deu para ler (numero_duvida): a parada pela desconexão não volta. A vigia nunca para nem derruba ninguém por isso.
+    IF COALESCE((r.s ->> 'falhas')::int, 0) = 0 AND COALESCE((r.s ->> 'numero_duvida')::boolean, false) THEN
       v_res := 'igual';
     ELSIF COALESCE((r.s ->> 'falhas')::int, 0) = 0 THEN
       v_res := rx_assistente_conexao(r.cli, true);
@@ -444,4 +444,4 @@ BEGIN
   END LOOP;
   RETURN jsonb_build_object('parou', v_parou, 'voltou', v_voltou);
 END $$;
-COMMENT ON FUNCTION rx_assistente_conexao_lote(jsonb, boolean) IS 'A vigia do 23 (Gravar estado da conexão) aplica a regra a cada clínica vigiada (sql/177, DEC-331): aberta agora, volta; a queda confirmada com o estado real do WhatsApp (close ou connecting), sem o problema geral do nosso lado, para; outro número conectado, para, e sem ler o número, a parada não volta (sql/195, DEC-352). Devolve as contagens.';
+COMMENT ON FUNCTION rx_assistente_conexao_lote(jsonb, boolean) IS 'A vigia do 23 (Gravar estado da conexão) aplica a regra a cada clínica vigiada (sql/177, DEC-331): aberta agora, volta; a queda confirmada com o estado real do WhatsApp (close ou connecting), sem o problema geral do nosso lado, para; outro número conectado ou sem ler o número, a parada não volta, e ninguém para por isso (sql/195, DEC-352). Devolve as contagens.';

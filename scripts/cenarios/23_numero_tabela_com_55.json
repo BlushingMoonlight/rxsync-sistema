@@ -1,0 +1,63 @@
+{
+  "_sobre": "Workflow 23 (DEC-352, a tabela da limpeza do número): a equipe leu o código; cadastro 5548999990000, jid 5548999990000@s.whatsapp.net (com o 55 nos dois). Esperado: não é \"diferente\": segue como conectado.",
+  "inicio": "Já conectado?",
+  "itens": [
+    {
+      "instance": {
+        "state": "open"
+      }
+    }
+  ],
+  "fixos": {
+    "Achar cliente": [
+      {
+        "cliente_id": "CLI-T352N",
+        "instancia": "cli-t352n",
+        "no_ar": true,
+        "email": "t352n@clinica.test",
+        "nome_exibicao": "Clínica Número Certo",
+        "numero_conexao": "5548999990000"
+      }
+    ],
+    "Ler cadastros (link)": [
+      {
+        "cliente_id": "CLI-T352N",
+        "_papel": "equipe"
+      }
+    ]
+  },
+  "simular": {
+    "Ler o número conectado": [
+      {
+        "instance": {
+          "ownerJid": "5548999990000@s.whatsapp.net"
+        }
+      }
+    ],
+    "Fechar o teste ao conectar": [
+      {
+        "teste_fechado": false
+      }
+    ],
+    "Desconectar o outro número": [
+      {
+        "status": "SUCCESS"
+      }
+    ],
+    "Avisar o dono (outro número)": [
+      {
+        "id": "x"
+      }
+    ]
+  },
+  "seguir": true,
+  "mostrar_corpo_http": true,
+  "_espera": [
+    "Fechar o teste ao conectar",
+    "\"status\":\"conectado\""
+  ],
+  "_nao_espera": [
+    "Desconectar o outro número",
+    "numero_trocado"
+  ]
+}
