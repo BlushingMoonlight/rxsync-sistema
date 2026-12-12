@@ -21,7 +21,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-360**; estão reservadas a DEC-354 (do #450, tirar uma clínica do programa de indicação) e as DEC-356 a DEC-358; a DEC-355 e a DEC-359 já entraram; a DEC-347 está reservada para outro PR; a DEC-342 é do #450 (indicação); as DEC-295 a DEC-310 são dos PRs da pilha aberta em 08/12/2026, e as DEC-311 a DEC-313, dos consertos do Reservio),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-361**; estão reservadas a DEC-354 (do #450, tirar uma clínica do programa de indicação) e as DEC-356 a DEC-358; a DEC-355, a DEC-359 e a DEC-360 já entraram; a DEC-347 está reservada para outro PR; a DEC-342 é do #450 (indicação); as DEC-295 a DEC-310 são dos PRs da pilha aberta em 08/12/2026, e as DEC-311 a DEC-313, dos consertos do Reservio),
 correspondente.
 
 ## Índice
@@ -370,6 +370,7 @@ correspondente.
 | [DEC-337](#dec-337) | A `RX-TESTE` é a clínica de teste da cobrança (`sql/180`) e do roteiro de testes; o workflow 02 aceita a `RX-TESTE` | vigente | — |
 | [DEC-343](#dec-343) | APAGA DADO: a clínica de teste antiga, `RX-TESTE-INTERNA`, sai do banco de produção pelo "Excluir" da Central (`sql/186`), com o ok do Jean e o snapshot do dia | vigente | — |
 | [DEC-355](#dec-355) | O número conectado é sempre o da clínica, antes e depois do go-live (decisão do Jean): outro número desconecta na hora e nada é gravado; só o dono, pela sessão, troca; o go-live nunca grava um número diferente do escolhido; a Evolution sem o `ownerJid` fica sem reserva (a documentação não traz outro caminho); o `verificar.mjs` acusa o SQL que cria tabela, acrescenta ou renomeia coluna sem `SELECT rx_leitura_liberar();` e enxerga o `SECURITY DEFINER` depois do corpo (também `$f1$`) | vigente | — |
+| [DEC-360](#dec-360) | O simulador dos cenários segue o n8n 2.x: a ordem v1 (o ramo de cima no desenho roda inteiro antes do de baixo, depth-first; o noOp roda e o laço do "Um de cada vez" dá a volta) e o `{success: true}` do Postgres que roda uma consulta que não é só SELECT e não devolve linha | vigente | — |
 | [DEC-359](#dec-359) | O aviso ao dono, uma vez por ocorrência, quando o ciclo de 5 minutos do go-live desconecta outro número; o conferidor pega o `ADD x tipo` sem a palavra `COLUMN` | vigente | — |
 | [DEC-353](#dec-353) | A leitura do orquestrador: o workflow 07 (MCP Server Trigger) e o usuário `rx_leitura`, só de leitura, sem a `config_segredos` e as colunas de senha, token, chave e hash, sem máscara (decisão do Jean); as leituras prontas e a consulta livre conferida, até 1.000 linhas (`sql/194`) | vigente | — |
 | [DEC-352](#dec-352) | O WhatsApp da clínica (o estado e o "Reconectar") em Hoje, a 1 toque; o "Testar a assistente" roda em paralelo e nunca tira a assistente do WhatsApp; sai o "Voltar a atender no WhatsApp" (o fluxo, o encaixe, a prancheta e o código: o 23, o 10, o 24, o `sql/195`, o `sql/196` e o painel) | vigente | — |
@@ -10997,3 +10998,33 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
 - **Origem:** as pendências do #467, trazidas pelo orquestrador em 12/12/2026.
 - **Mapa:** `docs/mapa/clientes.md` (o ciclo do go-live e as decisões), `docs/mapa/sistema.md` (o conferidor e as decisões)
   e `docs/mapa/funcionalidades.md` (3.57 e 7.45).
+
+### DEC-360
+**O simulador dos cenários segue o n8n 2.x: a ordem v1 (depth-first, o noOp roda) e o `{success: true}` do Postgres**
+- **Data:** 12/12/2026.
+- **Contexto:** o #469 (DEC-359) deixou passar dois bugs que o simulador escondia, e o revisor só os pegou lendo o
+  workflow. O `scripts/simular_workflow.mjs` rodava os nós numa fila (em largura: os ramos lado a lado), parava no nó
+  "Não fazer nada" (noOp, como o "Ainda não, tenta depois" do 23), de modo que o laço do "Um de cada vez" nunca dava a
+  volta, e devolvia zero itens (ou o item vazio do "sempre devolver algo") quando o Postgres não trazia linha.
+- **Decisão (pedida pelo orquestrador):** o simulador reproduz o que o n8n faz, conferido no código do n8n-core 2.40.3 e
+  do n8n-nodes-base 2.40.2 (os do n8n 2.40.5 da produção) e no 2.50.9, iguais nos dois pontos:
+  - **a ordem v1** (todos os workflows têm `"executionOrder": "v1"`): uma pilha. Quando um nó liga a dois ou mais, o de
+    cima no desenho (menor y; no empate, o da esquerda) roda primeiro e o ramo dele vai inteiro até o fim antes do outro
+    (o `nodesToAdd.sort` e o `unshift` do `workflow-execute.js`); ramo sem item não roda. O "Conferir erros da rodada"
+    (DEC-349) perdeu a regra especial do simulador: fica por último porque está abaixo de todos, como no n8n. O noOp
+    passa os itens adiante, e o laço do "Um de cada vez" dá a volta de verdade;
+  - **o Postgres:** "Executar consulta" com uma consulta que não é só SELECT (o `isSelectQuery` do nó, copiado: tira os
+    textos e comentários, separa por `;` e olha o comando fora dos parênteses, então o `WITH ... DELETE ... SELECT` é
+    SELECT e o `INSERT ... RETURNING` não é) e que não devolve linha solta um item `{success: true}`; no lote "single"
+    (o padrão), um só para o nó todo; no "independently" e no "transaction", um por item;
+  - os cenários que provam: `23_golive_laco_duas_clinicas_avisa_as_duas` (o laço dá a volta com duas clínicas),
+    `23_vigia_ordem_ramo_de_cima_inteiro_primeiro` (depth-first), `23_golive_marca_existente_postgres_success` e
+    `23_golive_marca_existente_nao_avisa_de_novo` (o `{success: true}` e o "Avisar?" que confere a chave). Os quatro
+    falham com o simulador de antes.
+- **Por quê:** um cenário verde num simulador que não roda como o n8n é falsa segurança; o #469 mostrou isso.
+- **Descartado:** consertar agora os cenários ou workflows que passaram a falhar (vão às pendências do PR, um por vez);
+  simular o nó Merge (nenhum workflow usa) e a ordem antiga (v0), que nenhum workflow usa.
+- **Situação:** vigente.
+- **Código antigo:** —
+- **Origem:** as pendências do #469, trazidas pelo orquestrador em 12/12/2026.
+- **Mapa:** `docs/mapa/sistema.md` (os cenários do simulador e as decisões).
