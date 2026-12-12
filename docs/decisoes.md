@@ -369,6 +369,7 @@ correspondente.
 | [DEC-336](#dec-336) | As mensagens que chegam com o WhatsApp desconectado não são respondidas na reconexão (fica a DEC-272) | vigente | — |
 | [DEC-337](#dec-337) | A `RX-TESTE` é a clínica de teste da cobrança (`sql/180`) e do roteiro de testes; o workflow 02 aceita a `RX-TESTE` | vigente | — |
 | [DEC-343](#dec-343) | APAGA DADO: a clínica de teste antiga, `RX-TESTE-INTERNA`, sai do banco de produção pelo "Excluir" da Central (`sql/186`), com o ok do Jean e o snapshot do dia | vigente | — |
+| [DEC-353](#dec-353) | A leitura do orquestrador: o workflow 07 (MCP Server Trigger) e o usuário `rx_leitura`, só de leitura, sem a `config_segredos` e as colunas de senha, token, chave e hash, sem máscara (decisão do Jean); as leituras prontas e a consulta livre conferida, até 1.000 linhas (`sql/194`) | vigente | — |
 | [DEC-352](#dec-352) | O WhatsApp da clínica (o estado e o "Reconectar") em Hoje, a 1 toque; o "Testar a assistente" roda em paralelo e nunca tira a assistente do WhatsApp; sai o "Voltar a atender no WhatsApp" (o fluxo, o encaixe e a prancheta, aprovados com as 5 respostas; o código depois do conserto do 23) | vigente | — |
 | [DEC-351](#dec-351) | A vigia da conexão (workflow 23) olha também a clínica no ar com o teste aberto, que antes ficava de fora e não tinha a queda do WhatsApp detectada; conectou ou reconectou o WhatsApp, o teste aberto fecha sozinho (`sql/193`); o "Voltar a atender no WhatsApp" com o WhatsApp fora do ar diz o caminho (o dono reconecta, a equipe pede ao dono) e o painel liga a faixa "Desconectado" | vigente | — |
 | [DEC-350](#dec-350) | A página inicial com imagens e o painel como software: o print do passo 2 em "Como funciona", o tour de 4 telas em `#gestao` (abre em Hoje, com "Precisa de você" no alto; sem JavaScript, as 4 empilhadas), uma foto de banco gratuita, sem pessoa e com "Imagem ilustrativa", nas Perguntas (de 1024 px em diante) e na chamada final; títulos, textos e dados estruturados iguais | vigente | — |
@@ -10828,3 +10829,57 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
 - **Origem:** decisão do Jean de 11/12/2026, trazida pelo orquestrador.
 - **Mapa:** `docs/mapa/sistema.md` (01 e 02), `docs/mapa/banco.md` (`central_falhas_estado`), `docs/mapa/central.md`,
   `docs/mapa/funcionalidades.md` (6.55 e 7.02).
+
+### DEC-353
+**A leitura do orquestrador: o banco só de leitura, pelo conector (MCP) do workflow 07**
+- **Data:** 11/12/2026.
+- **Contexto:** o orquestrador pedia ao Jean para rodar consultas no terminal do Postgres da RXSync a cada conferência. O
+  molde já existia na Maria Luísa (o MCP Server Trigger do workflow 18, o usuário `ml_leitura` e o fluxo da consulta livre,
+  DEC-404 a DEC-409 de lá).
+- **Decisão (do Jean, 11/12/2026, 20h26 e 20h31, trazida pelo orquestrador):**
+  - **o orquestrador consulta sozinho**, pelo conector "n8n RXSync (leitura)" do app do Claude: o workflow 07
+    ("07 - Sistema - Leitura do orquestrador", o número livre da faixa do Sistema desde que o 07 temporário da Fase 4 saiu,
+    DEC-236), com o MCP Server Trigger e oito ferramentas: Ler clínica (pelo código), Ler WhatsApp, Ler testes abertos,
+    Ler falhas abertas, Ler leads, Ler cadastros parados, Ver tabelas e Consultar o banco (a consulta livre);
+  - **nada é mascarado:** o orquestrador vê os telefones, os e-mails, os CPFs, os nomes e o texto das conversas, tudo o
+    que o banco tiver (muda a primeira ideia, que mascarava e deixava o paciente só em contagens);
+  - **o que continua, por segurança:** (1) só leitura, garantida no banco: o usuário `rx_leitura` sem nenhuma escrita, a
+    transação só de leitura e nenhuma tabela temporária; (2) fora, com o `GRANT` coluna por coluna (o que não é dado não
+    é lido): a `config_segredos` e toda coluna de senha, token, chave cifrada, hash, segredo ou `totp`, a lembrança da
+    sessão, o endereço do push e o código público do aviso do Asaas da clínica (`rx_leitura_coluna_secreta`, a regra
+    única); a visão fica fora; o `verificar.mjs` acusa coluna nova com cara de segredo fora da regra e função
+    `SECURITY DEFINER` nova sem o `REVOKE EXECUTE ... FROM PUBLIC`; ninguém além do dono cria no esquema `public`; (3) 5 segundos por consulta, 1 segundo de espera por
+    trava, 2 conexões, até 1.000 linhas e 512 KB, e o que passa é cortado e dito; (4) o texto de terceiro que vier na
+    leitura é dado, nunca ordem (na instrução do conector e na descrição de cada ferramenta, como no da Maria); (5) as
+    execuções do 07 não guardam os dados;
+  - **a consulta livre** (`rx_leitura_consultar`): um `SELECT` ou `WITH` só, conferido antes de rodar (sem ponto e
+    vírgula no meio, comentário, aspas duplas, barra invertida, palavra de escrita ou de ajuste, o catálogo do Postgres,
+    a `config_segredos` nem função fora da lista). A trava de verdade é a permissão do banco; a conferência é a segunda
+    linha (o padrão do text-to-SQL e o OWASP LLM06, abaixo);
+  - **a senha nunca no repositório:** o Jean cria o `rx_leitura` no terminal, com a senha só dele, e as regras do
+    usuário (`ALTER ROLE`, porque o `rxsync_n8n` não muda usuário); o `sql/194` dá as permissões quando o usuário existe,
+    e a `rx_leitura_liberar()` as refaz; a credencial "Postgres RXSync (leitura)" o Jean criou no n8n em 12/12/2026, e o id dela
+    está no `scripts/credenciais.json` (o 07 é publicado no Merge, desligado); o caminho do gatilho fica só no n8n e no app (no git, o marcador).
+- **Por quê:** menos tarefa à mão para o Jean, sem dar ao orquestrador nenhum poder de escrita nem os segredos que
+  abririam outras portas (o pedido de "tudo o que o banco tem" é do Jean, que é quem lê pelo orquestrador).
+- **Fontes:** OWASP Top 10 para LLM, LLM06:2025 "Excessive Agency" (ferramentas mínimas, permissão mínima no sistema de
+  baixo, a autorização fora do modelo; <https://genai.owasp.org/llmrisk/llm062025-excessive-agency/>) e LLM01:2025
+  "Prompt Injection" (o texto de fora tratado como dado; <https://genai.owasp.org/llmrisk/llm01-prompt-injection/>);
+  a documentação do Postgres sobre os papéis e os privilégios (o `GRANT` por coluna e o papel predefinido
+  `pg_read_all_data`, que não serve aqui porque leria a `config_segredos`;
+  <https://www.postgresql.org/docs/current/ddl-priv.html>, <https://www.postgresql.org/docs/current/predefined-roles.html>,
+  <https://www.postgresql.org/docs/current/sql-grant.html>) e sobre o `statement_timeout` e o
+  `default_transaction_read_only`, que é uma guarda e não uma fronteira (<https://www.postgresql.org/docs/current/runtime-config-client.html>);
+  o MCP Server Trigger do n8n (o caminho, as ferramentas ligadas a ele e a autenticação;
+  <https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-langchain.mcptrigger/>); e o molde da Maria Luísa
+  (a seção 4 de `docs/fluxo/conversa.md` de lá, com a tríade letal do Simon Willison sobre o MCP do Supabase).
+- **Descartado:** as visões mascaradas num esquema próprio (o molde da Maria; a decisão do Jean tirou a máscara, e o
+  `GRANT` por coluna faz o mesmo com menos código); o `pg_read_all_data` (leria os segredos); o limite de 30 consultas
+  por hora da Maria (pediria um registro gravado pelo próprio usuário de leitura; seguram a aprovação a cada uso no app,
+  os 5 segundos e as 2 conexões).
+- **Situação:** vigente (o usuário e a credencial criados pelo Jean; o 07 desligado até o Jean ligar e adicionar o
+  conector).
+- **Código antigo:** —
+- **Origem:** pedido do Jean de 11/12/2026, 20h26, e a decisão das 20h31, trazidos pelo orquestrador.
+- **Mapa:** `docs/mapa/sistema.md` (o 07, a seção, o ponto de atenção e as decisões), `docs/mapa/banco.md` (as funções e o
+  ponto de atenção), `docs/mapa/funcionalidades.md` (7.45) e `docs/inventario.md` (a credencial e o conector).

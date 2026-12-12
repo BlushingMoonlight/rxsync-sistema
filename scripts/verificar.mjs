@@ -8,7 +8,8 @@ const CREDENCIAIS = JSON.parse(fs.readFileSync('scripts/credenciais.json', 'utf8
 // A lista em si: nome e id únicos, id no formato do n8n, sem valor secreto.
 for (const [i, k] of CREDENCIAIS.entries()) {
   if (!k.nome || !k.tipo || !k.servico || !Array.isArray(k.nos) || !Array.isArray(k.hosts)) erro(`scripts/credenciais.json: a credencial ${i + 1} precisa de nome, tipo, servico, nos e hosts`);
-  if (!/^[A-Za-z0-9]{16}$/.test(String(k.id || ''))) erro(`scripts/credenciais.json: "${k.nome}" sem um id válido do n8n`);
+  // Credencial ainda não criada no n8n: o id começa com "a-criar" e a publicação deixa o workflow de fora (DEC-321, DEC-353).
+  if (!/^[A-Za-z0-9]{16}$/.test(String(k.id || '')) && !/^a-criar-[a-z0-9-]+$/.test(String(k.id || ''))) erro(`scripts/credenciais.json: "${k.nome}" sem um id válido do n8n`);
   if (CREDENCIAIS.findIndex(x => x.nome === k.nome) !== i || CREDENCIAIS.findIndex(x => x.id === k.id) !== i) erro(`scripts/credenciais.json: nome ou id repetido em "${k.nome}"`);
 }
 // A comparação de JSON é pelo conteúdo, nunca pelo texto (ordem das chaves e espaço não contam).
@@ -369,11 +370,29 @@ for (const f of fs.existsSync('n8n') ? fs.readdirSync('n8n').filter(x => x.endsW
   if (/^01 - /.test(w.name)) {
     if (w.connections['A falha não é do 02?']?.main?.[1]?.[0]?.node !== 'Avisar por e-mail (falha)') erro(`${f}: a falha do próprio 02 precisa sair por e-mail ("A falha não é do 02?" → "Avisar por e-mail (falha)")`);
   }
+  // O 07 (a leitura do orquestrador, sql/194, DEC-353): só o MCP Server Trigger, as ferramentas do banco e a nota; toda
+  // ferramenta pela credencial da leitura, só "SELECT rx_leitura_...($1)" (nada que grave); a credencial da leitura e o
+  // MCP Server Trigger não aparecem em outro workflow; o 07 não guarda execuções.
+  {
+    const ehSete = /^07 - /.test(w.name);
+    for (const n of w.nodes) {
+      const leitura = Object.values(n.credentials || {}).some(c => c?.name === 'Postgres RXSync (leitura)');
+      if (!ehSete && (leitura || /mcpTrigger$/.test(n.type))) erro(`${f}: o nó "${n.name}" usa a leitura do orquestrador (a credencial ou o MCP Server Trigger) fora do 07 (DEC-353)`);
+      if (!ehSete) continue;
+      if (!['@n8n/n8n-nodes-langchain.mcpTrigger', 'n8n-nodes-base.postgresTool', 'n8n-nodes-base.stickyNote'].includes(n.type)) erro(`${f}: o 07 só tem o MCP Server Trigger, as ferramentas do banco e a nota; "${n.name}" é ${n.type} (DEC-353)`);
+      if (n.type === 'n8n-nodes-base.postgresTool' && (!leitura || n.parameters?.operation !== 'executeQuery' || !/^SELECT rx_leitura_[a-z_]+\(\$1(::int)?\) AS [a-z_]+;$|^SELECT rx_leitura_[a-z_]+\(\) AS [a-z_]+;$/.test(String(n.parameters?.query || ''))))
+        erro(`${f}: a ferramenta "${n.name}" do 07 só roda "SELECT rx_leitura_...($1)" pela credencial "Postgres RXSync (leitura)" (DEC-353)`);
+    }
+    if (ehSete && (w.settings?.saveDataSuccessExecution !== 'none' || w.settings?.saveDataErrorExecution !== 'none' || w.settings?.saveManualExecutions !== false))
+      erro(`${f}: o 07 não pode guardar execuções (o resultado da leitura passa pelos nós; DEC-353)`);
+  }
   // N-52 (DEC-148, sql/062): a IA nunca escolhe a clínica nem o código. Em nenhum workflow um $fromAI dá a clínica, o
   // código, o token ou a sessão; o 10, o 13 e o 26 não usam o token do painel (nem na linha inteira do cadastro, que vem
   // pela rx_cadastro_sem_token); o 10 → 13, as ferramentas do 13 → 24 e o 26 → 24 vão com um código de uso único pedido ao
   // banco a cada chamada; a entrada "ações" do 13 pela internet saiu, e só o próprio 13 chama a "Ferramenta do assistente".
-  for (const t of textos) {
+  // A exceção é o 07 (a leitura do orquestrador, DEC-353): quem pergunta é o orquestrador, que lê qualquer clínica, só
+  // pelo rx_leitura (sem escrita e sem as colunas secretas); o código da clínica que a IA preenche só escolhe o que ler.
+  if (!/^07 - /.test(w.name)) for (const t of textos) {
     // DEC-321: na volta das ferramentas do 10 e do 13, o que a IA preenche chega em $json.entrada.
     const m = t.match(/(?:\$fromAI\(\s*['"]|\$json\.entrada \|\| \{\}\)\[")(cliente_id|cliente|clinica|codigo|token|token_autoedicao|sessao)['"]/);
     if (m) { erro(`${f}: a IA não pode preencher "${m[1]}" ($fromAI ou $json.entrada); a clínica e o código vêm fixos da entrada do workflow (DEC-148)`); break; }
@@ -1010,6 +1029,31 @@ for (const x of fs.existsSync('sql') ? fs.readdirSync('sql').filter(x => /^\d{3}
   // Marcador de valor a trocar antes do Merge (o código da clínica e a hora do ok no sql/169, DEC-322).
   for (const m of fs.readFileSync(path.join('sql', x), 'utf8').match(/'@[A-Z0-9_]+@'/g) || [])
     erro(`sql/${x}: troque o marcador ${m} pelo valor de verdade antes do Merge (o orquestrador, DEC-322)`);
+}
+// A leitura do orquestrador (sql/194, DEC-353), do sql/194 em diante:
+//   - coluna nova com cara de segredo (código, chave, pin, otp, webhook, assinatura, credencial, api) que a regra da
+//     rx_leitura_coluna_secreta não pega (token, senha, segredo, secret, password, hash, cripto, sha, totp, webhook_publico)
+//     é acusada: ponha no nome uma dessas palavras, ou mude a regra no mesmo SQL, ou escreva no SQL a linha
+//     "-- rx_leitura: <coluna> não é segredo";
+//   - toda função SECURITY DEFINER nova leva "REVOKE EXECUTE ON FUNCTION <nome>... FROM PUBLIC" no mesmo SQL (o rx_leitura,
+//     como todo usuário, pode chamar o que o PUBLIC pode).
+for (const x of fs.existsSync('sql') ? fs.readdirSync('sql').filter(x => /^\d{3}_.*\.sql$/.test(x) && Number(x.slice(0, 3)) >= 194) : []) {
+  const bruto = fs.readFileSync(path.join('sql', x), 'utf8'), t = bruto.replace(/--[^\n]*/g, '');
+  const colunas = new Set();
+  for (const m of t.matchAll(/ADD COLUMN (?:IF NOT EXISTS )?"?([a-z_][a-z0-9_]*)"?/gi)) colunas.add(m[1].toLowerCase());
+  for (const bloco of t.matchAll(/CREATE TABLE[^(]*\(([\s\S]*?)\n\s*\);/gi))
+    for (const m of bloco[1].matchAll(/^\s*"?([a-z_][a-z0-9_]*)"?\s+(?:text|varchar|char|bigint|int|integer|smallint|uuid|jsonb|json|boolean|bool|timestamptz|timestamp|bytea|date|numeric|bigserial|serial)\b/gim))
+      colunas.add(m[1].toLowerCase());
+  const pega = c => /(^|_)(token|senha|segredo|secret|password|hash|cripto|sha|totp)(_|$)/.test(c) || c === 'webhook_publico';
+  const cara = c => /(codigo|chave|key|pin|otp|webhook|assinatura|credencial|api)/.test(c);
+  const mudouRegra = /FUNCTION rx_leitura_coluna_secreta/.test(t) && x !== '194_leitura_do_orquestrador.sql';
+  for (const c of colunas) if (cara(c) && !pega(c) && !mudouRegra && !new RegExp(`-- rx_leitura: ${c} não é segredo`).test(bruto))
+    erro(`sql/${x}: a coluna "${c}" parece segredo e a leitura do orquestrador a mostraria; ponha token, senha, segredo, hash, cripto, sha ou totp no nome, mude a rx_leitura_coluna_secreta no mesmo SQL ou escreva "-- rx_leitura: ${c} não é segredo" (DEC-353)`);
+  for (const m of t.matchAll(/FUNCTION\s+([a-z_][a-z0-9_]*)\s*\([^$]*?SECURITY DEFINER/gi)) {
+    const nome = m[1];
+    if (!new RegExp(`REVOKE (?:ALL|EXECUTE) ON FUNCTION ${nome}\\b[^;]*FROM PUBLIC`, 'i').test(t))
+      erro(`sql/${x}: a função ${nome} é SECURITY DEFINER e precisa de "REVOKE EXECUTE ON FUNCTION ${nome}(...) FROM PUBLIC" no mesmo SQL (DEC-353)`);
+  }
 }
 // O aviso à Maria de quem parou no meio do cadastro (sql/191, DEC-348) só liga: o SQL só tem UPDATE na central_config das
 // chaves maria_eventos e retomada_maria_conectar, sem tocar na config_segredos, nem criar, apagar ou inserir nada; e o item
