@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 10 (DEC-272, sql/128, P1 de 05/12/2026): a pessoa manda o exame com uma pergunta escrita. Esperado: o \"Precisam de você\" abre e a IA responde à pergunta (segue para \"Achar pacientes\"), sem o \"Recebi\" fixo. O aviso à equipe sai pela saída 0 do \"Chamado aberto agora?\" (o caso do primeiro arquivo mostra o envio). (antes: psql -f scripts/cenarios/10_mensagem_nova_dados.sql)",
+  "_sobre": "Pela ordem do n8n (DEC-360), o aviso à equipe (\"Chamado aberto agora?\", abaixo no desenho) só roda depois que a IA responde o texto, e este cenário para antes, no \"Achar pacientes\"; o aviso é provado no 10_arquivo_primeiro e o chamado aberto, aqui, no banco. Workflow 10 (DEC-272, sql/128, P1 de 05/12/2026): a pessoa manda o exame com uma pergunta escrita. Esperado: o \"Precisam de você\" abre e a IA responde à pergunta (segue para \"Achar pacientes\"), sem o \"Recebi\" fixo. O aviso à equipe sai pela saída 0 do \"Chamado aberto agora?\" (o caso do primeiro arquivo mostra o envio). (antes: psql -f scripts/cenarios/10_mensagem_nova_dados.sql)",
   "inicio": "Só arquivo?",
   "itens": [
     {
@@ -69,7 +69,6 @@
   "_espera": [
     "Mandar o recebi? [saída 1]",
     "Achar pacientes",
-    "Chamado aberto agora? [saída 0]",
     "Banco depois: [{\"chamados\":1}]"
   ],
   "_depois_sql": "SELECT count(*)::int AS chamados FROM atendimento_chamados WHERE cliente_id = 'msg-nova' AND conversa_id = 5101 AND resolvido_em IS NULL",

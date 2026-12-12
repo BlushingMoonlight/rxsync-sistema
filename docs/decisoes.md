@@ -21,7 +21,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-360**; estão reservadas a DEC-354 (do #450, tirar uma clínica do programa de indicação) e a DEC-356; a DEC-355, a DEC-357 (do #470, o registro e o limite da leitura do orquestrador), a DEC-358 e a DEC-359 já entraram; a DEC-347 está reservada para outro PR; a DEC-342 é do #450 (indicação); as DEC-295 a DEC-310 são dos PRs da pilha aberta em 08/12/2026, e as DEC-311 a DEC-313, dos consertos do Reservio),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-362**; estão reservadas a DEC-354 (do #450, tirar uma clínica do programa de indicação) e a DEC-356; a DEC-355, a DEC-357 (do #470, o registro e o limite da leitura do orquestrador), a DEC-358, a DEC-359, a DEC-360 e a DEC-361 já entraram; a DEC-347 está reservada para outro PR; a DEC-342 é do #450 (indicação); as DEC-295 a DEC-310 são dos PRs da pilha aberta em 08/12/2026, e as DEC-311 a DEC-313, dos consertos do Reservio),
 correspondente.
 
 ## Índice
@@ -369,6 +369,8 @@ correspondente.
 | [DEC-336](#dec-336) | As mensagens que chegam com o WhatsApp desconectado não são respondidas na reconexão (fica a DEC-272) | vigente | — |
 | [DEC-337](#dec-337) | A `RX-TESTE` é a clínica de teste da cobrança (`sql/180`) e do roteiro de testes; o workflow 02 aceita a `RX-TESTE` | vigente | — |
 | [DEC-343](#dec-343) | APAGA DADO: a clínica de teste antiga, `RX-TESTE-INTERNA`, sai do banco de produção pelo "Excluir" da Central (`sql/186`), com o ok do Jean e o snapshot do dia | vigente | — |
+| [DEC-361](#dec-361) | O 08 avisa a falha do Claude e a reserva ligada antes de perguntar à OpenAI (os dois "Notificar" acima no desenho): quem chama o 08 recebe a resposta da OpenAI, e não a saída do aviso; os cenários que dependiam da ordem antiga foram ajustados | vigente | — |
+| [DEC-360](#dec-360) | O simulador dos cenários segue o n8n 2.x: a ordem v1 (o ramo de cima no desenho roda inteiro antes do de baixo, depth-first; o noOp roda e o laço do "Um de cada vez" dá a volta) e o `{success: true}` do Postgres que roda uma consulta que não é só SELECT e não devolve linha | vigente | — |
 | [DEC-359](#dec-359) | O aviso ao dono, uma vez por ocorrência, quando o ciclo de 5 minutos do go-live desconecta outro número; o conferidor pega o `ADD x tipo` sem a palavra `COLUMN` | vigente | — |
 | [DEC-358](#dec-358) | O que sobrou do chat antigo do site no Chatwoot, depois de o Jean apagar a caixa do site (12/12/2026): nenhum nó, workflow, SQL nem configuração era só dela; saem as menções nos comentários do 10, do 25 e do 31 e nos mapas; fica tudo o que serve às clínicas (o chat de teste, o `website_token`, a regra do `Channel::WebWidget` e os contatos antigos do 03) | vigente | — |
 | [DEC-357](#dec-357) | A leitura do orquestrador ganha o registro de cada consulta (a consulta sem os números de 8 ou mais dígitos e quantas linhas voltaram, nunca o resultado; 30 dias) e o limite de 30 consultas por hora, somando as ferramentas do 07; quem grava é o n8n, o `rx_leitura` continua sem gravar (`sql/199`, o 07 e o 03) | vigente | — |
@@ -11069,3 +11071,66 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
 - **Origem:** pedido do Jean de 12/12/2026, trazido pelo orquestrador (pendência 3 do #464).
 - **Mapa:** `docs/mapa/sistema.md` (o 07 e o 03), `docs/mapa/banco.md` (a tabela, as funções e a seção da leitura),
   `docs/mapa/funcionalidades.md` (7.45) e `docs/inventario.md` (a credencial).
+
+### DEC-360
+**O simulador dos cenários segue o n8n 2.x: a ordem v1 (depth-first, o noOp roda) e o `{success: true}` do Postgres**
+- **Data:** 12/12/2026.
+- **Contexto:** o #469 (DEC-359) deixou passar dois bugs que o simulador escondia, e o revisor só os pegou lendo o
+  workflow. O `scripts/simular_workflow.mjs` rodava os nós numa fila (em largura: os ramos lado a lado), parava no nó
+  "Não fazer nada" (noOp, como o "Ainda não, tenta depois" do 23), de modo que o laço do "Um de cada vez" nunca dava a
+  volta, e devolvia zero itens (ou o item vazio do "sempre devolver algo") quando o Postgres não trazia linha.
+- **Decisão (pedida pelo orquestrador):** o simulador reproduz o que o n8n faz, conferido no código do n8n-core 2.40.3 e
+  do n8n-nodes-base 2.40.2 (os do n8n 2.40.5 da produção) e no 2.50.9, iguais nos dois pontos:
+  - **a ordem v1** (todos os workflows têm `"executionOrder": "v1"`): uma pilha. Quando um nó liga a dois ou mais, o de
+    cima no desenho (menor y; no empate, o da esquerda) roda primeiro e o ramo dele vai inteiro até o fim antes do outro
+    (o `nodesToAdd.sort` e o `unshift` do `workflow-execute.js`); ramo sem item não roda. O "Conferir erros da rodada"
+    (DEC-349) perdeu a regra especial do simulador: fica por último porque está abaixo de todos, como no n8n. O noOp
+    passa os itens adiante, e o laço do "Um de cada vez" dá a volta de verdade;
+  - **o Postgres:** "Executar consulta" com uma consulta que não é só SELECT (o `isSelectQuery` do nó, copiado: tira os
+    textos e comentários, separa por `;` e olha o comando fora dos parênteses, então o `WITH ... DELETE ... SELECT` é
+    SELECT e o `INSERT ... RETURNING` não é) e que não devolve linha solta um item `{success: true}`; no lote "single"
+    (o padrão), um só para o nó todo; no "independently" e no "transaction", um por item;
+  - os cenários que provam: `23_golive_laco_duas_clinicas_avisa_as_duas` (o laço dá a volta com duas clínicas),
+    `23_vigia_ordem_ramo_de_cima_inteiro_primeiro` (depth-first), `23_golive_marca_existente_postgres_success` e
+    `23_golive_marca_existente_nao_avisa_de_novo` (o `{success: true}` e o "Avisar?" que confere a chave). Os quatro
+    falham com o simulador de antes. Os 14 cenários que passaram a falhar com o simulador novo estão na DEC-361 (o bug
+    do 08 e os cenários da ordem antiga).
+- **Por quê:** um cenário verde num simulador que não roda como o n8n é falsa segurança; o #469 mostrou isso.
+- **Descartado:** simular o nó Merge (nenhum workflow usa) e a ordem antiga (v0), que nenhum workflow usa.
+- **Situação:** vigente.
+- **Código antigo:** —
+- **Origem:** as pendências do #469, trazidas pelo orquestrador em 12/12/2026.
+- **Mapa:** `docs/mapa/sistema.md` (os cenários do simulador e as decisões).
+
+### DEC-361
+**O 08 avisa antes de perguntar à OpenAI, e quem chama recebe a resposta; os cenários da ordem antiga, ajustados**
+- **Data:** 12/12/2026.
+- **Contexto:** com o simulador fiel ao n8n (DEC-360), 14 cenários passaram a falhar. Dois mostravam um bug real no 08: o
+  "Avisar a falha?" e o "A reserva mudou?" ligam ao "Perguntar à OpenAI" (em cima) e a um "Notificar" (embaixo). O n8n
+  roda o ramo de cima inteiro e o "Notificar" por último; como um sub-workflow devolve o que sai do último nó que rodou
+  (DEC-148), quem chamava o 08 (o 06, o 10 e o 13) recebia a saída do aviso, e não a resposta da OpenAI, toda vez que o
+  Claude falhava ou ficava sem crédito e o aviso saía. Os outros 12 dependiam da ordem antiga do simulador.
+- **Decisão (pedida pelo orquestrador):**
+  - **o 08:** o "Notificar (falha do Claude)" e o "Notificar (IA na reserva)" sobem no desenho (y -300, acima do
+    "Perguntar à OpenAI"): o aviso sai primeiro (sem esperar o 02) e a OpenAI fica por último. Nada mais muda no 08. Os
+    cenários `08_claude_erro_devolve_a_resposta` e `08_claude_sem_credito_devolve_a_resposta` rodam até o fim e conferem
+    que quem chama recebe o "Devolver a resposta"; os dois falham com o 08 de antes;
+  - **o 10:** os ramos de baixo do "Primeiro arquivo?", do "Assinatura vale?" e do "Dono confirmado?" só avisam (o
+    "Notificar") ou marcam o aviso, e o 10 não é sub-workflow: a ordem só muda quando o aviso sai. O `ate` dos cenários
+    `10_assinatura_certa`, `10_dono_forjado_observar` e `10_dono_forjado_recusar` passa a ser um nó do ramo de baixo. Nos
+    quatro de arquivo (`10_arquivo_com_texto`, `10_arquivo_foto_antes`, `10_arquivo_texto_antes` e
+    `10_naturalidade_arquivo_primeiro_contato`), o aviso à equipe só roda depois da resposta inteira da IA, que o
+    cenário não simula: sai do `_espera` a linha do "Chamado aberto agora?" (o aviso é provado no `10_arquivo_primeiro`;
+    o chamado aberto continua conferido no banco);
+  - **o 24:** os quatro cenários do registro da ação (`24_registro_acao`, `24_equipe_abrir_papel`,
+    `24_assistente_equipe_salvar_info` e `24_salvar_telefone_digitos`) ganham `"seguir": true`: o "Registrar ação
+    (painel)" roda depois da resposta, como no n8n;
+  - **o 44:** o `44_chat_atrasado` espera a ordem de verdade ("Ler chats atrasados → Notificar (chat atrasado) → Ler a
+    queda do chat").
+- **Por quê:** a resposta da IA de reserva tem de chegar a quem chamou; o aviso não pode tomar o lugar dela.
+- **Descartado:** subir também o "Notificar (recusa do Claude)" e o "Notificar (falha da OpenAI)" (cada um é o único
+  caminho da sua saída, sem resposta a devolver; a ordem não muda nada); simular a IA inteira nos cenários de arquivo do 10.
+- **Situação:** vigente.
+- **Código antigo:** —
+- **Origem:** as pendências do PR da DEC-360, trazidas pelo orquestrador em 12/12/2026.
+- **Mapa:** `docs/mapa/sistema.md` (o 08 e as decisões).
