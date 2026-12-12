@@ -1,0 +1,31 @@
+{
+  "_sobre": "Workflow 23 (DEC-352): a assistente parou pela desconexão e o WhatsApp voltou com o número da clínica (com ou sem o 9 a mais). Esperado: a vigia religa a assistente, como antes (DEC-331), sem desconectar ninguém. (antes: psql -c \"INSERT INTO cadastro (cliente_id, nome_exibicao, email, plano, status, ativo, instancia_evolution, data_golive, inbox_id, inbox_id_whatsapp, numero_whatsapp, representante_nome, pausa_conexao_em) VALUES ('CLI-T352Y', 'Clínica CLI-T352Y', 'cli-t352y@clinica.test', 'Essencial', 'Ativo', 'NAO', 'cli-t352y', '2026-10-01 10:00:00', '9361', '9361', '5548999990000', 'Dra. Ana', '2026-12-11 18:00')\")",
+  "inicio": "Ler cadastros (vigia)",
+  "itens": [
+    {}
+  ],
+  "simular": {
+    "Estado (vigia)": [
+      {
+        "instance": {
+          "state": "open"
+        }
+      }
+    ],
+    "Ler motivo (vigia)": [
+      {
+        "data": "[{\"name\": \"cli-t352y\", \"ownerJid\": \"554899990000@s.whatsapp.net\"}]"
+      }
+    ]
+  },
+  "seguir": true,
+  "mostrar_corpo_http": true,
+  "_depois_sql": "SELECT ativo FROM cadastro WHERE cliente_id = 'CLI-T352Y'",
+  "_espera": [
+    "[{\"ativo\":\"SIM\"}]"
+  ],
+  "_nao_espera": [
+    "Desconectar o número trocado",
+    "numero_trocado"
+  ]
+}

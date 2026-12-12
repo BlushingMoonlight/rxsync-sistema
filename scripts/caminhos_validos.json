@@ -451,7 +451,7 @@
     "Cancelar",
     "Conectar",
     "Fechar",
-    "Termos de Uso, versão 2026-12-v15"
+    "Termos de Uso, versão 2026-12-v16"
    ],
    "Agenda › Ajustes da agenda › Receber dos pacientes › Conectado": [
     "Abrir Assistente",
@@ -1160,6 +1160,7 @@
     "Dados do contrato",
     "Equipe",
     "Falar com a RXSync",
+    "Fechar",
     "Hoje",
     "Indicar uma clínica",
     "O que mudou no painel",
@@ -1221,10 +1222,10 @@
     "Pacientes",
     "Plano e pagamento",
     "Política de Privacidade",
-    "Reconectar ou trocar o número",
     "Rever o tour",
     "Sair do painel",
     "Termos de Uso",
+    "Trocar o número",
     "WhatsApp da clínica"
    ],
    "Conta › Assistente de gestão": [
@@ -1479,6 +1480,7 @@
     "Dados do contrato",
     "Equipe",
     "Falar com a RXSync",
+    "Fechar",
     "Hoje",
     "Indicar uma clínica",
     "O que mudou no painel",
@@ -1720,10 +1722,10 @@
     "Pacientes",
     "Plano e pagamento",
     "Política de Privacidade",
-    "Reconectar ou trocar o número",
     "Rever o tour",
     "Sair do painel",
     "Termos de Uso",
+    "Trocar o número",
     "WhatsApp da clínica"
    ],
    "Conta › WhatsApp da clínica › Conectado": [
@@ -1739,6 +1741,7 @@
     "Assistente de gestão",
     "Buscar",
     "Conectado",
+    "Conectado, a assistente está respondendo",
     "Conta",
     "Hoje",
     "Instalar o painel",
@@ -1815,7 +1818,6 @@
     "Buscar",
     "Conectado",
     "Conta",
-    "Fechar",
     "Hoje",
     "Pacientes"
    ],
@@ -1829,7 +1831,6 @@
     "Buscar",
     "Conectado",
     "Conta",
-    "Fechar",
     "Hoje",
     "Pacientes"
    ],

@@ -1,0 +1,36 @@
+{
+  "_sobre": "Workflow 10 (DEC-352, resposta 3, o outro lado): a clínica foi pausada de propósito pelo painel (ativo NAO, pausa_painel_em). A mensagem chega pela caixa do teste. Esperado: o \"Ler cadastro\" não acha a clínica, como hoje (com a pausa de propósito, a suspensão ou o fim do contrato, o teste não responde). (antes: psql -c \"INSERT INTO cadastro (cliente_id, nome_exibicao, email, plano, status, ativo, instancia_evolution, data_golive, inbox_id, inbox_id_whatsapp, inbox_id_teste, pausa_painel_em) VALUES ('CLI-T354', 'Clínica CLI-T354', 'cli-t354@clinica.test', 'Essencial', 'Ativo', 'NAO', 'cli-t354', '2026-10-01 10:00:00', '9371', '9371', '9372', '2026-12-11 09:00')\")",
+  "inicio": "Ler cadastro",
+  "itens": [
+    {}
+  ],
+  "ate": "Ler cadastro",
+  "fixos": {
+    "Webhook": [
+      {
+        "body": {
+          "account": {
+            "id": 1
+          },
+          "inbox": {
+            "id": 9372
+          },
+          "conversation": {
+            "id": 6301,
+            "meta": {
+              "sender": {
+                "phone_number": ""
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "_espera": [
+    "Ler cadastro"
+  ],
+  "_nao_espera": [
+    "CLI-T354"
+  ]
+}
