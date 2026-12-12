@@ -11,7 +11,7 @@ const id = String(process.argv[2] || '').trim();
 if (!/^[A-Za-z0-9]{8,32}$/.test(id) || /^a-criar/.test(id)) { console.log('Uso: node scripts/ia_credencial.mjs <id da credencial "API do Claude (RXSync)">'); process.exit(1); }
 const NOME = 'API do Claude (RXSync)', TIPO = 'anthropicApi';
 const arquivos = ['n8n/08 - Sistema - Perguntar à IA.json', 'n8n/09 - Sistema - Voltar à IA.json',
-  'n8n/06 - Sistema - Assistente da Central.json', 'n8n/10 - Atendimento - IA de atendimento.json', 'n8n/13 - Atendimento - Assistente do dono.json'];
+  'n8n/06 - Sistema - Assistente da Central.json', 'n8n/10 - Atendimento - IA de atendimento.json', 'n8n/13 - Atendimento - Assistente de gestão.json'];
 for (const f of arquivos) {
   const w = JSON.parse(fs.readFileSync(f, 'utf8')); let mudou = 0;
   for (const n of w.nodes) {

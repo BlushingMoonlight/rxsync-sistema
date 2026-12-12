@@ -21,7 +21,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-360**; estão reservadas a DEC-354 (do #450, tirar uma clínica do programa de indicação) e a DEC-356; a DEC-355, a DEC-357 (do #470, o registro e o limite da leitura do orquestrador), a DEC-358 e a DEC-359 já entraram; a DEC-347 está reservada para outro PR; a DEC-342 é do #450 (indicação); as DEC-295 a DEC-310 são dos PRs da pilha aberta em 08/12/2026, e as DEC-311 a DEC-313, dos consertos do Reservio),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-363**; as DEC-360 e DEC-361 estão reservadas para o #471; a DEC-362 (o Pacote B da #265) já entrou; estão reservadas a DEC-354 (do #450, tirar uma clínica do programa de indicação) e a DEC-356; a DEC-355, a DEC-357 (do #470, o registro e o limite da leitura do orquestrador), a DEC-358 e a DEC-359 já entraram; a DEC-347 está reservada para outro PR; a DEC-342 é do #450 (indicação); as DEC-295 a DEC-310 são dos PRs da pilha aberta em 08/12/2026, e as DEC-311 a DEC-313, dos consertos do Reservio),
 correspondente.
 
 ## Índice
@@ -369,6 +369,7 @@ correspondente.
 | [DEC-336](#dec-336) | As mensagens que chegam com o WhatsApp desconectado não são respondidas na reconexão (fica a DEC-272) | vigente | — |
 | [DEC-337](#dec-337) | A `RX-TESTE` é a clínica de teste da cobrança (`sql/180`) e do roteiro de testes; o workflow 02 aceita a `RX-TESTE` | vigente | — |
 | [DEC-343](#dec-343) | APAGA DADO: a clínica de teste antiga, `RX-TESTE-INTERNA`, sai do banco de produção pelo "Excluir" da Central (`sql/186`), com o ok do Jean e o snapshot do dia | vigente | — |
+| [DEC-362](#dec-362) | O Pacote B da #265, os nomes do n8n: os workflows 04, 05, 13 e 24 passam a "Central RXSync", "Coleta da Central", "Assistente de gestão" e "Painel da clínica"; os webhooks, os agendamentos, as notas principais e as maiúsculas no padrão da DEC-239; "Precisa de você" no aviso interno do 10; a nota "Sair do sandbox" com os 25 nós. Sem mudar comportamento | vigente | — |
 | [DEC-359](#dec-359) | O aviso ao dono, uma vez por ocorrência, quando o ciclo de 5 minutos do go-live desconecta outro número; o conferidor pega o `ADD x tipo` sem a palavra `COLUMN` | vigente | — |
 | [DEC-358](#dec-358) | O que sobrou do chat antigo do site no Chatwoot, depois de o Jean apagar a caixa do site (12/12/2026): nenhum nó, workflow, SQL nem configuração era só dela; saem as menções nos comentários do 10, do 25 e do 31 e nos mapas; fica tudo o que serve às clínicas (o chat de teste, o `website_token`, a regra do `Channel::WebWidget` e os contatos antigos do 03) | vigente | — |
 | [DEC-357](#dec-357) | A leitura do orquestrador ganha o registro de cada consulta (a consulta sem os números de 8 ou mais dígitos e quantas linhas voltaram, nunca o resultado; 30 dias) e o limite de 30 consultas por hora, somando as ferramentas do 07; quem grava é o n8n, o `rx_leitura` continua sem gravar (`sql/199`, o 07 e o 03) | vigente | — |
@@ -6284,7 +6285,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
   #265, seção 3).
 - **Descartado:** `cliente_id` → `clinica_id` (~2.800 trocas e 157 funções recriadas); mudar o caminho
   `/webhook/autoedicao`; trocar os ~60 verbos de nós de hoje.
-- **Situação:** vigente. O Pacote A saiu com esta decisão; B, C e D depois da Fase 4; E com o B-02.
+- **Situação:** vigente. O Pacote A saiu com esta decisão; o B saiu em 12/12/2026 (DEC-362); C e D depois da Fase 4 (já concluída); E com o B-02.
 - **Código antigo:** D-09 do plano de zerar.
 - **Origem:** #265; relatório de 02/12/2026.
 - **Mapa:** [painel-novo](mapa/painel-novo.md)
@@ -11069,3 +11070,46 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
 - **Origem:** pedido do Jean de 12/12/2026, trazido pelo orquestrador (pendência 3 do #464).
 - **Mapa:** `docs/mapa/sistema.md` (o 07 e o 03), `docs/mapa/banco.md` (a tabela, as funções e a seção da leitura),
   `docs/mapa/funcionalidades.md` (7.45) e `docs/inventario.md` (a credencial).
+
+### DEC-362
+**O Pacote B da #265: os nomes do n8n**
+- **Data:** 12/12/2026.
+- **Contexto:** a DEC-239 aprovou o padrão de nomes e deixou o Pacote B (os nomes do n8n) para depois da Fase 4, já
+  concluída. Desde o relatório de 02/12/2026, dois dos 7 webhooks fora do padrão saíram (os do 10) e o 02 já estava
+  certo; vieram os workflows 09, 44 e 47, com 3 agendamentos fora do padrão.
+- **Decisão** (aplica a DEC-239, Q-265-5, Q-265-7 e Q-265-11; só nomes, sem mudar comportamento):
+  - **os workflows:** 04 → "04 - Sistema - Central RXSync", 05 → "05 - Sistema - Coleta da Central", 13 → "13 -
+    Atendimento - Assistente de gestão" e 24 → "24 - Clientes - Painel da clínica" (o arquivo e o nome; o id fica, e
+    nenhum workflow os chama pelo nome). Ficam os caminhos `/assistente-dono` e `/autoedicao` e as colunas `dono_*`;
+  - **os webhooks** (`Webhook (assunto)`): 00 "Receber do GitHub" → "Webhook (GitHub)"; 30 "Cobrar agora" → "Webhook
+    (cobrar agora)" e "Link de pagamento" → "Webhook (link de pagamento)"; 41 "Formulário do site" → "Webhook (formulário
+    do site)". O caminho de cada um não muda;
+  - **os agendamentos** ("A cada N minutos", "A cada hora", "Todo dia às…"): 09 e 25 "De hora em hora" → "A cada hora";
+    21 "De 10 em 10 minutos" → "A cada 10 minutos"; 23 "De 5 em 5 minutos" → "A cada 5 minutos", "De 5 em 5 minutos
+    (vigiar conexão)" → "A cada 5 minutos (vigiar conexão)" e "Uma vez por dia (grupos)" → "Todo dia às 4h (grupos)"
+    (roda às 4h); 44 "Todo minuto" → "A cada minuto"; 47 "De 15 em 15 minutos" → "A cada 15 minutos". O horário de cada
+    um não muda;
+  - **as notas:** a nota geral do workflow vira `Leia-me` no 12, no 13, no 31 e no 40. O 10, o 11, o 23 e o 30 não têm
+    nota geral (as deles falam de uma parte: "Acionar equipe", "IA", "pesquisa de satisfação", "Vigiar conexão", "1.
+    Gerar cobranças"...), então ficam como `Nota: assunto`; escrever um `Leia-me` novo para eles fica com o Jean, como o
+    dos 5 sem nota. As "Nota: IA" do 10 e do 13 ficam (o `ia_agente_claude.mjs` as procura pelo nome);
+  - **as maiúsculas:** 30 "Marcar Pago" → "Marcar pago"; 41 "Filtrar e Extrair ID" → "Filtrar e extrair ID" e "Buscar
+    E-mail Completo" → "Buscar e-mail completo";
+  - **"Precisa de você":** o nó do 10 passa a "Notificar (Precisa de você)", e o texto dos 2 avisos internos dele, a
+    "🙋 Precisa de você: ..." (só o Jean vê, na Central › Avisos; nenhuma função nem workflow confere esse texto);
+  - **a nota "Sair do sandbox" do 30:** os nós com a credencial do Asaas da RXSync são 25 (24 tem 4, 25 tem 3, 30 tem 9
+    e 31 tem 9).
+  Cada nó renomeado leva junto as ligações, as `$('Nome')`, as listas de nós do "último ramo" (DEC-349) e os cenários.
+  Os documentos vivos (`README.md`, `docs/mapa/`, os scripts) seguem os nomes novos; os históricos (decisões, auditorias,
+  planos, `docs/nomes/`) ficam como foram escritos.
+- **Por quê:** é o padrão aprovado na DEC-239; quanto menos mudar, melhor: só os nomes da lista, sem tocar em caminho,
+  credencial, horário nem lógica.
+- **Descartado:** escrever `Leia-me` novo para os workflows sem nota geral (é escrever, não renomear); trocar o texto
+  "⚠️ Assistente do dono (painel) falhou" do aviso técnico do 13 (é texto de aviso, fica para quando o 13 mudar por
+  outro motivo); trocar os ~60 verbos de nós de hoje (Q-265-9).
+- **Situação:** vigente. O site (`rxsync`) já não cita os nomes velhos dos workflows: nenhum PR lá. Os Pacotes C e D
+  seguem na #265; o E vai no B-02.
+- **Código antigo:** D-09 do plano de zerar.
+- **Origem:** #265; DEC-239; relatório `auditorias/2026-12-02-levantamento-nomes-265.md`, seção 3.
+- **Mapa:** [sistema](mapa/sistema.md), [central](mapa/central.md), [clientes](mapa/clientes.md),
+  [atendimento](mapa/atendimento.md), [camadas](mapa/camadas.md), [pacotes](mapa/pacotes.md)

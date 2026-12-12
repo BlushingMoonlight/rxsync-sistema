@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 10 (DEC-272, sql/128, P1 de 05/12/2026): a pessoa manda o exame com uma pergunta escrita. Esperado: o \"Precisam de você\" abre e a IA responde à pergunta (segue para \"Achar pacientes\"), sem o \"Recebi\" fixo. O aviso à equipe sai pela saída 0 do \"Chamado aberto agora?\" (o caso do primeiro arquivo mostra o envio). (antes: psql -f scripts/cenarios/10_mensagem_nova_dados.sql)",
+  "_sobre": "Workflow 10 (DEC-272, sql/128, P1 de 05/12/2026): a pessoa manda o exame com uma pergunta escrita. Esperado: o \"Precisa de você\" abre e a IA responde à pergunta (segue para \"Achar pacientes\"), sem o \"Recebi\" fixo. O aviso à equipe sai pela saída 0 do \"Chamado aberto agora?\" (o caso do primeiro arquivo mostra o envio). (antes: psql -f scripts/cenarios/10_mensagem_nova_dados.sql)",
   "inicio": "Só arquivo?",
   "itens": [
     {

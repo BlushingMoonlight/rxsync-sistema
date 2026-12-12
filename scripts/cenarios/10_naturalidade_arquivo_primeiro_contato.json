@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 10 (DEC-282, pedido do Jean de 05/12/2026): a primeira mensagem da conversa é só a foto de um exame. Esperado: o \"Precisam de você\" abre, mas o \"Recebi\" fixo não sai: a IA responde (segue para \"Achar pacientes\"), se apresenta uma vez e agradece, sem anunciar limitação. (antes: psql -f scripts/cenarios/10_mensagem_nova_dados.sql)",
+  "_sobre": "Workflow 10 (DEC-282, pedido do Jean de 05/12/2026): a primeira mensagem da conversa é só a foto de um exame. Esperado: o \"Precisa de você\" abre, mas o \"Recebi\" fixo não sai: a IA responde (segue para \"Achar pacientes\"), se apresenta uma vez e agradece, sem anunciar limitação. (antes: psql -f scripts/cenarios/10_mensagem_nova_dados.sql)",
   "inicio": "Só arquivo?",
   "itens": [
     {

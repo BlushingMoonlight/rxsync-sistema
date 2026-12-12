@@ -261,7 +261,7 @@ e os lembretes (P07) mandam o link.
   `painel_montar.mjs`), `painel/tour.js`, `painel/app.js`, `painel/sw.js`, `painel/faq.js`.
 - **Painel:** a entrada, Hoje, Resultados, Conta, Conta › Contato e responsável técnico, Equipe, Acessos recentes e
   "O que mudou no painel".
-- **Workflows:** 24 (Painel do cliente: o backend de todas as telas; as partes de agenda, pacientes, assistente e
+- **Workflows:** 24 (Painel da clínica: o backend de todas as telas; as partes de agenda, pacientes, assistente e
   pagamento são revistas nos pacotes delas), 29 (Entrada do painel).
 - **Banco:** `painel_usuarios`, `painel_desafios`, `painel_sessoes`, `painel_aparelhos`, `painel_registro`,
   `painel_codigos`, `painel_push`, `aceites_documentos`; funções `rx_painel*` (entrada, sessão,
@@ -291,7 +291,7 @@ indicadores são deste pacote) e `29_*` (69); no painel, `painel_entrada`, `pain
 
 **Peças:**
 - **Painel:** Conta › Assistente de gestão (`conta/gestao`) e o chat (`painel/fonte/12_chat.js`).
-- **Workflow:** 13 (Assistente do dono).
+- **Workflow:** 13 (Assistente de gestão).
 - **Banco:** `assistente_propostas` (a proposta de ajuste, 10 minutos; `sql/094`); usa `estado_workflows` (P17),
   `painel_codigos` (P09) e a agenda; funções `rx_painel_codigo_*`, `rx_cadastro_sem_token`, `rx_cadastro_painel_aberto`,
   `rx_assistente_ajuste_*`; a lista do que fica de fora é a `scripts/ajustes_assistente.json`.
@@ -366,7 +366,7 @@ jornada do teste ao longo dos 7 dias com datas reais.
 - **Site:** `central/index.html` e as fontes em `central/fonte/` (montadas pelo `central_montar.mjs`).
 - **Central:** a entrada, Hoje, Clientes (lista, ficha e dados protegidos), Financeiro, Avisos, Crescimento, Métricas,
   Uso e limites, Agregados de pacientes, Segurança, Ajustes da Central, Mais e o assistente ao lado.
-- **Workflows:** 04 (Central do administrador), 05 (Coleta da central), 06 (Assistente da Central).
+- **Workflows:** 04 (Central RXSync), 05 (Coleta da Central), 06 (Assistente da Central).
 - **Banco:** `central_acesso`, `central_desafios`, `central_sessoes`, `central_registro`, `central_config`,
   `central_lembrancas`, `central_aparelhos`, `central_recuperacao`, `central_push`, `central_ia_pedidos`,
   `central_ia_propostas`, `central_whatsapp`, `central_github`, `indicadores_dia`, `recursos_liberados`,

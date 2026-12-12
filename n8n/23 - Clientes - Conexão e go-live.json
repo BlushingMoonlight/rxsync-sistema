@@ -438,7 +438,7 @@
     },
     {
       "id": "1a06c66d-a01a-4968-80c1-e4a94e4bf2cf",
-      "name": "De 5 em 5 minutos",
+      "name": "A cada 5 minutos",
       "notes": "Roda em ciclo. Se a inbox ainda não apareceu, tenta de novo na próxima.",
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.2,
@@ -1269,7 +1269,7 @@
     },
     {
       "id": "773eb4f1-e85b-49e0-b5ca-0f87606804d6",
-      "name": "De 5 em 5 minutos (vigiar conexão)",
+      "name": "A cada 5 minutos (vigiar conexão)",
       "notes": "Roda em ciclo. Se a inbox ainda não apareceu, tenta de novo na próxima.",
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.2,
@@ -1585,7 +1585,7 @@
     },
     {
       "id": "37d33dd2-70da-427b-83af-dbc3d62680c3",
-      "name": "Uma vez por dia (grupos)",
+      "name": "Todo dia às 4h (grupos)",
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.2,
       "position": [
@@ -2235,7 +2235,7 @@
     },
     {
       "parameters": {
-        "jsCode": "// DEC-349 (sql/192): o último ramo de cada gatilho (o n8n 1.x roda os ramos de cima para baixo, um inteiro antes do outro,\n// e para no erro). Devolve os nós que rodaram nesta execução: a rodada só conta para a falha aberta cujo nó está entre\n// eles (o caminho dela; o outro gatilho, outra ação do webhook ou o sub-workflow não fecham a falha de um caminho quebrado).\n// NOS: os nós que \"continuam se falhar\", [nó, saída de erro] (0 = o item com o campo error na saída normal; N = a saída de\n// erro N): se um deles falhou, a rodada não é sucesso. TODOS: os nós do workflow. As duas listas são geradas; o\n// verificar.mjs confere. PORTA: a chamada sem assinatura ou token certo nunca conta (DEC-119).\nconst NOS = [[\"Estado (link)\",0],[\"Pegar QR\",0],[\"Estado da instância\",0],[\"Buscar instância\",0],[\"Buscar inboxes\",0],[\"Avisar o cliente\",0],[\"Notificar (no ar)\",0],[\"Notificar (teste criado)\",0],[\"Conferir inbox de teste\",0],[\"Estado (vigia)\",0],[\"Notificar (conexão)\",0],[\"Registrar ação (painel)\",0],[\"Avisar a clínica (WhatsApp caiu)\",0],[\"Notificar (código não veio)\",0],[\"Desfazer a sessão travada\",1],[\"Religar a conexão travada\",0],[\"Notificar (religou)\",0],[\"Ler motivo da queda\",0],[\"Religar para desfazer\",0],[\"Desfazer de novo\",0],[\"Ler motivo (vigia)\",0],[\"Guardar o go-live parado\",0],[\"Fechar o teste ao conectar\",0],[\"Ler o número conectado\",0],[\"Desconectar o outro número\",0],[\"Avisar o dono (outro número)\",0],[\"Gravar o número novo (dono)\",0],[\"Fechar o teste (Voltar)\",0],[\"Notificar (número diferente)\",0],[\"Desconectar o outro número (go-live)\",0],[\"Marcar o aviso (go-live)\",0],[\"Avisar o dono (outro número no go-live)\",0],[\"Marcar o aviso (outro número)\",0]];\nconst TODOS = [\"Webhook\",\"Porteiro\",\"Ler cadastros (link)\",\"Achar cliente\",\"Token vale?\",\"Responder erro\",\"Qual ação?\",\"Estado (link)\",\"Já conectado?\",\"Existe instância?\",\"Pegar QR\",\"Criar instância\",\"Responder\",\"Conectou\",\"De 5 em 5 minutos\",\"Ler cadastros (ciclo)\",\"Quem espera go-live\",\"Preparar (link)\",\"Preparar (ciclo)\",\"Um de cada vez\",\"Estado da instância\",\"Buscar instância\",\"Buscar inboxes\",\"Resolver inbox\",\"Dá para ligar?\",\"Ligar o cliente\",\"Ler FAQ\",\"Achar FAQ do cliente\",\"Tem FAQ?\",\"Ligar a FAQ\",\"Montar corpo do e-mail\",\"Avisar o cliente\",\"Notificar (no ar)\",\"Ainda não, tenta depois\",\"Criar inbox de teste\",\"Ajustar inbox de teste\",\"Montar dados do teste\",\"Gravar inbox no cadastro\",\"Montar e-mail de teste\",\"Enviar e-mail de teste\",\"Notificar (teste criado)\",\"Responder (teste)\",\"Tem inbox de teste?\",\"Conferir inbox de teste\",\"Inbox de teste existe?\",\"De 5 em 5 minutos (vigiar conexão)\",\"Ler cadastros (vigia)\",\"Quem vigiar\",\"Estado (vigia)\",\"Mudou a conexão?\",\"Notificar (conexão)\",\"Ler token do Chatwoot\",\"Pode mostrar o código?\",\"Responder (só pelo painel)\",\"Registrar ação (painel)\",\"Gravar estado da conexão\",\"Separar avisos (conexão)\",\"Uma vez por dia (grupos)\",\"Ler instâncias sem o ajuste\",\"Ignorar grupos na instância\",\"Marcar grupos ajustados\",\"Montar e-mail (WhatsApp caiu)\",\"Avisar a clínica (WhatsApp caiu)\",\"Separar avisos à clínica\",\"Notificar (código não veio)\",\"Responder (avisado)\",\"Sessão travada?\",\"Desfazer a sessão travada\",\"Separar quem religar\",\"Religar a conexão travada\",\"Notificar (religou)\",\"Ler motivo da queda\",\"Juntar o motivo\",\"Religar para desfazer\",\"Esperar a conexão abrir\",\"Desfazer de novo\",\"Esperar a limpeza da sessão\",\"Ler motivo (vigia)\",\"Conferir o número\",\"Guardar o go-live parado\",\"Fechar o teste ao conectar\",\"Responder (o teste fechou)\",\"Ler o número conectado\",\"Conferir o número conectado\",\"Outro número?\",\"Desconectar o outro número\",\"Responder (outro número)\",\"Montar e-mail (outro número)\",\"Avisar o dono (outro número)\",\"Foi o dono pela sessão?\",\"Gravar o número novo (dono)\",\"Separar números trocados\",\"Fechar o teste (Voltar)\",\"Gravou o número?\",\"Responder (número não gravado)\",\"Notificar (número diferente)\",\"Outro número no go-live?\",\"Desconectar o outro número (go-live)\",\"Marcar o aviso (go-live)\",\"Montar e-mail (outro número no go-live)\",\"Avisar o dono (outro número no go-live)\",\"Avisar?\",\"Marcar o aviso (outro número)\"];\nconst PORTA = () => true;\nif (!PORTA()) return [];\nconst rodou = n => { try { return $(n).isExecuted === true; } catch (e) { return false; } };\nconst falhou = ([n, s]) => {\n  try {\n    const x = $(n);\n    if (!x.isExecuted) return false;\n    return s ? x.all(s).length > 0 : x.all().some(i => i && i.json && typeof i.json === 'object' && 'error' in i.json && Object.keys(i.json).length <= 3);\n  } catch (e) { return false; }\n};\nconst comErro = NOS.filter(falhou).map(([n]) => n);\nconst nos = TODOS.filter(n => rodou(n) && !comErro.includes(n));\nreturn [{ json: { workflow: $workflow.name, execucao: String($execution.id || ''), teve_erro: comErro.length > 0, nos: nos.concat(comErro) } }];"
+        "jsCode": "// DEC-349 (sql/192): o último ramo de cada gatilho (o n8n 1.x roda os ramos de cima para baixo, um inteiro antes do outro,\n// e para no erro). Devolve os nós que rodaram nesta execução: a rodada só conta para a falha aberta cujo nó está entre\n// eles (o caminho dela; o outro gatilho, outra ação do webhook ou o sub-workflow não fecham a falha de um caminho quebrado).\n// NOS: os nós que \"continuam se falhar\", [nó, saída de erro] (0 = o item com o campo error na saída normal; N = a saída de\n// erro N): se um deles falhou, a rodada não é sucesso. TODOS: os nós do workflow. As duas listas são geradas; o\n// verificar.mjs confere. PORTA: a chamada sem assinatura ou token certo nunca conta (DEC-119).\nconst NOS = [[\"Estado (link)\",0],[\"Pegar QR\",0],[\"Estado da instância\",0],[\"Buscar instância\",0],[\"Buscar inboxes\",0],[\"Avisar o cliente\",0],[\"Notificar (no ar)\",0],[\"Notificar (teste criado)\",0],[\"Conferir inbox de teste\",0],[\"Estado (vigia)\",0],[\"Notificar (conexão)\",0],[\"Registrar ação (painel)\",0],[\"Avisar a clínica (WhatsApp caiu)\",0],[\"Notificar (código não veio)\",0],[\"Desfazer a sessão travada\",1],[\"Religar a conexão travada\",0],[\"Notificar (religou)\",0],[\"Ler motivo da queda\",0],[\"Religar para desfazer\",0],[\"Desfazer de novo\",0],[\"Ler motivo (vigia)\",0],[\"Guardar o go-live parado\",0],[\"Fechar o teste ao conectar\",0],[\"Ler o número conectado\",0],[\"Desconectar o outro número\",0],[\"Avisar o dono (outro número)\",0],[\"Gravar o número novo (dono)\",0],[\"Fechar o teste (Voltar)\",0],[\"Notificar (número diferente)\",0],[\"Desconectar o outro número (go-live)\",0],[\"Marcar o aviso (go-live)\",0],[\"Avisar o dono (outro número no go-live)\",0],[\"Marcar o aviso (outro número)\",0]];\nconst TODOS = [\"Webhook\",\"Porteiro\",\"Ler cadastros (link)\",\"Achar cliente\",\"Token vale?\",\"Responder erro\",\"Qual ação?\",\"Estado (link)\",\"Já conectado?\",\"Existe instância?\",\"Pegar QR\",\"Criar instância\",\"Responder\",\"Conectou\",\"A cada 5 minutos\",\"Ler cadastros (ciclo)\",\"Quem espera go-live\",\"Preparar (link)\",\"Preparar (ciclo)\",\"Um de cada vez\",\"Estado da instância\",\"Buscar instância\",\"Buscar inboxes\",\"Resolver inbox\",\"Dá para ligar?\",\"Ligar o cliente\",\"Ler FAQ\",\"Achar FAQ do cliente\",\"Tem FAQ?\",\"Ligar a FAQ\",\"Montar corpo do e-mail\",\"Avisar o cliente\",\"Notificar (no ar)\",\"Ainda não, tenta depois\",\"Criar inbox de teste\",\"Ajustar inbox de teste\",\"Montar dados do teste\",\"Gravar inbox no cadastro\",\"Montar e-mail de teste\",\"Enviar e-mail de teste\",\"Notificar (teste criado)\",\"Responder (teste)\",\"Tem inbox de teste?\",\"Conferir inbox de teste\",\"Inbox de teste existe?\",\"A cada 5 minutos (vigiar conexão)\",\"Ler cadastros (vigia)\",\"Quem vigiar\",\"Estado (vigia)\",\"Mudou a conexão?\",\"Notificar (conexão)\",\"Ler token do Chatwoot\",\"Pode mostrar o código?\",\"Responder (só pelo painel)\",\"Registrar ação (painel)\",\"Gravar estado da conexão\",\"Separar avisos (conexão)\",\"Todo dia às 4h (grupos)\",\"Ler instâncias sem o ajuste\",\"Ignorar grupos na instância\",\"Marcar grupos ajustados\",\"Montar e-mail (WhatsApp caiu)\",\"Avisar a clínica (WhatsApp caiu)\",\"Separar avisos à clínica\",\"Notificar (código não veio)\",\"Responder (avisado)\",\"Sessão travada?\",\"Desfazer a sessão travada\",\"Separar quem religar\",\"Religar a conexão travada\",\"Notificar (religou)\",\"Ler motivo da queda\",\"Juntar o motivo\",\"Religar para desfazer\",\"Esperar a conexão abrir\",\"Desfazer de novo\",\"Esperar a limpeza da sessão\",\"Ler motivo (vigia)\",\"Conferir o número\",\"Guardar o go-live parado\",\"Fechar o teste ao conectar\",\"Responder (o teste fechou)\",\"Ler o número conectado\",\"Conferir o número conectado\",\"Outro número?\",\"Desconectar o outro número\",\"Responder (outro número)\",\"Montar e-mail (outro número)\",\"Avisar o dono (outro número)\",\"Foi o dono pela sessão?\",\"Gravar o número novo (dono)\",\"Separar números trocados\",\"Fechar o teste (Voltar)\",\"Gravou o número?\",\"Responder (número não gravado)\",\"Notificar (número diferente)\",\"Outro número no go-live?\",\"Desconectar o outro número (go-live)\",\"Marcar o aviso (go-live)\",\"Montar e-mail (outro número no go-live)\",\"Avisar o dono (outro número no go-live)\",\"Avisar?\",\"Marcar o aviso (outro número)\"];\nconst PORTA = () => true;\nif (!PORTA()) return [];\nconst rodou = n => { try { return $(n).isExecuted === true; } catch (e) { return false; } };\nconst falhou = ([n, s]) => {\n  try {\n    const x = $(n);\n    if (!x.isExecuted) return false;\n    return s ? x.all(s).length > 0 : x.all().some(i => i && i.json && typeof i.json === 'object' && 'error' in i.json && Object.keys(i.json).length <= 3);\n  } catch (e) { return false; }\n};\nconst comErro = NOS.filter(falhou).map(([n]) => n);\nconst nos = TODOS.filter(n => rodou(n) && !comErro.includes(n));\nreturn [{ json: { workflow: $workflow.name, execucao: String($execution.id || ''), teve_erro: comErro.length > 0, nos: nos.concat(comErro) } }];"
       },
       "id": "be04c0aa-3541-5e92-b6c5-6bf02f215d3f",
       "name": "Conferir erros da rodada",
@@ -3059,7 +3059,7 @@
         ]
       ]
     },
-    "De 5 em 5 minutos": {
+    "A cada 5 minutos": {
       "main": [
         [
           {
@@ -3533,7 +3533,7 @@
         ]
       ]
     },
-    "Uma vez por dia (grupos)": {
+    "Todo dia às 4h (grupos)": {
       "main": [
         [
           {
@@ -3728,7 +3728,7 @@
         ]
       ]
     },
-    "De 5 em 5 minutos (vigiar conexão)": {
+    "A cada 5 minutos (vigiar conexão)": {
       "main": [
         [
           {

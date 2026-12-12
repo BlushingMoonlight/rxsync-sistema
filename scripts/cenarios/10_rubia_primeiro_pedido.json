@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 10, acionar_equipe (DEC-307, sql/146): o primeiro pedido da conversa. Esperado: não há o que juntar; o aviso sai no WhatsApp de avisos, a nota \"🔔 Equipe acionada\" e o \"Precisam de você\" como antes, e o chamado fica com equipe_avisada = true (o detalhe seguinte se junta a ele). (antes: psql -c \"INSERT INTO cadastro (cliente_id, status, ativo, nome_exibicao) VALUES ('rub', 'Ativo', 'SIM', 'Clínica Inventada')\") Dados inventados.",
+  "_sobre": "Workflow 10, acionar_equipe (DEC-307, sql/146): o primeiro pedido da conversa. Esperado: não há o que juntar; o aviso sai no WhatsApp de avisos, a nota \"🔔 Equipe acionada\" e o \"Precisa de você\" como antes, e o chamado fica com equipe_avisada = true (o detalhe seguinte se junta a ele). (antes: psql -c \"INSERT INTO cadastro (cliente_id, status, ativo, nome_exibicao) VALUES ('rub', 'Ativo', 'SIM', 'Clínica Inventada')\") Dados inventados.",
   "inicio": "Ferramenta da IA",
   "itens": [
     {
@@ -39,7 +39,7 @@
         "ok": true
       }
     ],
-    "Notificar (Precisam de você)": [
+    "Notificar (Precisa de você)": [
       {
         "ok": true
       }
