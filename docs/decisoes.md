@@ -10858,8 +10858,8 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
     linha (o padrão do text-to-SQL e o OWASP LLM06, abaixo);
   - **a senha nunca no repositório:** o Jean cria o `rx_leitura` no terminal, com a senha só dele, e as regras do
     usuário (`ALTER ROLE`, porque o `rxsync_n8n` não muda usuário); o `sql/194` dá as permissões quando o usuário existe,
-    e a `rx_leitura_liberar()` as refaz; a credencial entra com o id `a-criar-leitura` até o Jean criá-la (a publicação
-    deixa o 07 de fora, DEC-321); o caminho do gatilho fica só no n8n e no app (no git, o marcador).
+    e a `rx_leitura_liberar()` as refaz; a credencial "Postgres RXSync (leitura)" o Jean criou no n8n em 12/12/2026, e o id dela
+    está no `scripts/credenciais.json` (o 07 é publicado no Merge, desligado); o caminho do gatilho fica só no n8n e no app (no git, o marcador).
 - **Por quê:** menos tarefa à mão para o Jean, sem dar ao orquestrador nenhum poder de escrita nem os segredos que
   abririam outras portas (o pedido de "tudo o que o banco tem" é do Jean, que é quem lê pelo orquestrador).
 - **Fontes:** OWASP Top 10 para LLM, LLM06:2025 "Excessive Agency" (ferramentas mínimas, permissão mínima no sistema de
@@ -10877,7 +10877,8 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
   `GRANT` por coluna faz o mesmo com menos código); o `pg_read_all_data` (leria os segredos); o limite de 30 consultas
   por hora da Maria (pediria um registro gravado pelo próprio usuário de leitura; seguram a aprovação a cada uso no app,
   os 5 segundos e as 2 conexões).
-- **Situação:** vigente (desligado até o Jean criar o usuário, a credencial e o conector).
+- **Situação:** vigente (o usuário e a credencial criados pelo Jean; o 07 desligado até o Jean ligar e adicionar o
+  conector).
 - **Código antigo:** —
 - **Origem:** pedido do Jean de 11/12/2026, 20h26, e a decisão das 20h31, trazidos pelo orquestrador.
 - **Mapa:** `docs/mapa/sistema.md` (o 07, a seção, o ponto de atenção e as decisões), `docs/mapa/banco.md` (as funções e o

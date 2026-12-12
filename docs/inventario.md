@@ -71,7 +71,7 @@ O repositório do antigo cliente Enterprise, do projeto do antigo cliente Enterp
   | Credencial | Para quê | Workflows |
   |---|---|---|
   | Postgres RXSync | o banco | todos (00 a 41), menos o 07 |
-  | Postgres RXSync (leitura) | o banco só de leitura, pelo usuário `rx_leitura` (sem escrita, sem a `config_segredos` e sem as colunas secretas; `sql/194`, DEC-353). O Jean cria; até lá, o id no `scripts/credenciais.json` é `a-criar-leitura` e o 07 não é publicado | só o 07 (o `verificar.mjs` confere) |
+  | Postgres RXSync (leitura) | o banco só de leitura, pelo usuário `rx_leitura` (sem escrita, sem a `config_segredos` e sem as colunas secretas; `sql/194`, DEC-353). Criada pelo Jean no n8n em 12/12/2026 | só o 07 (o `verificar.mjs` confere) |
   | Evolution API | a chave geral da Evolution; trocada no fim da Fase 4, em 04/12/2026, junto com a `AUTHENTICATION_API_KEY` da Evolution (DEC-255). Não é senha de nada: os avisos internos e as ferramentas da IA vão por dentro do n8n, sem webhook e sem senha (DEC-296, #94 seção 4) | só os nós que chamam a Evolution de verdade, nos workflows 05, 10, 12, 13, 23, 25 e 31; o `verificar.mjs` confere |
   | Chatwoot - Bot Assistente RXSync | mensagens da IA e dos lembretes | 10, 11, 13, 14, 24, 28 |
   | Chatwoot - Admin | caixas, contatos, relatórios, envios da API | 23, 25, 28, 31 |

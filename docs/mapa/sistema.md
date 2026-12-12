@@ -179,8 +179,8 @@ flowchart LR
 - **Não guarda execuções** (sucesso, erro e manual). **O caminho do gatilho** fica só no n8n e no app: no git, o
   marcador `caminho-guardado-no-n8n`; a publicação mantém o caminho que está no n8n (o gatilho novo ganha um longo e
   aleatório), e a cópia diária grava o marcador.
-- **Até a credencial existir**, o id dela no arquivo é `a-criar-leitura` e a publicação deixa o 07 de fora (DEC-321);
-  um PR troca o id pelo de verdade.
+- **A credencial** "Postgres RXSync (leitura)" o Jean criou no n8n (12/12/2026); o 07 é publicado no Merge, desligado,
+  e o Jean o liga.
 - O teste `scripts/cenarios/07_leitura_sql194_teste.sql` prova, como `rx_leitura`: lê o e-mail sem máscara; não lê a
   `config_segredos`, o token do cadastro nem o hash da senha; não grava (nem por função) nem cria tabela; as leituras
   prontas respondem; o `INSERT` direto é recusado; a visão, o `totp` e o código público do aviso do Asaas ficam fora; a consulta livre recusa dois comandos, escrita no `WITH`, a `config_segredos`, o catálogo, o
