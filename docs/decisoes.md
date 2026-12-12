@@ -21,7 +21,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-362**; estão reservadas a DEC-354 (do #450, tirar uma clínica do programa de indicação) e a DEC-356; a DEC-355, a DEC-357 (do #470, o registro e o limite da leitura do orquestrador), a DEC-358, a DEC-359, a DEC-360 e a DEC-361 já entraram; a DEC-347 está reservada para outro PR; a DEC-342 é do #450 (indicação); as DEC-295 a DEC-310 são dos PRs da pilha aberta em 08/12/2026, e as DEC-311 a DEC-313, dos consertos do Reservio),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-365**; a DEC-364 (os avisos do workflow 10) já entrou; estão reservadas a DEC-362 (do #473, os nomes do Pacote B), a DEC-363 (do #472, o arrastar para remarcar), a DEC-354 (do #450, tirar uma clínica do programa de indicação) e a DEC-356; a DEC-355, a DEC-357 (do #470, o registro e o limite da leitura do orquestrador), a DEC-358, a DEC-359, a DEC-360 e a DEC-361 já entraram; a DEC-347 está reservada para outro PR; a DEC-342 é do #450 (indicação); as DEC-295 a DEC-310 são dos PRs da pilha aberta em 08/12/2026, e as DEC-311 a DEC-313, dos consertos do Reservio),
 correspondente.
 
 ## Índice
@@ -369,7 +369,8 @@ correspondente.
 | [DEC-336](#dec-336) | As mensagens que chegam com o WhatsApp desconectado não são respondidas na reconexão (fica a DEC-272) | vigente | — |
 | [DEC-337](#dec-337) | A `RX-TESTE` é a clínica de teste da cobrança (`sql/180`) e do roteiro de testes; o workflow 02 aceita a `RX-TESTE` | vigente | — |
 | [DEC-343](#dec-343) | APAGA DADO: a clínica de teste antiga, `RX-TESTE-INTERNA`, sai do banco de produção pelo "Excluir" da Central (`sql/186`), com o ok do Jean e o snapshot do dia | vigente | — |
-| [DEC-361](#dec-361) | O 08 avisa a falha do Claude e a reserva ligada antes de perguntar à OpenAI (os dois "Notificar" acima no desenho): quem chama o 08 recebe a resposta da OpenAI, e não a saída do aviso; os cenários que dependiam da ordem antiga foram ajustados | vigente | — |
+| [DEC-364](#dec-364) | O 10 avisa mesmo quando a IA falha: o "Chamado aberto agora?" e o "Avisar (assinatura)?" sobem no desenho, acima do ramo da IA, e rodam antes dele; o aviso do dono não confirmado passa pelo "Avisar hoje (dono)?" e sai uma vez por dia (o `{success: true}` do Postgres não dispara o aviso) | vigente | — |
+| [DEC-361](#dec-361) | O 08 avisa a falha do Claude e a reserva ligada antes de perguntar à OpenAI (os dois "Notificar" acima no desenho): quem chama o 08 recebe a resposta da OpenAI, e não a saída do aviso; os cenários que dependiam da ordem antiga foram ajustados | vigente (o que dizia do 10, corrigido pela DEC-364) | — |
 | [DEC-360](#dec-360) | O simulador dos cenários segue o n8n 2.x: a ordem v1 (o ramo de cima no desenho roda inteiro antes do de baixo, depth-first; o noOp roda e o laço do "Um de cada vez" dá a volta) e o `{success: true}` do Postgres que roda uma consulta que não é só SELECT e não devolve linha | vigente | — |
 | [DEC-359](#dec-359) | O aviso ao dono, uma vez por ocorrência, quando o ciclo de 5 minutos do go-live desconecta outro número; o conferidor pega o `ADD x tipo` sem a palavra `COLUMN` | vigente | — |
 | [DEC-358](#dec-358) | O que sobrou do chat antigo do site no Chatwoot, depois de o Jean apagar a caixa do site (12/12/2026): nenhum nó, workflow, SQL nem configuração era só dela; saem as menções nos comentários do 10, do 25 e do 31 e nos mapas; fica tudo o que serve às clínicas (o chat de teste, o `website_token`, a regra do `Channel::WebWidget` e os contatos antigos do 03) | vigente | — |
@@ -11116,12 +11117,13 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
     cenários `08_claude_erro_devolve_a_resposta` e `08_claude_sem_credito_devolve_a_resposta` rodam até o fim e conferem
     que quem chama recebe o "Devolver a resposta"; os dois falham com o 08 de antes;
   - **o 10:** os ramos de baixo do "Primeiro arquivo?", do "Assinatura vale?" e do "Dono confirmado?" só avisam (o
-    "Notificar") ou marcam o aviso, e o 10 não é sub-workflow: a ordem só muda quando o aviso sai. O `ate` dos cenários
+    "Notificar") ou marcam o aviso, e o 10 não é sub-workflow. O `ate` dos cenários
     `10_assinatura_certa`, `10_dono_forjado_observar` e `10_dono_forjado_recusar` passa a ser um nó do ramo de baixo. Nos
     quatro de arquivo (`10_arquivo_com_texto`, `10_arquivo_foto_antes`, `10_arquivo_texto_antes` e
     `10_naturalidade_arquivo_primeiro_contato`), o aviso à equipe só roda depois da resposta inteira da IA, que o
     cenário não simula: sai do `_espera` a linha do "Chamado aberto agora?" (o aviso é provado no `10_arquivo_primeiro`;
-    o chamado aberto continua conferido no banco);
+    o chamado aberto continua conferido no banco). Corrigido pela DEC-364: a ordem mudava o resultado no 10, porque o
+    ramo de cima (a IA) para a execução quando falha, e o aviso de baixo nunca saía; os IF dos avisos subiram no desenho;
   - **o 24:** os quatro cenários do registro da ação (`24_registro_acao`, `24_equipe_abrir_papel`,
     `24_assistente_equipe_salvar_info` e `24_salvar_telefone_digitos`) ganham `"seguir": true`: o "Registrar ação
     (painel)" roda depois da resposta, como no n8n;
@@ -11130,7 +11132,37 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
 - **Por quê:** a resposta da IA de reserva tem de chegar a quem chamou; o aviso não pode tomar o lugar dela.
 - **Descartado:** subir também o "Notificar (recusa do Claude)" e o "Notificar (falha da OpenAI)" (cada um é o único
   caminho da sua saída, sem resposta a devolver; a ordem não muda nada); simular a IA inteira nos cenários de arquivo do 10.
-- **Situação:** vigente.
+- **Situação:** vigente (o que dizia do 10, corrigido pela DEC-364).
 - **Código antigo:** —
 - **Origem:** as pendências do PR da DEC-360, trazidas pelo orquestrador em 12/12/2026.
 - **Mapa:** `docs/mapa/sistema.md` (o 08 e as decisões).
+
+### DEC-364
+**O 10 avisa mesmo quando a IA falha, e o aviso do dono sai uma vez por dia**
+- **Data:** 12/12/2026.
+- **Contexto:** dois bugs de produção do workflow 10, da mesma classe do 08 (DEC-361) e do 23 (DEC-359), achados com o
+  simulador fiel ao n8n (DEC-360):
+  - o "Chamado aberto agora?" (y 800) ficava abaixo do "Mandar o recebi?" (y 560), e o "Avisar (assinatura)?" (y 560)
+    abaixo do "Seguir?" (y 304). Na ordem v1, eles só rodavam depois do ramo inteiro da IA; o "Perguntar à IA" e o
+    "Enviar resposta no Chatwoot" não têm "continuar se falhar": quando o 08 terminava em "Parar" ou o Chatwoot falhava,
+    a execução parava e o "Notificar (arquivo para a equipe)" e o "Notificar (assinatura do Chatwoot)" nunca saíam;
+  - o "Marcar aviso do dono" (`INSERT ... ON CONFLICT DO NOTHING RETURNING true AS avisar`) ligava direto ao
+    "Notificar (dono não confirmado)". No nó Postgres 2.5, com o aviso do dia já dado, ele devolve `{success: true}`, e o
+    "Notificar" rodava de novo a cada mensagem.
+- **Decisão (pedida pelo orquestrador):** o "Chamado aberto agora?" sobe para y 496 (acima do "Mandar o recebi?") e o
+  "Avisar (assinatura)?" para y 208 (acima do "Seguir?"): os avisos rodam antes do ramo da IA. Entre o "Marcar aviso do
+  dono" e o "Notificar (dono não confirmado)" entra o IF "Avisar hoje (dono)?" (`{{ $json.avisar === true }}`), como no
+  23; o "Notificar" anda para a direita no desenho. Nada mais muda no 10. Os cenários
+  `10_arquivo_aviso_com_ia_parada` e `10_assinatura_aviso_com_ia_parada` provam o aviso saindo com o ramo da IA parando
+  a execução (um nó dele falha de propósito, sem "continuar se falhar"); o `10_dono_aviso_ja_dado_hoje` (a marca já
+  gravada) e o `10_dono_aviso_primeiro_do_dia`, o aviso uma vez só. Os três primeiros falham com o 10 de antes. Os quatro
+  cenários de arquivo que tinham perdido a linha do "Chamado aberto agora?" (DEC-361) voltam a conferi-la, e os seis de
+  assinatura param no "Seguir?" ou no "Mensagem nova do paciente?" (o aviso agora roda antes).
+- **Por quê:** o aviso à equipe e o da assinatura importam mais justamente quando a IA não respondeu; e o aviso repetido
+  a cada mensagem faz a equipe ignorar os avisos.
+- **Descartado:** pôr "continuar se falhar" no "Perguntar à IA" e no "Enviar resposta no Chatwoot" (muda o que roda
+  depois da falha e o registro da rodada da DEC-349; fica para outra decisão, se for preciso).
+- **Situação:** vigente.
+- **Código antigo:** —
+- **Origem:** as pendências do PR da DEC-361, trazidas pelo orquestrador em 12/12/2026.
+- **Mapa:** `docs/mapa/atendimento.md` (o 10, os pontos de atenção e as decisões).

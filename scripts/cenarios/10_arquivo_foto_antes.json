@@ -1,5 +1,5 @@
 {
-  "_sobre": "Pela ordem do n8n (DEC-360), o aviso à equipe (\"Chamado aberto agora?\", abaixo no desenho) só roda depois que a IA responde o texto, e este cenário para antes, no \"Achar pacientes\"; o aviso é provado no 10_arquivo_primeiro e o chamado aberto, aqui, no banco. Workflow 10 (DEC-272, sql/128, P1 de 05/12/2026): a pessoa mandou a foto e logo depois escreveu \"a doutora pode ver?\"; a execução da foto parou (só a última mensagem responde). Esperado: a execução do texto abre o \"Precisa de você\" e a IA responde ao texto. O aviso à equipe sai pela saída 0 do \"Chamado aberto agora?\" (o caso do primeiro arquivo mostra o envio). (antes: psql -f scripts/cenarios/10_mensagem_nova_dados.sql)",
+  "_sobre": "Pela ordem do n8n (DEC-360), o aviso à equipe (\"Chamado aberto agora?\", acima do \"Mandar o recebi?\" no desenho, DEC-364) roda antes do ramo da IA: sai mesmo que a IA pare. Workflow 10 (DEC-272, sql/128, P1 de 05/12/2026): a pessoa mandou a foto e logo depois escreveu \"a doutora pode ver?\"; a execução da foto parou (só a última mensagem responde). Esperado: a execução do texto abre o \"Precisa de você\" e a IA responde ao texto. O aviso à equipe sai pela saída 0 do \"Chamado aberto agora?\" (o caso do primeiro arquivo mostra o envio). (antes: psql -f scripts/cenarios/10_mensagem_nova_dados.sql)",
   "inicio": "Só arquivo?",
   "itens": [
     {
@@ -66,6 +66,8 @@
   "ate": "Achar pacientes",
   "_espera": [
     "Só arquivo? [saída 0]",
+    "Chamado aberto agora? [saída 0]",
+    "Notificar (arquivo para a equipe)",
     "Mandar o recebi? [saída 1]",
     "Achar pacientes",
     "Banco depois: [{\"chamados\":1}]"
