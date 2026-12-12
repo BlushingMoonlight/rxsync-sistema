@@ -21,7 +21,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-360**; estão reservadas a DEC-354 (do #450, tirar uma clínica do programa de indicação) e a DEC-356; a DEC-355, a DEC-357 (do #470, o registro e o limite da leitura do orquestrador), a DEC-358 e a DEC-359 já entraram; a DEC-347 está reservada para outro PR; a DEC-342 é do #450 (indicação); as DEC-295 a DEC-310 são dos PRs da pilha aberta em 08/12/2026, e as DEC-311 a DEC-313, dos consertos do Reservio),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-364**; a DEC-360 e a DEC-361 são do #471, a DEC-362 do #473 e a DEC-363 (o arrastar para remarcar) já entrou; estão reservadas a DEC-354 (do #450, tirar uma clínica do programa de indicação) e a DEC-356; a DEC-355, a DEC-357 (do #470, o registro e o limite da leitura do orquestrador), a DEC-358 e a DEC-359 já entraram; a DEC-347 está reservada para outro PR; a DEC-342 é do #450 (indicação); as DEC-295 a DEC-310 são dos PRs da pilha aberta em 08/12/2026, e as DEC-311 a DEC-313, dos consertos do Reservio),
 correspondente.
 
 ## Índice
@@ -369,6 +369,7 @@ correspondente.
 | [DEC-336](#dec-336) | As mensagens que chegam com o WhatsApp desconectado não são respondidas na reconexão (fica a DEC-272) | vigente | — |
 | [DEC-337](#dec-337) | A `RX-TESTE` é a clínica de teste da cobrança (`sql/180`) e do roteiro de testes; o workflow 02 aceita a `RX-TESTE` | vigente | — |
 | [DEC-343](#dec-343) | APAGA DADO: a clínica de teste antiga, `RX-TESTE-INTERNA`, sai do banco de produção pelo "Excluir" da Central (`sql/186`), com o ok do Jean e o snapshot do dia | vigente | — |
+| [DEC-363](#dec-363) | O arrastar para remarcar na Agenda aprovado (as 5 respostas do Jean): a janela ao soltar, o aviso ao paciente marcado e 1 minuto depois, com o Reservio sem "Desfazer", o bloqueio não arrasta, de 15 em 15 minutos; o código depois | vigente (aprovada, a construir) | — |
 | [DEC-359](#dec-359) | O aviso ao dono, uma vez por ocorrência, quando o ciclo de 5 minutos do go-live desconecta outro número; o conferidor pega o `ADD x tipo` sem a palavra `COLUMN` | vigente | — |
 | [DEC-358](#dec-358) | O que sobrou do chat antigo do site no Chatwoot, depois de o Jean apagar a caixa do site (12/12/2026): nenhum nó, workflow, SQL nem configuração era só dela; saem as menções nos comentários do 10, do 25 e do 31 e nos mapas; fica tudo o que serve às clínicas (o chat de teste, o `website_token`, a regra do `Channel::WebWidget` e os contatos antigos do 03) | vigente | — |
 | [DEC-357](#dec-357) | A leitura do orquestrador ganha o registro de cada consulta (a consulta sem os números de 8 ou mais dígitos e quantas linhas voltaram, nunca o resultado; 30 dias) e o limite de 30 consultas por hora, somando as ferramentas do 07; quem grava é o n8n, o `rx_leitura` continua sem gravar (`sql/199`, o 07 e o 03) | vigente | — |
@@ -11032,6 +11033,39 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
 - **Origem:** as pendências do #467, trazidas pelo orquestrador em 12/12/2026.
 - **Mapa:** `docs/mapa/clientes.md` (o ciclo do go-live e as decisões), `docs/mapa/sistema.md` (o conferidor e as decisões)
   e `docs/mapa/funcionalidades.md` (3.57 e 7.45).
+### DEC-363
+**O arrastar para remarcar na Agenda, aprovado com as 5 respostas do Jean; o código vem depois**
+- **Data:** 12/12/2026.
+- **Contexto:** o desenho do pedido do Jean de 12/12/2026 (arrastar a consulta para outro horário na Agenda do painel)
+  saiu em `docs/front/arrastar-remarcar.md`, com a pesquisa e a prancheta no `rxsync`, e deixou 5 perguntas. O Jean
+  respondeu "como sugerido" a todas, em 12/12/2026.
+- **Decisão (do Jean, 12/12/2026):** o fluxo do documento vale, com:
+  1. **ao soltar, uma janela confirma** (nível 2), mostrando o horário antigo, o novo e a mensagem ao paciente; depois,
+     a mensagem rápida com "Desfazer";
+  2. **o aviso ao paciente vem marcado** (a caixa "Avisar o paciente no WhatsApp", com o texto à mostra) e **sai 1 minuto
+     depois**, para dar tempo de desfazer; desfeito dentro do minuto, nenhuma mensagem sai. Texto fixo, nunca da IA; só
+     com conversa e sem o "Não contatar"; conta na franquia;
+  3. **com o Reservio, também arrasta**, conferindo o horário lá ao soltar (ocupado lá: a consulta volta e a janela
+     mostra até 3 horários livres perto); a reserva antiga vai para "Para fazer no Reservio"; **sem "Desfazer"** (seria
+     outra reserva lá), e a janela diz isso;
+  4. **o bloqueio (almoço, folga) não arrasta** nesta primeira versão; abre a folha "Editar bloqueio", como hoje;
+  5. **a consulta anda de 15 em 15 minutos** e só encaixa onde a grade deixa; o horário quebrado vai por "Outro dia ou
+     hora à mão".
+  Valem também as regras do desenho: só nas visões Dia e Semana, no computador e no iPad (segurar meio segundo); no
+  celular não arrasta, e o "Remarcar" da folha da consulta mostra os horários livres a um toque; a remarcação arrastada
+  é o mesmo `agenda_editar` do "Remarcar", com as mesmas conferências e o mesmo registro.
+- **O código (a fazer, nesta ordem):** o servidor (a leitura dos horários livres de uma consulta no 24 e o aviso ao
+  paciente com o "Desfazer"), o SQL do aviso ao paciente (onde a mensagem espera o minuto) e o painel (o arrastar, a
+  janela, a mensagem rápida e a folha "Remarcar" do celular), cada um com o mapa (`docs/mapa/painel.md`, `banco.md` e
+  `funcionalidades.md`, 3.14a) e os nomes novos no dicionário (`painel-novo.md`, seção 2).
+- **Por quê:** arrastar erra fácil, e um paciente avisado de um horário errado custa caro; as agendas de clínica olhadas
+  confirmam ao soltar e dão um tempo para desfazer antes de avisar. Com o Reservio, desfazer criaria outra reserva lá.
+- **Descartado:** remarcar ao soltar sem janela; o aviso desmarcado; sem o Reservio só pelo "Remarcar"; arrastar o
+  bloqueio agora; andar de 5 em 5 minutos ou livre.
+- **Situação:** vigente (aprovada, a construir).
+- **Código antigo:** —
+- **Origem:** pedido do Jean de 12/12/2026 e as respostas dele às perguntas da seção 7 do documento.
+- **Mapa:** `docs/mapa/funcionalidades.md` (3.14a, aprovada, a construir); o resto do mapa no PR do código.
 ### DEC-357
 **A leitura do orquestrador ganha o registro de cada consulta e o limite de 30 por hora (o 07, o 03 e o `sql/199`)**
 - **Data:** 12/12/2026.

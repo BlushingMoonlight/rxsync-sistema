@@ -3,11 +3,11 @@
 <!-- caminhos-antigos: começo (documento de trabalho: cita os caminhos do painel de 12/12/2026 e os da proposta, que só existem depois do código; DEC-208) -->
 
 **O que é:** o desenho, nos 3 passos do [método](metodo.md), do pedido do Jean de 12/12/2026: arrastar a consulta para
-outro horário na Agenda do painel da clínica. Este documento é para o Jean (que aprova pelas fotos e responde às
-perguntas da seção 7) e para a sessão que vai escrever o código.
+outro horário na Agenda do painel da clínica. Este documento é o fluxo aprovado, para a sessão que vai escrever o código.
 
-**Estado:** o fluxo, a pesquisa e a prancheta saíram (12/12/2026). Falta o Jean aprovar a prancheta e responder às
-perguntas da seção 7; só depois vêm a decisão (DEC), o mapa e o código. Nada do painel mudou.
+**Estado:** o fluxo, a pesquisa e a prancheta saíram e o Jean aprovou (12/12/2026): as 5 perguntas viraram as respostas
+da seção 7 ([DEC-363](../decisoes.md#dec-363)). Funcionalidade 3.14a do catálogo, **aprovada, a construir**: o código (o
+servidor, o SQL do aviso ao paciente e o painel, nesta ordem, seção 5) e o mapa vêm depois. Nada do painel mudou ainda.
 
 **A prancheta:** `_pranchetas/arrastar-remarcar.html` no `rxsync` (a pasta começa com "_": o GitHub Pages não a publica).
 As fotos (390, 820 e 1024 px), feitas pelo `scripts/prancheta_fotos.mjs` de lá, ficam no ramo à parte
@@ -71,7 +71,8 @@ Os nomes, as datas e o telefone são inventados.
 1. **Pegar:** no computador, clicar e arrastar; no iPad, segurar meio segundo e arrastar (sem o meio segundo, o dedo
    rola a grade). Só a consulta futura e ativa arrasta (a mesma regra do "Remarcar": não começou, não cancelada).
 2. **Ver onde cabe:** enquanto arrasta, os horários livres para essa consulta (a duração dela, a grade, o médico dela no
-   modo médicos) ficam marcados; o lugar de origem fica tracejado. A consulta anda de 15 em 15 minutos (pergunta 5).
+   modo médicos) ficam marcados; o lugar de origem fica tracejado. A consulta anda de 15 em 15 minutos e só encaixa onde a grade deixa; o horário quebrado (10:10) vai
+   pelo "Outro dia ou hora à mão" (resposta 5).
    Com o Reservio, os livres são os de lá, pedidos ao 12 (`horarios`) ao pegar a consulta, para o serviço dela, nos dias
    à mostra.
 3. **Soltar num horário livre:** a janela "Remarcar a consulta de (nome)?" (nível 2: diz o que acontece) mostra o "de"
@@ -80,7 +81,7 @@ Os nomes, as datas e o telefone são inventados.
    "Remarcar"; a outra, "Voltar ao horário antigo". Fechar a janela é o mesmo que voltar.
 4. **"Remarcar":** o mesmo `agenda_editar` do "Remarcar" de hoje, com as mesmas conferências. Deu certo: a mensagem
    rápida "Remarcada para (dia, hora). O paciente recebe o aviso em 1 minuto." com "Desfazer" (nível 0 depois do 2).
-   Desfeito dentro de 1 minuto, a consulta volta e nenhuma mensagem sai.
+   Desfeito dentro de 1 minuto, a consulta volta e nenhuma mensagem sai. Com o Reservio, não há "Desfazer" (resposta 3).
 5. **O aviso ao paciente** sai 1 minuto depois, pela conversa do WhatsApp da clínica, com texto fixo (feito só com o
    que veio do banco, como o link de pagamento): o dia e a hora antigos, os novos, o médico e "Se não puder, é só
    responder aqui". A resposta do paciente cai na assistente, que já sabe remarcar (DEC-104). Conta como mensagem
@@ -90,9 +91,11 @@ Os nomes, as datas e o telefone são inventados.
    "Remarcar"; com o Reservio, nunca.
 7. **Com o Reservio, ao soltar:** o horário é conferido lá na hora (o livre pode ter sido tomado no meio-tempo). Livre:
    a janela diz "Livre no Reservio. A reserva nova é feita lá ao remarcar. A antiga você cancela no Reservio: ela entra
-   em 'Para fazer no Reservio'." Ocupado lá: a consulta volta e a janela mostra até 3 horários livres perto, um toque
+   em 'Para fazer no Reservio'. Depois não há 'Desfazer': voltar seria outra reserva lá." Depois de "Remarcar", a
+   mensagem rápida vem sem "Desfazer"; o aviso ao paciente sai do mesmo jeito, 1 minuto depois. Ocupado lá: a consulta volta e a janela mostra até 3 horários livres perto, um toque
    cada (que levam à janela do passo 3).
-8. **Bloqueio** (o "Almoço"): não arrasta nesta primeira versão (pergunta 4).
+8. **Bloqueio** (o "Almoço", a folga): não arrasta nesta primeira versão; tocar abre a folha "Editar bloqueio", como hoje
+   (resposta 4).
 
 ### 3.2 No celular (390 px): o "Remarcar" com os horários livres
 
@@ -103,7 +106,7 @@ Os nomes, as datas e o telefone são inventados.
    lá (como hoje, DEC-248). "Outro dia ou hora à mão" abre o formulário de hoje (para o encaixe e para corrigir nome e
    telefone).
 3. Tocar no horário (3) abre a mesma janela do passo 3.1.3. "Remarcar" (4). Depois, a mesma mensagem rápida com
-   "Desfazer".
+   "Desfazer" (sem ele, com o Reservio).
 
 O iPad em pé também pode usar esse caminho; o arrastar é um atalho, nunca o único jeito (acessibilidade: quem usa
 teclado ou leitor de tela remarca pelo "Remarcar").
@@ -120,10 +123,11 @@ flowchart TD
   L -->|solta no ocupado, fora da grade ou feriado| O[Volta e diz o motivo] -->|sem Reservio: Permitir encaixe| J
   J -->|Voltar ao horário antigo| V[Nada muda]
   J -->|Remarcar| E[agenda_editar: as mesmas conferências]
-  E --> M[Mensagem rápida com Desfazer]
+  E -->|sem o Reservio| M[Mensagem rápida com Desfazer]
   M -->|Desfazer em 1 minuto| V2[Volta; nenhuma mensagem sai]
   M -->|1 minuto| W[Aviso ao paciente pelo WhatsApp da clínica]
-  E -->|com o Reservio| RS[Reserva nova lá; a antiga em Para fazer no Reservio]
+  E -->|com o Reservio| RS[Reserva nova lá; a antiga em Para fazer no Reservio; sem Desfazer]
+  RS -->|1 minuto| W
 ```
 
 ## 4. O encaixe (passo 2)
@@ -160,9 +164,9 @@ Ficam como estão: "Remarcar", "Permitir encaixe", "Para fazer no Reservio", "De
 | Arrastar para remarcar | Agenda › Dia ou Semana (computador e iPad) | 1 gesto + "Remarcar" | 2 (a janela), depois 0 com "Desfazer" | equipe e dono |
 | Remarcar pelos horários livres | folha da consulta (celular e qualquer tela) | 4 | 2, depois 0 com "Desfazer" | equipe e dono |
 | Encaixe por cima de outra consulta | a janela do conflito | +1 (a caixa) | 2 | equipe e dono (sem o Reservio) |
-| Desfazer | a mensagem rápida | 1 | 0 | quem remarcou |
+| Desfazer (sem o Reservio) | a mensagem rápida | 1 | 0 | quem remarcou |
 
-## 5. O que muda no servidor (para o código, depois da aprovação)
+## 5. O que muda no servidor (a fila do código, nesta ordem)
 
 1. **Nada de caminho novo para gravar:** o arrastar chama o `agenda_editar` do 24 com o horário novo, como o "Remarcar".
 2. **Os horários livres de uma consulta** para a grade e para a folha do celular: uma leitura nova no 24 (os livres da
@@ -172,8 +176,10 @@ Ficam como estão: "Remarcar", "Permitir encaixe", "Para fazer no Reservio", "De
    depois; "Desfazer" dentro do minuto cancela a mensagem. Texto fixo, nunca da IA; só com conversa e sem o "Não
    contatar"; conta na franquia. Precisa de um SQL novo (onde fica a mensagem esperando) e do mapa
    (`docs/mapa/painel.md`, `banco.md`, `funcionalidades.md`).
-4. **Desfazer:** volta ao horário antigo pelo mesmo `agenda_editar`; com o Reservio, desfazer é remarcar de volta lá
-   (outra reserva), por isso a pergunta 3.
+4. **Desfazer:** volta ao horário antigo pelo mesmo `agenda_editar`; com o Reservio, não há "Desfazer" (desfazer seria
+   outra reserva lá; resposta 3).
+5. **O painel, por último:** o arrastar na grade (Dia e Semana), a janela, a mensagem rápida e a folha "Remarcar" com os
+   horários livres no celular, como na prancheta; os nomes da seção 4.3 entram no dicionário no mesmo PR.
 
 ## 6. O que fica de fora desta vez
 
@@ -182,17 +188,17 @@ Ficam como estão: "Remarcar", "Permitir encaixe", "Para fazer no Reservio", "De
 - Arrastar de um médico para outro no modo médicos (muda o médico, não só o horário).
 - Mover várias consultas de uma vez (o médico faltou).
 
-## 7. Perguntas para o Jean
+## 7. Decidido pelo Jean em 12/12/2026
 
-1. **Ao soltar, confirmar numa janela ou já remarcar com "Desfazer"?** Sugestão: **a janela** (nível 2), como a Jane e
-   o Cliniko: arrastar erra fácil, e a janela mostra a mensagem que o paciente vai receber. O "Desfazer" vem depois,
-   na mensagem rápida.
-2. **O aviso ao paciente vem marcado?** Sugestão: **sim, marcado**, com o texto à mostra; a recepção desmarca quando já
-   combinou por telefone. Sai 1 minuto depois, para dar tempo de desfazer.
-3. **Com o Reservio, arrastar também?** Sugestão: **sim**, conferindo o horário lá ao soltar e com a reserva antiga em
-   "Para fazer no Reservio", como o "Remarcar" de hoje; mas sem "Desfazer" (desfazer seria outra reserva lá): a janela
-   diz isso.
-4. **O bloqueio (almoço, folga) também arrasta?** Sugestão: **não nesta primeira versão**; abre a folha "Editar
-   bloqueio", como hoje. Entra depois se a recepção pedir.
-5. **De quanto em quanto a consulta anda ao arrastar?** Sugestão: **15 minutos**, e ela só "encaixa" onde a grade
-   deixa; quem precisa de 10:10 usa o "Outro dia ou hora à mão".
+O Jean respondeu "como sugerido" às 5 perguntas ([DEC-363](../decisoes.md#dec-363)):
+
+1. **Ao soltar, uma janela confirma** (nível 2), com o horário antigo, o novo e a mensagem que o paciente vai receber.
+   O "Desfazer" vem depois, na mensagem rápida.
+2. **O aviso ao paciente vem marcado**, com o texto à mostra (a recepção desmarca quando já combinou por telefone), e
+   sai 1 minuto depois, para dar tempo de desfazer.
+3. **Com o Reservio, também arrasta:** o horário é conferido lá ao soltar e a reserva antiga vai para "Para fazer no
+   Reservio", como no "Remarcar" de hoje; **sem "Desfazer"** (desfazer seria outra reserva lá), e a janela diz isso.
+4. **O bloqueio (almoço, folga) não arrasta** nesta primeira versão; abre a folha "Editar bloqueio", como hoje. Entra
+   depois se a recepção pedir.
+5. **A consulta anda de 15 em 15 minutos** e só encaixa onde a grade deixa; o horário quebrado (10:10) vai pelo "Outro
+   dia ou hora à mão".
