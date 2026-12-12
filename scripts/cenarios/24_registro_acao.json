@@ -1,5 +1,6 @@
 {
-  "_sobre": "Workflow 24, registro do painel (#102, sql/045): a dona abre o painel pela sessão. Esperado: o painel_registro ganha a ação \"abrir\" com a pessoa, a clínica, \"sessao\", o IP e o navegador, e nada do conteúdo. (antes: psql -f scripts/cenarios/23_conexao_dados.sql -c \"INSERT INTO painel_usuarios (cliente_id, email, senha_hash) VALUES ('CLI-CNX-VIVO', 'dono@clinica.test', 'x'); INSERT INTO painel_sessoes (token_hash, usuario_id, cliente_id, expira_em) SELECT rx_central_sha(repeat('ab', 32)), id, cliente_id, now() + interval '8 hours' FROM painel_usuarios WHERE cliente_id = 'CLI-CNX-VIVO'\")",
+  "_sobre": "Com \"seguir\": o registro da ação (\"Registrar ação (painel)\", abaixo no desenho) roda depois da resposta, como no n8n (DEC-360). Workflow 24, registro do painel (#102, sql/045): a dona abre o painel pela sessão. Esperado: o painel_registro ganha a ação \"abrir\" com a pessoa, a clínica, \"sessao\", o IP e o navegador, e nada do conteúdo. (antes: psql -f scripts/cenarios/23_conexao_dados.sql -c \"INSERT INTO painel_usuarios (cliente_id, email, senha_hash) VALUES ('CLI-CNX-VIVO', 'dono@clinica.test', 'x'); INSERT INTO painel_sessoes (token_hash, usuario_id, cliente_id, expira_em) SELECT rx_central_sha(repeat('ab', 32)), id, cliente_id, now() + interval '8 hours' FROM painel_usuarios WHERE cliente_id = 'CLI-CNX-VIVO'\")",
+  "seguir": true,
   "inicio": "Webhook",
   "itens": [
     {

@@ -1,0 +1,28 @@
+{
+  "inicio": "Marcar o aviso (go-live)",
+  "itens": [
+    {
+      "status": "SUCCESS"
+    }
+  ],
+  "fixos": {
+    "Resolver inbox": [
+      {
+        "cliente_id": "CLI-CNX-PRE",
+        "instancia": "cli-cnx-pre",
+        "nome_exibicao": "Clínica Conexão Pré",
+        "email": "pre@clinica.test",
+        "numero_diferente": true
+      }
+    ]
+  },
+  "ate": "Marcar o aviso (go-live)",
+  "_sobre": "Simulador (DEC-360): o nó do Postgres que roda uma consulta que não é só SELECT e não devolve linha solta um item {success: true}, como o n8n 2.x, e não zero itens (nem o item vazio do \"sempre devolver algo\"). Aqui a marca do aviso já existe: o INSERT ... ON CONFLICT DO NOTHING RETURNING não devolve linha. Esperado: a saída do \"Marcar o aviso (go-live)\" é um item só, {success: true}, sem a chave (o \"Avisar?\" confere a chave e não deixa o e-mail sair). (antes: psql -f scripts/cenarios/23_conexao_dados.sql -c \"INSERT INTO estado_workflows (workflow, chave, valor, atualizado_em) VALUES ('23_golive_outro_numero', 'CLI-CNX-PRE', '{}'::jsonb, now())\")",
+  "_espera": [
+    "Saída de \"Marcar o aviso (go-live)\" (1 item(ns)): [{\"success\":true}]"
+  ],
+  "_nao_espera": [
+    "❌ Erro",
+    "\"chave\""
+  ]
+}
