@@ -66,8 +66,9 @@ este resumo divergir delas, valem elas. As decisões, uma linha cada, estão no 
   sugestões das Q-IND-1 a Q-IND-19 aceitas. O código, em PRs empilhados e desligado (`indicacao_ligada`): a parte 1, o
   banco e a Central (`sql/147`, a tabela `indicacoes`, os códigos e Financeiro › "Ver as indicações"); a parte 2, os 15%
   e o mês grátis pela fila do 31, no 30 e na rodada do dia (`sql/148`, DEC-298); a parte 3, o criar a conta, o pagar,
-  Conta › Indicar uma clínica, o contratar, os Termos v13 e a Política v32 (`sql/149`, DEC-299). Ligar é um PR próprio,
-  depois do aviso de 30 dias dos Termos v13.
+  Conta › Indicar uma clínica, o contratar, os Termos v13 e a Política v32 (`sql/149`, DEC-299). A parte 4 ligou o
+  programa (`sql/197`, DEC-342), depois do Asaas em produção (#323), com a chave para tirar uma clínica do programa no caso
+  de abuso (`sql/198`, DEC-354); falta a parte 5, o aviso do mês ganho pela Maria.
 - DEC-288 (11/12/2026, o item 20 da lista do Jean): o Chatwoot saiu do site (o passo 16 do plano da Maria), com o
   `sql/187` e a Política v38; o chat do site é só o da Maria, pelo `rxsync.chat`. DEC-289: o
   fechamento (o mapa, o índice e este trecho em dia; o pente fino do código, `sql/141`).

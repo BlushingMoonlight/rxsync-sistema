@@ -209,6 +209,7 @@ erDiagram
 | `painel_codigos` | Códigos de uso único entre os workflows (DEC-148): só o SHA-256 do código, a clínica, quem chama (dono ou api), quem recebe (13 ou 24), o prazo de 3 minutos e quando foi usado | 062 | 10, 13 e 26 (`rx_painel_codigo_criar`); 13 e 24 marcam o uso (`rx_painel_codigo_usar`) | 13 e 24 | 1 dia depois de vencer (a própria `rx_painel_codigo_criar`) |
 | `painel_usuarios` | `painel_desafios`, `painel_sessoes`, `painel_aparelhos`, `painel_registro` | Códigos de 6 dígitos (só bcrypt, 10 minutos), sessões (só SHA-256, 8 horas, 2 sem uso), aparelhos lembrados (só SHA-256 da lembrança atual e da anterior, folga de 24 horas) e o registro das entradas (12 meses). Tudo pelas funções `rx_painel*` (workflow 29); o 03 limpa todo dia. |
 | `cadastro` | `indicacoes` | O programa de indicação (DEC-297): quem indicou quem, o código usado, o estado (em teste, para conferir, pagou, mês ganho, usando, mês usado, não valeu), o motivo, o que bate (só verdadeiro ou falso), o desconto da primeira mensalidade, o pagamento, os 7 dias, o mês e a cobrança removida, e a decisão do Jean | 147 | 04 (`rx_central_indicacoes`) | 04 | 5 anos depois do fim do contrato de quem indicou (Q-IND-12) |
+| `cadastro` | `indicacao_fora` | As clínicas fora do programa de indicação (DEC-354), o caso de abuso: desde quando, o motivo e quem tirou; a linha sai quando ela volta | 198 | 04 (`rx_central_indicacoes`) | 04, 20, 24, 31 (`rx_indicacao_fora`) | quando a clínica volta ao programa |
 | `conta_codigos` | O código do e-mail de criar a conta (DEC-280, `sql/136`): só o SHA-256 do e-mail e o bcrypt do código, com a prova do aceite; 15 minutos, 5 erros; sai em 90 dias. |
 
 ## 7. As colunas do `cadastro`
@@ -587,6 +588,15 @@ Cada ponto leva o rótulo dele: [anotação], [risco aceito, DEC-NNN] ou [pendê
   `rx_central_ia_acoes`, `rx_central_tela_clientes`, `rx_central_tela_cliente`, `rx_painel_aberto` e
   `rx_asaas_pedido_resultado`. A `rx_central_clinicas` vale a do `sql/103` (o limite do vencimento ao reativar o plano
   anual à vista, DEC-215).
+
+### Tirar uma clínica do programa de indicação (sql/198, DEC-354)
+
+- Nova: a tabela `indicacao_fora` (a clínica fora do programa, desde quando, o motivo e quem tirou) e a
+  `rx_indicacao_fora`; o gatilho `indicacoes_fora_trg` (nenhum mês novo nasce para quem está fora).
+- Copiadas com mudança: a `rx_indicacao_quem` e a `rx_indicacao_painel` (do `sql/149`: o link e o painel de quem está
+  fora não valem), a `rx_indicacao_pedido` (do `sql/148`: a conferência do pagamento não sai) e a
+  `rx_indicacao_da_clinica` (do `sql/147`: o `fora` no bloco da ficha). A `rx_central_indicacoes` de antes fica como
+  `rx_central_indicacoes_base`; a nova trata a `indicacao_marcar` com o valor `fora` ou `volta` e passa o resto.
 
 ### A clínica de teste antiga sai (sql/186, DEC-343) · apaga dado
 
@@ -1090,4 +1100,5 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-326](../decisoes.md#dec-326) · `sql/173`: o `assistente_painel` e o `assistente_limite_dia` na `rx_recursos`, o assistente nascendo ligado, a descida sem desligá-lo, o "Desfazer" (`assistente_propostas` com os retratos) e a Política v36
 - [DEC-332](../decisoes.md#dec-332) · `sql/178`: a `rx_ia_escolher` sem a `rx_ia_claude_termos_ok` (a `ia_claude_todas` basta para todas as clínicas) e a descrição da chave
 - [DEC-330](../decisoes.md#dec-330) · `sql/176`: a coluna `cadastro.resumo_teste_frequencia`, a `rx_teste_jornada` com a frequência e a semana, o campo na Central (`rx_central_campos` e `rx_central_validar` por cima) e a CLI-914 no semanal
+- [DEC-354](../decisoes.md#dec-354) · `sql/198`: a `indicacao_fora`, a `rx_indicacao_fora`, o gatilho `indicacoes_fora_trg` e as funções da indicação que perguntam por ela
 - [DEC-344](../decisoes.md#dec-344) · `sql/188`: a coluna `origem` do `chat_pedidos`, a `rx_chat_pedido_gravar` com a origem e a `rx_maria_evento` com a `origem.canal` `suporte`
