@@ -11,6 +11,8 @@ SET LOCAL statement_timeout = '60s';
 --   rx_painel_pode (a do sql/100): igual, com a exceção acima marcada "sql/195".
 --   rx_mensagem_reservar (a de 4 argumentos, do sql/163): igual, e a mensagem na caixa do teste de uma clínica nunca
 --     chama a rx_calada_avisar (o aviso falso "calada" da DEC-316 com a assistente parada e alguém testando).
+--   rx_assistente_conexao_lote (a do sql/177): a vigia do 23 confere o número conectado (o ownerJid) contra o do cadastro;
+--     com outro número (numero_trocado), a assistente para e não volta; sem ler o número (numero_duvida), a parada não volta.
 --   rx_central_clinicas (a do sql/110): igual, só o e-mail "Sua conta RXSync foi reativada" passa a citar o "Reconectar"
 --     da tela Hoje (o trecho marcado "sql/195"; o caminho antigo, Conta › WhatsApp da clínica, saiu do painel).
 -- Quem usa: o workflow 23 ("Ler cadastros (link)", _recusa), o rx_painel_cadastro_gravar, o workflow 10 ("Reservar mensagem")
@@ -417,3 +419,29 @@ EXCEPTION WHEN others THEN
   RETURN json_build_object('nova', true, 'instancia', '', 'rajada', 0);
 END $$;
 COMMENT ON FUNCTION rx_mensagem_reservar(text, text, text, text) IS 'Reserva a mensagem do paciente uma vez só (caixa + WAID ou id do Chatwoot) e devolve nova, a instância da Evolution e a rajada (sql/128, DEC-272); na mensagem nova sem clínica no ar para a caixa, o aviso em Alertas (sql/163, DEC-316), nunca pela caixa do teste de uma clínica (sql/195, DEC-352). Nunca dá erro. Quem usa: workflow 10 (Reservar mensagem).';
+
+-- (cópia da versão valendo, a do sql/177; sql/195: o número conectado antes de religar)
+CREATE OR REPLACE FUNCTION rx_assistente_conexao_lote(p_estados jsonb, p_geral boolean DEFAULT false) RETURNS jsonb LANGUAGE plpgsql AS $$
+DECLARE r record; v_res text; v_parou int := 0; v_voltou int := 0;
+BEGIN
+  FOR r IN SELECT key AS cli, value AS s FROM jsonb_each(COALESCE(p_estados, '{}'::jsonb)) LOOP
+    -- sql/195 (DEC-352): outro número no WhatsApp da clínica (o ownerJid diferente do número do cadastro): a assistente para e
+    -- não volta; sem ler o número (numero_duvida), a parada não volta (fechado na dúvida).
+    IF COALESCE((r.s ->> 'numero_trocado')::boolean, false) THEN
+      v_res := rx_assistente_conexao(r.cli, false);
+    ELSIF COALESCE((r.s ->> 'falhas')::int, 0) = 0 AND COALESCE((r.s ->> 'numero_duvida')::boolean, false) THEN
+      v_res := 'igual';
+    ELSIF COALESCE((r.s ->> 'falhas')::int, 0) = 0 THEN
+      v_res := rx_assistente_conexao(r.cli, true);
+    ELSIF NOT COALESCE(p_geral, false)
+          AND COALESCE(r.s ->> 'estado', '') IN ('close', 'connecting')
+          AND COALESCE((r.s ->> 'avisado')::boolean, false) THEN   -- a queda confirmada do 23 (DEC-257)
+      v_res := rx_assistente_conexao(r.cli, false);
+    ELSE
+      v_res := 'igual';
+    END IF;
+    IF v_res = 'parou' THEN v_parou := v_parou + 1; ELSIF v_res = 'voltou' THEN v_voltou := v_voltou + 1; END IF;
+  END LOOP;
+  RETURN jsonb_build_object('parou', v_parou, 'voltou', v_voltou);
+END $$;
+COMMENT ON FUNCTION rx_assistente_conexao_lote(jsonb, boolean) IS 'A vigia do 23 (Gravar estado da conexão) aplica a regra a cada clínica vigiada (sql/177, DEC-331): aberta agora, volta; a queda confirmada com o estado real do WhatsApp (close ou connecting), sem o problema geral do nosso lado, para; outro número conectado, para, e sem ler o número, a parada não volta (sql/195, DEC-352). Devolve as contagens.';

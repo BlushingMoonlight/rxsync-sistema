@@ -1,0 +1,26 @@
+{
+  "_sobre": "Workflow 23 (DEC-352): o \"whatsapp\" (o antigo \"Voltar a atender no WhatsApp\", do painel em cache) fecha o teste aberto de verdade (rx_teste_fechar): a caixa volta à do WhatsApp e a resposta diz que ela voltou. (antes: psql -f scripts/cenarios/23_conexao_dados.sql -c \"UPDATE cadastro SET data_golive = '2026-10-01', inbox_id_whatsapp = '501', inbox_id_teste = '502', inbox_id = '502' WHERE cliente_id = 'CLI-CNX-VIVO'\")",
+  "_sessao": "CLI-CNX-VIVO",
+  "inicio": "Webhook",
+  "itens": [
+    {
+      "body": {
+        "acao": "whatsapp"
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-real-ip": "10.0.0.1",
+        "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
+      }
+    }
+  ],
+  "_espera": [
+    "Fechar o teste (Voltar)",
+    "Pronto! A assistente voltou a atender no WhatsApp da clínica.",
+    "[{\"inbox_id\":\"501\"}]"
+  ],
+  "_nao_espera": [
+    "O teste não tira mais"
+  ],
+  "_depois_sql": "SELECT inbox_id FROM cadastro WHERE cliente_id = 'CLI-CNX-VIVO'"
+}

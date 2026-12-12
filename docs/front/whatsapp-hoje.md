@@ -172,8 +172,9 @@ Ficam como estão: "Conectado, a assistente está respondendo", "Desconectado, a
 
 Saiu no código de 11/12/2026 (DEC-352), com três ajustes ao que estava escrito: no item 2, a consulta do teste não é
 gravada (no teste, criar, cancelar, remarcar, a fila e o Reservio não gravam; os horários livres são os de verdade); no item
-6, a equipe reconecta só depois do go-live (`sql/195`); e o "Fechar o teste ao conectar" do item 5 fica até o `sql/196`
-rodar (sai num PR seguinte).
+6, a equipe reconecta só depois do go-live (`sql/195`); e o "Fechar o teste ao conectar" do item 5 fica, com o `whatsapp`
+do 23 e o 24 também fechando o teste aberto, para não haver janela antes do `sql/196`; e a vigia confere o número conectado
+antes de religar (a equipe reconecta só o mesmo número).
 
 1. **O workflow 23, `testar`:** cria ou reaproveita a caixa de teste do Chatwoot como hoje, mas grava **só** o
    `inbox_id_teste` e o `website_token`. **Nunca** grava o `inbox_id` (que fica sempre a caixa do WhatsApp) e **nunca**

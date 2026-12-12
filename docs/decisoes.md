@@ -10783,10 +10783,13 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
   reconectar depois do go-live (o código do mesmo número; antes do go-live e o "Trocar o número", só o dono), e o 23
   confere o número depois que o código é lido: a equipe que conectou outro número (o `ownerJid` da Evolution diferente do
   número da clínica) é desconectada na hora, nada muda no cadastro, o dono recebe um e-mail e a equipe ouve que trocar o
-  número é só com o dono (decisão do Jean, 11/12/2026); para o dono, nada muda. O mesmo `sql/195` tira o aviso falso
-  "calada" (DEC-316) da caixa do teste (`rx_mensagem_reservar`). O `sql/196`
-  (num PR à parte, depois da publicação do 23 e do 10) devolve a caixa do WhatsApp a quem estava com o teste aberto; o
-  painel mostra o bloco "WhatsApp da clínica" em Hoje, com o código no próprio bloco.
+  número é só com o dono (decisão do Jean, 11/12/2026); o dono que troca o número grava o número novo. A vigia do 23 confere
+  o número conectado antes de religar a assistente (fechado na dúvida): outro número, não religa (e para, se ela estava
+  respondendo), desconecta e avisa o dono uma vez; sem ler o número, a parada não volta (`rx_assistente_conexao_lote` do
+  `sql/195`). O mesmo `sql/195` tira o aviso falso "calada" (DEC-316) da caixa do teste (`rx_mensagem_reservar`). O
+  `sql/196`, no mesmo PR, devolve a caixa do WhatsApp a quem estava com o teste aberto, depois do go-live (a regra da
+  `rx_teste_aberto`); e, para não haver janela, o 24 fecha o teste aberto ao abrir o painel e o `whatsapp` do 23 (o
+  "Voltar" do painel em cache) fecha de verdade (`rx_teste_fechar`). O painel mostra o bloco "WhatsApp da clínica" em Hoje, com o código no próprio bloco.
 - **Situação:** vigente (o código saiu em 11/12/2026).
 - **Código antigo:** —
 - **Origem:** decisão do Jean de 11/12/2026, e as respostas e a aprovação da prancheta às 19h05, trazidas pelo orquestrador.

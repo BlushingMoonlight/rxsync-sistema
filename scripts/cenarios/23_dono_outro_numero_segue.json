@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 23 (DEC-352): o dono leu o código com outro número (a troca do número é dele). Esperado: nada muda para o dono: segue como conectado, sem ler o número nem desconectar.",
+  "_sobre": "Workflow 23 (DEC-352): o dono leu o código com outro número (o \"Trocar o número\", que é dele). Esperado: nada muda para o dono: segue como conectado, sem desconectar, e o número novo vira o WhatsApp da clínica (para a vigia conferir contra ele). (antes: psql -c \"INSERT INTO cadastro (cliente_id, nome_exibicao, email, plano, status, ativo, instancia_evolution, data_golive, numero_whatsapp) VALUES ('CLI-T352N', 'Clínica Número Certo', 't352n@clinica.test', 'Essencial', 'Ativo', 'SIM', 'cli-t352n', '2026-10-01 10:00:00', '5548999990000')\")",
   "inicio": "Já conectado?",
   "itens": [
     {
@@ -53,11 +53,14 @@
   "seguir": true,
   "mostrar_corpo_http": true,
   "_espera": [
+    "Gravar o número novo (dono)",
     "Fechar o teste ao conectar",
-    "\"status\":\"conectado\""
+    "\"status\":\"conectado\"",
+    "[{\"numero_whatsapp\":\"5548988887777\"}]"
   ],
   "_nao_espera": [
-    "Ler o número conectado",
-    "Desconectar o outro número"
-  ]
+    "Desconectar o outro número",
+    "numero_trocado"
+  ],
+  "_depois_sql": "SELECT numero_whatsapp FROM cadastro WHERE cliente_id = 'CLI-T352N'"
 }
