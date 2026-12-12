@@ -1,0 +1,21 @@
+{
+  "_sobre": "Workflow 25 (DEC-323, sql/170): a CLI-914 depois do sql/170 (inventada: CLI-T170A, Ativo, SIM, em teste até hoje + 30, sem o aviso de fim) e, para comparar, o estado de antes (CLI-T170B, o teste encerrado há 16 dias, como ficaria a CLI-914 em 25/12/2026). Esperado: a de antes recebe o aviso da exclusão dos dados; a de depois não sai do Classificar (nada a fazer: não é encerrada, não é avisada do fim nem tem os dados apagados (o 25 apaga pelo cadastro, e ela está Ativa)). (antes: psql -c \"INSERT INTO cadastro (cliente_id, email, nome_exibicao, representante_nome, representante_cpf, status, ativo, modalidade, plano, valor_mensal, valor_setup, _ciclo, _forma_pagamento, data_aceite, data_golive, trial_fim, trial_aviso, asaas_cliente_id) VALUES ('CLI-T170A', 'cli-t170a@clinica.test', 'Clínica Volta', 'Ana Inventada', '52998224725', 'Ativo', 'SIM', 'teste', 'Essencial', '299', '0', 'mensal', 'mensal', to_char((now() AT TIME ZONE 'America/Sao_Paulo')::date - 2, 'YYYY-MM-DD') || ' 10:00:00', to_char((now() AT TIME ZONE 'America/Sao_Paulo')::date - 1, 'YYYY-MM-DD'), to_char((now() AT TIME ZONE 'America/Sao_Paulo')::date + 30, 'YYYY-MM-DD'), '', 'cus_t170a'), ('CLI-T170B', 'cli-t170b@clinica.test', 'Clínica Encerrada', 'Beto Inventado', '11144477735', 'Teste encerrado', 'NAO', 'teste', 'Essencial', '299', '999', 'mensal', 'mensal', to_char((now() AT TIME ZONE 'America/Sao_Paulo')::date - 20, 'YYYY-MM-DD') || ' 10:00:00', to_char((now() AT TIME ZONE 'America/Sao_Paulo')::date - 19, 'YYYY-MM-DD'), to_char((now() AT TIME ZONE 'America/Sao_Paulo')::date - 16, 'YYYY-MM-DD'), '', 'cus_t170b')\")",
+  "inicio": "Ler cadastros",
+  "itens": [
+    {}
+  ],
+  "ate": "Classificar",
+  "_espera": [
+    "\"acao\":\"avisar_expurgo\"",
+    "CLI-T170B"
+  ],
+  "_nao_espera": [
+    "\"acao\":\"encerrar\"",
+    "\"acao\":\"avisar\"",
+    "\"acao\":\"expurgar\"",
+    "\"cliente_id\":\"CLI-T170A\""
+  ],
+  "_ambiente": {
+    "SIMULAR_AGORA": "09:00"
+  }
+}
