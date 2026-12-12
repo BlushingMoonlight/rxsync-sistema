@@ -51,7 +51,7 @@
   "_sobre": "Workflow 23 (DEC-359): o ciclo de 5 minutos do go-live acha conectado outro número, não o escolhido no painel (41988880202), e o desconecta sem ninguém na página do link. Esperado: o dono (o e-mail do cadastro) recebe o e-mail \"Outro número apareceu conectado\", e fica a marca do aviso (uma). Nada é gravado no cadastro. (antes: psql -f scripts/cenarios/23_conexao_dados.sql -c \"UPDATE cadastro SET numero_whatsapp = '41988880202' WHERE cliente_id = 'CLI-CNX-PRE'\")",
   "_depois_sql": "SELECT ativo, status, numero_whatsapp, (SELECT count(*) FROM estado_workflows WHERE workflow = '23_golive_outro_numero' AND chave = 'CLI-CNX-PRE') AS marcas FROM cadastro WHERE cliente_id = 'CLI-CNX-PRE'",
   "_espera": [
-    "Marcar o aviso (go-live) → Montar e-mail (outro número no go-live) → Avisar o dono (outro número no go-live)",
+    "Marcar o aviso (go-live) → Avisar? [saída 0] → Montar e-mail (outro número no go-live) → Avisar o dono (outro número no go-live)",
     "pre@clinica.test",
     "Outro número apareceu conectado — Clínica Conexão Pré",
     "\"ativo\":\"NAO\",\"status\":\"Em implantação\",\"numero_whatsapp\":\"41988880202\",\"marcas\":\"1\""

@@ -21,7 +21,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-360**; as DEC-354 a DEC-358 estão reservadas (a DEC-354 é do #450 (tirar uma clínica do programa de indicação)); a DEC-347 está reservada para outro PR; a DEC-342 é do #450 (indicação); as DEC-295 a DEC-310 são dos PRs da pilha aberta em 08/12/2026, e as DEC-311 a DEC-313, dos consertos do Reservio),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-360**; estão reservadas a DEC-354 (do #450, tirar uma clínica do programa de indicação) e as DEC-356 a DEC-358; a DEC-355 e a DEC-359 já entraram; a DEC-347 está reservada para outro PR; a DEC-342 é do #450 (indicação); as DEC-295 a DEC-310 são dos PRs da pilha aberta em 08/12/2026, e as DEC-311 a DEC-313, dos consertos do Reservio),
 correspondente.
 
 ## Índice
@@ -10975,13 +10975,18 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
   - **o aviso no ciclo:** depois do "Desconectar o outro número (go-live)", o "Marcar o aviso (go-live)" cria uma marca por
     clínica em `estado_workflows` (`23_golive_outro_numero`, a clínica); só quem cria a marca segue ao "Montar e-mail
     (outro número no go-live)" e ao "Avisar o dono (outro número no go-live)", o mesmo e-mail do `status` (assunto
-    "Outro número apareceu conectado", moldura da P12, sem o número de ninguém). Se a marca já existe (o ciclo seguinte
-    achou o outro número ainda conectado), o aviso não repete. O "Guardar o go-live parado" apaga a marca quando o ciclo
-    não acha mais o outro número (a conexão fechou): um outro número que voltar é uma ocorrência nova e avisa de novo.
-    Sem SQL novo (a tabela e a chave já existem);
+    "Outro número apareceu conectado", moldura da P12, sem o número de ninguém). O aviso fica **em série, antes da volta ao
+    laço** (o n8n roda um ramo inteiro antes do outro): Desconectar → Marcar (sempre devolve um item) → "Avisar?" (confere
+    a `chave` que o `INSERT ... RETURNING` devolve) → Montar → Avisar → "Ainda não, tenta depois"; o "não" do "Avisar?"
+    também vai ao "Ainda não". Os nós novos leem o item que chega (o "Marcar" leva o e-mail e o nome da clínica), nunca o
+    `.first()` de outro nó. Se a marca já existe (o ciclo seguinte achou o outro número ainda conectado), o aviso não
+    repete. O "Guardar o go-live parado" apaga a marca quando o ciclo não acha mais o outro número (a conexão fechou) e o
+    "Ligar o cliente", quando a clínica vai ao ar: um outro número que voltar é uma ocorrência nova e avisa de novo. O
+    e-mail do `status`, antes do go-live, cria a mesma marca ("Marcar o aviso (outro número)"), para o ciclo não mandar
+    outro. Sem SQL novo (a tabela e a chave já existem; a marca está no `docs/mapa/banco.md`);
   - **o conferidor:** o `verificar.mjs` passa a pegar também o `ALTER TABLE ... ADD x tipo` (com ou sem `IF NOT EXISTS`),
     escrito sem a palavra `COLUMN`, na regra do `SELECT rx_leitura_liberar();` no fim do SQL e na da coluna com cara de
-    segredo; o `ADD CONSTRAINT`, `PRIMARY KEY`, `UNIQUE`, `CHECK`, `FOREIGN KEY` e `EXCLUDE` não contam como coluna.
+    segredo, também o `ADD` depois de vírgula no mesmo `ALTER TABLE`; o `ADD CONSTRAINT`, `PRIMARY KEY`, `UNIQUE`, `CHECK`, `FOREIGN KEY`, `EXCLUDE` e o `ALTER COLUMN ... ADD GENERATED` não contam como coluna.
 - **Por quê:** o dono precisa saber que o número que ele não escolheu foi desconectado, também quando ninguém estava na
   página; sem a marca, uma desconexão que ainda não se refletiu mandaria o e-mail a cada 5 minutos. A coluna nova sem
   `COLUMN` ficaria fora da leitura do orquestrador em silêncio.

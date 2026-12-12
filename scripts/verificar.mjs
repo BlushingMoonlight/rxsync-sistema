@@ -1031,8 +1031,8 @@ for (const x of fs.existsSync('sql') ? fs.readdirSync('sql').filter(x => /^\d{3}
     erro(`sql/${x}: troque o marcador ${m} pelo valor de verdade antes do Merge (o orquestrador, DEC-322)`);
 }
 // DEC-359: o ADD de coluna com ou sem a palavra COLUMN ("ADD x text"), dentro de um ALTER TABLE; o ADD de CONSTRAINT, PRIMARY KEY,
-// UNIQUE, CHECK, FOREIGN KEY e EXCLUDE não é coluna. O grupo 1 é o nome da coluna.
-const ADD_COLUNA = /\bALTER\s+TABLE\b[^;]*?\bADD\s+(?:COLUMN\s+)?(?:IF\s+NOT\s+EXISTS\s+)?(?!(?:CONSTRAINT|PRIMARY|UNIQUE|CHECK|FOREIGN|EXCLUDE)\b)"?([a-z_][a-z0-9_]*)"?\s+(?:[a-z]|")/i;
+// UNIQUE, CHECK, FOREIGN KEY, EXCLUDE e o ADD GENERATED (de um ALTER COLUMN) não é coluna; o ADD depois de vírgula, no mesmo ALTER TABLE, conta. O grupo 1 é o nome da coluna.
+const ADD_COLUNA = /(?:\bALTER\s+TABLE\b[^;]*?|,\s*)\bADD\s+(?:COLUMN\s+)?(?:IF\s+NOT\s+EXISTS\s+)?(?!(?:CONSTRAINT|PRIMARY|UNIQUE|CHECK|FOREIGN|EXCLUDE|GENERATED)\b)"?([a-z_][a-z0-9_]*)"?\s+(?:[a-z]|")/i;
 // A leitura do orquestrador (sql/194, DEC-353), do sql/194 em diante:
 //   - coluna nova com cara de segredo (código, chave, pin, otp, webhook, assinatura, credencial, api) que a regra da
 //     rx_leitura_coluna_secreta não pega (token, senha, segredo, secret, password, hash, cripto, sha, totp, webhook_publico)

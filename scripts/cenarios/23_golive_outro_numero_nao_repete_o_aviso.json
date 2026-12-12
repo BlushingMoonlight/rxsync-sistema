@@ -47,11 +47,11 @@
     ]
   },
   "seguir": true,
-  "ate": "Marcar o aviso (go-live)",
+  "ate": "Ainda não, tenta depois",
   "_sobre": "Workflow 23 (DEC-359): o ciclo seguinte acha o outro número ainda conectado (a desconexão não se refletiu) e o aviso do dono já saiu. Esperado: desconecta de novo, mas a marca já existe e o e-mail não repete; a marca continua uma só. (antes: psql -f scripts/cenarios/23_conexao_dados.sql -c \"UPDATE cadastro SET numero_whatsapp = '41988880202' WHERE cliente_id = 'CLI-CNX-PRE'\" -c \"INSERT INTO estado_workflows (workflow, chave, valor) VALUES ('23_golive_outro_numero', 'CLI-CNX-PRE', '{}'::jsonb)\")",
   "_depois_sql": "SELECT ativo, status, numero_whatsapp, (SELECT count(*) FROM estado_workflows WHERE workflow = '23_golive_outro_numero' AND chave = 'CLI-CNX-PRE') AS marcas FROM cadastro WHERE cliente_id = 'CLI-CNX-PRE'",
   "_espera": [
-    "Marcar o aviso (go-live)",
+    "Marcar o aviso (go-live) → Avisar? [saída 1] → Ainda não, tenta depois",
     "logout/cli-cnx-pre",
     "\"marcas\":\"1\""
   ],

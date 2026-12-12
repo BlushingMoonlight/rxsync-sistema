@@ -693,10 +693,10 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT rx_tabela_atualizar('cadastro', 'cliente_id', $1::jsonb) AS linhas;",
+        "query": "-- DEC-359: a clínica foi ao ar: a marca do aviso de outro número (\"Marcar o aviso (go-live)\") não vale mais.\nWITH limpa AS (DELETE FROM estado_workflows WHERE workflow = '23_golive_outro_numero' AND chave = $2::text)\nSELECT rx_tabela_atualizar('cadastro', 'cliente_id', $1::jsonb) AS linhas;",
         "options": {
           "queryBatching": "independently",
-          "queryReplacement": "={{ [ JSON.stringify({ \"cliente_id\": (v => v == null ? '' : v)(($('Resolver inbox').first().json.cliente_id)), \"inbox_id\": (v => v == null ? '' : v)(($('Resolver inbox').first().json.inbox_id)), \"numero_whatsapp\": (v => v == null ? '' : v)(($('Resolver inbox').first().json.numero_whatsapp)), \"ativo\": (v => v == null ? '' : v)(\"SIM\"), \"status\": (v => v == null ? '' : v)(\"Ativo\"), \"data_golive\": (v => v == null ? '' : v)(($('Resolver inbox').first().json.data_golive)), \"atualizado_em\": (v => v == null ? '' : v)(($('Resolver inbox').first().json.data_golive)), \"token_autoedicao\": (v => v == null ? '' : v)(($('Resolver inbox').first().json.token_autoedicao)), \"inbox_id_whatsapp\": (v => v == null ? '' : v)(($('Resolver inbox').first().json.inbox_id)), \"trial_fim\": (v => v == null ? '' : v)(($('Resolver inbox').first().json.trial_fim)) }) ] }}"
+          "queryReplacement": "={{ [ JSON.stringify({ \"cliente_id\": (v => v == null ? '' : v)(($('Resolver inbox').first().json.cliente_id)), \"inbox_id\": (v => v == null ? '' : v)(($('Resolver inbox').first().json.inbox_id)), \"numero_whatsapp\": (v => v == null ? '' : v)(($('Resolver inbox').first().json.numero_whatsapp)), \"ativo\": (v => v == null ? '' : v)(\"SIM\"), \"status\": (v => v == null ? '' : v)(\"Ativo\"), \"data_golive\": (v => v == null ? '' : v)(($('Resolver inbox').first().json.data_golive)), \"atualizado_em\": (v => v == null ? '' : v)(($('Resolver inbox').first().json.data_golive)), \"token_autoedicao\": (v => v == null ? '' : v)(($('Resolver inbox').first().json.token_autoedicao)), \"inbox_id_whatsapp\": (v => v == null ? '' : v)(($('Resolver inbox').first().json.inbox_id)), \"trial_fim\": (v => v == null ? '' : v)(($('Resolver inbox').first().json.trial_fim)) }), ($('Resolver inbox').first().json.cliente_id || '') ] }}"
         }
       },
       "credentials": {
@@ -2235,7 +2235,7 @@
     },
     {
       "parameters": {
-        "jsCode": "// DEC-349 (sql/192): o último ramo de cada gatilho (o n8n 1.x roda os ramos de cima para baixo, um inteiro antes do outro,\n// e para no erro). Devolve os nós que rodaram nesta execução: a rodada só conta para a falha aberta cujo nó está entre\n// eles (o caminho dela; o outro gatilho, outra ação do webhook ou o sub-workflow não fecham a falha de um caminho quebrado).\n// NOS: os nós que \"continuam se falhar\", [nó, saída de erro] (0 = o item com o campo error na saída normal; N = a saída de\n// erro N): se um deles falhou, a rodada não é sucesso. TODOS: os nós do workflow. As duas listas são geradas; o\n// verificar.mjs confere. PORTA: a chamada sem assinatura ou token certo nunca conta (DEC-119).\nconst NOS = [[\"Estado (link)\",0],[\"Pegar QR\",0],[\"Estado da instância\",0],[\"Buscar instância\",0],[\"Buscar inboxes\",0],[\"Avisar o cliente\",0],[\"Notificar (no ar)\",0],[\"Notificar (teste criado)\",0],[\"Conferir inbox de teste\",0],[\"Estado (vigia)\",0],[\"Notificar (conexão)\",0],[\"Registrar ação (painel)\",0],[\"Avisar a clínica (WhatsApp caiu)\",0],[\"Notificar (código não veio)\",0],[\"Desfazer a sessão travada\",1],[\"Religar a conexão travada\",0],[\"Notificar (religou)\",0],[\"Ler motivo da queda\",0],[\"Religar para desfazer\",0],[\"Desfazer de novo\",0],[\"Ler motivo (vigia)\",0],[\"Guardar o go-live parado\",0],[\"Fechar o teste ao conectar\",0],[\"Ler o número conectado\",0],[\"Desconectar o outro número\",0],[\"Avisar o dono (outro número)\",0],[\"Gravar o número novo (dono)\",0],[\"Fechar o teste (Voltar)\",0],[\"Notificar (número diferente)\",0],[\"Desconectar o outro número (go-live)\",0],[\"Marcar o aviso (go-live)\",0],[\"Avisar o dono (outro número no go-live)\",0]];\nconst TODOS = [\"Webhook\",\"Porteiro\",\"Ler cadastros (link)\",\"Achar cliente\",\"Token vale?\",\"Responder erro\",\"Qual ação?\",\"Estado (link)\",\"Já conectado?\",\"Existe instância?\",\"Pegar QR\",\"Criar instância\",\"Responder\",\"Conectou\",\"De 5 em 5 minutos\",\"Ler cadastros (ciclo)\",\"Quem espera go-live\",\"Preparar (link)\",\"Preparar (ciclo)\",\"Um de cada vez\",\"Estado da instância\",\"Buscar instância\",\"Buscar inboxes\",\"Resolver inbox\",\"Dá para ligar?\",\"Ligar o cliente\",\"Ler FAQ\",\"Achar FAQ do cliente\",\"Tem FAQ?\",\"Ligar a FAQ\",\"Montar corpo do e-mail\",\"Avisar o cliente\",\"Notificar (no ar)\",\"Ainda não, tenta depois\",\"Criar inbox de teste\",\"Ajustar inbox de teste\",\"Montar dados do teste\",\"Gravar inbox no cadastro\",\"Montar e-mail de teste\",\"Enviar e-mail de teste\",\"Notificar (teste criado)\",\"Responder (teste)\",\"Tem inbox de teste?\",\"Conferir inbox de teste\",\"Inbox de teste existe?\",\"De 5 em 5 minutos (vigiar conexão)\",\"Ler cadastros (vigia)\",\"Quem vigiar\",\"Estado (vigia)\",\"Mudou a conexão?\",\"Notificar (conexão)\",\"Ler token do Chatwoot\",\"Pode mostrar o código?\",\"Responder (só pelo painel)\",\"Registrar ação (painel)\",\"Gravar estado da conexão\",\"Separar avisos (conexão)\",\"Uma vez por dia (grupos)\",\"Ler instâncias sem o ajuste\",\"Ignorar grupos na instância\",\"Marcar grupos ajustados\",\"Montar e-mail (WhatsApp caiu)\",\"Avisar a clínica (WhatsApp caiu)\",\"Separar avisos à clínica\",\"Notificar (código não veio)\",\"Responder (avisado)\",\"Sessão travada?\",\"Desfazer a sessão travada\",\"Separar quem religar\",\"Religar a conexão travada\",\"Notificar (religou)\",\"Ler motivo da queda\",\"Juntar o motivo\",\"Religar para desfazer\",\"Esperar a conexão abrir\",\"Desfazer de novo\",\"Esperar a limpeza da sessão\",\"Ler motivo (vigia)\",\"Conferir o número\",\"Guardar o go-live parado\",\"Fechar o teste ao conectar\",\"Responder (o teste fechou)\",\"Ler o número conectado\",\"Conferir o número conectado\",\"Outro número?\",\"Desconectar o outro número\",\"Responder (outro número)\",\"Montar e-mail (outro número)\",\"Avisar o dono (outro número)\",\"Foi o dono pela sessão?\",\"Gravar o número novo (dono)\",\"Separar números trocados\",\"Fechar o teste (Voltar)\",\"Gravou o número?\",\"Responder (número não gravado)\",\"Notificar (número diferente)\",\"Outro número no go-live?\",\"Desconectar o outro número (go-live)\",\"Marcar o aviso (go-live)\",\"Montar e-mail (outro número no go-live)\",\"Avisar o dono (outro número no go-live)\"];\nconst PORTA = () => true;\nif (!PORTA()) return [];\nconst rodou = n => { try { return $(n).isExecuted === true; } catch (e) { return false; } };\nconst falhou = ([n, s]) => {\n  try {\n    const x = $(n);\n    if (!x.isExecuted) return false;\n    return s ? x.all(s).length > 0 : x.all().some(i => i && i.json && typeof i.json === 'object' && 'error' in i.json && Object.keys(i.json).length <= 3);\n  } catch (e) { return false; }\n};\nconst comErro = NOS.filter(falhou).map(([n]) => n);\nconst nos = TODOS.filter(n => rodou(n) && !comErro.includes(n));\nreturn [{ json: { workflow: $workflow.name, execucao: String($execution.id || ''), teve_erro: comErro.length > 0, nos: nos.concat(comErro) } }];"
+        "jsCode": "// DEC-349 (sql/192): o último ramo de cada gatilho (o n8n 1.x roda os ramos de cima para baixo, um inteiro antes do outro,\n// e para no erro). Devolve os nós que rodaram nesta execução: a rodada só conta para a falha aberta cujo nó está entre\n// eles (o caminho dela; o outro gatilho, outra ação do webhook ou o sub-workflow não fecham a falha de um caminho quebrado).\n// NOS: os nós que \"continuam se falhar\", [nó, saída de erro] (0 = o item com o campo error na saída normal; N = a saída de\n// erro N): se um deles falhou, a rodada não é sucesso. TODOS: os nós do workflow. As duas listas são geradas; o\n// verificar.mjs confere. PORTA: a chamada sem assinatura ou token certo nunca conta (DEC-119).\nconst NOS = [[\"Estado (link)\",0],[\"Pegar QR\",0],[\"Estado da instância\",0],[\"Buscar instância\",0],[\"Buscar inboxes\",0],[\"Avisar o cliente\",0],[\"Notificar (no ar)\",0],[\"Notificar (teste criado)\",0],[\"Conferir inbox de teste\",0],[\"Estado (vigia)\",0],[\"Notificar (conexão)\",0],[\"Registrar ação (painel)\",0],[\"Avisar a clínica (WhatsApp caiu)\",0],[\"Notificar (código não veio)\",0],[\"Desfazer a sessão travada\",1],[\"Religar a conexão travada\",0],[\"Notificar (religou)\",0],[\"Ler motivo da queda\",0],[\"Religar para desfazer\",0],[\"Desfazer de novo\",0],[\"Ler motivo (vigia)\",0],[\"Guardar o go-live parado\",0],[\"Fechar o teste ao conectar\",0],[\"Ler o número conectado\",0],[\"Desconectar o outro número\",0],[\"Avisar o dono (outro número)\",0],[\"Gravar o número novo (dono)\",0],[\"Fechar o teste (Voltar)\",0],[\"Notificar (número diferente)\",0],[\"Desconectar o outro número (go-live)\",0],[\"Marcar o aviso (go-live)\",0],[\"Avisar o dono (outro número no go-live)\",0],[\"Marcar o aviso (outro número)\",0]];\nconst TODOS = [\"Webhook\",\"Porteiro\",\"Ler cadastros (link)\",\"Achar cliente\",\"Token vale?\",\"Responder erro\",\"Qual ação?\",\"Estado (link)\",\"Já conectado?\",\"Existe instância?\",\"Pegar QR\",\"Criar instância\",\"Responder\",\"Conectou\",\"De 5 em 5 minutos\",\"Ler cadastros (ciclo)\",\"Quem espera go-live\",\"Preparar (link)\",\"Preparar (ciclo)\",\"Um de cada vez\",\"Estado da instância\",\"Buscar instância\",\"Buscar inboxes\",\"Resolver inbox\",\"Dá para ligar?\",\"Ligar o cliente\",\"Ler FAQ\",\"Achar FAQ do cliente\",\"Tem FAQ?\",\"Ligar a FAQ\",\"Montar corpo do e-mail\",\"Avisar o cliente\",\"Notificar (no ar)\",\"Ainda não, tenta depois\",\"Criar inbox de teste\",\"Ajustar inbox de teste\",\"Montar dados do teste\",\"Gravar inbox no cadastro\",\"Montar e-mail de teste\",\"Enviar e-mail de teste\",\"Notificar (teste criado)\",\"Responder (teste)\",\"Tem inbox de teste?\",\"Conferir inbox de teste\",\"Inbox de teste existe?\",\"De 5 em 5 minutos (vigiar conexão)\",\"Ler cadastros (vigia)\",\"Quem vigiar\",\"Estado (vigia)\",\"Mudou a conexão?\",\"Notificar (conexão)\",\"Ler token do Chatwoot\",\"Pode mostrar o código?\",\"Responder (só pelo painel)\",\"Registrar ação (painel)\",\"Gravar estado da conexão\",\"Separar avisos (conexão)\",\"Uma vez por dia (grupos)\",\"Ler instâncias sem o ajuste\",\"Ignorar grupos na instância\",\"Marcar grupos ajustados\",\"Montar e-mail (WhatsApp caiu)\",\"Avisar a clínica (WhatsApp caiu)\",\"Separar avisos à clínica\",\"Notificar (código não veio)\",\"Responder (avisado)\",\"Sessão travada?\",\"Desfazer a sessão travada\",\"Separar quem religar\",\"Religar a conexão travada\",\"Notificar (religou)\",\"Ler motivo da queda\",\"Juntar o motivo\",\"Religar para desfazer\",\"Esperar a conexão abrir\",\"Desfazer de novo\",\"Esperar a limpeza da sessão\",\"Ler motivo (vigia)\",\"Conferir o número\",\"Guardar o go-live parado\",\"Fechar o teste ao conectar\",\"Responder (o teste fechou)\",\"Ler o número conectado\",\"Conferir o número conectado\",\"Outro número?\",\"Desconectar o outro número\",\"Responder (outro número)\",\"Montar e-mail (outro número)\",\"Avisar o dono (outro número)\",\"Foi o dono pela sessão?\",\"Gravar o número novo (dono)\",\"Separar números trocados\",\"Fechar o teste (Voltar)\",\"Gravou o número?\",\"Responder (número não gravado)\",\"Notificar (número diferente)\",\"Outro número no go-live?\",\"Desconectar o outro número (go-live)\",\"Marcar o aviso (go-live)\",\"Montar e-mail (outro número no go-live)\",\"Avisar o dono (outro número no go-live)\",\"Avisar?\",\"Marcar o aviso (outro número)\"];\nconst PORTA = () => true;\nif (!PORTA()) return [];\nconst rodou = n => { try { return $(n).isExecuted === true; } catch (e) { return false; } };\nconst falhou = ([n, s]) => {\n  try {\n    const x = $(n);\n    if (!x.isExecuted) return false;\n    return s ? x.all(s).length > 0 : x.all().some(i => i && i.json && typeof i.json === 'object' && 'error' in i.json && Object.keys(i.json).length <= 3);\n  } catch (e) { return false; }\n};\nconst comErro = NOS.filter(falhou).map(([n]) => n);\nconst nos = TODOS.filter(n => rodou(n) && !comErro.includes(n));\nreturn [{ json: { workflow: $workflow.name, execucao: String($execution.id || ''), teve_erro: comErro.length > 0, nos: nos.concat(comErro) } }];"
       },
       "id": "be04c0aa-3541-5e92-b6c5-6bf02f215d3f",
       "name": "Conferir erros da rodada",
@@ -2413,7 +2413,7 @@
     },
     {
       "parameters": {
-        "jsCode": "// DEC-352: avisa o dono (o e-mail da clínica) que a equipe tentou conectar outro número, que foi desconectado na hora.\n// DEC-355: sem a sessão do painel (o link do e-mail, depois do go-live), o texto diz que veio da conferência pelo link;\n// antes do go-live, diz que o número se escolhe no painel.\n// Moldura da P12 (600 px, as cores da lista). Sem o número de ninguém no texto.\nconst c = $('Achar cliente').first().json;\nconst lida = $('Ler cadastros (link)').first().json || {};\nconst pelaSessao = lida._sessao === true;\n// DEC-355 (decisão do Jean): antes do go-live, o número tem de ser o escolhido no painel (DEC-310). O próprio dono, pela\n// sessão, já ouve a resposta: não recebe e-mail. Os outros casos avisam o dono.\nconst noAr = c.no_ar === true;\nif (!noAr && pelaSessao && String(lida._papel || '') === 'dono') return [];\nconst esc = s => String(s == null ? '' : s).replace(/[&<>\"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;', \"'\": '&#39;' })[ch]);\nconst corpo = '<div style=\"font-family:Arial,Helvetica,sans-serif;max-width:600px;margin:0 auto;padding:24px 16px;background:#FFFFFF;color:#15191C;font-size:16px;line-height:1.5\">'\n  + '<table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"margin:0 0 24px\"><tr><td style=\"vertical-align:middle;padding:0 10px 0 0\"><img src=\"https://rxsync.com.br/assets/email/rxsync-email.png\" width=\"32\" height=\"32\" alt=\"\" style=\"display:block;border:0\"></td><td style=\"vertical-align:middle;font-family:Arial,Helvetica,sans-serif;font-size:18px;font-weight:bold;color:#15191C\">RXSync</td></tr></table>'\n  + (!noAr\n    ? '<p style=\"font-size:18px;color:#15191C;margin:0 0 20px\"><strong>Outro número apareceu conectado ao WhatsApp do ' + esc(c.nome_exibicao) + '.</strong></p>'\n      + '<p>' + (pelaSessao ? 'Alguém da equipe' : 'Alguém com o link de conexão do e-mail') + ' leu o código com um WhatsApp que não é o escolhido no seu painel. Antes de a assistente ir ao ar, o número que vai atender se escolhe no painel: o outro número foi desconectado na hora, e nada mudou no cadastro.</p>'\n      + '<p>Para conectar, entre no painel e leia o código com o WhatsApp do número escolhido, ou escolha outro número antes do código.</p>'\n    : (pelaSessao\n    ? '<p style=\"font-size:18px;color:#15191C;margin:0 0 20px\"><strong>A equipe tentou conectar outro número ao WhatsApp do ' + esc(c.nome_exibicao) + '.</strong></p>'\n      + '<p>Alguém da equipe tocou em “Reconectar” no painel e leu o código com um WhatsApp que não é o da clínica. A equipe reconecta só o número da clínica: o outro número foi desconectado na hora, e nada mudou no cadastro.</p>'\n    : '<p style=\"font-size:18px;color:#15191C;margin:0 0 20px\"><strong>Outro número apareceu conectado ao WhatsApp do ' + esc(c.nome_exibicao) + '.</strong></p>'\n      + '<p>A conferência pelo link de conexão do e-mail encontrou conectado um WhatsApp que não é o da clínica. Fora do seu painel, o número nunca muda: o outro número foi desconectado na hora, e nada mudou no cadastro.</p>')\n      + '<p>Se a clínica trocou de número, só você faz a troca: no painel, Conta › WhatsApp da clínica, botão “Trocar o número”.</p>')\n  + '<p style=\"margin-top:28px\"><a href=\"https://rxsync.com.br/painel/#hoje\" style=\"color:#0A5148;font-weight:600\">Abrir o painel em Hoje</a></p>'\n  + '<p style=\"margin-top:28px\">Se não foi ninguém da clínica, responda este e-mail. Uma pessoa lê.</p>'\n  + '<p style=\"margin-top:28px\">Equipe RXSync<br><a href=\"mailto:contato@rxsync.com.br\" style=\"color:#4A545A\">contato@rxsync.com.br</a></p>'\n  + '<p style=\"font-size:12px;color:#4A545A;margin-top:32px;border-top:1px solid #E3E7E8;padding-top:16px\">RXSync Tecnologia e Automação em Saúde — CNPJ 52.970.673/0001-78</p></div>';\nconst assunto = (noAr && pelaSessao ? 'A equipe tentou conectar outro número — ' : 'Outro número apareceu conectado — ') + c.nome_exibicao;\nreturn [{ json: { email: c.email, nome: c.nome_exibicao, assunto, corpo } }];\n"
+        "jsCode": "// DEC-352: avisa o dono (o e-mail da clínica) que a equipe tentou conectar outro número, que foi desconectado na hora.\n// DEC-355: sem a sessão do painel (o link do e-mail, depois do go-live), o texto diz que veio da conferência pelo link;\n// antes do go-live, diz que o número se escolhe no painel.\n// Moldura da P12 (600 px, as cores da lista). Sem o número de ninguém no texto.\nconst c = $('Achar cliente').first().json;\nconst lida = $('Ler cadastros (link)').first().json || {};\nconst pelaSessao = lida._sessao === true;\n// DEC-355 (decisão do Jean): antes do go-live, o número tem de ser o escolhido no painel (DEC-310). O próprio dono, pela\n// sessão, já ouve a resposta: não recebe e-mail. Os outros casos avisam o dono.\nconst noAr = c.no_ar === true;\nif (!noAr && pelaSessao && String(lida._papel || '') === 'dono') return [];\nconst esc = s => String(s == null ? '' : s).replace(/[&<>\"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;', \"'\": '&#39;' })[ch]);\nconst corpo = '<div style=\"font-family:Arial,Helvetica,sans-serif;max-width:600px;margin:0 auto;padding:24px 16px;background:#FFFFFF;color:#15191C;font-size:16px;line-height:1.5\">'\n  + '<table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"margin:0 0 24px\"><tr><td style=\"vertical-align:middle;padding:0 10px 0 0\"><img src=\"https://rxsync.com.br/assets/email/rxsync-email.png\" width=\"32\" height=\"32\" alt=\"\" style=\"display:block;border:0\"></td><td style=\"vertical-align:middle;font-family:Arial,Helvetica,sans-serif;font-size:18px;font-weight:bold;color:#15191C\">RXSync</td></tr></table>'\n  + (!noAr\n    ? '<p style=\"font-size:18px;color:#15191C;margin:0 0 20px\"><strong>Outro número apareceu conectado ao WhatsApp do ' + esc(c.nome_exibicao) + '.</strong></p>'\n      + '<p>' + (pelaSessao ? 'Alguém da equipe' : 'Alguém com o link de conexão do e-mail') + ' leu o código com um WhatsApp que não é o escolhido no seu painel. Antes de a assistente ir ao ar, o número que vai atender se escolhe no painel: o outro número foi desconectado na hora, e nada mudou no cadastro.</p>'\n      + '<p>Para conectar, entre no painel e leia o código com o WhatsApp do número escolhido, ou escolha outro número antes do código.</p>'\n    : (pelaSessao\n    ? '<p style=\"font-size:18px;color:#15191C;margin:0 0 20px\"><strong>A equipe tentou conectar outro número ao WhatsApp do ' + esc(c.nome_exibicao) + '.</strong></p>'\n      + '<p>Alguém da equipe tocou em “Reconectar” no painel e leu o código com um WhatsApp que não é o da clínica. A equipe reconecta só o número da clínica: o outro número foi desconectado na hora, e nada mudou no cadastro.</p>'\n    : '<p style=\"font-size:18px;color:#15191C;margin:0 0 20px\"><strong>Outro número apareceu conectado ao WhatsApp do ' + esc(c.nome_exibicao) + '.</strong></p>'\n      + '<p>A conferência pelo link de conexão do e-mail encontrou conectado um WhatsApp que não é o da clínica. Fora do seu painel, o número nunca muda: o outro número foi desconectado na hora, e nada mudou no cadastro.</p>')\n      + '<p>Se a clínica trocou de número, só você faz a troca: no painel, Conta › WhatsApp da clínica, botão “Trocar o número”.</p>')\n  + '<p style=\"margin-top:28px\"><a href=\"https://rxsync.com.br/painel/#hoje\" style=\"color:#0A5148;font-weight:600\">Abrir o painel em Hoje</a></p>'\n  + '<p style=\"margin-top:28px\">Se não foi ninguém da clínica, responda este e-mail. Uma pessoa lê.</p>'\n  + '<p style=\"margin-top:28px\">Equipe RXSync<br><a href=\"mailto:contato@rxsync.com.br\" style=\"color:#4A545A\">contato@rxsync.com.br</a></p>'\n  + '<p style=\"font-size:12px;color:#4A545A;margin-top:32px;border-top:1px solid #E3E7E8;padding-top:16px\">RXSync Tecnologia e Automação em Saúde — CNPJ 52.970.673/0001-78</p></div>';\nconst assunto = (noAr && pelaSessao ? 'A equipe tentou conectar outro número — ' : 'Outro número apareceu conectado — ') + c.nome_exibicao;\n// DEC-359: antes do go-live, a marca do aviso (o ciclo do go-live não manda o e-mail em dobro); depois, vazio.\nreturn [{ json: { email: c.email, nome: c.nome_exibicao, assunto, corpo, cliente_id: noAr ? '' : c.cliente_id } }];\n"
       },
       "id": "18d95c9d-09fa-4879-b3ca-a8d8403b9c47",
       "name": "Montar e-mail (outro número)",
@@ -2733,19 +2733,19 @@
     {
       "id": "e359-0001-4d55-9a01-359000000001",
       "name": "Marcar o aviso (go-live)",
-      "notes": "DEC-359: uma marca por clínica em estado_workflows; só quem a cria avisa o dono. O \"Guardar o go-live parado\" apaga a marca quando o outro número saiu (a conexão fechou).",
+      "notes": "DEC-359: uma marca por clínica em estado_workflows; só quem a cria avisa o dono. Sempre devolve um item (o \"Avisar?\" confere a chave). O \"Guardar o go-live parado\" e o \"Ligar o cliente\" apagam a marca.",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
       "onError": "continueRegularOutput",
       "position": [
-        -560,
+        -670,
         560
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "-- DEC-359: o aviso ao dono (outro número desconectado no go-live) sai uma vez por ocorrência. Quem cria a marca avisa; a\n-- marca que já existe (o ciclo seguinte, com a desconexão ainda não refletida) não devolve linha e o aviso não repete.\nINSERT INTO estado_workflows (workflow, chave, valor, atualizado_em) VALUES ('23_golive_outro_numero', $1::text, '{}'::jsonb, now())\nON CONFLICT (workflow, chave) DO NOTHING RETURNING chave;",
+        "query": "-- DEC-359: o aviso ao dono (outro número desconectado no go-live) sai uma vez por ocorrência. Quem cria a marca avisa (volta a\n-- linha com a chave); a marca que já existe (o ciclo seguinte, com a desconexão ainda não refletida) não devolve linha e o\n-- \"Avisar?\" não deixa o e-mail sair. O e-mail e o nome vão junto, para o \"Montar\" ler do item que chega.\nINSERT INTO estado_workflows (workflow, chave, valor, atualizado_em) VALUES ('23_golive_outro_numero', $1::text, '{}'::jsonb, now())\nON CONFLICT (workflow, chave) DO NOTHING RETURNING chave, $2::text AS email, $3::text AS nome;",
         "options": {
-          "queryReplacement": "={{ [ $('Resolver inbox').first().json.cliente_id || '' ] }}"
+          "queryReplacement": "={{ [ $('Resolver inbox').item.json.cliente_id || '', $('Resolver inbox').item.json.email || '', $('Resolver inbox').item.json.nome_exibicao || '' ] }}"
         }
       },
       "credentials": {
@@ -2753,7 +2753,8 @@
           "id": "y4Xsufqpm5xfLr96",
           "name": "Postgres RXSync"
         }
-      }
+      },
+      "alwaysOutputData": true
     },
     {
       "id": "e359-0002-4d55-9a01-359000000002",
@@ -2765,7 +2766,7 @@
         560
       ],
       "parameters": {
-        "jsCode": "// DEC-359 (sobra da DEC-355): o ciclo de 5 minutos do go-live achou conectado outro número, não o escolhido no painel, e o\n// desconectou sem ninguém na página do link: o dono recebe o mesmo e-mail do status do link (\"Outro número apareceu conectado\").\n// Só chega aqui uma vez por ocorrência (o \"Marcar o aviso (go-live)\"). Moldura da P12; sem o número de ninguém no texto.\nconst c = $('Um de cada vez').first().json;\nconst esc = s => String(s == null ? '' : s).replace(/[&<>\"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;', \"'\": '&#39;' })[ch]);\nconst corpo = '<div style=\"font-family:Arial,Helvetica,sans-serif;max-width:600px;margin:0 auto;padding:24px 16px;background:#FFFFFF;color:#15191C;font-size:16px;line-height:1.5\">'\n  + '<table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"margin:0 0 24px\"><tr><td style=\"vertical-align:middle;padding:0 10px 0 0\"><img src=\"https://rxsync.com.br/assets/email/rxsync-email.png\" width=\"32\" height=\"32\" alt=\"\" style=\"display:block;border:0\"></td><td style=\"vertical-align:middle;font-family:Arial,Helvetica,sans-serif;font-size:18px;font-weight:bold;color:#15191C\">RXSync</td></tr></table>'\n  + '<p style=\"font-size:18px;color:#15191C;margin:0 0 20px\"><strong>Outro número apareceu conectado ao WhatsApp do ' + esc(c.nome_exibicao) + '.</strong></p>'\n  + '<p>Foi conectado ao WhatsApp da clínica um número que não é o escolhido no seu painel. Antes de a assistente ir ao ar, o número que vai atender se escolhe no painel: o outro número foi desconectado na hora, e nada mudou no cadastro.</p>'\n  + '<p>Para conectar, entre no painel e leia o código com o WhatsApp do número escolhido, ou escolha outro número antes do código.</p>'\n  + '<p style=\"margin-top:28px\"><a href=\"https://rxsync.com.br/painel/#hoje\" style=\"color:#0A5148;font-weight:600\">Abrir o painel em Hoje</a></p>'\n  + '<p style=\"margin-top:28px\">Se não foi ninguém da clínica, responda este e-mail. Uma pessoa lê.</p>'\n  + '<p style=\"margin-top:28px\">Equipe RXSync<br><a href=\"mailto:contato@rxsync.com.br\" style=\"color:#4A545A\">contato@rxsync.com.br</a></p>'\n  + '<p style=\"font-size:12px;color:#4A545A;margin-top:32px;border-top:1px solid #E3E7E8;padding-top:16px\">RXSync Tecnologia e Automação em Saúde — CNPJ 52.970.673/0001-78</p></div>';\nconst assunto = 'Outro número apareceu conectado — ' + c.nome_exibicao;\nreturn [{ json: { email: c.email, nome: c.nome_exibicao, assunto, corpo } }];\n"
+        "jsCode": "// DEC-359 (sobra da DEC-355): o ciclo de 5 minutos do go-live achou conectado outro número, não o escolhido no painel, e o\n// desconectou sem ninguém na página do link: o dono recebe o mesmo e-mail do status do link (\"Outro número apareceu conectado\").\n// Só chega aqui uma vez por ocorrência (o \"Marcar o aviso (go-live)\"). Moldura da P12; sem o número de ninguém no texto.\nconst c = { email: $json.email, nome_exibicao: $json.nome };   // do item que chega (o \"Marcar o aviso (go-live)\"), nunca de outro nó\nconst esc = s => String(s == null ? '' : s).replace(/[&<>\"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;', \"'\": '&#39;' })[ch]);\nconst corpo = '<div style=\"font-family:Arial,Helvetica,sans-serif;max-width:600px;margin:0 auto;padding:24px 16px;background:#FFFFFF;color:#15191C;font-size:16px;line-height:1.5\">'\n  + '<table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"margin:0 0 24px\"><tr><td style=\"vertical-align:middle;padding:0 10px 0 0\"><img src=\"https://rxsync.com.br/assets/email/rxsync-email.png\" width=\"32\" height=\"32\" alt=\"\" style=\"display:block;border:0\"></td><td style=\"vertical-align:middle;font-family:Arial,Helvetica,sans-serif;font-size:18px;font-weight:bold;color:#15191C\">RXSync</td></tr></table>'\n  + '<p style=\"font-size:18px;color:#15191C;margin:0 0 20px\"><strong>Outro número apareceu conectado ao WhatsApp do ' + esc(c.nome_exibicao) + '.</strong></p>'\n  + '<p>Foi conectado ao WhatsApp da clínica um número que não é o escolhido no seu painel. Antes de a assistente ir ao ar, o número que vai atender se escolhe no painel: o outro número foi desconectado na hora, e nada mudou no cadastro.</p>'\n  + '<p>Para conectar, entre no painel e leia o código com o WhatsApp do número escolhido, ou escolha outro número antes do código.</p>'\n  + '<p style=\"margin-top:28px\"><a href=\"https://rxsync.com.br/painel/#hoje\" style=\"color:#0A5148;font-weight:600\">Abrir o painel em Hoje</a></p>'\n  + '<p style=\"margin-top:28px\">Se não foi ninguém da clínica, responda este e-mail. Uma pessoa lê.</p>'\n  + '<p style=\"margin-top:28px\">Equipe RXSync<br><a href=\"mailto:contato@rxsync.com.br\" style=\"color:#4A545A\">contato@rxsync.com.br</a></p>'\n  + '<p style=\"font-size:12px;color:#4A545A;margin-top:32px;border-top:1px solid #E3E7E8;padding-top:16px\">RXSync Tecnologia e Automação em Saúde — CNPJ 52.970.673/0001-78</p></div>';\nconst assunto = 'Outro número apareceu conectado — ' + c.nome_exibicao;\nreturn [{ json: { email: c.email, nome: c.nome_exibicao, assunto, corpo } }];\n"
       }
     },
     {
@@ -2797,6 +2798,66 @@
         "httpHeaderAuth": {
           "id": "go96Vh6kalFyVktS",
           "name": "Resend"
+        }
+      }
+    },
+    {
+      "id": "e359-0004-4d55-9a01-359000000004",
+      "name": "Avisar?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -450,
+        560
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "e359-0004-0001",
+              "leftValue": "={{ String($json.chave || \"\") }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      }
+    },
+    {
+      "id": "e359-0005-4d55-9a01-359000000005",
+      "name": "Marcar o aviso (outro número)",
+      "notes": "DEC-359: antes do go-live, cria a mesma marca do ciclo do go-live; o ciclo, ao achar o outro número ainda conectado, não manda o e-mail em dobro.",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "onError": "continueRegularOutput",
+      "position": [
+        -2000,
+        228
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- DEC-359: o e-mail \"Outro número apareceu conectado\" do status, antes do go-live, cria a marca do aviso (a mesma do ciclo do go-live).\nINSERT INTO estado_workflows (workflow, chave, valor, atualizado_em) SELECT '23_golive_outro_numero', $1::text, '{}'::jsonb, now() WHERE $1::text <> ''\nON CONFLICT (workflow, chave) DO NOTHING;",
+        "options": {
+          "queryReplacement": "={{ [ $json.cliente_id || '' ] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
         }
       }
     }
@@ -3790,6 +3851,11 @@
             "node": "Avisar o dono (outro número)",
             "type": "main",
             "index": 0
+          },
+          {
+            "node": "Marcar o aviso (outro número)",
+            "type": "main",
+            "index": 0
           }
         ]
       ]
@@ -3896,11 +3962,6 @@
       "main": [
         [
           {
-            "node": "Ainda não, tenta depois",
-            "type": "main",
-            "index": 0
-          },
-          {
             "node": "Marcar o aviso (go-live)",
             "type": "main",
             "index": 0
@@ -3912,7 +3973,7 @@
       "main": [
         [
           {
-            "node": "Montar e-mail (outro número no go-live)",
+            "node": "Avisar?",
             "type": "main",
             "index": 0
           }
@@ -3924,6 +3985,35 @@
         [
           {
             "node": "Avisar o dono (outro número no go-live)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Avisar?": {
+      "main": [
+        [
+          {
+            "node": "Montar e-mail (outro número no go-live)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Ainda não, tenta depois",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Avisar o dono (outro número no go-live)": {
+      "main": [
+        [
+          {
+            "node": "Ainda não, tenta depois",
             "type": "main",
             "index": 0
           }
