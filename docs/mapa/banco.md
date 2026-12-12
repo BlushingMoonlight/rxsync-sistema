@@ -87,6 +87,7 @@ erDiagram
 | `integracoes_agenda` | `integracao_reservas_excluidas` | A reserva da consulta cancelada que a equipe excluiu, para a leitura não a trazer de volta (`sql/160`, DEC-313); sai com a integração apagada. |
 | `integracoes_agenda` | `agendamentos` | Consultas importadas ou enviadas ao Reservio levam `externo_plataforma`, `externo_id`, `origem_externa` e `externo_aviso`; desde o `sql/078`, também o serviço, o profissional e o horário que estão no Reservio (`externo_servico_id`, `externo_recurso_id`, `externo_recurso_nome`, `externo_inicio`, `externo_fim`); desde o `sql/158`, `externo_conferido_em` (a última vez que a reserva foi vista lá) e `externo_sumiu_confirmar_em` (a hora da segunda conferência da reserva não encontrada uma vez, DEC-311); desde o `sql/160`, `externo_evento_id` (o código do horário da reserva no Reservio, para a leitura pela data casar pelo código, DEC-313). |
 | `cadastro` | `fila_espera` | Quem espera vaga: nome, telefone, serviço, preferência, situação (aguardando, oferecida, aceita, expirada, removida) e a vaga oferecida. |
+| `agendamentos` | `remarcacao_avisos` | O aviso ao paciente da remarcação feita pela equipe no painel com "Avisar o paciente no WhatsApp" (`sql/200`, DEC-366): o "de" (de `agendamentos.inicio_anterior`, gravado por um gatilho a cada mudança de horário) e o "para", o texto fixo (apagado no fim) e a situação; sai 1 minuto depois, pelo 24, se a consulta ainda estiver no horário novo. |
 | `agendamentos` | `fila_espera` | A consulta cancelada vira vaga (`vaga_tratada` marca que já foi tratada) e é oferecida pelo horário; não há código da consulta na fila. |
 
 ## 3. Médicos, tipos de consulta e pré-consulta
@@ -272,6 +273,7 @@ exportar os dados.
 | `integracoes_agenda` | Integração com o Reservio (+ os serviços da assistente, a leitura inicial, a confirmação da conta de teste, `sql/078`, DEC-173; um negócio do Reservio, uma clínica: o banco recusa, R-12; `reserva_individual_ok`, `reconferencia_desde`, `conferir_falhou_em`, `conferir_falhas`, `conferencia_aviso_em` e `marco_parado_rodadas`, `sql/158`, DEC-311; a leitura pela data e a contagem do dia, `janela_em`, `janela_link`, `janela_parcial`, `janela_ignorar`, `janela_contagem` e `janela_aviso_em`, e o começo da releitura, `leitura_inicio_em`, `sql/159`, DEC-312; as falhas passageiras da leitura pela data, `janela_falhas`, e a rodada que está lendo a clínica, `rodada_em`, `sql/160`, DEC-313) | historico/09 (+ 078, 158, 159, 160) | 12 | 10 (`rx_reservio_info`), 12, 24; `rx_modo_medicos` | fim do teste ou do contrato; desconectar no painel |
 | `integracao_pendencias` | O que a equipe precisa fazer à mão no Reservio (cancelar, cancelar a reserva antiga, lançar, bloquear e, desde o `sql/158`, conferir), com quem fez a mudança | 078 (+ 158, 167) | 12 | 12 (painel e avisos) | resolvidas: 30 dias depois (o 03, todo dia, `sql/167`), e o nome da tarefa sem a consulta 1 dia depois; fim do teste ou do contrato (`rx_clinica_apagar`) |
 | `integracao_correcoes` | Cada consulta que a RXSync corrigiu pelo Reservio (sumiu, cancelada, mudou, nova), de onde veio (leitura, conferência, lembrete), só com os códigos (DEC-311) | 158 | 12 (`rx_reservio_conferencia_aplicar` e a rodada) | 12 (`rx_reservio_reconferencia_relatorio`, o aviso da conferência geral) | 90 dias, de todas as clínicas (a própria função apaga) |
+| `remarcacao_avisos` | O aviso ao paciente do arrastar para remarcar (DEC-366): a clínica, a consulta, o "de" e o "para", o texto fixo (apagado quando o aviso termina), a situação (esperando, enviando, enviada, desfeita, substituida, nao_enviada), o motivo, quando pode sair (1 minuto depois) e a conversa usada | 200 | 24 (`rx_remarcacao_aviso_agendar`, `_desfazer`, `_pegar`, `_marcar`) | 24 | o texto sai quando o aviso termina; a linha (só códigos e horários) ainda não tem prazo (ponto de atenção abaixo) |
 | `integracao_reservas_excluidas` | A reserva de uma consulta cancelada na RXSync que a equipe excluiu antes de a reserva sair do Reservio (o código ou, sem ele, o início e a chave do telefone, com a hora do cancelamento), para o 12 não a trazer de volta (N1, DEC-313); só códigos, horários e a chave do telefone; o 12 guarda o horário novo da reserva remarcada lá (DEC-320) | 160 (+ 167) | o gatilho `agendamentos_excluida_guardar` (antes de apagar a consulta) | 12 (a leitura e a gravação) | quando a reserva volta cancelada do Reservio, com a integração apagada ou pelo 03 (`sql/167`): a sem código 2 dias depois do horário, a com código também 400 dias depois da exclusão |
 | `medicos` | Médicos da clínica (remover = desativar) | 010 | 24 | 10, 11, 13, 14, 24, 26 | fim do teste ou do contrato |
 | `tipos_consulta` | Tipos de consulta por médico (+ link de pagamento, 037; + valor cobrado pelo Asaas da clínica, 038) | 010 (+ 037, 038) | 24 | 10, 11, 13, 14, 24, 26 | fim do teste ou do contrato |
@@ -348,6 +350,7 @@ exportar os dados.
 |---|---|---|---|
 | `rx_leitura_coluna_secreta`, `rx_leitura_liberar`, `rx_leitura_codigo`, `rx_leitura_linhas`, `rx_leitura_clinica`, `rx_leitura_whatsapp`, `rx_leitura_testes`, `rx_leitura_falhas`, `rx_leitura_leads`, `rx_leitura_cadastros_parados`, `rx_leitura_dicionario`, `rx_leitura_consultar` | A leitura do orquestrador (DEC-353): a regra das colunas que ficam fora (a `config_segredos` e as de senha, token, chave cifrada, hash e segredo), o `GRANT` coluna por coluna ao `rx_leitura`, as leituras prontas e a consulta livre conferida (só SELECT, até 1.000 linhas). Com os direitos de quem chama; nenhuma grava | 194 | 07 |
 | `rx_leitura_registrar`, `rx_leitura_registrar_linhas`, `rx_leitura_registro_limpar` | O registro e o limite da leitura do orquestrador (DEC-357): grava a consulta (sem as sequências de 8 ou mais dígitos) e dá a vaga (30 por hora, somando as ferramentas; a 31a é gravada como barrada e a resposta diz quando abre a próxima vaga), grava quantas linhas voltaram e apaga o registro com mais de 30 dias. Chamadas pelo n8n; o `rx_leitura` não grava por elas | 199 | 07, 03 |
+| `rx_remarcacao_aviso_agendar`, `rx_remarcacao_aviso_desfazer`, `rx_remarcacao_aviso_pegar`, `rx_remarcacao_aviso_marcar`, `rx_remarcacao_quando`, `rx_agenda_inicio_anterior` | O aviso ao paciente do arrastar para remarcar (DEC-366): põe o aviso para sair em 1 minuto com o texto fixo da prancheta (o "de" que o paciente conhecia; remarcou duas vezes no minuto, um aviso só); o "Desfazer" cancela o que espera; na hora de sair, reserva uma vez e confere de novo (confirmada, futura, no horário novo, sem o "Não contatar"); grava o resultado e conta 1 mensagem na franquia. O gatilho `agendamentos_inicio_anterior` guarda o horário de antes. Nenhuma dá erro para fora | 200 | 24; gatilho |
 | `rx_texto` | Converte um valor JSON em texto (nulo vira vazio) | historico/11, 002 | `rx_tabela_*` |
 | `rx_pagamento_asaas_confirmar` (cópia do 053) | Pente fino da camada 2: no estorno, o link `duplicado` também conta como pagamento que continua valendo; a consulta paga duas vezes não fica "não paga" quando a clínica devolve o primeiro pagamento | 088 | 32 |
 | `rx_central_ia_acoes` (cópia do 061) | As ações que o assistente da Central pode propor, agora sem as 5 da DEC-190 (excluir, marcar como teste, e-mail de entrada e modalidade): só pela tela (DEC-193) | 090 | 04, 06 |
@@ -508,6 +511,7 @@ ligado; qualquer erro dentro deles vira só um aviso no log, e a consulta é gra
 | Registro dos avisos de relacionamento | 400 dias | 03 |
 | Fila de avisos de eventos / avisos do receptor de teste | 30 dias / 7 dias | 03 |
 | Pedidos de mensagem pela API | 90 dias (o texto sai assim que o pedido termina, no 28) | 03 e 28 |
+| Avisos de remarcação ao paciente (`remarcacao_avisos`) | o texto sai quando o aviso termina (o que ficou parado mais de 10 minutos, na próxima remarcação com aviso da clínica); a linha, sem prazo ainda (pendência do PR da DEC-366) | 24 |
 | Mini teste do site | 90 dias | 40, a cada teste novo; e o 03 todo dia (`rx_limpeza_prazos`, desde o `sql/062`: o que sobrava quando ninguém testava) |
 | IA da Central: a conversa de uma pergunta / as propostas | no fim da pergunta (ou 10 minutos) / 12 meses (abertas vencem em 30 minutos) | 06 e 04 (`rx_central_ia`) |
 | Entrada do painel: registro / códigos / sessões e aparelhos / pessoas | 12 meses / 1 dia depois de vencer / 30 dias depois do fim / quando a clínica tem os dados apagados | 03 e 29 (`rx_painel_limpar`) |
@@ -579,6 +583,11 @@ Cada ponto leva o rótulo dele: [anotação], [risco aceito, DEC-NNN] ou [pendê
     `rx_central_nivel`, no último SQL que a redefiniu. Quem for mexer nelas parte da versão mais nova (procure `CREATE OR REPLACE FUNCTION rx_central(` em
     `sql/`).
 
+
+### O aviso ao paciente do arrastar para remarcar (sql/200, DEC-366)
+
+- **[anotação]** O aviso espera 1 minuto dentro da execução do 24 (o nó "Esperar 1 minuto", depois da resposta à tela). Se o n8n reiniciar nesse minuto, o aviso não sai: fica esperando e a próxima remarcação da clínica o marca como não enviado ("O envio parou no meio."). Nunca sai atrasado nem em dobro (a reserva é uma vez só).
+- **[anotação]** As linhas da `remarcacao_avisos` (sem o texto) ainda não têm prazo de guarda; entram na limpeza do 03 num PR seguinte.
 
 ### A leitura do orquestrador (sql/194, DEC-353)
 
@@ -995,6 +1004,7 @@ Registro e limite (`sql/199`, DEC-357): a `leitura_registro` guarda cada consult
 
 Decisões do [registro](../decisoes.md) que valem para esta página. Decisão nova que mexe nesta parte do sistema entra aqui também (DEC-008).
 
+- [DEC-366](../decisoes.md#dec-366) · `sql/200`: a `remarcacao_avisos`, a coluna `agendamentos.inicio_anterior` (gatilho) e as `rx_remarcacao_aviso_*` do aviso ao paciente do arrastar para remarcar
 - [DEC-014](../decisoes.md#dec-014) · Liga/desliga por clínica e por médico
 - [DEC-015](../decisoes.md#dec-015) · O banco só acrescenta; SQL aplicado nunca é editado
 - [DEC-016](../decisoes.md#dec-016) · Código do paciente curto e aleatório

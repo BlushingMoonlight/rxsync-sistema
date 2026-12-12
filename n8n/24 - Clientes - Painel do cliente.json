@@ -2569,7 +2569,7 @@
     },
     {
       "parameters": {
-        "jsCode": "// DEC-349 (sql/192): o último ramo de cada gatilho (o n8n 1.x roda os ramos de cima para baixo, um inteiro antes do outro,\n// e para no erro). Devolve os nós que rodaram nesta execução: a rodada só conta para a falha aberta cujo nó está entre\n// eles (o caminho dela; o outro gatilho, outra ação do webhook ou o sub-workflow não fecham a falha de um caminho quebrado).\n// NOS: os nós que \"continuam se falhar\", [nó, saída de erro] (0 = o item com o campo error na saída normal; N = a saída de\n// erro N): se um deles falhou, a rodada não é sucesso. TODOS: os nós do workflow. As duas listas são geradas; o\n// verificar.mjs confere. PORTA: a chamada sem assinatura ou token certo nunca conta (DEC-119).\nconst NOS = [[\"Notificar (ajuda com agenda)\", 0], [\"Ler resumo no Chatwoot\", 0], [\"Cobranças do cliente\", 0], [\"Assinatura no Asaas\", 0], [\"Enviar e-mail da assinatura\", 0], [\"Notificar (assinatura)\", 0], [\"Notificar (pedido de assinatura)\", 0], [\"Atualizar e-mail no Asaas\", 0], [\"Pedir cobrança ao workflow 30\", 0], [\"Notificar (teste quer pagar)\", 0], [\"Aviso de alteração\", 0], [\"Notificar (alteração)\", 0], [\"Aviso de agenda\", 0], [\"Notificar (agenda)\", 0], [\"Aviso de pacientes\", 0], [\"Notificar (pacientes)\", 0], [\"Criar link no Asaas (32)\", 0], [\"Buscar contato (equipe)\", 0], [\"Buscar conversas do contato (equipe)\", 0], [\"Enviar link (equipe)\", 0], [\"Registrar ação (painel)\", 0], [\"Ler mensagens no Chatwoot\", 0], [\"Levar ao Reservio (12)\", 0]];\nconst TODOS = [\"Webhook\", \"Porteiro\", \"Passou no porteiro?\", \"Ler cadastros\", \"Achar pelo token\", \"Token vale?\", \"Abrir ou salvar?\", \"Responder abertura\", \"Validar e montar\", \"Salvou?\", \"Só a linha\", \"Atualizar cadastro\", \"Pediu ajuda com agenda?\", \"Notificar (ajuda com agenda)\", \"Responder sucesso\", \"Responder recusa\", \"Montar consulta agenda\", \"Gravar na agenda\", \"Responder agenda\", \"Montar indicadores\", \"Indicadores Postgres\", \"Ler resumo no Chatwoot\", \"Juntar indicadores\", \"Responder indicadores\", \"Preparar assinatura\", \"Operação da assinatura\", \"Cobranças do cliente\", \"Assinatura no Asaas\", \"Resumo da assinatura\", \"Responder assinatura\", \"Linha da assinatura\", \"Gravar assinatura\", \"Atualiza o Asaas?\", \"Atualizar assinatura no Asaas\", \"E-mail da assinatura\", \"Enviar e-mail da assinatura\", \"Notificar (assinatura)\", \"Responder alteração\", \"Notificar (pedido de assinatura)\", \"Responder pedido\", \"Responder erro da assinatura\", \"Mudou o e-mail de cobrança?\", \"Atualizar e-mail no Asaas\", \"Linha do pedido de pagamento\", \"Gravar pedido de pagamento\", \"Pedir cobrança ao workflow 30\", \"Notificar (teste quer pagar)\", \"Responder pedido de pagamento\", \"Aviso de alteração\", \"Notificar (alteração)\", \"Aviso de agenda\", \"Notificar (agenda)\", \"Montar consulta de pacientes\", \"Executar consulta de pacientes\", \"Responder pacientes\", \"Aviso de pacientes\", \"Notificar (pacientes)\", \"Pedir link de conexão\", \"Responder link de conexão\", \"Mandar link de pagamento?\", \"Ler pagamento (equipe)\", \"Precisa criar no Asaas?\", \"Criar link no Asaas (32)\", \"Reler pagamento (equipe)\", \"Tem link para mandar?\", \"Tem conversa? (equipe)\", \"Buscar contato (equipe)\", \"Pegar contato (equipe)\", \"Achou contato? (equipe)\", \"Buscar conversas do contato (equipe)\", \"Escolher conversa (equipe)\", \"Achou conversa? (equipe)\", \"Montar envio (equipe)\", \"Enviar link (equipe)\", \"Marcar link enviado (equipe)\", \"Resultado do link\", \"Responder agenda (link)\", \"Registrar ação (painel)\", \"Soltar reserva (equipe)\", \"Ler a conversa?\", \"Ler mensagens no Chatwoot\", \"Montar linha do tempo\", \"Responder agenda (conversa)\", \"Levar ao Reservio?\", \"Pedido ao 12\", \"Levar ao Reservio (12)\", \"Agenda Postgres\", \"Gravar plano e dados da cobrança\", \"Plano gravado?\", \"Responder plano recusado\"];\nconst PORTA = () => true;\nif (!PORTA()) return [];\nconst rodou = n => { try { return $(n).isExecuted === true; } catch (e) { return false; } };\nconst falhou = ([n, s]) => {\n  try {\n    const x = $(n);\n    if (!x.isExecuted) return false;\n    return s ? x.all(s).length > 0 : x.all().some(i => i && i.json && typeof i.json === 'object' && 'error' in i.json && Object.keys(i.json).length <= 3);\n  } catch (e) { return false; }\n};\nconst comErro = NOS.filter(falhou).map(([n]) => n);\nconst nos = TODOS.filter(n => rodou(n) && !comErro.includes(n));\nreturn [{ json: { workflow: $workflow.name, execucao: String($execution.id || ''), teve_erro: comErro.length > 0, nos: nos.concat(comErro) } }];"
+        "jsCode": "// DEC-349 (sql/192): o último ramo de cada gatilho (o n8n 1.x roda os ramos de cima para baixo, um inteiro antes do outro,\n// e para no erro). Devolve os nós que rodaram nesta execução: a rodada só conta para a falha aberta cujo nó está entre\n// eles (o caminho dela; o outro gatilho, outra ação do webhook ou o sub-workflow não fecham a falha de um caminho quebrado).\n// NOS: os nós que \"continuam se falhar\", [nó, saída de erro] (0 = o item com o campo error na saída normal; N = a saída de\n// erro N): se um deles falhou, a rodada não é sucesso. TODOS: os nós do workflow. As duas listas são geradas; o\n// verificar.mjs confere. PORTA: a chamada sem assinatura ou token certo nunca conta (DEC-119).\nconst NOS = [[\"Notificar (ajuda com agenda)\",0],[\"Ler resumo no Chatwoot\",0],[\"Cobranças do cliente\",0],[\"Assinatura no Asaas\",0],[\"Enviar e-mail da assinatura\",0],[\"Notificar (assinatura)\",0],[\"Notificar (pedido de assinatura)\",0],[\"Atualizar e-mail no Asaas\",0],[\"Pedir cobrança ao workflow 30\",0],[\"Notificar (teste quer pagar)\",0],[\"Aviso de alteração\",0],[\"Notificar (alteração)\",0],[\"Aviso de agenda\",0],[\"Notificar (agenda)\",0],[\"Aviso de pacientes\",0],[\"Notificar (pacientes)\",0],[\"Criar link no Asaas (32)\",0],[\"Buscar contato (equipe)\",0],[\"Buscar conversas do contato (equipe)\",0],[\"Enviar link (equipe)\",0],[\"Registrar ação (painel)\",0],[\"Ler mensagens no Chatwoot\",0],[\"Levar ao Reservio (12)\",0],[\"Buscar contato (aviso)\",0],[\"Buscar conversas do contato (aviso)\",0],[\"Enviar aviso (paciente)\",0]];\nconst TODOS = [\"Webhook\",\"Porteiro\",\"Passou no porteiro?\",\"Ler cadastros\",\"Achar pelo token\",\"Token vale?\",\"Abrir ou salvar?\",\"Responder abertura\",\"Validar e montar\",\"Salvou?\",\"Só a linha\",\"Atualizar cadastro\",\"Pediu ajuda com agenda?\",\"Notificar (ajuda com agenda)\",\"Responder sucesso\",\"Responder recusa\",\"Montar consulta agenda\",\"Gravar na agenda\",\"Responder agenda\",\"Montar indicadores\",\"Indicadores Postgres\",\"Ler resumo no Chatwoot\",\"Juntar indicadores\",\"Responder indicadores\",\"Preparar assinatura\",\"Operação da assinatura\",\"Cobranças do cliente\",\"Assinatura no Asaas\",\"Resumo da assinatura\",\"Responder assinatura\",\"Linha da assinatura\",\"Gravar assinatura\",\"Atualiza o Asaas?\",\"Atualizar assinatura no Asaas\",\"E-mail da assinatura\",\"Enviar e-mail da assinatura\",\"Notificar (assinatura)\",\"Responder alteração\",\"Notificar (pedido de assinatura)\",\"Responder pedido\",\"Responder erro da assinatura\",\"Mudou o e-mail de cobrança?\",\"Atualizar e-mail no Asaas\",\"Linha do pedido de pagamento\",\"Gravar pedido de pagamento\",\"Pedir cobrança ao workflow 30\",\"Notificar (teste quer pagar)\",\"Responder pedido de pagamento\",\"Aviso de alteração\",\"Notificar (alteração)\",\"Aviso de agenda\",\"Notificar (agenda)\",\"Montar consulta de pacientes\",\"Executar consulta de pacientes\",\"Responder pacientes\",\"Aviso de pacientes\",\"Notificar (pacientes)\",\"Pedir link de conexão\",\"Responder link de conexão\",\"Mandar link de pagamento?\",\"Ler pagamento (equipe)\",\"Precisa criar no Asaas?\",\"Criar link no Asaas (32)\",\"Reler pagamento (equipe)\",\"Tem link para mandar?\",\"Tem conversa? (equipe)\",\"Buscar contato (equipe)\",\"Pegar contato (equipe)\",\"Achou contato? (equipe)\",\"Buscar conversas do contato (equipe)\",\"Escolher conversa (equipe)\",\"Achou conversa? (equipe)\",\"Montar envio (equipe)\",\"Enviar link (equipe)\",\"Marcar link enviado (equipe)\",\"Resultado do link\",\"Responder agenda (link)\",\"Registrar ação (painel)\",\"Soltar reserva (equipe)\",\"Ler a conversa?\",\"Ler mensagens no Chatwoot\",\"Montar linha do tempo\",\"Responder agenda (conversa)\",\"Levar ao Reservio?\",\"Pedido ao 12\",\"Levar ao Reservio (12)\",\"Agenda Postgres\",\"Gravar plano e dados da cobrança\",\"Plano gravado?\",\"Responder plano recusado\",\"Aviso ao paciente?\",\"Pôr aviso ao paciente na fila\",\"Juntar aviso ao paciente\",\"Esperar o aviso?\",\"Esperar 1 minuto\",\"Pegar aviso ao paciente\",\"Aviso sai?\",\"Tem conversa? (aviso)\",\"Buscar contato (aviso)\",\"Pegar contato (aviso)\",\"Achou contato? (aviso)\",\"Buscar conversas do contato (aviso)\",\"Escolher conversa (aviso)\",\"Achou conversa? (aviso)\",\"Montar envio (aviso)\",\"Enviar aviso (paciente)\",\"Marcar aviso enviado\",\"Marcar aviso sem conversa\"];\nconst PORTA = () => true;\nif (!PORTA()) return [];\nconst rodou = n => { try { return $(n).isExecuted === true; } catch (e) { return false; } };\nconst falhou = ([n, s]) => {\n  try {\n    const x = $(n);\n    if (!x.isExecuted) return false;\n    return s ? x.all(s).length > 0 : x.all().some(i => i && i.json && typeof i.json === 'object' && 'error' in i.json && Object.keys(i.json).length <= 3);\n  } catch (e) { return false; }\n};\nconst comErro = NOS.filter(falhou).map(([n]) => n);\nconst nos = TODOS.filter(n => rodou(n) && !comErro.includes(n));\nreturn [{ json: { workflow: $workflow.name, execucao: String($execution.id || ''), teve_erro: comErro.length > 0, nos: nos.concat(comErro) } }];"
       },
       "id": "5bf1ed43-e1ab-5f2c-9d65-f9d3f920401e",
       "name": "Conferir erros da rodada",
@@ -2599,6 +2599,454 @@
       ],
       "executeOnce": true,
       "onError": "continueRegularOutput",
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "dcda59e1-2f17-4469-b890-67f3f7435f8f",
+              "leftValue": "={{ $('Achar pelo token').first().json.acao === 'agenda_editar' && !['api', 'assistente'].includes(String((($('Webhook').first().json || {}).body || {}).origem || '')) && !!($json.data && $json.data.ok === true) && /^\\d{1,18}$/.test(String((($('Achar pelo token').first().json.dados) || {}).id || '')) && ((($('Achar pelo token').first().json.dados) || {}).avisar_paciente === true || /^\\d{1,18}$/.test(String((($('Achar pelo token').first().json.dados) || {}).desfazer_aviso || ''))) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "e7e904b0-f8a4-458f-99d1-8724f60906e6",
+      "name": "Aviso ao paciente?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        448,
+        3264
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Arrastar para remarcar (sql/200, DEC-366): com a caixa \"Avisar o paciente no WhatsApp\" marcada, o aviso espera 1 minuto;\n-- o \"Desfazer\" (o agenda_editar de volta, com desfazer_aviso) cancela o aviso que ainda espera. As funções nunca dão erro.\nSELECT CASE WHEN $3::bigint > 0 THEN rx_remarcacao_aviso_desfazer($1::text, $2::bigint, $3::bigint)\n            ELSE rx_remarcacao_aviso_agendar($1::text, $2::bigint) END AS aviso;",
+        "options": {
+          "queryReplacement": "={{ [ $('Achar pelo token').first().json.cliente_id, String($('Achar pelo token').first().json.dados.id), /^\\d{1,18}$/.test(String($('Achar pelo token').first().json.dados.desfazer_aviso || '')) ? String($('Achar pelo token').first().json.dados.desfazer_aviso) : '0' ] }}"
+        }
+      },
+      "id": "39ddd44e-6423-42f2-8b6e-18790e57a0d5",
+      "name": "Pôr aviso ao paciente na fila",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        672,
+        3264
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// A resposta da agenda ganha o aviso ao paciente (sql/200, DEC-366): {agendado, id, texto, sai_em, desfazer} ou\n// {agendado: false, motivo} ao remarcar; {desfeito, mensagem} no \"Desfazer\". O resto da resposta passa como veio.\nconst data = Object.assign({}, $('Agenda Postgres').first().json.data);\nconst av = $json.aviso;\ndata.aviso_paciente = av && typeof av === 'object' ? av : { agendado: false, motivo: 'Não deu para preparar o aviso ao paciente agora.' };\nreturn [{ json: { data } }];"
+      },
+      "id": "e4de11fc-4e6e-411a-b92c-cd5f7cce8ee6",
+      "name": "Juntar aviso ao paciente",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        896,
+        3264
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "3372be3e-1758-4a3f-827d-729c8fe08b93",
+              "leftValue": "={{ !!($json.data && $json.data.aviso_paciente && $json.data.aviso_paciente.agendado === true && /^\\d+$/.test(String($json.data.aviso_paciente.id))) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "b084e064-664c-411d-ad46-0328d8e4298f",
+      "name": "Esperar o aviso?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        896,
+        3424
+      ]
+    },
+    {
+      "parameters": {
+        "amount": 60,
+        "unit": "seconds"
+      },
+      "id": "40eafca1-7353-4b78-acbb-5451d6955e02",
+      "name": "Esperar 1 minuto",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1120,
+        3424
+      ],
+      "webhookId": "e110ceaf-acd4-4ec6-9a5a-1c7fcdd5a16d"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Na hora de sair (sql/200): reserva o aviso e confere de novo a consulta (no horário novo, confirmada, futura) e o\n-- \"Não contatar\". Desfeito, substituído ou mudado de novo: sai = false, e nada é enviado. Sempre devolve uma linha.\nSELECT p.* FROM jsonb_to_record(rx_remarcacao_aviso_pegar($1::text, $2::bigint)) AS p(sai boolean, motivo text, id bigint, cliente_id text, texto text, conversa_id bigint, conta_id bigint, inbox_id text, telefone_full text, telefone_busca text);",
+        "options": {
+          "queryReplacement": "={{ [ $('Achar pelo token').first().json.cliente_id, String($('Esperar o aviso?').first().json.data.aviso_paciente.id) ] }}"
+        }
+      },
+      "id": "fe8f14f0-b43a-4db4-b685-09950025f74b",
+      "name": "Pegar aviso ao paciente",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        1344,
+        3424
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "0103d2e1-9b91-448d-9699-5c5117f155e2",
+              "leftValue": "={{ $json.sai === true }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "0fce2470-6996-4cf3-a0f1-5691a3a5e7da",
+      "name": "Aviso sai?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1568,
+        3424
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "227ed56b-f9f4-435e-ac34-16aafed8ae87",
+              "leftValue": "={{ !!$json.conversa_id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "641f4f92-934e-4653-bfd5-3f52a9758f7d",
+      "name": "Tem conversa? (aviso)",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1792,
+        3424
+      ]
+    },
+    {
+      "id": "dff2f19e-d3bf-4eb8-9e86-92225ca0964f",
+      "name": "Buscar contato (aviso)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "onError": "continueRegularOutput",
+      "position": [
+        2016,
+        3520
+      ],
+      "parameters": {
+        "url": "=https://rxsync-chatwoot-7680ea-187-127-49-110.sslip.io/api/v1/accounts/1/contacts/search?q={{ $json.telefone_busca }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {}
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "B9FHiff3DGB4kklv",
+          "name": "Chatwoot - Bot Assistente RXSync"
+        }
+      }
+    },
+    {
+      "id": "ed710a85-7092-47e2-9e51-7286169f99f8",
+      "name": "Pegar contato (aviso)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2240,
+        3520
+      ],
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// Como o lembrete do workflow 11: só aceita o contato se o telefone bater no DDD + nos 8 dígitos finais.\nconst base = $('Tem conversa? (aviso)').item.json;\nconst resp = $json || {};\nconst lista = resp.payload || resp.data?.payload || [];\nconst dig = s => String(s == null ? '' : s).replace(/\\D/g, '');\nfunction par(s) {\n  let d = dig(s);\n  if (d.length >= 12 && d.startsWith('55')) d = d.slice(2);\n  return d.length >= 10 ? d.slice(0, 2) + '|' + d.slice(-8) : null;\n}\nconst alvo = par(base.telefone_full);\nconst contato = alvo ? (Array.isArray(lista) ? lista : []).find(ct => par(ct && ct.phone_number) === alvo) : null;\nreturn { json: { ...base, contato_id: contato && contato.id ? contato.id : null } };"
+      }
+    },
+    {
+      "id": "2ebb6637-4d69-41be-9651-ee3c397cb223",
+      "name": "Achou contato? (aviso)",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2464,
+        3520
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c59449c2-8c3a-463c-a75a-c05ec136f841",
+              "leftValue": "={{ !!$json.contato_id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "8917972f-13c8-4148-9cb4-d3aa3eac2e6f",
+      "name": "Buscar conversas do contato (aviso)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "onError": "continueRegularOutput",
+      "position": [
+        2688,
+        3520
+      ],
+      "parameters": {
+        "url": "=https://rxsync-chatwoot-7680ea-187-127-49-110.sslip.io/api/v1/accounts/1/contacts/{{ $json.contato_id }}/conversations",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {}
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "B9FHiff3DGB4kklv",
+          "name": "Chatwoot - Bot Assistente RXSync"
+        }
+      }
+    },
+    {
+      "id": "3e0054d9-180c-42eb-8492-dd4438fa609d",
+      "name": "Escolher conversa (aviso)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2912,
+        3520
+      ],
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// A conversa mais nova do contato na caixa do WhatsApp da clínica (como o 11).\nconst base = $('Pegar contato (aviso)').item.json;\nconst resp = $json || {};\nconst lista = resp.payload || resp.data?.payload || [];\nconst doInbox = (Array.isArray(lista) ? lista : []).filter(c => base.inbox_id && String(c.inbox_id) === String(base.inbox_id));\ndoInbox.sort((a, b) => b.id - a.id);\nreturn { json: { ...base, conversa_id: doInbox.length ? doInbox[0].id : null, conta_id: 1 } };"
+      }
+    },
+    {
+      "id": "11bb73ca-c8e1-4247-b20a-a9f140110f3b",
+      "name": "Achou conversa? (aviso)",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        3136,
+        3520
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "1e949396-da56-448c-8f23-a31d6a6f2faa",
+              "leftValue": "={{ !!$json.conversa_id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Só o que o envio precisa: o aviso, onde mandar e o texto fixo que veio do banco (sql/200; nada da página).\nconst j = $json;\nreturn [{ json: { cliente_id: String(j.cliente_id), id: String(j.id), conversa_id: String(j.conversa_id), conta_id: String(j.conta_id || 1), texto: String(j.texto) } }];"
+      },
+      "id": "8c42cd5f-867f-40e5-8923-8a224bc83112",
+      "name": "Montar envio (aviso)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3360,
+        3424
+      ]
+    },
+    {
+      "id": "1d874526-0ff5-4f72-82d0-91e21c401fc1",
+      "name": "Enviar aviso (paciente)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "onError": "continueRegularOutput",
+      "position": [
+        3584,
+        3424
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "=https://rxsync-chatwoot-7680ea-187-127-49-110.sslip.io/api/v1/accounts/{{ $json.conta_id }}/conversations/{{ $json.conversa_id }}/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "content",
+              "value": "={{ $json.texto }}"
+            },
+            {
+              "name": "message_type",
+              "value": "outgoing"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "B9FHiff3DGB4kklv",
+          "name": "Chatwoot - Bot Assistente RXSync"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Só marca como enviado o que saiu (o Chatwoot devolveu a mensagem com id); guarda a conversa e conta 1 mensagem na\n-- franquia (sql/200). Não aceito: fica como não enviado, sem tentar de novo (pode ter chegado ao paciente).\nSELECT rx_remarcacao_aviso_marcar($1::text, $2::bigint, $3::boolean, $4::bigint, $5::bigint, '') AS r;",
+        "options": {
+          "queryReplacement": "={{ [ $('Montar envio (aviso)').item.json.cliente_id, $('Montar envio (aviso)').item.json.id, !!($json.id && !$json.error), $('Montar envio (aviso)').item.json.conversa_id, $('Montar envio (aviso)').item.json.conta_id ] }}"
+        }
+      },
+      "id": "7f308027-1891-4e1b-a29d-353c59838ddb",
+      "name": "Marcar aviso enviado",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        3808,
+        3424
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- O paciente ainda não tem conversa no WhatsApp da clínica (sql/200): o aviso fica como não enviado, com o motivo.\nSELECT rx_remarcacao_aviso_marcar($1::text, $2::bigint, false, NULL, NULL, 'O paciente ainda não tem conversa no WhatsApp da clínica.') AS r;",
+        "options": {
+          "queryReplacement": "={{ [ $('Achar pelo token').first().json.cliente_id, String($('Pegar aviso ao paciente').first().json.id) ] }}"
+        }
+      },
+      "id": "5a83a200-73cb-42ec-bb1f-6bd950e2c5e4",
+      "name": "Marcar aviso sem conversa",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        3360,
+        3584
+      ],
       "credentials": {
         "postgres": {
           "id": "y4Xsufqpm5xfLr96",
@@ -3549,7 +3997,7 @@
       "main": [
         [
           {
-            "node": "Mandar link de pagamento?",
+            "node": "Aviso ao paciente?",
             "type": "main",
             "index": 0
           },
@@ -3595,6 +4043,221 @@
         [
           {
             "node": "Registrar rodada com sucesso",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aviso ao paciente?": {
+      "main": [
+        [
+          {
+            "node": "Pôr aviso ao paciente na fila",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Mandar link de pagamento?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pôr aviso ao paciente na fila": {
+      "main": [
+        [
+          {
+            "node": "Juntar aviso ao paciente",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Juntar aviso ao paciente": {
+      "main": [
+        [
+          {
+            "node": "Mandar link de pagamento?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Responder agenda": {
+      "main": [
+        [
+          {
+            "node": "Esperar o aviso?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Esperar o aviso?": {
+      "main": [
+        [
+          {
+            "node": "Esperar 1 minuto",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Esperar 1 minuto": {
+      "main": [
+        [
+          {
+            "node": "Pegar aviso ao paciente",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pegar aviso ao paciente": {
+      "main": [
+        [
+          {
+            "node": "Aviso sai?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aviso sai?": {
+      "main": [
+        [
+          {
+            "node": "Tem conversa? (aviso)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tem conversa? (aviso)": {
+      "main": [
+        [
+          {
+            "node": "Montar envio (aviso)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Buscar contato (aviso)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscar contato (aviso)": {
+      "main": [
+        [
+          {
+            "node": "Pegar contato (aviso)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pegar contato (aviso)": {
+      "main": [
+        [
+          {
+            "node": "Achou contato? (aviso)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Achou contato? (aviso)": {
+      "main": [
+        [
+          {
+            "node": "Buscar conversas do contato (aviso)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Marcar aviso sem conversa",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscar conversas do contato (aviso)": {
+      "main": [
+        [
+          {
+            "node": "Escolher conversa (aviso)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Escolher conversa (aviso)": {
+      "main": [
+        [
+          {
+            "node": "Achou conversa? (aviso)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Achou conversa? (aviso)": {
+      "main": [
+        [
+          {
+            "node": "Montar envio (aviso)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Marcar aviso sem conversa",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Montar envio (aviso)": {
+      "main": [
+        [
+          {
+            "node": "Enviar aviso (paciente)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enviar aviso (paciente)": {
+      "main": [
+        [
+          {
+            "node": "Marcar aviso enviado",
             "type": "main",
             "index": 0
           }
