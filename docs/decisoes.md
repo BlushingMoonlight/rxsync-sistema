@@ -21,7 +21,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-359**; as DEC-354 a DEC-357 estão reservadas para outros PRs; a DEC-347 está reservada para outro PR; a DEC-342 é do #450 (indicação); as DEC-295 a DEC-310 são dos PRs da pilha aberta em 08/12/2026, e as DEC-311 a DEC-313, dos consertos do Reservio),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-359**; as DEC-356 e DEC-357 estão reservadas para outros PRs; a DEC-354 é do #450 (tirar uma clínica do programa de indicação); a DEC-347 está reservada para outro PR; a DEC-342 é do #450 (indicação); as DEC-295 a DEC-310 são dos PRs da pilha aberta em 08/12/2026, e as DEC-311 a DEC-313, dos consertos do Reservio),
 correspondente.
 
 ## Índice
@@ -370,6 +370,7 @@ correspondente.
 | [DEC-337](#dec-337) | A `RX-TESTE` é a clínica de teste da cobrança (`sql/180`) e do roteiro de testes; o workflow 02 aceita a `RX-TESTE` | vigente | — |
 | [DEC-343](#dec-343) | APAGA DADO: a clínica de teste antiga, `RX-TESTE-INTERNA`, sai do banco de produção pelo "Excluir" da Central (`sql/186`), com o ok do Jean e o snapshot do dia | vigente | — |
 | [DEC-358](#dec-358) | O que sobrou do chat antigo do site no Chatwoot, depois de o Jean apagar a caixa do site (12/12/2026): nenhum nó, workflow, SQL nem configuração era só dela; saem as menções nos comentários do 10, do 25 e do 31 e nos mapas; fica tudo o que serve às clínicas (o chat de teste, o `website_token`, a regra do `Channel::WebWidget` e os contatos antigos do 03) | vigente | — |
+| [DEC-355](#dec-355) | O número conectado é sempre o da clínica, antes e depois do go-live (decisão do Jean): outro número desconecta na hora e nada é gravado; só o dono, pela sessão, troca; o go-live nunca grava um número diferente do escolhido; a Evolution sem o `ownerJid` fica sem reserva (a documentação não traz outro caminho); o `verificar.mjs` acusa o SQL que cria tabela, acrescenta ou renomeia coluna sem `SELECT rx_leitura_liberar();` e enxerga o `SECURITY DEFINER` depois do corpo (também `$f1$`) | vigente | — |
 | [DEC-353](#dec-353) | A leitura do orquestrador: o workflow 07 (MCP Server Trigger) e o usuário `rx_leitura`, só de leitura, sem a `config_segredos` e as colunas de senha, token, chave e hash, sem máscara (decisão do Jean); as leituras prontas e a consulta livre conferida, até 1.000 linhas (`sql/194`) | vigente | — |
 | [DEC-352](#dec-352) | O WhatsApp da clínica (o estado e o "Reconectar") em Hoje, a 1 toque; o "Testar a assistente" roda em paralelo e nunca tira a assistente do WhatsApp; sai o "Voltar a atender no WhatsApp" (o fluxo, o encaixe, a prancheta e o código: o 23, o 10, o 24, o `sql/195`, o `sql/196` e o painel) | vigente | — |
 | [DEC-351](#dec-351) | A vigia da conexão (workflow 23) olha também a clínica no ar com o teste aberto, que antes ficava de fora e não tinha a queda do WhatsApp detectada; conectou ou reconectou o WhatsApp, o teste aberto fecha sozinho (`sql/193`); o "Voltar a atender no WhatsApp" com o WhatsApp fora do ar diz o caminho (o dono reconecta, a equipe pede ao dono) e o painel liga a faixa "Desconectado" | vigente | — |
@@ -10902,6 +10903,66 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
 - **Origem:** pedido do Jean de 11/12/2026, 20h26, e a decisão das 20h31, trazidos pelo orquestrador.
 - **Mapa:** `docs/mapa/sistema.md` (o 07, a seção, o ponto de atenção e as decisões), `docs/mapa/banco.md` (as funções e o
   ponto de atenção), `docs/mapa/funcionalidades.md` (7.45) e `docs/inventario.md` (a credencial e o conector).
+
+### DEC-355
+**O número conectado é sempre o da clínica, antes e depois do go-live; a Evolution sem o `ownerJid`; o conferidor da leitura do orquestrador**
+- **Data:** 12/12/2026.
+- **Contexto:** três pendências do #465 e do #464 (DEC-352 e DEC-353). (1) Pelo link de conexão do e-mail, sem a sessão do
+  painel, o `_papel` vinha vazio, e o "Foi a equipe?" do 23 tratava quem não era a equipe como dono: com outro número
+  conectado, gravava o número novo no cadastro. (2) Quando a Evolution não devolve o `ownerJid`, a vigia não compara e não
+  religa a assistente parada pela desconexão. (3) A tabela nova só entra na leitura do orquestrador quando a
+  `rx_leitura_liberar()` roda de novo, e a conferência do `SECURITY DEFINER` do `verificar.mjs` só via a palavra antes
+  do corpo (`[^$]*?`): a função escrita com o `SECURITY DEFINER` depois do `$$ ... $$` passava sem ser vista. (4) O
+  revisor do orquestrador achou o buraco de antes do go-live: o 23 não conferia o número ali, o ciclo de 5 minutos lia o
+  `ownerJid` ("Resolver inbox") e o "Ligar o cliente" gravava esse número no `cadastro.numero_whatsapp`; um número
+  conectado pelo link do e-mail entrava no lugar do escolhido no painel (DEC-310).
+- **Decisão (o Jean, 12/12/2026, no lugar da questão aberta do PR; o resto pedido pelo orquestrador):**
+  - **uma regra só, antes e depois do go-live:** o número conectado tem de ser o número da clínica (antes do go-live, o
+    escolhido no painel, DEC-310; depois, o do cadastro). Se for outro, desconecta na hora, nada é gravado, e quem
+    conectou ouve que o número se escolhe no painel (antes do go-live) ou que trocar o número é só com o dono (depois).
+    Só o dono, pela sessão do painel, troca o número (depois do go-live, pelo "Trocar o número", DEC-352);
+  - **no `status` do link e do painel:** o "Já foi ao ar?" saiu: com o WhatsApp aberto, o 23 sempre lê o número
+    ("Ler o número conectado") e confere ("Conferir o número conectado"). O "Foi o dono pela sessão?" só grava o número
+    novo com o go-live feito, o `_sessao` verdadeiro e o `_papel` dono; **sem a sessão (o link de conexão do e-mail, o
+    `_papel` vazio), nunca é dono** (fechado na dúvida). Outro número: "Desconectar o outro número", a resposta (antes
+    do go-live, "O número que vai atender se escolhe no painel, antes do código"; depois, "Trocar o número é só com o
+    dono da conta") e o e-mail ao dono (antes do go-live, "Outro número apareceu conectado", que não é o escolhido no
+    painel; o próprio dono pela sessão não recebe, porque já leu a resposta);
+  - **no ciclo do go-live:** o "Resolver inbox" compara o `ownerJid` com o número escolhido (`numero_cadastro`, o
+    `numero_whatsapp` do cadastro; no link, o `numero_conexao`). Outro número: `numero_diferente`, a clínica não vai ao
+    ar, o "Outro número no go-live?" leva ao "Desconectar o outro número (go-live)" e nada é gravado. O mesmo número
+    (pelo DDD e os 8 últimos dígitos): o go-live grava o número conectado, que é o escolhido; sem ler o número, fica o
+    escolhido (antes, gravava vazio por cima dele). Sem número no cadastro, ou sem ler o número, não compara (como a
+    conferência do status e a vigia);
+  - **a Evolution sem o `ownerJid`:** nenhuma reserva, porque a documentação oficial não traz outro caminho para ler o
+    número conectado; o que foi pesquisado, com os links, está no ponto de atenção 9 do `docs/mapa/clientes.md`;
+  - **o conferidor:** do `sql/194` em diante, o `verificar.mjs` acusa o SQL que cria tabela (a temporária não conta) e não
+    termina com `SELECT rx_leitura_liberar();`, e acha a função `SECURITY DEFINER` com a palavra antes ou depois do corpo
+    entre as marcas `$tag$`, também com dígito, como `$f1$` (o texto dentro do corpo não conta) e no `ALTER FUNCTION`; o
+    SQL que acrescenta coluna (`ADD COLUMN`) ou renomeia coluna (`RENAME [COLUMN] a TO b`) também termina com
+    `SELECT rx_leitura_liberar();`.
+- **Por quê:** quem tem só o link do e-mail não provou ser o dono; trocar o número é do dono (DEC-352), e a dúvida fecha.
+  Uma regra só, antes e depois do go-live, é a que o Jean decidiu: o go-live nunca grava um número diferente do escolhido.
+  Inventar um campo que a documentação não traz poderia comparar com o número errado. A conferência que não vê a função
+  ou a tabela nova deixa o buraco aberto em silêncio. A coluna renomeada mantém o `GRANT` antigo: com um nome de segredo,
+  a leitura do orquestrador continuaria a vê-la.
+- **Fontes:** a documentação oficial da Evolution API (`GET /instance/connectionState/{instanceName}`:
+  <https://docs.evolutionfoundation.com.br/evolution-api/get-connection-state>; `GET /instance/fetchInstances`:
+  <https://docs.evolutionfoundation.com.br/evolution-api/fetch-all-instances>; os eventos do webhook:
+  <https://docs.evolutionfoundation.com.br/evolution-api/configuration/webhooks>), lida em 12/12/2026; a documentação do
+  Postgres sobre o `CREATE FUNCTION` (o `SECURITY DEFINER` pode vir antes ou depois do corpo:
+  <https://www.postgresql.org/docs/current/sql-createfunction.html>).
+- **Descartado:** tratar o link sem sessão como dono; deixar o link antes do go-live sem conferir o número (era o fluxo
+  de antes: o go-live gravava o número que conectasse); deixar o dono pela sessão trocar o número pelo código antes do
+  go-live (o número se escolhe no painel, antes do código, DEC-310); ler o campo `number` do
+  `fetchInstances` como reserva (não está documentado como o número conectado); um aviso em vez do erro no conferidor (a
+  tabela fora da leitura e a função aberta ao `PUBLIC` são o que a DEC-353 quis evitar).
+- **Situação:** vigente.
+- **Código antigo:** —
+- **Origem:** as pendências do #465 e do #464, trazidas pelo orquestrador em 12/12/2026.
+- **Mapa:** `docs/mapa/clientes.md` (o `status` da equipe, o ciclo do go-live, o ponto de atenção 9 e as decisões),
+  `docs/front/whatsapp-hoje.md` (o fluxo do link de conexão), `docs/inventario.md` (a versão da Evolution), `docs/mapa/sistema.md`
+  (o 07 e as decisões) e `docs/mapa/funcionalidades.md` (3.57 e 7.45).
 
 ### DEC-358
 **O que sobrou do chat antigo do site no Chatwoot sai; o que serve às clínicas fica**

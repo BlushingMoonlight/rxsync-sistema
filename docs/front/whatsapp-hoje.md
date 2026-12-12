@@ -116,6 +116,26 @@ flowchart TD
   C -->|até 5 minutos, sozinha| IA
 ```
 
+### 3.3 O link de conexão do e-mail e o número (DEC-355, decisão do Jean de 12/12/2026)
+
+**Uma linha:** quem conecta (pela sessão do painel ou pelo link de conexão do e-mail, antes ou depois do go-live) só
+conecta o número da clínica: antes do go-live, o escolhido no painel (DEC-310); depois, o do cadastro. Outro número →
+desconecta na hora, nada é gravado e a resposta diz "o número se escolhe no painel" (antes do go-live) ou "trocar o
+número é só com o dono" (depois); o go-live nunca grava um número diferente do escolhido. Só o dono, pela sessão do
+painel e depois do go-live, troca o número ("Trocar o número"). Nenhum toque a mais e nenhuma tela nova: muda só a
+resposta e o e-mail ao dono.
+
+```mermaid
+flowchart TD
+  L([Link do e-mail ou painel: o código lido]) --> N{O número conectado é o da clínica?}
+  N -->|sim| S[Conectado; antes do go-live, o ciclo vai ao ar com o escolhido]
+  N -->|não, e é o dono pela sessão depois do go-live| G[Grava o número novo]
+  N -->|não, nos outros casos| D[Desconecta na hora, nada é gravado]
+  D --> R1[Antes do go-live: o número se escolhe no painel]
+  D --> R2[Depois: trocar o número é só com o dono]
+  D --> E[E-mail ao dono, menos quando foi ele pela sessão]
+```
+
 ## 4. O encaixe (passo 2)
 
 ### 4.1 A árvore, antes e depois (só as linhas que mudam)

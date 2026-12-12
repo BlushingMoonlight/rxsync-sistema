@@ -22,7 +22,8 @@
     "Ler cadastros (link)": [
       {
         "cliente_id": "CLI-T352N",
-        "_papel": "dono"
+        "_papel": "dono",
+        "_sessao": true
       }
     ]
   },
