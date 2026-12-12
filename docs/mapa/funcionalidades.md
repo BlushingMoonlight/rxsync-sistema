@@ -588,7 +588,7 @@ flowchart LR
 | C-37 | 04 | 06 e 31 | executar workflow | `callerPolicy` do mesmo dono (`workflowsFromSameOwner`) | ⬜ só o número do pedido (06) ou da clínica (31) | a tela mostra o erro |
 | C-38 | 04 | Resend | API | "Resend" | 🟧 e-mail à clínica | Central › Avisos + "o e-mail não saiu" |
 | C-39 | 06 | OpenAI | API | "OpenAI account" | 🟧 o que a Central leu, mascarado (sem e-mail nem números longos, DEC-145) | a pergunta termina com erro; o aviso leva só o tipo |
-| C-40 | 03, 25, 31 | Chatwoot | API | `chatwoot_token` no banco | ⬜ apagar contatos de quem saiu (DEC-149; as conversas do chat do site saíram com ele, DEC-288) | aviso em Sistema ou Clientes; tenta no dia seguinte |
+| C-40 | 03, 25, 31 | Chatwoot | API | `chatwoot_token` no banco | ⬜ apagar contatos de quem saiu (DEC-149; as conversas do chat do site saíram com ele, DEC-288, e a caixa do site, em 12/12/2026, DEC-358) | aviso em Sistema ou Clientes; tenta no dia seguinte |
 | C-41 | 31 | Chatwoot → Resend | API | `chatwoot_token`; "Resend" | 🟥 as conversas da clínica, no fim do contrato (DEC-131) | o envio fica "falhou" na Central + Central › Avisos |
 | C-39 | 05 | Evolution | `connectionState` | chave geral | ⬜ | — |
 | C-40 | Action `central.yml` | 05 | `/central-github` | `x-deploy-token` | ⬜ títulos das P1 | token errado: 401 e aviso em Alertas (DEC-134) |
@@ -696,6 +696,7 @@ Comparei o catálogo com os Termos v6, a Política v18, o site, o mapa e as Issu
 
 Decisões do [registro](../decisoes.md) que valem para esta página. Decisão nova que mexe nesta parte do sistema entra aqui também (DEC-008).
 
+- [DEC-358](../decisoes.md#dec-358) · A caixa do site apagada no Chatwoot (12/12/2026): o que sobrou do chat antigo saiu dos comentários e dos mapas; o chat do site é o da Maria (7.39) e o chat de teste da clínica fica (C-40)
 - [DEC-355](../decisoes.md#dec-355) · O número conectado é sempre o da clínica, antes e depois do go-live, e sem a sessão do painel nunca é dono no 23; a tabela nova entra na leitura; o `SECURITY DEFINER` depois do corpo (3.57, 7.45)
 - [DEC-359](../decisoes.md#dec-359) · O dono é avisado uma vez quando o ciclo do go-live desconecta outro número; o conferidor pega o `ADD x tipo` sem `COLUMN` (3.57, 7.45)
 - [DEC-353](../decisoes.md#dec-353) · A leitura do orquestrador (7.45)

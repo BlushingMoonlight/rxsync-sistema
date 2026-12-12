@@ -21,7 +21,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-361**; estão reservadas a DEC-354 (do #450, tirar uma clínica do programa de indicação) a DEC-357 é do #470 (o registro e o limite da leitura do orquestrador) e as DEC-356 e DEC-358; a DEC-355, a DEC-359 e a DEC-360 já entraram; a DEC-347 está reservada para outro PR; a DEC-342 é do #450 (indicação); as DEC-295 a DEC-310 são dos PRs da pilha aberta em 08/12/2026, e as DEC-311 a DEC-313, dos consertos do Reservio),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-362**; estão reservadas a DEC-354 (do #450, tirar uma clínica do programa de indicação) e a DEC-356; a DEC-355, a DEC-357 (do #470, o registro e o limite da leitura do orquestrador), a DEC-358, a DEC-359, a DEC-360 e a DEC-361 já entraram; a DEC-347 está reservada para outro PR; a DEC-342 é do #450 (indicação); as DEC-295 a DEC-310 são dos PRs da pilha aberta em 08/12/2026, e as DEC-311 a DEC-313, dos consertos do Reservio),
 correspondente.
 
 ## Índice
@@ -371,6 +371,7 @@ correspondente.
 | [DEC-343](#dec-343) | APAGA DADO: a clínica de teste antiga, `RX-TESTE-INTERNA`, sai do banco de produção pelo "Excluir" da Central (`sql/186`), com o ok do Jean e o snapshot do dia | vigente | — |
 | [DEC-360](#dec-360) | O simulador dos cenários segue o n8n 2.x: a ordem v1 (o ramo de cima no desenho roda inteiro antes do de baixo, depth-first; o noOp roda e o laço do "Um de cada vez" dá a volta) e o `{success: true}` do Postgres que roda uma consulta que não é só SELECT e não devolve linha | vigente | — |
 | [DEC-359](#dec-359) | O aviso ao dono, uma vez por ocorrência, quando o ciclo de 5 minutos do go-live desconecta outro número; o conferidor pega o `ADD x tipo` sem a palavra `COLUMN` | vigente | — |
+| [DEC-358](#dec-358) | O que sobrou do chat antigo do site no Chatwoot, depois de o Jean apagar a caixa do site (12/12/2026): nenhum nó, workflow, SQL nem configuração era só dela; saem as menções nos comentários do 10, do 25 e do 31 e nos mapas; fica tudo o que serve às clínicas (o chat de teste, o `website_token`, a regra do `Channel::WebWidget` e os contatos antigos do 03) | vigente | — |
 | [DEC-357](#dec-357) | A leitura do orquestrador ganha o registro de cada consulta (a consulta sem os números de 8 ou mais dígitos e quantas linhas voltaram, nunca o resultado; 30 dias) e o limite de 30 consultas por hora, somando as ferramentas do 07; quem grava é o n8n, o `rx_leitura` continua sem gravar (`sql/199`, o 07 e o 03) | vigente | — |
 | [DEC-355](#dec-355) | O número conectado é sempre o da clínica, antes e depois do go-live (decisão do Jean): outro número desconecta na hora e nada é gravado; só o dono, pela sessão, troca; o go-live nunca grava um número diferente do escolhido; a Evolution sem o `ownerJid` fica sem reserva (a documentação não traz outro caminho); o `verificar.mjs` acusa o SQL que cria tabela, acrescenta ou renomeia coluna sem `SELECT rx_leitura_liberar();` e enxerga o `SECURITY DEFINER` depois do corpo (também `$f1$`) | vigente | — |
 | [DEC-353](#dec-353) | A leitura do orquestrador: o workflow 07 (MCP Server Trigger) e o usuário `rx_leitura`, só de leitura, sem a `config_segredos` e as colunas de senha, token, chave e hash, sem máscara (decisão do Jean); as leituras prontas e a consulta livre conferida, até 1.000 linhas (`sql/194`) | vigente (o registro e o limite de 30 por hora entraram pela DEC-357) | — |
@@ -10965,6 +10966,39 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
 - **Mapa:** `docs/mapa/clientes.md` (o `status` da equipe, o ciclo do go-live, o ponto de atenção 9 e as decisões),
   `docs/front/whatsapp-hoje.md` (o fluxo do link de conexão), `docs/inventario.md` (a versão da Evolution), `docs/mapa/sistema.md`
   (o 07 e as decisões) e `docs/mapa/funcionalidades.md` (3.57 e 7.45).
+
+### DEC-358
+**O que sobrou do chat antigo do site no Chatwoot sai; o que serve às clínicas fica**
+- **Data:** 12/12/2026.
+- **Contexto:** a DEC-288 tirou o Chatwoot do site (o passo 16 do plano da Maria) e deixou para o Jean apagar a caixa do
+  site no Chatwoot. O Jean apagou a caixa em 12/12/2026; o chat do site vai direto à Maria (o passo 15, #363). As caixas
+  do Chatwoot das clínicas (o WhatsApp delas e o chat de teste da `teste.html`) ficam e não são tocadas.
+- **Decisão:** o levantamento (n8n, `sql/`, `instalacao/`, `scripts/`, `config`, `config_segredos` e o site) achou
+  que **nenhum nó, workflow, SQL, configuração nem chave era só da caixa do site**: o que era dela saiu na DEC-288 (o nó
+  "Apagar chat do site" do 03, o widget, o endereço e o código público da caixa no site). Sobravam só textos:
+  - **saem:** a menção ao "chat do site" no comentário do "Achar contatos da clínica" do 25 e do 31 e no do "Reservar
+    mensagem" do 10 (o comportamento não muda: os três só trocam o comentário); nos mapas, a linha da `index.html` na
+    tabela da regra de segurança do site (ela não chama o Chatwoot desde a DEC-288) e o "saem com a caixa" no registro
+    da LGPD (a caixa saiu em 12/12/2026);
+  - **ficam, porque servem às clínicas:** a criação da caixa "Teste Widget" e o `website_token` no 23 e no cadastro (o
+    chat de teste da clínica, DEC-352); a regra `Channel::WebWidget` das `rx_calada_avisar`, `rx_espera_guardar` e do
+    10 (a caixa de teste de uma clínica nunca vira "sem clínica" nem espera o go-live); o "Ler token do Chatwoot" e os
+    contatos antigos do 03 (as clínicas que já saíram; os contatos da caixa do site que ficaram sem conversa entram na
+    mesma rotina, que só apaga com a chave `chatwoot_contatos_antigos` ligada pelo Jean); o `chatwoot_token` e as credenciais do Chatwoot; e o chat da
+    Maria (os workflows 44 e 45, o `chat_pedidos`, o aviso `chat_fora`), que é o chat do site de hoje e não usa o
+    Chatwoot.
+- **O código (saiu):** os comentários do 10, do 25 e do 31; os mapas `site.md`, `sistema.md`, `atendimento.md` e
+  `funcionalidades.md`; o `docs/lgpd/controladora.md`. Nenhum SQL, nada apagado no banco.
+- **Por quê:** o repositório diz o estado de depois da caixa apagada, sem apontar para o que não existe mais, e sem
+  mexer no que as clínicas usam.
+- **Descartado:** tirar a regra `Channel::WebWidget` dos SQL (ela protege qualquer caixa de chat de site que não seja de
+  uma clínica; hoje, na prática, o chat de teste); tirar os contatos antigos do 03 (servem às clínicas que já saíram); apagar agora os contatos da caixa do
+  site que sobraram no Chatwoot (é apagar dado: fica com a chave do Jean, na rotina que já existe).
+- **Situação:** vigente.
+- **Código antigo:** —
+- **Origem:** a caixa do site apagada pelo Jean no Chatwoot em 12/12/2026, trazida pelo orquestrador.
+- **Mapa:** [site](mapa/site.md), [sistema](mapa/sistema.md), [atendimento](mapa/atendimento.md),
+  [funcionalidades](mapa/funcionalidades.md).
 
 ### DEC-359
 **O aviso ao dono quando o ciclo de 5 minutos do go-live desconecta outro número, uma vez por ocorrência; o conferidor pega o `ADD x tipo` sem `COLUMN`**

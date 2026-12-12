@@ -503,3 +503,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-326](../decisoes.md#dec-326) · O assistente de gestão no painel em todos os planos (`assistente_painel`), o limite da `rx_recursos` (20 ou 60) e o "Desfazer" de 24 horas no 13
 - [DEC-321](../decisoes.md#dec-321) · A IA do 10 e do 13 pelo 08 (o Claude Sonnet 5.5, esforço baixo, com a OpenAI de reserva), sem o nó de agente; cada clínica passa quando a chave e os Termos v14 deixam (a espera pelos Termos v14 saiu na DEC-332)
 - [DEC-327](../decisoes.md#dec-327) · Mensagem da própria clínica nunca é pergunta ao assistente de gestão
+- [DEC-358](../decisoes.md#dec-358) · A regra `Channel::WebWidget` do 10 (`rx_mensagem_reservar`, `sql/163`) fica depois de a caixa do site sair do Chatwoot: ela protege qualquer caixa de chat de site que não seja de uma clínica; hoje, na prática, o chat de teste (o comentário do "Reservar mensagem")
