@@ -1035,6 +1035,7 @@ for (const x of fs.existsSync('sql') ? fs.readdirSync('sql').filter(x => /^\d{3}
 //     rx_leitura_coluna_secreta não pega (token, senha, segredo, secret, password, hash, cripto, sha, totp, webhook_publico)
 //     é acusada: ponha no nome uma dessas palavras, ou mude a regra no mesmo SQL, ou escreva no SQL a linha
 //     "-- rx_leitura: <coluna> não é segredo";
+//   - o SQL que cria tabela termina com "SELECT rx_leitura_liberar();" (DEC-355);
 //   - toda função SECURITY DEFINER nova leva "REVOKE EXECUTE ON FUNCTION <nome>... FROM PUBLIC" no mesmo SQL (o rx_leitura,
 //     como todo usuário, pode chamar o que o PUBLIC pode).
 for (const x of fs.existsSync('sql') ? fs.readdirSync('sql').filter(x => /^\d{3}_.*\.sql$/.test(x) && Number(x.slice(0, 3)) >= 194) : []) {
@@ -1049,11 +1050,33 @@ for (const x of fs.existsSync('sql') ? fs.readdirSync('sql').filter(x => /^\d{3}
   const mudouRegra = /FUNCTION rx_leitura_coluna_secreta/.test(t) && x !== '194_leitura_do_orquestrador.sql';
   for (const c of colunas) if (cara(c) && !pega(c) && !mudouRegra && !new RegExp(`-- rx_leitura: ${c} não é segredo`).test(bruto))
     erro(`sql/${x}: a coluna "${c}" parece segredo e a leitura do orquestrador a mostraria; ponha token, senha, segredo, hash, cripto, sha ou totp no nome, mude a rx_leitura_coluna_secreta no mesmo SQL ou escreva "-- rx_leitura: ${c} não é segredo" (DEC-353)`);
-  for (const m of t.matchAll(/FUNCTION\s+([a-z_][a-z0-9_]*)\s*\([^$]*?SECURITY DEFINER/gi)) {
-    const nome = m[1];
+  for (const nome of funcoesDefiner(t))
     if (!new RegExp(`REVOKE (?:ALL|EXECUTE) ON FUNCTION ${nome}\\b[^;]*FROM PUBLIC`, 'i').test(t))
       erro(`sql/${x}: a função ${nome} é SECURITY DEFINER e precisa de "REVOKE EXECUTE ON FUNCTION ${nome}(...) FROM PUBLIC" no mesmo SQL (DEC-353)`);
+  // DEC-355: tabela nova só entra na leitura do orquestrador quando a rx_leitura_liberar() roda de novo; o SQL que cria
+  // tabela (a temporária não conta) termina com ela.
+  if (/\bCREATE\s+(?:UNLOGGED\s+)?TABLE\b/i.test(t) && !/SELECT\s+rx_leitura_liberar\(\)\s*;\s*$/i.test(t))
+    erro(`sql/${x}: cria tabela e não termina com "SELECT rx_leitura_liberar();" (a tabela nova ficaria fora da leitura do orquestrador; DEC-355)`);
+}
+// As funções SECURITY DEFINER de um SQL (DEC-353; DEC-355): o SECURITY DEFINER vale antes do corpo ("... SECURITY DEFINER
+// AS $$") ou depois dele ("AS $$ ... $$ SECURITY DEFINER;"); o corpo (entre as marcas $tag$) não conta, para um texto
+// dentro dele não confundir. Também o ALTER FUNCTION ... SECURITY DEFINER.
+function funcoesDefiner(t) {
+  const nomes = new Set();
+  for (const m of t.matchAll(/CREATE\s+(?:OR\s+REPLACE\s+)?FUNCTION\s+([a-z_][a-z0-9_.]*)\s*\(/gi)) {
+    const resto = t.slice(m.index + m[0].length);
+    const abre = resto.match(/\$([a-z_]*)\$/i);
+    let fora;
+    if (!abre || resto.indexOf(';') < abre.index) fora = resto.slice(0, resto.indexOf(';') < 0 ? resto.length : resto.indexOf(';'));
+    else {
+      const depois = resto.slice(abre.index + abre[0].length), fecha = depois.indexOf(abre[0]);
+      const cauda = fecha < 0 ? '' : depois.slice(fecha + abre[0].length);
+      fora = resto.slice(0, abre.index) + ' ' + cauda.slice(0, cauda.indexOf(';') < 0 ? cauda.length : cauda.indexOf(';'));
+    }
+    if (/\bSECURITY\s+DEFINER\b/i.test(fora)) nomes.add(m[1]);
   }
+  for (const m of t.matchAll(/ALTER\s+FUNCTION\s+([a-z_][a-z0-9_.]*)\b[^;]*\bSECURITY\s+DEFINER\b/gi)) nomes.add(m[1]);
+  return nomes;
 }
 // O aviso à Maria de quem parou no meio do cadastro (sql/191, DEC-348) só liga: o SQL só tem UPDATE na central_config das
 // chaves maria_eventos e retomada_maria_conectar, sem tocar na config_segredos, nem criar, apagar ou inserir nada; e o item

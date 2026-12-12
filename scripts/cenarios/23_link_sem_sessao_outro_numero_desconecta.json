@@ -1,0 +1,72 @@
+{
+  "_sobre": "Workflow 23 (DEC-355): depois do go-live, pelo link de conexão do e-mail (sem a sessão do painel, o _papel vazio), outro número aparece conectado. Esperado: sem sessão nunca é dono: não grava o número, desconecta o outro número como a equipe, o dono recebe o e-mail (com o texto do link) e a resposta diz que trocar o número é só com o dono.",
+  "inicio": "Já conectado?",
+  "itens": [
+    {
+      "instance": {
+        "state": "open"
+      }
+    }
+  ],
+  "fixos": {
+    "Achar cliente": [
+      {
+        "cliente_id": "CLI-T352N",
+        "instancia": "cli-t352n",
+        "no_ar": true,
+        "email": "t352n@clinica.test",
+        "nome_exibicao": "Clínica Número Certo",
+        "numero_conexao": "5548999990000"
+      }
+    ],
+    "Ler cadastros (link)": [
+      {
+        "cliente_id": "CLI-T352N",
+        "_papel": null,
+        "_sessao": false
+      }
+    ]
+  },
+  "simular": {
+    "Ler o número conectado": [
+      {
+        "instance": {
+          "ownerJid": "5548988887777@s.whatsapp.net"
+        }
+      }
+    ],
+    "Fechar o teste ao conectar": [
+      {
+        "teste_fechado": false
+      }
+    ],
+    "Desconectar o outro número": [
+      {
+        "status": "SUCCESS"
+      }
+    ],
+    "Avisar o dono (outro número)": [
+      {
+        "id": "x"
+      }
+    ]
+  },
+  "seguir": true,
+  "mostrar_corpo_http": true,
+  "_espera": [
+    "Desconectar o outro número",
+    "\"numero_trocado\":true",
+    "Fora do painel do dono",
+    "Trocar o número é só com o dono da conta",
+    "Outro número apareceu conectado",
+    "t352n@clinica.test",
+    "Foi o dono pela sessão? [saída 1]",
+    "Outro número apareceu conectado — Clínica Número Certo"
+  ],
+  "_nao_espera": [
+    "Gravar o número novo (dono)",
+    "Fechar o teste ao conectar",
+    "\"status\":\"conectado\"",
+    "A equipe tentou conectar"
+  ]
+}
