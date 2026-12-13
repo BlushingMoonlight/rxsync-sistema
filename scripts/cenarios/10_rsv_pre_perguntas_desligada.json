@@ -1,0 +1,31 @@
+{
+  "_sobre": "Workflow 10, perguntas_preconsulta (DEC-375): com o Reservio e a chave própria desligada, a ferramenta responde como antes (a geral), e a pergunta de um serviço do Reservio não entra. Dados inventados. (antes: psql -f scripts/cenarios/12_reservio_dados.sql -f scripts/cenarios/12_reservio_preconsulta_dados.sql)",
+  "inicio": "perguntas_preconsulta",
+  "itens": [
+    {
+      "entrada": {
+        "tipo_id": "",
+        "servico_id": "s40"
+      }
+    }
+  ],
+  "ate": "perguntas_preconsulta",
+  "fixos": {
+    "Ler cadastro": [
+      {
+        "cliente_id": "rsv-cli",
+        "recursos": {
+          "preconsulta": true
+        },
+        "func_preconsulta": "SIM"
+      }
+    ]
+  },
+  "_espera": [
+    "Pergunta geral inventada?"
+  ],
+  "_nao_espera": [
+    "Pergunta do serviço presencial inventada?",
+    "Pergunta do serviço online inventada?"
+  ]
+}

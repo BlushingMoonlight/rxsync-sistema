@@ -1002,10 +1002,18 @@ Registro e limite (`sql/199`, DEC-357): a `leitura_registro` guarda cada consult
   `chatwoot_contatos_antigos`). Entre elas estão a `rx_central` e a
   `rx_central_ia`, que também estavam no 109: quem for mexer nessas 22 parte do 110.
 
+### As perguntas antes de agendar com o Reservio (sql/202, DEC-375)
+
+`cadastro.func_preconsulta_reservio` (a chave própria, vazia = desligada para todas), `perguntas_preconsulta.reservio_servico_id`
+(a pergunta de um serviço do Reservio), `rx_preconsulta_reservio_ligada` e `rx_preconsulta_reservio_perguntas`. Quem lê: o 10
+(`perguntas_preconsulta`) e o 12 ("Ler integração (assistente)"); quem grava as respostas: o 12 (`marcar`), em
+`respostas_preconsulta`. A chave e o serviço na pergunta só mudam pelo banco até a tela do painel sair.
+
 ## Decisões
 
 Decisões do [registro](../decisoes.md) que valem para esta página. Decisão nova que mexe nesta parte do sistema entra aqui também (DEC-008).
 
+- [DEC-375](../decisoes.md#dec-375) · `sql/202`: a chave `func_preconsulta_reservio` (desligada), a pergunta de um serviço do Reservio e as duas funções
 - [DEC-370](../decisoes.md#dec-370) · `sql/201`: a `rx_remarcacao_livres` sem o "LIMIT 400" (que não cortava nada) e sem teto
 - [DEC-366](../decisoes.md#dec-366) · `sql/200`: a `remarcacao_avisos`, as colunas `agendamentos.inicio_anterior` e `inicio_mudou_em` (gatilho), o índice único de um aviso esperando por consulta, as `rx_remarcacao_aviso_*` do aviso ao paciente, a `rx_remarcacao_livres` (os horários livres) e a `rx_painel_acao_nivel` com as duas leituras novas
 - [DEC-014](../decisoes.md#dec-014) · Liga/desliga por clínica e por médico

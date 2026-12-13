@@ -21,7 +21,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-372**; a DEC-371 (as sobras do #479: a grade e a remarcação com o Reservio, #220) e a DEC-370 (o feriado ao criar e os livres sem o "LIMIT 400") já entraram; a DEC-369 (o painel do arrastar para remarcar), a DEC-368 (o assistente de gestão e o serviço do Reservio, #220), a DEC-367 (o refino visual), a DEC-366 (o servidor do aviso do arrastar para remarcar), a DEC-365 (a parte 1 do Reservio, #220), a DEC-364 (os avisos do workflow 10), a DEC-363 (o arrastar para remarcar), a DEC-362 (o Pacote B da #265), a DEC-360 e a DEC-361 já entraram; estão reservadas a DEC-354 (do #450, tirar uma clínica do programa de indicação) e a DEC-356; a DEC-355, a DEC-357 (do #470, o registro e o limite da leitura do orquestrador), a DEC-358 e a DEC-359 já entraram; a DEC-347 está reservada para outro PR; a DEC-342 é do #450 (indicação); as DEC-295 a DEC-310 são dos PRs da pilha aberta em 08/12/2026, e as DEC-311 a DEC-313, dos consertos do Reservio),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-376**; a DEC-375 (as perguntas antes de agendar com o Reservio, o servidor, #220) já entrou; a DEC-374 e a DEC-373 são do #489 e a DEC-372, do #488; a DEC-371 (as sobras do #479: a grade e a remarcação com o Reservio, #220) e a DEC-370 (o feriado ao criar e os livres sem o "LIMIT 400") já entraram; a DEC-369 (o painel do arrastar para remarcar), a DEC-368 (o assistente de gestão e o serviço do Reservio, #220), a DEC-367 (o refino visual), a DEC-366 (o servidor do aviso do arrastar para remarcar), a DEC-365 (a parte 1 do Reservio, #220), a DEC-364 (os avisos do workflow 10), a DEC-363 (o arrastar para remarcar), a DEC-362 (o Pacote B da #265), a DEC-360 e a DEC-361 já entraram; estão reservadas a DEC-354 (do #450, tirar uma clínica do programa de indicação) e a DEC-356; a DEC-355, a DEC-357 (do #470, o registro e o limite da leitura do orquestrador), a DEC-358 e a DEC-359 já entraram; a DEC-347 está reservada para outro PR; a DEC-342 é do #450 (indicação); as DEC-295 a DEC-310 são dos PRs da pilha aberta em 08/12/2026, e as DEC-311 a DEC-313, dos consertos do Reservio),
 correspondente.
 
 ## Índice
@@ -369,6 +369,7 @@ correspondente.
 | [DEC-336](#dec-336) | As mensagens que chegam com o WhatsApp desconectado não são respondidas na reconexão (fica a DEC-272) | vigente | — |
 | [DEC-337](#dec-337) | A `RX-TESTE` é a clínica de teste da cobrança (`sql/180`) e do roteiro de testes; o workflow 02 aceita a `RX-TESTE` | vigente | — |
 | [DEC-343](#dec-343) | APAGA DADO: a clínica de teste antiga, `RX-TESTE-INTERNA`, sai do banco de produção pelo "Excluir" da Central (`sql/186`), com o ok do Jean e o snapshot do dia | vigente | — |
+| [DEC-375](#dec-375) | As perguntas antes de agendar com o Reservio pelo WhatsApp: o 10 e o 12 com a chave própria `func_preconsulta_reservio` (desligada; `sql/202`): as gerais e as do serviço do Reservio, depois do horário e antes da reserva; as obrigatórias conferidas antes da reserva; as respostas só na RXSync | vigente | — |
 | [DEC-371](#dec-371) | O assistente de gestão com o Reservio segue a Nova consulta: marcando com o serviço de lá, vai `forcar = true` e quem confere o horário é o Reservio (não a grade da RXSync); a remarcação da consulta sem serviço do Reservio (a tarefa "Lance no Reservio") usa a mesma escolha do serviço (entende ou pergunta, nunca inventa); só o 13 muda | vigente | — |
 | [DEC-370](#dec-370) | O `agenda_criar` do 24 recusa gravar num feriado da clínica como o `agenda_editar` (o erro `fora_da_grade` com o nome em `feriado`; o "Permitir encaixe" passa por cima), pelo painel, pela API e pelo assistente de gestão; a `rx_remarcacao_livres` sem o "LIMIT 400", que não cortava nada (`sql/201`) | vigente | — |
 | [DEC-369](#dec-369) | Arrastar para remarcar, o painel (3.14a concluída): o arrastar na Dia e na Semana, a janela com a prévia do aviso, o "Desfazer" (sem ele com o Reservio), a folha "Remarcar" com os horários livres em qualquer tela e o nome do feriado no erro; a montagem do painel sem os comentários do CSS e sem o recuo das linhas, para caber nos 400 KB | vigente | — |
@@ -11552,3 +11553,41 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
 - **Código antigo:** —
 - **Origem:** o pedido do Jean de 13/12/2026, trazido pelo orquestrador (as Pendências do #476).
 - **Mapa:** `docs/mapa/painel.md` (o `agenda_criar` e o `agenda_livres`) e `docs/mapa/banco.md` (`sql/201`).
+### DEC-375
+**As perguntas antes de agendar com o Reservio pelo WhatsApp: o servidor (o 10, o 12 e o `sql/202`), com a chave própria desligada**
+- **Data:** 13/12/2026.
+- **Contexto:** o primeiro item do último pedaço da parte 2 da #220, na ordem que o Jean decidiu (DEC-374, Q-8), como o
+  fluxo descreve ([reservio-parte-2.md](front/reservio-parte-2.md), seção 4). Lido no código: com o Reservio, o 10 deixava
+  a PRÉ-CONSULTA de fora (DEC-173); a `marcar_reservio` do 10 chama o 12 (`marcar`), que cria a reserva e só então grava a
+  consulta. A cópia do n8n pedida antes desta decisão (13/12/2026) não mudou nada.
+- **Decisão:**
+  - **a chave própria** (`cadastro.func_preconsulta_reservio`, `sql/202`) nasce **desligada** para todas as clínicas. As
+    perguntas com o Reservio só valem com o plano (o recurso `preconsulta`), a chave "Perguntas antes de agendar", a chave
+    nova e a marcação pelo Reservio pronta (`rx_preconsulta_reservio_ligada`). Desligada, o 10 e o 12 ficam como antes:
+    as instruções, as ferramentas mandadas à IA e a marcação;
+  - **as perguntas:** com o Reservio, as gerais (sem tipo e sem serviço) e as do serviço do Reservio escolhido
+    (`perguntas_preconsulta.reservio_servico_id`, `rx_preconsulta_reservio_perguntas`); a de um tipo de consulta não é
+    feita. Sem o Reservio, a pergunta de um serviço do Reservio não entra, e o resto é como antes;
+  - **o 10:** com a chave ligada, as instruções dizem para chamar `perguntas_preconsulta` com o `servico_id` depois da
+    escolha do horário e antes de `marcar_reservio`, e para mandar as respostas em `marcar_reservio` (o campo
+    `respostas`); os campos novos das duas ferramentas só vão à IA com a chave ligada;
+  - **o 12 (`marcar`):** confere as obrigatórias **antes** da reserva (falta resposta: `faltam_respostas`, com as
+    perguntas, e nada vai ao Reservio); a reserva sai como hoje, sem as respostas (a nota é a de sempre); as respostas
+    (só as das perguntas que valem, uma por pergunta, até 500 letras) são gravadas em `respostas_preconsulta`, com a
+    consulta, na mesma operação. As respostas nunca vão ao Reservio;
+  - **fica para depois:** a tela do painel (a chave e o serviço do Reservio no cadastro da pergunta, no `rxsync`, pelo
+    método: o encaixe e a prancheta antes) e o `agenda_pergunta_salvar` do 24 com o serviço do Reservio. Até lá, a chave
+    e o serviço na pergunta só mudam pelo banco: nada liga sozinho.
+  Cenários: `10_rsv_pre_montar_desligada`, `10_rsv_pre_montar_ligada`, `10_pre_montar_sem_reservio_igual`,
+  `10_rsv_pre_ferramentas_desligada`, `10_rsv_pre_ferramentas_ligada`, `10_rsv_pre_perguntas_ligada`,
+  `10_rsv_pre_perguntas_desligada`, `10_pre_perguntas_sem_reservio_igual`, `12_rsv_ia_marcar_pre_faltam`,
+  `12_rsv_ia_marcar_pre_respostas` e `12_rsv_ia_marcar_pre_desligada` (dados em `12_reservio_preconsulta_dados.sql`).
+- **Por quê:** o mesmo caminho das clínicas sem o Reservio (DEC-374), com as respostas como dado de saúde só na RXSync
+  (DEC-173), e a chave desligada para nada mudar para a clínica que já usa o Reservio.
+- **Descartado:** as respostas no briefing da consulta do Reservio (o 12 não sabe se o briefing está ligado; as respostas
+  aparecem com a consulta, pela `respostas_preconsulta`); conferir as obrigatórias no 10 (o 12 é quem grava, e confere
+  antes da reserva).
+- **Situação:** vigente. Aplica a [DEC-374](#dec-374).
+- **Código antigo:** —
+- **Origem:** o pedido do orquestrador de 13/12/2026, depois das respostas do Jean ao #489.
+- **Mapa:** `docs/mapa/atendimento.md` (as ferramentas do 10 e as decisões) e `docs/mapa/banco.md` (`sql/202`).

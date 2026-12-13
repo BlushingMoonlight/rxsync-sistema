@@ -1,0 +1,30 @@
+{
+  "_sobre": "Workflow 10, perguntas_preconsulta (DEC-375): na clínica sem o Reservio, mesmo com a chave própria ligada, vem a geral como antes; a pergunta de um serviço do Reservio não entra. Dados inventados. (antes: psql -f scripts/cenarios/12_reservio_dados.sql -f scripts/cenarios/12_reservio_preconsulta_dados.sql -c \"UPDATE cadastro SET func_preconsulta_reservio = 'SIM' WHERE cliente_id IN ('rsv-cli', 'rsv-sem')\")",
+  "inicio": "perguntas_preconsulta",
+  "itens": [
+    {
+      "entrada": {
+        "tipo_id": "",
+        "servico_id": "s40"
+      }
+    }
+  ],
+  "ate": "perguntas_preconsulta",
+  "fixos": {
+    "Ler cadastro": [
+      {
+        "cliente_id": "rsv-sem",
+        "recursos": {
+          "preconsulta": true
+        },
+        "func_preconsulta": "SIM"
+      }
+    ]
+  },
+  "_espera": [
+    "Pergunta geral inventada?"
+  ],
+  "_nao_espera": [
+    "Pergunta do serviço presencial inventada?"
+  ]
+}
