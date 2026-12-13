@@ -337,8 +337,8 @@ passo acontece; ⚠ marca um buraco e diz como o rebranding cobre (ou por que fi
 | Cancelar | equipe | Agenda → consulta → Cancelar → confirmar |
 | Enviar o link de pagamento | equipe | Agenda → consulta → Enviar link → confirmar |
 | Achar um paciente | equipe | Pacientes → buscar → tocar |
-| Conectado ou desconectado (sem botão, DEC-334) | dono, equipe | estado no alto (só leitura) |
-| Testar a assistente | dono | estado no alto › Testar › confirmar |
+| Conectado ou desconectado (sem botão, DEC-334) | dono, equipe | estado no alto (só leitura); em Hoje, o bloco "WhatsApp da clínica", e o estado do alto não se repete ali (DEC-352, DEC-367) |
+| Testar a assistente | dono | estado no alto › Testar › confirmar (fora de Hoje); ou na tela Assistente, o mesmo botão |
 | Mudar o horário de atendimento | dono | Agenda › Ajustes da agenda › Horários de atendimento → Salvar |
 | Mudar um preço | dono | Assistente › O que ela sabe › Valores, convênios e regras → campo (salva ao sair) |
 | Ver os resultados do mês | dono | Hoje › Ver resultados |
@@ -456,7 +456,7 @@ Nível = nível de confirmação (seção 7, regra 8). Workflow 24 quando não d
 | 89 | Conhecer o plano Gestão (vitrine) | onde Pacientes seria usado (Essencial) | cartão do benefício → folha | — | (`recursos` do `abrir`) | dono | uma vez |
 | 90 | ~~Pausar a assistente~~ (saiu, DEC-334: a pausa é pedida à RXSync, que pausa pela Central) | — | — | — | — | — | — |
 | 91 | ~~Retomar~~ (saiu, DEC-334) | — | — | — | — | — | — |
-| 92 | Testar a assistente | estado no alto e Assistente | botão → janela, depois o link | 2 | `salvar` (pendentes) e 23 `testar` | dono | rara |
+| 92 | Testar a assistente | estado no alto (fora de Hoje) e Assistente | botão → janela, depois o link | 2 | `salvar` (pendentes) e 23 `testar` | dono | rara |
 | 93 | ~~Voltar a atender no WhatsApp~~ (saiu, DEC-352: o teste roda em paralelo; o `whatsapp` do 23 só responde `ok` para o painel em cache) | — | — | — | 23 `whatsapp` | — | — |
 | 94 | Sua clínica (7), Jeito de conversar (6), Valores (4), Urgência (6), Limites (3), Informações extras (1) | Assistente, cada assunto | campos · página | salva ao sair | `salvar` | dono | mensal |
 | 94b | Perguntas frequentes (S2, `sql/076`): lista e folha (desde a DEC-187, no arquivo à parte `painel/faq.js`): mudar, remover e adicionar | Assistente › O que ela sabe › Perguntas frequentes | lista · "Salvar as perguntas" | salva a lista inteira, de uma vez | `faq_listar`, `faq_salvar` | dono e equipe | rara |
@@ -671,7 +671,8 @@ de mim → o conteúdo → o resto → o que é perigoso, no fim.
 **O chat (DEC-326):** o balão do assistente, no canto de baixo de todas as telas, em todos os planos (no celular só o
 desenho, ao lado da ação fixa, que encolhe; do iPad em diante com o nome; some com a conversa aberta e com o teclado);
 ao lado a partir de 1.180 px, tela cheia abaixo. O balão não conta como ação principal da tela (o `painel_alcance.mjs`
-o ignora). No primeiro toque, a apresentação do assistente (3 passos); "Como funciona" revê. No topo do chat, só com o
+o ignora). Ele nunca cobre o fim de uma tela: a página reserva 104 px embaixo (144 no celular), e o painel lateral fixo
+(do iPad deitado em diante) também, rolando por dentro (DEC-367, etapa 3). No primeiro toque, a apresentação do assistente (3 passos); "Como funciona" revê. No topo do chat, só com o
 `assistente_dono`: "Também no seu WhatsApp, pelos números autorizados"; no Essencial, o convite do WhatsApp aparece uma
 vez em Hoje (dá para fechar). Depois de uma mudança confirmada com "sim", a tela recarrega a agenda e avisa "A
 agenda foi atualizada".
