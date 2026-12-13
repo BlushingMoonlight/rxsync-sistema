@@ -11653,21 +11653,26 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
     as instruções, as ferramentas mandadas à IA e a marcação;
   - **as perguntas:** com o Reservio, as gerais (sem tipo e sem serviço) e as do serviço do Reservio escolhido
     (`perguntas_preconsulta.reservio_servico_id`, `rx_preconsulta_reservio_perguntas`); a de um tipo de consulta não é
-    feita. Sem o Reservio, a pergunta de um serviço do Reservio não entra, e o resto é como antes;
+    feita. Sem o Reservio, a pergunta de um serviço do Reservio não entra (nem na `perguntas_preconsulta`, nem na
+    `perguntas_vaga`, nem nas obrigatórias e nas respostas do `criar_agendamento` e do `aceitar_vaga`), e o resto é como
+    antes;
   - **o 10:** com a chave ligada, as instruções dizem para chamar `perguntas_preconsulta` com o `servico_id` depois da
     escolha do horário e antes de `marcar_reservio`, e para mandar as respostas em `marcar_reservio` (o campo
     `respostas`); os campos novos das duas ferramentas só vão à IA com a chave ligada;
   - **o 12 (`marcar`):** confere as obrigatórias **antes** da reserva (falta resposta: `faltam_respostas`, com as
     perguntas, e nada vai ao Reservio); a reserva sai como hoje, sem as respostas (a nota é a de sempre); as respostas
-    (só as das perguntas que valem, uma por pergunta, até 500 letras) são gravadas em `respostas_preconsulta`, com a
+    (só as das perguntas que valem, as mesmas 20 primeiras da `rx_preconsulta_reservio_perguntas` que a IA viu, uma
+    por pergunta, até 500 letras) são gravadas em `respostas_preconsulta`, com a
     consulta, na mesma operação. As respostas nunca vão ao Reservio;
   - **fica para depois:** a tela do painel (a chave e o serviço do Reservio no cadastro da pergunta, no `rxsync`, pelo
     método: o encaixe e a prancheta antes) e o `agenda_pergunta_salvar` do 24 com o serviço do Reservio. Até lá, a chave
     e o serviço na pergunta só mudam pelo banco: nada liga sozinho.
   Cenários: `10_rsv_pre_montar_desligada`, `10_rsv_pre_montar_ligada`, `10_pre_montar_sem_reservio_igual`,
   `10_rsv_pre_ferramentas_desligada`, `10_rsv_pre_ferramentas_ligada`, `10_rsv_pre_perguntas_ligada`,
-  `10_rsv_pre_perguntas_desligada`, `10_pre_perguntas_sem_reservio_igual`, `12_rsv_ia_marcar_pre_faltam`,
-  `12_rsv_ia_marcar_pre_respostas` e `12_rsv_ia_marcar_pre_desligada` (dados em `12_reservio_preconsulta_dados.sql`).
+  `10_rsv_pre_perguntas_desligada`, `10_pre_perguntas_sem_reservio_igual`, `10_pre_criar_sem_reservio_servico`,
+  `10_pre_aceitar_vaga_sem_reservio_servico`, `10_pre_perguntas_vaga_sem_reservio_servico`, `12_rsv_ia_marcar_pre_faltam`,
+  `12_rsv_ia_marcar_pre_respostas` (o corpo da reserva conferido inteiro: o simulador anota o corpo do HTTP feito no nó
+  de código com o `mostrar_corpo_http`) e `12_rsv_ia_marcar_pre_desligada` (dados em `12_reservio_preconsulta_dados.sql`).
 - **Por quê:** o mesmo caminho das clínicas sem o Reservio (DEC-374), com as respostas como dado de saúde só na RXSync
   (DEC-173), e a chave desligada para nada mudar para a clínica que já usa o Reservio.
 - **Descartado:** as respostas no briefing da consulta do Reservio (o 12 não sabe se o briefing está ligado; as respostas
