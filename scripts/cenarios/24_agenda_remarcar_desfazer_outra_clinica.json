@@ -1,0 +1,62 @@
+{
+  "_sobre": "Workflow 24, o \"Desfazer\" com o aviso de outra clínica (item 3 da revisão do #476, sql/200): a clínica pag-ges manda o agenda_editar de volta com desfazer_aviso = 9913, que é um aviso esperando da clínica outra-cli (mesmo número de consulta). Esperado: o aviso da outra clínica continua esperando, com o texto, e a resposta não diz que foi desfeito. (antes: psql -f scripts/cenarios/10_pagamento_dados.sql -c \"UPDATE agendamentos SET inicio = '@DIA+3@ 13:30-03', fim = '@DIA+3@ 14:00-03' WHERE id = 9602\" -c \"INSERT INTO remarcacao_avisos (id, cliente_id, agendamento_id, de_inicio, para_inicio, texto) VALUES (9913, 'outra-cli', 9602, '@DIA+1@ 09:00-03', '@DIA+3@ 13:30-03', 'Texto de outra clinica')\")",
+  "_sessao": "pag-ges",
+  "inicio": "Porteiro",
+  "itens": [
+    {
+      "body": {
+        "acao": "agenda_editar",
+        "dados": {
+          "id": "9602",
+          "nome_paciente": "Gabi Gestão",
+          "telefone_paciente": "11977771002",
+          "servico": "Primeira consulta",
+          "observacoes": "",
+          "forcar": true,
+          "inicio": "@DIA+1@T09:00:00-03:00",
+          "fim": "@DIA+1@T09:30:00-03:00",
+          "desfazer_aviso": "9913"
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
+      }
+    }
+  ],
+  "fixos": {
+    "Webhook": [
+      {
+        "body": {
+          "acao": "agenda_editar",
+          "dados": {
+            "id": "9602",
+            "nome_paciente": "Gabi Gestão",
+            "telefone_paciente": "11977771002",
+            "servico": "Primeira consulta",
+            "observacoes": "",
+            "forcar": true,
+            "inicio": "@DIA+1@T09:00:00-03:00",
+            "fim": "@DIA+1@T09:30:00-03:00",
+            "desfazer_aviso": "9913"
+          }
+        },
+        "headers": {
+          "x-rxsync-origem": "rxsync-site-2026",
+          "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
+        }
+      }
+    ]
+  },
+  "ate": "Responder agenda",
+  "_espera": [
+    "\"ok\":true",
+    "\"desfeito\":false",
+    "\"status\":\"esperando\",\"texto\":\"Texto de outra clinica\""
+  ],
+  "_nao_espera": [
+    "\"desfeito\":true",
+    "Nenhuma mensagem foi enviada"
+  ],
+  "_depois_sql": "SELECT status, texto FROM remarcacao_avisos WHERE id = 9913"
+}

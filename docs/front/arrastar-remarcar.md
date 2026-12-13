@@ -6,8 +6,9 @@
 outro horário na Agenda do painel da clínica. Este documento é o fluxo aprovado, para a sessão que vai escrever o código.
 
 **Estado:** o fluxo, a pesquisa e a prancheta saíram e o Jean aprovou (12/12/2026): as 5 perguntas viraram as respostas
-da seção 7 ([DEC-363](../decisoes.md#dec-363)). Funcionalidade 3.14a do catálogo, **aprovada, a construir**: o código (o
-servidor, o SQL do aviso ao paciente e o painel, nesta ordem, seção 5) e o mapa vêm depois. Nada do painel mudou ainda.
+da seção 7 ([DEC-363](../decisoes.md#dec-363)). Funcionalidade 3.14a do catálogo, **em construção**: o servidor saiu (o 24 e o
+`sql/200`, [DEC-366](../decisoes.md#dec-366): os passos 1 a 4 da seção 5, com a prévia do texto); falta o painel. Nada do
+painel mudou ainda.
 
 **A prancheta:** `_pranchetas/arrastar-remarcar.html` no `rxsync` (a pasta começa com "_": o GitHub Pages não a publica).
 As fotos (390, 820 e 1024 px), feitas pelo `scripts/prancheta_fotos.mjs` de lá, ficam no ramo à parte
@@ -21,7 +22,9 @@ Os nomes, as datas e o telefone são inventados.
 - Para mudar o horário: abrir a consulta (1) › "Remarcar" (2) › mudar a data e a hora à mão › "Salvar". São pelo menos
   5 toques, com digitação, e a pessoa não vê, ao escolher, quais horários estão livres (com o Reservio, a lista de
   horários livres já aparece, DEC-248).
-- O servidor (o 24, `agenda_editar`) confere a grade, o feriado e o conflito; com conflito ou fora da grade, a folha
+- O servidor (o 24, `agenda_editar`) confere a grade, o conflito e, desde a DEC-366 (decisão do Jean, 13/12/2026), o
+  feriado da clínica (o erro `fora_da_grade`, com o nome do feriado em `feriado`); com conflito, fora da grade ou no
+  feriado, a folha
   oferece "Permitir encaixe" (ação 29), menos com o Reservio conectado. Com o Reservio, "Remarcar" faz a reserva nova lá e
   a antiga vira "Para fazer no Reservio" (`cancelar_antiga`, DEC-173 e DEC-248).
 - **O paciente não é avisado** quando a equipe remarca: nenhuma mensagem sai (a remarcação pela assistente, DEC-104,
@@ -169,17 +172,31 @@ Ficam como estão: "Remarcar", "Permitir encaixe", "Para fazer no Reservio", "De
 ## 5. O que muda no servidor (a fila do código, nesta ordem)
 
 1. **Nada de caminho novo para gravar:** o arrastar chama o `agenda_editar` do 24 com o horário novo, como o "Remarcar".
+   Saiu (DEC-366): o painel só acrescenta `avisar_paciente: true` quando a caixa está marcada.
 2. **Os horários livres de uma consulta** para a grade e para a folha do celular: uma leitura nova no 24 (os livres da
    duração e do médico dela, entre dois dias), feita com as mesmas regras do `agenda_editar` (grade, feriado, conflito,
-   antecedência). Com o Reservio, o 12 `horarios`, que já existe.
+   antecedência). Com o Reservio, o 12 `horarios`, que já existe. Saiu (DEC-366): `agenda_livres` (`id`, `de`, `ate`, até
+   14 dias), com a grade, o conflito e o feriado (a antecedência o `agenda_editar` da equipe não confere, e a leitura
+   segue o editar: só tira o que já passou); com o Reservio conectado, responde `reservio: true` e o painel pede ao 12
+   (`integracao_horarios`). A prévia do texto, para a janela mostrar antes de "Remarcar": `agenda_aviso_previa` (`id`,
+   `inicio`), sem gravar nada.
 3. **O aviso ao paciente** (novo): a remarcação feita pela equipe com a caixa marcada agenda a mensagem para 1 minuto
    depois; "Desfazer" dentro do minuto cancela a mensagem. Texto fixo, nunca da IA; só com conversa e sem o "Não
    contatar"; conta na franquia. Precisa de um SQL novo (onde fica a mensagem esperando) e do mapa
-   (`docs/mapa/painel.md`, `banco.md`, `funcionalidades.md`).
+   (`docs/mapa/painel.md`, `banco.md`, `funcionalidades.md`). Saiu (DEC-366, `sql/200`): a resposta do `agenda_editar`
+   traz `aviso_paciente` (`agendado`, `id`, `texto`, `sai_em`, `desfazer`, ou o `motivo` de não avisar); o 24 espera 1
+   minuto depois de responder, confere de novo (a consulta confirmada, futura e ainda no horário novo; sem o "Não
+   contatar", também de quem já usou a conversa; com o Reservio, a reserva no horário novo) e manda pela conversa do
+   WhatsApp da clínica, com o texto montado de novo (o médico de agora). Só entra na fila logo depois de uma mudança de
+   horário (a edição que não muda o horário não avisa), uma vez só por consulta (a consulta trancada e o índice único),
+   e nunca com o Reservio sem resposta (a reserva lá fora do horário novo); com o Reservio confirmando, sai.
 4. **Desfazer:** volta ao horário antigo pelo mesmo `agenda_editar`; com o Reservio, não há "Desfazer" (desfazer seria
-   outra reserva lá; resposta 3).
+   outra reserva lá; resposta 3). Saiu (DEC-366): o `agenda_editar` de volta leva `desfazer_aviso` (o `id` do aviso), e a
+   resposta traz `aviso_paciente.desfeito` e a mensagem; com o Reservio conectado, `aviso_paciente.desfazer` vem falso.
 5. **O painel, por último:** o arrastar na grade (Dia e Semana), a janela, a mensagem rápida e a folha "Remarcar" com os
-   horários livres no celular, como na prancheta; os nomes da seção 4.3 entram no dicionário no mesmo PR.
+   horários livres no celular, como na prancheta; os nomes da seção 4.3 entram no dicionário no mesmo PR. O erro
+   `fora_da_grade` com `feriado` (o nome do feriado) diz "É feriado (nome)" no lugar de "Fora dos horários de
+   atendimento".
 
 ## 6. O que fica de fora desta vez
 

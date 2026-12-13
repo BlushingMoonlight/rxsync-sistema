@@ -1,0 +1,45 @@
+{
+  "_sobre": "Workflow 24, agenda_aviso_previa com o paciente no \"Não contatar\" (sql/200, DEC-366). Esperado: sem a caixa (pode_avisar false) e o motivo em palavra; nenhum texto. (antes: psql -f scripts/cenarios/10_pagamento_dados.sql -c \"UPDATE agendamentos SET inicio = '@DIA+1@ 09:00-03', fim = '@DIA+1@ 09:30-03' WHERE id = 9602\" -c \"UPDATE pacientes SET nao_contatar_em = now() WHERE paciente_id = 'P-PAG02'\")",
+  "_sessao": "pag-ges",
+  "inicio": "Porteiro",
+  "itens": [
+    {
+      "body": {
+        "acao": "agenda_aviso_previa",
+        "dados": {
+          "id": "9602",
+          "inicio": "@DIA+3@T13:30:00-03:00"
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
+      }
+    }
+  ],
+  "fixos": {
+    "Webhook": [
+      {
+        "body": {
+          "acao": "agenda_aviso_previa",
+          "dados": {
+            "id": "9602",
+            "inicio": "@DIA+3@T13:30:00-03:00"
+          }
+        },
+        "headers": {
+          "x-rxsync-origem": "rxsync-site-2026",
+          "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
+        }
+      }
+    ]
+  },
+  "ate": "Responder agenda",
+  "_espera": [
+    "\"pode_avisar\":false",
+    "O paciente pediu para não receber mensagens."
+  ],
+  "_nao_espera": [
+    "Sua consulta de"
+  ]
+}
