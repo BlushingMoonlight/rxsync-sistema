@@ -21,7 +21,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-365**; a DEC-363 (o arrastar para remarcar), a DEC-362 (o Pacote B da #265), a DEC-360 e a DEC-361 já entraram; estão reservadas a DEC-364 (os avisos do workflow 10), a DEC-354 (do #450, tirar uma clínica do programa de indicação) e a DEC-356; a DEC-355, a DEC-357 (do #470, o registro e o limite da leitura do orquestrador), a DEC-358 e a DEC-359 já entraram; a DEC-347 está reservada para outro PR; a DEC-342 é do #450 (indicação); as DEC-295 a DEC-310 são dos PRs da pilha aberta em 08/12/2026, e as DEC-311 a DEC-313, dos consertos do Reservio),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-367**; a DEC-365 (a parte 1 do Reservio, #220) já entrou; a DEC-366 está reservada (do #476, o servidor do arrastar para remarcar); a DEC-363 (o arrastar para remarcar), a DEC-362 (o Pacote B da #265), a DEC-360 e a DEC-361 já entraram; estão reservadas a DEC-364 (os avisos do workflow 10), a DEC-354 (do #450, tirar uma clínica do programa de indicação) e a DEC-356; a DEC-355, a DEC-357 (do #470, o registro e o limite da leitura do orquestrador), a DEC-358 e a DEC-359 já entraram; a DEC-347 está reservada para outro PR; a DEC-342 é do #450 (indicação); as DEC-295 a DEC-310 são dos PRs da pilha aberta em 08/12/2026, e as DEC-311 a DEC-313, dos consertos do Reservio),
 correspondente.
 
 ## Índice
@@ -369,6 +369,7 @@ correspondente.
 | [DEC-336](#dec-336) | As mensagens que chegam com o WhatsApp desconectado não são respondidas na reconexão (fica a DEC-272) | vigente | — |
 | [DEC-337](#dec-337) | A `RX-TESTE` é a clínica de teste da cobrança (`sql/180`) e do roteiro de testes; o workflow 02 aceita a `RX-TESTE` | vigente | — |
 | [DEC-343](#dec-343) | APAGA DADO: a clínica de teste antiga, `RX-TESTE-INTERNA`, sai do banco de produção pelo "Excluir" da Central (`sql/186`), com o ok do Jean e o snapshot do dia | vigente | — |
+| [DEC-365](#dec-365) | A #220 dividida: a parte 1 (o Reservio certo para quem já usa, sem recurso novo) está na `main`; o aviso "Lance também no Reservio" diz o que fazer conforme quem marcou (painel, assistente de gestão ou API); a parte 2 fica listada, para o Jean ordenar | vigente | — |
 | [DEC-363](#dec-363) | O arrastar para remarcar na Agenda aprovado (as 5 respostas do Jean): a janela ao soltar, o aviso ao paciente marcado e 1 minuto depois, com o Reservio sem "Desfazer", o bloqueio não arrasta, de 15 em 15 minutos; o código depois | vigente (aprovada, a construir) | — |
 | [DEC-362](#dec-362) | O Pacote B da #265, os nomes do n8n: os workflows 04, 05, 13 e 24 passam a "Central RXSync", "Coleta da Central", "Assistente de gestão" e "Painel da clínica"; os webhooks, os agendamentos, as notas principais e as maiúsculas no padrão da DEC-239; "Precisa de você" no aviso interno do 10; a nota "Sair do sandbox" com os 25 nós. Sem mudar comportamento | vigente | — |
 | [DEC-361](#dec-361) | O 08 avisa a falha do Claude e a reserva ligada antes de perguntar à OpenAI (os dois "Notificar" acima no desenho): quem chama o 08 recebe a resposta da OpenAI, e não a saída do aviso; os cenários que dependiam da ordem antiga foram ajustados | vigente | — |
@@ -11211,3 +11212,40 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
 - **Código antigo:** —
 - **Origem:** as pendências do PR da DEC-360, trazidas pelo orquestrador em 12/12/2026.
 - **Mapa:** `docs/mapa/sistema.md` (o 08 e as decisões).
+### DEC-365
+**A #220 dividida: a parte 1 está na `main`, e o aviso do serviço que falta diz o que fazer conforme quem marcou**
+- **Data:** 13/12/2026.
+- **Contexto:** o orquestrador pediu a parte 1 da #220: o que deixa o Reservio funcionando certo para as clínicas que já
+  usam, sem recurso novo. Lidos a Issue (com os comentários de 28/10 e 14/11), o `docs/onde-paramos.md`, o registro do
+  incidente da CLI-904 e as DEC-173, DEC-311 a DEC-313, DEC-318 e DEC-320. O que a parte 1 pede já saiu: os achados R-01 a
+  R-13 na DEC-173 (#221 e `rxsync` #101); o R-14, o teste com conta real, no caso da CLI-904 (DEC-311), com o religar
+  liberado em 09/12/2026. A cópia do n8n de 12/12/2026 (22h27, depois do pedido desta decisão) não mudou nada, e os 138
+  cenários do 12 passam. Lendo o "Levar ao Reservio" (o 12 chamado pelo 24), sobrou um ponto: a consulta sem um serviço do
+  Reservio que dê para usar (nem escolhido, nem da própria consulta, nem de mesmo nome, e mais de um marcado) vira a
+  tarefa "Lance no Reservio", como deve, mas o aviso devolvido dizia sempre "escolha o serviço na Nova consulta". O
+  assistente de gestão (13) e a API (26 a 28) não têm a Nova consulta, e o 13 repassa ao dono o que a ferramenta
+  responde.
+- **Decisão:**
+  - **a parte 1** é o que deixa a integração certa para quem já usa, sem recurso novo: os R-01 a R-14 (na `main`) e este
+    aviso. Nada muda no 10 nem no 24;
+  - **o aviso por quem marcou** (só o texto da resposta; a tarefa, com quem marcou, continua igual): pelo painel, "da
+    próxima vez, escolha o serviço na Nova consulta" (como antes); pelo assistente de gestão, "da próxima vez, diga o nome
+    do serviço como está no Reservio"; pela API, "da próxima vez, mande no campo servico o nome do serviço como está no
+    Reservio". Os cenários `12_rsv_24_sem_servico_painel`, `12_rsv_24_sem_servico_assistente` e
+    `12_rsv_24_sem_servico_api` conferem os três (os dois últimos falham com o 12 de antes);
+  - **a parte 2** (recurso novo, ou o que depende do Jean), sem código agora: as perguntas antes de agendar com o Reservio
+    conectado (o 10); o assistente de gestão escolher o serviço do Reservio (o 13 e o 12); a agenda por médico da RXSync
+    junto com o Reservio; o roteiro com a conta de teste do Reservio (#168, parte P), que confere o recurso novo da DEC-173
+    (online, presencial, retorno, convênio, dois profissionais); as perguntas ao suporte do Reservio (comentário de 28/10
+    da #220).
+- **Por quê:** o aviso é o que a pessoa lê na hora; mandar quem marcou pelo assistente ou pela API procurar um botão que
+  ele não tem deixa a tarefa sem saída.
+- **Descartado:** escolher o serviço por nome parecido (marcaria o serviço errado, com a duração errada, no Reservio da
+  clínica); um SQL novo (nada no banco muda); mexer no 13 para ele escolher o serviço (recurso novo, parte 2).
+- **Questões abertas:** para o Jean, na descrição do PR: fechar a #220 com a parte 1 ou mantê-la aberta pela parte 2 (a
+  sugestão: mantê-la aberta só pela parte 2 e pela parte P da #168); a ordem da parte 2 (a sugestão: primeiro o assistente
+  de gestão escolher o serviço do Reservio).
+- **Situação:** vigente.
+- **Código antigo:** —
+- **Origem:** a parte 1 da #220, trazida pelo orquestrador em 13/12/2026.
+- **Mapa:** `docs/mapa/atendimento.md` (a seção do 12 e as decisões).
