@@ -55,7 +55,7 @@ Numeradas para o PR citar ("regra 3"). Onde a regra já está bem escrita, o lin
 10. **Texto sem jargão.** O nome que a clínica usaria, igual ao botão e ao dicionário; sem nome técnico de campo,
     workflow ou tabela na tela; singular e plural certos; versão escrita igual à do link.
 11. **P12:** cores e tamanhos **só** do `assets/ancora/tokens.css`; pesos até 600; sem sombra de cartão (só no que
-    flutua) nem degradê; branco predominante, escuro só pela escolha da pessoa; Inter (Figtree só nos títulos do site)
+    flutua) nem degradê; branco predominante, escuro só pela escolha da pessoa; só a Inter (DEC-367)
     ([plano.md](plano.md), "P12").
 12. **Celular 390, iPad 820 e 1024 px sem rolar para o lado** (e 360 px com zoom de 200%); iPad em pé com a barra
     própria, iPad deitado com o menu lateral.

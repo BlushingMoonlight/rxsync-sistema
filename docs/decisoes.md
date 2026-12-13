@@ -21,7 +21,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-367**; a DEC-364 (os avisos do workflow 10), a DEC-363 (o arrastar para remarcar), a DEC-362 (o Pacote B da #265), a DEC-360 e a DEC-361 já entraram; estão reservadas a DEC-365 (o Reservio da #220), a DEC-366 (o arrastar para remarcar, a construção), a DEC-354 (do #450, tirar uma clínica do programa de indicação) e a DEC-356; a DEC-355, a DEC-357 (do #470, o registro e o limite da leitura do orquestrador), a DEC-358 e a DEC-359 já entraram; a DEC-347 está reservada para outro PR; a DEC-342 é do #450 (indicação); as DEC-295 a DEC-310 são dos PRs da pilha aberta em 08/12/2026, e as DEC-311 a DEC-313, dos consertos do Reservio),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-368**; a DEC-367 (o refino visual), a DEC-364 (os avisos do workflow 10), a DEC-363 (o arrastar para remarcar), a DEC-362 (o Pacote B da #265), a DEC-360 e a DEC-361 já entraram; estão reservadas a DEC-365 (o Reservio da #220), a DEC-366 (o arrastar para remarcar, a construção), a DEC-354 (do #450, tirar uma clínica do programa de indicação) e a DEC-356; a DEC-355, a DEC-357 (do #470, o registro e o limite da leitura do orquestrador), a DEC-358 e a DEC-359 já entraram; a DEC-347 está reservada para outro PR; a DEC-342 é do #450 (indicação); as DEC-295 a DEC-310 são dos PRs da pilha aberta em 08/12/2026, e as DEC-311 a DEC-313, dos consertos do Reservio),
 correspondente.
 
 ## Índice
@@ -369,6 +369,7 @@ correspondente.
 | [DEC-336](#dec-336) | As mensagens que chegam com o WhatsApp desconectado não são respondidas na reconexão (fica a DEC-272) | vigente | — |
 | [DEC-337](#dec-337) | A `RX-TESTE` é a clínica de teste da cobrança (`sql/180`) e do roteiro de testes; o workflow 02 aceita a `RX-TESTE` | vigente | — |
 | [DEC-343](#dec-343) | APAGA DADO: a clínica de teste antiga, `RX-TESTE-INTERNA`, sai do banco de produção pelo "Excluir" da Central (`sql/186`), com o ok do Jean e o snapshot do dia | vigente | — |
+| [DEC-367](#dec-367) | O refino visual: o plano enxuto do Jean (as 10 respostas) e a etapa 0, o Âncora refinado (só a Inter, a escala de 8 tamanhos, título de uma cor, cantos, borda suave das listas, tempos até 250 ms, sombra só no que flutua, margem do foco) e o conferidor de SEO e velocidade na CI do `rxsync` | vigente | — |
 | [DEC-364](#dec-364) | O 10 avisa mesmo quando a IA falha: o "Chamado aberto agora?" e o "Avisar (assinatura)?" sobem no desenho, acima do ramo da IA, e rodam antes dele; o aviso do dono não confirmado passa pelo "Avisar hoje (dono)?" e sai uma vez por dia (o `{success: true}` do Postgres não dispara o aviso) | vigente | — |
 | [DEC-363](#dec-363) | O arrastar para remarcar na Agenda aprovado (as 5 respostas do Jean): a janela ao soltar, o aviso ao paciente marcado e 1 minuto depois, com o Reservio sem "Desfazer", o bloqueio não arrasta, de 15 em 15 minutos; o código depois | vigente (aprovada, a construir) | — |
 | [DEC-362](#dec-362) | O Pacote B da #265, os nomes do n8n: os workflows 04, 05, 13 e 24 passam a "Central RXSync", "Coleta da Central", "Assistente de gestão" e "Painel da clínica"; os webhooks, os agendamentos, as notas principais e as maiúsculas no padrão da DEC-239; "Precisa de você" no aviso interno do 10; a nota "Sair do sandbox" com os 25 nós. Sem mudar comportamento | vigente | — |
@@ -11243,3 +11244,48 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
 - **Código antigo:** —
 - **Origem:** as pendências do PR da DEC-361, trazidas pelo orquestrador em 12/12/2026.
 - **Mapa:** `docs/mapa/atendimento.md` (o 10, os pontos de atenção e as decisões).
+### DEC-367
+**O refino visual: o plano enxuto do Jean e a etapa 0 (o Âncora refinado e o conferidor de SEO e velocidade)**
+- **Data:** 12/12/2026.
+- **Contexto:** a pesquisa, o diagnóstico e a proposta do refino visual do site, do painel e da Central estão em
+  `docs/front/refino-visual.md`, com as pranchetas no `rxsync` (`_pranchetas/refino-*`). O documento deixou 10 perguntas
+  (seção 7). O Jean decidiu o plano enxuto em 12/12/2026: só os acabamentos necessários, bons e fáceis; é ajuste fino do
+  Âncora, com os mesmos textos, as mesmas seções, os mesmos endereços e nada que mude o que o Google, o Analytics e o Ads
+  leem; o que o refino substituir sai no mesmo passo.
+- **Decisão (do Jean, 12/12/2026):** as respostas às 10 perguntas: 1 sim (a Figtree sai, com os arquivos, e tudo fica
+  em Inter); 2 sim (o título da página inicial numa cor só); 3 sim (cartão sem sombra; sombra leve só no que flutua); 4
+  sim (na Central, só o contador do Hoje vermelho); 5 só a sobreposição (o aviso de cookies deixa de cobrir o botão
+  principal; o aviso, o texto e o consentimento ficam como estão); 6 não (sem fundo cinza no painel); 7 sim (a seção
+  "Segurança" da inicial entra na etapa 1, com as mesmas regras); 8 sim (o conferidor de SEO e velocidade na CI); 9 e 10
+  fora (unificar o nome do botão de chamada é mudança de texto; sem conta de demonstração em concorrente).
+  **Fica:** o Âncora refinado uma vez para o site, o painel e a Central (a escala de 8 tamanhos de letra, 12, 14, 16, 18,
+  20, 24, 28 e 32 px, mais o display fluido do site; só a Inter; o título numa cor só; os cantos 6, 8, 12 e 16 e a
+  cápsula, com o selo de estado em 6; a borda suave nas listas; as animações por função, até 250 ms; a sombra só no que
+  flutua; a margem para o foco não ficar coberto); os defeitos de verdade (o cartão "Resposta em segundos" sobre o nome
+  da conversa, o aviso de cookies sobre o botão principal, o botão flutuante "Assistente de gestão" sobre o conteúdo, o
+  valor em reais quebrando a 390 px na Central, só o contador do Hoje vermelho, o estado do WhatsApp repetido no Hoje); o
+  conferidor de SEO e velocidade; a limpeza (a paleta própria da inicial para o Âncora, o CSS sem uso fora, as pranchetas
+  e o ramo `capturas-refino-visual` fora no fim); a conferência do fluxo de cada tela dentro da etapa dela.
+  **Saiu:** o fundo cinza do painel; a faixa nova do aviso de cookies; unificar o nome do botão de chamada e as chamadas
+  dos guias; a conta de demonstração num concorrente; o teste com 5 pessoas; a linha de base do Analytics à parte; a
+  pesquisa complementar; as pranchetas das telas que faltavam.
+  **As etapas:** 0 (o conferidor e o Âncora refinado, a Figtree fora), 1 (a página inicial), 2 (as outras páginas e o
+  modelo dos guias), 3 (o painel, depois do código do arrastar para remarcar, DEC-363) e 4 (a Central, a limpeza final e
+  o método atualizado); cada uma, um PR por repositório, com a ordem do Merge.
+- **A etapa 0 (concluída com esta decisão):** no `rxsync`, o `assets/ancora/tokens.css` com as regras que ficam; a
+  Figtree fora (os 5 arquivos, a licença, o `@font-face` e as referências); o título da inicial numa cor só; os cantos, a
+  borda suave das listas e a sombra do botão flutuante no painel e na Central (montados de novo); o `verificar_site.mjs`
+  recusa a Figtree, tamanho fora da escala, canto, sombra e tempo fora dos tokens, a falta da borda suave nas listas e da
+  margem do foco e o título de duas cores; o conferidor de SEO (`scripts/seo.mjs`, com a referência em
+  `scripts/seo_referencia.json`) e a Action "SEO e velocidade" (o LCP e o CLS antes e depois, com a regra da web.dev, e as capturas a 390, 820 e
+  1024 px no artefato); a reserva com as medidas da Inter (`'Inter reserva'`), para o texto não pular quando a fonte
+  chega. Os tamanhos do `guias.css` entram na escala na etapa 2 (até lá, só aviso).
+- **Por quê:** a impressão de cuidado vem de simplicidade, consistência e familiaridade, e erro pequeno derruba a
+  confiança (a pesquisa da seção 1 do `docs/front/refino-visual.md`); o conferidor garante que o acabamento não mexa no
+  SEO, no Analytics e no Ads.
+- **Descartado:** o que "saiu" acima; uma conferência de SEO só por olho, sem referência gravada.
+- **Situação:** vigente.
+- **Código antigo:** —
+- **Origem:** o pedido do Jean de 12/12/2026 e o plano enxuto dele (saas-standards, `orquestrador/brainstorm.md`, 7.6).
+- **Mapa:** `docs/mapa/site.md` (o conferidor, o visual e as decisões), `docs/mapa/painel-novo.md` (seção 11, a P12),
+  `docs/mapa/funcionalidades.md` (1.20) e `docs/front/metodo.md` (regra 11).
