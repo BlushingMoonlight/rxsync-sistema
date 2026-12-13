@@ -4,7 +4,8 @@ O que é: a pesquisa e a proposta para dar ao site, ao painel e à Central o aca
 (confiança, cuidado, seriedade médica, simplicidade). Para quem: o Jean (que aprova) e a sessão que aplica, uma etapa
 por vez. O Jean respondeu as 10 perguntas e decidiu o **plano enxuto** em 12/12/2026 (DEC-367, seção 7): só os
 acabamentos necessários, bons e fáceis. A **etapa 0 saiu** (o Âncora refinado no `tokens.css`, a Figtree fora e o
-conferidor de SEO e velocidade na CI do `rxsync`); as etapas 1 a 4 aplicam o resto, uma de cada vez (seção 8).
+conferidor de SEO e velocidade na CI do `rxsync`), e a **etapa 1 saiu** (a página inicial no Âncora, sem paleta
+própria); as etapas 2 a 4 aplicam o resto, uma de cada vez (seção 8).
 
 **Isto é ajuste fino do design atual, não redesenho.** Os mesmos textos, as mesmas seções, a mesma ordem, os mesmos
 endereços, as mesmas funções, os mesmos moldes (A a H) e a mesma árvore. Muda só o acabamento: tipografia, escala,
@@ -187,7 +188,7 @@ no painel), escuro só por escolha.
 | Título da home | uma cor só | simplicidade | P: Tuch |
 | Aviso de cookies | faixa fina no pé, em vez de cartão flutuante; **mesmo texto, mesmos dois botões de mesmo peso, mesma regra de consentimento** | deixa de cobrir o botão principal | Stanford 9; WCAG 2.4.11 |
 | Cartão, passo, plano | raios da escala (12), sem sombra | consistência | P |
-| Seção "Segurança" da home | **não avaliado** (a classe `sec-escura` pede olhar; ver pergunta 7) | , | , |
+| Seção "Segurança" da home | clara, com as mesmas regras das outras seções (a classe `sec-escura` saiu na etapa 1; pergunta 7) | uma família só | P |
 
 ### 3.3 O que **não** muda
 
@@ -268,7 +269,25 @@ conferidor de SEO incluído) e a conferência do fluxo das telas dela.
 | Etapa | O quê | Situação |
 | --- | --- | --- |
 | 0 | o conferidor de SEO e velocidade e o Âncora refinado (a Figtree sai) | **concluída** |
-| 1 | a página inicial: os defeitos (o cartão "Resposta em segundos" e o aviso de cookies sem tapar nada), a seção "Segurança" e a paleta própria do `<style>` dela para o Âncora | a fazer |
+| 1 | a página inicial: os defeitos (o cartão "Resposta em segundos" e o aviso de cookies sem tapar nada), a seção "Segurança" e a paleta própria do `<style>` dela para o Âncora | **concluída** |
 | 2 | as outras páginas e o modelo dos guias (os 16 montados de novo; o `guias.css` na escala de 8 tamanhos) | a fazer |
 | 3 | o painel: o botão flutuante sem cobrir conteúdo, o estado do WhatsApp sem repetir no Hoje; depois do código do arrastar para remarcar (DEC-363) | a fazer |
 | 4 | a Central (o valor em reais sem quebrar a 390 px, só o contador do Hoje vermelho), a limpeza final (o CSS sem uso, as pranchetas e o ramo `capturas-refino-visual` fora) e o `metodo.md` no estado de depois | a fazer |
+
+**O que a etapa 1 fez (13/12/2026, `rxsync`):**
+
+- **A paleta:** o `index.html` carrega o `assets/ancora/tokens.css` (no lugar do `fontes.css`, com a Inter só em 400,
+  500 e 600) e o `<style>` dele foi reescrito só com as variáveis do Âncora: as cores, os 8 tamanhos de letra (o título
+  no display de 34 a 48 px; os números e os preços em 32), os cantos (6, 8 e 12), a sombra só no que flutua (o celular
+  e os cartões sobre ele) e os tempos de até 250 ms. A paleta própria (`--brand`, `--navy`, `--ink`, `--r-xl`, as três
+  sombras) e o bloco "Âncora" que a cobria saíram; o `assets/css/inicio.css` também usa só os tokens. A conversa de
+  exemplo ficou na paleta do Âncora, sem a grade de pontos, e a seção "Segurança" clara, com as mesmas regras.
+- **Os defeitos:** o cartão "Resposta em segundos" subiu e não cobre mais o nome da conversa (a 1024 px); o aviso de
+  cookies, a partir de 768 px, fica no canto direito e não cobre o "Testar 7 dias grátis, sem cartão" (o aviso, o texto
+  e o consentimento são os mesmos); o rodapé reserva 104 px embaixo, e o botão do chat não cobre mais a última linha. O
+  valor em reais da página inicial não quebrava a 390 px (o defeito é da Central, etapa 4).
+- **A limpeza:** saíram as regras sem uso (`.demo`, `.ao-vivo`, `.ctrl`, `.controle`, `.btn-ghost-w`, `.tag-b`, o ponto
+  do selo) e a regra `text-wrap: balance` dos títulos no `site.css`, que não estava no plano enxuto.
+- **O fluxo:** conferido sem mudar texto nem seção: promessa, prova, teste ao vivo, calculadora, como funciona, o que
+  faz, painel, segurança, preços, dúvidas e chamada final (a ordem da P7), uma chamada só (os nomes do botão seguem
+  como estão: unificar saiu do plano). O conferidor de SEO ficou "tudo igual".
