@@ -21,7 +21,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-375**; a DEC-374 (as perguntas antes de agendar com o Reservio, #220) e a DEC-373 (a agenda por médico com o Reservio, #220) já entraram; a DEC-372 é do #488 (o horário sem conferência no 13); a DEC-371 (as sobras do #479: a grade e a remarcação com o Reservio, #220) e a DEC-370 (o feriado ao criar e os livres sem o "LIMIT 400") já entraram; a DEC-369 (o painel do arrastar para remarcar), a DEC-368 (o assistente de gestão e o serviço do Reservio, #220), a DEC-367 (o refino visual), a DEC-366 (o servidor do aviso do arrastar para remarcar), a DEC-365 (a parte 1 do Reservio, #220), a DEC-364 (os avisos do workflow 10), a DEC-363 (o arrastar para remarcar), a DEC-362 (o Pacote B da #265), a DEC-360 e a DEC-361 já entraram; estão reservadas a DEC-354 (do #450, tirar uma clínica do programa de indicação) e a DEC-356; a DEC-355, a DEC-357 (do #470, o registro e o limite da leitura do orquestrador), a DEC-358 e a DEC-359 já entraram; a DEC-347 está reservada para outro PR; a DEC-342 é do #450 (indicação); as DEC-295 a DEC-310 são dos PRs da pilha aberta em 08/12/2026, e as DEC-311 a DEC-313, dos consertos do Reservio),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-375**; a DEC-374 (as perguntas antes de agendar com o Reservio, #220) e a DEC-373 (a agenda por médico com o Reservio, #220) já entraram; a DEC-372 (o horário sem conferência no 13, #488) já entrou; a DEC-371 (as sobras do #479: a grade e a remarcação com o Reservio, #220) e a DEC-370 (o feriado ao criar e os livres sem o "LIMIT 400") já entraram; a DEC-369 (o painel do arrastar para remarcar), a DEC-368 (o assistente de gestão e o serviço do Reservio, #220), a DEC-367 (o refino visual), a DEC-366 (o servidor do aviso do arrastar para remarcar), a DEC-365 (a parte 1 do Reservio, #220), a DEC-364 (os avisos do workflow 10), a DEC-363 (o arrastar para remarcar), a DEC-362 (o Pacote B da #265), a DEC-360 e a DEC-361 já entraram; estão reservadas a DEC-354 (do #450, tirar uma clínica do programa de indicação) e a DEC-356; a DEC-355, a DEC-357 (do #470, o registro e o limite da leitura do orquestrador), a DEC-358 e a DEC-359 já entraram; a DEC-347 está reservada para outro PR; a DEC-342 é do #450 (indicação); as DEC-295 a DEC-310 são dos PRs da pilha aberta em 08/12/2026, e as DEC-311 a DEC-313, dos consertos do Reservio),
 correspondente.
 
 ## Índice
@@ -371,6 +371,7 @@ correspondente.
 | [DEC-343](#dec-343) | APAGA DADO: a clínica de teste antiga, `RX-TESTE-INTERNA`, sai do banco de produção pelo "Excluir" da Central (`sql/186`), com o ok do Jean e o snapshot do dia | vigente | — |
 | [DEC-374](#dec-374) | As perguntas antes de agendar com o Reservio: perguntas e respostas só na RXSync (nunca no Reservio), depois da escolha do horário e antes da reserva, gerais ou de um serviço do Reservio, com uma chave própria que entra desligada; vêm antes da agenda por médico | vigente | — |
 | [DEC-373](#dec-373) | A agenda por médico com o Reservio: o médico da RXSync é um profissional de lá (escolhido pela clínica), a grade e os tipos da RXSync escondidos, o modo médicos só liga com tudo pronto, e o código só começa depois da resposta do suporte do Reservio | vigente | — |
+| [DEC-372](#dec-372) | O assistente de gestão com o Reservio: o pedido que iria com o `forcar` e o horário sem conferência (inválido, ou o `reservio_ocupado` vazio) volta com `erro: horario`; o horário que o Postgres recusa não para o "Ler cadastro (ação)"; as instruções usam o `rx_agenda_reservio_exige`; só o 13 muda | vigente | — |
 | [DEC-371](#dec-371) | O assistente de gestão com o Reservio segue a Nova consulta: marcando com o serviço de lá, vai `forcar = true` e quem confere o horário é o Reservio (não a grade da RXSync); a remarcação da consulta sem serviço do Reservio (a tarefa "Lance no Reservio") usa a mesma escolha do serviço (entende ou pergunta, nunca inventa); só o 13 muda | vigente | — |
 | [DEC-370](#dec-370) | O `agenda_criar` do 24 recusa gravar num feriado da clínica como o `agenda_editar` (o erro `fora_da_grade` com o nome em `feriado`; o "Permitir encaixe" passa por cima), pelo painel, pela API e pelo assistente de gestão; a `rx_remarcacao_livres` sem o "LIMIT 400", que não cortava nada (`sql/201`) | vigente | — |
 | [DEC-369](#dec-369) | Arrastar para remarcar, o painel (3.14a concluída): o arrastar na Dia e na Semana, a janela com a prévia do aviso, o "Desfazer" (sem ele com o Reservio), a folha "Remarcar" com os horários livres em qualquer tela e o nome do feriado no erro; a montagem do painel sem os comentários do CSS e sem o recuo das linhas, para caber nos 400 KB | vigente | — |
@@ -11518,7 +11519,7 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
 - **Descartado:** o `forcar` também na remarcação da consulta que já tem o serviço (não foi pedido e mudaria a remarcação
   de hoje da clínica que usa o Reservio; fica nas Pendências do PR); pedir o serviço em qualquer edição da consulta sem
   serviço (corrigir o nome não precisa); mudar o 12 ou o 24 (não precisou).
-- **Situação:** vigente. Completa a [DEC-368](#dec-368).
+- **Situação:** vigente. Completa a [DEC-368](#dec-368); completada pela [DEC-372](#dec-372) (o horário sem conferência e as instruções com o token recusado).
 - **Código antigo:** —
 - **Origem:** as Pendências do #479 (a parte 2 da #220), trazidas pelo orquestrador em 13/12/2026.
 - **Mapa:** `docs/mapa/atendimento.md` (a seção do 13 e as decisões).
@@ -11554,6 +11555,41 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
 - **Código antigo:** —
 - **Origem:** o pedido do Jean de 13/12/2026, trazido pelo orquestrador (as Pendências do #476).
 - **Mapa:** `docs/mapa/painel.md` (o `agenda_criar` e o `agenda_livres`) e `docs/mapa/banco.md` (`sql/201`).
+### DEC-372
+**O assistente de gestão com o Reservio: o horário inválido nunca vai com o `forcar`, e as instruções usam a mesma regra de "conectado"**
+- **Data:** 13/12/2026.
+- **Contexto:** as sugestões do revisor do #483 (DEC-371), trazidas pelo orquestrador. Lido no código do 13: (S1) o
+  "Ler cadastro (ação)" só confere o horário pedido (`reservio_ocupado`) quando o início passa pela conferência do texto;
+  o início que ela não aceita ("T24:00:00", "08:59:60") chega lá vazio, o `reservio_ocupado` vem vazio (null), e o
+  "Validar ação" mandava o pedido com o `forcar` e o texto cru ao 24, que o Postgres aceita (como a meia-noite do dia
+  seguinte ou 09:00) e grava por cima de outra consulta, sem a grade e sem o conflito; (S2) a conferência do texto aceita
+  o ano 0000 e o fuso de +18:00, que o Postgres recusa: o "Ler cadastro (ação)" parava com erro e a IA ficava sem
+  resposta; (S4) a regra "SERVIÇO DO RESERVIO" das instruções da IA (o "Ler cadastros") seguia o `rx_reservio_estado`, e
+  não o `rx_agenda_reservio_exige` do "Ler cadastro (ação)": com o token recusado, a IA perguntava o serviço de lá sem
+  precisar (o pedido ia sem ele). A cópia do n8n pedida antes desta decisão (13/12/2026) não mudou nada.
+- **Decisão:**
+  - **só o 13 muda.** Nada muda no 10, no 12, no 24, no painel nem na API (26 a 28);
+  - **S1:** quando o pedido iria com o serviço do Reservio (e o `forcar`), o "Validar ação" confere o início (e o fim,
+    se vier) com a mesma regra do "Ler cadastro (ação)" e recusa com `erro: horario` ("Horário inválido", "Nada foi
+    marcado" ou "Nada foi mudado: a consulta continua no horário de antes"), sem pedido ao 24, quando o horário não passa
+    ou o `reservio_ocupado` vem vazio (não houve conferência);
+  - **S2:** a conferência do texto do horário no "Ler cadastro (ação)" passa a pedir também os minutos e os segundos
+    abaixo de 60, o ano de 1900 a 2999 e o fuso até 14 horas: o que o Postgres recusaria chega vazio, e o nó não para. Sem
+    o Reservio, o pedido segue ao 24 como antes (é o 24 que confere o horário);
+  - **S4:** o "Ler cadastros" lê os serviços do Reservio para as instruções só quando `rx_agenda_reservio_exige` é
+    verdadeiro (o token aceito, a chave ligada e a lista de serviços), a mesma regra do "Ler cadastro (ação)", do painel e
+    do 24. Com o token recusado, as instruções não trazem a regra do serviço.
+  Cenários: `13_reservio_horario_24h`, `13_reservio_horario_segundo_60`, `13_reservio_fim_invalido`,
+  `13_reservio_remarcar_horario_invalido`, `13_reservio_ano_zero`, `13_reservio_fuso_fora`, `13_ano_zero_sem_reservio` e
+  `13_reservio_instrucoes_token_recusado`; os oito falham com o 13 de antes (os de ano e fuso, com o nó parado).
+- **Por quê:** o `forcar` pula a grade e o conflito no 24; só pode ir quando o 13 conferiu o horário (DEC-371). O nó que
+  para deixa o dono sem resposta, e a IA que pergunta o que não vai ser usado confunde.
+- **Descartado:** "continuar se falhar" no "Ler cadastro (ação)" (esconderia outros erros do banco); conferir o horário
+  sem o Reservio no 13 (o 24 já confere, e o pedido ficaria diferente do de hoje).
+- **Situação:** vigente. Completa a [DEC-371](#dec-371).
+- **Código antigo:** —
+- **Origem:** as sugestões S1, S2 e S4 do revisor do #483 (a parte 2 da #220), trazidas pelo orquestrador em 13/12/2026.
+- **Mapa:** `docs/mapa/atendimento.md` (a seção do 13 e as decisões).
 ### DEC-373
 **A agenda por médico junto com o Reservio: o médico da RXSync é um profissional de lá, e o código só começa depois da resposta do suporte do Reservio**
 - **Data:** 13/12/2026.
