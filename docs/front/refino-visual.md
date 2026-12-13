@@ -5,7 +5,7 @@ O que é: a pesquisa e a proposta para dar ao site, ao painel e à Central o aca
 por vez. O Jean respondeu as 10 perguntas e decidiu o **plano enxuto** em 12/12/2026 (DEC-367, seção 7): só os
 acabamentos necessários, bons e fáceis. A **etapa 0 saiu** (o Âncora refinado no `tokens.css`, a Figtree fora e o
 conferidor de SEO e velocidade na CI do `rxsync`), e a **etapa 1 saiu** (a página inicial no Âncora, sem paleta
-própria), a **etapa 2 saiu** (as outras páginas e o modelo dos guias) e a **etapa 3 saiu** (o painel da clínica); a etapa 4
+própria), a **etapa 2 saiu** (as outras páginas e o modelo dos guias) e a **etapa 3 saiu** (o painel da clínica, menos o estado do WhatsApp repetido em Hoje); a etapa 4
 aplica o resto (seção 8).
 
 **Isto é ajuste fino do design atual, não redesenho.** Os mesmos textos, as mesmas seções, a mesma ordem, os mesmos
@@ -272,7 +272,7 @@ conferidor de SEO incluído) e a conferência do fluxo das telas dela.
 | 0 | o conferidor de SEO e velocidade e o Âncora refinado (a Figtree sai) | **concluída** |
 | 1 | a página inicial: os defeitos (o cartão "Resposta em segundos" e o aviso de cookies sem tapar nada), a seção "Segurança" e a paleta própria do `<style>` dela para o Âncora | **concluída** |
 | 2 | as outras páginas e o modelo dos guias (os 16 montados de novo; o `guias.css` na escala de 8 tamanhos) | **concluída** |
-| 3 | o painel: o botão flutuante sem cobrir conteúdo, o estado do WhatsApp sem repetir no Hoje; depois do código do arrastar para remarcar (DEC-363) | **concluída** |
+| 3 | o painel: o botão flutuante sem cobrir conteúdo, o estado do WhatsApp sem repetir no Hoje; depois do código do arrastar para remarcar (DEC-363) | **concluída**, menos o estado do WhatsApp repetido (decisão do Jean, etapa 4) |
 | 4 | a Central (o valor em reais sem quebrar a 390 px, só o contador do Hoje vermelho), a limpeza final (o CSS sem uso, as pranchetas e o ramo `capturas-refino-visual` fora) e o `metodo.md` no estado de depois | a Central **concluída**; a limpeza final, o `metodo.md` e o estado do WhatsApp repetido em Hoje (decisão do Jean) a fazer |
 
 **O que a etapa 1 fez (13/12/2026, `rxsync`):**
