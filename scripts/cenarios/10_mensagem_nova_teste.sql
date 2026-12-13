@@ -1,7 +1,7 @@
 -- Teste do sql/128 (DEC-272, P1 de 05/12/2026): o 10 só responde mensagem nova, uma vez cada, e o arquivo vai para a equipe.
 -- Confere: a mesma mensagem (o mesmo WAID) reserva uma vez só, mesmo chegando de novo (a reentrega da Evolution); outra
 -- mensagem e outra caixa reservam; a instância da Evolution volta da clínica; a rajada conta as conversas da caixa nos
--- últimos 3 minutos; caixa ou mensagem vazias seguem (nova = true, sem gravar); o arquivo abre o "Precisam de você" só na
+-- últimos 3 minutos; caixa ou mensagem vazias seguem (nova = true, sem gravar); o arquivo abre o "Precisa de você" só na
 -- primeira vez da conversa em 24 horas, e o ambiente de teste não abre; depois de 24 horas, abre de novo.
 -- Uso: psql -v ON_ERROR_STOP=1 -d <banco de teste> -f scripts/cenarios/10_mensagem_nova_teste.sql
 \set ON_ERROR_STOP 1

@@ -21,7 +21,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-367**; a DEC-366 (o servidor do aviso do arrastar para remarcar) e a DEC-363 (o arrastar para remarcar), a DEC-360 e a DEC-361 já entraram; estão reservadas a DEC-362 (do #473, os nomes do Pacote B), a DEC-364 (os avisos do workflow 10), a DEC-365, a DEC-354 (do #450, tirar uma clínica do programa de indicação) e a DEC-356; a DEC-355, a DEC-357 (do #470, o registro e o limite da leitura do orquestrador), a DEC-358 e a DEC-359 já entraram; a DEC-347 está reservada para outro PR; a DEC-342 é do #450 (indicação); as DEC-295 a DEC-310 são dos PRs da pilha aberta em 08/12/2026, e as DEC-311 a DEC-313, dos consertos do Reservio),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-367**; a DEC-366 (o servidor do aviso do arrastar para remarcar), a DEC-363 (o arrastar para remarcar), a DEC-362 (o Pacote B da #265), a DEC-360 e a DEC-361 já entraram; estão reservadas a DEC-364 (os avisos do workflow 10), a DEC-365 (a cópia do n8n antes do Reservio da #220), a DEC-354 (do #450, tirar uma clínica do programa de indicação) e a DEC-356; a DEC-355, a DEC-357 (do #470, o registro e o limite da leitura do orquestrador), a DEC-358 e a DEC-359 já entraram; a DEC-347 está reservada para outro PR; a DEC-342 é do #450 (indicação); as DEC-295 a DEC-310 são dos PRs da pilha aberta em 08/12/2026, e as DEC-311 a DEC-313, dos consertos do Reservio),
 correspondente.
 
 ## Índice
@@ -371,6 +371,7 @@ correspondente.
 | [DEC-343](#dec-343) | APAGA DADO: a clínica de teste antiga, `RX-TESTE-INTERNA`, sai do banco de produção pelo "Excluir" da Central (`sql/186`), com o ok do Jean e o snapshot do dia | vigente | — |
 | [DEC-366](#dec-366) | Arrastar para remarcar: o servidor do aviso ao paciente (o 24 e o `sql/200`): o mesmo `agenda_editar`, o aviso espera 1 minuto no banco e é conferido de novo na hora, o "Desfazer" o segura, o texto fixo da prancheta | vigente | — |
 | [DEC-363](#dec-363) | O arrastar para remarcar na Agenda aprovado (as 5 respostas do Jean): a janela ao soltar, o aviso ao paciente marcado e 1 minuto depois, com o Reservio sem "Desfazer", o bloqueio não arrasta, de 15 em 15 minutos; o código depois | vigente (em construção: o servidor do aviso saiu, DEC-366) | — |
+| [DEC-362](#dec-362) | O Pacote B da #265, os nomes do n8n: os workflows 04, 05, 13 e 24 passam a "Central RXSync", "Coleta da Central", "Assistente de gestão" e "Painel da clínica"; os webhooks, os agendamentos, as notas principais e as maiúsculas no padrão da DEC-239; "Precisa de você" no aviso interno do 10; a nota "Sair do sandbox" com os 25 nós. Sem mudar comportamento | vigente | — |
 | [DEC-361](#dec-361) | O 08 avisa a falha do Claude e a reserva ligada antes de perguntar à OpenAI (os dois "Notificar" acima no desenho): quem chama o 08 recebe a resposta da OpenAI, e não a saída do aviso; os cenários que dependiam da ordem antiga foram ajustados | vigente | — |
 | [DEC-360](#dec-360) | O simulador dos cenários segue o n8n 2.x: a ordem v1 (o ramo de cima no desenho roda inteiro antes do de baixo, depth-first; o noOp roda e o laço do "Um de cada vez" dá a volta) e o `{success: true}` do Postgres que roda uma consulta que não é só SELECT e não devolve linha | vigente | — |
 | [DEC-359](#dec-359) | O aviso ao dono, uma vez por ocorrência, quando o ciclo de 5 minutos do go-live desconecta outro número; o conferidor pega o `ADD x tipo` sem a palavra `COLUMN` | vigente | — |
@@ -6288,7 +6289,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
   #265, seção 3).
 - **Descartado:** `cliente_id` → `clinica_id` (~2.800 trocas e 157 funções recriadas); mudar o caminho
   `/webhook/autoedicao`; trocar os ~60 verbos de nós de hoje.
-- **Situação:** vigente. O Pacote A saiu com esta decisão; B, C e D depois da Fase 4; E com o B-02.
+- **Situação:** vigente. O Pacote A saiu com esta decisão; o B saiu em 12/12/2026 (DEC-362); C e D depois da Fase 4 (já concluída); E com o B-02.
 - **Código antigo:** D-09 do plano de zerar.
 - **Origem:** #265; relatório de 02/12/2026.
 - **Mapa:** [painel-novo](mapa/painel-novo.md)
@@ -11146,6 +11147,48 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
 - **Mapa:** `docs/mapa/sistema.md` (o 07 e o 03), `docs/mapa/banco.md` (a tabela, as funções e a seção da leitura),
   `docs/mapa/funcionalidades.md` (7.45) e `docs/inventario.md` (a credencial).
 
+### DEC-362
+**O Pacote B da #265: os nomes do n8n**
+- **Data:** 12/12/2026.
+- **Contexto:** a DEC-239 aprovou o padrão de nomes e deixou o Pacote B (os nomes do n8n) para depois da Fase 4, já
+  concluída. Desde o relatório de 02/12/2026, dois dos 7 webhooks fora do padrão saíram (os do 10) e o 02 já estava
+  certo; vieram os workflows 09, 44 e 47, com 3 agendamentos fora do padrão.
+- **Decisão** (aplica a DEC-239, Q-265-5, Q-265-7 e Q-265-11; só nomes, sem mudar comportamento):
+  - **os workflows:** 04 → "04 - Sistema - Central RXSync", 05 → "05 - Sistema - Coleta da Central", 13 → "13 -
+    Atendimento - Assistente de gestão" e 24 → "24 - Clientes - Painel da clínica" (o arquivo e o nome; o id fica, e
+    nenhum workflow os chama pelo nome). Ficam os caminhos `/assistente-dono` e `/autoedicao` e as colunas `dono_*`;
+  - **os webhooks** (`Webhook (assunto)`): 00 "Receber do GitHub" → "Webhook (GitHub)"; 30 "Cobrar agora" → "Webhook
+    (cobrar agora)" e "Link de pagamento" → "Webhook (link de pagamento)"; 41 "Formulário do site" → "Webhook (formulário
+    do site)". O caminho de cada um não muda;
+  - **os agendamentos** ("A cada N minutos", "A cada hora", "Todo dia às…"): 09 e 25 "De hora em hora" → "A cada hora";
+    21 "De 10 em 10 minutos" → "A cada 10 minutos"; 23 "De 5 em 5 minutos" → "A cada 5 minutos", "De 5 em 5 minutos
+    (vigiar conexão)" → "A cada 5 minutos (vigiar conexão)" e "Uma vez por dia (grupos)" → "Todo dia às 4h (grupos)"
+    (roda às 4h); 44 "Todo minuto" → "A cada minuto"; 47 "De 15 em 15 minutos" → "A cada 15 minutos". O horário de cada
+    um não muda;
+  - **as notas:** a nota geral do workflow vira `Leia-me` no 12, no 13, no 31 e no 40. O 10, o 11, o 23 e o 30 não têm
+    nota geral (as deles falam de uma parte: "Acionar equipe", "IA", "pesquisa de satisfação", "Vigiar conexão", "1.
+    Gerar cobranças"...), então ficam como `Nota: assunto`; escrever um `Leia-me` novo para eles fica com o Jean, como o
+    dos 5 sem nota. As "Nota: IA" do 10 e do 13 ficam (o `ia_agente_claude.mjs` as procura pelo nome);
+  - **as maiúsculas:** 30 "Marcar Pago" → "Marcar pago"; 41 "Filtrar e Extrair ID" → "Filtrar e extrair ID" e "Buscar
+    E-mail Completo" → "Buscar e-mail completo";
+  - **"Precisa de você":** o nó do 10 passa a "Notificar (Precisa de você)", e o texto dos 2 avisos internos dele, a
+    "🙋 Precisa de você: ..." (só o Jean vê, na Central › Avisos; nenhuma função nem workflow confere esse texto);
+  - **a nota "Sair do sandbox" do 30:** os nós com a credencial do Asaas da RXSync são 25 (24 tem 4, 25 tem 3, 30 tem 9
+    e 31 tem 9).
+  Cada nó renomeado leva junto as ligações, as `$('Nome')`, as listas de nós do "último ramo" (DEC-349) e os cenários.
+  Os documentos vivos (`README.md`, `docs/mapa/`, os scripts) seguem os nomes novos; os históricos (decisões, auditorias,
+  planos, `docs/nomes/`) ficam como foram escritos.
+- **Por quê:** é o padrão aprovado na DEC-239; quanto menos mudar, melhor: só os nomes da lista, sem tocar em caminho,
+  credencial, horário nem lógica.
+- **Descartado:** escrever `Leia-me` novo para os workflows sem nota geral (é escrever, não renomear); trocar o texto
+  "⚠️ Assistente do dono (painel) falhou" do aviso técnico do 13 (é texto de aviso, fica para quando o 13 mudar por
+  outro motivo); trocar os ~60 verbos de nós de hoje (Q-265-9).
+- **Situação:** vigente. O site (`rxsync`) já não cita os nomes velhos dos workflows: nenhum PR lá. Os Pacotes C e D
+  seguem na #265; o E vai no B-02.
+- **Código antigo:** D-09 do plano de zerar.
+- **Origem:** #265; DEC-239; relatório `auditorias/2026-12-02-levantamento-nomes-265.md`, seção 3.
+- **Mapa:** [sistema](mapa/sistema.md), [central](mapa/central.md), [clientes](mapa/clientes.md),
+  [atendimento](mapa/atendimento.md), [camadas](mapa/camadas.md), [pacotes](mapa/pacotes.md)
 ### DEC-360
 **O simulador dos cenários segue o n8n 2.x: a ordem v1 (depth-first, o noOp roda) e o `{success: true}` do Postgres**
 - **Data:** 12/12/2026.

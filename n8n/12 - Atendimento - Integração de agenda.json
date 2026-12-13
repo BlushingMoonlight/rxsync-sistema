@@ -5,7 +5,7 @@
   "nodes": [
     {
       "id": "fca809bf-bf8f-4d2e-ab60-142b784d0ca5",
-      "name": "Nota: integração",
+      "name": "Leia-me",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [

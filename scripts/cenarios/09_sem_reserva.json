@@ -1,6 +1,6 @@
 {
   "_sobre": "Workflow 09 (DEC-321): sem a reserva ligada, o teste de hora em hora não chama o Claude (nada a fazer). Dados inventados.",
-  "inicio": "De hora em hora",
+  "inicio": "A cada hora",
   "itens": [
     {}
   ],

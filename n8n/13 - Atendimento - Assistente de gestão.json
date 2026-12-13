@@ -1,11 +1,11 @@
 {
   "id": "nzHXgz3qLs7oKgV4",
-  "name": "13 - Atendimento - Assistente do dono",
+  "name": "13 - Atendimento - Assistente de gestão",
   "active": true,
   "nodes": [
     {
       "id": "78e6b2ea-80d7-4cb6-bc21-a139daccc6d9",
-      "name": "Nota: assistente do dono",
+      "name": "Leia-me",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
@@ -13,7 +13,7 @@
         0
       ],
       "parameters": {
-        "content": "## Assistente do dono (todos os planos no painel; WhatsApp e resumo no Gestão, DEC-326)\nConversa com o dono/equipe pelo **painel** (Conta › Assistente de gestão) e pelo **WhatsApp da clínica** (o IA de Atendimento desvia para cá quando a mensagem vem de um número em `dono_whatsapp`).\nAs 17 ferramentas chamam a **Ferramenta do assistente** (deste workflow, por dentro do n8n; só o 13 pode chamar). Ela confere o pedido (alterações só com `dono_pode_editar = SIM`), pede ao banco um código de uso único e chama o workflow 24 (webhook autoedicao) com ele, ou com a sessão do painel (DEC-148). O 10 chega aqui com um código do mesmo tipo. Pelo painel, só a sessão vale (DEC-212).\nLimite diário: coluna `dono_limite_dia` (vazio = o do plano, `rx_recursos.assistente_limite_dia`: 20 no Essencial e no teste, 60 nos outros). O painel confere `assistente_painel`; o WhatsApp e o resumo, `assistente_dono`.\n\"Desfazer\" (24 horas, sql/173): o botão do painel manda `desfazer` (o número da proposta) e o WhatsApp manda \"desfaz\"; não passa pela IA nem conta no limite. A confirmação avisa o banco quando o 24 gravou (\"Guardar como ficou\").",
+        "content": "## Assistente de gestão (todos os planos no painel; WhatsApp e resumo no Gestão, DEC-326)\nConversa com o dono/equipe pelo **painel** (Conta › Assistente de gestão) e pelo **WhatsApp da clínica** (o IA de Atendimento desvia para cá quando a mensagem vem de um número em `dono_whatsapp`).\nAs 17 ferramentas chamam a **Ferramenta do assistente** (deste workflow, por dentro do n8n; só o 13 pode chamar). Ela confere o pedido (alterações só com `dono_pode_editar = SIM`), pede ao banco um código de uso único e chama o workflow 24 (webhook autoedicao) com ele, ou com a sessão do painel (DEC-148). O 10 chega aqui com um código do mesmo tipo. Pelo painel, só a sessão vale (DEC-212).\nLimite diário: coluna `dono_limite_dia` (vazio = o do plano, `rx_recursos.assistente_limite_dia`: 20 no Essencial e no teste, 60 nos outros). O painel confere `assistente_painel`; o WhatsApp e o resumo, `assistente_dono`.\n\"Desfazer\" (24 horas, sql/173): o botão do painel manda `desfazer` (o número da proposta) e o WhatsApp manda \"desfaz\"; não passa pela IA nem conta no limite. A confirmação avisa o banco quando o 24 gravou (\"Guardar como ficou\").",
         "height": 240,
         "width": 560
       }
