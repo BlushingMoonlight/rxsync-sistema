@@ -2618,7 +2618,7 @@
           "conditions": [
             {
               "id": "dcda59e1-2f17-4469-b890-67f3f7435f8f",
-              "leftValue": "={{ $('Achar pelo token').first().json.acao === 'agenda_editar' && !['api', 'assistente'].includes(String((($('Webhook').first().json || {}).body || {}).origem || '')) && !!($json.data && $json.data.ok === true) && !String($json.data.aviso_reservio || '').trim() && /^\\d{1,18}$/.test(String((($('Achar pelo token').first().json.dados) || {}).id || '')) && ((($('Achar pelo token').first().json.dados) || {}).avisar_paciente === true || /^\\d{1,18}$/.test(String((($('Achar pelo token').first().json.dados) || {}).desfazer_aviso || ''))) }}",
+              "leftValue": "={{ $('Achar pelo token').first().json.acao === 'agenda_editar' && !['api', 'assistente'].includes(String((($('Webhook').first().json || {}).body || {}).origem || '')) && !!($json.data && $json.data.ok === true) && /^\\d{1,18}$/.test(String((($('Achar pelo token').first().json.dados) || {}).id || '')) && ((($('Achar pelo token').first().json.dados) || {}).avisar_paciente === true || /^\\d{1,18}$/.test(String((($('Achar pelo token').first().json.dados) || {}).desfazer_aviso || ''))) }}",
               "rightValue": "",
               "operator": {
                 "type": "boolean",

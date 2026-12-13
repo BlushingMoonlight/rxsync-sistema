@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 24, B2 da revisão do #476 (sql/200, DEC-366): a clínica rsv-cli (Reservio conectado) remarca a consulta 9901 pelo painel, com o serviço e o horário do Reservio e \"Avisar o paciente no WhatsApp\" marcado, mas o 12 não responde. Esperado: a remarcação grava com o aviso_reservio de sempre, e nenhum aviso ao paciente entra na fila (o paciente não recebe um horário que o Reservio não confirmou). (antes: psql -f scripts/cenarios/12_reservio_dados.sql)",
+  "_sobre": "Workflow 24, B2 da revisão do #476 (sql/200, DEC-366): a clínica rsv-cli (Reservio conectado) remarca a consulta 9901 pelo painel, com o serviço e o horário do Reservio e \"Avisar o paciente no WhatsApp\" marcado, mas o 12 não responde. Esperado: a remarcação grava com o aviso_reservio de sempre, e nenhum aviso ao paciente entra na fila: a reserva do Reservio ficou no horário antigo, e a rx_remarcacao_aviso_motivo recusa (o paciente não recebe um horário que o Reservio não confirmou). (antes: psql -f scripts/cenarios/12_reservio_dados.sql)",
   "_sessao": "rsv-cli",
   "inicio": "Porteiro",
   "itens": [
@@ -69,7 +69,6 @@
     "\"avisos\":0"
   ],
   "_nao_espera": [
-    "Pôr aviso ao paciente na fila",
     "\"agendado\":true"
   ],
   "_depois_sql": "SELECT count(*)::int AS avisos FROM remarcacao_avisos WHERE agendamento_id = 9901"

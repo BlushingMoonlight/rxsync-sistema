@@ -62,6 +62,18 @@ CREATE TABLE IF NOT EXISTS remarcacao_avisos (
   terminado_em    timestamptz                                    -- quando saiu, foi desfeito ou ficou sem sair
 );
 COMMENT ON TABLE remarcacao_avisos IS 'Arrastar para remarcar (sql/200, DEC-366): o aviso ao paciente que a equipe pediu ao remarcar, esperando 1 minuto para sair (cancelável pelo "Desfazer"). O texto é apagado quando o aviso termina. Quem grava: workflow 24.';
+COMMENT ON COLUMN remarcacao_avisos.id IS 'O número do aviso; a tela recebe para o "Desfazer". (sql/200, DEC-366)';
+COMMENT ON COLUMN remarcacao_avisos.cliente_id IS 'A clínica da consulta remarcada. (sql/200, DEC-366)';
+COMMENT ON COLUMN remarcacao_avisos.agendamento_id IS 'A consulta remarcada (agendamentos.id). (sql/200, DEC-366)';
+COMMENT ON COLUMN remarcacao_avisos.de_inicio IS 'O horário que o paciente conhecia (o "de" do texto). (sql/200, DEC-366)';
+COMMENT ON COLUMN remarcacao_avisos.para_inicio IS 'O horário novo da consulta (o "para" do texto). (sql/200, DEC-366)';
+COMMENT ON COLUMN remarcacao_avisos.texto IS 'A mensagem fixa da prancheta; apagada quando o aviso termina. (sql/200, DEC-366)';
+COMMENT ON COLUMN remarcacao_avisos.status IS 'esperando, enviando, enviada, desfeita, substituida ou nao_enviada. (sql/200, DEC-366)';
+COMMENT ON COLUMN remarcacao_avisos.motivo IS 'Por que o aviso não saiu, em palavra; vazio quando saiu ou ainda espera. (sql/200, DEC-366)';
+COMMENT ON COLUMN remarcacao_avisos.sair_em IS 'Quando o aviso pode sair: 1 minuto depois de remarcar. (sql/200, DEC-366)';
+COMMENT ON COLUMN remarcacao_avisos.conversa_id IS 'A conversa do Chatwoot usada no envio; vazio se não saiu. (sql/200, DEC-366)';
+COMMENT ON COLUMN remarcacao_avisos.criado_em IS 'Quando a equipe remarcou e pediu o aviso. (sql/200, DEC-366)';
+COMMENT ON COLUMN remarcacao_avisos.terminado_em IS 'Quando o aviso saiu, foi desfeito, substituído ou ficou sem sair; vazio enquanto espera. (sql/200, DEC-366)';
 CREATE INDEX IF NOT EXISTS remarcacao_avisos_esperando ON remarcacao_avisos (cliente_id, agendamento_id) WHERE status IN ('esperando', 'enviando');
 CREATE INDEX IF NOT EXISTS remarcacao_avisos_criado ON remarcacao_avisos (criado_em);
 -- A segunda rede contra a mensagem em dobro (a primeira é a trava da consulta na rx_remarcacao_aviso_agendar): no máximo

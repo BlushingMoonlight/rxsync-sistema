@@ -11068,8 +11068,8 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
     `rx_remarcacao_aviso_agendar` começa trancando a consulta, e o índice único de um aviso "esperando" por consulta é a
     segunda rede;
   - **com o Reservio, só o horário que ele gravou**: o aviso não entra na fila nem sai quando a consulta está sem a
-    reserva ou com a reserva em outro horário (o 12 não respondeu), e o 24 não põe o aviso na fila quando a remarcação
-    volta com o `aviso_reservio`;
+    reserva ou com a reserva em outro horário (o 12 não respondeu); quando o Reservio confirma a remarcação (o
+    `aviso_reservio` "Remarcada também no Reservio"), o aviso sai como sem o Reservio (DEC-363, resposta 3);
   - **o texto é o da prancheta**, fixo, nunca da IA: "Sua consulta de terça, 15/12, às 09:00 mudou para quinta, 17/12, às
     13:30, com a Dra. Ana Lima. Se não puder, é só responder aqui." (sem médico, sem o "com ..."; o artigo vem do "Dr." ou
     do "Dra." do nome);

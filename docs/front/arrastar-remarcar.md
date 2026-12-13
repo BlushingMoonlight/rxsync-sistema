@@ -189,7 +189,7 @@ Ficam como estão: "Remarcar", "Permitir encaixe", "Para fazer no Reservio", "De
    contatar", também de quem já usou a conversa; com o Reservio, a reserva no horário novo) e manda pela conversa do
    WhatsApp da clínica, com o texto montado de novo (o médico de agora). Só entra na fila logo depois de uma mudança de
    horário (a edição que não muda o horário não avisa), uma vez só por consulta (a consulta trancada e o índice único),
-   e nunca com o Reservio sem resposta (o `aviso_reservio`).
+   e nunca com o Reservio sem resposta (a reserva lá fora do horário novo); com o Reservio confirmando, sai.
 4. **Desfazer:** volta ao horário antigo pelo mesmo `agenda_editar`; com o Reservio, não há "Desfazer" (desfazer seria
    outra reserva lá; resposta 3). Saiu (DEC-366): o `agenda_editar` de volta leva `desfazer_aviso` (o `id` do aviso), e a
    resposta traz `aviso_paciente.desfeito` e a mensagem; com o Reservio conectado, `aviso_paciente.desfazer` vem falso.
