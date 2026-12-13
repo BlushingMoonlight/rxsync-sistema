@@ -6,16 +6,17 @@
 outro horário na Agenda do painel da clínica. Este documento é o fluxo aprovado, para a sessão que vai escrever o código.
 
 **Estado:** o fluxo, a pesquisa e a prancheta saíram e o Jean aprovou (12/12/2026): as 5 perguntas viraram as respostas
-da seção 7 ([DEC-363](../decisoes.md#dec-363)). Funcionalidade 3.14a do catálogo, **em construção**: o servidor saiu (o 24 e o
-`sql/200`, [DEC-366](../decisoes.md#dec-366): os passos 1 a 4 da seção 5, com a prévia do texto); falta o painel. Nada do
-painel mudou ainda.
+da seção 7 ([DEC-363](../decisoes.md#dec-363)). Funcionalidade 3.14a do catálogo, **concluída**: o servidor saiu (o 24 e o
+`sql/200`, [DEC-366](../decisoes.md#dec-366)) e o painel também ([DEC-369](../decisoes.md#dec-369): o arrastar, a janela,
+o "Desfazer" e a folha "Remarcar" com os horários livres, no `painel/fonte/07_remarcar.js` do `rxsync`, testados pelo
+`scripts/painel_arrastar.mjs` de lá). A seção 1 conta como era antes.
 
 **A prancheta:** `_pranchetas/arrastar-remarcar.html` no `rxsync` (a pasta começa com "_": o GitHub Pages não a publica).
 As fotos (390, 820 e 1024 px), feitas pelo `scripts/prancheta_fotos.mjs` de lá, ficam no ramo à parte
 [`capturas-arrastar-remarcar`](https://github.com/BlushingMoonlight/rxsync-sistema/tree/capturas-arrastar-remarcar/docs/front/fotos/arrastar-remarcar).
 Os nomes, as datas e o telefone são inventados.
 
-## 1. Como é hoje (12/12/2026)
+## 1. Como era antes (12/12/2026)
 
 - A Agenda tem 4 visões: Lista, Dia, Semana e Mês ([painel-novo.md](../mapa/painel-novo.md), ação 21). Na Dia e na
   Semana, cada consulta é um retângulo na grade de horas; tocar abre a folha da consulta.
@@ -194,10 +195,12 @@ Ficam como estão: "Remarcar", "Permitir encaixe", "Para fazer no Reservio", "De
 4. **Desfazer:** volta ao horário antigo pelo mesmo `agenda_editar`; com o Reservio, não há "Desfazer" (desfazer seria
    outra reserva lá; resposta 3). Saiu (DEC-366): o `agenda_editar` de volta leva `desfazer_aviso` (o `id` do aviso), e a
    resposta traz `aviso_paciente.desfeito` e a mensagem; com o Reservio conectado, `aviso_paciente.desfazer` vem falso.
-5. **O painel, por último:** o arrastar na grade (Dia e Semana), a janela, a mensagem rápida e a folha "Remarcar" com os
-   horários livres no celular, como na prancheta; os nomes da seção 4.3 entram no dicionário no mesmo PR. O erro
+5. **O painel, por último.** Saiu (DEC-369): o arrastar na grade (Dia e Semana), a janela, a mensagem rápida e a folha "Remarcar" com os
+   horários livres no celular, como na prancheta; os nomes da seção 4.3 entraram no dicionário. O erro
    `fora_da_grade` com `feriado` (o nome do feriado) diz "É feriado (nome)" no lugar de "Fora dos horários de
-   atendimento".
+   atendimento". A folha "Remarcar" com os horários livres abre em qualquer tela (o arrastar é atalho); a dica some
+   depois de 3 remarcações na mesma aba (o painel não guarda nada no navegador); o painel coube nos 400 KB com a
+   montagem sem os comentários do CSS e sem o recuo das linhas.
 
 ## 6. O que fica de fora desta vez
 

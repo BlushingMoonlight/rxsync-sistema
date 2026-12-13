@@ -273,7 +273,7 @@ conferidor de SEO incluído) e a conferência do fluxo das telas dela.
 | 1 | a página inicial: os defeitos (o cartão "Resposta em segundos" e o aviso de cookies sem tapar nada), a seção "Segurança" e a paleta própria do `<style>` dela para o Âncora | **concluída** |
 | 2 | as outras páginas e o modelo dos guias (os 16 montados de novo; o `guias.css` na escala de 8 tamanhos) | **concluída** |
 | 3 | o painel: o botão flutuante sem cobrir conteúdo, o estado do WhatsApp sem repetir no Hoje; depois do código do arrastar para remarcar (DEC-363) | a fazer |
-| 4 | a Central (o valor em reais sem quebrar a 390 px, só o contador do Hoje vermelho), a limpeza final (o CSS sem uso, as pranchetas e o ramo `capturas-refino-visual` fora) e o `metodo.md` no estado de depois | a fazer |
+| 4 | a Central (o valor em reais sem quebrar a 390 px, só o contador do Hoje vermelho), a limpeza final (o CSS sem uso, as pranchetas e o ramo `capturas-refino-visual` fora) e o `metodo.md` no estado de depois | a Central **concluída**; a limpeza final e o `metodo.md` a fazer (depois do painel) |
 
 **O que a etapa 1 fez (13/12/2026, `rxsync`):**
 
@@ -316,3 +316,26 @@ conferidor de SEO incluído) e a conferência do fluxo das telas dela.
 - **Ficou de fora (pendência da etapa 4, a limpeza):** o `conta-excluir.html`, o `parar-de-receber.html` e o
   `teste.html` (páginas de uso, fora do sitemap, com a paleta própria), os Termos antigos (v1 a v15, que não mudam) e o
   CSS do Tailwind guardado (`privacidade.css` e `termos-2026-10-v3.css`), coberto pelo `site.css`.
+
+**O que a etapa 4 fez na Central (13/12/2026, `rxsync`):**
+
+- **Só o Âncora:** o `central/fonte/estilo.css` e o `estilo_assistente.css` usam só as variáveis do `tokens.css`: os
+  nomes próprios da Central (`--superficie-3`, `--texto-3`, `--t-11` a `--t-30`, `--r-1` a `--r-cheio`, `--nav-*`,
+  `--info-*`, `--rapida-*`) e as três cores à mão (`#EEF1F1`, `#A8DDD9`, `#1F262A`) saíram, com os quatro tamanhos de
+  letra escritos em px; o fundo de passar o mouse virou a `--borda-suave` (quase a mesma cor, nos dois modos). O
+  `verificar_site.mjs` tirou a Central das exceções: cor ou tamanho à mão nela agora bloqueia. O CSS sem uso (`.chk`,
+  `.tit-peq`) saiu.
+- **O acabamento:** o título da tela em 28 px (era 24), o número do indicador em 32 px com o espaço entre letras do
+  título, o selo de estado e o nível em 6 px (eram cápsula), o filtro em 8 px, a linha de lista e o botão com 100 ms no
+  passar do mouse; o cartão ao lado da lista ("Agora") fica do tamanho do que tem.
+- **Os defeitos:** o indicador tem largura para o número em uma linha (`minmax(232px)`; um por linha no celular): o
+  "R$ 5.388,00" não quebra mais a 390, 820 nem 1024 px (no Hoje, no Financeiro, na ficha e em Métricas). Só o contador do
+  Hoje é vermelho; o de Leads, Avisos, Saúde do sistema e o do "Mais" ficam em cinza com o número (o
+  `central_contadores.mjs` confere). Na mensagem rápida do modo escuro, o texto ficava da cor do fundo; agora ela usa as
+  cores invertidas do Âncora nos dois modos.
+- **O fluxo:** conferido tela por tela sem mudar texto, seção, nome de botão nem caminho (a lista de caminhos não
+  mudou). 390, 820 e 1024 px sem rolar para o lado, alvos de 44 px e o contraste conferidos pelo `central_telas.mjs`; as
+  capturas de antes e depois (`scripts/central_capturas.mjs`, com o n8n simulado) no artefato da Action "SEO e
+  velocidade", que as faz quando a Central muda.
+- **Ficou para o fim da etapa 4:** a limpeza final (as pranchetas, com a `refino/central.css`, e o ramo
+  `capturas-refino-visual`) e o `metodo.md` no estado de depois, depois do painel (etapa 3).

@@ -159,6 +159,11 @@ padrão de nomes da #265 (DEC-239).
 | A pergunta do D4, antes do código: o número que a assistente vai atender | **Qual número vai atender os pacientes?** (o WhatsApp do cadastro como sugestão, "Outro número" e o botão **Pedir o código**; na tela do código, **Trocar o número** volta à pergunta) | — | — | — | — | 23 `qr` com o `numero`, `rx_conexao_numero` (`sql/157`); DEC-310 |
 | Pedir outro código quando o WhatsApp não conectou | **Pedir um código novo** | — | — | — | — | 23 `qr`; DEC-285 |
 | Falar com uma pessoa da RXSync no D4 | **Preciso de ajuda** (abre um e-mail ao contato@rxsync.com.br) | — | — | — | — | — (Q-CP3-2); DEC-285 |
+| A caixa da janela de remarcar (arrastar para remarcar, DEC-363) | **Avisar o paciente no WhatsApp** (vem marcada, com o texto que sai em 1 minuto) | — | — | — | o aviso ao paciente | 24 `agenda_editar` (`avisar_paciente`), `agenda_aviso_previa`; DEC-366 |
+| O botão secundário da janela, depois de arrastar | **Voltar ao horário antigo** (na folha do celular, "Escolher outro horário") | — | — | — | — | — (só na tela) |
+| A lista da folha "Remarcar" | **Horários livres** | — | — | — | — | 24 `agenda_livres`; com o Reservio, 12 `horarios` |
+| O formulário de data e hora, na folha "Remarcar" | **Outro dia ou hora à mão** | o formulário "Remarcar" | — | — | — | 24 `agenda_editar` |
+| A mensagem rápida depois de remarcar | **Remarcada para (dia, hora)**, com "Desfazer" (sem ele com o Reservio) | — | — | — | — | 24 `agenda_editar` (`desfazer_aviso`) |
 
 ## 3. Caminhos que o servidor cita
 
@@ -328,7 +333,7 @@ passo acontece; ⚠ marca um buraco e diz como o rebranding cobre (ou por que fi
 | Marcar paga | equipe | Agenda → selo "Não paga" na linha |
 | Nova consulta | equipe | Agenda › "Nova consulta" → preencher → Salvar |
 | Bloquear horário | equipe | Agenda › ⋯ › Bloquear horário → Salvar |
-| Remarcar | equipe | Agenda → consulta → Remarcar → Salvar |
+| Remarcar | equipe | Agenda (Dia ou Semana) → arrastar a consulta → Remarcar; ou Agenda → consulta → Remarcar → o horário livre → Remarcar (DEC-363) |
 | Cancelar | equipe | Agenda → consulta → Cancelar → confirmar |
 | Enviar o link de pagamento | equipe | Agenda → consulta → Enviar link → confirmar |
 | Achar um paciente | equipe | Pacientes → buscar → tocar |
@@ -369,7 +374,7 @@ Nível = nível de confirmação (seção 7, regra 8). Workflow 24 quando não d
 | 15 | Ver as consultas novas | Hoje › Precisa de você | item → Agenda, filtro Novas | — | `agenda_listar` | equipe | várias/dia |
 | 16 | Ver os documentos recebidos | Hoje › Precisa de você | item → Agenda › Documentos | — | `agenda_documentos` | equipe | semanal |
 | 17 | Ver as não pagas | Hoje › Precisa de você | item → Agenda, filtro Não pagas | — | `agenda_listar` (`nao_pagas`) | equipe | diária |
-| 17a | Ver as sem telefone e completar (DEC-329) | Hoje › Precisa de você | item → Agenda, filtro Sem telefone → consulta → "Remarcar" | 4 até salvar | `agenda_listar` (`sem_telefone`), `agenda_editar` | equipe | depois de importar |
+| 17a | Ver as sem telefone e completar (DEC-329) | Hoje › Precisa de você | item → Agenda, filtro Sem telefone → consulta → "Remarcar" → "Outro dia ou hora à mão" (DEC-369) | 5 até salvar | `agenda_listar` (`sem_telefone`), `agenda_editar` | equipe | depois de importar |
 | 17a | Ver o que fazer no Reservio (DEC-248) | Hoje › Precisa de você | item → Agenda, filtro Para fazer no Reservio | — | 12 `status` (`pendencias`) | equipe | semanal |
 | 18 | Ver resultados | Hoje (números do mês) | link → Resultados | — | `indicadores` | dono | semanal |
 | 19 | Trocar o período (7/30/90) | Resultados | escolha · no lugar | — | `indicadores` (`dias`) | dono | mensal |
@@ -382,6 +387,8 @@ Nível = nível de confirmação (seção 7, regra 8). Workflow 24 quando não d
 | 26 | Bloquear horário | Agenda › ⋯ Mais | botão → folha | 1 | `agenda_criar` (`servico = BLOQUEIO`) | equipe, dono | semanal |
 | 27 | Abrir uma consulta | Agenda | linha ou calendário → folha ou ao lado | — | (dados do `agenda_listar`) | equipe | várias/dia |
 | 28 | Editar ou remarcar | Consulta | formulário · no lugar | 1 | `agenda_editar` | equipe | diária |
+| 28a | Arrastar para remarcar (3.14a, DEC-363) | Agenda, nas visões Dia e Semana (computador e iPad; no iPad, segurar meio segundo) | arrastar de 15 em 15 minutos, os livres marcados → janela (nível 2) com "Avisar o paciente no WhatsApp" → "Remarcar" → mensagem rápida com "Desfazer" (sem ele com o Reservio); o bloqueio não arrasta | 1 gesto + 1 | 24 `agenda_livres`, `agenda_aviso_previa`, `agenda_editar` (`avisar_paciente`, `desfazer_aviso`); 12 `horarios` com o Reservio | equipe | diária |
+| 28b | Remarcar pelos horários livres (3.14a) | folha da consulta › "Remarcar" (celular e qualquer tela) | folha "Remarcar (nome)": os dias, os horários livres a um toque e "Outro dia ou hora à mão" (o formulário de antes) → a mesma janela | 4 | 24 `agenda_livres`; 12 `horarios` com o Reservio | equipe | diária |
 | 29 | Permitir encaixe | Consulta | caixa (depois do erro "conflito" ou "fora da grade"; não aparece com o Reservio conectado, DEC-248) | — | `agenda_criar` / `agenda_editar` | equipe | semanal |
 | 30 | Escolher médico e tipo | Consulta | lista de escolha | — | (lista do `agenda_medicos_listar`) | equipe | várias/dia (modo médicos) |
 | 31 | Enviar o link ao criar | Nova consulta | caixa desmarcada | — | `agenda_criar` (`enviar_link`) | equipe | diária (com pagamento) |
