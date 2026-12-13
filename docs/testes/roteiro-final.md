@@ -500,11 +500,20 @@ a primeira clínica de verdade pode conectar.
     - Toque num deles. ✅ O botão vira "Salvar" com a hora.
     - Salve. ✅ "Lançada também no Reservio…" e a reserva no Reservio na hora.
     - Tente salvar sem escolher o serviço. ✅ "Escolha o serviço do Reservio." e nada é gravado.
-  - **Remarcar.** Toque na consulta e em "Remarcar".
-    - ✅ A folha abre com "Manter" o horário escolhido.
+  - **Remarcar pela folha.** Toque na consulta marcada com o serviço do Reservio e em "Remarcar".
+    - ✅ A folha abre com "Marcada para:" (o dia, a hora e o serviço), os 7 dias a partir de hoje e, no dia tocado, os horários livres que vêm do Reservio.
+    - Toque noutro dia. ✅ Os livres mudam para aquele dia; num dia sem vaga, "Nenhum horário livre neste dia. Escolha outro dia."
+    - Toque num horário livre. ✅ A janela "Remarcar a consulta de …?" mostra o "De" e o "Para" e diz "Livre no Reservio", que a reserva antiga entra em "Para fazer no Reservio" e que depois não há "Desfazer".
+    - Toque em "Remarcar". ✅ "Remarcada para …", a reserva nova no Reservio na hora e a tarefa da reserva antiga, **feito pela equipe**; a mensagem rápida vem sem "Desfazer".
+  - **Remarcar à mão.** Abra a consulta de novo e vá em Remarcar › "Outro dia ou hora à mão".
+    - ✅ Abre o formulário da consulta, com "Manter" o horário escolhido.
     - Corrija só o telefone e salve. ✅ "Salvo.", sem nada novo no Reservio.
-    - Se a interna tiver médicos (o "Dr. Teste" da parte M), abra "Remarcar" de novo e troque o médico ou o tipo. ✅ O "Manter" sai, e a folha pede um dos horários livres.
-    - Remarque de novo, agora tocando num horário livre. ✅ "Remarcada também no Reservio" e a tarefa da reserva antiga, **feito pela equipe**.
+    - Se a interna tiver médicos (o "Dr. Teste" da parte M), volte a Remarcar › "Outro dia ou hora à mão" e troque o médico ou o tipo. ✅ O "Manter" sai, e o formulário pede um dos horários livres.
+  - **Arrastar na Agenda** (no computador ou no iPad, na grade do dia). Arraste a consulta com o serviço do Reservio para um horário livre.
+    - ✅ Nada é gravado ao soltar: abre a mesma janela, com "Livre no Reservio" e o aviso de que não há "Desfazer".
+    - Toque em "Voltar ao horário antigo". ✅ A consulta continua onde estava.
+    - Arraste de novo e toque em "Remarcar". ✅ Como na folha: a reserva nova no Reservio, a tarefa da antiga e a mensagem rápida sem "Desfazer".
+    - Arraste para um horário ocupado no Reservio. ✅ "Esse horário não está livre no Reservio", com até 3 horários livres perto dele e "Deixar como estava"; nada é gravado.
   - **Horário que foi ocupado.** Abra "Nova consulta", escolha um horário livre e, antes de salvar, ocupe esse horário direto no Reservio. Salve.
     ✅ "O Reservio não tem … livre", com outros horários, e a consulta não é criada.
   - **Cancelar consulta.** ✅ "Cancele também no Reservio" e a tarefa com **a equipe** (nunca "o paciente cancelou pelo WhatsApp").

@@ -21,7 +21,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-369**; a DEC-368 (o assistente de gestão e o serviço do Reservio, #220), a DEC-367 (o refino visual), a DEC-366 (o servidor do aviso do arrastar para remarcar), a DEC-365 (a parte 1 do Reservio, #220), a DEC-364 (os avisos do workflow 10), a DEC-363 (o arrastar para remarcar), a DEC-362 (o Pacote B da #265), a DEC-360 e a DEC-361 já entraram; estão reservadas a DEC-354 (do #450, tirar uma clínica do programa de indicação) e a DEC-356; a DEC-355, a DEC-357 (do #470, o registro e o limite da leitura do orquestrador), a DEC-358 e a DEC-359 já entraram; a DEC-347 está reservada para outro PR; a DEC-342 é do #450 (indicação); as DEC-295 a DEC-310 são dos PRs da pilha aberta em 08/12/2026, e as DEC-311 a DEC-313, dos consertos do Reservio),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-370**; a DEC-369 (o painel do arrastar para remarcar), a DEC-368 (o assistente de gestão e o serviço do Reservio, #220), a DEC-367 (o refino visual), a DEC-366 (o servidor do aviso do arrastar para remarcar), a DEC-365 (a parte 1 do Reservio, #220), a DEC-364 (os avisos do workflow 10), a DEC-363 (o arrastar para remarcar), a DEC-362 (o Pacote B da #265), a DEC-360 e a DEC-361 já entraram; estão reservadas a DEC-354 (do #450, tirar uma clínica do programa de indicação) e a DEC-356; a DEC-355, a DEC-357 (do #470, o registro e o limite da leitura do orquestrador), a DEC-358 e a DEC-359 já entraram; a DEC-347 está reservada para outro PR; a DEC-342 é do #450 (indicação); as DEC-295 a DEC-310 são dos PRs da pilha aberta em 08/12/2026, e as DEC-311 a DEC-313, dos consertos do Reservio),
 correspondente.
 
 ## Índice
@@ -369,12 +369,13 @@ correspondente.
 | [DEC-336](#dec-336) | As mensagens que chegam com o WhatsApp desconectado não são respondidas na reconexão (fica a DEC-272) | vigente | — |
 | [DEC-337](#dec-337) | A `RX-TESTE` é a clínica de teste da cobrança (`sql/180`) e do roteiro de testes; o workflow 02 aceita a `RX-TESTE` | vigente | — |
 | [DEC-343](#dec-343) | APAGA DADO: a clínica de teste antiga, `RX-TESTE-INTERNA`, sai do banco de produção pelo "Excluir" da Central (`sql/186`), com o ok do Jean e o snapshot do dia | vigente | — |
+| [DEC-369](#dec-369) | Arrastar para remarcar, o painel (3.14a concluída): o arrastar na Dia e na Semana, a janela com a prévia do aviso, o "Desfazer" (sem ele com o Reservio), a folha "Remarcar" com os horários livres em qualquer tela e o nome do feriado no erro; a montagem do painel sem os comentários do CSS e sem o recuo das linhas, para caber nos 400 KB | vigente | — |
 | [DEC-368](#dec-368) | O assistente de gestão escolhe o serviço do Reservio ao marcar: entende ou pergunta pelo nome dos serviços de lá (a lista que o 12 lê), confere o nome no "Validar ação" (nunca por parecido) e manda o código pelo 24 ao 12; o nome que não bate não marca nada e volta com os nomes; sem o Reservio, nada muda | vigente | — |
 | [DEC-367](#dec-367) | O refino visual: o plano enxuto do Jean (as 10 respostas) e a etapa 0, o Âncora refinado (só a Inter, a escala de 8 tamanhos, título de uma cor, cantos, borda suave das listas, tempos até 250 ms, sombra só no que flutua, margem do foco) e o conferidor de SEO e velocidade na CI do `rxsync` | vigente | — |
 | [DEC-366](#dec-366) | Arrastar para remarcar: o servidor (o 24 e o `sql/200`): o mesmo `agenda_editar`, o aviso espera 1 minuto no banco e é conferido de novo na hora, o "Desfazer" o segura, o texto fixo da prancheta; os horários livres da consulta (`agenda_livres`) e a prévia do texto (`agenda_aviso_previa`) | vigente | — |
 | [DEC-364](#dec-364) | O 10 avisa mesmo quando a IA falha: o "Chamado aberto agora?" e o "Avisar (assinatura)?" sobem no desenho, acima do ramo da IA, e rodam antes dele; o aviso do dono não confirmado passa pelo "Avisar hoje (dono)?" e sai uma vez por dia (o `{success: true}` do Postgres não dispara o aviso) | vigente | — |
 | [DEC-365](#dec-365) | A #220 dividida: a parte 1 (o Reservio certo para quem já usa, sem recurso novo) está na `main`; o aviso "Lance também no Reservio" diz o que fazer conforme quem marcou (painel, assistente de gestão ou API); a parte 2 fica listada, para o Jean ordenar | vigente | — |
-| [DEC-363](#dec-363) | O arrastar para remarcar na Agenda aprovado (as 5 respostas do Jean): a janela ao soltar, o aviso ao paciente marcado e 1 minuto depois, com o Reservio sem "Desfazer", o bloqueio não arrasta, de 15 em 15 minutos; o código depois | vigente (em construção: o servidor saiu, DEC-366; falta o painel) | — |
+| [DEC-363](#dec-363) | O arrastar para remarcar na Agenda aprovado (as 5 respostas do Jean): a janela ao soltar, o aviso ao paciente marcado e 1 minuto depois, com o Reservio sem "Desfazer", o bloqueio não arrasta, de 15 em 15 minutos; o código depois | vigente (concluída: o servidor, DEC-366, e o painel, DEC-369) | — |
 | [DEC-362](#dec-362) | O Pacote B da #265, os nomes do n8n: os workflows 04, 05, 13 e 24 passam a "Central RXSync", "Coleta da Central", "Assistente de gestão" e "Painel da clínica"; os webhooks, os agendamentos, as notas principais e as maiúsculas no padrão da DEC-239; "Precisa de você" no aviso interno do 10; a nota "Sair do sandbox" com os 25 nós. Sem mudar comportamento | vigente | — |
 | [DEC-361](#dec-361) | O 08 avisa a falha do Claude e a reserva ligada antes de perguntar à OpenAI (os dois "Notificar" acima no desenho): quem chama o 08 recebe a resposta da OpenAI, e não a saída do aviso; os cenários que dependiam da ordem antiga foram ajustados | vigente (o que dizia do 10, corrigido pela DEC-364) | — |
 | [DEC-360](#dec-360) | O simulador dos cenários segue o n8n 2.x: a ordem v1 (o ramo de cima no desenho roda inteiro antes do de baixo, depth-first; o noOp roda e o laço do "Um de cada vez" dá a volta) e o `{success: true}` do Postgres que roda uma consulta que não é só SELECT e não devolve linha | vigente | — |
@@ -11428,3 +11429,37 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
 - **Código antigo:** —
 - **Origem:** a parte 2 da #220, primeiro item, decidido pelo Jean e trazido pelo orquestrador em 13/12/2026.
 - **Mapa:** `docs/mapa/atendimento.md` (as seções do 12 e do 13 e as decisões).
+
+### DEC-369
+**Arrastar para remarcar: o painel (a 3.14a concluída)**
+- **Data:** 13/12/2026.
+- **Contexto:** o fluxo e a prancheta aprovados (DEC-363) e o servidor publicado (DEC-366); faltava a tela. O painel
+  estava em 406.752 bytes, com menos de 3 KB livres até o limite de 400 KB (`docs/front/plano.md`), e o arrastar não
+  cabia (420.190 bytes).
+- **Decisão:**
+  - **a tela, só o que a prancheta e o [documento](front/arrastar-remarcar.md) dizem:** na Agenda, visões Dia e Semana,
+    no computador (clicar e arrastar) e no iPad (segurar meio segundo), a consulta futura anda de 15 em 15 minutos, com
+    os livres marcados (`agenda_livres`; com o Reservio, o 12 `horarios` de cada dia à mostra); o bloqueio não arrasta;
+    soltar nunca grava: abre a janela "Remarcar a consulta de (nome)?" com o "de", o "para", a caixa "Avisar o paciente
+    no WhatsApp" marcada e o texto (`agenda_aviso_previa`); "Remarcar" é o `agenda_editar` de sempre, com
+    `avisar_paciente`; a mensagem rápida "Remarcada para (dia, hora)" traz "Desfazer" (o `agenda_editar` de volta com
+    `desfazer_aviso`), menos com o Reservio;
+  - **fora dos livres:** "Esse horário já tem consulta" (com quem está lá) ou "Esse horário não está livre", com
+    "Permitir encaixe"; com o Reservio, o horário é conferido lá ao soltar e, ocupado, a janela mostra até 3 livres perto;
+  - **o feriado:** o erro `fora_da_grade` com `feriado` diz "É feriado (nome)" no lugar de "Fora dos horários de
+    atendimento", na janela e no formulário de sempre (Nova consulta e "Outro dia ou hora à mão");
+  - **o "Remarcar" da consulta** abre, em qualquer tela, a folha "Remarcar (nome)" com 7 dias e os horários livres a um
+    toque; o formulário de antes fica em "Outro dia ou hora à mão" (o arrastar é atalho, nunca o único jeito);
+  - **a dica** "Arraste a consulta para outro horário." some depois de 3 remarcações na mesma aba: o painel não guarda
+    nada no navegador além da sessão e da lembrança do aparelho;
+  - **o peso:** a montagem (`scripts/painel_montar.mjs` do `rxsync`) deixa de fora os comentários do CSS e o recuo das
+    linhas, como já fazia com as linhas de comentário do código; as fontes não mudam, e nenhum texto do código passa por
+    várias linhas nem tem crase. O painel ficou em 403.990 bytes (394,5 KB).
+- **Por quê:** é o desenho aprovado; a montagem enxuta abre espaço sem tirar nada que a clínica vê ou usa (decisão do
+  Jean, 13/12/2026, "Limpar a montagem").
+- **Descartado:** cortar parte do arrastar para caber; guardar a contagem da dica no navegador.
+- **Situação:** vigente.
+- **Código antigo:** —
+- **Origem:** o pedido do Jean de 12/12/2026 (DEC-363), trazido pelo orquestrador em 13/12/2026.
+- **Mapa:** `docs/mapa/painel.md` (Agenda), `docs/mapa/painel-novo.md` (dicionário e ações 28a e 28b),
+  `docs/mapa/funcionalidades.md` (3.14a).
