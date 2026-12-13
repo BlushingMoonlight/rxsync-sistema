@@ -434,6 +434,12 @@ Cada ponto leva o rótulo dele: [anotação], [risco aceito, DEC-NNN] ou [pendê
    "É o dono?" (nem responde nem conta): a mensagem de verdade do dono sem o registro (a Evolution fora ou lenta, um áudio
    não gravado) também fica sem resposta. Na conversa com um paciente, segue como antes ao atendimento (DEC-272): se a
    Evolution não achar a mensagem que a clínica mandou ao paciente, a assistente pode responder a ela.
+14. **[anotação]** **Os avisos do 10 rodam antes do ramo da IA** (DEC-364). Pela ordem do n8n (o ramo de cima no
+   desenho roda inteiro antes do de baixo, DEC-360), o "Chamado aberto agora?" fica acima do "Mandar o recebi?" e o
+   "Avisar (assinatura)?" acima do "Seguir?": se o "Perguntar à IA" ou o "Enviar resposta no Chatwoot" falham (eles não
+   continuam se falhar), o aviso já saiu. O aviso do dono não confirmado passa pelo "Avisar hoje (dono)?": com a marca do
+   dia já gravada, o Postgres devolve `{success: true}` e o aviso não sai de novo. Nó novo que só avisa, ao lado de um
+   ramo que pode parar a execução, fica acima dele no desenho.
 
 **Auditoria "pente fino" de 19/10/2026** (cruzamentos de 20 e 21/10/2026, [`docs/auditorias/`](../auditorias/LEIA-ME.md), DEC-118):
 - #155 e #156 resolvidas no pacote 3 (DEC-122 e DEC-123). A regra do "parar" é a mesma no 11 e no 14 (a do 10 saiu com a retomada, DEC-282) e o
@@ -504,3 +510,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-321](../decisoes.md#dec-321) · A IA do 10 e do 13 pelo 08 (o Claude Sonnet 5.5, esforço baixo, com a OpenAI de reserva), sem o nó de agente; cada clínica passa quando a chave e os Termos v14 deixam (a espera pelos Termos v14 saiu na DEC-332)
 - [DEC-327](../decisoes.md#dec-327) · Mensagem da própria clínica nunca é pergunta ao assistente de gestão
 - [DEC-358](../decisoes.md#dec-358) · A regra `Channel::WebWidget` do 10 (`rx_mensagem_reservar`, `sql/163`) fica depois de a caixa do site sair do Chatwoot: ela protege qualquer caixa de chat de site que não seja de uma clínica; hoje, na prática, o chat de teste (o comentário do "Reservar mensagem")
+- [DEC-364](../decisoes.md#dec-364) · O 10 avisa mesmo quando a IA falha (os IF dos avisos acima do ramo da IA) e o aviso do dono não confirmado sai uma vez por dia (o "Avisar hoje (dono)?")
