@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 13 (DEC-369): com o Reservio conectado, a consulta marcada pelo assistente com o serviço do Reservio vai ao painel com forcar = true, a mesma regra da Nova consulta: quem confere o horário é o Reservio, não a grade da RXSync. Dados inventados. (antes: psql -f scripts/cenarios/12_reservio_dados.sql -c \"UPDATE cadastro SET dono_pode_editar = 'SIM', assistente_dono_ativa = 'SIM' WHERE cliente_id IN ('rsv-cli', 'rsv-sem')\")",
+  "_sobre": "Workflow 13 (DEC-371): com o Reservio conectado, a consulta marcada pelo assistente com o serviço do Reservio vai ao painel com forcar = true, a mesma regra da Nova consulta: quem confere o horário é o Reservio, não a grade da RXSync. Dados inventados. (antes: psql -f scripts/cenarios/12_reservio_dados.sql -c \"UPDATE cadastro SET dono_pode_editar = 'SIM', assistente_dono_ativa = 'SIM' WHERE cliente_id IN ('rsv-cli', 'rsv-sem')\")",
   "inicio": "Ler cadastro (ação)",
   "itens": [
     {}

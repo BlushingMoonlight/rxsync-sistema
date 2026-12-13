@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 24 com o Reservio (DEC-369, sem mudança no 24): a remarcação pelo assistente de gestão da consulta sem serviço do Reservio (a tarefa Lance no Reservio) chega com o código do serviço e forcar = true, e o \"Pedido ao 12\" passa ao 12 o serviço, a remarcação e quem remarcou (assistente). (antes: psql -f scripts/cenarios/12_reservio_dados.sql -c \"INSERT INTO agendamentos (id, cliente_id, nome_paciente, telefone_paciente, servico, inicio, fim, status, criado_por, criado_em) VALUES (9905, 'rsv-cli', 'Paciente Inventado', '48900000001', 'consulta', '@DIA+1@T15:00:00Z', '@DIA+1@T15:40:00Z', 'confirmado', 'manual', now())\")",
+  "_sobre": "Workflow 24 com o Reservio (DEC-371, sem mudança no 24): a remarcação pelo assistente de gestão da consulta sem serviço do Reservio (a tarefa Lance no Reservio) chega com o código do serviço e forcar = true, e o \"Pedido ao 12\" passa ao 12 o serviço, a remarcação e quem remarcou (assistente). (antes: psql -f scripts/cenarios/12_reservio_dados.sql -c \"INSERT INTO agendamentos (id, cliente_id, nome_paciente, telefone_paciente, servico, inicio, fim, status, criado_por, criado_em) VALUES (9905, 'rsv-cli', 'Paciente Inventado', '48900000001', 'consulta', '@DIA+1@T15:00:00Z', '@DIA+1@T15:40:00Z', 'confirmado', 'manual', now())\")",
   "_sessao": "rsv-cli",
   "inicio": "Porteiro",
   "itens": [

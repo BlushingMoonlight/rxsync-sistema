@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 13 (DEC-369): a remarcação da consulta que já tem o serviço do Reservio fica como antes, também com o nome de um serviço de lá: sem o código e sem o forcar (o 12 usa o serviço da consulta). Dados inventados. (antes: psql -f scripts/cenarios/12_reservio_dados.sql -c \"UPDATE cadastro SET dono_pode_editar = 'SIM', assistente_dono_ativa = 'SIM' WHERE cliente_id IN ('rsv-cli', 'rsv-sem')\")",
+  "_sobre": "Workflow 13 (DEC-371): a remarcação da consulta que já tem o serviço do Reservio fica como antes, também com o nome de um serviço de lá: sem o código e sem o forcar (o 12 usa o serviço da consulta). Dados inventados. (antes: psql -f scripts/cenarios/12_reservio_dados.sql -c \"UPDATE cadastro SET dono_pode_editar = 'SIM', assistente_dono_ativa = 'SIM' WHERE cliente_id IN ('rsv-cli', 'rsv-sem')\")",
   "inicio": "Ler cadastro (ação)",
   "itens": [
     {}

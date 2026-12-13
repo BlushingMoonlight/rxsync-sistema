@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 12 chamado pelo 24 (DEC-369, sem mudança no 12): a consulta sem serviço do Reservio (a tarefa Lance no Reservio), remarcada pelo assistente de gestão com o serviço de lá, vai ao Reservio na hora, com aquele serviço, sem virar outra tarefa \"lancar\". (antes: psql -f scripts/cenarios/12_reservio_dados.sql -c \"INSERT INTO agendamentos (id, cliente_id, nome_paciente, telefone_paciente, servico, inicio, fim, status, criado_por, criado_em) VALUES (9905, 'rsv-cli', 'Paciente Inventado', '5548900000001', 'Primeira consulta presencial', '@DIA+2@T13:00:00Z', '@DIA+2@T13:40:00Z', 'confirmado', 'manual', now())\")",
+  "_sobre": "Workflow 12 chamado pelo 24 (DEC-371, sem mudança no 12): a consulta sem serviço do Reservio (a tarefa Lance no Reservio), remarcada pelo assistente de gestão com o serviço de lá, vai ao Reservio na hora, com aquele serviço, sem virar outra tarefa \"lancar\". (antes: psql -f scripts/cenarios/12_reservio_dados.sql -c \"INSERT INTO agendamentos (id, cliente_id, nome_paciente, telefone_paciente, servico, inicio, fim, status, criado_por, criado_em) VALUES (9905, 'rsv-cli', 'Paciente Inventado', '5548900000001', 'Primeira consulta presencial', '@DIA+2@T13:00:00Z', '@DIA+2@T13:40:00Z', 'confirmado', 'manual', now())\")",
   "inicio": "Quando chamado (24 ou IA do 10)",
   "itens": [
     {

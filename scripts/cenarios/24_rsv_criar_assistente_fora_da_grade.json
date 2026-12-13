@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 24 com o Reservio (DEC-369, sem mudança no 24): a consulta que o assistente de gestão marca com o serviço do Reservio chega com forcar = true, como a da Nova consulta, e não passa pela grade da RXSync: fora dela (19h20, a grade vai até as 18h), o pedido segue ao 12, que confere no Reservio. (antes: psql -f scripts/cenarios/12_reservio_dados.sql)",
+  "_sobre": "Workflow 24 com o Reservio (DEC-371, sem mudança no 24): a consulta que o assistente de gestão marca com o serviço do Reservio chega com forcar = true, como a da Nova consulta, e não passa pela grade da RXSync: fora dela (19h20, a grade vai até as 18h), o pedido segue ao 12, que confere no Reservio. (antes: psql -f scripts/cenarios/12_reservio_dados.sql)",
   "_sessao": "rsv-cli",
   "inicio": "Porteiro",
   "itens": [

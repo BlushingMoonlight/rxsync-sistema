@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 13 (DEC-369): sem o Reservio, a consulta marcada pelo assistente continua passando pela grade da RXSync (forcar = false, sem o encaixe), como antes. Dados inventados. (antes: psql -f scripts/cenarios/12_reservio_dados.sql -c \"UPDATE cadastro SET dono_pode_editar = 'SIM', assistente_dono_ativa = 'SIM' WHERE cliente_id IN ('rsv-cli', 'rsv-sem')\")",
+  "_sobre": "Workflow 13 (DEC-371): sem o Reservio, a consulta marcada pelo assistente continua passando pela grade da RXSync (forcar = false, sem o encaixe), como antes. Dados inventados. (antes: psql -f scripts/cenarios/12_reservio_dados.sql -c \"UPDATE cadastro SET dono_pode_editar = 'SIM', assistente_dono_ativa = 'SIM' WHERE cliente_id IN ('rsv-cli', 'rsv-sem')\")",
   "inicio": "Ler cadastro (ação)",
   "itens": [
     {}
