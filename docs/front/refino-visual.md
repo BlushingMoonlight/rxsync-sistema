@@ -5,7 +5,8 @@ O que é: a pesquisa e a proposta para dar ao site, ao painel e à Central o aca
 por vez. O Jean respondeu as 10 perguntas e decidiu o **plano enxuto** em 12/12/2026 (DEC-367, seção 7): só os
 acabamentos necessários, bons e fáceis. A **etapa 0 saiu** (o Âncora refinado no `tokens.css`, a Figtree fora e o
 conferidor de SEO e velocidade na CI do `rxsync`), e a **etapa 1 saiu** (a página inicial no Âncora, sem paleta
-própria); as etapas 2 a 4 aplicam o resto, uma de cada vez (seção 8).
+própria), e a **etapa 2 saiu** (as outras páginas e o modelo dos guias); as etapas 3 e 4 aplicam o resto, uma de cada
+vez (seção 8).
 
 **Isto é ajuste fino do design atual, não redesenho.** Os mesmos textos, as mesmas seções, a mesma ordem, os mesmos
 endereços, as mesmas funções, os mesmos moldes (A a H) e a mesma árvore. Muda só o acabamento: tipografia, escala,
@@ -186,7 +187,7 @@ no painel), escuro só por escolha.
 | Cartão flutuante do topo da home | desce para fora do cabeçalho do aparelho; sombra de flutuante | não cobre o nome da conversa | Stanford 10 |
 | Conversa de exemplo (home) | balões na paleta do Âncora; sem grade de pontos no balão | menos complexidade, paleta única | P: Tuch |
 | Título da home | uma cor só | simplicidade | P: Tuch |
-| Aviso de cookies | faixa fina no pé, em vez de cartão flutuante; **mesmo texto, mesmos dois botões de mesmo peso, mesma regra de consentimento** | deixa de cobrir o botão principal | Stanford 9; WCAG 2.4.11 |
+| Aviso de cookies | só a sobreposição (decisão 5): o aviso continua cartão flutuante e, a partir de 768 px, fica no canto direito, sem cobrir o botão principal; **mesmo texto, mesmos dois botões de mesmo peso, mesma regra de consentimento** | deixa de cobrir o botão principal | Stanford 9; WCAG 2.4.11 |
 | Cartão, passo, plano | raios da escala (12), sem sombra | consistência | P |
 | Seção "Segurança" da home | clara, com as mesmas regras das outras seções (a classe `sec-escura` saiu na etapa 1; pergunta 7) | uma família só | P |
 
@@ -270,7 +271,7 @@ conferidor de SEO incluído) e a conferência do fluxo das telas dela.
 | --- | --- | --- |
 | 0 | o conferidor de SEO e velocidade e o Âncora refinado (a Figtree sai) | **concluída** |
 | 1 | a página inicial: os defeitos (o cartão "Resposta em segundos" e o aviso de cookies sem tapar nada), a seção "Segurança" e a paleta própria do `<style>` dela para o Âncora | **concluída** |
-| 2 | as outras páginas e o modelo dos guias (os 16 montados de novo; o `guias.css` na escala de 8 tamanhos) | a fazer |
+| 2 | as outras páginas e o modelo dos guias (os 16 montados de novo; o `guias.css` na escala de 8 tamanhos) | **concluída** |
 | 3 | o painel: o botão flutuante sem cobrir conteúdo, o estado do WhatsApp sem repetir no Hoje; depois do código do arrastar para remarcar (DEC-363) | a fazer |
 | 4 | a Central (o valor em reais sem quebrar a 390 px, só o contador do Hoje vermelho), a limpeza final (o CSS sem uso, as pranchetas e o ramo `capturas-refino-visual` fora) e o `metodo.md` no estado de depois | a fazer |
 
@@ -291,3 +292,27 @@ conferidor de SEO incluído) e a conferência do fluxo das telas dela.
 - **O fluxo:** conferido sem mudar texto nem seção: promessa, prova, teste ao vivo, calculadora, como funciona, o que
   faz, painel, segurança, preços, dúvidas e chamada final (a ordem da P7), uma chamada só (os nomes do botão seguem
   como estão: unificar saiu do plano). O conferidor de SEO ficou "tudo igual".
+
+**O que a etapa 2 fez (13/12/2026, `rxsync`):**
+
+- **As outras páginas:** Preços, o Painel da clínica e a página do anúncio com o título no display do Âncora (34 a 48
+  px, com o espaço entre letras do display), o preço em 32 px (era 40), os tamanhos em `rem` da página do anúncio na
+  escala e a animação do assistente de gestão no tempo de entrada (240 ms, era 220 ms sem token). A Política e os Termos
+  (a v16 e o `/termos/`, montado pelo `termos_fixo.mjs`) com o estilo da página só nos tokens (as cores à mão saíram,
+  porque o `site.css` já pintava; as regras sem uso da v16, como `.faq-*`, `.select-field` e `.mockup-scroll`, saíram);
+  sem versão nova, porque o texto não mudou. O Contratar, a 404, o `onboarding.html` e o `conectar.html` já estavam só
+  nos tokens.
+- **A moldura e o aviso de cookies:** a moldura de celular e o `consentimento.css` sem cor, tamanho, canto ou sombra à
+  mão (o aviso com a sombra de janela; o botão do chat com a de flutuante); o texto, os dois botões e o consentimento
+  iguais. O `verificar_site.mjs` trava cor à mão nos dois.
+- **O modelo dos guias:** o `guias.css` na escala (o título 32 e 28 px no computador, 28 e 24 no celular; o subtítulo 20
+  e 18; o texto 18, linha de 28; os 15, 13, 21 e 22 px viraram 14, 16 ou 20) e os 16 guias montados de novo pelo
+  `guias_montar.mjs` (o HTML deles não mudou: o estilo vem todo do `guias.css`). O aviso do `verificar_site.mjs` virou
+  bloqueio.
+- **O fluxo:** conferido sem mudar texto nem seção (Preços: promessa, planos, comparação, implantação, condições,
+  perguntas e chamada final; o Painel da clínica e o anúncio, a ordem de página de venda com uma chamada só; o guia:
+  caminho, título, resposta curta, leitura, a RXSync, perguntas e chamada; a Política e os Termos, documento). O
+  conferidor de SEO ficou "tudo igual"; as capturas de 390, 820 e 1024 px, antes e depois, no artefato do PR.
+- **Ficou de fora (pendência da etapa 4, a limpeza):** o `conta-excluir.html`, o `parar-de-receber.html` e o
+  `teste.html` (páginas de uso, fora do sitemap, com a paleta própria), os Termos antigos (v1 a v15, que não mudam) e o
+  CSS do Tailwind guardado (`privacidade.css` e `termos-2026-10-v3.css`), coberto pelo `site.css`.
