@@ -350,8 +350,10 @@ flowchart LR
 ## Visual e identidade (DEC-156, entrega 4 do novo front)
 
 - **Visual:** todas as páginas públicas usam o Âncora: `assets/ancora/tokens.css` (cores e tamanhos) antes do estilo da
-  página e `assets/ancora/site.css` (a ponte das classes antigas para o Âncora) depois. A página inicial tem o bloco
-  "Âncora" no fim do estilo dela. Branco predominante, sem área escura grande, sem degradê nem sombra de cartão, a marca
+  página e `assets/ancora/site.css` (a ponte das classes antigas para o Âncora) depois. A página inicial carrega só o
+  `tokens.css` (sem o `site.css` e sem o `fontes.css`), e o estilo dela usa só as variáveis do Âncora, sem paleta própria
+  (refino visual, etapa 1, DEC-367); o aviso de cookies, nela, fica no canto direito a partir de 768 px, para não cobrir
+  o botão principal do topo, e o rodapé reserva 104 px embaixo para o botão do chat. Branco predominante, sem área escura grande, sem degradê nem sombra de cartão, a marca
   (petróleo) só no botão principal, no link e no selecionado, o verde só para "deu certo", só a Inter (a Figtree saiu,
   DEC-367), títulos de uma cor só. O texto da Política e dos Termos não mudou (só o visual da Política e da v7).
 - **O conferidor de SEO e de velocidade (DEC-367):** o `scripts/seo.mjs` do `rxsync` guarda, por página, o título, a
@@ -686,7 +688,7 @@ o W-07 e o W-08 (#161) e o N-07 (#101, as promessas sem prova na Política) saí
 Decisões do [registro](../decisoes.md) que valem para esta página. Decisão nova que mexe nesta parte do sistema entra aqui também (DEC-008).
 
 - [DEC-003](../decisoes.md#dec-003) · Mudança no site e no n8n: um PR em cada, n8n primeiro
-- [DEC-367](../decisoes.md#dec-367) · O refino visual (etapa 0): o Âncora refinado (só a Inter, a escala de 8 tamanhos, título de uma cor, cantos, borda suave, tempos, sombra só no que flutua, margem do foco) e o conferidor de SEO e velocidade
+- [DEC-367](../decisoes.md#dec-367) · O refino visual (etapas 0 e 1; a 1 é a página inicial): o Âncora refinado (só a Inter, a escala de 8 tamanhos, título de uma cor, cantos, borda suave, tempos, sombra só no que flutua, margem do foco) e o conferidor de SEO e velocidade
 - [DEC-009](../decisoes.md#dec-009) · A demonstração do Enterprise continua no site público
 - [DEC-011](../decisoes.md#dec-011) · Política v8: só o link para os Termos
 - [DEC-042](../decisoes.md#dec-042) · Mini teste sem CAPTCHA, com limites
