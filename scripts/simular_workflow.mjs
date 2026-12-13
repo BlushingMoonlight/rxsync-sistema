@@ -39,7 +39,7 @@
 //       "http": {"POST /paymentLinks": {"statusCode": 200, "body": {...}}} responde as chamadas que um nó Code faz com
 //       this.helpers.httpRequest (como o 12 e o 32): a chave é o método + o caminho depois de /v3 (ou da URL toda), e um
 //       valor em lista responde uma chamada de cada vez. Nada sai daqui: cada chamada aparece em "HTTP simulado" (método
-//       e endereço, sem cabeçalhos). Sem resposta no cenário, a chamada devolve statusCode 599.
+//       e endereço, sem cabeçalhos; com "mostrar_corpo_http", também o corpo). Sem resposta no cenário, a chamada devolve statusCode 599.
 //       Nós HTTP (não Code) também aparecem em "HTTP simulado": método, endereço, os NOMES dos cabeçalhos ("(vazio)" quando
 //       o valor está vazio; o valor nunca aparece) e, com "mostrar_corpo_http": true no cenário, o corpo montado.
 //       Sub-workflow (nó "Executar workflow", como os "Notificar (...)" que chamam o 02, ou a ferramenta "Call n8n Workflow
@@ -117,7 +117,9 @@ const httpSimulado = [];
 const memoria = JSON.parse(JSON.stringify((cenario || {}).memoria || {}));
 const ctxCode = { helpers: { httpRequest: async o => {
   const url = String(o.url || ''), cam = url.replace(/^https?:\/\/[^/]+(\/v3)?/, '');
-  httpSimulado.push(`${o.method || 'GET'} ${url}`);
+  // Com "mostrar_corpo_http", o corpo mandado também (como no nó HTTP): é o que confere o que vai a um serviço de fora.
+  const corpoCode = !(cenario || {}).mostrar_corpo_http || o.body == null ? '' : (typeof o.body === 'object' ? JSON.stringify(o.body) : String(o.body));
+  httpSimulado.push(`${o.method || 'GET'} ${url}${corpoCode ? ' · corpo: ' + corpoCode : ''}`);
   const mapa = (cenario || {}).http || {};
   let r = mapa[`${o.method || 'GET'} ${cam}`] ?? mapa[`${o.method || 'GET'} ${url}`];
   if (Array.isArray(r)) r = r.length ? r.shift() : undefined;
