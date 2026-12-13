@@ -361,7 +361,8 @@ flowchart LR
   "SEO e velocidade" recusam o PR que mudar qualquer um deles sem gravar a referência de propósito
   (`node scripts/seo.mjs --gravar`), a imagem sem medida ou sem `alt` e a página que crescer mais de 5% (ou 10 KB). A
   mesma Action mede o LCP e o CLS das páginas principais, antes (a base do PR) e depois, a 390 e 1024 px (mediana de 3;
-  recusa o LCP mais de 25% e 300 ms pior e o CLS mais de 0,02 pior) e põe as capturas de antes e depois, a 390, 820 e
+  recusa o que piorar além da margem, 25% e 300 ms no LCP e 0,02 no CLS, e passar do limite "bom" da web.dev, 2,5 s e
+  0,1, e o CLS que subir mais de 0,05 em qualquer caso) e põe as capturas de antes e depois, a 390, 820 e
   1024 px, no artefato do PR. Só roda quando o PR mexe no site.
 - **Molde F:** o `onboarding.html` (7 etapas) tem "Passo N de M" e "‹ Voltar" no alto, "Continuar" fixo embaixo no
   celular e termina em "Confira suas respostas", com "Alterar" que volta ao passo. O `contratar.html` tinha 5 passos;

@@ -11245,8 +11245,9 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
   borda suave das listas e a sombra do botão flutuante no painel e na Central (montados de novo); o `verificar_site.mjs`
   recusa a Figtree, tamanho fora da escala, canto, sombra e tempo fora dos tokens, a falta da borda suave nas listas e da
   margem do foco e o título de duas cores; o conferidor de SEO (`scripts/seo.mjs`, com a referência em
-  `scripts/seo_referencia.json`) e a Action "SEO e velocidade" (o LCP e o CLS antes e depois, e as capturas a 390, 820 e
-  1024 px no artefato). Os tamanhos do `guias.css` entram na escala na etapa 2 (até lá, só aviso).
+  `scripts/seo_referencia.json`) e a Action "SEO e velocidade" (o LCP e o CLS antes e depois, com a regra da web.dev, e as capturas a 390, 820 e
+  1024 px no artefato); a reserva com as medidas da Inter (`'Inter reserva'`), para o texto não pular quando a fonte
+  chega. Os tamanhos do `guias.css` entram na escala na etapa 2 (até lá, só aviso).
 - **Por quê:** a impressão de cuidado vem de simplicidade, consistência e familiaridade, e erro pequeno derruba a
   confiança (a pesquisa da seção 1 do `docs/front/refino-visual.md`); o conferidor garante que o acabamento não mexa no
   SEO, no Analytics e no Ads.
