@@ -5,7 +5,7 @@
 -- com médicos: link do tipo e médico que recebe no consultório).
 SELECT rx_clinica_apagar('pag-ess'), rx_clinica_apagar('pag-ges');
 DELETE FROM cadastro WHERE cliente_id IN ('pag-ess', 'pag-ges');
-INSERT INTO cadastro (cliente_id, plano, ativo, token_autoedicao, nome_exibicao, fuso_horario, func_pagamento_link, pagamento_link, pagamento_texto) VALUES
+INSERT INTO cadastro (cliente_id, plano, ativo, chave_interna, nome_exibicao, fuso_horario, func_pagamento_link, pagamento_link, pagamento_texto) VALUES
   ('pag-ess', 'Essencial', 'SIM', 'PAGESSENCIALPAGESSENCIALPAG1', 'Clínica Pagamento Essencial', 'America/Sao_Paulo', 'SIM', 'https://pague.exemplo.com/geral', 'Aceitamos Pix ou cartão.'),
   ('pag-ges', 'Gestao',    'SIM', 'PAGGESTAOPAGGESTAOPAGGESTAO1', 'Clínica Pagamento Gestão',    'America/Sao_Paulo', 'SIM', 'https://pague.exemplo.com/geral-g', '');
 INSERT INTO medicos (id, cliente_id, nome) VALUES (9701, 'pag-ges', 'Dra. Ana'), (9702, 'pag-ges', 'Dr. Bruno');

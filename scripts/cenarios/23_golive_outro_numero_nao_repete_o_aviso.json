@@ -12,7 +12,7 @@
         "inbox_id_atual": "",
         "email": "pre@clinica.test",
         "modalidade": "teste",
-        "token_autoedicao": "",
+        "chave_interna": "",
         "token_novo": "Abcdefghijkmnopqrstuvwxyz234",
         "numero_cadastro": "41988880202"
       }

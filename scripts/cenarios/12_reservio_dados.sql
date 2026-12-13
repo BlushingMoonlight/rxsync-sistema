@@ -9,7 +9,7 @@
 -- (rsv-sem), 'ef' x 32 (RX-TESTE-INTERNA). Os horários dos cenários são na semana da âncora (@DIA+0@, uma segunda sem feriado na semana; ver rodar_cenarios.mjs): a terça é @DIA+1@.
 SELECT rx_clinica_apagar(c) FROM unnest(ARRAY['rsv-cli', 'rsv-sem', 'RX-TESTE-INTERNA']) c;
 DELETE FROM cadastro WHERE cliente_id IN ('rsv-cli', 'rsv-sem', 'RX-TESTE-INTERNA');
-INSERT INTO cadastro (cliente_id, plano, ativo, token_autoedicao, nome_exibicao, fuso_horario, func_reservio, func_agendamento, whatsapp_alerta, instancia_evolution, interna) VALUES
+INSERT INTO cadastro (cliente_id, plano, ativo, chave_interna, nome_exibicao, fuso_horario, func_reservio, func_agendamento, whatsapp_alerta, instancia_evolution, interna) VALUES
   ('rsv-cli', 'Gestao', 'SIM', 'RSVCLIRSVCLIRSVCLIRSVCLIRSV1', 'Clínica Reservio', 'America/Sao_Paulo', 'SIM', 'SIM', '48999990000', 'rsv-instancia', ''),
   ('rsv-sem', 'Gestao', 'SIM', 'RSVSEMRSVSEMRSVSEMRSVSEMRSV1', 'Clínica Sem Reservio', 'America/Sao_Paulo', 'NAO', 'SIM', '', '', ''),
   ('RX-TESTE-INTERNA', 'Gestao', 'SIM', 'RXTESTEINTERNARXTESTEINTER1', 'Clínica de teste', 'America/Sao_Paulo', 'SIM', 'SIM', '', '', 'SIM');

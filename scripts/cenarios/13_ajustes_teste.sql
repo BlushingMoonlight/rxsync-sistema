@@ -59,7 +59,7 @@ SELECT pg_temp.ok((SELECT count(*) FROM assistente_propostas) = 1, 'as propostas
 -- o estado: sem o token do painel e sem o link de pagamento do tipo
 INSERT INTO medicos (id, cliente_id, nome) VALUES (98701, 'CLI-AJ-G', 'Dra. Teste');
 INSERT INTO tipos_consulta (id, cliente_id, medico_id, nome, duracao_min, link_pagamento) VALUES (98702, 'CLI-AJ-G', 98701, 'Consulta', 30, 'https://pagamento.example/tipo');
-UPDATE cadastro SET token_autoedicao = 'TOKENDOTESTETOKENDOTESTE1234' WHERE cliente_id = 'CLI-AJ-G';
+UPDATE cadastro SET chave_interna = 'TOKENDOTESTETOKENDOTESTE1234' WHERE cliente_id = 'CLI-AJ-G';
 SELECT pg_temp.ok(e::text NOT LIKE '%TOKENDOTESTE%' AND e::text NOT LIKE '%pagamento.example%' AND e->'medicos'->0->'tipos'->0->>'nome' = 'Consulta' AND e->'cadastro'->>'servicos' = 'Consulta',
   'o estado dos ajustes vem sem o token do painel e sem o link de pagamento do tipo') FROM (SELECT rx_assistente_ajuste_estado('CLI-AJ-G') AS e) x;
 -- acessos recentes

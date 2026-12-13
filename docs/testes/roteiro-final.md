@@ -102,7 +102,7 @@ Cada comando termina com `;`. Para sair, `\q`. Onde o roteiro diz "Terminal:", r
 2. No segundo e-mail chega "Convite para o painel da RXSync".
    → Em rxsync.com.br/painel/, botão "Criar senha", com esse e-mail: chega o código. Crie a senha marcando os Termos.
    → Entra no painel. A Central avisa em Avisos (assunto Painel): "uma pessoa da equipe … criou a senha".
-3. Terminal: `SELECT token_autoedicao FROM cadastro WHERE cliente_id = 'RX-TESTE';` antes e depois do passo 2.
+3. Terminal: `SELECT chave_interna FROM cadastro WHERE cliente_id = 'RX-TESTE';` antes e depois do passo 2.
    → **Não muda** (só a primeira senha do dono troca a chave interna, `sql/100`).
 4. Como a secretária: abra Agenda, Pacientes e Assistente.
    → Abrem e salvam normalmente.

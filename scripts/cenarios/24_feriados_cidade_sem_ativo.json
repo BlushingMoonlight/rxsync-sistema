@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 24, agenda_feriados_salvar (S12, sql/072): mudar só a cidade, sem o ativo (como o assistente de gestão ou a API podem pedir), não liga os feriados de quem estava com eles desligados. (antes: psql -f scripts/cenarios/10_pagamento_dados.sql -c \"UPDATE cadastro SET func_feriados = '' WHERE token_autoedicao = 'PAGESSENCIALPAGESSENCIALPAG1'\")",
+  "_sobre": "Workflow 24, agenda_feriados_salvar (S12, sql/072): mudar só a cidade, sem o ativo (como o assistente de gestão ou a API podem pedir), não liga os feriados de quem estava com eles desligados. (antes: psql -f scripts/cenarios/10_pagamento_dados.sql -c \"UPDATE cadastro SET func_feriados = '' WHERE chave_interna = 'PAGESSENCIALPAGESSENCIALPAG1'\")",
   "_sessao": "pag-ess",
   "inicio": "Porteiro",
   "itens": [
@@ -45,6 +45,6 @@
     "\"ok\":true",
     "\"func_feriados\":\"\",\"ativo\":true,\"uf\":\"SC\""
   ],
-  "_depois_sql": "SELECT k.func_feriados, f.ativo, f.uf FROM cadastro k LEFT JOIN feriados_config f ON f.cliente_id = k.cliente_id WHERE k.token_autoedicao = 'PAGESSENCIALPAGESSENCIALPAG1'",
+  "_depois_sql": "SELECT k.func_feriados, f.ativo, f.uf FROM cadastro k LEFT JOIN feriados_config f ON f.cliente_id = k.cliente_id WHERE k.chave_interna = 'PAGESSENCIALPAGESSENCIALPAG1'",
   "_nao_espera": []
 }

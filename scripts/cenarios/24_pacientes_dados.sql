@@ -4,7 +4,7 @@
 -- Pode rodar de novo: apaga e recria as duas clínicas de teste ('pac-ges', Gestão, e 'pac-ess', Essencial).
 SELECT rx_clinica_apagar('pac-ges'), rx_clinica_apagar('pac-ess');
 DELETE FROM cadastro WHERE cliente_id IN ('pac-ges', 'pac-ess');
-INSERT INTO cadastro (cliente_id, plano, ativo, token_autoedicao, nome_exibicao) VALUES
+INSERT INTO cadastro (cliente_id, plano, ativo, chave_interna, nome_exibicao) VALUES
   ('pac-ges', 'Gestao',    'SIM', 'PACGESTAOPACGESTAOPACGESTAO1', 'Clínica Teste Gestão'),
   ('pac-ess', 'Essencial', 'SIM', 'PACESSENCIALPACESSENCIALPAC1', 'Clínica Teste Essencial');
 INSERT INTO pacientes (paciente_id, cliente_id, telefone, nome, criado_em) VALUES

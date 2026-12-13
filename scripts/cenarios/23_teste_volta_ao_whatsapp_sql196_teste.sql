@@ -11,7 +11,7 @@ BEGIN IF NOT COALESCE(p, false) THEN RAISE EXCEPTION 'ERRO: %', p_msg; END IF; R
 CREATE FUNCTION pg_temp.linha(p_cli text) RETURNS text LANGUAGE sql AS $$
   SELECT inbox_id || '|' || ativo FROM cadastro WHERE cliente_id = p_cli ORDER BY row_number LIMIT 1 $$;
 
-INSERT INTO cadastro (cliente_id, nome_exibicao, plano, status, ativo, data_golive, inbox_id, inbox_id_whatsapp, inbox_id_teste, instancia_evolution, token_autoedicao)
+INSERT INTO cadastro (cliente_id, nome_exibicao, plano, status, ativo, data_golive, inbox_id, inbox_id_whatsapp, inbox_id_teste, instancia_evolution, chave_interna)
 VALUES ('CLI-T195A', 'Clínica No Teste', 'Essencial', 'Ativo', 'SIM', '2026-12-01', '9952', '9951', '9952', 'cli-t195a', 'T195aabcdefghijkmnopqrstuvw'),
        ('CLI-T195B', 'Clínica Nunca Conectou', 'Essencial', 'Em implantação', 'SIM', '', '9962', '', '9962', 'cli-t195b', 'T195babcdefghijkmnopqrstuvw'),
        ('CLI-T195C', 'Clínica No WhatsApp', 'Essencial', 'Ativo', 'NAO', '2026-12-01', '9971', '9971', '9972', 'cli-t195c', 'T195cabcdefghijkmnopqrstuvw'),
