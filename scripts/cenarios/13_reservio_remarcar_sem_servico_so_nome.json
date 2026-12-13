@@ -1,0 +1,41 @@
+{
+  "_sobre": "Workflow 13 (DEC-371): na consulta sem serviço do Reservio, corrigir só o nome (o mesmo início e o mesmo fim) fica como antes: não pede o serviço. Dados inventados. (antes: psql -f scripts/cenarios/12_reservio_dados.sql -c \"UPDATE cadastro SET dono_pode_editar = 'SIM', assistente_dono_ativa = 'SIM' WHERE cliente_id IN ('rsv-cli', 'rsv-sem')\" -c \"INSERT INTO agendamentos (id, cliente_id, nome_paciente, telefone_paciente, servico, inicio, fim, status, criado_por, criado_em) VALUES (9905, 'rsv-cli', 'Paciente Inventado', '48900000001', 'consulta', '@DIA+1@T15:00:00Z', '@DIA+1@T15:40:00Z', 'confirmado', 'manual', now())\")",
+  "inicio": "Ler cadastro (ação)",
+  "itens": [
+    {}
+  ],
+  "ate": "Tipo de ação",
+  "fixos": {
+    "Ferramenta do assistente": [
+      {
+        "acao": "editar",
+        "dados": {
+          "nome": "Paciente Corrigido",
+          "telefone": "48900000001",
+          "servico": "consulta",
+          "inicio": "@DIA+1@T12:00:00-03:00",
+          "fim": "@DIA+1@T12:40:00-03:00",
+          "observacoes": "",
+          "encaixe": false,
+          "medico_id": "",
+          "tipo_consulta_id": "",
+          "enviar_link": false,
+          "id": "9905"
+        },
+        "cliente_id": "rsv-cli",
+        "sessao": "",
+        "ip": "",
+        "nav": ""
+      }
+    ]
+  },
+  "_espera": [
+    "\"acao\":\"agenda_editar\"",
+    "\"nome_paciente\":\"Paciente Corrigido\"",
+    "\"forcar\":false"
+  ],
+  "_nao_espera": [
+    "servico_reservio",
+    "reservio_servico_id"
+  ]
+}
