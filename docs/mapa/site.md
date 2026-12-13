@@ -358,7 +358,13 @@ flowchart LR
   px) e o preço em 32 px; a Política e os Termos (a v16 e o `/termos/`) com o estilo da página só nos tokens, sem as
   regras sem uso; a moldura de celular e o aviso de cookies (`assets/css/consentimento.css`) sem nenhuma cor, tamanho,
   canto ou sombra à mão (o aviso com a sombra de janela e o botão do chat com a de flutuante; o texto, os botões e o
-  consentimento iguais). O `verificar_site.mjs` trava cor à mão na moldura e no aviso. Branco predominante, sem área escura grande, sem degradê nem sombra de cartão, a marca
+  consentimento iguais). O `verificar_site.mjs` trava cor à mão na moldura e no aviso. Desde a etapa 4 (DEC-367), as
+  páginas de uso (`conta-excluir.html`, `parar-de-receber.html` e `teste.html`) também: o `tokens.css` no lugar do
+  `fontes.css` e o `<style>` só com as variáveis do Âncora, sem a paleta própria (o `verificar_site.mjs` trava cor,
+  tamanho de letra e canto à mão nelas); o desenho de pontos do fundo do topo da página inicial pega as cores do
+  `tokens.css` (`--borda` e `--primaria`), sem cor escrita no script. Os Termos antigos (v1 a v15) e o CSS do Tailwind
+  que eles e a Política usam (`privacidade.css` e `termos-2026-10-v1` a `v3.css`) ficam: cada versão numerada é citada
+  pelo contrato da clínica que a aceitou. Branco predominante, sem área escura grande, sem degradê nem sombra de cartão, a marca
   (petróleo) só no botão principal, no link e no selecionado, o verde só para "deu certo", só a Inter (a Figtree saiu,
   DEC-367), títulos de uma cor só. O texto da Política e dos Termos não mudou (só o visual da Política, da v7 e da v16,
   sem versão nova).
@@ -696,7 +702,6 @@ o W-07 e o W-08 (#161) e o N-07 (#101, as promessas sem prova na Política) saí
 Decisões do [registro](../decisoes.md) que valem para esta página. Decisão nova que mexe nesta parte do sistema entra aqui também (DEC-008).
 
 - [DEC-003](../decisoes.md#dec-003) · Mudança no site e no n8n: um PR em cada, n8n primeiro
-- [DEC-367](../decisoes.md#dec-367) · O refino visual (etapas 0, 1 e 2; a 1 é a página inicial; a 2, as outras páginas e o modelo dos guias): o Âncora refinado (só a Inter, a escala de 8 tamanhos, título de uma cor, cantos, borda suave, tempos, sombra só no que flutua, margem do foco) e o conferidor de SEO e velocidade
 - [DEC-009](../decisoes.md#dec-009) · A demonstração do Enterprise continua no site público
 - [DEC-011](../decisoes.md#dec-011) · Política v8: só o link para os Termos
 - [DEC-042](../decisoes.md#dec-042) · Mini teste sem CAPTCHA, com limites
@@ -781,3 +786,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-344](../decisoes.md#dec-344) · O chat do "Fale com o suporte": a origem `suporte` no 45 e no `chat_pedidos`, e a `origem.canal` `suporte` no `chat.iniciado` (`sql/188`); a Maria atende como suporte
 - [DEC-350](../decisoes.md#dec-350) · A página inicial com imagens e o painel como software: o print do passo 2, o tour de 4 telas em `#gestao` e as fotos de banco nas Perguntas e na chamada final
 - [DEC-358](../decisoes.md#dec-358) · A caixa do site apagada no Chatwoot (12/12/2026): a `index.html` sem o Chatwoot na tabela da regra de segurança; a `teste.html` é a única página com ele (o chat de teste da clínica)
+- [DEC-367](../decisoes.md#dec-367) · O refino visual (etapas 0, 1, 2 e 4; a 1 é a página inicial; a 2, as outras páginas e o modelo dos guias; a 4, a limpeza: as páginas de uso nos tokens e as pranchetas do refino fora): o Âncora refinado (só a Inter, a escala de 8 tamanhos, título de uma cor, cantos, borda suave, tempos, sombra só no que flutua, margem do foco) e o conferidor de SEO e velocidade
