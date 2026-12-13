@@ -2,8 +2,9 @@
 
 O que é: a pesquisa e a proposta para dar ao site, ao painel e à Central o acabamento de um produto pensado por meses
 (confiança, cuidado, seriedade médica, simplicidade). Para quem: o Jean (que aprova) e a sessão que aplica, uma etapa
-por vez. É **só documento e prancheta**: nenhuma página, tela, CSS publicado, token nem código do site, do painel ou da
-Central foi mudado.
+por vez. O Jean respondeu as 10 perguntas e decidiu o **plano enxuto** em 12/12/2026 (DEC-367, seção 7): só os
+acabamentos necessários, bons e fáceis. A **etapa 0 saiu** (o Âncora refinado no `tokens.css`, a Figtree fora e o
+conferidor de SEO e velocidade na CI do `rxsync`); as etapas 1 a 4 aplicam o resto, uma de cada vez (seção 8).
 
 **Isto é ajuste fino do design atual, não redesenho.** Os mesmos textos, as mesmas seções, a mesma ordem, os mesmos
 endereços, as mesmas funções, os mesmos moldes (A a H) e a mesma árvore. Muda só o acabamento: tipografia, escala,
@@ -12,8 +13,8 @@ três; a proposta é uma evolução dele (`rxsync/_pranchetas/refino/`).
 
 - Data: 12/12/2026 (horário de Brasília). "Lido" = a página abriu e eu li o trecho citado; "não abriu" = está listado
   na seção 1.9. Nada de número, estudo ou nome inventado; fonte sem data fica sem data.
-- Método: `docs/front/metodo.md` (fluxo, encaixe, só então o visual). Este PR não muda tela, então o fluxo só aparece
-  como diagnóstico (seção 5). Parte da pesquisa já existia e não foi refeita: `pesquisa-design.md` (concorrentes, WCAG
+- Método: `docs/front/metodo.md` (fluxo, encaixe, só então o visual). O fluxo de cada tela aparece aqui como
+  diagnóstico (seção 5) e é conferido de novo dentro da etapa dela. Parte da pesquisa já existia e não foi refeita: `pesquisa-design.md` (concorrentes, WCAG
   2.2, Apple, Material, GOV.UK, Atlassian, NN/g, regras do CFM); aqui entra o que faltava para o **acabamento**.
 - Pranchetas: `rxsync/_pranchetas/refino-site-inicio.html`, `refino-painel-hoje.html`, `refino-central-hoje.html` (cada
   uma com "hoje" e "refinado" lado a lado), mais `_pranchetas/refino/*.css` (a proposta em CSS). Capturas (390, 820 e
@@ -228,46 +229,46 @@ depois é só o acabamento (e, se o Jean quiser unificar o nome do botão, é mu
 
 ## 6. Como aplicar sem arriscar o SEO (e a nota de velocidade)
 
-Antes da primeira página do site, uma **conferência automática antes e depois** (a construir na etapa 0): extrai de cada
+Saiu na etapa 0 (DEC-367; o detalhe no `docs/mapa/site.md`, "Visual e identidade"): o `scripts/seo.mjs` do `rxsync`, a
+referência `scripts/seo_referencia.json` e a Action "SEO e velocidade". O desenho era este: uma **conferência automática
+antes e depois**: extrai de cada
 página o `<title>`, a descrição, o canonical, os `robots`, os dados estruturados (JSON-LD), a lista de títulos h1 a h3
 com o texto, os links, as tags Open Graph, os atributos `data-origem`, `data-teste` e `data-cta` e as chamadas do
 Analytics e do Ads, mais o `sitemap.xml`, e **bloqueia se qualquer um mudar**. E uma medição de LCP e CLS antes e depois
 (limites de 2,5 s e 0,1 da web.dev), porque o visual mexe nelas (fonte, imagem, cartão que se mexe).
 
-## 7. Perguntas para o Jean (cada uma com a sugestão)
+## 7. As perguntas e as respostas do Jean (12/12/2026, DEC-367)
 
-1. A fonte Figtree dos títulos do site sai, e tudo fica em Inter (a família que o painel já usa)? **Sugestão: sim**
-   (uma família só, Apple e Linear; cinco arquivos de fonte a menos, os do Figtree em `assets/fontes/` do rxsync; muda a P12).
-2. O título da home fica de uma cor só? **Sugestão: sim.**
-3. Sombra: cartão continua sem; só o que flutua ganha duas camadas leves? **Sugestão: sim.**
-4. Na Central, só o contador do Hoje fica vermelho? **Sugestão: sim.**
-5. O aviso de cookies vira uma faixa fina no pé (mesmo texto, mesmos botões, mesma regra)? **Sugestão: sim**, mas só
-   depois da conferência de consentimento do Analytics na etapa 1.
-6. Painel com fundo cinza bem claro sob os cartões brancos (sensação de profundidade sem sombra)? **Sugestão: não por
-   enquanto**: contraria "branco predominante" e a pesquisa não pede; vale testar numa prancheta depois.
-7. A seção escura "Segurança" da home (classe `sec-escura`): olhar na etapa 1 e decidir pela foto? **Sugestão: sim.**
-8. O bloqueio de SEO e de velocidade da seção 6 entra como regra antes de cada página do site? **Sugestão: sim.**
-9. Unificar o nome do botão de chamada (hoje 5 nomes)? É mudança de texto, fora do ajuste fino. **Sugestão: sim, como
-   decisão separada**, mantendo os atributos `data-origem` que o Analytics lê.
-10. Você pode dar uma conta de demonstração de um ou dois concorrentes (Doctoralia, iClinic) para eu abrir o painel por
-    dentro e completar a seção 1.3? **Sugestão: sim, se for fácil; senão fica como está.**
-
-## 8. Ordem das próximas etapas (1 sessão = 1 hora no máximo)
-
-Cada tela aplicada traz junto a conferência do fluxo dela (seção 5), só como diagnóstico no PR.
-
-| Etapa | O que | Tamanho |
+| Nº | Pergunta | Resposta |
 | --- | --- | --- |
-| 0 | conferência de SEO e velocidade (seção 6) e o `tokens.css` refinado, ainda sem mudar página | 1 |
-| 1 | página inicial do site, conferindo o SEO antes e depois | 2 |
-| 2 | preços, contratar, onboarding, conectar, parar de receber, conta excluir, Termos e Política (só visual) | 2 |
-| 3 | modelo dos guias (um arquivo, os 17 saem da montagem) | 1 |
-| 4 | painel: componentes; depois Hoje, Agenda e Pacientes; depois as demais telas | 3 |
-| 5 | Central | 2 |
-| 6 | revisão final e testes de tela a 390, 820 e 1024 px | 1 |
+| 1 | A Figtree sai e tudo fica em Inter? | **sim** (saiu na etapa 0, com os arquivos) |
+| 2 | O título da página inicial numa cor só? | **sim** (saiu na etapa 0) |
+| 3 | Cartão sem sombra, e sombra leve só no que flutua? | **sim** |
+| 4 | Na Central, só o contador do Hoje vermelho? | **sim** (etapa 4) |
+| 5 | O aviso de cookies vira faixa fina no pé? | **só a sobreposição**: o aviso deixa de cobrir o botão principal; o aviso, o texto e o consentimento ficam como estão (etapa 1) |
+| 6 | Fundo cinza bem claro atrás dos cartões do painel? | **não** |
+| 7 | A seção escura "Segurança" da inicial entra na etapa 1? | **sim**, com as mesmas regras |
+| 8 | Conferência automática de SEO e de velocidade? | **sim** (saiu na etapa 0) |
+| 9 | Unificar o nome do botão de chamada? | **fora** (é mudança de texto) |
+| 10 | Conta de demonstração num concorrente? | **fora** |
 
-Total estimado: 12 sessões de 1 hora. Cada etapa é um PR, na ordem acima, com o revisor independente e a CI verde.
+**O plano enxuto:** fica o Âncora refinado uma vez (a escala de 8 tamanhos, só a Inter, o título numa cor só, os cantos
+padronizados com o selo de estado, a borda suave nas listas, as animações mais curtas, a sombra só no que flutua, a
+margem do foco), os defeitos de verdade da seção 2.2 (menos a faixa nova do aviso de cookies), o conferidor, a limpeza e
+a conferência do fluxo dentro de cada etapa. **Saiu:** o fundo cinza do painel, a faixa nova do aviso de cookies,
+unificar o nome do botão e as chamadas dos guias, a conta de demonstração, o teste com 5 pessoas, a linha de base do
+Analytics à parte, a pesquisa complementar e as pranchetas das telas que faltavam. Na seção 3, o que não está aqui
+segue só como registro da proposta.
 
-## Questões abertas para o Jean
+## 8. As etapas (o plano enxuto, DEC-367)
 
-As dez perguntas da seção 7.
+Cada etapa é um PR por repositório (em par quando mexe no site e no mapa), com a ordem do Merge, a CI verde (o
+conferidor de SEO incluído) e a conferência do fluxo das telas dela.
+
+| Etapa | O quê | Situação |
+| --- | --- | --- |
+| 0 | o conferidor de SEO e velocidade e o Âncora refinado (a Figtree sai) | **concluída** |
+| 1 | a página inicial: os defeitos (o cartão "Resposta em segundos" e o aviso de cookies sem tapar nada), a seção "Segurança" e a paleta própria do `<style>` dela para o Âncora | a fazer |
+| 2 | as outras páginas e o modelo dos guias (os 16 montados de novo; o `guias.css` na escala de 8 tamanhos) | a fazer |
+| 3 | o painel: o botão flutuante sem cobrir conteúdo, o estado do WhatsApp sem repetir no Hoje; depois do código do arrastar para remarcar (DEC-363) | a fazer |
+| 4 | a Central (o valor em reais sem quebrar a 390 px, só o contador do Hoje vermelho), a limpeza final (o CSS sem uso, as pranchetas e o ramo `capturas-refino-visual` fora) e o `metodo.md` no estado de depois | a fazer |
