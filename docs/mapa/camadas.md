@@ -45,19 +45,19 @@ nós que chamam a Evolution, no 05, 10, 12, 13, 23, 25 e 31), `Chatwoot - Bot As
 | 01 | Sistema - Alerta de erro | 7 | falha de qualquer workflow | Postgres RXSync, Resend | P17 | 5 |
 | 02 | Sistema - Avisos | 16 | chamado por outro workflow (DEC-296); /notificar-github; a cada 1 h | Postgres RXSync, Resend | P17 | 11 |
 | 03 | Sistema - Limpeza de dados | 20 | cron 13 3 * * * | Postgres RXSync | P19 | 11 |
-| 04 | Sistema - Central do administrador | 24 | /central | Postgres RXSync, Resend | P13 | 103 |
-| 05 | Sistema - Coleta da central | 15 | cron 50 23 * * *; a cada 10 min; /central-github | Postgres RXSync, Evolution API | P13 | 2 |
+| 04 | Sistema - Central RXSync | 24 | /central | Postgres RXSync, Resend | P13 | 103 |
+| 05 | Sistema - Coleta da Central | 15 | cron 50 23 * * *; a cada 10 min; /central-github | Postgres RXSync, Evolution API | P13 | 2 |
 | 06 | Sistema - Assistente da Central | 28 | chamado por outro workflow | Postgres RXSync, OpenAI account | P13 | 14 |
 | 10 | Atendimento - IA de atendimento | 132 | /chatwoot; chamado pelo próprio 10 (ferramentas da IA, DEC-296) | Chatwoot - Bot Assistente RXSync, Postgres RXSync, OpenAI account, Evolution API | P03 | 71 |
 | 11 | Atendimento - Lembretes e fila de espera | 36 | a cada 10 min | Postgres RXSync, Chatwoot - Bot Assistente RXSync | P07 | 4 |
 | 12 | Atendimento - Integração de agenda | 33 | /integracao-agenda; a cada 2 min; chamado pelo 24 e pelo 10 (DEC-296) | Postgres RXSync, Evolution API | P05 | 60 |
-| 13 | Atendimento - Assistente do dono | 75 | /assistente-dono; a cada 15 min; chamado por outro workflow | Postgres RXSync, OpenAI account, Chatwoot - Bot Assistente RXSync, Evolution API | P10 | 54 |
+| 13 | Atendimento - Assistente de gestão | 75 | /assistente-dono; a cada 15 min; chamado por outro workflow | Postgres RXSync, OpenAI account, Chatwoot - Bot Assistente RXSync, Evolution API | P10 | 54 |
 | 14 | Atendimento - Relacionamento | 23 | a cada 10 min | Postgres RXSync, Chatwoot - Bot Assistente RXSync | P07 | 3 |
 | 20 | Clientes - Cadastro | 21 | /cadastro | Postgres RXSync, Resend | P01 | 13 |
 | 21 | Clientes - Liberar onboarding | 9 | a cada 10 min | Postgres RXSync, Resend | P02 | 1 |
 | 22 | Clientes - Receber onboarding | 24 | /onboarding | Postgres RXSync, Resend | P02 | 6 |
 | 23 | Clientes - Conexão e go-live | 71 | /conectar; a cada 1 min; a cada 10 min; ? | Postgres RXSync, Evolution API, Chatwoot - Admin, Resend | P02 | 18 |
-| 24 | Clientes - Painel do cliente | 87 | /autoedicao | Postgres RXSync, Resend, Chatwoot - Bot Assistente RXSync, Asaas Sandbox | P09 | 126 |
+| 24 | Clientes - Painel da clínica | 87 | /autoedicao | Postgres RXSync, Resend, Chatwoot - Bot Assistente RXSync, Asaas Sandbox | P09 | 126 |
 | 25 | Clientes - Controle do teste grátis | 58 | a cada 1 h | Postgres RXSync, Resend, Evolution API, Chatwoot - Admin, Asaas Sandbox | P12 | 19 |
 | 26 | Clientes - API para extensões | 17 | /api | Postgres RXSync | P16 | 5 |
 | 27 | Clientes - Avisos de eventos | 12 | a cada 1 min; /avisos-teste | Postgres RXSync | P16 | 2 |

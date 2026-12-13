@@ -11,7 +11,7 @@ grátis) e o plano Enterprise (API, avisos de eventos e envio de mensagens).
 | 21 | Clientes - Liberar onboarding | a cada 10 minutos | `cadastro` | `cadastro` | 02 | Resend |
 | 22 | Clientes - Receber onboarding | webhook `POST /onboarding` (`onboarding.html`) | `cadastro` | `cadastro`, `grade_horarios`, `faq` | 02 | Resend |
 | 23 | Clientes - Conexão e go-live | webhook `POST /conectar` (`conectar.html` e painel); a cada 5 minutos (go-live); a cada 5 minutos (vigia, DEC-257) | `cadastro`, `faq`, `config_segredos` | `cadastro`, `faq`, `estado_workflows` | 02 | Evolution API, Chatwoot, Resend |
-| 24 | Clientes - Painel do cliente | webhook `POST /autoedicao` (painel, workflows 13 e 26) | quase todas as tabelas da clínica | `cadastro`, agenda, médicos, pré-consulta, feriados, documentos e pacientes (`rx_paciente_painel`) | 30 (`/cobrar-agora`), 02 | Asaas, Chatwoot (relatórios), Resend |
+| 24 | Clientes - Painel da clínica | webhook `POST /autoedicao` (painel, workflows 13 e 26) | quase todas as tabelas da clínica | `cadastro`, agenda, médicos, pré-consulta, feriados, documentos e pacientes (`rx_paciente_painel`) | 30 (`/cobrar-agora`), 02 | Asaas, Chatwoot (relatórios), Resend |
 | 25 | Clientes - Controle do teste grátis | de hora em hora | `cadastro`, `faq`, `config_segredos` (token do Chatwoot), `termos_versoes` | `cadastro`, `faq`, `termos_avisos` (o aviso de 30 dias dos Termos, DEC-290); apaga tudo da clínica (`rx_clinica_apagar`: `agendamentos`, `medicos`, `pacientes` e o resto) | 02 | Asaas, Evolution API, Chatwoot, Resend |
 | 26 | Clientes - API para extensões | webhook `POST /api` (sistema da clínica Enterprise) | `pacientes`, `agendamentos`, `medicos`, `tipos_consulta`, `respostas_preconsulta`, `cadastro` | `api_uso`, `api_chaves`, `api_envios` (pelas funções) | 24 (`/autoedicao`) | — |
 | 27 | Clientes - Avisos de eventos | a cada minuto; webhook `POST /avisos-teste` (receptor de teste) | `avisos_saida`, `avisos_destinos`, `cadastro` | `avisos_saida`, `avisos_teste_recebidos` | 02 | o endereço da clínica (HTTP) |
@@ -160,7 +160,7 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-  T([De hora em hora]) --> C[Clínicas em teste<br/>menos a interna]
+  T([A cada hora]) --> C[Clínicas em teste<br/>menos a interna]
   C --> AV[avisar: 2 dias antes]
   C --> EN[encerrar: passou o trial_fim]
   C --> RE[reativar ou converter:<br/>status Pago]
@@ -257,7 +257,7 @@ Cada ponto leva o rótulo dele: [anotação], [risco aceito, DEC-NNN] ou [pendê
 
 1. **[anotação]** **Três listas de ações do painel.** O Porteiro do 24, o roteamento do 24 e o mapa `PAINEL` do 26 precisam andar
    juntos. O `verificar.mjs` confere as três desde o PR 1 de 22/10/2026 (DEC-140).
-2. **[anotação]** **Gatilhos sem intervalo escrito.** "De 5 em 5 minutos" (23) e "De hora em hora" (25) não têm o intervalo no
+2. **[anotação]** **Gatilhos sem intervalo escrito.** "A cada 5 minutos" (23) e "A cada hora" (25) não têm o intervalo no
    parâmetro e dependem do padrão do n8n.
 3. **[pendência, #66]** **Asaas no sandbox** em 24 e 25 (ver [README](README.md), ponto 3; #66). Desde o PR B da #191, o endereço vem do
    banco (`rx_asaas_api()`, `sql/062`, pela chave `asaas_ambiente` da Central): sair do sandbox é virar a chave, sem

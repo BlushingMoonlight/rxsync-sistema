@@ -1,6 +1,6 @@
 {
   "_sobre": "Workflow 44 (sql/122, DEC-260): ligado, o pedido de demonstração entra na fila; o 44 manda à Maria com o cabeçalho x-ml-chave e o envelope, ela responde 202, e o evento fica entregue, sem o corpo; nenhum aviso. (antes: psql -c \"UPDATE central_config SET valor = 'formulario.enviado' WHERE chave = 'maria_eventos'\" -c \"INSERT INTO pedidos_demonstracao (nome, clinica, email, telefone) VALUES ('Pessoa Inventada', 'Clínica Inventada', 'p@exemplo.test', '48900000031')\" -c \"INSERT INTO config_segredos (nome, valor) VALUES ('maria_url', 'https://maria.exemplo.test'), ('maria_eventos_chave', repeat('k', 40))\")",
-  "inicio": "Todo minuto",
+  "inicio": "A cada minuto",
   "itens": [
     {}
   ],

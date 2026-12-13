@@ -26,12 +26,12 @@ equipe, `sql/146`) e, em 09/12/2026, a sequência lógica (seção 8). O mapa es
 flowchart TB
   M([Mensagem nova do paciente]) --> C[Montar: a conversa de agora<br/>1º contato ou 12 h sem mensagem]
   C --> A{Só um arquivo,<br/>sem texto?}
-  A -->|sim, conversa já começada| R[Recebi, obrigada!<br/>+ Precisam de você]
+  A -->|sim, conversa já começada| R[Recebi, obrigada!<br/>+ Precisa de você]
   A -->|sim, conversa nova| IA
   A -->|não| IA[IA escreve a resposta]
   IA -->|passa para a equipe| E{Pedido já<br/>com a equipe?}
   E -->|sim| J[Junta o detalhe<br/>ao mesmo pedido,<br/>sem outro aviso]
-  E -->|não| AV[Aviso à equipe<br/>+ Precisam de você]
+  E -->|não| AV[Aviso à equipe<br/>+ Precisa de você]
   IA --> P{Preparar a resposta}
   P -->|repetiu a pergunta ou a frase,<br/>sem ferramenta, 1ª vez| IA
   P -->|ok| B[Apresentação na 1ª resposta<br/>da conversa; até 3 balões,<br/>2 s entre eles]
@@ -42,7 +42,7 @@ flowchart TB
   escrito (DEC-272).
 - **O que ela lê:** o cadastro (a saudação, o tom, o nome da clínica), a conversa até agora, a última pergunta feita,
   a última resposta e, desde a DEC-307, se a conversa é nova e se já há um pedido com a equipe (calculados no "Montar").
-- **O que muda para a clínica:** nada no painel; o arquivo continua abrindo o "Precisam de você" em Hoje; desde a
+- **O que muda para a clínica:** nada no painel; o arquivo continua abrindo o "Precisa de você" em Hoje; desde a
   DEC-307, o detalhe que a pessoa manda depois entra no mesmo item ("... Também: ..."), sem outro aviso no WhatsApp de
   avisos.
 
@@ -86,7 +86,7 @@ orientação de tratamento; T-01) e a urgência, que segue o texto exato da clí
    marcadores nem negrito. O nome da pessoa no máximo uma vez.
 7. **Emoji só se o tom da clínica usar**, no máximo um, e nunca em urgência, cancelamento ou assunto delicado.
 8. **Arquivo como papel na recepção** (pedido 1): "Recebi, obrigada!", e a conversa segue; o arquivo fica com a equipe
-   ("Precisam de você", DEC-272). Nunca "não consigo abrir, ler, ver ou ouvir".
+   ("Precisa de você", DEC-272). Nunca "não consigo abrir, ler, ver ou ouvir".
 9. **Sem promessa** (CFM): o que a clínica pode fazer, nunca o resultado.
 
 ## 5. O que o código confere (não só o prompt)
@@ -155,7 +155,7 @@ as mesmas para os dois. O `scripts/ia_comparar.mjs` compara os modelos nessas me
 
 - **Q-RN-1:** quando a IA repete a pergunta duas vezes seguidas e a pergunta era a resposta inteira, nada sai, e a
   pessoa escreve de novo (o erro para o lado de não repetir). Sugestão: fica assim; se aparecer nos registros, abrir o
-  "Precisam de você" nesse caso.
+  "Precisa de você" nesse caso.
 - **Q-RN-2:** o intervalo entre os balões é de 2 segundos, sem o "digitando..." (o Chatwoot não repassa ao WhatsApp pela
   Evolution). Sugestão: fica assim; o "digitando..." pela Evolution entra só se o Jean achar que falta.
 - **Q-RN-3:** os Termos (Cláusula 6.3(ii)) falam em "assistente virtual não humano na primeira interação", e a F3 mostra
@@ -169,7 +169,7 @@ O diálogo (os nomes trocados), com o que saía antes e o que sai agora. A pesso
 | A pessoa escreveu | Antes | Agora (cenário) |
 |---|---|---|
 | "Dra. [médica] bom dia" | "Entendi. Como posso ajudar?" (sem dizer quem era: a "primeira resposta" olhava a conversa inteira) | "Bom dia! Aqui é a Rúbia, assistente virtual da [clínica]." e "Como posso ajudar?" (`10_rubia_montar_conversa_nova`, `10_rubia_cumprimento_apresenta`) |
-| "A senhora enviou para o Sr. [paciente] as receitas e pedidos médicos on line" | "A equipe foi avisada e vai retornar por aqui." (aviso à equipe e "Precisam de você") | O assunto: "Entendi, é sobre as receitas e os pedidos médicos online. Já passei para a equipe, que te responde por aqui." (o prompt, `10_rubia_prompt_passar_equipe`); aviso e item como antes (`10_rubia_primeiro_pedido`) |
+| "A senhora enviou para o Sr. [paciente] as receitas e pedidos médicos on line" | "A equipe foi avisada e vai retornar por aqui." (aviso à equipe e "Precisa de você") | O assunto: "Entendi, é sobre as receitas e os pedidos médicos online. Já passei para a equipe, que te responde por aqui." (o prompt, `10_rubia_prompt_passar_equipe`); aviso e item como antes (`10_rubia_primeiro_pedido`) |
 | "O link da memed não conseguimos abrir" | A mesma frase de novo; com a pausa desligada, outro aviso no WhatsApp de avisos, outra nota e outra notificação, e o motivo do item trocado pelo do link | Uma frase nova ("Anotei isso também. Já está com a equipe, que te responde por aqui.", `10_rubia_mesma_frase_com_equipe`); o detalhe junta ao mesmo item, sem outro aviso (`10_rubia_montar_pedido_com_a_equipe`, `10_rubia_detalhe_juntado`) |
 
 O pedido da clínica: dizer sempre quem é no começo da conversa. As 12 horas sem mensagem são a proposta da DEC-307 (a

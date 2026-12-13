@@ -21,7 +21,7 @@
   "seguir": true,
   "mostrar_corpo_http": true,
   "simular": {
-    "Buscar E-mail Completo": [
+    "Buscar e-mail completo": [
       {
         "from": "alguem@x.test",
         "subject": "Oi",
@@ -30,7 +30,7 @@
     ]
   },
   "_espera": [
-    "Buscar E-mail Completo (simulado)",
+    "Buscar e-mail completo (simulado)",
     "Notificar (e-mail recebido) (simulado)",
     "{\"ok\":1}"
   ],
