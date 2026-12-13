@@ -1,0 +1,40 @@
+{
+  "_sobre": "Workflow 13 (DEC-368): remarcar pelo assistente com o Reservio conectado fica como antes (a lista dos serviços só é lida ao marcar; a remarcação usa o serviço que a consulta já tem no Reservio). Dados inventados. (antes: psql -f scripts/cenarios/12_reservio_dados.sql -c \"UPDATE cadastro SET dono_pode_editar = 'SIM', assistente_dono_ativa = 'SIM' WHERE cliente_id IN ('rsv-cli', 'rsv-sem')\")",
+  "inicio": "Ler cadastro (ação)",
+  "itens": [
+    {}
+  ],
+  "ate": "Tipo de ação",
+  "fixos": {
+    "Ferramenta do assistente": [
+      {
+        "acao": "editar",
+        "dados": {
+          "nome": "Paciente Inventado",
+          "telefone": "48900000001",
+          "servico": "Qualquer nome",
+          "inicio": "2027-03-02T10:00:00-03:00",
+          "fim": "2027-03-02T10:45:00-03:00",
+          "observacoes": "",
+          "encaixe": false,
+          "medico_id": "",
+          "tipo_consulta_id": "",
+          "enviar_link": false,
+          "id": "9901"
+        },
+        "cliente_id": "rsv-cli",
+        "sessao": "",
+        "ip": "",
+        "nav": ""
+      }
+    ]
+  },
+  "_espera": [
+    "\"acao\":\"agenda_editar\"",
+    "\"servico\":\"Qualquer nome\""
+  ],
+  "_nao_espera": [
+    "reservio_servico_id",
+    "servico_reservio"
+  ]
+}

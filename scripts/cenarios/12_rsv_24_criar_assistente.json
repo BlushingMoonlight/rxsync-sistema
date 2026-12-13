@@ -1,0 +1,71 @@
+{
+  "_sobre": "Workflow 12 chamado pelo 24 (DEC-368, sem mudança no 12): a consulta que o assistente de gestão marcou com o serviço do Reservio vai para o Reservio na hora, com aquele serviço, sem virar a tarefa \"lancar\"; a consulta fica com o fim que o Reservio deu (45 minutos, não os 30 da RXSync). (antes: psql -f scripts/cenarios/12_reservio_dados.sql -c \"INSERT INTO agendamentos (id, cliente_id, nome_paciente, telefone_paciente, servico, inicio, fim, status, criado_por, criado_em) VALUES (9906, 'rsv-cli', 'Paciente Inventado', '5548900000001', 'Retorno presencial', '@DIA+1@T14:20:00Z', '@DIA+1@T14:50:00Z', 'confirmado', 'manual', now())\")",
+  "inicio": "Quando chamado (24 ou IA do 10)",
+  "itens": [
+    {
+      "acao": "agenda_criar",
+      "cliente_id": "rsv-cli",
+      "id": "9906",
+      "origem": "assistente",
+      "servico_id": "s45",
+      "recurso_id": ""
+    }
+  ],
+  "ate": "Resposta ao 24",
+  "http": {
+    "POST /v2/businesses/b1/bookings": {
+      "statusCode": 201,
+      "body": {
+        "data": {
+          "type": "booking",
+          "id": "bk-equipe",
+          "attributes": {
+            "state": "accepted"
+          }
+        }
+      }
+    },
+    "GET /v2/businesses/b1/availability/booking-slots?filter[from]=@DIA+1@T00%3A00%3A00Z&filter[to]=@DIA+2@T23%3A59%3A59Z&filter[serviceId]=s45": {
+      "statusCode": 200,
+      "body": {
+        "meta": {
+          "total": 1
+        },
+        "links": {
+          "next": null
+        },
+        "data": [
+          {
+            "type": "timeSlot",
+            "id": "t-r1-11:20",
+            "attributes": {
+              "start": "@DIA+1@T11:20:00-03:00",
+              "end": "@DIA+1@T12:05:00-03:00"
+            },
+            "relationships": {
+              "resource": {
+                "data": {
+                  "type": "resource",
+                  "id": "r1"
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "_depois_sql": "SELECT externo_id, externo_servico_id, (SELECT count(*) FROM integracao_pendencias p WHERE p.agendamento_id = 9906) AS tarefas FROM agendamentos WHERE id = 9906",
+  "_espera": [
+    "Lançada também no Reservio",
+    "\"externo_id\":\"bk-equipe\"",
+    "\"externo_servico_id\":\"s45\"",
+    "\"tarefas\":\"0\""
+  ],
+  "_ambiente": {
+    "SIMULAR_AGORA": "@DIA+0@T12:00:00-03:00"
+  },
+  "_nao_espera": [
+    "Lance também no Reservio"
+  ]
+}

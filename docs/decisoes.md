@@ -21,7 +21,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-368**; a DEC-367 (o refino visual), a DEC-366 (o servidor do aviso do arrastar para remarcar), a DEC-365 (a parte 1 do Reservio, #220), a DEC-364 (os avisos do workflow 10), a DEC-363 (o arrastar para remarcar), a DEC-362 (o Pacote B da #265), a DEC-360 e a DEC-361 já entraram; estão reservadas a DEC-354 (do #450, tirar uma clínica do programa de indicação) e a DEC-356; a DEC-355, a DEC-357 (do #470, o registro e o limite da leitura do orquestrador), a DEC-358 e a DEC-359 já entraram; a DEC-347 está reservada para outro PR; a DEC-342 é do #450 (indicação); as DEC-295 a DEC-310 são dos PRs da pilha aberta em 08/12/2026, e as DEC-311 a DEC-313, dos consertos do Reservio),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-369**; a DEC-368 (o assistente de gestão e o serviço do Reservio, #220), a DEC-367 (o refino visual), a DEC-366 (o servidor do aviso do arrastar para remarcar), a DEC-365 (a parte 1 do Reservio, #220), a DEC-364 (os avisos do workflow 10), a DEC-363 (o arrastar para remarcar), a DEC-362 (o Pacote B da #265), a DEC-360 e a DEC-361 já entraram; estão reservadas a DEC-354 (do #450, tirar uma clínica do programa de indicação) e a DEC-356; a DEC-355, a DEC-357 (do #470, o registro e o limite da leitura do orquestrador), a DEC-358 e a DEC-359 já entraram; a DEC-347 está reservada para outro PR; a DEC-342 é do #450 (indicação); as DEC-295 a DEC-310 são dos PRs da pilha aberta em 08/12/2026, e as DEC-311 a DEC-313, dos consertos do Reservio),
 correspondente.
 
 ## Índice
@@ -369,6 +369,7 @@ correspondente.
 | [DEC-336](#dec-336) | As mensagens que chegam com o WhatsApp desconectado não são respondidas na reconexão (fica a DEC-272) | vigente | — |
 | [DEC-337](#dec-337) | A `RX-TESTE` é a clínica de teste da cobrança (`sql/180`) e do roteiro de testes; o workflow 02 aceita a `RX-TESTE` | vigente | — |
 | [DEC-343](#dec-343) | APAGA DADO: a clínica de teste antiga, `RX-TESTE-INTERNA`, sai do banco de produção pelo "Excluir" da Central (`sql/186`), com o ok do Jean e o snapshot do dia | vigente | — |
+| [DEC-368](#dec-368) | O assistente de gestão escolhe o serviço do Reservio ao marcar: entende ou pergunta pelo nome dos serviços de lá (a lista que o 12 lê), confere o nome no "Validar ação" (nunca por parecido) e manda o código pelo 24 ao 12; o nome que não bate não marca nada e volta com os nomes; sem o Reservio, nada muda | vigente | — |
 | [DEC-367](#dec-367) | O refino visual: o plano enxuto do Jean (as 10 respostas) e a etapa 0, o Âncora refinado (só a Inter, a escala de 8 tamanhos, título de uma cor, cantos, borda suave das listas, tempos até 250 ms, sombra só no que flutua, margem do foco) e o conferidor de SEO e velocidade na CI do `rxsync` | vigente | — |
 | [DEC-366](#dec-366) | Arrastar para remarcar: o servidor (o 24 e o `sql/200`): o mesmo `agenda_editar`, o aviso espera 1 minuto no banco e é conferido de novo na hora, o "Desfazer" o segura, o texto fixo da prancheta; os horários livres da consulta (`agenda_livres`) e a prévia do texto (`agenda_aviso_previa`) | vigente | — |
 | [DEC-364](#dec-364) | O 10 avisa mesmo quando a IA falha: o "Chamado aberto agora?" e o "Avisar (assinatura)?" sobem no desenho, acima do ramo da IA, e rodam antes dele; o aviso do dono não confirmado passa pelo "Avisar hoje (dono)?" e sai uma vez por dia (o `{success: true}` do Postgres não dispara o aviso) | vigente | — |
@@ -11391,3 +11392,39 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
 - **Código antigo:** —
 - **Origem:** a parte 1 da #220, trazida pelo orquestrador em 13/12/2026.
 - **Mapa:** `docs/mapa/atendimento.md` (a seção do 12 e as decisões).
+
+### DEC-368
+**O assistente de gestão escolhe o serviço do Reservio ao marcar a consulta**
+- **Data:** 13/12/2026.
+- **Contexto:** o primeiro item da parte 2 da #220 (DEC-365), na ordem que o Jean decidiu. Com o Reservio conectado, a
+  consulta marcada pelo assistente de gestão (13) ia ao 24 só com o serviço em texto livre; o 12 só achava o serviço do
+  Reservio se o texto fosse igual ao nome de lá ou se a clínica tivesse um serviço marcado só, e o resto virava a tarefa
+  "Lance no Reservio", à mão. Lido no código: o "Pedido ao 12" do 24 já passa o `reservio_servico_id` do pedido (o da
+  Nova consulta) ao 12, com quem marcou, e o 12 já aceita esse código de qualquer origem. A cópia do n8n pedida antes
+  desta decisão (13/12/2026) não mudou nada.
+- **Decisão:**
+  - **só o 13 muda.** Nada muda no 10, no 12 nem no 24: o 13 manda o código pelo caminho que a Nova consulta já usa;
+  - **a lista** é a dos serviços do Reservio da clínica que o 12 lê (`integracoes_agenda.opcoes`), lida do banco pelo 13
+    só com o Reservio conectado (`rx_reservio_estado` diferente de `desligado`);
+  - **a IA entende ou pergunta:** com a lista e o "pode fazer alterações", as instruções trazem os nomes; a IA entende o
+    serviço pelo que a pessoa disse e, se não der, pergunta mostrando os nomes, e diz o serviço antes do "Confirma?";
+  - **o "Validar ação" confere o nome** ao marcar (sem diferença de maiúscula, acento ou espaço; nunca por parecido): bateu,
+    o pedido ao 24 leva o nome como está no Reservio e o `reservio_servico_id`, e a reserva sai na hora; não bateu, ou veio
+    sem serviço, nada é marcado e a ferramenta devolve `erro: servico_reservio` com os nomes, para a IA perguntar de novo;
+  - **sem o Reservio conectado**, a lista vem vazia e o pedido ao 24 fica idêntico ao de antes; a remarcação também fica
+    como antes (o 12 usa o serviço que a consulta já tem no Reservio). O aviso da DEC-365 continua para a consulta que
+    ainda chegar sem serviço (a lista vazia no Reservio, por exemplo).
+  Cenários: `13_reservio_servico_certo`, `13_reservio_servico_nao_bate`, `13_reservio_sem_servico`,
+  `13_reservio_clinica_sem_reservio`, `13_reservio_editar_igual`, `13_reservio_instrucoes`,
+  `13_reservio_instrucoes_sem_reservio`, `24_rsv_criar_assistente` e `12_rsv_24_criar_assistente`; os cinco primeiros do
+  13 que conferem o recurso novo falham com o 13 de antes.
+- **Por quê:** a tarefa "Lance no Reservio" era trabalho à mão para cada consulta marcada pelo assistente; o nome exato
+  da lista de lá é o mesmo critério que o 12 já usa, e perguntar de novo é melhor que marcar o serviço errado.
+- **Descartado:** escolher por nome parecido ou pelo primeiro da lista (o serviço errado, com a duração errada, no
+  Reservio da clínica); só a lista dos serviços marcados para a assistente dos pacientes (a equipe marca também o que a
+  assistente não oferece, como na Nova consulta); mudar o 12 ou o 24 (não precisou); o `forcar` da Nova consulta (o 13
+  continua passando pela conferência da grade da RXSync, como hoje).
+- **Situação:** vigente.
+- **Código antigo:** —
+- **Origem:** a parte 2 da #220, primeiro item, decidido pelo Jean e trazido pelo orquestrador em 13/12/2026.
+- **Mapa:** `docs/mapa/atendimento.md` (as seções do 12 e do 13 e as decisões).
