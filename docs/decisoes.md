@@ -21,7 +21,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-372**; a DEC-371 (as sobras do #479: a grade e a remarcação com o Reservio, #220) e a DEC-370 (o feriado ao criar e os livres sem o "LIMIT 400") já entraram; a DEC-369 (o painel do arrastar para remarcar), a DEC-368 (o assistente de gestão e o serviço do Reservio, #220), a DEC-367 (o refino visual), a DEC-366 (o servidor do aviso do arrastar para remarcar), a DEC-365 (a parte 1 do Reservio, #220), a DEC-364 (os avisos do workflow 10), a DEC-363 (o arrastar para remarcar), a DEC-362 (o Pacote B da #265), a DEC-360 e a DEC-361 já entraram; estão reservadas a DEC-354 (do #450, tirar uma clínica do programa de indicação) e a DEC-356; a DEC-355, a DEC-357 (do #470, o registro e o limite da leitura do orquestrador), a DEC-358 e a DEC-359 já entraram; a DEC-347 está reservada para outro PR; a DEC-342 é do #450 (indicação); as DEC-295 a DEC-310 são dos PRs da pilha aberta em 08/12/2026, e as DEC-311 a DEC-313, dos consertos do Reservio),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-375**; a DEC-374 (as perguntas antes de agendar com o Reservio, #220) e a DEC-373 (a agenda por médico com o Reservio, #220) já entraram; a DEC-372 é do #488 (o horário sem conferência no 13); a DEC-371 (as sobras do #479: a grade e a remarcação com o Reservio, #220) e a DEC-370 (o feriado ao criar e os livres sem o "LIMIT 400") já entraram; a DEC-369 (o painel do arrastar para remarcar), a DEC-368 (o assistente de gestão e o serviço do Reservio, #220), a DEC-367 (o refino visual), a DEC-366 (o servidor do aviso do arrastar para remarcar), a DEC-365 (a parte 1 do Reservio, #220), a DEC-364 (os avisos do workflow 10), a DEC-363 (o arrastar para remarcar), a DEC-362 (o Pacote B da #265), a DEC-360 e a DEC-361 já entraram; estão reservadas a DEC-354 (do #450, tirar uma clínica do programa de indicação) e a DEC-356; a DEC-355, a DEC-357 (do #470, o registro e o limite da leitura do orquestrador), a DEC-358 e a DEC-359 já entraram; a DEC-347 está reservada para outro PR; a DEC-342 é do #450 (indicação); as DEC-295 a DEC-310 são dos PRs da pilha aberta em 08/12/2026, e as DEC-311 a DEC-313, dos consertos do Reservio),
 correspondente.
 
 ## Índice
@@ -369,6 +369,8 @@ correspondente.
 | [DEC-336](#dec-336) | As mensagens que chegam com o WhatsApp desconectado não são respondidas na reconexão (fica a DEC-272) | vigente | — |
 | [DEC-337](#dec-337) | A `RX-TESTE` é a clínica de teste da cobrança (`sql/180`) e do roteiro de testes; o workflow 02 aceita a `RX-TESTE` | vigente | — |
 | [DEC-343](#dec-343) | APAGA DADO: a clínica de teste antiga, `RX-TESTE-INTERNA`, sai do banco de produção pelo "Excluir" da Central (`sql/186`), com o ok do Jean e o snapshot do dia | vigente | — |
+| [DEC-374](#dec-374) | As perguntas antes de agendar com o Reservio: perguntas e respostas só na RXSync (nunca no Reservio), depois da escolha do horário e antes da reserva, gerais ou de um serviço do Reservio, com uma chave própria que entra desligada; vêm antes da agenda por médico | vigente | — |
+| [DEC-373](#dec-373) | A agenda por médico com o Reservio: o médico da RXSync é um profissional de lá (escolhido pela clínica), a grade e os tipos da RXSync escondidos, o modo médicos só liga com tudo pronto, e o código só começa depois da resposta do suporte do Reservio | vigente | — |
 | [DEC-371](#dec-371) | O assistente de gestão com o Reservio segue a Nova consulta: marcando com o serviço de lá, vai `forcar = true` e quem confere o horário é o Reservio (não a grade da RXSync); a remarcação da consulta sem serviço do Reservio (a tarefa "Lance no Reservio") usa a mesma escolha do serviço (entende ou pergunta, nunca inventa); só o 13 muda | vigente | — |
 | [DEC-370](#dec-370) | O `agenda_criar` do 24 recusa gravar num feriado da clínica como o `agenda_editar` (o erro `fora_da_grade` com o nome em `feriado`; o "Permitir encaixe" passa por cima), pelo painel, pela API e pelo assistente de gestão; a `rx_remarcacao_livres` sem o "LIMIT 400", que não cortava nada (`sql/201`) | vigente | — |
 | [DEC-369](#dec-369) | Arrastar para remarcar, o painel (3.14a concluída): o arrastar na Dia e na Semana, a janela com a prévia do aviso, o "Desfazer" (sem ele com o Reservio), a folha "Remarcar" com os horários livres em qualquer tela e o nome do feriado no erro; a montagem do painel sem os comentários do CSS e sem o recuo das linhas, para caber nos 400 KB | vigente | — |
@@ -11552,3 +11554,51 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
 - **Código antigo:** —
 - **Origem:** o pedido do Jean de 13/12/2026, trazido pelo orquestrador (as Pendências do #476).
 - **Mapa:** `docs/mapa/painel.md` (o `agenda_criar` e o `agenda_livres`) e `docs/mapa/banco.md` (`sql/201`).
+### DEC-373
+**A agenda por médico junto com o Reservio: o médico da RXSync é um profissional de lá, e o código só começa depois da resposta do suporte do Reservio**
+- **Data:** 13/12/2026.
+- **Contexto:** o fluxo do item (a) do último pedaço da parte 2 da #220 ([reservio-parte-2.md](front/reservio-parte-2.md),
+  seção 3, #489). Hoje a `rx_modo_medicos` é falsa com o Reservio conectado (`sql/047`). O Jean respondeu às questões
+  Q-1 a Q-4 e Q-9 em 13/12/2026, aceitando as sugestões como estavam.
+- **Decisão:**
+  - **Q-1:** o médico da RXSync é um profissional do Reservio: a clínica escolhe, para cada médico, o profissional de lá;
+    os horários, a duração e a vaga continuam vindo do Reservio, e o médico dá o nome e a separação no painel, nos
+    lembretes, na lista de espera e nos resultados;
+  - **Q-2:** com o Reservio, a grade e os tipos do médico na RXSync ficam escondidos e guardados (valem os do Reservio),
+    com uma frase dizendo isso; voltam se o Reservio for desligado;
+  - **Q-3:** o modo médicos nunca liga sozinho para a clínica que já usa o Reservio: só com a chave "Agenda por médico"
+    ligada pela clínica e todo médico ativo com o profissional escolhido; sem isso, tudo como hoje;
+  - **Q-4:** as consultas antigas sem médico recebem o médico pelo profissional que já têm, só onde estiver vazio, no
+    mesmo PR que liga;
+  - **Q-9:** antes do código, o Jean pergunta ao suporte do Reservio se a reserva aceita o profissional pedido
+    (`relationships.resource`) e se um serviço tem a lista dos profissionais que o fazem. **O item (a) só começa depois
+    dessa resposta**; até lá, e mesmo depois, a RXSync grava o médico pelo profissional que o Reservio devolve.
+- **Por quê:** os profissionais do Reservio têm lista, horários livres próprios e aparecem em cada horário (a seção 1 do
+  fluxo); a `rx_modo_medicos` muda o 10, o 11, o 13, o 24 e a API de uma vez, e por isso só liga com tudo pronto.
+- **Descartado:** a grade e os tipos da RXSync valendo junto com o Reservio (duas fontes de horário, o R-02); ligar o
+  modo médicos sozinho na clínica que já usa.
+- **Situação:** vigente (o código espera a resposta do suporte do Reservio).
+- **Código antigo:** —
+- **Origem:** as respostas do Jean de 13/12/2026 às questões do #489 (a parte 2 da #220).
+- **Mapa:** — (sem código; o mapa muda no PR que fizer o (a)).
+### DEC-374
+**As perguntas antes de agendar com o Reservio: só na RXSync, depois do horário e antes da reserva, por serviço do Reservio, com chave própria; e vêm antes da agenda por médico**
+- **Data:** 13/12/2026.
+- **Contexto:** o fluxo do item (b) do último pedaço da parte 2 da #220 ([reservio-parte-2.md](front/reservio-parte-2.md),
+  seção 4, #489). Hoje, com o Reservio ligado, o 10 deixa as perguntas de fora (DEC-173). O Jean respondeu às questões
+  Q-5 a Q-8 em 13/12/2026, aceitando as sugestões como estavam.
+- **Decisão:**
+  - **Q-5:** as perguntas antes de agendar valem com o Reservio, com as perguntas e as respostas só na RXSync (nunca no
+    Reservio, nem na nota), feitas depois da escolha do horário e antes da reserva, como sem o Reservio;
+  - **Q-6:** com o Reservio, a pergunta é geral ou de um serviço do Reservio (no lugar do tipo de consulta);
+  - **Q-7:** uma chave própria, "Perguntas antes de agendar também com o Reservio", que entra **desligada**: nada muda
+    para a clínica que usa o Reservio no dia do Merge, mesmo com a chave "Perguntas antes de agendar" ligada e perguntas
+    cadastradas; a clínica liga quando quiser;
+  - **Q-8:** primeiro este item, (b); depois a agenda por médico, (a) (DEC-373).
+- **Por quê:** é o mesmo caminho das clínicas sem o Reservio, as respostas são dado de saúde (a DEC-173 já decidiu nunca
+  mandá-las ao Reservio) e a chave desligada protege a clínica que já usa.
+- **Descartado:** as respostas na nota da reserva; ligar junto com a chave de hoje.
+- **Situação:** vigente.
+- **Código antigo:** —
+- **Origem:** as respostas do Jean de 13/12/2026 às questões do #489 (a parte 2 da #220).
+- **Mapa:** — (sem código; o mapa muda no PR do código).

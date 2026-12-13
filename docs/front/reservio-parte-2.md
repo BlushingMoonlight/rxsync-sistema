@@ -6,9 +6,11 @@ faltam da parte 2 da #220 (DEC-365):
 - **(a)** a agenda por médico da RXSync junto com o Reservio;
 - **(b)** as perguntas antes de agendar com o Reservio, no atendimento pelo WhatsApp (o workflow 10).
 
-**Estado:** o fluxo saiu e espera o ok do Jean (as questões da seção 5). Nada mudou no código: o 10, o 12, o 13 e o 24
-seguem como estão, e a clínica que já usa o Reservio não vê diferença. Só depois do ok entram o encaixe (as telas), a
-prancheta e o código, cada um num PR.
+**Estado:** o fluxo saiu, e o Jean aprovou as 9 sugestões da seção 5 em 13/12/2026, como estavam (**DEC-373**, a agenda
+por médico com o Reservio; **DEC-374**, as perguntas antes de agendar com o Reservio e a ordem). A ordem (Q-8): primeiro
+as perguntas antes de agendar, (b), que entram no código com a chave própria desligada; depois a agenda por médico, (a),
+que **só começa depois da resposta do suporte do Reservio** à Q-9 (a reserva aceita o profissional pedido?), pergunta
+que é tarefa do Jean (a lista é a saas-standards#2).
 
 ## 1. O que a API do Reservio diz (a pesquisa)
 
@@ -67,7 +69,10 @@ Reservio, e as respostas são dado de saúde, que a DEC-173 já decidiu nunca ma
 
 ## 3. (a) A agenda por médico junto com o Reservio
 
-**A ideia (a sugestão da Q-1):** o médico da RXSync é um profissional do Reservio. Os horários, a duração e a vaga
+**Só começa depois da resposta do suporte do Reservio** (Q-9, DEC-373): a pergunta é do Jean, e nada do (a) entra no
+código antes dela.
+
+**A ideia (Q-1, aprovada, DEC-373):** o médico da RXSync é um profissional do Reservio. Os horários, a duração e a vaga
 continuam vindo do Reservio, na hora; o médico da RXSync dá o nome, a separação no painel, nos lembretes, na lista de
 espera e nos resultados. A grade do médico e os tipos de consulta da RXSync não valem com o Reservio (o lugar deles é
 o serviço e o profissional de lá).
@@ -124,7 +129,7 @@ médico como está na RXSync.
 
 ## 4. (b) As perguntas antes de agendar com o Reservio, pelo WhatsApp (o 10)
 
-**A ideia (a sugestão da Q-5):** as perguntas continuam na RXSync (o painel de sempre, em
+**A ideia (Q-5, aprovada, DEC-374):** as perguntas continuam na RXSync (o painel de sempre, em
 Agenda › Ajustes da agenda › Perguntas antes de agendar), e as respostas também; nada vai ao Reservio. Com o Reservio,
 a pergunta é geral ou de um **serviço do Reservio** (no lugar do tipo de consulta). A ordem segue a de hoje: o
 horário escolhido, as perguntas, a reserva no Reservio e só então a consulta e as respostas na RXSync.
@@ -177,9 +182,10 @@ como já acontece nas clínicas sem o Reservio. A conversa fica um pouco mais lo
 5. **Perguntas presas a um tipo de consulta.** Com o Reservio, os tipos não existem; a pergunta presa a um tipo não é
    feita (só as gerais e as do serviço).
 
-## 5. Questões abertas para o Jean
+## 5. As questões, respondidas pelo Jean
 
-Cada uma com uma sugestão; nenhuma está decidida.
+O Jean aceitou as 9 sugestões como estavam, em 13/12/2026. Respondidas: Q-1, Q-2, Q-3, Q-4 e Q-9 → DEC-373; Q-5, Q-6,
+Q-7 e Q-8 → DEC-374. O texto de cada uma, com a sugestão que valeu:
 
 1. **Q-1. O médico da RXSync é um profissional do Reservio?** Sugestão: sim, a clínica escolhe, para cada médico, o
    profissional de lá; os horários, a duração e a vaga continuam vindo do Reservio, e o médico dá o nome e a separação
@@ -205,6 +211,8 @@ Cada uma com uma sugestão; nenhuma está decidida.
 
 ## 6. Depois do ok
 
-Para cada item aprovado: o encaixe (as telas e os nomes do dicionário), a prancheta com as fotos, e o código num PR
-com cenários que conferem que a clínica com o Reservio e a chave desligada fica idêntica à de hoje. A parte P da #168
-(o roteiro com a conta de teste do Reservio) ganha um passo para cada item.
+- **(b), as perguntas:** o servidor (o 10, o 24 e um `sql/` novo) entra num PR próprio, com a chave própria desligada e
+  cenários que conferem que a clínica com o Reservio e a chave desligada fica idêntica à de hoje. A tela da chave e do
+  serviço na pergunta (o painel, no `rxsync`) segue o método: o encaixe e a prancheta antes do código.
+- **(a), a agenda por médico:** espera a resposta do suporte do Reservio (Q-9); depois, o encaixe, a prancheta e o código.
+- A parte P da #168 (o roteiro com a conta de teste do Reservio) ganha um passo para cada item.
