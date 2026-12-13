@@ -1,6 +1,6 @@
 {
   "_sobre": "Workflow 09 (DEC-321): com a reserva ligada, o Claude responde ao teste de hora em hora (o Haiku 5.5, 16 tokens, sem pensamento). Esperado: a reserva desliga e o aviso \"o Claude voltou\" sai uma vez. Dados inventados. (antes: psql -c \"SELECT rx_ia_reserva_ligar('credito')\")",
-  "inicio": "De hora em hora",
+  "inicio": "A cada hora",
   "itens": [
     {}
   ],

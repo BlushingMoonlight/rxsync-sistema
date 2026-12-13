@@ -1,0 +1,59 @@
+{
+  "_sobre": "Workflow 24, agenda_editar sem a caixa marcada (a recepção já combinou por telefone; sql/200, DEC-366). Esperado: a remarcação grava como sempre e nenhum aviso entra na fila. (antes: psql -f scripts/cenarios/10_pagamento_dados.sql -c \"UPDATE agendamentos SET inicio = '@DIA+1@ 09:00-03', fim = '@DIA+1@ 09:30-03' WHERE id = 9602\")",
+  "_sessao": "pag-ges",
+  "inicio": "Porteiro",
+  "itens": [
+    {
+      "body": {
+        "acao": "agenda_editar",
+        "dados": {
+          "id": "9602",
+          "nome_paciente": "Gabi Gestão",
+          "telefone_paciente": "11977771002",
+          "servico": "Primeira consulta",
+          "observacoes": "",
+          "forcar": true,
+          "inicio": "@DIA+3@T13:30:00-03:00",
+          "fim": "@DIA+3@T14:00:00-03:00"
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
+      }
+    }
+  ],
+  "fixos": {
+    "Webhook": [
+      {
+        "body": {
+          "acao": "agenda_editar",
+          "dados": {
+            "id": "9602",
+            "nome_paciente": "Gabi Gestão",
+            "telefone_paciente": "11977771002",
+            "servico": "Primeira consulta",
+            "observacoes": "",
+            "forcar": true,
+            "inicio": "@DIA+3@T13:30:00-03:00",
+            "fim": "@DIA+3@T14:00:00-03:00"
+          }
+        },
+        "headers": {
+          "x-rxsync-origem": "rxsync-site-2026",
+          "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
+        }
+      }
+    ]
+  },
+  "ate": "Responder agenda",
+  "_espera": [
+    "\"ok\":true",
+    "\"avisos\":0"
+  ],
+  "_nao_espera": [
+    "aviso_paciente",
+    "Pôr aviso ao paciente na fila"
+  ],
+  "_depois_sql": "SELECT count(*)::int AS avisos FROM remarcacao_avisos"
+}

@@ -35,6 +35,8 @@ for (const w of lista) {
   usados.set(arq, w.id);
   const completo = await api('GET', '/workflows/' + w.id);
   if (!Array.isArray(completo.nodes)) { console.log(`::error title=Cópia::O workflow "${w.name}" veio sem os nós. A cópia parou e não guardou nada no repositório.`); process.exit(1); }
+  // O caminho do MCP Server Trigger (o 07, DEC-353) nunca vai para o git: fica o marcador.
+  for (const n of completo.nodes) if (n.type === '@n8n/n8n-nodes-langchain.mcpTrigger') n.parameters = { ...(n.parameters || {}), path: 'caminho-guardado-no-n8n' };
   const salvar = { id: completo.id, name: completo.name, active: !!completo.active, nodes: manterPeloNome(completo.nodes, path.join(PASTA, arq)), connections: completo.connections, settings: completo.settings || {} };
   // Compara o conteúdo, não o texto: se só a ordem das chaves ou o espaço mudou, o arquivo fica como está (sem commit à toa).
   const destino = path.join(PASTA, arq), texto = JSON.stringify(salvar, null, 2) + '\n';

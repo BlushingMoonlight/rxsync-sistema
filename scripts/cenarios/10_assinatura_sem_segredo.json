@@ -35,7 +35,7 @@
       "_assinar": "segredo-de-teste"
     }
   ],
-  "ate": "Notificar (assinatura do Chatwoot)",
+  "ate": "Mensagem nova do paciente?",
   "_espera": [
     "Seguir? [saída 0]",
     "Mensagem nova do paciente? [saída 0]",

@@ -8,7 +8,8 @@ const CREDENCIAIS = JSON.parse(fs.readFileSync('scripts/credenciais.json', 'utf8
 // A lista em si: nome e id únicos, id no formato do n8n, sem valor secreto.
 for (const [i, k] of CREDENCIAIS.entries()) {
   if (!k.nome || !k.tipo || !k.servico || !Array.isArray(k.nos) || !Array.isArray(k.hosts)) erro(`scripts/credenciais.json: a credencial ${i + 1} precisa de nome, tipo, servico, nos e hosts`);
-  if (!/^[A-Za-z0-9]{16}$/.test(String(k.id || ''))) erro(`scripts/credenciais.json: "${k.nome}" sem um id válido do n8n`);
+  // Credencial ainda não criada no n8n: o id começa com "a-criar" e a publicação deixa o workflow de fora (DEC-321, DEC-353).
+  if (!/^[A-Za-z0-9]{16}$/.test(String(k.id || '')) && !/^a-criar-[a-z0-9-]+$/.test(String(k.id || ''))) erro(`scripts/credenciais.json: "${k.nome}" sem um id válido do n8n`);
   if (CREDENCIAIS.findIndex(x => x.nome === k.nome) !== i || CREDENCIAIS.findIndex(x => x.id === k.id) !== i) erro(`scripts/credenciais.json: nome ou id repetido em "${k.nome}"`);
 }
 // A comparação de JSON é pelo conteúdo, nunca pelo texto (ordem das chaves e espaço não contam).
@@ -369,11 +370,54 @@ for (const f of fs.existsSync('n8n') ? fs.readdirSync('n8n').filter(x => x.endsW
   if (/^01 - /.test(w.name)) {
     if (w.connections['A falha não é do 02?']?.main?.[1]?.[0]?.node !== 'Avisar por e-mail (falha)') erro(`${f}: a falha do próprio 02 precisa sair por e-mail ("A falha não é do 02?" → "Avisar por e-mail (falha)")`);
   }
+  // O 07 (a leitura do orquestrador, sql/194, DEC-353; o registro e o limite, sql/199, DEC-357): o MCP Server Trigger, as 8
+  // ferramentas (cada uma chama o próprio 07 pelo gatilho "Ferramenta da leitura", com a ferramenta fixa e só o parâmetro
+  // vindo da IA), o caminho do registro (o n8n grava pela credencial "Postgres RXSync", só rx_leitura_registrar e
+  // rx_leitura_registrar_linhas) e UM nó que lê, pela credencial da leitura, a consulta escolhida na lista fixa do nó
+  // "Escolher a leitura" (cada uma só "SELECT rx_leitura_...($1)"); a credencial da leitura e o MCP Server Trigger não
+  // aparecem em outro workflow; o 07 não guarda execuções.
+  {
+    const ehSete = /^07 - /.test(w.name);
+    const FERRAMENTAS = ['clinica', 'whatsapp', 'testes', 'falhas', 'leads', 'cadastros_parados', 'dicionario', 'consultar'];
+    for (const n of w.nodes) {
+      const leitura = Object.values(n.credentials || {}).some(c => c?.name === 'Postgres RXSync (leitura)');
+      if (!ehSete && (leitura || /mcpTrigger$/.test(n.type))) erro(`${f}: o nó "${n.name}" usa a leitura do orquestrador (a credencial ou o MCP Server Trigger) fora do 07 (DEC-353)`);
+      if (!ehSete) continue;
+      if (!['@n8n/n8n-nodes-langchain.mcpTrigger', '@n8n/n8n-nodes-langchain.toolWorkflow', 'n8n-nodes-base.executeWorkflowTrigger', 'n8n-nodes-base.postgres', 'n8n-nodes-base.if', 'n8n-nodes-base.code', 'n8n-nodes-base.stickyNote'].includes(n.type)) erro(`${f}: o 07 só tem o MCP Server Trigger, as ferramentas, o registro, a leitura e a nota; "${n.name}" é ${n.type} (DEC-353, DEC-357)`);
+      if (n.type === '@n8n/n8n-nodes-langchain.toolWorkflow') {
+        const v = n.parameters?.workflowInputs?.value || {};
+        if (n.parameters?.workflowId?.value !== w.id || !FERRAMENTAS.includes(v.ferramenta) || Object.keys(v).some(k => !['ferramenta', 'parametro'].includes(k)) || (v.parametro !== undefined && !/^=\{\{ \$fromAI\('[a-z]+', '[^']*', 'string'\) \}\}$/.test(v.parametro)))
+          erro(`${f}: a ferramenta "${n.name}" do 07 chama o próprio 07 com a ferramenta fixa (uma de ${FERRAMENTAS.join(', ')}) e só o parâmetro da IA (DEC-357)`);
+      }
+      if (n.type === 'n8n-nodes-base.postgres') {
+        const q = String(n.parameters?.query || '').replace(/^(--[^\n]*\n)+/, '').trim();
+        if (n.name === 'Ler pelo rx_leitura') {
+          if (!leitura || q !== '={{ $json.consulta }}') erro(`${f}: o "Ler pelo rx_leitura" lê pela credencial "Postgres RXSync (leitura)" a consulta escolhida pelo "Escolher a leitura" (DEC-357)`);
+        } else if (leitura || !/^SELECT rx_leitura_registrar(_linhas)?\(\$1(::bigint)?, \$2(::int)?\)( AS r)?;$/.test(q)) erro(`${f}: o nó "${n.name}" do 07 só grava o registro (rx_leitura_registrar e rx_leitura_registrar_linhas) pela credencial "Postgres RXSync"; a leitura é só o "Ler pelo rx_leitura" (DEC-357)`);
+      }
+      if (n.name === 'Escolher a leitura') {
+        const lista = [...String(n.parameters?.jsCode || '').matchAll(/^  [a-z_]+: '([^']*)'/gm)].map(m => m[1]);
+        if (lista.length !== FERRAMENTAS.length || lista.some(x => !/^SELECT rx_leitura_[a-z_]+\(\$1(::int)?\) AS [a-z_]+;$|^SELECT rx_leitura_[a-z_]+\(\) AS [a-z_]+;$/.test(x)))
+          erro(`${f}: o "Escolher a leitura" tem de listar as ${FERRAMENTAS.length} leituras, cada uma só "SELECT rx_leitura_...($1)" (DEC-353, DEC-357)`);
+      }
+    }
+    if (ehSete) {
+      for (const [de, para] of [['Ferramenta da leitura', 'Registrar a consulta'], ['Registrar a consulta', 'Dentro do limite?'], ['Escolher a leitura', 'Ler pelo rx_leitura'], ['Ler pelo rx_leitura', 'Contar as linhas'], ['Contar as linhas', 'Registrar as linhas'], ['Registrar as linhas', 'Devolver o resultado']])
+        if (w.connections[de]?.main?.[0]?.[0]?.node !== para) erro(`${f}: o 07 tem de ir de "${de}" a "${para}" (registro antes e depois da leitura, DEC-357)`);
+      if (w.connections['Dentro do limite?']?.main?.[0]?.[0]?.node !== 'Escolher a leitura' || w.connections['Dentro do limite?']?.main?.[1]?.[0]?.node !== 'Limite da hora')
+        erro(`${f}: no 07, "Dentro do limite?" leva a "Escolher a leitura" e, sem vaga, a "Limite da hora" (DEC-357)`);
+      if (w.settings?.callerPolicy !== 'workflowsFromAList' || String(w.settings?.callerIds || '') !== w.id) erro(`${f}: só o próprio 07 chama a "Ferramenta da leitura" (callerPolicy workflowsFromAList e callerIds = ${w.id}, DEC-357)`);
+    }
+    if (ehSete && (w.settings?.saveDataSuccessExecution !== 'none' || w.settings?.saveDataErrorExecution !== 'none' || w.settings?.saveManualExecutions !== false))
+      erro(`${f}: o 07 não pode guardar execuções (o resultado da leitura passa pelos nós; DEC-353)`);
+  }
   // N-52 (DEC-148, sql/062): a IA nunca escolhe a clínica nem o código. Em nenhum workflow um $fromAI dá a clínica, o
   // código, o token ou a sessão; o 10, o 13 e o 26 não usam o token do painel (nem na linha inteira do cadastro, que vem
   // pela rx_cadastro_sem_token); o 10 → 13, as ferramentas do 13 → 24 e o 26 → 24 vão com um código de uso único pedido ao
   // banco a cada chamada; a entrada "ações" do 13 pela internet saiu, e só o próprio 13 chama a "Ferramenta do assistente".
-  for (const t of textos) {
+  // A exceção é o 07 (a leitura do orquestrador, DEC-353): quem pergunta é o orquestrador, que lê qualquer clínica, só
+  // pelo rx_leitura (sem escrita e sem as colunas secretas); o código da clínica que a IA preenche só escolhe o que ler.
+  if (!/^07 - /.test(w.name)) for (const t of textos) {
     // DEC-321: na volta das ferramentas do 10 e do 13, o que a IA preenche chega em $json.entrada.
     const m = t.match(/(?:\$fromAI\(\s*['"]|\$json\.entrada \|\| \{\}\)\[")(cliente_id|cliente|clinica|codigo|token|token_autoedicao|sessao)['"]/);
     if (m) { erro(`${f}: a IA não pode preencher "${m[1]}" ($fromAI ou $json.entrada); a clínica e o código vêm fixos da entrada do workflow (DEC-148)`); break; }
@@ -1010,6 +1054,61 @@ for (const x of fs.existsSync('sql') ? fs.readdirSync('sql').filter(x => /^\d{3}
   // Marcador de valor a trocar antes do Merge (o código da clínica e a hora do ok no sql/169, DEC-322).
   for (const m of fs.readFileSync(path.join('sql', x), 'utf8').match(/'@[A-Z0-9_]+@'/g) || [])
     erro(`sql/${x}: troque o marcador ${m} pelo valor de verdade antes do Merge (o orquestrador, DEC-322)`);
+}
+// DEC-359: o ADD de coluna com ou sem a palavra COLUMN ("ADD x text"), dentro de um ALTER TABLE; o ADD de CONSTRAINT, PRIMARY KEY,
+// UNIQUE, CHECK, FOREIGN KEY, EXCLUDE e o ADD GENERATED (de um ALTER COLUMN) não é coluna; o ADD depois de vírgula, no mesmo ALTER TABLE, conta. O grupo 1 é o nome da coluna.
+const ADD_COLUNA = /(?:\bALTER\s+TABLE\b[^;]*?|,\s*)\bADD\s+(?:COLUMN\s+)?(?:IF\s+NOT\s+EXISTS\s+)?(?!(?:CONSTRAINT|PRIMARY|UNIQUE|CHECK|FOREIGN|EXCLUDE|GENERATED)\b)"?([a-z_][a-z0-9_]*)"?\s+(?:[a-z]|")/i;
+// A leitura do orquestrador (sql/194, DEC-353), do sql/194 em diante:
+//   - coluna nova com cara de segredo (código, chave, pin, otp, webhook, assinatura, credencial, api) que a regra da
+//     rx_leitura_coluna_secreta não pega (token, senha, segredo, secret, password, hash, cripto, sha, totp, webhook_publico)
+//     é acusada: ponha no nome uma dessas palavras, ou mude a regra no mesmo SQL, ou escreva no SQL a linha
+//     "-- rx_leitura: <coluna> não é segredo";
+//   - o SQL que cria tabela, acrescenta coluna (com ou sem a palavra COLUMN) ou renomeia coluna termina com "SELECT rx_leitura_liberar();" (DEC-355);
+//   - toda função SECURITY DEFINER nova leva "REVOKE EXECUTE ON FUNCTION <nome>... FROM PUBLIC" no mesmo SQL (o rx_leitura,
+//     como todo usuário, pode chamar o que o PUBLIC pode).
+for (const x of fs.existsSync('sql') ? fs.readdirSync('sql').filter(x => /^\d{3}_.*\.sql$/.test(x) && Number(x.slice(0, 3)) >= 194) : []) {
+  const bruto = fs.readFileSync(path.join('sql', x), 'utf8'), t = bruto.replace(/--[^\n]*/g, '');
+  const colunas = new Set();
+  for (const m of t.matchAll(new RegExp(ADD_COLUNA.source, 'gi'))) colunas.add(m[1].toLowerCase());
+  for (const bloco of t.matchAll(/CREATE TABLE[^(]*\(([\s\S]*?)\n\s*\);/gi))
+    for (const m of bloco[1].matchAll(/^\s*"?([a-z_][a-z0-9_]*)"?\s+(?:text|varchar|char|bigint|int|integer|smallint|uuid|jsonb|json|boolean|bool|timestamptz|timestamp|bytea|date|numeric|bigserial|serial)\b/gim))
+      colunas.add(m[1].toLowerCase());
+  const pega = c => /(^|_)(token|senha|segredo|secret|password|hash|cripto|sha|totp)(_|$)/.test(c) || c === 'webhook_publico';
+  const cara = c => /(codigo|chave|key|pin|otp|webhook|assinatura|credencial|api)/.test(c);
+  const mudouRegra = /FUNCTION rx_leitura_coluna_secreta/.test(t) && x !== '194_leitura_do_orquestrador.sql';
+  for (const c of colunas) if (cara(c) && !pega(c) && !mudouRegra && !new RegExp(`-- rx_leitura: ${c} não é segredo`).test(bruto))
+    erro(`sql/${x}: a coluna "${c}" parece segredo e a leitura do orquestrador a mostraria; ponha token, senha, segredo, hash, cripto, sha ou totp no nome, mude a rx_leitura_coluna_secreta no mesmo SQL ou escreva "-- rx_leitura: ${c} não é segredo" (DEC-353)`);
+  for (const nome of funcoesDefiner(t))
+    if (!new RegExp(`REVOKE (?:ALL|EXECUTE) ON FUNCTION ${nome}\\b[^;]*FROM PUBLIC`, 'i').test(t))
+      erro(`sql/${x}: a função ${nome} é SECURITY DEFINER e precisa de "REVOKE EXECUTE ON FUNCTION ${nome}(...) FROM PUBLIC" no mesmo SQL (DEC-353)`);
+  // DEC-355: tabela ou coluna nova só entra na leitura do orquestrador quando a rx_leitura_liberar() roda de novo, e a
+  // coluna renomeada mantém o GRANT antigo (com um nome de segredo, vazaria); o SQL que cria tabela (a temporária não
+  // conta), acrescenta coluna (ADD COLUMN, ou só ADD x tipo, sem a palavra COLUMN; DEC-359) ou renomeia coluna (RENAME [COLUMN] a TO b) termina com ela.
+  const mudaColunas = /\bCREATE\s+(?:UNLOGGED\s+)?TABLE\b/i.test(t) ? 'cria tabela'
+    : ADD_COLUNA.test(t) ? 'acrescenta coluna'
+    : /\bRENAME\s+(?:COLUMN\s+)?(?!TO\b)"?[a-z_][a-z0-9_]*"?\s+TO\b/i.test(t) ? 'renomeia coluna' : '';
+  if (mudaColunas && !/SELECT\s+rx_leitura_liberar\(\)\s*;\s*$/i.test(t))
+    erro(`sql/${x}: ${mudaColunas} e não termina com "SELECT rx_leitura_liberar();" (a leitura do orquestrador ficaria com o acesso de antes; DEC-355)`);
+}
+// As funções SECURITY DEFINER de um SQL (DEC-353; DEC-355): o SECURITY DEFINER vale antes do corpo ("... SECURITY DEFINER
+// AS $$") ou depois dele ("AS $$ ... $$ SECURITY DEFINER;"); o corpo (entre as marcas $tag$) não conta, para um texto
+// dentro dele não confundir. Também o ALTER FUNCTION ... SECURITY DEFINER.
+function funcoesDefiner(t) {
+  const nomes = new Set();
+  for (const m of t.matchAll(/CREATE\s+(?:OR\s+REPLACE\s+)?FUNCTION\s+([a-z_][a-z0-9_.]*)\s*\(/gi)) {
+    const resto = t.slice(m.index + m[0].length);
+    const abre = resto.match(/\$([a-z0-9_]*)\$/i);   // a marca pode ter dígito ($f1$)
+    let fora;
+    if (!abre || resto.indexOf(';') < abre.index) fora = resto.slice(0, resto.indexOf(';') < 0 ? resto.length : resto.indexOf(';'));
+    else {
+      const depois = resto.slice(abre.index + abre[0].length), fecha = depois.indexOf(abre[0]);
+      const cauda = fecha < 0 ? '' : depois.slice(fecha + abre[0].length);
+      fora = resto.slice(0, abre.index) + ' ' + cauda.slice(0, cauda.indexOf(';') < 0 ? cauda.length : cauda.indexOf(';'));
+    }
+    if (/\bSECURITY\s+DEFINER\b/i.test(fora)) nomes.add(m[1]);
+  }
+  for (const m of t.matchAll(/ALTER\s+FUNCTION\s+([a-z_][a-z0-9_.]*)\b[^;]*\bSECURITY\s+DEFINER\b/gi)) nomes.add(m[1]);
+  return nomes;
 }
 // O aviso à Maria de quem parou no meio do cadastro (sql/191, DEC-348) só liga: o SQL só tem UPDATE na central_config das
 // chaves maria_eventos e retomada_maria_conectar, sem tocar na config_segredos, nem criar, apagar ou inserir nada; e o item

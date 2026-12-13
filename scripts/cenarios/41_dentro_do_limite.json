@@ -1,6 +1,6 @@
 {
   "_sobre": "Workflow 41 · formulário de demonstração (sql/059). Dentro do limite: confere, avisa (sem dados) e grava, nessa ordem (DEC-055, DEC-061).",
-  "inicio": "Formulário do site",
+  "inicio": "Webhook (formulário do site)",
   "itens": [
     {
       "body": {

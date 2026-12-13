@@ -1,6 +1,6 @@
 {
   "_sobre": "Workflow 41 (sql/121, DEC-259): o pedido de demonstração com a caixa do WhatsApp marcada grava o aceite, a hora, o texto e a origem. O texto que o navegador manda é ignorado: vale o do servidor.",
-  "inicio": "Formulário do site",
+  "inicio": "Webhook (formulário do site)",
   "itens": [
     {
       "body": {

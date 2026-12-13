@@ -27,7 +27,7 @@ export const ALVOS = [
   { arquivo: 'n8n/10 - Atendimento - IA de atendimento.json', agente: 'Agente IA', s: '', origem: '10', cliente: "$('Ler cadastro').first().json.cliente_id",
     // Linhas das instruções que mudam a cada mensagem (vão para o fim, depois da MARCA).
     muda: l => /\$now\b|\$json\.(primeira|ultima_pergunta_txt|historico|recon_txt|tipo_visita_txt|empilhar_txt|medicos_txt|aviso_repeticao)\b/.test(l) },
-  { arquivo: 'n8n/13 - Atendimento - Assistente do dono.json', agente: 'Agente IA (dono)', s: ' (dono)', origem: '13', cliente: "$('Achar cliente').first().json.cliente_id",
+  { arquivo: 'n8n/13 - Atendimento - Assistente de gestão.json', agente: 'Agente IA (dono)', s: ' (dono)', origem: '13', cliente: "$('Achar cliente').first().json.cliente_id",
     muda: l => /\$now\b|\.json\.agora_txt\b/.test(l) }
 ];
 export const nomes = s => ({ instrucoes: 'Montar as instruções' + s, pedido: 'Montar o pedido à IA' + s, perguntar: 'Perguntar à IA' + s,

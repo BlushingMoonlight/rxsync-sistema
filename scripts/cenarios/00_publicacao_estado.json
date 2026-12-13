@@ -1,6 +1,6 @@
 {
   "_sobre": "Workflow 00 (sql/060, #144, DEC-141): a Action pede o estado: o último commit publicado e os SQL já aplicados (nome e md5), para mandar só o que falta e publicar o que mudou desde aquele commit (o que ficou para trás numa publicação que falhou entra na seguinte). (antes: psql -c \"INSERT INTO config_segredos (nome, valor) VALUES ('deploy_token', 'token-de-teste-dos-cenarios') ON CONFLICT (nome) DO UPDATE SET valor = EXCLUDED.valor\" -c \"INSERT INTO estado_workflows (workflow, chave, valor) VALUES ('00_publicacao', 'ultimo_commit', jsonb_build_object('commit', 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb'))\")",
-  "inicio": "Receber do GitHub",
+  "inicio": "Webhook (GitHub)",
   "itens": [
     {
       "headers": {

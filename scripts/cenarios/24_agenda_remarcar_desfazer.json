@@ -1,0 +1,63 @@
+{
+  "_sobre": "Workflow 24, o \"Desfazer\" do arrastar para remarcar (sql/200, DEC-366): a consulta 9602 foi para quinta, 13:30, com o aviso 9911 esperando; o painel manda o agenda_editar de volta para terça, 09:00, com desfazer_aviso. Esperado: a consulta volta, o aviso fica como desfeito, sem o texto, e a resposta diz que nenhuma mensagem foi enviada. (antes: psql -f scripts/cenarios/10_pagamento_dados.sql -c \"UPDATE agendamentos SET inicio = '@DIA+3@ 13:30-03', fim = '@DIA+3@ 14:00-03' WHERE id = 9602\" -c \"INSERT INTO remarcacao_avisos (id, cliente_id, agendamento_id, de_inicio, para_inicio, texto) VALUES (9911, 'pag-ges', 9602, '@DIA+1@ 09:00-03', '@DIA+3@ 13:30-03', 'Texto de teste')\")",
+  "_sessao": "pag-ges",
+  "inicio": "Porteiro",
+  "itens": [
+    {
+      "body": {
+        "acao": "agenda_editar",
+        "dados": {
+          "id": "9602",
+          "nome_paciente": "Gabi Gestão",
+          "telefone_paciente": "11977771002",
+          "servico": "Primeira consulta",
+          "observacoes": "",
+          "forcar": true,
+          "inicio": "@DIA+1@T09:00:00-03:00",
+          "fim": "@DIA+1@T09:30:00-03:00",
+          "desfazer_aviso": "9911"
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
+      }
+    }
+  ],
+  "fixos": {
+    "Webhook": [
+      {
+        "body": {
+          "acao": "agenda_editar",
+          "dados": {
+            "id": "9602",
+            "nome_paciente": "Gabi Gestão",
+            "telefone_paciente": "11977771002",
+            "servico": "Primeira consulta",
+            "observacoes": "",
+            "forcar": true,
+            "inicio": "@DIA+1@T09:00:00-03:00",
+            "fim": "@DIA+1@T09:30:00-03:00",
+            "desfazer_aviso": "9911"
+          }
+        },
+        "headers": {
+          "x-rxsync-origem": "rxsync-site-2026",
+          "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
+        }
+      }
+    ]
+  },
+  "ate": "Responder agenda",
+  "seguir": true,
+  "_espera": [
+    "\"desfeito\":true",
+    "Nenhuma mensagem foi enviada ao paciente",
+    "\"status\":\"desfeita\",\"texto\":\"\",\"hora\":\"09:00\""
+  ],
+  "_nao_espera": [
+    "Esperar 1 minuto",
+    "Enviar aviso (paciente)"
+  ],
+  "_depois_sql": "SELECT r.status, r.texto, to_char(g.inicio AT TIME ZONE 'America/Sao_Paulo', 'HH24:MI') AS hora FROM remarcacao_avisos r JOIN agendamentos g ON g.id = r.agendamento_id WHERE r.id = 9911"
+}

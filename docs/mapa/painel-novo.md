@@ -99,7 +99,8 @@ padrão de nomes da #265 (DEC-239).
 | Voltar o que o assistente mudou (DEC-326) | **"Desfazer"** (no "O que mudou"); "desfaz" no WhatsApp | — | — | — | — | `rx_assistente_ajuste_desfazer` (`sql/173`) |
 | A IA da Central | **Assistente da Central** | — | — | "assistente ao lado" | — | workflow 06, chave `tela_assistente` |
 | Teste de 7 dias | **Teste grátis** | Em teste grátis | "7 dias grátis" | Em teste | "Seu teste grátis vai até…" | `status = 'Em teste'`, `trial_fim` |
-| A assistente atendendo no site, fora do WhatsApp | **Atendendo só no teste** | modo teste | — | — | "Seu ambiente de teste está pronto" | 23 `testar` / `whatsapp` |
+| O teste da assistente, em paralelo (DEC-352) | **Testar a assistente** e **Abrir o teste** (a folha do teste) | modo teste | — | — | "Seu ambiente de teste está pronto" | 23 `testar` |
+| O bloco do WhatsApp em Hoje e os estados entre o "Reconectar" e a volta (DEC-352) | **WhatsApp da clínica**, **Reconectando** ("Esperando o WhatsApp ler o código…"), **Voltando**, **Falta conectar** (o estado do alto de quem nunca conectou), **Estou no celular da clínica**, **Trocar o número** | — | — | — | — | 23 `qr`, `status`; 24 `whatsapp_estado` |
 | Botão que abre o teste | **Testar a assistente** | Testar | — | — | — | 23 `testar`, `teste.html` |
 | Conversa de exemplo do site | **Teste a assistente agora** (mini teste) | — | — | Crescimento (bloco Mini testes) | Central › Avisos (Vendas, DEC-184) | workflow 40, `mini_teste` |
 | Clínica interna da RXSync | **clínica de teste** | — | — | clínica de teste da cobrança | — | `interna` |
@@ -126,7 +127,7 @@ padrão de nomes da #265 (DEC-239).
 | A clínica que paga por Pix combinado fora do Asaas (DEC-223) | **Pagamento por Pix combinado com a RXSync** (situação em Conta › Assinatura e WhatsApp › Plano e pagamento; sem cobranças nem "Pagar agora") | — | — | ficha › Cobrança ("Recebi em dinheiro") | não recebe "Pagamento em atraso" nem "Assistente suspensa" | `pagamento_fora_asaas`, 24 `pix_combinado`, `sql/108` |
 | O WhatsApp da clínica caiu depois do go-live (DEC-223) | **WhatsApp desconectado** (faixa: "WhatsApp desconectado: a assistente não está respondendo.", botão "Reconectar"; quando o próprio WhatsApp desfez o aparelho, DEC-257: "WhatsApp desconectado pelo WhatsApp: precisa reconectar para a assistente voltar a responder.") | — | — | Avisos (Alertas): "WhatsApp DESCONECTADO" | "WhatsApp desconectado — (clínica)" | vigia do 23 (`estado_workflows`, marca `clinica`: só estado real, nunca queda geral), 24 `conta.whatsapp_desconectado` e `conta.whatsapp_precisa_ler` (DEC-257) |
 | O perfil | **Conta** | Conta | — | — | "Conta" e o nome da página | — |
-| O que espera a equipe em Hoje (pedido de pessoa, urgência, consultas novas, não pagas, sem telefone, documentos, o que fazer no Reservio) | **Precisa de você** (título do bloco em Hoje) | — | — | assunto "Precisa de você" (era "Precisam de você" até a DEC-187) | notificação "Um paciente precisa de você" | `agenda_chamados`, `atendimento_chamados`, DEC-171 |
+| O que espera a equipe em Hoje (pedido de pessoa, urgência, consultas novas, não pagas, sem telefone, documentos, o que fazer no Reservio) | **Precisa de você** (título do bloco em Hoje) | — | — | assunto "Precisa de você" (era "Precisa de você" até a DEC-187) | notificação "Um paciente precisa de você" | `agenda_chamados`, `atendimento_chamados`, DEC-171 |
 | Marcar se o paciente veio | **Chegou / Faltou** (na consulta que já começou) | — | — | — | — | `agenda_comparecimento`, `sql/075` |
 | O serviço opcional de R$ 999 (era a taxa de implantação) | **Implantação completa** | taxa de implantação | "Quero a Implantação completa" (opcional) | ficha › Contato "Implantação completa"; ação "Cancelar a cobrança da implantação" | "Implantação completa — RXSync" | `implantacao_completa`, `implantacao_suporte_ate`, DEC-182 |
 | As dicas da primeira vez em cada tela | **Tour**; "Rever o tour" (Conta › Ajuda) | — | — | — | — | `painel_usuarios.tour`, `tour_ler`, `tour_marcar` (29), DEC-178 |
@@ -158,6 +159,11 @@ padrão de nomes da #265 (DEC-239).
 | A pergunta do D4, antes do código: o número que a assistente vai atender | **Qual número vai atender os pacientes?** (o WhatsApp do cadastro como sugestão, "Outro número" e o botão **Pedir o código**; na tela do código, **Trocar o número** volta à pergunta) | — | — | — | — | 23 `qr` com o `numero`, `rx_conexao_numero` (`sql/157`); DEC-310 |
 | Pedir outro código quando o WhatsApp não conectou | **Pedir um código novo** | — | — | — | — | 23 `qr`; DEC-285 |
 | Falar com uma pessoa da RXSync no D4 | **Preciso de ajuda** (abre um e-mail ao contato@rxsync.com.br) | — | — | — | — | — (Q-CP3-2); DEC-285 |
+| A caixa da janela de remarcar (arrastar para remarcar, DEC-363) | **Avisar o paciente no WhatsApp** (vem marcada, com o texto que sai em 1 minuto) | — | — | — | o aviso ao paciente | 24 `agenda_editar` (`avisar_paciente`), `agenda_aviso_previa`; DEC-366 |
+| O botão secundário da janela, depois de arrastar | **Voltar ao horário antigo** (na folha do celular, "Escolher outro horário") | — | — | — | — | — (só na tela) |
+| A lista da folha "Remarcar" | **Horários livres** | — | — | — | — | 24 `agenda_livres`; com o Reservio, 12 `horarios` |
+| O formulário de data e hora, na folha "Remarcar" | **Outro dia ou hora à mão** | o formulário "Remarcar" | — | — | — | 24 `agenda_editar` |
+| A mensagem rápida depois de remarcar | **Remarcada para (dia, hora)**, com "Desfazer" (sem ele com o Reservio) | — | — | — | — | 24 `agenda_editar` (`desfazer_aviso`) |
 
 ## 3. Caminhos que o servidor cita
 
@@ -327,7 +333,7 @@ passo acontece; ⚠ marca um buraco e diz como o rebranding cobre (ou por que fi
 | Marcar paga | equipe | Agenda → selo "Não paga" na linha |
 | Nova consulta | equipe | Agenda › "Nova consulta" → preencher → Salvar |
 | Bloquear horário | equipe | Agenda › ⋯ › Bloquear horário → Salvar |
-| Remarcar | equipe | Agenda → consulta → Remarcar → Salvar |
+| Remarcar | equipe | Agenda (Dia ou Semana) → arrastar a consulta → Remarcar; ou Agenda → consulta → Remarcar → o horário livre → Remarcar (DEC-363) |
 | Cancelar | equipe | Agenda → consulta → Cancelar → confirmar |
 | Enviar o link de pagamento | equipe | Agenda → consulta → Enviar link → confirmar |
 | Achar um paciente | equipe | Pacientes → buscar → tocar |
@@ -368,7 +374,7 @@ Nível = nível de confirmação (seção 7, regra 8). Workflow 24 quando não d
 | 15 | Ver as consultas novas | Hoje › Precisa de você | item → Agenda, filtro Novas | — | `agenda_listar` | equipe | várias/dia |
 | 16 | Ver os documentos recebidos | Hoje › Precisa de você | item → Agenda › Documentos | — | `agenda_documentos` | equipe | semanal |
 | 17 | Ver as não pagas | Hoje › Precisa de você | item → Agenda, filtro Não pagas | — | `agenda_listar` (`nao_pagas`) | equipe | diária |
-| 17a | Ver as sem telefone e completar (DEC-329) | Hoje › Precisa de você | item → Agenda, filtro Sem telefone → consulta → "Remarcar" | 4 até salvar | `agenda_listar` (`sem_telefone`), `agenda_editar` | equipe | depois de importar |
+| 17a | Ver as sem telefone e completar (DEC-329) | Hoje › Precisa de você | item → Agenda, filtro Sem telefone → consulta → "Remarcar" → "Outro dia ou hora à mão" (DEC-369) | 5 até salvar | `agenda_listar` (`sem_telefone`), `agenda_editar` | equipe | depois de importar |
 | 17a | Ver o que fazer no Reservio (DEC-248) | Hoje › Precisa de você | item → Agenda, filtro Para fazer no Reservio | — | 12 `status` (`pendencias`) | equipe | semanal |
 | 18 | Ver resultados | Hoje (números do mês) | link → Resultados | — | `indicadores` | dono | semanal |
 | 19 | Trocar o período (7/30/90) | Resultados | escolha · no lugar | — | `indicadores` (`dias`) | dono | mensal |
@@ -381,6 +387,8 @@ Nível = nível de confirmação (seção 7, regra 8). Workflow 24 quando não d
 | 26 | Bloquear horário | Agenda › ⋯ Mais | botão → folha | 1 | `agenda_criar` (`servico = BLOQUEIO`) | equipe, dono | semanal |
 | 27 | Abrir uma consulta | Agenda | linha ou calendário → folha ou ao lado | — | (dados do `agenda_listar`) | equipe | várias/dia |
 | 28 | Editar ou remarcar | Consulta | formulário · no lugar | 1 | `agenda_editar` | equipe | diária |
+| 28a | Arrastar para remarcar (3.14a, DEC-363) | Agenda, nas visões Dia e Semana (computador e iPad; no iPad, segurar meio segundo) | arrastar de 15 em 15 minutos, os livres marcados → janela (nível 2) com "Avisar o paciente no WhatsApp" → "Remarcar" → mensagem rápida com "Desfazer" (sem ele com o Reservio); o bloqueio não arrasta | 1 gesto + 1 | 24 `agenda_livres`, `agenda_aviso_previa`, `agenda_editar` (`avisar_paciente`, `desfazer_aviso`); 12 `horarios` com o Reservio | equipe | diária |
+| 28b | Remarcar pelos horários livres (3.14a) | folha da consulta › "Remarcar" (celular e qualquer tela) | folha "Remarcar (nome)": os dias, os horários livres a um toque e "Outro dia ou hora à mão" (o formulário de antes) → a mesma janela | 4 | 24 `agenda_livres`; 12 `horarios` com o Reservio | equipe | diária |
 | 29 | Permitir encaixe | Consulta | caixa (depois do erro "conflito" ou "fora da grade"; não aparece com o Reservio conectado, DEC-248) | — | `agenda_criar` / `agenda_editar` | equipe | semanal |
 | 30 | Escolher médico e tipo | Consulta | lista de escolha | — | (lista do `agenda_medicos_listar`) | equipe | várias/dia (modo médicos) |
 | 31 | Enviar o link ao criar | Nova consulta | caixa desmarcada | — | `agenda_criar` (`enviar_link`) | equipe | diária (com pagamento) |
@@ -449,7 +457,7 @@ Nível = nível de confirmação (seção 7, regra 8). Workflow 24 quando não d
 | 90 | ~~Pausar a assistente~~ (saiu, DEC-334: a pausa é pedida à RXSync, que pausa pela Central) | — | — | — | — | — | — |
 | 91 | ~~Retomar~~ (saiu, DEC-334) | — | — | — | — | — | — |
 | 92 | Testar a assistente | estado no alto e Assistente | botão → janela, depois o link | 2 | `salvar` (pendentes) e 23 `testar` | dono | rara |
-| 93 | Voltar a atender no WhatsApp | Assistente e faixa "Atendendo só no teste" (com o WhatsApp desconectado, a resposta liga a faixa "Desconectado", DEC-351) | botão | 1 | 23 `whatsapp` | dono | rara |
+| 93 | ~~Voltar a atender no WhatsApp~~ (saiu, DEC-352: o teste roda em paralelo; o `whatsapp` do 23 só responde `ok` para o painel em cache) | — | — | — | 23 `whatsapp` | — | — |
 | 94 | Sua clínica (7), Jeito de conversar (6), Valores (4), Urgência (6), Limites (3), Informações extras (1) | Assistente, cada assunto | campos · página | salva ao sair | `salvar` | dono | mensal |
 | 94b | Perguntas frequentes (S2, `sql/076`): lista e folha (desde a DEC-187, no arquivo à parte `painel/faq.js`): mudar, remover e adicionar | Assistente › O que ela sabe › Perguntas frequentes | lista · "Salvar as perguntas" | salva a lista inteira, de uma vez | `faq_listar`, `faq_salvar` | dono e equipe | rara |
 | 95 | Lembretes | Assistente › Como ela fala › Mensagens automáticas | várias escolhas | salva na hora | `salvar` (`lembrete_horarios`, `func_lembretes`); a retomada da conversa parada saiu (DEC-272) | dono | rara |
@@ -544,7 +552,8 @@ travar recurso de outro plano e 21 janelinhas de confirmação do navegador).
 | Sessão vencida (`entrar: true`) | a entrada abre por cima, sem recarregar e sem perder o texto (só na memória) | o pedido refaz depois de entrar | — | precisa de teste novo (entrega 2) |
 | Pausada | em Hoje e em Conta › WhatsApp da clínica, o cartão "A assistente está pausada" (quem pausou, quando, o que para), sem botão: a volta é com a RXSync (DEC-334); a clínica "Em teste" pausada aparece parada, nunca atendendo; nas outras telas, a faixa; tudo continua editável. Desconectado, "Desconectado, a assistente parou"; reconectou, volta sozinha (DEC-331) | Testar avisa que está pausada | normal | `painel_pausa_acessos.mjs`, `painel_pausa_visivel.mjs` |
 | Desconectado (DEC-331) | o estado no alto "Desconectado"; em Hoje e em Conta › WhatsApp da clínica, o cartão "Desconectado, a assistente parou" ("Ela volta a responder sozinha quando o WhatsApp da clínica conectar de novo.", com "Reconectar"); a faixa "Desconectado, a assistente parou."; conectado de novo, "Conectado, a assistente está respondendo" (o servidor: `pausa_motivo` "desconectado", `sql/177`) | — | normal | `painel_pausa_visivel.mjs`, `painel_whatsapp_pix.mjs` |
-| Atendendo só no teste | faixa "Não está atendendo no WhatsApp · Voltar" (desde o PR E de 27/10/2026, S1, aparece já ao abrir: `conta.atendendo_teste` do 24) | normal | normal | — |
+| ~~Atendendo só no teste~~ | saiu (DEC-352): o teste nunca tira a assistente do WhatsApp; o 24 manda o `whatsapp_estado` no lugar do `atendendo_teste` | — | — | — |
+| WhatsApp da clínica (DEC-352) | Hoje, sempre no alto: conectado (uma linha: "Conectado, a assistente está respondendo", o número mascarado; leva a Conta › WhatsApp da clínica); caiu ("Desconectado, a assistente parou", "Reconectar", a ação principal, para o dono e a equipe; a equipe lê "Trocar o número é com o dono da conta."); reconectando (os 3 passos e o código no próprio bloco, "Estou no celular da clínica", "Pedir um código novo"); voltou ("Conectado. A assistente volta a responder sozinha em até 5 minutos."; no alto, "Voltando"); nunca conectou ("Falta conectar o WhatsApp", "Conectar o WhatsApp" e "Testar a assistente"). Fora de Hoje, caiu, a faixa "WhatsApp desconectado: a assistente parou." com "Reconectar", que leva ao bloco já pedindo o código | normal | normal | `painel_whatsapp_pix.mjs` |
 | WhatsApp desconectado | faixa "WhatsApp desconectado: a assistente não está respondendo. · Reconectar" no alto de todas as telas (DEC-223, `conta.whatsapp_desconectado`); o "Reconectar" abre a tela do WhatsApp da clínica já pedindo o código (1 toque, DEC-251); some quando a conexão volta | normal | normal | `painel_whatsapp_pix.mjs` |
 | Link de antes, com `?t=` (DEC-212, DEC-213) | o painel não abre: a entrada normal, sem aviso; o `?t=` não é lido | idem | normal | `painel_entrada.mjs` |
 | Termos atualizados | faixa com "Li e aceito" | normal | normal | — |
@@ -662,7 +671,8 @@ de mim → o conteúdo → o resto → o que é perigoso, no fim.
 **O chat (DEC-326):** o balão do assistente, no canto de baixo de todas as telas, em todos os planos (no celular só o
 desenho, ao lado da ação fixa, que encolhe; do iPad em diante com o nome; some com a conversa aberta e com o teclado);
 ao lado a partir de 1.180 px, tela cheia abaixo. O balão não conta como ação principal da tela (o `painel_alcance.mjs`
-o ignora). No primeiro toque, a apresentação do assistente (3 passos); "Como funciona" revê. No topo do chat, só com o
+o ignora). Ele nunca cobre o fim de uma tela: a página reserva 104 px embaixo (144 no celular), e o painel lateral fixo
+(do iPad deitado em diante) também, rolando por dentro (DEC-367, etapa 3). No primeiro toque, a apresentação do assistente (3 passos); "Como funciona" revê. No topo do chat, só com o
 `assistente_dono`: "Também no seu WhatsApp, pelos números autorizados"; no Essencial, o convite do WhatsApp aparece uma
 vez em Hoje (dá para fechar). Depois de uma mudança confirmada com "sim", a tela recarrega a agenda e avisa "A
 agenda foi atualizada".
@@ -771,24 +781,33 @@ borda de campo.
 
 | Nível | Tamanho / linha | Peso |
 | --- | --- | --- |
-| Título da tela | 24 / 32 | 600 |
+| Título da tela | 28 / 34, espaço entre letras -0,015em | 600 |
 | Título de bloco | 18 / 26 | 600 |
-| Número de destaque | 28 / 36 | 600 |
+| Título de seção | 24 / 32 | 600 |
+| Destaque | 20 / 28 | 600 |
+| Número de destaque | 32 / 40, sem quebra de linha | 600 |
 | Corpo | 16 / 24 | 400 |
 | Botão / rótulo de campo | 16 / 24 e 14 / 20 | 500 |
 | Secundário | 14 / 20 | 400 |
 | Pequeno (etiqueta, legenda) | 12 / 16, sem maiúsculas | 500 |
-| Título do site (Figtree) | 32 / 40 no celular, 44 / 52 no computador | 600 |
+| Título do site (display) | de 34 a 48 px, fluido, espaço entre letras -0,025em, numa cor só | 600 |
 
-- Inter em tudo (pesos 400, 500 e 600), com números de largura fixa na página inteira; Figtree só nos títulos do site.
+- **A escala de 8 tamanhos** (DEC-367): 12, 14, 16, 18, 20, 24, 28 e 32 px, mais o display fluido do site; nenhum outro.
+- **Só a Inter** em tudo (pesos 400, 500 e 600), com números de largura fixa na página inteira; a Figtree saiu com os
+  arquivos dela (DEC-367). O título é sempre de uma cor só.
   Texto corrido com até cerca de 70 caracteres por linha.
-- Espaços: 4, 8, 12, 16, 20, 24, 32, 40, 48 (o 64 só entre seções do site). Cantos: 6 (caixa de marcar), 8 (botão,
-  campo), 12 (cartão), 16 (janela e folha); cápsula só em etiquetas de situação.
-- Bordas de 1 px (2 px no campo com erro). Foco: anel de 3 px na marca, afastado 2 px. Sombra só no que flutua (menu e
-  busca leve; janela e folha média); cartão sem sombra; no escuro, sem sombra.
+- Espaços: 4, 8, 12, 16, 20, 24, 32, 40, 48 (o 64 só entre seções do site). Cantos (DEC-367): 6 (caixa
+  de marcar, rótulo e selo de estado), 8 (botão, campo), 12 (cartão), 16 (janela e folha); a cápsula só em avatar, chave,
+  contador, barra de progresso e no estado de conexão; nenhum canto fora dos tokens.
+- Bordas de 1 px (2 px no campo com erro); a divisória das listas é a borda suave (`--borda-suave`), mais leve que o
+  contorno do cartão. Foco: anel de 3 px na marca, afastado 2 px, e a margem de rolagem (`--margem-foco`, 104 px) para a
+  barra fixa e o botão flutuante não cobrirem o campo. Sombra só no que flutua, em duas camadas leves (menu e busca,
+  `--sombra-menu`; janela e folha, `--sombra-janela`; botão flutuante, `--sombra-flutua`); cartão sem sombra; no escuro,
+  sem sombra.
 - Alvo mínimo de 44 px; botão principal e barra de baixo com 48 px. Ícones Lucide de 16, 20 ou 24 px, traço 1,75, na cor
   do texto 2. Toggle de 52 × 32 px.
-- Movimento de 150 a 250 ms; uma microinteração: o "Salvo" com check (até 500 ms), desligada por "Reduzir movimento".
+- Movimento por função (DEC-367): 100 ms (toque e passar do mouse), 200 ms (o padrão), 240 ms (o que entra) e 160 ms (o
+  que sai), nada acima de 250 ms; o "Salvo" com check usa o tempo de entrar; tudo desligado por "Reduzir movimento".
 - Aparência: "Claro ou escuro", claro de padrão; o celular em modo escuro não escurece a página sozinho.
 
 **Regras do painel (onda 1):** cabeçalho branco com borda embaixo (sai o escuro); aba ativa na marca; densidade média;
@@ -808,8 +827,9 @@ no lugar do botão que abriu. Lista completa (22 itens) no plano, aba "P12".
 
 **O que vira teste automático (entrega 2):** no `verificar_site.mjs`, lendo o código: toda cor das páginas migradas
 está nas tabelas acima; `#B4741A` e `#5E676E` não aparecem; `#E3E7E8` nunca em campo; nada abaixo de 12 px; nenhum peso
-acima de 600; Figtree fora do site é erro; números de largura fixa; sombra só em menu, janela e folha; escuro só pela
-escolha; "Reduzir movimento" em toda página; nenhuma animação acima de 300 ms, menos o "Salvo"; o limite de tamanho do
+acima de 600; a Figtree em qualquer lugar é erro (DEC-367); números de largura fixa; sombra só no que flutua; escuro só pela
+escolha; "Reduzir movimento" em toda página; nenhuma animação acima de 250 ms; desde a DEC-367 também a escala de 8
+tamanhos, os cantos dos tokens, a borda suave das listas, a margem do foco e o título de uma cor só; o limite de tamanho do
 painel (proposta: metade dos 405 KB de hoje). Nos testes de tela (Chrome e Safari): todo clicável com 44 px ou mais;
 todo texto com 12 px ou mais e contraste medido contra o fundo real; sem rolagem para o lado em 360 px nem com zoom de
 200%; anel de foco no Tab; com o celular em modo escuro, a página continua branca; com "Reduzir movimento", nada anima.
@@ -980,10 +1000,9 @@ Cada ponto leva o rótulo dele: [anotação], [risco aceito, DEC-NNN] ou [pendê
    equipe estranhar no uso entra como ajuste num PR do painel; voltar atrás é reverter o PR da troca.
 9. ~~**O endereço escrito nos e-mails**~~ passou a `rxsync.com.br/painel/` no PR B de 27/10/2026 (S14: workflows 23, 24 e 31
    e, pelo `sql/065`, os e-mails do banco); o link de antes, com o `?t=`, acabou no `sql/100` (DEC-212), e a página do painel antigo, no par 2 (DEC-213).
-10. **[pendência, DEC-352]** **O estado do WhatsApp e o reconectar ainda ficam longe de Hoje, e o teste ainda tira a assistente do
-    WhatsApp** ("Atendendo só no teste" e o "Voltar a atender no WhatsApp", ações 92 e 93). O desenho novo (o bloco
-    "WhatsApp da clínica" em Hoje, a 1 toque, e o teste em paralelo) saiu em [`docs/front/whatsapp-hoje.md`](../front/whatsapp-hoje.md),
-    com a prancheta; o código, o dicionário e os estados desta página mudam no PR de código (o desenho foi aprovado em 11/12/2026; o código entra depois do conserto urgente do 23).
+10. ~~**O estado do WhatsApp e o reconectar longe de Hoje, e o teste que tirava a assistente do WhatsApp**~~ saíram no
+    código de 11/12/2026 (DEC-352, [`docs/front/whatsapp-hoje.md`](../front/whatsapp-hoje.md)): o bloco "WhatsApp da
+    clínica" em Hoje, a 1 toque, e o teste em paralelo; o "Atendendo só no teste" e o "Voltar a atender no WhatsApp" saíram.
 
 ## Decisões
 
@@ -1016,7 +1035,7 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-301](../decisoes.md#dec-301) · O cadastro antigo no primeiro acesso, no passo em que parou (`sql/151`); o responsável técnico e, ao cadastro antigo sem o número, o WhatsApp da clínica em "Sobre a clínica"; o "Próximo passo" no Hoje; `/painel/#codigo` abre a entrada só com o código
 - [DEC-285](../decisoes.md#dec-285) · O primeiro acesso da conta nova (o D3 "Sobre a clínica" e o D4 "Conectar o WhatsApp", só o dono, sem o menu, pelo `primeiro_acesso` do termos_estado, `sql/138`), a entrada só com o código no e-mail e os nomes novos do dicionário
 - [DEC-317](../decisoes.md#dec-317) · A pausa visível: "A assistente está pausada" com "Retomar a assistente" em Hoje e em Conta › WhatsApp da clínica, a pergunta ao reconectar com a pausa e o retomar da pausa a pedido da clínica (substitui em parte a DEC-136)
-- [DEC-352](../decisoes.md#dec-352) · O WhatsApp da clínica em Hoje (o estado e o "Reconectar", 1 toque) e o teste em paralelo, sem "Atendendo só no teste" nem "Voltar a atender no WhatsApp" (o desenho aprovado; o código depois do conserto do 23)
+- [DEC-352](../decisoes.md#dec-352) · O WhatsApp da clínica em Hoje (o estado e o "Reconectar", 1 toque) e o teste em paralelo, sem "Atendendo só no teste" nem "Voltar a atender no WhatsApp" (o desenho e o código de 11/12/2026)
 - [DEC-310](../decisoes.md#dec-310) · O D4 pergunta antes do código "Qual número vai atender os pacientes?" (o do cadastro como sugestão, ou outro; "Pedir o código" e "Trocar o número"), e o código sai para o número escolhido
 
 ## 13. Depois dos testes do Jean de 31/10/2026 (#225)

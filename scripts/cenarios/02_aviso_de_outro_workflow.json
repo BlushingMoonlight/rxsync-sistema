@@ -4,7 +4,7 @@
   "itens": [
     {
       "categoria": "painel_chamado",
-      "texto": "🙋 Precisam de você: um paciente pediu uma pessoa (CLI-1).",
+      "texto": "🙋 Precisa de você: um paciente pediu uma pessoa (CLI-1).",
       "cliente_id": "CLI-1"
     }
   ],
@@ -13,7 +13,7 @@
     "Aviso de outro workflow → Conferir aviso",
     "\"categoria\":\"painel_chamado\"",
     "\"cliente_id\":\"CLI-1\"",
-    "Precisam de você: um paciente pediu uma pessoa"
+    "Precisa de você: um paciente pediu uma pessoa"
   ],
   "_nao_espera": [
     "(aviso sem texto)",

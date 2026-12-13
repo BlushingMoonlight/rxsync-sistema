@@ -350,10 +350,28 @@ flowchart LR
 ## Visual e identidade (DEC-156, entrega 4 do novo front)
 
 - **Visual:** todas as páginas públicas usam o Âncora: `assets/ancora/tokens.css` (cores e tamanhos) antes do estilo da
-  página e `assets/ancora/site.css` (a ponte das classes antigas para o Âncora) depois. A página inicial tem o bloco
-  "Âncora" no fim do estilo dela. Branco predominante, sem área escura grande, sem degradê nem sombra de cartão, a marca
-  (petróleo) só no botão principal, no link e no selecionado, o verde só para "deu certo", Figtree nos títulos e Inter
-  no resto. O texto da Política e dos Termos não mudou (só o visual da Política e da v7).
+  página e `assets/ancora/site.css` (a ponte das classes antigas para o Âncora) depois. A página inicial carrega só o
+  `tokens.css` (sem o `site.css` e sem o `fontes.css`), e o estilo dela usa só as variáveis do Âncora, sem paleta própria
+  (refino visual, etapa 1, DEC-367); o aviso de cookies, nela, fica no canto direito a partir de 768 px, para não cobrir
+  o botão principal do topo, e o rodapé reserva 104 px embaixo para o botão do chat. Desde a etapa 2 (DEC-367), as
+  outras páginas também: Preços, o Painel da clínica e a página do anúncio com o título no display do Âncora (34 a 48
+  px) e o preço em 32 px; a Política e os Termos (a v16 e o `/termos/`) com o estilo da página só nos tokens, sem as
+  regras sem uso; a moldura de celular e o aviso de cookies (`assets/css/consentimento.css`) sem nenhuma cor, tamanho,
+  canto ou sombra à mão (o aviso com a sombra de janela e o botão do chat com a de flutuante; o texto, os botões e o
+  consentimento iguais). O `verificar_site.mjs` trava cor à mão na moldura e no aviso. Branco predominante, sem área escura grande, sem degradê nem sombra de cartão, a marca
+  (petróleo) só no botão principal, no link e no selecionado, o verde só para "deu certo", só a Inter (a Figtree saiu,
+  DEC-367), títulos de uma cor só. O texto da Política e dos Termos não mudou (só o visual da Política, da v7 e da v16,
+  sem versão nova).
+- **O conferidor de SEO e de velocidade (DEC-367):** o `scripts/seo.mjs` do `rxsync` guarda, por página, o título, a
+  descrição, o canonical, o robots, as tags Open Graph, os dados estruturados, os títulos h1 a h3, as marcas
+  `data-origem`, `data-teste` e `data-cta`, as chamadas do gtag (o Analytics e o Ads) e cada imagem (largura, altura e
+  texto alternativo), mais o peso de cada página, no `scripts/seo_referencia.json`; o `verificar_site.mjs` e a Action
+  "SEO e velocidade" recusam o PR que mudar qualquer um deles sem gravar a referência de propósito
+  (`node scripts/seo.mjs --gravar`), a imagem sem medida ou sem `alt` e a página que crescer mais de 5% (ou 10 KB). A
+  mesma Action mede o LCP e o CLS das páginas principais, antes (a base do PR) e depois, a 390 e 1024 px (mediana de 3;
+  recusa o que piorar além da margem, 25% e 300 ms no LCP e 0,02 no CLS, e passar do limite "bom" da web.dev, 2,5 s e
+  0,1, e o CLS que subir mais de 0,05 em qualquer caso) e põe as capturas de antes e depois, a 390, 820 e
+  1024 px, no artefato do PR. Só roda quando o PR mexe no site.
 - **Molde F:** o `onboarding.html` (7 etapas) tem "Passo N de M" e "‹ Voltar" no alto, "Continuar" fixo embaixo no
   celular e termina em "Confira suas respostas", com "Alterar" que volta ao passo. O `contratar.html` tinha 5 passos;
   desde a DEC-285, são 2 (o D1, criar a conta, e o D2, o código), no mesmo molde.
@@ -536,9 +554,11 @@ flowchart LR
   - **no celular:** uma coluna, o índice recolhido no topo (`<details>`), sem barra fixa embaixo. O menu do topo também
     abre com `<details>`.
 
-  Visual do Âncora: Figtree 600 só nos títulos (40 e 28 px; no celular, 30 e 24), Inter no texto (17 px, linha de 28),
+  Visual do Âncora: Inter 600 nos títulos (32 e 28 px; no celular, 28 e 24; a Figtree saiu, DEC-367), Inter no texto (18 px, linha de 28),
   a marca só no botão, no link e no selecionado, cartão sem sombra, alvos de 44 px. As medidas de leitura ficam no
-  `guias.css`, com nome (`--guia-…`), porque o `tokens.css` também é do painel e da Central.
+  `guias.css`, com nome (`--guia-…`), porque o `tokens.css` também é do painel e da Central; desde a etapa 2 do refino
+  (DEC-367), cada tamanho de letra delas aponta para a escala de 8 tamanhos do `tokens.css` (o `verificar_site.mjs`
+  trava o que sair dela).
 - **Página Guias** (`guias/index.html`): o título, os temas como âncoras (Atendimento, Agenda e faltas, Regras e dados;
   só os que têm guia), os cartões dos guias e a chamada.
 - **Cada página leva:**
@@ -597,8 +617,8 @@ site (a lista das páginas e o que cada uma pode chamar, com o motivo).
 | `onboarding.html` e `conectar.html` | nada (sem script; `connect-src 'none'`, desde a DEC-301) | levar ao painel |
 | `conta-excluir.html` | o n8n | a confirmação da exclusão |
 | `parar-de-receber.html` | o n8n | o "não quero receber" da retomada |
-| `index.html` | o n8n, o Google Analytics, o chat (`rxsync-chatwoot-7680ea-187-127-49-110.sslip.io`: script, janela, `wss`, imagens); estilos livres | o teste ao vivo, o formulário, a medição e o chat; o widget do Chatwoot põe os próprios estilos |
-| `teste.html` | o chat (`rxsync-chatwoot-7680ea-187-127-49-110.sslip.io`); estilos livres | o mesmo do chat (o "Fale com o suporte" segue em `/?suporte=1`, que abre a janela do chat do site desde o passo 16, DEC-288) |
+| `index.html` | o n8n e o Google Analytics (com aceite); sem o Chatwoot e sem estilo livre desde a DEC-288 | o teste ao vivo, o formulário, a medição e o chat da Maria (pelo n8n) |
+| `teste.html` | o chat de teste da clínica (`rxsync-chatwoot-7680ea-187-127-49-110.sslip.io`, a caixa "Teste Widget" dela; a única página com o Chatwoot); estilos livres | o chat de teste da clínica (o "Fale com o suporte" segue em `/?suporte=1`, que abre a janela do chat do site desde o passo 16, DEC-288) |
 | (no `contratar`, `onboarding`, `conectar`, `assistente-whatsapp-clinica/` e `painel-da-clinica/`) | sem o Chatwoot; o chat da Maria pelo n8n que já está no `connect-src` | a janela do chat na própria página (DEC-266); sem atalho para o chat da equipe (DEC-291) |
 | `privacidade.html` | nada | estática |
 | `termos/2026-10-v7.html` a `termos/2026-12-v14.html` e `termos/` | só o script da própria página (o preenchimento dos dados de quem contrata) | o quadro do contratar anterior (saiu com a DEC-285; o script fica, porque o texto de cada versão não muda) |
@@ -676,6 +696,7 @@ o W-07 e o W-08 (#161) e o N-07 (#101, as promessas sem prova na Política) saí
 Decisões do [registro](../decisoes.md) que valem para esta página. Decisão nova que mexe nesta parte do sistema entra aqui também (DEC-008).
 
 - [DEC-003](../decisoes.md#dec-003) · Mudança no site e no n8n: um PR em cada, n8n primeiro
+- [DEC-367](../decisoes.md#dec-367) · O refino visual (etapas 0, 1 e 2; a 1 é a página inicial; a 2, as outras páginas e o modelo dos guias): o Âncora refinado (só a Inter, a escala de 8 tamanhos, título de uma cor, cantos, borda suave, tempos, sombra só no que flutua, margem do foco) e o conferidor de SEO e velocidade
 - [DEC-009](../decisoes.md#dec-009) · A demonstração do Enterprise continua no site público
 - [DEC-011](../decisoes.md#dec-011) · Política v8: só o link para os Termos
 - [DEC-042](../decisoes.md#dec-042) · Mini teste sem CAPTCHA, com limites
@@ -759,3 +780,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-325](../decisoes.md#dec-325) · De onde a pessoa veio: só o domínio, guardado na aba e mandado com o teste, o chat e o pedido de demonstração; "veio de" na Central › Leads; Política v35 (`sql/172`)
 - [DEC-344](../decisoes.md#dec-344) · O chat do "Fale com o suporte": a origem `suporte` no 45 e no `chat_pedidos`, e a `origem.canal` `suporte` no `chat.iniciado` (`sql/188`); a Maria atende como suporte
 - [DEC-350](../decisoes.md#dec-350) · A página inicial com imagens e o painel como software: o print do passo 2, o tour de 4 telas em `#gestao` e as fotos de banco nas Perguntas e na chamada final
+- [DEC-358](../decisoes.md#dec-358) · A caixa do site apagada no Chatwoot (12/12/2026): a `index.html` sem o Chatwoot na tabela da regra de segurança; a `teste.html` é a única página com ele (o chat de teste da clínica)

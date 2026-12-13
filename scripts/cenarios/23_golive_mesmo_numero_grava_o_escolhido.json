@@ -1,0 +1,70 @@
+{
+  "inicio": "Resolver inbox",
+  "itens": [
+    {}
+  ],
+  "fixos": {
+    "Um de cada vez": [
+      {
+        "cliente_id": "CLI-CNX-PRE",
+        "instancia": "cli-cnx-pre",
+        "nome_exibicao": "Clínica Conexão Pré",
+        "inbox_id_atual": "",
+        "email": "pre@clinica.test",
+        "modalidade": "teste",
+        "token_autoedicao": "",
+        "token_novo": "Abcdefghijkmnopqrstuvwxyz234",
+        "numero_cadastro": "41988880202"
+      }
+    ],
+    "Estado da instância": [
+      {
+        "instance": {
+          "instanceName": "cli-cnx-pre",
+          "state": "open"
+        }
+      }
+    ],
+    "Buscar instância": [
+      {
+        "instance": {
+          "instanceName": "cli-cnx-pre",
+          "ownerJid": "5541988880202:3@s.whatsapp.net"
+        }
+      }
+    ],
+    "Buscar inboxes": [
+      {
+        "payload": [
+          {
+            "id": 7,
+            "name": "Outra Clínica",
+            "channel_type": "Channel::Api",
+            "webhook_url": "https://evo.test/chatwoot/webhook/cli-cnx-pre"
+          }
+        ]
+      }
+    ]
+  },
+  "seguir": true,
+  "ate": "Ler FAQ",
+  "_sobre": "Workflow 23 (DEC-355): o ciclo do go-live acha conectado o mesmo número escolhido no painel (41988880202, com o 55 e o :NN no ownerJid). Esperado: vai ao ar e grava o número escolhido, sem desconectar ninguém. (antes: psql -f scripts/cenarios/23_conexao_dados.sql -c \"UPDATE cadastro SET numero_whatsapp = '41988880202' WHERE cliente_id = 'CLI-CNX-PRE'\" -c \"INSERT INTO estado_workflows (workflow, chave, valor) VALUES ('23_golive_outro_numero', 'CLI-CNX-PRE', '{}'::jsonb)\") DEC-359: a marca do aviso de outro número, que existia, sai quando a clínica vai ao ar.",
+  "_depois_sql": "SELECT ativo, status, right(numero_whatsapp, 11) AS numero, (SELECT count(*) FROM estado_workflows WHERE workflow = '23_golive_outro_numero') AS marcas FROM cadastro WHERE cliente_id = 'CLI-CNX-PRE'",
+  "_espera": [
+    "Dá para ligar? [saída 0] → Ligar o cliente",
+    "\"ativo\":\"SIM\",\"status\":\"Ativo\",\"numero\":\"41988880202\"",
+    "\"marcas\":\"0\""
+  ],
+  "_nao_espera": [
+    "Desconectar o outro número (go-live)",
+    "Outro número no go-live?"
+  ],
+  "simular": {
+    "Desconectar o outro número (go-live)": [
+      {
+        "status": "SUCCESS"
+      }
+    ]
+  },
+  "mostrar_corpo_http": true
+}

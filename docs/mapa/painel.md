@@ -98,10 +98,33 @@ deitado e computador). **Bloquear horário** é um botão próprio, mas no servi
 `BLOQUEIO` no Serviço (no modo médicos, sem médico bloqueia todos), pelo mesmo `agenda_criar`. Os ajustes ficam em
 Agenda › Ajustes da agenda (um índice com 7 páginas e o "Pedir ajuda para configurar" no fim).
 
+**Arrastar para remarcar (3.14a, DEC-363, DEC-366, DEC-369):** nas visões Dia e Semana, no computador (clicar e arrastar)
+e no iPad (segurar meio segundo), a consulta futura anda de 15 em 15 minutos, com os horários livres marcados
+(`agenda_livres`; com o Reservio, o 12 `horarios`); o bloqueio não arrasta. Soltar nunca grava: abre a janela "Remarcar
+a consulta de (nome)?" com o "de", o "para" e "Avisar o paciente no WhatsApp" marcado, com o texto
+(`agenda_aviso_previa`); "Remarcar" é o `agenda_editar` com `avisar_paciente`, e a mensagem rápida "Remarcada para (dia,
+hora)" traz "Desfazer" (`desfazer_aviso`), menos com o Reservio. Fora dos livres, a janela diz o motivo ("Esse horário
+já tem consulta", ou "É feriado (nome)" quando o servidor responde `fora_da_grade` com `feriado`) e oferece "Permitir
+encaixe" (nunca com o Reservio, que mostra até 3 livres perto). O "Remarcar" da consulta abre, em qualquer tela, a folha
+"Remarcar (nome)" com 7 dias e os horários livres a um toque; o formulário de antes fica em "Outro dia ou hora à mão".
+
+```mermaid
+flowchart TD
+  G[Agenda, Dia ou Semana] -->|arrastar| L[livres marcados<br/>agenda_livres ou 12 horarios]
+  F[folha da consulta] -->|Remarcar| H[folha Remarcar<br/>horários livres] -->|toque| J
+  L -->|soltar| J[janela: de, para,<br/>Avisar o paciente<br/>agenda_aviso_previa]
+  J -->|Remarcar| E[24 agenda_editar<br/>avisar_paciente]
+  E --> M[Remarcada para... · Desfazer]
+  M -->|Desfazer| V[24 agenda_editar<br/>desfazer_aviso]
+```
+
 | Tela | Ação na tela | Chama (workflow 24, salvo indicação) | Tabelas e funções |
 |---|---|---|---|
 | Consultas | Ver lista e calendário | `agenda_listar` | `agendamentos`, `pacientes`, `respostas_preconsulta` |
-| Consultas | Nova consulta / editar | `agenda_criar`, `agenda_editar` | `agendamentos`, `pacientes` (acha ou cria), `rx_na_grade`, `rx_ocupado`, `rx_medico_agenda`, `rx_tel_conversou_em` |
+| Consultas | Nova consulta / editar | `agenda_criar`, `agenda_editar` (os dois recusam o feriado da clínica como o fora da grade: o erro `fora_da_grade` com o nome em `feriado`; o "Permitir encaixe" passa por cima; o editar desde a DEC-366, o criar desde a DEC-370, também pela API e pelo assistente de gestão) | `agendamentos`, `pacientes` (acha ou cria), `rx_na_grade`, `rx_ocupado`, `rx_medico_agenda`, `rx_tel_conversou_em`, `feriado_nome` |
+| Consultas | Remarcar com o aviso ao paciente (arrastar para remarcar, 3.14a, DEC-366) | `agenda_editar` com `avisar_paciente: true` (a resposta traz `aviso_paciente`: `agendado`, `id`, `texto`, `sai_em`, `desfazer`, ou o `motivo`); o "Desfazer" é o `agenda_editar` de volta com `desfazer_aviso` (o `id`). Só pelo painel. Com o Reservio, só entra na fila com a reserva lá no horário novo (o 12 sem resposta não deixa; o "Remarcada também no Reservio" deixa). Depois da resposta, o 24 espera 1 minuto ("Esperar 1 minuto"), confere de novo e manda pela conversa do WhatsApp da clínica (Chatwoot, como o link de pagamento da equipe) | `remarcacao_avisos`, `agendamentos.inicio_anterior` e `inicio_mudou_em` (gatilho), `rx_remarcacao_aviso_agendar`, `rx_remarcacao_aviso_desfazer`, `rx_remarcacao_aviso_pegar`, `rx_remarcacao_aviso_marcar`, `uso_mensagens` (`sql/200`) |
+| Consultas | Os horários livres de uma consulta (arrastar para remarcar, DEC-366) | `agenda_livres` (`id`, `de` e `ate`, até 14 dias): `{ok, reservio, duracao_min, livres: [{inicio, fim}]}`, todos os dos dias pedidos (sem teto, `sql/201`, DEC-370), de 15 em 15 minutos, na grade, sem conflito, sem feriado, a mesma duração e o mesmo médico; com o Reservio conectado, só `reservio: true` (os livres vêm do 12, `integracao_horarios`). Só leitura, dono e equipe | `rx_remarcacao_livres`, `rx_na_grade`, `rx_ocupado`, `feriado_nome` (`sql/200`; sem o LIMIT no `sql/201`) |
+| Consultas | A prévia do aviso ao paciente (DEC-366) | `agenda_aviso_previa` (`id` e `inicio`): `{pode_avisar, texto, desfazer}` ou `{pode_avisar: false, motivo}`, a mesma montagem do aviso, sem gravar nada. Só leitura, dono e equipe | `rx_remarcacao_aviso_previa`, `rx_remarcacao_aviso_texto`, `rx_remarcacao_aviso_motivo` (`sql/200`) |
 | Consultas | Nova consulta: "Enviar link de pagamento ao paciente" (desmarcada por padrão; só com `func_pagamento_link` ligado e médico que não está como "paga no consultório"; DEC-099) | `agenda_criar` com `enviar_link` | `rx_pagamento_equipe`, `rx_pagamento_mensagem`, `rx_pagamento_equipe_marcar` (`sql/044`); Chatwoot (a conversa da consulta ou a achada pelo telefone, como o 11); com o Asaas da clínica, o 32 cria o link. A consulta é criada mesmo se o link não for; a tela mostra `pagamento.mensagem`. |
 | Consultas | "Enviar link agora" (enquanto `pagamento_link_enviado_em` estiver vazio e a consulta não estiver paga nem cancelada; DEC-099) | `agenda_pagamento_enviar` | As mesmas funções e o mesmo caminho do envio da nova consulta. Trava contra envio duplo: o banco reserva o envio (`pagamento_link_reservado_em`) e o segundo pedido recebe "já está sendo enviado". Sem conversa no WhatsApp da clínica, nada sai e a tela avisa. |
 | Consultas | Marcar como vista (abrir a consulta marca) | `agenda_visto` | `agendamentos.visto` |
@@ -109,7 +132,7 @@ Agenda › Ajustes da agenda (um índice com 7 páginas e o "Pedir ajuda para co
 | Consultas | Marcar como não vista (S10, `sql/066`, DEC-170) | `agenda_visto_desfazer` | `agendamentos.visto` = false (só consulta confirmada, sem bloqueio) |
 | Consultas | Marcar como paga / desmarcar (todos os planos, DEC-091) | `agenda_pago` | `rx_agenda_pago` (`agendamentos.pago_em`, `pago_origem` = painel). Só registro: nada cancela sozinho. A lista mostra "Paga", "Paga (remarcada)" ou "Não paga". |
 | Consultas | Filtro "Não pagas" | `agenda_listar` com `nao_pagas` | Confirmadas sem pagamento, passadas e futuras (sem período: dos últimos 180 dias em diante), sem bloqueios. |
-| Consultas | Filtro "Sem telefone" | `agenda_listar` com `sem_telefone` | As futuras confirmadas sem telefone (vieram da importação), sem bloqueios, até 2.000; só aparece com alguma, com a dica de abrir a consulta e pôr o telefone em "Remarcar" (DEC-329). |
+| Consultas | Filtro "Sem telefone" | `agenda_listar` com `sem_telefone` | As futuras confirmadas sem telefone (vieram da importação), sem bloqueios, até 2.000; só aparece com alguma, com a dica de abrir a consulta e pôr o telefone em "Remarcar" › "Outro dia ou hora à mão" (DEC-329, DEC-369). |
 | Consultas | Cancelar, com o motivo opcional (S4, `sql/075`: lista curta e "outro", até 100 letras) | `agenda_cancelar` | `agendamentos` (vira vaga para a fila, no 11); `motivo_cancelamento` e `motivo_cancelamento_outro` |
 | Consultas | "Chegou" e "Faltou" (S4, `sql/075`), só na consulta confirmada que já começou; desmarcar | `agenda_comparecimento` | `agendamentos.comparecimento` e `comparecimento_em` (nada vai ao paciente) |
 | Hoje | Precisa de você › Resolvido (S3, `sql/067`) | `agenda_chamado_resolver` → `rx_chamado_resolver` | `atendimento_chamados.resolvido_em` e `resolvido_por` (a pessoa da sessão) |
@@ -358,6 +381,9 @@ Ao reativar, o painel abre de novo, e a clínica conecta o WhatsApp em Conta ›
 
 Decisões do [registro](../decisoes.md) que valem para esta página. Decisão nova que mexe nesta parte do sistema entra aqui também (DEC-008).
 
+- [DEC-370](../decisoes.md#dec-370) · O `agenda_criar` recusa o feriado da clínica como o `agenda_editar` (o "Permitir encaixe" passa por cima); a `rx_remarcacao_livres` sem o LIMIT (`sql/201`)
+- [DEC-366](../decisoes.md#dec-366) · O arrastar para remarcar no servidor: `agenda_editar` com `avisar_paciente` e `desfazer_aviso` (o aviso 1 minuto depois, conferido de novo na hora), `agenda_livres` e `agenda_aviso_previa` (`sql/200`)
+- [DEC-369](../decisoes.md#dec-369) · O arrastar para remarcar no painel: a janela, o "Desfazer", a folha "Remarcar" com os horários livres e o nome do feriado no erro (3.14a concluída)
 - [DEC-012](../decisoes.md#dec-012) · Tudo configurável; função nova entra desligada
 - [DEC-023](../decisoes.md#dec-023) · Botões do Lote 6 desligados, só no Gestão, com aviso
 - [DEC-024](../decisoes.md#dec-024) · SAIR e "não contatar"

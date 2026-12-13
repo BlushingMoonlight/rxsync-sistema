@@ -20,8 +20,17 @@ Desde 26/10/2026 a Central usa o Âncora do painel (P12; cores e medidas em [`pa
 A organização das seções (abaixo) não mudou. O que mudou:
 
 - **Cores e tamanhos:** vêm do `assets/ancora/tokens.css` (o mesmo arquivo do painel), que o `central_montar.mjs` põe
-  antes do estilo da Central; o `central/fonte/estilo.css` só aponta os nomes próprios da Central para os do Âncora.
-  A tabela da seção 3 fica como histórico do visual de antes.
+  antes do estilo da Central; desde a etapa 4 do refino visual (13/12/2026, DEC-367), o `central/fonte/estilo.css` e o
+  `estilo_assistente.css` usam só as variáveis do Âncora (os nomes próprios de cor, letra e canto saíram, e o
+  `verificar_site.mjs` do `rxsync` não aceita mais cor nem tamanho de letra à mão na Central). A tabela da seção 3 fica
+  como histórico do visual de antes.
+- **Acabamento (etapa 4 do refino visual, DEC-367):** os 8 tamanhos de letra (o título da tela em 28 px, o número do
+  indicador em 32 px), os cantos da escala (selo e nível em 6 px, filtro em 8, cartão em 12, janela em 16; a cápsula só
+  no contador, na chave, no avatar e na barra de uso), a sombra só no que flutua e os tempos de até 250 ms (100 ms no
+  passar do mouse da linha e do botão). O indicador tem largura para o número em uma linha ("R$ 5.388,00" não quebra a
+  390, 820 nem 1024 px; no celular, um por linha); o cartão ao lado da lista ("Agora") fica do tamanho do que tem; só o
+  contador do Hoje é vermelho, e os outros (Leads, Avisos, Saúde do sistema, o "Mais") ficam em cinza com o número.
+  Textos, seções, nomes de botão e caminhos não mudaram.
 - **Claro:** menu lateral, trilho e barra de baixo brancos (fundo 2, borda), o selecionado na marca suave com a barra de
   3 px; cabeçalho sem vidro; cartão sem sombra; a marca (petróleo `#0A5148`) só no botão principal, no link, no foco e
   no selecionado; o verde só para "deu certo"; aviso de informação neutro.
@@ -148,15 +157,15 @@ semânticos. Contraste medido (WCAG 2.2 AA: 4,5:1 no texto, 3:1 em bordas e cont
 | Abas | `role="tablist"`, roláveis no celular, a aba ativa no endereço |
 | Cartão | cabeçalho (título + ação) e corpo; sem cartão dentro de cartão |
 | Lista e tabela | linha de 60 px (iniciais, título, linha secundária, etiqueta); tabela larga rola dentro do quadro |
-| Etiqueta de situação | cor + ponto + palavra (nunca só cor) |
+| Etiqueta de situação | cor + ponto + palavra (nunca só cor); canto de 6 px |
 | Aviso | atenção, perigo ou informação, com ícone e o que fazer |
 | Janela | até 540 px no centro; nível 2: antes/depois + Confirmar; nível 3: + nome da clínica |
 | Folha que sobe de baixo | a janela no celular: alça, botões empilhados, principal perto do polegar |
 | Mensagem rápida | 6 s, com "Desfazer" quando dá, `role="status"` |
 | Vazio, carregando, erro | o que vai aparecer; esqueleto com o formato do conteúdo; o que houve + "Tentar de novo" |
-| Menu lateral, trilho, barra de baixo | `aria-current="page"` e contador de pendências |
+| Menu lateral, trilho, barra de baixo | `aria-current="page"` e contador de pendências; só o do Hoje é vermelho, os outros em cinza com o número (DEC-367) |
 | Busca | janela com campo grande; tela cheia no celular; setas e Enter |
-| Indicador | rótulo, valor, variação (cor nunca é a única informação) |
+| Indicador | rótulo, valor (32 px, em uma linha), variação (cor nunca é a única informação) |
 | Gráfico | desenhado na página, com descrição em texto |
 | Ícones | 24 ícones de traço 1,8 em grade de 24, desenhados na página; 16, 20 ou 24 px; nunca maiores que 48 px (`verificar_site.mjs` e `central_telas.mjs`) |
 
@@ -214,4 +223,5 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-068](../decisoes.md#dec-068) · Central redesenhada: seções, navegação, sistema de design "Âncora" e CSP
 - [DEC-156](../decisoes.md#dec-156) · Rebranding do front: painel novo em `/painel/`, o Âncora como sistema único, 9 PRs em 5 entregas e nada novo no servidor
 - [DEC-214](../decisoes.md#dec-214) · As demonstrações por link saem: a seção Demonstrações sai do menu, do trilho e do Mais
+- [DEC-367](../decisoes.md#dec-367) · O refino visual: o Âncora refinado, o conferidor de SEO e velocidade e o acabamento por etapas (a Central na etapa 4)
 - [DEC-224](../decisoes.md#dec-224) · A prospecção saiu: a seção Prospecção e o grupo Vendas saem do menu, do trilho, da barra do celular e do Mais

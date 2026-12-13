@@ -8,7 +8,14 @@
 //     "sempre devolver algo" (alwaysOutputData) devolve um item vazio quando nada volta;
 //   - Code roda uma vez para todos os itens (padrão) ou uma vez por item (modo runOnceForEachItem);
 //   - IF e Switch decidem item por item, e cada item segue pela sua saída.
-//   - Repetir por lotes (Loop Over Items) solta um lote por volta e, no fim, tudo pela saída "done".
+//   - Repetir por lotes (Loop Over Items) solta um lote por volta e, no fim, tudo pela saída "done";
+//   - "Não fazer nada" (noOp, como o "Ainda não, tenta depois" do 23) passa os itens adiante: a volta do laço roda.
+// A ordem é a do n8n 2.x com "executionOrder": "v1" (todos os workflows; DEC-360, conferida no n8n-core 2.40.3, o da
+// produção, e no 2.50.9): uma pilha. Quando um nó liga a dois ou mais, o de cima no desenho (menor y; no empate, o da
+// esquerda) roda primeiro e INTEIRO, até o fim do ramo, antes do outro (depth-first). Ramo de saída sem item não roda.
+// O Postgres que "Executar consulta" (executeQuery) roda uma consulta que não é só SELECT e não devolve linha solta um
+// item {success: true}, como o n8n (o isSelectQuery do nó, versão 2.3 em diante): no lote "single" (o padrão), um item
+// só para o nó todo quando nenhuma consulta devolveu linha; no "independently" e no "transaction", um por item.
 // Esperar (Wait) não espera: os itens seguem na hora. HTTP não sai daqui: é SIMULADO (dá certo e o caminho segue; a
 // chamada aparece na lista "HTTP simulado"). Outros tipos de nó aparecem como "não simulado" e param ali. Para no primeiro nó "Responder ...",
 // a não ser com --seguir (aí continua depois da resposta, como o n8n).
@@ -19,7 +26,7 @@
 // Uso (precisa de um Postgres local e do pacote pg: `npm install --no-save pg`):
 //   node scripts/simular_workflow.mjs --preparar
 //       cria a estrutura no banco local: instalacao/*.sql, sql/historico/*.sql e depois sql/*.sql, em ordem
-//   node scripts/simular_workflow.mjs "n8n/24 - Clientes - Painel do cliente.json" '{"acao":"agenda_listar","token":"...","dados":{}}'
+//   node scripts/simular_workflow.mjs "n8n/24 - Clientes - Painel da clínica.json" '{"acao":"agenda_listar","token":"...","dados":{}}'
 //       simula a chamada; o segundo argumento é o corpo (body) que o site mandaria
 //   node scripts/simular_workflow.mjs "n8n/10 - ....json" --cenario=cenario.json
 //       (cenário com marcadores de data, como @DIA+1@: rode pelo scripts/rodar_cenarios.mjs, que troca os marcadores)
@@ -167,6 +174,40 @@ function condicao(c, json, input) {
   throw new Error(`operação "${op}" não simulada`);
 }
 const proximos = (nome, saida) => ((w.connections[nome] || {}).main || [])[saida] || [];
+// A pilha do n8n 2.x (executionOrder "v1", o addNodeToBeExecuted e o processRunExecutionData do n8n-core): junta os
+// destinos de todas as saídas com item, ordena pela posição do destino (y maior primeiro; no empate, x maior primeiro) e
+// põe cada um NO TOPO da pilha (unshift); o próximo a rodar é o do topo (shift). Assim o de cima no desenho roda antes,
+// e o ramo dele vai até o fim antes do de baixo.
+const empilhar = (pilha, nome, porSaida) => {
+  const novos = [];
+  porSaida.forEach((itens, i) => { if (itens && itens.length) for (const c of proximos(nome, i)) novos.push({ pos: (N[c.node] || {}).position || [0, 0], par: [c.node, itens] }); });
+  novos.sort((a, b) => (a.pos[1] < b.pos[1] ? 1 : a.pos[1] > b.pos[1] ? -1 : a.pos[0] > b.pos[0] ? -1 : 0));
+  for (const x of novos) pilha.unshift(x.par);
+};
+// O isSelectQuery do nó Postgres (n8n-nodes-base 2.40.2 e 2.50.9): tira textos e comentários, separa por ";" e confere
+// que o comando de cada parte, fora dos parênteses (o WITH ... UPDATE é UPDATE), é SELECT. Sem nenhuma parte, conta como SELECT.
+function ehSelect(q) {
+  let o = '', i = 0; const t = String(q);
+  while (i < t.length) {
+    const c = t[i], d = t[i + 1];
+    if (c === '/' && d === '*') { const a = i; let k = 1; i += 2; while (i < t.length && k > 0) { if (t[i] === '/' && t[i + 1] === '*') { k++; i += 2; } else if (t[i] === '*' && t[i + 1] === '/') { k--; i += 2; } else i++; } o += ' '.repeat(i - a); continue; }
+    if (c === '-' && d === '-') { const a = i; while (i < t.length && t[i] !== '\n' && t[i] !== '\r') i++; o += ' '.repeat(i - a); continue; }
+    if (c === "'" || c === '"') {
+      const a = i, esc = c === "'" && /[eE]/.test(t[i - 1] || '') && !/[A-Za-z0-9_$]/.test(t[i - 2] || ''); i++;
+      while (i < t.length) { if (esc && t[i] === '\\' && i + 1 < t.length) { i += 2; continue; } if (t[i] === c) { if (t[i + 1] === c) { i += 2; continue; } i++; break; } i++; }
+      o += c + ' '.repeat(i - a - 1); continue;
+    }
+    if (c === '$' && !/[A-Za-z0-9_$\u0080-\uFFFF]/.test(t[i - 1] || '')) {
+      const m = t.slice(i).match(/^\$(?:[A-Za-z_\u0080-\uFFFF][A-Za-z0-9_\u0080-\uFFFF]*)?\$/);
+      if (m) { const a = i, f = t.indexOf(m[0], i + m[0].length); i = f === -1 ? t.length : f + m[0].length; o += '$' + ' '.repeat(i - a - 1); continue; }
+    }
+    o += c; i++;
+  }
+  const partes = o.split(';').map(x => x.trim()).filter(Boolean);
+  const comando = p => { let k = 0; for (let j = 0; j < p.length;) { const c = p[j]; if (c === '(') { k++; j++; continue; } if (c === ')') { if (k > 0) k--; j++; continue; }
+    if (k === 0 && /[A-Za-z_]/.test(c)) { let e = j; while (e < p.length && /[A-Za-z0-9_]/.test(p[e])) e++; const pal = p.slice(j, e).toUpperCase(); if (['SELECT', 'INSERT', 'UPDATE', 'DELETE', 'MERGE'].includes(pal)) return pal; j = e; continue; } j++; } return null; };
+  return !partes.length || partes.every(x => comando(x) === 'SELECT');
+}
 const comoItens = r => (Array.isArray(r) ? r : r == null ? [] : [r]).map(x => (x && typeof x === 'object' && 'json' in x ? x : { json: x }));
 
 // Nó HTTP simulado: anota o método, o endereço, os nomes dos cabeçalhos (sem o valor) e o corpo montado.
@@ -262,6 +303,8 @@ async function rodarNo(n, entrada) {
     return { porSaida: [lista.map(it => ({ json: { prompt: String(avaliar(((n.parameters || {}).options || {}).systemMessage || '', it.json, inp([it]))) } }))], vezes: lista.length, simulado: true };
   }
   if (['webhook', 'errorTrigger', 'scheduleTrigger', 'manualTrigger', 'executeWorkflowTrigger'].includes(tipo)) return { porSaida: [lista], vezes: 1 };
+  // "Não fazer nada" (noOp): os itens passam como chegaram (a volta do "Um de cada vez" do 23 passa por um deles).
+  if (tipo === 'noOp') return { porSaida: [lista], vezes: 1 };
   // Esperar (Wait): aqui não espera; os itens seguem como no n8n depois do tempo (o 52 espera 20 s antes da IA).
   if (tipo === 'wait') return { porSaida: [lista], vezes: 1 };
   // Repetir por lotes (Loop Over Items, splitInBatches v3, como o "Passar um balão por vez" do 10): a primeira entrada
@@ -314,12 +357,18 @@ async function rodarNo(n, entrada) {
   // Ferramenta da IA em HTTP (httpRequestTool): como um nó HTTP, com o $fromAI de "ia".
   if (tipo === 'httpRequest' || tipo === 'httpRequestTool') { registrarHttp(n, lista, inp); return { porSaida: [lista.map(() => ({ json: { simulado: 'http' } }))], vezes: lista.length, simulado: true }; }
   if (tipo === 'postgres' || tipo === 'postgresTool') {
-    let out = [];
+    let out = []; const consultas = [];
+    const lote = (n.parameters.options || {}).queryBatching || 'single';
     for (const it of lista) {
       const q = avaliar(n.parameters.query, it.json, inp([it]));
       const p = avaliar((n.parameters.options || {}).queryReplacement || '={{ [] }}', it.json, inp([it]));
-      out = out.concat((await db.query(q, p)).rows.map(x => ({ json: x })));
+      const linhas = (await db.query(q, p)).rows; consultas.push(q);
+      // "independently" e "transaction": sem linha e sem ser só SELECT, um {success: true} por item.
+      if (lote !== 'single' && !linhas.length && !ehSelect(q)) out.push({ json: { success: true } });
+      else out = out.concat(linhas.map(x => ({ json: x })));
     }
+    // "single" (o padrão): o n8n roda as consultas juntas; nenhuma linha e alguma que não é só SELECT, um {success: true} só.
+    if (lote === 'single' && !out.length && consultas.length && !consultas.every(ehSelect)) out = [{ json: { success: true } }];
     if (!out.length && n.alwaysOutputData) out = [{ json: {} }];
     return { porSaida: [out], vezes: lista.length };
   }
@@ -328,25 +377,24 @@ async function rodarNo(n, entrada) {
 
 let resposta, erro, parada, codigoResposta, ultimoNo;
 try {
-  let fila;
+  let pilha;
   if (cenario) {
     // "fixos": {"Nó": [...]} é a saída normal; {"Nó": {"_saidas": [[...], [...]]}} dá cada saída (a 1, a de erro).
     for (const [nome, itens] of Object.entries(cenario.fixos || {})) {
       if (itens && Array.isArray(itens._saidas)) { porSaidaNo[nome] = itens._saidas.map(comoItens); saidas[nome] = porSaidaNo[nome].flat(); }
       else saidas[nome] = comoItens(itens);
     }
-    fila = [[cenario.inicio, comCorpoCru(N[cenario.inicio], comoItens(cenario.itens || [{}]))]];
+    pilha = [[cenario.inicio, comCorpoCru(N[cenario.inicio], comoItens(cenario.itens || [{}]))]];
   } else {
     const inicio = w.nodes.find(n => n.type.endsWith('.webhook'));
     saidas[inicio.name] = comCorpoCru(inicio, [{ json: { body: JSON.parse(corpo), headers: cabecalhos } }], corpo);
     caminho.push(inicio.name);
-    fila = proximos(inicio.name, 0).map(c => [c.node, saidas[inicio.name]]);
+    pilha = []; empilhar(pilha, inicio.name, [saidas[inicio.name]]);
   }
-  while (fila.length && (seguir || resposta === undefined) && !parada) {
-    // O "Conferir erros da rodada" (DEC-349) é o último ramo de cada gatilho e fica abaixo de todos os nós: no n8n 1.x,
-    // ele só roda depois de todo o resto. Aqui, ele espera a fila esvaziar.
-    const ix = fila.findIndex(([x]) => x !== 'Conferir erros da rodada');
-    const [nome, entrada] = fila.splice(ix < 0 ? 0 : ix, 1)[0]; const n = N[nome];
+  while (pilha.length && (seguir || resposta === undefined) && !parada) {
+    // O do topo da pilha. O "Conferir erros da rodada" (DEC-349) é o último ramo de cada gatilho e fica abaixo de todos
+    // os nós: pela ordem do n8n (DEC-360), só roda depois de todo o resto, sem regra especial aqui.
+    const [nome, entrada] = pilha.shift(); const n = N[nome];
     if (!n) throw new Error(`nó "${nome}" não existe`);
     const tipo = n.type.split('.').pop();
     if (tipo === 'respondToWebhook') {
@@ -355,7 +403,7 @@ try {
       if (codigoResposta === undefined && (n.parameters.options || {}).responseCode !== undefined) codigoResposta = avaliar(n.parameters.options.responseCode, entrada[0].json, { first: () => entrada[0], all: () => entrada });
       caminho.push(nome); saidas[nome] = entrada;
       if (!seguir) break;
-      for (const c of proximos(nome, 0)) fila.push([c.node, entrada]);
+      empilhar(pilha, nome, [entrada]);
       continue;
     }
     let r, falhou = '';
@@ -376,7 +424,7 @@ try {
     const info = `${r.vezes > 1 ? ` ×${r.vezes}` : ''}${tipo === 'if' || tipo === 'switch' ? ` [saída ${usadas.join(',') || 'nenhuma'}]` : ''}`;
     caminho.push(nome + info + (falhou ? ' ✗ FALHOU, seguiu' + (n.onError === 'continueErrorOutput' ? ' pela saída de erro' : '') : '') + (r.simulado ? ' (simulado)' : ''));
     if (cenario && nome === cenario.ate) { parada = nome; break; }
-    usadas.forEach(i => { for (const c of proximos(nome, i)) fila.push([c.node, r.porSaida[i]]); });
+    empilhar(pilha, nome, r.porSaida);
   }
 } catch (e) { erro = e.message; }
 await db.end();
