@@ -79,7 +79,7 @@ O repositório do antigo cliente Enterprise, do projeto do antigo cliente Enterp
   | OpenAI account | a reserva da IA quando o Claude falha ou fica sem crédito (08), os áudios, as fotos e os PDFs (10) e o mini teste (40) (DEC-321) | 08, 10, 40 |
   | Resend | e-mails | 01, 02, 04, 20 a 25, 29, 30, 31, 41 |
   | a do mensageiro antigo dos avisos (o nome está na DEC-062) | sem uso desde a DEC-184 (nenhum nó de mensageiro); o Jean apaga | — |
-  | Asaas Sandbox | Asaas da RXSync (sandbox até a #66) | 24, 25, 30, 31 |
+  | Asaas Sandbox | Asaas da RXSync (a chave de produção desde o `sql/202`, DEC-373; o nome ficou, o Jean pode renomear para "Asaas") | 24, 25, 30, 31 |
   | Asaas webhook | confere o cabeçalho do aviso do Asaas | 30 |
   | SerpAPI account | sem uso desde a DEC-224 (a prospecção saiu em 01/12/2026); o Jean apaga | — |
 

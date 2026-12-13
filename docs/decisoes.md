@@ -21,7 +21,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-373**; a DEC-372 (as sugestões do revisor do #483 no 13: o horário inválido com o `forcar` e as instruções com o token recusado, #220), a DEC-371 (as sobras do #479: a grade e a remarcação com o Reservio, #220) e a DEC-370 (o feriado ao criar e os livres sem o "LIMIT 400") já entraram; a DEC-369 (o painel do arrastar para remarcar), a DEC-368 (o assistente de gestão e o serviço do Reservio, #220), a DEC-367 (o refino visual), a DEC-366 (o servidor do aviso do arrastar para remarcar), a DEC-365 (a parte 1 do Reservio, #220), a DEC-364 (os avisos do workflow 10), a DEC-363 (o arrastar para remarcar), a DEC-362 (o Pacote B da #265), a DEC-360 e a DEC-361 já entraram; estão reservadas a DEC-354 (do #450, tirar uma clínica do programa de indicação) e a DEC-356; a DEC-355, a DEC-357 (do #470, o registro e o limite da leitura do orquestrador), a DEC-358 e a DEC-359 já entraram; a DEC-347 está reservada para outro PR; a DEC-342 é do #450 (indicação); as DEC-295 a DEC-310 são dos PRs da pilha aberta em 08/12/2026, e as DEC-311 a DEC-313, dos consertos do Reservio),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-376**; a DEC-373 (o Asaas da RXSync fora do sandbox, #323), a DEC-374 (a indicação ligada, #450) e a DEC-375 (tirar uma clínica do programa de indicação, #450) já entraram; a DEC-372 (as sugestões do revisor do #483 no 13: o horário inválido com o `forcar` e as instruções com o token recusado, #220), a DEC-371 (as sobras do #479: a grade e a remarcação com o Reservio, #220) e a DEC-370 (o feriado ao criar e os livres sem o "LIMIT 400") já entraram; a DEC-369 (o painel do arrastar para remarcar), a DEC-368 (o assistente de gestão e o serviço do Reservio, #220), a DEC-367 (o refino visual), a DEC-366 (o servidor do aviso do arrastar para remarcar), a DEC-365 (a parte 1 do Reservio, #220), a DEC-364 (os avisos do workflow 10), a DEC-363 (o arrastar para remarcar), a DEC-362 (o Pacote B da #265), a DEC-360 e a DEC-361 já entraram; está reservada a DEC-356; a DEC-354 e a DEC-342 ficaram sem uso (o #450 passou para a DEC-374 e a DEC-375); a DEC-355, a DEC-357 (do #470, o registro e o limite da leitura do orquestrador), a DEC-358 e a DEC-359 já entraram; a DEC-347 está reservada para outro PR; as DEC-295 a DEC-310 são dos PRs da pilha aberta em 08/12/2026, e as DEC-311 a DEC-313, dos consertos do Reservio),
 correspondente.
 
 ## Índice
@@ -221,7 +221,7 @@ correspondente.
 | [DEC-182](#dec-182) | Implantação completa: serviço opcional de R$ 999 nos dois planos, cobrado junto com a primeira cobrança, com 1 ano de suporte no WhatsApp; substitui a DEC-164 | vigente | #225 |
 | [DEC-183](#dec-183) | Consentimento separado para e-mails de novidades e promoções na contratação (caixa desmarcada), gravado e visível na Central | vigente; o lugar da caixa (Conta, fora do cadastro), substituído em parte pela DEC-270 | #225 |
 | [DEC-184](#dec-184) | Nada mais vai ao Telegram: os workflows 01, 02 e 04 sem nós de Telegram; os avisos (inclusive os da AVX) vão à central de avisos | vigente (completada pela DEC-230 no e-mail recebido) | #225 |
-| [DEC-185](#dec-185) | Asaas da RXSync na produção: adiada, continua no sandbox até o Jean decidir; pronto: o 30 não cobra a clínica de teste da cobrança na produção; nota fiscal desligada até o código do contador | adiada | #66 |
+| [DEC-185](#dec-185) | Asaas da RXSync na produção: o que ficou pronto para a troca (aplicada pela DEC-373, `sql/202`): o 30 não cobra a clínica de teste da cobrança na produção; nota fiscal desligada até o código do contador | vigente (aplicada pela DEC-373) | #66 |
 | [DEC-186](#dec-186) | Entrada da Central pelo código no e-mail de cadastro (workflow 04, "Mandar código por e-mail"); o app autenticador sai; trava do e-mail no `sql/083`; substitui a DEC-180 | vigente | #225 |
 | [DEC-187](#dec-187) | Depois da auditoria de fluxo e design: "Precisa de você" em tudo o que se vê; o painel fica em 400 KB e a FAQ vai para um arquivo à parte; "Cobrar a Implantação completa" sai do plano; o workflow 02 passa a se chamar "02 - Sistema - Avisos" | vigente | auditoria de 01/11/2026 |
 | [DEC-188](#dec-188) | Pix fora do Asaas: `cobranca_inicio` (primeiro vencimento combinado), `implantacao_paga_em`, `asaas_sem_avisos` no 30; a clínica da CLI-904; a receita mensal conta quem já pagou em implantação (muda a DEC-146) | vigente, menos o vencimento (dia 15) e o atraso depois do go-live (substituídos pela DEC-223) | — |
@@ -369,6 +369,9 @@ correspondente.
 | [DEC-336](#dec-336) | As mensagens que chegam com o WhatsApp desconectado não são respondidas na reconexão (fica a DEC-272) | vigente | — |
 | [DEC-337](#dec-337) | A `RX-TESTE` é a clínica de teste da cobrança (`sql/180`) e do roteiro de testes; o workflow 02 aceita a `RX-TESTE` | vigente | — |
 | [DEC-343](#dec-343) | APAGA DADO: a clínica de teste antiga, `RX-TESTE-INTERNA`, sai do banco de produção pelo "Excluir" da Central (`sql/186`), com o ok do Jean e o snapshot do dia | vigente | — |
+| [DEC-375](#dec-375) | Tirar uma clínica do programa de indicação (o caso de abuso): a `indicacao_fora` e a `rx_indicacao_fora` (`sql/204`); o link não vale, nenhum mês novo, o que já ganhou fica; na Central, o bloco Indicação da ficha › Cobrança, nível 2, com o motivo | vigente | — |
+| [DEC-374](#dec-374) | O programa de indicação liga (a parte 4): a chave `indicacao_ligada` a SIM (`sql/203`) e a linha dos 15% no contratar, depois do Asaas em produção (#323) e do Anexo V valendo para todas as clínicas que podem indicar | vigente | — |
+| [DEC-373](#dec-373) | O Asaas da RXSync sai do sandbox (cumpre a DEC-185), o último PR da fila, quando o token de produção saiu: o `sql/202` passa a chave a `producao`, limpa os números do sandbox das clínicas de teste, põe a CLI-904 (Pix combinado) para a assinatura de produção nascer em 15/01/2027 e avisa quem sobrar com número do sandbox | vigente | #66 |
 | [DEC-372](#dec-372) | O assistente de gestão com o Reservio: o pedido que iria com o `forcar` e o horário sem conferência (inválido, ou o `reservio_ocupado` vazio) volta com `erro: horario`; o horário que o Postgres recusa não para o "Ler cadastro (ação)"; as instruções usam o `rx_agenda_reservio_exige`; só o 13 muda | vigente | — |
 | [DEC-371](#dec-371) | O assistente de gestão com o Reservio segue a Nova consulta: marcando com o serviço de lá, vai `forcar = true` e quem confere o horário é o Reservio (não a grade da RXSync); a remarcação da consulta sem serviço do Reservio (a tarefa "Lance no Reservio") usa a mesma escolha do serviço (entende ou pergunta, nunca inventa); só o 13 muda | vigente | — |
 | [DEC-370](#dec-370) | O `agenda_criar` do 24 recusa gravar num feriado da clínica como o `agenda_editar` (o erro `fora_da_grade` com o nome em `feriado`; o "Permitir encaixe" passa por cima), pelo painel, pela API e pelo assistente de gestão; a `rx_remarcacao_livres` sem o "LIMIT 400", que não cortava nada (`sql/201`) | vigente | — |
@@ -4657,7 +4660,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Mapa:** [central](mapa/central.md), [sistema](mapa/sistema.md)
 
 ### DEC-185
-**Asaas da RXSync na produção (adiada)**
+**Asaas da RXSync na produção (adiada até a DEC-373)**
 - **Data:** 01/11/2026.
 - **Decisão:** **o Asaas continua no sandbox até o Jean decidir** (decisão do Jean de 01/11/2026). O que fica pronto para o
   dia da troca:
@@ -4677,7 +4680,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Por quê:** decisão do Jean (31/10/2026, #225, item 16; D7) e o adiamento de 01/11/2026. O código do endereço está
   pronto desde o `sql/062`.
 - **Descartado:** apagar os números do sandbox de todas as clínicas (cobraria de novo quem já é cliente sem o Jean ver).
-- **Situação:** adiada. A #66 continua aberta.
+- **Situação:** vigente, aplicada pela DEC-373 (`sql/202`), que a cumpre como escrita aqui, mais a clínica do Pix combinado.
 - **Código antigo:** —
 - **Origem:** #225, #66.
 - **Mapa:** [financeiro](mapa/financeiro.md)
@@ -11588,3 +11591,116 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
 - **Código antigo:** —
 - **Origem:** as sugestões S1, S2 e S4 do revisor do #483 (a parte 2 da #220), trazidas pelo orquestrador em 13/12/2026.
 - **Mapa:** `docs/mapa/atendimento.md` (a seção do 13 e as decisões).
+
+### DEC-373
+**O Asaas da RXSync sai do sandbox**
+- **Data:** 03/12/2026 (escrita); entra em 05/12/2026 ou depois, quando a conta de produção do Asaas liberar o token
+  (a ativação pediu a selfie do Jean). Até lá, o sistema seguiu no sandbox como se fosse a produção, e esta troca ficou
+  como o último PR da fila.
+- **Decisão** (o Jean, 03/12/2026: a fila da DEC-245, com a #66 na terceira posição; cumpre a DEC-185):
+  - **o PR da troca é o `sql/202`**, num arquivo só, que entra no Merge junto com a chave de produção colada pelo Jean na
+    credencial "Asaas Sandbox" do n8n:
+    - a `central_config.asaas_ambiente` passa a `producao` (os 6 nós que falam com o Asaas da RXSync seguem a
+      `rx_asaas_api()`, `sql/062`);
+    - um pedido da fila do Asaas ainda pendente ou "enviando", criado no sandbox, vira "falhou" ("sandbox: não enviado na
+      troca"), em vez de ir à produção;
+    - as clínicas de teste (internas) e a clínica de teste da cobrança ficam sem os números do sandbox e sem a foto do
+      Asaas; a de teste da cobrança passa a interna, e a `cobranca_teste_cliente` fica vazia;
+    - **a CLI-904 (Pix combinado, DEC-223 e DEC-227)** fica sem os números do sandbox, com `cobranca_inicio` =
+      2027-01-15: o workflow 30 cria o cliente e a assinatura na produção com a primeira cobrança nessa data, sem avisos
+      do Asaas (`pagamento_fora_asaas`). As marcas do Pix, a `implantacao_paga_em` e o último pagamento (a receita
+      mensal) não mudam;
+    - um aviso em Financeiro com o resumo e, se sobrar clínica de verdade com número do sandbox, quantas (sem nome; nada
+      apagado nelas, DEC-185);
+  - rodar de novo, já na produção, não faz nada (nunca apaga número da produção);
+  - os passos do Jean (a conta de produção, a chave, o webhook, as conferências no banco e o teste de R$ 5) estão na
+    descrição do PR e na #66; ele pode adiantar já a conta, a chave (guardada só no n8n, na hora do Merge) e o webhook
+    de produção, este com o endereço novo do n8n (`rxsync-n8nwithpostgres-a30144-…/webhook/asaas`, DEC-233).
+- **Por quê:** a DEC-185 deixou a troca pronta e adiada até o Jean decidir; a fila da DEC-245 a traz de volta. A CLI-904
+  continua no Pix combinado (DEC-223) e a assinatura de produção serve de controle, como no sandbox (DEC-188): o Jean
+  marca o Pix recebido na Central ("recebido em dinheiro").
+- **Descartado:** apagar os números do sandbox de todas as clínicas (DEC-185); tirar o `asaas_sem_avisos` da CLI-904 (o
+  passo a passo de 14/11 sugeria; desde a DEC-223 ela paga por Pix combinado, e o Asaas não deve cobrá-la por e-mail).
+- **Risco aceito:** a chave e o endereço precisam bater; entre colar a chave e o Merge, as chamadas ao Asaas falham (o
+  Jean cola a chave logo antes do Merge).
+- **Situação:** vigente. O AF-1 e o AF-27 do ajuste fino (DEC-271) entram no PR do `rxsync` logo depois do Merge
+  deste; até ele, a Central ainda mostra "ligue só depois do teste no sandbox". A data da CLI-904 (15/01/2027) está
+  fixa no `sql/202`: se o Merge passar de 15/01/2027, a data é revista antes (o 30 ignora o `cobranca_inicio` que já
+  passou).
+- **Código antigo:** —
+- **Origem:** #66, DEC-185, DEC-245.
+- **Mapa:** [financeiro](mapa/financeiro.md)
+
+### DEC-374
+**O programa de indicação liga (a parte 4 da DEC-297)**
+- **Data:** 11/12/2026.
+- **Contexto:** a decisão do Jean de 11/12/2026, 13h42, trazida pelo orquestrador: o programa de indicação passa a
+  valer, de ponta a ponta. As partes 1 a 3 ([DEC-297](#dec-297), [DEC-298](#dec-298), [DEC-299](#dec-299)) saíram
+  desligadas pela chave `indicacao_ligada`; o Anexo V dos Termos (v13 a v16) diz as regras e, no item 7, que o programa
+  começa na data informada pela RXSync, depois de a versão valer para todos os clientes; a Política v32 e as seguintes
+  já descrevem o dado (seções 3 e 8).
+- **Decisão:**
+  - **a chave** `indicacao_ligada` passa a SIM (`sql/203`), sem mudar função nem workflow: o código de toda clínica que
+    pode indicar vale, Conta › Indicar uma clínica mostra o link ao dono de quem já pagou a primeira mensalidade (a
+    clínica em teste vê que abre depois do pagamento; a equipe não vê), o 20 guarda o código do link, o 24 confere o CPF
+    ou CNPJ no pagar, o 30 dá os 15% e o 31 roda o mês grátis;
+  - **o contratar** do `rxsync` mostra a linha dos 15% a quem chega pelo link (`INDICACAO_LIGADA`);
+  - **a ordem:** o #323 (o Asaas em produção) antes; com o Asaas no sandbox, os 15% e os meses cairiam em cobranças de
+    teste, apagadas na troca. O Anexo V valendo para todas as clínicas que podem indicar (o item 7) antes do Merge;
+  - **a Maria:** o conhecimento da indicação (R-042, o #449) entra junto com este par ou logo depois, nunca antes; o
+    aviso do mês ganho pela Maria (`mensagem.pedido`) continua a parte 5;
+  - **desligar** é outro PR, só por SQL (a chave volta a NAO; as indicações gravadas ficam, e a Central continua a
+    mostrá-las).
+- **O código (saiu):** o `sql/203` e o teste `66_indicacao_ligar_sql203_teste.sql`; os testes 54, 55 e 58 começam com a
+  chave desligada; no `rxsync`, a `INDICACAO_LIGADA` do contratar.
+- **Por quê:** tudo já estava construído e testado com a chave; ligar é um passo só, que se desfaz por SQL.
+- **Descartado:** ligar com o Asaas no sandbox (o dinheiro do programa não chegaria a ninguém); uma chave por clínica
+  (o "Não vale" do Jean e as regras de quem pode indicar já tiram a clínica que não deve indicar). A chave por clínica
+  veio depois, para o caso de abuso, na [DEC-375](#dec-375), no mesmo PR.
+- **Situação:** vigente.
+- **Código antigo:** —
+- **Origem:** a decisão do Jean de 11/12/2026, 13h42.
+- **Mapa:** [central](mapa/central.md), [financeiro](mapa/financeiro.md), [funcionalidades](mapa/funcionalidades.md)
+
+### DEC-375
+**Tirar uma clínica do programa de indicação (o caso de abuso)**
+- **Data:** 11/12/2026.
+- **Contexto:** a decisão do Jean de 11/12/2026, 14h45, trazida pelo orquestrador: uma chave na Central para tirar uma
+  clínica do programa de indicação, para o caso de abuso. Com a chave ligada, a clínica não indica nem ganha meses novos,
+  e o link dela deixa de valer; o que ela já ganhou fica. Entra no mesmo par de PRs que liga o programa
+  ([DEC-374](#dec-374), o #450 e o rxsync#228), para tudo valer no mesmo dia.
+- **Decisão:**
+  - **o banco** (`sql/204`): a tabela `indicacao_fora` (uma linha por clínica fora: desde quando, o motivo e quem tirou)
+    e a `rx_indicacao_fora(cliente)`, a pergunta que o link, o registro da indicação e o mês grátis fazem;
+  - **o link deixa de valer:** a `rx_indicacao_quem` não devolve a dona de um código que está fora, então o 20 não guarda
+    o código no lead nem cria a indicação ao confirmar a conta; o painel não mostra mais Conta › Indicar uma clínica a
+    ela (a `rx_indicacao_painel` devolve nulo, como com o programa desligado);
+  - **nenhum mês novo:** a indicação dela que já pagou e espera o mês passa a "não valeu" (o motivo
+    `fora_do_programa`) na hora, e a conferência do pagamento que estava na fila do 31 fica sem efeito; as que pagarem
+    depois também não valem (a `rx_indicacao_pedido` não pede a conferência). Um gatilho da `indicacoes` é a rede:
+    nenhum caminho (a resposta do Asaas já a caminho, o "Vale" do Jean) faz nascer um mês para quem está fora;
+  - **o que já ganhou fica:** os meses ganhos, na fila e usados seguem pela rodada do 31, como antes;
+  - **a clínica indicada por ela** que está em teste segue com os 15% na primeira mensalidade (o Anexo V, item 2, dá o
+    desconto à clínica indicada); se for o caso, o Jean diz "Não vale" na indicação para conferir;
+  - **a Central:** na ficha da clínica, aba Cobrança, o bloco Indicação ganha a linha Programa ("Participa" ou "Fora do
+    programa desde", com a data e o motivo) e o botão "Tirar do programa de indicação" (nível 2, a janela diz o que
+    acontece e pede o motivo); fora, o botão vira "Devolver ao programa" (nível 2), e o mesmo código volta a valer. As
+    indicações que não valeram enquanto ela estava fora continuam sem valer. Os dois ficam no registro
+    (`indicacao_fora`). É a ação `indicacao_marcar`, com o `cliente_id` e o valor `fora` ou `volta`, para não mudar o
+    Porteiro nem o "Executar ação" do 04;
+  - **o painel da clínica** não diz nada além de não mostrar mais a indicação; o motivo nunca vai ao painel.
+- **O fluxo:** quem usa é só o Jean, no caso raro de abuso; o lugar natural é a ficha da clínica, onde ele já vê o bloco
+  Indicação (quem ela indicou, os meses) e de onde chega pelo "Abrir a ficha" de uma indicação. Os toques: Clientes, a
+  clínica, a aba Cobrança, "Tirar do programa de indicação" e "Tirar do programa" na janela (5 toques, uso raro, o
+  perigoso no fim do bloco).
+- **O código (saiu):** o `sql/204` e o teste `67_indicacao_fora_sql204_teste.sql`; no `rxsync`, a ficha da Central
+  (`central/fonte/05_clientes.js` e o motivo novo na lista, `06_telas.js`) e o teste `central_acoes.mjs`.
+- **Por quê:** a regra de quem pode indicar e o "Não vale" de cada indicação não param uma clínica que abusa do link; a
+  chave para na origem e não tira o que já foi dado.
+- **Descartado:** uma coluna no `cadastro` (a tabela própria não mexe no cadastro e guarda o motivo); uma ação nova no 04
+  (mudaria o Porteiro e o "Executar ação", com a cópia nova do n8n); tirar também os 15% da clínica indicada em teste (o
+  desconto é dela, pelo Anexo V); mostrar um aviso no painel da clínica (fica para o Jean decidir, nas questões do PR).
+- **Situação:** vigente.
+- **Código antigo:** —
+- **Origem:** a decisão do Jean de 11/12/2026, 14h45.
+- **Mapa:** [banco](mapa/banco.md), [central](mapa/central.md), [financeiro](mapa/financeiro.md), [funcionalidades](mapa/funcionalidades.md)

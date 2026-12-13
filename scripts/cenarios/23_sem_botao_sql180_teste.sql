@@ -83,7 +83,10 @@ SELECT pg_temp.ok((pg_temp.minimo(repeat('f8', 32), '{"nome": "Clínica Inventad
 SELECT pg_temp.ok((SELECT COALESCE(aprovacao_conteudo, '') = '' AND COALESCE(data_aprovacao, '') = '' FROM cadastro WHERE cliente_id = 'CLI-T180R'),
   'a aprovação de antes não fica marcada sobre o conteúdo novo');
 
--- 5) a RX-TESTE é a clínica de teste da cobrança (o banco-modelo tem a RX-TESTE do sql/179)
-SELECT pg_temp.ok(rx_central_cfg('cobranca_teste_cliente') = 'RX-TESTE', 'a RX-TESTE é a clínica de teste da cobrança');
+-- 5) a RX-TESTE é a clínica de teste da cobrança no sandbox (o banco-modelo tem a RX-TESTE do sql/179); desde o sql/202
+--    (DEC-373, o Asaas na produção), a clínica de teste da cobrança fica vazia
+SELECT pg_temp.ok(CASE WHEN rx_central_cfg('asaas_ambiente') = 'producao' THEN COALESCE(rx_central_cfg('cobranca_teste_cliente'), '') = ''
+                       ELSE rx_central_cfg('cobranca_teste_cliente') = 'RX-TESTE' END,
+  'a RX-TESTE é a clínica de teste da cobrança no sandbox; na produção (sql/202), nenhuma');
 
 ROLLBACK;
