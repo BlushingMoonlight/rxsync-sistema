@@ -321,7 +321,7 @@ ele só liga o que estava desligado, uma vez só, e nunca desliga nada.
 | `editar_chaves_api`, `editar_avisos_eventos` | NAO | 3 | sim (um toque) |
 | `tela_agregados_pacientes` | NAO | 2 | **não**: só por SQL num PR, depois da análise jurídica (DEC-057); a Central recusa (cenário `04_ligar_chave_agregados`) |
 | `cobranca_teste_cliente` | vazio | 4 | não pela "ligar_chave": só por `cobranca_teste_definir` |
-| `asaas_ambiente` | `producao` (desde o `sql/202`, DEC-372) | — | não: só por SQL. Desde o `sql/062` (#66, preparo), é dela que vem o endereço do Asaas da RXSync (`rx_asaas_api`, nos workflows 24, 25, 30 e 31); o `sql/202` passou de `sandbox` a `producao`, junto com a chave de produção |
+| `asaas_ambiente` | `producao` (desde o `sql/202`, DEC-373) | — | não: só por SQL. Desde o `sql/062` (#66, preparo), é dela que vem o endereço do Asaas da RXSync (`rx_asaas_api`, nos workflows 24, 25, 30 e 31); o `sql/202` passou de `sandbox` a `producao`, junto com a chave de produção |
 | `termos_v7` a `termos_v12` | — | — | **saíram** no `sql/142` (DEC-290): a versão nova dos Termos vale sozinha (na contratação, na hora; para quem já é cliente, 30 dias depois do aviso que o 25 manda àquela clínica). As datas de troca já gravadas ficam em `estado_workflows`, só como registro |
 | `indicacao_ligada` | NAO (`sql/147`) | 4 | **não**: só por SQL, num PR próprio, depois do aviso de 30 dias dos Termos v13 (DEC-297). Desligada, o painel não mostra o link, o 20 ignora o código e o 30 e o 31 não dão desconto nem mês; a Central mostra as indicações |
 | `assistente_politica` | **SIM** (`sql/061`: a Política v18 declara a IA da Central, DEC-144) | 6 | **não**: só por SQL num PR |
@@ -451,7 +451,7 @@ only light` no `tokens.css`).
    Central ficou descartado).
 6. **[risco aceito, DEC-140]** **Regras de assinantes repetidas** (#82): a tela Dinheiro repete em SQL as regras do resumo do 31. Mudou uma,
    muda a outra.
-7. ~~**Saída do sandbox (#66)**~~: resolvida no `sql/202` (DEC-372), que passou `asaas_ambiente` a `producao`. O número
+7. ~~**Saída do sandbox (#66)**~~: resolvida no `sql/202` (DEC-373), que passou `asaas_ambiente` a `producao`. O número
    fica, porque outros documentos citam os pontos seguintes pelo número.
 8. **[risco aceito, DEC-186]** **Na troca de senha, o e-mail é um fator só** (DEC-186, risco aceito): quem entrar no e-mail de cadastro da Central
    consegue criar uma senha nova e entrar. Seguram: a verificação em duas etapas da própria conta de e-mail, os limites
@@ -595,5 +595,5 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-296](../decisoes.md#dec-296) · Avisos internos sem senha: os "Notificar (assunto)" (entradas, ações, falhas) chamam o 02 por dentro do n8n
 - [DEC-297](../decisoes.md#dec-297) · O programa de indicação na Central (`sql/147`): Financeiro › "Ver as indicações" (os filtros, a indicação, o "Vale" e o "Não vale" no nível 1, com o motivo e o desfazer), o Hoje ("N indicações para conferir"), o bloco do Financeiro e o da ficha › Cobrança; a chave `indicacao_ligada`, só por SQL
 - [DEC-309](../decisoes.md#dec-309) · A medição do cache de prompt da OpenAI no assistente da Central (06): o `cached_tokens` e o `cache_write_tokens` no registro da pergunta, sem mudar o pedido nem a resposta (`sql/156`)
-- [DEC-372](../decisoes.md#dec-372) · O Asaas da RXSync fora do sandbox (`sql/202`): a `asaas_ambiente` em `producao`; as edições de dinheiro seguem desligadas até o teste de R$ 5
+- [DEC-373](../decisoes.md#dec-373) · O Asaas da RXSync fora do sandbox (`sql/202`): a `asaas_ambiente` em `producao`; as edições de dinheiro seguem desligadas até o teste de R$ 5
 - [DEC-330](../decisoes.md#dec-330) · A "Frequência do resumo do teste" (diário ou semanal) nas configurações da ficha, uma lista fechada (`sql/176`)

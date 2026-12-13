@@ -1,0 +1,41 @@
+{
+  "_sobre": "Workflow 13 (DEC-372, S2): o fuso +18:00, que o Postgres recusa, não para o \"Ler cadastro (ação)\": chega lá vazio e, com o serviço do Reservio, volta como horário inválido. Dados inventados. (antes: psql -f scripts/cenarios/12_reservio_dados.sql -c \"UPDATE cadastro SET dono_pode_editar = 'SIM', assistente_dono_ativa = 'SIM' WHERE cliente_id IN ('rsv-cli', 'rsv-sem')\")",
+  "inicio": "Ler cadastro (ação)",
+  "itens": [
+    {}
+  ],
+  "ate": "Tipo de ação",
+  "fixos": {
+    "Ferramenta do assistente": [
+      {
+        "acao": "criar",
+        "dados": {
+          "nome": "Paciente Inventado",
+          "telefone": "48900000001",
+          "servico": "Retorno presencial",
+          "inicio": "@DIA+1@T10:00:00+18:00",
+          "fim": "@DIA+1@T10:40:00+18:00",
+          "observacoes": "",
+          "encaixe": false,
+          "medico_id": "",
+          "tipo_consulta_id": "",
+          "enviar_link": false
+        },
+        "cliente_id": "rsv-cli",
+        "sessao": "",
+        "ip": "",
+        "nav": ""
+      }
+    ]
+  },
+  "_espera": [
+    "\"erro\":\"horario\"",
+    "Horário inválido",
+    "Nada foi marcado"
+  ],
+  "_nao_espera": [
+    "agenda_criar",
+    "agenda_editar",
+    "\"forcar\":true"
+  ]
+}

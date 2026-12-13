@@ -21,7 +21,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-375**; a DEC-372 (o Asaas da RXSync fora do sandbox, #323) já entrou, e a DEC-373 e a DEC-374 estão reservadas para o #450 (a indicação ligada e tirar uma clínica do programa); a DEC-371 (as sobras do #479: a grade e a remarcação com o Reservio, #220) e a DEC-370 (o feriado ao criar e os livres sem o "LIMIT 400") já entraram; a DEC-369 (o painel do arrastar para remarcar), a DEC-368 (o assistente de gestão e o serviço do Reservio, #220), a DEC-367 (o refino visual), a DEC-366 (o servidor do aviso do arrastar para remarcar), a DEC-365 (a parte 1 do Reservio, #220), a DEC-364 (os avisos do workflow 10), a DEC-363 (o arrastar para remarcar), a DEC-362 (o Pacote B da #265), a DEC-360 e a DEC-361 já entraram; está reservada a DEC-356; a DEC-354 e a DEC-342 ficaram sem uso (o #450 passou para a DEC-373 e a DEC-374); a DEC-355, a DEC-357 (do #470, o registro e o limite da leitura do orquestrador), a DEC-358 e a DEC-359 já entraram; a DEC-347 está reservada para outro PR; as DEC-295 a DEC-310 são dos PRs da pilha aberta em 08/12/2026, e as DEC-311 a DEC-313, dos consertos do Reservio),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-376**; a DEC-373 (o Asaas da RXSync fora do sandbox, #323) já entrou, e a DEC-374 e a DEC-375 estão reservadas para o #450 (a indicação ligada e tirar uma clínica do programa); a DEC-372 (as sugestões do revisor do #483 no 13: o horário inválido com o `forcar` e as instruções com o token recusado, #220), a DEC-371 (as sobras do #479: a grade e a remarcação com o Reservio, #220) e a DEC-370 (o feriado ao criar e os livres sem o "LIMIT 400") já entraram; a DEC-369 (o painel do arrastar para remarcar), a DEC-368 (o assistente de gestão e o serviço do Reservio, #220), a DEC-367 (o refino visual), a DEC-366 (o servidor do aviso do arrastar para remarcar), a DEC-365 (a parte 1 do Reservio, #220), a DEC-364 (os avisos do workflow 10), a DEC-363 (o arrastar para remarcar), a DEC-362 (o Pacote B da #265), a DEC-360 e a DEC-361 já entraram; está reservada a DEC-356; a DEC-354 e a DEC-342 ficaram sem uso (o #450 passou para a DEC-374 e a DEC-375); a DEC-355, a DEC-357 (do #470, o registro e o limite da leitura do orquestrador), a DEC-358 e a DEC-359 já entraram; a DEC-347 está reservada para outro PR; as DEC-295 a DEC-310 são dos PRs da pilha aberta em 08/12/2026, e as DEC-311 a DEC-313, dos consertos do Reservio),
 correspondente.
 
 ## Índice
@@ -221,7 +221,7 @@ correspondente.
 | [DEC-182](#dec-182) | Implantação completa: serviço opcional de R$ 999 nos dois planos, cobrado junto com a primeira cobrança, com 1 ano de suporte no WhatsApp; substitui a DEC-164 | vigente | #225 |
 | [DEC-183](#dec-183) | Consentimento separado para e-mails de novidades e promoções na contratação (caixa desmarcada), gravado e visível na Central | vigente; o lugar da caixa (Conta, fora do cadastro), substituído em parte pela DEC-270 | #225 |
 | [DEC-184](#dec-184) | Nada mais vai ao Telegram: os workflows 01, 02 e 04 sem nós de Telegram; os avisos (inclusive os da AVX) vão à central de avisos | vigente (completada pela DEC-230 no e-mail recebido) | #225 |
-| [DEC-185](#dec-185) | Asaas da RXSync na produção: o que ficou pronto para a troca (aplicada pela DEC-372, `sql/202`): o 30 não cobra a clínica de teste da cobrança na produção; nota fiscal desligada até o código do contador | vigente (aplicada pela DEC-372) | #66 |
+| [DEC-185](#dec-185) | Asaas da RXSync na produção: o que ficou pronto para a troca (aplicada pela DEC-373, `sql/202`): o 30 não cobra a clínica de teste da cobrança na produção; nota fiscal desligada até o código do contador | vigente (aplicada pela DEC-373) | #66 |
 | [DEC-186](#dec-186) | Entrada da Central pelo código no e-mail de cadastro (workflow 04, "Mandar código por e-mail"); o app autenticador sai; trava do e-mail no `sql/083`; substitui a DEC-180 | vigente | #225 |
 | [DEC-187](#dec-187) | Depois da auditoria de fluxo e design: "Precisa de você" em tudo o que se vê; o painel fica em 400 KB e a FAQ vai para um arquivo à parte; "Cobrar a Implantação completa" sai do plano; o workflow 02 passa a se chamar "02 - Sistema - Avisos" | vigente | auditoria de 01/11/2026 |
 | [DEC-188](#dec-188) | Pix fora do Asaas: `cobranca_inicio` (primeiro vencimento combinado), `implantacao_paga_em`, `asaas_sem_avisos` no 30; a clínica da CLI-904; a receita mensal conta quem já pagou em implantação (muda a DEC-146) | vigente, menos o vencimento (dia 15) e o atraso depois do go-live (substituídos pela DEC-223) | — |
@@ -369,7 +369,8 @@ correspondente.
 | [DEC-336](#dec-336) | As mensagens que chegam com o WhatsApp desconectado não são respondidas na reconexão (fica a DEC-272) | vigente | — |
 | [DEC-337](#dec-337) | A `RX-TESTE` é a clínica de teste da cobrança (`sql/180`) e do roteiro de testes; o workflow 02 aceita a `RX-TESTE` | vigente | — |
 | [DEC-343](#dec-343) | APAGA DADO: a clínica de teste antiga, `RX-TESTE-INTERNA`, sai do banco de produção pelo "Excluir" da Central (`sql/186`), com o ok do Jean e o snapshot do dia | vigente | — |
-| [DEC-372](#dec-372) | O Asaas da RXSync sai do sandbox (cumpre a DEC-185), o último PR da fila, quando o token de produção saiu: o `sql/202` passa a chave a `producao`, limpa os números do sandbox das clínicas de teste, põe a CLI-904 (Pix combinado) para a assinatura de produção nascer em 15/01/2027 e avisa quem sobrar com número do sandbox | vigente | #66 |
+| [DEC-373](#dec-373) | O Asaas da RXSync sai do sandbox (cumpre a DEC-185), o último PR da fila, quando o token de produção saiu: o `sql/202` passa a chave a `producao`, limpa os números do sandbox das clínicas de teste, põe a CLI-904 (Pix combinado) para a assinatura de produção nascer em 15/01/2027 e avisa quem sobrar com número do sandbox | vigente | #66 |
+| [DEC-372](#dec-372) | O assistente de gestão com o Reservio: o pedido que iria com o `forcar` e o horário sem conferência (inválido, ou o `reservio_ocupado` vazio) volta com `erro: horario`; o horário que o Postgres recusa não para o "Ler cadastro (ação)"; as instruções usam o `rx_agenda_reservio_exige`; só o 13 muda | vigente | — |
 | [DEC-371](#dec-371) | O assistente de gestão com o Reservio segue a Nova consulta: marcando com o serviço de lá, vai `forcar = true` e quem confere o horário é o Reservio (não a grade da RXSync); a remarcação da consulta sem serviço do Reservio (a tarefa "Lance no Reservio") usa a mesma escolha do serviço (entende ou pergunta, nunca inventa); só o 13 muda | vigente | — |
 | [DEC-370](#dec-370) | O `agenda_criar` do 24 recusa gravar num feriado da clínica como o `agenda_editar` (o erro `fora_da_grade` com o nome em `feriado`; o "Permitir encaixe" passa por cima), pelo painel, pela API e pelo assistente de gestão; a `rx_remarcacao_livres` sem o "LIMIT 400", que não cortava nada (`sql/201`) | vigente | — |
 | [DEC-369](#dec-369) | Arrastar para remarcar, o painel (3.14a concluída): o arrastar na Dia e na Semana, a janela com a prévia do aviso, o "Desfazer" (sem ele com o Reservio), a folha "Remarcar" com os horários livres em qualquer tela e o nome do feriado no erro; a montagem do painel sem os comentários do CSS e sem o recuo das linhas, para caber nos 400 KB | vigente | — |
@@ -4657,7 +4658,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Mapa:** [central](mapa/central.md), [sistema](mapa/sistema.md)
 
 ### DEC-185
-**Asaas da RXSync na produção (adiada até a DEC-372)**
+**Asaas da RXSync na produção (adiada até a DEC-373)**
 - **Data:** 01/11/2026.
 - **Decisão:** **o Asaas continua no sandbox até o Jean decidir** (decisão do Jean de 01/11/2026). O que fica pronto para o
   dia da troca:
@@ -4677,7 +4678,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Por quê:** decisão do Jean (31/10/2026, #225, item 16; D7) e o adiamento de 01/11/2026. O código do endereço está
   pronto desde o `sql/062`.
 - **Descartado:** apagar os números do sandbox de todas as clínicas (cobraria de novo quem já é cliente sem o Jean ver).
-- **Situação:** vigente, aplicada pela DEC-372 (`sql/202`), que a cumpre como escrita aqui, mais a clínica do Pix combinado.
+- **Situação:** vigente, aplicada pela DEC-373 (`sql/202`), que a cumpre como escrita aqui, mais a clínica do Pix combinado.
 - **Código antigo:** —
 - **Origem:** #225, #66.
 - **Mapa:** [financeiro](mapa/financeiro.md)
@@ -11517,7 +11518,7 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
 - **Descartado:** o `forcar` também na remarcação da consulta que já tem o serviço (não foi pedido e mudaria a remarcação
   de hoje da clínica que usa o Reservio; fica nas Pendências do PR); pedir o serviço em qualquer edição da consulta sem
   serviço (corrigir o nome não precisa); mudar o 12 ou o 24 (não precisou).
-- **Situação:** vigente. Completa a [DEC-368](#dec-368).
+- **Situação:** vigente. Completa a [DEC-368](#dec-368); completada pela [DEC-372](#dec-372) (o horário sem conferência e as instruções com o token recusado).
 - **Código antigo:** —
 - **Origem:** as Pendências do #479 (a parte 2 da #220), trazidas pelo orquestrador em 13/12/2026.
 - **Mapa:** `docs/mapa/atendimento.md` (a seção do 13 e as decisões).
@@ -11553,8 +11554,43 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
 - **Código antigo:** —
 - **Origem:** o pedido do Jean de 13/12/2026, trazido pelo orquestrador (as Pendências do #476).
 - **Mapa:** `docs/mapa/painel.md` (o `agenda_criar` e o `agenda_livres`) e `docs/mapa/banco.md` (`sql/201`).
-
 ### DEC-372
+**O assistente de gestão com o Reservio: o horário inválido nunca vai com o `forcar`, e as instruções usam a mesma regra de "conectado"**
+- **Data:** 13/12/2026.
+- **Contexto:** as sugestões do revisor do #483 (DEC-371), trazidas pelo orquestrador. Lido no código do 13: (S1) o
+  "Ler cadastro (ação)" só confere o horário pedido (`reservio_ocupado`) quando o início passa pela conferência do texto;
+  o início que ela não aceita ("T24:00:00", "08:59:60") chega lá vazio, o `reservio_ocupado` vem vazio (null), e o
+  "Validar ação" mandava o pedido com o `forcar` e o texto cru ao 24, que o Postgres aceita (como a meia-noite do dia
+  seguinte ou 09:00) e grava por cima de outra consulta, sem a grade e sem o conflito; (S2) a conferência do texto aceita
+  o ano 0000 e o fuso de +18:00, que o Postgres recusa: o "Ler cadastro (ação)" parava com erro e a IA ficava sem
+  resposta; (S4) a regra "SERVIÇO DO RESERVIO" das instruções da IA (o "Ler cadastros") seguia o `rx_reservio_estado`, e
+  não o `rx_agenda_reservio_exige` do "Ler cadastro (ação)": com o token recusado, a IA perguntava o serviço de lá sem
+  precisar (o pedido ia sem ele). A cópia do n8n pedida antes desta decisão (13/12/2026) não mudou nada.
+- **Decisão:**
+  - **só o 13 muda.** Nada muda no 10, no 12, no 24, no painel nem na API (26 a 28);
+  - **S1:** quando o pedido iria com o serviço do Reservio (e o `forcar`), o "Validar ação" confere o início (e o fim,
+    se vier) com a mesma regra do "Ler cadastro (ação)" e recusa com `erro: horario` ("Horário inválido", "Nada foi
+    marcado" ou "Nada foi mudado: a consulta continua no horário de antes"), sem pedido ao 24, quando o horário não passa
+    ou o `reservio_ocupado` vem vazio (não houve conferência);
+  - **S2:** a conferência do texto do horário no "Ler cadastro (ação)" passa a pedir também os minutos e os segundos
+    abaixo de 60, o ano de 1900 a 2999 e o fuso até 14 horas: o que o Postgres recusaria chega vazio, e o nó não para. Sem
+    o Reservio, o pedido segue ao 24 como antes (é o 24 que confere o horário);
+  - **S4:** o "Ler cadastros" lê os serviços do Reservio para as instruções só quando `rx_agenda_reservio_exige` é
+    verdadeiro (o token aceito, a chave ligada e a lista de serviços), a mesma regra do "Ler cadastro (ação)", do painel e
+    do 24. Com o token recusado, as instruções não trazem a regra do serviço.
+  Cenários: `13_reservio_horario_24h`, `13_reservio_horario_segundo_60`, `13_reservio_fim_invalido`,
+  `13_reservio_remarcar_horario_invalido`, `13_reservio_ano_zero`, `13_reservio_fuso_fora`, `13_ano_zero_sem_reservio` e
+  `13_reservio_instrucoes_token_recusado`; os oito falham com o 13 de antes (os de ano e fuso, com o nó parado).
+- **Por quê:** o `forcar` pula a grade e o conflito no 24; só pode ir quando o 13 conferiu o horário (DEC-371). O nó que
+  para deixa o dono sem resposta, e a IA que pergunta o que não vai ser usado confunde.
+- **Descartado:** "continuar se falhar" no "Ler cadastro (ação)" (esconderia outros erros do banco); conferir o horário
+  sem o Reservio no 13 (o 24 já confere, e o pedido ficaria diferente do de hoje).
+- **Situação:** vigente. Completa a [DEC-371](#dec-371).
+- **Código antigo:** —
+- **Origem:** as sugestões S1, S2 e S4 do revisor do #483 (a parte 2 da #220), trazidas pelo orquestrador em 13/12/2026.
+- **Mapa:** `docs/mapa/atendimento.md` (a seção do 13 e as decisões).
+
+### DEC-373
 **O Asaas da RXSync sai do sandbox**
 - **Data:** 03/12/2026 (escrita); entra em 05/12/2026 ou depois, quando a conta de produção do Asaas liberar o token
   (a ativação pediu a selfie do Jean). Até lá, o sistema seguiu no sandbox como se fosse a produção, e esta troca ficou
