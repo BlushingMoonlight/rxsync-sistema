@@ -21,7 +21,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-372**; a DEC-371 (as sobras do #479: a grade e a remarcação com o Reservio, #220) já entrou e a DEC-370 está reservada (do #484, o feriado ao criar); a DEC-369 (o painel do arrastar para remarcar), a DEC-368 (o assistente de gestão e o serviço do Reservio, #220), a DEC-367 (o refino visual), a DEC-366 (o servidor do aviso do arrastar para remarcar), a DEC-365 (a parte 1 do Reservio, #220), a DEC-364 (os avisos do workflow 10), a DEC-363 (o arrastar para remarcar), a DEC-362 (o Pacote B da #265), a DEC-360 e a DEC-361 já entraram; estão reservadas a DEC-354 (do #450, tirar uma clínica do programa de indicação) e a DEC-356; a DEC-355, a DEC-357 (do #470, o registro e o limite da leitura do orquestrador), a DEC-358 e a DEC-359 já entraram; a DEC-347 está reservada para outro PR; a DEC-342 é do #450 (indicação); as DEC-295 a DEC-310 são dos PRs da pilha aberta em 08/12/2026, e as DEC-311 a DEC-313, dos consertos do Reservio),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-372**; a DEC-371 (as sobras do #479: a grade e a remarcação com o Reservio, #220) e a DEC-370 (o feriado ao criar e os livres sem o "LIMIT 400") já entraram; a DEC-369 (o painel do arrastar para remarcar), a DEC-368 (o assistente de gestão e o serviço do Reservio, #220), a DEC-367 (o refino visual), a DEC-366 (o servidor do aviso do arrastar para remarcar), a DEC-365 (a parte 1 do Reservio, #220), a DEC-364 (os avisos do workflow 10), a DEC-363 (o arrastar para remarcar), a DEC-362 (o Pacote B da #265), a DEC-360 e a DEC-361 já entraram; estão reservadas a DEC-354 (do #450, tirar uma clínica do programa de indicação) e a DEC-356; a DEC-355, a DEC-357 (do #470, o registro e o limite da leitura do orquestrador), a DEC-358 e a DEC-359 já entraram; a DEC-347 está reservada para outro PR; a DEC-342 é do #450 (indicação); as DEC-295 a DEC-310 são dos PRs da pilha aberta em 08/12/2026, e as DEC-311 a DEC-313, dos consertos do Reservio),
 correspondente.
 
 ## Índice
@@ -370,6 +370,7 @@ correspondente.
 | [DEC-337](#dec-337) | A `RX-TESTE` é a clínica de teste da cobrança (`sql/180`) e do roteiro de testes; o workflow 02 aceita a `RX-TESTE` | vigente | — |
 | [DEC-343](#dec-343) | APAGA DADO: a clínica de teste antiga, `RX-TESTE-INTERNA`, sai do banco de produção pelo "Excluir" da Central (`sql/186`), com o ok do Jean e o snapshot do dia | vigente | — |
 | [DEC-371](#dec-371) | O assistente de gestão com o Reservio segue a Nova consulta: marcando com o serviço de lá, vai `forcar = true` e quem confere o horário é o Reservio (não a grade da RXSync); a remarcação da consulta sem serviço do Reservio (a tarefa "Lance no Reservio") usa a mesma escolha do serviço (entende ou pergunta, nunca inventa); só o 13 muda | vigente | — |
+| [DEC-370](#dec-370) | O `agenda_criar` do 24 recusa gravar num feriado da clínica como o `agenda_editar` (o erro `fora_da_grade` com o nome em `feriado`; o "Permitir encaixe" passa por cima), pelo painel, pela API e pelo assistente de gestão; a `rx_remarcacao_livres` sem o "LIMIT 400", que não cortava nada (`sql/201`) | vigente | — |
 | [DEC-369](#dec-369) | Arrastar para remarcar, o painel (3.14a concluída): o arrastar na Dia e na Semana, a janela com a prévia do aviso, o "Desfazer" (sem ele com o Reservio), a folha "Remarcar" com os horários livres em qualquer tela e o nome do feriado no erro; a montagem do painel sem os comentários do CSS e sem o recuo das linhas, para caber nos 400 KB | vigente | — |
 | [DEC-368](#dec-368) | O assistente de gestão escolhe o serviço do Reservio ao marcar: entende ou pergunta pelo nome dos serviços de lá (a lista que o 12 lê), confere o nome no "Validar ação" (nunca por parecido) e manda o código pelo 24 ao 12; o nome que não bate não marca nada e volta com os nomes; sem o Reservio, nada muda | vigente | — |
 | [DEC-367](#dec-367) | O refino visual: o plano enxuto do Jean (as 10 respostas) e a etapa 0, o Âncora refinado (só a Inter, a escala de 8 tamanhos, título de uma cor, cantos, borda suave das listas, tempos até 250 ms, sombra só no que flutua, margem do foco) e o conferidor de SEO e velocidade na CI do `rxsync` | vigente | — |
@@ -11519,3 +11520,35 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
 - **Código antigo:** —
 - **Origem:** as Pendências do #479 (a parte 2 da #220), trazidas pelo orquestrador em 13/12/2026.
 - **Mapa:** `docs/mapa/atendimento.md` (a seção do 13 e as decisões).
+### DEC-370
+**O feriado também na Nova consulta (o `agenda_criar` do 24) e os horários livres sem o "LIMIT 400" (`sql/201`)**
+- **Data:** 13/12/2026.
+- **Contexto:** duas sobras do servidor do arrastar para remarcar (DEC-366, as Pendências do #476), pedidas pelo Jean em
+  13/12/2026: (1) a `rx_remarcacao_livres` do `sql/200` terminava com "LIMIT 400", e a leitura era que ele cortava os
+  livres da semana numa grade com mais de 100 horas; (2) o `agenda_editar` recusava o feriado da clínica, mas o
+  `agenda_criar`, não. A cópia do n8n pedida antes desta decisão (13/12/2026) não mudou nada.
+- **Decisão:**
+  - **o feriado ao criar, do mesmo jeito que ao editar:** o `agenda_criar` do 24 recusa gravar num feriado da clínica
+    com o `func_feriados` ligado (`feriado_nome`; o dia em que a clínica marcou que atende conta), no dia do início, no
+    fuso da clínica, nas duas variantes (sem médico e com médico). A resposta é o erro `fora_da_grade` com o nome do
+    feriado em `feriado` (o painel de hoje já entende e oferece o "Permitir encaixe"); o "Permitir encaixe" (`forcar`)
+    passa por cima, como no ocupado e no fora da grade. Vale pelo painel, pela API e pelo assistente de gestão (o 13 não
+    mudou). O bloqueio do painel e do assistente e a consulta com o serviço do Reservio já vão com `forcar` e não mudam:
+    a clínica com o Reservio marca como antes;
+  - **os horários livres sem o LIMIT** (`sql/201`): conferido no banco, o "LIMIT 400" ficava depois do `jsonb_agg`, que
+    devolve uma linha só, e não cortava nada (uma grade das 06:00 às 23:00 nos 7 dias devolve os 468 livres da semana, até
+    o último dia). A função é a mesma do `sql/200`, sem o LIMIT e sem teto (no máximo 14 dias × 96 horários = 1.344); a
+    resposta não muda.
+  Cenários: `24_agenda_criar_feriado`, `24_agenda_criar_feriado_encaixe`, `24_agenda_criar_feriado_api`,
+  `24_agenda_criar_feriado_atende` e `24_agenda_livres_grade_grande`.
+- **Por quê:** a Nova consulta e a remarcação passam pelas mesmas conferências (a lição do desenho do arrastar: a mesma
+  regra, nunca um caminho que pula a conferência); o comentário "até 400" dizia um corte que não existia e ficaria no
+  caminho de quem mexesse na função.
+- **Descartado:** um teto maior com o corte avisado na resposta (não há corte a avisar: 1.344 horários cabem na
+  resposta); recusar o feriado também no bloqueio sem `forcar` de outro jeito (o bloqueio já vai com `forcar`).
+- **Fica para depois:** o assistente de gestão (13) recebe o `fora_da_grade` sem saber que é feriado (não lê o
+  `feriado` da resposta); a API não manda o `forcar` pelo nome do "Permitir encaixe".
+- **Situação:** vigente.
+- **Código antigo:** —
+- **Origem:** o pedido do Jean de 13/12/2026, trazido pelo orquestrador (as Pendências do #476).
+- **Mapa:** `docs/mapa/painel.md` (o `agenda_criar` e o `agenda_livres`) e `docs/mapa/banco.md` (`sql/201`).

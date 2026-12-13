@@ -24,8 +24,8 @@ Os nomes, as datas e o telefone são inventados.
   5 toques, com digitação, e a pessoa não vê, ao escolher, quais horários estão livres (com o Reservio, a lista de
   horários livres já aparece, DEC-248).
 - O servidor (o 24, `agenda_editar`) confere a grade, o conflito e, desde a DEC-366 (decisão do Jean, 13/12/2026), o
-  feriado da clínica (o erro `fora_da_grade`, com o nome do feriado em `feriado`); com conflito, fora da grade ou no
-  feriado, a folha
+  feriado da clínica (o erro `fora_da_grade`, com o nome do feriado em `feriado`; a Nova consulta, `agenda_criar`, desde a
+  [DEC-370](../decisoes.md#dec-370)); com conflito, fora da grade ou no feriado, a folha
   oferece "Permitir encaixe" (ação 29), menos com o Reservio conectado. Com o Reservio, "Remarcar" faz a reserva nova lá e
   a antiga vira "Para fazer no Reservio" (`cancelar_antiga`, DEC-173 e DEC-248).
 - **O paciente não é avisado** quando a equipe remarca: nenhuma mensagem sai (a remarcação pela assistente, DEC-104,
@@ -177,7 +177,8 @@ Ficam como estão: "Remarcar", "Permitir encaixe", "Para fazer no Reservio", "De
 2. **Os horários livres de uma consulta** para a grade e para a folha do celular: uma leitura nova no 24 (os livres da
    duração e do médico dela, entre dois dias), feita com as mesmas regras do `agenda_editar` (grade, feriado, conflito,
    antecedência). Com o Reservio, o 12 `horarios`, que já existe. Saiu (DEC-366): `agenda_livres` (`id`, `de`, `ate`, até
-   14 dias), com a grade, o conflito e o feriado (a antecedência o `agenda_editar` da equipe não confere, e a leitura
+   14 dias, todos os livres dos dias pedidos, sem teto: o "LIMIT 400" do `sql/200`, que não cortava nada, saiu no `sql/201`,
+   [DEC-370](../decisoes.md#dec-370)), com a grade, o conflito e o feriado (a antecedência o `agenda_editar` da equipe não confere, e a leitura
    segue o editar: só tira o que já passou); com o Reservio conectado, responde `reservio: true` e o painel pede ao 12
    (`integracao_horarios`). A prévia do texto, para a janela mostrar antes de "Remarcar": `agenda_aviso_previa` (`id`,
    `inicio`), sem gravar nada.

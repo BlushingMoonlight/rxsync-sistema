@@ -1,0 +1,64 @@
+{
+  "_sobre": "Workflow 24, o agenda_criar pela API (origem api) num feriado da clínica, com médico (DEC-370): a Dra. Ana (9701), da clínica pag-ges, atende das 08:00 às 18:00 todos os dias, e a quarta da âncora é um feriado municipal de teste da cidade da clínica. A API pede a quarta às 09:00, que cabe na grade dela e está livre: só o feriado recusa. Esperado: não grava, o erro é fora_da_grade com o nome do feriado, como pelo painel. (antes: psql -f scripts/cenarios/10_pagamento_dados.sql -c \"INSERT INTO grade_medicos (cliente_id, medico_id, dia_semana, hora_inicio, hora_fim) SELECT 'pag-ges', 9701, d, '08:00', '18:00' FROM generate_series(0, 6) d\" -c \"INSERT INTO feriados_regras (chave, nome, tipo, mes, dia, codigo_ibge) VALUES ('teste-criar', 'Feriado municipal de teste', 'municipal', EXTRACT(MONTH FROM DATE '@DIA+2@')::int, EXTRACT(DAY FROM DATE '@DIA+2@')::int, '9999999')\" -c \"INSERT INTO feriados_config (cliente_id, ativo, uf, codigo_ibge, cidade) VALUES ('pag-ges', true, 'SP', '9999999', 'Cidade de teste') ON CONFLICT (cliente_id) DO UPDATE SET codigo_ibge = '9999999'\")",
+  "_sessao": "pag-ges",
+  "inicio": "Porteiro",
+  "itens": [
+    {
+      "body": {
+        "acao": "agenda_criar",
+        "dados": {
+          "nome_paciente": "Carla Inventada",
+          "telefone_paciente": "11977770000",
+          "servico": "Consulta",
+          "observacoes": "",
+          "inicio": "@DIA+2@T09:00:00-03:00",
+          "fim": "@DIA+2@T09:30:00-03:00",
+          "forcar": false,
+          "medico_id": "9701"
+        },
+        "origem": "api"
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
+      }
+    }
+  ],
+  "fixos": {
+    "Webhook": [
+      {
+        "body": {
+          "acao": "agenda_criar",
+          "dados": {
+            "nome_paciente": "Carla Inventada",
+            "telefone_paciente": "11977770000",
+            "servico": "Consulta",
+            "observacoes": "",
+            "inicio": "@DIA+2@T09:00:00-03:00",
+            "fim": "@DIA+2@T09:30:00-03:00",
+            "forcar": false,
+            "medico_id": "9701"
+          },
+          "origem": "api"
+        },
+        "headers": {
+          "x-rxsync-origem": "rxsync-site-2026",
+          "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
+        }
+      }
+    ]
+  },
+  "ate": "Responder agenda",
+  "_espera": [
+    "\"ok\":false",
+    "\"erro\":\"fora_da_grade\"",
+    "\"feriado\":\"Feriado municipal de teste\"",
+    "\"na_quarta\":0"
+  ],
+  "_nao_espera": [
+    "\"id\":1",
+    "\"na_quarta\":1",
+    "\"erro\":\"conflito\""
+  ],
+  "_depois_sql": "SELECT count(*)::int AS na_quarta FROM agendamentos WHERE cliente_id = 'pag-ges' AND nome_paciente = 'Carla Inventada' AND (inicio AT TIME ZONE 'America/Sao_Paulo')::date = DATE '@DIA+2@'"
+}
