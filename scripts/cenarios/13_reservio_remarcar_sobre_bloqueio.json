@@ -1,0 +1,41 @@
+{
+  "_sobre": "Workflow 13 (DEC-371): a consulta sem serviço do Reservio (9905), remarcada com o serviço de lá (que levaria o forcar) para cima de um bloqueio (o 9902, terça das 10h às 11h), volta com conflito, sem pedido ao 24. Dados inventados. (antes: psql -f scripts/cenarios/12_reservio_dados.sql -c \"UPDATE cadastro SET dono_pode_editar = 'SIM', assistente_dono_ativa = 'SIM' WHERE cliente_id IN ('rsv-cli', 'rsv-sem')\" -c \"INSERT INTO agendamentos (id, cliente_id, nome_paciente, telefone_paciente, servico, inicio, fim, status, criado_por, criado_em) VALUES (9905, 'rsv-cli', 'Paciente Inventado', '48900000001', 'consulta', '@DIA+1@T15:00:00Z', '@DIA+1@T15:40:00Z', 'confirmado', 'manual', now())\")",
+  "inicio": "Ler cadastro (ação)",
+  "itens": [
+    {}
+  ],
+  "ate": "Tipo de ação",
+  "fixos": {
+    "Ferramenta do assistente": [
+      {
+        "acao": "editar",
+        "dados": {
+          "nome": "Paciente Inventado",
+          "telefone": "48900000001",
+          "servico": "Primeira consulta presencial",
+          "inicio": "@DIA+1@T10:30:00-03:00",
+          "fim": "@DIA+1@T11:10:00-03:00",
+          "observacoes": "",
+          "encaixe": false,
+          "medico_id": "",
+          "tipo_consulta_id": "",
+          "enviar_link": false,
+          "id": "9905"
+        },
+        "cliente_id": "rsv-cli",
+        "sessao": "",
+        "ip": "",
+        "nav": ""
+      }
+    ]
+  },
+  "_espera": [
+    "\"erro\":\"conflito\"",
+    "continua no horário de antes"
+  ],
+  "_nao_espera": [
+    "agenda_criar",
+    "agenda_editar",
+    "\"forcar\":true"
+  ]
+}

@@ -11492,12 +11492,23 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
     dizem isso à IA;
   - **fica como antes:** a remarcação da consulta que já tem o serviço do Reservio (sem o código e sem o `forcar`; o 12
     usa o serviço dela), a correção do nome, do telefone ou das observações sem mudar o horário, e tudo na clínica sem o
-    Reservio (a lista e a consulta vêm vazias, e o pedido ao 24 fica idêntico ao de antes).
+    Reservio (a lista e a consulta vêm vazias, e o pedido ao 24 fica idêntico ao de antes);
+  - **"conectado" é a regra do painel e do 24:** o "Ler cadastro (ação)" lê a lista e a consulta só quando
+    `rx_agenda_reservio_exige` é verdadeiro (o token aceito, a chave ligada e a lista de serviços). Com o token recusado, a
+    lista vem vazia, e o pedido vai sem o serviço do Reservio e sem o `forcar` (o 24 confere a grade e o conflito, como
+    antes): o `forcar` nunca passa por cima do horário quando o 12 não pode conferir no Reservio;
+  - **o `forcar` só pula a grade:** com o `forcar`, o 24 pula também o conflito (o `rx_ocupado`). Por isso, quando o pedido
+    vai com o serviço do Reservio, o "Ler cadastro (ação)" confere o horário pedido com o `rx_ocupado` (a mesma regra do
+    24: o médico pedido ou o da consulta no modo médicos, o fim pela duração do tipo, se vier, e a própria consulta não
+    conta ao remarcar), e o "Validar ação", ocupado (outra consulta confirmada ou um bloqueio), devolve `erro: conflito`
+    ("Nada foi marcado", ou "Nada foi mudado: a consulta continua no horário de antes"), sem pedido nenhum ao 24.
   Cenários: `13_reservio_criar_sem_grade`, `13_reservio_criar_sem_reservio_grade`, `13_reservio_remarcar_sem_servico_certo`,
   `13_reservio_remarcar_sem_servico_pergunta`, `13_reservio_remarcar_sem_servico_so_nome`,
   `13_reservio_remarcar_com_servico_igual`, `24_rsv_criar_assistente_fora_da_grade`,
-  `24_rsv_remarcar_assistente_sem_servico` e `12_rsv_24_remarcar_assistente_sem_servico`; os três do 13 que conferem o
-  recurso novo falham com o 13 de antes, e o do 24 fora da grade, com `forcar = false`, recebe `fora_da_grade`.
+  `24_rsv_remarcar_assistente_sem_servico`, `12_rsv_24_remarcar_assistente_sem_servico`,
+  `13_reservio_token_recusado_sem_forcar`, `13_reservio_criar_sobre_consulta`, `13_reservio_criar_sobre_bloqueio`,
+  `13_reservio_remarcar_sobre_consulta` e `13_reservio_remarcar_sobre_bloqueio`; os oito do 13 que conferem o recurso
+  novo falham com o 13 de antes, e o do 24 fora da grade, com `forcar = false`, recebe `fora_da_grade`.
 - **Por quê:** com o Reservio, os horários e a duração vêm de lá (DEC-173); a grade copiada da RXSync recusava um horário
   que o Reservio aceita, e só o assistente passava por ela. A consulta que ficou sem serviço só sai da tarefa à mão com o
   serviço certo, e o assistente já sabe perguntar.

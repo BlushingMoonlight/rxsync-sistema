@@ -1,0 +1,40 @@
+{
+  "_sobre": "Workflow 13 (DEC-371): com o serviço do Reservio (que levaria o forcar), marcar por cima de outra consulta confirmada (a 9901, terça das 9h às 9h40) volta com conflito, sem pedido ao 24: o forcar só pula a grade. Dados inventados. (antes: psql -f scripts/cenarios/12_reservio_dados.sql -c \"UPDATE cadastro SET dono_pode_editar = 'SIM', assistente_dono_ativa = 'SIM' WHERE cliente_id IN ('rsv-cli', 'rsv-sem')\")",
+  "inicio": "Ler cadastro (ação)",
+  "itens": [
+    {}
+  ],
+  "ate": "Tipo de ação",
+  "fixos": {
+    "Ferramenta do assistente": [
+      {
+        "acao": "criar",
+        "dados": {
+          "nome": "Paciente Inventado",
+          "telefone": "48900000001",
+          "servico": "Retorno presencial",
+          "inicio": "@DIA+1@T09:00:00-03:00",
+          "fim": "@DIA+1@T09:45:00-03:00",
+          "observacoes": "",
+          "encaixe": false,
+          "medico_id": "",
+          "tipo_consulta_id": "",
+          "enviar_link": false
+        },
+        "cliente_id": "rsv-cli",
+        "sessao": "",
+        "ip": "",
+        "nav": ""
+      }
+    ]
+  },
+  "_espera": [
+    "\"erro\":\"conflito\"",
+    "Nada foi marcado"
+  ],
+  "_nao_espera": [
+    "agenda_criar",
+    "agenda_editar",
+    "\"forcar\":true"
+  ]
+}
