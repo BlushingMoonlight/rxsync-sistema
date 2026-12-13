@@ -1,0 +1,23 @@
+{
+  "_sobre": "Workflow 23 (sql/195, DEC-352, resposta 1): depois do go-live, a pessoa da equipe pede o código para reconectar o mesmo número pelo painel. Esperado: o banco não recusa e o fluxo segue para o código (a equipe também reconecta; trocar o número continua só do dono). (antes: psql -f scripts/cenarios/29_painel_dados.sql -f scripts/cenarios/29_equipe_dados.sql -c \"UPDATE cadastro SET data_golive = '2026-10-01 10:00:00' WHERE cliente_id IN (SELECT cliente_id FROM painel_usuarios WHERE papel = 'equipe')\")",
+  "inicio": "Webhook",
+  "itens": [
+    {
+      "body": {
+        "acao": "qr"
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-real-ip": "10.0.0.9",
+        "user-agent": "Safari iPad",
+        "x-rxsync-painel": "5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e"
+      }
+    }
+  ],
+  "_espera": [
+    "Estado (link)"
+  ],
+  "_nao_espera": [
+    "Só o dono da conta pode fazer isso"
+  ]
+}

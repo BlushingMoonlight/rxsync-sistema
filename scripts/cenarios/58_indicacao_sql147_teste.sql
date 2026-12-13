@@ -14,7 +14,7 @@ BEGIN IF NOT COALESCE(p, false) THEN RAISE EXCEPTION 'ERRO: %', p_msg; END IF; R
 CREATE FUNCTION pg_temp.c(p_acao text, p_dados jsonb) RETURNS jsonb LANGUAGE sql AS $$
   SELECT rx_central_indicacoes(p_acao, repeat('1', 64), p_dados, '10.0.0.1', 'iPad · Safari')->'resposta' $$;
 
--- O banco-modelo já tem o sql/197 (a chave ligada): o teste volta ao desligado, como a chave nasceu no sql/147.
+-- O banco-modelo já tem o sql/203 (a chave ligada): o teste volta ao desligado, como a chave nasceu no sql/147.
 UPDATE central_config SET valor = 'NAO' WHERE chave = 'indicacao_ligada';
 -- O sql/147 roda de novo sem erro e não religa nem desliga a chave.
 \i sql/147_indicacao_banco_central.sql

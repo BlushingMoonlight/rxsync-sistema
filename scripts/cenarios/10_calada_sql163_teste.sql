@@ -37,9 +37,10 @@ SELECT rx_mensagem_reservar('9903', 'm1', 'c3');
 SELECT pg_temp.ok(pg_temp.t('CLI-T163C') LIKE '%pausada pelo painel em 2026-12-08 10:00%', 'pausada pelo painel: diz quando e como retomar');
 -- caixa do teste no lugar da do WhatsApp: a mensagem na caixa do WhatsApp
 SELECT pg_temp.ok((rx_mensagem_reservar('9904', 'm1', 'c4') ->> 'instancia') = '' AND pg_temp.t('CLI-T163D') LIKE '%atendendo só no teste%', 'caixa trocada: o aviso diz que está no teste');
--- em implantação, a mensagem na caixa do teste antigo
+-- em implantação, a mensagem na caixa do teste: desde o sql/195 (DEC-352), a caixa do teste nunca gera o aviso
 SELECT rx_mensagem_reservar('9906', 'm1', 'c6');
-SELECT pg_temp.ok(pg_temp.t('CLI-T163E') LIKE '%ainda não foi ao ar%', 'em implantação: o aviso diz que não foi ao ar');
+SELECT pg_temp.ok(pg_temp.n('CLI-T163E') = 0, 'em implantação, na caixa do teste: sem aviso (sql/195, DEC-352)');
+SELECT pg_temp.ok(rx_calada_avisar('9906', '', '') AND pg_temp.t('CLI-T163E') LIKE '%ainda não foi ao ar%', 'em implantação: o aviso, quando chamado, diz que não foi ao ar');
 -- caixa sem clínica
 SELECT pg_temp.ok((rx_mensagem_reservar('9999', 'm1', 'c9') ->> 'instancia') = '' AND pg_temp.n('caixa 9999') = 1, 'caixa sem clínica: o aviso pela caixa');
 SELECT pg_temp.ok(NOT rx_calada_avisar('9999', '', ''), 'caixa sem clínica: um por dia');

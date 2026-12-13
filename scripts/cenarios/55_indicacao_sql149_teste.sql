@@ -17,7 +17,7 @@ CREATE FUNCTION pg_temp.lead(p_email text) RETURNS cadastro LANGUAGE sql AS $$ S
 
 -- O sql/149 roda de novo sem erro.
 \i sql/149_indicacao_painel_contratar.sql
--- O banco-modelo já tem o sql/197 (a chave ligada): este teste começa desligado.
+-- O banco-modelo já tem o sql/203 (a chave ligada): este teste começa desligado.
 UPDATE central_config SET valor = 'NAO' WHERE chave = 'indicacao_ligada';
 
 INSERT INTO cadastro (cliente_id, nome_exibicao, email, telefone, cnpj, status, modalidade, plano, valor_mensal, asaas_ultimo_pagamento, interna)

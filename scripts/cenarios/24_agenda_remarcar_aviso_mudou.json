@@ -1,0 +1,36 @@
+{
+  "_sobre": "Workflow 24, o aviso do arrastar para remarcar quando a consulta mudou de novo dentro do minuto (sql/200, DEC-366): o aviso 9912 diz quinta, 13:30, mas a consulta já está em outro horário. Esperado: nada é enviado e o aviso fica como não enviado, com o motivo e sem o texto. (antes: psql -f scripts/cenarios/10_pagamento_dados.sql -c \"UPDATE agendamentos SET inicio = '@DIA+3@ 15:00-03', fim = '@DIA+3@ 15:30-03' WHERE id = 9602\" -c \"INSERT INTO remarcacao_avisos (id, cliente_id, agendamento_id, de_inicio, para_inicio, texto, sair_em) VALUES (9912, 'pag-ges', 9602, '@DIA+1@ 09:00-03', '@DIA+3@ 13:30-03', 'Texto de teste', now() - interval '1 second')\")",
+  "inicio": "Pegar aviso ao paciente",
+  "itens": [
+    {}
+  ],
+  "fixos": {
+    "Achar pelo token": [
+      {
+        "cliente_id": "pag-ges",
+        "acao": "agenda_editar"
+      }
+    ],
+    "Esperar o aviso?": [
+      {
+        "data": {
+          "ok": true,
+          "aviso_paciente": {
+            "agendado": true,
+            "id": 9912
+          }
+        }
+      }
+    ]
+  },
+  "ate": "Aviso sai?",
+  "_espera": [
+    "\"sai\":false",
+    "\"status\":\"nao_enviada\",\"texto\":\"\",\"motivo\":\"A consulta mudou de novo antes de o aviso sair.\""
+  ],
+  "_nao_espera": [
+    "Enviar aviso (paciente)",
+    "Buscar contato (aviso)"
+  ],
+  "_depois_sql": "SELECT r.status, r.texto, r.motivo FROM remarcacao_avisos r WHERE r.id = 9912"
+}

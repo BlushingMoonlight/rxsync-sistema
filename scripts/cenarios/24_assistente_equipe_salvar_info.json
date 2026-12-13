@@ -1,5 +1,6 @@
 {
-  "_sobre": "Workflow 24 (N-02, DEC-119): o assistente do painel muda uma informação da assistente (servicos) em nome da secretária. Esperado: grava (é de todos), e o registro guarda via assistente, papel equipe e a pessoa. (antes: psql -f scripts/cenarios/29_painel_dados.sql -f scripts/cenarios/29_equipe_dados.sql)",
+  "_sobre": "Com \"seguir\": o registro da ação (\"Registrar ação (painel)\", abaixo no desenho) roda depois da resposta, como no n8n (DEC-360). Workflow 24 (N-02, DEC-119): o assistente do painel muda uma informação da assistente (servicos) em nome da secretária. Esperado: grava (é de todos), e o registro guarda via assistente, papel equipe e a pessoa. (antes: psql -f scripts/cenarios/29_painel_dados.sql -f scripts/cenarios/29_equipe_dados.sql)",
+  "seguir": true,
   "inicio": "Webhook",
   "itens": [
     {

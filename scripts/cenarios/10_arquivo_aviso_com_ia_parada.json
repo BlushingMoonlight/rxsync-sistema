@@ -1,0 +1,82 @@
+{
+  "_sobre": "Workflow 10 (DEC-364): a pessoa manda o exame com uma pergunta escrita e o ramo da IA para a execução (aqui, o \"Montar\" falha de propósito; no n8n, o \"Perguntar à IA\" quando o 08 termina em \"Parar\", ou o \"Enviar resposta no Chatwoot\": nenhum dos dois continua se falhar). Esperado: o aviso à equipe (\"Chamado aberto agora?\", acima do \"Mandar o recebi?\" no desenho) sai antes do ramo da IA, e o chamado fica aberto no banco. (antes: psql -f scripts/cenarios/10_mensagem_nova_dados.sql)",
+  "inicio": "Só arquivo?",
+  "itens": [
+    {
+      "payload": []
+    }
+  ],
+  "fixos": {
+    "Webhook": [
+      {
+        "body": {
+          "event": "message_created",
+          "message_type": "incoming",
+          "id": 9101,
+          "content": "Segue o exame, a doutora pode ver?",
+          "source_id": "WAID:3EB0AAA111",
+          "account": {
+            "id": 1
+          },
+          "inbox": {
+            "id": 7701
+          },
+          "conversation": {
+            "id": 5101,
+            "inbox_id": 7701,
+            "meta": {
+              "assignee": null,
+              "sender": {
+                "phone_number": "+5547999990001",
+                "identifier": "5547999990001@s.whatsapp.net",
+                "name": "Paciente Teste"
+              }
+            }
+          },
+          "sender": {
+            "phone_number": "+5547999990001",
+            "identifier": "5547999990001@s.whatsapp.net",
+            "name": "Paciente Teste"
+          }
+        }
+      }
+    ],
+    "Ler cadastro": [
+      {
+        "cliente_id": "msg-nova",
+        "inbox_id_teste": ""
+      }
+    ],
+    "Resolver mensagem": [
+      {
+        "mensagem_final": "Segue o exame, a doutora pode ver?\n[...]",
+        "_so_arquivo": false,
+        "_arquivo": true
+      }
+    ],
+    "Verificar silêncio humano": [
+      {
+        "payload": [],
+        "_pendente": {
+          "texto": false,
+          "arquivo": false,
+          "conversa_iniciada": true
+        }
+      }
+    ]
+  },
+  "_espera": [
+    "Chamado aberto agora? [saída 0]",
+    "Notificar (arquivo para a equipe)",
+    "Mandar o recebi? [saída 1]",
+    "Banco depois: [{\"chamados\":1}]",
+    "a execução para aqui"
+  ],
+  "_depois_sql": "SELECT count(*)::int AS chamados FROM atendimento_chamados WHERE cliente_id = 'msg-nova' AND conversa_id = 5101 AND resolvido_em IS NULL",
+  "_nao_espera": [
+    "Enviar recebi no Chatwoot"
+  ],
+  "falhar": [
+    "Montar"
+  ]
+}

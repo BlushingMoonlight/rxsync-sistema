@@ -21,7 +21,7 @@
   "seguir": true,
   "mostrar_corpo_http": true,
   "simular": {
-    "Buscar E-mail Completo": [
+    "Buscar e-mail completo": [
       {
         "from": "alguem@x.test",
         "subject": "Oi",
@@ -35,7 +35,7 @@
     "assinatura_errada"
   ],
   "_nao_espera": [
-    "Buscar E-mail Completo"
+    "Buscar e-mail completo"
   ],
   "_depois_sql": "SELECT valor FROM estado_workflows WHERE workflow = '41_assinatura'"
 }

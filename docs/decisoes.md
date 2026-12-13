@@ -21,7 +21,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-355**; a DEC-353 é do PR da leitura do orquestrador (#464); a DEC-347 está reservada para outro PR; as DEC-295 a DEC-310 são dos PRs da pilha aberta em 08/12/2026, e as DEC-311 a DEC-313, dos consertos do Reservio),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-375**; a DEC-372 (o Asaas da RXSync fora do sandbox, #323) já entrou, e a DEC-373 e a DEC-374 estão reservadas para o #450 (a indicação ligada e tirar uma clínica do programa); a DEC-371 (as sobras do #479: a grade e a remarcação com o Reservio, #220) e a DEC-370 (o feriado ao criar e os livres sem o "LIMIT 400") já entraram; a DEC-369 (o painel do arrastar para remarcar), a DEC-368 (o assistente de gestão e o serviço do Reservio, #220), a DEC-367 (o refino visual), a DEC-366 (o servidor do aviso do arrastar para remarcar), a DEC-365 (a parte 1 do Reservio, #220), a DEC-364 (os avisos do workflow 10), a DEC-363 (o arrastar para remarcar), a DEC-362 (o Pacote B da #265), a DEC-360 e a DEC-361 já entraram; estão reservadas a DEC-354 (do #450, tirar uma clínica do programa de indicação) e a DEC-356; a DEC-355, a DEC-357 (do #470, o registro e o limite da leitura do orquestrador), a DEC-358 e a DEC-359 já entraram; a DEC-347 está reservada para outro PR; a DEC-342 é do #450 (indicação); as DEC-295 a DEC-310 são dos PRs da pilha aberta em 08/12/2026, e as DEC-311 a DEC-313, dos consertos do Reservio),
 correspondente.
 
 ## Índice
@@ -221,7 +221,7 @@ correspondente.
 | [DEC-182](#dec-182) | Implantação completa: serviço opcional de R$ 999 nos dois planos, cobrado junto com a primeira cobrança, com 1 ano de suporte no WhatsApp; substitui a DEC-164 | vigente | #225 |
 | [DEC-183](#dec-183) | Consentimento separado para e-mails de novidades e promoções na contratação (caixa desmarcada), gravado e visível na Central | vigente; o lugar da caixa (Conta, fora do cadastro), substituído em parte pela DEC-270 | #225 |
 | [DEC-184](#dec-184) | Nada mais vai ao Telegram: os workflows 01, 02 e 04 sem nós de Telegram; os avisos (inclusive os da AVX) vão à central de avisos | vigente (completada pela DEC-230 no e-mail recebido) | #225 |
-| [DEC-185](#dec-185) | Asaas da RXSync na produção: adiada, continua no sandbox até o Jean decidir; pronto: o 30 não cobra a clínica de teste da cobrança na produção; nota fiscal desligada até o código do contador | adiada | #66 |
+| [DEC-185](#dec-185) | Asaas da RXSync na produção: o que ficou pronto para a troca (aplicada pela DEC-372, `sql/202`): o 30 não cobra a clínica de teste da cobrança na produção; nota fiscal desligada até o código do contador | vigente (aplicada pela DEC-372) | #66 |
 | [DEC-186](#dec-186) | Entrada da Central pelo código no e-mail de cadastro (workflow 04, "Mandar código por e-mail"); o app autenticador sai; trava do e-mail no `sql/083`; substitui a DEC-180 | vigente | #225 |
 | [DEC-187](#dec-187) | Depois da auditoria de fluxo e design: "Precisa de você" em tudo o que se vê; o painel fica em 400 KB e a FAQ vai para um arquivo à parte; "Cobrar a Implantação completa" sai do plano; o workflow 02 passa a se chamar "02 - Sistema - Avisos" | vigente | auditoria de 01/11/2026 |
 | [DEC-188](#dec-188) | Pix fora do Asaas: `cobranca_inicio` (primeiro vencimento combinado), `implantacao_paga_em`, `asaas_sem_avisos` no 30; a clínica da CLI-904; a receita mensal conta quem já pagou em implantação (muda a DEC-146) | vigente, menos o vencimento (dia 15) e o atraso depois do go-live (substituídos pela DEC-223) | — |
@@ -368,9 +368,28 @@ correspondente.
 | [DEC-335](#dec-335) | A assistente começa sem a aprovação do responsável técnico: o go-live não espera a declaração, que fica opcional no "Sobre a clínica" (`sql/180`, workflow 23); os Termos pedem a v16, não publicada | vigente | — |
 | [DEC-336](#dec-336) | As mensagens que chegam com o WhatsApp desconectado não são respondidas na reconexão (fica a DEC-272) | vigente | — |
 | [DEC-337](#dec-337) | A `RX-TESTE` é a clínica de teste da cobrança (`sql/180`) e do roteiro de testes; o workflow 02 aceita a `RX-TESTE` | vigente | — |
-| [DEC-354](#dec-354) | Tirar uma clínica do programa de indicação (o caso de abuso): a `indicacao_fora` e a `rx_indicacao_fora` (`sql/198`); o link não vale, nenhum mês novo, o que já ganhou fica; na Central, o bloco Indicação da ficha › Cobrança, nível 2, com o motivo | vigente | — |
 | [DEC-343](#dec-343) | APAGA DADO: a clínica de teste antiga, `RX-TESTE-INTERNA`, sai do banco de produção pelo "Excluir" da Central (`sql/186`), com o ok do Jean e o snapshot do dia | vigente | — |
-| [DEC-352](#dec-352) | O WhatsApp da clínica (o estado e o "Reconectar") em Hoje, a 1 toque; o "Testar a assistente" roda em paralelo e nunca tira a assistente do WhatsApp; sai o "Voltar a atender no WhatsApp" (o fluxo, o encaixe e a prancheta, aprovados com as 5 respostas; o código depois do conserto do 23) | vigente | — |
+| [DEC-374](#dec-374) | Tirar uma clínica do programa de indicação (o caso de abuso): a `indicacao_fora` e a `rx_indicacao_fora` (`sql/204`); o link não vale, nenhum mês novo, o que já ganhou fica; na Central, o bloco Indicação da ficha › Cobrança, nível 2, com o motivo | vigente | — |
+| [DEC-373](#dec-373) | O programa de indicação liga (a parte 4): a chave `indicacao_ligada` a SIM (`sql/203`) e a linha dos 15% no contratar, depois do Asaas em produção (#323) e do Anexo V valendo para todas as clínicas que podem indicar | vigente | — |
+| [DEC-372](#dec-372) | O Asaas da RXSync sai do sandbox (cumpre a DEC-185), o último PR da fila, quando o token de produção saiu: o `sql/202` passa a chave a `producao`, limpa os números do sandbox das clínicas de teste, põe a CLI-904 (Pix combinado) para a assinatura de produção nascer em 15/01/2027 e avisa quem sobrar com número do sandbox | vigente | #66 |
+| [DEC-371](#dec-371) | O assistente de gestão com o Reservio segue a Nova consulta: marcando com o serviço de lá, vai `forcar = true` e quem confere o horário é o Reservio (não a grade da RXSync); a remarcação da consulta sem serviço do Reservio (a tarefa "Lance no Reservio") usa a mesma escolha do serviço (entende ou pergunta, nunca inventa); só o 13 muda | vigente | — |
+| [DEC-370](#dec-370) | O `agenda_criar` do 24 recusa gravar num feriado da clínica como o `agenda_editar` (o erro `fora_da_grade` com o nome em `feriado`; o "Permitir encaixe" passa por cima), pelo painel, pela API e pelo assistente de gestão; a `rx_remarcacao_livres` sem o "LIMIT 400", que não cortava nada (`sql/201`) | vigente | — |
+| [DEC-369](#dec-369) | Arrastar para remarcar, o painel (3.14a concluída): o arrastar na Dia e na Semana, a janela com a prévia do aviso, o "Desfazer" (sem ele com o Reservio), a folha "Remarcar" com os horários livres em qualquer tela e o nome do feriado no erro; a montagem do painel sem os comentários do CSS e sem o recuo das linhas, para caber nos 400 KB | vigente | — |
+| [DEC-368](#dec-368) | O assistente de gestão escolhe o serviço do Reservio ao marcar: entende ou pergunta pelo nome dos serviços de lá (a lista que o 12 lê), confere o nome no "Validar ação" (nunca por parecido) e manda o código pelo 24 ao 12; o nome que não bate não marca nada e volta com os nomes; sem o Reservio, nada muda | vigente | — |
+| [DEC-367](#dec-367) | O refino visual: o plano enxuto do Jean (as 10 respostas) e a etapa 0, o Âncora refinado (só a Inter, a escala de 8 tamanhos, título de uma cor, cantos, borda suave das listas, tempos até 250 ms, sombra só no que flutua, margem do foco) e o conferidor de SEO e velocidade na CI do `rxsync` | vigente | — |
+| [DEC-366](#dec-366) | Arrastar para remarcar: o servidor (o 24 e o `sql/200`): o mesmo `agenda_editar`, o aviso espera 1 minuto no banco e é conferido de novo na hora, o "Desfazer" o segura, o texto fixo da prancheta; os horários livres da consulta (`agenda_livres`) e a prévia do texto (`agenda_aviso_previa`) | vigente | — |
+| [DEC-364](#dec-364) | O 10 avisa mesmo quando a IA falha: o "Chamado aberto agora?" e o "Avisar (assinatura)?" sobem no desenho, acima do ramo da IA, e rodam antes dele; o aviso do dono não confirmado passa pelo "Avisar hoje (dono)?" e sai uma vez por dia (o `{success: true}` do Postgres não dispara o aviso) | vigente | — |
+| [DEC-365](#dec-365) | A #220 dividida: a parte 1 (o Reservio certo para quem já usa, sem recurso novo) está na `main`; o aviso "Lance também no Reservio" diz o que fazer conforme quem marcou (painel, assistente de gestão ou API); a parte 2 fica listada, para o Jean ordenar | vigente | — |
+| [DEC-363](#dec-363) | O arrastar para remarcar na Agenda aprovado (as 5 respostas do Jean): a janela ao soltar, o aviso ao paciente marcado e 1 minuto depois, com o Reservio sem "Desfazer", o bloqueio não arrasta, de 15 em 15 minutos; o código depois | vigente (concluída: o servidor, DEC-366, e o painel, DEC-369) | — |
+| [DEC-362](#dec-362) | O Pacote B da #265, os nomes do n8n: os workflows 04, 05, 13 e 24 passam a "Central RXSync", "Coleta da Central", "Assistente de gestão" e "Painel da clínica"; os webhooks, os agendamentos, as notas principais e as maiúsculas no padrão da DEC-239; "Precisa de você" no aviso interno do 10; a nota "Sair do sandbox" com os 25 nós. Sem mudar comportamento | vigente | — |
+| [DEC-361](#dec-361) | O 08 avisa a falha do Claude e a reserva ligada antes de perguntar à OpenAI (os dois "Notificar" acima no desenho): quem chama o 08 recebe a resposta da OpenAI, e não a saída do aviso; os cenários que dependiam da ordem antiga foram ajustados | vigente (o que dizia do 10, corrigido pela DEC-364) | — |
+| [DEC-360](#dec-360) | O simulador dos cenários segue o n8n 2.x: a ordem v1 (o ramo de cima no desenho roda inteiro antes do de baixo, depth-first; o noOp roda e o laço do "Um de cada vez" dá a volta) e o `{success: true}` do Postgres que roda uma consulta que não é só SELECT e não devolve linha | vigente | — |
+| [DEC-359](#dec-359) | O aviso ao dono, uma vez por ocorrência, quando o ciclo de 5 minutos do go-live desconecta outro número; o conferidor pega o `ADD x tipo` sem a palavra `COLUMN` | vigente | — |
+| [DEC-358](#dec-358) | O que sobrou do chat antigo do site no Chatwoot, depois de o Jean apagar a caixa do site (12/12/2026): nenhum nó, workflow, SQL nem configuração era só dela; saem as menções nos comentários do 10, do 25 e do 31 e nos mapas; fica tudo o que serve às clínicas (o chat de teste, o `website_token`, a regra do `Channel::WebWidget` e os contatos antigos do 03) | vigente | — |
+| [DEC-357](#dec-357) | A leitura do orquestrador ganha o registro de cada consulta (a consulta sem os números de 8 ou mais dígitos e quantas linhas voltaram, nunca o resultado; 30 dias) e o limite de 30 consultas por hora, somando as ferramentas do 07; quem grava é o n8n, o `rx_leitura` continua sem gravar (`sql/199`, o 07 e o 03) | vigente | — |
+| [DEC-355](#dec-355) | O número conectado é sempre o da clínica, antes e depois do go-live (decisão do Jean): outro número desconecta na hora e nada é gravado; só o dono, pela sessão, troca; o go-live nunca grava um número diferente do escolhido; a Evolution sem o `ownerJid` fica sem reserva (a documentação não traz outro caminho); o `verificar.mjs` acusa o SQL que cria tabela, acrescenta ou renomeia coluna sem `SELECT rx_leitura_liberar();` e enxerga o `SECURITY DEFINER` depois do corpo (também `$f1$`) | vigente | — |
+| [DEC-353](#dec-353) | A leitura do orquestrador: o workflow 07 (MCP Server Trigger) e o usuário `rx_leitura`, só de leitura, sem a `config_segredos` e as colunas de senha, token, chave e hash, sem máscara (decisão do Jean); as leituras prontas e a consulta livre conferida, até 1.000 linhas (`sql/194`) | vigente (o registro e o limite de 30 por hora entraram pela DEC-357) | — |
+| [DEC-352](#dec-352) | O WhatsApp da clínica (o estado e o "Reconectar") em Hoje, a 1 toque; o "Testar a assistente" roda em paralelo e nunca tira a assistente do WhatsApp; sai o "Voltar a atender no WhatsApp" (o fluxo, o encaixe, a prancheta e o código: o 23, o 10, o 24, o `sql/195`, o `sql/196` e o painel) | vigente | — |
 | [DEC-351](#dec-351) | A vigia da conexão (workflow 23) olha também a clínica no ar com o teste aberto, que antes ficava de fora e não tinha a queda do WhatsApp detectada; conectou ou reconectou o WhatsApp, o teste aberto fecha sozinho (`sql/193`); o "Voltar a atender no WhatsApp" com o WhatsApp fora do ar diz o caminho (o dono reconecta, a equipe pede ao dono) e o painel liga a faixa "Desconectado" | vigente | — |
 | [DEC-350](#dec-350) | A página inicial com imagens e o painel como software: o print do passo 2 em "Como funciona", o tour de 4 telas em `#gestao` (abre em Hoje, com "Precisa de você" no alto; sem JavaScript, as 4 empilhadas), uma foto de banco gratuita, sem pessoa e com "Imagem ilustrativa", nas Perguntas (de 1024 px em diante) e na chamada final; títulos, textos e dados estruturados iguais | vigente | — |
 | [DEC-349](#dec-349) | A falha só "Voltou a funcionar" depois de 3 rodadas com sucesso seguidas do mesmo workflow, sem falha no meio nem erro de nó que "continua se falhar" (os nós "Conferir erros da rodada" e "Registrar rodada com sucesso", último ramo de cada gatilho, e a `rx_central_rodada_ok`, `sql/192`), nunca por silêncio; só pelo caminho da falha (o nó dela) e nunca pela chamada sem assinatura (DEC-119); a que não roda mais fica aberta, sem lembrete; na Central, "Voltou a funcionar" ou "Fechada" (as do `sql/189`) no lugar de "Resolvida sozinha"; a fechada sai em 90 dias | vigente | — |
@@ -378,7 +397,6 @@ correspondente.
 | [DEC-346](#dec-346) | A falha avisa como a da Maria: uma vez por e-mail, de novo a cada 6 horas se continua (juntando as repetidas) e "Voltou a funcionar" quando se resolve sozinha (6 horas sem repetir); a Central mostra o estado em palavra ("Aberta", "Resolvida sozinha") e o "lido" das falhas é só "Já vi" (`sql/189`, o 01 e o 02); nada vai ao WhatsApp | vigente, menos o "resolvida sozinha" por 6 horas sem repetir (substituída em parte por DEC-349) | — |
 | [DEC-345](#dec-345) | O conhecimento da Maria para o suporte ganha as respostas dos guias já publicados do site (R-026 a R-041; `site: não`, fora do FAQ) | vigente | — |
 | [DEC-344](#dec-344) | O chat que vem do "Fale com o suporte" (o `?suporte=1` da `teste.html`) é suporte: a janela manda a origem `suporte`, o 45 deixa passar só esse valor, o `chat_pedidos` guarda a `origem` e o `chat.iniciado` sai com a `origem.canal` `suporte` (`sql/188`); a Maria atende com o manual de clientes e o que não souber vai ao Jean (marialuisa-sistema DEC-399) | vigente | — |
-| [DEC-342](#dec-342) | O programa de indicação liga (a parte 4): a chave `indicacao_ligada` a SIM (`sql/197`) e a linha dos 15% no contratar, depois do Asaas em produção (#323) e do Anexo V valendo para todas as clínicas que podem indicar | vigente | — |
 | [DEC-341](#dec-341) | A Central sabe o que a Maria fez com cada lead: o `lead.atualizado` (workflow 48, `sql/182`), com o lead a "Em conversa" ou "Não quis" e o estado da Maria no lead; nasce desligado | vigente | — |
 | [DEC-338](#dec-338) | O que ficou da DEC-334 e da DEC-335: o pausar e o retomar saem da lista fechada do workflow 29 ("Ação inválida."), e o e-mail do 21 não cita mais a aprovação do responsável técnico | vigente | — |
 | [DEC-339](#dec-339) | Os Termos 2026-12-v16: a aprovação do responsável técnico deixa de ser condição para o go-live (5.4, 5.5, 9.1 a 9.4); o aviso de 30 dias pelo `termos_versoes` (`sql/181`) e o 25 | vigente | — |
@@ -4641,7 +4659,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Mapa:** [central](mapa/central.md), [sistema](mapa/sistema.md)
 
 ### DEC-185
-**Asaas da RXSync na produção (adiada)**
+**Asaas da RXSync na produção (adiada até a DEC-372)**
 - **Data:** 01/11/2026.
 - **Decisão:** **o Asaas continua no sandbox até o Jean decidir** (decisão do Jean de 01/11/2026). O que fica pronto para o
   dia da troca:
@@ -4661,7 +4679,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Por quê:** decisão do Jean (31/10/2026, #225, item 16; D7) e o adiamento de 01/11/2026. O código do endereço está
   pronto desde o `sql/062`.
 - **Descartado:** apagar os números do sandbox de todas as clínicas (cobraria de novo quem já é cliente sem o Jean ver).
-- **Situação:** adiada. A #66 continua aberta.
+- **Situação:** vigente, aplicada pela DEC-372 (`sql/202`), que a cumpre como escrita aqui, mais a clínica do Pix combinado.
 - **Código antigo:** —
 - **Origem:** #225, #66.
 - **Mapa:** [financeiro](mapa/financeiro.md)
@@ -6281,7 +6299,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
   #265, seção 3).
 - **Descartado:** `cliente_id` → `clinica_id` (~2.800 trocas e 157 funções recriadas); mudar o caminho
   `/webhook/autoedicao`; trocar os ~60 verbos de nós de hoje.
-- **Situação:** vigente. O Pacote A saiu com esta decisão; B, C e D depois da Fase 4; E com o B-02.
+- **Situação:** vigente. O Pacote A saiu com esta decisão; o B saiu em 12/12/2026 (DEC-362); C e D depois da Fase 4 (já concluída); E com o B-02.
 - **Código antigo:** D-09 do plano de zerar.
 - **Origem:** #265; relatório de 02/12/2026.
 - **Mapa:** [painel-novo](mapa/painel-novo.md)
@@ -10774,7 +10792,25 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
   então o que se testa já vale); e o reconectar escondido custa paciente sem resposta.
 - **Descartado:** manter o teste que tira do WhatsApp com um prazo para voltar sozinho (o estado "só no teste" continuaria
   existindo); deixar o reconectar só na Conta.
-- **Situação:** vigente (o desenho aprovado; o código é o próximo PR).
+- **O código (11/12/2026):** o `testar` do workflow 23 grava só a caixa do teste, o `website_token` e a chave do painel
+  (nunca o `inbox_id` nem o `ativo`) e não pede confirmação; o `whatsapp` do 23 só responde `ok` ("O teste não tira mais a
+  assistente do WhatsApp."), para o painel em cache; o 10 acha a clínica também pela caixa do teste e, nela, responde com a
+  assistente no ar, parada só pela desconexão ou antes do go-live (com a pausa de propósito, a suspensão ou o fim do
+  contrato, fica calado, como antes); no teste, as ferramentas que gravam na agenda, na fila ou no Reservio não gravam
+  nada (o teste mostra os horários livres de verdade e não marca: resposta 4); o 24 manda o `whatsapp_estado`
+  (`conectado`, `desconectado`, `precisa_ler`, `nunca_conectou`) no lugar do `atendendo_teste`; o `sql/195` deixa a equipe
+  reconectar depois do go-live (o código do mesmo número; antes do go-live e o "Trocar o número", só o dono), e o 23
+  confere o número depois que o código é lido: a equipe que conectou outro número (o `ownerJid` da Evolution diferente do
+  número da clínica) é desconectada na hora, nada muda no cadastro, o dono recebe um e-mail e a equipe ouve que trocar o
+  número é só com o dono (decisão do Jean, 11/12/2026); o dono que troca o número grava o número novo (se não gravar, a resposta diz). A vigia do 23 nunca
+  derruba nem para ninguém: com outro número conectado, ou sem ler o número, ela só não religa a assistente parada pela
+  desconexão e avisa o Jean uma vez (`rx_assistente_conexao_lote` do `sql/195`); o desconectar fica só no status do painel,
+  quando se sabe que foi a equipe. O número do jid é limpo do mesmo jeito no go-live, no status e na vigia (sai o `:NN` do
+  aparelho; o `@lid` ou outro formato não compara). O mesmo `sql/195` tira o aviso falso "calada" (DEC-316) da caixa do teste (`rx_mensagem_reservar`). O
+  `sql/196`, no mesmo PR, devolve a caixa do WhatsApp a quem estava com o teste aberto, depois do go-live (a regra da
+  `rx_teste_aberto`); e, para não haver janela, o 24 fecha o teste aberto ao abrir o painel e o `whatsapp` do 23 (o
+  "Voltar" do painel em cache) fecha de verdade (`rx_teste_fechar`). O painel mostra o bloco "WhatsApp da clínica" em Hoje, com o código no próprio bloco.
+- **Situação:** vigente (o código saiu em 11/12/2026).
 - **Código antigo:** —
 - **Origem:** decisão do Jean de 11/12/2026, e as respostas e a aprovação da prancheta às 19h05, trazidas pelo orquestrador.
 - **Mapa:** `docs/mapa/painel-novo.md` (ponto de atenção e decisões) e `docs/mapa/clientes.md` (ponto de atenção); o
@@ -10831,7 +10867,735 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
 - **Mapa:** `docs/mapa/sistema.md` (01 e 02), `docs/mapa/banco.md` (`central_falhas_estado`), `docs/mapa/central.md`,
   `docs/mapa/funcionalidades.md` (6.55 e 7.02).
 
-### DEC-342
+### DEC-353
+**A leitura do orquestrador: o banco só de leitura, pelo conector (MCP) do workflow 07**
+- **Data:** 11/12/2026.
+- **Contexto:** o orquestrador pedia ao Jean para rodar consultas no terminal do Postgres da RXSync a cada conferência. O
+  molde já existia na Maria Luísa (o MCP Server Trigger do workflow 18, o usuário `ml_leitura` e o fluxo da consulta livre,
+  DEC-404 a DEC-409 de lá).
+- **Decisão (do Jean, 11/12/2026, 20h26 e 20h31, trazida pelo orquestrador):**
+  - **o orquestrador consulta sozinho**, pelo conector "n8n RXSync (leitura)" do app do Claude: o workflow 07
+    ("07 - Sistema - Leitura do orquestrador", o número livre da faixa do Sistema desde que o 07 temporário da Fase 4 saiu,
+    DEC-236), com o MCP Server Trigger e oito ferramentas: Ler clínica (pelo código), Ler WhatsApp, Ler testes abertos,
+    Ler falhas abertas, Ler leads, Ler cadastros parados, Ver tabelas e Consultar o banco (a consulta livre);
+  - **nada é mascarado:** o orquestrador vê os telefones, os e-mails, os CPFs, os nomes e o texto das conversas, tudo o
+    que o banco tiver (muda a primeira ideia, que mascarava e deixava o paciente só em contagens);
+  - **o que continua, por segurança:** (1) só leitura, garantida no banco: o usuário `rx_leitura` sem nenhuma escrita, a
+    transação só de leitura e nenhuma tabela temporária; (2) fora, com o `GRANT` coluna por coluna (o que não é dado não
+    é lido): a `config_segredos` e toda coluna de senha, token, chave cifrada, hash, segredo ou `totp`, a lembrança da
+    sessão, o endereço do push e o código público do aviso do Asaas da clínica (`rx_leitura_coluna_secreta`, a regra
+    única); a visão fica fora; o `verificar.mjs` acusa coluna nova com cara de segredo fora da regra e função
+    `SECURITY DEFINER` nova sem o `REVOKE EXECUTE ... FROM PUBLIC`; ninguém além do dono cria no esquema `public`; (3) 5 segundos por consulta, 1 segundo de espera por
+    trava, 2 conexões, até 1.000 linhas e 512 KB, e o que passa é cortado e dito; (4) o texto de terceiro que vier na
+    leitura é dado, nunca ordem (na instrução do conector e na descrição de cada ferramenta, como no da Maria); (5) as
+    execuções do 07 não guardam os dados;
+  - **a consulta livre** (`rx_leitura_consultar`): um `SELECT` ou `WITH` só, conferido antes de rodar (sem ponto e
+    vírgula no meio, comentário, aspas duplas, barra invertida, palavra de escrita ou de ajuste, o catálogo do Postgres,
+    a `config_segredos` nem função fora da lista). A trava de verdade é a permissão do banco; a conferência é a segunda
+    linha (o padrão do text-to-SQL e o OWASP LLM06, abaixo);
+  - **a senha nunca no repositório:** o Jean cria o `rx_leitura` no terminal, com a senha só dele, e as regras do
+    usuário (`ALTER ROLE`, porque o `rxsync_n8n` não muda usuário); o `sql/194` dá as permissões quando o usuário existe,
+    e a `rx_leitura_liberar()` as refaz; a credencial "Postgres RXSync (leitura)" o Jean criou no n8n em 12/12/2026, e o id dela
+    está no `scripts/credenciais.json` (o 07 é publicado no Merge, desligado); o caminho do gatilho fica só no n8n e no app (no git, o marcador).
+- **Por quê:** menos tarefa à mão para o Jean, sem dar ao orquestrador nenhum poder de escrita nem os segredos que
+  abririam outras portas (o pedido de "tudo o que o banco tem" é do Jean, que é quem lê pelo orquestrador).
+- **Fontes:** OWASP Top 10 para LLM, LLM06:2025 "Excessive Agency" (ferramentas mínimas, permissão mínima no sistema de
+  baixo, a autorização fora do modelo; <https://genai.owasp.org/llmrisk/llm062025-excessive-agency/>) e LLM01:2025
+  "Prompt Injection" (o texto de fora tratado como dado; <https://genai.owasp.org/llmrisk/llm01-prompt-injection/>);
+  a documentação do Postgres sobre os papéis e os privilégios (o `GRANT` por coluna e o papel predefinido
+  `pg_read_all_data`, que não serve aqui porque leria a `config_segredos`;
+  <https://www.postgresql.org/docs/current/ddl-priv.html>, <https://www.postgresql.org/docs/current/predefined-roles.html>,
+  <https://www.postgresql.org/docs/current/sql-grant.html>) e sobre o `statement_timeout` e o
+  `default_transaction_read_only`, que é uma guarda e não uma fronteira (<https://www.postgresql.org/docs/current/runtime-config-client.html>);
+  o MCP Server Trigger do n8n (o caminho, as ferramentas ligadas a ele e a autenticação;
+  <https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-langchain.mcptrigger/>); e o molde da Maria Luísa
+  (a seção 4 de `docs/fluxo/conversa.md` de lá, com a tríade letal do Simon Willison sobre o MCP do Supabase).
+- **Descartado:** as visões mascaradas num esquema próprio (o molde da Maria; a decisão do Jean tirou a máscara, e o
+  `GRANT` por coluna faz o mesmo com menos código); o `pg_read_all_data` (leria os segredos); o limite de 30 consultas
+  por hora da Maria (pediria um registro gravado pelo próprio usuário de leitura; seguram a aprovação a cada uso no app,
+  os 5 segundos e as 2 conexões; **entrou depois, pela DEC-357**).
+- **Situação:** vigente (o usuário e a credencial criados pelo Jean; o 07 desligado até o Jean ligar e adicionar o
+  conector).
+- **Código antigo:** —
+- **Origem:** pedido do Jean de 11/12/2026, 20h26, e a decisão das 20h31, trazidos pelo orquestrador.
+- **Mapa:** `docs/mapa/sistema.md` (o 07, a seção, o ponto de atenção e as decisões), `docs/mapa/banco.md` (as funções e o
+  ponto de atenção), `docs/mapa/funcionalidades.md` (7.45) e `docs/inventario.md` (a credencial e o conector).
+
+### DEC-355
+**O número conectado é sempre o da clínica, antes e depois do go-live; a Evolution sem o `ownerJid`; o conferidor da leitura do orquestrador**
+- **Data:** 12/12/2026.
+- **Contexto:** três pendências do #465 e do #464 (DEC-352 e DEC-353). (1) Pelo link de conexão do e-mail, sem a sessão do
+  painel, o `_papel` vinha vazio, e o "Foi a equipe?" do 23 tratava quem não era a equipe como dono: com outro número
+  conectado, gravava o número novo no cadastro. (2) Quando a Evolution não devolve o `ownerJid`, a vigia não compara e não
+  religa a assistente parada pela desconexão. (3) A tabela nova só entra na leitura do orquestrador quando a
+  `rx_leitura_liberar()` roda de novo, e a conferência do `SECURITY DEFINER` do `verificar.mjs` só via a palavra antes
+  do corpo (`[^$]*?`): a função escrita com o `SECURITY DEFINER` depois do `$$ ... $$` passava sem ser vista. (4) O
+  revisor do orquestrador achou o buraco de antes do go-live: o 23 não conferia o número ali, o ciclo de 5 minutos lia o
+  `ownerJid` ("Resolver inbox") e o "Ligar o cliente" gravava esse número no `cadastro.numero_whatsapp`; um número
+  conectado pelo link do e-mail entrava no lugar do escolhido no painel (DEC-310).
+- **Decisão (o Jean, 12/12/2026, no lugar da questão aberta do PR; o resto pedido pelo orquestrador):**
+  - **uma regra só, antes e depois do go-live:** o número conectado tem de ser o número da clínica (antes do go-live, o
+    escolhido no painel, DEC-310; depois, o do cadastro). Se for outro, desconecta na hora, nada é gravado, e quem
+    conectou ouve que o número se escolhe no painel (antes do go-live) ou que trocar o número é só com o dono (depois).
+    Só o dono, pela sessão do painel, troca o número (depois do go-live, pelo "Trocar o número", DEC-352);
+  - **no `status` do link e do painel:** o "Já foi ao ar?" saiu: com o WhatsApp aberto, o 23 sempre lê o número
+    ("Ler o número conectado") e confere ("Conferir o número conectado"). O "Foi o dono pela sessão?" só grava o número
+    novo com o go-live feito, o `_sessao` verdadeiro e o `_papel` dono; **sem a sessão (o link de conexão do e-mail, o
+    `_papel` vazio), nunca é dono** (fechado na dúvida). Outro número: "Desconectar o outro número", a resposta (antes
+    do go-live, "O número que vai atender se escolhe no painel, antes do código"; depois, "Trocar o número é só com o
+    dono da conta") e o e-mail ao dono (antes do go-live, "Outro número apareceu conectado", que não é o escolhido no
+    painel; o próprio dono pela sessão não recebe, porque já leu a resposta);
+  - **no ciclo do go-live:** o "Resolver inbox" compara o `ownerJid` com o número escolhido (`numero_cadastro`, o
+    `numero_whatsapp` do cadastro; no link, o `numero_conexao`). Outro número: `numero_diferente`, a clínica não vai ao
+    ar, o "Outro número no go-live?" leva ao "Desconectar o outro número (go-live)" e nada é gravado. O mesmo número
+    (pelo DDD e os 8 últimos dígitos): o go-live grava o número conectado, que é o escolhido; sem ler o número, fica o
+    escolhido (antes, gravava vazio por cima dele). Sem número no cadastro, ou sem ler o número, não compara (como a
+    conferência do status e a vigia);
+  - **a Evolution sem o `ownerJid`:** nenhuma reserva, porque a documentação oficial não traz outro caminho para ler o
+    número conectado; o que foi pesquisado, com os links, está no ponto de atenção 9 do `docs/mapa/clientes.md`;
+  - **o conferidor:** do `sql/194` em diante, o `verificar.mjs` acusa o SQL que cria tabela (a temporária não conta) e não
+    termina com `SELECT rx_leitura_liberar();`, e acha a função `SECURITY DEFINER` com a palavra antes ou depois do corpo
+    entre as marcas `$tag$`, também com dígito, como `$f1$` (o texto dentro do corpo não conta) e no `ALTER FUNCTION`; o
+    SQL que acrescenta coluna (`ADD COLUMN`) ou renomeia coluna (`RENAME [COLUMN] a TO b`) também termina com
+    `SELECT rx_leitura_liberar();`.
+- **Por quê:** quem tem só o link do e-mail não provou ser o dono; trocar o número é do dono (DEC-352), e a dúvida fecha.
+  Uma regra só, antes e depois do go-live, é a que o Jean decidiu: o go-live nunca grava um número diferente do escolhido.
+  Inventar um campo que a documentação não traz poderia comparar com o número errado. A conferência que não vê a função
+  ou a tabela nova deixa o buraco aberto em silêncio. A coluna renomeada mantém o `GRANT` antigo: com um nome de segredo,
+  a leitura do orquestrador continuaria a vê-la.
+- **Fontes:** a documentação oficial da Evolution API (`GET /instance/connectionState/{instanceName}`:
+  <https://docs.evolutionfoundation.com.br/evolution-api/get-connection-state>; `GET /instance/fetchInstances`:
+  <https://docs.evolutionfoundation.com.br/evolution-api/fetch-all-instances>; os eventos do webhook:
+  <https://docs.evolutionfoundation.com.br/evolution-api/configuration/webhooks>), lida em 12/12/2026; a documentação do
+  Postgres sobre o `CREATE FUNCTION` (o `SECURITY DEFINER` pode vir antes ou depois do corpo:
+  <https://www.postgresql.org/docs/current/sql-createfunction.html>).
+- **Descartado:** tratar o link sem sessão como dono; deixar o link antes do go-live sem conferir o número (era o fluxo
+  de antes: o go-live gravava o número que conectasse); deixar o dono pela sessão trocar o número pelo código antes do
+  go-live (o número se escolhe no painel, antes do código, DEC-310); ler o campo `number` do
+  `fetchInstances` como reserva (não está documentado como o número conectado); um aviso em vez do erro no conferidor (a
+  tabela fora da leitura e a função aberta ao `PUBLIC` são o que a DEC-353 quis evitar).
+- **Situação:** vigente.
+- **Código antigo:** —
+- **Origem:** as pendências do #465 e do #464, trazidas pelo orquestrador em 12/12/2026.
+- **Mapa:** `docs/mapa/clientes.md` (o `status` da equipe, o ciclo do go-live, o ponto de atenção 9 e as decisões),
+  `docs/front/whatsapp-hoje.md` (o fluxo do link de conexão), `docs/inventario.md` (a versão da Evolution), `docs/mapa/sistema.md`
+  (o 07 e as decisões) e `docs/mapa/funcionalidades.md` (3.57 e 7.45).
+
+### DEC-358
+**O que sobrou do chat antigo do site no Chatwoot sai; o que serve às clínicas fica**
+- **Data:** 12/12/2026.
+- **Contexto:** a DEC-288 tirou o Chatwoot do site (o passo 16 do plano da Maria) e deixou para o Jean apagar a caixa do
+  site no Chatwoot. O Jean apagou a caixa em 12/12/2026; o chat do site vai direto à Maria (o passo 15, #363). As caixas
+  do Chatwoot das clínicas (o WhatsApp delas e o chat de teste da `teste.html`) ficam e não são tocadas.
+- **Decisão:** o levantamento (n8n, `sql/`, `instalacao/`, `scripts/`, `config`, `config_segredos` e o site) achou
+  que **nenhum nó, workflow, SQL, configuração nem chave era só da caixa do site**: o que era dela saiu na DEC-288 (o nó
+  "Apagar chat do site" do 03, o widget, o endereço e o código público da caixa no site). Sobravam só textos:
+  - **saem:** a menção ao "chat do site" no comentário do "Achar contatos da clínica" do 25 e do 31 e no do "Reservar
+    mensagem" do 10 (o comportamento não muda: os três só trocam o comentário); nos mapas, a linha da `index.html` na
+    tabela da regra de segurança do site (ela não chama o Chatwoot desde a DEC-288) e o "saem com a caixa" no registro
+    da LGPD (a caixa saiu em 12/12/2026);
+  - **ficam, porque servem às clínicas:** a criação da caixa "Teste Widget" e o `website_token` no 23 e no cadastro (o
+    chat de teste da clínica, DEC-352); a regra `Channel::WebWidget` das `rx_calada_avisar`, `rx_espera_guardar` e do
+    10 (a caixa de teste de uma clínica nunca vira "sem clínica" nem espera o go-live); o "Ler token do Chatwoot" e os
+    contatos antigos do 03 (as clínicas que já saíram; os contatos da caixa do site que ficaram sem conversa entram na
+    mesma rotina, que só apaga com a chave `chatwoot_contatos_antigos` ligada pelo Jean); o `chatwoot_token` e as credenciais do Chatwoot; e o chat da
+    Maria (os workflows 44 e 45, o `chat_pedidos`, o aviso `chat_fora`), que é o chat do site de hoje e não usa o
+    Chatwoot.
+- **O código (saiu):** os comentários do 10, do 25 e do 31; os mapas `site.md`, `sistema.md`, `atendimento.md` e
+  `funcionalidades.md`; o `docs/lgpd/controladora.md`. Nenhum SQL, nada apagado no banco.
+- **Por quê:** o repositório diz o estado de depois da caixa apagada, sem apontar para o que não existe mais, e sem
+  mexer no que as clínicas usam.
+- **Descartado:** tirar a regra `Channel::WebWidget` dos SQL (ela protege qualquer caixa de chat de site que não seja de
+  uma clínica; hoje, na prática, o chat de teste); tirar os contatos antigos do 03 (servem às clínicas que já saíram); apagar agora os contatos da caixa do
+  site que sobraram no Chatwoot (é apagar dado: fica com a chave do Jean, na rotina que já existe).
+- **Situação:** vigente.
+- **Código antigo:** —
+- **Origem:** a caixa do site apagada pelo Jean no Chatwoot em 12/12/2026, trazida pelo orquestrador.
+- **Mapa:** [site](mapa/site.md), [sistema](mapa/sistema.md), [atendimento](mapa/atendimento.md),
+  [funcionalidades](mapa/funcionalidades.md).
+
+### DEC-359
+**O aviso ao dono quando o ciclo de 5 minutos do go-live desconecta outro número, uma vez por ocorrência; o conferidor pega o `ADD x tipo` sem `COLUMN`**
+- **Data:** 12/12/2026.
+- **Contexto:** duas sobras do #467 (DEC-355). (1) Antes do go-live, quando só o ciclo de 5 minutos do 23 pegava um número
+  diferente do escolhido no painel (a página do link já estava fechada), o "Desconectar o outro número (go-live)"
+  desconectava, mas ninguém era avisado: só o `status` mandava o e-mail "Outro número apareceu conectado". (2) O
+  `verificar.mjs` só via o `ADD COLUMN`; o Postgres aceita o `ALTER TABLE ... ADD x text`, sem a palavra `COLUMN`.
+- **Decisão (pedida pelo orquestrador):**
+  - **o aviso no ciclo:** depois do "Desconectar o outro número (go-live)", o "Marcar o aviso (go-live)" cria uma marca por
+    clínica em `estado_workflows` (`23_golive_outro_numero`, a clínica); só quem cria a marca segue ao "Montar e-mail
+    (outro número no go-live)" e ao "Avisar o dono (outro número no go-live)", o mesmo e-mail do `status` (assunto
+    "Outro número apareceu conectado", moldura da P12, sem o número de ninguém). O aviso fica **em série, antes da volta ao
+    laço** (o n8n roda um ramo inteiro antes do outro): Desconectar → Marcar (sempre devolve um item) → "Avisar?" (confere
+    a `chave` que o `INSERT ... RETURNING` devolve) → Montar → Avisar → "Ainda não, tenta depois"; o "não" do "Avisar?"
+    também vai ao "Ainda não". Os nós novos leem o item que chega (o "Marcar" leva o e-mail e o nome da clínica), nunca o
+    `.first()` de outro nó. Se a marca já existe (o ciclo seguinte achou o outro número ainda conectado), o aviso não
+    repete. O "Guardar o go-live parado" apaga a marca quando o ciclo não acha mais o outro número (a conexão fechou) e o
+    "Ligar o cliente", quando a clínica vai ao ar: um outro número que voltar é uma ocorrência nova e avisa de novo. O
+    e-mail do `status`, antes do go-live, cria a mesma marca ("Marcar o aviso (outro número)"), para o ciclo não mandar
+    outro. Sem SQL novo (a tabela e a chave já existem; a marca está no `docs/mapa/banco.md`);
+  - **o conferidor:** o `verificar.mjs` passa a pegar também o `ALTER TABLE ... ADD x tipo` (com ou sem `IF NOT EXISTS`),
+    escrito sem a palavra `COLUMN`, na regra do `SELECT rx_leitura_liberar();` no fim do SQL e na da coluna com cara de
+    segredo, também o `ADD` depois de vírgula no mesmo `ALTER TABLE`; o `ADD CONSTRAINT`, `PRIMARY KEY`, `UNIQUE`, `CHECK`, `FOREIGN KEY`, `EXCLUDE` e o `ALTER COLUMN ... ADD GENERATED` não contam como coluna.
+- **Por quê:** o dono precisa saber que o número que ele não escolheu foi desconectado, também quando ninguém estava na
+  página; sem a marca, uma desconexão que ainda não se refletiu mandaria o e-mail a cada 5 minutos. A coluna nova sem
+  `COLUMN` ficaria fora da leitura do orquestrador em silêncio.
+- **Descartado:** avisar a cada ciclo; uma função nova no banco para a marca (a tabela `estado_workflows` já guarda marcas
+  assim); contar o `ADD CONSTRAINT` como coluna.
+- **Situação:** vigente.
+- **Código antigo:** —
+- **Origem:** as pendências do #467, trazidas pelo orquestrador em 12/12/2026.
+- **Mapa:** `docs/mapa/clientes.md` (o ciclo do go-live e as decisões), `docs/mapa/sistema.md` (o conferidor e as decisões)
+  e `docs/mapa/funcionalidades.md` (3.57 e 7.45).
+### DEC-366
+**Arrastar para remarcar: o servidor (o 24 e o `sql/200`): os horários livres da consulta, a prévia do texto e o aviso ao paciente, 1 minuto depois e cancelável pelo "Desfazer"**
+- **Data:** 12/12/2026.
+- **Contexto:** o primeiro passo do código da DEC-363 (a fila da seção 5 do `docs/front/arrastar-remarcar.md`): a
+  remarcação feita pela equipe com a caixa "Avisar o paciente no WhatsApp" marcada avisa o paciente 1 minuto depois, e
+  o "Desfazer" dentro do minuto segura a mensagem.
+- **Decisão:**
+  - **o mesmo `agenda_editar`**, com as mesmas conferências (ocupado e fora da grade e, com o Reservio, o horário lá); o
+    painel só acrescenta `avisar_paciente: true`. Só vale pelo painel (a API e o assistente do dono não avisam);
+  - **o feriado** (decisão do Jean, 13/12/2026): o `agenda_editar` passa a recusar gravar num feriado da clínica, como
+    recusa o ocupado e o fora da grade, também no "Remarcar" de hoje e pela API e pelo assistente de gestão. Feriado com o
+    `func_feriados` ligado (`feriado_nome`; o dia em que a clínica marcou que atende conta), no dia do início, no fuso da
+    clínica. O "Permitir encaixe" (`forcar`) passa por cima, como nos outros dois; corrigir o nome, o telefone ou as
+    observações sem mudar o horário não é recusado. A resposta é o erro `fora_da_grade` (o painel de hoje já entende e
+    oferece o "Permitir encaixe") com o nome do feriado em `feriado`;
+  - **o aviso espera no banco** (`remarcacao_avisos`, `sql/200`): o 24 grava a remarcação, põe o aviso na fila
+    (`rx_remarcacao_aviso_agendar`) e responde à tela com `aviso_paciente` (`agendado`, `id`, `texto`, `sai_em` e
+    `desfazer`, falso com o Reservio conectado) ou o motivo de não avisar; depois da resposta, o 24 espera 1 minuto (o nó
+    "Esperar 1 minuto") e manda pela conversa do WhatsApp da clínica, como o link de pagamento da equipe;
+  - **o "de" vem do banco**: um gatilho grava em `agendamentos.inicio_anterior` o horário de antes e em
+    `agendamentos.inicio_mudou_em` a hora de cada mudança de horário (o `agenda_editar` é uma consulta só). O aviso só
+    entra na fila logo depois de uma mudança de horário (30 segundos): a edição que não muda o horário não avisa de uma
+    remarcação antiga. Remarcou duas vezes dentro do minuto: sai um aviso só, do horário que o paciente conhecia para o
+    último; voltou a esse horário: nenhum aviso sai. Duas remarcações juntas da mesma consulta não deixam dois avisos: a
+    `rx_remarcacao_aviso_agendar` começa trancando a consulta, e o índice único de um aviso "esperando" por consulta é a
+    segunda rede;
+  - **com o Reservio, só o horário que ele gravou**: o aviso não entra na fila nem sai quando a consulta está sem a
+    reserva ou com a reserva em outro horário (o 12 não respondeu); quando o Reservio confirma a remarcação (o
+    `aviso_reservio` "Remarcada também no Reservio"), o aviso sai como sem o Reservio (DEC-363, resposta 3);
+  - **o texto é o da prancheta**, fixo, nunca da IA: "Sua consulta de terça, 15/12, às 09:00 mudou para quinta, 17/12, às
+    13:30, com a Dra. Ana Lima. Se não puder, é só responder aqui." (sem médico, sem o "com ..."; o artigo vem do "Dr." ou
+    do "Dra." do nome);
+  - **o "Desfazer"** é o `agenda_editar` de volta ao horário antigo com `desfazer_aviso` (o número do aviso): o aviso que
+    ainda espera fica como desfeito (`rx_remarcacao_aviso_desfazer`) e a resposta diz que nenhuma mensagem saiu;
+  - **na hora de sair, tudo é conferido de novo** (`rx_remarcacao_aviso_pegar`): a consulta continua confirmada, futura
+    e no horário novo, o paciente não pediu o "Não contatar" (pelo telefone da consulta, pelo paciente dela e por quem já
+    usou a conversa dela, numa consulta ou num chamado) e, com o Reservio, a reserva está no horário novo; o texto é
+    montado de novo, com o médico de agora; o aviso é reservado uma vez só. Sem conversa no WhatsApp
+    da clínica, fica como não enviado, com o motivo; enviado, conta 1 mensagem na franquia
+    (`rx_remarcacao_aviso_marcar`). Erro no envio não tenta de novo (pode ter chegado ao paciente). O texto é apagado
+    quando o aviso termina, e o aviso parado por mais de 10 minutos (a execução caiu no meio) não sai mais.
+- **Por quê:** o aviso esperando no banco, conferido de novo na hora, é o que garante que o "Desfazer" (ou outra
+  remarcação no meio do minuto) nunca deixa sair a mensagem de um horário errado; a espera no próprio 24 evita um
+  workflow novo a cada minuto.
+- **Descartado:** a fila da API (`api_envios`, o 28), que só envia das 8h às 20h, com intervalo entre as mensagens e o
+  aviso de evento ao sistema da clínica; o "de" mandado pela tela (o texto só leva o que veio do banco).
+  - **os horários livres de uma consulta** (o passo 2 da fila; ação `agenda_livres` do 24, `rx_remarcacao_livres`): entre
+    dois dias (até 14), de 15 em 15 minutos, com a mesma duração e o mesmo médico, só onde cabe inteira na grade (a do
+    médico dela no modo médicos, como o `agenda_editar`), não bate em outra consulta, ainda não passou e não é feriado da
+    clínica (com o `func_feriados` ligado; o dia em que ela marcou que atende conta). Com o Reservio conectado, a resposta
+    só diz `reservio: true`, e o painel pede os livres ao 12 (`integracao_horarios`), como na Nova consulta. Só leitura;
+  - **a prévia do texto** (ação `agenda_aviso_previa`, `rx_remarcacao_aviso_previa`): o texto que o paciente receberia
+    se a consulta fosse para o horário dado, com a mesma montagem do aviso (`rx_remarcacao_aviso_texto`) e a mesma regra
+    de quem pode receber (`rx_remarcacao_aviso_motivo`), sem gravar nada; sem a caixa, o motivo em palavra;
+  - as duas leituras valem para o dono e a equipe (`rx_painel_acao_nivel`, cópia do `sql/149`).
+- **Fica para o próximo PR:** o painel no `rxsync` (o arrastar, a janela com o texto à mostra, a mensagem rápida com
+  "Desfazer" e a folha "Remarcar" do celular).
+- **Situação:** vigente.
+- **Código antigo:** —
+- **Origem:** a fila do código da DEC-363 (12/12/2026); a revisão do PR (os 3 bloqueios e as sugestões) e o feriado, a
+  decisão do Jean (13/12/2026).
+- **Mapa:** `docs/mapa/painel.md` (o `agenda_editar`), `docs/mapa/banco.md` (`remarcacao_avisos`,
+  `agendamentos.inicio_anterior` e `agendamentos.inicio_mudou_em`) e `docs/mapa/funcionalidades.md` (3.14a, em construção).
+### DEC-363
+**O arrastar para remarcar na Agenda, aprovado com as 5 respostas do Jean; o código vem depois**
+- **Data:** 12/12/2026.
+- **Contexto:** o desenho do pedido do Jean de 12/12/2026 (arrastar a consulta para outro horário na Agenda do painel)
+  saiu em `docs/front/arrastar-remarcar.md`, com a pesquisa e a prancheta no `rxsync`, e deixou 5 perguntas. O Jean
+  respondeu "como sugerido" a todas, em 12/12/2026.
+- **Decisão (do Jean, 12/12/2026):** o fluxo do documento vale, com:
+  1. **ao soltar, uma janela confirma** (nível 2), mostrando o horário antigo, o novo e a mensagem ao paciente; depois,
+     a mensagem rápida com "Desfazer";
+  2. **o aviso ao paciente vem marcado** (a caixa "Avisar o paciente no WhatsApp", com o texto à mostra) e **sai 1 minuto
+     depois**, para dar tempo de desfazer; desfeito dentro do minuto, nenhuma mensagem sai. Texto fixo, nunca da IA; só
+     com conversa e sem o "Não contatar"; conta na franquia;
+  3. **com o Reservio, também arrasta**, conferindo o horário lá ao soltar (ocupado lá: a consulta volta e a janela
+     mostra até 3 horários livres perto); a reserva antiga vai para "Para fazer no Reservio"; **sem "Desfazer"** (seria
+     outra reserva lá), e a janela diz isso;
+  4. **o bloqueio (almoço, folga) não arrasta** nesta primeira versão; abre a folha "Editar bloqueio", como hoje;
+  5. **a consulta anda de 15 em 15 minutos** e só encaixa onde a grade deixa; o horário quebrado vai por "Outro dia ou
+     hora à mão".
+  Valem também as regras do desenho: só nas visões Dia e Semana, no computador e no iPad (segurar meio segundo); no
+  celular não arrasta, e o "Remarcar" da folha da consulta mostra os horários livres a um toque; a remarcação arrastada
+  é o mesmo `agenda_editar` do "Remarcar", com as mesmas conferências e o mesmo registro.
+- **O código (a fazer, nesta ordem):** o servidor (a leitura dos horários livres de uma consulta no 24 e o aviso ao
+  paciente com o "Desfazer"), o SQL do aviso ao paciente (onde a mensagem espera o minuto) e o painel (o arrastar, a
+  janela, a mensagem rápida e a folha "Remarcar" do celular), cada um com o mapa (`docs/mapa/painel.md`, `banco.md` e
+  `funcionalidades.md`, 3.14a) e os nomes novos no dicionário (`painel-novo.md`, seção 2).
+- **Por quê:** arrastar erra fácil, e um paciente avisado de um horário errado custa caro; as agendas de clínica olhadas
+  confirmam ao soltar e dão um tempo para desfazer antes de avisar. Com o Reservio, desfazer criaria outra reserva lá.
+- **Descartado:** remarcar ao soltar sem janela; o aviso desmarcado; sem o Reservio só pelo "Remarcar"; arrastar o
+  bloqueio agora; andar de 5 em 5 minutos ou livre.
+- **Situação:** vigente (em construção: o servidor saiu, DEC-366; falta o painel).
+- **Código antigo:** —
+- **Origem:** pedido do Jean de 12/12/2026 e as respostas dele às perguntas da seção 7 do documento.
+- **Mapa:** `docs/mapa/funcionalidades.md` (3.14a, aprovada, a construir); o resto do mapa no PR do código.
+### DEC-357
+**A leitura do orquestrador ganha o registro de cada consulta e o limite de 30 por hora (o 07, o 03 e o `sql/199`)**
+- **Data:** 12/12/2026.
+- **Contexto:** a DEC-353 deixou de fora o limite de 30 consultas por hora do molde da Maria e o registro das consultas,
+  porque pediam gravar com o próprio usuário de leitura. O Jean pediu os dois em 12/12/2026 (pendência 3 do #464), com a
+  condição de o `rx_leitura` continuar sem gravar nada.
+- **Decisão (do Jean, 12/12/2026):**
+  - **um registro de cada consulta** (`leitura_registro`, `sql/199`): quando, qual ferramenta, a consulta ou o parâmetro
+    (8 ou mais dígitos, também com espaço, ponto, hífen, barra ou parênteses no meio, trocados por `########`; até 2.000 letras) e quantas linhas voltaram; **nunca o
+    resultado**. O que passa de 30 dias é apagado pelo workflow 03, todo dia (`rx_leitura_registro_limpar`);
+  - **o `rx_leitura` continua sem gravar:** quem grava é o n8n, pela credencial "Postgres RXSync" (a que já grava), nos
+    nós "Registrar a consulta" (antes de ler) e "Registrar as linhas" (depois); o `rx_leitura` só lê o registro, e o teste
+    prova que ele não grava nem pelas funções;
+  - **o limite de 30 consultas por hora**, somando as 8 ferramentas: passou disso, a ferramenta responde que o limite da
+    hora acabou e diz a hora da próxima vaga (Brasília), sem rodar a consulta. A consulta barrada fica no registro e não
+    conta no limite (quem insiste não prolonga o bloqueio); duas consultas ao mesmo tempo não furam o limite (uma de cada
+    vez passa pela contagem);
+  - **como o 07 faz isso:** cada ferramenta passa a chamar o próprio 07 pelo gatilho "Ferramenta da leitura" (como o 13
+    faz com a "Ferramenta do assistente", DEC-148), com a ferramenta fixa e só o parâmetro vindo da IA; o caminho é
+    registrar, ver a vaga, ler, contar as linhas, registrar as linhas e devolver. O único nó que lê é o "Ler pelo
+    rx_leitura", com a consulta escolhida numa lista fixa de 8 `SELECT rx_leitura_...` (o `verificar.mjs` confere a lista
+    e que nenhum outro nó use a credencial da leitura); a credencial da leitura passa de `postgresTool` para `postgres`
+    no `scripts/credenciais.json`;
+  - **o que o registro não esconde:** só os números longos são trocados; o texto entre aspas de uma consulta livre (um
+    nome, um e-mail) fica no registro como foi pedido, por 30 dias. A leitura em si continua sem máscara (DEC-353).
+  - **a permissão:** as três funções do registro (`rx_leitura_registrar`, `rx_leitura_registrar_linhas`, `rx_leitura_registro_limpar`) têm o `EXECUTE` tirado do `PUBLIC` e dado só ao usuário do n8n; o `rx_leitura` não as executa.
+- **Por quê:** o Jean quer saber o que o orquestrador consultou e que um laço ou uma instrução de terceiro não esvazie o
+  banco aos poucos; o limite e o registro ficam fora do usuário de leitura, no n8n, para ele nunca ganhar escrita.
+- **Descartado:** gravar pelo próprio `rx_leitura` ou por função `SECURITY DEFINER` (daria escrita ao usuário de leitura,
+  ao contrário do pedido); trocar de papel dentro da função (`SET ROLE`, pediria um `GRANT` à mão e misturaria os dois
+  poderes numa conexão só); um workflow novo só para o registro (o próprio 07 serve, sem número nem id novos); guardar o
+  resultado (é o que o registro nunca faz).
+- **Situação:** vigente. Muda a parte da DEC-353 que descartava o limite e o registro.
+- **Código antigo:** —
+- **Origem:** pedido do Jean de 12/12/2026, trazido pelo orquestrador (pendência 3 do #464).
+- **Mapa:** `docs/mapa/sistema.md` (o 07 e o 03), `docs/mapa/banco.md` (a tabela, as funções e a seção da leitura),
+  `docs/mapa/funcionalidades.md` (7.45) e `docs/inventario.md` (a credencial).
+
+### DEC-362
+**O Pacote B da #265: os nomes do n8n**
+- **Data:** 12/12/2026.
+- **Contexto:** a DEC-239 aprovou o padrão de nomes e deixou o Pacote B (os nomes do n8n) para depois da Fase 4, já
+  concluída. Desde o relatório de 02/12/2026, dois dos 7 webhooks fora do padrão saíram (os do 10) e o 02 já estava
+  certo; vieram os workflows 09, 44 e 47, com 3 agendamentos fora do padrão.
+- **Decisão** (aplica a DEC-239, Q-265-5, Q-265-7 e Q-265-11; só nomes, sem mudar comportamento):
+  - **os workflows:** 04 → "04 - Sistema - Central RXSync", 05 → "05 - Sistema - Coleta da Central", 13 → "13 -
+    Atendimento - Assistente de gestão" e 24 → "24 - Clientes - Painel da clínica" (o arquivo e o nome; o id fica, e
+    nenhum workflow os chama pelo nome). Ficam os caminhos `/assistente-dono` e `/autoedicao` e as colunas `dono_*`;
+  - **os webhooks** (`Webhook (assunto)`): 00 "Receber do GitHub" → "Webhook (GitHub)"; 30 "Cobrar agora" → "Webhook
+    (cobrar agora)" e "Link de pagamento" → "Webhook (link de pagamento)"; 41 "Formulário do site" → "Webhook (formulário
+    do site)". O caminho de cada um não muda;
+  - **os agendamentos** ("A cada N minutos", "A cada hora", "Todo dia às…"): 09 e 25 "De hora em hora" → "A cada hora";
+    21 "De 10 em 10 minutos" → "A cada 10 minutos"; 23 "De 5 em 5 minutos" → "A cada 5 minutos", "De 5 em 5 minutos
+    (vigiar conexão)" → "A cada 5 minutos (vigiar conexão)" e "Uma vez por dia (grupos)" → "Todo dia às 4h (grupos)"
+    (roda às 4h); 44 "Todo minuto" → "A cada minuto"; 47 "De 15 em 15 minutos" → "A cada 15 minutos". O horário de cada
+    um não muda;
+  - **as notas:** a nota geral do workflow vira `Leia-me` no 12, no 13, no 31 e no 40. O 10, o 11, o 23 e o 30 não têm
+    nota geral (as deles falam de uma parte: "Acionar equipe", "IA", "pesquisa de satisfação", "Vigiar conexão", "1.
+    Gerar cobranças"...), então ficam como `Nota: assunto`; escrever um `Leia-me` novo para eles fica com o Jean, como o
+    dos 5 sem nota. As "Nota: IA" do 10 e do 13 ficam (o `ia_agente_claude.mjs` as procura pelo nome);
+  - **as maiúsculas:** 30 "Marcar Pago" → "Marcar pago"; 41 "Filtrar e Extrair ID" → "Filtrar e extrair ID" e "Buscar
+    E-mail Completo" → "Buscar e-mail completo";
+  - **"Precisa de você":** o nó do 10 passa a "Notificar (Precisa de você)", e o texto dos 2 avisos internos dele, a
+    "🙋 Precisa de você: ..." (só o Jean vê, na Central › Avisos; nenhuma função nem workflow confere esse texto);
+  - **a nota "Sair do sandbox" do 30:** os nós com a credencial do Asaas da RXSync são 25 (24 tem 4, 25 tem 3, 30 tem 9
+    e 31 tem 9).
+  Cada nó renomeado leva junto as ligações, as `$('Nome')`, as listas de nós do "último ramo" (DEC-349) e os cenários.
+  Os documentos vivos (`README.md`, `docs/mapa/`, os scripts) seguem os nomes novos; os históricos (decisões, auditorias,
+  planos, `docs/nomes/`) ficam como foram escritos.
+- **Por quê:** é o padrão aprovado na DEC-239; quanto menos mudar, melhor: só os nomes da lista, sem tocar em caminho,
+  credencial, horário nem lógica.
+- **Descartado:** escrever `Leia-me` novo para os workflows sem nota geral (é escrever, não renomear); trocar o texto
+  "⚠️ Assistente do dono (painel) falhou" do aviso técnico do 13 (é texto de aviso, fica para quando o 13 mudar por
+  outro motivo); trocar os ~60 verbos de nós de hoje (Q-265-9).
+- **Situação:** vigente. O site (`rxsync`) já não cita os nomes velhos dos workflows: nenhum PR lá. Os Pacotes C e D
+  seguem na #265; o E vai no B-02.
+- **Código antigo:** D-09 do plano de zerar.
+- **Origem:** #265; DEC-239; relatório `auditorias/2026-12-02-levantamento-nomes-265.md`, seção 3.
+- **Mapa:** [sistema](mapa/sistema.md), [central](mapa/central.md), [clientes](mapa/clientes.md),
+  [atendimento](mapa/atendimento.md), [camadas](mapa/camadas.md), [pacotes](mapa/pacotes.md)
+### DEC-360
+**O simulador dos cenários segue o n8n 2.x: a ordem v1 (depth-first, o noOp roda) e o `{success: true}` do Postgres**
+- **Data:** 12/12/2026.
+- **Contexto:** o #469 (DEC-359) deixou passar dois bugs que o simulador escondia, e o revisor só os pegou lendo o
+  workflow. O `scripts/simular_workflow.mjs` rodava os nós numa fila (em largura: os ramos lado a lado), parava no nó
+  "Não fazer nada" (noOp, como o "Ainda não, tenta depois" do 23), de modo que o laço do "Um de cada vez" nunca dava a
+  volta, e devolvia zero itens (ou o item vazio do "sempre devolver algo") quando o Postgres não trazia linha.
+- **Decisão (pedida pelo orquestrador):** o simulador reproduz o que o n8n faz, conferido no código do n8n-core 2.40.3 e
+  do n8n-nodes-base 2.40.2 (os do n8n 2.40.5 da produção) e no 2.50.9, iguais nos dois pontos:
+  - **a ordem v1** (todos os workflows têm `"executionOrder": "v1"`): uma pilha. Quando um nó liga a dois ou mais, o de
+    cima no desenho (menor y; no empate, o da esquerda) roda primeiro e o ramo dele vai inteiro até o fim antes do outro
+    (o `nodesToAdd.sort` e o `unshift` do `workflow-execute.js`); ramo sem item não roda. O "Conferir erros da rodada"
+    (DEC-349) perdeu a regra especial do simulador: fica por último porque está abaixo de todos, como no n8n. O noOp
+    passa os itens adiante, e o laço do "Um de cada vez" dá a volta de verdade;
+  - **o Postgres:** "Executar consulta" com uma consulta que não é só SELECT (o `isSelectQuery` do nó, copiado: tira os
+    textos e comentários, separa por `;` e olha o comando fora dos parênteses, então o `WITH ... DELETE ... SELECT` é
+    SELECT e o `INSERT ... RETURNING` não é) e que não devolve linha solta um item `{success: true}`; no lote "single"
+    (o padrão), um só para o nó todo; no "independently" e no "transaction", um por item;
+  - os cenários que provam: `23_golive_laco_duas_clinicas_avisa_as_duas` (o laço dá a volta com duas clínicas),
+    `23_vigia_ordem_ramo_de_cima_inteiro_primeiro` (depth-first), `23_golive_marca_existente_postgres_success` e
+    `23_golive_marca_existente_nao_avisa_de_novo` (o `{success: true}` e o "Avisar?" que confere a chave). Os quatro
+    falham com o simulador de antes. Os 14 cenários que passaram a falhar com o simulador novo estão na DEC-361 (o bug
+    do 08 e os cenários da ordem antiga).
+- **Por quê:** um cenário verde num simulador que não roda como o n8n é falsa segurança; o #469 mostrou isso.
+- **Descartado:** simular o nó Merge (nenhum workflow usa) e a ordem antiga (v0), que nenhum workflow usa.
+- **Situação:** vigente.
+- **Código antigo:** —
+- **Origem:** as pendências do #469, trazidas pelo orquestrador em 12/12/2026.
+- **Mapa:** `docs/mapa/sistema.md` (os cenários do simulador e as decisões).
+
+### DEC-361
+**O 08 avisa antes de perguntar à OpenAI, e quem chama recebe a resposta; os cenários da ordem antiga, ajustados**
+- **Data:** 12/12/2026.
+- **Contexto:** com o simulador fiel ao n8n (DEC-360), 14 cenários passaram a falhar. Dois mostravam um bug real no 08: o
+  "Avisar a falha?" e o "A reserva mudou?" ligam ao "Perguntar à OpenAI" (em cima) e a um "Notificar" (embaixo). O n8n
+  roda o ramo de cima inteiro e o "Notificar" por último; como um sub-workflow devolve o que sai do último nó que rodou
+  (DEC-148), quem chamava o 08 (o 06, o 10 e o 13) recebia a saída do aviso, e não a resposta da OpenAI, toda vez que o
+  Claude falhava ou ficava sem crédito e o aviso saía. Os outros 12 dependiam da ordem antiga do simulador.
+- **Decisão (pedida pelo orquestrador):**
+  - **o 08:** o "Notificar (falha do Claude)" e o "Notificar (IA na reserva)" sobem no desenho (y -300, acima do
+    "Perguntar à OpenAI"): o aviso sai primeiro (sem esperar o 02) e a OpenAI fica por último. Nada mais muda no 08. Os
+    cenários `08_claude_erro_devolve_a_resposta` e `08_claude_sem_credito_devolve_a_resposta` rodam até o fim e conferem
+    que quem chama recebe o "Devolver a resposta"; os dois falham com o 08 de antes;
+  - **o 10:** os ramos de baixo do "Primeiro arquivo?", do "Assinatura vale?" e do "Dono confirmado?" só avisam (o
+    "Notificar") ou marcam o aviso, e o 10 não é sub-workflow. O `ate` dos cenários
+    `10_assinatura_certa`, `10_dono_forjado_observar` e `10_dono_forjado_recusar` passa a ser um nó do ramo de baixo. Nos
+    quatro de arquivo (`10_arquivo_com_texto`, `10_arquivo_foto_antes`, `10_arquivo_texto_antes` e
+    `10_naturalidade_arquivo_primeiro_contato`), o aviso à equipe só roda depois da resposta inteira da IA, que o
+    cenário não simula: sai do `_espera` a linha do "Chamado aberto agora?" (o aviso é provado no `10_arquivo_primeiro`;
+    o chamado aberto continua conferido no banco). Corrigido pela DEC-364: a ordem mudava o resultado no 10, porque o
+    ramo de cima (a IA) para a execução quando falha, e o aviso de baixo nunca saía; os IF dos avisos subiram no desenho;
+  - **o 24:** os quatro cenários do registro da ação (`24_registro_acao`, `24_equipe_abrir_papel`,
+    `24_assistente_equipe_salvar_info` e `24_salvar_telefone_digitos`) ganham `"seguir": true`: o "Registrar ação
+    (painel)" roda depois da resposta, como no n8n;
+  - **o 44:** o `44_chat_atrasado` espera a ordem de verdade ("Ler chats atrasados → Notificar (chat atrasado) → Ler a
+    queda do chat").
+- **Por quê:** a resposta da IA de reserva tem de chegar a quem chamou; o aviso não pode tomar o lugar dela.
+- **Descartado:** subir também o "Notificar (recusa do Claude)" e o "Notificar (falha da OpenAI)" (cada um é o único
+  caminho da sua saída, sem resposta a devolver; a ordem não muda nada); simular a IA inteira nos cenários de arquivo do 10.
+- **Situação:** vigente (o que dizia do 10, corrigido pela DEC-364).
+- **Código antigo:** —
+- **Origem:** as pendências do PR da DEC-360, trazidas pelo orquestrador em 12/12/2026.
+- **Mapa:** `docs/mapa/sistema.md` (o 08 e as decisões).
+
+### DEC-364
+**O 10 avisa mesmo quando a IA falha, e o aviso do dono sai uma vez por dia**
+- **Data:** 12/12/2026.
+- **Contexto:** dois bugs de produção do workflow 10, da mesma classe do 08 (DEC-361) e do 23 (DEC-359), achados com o
+  simulador fiel ao n8n (DEC-360):
+  - o "Chamado aberto agora?" (y 800) ficava abaixo do "Mandar o recebi?" (y 560), e o "Avisar (assinatura)?" (y 560)
+    abaixo do "Seguir?" (y 304). Na ordem v1, eles só rodavam depois do ramo inteiro da IA; o "Perguntar à IA" e o
+    "Enviar resposta no Chatwoot" não têm "continuar se falhar": quando o 08 terminava em "Parar" ou o Chatwoot falhava,
+    a execução parava e o "Notificar (arquivo para a equipe)" e o "Notificar (assinatura do Chatwoot)" nunca saíam;
+  - o "Marcar aviso do dono" (`INSERT ... ON CONFLICT DO NOTHING RETURNING true AS avisar`) ligava direto ao
+    "Notificar (dono não confirmado)". No nó Postgres 2.5, com o aviso do dia já dado, ele devolve `{success: true}`, e o
+    "Notificar" rodava de novo a cada mensagem.
+- **Decisão (pedida pelo orquestrador):** o "Chamado aberto agora?" sobe para y 496 (acima do "Mandar o recebi?") e o
+  "Avisar (assinatura)?" para y 208 (acima do "Seguir?"): os avisos rodam antes do ramo da IA. Entre o "Marcar aviso do
+  dono" e o "Notificar (dono não confirmado)" entra o IF "Avisar hoje (dono)?" (`{{ $json.avisar === true }}`), como no
+  23; o "Notificar" anda para a direita no desenho. Nada mais muda no 10. Os cenários
+  `10_arquivo_aviso_com_ia_parada` e `10_assinatura_aviso_com_ia_parada` provam o aviso saindo com o ramo da IA parando
+  a execução (um nó dele falha de propósito, sem "continuar se falhar"); o `10_dono_aviso_ja_dado_hoje` (a marca já
+  gravada) e o `10_dono_aviso_primeiro_do_dia`, o aviso uma vez só. Os três primeiros falham com o 10 de antes. Os quatro
+  cenários de arquivo que tinham perdido a linha do "Chamado aberto agora?" (DEC-361) voltam a conferi-la, e os seis de
+  assinatura param no "Seguir?" ou no "Mensagem nova do paciente?" (o aviso agora roda antes).
+- **Por quê:** o aviso à equipe e o da assinatura importam mais justamente quando a IA não respondeu; e o aviso repetido
+  a cada mensagem faz a equipe ignorar os avisos.
+- **Descartado:** pôr "continuar se falhar" no "Perguntar à IA" e no "Enviar resposta no Chatwoot" (muda o que roda
+  depois da falha e o registro da rodada da DEC-349; fica para outra decisão, se for preciso).
+- **Situação:** vigente.
+- **Código antigo:** —
+- **Origem:** as pendências do PR da DEC-361, trazidas pelo orquestrador em 12/12/2026.
+- **Mapa:** `docs/mapa/atendimento.md` (o 10, os pontos de atenção e as decisões).
+### DEC-367
+**O refino visual: o plano enxuto do Jean e a etapa 0 (o Âncora refinado e o conferidor de SEO e velocidade)**
+- **Data:** 12/12/2026.
+- **Contexto:** a pesquisa, o diagnóstico e a proposta do refino visual do site, do painel e da Central estão em
+  `docs/front/refino-visual.md`, com as pranchetas no `rxsync` (`_pranchetas/refino-*`). O documento deixou 10 perguntas
+  (seção 7). O Jean decidiu o plano enxuto em 12/12/2026: só os acabamentos necessários, bons e fáceis; é ajuste fino do
+  Âncora, com os mesmos textos, as mesmas seções, os mesmos endereços e nada que mude o que o Google, o Analytics e o Ads
+  leem; o que o refino substituir sai no mesmo passo.
+- **Decisão (do Jean, 12/12/2026):** as respostas às 10 perguntas: 1 sim (a Figtree sai, com os arquivos, e tudo fica
+  em Inter); 2 sim (o título da página inicial numa cor só); 3 sim (cartão sem sombra; sombra leve só no que flutua); 4
+  sim (na Central, só o contador do Hoje vermelho); 5 só a sobreposição (o aviso de cookies deixa de cobrir o botão
+  principal; o aviso, o texto e o consentimento ficam como estão); 6 não (sem fundo cinza no painel); 7 sim (a seção
+  "Segurança" da inicial entra na etapa 1, com as mesmas regras); 8 sim (o conferidor de SEO e velocidade na CI); 9 e 10
+  fora (unificar o nome do botão de chamada é mudança de texto; sem conta de demonstração em concorrente).
+  **Fica:** o Âncora refinado uma vez para o site, o painel e a Central (a escala de 8 tamanhos de letra, 12, 14, 16, 18,
+  20, 24, 28 e 32 px, mais o display fluido do site; só a Inter; o título numa cor só; os cantos 6, 8, 12 e 16 e a
+  cápsula, com o selo de estado em 6; a borda suave nas listas; as animações por função, até 250 ms; a sombra só no que
+  flutua; a margem para o foco não ficar coberto); os defeitos de verdade (o cartão "Resposta em segundos" sobre o nome
+  da conversa, o aviso de cookies sobre o botão principal, o botão flutuante "Assistente de gestão" sobre o conteúdo, o
+  valor em reais quebrando a 390 px na Central, só o contador do Hoje vermelho, o estado do WhatsApp repetido no Hoje); o
+  conferidor de SEO e velocidade; a limpeza (a paleta própria da inicial para o Âncora, o CSS sem uso fora, as pranchetas
+  e o ramo `capturas-refino-visual` fora no fim); a conferência do fluxo de cada tela dentro da etapa dela.
+  **Saiu:** o fundo cinza do painel; a faixa nova do aviso de cookies; unificar o nome do botão de chamada e as chamadas
+  dos guias; a conta de demonstração num concorrente; o teste com 5 pessoas; a linha de base do Analytics à parte; a
+  pesquisa complementar; as pranchetas das telas que faltavam.
+  **As etapas:** 0 (o conferidor e o Âncora refinado, a Figtree fora), 1 (a página inicial), 2 (as outras páginas e o
+  modelo dos guias), 3 (o painel, depois do código do arrastar para remarcar, DEC-363) e 4 (a Central, a limpeza final e
+  o método atualizado); cada uma, um PR por repositório, com a ordem do Merge.
+- **A etapa 0 (concluída com esta decisão):** no `rxsync`, o `assets/ancora/tokens.css` com as regras que ficam; a
+  Figtree fora (os 5 arquivos, a licença, o `@font-face` e as referências); o título da inicial numa cor só; os cantos, a
+  borda suave das listas e a sombra do botão flutuante no painel e na Central (montados de novo); o `verificar_site.mjs`
+  recusa a Figtree, tamanho fora da escala, canto, sombra e tempo fora dos tokens, a falta da borda suave nas listas e da
+  margem do foco e o título de duas cores; o conferidor de SEO (`scripts/seo.mjs`, com a referência em
+  `scripts/seo_referencia.json`) e a Action "SEO e velocidade" (o LCP e o CLS antes e depois, com a regra da web.dev, e as capturas a 390, 820 e
+  1024 px no artefato); a reserva com as medidas da Inter (`'Inter reserva'`), para o texto não pular quando a fonte
+  chega. Os tamanhos do `guias.css` entram na escala na etapa 2 (até lá, só aviso).
+- **Por quê:** a impressão de cuidado vem de simplicidade, consistência e familiaridade, e erro pequeno derruba a
+  confiança (a pesquisa da seção 1 do `docs/front/refino-visual.md`); o conferidor garante que o acabamento não mexa no
+  SEO, no Analytics e no Ads.
+- **Descartado:** o que "saiu" acima; uma conferência de SEO só por olho, sem referência gravada.
+- **Situação:** vigente.
+- **Código antigo:** —
+- **Origem:** o pedido do Jean de 12/12/2026 e o plano enxuto dele (saas-standards, `orquestrador/brainstorm.md`, 7.6).
+- **Mapa:** `docs/mapa/site.md` (o conferidor, o visual e as decisões), `docs/mapa/painel-novo.md` (seção 11, a P12),
+  `docs/mapa/funcionalidades.md` (1.20) e `docs/front/metodo.md` (regra 11).
+### DEC-365
+**A #220 dividida: a parte 1 está na `main`, e o aviso do serviço que falta diz o que fazer conforme quem marcou**
+- **Data:** 13/12/2026.
+- **Contexto:** o orquestrador pediu a parte 1 da #220: o que deixa o Reservio funcionando certo para as clínicas que já
+  usam, sem recurso novo. Lidos a Issue (com os comentários de 28/10 e 14/11), o `docs/onde-paramos.md`, o registro do
+  incidente da CLI-904 e as DEC-173, DEC-311 a DEC-313, DEC-318 e DEC-320. O que a parte 1 pede já saiu: os achados R-01 a
+  R-13 na DEC-173 (#221 e `rxsync` #101); o R-14, o teste com conta real, no caso da CLI-904 (DEC-311), com o religar
+  liberado em 09/12/2026. A cópia do n8n de 12/12/2026 (22h27, depois do pedido desta decisão) não mudou nada, e os 138
+  cenários do 12 passam. Lendo o "Levar ao Reservio" (o 12 chamado pelo 24), sobrou um ponto: a consulta sem um serviço do
+  Reservio que dê para usar (nem escolhido, nem da própria consulta, nem de mesmo nome, e mais de um marcado) vira a
+  tarefa "Lance no Reservio", como deve, mas o aviso devolvido dizia sempre "escolha o serviço na Nova consulta". O
+  assistente de gestão (13) e a API (26 a 28) não têm a Nova consulta, e o 13 repassa ao dono o que a ferramenta
+  responde.
+- **Decisão:**
+  - **a parte 1** é o que deixa a integração certa para quem já usa, sem recurso novo: os R-01 a R-14 (na `main`) e este
+    aviso. Nada muda no 10 nem no 24;
+  - **o aviso por quem marcou** (só o texto da resposta; a tarefa, com quem marcou, continua igual): pelo painel, "da
+    próxima vez, escolha o serviço na Nova consulta" (como antes); pelo assistente de gestão, "da próxima vez, diga o nome
+    do serviço como está no Reservio"; pela API, "da próxima vez, mande no campo servico o nome do serviço como está no
+    Reservio". Os cenários `12_rsv_24_sem_servico_painel`, `12_rsv_24_sem_servico_assistente` e
+    `12_rsv_24_sem_servico_api` conferem os três (os dois últimos falham com o 12 de antes);
+  - **a parte 2** (recurso novo, ou o que depende do Jean), sem código agora: as perguntas antes de agendar com o Reservio
+    conectado (o 10); o assistente de gestão escolher o serviço do Reservio (o 13 e o 12); a agenda por médico da RXSync
+    junto com o Reservio; o roteiro com a conta de teste do Reservio (#168, parte P), que confere o recurso novo da DEC-173
+    (online, presencial, retorno, convênio, dois profissionais); as perguntas ao suporte do Reservio (comentário de 28/10
+    da #220).
+- **Por quê:** o aviso é o que a pessoa lê na hora; mandar quem marcou pelo assistente ou pela API procurar um botão que
+  ele não tem deixa a tarefa sem saída.
+- **Descartado:** escolher o serviço por nome parecido (marcaria o serviço errado, com a duração errada, no Reservio da
+  clínica); um SQL novo (nada no banco muda); mexer no 13 para ele escolher o serviço (recurso novo, parte 2).
+- **Questões abertas:** para o Jean, na descrição do PR: fechar a #220 com a parte 1 ou mantê-la aberta pela parte 2 (a
+  sugestão: mantê-la aberta só pela parte 2 e pela parte P da #168); a ordem da parte 2 (a sugestão: primeiro o assistente
+  de gestão escolher o serviço do Reservio).
+- **Situação:** vigente.
+- **Código antigo:** —
+- **Origem:** a parte 1 da #220, trazida pelo orquestrador em 13/12/2026.
+- **Mapa:** `docs/mapa/atendimento.md` (a seção do 12 e as decisões).
+
+### DEC-368
+**O assistente de gestão escolhe o serviço do Reservio ao marcar a consulta**
+- **Data:** 13/12/2026.
+- **Contexto:** o primeiro item da parte 2 da #220 (DEC-365), na ordem que o Jean decidiu. Com o Reservio conectado, a
+  consulta marcada pelo assistente de gestão (13) ia ao 24 só com o serviço em texto livre; o 12 só achava o serviço do
+  Reservio se o texto fosse igual ao nome de lá ou se a clínica tivesse um serviço marcado só, e o resto virava a tarefa
+  "Lance no Reservio", à mão. Lido no código: o "Pedido ao 12" do 24 já passa o `reservio_servico_id` do pedido (o da
+  Nova consulta) ao 12, com quem marcou, e o 12 já aceita esse código de qualquer origem. A cópia do n8n pedida antes
+  desta decisão (13/12/2026) não mudou nada.
+- **Decisão:**
+  - **só o 13 muda.** Nada muda no 10, no 12 nem no 24: o 13 manda o código pelo caminho que a Nova consulta já usa;
+  - **a lista** é a dos serviços do Reservio da clínica que o 12 lê (`integracoes_agenda.opcoes`), lida do banco pelo 13
+    só com o Reservio conectado (`rx_reservio_estado` diferente de `desligado`);
+  - **a IA entende ou pergunta:** com a lista e o "pode fazer alterações", as instruções trazem os nomes; a IA entende o
+    serviço pelo que a pessoa disse e, se não der, pergunta mostrando os nomes, e diz o serviço antes do "Confirma?";
+  - **o "Validar ação" confere o nome** ao marcar (sem diferença de maiúscula, acento ou espaço; nunca por parecido): bateu,
+    o pedido ao 24 leva o nome como está no Reservio e o `reservio_servico_id`, e a reserva sai na hora; não bateu, ou veio
+    sem serviço, nada é marcado e a ferramenta devolve `erro: servico_reservio` com os nomes, para a IA perguntar de novo;
+  - **sem o Reservio conectado**, a lista vem vazia e o pedido ao 24 fica idêntico ao de antes; a remarcação também fica
+    como antes (o 12 usa o serviço que a consulta já tem no Reservio). O aviso da DEC-365 continua para a consulta que
+    ainda chegar sem serviço (a lista vazia no Reservio, por exemplo).
+  Cenários: `13_reservio_servico_certo`, `13_reservio_servico_nao_bate`, `13_reservio_sem_servico`,
+  `13_reservio_clinica_sem_reservio`, `13_reservio_editar_igual`, `13_reservio_instrucoes`,
+  `13_reservio_instrucoes_sem_reservio`, `24_rsv_criar_assistente` e `12_rsv_24_criar_assistente`; os cinco primeiros do
+  13 que conferem o recurso novo falham com o 13 de antes.
+- **Por quê:** a tarefa "Lance no Reservio" era trabalho à mão para cada consulta marcada pelo assistente; o nome exato
+  da lista de lá é o mesmo critério que o 12 já usa, e perguntar de novo é melhor que marcar o serviço errado.
+- **Descartado:** escolher por nome parecido ou pelo primeiro da lista (o serviço errado, com a duração errada, no
+  Reservio da clínica); só a lista dos serviços marcados para a assistente dos pacientes (a equipe marca também o que a
+  assistente não oferece, como na Nova consulta); mudar o 12 ou o 24 (não precisou); o `forcar` da Nova consulta (o 13
+  continua passando pela conferência da grade da RXSync, como hoje).
+- **Situação:** vigente; completada pela [DEC-371](#dec-371) (o `forcar` da Nova consulta e a remarcação da consulta sem
+  serviço do Reservio).
+- **Código antigo:** —
+- **Origem:** a parte 2 da #220, primeiro item, decidido pelo Jean e trazido pelo orquestrador em 13/12/2026.
+- **Mapa:** `docs/mapa/atendimento.md` (as seções do 12 e do 13 e as decisões).
+
+### DEC-369
+**Arrastar para remarcar: o painel (a 3.14a concluída)**
+- **Data:** 13/12/2026.
+- **Contexto:** o fluxo e a prancheta aprovados (DEC-363) e o servidor publicado (DEC-366); faltava a tela. O painel
+  estava em 406.752 bytes, com menos de 3 KB livres até o limite de 400 KB (`docs/front/plano.md`), e o arrastar não
+  cabia (420.190 bytes).
+- **Decisão:**
+  - **a tela, só o que a prancheta e o [documento](front/arrastar-remarcar.md) dizem:** na Agenda, visões Dia e Semana,
+    no computador (clicar e arrastar) e no iPad (segurar meio segundo), a consulta futura anda de 15 em 15 minutos, com
+    os livres marcados (`agenda_livres`; com o Reservio, o 12 `horarios` de cada dia à mostra); o bloqueio não arrasta;
+    soltar nunca grava: abre a janela "Remarcar a consulta de (nome)?" com o "de", o "para", a caixa "Avisar o paciente
+    no WhatsApp" marcada e o texto (`agenda_aviso_previa`); "Remarcar" é o `agenda_editar` de sempre, com
+    `avisar_paciente`; a mensagem rápida "Remarcada para (dia, hora)" traz "Desfazer" (o `agenda_editar` de volta com
+    `desfazer_aviso`), menos com o Reservio;
+  - **fora dos livres:** "Esse horário já tem consulta" (com quem está lá) ou "Esse horário não está livre", com
+    "Permitir encaixe"; com o Reservio, o horário é conferido lá ao soltar e, ocupado, a janela mostra até 3 livres perto;
+  - **o feriado:** o erro `fora_da_grade` com `feriado` diz "É feriado (nome)" no lugar de "Fora dos horários de
+    atendimento", na janela e no formulário de sempre (Nova consulta e "Outro dia ou hora à mão");
+  - **o "Remarcar" da consulta** abre, em qualquer tela, a folha "Remarcar (nome)" com 7 dias e os horários livres a um
+    toque; o formulário de antes fica em "Outro dia ou hora à mão" (o arrastar é atalho, nunca o único jeito);
+  - **a dica** "Arraste a consulta para outro horário." some depois de 3 remarcações na mesma aba: o painel não guarda
+    nada no navegador além da sessão e da lembrança do aparelho;
+  - **o peso:** a montagem (`scripts/painel_montar.mjs` do `rxsync`) deixa de fora os comentários do CSS e o recuo das
+    linhas, como já fazia com as linhas de comentário do código; as fontes não mudam, e nenhum texto do código passa por
+    várias linhas nem tem crase. O painel ficou em 403.990 bytes (394,5 KB).
+- **Por quê:** é o desenho aprovado; a montagem enxuta abre espaço sem tirar nada que a clínica vê ou usa (decisão do
+  Jean, 13/12/2026, "Limpar a montagem").
+- **Descartado:** cortar parte do arrastar para caber; guardar a contagem da dica no navegador.
+- **Situação:** vigente.
+- **Código antigo:** —
+- **Origem:** o pedido do Jean de 12/12/2026 (DEC-363), trazido pelo orquestrador em 13/12/2026.
+- **Mapa:** `docs/mapa/painel.md` (Agenda), `docs/mapa/painel-novo.md` (dicionário e ações 28a e 28b),
+  `docs/mapa/funcionalidades.md` (3.14a).
+
+### DEC-371
+**O assistente de gestão com o Reservio segue a Nova consulta: a grade é do Reservio, e a remarcação sem serviço pede o serviço**
+- **Data:** 13/12/2026.
+- **Contexto:** as duas sobras do #479 (DEC-368), trazidas pelo orquestrador. Lido no código: (1) a Nova consulta do
+  painel, com o serviço do Reservio escolhido, manda `forcar = true` ("quem confere é o Reservio"); o 13 mandava
+  `forcar = false` (só o "encaixe" o ligava), e o 24 recusava com `fora_da_grade` o horário livre no Reservio fora da
+  grade da RXSync, antes de chegar ao 12; (2) na remarcação, o "Levar ao Reservio" do 12 já usa o `servico_id` que vem do
+  24 antes do serviço da própria consulta, e o "Pedido ao 12" do 24 já o passa também no `agenda_editar`; o 13 só não
+  mandava. A consulta que virou a tarefa "Lance no Reservio" (sem serviço de lá), remarcada pelo assistente, virava outra
+  vez a mesma tarefa. A cópia do n8n pedida antes desta decisão (13/12/2026) não mudou nada.
+- **Decisão:**
+  - **só o 13 muda.** Nada muda no 10, no 12, no 24, no painel nem na API (26 a 28);
+  - **a grade:** quando o "Validar ação" manda o `reservio_servico_id`, manda junto `forcar = true`, como a Nova consulta:
+    o 24 não confere a grade nem o conflito da RXSync, e quem confere é o 12, na hora, nos horários livres do Reservio e no
+    que a RXSync ocupa e o Reservio não sabe (DEC-173); se o Reservio recusar, a consulta não é criada (ou volta ao
+    horário de antes) e a IA recebe o motivo e os horários livres. O que vale para a Nova consulta vale aqui também: se o
+    Reservio não responder na hora, a consulta fica na RXSync e a rodada de 2 em 2 minutos tenta lançar lá;
+  - **a remarcação sem serviço:** com o Reservio conectado, o "Ler cadastro (ação)" lê, ao editar, o horário da consulta e
+    se ela está sem um serviço do Reservio que o 12 saiba usar (a mesma ordem do "Levar ao Reservio": nem o da consulta,
+    nem o único marcado; só a consulta que o 12 leva ao Reservio: confirmada, não bloqueio, ligada a uma reserva ou criada
+    depois da conexão). Se for remarcada (outro início ou outro fim), vale a escolha da DEC-368: o nome bateu, o pedido
+    leva o nome de lá, o código e `forcar = true`, e a reserva sai na hora; não bateu (ou veio vazio), nada muda e a
+    ferramenta devolve `erro: servico_reservio` com os nomes ("Nada foi mudado"), para a IA perguntar; as instruções
+    dizem isso à IA;
+  - **fica como antes:** a remarcação da consulta que já tem o serviço do Reservio (sem o código e sem o `forcar`; o 12
+    usa o serviço dela), a correção do nome, do telefone ou das observações sem mudar o horário, e tudo na clínica sem o
+    Reservio (a lista e a consulta vêm vazias, e o pedido ao 24 fica idêntico ao de antes);
+  - **"conectado" é a regra do painel e do 24:** o "Ler cadastro (ação)" lê a lista e a consulta só quando
+    `rx_agenda_reservio_exige` é verdadeiro (o token aceito, a chave ligada e a lista de serviços). Com o token recusado, a
+    lista vem vazia, e o pedido vai sem o serviço do Reservio e sem o `forcar` (o 24 confere a grade e o conflito, como
+    antes): o `forcar` nunca passa por cima do horário quando o 12 não pode conferir no Reservio;
+  - **o `forcar` só pula a grade:** com o `forcar`, o 24 pula também o conflito (o `rx_ocupado`). Por isso, quando o pedido
+    vai com o serviço do Reservio, o "Ler cadastro (ação)" confere o horário pedido com o `rx_ocupado` (a mesma regra do
+    24: o médico pedido ou o da consulta no modo médicos, o fim pela duração do tipo, se vier, e a própria consulta não
+    conta ao remarcar), e o "Validar ação", ocupado (outra consulta confirmada ou um bloqueio), devolve `erro: conflito`
+    ("Nada foi marcado", ou "Nada foi mudado: a consulta continua no horário de antes"), sem pedido nenhum ao 24.
+  Cenários: `13_reservio_criar_sem_grade`, `13_reservio_criar_sem_reservio_grade`, `13_reservio_remarcar_sem_servico_certo`,
+  `13_reservio_remarcar_sem_servico_pergunta`, `13_reservio_remarcar_sem_servico_so_nome`,
+  `13_reservio_remarcar_com_servico_igual`, `24_rsv_criar_assistente_fora_da_grade`,
+  `24_rsv_remarcar_assistente_sem_servico`, `12_rsv_24_remarcar_assistente_sem_servico`,
+  `13_reservio_token_recusado_sem_forcar`, `13_reservio_criar_sobre_consulta`, `13_reservio_criar_sobre_bloqueio`,
+  `13_reservio_remarcar_sobre_consulta` e `13_reservio_remarcar_sobre_bloqueio`; os oito do 13 que conferem o recurso
+  novo falham com o 13 de antes, e o do 24 fora da grade, com `forcar = false`, recebe `fora_da_grade`.
+- **Por quê:** com o Reservio, os horários e a duração vêm de lá (DEC-173); a grade copiada da RXSync recusava um horário
+  que o Reservio aceita, e só o assistente passava por ela. A consulta que ficou sem serviço só sai da tarefa à mão com o
+  serviço certo, e o assistente já sabe perguntar.
+- **Descartado:** o `forcar` também na remarcação da consulta que já tem o serviço (não foi pedido e mudaria a remarcação
+  de hoje da clínica que usa o Reservio; fica nas Pendências do PR); pedir o serviço em qualquer edição da consulta sem
+  serviço (corrigir o nome não precisa); mudar o 12 ou o 24 (não precisou).
+- **Situação:** vigente. Completa a [DEC-368](#dec-368).
+- **Código antigo:** —
+- **Origem:** as Pendências do #479 (a parte 2 da #220), trazidas pelo orquestrador em 13/12/2026.
+- **Mapa:** `docs/mapa/atendimento.md` (a seção do 13 e as decisões).
+### DEC-370
+**O feriado também na Nova consulta (o `agenda_criar` do 24) e os horários livres sem o "LIMIT 400" (`sql/201`)**
+- **Data:** 13/12/2026.
+- **Contexto:** duas sobras do servidor do arrastar para remarcar (DEC-366, as Pendências do #476), pedidas pelo Jean em
+  13/12/2026: (1) a `rx_remarcacao_livres` do `sql/200` terminava com "LIMIT 400", e a leitura era que ele cortava os
+  livres da semana numa grade com mais de 100 horas; (2) o `agenda_editar` recusava o feriado da clínica, mas o
+  `agenda_criar`, não. A cópia do n8n pedida antes desta decisão (13/12/2026) não mudou nada.
+- **Decisão:**
+  - **o feriado ao criar, do mesmo jeito que ao editar:** o `agenda_criar` do 24 recusa gravar num feriado da clínica
+    com o `func_feriados` ligado (`feriado_nome`; o dia em que a clínica marcou que atende conta), no dia do início, no
+    fuso da clínica, nas duas variantes (sem médico e com médico). A resposta é o erro `fora_da_grade` com o nome do
+    feriado em `feriado` (o painel de hoje já entende e oferece o "Permitir encaixe"); o "Permitir encaixe" (`forcar`)
+    passa por cima, como no ocupado e no fora da grade. Vale pelo painel, pela API e pelo assistente de gestão (o 13 não
+    mudou). O bloqueio do painel e do assistente e a consulta com o serviço do Reservio já vão com `forcar` e não mudam:
+    a clínica com o Reservio marca como antes;
+  - **os horários livres sem o LIMIT** (`sql/201`): conferido no banco, o "LIMIT 400" ficava depois do `jsonb_agg`, que
+    devolve uma linha só, e não cortava nada (uma grade das 06:00 às 23:00 nos 7 dias devolve os 468 livres da semana, até
+    o último dia). A função é a mesma do `sql/200`, sem o LIMIT e sem teto (no máximo 14 dias × 96 horários = 1.344); a
+    resposta não muda.
+  Cenários: `24_agenda_criar_feriado`, `24_agenda_criar_feriado_encaixe`, `24_agenda_criar_feriado_api`,
+  `24_agenda_criar_feriado_atende` e `24_agenda_livres_grade_grande`.
+- **Por quê:** a Nova consulta e a remarcação passam pelas mesmas conferências (a lição do desenho do arrastar: a mesma
+  regra, nunca um caminho que pula a conferência); o comentário "até 400" dizia um corte que não existia e ficaria no
+  caminho de quem mexesse na função.
+- **Descartado:** um teto maior com o corte avisado na resposta (não há corte a avisar: 1.344 horários cabem na
+  resposta); recusar o feriado também no bloqueio sem `forcar` de outro jeito (o bloqueio já vai com `forcar`).
+- **Fica para depois:** o assistente de gestão (13) recebe o `fora_da_grade` sem saber que é feriado (não lê o
+  `feriado` da resposta); a API não manda o `forcar` pelo nome do "Permitir encaixe".
+- **Situação:** vigente.
+- **Código antigo:** —
+- **Origem:** o pedido do Jean de 13/12/2026, trazido pelo orquestrador (as Pendências do #476).
+- **Mapa:** `docs/mapa/painel.md` (o `agenda_criar` e o `agenda_livres`) e `docs/mapa/banco.md` (`sql/201`).
+
+### DEC-372
+**O Asaas da RXSync sai do sandbox**
+- **Data:** 03/12/2026 (escrita); entra em 05/12/2026 ou depois, quando a conta de produção do Asaas liberar o token
+  (a ativação pediu a selfie do Jean). Até lá, o sistema seguiu no sandbox como se fosse a produção, e esta troca ficou
+  como o último PR da fila.
+- **Decisão** (o Jean, 03/12/2026: a fila da DEC-245, com a #66 na terceira posição; cumpre a DEC-185):
+  - **o PR da troca é o `sql/202`**, num arquivo só, que entra no Merge junto com a chave de produção colada pelo Jean na
+    credencial "Asaas Sandbox" do n8n:
+    - a `central_config.asaas_ambiente` passa a `producao` (os 6 nós que falam com o Asaas da RXSync seguem a
+      `rx_asaas_api()`, `sql/062`);
+    - um pedido da fila do Asaas ainda pendente ou "enviando", criado no sandbox, vira "falhou" ("sandbox: não enviado na
+      troca"), em vez de ir à produção;
+    - as clínicas de teste (internas) e a clínica de teste da cobrança ficam sem os números do sandbox e sem a foto do
+      Asaas; a de teste da cobrança passa a interna, e a `cobranca_teste_cliente` fica vazia;
+    - **a CLI-904 (Pix combinado, DEC-223 e DEC-227)** fica sem os números do sandbox, com `cobranca_inicio` =
+      2027-01-15: o workflow 30 cria o cliente e a assinatura na produção com a primeira cobrança nessa data, sem avisos
+      do Asaas (`pagamento_fora_asaas`). As marcas do Pix, a `implantacao_paga_em` e o último pagamento (a receita
+      mensal) não mudam;
+    - um aviso em Financeiro com o resumo e, se sobrar clínica de verdade com número do sandbox, quantas (sem nome; nada
+      apagado nelas, DEC-185);
+  - rodar de novo, já na produção, não faz nada (nunca apaga número da produção);
+  - os passos do Jean (a conta de produção, a chave, o webhook, as conferências no banco e o teste de R$ 5) estão na
+    descrição do PR e na #66; ele pode adiantar já a conta, a chave (guardada só no n8n, na hora do Merge) e o webhook
+    de produção, este com o endereço novo do n8n (`rxsync-n8nwithpostgres-a30144-…/webhook/asaas`, DEC-233).
+- **Por quê:** a DEC-185 deixou a troca pronta e adiada até o Jean decidir; a fila da DEC-245 a traz de volta. A CLI-904
+  continua no Pix combinado (DEC-223) e a assinatura de produção serve de controle, como no sandbox (DEC-188): o Jean
+  marca o Pix recebido na Central ("recebido em dinheiro").
+- **Descartado:** apagar os números do sandbox de todas as clínicas (DEC-185); tirar o `asaas_sem_avisos` da CLI-904 (o
+  passo a passo de 14/11 sugeria; desde a DEC-223 ela paga por Pix combinado, e o Asaas não deve cobrá-la por e-mail).
+- **Risco aceito:** a chave e o endereço precisam bater; entre colar a chave e o Merge, as chamadas ao Asaas falham (o
+  Jean cola a chave logo antes do Merge).
+- **Situação:** vigente. O AF-1 e o AF-27 do ajuste fino (DEC-271) entram no PR do `rxsync` logo depois do Merge
+  deste; até ele, a Central ainda mostra "ligue só depois do teste no sandbox". A data da CLI-904 (15/01/2027) está
+  fixa no `sql/202`: se o Merge passar de 15/01/2027, a data é revista antes (o 30 ignora o `cobranca_inicio` que já
+  passou).
+- **Código antigo:** —
+- **Origem:** #66, DEC-185, DEC-245.
+- **Mapa:** [financeiro](mapa/financeiro.md)
+
+### DEC-373
 **O programa de indicação liga (a parte 4 da DEC-297)**
 - **Data:** 11/12/2026.
 - **Contexto:** a decisão do Jean de 11/12/2026, 13h42, trazida pelo orquestrador: o programa de indicação passa a
@@ -10840,7 +11604,7 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
   começa na data informada pela RXSync, depois de a versão valer para todos os clientes; a Política v32 e as seguintes
   já descrevem o dado (seções 3 e 8).
 - **Decisão:**
-  - **a chave** `indicacao_ligada` passa a SIM (`sql/197`), sem mudar função nem workflow: o código de toda clínica que
+  - **a chave** `indicacao_ligada` passa a SIM (`sql/203`), sem mudar função nem workflow: o código de toda clínica que
     pode indicar vale, Conta › Indicar uma clínica mostra o link ao dono de quem já pagou a primeira mensalidade (a
     clínica em teste vê que abre depois do pagamento; a equipe não vê), o 20 guarda o código do link, o 24 confere o CPF
     ou CNPJ no pagar, o 30 dá os 15% e o 31 roda o mês grátis;
@@ -10851,26 +11615,26 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
     aviso do mês ganho pela Maria (`mensagem.pedido`) continua a parte 5;
   - **desligar** é outro PR, só por SQL (a chave volta a NAO; as indicações gravadas ficam, e a Central continua a
     mostrá-las).
-- **O código (saiu):** o `sql/197` e o teste `65_indicacao_ligar_sql197_teste.sql`; os testes 54, 55 e 58 começam com a
+- **O código (saiu):** o `sql/203` e o teste `66_indicacao_ligar_sql203_teste.sql`; os testes 54, 55 e 58 começam com a
   chave desligada; no `rxsync`, a `INDICACAO_LIGADA` do contratar.
 - **Por quê:** tudo já estava construído e testado com a chave; ligar é um passo só, que se desfaz por SQL.
 - **Descartado:** ligar com o Asaas no sandbox (o dinheiro do programa não chegaria a ninguém); uma chave por clínica
   (o "Não vale" do Jean e as regras de quem pode indicar já tiram a clínica que não deve indicar). A chave por clínica
-  veio depois, para o caso de abuso, na [DEC-354](#dec-354), no mesmo PR.
+  veio depois, para o caso de abuso, na [DEC-374](#dec-374), no mesmo PR.
 - **Situação:** vigente.
 - **Código antigo:** —
 - **Origem:** a decisão do Jean de 11/12/2026, 13h42.
 - **Mapa:** [central](mapa/central.md), [financeiro](mapa/financeiro.md), [funcionalidades](mapa/funcionalidades.md)
 
-### DEC-354
+### DEC-374
 **Tirar uma clínica do programa de indicação (o caso de abuso)**
 - **Data:** 11/12/2026.
 - **Contexto:** a decisão do Jean de 11/12/2026, 14h45, trazida pelo orquestrador: uma chave na Central para tirar uma
   clínica do programa de indicação, para o caso de abuso. Com a chave ligada, a clínica não indica nem ganha meses novos,
   e o link dela deixa de valer; o que ela já ganhou fica. Entra no mesmo par de PRs que liga o programa
-  ([DEC-342](#dec-342), o #450 e o rxsync#228), para tudo valer no mesmo dia.
+  ([DEC-373](#dec-373), o #450 e o rxsync#228), para tudo valer no mesmo dia.
 - **Decisão:**
-  - **o banco** (`sql/198`): a tabela `indicacao_fora` (uma linha por clínica fora: desde quando, o motivo e quem tirou)
+  - **o banco** (`sql/204`): a tabela `indicacao_fora` (uma linha por clínica fora: desde quando, o motivo e quem tirou)
     e a `rx_indicacao_fora(cliente)`, a pergunta que o link, o registro da indicação e o mês grátis fazem;
   - **o link deixa de valer:** a `rx_indicacao_quem` não devolve a dona de um código que está fora, então o 20 não guarda
     o código no lead nem cria a indicação ao confirmar a conta; o painel não mostra mais Conta › Indicar uma clínica a
@@ -10893,7 +11657,7 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
   Indicação (quem ela indicou, os meses) e de onde chega pelo "Abrir a ficha" de uma indicação. Os toques: Clientes, a
   clínica, a aba Cobrança, "Tirar do programa de indicação" e "Tirar do programa" na janela (5 toques, uso raro, o
   perigoso no fim do bloco).
-- **O código (saiu):** o `sql/198` e o teste `66_indicacao_fora_sql198_teste.sql`; no `rxsync`, a ficha da Central
+- **O código (saiu):** o `sql/204` e o teste `67_indicacao_fora_sql204_teste.sql`; no `rxsync`, a ficha da Central
   (`central/fonte/05_clientes.js` e o motivo novo na lista, `06_telas.js`) e o teste `central_acoes.mjs`.
 - **Por quê:** a regra de quem pode indicar e o "Não vale" de cada indicação não param uma clínica que abusa do link; a
   chave para na origem e não tira o que já foi dado.

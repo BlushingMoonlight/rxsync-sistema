@@ -44,9 +44,9 @@ saiu em 01/12/2026 (DEC-224).
 
 | Nº | Workflow | Dispara | Banco | Serviços externos |
 |---|---|---|---|---|
-| 04 | Sistema - Central do administrador | webhook `POST /central` (página da Central) | `rx_central`, `rx_central_preparar`, `rx_central_envio`, `rx_central_ia` (IA da Central e Métricas, `sql/061`) | e-mail de cadastro da Central (o código, DEC-186) e central de avisos pelo 02 (código de 6 dígitos, aviso de entrada, bloqueio, senha nova, chaves, edições; DEC-184); Resend (e-mail à clínica: links, suspensão, cancelamento); workflow 06 como sub-workflow (IA da Central) |
+| 04 | Sistema - Central RXSync | webhook `POST /central` (página da Central) | `rx_central`, `rx_central_preparar`, `rx_central_envio`, `rx_central_ia` (IA da Central e Métricas, `sql/061`) | e-mail de cadastro da Central (o código, DEC-186) e central de avisos pelo 02 (código de 6 dígitos, aviso de entrada, bloqueio, senha nova, chaves, edições; DEC-184); Resend (e-mail à clínica: links, suspensão, cancelamento); workflow 06 como sub-workflow (IA da Central) |
 | 06 | Sistema - Assistente da Central | só pelo 04 (Executar outro workflow), com o número do pedido | `rx_central_ia_pegar`, `rx_central_ia_passo` (`sql/061`), `rx_central_ia_caminho_aviso` (`sql/094`) | OpenAI (modelo do 10 e do 13), até 4 rodadas; o 02 (um aviso por dia de caminho trocado, DEC-207); não guarda execuções |
-| 05 | Sistema - Coleta da central | todo dia às 23h50 (foto); a cada 10 minutos (WhatsApp); webhook `POST /central-github` (Action) | `rx_central_foto_dia`, `rx_central_whatsapp_gravar`, `rx_central_github_gravar`, `config_segredos` (token de deploy) | Evolution API (só leitura do estado) |
+| 05 | Sistema - Coleta da Central | todo dia às 23h50 (foto); a cada 10 minutos (WhatsApp); webhook `POST /central-github` (Action) | `rx_central_foto_dia`, `rx_central_whatsapp_gravar`, `rx_central_github_gravar`, `config_segredos` (token de deploy) | Evolution API (só leitura do estado) |
 
 ## Como funciona
 
@@ -230,7 +230,7 @@ manda a página para a tela de entrada; `desligada: true` + `chave` dizem que a 
 | `indicacoes` (`sql/147`, `tela_dinheiro`) | sim | `visao` (`conferir`, `andamento`, `ganhos` ou `nao_valeram`), `cliente_id`? (só as dessa clínica) | `dados.contagem`, `dados.indicacoes` (até 100; em Para conferir, a mais antiga primeiro), `dados.ligada` (DEC-297) |
 | `indicacao` | sim | `id` | `dados` (a indicação, com quem indicou, quem foi indicada, o código, o que bate, a resposta do Asaas e a `linha`; `pode_desfazer`); fica no registro (`viu_indicacao`) |
 | `indicacao_marcar` | sim | `id`, `valor` (`vale` ou `nao_vale`), `motivo` (5 letras ou mais); nível 1; só numa indicação para conferir | `registro_id`, `pode_desfazer` (até a primeira cobrança do indicado ser paga ou mudar no Asaas); o `desfazer` com o `registro_id` volta a indicação a Para conferir |
-| `indicacao_marcar` com `cliente_id` (`sql/198`, DEC-354) | sim | `cliente_id`, `valor` (`fora` ou `volta`), `motivo` (no `fora`, 5 letras ou mais), `confirmacao`; nível 2 | `registro_id`, `mensagem`; no `fora`, a clínica entra na `indicacao_fora` (o link não vale, nenhum mês novo; a indicação que esperava o mês não vale); no `volta`, sai; fica no registro (`indicacao_fora`) |
+| `indicacao_marcar` com `cliente_id` (`sql/204`, DEC-374) | sim | `cliente_id`, `valor` (`fora` ou `volta`), `motivo` (no `fora`, 5 letras ou mais), `confirmacao`; nível 2 | `registro_id`, `mensagem`; no `fora`, a clínica entra na `indicacao_fora` (o link não vale, nenhum mês novo; a indicação que esperava o mês não vale); no `volta`, sai; fica no registro (`indicacao_fora`) |
 | `sessoes` | sim | — | `dados.sessoes`, `dados.senha_trocada_em`, `dados.aparelhos` (lembrados, sem a lembrança) e `dados.aparelho_esta` |
 | `funil_completo` | sim | — | `dados` (90 dias, origem e especialidade do mini teste, origem dos cadastros, conversão, tempo até o go-live, parados, onboarding vencido) |
 | `registro` | sim | — | `dados.registro` (300 últimos) |
@@ -318,13 +318,13 @@ ele só liga o que estava desligado, uma vez só, e nunca desliga nada.
 | `tela_funil_completo`, `tela_sistema_github`, `tela_registro`, `tela_chaves_api`, `tela_cliente_completa`, `tela_cliente_asaas` | SIM (`sql/030`) | 2 e 4 | sim (um toque) |
 | `editar_assistente`, `editar_configuracoes`, `editar_recursos`, `editar_limites`, `editar_onboarding`, `editar_links`, `liberar_recursos` | SIM (`sql/030`) | 3 e 4 | sim (um toque) |
 | `tela_cliente_sensivel` | NAO | 4 | sim (um toque) |
-| `editar_plano`, `editar_preco`, `editar_cobranca`, `editar_teste`, `editar_situacao`, `editar_empresa` | NAO, até o teste no sandbox | 4 | sim (um toque) |
+| `editar_plano`, `editar_preco`, `editar_cobranca`, `editar_teste`, `editar_situacao`, `editar_empresa` | NAO, até o teste de R$ 5 na produção (#66) | 4 | sim (um toque) |
 | `editar_chaves_api`, `editar_avisos_eventos` | NAO | 3 | sim (um toque) |
 | `tela_agregados_pacientes` | NAO | 2 | **não**: só por SQL num PR, depois da análise jurídica (DEC-057); a Central recusa (cenário `04_ligar_chave_agregados`) |
 | `cobranca_teste_cliente` | vazio | 4 | não pela "ligar_chave": só por `cobranca_teste_definir` |
-| `asaas_ambiente` | sandbox | — | não: só por SQL. Desde o `sql/062` (#66, preparo), é dela que vem o endereço do Asaas da RXSync (`rx_asaas_api`, nos workflows 24, 25, 30 e 31); a troca para `producao` vai junto com a chave de produção (J-03) |
+| `asaas_ambiente` | `producao` (desde o `sql/202`, DEC-372) | — | não: só por SQL. Desde o `sql/062` (#66, preparo), é dela que vem o endereço do Asaas da RXSync (`rx_asaas_api`, nos workflows 24, 25, 30 e 31); o `sql/202` passou de `sandbox` a `producao`, junto com a chave de produção |
 | `termos_v7` a `termos_v12` | — | — | **saíram** no `sql/142` (DEC-290): a versão nova dos Termos vale sozinha (na contratação, na hora; para quem já é cliente, 30 dias depois do aviso que o 25 manda àquela clínica). As datas de troca já gravadas ficam em `estado_workflows`, só como registro |
-| `indicacao_ligada` | **SIM** (`sql/197`, DEC-342; nasceu NAO no `sql/147`) | 4 | **não**: só por SQL, num PR próprio. Ligada, o painel mostra o link ao dono de quem pagou, o 20 guarda o código, o 30 dá os 15% e o 31 roda o mês grátis; desligar é outro PR (a chave a NAO; as indicações ficam na Central) |
+| `indicacao_ligada` | **SIM** (`sql/203`, DEC-373; nasceu NAO no `sql/147`) | 4 | **não**: só por SQL, num PR próprio. Ligada, o painel mostra o link ao dono de quem pagou, o 20 guarda o código, o 30 dá os 15% e o 31 roda o mês grátis; desligar é outro PR (a chave a NAO; as indicações ficam na Central) |
 | `assistente_politica` | **SIM** (`sql/061`: a Política v18 declara a IA da Central, DEC-144) | 6 | **não**: só por SQL num PR |
 | `tela_assistente` | NAO (`sql/061`) | 6 | ligar = nível 2 e só com `assistente_politica` = SIM (DEC-145, J-38); desligar = um toque. Desligada, a IA da Central recusa tudo |
 | `tela_metricas` | NAO (`sql/061`) | 6 | sim (um toque) (DEC-146) |
@@ -452,7 +452,8 @@ only light` no `tokens.css`).
    Central ficou descartado).
 6. **[risco aceito, DEC-140]** **Regras de assinantes repetidas** (#82): a tela Dinheiro repete em SQL as regras do resumo do 31. Mudou uma,
    muda a outra.
-7. **[pendência, #66]** **Saída do sandbox (#66):** o PR que sair do sandbox muda também `asaas_ambiente` para `producao`.
+7. ~~**Saída do sandbox (#66)**~~: resolvida no `sql/202` (DEC-372), que passou `asaas_ambiente` a `producao`. O número
+   fica, porque outros documentos citam os pontos seguintes pelo número.
 8. **[risco aceito, DEC-186]** **Na troca de senha, o e-mail é um fator só** (DEC-186, risco aceito): quem entrar no e-mail de cadastro da Central
    consegue criar uma senha nova e entrar. Seguram: a verificação em duas etapas da própria conta de e-mail, os limites
    de "Esqueci a senha", o aviso na central de avisos e o fim de todas as sessões.
@@ -593,7 +594,8 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-275](../decisoes.md#dec-275) · O número de avisos não lidos no botão Avisos (barra, trilho e menu), pelo `avisos_nao_lidos` do `inicio` (`sql/131`), e no "Mais" a soma das seções que ficaram nele
 - [DEC-277](../decisoes.md#dec-277) · O assistente da Central (06) sem a tela do meio da integração: o Reservio, o link, a importação e as importações em Agenda › Ajustes da agenda (`sql/133`)
 - [DEC-296](../decisoes.md#dec-296) · Avisos internos sem senha: os "Notificar (assunto)" (entradas, ações, falhas) chamam o 02 por dentro do n8n
-- [DEC-354](../decisoes.md#dec-354) · Tirar uma clínica do programa de indicação: no bloco Indicação da ficha (aba Cobrança), a linha Programa e o "Tirar do programa de indicação" ou "Devolver ao programa", nível 2, com o motivo (`sql/198`)
+- [DEC-374](../decisoes.md#dec-374) · Tirar uma clínica do programa de indicação: no bloco Indicação da ficha (aba Cobrança), a linha Programa e o "Tirar do programa de indicação" ou "Devolver ao programa", nível 2, com o motivo (`sql/204`)
 - [DEC-297](../decisoes.md#dec-297) · O programa de indicação na Central (`sql/147`): Financeiro › "Ver as indicações" (os filtros, a indicação, o "Vale" e o "Não vale" no nível 1, com o motivo e o desfazer), o Hoje ("N indicações para conferir"), o bloco do Financeiro e o da ficha › Cobrança; a chave `indicacao_ligada`, só por SQL
 - [DEC-309](../decisoes.md#dec-309) · A medição do cache de prompt da OpenAI no assistente da Central (06): o `cached_tokens` e o `cache_write_tokens` no registro da pergunta, sem mudar o pedido nem a resposta (`sql/156`)
+- [DEC-372](../decisoes.md#dec-372) · O Asaas da RXSync fora do sandbox (`sql/202`): a `asaas_ambiente` em `producao`; as edições de dinheiro seguem desligadas até o teste de R$ 5
 - [DEC-330](../decisoes.md#dec-330) · A "Frequência do resumo do teste" (diário ou semanal) nas configurações da ficha, uma lista fechada (`sql/176`)

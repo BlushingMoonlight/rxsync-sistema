@@ -67,12 +67,12 @@ este resumo divergir delas, valem elas. As decisões, uma linha cada, estão no 
   banco e a Central (`sql/147`, a tabela `indicacoes`, os códigos e Financeiro › "Ver as indicações"); a parte 2, os 15%
   e o mês grátis pela fila do 31, no 30 e na rodada do dia (`sql/148`, DEC-298); a parte 3, o criar a conta, o pagar,
   Conta › Indicar uma clínica, o contratar, os Termos v13 e a Política v32 (`sql/149`, DEC-299). A parte 4 ligou o
-  programa (`sql/197`, DEC-342), depois do Asaas em produção (#323), com a chave para tirar uma clínica do programa no caso
-  de abuso (`sql/198`, DEC-354); falta a parte 5, o aviso do mês ganho pela Maria.
+  programa (`sql/203`, DEC-373), depois do Asaas em produção (#323), com a chave para tirar uma clínica do programa no caso
+  de abuso (`sql/204`, DEC-374); falta a parte 5, o aviso do mês ganho pela Maria.
 - DEC-288 (11/12/2026, o item 20 da lista do Jean): o Chatwoot saiu do site (o passo 16 do plano da Maria), com o
   `sql/187` e a Política v38; o chat do site é só o da Maria, pelo `rxsync.chat`. DEC-289: o
   fechamento (o mapa, o índice e este trecho em dia; o pente fino do código, `sql/141`).
-- A fila (DEC-245; nenhuma Issue sem etapa): #220, o Reservio (falta o R-14 da parte P da #168); #66 e #323, o Asaas fora
+- A fila (DEC-245; nenhuma Issue sem etapa): #220, o Reservio (a parte 1 saiu, DEC-365; da parte 2, saiu o assistente de gestão escolher o serviço do Reservio, DEC-368, com a grade do Reservio e a remarcação sem serviço, DEC-371; fica o resto da parte 2 e a parte P da #168); #66 e #323, o Asaas fora
   do sandbox, quando o token de produção sair (o último PR); #168, o roteiro final de testes do Jean; #94, a senha
   própria dos avisos internos; #265, a padronização dos nomes. A #89 e a #167 acompanham todas. O detalhe das tarefas
   do Jean fica na #167; a lista única é a saas-standards#2 (ADR 0015), que só o orquestrador escreve.

@@ -1,0 +1,62 @@
+{
+  "_sobre": "Workflow 24, o agenda_editar no feriado da clínica (decisão do Jean, DEC-366): a consulta 9602 vai para a quinta da semana da âncora, que a clínica pag-ges tem como feriado municipal (regra de teste). A Dra. Ana (9701), médica da consulta, atende das 08:00 às 18:00 todos os dias: o horário cabe na grade e está livre, então só o feriado recusa. Esperado: não grava, o erro é fora_da_grade (o painel de hoje já oferece o \"Permitir encaixe\") com o nome do feriado, e a consulta fica no horário de antes. (antes: psql -f scripts/cenarios/10_pagamento_dados.sql -c \"UPDATE agendamentos SET inicio = '@DIA+1@ 09:00-03', fim = '@DIA+1@ 09:30-03' WHERE id = 9602\" -c \"INSERT INTO grade_medicos (cliente_id, medico_id, dia_semana, hora_inicio, hora_fim) SELECT 'pag-ges', 9701, d, '08:00', '18:00' FROM generate_series(0, 6) d\" -c \"INSERT INTO feriados_regras (chave, nome, tipo, mes, dia, codigo_ibge) VALUES ('teste-9602', 'Feriado de teste', 'municipal', EXTRACT(MONTH FROM DATE '@DIA+3@')::int, EXTRACT(DAY FROM DATE '@DIA+3@')::int, '9999999')\" -c \"INSERT INTO feriados_config (cliente_id, ativo, uf, codigo_ibge, cidade) VALUES ('pag-ges', true, 'SP', '9999999', 'Cidade de teste') ON CONFLICT (cliente_id) DO UPDATE SET codigo_ibge = '9999999'\")",
+  "_sessao": "pag-ges",
+  "inicio": "Porteiro",
+  "itens": [
+    {
+      "body": {
+        "acao": "agenda_editar",
+        "dados": {
+          "id": "9602",
+          "nome_paciente": "Gabi Gestão",
+          "telefone_paciente": "11977771002",
+          "servico": "Primeira consulta",
+          "observacoes": "",
+          "forcar": false,
+          "inicio": "@DIA+3@T13:30:00-03:00",
+          "fim": "@DIA+3@T14:00:00-03:00",
+          "avisar_paciente": true
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
+      }
+    }
+  ],
+  "fixos": {
+    "Webhook": [
+      {
+        "body": {
+          "acao": "agenda_editar",
+          "dados": {
+            "id": "9602",
+            "nome_paciente": "Gabi Gestão",
+            "telefone_paciente": "11977771002",
+            "servico": "Primeira consulta",
+            "observacoes": "",
+            "forcar": false,
+            "inicio": "@DIA+3@T13:30:00-03:00",
+            "fim": "@DIA+3@T14:00:00-03:00",
+            "avisar_paciente": true
+          }
+        },
+        "headers": {
+          "x-rxsync-origem": "rxsync-site-2026",
+          "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
+        }
+      }
+    ]
+  },
+  "ate": "Responder agenda",
+  "_espera": [
+    "\"ok\":false",
+    "\"erro\":\"fora_da_grade\"",
+    "\"feriado\":\"Feriado de teste\"",
+    "\"de\":\"@DM+1@ 09:00\",\"avisos\":0"
+  ],
+  "_nao_espera": [
+    "\"agendado\":true"
+  ],
+  "_depois_sql": "SELECT to_char(inicio AT TIME ZONE 'America/Sao_Paulo', 'DD/MM HH24:MI') AS de, (SELECT count(*)::int FROM remarcacao_avisos WHERE agendamento_id = 9602) AS avisos FROM agendamentos WHERE id = 9602"
+}

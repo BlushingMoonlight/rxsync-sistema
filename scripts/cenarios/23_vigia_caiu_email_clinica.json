@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 23 (DEC-223): a vigia confirma a queda (2ª checagem seguida fora do ar). Esperado: o alerta ao Jean (Notificar (conexão)) e o e-mail à clínica (moldura da P12) com \"WhatsApp desconectado: a assistente não está respondendo\" e o caminho Conta › Assinatura e WhatsApp › WhatsApp da clínica. (antes: psql -c \"INSERT INTO estado_workflows (workflow, chave, valor) VALUES ('23_conexao', 'pag-ess', jsonb_build_object('falhas', 1, 'avisado', false, 'desde', '28/11/2026, 10:00:00'))\")",
+  "_sobre": "Workflow 23 (DEC-223): a vigia confirma a queda (2ª checagem seguida fora do ar). Esperado: o alerta ao Jean (Notificar (conexão)) e o e-mail à clínica (moldura da P12) com \"WhatsApp desconectado: a assistente não está respondendo\" e o caminho da tela Hoje, botão \"Reconectar\" (DEC-352). (antes: psql -c \"INSERT INTO estado_workflows (workflow, chave, valor) VALUES ('23_conexao', 'pag-ess', jsonb_build_object('falhas', 1, 'avisado', false, 'desde', '28/11/2026, 10:00:00'))\")",
   "inicio": "Mudou a conexão?",
   "itens": [
     {
@@ -39,7 +39,7 @@
     "ess@clinica.test",
     "WhatsApp desconectado — Clínica Pagamento Essencial",
     "WhatsApp desconectado: a assistente não está respondendo, Dra. Ana.",
-    "Conta › Assinatura e WhatsApp › WhatsApp da clínica",
+    "a tela Hoje, botão “Reconectar”",
     "desde 28/11/2026, 10:00:00",
     "max-width:600px",
     "[{\"avisado\":\"true\",\"clinica\":\"true\"}]"

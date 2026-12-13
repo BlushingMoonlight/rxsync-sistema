@@ -1,0 +1,35 @@
+{
+  "_sobre": "Workflow 23 (DEC-352, o teste em paralelo): a clínica no ar, com o WhatsApp na caixa 9361 e a assistente pausada de propósito pelo painel (ativo NAO), abre o teste, que reaproveita a caixa do teste 9362. Esperado: grava só a caixa do teste, o website_token e a chave do painel; o inbox_id continua a caixa do WhatsApp e o ativo continua NAO (antes, o teste trocava a caixa e gravava o ativo SIM, desfazendo a pausa). (antes: psql -c \"INSERT INTO cadastro (cliente_id, nome_exibicao, email, plano, status, ativo, instancia_evolution, data_golive, inbox_id, inbox_id_whatsapp, inbox_id_teste, website_token, token_autoedicao, pausa_painel_em) VALUES ('CLI-T352', 'Clínica Teste Paralelo', 't352@clinica.test', 'Essencial', 'Ativo', 'NAO', 'cli-t352', '2026-10-01 10:00:00', '9361', '9361', '9362', 'WtokTeste352', 'Tok352abcdefghijkmnopqrstuv1', '2026-12-11 09:00')\")",
+  "inicio": "Montar dados do teste",
+  "itens": [
+    {}
+  ],
+  "ate": "Gravar inbox no cadastro",
+  "fixos": {
+    "Achar cliente": [
+      {
+        "cliente_id": "CLI-T352",
+        "email": "t352@clinica.test",
+        "nome_exibicao": "Clínica Teste Paralelo",
+        "inbox_id": "9361",
+        "inbox_id_whatsapp": "9361",
+        "inbox_id_teste": "9362",
+        "website_token": "WtokTeste352",
+        "token_autoedicao": "Tok352abcdefghijkmnopqrstuv1"
+      }
+    ],
+    "Conferir inbox de teste": [
+      {
+        "id": 9362,
+        "website_token": "WtokTeste352"
+      }
+    ]
+  },
+  "_depois_sql": "SELECT inbox_id, inbox_id_teste, ativo FROM cadastro WHERE cliente_id = 'CLI-T352'",
+  "_espera": [
+    "[{\"inbox_id\":\"9361\",\"inbox_id_teste\":\"9362\",\"ativo\":\"NAO\"}]"
+  ],
+  "_nao_espera": [
+    "\"ativo\":\"SIM\""
+  ]
+}

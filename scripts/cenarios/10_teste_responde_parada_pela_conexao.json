@@ -1,0 +1,33 @@
+{
+  "_sobre": "Workflow 10 (DEC-352, resposta 3): a clínica no ar está parada só pela desconexão do WhatsApp (ativo NAO, pausa_conexao_em). A mensagem chega pela caixa do teste. Esperado: o \"Ler cadastro\" acha a clínica (o teste responde enquanto ela reconecta; nada vai ao WhatsApp). (antes: psql -c \"INSERT INTO cadastro (cliente_id, nome_exibicao, email, plano, status, ativo, instancia_evolution, data_golive, inbox_id, inbox_id_whatsapp, inbox_id_teste, pausa_conexao_em) VALUES ('CLI-T353', 'Clínica CLI-T353', 'cli-t353@clinica.test', 'Essencial', 'Ativo', 'NAO', 'cli-t353', '2026-10-01 10:00:00', '9371', '9371', '9372', '2026-12-11 18:00')\")",
+  "inicio": "Ler cadastro",
+  "itens": [
+    {}
+  ],
+  "ate": "Ler cadastro",
+  "fixos": {
+    "Webhook": [
+      {
+        "body": {
+          "account": {
+            "id": 1
+          },
+          "inbox": {
+            "id": 9372
+          },
+          "conversation": {
+            "id": 6301,
+            "meta": {
+              "sender": {
+                "phone_number": ""
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "_espera": [
+    "\"cliente_id\":\"CLI-T353\""
+  ]
+}

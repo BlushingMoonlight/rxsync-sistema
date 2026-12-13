@@ -1,0 +1,54 @@
+{
+  "_sobre": "Workflow 10 (DEC-352, resposta 4): no teste (a conversa na caixa do teste da clínica), a IA pede criar_agendamento. Esperado: nada é gravado na agenda (a vaga continua livre para os pacientes); a IA recebe o resultado teste_nao_grava. (antes: psql -f scripts/cenarios/10_agenda_dados.sql)",
+  "inicio": "Qual ferramenta a IA pediu?",
+  "itens": [
+    {
+      "ferramenta": "criar_agendamento"
+    }
+  ],
+  "ate": "Responder sem gravar (teste)",
+  "fixos": {
+    "Ler cadastro": [
+      {
+        "cliente_id": "ag",
+        "inbox_id": "7701",
+        "inbox_id_teste": "7702",
+        "fuso_horario": "America/Sao_Paulo",
+        "recursos": {}
+      }
+    ],
+    "Webhook": [
+      {
+        "body": {
+          "account": {
+            "id": 1
+          },
+          "inbox": {
+            "id": 7702
+          },
+          "conversation": {
+            "id": 6301,
+            "meta": {
+              "sender": {
+                "phone_number": ""
+              }
+            }
+          }
+        }
+      }
+    ],
+    "Ver a resposta da IA": [
+      {
+        "nome": "criar_agendamento",
+        "ferramenta": "criar_agendamento"
+      }
+    ]
+  },
+  "_espera": [
+    "teste_nao_grava",
+    "Responder sem gravar (teste)"
+  ],
+  "_nao_espera": [
+    "→ criar_agendamento"
+  ]
+}

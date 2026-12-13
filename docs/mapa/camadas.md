@@ -45,19 +45,19 @@ nós que chamam a Evolution, no 05, 10, 12, 13, 23, 25 e 31), `Chatwoot - Bot As
 | 01 | Sistema - Alerta de erro | 7 | falha de qualquer workflow | Postgres RXSync, Resend | P17 | 5 |
 | 02 | Sistema - Avisos | 16 | chamado por outro workflow (DEC-296); /notificar-github; a cada 1 h | Postgres RXSync, Resend | P17 | 11 |
 | 03 | Sistema - Limpeza de dados | 20 | cron 13 3 * * * | Postgres RXSync | P19 | 11 |
-| 04 | Sistema - Central do administrador | 24 | /central | Postgres RXSync, Resend | P13 | 103 |
-| 05 | Sistema - Coleta da central | 15 | cron 50 23 * * *; a cada 10 min; /central-github | Postgres RXSync, Evolution API | P13 | 2 |
+| 04 | Sistema - Central RXSync | 24 | /central | Postgres RXSync, Resend | P13 | 103 |
+| 05 | Sistema - Coleta da Central | 15 | cron 50 23 * * *; a cada 10 min; /central-github | Postgres RXSync, Evolution API | P13 | 2 |
 | 06 | Sistema - Assistente da Central | 28 | chamado por outro workflow | Postgres RXSync, OpenAI account | P13 | 14 |
 | 10 | Atendimento - IA de atendimento | 132 | /chatwoot; chamado pelo próprio 10 (ferramentas da IA, DEC-296) | Chatwoot - Bot Assistente RXSync, Postgres RXSync, OpenAI account, Evolution API | P03 | 71 |
 | 11 | Atendimento - Lembretes e fila de espera | 36 | a cada 10 min | Postgres RXSync, Chatwoot - Bot Assistente RXSync | P07 | 4 |
 | 12 | Atendimento - Integração de agenda | 33 | /integracao-agenda; a cada 2 min; chamado pelo 24 e pelo 10 (DEC-296) | Postgres RXSync, Evolution API | P05 | 60 |
-| 13 | Atendimento - Assistente do dono | 75 | /assistente-dono; a cada 15 min; chamado por outro workflow | Postgres RXSync, OpenAI account, Chatwoot - Bot Assistente RXSync, Evolution API | P10 | 54 |
+| 13 | Atendimento - Assistente de gestão | 75 | /assistente-dono; a cada 15 min; chamado por outro workflow | Postgres RXSync, OpenAI account, Chatwoot - Bot Assistente RXSync, Evolution API | P10 | 54 |
 | 14 | Atendimento - Relacionamento | 23 | a cada 10 min | Postgres RXSync, Chatwoot - Bot Assistente RXSync | P07 | 3 |
 | 20 | Clientes - Cadastro | 21 | /cadastro | Postgres RXSync, Resend | P01 | 13 |
 | 21 | Clientes - Liberar onboarding | 9 | a cada 10 min | Postgres RXSync, Resend | P02 | 1 |
 | 22 | Clientes - Receber onboarding | 24 | /onboarding | Postgres RXSync, Resend | P02 | 6 |
 | 23 | Clientes - Conexão e go-live | 71 | /conectar; a cada 1 min; a cada 10 min; ? | Postgres RXSync, Evolution API, Chatwoot - Admin, Resend | P02 | 18 |
-| 24 | Clientes - Painel do cliente | 87 | /autoedicao | Postgres RXSync, Resend, Chatwoot - Bot Assistente RXSync, Asaas Sandbox | P09 | 126 |
+| 24 | Clientes - Painel da clínica | 87 | /autoedicao | Postgres RXSync, Resend, Chatwoot - Bot Assistente RXSync, Asaas Sandbox | P09 | 126 |
 | 25 | Clientes - Controle do teste grátis | 58 | a cada 1 h | Postgres RXSync, Resend, Evolution API, Chatwoot - Admin, Asaas Sandbox | P12 | 19 |
 | 26 | Clientes - API para extensões | 17 | /api | Postgres RXSync | P16 | 5 |
 | 27 | Clientes - Avisos de eventos | 12 | a cada 1 min; /avisos-teste | Postgres RXSync | P16 | 2 |
@@ -254,7 +254,7 @@ olhou os 34 e-mails no Gmail e no Outlook. **Sem teste:** o texto das mensagens 
 | --- | --- | --- | --- |
 | Evolution API (`rxsync-evolution-93znus-2c5a61-187-127-49-110.sslip.io`) | WhatsApp das clínicas | credencial `Evolution API`; chamam a Evolution de verdade: 05, 10, 12, 13, 23, 25 e 31 | P02, P03 |
 | Chatwoot (`rxsync-chatwoot-7680ea-187-127-49-110.sslip.io`) | as conversas e as caixas das clínicas (o chat do site saiu, DEC-288) | credenciais `Chatwoot - Bot…` e `Chatwoot - Admin`; webhook assinado do 10; `config_segredos` | P03, P07, P19 |
-| Asaas da RXSync (hoje o sandbox) | assinatura, taxa e cobrança das clínicas | credenciais `Asaas Sandbox` e `Asaas webhook`; `/webhook/asaas`; `rx_asaas_api` | P11 |
+| Asaas da RXSync (produção desde o `sql/202`, DEC-372) | assinatura, taxa e cobrança das clínicas | credenciais `Asaas Sandbox` e `Asaas webhook`; `/webhook/asaas`; `rx_asaas_api` | P11 |
 | Asaas de cada clínica | link de pagamento por consulta | a chave cifrada em `integracoes_pagamento`; `/webhook/asaas-clinica` | P08 |
 | Resend | e-mails enviados e recebidos | credencial `Resend`; `/webhook/email-recebido` (assinado) | P18, P01 |
 | OpenAI | a assistente, o assistente de gestão, o mini teste, a IA da Central, áudio, fotos e PDFs | credencial `OpenAI account` | P03, P10, P01, P13 |

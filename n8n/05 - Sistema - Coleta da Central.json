@@ -1,0 +1,560 @@
+{
+  "id": "HMbRgvxT6Ej7fgMt",
+  "name": "05 - Sistema - Coleta da Central",
+  "active": true,
+  "nodes": [
+    {
+      "id": "0d42fd9b-cc83-4dc8-9e8e-b6b5a0620d24",
+      "name": "Leia-me",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -300,
+        -300
+      ],
+      "parameters": {
+        "content": "## Coleta da Central RXSync\n\n- **23h50:** foto diária dos indicadores (`rx_central_foto_dia`, 25 meses).\n- **A cada 10 minutos:** pergunta à Evolution o estado do WhatsApp de cada clínica no ar (só leitura; o 23 continua avisando quando cai).\n- **Webhook (GitHub):** a Action \"Central: dados do GitHub\" manda as últimas execuções e a contagem de Issues, com o token de deploy (o mesmo do 02).\n\nNão guarda execuções que deram certo.",
+        "height": 320,
+        "width": 380,
+        "color": 4
+      }
+    },
+    {
+      "id": "30b732c0-fb99-498f-86da-ae087019ff71",
+      "name": "Todo dia às 23h50",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "50 23 * * *"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "8df7f345-8bed-4179-a6a0-9358ff02efc0",
+      "name": "Tirar foto do dia",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        220,
+        0
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Foto diária dos indicadores da Central (sql/027): só números, sem dado pessoal.\nSELECT rx_central_foto_dia() AS dia;",
+        "options": {}
+      },
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
+    },
+    {
+      "id": "001a26e2-9e64-4bf4-a7bc-6194009bdf64",
+      "name": "A cada 10 minutos",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        220
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 10
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "92f4fd70-66fe-4fe4-906c-2618558e6569",
+      "name": "Quem vigiar",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        220,
+        220
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- As mesmas clínicas que o workflow 23 vigia: no ar, com WhatsApp conectado pela RXSync.\nSELECT cliente_id, btrim(instancia_evolution) AS instancia FROM cadastro WHERE upper(btrim(ativo)) = 'SIM' AND COALESCE(btrim(data_golive), '') <> '' AND COALESCE(btrim(instancia_evolution), '') <> '' AND btrim(status) IN ('Ativo', 'Em teste') AND (COALESCE(btrim(inbox_id_whatsapp), '') = '' OR btrim(inbox_id) = btrim(inbox_id_whatsapp)) ORDER BY row_number;",
+        "options": {}
+      },
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
+    },
+    {
+      "id": "912f9fd7-cdf8-4468-bc58-f6f5f4850bf9",
+      "name": "Estado do WhatsApp",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "onError": "continueRegularOutput",
+      "position": [
+        440,
+        220
+      ],
+      "parameters": {
+        "url": "=https://rxsync-evolution-93znus-2c5a61-187-127-49-110.sslip.io/instance/connectionState/{{ $json.instancia }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          },
+          "timeout": 10000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "7RJK1QI2PSCAwlSg",
+          "name": "Evolution API"
+        }
+      }
+    },
+    {
+      "id": "ae4518a0-e792-4826-9231-9adda8ab9c3f",
+      "name": "Montar lista",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        220
+      ],
+      "parameters": {
+        "jsCode": "// Junta cada clínica com a resposta da Evolution (mesma ordem; mesma leitura do workflow 23) e manda a lista ao banco.\nconst clientes = $('Quem vigiar').all().map(i => i.json);\nconst estados = $input.all().map(i => i.json);\nconst lista = clientes.map((c, k) => {\n  const r = estados[k] || {};\n  return { cliente_id: c.cliente_id, estado: String(r?.instance?.state || r?.state || (r?.error ? 'erro' : '') || 'desconhecido').toLowerCase() };\n});\nreturn [{ json: { lista: JSON.stringify(lista) } }];"
+      }
+    },
+    {
+      "id": "49cbc720-9367-4ac0-9fcc-fcc747f0fc5b",
+      "name": "Gravar estado do WhatsApp",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        880,
+        220
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Estado do WhatsApp de cada clínica para a Central (sql/027).\nSELECT rx_central_whatsapp_gravar($1::jsonb) AS clinicas;",
+        "options": {
+          "queryReplacement": "={{ [ $json.lista ] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
+    },
+    {
+      "id": "6d547e43-2549-454d-b44f-d30a10acc6c6",
+      "name": "Webhook (GitHub)",
+      "webhookId": "e2f4659a-a454-43ba-823a-8c190dd67167",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        440
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "central-github",
+        "options": {},
+        "responseMode": "responseNode"
+      }
+    },
+    {
+      "id": "d5a37d2c-504e-475d-8c88-51779c26d549",
+      "name": "Conferir token do GitHub",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        220,
+        440
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Dados do GitHub para a Central (Action central.yml). Só aceita o token guardado em config_segredos (deploy_token),\n-- o mesmo do secret DEPLOY_TOKEN e do workflow 02.\nSELECT EXISTS (SELECT 1 FROM config_segredos WHERE nome = 'deploy_token' AND valor = $1::text AND $1::text <> '') AS ok;",
+        "options": {
+          "queryReplacement": "={{ [ String(($json.headers || {})['x-deploy-token'] || '') ] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
+    },
+    {
+      "id": "f2356ca4-5523-4301-b7af-07292d2bc105",
+      "name": "Token do GitHub vale?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        440,
+        440
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "f958c66b-ee84-4062-8f44-803672e05885",
+              "leftValue": "={{ $json.ok }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      }
+    },
+    {
+      "id": "964cfee4-1db6-4e54-9eae-ffeb4acf226d",
+      "name": "Gravar dados do GitHub",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "onError": "continueRegularOutput",
+      "position": [
+        660,
+        440
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Última foto do GitHub (Actions e Issues) para a tela Sistema (sql/027).\nSELECT rx_central_github_gravar($1::jsonb) AS ok;",
+        "options": {
+          "queryReplacement": "={{ [ JSON.stringify(($('Webhook (GitHub)').first().json.body || {}).dados || {}) ] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
+    },
+    {
+      "id": "e1384f12-f376-4824-a4e6-db31a261bc70",
+      "name": "Notificar (token errado)",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "onError": "continueRegularOutput",
+      "position": [
+        660,
+        640
+      ],
+      "parameters": {
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "h3mha5Vz9UKKlWZM",
+          "cachedResultName": "02 - Sistema - Avisos"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "categoria": "alertas",
+            "texto": "={{ '⚠️ Coleta da Central (/central-github, workflow 05) RECUSADA: token errado ou ausente.\\nDe onde veio: ' + String((($('Webhook (GitHub)').first().json.headers || {})['x-forwarded-for'] || ($('Webhook (GitHub)').first().json.headers || {})['x-real-ip'] || '?')).split(',')[0].trim().slice(0, 60) + '\\nSe não foi o GitHub, o token pode ter vazado (troca no README, \"Trocar o DEPLOY_TOKEN\").' }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "categoria",
+              "displayName": "categoria",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "texto",
+              "displayName": "texto",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "cliente_id",
+              "displayName": "cliente_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "mode": "each",
+        "options": {
+          "waitForSubWorkflow": false
+        }
+      }
+    },
+    {
+      "id": "139e97dc-f6a0-4e79-bbca-7b3958167319",
+      "name": "Responder (ok)",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        880,
+        440
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: true }) }}",
+        "options": {}
+      }
+    },
+    {
+      "id": "f8b33df5-3e71-4ef4-a370-09ed9f56d757",
+      "name": "Responder (token errado)",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        880,
+        640
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: false }) }}",
+        "options": {
+          "responseCode": 401
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// DEC-349 (sql/192): o último ramo de cada gatilho (o n8n 1.x roda os ramos de cima para baixo, um inteiro antes do outro,\n// e para no erro). Devolve os nós que rodaram nesta execução: a rodada só conta para a falha aberta cujo nó está entre\n// eles (o caminho dela; o outro gatilho, outra ação do webhook ou o sub-workflow não fecham a falha de um caminho quebrado).\n// NOS: os nós que \"continuam se falhar\", [nó, saída de erro] (0 = o item com o campo error na saída normal; N = a saída de\n// erro N): se um deles falhou, a rodada não é sucesso. TODOS: os nós do workflow. As duas listas são geradas; o\n// verificar.mjs confere. PORTA: a chamada sem assinatura ou token certo nunca conta (DEC-119).\nconst NOS = [[\"Estado do WhatsApp\", 0], [\"Gravar dados do GitHub\", 0], [\"Notificar (token errado)\", 0]];\nconst TODOS = [\"Todo dia às 23h50\", \"Tirar foto do dia\", \"A cada 10 minutos\", \"Quem vigiar\", \"Estado do WhatsApp\", \"Montar lista\", \"Gravar estado do WhatsApp\", \"Webhook (GitHub)\", \"Conferir token do GitHub\", \"Token do GitHub vale?\", \"Gravar dados do GitHub\", \"Notificar (token errado)\", \"Responder (ok)\", \"Responder (token errado)\"];\nconst PORTA = () => true;\nif (!PORTA()) return [];\nconst rodou = n => { try { return $(n).isExecuted === true; } catch (e) { return false; } };\nconst falhou = ([n, s]) => {\n  try {\n    const x = $(n);\n    if (!x.isExecuted) return false;\n    return s ? x.all(s).length > 0 : x.all().some(i => i && i.json && typeof i.json === 'object' && 'error' in i.json && Object.keys(i.json).length <= 3);\n  } catch (e) { return false; }\n};\nconst comErro = NOS.filter(falhou).map(([n]) => n);\nconst nos = TODOS.filter(n => rodou(n) && !comErro.includes(n));\nreturn [{ json: { workflow: $workflow.name, execucao: String($execution.id || ''), teve_erro: comErro.length > 0, nos: nos.concat(comErro) } }];"
+      },
+      "id": "4c828851-c7bd-5d53-93ea-29c3d157d93e",
+      "name": "Conferir erros da rodada",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -300,
+        1040
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- DEC-349 (sql/192), o padrão dos monitores de rotina (o recovery threshold do Sentry Crons): soma a rodada só nas falhas\n-- abertas deste workflow cujo nó rodou nesta execução (o caminho dela), uma vez por execução; 3 seguidas, o 01 manda\n-- \"Voltou a funcionar\". Com erro de um nó que \"continua se falhar\", a sequência delas zera. Sem falha aberta, nada.\nSELECT rx_central_rodada_ok($1::text, $2::text, $3::boolean, $4::jsonb) AS falhas_com_sucesso;",
+        "options": {
+          "queryReplacement": "={{ [ $json.workflow, $json.execucao, $json.teve_erro, JSON.stringify($json.nos || []) ] }}"
+        }
+      },
+      "id": "c7fd9b3d-a7e2-5d77-8136-9a1a8d22dc75",
+      "name": "Registrar rodada com sucesso",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        -40,
+        1040
+      ],
+      "executeOnce": true,
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Todo dia às 23h50": {
+      "main": [
+        [
+          {
+            "node": "Tirar foto do dia",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Conferir erros da rodada",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "A cada 10 minutos": {
+      "main": [
+        [
+          {
+            "node": "Quem vigiar",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Conferir erros da rodada",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Quem vigiar": {
+      "main": [
+        [
+          {
+            "node": "Estado do WhatsApp",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Estado do WhatsApp": {
+      "main": [
+        [
+          {
+            "node": "Montar lista",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Montar lista": {
+      "main": [
+        [
+          {
+            "node": "Gravar estado do WhatsApp",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook (GitHub)": {
+      "main": [
+        [
+          {
+            "node": "Conferir token do GitHub",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Conferir erros da rodada",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Conferir token do GitHub": {
+      "main": [
+        [
+          {
+            "node": "Token do GitHub vale?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Token do GitHub vale?": {
+      "main": [
+        [
+          {
+            "node": "Gravar dados do GitHub",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Notificar (token errado)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gravar dados do GitHub": {
+      "main": [
+        [
+          {
+            "node": "Responder (ok)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Notificar (token errado)": {
+      "main": [
+        [
+          {
+            "node": "Responder (token errado)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Conferir erros da rodada": {
+      "main": [
+        [
+          {
+            "node": "Registrar rodada com sucesso",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "saveDataSuccessExecution": "none",
+    "errorWorkflow": "lOXNywTs0XXrWmuu",
+    "timezone": "America/Sao_Paulo",
+    "executionOrder": "v1",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": true
+  }
+}

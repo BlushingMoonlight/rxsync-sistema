@@ -1,0 +1,23 @@
+{
+  "_sobre": "Workflow 13 (DEC-368): a clínica sem o Reservio conectado não recebe a regra do serviço do Reservio (as instruções ficam iguais às de antes). Dados inventados. (antes: psql -f scripts/cenarios/12_reservio_dados.sql -c \"UPDATE cadastro SET dono_pode_editar = 'SIM', assistente_dono_ativa = 'SIM' WHERE cliente_id IN ('rsv-cli', 'rsv-sem')\")",
+  "_espera": [
+    "\"cliente_id\":\"rsv-sem\"",
+    "\"reservio_txt\":\"\""
+  ],
+  "_nao_espera": [
+    "SERVIÇO DO RESERVIO"
+  ],
+  "inicio": "Webhook (assistente)",
+  "itens": [
+    {
+      "body": {
+        "mensagem": "Marca a Ana amanhã às 10h."
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-rxsync-painel": "cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd"
+      }
+    }
+  ],
+  "ate": "Achar cliente"
+}

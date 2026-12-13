@@ -55,6 +55,6 @@ SELECT pg_temp.ok(NOT COALESCE(rx_push_publica_gravar('B' || repeat('A', 85)), f
 SELECT pg_temp.ok((rx_painel_push('push_inscrever', repeat('ab', 32), '{"endpoint": "https://fcm.googleapis.com/fcm/send/abcdefgh", "chave": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"}') -> 'resposta' ->> 'ok') = 'true', 'painel: inscrição pela sessão');
 INSERT INTO atendimento_chamados (cliente_id, motivo) VALUES ('CLI-PNL-A', 'Quer falar com alguém');
 SELECT pg_temp.ok((rx_painel_push('push_resumo', '', '{"endpoint": "https://fcm.googleapis.com/fcm/send/abcdefgh", "chave": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"}') -> 'resposta' ->> 'chamados') = '1', 'painel: o resumo só com o número de chamados');
-SELECT pg_temp.ok(jsonb_array_length(rx_push_destinos('painel_chamado', 'CLI-PNL-A') -> 'destinos') = 1, 'painel: "Precisam de você" vai aos aparelhos da clínica');
+SELECT pg_temp.ok(jsonb_array_length(rx_push_destinos('painel_chamado', 'CLI-PNL-A') -> 'destinos') = 1, 'painel: "Precisa de você" vai aos aparelhos da clínica');
 SELECT pg_temp.ok(rx_painel_acao_nivel('push_resumo') = 'todos', 'painel: as ações das notificações valem para todos');
 ROLLBACK;

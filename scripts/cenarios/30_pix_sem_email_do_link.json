@@ -42,7 +42,7 @@
   "_depois_sql": "SELECT asaas_assinatura_id, asaas_taxa_id, asaas_taxa_em FROM cadastro WHERE cliente_id = 'CLI-PIX-1'",
   "_espera": [
     "Desligar avisos do cliente? [saída 0]",
-    "POST https://api-sandbox.asaas.com/v3/customers/cus_pix",
+    "POST https://api.asaas.com/v3/customers/cus_pix",
     "\"notificationDisabled\":true}",
     "Criar assinatura (simulado)",
     "\"nextDueDate\":\"2099-11-18\"",

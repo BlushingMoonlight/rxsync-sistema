@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 23, pente fino da camada 4 (T-04): o e-mail \"Sua assistente está no ar\" cita o botão do painel pelo nome de verdade, \"Reconectar ou trocar o número\" (Conta › WhatsApp da clínica), e não um \"Reconectar\" que não existe.",
+  "_sobre": "Workflow 23, pente fino da camada 4 (T-04), atualizado pela DEC-352: o e-mail \"Sua assistente está no ar\" cita o botão do painel pelo nome e pelo lugar de agora, \"Reconectar\" na tela Hoje, e não o caminho antigo (Conta › WhatsApp da clínica).",
   "inicio": "Ligar a FAQ",
   "itens": [
     {
@@ -37,9 +37,9 @@
   "ate": "Notificar (no ar)",
   "_espera": [
     "Avisar o cliente",
-    "botão “Reconectar ou trocar o número”, no seu painel"
+    "botão “Reconectar”, na tela Hoje do seu painel"
   ],
   "_nao_espera": [
-    "botão “Reconectar”"
+    "Conta › WhatsApp da clínica"
   ]
 }

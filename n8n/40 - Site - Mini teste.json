@@ -5,7 +5,7 @@
   "nodes": [
     {
       "id": "88911433-0013-4fce-8ad8-c1e2fb59340b",
-      "name": "Nota: Mini teste",
+      "name": "Leia-me",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [

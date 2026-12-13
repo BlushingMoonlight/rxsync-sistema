@@ -1,0 +1,67 @@
+{
+  "inicio": "Um de cada vez",
+  "itens": [
+    {
+      "cliente_id": "CLI-CNX-PRE",
+      "instancia": "cli-cnx-pre",
+      "nome_exibicao": "Clínica Conexão Pré",
+      "inbox_id_atual": "",
+      "email": "pre@clinica.test",
+      "modalidade": "teste",
+      "token_autoedicao": "",
+      "token_novo": "Abcdefghijkmnopqrstuvwxyz234",
+      "numero_cadastro": "41988880202",
+      "origem": "ciclo"
+    },
+    {
+      "cliente_id": "CLI-CNX-PRE2",
+      "instancia": "cli-cnx-pre2",
+      "nome_exibicao": "Clínica Conexão Dois",
+      "inbox_id_atual": "",
+      "email": "pre2@clinica.test",
+      "modalidade": "teste",
+      "token_autoedicao": "",
+      "token_novo": "Bbcdefghijkmnopqrstuvwxyz234",
+      "numero_cadastro": "41988880303",
+      "origem": "ciclo"
+    }
+  ],
+  "seguir": true,
+  "mostrar_corpo_http": true,
+  "simular": {
+    "Estado da instância": {
+      "_por_vez": [
+        [{ "instance": { "instanceName": "cli-cnx-pre", "state": "open" } }],
+        [{ "instance": { "instanceName": "cli-cnx-pre2", "state": "open" } }]
+      ]
+    },
+    "Buscar instância": {
+      "_por_vez": [
+        [{ "instance": { "instanceName": "cli-cnx-pre", "ownerJid": "5541977776666@s.whatsapp.net" } }],
+        [{ "instance": { "instanceName": "cli-cnx-pre2", "ownerJid": "5541966665555@s.whatsapp.net" } }]
+      ]
+    },
+    "Buscar inboxes": [
+      { "payload": [{ "id": 7, "name": "Outra Clínica", "channel_type": "Channel::Api", "webhook_url": "https://evo.test/chatwoot/webhook/cli-outra" }] }
+    ],
+    "Desconectar o outro número (go-live)": [{ "status": "SUCCESS" }],
+    "Avisar o dono (outro número no go-live)": [{ "id": "email_teste" }]
+  },
+  "_sobre": "Simulador (DEC-360): o laço do \"Um de cada vez\" do 23 dá a volta de verdade. O ciclo de 5 minutos traz duas clínicas antes do go-live, cada uma com outro número conectado (não o escolhido). O \"Ainda não, tenta depois\" (noOp) roda e devolve a vez ao \"Um de cada vez\", que solta a segunda clínica; o ramo de cima de cada nó roda inteiro antes do de baixo (a ordem v1 do n8n 2.x). Esperado: as duas são desconectadas, cada dono recebe o próprio e-mail e ficam as duas marcas. Antes do simulador novo, o noOp parava o caminho e a segunda clínica nunca rodava. (antes: psql -f scripts/cenarios/23_conexao_dados.sql -c \"UPDATE cadastro SET numero_whatsapp = '41988880202' WHERE cliente_id = 'CLI-CNX-PRE'\" -c \"INSERT INTO cadastro (cliente_id, nome_exibicao, email, plano, status, ativo, instancia_evolution, token_conexao, token_autoedicao, data_golive, numero_whatsapp) VALUES ('CLI-CNX-PRE2', 'Clínica Conexão Dois', 'pre2@clinica.test', 'Essencial', 'Em implantação', 'NAO', 'cli-cnx-pre2', 'CnxPre2bcdefghijkmnopqrstuvw', '', '', '41988880303')\")",
+  "_depois_sql": "SELECT string_agg(chave, ',' ORDER BY chave) AS marcas, (SELECT string_agg(ativo, ',' ORDER BY cliente_id) FROM cadastro WHERE cliente_id LIKE 'CLI-CNX-PRE%') AS ativos FROM estado_workflows WHERE workflow = '23_golive_outro_numero'",
+  "_espera": [
+    "Avisar o dono (outro número no go-live) (simulado) → Ainda não, tenta depois → Um de cada vez → Estado da instância (simulado)",
+    "Outro número apareceu conectado — Clínica Conexão Pré",
+    "Outro número apareceu conectado — Clínica Conexão Dois",
+    "pre@clinica.test",
+    "pre2@clinica.test",
+    "\"marcas\":\"CLI-CNX-PRE,CLI-CNX-PRE2\",\"ativos\":\"NAO,NAO\""
+  ],
+  "_nao_espera": [
+    "Ligar o cliente",
+    "não simulado",
+    "41977776666",
+    "41966665555",
+    "❌ Erro"
+  ]
+}

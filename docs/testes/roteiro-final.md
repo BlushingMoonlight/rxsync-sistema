@@ -1,7 +1,7 @@
 # RXSync: o roteiro final de testes do Jean (#168)
 
 O roteiro único que o Jean roda no iPad, de ponta a ponta, com tudo no ar: o servidor novo da Fase 4, o Reservio (#220 e
-#223) e o Asaas da RXSync (#66; no sandbox, que vale como a produção até o token de produção sair). É a **etapa 4 da fila** (DEC-245). Este arquivo é a fonte do roteiro: a
+#223) e o Asaas da RXSync na produção (#66). É a **etapa 4 da fila** (DEC-245). Este arquivo é a fonte do roteiro: a
 #168 aponta para cá, e os resultados vão nos comentários dela, passo a passo, com ✅ ou ❌.
 
 Cada passo diz o que fazer e o que tem de acontecer. Quando der diferente, anote o passo e o que apareceu, e mande.
@@ -25,10 +25,9 @@ Nunca escreva token, senha ou dado de paciente na #168 nem aqui. Nos testes, use
 
   A parte P foi reescrita.
 - **A Nova consulta e a Remarcar do painel** voltaram a gravar: o 24 recusava o fim com milissegundos, que é como o painel o manda, e respondia "Confira o nome, o telefone e o horário" (corrigido no #325). Os passos A4, D4, M2 e P6 dependem disso.
-- **O Asaas da RXSync segue no sandbox** (#66): o sistema trata o sandbox como se fosse a produção, e a troca é o
-  último PR da fila, quando a conta de produção liberar o token. Até lá, nenhuma cobrança é de verdade; mesmo assim, a
-  clínica descartável (item 3) não conecta o WhatsApp: sem ir ao ar, o teste não gera cobrança. Se conectar (parte O),
-  faça a exclusão (parte E7) antes do fim do teste.
+- **O Asaas da RXSync está na produção** (#66, DEC-372): cobrança dali em diante é de verdade. A clínica descartável
+  (item 3) não chega a ser cobrada, desde que não conecte o WhatsApp: sem ir ao ar, o teste não gera cobrança. Se
+  conectar (parte O), faça a exclusão (parte E7) antes do fim do teste.
 - **O formulário da AVX saiu do RXSync** (DEC-229): a parte L perdeu o passo 2.
 - **Política v28 e Termos v10** (parte F).
 - **A prospecção saiu** (DEC-224): o cartão de Métricas passa a se chamar "Custo de IA (assistente da Central)" (parte K).
@@ -51,7 +50,7 @@ Cada comando termina com `;`. Para sair, `\q`. Onde o roteiro diz "Terminal:", r
 |---|---|---|---|
 | 1 | **Dois e-mails que você abre no iPad** | O do dono da RX-TESTE (`jean@rxsync.com.br`) e um segundo para fazer o papel da secretária | O segundo não pode estar no cadastro de nenhuma clínica nem entrar no painel de outra (o e-mail é único no sistema) |
 | 2 | **Senha do painel da RX-TESTE** (a clínica de teste) | Equipe, Baixar meus dados, o pedido de exclusão, os acessos, a importação (G) e o Projeto 1 (M e N) só funcionam entrando com e-mail, senha e código | rxsync.com.br/painel/, botão "Criar senha", com o e-mail do cadastro da RX-TESTE |
-| 3 | **Uma clínica descartável em teste grátis** | Testar a exclusão de verdade (na interna é só "simulado"), o fim do contrato (parte J) e, se quiser, os lembretes e a pesquisa (parte O) | contratar.html, "Começar 7 dias grátis", com um e-mail seu e um CNPJ ou CPF que possa usar. Sem conectar o WhatsApp, o teste não vai ao ar e o Asaas (no sandbox) não cobra nada |
+| 3 | **Uma clínica descartável em teste grátis** | Testar a exclusão de verdade (na interna é só "simulado"), o fim do contrato (parte J) e, se quiser, os lembretes e a pesquisa (parte O) | contratar.html, "Começar 7 dias grátis", com um e-mail seu e um CNPJ ou CPF que possa usar. Sem conectar o WhatsApp, o teste não vai ao ar e o Asaas (já na produção) não cobra nada |
 | 4 | **Chave sandbox do Asaas na RX-TESTE** (parte B) | Link por consulta e pagamento | Terminal: `SELECT cliente_id, ativo, ambiente, conta_nome, status, conectado_em FROM integracoes_pagamento WHERE cliente_id = 'RX-TESTE';`. Sem linha (o normal na clínica de teste nova): em Agenda › Ajustes da agenda › Receber dos pacientes, escolha "Asaas da clínica" em "Como a clínica recebe" e toque em "Conectar o Asaas", com uma chave `$aact_hmlg_` (do sandbox, nunca a de produção) |
 | 5 | **WhatsApp conectado na RX-TESTE** (partes A, B, H, M, N e P) | O link pela conversa, os lembretes, a pausa, o Projeto 1 (workflow 23, conexão e go-live) e a assistente com o Reservio | Conecte na RX-TESTE. Sem isso, as partes A2, B2, H2, M, N e P3 a P5 ficam para depois. Quando conectar, A2, B2, M e N podem rodar no mesmo dia |
 | 6 | **Conta de teste do Reservio** (nunca a de uma clínica) | A integração (DEC-173 e DEC-248) | Uma conta só para teste no Reservio (a API é do plano Pro), com 2 profissionais e 4 serviços. Para conectar, tenha o token e o ID do negócio. Sem ela, a parte P fica só nos testes automáticos |
@@ -500,11 +499,20 @@ a primeira clínica de verdade pode conectar.
     - Toque num deles. ✅ O botão vira "Salvar" com a hora.
     - Salve. ✅ "Lançada também no Reservio…" e a reserva no Reservio na hora.
     - Tente salvar sem escolher o serviço. ✅ "Escolha o serviço do Reservio." e nada é gravado.
-  - **Remarcar.** Toque na consulta e em "Remarcar".
-    - ✅ A folha abre com "Manter" o horário escolhido.
+  - **Remarcar pela folha.** Toque na consulta marcada com o serviço do Reservio e em "Remarcar".
+    - ✅ A folha abre com "Marcada para:" (o dia, a hora e o serviço), os 7 dias a partir de hoje e, no dia tocado, os horários livres que vêm do Reservio.
+    - Toque noutro dia. ✅ Os livres mudam para aquele dia; num dia sem vaga, "Nenhum horário livre neste dia. Escolha outro dia."
+    - Toque num horário livre. ✅ A janela "Remarcar a consulta de …?" mostra o "De" e o "Para" e diz "Livre no Reservio", que a reserva antiga entra em "Para fazer no Reservio" e que depois não há "Desfazer".
+    - Toque em "Remarcar". ✅ "Remarcada para …", a reserva nova no Reservio na hora e a tarefa da reserva antiga, **feito pela equipe**; a mensagem rápida vem sem "Desfazer".
+  - **Remarcar à mão.** Abra a consulta de novo e vá em Remarcar › "Outro dia ou hora à mão".
+    - ✅ Abre o formulário da consulta, com "Manter" o horário escolhido.
     - Corrija só o telefone e salve. ✅ "Salvo.", sem nada novo no Reservio.
-    - Se a interna tiver médicos (o "Dr. Teste" da parte M), abra "Remarcar" de novo e troque o médico ou o tipo. ✅ O "Manter" sai, e a folha pede um dos horários livres.
-    - Remarque de novo, agora tocando num horário livre. ✅ "Remarcada também no Reservio" e a tarefa da reserva antiga, **feito pela equipe**.
+    - Se a interna tiver médicos (o "Dr. Teste" da parte M), volte a Remarcar › "Outro dia ou hora à mão" e troque o médico ou o tipo. ✅ O "Manter" sai, e o formulário pede um dos horários livres.
+  - **Arrastar na Agenda** (no computador ou no iPad, na grade do dia). Arraste a consulta com o serviço do Reservio para um horário livre.
+    - ✅ Nada é gravado ao soltar: abre a mesma janela, com "Livre no Reservio" e o aviso de que não há "Desfazer".
+    - Toque em "Voltar ao horário antigo". ✅ A consulta continua onde estava.
+    - Arraste de novo e toque em "Remarcar". ✅ Como na folha: a reserva nova no Reservio, a tarefa da antiga e a mensagem rápida sem "Desfazer".
+    - Arraste para um horário ocupado no Reservio. ✅ "Esse horário não está livre no Reservio", com até 3 horários livres perto dele e "Deixar como estava"; nada é gravado.
   - **Horário que foi ocupado.** Abra "Nova consulta", escolha um horário livre e, antes de salvar, ocupe esse horário direto no Reservio. Salve.
     ✅ "O Reservio não tem … livre", com outros horários, e a consulta não é criada.
   - **Cancelar consulta.** ✅ "Cancele também no Reservio" e a tarefa com **a equipe** (nunca "o paciente cancelou pelo WhatsApp").
