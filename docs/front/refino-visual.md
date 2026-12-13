@@ -273,7 +273,7 @@ conferidor de SEO incluído) e a conferência do fluxo das telas dela.
 | 1 | a página inicial: os defeitos (o cartão "Resposta em segundos" e o aviso de cookies sem tapar nada), a seção "Segurança" e a paleta própria do `<style>` dela para o Âncora | **concluída** |
 | 2 | as outras páginas e o modelo dos guias (os 16 montados de novo; o `guias.css` na escala de 8 tamanhos) | **concluída** |
 | 3 | o painel: o botão flutuante sem cobrir conteúdo, o estado do WhatsApp sem repetir no Hoje; depois do código do arrastar para remarcar (DEC-363) | **concluída** |
-| 4 | a Central (o valor em reais sem quebrar a 390 px, só o contador do Hoje vermelho), a limpeza final (o CSS sem uso, as pranchetas e o ramo `capturas-refino-visual` fora) e o `metodo.md` no estado de depois | a Central **concluída**; a limpeza final e o `metodo.md` a fazer |
+| 4 | a Central (o valor em reais sem quebrar a 390 px, só o contador do Hoje vermelho), a limpeza final (o CSS sem uso, as pranchetas e o ramo `capturas-refino-visual` fora) e o `metodo.md` no estado de depois | a Central **concluída**; a limpeza final, o `metodo.md` e o estado do WhatsApp repetido em Hoje (decisão do Jean) a fazer |
 
 **O que a etapa 1 fez (13/12/2026, `rxsync`):**
 
@@ -326,16 +326,17 @@ conferidor de SEO incluído) e a conferência do fluxo das telas dela.
   fixa com a sombra de flutuante; o botão, a chave, a barra de progresso e o "salvo" com a curva do Âncora nos tempos de
   sempre. O fundo segue branco (o cinza saiu do plano).
 - **Os defeitos:** o balão "Assistente de gestão" cobria o fim do painel lateral fixo (do iPad deitado em diante); agora
-  esse painel também reserva 104 px embaixo e rola por dentro. Em Hoje, o estado do alto não repete mais o bloco
-  "WhatsApp da clínica" (como a faixa do WhatsApp, DEC-352) e volta nas outras telas; o teste da assistente segue em
-  Assistente e no estado do alto das outras telas.
+  esse painel também reserva 104 px embaixo e rola por dentro. O estado do WhatsApp repetido em Hoje (no alto e no bloco
+  "WhatsApp da clínica") ficou como está: tirar um dos dois muda texto (o 2º passo do tour de Hoje aponta o estado do
+  alto, e "O que mudou no painel" diz que ele fica sempre no alto), e o ajuste fino não muda texto. Fica para o Jean
+  decidir (seção 8, a etapa 4).
 - **A limpeza:** saíram as regras sem uso (`.so-leitor`, `.marca-tr`, `.marca-p` e a página "com anotação",
   `.anotada`).
 - **O fluxo:** conferido tela por tela sem mudar texto, seção nem nome de botão. As capturas de antes e depois de Hoje,
   Agenda, Pacientes, Resultados, Assistente, Conta e de três ajustes a 390, 820 e 1024 px, com a medida de rolar para o
   lado, dos alvos de 44 px e do que o balão cobre (`scripts/painel_capturas.mjs`, com a clínica inventada do
   `painel_prints.mjs`), ficam no artefato da Action "SEO e velocidade", que as faz quando o painel muda. O painel ficou
-  em 395,0 KB (o limite é 400).
+  em 394,9 KB (o limite é 400).
 
 **O que a etapa 4 fez na Central (13/12/2026, `rxsync`):**
 

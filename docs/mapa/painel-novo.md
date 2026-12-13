@@ -337,8 +337,8 @@ passo acontece; ⚠ marca um buraco e diz como o rebranding cobre (ou por que fi
 | Cancelar | equipe | Agenda → consulta → Cancelar → confirmar |
 | Enviar o link de pagamento | equipe | Agenda → consulta → Enviar link → confirmar |
 | Achar um paciente | equipe | Pacientes → buscar → tocar |
-| Conectado ou desconectado (sem botão, DEC-334) | dono, equipe | estado no alto (só leitura); em Hoje, o bloco "WhatsApp da clínica", e o estado do alto não se repete ali (DEC-352, DEC-367) |
-| Testar a assistente | dono | estado no alto › Testar › confirmar (fora de Hoje); ou na tela Assistente, o mesmo botão |
+| Conectado ou desconectado (sem botão, DEC-334) | dono, equipe | estado no alto (só leitura) |
+| Testar a assistente | dono | estado no alto › Testar › confirmar |
 | Mudar o horário de atendimento | dono | Agenda › Ajustes da agenda › Horários de atendimento → Salvar |
 | Mudar um preço | dono | Assistente › O que ela sabe › Valores, convênios e regras → campo (salva ao sair) |
 | Ver os resultados do mês | dono | Hoje › Ver resultados |
@@ -456,7 +456,7 @@ Nível = nível de confirmação (seção 7, regra 8). Workflow 24 quando não d
 | 89 | Conhecer o plano Gestão (vitrine) | onde Pacientes seria usado (Essencial) | cartão do benefício → folha | — | (`recursos` do `abrir`) | dono | uma vez |
 | 90 | ~~Pausar a assistente~~ (saiu, DEC-334: a pausa é pedida à RXSync, que pausa pela Central) | — | — | — | — | — | — |
 | 91 | ~~Retomar~~ (saiu, DEC-334) | — | — | — | — | — | — |
-| 92 | Testar a assistente | estado no alto (fora de Hoje) e Assistente | botão → janela, depois o link | 2 | `salvar` (pendentes) e 23 `testar` | dono | rara |
+| 92 | Testar a assistente | estado no alto e Assistente | botão → janela, depois o link | 2 | `salvar` (pendentes) e 23 `testar` | dono | rara |
 | 93 | ~~Voltar a atender no WhatsApp~~ (saiu, DEC-352: o teste roda em paralelo; o `whatsapp` do 23 só responde `ok` para o painel em cache) | — | — | — | 23 `whatsapp` | — | — |
 | 94 | Sua clínica (7), Jeito de conversar (6), Valores (4), Urgência (6), Limites (3), Informações extras (1) | Assistente, cada assunto | campos · página | salva ao sair | `salvar` | dono | mensal |
 | 94b | Perguntas frequentes (S2, `sql/076`): lista e folha (desde a DEC-187, no arquivo à parte `painel/faq.js`): mudar, remover e adicionar | Assistente › O que ela sabe › Perguntas frequentes | lista · "Salvar as perguntas" | salva a lista inteira, de uma vez | `faq_listar`, `faq_salvar` | dono e equipe | rara |
