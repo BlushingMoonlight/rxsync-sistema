@@ -1,4 +1,4 @@
--- Teste do sql/203 (DEC-373): o programa de indicação ligado. Num banco LOCAL com instalacao/, sql/historico/ e sql/
+-- Teste do sql/203 (DEC-374): o programa de indicação ligado. Num banco LOCAL com instalacao/, sql/historico/ e sql/
 -- aplicados (o banco-modelo dos cenários serve), rodado da raiz do repositório (o \i).
 -- Tudo roda numa transação desfeita no fim; as clínicas, os códigos e os documentos são inventados.
 -- Confere: a chave ligada e só por SQL; com o Asaas em produção, o código de toda clínica que pode indicar vale (e não o

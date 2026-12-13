@@ -1,7 +1,7 @@
 SET LOCAL lock_timeout = '5s';
 SET LOCAL statement_timeout = '60s';
 -- =====================================================================================================================
--- sql/204 · Tirar uma clínica do programa de indicação (DEC-374, a decisão do Jean de 11/12/2026, 14h45): para o caso de
+-- sql/204 · Tirar uma clínica do programa de indicação (DEC-375, a decisão do Jean de 11/12/2026, 14h45): para o caso de
 -- abuso. Entra junto com o sql/203 (o programa ligado), no mesmo PR.
 -- O que é:
 --   1) a tabela indicacao_fora: uma linha por clínica fora do programa (desde quando, o motivo e quem tirou). A clínica
@@ -34,7 +34,7 @@ CREATE TABLE IF NOT EXISTS indicacao_fora (
   motivo text NOT NULL DEFAULT '',
   por text NOT NULL DEFAULT ''
 );
-COMMENT ON TABLE indicacao_fora IS 'As clínicas fora do programa de indicação (sql/204, DEC-374): o caso de abuso. Com a linha, o link dela não vale e ela não ganha meses novos; o que já ganhou fica. Sai a linha, ela volta ao programa. O histórico fica no central_registro (indicacao_fora).';
+COMMENT ON TABLE indicacao_fora IS 'As clínicas fora do programa de indicação (sql/204, DEC-375): o caso de abuso. Com a linha, o link dela não vale e ela não ganha meses novos; o que já ganhou fica. Sai a linha, ela volta ao programa. O histórico fica no central_registro (indicacao_fora).';
 COMMENT ON COLUMN indicacao_fora.cliente_id IS 'O cliente_id da clínica fora do programa (uma linha por clínica).';
 COMMENT ON COLUMN indicacao_fora.desde IS 'Quando o Jean tirou a clínica do programa.';
 COMMENT ON COLUMN indicacao_fora.motivo IS 'O motivo que o Jean escreveu na Central (obrigatório, até 300 letras; nunca vai ao painel).';
@@ -44,7 +44,7 @@ COMMENT ON COLUMN indicacao_fora.por IS 'Quem tirou (jean).';
 CREATE OR REPLACE FUNCTION rx_indicacao_fora(p_cliente text) RETURNS boolean LANGUAGE sql STABLE AS $$
   SELECT EXISTS (SELECT 1 FROM indicacao_fora WHERE cliente_id = COALESCE(p_cliente, ''));
 $$;
-COMMENT ON FUNCTION rx_indicacao_fora(text) IS 'A clínica está fora do programa de indicação? (sql/204, DEC-374): o link, o registro da indicação e o mês grátis perguntam aqui.';
+COMMENT ON FUNCTION rx_indicacao_fora(text) IS 'A clínica está fora do programa de indicação? (sql/204, DEC-375): o link, o registro da indicação e o mês grátis perguntam aqui.';
 
 -- ============================================================ 3) o link deixa de valer
 -- (cópia da do sql/149, com a clínica fora)
@@ -55,7 +55,7 @@ CREATE OR REPLACE FUNCTION rx_indicacao_quem(p_codigo text) RETURNS cadastro LAN
      AND rx_indicacao_pode_indicar(q) AND rx_indicacao_vale_para(q.cliente_id) AND NOT rx_indicacao_fora(q.cliente_id)
    ORDER BY q.row_number LIMIT 1;
 $$;
-COMMENT ON FUNCTION rx_indicacao_quem(text) IS 'A clínica dona do código de indicação, se ela pode indicar, a indicação vale para ela e ela não está fora do programa (sql/149; o fora desde o sql/204, DEC-374); senão, uma linha vazia.';
+COMMENT ON FUNCTION rx_indicacao_quem(text) IS 'A clínica dona do código de indicação, se ela pode indicar, a indicação vale para ela e ela não está fora do programa (sql/149; o fora desde o sql/204, DEC-375); senão, uma linha vazia.';
 
 -- (cópia da do sql/149, com a clínica fora: nulo, como com o programa desligado para ela)
 CREATE OR REPLACE FUNCTION rx_indicacao_painel(p_cliente text) RETURNS jsonb LANGUAGE plpgsql STABLE AS $$
@@ -87,7 +87,7 @@ BEGIN
     'meses', jsonb_build_object('ganhos', v_ganhos, 'usados', v_usados, 'a_usar', v_ganhos - v_usados),
     'gratis', v_gratis, 'lista', v_lista);
 END $$;
-COMMENT ON FUNCTION rx_indicacao_painel(text) IS 'O que o painel mostra da indicação (sql/149, DEC-299; só o dono): pode indicar, o código e o link, os meses (ganhos, usados, a usar), as cobranças que não vão sair e as indicações (o nome e a data só depois do pagamento, Q-IND-7). Nulo com o programa desligado para a clínica ou com ela fora do programa (sql/204, DEC-374).';
+COMMENT ON FUNCTION rx_indicacao_painel(text) IS 'O que o painel mostra da indicação (sql/149, DEC-299; só o dono): pode indicar, o código e o link, os meses (ganhos, usados, a usar), as cobranças que não vão sair e as indicações (o nome e a data só depois do pagamento, Q-IND-7). Nulo com o programa desligado para a clínica ou com ela fora do programa (sql/204, DEC-375).';
 
 -- ============================================================ 4) nenhum mês novo
 -- (cópia da do sql/148, com a clínica fora: a conferência do pagamento não sai e a indicação não vale)
@@ -104,7 +104,7 @@ BEGIN
     'indicação (DEC-298)', NULL);
   RETURN true;
 END $$;
-COMMENT ON FUNCTION rx_indicacao_pedido(bigint, text, text, text, text) IS 'Grava um pedido de indicação na fila do 31 (GET ou DELETE de uma cobrança), um por cobrança (sql/148). Desde o sql/204 (DEC-374): a conferência do pagamento de uma indicação de quem está fora do programa não sai, e a indicação não vale (fora_do_programa).';
+COMMENT ON FUNCTION rx_indicacao_pedido(bigint, text, text, text, text) IS 'Grava um pedido de indicação na fila do 31 (GET ou DELETE de uma cobrança), um por cobrança (sql/148). Desde o sql/204 (DEC-375): a conferência do pagamento de uma indicação de quem está fora do programa não sai, e a indicação não vale (fora_do_programa).';
 
 -- A rede: nenhum mês nasce para quem está fora (o resultado do Asaas já a caminho, o "Vale" do Jean). O mês que já existia
 -- (mes_ganho_em preenchido, como na volta de usando para mes_ganho) não é tocado.
@@ -115,7 +115,7 @@ BEGIN
   END IF;
   RETURN NEW;
 END $$;
-COMMENT ON FUNCTION rx_indicacao_fora_gatilho() IS 'Gatilho da indicacoes (sql/204, DEC-374): o mês novo de uma clínica fora do programa não nasce; a indicação fica "não valeu" (fora_do_programa).';
+COMMENT ON FUNCTION rx_indicacao_fora_gatilho() IS 'Gatilho da indicacoes (sql/204, DEC-375): o mês novo de uma clínica fora do programa não nasce; a indicação fica "não valeu" (fora_do_programa).';
 DROP TRIGGER IF EXISTS indicacoes_fora_trg ON indicacoes;
 CREATE TRIGGER indicacoes_fora_trg BEFORE UPDATE OF estado ON indicacoes
   FOR EACH ROW WHEN (NEW.estado = 'mes_ganho' AND OLD.estado <> 'mes_ganho' AND OLD.mes_ganho_em IS NULL)
@@ -144,7 +144,7 @@ CREATE OR REPLACE FUNCTION rx_indicacao_da_clinica(p_cliente text) RETURNS jsonb
                                         'na_fila', COALESCE(jsonb_agg(cobranca_alvo) FILTER (WHERE estado = 'usando' AND cobranca_alvo <> ''), '[]'))
                 FROM indicacoes WHERE quem_indicou = p_cliente))
 $$;
-COMMENT ON FUNCTION rx_indicacao_da_clinica(text) IS 'O bloco Indicação da ficha › Cobrança da Central (sql/147): quem a indicou, o código dela, quem ela indicou, os meses grátis e, desde o sql/204 (DEC-374), se ela está fora do programa (desde quando e o motivo).';
+COMMENT ON FUNCTION rx_indicacao_da_clinica(text) IS 'O bloco Indicação da ficha › Cobrança da Central (sql/147): quem a indicou, o código dela, quem ela indicou, os meses grátis e, desde o sql/204 (DEC-375), se ela está fora do programa (desde quando e o motivo).';
 
 -- A função da Central de antes fica com outro nome (uma vez só); a nova trata o "fora" e o "volta" e passa o resto.
 DO $$ BEGIN
@@ -218,7 +218,7 @@ EXCEPTION WHEN others THEN
   RETURN jsonb_build_object('resposta', jsonb_build_object('ok', false, 'mensagem', 'Não consegui completar (erro interno ' || SQLSTATE || ').'),
     'aviso_equipe', '⚠️ Central RXSync: erro interno na ação "' || p_acao || '" (código ' || SQLSTATE || ').');
 END $$;
-COMMENT ON FUNCTION rx_central_indicacoes(text, text, jsonb, text, text) IS 'Financeiro › "Ver as indicações" da Central (sql/147, DEC-297), pela rx_central_indicacoes_base; desde o sql/204 (DEC-374), a indicacao_marcar com o valor "fora" (tirar a clínica do programa, nível 2, com o motivo) ou "volta" (devolver), na ficha › Cobrança › bloco Indicação. O workflow 04 manda para cá.';
+COMMENT ON FUNCTION rx_central_indicacoes(text, text, jsonb, text, text) IS 'Financeiro › "Ver as indicações" da Central (sql/147, DEC-297), pela rx_central_indicacoes_base; desde o sql/204 (DEC-375), a indicacao_marcar com o valor "fora" (tirar a clínica do programa, nível 2, com o motivo) ou "volta" (devolver), na ficha › Cobrança › bloco Indicação. O workflow 04 manda para cá.';
 
 -- A leitura do orquestrador (sql/194) passa a ler a tabela nova.
 SELECT rx_leitura_liberar();

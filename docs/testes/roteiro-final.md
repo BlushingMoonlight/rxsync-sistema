@@ -25,7 +25,7 @@ Nunca escreva token, senha ou dado de paciente na #168 nem aqui. Nos testes, use
 
   A parte P foi reescrita.
 - **A Nova consulta e a Remarcar do painel** voltaram a gravar: o 24 recusava o fim com milissegundos, que é como o painel o manda, e respondia "Confira o nome, o telefone e o horário" (corrigido no #325). Os passos A4, D4, M2 e P6 dependem disso.
-- **O Asaas da RXSync está na produção** (#66, DEC-372): cobrança dali em diante é de verdade. A clínica descartável
+- **O Asaas da RXSync está na produção** (#66, DEC-373): cobrança dali em diante é de verdade. A clínica descartável
   (item 3) não chega a ser cobrada, desde que não conecte o WhatsApp: sem ir ao ar, o teste não gera cobrança. Se
   conectar (parte O), faça a exclusão (parte E7) antes do fim do teste.
 - **O formulário da AVX saiu do RXSync** (DEC-229): a parte L perdeu o passo 2.

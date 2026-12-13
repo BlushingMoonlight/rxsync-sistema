@@ -259,7 +259,7 @@ Cada ponto leva o rótulo dele: [anotação], [risco aceito, DEC-NNN] ou [pendê
    juntos. O `verificar.mjs` confere as três desde o PR 1 de 22/10/2026 (DEC-140).
 2. **[anotação]** **Gatilhos sem intervalo escrito.** "A cada 5 minutos" (23) e "A cada hora" (25) não têm o intervalo no
    parâmetro e dependem do padrão do n8n.
-3. ~~**Asaas no sandbox**~~: resolvido no `sql/202` (DEC-372), que passou a chave `asaas_ambiente` a `producao`. O número
+3. ~~**Asaas no sandbox**~~: resolvido no `sql/202` (DEC-373), que passou a chave `asaas_ambiente` a `producao`. O número
    fica, porque outros documentos citam os pontos seguintes pelo número.
 4. **[anotação]** **Plano Enterprise da RXSync:** hoje nenhum sistema de fora está ligado à API: o projeto Enterprise que
    usava a API (o do antigo cliente Enterprise) saiu por inteiro em 30/11/2026 (DEC-221). O plano e a API continuam.

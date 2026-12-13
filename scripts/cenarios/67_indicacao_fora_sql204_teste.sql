@@ -1,4 +1,4 @@
--- Teste do sql/204 (DEC-374): tirar uma clínica do programa de indicação (o caso de abuso). Num banco LOCAL com
+-- Teste do sql/204 (DEC-375): tirar uma clínica do programa de indicação (o caso de abuso). Num banco LOCAL com
 -- instalacao/, sql/historico/ e sql/ aplicados (o banco-modelo dos cenários serve), rodado da raiz do repositório (o \i).
 -- Tudo roda numa transação desfeita no fim; as clínicas, os códigos e os documentos são inventados.
 -- Confere: o "fora" pede o nível 2 e o motivo; com a clínica fora, o link não vale (o lead não guarda o código), o painel

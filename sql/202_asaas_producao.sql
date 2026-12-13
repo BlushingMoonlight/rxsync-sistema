@@ -1,4 +1,4 @@
--- sql/202: o Asaas da RXSync sai do sandbox e passa à produção (DEC-372, #66; cumpre a DEC-185).
+-- sql/202: o Asaas da RXSync sai do sandbox e passa à produção (DEC-373, #66; cumpre a DEC-185).
 -- O que é: o SQL da troca, num arquivo só, que entra no Merge junto com a chave de produção colada pelo Jean na
 --   credencial "Asaas Sandbox" do n8n (a chave e o endereço precisam bater). Faz, nesta ordem:
 --   1) a central_config.asaas_ambiente passa a 'producao': os 6 nós que falam com o Asaas da RXSync (24, 25, 30 ×2,
@@ -65,7 +65,7 @@ BEGIN
   IF COALESCE(v_regina, '') <> '' THEN
     DELETE FROM asaas_fotos WHERE cliente_id = v_regina;
     PERFORM rx_central_registrar('asaas_producao', jsonb_build_object('cliente_id', v_regina, 'cobranca_inicio', '2027-01-15',
-      'motivo', 'Asaas na produção (sql/202, DEC-372)'), '', 'sql/202', NULL);
+      'motivo', 'Asaas na produção (sql/202, DEC-373)'), '', 'sql/202', NULL);
   END IF;
 
   -- 5) o que sobrou com número do sandbox (clínicas de verdade): só a conta, nada apagado (DEC-185)
@@ -75,7 +75,7 @@ BEGIN
 
   PERFORM rx_central_registrar('asaas_producao', jsonb_build_object('fila_sandbox', v_fila, 'testes_limpas', v_testes,
     'regina', COALESCE(v_regina, '') <> '', 'sobra_sandbox', v_sobra), '', 'sql/202', NULL);
-  v_texto := '💳 O Asaas da RXSync passou à produção (sql/202, DEC-372).'
+  v_texto := '💳 O Asaas da RXSync passou à produção (sql/202, DEC-373).'
     || CASE WHEN v_testes > 0 THEN ' ' || v_testes || ' clínica(s) de teste sem os números do sandbox.' ELSE '' END
     || CASE WHEN COALESCE(v_regina, '') <> '' THEN ' A CLI-904 (Pix combinado) ganha a assinatura de produção pelo workflow 30, com a primeira cobrança em 15/01/2027 e sem avisos do Asaas.' ELSE '' END
     || CASE WHEN v_fila > 0 THEN ' ' || v_fila || ' pedido(s) do sandbox que estavam na fila não foram enviados (ficaram como falhou).' ELSE '' END

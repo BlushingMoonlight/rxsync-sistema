@@ -1,4 +1,4 @@
--- Teste do sql/202 (DEC-372, #66): a troca do Asaas da RXSync do sandbox para a produção.
+-- Teste do sql/202 (DEC-373, #66): a troca do Asaas da RXSync do sandbox para a produção.
 -- Num banco LOCAL com instalacao/, sql/historico/ e sql/ aplicados (o banco-modelo dos cenários serve; nele o sql/202 já
 -- rodou, por isso o teste volta a chave ao sandbox antes). Tudo roda numa transação desfeita no fim; as clínicas e os
 -- números do Asaas são inventados (a CLI-904 aqui é de teste).
