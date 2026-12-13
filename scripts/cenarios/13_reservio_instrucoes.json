@@ -1,0 +1,22 @@
+{
+  "_sobre": "Workflow 13 (DEC-368): com o Reservio conectado e o \"pode fazer alterações\" ligado, as instruções da IA trazem os nomes dos serviços do Reservio da clínica, para ela entender ou perguntar o serviço antes do \"Confirma?\". Dados inventados. (antes: psql -f scripts/cenarios/12_reservio_dados.sql -c \"UPDATE cadastro SET dono_pode_editar = 'SIM', assistente_dono_ativa = 'SIM' WHERE cliente_id IN ('rsv-cli', 'rsv-sem')\")",
+  "_espera": [
+    "\"cliente_id\":\"rsv-cli\"",
+    "SERVIÇO DO RESERVIO: esta clínica usa o Reservio",
+    "\\\"Consulta online\\\", \\\"Primeira consulta presencial\\\", \\\"Retorno presencial\\\", \\\"Consulta CarePlus\\\", \\\"Procedimento\\\"",
+    "Nunca invente nem escolha um parecido"
+  ],
+  "inicio": "Webhook (assistente)",
+  "itens": [
+    {
+      "body": {
+        "mensagem": "Marca a Ana amanhã às 10h."
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-rxsync-painel": "abababababababababababababababababababababababababababababababab"
+      }
+    }
+  ],
+  "ate": "Achar cliente"
+}
