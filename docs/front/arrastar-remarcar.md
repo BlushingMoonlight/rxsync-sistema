@@ -22,8 +22,9 @@ Os nomes, as datas e o telefone são inventados.
 - Para mudar o horário: abrir a consulta (1) › "Remarcar" (2) › mudar a data e a hora à mão › "Salvar". São pelo menos
   5 toques, com digitação, e a pessoa não vê, ao escolher, quais horários estão livres (com o Reservio, a lista de
   horários livres já aparece, DEC-248).
-- O servidor (o 24, `agenda_editar`) confere a grade e o conflito (o feriado, não: corrigido em 13/12/2026, DEC-366; a
-  leitura dos livres tira o feriado); com conflito ou fora da grade, a folha
+- O servidor (o 24, `agenda_editar`) confere a grade, o conflito e, desde a DEC-366 (decisão do Jean, 13/12/2026), o
+  feriado da clínica (o erro `fora_da_grade`, com o nome do feriado em `feriado`); com conflito, fora da grade ou no
+  feriado, a folha
   oferece "Permitir encaixe" (ação 29), menos com o Reservio conectado. Com o Reservio, "Remarcar" faz a reserva nova lá e
   a antiga vira "Para fazer no Reservio" (`cancelar_antiga`, DEC-173 e DEC-248).
 - **O paciente não é avisado** quando a equipe remarca: nenhuma mensagem sai (a remarcação pela assistente, DEC-104,
@@ -185,12 +186,17 @@ Ficam como estão: "Remarcar", "Permitir encaixe", "Para fazer no Reservio", "De
    (`docs/mapa/painel.md`, `banco.md`, `funcionalidades.md`). Saiu (DEC-366, `sql/200`): a resposta do `agenda_editar`
    traz `aviso_paciente` (`agendado`, `id`, `texto`, `sai_em`, `desfazer`, ou o `motivo` de não avisar); o 24 espera 1
    minuto depois de responder, confere de novo (a consulta confirmada, futura e ainda no horário novo; sem o "Não
-   contatar") e manda pela conversa do WhatsApp da clínica.
+   contatar", também de quem já usou a conversa; com o Reservio, a reserva no horário novo) e manda pela conversa do
+   WhatsApp da clínica, com o texto montado de novo (o médico de agora). Só entra na fila logo depois de uma mudança de
+   horário (a edição que não muda o horário não avisa), uma vez só por consulta (a consulta trancada e o índice único),
+   e nunca com o Reservio sem resposta (o `aviso_reservio`).
 4. **Desfazer:** volta ao horário antigo pelo mesmo `agenda_editar`; com o Reservio, não há "Desfazer" (desfazer seria
    outra reserva lá; resposta 3). Saiu (DEC-366): o `agenda_editar` de volta leva `desfazer_aviso` (o `id` do aviso), e a
    resposta traz `aviso_paciente.desfeito` e a mensagem; com o Reservio conectado, `aviso_paciente.desfazer` vem falso.
 5. **O painel, por último:** o arrastar na grade (Dia e Semana), a janela, a mensagem rápida e a folha "Remarcar" com os
-   horários livres no celular, como na prancheta; os nomes da seção 4.3 entram no dicionário no mesmo PR.
+   horários livres no celular, como na prancheta; os nomes da seção 4.3 entram no dicionário no mesmo PR. O erro
+   `fora_da_grade` com `feriado` (o nome do feriado) diz "É feriado (nome)" no lugar de "Fora dos horários de
+   atendimento".
 
 ## 6. O que fica de fora desta vez
 

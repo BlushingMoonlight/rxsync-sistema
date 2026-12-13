@@ -11047,22 +11047,37 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
   remarcação feita pela equipe com a caixa "Avisar o paciente no WhatsApp" marcada avisa o paciente 1 minuto depois, e
   o "Desfazer" dentro do minuto segura a mensagem.
 - **Decisão:**
-  - **o mesmo `agenda_editar`**, com as mesmas conferências (ocupado e fora da grade e, com o Reservio, o horário lá; o
-    feriado, o `agenda_editar` não confere, nem hoje no "Remarcar": quem o tira é a leitura dos livres, abaixo); o painel só acrescenta `avisar_paciente: true`. Só vale pelo painel (a API e o assistente do dono não avisam);
+  - **o mesmo `agenda_editar`**, com as mesmas conferências (ocupado e fora da grade e, com o Reservio, o horário lá); o
+    painel só acrescenta `avisar_paciente: true`. Só vale pelo painel (a API e o assistente do dono não avisam);
+  - **o feriado** (decisão do Jean, 13/12/2026): o `agenda_editar` passa a recusar gravar num feriado da clínica, como
+    recusa o ocupado e o fora da grade, também no "Remarcar" de hoje e pela API e pelo assistente de gestão. Feriado com o
+    `func_feriados` ligado (`feriado_nome`; o dia em que a clínica marcou que atende conta), no dia do início, no fuso da
+    clínica. O "Permitir encaixe" (`forcar`) passa por cima, como nos outros dois; corrigir o nome, o telefone ou as
+    observações sem mudar o horário não é recusado. A resposta é o erro `fora_da_grade` (o painel de hoje já entende e
+    oferece o "Permitir encaixe") com o nome do feriado em `feriado`;
   - **o aviso espera no banco** (`remarcacao_avisos`, `sql/200`): o 24 grava a remarcação, põe o aviso na fila
     (`rx_remarcacao_aviso_agendar`) e responde à tela com `aviso_paciente` (`agendado`, `id`, `texto`, `sai_em` e
     `desfazer`, falso com o Reservio conectado) ou o motivo de não avisar; depois da resposta, o 24 espera 1 minuto (o nó
     "Esperar 1 minuto") e manda pela conversa do WhatsApp da clínica, como o link de pagamento da equipe;
-  - **o "de" vem do banco**: um gatilho grava em `agendamentos.inicio_anterior` o horário de antes de cada mudança de
-    horário (o `agenda_editar` é uma consulta só). Remarcou duas vezes dentro do minuto: sai um aviso só, do horário que
-    o paciente conhecia para o último; voltou a esse horário: nenhum aviso sai;
+  - **o "de" vem do banco**: um gatilho grava em `agendamentos.inicio_anterior` o horário de antes e em
+    `agendamentos.inicio_mudou_em` a hora de cada mudança de horário (o `agenda_editar` é uma consulta só). O aviso só
+    entra na fila logo depois de uma mudança de horário (30 segundos): a edição que não muda o horário não avisa de uma
+    remarcação antiga. Remarcou duas vezes dentro do minuto: sai um aviso só, do horário que o paciente conhecia para o
+    último; voltou a esse horário: nenhum aviso sai. Duas remarcações juntas da mesma consulta não deixam dois avisos: a
+    `rx_remarcacao_aviso_agendar` começa trancando a consulta, e o índice único de um aviso "esperando" por consulta é a
+    segunda rede;
+  - **com o Reservio, só o horário que ele gravou**: o aviso não entra na fila nem sai quando a consulta está sem a
+    reserva ou com a reserva em outro horário (o 12 não respondeu), e o 24 não põe o aviso na fila quando a remarcação
+    volta com o `aviso_reservio`;
   - **o texto é o da prancheta**, fixo, nunca da IA: "Sua consulta de terça, 15/12, às 09:00 mudou para quinta, 17/12, às
     13:30, com a Dra. Ana Lima. Se não puder, é só responder aqui." (sem médico, sem o "com ..."; o artigo vem do "Dr." ou
     do "Dra." do nome);
   - **o "Desfazer"** é o `agenda_editar` de volta ao horário antigo com `desfazer_aviso` (o número do aviso): o aviso que
     ainda espera fica como desfeito (`rx_remarcacao_aviso_desfazer`) e a resposta diz que nenhuma mensagem saiu;
   - **na hora de sair, tudo é conferido de novo** (`rx_remarcacao_aviso_pegar`): a consulta continua confirmada, futura
-    e no horário novo, e o paciente não pediu o "Não contatar"; o aviso é reservado uma vez só. Sem conversa no WhatsApp
+    e no horário novo, o paciente não pediu o "Não contatar" (pelo telefone da consulta, pelo paciente dela e por quem já
+    usou a conversa dela, numa consulta ou num chamado) e, com o Reservio, a reserva está no horário novo; o texto é
+    montado de novo, com o médico de agora; o aviso é reservado uma vez só. Sem conversa no WhatsApp
     da clínica, fica como não enviado, com o motivo; enviado, conta 1 mensagem na franquia
     (`rx_remarcacao_aviso_marcar`). Erro no envio não tenta de novo (pode ter chegado ao paciente). O texto é apagado
     quando o aviso termina, e o aviso parado por mais de 10 minutos (a execução caiu no meio) não sai mais.
@@ -11084,9 +11099,10 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
   "Desfazer" e a folha "Remarcar" do celular).
 - **Situação:** vigente.
 - **Código antigo:** —
-- **Origem:** a fila do código da DEC-363 (12/12/2026).
-- **Mapa:** `docs/mapa/painel.md` (o `agenda_editar`), `docs/mapa/banco.md` (`remarcacao_avisos` e
-  `agendamentos.inicio_anterior`) e `docs/mapa/funcionalidades.md` (3.14a, em construção).
+- **Origem:** a fila do código da DEC-363 (12/12/2026); a revisão do PR (os 3 bloqueios e as sugestões) e o feriado, a
+  decisão do Jean (13/12/2026).
+- **Mapa:** `docs/mapa/painel.md` (o `agenda_editar`), `docs/mapa/banco.md` (`remarcacao_avisos`,
+  `agendamentos.inicio_anterior` e `agendamentos.inicio_mudou_em`) e `docs/mapa/funcionalidades.md` (3.14a, em construção).
 ### DEC-363
 **O arrastar para remarcar na Agenda, aprovado com as 5 respostas do Jean; o código vem depois**
 - **Data:** 12/12/2026.

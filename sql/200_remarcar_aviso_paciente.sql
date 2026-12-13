@@ -32,13 +32,16 @@ SET client_min_messages = warning;
 -- 1) O horário de antes ------------------------------------------------------------------------------------------------
 ALTER TABLE agendamentos ADD COLUMN IF NOT EXISTS inicio_anterior timestamptz; -- o início antes da última mudança de horário (gatilho do sql/200); vazio = nunca mudou
 COMMENT ON COLUMN agendamentos.inicio_anterior IS 'O início da consulta antes da última mudança de horário, gravado pelo gatilho agendamentos_inicio_anterior (sql/200, DEC-366). É o "de" do aviso de remarcação ao paciente.';
+ALTER TABLE agendamentos ADD COLUMN IF NOT EXISTS inicio_mudou_em timestamptz; -- quando o horário mudou pela última vez (gatilho do sql/200); vazio = nunca mudou
+COMMENT ON COLUMN agendamentos.inicio_mudou_em IS 'Quando o início da consulta mudou pela última vez (clock_timestamp), gravado pelo gatilho agendamentos_inicio_anterior (sql/200, DEC-366). O aviso de remarcação ao paciente só é agendado logo depois de uma mudança de horário (30 segundos): a edição que não muda o horário não avisa de uma mudança antiga.';
 
 CREATE OR REPLACE FUNCTION rx_agenda_inicio_anterior() RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN
   NEW.inicio_anterior := OLD.inicio;
+  NEW.inicio_mudou_em := clock_timestamp();
   RETURN NEW;
 END $$;
-COMMENT ON FUNCTION rx_agenda_inicio_anterior() IS 'Gatilho (sql/200, DEC-366): guarda em inicio_anterior o início de antes quando o horário da consulta muda.';
+COMMENT ON FUNCTION rx_agenda_inicio_anterior() IS 'Gatilho (sql/200, DEC-366): guarda em inicio_anterior o início de antes e em inicio_mudou_em a hora da mudança, quando o horário da consulta muda.';
 DROP TRIGGER IF EXISTS agendamentos_inicio_anterior ON agendamentos;
 CREATE TRIGGER agendamentos_inicio_anterior BEFORE UPDATE OF inicio ON agendamentos
   FOR EACH ROW WHEN (OLD.inicio IS DISTINCT FROM NEW.inicio) EXECUTE FUNCTION rx_agenda_inicio_anterior();
@@ -61,6 +64,9 @@ CREATE TABLE IF NOT EXISTS remarcacao_avisos (
 COMMENT ON TABLE remarcacao_avisos IS 'Arrastar para remarcar (sql/200, DEC-366): o aviso ao paciente que a equipe pediu ao remarcar, esperando 1 minuto para sair (cancelável pelo "Desfazer"). O texto é apagado quando o aviso termina. Quem grava: workflow 24.';
 CREATE INDEX IF NOT EXISTS remarcacao_avisos_esperando ON remarcacao_avisos (cliente_id, agendamento_id) WHERE status IN ('esperando', 'enviando');
 CREATE INDEX IF NOT EXISTS remarcacao_avisos_criado ON remarcacao_avisos (criado_em);
+-- A segunda rede contra a mensagem em dobro (a primeira é a trava da consulta na rx_remarcacao_aviso_agendar): no máximo
+-- um aviso esperando por consulta.
+CREATE UNIQUE INDEX IF NOT EXISTS remarcacao_avisos_um_esperando ON remarcacao_avisos (cliente_id, agendamento_id) WHERE status = 'esperando';
 
 -- O dia e a hora do jeito da prancheta: "terça, 15/12, às 09:00".
 CREATE OR REPLACE FUNCTION rx_remarcacao_quando(p_inicio timestamptz, p_fuso text) RETURNS text LANGUAGE sql STABLE AS $$
@@ -72,11 +78,13 @@ $$;
 COMMENT ON FUNCTION rx_remarcacao_quando(timestamptz, text) IS 'Arrastar para remarcar (sql/200): o dia da semana, a data e a hora no fuso da clínica, como no texto do aviso ao paciente ("terça, 15/12, às 09:00").';
 
 -- Por que esta consulta não tem aviso ao paciente (NULL = pode ter): bloqueio, cancelada, passada, sem telefone válido
--- nem conversa, ou o "Não contatar". A mesma regra na prévia, ao pôr na fila e (de novo) na hora de sair.
+-- nem conversa, o "Não contatar" (pelo telefone da consulta, pelo paciente dela ou por quem já usou a conversa dela) ou,
+-- com o Reservio conectado, o horário ainda não confirmado lá (sem a reserva, ou a reserva em outro horário: o 12 não
+-- respondeu). A mesma regra na prévia, ao pôr na fila e (de novo) na hora de sair.
 CREATE OR REPLACE FUNCTION rx_remarcacao_aviso_motivo(p_cliente text, p_agendamento bigint) RETURNS text LANGUAGE plpgsql STABLE AS $$
 DECLARE a record; v_tel text;
 BEGIN
-  SELECT g.status, g.servico, g.inicio, g.telefone_paciente, g.paciente_id, g.conversa_id INTO a
+  SELECT g.status, g.servico, g.inicio, g.telefone_paciente, g.paciente_id, g.conversa_id, g.externo_id, g.externo_inicio INTO a
     FROM agendamentos g WHERE g.cliente_id = p_cliente AND g.id = p_agendamento;
   IF NOT FOUND THEN RETURN 'Consulta não encontrada.'; END IF;
   IF COALESCE(a.servico, '') = 'BLOQUEIO' OR a.status <> 'confirmado' OR a.inicio <= now() THEN
@@ -85,8 +93,22 @@ BEGIN
   v_tel := regexp_replace(COALESCE(a.telefone_paciente, ''), '\D', '', 'g');
   IF a.conversa_id IS NULL AND rx_tel_chave(v_tel) IS NULL THEN RETURN 'A consulta não tem um telefone válido do paciente.'; END IF;
   IF (v_tel <> '' AND rx_nao_contatar(p_cliente, v_tel))
-     OR EXISTS (SELECT 1 FROM pacientes p WHERE p.cliente_id = p_cliente AND p.paciente_id = a.paciente_id AND p.nao_contatar_em IS NOT NULL) THEN
+     OR EXISTS (SELECT 1 FROM pacientes p WHERE p.cliente_id = p_cliente AND p.paciente_id = a.paciente_id AND p.nao_contatar_em IS NOT NULL)
+     -- O contato da conversa: a mensagem vai pela conversa gravada na consulta, que pode ser de outro telefone (quem
+     -- marcou pelo paciente). Quem já usou essa conversa (outra consulta ou um chamado) e pediu para não receber, não recebe.
+     OR (a.conversa_id IS NOT NULL AND (
+           EXISTS (SELECT 1 FROM agendamentos o WHERE o.cliente_id = p_cliente AND o.conversa_id = a.conversa_id
+                     AND regexp_replace(COALESCE(o.telefone_paciente, ''), '\D', '', 'g') <> ''
+                     AND (rx_nao_contatar(p_cliente, o.telefone_paciente)
+                          OR EXISTS (SELECT 1 FROM pacientes p WHERE p.cliente_id = p_cliente AND p.paciente_id = o.paciente_id AND p.nao_contatar_em IS NOT NULL)))
+        OR EXISTS (SELECT 1 FROM atendimento_chamados c WHERE c.cliente_id = p_cliente AND c.conversa_id = a.conversa_id
+                     AND regexp_replace(COALESCE(c.telefone, ''), '\D', '', 'g') <> '' AND rx_nao_contatar(p_cliente, c.telefone)))) THEN
     RETURN 'O paciente pediu para não receber mensagens.';
+  END IF;
+  -- Com o Reservio conectado, só avisa o horário que o Reservio gravou (B2 da revisão do #476): o 12 sem resposta deixa
+  -- a consulta sem a reserva ou com a reserva no horário de antes, e o paciente não recebe um horário que lá não existe.
+  IF rx_agenda_reservio_exige(p_cliente) AND (a.externo_id IS NULL OR a.externo_inicio IS DISTINCT FROM a.inicio) THEN
+    RETURN 'O Reservio ainda não confirmou o horário novo: nenhum aviso sai.';
   END IF;
   RETURN NULL;
 END $$;
@@ -115,16 +137,24 @@ COMMENT ON FUNCTION rx_remarcacao_aviso_texto(text, timestamptz, timestamptz, bi
 -- desfazer} ou {agendado: false, motivo}. Nunca dá erro: a remarcação já está gravada e não volta por causa do aviso.
 -- O "de" é o horário que o paciente conhecia: se outro aviso desta consulta ainda espera (remarcou duas vezes dentro do
 -- minuto), o "de" é o dele, e ele sai da fila (substituído); se a consulta voltou a esse horário, nenhum aviso sai.
+-- Duas remarcações juntas da mesma consulta não deixam dois avisos (B1 da revisão do #476): a função começa trancando a
+-- consulta, e a outra chamada espera esta terminar; o índice remarcacao_avisos_um_esperando é a segunda rede.
+-- Só agenda logo depois de uma mudança de horário (B3): o agenda_editar que não muda o horário não avisa de uma
+-- remarcação antiga (inicio_mudou_em, do gatilho, nos últimos 30 segundos).
 CREATE OR REPLACE FUNCTION rx_remarcacao_aviso_agendar(p_cliente text, p_agendamento bigint) RETURNS jsonb LANGUAGE plpgsql AS $$
 DECLARE a record; v_de timestamptz; v_texto text; v_id bigint; v_sai timestamptz; v_motivo text;
 BEGIN
+  PERFORM 1 FROM agendamentos WHERE cliente_id = p_cliente AND id = p_agendamento FOR UPDATE;
   -- Aviso que ficou parado (a execução do n8n caiu no meio do minuto): não sai mais e o texto é apagado.
   UPDATE remarcacao_avisos SET status = 'nao_enviada', motivo = 'O envio parou no meio.', texto = '', terminado_em = now()
    WHERE cliente_id = p_cliente AND status IN ('esperando', 'enviando') AND sair_em < now() - interval '10 minutes';
 
   v_motivo := rx_remarcacao_aviso_motivo(p_cliente, p_agendamento);
   IF v_motivo IS NOT NULL THEN RETURN jsonb_build_object('agendado', false, 'motivo', v_motivo); END IF;
-  SELECT g.inicio, g.inicio_anterior, g.medico_id INTO a FROM agendamentos g WHERE g.cliente_id = p_cliente AND g.id = p_agendamento;
+  SELECT g.inicio, g.inicio_anterior, g.inicio_mudou_em, g.medico_id INTO a FROM agendamentos g WHERE g.cliente_id = p_cliente AND g.id = p_agendamento;
+  IF a.inicio_mudou_em IS NULL OR a.inicio_mudou_em <= now() - interval '30 seconds' THEN
+    RETURN jsonb_build_object('agendado', false, 'motivo', 'O horário da consulta não mudou agora: nenhum aviso sai.');
+  END IF;
 
   -- O horário que o paciente conhecia: o do aviso que ainda espera (que sai da fila) ou o de antes desta mudança.
   SELECT r.de_inicio INTO v_de FROM remarcacao_avisos r
@@ -168,7 +198,8 @@ COMMENT ON FUNCTION rx_remarcacao_aviso_desfazer(text, bigint, bigint) IS 'Arras
 
 -- 5) Na hora de sair ---------------------------------------------------------------------------------------------------
 -- Reserva o aviso (esperando → enviando, uma vez só) e confere de novo: a consulta continua confirmada, futura e no
--- horário novo, e o paciente não pediu para não receber. Devolve {sai: true, id, cliente_id, texto, conversa_id,
+-- horário novo, e o paciente não pediu para não receber. O texto é montado de novo na hora (rx_remarcacao_aviso_texto), com
+-- o médico de agora: trocar o médico no meio do minuto não manda o nome antigo. Devolve {sai: true, id, cliente_id, texto, conversa_id,
 -- conta_id, inbox_id, telefone_full, telefone_busca} ou {sai: false, motivo}.
 CREATE OR REPLACE FUNCTION rx_remarcacao_aviso_pegar(p_cliente text, p_aviso bigint) RETURNS jsonb LANGUAGE plpgsql AS $$
 DECLARE r remarcacao_avisos%ROWTYPE; a record; v_inbox text; v_tel text; v_motivo text;
@@ -177,7 +208,7 @@ BEGIN
    WHERE cliente_id = p_cliente AND id = p_aviso AND status = 'esperando' AND sair_em <= now() + interval '5 seconds'
   RETURNING * INTO r;
   IF NOT FOUND THEN RETURN jsonb_build_object('sai', false, 'motivo', 'O aviso não está mais esperando (desfeito, substituído ou já enviado).'); END IF;
-  SELECT g.inicio, g.telefone_paciente, g.conversa_id, g.conta_id INTO a
+  SELECT g.inicio, g.telefone_paciente, g.conversa_id, g.conta_id, g.medico_id INTO a
     FROM agendamentos g WHERE g.cliente_id = p_cliente AND g.id = r.agendamento_id;
   v_tel := regexp_replace(COALESCE(a.telefone_paciente, ''), '\D', '', 'g');
   v_motivo := rx_remarcacao_aviso_motivo(p_cliente, r.agendamento_id);
@@ -188,10 +219,11 @@ BEGIN
   END IF;
   SELECT COALESCE(NULLIF(btrim(x.inbox_id_whatsapp), ''), NULLIF(btrim(x.inbox_id), '')) INTO v_inbox
     FROM cadastro x WHERE x.cliente_id = p_cliente ORDER BY x.row_number LIMIT 1;
-  RETURN jsonb_build_object('sai', true, 'id', r.id, 'cliente_id', p_cliente, 'texto', r.texto, 'conversa_id', a.conversa_id,
+  RETURN jsonb_build_object('sai', true, 'id', r.id, 'cliente_id', p_cliente,
+    'texto', rx_remarcacao_aviso_texto(p_cliente, r.de_inicio, r.para_inicio, a.medico_id), 'conversa_id', a.conversa_id,
     'conta_id', COALESCE(a.conta_id, 1), 'inbox_id', v_inbox, 'telefone_full', v_tel, 'telefone_busca', right(v_tel, 8));
 END $$;
-COMMENT ON FUNCTION rx_remarcacao_aviso_pegar(text, bigint) IS 'Arrastar para remarcar (sql/200, DEC-366): na hora de sair, reserva o aviso e confere a consulta e o "Não contatar" de novo. Quem usa: workflow 24.';
+COMMENT ON FUNCTION rx_remarcacao_aviso_pegar(text, bigint) IS 'Arrastar para remarcar (sql/200, DEC-366): na hora de sair, reserva o aviso, confere a consulta, o "Não contatar" e o Reservio de novo e monta o texto com o médico de agora. Quem usa: workflow 24.';
 
 -- 6) Depois do envio ---------------------------------------------------------------------------------------------------
 -- Aceito (o Chatwoot devolveu a mensagem com id): enviada, guarda a conversa na consulta e conta 1 mensagem enviada na

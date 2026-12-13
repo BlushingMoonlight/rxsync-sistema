@@ -1,0 +1,76 @@
+{
+  "_sobre": "Workflow 24, B2 da revisão do #476 (sql/200, DEC-366): a clínica rsv-cli (Reservio conectado) remarca a consulta 9901 pelo painel, com o serviço e o horário do Reservio e \"Avisar o paciente no WhatsApp\" marcado, mas o 12 não responde. Esperado: a remarcação grava com o aviso_reservio de sempre, e nenhum aviso ao paciente entra na fila (o paciente não recebe um horário que o Reservio não confirmou). (antes: psql -f scripts/cenarios/12_reservio_dados.sql)",
+  "_sessao": "rsv-cli",
+  "inicio": "Porteiro",
+  "itens": [
+    {
+      "body": {
+        "acao": "agenda_editar",
+        "dados": {
+          "id": "9901",
+          "nome_paciente": "Carla Souza",
+          "telefone_paciente": "48988887777",
+          "servico": "Primeira consulta presencial",
+          "observacoes": "",
+          "forcar": false,
+          "inicio": "@DIA+1@T15:00:00-03:00",
+          "fim": "@DIA+1@T15:40:00-03:00",
+          "reservio_servico_id": "s1",
+          "avisar_paciente": true
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
+      }
+    }
+  ],
+  "fixos": {
+    "Webhook": [
+      {
+        "body": {
+          "acao": "agenda_editar",
+          "dados": {
+            "id": "9901",
+            "nome_paciente": "Carla Souza",
+            "telefone_paciente": "48988887777",
+            "servico": "Primeira consulta presencial",
+            "observacoes": "",
+            "forcar": false,
+            "inicio": "@DIA+1@T15:00:00-03:00",
+            "fim": "@DIA+1@T15:40:00-03:00",
+            "reservio_servico_id": "s1",
+            "avisar_paciente": true
+          }
+        },
+        "headers": {
+          "x-rxsync-origem": "rxsync-site-2026",
+          "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
+        }
+      }
+    ]
+  },
+  "ate": "Responder agenda",
+  "simular": {
+    "Levar ao Reservio (12)": [
+      {
+        "error": {
+          "message": "timeout"
+        }
+      }
+    ]
+  },
+  "_ambiente": {
+    "SIMULAR_AGORA": "@DIA+0@T12:00:00-03:00"
+  },
+  "_espera": [
+    "\"ok\":true",
+    "Não consegui falar com a integração do Reservio agora",
+    "\"avisos\":0"
+  ],
+  "_nao_espera": [
+    "Pôr aviso ao paciente na fila",
+    "\"agendado\":true"
+  ],
+  "_depois_sql": "SELECT count(*)::int AS avisos FROM remarcacao_avisos WHERE agendamento_id = 9901"
+}

@@ -87,7 +87,7 @@ erDiagram
 | `integracoes_agenda` | `integracao_reservas_excluidas` | A reserva da consulta cancelada que a equipe excluiu, para a leitura não a trazer de volta (`sql/160`, DEC-313); sai com a integração apagada. |
 | `integracoes_agenda` | `agendamentos` | Consultas importadas ou enviadas ao Reservio levam `externo_plataforma`, `externo_id`, `origem_externa` e `externo_aviso`; desde o `sql/078`, também o serviço, o profissional e o horário que estão no Reservio (`externo_servico_id`, `externo_recurso_id`, `externo_recurso_nome`, `externo_inicio`, `externo_fim`); desde o `sql/158`, `externo_conferido_em` (a última vez que a reserva foi vista lá) e `externo_sumiu_confirmar_em` (a hora da segunda conferência da reserva não encontrada uma vez, DEC-311); desde o `sql/160`, `externo_evento_id` (o código do horário da reserva no Reservio, para a leitura pela data casar pelo código, DEC-313). |
 | `cadastro` | `fila_espera` | Quem espera vaga: nome, telefone, serviço, preferência, situação (aguardando, oferecida, aceita, expirada, removida) e a vaga oferecida. |
-| `agendamentos` | `remarcacao_avisos` | O aviso ao paciente da remarcação feita pela equipe no painel com "Avisar o paciente no WhatsApp" (`sql/200`, DEC-366): o "de" (de `agendamentos.inicio_anterior`, gravado por um gatilho a cada mudança de horário) e o "para", o texto fixo (apagado no fim) e a situação; sai 1 minuto depois, pelo 24, se a consulta ainda estiver no horário novo. |
+| `agendamentos` | `remarcacao_avisos` | O aviso ao paciente da remarcação feita pela equipe no painel com "Avisar o paciente no WhatsApp" (`sql/200`, DEC-366): o "de" (de `agendamentos.inicio_anterior`, gravado por um gatilho a cada mudança de horário, com a hora em `inicio_mudou_em`) e o "para", o texto fixo (apagado no fim) e a situação; só entra na fila logo depois de uma mudança de horário, no máximo um esperando por consulta (a consulta trancada e o índice único `remarcacao_avisos_um_esperando`); com o Reservio, só com a reserva no horário novo; sai 1 minuto depois, pelo 24, se a consulta ainda estiver no horário novo. |
 | `agendamentos` | `fila_espera` | A consulta cancelada vira vaga (`vaga_tratada` marca que já foi tratada) e é oferecida pelo horário; não há código da consulta na fila. |
 
 ## 3. Médicos, tipos de consulta e pré-consulta
@@ -589,6 +589,7 @@ Cada ponto leva o rótulo dele: [anotação], [risco aceito, DEC-NNN] ou [pendê
 
 - **[anotação]** O aviso espera 1 minuto dentro da execução do 24 (o nó "Esperar 1 minuto", depois da resposta à tela). Se o n8n reiniciar nesse minuto, o aviso não sai: fica esperando e a próxima remarcação da clínica o marca como não enviado ("O envio parou no meio."). Nunca sai atrasado nem em dobro (a reserva é uma vez só).
 - **[anotação]** As linhas da `remarcacao_avisos` (sem o texto) ainda não têm prazo de guarda; entram na limpeza do 03 num PR seguinte.
+- **[anotação]** O "Não contatar" da conversa é conferido pelo que o banco sabe dela (as consultas e os chamados com a mesma `conversa_id`); o contato do Chatwoot não é lido de novo na hora de sair.
 
 ### A leitura do orquestrador (sql/194, DEC-353)
 
@@ -1005,7 +1006,7 @@ Registro e limite (`sql/199`, DEC-357): a `leitura_registro` guarda cada consult
 
 Decisões do [registro](../decisoes.md) que valem para esta página. Decisão nova que mexe nesta parte do sistema entra aqui também (DEC-008).
 
-- [DEC-366](../decisoes.md#dec-366) · `sql/200`: a `remarcacao_avisos`, a coluna `agendamentos.inicio_anterior` (gatilho), as `rx_remarcacao_aviso_*` do aviso ao paciente, a `rx_remarcacao_livres` (os horários livres) e a `rx_painel_acao_nivel` com as duas leituras novas
+- [DEC-366](../decisoes.md#dec-366) · `sql/200`: a `remarcacao_avisos`, as colunas `agendamentos.inicio_anterior` e `inicio_mudou_em` (gatilho), o índice único de um aviso esperando por consulta, as `rx_remarcacao_aviso_*` do aviso ao paciente, a `rx_remarcacao_livres` (os horários livres) e a `rx_painel_acao_nivel` com as duas leituras novas
 - [DEC-014](../decisoes.md#dec-014) · Liga/desliga por clínica e por médico
 - [DEC-015](../decisoes.md#dec-015) · O banco só acrescenta; SQL aplicado nunca é editado
 - [DEC-016](../decisoes.md#dec-016) · Código do paciente curto e aleatório
