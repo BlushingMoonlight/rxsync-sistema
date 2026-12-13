@@ -352,8 +352,18 @@ flowchart LR
 - **Visual:** todas as páginas públicas usam o Âncora: `assets/ancora/tokens.css` (cores e tamanhos) antes do estilo da
   página e `assets/ancora/site.css` (a ponte das classes antigas para o Âncora) depois. A página inicial tem o bloco
   "Âncora" no fim do estilo dela. Branco predominante, sem área escura grande, sem degradê nem sombra de cartão, a marca
-  (petróleo) só no botão principal, no link e no selecionado, o verde só para "deu certo", Figtree nos títulos e Inter
-  no resto. O texto da Política e dos Termos não mudou (só o visual da Política e da v7).
+  (petróleo) só no botão principal, no link e no selecionado, o verde só para "deu certo", só a Inter (a Figtree saiu,
+  DEC-367), títulos de uma cor só. O texto da Política e dos Termos não mudou (só o visual da Política e da v7).
+- **O conferidor de SEO e de velocidade (DEC-367):** o `scripts/seo.mjs` do `rxsync` guarda, por página, o título, a
+  descrição, o canonical, o robots, as tags Open Graph, os dados estruturados, os títulos h1 a h3, as marcas
+  `data-origem`, `data-teste` e `data-cta`, as chamadas do gtag (o Analytics e o Ads) e cada imagem (largura, altura e
+  texto alternativo), mais o peso de cada página, no `scripts/seo_referencia.json`; o `verificar_site.mjs` e a Action
+  "SEO e velocidade" recusam o PR que mudar qualquer um deles sem gravar a referência de propósito
+  (`node scripts/seo.mjs --gravar`), a imagem sem medida ou sem `alt` e a página que crescer mais de 5% (ou 10 KB). A
+  mesma Action mede o LCP e o CLS das páginas principais, antes (a base do PR) e depois, a 390 e 1024 px (mediana de 3;
+  recusa o que piorar além da margem, 25% e 300 ms no LCP e 0,02 no CLS, e passar do limite "bom" da web.dev, 2,5 s e
+  0,1, e o CLS que subir mais de 0,05 em qualquer caso) e põe as capturas de antes e depois, a 390, 820 e
+  1024 px, no artefato do PR. Só roda quando o PR mexe no site.
 - **Molde F:** o `onboarding.html` (7 etapas) tem "Passo N de M" e "‹ Voltar" no alto, "Continuar" fixo embaixo no
   celular e termina em "Confira suas respostas", com "Alterar" que volta ao passo. O `contratar.html` tinha 5 passos;
   desde a DEC-285, são 2 (o D1, criar a conta, e o D2, o código), no mesmo molde.
@@ -536,7 +546,7 @@ flowchart LR
   - **no celular:** uma coluna, o índice recolhido no topo (`<details>`), sem barra fixa embaixo. O menu do topo também
     abre com `<details>`.
 
-  Visual do Âncora: Figtree 600 só nos títulos (40 e 28 px; no celular, 30 e 24), Inter no texto (17 px, linha de 28),
+  Visual do Âncora: Inter 600 nos títulos (40 e 28 px; no celular, 30 e 24; a Figtree saiu, DEC-367), Inter no texto (17 px, linha de 28),
   a marca só no botão, no link e no selecionado, cartão sem sombra, alvos de 44 px. As medidas de leitura ficam no
   `guias.css`, com nome (`--guia-…`), porque o `tokens.css` também é do painel e da Central.
 - **Página Guias** (`guias/index.html`): o título, os temas como âncoras (Atendimento, Agenda e faltas, Regras e dados;
@@ -676,6 +686,7 @@ o W-07 e o W-08 (#161) e o N-07 (#101, as promessas sem prova na Política) saí
 Decisões do [registro](../decisoes.md) que valem para esta página. Decisão nova que mexe nesta parte do sistema entra aqui também (DEC-008).
 
 - [DEC-003](../decisoes.md#dec-003) · Mudança no site e no n8n: um PR em cada, n8n primeiro
+- [DEC-367](../decisoes.md#dec-367) · O refino visual (etapa 0): o Âncora refinado (só a Inter, a escala de 8 tamanhos, título de uma cor, cantos, borda suave, tempos, sombra só no que flutua, margem do foco) e o conferidor de SEO e velocidade
 - [DEC-009](../decisoes.md#dec-009) · A demonstração do Enterprise continua no site público
 - [DEC-011](../decisoes.md#dec-011) · Política v8: só o link para os Termos
 - [DEC-042](../decisoes.md#dec-042) · Mini teste sem CAPTCHA, com limites

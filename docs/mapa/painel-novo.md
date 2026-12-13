@@ -773,24 +773,33 @@ borda de campo.
 
 | Nível | Tamanho / linha | Peso |
 | --- | --- | --- |
-| Título da tela | 24 / 32 | 600 |
+| Título da tela | 28 / 34, espaço entre letras -0,015em | 600 |
 | Título de bloco | 18 / 26 | 600 |
-| Número de destaque | 28 / 36 | 600 |
+| Título de seção | 24 / 32 | 600 |
+| Destaque | 20 / 28 | 600 |
+| Número de destaque | 32 / 40, sem quebra de linha | 600 |
 | Corpo | 16 / 24 | 400 |
 | Botão / rótulo de campo | 16 / 24 e 14 / 20 | 500 |
 | Secundário | 14 / 20 | 400 |
 | Pequeno (etiqueta, legenda) | 12 / 16, sem maiúsculas | 500 |
-| Título do site (Figtree) | 32 / 40 no celular, 44 / 52 no computador | 600 |
+| Título do site (display) | de 34 a 48 px, fluido, espaço entre letras -0,025em, numa cor só | 600 |
 
-- Inter em tudo (pesos 400, 500 e 600), com números de largura fixa na página inteira; Figtree só nos títulos do site.
+- **A escala de 8 tamanhos** (DEC-367): 12, 14, 16, 18, 20, 24, 28 e 32 px, mais o display fluido do site; nenhum outro.
+- **Só a Inter** em tudo (pesos 400, 500 e 600), com números de largura fixa na página inteira; a Figtree saiu com os
+  arquivos dela (DEC-367). O título é sempre de uma cor só.
   Texto corrido com até cerca de 70 caracteres por linha.
-- Espaços: 4, 8, 12, 16, 20, 24, 32, 40, 48 (o 64 só entre seções do site). Cantos: 6 (caixa de marcar), 8 (botão,
-  campo), 12 (cartão), 16 (janela e folha); cápsula só em etiquetas de situação.
-- Bordas de 1 px (2 px no campo com erro). Foco: anel de 3 px na marca, afastado 2 px. Sombra só no que flutua (menu e
-  busca leve; janela e folha média); cartão sem sombra; no escuro, sem sombra.
+- Espaços: 4, 8, 12, 16, 20, 24, 32, 40, 48 (o 64 só entre seções do site). Cantos (DEC-367): 6 (caixa
+  de marcar, rótulo e selo de estado), 8 (botão, campo), 12 (cartão), 16 (janela e folha); a cápsula só em avatar, chave,
+  contador, barra de progresso e no estado de conexão; nenhum canto fora dos tokens.
+- Bordas de 1 px (2 px no campo com erro); a divisória das listas é a borda suave (`--borda-suave`), mais leve que o
+  contorno do cartão. Foco: anel de 3 px na marca, afastado 2 px, e a margem de rolagem (`--margem-foco`, 104 px) para a
+  barra fixa e o botão flutuante não cobrirem o campo. Sombra só no que flutua, em duas camadas leves (menu e busca,
+  `--sombra-menu`; janela e folha, `--sombra-janela`; botão flutuante, `--sombra-flutua`); cartão sem sombra; no escuro,
+  sem sombra.
 - Alvo mínimo de 44 px; botão principal e barra de baixo com 48 px. Ícones Lucide de 16, 20 ou 24 px, traço 1,75, na cor
   do texto 2. Toggle de 52 × 32 px.
-- Movimento de 150 a 250 ms; uma microinteração: o "Salvo" com check (até 500 ms), desligada por "Reduzir movimento".
+- Movimento por função (DEC-367): 100 ms (toque e passar do mouse), 200 ms (o padrão), 240 ms (o que entra) e 160 ms (o
+  que sai), nada acima de 250 ms; o "Salvo" com check usa o tempo de entrar; tudo desligado por "Reduzir movimento".
 - Aparência: "Claro ou escuro", claro de padrão; o celular em modo escuro não escurece a página sozinho.
 
 **Regras do painel (onda 1):** cabeçalho branco com borda embaixo (sai o escuro); aba ativa na marca; densidade média;
@@ -810,8 +819,9 @@ no lugar do botão que abriu. Lista completa (22 itens) no plano, aba "P12".
 
 **O que vira teste automático (entrega 2):** no `verificar_site.mjs`, lendo o código: toda cor das páginas migradas
 está nas tabelas acima; `#B4741A` e `#5E676E` não aparecem; `#E3E7E8` nunca em campo; nada abaixo de 12 px; nenhum peso
-acima de 600; Figtree fora do site é erro; números de largura fixa; sombra só em menu, janela e folha; escuro só pela
-escolha; "Reduzir movimento" em toda página; nenhuma animação acima de 300 ms, menos o "Salvo"; o limite de tamanho do
+acima de 600; a Figtree em qualquer lugar é erro (DEC-367); números de largura fixa; sombra só no que flutua; escuro só pela
+escolha; "Reduzir movimento" em toda página; nenhuma animação acima de 250 ms; desde a DEC-367 também a escala de 8
+tamanhos, os cantos dos tokens, a borda suave das listas, a margem do foco e o título de uma cor só; o limite de tamanho do
 painel (proposta: metade dos 405 KB de hoje). Nos testes de tela (Chrome e Safari): todo clicável com 44 px ou mais;
 todo texto com 12 px ou mais e contraste medido contra o fundo real; sem rolagem para o lado em 360 px nem com zoom de
 200%; anel de foco no Tab; com o celular em modo escuro, a página continua branca; com "Reduzir movimento", nada anima.
