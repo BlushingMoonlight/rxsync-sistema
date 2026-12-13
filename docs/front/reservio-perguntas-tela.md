@@ -8,9 +8,10 @@ e escolhe, ao cadastrar uma pergunta, se ela vale para um serviço do Reservio. 
 Jean estão em [reservio-parte-2.md](reservio-parte-2.md) (seção 4, [DEC-374](../decisoes.md#dec-374)); o servidor saiu
 na [DEC-375](../decisoes.md#dec-375) (o 10, o 12 e o `sql/202`), com a chave desligada para todas as clínicas.
 
-**Estado:** o encaixe e a prancheta saíram, sem código do painel nem do servidor. Esperam a resposta do Jean às
-perguntas da seção 6 (Q-10 a Q-16, continuando as de [reservio-parte-2.md](reservio-parte-2.md)); só depois entram o
-servidor do 24 (seção 5) e o código do painel, no `rxsync`.
+**Estado:** o encaixe e a prancheta saíram, e o Jean aprovou a prancheta e as sugestões da seção 6 como estavam
+(Q-10 a Q-16, [DEC-376](../decisoes.md#dec-376)), com a regra para todo o trabalho: o mais simples possível para a
+clínica, sem complicar nada para quem usa. O servidor do 24 (seção 5) e o código do painel, no `rxsync`, vêm num PR
+próprio.
 
 **A prancheta:** `_pranchetas/reservio-perguntas.html` no `rxsync` (a pasta começa com "_": o GitHub Pages não a
 publica), com 5 telas (P1 a P5). As fotos a 390, 820 e 1024 px, feitas pelo `scripts/prancheta_fotos.mjs` de lá, ficam
@@ -129,16 +130,17 @@ assunto, sem cartão dentro de cartão, formulário em uma coluna.
    os grupos, as etiquetas e o estado no índice e em "O que ela faz"; os nomes novos no dicionário e a ação 55 do
    [painel-novo.md](../mapa/painel-novo.md) no PR do mapa daqui.
 
-## 6. Questões abertas para o Jean
+## 6. Decidido pelo Jean em 13/12/2026
 
-Cada uma com a sugestão. Respondidas, viram uma DEC e passam para cá como "decidido".
+As 7 questões, com a sugestão que valeu (todas aceitas como estavam, [DEC-376](../decisoes.md#dec-376)).
 
 10. **Q-10. Onde fica a chave nova?** Sugestão: na página "Perguntas antes de agendar", logo abaixo da chave de sempre,
     no mesmo cartão (P2 e P3). Não na página do Reservio: lá a clínica não procura as perguntas.
 11. **Q-11. O nome na tela.** Sugestão: "Também com o Reservio" debaixo da chave "Perguntas antes de agendar"; fora da
     página ("O que ela faz"), o nome inteiro "Perguntas antes de agendar também com o Reservio".
 12. **Q-12. Quando a chave nova aparece.** Sugestão: só com o Reservio conectado e a chave de sempre ligada. Sem o
-    Reservio, a página fica exatamente como hoje (P1).
+    Reservio, a página fica como hoje (P1); a única diferença é a pergunta de um serviço que sobrou de quando a clínica
+    teve o Reservio, com a etiqueta "Só com o Reservio" (seção 2).
 13. **Q-13. Quais serviços aparecem em "Vale para".** Sugestão: só os que a assistente oferece (os marcados na página do
     Reservio), porque as perguntas só são feitas pelo WhatsApp; com o Reservio, os tipos de consulta saem da lista (P4).
 14. **Q-14. As perguntas que não valem no momento.** Sugestão: nada é apagado; ficam na lista com a etiqueta "Não é feita
