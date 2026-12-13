@@ -10,7 +10,9 @@ faltam da parte 2 da #220 (DEC-365):
 por médico com o Reservio; **DEC-374**, as perguntas antes de agendar com o Reservio e a ordem). A ordem (Q-8): primeiro
 as perguntas antes de agendar, (b), que entram no código com a chave própria desligada; depois a agenda por médico, (a),
 que **só começa depois da resposta do suporte do Reservio** à Q-9 (a reserva aceita o profissional pedido?), pergunta
-que é tarefa do Jean (a lista é a saas-standards#2).
+que é tarefa do Jean (a lista é a saas-standards#2). O servidor do (b) saiu (**DEC-375**: o 10, o 12 e o `sql/202`, com
+a chave própria desligada para todas as clínicas); falta a tela do painel (a chave e o serviço do Reservio na pergunta),
+no `rxsync`, pelo método.
 
 ## 1. O que a API do Reservio diz (a pesquisa)
 
@@ -176,7 +178,9 @@ como já acontece nas clínicas sem o Reservio. A conversa fica um pouco mais lo
    horário direto no Reservio. Hoje a recusa já volta com os horários livres; as respostas ficam na conversa e não se
    pergunta de novo.
 3. **O 10 é o atendimento de verdade da clínica.** A mudança tem de deixar as instruções idênticas às de hoje enquanto
-   a pré-consulta com o Reservio estiver desligada (um cenário confere isso, texto por texto).
+   a pré-consulta com o Reservio estiver desligada. Os cenários `_montar_desligada` conferem isso por trechos (a
+   PRÉ-CONSULTA não aparece e os trechos de sempre do Reservio, sim), não o prompt inteiro; o revisor do #490 comparou
+   as instruções e as ferramentas da chave desligada com as de antes em 960 combinações, e saíram idênticas.
 4. **Dado de saúde.** As respostas nunca vão ao Reservio (nem na nota); ficam só na RXSync, com o prazo de guarda da
    pré-consulta (ainda a decidir, desde o `sql/017`).
 5. **Perguntas presas a um tipo de consulta.** Com o Reservio, os tipos não existem; a pergunta presa a um tipo não é

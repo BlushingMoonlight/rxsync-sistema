@@ -1,0 +1,80 @@
+{
+  "_sobre": "Workflow 10, Montar (DEC-375): na clínica sem o Reservio, a chave própria do Reservio ligada não muda nada: a PRÉ-CONSULTA é a de sempre (criar_agendamento e o tipo_id). Dados inventados. (antes: psql -f scripts/cenarios/12_reservio_dados.sql)",
+  "inicio": "Montar",
+  "itens": [
+    {}
+  ],
+  "ate": "Montar",
+  "fixos": {
+    "Ler cadastro": [
+      {
+        "cliente_id": "rsv-sem",
+        "fuso_horario": "America/Sao_Paulo",
+        "func_agendamento": "SIM",
+        "func_feriados": "NAO",
+        "func_briefing": "SIM",
+        "recursos": {
+          "medicos": true,
+          "empilhamento": true,
+          "preconsulta": true
+        },
+        "plano": "Gestao",
+        "func_medicos": "SIM",
+        "reservio": {
+          "estado": "desligado"
+        },
+        "func_empilhamento": "SIM",
+        "func_preconsulta": "SIM",
+        "func_preconsulta_reservio": "SIM"
+      }
+    ],
+    "Webhook": [
+      {
+        "body": {
+          "conversation": {
+            "id": 1,
+            "meta": {
+              "sender": {
+                "phone_number": "+5548977776666"
+              }
+            }
+          }
+        }
+      }
+    ],
+    "Verificar silêncio humano": [
+      {
+        "payload": []
+      }
+    ],
+    "Resolver mensagem": [
+      {
+        "mensagem_final": "Oi, quero marcar"
+      }
+    ],
+    "Juntar FAQ": [
+      {
+        "faq": ""
+      }
+    ],
+    "Achar pacientes": [
+      {
+        "payload": []
+      }
+    ],
+    "Ler médicos": [
+      {}
+    ]
+  },
+  "_espera": [
+    "antes de chamar criar_agendamento, chame perguntas_preconsulta com o mesmo tipo_id"
+  ],
+  "_nao_espera": [
+    "marcar_reservio, chame perguntas_preconsulta",
+    "servico_id",
+    "AGENDA PELO RESERVIO"
+  ],
+  "_ambiente": {
+    "SIMULAR_AGORA": "@DIA+0@T12:00:00-03:00"
+  }
+}
