@@ -52,7 +52,8 @@
     "\"na_quarta\":0"
   ],
   "_nao_espera": [
-    "\"ok\":true",
+    "\"id\":1",
+    "\"na_quarta\":1",
     "\"erro\":\"conflito\""
   ],
   "_depois_sql": "SELECT count(*)::int AS na_quarta FROM agendamentos WHERE cliente_id = 'pag-ess' AND nome_paciente = 'Carla Inventada' AND (inicio AT TIME ZONE 'America/Sao_Paulo')::date = DATE '@DIA+2@'"
