@@ -1,0 +1,59 @@
+{
+  "_sobre": "Workflow 24, o agenda_criar pelo painel num feriado da clínica (DEC-370, do mesmo jeito que o agenda_editar da DEC-366): a clínica pag-ess (sem médicos) atende das 08:00 às 18:00 de segunda a sexta, e a quarta da âncora é um feriado nacional de teste. A Nova consulta pede a quarta às 09:00, que cabe na grade e está livre: só o feriado recusa. Esperado: não grava, o erro é fora_da_grade (o painel de hoje já oferece o \"Permitir encaixe\") com o nome do feriado. (antes: psql -f scripts/cenarios/10_pagamento_dados.sql -c \"INSERT INTO grade_horarios (cliente_id, dia_semana, hora_inicio, hora_fim) SELECT 'pag-ess', d, '08:00', '18:00' FROM generate_series(1, 5) d\" -c \"INSERT INTO feriados_regras (tipo, nome, mes, dia) SELECT 'nacional', 'Feriado de teste', EXTRACT(MONTH FROM x.d), EXTRACT(DAY FROM x.d) FROM (SELECT date '@DIA+2@' AS d) x\")",
+  "_sessao": "pag-ess",
+  "inicio": "Porteiro",
+  "itens": [
+    {
+      "body": {
+        "acao": "agenda_criar",
+        "dados": {
+          "nome_paciente": "Carla Inventada",
+          "telefone_paciente": "11977770000",
+          "servico": "Consulta",
+          "observacoes": "",
+          "inicio": "@DIA+2@T09:00:00-03:00",
+          "fim": "@DIA+2@T09:30:00-03:00",
+          "forcar": false
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
+      }
+    }
+  ],
+  "fixos": {
+    "Webhook": [
+      {
+        "body": {
+          "acao": "agenda_criar",
+          "dados": {
+            "nome_paciente": "Carla Inventada",
+            "telefone_paciente": "11977770000",
+            "servico": "Consulta",
+            "observacoes": "",
+            "inicio": "@DIA+2@T09:00:00-03:00",
+            "fim": "@DIA+2@T09:30:00-03:00",
+            "forcar": false
+          }
+        },
+        "headers": {
+          "x-rxsync-origem": "rxsync-site-2026",
+          "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
+        }
+      }
+    ]
+  },
+  "ate": "Responder agenda",
+  "_espera": [
+    "\"ok\":false",
+    "\"erro\":\"fora_da_grade\"",
+    "\"feriado\":\"Feriado de teste\"",
+    "\"na_quarta\":0"
+  ],
+  "_nao_espera": [
+    "\"ok\":true",
+    "\"erro\":\"conflito\""
+  ],
+  "_depois_sql": "SELECT count(*)::int AS na_quarta FROM agendamentos WHERE cliente_id = 'pag-ess' AND nome_paciente = 'Carla Inventada' AND (inicio AT TIME ZONE 'America/Sao_Paulo')::date = DATE '@DIA+2@'"
+}
