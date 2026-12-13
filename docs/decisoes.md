@@ -369,8 +369,8 @@ correspondente.
 | [DEC-336](#dec-336) | As mensagens que chegam com o WhatsApp desconectado não são respondidas na reconexão (fica a DEC-272) | vigente | — |
 | [DEC-337](#dec-337) | A `RX-TESTE` é a clínica de teste da cobrança (`sql/180`) e do roteiro de testes; o workflow 02 aceita a `RX-TESTE` | vigente | — |
 | [DEC-343](#dec-343) | APAGA DADO: a clínica de teste antiga, `RX-TESTE-INTERNA`, sai do banco de produção pelo "Excluir" da Central (`sql/186`), com o ok do Jean e o snapshot do dia | vigente | — |
-| [DEC-366](#dec-366) | Arrastar para remarcar: o servidor do aviso ao paciente (o 24 e o `sql/200`): o mesmo `agenda_editar`, o aviso espera 1 minuto no banco e é conferido de novo na hora, o "Desfazer" o segura, o texto fixo da prancheta | vigente | — |
-| [DEC-363](#dec-363) | O arrastar para remarcar na Agenda aprovado (as 5 respostas do Jean): a janela ao soltar, o aviso ao paciente marcado e 1 minuto depois, com o Reservio sem "Desfazer", o bloqueio não arrasta, de 15 em 15 minutos; o código depois | vigente (em construção: o servidor do aviso saiu, DEC-366) | — |
+| [DEC-366](#dec-366) | Arrastar para remarcar: o servidor (o 24 e o `sql/200`): o mesmo `agenda_editar`, o aviso espera 1 minuto no banco e é conferido de novo na hora, o "Desfazer" o segura, o texto fixo da prancheta; os horários livres da consulta (`agenda_livres`) e a prévia do texto (`agenda_aviso_previa`) | vigente | — |
+| [DEC-363](#dec-363) | O arrastar para remarcar na Agenda aprovado (as 5 respostas do Jean): a janela ao soltar, o aviso ao paciente marcado e 1 minuto depois, com o Reservio sem "Desfazer", o bloqueio não arrasta, de 15 em 15 minutos; o código depois | vigente (em construção: o servidor saiu, DEC-366; falta o painel) | — |
 | [DEC-362](#dec-362) | O Pacote B da #265, os nomes do n8n: os workflows 04, 05, 13 e 24 passam a "Central RXSync", "Coleta da Central", "Assistente de gestão" e "Painel da clínica"; os webhooks, os agendamentos, as notas principais e as maiúsculas no padrão da DEC-239; "Precisa de você" no aviso interno do 10; a nota "Sair do sandbox" com os 25 nós. Sem mudar comportamento | vigente | — |
 | [DEC-361](#dec-361) | O 08 avisa a falha do Claude e a reserva ligada antes de perguntar à OpenAI (os dois "Notificar" acima no desenho): quem chama o 08 recebe a resposta da OpenAI, e não a saída do aviso; os cenários que dependiam da ordem antiga foram ajustados | vigente | — |
 | [DEC-360](#dec-360) | O simulador dos cenários segue o n8n 2.x: a ordem v1 (o ramo de cima no desenho roda inteiro antes do de baixo, depth-first; o noOp roda e o laço do "Um de cada vez" dá a volta) e o `{success: true}` do Postgres que roda uma consulta que não é só SELECT e não devolve linha | vigente | — |
@@ -11038,14 +11038,14 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
 - **Mapa:** `docs/mapa/clientes.md` (o ciclo do go-live e as decisões), `docs/mapa/sistema.md` (o conferidor e as decisões)
   e `docs/mapa/funcionalidades.md` (3.57 e 7.45).
 ### DEC-366
-**Arrastar para remarcar: o servidor do aviso ao paciente (o 24 e o `sql/200`), 1 minuto depois e cancelável pelo "Desfazer"**
+**Arrastar para remarcar: o servidor (o 24 e o `sql/200`): os horários livres da consulta, a prévia do texto e o aviso ao paciente, 1 minuto depois e cancelável pelo "Desfazer"**
 - **Data:** 12/12/2026.
 - **Contexto:** o primeiro passo do código da DEC-363 (a fila da seção 5 do `docs/front/arrastar-remarcar.md`): a
   remarcação feita pela equipe com a caixa "Avisar o paciente no WhatsApp" marcada avisa o paciente 1 minuto depois, e
   o "Desfazer" dentro do minuto segura a mensagem.
 - **Decisão:**
-  - **o mesmo `agenda_editar`**, com as mesmas conferências (ocupado, fora da grade, feriado e, com o Reservio, o horário
-    lá); o painel só acrescenta `avisar_paciente: true`. Só vale pelo painel (a API e o assistente do dono não avisam);
+  - **o mesmo `agenda_editar`**, com as mesmas conferências (ocupado e fora da grade e, com o Reservio, o horário lá; o
+    feriado, o `agenda_editar` não confere, nem hoje no "Remarcar": quem o tira é a leitura dos livres, abaixo); o painel só acrescenta `avisar_paciente: true`. Só vale pelo painel (a API e o assistente do dono não avisam);
   - **o aviso espera no banco** (`remarcacao_avisos`, `sql/200`): o 24 grava a remarcação, põe o aviso na fila
     (`rx_remarcacao_aviso_agendar`) e responde à tela com `aviso_paciente` (`agendado`, `id`, `texto`, `sai_em` e
     `desfazer`, falso com o Reservio conectado) ou o motivo de não avisar; depois da resposta, o 24 espera 1 minuto (o nó
@@ -11068,9 +11068,17 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
   workflow novo a cada minuto.
 - **Descartado:** a fila da API (`api_envios`, o 28), que só envia das 8h às 20h, com intervalo entre as mensagens e o
   aviso de evento ao sistema da clínica; o "de" mandado pela tela (o texto só leva o que veio do banco).
-- **Fica para os próximos PRs:** a leitura dos horários livres de uma consulta no 24 (o passo 2 da fila) e o painel no
-  `rxsync` (o arrastar, a janela com o texto à mostra, a mensagem rápida com "Desfazer" e a folha "Remarcar" do
-  celular).
+  - **os horários livres de uma consulta** (o passo 2 da fila; ação `agenda_livres` do 24, `rx_remarcacao_livres`): entre
+    dois dias (até 14), de 15 em 15 minutos, com a mesma duração e o mesmo médico, só onde cabe inteira na grade (a do
+    médico dela no modo médicos, como o `agenda_editar`), não bate em outra consulta, ainda não passou e não é feriado da
+    clínica (com o `func_feriados` ligado; o dia em que ela marcou que atende conta). Com o Reservio conectado, a resposta
+    só diz `reservio: true`, e o painel pede os livres ao 12 (`integracao_horarios`), como na Nova consulta. Só leitura;
+  - **a prévia do texto** (ação `agenda_aviso_previa`, `rx_remarcacao_aviso_previa`): o texto que o paciente receberia
+    se a consulta fosse para o horário dado, com a mesma montagem do aviso (`rx_remarcacao_aviso_texto`) e a mesma regra
+    de quem pode receber (`rx_remarcacao_aviso_motivo`), sem gravar nada; sem a caixa, o motivo em palavra;
+  - as duas leituras valem para o dono e a equipe (`rx_painel_acao_nivel`, cópia do `sql/149`).
+- **Fica para o próximo PR:** o painel no `rxsync` (o arrastar, a janela com o texto à mostra, a mensagem rápida com
+  "Desfazer" e a folha "Remarcar" do celular).
 - **Situação:** vigente.
 - **Código antigo:** —
 - **Origem:** a fila do código da DEC-363 (12/12/2026).
@@ -11105,7 +11113,7 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
   confirmam ao soltar e dão um tempo para desfazer antes de avisar. Com o Reservio, desfazer criaria outra reserva lá.
 - **Descartado:** remarcar ao soltar sem janela; o aviso desmarcado; sem o Reservio só pelo "Remarcar"; arrastar o
   bloqueio agora; andar de 5 em 5 minutos ou livre.
-- **Situação:** vigente (em construção: o servidor do aviso ao paciente saiu, DEC-366).
+- **Situação:** vigente (em construção: o servidor saiu, DEC-366; falta o painel).
 - **Código antigo:** —
 - **Origem:** pedido do Jean de 12/12/2026 e as respostas dele às perguntas da seção 7 do documento.
 - **Mapa:** `docs/mapa/funcionalidades.md` (3.14a, aprovada, a construir); o resto do mapa no PR do código.

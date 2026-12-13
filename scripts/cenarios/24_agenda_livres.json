@@ -1,0 +1,58 @@
+{
+  "_sobre": "Workflow 24, agenda_livres (arrastar para remarcar, sql/200, DEC-366): os horários livres da consulta 9601 (30 minutos, sem médico) de terça a quinta. A grade é das 09:00 às 10:00; na terça, outra consulta ocupa das 09:30 às 10:00; a quarta é feriado. Esperado: terça só 09:00; quarta nenhum; quinta 09:00, 09:15 e 09:30 (09:45 não cabe na grade); nada é gravado. (antes: psql -f scripts/cenarios/10_pagamento_dados.sql -c \"INSERT INTO grade_horarios (cliente_id, dia_semana, hora_inicio, hora_fim) SELECT 'pag-ess', d, '09:00', '10:00' FROM generate_series(1, 5) d\" -c \"UPDATE agendamentos SET inicio = '@DIA+0@ 09:00-03', fim = '@DIA+0@ 09:30-03' WHERE id = 9601\" -c \"INSERT INTO agendamentos (id, cliente_id, nome_paciente, telefone_paciente, servico, inicio, fim, status, criado_por) VALUES (9612, 'pag-ess', 'Outra Pessoa', '11900000098', 'Consulta', '@DIA+1@ 09:30-03', '@DIA+1@ 10:00-03', 'confirmado', 'manual')\" -c \"INSERT INTO feriados_regras (tipo, nome, mes, dia) SELECT 'nacional', 'Feriado de teste', EXTRACT(MONTH FROM x.d), EXTRACT(DAY FROM x.d) FROM (SELECT date '@DIA+2@' AS d) x\")",
+  "_sessao": "pag-ess",
+  "inicio": "Porteiro",
+  "itens": [
+    {
+      "body": {
+        "acao": "agenda_livres",
+        "dados": {
+          "id": "9601",
+          "de": "@DIA+1@",
+          "ate": "@DIA+3@"
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
+      }
+    }
+  ],
+  "fixos": {
+    "Webhook": [
+      {
+        "body": {
+          "acao": "agenda_livres",
+          "dados": {
+            "id": "9601",
+            "de": "@DIA+1@",
+            "ate": "@DIA+3@"
+          }
+        },
+        "headers": {
+          "x-rxsync-origem": "rxsync-site-2026",
+          "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
+        }
+      }
+    ]
+  },
+  "ate": "Responder agenda",
+  "_espera": [
+    "\"ok\":true",
+    "\"reservio\":false",
+    "\"duracao_min\":30",
+    "\"inicio\":\"@DIA+1@T09:00:00-03:00\"",
+    "\"inicio\":\"@DIA+3@T09:00:00-03:00\"",
+    "\"inicio\":\"@DIA+3@T09:15:00-03:00\"",
+    "\"inicio\":\"@DIA+3@T09:30:00-03:00\"",
+    "\"avisos\":0"
+  ],
+  "_nao_espera": [
+    "\"inicio\":\"@DIA+1@T09:15",
+    "\"inicio\":\"@DIA+1@T09:30",
+    "\"inicio\":\"@DIA+2@T",
+    "\"inicio\":\"@DIA+3@T09:45",
+    "Esperar 1 minuto"
+  ],
+  "_depois_sql": "SELECT count(*)::int AS avisos FROM remarcacao_avisos"
+}
