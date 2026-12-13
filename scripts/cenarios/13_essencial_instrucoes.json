@@ -1,0 +1,60 @@
+{
+  "_sobre": "Workflow 13 (DEC-326, sql/173): as instruções do assistente no painel do Essencial não citam as ferramentas do plano Gestão (documentos, lista de espera, pesquisa e recado aos pacientes) e dizem o que responder se a pessoa pedir. Dados inventados.",
+  "inicio": "Montar as instruções (dono)",
+  "ate": "Montar as instruções (dono)",
+  "itens": [
+    {}
+  ],
+  "fixos": {
+    "Achar cliente": [
+      {
+        "cliente_id": "CLI-T173-E",
+        "nome": "Clínica Inventada",
+        "canal": "painel",
+        "sessao": "sessao-inventada",
+        "pode_editar": true,
+        "pagamento_link": false,
+        "rec": {
+          "documentos": false,
+          "fila": false,
+          "pesquisa": false,
+          "recado": false
+        },
+        "fora": [
+          "ver_documentos",
+          "ver_lista_espera",
+          "ver_avaliacoes",
+          "avisar_pacientes"
+        ],
+        "fora_txt": "\n- Não fazem parte do plano desta clínica: ver as fotos e os documentos dos pacientes, a lista de espera, a pesquisa de satisfação e o recado aos pacientes. Se a pessoa pedir, diga que isso faz parte do plano Gestão Inteligente e que a clínica pode mudar de plano em Conta › Plano e pagamento.",
+        "regra_recado": "O recado aos pacientes pelo assistente não faz parte do plano desta clínica. Se pedirem para avisar pacientes, diga que isso faz parte do plano Gestão Inteligente (Conta › Plano e pagamento) e ofereça remarcar ou cancelar as consultas.",
+        "offset": "-03:00",
+        "hoje_iso": "2026-12-10",
+        "agora_txt": "quinta-feira, 10 de dezembro de 2026 10:00",
+        "tz": "America/Sao_Paulo",
+        "info_txt": "- Serviços: Consulta",
+        "historico_txt": "(sem conversa anterior)",
+        "mensagem": "Avisa os pacientes de amanhã."
+      }
+    ],
+    "Ler médicos (dono)": [
+      {
+        "modo_medicos": false,
+        "medicos": []
+      }
+    ]
+  },
+  "_espera": [
+    "Não fazem parte do plano desta clínica",
+    "6. O recado aos pacientes pelo assistente não faz parte do plano desta clínica",
+    "pergunte se quer remarcar ou cancelar.",
+    "as perguntas antes de agendar)."
+  ],
+  "_nao_espera": [
+    "ver_documentos",
+    "ver_lista_espera",
+    "ver_avaliacoes",
+    "avisar_pacientes",
+    "mandar recado operacional"
+  ]
+}

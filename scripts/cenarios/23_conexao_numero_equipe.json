@@ -1,0 +1,46 @@
+{
+  "_sobre": "Workflow 23 (DEC-310, sql/157): alguém da equipe (não o dono) manda um número no pedido do código. Esperado: a recusa (o código para conectar e o número são só do dono), nenhum pedido à Evolution, o WhatsApp da clínica sem mudar e nenhum pedido contado. (antes: psql -f scripts/cenarios/23_conexao_dados.sql -c \"UPDATE cadastro SET modalidade = 'teste', telefone = '41999990101', numero_whatsapp = '41999990101', token_autoedicao = 'PnlPreabcdefghijkmnopqrstuv' WHERE cliente_id = 'CLI-CNX-PRE'; INSERT INTO painel_usuarios (cliente_id, email, senha_hash, papel) VALUES ('CLI-CNX-PRE', 'pre@clinica.test', 'x', 'dono'), ('CLI-CNX-PRE', 'equipe@clinica.test', 'x', 'equipe'); INSERT INTO painel_sessoes (token_hash, usuario_id, cliente_id, expira_em) SELECT rx_central_sha(repeat(CASE papel WHEN 'dono' THEN 'cd' ELSE 'ee' END, 32)), id, cliente_id, now() + interval '8 hours' FROM painel_usuarios WHERE cliente_id = 'CLI-CNX-PRE'\")",
+  "inicio": "Webhook",
+  "itens": [
+    {
+      "body": {
+        "acao": "qr",
+        "numeros": true,
+        "numero": "(41) 98888-0202"
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-real-ip": "10.0.0.1",
+        "x-rxsync-painel": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+      }
+    }
+  ],
+  "simular": {
+    "Estado (link)": [
+      {
+        "instance": {
+          "instanceName": "cli-cnx-pre",
+          "state": "close"
+        }
+      }
+    ],
+    "Pegar QR": [
+      {
+        "pairingCode": "WXYZ5678",
+        "base64": "data:image/png;base64,QRTESTE",
+        "count": 1
+      }
+    ]
+  },
+  "_depois_sql": "SELECT telefone, numero_whatsapp, (SELECT count(*) FROM painel_registro WHERE evento = 'conexao_numero' AND cliente_id = 'CLI-CNX-PRE')::text AS pedidos FROM cadastro WHERE cliente_id = 'CLI-CNX-PRE'",
+  "_espera": [
+    "Só o dono da conta pode fazer isso.",
+    "\"telefone\":\"41999990101\",\"numero_whatsapp\":\"41999990101\",\"pedidos\":\"0\""
+  ],
+  "_nao_espera": [
+    "instance/connect",
+    "codigo_numeros",
+    "5541988880202",
+    "\"ok\":true"
+  ]
+}

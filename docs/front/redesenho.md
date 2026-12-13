@@ -7,9 +7,10 @@
 código**. Este documento junta o fluxo de hoje, atualizado, e aponta para a pesquisa
 ([`pesquisa-design.md`](pesquisa-design.md)). Para o Jean (que aprova) e para a sessão que vai desenhar as pranchetas.
 
-**Estado:** o fluxo e a pesquisa saíram. **Nada de tela, código nem prancheta mudou.** As pranchetas em HTML ficam para
-depois da Fase 4 (o plano `docs/planos/2026-12-01-fase4.md`), porque a Fase 4 troca os endereços do n8n e do chat que
-as páginas usam. As perguntas da pesquisa (Q-RD-1 a Q-RD-8) foram respondidas pelo Jean em 02/12/2026 (DEC-240;
+**Estado:** o fluxo e a pesquisa saíram. **Nada de tela, código nem prancheta mudou por este documento.** As pranchetas
+em HTML ficaram para depois da Fase 4 (o plano `docs/planos/2026-12-01-fase4.md`), porque a Fase 4 trocava os endereços
+do n8n e do chat que as páginas usam; a Fase 4 terminou em 04/12/2026, e a prancheta do contratar saiu pelo cadastro
+progressivo (`docs/front/cadastro-progressivo.md`, DEC-270). As do resto do site e do painel continuam por fazer. As perguntas da pesquisa (Q-RD-1 a Q-RD-8) foram respondidas pelo Jean em 02/12/2026 (DEC-240;
 o card do CFM saiu já, DEC-241).
 
 **As respostas do Jean** estão na DEC-240 e na DEC-241.
@@ -87,7 +88,7 @@ redesenho. Os avisos internos ficam na Central (DEC-184), e o e-mail recebido co
 
 | O quê | Desde | O que muda no redesenho |
 |---|---|---|
-| O projeto do Dr. André e as demonstrações por link saíram | DEC-214 e DEC-221 | nada a desenhar para eles |
+| O projeto do antigo cliente Enterprise e as demonstrações por link saíram | DEC-214 e DEC-221 | nada a desenhar para eles |
 | A prospecção saiu (o rastreio `?ref=` da contratação também) | DEC-224 | a contratação não lê origem de campanha |
 | O formulário da AVX saiu do RXSync | DEC-229 | nada no site do RXSync |
 | O chat do site e o WhatsApp vão para endereços automáticos (Fase 4, trilha 1) | plano da Fase 4, 6.2 (DEC-235, no PR 3 da Fase 4) | as regras de segurança das páginas mudam; o desenho não |
@@ -130,5 +131,5 @@ A Central não entra no redesenho público, mas qualquer token ou componente que
 Nenhuma. As oito da pesquisa (**Q-RD-1 a Q-RD-8**) foram respondidas em 02/12/2026 com as sugestões (DEC-240): o corpo
 do site em 18 px e o painel em 16 px (`--t-corpo-site`); a tela Hoje no celular como prova principal; "segue a WCAG 2.2,
 nível AA" só depois dos testes; o card do CFM já, fora do redesenho (DEC-241); depoimento de médico sem número; o
-sumário do contrato e o direito de arrependimento como tarefas jurídicas do Jean (#167); a animação do topo para depois
+sumário do contrato e os 7 dias para desistir, respondidos pelo Jean em 07/12/2026 (DEC-302: o resumo antes de pagar e os 7 dias por escolha da RXSync); a animação do topo para depois
 de uma volta. Tudo, menos o card do CFM, entra nas pranchetas depois da Fase 4.

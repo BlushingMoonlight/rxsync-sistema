@@ -9,7 +9,7 @@ e-mail). Esta auditoria confere se tudo isso continua no fluxo e no padrão, ou 
 
 **O que ficou de fora:**
 - o código: nada foi mudado nas telas, nos workflows nem no banco (só documentação, neste PR);
-- o projeto do Dr. André (DEC-153) e o app do paciente da demonstração;
+- o projeto do antigo cliente Enterprise (DEC-153) e o app do paciente da demonstração;
 - os guias do site (têm o próprio `guias_telas.mjs` e o PR de cada guia);
 - o que o plano da #225 ainda tem aberto (o PR 11, Asaas em produção, e o item 17).
 

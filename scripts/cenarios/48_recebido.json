@@ -1,0 +1,27 @@
+{
+  "_sobre": "Workflow 48 (sql/182, DEC-341): ligado, o lead.atualizado certo recebe 202 e grava só a situação, a hora e o código. (antes: psql -c \"INSERT INTO config_segredos (nome, valor) VALUES ('maria_saida_chave_sha256', encode(sha256(convert_to(repeat('k', 64), 'UTF8')), 'hex'))\" -c \"UPDATE central_config SET valor = 'SIM' WHERE chave = 'maria_lead_atualizado'\" -c \"INSERT INTO cadastro (cliente_id, status, telefone) VALUES ('CLI-T48-R', 'Lead sem aceite', '48900004811')\")",
+  "inicio": "Webhook (lead atualizado)",
+  "itens": [
+    {
+      "body": {
+        "versao": 1,
+        "evento_id": "0b7e1c2a-9d1f-4c55-8c1e-000000004814",
+        "tipo": "lead.atualizado",
+        "ocorrido_em": "2026-12-05T10:00:00-03:00",
+        "ref_externa": "CLI-T48-R",
+        "dados": {
+          "estado": "pediu_link"
+        }
+      },
+      "headers": {
+        "x-ml-chave": "kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk"
+      }
+    }
+  ],
+  "_espera": [
+    "Código da resposta: 202",
+    "\"duplicado\":false",
+    "[{\"ref_externa\":\"CLI-T48-R\",\"situacao\":\"pediu_link\"}]"
+  ],
+  "_depois_sql": "SELECT ref_externa, situacao FROM maria_lead_eventos"
+}

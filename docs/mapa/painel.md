@@ -59,13 +59,14 @@ flowchart LR
 
 | Ação na tela | Chama | O que faz |
 |---|---|---|
-| Abrir a área | `agenda_listar`, `agenda_documentos`, `agenda_chamados` (24) | A faixa de estado, os primeiros passos (só no começo), "Precisa de você" (desde o `sql/067`, S3: primeiro os pacientes que pediram uma pessoa ou tiveram urgência nas últimas 48 horas, com "Abrir no WhatsApp" e "Resolvido", `agenda_chamado_resolver`; desde o `sql/074`, também a hora em que a assistente volta a responder a conversa, `volta_em`, ou "a assistente continua respondendo", e o chamado sai sozinho quando a equipe responde o paciente; depois as consultas novas para ver, as não pagas, com o link de pagamento ligado, e os documentos dos últimos 7 dias), as consultas de hoje (com "confirmou presença" e quem marcou), "Amanhã: N consultas" e 3 números do mês com "Ver resultados". |
+| Abrir a área | `agenda_listar`, `agenda_documentos`, `agenda_chamados` (24) | A faixa de estado, os primeiros passos (só no começo), "Precisa de você" (desde o `sql/067`, S3: primeiro os pacientes que pediram uma pessoa ou tiveram urgência nas últimas 48 horas, com "Abrir no WhatsApp" e "Resolvido", `agenda_chamado_resolver`; desde o `sql/074`, também a hora em que a assistente volta a responder a conversa, `volta_em`, ou "a assistente continua respondendo", e o chamado sai sozinho quando a equipe responde o paciente; depois as consultas novas para ver, as não pagas, com o link de pagamento ligado, as consultas futuras sem telefone, DEC-329, e os documentos dos últimos 7 dias), as consultas de hoje (com "confirmou presença" e quem marcou), "Amanhã: N consultas" e 3 números do mês com "Ver resultados". |
 | Estado da assistente (no cabeçalho de todas as telas, tocável, e a faixa abaixo dele) | `abrir` (24, `situacao`, `no_ar`, `dias_restantes`) e 29 `assistente_estado` | Atendendo, pausada, em teste grátis, falta conectar, teste encerrado ou suspensa, com a ação certa (Testar, Conectar, Continuar, Pagar agora). |
-| Consultas novas para ver | — (leva à Agenda, visão Consultas em lista, filtro Novos) | — |
+| Consultas novas para ver | — (leva à Agenda, visão Consultas em lista, filtro Novas) | — |
 | Não pagas | `agenda_listar` com `nao_pagas` | Leva à Agenda em lista, filtro "Não pagas". |
+| Sem telefone | `agenda_listar` com `sem_telefone` | "N consultas sem telefone" (as futuras confirmadas sem telefone, só quando há alguma; DEC-329). Leva à Agenda em lista, filtro "Sem telefone". |
 | Documentos recebidos | — (leva à Agenda, visão Documentos) | — |
 | Abrir uma consulta de hoje | — (leva à Agenda, visão Dia, com a consulta aberta) | — |
-| Retomar (faixa "Assistente pausada") | 29 `assistente_retomar` | Só a pausa feita pelo painel (ver Assistente). |
+| ~~Retomar~~ (saiu, DEC-334) | — | O painel não retoma; a pausa de propósito só a Central desfaz. |
 | Ver resultados | — (leva a Resultados) | — |
 
 ## Agenda
@@ -82,7 +83,7 @@ flowchart LR
   HO --> Q[Perguntas antes<br/>de agendar]
   HO --> F[Feriados]
   HO --> PG[Receber dos pacientes<br/>e Asaas da clínica]
-  HO --> I[Integração e planilhas]
+  HO --> I[grupo Integração e planilhas, na própria tela]
   HO --> AJ[Pedir ajuda<br/>para configurar]
   I --> RS[Reservio]
   I --> LK[Link de agendamento<br/>do seu sistema]
@@ -90,17 +91,40 @@ flowchart LR
 ```
 
 A Agenda tem 3 visões do mesmo conteúdo: Consultas, Lista de espera e Documentos. Em Consultas: Lista, Dia, Semana e
-Mês, Anterior, Hoje e Próximo, os filtros Todos, Novos, Próximos, Passados, Cancelados e "Não pagas" (na Lista), o
-filtro por médico (só com a Agenda por médico), "+ Nova consulta" e, no ⋯ Mais, "Bloquear horário", "Exportar para
-Google Agenda, Outlook ou iPhone" e "Ver as canceladas". A consulta abre numa folha (celular) ou ao lado da lista (iPad
+Mês, Anterior, Hoje e Próximo, os filtros Todos, Novas, Próximas, Passadas, Canceladas, "Não pagas" e "Sem telefone" (na Lista; este só com alguma, DEC-329), o
+filtro por médico (só com a Agenda por médico), "+ Nova consulta" e, no ⋯ Mais, "Bloquear horário" e "Exportar para
+Google Agenda, Outlook ou iPhone" (as canceladas ficam no filtro Canceladas, DEC-273). A consulta abre numa folha (celular) ou ao lado da lista (iPad
 deitado e computador). **Bloquear horário** é um botão próprio, mas no servidor continua sendo uma consulta com
 `BLOQUEIO` no Serviço (no modo médicos, sem médico bloqueia todos), pelo mesmo `agenda_criar`. Os ajustes ficam em
 Agenda › Ajustes da agenda (um índice com 7 páginas e o "Pedir ajuda para configurar" no fim).
 
+**Arrastar para remarcar (3.14a, DEC-363, DEC-366, DEC-369):** nas visões Dia e Semana, no computador (clicar e arrastar)
+e no iPad (segurar meio segundo), a consulta futura anda de 15 em 15 minutos, com os horários livres marcados
+(`agenda_livres`; com o Reservio, o 12 `horarios`); o bloqueio não arrasta. Soltar nunca grava: abre a janela "Remarcar
+a consulta de (nome)?" com o "de", o "para" e "Avisar o paciente no WhatsApp" marcado, com o texto
+(`agenda_aviso_previa`); "Remarcar" é o `agenda_editar` com `avisar_paciente`, e a mensagem rápida "Remarcada para (dia,
+hora)" traz "Desfazer" (`desfazer_aviso`), menos com o Reservio. Fora dos livres, a janela diz o motivo ("Esse horário
+já tem consulta", ou "É feriado (nome)" quando o servidor responde `fora_da_grade` com `feriado`) e oferece "Permitir
+encaixe" (nunca com o Reservio, que mostra até 3 livres perto). O "Remarcar" da consulta abre, em qualquer tela, a folha
+"Remarcar (nome)" com 7 dias e os horários livres a um toque; o formulário de antes fica em "Outro dia ou hora à mão".
+
+```mermaid
+flowchart TD
+  G[Agenda, Dia ou Semana] -->|arrastar| L[livres marcados<br/>agenda_livres ou 12 horarios]
+  F[folha da consulta] -->|Remarcar| H[folha Remarcar<br/>horários livres] -->|toque| J
+  L -->|soltar| J[janela: de, para,<br/>Avisar o paciente<br/>agenda_aviso_previa]
+  J -->|Remarcar| E[24 agenda_editar<br/>avisar_paciente]
+  E --> M[Remarcada para... · Desfazer]
+  M -->|Desfazer| V[24 agenda_editar<br/>desfazer_aviso]
+```
+
 | Tela | Ação na tela | Chama (workflow 24, salvo indicação) | Tabelas e funções |
 |---|---|---|---|
 | Consultas | Ver lista e calendário | `agenda_listar` | `agendamentos`, `pacientes`, `respostas_preconsulta` |
-| Consultas | Nova consulta / editar | `agenda_criar`, `agenda_editar` | `agendamentos`, `pacientes` (acha ou cria), `rx_na_grade`, `rx_ocupado`, `rx_medico_agenda`, `rx_tel_conversou_em` |
+| Consultas | Nova consulta / editar | `agenda_criar`, `agenda_editar` (os dois recusam o feriado da clínica como o fora da grade: o erro `fora_da_grade` com o nome em `feriado`; o "Permitir encaixe" passa por cima; o editar desde a DEC-366, o criar desde a DEC-370, também pela API e pelo assistente de gestão) | `agendamentos`, `pacientes` (acha ou cria), `rx_na_grade`, `rx_ocupado`, `rx_medico_agenda`, `rx_tel_conversou_em`, `feriado_nome` |
+| Consultas | Remarcar com o aviso ao paciente (arrastar para remarcar, 3.14a, DEC-366) | `agenda_editar` com `avisar_paciente: true` (a resposta traz `aviso_paciente`: `agendado`, `id`, `texto`, `sai_em`, `desfazer`, ou o `motivo`); o "Desfazer" é o `agenda_editar` de volta com `desfazer_aviso` (o `id`). Só pelo painel. Com o Reservio, só entra na fila com a reserva lá no horário novo (o 12 sem resposta não deixa; o "Remarcada também no Reservio" deixa). Depois da resposta, o 24 espera 1 minuto ("Esperar 1 minuto"), confere de novo e manda pela conversa do WhatsApp da clínica (Chatwoot, como o link de pagamento da equipe) | `remarcacao_avisos`, `agendamentos.inicio_anterior` e `inicio_mudou_em` (gatilho), `rx_remarcacao_aviso_agendar`, `rx_remarcacao_aviso_desfazer`, `rx_remarcacao_aviso_pegar`, `rx_remarcacao_aviso_marcar`, `uso_mensagens` (`sql/200`) |
+| Consultas | Os horários livres de uma consulta (arrastar para remarcar, DEC-366) | `agenda_livres` (`id`, `de` e `ate`, até 14 dias): `{ok, reservio, duracao_min, livres: [{inicio, fim}]}`, todos os dos dias pedidos (sem teto, `sql/201`, DEC-370), de 15 em 15 minutos, na grade, sem conflito, sem feriado, a mesma duração e o mesmo médico; com o Reservio conectado, só `reservio: true` (os livres vêm do 12, `integracao_horarios`). Só leitura, dono e equipe | `rx_remarcacao_livres`, `rx_na_grade`, `rx_ocupado`, `feriado_nome` (`sql/200`; sem o LIMIT no `sql/201`) |
+| Consultas | A prévia do aviso ao paciente (DEC-366) | `agenda_aviso_previa` (`id` e `inicio`): `{pode_avisar, texto, desfazer}` ou `{pode_avisar: false, motivo}`, a mesma montagem do aviso, sem gravar nada. Só leitura, dono e equipe | `rx_remarcacao_aviso_previa`, `rx_remarcacao_aviso_texto`, `rx_remarcacao_aviso_motivo` (`sql/200`) |
 | Consultas | Nova consulta: "Enviar link de pagamento ao paciente" (desmarcada por padrão; só com `func_pagamento_link` ligado e médico que não está como "paga no consultório"; DEC-099) | `agenda_criar` com `enviar_link` | `rx_pagamento_equipe`, `rx_pagamento_mensagem`, `rx_pagamento_equipe_marcar` (`sql/044`); Chatwoot (a conversa da consulta ou a achada pelo telefone, como o 11); com o Asaas da clínica, o 32 cria o link. A consulta é criada mesmo se o link não for; a tela mostra `pagamento.mensagem`. |
 | Consultas | "Enviar link agora" (enquanto `pagamento_link_enviado_em` estiver vazio e a consulta não estiver paga nem cancelada; DEC-099) | `agenda_pagamento_enviar` | As mesmas funções e o mesmo caminho do envio da nova consulta. Trava contra envio duplo: o banco reserva o envio (`pagamento_link_reservado_em`) e o segundo pedido recebe "já está sendo enviado". Sem conversa no WhatsApp da clínica, nada sai e a tela avisa. |
 | Consultas | Marcar como vista (abrir a consulta marca) | `agenda_visto` | `agendamentos.visto` |
@@ -108,6 +132,7 @@ Agenda › Ajustes da agenda (um índice com 7 páginas e o "Pedir ajuda para co
 | Consultas | Marcar como não vista (S10, `sql/066`, DEC-170) | `agenda_visto_desfazer` | `agendamentos.visto` = false (só consulta confirmada, sem bloqueio) |
 | Consultas | Marcar como paga / desmarcar (todos os planos, DEC-091) | `agenda_pago` | `rx_agenda_pago` (`agendamentos.pago_em`, `pago_origem` = painel). Só registro: nada cancela sozinho. A lista mostra "Paga", "Paga (remarcada)" ou "Não paga". |
 | Consultas | Filtro "Não pagas" | `agenda_listar` com `nao_pagas` | Confirmadas sem pagamento, passadas e futuras (sem período: dos últimos 180 dias em diante), sem bloqueios. |
+| Consultas | Filtro "Sem telefone" | `agenda_listar` com `sem_telefone` | As futuras confirmadas sem telefone (vieram da importação), sem bloqueios, até 2.000; só aparece com alguma, com a dica de abrir a consulta e pôr o telefone em "Remarcar" › "Outro dia ou hora à mão" (DEC-329, DEC-369). |
 | Consultas | Cancelar, com o motivo opcional (S4, `sql/075`: lista curta e "outro", até 100 letras) | `agenda_cancelar` | `agendamentos` (vira vaga para a fila, no 11); `motivo_cancelamento` e `motivo_cancelamento_outro` |
 | Consultas | "Chegou" e "Faltou" (S4, `sql/075`), só na consulta confirmada que já começou; desmarcar | `agenda_comparecimento` | `agendamentos.comparecimento` e `comparecimento_em` (nada vai ao paciente) |
 | Hoje | Precisa de você › Resolvido (S3, `sql/067`) | `agenda_chamado_resolver` → `rx_chamado_resolver` | `atendimento_chamados.resolvido_em` e `resolvido_por` (a pessoa da sessão) |
@@ -129,7 +154,7 @@ Agenda › Ajustes da agenda (um índice com 7 páginas e o "Pedir ajuda para co
 | Ajustes da agenda (fim do índice) | Pedir ajuda para configurar | `salvar` com `pedir_ajuda_agendamento` | Avisa a RXSync em Central › Avisos (Suporte). |
 | Lista de espera | Ver a lista de espera | `agenda_fila` | `fila_espera` |
 | Documentos | Ver e excluir documentos lidos | `agenda_documentos`, `agenda_documento_excluir` | `documentos_recebidos` |
-| Ajustes da agenda › Integração e planilhas › Importar agenda | Prévia e gravação da planilha (lotes de 500), com a escolha do lembrete das futuras e o relatório de conflitos e erros em CSV gerado no aparelho (todos os planos; DEC-093) | `agenda_importar` | `rx_agenda_importar`: o arquivo é lido no aparelho; só data, hora, fim ou duração, nome, telefone, serviço, médico, tipo, código de origem, cancelada e paga são enviados |
+| Ajustes da agenda › Integração e planilhas › Importar agenda | Prévia e gravação da planilha ou do arquivo .ics do Google Agenda, do Outlook ou do Calendário do Mac (lotes de 500), com a escolha do lembrete das futuras e o relatório de conflitos e erros em CSV gerado no aparelho (todos os planos; DEC-093, DEC-328). Do .ics, as colunas já são conhecidas (com a agenda por médico, escolhe o médico e o tipo de todas) e a prévia diz quantas entram sem telefone, sem lembrete, quantos telefones foram descartados e até 5 nomes de exemplo. Da planilha, a coluna do telefone é opcional e a linha sem telefone também entra (DEC-329) | `agenda_importar` | `rx_agenda_importar`: o arquivo é lido no aparelho; só data, hora, fim ou duração, nome, telefone, serviço, médico, tipo, código de origem, cancelada e paga são enviados (do .ics, a descrição e o local do evento ficam no aparelho; sistema `ics`, `sql/174`) |
 | Ajustes da agenda › Integração e planilhas › Importações | Ver e desfazer (até 7 dias) | `agenda_importacoes`, `agenda_importacao_desfazer` | `importacoes_agenda`, `rx_agenda_importacao_desfazer` |
 | Ajustes da agenda › Integração e planilhas › Reservio | Conectar o Reservio e escolher serviço e profissional | 12: `status`, `conectar`, `configurar`, `atualizar_opcoes`, `sincronizar`, `desconectar` | `integracoes_agenda`, `agendamentos`, `grade_horarios` |
 
@@ -143,9 +168,9 @@ Agenda › Ajustes da agenda (um índice com 7 páginas e o "Pedir ajuda para co
 | Paciente | Não contatar / voltar a receber | `paciente_nao_contatar` | Voltar a receber exige a frase de confirmação. |
 | Paciente | Juntar com outro paciente | `paciente_listar`, `paciente_juntar` | `rx_paciente_juntar`; aviso `paciente_juntado` para o Enterprise. |
 | Paciente | Excluir (pedido do paciente) | `paciente_excluir` | `rx_paciente_excluir`: recusa com consulta futura; anonimiza as passadas; aviso `paciente_excluido`; desde o `sql/069`, apaga também os chamados de "Precisa de você" do telefone dele (como os documentos: só se nenhum outro paciente usa o telefone). |
-| Pacientes › ⋯ › Organizar › Possíveis duplicados | Ver grupos parecidos | `paciente_duplicados` | Pacientes com o mesmo nome sem acento (até 200 grupos), dizendo se o telefone também é o mesmo. |
-| Pacientes › ⋯ › Organizar › Importar pacientes | Prévia e gravação da planilha (lotes de 500) | `paciente_importar` | O arquivo é lido no aparelho; só nome, telefone, e-mail, nascimento e observação são enviados. |
-| Pacientes › ⋯ › Organizar › Importações | Ver e desfazer (até 7 dias) | `paciente_importacoes`, `paciente_importacao_desfazer` | `importacoes_pacientes`, `rx_importacao_desfazer`. |
+| Pacientes › Organizar › Possíveis duplicados | Ver grupos parecidos | `paciente_duplicados` | Pacientes com o mesmo nome sem acento (até 200 grupos), dizendo se o telefone também é o mesmo. |
+| Pacientes › Organizar › Importar pacientes | Prévia e gravação da planilha (lotes de 500) | `paciente_importar` | O arquivo é lido no aparelho; só nome, telefone, e-mail, nascimento e observação são enviados. |
+| Pacientes › Organizar › Importações | Ver e desfazer (até 7 dias) | `paciente_importacoes`, `paciente_importacao_desfazer` | `importacoes_pacientes`, `rx_importacao_desfazer`. |
 
 ## Assistente
 
@@ -160,12 +185,12 @@ fazer** (Urgência e equipe, O que ela faz).
 | Como ela fala › Jeito de conversar | `saudacao`, `tom_de_voz`, `horario_funcionamento`, `horario_humano`, `mensagem_fora_horario`, `link_privacidade` | `salvar` |
 | O que ela sabe › Valores, convênios e regras | `politica_precos`, `formas_pagamento`, `convenios_parcerias`, `politica_agendamento` | `salvar` |
 | O que ela pode fazer › Urgência e equipe | `gatilhos_urgencia`, `resposta_urgencia`, `telefone_urgencia`, `gatilhos_escalonamento`, `whatsapp_alerta`, `pausa_humano_horas` | `salvar` |
-| Como ela fala › Mensagens automáticas | `lembrete_horarios`, `followup_horas`, `pesquisa_ativa`, `pesquisa_horas`, `link_avaliacao_google` | `salvar` |
+| Como ela fala › Mensagens automáticas | `lembrete_horarios`, `pesquisa_ativa`, `pesquisa_horas`, `link_avaliacao_google` | `salvar` |
 | O que ela pode fazer › O que ela faz | os `func_*`, cada um com o estado; os que têm o que configurar levam à página deles (a chave fica lá): `func_empilhamento` em Agenda › Ajustes da agenda › Regras da agenda, `func_pagamento_link` em Ajustes da agenda › Receber dos pacientes, `func_medicos` em Ajustes da agenda › Médicos e tipos, `func_preconsulta` em Perguntas antes de agendar, `func_feriados` em Feriados; `retorno_prazo_dias`, `reativacao_dias`, `relac_limite_dia` | `salvar` (o 24 recusa ligar o que é do Gestão quando o recurso não vale para a clínica pela `rx_recursos`) |
 | Como ela fala › Limites | `restricoes`, `nunca_dizer`, `numeros_sem_ia` (até 3.000 letras desde a DEC-220; o 24 guarda só os dígitos, separados por vírgula) | `salvar` |
 | O que ela sabe › Informações extras | `catalogo_de_vendas` (500 / 2.000 / 10.000 letras, pelo plano, ou o `limite_info_extra` da clínica) | `salvar` |
 | Testar a assistente (no topo do Assistente) | — | `salvar` (pendentes) e 23 `testar` |
-| Pausar (no topo do Assistente; desde o PR 1 de 22/10/2026, DEC-136) | — | 29 `assistente_estado`, `assistente_pausar`, `assistente_retomar` (dono e equipe). Pausar = `ativo` NAO, como a pausa da Central (cláusula 8.4): a IA, os lembretes (11) e o relacionamento (14) param; as mensagens chegam à equipe. Grava quem pausou (`pausa_painel_em`, `pausa_painel_por`), o registro (`assistente_pausada`, `assistente_retomada`, com a pessoa) e o aviso interno (Painel, só o papel). O painel só retoma a pausa que ele mesmo fez (o gatilho `cadastro_pausa_limpar` apaga a marca sempre que a assistente volta); pausa e suspensão da Central só a Central desfaz. No painel: a faixa "Assistente pausada" no alto de todas as telas (com "Retomar" só na pausa feita pelo painel), o estado no cabeçalho e o "Pausar" no topo do Assistente, com a confirmação da cláusula 8.4; pelo link antigo (sem sessão), o cartão pede para criar a senha. Teste: `rxsync/scripts/painel_pausa_acessos.mjs`. |
+| ~~Pausar~~ (saiu com a DEC-334, `sql/180`: o painel não pausa nem retoma; o 29 recusa `assistente_pausar` e `assistente_retomar`) — o texto abaixo é o de antes.  Pausar (no topo do Assistente; desde o PR 1 de 22/10/2026, DEC-136) | — | 29 `assistente_estado`, `assistente_pausar`, `assistente_retomar` (dono e equipe). Pausar = `ativo` NAO, como a pausa da Central (cláusula 8.4): a IA, os lembretes (11) e o relacionamento (14) param; as mensagens chegam à equipe. Grava quem pausou (`pausa_painel_em`, `pausa_painel_por`), o registro (`assistente_pausada`, `assistente_retomada`, com a pessoa) e o aviso interno (Painel, só o papel). O painel retoma a pausa que ele mesmo fez e, desde o `sql/165` (DEC-317), a que a Central fez a pedido da clínica (`pausa_pedido_em`); a regra única é a `rx_painel_pode_retomar` (parada, "Ativo", com uma das marcas, sem o contrato encerrado e sem o teste grátis vencido), e o gatilho `cadastro_pausa_limpar` apaga as marcas sempre que a assistente volta. Suspensão, cobrança, congelamento, cancelamento e fim do teste: só a RXSync desfaz. O 29 devolve o `pausa_motivo` (`painel`, `pedido` ou `rxsync`). No painel: em Hoje e em Conta › WhatsApp da clínica, o cartão "A assistente está pausada" (quem pausou, quando, que reconectar não religa) com "Retomar a assistente"; nas outras telas, a faixa "Assistente pausada" no alto; o estado no cabeçalho e o "Pausar" no topo do Assistente, com a confirmação da cláusula 8.4; ao reconectar o WhatsApp com a assistente pausada, a janela "Retomar a assistente?" (nível 2, DEC-317) quando o painel pode retomar; parada pela RXSync, só o texto de que ela continua pausada pela RXSync. Testes: `rxsync/scripts/painel_pausa_acessos.mjs` e `painel_pausa_visivel.mjs`. |
 
 ## Resultados
 
@@ -186,6 +211,7 @@ separado, "Cancelar e excluir a conta".
 | Plano e pagamento | Abrir | `assinatura_ver` (24) | Plano, valor, situação, cobranças do Asaas e, de quem contratou, a Implantação completa (o valor e até quando vai o suporte no WhatsApp, DEC-182; antes do pente fino da camada 1, B-01, os dois saíam sempre vazios). |
 | Plano e pagamento | Trocar de plano | `assinatura_trocar_plano` (24) | Muda `plano`, `valor_mensal` (preços da tabela `precos`, #79) e a assinatura no Asaas; e-mail e aviso em Financeiro. Ao descer para o Essencial, o banco desliga os botões do Gestão (DEC-102). |
 | Plano e pagamento | Pagar o teste agora | `assinatura_pagar_teste` (24 → 30 `/cobrar-agora`) | Cria a cobrança na hora. |
+| Plano e pagamento › Escolher o plano (só a conta em teste sem plano, já no ar; DEC-283) | Ir para o pagamento | `assinatura_escolher_plano` (24 → `rx_conta_pagar`, `sql/137` → 30 `/cobrar-agora`) | O plano, o ciclo, o CPF ou CNPJ, o nome, o CEP e o endereço de quem paga (o CNPJ e o CEP consultados na BrasilAPI pelo navegador) e a Implantação completa. O banco confere de novo (só o dono, só a conta em teste sem plano), grava o valor da tabela `precos` e o 30 cria a cobrança, com o vencimento no último dia do teste. Na conta sem plano, "Mudar de plano" e "Pagar o teste agora" não aparecem. |
 | Plano e pagamento | Pedir mudança de ciclo ou plano | `assinatura_pedido` (24) | Pedido para a equipe (Financeiro). |
 | Conta (no fim, separado; leva a Plano e pagamento, onde fica o botão que pede) | Cancelar e excluir a conta | 29 `conta_exclusao_pedir` (só o dono) | Desde o `sql/051` (DEC-114): o banco manda um link (24 horas, uma vez só) para o e-mail de entrada do dono. A confirmação é na página `conta-excluir.html` (ver **Exclusão da conta** abaixo). O `assinatura_cancelar` do 24 só responde "atualize a página" (para quem ainda tinha a página antiga aberta). |
 | Plano e pagamento | Desistir do cancelamento | `assinatura_desistir` (24) | Mensal: apaga o `cancelar_em` até a data. |
@@ -222,11 +248,11 @@ flowchart TD
 | `entrar` | `rx_painel_preparar` | Confere e-mail (sem diferença de maiúsculas) e senha; manda o código de 6 dígitos (10 minutos, uma vez só) para o e-mail da pessoa. Errou: "E-mail, senha ou código não conferem" (não diz qual). |
 | `entrar_codigo` | `rx_painel` | Confere o código (5 erros e cai); abre a sessão (8 horas, 2 sem uso) e, com "Lembrar este aparelho", devolve a lembrança. E-mail "Novo acesso". |
 | `senha_pedir` | `rx_painel_preparar` | "Criar senha" e "Esqueci a senha" pelo e-mail digitado. Responde igual para e-mail que não existe (com um desafio que não vale). E-mail em duas clínicas: recusa com mensagem. |
-| `senha_nova` | `rx_painel` | Senha de 10 caracteres ou mais + o código. Sem os Termos vigentes (ou a versão anterior que a página ainda mostra, `rx_termos_vigente`, `sql/050`) aceitos, pede o "li e aceito" antes de gastar o código; grava o aceite (IP e navegador). Encerra as outras sessões e lembranças. A primeira senha troca o token do painel (o link antigo para) e avisa o Jean na Central › Avisos (Painel). |
+| `senha_nova` | `rx_painel` | Senha de 10 caracteres ou mais + o código. Sem os Termos que valem para a clínica (a mais nova ou, nos 30 dias do aviso dela, a que ela aceitou, que a página antiga ainda mostra; `rx_termos_vigente_clinica`, `sql/050` e `sql/142`) aceitos, pede o "li e aceito" antes de gastar o código; grava o aceite (IP e navegador). Encerra as outras sessões e lembranças. A primeira senha troca o token do painel (o link antigo para) e avisa o Jean na Central › Avisos (Painel). |
 | `retomar` | `rx_painel` | Aparelho lembrado: entra sem senha e código e a lembrança muda. Folga de 24 horas, só do mesmo tipo de aparelho; fora disso é cópia (desliga e manda e-mail). Conta com 10 senhas erradas na última hora: pede o código. |
 | `lembranca_usada` | `rx_painel` | A página guardou a lembrança nova: a anterior deixa de valer. |
 | `sair` | `rx_painel` | Encerra a sessão; com `esquecer`, desliga a lembrança. |
-| `termos_estado` | `rx_painel` → `rx_painel_termos` | Desde o `sql/050` (DEC-113): o painel pergunta ao abrir se a clínica já aceitou os Termos vigentes para quem já é cliente (a v10 quando o Jean liga a chave `termos_v10`, DEC-237; a v9 se ele ligar antes a `termos_v9`, DEC-219, ou a v8 se ele ligar antes a `termos_v8`, DEC-184; até lá, a 2026-10-v7, ligada pela `termos_v7` em 24/10/2026, DEC-150; o contrato novo grava a v10 desde o Merge do #312, DEC-237; antes, a v9 desde 19/11/2026). Desde o `sql/105`, quem aceitou uma versão mais nova que a vigente (`novas`) não fica pendente nem ganha o aceite tácito de uma mais velha, e a senha do painel aceita essa versão. Se não, devolve `pendente`, o link e a data em que passam a valer para quem já é cliente (20/11/2026 para a v6; para a v7, 30 dias depois do dia em que a chave foi ligada); depois dessa data, grava o aceite tácito (cláusula 20.4, `uso_apos_vigencia`) uma vez e não pergunta mais. |
+| `termos_estado` | `rx_painel` → `rx_painel_termos` | Desde o `sql/050` (DEC-113): o painel pergunta ao abrir se a clínica já aceitou a versão dos Termos mais nova. Desde o `sql/142` (DEC-290), sem chave: a versão mais nova é a de publicação mais nova da `termos_versoes`; quem já a aceitou não fica pendente; quem não aceitou vê a faixa desde a publicação, com o link: sem o aviso por e-mail que o 25 manda àquela clínica, a versão nova "está disponível para aceite", sem data; depois dele, com a data do aviso mais 30 dias (`rx_termos_vigente_clinica`); depois dessa data, grava o aceite tácito (cláusula 20.4, `uso_apos_vigencia`) uma vez e não pergunta mais. Antes, a data era a da chave de cada versão na Central (da `termos_v7` à `termos_v12`, DEC-150 a DEC-286). |
 | `termos_aceitar` | `rx_painel` | "Li e aceito" da tela "Termos atualizados": grava a versão vigente em `aceites_documentos` (`painel_nova_versao`, IP e navegador inteiro) e no `painel_registro` (`termos_aceitos`). Recusa sem a caixa marcada ou com outra versão. |
 
 | `equipe_listar`, `equipe_convidar`, `equipe_remover` | `rx_painel` (só a sessão do dono) | Conta › Pessoas › Equipe (DEC-115, `sql/051`). O convite é recusado para e-mail que já entra em outra clínica ou está no cadastro de outra (uma pessoa, uma clínica), acima de 3 pessoas ou de 10 convites no dia. O e-mail do convite vai para a pessoa convidada. |
@@ -355,6 +381,9 @@ Ao reativar, o painel abre de novo, e a clínica conecta o WhatsApp em Conta ›
 
 Decisões do [registro](../decisoes.md) que valem para esta página. Decisão nova que mexe nesta parte do sistema entra aqui também (DEC-008).
 
+- [DEC-370](../decisoes.md#dec-370) · O `agenda_criar` recusa o feriado da clínica como o `agenda_editar` (o "Permitir encaixe" passa por cima); a `rx_remarcacao_livres` sem o LIMIT (`sql/201`)
+- [DEC-366](../decisoes.md#dec-366) · O arrastar para remarcar no servidor: `agenda_editar` com `avisar_paciente` e `desfazer_aviso` (o aviso 1 minuto depois, conferido de novo na hora), `agenda_livres` e `agenda_aviso_previa` (`sql/200`)
+- [DEC-369](../decisoes.md#dec-369) · O arrastar para remarcar no painel: a janela, o "Desfazer", a folha "Remarcar" com os horários livres e o nome do feriado no erro (3.14a concluída)
 - [DEC-012](../decisoes.md#dec-012) · Tudo configurável; função nova entra desligada
 - [DEC-023](../decisoes.md#dec-023) · Botões do Lote 6 desligados, só no Gestão, com aviso
 - [DEC-024](../decisoes.md#dec-024) · SAIR e "não contatar"
@@ -368,6 +397,8 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-091](../decisoes.md#dec-091) · Link de pagamento fixo, marcação de "paga" e filtro de não pagas
 - [DEC-092](../decisoes.md#dec-092) · Asaas da clínica: link por consulta, chave cifrada, aviso conferido por clínica, separado do 30 e do 31
 - [DEC-093](../decisoes.md#dec-093) · Importação da agenda por planilha, no molde da DEC-040
+- [DEC-329](../decisoes.md#dec-329) · A planilha também aceita a consulta sem telefone; "Sem telefone" em Hoje e na Agenda; o lembrete quando o telefone chega
+- [DEC-328](../decisoes.md#dec-328) · A importação da agenda aceita o arquivo .ics (Google Agenda, Outlook, Calendário do Mac), sem integração com o Google
 - [DEC-099](../decisoes.md#dec-099) · Link de pagamento para a consulta marcada pela equipe, só quando ela pede
 - [DEC-094](../decisoes.md#dec-094) · Link de conexão do WhatsApp com prazo; limite no "reenviar" do painel
 - [DEC-097](../decisoes.md#dec-097) · Entrada do painel com e-mail e senha; o link antigo para quando a clínica cria a senha
@@ -391,3 +422,8 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-219](../decisoes.md#dec-219) · Termos v9 e Política v24 (aplicam a DEC-195, a DEC-216 e a DEC-218); a chave `termos_v9` (`sql/105`); quem contratou numa versão mais nova que a de quem já é cliente segue nela
 - [DEC-220](../decisoes.md#dec-220) · "Números que ela não responde" com até 3000 letras (antes, 300): painel, Central (`sql/106`) e workflows 13, 22 e 24; o 10 lê a lista longa (cenários com 200 números)
 - [DEC-237](../decisoes.md#dec-237) · Os Termos v10 (a BrasilAPI, o sslip.io e o Reservio no Anexo II); a chave `termos_v10` (`sql/115`); um e-mail só com a v9
+- [DEC-276](../decisoes.md#dec-276) · Os Termos v11: o aviso de 30 dias no painel quando o Jean liga a `termos_v11` (`sql/132`); o link da senha e da faixa na v11
+- [DEC-286](../decisoes.md#dec-286) · Os Termos v12: o aviso de 30 dias no painel quando o Jean liga a `termos_v12` (`sql/139`); o link da senha e da faixa na v12
+- [DEC-290](../decisoes.md#dec-290) · Os Termos sem chave: a faixa e o aceite tácito pela data do aviso de cada clínica (`rx_painel_termos` pela `rx_termos_vigente_clinica`)
+- [DEC-283](../decisoes.md#dec-283) · Conta › Plano e pagamento › "Escolher o plano": o pagar da conta em teste sem plano (o cadastro progressivo, `sql/137`); a CSP do painel passa a falar com a BrasilAPI
+- [DEC-317](../decisoes.md#dec-317) · A pausa visível: o cartão "A assistente está pausada" com "Retomar a assistente" em Hoje e em Conta › WhatsApp da clínica, a pergunta ao reconectar e o retomar da pausa a pedido da clínica (`sql/165`)

@@ -1,0 +1,41 @@
+{
+  "_sobre": "Workflow 20, criar a conta (DEC-280, sql/136): o conta_confirmar com o código certo (com espaço no meio) cria a conta: Em teste, sem plano, modalidade teste, o Gestão liberado, o aceite dos Termos, do DPA e da Política, o dono e a sessão (com \"Lembrar este aparelho\"). Saem o comprovante à clínica, o e-mail \"Cadastro concluído\" ao Jean e o aviso interno, sem dado pessoal. (antes: psql -f scripts/cenarios/20_conta_dados.sql)",
+  "inicio": "Webhook",
+  "seguir": true,
+  "mostrar_corpo_http": true,
+  "itens": [
+    {
+      "body": {
+        "acao": "conta_confirmar",
+        "dados": {
+          "email": "Lead@Clinica-Conta.test",
+          "codigo": "123 456",
+          "lembrar": true
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-forwarded-for": "200.100.50.25",
+        "user-agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) Safari/604.1"
+      }
+    }
+  ],
+  "_espera": [
+    "\"ok\":true",
+    "\"cliente_id\":\"CLI-CT-L\"",
+    "\"sessao\":\"",
+    "\"lembranca\":\"",
+    "Sua conta na RXSync foi criada",
+    "\"to\":[\"lead@clinica-conta.test\"]",
+    "Cadastro concluído: CLI-CT-L",
+    "Teste novo (cadastro novo, conta criada)",
+    "Notificar (conta nova)",
+    "[{\"status\":\"Em teste\",\"modalidade\":\"teste\",\"plano\":\"\",\"onboarding_status\":\"Minimo\",\"tem_token\":true,\"aceites\":\"3\",\"donos\":\"1\",\"sessoes\":\"1\",\"codigo\":\"usado\",\"gestao\":\"true\"}]"
+  ],
+  "_nao_espera": [
+    "123456",
+    "41999990303",
+    "\"codigo_id\""
+  ],
+  "_depois_sql": "SELECT status, modalidade, plano, onboarding_status, token_autoedicao <> '' AS tem_token, (SELECT count(*) FROM aceites_documentos WHERE cliente_id = 'CLI-CT-L' AND contexto = 'cadastro_conta') AS aceites, (SELECT count(*) FROM painel_usuarios WHERE cliente_id = 'CLI-CT-L' AND papel = 'dono') AS donos, (SELECT count(*) FROM painel_sessoes WHERE cliente_id = 'CLI-CT-L') AS sessoes, (SELECT fim FROM conta_codigos WHERE cliente_id = 'CLI-CT-L') AS codigo, rx_recursos(c)->>'teste_gestao' AS gestao FROM cadastro c WHERE cliente_id = 'CLI-CT-L'"
+}

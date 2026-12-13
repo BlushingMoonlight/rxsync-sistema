@@ -3,25 +3,43 @@
  "painel": [
   "Agenda",
   "Agenda › Ajustes da agenda",
+  "Agenda › Ajustes da agenda › Conectado",
   "Agenda › Ajustes da agenda › Feriados",
+  "Agenda › Ajustes da agenda › Feriados › Conectado",
   "Agenda › Ajustes da agenda › Horários de atendimento",
-  "Agenda › Ajustes da agenda › Integração e planilhas",
+  "Agenda › Ajustes da agenda › Horários de atendimento › Conectado",
+  "Agenda › Ajustes da agenda › Importações da agenda",
+  "Agenda › Ajustes da agenda › Importações da agenda › Conectado",
+  "Agenda › Ajustes da agenda › Importar a agenda de outro sistema",
+  "Agenda › Ajustes da agenda › Importar a agenda de outro sistema › Conectado",
   "Agenda › Ajustes da agenda › Integração e planilhas › Importações da agenda",
   "Agenda › Ajustes da agenda › Integração e planilhas › Importar a agenda de outro sistema",
   "Agenda › Ajustes da agenda › Integração e planilhas › Link de agendamento do seu sistema",
   "Agenda › Ajustes da agenda › Integração e planilhas › Reservio",
+  "Agenda › Ajustes da agenda › Link de agendamento do seu sistema",
+  "Agenda › Ajustes da agenda › Link de agendamento do seu sistema › Conectado",
   "Agenda › Ajustes da agenda › Médicos e tipos",
+  "Agenda › Ajustes da agenda › Médicos e tipos › Conectado",
   "Agenda › Ajustes da agenda › Médicos e tipos › Dra. Ana",
   "Agenda › Ajustes da agenda › Médicos e tipos › Dra. Ana › Renomear",
   "Agenda › Ajustes da agenda › Médicos e tipos › Dra. Ana › Tipo de consulta",
   "Agenda › Ajustes da agenda › Perguntas antes de agendar",
+  "Agenda › Ajustes da agenda › Perguntas antes de agendar › Conectado",
   "Agenda › Ajustes da agenda › Perguntas antes de agendar › Pergunta",
   "Agenda › Ajustes da agenda › Receber dos pacientes",
   "Agenda › Ajustes da agenda › Receber dos pacientes › Asaas da clínica",
+  "Agenda › Ajustes da agenda › Receber dos pacientes › Conectado",
   "Agenda › Ajustes da agenda › Regras da agenda",
+  "Agenda › Ajustes da agenda › Regras da agenda › Conectado",
+  "Agenda › Ajustes da agenda › Reservio",
+  "Agenda › Ajustes da agenda › Reservio › Conectado",
+  "Agenda › Conectado",
   "Agenda › Documentos",
+  "Agenda › Documentos › Conectado",
   "Agenda › Documentos › Nova consulta",
+  "Agenda › Filtro: Não pagas (2)",
   "Agenda › Lista de espera",
+  "Agenda › Lista de espera › Conectado",
   "Agenda › Lista de espera › Nova consulta",
   "Agenda › Mais",
   "Agenda › Mais › Bloquear horário",
@@ -30,11 +48,17 @@
   "Assistente › Como ela fala › Jeito de conversar",
   "Assistente › Como ela fala › Limites",
   "Assistente › Como ela fala › Mensagens automáticas",
+  "Assistente › Conectado",
   "Assistente › Informações extras",
+  "Assistente › Informações extras › Conectado",
   "Assistente › Jeito de conversar",
+  "Assistente › Jeito de conversar › Conectado",
   "Assistente › Limites",
+  "Assistente › Limites › Conectado",
   "Assistente › Mensagens automáticas",
+  "Assistente › Mensagens automáticas › Conectado",
   "Assistente › O que ela faz",
+  "Assistente › O que ela faz › Conectado",
   "Assistente › O que ela pode fazer › O que ela faz",
   "Assistente › O que ela pode fazer › Urgência e equipe",
   "Assistente › O que ela sabe › Informações extras",
@@ -42,31 +66,51 @@
   "Assistente › O que ela sabe › Sua clínica",
   "Assistente › O que ela sabe › Valores, convênios e regras",
   "Assistente › Perguntas frequentes",
+  "Assistente › Perguntas frequentes › Conectado",
   "Assistente › Sua clínica",
+  "Assistente › Sua clínica › Conectado",
   "Assistente › Urgência e equipe",
+  "Assistente › Urgência e equipe › Conectado",
   "Assistente › Valores, convênios e regras",
+  "Assistente › Valores, convênios e regras › Conectado",
   "Conta",
   "Conta › Acessos recentes",
+  "Conta › Acessos recentes › Conectado",
   "Conta › Ajuda › O que mudou no painel",
+  "Conta › Assinatura e WhatsApp › Indicar uma clínica",
   "Conta › Assinatura e WhatsApp › Plano e pagamento",
   "Conta › Assinatura e WhatsApp › WhatsApp da clínica",
   "Conta › Assistente de gestão",
+  "Conta › Assistente de gestão › Conectado",
   "Conta › Baixar meus dados",
+  "Conta › Baixar meus dados › Conectado",
+  "Conta › Conectado",
   "Conta › Contato e responsável técnico",
+  "Conta › Contato e responsável técnico › Conectado",
   "Conta › Dados do contrato",
+  "Conta › Dados do contrato › Conectado",
   "Conta › Dados e contrato › Baixar meus dados",
   "Conta › Dados e contrato › Contato e responsável técnico",
   "Conta › Dados e contrato › Dados do contrato",
   "Conta › Equipe",
+  "Conta › Equipe › Conectado",
+  "Conta › Indicar uma clínica",
+  "Conta › Indicar uma clínica › Conectado",
   "Conta › Mudar para Essencial",
   "Conta › O que mudou no painel",
+  "Conta › O que mudou no painel › Conectado",
   "Conta › Pessoas › Acessos recentes",
   "Conta › Pessoas › Assistente de gestão",
   "Conta › Pessoas › Equipe",
   "Conta › Plano e pagamento",
+  "Conta › Plano e pagamento › Conectado",
+  "Conta › Plano e pagamento › Escolher o plano",
+  "Conta › Plano e pagamento › Escolher o plano › Conectado",
   "Conta › Plano e pagamento › Mudar para Essencial",
   "Conta › WhatsApp da clínica",
+  "Conta › WhatsApp da clínica › Conectado",
   "Hoje",
+  "Hoje › Conectado",
   "Hoje › Instalar o painel",
   "Hoje › João Lima",
   "Hoje › João Lima › Cancelar consulta",
@@ -77,16 +121,21 @@
   "Hoje › Precisa de você › 1 consulta nova para ver",
   "Hoje › Últimos 30 dias › Ver resultados",
   "Hoje › Ver resultados",
+  "Hoje › Ver resultados › Conectado",
   "Pacientes",
-  "Pacientes › Mais",
-  "Pacientes › Mais › Organizar: duplicados e importação",
-  "Pacientes › Mais › Organizar: duplicados e importação › Importações",
-  "Pacientes › Mais › Organizar: duplicados e importação › Importar pacientes",
-  "Pacientes › Mais › Organizar: duplicados e importação › Possíveis duplicados",
+  "Pacientes › Conectado",
   "Pacientes › Maria Souza",
+  "Pacientes › Maria Souza › Conectado",
   "Pacientes › Maria Souza › Editar",
-  "Pacientes › Maria Souza › Não quer receber avisos",
-  "Pacientes › Novo paciente"
+  "Pacientes › Novo paciente",
+  "Pacientes › Organizar",
+  "Pacientes › Organizar › Conectado",
+  "Pacientes › Organizar › Importações",
+  "Pacientes › Organizar › Importações › Conectado",
+  "Pacientes › Organizar › Importar pacientes",
+  "Pacientes › Organizar › Importar pacientes › Conectado",
+  "Pacientes › Organizar › Possíveis duplicados",
+  "Pacientes › Organizar › Possíveis duplicados › Conectado"
  ],
  "central": [
   "Agregados de pacientes",
@@ -107,14 +156,17 @@
   "Leads",
   "Mais",
   "Mais › Agregados de pacientes",
-  "Mais › Aparência",
+  "Mais › Ajustes da Central",
   "Mais › API (Enterprise)",
   "Mais › API (Enterprise) › Limites",
   "Mais › API (Enterprise) › Revogar",
   "Mais › Crescimento",
   "Mais › Financeiro",
+  "Mais › Financeiro › Não vale",
+  "Mais › Financeiro › Vale",
   "Mais › Métricas",
   "Mais › Métricas › Mudar o preço",
+  "Mais › Saúde do sistema",
   "Mais › Segurança",
   "Mais › Segurança › Registro",
   "Mais › Uso e limites",
@@ -134,7 +186,8 @@
     "Assistente",
     "Assistente de gestão",
     "Buscar",
-    "Cancelados (0)",
+    "Canceladas (0)",
+    "Conectado",
     "Consultas",
     "Conta",
     "Dia",
@@ -150,11 +203,11 @@
     "Não paga",
     "Não pagas (2)",
     "Nova consulta",
-    "Novos (0)",
+    "Novas (0)",
     "Pacientes",
     "Paga",
-    "Passados (0)",
-    "Próximos (2)",
+    "Passadas (0)",
+    "Próximas (2)",
     "Semana"
    ],
    "Agenda › Ajustes da agenda": [
@@ -162,17 +215,26 @@
     "Assistente",
     "Assistente de gestão",
     "Buscar",
+    "Conectado",
     "Conta",
     "Feriados",
     "Hoje",
     "Horários de atendimento",
-    "Integração e planilhas",
+    "Importações da agenda",
+    "Importar a agenda de outro sistema",
+    "Link de agendamento do seu sistema",
     "Médicos e tipos",
     "Pacientes",
     "Pedir ajuda para configurar",
     "Perguntas antes de agendar",
     "Receber dos pacientes",
-    "Regras da agenda"
+    "Regras da agenda",
+    "Reservio"
+   ],
+   "Agenda › Ajustes da agenda › Conectado": [
+    "Abrir Assistente",
+    "Fechar",
+    "Testar a assistente"
    ],
    "Agenda › Ajustes da agenda › Feriados": [
     "Agenda",
@@ -180,10 +242,16 @@
     "Assistente",
     "Assistente de gestão",
     "Buscar",
+    "Conectado",
     "Conta",
     "Hoje",
     "Não atender em feriados",
     "Pacientes"
+   ],
+   "Agenda › Ajustes da agenda › Feriados › Conectado": [
+    "Abrir Assistente",
+    "Fechar",
+    "Testar a assistente"
    ],
    "Agenda › Ajustes da agenda › Horários de atendimento": [
     "Agenda",
@@ -191,6 +259,7 @@
     "Assistente",
     "Assistente de gestão",
     "Buscar",
+    "Conectado",
     "Conta",
     "Faixa",
     "Hoje",
@@ -202,62 +271,107 @@
     "Remover esta faixa de Terça",
     "Salvar horários"
    ],
-   "Agenda › Ajustes da agenda › Integração e planilhas": [
+   "Agenda › Ajustes da agenda › Horários de atendimento › Conectado": [
+    "Abrir Assistente",
+    "Fechar",
+    "Testar a assistente"
+   ],
+   "Agenda › Ajustes da agenda › Importações da agenda": [
     "Agenda",
     "Ajustes da agenda",
     "Assistente",
     "Assistente de gestão",
     "Buscar",
+    "Conectado",
     "Conta",
     "Hoje",
-    "Importações da agenda",
     "Importar a agenda de outro sistema",
-    "Link de agendamento do seu sistema",
-    "Pacientes",
-    "Reservio"
+    "Pacientes"
    ],
-   "Agenda › Ajustes da agenda › Integração e planilhas › Importações da agenda": [
+   "Agenda › Ajustes da agenda › Importações da agenda › Conectado": [
+    "Abrir Assistente",
+    "Fechar",
+    "Testar a assistente"
+   ],
+   "Agenda › Ajustes da agenda › Importar a agenda de outro sistema": [
     "Agenda",
+    "Ajustes da agenda",
     "Assistente",
     "Assistente de gestão",
     "Buscar",
+    "Conectado",
     "Conta",
     "Hoje",
-    "Importar a agenda",
-    "Integração e planilhas",
+    "Pacientes"
+   ],
+   "Agenda › Ajustes da agenda › Importar a agenda de outro sistema › Conectado": [
+    "Abrir Assistente",
+    "Fechar",
+    "Testar a assistente"
+   ],
+   "Agenda › Ajustes da agenda › Integração e planilhas › Importações da agenda": [
+    "Agenda",
+    "Ajustes da agenda",
+    "Assistente",
+    "Assistente de gestão",
+    "Buscar",
+    "Conectado",
+    "Conta",
+    "Hoje",
+    "Importar a agenda de outro sistema",
     "Pacientes"
    ],
    "Agenda › Ajustes da agenda › Integração e planilhas › Importar a agenda de outro sistema": [
     "Agenda",
+    "Ajustes da agenda",
     "Assistente",
     "Assistente de gestão",
     "Buscar",
+    "Conectado",
     "Conta",
     "Hoje",
-    "Integração e planilhas",
     "Pacientes"
    ],
    "Agenda › Ajustes da agenda › Integração e planilhas › Link de agendamento do seu sistema": [
     "Agenda",
+    "Ajustes da agenda",
     "Assistente",
     "Assistente de gestão",
     "Buscar",
+    "Conectado",
     "Conta",
     "Enviar link de agendamento",
     "Hoje",
-    "Integração e planilhas",
     "Pacientes"
    ],
    "Agenda › Ajustes da agenda › Integração e planilhas › Reservio": [
     "Agenda",
+    "Ajustes da agenda",
     "Assistente",
     "Assistente de gestão",
     "Buscar",
+    "Conectado",
     "Conectar",
     "Conta",
     "Hoje",
-    "Integração e planilhas",
     "Pacientes"
+   ],
+   "Agenda › Ajustes da agenda › Link de agendamento do seu sistema": [
+    "Agenda",
+    "Ajustes da agenda",
+    "Assistente",
+    "Assistente de gestão",
+    "Buscar",
+    "Conectado",
+    "Conta",
+    "Enviar link de agendamento",
+    "Hoje",
+    "Pacientes"
+   ],
+   "Agenda › Ajustes da agenda › Link de agendamento do seu sistema › Conectado": [
+    "Abrir Assistente",
+    "Fechar",
+    "Testar a assistente"
    ],
    "Agenda › Ajustes da agenda › Médicos e tipos": [
     "Adicionar",
@@ -267,10 +381,16 @@
     "Assistente",
     "Assistente de gestão",
     "Buscar",
+    "Conectado",
     "Conta",
     "Dra. Ana",
     "Hoje",
     "Pacientes"
+   ],
+   "Agenda › Ajustes da agenda › Médicos e tipos › Conectado": [
+    "Abrir Assistente",
+    "Fechar",
+    "Testar a assistente"
    ],
    "Agenda › Ajustes da agenda › Médicos e tipos › Dra. Ana": [
     "A assistente marca com este médico",
@@ -298,11 +418,17 @@
     "Assistente",
     "Assistente de gestão",
     "Buscar",
+    "Conectado",
     "Conta",
     "Hoje",
     "Pacientes",
     "Pergunta",
     "Perguntas antes de agendar"
+   ],
+   "Agenda › Ajustes da agenda › Perguntas antes de agendar › Conectado": [
+    "Abrir Assistente",
+    "Fechar",
+    "Testar a assistente"
    ],
    "Agenda › Ajustes da agenda › Perguntas antes de agendar › Pergunta": [
     "Cancelar",
@@ -316,6 +442,7 @@
     "Assistente",
     "Assistente de gestão",
     "Buscar",
+    "Conectado",
     "Conta",
     "Hoje",
     "Mandar o link de pagamento depois de marcar",
@@ -327,7 +454,12 @@
     "Cancelar",
     "Conectar",
     "Fechar",
-    "Termos de Uso, versão 2026-12-v10"
+    "Termos de Uso, versão 2026-12-v16"
+   ],
+   "Agenda › Ajustes da agenda › Receber dos pacientes › Conectado": [
+    "Abrir Assistente",
+    "Fechar",
+    "Testar a assistente"
    ],
    "Agenda › Ajustes da agenda › Regras da agenda": [
     "Agenda",
@@ -336,9 +468,37 @@
     "Assistente",
     "Assistente de gestão",
     "Buscar",
+    "Conectado",
     "Conta",
     "Hoje",
     "Pacientes"
+   ],
+   "Agenda › Ajustes da agenda › Regras da agenda › Conectado": [
+    "Abrir Assistente",
+    "Fechar",
+    "Testar a assistente"
+   ],
+   "Agenda › Ajustes da agenda › Reservio": [
+    "Agenda",
+    "Ajustes da agenda",
+    "Assistente",
+    "Assistente de gestão",
+    "Buscar",
+    "Conectado",
+    "Conectar",
+    "Conta",
+    "Hoje",
+    "Pacientes"
+   ],
+   "Agenda › Ajustes da agenda › Reservio › Conectado": [
+    "Abrir Assistente",
+    "Fechar",
+    "Testar a assistente"
+   ],
+   "Agenda › Conectado": [
+    "Abrir Assistente",
+    "Fechar",
+    "Testar a assistente"
    ],
    "Agenda › Documentos": [
     "Agenda",
@@ -346,6 +506,7 @@
     "Assistente",
     "Assistente de gestão",
     "Buscar",
+    "Conectado",
     "Consultas",
     "Conta",
     "Documentos",
@@ -354,10 +515,23 @@
     "Nova consulta",
     "Pacientes"
    ],
+   "Agenda › Documentos › Conectado": [
+    "Abrir Assistente",
+    "Fechar",
+    "Testar a assistente"
+   ],
    "Agenda › Documentos › Nova consulta": [
     "Cancelar",
     "Fechar",
     "Salvar"
+   ],
+   "Agenda › Filtro: Não pagas (2)": [
+    "Canceladas (0)",
+    "Fechar",
+    "Não pagas (2)",
+    "Novas (0)",
+    "Passadas (0)",
+    "Próximas (2)"
    ],
    "Agenda › Lista de espera": [
     "Agenda",
@@ -365,6 +539,7 @@
     "Assistente",
     "Assistente de gestão",
     "Buscar",
+    "Conectado",
     "Consultas",
     "Conta",
     "Documentos",
@@ -374,6 +549,11 @@
     "Nova consulta",
     "Pacientes"
    ],
+   "Agenda › Lista de espera › Conectado": [
+    "Abrir Assistente",
+    "Fechar",
+    "Testar a assistente"
+   ],
    "Agenda › Lista de espera › Nova consulta": [
     "Cancelar",
     "Fechar",
@@ -382,8 +562,7 @@
    "Agenda › Mais": [
     "Bloquear horário",
     "Exportar para Google Agenda, Outlook ou iPhone",
-    "Fechar",
-    "Ver as canceladas"
+    "Fechar"
    ],
    "Agenda › Mais › Bloquear horário": [
     "Bloquear",
@@ -400,6 +579,7 @@
     "Assistente",
     "Assistente de gestão",
     "Buscar",
+    "Conectado",
     "Conta",
     "Hoje",
     "Informações extras",
@@ -408,7 +588,6 @@
     "Mensagens automáticas",
     "O que ela faz",
     "Pacientes",
-    "Pausar a assistente",
     "Perguntas frequentes",
     "Sua clínica",
     "Testar a assistente",
@@ -420,6 +599,7 @@
     "Assistente",
     "Assistente de gestão",
     "Buscar",
+    "Conectado",
     "Conta",
     "Hoje",
     "Informações extras",
@@ -428,7 +608,6 @@
     "Mensagens automáticas",
     "O que ela faz",
     "Pacientes",
-    "Pausar a assistente",
     "Perguntas frequentes",
     "Sua clínica",
     "Testar a assistente",
@@ -440,6 +619,7 @@
     "Assistente",
     "Assistente de gestão",
     "Buscar",
+    "Conectado",
     "Conta",
     "Hoje",
     "Informações extras",
@@ -448,7 +628,6 @@
     "Mensagens automáticas",
     "O que ela faz",
     "Pacientes",
-    "Pausar a assistente",
     "Perguntas frequentes",
     "Regras de linguagem",
     "Sua clínica",
@@ -462,6 +641,7 @@
     "Assistente de gestão",
     "Avisar retorno vencido",
     "Buscar",
+    "Conectado",
     "Conta",
     "Convidar quem sumiu",
     "Hoje",
@@ -472,7 +652,6 @@
     "Mensagens automáticas",
     "O que ela faz",
     "Pacientes",
-    "Pausar a assistente",
     "Perguntas frequentes",
     "Pesquisa de satisfação",
     "Sua clínica",
@@ -480,11 +659,16 @@
     "Urgência e equipe",
     "Valores, convênios e regras"
    ],
+   "Assistente › Conectado": [
+    "Fechar",
+    "Testar a assistente"
+   ],
    "Assistente › Informações extras": [
     "Agenda",
     "Assistente",
     "Assistente de gestão",
     "Buscar",
+    "Conectado",
     "Conta",
     "Hoje",
     "Informações extras",
@@ -493,18 +677,22 @@
     "Mensagens automáticas",
     "O que ela faz",
     "Pacientes",
-    "Pausar a assistente",
     "Perguntas frequentes",
     "Sua clínica",
     "Testar a assistente",
     "Urgência e equipe",
     "Valores, convênios e regras"
+   ],
+   "Assistente › Informações extras › Conectado": [
+    "Fechar",
+    "Testar a assistente"
    ],
    "Assistente › Jeito de conversar": [
     "Agenda",
     "Assistente",
     "Assistente de gestão",
     "Buscar",
+    "Conectado",
     "Conta",
     "Hoje",
     "Informações extras",
@@ -513,18 +701,22 @@
     "Mensagens automáticas",
     "O que ela faz",
     "Pacientes",
-    "Pausar a assistente",
     "Perguntas frequentes",
     "Sua clínica",
     "Testar a assistente",
     "Urgência e equipe",
     "Valores, convênios e regras"
    ],
+   "Assistente › Jeito de conversar › Conectado": [
+    "Fechar",
+    "Testar a assistente"
+   ],
    "Assistente › Limites": [
     "Agenda",
     "Assistente",
     "Assistente de gestão",
     "Buscar",
+    "Conectado",
     "Conta",
     "Hoje",
     "Informações extras",
@@ -533,7 +725,6 @@
     "Mensagens automáticas",
     "O que ela faz",
     "Pacientes",
-    "Pausar a assistente",
     "Perguntas frequentes",
     "Regras de linguagem",
     "Sua clínica",
@@ -541,12 +732,17 @@
     "Urgência e equipe",
     "Valores, convênios e regras"
    ],
+   "Assistente › Limites › Conectado": [
+    "Fechar",
+    "Testar a assistente"
+   ],
    "Assistente › Mensagens automáticas": [
     "Agenda",
     "Assistente",
     "Assistente de gestão",
     "Avisar retorno vencido",
     "Buscar",
+    "Conectado",
     "Conta",
     "Convidar quem sumiu",
     "Hoje",
@@ -557,13 +753,16 @@
     "Mensagens automáticas",
     "O que ela faz",
     "Pacientes",
-    "Pausar a assistente",
     "Perguntas frequentes",
     "Pesquisa de satisfação",
     "Sua clínica",
     "Testar a assistente",
     "Urgência e equipe",
     "Valores, convênios e regras"
+   ],
+   "Assistente › Mensagens automáticas › Conectado": [
+    "Fechar",
+    "Testar a assistente"
    ],
    "Assistente › O que ela faz": [
     "1ª vez ou retorno no resumo",
@@ -575,10 +774,10 @@
     "Assistente de gestão",
     "Avisar retorno vencido",
     "Buscar",
+    "Conectado",
     "Conta",
     "Convidar quem sumiu",
     "Enviar link de agendamento",
-    "Fila de espera",
     "Hoje",
     "Informações extras",
     "Integração com o Reservio",
@@ -586,12 +785,12 @@
     "Leitura de fotos e PDFs",
     "Lembretes de consulta",
     "Limites",
+    "Lista de espera",
     "Mandar o link de pagamento",
     "Mensagens automáticas",
     "Não atender em feriados",
     "O que ela faz",
     "Pacientes",
-    "Pausar a assistente",
     "Perguntas antes de agendar",
     "Perguntas frequentes",
     "Pesquisa de satisfação",
@@ -603,6 +802,10 @@
     "Urgência e equipe",
     "Valores, convênios e regras"
    ],
+   "Assistente › O que ela faz › Conectado": [
+    "Fechar",
+    "Testar a assistente"
+   ],
    "Assistente › O que ela pode fazer › O que ela faz": [
     "1ª vez ou retorno no resumo",
     "Agenda",
@@ -613,10 +816,10 @@
     "Assistente de gestão",
     "Avisar retorno vencido",
     "Buscar",
+    "Conectado",
     "Conta",
     "Convidar quem sumiu",
     "Enviar link de agendamento",
-    "Fila de espera",
     "Hoje",
     "Informações extras",
     "Integração com o Reservio",
@@ -624,12 +827,12 @@
     "Leitura de fotos e PDFs",
     "Lembretes de consulta",
     "Limites",
+    "Lista de espera",
     "Mandar o link de pagamento",
     "Mensagens automáticas",
     "Não atender em feriados",
     "O que ela faz",
     "Pacientes",
-    "Pausar a assistente",
     "Perguntas antes de agendar",
     "Perguntas frequentes",
     "Pesquisa de satisfação",
@@ -642,10 +845,14 @@
     "Valores, convênios e regras"
    ],
    "Assistente › O que ela pode fazer › Urgência e equipe": [
+    "12 horas (padrão)",
+    "24 horas",
+    "48 horas",
     "Agenda",
     "Assistente",
     "Assistente de gestão",
     "Buscar",
+    "Conectado",
     "Conta",
     "Hoje",
     "Informações extras",
@@ -654,7 +861,6 @@
     "Mensagens automáticas",
     "O que ela faz",
     "Pacientes",
-    "Pausar a assistente",
     "Perguntas frequentes",
     "Sua clínica",
     "Testar a assistente",
@@ -666,6 +872,7 @@
     "Assistente",
     "Assistente de gestão",
     "Buscar",
+    "Conectado",
     "Conta",
     "Hoje",
     "Informações extras",
@@ -674,7 +881,6 @@
     "Mensagens automáticas",
     "O que ela faz",
     "Pacientes",
-    "Pausar a assistente",
     "Perguntas frequentes",
     "Sua clínica",
     "Testar a assistente",
@@ -687,6 +893,7 @@
     "Assistente",
     "Assistente de gestão",
     "Buscar",
+    "Conectado",
     "Conta",
     "Hoje",
     "Informações extras",
@@ -695,7 +902,6 @@
     "Mensagens automáticas",
     "O que ela faz",
     "Pacientes",
-    "Pausar a assistente",
     "Perguntas frequentes",
     "Sua clínica",
     "Testar a assistente",
@@ -707,6 +913,7 @@
     "Assistente",
     "Assistente de gestão",
     "Buscar",
+    "Conectado",
     "Conta",
     "Hoje",
     "Informações extras",
@@ -715,7 +922,6 @@
     "Mensagens automáticas",
     "O que ela faz",
     "Pacientes",
-    "Pausar a assistente",
     "Perguntas frequentes",
     "Sua clínica",
     "Testar a assistente",
@@ -727,6 +933,7 @@
     "Assistente",
     "Assistente de gestão",
     "Buscar",
+    "Conectado",
     "Conta",
     "Hoje",
     "Informações extras",
@@ -735,7 +942,6 @@
     "Mensagens automáticas",
     "O que ela faz",
     "Pacientes",
-    "Pausar a assistente",
     "Perguntas frequentes",
     "Sua clínica",
     "Testar a assistente",
@@ -748,6 +954,7 @@
     "Assistente",
     "Assistente de gestão",
     "Buscar",
+    "Conectado",
     "Conta",
     "Hoje",
     "Informações extras",
@@ -756,18 +963,22 @@
     "Mensagens automáticas",
     "O que ela faz",
     "Pacientes",
-    "Pausar a assistente",
     "Perguntas frequentes",
     "Sua clínica",
     "Testar a assistente",
     "Urgência e equipe",
     "Valores, convênios e regras"
+   ],
+   "Assistente › Perguntas frequentes › Conectado": [
+    "Fechar",
+    "Testar a assistente"
    ],
    "Assistente › Sua clínica": [
     "Agenda",
     "Assistente",
     "Assistente de gestão",
     "Buscar",
+    "Conectado",
     "Conta",
     "Hoje",
     "Informações extras",
@@ -776,18 +987,25 @@
     "Mensagens automáticas",
     "O que ela faz",
     "Pacientes",
-    "Pausar a assistente",
     "Perguntas frequentes",
     "Sua clínica",
     "Testar a assistente",
     "Urgência e equipe",
     "Valores, convênios e regras"
    ],
+   "Assistente › Sua clínica › Conectado": [
+    "Fechar",
+    "Testar a assistente"
+   ],
    "Assistente › Urgência e equipe": [
+    "12 horas (padrão)",
+    "24 horas",
+    "48 horas",
     "Agenda",
     "Assistente",
     "Assistente de gestão",
     "Buscar",
+    "Conectado",
     "Conta",
     "Hoje",
     "Informações extras",
@@ -796,18 +1014,22 @@
     "Mensagens automáticas",
     "O que ela faz",
     "Pacientes",
-    "Pausar a assistente",
     "Perguntas frequentes",
     "Sua clínica",
     "Testar a assistente",
     "Urgência e equipe",
     "Valores, convênios e regras"
+   ],
+   "Assistente › Urgência e equipe › Conectado": [
+    "Fechar",
+    "Testar a assistente"
    ],
    "Assistente › Valores, convênios e regras": [
     "Agenda",
     "Assistente",
     "Assistente de gestão",
     "Buscar",
+    "Conectado",
     "Conta",
     "Hoje",
     "Informações extras",
@@ -816,12 +1038,15 @@
     "Mensagens automáticas",
     "O que ela faz",
     "Pacientes",
-    "Pausar a assistente",
     "Perguntas frequentes",
     "Sua clínica",
     "Testar a assistente",
     "Urgência e equipe",
     "Valores, convênios e regras"
+   ],
+   "Assistente › Valores, convênios e regras › Conectado": [
+    "Fechar",
+    "Testar a assistente"
    ],
    "Conta": [
     "Acessos recentes",
@@ -831,6 +1056,7 @@
     "Baixar meus dados",
     "Buscar",
     "Cancelar e excluir a conta",
+    "Conectado",
     "Conta",
     "Contato e responsável técnico",
     "Dados do contrato",
@@ -838,6 +1064,7 @@
     "Equipe",
     "Falar com a RXSync",
     "Hoje",
+    "Indicar uma clínica",
     "Mudar para Essencial",
     "O que mudou no painel",
     "Pacientes",
@@ -856,12 +1083,15 @@
     "Baixar meus dados",
     "Buscar",
     "Cancelar e excluir a conta",
+    "Conectado",
     "Conta",
     "Contato e responsável técnico",
     "Dados do contrato",
     "Equipe",
     "Falar com a RXSync",
+    "Fechar",
     "Hoje",
+    "Indicar uma clínica",
     "O que mudou no painel",
     "Pacientes",
     "Plano e pagamento",
@@ -870,6 +1100,11 @@
     "Sair do painel",
     "Termos de Uso",
     "WhatsApp da clínica"
+   ],
+   "Conta › Acessos recentes › Conectado": [
+    "Abrir Assistente",
+    "Fechar",
+    "Testar a assistente"
    ],
    "Conta › Ajuda › O que mudou no painel": [
     "Acessos recentes",
@@ -887,6 +1122,7 @@
     "Baixar meus dados",
     "Buscar",
     "Cancelar e excluir a conta",
+    "Conectado",
     "Conta",
     "Conta › Assinatura e WhatsApp › WhatsApp da clínica",
     "Conta › Dados e contrato › Baixar meus dados",
@@ -898,9 +1134,10 @@
     "Falar com a RXSync",
     "Hoje",
     "Hoje › Ver resultados",
+    "Indicar uma clínica",
     "O que mudou no painel",
     "Pacientes",
-    "Pacientes › ⋯ › Organizar",
+    "Pacientes › Organizar",
     "Plano e pagamento",
     "Política de Privacidade",
     "Rever o tour",
@@ -908,6 +1145,34 @@
     "Termos de Uso",
     "Um controle só, em Agenda › Ajustes da agenda › Feriados",
     "Um controle só, em Assistente › Mensagens automáticas",
+    "WhatsApp da clínica"
+   ],
+   "Conta › Assinatura e WhatsApp › Indicar uma clínica": [
+    "Acessos recentes",
+    "Agenda",
+    "Assistente",
+    "Assistente de gestão",
+    "Baixar meus dados",
+    "Buscar",
+    "Cancelar e excluir a conta",
+    "Compartilhar o link",
+    "Conectado",
+    "Conta",
+    "Contato e responsável técnico",
+    "Copiar o link",
+    "Dados do contrato",
+    "Equipe",
+    "Falar com a RXSync",
+    "Fechar",
+    "Hoje",
+    "Indicar uma clínica",
+    "O que mudou no painel",
+    "Pacientes",
+    "Plano e pagamento",
+    "Política de Privacidade",
+    "Rever o tour",
+    "Sair do painel",
+    "Termos de Uso",
     "WhatsApp da clínica"
    ],
    "Conta › Assinatura e WhatsApp › Plano e pagamento": [
@@ -918,13 +1183,17 @@
     "Baixar meus dados",
     "Buscar",
     "Cancelar e excluir a conta",
+    "Conectado",
     "Conta",
     "Contato e responsável técnico",
     "Dados do contrato",
     "Enviar pedido",
     "Equipe",
+    "Escolher o plano",
     "Falar com a RXSync",
+    "Fechar",
     "Hoje",
+    "Indicar uma clínica",
     "Mudar para Essencial",
     "O que mudou no painel",
     "Pacientes",
@@ -943,6 +1212,7 @@
     "Baixar meus dados",
     "Buscar",
     "Cancelar e excluir a conta",
+    "Conectado",
     "Conta",
     "Contato e responsável técnico",
     "Dados do contrato",
@@ -950,14 +1220,15 @@
     "Falar com a RXSync",
     "Fechar",
     "Hoje",
+    "Indicar uma clínica",
     "O que mudou no painel",
     "Pacientes",
     "Plano e pagamento",
     "Política de Privacidade",
-    "Reconectar ou trocar o número",
     "Rever o tour",
     "Sair do painel",
     "Termos de Uso",
+    "Trocar o número",
     "WhatsApp da clínica"
    ],
    "Conta › Assistente de gestão": [
@@ -968,12 +1239,15 @@
     "Baixar meus dados",
     "Buscar",
     "Cancelar e excluir a conta",
+    "Conectado",
     "Conta",
     "Contato e responsável técnico",
     "Dados do contrato",
     "Equipe",
     "Falar com a RXSync",
+    "Fechar",
     "Hoje",
+    "Indicar uma clínica",
     "O que mudou no painel",
     "Pacientes",
     "Plano e pagamento",
@@ -984,6 +1258,11 @@
     "Termos de Uso",
     "WhatsApp da clínica"
    ],
+   "Conta › Assistente de gestão › Conectado": [
+    "Abrir Assistente",
+    "Fechar",
+    "Testar a assistente"
+   ],
    "Conta › Baixar meus dados": [
     "Acessos recentes",
     "Agenda",
@@ -993,12 +1272,14 @@
     "Baixar meus dados",
     "Buscar",
     "Cancelar e excluir a conta",
+    "Conectado",
     "Conta",
     "Contato e responsável técnico",
     "Dados do contrato",
     "Equipe",
     "Falar com a RXSync",
     "Hoje",
+    "Indicar uma clínica",
     "O que mudou no painel",
     "Pacientes",
     "Plano e pagamento",
@@ -1007,6 +1288,16 @@
     "Sair do painel",
     "Termos de Uso",
     "WhatsApp da clínica"
+   ],
+   "Conta › Baixar meus dados › Conectado": [
+    "Abrir Assistente",
+    "Fechar",
+    "Testar a assistente"
+   ],
+   "Conta › Conectado": [
+    "Abrir Assistente",
+    "Fechar",
+    "Testar a assistente"
    ],
    "Conta › Contato e responsável técnico": [
     "Acessos recentes",
@@ -1016,12 +1307,14 @@
     "Baixar meus dados",
     "Buscar",
     "Cancelar e excluir a conta",
+    "Conectado",
     "Conta",
     "Contato e responsável técnico",
     "Dados do contrato",
     "Equipe",
     "Falar com a RXSync",
     "Hoje",
+    "Indicar uma clínica",
     "O que mudou no painel",
     "Pacientes",
     "Plano e pagamento",
@@ -1031,6 +1324,11 @@
     "Termos de Uso",
     "WhatsApp da clínica"
    ],
+   "Conta › Contato e responsável técnico › Conectado": [
+    "Abrir Assistente",
+    "Fechar",
+    "Testar a assistente"
+   ],
    "Conta › Dados do contrato": [
     "Acessos recentes",
     "Agenda",
@@ -1039,12 +1337,14 @@
     "Baixar meus dados",
     "Buscar",
     "Cancelar e excluir a conta",
+    "Conectado",
     "Conta",
     "Contato e responsável técnico",
     "Dados do contrato",
     "Equipe",
     "Falar com a RXSync",
     "Hoje",
+    "Indicar uma clínica",
     "O que mudou no painel",
     "Pacientes",
     "Plano e pagamento",
@@ -1053,6 +1353,11 @@
     "Sair do painel",
     "Termos de Uso",
     "WhatsApp da clínica"
+   ],
+   "Conta › Dados do contrato › Conectado": [
+    "Abrir Assistente",
+    "Fechar",
+    "Testar a assistente"
    ],
    "Conta › Dados e contrato › Baixar meus dados": [
     "Acessos recentes",
@@ -1063,12 +1368,14 @@
     "Baixar meus dados",
     "Buscar",
     "Cancelar e excluir a conta",
+    "Conectado",
     "Conta",
     "Contato e responsável técnico",
     "Dados do contrato",
     "Equipe",
     "Falar com a RXSync",
     "Hoje",
+    "Indicar uma clínica",
     "O que mudou no painel",
     "Pacientes",
     "Plano e pagamento",
@@ -1086,12 +1393,14 @@
     "Baixar meus dados",
     "Buscar",
     "Cancelar e excluir a conta",
+    "Conectado",
     "Conta",
     "Contato e responsável técnico",
     "Dados do contrato",
     "Equipe",
     "Falar com a RXSync",
     "Hoje",
+    "Indicar uma clínica",
     "O que mudou no painel",
     "Pacientes",
     "Plano e pagamento",
@@ -1109,12 +1418,14 @@
     "Baixar meus dados",
     "Buscar",
     "Cancelar e excluir a conta",
+    "Conectado",
     "Conta",
     "Contato e responsável técnico",
     "Dados do contrato",
     "Equipe",
     "Falar com a RXSync",
     "Hoje",
+    "Indicar uma clínica",
     "O que mudou no painel",
     "Pacientes",
     "Plano e pagamento",
@@ -1132,13 +1443,16 @@
     "Baixar meus dados",
     "Buscar",
     "Cancelar e excluir a conta",
+    "Conectado",
     "Conta",
     "Contato e responsável técnico",
     "Convidar",
     "Dados do contrato",
     "Equipe",
     "Falar com a RXSync",
+    "Fechar",
     "Hoje",
+    "Indicar uma clínica",
     "O que mudou no painel",
     "Pacientes",
     "Plano e pagamento",
@@ -1147,6 +1461,44 @@
     "Sair do painel",
     "Termos de Uso",
     "WhatsApp da clínica"
+   ],
+   "Conta › Equipe › Conectado": [
+    "Abrir Assistente",
+    "Fechar",
+    "Testar a assistente"
+   ],
+   "Conta › Indicar uma clínica": [
+    "Acessos recentes",
+    "Agenda",
+    "Assistente",
+    "Assistente de gestão",
+    "Baixar meus dados",
+    "Buscar",
+    "Cancelar e excluir a conta",
+    "Compartilhar o link",
+    "Conectado",
+    "Conta",
+    "Contato e responsável técnico",
+    "Copiar o link",
+    "Dados do contrato",
+    "Equipe",
+    "Falar com a RXSync",
+    "Fechar",
+    "Hoje",
+    "Indicar uma clínica",
+    "O que mudou no painel",
+    "Pacientes",
+    "Plano e pagamento",
+    "Política de Privacidade",
+    "Rever o tour",
+    "Sair do painel",
+    "Termos de Uso",
+    "WhatsApp da clínica"
+   ],
+   "Conta › Indicar uma clínica › Conectado": [
+    "Abrir Assistente",
+    "Fechar",
+    "Testar a assistente"
    ],
    "Conta › Mudar para Essencial": [
     "Cancelar",
@@ -1168,6 +1520,7 @@
     "Baixar meus dados",
     "Buscar",
     "Cancelar e excluir a conta",
+    "Conectado",
     "Conta",
     "Conta › Assinatura e WhatsApp › WhatsApp da clínica",
     "Conta › Dados e contrato › Baixar meus dados",
@@ -1179,9 +1532,10 @@
     "Falar com a RXSync",
     "Hoje",
     "Hoje › Ver resultados",
+    "Indicar uma clínica",
     "O que mudou no painel",
     "Pacientes",
-    "Pacientes › ⋯ › Organizar",
+    "Pacientes › Organizar",
     "Plano e pagamento",
     "Política de Privacidade",
     "Rever o tour",
@@ -1191,6 +1545,11 @@
     "Um controle só, em Assistente › Mensagens automáticas",
     "WhatsApp da clínica"
    ],
+   "Conta › O que mudou no painel › Conectado": [
+    "Abrir Assistente",
+    "Fechar",
+    "Testar a assistente"
+   ],
    "Conta › Pessoas › Acessos recentes": [
     "Acessos recentes",
     "Agenda",
@@ -1199,12 +1558,15 @@
     "Baixar meus dados",
     "Buscar",
     "Cancelar e excluir a conta",
+    "Conectado",
     "Conta",
     "Contato e responsável técnico",
     "Dados do contrato",
     "Equipe",
     "Falar com a RXSync",
+    "Fechar",
     "Hoje",
+    "Indicar uma clínica",
     "O que mudou no painel",
     "Pacientes",
     "Plano e pagamento",
@@ -1222,12 +1584,15 @@
     "Baixar meus dados",
     "Buscar",
     "Cancelar e excluir a conta",
+    "Conectado",
     "Conta",
     "Contato e responsável técnico",
     "Dados do contrato",
     "Equipe",
     "Falar com a RXSync",
+    "Fechar",
     "Hoje",
+    "Indicar uma clínica",
     "O que mudou no painel",
     "Pacientes",
     "Plano e pagamento",
@@ -1246,13 +1611,16 @@
     "Baixar meus dados",
     "Buscar",
     "Cancelar e excluir a conta",
+    "Conectado",
     "Conta",
     "Contato e responsável técnico",
     "Convidar",
     "Dados do contrato",
     "Equipe",
     "Falar com a RXSync",
+    "Fechar",
     "Hoje",
+    "Indicar uma clínica",
     "O que mudou no painel",
     "Pacientes",
     "Plano e pagamento",
@@ -1270,13 +1638,17 @@
     "Baixar meus dados",
     "Buscar",
     "Cancelar e excluir a conta",
+    "Conectado",
     "Conta",
     "Contato e responsável técnico",
     "Dados do contrato",
     "Enviar pedido",
     "Equipe",
+    "Escolher o plano",
     "Falar com a RXSync",
+    "Fechar",
     "Hoje",
+    "Indicar uma clínica",
     "Mudar para Essencial",
     "O que mudou no painel",
     "Pacientes",
@@ -1286,6 +1658,47 @@
     "Sair do painel",
     "Termos de Uso",
     "WhatsApp da clínica"
+   ],
+   "Conta › Plano e pagamento › Conectado": [
+    "Abrir Assistente",
+    "Fechar",
+    "Testar a assistente"
+   ],
+   "Conta › Plano e pagamento › Escolher o plano": [
+    "Acessos recentes",
+    "Agenda",
+    "Anual à vista",
+    "Anual em 12x",
+    "Assistente",
+    "Assistente de gestão",
+    "Baixar meus dados",
+    "Buscar",
+    "Cancelar e excluir a conta",
+    "Conectado",
+    "Conta",
+    "Contato e responsável técnico",
+    "Dados do contrato",
+    "Equipe",
+    "Essencial",
+    "Falar com a RXSync",
+    "Gestão Inteligente",
+    "Hoje",
+    "Indicar uma clínica",
+    "Ir para o pagamento",
+    "Mensal",
+    "O que mudou no painel",
+    "Pacientes",
+    "Plano e pagamento",
+    "Política de Privacidade",
+    "Rever o tour",
+    "Sair do painel",
+    "Termos de Uso",
+    "WhatsApp da clínica"
+   ],
+   "Conta › Plano e pagamento › Escolher o plano › Conectado": [
+    "Abrir Assistente",
+    "Fechar",
+    "Testar a assistente"
    ],
    "Conta › Plano e pagamento › Mudar para Essencial": [
     "Cancelar",
@@ -1299,6 +1712,7 @@
     "Baixar meus dados",
     "Buscar",
     "Cancelar e excluir a conta",
+    "Conectado",
     "Conta",
     "Contato e responsável técnico",
     "Dados do contrato",
@@ -1306,15 +1720,21 @@
     "Falar com a RXSync",
     "Fechar",
     "Hoje",
+    "Indicar uma clínica",
     "O que mudou no painel",
     "Pacientes",
     "Plano e pagamento",
     "Política de Privacidade",
-    "Reconectar ou trocar o número",
     "Rever o tour",
     "Sair do painel",
     "Termos de Uso",
+    "Trocar o número",
     "WhatsApp da clínica"
+   ],
+   "Conta › WhatsApp da clínica › Conectado": [
+    "Abrir Assistente",
+    "Fechar",
+    "Testar a assistente"
    ],
    "Hoje": [
     "1 consulta nova para ver",
@@ -1323,6 +1743,8 @@
     "Assistente",
     "Assistente de gestão",
     "Buscar",
+    "Conectado",
+    "Conectado, a assistente está respondendo",
     "Conta",
     "Hoje",
     "Instalar o painel",
@@ -1332,6 +1754,11 @@
     "Pacientes",
     "Paga",
     "Ver resultados"
+   ],
+   "Hoje › Conectado": [
+    "Abrir Assistente",
+    "Fechar",
+    "Testar a assistente"
    ],
    "Hoje › Instalar o painel": [
     "Agora não",
@@ -1351,9 +1778,8 @@
     "Cancelar consulta"
    ],
    "Hoje › João Lima › Remarcar": [
-    "Cancelar",
     "Fechar",
-    "Salvar"
+    "Outro dia ou hora à mão"
    ],
    "Hoje › Maria Souza": [
     "Abrir no WhatsApp",
@@ -1370,9 +1796,8 @@
     "Cancelar consulta"
    ],
    "Hoje › Maria Souza › Remarcar": [
-    "Cancelar",
     "Fechar",
-    "Salvar"
+    "Outro dia ou hora à mão"
    ],
    "Hoje › Precisa de você › 1 consulta nova para ver": [
     "Agenda",
@@ -1380,7 +1805,8 @@
     "Assistente",
     "Assistente de gestão",
     "Buscar",
-    "Cancelados (0)",
+    "Canceladas (0)",
+    "Conectado",
     "Consultas",
     "Conta",
     "Dia",
@@ -1396,11 +1822,11 @@
     "Não paga",
     "Não pagas (2)",
     "Nova consulta",
-    "Novos (0)",
+    "Novas (0)",
     "Pacientes",
     "Paga",
-    "Passados (0)",
-    "Próximos (2)",
+    "Passadas (0)",
+    "Próximas (2)",
     "Semana"
    ],
    "Hoje › Últimos 30 dias › Ver resultados": [
@@ -1411,8 +1837,8 @@
     "Assistente",
     "Assistente de gestão",
     "Buscar",
+    "Conectado",
     "Conta",
-    "Fechar",
     "Hoje",
     "Pacientes"
    ],
@@ -1424,32 +1850,70 @@
     "Assistente",
     "Assistente de gestão",
     "Buscar",
+    "Conectado",
     "Conta",
-    "Fechar",
     "Hoje",
     "Pacientes"
+   ],
+   "Hoje › Ver resultados › Conectado": [
+    "Abrir Assistente",
+    "Fechar",
+    "Testar a assistente"
    ],
    "Pacientes": [
     "Agenda",
     "Assistente",
     "Assistente de gestão",
     "Buscar",
+    "Conectado",
     "Conta",
     "Hoje",
-    "Mais",
     "Maria Souza",
     "Novo paciente",
+    "Organizar",
     "Pacientes"
    ],
-   "Pacientes › Mais": [
+   "Pacientes › Conectado": [
+    "Abrir Assistente",
     "Fechar",
-    "Organizar: duplicados e importação"
+    "Testar a assistente"
    ],
-   "Pacientes › Mais › Organizar: duplicados e importação": [
+   "Pacientes › Maria Souza": [
     "Agenda",
     "Assistente",
     "Assistente de gestão",
     "Buscar",
+    "Conectado",
+    "Conta",
+    "Editar",
+    "Excluir paciente",
+    "Hoje",
+    "Juntar com outro",
+    "Marcar como não contatar",
+    "Pacientes",
+    "WhatsApp"
+   ],
+   "Pacientes › Maria Souza › Conectado": [
+    "Abrir Assistente",
+    "Fechar",
+    "Testar a assistente"
+   ],
+   "Pacientes › Maria Souza › Editar": [
+    "Cancelar",
+    "Fechar",
+    "Salvar"
+   ],
+   "Pacientes › Novo paciente": [
+    "Cadastrar paciente",
+    "Cancelar",
+    "Fechar"
+   ],
+   "Pacientes › Organizar": [
+    "Agenda",
+    "Assistente",
+    "Assistente de gestão",
+    "Buscar",
+    "Conectado",
     "Conta",
     "Hoje",
     "Importações",
@@ -1457,64 +1921,59 @@
     "Pacientes",
     "Possíveis duplicados"
    ],
-   "Pacientes › Mais › Organizar: duplicados e importação › Importações": [
+   "Pacientes › Organizar › Conectado": [
+    "Abrir Assistente",
+    "Fechar",
+    "Testar a assistente"
+   ],
+   "Pacientes › Organizar › Importações": [
     "Agenda",
     "Assistente",
     "Assistente de gestão",
     "Buscar",
+    "Conectado",
     "Conta",
     "Hoje",
     "Importar pacientes",
     "Organizar",
     "Pacientes"
    ],
-   "Pacientes › Mais › Organizar: duplicados e importação › Importar pacientes": [
-    "Agenda",
-    "Assistente",
-    "Assistente de gestão",
-    "Buscar",
-    "Conta",
-    "Hoje",
-    "Organizar",
-    "Pacientes"
-   ],
-   "Pacientes › Mais › Organizar: duplicados e importação › Possíveis duplicados": [
-    "Agenda",
-    "Assistente",
-    "Assistente de gestão",
-    "Buscar",
-    "Conta",
-    "Hoje",
-    "Organizar",
-    "Pacientes"
-   ],
-   "Pacientes › Maria Souza": [
-    "Agenda",
-    "Assistente",
-    "Assistente de gestão",
-    "Buscar",
-    "Conta",
-    "Editar",
-    "Excluir paciente",
-    "Hoje",
-    "Juntar com outro",
-    "Não quer receber avisos",
-    "Pacientes",
-    "WhatsApp"
-   ],
-   "Pacientes › Maria Souza › Editar": [
-    "Cancelar",
+   "Pacientes › Organizar › Importações › Conectado": [
+    "Abrir Assistente",
     "Fechar",
-    "Salvar"
+    "Testar a assistente"
    ],
-   "Pacientes › Maria Souza › Não quer receber avisos": [
-    "Cancelar",
-    "Marcar"
+   "Pacientes › Organizar › Importar pacientes": [
+    "Agenda",
+    "Assistente",
+    "Assistente de gestão",
+    "Buscar",
+    "Conectado",
+    "Conta",
+    "Hoje",
+    "Organizar",
+    "Pacientes"
    ],
-   "Pacientes › Novo paciente": [
-    "Cadastrar paciente",
-    "Cancelar",
-    "Fechar"
+   "Pacientes › Organizar › Importar pacientes › Conectado": [
+    "Abrir Assistente",
+    "Fechar",
+    "Testar a assistente"
+   ],
+   "Pacientes › Organizar › Possíveis duplicados": [
+    "Agenda",
+    "Assistente",
+    "Assistente de gestão",
+    "Buscar",
+    "Conectado",
+    "Conta",
+    "Hoje",
+    "Organizar",
+    "Pacientes"
+   ],
+   "Pacientes › Organizar › Possíveis duplicados › Conectado": [
+    "Abrir Assistente",
+    "Fechar",
+    "Testar a assistente"
    ]
   },
   "central": {
@@ -1541,14 +2000,12 @@
    "Ajustes da Central": [
     "Agregados de pacientes",
     "Ajustes da Central",
-    "Aparelhos e registro",
     "API (Enterprise)",
     "Assistente",
     "Assistente (IA da Central)",
     "Atualizar",
     "Avisos",
     "Avisos de eventos",
-    "Botões dos recursos",
     "Buscar clínica, código ou tela⌘K",
     "Chaves da API",
     "Clara",
@@ -1572,10 +2029,11 @@
     "Limites e franquia",
     "Links da clínica",
     "Métricas",
+    "O que ela faz",
     "Plano",
     "Preço especial",
     "Recolher o menu",
-    "Reenviar onboarding",
+    "Reenviar o onboarding",
     "Registro",
     "Sair",
     "Saúde do sistema",
@@ -1670,9 +2128,9 @@
     "Clínica interna",
     "Clínica Sorriso Odontologia Integrada",
     "Clínica Vida",
+    "Clínicas de teste1",
     "Congeladas1",
     "Crescimento",
-    "De teste1",
     "Derma Sul",
     "Em teste1",
     "Financeiro",
@@ -1708,10 +2166,10 @@
     "Clientes",
     "Clínica interna",
     "Clínica Sorriso Odontologia Integrada",
+    "Clínicas de teste1",
     "Cobrança",
     "Congeladas1",
     "Crescimento",
-    "De teste1",
     "Em teste1",
     "Fechar",
     "Financeiro",
@@ -1744,7 +2202,6 @@
     "Fechar",
     "Pausar a pedido da clínica",
     "Reenviar o endereço do painel",
-    "Reenviar o link de conexão",
     "Reenviar o onboarding",
     "Suspender",
     "Usar como clínica de teste da cobrança"
@@ -1817,7 +2274,8 @@
     "Sair",
     "Saúde do sistema",
     "Segurança",
-    "Uso e limites"
+    "Uso e limites",
+    "Ver as indicações"
    ],
    "Leads": [
     "Agregados de pacientes",
@@ -1834,7 +2292,6 @@
     "Crescimento",
     "Em conversa2",
     "Encerrados1",
-    "Fechar",
     "Financeiro",
     "Hoje",
     "Já respondi",
@@ -1852,15 +2309,16 @@
    "Mais": [
     "Agregados de pacientes",
     "Ajustes da Central",
-    "Aparência",
     "API (Enterprise)",
     "Assistente",
     "Atualizar",
     "Avisos",
     "Buscar clínica ou tela",
     "Buscar clínica, código ou tela⌘K",
+    "Clara",
     "Clientes",
     "Crescimento",
+    "Escura",
     "Financeiro",
     "Hoje",
     "Leads",
@@ -1882,18 +2340,17 @@
     "Hoje",
     "Leads",
     "Mais",
-    "Sair"
+    "Sair",
+    "Voltar"
    ],
-   "Mais › Aparência": [
+   "Mais › Ajustes da Central": [
     "Agregados de pacientes",
-    "Aparelhos e registro",
     "API (Enterprise)",
     "Assistente",
     "Assistente (IA da Central)",
     "Atualizar",
     "Avisos",
     "Avisos de eventos",
-    "Botões dos recursos",
     "Buscar clínica ou tela",
     "Buscar clínica, código ou tela⌘K",
     "Chaves da API",
@@ -1918,16 +2375,18 @@
     "Links da clínica",
     "Mais",
     "Métricas",
+    "O que ela faz",
     "Plano",
     "Preço especial",
-    "Reenviar onboarding",
+    "Reenviar o onboarding",
     "Registro",
     "Sair",
     "Saúde do sistema",
     "Segurança (aparelhos)",
     "Situação (suspender, pausar, cancelar)",
     "tela_leads",
-    "Uso e limites"
+    "Uso e limites",
+    "Voltar"
    ],
    "Mais › API (Enterprise)": [
     "Assistente",
@@ -1943,7 +2402,8 @@
     "Limites",
     "Mais",
     "Revogar",
-    "Sair"
+    "Sair",
+    "Voltar"
    ],
    "Mais › API (Enterprise) › Limites": [
     "Cancelar",
@@ -1969,21 +2429,33 @@
     "Leads",
     "Mais",
     "Sair",
-    "Ver os leads"
+    "Ver os leads",
+    "Voltar"
    ],
    "Mais › Financeiro": [
+    "Abrir a ficha da Aurora Centro",
     "Assistente",
     "Atualizar",
     "Avisos",
     "Buscar clínica ou tela",
     "Clientes",
-    "Clínica Sorriso",
-    "Clínica Vida",
-    "Derma Sul",
+    "Fechar",
     "Hoje",
     "Leads",
     "Mais",
-    "Odonto Mais"
+    "Não vale",
+    "Vale",
+    "Voltar"
+   ],
+   "Mais › Financeiro › Não vale": [
+    "Cancelar",
+    "Fechar",
+    "Não vale"
+   ],
+   "Mais › Financeiro › Vale": [
+    "Cancelar",
+    "Fechar",
+    "Vale"
    ],
    "Mais › Métricas": [
     "Assistente",
@@ -1997,12 +2469,29 @@
     "Leads",
     "Mais",
     "Mudar o preço",
-    "Sair"
+    "Sair",
+    "Voltar"
    ],
    "Mais › Métricas › Mudar o preço": [
     "Cancelar",
     "Fechar",
     "Salvar"
+   ],
+   "Mais › Saúde do sistema": [
+    "Assistente",
+    "Atualizar",
+    "Avisos",
+    "Buscar clínica ou tela",
+    "Buscar clínica, código ou tela⌘K",
+    "Clientes",
+    "Clínica Sorriso",
+    "Clínica Vida",
+    "Financeiro",
+    "Hoje",
+    "Leads",
+    "Mais",
+    "Sair",
+    "Voltar"
    ],
    "Mais › Segurança": [
     "Aparelhos",
@@ -2020,7 +2509,8 @@
     "Mandar alerta de teste",
     "Registro",
     "Sair",
-    "Sair de todos os aparelhos"
+    "Sair de todos os aparelhos",
+    "Voltar"
    ],
    "Mais › Segurança › Registro": [
     "Aparelhos",
@@ -2037,7 +2527,8 @@
     "Mais",
     "Registro",
     "Sair",
-    "Segurança"
+    "Segurança",
+    "Voltar"
    ],
    "Mais › Uso e limites": [
     "Assistente",
@@ -2052,7 +2543,8 @@
     "Hoje",
     "Leads",
     "Mais",
-    "Sair"
+    "Sair",
+    "Voltar"
    ],
    "Métricas": [
     "Agregados de pacientes",
@@ -2217,15 +2709,14 @@
    "Agenda › Ajustes da agenda",
    "Agenda › Ajustes da agenda › Feriados",
    "Agenda › Ajustes da agenda › Horários de atendimento",
-   "Agenda › Ajustes da agenda › Integração e planilhas",
-   "Agenda › Ajustes da agenda › Integração e planilhas › Importações da agenda",
-   "Agenda › Ajustes da agenda › Integração e planilhas › Importar a agenda de outro sistema",
-   "Agenda › Ajustes da agenda › Integração e planilhas › Link de agendamento do seu sistema",
-   "Agenda › Ajustes da agenda › Integração e planilhas › Reservio",
+   "Agenda › Ajustes da agenda › Importações da agenda",
+   "Agenda › Ajustes da agenda › Importar a agenda de outro sistema",
+   "Agenda › Ajustes da agenda › Link de agendamento do seu sistema",
    "Agenda › Ajustes da agenda › Médicos e tipos",
    "Agenda › Ajustes da agenda › Perguntas antes de agendar",
    "Agenda › Ajustes da agenda › Receber dos pacientes",
    "Agenda › Ajustes da agenda › Regras da agenda",
+   "Agenda › Ajustes da agenda › Reservio",
    "Agenda › Documentos",
    "Agenda › Lista de espera",
    "Assistente",
@@ -2245,16 +2736,18 @@
    "Conta › Contato e responsável técnico",
    "Conta › Dados do contrato",
    "Conta › Equipe",
+   "Conta › Indicar uma clínica",
    "Conta › O que mudou no painel",
    "Conta › Plano e pagamento",
+   "Conta › Plano e pagamento › Escolher o plano",
    "Conta › WhatsApp da clínica",
    "Hoje",
    "Hoje › Ver resultados",
    "Pacientes",
-   "Pacientes › Mais › Organizar: duplicados e importação",
-   "Pacientes › Mais › Organizar: duplicados e importação › Importações",
-   "Pacientes › Mais › Organizar: duplicados e importação › Importar pacientes",
-   "Pacientes › Mais › Organizar: duplicados e importação › Possíveis duplicados"
+   "Pacientes › Organizar",
+   "Pacientes › Organizar › Importações",
+   "Pacientes › Organizar › Importar pacientes",
+   "Pacientes › Organizar › Possíveis duplicados"
   ],
   "central": [
    "Agregados de pacientes",
@@ -2443,44 +2936,8 @@
    "lugar": "Assistente › Urgência e equipe",
    "opcoes": [
     [
-     "5m",
-     "5 minutos"
-    ],
-    [
-     "10m",
-     "10 minutos"
-    ],
-    [
-     "15m",
-     "15 minutos"
-    ],
-    [
-     "30m",
-     "30 minutos"
-    ],
-    [
-     "45m",
-     "45 minutos"
-    ],
-    [
-     "1",
-     "1 hora"
-    ],
-    [
      "",
-     "2 horas (padrão)"
-    ],
-    [
-     "4",
-     "4 horas"
-    ],
-    [
-     "8",
-     "8 horas"
-    ],
-    [
-     "12",
-     "12 horas"
+     "12 horas (padrão)"
     ],
     [
      "24",
@@ -2489,10 +2946,6 @@
     [
      "48",
      "48 horas"
-    ],
-    [
-     "nao",
-     "Não pausar"
     ]
    ]
   },
@@ -2530,46 +2983,6 @@
    "padrao": [
     "24",
     "2"
-   ]
-  },
-  {
-   "chave": "followup_horas",
-   "nome": "Retomar conversa parada",
-   "tipo": "select",
-   "lugar": "Assistente › Mensagens automáticas",
-   "opcoes": [
-    [
-     "",
-     "3 horas (padrão)"
-    ],
-    [
-     "1",
-     "1 hora"
-    ],
-    [
-     "2",
-     "2 horas"
-    ],
-    [
-     "4",
-     "4 horas"
-    ],
-    [
-     "6",
-     "6 horas"
-    ],
-    [
-     "12",
-     "12 horas"
-    ],
-    [
-     "24",
-     "24 horas"
-    ],
-    [
-     "nao",
-     "Não retomar"
-    ]
    ]
   },
   {
@@ -2761,13 +3174,13 @@
    "chave": "link_agendamento_ativo",
    "nome": "Enviar link de agendamento",
    "tipo": "switch",
-   "lugar": "Agenda › Ajustes da agenda › Integração e planilhas › Link de agendamento do seu sistema"
+   "lugar": "Agenda › Ajustes da agenda › Link de agendamento do seu sistema"
   },
   {
    "chave": "link_agendamento",
    "nome": "Link de agendamento",
    "tipo": "text",
-   "lugar": "Agenda › Ajustes da agenda › Integração e planilhas › Link de agendamento do seu sistema",
+   "lugar": "Agenda › Ajustes da agenda › Link de agendamento do seu sistema",
    "limite": 400,
    "depende": [
     "link_agendamento_ativo"
@@ -2832,7 +3245,7 @@
    "nome": "Assistente de gestão",
    "tipo": "switch",
    "lugar": "Conta › Assistente de gestão",
-   "recurso": "assistente_dono",
+   "recurso": "assistente_painel",
    "so_dono": true
   },
   {
@@ -2852,7 +3265,7 @@
    "nome": "Pode fazer alterações",
    "tipo": "switch",
    "lugar": "Conta › Assistente de gestão",
-   "recurso": "assistente_dono",
+   "recurso": "assistente_painel",
    "depende": [
     "assistente_dono_ativa"
    ],
@@ -2974,14 +3387,14 @@
   },
   {
    "chave": "func_fila",
-   "nome": "Fila de espera",
+   "nome": "Lista de espera",
    "tipo": "switch",
    "lugar": "Assistente › O que ela faz",
    "recurso": "fila"
   },
   {
    "chave": "func_feriados",
-   "nome": "Bloquear feriados",
+   "nome": "Não atender em feriados",
    "tipo": "switch",
    "lugar": "Agenda › Ajustes da agenda › Feriados"
   },
@@ -2989,7 +3402,7 @@
    "chave": "func_reservio",
    "nome": "Integração com o Reservio",
    "tipo": "switch",
-   "lugar": "Agenda › Ajustes da agenda › Integração e planilhas › Reservio"
+   "lugar": "Agenda › Ajustes da agenda › Reservio"
   },
   {
    "chave": "func_regras_linguagem",

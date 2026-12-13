@@ -1,0 +1,25 @@
+{
+  "_sobre": "Workflow 10 (DEC-272, P1 de 05/12/2026): foto ou PDF que a assistente não abre (com legenda). Esperado: a IA recebe só a legenda, sem pedir que a pessoa escreva o arquivo.",
+  "inicio": "Resultado: documento não lido",
+  "itens": [
+    {}
+  ],
+  "ate": "Resultado: documento não lido",
+  "fixos": {
+    "Detectar áudio": [
+      {
+        "content": "É o exame de sangue",
+        "temDoc": true
+      }
+    ]
+  },
+  "_espera": [
+    "\"_so_arquivo\":false",
+    "\"_arquivo\":true",
+    "É o exame de sangue"
+  ],
+  "_nao_espera": [
+    "peça que escreva",
+    "Não consigo abrir"
+  ]
+}

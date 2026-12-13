@@ -1,0 +1,117 @@
+{
+  "_sobre": "Workflow 13 (DEC-321): o assistente de gestão pede uma ferramenta (ver_assinatura, que chama a \"Ferramenta do assistente\" deste workflow com a clínica e a sessão do \"Achar cliente\", nunca da IA); o resultado volta pelo 08 e a resposta final sai no formato do antigo nó de agente. Dados inventados.",
+  "inicio": "Montar o pedido à IA (dono)",
+  "ate": "Agente IA (dono)",
+  "itens": [
+    {
+      "sistema": "Instruções fixas inventadas do assistente.\n\nO QUE VALE SÓ PARA ESTA MENSAGEM\nAGORA: segunda.",
+      "mensagem": "Como está minha assinatura?"
+    }
+  ],
+  "fixos": {
+    "Achar cliente": [
+      {
+        "cliente_id": "CLI-T168-D",
+        "sessao": "sessao-inventada",
+        "ip": "",
+        "nav": "",
+        "rodada": 1
+      }
+    ]
+  },
+  "ecoar_entrada": [
+    "pedido",
+    "estado"
+  ],
+  "mostrar_corpo_http": true,
+  "simular": {
+    "Perguntar à IA (dono)": {
+      "_por_vez": [
+        [
+          {
+            "provedor": "claude",
+            "modelo": "claude-sonnet-5-5",
+            "resposta": {
+              "statusCode": 200,
+              "body": {
+                "model": "claude-sonnet-5-5",
+                "choices": [
+                  {
+                    "message": {
+                      "role": "assistant",
+                      "content": "",
+                      "_claude": [
+                        {
+                          "type": "thinking",
+                          "thinking": "pensamento inventado",
+                          "signature": "sig"
+                        },
+                        {
+                          "type": "tool_use",
+                          "id": "toolu_5",
+                          "name": "ver_assinatura",
+                          "input": {}
+                        }
+                      ],
+                      "tool_calls": [
+                        {
+                          "id": "toolu_5",
+                          "type": "function",
+                          "function": {
+                            "name": "ver_assinatura",
+                            "arguments": "{}"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ],
+                "usage": {}
+              }
+            }
+          }
+        ],
+        [
+          {
+            "provedor": "claude",
+            "modelo": "claude-sonnet-5-5",
+            "resposta": {
+              "statusCode": 200,
+              "body": {
+                "model": "claude-sonnet-5-5",
+                "choices": [
+                  {
+                    "message": {
+                      "role": "assistant",
+                      "content": "Sua assinatura está em dia.",
+                      "_claude": [
+                        {
+                          "type": "text",
+                          "text": "Sua assinatura está em dia."
+                        }
+                      ]
+                    }
+                  }
+                ],
+                "usage": {}
+              }
+            }
+          }
+        ]
+      ]
+    }
+  },
+  "_espera": [
+    "sub-workflow nome:08 - Sistema - Perguntar à IA",
+    "\"origem\":\"13\"",
+    "\"cliente_id\":\"CLI-T168-D\"",
+    "\"acao\":\"assinatura_ver\"",
+    "\"sessao\":\"sessao-inventada\"",
+    "\"role\":\"tool\",\"tool_call_id\":\"toolu_5\"",
+    "\"output\":\"Sua assinatura está em dia.\"",
+    "\"tool\":\"ver_assinatura\""
+  ],
+  "_nao_espera": [
+    "Ferramenta desconhecida"
+  ]
+}

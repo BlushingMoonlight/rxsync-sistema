@@ -1,6 +1,6 @@
 # API para extensões (Projeto 1, Lote 5)
 
-API da RXSync para os sistemas ligados a uma clínica **Enterprise** (hoje, nenhum: o painel do Projeto 2 da AG Melhor Versão saiu com o projeto do Dr. André, DEC-221).
+API da RXSync para os sistemas ligados a uma clínica **Enterprise** (hoje, nenhum: o painel do Projeto 2 do antigo cliente Enterprise saiu com o projeto do antigo cliente Enterprise, DEC-221).
 O Enterprise **nunca** acessa o banco da RXSync: tudo passa por aqui. Workflow **26 - Clientes - API para extensões**.
 
 > Este documento descreve o núcleo (itens 33, 34, 35 e 36), os **avisos de eventos (31)** e o **envio de mensagens (32)**.

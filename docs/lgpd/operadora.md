@@ -16,7 +16,8 @@ Suboperadores (Anexo II, item 9; o Resend entra no Anexo II da v7, DEC-151) × o
 | Suboperador | Para quê | Onde | No código |
 |---|---|---|---|
 | Hostinger | hospedagem da plataforma e dos bancos | Brasil (São Paulo, conferido em 22/10/2026, #105) | n8n, Postgres, Chatwoot (`rxsync-chatwoot-7680ea-187-127-49-110.sslip.io`), Evolution (`rxsync-evolution-93znus-2c5a61-187-127-49-110.sslip.io`), nos endereços automáticos do Dokploy (Fase 4) |
-| OpenAI | respostas, transcrição de áudio, leitura de fotos e PDFs; a IA da Central (sem dado de paciente, DEC-145) | exterior | workflows 10, 13 e 40; 06 |
+| Anthropic | as respostas da assistente das clínicas, do assistente de gestão e da IA da Central (o Claude, DEC-321): com a chave `ia_claude_todas` ligada, todas as clínicas, também as que ainda não aceitaram os Termos v14, que são os primeiros a citar a Anthropic no Anexo II (DEC-332, com o risco escrito lá) | exterior (Estados Unidos) | workflow 08, chamado pelo 06, pelo 10 e pelo 13; o 09 (só a conferência, sem conversa) |
+| OpenAI | a reserva da Anthropic nas respostas (DEC-321); a transcrição de áudio, a leitura de fotos e PDFs; o teste ao vivo do site | exterior | workflows 08 (reserva), 10, 13 e 40; 06 |
 | Meta (WhatsApp) | canal de mensagens | exterior | **via Evolution API em modo não oficial (Baileys)**, sem contrato com a Meta (DEC-029, #104) |
 | Resend | e-mails à clínica; o arquivo das conversas no fim do contrato; os e-mails que chegam a contato@ | exterior | **com dado de paciente** em dois casos: o CSV das conversas que o 31 manda ao e-mail do cadastro (O12, DEC-131) e os e-mails recebidos pelo 41, que podem citar pacientes |
 | ~~Mensageiro antigo dos avisos internos~~ | não é mais usado desde 01/11/2026 (DEC-184): os avisos internos ficam na Central RXSync (Avisos, no Postgres, 90 dias) | — | — |
@@ -37,14 +38,15 @@ Chatwoot e Evolution são instalações próprias da RXSync na Hostinger, não f
   - Chatwoot: conversas;
   - Evolution: a sessão do WhatsApp;
   - Postgres: `pacientes`, `uso_mensagens`;
-  - OpenAI: o conteúdo necessário para cada resposta;
+  - Anthropic (o Claude, pelo workflow 08; DEC-321, DEC-332) e, na reserva, a OpenAI: o conteúdo necessário para cada
+    resposta; a OpenAI também na transcrição do áudio;
   - execuções do n8n com erro, por 7 dias (#98; Política v18, seção 8).
 - **Prazo:** Política: conversas enquanto durar o contrato. Código: no fim do teste ou do contrato, os workflows 25 e
   31 apagam a caixa de entrada no Chatwoot, a instância na Evolution e, desde o PR B da #191, os **contatos** da
   clínica no Chatwoot (nome e telefone), menos os protegidos: o telefone que também é paciente de outra clínica ativa,
   do dono, da equipe ou de outro número do cadastro (DEC-149). Os contatos que sobraram de clínicas que saíram antes
   (sem nenhuma conversa) o 03 só conta, até o Jean dizer "pode" (chave `chatwoot_contatos_antigos`).
-- **Fora do Brasil:** sim (OpenAI; Meta pelo WhatsApp).
+- **Fora do Brasil:** sim (Anthropic e OpenAI; Meta pelo WhatsApp).
 - **Medidas:** bloco de segurança contra manipulação da IA no prompt (#7, item 10); ferramentas ligadas pelo cadastro,
   nunca pela IA (DEC-018); execuções que dão certo não são gravadas. O webhook de entrada é assinado pelo Chatwoot e
   conferido no banco (DEC-119; modo `recusar` desde 24/10/2026, J-02b). O 10 só baixa anexo do endereço exato do

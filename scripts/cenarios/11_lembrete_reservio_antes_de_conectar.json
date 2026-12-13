@@ -1,0 +1,118 @@
+{
+ "_sobre": "Workflow 11, lembrete de clínica com o Reservio (DEC-313, B3): a consulta 9901 foi marcada na RXSync antes de conectar o Reservio e não tem o código de uma reserva. Antes, o 11 a dava como conferida e o lembrete saía sem perguntar ao Reservio. Agora ela é tratada como as outras: o 11 pede a conferência ao 12 e nada sai nesta rodada; sem a reserva no Reservio, o lembrete não sai e a clínica confere (antes: psql -f scripts/cenarios/12_reservio_dados.sql -c \"UPDATE agendamentos SET cliente_id = 'rsv-cli', inicio = ((now() AT TIME ZONE 'America/Sao_Paulo')::date + time '10:00') AT TIME ZONE 'America/Sao_Paulo' + interval '20 hours', fim = ((now() AT TIME ZONE 'America/Sao_Paulo')::date + time '10:00') AT TIME ZONE 'America/Sao_Paulo' + interval '20 hours' + interval '40 minutes', externo_inicio = ((now() AT TIME ZONE 'America/Sao_Paulo')::date + time '10:00') AT TIME ZONE 'America/Sao_Paulo' + interval '20 hours', externo_fim = ((now() AT TIME ZONE 'America/Sao_Paulo')::date + time '10:00') AT TIME ZONE 'America/Sao_Paulo' + interval '20 hours' + interval '40 minutes', criado_em = now() - interval '2 days', lembretes_enviados = '', externo_id = NULL, externo_plataforma = NULL WHERE id = 9901; DELETE FROM agendamentos WHERE id = 9902\")",
+ "inicio": "Consultas a lembrar",
+ "itens": [
+  {
+   "clientes": [
+    {
+     "cliente_id": "rsv-cli",
+     "inbox_id": "7",
+     "nome_exibicao": "Clínica Reservio",
+     "plano": "Gestao",
+     "fuso": "America/Sao_Paulo",
+     "preconsulta": false,
+     "offsets": [
+      "24"
+     ],
+     "fila": false,
+     "pesquisa": true,
+     "pesquisa_horas": 3
+    },
+    {
+     "cliente_id": "rsv-sem",
+     "inbox_id": "8",
+     "nome_exibicao": "Clínica Sem Reservio",
+     "plano": "Gestao",
+     "fuso": "America/Sao_Paulo",
+     "preconsulta": false,
+     "offsets": [
+      "24"
+     ],
+     "fila": false,
+     "pesquisa": false,
+     "pesquisa_horas": 3
+    }
+   ],
+   "ids_lembrete": [
+    "rsv-cli",
+    "rsv-sem"
+   ],
+   "ids_fila": [],
+   "ids_pesquisa": [
+    "rsv-cli"
+   ]
+  }
+ ],
+ "fixos": {
+  "Preparar clientes": [
+   {
+    "clientes": [
+     {
+      "cliente_id": "rsv-cli",
+      "inbox_id": "7",
+      "nome_exibicao": "Clínica Reservio",
+      "plano": "Gestao",
+      "fuso": "America/Sao_Paulo",
+      "preconsulta": false,
+      "offsets": [
+       "24"
+      ],
+      "fila": false,
+      "pesquisa": true,
+      "pesquisa_horas": 3
+     },
+     {
+      "cliente_id": "rsv-sem",
+      "inbox_id": "8",
+      "nome_exibicao": "Clínica Sem Reservio",
+      "plano": "Gestao",
+      "fuso": "America/Sao_Paulo",
+      "preconsulta": false,
+      "offsets": [
+       "24"
+      ],
+      "fila": false,
+      "pesquisa": false,
+      "pesquisa_horas": 3
+     }
+    ],
+    "ids_lembrete": [
+     "rsv-cli",
+     "rsv-sem"
+    ],
+    "ids_fila": [],
+    "ids_pesquisa": [
+     "rsv-cli"
+    ]
+   }
+  ]
+ },
+ "seguir": true,
+ "_espera": [
+  "Lembrete pronto? [saída 1]",
+  "Pedir conferência",
+  "Conferir no Reservio (12)",
+  "Abrir tarefas (conferir)",
+  "\"tarefas\":\"0\"",
+  "\"lemb\":\"\""
+ ],
+ "_nao_espera": [
+  "Enviar lembrete",
+  "Marcar lembrete",
+  "Tem conversa?"
+ ],
+ "_ambiente": {
+  "SIMULAR_AGORA": "10:00"
+ },
+ "simular": {
+  "Conferir no Reservio (12)": [
+   {
+    "ok": true,
+    "id": "9901",
+    "enviar": false,
+    "motivo": "sem_resposta"
+   }
+  ]
+ },
+ "_depois_sql": "SELECT (SELECT count(*) FROM integracao_pendencias WHERE tipo = 'conferir' AND resolvido_em IS NULL) AS tarefas, (SELECT lembretes_enviados FROM agendamentos WHERE id = 9901) AS lemb"
+}

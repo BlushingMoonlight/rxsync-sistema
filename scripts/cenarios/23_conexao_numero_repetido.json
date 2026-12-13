@@ -1,0 +1,46 @@
+{
+  "_sobre": "Workflow 23 (DEC-310, sql/157): o número escolhido já fez um teste grátis noutra clínica (um teste por WhatsApp, DEC-280, contado pelo número que vai atender). Esperado: a recusa com a frase do criar a conta e o campo do número, nenhum pedido à Evolution e o WhatsApp da clínica sem mudar. (antes: psql -f scripts/cenarios/23_conexao_dados.sql -c \"UPDATE cadastro SET modalidade = 'teste', telefone = '41999990101', numero_whatsapp = '41999990101', token_autoedicao = 'PnlPreabcdefghijkmnopqrstuv' WHERE cliente_id = 'CLI-CNX-PRE'; INSERT INTO painel_usuarios (cliente_id, email, senha_hash) VALUES ('CLI-CNX-PRE', 'pre@clinica.test', 'x'); INSERT INTO painel_sessoes (token_hash, usuario_id, cliente_id, expira_em) SELECT rx_central_sha(repeat('cd', 32)), id, cliente_id, now() + interval '8 hours' FROM painel_usuarios WHERE cliente_id = 'CLI-CNX-PRE'; INSERT INTO cadastro (cliente_id, email, status, ativo, modalidade, numero_whatsapp, data_golive) VALUES ('CLI-CNX-USADO', 'usado@clinica.test', 'Ativo', 'SIM', 'teste', '5541977770303', '2026-11-30')\")",
+  "inicio": "Webhook",
+  "itens": [
+    {
+      "body": {
+        "acao": "qr",
+        "numeros": true,
+        "numero": "41977770303"
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-real-ip": "10.0.0.1",
+        "x-rxsync-painel": "cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd"
+      }
+    }
+  ],
+  "simular": {
+    "Estado (link)": [
+      {
+        "instance": {
+          "instanceName": "cli-cnx-pre",
+          "state": "close"
+        }
+      }
+    ],
+    "Pegar QR": [
+      {
+        "pairingCode": "WXYZ5678",
+        "base64": "data:image/png;base64,QRTESTE",
+        "count": 1
+      }
+    ]
+  },
+  "_depois_sql": "SELECT telefone, numero_whatsapp FROM cadastro WHERE cliente_id = 'CLI-CNX-PRE'",
+  "_espera": [
+    "Não deu para começar um teste novo com este WhatsApp.",
+    "\"campo\":\"numero\"",
+    "\"telefone\":\"41999990101\",\"numero_whatsapp\":\"41999990101\""
+  ],
+  "_nao_espera": [
+    "instance/connect",
+    "codigo_numeros",
+    "5541977770303\"}"
+  ]
+}

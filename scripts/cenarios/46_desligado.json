@@ -1,0 +1,31 @@
+{
+  "_sobre": "Workflow 46 (sql/134, DEC-278): como nasce, sem o SHA-256 da chave na config_segredos, tudo recebe 503 e nada é gravado.",
+  "inicio": "Webhook (saída da Maria)",
+  "itens": [
+    {
+      "body": {
+        "versao": 1,
+        "evento_id": "0b7e1c2a-9d1f-4c55-8c1e-000000004610",
+        "tipo": "pessoa.saiu",
+        "ocorrido_em": "2026-12-05T10:00:00-03:00",
+        "ref_externa": "CLI-T46-D",
+        "pessoa": {
+          "telefone_hmac": "abababababababababababababababababababababababababababababababab"
+        },
+        "dados": {
+          "motivo": "pare"
+        }
+      },
+      "headers": {
+        "x-ml-chave": "kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk"
+      }
+    }
+  ],
+  "_espera": [
+    "Responder à Maria",
+    "Resposta: {\"erro\":\"desligado\"}",
+    "Código da resposta: 503",
+    "[]"
+  ],
+  "_depois_sql": "SELECT * FROM maria_bloqueados"
+}

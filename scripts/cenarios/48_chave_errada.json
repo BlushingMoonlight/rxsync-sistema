@@ -1,0 +1,27 @@
+{
+  "_sobre": "Workflow 48 (sql/182, DEC-341): ligado, a chave errada recebe 401 e nada é gravado. (antes: psql -c \"INSERT INTO config_segredos (nome, valor) VALUES ('maria_saida_chave_sha256', encode(sha256(convert_to(repeat('k', 64), 'UTF8')), 'hex'))\" -c \"UPDATE central_config SET valor = 'SIM' WHERE chave = 'maria_lead_atualizado'\")",
+  "inicio": "Webhook (lead atualizado)",
+  "itens": [
+    {
+      "body": {
+        "versao": 1,
+        "evento_id": "0b7e1c2a-9d1f-4c55-8c1e-000000004812",
+        "tipo": "lead.atualizado",
+        "ocorrido_em": "2026-12-05T10:00:00-03:00",
+        "ref_externa": "CLI-T48-R",
+        "dados": {
+          "estado": "respondeu"
+        }
+      },
+      "headers": {
+        "x-ml-chave": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      }
+    }
+  ],
+  "_espera": [
+    "Resposta: {\"erro\":\"chave\"}",
+    "Código da resposta: 401",
+    "[]"
+  ],
+  "_depois_sql": "SELECT * FROM maria_lead_eventos"
+}

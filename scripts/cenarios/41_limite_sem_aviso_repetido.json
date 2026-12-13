@@ -11,7 +11,7 @@
   ],
   "mostrar_corpo_http": true,
   "_depois_sql": "SELECT count(*) AS pedidos FROM pedidos_demonstracao",
-  "inicio": "Formulário do site",
+  "inicio": "Webhook (formulário do site)",
   "itens": [
     {
       "body": {

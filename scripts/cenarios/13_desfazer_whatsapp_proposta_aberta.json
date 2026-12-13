@@ -1,0 +1,24 @@
+{
+  "_sobre": "Workflow 13 (DEC-326, sql/173): pelo WhatsApp, \"desfaz\" com uma proposta esperando a confirmação é um \"não\" a ela: nada muda e a mudança anterior não é desfeita. (antes: psql -f scripts/cenarios/29_painel_dados.sql -f scripts/cenarios/13_ajustes_dados.sql -c \"SELECT rx_assistente_ajuste_propor('CLI-PNL-A', '', 'rodada-aaaa-0001', 'salvar', jsonb_build_object('formas_pagamento', 'Pix'), 'Formas de pagamento (Assistente › Valores, convênios e regras)', '(vazio)', 'Pix')\")",
+  "inicio": "Ferramenta do assistente",
+  "itens": [
+    {
+      "acao": "desfazer_ajuste",
+      "dados": {
+        "proposta": ""
+      },
+      "cliente_id": "CLI-PNL-A",
+      "sessao": "",
+      "ip": "",
+      "nav": "",
+      "rodada": "rodada-cccc-0003"
+    }
+  ],
+  "ate": "Devolver desfazer recusado",
+  "_espera": [
+    "\"erro\":\"recusou\"",
+    "Certo, não mudei nada: Formas de pagamento continua como estava.",
+    "[{\"situacao\":\"recusada\"}]"
+  ],
+  "_depois_sql": "SELECT situacao FROM assistente_propostas WHERE cliente_id = 'CLI-PNL-A'"
+}

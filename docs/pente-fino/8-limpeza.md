@@ -37,7 +37,7 @@ Issue resolvida pode; abrir Issue nova não.
   Política): são o registro do que cada clínica aceitou.
 - **As decisões antigas** (`docs/decisoes.md`): ficam, com a situação de cada uma.
 - **Os relatórios de auditoria** (`docs/auditorias/*.md`) e as fotos que eles citam.
-- **O projeto do Dr. André** (DEC-153): o workflow 42, as tabelas e funções `demo_*`, a pasta `demo/drandrepontes/` do site.
+- **O projeto do antigo cliente Enterprise** (DEC-153): o workflow 42, as tabelas e funções `demo_*`, a pasta da demonstração por link do antigo cliente Enterprise do site.
 - **Dado de cliente:** nenhuma linha de clínica, paciente, conversa, cobrança ou aceite é apagada por esta camada.
 
 ## Antes de começar

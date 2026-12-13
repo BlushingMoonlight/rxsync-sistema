@@ -1,0 +1,16 @@
+{
+  "_sobre": "Workflow 23 (DEC-301): pelo caminho do link, a conta nova com a aprovação do responsável técnico sai do \"Ler cadastros (link)\" com _aprovado verdadeiro e segue para o go-live. (antes: psql -c \"INSERT INTO cadastro (cliente_id, email, status, ativo, modalidade, instancia_evolution, token_conexao, aprovacao_conteudo, data_golive) VALUES ('CLI-T23LK-COM', 'com@clinica-t23lk.test', 'Em implantação', 'NAO', 'teste', 'cli-t23lk-com', 'T23LKCOMabcdefghijkmnopqrstu', 'SIM', ''); INSERT INTO aceites_documentos (cliente_id, documento, versao, contexto, ip, user_agent) VALUES ('CLI-T23LK-COM', 'termos', '2026-12-v12', 'cadastro_conta', '9.9.6.2', 'teste')\")",
+  "inicio": "Ler cadastros (link)",
+  "itens": [
+    {
+      "token": "T23LKCOMabcdefghijkmnopqrstu",
+      "sessao": "",
+      "acao": "status"
+    }
+  ],
+  "ate": "Ler cadastros (link)",
+  "_espera": [
+    "\"_aprovado\":true",
+    "T23LKCOMabcdefghijkmnopqrstu"
+  ]
+}

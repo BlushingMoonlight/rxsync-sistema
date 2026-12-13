@@ -21,7 +21,7 @@
     ]
   },
   "http": {
-    "GET https://api.reservio.com/v2/businesses/b1/bookings?sort=-updatedAt&include=event,client": {
+    "GET https://api.reservio.com/v2/businesses/b1/bookings?sort=-createdAt&include=event,client": {
       "statusCode": 200,
       "body": {
         "data": [

@@ -1,0 +1,108 @@
+{
+  "_sobre": "Workflow 10, Preparar a resposta (DEC-307, a sequência lógica, pedido do Jean de 09/12/2026): conversa nova, a pessoa pergunta da receita e a IA se apresenta só no segundo balão. Esperado: a apresentação vai para o primeiro balão, sozinha, e a resposta e a pergunta vêm depois, na ordem. Dados inventados.",
+  "inicio": "Preparar a resposta",
+  "itens": [
+    {
+      "seguir": true
+    }
+  ],
+  "mostrar_corpo_http": true,
+  "fixos": {
+    "Webhook": [
+      {
+        "body": {
+          "event": "message_created",
+          "message_type": "incoming",
+          "id": 9303,
+          "content": "Bom dia, a receita da minha mãe já está pronta?",
+          "account": {
+            "id": 1
+          },
+          "inbox": {
+            "id": 7701
+          },
+          "conversation": {
+            "id": 5301,
+            "inbox_id": 7701,
+            "meta": {
+              "assignee": null,
+              "sender": {
+                "phone_number": "+5547999990003",
+                "name": "Paciente Inventada"
+              }
+            }
+          },
+          "sender": {
+            "phone_number": "+5547999990003",
+            "name": "Paciente Inventada"
+          }
+        }
+      }
+    ],
+    "Ler cadastro": [
+      {
+        "cliente_id": "CLI-RUB",
+        "nome_exibicao": "Clínica Inventada",
+        "saudacao": "Olá! Aqui é a Rúbia, da Clínica Inventada.",
+        "resposta_urgencia": "Procure agora o pronto-socorro mais próximo ou ligue 192.",
+        "recursos": {}
+      }
+    ],
+    "Montar": [
+      {
+        "historico": "...",
+        "faq": "",
+        "ultima_pergunta_txt": "",
+        "apresentacao": "Oi, aqui é a Rúbia, assistente virtual da Clínica Inventada.",
+        "nome_assistente": "Rúbia",
+        "primeira": true,
+        "inicio_conversa": "@EPOCHH-0@",
+        "chamado_aberto": false
+      }
+    ],
+    "Resolver mensagem": [
+      {
+        "mensagem_final": "Bom dia, a receita da minha mãe já está pronta?"
+      }
+    ],
+    "Conferir antes de enviar": [
+      {
+        "payload": [
+          {
+            "id": 8001,
+            "message_type": 1,
+            "private": false,
+            "created_at": "@EPOCHH-72@",
+            "content": "Sua consulta está marcada para quinta às 10h.",
+            "sender": {
+              "type": "user",
+              "name": "Assistente RXSync"
+            }
+          },
+          {
+            "id": 9303,
+            "message_type": 0,
+            "private": false,
+            "created_at": "@EPOCHH-0@",
+            "content": "Bom dia, a receita da minha mãe já está pronta?"
+          }
+        ]
+      }
+    ],
+    "Agente IA": [
+      {
+        "output": "Sobre a receita, a equipe confere e te responde por aqui.\n\nAqui é a Rúbia, assistente virtual da Clínica Inventada.\n\nQuer que eu passe o seu pedido agora?",
+        "intermediateSteps": []
+      }
+    ]
+  },
+  "ate": "Preparar a resposta",
+  "_espera": [
+    "\"texto\":\"Aqui é a Rúbia, assistente virtual da Clínica Inventada.\",\"balao\":1,\"de\":3",
+    "\"texto\":\"Sobre a receita, a equipe confere e te responde por aqui.\",\"balao\":2,\"de\":3",
+    "\"texto\":\"Quer que eu passe o seu pedido agora?\",\"balao\":3,\"de\":3"
+  ],
+  "_nao_espera": [
+    "Pedir outra resposta"
+  ]
+}

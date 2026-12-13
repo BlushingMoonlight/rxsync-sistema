@@ -1,0 +1,110 @@
+{
+  "_sobre": "Workflow 10 (DEC-282, revisão): a IA acionou a equipe por urgência (acionar_equipe, tipo urgencia) e respondeu com o texto da clínica. Esperado: nenhum filtro mexe na resposta, nem a pergunta repetida. Dados inventados.",
+  "inicio": "Preparar a resposta",
+  "itens": [
+    {
+      "seguir": true
+    }
+  ],
+  "mostrar_corpo_http": true,
+  "fixos": {
+    "Webhook": [
+      {
+        "body": {
+          "event": "message_created",
+          "message_type": "incoming",
+          "id": 9201,
+          "content": "Presencial",
+          "account": {
+            "id": 1
+          },
+          "inbox": {
+            "id": 7701
+          },
+          "conversation": {
+            "id": 5201,
+            "inbox_id": 7701,
+            "meta": {
+              "assignee": null,
+              "sender": {
+                "phone_number": "+5547999990002",
+                "name": "Paciente Inventada"
+              }
+            }
+          },
+          "sender": {
+            "phone_number": "+5547999990002",
+            "name": "Paciente Inventada"
+          }
+        }
+      }
+    ],
+    "Montar": [
+      {
+        "primeira": false
+      }
+    ],
+    "Resolver mensagem": [
+      {
+        "mensagem_final": "Estou com falta de ar",
+        "_arquivo": false
+      }
+    ],
+    "Ler cadastro": [
+      {
+        "saudacao": "",
+        "resposta_urgencia": ""
+      }
+    ],
+    "Conferir antes de enviar": [
+      {
+        "payload": [
+          {
+            "id": 8001,
+            "message_type": 1,
+            "private": false,
+            "created_at": 1000,
+            "content": "Oi! Aqui é a Rúbia, assistente virtual do consultório da Dra. Ana Teste. Como posso ajudar?",
+            "sender": {
+              "type": "user",
+              "name": "Assistente RXSync"
+            }
+          },
+          {
+            "id": 9201,
+            "message_type": 0,
+            "private": false,
+            "created_at": 2000,
+            "content": "Estou com falta de ar"
+          }
+        ]
+      }
+    ],
+    "Agente IA": [
+      {
+        "output": "Já avisei a equipe agora.\n\nComo posso ajudar?",
+        "intermediateSteps": [
+          {
+            "action": {
+              "tool": "acionar_equipe",
+              "toolInput": {
+                "tipo": "urgencia",
+                "motivo": "falta de ar"
+              }
+            },
+            "observation": "{\"aviso_enviado\":true}"
+          }
+        ]
+      }
+    ]
+  },
+  "ate": "Juntar os balões",
+  "_espera": [
+    "\"content\":\"Como posso ajudar?\"",
+    "\"baloes\":2"
+  ],
+  "_nao_espera": [
+    "Pedir outra resposta",
+    "Repetiu a pergunta? [saída 0]"
+  ]
+}

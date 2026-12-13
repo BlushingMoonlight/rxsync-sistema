@@ -19,6 +19,7 @@ on:
 permissions:
   contents: write
   actions: read   # para conferir as execuções de "Publicar no banco e no n8n"
+  checks: read    # para ler os avisos de uma publicação verde (se ela leu o estado; DEC-340)
 
 concurrency:
   group: publicar

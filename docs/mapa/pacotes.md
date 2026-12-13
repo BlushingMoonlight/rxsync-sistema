@@ -18,7 +18,7 @@ descreve (o link em cada pacote).
 pacote usa a peça, ele aparece em "Fronteiras" como "usa". Os workflows vão pelo número; as funções do banco, pelo
 prefixo ou pelo nome das principais (a lista inteira está no [banco](banco.md), seção 9).
 
-**Fora do escopo:** nada. O projeto do Dr. André (a pasta `demo/drandrepontes/`, o workflow 42 e as 5 tabelas `demo_*`)
+**Fora do escopo:** nada. O projeto do antigo cliente Enterprise (a pasta da demonstração por link do antigo cliente Enterprise, o workflow 42 e as 5 tabelas `demo_*`)
 saiu pela DEC-221 (#267).
 
 ## Resumo
@@ -58,14 +58,14 @@ Peso = o que acontece se quebrar.
 
 **Peças:**
 - **Site:** `index.html`, `contratar.html`, `teste.html`, `assistente-whatsapp-clinica/`, `404.html`, `privacidade.html`,
-  `termos/2026-10-v1` a `v7`, `2026-11-v8`, `2026-11-v9` e `2026-12-v10`, `guias/` (a página Guias, o molde `guias/_fonte/molde.html` e os 6 guias
+  `termos/2026-10-v1` a `v7`, `2026-11-v8`, `2026-11-v9`, `2026-12-v10`, `2026-12-v11`, `2026-12-v12`, `2026-12-v13` e `2026-12-v14`, `guias/` (a página Guias, o molde `guias/_fonte/molde.html` e os 6 guias
   publicados), o arquivo do Search Console `google2b7c7f402d3f3d85.html` e `assets/consentimento.js` (aviso de cookies,
-  Consent Mode, chegada pelo anúncio, chat sob demanda).
+  Consent Mode, chegada pelo anúncio, o chat da Maria sob demanda).
 - **Workflows:** 20 (Cadastro), 40 (Mini teste), 41 (E-mail e formulário).
 - **Banco:** `cadastro` (dono; quase todos usam), `mini_teste`, `avisos_internos_dia`, `pedidos_demonstracao`; funções
-  `rx_cadastro_novo`, `rx_mini_teste_*`, `rx_termos_vigente`, `rx_resend_assinatura`.
+  `rx_cadastro_novo`, `rx_mini_teste_*`, `rx_termos_vigente` (sem chave desde o `sql/142`, DEC-290, com a `rx_termos_vigente_clinica`), `rx_resend_assinatura`.
 - **Integrações:** OpenAI (mini teste), Resend (e-mail recebido), BrasilAPI (CEP e CNPJ), Google Analytics, Chatwoot
-  (chat do site), Asaas (pelo P11, no pagamento).
+  (só o chat de teste da clínica, na `teste.html`; o chat do site saiu, DEC-288), Asaas (pelo P11, no pagamento).
 
 **Fronteiras:** entrega o cadastro ao P02 (onboarding) e ao P11 (cobrança, workflow 30); o formulário de demonstração
 vai à Central (P13, Crescimento); os preços vêm do P11
@@ -117,7 +117,7 @@ site de verdade (o Chatwoot é simulado) e o envio real ao Google.
   equipe, Limites, O que ela faz, Perguntas frequentes) e Agenda › Documentos (`agenda/documentos`).
 - **Workflow:** 10 (IA de atendimento).
 - **Banco:** `nichos`, `documentos_recebidos`, `atendimento_chamados`, `uso_mensagens`; funções `rx_chamado_*`,
-  `rx_marcar_conversou`, `rx_json_seguro`, `rx_retomada_reservar`, `rx_chatwoot_assinatura`, `rx_faq_painel`,
+  `rx_marcar_conversou`, `rx_json_seguro`, `rx_chatwoot_assinatura`, `rx_faq_painel`,
   `rx_faq_salvar`, `rx_pausa_minutos`.
 - **Integrações:** Evolution API, Chatwoot, OpenAI.
 
@@ -170,7 +170,7 @@ mesmo horário de verdade (concorrência entre a IA e a equipe).
 4. com o link, a assistente manda o link em vez de marcar.
 
 **Peças:**
-- **Painel:** Integração e planilhas (`agenda/horarios/integracao`), Reservio e "Link de agendamento do seu sistema".
+- **Painel:** o grupo Integração e planilhas, em Ajustes da agenda (`agenda/horarios`, DEC-277), Reservio e "Link de agendamento do seu sistema".
 - **Workflow:** 12 (Integração de agenda).
 - **Banco:** `integracoes_agenda`, `integracao_pendencias`; funções `rx_reservio_info`, `rx_agenda_ligar_reserva`,
   `rx_paciente_achar_criar`.
@@ -261,7 +261,7 @@ e os lembretes (P07) mandam o link.
   `painel_montar.mjs`), `painel/tour.js`, `painel/app.js`, `painel/sw.js`, `painel/faq.js`.
 - **Painel:** a entrada, Hoje, Resultados, Conta, Conta › Contato e responsável técnico, Equipe, Acessos recentes e
   "O que mudou no painel".
-- **Workflows:** 24 (Painel do cliente: o backend de todas as telas; as partes de agenda, pacientes, assistente e
+- **Workflows:** 24 (Painel da clínica: o backend de todas as telas; as partes de agenda, pacientes, assistente e
   pagamento são revistas nos pacotes delas), 29 (Entrada do painel).
 - **Banco:** `painel_usuarios`, `painel_desafios`, `painel_sessoes`, `painel_aparelhos`, `painel_registro`,
   `painel_codigos`, `painel_push`, `aceites_documentos`; funções `rx_painel*` (entrada, sessão,
@@ -291,7 +291,7 @@ indicadores são deste pacote) e `29_*` (69); no painel, `painel_entrada`, `pain
 
 **Peças:**
 - **Painel:** Conta › Assistente de gestão (`conta/gestao`) e o chat (`painel/fonte/12_chat.js`).
-- **Workflow:** 13 (Assistente do dono).
+- **Workflow:** 13 (Assistente de gestão).
 - **Banco:** `assistente_propostas` (a proposta de ajuste, 10 minutos; `sql/094`); usa `estado_workflows` (P17),
   `painel_codigos` (P09) e a agenda; funções `rx_painel_codigo_*`, `rx_cadastro_sem_token`, `rx_cadastro_painel_aberto`,
   `rx_assistente_ajuste_*`; a lista do que fica de fora é a `scripts/ajustes_assistente.json`.
@@ -366,7 +366,7 @@ jornada do teste ao longo dos 7 dias com datas reais.
 - **Site:** `central/index.html` e as fontes em `central/fonte/` (montadas pelo `central_montar.mjs`).
 - **Central:** a entrada, Hoje, Clientes (lista, ficha e dados protegidos), Financeiro, Avisos, Crescimento, Métricas,
   Uso e limites, Agregados de pacientes, Segurança, Ajustes da Central, Mais e o assistente ao lado.
-- **Workflows:** 04 (Central do administrador), 05 (Coleta da central), 06 (Assistente da Central).
+- **Workflows:** 04 (Central RXSync), 05 (Coleta da Central), 06 (Assistente da Central).
 - **Banco:** `central_acesso`, `central_desafios`, `central_sessoes`, `central_registro`, `central_config`,
   `central_lembrancas`, `central_aparelhos`, `central_recuperacao`, `central_push`, `central_ia_pedidos`,
   `central_ia_propostas`, `central_whatsapp`, `central_github`, `indicadores_dia`, `recursos_liberados`,
@@ -379,7 +379,7 @@ painel (P09).
 
 **Testes:** cenários `04_*` (103, contados em 01/12/2026), `05_*` (2), `06_*` (14),
 `04_avisos_app_notificacoes_teste.sql`, `04_clinicas_congelar_teste.sql`, `04_clinicas_excluir_teste.sql`,
-`04_reativar_anual_teste.sql`, `04_termos_v7_teste.sql`,
+`04_reativar_anual_teste.sql`, `25_termos_sem_chave_teste.sql`,
 `trava_email_teste.mjs`; na Central, `central_telas`, `central_acoes`, `central_assistente`, `central_lembrar`,
 `central_avisos_app`, `central_csp`, `painel_alcance` (parte da Central). **Sem teste:** a Central instalada no iPad e
 as notificações no aparelho de verdade.
@@ -508,7 +508,7 @@ Conferido com o banco-modelo dos cenários, a pasta `n8n/` e os arquivos do site
 | --- | --- | --- | --- |
 | Workflows | 27 | 27 | — (o 42 saiu, DEC-221; os 50 a 54, DEC-224) |
 | Tabelas | 76 | 76 | — (as 27 `prosp_*` saíram no `sql/112`, DEC-224; as 5 `demo_*`, no `sql/107`, DEC-221) |
-| Páginas do site (`.html`, fora os 6 guias montados; a `demo/drandrepontes/` saiu, DEC-221) | 25 | 25 | — |
+| Páginas do site (`.html`, fora os 6 guias montados; a demonstração por link do antigo cliente Enterprise saiu, DEC-221) | 25 | 25 | — |
 | Telas do painel | 36 com rota própria, mais a entrada, o chat e as 5 páginas da Assistente | todas | — |
 | Telas da Central | 16 (a entrada, as 13 seções, Mais e o assistente ao lado; a Prospecção saiu, DEC-224) | todas | — |
 

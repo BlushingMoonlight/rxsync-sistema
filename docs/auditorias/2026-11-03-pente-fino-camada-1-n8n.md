@@ -104,7 +104,7 @@ antes; as rotinas por horário guardam no banco o que já fizeram (`estado_workf
 
 ### B-02: com o Reservio ligado, o 24 não recebia a resposta do 12
 
-- **Onde:** workflow 12, caminho "Quando chamado pelo 24": o "Gravar (24)" mandava para dois nós ao mesmo tempo, o
+- **Onde:** workflow 12, caminho "Quando chamado (24 ou IA do 10)": o "Gravar (24)" mandava para dois nós ao mesmo tempo, o
   "Token recusado (24)?" e o "Resposta ao 24".
 - **O que o sistema promete:** o `atendimento.md` (linha do 24 → 12): a resposta volta ao 24 ("Agenda Postgres") com o
   `aviso_reservio` ou com `erro: reservio` e os horários livres, para a tela mostrar o motivo. A regra do próprio
@@ -116,7 +116,7 @@ antes; as rotinas por horário guardam no banco o que já fizeram (`estado_workf
   (13) ou pela API (26) ficava sem a resposta do 12: o "Agenda Postgres" do 24 não recebia nada para seguir (a tela
   ficava sem resposta) ou perdia o aviso ("Cancele também no Reservio", "Lançada também no Reservio") e, no horário
   recusado, o motivo e os horários livres.
-- **Prova:** uma regra nova no `verificar.mjs`, igual à do 13 (DEC-148), para o caminho do "Quando chamado pelo 24":
+- **Prova:** uma regra nova no `verificar.mjs`, igual à do 13 (DEC-148), para o caminho do "Quando chamado (24 ou IA do 10)":
   nenhum nó manda para dois nós ao mesmo tempo, nenhum responde a webhook e o caminho termina no "Resposta ao 24". Antes,
   a regra acusa o "Gravar (24)" e o fim no "Notificar (token recusado, 24)"; depois, "Tudo certo". O simulador do
   repositório segue as ligações por largura e não reproduz a ordem do n8n; por isso a prova é a regra (como no 13).

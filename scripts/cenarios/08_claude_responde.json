@@ -1,0 +1,102 @@
+{
+  "_sobre": "Workflow 08 (DEC-321, sql/168): com a ia_claude_interna ligada, a IA da Central (origem 06) vai ao Claude, com o ponto de cache no fim do texto fixo e na última mensagem, o esforço médio e o pensamento devolvido em _claude; a resposta volta no formato da OpenAI e o consumo (com o cache lido) vai à ia_uso. A OpenAI não é chamada. Dados inventados. (antes: psql -c \"UPDATE central_config SET valor = 'SIM' WHERE chave = 'ia_claude_interna'\")",
+  "inicio": "Pedido de outro workflow",
+  "ate": "Devolver a resposta",
+  "itens": [
+    {
+      "origem": "06",
+      "cliente_id": "",
+      "pedido": {
+        "messages": [
+          {
+            "role": "system",
+            "content": "Instruções fixas inventadas da assistente."
+          },
+          {
+            "role": "system",
+            "content": "O QUE VALE SÓ PARA ESTA MENSAGEM\nAgora: segunda, 10:00."
+          },
+          {
+            "role": "user",
+            "content": "Quais telas existem?"
+          }
+        ],
+        "tools": [
+          {
+            "type": "function",
+            "function": {
+              "name": "ler",
+              "description": "Lê uma tela.",
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "tela": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "tela"
+                ]
+              }
+            }
+          }
+        ],
+        "tool_choice": "auto",
+        "reasoning_effort": "none"
+      },
+      "estado": {
+        "volta": 0
+      }
+    }
+  ],
+  "mostrar_corpo_http": true,
+  "seguir": true,
+  "simular": {
+    "Perguntar ao Claude": [
+      {
+        "statusCode": 200,
+        "body": {
+          "model": "claude-sonnet-5-5",
+          "stop_reason": "end_turn",
+          "content": [
+            {
+              "type": "thinking",
+              "thinking": "pensamento inventado",
+              "signature": "sig-inventada"
+            },
+            {
+              "type": "text",
+              "text": "Resposta inventada do Claude."
+            }
+          ],
+          "usage": {
+            "input_tokens": 120,
+            "output_tokens": 30,
+            "cache_read_input_tokens": 4200,
+            "cache_creation_input_tokens": 0
+          }
+        }
+      }
+    ]
+  },
+  "_espera": [
+    "POST https://api.anthropic.com/v1/messages",
+    "anthropic-version",
+    "\"cache_control\":{\"type\":\"ephemeral\"}",
+    "\"effort\":\"medium\"",
+    "\"model\":\"claude-sonnet-5-5\"",
+    "\"disable_parallel_tool_use\":true",
+    "Resposta inventada do Claude.",
+    "\"_claude\"",
+    "\"cached_tokens\":4200",
+    "\"provedor\":\"claude\",\"chamadas\":1,\"falhas\":0,\"entrada\":\"120\",\"saida\":\"30\",\"cache_leitura\":\"4200\"",
+    "\"pedido\"",
+    "\"estado\":{\"volta\":0}",
+    "anthropic-beta"
+  ],
+  "_nao_espera": [
+    "api.openai.com",
+    "sub-workflow 02 - Sistema - Avisos"
+  ],
+  "_depois_sql": "SELECT origem, provedor, chamadas, falhas, entrada, saida, cache_leitura, cache_escrita FROM ia_uso ORDER BY provedor"
+}

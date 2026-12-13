@@ -7,7 +7,7 @@
   "seguir": true,
   "mostrar_corpo_http": true,
   "http": {
-    "GET /v2/businesses/b1/bookings?sort=-updatedAt&include=event,client": {
+    "GET /v2/businesses/b1/bookings?sort=-createdAt&include=event,client": {
       "statusCode": 200,
       "body": {
         "data": [
@@ -180,11 +180,11 @@
           }
         ],
         "links": {
-          "next": "https://api.reservio.com/v2/businesses/b1/bookings?sort=-updatedAt&include=event,client&page=2"
+          "next": "https://api.reservio.com/v2/businesses/b1/bookings?sort=-createdAt&include=event,client&page=2"
         }
       }
     },
-    "GET /v2/businesses/b1/bookings?sort=-updatedAt&include=event,client&page=2": {
+    "GET /v2/businesses/b1/bookings?sort=-createdAt&include=event,client&page=2": {
       "statusCode": 200,
       "body": {
         "data": [
@@ -357,11 +357,11 @@
           }
         ],
         "links": {
-          "next": "https://api.reservio.com/v2/businesses/b1/bookings?sort=-updatedAt&include=event,client&page=3"
+          "next": "https://api.reservio.com/v2/businesses/b1/bookings?sort=-createdAt&include=event,client&page=3"
         }
       }
     },
-    "GET /v2/businesses/b1/bookings?sort=-updatedAt&include=event,client&page=3": {
+    "GET /v2/businesses/b1/bookings?sort=-createdAt&include=event,client&page=3": {
       "statusCode": 200,
       "body": {
         "data": [
@@ -534,11 +534,11 @@
           }
         ],
         "links": {
-          "next": "https://api.reservio.com/v2/businesses/b1/bookings?sort=-updatedAt&include=event,client&page=4"
+          "next": "https://api.reservio.com/v2/businesses/b1/bookings?sort=-createdAt&include=event,client&page=4"
         }
       }
     },
-    "GET /v2/businesses/b1/bookings?sort=-updatedAt&include=event,client&page=4": {
+    "GET /v2/businesses/b1/bookings?sort=-createdAt&include=event,client&page=4": {
       "statusCode": 200,
       "body": {
         "data": [
@@ -711,11 +711,11 @@
           }
         ],
         "links": {
-          "next": "https://api.reservio.com/v2/businesses/b1/bookings?sort=-updatedAt&include=event,client&page=5"
+          "next": "https://api.reservio.com/v2/businesses/b1/bookings?sort=-createdAt&include=event,client&page=5"
         }
       }
     },
-    "GET /v2/businesses/b1/bookings?sort=-updatedAt&include=event,client&page=5": {
+    "GET /v2/businesses/b1/bookings?sort=-createdAt&include=event,client&page=5": {
       "statusCode": 200,
       "body": {
         "data": [
@@ -888,11 +888,11 @@
           }
         ],
         "links": {
-          "next": "https://api.reservio.com/v2/businesses/b1/bookings?sort=-updatedAt&include=event,client&page=6"
+          "next": "https://api.reservio.com/v2/businesses/b1/bookings?sort=-createdAt&include=event,client&page=6"
         }
       }
     },
-    "GET /v2/businesses/b1/bookings?sort=-updatedAt&include=event,client&page=6": {
+    "GET /v2/businesses/b1/bookings?sort=-createdAt&include=event,client&page=6": {
       "statusCode": 200,
       "body": {
         "data": [
@@ -1065,11 +1065,11 @@
           }
         ],
         "links": {
-          "next": "https://api.reservio.com/v2/businesses/b1/bookings?sort=-updatedAt&include=event,client&page=7"
+          "next": "https://api.reservio.com/v2/businesses/b1/bookings?sort=-createdAt&include=event,client&page=7"
         }
       }
     },
-    "GET /v2/businesses/b1/bookings?sort=-updatedAt&include=event,client&page=7": {
+    "GET /v2/businesses/b1/bookings?sort=-createdAt&include=event,client&page=7": {
       "statusCode": 200,
       "body": {
         "data": [
@@ -1242,11 +1242,11 @@
           }
         ],
         "links": {
-          "next": "https://api.reservio.com/v2/businesses/b1/bookings?sort=-updatedAt&include=event,client&page=8"
+          "next": "https://api.reservio.com/v2/businesses/b1/bookings?sort=-createdAt&include=event,client&page=8"
         }
       }
     },
-    "GET /v2/businesses/b1/bookings?sort=-updatedAt&include=event,client&page=8": {
+    "GET /v2/businesses/b1/bookings?sort=-createdAt&include=event,client&page=8": {
       "statusCode": 200,
       "body": {
         "data": [
@@ -1419,11 +1419,11 @@
           }
         ],
         "links": {
-          "next": "https://api.reservio.com/v2/businesses/b1/bookings?sort=-updatedAt&include=event,client&page=9"
+          "next": "https://api.reservio.com/v2/businesses/b1/bookings?sort=-createdAt&include=event,client&page=9"
         }
       }
     },
-    "GET /v2/businesses/b1/bookings?sort=-updatedAt&include=event,client&page=9": {
+    "GET /v2/businesses/b1/bookings?sort=-createdAt&include=event,client&page=9": {
       "statusCode": 200,
       "body": {
         "data": [
@@ -1596,11 +1596,11 @@
           }
         ],
         "links": {
-          "next": "https://api.reservio.com/v2/businesses/b1/bookings?sort=-updatedAt&include=event,client&page=10"
+          "next": "https://api.reservio.com/v2/businesses/b1/bookings?sort=-createdAt&include=event,client&page=10"
         }
       }
     },
-    "GET /v2/businesses/b1/bookings?sort=-updatedAt&include=event,client&page=10": {
+    "GET /v2/businesses/b1/bookings?sort=-createdAt&include=event,client&page=10": {
       "statusCode": 200,
       "body": {
         "data": [
@@ -1773,11 +1773,11 @@
           }
         ],
         "links": {
-          "next": "https://api.reservio.com/v2/businesses/b1/bookings?sort=-updatedAt&include=event,client&page=11"
+          "next": "https://api.reservio.com/v2/businesses/b1/bookings?sort=-createdAt&include=event,client&page=11"
         }
       }
     },
-    "GET /v2/businesses/b1/bookings?sort=-updatedAt&include=event,client&page=11": {
+    "GET /v2/businesses/b1/bookings?sort=-createdAt&include=event,client&page=11": {
       "statusCode": 200,
       "body": {
         "data": [
@@ -1950,11 +1950,11 @@
           }
         ],
         "links": {
-          "next": "https://api.reservio.com/v2/businesses/b1/bookings?sort=-updatedAt&include=event,client&page=12"
+          "next": "https://api.reservio.com/v2/businesses/b1/bookings?sort=-createdAt&include=event,client&page=12"
         }
       }
     },
-    "GET /v2/businesses/b1/bookings?sort=-updatedAt&include=event,client&page=12": {
+    "GET /v2/businesses/b1/bookings?sort=-createdAt&include=event,client&page=12": {
       "statusCode": 200,
       "body": {
         "data": [
@@ -2127,11 +2127,11 @@
           }
         ],
         "links": {
-          "next": "https://api.reservio.com/v2/businesses/b1/bookings?sort=-updatedAt&include=event,client&page=13"
+          "next": "https://api.reservio.com/v2/businesses/b1/bookings?sort=-createdAt&include=event,client&page=13"
         }
       }
     },
-    "GET /v2/businesses/b1/bookings?sort=-updatedAt&include=event,client&page=13": {
+    "GET /v2/businesses/b1/bookings?sort=-createdAt&include=event,client&page=13": {
       "statusCode": 200,
       "body": {
         "data": [
@@ -2304,11 +2304,11 @@
           }
         ],
         "links": {
-          "next": "https://api.reservio.com/v2/businesses/b1/bookings?sort=-updatedAt&include=event,client&page=14"
+          "next": "https://api.reservio.com/v2/businesses/b1/bookings?sort=-createdAt&include=event,client&page=14"
         }
       }
     },
-    "GET /v2/businesses/b1/bookings?sort=-updatedAt&include=event,client&page=14": {
+    "GET /v2/businesses/b1/bookings?sort=-createdAt&include=event,client&page=14": {
       "statusCode": 200,
       "body": {
         "data": [
@@ -2481,11 +2481,11 @@
           }
         ],
         "links": {
-          "next": "https://api.reservio.com/v2/businesses/b1/bookings?sort=-updatedAt&include=event,client&page=15"
+          "next": "https://api.reservio.com/v2/businesses/b1/bookings?sort=-createdAt&include=event,client&page=15"
         }
       }
     },
-    "GET /v2/businesses/b1/bookings?sort=-updatedAt&include=event,client&page=15": {
+    "GET /v2/businesses/b1/bookings?sort=-createdAt&include=event,client&page=15": {
       "statusCode": 200,
       "body": {
         "data": [
@@ -2658,11 +2658,11 @@
           }
         ],
         "links": {
-          "next": "https://api.reservio.com/v2/businesses/b1/bookings?sort=-updatedAt&include=event,client&page=16"
+          "next": "https://api.reservio.com/v2/businesses/b1/bookings?sort=-createdAt&include=event,client&page=16"
         }
       }
     },
-    "GET /v2/businesses/b1/bookings?sort=-updatedAt&include=event,client&page=16": {
+    "GET /v2/businesses/b1/bookings?sort=-createdAt&include=event,client&page=16": {
       "statusCode": 200,
       "body": {
         "data": [
@@ -2835,11 +2835,11 @@
           }
         ],
         "links": {
-          "next": "https://api.reservio.com/v2/businesses/b1/bookings?sort=-updatedAt&include=event,client&page=17"
+          "next": "https://api.reservio.com/v2/businesses/b1/bookings?sort=-createdAt&include=event,client&page=17"
         }
       }
     },
-    "GET /v2/businesses/b1/bookings?sort=-updatedAt&include=event,client&page=17": {
+    "GET /v2/businesses/b1/bookings?sort=-createdAt&include=event,client&page=17": {
       "statusCode": 200,
       "body": {
         "data": [
@@ -3012,11 +3012,11 @@
           }
         ],
         "links": {
-          "next": "https://api.reservio.com/v2/businesses/b1/bookings?sort=-updatedAt&include=event,client&page=18"
+          "next": "https://api.reservio.com/v2/businesses/b1/bookings?sort=-createdAt&include=event,client&page=18"
         }
       }
     },
-    "GET /v2/businesses/b1/bookings?sort=-updatedAt&include=event,client&page=18": {
+    "GET /v2/businesses/b1/bookings?sort=-createdAt&include=event,client&page=18": {
       "statusCode": 200,
       "body": {
         "data": [
@@ -3189,11 +3189,11 @@
           }
         ],
         "links": {
-          "next": "https://api.reservio.com/v2/businesses/b1/bookings?sort=-updatedAt&include=event,client&page=19"
+          "next": "https://api.reservio.com/v2/businesses/b1/bookings?sort=-createdAt&include=event,client&page=19"
         }
       }
     },
-    "GET /v2/businesses/b1/bookings?sort=-updatedAt&include=event,client&page=19": {
+    "GET /v2/businesses/b1/bookings?sort=-createdAt&include=event,client&page=19": {
       "statusCode": 200,
       "body": {
         "data": [
@@ -3366,11 +3366,11 @@
           }
         ],
         "links": {
-          "next": "https://api.reservio.com/v2/businesses/b1/bookings?sort=-updatedAt&include=event,client&page=20"
+          "next": "https://api.reservio.com/v2/businesses/b1/bookings?sort=-createdAt&include=event,client&page=20"
         }
       }
     },
-    "GET /v2/businesses/b1/bookings?sort=-updatedAt&include=event,client&page=20": {
+    "GET /v2/businesses/b1/bookings?sort=-createdAt&include=event,client&page=20": {
       "statusCode": 200,
       "body": {
         "data": [
@@ -3543,7 +3543,7 @@
           }
         ],
         "links": {
-          "next": "https://api.reservio.com/v2/businesses/b1/bookings?sort=-updatedAt&include=event,client&page=21"
+          "next": "https://api.reservio.com/v2/businesses/b1/bookings?sort=-createdAt&include=event,client&page=21"
         }
       }
     }

@@ -1,0 +1,109 @@
+{
+  "_sobre": "Workflow 10 (DEC-321): a IA pede uma ferramenta que não existe. Esperado: nenhuma ferramenta roda; a IA recebe o erro e responde. Dados inventados.",
+  "inicio": "Montar o pedido à IA",
+  "ate": "Agente IA",
+  "itens": [
+    {
+      "sistema": "Instruções fixas inventadas.\n\nO QUE VALE SÓ PARA ESTA MENSAGEM\nAgora: segunda, 10:00.",
+      "mensagem": "Quais os horários da clínica?"
+    }
+  ],
+  "fixos": {
+    "Ler cadastro": [
+      {
+        "cliente_id": "CLI-T168-L"
+      }
+    ]
+  },
+  "ecoar_entrada": [
+    "pedido",
+    "estado"
+  ],
+  "mostrar_corpo_http": true,
+  "simular": {
+    "Perguntar à IA": {
+      "_por_vez": [
+        [
+          {
+            "provedor": "claude",
+            "modelo": "claude-sonnet-5-5",
+            "resposta": {
+              "statusCode": 200,
+              "body": {
+                "model": "claude-sonnet-5-5",
+                "choices": [
+                  {
+                    "message": {
+                      "role": "assistant",
+                      "content": "",
+                      "_claude": [
+                        {
+                          "type": "thinking",
+                          "thinking": "pensamento inventado",
+                          "signature": "sig"
+                        },
+                        {
+                          "type": "tool_use",
+                          "id": "toolu_9",
+                          "name": "apagar_tudo",
+                          "input": {
+                            "tudo": true
+                          }
+                        }
+                      ],
+                      "tool_calls": [
+                        {
+                          "id": "toolu_9",
+                          "type": "function",
+                          "function": {
+                            "name": "apagar_tudo",
+                            "arguments": "{\"tudo\":true}"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ],
+                "usage": {}
+              }
+            }
+          }
+        ],
+        [
+          {
+            "provedor": "claude",
+            "modelo": "claude-sonnet-5-5",
+            "resposta": {
+              "statusCode": 200,
+              "body": {
+                "model": "claude-sonnet-5-5",
+                "choices": [
+                  {
+                    "message": {
+                      "role": "assistant",
+                      "content": "Desculpe, não consigo fazer isso.",
+                      "_claude": [
+                        {
+                          "type": "text",
+                          "text": "Desculpe, não consigo fazer isso."
+                        }
+                      ]
+                    }
+                  }
+                ],
+                "usage": {}
+              }
+            }
+          }
+        ]
+      ]
+    }
+  },
+  "_espera": [
+    "Ferramenta desconhecida: apagar_tudo",
+    "\"output\":\"Desculpe, não consigo fazer isso.\""
+  ],
+  "_nao_espera": [
+    "🗄️ ver_grade"
+  ]
+}

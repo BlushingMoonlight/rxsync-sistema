@@ -1,0 +1,23 @@
+{
+  "_sobre": "Workflow 13 (DEC-326, sql/173): o Gestão pelo painel tem todas as ferramentas (documentos, lista de espera, pesquisa e recado aos pacientes). Esperado: nenhuma de fora, e o limite de 60. (antes: psql -f scripts/cenarios/29_painel_dados.sql -c \"UPDATE cadastro SET plano = 'Gestao' WHERE cliente_id = 'CLI-PNL-A'\")",
+  "inicio": "Webhook (assistente)",
+  "itens": [
+    {
+      "body": {
+        "mensagem": "Quantas consultas amanhã?"
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-rxsync-painel": "abababababababababababababababababababababababababababababababab"
+      }
+    }
+  ],
+  "ate": "Achar cliente",
+  "_espera": [
+    "\"ok\":true",
+    "\"canal\":\"painel\"",
+    "\"limite\":60",
+    "\"fora\":[]",
+    "\"recado\":true"
+  ]
+}

@@ -1,6 +1,6 @@
 {
   "_sobre": "Workflow 12 chamado pelo 24 (R-04): a equipe remarcou no painel uma consulta que já está no Reservio: a reserva nova é criada lá na hora e a antiga vira pendência \"cancelar_antiga\", com quem fez (a equipe). (antes: psql -f scripts/cenarios/12_reservio_dados.sql -c \"UPDATE agendamentos SET inicio = '@DIA+1@T14:05:00Z', fim = '@DIA+1@T14:45:00Z' WHERE id = 9901\")",
-  "inicio": "Quando chamado pelo 24",
+  "inicio": "Quando chamado (24 ou IA do 10)",
   "itens": [
     {
       "acao": "agenda_editar",

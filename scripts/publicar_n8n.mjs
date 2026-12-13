@@ -6,6 +6,7 @@
 // Sub-workflow chamado pelo nome ("nome:NN - Área - Nome") vira o código real; o chamado é publicado e ligado antes, e
 // quem o chama é religado depois (n8n_api.mjs e o fim deste arquivo).
 import fs from 'node:fs'; import path from 'node:path';
+import { randomBytes } from 'node:crypto';
 import { api, listarWorkflows, corpoWorkflow, SETTINGS_BASICAS, exigirConfig, resolverSubworkflows, ordenarPorChamadas, nomesChamados } from './n8n_api.mjs';
 
 // O git escreve nomes com acento entre aspas e com códigos ("n8n/30 - Financeiro - Cobran\303\247a Asaas.json").
@@ -66,7 +67,18 @@ let fila;
 try { fila = ordenarPorChamadas(arquivos.map(arq => ({ arq, w: JSON.parse(fs.readFileSync(arq, 'utf8')) }))); }
 catch (e) { console.log(`::error title=Publicação::${e.message}`); process.exit(1); }
 const falhou = new Set();
+const MCP_TRIGGER = '@n8n/n8n-nodes-langchain.mcpTrigger', MARCADOR_MCP = 'caminho-guardado-no-n8n';
+// Credencial ainda não criada no n8n (o id no arquivo começa com "a-criar", DEC-321): o workflow fica de fora, sem erro,
+// e quem o chama também, com a versão que estava no ar. Depois que o Jean cria a credencial, um PR troca o id e publica.
+const adiado = new Set();
+const pendentes = w => w.nodes.flatMap(n => Object.values(n.credentials || {})).filter(c => /^a-criar/.test(String((c || {}).id || '')));
 for (const { arq, w: lido } of fila) {
+  const pend = pendentes(lido), esperando = nomesChamados(lido).filter(n => adiado.has(n));
+  if (pend.length || esperando.length) {
+    adiado.add(lido.name);
+    console.log(`::warning title=n8n::não publiquei "${lido.name}": ` + (pend.length ? `a credencial "${pend[0].name}" ainda não existe no n8n (o id no arquivo é "${pend[0].id}"); crie a credencial e troque o id por PR` : `o sub-workflow ${esperando.map(n => `"${n}"`).join(', ')} espera uma credencial`) + '. Ele continua com a versão que estava no ar.');
+    continue;
+  }
   try {
     const travado = nomesChamados(lido).filter(n => falhou.has(n));
     if (travado.length) throw new Error(`não publiquei "${lido.name}" porque o sub-workflow ${travado.map(n => `"${n}"`).join(', ')} falhou acima; ele continua com a versão que estava no ar`);
@@ -81,6 +93,18 @@ for (const { arq, w: lido } of fila) {
       const mesmos = vivos.filter(v => v.name === w.name);
       if (mesmos.length > 1) throw new Error(`existem ${mesmos.length} workflows chamados "${w.name}" no n8n. Apague as cópias e rode de novo.`);
       alvo = mesmos[0];
+      // O id do arquivo não existe no n8n, mas o nome existe: grava por cima pelo nome (nunca cria outro) e avisa, porque
+      // quem guarda o id do arquivo (os callerIds do 02) fica errado até a próxima cópia gravar o id real.
+      if (alvo && w.id) console.log(`::warning title=n8n::${w.name}: o id do arquivo (${w.id}) não existe no n8n; gravei por cima do mesmo nome (id ${alvo.id}). A próxima cópia grava o id real; confira os callerIds do 02.`);
+    }
+    // O caminho do MCP Server Trigger (o 07, DEC-353) fica só no n8n e no app do Claude: no git, o marcador. Publica com o
+    // caminho que o nó já tem no n8n; o gatilho novo ganha um caminho longo e aleatório. O caminho nunca é impresso.
+    if (w.nodes.some(n => n.type === MCP_TRIGGER)) {
+      const vivo = alvo ? await api('GET', `/workflows/${alvo.id}`) : null;
+      for (const n of w.nodes.filter(x => x.type === MCP_TRIGGER)) {
+        const atual = String((vivo?.nodes || []).find(x => x.name === n.name && x.type === MCP_TRIGGER)?.parameters?.path || '');
+        n.parameters = { ...n.parameters, path: atual && atual !== MARCADOR_MCP ? atual : 'rx-' + randomBytes(24).toString('hex') };
+      }
     }
     // Manda as configurações completas; se esta versão do n8n recusar alguma, manda só as básicas.
     const enviar = async (metodo, caminho) => {
@@ -101,6 +125,9 @@ for (const { arq, w: lido } of fila) {
     } else {
       const novo = await enviar('POST', '/workflows');
       id = novo.id;
+      // O n8n escolhe o id do workflow novo e ignora o do arquivo. Até a próxima cópia gravar o id real, quem guarda o
+      // id do arquivo (os callerIds do 02, que recusa o "Notificar" de quem não está lá) fica errado.
+      if (w.id !== id) console.log(`::warning title=n8n::${w.name}: criado com o id ${id} (o arquivo dizia ${w.id || 'nenhum'}). Peça uma cópia nova e ponha o id ${id} nos callerIds do 02 se ele tiver um "Notificar".`);
       vivos.push({ id, name: w.name, active: false });   // um workflow chamado pelo nome já pode ser achado pelos seguintes
     }
     // Sub-workflow chamado pelo nome é sempre ligado (o verificar.mjs também exige "active": true no arquivo).
@@ -113,7 +140,7 @@ for (const { arq, w: lido } of fila) {
   }
 }
 // Religa quem chama um sub-workflow publicado agora e ficou desligado no n8n (ex.: o 04 depois do 54).
-const publicados = new Set(fila.map(i => i.w.name).filter(n => !falhou.has(n)));
+const publicados = new Set(fila.map(i => i.w.name).filter(n => !falhou.has(n) && !adiado.has(n)));
 for (const w of todos) {
   if (!w.active || fila.some(i => i.w.name === w.name) || !nomesChamados(w).some(n => publicados.has(n))) continue;
   const v = acharVivo(w);

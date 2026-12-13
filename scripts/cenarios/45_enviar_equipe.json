@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 45 (DEC-266, Q-CM-7): na reserva, o pedido é gravado com a rota equipe (o telefone só com dígitos, a página sem o ?t=), o visitante recebe o final do WhatsApp, Vendas recebe a dúvida sem o nome nem o telefone e o Jean um e-mail sem dado pessoal, com o link do lead. (antes: psql -c \"UPDATE central_acesso SET usuario = 'jean@exemplo.test' WHERE id = 1\")",
+  "_sobre": "Workflow 45 (DEC-266, Q-CM-7): na reserva, o pedido é gravado com a rota equipe, sem a caixa e com a base legal do pedido do titular (DEC-291) (o telefone só com dígitos, a página sem o ?t=), o visitante recebe o final do WhatsApp, Vendas recebe a dúvida sem o nome nem o telefone e o Jean um e-mail sem dado pessoal, com o link do lead. (antes: psql -c \"UPDATE central_acesso SET usuario = 'jean@exemplo.test' WHERE id = 1\")",
   "inicio": "Webhook (chat da Maria)",
   "itens": [
     {
@@ -8,7 +8,6 @@
         "nome": "Pessoa Chat",
         "telefone": "(48) 90000-0701",
         "duvida": "Funciona com o Reservio?",
-        "aceite_whatsapp": true,
         "pagina": "/contratar.html?t=segredo",
         "utm_campaign": "verao"
       },
@@ -26,7 +25,7 @@
     "Funciona com o Reservio?",
     "\"to\":[\"jean@exemplo.test\"]",
     "central/#leads/h-CHAT-",
-    "Banco depois: [{\"telefone\":\"48900000701\",\"pagina\":\"/contratar.html\",\"rota\":\"equipe\",\"aceite_whatsapp\":true,\"na_fila\":0}]"
+    "Banco depois: [{\"telefone\":\"48900000701\",\"pagina\":\"/contratar.html\",\"rota\":\"equipe\",\"aceite_whatsapp\":false,\"base_legal\":\"pedido_do_titular\",\"base_legal_texto\":\"Vamos continuar pelo WhatsApp.\",\"na_fila\":0}]"
   ],
   "_nao_espera": [
     "Pessoa Chat\\\",\\\"",
@@ -36,5 +35,5 @@
     "Pessoa Chat</",
     "segredo\""
   ],
-  "_depois_sql": "SELECT telefone, pagina, rota, aceite_whatsapp, (SELECT count(*)::int FROM maria_saida) AS na_fila FROM chat_pedidos"
+  "_depois_sql": "SELECT telefone, pagina, rota, aceite_whatsapp, base_legal, base_legal_texto, (SELECT count(*)::int FROM maria_saida) AS na_fila FROM chat_pedidos"
 }

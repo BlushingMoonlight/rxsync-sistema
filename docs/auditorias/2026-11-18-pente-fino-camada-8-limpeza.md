@@ -64,7 +64,7 @@ Nenhum outro link quebrado (os dois do `guias/_fonte/LEIA-ME.md` do site são ex
 | tabelas `avisos_teste_recebidos`, `nichos`, `feriados_regras` | o 27 grava a primeira; o 10 e o 24 leem as outras duas |
 | `docs/mapa/painel.md` (o candidato do prompt) | a camada 7 mostrou que ele descreve o `/painel/` de hoje (telas, ações e workflows), não o painel antigo; o índice do mapa foi corrigido lá |
 | `scripts/historico/recursos_antes_depois.mjs` | não roda mais, mas é a prova guardada da DEC-063 ("guardado como registro, N-64", na própria decisão): **D-02** |
-| arquivos do site sem link | nenhum: os 27 `assets/municipios/*.json` são lidos pelo nome da UF (`painel/fonte/08_horarios.js`), os estilos de `central/fonte/` são lidos pelo montador, as licenças ficam com as bibliotecas e o ícone da `demo/drandrepontes/` nunca sai (DEC-153); o `favicon-rxsync.png.PNG` do prompt já não existe |
+| arquivos do site sem link | nenhum: os 27 `assets/municipios/*.json` são lidos pelo nome da UF (`painel/fonte/08_horarios.js`), os estilos de `central/fonte/` são lidos pelo montador, as licenças ficam com as bibliotecas e o ícone da demonstração por link do antigo cliente Enterprise nunca sai (DEC-153); o `favicon-rxsync.png.PNG` do prompt já não existe |
 | fotos (`docs/front/fotos/`, `docs/auditorias/fotos/`, `docs/planos/fotos/`) | as 762 são citadas pelo nome, pela pasta ou pelo padrão |
 | scripts e testes | os do site rodam todos pelo `testes_tela.mjs` (lê a pasta); os daqui são chamados pelo `rodar_testes.mjs`, pelas Actions ou citados no mapa |
 | etiquetas | as 20 do `.github/etiquetas.json` estão em uso nas 86 Issues. A "risco alto" (só na #224, fechada) não está no arquivo e fica no GitHub como está |

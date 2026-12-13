@@ -13,7 +13,12 @@ da seção 6 vêm de lá.
 **Estado:** o fluxo e o plano saíram (DEC-263) e o Jean aprovou todas as sugestões em 05/12/2026 (DEC-265, seção 8).
 A retomada de quem parou é a decisão dele de 04/12/2026 (seção 5, DEC-263). O CP-1 (a pesquisa de
 design e a prancheta, [`docs/front/cadastro-progressivo.md`](../front/cadastro-progressivo.md)) saiu, e o Jean aprovou
-as fotos e as Q-CP1-1 a Q-CP1-7 com as sugestões em 05/12/2026 (DEC-270); o CP-2 segue.
+as fotos e as Q-CP1-1 a Q-CP1-7 com as sugestões em 05/12/2026 (DEC-270). O CP-2 (o servidor: o `sql/136`, o 20 e
+o 29, DEC-280) saiu, com as ações novas que a página de hoje não chama. O Jean respondeu as Q-CP2-1 a Q-CP2-8 com as
+sugestões em 05/12/2026 (DEC-281): o CP-4 sai antes de o CP-3 ir ao ar, e quem já está no meio do cadastro antigo
+continua por ele até o CP-5 (seção 4). O CP-4 (o pagar, DEC-283,
+`sql/137`) saiu antes do CP-3, e o CP-3 (o contratar novo e o primeiro acesso do painel, DEC-285,
+`sql/138`) saiu depois dele.
 
 ## 1. Hoje
 
@@ -87,16 +92,25 @@ A ordem é uma proposta da pesquisa, sem dado que a valide: ela muda com as lacu
 
 | # | Repositório | O quê | Depende de |
 | --- | --- | --- | --- |
-| CP-1 | rxsync-sistema | a pesquisa de design e a prancheta do criar a conta, do mínimo e do conectar (o ADR 0004); o Jean aprova pelas fotos | o ok deste plano |
-| CP-2 | rxsync-sistema | o SQL e o 20: a conta nasce com o nome, o e-mail, o WhatsApp e o aceite (status "Em teste", sem plano, com o Gestão liberado); o código do e-mail (a entrada pelo Google fica para um PR depois do CP-5, com a Política, Q-CP-2); o faturamento sai do aceite e passa ao pagar; o mínimo grava no lugar das respostas do onboarding | CP-1 |
-| CP-3 | rxsync | o contratar novo (criar a conta) e o painel com o mínimo e o conectar logo depois; a Política (o cadastro parado antes da conta apagado em 30 dias, Q-CP-3; a consulta do CNPJ já está, a BrasilAPI) | CP-2 |
-| CP-4 | rxsync-sistema e rxsync | o pagar: uma tela com o plano, o CPF ou CNPJ (com a razão social e o endereço pela consulta do CNPJ), o CEP, o número e o titular; a cobrança no Asaas só daí | CP-3 |
-| CP-5 | rxsync-sistema e rxsync | o resto em contexto: os pedidos do painel no dia 1 a 5, na ordem da seção 3; o 21 deixa de mandar o formulário longo | CP-3 |
-| CP-6 | rxsync-sistema e marialuisa-sistema | a retomada (seção 5): o e-mail com o link (e a cadência por e-mail a quem não tem WhatsApp válido), o teste de balanceamento, o gatilho novo da conta sem WhatsApp conectado na Maria e a Política | CP-2 e a Maria ligada (J-87) |
-| CP-7 | rxsync-sistema | a medição (seção 6) em Central › Crescimento | CP-2 |
+| CP-1 | rxsync-sistema | **saiu** (as fotos e as Q-CP1-1 a Q-CP1-7 aprovadas pelo Jean, DEC-270): a pesquisa de design e a prancheta do criar a conta, do mínimo e do conectar (o ADR 0004); o Jean aprova pelas fotos | o ok deste plano |
+| CP-2 | rxsync-sistema | **saiu** (DEC-280, `sql/136`; as ações novas do 20 e do 29 estão na DEC-280): o SQL e o 20: a conta nasce com o nome, o e-mail, o WhatsApp e o aceite (status "Em teste", sem plano, com o Gestão liberado); o código do e-mail (a entrada pelo Google fica para um PR depois do CP-5, com a Política, Q-CP-2); o faturamento sai do aceite e passa ao pagar; o mínimo grava no lugar das respostas do onboarding | CP-1 |
+| CP-3 | rxsync e rxsync-sistema | **saiu** (DEC-285, `sql/138`, a Política v30; as questões Q-CP3-1 a Q-CP3-10 estão na DEC-285; a Q-CP3-10, os Termos, foi respondida na DEC-286): o contratar novo (criar a conta) e o painel com o mínimo e o conectar logo depois; a Política (o cadastro parado antes da conta apagado em 30 dias, Q-CP-3; a consulta do CNPJ já está, a BrasilAPI; o IP de 90 dias, DEC-281; os dados de quem paga entram pelo painel, que consulta a BrasilAPI, DEC-284) | CP-2 |
+| CP-4 | rxsync-sistema e rxsync | **saiu** antes do CP-3, por decisão do Jean (DEC-283, `sql/137`, a ação `assinatura_escolher_plano` do 24 e a tela Conta › Plano e pagamento › "Escolher o plano"): o pagar: uma tela com o plano, o CPF ou CNPJ (com a razão social e o endereço pela consulta do CNPJ), o CEP, o número e o titular; a cobrança no Asaas só daí | CP-3 |
+| CP-5 | rxsync-sistema e rxsync | **saiu** (DEC-301, `sql/151`): quem está no meio do cadastro antigo entra no primeiro acesso do painel no passo em que parou (teste `53_cadastro_progressivo_sql151_teste.sql`, estado por estado); "Sobre a clínica" pede o responsável técnico e o 23 só faz o go-live da conta nova com a aprovação; o `onboarding.html` e o `conectar.html` só levam ao painel; o 21 libera o painel; o próximo passo em contexto no Hoje. O pedido da assistente em "Precisa de você" quando ela não soube responder fica para um PR com o 10. O pedido era: o resto em contexto: os pedidos do painel no dia 1 a 5, na ordem da seção 3; o 21 deixa de mandar o formulário longo; a aprovação do conteúdo pelo responsável técnico antes do go-live (Q-CP2-3); o e-mail do go-live (o 23) da conta sem plano manda escolher o plano no painel (DEC-284); **quem está no meio do cadastro antigo continua de onde parou, sem dar de novo o que já deu e sem perder nada, com um teste para isso** (DEC-281) | CP-3 |
+| CP-6 | rxsync-sistema e marialuisa-sistema | **saiu** do lado da RXSync (DEC-303, `sql/153`, o workflow 47, a `parar-de-receber.html`, a Política v33, o teste de balanceamento em `docs/lgpd/retomada-balanceamento.md`), desligado até as chaves; do lado da Maria, o direito "consulta" na chave da RXSync e o texto do conectar. O pedido era: a retomada (seção 5), **primeiro as clínicas que estão no meio do cadastro antigo** (DEC-281): o e-mail com o link (e a cadência por e-mail a quem não tem WhatsApp válido), o teste de balanceamento, o gatilho novo da conta sem WhatsApp conectado na Maria e a Política | CP-2 e a Maria ligada (J-87) |
+| CP-7 | rxsync-sistema e rxsync | **saiu** (DEC-304, `sql/155`): a medição (seção 6) em Central › Crescimento, por semana do primeiro código pedido, com as metas; o QR mostrado e lido, o "Escolher o plano" aberto sem concluir e o tempo por campo ficam para um PR com o 24 | CP-2 |
 
-Os Termos: o pagar e o teste sem plano mudam a cláusula da contratação; o texto entra na versão única do passo 17 do
-plano da Maria (DEC-262), com um e-mail só às clínicas.
+Os Termos: o contratar novo mudou a cláusula da contratação; saíram os Termos v12 (DEC-286, a resposta à Q-CP3-10,
+`sql/139`, a chave `termos_v12`): a contratação sem CPF nem CNPJ e com o aceite único (1.1), o registro do aceite como o
+código guarda (1.3), um teste por WhatsApp (4.13) e o painel também só com um código no e-mail (Definições, Anexo I e
+Anexo II), com o e-mail de 30 dias às clínicas que já têm conta, como na DEC-262 e na DEC-276.
+
+**Quem está no meio do cadastro antigo (DEC-281).** Há clínicas de verdade que começaram pelo `contratar.html` de
+hoje e estão no `conectar.html` ou no `onboarding.html`. Elas seguiram por essas páginas até o CP-5. O CP-5 (DEC-301)
+diz com todas as letras, e prova com um teste (`53_cadastro_progressivo_sql151_teste.sql`), que quem está no meio
+continua de onde parou, no primeiro acesso do painel: sem pedir de novo o
+que a clínica já deu (os dados do aceite, o faturamento, as respostas do onboarding, o WhatsApp conectado) e sem perder
+nada. Na retomada (CP-6), essas clínicas vêm primeiro.
 
 ## 5. Recuperar quem parou (decisão do Jean, DEC-263)
 

@@ -7,7 +7,7 @@
   "seguir": true,
   "mostrar_corpo_http": true,
   "http": {
-    "GET /v2/businesses/b1/bookings?sort=-updatedAt&include=event,client": {
+    "GET /v2/businesses/b1/bookings?sort=-createdAt&include=event,client": {
       "statusCode": 200,
       "body": {
         "data": [
@@ -15,7 +15,7 @@
             "id": "bk-old",
             "type": "booking",
             "attributes": {
-              "state": "cancelled",
+              "state": "canceled",
               "updatedAt": "@DIA+0@T14:00:00Z",
               "createdAt": "@DIA+0@T14:00:00Z",
               "note": ""

@@ -7,7 +7,7 @@
     }
   ],
   "simular": {
-    "Perguntar à OpenAI (1)": [
+    "Perguntar à IA (1)": [
       {
         "statusCode": 500,
         "body": {
@@ -20,12 +20,12 @@
   },
   "_espera": [
     "parou com erro",
-    "Assistente da Central (06) não respondeu: openai 500",
+    "Assistente da Central (06) não respondeu: ia 500",
     "\"pedidos\":\"0\"",
-    "erro_tipo\\\": \\\"openai 500"
+    "erro_tipo\\\": \\\"ia 500"
   ],
   "_nao_espera": [
-    "parou com erro, vai para o workflow de erro (01): Assistente da Central (06) não respondeu: openai 500 Como",
+    "parou com erro, vai para o workflow de erro (01): Assistente da Central (06) não respondeu: ia 500 Como",
     "eco da pergunta"
   ],
   "_depois_sql": "SELECT (SELECT count(*) FROM central_ia_pedidos) AS pedidos, (SELECT detalhe::text FROM central_registro WHERE evento = 'assistente_pergunta') AS registro"

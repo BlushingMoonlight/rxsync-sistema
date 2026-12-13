@@ -32,13 +32,17 @@ do sql/112); o rascunho da Política v10 e o teste de balanceamento dela saíram
 C15).
 Demonstração por link: saiu em 13/11/2026 (DEC-214), com o teste de balanceamento dela; a Política v23 não a descreve
 mais.
+A retomada do cadastro por e-mail (o CP-6, DEC-303) tem o teste de balanceamento dela em
+[retomada-balanceamento.md](retomada-balanceamento.md).
+O andamento do contato da Maria com o lead (a C17, DEC-341) tem o teste de balanceamento dele em
+[lead-maria-balanceamento.md](lead-maria-balanceamento.md).
 
 ## Onde o código foge do que foi publicado
 
 Pontos em que o código trata dados de um jeito que a Política ou os Termos não descrevem. Cada um tem Issue.
 
 1. **Registro de uso da demonstração (datalog).** A RXSync, como controladora, registra IP, aparelho, sessões, telas e
-   perguntas digitadas de uma pessoa identificada (o Dr. André). **Resolvido:** a Política descreveu o registro da v18 à v24, com o IP só resumido e o registro apagado 90 dias depois do último uso (`sql/059`, DEC-134; #99 fechada). **Encerrado em 30/11/2026 (DEC-221, #267):** a página saiu do site e da Política (v25), o workflow 42 saiu e as tabelas `demo_*` saíram no `sql/107`, sem exportar os dados; o tratamento não existe mais.
+   perguntas digitadas de uma pessoa identificada (o antigo cliente Enterprise). **Resolvido:** a Política descreveu o registro da v18 à v24, com o IP só resumido e o registro apagado 90 dias depois do último uso (`sql/059`, DEC-134; #99 fechada). **Encerrado em 30/11/2026 (DEC-221, #267):** a página saiu do site e da Política (v25), o workflow 42 saiu e as tabelas `demo_*` saíram no `sql/107`, sem exportar os dados; o tratamento não existe mais.
 2. **Execuções do n8n** (resolvido em 22/10/2026, #98). Nenhum workflow guarda as execuções que dão certo (#185, DEC-134);
    as com erro ficam 7 dias (`EXECUTIONS_DATA_PRUNE=true`, `EXECUTIONS_DATA_MAX_AGE=168`, no Dokploy, J-39); a Política
    v18 (seção 8) diz o prazo.
@@ -47,7 +51,7 @@ Pontos em que o código trata dados de um jeito que a Política ou os Termos nã
    (DEC-052: o n8n fica no `…sslip.io` em definitivo). Desde a Política v18 a lista cita a BrasilAPI e o sslip.io, e as fontes e bibliotecas ficam no próprio site (DEC-117); a #104 está fechada.
 4. **Pedidos de demonstração e chat do site.** Desde a Política v9, o pedido tem prazo de 180 dias: fica só em
    `pedidos_demonstracao` (Central RXSync), apagada nesse prazo pelo 03; a Central › Avisos recebe só um aviso sem dados e o 41
-   não guarda execuções que dão certo (DEC-061). O chat do site sai 180 dias depois da última mensagem, pelo 03 (DEC-134; a Política diz o prazo desde a v18).
+   não guarda execuções que dão certo (DEC-061). O chat do site no Chatwoot saiu do site (DEC-288, Política v38): o chat do site é o da Maria (DEC-266), e a caixa do Chatwoot foi apagada pelo Jean em 12/12/2026 (DEC-358).
 5. **Cadastro da clínica.** A Política diz "durante o contrato e, depois dele, pelo prazo necessário (em regra, 5
    anos)". O `cadastro` nunca é apagado por nenhuma rotina, nem depois desse prazo. **Decidido sem advogado em
    26/10/2026 (DEC-168):** 5 anos do fim do contrato ou do teste, saem os dados pessoais e ficam o código, as datas, o

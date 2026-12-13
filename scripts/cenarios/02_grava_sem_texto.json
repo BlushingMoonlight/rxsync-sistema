@@ -1,13 +1,10 @@
 {
   "_sobre": "Workflow 02 com o banco ligado: grava a categoria 'alertas', o tipo 'integracao_agenda', a clínica 'CLI-007' e, desde o sql/082 (DEC-179, substitui a DEC-055), o texto do aviso. Confira: SELECT * FROM central_avisos.",
-  "inicio": "Receber aviso",
+  "inicio": "Aviso de outro workflow",
   "itens": [
     {
-      "body": {
-        "categoria": "alertas",
-        "texto": "🔁 Integração (CLI-007): conflito ao enviar para o Reservio. Maria da Silva, seg 14/10 10:00."
-      },
-      "headers": {}
+      "categoria": "alertas",
+      "texto": "🔁 Integração (CLI-007): conflito ao enviar para o Reservio. Maria da Silva, seg 14/10 10:00."
     }
   ],
   "_espera": [

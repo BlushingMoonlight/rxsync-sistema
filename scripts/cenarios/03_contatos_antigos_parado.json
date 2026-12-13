@@ -71,6 +71,6 @@
   "_nao_espera": [
     "GET https://rxsync-chatwoot-7680ea-187-127-49-110.sslip.io/api/v1/accounts/1/contacts?page",
     "DELETE https://rxsync-chatwoot-7680ea-187-127-49-110.sslip.io/api/v1/accounts/1/contacts/",
-    "POST https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io/webhook/notificar"
+    "sub-workflow 02 - Sistema - Avisos"
   ]
 }

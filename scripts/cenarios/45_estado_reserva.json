@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 45 (DEC-266): ao abrir a janela, com o chat.iniciado fora da maria_eventos (como o sql/125 nasce), o estado é a reserva: {maria: false}.",
+  "_sobre": "Workflow 45 (DEC-266, DEC-291): ao abrir a janela, sem a URL e a chave da Maria na config_segredos (como no banco-modelo; com ou sem o chat.iniciado na maria_eventos, que entra no sql/144), o estado é fora do ar: {maria: false}, e a janela mostra o formulário de contato.",
   "inicio": "Webhook (chat da Maria)",
   "itens": [
     {

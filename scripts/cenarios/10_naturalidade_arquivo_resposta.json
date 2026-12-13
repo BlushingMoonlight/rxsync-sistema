@@ -1,0 +1,96 @@
+{
+  "_sobre": "Workflow 10 (DEC-282, pedido do Jean de 05/12/2026): a pessoa mandou a foto de um pedido de exame com uma pergunta, e a IA escreveu que não consegue abrir o arquivo. Esperado: a frase de incapacidade sai no \"Preparar a resposta\"; o agradecimento e o resto seguem, em dois balões. Dados inventados.",
+  "inicio": "Preparar a resposta",
+  "itens": [
+    {
+      "seguir": true
+    }
+  ],
+  "mostrar_corpo_http": true,
+  "fixos": {
+    "Webhook": [
+      {
+        "body": {
+          "event": "message_created",
+          "message_type": "incoming",
+          "id": 9201,
+          "content": "Presencial",
+          "account": {
+            "id": 1
+          },
+          "inbox": {
+            "id": 7701
+          },
+          "conversation": {
+            "id": 5201,
+            "inbox_id": 7701,
+            "meta": {
+              "assignee": null,
+              "sender": {
+                "phone_number": "+5547999990002",
+                "name": "Paciente Inventada"
+              }
+            }
+          },
+          "sender": {
+            "phone_number": "+5547999990002",
+            "name": "Paciente Inventada"
+          }
+        }
+      }
+    ],
+    "Montar": [
+      {
+        "primeira": false
+      }
+    ],
+    "Resolver mensagem": [
+      {
+        "mensagem_final": "Segue o pedido, dá pra marcar?",
+        "_arquivo": true
+      }
+    ],
+    "Conferir antes de enviar": [
+      {
+        "payload": [
+          {
+            "id": 8001,
+            "message_type": 1,
+            "private": false,
+            "created_at": 1000,
+            "content": "Oi! Aqui é a assistente virtual da Clínica Exemplo, tudo bem? Como posso ajudar?",
+            "sender": {
+              "type": "user",
+              "name": "Assistente RXSync"
+            }
+          },
+          {
+            "id": 9201,
+            "message_type": 0,
+            "private": false,
+            "created_at": 2000,
+            "content": "Segue o pedido, dá pra marcar?"
+          }
+        ]
+      }
+    ],
+    "Agente IA": [
+      {
+        "output": "Recebi, obrigada! Não consigo abrir arquivos por aqui, mas a equipe vai ver.\n\nQuer que eu veja um horário para o exame?",
+        "intermediateSteps": []
+      }
+    ]
+  },
+  "ate": "Juntar os balões",
+  "_espera": [
+    "Repetiu a pergunta? ×2 [saída 1]",
+    "Passar um balão por vez",
+    "\"content\":\"Recebi, obrigada! A equipe vai ver.\"",
+    "\"content\":\"Quer que eu veja um horário para o exame?\"",
+    "\"baloes\":2"
+  ],
+  "_nao_espera": [
+    "Não consigo abrir",
+    "Pedir outra resposta"
+  ]
+}

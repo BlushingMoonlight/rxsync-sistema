@@ -1,0 +1,77 @@
+{
+  "_sobre": "Workflow 24 (DEC-283, sql/137): a clínica em teste que veio pelo contratar de hoje (o plano e o faturamento no aceite) não usa o \"Escolher o plano\": o banco recusa e nada muda nela (o plano, o valor e o CNPJ ficam como estavam). (antes: psql -f scripts/cenarios/24_pagar_dados.sql)",
+  "_sessao": "CLI-PG-V",
+  "inicio": "Porteiro",
+  "itens": [
+    {
+      "body": {
+        "acao": "assinatura_escolher_plano",
+        "dados": {
+          "plano": "gestao",
+          "forma": "mensal",
+          "documento": "529.982.247-25",
+          "nome": "Clínica Nova Inventada Ltda",
+          "cep": "80000-000",
+          "logradouro": "Rua Inventada",
+          "numero": "100",
+          "complemento": "sala 2",
+          "bairro": "Centro",
+          "cidade": "Curitiba",
+          "uf": "PR",
+          "implantacao": true
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
+      }
+    }
+  ],
+  "fixos": {
+    "Webhook": [
+      {
+        "body": {
+          "acao": "assinatura_escolher_plano",
+          "dados": {
+            "plano": "gestao",
+            "forma": "mensal",
+            "documento": "529.982.247-25",
+            "nome": "Clínica Nova Inventada Ltda",
+            "cep": "80000-000",
+            "logradouro": "Rua Inventada",
+            "numero": "100",
+            "complemento": "sala 2",
+            "bairro": "Centro",
+            "cidade": "Curitiba",
+            "uf": "PR",
+            "implantacao": true
+          }
+        },
+        "headers": {
+          "x-rxsync-origem": "rxsync-site-2026",
+          "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
+        }
+      }
+    ]
+  },
+  "simular": {
+    "Pedir cobrança ao workflow 30": [
+      {}
+    ],
+    "Notificar (teste quer pagar)": [
+      {}
+    ]
+  },
+  "_depois_sql": "SELECT plano, valor_mensal, cnpj, razao_social, trial_aviso FROM cadastro WHERE cliente_id = 'CLI-PG-V'",
+  "_espera": [
+    "O plano desta conta já está escolhido",
+    "\"plano\":\"Essencial\"",
+    "\"valor_mensal\":\"299\"",
+    "\"cnpj\":\"11222333000181\"",
+    "\"razao_social\":\"Clínica Antiga Inventada Ltda\"",
+    "\"trial_aviso\":\"\""
+  ],
+  "_nao_espera": [
+    "Gerando o seu pagamento"
+  ]
+}

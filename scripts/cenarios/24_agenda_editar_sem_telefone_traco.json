@@ -1,0 +1,58 @@
+{
+  "_sobre": "Workflow 24, agenda_editar (DEC-328): a consulta importada do arquivo .ics sem telefone (9690) é remarcada com o telefone \"-\" (sem dígito, conta como sem telefone), sem o campo do médico. Esperado: ok, às 11:00, ainda sem telefone (grava vazio, não o \"-\"), sem paciente e com o lembrete desligado. (antes: psql -f scripts/cenarios/10_pagamento_dados.sql -c \"INSERT INTO agendamentos (id, cliente_id, nome_paciente, telefone_paciente, servico, inicio, fim, status, criado_por, lembrete_desligado, externo_plataforma, externo_id) VALUES (9690, 'pag-ess', 'Carla Exemplo', '', 'Consulta', '@DIA+1@ 09:00-03', '@DIA+1@ 09:50-03', 'confirmado', 'manual', true, 'importacao', 'serie@exemplo.ics|1')\")",
+  "_sessao": "pag-ess",
+  "inicio": "Porteiro",
+  "itens": [
+    {
+      "body": {
+        "acao": "agenda_editar",
+        "dados": {
+          "id": "9690",
+          "nome_paciente": "Carla Exemplo",
+          "telefone_paciente": "-",
+          "servico": "Consulta",
+          "inicio": "@DIA+1@T11:00:00-03:00",
+          "fim": "@DIA+1@T11:50:00-03:00",
+          "observacoes": "",
+          "forcar": true
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
+      }
+    }
+  ],
+  "ate": "Agenda Postgres",
+  "fixos": {
+    "Webhook": [
+      {
+        "body": {
+          "acao": "agenda_editar",
+          "dados": {
+            "id": "9690",
+            "nome_paciente": "Carla Exemplo",
+            "telefone_paciente": "-",
+            "servico": "Consulta",
+            "inicio": "@DIA+1@T11:00:00-03:00",
+            "fim": "@DIA+1@T11:50:00-03:00",
+            "observacoes": "",
+            "forcar": true
+          }
+        },
+        "headers": {
+          "x-rxsync-origem": "rxsync-site-2026",
+          "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
+        }
+      }
+    ]
+  },
+  "_espera": [
+    "\"ok\":true",
+    "\"hora\":\"11:00\",\"tel\":\"\",\"com_paciente\":false,\"lembrete_desligado\":true"
+  ],
+  "_ambiente": {
+    "SIMULAR_AGORA": "@DIA+0@T12:00:00-03:00"
+  },
+  "_depois_sql": "SELECT to_char(inicio AT TIME ZONE 'America/Sao_Paulo', 'HH24:MI') AS hora, telefone_paciente AS tel, paciente_id IS NOT NULL AS com_paciente, lembrete_desligado FROM agendamentos WHERE id IN (9690, 9601) ORDER BY id"
+}

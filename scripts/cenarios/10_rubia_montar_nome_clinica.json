@@ -1,0 +1,91 @@
+{
+  "_sobre": "Workflow 10, Montar (DEC-307, a revisão): a saudação da clínica diz \"aqui é a Clínica Sorriso\". \"Clínica\" não é nome de assistente. Esperado: a apresentação sem nome (\"Oi, aqui é a assistente virtual do Consultório Inventado.\"). Dados inventados.",
+  "inicio": "Montar",
+  "itens": [
+    {}
+  ],
+  "ate": "Montar",
+  "fixos": {
+    "Ler cadastro": [
+      {
+        "cliente_id": "CLI-RUB",
+        "nome_exibicao": "Consultório Inventado",
+        "tipo_negocio": "Clínica médica",
+        "fuso_horario": "America/Sao_Paulo",
+        "saudacao": "Olá, aqui é a Clínica Sorriso. Como posso ajudar?",
+        "tom_de_voz": "Cordial e direto.",
+        "func_agendamento": "SIM",
+        "func_briefing": "SIM",
+        "recursos": {},
+        "reservio": null
+      }
+    ],
+    "Webhook": [
+      {
+        "body": {
+          "event": "message_created",
+          "message_type": "incoming",
+          "id": 9303,
+          "content": "Oi",
+          "account": {
+            "id": 1
+          },
+          "inbox": {
+            "id": 7701
+          },
+          "conversation": {
+            "id": 5301,
+            "inbox_id": 7701,
+            "meta": {
+              "assignee": null,
+              "sender": {
+                "phone_number": "+5547999990003",
+                "name": "Paciente Inventada"
+              }
+            }
+          },
+          "sender": {
+            "phone_number": "+5547999990003",
+            "name": "Paciente Inventada"
+          }
+        }
+      }
+    ],
+    "Verificar silêncio humano": [
+      {
+        "payload": [
+          {
+            "id": 9303,
+            "message_type": 0,
+            "private": false,
+            "created_at": "@EPOCHH-0@",
+            "content": "Oi"
+          }
+        ]
+      }
+    ],
+    "Resolver mensagem": [
+      {
+        "mensagem_final": "Oi"
+      }
+    ],
+    "Juntar FAQ": [
+      {
+        "faq": ""
+      }
+    ],
+    "Achar pacientes": [
+      {
+        "payload": []
+      }
+    ],
+    "Ler médicos": [
+      {}
+    ]
+  },
+  "_espera": [
+    "\"primeira\":true",
+    "\"apresentacao\":\"Oi, aqui é a assistente virtual do Consultório Inventado.\"",
+    "\"nome_assistente\":\"\""
+  ]
+}

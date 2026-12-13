@@ -1,0 +1,58 @@
+{
+  "_sobre": "Workflow 24, o agenda_editar no feriado com o \"Permitir encaixe\" (forcar, DEC-366): o mesmo feriado de teste do 24_agenda_editar_feriado, agora com forcar. Esperado: grava, como no ocupado e no fora da grade com o encaixe. (antes: psql -f scripts/cenarios/10_pagamento_dados.sql -c \"UPDATE agendamentos SET inicio = '@DIA+1@ 09:00-03', fim = '@DIA+1@ 09:30-03' WHERE id = 9602\" -c \"INSERT INTO feriados_regras (chave, nome, tipo, mes, dia, codigo_ibge) VALUES ('teste-9602', 'Feriado de teste', 'municipal', EXTRACT(MONTH FROM DATE '@DIA+3@')::int, EXTRACT(DAY FROM DATE '@DIA+3@')::int, '9999999')\" -c \"INSERT INTO feriados_config (cliente_id, ativo, uf, codigo_ibge, cidade) VALUES ('pag-ges', true, 'SP', '9999999', 'Cidade de teste') ON CONFLICT (cliente_id) DO UPDATE SET codigo_ibge = '9999999'\")",
+  "_sessao": "pag-ges",
+  "inicio": "Porteiro",
+  "itens": [
+    {
+      "body": {
+        "acao": "agenda_editar",
+        "dados": {
+          "id": "9602",
+          "nome_paciente": "Gabi Gestão",
+          "telefone_paciente": "11977771002",
+          "servico": "Primeira consulta",
+          "observacoes": "",
+          "forcar": true,
+          "inicio": "@DIA+3@T13:30:00-03:00",
+          "fim": "@DIA+3@T14:00:00-03:00"
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
+      }
+    }
+  ],
+  "fixos": {
+    "Webhook": [
+      {
+        "body": {
+          "acao": "agenda_editar",
+          "dados": {
+            "id": "9602",
+            "nome_paciente": "Gabi Gestão",
+            "telefone_paciente": "11977771002",
+            "servico": "Primeira consulta",
+            "observacoes": "",
+            "forcar": true,
+            "inicio": "@DIA+3@T13:30:00-03:00",
+            "fim": "@DIA+3@T14:00:00-03:00"
+          }
+        },
+        "headers": {
+          "x-rxsync-origem": "rxsync-site-2026",
+          "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
+        }
+      }
+    ]
+  },
+  "ate": "Responder agenda",
+  "_espera": [
+    "\"ok\":true",
+    "\"de\":\"@DM+3@ 13:30\""
+  ],
+  "_nao_espera": [
+    "\"erro\":\"fora_da_grade\""
+  ],
+  "_depois_sql": "SELECT to_char(inicio AT TIME ZONE 'America/Sao_Paulo', 'DD/MM HH24:MI') AS de FROM agendamentos WHERE id = 9602"
+}

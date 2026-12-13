@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 12, rodada (R-06): a rodada seguinte continua da página guardada (não recomeça), traz até a reserva mais distante e, na última página, dá a leitura por completa; daí em diante, só o que mudou. (antes: psql -f scripts/cenarios/12_reservio_dados.sql -c \"UPDATE integracoes_agenda SET leitura_completa = false, leitura_link = 'https://api.reservio.com/v2/businesses/b1/bookings?sort=-updatedAt&include=event,client&page=21' WHERE cliente_id = 'rsv-cli'\")",
+  "_sobre": "Workflow 12, rodada (R-06): a rodada seguinte continua da página guardada (não recomeça), traz até a reserva mais distante e, na última página, dá a leitura por completa; daí em diante, só o que mudou. (antes: psql -f scripts/cenarios/12_reservio_dados.sql -c \"UPDATE integracoes_agenda SET leitura_completa = false, leitura_link = 'https://api.reservio.com/v2/businesses/b1/bookings?sort=-createdAt&include=event,client&page=21' WHERE cliente_id = 'rsv-cli'\")",
   "inicio": "A cada 2 minutos",
   "itens": [
     {}
@@ -7,7 +7,7 @@
   "seguir": true,
   "mostrar_corpo_http": true,
   "http": {
-    "GET /v2/businesses/b1/bookings?sort=-updatedAt&include=event,client&page=21": {
+    "GET /v2/businesses/b1/bookings?sort=-createdAt&include=event,client&page=21": {
       "statusCode": 200,
       "body": {
         "data": [
@@ -82,7 +82,7 @@
     "\"link\":null"
   ],
   "_nao_espera": [
-    "GET https://api.reservio.com/v2/businesses/b1/bookings?sort=-updatedAt&include=event,client\n"
+    "GET https://api.reservio.com/v2/businesses/b1/bookings?sort=-createdAt&include=event,client\n"
   ],
   "_ambiente": {
     "SIMULAR_AGORA": "@DIA+0@T12:00:00-03:00"

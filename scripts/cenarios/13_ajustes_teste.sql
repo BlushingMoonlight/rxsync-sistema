@@ -52,10 +52,10 @@ SELECT pg_temp.ok(r->>'ok' = 'true' AND r->>'acao' = 'salvar' AND r->'dados'->>'
 SELECT pg_temp.ok((rx_assistente_ajuste_confirmar('CLI-AJ-G', '', 'rodada-0010')->>'erro') = 'sem_proposta', 'a mesma proposta não confirma duas vezes');
 UPDATE assistente_propostas SET vale_ate = now() - interval '1 second' WHERE situacao = 'aberta';
 SELECT pg_temp.ok((rx_assistente_ajuste_confirmar('CLI-AJ-G', repeat('ab', 32), 'rodada-0010')->>'erro') = 'vencida', 'depois de 10 minutos: vencida');
--- limpeza: as propostas saem 1 dia depois, na proposta seguinte
-UPDATE assistente_propostas SET criada_em = now() - interval '2 days';
+-- limpeza: as propostas saem 2 dias depois (desde o sql/173, para o "Desfazer" de 24 horas), na proposta seguinte
+UPDATE assistente_propostas SET criada_em = now() - interval '3 days';
 SELECT pg_temp.ok((pg_temp.p('CLI-AJ-G', '', 'rodada-0011', 'salvar', '{"servicos":"x"}')->>'ok') = 'true', 'proposta nova guardada');
-SELECT pg_temp.ok((SELECT count(*) FROM assistente_propostas) = 1, 'as propostas de mais de 1 dia saem na proposta seguinte');
+SELECT pg_temp.ok((SELECT count(*) FROM assistente_propostas) = 1, 'as propostas de mais de 2 dias saem na proposta seguinte');
 -- o estado: sem o token do painel e sem o link de pagamento do tipo
 INSERT INTO medicos (id, cliente_id, nome) VALUES (98701, 'CLI-AJ-G', 'Dra. Teste');
 INSERT INTO tipos_consulta (id, cliente_id, medico_id, nome, duracao_min, link_pagamento) VALUES (98702, 'CLI-AJ-G', 98701, 'Consulta', 30, 'https://pagamento.example/tipo');

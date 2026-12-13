@@ -1,0 +1,22 @@
+{
+  "_sobre": "Workflow 13 (DEC-326, sql/173): o Essencial pelo WhatsApp (o código do 10). Esperado: recusado, com a frase nova: pelo WhatsApp é do Gestão, pelo painel continua. (antes: psql -f scripts/cenarios/29_painel_dados.sql -c \"INSERT INTO painel_codigos (codigo_sha, cliente_id, quem, para, vence_em) VALUES (rx_central_sha('c0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0de'), 'CLI-PNL-A', 'dono', '13', now() + interval '3 minutes')\")",
+  "inicio": "Webhook (assistente)",
+  "itens": [
+    {
+      "body": {
+        "codigo": "c0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0de",
+        "cliente_id": "CLI-PNL-A",
+        "mensagem": "Quantas consultas amanhã?"
+      },
+      "headers": {}
+    }
+  ],
+  "ate": "Achar cliente",
+  "_espera": [
+    "\"ok\":false",
+    "O assistente de gestão pelo WhatsApp faz parte do plano Gestão Inteligente. Pelo painel, ele continua no seu plano."
+  ],
+  "_nao_espera": [
+    "\"ok\":true"
+  ]
+}

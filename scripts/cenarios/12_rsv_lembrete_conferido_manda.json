@@ -1,0 +1,72 @@
+{
+  "_sobre": "Workflow 12, conferência antes do lembrete (DEC-311): o 11 pede; a reserva está no Reservio no mesmo horário: o lembrete pode sair (enviar = true) e a consulta fica conferida. (antes: psql -f scripts/cenarios/12_reservio_dados.sql -c \"UPDATE integracoes_agenda SET conferir_falhas = 1 WHERE cliente_id = 'rsv-cli'\")",
+  "inicio": "Quando chamado (24 ou IA do 10)",
+  "itens": [
+    {
+      "acao": "conferir",
+      "cliente_id": "rsv-cli",
+      "id": "9901",
+      "origem": "lembrete"
+    }
+  ],
+  "ate": "Resposta ao 24",
+  "http": {
+    "GET /v2/businesses/b1/bookings/bk-old?include=event": {
+      "statusCode": 200,
+      "body": {
+        "data": {
+          "id": "bk-old",
+          "type": "booking",
+          "attributes": {
+            "state": "confirmed",
+            "createdAt": "@DIA-3@T14:00:00Z",
+            "updatedAt": null
+          },
+          "relationships": {
+            "event": {
+              "data": {
+                "type": "event",
+                "id": "ev-bk-old"
+              }
+            }
+          }
+        },
+        "included": [
+          {
+            "type": "event",
+            "id": "ev-bk-old",
+            "attributes": {
+              "start": "@DIA+1@T09:00:00-03:00",
+              "end": "@DIA+1@T09:40:00-03:00"
+            },
+            "relationships": {
+              "resource": {
+                "data": {
+                  "type": "resource",
+                  "id": "r1"
+                }
+              },
+              "service": {
+                "data": {
+                  "type": "service",
+                  "id": "s40"
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "_depois_sql": "SELECT status, externo_conferido_em IS NOT NULL AS conferida, (SELECT conferir_falhas FROM integracoes_agenda WHERE cliente_id = 'rsv-cli') AS falhas FROM agendamentos WHERE id = 9901",
+  "_espera": [
+    "\"enviar\":true",
+    "\"motivo\":\"ok\"",
+    "\"conferida\":true",
+    "\"status\":\"confirmado\"",
+    "\"falhas\":0"
+  ],
+  "_ambiente": {
+    "SIMULAR_AGORA": "@DIA+0@T12:00:00-03:00"
+  }
+}

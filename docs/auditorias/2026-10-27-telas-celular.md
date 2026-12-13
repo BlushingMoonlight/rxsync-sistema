@@ -9,7 +9,7 @@ o que está quebrado, sem redesenhar.
 - `rxsync` c68adf9;
 - `rxsync-sistema` 88a6c1a.
 
-**Ficaram de fora** (não mudam): a `demo/drandrepontes/` (DEC-153) e o app do paciente da demonstração (`demo/clinica/app/`).
+**Ficaram de fora** (não mudam): a demonstração por link do antigo cliente Enterprise (DEC-153) e o app do paciente da demonstração (`demo/clinica/app/`).
 
 ## A causa do que o Jean viu
 

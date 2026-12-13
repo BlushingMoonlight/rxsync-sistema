@@ -1,0 +1,36 @@
+{
+  "_sobre": "Workflow 13 (DEC-326): o \"Desfazer\" do painel recusado de vez (o prazo de 24 horas passou). Esperado: a mensagem do banco e o erro na resposta, para o painel deixar o botão desligado. (antes: psql -f scripts/cenarios/29_painel_dados.sql)",
+  "inicio": "Webhook (assistente)",
+  "itens": [
+    {
+      "body": {
+        "desfazer": "9001"
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-rxsync-painel": "abababababababababababababababababababababababababababababababab"
+      }
+    }
+  ],
+  "ate": "Responder desfeito",
+  "mostrar_corpo_http": true,
+  "simular": {
+    "Pedir o desfazer": [
+      {
+        "ok": false,
+        "desfeito": false,
+        "erro": "vencida",
+        "mensagem": "O \"Desfazer\" vale por 24 horas, e esse prazo passou. Mude em Assistente › Sua clínica."
+      }
+    ]
+  },
+  "_espera": [
+    "\"desfeito\":false",
+    "\"erro\":\"vencida\"",
+    "esse prazo passou"
+  ],
+  "_nao_espera": [
+    "Uso do dono hoje",
+    "Perguntar à IA"
+  ]
+}

@@ -1,5 +1,5 @@
 {
-  "id": "RXAvisarMaria44",
+  "id": "oxm0Yt9WQ4YtIEJM",
   "name": "44 - Site - Avisar a Maria",
   "active": true,
   "nodes": [
@@ -10,17 +10,17 @@
       "typeVersion": 1,
       "position": [
         -460,
-        -300
+        -400
       ],
       "parameters": {
         "width": 620,
-        "height": 320,
-        "content": "## 44 - Avisar a Maria (sql/122, DEC-260)\nTodo minuto, manda à Maria (a agente que atende pela RXSync) os avisos que o site gravou na `maria_saida` e grava o resultado: 2xx entregue, 400/401/403/409 erro, o resto tenta de novo com a espera dobrada, até 7 dias.\n**Nasce desligado:** nada entra na fila com a `maria_eventos` vazia (central_config), e nada sai sem a `maria_url` e a `maria_eventos_chave` na `config_segredos` (o Jean cola no terminal do Postgres; nunca no repositório). Não guarda execuções: o corpo tem nome e telefone.\n**O chat atrasado (sql/125, DEC-266):** o pedido do chat da Maria que ela não recebeu em 10 minutos vai a Vendas, com a dúvida e sem o contato, uma vez por pedido."
+        "height": 400,
+        "content": "## 44 - Avisar a Maria (sql/122, DEC-260)\nTodo minuto, manda à Maria (a agente que atende pela RXSync) os avisos que o site gravou na `maria_saida` e grava o resultado: 2xx entregue, 400/401/403/409 erro, o resto tenta de novo com a espera dobrada, até 7 dias.\n**Nasce desligado:** nada entra na fila com a `maria_eventos` vazia (central_config), e nada sai sem a `maria_url` e a `maria_eventos_chave` na `config_segredos` (o Jean cola no terminal do Postgres; nunca no repositório). Não guarda execuções: o corpo tem nome e telefone.\n**O chat atrasado (sql/125, DEC-266):** o pedido do chat da Maria que ela não recebeu em 10 minutos vai a Vendas, com a dúvida e sem o contato, uma vez por pedido.\n**O chat fora do ar (sql/145, DEC-293):** a `rx_chat_estado` derruba o chat (a janela mostra o formulário de contato) quando, entre os `chat.iniciado` pendentes das últimas 2 horas, 2 ou mais esperam há mais de 10 minutos ou 1 há mais de 30. Aí, `rx_chat_queda_aviso` devolve uma linha e \"Notificar (chat fora do ar)\" avisa Alertas (a Central, o aparelho e o e-mail do Jean), uma vez por hora (`estado_workflows`, `44_chat_queda`), só com quantos esperam e há quanto tempo. Desligado de propósito (o `chat.iniciado` fora da lista, a URL ou a chave faltando), nada avisa."
       }
     },
     {
       "id": "ce59d378-616b-4741-a26b-36478f1b567d",
-      "name": "Todo minuto",
+      "name": "A cada minuto",
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.2,
       "position": [
@@ -156,39 +156,66 @@
     {
       "id": "6640e581-4572-4461-9423-713a6d777854",
       "name": "Notificar (aviso à Maria)",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
       "onError": "continueRegularOutput",
       "position": [
         640,
         -20
       ],
       "parameters": {
-        "method": "POST",
-        "url": "https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io/webhook/notificar",
-        "authentication": "genericCredentialType",
-        "genericAuthType": "httpHeaderAuth",
-        "sendBody": true,
-        "bodyParameters": {
-          "parameters": [
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "h3mha5Vz9UKKlWZM",
+          "cachedResultName": "02 - Sistema - Avisos"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "categoria": "sistema",
+            "texto": "={{ '⚠️ Um aviso à Maria (' + $json.tipo + ') ' + ($json.estado === 'erro' ? 'foi recusado por ela (código ' + $json.codigo + '): confira a chave e o tipo ligado do lado dela.' : 'não foi entregue em 7 dias (último código ' + $json.codigo + ').') + ' Sem dado pessoal aqui; a fila é a maria_saida.' }}"
+          },
+          "matchingColumns": [],
+          "schema": [
             {
-              "name": "categoria",
-              "value": "sistema"
+              "id": "categoria",
+              "displayName": "categoria",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
             },
             {
-              "name": "texto",
-              "value": "={{ '⚠️ Um aviso à Maria (' + $json.tipo + ') ' + ($json.estado === 'erro' ? 'foi recusado por ela (código ' + $json.codigo + '): confira a chave e o tipo ligado do lado dela.' : 'não foi entregue em 7 dias (último código ' + $json.codigo + ').') + ' Sem dado pessoal aqui; a fila é a maria_saida.' }}"
+              "id": "texto",
+              "displayName": "texto",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "cliente_id",
+              "displayName": "cliente_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": true
             }
-          ]
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
         },
+        "mode": "each",
         "options": {
-          "timeout": 15000
-        }
-      },
-      "credentials": {
-        "httpHeaderAuth": {
-          "id": "7RJK1QI2PSCAwlSg",
-          "name": "Evolution API"
+          "waitForSubWorkflow": false
         }
       }
     },
@@ -216,45 +243,198 @@
     {
       "id": "76a4c0c4-8978-4299-927e-7b09e4385928",
       "name": "Notificar (chat atrasado)",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
       "onError": "continueRegularOutput",
       "position": [
         -20,
         220
       ],
       "parameters": {
-        "method": "POST",
-        "url": "https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io/webhook/notificar",
-        "authentication": "genericCredentialType",
-        "genericAuthType": "httpHeaderAuth",
-        "sendBody": true,
-        "bodyParameters": {
-          "parameters": [
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "h3mha5Vz9UKKlWZM",
+          "cachedResultName": "02 - Sistema - Avisos"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "categoria": "vendas",
+            "texto": "={{ '💬 A Maria não recebeu em 10 minutos o pedido do chat ' + $json.codigo + ': \"' + String($json.duvida || '').replace(/\\s+/g, ' ') + '\". Responda no WhatsApp; o contato está na Central › Leads. Se a fila não andar, o chat do site passa ao formulário de contato e Alertas avisa.' }}"
+          },
+          "matchingColumns": [],
+          "schema": [
             {
-              "name": "categoria",
-              "value": "vendas"
+              "id": "categoria",
+              "displayName": "categoria",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
             },
             {
-              "name": "texto",
-              "value": "={{ '💬 A Maria não recebeu em 10 minutos o pedido do chat ' + $json.codigo + ': \"' + String($json.duvida || '').replace(/\\s+/g, ' ') + '\". Responda no WhatsApp; o contato está na Central › Leads. O chat do site passou à reserva até a fila andar.' }}"
+              "id": "texto",
+              "displayName": "texto",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "cliente_id",
+              "displayName": "cliente_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": true
             }
-          ]
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
         },
+        "mode": "each",
         "options": {
-          "timeout": 15000
+          "waitForSubWorkflow": false
         }
+      }
+    },
+    {
+      "id": "617e2bd3-e2d7-4f52-8779-dd5a9ccdb86e",
+      "name": "Ler a queda do chat",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        -240,
+        440
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- sql/145 (DEC-293): o chat do site fora do ar pela fila parada (não desligado de propósito), uma vez por hora; só\n-- quantos pedidos esperam e há quantos minutos espera o mais antigo. Nada volta e este ramo para aqui.\nSELECT esperando, minutos FROM rx_chat_queda_aviso();",
+        "options": {}
       },
       "credentials": {
-        "httpHeaderAuth": {
-          "id": "7RJK1QI2PSCAwlSg",
-          "name": "Evolution API"
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
+    },
+    {
+      "id": "a7d8f70d-c405-47e1-996d-bdda4476626c",
+      "name": "Notificar (chat fora do ar)",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "onError": "continueRegularOutput",
+      "position": [
+        -20,
+        440
+      ],
+      "parameters": {
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "h3mha5Vz9UKKlWZM",
+          "cachedResultName": "02 - Sistema - Avisos"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "categoria": "alertas",
+            "texto": "={{ (() => { const n = Number($json.esperando) || 0, m = Number($json.minutos) || 0;\n  // DEC-293 (sql/145): no máximo um por hora, sem dado pessoal; só na Central, no aparelho e no e-mail (não vai à Maria).\n  return '⚠️ O chat do site está fora do ar: ' + n + (n === 1 ? ' pedido espera' : ' pedidos esperam') + ' a entrega à Maria, o mais antigo há ' + m + (m === 1 ? ' minuto' : ' minutos') + '. Enquanto isso, a janela do chat mostra o formulário de contato do site. Sem dado pessoal aqui; a fila é a maria_saida. O aviso se repete a cada hora enquanto a fila não andar.'; })() }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "categoria",
+              "displayName": "categoria",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "texto",
+              "displayName": "texto",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "cliente_id",
+              "displayName": "cliente_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "mode": "each",
+        "options": {
+          "waitForSubWorkflow": false
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// DEC-349 (sql/192): o último ramo de cada gatilho (o n8n 1.x roda os ramos de cima para baixo, um inteiro antes do outro,\n// e para no erro). Devolve os nós que rodaram nesta execução: a rodada só conta para a falha aberta cujo nó está entre\n// eles (o caminho dela; o outro gatilho, outra ação do webhook ou o sub-workflow não fecham a falha de um caminho quebrado).\n// NOS: os nós que \"continuam se falhar\", [nó, saída de erro] (0 = o item com o campo error na saída normal; N = a saída de\n// erro N): se um deles falhou, a rodada não é sucesso. TODOS: os nós do workflow. As duas listas são geradas; o\n// verificar.mjs confere. PORTA: a chamada sem assinatura ou token certo nunca conta (DEC-119).\nconst NOS = [[\"Mandar à Maria\", 0], [\"Notificar (aviso à Maria)\", 0], [\"Notificar (chat atrasado)\", 0], [\"Notificar (chat fora do ar)\", 0]];\nconst TODOS = [\"A cada minuto\", \"Ler a fila\", \"Mandar à Maria\", \"Gravar o resultado\", \"Avisar a falha?\", \"Notificar (aviso à Maria)\", \"Ler chats atrasados\", \"Notificar (chat atrasado)\", \"Ler a queda do chat\", \"Notificar (chat fora do ar)\"];\nconst PORTA = () => true;\nif (!PORTA()) return [];\nconst rodou = n => { try { return $(n).isExecuted === true; } catch (e) { return false; } };\nconst falhou = ([n, s]) => {\n  try {\n    const x = $(n);\n    if (!x.isExecuted) return false;\n    return s ? x.all(s).length > 0 : x.all().some(i => i && i.json && typeof i.json === 'object' && 'error' in i.json && Object.keys(i.json).length <= 3);\n  } catch (e) { return false; }\n};\nconst comErro = NOS.filter(falhou).map(([n]) => n);\nconst nos = TODOS.filter(n => rodou(n) && !comErro.includes(n));\nreturn [{ json: { workflow: $workflow.name, execucao: String($execution.id || ''), teve_erro: comErro.length > 0, nos: nos.concat(comErro) } }];"
+      },
+      "id": "d08909ef-3666-5ea7-b4b1-907569db0fb9",
+      "name": "Conferir erros da rodada",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -460,
+        840
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- DEC-349 (sql/192), o padrão dos monitores de rotina (o recovery threshold do Sentry Crons): soma a rodada só nas falhas\n-- abertas deste workflow cujo nó rodou nesta execução (o caminho dela), uma vez por execução; 3 seguidas, o 01 manda\n-- \"Voltou a funcionar\". Com erro de um nó que \"continua se falhar\", a sequência delas zera. Sem falha aberta, nada.\nSELECT rx_central_rodada_ok($1::text, $2::text, $3::boolean, $4::jsonb) AS falhas_com_sucesso;",
+        "options": {
+          "queryReplacement": "={{ [ $json.workflow, $json.execucao, $json.teve_erro, JSON.stringify($json.nos || []) ] }}"
+        }
+      },
+      "id": "15758bfc-ae2c-59f0-8fc4-17c7a8011862",
+      "name": "Registrar rodada com sucesso",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        -200,
+        840
+      ],
+      "executeOnce": true,
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
         }
       }
     }
   ],
   "connections": {
-    "Todo minuto": {
+    "A cada minuto": {
       "main": [
         [
           {
@@ -264,6 +444,16 @@
           },
           {
             "node": "Ler chats atrasados",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Ler a queda do chat",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Conferir erros da rodada",
             "type": "main",
             "index": 0
           }
@@ -325,16 +515,38 @@
           }
         ]
       ]
+    },
+    "Ler a queda do chat": {
+      "main": [
+        [
+          {
+            "node": "Notificar (chat fora do ar)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Conferir erros da rodada": {
+      "main": [
+        [
+          {
+            "node": "Registrar rodada com sucesso",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "settings": {
-    "executionOrder": "v1",
-    "timezone": "America/Sao_Paulo",
-    "errorWorkflow": "lOXNywTs0XXrWmuu",
-    "callerPolicy": "workflowsFromSameOwner",
-    "availableInMCP": false,
-    "saveDataSuccessExecution": "none",
+    "saveManualExecutions": false,
     "saveDataErrorExecution": "none",
-    "saveManualExecutions": false
+    "saveDataSuccessExecution": "none",
+    "errorWorkflow": "lOXNywTs0XXrWmuu",
+    "timezone": "America/Sao_Paulo",
+    "executionOrder": "v1",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
   }
 }

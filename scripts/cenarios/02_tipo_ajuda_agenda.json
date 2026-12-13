@@ -1,13 +1,10 @@
 {
  "_sobre": "Workflow 02 (S9 da #203): o aviso do \"Pedir ajuda para configurar\" (o texto que o 24 manda) vira o tipo ajuda_agenda com o código da clínica, que a ficha da Central mostra (sql/071).",
- "inicio": "Receber aviso",
+ "inicio": "Aviso de outro workflow",
  "itens": [
   {
-   "body": {
-    "categoria": "suporte",
-    "texto": "🗓️ Pedido de ajuda com agendamento automático\n\nCliente: CLI-001\n\nEntrar em contato pra configurar a integração da agenda."
-   },
-   "headers": {}
+   "categoria": "suporte",
+   "texto": "🗓️ Pedido de ajuda com agendamento automático\n\nCliente: CLI-001\n\nEntrar em contato pra configurar a integração da agenda."
   }
  ],
  "_espera": [

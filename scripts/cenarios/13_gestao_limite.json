@@ -1,0 +1,22 @@
+{
+  "_sobre": "Workflow 13 (DEC-326, sql/173): o Gestão fez 20 perguntas hoje; o limite dele é 60. Esperado: segue. (antes: psql -f scripts/cenarios/29_painel_dados.sql -c \"UPDATE cadastro SET plano = 'Gestao' WHERE cliente_id = 'CLI-PNL-A'; INSERT INTO uso_mensagens (cliente_id, dia, recebidas, enviadas, dono) VALUES ('CLI-PNL-A', (now() AT TIME ZONE 'America/Sao_Paulo')::date, 0, 0, 20)\")",
+  "inicio": "Webhook (assistente)",
+  "itens": [
+    {
+      "body": {
+        "mensagem": "Quantas consultas amanhã?"
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-rxsync-painel": "abababababababababababababababababababababababababababababababab"
+      }
+    }
+  ],
+  "ate": "Dentro do limite?",
+  "_espera": [
+    "\"ok\":true"
+  ],
+  "_nao_espera": [
+    "limite de"
+  ]
+}

@@ -1,6 +1,6 @@
 {
   "_sobre": "Workflow 12 chamado pelo 24 (decisão 3): o horário escolhido pela equipe não está livre no Reservio: a consulta sai da RXSync, e o painel mostra o motivo e os horários livres do Reservio. (antes: psql -f scripts/cenarios/12_reservio_dados.sql -c \"INSERT INTO agendamentos (id, cliente_id, nome_paciente, telefone_paciente, servico, inicio, fim, status, criado_por, criado_em) VALUES (9905, 'rsv-cli', 'Pedro Alves', '5548966665555', 'Retorno presencial', '@DIA+1@T14:20:00Z', '@DIA+1@T14:50:00Z', 'confirmado', 'manual', now())\")",
-  "inicio": "Quando chamado pelo 24",
+  "inicio": "Quando chamado (24 ou IA do 10)",
   "itens": [
     {
       "acao": "agenda_criar",

@@ -1,0 +1,72 @@
+{
+  "_sobre": "Workflow 10 (DEC-272, P1 de 05/12/2026): a Evolution não achou o carimbo, mas a caixa está no movimento normal (1 conversa em 3 minutos). Esperado: segue (o atendimento não para se a Evolution não guardar a mensagem). (antes: psql -f scripts/cenarios/10_mensagem_nova_dados.sql)",
+  "inicio": "Mensagem inédita?",
+  "itens": [
+    {
+      "r": {
+        "nova": true,
+        "instancia": "clinica-msg-nova",
+        "rajada": 1
+      }
+    }
+  ],
+  "fixos": {
+    "Webhook": [
+      {
+        "body": {
+          "event": "message_created",
+          "message_type": "incoming",
+          "id": 9101,
+          "content": "Oi, queria marcar uma consulta",
+          "source_id": "WAID:3EB0AAA111",
+          "account": {
+            "id": 1
+          },
+          "inbox": {
+            "id": 7701
+          },
+          "conversation": {
+            "id": 5101,
+            "inbox_id": 7701,
+            "meta": {
+              "assignee": null,
+              "sender": {
+                "phone_number": "+5547999990001",
+                "identifier": "5547999990001@s.whatsapp.net",
+                "name": "Paciente Teste"
+              }
+            }
+          },
+          "sender": {
+            "phone_number": "+5547999990001",
+            "identifier": "5547999990001@s.whatsapp.net",
+            "name": "Paciente Teste"
+          }
+        }
+      }
+    ],
+    "Reservar mensagem": [
+      {
+        "r": {
+          "nova": true,
+          "instancia": "clinica-msg-nova",
+          "rajada": 1
+        }
+      }
+    ]
+  },
+  "simular": {
+    "Buscar mensagem na Evolution": [
+      {
+        "messages": {
+          "total": 0,
+          "records": []
+        }
+      }
+    ]
+  },
+  "ate": "Ler cadastro",
+  "_espera": [
+    "Mensagem é nova? → Ler cadastro"
+  ]
+}

@@ -1,0 +1,98 @@
+{
+  "_sobre": "Workflow 10 (DEC-282, revisão): a pessoa manda a foto e diz que está com dor forte no peito; a IA escreve que não consegue ver a foto e manda ir ao pronto-socorro. Esperado: a resposta de urgência sai inteira, sem nenhum filtro (nem o da incapacidade). Dados inventados.",
+  "inicio": "Preparar a resposta",
+  "itens": [
+    {
+      "seguir": true
+    }
+  ],
+  "mostrar_corpo_http": true,
+  "fixos": {
+    "Webhook": [
+      {
+        "body": {
+          "event": "message_created",
+          "message_type": "incoming",
+          "id": 9201,
+          "content": "Presencial",
+          "account": {
+            "id": 1
+          },
+          "inbox": {
+            "id": 7701
+          },
+          "conversation": {
+            "id": 5201,
+            "inbox_id": 7701,
+            "meta": {
+              "assignee": null,
+              "sender": {
+                "phone_number": "+5547999990002",
+                "name": "Paciente Inventada"
+              }
+            }
+          },
+          "sender": {
+            "phone_number": "+5547999990002",
+            "name": "Paciente Inventada"
+          }
+        }
+      }
+    ],
+    "Montar": [
+      {
+        "primeira": false
+      }
+    ],
+    "Resolver mensagem": [
+      {
+        "mensagem_final": "Estou com dor forte no peito, segue a foto",
+        "_arquivo": true
+      }
+    ],
+    "Ler cadastro": [
+      {
+        "saudacao": "",
+        "resposta_urgencia": ""
+      }
+    ],
+    "Conferir antes de enviar": [
+      {
+        "payload": [
+          {
+            "id": 8001,
+            "message_type": 1,
+            "private": false,
+            "created_at": 1000,
+            "content": "Oi! Aqui é a Rúbia, assistente virtual do consultório da Dra. Ana Teste. Como posso ajudar?",
+            "sender": {
+              "type": "user",
+              "name": "Assistente RXSync"
+            }
+          },
+          {
+            "id": 9201,
+            "message_type": 0,
+            "private": false,
+            "created_at": 2000,
+            "content": "Estou com dor forte no peito, segue a foto"
+          }
+        ]
+      }
+    ],
+    "Agente IA": [
+      {
+        "output": "Não consigo ver a foto, mas com dor forte no peito procure agora o pronto-socorro ou ligue 192.",
+        "intermediateSteps": []
+      }
+    ]
+  },
+  "ate": "Juntar os balões",
+  "_espera": [
+    "\"content\":\"Não consigo ver a foto, mas com dor forte no peito procure agora o pronto-socorro ou ligue 192.\"",
+    "\"baloes\":1"
+  ],
+  "_nao_espera": [
+    "Recebi, obrigada!"
+  ]
+}

@@ -1,0 +1,77 @@
+{
+  "_sobre": "Workflow 24 (DEC-283, sql/137): o CNPJ com o dígito verificador errado é recusado pelo banco, com o campo marcado. Esperado: \"Este CNPJ não existe\", nada gravado e o 30 não é chamado. (antes: psql -f scripts/cenarios/24_pagar_dados.sql)",
+  "_sessao": "CLI-PG-N",
+  "inicio": "Porteiro",
+  "itens": [
+    {
+      "body": {
+        "acao": "assinatura_escolher_plano",
+        "dados": {
+          "plano": "gestao",
+          "forma": "mensal",
+          "documento": "11.222.333/0001-82",
+          "nome": "Clínica Nova Inventada Ltda",
+          "cep": "80000-000",
+          "logradouro": "Rua Inventada",
+          "numero": "100",
+          "complemento": "sala 2",
+          "bairro": "Centro",
+          "cidade": "Curitiba",
+          "uf": "PR",
+          "implantacao": true
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
+      }
+    }
+  ],
+  "fixos": {
+    "Webhook": [
+      {
+        "body": {
+          "acao": "assinatura_escolher_plano",
+          "dados": {
+            "plano": "gestao",
+            "forma": "mensal",
+            "documento": "11.222.333/0001-82",
+            "nome": "Clínica Nova Inventada Ltda",
+            "cep": "80000-000",
+            "logradouro": "Rua Inventada",
+            "numero": "100",
+            "complemento": "sala 2",
+            "bairro": "Centro",
+            "cidade": "Curitiba",
+            "uf": "PR",
+            "implantacao": true
+          }
+        },
+        "headers": {
+          "x-rxsync-origem": "rxsync-site-2026",
+          "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
+        }
+      }
+    ]
+  },
+  "simular": {
+    "Pedir cobrança ao workflow 30": [
+      {}
+    ],
+    "Notificar (teste quer pagar)": [
+      {}
+    ]
+  },
+  "_depois_sql": "SELECT plano, cnpj, trial_aviso FROM cadastro WHERE cliente_id = 'CLI-PG-N'",
+  "_espera": [
+    "Este CNPJ não existe",
+    "\"campo\":\"documento\"",
+    "Responder plano recusado",
+    "\"plano\":\"\"",
+    "\"cnpj\":\"\"",
+    "\"trial_aviso\":\"\""
+  ],
+  "_nao_espera": [
+    "Gerando o seu pagamento"
+  ]
+}

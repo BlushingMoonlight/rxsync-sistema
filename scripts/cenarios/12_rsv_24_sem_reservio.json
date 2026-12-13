@@ -1,6 +1,6 @@
 {
   "_sobre": "Workflow 12 chamado pelo 24: clínica sem o Reservio: nada vai a lugar nenhum e a resposta do painel não muda. (antes: psql -f scripts/cenarios/12_reservio_dados.sql -c \"INSERT INTO agendamentos (id, cliente_id, nome_paciente, telefone_paciente, servico, inicio, fim, status, criado_por) VALUES (9907, 'rsv-sem', 'Ana', '5511999990000', 'Consulta', '@DIA+1@T12:00:00Z', '@DIA+1@T12:30:00Z', 'confirmado', 'manual')\")",
-  "inicio": "Quando chamado pelo 24",
+  "inicio": "Quando chamado (24 ou IA do 10)",
   "itens": [
     {
       "acao": "agenda_criar",

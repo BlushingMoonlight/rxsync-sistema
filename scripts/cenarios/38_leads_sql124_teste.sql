@@ -33,7 +33,14 @@ INSERT INTO cadastro (cliente_id, status, email, telefone, interna) VALUES ('CLI
 SELECT pg_temp.ok((SELECT count(*) FROM rx_leads()) = 2, 'dois leads: a pessoa A (pedido e teste) e a pessoa B (pedido e cadastro, pelo e-mail); o interno fica de fora');
 SELECT pg_temp.ok((SELECT fontes @> ARRAY['pedido', 'teste'] FROM rx_leads() WHERE nome = 'Pessoa A'), 'a pessoa A junta o pedido e o teste ao vivo');
 SELECT pg_temp.ok((SELECT fontes @> ARRAY['pedido', 'cadastro'] FROM rx_leads() WHERE nome = 'Pessoa B'), 'a pessoa B junta o pedido e o cadastro parado pelo e-mail');
-SELECT pg_temp.ok((SELECT origem = '/ · campanha verao' FROM rx_leads() WHERE nome = 'Pessoa A'), 'a origem sai com a campanha e sem o gclid');
+SELECT pg_temp.ok((SELECT origem = 'página inicial · campanha verao' FROM rx_leads() WHERE nome = 'Pessoa A'), 'a origem sai com a campanha e sem o gclid ("página inicial" no lugar de "/", sql/171)');
+SELECT pg_temp.ok(rx_lead_origem('https://rxsync.com.br/') = 'página inicial', 'sql/171: a página inicial sem campanha aparece como "página inicial", não "/"');
+SELECT pg_temp.ok(rx_lead_origem('https://rxsync.com.br/precos.html?gclid=x') = '/precos.html', 'sql/171: as outras páginas seguem com o caminho, sem o gclid');
+SELECT pg_temp.ok(rx_lead_origem('?x=1&utm_campaign=verao') = 'campanha verao', 'sql/171: sem página (o cadastro parado), só a campanha, como antes');
+SELECT pg_temp.ok(rx_lead_origem('https://rxsync.com.br/?utm_campaign=verao&ref=google.com') = 'página inicial · campanha verao · veio de google.com', 'sql/172: o domínio de onde a pessoa veio aparece no fim');
+SELECT pg_temp.ok(rx_lead_origem('/precos.html?ref=google.com/busca?q=x') = '/precos.html', 'sql/172: endereço completo no lugar do domínio não aparece');
+SELECT pg_temp.ok(rx_lead_dominio('WWW.Instagram.com') = 'instagram.com' AND rx_lead_dominio('https://google.com/') IS NULL AND rx_lead_dominio('') IS NULL, 'sql/172: só o domínio limpo');
+SELECT pg_temp.ok(rx_lead_origem(NULL) IS NULL AND rx_lead_origem('') IS NULL, 'sql/171: sem origem continua vazio');
 
 -- A lista e as contagens.
 SELECT pg_temp.ok((pg_temp.c('leads', '{}')->'dados'->'contagem'->>'sem_resposta')::int = 2, 'dois sem resposta');

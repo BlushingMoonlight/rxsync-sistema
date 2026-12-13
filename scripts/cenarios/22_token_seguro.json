@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 22: o token do link de conexão vem do banco (rx_token_28, sql/029), não mais do Math.random. Esperado: 'Montar linha' devolve link_conectar com 28 letras e números depois de 'Sortear token de conexão'.",
+  "_sobre": "Workflow 22: o token de conexão vem do banco (rx_token_28, sql/029), não mais do Math.random, e fica gravado na linha (token_conexao, 28 letras e números). Desde a revisão do CP-5 (DEC-301), o link_conectar leva direto ao painel, na entrada por código (/painel/#codigo), sem o token no endereço.",
   "inicio": "Sortear token de conexão",
   "ate": "Montar linha",
   "itens": [
@@ -22,9 +22,11 @@
     ]
   },
   "_espera": [
-    "\"link_conectar\":\"https://rxsync.com.br/conectar.html?t="
+    "\"link_conectar\":\"https://rxsync.com.br/painel/#codigo\"",
+    "\"token_conexao\":\""
   ],
   "_nao_espera": [
-    "❌ Erro"
+    "❌ Erro",
+    "conectar.html"
   ]
 }

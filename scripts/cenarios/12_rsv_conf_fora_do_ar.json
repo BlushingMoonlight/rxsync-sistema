@@ -1,0 +1,33 @@
+{
+  "_sobre": "Workflow 12, rodada, conferência (DEC-311): o Reservio não responde à conferência (503): nada muda na agenda, a consulta continua sem conferir e entra de novo na próxima rodada. (antes: psql -f scripts/cenarios/12_reservio_dados.sql)",
+  "inicio": "A cada 2 minutos",
+  "itens": [
+    {}
+  ],
+  "seguir": true,
+  "http": {
+    "GET /v2/businesses/b1/bookings?sort=-createdAt&include=event,client": {
+      "statusCode": 200,
+      "body": {
+        "data": [],
+        "included": [],
+        "links": {
+          "next": null
+        }
+      }
+    },
+    "GET /v2/businesses/b1/bookings/bk-old?include=event": {
+      "statusCode": 503,
+      "body": {}
+    }
+  },
+  "_depois_sql": "SELECT status, externo_conferido_em IS NULL AS sem_conferir, (SELECT count(*) FROM integracao_correcoes) AS corr FROM agendamentos WHERE id = 9901",
+  "_espera": [
+    "\"status\":\"confirmado\"",
+    "\"sem_conferir\":true",
+    "\"corr\":\"0\""
+  ],
+  "_ambiente": {
+    "SIMULAR_AGORA": "@DIA+0@T12:00:00-03:00"
+  }
+}

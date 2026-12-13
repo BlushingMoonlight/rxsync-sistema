@@ -1,0 +1,34 @@
+{
+  "_sobre": "Workflow 23 (DEC-315, sql/162): o WhatsApp da clínica nova conectou, mas o go-live (o ciclo de 5 em 5 minutos) ainda não aconteceu. Esperado: \"conectado\" com no_ar false (o painel espera o go-live antes de dizer \"A assistente está no ar\"). (antes: psql -f scripts/cenarios/23_conexao_dados.sql)",
+  "inicio": "Webhook",
+  "itens": [
+    {
+      "body": {
+        "acao": "status",
+        "token": "CnxPreabcdefghijkmnopqrstuvw"
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-real-ip": "10.0.0.1"
+      }
+    }
+  ],
+  "simular": {
+    "Estado (link)": [
+      {
+        "instance": {
+          "instanceName": "cli-cnx-pre",
+          "state": "open"
+        }
+      }
+    ]
+  },
+  "_espera": [
+    "\"status\":\"conectado\"",
+    "\"no_ar\":false"
+  ],
+  "_nao_espera": [
+    "\"no_ar\":true",
+    "Pegar QR"
+  ]
+}

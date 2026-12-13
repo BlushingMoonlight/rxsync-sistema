@@ -1,0 +1,38 @@
+{
+ "_sobre": "Workflow 12, rodada (DEC-313): o Reservio respondeu 429 (pediu para esperar) na lista de horários. Antes, a leitura pela data ficava desligada por 1 hora (janela_em no futuro) e a contagem virava erro. Agora ela tenta de novo em poucos minutos, e o aviso só sai se o erro se repetir 3 vezes seguidas (antes: psql -f scripts/cenarios/12_reservio_dados.sql)",
+ "inicio": "A cada 2 minutos",
+ "itens": [
+  {}
+ ],
+ "seguir": true,
+ "http": {
+  "GET /v2/businesses/b1/bookings?sort=-createdAt&include=event,client": {
+   "statusCode": 200,
+   "body": {
+    "data": [],
+    "included": [],
+    "links": {
+     "next": null
+    }
+   }
+  },
+  "GET /v2/businesses/b1/events?sort=-start": {
+   "statusCode": 429,
+   "body": {}
+  }
+ },
+ "_depois_sql": "SELECT (SELECT json_agg(json_build_object('id', id, 'eid', externo_id, 'st', status, 'hora', to_char(inicio AT TIME ZONE 'America/Sao_Paulo', 'DD HH24:MI'), 'aviso', externo_aviso, 'evt', externo_evento_id) ORDER BY id) FROM agendamentos WHERE cliente_id = 'rsv-cli' AND COALESCE(servico, '') <> 'BLOQUEIO') AS consultas, (SELECT json_build_object('status', status, 'erro', ultimo_erro, 'cont', janela_contagem, 'jlink', janela_link, 'jparc', janela_parcial IS NOT NULL, 'jfalhas', janela_falhas, 'jem', to_char(janela_em AT TIME ZONE 'America/Sao_Paulo', 'DD HH24:MI'), 'rodada', rodada_em) FROM integracoes_agenda WHERE cliente_id = 'rsv-cli') AS integ, (SELECT json_agg(json_build_object('tipo', tipo, 'ag', agendamento_id, 'resolvida', resolvido_em IS NOT NULL, 'por', resolvido_por) ORDER BY id) FROM integracao_pendencias WHERE cliente_id = 'rsv-cli') AS pend",
+ "_espera": [
+  "\"jem\":\"04 11:54\"",
+  "\"jfalhas\":1",
+  "\"cont\":null"
+ ],
+ "_nao_espera": [
+  "pela data da consulta não funcionou",
+  "\"erro\":\"o Reservio pediu"
+ ],
+ "_ambiente": {
+  "SIMULAR_AGORA": "@DIA+0@T12:00:00-03:00"
+ },
+ "mostrar_corpo_http": true
+}

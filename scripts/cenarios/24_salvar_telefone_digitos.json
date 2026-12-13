@@ -1,5 +1,6 @@
 {
-  "_sobre": "Workflow 24 (DEC-139, C-05 e C-10): o dono salva o telefone da recepção com máscara: grava só os dígitos; o registro do painel guarda o IP do x-real-ip (o proxy), não o x-forwarded-for que o navegador pode mandar. (antes: psql -f scripts/cenarios/29_painel_dados.sql -f scripts/cenarios/29_equipe_dados.sql)",
+  "_sobre": "Com \"seguir\": o registro da ação (\"Registrar ação (painel)\", abaixo no desenho) roda depois da resposta, como no n8n (DEC-360). Workflow 24 (DEC-139, C-05 e C-10): o dono salva o telefone da recepção com máscara: grava só os dígitos; o registro do painel guarda o IP do x-real-ip (o proxy), não o x-forwarded-for que o navegador pode mandar. (antes: psql -f scripts/cenarios/29_painel_dados.sql -f scripts/cenarios/29_equipe_dados.sql)",
+  "seguir": true,
   "inicio": "Webhook",
   "itens": [
     {

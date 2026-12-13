@@ -1,0 +1,56 @@
+# Teste de balanceamento: o andamento do contato da Maria com o lead (RASCUNHO)
+
+> **Rascunho para o Jean (encarregado e formado em Direito).** Não é parecer jurídico. É o teste de balanceamento do
+> legítimo interesse da operação C17 ([controladora.md](controladora.md); DEC-341), no modelo do guia da ANPD sobre
+> legítimo interesse (fev/2024: finalidade, necessidade, balanceamento e salvaguardas), como o da
+> [retomada](retomada-balanceamento.md). Escrito em 11/12/2026.
+
+## O tratamento
+
+- **O que é:** a Maria conta à RXSync o que aconteceu no contato com cada lead que a RXSync mandou a ela (o
+  `lead.atualizado`: `conversa_abriu`, `respondeu`, `pediu_link`, `virou_teste` ou `sem_interesse`). Workflow 48,
+  `sql/182`.
+- **De quem:** quem deixou o contato no site e foi mandado à Maria (o cadastro, o teste ao vivo, o pedido de
+  demonstração ou o chat do site). Outro código é recusado (404).
+- **Dados:** a situação, a hora e o código do pedido; nada da conversa (o corpo recebido fica só como SHA-256, para
+  conferir o reenvio). Disso resulta a situação do lead na Central (a marca da Maria na `leads_marcas`: "Em conversa"
+  ou encerrado como "Não quis", com os códigos do pedido).
+- **Prazos:** o evento, 90 dias; a marca, até 12 meses ou até o pedido ser apagado no prazo dele (Política v37, seção 8).
+
+## 1. Finalidade legítima
+
+- **Base:** o legítimo interesse (LGPD, art. 7º, IX, e art. 10, I): o interesse da RXSync em acompanhar, num lugar só,
+  o contato que a própria pessoa pediu pelo site, para a equipe saber em que ponto ele está e não tratar como "Sem
+  resposta" quem já está conversando ou já disse que não quer.
+- **Situação concreta:** o pedido de contato é recente e feito pela própria pessoa; o tratamento acompanha esse pedido.
+
+## 2. Necessidade
+
+- Só a situação, a hora e o código; nenhum texto da conversa, nome, telefone ou e-mail novo.
+- Um tipo de evento só, com cinco situações fechadas; o "saiu" continua pelo `pessoa.saiu`, sem porta dupla.
+- Sem o andamento, a equipe teria de perguntar à Maria lead a lead, ou ler as conversas, o que trataria mais dados.
+
+## 3. Balanceamento (a expectativa da pessoa e os riscos)
+
+- **Expectativa legítima:** quem pede contato a uma empresa espera que ela saiba se o contato aconteceu e como terminou.
+  Fica dentro do mesmo contexto (a RXSync e a assistente dela).
+- **Risco:** baixo. Não há dado sensível, nem decisão automatizada com efeito sobre a pessoa: a marca só muda a lista
+  da Central. O "Não quis" não gera nenhum envio; o que para os envios é o "pare" (o `pessoa.saiu`).
+- **Ponto de atenção:** a marca fica até 12 meses, mais que o evento (90 dias). É o prazo das marcas do Jean (sql/124);
+  some antes se o pedido for apagado no prazo dele.
+
+## 4. Salvaguardas
+
+- **Transparência:** a Política v37 diz o que chega, para quê, a base e os dois prazos (seções 3, 5 e 8).
+- **Oposição:** o "pare" à Maria encerra os contatos dela e chega à RXSync; o pedido pelo canal da Política (seção 11)
+  vale também para a marca.
+- **Segurança:** a chave da Maria só em SHA-256; o limite de 120 eventos por minuto; o 48 não guarda execuções.
+- **Nasceu desligado** (a chave `maria_lead_atualizado` vazia, só por SQL num PR) e ligou pelo `sql/185`, depois do
+  envio da Maria e com a Política v37 em vigor.
+
+## Conclusão sugerida (a decidir pelo Jean)
+
+O legítimo interesse se sustenta: o dado é mínimo (situação, hora e código), acompanha um contato que a própria pessoa
+pediu, não tem a conversa nem dado sensível e não decide nada sobre a pessoa. Ponto para o Jean olhar: se a marca da
+Maria deve ficar 12 meses, como as do Jean, ou sair com o evento, em 90 dias (hoje fica 12 meses, e a Política v37 diz
+isso).

@@ -1,0 +1,62 @@
+{
+  "_sobre": "Workflow 31 (DEC-279, sql/135): a mesma situação de atraso (5 dias) com o cobranca.atrasada ligado na maria_eventos e a chave da Maria. Esperado: o \"Gravar aviso de atraso\" grava o aviso no cadastro e põe o cobranca.atrasada na fila da Maria, com os dias e o link do Asaas, sobre o responsável pela conta. (antes: psql -c \"INSERT INTO cadastro (cliente_id, status, ativo, modalidade, telefone, representante_nome, email) VALUES ('CLI-PIX', 'Ativo', 'SIM', 'contratado', '48900003101', 'Pessoa Inventada', 'pix@clinica.test') ON CONFLICT (cliente_id) DO NOTHING\" -c \"INSERT INTO config_segredos (nome, valor) VALUES ('maria_url', 'https://maria.exemplo.test/webhook/api/v1/eventos'), ('maria_eventos_chave', 'chave-de-teste-dos-cenarios') ON CONFLICT (nome) DO UPDATE SET valor = EXCLUDED.valor\" -c \"UPDATE central_config SET valor = valor || ',cobranca.atrasada' WHERE chave = 'maria_eventos'\")",
+  "_ambiente": {
+    "SIMULAR_AGORA": "@DIA+5@T12:00:00-03:00"
+  },
+  "inicio": "Decidir",
+  "ate": "Gravar aviso de atraso",
+  "itens": [
+    {}
+  ],
+  "fixos": {
+    "Config": [
+      {
+        "api": "https://api-sandbox.asaas.com/v3"
+      }
+    ],
+    "Cobranças vencidas": [
+      {
+        "data": [
+          {
+            "id": "pay_pix",
+            "customer": "cus_pix",
+            "externalReference": "CLI-PIX",
+            "dueDate": "@DIA+0@",
+            "value": 299,
+            "invoiceUrl": "https://sandbox.asaas.com/i/pay_pix"
+          }
+        ],
+        "hasMore": false
+      }
+    ],
+    "Ler cadastros": [
+      {
+        "cliente_id": "CLI-PIX",
+        "status": "Ativo",
+        "ativo": "SIM",
+        "modalidade": "contratado",
+        "nome_exibicao": "Clínica Pix",
+        "email": "pix@clinica.test",
+        "valor_mensal": "299",
+        "asaas_valor": "299",
+        "asaas_assinatura_id": "sub_pix",
+        "asaas_cliente_id": "cus_pix",
+        "_ciclo": "mensal",
+        "_forma_pagamento": "",
+        "data_golive": "2026-11-28",
+        "pagamento_fora_asaas": ""
+      }
+    ]
+  },
+  "_espera": [
+    "\"linhas\":1",
+    "\"tipo\":\"cobranca.atrasada\"",
+    "\"dias\":\"5\"",
+    "\"link\":\"https://sandbox.asaas.com/i/pay_pix\"",
+    "\"tel\":\"5548900003101\""
+  ],
+  "_nao_espera": [
+    "\"maria\":null"
+  ],
+  "_depois_sql": "SELECT tipo, ref_externa, corpo->'dados'->>'dias' AS dias, corpo->'dados'->>'link_pagamento' AS link, corpo->'pessoa'->>'telefone' AS tel FROM maria_saida WHERE tipo = 'cobranca.atrasada'"
+}

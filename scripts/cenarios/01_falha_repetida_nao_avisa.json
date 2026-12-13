@@ -1,0 +1,32 @@
+{
+  "_sobre": "Workflow 01 (DEC-346, sql/189): a mesma falha (workflow e tipo) se repete com ela ainda aberta. Esperado: só conta mais uma vez (vezes 3) e grava a vez em central_falhas; nenhum aviso agora (o \"A falha continua\" sai de hora em hora, a cada 6 horas). (antes: psql -c \"INSERT INTO central_falhas_estado (workflow, tipo, no, vezes) VALUES ('10 - Atendimento - IA de atendimento', 'NodeApiError · HTTP 409', 'Gravar paciente', 2)\")",
+  "inicio": "Falha em workflow",
+  "itens": [
+    {
+      "workflow": {
+        "id": "E8eqfRbvvWH5c4Cb",
+        "name": "10 - Atendimento - IA de atendimento"
+      },
+      "execution": {
+        "id": "88",
+        "lastNodeExecuted": "Gravar paciente",
+        "url": "https://exemplo.invalid/execution/88",
+        "error": {
+          "name": "NodeApiError",
+          "message": "Timeout",
+          "httpCode": "409"
+        }
+      }
+    }
+  ],
+  "_espera": [
+    "Gravar falha (central) → A falha é nova? [saída 1]",
+    "Banco depois: [{\"linha\":\"3|1\"}]"
+  ],
+  "_nao_espera": [
+    "❌ Erro",
+    "Notificar (falha na Central)",
+    "Avisar por e-mail (falha)"
+  ],
+  "_depois_sql": "SELECT concat_ws('|', (SELECT vezes FROM central_falhas_estado), (SELECT count(*) FROM central_falhas)) AS linha"
+}

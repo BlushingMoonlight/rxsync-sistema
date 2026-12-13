@@ -1,6 +1,6 @@
 {
   "_sobre": "Workflow 44 (sql/122, DEC-260): sem a URL e a chave da Maria na config_segredos (desligado), o evento fica na fila e nada sai daqui. (antes: psql -c \"UPDATE central_config SET valor = 'formulario.enviado' WHERE chave = 'maria_eventos'\" -c \"INSERT INTO pedidos_demonstracao (nome, clinica, email, telefone) VALUES ('Pessoa Inventada', 'Clínica Inventada', 'p@exemplo.test', '48900000031')\")",
-  "inicio": "Todo minuto",
+  "inicio": "A cada minuto",
   "itens": [
     {}
   ],
@@ -10,7 +10,7 @@
   ],
   "_nao_espera": [
     "maria.exemplo.test",
-    "/webhook/notificar"
+    "sub-workflow 02 - Sistema - Avisos"
   ],
   "_depois_sql": "SELECT tipo, estado, corpo IS NULL AS sem_corpo, tentativas FROM maria_saida"
 }

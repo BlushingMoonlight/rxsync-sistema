@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 45 (DEC-266): com a Maria atendendo, o pedido vai com a rota maria e o chat.iniciado entra na maria_saida na mesma transação; o aviso de Vendas não leva a dúvida e não sai e-mail. (antes: psql -c \"UPDATE central_config SET valor = 'chat.iniciado' WHERE chave = 'maria_eventos'\" -c \"INSERT INTO config_segredos (nome, valor) VALUES ('maria_url', 'https://maria.exemplo.test'), ('maria_eventos_chave', repeat('k', 40)) ON CONFLICT (nome) DO UPDATE SET valor = EXCLUDED.valor\")",
+  "_sobre": "Workflow 45 (DEC-266): com a Maria atendendo, o pedido vai com a rota maria e o chat.iniciado entra na maria_saida na mesma transação, com a base legal do pedido do titular (DEC-291); o aviso de Vendas não leva a dúvida e não sai e-mail. (antes: psql -c \"UPDATE central_config SET valor = 'chat.iniciado' WHERE chave = 'maria_eventos'\" -c \"INSERT INTO config_segredos (nome, valor) VALUES ('maria_url', 'https://maria.exemplo.test'), ('maria_eventos_chave', repeat('k', 40)) ON CONFLICT (nome) DO UPDATE SET valor = EXCLUDED.valor\")",
   "inicio": "Webhook (chat da Maria)",
   "itens": [
     {
@@ -8,7 +8,6 @@
         "nome": "Pessoa Chat",
         "telefone": "(48) 90000-0701",
         "duvida": "Funciona com o Reservio?",
-        "aceite_whatsapp": true,
         "pagina": "/contratar.html?t=segredo",
         "utm_campaign": "verao"
       },
@@ -23,11 +22,11 @@
     "Notificar (pedido do chat) (simulado) → Foi à equipe? [saída 1]",
     "Resposta: {\"ok\":true,\"rota\":\"maria\",\"final\":\"0701\"}",
     "a Maria responde no WhatsApp. Veja na Central › Leads",
-    "Banco depois: [{\"rota\":\"maria\",\"tipo\":\"chat.iniciado\",\"duvida\":\"Funciona com o Reservio?\"}]"
+    "Banco depois: [{\"rota\":\"maria\",\"tipo\":\"chat.iniciado\",\"duvida\":\"Funciona com o Reservio?\",\"consentimento\":{\"whatsapp\":true,\"base_legal\":\"pedido_do_titular\",\"texto_versao\":\"pedido-chat-2026-12-v1\"}}]"
   ],
   "_nao_espera": [
     "Pedido do chat para a equipe",
     "Ler e-mail do Jean (chat)"
   ],
-  "_depois_sql": "SELECT h.rota, s.tipo, s.corpo->'dados'->>'duvida' AS duvida FROM chat_pedidos h JOIN maria_saida s ON s.ref_externa = h.codigo"
+  "_depois_sql": "SELECT h.rota, s.tipo, s.corpo->'dados'->>'duvida' AS duvida, (s.corpo->'consentimento') - 'marcado_em' AS consentimento FROM chat_pedidos h JOIN maria_saida s ON s.ref_externa = h.codigo"
 }

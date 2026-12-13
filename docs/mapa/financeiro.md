@@ -8,7 +8,7 @@ coisa: o Asaas **da clínica**, para o paciente pagar a consulta (DEC-092); ele 
 
 | Nº | Workflow | Dispara | Lê | Grava | Chama | Serviços externos |
 |---|---|---|---|---|---|---|
-| 30 | Financeiro - Cobrança Asaas | a cada 15 minutos; webhook `POST /cobrar-agora` (`contratar.html` e workflow 24, com o cabeçalho do site e só para quem aceitou ou pediu para pagar há até 15 minutos, `rx_cobrar_agora_pode`, #71); `POST /link-pagamento` (`contratar.html`); `POST /asaas` (Asaas, com autenticação no cabeçalho) | `cadastro`, `asaas_eventos_vistos` | `cadastro` | 02 | Asaas, Resend |
+| 30 | Financeiro - Cobrança Asaas | a cada 15 minutos; webhook `POST /cobrar-agora` (`contratar.html` e workflow 24, no "pagar o teste" e no "Escolher o plano" da conta sem plano, DEC-283, com o cabeçalho do site e só para quem aceitou ou pediu para pagar há até 15 minutos, `rx_cobrar_agora_pode`, #71); `POST /link-pagamento` (`contratar.html`); `POST /asaas` (Asaas, com autenticação no cabeçalho) | `cadastro`, `asaas_eventos_vistos` | `cadastro` | 02 | Asaas, Resend |
 | 32 | Financeiro - Pagamento das consultas | webhook `POST /pagamento-clinica` (painel, Agenda › Ajustes da agenda › Receber dos pacientes); `POST /asaas-clinica?c=` (Asaas da clínica, token conferido no banco); chamado pelo 10 (sub-workflow); a cada 15 minutos | `integracoes_pagamento`, `pagamentos_consulta`, `agendamentos`, `cadastro`, `tipos_consulta`, `config_segredos` (pelas funções) | `integracoes_pagamento`, `pagamentos_consulta`, `aceites_documentos`, `agendamentos.pago_em` (pelas funções `rx_pagamento_asaas_*`) | — | Asaas da clínica (lista fechada) |
 | 31 | Financeiro - Gestão de assinantes | todo dia às 8h10; a cada 15 minutos (pedidos da Central) | `cadastro`, `faq`, `central_pedidos_asaas`, `config_segredos` (token do Chatwoot) | `cadastro`, `faq`, `asaas_fotos`, `central_pedidos_asaas`; apaga tudo da clínica (`rx_clinica_apagar`) | 02 | Asaas, Evolution API, Chatwoot, Resend, Central (Avisos, pelo 02) |
 
@@ -28,11 +28,12 @@ flowchart LR
 | Origem | Destino | O que passa |
 |---|---|---|
 | Relógio, `contratar.html` ou 24 | 30 ("Quem cobrar") | Escolhe quem cobrar: **contrato** (aceite de contratação ainda nas etapas iniciais; o relógio só pega depois de 10 min, para não duplicar com o disparo do site); **teste** (depois do aviso de fim do teste ou do teste encerrado, até 15 dias); **taxa** (implantação do contrato mensal, 7 dias depois do go-live, fora dos 7 dias de arrependimento). Pula a clínica interna e quem tem os dados apagados. |
-| `cadastro` | 30 ("Ler cadastros") | Nunca as clínicas internas. Na produção (a chave `asaas_ambiente` em `producao` desde o `sql/128`, DEC-272), também nunca a clínica de teste da cobrança (`cobranca_teste_cliente`, vazia desde a troca): nenhuma clínica de teste é cobrada de verdade. No sandbox, ela era cobrada, que é para isso que ela existia (DEC-185; cenários `30_teste_cobranca_*`). |
+| `cadastro` | 30 ("Ler cadastros") | Nunca as clínicas internas. Na produção (a chave `asaas_ambiente` em `producao` desde o `sql/202`, DEC-372), também nunca a clínica de teste da cobrança (`cobranca_teste_cliente`, vazia desde a troca): nenhuma clínica de teste é cobrada de verdade. No sandbox, ela era cobrada, que é para isso que ela existia (DEC-185; cenários `30_teste_cobranca_*`). |
 | `cadastro` | 30 ("Quem cobrar") | **Pix fora do Asaas (DEC-188, `sql/084`):** `cobranca_inicio` é o primeiro vencimento combinado (o 30 cria a assinatura com ele mesmo em implantação, se ainda não houver assinatura e a data não passou); `implantacao_paga_em` impede a taxa; `asaas_sem_avisos` = SIM cria o cliente com `notificationDisabled` (ou desliga no que já existe: "Desligar avisos do cliente?" › "Desligar avisos do Asaas" › "Seguir com a cobrança") e não manda o e-mail do link ("Mandar e-mail do link?"). Cenários `30_pix_*`. |
 | 30 | `cadastro` | Lê a `data_aceite` nos dois formatos (`AAAA-MM-DD HH:MM:SS` desde a DEC-105, ou `dd/mm/aaaa, hh:mm` antes). Antes de começar marca `asaas_cobranca_em` (ou `asaas_taxa_em`), para nunca criar duas vezes. Começou e não terminou em 1 hora: avisa uma vez ("cobrança incompleta"). |
 | 30 | Asaas | Procura o cliente pelo CPF/CNPJ ou cria; cria a assinatura (mensal ou anual, descrição "RXSync — Plano ..."); a Implantação completa, quando contratada, vai junto na primeira cobrança, no contrato e no teste (DEC-182; o tipo **taxa** só pega quem ficou do jeito antigo); lê o link da primeira cobrança. O e-mail da primeira mensalidade mostra as duas cobranças, com o botão "Pagar a Implantação completa" (pente fino da camada 4, T-02; cenário `30_contrato_email_com_implantacao`). Nota fiscal (NFS-e) desligada. |
 | 30 | `cadastro`, Resend, 02 | Grava `asaas_cliente_id`, `asaas_assinatura_id`, `asaas_taxa_id`, `asaas_link` e `asaas_valor`; e-mail com os links; aviso em Financeiro. Faltam dados no cadastro: aviso em Financeiro. |
+| 30 ("Gravar cobrança") | `indicacoes`, `central_pedidos_asaas` | **Indicação (DEC-298, `sql/148`, desligada):** a primeira cobrança da assinatura de uma clínica indicada vai à `rx_indicacao_desconto`, que grava o pedido `desconto_primeira` (os 15%, `POST /payments/{id}`) na fila do 31; o valor com desconto fica em `indicacoes.valor_primeira`, nunca no `asaas_valor`. O "Montar e-mail" diz os 15% (`rx_indicacao_desconto_previsto`, lida no "Ler cadastros"). Na taxa, nada muda. |
 | `contratar.html` | 30 (`/link-pagamento`) | `cliente_id` + e-mail: devolve o link quando a cobrança está pronta, para mostrar o botão "Pagar agora". |
 
 ## 30: receber pagamentos
@@ -54,6 +55,7 @@ flowchart LR
 |---|---|---|
 | Asaas | 30 (`/asaas`) | `PAYMENT_CONFIRMED`, `PAYMENT_RECEIVED` (no cartão só conta o CONFIRMED), `PAYMENT_RECEIVED_IN_CASH` (recebido em dinheiro, pedido pela Central; aceito **só por esse nome exato**, DEC-064), `PAYMENT_OVERDUE` e `INVOICE_ERROR`. A clínica é achada pela `externalReference` (`cliente_id` ou `taxa:cliente_id`) e, se não, pelo `asaas_cliente_id`. |
 | 30 | `cadastro` | Primeiro pagamento (valor conferido com o da cobrança; diferente → aviso "valor divergente"): `status = 'Pago'`. Mensalidade: `asaas_ultimo_pagamento` e limpa `inadimplencia_aviso`. Estava suspenso **por inadimplência** (`suspensao_motivo` vazio ou `inadimplencia`): religa (`ativo`, `status`, `suspenso_em`, limpa `suspensao_motivo`) e manda e-mail de reativação. Suspenso pela equipe: não religa (só a Central). |
+| 30 ("Entender evento" e "Marcar pago") | `indicacoes` | **Indicação (DEC-298):** o primeiro pagamento vale pelo valor cheio ou pelo valor com desconto (`rx_indicacao_valor_esperado`, Q-IND-19); o "Marcar Pago" chama a `rx_indicacao_pagou` (Pagou, o mês 7 dias depois; pago antes de os 15% entrarem no Asaas, para conferir, com o aviso para devolver os 15%), e um desconto ainda na fila não sai mais. |
 | 30 | 21 e 25 (pelo banco) | O `Pago` é o que o 21 (link do onboarding) e o 25 (fim do teste) procuram a cada rodada. |
 | 30 | Resend e 02 | Confirmação de pagamento por e-mail; avisos em Financeiro (pago, mensalidade, taxa, atrasado, não identificado, nota com erro, reativado). |
 
@@ -83,6 +85,7 @@ flowchart LR
 | 31 (iniciar e atualizar valor) | Asaas, `cadastro` | Troca de plano: se `valor_mensal` mudou em relação a `asaas_valor`, atualiza a assinatura (inclusive cobranças em aberto). |
 | 31 (conversas, a cada 15 minutos) | `conversas_envios`, Chatwoot, Resend, 02 | Desde o `sql/059` (#67, DEC-131): pega um pedido da Central (`rx_conversas_pegar`), lê as caixas da clínica no Chatwoot (`chatwoot_token`), monta o CSV (uma linha por mensagem, sem notas internas) e manda pelo Resend, anexo, ao e-mail do cadastro; grava só a situação e a contagem (`rx_conversas_resultado`) e avisa em Clientes sem dados. O 31 não guarda mais as execuções que dão certo. O e-mail de cancelamento diz como baixar a agenda e os pacientes no painel (15 dias) e como pedir as conversas. |
 | 31 (apagar dados) | Asaas, Evolution API, Chatwoot, Postgres | 15 dias depois do cancelamento (cláusula 19.3): apaga a instância, os contatos da clínica no Chatwoot (menos os protegidos, e só com o token de um administrador do Chatwoot, conferido em `/api/v1/profile`; DEC-149) e as caixas, roda `rx_clinica_apagar`, esvazia a FAQ e limpa o cadastro (`status = 'Dados apagados'`). |
+| 31 (aviso de atraso, DEC-279) | `maria_saida` | Desde o `sql/135`: o "Gravar aviso de atraso" chama também a `rx_maria_cobranca_atrasada` (os dias e o link da cobrança, só o do Asaas), que põe o `cobranca.atrasada` na fila da Maria, um por dia; desligado até o tipo entrar na `maria_eventos`. |
 | 31 (resumo) | 02 | Pagantes no ar, receita mensal, em teste, em implantação e lista de atrasados, em Financeiro. |
 | 31 (foto do Asaas) | Asaas (só leitura), `asaas_fotos` | Todo dia, depois do "Config": para cada clínica com cliente no Asaas, lê as últimas 20 cobranças (`GET /payments`) e grava a foto (`rx_asaas_foto_gravar`). A Central só mexe em cobrança que está na foto. |
 
@@ -100,12 +103,14 @@ flowchart LR
   ASA --> R[Registrar resultado]
   R --> CAD[(cadastro, asaas_fotos,<br/>pedido feito/falhou)]
   R --> TG[Notificar<br/>Central › Avisos]
+  D([1 vez por dia,<br/>depois das 8h10]) -->|rx_indicacao_rodada| FILA
 ```
 
 | Origem | Destino | O que passa |
 |---|---|---|
 | Central (04) | `central_pedidos_asaas` | Pedido com tipo (os que a `rx_central` e a `rx_central_clinicas` gravam pela `rx_asaas_pedido_criar`: `atualizar_email`, `atualizar_valor`, `proxima_cobranca`, `mudar_vencimento`, `receber_dinheiro`, `cancelar_cobranca`, `foto`, `cancelar_assinatura`, `assinatura_recriar` e `apagar_cliente`), o endereço do Asaas, o corpo e o efeito no cadastro depois do sucesso. A Central não chama o Asaas. |
 | 29 (confirmação da exclusão da conta, `sql/051`) | `central_pedidos_asaas` | Desde a DEC-114: contratado sem go-live, `assinatura_cancelar` (`DELETE /subscriptions/…`); teste grátis com o pagamento gerado, `assinatura_cancelar` e `cobranca_cancelar` (`DELETE /payments/…` da taxa). Sem efeito no cadastro (a confirmação já gravou). |
+| Rodada do dia da indicação (DEC-298, `sql/148`) | `central_pedidos_asaas`, `indicacoes`, `central_avisos` | A `rx_asaas_pedidos_pegar` roda a `rx_indicacao_rodada` uma vez por dia, depois das 8h10, antes de pegar a fila (sem nó novo; desligada pela `indicacao_ligada`, que no sandbox deixa testar): o teste encerrado há mais de 15 dias e a indicada cancelada viram Não valeu; depois dos 7 dias, o `GET /payments/{id}` do pagamento do indicado (`indicacao_conferir`); o mês ganho escolhe a próxima mensalidade pendente de quem indicou na foto do Asaas, confere (`indicacao_mes_conferir`, `GET`) e remove (`indicacao_mes`, `DELETE`, na rodada seguinte da fila). O Pix combinado e o anual à vista de quem indicou vão para conferir. Mais de 3 indicações pagas em 30 dias da mesma clínica: aviso, sem bloquear. Os 4 tipos voltam pela `rx_indicacao_pedido_resultado` (a `rx_asaas_pedido_resultado` encaminha; a de antes é a `_ind`). |
 | 31 "Pegar pedidos ao Asaas" | 31 | Até 10 pedidos `pendente` passam a `enviando`; um `enviando` parado há mais de 30 minutos vira `falhou`. **Fila vazia: o workflow para ali, sem nenhuma chamada ao Asaas.** |
 | 31 "Pedir ao Asaas" | Asaas | A chamada pedida, com a credencial que já existe ("Asaas Sandbox"). |
 | 31 "Registrar resultado (Asaas)" | `cadastro`, `asaas_fotos`, `central_pedidos_asaas` | Deu certo: aplica o efeito (pela `rx_tabela_atualizar`) e marca `feito`; deu errado: `falhou`, com a resposta. Aviso na Central (Avisos, pelo 02) com o resultado. |
@@ -134,7 +139,7 @@ flowchart LR
 
 | Origem | Destino | O que passa |
 |---|---|---|
-| Painel | 32 (`/pagamento-clinica`) | `situacao`, `conectar` (a chave, o "li e concordo" dos Termos v4 e a versão) e `desconectar`. A clínica vem do `token_autoedicao`, pela `rx_pagamento_asaas_painel`. A chave nunca volta ao navegador. |
+| Painel | 32 (`/pagamento-clinica`) | `situacao`, `conectar` (a chave, o "li e concordo" dos Termos e a versão, conferida pela regra da clínica, `rx_termos_vigente_clinica`, DEC-290) e `desconectar`. A clínica vem do `token_autoedicao`, pela `rx_pagamento_asaas_painel`. A chave nunca volta ao navegador. |
 | 32 "Falar com o Asaas" | Asaas da clínica | O único nó que chama o Asaas, com a lista fechada: `GET /myAccount/commercialInfo/` (só o nome da conta segue), `POST /paymentLinks`, `DELETE /paymentLinks/{id}`, `GET /payments/{id}`, `POST /webhooks`, `DELETE /webhooks/{id}`. O endereço (produção ou sandbox) sai do começo da chave. |
 | 32 (conectar) | `integracoes_pagamento`, `aceites_documentos` | Chave cifrada (`chave_integracao`), nome da conta, código do aviso, código público sorteado e o resumo sha256 do token; o aceite dos Termos v4 com IP e navegador. |
 | 24 | 32 (sub-workflow) | Desde a DEC-099, o link pedido pela equipe (nova consulta com a opção marcada, "Enviar link agora" ou o sim do dono ao assistente): o 24 manda `{cliente_id, lista: [{id, modo: 'asaas'}]}` pelo mesmo caminho do 10 e relê o link no banco (`rx_pagamento_equipe`). O 32 aceita só o 10 e o 24 (`callerIds`; o `verificar.mjs` confere). |
@@ -147,7 +152,7 @@ flowchart LR
 
 | Valor | Onde fica | Quem usa |
 |---|---|---|
-| Preço dos planos (mensal, anual em 12x, à vista) e implantação | `contratar.html` (mostra), nó "Montar linha" do 20 (decide), nó "Preparar assinatura" do 24 (troca de plano), `rx_preco_oficial` (troca pela Central) | 20 grava `valor_mensal` e `valor_setup`; 24 e a Central regravam na troca |
+| Preço dos planos (mensal, anual em 12x, à vista) e implantação | `contratar.html` (mostra), nó "Montar linha" do 20 (decide), nó "Preparar assinatura" do 24 (troca de plano), `rx_conta_pagar` (o pagar da conta sem plano, pela `rx_precos`, DEC-283), `rx_preco_oficial` (troca pela Central) | 20 grava `valor_mensal` e `valor_setup`; 24 e a Central regravam na troca; a `rx_conta_pagar` grava no pagar da conta sem plano |
 | Preço especial e condições combinadas | `combinados_comerciais` (motivo e combinado obrigatórios) | Central (04); o valor vai para `valor_mensal` e o 31/fila atualiza o Asaas |
 | Valor cobrado | `cadastro.valor_mensal` / `valor_setup` | 30 cria a cobrança; 31 atualiza o Asaas quando muda |
 | Último valor enviado ao Asaas | `cadastro.asaas_valor` | 31 compara para saber se precisa atualizar |
@@ -173,7 +178,7 @@ Cada ponto leva o rótulo dele: [anotação], [risco aceito, DEC-NNN] ou [pendê
 1. **[pendência, #66]** **Nota fiscal desligada.** `NFSE.ativo` está desligado em "Quem cobrar" e "Entender evento"; ligar exige mexer nos
    dois.
 2. **[pendência, #66]** **Nome do aviso de dinheiro ainda não visto.** O 30 aceita `PAYMENT_RECEIVED_IN_CASH` pelo nome exato; se o Asaas
-   mandar outro nome no teste de R$ 5 da produção (DEC-272), nada é marcado como pago pelo aviso (o `PAYMENT_RECEIVED`, se vier, continua
+   mandar outro nome no teste de R$ 5 da produção (DEC-372), nada é marcado como pago pelo aviso (o `PAYMENT_RECEIVED`, se vier, continua
    marcando como antes). Conferir no teste antes de ligar `editar_cobranca`.
 3. **[anotação]** **Foto de até 20 cobranças.** A foto lê as 20 últimas cobranças de cada clínica; cobrança mais antiga não aparece na
    Central.
@@ -233,12 +238,18 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-150](../decisoes.md#dec-150) · Termos v7 no banco antes do site: a chave `termos_v7` (nível 3, data gravada uma vez) e as duas regras (contrato novo × quem já é cliente)
 - [DEC-156](../decisoes.md#dec-156) · Rebranding do front: painel novo em `/painel/`, o Âncora como sistema único, 9 PRs em 5 entregas e nada novo no servidor (os e-mails no visual novo: entrega 5)
 - [DEC-182](../decisoes.md#dec-182) · Implantação completa opcional (R$ 999, nos dois planos), cobrada junto com a primeira cobrança; o 30 só cria a cobrança avulsa de quem contratou (`valor_setup`), com o nome "Implantação completa"; o `/link-pagamento` devolve também o link do formulário depois do pagamento, com a chave de uso único da página (`rx_contratacao_link`, `sql/083`)
-- [DEC-185](../decisoes.md#dec-185) · Asaas da RXSync na produção: o que ficou pronto para o dia da troca (o 30 não cobra a clínica de teste da cobrança na produção); aplicada pela DEC-272
-- [DEC-272](../decisoes.md#dec-272) · O Asaas da RXSync sai do sandbox (`sql/128`): a chave em `producao`, as clínicas de teste sem os números do sandbox, a CLI-904 com a assinatura de produção a partir de 15/01/2027 e o aviso de quem sobrar
+- [DEC-185](../decisoes.md#dec-185) · Asaas da RXSync na produção: o que ficou pronto para o dia da troca (o 30 não cobra a clínica de teste da cobrança na produção); aplicada pela DEC-372
+- [DEC-372](../decisoes.md#dec-372) · O Asaas da RXSync sai do sandbox (`sql/202`): a chave em `producao`, as clínicas de teste sem os números do sandbox, a CLI-904 com a assinatura de produção a partir de 15/01/2027 e o aviso de quem sobrar
 - [DEC-188](../decisoes.md#dec-188) · Pix fora do Asaas: primeiro vencimento combinado, Implantação paga, sem avisos do Asaas; a receita mensal conta quem já pagou em implantação
 - [DEC-197](../decisoes.md#dec-197) · "Ajustes da agenda"; "Como a clínica recebe" com o link de cada tipo; token e ID do negócio juntos no Reservio; a lista de plataformas
 - [DEC-205](../decisoes.md#dec-205) · Excluir a clínica de verdade na hora só a pedido dela; sem o pedido, encerra hoje e desconecta na hora; a Central chama o 31 na hora
 - [DEC-206](../decisoes.md#dec-206) · Congelar, renovar e reativar; a lista sem as que saíram; o cadastro numa folha só; conversas, agenda e pacientes por e-mail
 - [DEC-215](../decisoes.md#dec-215) · Reativar a clínica do plano anual à vista até o vencimento sugerido (`sql/103`)
 - [DEC-223](../decisoes.md#dec-223) · Pix fora do Asaas sem atraso nem suspensão (`pagamento_fora_asaas`, `sql/108`; vencimento todo dia 15) e o WhatsApp que cai: faixa no painel e e-mail à clínica
-- [DEC-227](../decisoes.md#dec-227) · A Dra. Regina (CLI-904) fica: sem cobrança em 15/12/2026, a próxima em 15/01/2027, sem cancelamento (`sql/113`)
+- [DEC-227](../decisoes.md#dec-227) · A clínica CLI-904 fica: sem cobrança em 15/12/2026, a próxima em 15/01/2027, sem cancelamento (`sql/113`)
+- [DEC-279](../decisoes.md#dec-279) · O 31 põe a mensalidade em atraso na fila da Maria (`cobranca.atrasada`, `sql/135`), desligado
+- [DEC-283](../decisoes.md#dec-283) · O pagar da conta em teste sem plano (`sql/137`): a `rx_conta_pagar` grava o plano, o valor da tabela `precos` e os dados de quem paga, e o 24 pede a cobrança ao 30 como no "pagar o teste"; o 30 não muda
+- [DEC-290](../decisoes.md#dec-290) · O conectar do Asaas confere a versão dos Termos pela regra da clínica (`rx_termos_vigente_clinica`), não mais pela geral
+- [DEC-297](../decisoes.md#dec-297) · O programa de indicação, parte 1 (`sql/147`): a tabela `indicacoes`, o código de cada clínica que já pagou e a chave `indicacao_ligada` desligada; os tipos da fila `desconto_primeira`, `indicacao_conferir`, `indicacao_mes_conferir` e `indicacao_mes` com o índice único parcial (um pedido por cobrança)
+- [DEC-298](../decisoes.md#dec-298) · O programa de indicação, parte 2 (`sql/148`): os 15% na primeira mensalidade pela fila, o pagamento no 30 (cheio ou com desconto) e a rodada do dia que confere o pagamento e remove a mensalidade do mês grátis; o Pix combinado e o anual à vista de quem indicou para conferir; desligado
+- [DEC-302](../decisoes.md#dec-302) · O resumo do contrato no "Escolher o plano" (o 24 manda a franquia no `assinatura_ver` da conta sem plano) e os 7 dias para desistir por escolha da RXSync; a devolução é à mão: o Jean confere o primeiro pagamento, estorna no Asaas, cancela a assinatura lá e agenda o cancelamento na Central

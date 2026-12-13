@@ -13,7 +13,7 @@ Como os repositórios se ligam: ver o diagrama em [`docs/mapa/README.md`](mapa/R
 | `rxsync` | **público** | site rxsync.com.br e painel do cliente | ativo | ligado (desligar) | **sim** | ligadas, nenhuma Issue (desligar) |
 | `avxautomacao` | **público** | site de outra empresa (AVX); desde a DEC-229, nada dela passa pelo RXSync | ativo | ligado | sim | ligadas |
 
-O `rxsync-enterprise-evoluir`, do projeto do Dr. André, foi apagado em 30/11/2026, sem arquivar e sem guardar nada
+O repositório do antigo cliente Enterprise, do projeto do antigo cliente Enterprise, foi apagado em 30/11/2026, sem arquivar e sem guardar nada
 (DEC-221); a numeração dos itens passou a morar só no `docs/projeto-1-gestao-inteligente.md`.
 
 ## `rxsync-sistema` (este repositório)
@@ -21,7 +21,7 @@ O `rxsync-enterprise-evoluir`, do projeto do Dr. André, foi apagado em 30/11/20
 - **Para que serve:** tudo o que roda por trás da RXSync. Workflows do n8n, mudanças do banco (Postgres), scripts de
   publicação, o mapa do sistema, o registro de decisões e todas as Issues (inclusive as que são corrigidas no site).
 - **Pastas principais:**
-  - `n8n/`: um arquivo por workflow (32 da RXSync; o 42, do projeto do Dr. André, saiu em 30/11/2026, DEC-221);
+  - `n8n/`: um arquivo por workflow (32 da RXSync; o 42, do projeto do antigo cliente Enterprise, saiu em 30/11/2026, DEC-221);
   - `sql/`: mudanças do banco numeradas (`001` a `107` em 30/11/2026; o próximo é o `108`);
   - `sql/historico/`: a estrutura do banco até a criação do repositório;
   - `instalacao/`: o que foi configurado uma vez;
@@ -32,7 +32,7 @@ O `rxsync-enterprise-evoluir`, do projeto do Dr. André, foi apagado em 30/11/20
   `n8n/` ou `sql/`: primeiro o workflow 00 (se mudou), depois os SQL novos (pelo `/webhook/aplicar-sql`), depois os
   outros workflows (pela API do n8n); o workflow cujo arquivo saiu da pasta `n8n/` é desligado e arquivado no n8n
   (`scripts/despublicar_n8n.mjs`, DEC-224). Todo dia às 6h a Action **Cópia diária do n8n** (`backup.yml`) traz os workflows de
-  volta (commits `[backup]`). Documentos (`docs/`, `.github/`, `README.md`) não publicam nada.
+  volta (commits `[backup]`; a cópia compara o conteúdo do JSON, não o texto, e não regrava o arquivo quando só mudou a ordem das chaves ou o espaço). Documentos (`docs/`, `.github/`, `README.md`) não publicam nada.
 - **Dados que o repositório guarda:** só a estrutura do banco, código e dados de teste fictícios
   (`scripts/cenarios/`). Exceções conhecidas:
   - um e-mail pessoal em `sql/005_clinica_teste_interna.sql` (SQL já aplicado; não se edita);
@@ -66,18 +66,20 @@ O `rxsync-enterprise-evoluir`, do projeto do Dr. André, foi apagado em 30/11/20
   | `etiquetas.yml` (Sincronizar etiquetas) | só pelo botão (Actions › Run workflow) | `contents: read`, `issues: write` | nenhum |
   | `maria.yml` (Publicar na Maria) | Merge que muda `maria/`; à mão (também depois de mudar o preço) | `contents: read` | `MARIA_URL`, `MARIA_CHAVE_CONHECIMENTO` (sem eles, desligada) |
 
-- **Credenciais do n8n** (o valor fica só no n8n; aqui, o nome e quem usa):
+- **Credenciais do n8n** (o valor fica só no n8n; aqui, o nome e quem usa). A lista com nome, tipo, id e serviço de cada uma é `scripts/credenciais.json`: todo nó de `n8n/` cita a credencial pelo nome e pelo id, e só no serviço dela (o `verificar.mjs` acusa credencial sem id, fora da lista ou em outro serviço). Credencial nova entra na lista no mesmo PR que a usa:
 
   | Credencial | Para quê | Workflows |
   |---|---|---|
-  | Postgres RXSync | o banco | todos (00 a 41) |
-  | Evolution API | a chave geral da Evolution **e** a senha do cabeçalho do `/notificar` e dos webhooks internos (#94, seção 4); trocada no fim da Fase 4, em 04/12/2026, junto com a `AUTHENTICATION_API_KEY` da Evolution (DEC-255) | chamam a Evolution de verdade: 05, 10, 12, 13, 23, 25 e 31; como senha: 00 a 04, 06, 11, 20 a 22, 24, 27, 29, 30, 32, 40 e 41 (conferido nos arquivos de `n8n/` em 01/12/2026) |
+  | Postgres RXSync | o banco | todos (00 a 41), menos o 07 |
+  | Postgres RXSync (leitura) | o banco só de leitura, pelo usuário `rx_leitura` (sem escrita, sem a `config_segredos` e sem as colunas secretas; `sql/194`, DEC-353). Criada pelo Jean no n8n em 12/12/2026 | só o 07, e só no nó que lê ("Ler pelo rx_leitura"); o registro e o limite do 07 gravam pela "Postgres RXSync" (o `verificar.mjs` confere; DEC-357) |
+  | Evolution API | a chave geral da Evolution; trocada no fim da Fase 4, em 04/12/2026, junto com a `AUTHENTICATION_API_KEY` da Evolution (DEC-255). Não é senha de nada: os avisos internos e as ferramentas da IA vão por dentro do n8n, sem webhook e sem senha (DEC-296, #94 seção 4) | só os nós que chamam a Evolution de verdade, nos workflows 05, 10, 12, 13, 23, 25 e 31; o `verificar.mjs` confere |
   | Chatwoot - Bot Assistente RXSync | mensagens da IA e dos lembretes | 10, 11, 13, 14, 24, 28 |
   | Chatwoot - Admin | caixas, contatos, relatórios, envios da API | 23, 25, 28, 31 |
-  | OpenAI account | IA dos pacientes, do assistente de gestão, da Central e do mini teste | 06, 10, 13, 40 |
+  | API do Claude (RXSync) | a IA principal das clínicas, do assistente de gestão e da Central (DEC-321); tipo `anthropicApi` do n8n, só da RXSync | 08 e 09 (o 06, o 10 e o 13 pedem pelo 08) |
+  | OpenAI account | a reserva da IA quando o Claude falha ou fica sem crédito (08), os áudios, as fotos e os PDFs (10) e o mini teste (40) (DEC-321) | 08, 10, 40 |
   | Resend | e-mails | 01, 02, 04, 20 a 25, 29, 30, 31, 41 |
   | a do mensageiro antigo dos avisos (o nome está na DEC-062) | sem uso desde a DEC-184 (nenhum nó de mensageiro); o Jean apaga | — |
-  | Asaas Sandbox | Asaas da RXSync (a chave de produção desde o `sql/128`, DEC-272; o nome ficou, o Jean pode renomear para "Asaas") | 24, 25, 30, 31 |
+  | Asaas Sandbox | Asaas da RXSync (a chave de produção desde o `sql/202`, DEC-372; o nome ficou, o Jean pode renomear para "Asaas") | 24, 25, 30, 31 |
   | Asaas webhook | confere o cabeçalho do aviso do Asaas | 30 |
   | SerpAPI account | sem uso desde a DEC-224 (a prospecção saiu em 01/12/2026); o Jean apaga | — |
 
@@ -101,8 +103,8 @@ O `rxsync-enterprise-evoluir`, do projeto do Dr. André, foi apagado em 30/11/20
 ## `rxsync` (site, público)
 
 - **Para que serve:** o site rxsync.com.br (página inicial com o mini teste, contratação, onboarding, conexão do
-  WhatsApp, painel do cliente, Política de Privacidade e Termos de Uso). A demonstração do projeto do Dr. André
-  (`demo/drandrepontes/`) saiu (DEC-221).
+  WhatsApp, painel do cliente, Política de Privacidade e Termos de Uso). A demonstração do projeto do antigo cliente Enterprise
+  (a demonstração por link do antigo cliente Enterprise) saiu (DEC-221).
 - **Pastas principais:** páginas `.html` na raiz, `termos/` (uma página por versão), `guias/`, `assets/`, `scripts/`
   (`verificar_site.mjs`) e `.github/workflows/conferir.yml`.
 - **Como vai para o ar:** GitHub Pages publica a `main` inteira no domínio do `CNAME`. Atenção: o Pages publica **tudo**
@@ -143,13 +145,13 @@ e com os Termos v6 (cláusula 6.2 e Anexo II, item 9).
 | Redis da Evolution (`rxsync-evolution-redis`, dentro do Compose da Evolution) | sem endereço público | Hostinger, São Paulo (Dokploy) | **não** | Jean. Só o cache da Evolution (`CACHE_REDIS_SAVE_INSTANCES=false`), sem volume, com a senha trocada no fim; o Redis avulso de antes (`rxsync-redis-nj5qc1`) saiu (7.2, passo 6, DEC-255) |
 | Cópias dos bancos | — | Hostinger | — | Jean. **Backup manual, feito pelo Jean** (DEC-158, 26/10/2026; #100 fechada) e o snapshot da VPS; sem backup diário automático; a Cláusula 6.5 dos Termos v7 diz que não há rotina diária |
 | Chatwoot | `rxsync-chatwoot-7680ea-187-127-49-110.sslip.io` (o endereço automático do Dokploy, Fase 4, DEC-233; o `app.rxsync.com.br` saiu no fim, com o registro do DNS: plano 7.3, DEC-250) | Hostinger, São Paulo (Dokploy) | sim (com login) | Jean |
-| Evolution API | `rxsync-evolution-93znus-2c5a61-187-127-49-110.sslip.io` (os números das clínicas; o endereço automático do Dokploy, Fase 4, DEC-233; o `api.rxsync.com.br` saiu no fim, com o registro do DNS: plano 7.3, DEC-250) | Hostinger, São Paulo (Dokploy) | sim (com chave) | Jean. Os registros (Logs) só com erros e avisos, sem o conteúdo das mensagens dos pacientes: `LOG_LEVEL=ERROR,WARN`, `LOG_BAILEYS=error` e `LOG_COLOR=false` no Compose (DEC-257). |
+| Evolution API | `rxsync-evolution-93znus-2c5a61-187-127-49-110.sslip.io` (os números das clínicas; o endereço automático do Dokploy, Fase 4, DEC-233; o `api.rxsync.com.br` saiu no fim, com o registro do DNS: plano 7.3, DEC-250) | Hostinger, São Paulo (Dokploy) | sim (com chave) | Jean. A versão é a imagem `evoapicloud/evolution-api:v2.3.8` (a DEC-243 pôs; o Jean conferiu no Compose da Evolution no Dokploy em 04/12/2026, DEC-255); mudar de versão é decisão nova, com o roteiro de volta. Os registros (Logs) só com erros e avisos, sem o conteúdo das mensagens dos pacientes: `LOG_LEVEL=ERROR,WARN`, `LOG_BAILEYS=error` e `LOG_COLOR=false` no Compose (DEC-257). |
 | Painel do servidor (Dokploy) | não está no repositório | Hostinger, São Paulo | sim, com dois fatores (conferido em 22/10) | Jean |
 | Conta da Hostinger | — | — | dois fatores ligados (conferido em 22/10) | Jean |
 | Execuções do n8n | — | no próprio n8n | — | `EXECUTIONS_DATA_PRUNE=true` e `EXECUTIONS_DATA_MAX_AGE=168` (7 dias) no Dokploy, conferido em 22/10 (J-39, #98) |
 | Site | GitHub Pages, `rxsync.com.br` | GitHub (exterior) | sim | Jean |
 
-A Fase 4 (ADR 0011 e 0012, plano `docs/planos/2026-12-01-fase4.md`) terminou em 04/12/2026 (DEC-249 e DEC-253): o Chatwoot e a Evolution nos endereços automáticos, o banco da Evolution no Postgres do Compose dela (`rxsync-evolution-pg`; o Chatwoot já tinha o dele, DEC-255), o n8n no modelo "n8n with Postgres" com o banco `rxsync`; o Postgres dedicado antigo, o Adminer, o n8n antigo e o Redis avulso da Evolution saíram, e a chave geral da Evolution foi trocada (DEC-255). A cópia completa do Postgres antigo foi testada e apagada no mesmo dia (4.8, DEC-246). Os domínios `app.` e `api.` e os registros deles no DNS saíram no mesmo dia, depois da 7.2, conferidos pela clínica da Dra. Regina, sem o registro de acessos do Traefik (7.3, DEC-250).
+A Fase 4 (ADR 0011 e 0012, plano `docs/planos/2026-12-01-fase4.md`) terminou em 04/12/2026 (DEC-249 e DEC-253): o Chatwoot e a Evolution nos endereços automáticos, o banco da Evolution no Postgres do Compose dela (`rxsync-evolution-pg`; o Chatwoot já tinha o dele, DEC-255), o n8n no modelo "n8n with Postgres" com o banco `rxsync`; o Postgres dedicado antigo, o Adminer, o n8n antigo e o Redis avulso da Evolution saíram, e a chave geral da Evolution foi trocada (DEC-255). A cópia completa do Postgres antigo foi testada e apagada no mesmo dia (4.8, DEC-246). Os domínios `app.` e `api.` e os registros deles no DNS saíram no mesmo dia, depois da 7.2, conferidos pela clínica da clínica CLI-904, sem o registro de acessos do Traefik (7.3, DEC-250).
 
 **TLS (T-6, SSL Labs, 27/10/2026):** os endereços de então do Chatwoot e da Evolution e o do n8n com nota A, só TLS 1.2
 e 1.3 (sem 1.0 nem 1.1), certificados da Let's Encrypt que renovam sozinhos; HSTS desligado nos três (não é promessa).
@@ -174,6 +176,7 @@ abaixo. Se algum dia precisar mudar, cada linha é editada à mão. **Edite o en
 | Variável `NODE_FUNCTION_ALLOW_BUILTIN=crypto` no **Compose** do n8n (DEC-228) | libera o `require('crypto')` no Code node; o "Conferir origem" (00) confere a prova do GitHub com ela. Num serviço Compose, a aba Environment do Dokploy não chega ao container (a explicação provável de a de 17/10/2026 não ter funcionado); numa Aplicação, a aba vale. Funcionou quando o 00 mostra `sem_webcrypto: false` e o aviso "falta o crypto no n8n" para | 00 | Dokploy › serviço do n8n › editor do Compose (`environment:` do serviço `n8n`) |
 | Action `central.yml` (GitHub) | `/webhook/central-github` | 05 | usa o segredo `N8N_URL` |
 | Conector personalizado "n8n RXSync" do Claude (MCP do próprio n8n, entrada por OAuth com a conta do Jean; ligado em 30/11/2026, ADR 0005 do `saas-standards`; todo n8n entra como conector personalizado, um por SaaS) | `/mcp-server/http` | nenhum: nenhum workflow tem "Available in MCP" e "Auto-expose new workflows" fica desligado | n8n › Settings › Instance-level MCP (desligar o acesso ou tirar o Claude em "Connected clients") |
+| Conector personalizado "n8n RXSync (leitura)" do Claude (o MCP Server Trigger do 07, DEC-353) | o caminho do gatilho, longo e aleatório, só no n8n e no app (no git, o marcador `caminho-guardado-no-n8n`) | 07 | o app do Claude › Conectores; se vazar, o Jean apaga o gatilho e o caminho novo vem na próxima publicação |
 
 **O conector do Claude é para leitura** (ADR 0005): o orquestrador lista e lê os workflows para conferir o que está no ar
 contra o `n8n/`. A ferramenta também permite criar, mudar, publicar e arquivar workflows e ler execuções, mas isso não é
@@ -191,7 +194,8 @@ Quem recebe dados da RXSync, de onde, e onde isso está declarado (#104). Detalh
 | Fornecedor | O que recebe | Declarado em |
 |---|---|---|
 | Hostinger (São Paulo) | todos os servidores (n8n, Postgres, Chatwoot, Evolution; conferido em 22/10, #105; o Adminer saiu no fim da Fase 4) | Política 6; Termos, Anexo II 9 |
-| OpenAI | conversas, áudios, fotos e PDFs (10), assistente de gestão (13), mini teste (40), IA da Central (06, sem o "nunca" da DEC-145) | Política 6 (v18); Anexo II 9 |
+| Anthropic (Claude) | conversas (10), assistente de gestão (13) e IA da Central (06), pelo 08; a principal desde a DEC-321; e, pelo app do Claude do Jean, o que o orquestrador lê do banco pelo 07 (DEC-353; a declaração está nas Pendências do PR dela) | Política 6 (v34); Anexo II 9 (Termos v14) |
+| OpenAI | a reserva das conversas, do assistente de gestão e da IA da Central (pelo 08, DEC-321); áudios, fotos e PDFs (10); mini teste (40) | Política 6 (v18, v34); Anexo II 9 |
 | Meta (WhatsApp, pela Evolution, conexão não oficial) | mensagens | Política 6; Anexo II 9; Termos 10.2 |
 | Resend | e-mails enviados (inclusive o arquivo das conversas no fim do contrato, 31) e recebidos nas caixas da RXSync (41) | Política 6 (v18); Anexo II 9 |
 | ~~Mensageiro antigo dos avisos internos~~ | sem uso desde 01/11/2026 (DEC-184) | Política 6; Anexo II 9 |

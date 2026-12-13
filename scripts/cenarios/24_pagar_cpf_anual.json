@@ -1,0 +1,79 @@
+{
+  "_sobre": "Workflow 24 (DEC-283, sql/137): a conta nova escolhe o Essencial anual à vista, sem a Implantação completa, pelo CPF de quem paga. Esperado: o valor anual da tabela precos (2.990,00), o CPF só com dígitos, o nome de quem paga na razão social, o CNPJ vazio e a implantação \"0\". (antes: psql -f scripts/cenarios/24_pagar_dados.sql)",
+  "_sessao": "CLI-PG-N",
+  "inicio": "Porteiro",
+  "itens": [
+    {
+      "body": {
+        "acao": "assinatura_escolher_plano",
+        "dados": {
+          "plano": "essencial",
+          "forma": "avista",
+          "documento": "529.982.247-25",
+          "nome": "Fernanda Inventada",
+          "cep": "80000-000",
+          "logradouro": "Rua Inventada",
+          "numero": "100",
+          "complemento": "sala 2",
+          "bairro": "Centro",
+          "cidade": "Curitiba",
+          "uf": "PR",
+          "implantacao": false
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
+      }
+    }
+  ],
+  "fixos": {
+    "Webhook": [
+      {
+        "body": {
+          "acao": "assinatura_escolher_plano",
+          "dados": {
+            "plano": "essencial",
+            "forma": "avista",
+            "documento": "529.982.247-25",
+            "nome": "Fernanda Inventada",
+            "cep": "80000-000",
+            "logradouro": "Rua Inventada",
+            "numero": "100",
+            "complemento": "sala 2",
+            "bairro": "Centro",
+            "cidade": "Curitiba",
+            "uf": "PR",
+            "implantacao": false
+          }
+        },
+        "headers": {
+          "x-rxsync-origem": "rxsync-site-2026",
+          "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
+        }
+      }
+    ]
+  },
+  "simular": {
+    "Pedir cobrança ao workflow 30": [
+      {}
+    ],
+    "Notificar (teste quer pagar)": [
+      {}
+    ]
+  },
+  "_depois_sql": "SELECT plano, valor_mensal, valor_setup, implantacao_completa, _ciclo, _forma_pagamento, _tipo_pessoa, cnpj, representante_cpf, razao_social FROM cadastro WHERE cliente_id = 'CLI-PG-N'",
+  "_espera": [
+    "Gerando o seu pagamento",
+    "\"plano\":\"Essencial\"",
+    "\"valor_mensal\":\"2.990,00\"",
+    "\"valor_setup\":\"0\"",
+    "\"implantacao_completa\":\"\"",
+    "\"_ciclo\":\"anual\"",
+    "\"_forma_pagamento\":\"avista\"",
+    "\"_tipo_pessoa\":\"pf\"",
+    "\"cnpj\":\"\"",
+    "\"representante_cpf\":\"52998224725\"",
+    "\"razao_social\":\"Fernanda Inventada\""
+  ]
+}

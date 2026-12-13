@@ -1,0 +1,62 @@
+{
+  "_sobre": "Workflow 10 (DEC-272, P1 de 05/12/2026): a mensagem não é para a clínica (a Dra. conversou pelo celular sobre um assunto pessoal, e a pessoa mandou \"valeu, até amanhã\"), e a IA devolveu [SEM_RESPOSTA]. Esperado: nada sai (para em \"Ainda é a última?\").",
+  "inicio": "Ainda é a última?",
+  "itens": [
+    {
+      "payload": [
+        {
+          "id": 9101,
+          "message_type": 0
+        }
+      ]
+    }
+  ],
+  "fixos": {
+    "Webhook": [
+      {
+        "body": {
+          "event": "message_created",
+          "message_type": "incoming",
+          "id": 9101,
+          "content": "Oi, queria marcar uma consulta",
+          "source_id": "WAID:3EB0AAA111",
+          "account": {
+            "id": 1
+          },
+          "inbox": {
+            "id": 7701
+          },
+          "conversation": {
+            "id": 5101,
+            "inbox_id": 7701,
+            "meta": {
+              "assignee": null,
+              "sender": {
+                "phone_number": "+5547999990001",
+                "identifier": "5547999990001@s.whatsapp.net",
+                "name": "Paciente Teste"
+              }
+            }
+          },
+          "sender": {
+            "phone_number": "+5547999990001",
+            "identifier": "5547999990001@s.whatsapp.net",
+            "name": "Paciente Teste"
+          }
+        }
+      }
+    ],
+    "Agente IA": [
+      {
+        "output": "[SEM_RESPOSTA]"
+      }
+    ]
+  },
+  "ate": "Enviar resposta no Chatwoot",
+  "_espera": [
+    "Caminho: Ainda é a última?"
+  ],
+  "_nao_espera": [
+    "Enviar resposta no Chatwoot"
+  ]
+}

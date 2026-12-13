@@ -1,0 +1,101 @@
+{
+  "_sobre": "Workflow 08 (DEC-321): o Claude devolve 529 (sobrecarga). Esperado: só esta mensagem vai à OpenAI, o aviso \"O Claude falhou\" sai uma vez no dia (só o tipo do erro, sem a conversa) e a reserva continua desligada. Dados inventados. (antes: psql -c \"UPDATE central_config SET valor = 'SIM' WHERE chave = 'ia_claude_interna'\")",
+  "inicio": "Pedido de outro workflow",
+  "ate": "Devolver a resposta",
+  "itens": [
+    {
+      "origem": "06",
+      "cliente_id": "",
+      "pedido": {
+        "messages": [
+          {
+            "role": "system",
+            "content": "Instruções fixas inventadas da assistente."
+          },
+          {
+            "role": "system",
+            "content": "O QUE VALE SÓ PARA ESTA MENSAGEM\nAgora: segunda, 10:00."
+          },
+          {
+            "role": "user",
+            "content": "Quais telas existem?"
+          }
+        ],
+        "tools": [
+          {
+            "type": "function",
+            "function": {
+              "name": "ler",
+              "description": "Lê uma tela.",
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "tela": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "tela"
+                ]
+              }
+            }
+          }
+        ],
+        "tool_choice": "auto",
+        "reasoning_effort": "none"
+      },
+      "estado": {
+        "volta": 0
+      }
+    }
+  ],
+  "mostrar_corpo_http": true,
+  "seguir": true,
+  "simular": {
+    "Perguntar ao Claude": [
+      {
+        "statusCode": 529,
+        "body": {
+          "type": "error",
+          "error": {
+            "type": "overloaded_error",
+            "message": "Overloaded"
+          }
+        }
+      }
+    ],
+    "Perguntar à OpenAI": [
+      {
+        "statusCode": 200,
+        "body": {
+          "model": "gpt-5.6-luna",
+          "choices": [
+            {
+              "message": {
+                "role": "assistant",
+                "content": "Resposta inventada da OpenAI."
+              }
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 900,
+            "completion_tokens": 25
+          }
+        }
+      }
+    ]
+  },
+  "_espera": [
+    "O Claude falhou numa resposta",
+    "claude 529",
+    "POST https://api.openai.com/v1/chat/completions",
+    "Resposta inventada da OpenAI.",
+    "\"falhas\":1",
+    "\"ia_erro\""
+  ],
+  "_nao_espera": [
+    "IA das clínicas na reserva",
+    "\"ligada\":true"
+  ],
+  "_depois_sql": "SELECT (SELECT json_agg(x) FROM (SELECT origem, provedor, chamadas, falhas, entrada, saida, cache_leitura, cache_escrita FROM ia_uso ORDER BY provedor) x) AS uso, (SELECT json_agg(assunto) FROM avisos_internos_dia WHERE assunto LIKE 'ia_%') AS avisos, rx_ia_reserva_ligada() AS reserva"
+}

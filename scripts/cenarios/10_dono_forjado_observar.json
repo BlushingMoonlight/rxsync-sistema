@@ -50,6 +50,12 @@
       {
         "mensagem_final": "Quantas consultas amanhã?"
       }
+    ],
+    "Mensagem é nova?": [
+      {
+        "nova": true,
+        "confirmada": true
+      }
     ]
   },
   "simular": {
@@ -84,7 +90,7 @@
       }
     ]
   },
-  "ate": "Notificar (dono não confirmado)",
+  "ate": "É mesmo o dono?",
   "_espera": [
     "É mesmo o dono? [saída 0]",
     "Modo observar: seguiu para o assistente"

@@ -1,13 +1,13 @@
-# O WhatsApp da Dra. Regina que cai: diagnóstico, fluxo e plano (04/12/2026)
+# O WhatsApp da clínica CLI-904 que cai: diagnóstico, fluxo e plano (04/12/2026)
 
 <!-- caminhos-antigos: começo (plano datado: os nomes de tela do painel, da Central, do Dokploy e do WhatsApp são os de 04/12/2026, DEC-208) -->
 
-**O que é:** o diagnóstico de por que o WhatsApp da Dra. Regina (CLI-904, a única clínica de verdade) cai, de por que o
+**O que é:** o diagnóstico de por que o WhatsApp da clínica CLI-904 (a única clínica de verdade) cai, de por que o
 "Reconectar" não volta sem o código e de se os avisos chegam. Traz também o fluxo novo do reconectar e o plano do
 conserto. Para o Jean, para o orquestrador e para a sessão que for construir.
 
 **Estado:** **concluído** com o conserto da DEC-251 e da DEC-252 (o Jean respondeu as Q-WA-1 a Q-WA-4 em 04/12/2026,
-às 15h05; seção 8), no par de PRs que entrou em 04/12/2026, logo depois da trilha 3 da Fase 4 (DEC-253: sem esperar o resto dela, porque a Dra. Regina é a única clínica e estava sem WhatsApp): o workflow 23 (`rxsync-sistema`) e o painel
+às 15h05; seção 8), no par de PRs que entrou em 04/12/2026, logo depois da trilha 3 da Fase 4 (DEC-253: sem esperar o resto dela, porque a clínica CLI-904 é a única clínica e estava sem WhatsApp): o workflow 23 (`rxsync-sistema`) e o painel
 (`rxsync`). O PR C (a Evolution) só existe se a conferência da seção 3 apontar a causa na Evolution: aí ele para e pede o
 ok do Jean. As seções 1 a 4 e 6 ficam como o registro do diagnóstico de 04/12/2026, feito pelo código e pela pesquisa,
 sem os dados ao vivo (os conectores do n8n RXSync e do Resend não estavam ligados na sessão que o escreveu).
@@ -99,7 +99,7 @@ abaixo).
 **Quem confere, onde e o quê.** Só leitura: ninguém muda nada.
 
 1. **O Jean, na Central, em Avisos (os Alertas):** as datas e as horas de cada "📵 WhatsApp DESCONECTADO" e "✅ WhatsApp
-   reconectado" da Dra. Regina desde 01/12/2026, com o estado escrito no alerta (`close` ou `connecting`). Manda a
+   reconectado" da clínica CLI-904 desde 01/12/2026, com o estado escrito no alerta (`close` ou `connecting`). Manda a
    lista ao orquestrador. É a linha do tempo.
 2. **O Jean, no Dokploy, na Evolution:**
    - nos **Logs**, procura as palavras `loggedOut`, `401`, `device_removed`, `conflict`, `replaced`, `515`, `408` e
@@ -119,9 +119,9 @@ abaixo).
    Central" chegaram ao Jean.
 4. **O orquestrador, pelo conector do n8n RXSync** (só leitura): o detalhe do 23 (que está ligado, e a vigia de 10 minutos). Do 02 (Avisos) só existem as
    execuções com erro (ele não guarda as que dão certo); as do 23 não existem (seção 2.2).
-5. **O Jean, na Central, na ficha da Dra. Regina:** o `status`, se o teste do site está aberto e se o e-mail do
+5. **O Jean, na Central, na ficha da clínica CLI-904:** o `status`, se o teste do site está aberto e se o e-mail do
    cadastro está preenchido (o filtro da seção 2.3).
-6. **A Dra. Regina, no celular (o Jean pede):**
+6. **A clínica CLI-904, no celular (o Jean pede):**
    - no WhatsApp, em Aparelhos conectados, quantos aparelhos aparecem e se há algum que ela não usa mais;
    - se o WhatsApp foi reinstalado ou mudou de celular desde 01/12/2026;
    - se o celular fica sem internet por muito tempo, ou com a economia de bateria forte.
@@ -141,11 +141,11 @@ Postgres dentro do Compose dela, o `rxsync-evolution-pg` (DEC-255). O plano da F
 (seção 6.2, passo 3) e, na trilha 3 (seção 6.4, passo 4), já prevê o código e o aviso de reserva, se a clínica precisar
 ler de novo.
 
-- **Se a sessão está no banco** (H2 descartada): a cópia leva a sessão, e a Dra. Regina **não** precisa ler o código.
+- **Se a sessão está no banco** (H2 descartada): a cópia leva a sessão, e a clínica CLI-904 **não** precisa ler o código.
 - **Se a sessão está só no Redis ou numa pasta sem volume** (H2 confirmada): a trilha 3 **derruba** a conexão dela, e
   ela lê o código de novo depois da janela.
 - **Por isso:** a conferência das variáveis (seção 3, passo 2) vem **antes** da janela da trilha 3. Com H2 confirmada, o
-  Jean combina com a Dra. Regina a leitura do código logo depois da janela.
+  Jean combina com a clínica CLI-904 a leitura do código logo depois da janela.
 - **Se a sessão estiver no Redis** (`CACHE_REDIS_SAVE_INSTANCES` = `true`), a trilha 3 **não testa** a H2: o Redis
   não reinicia na janela.
 - **Para não abrir a mesma sessão em dois lugares (H1):** na 6.4, o Jean **para** a Evolution antes de trocar o banco e
@@ -197,13 +197,13 @@ flowchart TD
 
 ## 6. O que fazer hoje, sem mexer em produção
 
-1. **O Jean pede à Dra. Regina**, antes de ela ler o código de novo:
+1. **O Jean pede à clínica CLI-904**, antes de ela ler o código de novo:
    - **primeiro**, dizer ao Jean quais aparelhos aparecem no WhatsApp do celular da clínica, em Aparelhos conectados, e
      se o da RXSync está lá (seção 3, passo 6);
    - **só depois**, apagar os que ela não usa, inclusive conexões antigas da RXSync;
    - deixar o WhatsApp atualizado, o celular com internet e o WhatsApp fora da economia de bateria;
    - anotar a hora em que perceber a próxima queda.
-2. **A Dra. Regina lê o código pelo painel** (o botão "Reconectar ou trocar o número" na tela do WhatsApp da clínica).
+2. **A clínica CLI-904 lê o código pelo painel** (o botão "Reconectar ou trocar o número" na tela do WhatsApp da clínica).
    Isso não mexe no ensaio nem na janela de hoje. Se o código não vier, o Jean recebe o alerta.
 3. **O Jean e o orquestrador fazem a conferência da seção 3** (só leitura): o passo 2, antes da trilha 3 de amanhã.
 4. **O orquestrador escreve na conversa** a hipótese que ficou de pé e o PR que vem (seção 7).
@@ -232,7 +232,7 @@ Entraram em 04/12/2026, logo depois da trilha 3 (DEC-253), com o n8n novo no ar,
 - Desde as 20h07, a Evolution estava num ciclo de "error in sending keep alive" a cada 60 a 90 segundos, sem abrir a
   conexão, e a Central mostrava `connecting`. No fim da Fase 4 (#322, passo 12), o `CACHE_REDIS_URI` da Evolution
   apontava para o `rxsync-redis-nj5qc1`, que **já não existia**. Com o Redis novo dentro do Compose, a conexão da
-  Dra. Regina **voltou sozinha às 22h30, sem ler código**.
+  clínica CLI-904 **voltou sozinha às 22h30, sem ler código**.
 - **A causa provável** das quedas desde 28/11 é esse Redis que faltava: sem ele, a Evolution abre uma conexão nova (o
   código lido), mas não retoma a sessão que já existe, e toda queda comum vira um `connecting` sem fim (a H0 e a H2 da
   seção 3 juntas). O `401` gravado às 17h07:32, 30 segundos antes do `open` das 17h08, é a sessão velha fechada quando

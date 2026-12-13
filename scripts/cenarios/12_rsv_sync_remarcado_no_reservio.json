@@ -7,7 +7,7 @@
   "seguir": true,
   "mostrar_corpo_http": true,
   "http": {
-    "GET /v2/businesses/b1/bookings?sort=-updatedAt&include=event,client": {
+    "GET /v2/businesses/b1/bookings?sort=-createdAt&include=event,client": {
       "statusCode": 200,
       "body": {
         "data": [

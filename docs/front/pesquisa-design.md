@@ -566,5 +566,5 @@ As das seções 1 a 4 e os arquivos do repositório citados na seção 0. Nenhum
 ## Questões abertas para o Jean
 
 Nenhuma. As perguntas da seção 5.3 (**Q-RD-1 a Q-RD-8**) foram respondidas pelo Jean em 02/12/2026: Q-RD-1 a Q-RD-8 →
-DEC-240 (a Q-RD-4 aplicada pela DEC-241; a Q-RD-6 e a Q-RD-7 viraram tarefas jurídicas do Jean na #167). A 9 já tinha
+DEC-240 (a Q-RD-4 aplicada pela DEC-241; a Q-RD-6 e a Q-RD-7 viraram tarefas jurídicas do Jean na #167 e foram respondidas na DEC-302). A 9 já tinha
 resposta (DEC-111).

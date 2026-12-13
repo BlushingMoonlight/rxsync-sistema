@@ -1,0 +1,20 @@
+{
+  "_sobre": "Workflow 13 (DEC-326, sql/173): o Essencial já fez 20 perguntas hoje. Esperado: o limite de 20 do plano (rx_recursos.assistente_limite_dia). (antes: psql -f scripts/cenarios/29_painel_dados.sql -c \"INSERT INTO uso_mensagens (cliente_id, dia, recebidas, enviadas, dono) VALUES ('CLI-PNL-A', (now() AT TIME ZONE 'America/Sao_Paulo')::date, 0, 0, 20)\")",
+  "inicio": "Webhook (assistente)",
+  "itens": [
+    {
+      "body": {
+        "mensagem": "Quantas consultas amanhã?"
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-rxsync-painel": "abababababababababababababababababababababababababababababababab"
+      }
+    }
+  ],
+  "ate": "Dentro do limite?",
+  "_espera": [
+    "\"ok\":false",
+    "limite de 20 perguntas por dia"
+  ]
+}

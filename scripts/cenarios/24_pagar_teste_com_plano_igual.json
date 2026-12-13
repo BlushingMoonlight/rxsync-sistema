@@ -1,0 +1,47 @@
+{
+  "_sobre": "Workflow 24 (o caminho de hoje, DEC-283): a clínica em teste do contratar de hoje toca em \"Quero continuar: gerar pagamento\" (assinatura_pagar_teste), como antes do CP-4. Esperado: o pedido gravado (trial_aviso \"painel <hora>\"), o 30 chamado e \"Gerando o seu pagamento...\"; o plano e o valor não mudam. (antes: psql -f scripts/cenarios/24_pagar_dados.sql)",
+  "_sessao": "CLI-PG-V",
+  "inicio": "Porteiro",
+  "itens": [
+    {
+      "body": {
+        "acao": "assinatura_pagar_teste",
+        "dados": {}
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
+      }
+    }
+  ],
+  "fixos": {
+    "Webhook": [
+      {
+        "body": {
+          "acao": "assinatura_pagar_teste",
+          "dados": {}
+        },
+        "headers": {
+          "x-rxsync-origem": "rxsync-site-2026",
+          "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
+        }
+      }
+    ]
+  },
+  "simular": {
+    "Pedir cobrança ao workflow 30": [
+      {}
+    ],
+    "Notificar (teste quer pagar)": [
+      {}
+    ]
+  },
+  "_depois_sql": "SELECT plano, valor_mensal, cnpj, trial_aviso LIKE 'painel %' AS pedido FROM cadastro WHERE cliente_id = 'CLI-PG-V'",
+  "_espera": [
+    "Gerando o seu pagamento",
+    "Pedir cobrança ao workflow 30",
+    "\"plano\":\"Essencial\"",
+    "\"valor_mensal\":\"299\"",
+    "\"pedido\":true"
+  ]
+}

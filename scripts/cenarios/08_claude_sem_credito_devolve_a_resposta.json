@@ -1,0 +1,95 @@
+{
+  "_sobre": "Workflow 08 (DEC-361): o mesmo caso do 08_claude_sem_credito, sem parar no meio. O \"Notificar\" está acima do \"Perguntar à OpenAI\" no desenho, então roda antes; o ramo da OpenAI roda por último, e quem chama o 08 recebe a resposta da OpenAI (o sub-workflow devolve o último nó, DEC-148), e não a saída do aviso. (antes: psql -c \"UPDATE central_config SET valor = 'SIM' WHERE chave = 'ia_claude_interna'\")",
+  "inicio": "Pedido de outro workflow",
+  "itens": [
+    {
+      "origem": "06",
+      "cliente_id": "",
+      "pedido": {
+        "messages": [
+          {
+            "role": "system",
+            "content": "Instruções fixas inventadas da assistente."
+          },
+          {
+            "role": "system",
+            "content": "O QUE VALE SÓ PARA ESTA MENSAGEM\nAgora: segunda, 10:00."
+          },
+          {
+            "role": "user",
+            "content": "Quais telas existem?"
+          }
+        ],
+        "tools": [
+          {
+            "type": "function",
+            "function": {
+              "name": "ler",
+              "description": "Lê uma tela.",
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "tela": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "tela"
+                ]
+              }
+            }
+          }
+        ],
+        "tool_choice": "auto",
+        "reasoning_effort": "none"
+      },
+      "estado": {
+        "volta": 0
+      }
+    }
+  ],
+  "mostrar_corpo_http": true,
+  "seguir": true,
+  "simular": {
+    "Perguntar ao Claude": [
+      {
+        "statusCode": 400,
+        "body": {
+          "type": "error",
+          "error": {
+            "type": "billing_error",
+            "message": "Your credit balance is too low."
+          }
+        }
+      }
+    ],
+    "Perguntar à OpenAI": [
+      {
+        "statusCode": 200,
+        "body": {
+          "model": "gpt-5.6-luna",
+          "choices": [
+            {
+              "message": {
+                "role": "assistant",
+                "content": "Resposta inventada da OpenAI."
+              }
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 900,
+            "completion_tokens": 25
+          }
+        }
+      }
+    ]
+  },
+  "_espera": [
+    "Resposta ao chamador (o último nó, \"Devolver a resposta\")",
+    "Resposta inventada da OpenAI."
+  ],
+  "_nao_espera": [
+    "❌ Erro",
+    "Resposta ao chamador (o último nó, \"Notificar"
+  ]
+}

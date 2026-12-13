@@ -8,7 +8,8 @@
   "_espera": [
     "\"jornada_tipo\":\"conectar\"",
     "Conecte o WhatsApp hoje",
-    "conectar o WhatsApp da clínica lendo o código"
+    "conectar o WhatsApp da clínica: <a href=",
+    "rxsync.com.br/painel/#codigo"
   ],
   "_ambiente": {
     "SIMULAR_AGORA": "19:00"

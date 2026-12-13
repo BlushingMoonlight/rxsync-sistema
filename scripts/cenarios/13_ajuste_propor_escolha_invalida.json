@@ -5,7 +5,7 @@
     {
       "acao": "propor_ajuste",
       "dados": {
-        "ajuste": "followup_horas",
+        "ajuste": "pausa_humano_horas",
         "valor": "5 horas"
       },
       "cliente_id": "CLI-PNL-A",
@@ -19,7 +19,7 @@
   "_espera": [
     "\"ok\":false",
     "\"erro\":\"valor\"",
-    "As opções são: 3 horas (padrão); 1 hora"
+    "As opções são: 12 horas (padrão); 24 horas; 48 horas"
   ],
   "_nao_espera": [
     "aberta:"

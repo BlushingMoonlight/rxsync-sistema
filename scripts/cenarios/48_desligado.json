@@ -1,0 +1,28 @@
+{
+  "_sobre": "Workflow 48 (sql/182, DEC-341): como nasce, com a chave maria_lead_atualizado vazia, tudo recebe 503 e nada é gravado.",
+  "inicio": "Webhook (lead atualizado)",
+  "itens": [
+    {
+      "body": {
+        "versao": 1,
+        "evento_id": "0b7e1c2a-9d1f-4c55-8c1e-000000004811",
+        "tipo": "lead.atualizado",
+        "ocorrido_em": "2026-12-05T10:00:00-03:00",
+        "ref_externa": "CLI-T48-R",
+        "dados": {
+          "estado": "respondeu"
+        }
+      },
+      "headers": {
+        "x-ml-chave": "kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk"
+      }
+    }
+  ],
+  "_espera": [
+    "Responder à Maria",
+    "Resposta: {\"erro\":\"desligado\"}",
+    "Código da resposta: 503",
+    "[]"
+  ],
+  "_depois_sql": "SELECT * FROM maria_lead_eventos"
+}

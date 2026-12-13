@@ -5,7 +5,7 @@
   "nodes": [
     {
       "id": "1f8bfddb-9a33-4f2c-adc7-cdb64e2ef182",
-      "name": "Receber do GitHub",
+      "name": "Webhook (GitHub)",
       "webhookId": "356652bc-fb36-4da1-b561-30bb5cfe1025",
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2,
@@ -34,7 +34,7 @@
         "operation": "executeQuery",
         "query": "SELECT rx_aplicar_sql($1, $2, $3) AS resultado;",
         "options": {
-          "queryReplacement": "={{ [ String($('Receber do GitHub').first().json.headers['x-deploy-token'] || ''), String($('Receber do GitHub').first().json.body.arquivo || ''), String($('Receber do GitHub').first().json.body.sql || '') ] }}"
+          "queryReplacement": "={{ [ String($('Webhook (GitHub)').first().json.headers['x-deploy-token'] || ''), String($('Webhook (GitHub)').first().json.body.arquivo || ''), String($('Webhook (GitHub)').first().json.body.sql || '') ] }}"
         }
       },
       "credentials": {
@@ -70,7 +70,7 @@
       ],
       "parameters": {
         "respondWith": "json",
-        "responseBody": "={{ JSON.stringify({ ok: false, erro: String(($json.error && ($json.error.message || $json.error)) || $json.message || 'erro desconhecido'), prova: $('Conferir origem').first().json.prova }) }}",
+        "responseBody": "={{ JSON.stringify({ ok: false, erro: (() => { const e = $json.error; const o = e && typeof e === 'object' ? e : {}; const m = $json.message || o.message || (typeof e === 'string' ? e : '') || (e ? JSON.stringify(e) : '') || 'erro desconhecido'; const extra = [o.detail, o.hint, o.where].filter(x => x && !String(m).includes(String(x))).join(' | '); return String(m + (extra ? ' (' + extra + ')' : '')).replace(/\\)=\\([^)]*\\)/g, ')=(…)').replace(/\\s*\\n\\s*/g, ' ').slice(0, 2000); })(), prova: $('Conferir origem').first().json.prova }) }}",
         "options": {
           "responseCode": 500
         }
@@ -175,7 +175,7 @@
         -100
       ],
       "parameters": {
-        "jsCode": "// Só a Action \"Publicar no banco e no n8n\" (publicar.yml) rodando na main deste repositório aplica SQL (DEC-106, #95).\n// A prova é o token OIDC que o próprio GitHub assina para a Action (cabeçalho X-GitHub-OIDC, pedido pelo\n// scripts/aplicar_sql.mjs com permissions id-token: write). As chaves públicas do GitHub vêm do nó anterior: nada aqui é\n// segredo e não há credencial nova. A assinatura (RS256) é conferida pelo módulo crypto do Node (crypto.verify), sem\n// biblioteca de fora: o Code node do n8n só libera o require('crypto') com a variável NODE_FUNCTION_ALLOW_BUILTIN=crypto\n// no serviço do n8n (DEC-228, como o toada-sistema#94). Sem ela, tenta o Web Crypto (globalThis.crypto.subtle).\n// Sem a prova, com a assinatura errada, fora da main, de outro repositório ou de outra Action: recusa e avisa.\n// Sem nenhum dos dois no n8n: NÃO trava a publicação. Vale só o DEPLOY_TOKEN (já conferido antes), como antes do #142, e\n// o aviso interno sai uma vez por dia (\"prova do GitHub não conferida: falta o crypto no n8n\").\nconst REPO = 'blushingmoonlight/rxsync-sistema';\nconst PUBLICAR = REPO + '/.github/workflows/publicar.yml@refs/heads/main';\nconst DESTINO = 'rxsync-aplicar-sql';\nconst EMISSOR = 'https://token.actions.githubusercontent.com';\nconst h = $('Receber do GitHub').first().json.headers || {};\nconst jwt = String(h['x-github-oidc'] || '').trim();\nconst b64 = s => Buffer.from(String(s).replace(/-/g, '+').replace(/_/g, '/'), 'base64');\nlet cripto = null;\ntry { cripto = require('crypto'); } catch (e) { cripto = null; }\nconst temNode = !!(cripto && typeof cripto.verify === 'function' && typeof cripto.createPublicKey === 'function');\nconst subtle = (globalThis.crypto && globalThis.crypto.subtle && typeof globalThis.crypto.subtle.verify === 'function') ? globalThis.crypto.subtle : null;\nlet sha = '';\n\n// Confere a assinatura RS256 com a chave pública (JWK) do GitHub: pelo crypto do Node, ou pelo Web Crypto.\nasync function assinaturaConfere(k, dados, assinatura) {\n  const jwk = { kty: 'RSA', n: k.n, e: k.e };\n  if (temNode) return cripto.verify('RSA-SHA256', dados, cripto.createPublicKey({ key: jwk, format: 'jwk' }), assinatura);\n  const RSA = { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' };\n  const chave = await subtle.importKey('jwk', { ...jwk, alg: 'RS256', ext: true }, RSA, false, ['verify']);\n  return subtle.verify(RSA, chave, assinatura, dados);\n}\n\nasync function conferir() {\n  const partes = jwt.split('.');\n  if (partes.length !== 3 || partes.some(p => !/^[A-Za-z0-9_-]+$/.test(p))) return 'veio sem a prova do GitHub (X-GitHub-OIDC)';\n  let cab, cl;\n  try { cab = JSON.parse(b64(partes[0]).toString('utf8')); cl = JSON.parse(b64(partes[1]).toString('utf8')); }\n  catch (e) { return 'prova do GitHub ilegível'; }\n  if (!cab || cab.alg !== 'RS256') return 'prova com assinatura de tipo inesperado';\n  const jwks = $input.first().json || {};\n  const chaves = Array.isArray(jwks.keys) ? jwks.keys : [];\n  if (!chaves.length) return 'não deu para buscar as chaves públicas do GitHub';\n  const k = chaves.find(x => x && x.kty === 'RSA' && x.kid === cab.kid && x.n && x.e);\n  if (!k) return 'prova assinada com uma chave que o GitHub não publica';\n  let confere;\n  try { confere = await assinaturaConfere(k, Buffer.from(partes[0] + '.' + partes[1]), b64(partes[2])); }\n  catch (e) { return 'chave pública do GitHub ilegível'; }\n  if (!confere) return 'assinatura da prova não confere';\n  const agora = Math.floor(Date.now() / 1000);\n  if (cl.iss !== EMISSOR) return 'prova de outro emissor';\n  if (!(Array.isArray(cl.aud) ? cl.aud : [cl.aud]).includes(DESTINO)) return 'prova feita para outro destino';\n  if (!(Number(cl.exp) > agora - 60) || Number(cl.nbf || 0) > agora + 60) return 'prova vencida';\n  if (String(cl.repository || '').toLowerCase() !== REPO) return 'pedido de outro repositório';\n  if (cl.ref !== 'refs/heads/main') return 'pedido fora da main (' + String(cl.ref || '?').slice(0, 80) + ')';\n  if (String(cl.workflow_ref || '').toLowerCase() !== PUBLICAR) return 'pedido de outra Action';\n  sha = String(cl.sha || '').slice(0, 40);\n  return '';\n}\n\n// Por qual método a prova foi conferida (vai na resposta e no resumo da Action \"Publicar\", DEC-232): crypto (o do Node),\n// webcrypto (a reserva) ou so_token (nenhum dos dois; vale só o DEPLOY_TOKEN).\nconst PROVA = temNode ? 'crypto' : (subtle ? 'webcrypto' : 'so_token');\nif (!temNode && !subtle) return [{ json: { ok: true, motivo: '', sha: '', sem_webcrypto: true, prova: PROVA } }];\nlet motivo;\ntry { motivo = await conferir(); } catch (e) { motivo = 'erro ao conferir a prova do GitHub: ' + String(e.message || e).slice(0, 200); }\nreturn [{ json: { ok: motivo === '', motivo, sha, sem_webcrypto: false, prova: PROVA } }];"
+        "jsCode": "// Só a Action \"Publicar no banco e no n8n\" (publicar.yml) rodando na main deste repositório aplica SQL (DEC-106, #95).\n// A prova é o token OIDC que o próprio GitHub assina para a Action (cabeçalho X-GitHub-OIDC, pedido pelo\n// scripts/aplicar_sql.mjs com permissions id-token: write). As chaves públicas do GitHub vêm do nó anterior: nada aqui é\n// segredo e não há credencial nova. A assinatura (RS256) é conferida pelo módulo crypto do Node (crypto.verify), sem\n// biblioteca de fora: o Code node do n8n só libera o require('crypto') com a variável NODE_FUNCTION_ALLOW_BUILTIN=crypto\n// no serviço do n8n (DEC-228). Sem ela, tenta o Web Crypto (globalThis.crypto.subtle).\n// Sem a prova, com a assinatura errada, fora da main, de outro repositório ou de outra Action: recusa e avisa.\n// Sem nenhum dos dois no n8n: NÃO trava a publicação. Vale só o DEPLOY_TOKEN (já conferido antes), como antes do #142, e\n// o aviso interno sai uma vez por dia (\"prova do GitHub não conferida: falta o crypto no n8n\").\nconst REPO = 'blushingmoonlight/rxsync-sistema';\nconst PUBLICAR = REPO + '/.github/workflows/publicar.yml@refs/heads/main';\nconst DESTINO = 'rxsync-aplicar-sql';\nconst EMISSOR = 'https://token.actions.githubusercontent.com';\nconst h = $('Webhook (GitHub)').first().json.headers || {};\nconst jwt = String(h['x-github-oidc'] || '').trim();\nconst b64 = s => Buffer.from(String(s).replace(/-/g, '+').replace(/_/g, '/'), 'base64');\nlet cripto = null;\ntry { cripto = require('crypto'); } catch (e) { cripto = null; }\nconst temNode = !!(cripto && typeof cripto.verify === 'function' && typeof cripto.createPublicKey === 'function');\nconst subtle = (globalThis.crypto && globalThis.crypto.subtle && typeof globalThis.crypto.subtle.verify === 'function') ? globalThis.crypto.subtle : null;\nlet sha = '';\n\n// Confere a assinatura RS256 com a chave pública (JWK) do GitHub: pelo crypto do Node, ou pelo Web Crypto.\nasync function assinaturaConfere(k, dados, assinatura) {\n  const jwk = { kty: 'RSA', n: k.n, e: k.e };\n  if (temNode) return cripto.verify('RSA-SHA256', dados, cripto.createPublicKey({ key: jwk, format: 'jwk' }), assinatura);\n  const RSA = { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' };\n  const chave = await subtle.importKey('jwk', { ...jwk, alg: 'RS256', ext: true }, RSA, false, ['verify']);\n  return subtle.verify(RSA, chave, assinatura, dados);\n}\n\nasync function conferir() {\n  const partes = jwt.split('.');\n  if (partes.length !== 3 || partes.some(p => !/^[A-Za-z0-9_-]+$/.test(p))) return 'veio sem a prova do GitHub (X-GitHub-OIDC)';\n  let cab, cl;\n  try { cab = JSON.parse(b64(partes[0]).toString('utf8')); cl = JSON.parse(b64(partes[1]).toString('utf8')); }\n  catch (e) { return 'prova do GitHub ilegível'; }\n  if (!cab || cab.alg !== 'RS256') return 'prova com assinatura de tipo inesperado';\n  const jwks = $input.first().json || {};\n  const chaves = Array.isArray(jwks.keys) ? jwks.keys : [];\n  if (!chaves.length) return 'não deu para buscar as chaves públicas do GitHub';\n  const k = chaves.find(x => x && x.kty === 'RSA' && x.kid === cab.kid && x.n && x.e);\n  if (!k) return 'prova assinada com uma chave que o GitHub não publica';\n  let confere;\n  try { confere = await assinaturaConfere(k, Buffer.from(partes[0] + '.' + partes[1]), b64(partes[2])); }\n  catch (e) { return 'chave pública do GitHub ilegível'; }\n  if (!confere) return 'assinatura da prova não confere';\n  const agora = Math.floor(Date.now() / 1000);\n  if (cl.iss !== EMISSOR) return 'prova de outro emissor';\n  if (!(Array.isArray(cl.aud) ? cl.aud : [cl.aud]).includes(DESTINO)) return 'prova feita para outro destino';\n  if (!(Number(cl.exp) > agora - 60) || Number(cl.nbf || 0) > agora + 60) return 'prova vencida';\n  if (String(cl.repository || '').toLowerCase() !== REPO) return 'pedido de outro repositório';\n  if (cl.ref !== 'refs/heads/main') return 'pedido fora da main (' + String(cl.ref || '?').slice(0, 80) + ')';\n  if (String(cl.workflow_ref || '').toLowerCase() !== PUBLICAR) return 'pedido de outra Action';\n  sha = String(cl.sha || '').slice(0, 40);\n  return '';\n}\n\n// Por qual método a prova foi conferida (vai na resposta e no resumo da Action \"Publicar\", DEC-232): crypto (o do Node),\n// webcrypto (a reserva) ou so_token (nenhum dos dois; vale só o DEPLOY_TOKEN).\nconst PROVA = temNode ? 'crypto' : (subtle ? 'webcrypto' : 'so_token');\nif (!temNode && !subtle) return [{ json: { ok: true, motivo: '', sha: '', sem_webcrypto: true, prova: PROVA } }];\nlet motivo;\ntry { motivo = await conferir(); } catch (e) { motivo = 'erro ao conferir a prova do GitHub: ' + String(e.message || e).slice(0, 200); }\nreturn [{ json: { ok: motivo === '', motivo, sha, sem_webcrypto: false, prova: PROVA } }];"
       }
     },
     {
@@ -222,45 +222,72 @@
         260
       ],
       "parameters": {
-        "jsCode": "// Aviso interno (pelo 02) a cada pedido recusado (DEC-106, #95): token errado ou sem a prova de que veio da Action da main.\n// Nunca manda o token nem o SQL; só o motivo, o arquivo pedido e de onde veio.\nconst r = $('Receber do GitHub').first().json;\nconst h = r.headers || {};\nlet motivo = 'token errado ou ausente';\ntry { const o = $('Conferir origem').first().json; if (o && o.motivo) motivo = o.motivo; } catch (e) { /* parou no token */ }\nconst ip = String(h['x-forwarded-for'] || h['x-real-ip'] || '?').split(',')[0].trim().slice(0, 60);\nconst arquivo = String((r.body || {}).arquivo || '?').replace(/[^\\w.-]/g, '').slice(0, 80) || '?';\nreturn [{ json: { motivo, texto: '⚠️ Aplicar SQL (workflow 00): pedido RECUSADO, nada rodou no banco.\\nMotivo: ' + motivo + '\\nArquivo pedido: ' + arquivo + '\\nDe onde veio: ' + ip + '\\nSe não foi uma publicação sua, avise: o token pode ter vazado (troca no README, \"Trocar o DEPLOY_TOKEN\").' } }];"
+        "jsCode": "// Aviso interno (pelo 02) a cada pedido recusado (DEC-106, #95): token errado ou sem a prova de que veio da Action da main.\n// Nunca manda o token nem o SQL; só o motivo, o arquivo pedido e de onde veio.\nconst r = $('Webhook (GitHub)').first().json;\nconst h = r.headers || {};\nlet motivo = 'token errado ou ausente';\ntry { const o = $('Conferir origem').first().json; if (o && o.motivo) motivo = o.motivo; } catch (e) { /* parou no token */ }\nconst ip = String(h['x-forwarded-for'] || h['x-real-ip'] || '?').split(',')[0].trim().slice(0, 60);\nconst arquivo = String((r.body || {}).arquivo || '?').replace(/[^\\w.-]/g, '').slice(0, 80) || '?';\nreturn [{ json: { motivo, texto: '⚠️ Aplicar SQL (workflow 00): pedido RECUSADO, nada rodou no banco.\\nMotivo: ' + motivo + '\\nArquivo pedido: ' + arquivo + '\\nDe onde veio: ' + ip + '\\nSe não foi uma publicação sua, avise: o token pode ter vazado (troca no README, \"Trocar o DEPLOY_TOKEN\").' } }];"
       }
     },
     {
       "id": "cc43345f-cc63-4372-94d2-86322da4f056",
       "name": "Notificar (pedido recusado)",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
       "onError": "continueRegularOutput",
       "position": [
         1200,
         260
       ],
       "parameters": {
-        "method": "POST",
-        "url": "https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io/webhook/notificar",
-        "authentication": "genericCredentialType",
-        "genericAuthType": "httpHeaderAuth",
-        "sendBody": true,
-        "bodyParameters": {
-          "parameters": [
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "h3mha5Vz9UKKlWZM",
+          "cachedResultName": "02 - Sistema - Avisos"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "categoria": "alertas",
+            "texto": "={{ $json.texto }}"
+          },
+          "matchingColumns": [],
+          "schema": [
             {
-              "name": "categoria",
-              "value": "alertas"
+              "id": "categoria",
+              "displayName": "categoria",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
             },
             {
-              "name": "texto",
-              "value": "={{ $json.texto }}"
+              "id": "texto",
+              "displayName": "texto",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "cliente_id",
+              "displayName": "cliente_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": true
             }
-          ]
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
         },
+        "mode": "each",
         "options": {
-          "timeout": 15000
-        }
-      },
-      "credentials": {
-        "httpHeaderAuth": {
-          "id": "7RJK1QI2PSCAwlSg",
-          "name": "Evolution API"
+          "waitForSubWorkflow": false
         }
       }
     },
@@ -374,39 +401,66 @@
     {
       "id": "20d0a576-53cb-4bb6-b705-e28cb0839874",
       "name": "Notificar (Web Crypto indisponível)",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
       "onError": "continueRegularOutput",
       "position": [
         1680,
         -300
       ],
       "parameters": {
-        "method": "POST",
-        "url": "https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io/webhook/notificar",
-        "authentication": "genericCredentialType",
-        "genericAuthType": "httpHeaderAuth",
-        "sendBody": true,
-        "bodyParameters": {
-          "parameters": [
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "h3mha5Vz9UKKlWZM",
+          "cachedResultName": "02 - Sistema - Avisos"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "categoria": "alertas",
+            "texto": "⚠️ Aplicar SQL (workflow 00): prova do GitHub não conferida: falta o crypto no n8n (a variável NODE_FUNCTION_ALLOW_BUILTIN=crypto no serviço do n8n, DEC-228). Os SQL estão entrando só com o DEPLOY_TOKEN. Este aviso sai uma vez por dia."
+          },
+          "matchingColumns": [],
+          "schema": [
             {
-              "name": "categoria",
-              "value": "alertas"
+              "id": "categoria",
+              "displayName": "categoria",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
             },
             {
-              "name": "texto",
-              "value": "⚠️ Aplicar SQL (workflow 00): prova do GitHub não conferida: falta o crypto no n8n (a variável NODE_FUNCTION_ALLOW_BUILTIN=crypto no serviço do n8n, DEC-228). Os SQL estão entrando só com o DEPLOY_TOKEN. Este aviso sai uma vez por dia."
+              "id": "texto",
+              "displayName": "texto",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "cliente_id",
+              "displayName": "cliente_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": true
             }
-          ]
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
         },
+        "mode": "each",
         "options": {
-          "timeout": 15000
-        }
-      },
-      "credentials": {
-        "httpHeaderAuth": {
-          "id": "7RJK1QI2PSCAwlSg",
-          "name": "Evolution API"
+          "waitForSubWorkflow": false
         }
       }
     },
@@ -430,7 +484,7 @@
           "conditions": [
             {
               "id": "a6068ce6-e920-4a93-8d69-84f456db4736",
-              "leftValue": "={{ ['estado', 'publicado'].includes(String(($('Receber do GitHub').first().json.body || {}).acao || '')) }}",
+              "leftValue": "={{ ['estado', 'publicado'].includes(String(($('Webhook (GitHub)').first().json.body || {}).acao || '')) }}",
               "rightValue": "",
               "operator": {
                 "type": "boolean",
@@ -458,9 +512,48 @@
         "operation": "executeQuery",
         "query": "-- #144 (DEC-141, sql/060): \"estado\" (último commit publicado e SQL já aplicados) ou \"publicado\" (grava o commit). Só\n-- roda com este pedido: os SQL de sempre continuam no \"Aplicar no banco\".\nSELECT rx_publicacao($1, $2, $3) AS resultado;",
         "options": {
-          "queryReplacement": "={{ [ String($('Receber do GitHub').first().json.headers['x-deploy-token'] || ''), String($('Receber do GitHub').first().json.body.acao || ''), String($('Receber do GitHub').first().json.body.commit || '') ] }}"
+          "queryReplacement": "={{ [ String($('Webhook (GitHub)').first().json.headers['x-deploy-token'] || ''), String($('Webhook (GitHub)').first().json.body.acao || ''), String($('Webhook (GitHub)').first().json.body.commit || '') ] }}"
         }
       },
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// DEC-349 (sql/192): o último ramo de cada gatilho (o n8n 1.x roda os ramos de cima para baixo, um inteiro antes do outro,\n// e para no erro). Devolve os nós que rodaram nesta execução: a rodada só conta para a falha aberta cujo nó está entre\n// eles (o caminho dela; o outro gatilho, outra ação do webhook ou o sub-workflow não fecham a falha de um caminho quebrado).\n// NOS: os nós que \"continuam se falhar\", [nó, saída de erro] (0 = o item com o campo error na saída normal; N = a saída de\n// erro N): se um deles falhou, a rodada não é sucesso. TODOS: os nós do workflow. As duas listas são geradas; o\n// verificar.mjs confere. PORTA: a chamada sem assinatura ou token certo nunca conta (DEC-119).\nconst NOS = [[\"Aplicar no banco\", 1], [\"Buscar chaves do GitHub\", 0], [\"Notificar (pedido recusado)\", 0], [\"Avisar hoje?\", 0], [\"Notificar (Web Crypto indisponível)\", 0], [\"Responder à publicação\", 1]];\nconst TODOS = [\"Webhook (GitHub)\", \"Aplicar no banco\", \"Responder ok\", \"Responder erro\", \"Conferir token\", \"Token vale?\", \"Buscar chaves do GitHub\", \"Conferir origem\", \"Veio da main?\", \"Montar aviso (pedido recusado)\", \"Notificar (pedido recusado)\", \"Responder recusado\", \"Sem Web Crypto?\", \"Avisar hoje?\", \"Primeiro aviso do dia?\", \"Notificar (Web Crypto indisponível)\", \"É pedido da publicação?\", \"Responder à publicação\"];\nconst PORTA = () => true;\nif (!PORTA()) return [];\nconst rodou = n => { try { return $(n).isExecuted === true; } catch (e) { return false; } };\nconst falhou = ([n, s]) => {\n  try {\n    const x = $(n);\n    if (!x.isExecuted) return false;\n    return s ? x.all(s).length > 0 : x.all().some(i => i && i.json && typeof i.json === 'object' && 'error' in i.json && Object.keys(i.json).length <= 3);\n  } catch (e) { return false; }\n};\nconst comErro = NOS.filter(falhou).map(([n]) => n);\nconst nos = TODOS.filter(n => rodou(n) && !comErro.includes(n));\nreturn [{ json: { workflow: $workflow.name, execucao: String($execution.id || ''), teve_erro: comErro.length > 0, nos: nos.concat(comErro) } }];"
+      },
+      "id": "9b030fbf-921d-5537-95ce-843fadc7f8bf",
+      "name": "Conferir erros da rodada",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -460,
+        660
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- DEC-349 (sql/192), o padrão dos monitores de rotina (o recovery threshold do Sentry Crons): soma a rodada só nas falhas\n-- abertas deste workflow cujo nó rodou nesta execução (o caminho dela), uma vez por execução; 3 seguidas, o 01 manda\n-- \"Voltou a funcionar\". Com erro de um nó que \"continua se falhar\", a sequência delas zera. Sem falha aberta, nada.\nSELECT rx_central_rodada_ok($1::text, $2::text, $3::boolean, $4::jsonb) AS falhas_com_sucesso;",
+        "options": {
+          "queryReplacement": "={{ [ $json.workflow, $json.execucao, $json.teve_erro, JSON.stringify($json.nos || []) ] }}"
+        }
+      },
+      "id": "b6fd6db6-e15e-5a61-adf6-475ec9852b6e",
+      "name": "Registrar rodada com sucesso",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        -200,
+        660
+      ],
+      "executeOnce": true,
+      "onError": "continueRegularOutput",
       "credentials": {
         "postgres": {
           "id": "y4Xsufqpm5xfLr96",
@@ -470,11 +563,16 @@
     }
   ],
   "connections": {
-    "Receber do GitHub": {
+    "Webhook (GitHub)": {
       "main": [
         [
           {
             "node": "Conferir token",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Conferir erros da rodada",
             "type": "main",
             "index": 0
           }
@@ -660,6 +758,17 @@
         [
           {
             "node": "Responder erro",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Conferir erros da rodada": {
+      "main": [
+        [
+          {
+            "node": "Registrar rodada com sucesso",
             "type": "main",
             "index": 0
           }

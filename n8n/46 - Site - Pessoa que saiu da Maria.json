@@ -1,0 +1,170 @@
+{
+  "id": "pa5ixfUywmibRvZj",
+  "name": "46 - Site - Pessoa que saiu da Maria",
+  "active": true,
+  "nodes": [
+    {
+      "id": "feffcd85-97c5-4dc4-81dd-74ab3c41eb51",
+      "name": "Leia-me",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -420,
+        -360
+      ],
+      "parameters": {
+        "width": 680,
+        "height": 300,
+        "content": "## 46 - Pessoa que saiu da Maria (sql/134, DEC-278)\nA Maria (a agente que atende pela RXSync) avisa aqui quando a pessoa responde \"pare\" ou o Jean manda esquecê-la (o `pessoa.saiu`, seção 3.16 do `docs/fluxo/negocios.md` do marialuisa-sistema). A `rx_maria_pessoa_saiu` confere a chave `x-ml-chave` (só o SHA-256 fica no banco), os campos exatos, o limite e o repetido, acha a pessoa pelo código e para de mandar a ela os avisos da `maria_saida`, sem apagar o cadastro.\nRespostas: 202 (recebido), 200 (o mesmo evento de novo, ignorado), 400 (campo faltando ou a mais), 401 (chave), 403 (outro tipo), 409 (o mesmo evento_id com outro conteúdo), 429 (mais de 60 por minuto) e 503 (desligado ou o banco fora: a Maria tenta de novo).\n**Nasce desligado:** sem o SHA-256 da chave na `config_segredos` (`maria_saida_chave_sha256`, gravado pela `rx_maria_saida_chave_nova()`), tudo recebe 503. Não guarda execuções."
+      }
+    },
+    {
+      "id": "462ccf60-a76d-4cb1-b48e-479471fed94f",
+      "name": "Webhook (saída da Maria)",
+      "webhookId": "236bdf03-3b12-4470-bb7b-3c99df1bda3f",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -400,
+        0
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "maria/saida",
+        "responseMode": "responseNode",
+        "options": {}
+      }
+    },
+    {
+      "id": "e107f121-0b0f-4edc-9d38-b49ff8f6272b",
+      "name": "Conferir e gravar a saída",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
+      "position": [
+        -160,
+        0
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- sql/134 (DEC-278): confere a chave, os campos, o limite e o repetido; acha a pessoa pelo código e para de mandar a ela\n-- os avisos à Maria, sem apagar o cadastro. Devolve o código HTTP e o corpo da resposta.\nSELECT rx_maria_pessoa_saiu($1, $2::jsonb) AS r;",
+        "options": {
+          "queryReplacement": "={{ [ String(($json.headers || {})['x-ml-chave'] || ''), JSON.stringify($json.body === undefined ? null : $json.body) ] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
+    },
+    {
+      "id": "4ef51f52-f091-4742-87a7-4e30335cd4d5",
+      "name": "Responder à Maria",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        80,
+        0
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify(($json.r || {}).corpo || { erro: 'indisponivel' }) }}",
+        "options": {
+          "responseCode": "={{ ($json.r || {}).codigo || 503 }}"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// DEC-349 (sql/192): o último ramo de cada gatilho (o n8n 1.x roda os ramos de cima para baixo, um inteiro antes do outro,\n// e para no erro). Devolve os nós que rodaram nesta execução: a rodada só conta para a falha aberta cujo nó está entre\n// eles (o caminho dela; o outro gatilho, outra ação do webhook ou o sub-workflow não fecham a falha de um caminho quebrado).\n// NOS: os nós que \"continuam se falhar\", [nó, saída de erro] (0 = o item com o campo error na saída normal; N = a saída de\n// erro N): se um deles falhou, a rodada não é sucesso. TODOS: os nós do workflow. As duas listas são geradas; o\n// verificar.mjs confere. PORTA: a chamada sem assinatura ou token certo nunca conta (DEC-119).\nconst NOS = [[\"Conferir e gravar a saída\", 0]];\nconst TODOS = [\"Webhook (saída da Maria)\", \"Conferir e gravar a saída\", \"Responder à Maria\"];\nconst PORTA = () => true;\nif (!PORTA()) return [];\nconst rodou = n => { try { return $(n).isExecuted === true; } catch (e) { return false; } };\nconst falhou = ([n, s]) => {\n  try {\n    const x = $(n);\n    if (!x.isExecuted) return false;\n    return s ? x.all(s).length > 0 : x.all().some(i => i && i.json && typeof i.json === 'object' && 'error' in i.json && Object.keys(i.json).length <= 3);\n  } catch (e) { return false; }\n};\nconst comErro = NOS.filter(falhou).map(([n]) => n);\nconst nos = TODOS.filter(n => rodou(n) && !comErro.includes(n));\nreturn [{ json: { workflow: $workflow.name, execucao: String($execution.id || ''), teve_erro: comErro.length > 0, nos: nos.concat(comErro) } }];"
+      },
+      "id": "94fb0da5-e08a-5ae5-b515-0389b76deb45",
+      "name": "Conferir erros da rodada",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -420,
+        400
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- DEC-349 (sql/192), o padrão dos monitores de rotina (o recovery threshold do Sentry Crons): soma a rodada só nas falhas\n-- abertas deste workflow cujo nó rodou nesta execução (o caminho dela), uma vez por execução; 3 seguidas, o 01 manda\n-- \"Voltou a funcionar\". Com erro de um nó que \"continua se falhar\", a sequência delas zera. Sem falha aberta, nada.\nSELECT rx_central_rodada_ok($1::text, $2::text, $3::boolean, $4::jsonb) AS falhas_com_sucesso;",
+        "options": {
+          "queryReplacement": "={{ [ $json.workflow, $json.execucao, $json.teve_erro, JSON.stringify($json.nos || []) ] }}"
+        }
+      },
+      "id": "fefccc6d-57b2-5030-964f-21701d1c2e2e",
+      "name": "Registrar rodada com sucesso",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        -160,
+        400
+      ],
+      "executeOnce": true,
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Webhook (saída da Maria)": {
+      "main": [
+        [
+          {
+            "node": "Conferir e gravar a saída",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Conferir erros da rodada",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Conferir e gravar a saída": {
+      "main": [
+        [
+          {
+            "node": "Responder à Maria",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Conferir erros da rodada": {
+      "main": [
+        [
+          {
+            "node": "Registrar rodada com sucesso",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "saveManualExecutions": false,
+    "saveDataErrorExecution": "none",
+    "saveDataSuccessExecution": "none",
+    "errorWorkflow": "lOXNywTs0XXrWmuu",
+    "timezone": "America/Sao_Paulo",
+    "executionOrder": "v1",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  }
+}

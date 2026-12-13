@@ -1,0 +1,66 @@
+{
+  "_sobre": "Workflow 10, Verificar silêncio humano (DEC-307): a última resposta da assistente foi 20 horas antes, e a pessoa volta com uma foto e um texto. Esperado: 12 horas sem mensagem abrem uma conversa nova, e conversa_iniciada = false (o arquivo que abre a conversa nova vai para a IA, que se apresenta). Dados inventados.",
+  "inicio": "Verificar silêncio humano",
+  "itens": [
+    {
+      "payload": [
+        {
+          "id": 8001,
+          "message_type": 1,
+          "private": false,
+          "created_at": "@EPOCHH-20@",
+          "content": "Olá, como posso ajudar?",
+          "sender": {
+            "type": "user",
+            "name": "Assistente RXSync"
+          }
+        },
+        {
+          "id": 9100,
+          "message_type": 0,
+          "private": false,
+          "created_at": "@EPOCHH-0@",
+          "content": "",
+          "attachments": [
+            {
+              "file_type": "file"
+            }
+          ]
+        },
+        {
+          "id": 9101,
+          "message_type": 0,
+          "private": false,
+          "created_at": "@EPOCHH-0@",
+          "content": "a doutora pode ver?"
+        }
+      ]
+    }
+  ],
+  "fixos": {
+    "Webhook": [
+      {
+        "body": {
+          "id": 9101,
+          "inbox": {
+            "id": 7701
+          },
+          "conversation": {
+            "id": 5101
+          }
+        }
+      }
+    ],
+    "Ler cadastro": [
+      {
+        "cliente_id": "msg-nova",
+        "pausa_humano_horas": "",
+        "inbox_id_teste": ""
+      }
+    ]
+  },
+  "ate": "Verificar silêncio humano",
+  "_espera": [
+    "\"_pendente\":{\"texto\":false,\"arquivo\":true,\"conversa_iniciada\":false}"
+  ]
+}

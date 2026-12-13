@@ -1,0 +1,132 @@
+{
+  "_sobre": "Workflow 12, rodada (DEC-311): a equipe marcou uma consulta nova direto no Reservio; a leitura pela data de criação a traz, ela entra na agenda da RXSync já conferida e é contada como \"nova\" em integracao_correcoes. (antes: psql -f scripts/cenarios/12_reservio_dados.sql)",
+  "inicio": "A cada 2 minutos",
+  "itens": [
+    {}
+  ],
+  "seguir": true,
+  "http": {
+    "GET /v2/businesses/b1/bookings?sort=-createdAt&include=event,client": {
+      "statusCode": 200,
+      "body": {
+        "data": [
+          {
+            "id": "bk-nova",
+            "type": "booking",
+            "attributes": {
+              "state": "confirmed",
+              "createdAt": "@DIA+0@T14:55:00Z",
+              "updatedAt": null,
+              "note": ""
+            },
+            "relationships": {
+              "event": {
+                "data": {
+                  "type": "event",
+                  "id": "ev-nova"
+                }
+              },
+              "client": {
+                "data": {
+                  "type": "client",
+                  "id": "cl-nova"
+                }
+              }
+            }
+          }
+        ],
+        "included": [
+          {
+            "type": "event",
+            "id": "ev-nova",
+            "attributes": {
+              "start": "@DIA+1@T16:00:00-03:00",
+              "end": "@DIA+1@T16:40:00-03:00"
+            },
+            "relationships": {
+              "resource": {
+                "data": {
+                  "type": "resource",
+                  "id": "r1"
+                }
+              },
+              "service": {
+                "data": {
+                  "type": "service",
+                  "id": "s40"
+                }
+              }
+            }
+          },
+          {
+            "type": "client",
+            "id": "cl-nova",
+            "attributes": {
+              "name": "Paciente Nova",
+              "phone": "+55 48 97777-6666"
+            }
+          }
+        ],
+        "links": {
+          "next": null
+        }
+      }
+    },
+    "GET /v2/businesses/b1/bookings/bk-old?include=event": {
+      "statusCode": 200,
+      "body": {
+        "data": {
+          "id": "bk-old",
+          "type": "booking",
+          "attributes": {
+            "state": "confirmed",
+            "createdAt": "@DIA-3@T14:00:00Z",
+            "updatedAt": null
+          },
+          "relationships": {
+            "event": {
+              "data": {
+                "type": "event",
+                "id": "ev-bk-old"
+              }
+            }
+          }
+        },
+        "included": [
+          {
+            "type": "event",
+            "id": "ev-bk-old",
+            "attributes": {
+              "start": "@DIA+1@T09:00:00-03:00",
+              "end": "@DIA+1@T09:40:00-03:00"
+            },
+            "relationships": {
+              "resource": {
+                "data": {
+                  "type": "resource",
+                  "id": "r1"
+                }
+              },
+              "service": {
+                "data": {
+                  "type": "service",
+                  "id": "s40"
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "_depois_sql": "SELECT status, externo_conferido_em IS NOT NULL AS conferida, to_char(inicio AT TIME ZONE 'America/Sao_Paulo', 'HH24:MI') AS hora, (SELECT string_agg(c.tipo || '/' || c.origem, ',') FROM integracao_correcoes c WHERE c.agendamento_id = a.id) AS corr FROM agendamentos a WHERE externo_id = 'bk-nova'",
+  "_espera": [
+    "\"status\":\"confirmado\"",
+    "\"conferida\":true",
+    "\"hora\":\"16:00\"",
+    "\"corr\":\"nova/leitura\""
+  ],
+  "_ambiente": {
+    "SIMULAR_AGORA": "@DIA+0@T12:00:00-03:00"
+  }
+}

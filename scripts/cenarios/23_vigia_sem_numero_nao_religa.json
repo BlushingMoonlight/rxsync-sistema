@@ -1,0 +1,31 @@
+{
+  "_sobre": "Workflow 23 (DEC-352, a Evolution sem responder o número): a assistente parou pela desconexão e o WhatsApp voltou, mas o fetchInstances não respondeu. Esperado: na dúvida, a assistente não volta (fechado em caso de dúvida), sem desconectar ninguém. (antes: psql -c \"INSERT INTO cadastro (cliente_id, nome_exibicao, email, plano, status, ativo, instancia_evolution, data_golive, inbox_id, inbox_id_whatsapp, numero_whatsapp, representante_nome, pausa_conexao_em) VALUES ('CLI-T352W', 'Clínica CLI-T352W', 'cli-t352w@clinica.test', 'Essencial', 'Ativo', 'NAO', 'cli-t352w', '2026-10-01 10:00:00', '9361', '9361', '5548999990000', 'Dra. Ana', '2026-12-11 18:00')\")",
+  "inicio": "Ler cadastros (vigia)",
+  "itens": [
+    {}
+  ],
+  "simular": {
+    "Estado (vigia)": [
+      {
+        "instance": {
+          "state": "open"
+        }
+      }
+    ],
+    "Ler motivo (vigia)": [
+      {
+        "data": ""
+      }
+    ]
+  },
+  "seguir": true,
+  "mostrar_corpo_http": true,
+  "_depois_sql": "SELECT c.ativo, e.valor->>'numero_duvida' AS duvida FROM cadastro c JOIN estado_workflows e ON e.workflow = '23_conexao' AND e.chave = c.cliente_id WHERE c.cliente_id = 'CLI-T352W'",
+  "_espera": [
+    "[{\"ativo\":\"NAO\",\"duvida\":\"true\"}]"
+  ],
+  "_nao_espera": [
+    "Desconectar o número trocado",
+    "\"ativo\":\"SIM\""
+  ]
+}

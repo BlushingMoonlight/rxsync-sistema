@@ -8,7 +8,7 @@
 // Uso: node scripts/ia_listas.mjs            mostra o que está diferente (sai com erro se houver)
 //      node scripts/ia_listas.mjs --gravar   escreve nos workflows e no SQL mais novo que cria a rx_central_ia_prompt
 // Quem usa: o verificar.mjs (confere que nada ficou diferente) e quem mudar a lista dos caminhos ou a dos ajustes.
-import fs from 'node:fs'; import path from 'node:path';
+import fs from 'node:fs'; import path from 'node:path'; import { mesmoConteudo } from './conteudo_json.mjs';
 const ler = f => JSON.parse(fs.readFileSync(f, 'utf8'));
 const norm = s => String(s == null ? '' : s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
 // Folhas e ações que as assistentes também podem citar (além das telas): conferidas com a lista dos caminhos.
@@ -72,11 +72,14 @@ const sqlTexto = t => "'" + t.replace(/'/g, "''") + "'";
 export function aplicar(gravar) {
   const L = listas(); const dif = [...L.erros];
   const arq = n => path.join('n8n', fs.readdirSync('n8n').find(x => x.startsWith(n + ' - ')));
-  const trocar = (f, fn) => { const w = ler(f), antes = JSON.stringify(w); fn(w); if (JSON.stringify(w) !== antes) { dif.push(`${f}: diferente das listas`); if (gravar) fs.writeFileSync(f, JSON.stringify(w, null, 2) + (fs.readFileSync(f, 'utf8').endsWith('\n') ? '\n' : '')); } };
+  const trocar = (f, fn) => { const w = ler(f), antes = structuredClone(w); fn(w); if (!mesmoConteudo(w, antes)) { dif.push(`${f}: diferente das listas`); if (gravar) fs.writeFileSync(f, JSON.stringify(w, null, 2) + (fs.readFileSync(f, 'utf8').endsWith('\n') ? '\n' : '')); } };
   const noDe = (w, nome, f) => { const n = w.nodes.find(x => x.name === nome); if (!n) dif.push(`${f}: falta o nó "${nome}"`); return n; };
   trocar(arq('13'), w => { const f = '13';
-    const ag = noDe(w, 'Agente IA (dono)', f); if (ag) { const sm = ag.parameters.options.systemMessage, m = sm.match(/\n12\. Lugares do painel:[^\n]*/);
-      if (!m) dif.push('13: não achei a regra 12 ("Lugares do painel") nas instruções do "Agente IA (dono)"'); else ag.parameters.options.systemMessage = sm.replace(m[0], () => '\n12. ' + L.regra13); }
+    // As instruções ficam no campo "sistema" do "Montar as instruções (dono)" (DEC-321).
+    const mi = noDe(w, 'Montar as instruções (dono)', f), ag = mi && (mi.parameters.assignments.assignments || []).find(a => a.name === 'sistema');
+    if (mi && !ag) dif.push('13: falta o campo "sistema" no "Montar as instruções (dono)"');
+    if (ag) { const sm = String(ag.value || ''), m = sm.match(/\n12\. Lugares do painel:[^\n]*/);
+      if (!m) dif.push('13: não achei a regra 12 ("Lugares do painel") nas instruções do "Montar as instruções (dono)"'); else ag.value = sm.replace(m[0], () => '\n12. ' + L.regra13); }
     const cc = noDe(w, 'Conferir caminhos da resposta', f); if (cc) cc.parameters.jsCode = L.no13;
     const va = noDe(w, 'Validar ação', f); if (va) { const m = va.parameters.jsCode.match(/\/\/ ajustes-ia: começo[\s\S]*?\/\/ ajustes-ia: fim/);
       if (!m) dif.push('13: não achei o bloco "ajustes-ia" no "Validar ação"'); else va.parameters.jsCode = va.parameters.jsCode.replace(m[0], () => L.blocoAjustes); } });

@@ -44,7 +44,7 @@
     ]
   },
   "_espera": [
-    "/webhook/agenda-reservio",
+    "sub-workflow 12 - Atendimento - Integração de agenda",
     "\"cliente_id\":\"rsv-cli\"",
     "\"conversa_id\":9810",
     "\"telefone\":\"+5548977776666\"",

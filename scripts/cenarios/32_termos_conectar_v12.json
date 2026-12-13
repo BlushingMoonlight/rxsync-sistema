@@ -1,0 +1,71 @@
+{
+  "_sobre": "Workflow 32 (DEC-290): conectar com a versão mais nova (a v12) passa e grava o aceite dela, sem chave nenhuma. (antes: psql -f scripts/cenarios/10_pagamento_dados.sql -f scripts/cenarios/32_asaas_dados.sql)",
+  "_sessao": "pag-ess",
+  "inicio": "Webhook (painel)",
+  "itens": [
+    {
+      "body": {
+        "acao": "conectar",
+        "dados": {
+          "chave": "$aact_hmlg_SOMENTEFORMATODECENARIOyyyyyyyy",
+          "aceite_termos": true,
+          "versao_termos": "@TERMOS@"
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-forwarded-for": "200.100.50.25, 10.0.0.1",
+        "user-agent": "Safari iPad",
+        "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
+      }
+    }
+  ],
+  "fixos": {
+    "Webhook (painel)": [
+      {
+        "body": {
+          "acao": "conectar",
+          "dados": {
+            "chave": "$aact_hmlg_SOMENTEFORMATODECENARIOyyyyyyyy",
+            "aceite_termos": true,
+            "versao_termos": "@TERMOS@"
+          }
+        },
+        "headers": {
+          "x-rxsync-origem": "rxsync-site-2026",
+          "x-forwarded-for": "200.100.50.25, 10.0.0.1",
+          "user-agent": "Safari iPad",
+          "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
+        }
+      }
+    ]
+  },
+  "_espera": [
+    "Asaas conectado à conta Consultório Teste",
+    "GET https://api-sandbox.asaas.com/v3/myAccount/commercialInfo/",
+    "POST https://api-sandbox.asaas.com/v3/webhooks",
+    "\"ambiente\":\"sandbox\",\"conta_nome\":\"Consultório Teste\",\"webhook_id\":\"wh_novo\",\"hash\":64,\"aceite\":\"@TERMOS@\",\"ip\":\"200.100.50.25\""
+  ],
+  "_nao_espera": [
+    "$aact_",
+    "12345678000199"
+  ],
+  "http": {
+    "GET /myAccount/commercialInfo/": {
+      "statusCode": 200,
+      "body": {
+        "tradingName": "Consultório Teste",
+        "cpfCnpj": "12345678000199",
+        "email": "x@exemplo.com"
+      }
+    },
+    "POST /webhooks": {
+      "statusCode": 200,
+      "body": {
+        "id": "wh_novo",
+        "url": "https://exemplo"
+      }
+    }
+  },
+  "_depois_sql": "SELECT ambiente, conta_nome, webhook_id, length(webhook_token_hash) AS hash, (SELECT versao FROM aceites_documentos WHERE cliente_id = 'pag-ess') AS aceite, (SELECT ip FROM aceites_documentos WHERE cliente_id = 'pag-ess') AS ip FROM integracoes_pagamento WHERE cliente_id = 'pag-ess'"
+}

@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 23 (sql/051, DEC-115): a pessoa da equipe pede o código para conectar o WhatsApp pelo painel. Esperado: recusa do banco (só o dono). (antes: psql -f scripts/cenarios/29_painel_dados.sql -f scripts/cenarios/29_equipe_dados.sql)",
+  "_sobre": "Workflow 23 (sql/051, DEC-115): a pessoa da equipe pede o código para conectar o WhatsApp pelo painel ANTES do go-live (o primeiro conectar, em que se escolhe o número). Esperado: recusa do banco (só o dono; depois do go-live, a equipe reconecta o mesmo número, sql/195, DEC-352: 23_conexao_equipe_reconecta.json). (antes: psql -f scripts/cenarios/29_painel_dados.sql -f scripts/cenarios/29_equipe_dados.sql -c \"UPDATE cadastro SET data_golive = '' WHERE cliente_id IN (SELECT cliente_id FROM painel_usuarios WHERE papel = 'equipe')\")",
   "inicio": "Webhook",
   "itens": [
     {

@@ -1,0 +1,28 @@
+{
+  "_sobre": "Workflow 29, entrar só com o e-mail e o código (DEC-280, revisão do CP-2): o e-mail sem painel recebe a resposta com exatamente as mesmas chaves do e-mail com painel (29_entrar_email_codigo): {ok, desafio, mensagem}, sem \"primeira\". (antes: psql -f scripts/cenarios/20_conta_dados.sql)",
+  "inicio": "Webhook",
+  "itens": [
+    {
+      "body": {
+        "acao": "entrar_email",
+        "dados": {
+          "email": "ninguem@clinica-conta.test"
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "user-agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 Safari/605.1.15",
+        "x-rxsync-aparelho": "iPad",
+        "x-real-ip": "10.0.0.9"
+      }
+    }
+  ],
+  "_espera": [
+    "Resposta: {\"ok\":true,\"desafio\":\"",
+    "\",\"mensagem\":\"Se o e-mail for de uma clínica com painel, o código chega em instantes. Ele vale 10 minutos.\"}"
+  ],
+  "_nao_espera": [
+    "\"primeira\"",
+    "Mandar código por e-mail"
+  ]
+}

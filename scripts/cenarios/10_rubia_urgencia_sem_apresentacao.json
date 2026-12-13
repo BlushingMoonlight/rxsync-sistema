@@ -1,0 +1,106 @@
+{
+  "_sobre": "Workflow 10, Preparar a resposta (DEC-307): conversa nova, mas é urgência (a IA acionou a equipe por urgência e respondeu o texto de urgência da clínica). Esperado: a urgência sai exatamente como a clínica escreveu, sem a apresentação na frente. Dados inventados.",
+  "inicio": "Preparar a resposta",
+  "itens": [
+    {
+      "seguir": true
+    }
+  ],
+  "mostrar_corpo_http": true,
+  "fixos": {
+    "Webhook": [
+      {
+        "body": {
+          "event": "message_created",
+          "message_type": "incoming",
+          "id": 9303,
+          "content": "Estou com muita falta de ar",
+          "account": {
+            "id": 1
+          },
+          "inbox": {
+            "id": 7701
+          },
+          "conversation": {
+            "id": 5301,
+            "inbox_id": 7701,
+            "meta": {
+              "assignee": null,
+              "sender": {
+                "phone_number": "+5547999990003",
+                "name": "Paciente Inventada"
+              }
+            }
+          },
+          "sender": {
+            "phone_number": "+5547999990003",
+            "name": "Paciente Inventada"
+          }
+        }
+      }
+    ],
+    "Ler cadastro": [
+      {
+        "cliente_id": "CLI-RUB",
+        "nome_exibicao": "Clínica Inventada",
+        "saudacao": "Olá! Aqui é a Rúbia, da Clínica Inventada.",
+        "resposta_urgencia": "Procure agora o pronto-socorro mais próximo ou ligue 192.",
+        "recursos": {}
+      }
+    ],
+    "Montar": [
+      {
+        "historico": "...",
+        "faq": "",
+        "ultima_pergunta_txt": "",
+        "apresentacao": "Oi, aqui é a Rúbia, assistente virtual da Clínica Inventada.",
+        "nome_assistente": "Rúbia",
+        "primeira": true,
+        "inicio_conversa": "@EPOCHH-0@",
+        "chamado_aberto": false
+      }
+    ],
+    "Resolver mensagem": [
+      {
+        "mensagem_final": "Estou com muita falta de ar"
+      }
+    ],
+    "Conferir antes de enviar": [
+      {
+        "payload": [
+          {
+            "id": 9303,
+            "message_type": 0,
+            "private": false,
+            "created_at": "@EPOCHH-0@",
+            "content": "Estou com muita falta de ar"
+          }
+        ]
+      }
+    ],
+    "Agente IA": [
+      {
+        "output": "Procure agora o pronto-socorro mais próximo ou ligue 192.",
+        "intermediateSteps": [
+          {
+            "action": {
+              "tool": "acionar_equipe",
+              "toolInput": {
+                "tipo": "urgencia",
+                "motivo": "Falta de ar"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "ate": "Juntar os balões",
+  "_espera": [
+    "\"content\":\"Procure agora o pronto-socorro mais próximo ou ligue 192.\"",
+    "\"baloes\":1"
+  ],
+  "_nao_espera": [
+    "assistente virtual"
+  ]
+}

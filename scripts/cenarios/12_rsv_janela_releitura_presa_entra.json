@@ -1,0 +1,291 @@
+{
+ "_sobre": "Workflow 12, rodada (DEC-312, o incidente de 08/12/2026): a releitura geral das reservas está no meio (a página 7) e essa página tem uma reserva antiga cujo horário não existe mais. Antes, a releitura ficava parada nessa página e só lia as páginas antigas: a consulta marcada para hoje no Reservio nunca entrava. Agora a leitura pela data da consulta (de hoje a 60 dias) acha o horário de hoje que a RXSync não tem, busca a reserva dele e a traz; a releitura geral não para numa reserva antiga sem horário; e a contagem \"Reservio hoje / RXSync hoje\" fica gravada e vai à Central (antes: psql -f scripts/cenarios/12_reservio_dados.sql -c \"UPDATE integracoes_agenda SET leitura_completa = false, leitura_link = 'https://api.reservio.com/v2/businesses/b1/bookings?sort=-createdAt&include=event,client&page=7', cursor_em = NULL WHERE cliente_id = 'rsv-cli'\")",
+ "inicio": "A cada 2 minutos",
+ "itens": [
+  {}
+ ],
+ "seguir": true,
+ "http": {
+  "GET /v2/businesses/b1/bookings?sort=-createdAt&include=event,client&page=7": {
+   "statusCode": 200,
+   "body": {
+    "data": [
+     {
+      "id": "bk-velha",
+      "type": "booking",
+      "attributes": {
+       "state": "confirmed",
+       "createdAt": "@DIA-400@T10:00:00Z",
+       "updatedAt": null,
+       "note": ""
+      },
+      "relationships": {
+       "event": {
+        "data": {
+         "type": "event",
+         "id": "ev-velha"
+        }
+       },
+       "client": {
+        "data": {
+         "type": "client",
+         "id": "cl-velha"
+        }
+       }
+      }
+     }
+    ],
+    "included": [
+     {
+      "type": "client",
+      "id": "cl-velha",
+      "attributes": {
+       "name": "Paciente Velha",
+       "phone": "+55 48 90000-0001"
+      }
+     }
+    ],
+    "links": {
+     "next": null
+    }
+   }
+  },
+  "GET /v2/businesses/b1/bookings/bk-old?include=event": {
+   "statusCode": 200,
+   "body": {
+    "data": {
+     "id": "bk-old",
+     "type": "booking",
+     "attributes": {
+      "state": "confirmed",
+      "createdAt": "@DIA-3@T14:00:00Z",
+      "updatedAt": null
+     },
+     "relationships": {
+      "event": {
+       "data": {
+        "type": "event",
+        "id": "ev-bk-old"
+       }
+      }
+     }
+    },
+    "included": [
+     {
+      "type": "event",
+      "id": "ev-bk-old",
+      "attributes": {
+       "start": "@DIA+1@T09:00:00-03:00",
+       "end": "@DIA+1@T09:40:00-03:00",
+       "eventType": "appointment"
+      },
+      "relationships": {
+       "resource": {
+        "data": {
+         "type": "resource",
+         "id": "r1"
+        }
+       },
+       "service": {
+        "data": {
+         "type": "service",
+         "id": "s40"
+        }
+       }
+      }
+     }
+    ]
+   }
+  },
+  "GET /v2/businesses/b1/events?sort=-start": {
+   "statusCode": 200,
+   "body": {
+    "data": [
+     {
+      "type": "event",
+      "id": "ev-longe",
+      "attributes": {
+       "start": "@DIA+90@T09:00:00-03:00",
+       "end": "@DIA+90@T09:40:00-03:00",
+       "eventType": "appointment"
+      },
+      "relationships": {
+       "resource": {
+        "data": {
+         "type": "resource",
+         "id": "r1"
+        }
+       },
+       "service": {
+        "data": {
+         "type": "service",
+         "id": "s40"
+        }
+       }
+      }
+     },
+     {
+      "type": "event",
+      "id": "ev-bk-old",
+      "attributes": {
+       "start": "@DIA+1@T09:00:00-03:00",
+       "end": "@DIA+1@T09:40:00-03:00",
+       "eventType": "appointment"
+      },
+      "relationships": {
+       "resource": {
+        "data": {
+         "type": "resource",
+         "id": "r1"
+        }
+       },
+       "service": {
+        "data": {
+         "type": "service",
+         "id": "s40"
+        }
+       }
+      }
+     },
+     {
+      "type": "event",
+      "id": "ev-hoje",
+      "attributes": {
+       "start": "@DIA+0@T15:00:00-03:00",
+       "end": "@DIA+0@T15:40:00-03:00",
+       "eventType": "appointment"
+      },
+      "relationships": {
+       "resource": {
+        "data": {
+         "type": "resource",
+         "id": "r1"
+        }
+       },
+       "service": {
+        "data": {
+         "type": "service",
+         "id": "s40"
+        }
+       }
+      }
+     },
+     {
+      "type": "event",
+      "id": "ev-ontem",
+      "attributes": {
+       "start": "@DIA-1@T17:00:00-03:00",
+       "end": "@DIA-1@T17:40:00-03:00",
+       "eventType": "appointment"
+      },
+      "relationships": {
+       "resource": {
+        "data": {
+         "type": "resource",
+         "id": "r1"
+        }
+       },
+       "service": {
+        "data": {
+         "type": "service",
+         "id": "s40"
+        }
+       }
+      }
+     }
+    ],
+    "included": [],
+    "links": {
+     "next": null
+    }
+   }
+  },
+  "GET /v2/businesses/b1/bookings?filter[booking.event.id]=ev-hoje&include=event,client": {
+   "statusCode": 200,
+   "body": {
+    "data": [
+     {
+      "id": "bk-hoje",
+      "type": "booking",
+      "attributes": {
+       "state": "confirmed",
+       "createdAt": "@DIA-1@T23:00:00Z",
+       "updatedAt": null,
+       "note": ""
+      },
+      "relationships": {
+       "event": {
+        "data": {
+         "type": "event",
+         "id": "ev-hoje"
+        }
+       },
+       "client": {
+        "data": {
+         "type": "client",
+         "id": "cl-hoje"
+        }
+       }
+      }
+     }
+    ],
+    "included": [
+     {
+      "type": "event",
+      "id": "ev-hoje",
+      "attributes": {
+       "start": "@DIA+0@T15:00:00-03:00",
+       "end": "@DIA+0@T15:40:00-03:00",
+       "eventType": "appointment"
+      },
+      "relationships": {
+       "resource": {
+        "data": {
+         "type": "resource",
+         "id": "r1"
+        }
+       },
+       "service": {
+        "data": {
+         "type": "service",
+         "id": "s40"
+        }
+       }
+      }
+     },
+     {
+      "type": "client",
+      "id": "cl-hoje",
+      "attributes": {
+       "name": "Paciente Hoje",
+       "phone": "+55 48 97777-1111"
+      }
+     }
+    ],
+    "links": {
+     "next": null
+    }
+   }
+  }
+ },
+ "_depois_sql": "SELECT (SELECT json_agg(json_build_object('eid', externo_id, 'st', status, 'hora', to_char(inicio AT TIME ZONE 'America/Sao_Paulo', 'DD HH24:MI'), 'aviso', externo_aviso) ORDER BY externo_id) FROM agendamentos WHERE cliente_id = 'rsv-cli' AND externo_id IS NOT NULL) AS consultas, (SELECT json_build_object('link', leitura_link, 'completa', leitura_completa, 'cont', janela_contagem, 'jlink', janela_link, 'aviso', janela_aviso_em IS NOT NULL, 'ign', janela_ignorar ? 'ev-hoje', 'jem', to_char(janela_em AT TIME ZONE 'America/Sao_Paulo', 'DD HH24:MI')) FROM integracoes_agenda WHERE cliente_id = 'rsv-cli') AS integ, (SELECT json_agg(json_build_object('tipo', tipo, 'resolvida', resolvido_em IS NOT NULL, 'por', resolvido_por)) FROM integracao_pendencias WHERE cliente_id = 'rsv-cli') AS pend, (SELECT string_agg(tipo || '/' || origem, ',' ORDER BY id) FROM integracao_correcoes WHERE cliente_id = 'rsv-cli') AS corr",
+ "_espera": [
+  "\"eid\":\"bk-hoje\",\"st\":\"confirmado\",\"hora\":\"",
+  " 15:00\"",
+  "\"link\":null",
+  "\"completa\":true",
+  "\"reservio_hoje\":1",
+  "\"rxsync_hoje\":1",
+  "\"igual\":true",
+  "\"aviso\":true",
+  "Reservio hoje: 1 / RXSync hoje: 1",
+  "\"corr\":\"nova/leitura\""
+ ],
+ "_ambiente": {
+  "SIMULAR_AGORA": "@DIA+0@T12:00:00-03:00"
+ },
+ "mostrar_corpo_http": true,
+ "_nao_espera": [
+  "\"jlink\":\""
+ ]
+}

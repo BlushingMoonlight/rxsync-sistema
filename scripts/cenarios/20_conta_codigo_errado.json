@@ -1,0 +1,32 @@
+{
+  "_sobre": "Workflow 20, criar a conta (DEC-280): código errado. A página recebe \"não confere\", a conta não nasce, a tentativa conta no código e nenhum e-mail sai. (antes: psql -f scripts/cenarios/20_conta_dados.sql)",
+  "inicio": "Webhook",
+  "seguir": true,
+  "itens": [
+    {
+      "body": {
+        "acao": "conta_confirmar",
+        "dados": {
+          "email": "lead@clinica-conta.test",
+          "codigo": "654321"
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-forwarded-for": "200.100.50.25",
+        "user-agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) Safari/604.1"
+      }
+    }
+  ],
+  "_espera": [
+    "\"ok\":false",
+    "\"campo\":\"codigo\"",
+    "[{\"status\":\"Lead sem aceite\",\"tentativas\":1,\"fim\":\"\"}]"
+  ],
+  "_nao_espera": [
+    "Mandar e-mail da conta",
+    "Notificar (conta nova)",
+    "\"sessao\""
+  ],
+  "_depois_sql": "SELECT c.status, k.tentativas, k.fim FROM cadastro c JOIN conta_codigos k USING (cliente_id) WHERE c.cliente_id = 'CLI-CT-L'"
+}

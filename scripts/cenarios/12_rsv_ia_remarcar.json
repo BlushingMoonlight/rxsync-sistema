@@ -1,19 +1,17 @@
 {
   "_sobre": "Workflow 12, assistente (decisão 4): remarcar = reserva nova no Reservio (a API não muda nem cancela) e a mesma consulta muda de horário; a reserva antiga vira pendência \"cancelar_antiga\" para a equipe, com quem pediu (o paciente). (antes: psql -f scripts/cenarios/12_reservio_dados.sql)",
-  "inicio": "Webhook (assistente)",
+  "inicio": "Quando chamado (24 ou IA do 10)",
   "itens": [
     {
-      "body": {
-        "cliente_id": "rsv-cli",
-        "conversa_id": "0",
-        "conta_id": "1",
-        "telefone": "5548988887777",
-        "acao": "remarcar",
-        "inicio_atual": "@DIA+1@T09:00:00-03:00",
-        "inicio": "@DIA+1@T11:05:00-03:00",
-        "recurso_id": ""
-      },
-      "headers": {}
+      "cliente_id": "rsv-cli",
+      "conversa_id": "0",
+      "conta_id": "1",
+      "telefone": "5548988887777",
+      "acao": "remarcar",
+      "inicio_atual": "@DIA+1@T09:00:00-03:00",
+      "inicio": "@DIA+1@T11:05:00-03:00",
+      "recurso_id": "",
+      "origem": "ia_atendimento"
     }
   ],
   "http": {
