@@ -1,0 +1,40 @@
+{
+  "_sobre": "Workflow 13 (DEC-369): a remarcação da consulta que já tem o serviço do Reservio fica como antes, também com o nome de um serviço de lá: sem o código e sem o forcar (o 12 usa o serviço da consulta). Dados inventados. (antes: psql -f scripts/cenarios/12_reservio_dados.sql -c \"UPDATE cadastro SET dono_pode_editar = 'SIM', assistente_dono_ativa = 'SIM' WHERE cliente_id IN ('rsv-cli', 'rsv-sem')\")",
+  "inicio": "Ler cadastro (ação)",
+  "itens": [
+    {}
+  ],
+  "ate": "Tipo de ação",
+  "fixos": {
+    "Ferramenta do assistente": [
+      {
+        "acao": "editar",
+        "dados": {
+          "nome": "Paciente Inventado",
+          "telefone": "48900000001",
+          "servico": "Retorno presencial",
+          "inicio": "@DIA+2@T10:00:00-03:00",
+          "fim": "@DIA+2@T10:40:00-03:00",
+          "observacoes": "",
+          "encaixe": false,
+          "medico_id": "",
+          "tipo_consulta_id": "",
+          "enviar_link": false,
+          "id": "9901"
+        },
+        "cliente_id": "rsv-cli",
+        "sessao": "",
+        "ip": "",
+        "nav": ""
+      }
+    ]
+  },
+  "_espera": [
+    "\"acao\":\"agenda_editar\"",
+    "\"forcar\":false"
+  ],
+  "_nao_espera": [
+    "reservio_servico_id",
+    "servico_reservio"
+  ]
+}

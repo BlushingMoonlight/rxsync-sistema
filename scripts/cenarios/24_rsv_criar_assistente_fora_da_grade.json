@@ -1,0 +1,70 @@
+{
+  "_sobre": "Workflow 24 com o Reservio (DEC-369, sem mudança no 24): a consulta que o assistente de gestão marca com o serviço do Reservio chega com forcar = true, como a da Nova consulta, e não passa pela grade da RXSync: fora dela (19h20, a grade vai até as 18h), o pedido segue ao 12, que confere no Reservio. (antes: psql -f scripts/cenarios/12_reservio_dados.sql)",
+  "_sessao": "rsv-cli",
+  "inicio": "Porteiro",
+  "itens": [
+    {
+      "body": {
+        "acao": "agenda_criar",
+        "origem": "assistente",
+        "cliente_id": "rsv-cli",
+        "codigo": "",
+        "dados": {
+          "nome_paciente": "Paciente Inventado",
+          "telefone_paciente": "48900000001",
+          "servico": "Retorno presencial",
+          "inicio": "@DIA+1@T19:20:00-03:00",
+          "fim": "@DIA+1@T20:05:00-03:00",
+          "observacoes": "",
+          "forcar": true,
+          "reservio_servico_id": "s45"
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
+      }
+    }
+  ],
+  "ate": "Pedido ao 12",
+  "fixos": {
+    "Webhook": [
+      {
+        "body": {
+          "acao": "agenda_criar",
+          "origem": "assistente",
+          "cliente_id": "rsv-cli",
+          "codigo": "",
+          "dados": {
+            "nome_paciente": "Paciente Inventado",
+            "telefone_paciente": "48900000001",
+            "servico": "Retorno presencial",
+            "inicio": "@DIA+1@T19:20:00-03:00",
+            "fim": "@DIA+1@T20:05:00-03:00",
+            "observacoes": "",
+            "forcar": true,
+            "reservio_servico_id": "s45"
+          }
+        },
+        "headers": {
+          "x-rxsync-origem": "rxsync-site-2026",
+          "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
+        }
+      }
+    ]
+  },
+  "_espera": [
+    "\"origem\":\"assistente\"",
+    "\"servico_id\":\"s45\"",
+    "\"acao\":\"agenda_criar\"",
+    "\"servico\":\"Retorno presencial\""
+  ],
+  "_nao_espera": [
+    "escolha o serviço do Reservio",
+    "fora_da_grade"
+  ],
+  "_ambiente": {
+    "SIMULAR_AGORA": "@DIA+0@T12:00:00-03:00"
+  },
+  "_depois_sql": "SELECT servico, criado_por FROM agendamentos WHERE cliente_id = 'rsv-cli' AND nome_paciente = 'Paciente Inventado'"
+}

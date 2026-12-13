@@ -1,0 +1,40 @@
+{
+  "_sobre": "Workflow 13 (DEC-369): com o Reservio conectado, a consulta marcada pelo assistente com o serviço do Reservio vai ao painel com forcar = true, a mesma regra da Nova consulta: quem confere o horário é o Reservio, não a grade da RXSync. Dados inventados. (antes: psql -f scripts/cenarios/12_reservio_dados.sql -c \"UPDATE cadastro SET dono_pode_editar = 'SIM', assistente_dono_ativa = 'SIM' WHERE cliente_id IN ('rsv-cli', 'rsv-sem')\")",
+  "inicio": "Ler cadastro (ação)",
+  "itens": [
+    {}
+  ],
+  "ate": "Tipo de ação",
+  "fixos": {
+    "Ferramenta do assistente": [
+      {
+        "acao": "criar",
+        "dados": {
+          "nome": "Paciente Inventado",
+          "telefone": "48900000001",
+          "servico": "Retorno presencial",
+          "inicio": "2027-03-02T10:00:00-03:00",
+          "fim": "2027-03-02T10:45:00-03:00",
+          "observacoes": "",
+          "encaixe": false,
+          "medico_id": "",
+          "tipo_consulta_id": "",
+          "enviar_link": false
+        },
+        "cliente_id": "rsv-cli",
+        "sessao": "",
+        "ip": "",
+        "nav": ""
+      }
+    ]
+  },
+  "_espera": [
+    "\"acao\":\"agenda_criar\"",
+    "\"reservio_servico_id\":\"s45\"",
+    "\"forcar\":true"
+  ],
+  "_nao_espera": [
+    "servico_reservio",
+    "\"forcar\":false"
+  ]
+}

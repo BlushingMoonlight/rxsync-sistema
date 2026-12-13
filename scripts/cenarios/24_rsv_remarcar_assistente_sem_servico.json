@@ -1,0 +1,71 @@
+{
+  "_sobre": "Workflow 24 com o Reservio (DEC-369, sem mudança no 24): a remarcação pelo assistente de gestão da consulta sem serviço do Reservio (a tarefa Lance no Reservio) chega com o código do serviço e forcar = true, e o \"Pedido ao 12\" passa ao 12 o serviço, a remarcação e quem remarcou (assistente). (antes: psql -f scripts/cenarios/12_reservio_dados.sql -c \"INSERT INTO agendamentos (id, cliente_id, nome_paciente, telefone_paciente, servico, inicio, fim, status, criado_por, criado_em) VALUES (9905, 'rsv-cli', 'Paciente Inventado', '48900000001', 'consulta', '@DIA+1@T15:00:00Z', '@DIA+1@T15:40:00Z', 'confirmado', 'manual', now())\")",
+  "_sessao": "rsv-cli",
+  "inicio": "Porteiro",
+  "itens": [
+    {
+      "body": {
+        "acao": "agenda_editar",
+        "origem": "assistente",
+        "cliente_id": "rsv-cli",
+        "codigo": "",
+        "dados": {
+          "id": "9905",
+          "nome_paciente": "Paciente Inventado",
+          "telefone_paciente": "48900000001",
+          "servico": "Primeira consulta presencial",
+          "inicio": "@DIA+2@T10:00:00-03:00",
+          "fim": "@DIA+2@T10:40:00-03:00",
+          "observacoes": "",
+          "forcar": true,
+          "reservio_servico_id": "s40"
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
+      }
+    }
+  ],
+  "ate": "Pedido ao 12",
+  "fixos": {
+    "Webhook": [
+      {
+        "body": {
+          "acao": "agenda_editar",
+          "origem": "assistente",
+          "cliente_id": "rsv-cli",
+          "codigo": "",
+          "dados": {
+            "id": "9905",
+            "nome_paciente": "Paciente Inventado",
+            "telefone_paciente": "48900000001",
+            "servico": "Primeira consulta presencial",
+            "inicio": "@DIA+2@T10:00:00-03:00",
+            "fim": "@DIA+2@T10:40:00-03:00",
+            "observacoes": "",
+            "forcar": true,
+            "reservio_servico_id": "s40"
+          }
+        },
+        "headers": {
+          "x-rxsync-origem": "rxsync-site-2026",
+          "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
+        }
+      }
+    ]
+  },
+  "_espera": [
+    "\"origem\":\"assistente\"",
+    "\"servico_id\":\"s40\"",
+    "\"acao\":\"agenda_editar\"",
+    "\"id\":\"9905\""
+  ],
+  "_nao_espera": [
+    "escolha o serviço do Reservio"
+  ],
+  "_ambiente": {
+    "SIMULAR_AGORA": "@DIA+0@T12:00:00-03:00"
+  },
+  "_depois_sql": "SELECT servico, inicio FROM agendamentos WHERE id = 9905"
+}

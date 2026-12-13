@@ -21,7 +21,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-369**; a DEC-368 (o assistente de gestão e o serviço do Reservio, #220), a DEC-367 (o refino visual), a DEC-366 (o servidor do aviso do arrastar para remarcar), a DEC-365 (a parte 1 do Reservio, #220), a DEC-364 (os avisos do workflow 10), a DEC-363 (o arrastar para remarcar), a DEC-362 (o Pacote B da #265), a DEC-360 e a DEC-361 já entraram; estão reservadas a DEC-354 (do #450, tirar uma clínica do programa de indicação) e a DEC-356; a DEC-355, a DEC-357 (do #470, o registro e o limite da leitura do orquestrador), a DEC-358 e a DEC-359 já entraram; a DEC-347 está reservada para outro PR; a DEC-342 é do #450 (indicação); as DEC-295 a DEC-310 são dos PRs da pilha aberta em 08/12/2026, e as DEC-311 a DEC-313, dos consertos do Reservio),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-370**; a DEC-369 (as sobras do #479: a grade e a remarcação com o Reservio, #220), a DEC-368 (o assistente de gestão e o serviço do Reservio, #220), a DEC-367 (o refino visual), a DEC-366 (o servidor do aviso do arrastar para remarcar), a DEC-365 (a parte 1 do Reservio, #220), a DEC-364 (os avisos do workflow 10), a DEC-363 (o arrastar para remarcar), a DEC-362 (o Pacote B da #265), a DEC-360 e a DEC-361 já entraram; estão reservadas a DEC-354 (do #450, tirar uma clínica do programa de indicação) e a DEC-356; a DEC-355, a DEC-357 (do #470, o registro e o limite da leitura do orquestrador), a DEC-358 e a DEC-359 já entraram; a DEC-347 está reservada para outro PR; a DEC-342 é do #450 (indicação); as DEC-295 a DEC-310 são dos PRs da pilha aberta em 08/12/2026, e as DEC-311 a DEC-313, dos consertos do Reservio),
 correspondente.
 
 ## Índice
@@ -369,6 +369,7 @@ correspondente.
 | [DEC-336](#dec-336) | As mensagens que chegam com o WhatsApp desconectado não são respondidas na reconexão (fica a DEC-272) | vigente | — |
 | [DEC-337](#dec-337) | A `RX-TESTE` é a clínica de teste da cobrança (`sql/180`) e do roteiro de testes; o workflow 02 aceita a `RX-TESTE` | vigente | — |
 | [DEC-343](#dec-343) | APAGA DADO: a clínica de teste antiga, `RX-TESTE-INTERNA`, sai do banco de produção pelo "Excluir" da Central (`sql/186`), com o ok do Jean e o snapshot do dia | vigente | — |
+| [DEC-369](#dec-369) | O assistente de gestão com o Reservio segue a Nova consulta: marcando com o serviço de lá, vai `forcar = true` e quem confere o horário é o Reservio (não a grade da RXSync); a remarcação da consulta sem serviço do Reservio (a tarefa "Lance no Reservio") usa a mesma escolha do serviço (entende ou pergunta, nunca inventa); só o 13 muda | vigente | — |
 | [DEC-368](#dec-368) | O assistente de gestão escolhe o serviço do Reservio ao marcar: entende ou pergunta pelo nome dos serviços de lá (a lista que o 12 lê), confere o nome no "Validar ação" (nunca por parecido) e manda o código pelo 24 ao 12; o nome que não bate não marca nada e volta com os nomes; sem o Reservio, nada muda | vigente | — |
 | [DEC-367](#dec-367) | O refino visual: o plano enxuto do Jean (as 10 respostas) e a etapa 0, o Âncora refinado (só a Inter, a escala de 8 tamanhos, título de uma cor, cantos, borda suave das listas, tempos até 250 ms, sombra só no que flutua, margem do foco) e o conferidor de SEO e velocidade na CI do `rxsync` | vigente | — |
 | [DEC-366](#dec-366) | Arrastar para remarcar: o servidor (o 24 e o `sql/200`): o mesmo `agenda_editar`, o aviso espera 1 minuto no banco e é conferido de novo na hora, o "Desfazer" o segura, o texto fixo da prancheta; os horários livres da consulta (`agenda_livres`) e a prévia do texto (`agenda_aviso_previa`) | vigente | — |
@@ -11424,7 +11425,51 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
   Reservio da clínica); só a lista dos serviços marcados para a assistente dos pacientes (a equipe marca também o que a
   assistente não oferece, como na Nova consulta); mudar o 12 ou o 24 (não precisou); o `forcar` da Nova consulta (o 13
   continua passando pela conferência da grade da RXSync, como hoje).
-- **Situação:** vigente.
+- **Situação:** vigente; completada pela [DEC-369](#dec-369) (o `forcar` da Nova consulta e a remarcação da consulta sem
+  serviço do Reservio).
 - **Código antigo:** —
 - **Origem:** a parte 2 da #220, primeiro item, decidido pelo Jean e trazido pelo orquestrador em 13/12/2026.
 - **Mapa:** `docs/mapa/atendimento.md` (as seções do 12 e do 13 e as decisões).
+
+### DEC-369
+**O assistente de gestão com o Reservio segue a Nova consulta: a grade é do Reservio, e a remarcação sem serviço pede o serviço**
+- **Data:** 13/12/2026.
+- **Contexto:** as duas sobras do #479 (DEC-368), trazidas pelo orquestrador. Lido no código: (1) a Nova consulta do
+  painel, com o serviço do Reservio escolhido, manda `forcar = true` ("quem confere é o Reservio"); o 13 mandava
+  `forcar = false` (só o "encaixe" o ligava), e o 24 recusava com `fora_da_grade` o horário livre no Reservio fora da
+  grade da RXSync, antes de chegar ao 12; (2) na remarcação, o "Levar ao Reservio" do 12 já usa o `servico_id` que vem do
+  24 antes do serviço da própria consulta, e o "Pedido ao 12" do 24 já o passa também no `agenda_editar`; o 13 só não
+  mandava. A consulta que virou a tarefa "Lance no Reservio" (sem serviço de lá), remarcada pelo assistente, virava outra
+  vez a mesma tarefa. A cópia do n8n pedida antes desta decisão (13/12/2026) não mudou nada.
+- **Decisão:**
+  - **só o 13 muda.** Nada muda no 10, no 12, no 24, no painel nem na API (26 a 28);
+  - **a grade:** quando o "Validar ação" manda o `reservio_servico_id`, manda junto `forcar = true`, como a Nova consulta:
+    o 24 não confere a grade nem o conflito da RXSync, e quem confere é o 12, na hora, nos horários livres do Reservio e no
+    que a RXSync ocupa e o Reservio não sabe (DEC-173); se o Reservio recusar, a consulta não é criada (ou volta ao
+    horário de antes) e a IA recebe o motivo e os horários livres. O que vale para a Nova consulta vale aqui também: se o
+    Reservio não responder na hora, a consulta fica na RXSync e a rodada de 2 em 2 minutos tenta lançar lá;
+  - **a remarcação sem serviço:** com o Reservio conectado, o "Ler cadastro (ação)" lê, ao editar, o horário da consulta e
+    se ela está sem um serviço do Reservio que o 12 saiba usar (a mesma ordem do "Levar ao Reservio": nem o da consulta,
+    nem o único marcado; só a consulta que o 12 leva ao Reservio: confirmada, não bloqueio, ligada a uma reserva ou criada
+    depois da conexão). Se for remarcada (outro início ou outro fim), vale a escolha da DEC-368: o nome bateu, o pedido
+    leva o nome de lá, o código e `forcar = true`, e a reserva sai na hora; não bateu (ou veio vazio), nada muda e a
+    ferramenta devolve `erro: servico_reservio` com os nomes ("Nada foi mudado"), para a IA perguntar; as instruções
+    dizem isso à IA;
+  - **fica como antes:** a remarcação da consulta que já tem o serviço do Reservio (sem o código e sem o `forcar`; o 12
+    usa o serviço dela), a correção do nome, do telefone ou das observações sem mudar o horário, e tudo na clínica sem o
+    Reservio (a lista e a consulta vêm vazias, e o pedido ao 24 fica idêntico ao de antes).
+  Cenários: `13_reservio_criar_sem_grade`, `13_reservio_criar_sem_reservio_grade`, `13_reservio_remarcar_sem_servico_certo`,
+  `13_reservio_remarcar_sem_servico_pergunta`, `13_reservio_remarcar_sem_servico_so_nome`,
+  `13_reservio_remarcar_com_servico_igual`, `24_rsv_criar_assistente_fora_da_grade`,
+  `24_rsv_remarcar_assistente_sem_servico` e `12_rsv_24_remarcar_assistente_sem_servico`; os três do 13 que conferem o
+  recurso novo falham com o 13 de antes, e o do 24 fora da grade, com `forcar = false`, recebe `fora_da_grade`.
+- **Por quê:** com o Reservio, os horários e a duração vêm de lá (DEC-173); a grade copiada da RXSync recusava um horário
+  que o Reservio aceita, e só o assistente passava por ela. A consulta que ficou sem serviço só sai da tarefa à mão com o
+  serviço certo, e o assistente já sabe perguntar.
+- **Descartado:** o `forcar` também na remarcação da consulta que já tem o serviço (não foi pedido e mudaria a remarcação
+  de hoje da clínica que usa o Reservio; fica nas Pendências do PR); pedir o serviço em qualquer edição da consulta sem
+  serviço (corrigir o nome não precisa); mudar o 12 ou o 24 (não precisou).
+- **Situação:** vigente. Completa a [DEC-368](#dec-368).
+- **Código antigo:** —
+- **Origem:** as Pendências do #479 (a parte 2 da #220), trazidas pelo orquestrador em 13/12/2026.
+- **Mapa:** `docs/mapa/atendimento.md` (a seção do 13 e as decisões).
