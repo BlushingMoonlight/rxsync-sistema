@@ -219,3 +219,6 @@ EXCEPTION WHEN others THEN
     'aviso_equipe', '⚠️ Central RXSync: erro interno na ação "' || p_acao || '" (código ' || SQLSTATE || ').');
 END $$;
 COMMENT ON FUNCTION rx_central_indicacoes(text, text, jsonb, text, text) IS 'Financeiro › "Ver as indicações" da Central (sql/147, DEC-297), pela rx_central_indicacoes_base; desde o sql/204 (DEC-374), a indicacao_marcar com o valor "fora" (tirar a clínica do programa, nível 2, com o motivo) ou "volta" (devolver), na ficha › Cobrança › bloco Indicação. O workflow 04 manda para cá.';
+
+-- A leitura do orquestrador (sql/194) passa a ler a tabela nova.
+SELECT rx_leitura_liberar();
