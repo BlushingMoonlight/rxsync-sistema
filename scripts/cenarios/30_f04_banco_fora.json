@@ -36,10 +36,10 @@
     ]
   },
   "falhar": [
-    "Marcar Pago"
+    "Marcar pago"
   ],
   "_espera": [
-    "o nó \"Marcar Pago\" falhou"
+    "o nó \"Marcar pago\" falhou"
   ],
   "_nao_espera": [
     "Responder ao Asaas"

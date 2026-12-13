@@ -1,6 +1,6 @@
 {
   "_sobre": "Workflow 00 (DEC-228): o n8n sem a variável NODE_FUNCTION_ALLOW_BUILTIN=crypto, mas com o Web Crypto. Esperado: a prova do GitHub é conferida pelo Web Crypto (o caminho de reserva) e o SQL é aplicado, como no 00_origem_aceita. (antes: psql -c \"INSERT INTO config_segredos (nome, valor) VALUES ('deploy_token', 'token-de-teste-dos-cenarios') ON CONFLICT (nome) DO UPDATE SET valor = EXCLUDED.valor\")",
-  "inicio": "Receber do GitHub",
+  "inicio": "Webhook (GitHub)",
   "itens": [
     {
       "headers": {
