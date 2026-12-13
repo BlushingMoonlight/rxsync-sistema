@@ -21,7 +21,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-367**; a DEC-365 (a parte 1 do Reservio, #220) já entrou; a DEC-366 está reservada (do #476, o servidor do arrastar para remarcar); a DEC-363 (o arrastar para remarcar), a DEC-362 (o Pacote B da #265), a DEC-360 e a DEC-361 já entraram; estão reservadas a DEC-364 (os avisos do workflow 10), a DEC-354 (do #450, tirar uma clínica do programa de indicação) e a DEC-356; a DEC-355, a DEC-357 (do #470, o registro e o limite da leitura do orquestrador), a DEC-358 e a DEC-359 já entraram; a DEC-347 está reservada para outro PR; a DEC-342 é do #450 (indicação); as DEC-295 a DEC-310 são dos PRs da pilha aberta em 08/12/2026, e as DEC-311 a DEC-313, dos consertos do Reservio),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-368**; a DEC-367 (o refino visual), a DEC-365 (a parte 1 do Reservio, #220), a DEC-364 (os avisos do workflow 10), a DEC-363 (o arrastar para remarcar), a DEC-362 (o Pacote B da #265), a DEC-360 e a DEC-361 já entraram; estão reservadas a DEC-366 (o arrastar para remarcar, a construção), a DEC-354 (do #450, tirar uma clínica do programa de indicação) e a DEC-356; a DEC-355, a DEC-357 (do #470, o registro e o limite da leitura do orquestrador), a DEC-358 e a DEC-359 já entraram; a DEC-347 está reservada para outro PR; a DEC-342 é do #450 (indicação); as DEC-295 a DEC-310 são dos PRs da pilha aberta em 08/12/2026, e as DEC-311 a DEC-313, dos consertos do Reservio),
 correspondente.
 
 ## Índice
@@ -369,10 +369,12 @@ correspondente.
 | [DEC-336](#dec-336) | As mensagens que chegam com o WhatsApp desconectado não são respondidas na reconexão (fica a DEC-272) | vigente | — |
 | [DEC-337](#dec-337) | A `RX-TESTE` é a clínica de teste da cobrança (`sql/180`) e do roteiro de testes; o workflow 02 aceita a `RX-TESTE` | vigente | — |
 | [DEC-343](#dec-343) | APAGA DADO: a clínica de teste antiga, `RX-TESTE-INTERNA`, sai do banco de produção pelo "Excluir" da Central (`sql/186`), com o ok do Jean e o snapshot do dia | vigente | — |
+| [DEC-367](#dec-367) | O refino visual: o plano enxuto do Jean (as 10 respostas) e a etapa 0, o Âncora refinado (só a Inter, a escala de 8 tamanhos, título de uma cor, cantos, borda suave das listas, tempos até 250 ms, sombra só no que flutua, margem do foco) e o conferidor de SEO e velocidade na CI do `rxsync` | vigente | — |
+| [DEC-364](#dec-364) | O 10 avisa mesmo quando a IA falha: o "Chamado aberto agora?" e o "Avisar (assinatura)?" sobem no desenho, acima do ramo da IA, e rodam antes dele; o aviso do dono não confirmado passa pelo "Avisar hoje (dono)?" e sai uma vez por dia (o `{success: true}` do Postgres não dispara o aviso) | vigente | — |
 | [DEC-365](#dec-365) | A #220 dividida: a parte 1 (o Reservio certo para quem já usa, sem recurso novo) está na `main`; o aviso "Lance também no Reservio" diz o que fazer conforme quem marcou (painel, assistente de gestão ou API); a parte 2 fica listada, para o Jean ordenar | vigente | — |
 | [DEC-363](#dec-363) | O arrastar para remarcar na Agenda aprovado (as 5 respostas do Jean): a janela ao soltar, o aviso ao paciente marcado e 1 minuto depois, com o Reservio sem "Desfazer", o bloqueio não arrasta, de 15 em 15 minutos; o código depois | vigente (aprovada, a construir) | — |
 | [DEC-362](#dec-362) | O Pacote B da #265, os nomes do n8n: os workflows 04, 05, 13 e 24 passam a "Central RXSync", "Coleta da Central", "Assistente de gestão" e "Painel da clínica"; os webhooks, os agendamentos, as notas principais e as maiúsculas no padrão da DEC-239; "Precisa de você" no aviso interno do 10; a nota "Sair do sandbox" com os 25 nós. Sem mudar comportamento | vigente | — |
-| [DEC-361](#dec-361) | O 08 avisa a falha do Claude e a reserva ligada antes de perguntar à OpenAI (os dois "Notificar" acima no desenho): quem chama o 08 recebe a resposta da OpenAI, e não a saída do aviso; os cenários que dependiam da ordem antiga foram ajustados | vigente | — |
+| [DEC-361](#dec-361) | O 08 avisa a falha do Claude e a reserva ligada antes de perguntar à OpenAI (os dois "Notificar" acima no desenho): quem chama o 08 recebe a resposta da OpenAI, e não a saída do aviso; os cenários que dependiam da ordem antiga foram ajustados | vigente (o que dizia do 10, corrigido pela DEC-364) | — |
 | [DEC-360](#dec-360) | O simulador dos cenários segue o n8n 2.x: a ordem v1 (o ramo de cima no desenho roda inteiro antes do de baixo, depth-first; o noOp roda e o laço do "Um de cada vez" dá a volta) e o `{success: true}` do Postgres que roda uma consulta que não é só SELECT e não devolve linha | vigente | — |
 | [DEC-359](#dec-359) | O aviso ao dono, uma vez por ocorrência, quando o ciclo de 5 minutos do go-live desconecta outro número; o conferidor pega o `ADD x tipo` sem a palavra `COLUMN` | vigente | — |
 | [DEC-358](#dec-358) | O que sobrou do chat antigo do site no Chatwoot, depois de o Jean apagar a caixa do site (12/12/2026): nenhum nó, workflow, SQL nem configuração era só dela; saem as menções nos comentários do 10, do 25 e do 31 e nos mapas; fica tudo o que serve às clínicas (o chat de teste, o `website_token`, a regra do `Channel::WebWidget` e os contatos antigos do 03) | vigente | — |
@@ -11194,12 +11196,13 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
     cenários `08_claude_erro_devolve_a_resposta` e `08_claude_sem_credito_devolve_a_resposta` rodam até o fim e conferem
     que quem chama recebe o "Devolver a resposta"; os dois falham com o 08 de antes;
   - **o 10:** os ramos de baixo do "Primeiro arquivo?", do "Assinatura vale?" e do "Dono confirmado?" só avisam (o
-    "Notificar") ou marcam o aviso, e o 10 não é sub-workflow: a ordem só muda quando o aviso sai. O `ate` dos cenários
+    "Notificar") ou marcam o aviso, e o 10 não é sub-workflow. O `ate` dos cenários
     `10_assinatura_certa`, `10_dono_forjado_observar` e `10_dono_forjado_recusar` passa a ser um nó do ramo de baixo. Nos
     quatro de arquivo (`10_arquivo_com_texto`, `10_arquivo_foto_antes`, `10_arquivo_texto_antes` e
     `10_naturalidade_arquivo_primeiro_contato`), o aviso à equipe só roda depois da resposta inteira da IA, que o
     cenário não simula: sai do `_espera` a linha do "Chamado aberto agora?" (o aviso é provado no `10_arquivo_primeiro`;
-    o chamado aberto continua conferido no banco);
+    o chamado aberto continua conferido no banco). Corrigido pela DEC-364: a ordem mudava o resultado no 10, porque o
+    ramo de cima (a IA) para a execução quando falha, e o aviso de baixo nunca saía; os IF dos avisos subiram no desenho;
   - **o 24:** os quatro cenários do registro da ação (`24_registro_acao`, `24_equipe_abrir_papel`,
     `24_assistente_equipe_salvar_info` e `24_salvar_telefone_digitos`) ganham `"seguir": true`: o "Registrar ação
     (painel)" roda depois da resposta, como no n8n;
@@ -11208,10 +11211,85 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
 - **Por quê:** a resposta da IA de reserva tem de chegar a quem chamou; o aviso não pode tomar o lugar dela.
 - **Descartado:** subir também o "Notificar (recusa do Claude)" e o "Notificar (falha da OpenAI)" (cada um é o único
   caminho da sua saída, sem resposta a devolver; a ordem não muda nada); simular a IA inteira nos cenários de arquivo do 10.
-- **Situação:** vigente.
+- **Situação:** vigente (o que dizia do 10, corrigido pela DEC-364).
 - **Código antigo:** —
 - **Origem:** as pendências do PR da DEC-360, trazidas pelo orquestrador em 12/12/2026.
 - **Mapa:** `docs/mapa/sistema.md` (o 08 e as decisões).
+
+### DEC-364
+**O 10 avisa mesmo quando a IA falha, e o aviso do dono sai uma vez por dia**
+- **Data:** 12/12/2026.
+- **Contexto:** dois bugs de produção do workflow 10, da mesma classe do 08 (DEC-361) e do 23 (DEC-359), achados com o
+  simulador fiel ao n8n (DEC-360):
+  - o "Chamado aberto agora?" (y 800) ficava abaixo do "Mandar o recebi?" (y 560), e o "Avisar (assinatura)?" (y 560)
+    abaixo do "Seguir?" (y 304). Na ordem v1, eles só rodavam depois do ramo inteiro da IA; o "Perguntar à IA" e o
+    "Enviar resposta no Chatwoot" não têm "continuar se falhar": quando o 08 terminava em "Parar" ou o Chatwoot falhava,
+    a execução parava e o "Notificar (arquivo para a equipe)" e o "Notificar (assinatura do Chatwoot)" nunca saíam;
+  - o "Marcar aviso do dono" (`INSERT ... ON CONFLICT DO NOTHING RETURNING true AS avisar`) ligava direto ao
+    "Notificar (dono não confirmado)". No nó Postgres 2.5, com o aviso do dia já dado, ele devolve `{success: true}`, e o
+    "Notificar" rodava de novo a cada mensagem.
+- **Decisão (pedida pelo orquestrador):** o "Chamado aberto agora?" sobe para y 496 (acima do "Mandar o recebi?") e o
+  "Avisar (assinatura)?" para y 208 (acima do "Seguir?"): os avisos rodam antes do ramo da IA. Entre o "Marcar aviso do
+  dono" e o "Notificar (dono não confirmado)" entra o IF "Avisar hoje (dono)?" (`{{ $json.avisar === true }}`), como no
+  23; o "Notificar" anda para a direita no desenho. Nada mais muda no 10. Os cenários
+  `10_arquivo_aviso_com_ia_parada` e `10_assinatura_aviso_com_ia_parada` provam o aviso saindo com o ramo da IA parando
+  a execução (um nó dele falha de propósito, sem "continuar se falhar"); o `10_dono_aviso_ja_dado_hoje` (a marca já
+  gravada) e o `10_dono_aviso_primeiro_do_dia`, o aviso uma vez só. Os três primeiros falham com o 10 de antes. Os quatro
+  cenários de arquivo que tinham perdido a linha do "Chamado aberto agora?" (DEC-361) voltam a conferi-la, e os seis de
+  assinatura param no "Seguir?" ou no "Mensagem nova do paciente?" (o aviso agora roda antes).
+- **Por quê:** o aviso à equipe e o da assinatura importam mais justamente quando a IA não respondeu; e o aviso repetido
+  a cada mensagem faz a equipe ignorar os avisos.
+- **Descartado:** pôr "continuar se falhar" no "Perguntar à IA" e no "Enviar resposta no Chatwoot" (muda o que roda
+  depois da falha e o registro da rodada da DEC-349; fica para outra decisão, se for preciso).
+- **Situação:** vigente.
+- **Código antigo:** —
+- **Origem:** as pendências do PR da DEC-361, trazidas pelo orquestrador em 12/12/2026.
+- **Mapa:** `docs/mapa/atendimento.md` (o 10, os pontos de atenção e as decisões).
+### DEC-367
+**O refino visual: o plano enxuto do Jean e a etapa 0 (o Âncora refinado e o conferidor de SEO e velocidade)**
+- **Data:** 12/12/2026.
+- **Contexto:** a pesquisa, o diagnóstico e a proposta do refino visual do site, do painel e da Central estão em
+  `docs/front/refino-visual.md`, com as pranchetas no `rxsync` (`_pranchetas/refino-*`). O documento deixou 10 perguntas
+  (seção 7). O Jean decidiu o plano enxuto em 12/12/2026: só os acabamentos necessários, bons e fáceis; é ajuste fino do
+  Âncora, com os mesmos textos, as mesmas seções, os mesmos endereços e nada que mude o que o Google, o Analytics e o Ads
+  leem; o que o refino substituir sai no mesmo passo.
+- **Decisão (do Jean, 12/12/2026):** as respostas às 10 perguntas: 1 sim (a Figtree sai, com os arquivos, e tudo fica
+  em Inter); 2 sim (o título da página inicial numa cor só); 3 sim (cartão sem sombra; sombra leve só no que flutua); 4
+  sim (na Central, só o contador do Hoje vermelho); 5 só a sobreposição (o aviso de cookies deixa de cobrir o botão
+  principal; o aviso, o texto e o consentimento ficam como estão); 6 não (sem fundo cinza no painel); 7 sim (a seção
+  "Segurança" da inicial entra na etapa 1, com as mesmas regras); 8 sim (o conferidor de SEO e velocidade na CI); 9 e 10
+  fora (unificar o nome do botão de chamada é mudança de texto; sem conta de demonstração em concorrente).
+  **Fica:** o Âncora refinado uma vez para o site, o painel e a Central (a escala de 8 tamanhos de letra, 12, 14, 16, 18,
+  20, 24, 28 e 32 px, mais o display fluido do site; só a Inter; o título numa cor só; os cantos 6, 8, 12 e 16 e a
+  cápsula, com o selo de estado em 6; a borda suave nas listas; as animações por função, até 250 ms; a sombra só no que
+  flutua; a margem para o foco não ficar coberto); os defeitos de verdade (o cartão "Resposta em segundos" sobre o nome
+  da conversa, o aviso de cookies sobre o botão principal, o botão flutuante "Assistente de gestão" sobre o conteúdo, o
+  valor em reais quebrando a 390 px na Central, só o contador do Hoje vermelho, o estado do WhatsApp repetido no Hoje); o
+  conferidor de SEO e velocidade; a limpeza (a paleta própria da inicial para o Âncora, o CSS sem uso fora, as pranchetas
+  e o ramo `capturas-refino-visual` fora no fim); a conferência do fluxo de cada tela dentro da etapa dela.
+  **Saiu:** o fundo cinza do painel; a faixa nova do aviso de cookies; unificar o nome do botão de chamada e as chamadas
+  dos guias; a conta de demonstração num concorrente; o teste com 5 pessoas; a linha de base do Analytics à parte; a
+  pesquisa complementar; as pranchetas das telas que faltavam.
+  **As etapas:** 0 (o conferidor e o Âncora refinado, a Figtree fora), 1 (a página inicial), 2 (as outras páginas e o
+  modelo dos guias), 3 (o painel, depois do código do arrastar para remarcar, DEC-363) e 4 (a Central, a limpeza final e
+  o método atualizado); cada uma, um PR por repositório, com a ordem do Merge.
+- **A etapa 0 (concluída com esta decisão):** no `rxsync`, o `assets/ancora/tokens.css` com as regras que ficam; a
+  Figtree fora (os 5 arquivos, a licença, o `@font-face` e as referências); o título da inicial numa cor só; os cantos, a
+  borda suave das listas e a sombra do botão flutuante no painel e na Central (montados de novo); o `verificar_site.mjs`
+  recusa a Figtree, tamanho fora da escala, canto, sombra e tempo fora dos tokens, a falta da borda suave nas listas e da
+  margem do foco e o título de duas cores; o conferidor de SEO (`scripts/seo.mjs`, com a referência em
+  `scripts/seo_referencia.json`) e a Action "SEO e velocidade" (o LCP e o CLS antes e depois, com a regra da web.dev, e as capturas a 390, 820 e
+  1024 px no artefato); a reserva com as medidas da Inter (`'Inter reserva'`), para o texto não pular quando a fonte
+  chega. Os tamanhos do `guias.css` entram na escala na etapa 2 (até lá, só aviso).
+- **Por quê:** a impressão de cuidado vem de simplicidade, consistência e familiaridade, e erro pequeno derruba a
+  confiança (a pesquisa da seção 1 do `docs/front/refino-visual.md`); o conferidor garante que o acabamento não mexa no
+  SEO, no Analytics e no Ads.
+- **Descartado:** o que "saiu" acima; uma conferência de SEO só por olho, sem referência gravada.
+- **Situação:** vigente.
+- **Código antigo:** —
+- **Origem:** o pedido do Jean de 12/12/2026 e o plano enxuto dele (saas-standards, `orquestrador/brainstorm.md`, 7.6).
+- **Mapa:** `docs/mapa/site.md` (o conferidor, o visual e as decisões), `docs/mapa/painel-novo.md` (seção 11, a P12),
+  `docs/mapa/funcionalidades.md` (1.20) e `docs/front/metodo.md` (regra 11).
 ### DEC-365
 **A #220 dividida: a parte 1 está na `main`, e o aviso do serviço que falta diz o que fazer conforme quem marcou**
 - **Data:** 13/12/2026.

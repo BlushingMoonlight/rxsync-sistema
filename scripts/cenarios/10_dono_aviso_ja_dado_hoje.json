@@ -1,0 +1,103 @@
+{
+  "_sobre": "Workflow 10 (DEC-364): o pedido forjado do dono, no modo observar, com o aviso do dia já dado (a marca em avisos_internos_dia). O \"Marcar aviso do dono\" não traz linha e, no nó Postgres 2.5, devolve {success: true} (DEC-360). Esperado: o \"Avisar hoje (dono)?\" segura e o \"Notificar (dono não confirmado)\" não sai de novo. (antes: psql -c \"INSERT INTO avisos_internos_dia (assunto, dia) VALUES ('chatwoot_dono_nao_confirmado', rx_central_hoje())\")",
+  "inicio": "É o dono?",
+  "itens": [
+    {}
+  ],
+  "fixos": {
+    "Webhook": [
+      {
+        "body": {
+          "account": {
+            "id": 1
+          },
+          "conversation": {
+            "id": 5001,
+            "meta": {
+              "sender": {
+                "phone_number": "+5541999998888"
+              }
+            }
+          },
+          "sender": {
+            "phone_number": "+5541999998888"
+          },
+          "message_type": "incoming"
+        },
+        "headers": {}
+      }
+    ],
+    "Ler cadastro": [
+      {
+        "cliente_id": "CLI-DONO",
+        "dono_whatsapp": "41999998888",
+        "recursos": {
+          "assistente_dono": true
+        },
+        "assistente_dono_ativa": "SIM",
+        "_painel_aberto": true
+      }
+    ],
+    "Assinatura vale?": [
+      {
+        "r": {
+          "modo": "observar",
+          "seguir": true
+        }
+      }
+    ],
+    "Resolver mensagem": [
+      {
+        "mensagem_final": "Quantas consultas amanhã?"
+      }
+    ],
+    "Mensagem é nova?": [
+      {
+        "nova": true,
+        "confirmada": true
+      }
+    ]
+  },
+  "simular": {
+    "Confirmar dono no Chatwoot": [
+      {
+        "id": 5001,
+        "meta": {
+          "sender": {
+            "phone_number": "+5511988887777"
+          }
+        }
+      }
+    ],
+    "Histórico do dono": [
+      {
+        "payload": []
+      }
+    ],
+    "Notificar (dono não confirmado)": [
+      {
+        "ok": true
+      }
+    ],
+    "Perguntar ao assistente do dono": [
+      {
+        "resposta": "ok"
+      }
+    ],
+    "Responder ao dono": [
+      {
+        "id": 1
+      }
+    ]
+  },
+  "ate": "É mesmo o dono?",
+  "_espera": [
+    "Avisar (dono)? [saída 0]",
+    "Avisar hoje (dono)? [saída 1]",
+    "Banco depois: [{\"marcas\":1}]"
+  ],
+  "_depois_sql": "SELECT count(*)::int AS marcas FROM avisos_internos_dia WHERE assunto = 'chatwoot_dono_nao_confirmado'",
+  "_nao_espera": [
+    "Notificar (dono não confirmado)"
+  ]
+}
