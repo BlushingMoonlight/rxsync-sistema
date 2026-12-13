@@ -1,6 +1,6 @@
 {
   "_sobre": "Workflow 00 (sql/060, #144, DEC-141): a Action, depois de todas as etapas, grava o commit publicado (pedido \"publicado\", com o token e a prova do GitHub). Nenhum SQL roda. (antes: psql -c \"INSERT INTO config_segredos (nome, valor) VALUES ('deploy_token', 'token-de-teste-dos-cenarios') ON CONFLICT (nome) DO UPDATE SET valor = EXCLUDED.valor\")",
-  "inicio": "Receber do GitHub",
+  "inicio": "Webhook (GitHub)",
   "itens": [
     {
       "headers": {

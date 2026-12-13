@@ -23,7 +23,7 @@
     },
     {
       "id": "581939b7-cbce-40de-ab7f-063a94b2a771",
-      "name": "Filtrar e Extrair ID",
+      "name": "Filtrar e extrair ID",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
@@ -36,7 +36,7 @@
     },
     {
       "id": "473c008a-ef9d-4cc3-bbff-add2a4dfc30e",
-      "name": "Buscar E-mail Completo",
+      "name": "Buscar e-mail completo",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.1,
       "position": [
@@ -137,7 +137,7 @@
     },
     {
       "id": "15e1bde2-e30b-4c65-b5f0-958295125f4f",
-      "name": "Formulário do site",
+      "name": "Webhook (formulário do site)",
       "webhookId": "e9dcfbef-1017-417b-9f49-19784bb4e0e7",
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2,
@@ -764,7 +764,7 @@
     },
     {
       "parameters": {
-        "jsCode": "// DEC-349 (sql/192): o último ramo de cada gatilho (o n8n 1.x roda os ramos de cima para baixo, um inteiro antes do outro,\n// e para no erro). Devolve os nós que rodaram nesta execução: a rodada só conta para a falha aberta cujo nó está entre\n// eles (o caminho dela; o outro gatilho, outra ação do webhook ou o sub-workflow não fecham a falha de um caminho quebrado).\n// NOS: os nós que \"continuam se falhar\", [nó, saída de erro] (0 = o item com o campo error na saída normal; N = a saída de\n// erro N): se um deles falhou, a rodada não é sucesso. TODOS: os nós do workflow. As duas listas são geradas; o\n// verificar.mjs confere. PORTA: a chamada sem assinatura ou token certo nunca conta (DEC-119).\nconst NOS = [[\"Notificar (e-mail recebido)\", 0], [\"Notificar (pedido de demonstração)\", 0], [\"Gravar pedido (central)\", 0], [\"Notificar (pedido não gravado)\", 0], [\"Conferir limite de pedidos\", 0], [\"Notificar (assinatura do Resend)\", 0], [\"Ler e-mail do Jean (pedido)\", 0], [\"Notificar (e-mail do pedido)\", 0]];\nconst TODOS = [\"Webhook\", \"Filtrar e Extrair ID\", \"Buscar E-mail Completo\", \"Montar mensagem\", \"Notificar (e-mail recebido)\", \"Formulário do site\", \"Montar pedido de demonstração\", \"Pedido válido?\", \"Notificar (pedido de demonstração)\", \"Responder formulário\", \"Recusar formulário\", \"Gravar pedido (central)\", \"Notificar (pedido não gravado)\", \"Gravou?\", \"Conferir limite de pedidos\", \"Dentro do limite?\", \"Avisar agora?\", \"Conferir assinatura (Resend)\", \"Assinatura vale? (Resend)\", \"Seguir com o e-mail?\", \"Avisar da assinatura?\", \"Notificar (assinatura do Resend)\", \"Ler e-mail do Jean (pedido)\", \"Montar e-mail ao Jean (pedido)\", \"Notificar (e-mail do pedido)\"];\nconst PORTA = () => true;\nif (!PORTA()) return [];\nconst rodou = n => { try { return $(n).isExecuted === true; } catch (e) { return false; } };\nconst falhou = ([n, s]) => {\n  try {\n    const x = $(n);\n    if (!x.isExecuted) return false;\n    return s ? x.all(s).length > 0 : x.all().some(i => i && i.json && typeof i.json === 'object' && 'error' in i.json && Object.keys(i.json).length <= 3);\n  } catch (e) { return false; }\n};\nconst comErro = NOS.filter(falhou).map(([n]) => n);\nconst nos = TODOS.filter(n => rodou(n) && !comErro.includes(n));\nreturn [{ json: { workflow: $workflow.name, execucao: String($execution.id || ''), teve_erro: comErro.length > 0, nos: nos.concat(comErro) } }];"
+        "jsCode": "// DEC-349 (sql/192): o último ramo de cada gatilho (o n8n 1.x roda os ramos de cima para baixo, um inteiro antes do outro,\n// e para no erro). Devolve os nós que rodaram nesta execução: a rodada só conta para a falha aberta cujo nó está entre\n// eles (o caminho dela; o outro gatilho, outra ação do webhook ou o sub-workflow não fecham a falha de um caminho quebrado).\n// NOS: os nós que \"continuam se falhar\", [nó, saída de erro] (0 = o item com o campo error na saída normal; N = a saída de\n// erro N): se um deles falhou, a rodada não é sucesso. TODOS: os nós do workflow. As duas listas são geradas; o\n// verificar.mjs confere. PORTA: a chamada sem assinatura ou token certo nunca conta (DEC-119).\nconst NOS = [[\"Notificar (e-mail recebido)\", 0], [\"Notificar (pedido de demonstração)\", 0], [\"Gravar pedido (central)\", 0], [\"Notificar (pedido não gravado)\", 0], [\"Conferir limite de pedidos\", 0], [\"Notificar (assinatura do Resend)\", 0], [\"Ler e-mail do Jean (pedido)\", 0], [\"Notificar (e-mail do pedido)\", 0]];\nconst TODOS = [\"Webhook\", \"Filtrar e extrair ID\", \"Buscar e-mail completo\", \"Montar mensagem\", \"Notificar (e-mail recebido)\", \"Webhook (formulário do site)\", \"Montar pedido de demonstração\", \"Pedido válido?\", \"Notificar (pedido de demonstração)\", \"Responder formulário\", \"Recusar formulário\", \"Gravar pedido (central)\", \"Notificar (pedido não gravado)\", \"Gravou?\", \"Conferir limite de pedidos\", \"Dentro do limite?\", \"Avisar agora?\", \"Conferir assinatura (Resend)\", \"Assinatura vale? (Resend)\", \"Seguir com o e-mail?\", \"Avisar da assinatura?\", \"Notificar (assinatura do Resend)\", \"Ler e-mail do Jean (pedido)\", \"Montar e-mail ao Jean (pedido)\", \"Notificar (e-mail do pedido)\"];\nconst PORTA = () => true;\nif (!PORTA()) return [];\nconst rodou = n => { try { return $(n).isExecuted === true; } catch (e) { return false; } };\nconst falhou = ([n, s]) => {\n  try {\n    const x = $(n);\n    if (!x.isExecuted) return false;\n    return s ? x.all(s).length > 0 : x.all().some(i => i && i.json && typeof i.json === 'object' && 'error' in i.json && Object.keys(i.json).length <= 3);\n  } catch (e) { return false; }\n};\nconst comErro = NOS.filter(falhou).map(([n]) => n);\nconst nos = TODOS.filter(n => rodou(n) && !comErro.includes(n));\nreturn [{ json: { workflow: $workflow.name, execucao: String($execution.id || ''), teve_erro: comErro.length > 0, nos: nos.concat(comErro) } }];"
       },
       "id": "84bab647-c0b1-52bf-a080-3ee094e331fa",
       "name": "Conferir erros da rodada",
@@ -819,18 +819,18 @@
         ]
       ]
     },
-    "Filtrar e Extrair ID": {
+    "Filtrar e extrair ID": {
       "main": [
         [
           {
-            "node": "Buscar E-mail Completo",
+            "node": "Buscar e-mail completo",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Buscar E-mail Completo": {
+    "Buscar e-mail completo": {
       "main": [
         [
           {
@@ -852,7 +852,7 @@
         ]
       ]
     },
-    "Formulário do site": {
+    "Webhook (formulário do site)": {
       "main": [
         [
           {
@@ -1026,7 +1026,7 @@
       "main": [
         [
           {
-            "node": "Filtrar e Extrair ID",
+            "node": "Filtrar e extrair ID",
             "type": "main",
             "index": 0
           }

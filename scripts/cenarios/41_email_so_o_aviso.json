@@ -21,7 +21,7 @@
   "seguir": true,
   "mostrar_corpo_http": true,
   "simular": {
-    "Buscar E-mail Completo": [
+    "Buscar e-mail completo": [
       {
         "from": "Maria Paciente <Maria@X.test>",
         "to": [

@@ -1419,7 +1419,7 @@
     },
     {
       "id": "6660aac7-9075-4339-9963-e584dabb68e2",
-      "name": "Nota: Gestão diária de assinantes",
+      "name": "Leia-me",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [

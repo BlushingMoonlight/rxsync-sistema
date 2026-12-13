@@ -36,7 +36,7 @@
     ]
   },
   "_espera": [
-    "Marcar Pago → Responder ao Asaas (marcar pago)",
+    "Marcar pago → Responder ao Asaas (marcar pago)",
     "Código da resposta: 200",
     "\"status\":\"Pago\",\"visto\":\"1\""
   ],

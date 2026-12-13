@@ -20,7 +20,7 @@
     },
     {
       "id": "4f6d9e21-1849-43ed-a9c8-ad76570f2971",
-      "name": "De 15 em 15 minutos",
+      "name": "A cada 15 minutos",
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.2,
       "position": [
@@ -498,7 +498,7 @@
     },
     {
       "parameters": {
-        "jsCode": "// DEC-349 (sql/192): o último ramo de cada gatilho (o n8n 1.x roda os ramos de cima para baixo, um inteiro antes do outro,\n// e para no erro). Devolve os nós que rodaram nesta execução: a rodada só conta para a falha aberta cujo nó está entre\n// eles (o caminho dela; o outro gatilho, outra ação do webhook ou o sub-workflow não fecham a falha de um caminho quebrado).\n// NOS: os nós que \"continuam se falhar\", [nó, saída de erro] (0 = o item com o campo error na saída normal; N = a saída de\n// erro N): se um deles falhou, a rodada não é sucesso. TODOS: os nós do workflow. As duas listas são geradas; o\n// verificar.mjs confere. PORTA: a chamada sem assinatura ou token certo nunca conta (DEC-119).\nconst NOS = [[\"Consultar a Maria\", 0], [\"Consultar a Maria (WhatsApp)\", 0], [\"Enviar o e-mail\", 0], [\"Conferir falhas da retomada\", 0], [\"Notificar (retomada)\", 0], [\"Parar de receber\", 0]];\nconst TODOS = [\"De 15 em 15 minutos\", \"Reservar a retomada\", \"Consultar a Maria?\", \"Consultar a Maria\", \"Consultar pelo WhatsApp?\", \"Consultar a Maria (WhatsApp)\", \"Decidir pela Maria\", \"Mandar o e-mail?\", \"Enviar o e-mail\", \"Gravar o envio\", \"Conferir falhas da retomada\", \"Notificar (retomada)\", \"Webhook (parar de receber)\", \"Parar de receber\", \"Responder\"];\nconst PORTA = () => true;\nif (!PORTA()) return [];\nconst rodou = n => { try { return $(n).isExecuted === true; } catch (e) { return false; } };\nconst falhou = ([n, s]) => {\n  try {\n    const x = $(n);\n    if (!x.isExecuted) return false;\n    return s ? x.all(s).length > 0 : x.all().some(i => i && i.json && typeof i.json === 'object' && 'error' in i.json && Object.keys(i.json).length <= 3);\n  } catch (e) { return false; }\n};\nconst comErro = NOS.filter(falhou).map(([n]) => n);\nconst nos = TODOS.filter(n => rodou(n) && !comErro.includes(n));\nreturn [{ json: { workflow: $workflow.name, execucao: String($execution.id || ''), teve_erro: comErro.length > 0, nos: nos.concat(comErro) } }];"
+        "jsCode": "// DEC-349 (sql/192): o último ramo de cada gatilho (o n8n 1.x roda os ramos de cima para baixo, um inteiro antes do outro,\n// e para no erro). Devolve os nós que rodaram nesta execução: a rodada só conta para a falha aberta cujo nó está entre\n// eles (o caminho dela; o outro gatilho, outra ação do webhook ou o sub-workflow não fecham a falha de um caminho quebrado).\n// NOS: os nós que \"continuam se falhar\", [nó, saída de erro] (0 = o item com o campo error na saída normal; N = a saída de\n// erro N): se um deles falhou, a rodada não é sucesso. TODOS: os nós do workflow. As duas listas são geradas; o\n// verificar.mjs confere. PORTA: a chamada sem assinatura ou token certo nunca conta (DEC-119).\nconst NOS = [[\"Consultar a Maria\", 0], [\"Consultar a Maria (WhatsApp)\", 0], [\"Enviar o e-mail\", 0], [\"Conferir falhas da retomada\", 0], [\"Notificar (retomada)\", 0], [\"Parar de receber\", 0]];\nconst TODOS = [\"A cada 15 minutos\", \"Reservar a retomada\", \"Consultar a Maria?\", \"Consultar a Maria\", \"Consultar pelo WhatsApp?\", \"Consultar a Maria (WhatsApp)\", \"Decidir pela Maria\", \"Mandar o e-mail?\", \"Enviar o e-mail\", \"Gravar o envio\", \"Conferir falhas da retomada\", \"Notificar (retomada)\", \"Webhook (parar de receber)\", \"Parar de receber\", \"Responder\"];\nconst PORTA = () => true;\nif (!PORTA()) return [];\nconst rodou = n => { try { return $(n).isExecuted === true; } catch (e) { return false; } };\nconst falhou = ([n, s]) => {\n  try {\n    const x = $(n);\n    if (!x.isExecuted) return false;\n    return s ? x.all(s).length > 0 : x.all().some(i => i && i.json && typeof i.json === 'object' && 'error' in i.json && Object.keys(i.json).length <= 3);\n  } catch (e) { return false; }\n};\nconst comErro = NOS.filter(falhou).map(([n]) => n);\nconst nos = TODOS.filter(n => rodou(n) && !comErro.includes(n));\nreturn [{ json: { workflow: $workflow.name, execucao: String($execution.id || ''), teve_erro: comErro.length > 0, nos: nos.concat(comErro) } }];"
       },
       "id": "7dd1ca78-dc46-5d78-8df8-5fcbf51a126e",
       "name": "Conferir erros da rodada",
@@ -537,7 +537,7 @@
     }
   ],
   "connections": {
-    "De 15 em 15 minutos": {
+    "A cada 15 minutos": {
       "main": [
         [
           {

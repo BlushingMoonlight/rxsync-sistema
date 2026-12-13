@@ -1,6 +1,6 @@
 {
   "_sobre": "Workflow 30, /cobrar-agora logo depois do aceite (#71): com o cabeçalho do site e o aceite de agora, a cobrança é antecipada (segue para o \"Ler cadastros\"). (antes: psql -c \"INSERT INTO cadastro (cliente_id, plano, ativo, email, status, modalidade, _aceite_termos, data_aceite) VALUES ('CLI-COB-1', 'Essencial', 'NAO', 'cli-cob-1@clinica.test', 'Aceite registrado', 'contratado', 'SIM', to_char(now() AT TIME ZONE 'America/Sao_Paulo', 'DD/MM/YYYY, HH24:MI:SS'))\")",
-  "inicio": "Cobrar agora",
+  "inicio": "Webhook (cobrar agora)",
   "itens": [
     {
       "body": {

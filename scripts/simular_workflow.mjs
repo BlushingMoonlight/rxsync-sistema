@@ -26,7 +26,7 @@
 // Uso (precisa de um Postgres local e do pacote pg: `npm install --no-save pg`):
 //   node scripts/simular_workflow.mjs --preparar
 //       cria a estrutura no banco local: instalacao/*.sql, sql/historico/*.sql e depois sql/*.sql, em ordem
-//   node scripts/simular_workflow.mjs "n8n/24 - Clientes - Painel do cliente.json" '{"acao":"agenda_listar","token":"...","dados":{}}'
+//   node scripts/simular_workflow.mjs "n8n/24 - Clientes - Painel da clínica.json" '{"acao":"agenda_listar","token":"...","dados":{}}'
 //       simula a chamada; o segundo argumento é o corpo (body) que o site mandaria
 //   node scripts/simular_workflow.mjs "n8n/10 - ....json" --cenario=cenario.json
 //       (cenário com marcadores de data, como @DIA+1@: rode pelo scripts/rodar_cenarios.mjs, que troca os marcadores)
