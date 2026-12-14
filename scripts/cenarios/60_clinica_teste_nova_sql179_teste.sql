@@ -22,7 +22,7 @@ CREATE TEMP TABLE antes AS
 -- 1) A clínica, zerada.
 SELECT pg_temp.ok((SELECT count(*) = 1 FROM cadastro WHERE cliente_id = 'RX-TESTE'), 'a RX-TESTE existe');
 SELECT pg_temp.ok((SELECT interna = 'SIM' AND email = 'jean@rxsync.com.br' AND status = 'Em implantação'
-                     AND length(token_autoedicao) = 28 FROM cadastro WHERE cliente_id = 'RX-TESTE'),
+                     AND length(chave_interna) = 28 FROM cadastro WHERE cliente_id = 'RX-TESTE'),
                   'interna, com o e-mail do dono, em implantação e com a chave do painel');
 DO $$
 DECLARE t text; n bigint; tot bigint := 0;
@@ -42,12 +42,16 @@ END $$;
 -- 2) O dono e o rodar de novo.
 SELECT pg_temp.ok((SELECT count(*) = 1 FROM painel_usuarios WHERE cliente_id = 'RX-TESTE' AND email = 'jean@rxsync.com.br'
                      AND papel = 'dono' AND senha_hash IS NULL AND desativado_em IS NULL), 'o dono do painel, sem senha');
-CREATE TEMP TABLE tokens AS SELECT token_conexao, token_autoedicao FROM cadastro WHERE cliente_id = 'RX-TESTE';
+CREATE TEMP TABLE tokens AS SELECT token_conexao, chave_interna FROM cadastro WHERE cliente_id = 'RX-TESTE';
+-- O sql/179 é da época em que a coluna se chamava token_autoedicao (antes do sql/203, DEC-376): o nome antigo volta só
+-- enquanto ele roda de novo, dentro da transação desfeita no fim.
+ALTER TABLE cadastro RENAME COLUMN chave_interna TO token_autoedicao;
 \i sql/179_clinica_teste_nova.sql
+ALTER TABLE cadastro RENAME COLUMN token_autoedicao TO chave_interna;
 SET client_min_messages = notice;
 SELECT pg_temp.ok((SELECT count(*) = 1 FROM cadastro WHERE cliente_id = 'RX-TESTE')
               AND (SELECT count(*) = 1 FROM painel_usuarios WHERE email = 'jean@rxsync.com.br'), 'rodar de novo não duplica');
-SELECT pg_temp.ok((SELECT c.token_conexao = t.token_conexao AND c.token_autoedicao = t.token_autoedicao
+SELECT pg_temp.ok((SELECT c.token_conexao = t.token_conexao AND c.chave_interna = t.chave_interna
                      FROM cadastro c, tokens t WHERE c.cliente_id = 'RX-TESTE'), 'rodar de novo não troca os tokens');
 
 -- 3) Nenhum disparo. Todos os eventos da Maria ligados, para a marca de interna ser a única coisa que segura.
@@ -85,7 +89,9 @@ SAVEPOINT antes_outra;
 DELETE FROM painel_usuarios WHERE cliente_id = 'RX-TESTE';
 DELETE FROM cadastro WHERE cliente_id = 'RX-TESTE';
 INSERT INTO painel_usuarios (cliente_id, email, papel) VALUES ('CLI-OUTRA-179', 'jean@rxsync.com.br', 'dono');
+ALTER TABLE cadastro RENAME COLUMN chave_interna TO token_autoedicao;
 \i sql/179_clinica_teste_nova.sql
+ALTER TABLE cadastro RENAME COLUMN token_autoedicao TO chave_interna;
 SELECT pg_temp.ok(NOT EXISTS (SELECT 1 FROM cadastro WHERE cliente_id = 'RX-TESTE')
   AND (SELECT count(*) FROM painel_usuarios WHERE email = 'jean@rxsync.com.br') = 1,
   'e-mail já em outra clínica: nada é gravado, sem erro');

@@ -6,5 +6,5 @@ SELECT rx_clinica_apagar('msg-nova');
 DELETE FROM cadastro WHERE cliente_id = 'msg-nova';
 DELETE FROM atendimento_chamados WHERE cliente_id = 'msg-nova';
 DELETE FROM estado_workflows WHERE workflow IN ('10_mensagem', '10_arquivo');
-INSERT INTO cadastro (cliente_id, plano, ativo, token_autoedicao, nome_exibicao, fuso_horario, inbox_id, instancia_evolution) VALUES
+INSERT INTO cadastro (cliente_id, plano, ativo, chave_interna, nome_exibicao, fuso_horario, inbox_id, instancia_evolution) VALUES
   ('msg-nova', 'Essencial', 'SIM', 'MSGNOVAMSGNOVAMSGNOVAMSGNOV1', 'Clínica Mensagem Nova', 'America/Sao_Paulo', '7701', 'clinica-msg-nova');

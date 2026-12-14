@@ -31,7 +31,7 @@ SELECT pg_temp.ok(NOT rx_cpf_cnpj_ok('52998224726') AND NOT rx_cpf_cnpj_ok('1122
 -- As clínicas: N (conta nova, no ar, sem plano), C (contrato do contratar de hoje, aceite com o faturamento, ainda sem
 -- pagar), T (teste do contratar de hoje, com plano), O (contrato do cadastro antigo no onboarding: Pago, Aguardando dados),
 -- I (contrato antigo em implantação, no conectar), V (conta nova cujo teste acabou há mais de 15 dias).
-INSERT INTO cadastro (cliente_id, email, status, ativo, modalidade, plano, valor_mensal, cnpj, razao_social, endereco_faturamento, token_autoedicao,
+INSERT INTO cadastro (cliente_id, email, status, ativo, modalidade, plano, valor_mensal, cnpj, razao_social, endereco_faturamento, chave_interna,
                       data_golive, trial_fim, onboarding_status, data_aceite, _aceite_termos)
 VALUES ('CLI-T138-N', 'n@clinica-t138.test', 'Ativo', 'SIM', 'teste', '', '', '', '', '', 'T138Nabcdefghijkmnopqrstuvw', '2026-12-01 10:00:00',
         to_char((now() AT TIME ZONE 'America/Sao_Paulo')::date + 3, 'YYYY-MM-DD'), 'Minimo', '2026-12-01 09:00:00', ''),
