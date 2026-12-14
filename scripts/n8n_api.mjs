@@ -1,4 +1,5 @@
 // Conversa com a API pública do n8n (Settings › n8n API). Usa N8N_URL e N8N_API_KEY.
+import { comRetentativa } from './retentativa.mjs';
 export const BASE = (process.env.N8N_URL || '').replace(/\/+$/, '');
 const KEY = process.env.N8N_API_KEY || '';
 
@@ -6,13 +7,19 @@ export function exigirConfig() {
   if (!BASE || !KEY) throw new Error('Faltam os secrets N8N_URL e/ou N8N_API_KEY no GitHub (Settings › Secrets and variables › Actions).');
 }
 
-export async function api(metodo, caminho, corpo) {
-  const r = await fetch(BASE + '/api/v1' + caminho, {
-    method: metodo,
-    headers: { 'X-N8N-API-KEY': KEY, 'Content-Type': 'application/json', accept: 'application/json' },
-    body: corpo === undefined ? undefined : JSON.stringify(corpo),
-  });
-  const txt = await r.text();
+// { repetir: true }: na falha de rede e no 502/503/504, tenta de novo com espera crescente (DEC-387,
+// scripts/retentativa.mjs). Só para o pedido que pode ser repetido sem efeito dobrado (ler, gravar por cima com PUT,
+// ligar, desligar); o POST /workflows, que cria um workflow, nunca (repetir criaria dois).
+export async function api(metodo, caminho, corpo, { repetir = false } = {}) {
+  const pedir = async () => {
+    const r = await fetch(BASE + '/api/v1' + caminho, {
+      method: metodo,
+      headers: { 'X-N8N-API-KEY': KEY, 'Content-Type': 'application/json', accept: 'application/json' },
+      body: corpo === undefined ? undefined : JSON.stringify(corpo),
+    });
+    return { r, status: r.status, txt: await r.text() };
+  };
+  const { r, txt } = repetir ? await comRetentativa(`n8n ${metodo} ${caminho.split('?')[0]}`, pedir) : await pedir();
   let j; try { j = txt ? JSON.parse(txt) : {}; } catch { j = txt; }
   if (!r.ok) throw new Error(`${metodo} ${caminho} -> HTTP ${r.status}: ${String(txt).slice(0, 400)}`);
   // 200 com algo que não é JSON (uma página de manutenção, um endereço errado): não é a resposta da API.
@@ -21,10 +28,10 @@ export async function api(metodo, caminho, corpo) {
 }
 
 // Todos os workflows (sem os arquivados), com paginação.
-export async function listarWorkflows() {
+export async function listarWorkflows({ repetir = false } = {}) {
   const out = []; let cursor = '';
   for (let i = 0; i < 50; i++) {
-    const j = await api('GET', '/workflows?limit=100' + (cursor ? '&cursor=' + encodeURIComponent(cursor) : ''));
+    const j = await api('GET', '/workflows?limit=100' + (cursor ? '&cursor=' + encodeURIComponent(cursor) : ''), undefined, { repetir });
     if (!Array.isArray(j.data)) throw new Error('a lista de workflows do n8n veio sem "data" (a resposta não é da API do n8n)');
     out.push(...j.data);
     cursor = j.nextCursor;

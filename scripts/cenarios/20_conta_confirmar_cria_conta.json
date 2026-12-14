@@ -37,5 +37,5 @@
     "41999990303",
     "\"codigo_id\""
   ],
-  "_depois_sql": "SELECT status, modalidade, plano, onboarding_status, token_autoedicao <> '' AS tem_token, (SELECT count(*) FROM aceites_documentos WHERE cliente_id = 'CLI-CT-L' AND contexto = 'cadastro_conta') AS aceites, (SELECT count(*) FROM painel_usuarios WHERE cliente_id = 'CLI-CT-L' AND papel = 'dono') AS donos, (SELECT count(*) FROM painel_sessoes WHERE cliente_id = 'CLI-CT-L') AS sessoes, (SELECT fim FROM conta_codigos WHERE cliente_id = 'CLI-CT-L') AS codigo, rx_recursos(c)->>'teste_gestao' AS gestao FROM cadastro c WHERE cliente_id = 'CLI-CT-L'"
+  "_depois_sql": "SELECT status, modalidade, plano, onboarding_status, chave_interna <> '' AS tem_token, (SELECT count(*) FROM aceites_documentos WHERE cliente_id = 'CLI-CT-L' AND contexto = 'cadastro_conta') AS aceites, (SELECT count(*) FROM painel_usuarios WHERE cliente_id = 'CLI-CT-L' AND papel = 'dono') AS donos, (SELECT count(*) FROM painel_sessoes WHERE cliente_id = 'CLI-CT-L') AS sessoes, (SELECT fim FROM conta_codigos WHERE cliente_id = 'CLI-CT-L') AS codigo, rx_recursos(c)->>'teste_gestao' AS gestao FROM cadastro c WHERE cliente_id = 'CLI-CT-L'"
 }

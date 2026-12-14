@@ -18,7 +18,7 @@ INSERT INTO painel_sessoes (token_hash, usuario_id, cliente_id, expira_em, como)
 INSERT INTO painel_desafios (hash, finalidade, usuario_id, codigo_hash, expira_em)
   SELECT rx_central_sha(repeat('7b', 24)), 'senha', id, crypt('222222', gen_salt('bf', 4)), now() + interval '10 minutes' FROM painel_usuarios WHERE email = 'nova@clinica-a.test';
 
-INSERT INTO cadastro (cliente_id, nome_exibicao, email, plano, status, ativo, token_autoedicao, data_golive, modalidade, _ciclo, data_aceite, asaas_assinatura_id, asaas_taxa_id, interna)
+INSERT INTO cadastro (cliente_id, nome_exibicao, email, plano, status, ativo, chave_interna, data_golive, modalidade, _ciclo, data_aceite, asaas_assinatura_id, asaas_taxa_id, interna)
 VALUES ('CLI-EXC-M', 'Clínica Mensal', 'mensal@exc.test', 'Essencial', 'Ativo', 'SIM', 'ExcMabcdefghijkmnopqrstuvwxy', '2026-09-01 10:00:00', 'contratado', 'mensal', '2026-08-25', 'sub_exc_m', '', ''),
        ('CLI-EXC-A', 'Clínica Anual', 'anual@exc.test', 'Gestao', 'Ativo', 'SIM', 'ExcAabcdefghijkmnopqrstuvwxy', '2026-09-01 10:00:00', 'contratado', 'anual', '2026-08-25', 'sub_exc_a', '', ''),
        ('CLI-EXC-S', 'Clínica Sem Go-live', 'semgolive@exc.test', 'Essencial', 'Em implantação', 'NAO', 'ExcSabcdefghijkmnopqrstuvwxy', '', 'contratado', 'mensal',

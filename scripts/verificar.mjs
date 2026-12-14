@@ -97,6 +97,19 @@ for (const f of fs.existsSync('n8n') ? fs.readdirSync('n8n').filter(x => x.endsW
   if (nomes.has(w.name)) erro(`"${w.name}" aparece em ${nomes.get(w.name)} e em ${f}`); nomes.set(w.name, f);
   const nos = new Set(w.nodes.map(n => n.name));
   if (nos.size !== w.nodes.length) erro(`${f}: dois nós com o mesmo nome`);
+  // O padrão dos nomes (Pacote F da #265, DEC-379; regras 3 a 5 do docs/nomes/proposta.md): o webhook se chama "Webhook" ou
+  // "Webhook (assunto)"; o agendamento, "A cada minuto", "A cada hora", "A cada N minutos", "A cada N horas" ou "Todo dia às
+  // 4h" (com ou sem minutos e um "(assunto)" no fim); a nota principal, "Leia-me" (uma só), e as outras, "Nota: assunto".
+  for (const n of w.nodes) {
+    const tn = String(n.type).split('.').pop();
+    if (tn === 'webhook' && !/^Webhook(?: \([^()]+\))?$/.test(n.name))
+      erro(`${f}: o webhook "${n.name}" foge do padrão: "Webhook" ou "Webhook (assunto)" (regra 3, DEC-379)`);
+    if (/^(scheduleTrigger|cron|interval)$/.test(tn) && !/^(?:A cada (?:minuto|hora|\d+ minutos|\d+ horas)|Todo dia às \d{1,2}h(?:\d{2})?)(?: \([^()]+\))?$/.test(n.name))
+      erro(`${f}: o agendamento "${n.name}" foge do padrão: "A cada N minutos", "A cada hora" ou "Todo dia às 4h" (regra 4, DEC-379)`);
+    if (tn === 'stickyNote' && n.name !== 'Leia-me' && !/^Nota: \S/.test(n.name))
+      erro(`${f}: a nota "${n.name}" foge do padrão: a principal é "Leia-me", as outras "Nota: assunto" (regra 5, DEC-379)`);
+  }
+  if (w.nodes.filter(n => /stickyNote$/.test(n.type) && n.name === 'Leia-me').length > 1) erro(`${f}: mais de uma nota "Leia-me" (regra 5, DEC-379)`);
   // Toda referência $('Nó') precisa apontar para um nó que existe neste workflow.
   const textos = []; (function junta(o) { if (typeof o === 'string') textos.push(o); else if (o && typeof o === 'object') Object.values(o).forEach(junta); })(w.nodes.map(n => n.parameters));
   for (const t of textos) for (const m of t.matchAll(/\$\(\s*(['"])(.+?)\1\s*\)/g)) if (!nos.has(m[2])) erro(`${f}: referência ao nó "${m[2]}", que não existe`);
@@ -419,14 +432,14 @@ for (const f of fs.existsSync('n8n') ? fs.readdirSync('n8n').filter(x => x.endsW
   // pelo rx_leitura (sem escrita e sem as colunas secretas); o código da clínica que a IA preenche só escolhe o que ler.
   if (!/^07 - /.test(w.name)) for (const t of textos) {
     // DEC-321: na volta das ferramentas do 10 e do 13, o que a IA preenche chega em $json.entrada.
-    const m = t.match(/(?:\$fromAI\(\s*['"]|\$json\.entrada \|\| \{\}\)\[")(cliente_id|cliente|clinica|codigo|token|token_autoedicao|sessao)['"]/);
+    const m = t.match(/(?:\$fromAI\(\s*['"]|\$json\.entrada \|\| \{\}\)\[")(cliente_id|cliente|clinica|codigo|token|chave_interna|sessao)['"]/);
     if (m) { erro(`${f}: a IA não pode preencher "${m[1]}" ($fromAI ou $json.entrada); a clínica e o código vêm fixos da entrada do workflow (DEC-148)`); break; }
   }
   if (textos.some(t => /webhook\/assistente-dono-acao/.test(t))) erro(`${f}: a entrada "ações" do 13 pela internet saiu (DEC-148); as ferramentas chamam a "Ferramenta do assistente"`);
   if (/^(10|13|26) - /.test(w.name)) {
     for (const n of w.nodes) {
       const t = JSON.stringify(n.parameters || {});
-      if (/token_autoedicao/.test(t)) erro(`${f}: o nó "${n.name}" usa o token do painel (token_autoedicao); o 10, o 13 e o 26 usam o código de uso único (DEC-148)`);
+      if (/\bchave_interna\b/.test(t)) erro(`${f}: o nó "${n.name}" usa a chave interna da clínica (chave_interna); o 10, o 13 e o 26 usam o código de uso único (DEC-148)`);
       const q = String(n.parameters?.query || '');
       const al = (q.match(/\bFROM\s+cadastro(?:\s+(?!WHERE\b|ORDER\b|CROSS\b|JOIN\b|LIMIT\b)(\w+))?/i) || [])[1];
       if (/\bFROM\s+cadastro\b/i.test(q) && (/SELECT\s+\*/i.test(q) || (al && new RegExp(`\\b${al}\\.\\*`).test(q))) && !/rx_cadastro_sem_token\(/.test(q))
@@ -945,7 +958,7 @@ for (const nome of ['rx_central_cliente', 'rx_painel_preparar', 'rx_painel'])
   if (/autoedicao\.html/.test(ultimaFuncao(nome))) erro(`sql/: a última ${nome} ainda cita a página do painel antigo (a entrada é o /painel/, com e-mail e senha, DEC-097 e DEC-213)`);
 // O painel antigo saiu por inteiro (DEC-213, sql/101, par 2 da #268): nenhum SQL novo recria uma assinatura com o token nem
 // cita a página que saiu, e os documentos de hoje (o mapa, o CLAUDE.md, o README.md e as etiquetas) não falam dela como
-// coisa que existe. O endereço /webhook/autoedicao do 24 e a coluna token_autoedicao continuam (são do painel de hoje).
+// coisa que existe. O endereço /webhook/autoedicao do 24 continua (é do painel de hoje; a coluna token_autoedicao virou chave_interna, sql/203, DEC-376).
 {
   const PAGINA = /autoedicao\.html/, ANTIGAS = /FUNCTION\s+(rx_painel_token|rx_painel_papel)\s*\([^()]*,|FUNCTION\s+(rx_painel_pode|rx_painel_cadastro_gravar|rx_painel_cliente)\s*\((?:[^(),]*,){3}|FUNCTION\s+rx_conexao_achar\s*\([^(),]*\)/i;
   for (const x of (fs.existsSync('sql') ? fs.readdirSync('sql').filter(x => /^\d{3}_.*\.sql$/.test(x) && Number(x.slice(0, 3)) > 101).sort() : [])) {
@@ -1089,6 +1102,34 @@ for (const x of fs.existsSync('sql') ? fs.readdirSync('sql').filter(x => /^\d{3}
     : /\bRENAME\s+(?:COLUMN\s+)?(?!TO\b)"?[a-z_][a-z0-9_]*"?\s+TO\b/i.test(t) ? 'renomeia coluna' : '';
   if (mudaColunas && !/SELECT\s+rx_leitura_liberar\(\)\s*;\s*$/i.test(t))
     erro(`sql/${x}: ${mudaColunas} e não termina com "SELECT rx_leitura_liberar();" (a leitura do orquestrador ficaria com o acesso de antes; DEC-355)`);
+}
+// O padrão dos nomes (Pacote F da #265, DEC-379; regra 6 do docs/nomes/proposta.md), do sql/204 em diante (os SQL de antes
+// ficam como foram aplicados): a tabela e a coluna novas (criada, acrescentada ou renomeada) em português, minúsculas e
+// "_"; a situação de um registro é "situacao", nunca "status" nem "estado" (Q-NOM-1, DEC-378: o "estado" da maria_saida e
+// da leads_marcas e os "status" de hoje são exceções escritas, e nenhum SQL novo os cria de novo); a data e hora de um
+// acontecimento (timestamptz ou timestamp) termina em "_em". A coluna de data e hora que não é acontecimento leva no SQL a
+// linha "-- nomes: <coluna> não é acontecimento".
+// O ADD de coluna da DEC-359, com o nome de qualquer letra (para pegar acento e maiúscula) e o tipo.
+const ADD_NOME = new RegExp(ADD_COLUNA.source.replace('"?([a-z_][a-z0-9_]*)"?\\s+(?:[a-z]|")', '("?[^\\s",;()]+"?)\\s+([a-z]+)'), 'gi');
+if (ADD_NOME.source === ADD_COLUNA.source) erro('scripts/verificar.mjs: o ADD_NOME não acompanhou o ADD_COLUNA (DEC-379)');
+const TIPO_COLUNA = '(text|varchar|char|bigint|int|integer|smallint|uuid|jsonb|json|boolean|bool|timestamptz|timestamp|bytea|date|numeric|bigserial|serial)\\b';
+for (const x of fs.existsSync('sql') ? fs.readdirSync('sql').filter(x => /^\d{3}_.*\.sql$/.test(x) && Number(x.slice(0, 3)) >= 204) : []) {
+  const bruto = fs.readFileSync(path.join('sql', x), 'utf8'), t = bruto.replace(/--[^\n]*/g, '');
+  const colunas = [];
+  for (const m of t.matchAll(ADD_NOME)) colunas.push([m[1], m[2]]);
+  for (const bloco of t.matchAll(/CREATE\s+(?:UNLOGGED\s+)?TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?("?[^\s"(]+"?)\s*\(([\s\S]*?)\n\s*\);/gi)) {
+    const tabela = bloco[1].replace(/^public\./, '');
+    if (!/^[a-z][a-z0-9_]*$/.test(tabela)) erro(`sql/${x}: a tabela ${tabela} foge do padrão: português, minúsculas e "_" (regra 6, DEC-379)`);
+    for (const m of bloco[2].matchAll(new RegExp('^\\s*("?[^\\s",;()]+"?)\\s+' + TIPO_COLUNA, 'gim'))) colunas.push([m[1], m[2]]);
+  }
+  for (const m of t.matchAll(/\bRENAME\s+(?:COLUMN\s+)?(?!TO\b)"?[a-z_][a-z0-9_]*"?\s+TO\s+("?[^\s",;()]+"?)/gi)) colunas.push([m[1], '']);
+  for (const [nome, tipo] of colunas) {
+    const c = nome.replace(/"/g, '');
+    if (!/^[a-z][a-z0-9_]*$/.test(c)) erro(`sql/${x}: a coluna ${nome} foge do padrão: português, minúsculas e "_" (regra 6, DEC-379)`);
+    else if (c === 'status' || c === 'estado') erro(`sql/${x}: a coluna "${c}" foge do padrão: a situação de um registro é "situacao" (regra 6, Q-NOM-1, DEC-378)`);
+    else if (/^timestamp/i.test(tipo) && !/_em$/.test(c) && !new RegExp(`-- nomes: ${c} não é acontecimento`).test(bruto))
+      erro(`sql/${x}: a coluna "${c}" é data e hora e não termina em "_em"; se não é um acontecimento, escreva no SQL "-- nomes: ${c} não é acontecimento" (regra 6, DEC-379)`);
+  }
 }
 // As funções SECURITY DEFINER de um SQL (DEC-353; DEC-355): o SECURITY DEFINER vale antes do corpo ("... SECURITY DEFINER
 // AS $$") ou depois dele ("AS $$ ... $$ SECURITY DEFINER;"); o corpo (entre as marcas $tag$) não conta, para um texto

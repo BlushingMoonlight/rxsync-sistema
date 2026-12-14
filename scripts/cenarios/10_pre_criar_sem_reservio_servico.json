@@ -1,0 +1,57 @@
+{
+  "_sobre": "Workflow 10, criar_agendamento (DEC-375): na clínica sem o Reservio, a pergunta obrigatória de um serviço do Reservio não entra: a consulta é gravada sem pedir a resposta dela, e só a resposta da geral fica gravada (a mandada para a do serviço do Reservio é descartada). Com a coluna vazia, como antes. Dados inventados. (antes: psql -f scripts/cenarios/10_agenda_dados.sql -c \"INSERT INTO perguntas_preconsulta (id, cliente_id, tipo_consulta_id, reservio_servico_id, texto, obrigatoria, ordem) VALUES (9831, 'ag', NULL, NULL, 'Pergunta geral inventada?', false, 1), (9832, 'ag', NULL, 's40', 'Pergunta obrigatória de serviço do Reservio inventada?', true, 2)\")",
+  "inicio": "criar_agendamento",
+  "itens": [
+    {}
+  ],
+  "ate": "criar_agendamento",
+  "ia": {
+    "nome_paciente": "Ana Nova",
+    "telefone_paciente": "",
+    "servico": "Consulta",
+    "inicio": "2030-01-15T13:00:00-03:00",
+    "fim": "2030-01-15T13:40:00-03:00",
+    "briefing": "Quer uma consulta.",
+    "respostas": "[{\"codigo\": 9831, \"resposta\": \"Resposta geral inventada\"}, {\"codigo\": 9832, \"resposta\": \"Resposta do Reservio inventada\"}]"
+  },
+  "fixos": {
+    "Ler cadastro": [
+      {
+        "cliente_id": "ag",
+        "fuso_horario": "America/Sao_Paulo",
+        "func_agendamento": "SIM",
+        "func_feriados": "NAO",
+        "func_briefing": "SIM",
+        "recursos": {
+          "preconsulta": true
+        },
+        "func_preconsulta": "SIM"
+      }
+    ],
+    "Webhook": [
+      {
+        "body": {
+          "account": {
+            "id": 1
+          },
+          "conversation": {
+            "id": 6001,
+            "meta": {
+              "sender": {
+                "phone_number": "+5511999990000"
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "_espera": [
+    "Banco depois: [{\"consultas\":\"1\",\"respondidas\":\"[9831]\"}]"
+  ],
+  "_nao_espera": [
+    "faltam",
+    "Pergunta obrigatória de serviço do Reservio inventada?"
+  ],
+  "_depois_sql": "SELECT (SELECT count(*) FROM agendamentos WHERE conversa_id = 6001)::text AS consultas, (SELECT json_agg(pergunta_id ORDER BY pergunta_id) FROM respostas_preconsulta WHERE cliente_id = 'ag')::text AS respondidas"
+}

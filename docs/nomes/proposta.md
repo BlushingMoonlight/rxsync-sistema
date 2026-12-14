@@ -1,8 +1,8 @@
-# O padrão dos nomes (proposta da #265, etapa 2)
+# O padrão dos nomes (a proposta da #265, etapa 2, aprovada)
 
-**O que é:** o padrão de nomes do sistema numa página, para o Jean aprovar de uma vez. **Para quem:** o Jean, e depois
-quem for renomear. As regras são as que o Jean já aprovou na [DEC-239](../decisoes.md#dec-239) (02/12/2026), mais 3
-escolhas novas que o [levantamento de 07/12](levantamento.md) mostrou (as Q-NOM, no fim; o que é novo está marcado "(novo)"). **Nada foi renomeado.**
+**O que é:** o padrão de nomes do sistema numa página, que o Jean aprovou de uma vez em 14/12/2026 ("ok no padrão,
+Q-NOM-1 a Q-NOM-3 como sugerido"; [DEC-378](../decisoes.md#dec-378)). **Para quem:** quem der nome a qualquer peça nova. As regras são as que o Jean já aprovou na [DEC-239](../decisoes.md#dec-239) (02/12/2026), mais 3
+escolhas novas que o [levantamento de 07/12](levantamento.md) mostrou (as Q-NOM, no fim; o que é novo está marcado "(novo)"). Os Pacotes B, C, D e F saíram; só falta o E, que vai no B-02.
 
 ## As regras
 
@@ -23,23 +23,23 @@ escolhas novas que o [levantamento de 07/12](levantamento.md) mostrou (as Q-NOM,
     que cada clínica dá a ela (como a "Rúbia" dos testes) não vira nome do produto.
 
 **Ficam como estão (exceções escritas):** `cliente_id`, `cadastro` e as colunas da planilha, `conta_id` (a conta do
-Chatwoot), os `status` e `estado` de hoje, `utm_*`, o caminho `/webhook/autoedicao`, `painel-novo.md`, os caminhos
+Chatwoot), os `status` de hoje e o `estado` da `maria_saida` e da `leads_marcas` (Q-NOM-1), `utm_*`, o caminho `/webhook/autoedicao`, `painel-novo.md`, os caminhos
 `/assistente-dono` e as colunas `dono_*`, os nomes das ferramentas da IA (`ver_grade`) e "Maria" nos nomes internos.
 
-## O que mudaria, se aprovado (sem nada do que a clínica vê)
+## O que mudou (sem nada do que a clínica vê)
 
-| Pacote | O que leva | Tamanho |
-|---|---|---|
-| **B. n8n** | 4 nomes de workflow (04, 05, 13, 24), 7 webhooks, 6 agendamentos, 8 notas, 3 maiúsculas, "Precisam de você" → "Precisa de você", a nota "24 nós" → 25; (novo, Q-NOM-3) a linha da "Rúbia" no `CLAUDE.md` | 1 PR; 4 arquivos renomeados, 28 nós com nome novo e cerca de 140 trocas (nos workflows, em uns 50 testes e 37 citações de "Precisam") |
-| **C. `token_autoedicao` → `chave_interna`** | 1 SQL (a coluna, 16 funções, 1 índice), 6 workflows, cenários, mapa | 1 PR; cerca de 70 trocas em 46 arquivos, mais 1 SQL |
-| **D. site** | `csp_teste.mjs` → `csp_comum.mjs`; (novo, Q-NOM-3) `painel_precisam.mjs` → `painel_precisa.mjs` | 1 PR no site; 2 arquivos renomeados e 13 trocas; par com o sistema só se o mapa citar |
-| **E. credencial do Asaas** | "Asaas Sandbox" → "Asaas RXSync" | nenhum PR próprio: vai no PR do B-02 (25 nós) |
-| **F. conferência** (Q-NOM-2) | o `verificar.mjs` passa a acusar webhook, agendamento, nota principal e coluna nova fora das regras 3 a 6 | 1 PR; 1 arquivo |
+| Pacote | O que leva | Tamanho | Situação |
+|---|---|---|---|
+| **B. n8n** | 4 nomes de workflow (04, 05, 13, 24), 7 webhooks, 6 agendamentos, 8 notas, 3 maiúsculas, "Precisam de você" → "Precisa de você", a nota "24 nós" → 25; (novo, Q-NOM-3) a linha da "Rúbia" no `CLAUDE.md` | 1 PR; 4 arquivos renomeados, 28 nós com nome novo e cerca de 140 trocas (nos workflows, em uns 50 testes e 37 citações de "Precisam") | saiu em 12/12 ([DEC-362](../decisoes.md#dec-362)); a linha da "Rúbia" já tinha saído do `CLAUDE.md` ([DEC-308](../decisoes.md#dec-308)) |
+| **C. `token_autoedicao` → `chave_interna`** | 1 SQL (a coluna, 16 funções, 1 índice), 6 workflows, cenários, mapa | 1 PR; cerca de 70 trocas em 46 arquivos, mais 1 SQL | saiu em 13/12 ([DEC-376](../decisoes.md#dec-376)) |
+| **D. site** | `csp_teste.mjs` → `csp_comum.mjs`; (novo, Q-NOM-3) `painel_precisam.mjs` → `painel_precisa.mjs` | 1 PR no site; 2 arquivos renomeados e 13 trocas; par com o sistema só se o mapa citar | o `csp_comum.mjs` saiu em 14/12 ([DEC-377](../decisoes.md#dec-377)); o `painel_precisa.mjs` também, com o mapa aqui ([DEC-380](../decisoes.md#dec-380)) |
+| **E. credencial do Asaas** | "Asaas Sandbox" → "Asaas RXSync" | nenhum PR próprio: vai no PR do B-02 (25 nós) | falta: vai no B-02 |
+| **F. conferência** (Q-NOM-2) | o `verificar.mjs` passa a acusar webhook, agendamento, nota principal e coluna nova fora das regras 3 a 6 | 1 PR; 1 arquivo | saiu em 14/12 ([DEC-379](../decisoes.md#dec-379)) |
 
-**Ordem:** B, C, D e F, um PR por pacote, cada um com a cópia nova do n8n antes, uma DEC e os testes verdes; E com o
-B-02. A Fase 4 terminou em 04/12, então nada mais espera. Ao fim do último, a #265 fecha.
+**Ordem:** B, C, D e F, um PR por pacote, cada um com uma DEC e os testes verdes, já saíram; o E vai com o B-02, e com
+ele a #265 fecha.
 
-## Escolhas para o Jean
+## As escolhas do Jean (respondidas em 14/12/2026, DEC-378)
 
 - **Q-NOM-1. A coluna da situação.** A DEC-239 disse `situacao` para tabela nova, mas duas tabelas da Maria
   (`maria_saida`, `leads_marcas`) usaram `estado`. *Sugestão:* a regra fica `situacao`; as duas ficam como estão
@@ -52,4 +52,10 @@ B-02. A Fase 4 terminou em 04/12, então nada mais espera. Ao fim do último, a 
   no Pacote B; (c) `painel_precisam.mjs` → `painel_precisa.mjs` no Pacote D, o nome do bloco desde a DEC-187.
   *Sugestão:* sim aos três.
 
-Para aprovar: "ok no padrão, Q-NOM-1 a Q-NOM-3 como sugerido" (ou o que mudar).
+**Respostas** (o Jean, 14/12/2026: "ok no padrão, Q-NOM-1 a Q-NOM-3 como sugerido"):
+
+- Q-NOM-1 → [DEC-378](../decisoes.md#dec-378): `situacao` para tabela nova; a `maria_saida` e a `leads_marcas` ficam com
+  `estado`, como exceção escrita.
+- Q-NOM-2 → [DEC-379](../decisoes.md#dec-379): o Pacote F, o `verificar.mjs` confere as regras 3 a 6.
+- Q-NOM-3 → [DEC-378](../decisoes.md#dec-378) e [DEC-380](../decisoes.md#dec-380): a assistente é "a assistente" na
+  documentação (o título do `front/rubia-naturalidade.md` mudou, o arquivo ficou); o `painel_precisa.mjs` no site.

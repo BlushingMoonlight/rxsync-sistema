@@ -21,7 +21,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-376**; a DEC-373 (o Asaas da RXSync fora do sandbox, #323) já entrou, e a DEC-374 e a DEC-375 estão reservadas para o #450 (a indicação ligada e tirar uma clínica do programa); a DEC-372 (as sugestões do revisor do #483 no 13: o horário inválido com o `forcar` e as instruções com o token recusado, #220), a DEC-371 (as sobras do #479: a grade e a remarcação com o Reservio, #220) e a DEC-370 (o feriado ao criar e os livres sem o "LIMIT 400") já entraram; a DEC-369 (o painel do arrastar para remarcar), a DEC-368 (o assistente de gestão e o serviço do Reservio, #220), a DEC-367 (o refino visual), a DEC-366 (o servidor do aviso do arrastar para remarcar), a DEC-365 (a parte 1 do Reservio, #220), a DEC-364 (os avisos do workflow 10), a DEC-363 (o arrastar para remarcar), a DEC-362 (o Pacote B da #265), a DEC-360 e a DEC-361 já entraram; está reservada a DEC-356; a DEC-354 e a DEC-342 ficaram sem uso (o #450 passou para a DEC-374 e a DEC-375); a DEC-355, a DEC-357 (do #470, o registro e o limite da leitura do orquestrador), a DEC-358 e a DEC-359 já entraram; a DEC-347 está reservada para outro PR; as DEC-295 a DEC-310 são dos PRs da pilha aberta em 08/12/2026, e as DEC-311 a DEC-313, dos consertos do Reservio),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-390**; a DEC-388 (o Asaas da RXSync fora do sandbox, #323) já entrou, e a DEC-389 está reservada para o #429 (a CLI-914 volta ao teste); a DEC-387 (a nova tentativa da publicação na falha de rede) já entrou; a DEC-386 (a vigia sem a clínica interna e o lembrete por dia) já entrou; a DEC-385 (a queda geral da vigia sem a clínica que já estava fora e a coleta do 05 com a lista da vigia) já entrou; a DEC-384 (o acabamento da tela das perguntas com o Reservio e o comentário da `rx_painel_token`) já entrou; a DEC-383 (o código da tela das perguntas com o Reservio) já entrou; a DEC-382 (a agenda por médico com o Reservio sem esperar o suporte) e a DEC-381 (a tela das perguntas com o Reservio, o encaixe, #491) já entraram; a DEC-378, a DEC-379 e a DEC-380 (as respostas da proposta de 07/12 da #265, o Pacote F e o `painel_precisa.mjs`) já entraram; a DEC-377 (o Pacote D da #265, o `csp_comum.mjs` do site) já entrou; a DEC-376 (o Pacote C da #265, a `chave_interna`) já entrou; a DEC-375 (as perguntas antes de agendar com o Reservio, o servidor, #220) já entrou; a DEC-374 e a DEC-373 já entraram (#489); a DEC-372 (o horário sem conferência no 13, #488) já entrou; a DEC-371 (as sobras do #479: a grade e a remarcação com o Reservio, #220) e a DEC-370 (o feriado ao criar e os livres sem o "LIMIT 400") já entraram; a DEC-369 (o painel do arrastar para remarcar), a DEC-368 (o assistente de gestão e o serviço do Reservio, #220), a DEC-367 (o refino visual), a DEC-366 (o servidor do aviso do arrastar para remarcar), a DEC-365 (a parte 1 do Reservio, #220), a DEC-364 (os avisos do workflow 10), a DEC-363 (o arrastar para remarcar), a DEC-362 (o Pacote B da #265), a DEC-360 e a DEC-361 já entraram; estão reservadas a DEC-354 (do #450, tirar uma clínica do programa de indicação) e a DEC-356; a DEC-355, a DEC-357 (do #470, o registro e o limite da leitura do orquestrador), a DEC-358 e a DEC-359 já entraram; a DEC-347 está reservada para outro PR; a DEC-342 é do #450 (indicação); as DEC-295 a DEC-310 são dos PRs da pilha aberta em 08/12/2026, e as DEC-311 a DEC-313, dos consertos do Reservio),
 correspondente.
 
 ## Índice
@@ -221,7 +221,7 @@ correspondente.
 | [DEC-182](#dec-182) | Implantação completa: serviço opcional de R$ 999 nos dois planos, cobrado junto com a primeira cobrança, com 1 ano de suporte no WhatsApp; substitui a DEC-164 | vigente | #225 |
 | [DEC-183](#dec-183) | Consentimento separado para e-mails de novidades e promoções na contratação (caixa desmarcada), gravado e visível na Central | vigente; o lugar da caixa (Conta, fora do cadastro), substituído em parte pela DEC-270 | #225 |
 | [DEC-184](#dec-184) | Nada mais vai ao Telegram: os workflows 01, 02 e 04 sem nós de Telegram; os avisos (inclusive os da AVX) vão à central de avisos | vigente (completada pela DEC-230 no e-mail recebido) | #225 |
-| [DEC-185](#dec-185) | Asaas da RXSync na produção: o que ficou pronto para a troca (aplicada pela DEC-373, `sql/202`): o 30 não cobra a clínica de teste da cobrança na produção; nota fiscal desligada até o código do contador | vigente (aplicada pela DEC-373) | #66 |
+| [DEC-185](#dec-185) | Asaas da RXSync na produção: o que ficou pronto para a troca (aplicada pela DEC-388, `sql/205`): o 30 não cobra a clínica de teste da cobrança na produção; nota fiscal desligada até o código do contador | vigente (aplicada pela DEC-373) | #66 |
 | [DEC-186](#dec-186) | Entrada da Central pelo código no e-mail de cadastro (workflow 04, "Mandar código por e-mail"); o app autenticador sai; trava do e-mail no `sql/083`; substitui a DEC-180 | vigente | #225 |
 | [DEC-187](#dec-187) | Depois da auditoria de fluxo e design: "Precisa de você" em tudo o que se vê; o painel fica em 400 KB e a FAQ vai para um arquivo à parte; "Cobrar a Implantação completa" sai do plano; o workflow 02 passa a se chamar "02 - Sistema - Avisos" | vigente | auditoria de 01/11/2026 |
 | [DEC-188](#dec-188) | Pix fora do Asaas: `cobranca_inicio` (primeiro vencimento combinado), `implantacao_paga_em`, `asaas_sem_avisos` no 30; a clínica da CLI-904; a receita mensal conta quem já pagou em implantação (muda a DEC-146) | vigente, menos o vencimento (dia 15) e o atraso depois do go-live (substituídos pela DEC-223) | — |
@@ -259,7 +259,7 @@ correspondente.
 | [DEC-220](#dec-220) | "Números que ela não responde" com até 3000 letras (antes, 300), no painel, na Central (`sql/106`) e nos workflows 13, 22 e 24 | vigente | — |
 | [DEC-221](#dec-221) | O projeto do antigo cliente Enterprise sai por inteiro (a demonstração por link do antigo cliente Enterprise, workflow 42, tabelas e funções `demo_*`, Política v25; o repositório do antigo cliente Enterprise é apagado); o plano Enterprise e a API ficam | vigente | — |
 | [DEC-222](#dec-222) | O repositório adota o `saas-standards` (bloco v6 no `CLAUDE.md`, `.gitignore` do modelo); o Merge passa a ser do orquestrador, com a CI verde; PR que apaga dado em produção, só com o ok do Jean | vigente | — |
-| [DEC-223](#dec-223) | Pix fora do Asaas sem atraso nem suspensão (`pagamento_fora_asaas`, `sql/108`; vencimento todo dia 15) e o WhatsApp que cai: faixa no painel e e-mail à clínica | vigente (a marca muda pela Central: DEC-226); as 2 checagens, pela DEC-257 | — |
+| [DEC-223](#dec-223) | Pix fora do Asaas sem atraso nem suspensão (`pagamento_fora_asaas`, `sql/108`; vencimento todo dia 15) e o WhatsApp que cai: faixa no painel e e-mail à clínica | vigente (a marca muda pela Central: DEC-226); as 2 checagens, pela DEC-257; a conta da queda geral, pela DEC-385 | — |
 | [DEC-224](#dec-224) | A prospecção sai do RXSync sem sobrar nada: workflows 50 a 54, tabelas `prosp_*`, Central, assistente, site, Política v26, verificadores e documentos; o preço do token da IA fica em Métricas | vigente (concluída) | — |
 | [DEC-225](#dec-225) | Sem Telegram em nenhum lugar: a chave do aviso interno passa a se chamar `aviso_equipe` (`sql/110`, workflows, verificador, cenários e documentos) | vigente | — |
 | [DEC-226](#dec-226) | O Pix combinado fora do Asaas marcado e desmarcado pela Central (ficha › Cobrança, nível 3, `sql/111`) | vigente | — |
@@ -361,7 +361,7 @@ correspondente.
 | [DEC-328](#dec-328) | A importação da agenda aceita o arquivo .ics do Google Agenda, do Outlook e do Calendário do Mac (RFC 5545), em todos os planos, no molde da DEC-093: lido no aparelho, sem escolher colunas, o título vira o nome, o telefone vem do título (ou o celular da descrição e do local), e o número repetido em nomes diferentes é descartado; a consulta sem telefone entra sem paciente e sem lembrete, e a prévia diz quantas; eventos repetidos só de 12 meses atrás a 12 à frente; nenhuma integração com o Google (`sql/174`) | vigente (as questões responderam na DEC-329) | — |
 | [DEC-329](#dec-329) | As respostas do Jean às questões da DEC-328: a planilha CSV também aceita a consulta sem telefone (sem lembrete); Hoje ("Precisa de você") e o filtro "Sem telefone" da Agenda mostram quantas e onde completar; quando o telefone chega, o lembrete passa a valer se a importação foi feita com "Mandar lembrete" (gatilho no banco, `sql/175`); os eventos que não são consultas ficam como estão | vigente | — |
 | [DEC-330](#dec-330) | O resumo do teste grátis por e-mail tem frequência por clínica: diária (o padrão de todas) ou semanal (a semana toda, quando o período desde o último resumo, ou o go-live, chega a 7 dias), mudada na Central (Configurações da clínica), sem código de clínica no workflow 25; a CLI-914 fica no semanal (`sql/176`) | vigente | — |
-| [DEC-331](#dec-331) | Conectou, responde: o WhatsApp conectado é a assistente funcionando; desconectou (queda confirmada), para; reconectou, volta sozinha, sem botão; a pausa de propósito (Central, Jean, painel, suspensão, cobrança, fim do teste, contrato) nunca liga com a reconexão; no Merge, as clínicas conectadas com a assistente parada ficam paradas, com a marca da RXSync (`sql/177`) | vigente (em parte pela DEC-334) | — |
+| [DEC-331](#dec-331) | Conectou, responde: o WhatsApp conectado é a assistente funcionando; desconectou (queda confirmada), para; reconectou, volta sozinha, sem botão; a pausa de propósito (Central, Jean, painel, suspensão, cobrança, fim do teste, contrato) nunca liga com a reconexão; no Merge, as clínicas conectadas com a assistente parada ficam paradas, com a marca da RXSync (`sql/177`) | vigente (em parte pela DEC-334; a queda geral, pela DEC-385) | — |
 | [DEC-332](#dec-332) | Todas as clínicas no Claude com a chave `ia_claude_todas`, sem esperar os Termos v14 (a `rx_ia_claude_termos_ok` sai da escolha); a OpenAI fica só de reserva; a Política em vigor já cita a Anthropic, sem versão nova nem aviso; o risco jurídico escrito (`sql/178`) | vigente | — |
 | [DEC-333](#dec-333) | A clínica de teste nova, do zero: a `RX-TESTE`, interna, zerada, com o e-mail e o dono do painel `jean@rxsync.com.br` (`sql/179`); a marca de interna a deixa fora de leads, Maria, retomada, Termos, cobrança, teste e resumo; a `RX-TESTE-INTERNA` antiga fica até o PR que apaga os dados de teste | vigente | — |
 | [DEC-334](#dec-334) | Sem botão no painel: saem o "Pausar a assistente" e o "Retomar a assistente"; conectou, responde; desconectou, para; reconectou, volta sozinha; a pausa de propósito é só da Central (`sql/180`) | vigente | — |
@@ -369,7 +369,22 @@ correspondente.
 | [DEC-336](#dec-336) | As mensagens que chegam com o WhatsApp desconectado não são respondidas na reconexão (fica a DEC-272) | vigente | — |
 | [DEC-337](#dec-337) | A `RX-TESTE` é a clínica de teste da cobrança (`sql/180`) e do roteiro de testes; o workflow 02 aceita a `RX-TESTE` | vigente | — |
 | [DEC-343](#dec-343) | APAGA DADO: a clínica de teste antiga, `RX-TESTE-INTERNA`, sai do banco de produção pelo "Excluir" da Central (`sql/186`), com o ok do Jean e o snapshot do dia | vigente | — |
-| [DEC-373](#dec-373) | O Asaas da RXSync sai do sandbox (cumpre a DEC-185), o último PR da fila, quando o token de produção saiu: o `sql/202` passa a chave a `producao`, limpa os números do sandbox das clínicas de teste, põe a CLI-904 (Pix combinado) para a assinatura de produção nascer em 15/01/2027 e avisa quem sobrar com número do sandbox | vigente | #66 |
+| [DEC-375](#dec-375) | As perguntas antes de agendar com o Reservio pelo WhatsApp: o 10 e o 12 com a chave própria `func_preconsulta_reservio` (desligada; `sql/202`): as gerais e as do serviço do Reservio, depois do horário e antes da reserva; as obrigatórias conferidas antes da reserva; as respostas só na RXSync | vigente | — |
+| [DEC-376](#dec-376) | O Pacote C da #265: a coluna `cadastro.token_autoedicao` passa a `chave_interna` (`sql/203`), com as 16 funções, o índice, os workflows 12, 21, 23, 24, 25 e 31, os cenários e o mapa; a chave segue secreta pelo nome novo | vigente | D-09 |
+| [DEC-377](#dec-377) | O Pacote D da #265: o ajudante dos testes de CSP do site passa de `csp_teste.mjs` a `csp_comum.mjs` (só o nome; a legenda "Resumo do paciente" já tinha saído na DEC-273) | vigente | D-09 |
+| [DEC-378](#dec-378) | O padrão de nomes da proposta de 07/12 (Q-NOM-1 a Q-NOM-3): a situação de um registro é `situacao` (o `estado` da `maria_saida` e da `leads_marcas` fica, exceção escrita); a assistente dos pacientes é "a assistente" na documentação | vigente | D-09 |
+| [DEC-379](#dec-379) | O Pacote F da #265: o `verificar.mjs` acusa webhook, agendamento, nota e tabela ou coluna nova (do `sql/204` em diante) fora das regras 3 a 6 do padrão | vigente | D-09 |
+| [DEC-380](#dec-380) | O teste do site `painel_precisam.mjs` passa a `painel_precisa.mjs` (só o nome, Q-NOM-3 c) | vigente | D-09 |
+| [DEC-381](#dec-381) | A tela das perguntas antes de agendar com o Reservio: a chave "Também com o Reservio" na página das perguntas (só com o Reservio conectado e a chave de sempre ligada), os serviços oferecidos no "Vale para", as etiquetas das perguntas que não valem e o estado "Pausada com o Reservio" | vigente | — |
+| [DEC-382](#dec-382) | A agenda por médico com o Reservio não espera mais a resposta do suporte: fica na fila até uma clínica com vários médicos no Reservio precisar, com a documentação da API conferida antes (substitui a Q-9 da DEC-373) | vigente | — |
+| [DEC-383](#dec-383) | A tela das perguntas antes de agendar com o Reservio no código: o 24 (a chave `func_preconsulta_reservio` e o `reservio_servico_id` na pergunta, só entre os serviços oferecidos) e o painel (a chave, o "Vale para", as etiquetas e o estado "Pausada com o Reservio") | vigente | — |
+| [DEC-384](#dec-384) | O acabamento da tela das perguntas com o Reservio: o estado "Pausada com o Reservio" e a linha da chave nova em "O que ela faz" pela `rsvOn()` (o Reservio ligado e conectado), o rótulo "Serviço do Reservio" uma vez só e o status do 12 só com o Reservio ligado; o comentário da `rx_painel_token` com a `chave_interna` (`sql/204`) | vigente | — |
+| [DEC-385](#dec-385) | A queda de uma clínica só não vira "queda geral" na vigia do 23 (a conta usa só as clínicas no ar, as que caíram há até 30 minutos e as que caíram numa queda geral), e o 05 olha as mesmas clínicas que a vigia (também a parada pela desconexão e a com o teste aberto) | vigente | o 23 contava todas as vigiadas; o 05 pedia `ativo` SIM e a caixa do WhatsApp |
+| [DEC-386](#dec-386) | A vigia do 23 e a coleta do 05 sem a clínica interna (a CLI-000 e a marca `interna`); um lembrete por dia ao Jean, entre 9h e 18h, enquanto a queda confirmada continuar | vigente | o 23 avisava a queda uma vez só |
+| [DEC-387](#dec-387) | A Action "Publicar no banco e no n8n" tenta de novo sozinha na falha de rede e no 502/503/504 (10, 30 e 60 s, até 6 novas tentativas por passo); o SQL só é mandado de novo depois de reler o `deploy_sql`; 4xx, erro do SQL e criar workflow não se repetem | vigente | a falha de rede deixava a publicação vermelha e o orquestrador rodava de novo à mão |
+| [DEC-388](#dec-388) | O Asaas da RXSync sai do sandbox (cumpre a DEC-185), o último PR da fila, quando o token de produção saiu: o `sql/205` passa a chave a `producao`, limpa os números do sandbox das clínicas de teste, põe a CLI-904 (Pix combinado) para a assinatura de produção nascer em 15/01/2027, deixa a CLI-914 (teste encerrado) sem os números e como a clínica de teste da cobrança, sem cobrança, e avisa quem sobrar com número do sandbox | vigente | #66 |
+| [DEC-374](#dec-374) | As perguntas antes de agendar com o Reservio: perguntas e respostas só na RXSync (nunca no Reservio), depois da escolha do horário e antes da reserva, gerais ou de um serviço do Reservio, com uma chave própria que entra desligada; vêm antes da agenda por médico | vigente | — |
+| [DEC-373](#dec-373) | A agenda por médico com o Reservio: o médico da RXSync é um profissional de lá (escolhido pela clínica), a grade e os tipos da RXSync escondidos, o modo médicos só liga com tudo pronto, e o código só começa depois da resposta do suporte do Reservio | vigente | — |
 | [DEC-372](#dec-372) | O assistente de gestão com o Reservio: o pedido que iria com o `forcar` e o horário sem conferência (inválido, ou o `reservio_ocupado` vazio) volta com `erro: horario`; o horário que o Postgres recusa não para o "Ler cadastro (ação)"; as instruções usam o `rx_agenda_reservio_exige`; só o 13 muda | vigente | — |
 | [DEC-371](#dec-371) | O assistente de gestão com o Reservio segue a Nova consulta: marcando com o serviço de lá, vai `forcar = true` e quem confere o horário é o Reservio (não a grade da RXSync); a remarcação da consulta sem serviço do Reservio (a tarefa "Lance no Reservio") usa a mesma escolha do serviço (entende ou pergunta, nunca inventa); só o 13 muda | vigente | — |
 | [DEC-370](#dec-370) | O `agenda_criar` do 24 recusa gravar num feriado da clínica como o `agenda_editar` (o erro `fora_da_grade` com o nome em `feriado`; o "Permitir encaixe" passa por cima), pelo painel, pela API e pelo assistente de gestão; a `rx_remarcacao_livres` sem o "LIMIT 400", que não cortava nada (`sql/201`) | vigente | — |
@@ -4658,7 +4673,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Mapa:** [central](mapa/central.md), [sistema](mapa/sistema.md)
 
 ### DEC-185
-**Asaas da RXSync na produção (adiada até a DEC-373)**
+**Asaas da RXSync na produção (adiada até a DEC-388)**
 - **Data:** 01/11/2026.
 - **Decisão:** **o Asaas continua no sandbox até o Jean decidir** (decisão do Jean de 01/11/2026). O que fica pronto para o
   dia da troca:
@@ -4678,7 +4693,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Por quê:** decisão do Jean (31/10/2026, #225, item 16; D7) e o adiamento de 01/11/2026. O código do endereço está
   pronto desde o `sql/062`.
 - **Descartado:** apagar os números do sandbox de todas as clínicas (cobraria de novo quem já é cliente sem o Jean ver).
-- **Situação:** vigente, aplicada pela DEC-373 (`sql/202`), que a cumpre como escrita aqui, mais a clínica do Pix combinado.
+- **Situação:** vigente, aplicada pela DEC-388 (`sql/205`), que a cumpre como escrita aqui, mais a clínica do Pix combinado.
 - **Código antigo:** —
 - **Origem:** #225, #66.
 - **Mapa:** [financeiro](mapa/financeiro.md)
@@ -5837,7 +5852,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Por quê:** pedido do Jean (01/12/2026), depois do que aconteceu com a primeira clínica de verdade.
 - **Descartado:** usar a `asaas_sem_avisos` para o Pix; mexer na configuração global da Evolution ou reiniciá-la; avisar a
   clínica também quando a conexão volta (a faixa sumir basta).
-- **Situação:** vigente; as "2 checagens seguidas" da vigia, substituídas pela DEC-257. Muda em parte a DEC-188 (o vencimento passa a todo dia 15; o atraso depois do go-live não gera o
+- **Situação:** vigente; as "2 checagens seguidas" da vigia, substituídas pela DEC-257; a conta da queda geral, pela [DEC-385](#dec-385). Muda em parte a DEC-188 (o vencimento passa a todo dia 15; o atraso depois do go-live não gera o
   aviso de suspensão nem a suspensão para quem paga por Pix combinado).
 - **Código antigo:** —
 - **Origem:** pedido do Jean de 01/12/2026; a clínica CLI-904.
@@ -6298,7 +6313,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
   #265, seção 3).
 - **Descartado:** `cliente_id` → `clinica_id` (~2.800 trocas e 157 funções recriadas); mudar o caminho
   `/webhook/autoedicao`; trocar os ~60 verbos de nós de hoje.
-- **Situação:** vigente. O Pacote A saiu com esta decisão; o B saiu em 12/12/2026 (DEC-362); C e D depois da Fase 4 (já concluída); E com o B-02.
+- **Situação:** vigente. O Pacote A saiu com esta decisão; o B saiu em 12/12/2026 (DEC-362); o C saiu em 13/12/2026 (DEC-376); o D saiu em 14/12/2026 (DEC-377); as respostas da proposta de 07/12 (DEC-378), o F (DEC-379) e o `painel_precisa.mjs` (DEC-380) saíram em 14/12/2026; o E vai com o B-02.
 - **Código antigo:** D-09 do plano de zerar.
 - **Origem:** #265; relatório de 02/12/2026.
 - **Mapa:** [painel-novo](mapa/painel-novo.md)
@@ -10237,7 +10252,7 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
   para todas as clínicas, sem nome de plano nem código de clínica no workflow.
 - **Descartado:** religar todas as paradas na reconexão (ligaria quem foi pausado de propósito); religar no Merge as
   conectadas e paradas (o Jean decide uma por uma).
-- **Situação:** vigente. Muda em parte pela [DEC-334](#dec-334) (o painel não pausa nem retoma). Muda em parte a DEC-317 (a reconexão religa a parada da desconexão).
+- **Situação:** vigente. Muda em parte pela [DEC-334](#dec-334) (o painel não pausa nem retoma); a queda geral que não para ninguém, pela [DEC-385](#dec-385). Muda em parte a DEC-317 (a reconexão religa a parada da desconexão).
 - **Código antigo:** —
 - **Origem:** decisão do Jean de 10/12/2026, trazida pelo orquestrador.
 - **Mapa:** [clientes](mapa/clientes.md), [atendimento](mapa/atendimento.md), [painel-novo](mapa/painel-novo.md),
@@ -11216,8 +11231,8 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
 - **Descartado:** escrever `Leia-me` novo para os workflows sem nota geral (é escrever, não renomear); trocar o texto
   "⚠️ Assistente do dono (painel) falhou" do aviso técnico do 13 (é texto de aviso, fica para quando o 13 mudar por
   outro motivo); trocar os ~60 verbos de nós de hoje (Q-265-9).
-- **Situação:** vigente. O site (`rxsync`) já não cita os nomes velhos dos workflows: nenhum PR lá. Os Pacotes C e D
-  seguem na #265; o E vai no B-02.
+- **Situação:** vigente. O site (`rxsync`) já não cita os nomes velhos dos workflows: nenhum PR lá. O Pacote C saiu
+  (DEC-376) e o D também (DEC-377); o E vai no B-02.
 - **Código antigo:** D-09 do plano de zerar.
 - **Origem:** #265; DEC-239; relatório `auditorias/2026-12-02-levantamento-nomes-265.md`, seção 3.
 - **Mapa:** [sistema](mapa/sistema.md), [central](mapa/central.md), [clientes](mapa/clientes.md),
@@ -11589,14 +11604,445 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
 - **Código antigo:** —
 - **Origem:** as sugestões S1, S2 e S4 do revisor do #483 (a parte 2 da #220), trazidas pelo orquestrador em 13/12/2026.
 - **Mapa:** `docs/mapa/atendimento.md` (a seção do 13 e as decisões).
-
 ### DEC-373
+**A agenda por médico junto com o Reservio: o médico da RXSync é um profissional de lá, e o código só começa depois da resposta do suporte do Reservio**
+- **Data:** 13/12/2026.
+- **Contexto:** o fluxo do item (a) do último pedaço da parte 2 da #220 ([reservio-parte-2.md](front/reservio-parte-2.md),
+  seção 3, #489). Hoje a `rx_modo_medicos` é falsa com o Reservio conectado (`sql/047`). O Jean respondeu às questões
+  Q-1 a Q-4 e Q-9 em 13/12/2026, aceitando as sugestões como estavam.
+- **Decisão:**
+  - **Q-1:** o médico da RXSync é um profissional do Reservio: a clínica escolhe, para cada médico, o profissional de lá;
+    os horários, a duração e a vaga continuam vindo do Reservio, e o médico dá o nome e a separação no painel, nos
+    lembretes, na lista de espera e nos resultados;
+  - **Q-2:** com o Reservio, a grade e os tipos do médico na RXSync ficam escondidos e guardados (valem os do Reservio),
+    com uma frase dizendo isso; voltam se o Reservio for desligado;
+  - **Q-3:** o modo médicos nunca liga sozinho para a clínica que já usa o Reservio: só com a chave "Agenda por médico"
+    ligada pela clínica e todo médico ativo com o profissional escolhido; sem isso, tudo como hoje;
+  - **Q-4:** as consultas antigas sem médico recebem o médico pelo profissional que já têm, só onde estiver vazio, no
+    mesmo PR que liga;
+  - **Q-9:** antes do código, o Jean pergunta ao suporte do Reservio se a reserva aceita o profissional pedido
+    (`relationships.resource`) e se um serviço tem a lista dos profissionais que o fazem. **O item (a) só começa depois
+    dessa resposta**; até lá, e mesmo depois, a RXSync grava o médico pelo profissional que o Reservio devolve.
+- **Por quê:** os profissionais do Reservio têm lista, horários livres próprios e aparecem em cada horário (a seção 1 do
+  fluxo); a `rx_modo_medicos` muda o 10, o 11, o 13, o 24 e a API de uma vez, e por isso só liga com tudo pronto.
+- **Descartado:** a grade e os tipos da RXSync valendo junto com o Reservio (duas fontes de horário, o R-02); ligar o
+  modo médicos sozinho na clínica que já usa.
+- **Situação:** vigente, menos a espera da Q-9, substituída pela [DEC-382](#dec-382) (o item (a) fica na fila até uma
+  clínica com vários médicos no Reservio precisar, sem esperar o suporte).
+- **Código antigo:** —
+- **Origem:** as respostas do Jean de 13/12/2026 às questões do #489 (a parte 2 da #220).
+- **Mapa:** — (sem código; o mapa muda no PR que fizer o (a)).
+### DEC-374
+**As perguntas antes de agendar com o Reservio: só na RXSync, depois do horário e antes da reserva, por serviço do Reservio, com chave própria; e vêm antes da agenda por médico**
+- **Data:** 13/12/2026.
+- **Contexto:** o fluxo do item (b) do último pedaço da parte 2 da #220 ([reservio-parte-2.md](front/reservio-parte-2.md),
+  seção 4, #489). Hoje, com o Reservio ligado, o 10 deixa as perguntas de fora (DEC-173). O Jean respondeu às questões
+  Q-5 a Q-8 em 13/12/2026, aceitando as sugestões como estavam.
+- **Decisão:**
+  - **Q-5:** as perguntas antes de agendar valem com o Reservio, com as perguntas e as respostas só na RXSync (nunca no
+    Reservio, nem na nota), feitas depois da escolha do horário e antes da reserva, como sem o Reservio;
+  - **Q-6:** com o Reservio, a pergunta é geral ou de um serviço do Reservio (no lugar do tipo de consulta);
+  - **Q-7:** uma chave própria, "Perguntas antes de agendar também com o Reservio", que entra **desligada**: nada muda
+    para a clínica que usa o Reservio no dia do Merge, mesmo com a chave "Perguntas antes de agendar" ligada e perguntas
+    cadastradas; a clínica liga quando quiser;
+  - **Q-8:** primeiro este item, (b); depois a agenda por médico, (a) (DEC-373).
+- **Por quê:** é o mesmo caminho das clínicas sem o Reservio, as respostas são dado de saúde (a DEC-173 já decidiu nunca
+  mandá-las ao Reservio) e a chave desligada protege a clínica que já usa.
+- **Descartado:** as respostas na nota da reserva; ligar junto com a chave de hoje.
+- **Situação:** vigente.
+- **Código antigo:** —
+- **Origem:** as respostas do Jean de 13/12/2026 às questões do #489 (a parte 2 da #220).
+- **Mapa:** — (sem código; o mapa muda no PR do código).
+### DEC-375
+**As perguntas antes de agendar com o Reservio pelo WhatsApp: o servidor (o 10, o 12 e o `sql/202`), com a chave própria desligada**
+- **Data:** 13/12/2026.
+- **Contexto:** o primeiro item do último pedaço da parte 2 da #220, na ordem que o Jean decidiu (DEC-374, Q-8), como o
+  fluxo descreve ([reservio-parte-2.md](front/reservio-parte-2.md), seção 4). Lido no código: com o Reservio, o 10 deixava
+  a PRÉ-CONSULTA de fora (DEC-173); a `marcar_reservio` do 10 chama o 12 (`marcar`), que cria a reserva e só então grava a
+  consulta. A cópia do n8n pedida antes desta decisão (13/12/2026) não mudou nada.
+- **Decisão:**
+  - **a chave própria** (`cadastro.func_preconsulta_reservio`, `sql/202`) nasce **desligada** para todas as clínicas. As
+    perguntas com o Reservio só valem com o plano (o recurso `preconsulta`), a chave "Perguntas antes de agendar", a chave
+    nova e a marcação pelo Reservio pronta (`rx_preconsulta_reservio_ligada`). Desligada, o 10 e o 12 ficam como antes:
+    as instruções, as ferramentas mandadas à IA e a marcação;
+  - **as perguntas:** com o Reservio, as gerais (sem tipo e sem serviço) e as do serviço do Reservio escolhido
+    (`perguntas_preconsulta.reservio_servico_id`, `rx_preconsulta_reservio_perguntas`); a de um tipo de consulta não é
+    feita. Sem o Reservio, a pergunta de um serviço do Reservio não entra (nem na `perguntas_preconsulta`, nem na
+    `perguntas_vaga`, nem nas obrigatórias e nas respostas do `criar_agendamento` e do `aceitar_vaga`), e o resto é como
+    antes;
+  - **o 10:** com a chave ligada, as instruções dizem para chamar `perguntas_preconsulta` com o `servico_id` depois da
+    escolha do horário e antes de `marcar_reservio`, e para mandar as respostas em `marcar_reservio` (o campo
+    `respostas`); os campos novos das duas ferramentas só vão à IA com a chave ligada;
+  - **o 12 (`marcar`):** confere as obrigatórias **antes** da reserva (falta resposta: `faltam_respostas`, com as
+    perguntas, e nada vai ao Reservio); a reserva sai como hoje, sem as respostas (a nota é a de sempre); as respostas
+    (só as das perguntas que valem, as mesmas 20 primeiras da `rx_preconsulta_reservio_perguntas` que a IA viu, uma
+    por pergunta, até 500 letras) são gravadas em `respostas_preconsulta`, com a
+    consulta, na mesma operação. As respostas nunca vão ao Reservio;
+  - **fica para depois:** a tela do painel (a chave e o serviço do Reservio no cadastro da pergunta, no `rxsync`, pelo
+    método: o encaixe e a prancheta antes) e o `agenda_pergunta_salvar` do 24 com o serviço do Reservio. Até lá, a chave
+    e o serviço na pergunta só mudam pelo banco: nada liga sozinho.
+  Cenários: `10_rsv_pre_montar_desligada`, `10_rsv_pre_montar_ligada`, `10_pre_montar_sem_reservio_igual`,
+  `10_rsv_pre_ferramentas_desligada`, `10_rsv_pre_ferramentas_ligada`, `10_rsv_pre_perguntas_ligada`,
+  `10_rsv_pre_perguntas_desligada`, `10_pre_perguntas_sem_reservio_igual`, `10_pre_criar_sem_reservio_servico`,
+  `10_pre_aceitar_vaga_sem_reservio_servico`, `10_pre_perguntas_vaga_sem_reservio_servico`, `12_rsv_ia_marcar_pre_faltam`,
+  `12_rsv_ia_marcar_pre_respostas` (o corpo da reserva conferido inteiro: o simulador anota o corpo do HTTP feito no nó
+  de código com o `mostrar_corpo_http`) e `12_rsv_ia_marcar_pre_desligada` (dados em `12_reservio_preconsulta_dados.sql`).
+- **Por quê:** o mesmo caminho das clínicas sem o Reservio (DEC-374), com as respostas como dado de saúde só na RXSync
+  (DEC-173), e a chave desligada para nada mudar para a clínica que já usa o Reservio.
+- **Descartado:** as respostas no briefing da consulta do Reservio (o 12 não sabe se o briefing está ligado; as respostas
+  aparecem com a consulta, pela `respostas_preconsulta`); conferir as obrigatórias no 10 (o 12 é quem grava, e confere
+  antes da reserva).
+- **Situação:** vigente. Aplica a [DEC-374](#dec-374).
+- **Código antigo:** —
+- **Origem:** o pedido do orquestrador de 13/12/2026, depois das respostas do Jean ao #489.
+- **Mapa:** `docs/mapa/atendimento.md` (as ferramentas do 10 e as decisões) e `docs/mapa/banco.md` (`sql/202`).
+
+### DEC-376
+**O Pacote C da #265: a `token_autoedicao` passa a `chave_interna`**
+- **Data:** 13/12/2026.
+- **Contexto:** a DEC-239 (Q-265-3) aprovou trocar o nome da coluna `cadastro.token_autoedicao` por `chave_interna` no
+  Pacote C, depois da Fase 4 (concluída). Desde a DEC-212 e a DEC-213 ela é só a chave interna da clínica (o painel da
+  "autoedição" e o `?t=` saíram), mas o nome ainda falava do painel antigo.
+- **Decisão** (aplica a DEC-239; só o nome, sem mudar comportamento):
+  - **o banco (`sql/203`):** a coluna passa a `chave_interna` e o índice a `cadastro_chave_interna_idx`; o valor de cada
+    clínica não muda. As 16 funções que citam a coluna são recriadas, cada uma a cópia da versão valendo, só com o nome
+    novo (a lista no `sql/203` e no `mapa/banco.md`). O caminho `/webhook/autoedicao` fica (Q-265-4);
+  - **a chave segue secreta:** o nome antigo caía na regra do "token" da leitura do orquestrador
+    (`rx_leitura_coluna_secreta`, DEC-353) e da IA da Central (`rx_central_ia_fora`); o novo não cai. As duas ganham a
+    `chave_interna` pelo nome, e a liberação do `rx_leitura` é refeita no mesmo SQL (ela segue sem ler a coluna);
+  - **os workflows 12, 21, 23, 24, 25 e 31** leem e gravam a coluna pelo nome novo (as consultas, os campos que vão à
+    `rx_tabela_atualizar` e os nós de código). Os nomes locais dos nós de código do 23 (`tokenAutoedicao`,
+    `gerarTokenAutoedicao`) ficam: não são a coluna. A trava do `verificar.mjs` (o 10, o 13 e o 26 nunca usam a chave;
+    a IA nunca a preenche) segue pelo nome novo;
+  - **os cenários e os testes** usam o nome novo; os dois testes que rodam de novo um SQL antigo que gravava na coluna
+    (`sql/151` e `sql/179`) põem o nome antigo de volta só enquanto ele roda, dentro da transação desfeita; o teste novo
+    `07_leitura_chave_interna_sql203_teste.sql` confere o nome, a chave secreta e o `sql/203` rodado de novo;
+  - **os documentos vivos** (o mapa, o roteiro de testes do Jean) seguem o nome novo; os históricos (decisões,
+    auditorias, planos, `docs/nomes/`, `scripts/historico/`) e os `sql/` já aplicados ficam como foram escritos.
+  Na publicação do Merge, o `sql/203` roda entre os workflows de infraestrutura e os outros: por alguns segundos, os
+  workflows 12, 21, 23, 24, 25 e 31 da versão anterior podem esbarrar no nome novo (como na troca da DEC-225).
+- **Por quê:** é o padrão aprovado na DEC-239; quanto menos mudar, melhor: só o nome da coluna e o que a cita, sem tocar
+  no valor, no caminho do painel nem na lógica. Nenhuma tela, e-mail, mensagem ao paciente ou resposta da IA mostra o
+  nome da coluna.
+- **Descartado:** uma coluna gerada ou uma visão com o nome antigo para a transição (duas fontes para a mesma chave);
+  trocar o caminho `/webhook/autoedicao` (Q-265-4); renomear os nomes locais do 23.
+- **Situação:** vigente. Fecha o Pacote C da #265; o D saiu depois (DEC-377); o E vai no B-02.
+- **Código antigo:** D-09 do plano de zerar.
+- **Origem:** #265; DEC-239 (Q-265-3); relatório `auditorias/2026-12-02-levantamento-nomes-265.md`, seção 3.
+- **Mapa:** [banco](mapa/banco.md), [clientes](mapa/clientes.md), [financeiro](mapa/financeiro.md), [painel](mapa/painel.md)
+
+### DEC-377
+**O Pacote D da #265: o `csp_teste.mjs` do site passa a `csp_comum.mjs`**
+- **Data:** 14/12/2026.
+- **Contexto:** a DEC-239 aprovou o padrão de nomes (Q-265-1), com a regra do script do site
+  (`<página>_<assunto>.mjs`; o ajudante comum termina em `_comum`), e deixou para o Pacote D o `csp_teste.mjs` (o que os
+  testes da regra de segurança, a CSP, de cada página fazem igual) e, se o Jean pedisse, a legenda "Resumo da conversa"
+  da Agenda. O nome espelhava o do `teste_csp.mjs` (o teste da página `teste.html`), que é outra coisa.
+- **Decisão** (aplica a DEC-239; só o nome, sem mudar comportamento):
+  - **no site (`rxsync`):** o arquivo `scripts/csp_teste.mjs` passa a `scripts/csp_comum.mjs`, com os 11 testes que o
+    importam, a lista das ferramentas do `testes_tela.mjs` (ele segue fora da lista dos testes) e o filtro do Safari da
+    Action "Conferir pull request". O `teste_csp.mjs` fica;
+  - **a legenda da Agenda** já tinha passado a "Resumo do paciente" na DEC-273: nada a fazer;
+  - **neste repositório:** só o mapa (`mapa/camadas.md`) segue o nome novo; os documentos históricos (decisões,
+    auditorias, planos, `docs/nomes/`) ficam como foram escritos.
+  Nenhum workflow, SQL, tela, caminho, texto que a clínica lê ou cenário muda.
+- **Por quê:** é o padrão aprovado na DEC-239; quanto menos mudar, melhor: um arquivo e as 13 citações dele.
+- **Descartado:** o `painel_precisam.mjs` → `painel_precisa.mjs` e as outras escolhas da proposta de 07/12
+  (`nomes/proposta.md`, Q-NOM-1 a Q-NOM-3): o Jean ainda não as aprovou, então não entram aqui.
+- **Situação:** vigente. Fecha o Pacote D da #265; o `painel_precisa.mjs` saiu depois (DEC-380); o E vai no B-02.
+- **Código antigo:** D-09 do plano de zerar.
+- **Origem:** #265; DEC-239 (Q-265-1); relatório `auditorias/2026-12-02-levantamento-nomes-265.md`, seção 3.
+- **Mapa:** [camadas](mapa/camadas.md)
+
+### DEC-378
+**O padrão de nomes da proposta de 07/12 (respostas às Q-NOM-1 a Q-NOM-3)**
+- **Data:** 14/12/2026.
+- **Contexto:** a proposta de 07/12/2026 ([`nomes/proposta.md`](nomes/proposta.md)) juntou numa página as regras da
+  DEC-239 e 3 escolhas novas que o [levantamento de 07/12](nomes/levantamento.md) mostrou. Os Pacotes B, C e D já
+  tinham saído (DEC-362, DEC-376, DEC-377).
+- **Decisão** (o Jean: "ok no padrão, Q-NOM-1 a Q-NOM-3 como sugerido"):
+  - **o padrão da proposta vale** (as regras 1 a 10 e as exceções escritas);
+  - **a situação de um registro (Q-NOM-1):** a regra para tabela e coluna novas é `situacao`. A `maria_saida` e a
+    `leads_marcas` ficam com `estado`, como exceção escrita (renomear recriaria 7 funções e mexeria nos workflows 44 e
+    45 por nenhum ganho para quem usa); os `status` de hoje também ficam. A conferência do Pacote F (DEC-379) impede o
+    próximo desvio;
+  - **conferir as regras sozinho (Q-NOM-2):** sim, o Pacote F (DEC-379);
+  - **a assistente dos pacientes (Q-NOM-3, a e b):** na documentação, ela é **a assistente**; o nome que a clínica
+    inventada dos testes dá a ela ("Rúbia") não vira nome do produto. O `CLAUDE.md` já não o cita desde a DEC-308; o
+    título do `front/rubia-naturalidade.md` passa a "A naturalidade da assistente das clínicas" (o arquivo fica com o
+    mesmo nome, porque os documentos e as decisões apontam para ele), o texto dele e o `onde-paramos.md` deixam de chamá-la pelo nome.
+    Os exemplos da apresentação ("Oi, aqui é a Rúbia, assistente virtual da [clínica]") e os cenários `10_rubia_*`
+    ficam: ali, Rúbia é o nome que a clínica de teste deu, não o do produto. Os documentos históricos ficam como foram
+    escritos;
+  - **`painel_precisam.mjs` → `painel_precisa.mjs` (Q-NOM-3, c):** sim, no site (DEC-380).
+- **Por quê:** quanto menos mudar, melhor: o que já existe vira exceção escrita, e a conferência segura o que vier.
+- **Descartado:** renomear o `estado` da `maria_saida` e da `leads_marcas`; renomear o `rubia-naturalidade.md`.
+- **Situação:** vigente. Com o F (DEC-379) e o par do site (DEC-380), da #265 só falta o Pacote E, que vai no B-02.
+- **Código antigo:** D-09 do plano de zerar.
+- **Origem:** #265; DEC-239; proposta `nomes/proposta.md` (07/12/2026).
+- **Mapa:** [pacotes](mapa/pacotes.md)
+
+### DEC-379
+**O Pacote F da #265: o `verificar.mjs` confere os nomes**
+- **Data:** 14/12/2026.
+- **Contexto:** o que o `verificar.mjs` já conferia (workflow, nó de aviso, SQL) ficou no padrão; o que só estava
+  escrito (webhook, agendamento, nota, coluna) escorregou e precisou dos Pacotes B e C. A Q-NOM-2 (DEC-378) pediu a
+  conferência.
+- **Decisão** (aplica a DEC-378, Q-NOM-2; regras 3 a 6 da proposta): o `verificar.mjs` acusa, como erro:
+  - **o webhook** (nó `webhook`) que não se chama `Webhook` nem `Webhook (assunto)`;
+  - **o agendamento** (nó `scheduleTrigger`, `cron` ou `interval`) fora de "A cada minuto", "A cada hora", "A cada N
+    minutos", "A cada N horas" ou "Todo dia às 4h" (com ou sem os minutos, "às 8h10"), com um "(assunto)" no fim se
+    precisar;
+  - **a nota** que não é `Leia-me` nem `Nota: assunto`, e mais de uma `Leia-me` no mesmo workflow (o workflow sem
+    `Leia-me` passa: escrevê-la fica com o Jean, DEC-362);
+  - **a tabela e a coluna novas**, do `sql/204` em diante (criada, acrescentada ou renomeada): fora de minúsculas, sem
+    acento e com `_`; a coluna `status` ou `estado` (é `situacao`); a coluna de data e hora (`timestamptz` ou
+    `timestamp`) que não termina em `_em`, a menos que o SQL diga "-- nomes: <coluna> não é acontecimento".
+  Nada do que já existe é acusado: os nomes do n8n de hoje já seguem as regras depois do Pacote B, e os SQL até o 203
+  (com os `status` e os `estado` das exceções escritas) ficam de fora. O plural e o prefixo da área da tabela e o
+  português das palavras não são conferidos (uma máquina não sabe), continuam na revisão.
+- **Por quê:** o que a máquina confere não escorrega; uma conferência leve, no mesmo arquivo que já roda em todo PR.
+- **Descartado:** conferir o plural e o prefixo da área da tabela (daria falso alarme); acusar os workflows sem
+  `Leia-me` (é escrever, não renomear).
+- **Situação:** vigente. Fecha o Pacote F da #265.
+- **Código antigo:** D-09 do plano de zerar.
+- **Origem:** #265; DEC-378 (Q-NOM-2); proposta `nomes/proposta.md`, regras 3 a 6.
+- **Mapa:** [camadas](mapa/camadas.md)
+
+### DEC-380
+**O `painel_precisam.mjs` do site passa a `painel_precisa.mjs`**
+- **Data:** 14/12/2026.
+- **Contexto:** o bloco do painel se chama "Precisa de você" desde a DEC-187 (e o aviso interno desde a DEC-362), mas o
+  teste dele no site ainda tinha o nome antigo. A Q-NOM-3 (c) (DEC-378) aprovou a troca.
+- **Decisão** (aplica a DEC-378; só o nome, sem mudar comportamento):
+  - **no site (`rxsync`):** o arquivo `scripts/painel_precisam.mjs` passa a `scripts/painel_precisa.mjs`, com a linha
+    "Uso" dele. Nenhum outro arquivo o cita: o `testes_tela.mjs` acha os testes pela pasta, e o filtro do Safari da
+    Action "Conferir pull request" pega todo `scripts/painel_`;
+  - **neste repositório:** só o mapa (`mapa/camadas.md` e `mapa/pacotes.md`) segue o nome novo; os documentos
+    históricos ficam como foram escritos.
+  Nenhum workflow, SQL, tela, caminho, texto que a clínica lê ou cenário muda.
+- **Por quê:** é o padrão aprovado; um arquivo e a citação dele no mapa.
+- **Descartado:** nada.
+- **Situação:** vigente. Fecha o que a proposta de 07/12 pôs no Pacote D; o E vai no B-02.
+- **Código antigo:** D-09 do plano de zerar.
+- **Origem:** #265; DEC-378 (Q-NOM-3, c); DEC-187.
+- **Mapa:** [camadas](mapa/camadas.md), [pacotes](mapa/pacotes.md)
+### DEC-381
+**A tela das perguntas antes de agendar com o Reservio: a chave "Também com o Reservio" na própria página das perguntas e os serviços do Reservio no "Vale para", o mais simples possível para a clínica**
+- **Data:** 13/12/2026.
+- **Contexto:** o encaixe e a prancheta da tela que faltava do item (b) da parte 2 da #220
+  ([reservio-perguntas-tela.md](front/reservio-perguntas-tela.md), #491; a prancheta `_pranchetas/reservio-perguntas.html`
+  do `rxsync`, rxsync#251). O Jean aprovou a prancheta e respondeu às questões Q-10 a Q-16 em 13/12/2026, aceitando as
+  sugestões como estavam, com uma regra para todo o trabalho: **o mais simples possível para a clínica, sem complicar
+  nada para quem usa**.
+- **Decisão:**
+  - **Q-10:** a chave nova fica na página Agenda › Ajustes da agenda › Perguntas antes de agendar, logo abaixo da chave
+    de sempre, no mesmo cartão; não na página do Reservio. A árvore não muda;
+  - **Q-11:** na tela, "Também com o Reservio"; fora da página ("O que ela faz"), o nome inteiro "Perguntas antes de
+    agendar também com o Reservio";
+  - **Q-12:** a chave nova só aparece com o Reservio conectado e a chave de sempre ligada. Sem o Reservio, a página fica
+    como hoje; a única diferença é a pergunta de um serviço que sobrou de quando a clínica teve o Reservio, que aparece
+    com a etiqueta "Só com o Reservio";
+  - **Q-13:** em "Vale para", com o Reservio, só os serviços que a assistente oferece (os marcados na página do Reservio);
+    os tipos de consulta saem da lista;
+  - **Q-14:** nada é apagado: a pergunta de um tipo, com o Reservio, fica com "Não é feita com o Reservio"; a de um
+    serviço, sem o Reservio, com "Só com o Reservio"; a de um serviço que deixou de ser oferecido fica no grupo dele, com
+    o nome seguido de "(não oferecido)";
+  - **Q-15:** o estado no índice de Ajustes da agenda e em "O que ela faz": "Ligada", "Pausada com o Reservio" (a chave de
+    sempre ligada e a nova desligada, com o Reservio conectado) ou "Desligada";
+  - **Q-16:** a chave nova salva na hora (nível 0), como a de cima, com a mensagem rápida e "Desfazer", sem janela.
+- **Por quê:** é onde a clínica já cadastra as perguntas e liga a chave delas; nenhum nível novo, nenhuma tela nova, e a
+  clínica não acha que a assistente pergunta quando não pergunta.
+- **Descartado:** a chave na página do Reservio; uma janela ao ligar; apagar as perguntas que não valem no momento.
+- **Situação:** vigente.
+- **Código antigo:** —
+- **Origem:** as respostas do Jean de 13/12/2026 às questões do #491.
+- **Mapa:** — (o encaixe; o mapa muda no PR do código).
+### DEC-382
+**A agenda por médico com o Reservio não espera mais a resposta do suporte: fica na fila até uma clínica com vários médicos no Reservio precisar (substitui em parte a DEC-373)**
+- **Data:** 13/12/2026.
+- **Contexto:** a DEC-373 (Q-9) deixava o item (a) da parte 2 da #220 esperando a resposta do suporte do Reservio. O
+  Jean decidiu em 13/12/2026 não esperar a resposta.
+- **Decisão:**
+  - o item (a), a agenda por médico com o Reservio, fica na fila até uma clínica com vários médicos no Reservio precisar;
+    nada dele entra no código antes disso;
+  - antes de começar, confere-se a documentação da API do Reservio: uma conta aceita vários profissionais (os "Staff",
+    que a API chama de "resources") em todos os planos, e a API é do plano Pro;
+  - o resto da DEC-373 (Q-1 a Q-4 e o médico gravado pelo profissional que o Reservio devolve) continua valendo.
+- **Por quê:** nenhuma clínica precisa disso hoje, e a documentação já responde o essencial; a pergunta ao suporte sai
+  da lista.
+- **Descartado:** esperar a resposta do suporte para começar.
+- **Situação:** vigente. Substitui a Q-9 da [DEC-373](#dec-373).
+- **Código antigo:** —
+- **Origem:** a resposta do Jean de 13/12/2026 ao #491.
+- **Mapa:** — (sem código).
+### DEC-383
+**A tela das perguntas antes de agendar com o Reservio: o código do painel e do 24, como a prancheta e a DEC-381**
+- **Data:** 14/12/2026.
+- **Contexto:** o último passo do item (b) da parte 2 da #220: a DEC-375 pôs o servidor do atendimento (o 10, o 12 e o
+  `sql/202`) com a chave desligada, e a DEC-381 decidiu a tela ([reservio-perguntas-tela.md](front/reservio-perguntas-tela.md)).
+- **Decisão:**
+  - **o 24:** `func_preconsulta_reservio` entra nos campos editáveis do `abrir` e do `salvar` (só liga no plano das
+    perguntas; desligar é sempre aceito); o `agenda_preconsulta_listar` devolve o `reservio_servico_id` de cada
+    pergunta; o `agenda_pergunta_salvar` aceita o `reservio_servico_id`, nunca junto com o tipo (erro `servico`), e o
+    serviço novo só entre os que a assistente oferece (`integracoes_agenda.servicos_ia`; manter o mesmo na edição é
+    sempre aceito); o limite de 10 ativas e a reativação contam por grupo (o tipo ou o serviço). Nenhum `sql/` novo;
+  - **o painel** (`painel/fonte/08_horarios.js` e `10_assistente.js` do `rxsync`): a chave "Também com o Reservio" no
+    cartão da chave de sempre, só com o Reservio conectado e ela ligada (a dica muda com o estado); "Vale para" com os
+    serviços que a assistente oferece no lugar dos tipos, com o Reservio (os nomes do 12 `status`, que a página já lia);
+    os grupos "Serviço do Reservio: (nome)", as etiquetas "Não é feita com o Reservio" e "Só com o Reservio"; o estado
+    "Pausada com o Reservio" no índice e em "O que ela faz", que ganha a linha "Perguntas antes de agendar também com o
+    Reservio" só com a integração ligada. Sem o Reservio, a página fica como antes.
+  Cenários: `24_pre_reservio_salvar_servico`, `24_pre_reservio_servico_nao_oferecido`, `24_pre_reservio_tipo_e_servico`,
+  `24_pre_reservio_editar_mantem_servico`, `24_pre_reservio_listar` e `24_salvar_preconsulta_reservio`.
+- **Por quê:** a DEC-381, com a regra do Jean: o mais simples possível para a clínica.
+- **Descartado:** uma ação nova no 24 para a lista dos serviços (a página já lê o 12 `status`).
+- **Situação:** vigente. Aplica a [DEC-381](#dec-381).
+- **Código antigo:** —
+- **Origem:** o pedido do orquestrador de 13/12/2026, depois das respostas do Jean ao #491.
+- **Mapa:** `docs/mapa/painel-novo.md` (o dicionário e as ações 55 e 56) e `docs/mapa/funcionalidades.md` (3.25).
+
+### DEC-384
+**O acabamento da tela das perguntas com o Reservio e o comentário da `rx_painel_token`**
+- **Data:** 14/12/2026.
+- **Contexto:** sobras da DEC-383 (rxsync#253 e #493), antes da consulta com o Reservio: a página das perguntas usava a
+  `rsvOn()` (o Reservio ligado e conectado) para quase tudo, mas o estado "Pausada com o Reservio" e a linha da chave
+  nova em "O que ela faz" ainda olhavam só a chave `func_reservio`; o serviço sem nome aparecia como "Serviço do
+  Reservio: Serviço do Reservio"; a página pedia o `status` ao 12 mesmo com o Reservio desligado. E o `sql/203`
+  (DEC-376) recriou a `rx_painel_token` sem trocar o comentário, que ainda citava `token_autoedicao`.
+- **Decisão:**
+  - **o painel** (`painel/fonte/08_horarios.js` e `10_assistente.js` do `rxsync`): o estado "Pausada com o Reservio" e
+    a linha "Perguntas antes de agendar também com o Reservio" de "O que ela faz" pela `rsvOn()`, como o resto da
+    página; "O que ela faz" pede o `status` ao 12 só com o Reservio ligado e redesenha a lista com ele; o rótulo
+    "Serviço do Reservio" sai de um lugar só (o grupo e a opção de "Vale para"): "Serviço do Reservio: (nome)" e, sem o
+    nome, só "Serviço do Reservio"; a página das perguntas pede o `status` ao 12 só com o Reservio ligado. Sem o
+    Reservio, nada muda na tela; com ele conectado (como a CLI-904), a tela fica a mesma. O teste de tela
+    `painel_perguntas_reservio.mjs` confere ligado, desligado, pausado e sem o Reservio;
+  - **o banco:** o `sql/204` só troca o comentário da `rx_painel_token(text)` para a `chave_interna`.
+- **Por quê:** um critério só para "o Reservio está valendo" na página e fora dela, e nenhuma chamada ao 12 de quem não
+  usa o Reservio.
+- **Descartado:** editar o `sql/100` ou o `sql/203` (arquivo aplicado nunca é editado).
+- **Situação:** vigente. Completa a [DEC-383](#dec-383) e a [DEC-376](#dec-376).
+- **Código antigo:** —
+- **Origem:** o pedido do orquestrador de 14/12/2026.
+- **Mapa:** `docs/mapa/painel-novo.md` (o dicionário) e `docs/mapa/banco.md` (`sql/204`).
+
+### DEC-385
+**A queda de uma clínica só não vira "queda geral", e o 05 olha as mesmas clínicas que a vigia do 23**
+- **Data:** 14/12/2026.
+- **Contexto:** o WhatsApp da clínica CLI-904 caiu em 11/12/2026, às 20h05 (`close`), e ficou fora por mais de 2 dias.
+  O Jean recebeu o alerta, mas a clínica não recebeu o e-mail, o painel seguiu "Conectado" (sem o "Reconectar" em Hoje)
+  e a assistente não parou. A vigia do 23 tem 3 clínicas, e uma delas, a interna, está fora (`erro`) desde 18/10/2026:
+  com mais uma fora, 2 de 3 dava "queda geral" (DEC-223), que só avisa o Jean. Além disso, o 05 tirava da lista a
+  clínica com o teste aberto à moda antiga e a parada pela desconexão; a linha dela na `central_whatsapp` era apagada e,
+  na volta (o `sql/196`, em 12/12, às 10h30), o "desde" recomeçou: a Central mostrou uma queda "nova" de 12/12, sem
+  alerta, que era a mesma de 11/12.
+- **Decisão:**
+  - **a queda geral** ("Mudou a conexão?" do 23): a conta de metade ou mais fora (com pelo menos 3) usa só as clínicas
+    no ar ou que caíram há até 30 minutos; a que já estava fora antes não conta. A clínica que caiu numa queda geral
+    ganha a marca `geral` e continua contando enquanto estiver fora: a queda geral longa segue geral (sem e-mail, sem a
+    marca `clinica`, sem o religar e sem parar a assistente); quando as outras voltam e ela fica, a conta deixa de dar
+    geral e ela é avisada. A marca é refeita a cada checagem, só em quem entra na conta: a clínica interna e a queda
+    antiga nunca a ganham. A queda que ficou presa
+    sem a marca `clinica` (o estado da CLI-904) ganha a marca e o e-mail na primeira checagem depois do Merge, sem
+    repetir o alerta ao Jean;
+  - **o 05** ("Quem vigiar"): as mesmas clínicas do "Ler cadastros (vigia)" do 23: no ar, também com a assistente
+    parada pela desconexão (`pausa_conexao_em`, DEC-331) e com o teste aberto (DEC-351). Sai o filtro da caixa do
+    WhatsApp.
+- **Por quê:** a clínica precisa saber que caiu e ver como reconectar; a queda geral protege as clínicas de um problema
+  nosso, e uma queda de semanas (ou a clínica interna, sem WhatsApp) não é uma queda "junto" com a de hoje. E o "desde"
+  da Central tem de ser o começo de verdade da queda.
+- **Descartado:** tirar a clínica interna da vigia (fica nas Pendências do PR, para o orquestrador: resolve este caso,
+  mas não o de uma clínica de verdade fora há semanas); um alerta de lembrete ao Jean enquanto a queda continua (mudança
+  de comportamento nova: o fluxo primeiro, nas Pendências).
+- **Situação:** vigente. Completa a [DEC-223](#dec-223), a [DEC-331](#dec-331) e a [DEC-351](#dec-351).
+- **Código antigo:** o 23 contava todas as clínicas vigiadas na queda geral; o 05 pedia `ativo` SIM e o `inbox_id` igual
+  ao `inbox_id_whatsapp`.
+- **Origem:** o pedido urgente do Jean de 14/12/2026 (a assistente da CLI-904 parada).
+- **Mapa:** `docs/mapa/clientes.md` (a vigia do 23) e `docs/mapa/central.md` (o 05). Cenários
+  `23_vigia_queda_antiga_nao_e_geral`, `23_vigia_queda_presa_ganha_a_marca`, `23_vigia_queda_geral_continua_geral`,
+  `23_vigia_queda_geral_uma_fica` e `05_whatsapp_mesma_lista_da_vigia`.
+
+### DEC-386
+**A vigia sem a clínica interna e um lembrete por dia ao Jean enquanto a queda continua**
+- **Data:** 14/12/2026.
+- **Contexto:** continuação da DEC-385. O WhatsApp da clínica CLI-904 caiu de novo e de novo (10/12 e 11/12/2026); em
+  11/12, às 20h05 (sexta à noite), caiu em `close` sem código novo guardado pela Evolution (só o 401 de 10/12, de antes
+  da última vez conectado) e ficou 2 dias e meio fora: o alerta, único, ninguém viu até segunda. A clínica interna da
+  RXSync (CLI-000, sem WhatsApp de verdade, `erro` desde 18/10/2026) seguia na vigia do 23 e na coleta do 05. O fluxo:
+  `docs/planos/2026-12-04-whatsapp-que-cai.md`, seção 9.2.
+- **Decisão:**
+  - **a clínica interna fora:** o "Ler cadastros (vigia)" e o "Quem vigiar" do 23 e o "Quem vigiar" do 05 deixam de
+    fora a CLI-000 (ela não tem a marca `interna`, por isso pelo código) e qualquer clínica com `interna` = SIM. A linha
+    dela na `estado_workflows` e na `central_whatsapp` sai na rodada seguinte, como a de quem sai do ar;
+  - **o lembrete:** enquanto a queda confirmada continuar, um lembrete por dia ao Jean pelo mesmo canal do alerta da
+    queda (o "Notificar (conexão)", Alertas pelo 02): "⏰ Lembrete: o WhatsApp continua DESCONECTADO", com o "desde", há
+    quanto tempo (em minutos, horas ou dias) e o motivo, na primeira checagem entre 9h e 18h (Brasília), todos os dias da
+    semana; não sai no dia do primeiro alerta (a marca `avisado_dia`) nem duas vezes no mesmo dia (a marca
+    `lembrete_em`). A volta zera as marcas. A queda que já estava avisada antes desta decisão (sem `avisado_dia`) recebe
+    o lembrete na primeira checagem em horário comercial depois da publicação, mesmo que o alerta tenha saído no mesmo dia.
+- **Por quê:** um alerta único, numa sexta à noite, se perde; um lembrete por dia em horário comercial não deixa a clínica
+  parada sem ninguém agir. A clínica interna não tem WhatsApp de verdade e só poluía a conta.
+- **Descartado:** o "Restart" (DEC-252) também no `close` sem código: a Evolution v2.3.8 recusa o `POST
+  /instance/restart` com a instância em `close` ("instance is not connected", conferido no código da versão), então só
+  gastaria a marca `religou` e mandaria o alerta de recusa; outro caminho (o `GET /instance/connect`) é decisão do Jean,
+  nas Pendências do PR. Marcar a CLI-000 com `interna` = SIM (muda a cobrança e os outros workflows que olham a marca:
+  nas Pendências). Um lembrete só de segunda a sexta (o de 11/12 caiu na sexta e só seria lembrado na segunda). Mudar o
+  mínimo de 3 clínicas da queda geral (é pergunta ao Jean, no PR).
+- **Situação:** vigente. Completa a [DEC-385](#dec-385).
+- **Código antigo:** depois do primeiro alerta, nada mais saía; a CLI-000 entrava na vigia e na coleta.
+- **Origem:** o pedido do Jean de 14/12/2026 (a continuação do #497).
+- **Mapa:** `docs/mapa/clientes.md` (a vigia do 23) e `docs/mapa/central.md` (o 05). Cenários `23_vigia_sem_a_interna`,
+  `05_whatsapp_sem_a_interna`, `23_vigia_lembrete_por_dia`, `23_vigia_lembrete_uma_vez_por_dia` e
+  `23_vigia_lembrete_fora_do_horario`.
+
+### DEC-387
+**A publicação tenta de novo sozinha na falha de rede, sem nunca aplicar um SQL duas vezes**
+- **Data:** 14/12/2026.
+- **Contexto:** a Action "Publicar no banco e no n8n" (`publicar.yml`) caía às vezes por ConnectTimeout ou "fetch failed"
+  ao falar com o n8n, e o orquestrador rodava de novo à mão. Antes de mexer, conferido no código: o `rx_aplicar_sql`
+  (`instalacao/preparar_banco.sql`) roda o arquivo e grava em `deploy_sql` (chave `arquivo`) dentro da mesma função, na
+  transação do único comando do nó "Aplicar no banco" do 00; o arquivo que já está em `deploy_sql` volta `ja_aplicado` e
+  não roda; e o `aplicar_sql.mjs` nem manda o que o estado (DEC-141) já diz aplicado. O registro é confiável.
+- **Decisão:**
+  - **o que se repete:** a falha de conexão (o "fetch failed" do Node: ConnectTimeout, ECONNRESET, conexão recusada, a
+    conexão caída no meio da resposta) e o 502, 503 e 504; nunca um 4xx, nunca o erro devolvido pelo SQL, nunca a demora
+    de quem aceitou o pedido e não respondeu em 5 minutos (`UND_ERR_HEADERS_TIMEOUT`: o servidor está lento, não fora, e
+    repetir multiplicaria a espera);
+  - **como:** até 3 novas tentativas por pedido, esperando 10, 30 e 60 segundos, e no máximo 6 novas tentativas por
+    passo da Action (o limite de tentativas da AWS, o "token bucket"): gastou, os pedidos seguintes vão uma vez só,
+    para o n8n fora do ar não prender a Action até os 20 minutos do `timeout-minutes`. O código: `scripts/retentativa.mjs`;
+  - **o SQL:** antes de cada nova tentativa, o `aplicar_sql.mjs` relê o estado (`deploy_sql`, pelo 00) e só manda o
+    arquivo se ele ainda não estiver lá: o SQL cujo envio caiu sem resposta e já entrou não vai de novo. Se a resposta
+    final não for boa depois de um reenvio (ou se a queda não passou), relê mais uma vez: se o arquivo está lá com o
+    mesmo resumo, conta como aplicado. Mesmo que um reenvio aconteça, o `rx_aplicar_sql` pula o que já está anotado;
+  - **o resto:** o pedido do estado e o do commit publicado (`publicacao.mjs`), e na API do n8n (`publicar_n8n.mjs`) ler,
+    gravar por cima (PUT), ligar e desligar, tentam de novo; criar um workflow novo (`POST /workflows`) não (repetir
+    criaria dois): falha como antes e entra na publicação seguinte. O arquivamento (`despublicar_n8n.mjs`) e a cópia
+    diária ficam como estão.
+- **Por quê:** o padrão de mercado: só repetir o que é passageiro e o que pode ser repetido sem efeito dobrado, com
+  espera crescente e um limite ([AWS Builders' Library, "Timeouts, retries and backoff with
+  jitter"](https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/); [Google Cloud, "Retry
+  strategy"](https://docs.cloud.google.com/storage/docs/retry-strategy): 408, 429, 5xx e a queda de conexão se repetem; o
+  4xx não; o que não é idempotente, só com uma condição que o torne). Aqui a condição é reler o `deploy_sql`. Uma
+  camada só repete (a AWS mostra que repetir em várias camadas multiplica a carga): o `aplicar_sql.mjs` cuida do SQL, o
+  `n8n_00.mjs` do estado, o `n8n_api.mjs` da API do n8n.
+- **Descartado:** o sorteio na espera (o "jitter"): serve para muitos clientes não voltarem juntos, e aqui é um só (a
+  fila `publicar` roda uma publicação por vez). O "circuit breaker": a AWS prefere o limite de tentativas, mais simples
+  de testar. Um prazo menor em cada pedido: o SQL pode levar até 5 minutos (DEC-122) e cortar antes faria reenviar
+  enquanto ele roda. Repetir o `POST /workflows`.
+- **Situação:** vigente. Completa a [DEC-141](#dec-141).
+- **Código antigo:** qualquer falha de rede deixava o passo vermelho; o orquestrador rodava a Action de novo à mão.
+- **Origem:** o pedido do Jean de 14/12/2026.
+- **Mapa:** `docs/mapa/sistema.md` (a publicação). Teste `scripts/testar_retentativa.mjs` (no `rodar_testes.mjs`).
+
+### DEC-388
 **O Asaas da RXSync sai do sandbox**
-- **Data:** 03/12/2026 (escrita); entra em 05/12/2026 ou depois, quando a conta de produção do Asaas liberar o token
-  (a ativação pediu a selfie do Jean). Até lá, o sistema seguiu no sandbox como se fosse a produção, e esta troca ficou
-  como o último PR da fila.
+- **Data:** 03/12/2026 (escrita); entrou em 14/12/2026, depois de a conta de produção do Asaas liberar o token (a
+  ativação pediu a selfie do Jean). Até lá, o sistema seguiu no sandbox como se fosse a produção, e esta troca ficou
+  como o último PR da fila. Renumerada em 14/12/2026 (antes DEC-373 e `sql/202`, usados na main), com a CLI-914.
 - **Decisão** (o Jean, 03/12/2026: a fila da DEC-245, com a #66 na terceira posição; cumpre a DEC-185):
-  - **o PR da troca é o `sql/202`**, num arquivo só, que entra no Merge junto com a chave de produção colada pelo Jean na
+  - **o PR da troca é o `sql/205`**, num arquivo só, que entra no Merge junto com a chave de produção colada pelo Jean na
     credencial "Asaas Sandbox" do n8n:
     - a `central_config.asaas_ambiente` passa a `producao` (os 6 nós que falam com o Asaas da RXSync seguem a
       `rx_asaas_api()`, `sql/062`);
@@ -11608,8 +12054,15 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
       2027-01-15: o workflow 30 cria o cliente e a assinatura na produção com a primeira cobrança nessa data, sem avisos
       do Asaas (`pagamento_fora_asaas`). As marcas do Pix, a `implantacao_paga_em` e o último pagamento (a receita
       mensal) não mudam;
+    - **a CLI-914** (o teste encerrado pela exclusão de 09/12/2026, que ainda guardava o cliente, a assinatura e a marca
+      da cobrança do sandbox) fica sem os números do sandbox (o cliente, a assinatura, a taxa e a marca dela, o link e a
+      marca da cobrança) e sem a foto, e passa a ser a clínica de teste da cobrança (`cobranca_teste_cliente`): na
+      produção, o 30 nunca a lê (`sql/084`). Sem isso, com a marca da cobrança vazia, o 30 criaria o cliente e a
+      assinatura do teste encerrado e mandaria a cobrança a ela. Nenhuma mensagem vai a ela, e o resto do cadastro (a
+      situação, a modalidade, o plano, a marca interna, o `asaas_valor` e o último pagamento) não muda. Se ela voltar ao
+      teste (o #429, DEC-389), o arquivo da volta tira essa marca e o 30 cria o cliente e a assinatura novos na produção;
     - um aviso em Financeiro com o resumo e, se sobrar clínica de verdade com número do sandbox, quantas (sem nome; nada
-      apagado nelas, DEC-185);
+      apagado nelas, DEC-185); a CLI-914 entra no aviso pelo código, como limpa;
   - rodar de novo, já na produção, não faz nada (nunca apaga número da produção);
   - os passos do Jean (a conta de produção, a chave, o webhook, as conferências no banco e o teste de R$ 5) estão na
     descrição do PR e na #66; ele pode adiantar já a conta, a chave (guardada só no n8n, na hora do Merge) e o webhook
@@ -11620,11 +12073,13 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
 - **Descartado:** apagar os números do sandbox de todas as clínicas (DEC-185); tirar o `asaas_sem_avisos` da CLI-904 (o
   passo a passo de 14/11 sugeria; desde a DEC-223 ela paga por Pix combinado, e o Asaas não deve cobrá-la por e-mail).
 - **Risco aceito:** a chave e o endereço precisam bater; entre colar a chave e o Merge, as chamadas ao Asaas falham (o
-  Jean cola a chave logo antes do Merge).
+  Jean cola a chave logo antes do Merge). Com a CLI-914 como a clínica de teste da cobrança, as ações de plano e de
+  cobrança da Central valem para ela mesmo com as edições de dinheiro desligadas (como para toda clínica de teste da
+  cobrança); ela está em teste encerrado e ninguém a cobra.
 - **Situação:** vigente. O AF-1 e o AF-27 do ajuste fino (DEC-271) entram no PR do `rxsync` logo depois do Merge
   deste; até ele, a Central ainda mostra "ligue só depois do teste no sandbox". A data da CLI-904 (15/01/2027) está
-  fixa no `sql/202`: se o Merge passar de 15/01/2027, a data é revista antes (o 30 ignora o `cobranca_inicio` que já
+  fixa no `sql/205`: se o Merge passar de 15/01/2027, a data é revista antes (o 30 ignora o `cobranca_inicio` que já
   passou).
 - **Código antigo:** —
-- **Origem:** #66, DEC-185, DEC-245.
+- **Origem:** #66, DEC-185, DEC-245; a CLI-914, pelas conferências do orquestrador de 14/12/2026.
 - **Mapa:** [financeiro](mapa/financeiro.md)

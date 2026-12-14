@@ -3,7 +3,7 @@
 --   CLI-PG-S: conta nova, em teste, ainda sem ir ao ar (sem trial_fim).
 --   CLI-PG-V: clínica em teste do contratar de hoje (o plano e o faturamento vieram no aceite), no ar.
 INSERT INTO cadastro (cliente_id, representante_nome, nome_exibicao, email, telefone, produto, status, ativo, modalidade, plano, valor_mensal, valor_setup,
-                      _ciclo, _forma_pagamento, cnpj, razao_social, endereco_faturamento, _cep, token_autoedicao, data_golive, trial_fim, onboarding_status, data_aceite)
+                      _ciclo, _forma_pagamento, cnpj, razao_social, endereco_faturamento, _cep, chave_interna, data_golive, trial_fim, onboarding_status, data_aceite)
 VALUES ('CLI-PG-N', 'Fernanda Inventada', 'Clínica Pagar Nova', 'nova@clinica-pagar.test', '41999991111', 'RXSync', 'Ativo', 'SIM', 'teste', '', '', '',
         '', '', '', '', '', '', 'PgNabcdefghijkmnopqrstuvwxyz', '2026-12-01 10:00:00', '@DIA+0@', 'Minimo', '2026-12-01 09:00:00'),
        ('CLI-PG-S', 'Gustavo Inventado', 'Clínica Pagar Cedo', 'cedo@clinica-pagar.test', '41999992222', 'RXSync', 'Em implantação', 'NAO', 'teste', '', '', '',

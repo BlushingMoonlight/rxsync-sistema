@@ -28,7 +28,7 @@ SELECT rx_painel_limpar();
 SELECT pg_temp.ok(true, 'a limpeza do painel roda sem a painel_reenvios');
 
 -- 4) só a sessão acha a clínica: o token que vinha no endereço não vale em nenhuma função
-INSERT INTO cadastro (cliente_id, email, nome_exibicao, status, ativo, token_autoedicao, token_conexao, conexao_link_ate)
+INSERT INTO cadastro (cliente_id, email, nome_exibicao, status, ativo, chave_interna, token_conexao, conexao_link_ate)
 VALUES ('t100', 'clinica@100.test', 'Clínica 100', 'Ativo', 'SIM', 'TokenDoPainelDaClinica100abc', 'TokenDaConexaoDaClinica100ab', now() + interval '1 hour');
 INSERT INTO painel_usuarios (cliente_id, email, senha_hash) VALUES ('t100', 'clinica@100.test', 'x');
 INSERT INTO painel_sessoes (token_hash, usuario_id, cliente_id, expira_em) SELECT rx_central_sha(repeat('ab', 32)), id, cliente_id, now() + interval '8 hours' FROM painel_usuarios WHERE cliente_id = 't100';

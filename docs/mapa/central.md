@@ -93,7 +93,7 @@ flowchart LR
 | 45 | central de avisos (02) | O teto geral do chat (DEC-269), em Alertas, no máximo um por hora: "⚠️ Teto do chat da Maria: 30 pedidos na última hora (às HHh)…", sem dado pessoal; tipo `chat_teto`; notificação no aparelho e o e-mail dos alertas |
 | 44 | central de avisos (02) | O chat do site fora do ar pela fila parada (DEC-293, `sql/145`), em Alertas, no máximo um por hora: "⚠️ O chat do site está fora do ar: N pedidos esperam a entrega à Maria…", sem dado pessoal; tipo `chat_fora` (DEC-294), "Chat do site fora do ar" na Central; notificação no aparelho e o e-mail dos alertas |
 | 01, 02, 41 | banco | O 02 grava o aviso com o texto (`rx_central_aviso_gravar`, DEC-179) e depois manda as notificações e, se for urgente, o e-mail; as falhas do próprio 02 vão por e-mail pelo 01 (DEC-184; cenários `01_*`, `02_*` e `41_*`). |
-| 05 | Evolution | `GET /instance/connectionState/{instância}` das clínicas no ar, a cada 10 minutos (as mesmas que o 23 vigia). Só leitura; o 23 continua avisando quando cai. Desde o `sql/120` (DEC-257), a `rx_central_whatsapp_gravar` grava também o `motivo` (`whatsapp` quando a vigia do 23 marcou `precisa_ler` e o WhatsApp está fora agora), e a ficha da clínica mostra "desconectado pelo WhatsApp, precisa reconectar". |
+| 05 | Evolution | `GET /instance/connectionState/{instância}` das clínicas no ar, a cada 10 minutos (as mesmas que o 23 vigia, também a parada pela desconexão e a com o teste aberto, DEC-385: antes elas saíam da lista, a linha era apagada e o "desde" recomeçava na volta; cenário `05_whatsapp_mesma_lista_da_vigia`; desde a DEC-386, sem a clínica interna, a CLI-000 e a marca `interna`, cenário `05_whatsapp_sem_a_interna`). Só leitura; o 23 continua avisando quando cai. Desde o `sql/120` (DEC-257), a `rx_central_whatsapp_gravar` grava também o `motivo` (`whatsapp` quando a vigia do 23 marcou `precisa_ler` e o WhatsApp está fora agora), e a ficha da clínica mostra "desconectado pelo WhatsApp, precisa reconectar". |
 | Action `central.yml` | 05 | A cada 3 horas e depois de cada publicação ou cópia: últimas execuções das Actions, Issues abertas por prioridade (títulos só das P1) e PRs abertos. Usa o `GITHUB_TOKEN` da própria Action (só leitura) e o `DEPLOY_TOKEN` (como o aviso do 02). |
 
 ## Entrada e segurança
@@ -321,7 +321,7 @@ ele só liga o que estava desligado, uma vez só, e nunca desliga nada.
 | `editar_chaves_api`, `editar_avisos_eventos` | NAO | 3 | sim (um toque) |
 | `tela_agregados_pacientes` | NAO | 2 | **não**: só por SQL num PR, depois da análise jurídica (DEC-057); a Central recusa (cenário `04_ligar_chave_agregados`) |
 | `cobranca_teste_cliente` | vazio | 4 | não pela "ligar_chave": só por `cobranca_teste_definir` |
-| `asaas_ambiente` | `producao` (desde o `sql/202`, DEC-373) | — | não: só por SQL. Desde o `sql/062` (#66, preparo), é dela que vem o endereço do Asaas da RXSync (`rx_asaas_api`, nos workflows 24, 25, 30 e 31); o `sql/202` passou de `sandbox` a `producao`, junto com a chave de produção |
+| `asaas_ambiente` | `producao` (desde o `sql/205`, DEC-388) | — | não: só por SQL. Desde o `sql/062` (#66, preparo), é dela que vem o endereço do Asaas da RXSync (`rx_asaas_api`, nos workflows 24, 25, 30 e 31); o `sql/205` passou de `sandbox` a `producao`, junto com a chave de produção |
 | `termos_v7` a `termos_v12` | — | — | **saíram** no `sql/142` (DEC-290): a versão nova dos Termos vale sozinha (na contratação, na hora; para quem já é cliente, 30 dias depois do aviso que o 25 manda àquela clínica). As datas de troca já gravadas ficam em `estado_workflows`, só como registro |
 | `indicacao_ligada` | NAO (`sql/147`) | 4 | **não**: só por SQL, num PR próprio, depois do aviso de 30 dias dos Termos v13 (DEC-297). Desligada, o painel não mostra o link, o 20 ignora o código e o 30 e o 31 não dão desconto nem mês; a Central mostra as indicações |
 | `assistente_politica` | **SIM** (`sql/061`: a Política v18 declara a IA da Central, DEC-144) | 6 | **não**: só por SQL num PR |
@@ -451,7 +451,7 @@ only light` no `tokens.css`).
    Central ficou descartado).
 6. **[risco aceito, DEC-140]** **Regras de assinantes repetidas** (#82): a tela Dinheiro repete em SQL as regras do resumo do 31. Mudou uma,
    muda a outra.
-7. ~~**Saída do sandbox (#66)**~~: resolvida no `sql/202` (DEC-373), que passou `asaas_ambiente` a `producao`. O número
+7. ~~**Saída do sandbox (#66)**~~: resolvida no `sql/205` (DEC-388), que passou `asaas_ambiente` a `producao`. O número
    fica, porque outros documentos citam os pontos seguintes pelo número.
 8. **[risco aceito, DEC-186]** **Na troca de senha, o e-mail é um fator só** (DEC-186, risco aceito): quem entrar no e-mail de cadastro da Central
    consegue criar uma senha nova e entrar. Seguram: a verificação em duas etapas da própria conta de e-mail, os limites
@@ -595,5 +595,7 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-296](../decisoes.md#dec-296) · Avisos internos sem senha: os "Notificar (assunto)" (entradas, ações, falhas) chamam o 02 por dentro do n8n
 - [DEC-297](../decisoes.md#dec-297) · O programa de indicação na Central (`sql/147`): Financeiro › "Ver as indicações" (os filtros, a indicação, o "Vale" e o "Não vale" no nível 1, com o motivo e o desfazer), o Hoje ("N indicações para conferir"), o bloco do Financeiro e o da ficha › Cobrança; a chave `indicacao_ligada`, só por SQL
 - [DEC-309](../decisoes.md#dec-309) · A medição do cache de prompt da OpenAI no assistente da Central (06): o `cached_tokens` e o `cache_write_tokens` no registro da pergunta, sem mudar o pedido nem a resposta (`sql/156`)
-- [DEC-373](../decisoes.md#dec-373) · O Asaas da RXSync fora do sandbox (`sql/202`): a `asaas_ambiente` em `producao`; as edições de dinheiro seguem desligadas até o teste de R$ 5
+- [DEC-388](../decisoes.md#dec-388) · O Asaas da RXSync fora do sandbox (`sql/205`): a `asaas_ambiente` em `producao`; as edições de dinheiro seguem desligadas até o teste de R$ 5
 - [DEC-330](../decisoes.md#dec-330) · A "Frequência do resumo do teste" (diário ou semanal) nas configurações da ficha, uma lista fechada (`sql/176`)
+- [DEC-385](../decisoes.md#dec-385) · O 05 olha as mesmas clínicas que a vigia do 23 (também a parada pela desconexão e a com o teste aberto): o "desde" do WhatsApp na Central é o começo de verdade da queda
+- [DEC-386](../decisoes.md#dec-386) · O 05 e a vigia do 23 sem a clínica interna (a CLI-000 e a marca `interna`)

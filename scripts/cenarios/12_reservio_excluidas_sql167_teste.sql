@@ -14,7 +14,7 @@ CREATE FUNCTION pg_temp.ok(p boolean, p_msg text) RETURNS void LANGUAGE plpgsql 
 BEGIN IF NOT COALESCE(p, false) THEN RAISE EXCEPTION 'ERRO: %', p_msg; END IF; RAISE NOTICE 'ok: %', p_msg; END $$;
 
 DELETE FROM cadastro WHERE cliente_id IN ('lx-ativa', 'lx-parada');
-INSERT INTO cadastro (cliente_id, plano, ativo, token_autoedicao, nome_exibicao, func_reservio) VALUES
+INSERT INTO cadastro (cliente_id, plano, ativo, chave_interna, nome_exibicao, func_reservio) VALUES
   ('lx-ativa', 'Gestao', 'SIM', 'LXATIVALXATIVALXATIVALXATI01', 'Clínica Ativa', 'SIM'),
   ('lx-parada', 'Gestao', 'NAO', 'LXPARADALXPARADALXPARADALX01', 'Clínica Parada', 'SIM');
 INSERT INTO integracoes_agenda (cliente_id, plataforma, ativo, business_id, status, ordem, leitura_completa, conectado_em)
