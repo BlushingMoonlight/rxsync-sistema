@@ -9,7 +9,7 @@ Jean estão em [reservio-parte-2.md](reservio-parte-2.md) (seção 4, [DEC-374](
 na [DEC-375](../decisoes.md#dec-375) (o 10, o 12 e o `sql/202`), com a chave desligada para todas as clínicas.
 
 **Estado:** o encaixe e a prancheta saíram, e o Jean aprovou a prancheta e as sugestões da seção 6 como estavam
-(Q-10 a Q-16, [DEC-376](../decisoes.md#dec-376)), com a regra para todo o trabalho: o mais simples possível para a
+(Q-10 a Q-16, [DEC-378](../decisoes.md#dec-378)), com a regra para todo o trabalho: o mais simples possível para a
 clínica, sem complicar nada para quem usa. O servidor do 24 (seção 5) e o código do painel, no `rxsync`, vêm num PR
 próprio.
 
@@ -132,7 +132,7 @@ assunto, sem cartão dentro de cartão, formulário em uma coluna.
 
 ## 6. Decidido pelo Jean em 13/12/2026
 
-As 7 questões, com a sugestão que valeu (todas aceitas como estavam, [DEC-376](../decisoes.md#dec-376)).
+As 7 questões, com a sugestão que valeu (todas aceitas como estavam, [DEC-378](../decisoes.md#dec-378)).
 
 10. **Q-10. Onde fica a chave nova?** Sugestão: na página "Perguntas antes de agendar", logo abaixo da chave de sempre,
     no mesmo cartão (P2 e P3). Não na página do Reservio: lá a clínica não procura as perguntas.
