@@ -1,0 +1,17 @@
+{
+  "_sobre": "Workflow 05 (DEC-385): a coleta do estado do WhatsApp olha as mesmas clínicas que a vigia do 23: também a clínica parada pela desconexão (ativo NAO com pausa_conexao_em, DEC-331) e a com o teste aberto à moda antiga (o inbox_id na caixa do teste, DEC-351). Antes, as duas saíam da lista, a linha delas na central_whatsapp era apagada e, na volta, o \"desde\" recomeçava como se fosse uma queda nova (o caso de 12/12/2026). Esperado: as duas na lista e na central_whatsapp (a Evolution é simulada: o estado fica \"desconhecido\"). (antes: psql -c \"INSERT INTO cadastro (cliente_id, ativo, status, data_golive, instancia_evolution, pausa_conexao_em, inbox_id, inbox_id_whatsapp, inbox_id_teste) VALUES ('wa-pausa', 'NAO', 'Ativo', '2026-11-01', 'wa-pausa', '2026-12-11 20:15:00', '7', '7', ''), ('wa-teste', 'SIM', 'Ativo', '2026-11-01', 'wa-teste', '', '9', '8', '9')\")",
+  "inicio": "Quem vigiar",
+  "itens": [
+    {}
+  ],
+  "ate": "Gravar estado do WhatsApp",
+  "_espera": [
+    "connectionState/wa-pausa",
+    "connectionState/wa-teste",
+    "Banco depois: [{\"linha\":\"wa-pausa:desconhecido ; wa-teste:desconhecido\"}]"
+  ],
+  "_nao_espera": [
+    "❌ Erro"
+  ],
+  "_depois_sql": "SELECT string_agg(cliente_id || ':' || estado, ' ; ' ORDER BY cliente_id) AS linha FROM central_whatsapp"
+}

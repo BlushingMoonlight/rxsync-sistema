@@ -91,7 +91,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "-- As mesmas clínicas que o workflow 23 vigia: no ar, com WhatsApp conectado pela RXSync.\nSELECT cliente_id, btrim(instancia_evolution) AS instancia FROM cadastro WHERE upper(btrim(ativo)) = 'SIM' AND COALESCE(btrim(data_golive), '') <> '' AND COALESCE(btrim(instancia_evolution), '') <> '' AND btrim(status) IN ('Ativo', 'Em teste') AND (COALESCE(btrim(inbox_id_whatsapp), '') = '' OR btrim(inbox_id) = btrim(inbox_id_whatsapp)) ORDER BY row_number;",
+        "query": "-- As mesmas clínicas que a vigia do workflow 23 olha (\"Ler cadastros (vigia)\"), DEC-385: no ar, também com a assistente\n-- parada pela desconexão (pausa_conexao_em, DEC-331) e com o teste aberto (DEC-351). Antes, a clínica parada pela\n-- desconexão ou com o teste antigo saía da lista, a linha dela na central_whatsapp era apagada e, na volta, o \"desde\"\n-- recomeçava do zero, como se fosse uma queda nova (o caso de 12/12/2026).\nSELECT cliente_id, btrim(instancia_evolution) AS instancia FROM cadastro WHERE (upper(btrim(ativo)) = 'SIM' OR btrim(COALESCE(pausa_conexao_em, '')) <> '') AND COALESCE(btrim(data_golive), '') <> '' AND COALESCE(btrim(instancia_evolution), '') <> '' AND btrim(status) IN ('Ativo', 'Em teste') ORDER BY row_number;",
         "options": {}
       },
       "credentials": {
