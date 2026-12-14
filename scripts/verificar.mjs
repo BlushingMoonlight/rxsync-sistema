@@ -905,13 +905,15 @@ for (const { f, w } of lidos) {
 }
 for (const { f, w } of lidos) for (const n of w.nodes) if (/\.(\w*gram|slack|discord|mattermost|matrix|whatsApp)\w*$/i.test(n.type)) erro(`${f}: nó de mensageiro ("${n.name}"); desde a DEC-184, os avisos internos vão à central de avisos (02)`);
 // #66 (sql/062): o endereço do Asaas da RXSync vem do banco (rx_asaas_api, pela central_config.asaas_ambiente). Nos workflows
-// 24, 25, 30 e 31, todo nó Code que escreve o endereço do Asaas lê o _asaas_api; sem ele, só o sandbox (nunca a produção
-// escrita no código). O 32 (o Asaas de cada clínica) escolhe pelo tipo da chave da clínica e fica de fora.
+// 24, 25, 30 e 31, todo nó Code que escreve o endereço do Asaas lê o _asaas_api; sem ele, nenhuma chamada ao Asaas sai (DEC-391:
+// a reserva do sandbox saiu, e nenhum nó volta a cair num endereço escrito no código). O 32 (o Asaas de cada clínica) escolhe
+// pelo tipo da chave da clínica e fica de fora.
 for (const { f, w } of lidos) {
   if (!['24', '25', '30', '31'].includes(w.name.slice(0, 2))) continue;
   for (const n of w.nodes.filter(n => n.type === 'n8n-nodes-base.code')) {
     const c = String(n.parameters?.jsCode || '').replace(/(^|\s)\/\/[^\n]*/g, '$1');   // sem os comentários
     if (/asaas\.com\/v3/.test(c) && !/_asaas_api/.test(c)) erro(`${f}: o "${n.name}" escreve o endereço do Asaas sem ler o _asaas_api do banco (#66, sql/062)`);
+    if (/:\s*'https:\/\/api(-sandbox)?\.asaas\.com\/v3'/.test(c)) erro(`${f}: o "${n.name}" cai num endereço do Asaas escrito no código quando o _asaas_api não vem do banco; sem ele, nada vai ao Asaas (DEC-391)`);
   }
 }
 // Nenhum workflow guarda as execuções que dão certo (DEC-061, DEC-129 e, para todos, DEC-134, #98): o histórico do n8n

@@ -376,3 +376,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-359](../decisoes.md#dec-359) · O ciclo do go-live avisa o dono, uma vez por ocorrência, quando desconecta outro número
 - [DEC-385](../decisoes.md#dec-385) · A queda de uma clínica só não vira "queda geral": a conta usa só as clínicas no ar ou que caíram há até 30 minutos; a clínica avisada pelo e-mail e pela faixa do painel
 - [DEC-386](../decisoes.md#dec-386) · A vigia sem a clínica interna e um lembrete por dia ao Jean, entre 9h e 18h, enquanto a queda continuar
+- [DEC-391](../decisoes.md#dec-391) · O 24 e o 25 sem a reserva do sandbox do Asaas da RXSync: sem o endereço vindo do banco, o painel abre igual e a ação que chamaria o Asaas (as cobranças, a troca de plano, o e-mail de cobrança, o expurgo, a conferência do contrato) para com erro, com o aviso de falha na Central

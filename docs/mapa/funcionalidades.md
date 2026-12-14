@@ -570,7 +570,7 @@ flowchart LR
 | C-16 | Visitante | 20 | `/cadastro` | cabeçalho + CORS + armadilha + 15 s | 🟧 CPF/CNPJ, endereço, e-mail, telefone, aceite | a página mostra erro; nada gravado |
 | C-17 | Visitante | 30 | `/cobrar-agora` | cabeçalho + aceite há até 15 min | ⬜ cliente_id | o relógio de 15 min cobra depois |
 | C-18 | Visitante | 30 | `/link-pagamento` | cabeçalho + cliente_id + e-mail; CORS só `rxsync.com.br` (DEC-139) | 🟧 link e resumo do plano | "não pronto" |
-| C-19 | 30, 31, 24, 25 | Asaas RXSync | API (produção desde o `sql/205`, DEC-388; o endereço pela `rx_asaas_api`) | "Asaas" | 🟧 nome, CPF/CNPJ, e-mail, valores | aviso em Financeiro; o 31 repete o cancelamento |
+| C-19 | 30, 31, 24, 25 | Asaas RXSync | API (produção desde o `sql/205`, DEC-388; o endereço só pela `rx_asaas_api`, sem reserva do sandbox: sem ele, nenhuma chamada sai, DEC-391) | "Asaas" | 🟧 nome, CPF/CNPJ, e-mail, valores | aviso em Financeiro; o 31 repete o cancelamento; sem o endereço do banco, o item para com erro e o 01 avisa na Central (DEC-391) |
 | C-20 | Asaas RXSync | 30 | `/asaas` | headerAuth ("Asaas webhook") | 🟧 pagamento | 200 só depois de gravar (o Asaas manda de novo) |
 | C-21 | 04 (banco) | 31 → Asaas | `central_pedidos_asaas` | — (fila) | 🟧 | pedido "falhou" + Central › Avisos |
 | C-22 | Navegador (link do e-mail) | 22 | `/onboarding` | `token_onboarding` (7 dias, uso único) | 🟧 conteúdo da clínica, responsável técnico | a página mostra erro |

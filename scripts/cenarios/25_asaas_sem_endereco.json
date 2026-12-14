@@ -1,0 +1,21 @@
+{
+  "_sobre": "Workflow 25 (DEC-391): o contratado sem pagamento aos 30 dias (contrato_conferir, que lê o Asaas) sem o endereço do Asaas vindo do banco: o \"Classificar\" para com erro antes de qualquer envio (o 01 deixa o aviso de falha na Central); nada vai ao Asaas nem à clínica, e não há reserva do sandbox. Com o endereço, igual a hoje (25_asaas_com_endereco). (antes: psql -c \"INSERT INTO cadastro (cliente_id, email, nome_exibicao, status, ativo, modalidade, data_aceite, asaas_assinatura_id) VALUES ('CLI-SE', 'se@clinica.test', 'Clínica Sem Endereço', 'Aceite registrado', 'NAO', 'contratado', to_char((now() AT TIME ZONE 'America/Sao_Paulo')::date - 35, 'YYYY-MM-DD'), 'sub_se')\" -c \"CREATE OR REPLACE FUNCTION rx_asaas_api() RETURNS text LANGUAGE sql STABLE AS $$ SELECT NULL::text $$\")",
+  "inicio": "Ler cadastros",
+  "itens": [
+    {}
+  ],
+  "_ambiente": {
+    "SIMULAR_AGORA": "12:00"
+  },
+  "_espera": [
+    "Classificar",
+    "DEC-391",
+    "nenhuma chamada ao Asaas saiu"
+  ],
+  "_nao_espera": [
+    "HTTP simulado",
+    "Cobranças da assinatura",
+    "asaas.com/v3",
+    "api-sandbox"
+  ]
+}

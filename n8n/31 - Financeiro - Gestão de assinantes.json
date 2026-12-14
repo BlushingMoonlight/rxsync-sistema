@@ -59,7 +59,7 @@
         976
       ],
       "parameters": {
-        "jsCode": "// ASAAS — endereço da API. Sandbox: https://api-sandbox.asaas.com/v3 · Produção: https://api.asaas.com/v3\n// #66 (sql/062): o endereço vem do banco (_asaas_api, pela central_config.asaas_ambiente); sem ele, fica o do sandbox.\nreturn [{ json: { api: String(($input.first().json || {})._asaas_api || '') === 'https://api.asaas.com/v3' ? 'https://api.asaas.com/v3' : 'https://api-sandbox.asaas.com/v3' } }];"
+        "jsCode": "// ASAAS — endereço da API: só o que vem do banco (_asaas_api, a rx_asaas_api() do sql/062, pela central_config.asaas_ambiente),\n// na lista fechada (produção ou sandbox). DEC-391: sem ele, não há reserva: a rotina do dia para aqui com erro (tudo depois dela lê o Asaas).\nconst api = (['https://api.asaas.com/v3', 'https://api-sandbox.asaas.com/v3'].includes(String(($input.first().json || {})._asaas_api || '')) ? String(($input.first().json || {})._asaas_api) : '');\nif (!api) throw new Error('Sem o endereço do Asaas da RXSync vindo do banco (_asaas_api, DEC-391): nenhuma chamada ao Asaas saiu.');\nreturn [{ json: { api } }];"
       }
     },
     {
@@ -1983,7 +1983,7 @@
         2400
       ],
       "parameters": {
-        "jsCode": "// ASAAS — endereço da API. Sandbox: https://api-sandbox.asaas.com/v3 · Produção: https://api.asaas.com/v3\n// #66 (sql/062): o endereço vem do banco (_asaas_api, pela central_config.asaas_ambiente); sem ele, fica o do sandbox.\nconst API = String(($input.first().json || {})._asaas_api || '') === 'https://api.asaas.com/v3' ? 'https://api.asaas.com/v3' : 'https://api-sandbox.asaas.com/v3';\n// O caminho e o corpo vêm da fila (gravados pela Central com ids conferidos); só GET, POST e DELETE.\nreturn $input.all().map(i => i.json).filter(p => p && p.id && ['GET', 'POST', 'DELETE'].includes(p.metodo) && /^\\/[A-Za-z0-9_\\/?=&.-]+$/.test(p.caminho))\n  .map(p => ({ json: { ...p, url: API + p.caminho, corpo_txt: JSON.stringify(p.corpo || {}) } }));"
+        "jsCode": "// ASAAS — endereço da API: só o que vem do banco (_asaas_api, a rx_asaas_api() do sql/062, pela central_config.asaas_ambiente),\n// na lista fechada (produção ou sandbox). DEC-391: sem ele, não há reserva: com pedido na fila, para com erro; o pedido fica \"enviando\" e, em 30 minutos, a\n// rx_asaas_pedidos_pegar o marca como falhou, como quando o 31 não responde.\nconst API = (['https://api.asaas.com/v3', 'https://api-sandbox.asaas.com/v3'].includes(String(($input.first().json || {})._asaas_api || '')) ? String(($input.first().json || {})._asaas_api) : '');\n// O caminho e o corpo vêm da fila (gravados pela Central com ids conferidos); só GET, POST e DELETE.\nconst pedidos = $input.all().map(i => i.json).filter(p => p && p.id && ['GET', 'POST', 'DELETE'].includes(p.metodo) && /^\\/[A-Za-z0-9_\\/?=&.-]+$/.test(p.caminho));\nif (!API && pedidos.length) throw new Error('Sem o endereço do Asaas da RXSync vindo do banco (_asaas_api, DEC-391): nenhuma chamada ao Asaas saiu.');\nreturn pedidos\n  .map(p => ({ json: { ...p, url: API + p.caminho, corpo_txt: JSON.stringify(p.corpo || {}) } }));"
       }
     },
     {

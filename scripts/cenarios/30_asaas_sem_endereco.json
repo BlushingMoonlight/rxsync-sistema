@@ -1,0 +1,19 @@
+{
+  "_sobre": "Workflow 30 (DEC-391): uma clínica a cobrar (a mesma do 30_pix_primeiro_vencimento) sem o endereço do Asaas vindo do banco: o \"Quem cobrar\" para com erro antes de qualquer chamada (o 01 deixa o aviso de falha na Central); nenhuma chamada ao Asaas sai, nenhum e-mail vai à clínica e não há reserva do sandbox. Com o endereço, igual a hoje (30_pix_primeiro_vencimento e 30_asaas_endereco_producao). (antes: psql -c \"INSERT INTO cadastro (cliente_id, nome_exibicao, representante_nome, representante_cpf, email, plano, valor_mensal, valor_setup, ativo, status, modalidade, data_aceite, asaas_cliente_id, cobranca_inicio, implantacao_paga_em, asaas_sem_avisos) VALUES ('CLI-PIX-1', 'Clínica Pix', 'Ana Pix', '52998224725', 'pix@clinica.test', 'Essencial', '299', '999', 'NAO', 'Em implantação', 'contratado', '2026-10-14 10:00:00', 'cus_pix', '2099-11-18', '2026-10-14', 'SIM'), ('CLI-PIX-2', 'Clínica Sem Data', 'Beto', '11144477735', 'semdata@clinica.test', 'Essencial', '299', '999', 'NAO', 'Em implantação', 'contratado', '2026-10-14 10:00:00', '', '', '', '')\" -c \"CREATE OR REPLACE FUNCTION rx_asaas_api() RETURNS text LANGUAGE sql STABLE AS $$ SELECT NULL::text $$\")",
+  "inicio": "Ler cadastros",
+  "itens": [
+    {}
+  ],
+  "seguir": true,
+  "_espera": [
+    "Quem cobrar",
+    "DEC-391",
+    "nenhuma chamada ao Asaas saiu"
+  ],
+  "_nao_espera": [
+    "HTTP simulado",
+    "Procurar cliente",
+    "asaas.com/v3",
+    "api-sandbox"
+  ]
+}

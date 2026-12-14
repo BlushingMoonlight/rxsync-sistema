@@ -148,6 +148,13 @@ flowchart LR
 | Relógio (15 min) | 32, Asaas da clínica | `rx_pagamento_asaas_rotina`: desativa links de consulta cancelada, paga por outro meio ou que já começou; cria antes o link das consultas das próximas 75 h que vão receber lembrete com link. |
 | 25 e 31 | `rx_clinica_apagar` | Apaga a chave e os links junto com o resto da clínica. O aviso no Asaas da clínica fica lá e passa a ser recusado (sem a linha, o token não confere). |
 
+## O endereço do Asaas da RXSync (#66, DEC-391)
+
+Os nós que falam com o Asaas da RXSync (24, 25, 30 e 31) leem o endereço do banco (`_asaas_api`, pela `rx_asaas_api`, que
+segue a `asaas_ambiente`, `producao` desde o `sql/205`). Não há reserva: sem o endereço, nenhuma chamada ao Asaas sai, o
+que chamaria o Asaas para com erro e o 01 deixa o aviso de falha na Central, sem nada à clínica (no 31, o pedido da fila
+fica "enviando" e, em 30 minutos, vira falhou). O aviso de pagamento do 30 que não chama o Asaas segue igual.
+
 ## Onde cada valor de dinheiro é decidido
 
 | Valor | Onde fica | Quem usa |
@@ -242,6 +249,7 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-185](../decisoes.md#dec-185) · Asaas da RXSync na produção: o que ficou pronto para o dia da troca (o 30 não cobra a clínica de teste da cobrança na produção); aplicada pela DEC-388
 - [DEC-388](../decisoes.md#dec-388) · O Asaas da RXSync sai do sandbox (`sql/205`): a chave em `producao`, as clínicas de teste sem os números do sandbox, a CLI-904 com a assinatura de produção a partir de 15/01/2027, a CLI-914 sem os números do sandbox e como a clínica de teste da cobrança (sem cobrança) e o aviso de quem sobrar
 - [DEC-390](../decisoes.md#dec-390) · A credencial do Asaas da RXSync se chama "Asaas" (antes "Asaas Sandbox"), só com o `api.asaas.com`; os textos do sandbox nos workflows e no mapa passam a valer para a produção, sem mudar o que os workflows fazem
+- [DEC-391](../decisoes.md#dec-391) · Sem a reserva do sandbox nos nós Code do Asaas da RXSync: sem o endereço vindo do banco, nenhuma chamada ao Asaas sai e a falha fica na Central; com ele, tudo igual
 - [DEC-188](../decisoes.md#dec-188) · Pix fora do Asaas: primeiro vencimento combinado, Implantação paga, sem avisos do Asaas; a receita mensal conta quem já pagou em implantação
 - [DEC-197](../decisoes.md#dec-197) · "Ajustes da agenda"; "Como a clínica recebe" com o link de cada tipo; token e ID do negócio juntos no Reservio; a lista de plataformas
 - [DEC-205](../decisoes.md#dec-205) · Excluir a clínica de verdade na hora só a pedido dela; sem o pedido, encerra hoje e desconecta na hora; a Central chama o 31 na hora
