@@ -1,0 +1,60 @@
+{
+  "_sobre": "Workflow 23 (DEC-386): a queda close sem código desta queda já foi religada uma vez (a marca religou) e continua fora. Esperado: nenhum \"Restart\" de novo (uma vez por queda, como o DEC-252). (antes: psql -c \"INSERT INTO estado_workflows (workflow, chave, valor) VALUES ('23_conexao', 'pag-ess', jsonb_build_object('falhas', 4, 'avisado', true, 'religou', true, 'desde', '11/12/2026, 20:05:00'))\")",
+  "inicio": "Mudou a conexão?",
+  "itens": [
+    {
+      "data": "[{\"name\": \"pag-ess\", \"connectionStatus\": \"close\", \"disconnectionReasonCode\": 401, \"disconnectionAt\": \"2026-12-10T17:18:00.000Z\"}]"
+    }
+  ],
+  "fixos": {
+    "Quem vigiar": [
+      {
+        "cliente_id": "pag-ess",
+        "nome": "Clínica Pagamento Essencial",
+        "instancia": "pag-ess",
+        "numero": "5548999990000",
+        "email": "ess@clinica.test",
+        "alerta": "",
+        "representante": "Dra. Ana",
+        "_conexao": {
+          "falhas": 4,
+          "avisado": true,
+          "clinica": true,
+          "religou": true,
+          "desde": "11/12/2026, 20:05:00",
+          "inicio": "2026-12-11T23:05:00.000Z",
+          "aberto_em": "2026-12-11T12:00:00.000Z"
+        }
+      }
+    ],
+    "Estado (vigia)": [
+      {
+        "instance": {
+          "state": "close"
+        }
+      }
+    ]
+  },
+  "mostrar_corpo_http": true,
+  "_espera": [
+    "Banco depois: [{\"religou\":\"true\"}]"
+  ],
+  "_nao_espera": [
+    "instance/restart",
+    "Notificar (religou)"
+  ],
+  "simular": {
+    "Ler motivo da queda": [
+      {
+        "name": "pag-ess",
+        "connectionStatus": "close",
+        "disconnectionReasonCode": 401,
+        "disconnectionAt": "2026-12-10T17:18:00.000Z"
+      }
+    ]
+  },
+  "_depois_sql": "SELECT valor->>'religou' AS religou FROM estado_workflows WHERE workflow = '23_conexao' AND chave = 'pag-ess'",
+  "_ambiente": {
+    "SIMULAR_AGORA": "2026-12-11T23:30:00-03:00"
+  }
+}

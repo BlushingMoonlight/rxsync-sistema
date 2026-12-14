@@ -1,0 +1,65 @@
+{
+  "_sobre": "Workflow 23 (DEC-386): a queda confirmada de sexta à noite (11/12/2026, 20h05) continua no sábado de manhã; o alerta já saiu e a vigia já religou. Esperado: um lembrete ao Jean pelo mesmo canal do alerta da queda (Notificar (conexão), Alertas), na primeira checagem entre 9h e 18h, e a marca lembrete_em do dia; sem e-mail novo à clínica e sem religar de novo. Antes, depois do primeiro alerta nada mais saía. (antes: psql -c \"INSERT INTO estado_workflows (workflow, chave, valor) VALUES ('23_conexao', 'pag-ess', jsonb_build_object('falhas', 150, 'avisado', true, 'clinica', true, 'religou', true, 'desde', '11/12/2026, 20:05:00'))\")",
+  "inicio": "Mudou a conexão?",
+  "itens": [
+    {
+      "data": "[{\"name\": \"pag-ess\", \"connectionStatus\": \"close\", \"disconnectionReasonCode\": 401, \"disconnectionAt\": \"2026-12-10T17:18:00.000Z\"}]"
+    }
+  ],
+  "fixos": {
+    "Quem vigiar": [
+      {
+        "cliente_id": "pag-ess",
+        "nome": "Clínica Pagamento Essencial",
+        "instancia": "pag-ess",
+        "numero": "5548999990000",
+        "email": "ess@clinica.test",
+        "alerta": "",
+        "representante": "Dra. Ana",
+        "_conexao": {
+          "falhas": 150,
+          "avisado": true,
+          "clinica": true,
+          "religou": true,
+          "avisado_dia": "2026-12-11",
+          "desde": "11/12/2026, 20:05:00",
+          "inicio": "2026-12-11T23:05:00.000Z",
+          "aberto_em": "2026-12-11T12:00:00.000Z",
+          "estado": "close"
+        }
+      }
+    ],
+    "Estado (vigia)": [
+      {
+        "instance": {
+          "state": "close"
+        }
+      }
+    ]
+  },
+  "mostrar_corpo_http": true,
+  "_espera": [
+    "Notificar (conexão)",
+    "Lembrete: o WhatsApp continua DESCONECTADO",
+    "Fora do ar desde 11/12/2026, 20:05:00",
+    "Banco depois: [{\"lembrete_em\":\"2026-12-12\"}]"
+  ],
+  "_nao_espera": [
+    "Avisar a clínica (WhatsApp caiu)",
+    "instance/restart"
+  ],
+  "simular": {
+    "Ler motivo da queda": [
+      {
+        "name": "pag-ess",
+        "connectionStatus": "close",
+        "disconnectionReasonCode": 401,
+        "disconnectionAt": "2026-12-10T17:18:00.000Z"
+      }
+    ]
+  },
+  "_depois_sql": "SELECT valor->>'lembrete_em' AS lembrete_em FROM estado_workflows WHERE workflow = '23_conexao' AND chave = 'pag-ess'",
+  "_ambiente": {
+    "SIMULAR_AGORA": "2026-12-12T09:05:00-03:00"
+  }
+}

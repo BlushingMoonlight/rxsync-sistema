@@ -1,5 +1,8 @@
 {
-  "_sobre": "Workflow 23 (DEC-252): a 3ª checagem seguida com a conexão travada, já religada nesta queda. Esperado: nenhum \"Restart\" de novo e nenhum alerta repetido.",
+  "_sobre": "Workflow 23 (DEC-252): a 3ª checagem seguida com a conexão travada, já religada nesta queda. Esperado: nenhum \"Restart\" de novo e nenhum alerta repetido. A hora fica fixa às 22h (fora do horário do lembrete da DEC-386), para o cenário não depender da hora em que roda.",
+  "_ambiente": {
+    "SIMULAR_AGORA": "2026-12-14T22:00:00-03:00"
+  },
   "inicio": "Mudou a conexão?",
   "itens": [
     {
