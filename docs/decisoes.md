@@ -21,7 +21,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-390**; a DEC-388 (o Asaas da RXSync fora do sandbox, #323) já entrou, e a DEC-389 está reservada para o #429 (a CLI-914 volta ao teste); a DEC-387 (a nova tentativa da publicação na falha de rede) já entrou; a DEC-386 (a vigia sem a clínica interna e o lembrete por dia) já entrou; a DEC-385 (a queda geral da vigia sem a clínica que já estava fora e a coleta do 05 com a lista da vigia) já entrou; a DEC-384 (o acabamento da tela das perguntas com o Reservio e o comentário da `rx_painel_token`) já entrou; a DEC-383 (o código da tela das perguntas com o Reservio) já entrou; a DEC-382 (a agenda por médico com o Reservio sem esperar o suporte) e a DEC-381 (a tela das perguntas com o Reservio, o encaixe, #491) já entraram; a DEC-378, a DEC-379 e a DEC-380 (as respostas da proposta de 07/12 da #265, o Pacote F e o `painel_precisa.mjs`) já entraram; a DEC-377 (o Pacote D da #265, o `csp_comum.mjs` do site) já entrou; a DEC-376 (o Pacote C da #265, a `chave_interna`) já entrou; a DEC-375 (as perguntas antes de agendar com o Reservio, o servidor, #220) já entrou; a DEC-374 e a DEC-373 já entraram (#489); a DEC-372 (o horário sem conferência no 13, #488) já entrou; a DEC-371 (as sobras do #479: a grade e a remarcação com o Reservio, #220) e a DEC-370 (o feriado ao criar e os livres sem o "LIMIT 400") já entraram; a DEC-369 (o painel do arrastar para remarcar), a DEC-368 (o assistente de gestão e o serviço do Reservio, #220), a DEC-367 (o refino visual), a DEC-366 (o servidor do aviso do arrastar para remarcar), a DEC-365 (a parte 1 do Reservio, #220), a DEC-364 (os avisos do workflow 10), a DEC-363 (o arrastar para remarcar), a DEC-362 (o Pacote B da #265), a DEC-360 e a DEC-361 já entraram; estão reservadas a DEC-354 (do #450, tirar uma clínica do programa de indicação) e a DEC-356; a DEC-355, a DEC-357 (do #470, o registro e o limite da leitura do orquestrador), a DEC-358 e a DEC-359 já entraram; a DEC-347 está reservada para outro PR; a DEC-342 é do #450 (indicação); as DEC-295 a DEC-310 são dos PRs da pilha aberta em 08/12/2026, e as DEC-311 a DEC-313, dos consertos do Reservio),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-390**; a DEC-389 (a CLI-914 volta ao teste, #429) e a DEC-388 (o Asaas da RXSync fora do sandbox, #323) já entraram, e a DEC-323 ficou sem uso; a DEC-387 (a nova tentativa da publicação na falha de rede) já entrou; a DEC-386 (a vigia sem a clínica interna e o lembrete por dia) já entrou; a DEC-385 (a queda geral da vigia sem a clínica que já estava fora e a coleta do 05 com a lista da vigia) já entrou; a DEC-384 (o acabamento da tela das perguntas com o Reservio e o comentário da `rx_painel_token`) já entrou; a DEC-383 (o código da tela das perguntas com o Reservio) já entrou; a DEC-382 (a agenda por médico com o Reservio sem esperar o suporte) e a DEC-381 (a tela das perguntas com o Reservio, o encaixe, #491) já entraram; a DEC-378, a DEC-379 e a DEC-380 (as respostas da proposta de 07/12 da #265, o Pacote F e o `painel_precisa.mjs`) já entraram; a DEC-377 (o Pacote D da #265, o `csp_comum.mjs` do site) já entrou; a DEC-376 (o Pacote C da #265, a `chave_interna`) já entrou; a DEC-375 (as perguntas antes de agendar com o Reservio, o servidor, #220) já entrou; a DEC-374 e a DEC-373 já entraram (#489); a DEC-372 (o horário sem conferência no 13, #488) já entrou; a DEC-371 (as sobras do #479: a grade e a remarcação com o Reservio, #220) e a DEC-370 (o feriado ao criar e os livres sem o "LIMIT 400") já entraram; a DEC-369 (o painel do arrastar para remarcar), a DEC-368 (o assistente de gestão e o serviço do Reservio, #220), a DEC-367 (o refino visual), a DEC-366 (o servidor do aviso do arrastar para remarcar), a DEC-365 (a parte 1 do Reservio, #220), a DEC-364 (os avisos do workflow 10), a DEC-363 (o arrastar para remarcar), a DEC-362 (o Pacote B da #265), a DEC-360 e a DEC-361 já entraram; estão reservadas a DEC-354 (do #450, tirar uma clínica do programa de indicação) e a DEC-356; a DEC-355, a DEC-357 (do #470, o registro e o limite da leitura do orquestrador), a DEC-358 e a DEC-359 já entraram; a DEC-347 está reservada para outro PR; a DEC-342 é do #450 (indicação); as DEC-295 a DEC-310 são dos PRs da pilha aberta em 08/12/2026, e as DEC-311 a DEC-313, dos consertos do Reservio),
 correspondente.
 
 ## Índice
@@ -354,7 +354,6 @@ correspondente.
 | [DEC-320](#dec-320) | Reservio, os riscos menores da cancelada que a equipe excluiu (DEC-313): a hora do cancelamento nunca vazia (a da exclusão, e a reserva marcada de novo pelo paciente entra); a reserva remarcada lá fica guardada com o horário novo; a limpeza pelo 03, todo dia, de todas as clínicas (a guardada pelo código, 400 dias); a tarefa sem a consulta com o nome do paciente (`sql/167`) | vigente | — |
 | [DEC-321](#dec-321) | A IA das clínicas e da Central no Claude (o Sonnet 5.5), com a OpenAI de reserva automática: o 08 pergunta com o cache de verdade e a falta de crédito liga a reserva com aviso; o 09 volta ao Claude de hora em hora; o 10 e o 13 sem o nó de agente; duas chaves na Central (a clínica interna primeiro, depois todas, cada uma quando os Termos v14 valem para ela); a Anthropic nos Termos v14 (o aviso de 30 dias no dia seguinte; a v13 avisada não muda) e na Política v34 (`sql/168`) | vigente (desligada até as chaves; a espera pelos Termos v14 substituída pela DEC-332) | — |
 | [DEC-322](#dec-322) | O aceite dos Termos v14 por WhatsApp: o Jean avisa as clínicas pela conversa, e o "ok" de cada uma vale como aceite, gravado com a hora verdadeira do ok e o canal "WhatsApp, confirmado pelo Jean" (`sql/169`); com ele, a clínica passa ao Claude na hora (com a `ia_claude_todas`) e não recebe o aviso de 30 dias | vigente | — |
-| [DEC-323](#dec-323) | A CLI-914 volta depois da exclusão que ela mesma confirmou: 30 dias de teste grátis a contar da aplicação, a Implantação completa dispensada, a exclusão anulada e os dados guardados (`sql/170`) | vigente | — |
 | [DEC-324](#dec-324) | O mini teste: os valores são de exemplo e a assistente diz isso quando fala de um, só fala de valor se perguntarem e termina cada resposta oferecendo o horário do serviço principal (o clínico fica com o profissional); a origem do lead diz "página inicial" em vez de "/" (`sql/171`) | vigente | — |
 | [DEC-325](#dec-325) | De onde a pessoa veio: o site guarda na aba só o domínio do endereço de referência (como google.com, nunca o endereço completo) e o manda com o teste ao vivo, o chat e o pedido de demonstração; a Central › Leads mostra "veio de google.com"; Política v35 (`sql/172`) | vigente | — |
 | [DEC-326](#dec-326) | O assistente de gestão num balão no canto de baixo, com a apresentação de 3 passos na primeira vez, e no painel em todos os planos (o WhatsApp e o resumo do dia seguem do Gestão): nasce ligado, 20 perguntas por dia no Essencial e no teste, "Desfazer" por 24 horas; a Central com o mesmo balão, sem exemplos (desenho em `docs/front/assistente-balao.md`; o código vem depois) | vigente | — |
@@ -384,6 +383,7 @@ correspondente.
 | [DEC-386](#dec-386) | A vigia do 23 e a coleta do 05 sem a clínica interna (a CLI-000 e a marca `interna`); um lembrete por dia ao Jean, entre 9h e 18h, enquanto a queda confirmada continuar | vigente | o 23 avisava a queda uma vez só |
 | [DEC-387](#dec-387) | A Action "Publicar no banco e no n8n" tenta de novo sozinha na falha de rede e no 502/503/504 (10, 30 e 60 s, até 6 novas tentativas por passo); o SQL só é mandado de novo depois de reler o `deploy_sql`; 4xx, erro do SQL e criar workflow não se repetem | vigente | a falha de rede deixava a publicação vermelha e o orquestrador rodava de novo à mão |
 | [DEC-388](#dec-388) | O Asaas da RXSync sai do sandbox (cumpre a DEC-185), o último PR da fila, quando o token de produção saiu: o `sql/205` passa a chave a `producao`, limpa os números do sandbox das clínicas de teste, põe a CLI-904 (Pix combinado) para a assinatura de produção nascer em 15/01/2027, deixa a CLI-914 (teste encerrado) sem os números e como a clínica de teste da cobrança, sem cobrança, e avisa quem sobrar com número do sandbox | vigente | #66 |
+| [DEC-389](#dec-389) | A CLI-914 volta depois da exclusão que ela mesma confirmou: 30 dias de teste grátis a contar da aplicação, a Implantação completa dispensada, a exclusão anulada os dados guardados e o cliente e a assinatura novos no Asaas de produção (`sql/206`) | vigente | — |
 | [DEC-374](#dec-374) | As perguntas antes de agendar com o Reservio: perguntas e respostas só na RXSync (nunca no Reservio), depois da escolha do horário e antes da reserva, gerais ou de um serviço do Reservio, com uma chave própria que entra desligada; vêm antes da agenda por médico | vigente | — |
 | [DEC-373](#dec-373) | A agenda por médico com o Reservio: o médico da RXSync é um profissional de lá (escolhido pela clínica), a grade e os tipos da RXSync escondidos, o modo médicos só liga com tudo pronto, e o código só começa depois da resposta do suporte do Reservio | vigente | — |
 | [DEC-372](#dec-372) | O assistente de gestão com o Reservio: o pedido que iria com o `forcar` e o horário sem conferência (inválido, ou o `reservio_ocupado` vazio) volta com `erro: horario`; o horário que o Postgres recusa não para o "Ler cadastro (ação)"; as instruções usam o `rx_agenda_reservio_exige`; só o 13 muda | vigente | — |
@@ -9858,49 +9858,6 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
 - **Mapa:** [`banco.md`](mapa/banco.md), [`funcionalidades.md`](mapa/funcionalidades.md); os pontos jurídicos em
   [`lgpd/pontos-juridicos.md`](lgpd/pontos-juridicos.md).
 
-### DEC-323
-**A CLI-914 volta ao teste grátis, com 30 dias e a Implantação completa dispensada**
-- **Data:** 09/12/2026.
-- **Contexto:** em 09/12/2026, às 13h14, a própria CLI-914 confirmou "Cancelar e excluir a conta" pelo link do e-mail
-  (o caso teste da `rx_conta_exclusao_confirmar`, `sql/110`, DEC-114): o teste ficou encerrado, a assistente parou, e a
-  fila do Asaas (o workflow 31) apagou a assinatura do plano Essencial, com as cobranças de 15/12/2026 e 15/01/2027 (o
-  Asaas ainda está no sandbox). Os dados seriam apagados pelo 25 a partir de 25/12/2026. O comportamento foi o da regra,
-  não um erro. O silêncio da assistente em 08/12 foi a regra das 12 horas (a clínica que respondeu cala a assistente, DEC-272), não a exclusão.
-- **Decisão (o Jean, 09/12/2026, trazida pelo orquestrador):**
-  - a CLI-914 volta ao teste grátis, com a assistente no ar, por **30 dias a contar do dia em que o `sql/170` é
-    aplicado** (no horário de Brasília); o plano escolhido (Essencial mensal) não muda;
-  - a **Implantação completa é dispensada** (`valor_setup` 0, como o "Isentar a implantação" da Central): o 30 não cria a
-    taxa quando a clínica pagar;
-  - a exclusão confirmada é **anulada** (`conta_exclusoes.anulado_em`), e os dados não são apagados: quem apagaria é o
-    25, pelo cadastro (o teste encerrado há mais de 15 dias), e a clínica volta a estar Ativa;
-  - os dados da assinatura apagada saem do cadastro (o id, o valor, o link, a marca da cobrança, a taxa, o aviso de fim
-    e o aviso da exclusão), para o 25 e o 30 a tratarem como uma conta em teste que ainda não pediu para pagar: o 25
-    avisa 2 dias antes do fim, e o 30 cria a assinatura nova depois desse aviso (ou quando a clínica pedir para pagar
-    pelo painel), com o vencimento no último dia do teste. O cliente do Asaas fica;
-  - tudo pelos mesmos registros da Central: dois combinados comerciais (`isencao_implantacao` e `extensao_teste`, os 30
-    dias, que também esgotam os 30 dias a mais que a Central pode dar), o registro `teste_reativado` (só marcas, nunca
-    os ids do Asaas) e um aviso em Clientes. A clínica não recebe e-mail pelo arquivo; o combinado é do Jean com ela;
-  - **a trava:** se a fila do Asaas não mostrar como feito o pedido que apagou a assinatura (e o da taxa, se havia), ou
-    se houver um cancelamento agendado, nada muda e a Central ganha um aviso em Financeiro (apagar o id de uma cobrança
-    ainda viva a deixaria solta no Asaas);
-  - **uma vez só:** a marca é o registro `teste_reativado` do `sql/170`; uma exclusão que a clínica confirme no futuro
-    nunca é desfeita por este arquivo;
-  - feito por SQL e não pela Central porque o "Estender o teste" recusa a conta com a cobrança marcada e sem ela na foto
-    do Asaas (a assinatura foi apagada), e a Central não anula uma exclusão confirmada.
-- **Por quê:** decisão do Jean (09/12/2026).
-- **Descartado:** contar os 30 dias do fim do teste de antes (15/12/2026); pôr a clínica no Pix combinado fora do Asaas
-  agora (ela ainda está em teste, e o Pix combinado só vale para a contratada, DEC-226).
-- **Fica para o Jean:** o Asaas continua no sandbox. Antes do fim dos 30 dias, a clínica recebe o aviso e o link de
-  pagamento do sandbox, que não cobra de verdade; sem o pagamento confirmado, o 25 encerra o teste no dia seguinte ao
-  fim, como em todo teste. O que fazer nessa data (estender, receber à parte ou esperar o Asaas de produção) é decisão
-  dele.
-- **Questões abertas:** nenhuma.
-- **Situação:** vigente. O código: o `sql/170`; os testes: o `25_cli914_volta_sql170_teste.sql` e os cenários
-  `25_cli914_volta_sem_apagar` e `30_cli914_volta_sem_cobrar`.
-- **Código antigo:** —
-- **Origem:** a exclusão confirmada pela CLI-914 em 09/12/2026 e a decisão do Jean do mesmo dia, trazidas pelo
-  orquestrador.
-- **Mapa:** [`financeiro.md`](mapa/financeiro.md), [`clientes.md`](mapa/clientes.md).
 ### DEC-324
 **O mini teste: valores de exemplo, o próximo passo e a origem "página inicial"**
 - **Data:** 10/12/2026.
@@ -12127,3 +12084,50 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
 - **Código antigo:** —
 - **Origem:** #66, DEC-185, DEC-245; a CLI-914, pelas conferências do orquestrador de 14/12/2026.
 - **Mapa:** [financeiro](mapa/financeiro.md)
+
+### DEC-389
+**A CLI-914 volta ao teste grátis, com 30 dias e a Implantação completa dispensada**
+- **Data:** 09/12/2026. Renumerada em 14/12/2026 (antes DEC-323 e `sql/170`): entra depois do `sql/205` (DEC-388, o
+  Asaas na produção), sobre o qual foi refeita, e espera a resposta da clínica.
+- **Contexto:** em 09/12/2026, às 13h14, a própria CLI-914 confirmou "Cancelar e excluir a conta" pelo link do e-mail
+  (o caso teste da `rx_conta_exclusao_confirmar`, `sql/110`, DEC-114): o teste ficou encerrado, a assistente parou, e a
+  fila do Asaas (o workflow 31) apagou a assinatura do plano Essencial, com as cobranças de 15/12/2026 e 15/01/2027 (o
+  Asaas ainda está no sandbox). Os dados seriam apagados pelo 25 a partir de 25/12/2026. O comportamento foi o da regra,
+  não um erro. O silêncio da assistente em 08/12 foi a regra das 12 horas (a clínica que respondeu cala a assistente, DEC-272), não a exclusão.
+- **Decisão (o Jean, 09/12/2026, trazida pelo orquestrador):**
+  - a CLI-914 volta ao teste grátis, com a assistente no ar, por **30 dias a contar do dia em que o `sql/206` é
+    aplicado** (no horário de Brasília); o plano escolhido (Essencial mensal) não muda;
+  - a **Implantação completa é dispensada** (`valor_setup` 0, como o "Isentar a implantação" da Central): o 30 não cria a
+    taxa quando a clínica pagar;
+  - a exclusão confirmada é **anulada** (`conta_exclusoes.anulado_em`), e os dados não são apagados: quem apagaria é o
+    25, pelo cadastro (o teste encerrado há mais de 15 dias), e a clínica volta a estar Ativa;
+  - os dados da assinatura apagada saem do cadastro (o id, o valor, o link, a marca da cobrança, a taxa, o aviso de fim
+    e o aviso da exclusão), para o 25 e o 30 a tratarem como uma conta em teste que ainda não pediu para pagar: o 25
+    avisa 2 dias antes do fim, e o 30 cria a assinatura nova depois desse aviso (ou quando a clínica pedir para pagar
+    pelo painel), com o vencimento no último dia do teste. Desde a DEC-388, o Asaas está na produção: o cadastro fica
+    sem nenhum número do Asaas (também o cliente, que era do sandbox), e o 30 cria o cliente e a assinatura novos na
+    produção; se o `sql/205` a deixou como a clínica de teste da cobrança (para o 30 não cobrar o teste encerrado), a
+    `cobranca_teste_cliente` fica vazia, e o 30 volta a lê-la;
+  - tudo pelos mesmos registros da Central: dois combinados comerciais (`isencao_implantacao` e `extensao_teste`, os 30
+    dias, que também esgotam os 30 dias a mais que a Central pode dar), o registro `teste_reativado` (só marcas, nunca
+    os ids do Asaas) e um aviso em Clientes. A clínica não recebe e-mail pelo arquivo; o combinado é do Jean com ela;
+  - **a trava:** se o cadastro ainda tiver o id da assinatura (ou o da taxa) e a fila do Asaas não mostrar como feito o
+    pedido que a apagou, ou se houver um cancelamento agendado, nada muda e a Central ganha um aviso em Financeiro (apagar o id de uma cobrança
+    ainda viva a deixaria solta no Asaas);
+  - **uma vez só:** a marca é o registro `teste_reativado` do `sql/206`; uma exclusão que a clínica confirme no futuro
+    nunca é desfeita por este arquivo;
+  - feito por SQL e não pela Central porque o "Estender o teste" recusa a conta com a cobrança marcada e sem ela na foto
+    do Asaas (a assinatura foi apagada), e a Central não anula uma exclusão confirmada.
+- **Por quê:** decisão do Jean (09/12/2026).
+- **Descartado:** contar os 30 dias do fim do teste de antes (15/12/2026); pôr a clínica no Pix combinado fora do Asaas
+  agora (ela ainda está em teste, e o Pix combinado só vale para a contratada, DEC-226).
+- **Fica para o Jean:** antes do fim dos 30 dias, a clínica recebe o aviso e o link de pagamento do Asaas de produção
+  (cobrança de verdade, sem a Implantação completa); sem o pagamento confirmado, o 25 encerra o teste no dia seguinte
+  ao fim, como em todo teste. O Merge espera a resposta da clínica; se ela não voltar, este arquivo não entra.
+- **Questões abertas:** nenhuma.
+- **Situação:** vigente. O código: o `sql/206`; os testes: o `25_cli914_volta_sql206_teste.sql` e os cenários
+  `25_cli914_volta_sem_apagar` e `30_cli914_volta_sem_cobrar`.
+- **Código antigo:** —
+- **Origem:** a exclusão confirmada pela CLI-914 em 09/12/2026 e a decisão do Jean do mesmo dia, trazidas pelo
+  orquestrador.
+- **Mapa:** [`financeiro.md`](mapa/financeiro.md), [`clientes.md`](mapa/clientes.md).
