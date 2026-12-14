@@ -5,6 +5,7 @@
   "itens": [
     {
       "cliente_id": "CLI-T30",
+      "_asaas_api": "https://api.asaas.com/v3",
       "status": "Ativo",
       "ativo": "SIM",
       "modalidade": "contratado",

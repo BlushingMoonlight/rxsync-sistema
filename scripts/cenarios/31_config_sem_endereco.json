@@ -1,0 +1,19 @@
+{
+  "_sobre": "Workflow 31 (DEC-391): a rotina do dia sem o endereço do Asaas vindo do banco: o \"Config\" para com erro (o 01 deixa o aviso de falha na Central) e nada depois dele roda (as cobranças vencidas, a foto, os e-mails); não há reserva do sandbox. Com o endereço, igual a hoje (31_asaas_endereco_producao). (antes: psql -c \"INSERT INTO cadastro (cliente_id, email, nome_exibicao, status, ativo, modalidade, valor_mensal, asaas_cliente_id, asaas_assinatura_id) VALUES ('CLI-AS', 'as@clinica.test', 'Clínica Asaas', 'Ativo', 'SIM', 'contratado', '299', 'cus_as', 'sub_as')\" -c \"CREATE OR REPLACE FUNCTION rx_asaas_api() RETURNS text LANGUAGE sql STABLE AS $$ SELECT NULL::text $$\")",
+  "inicio": "Ler cadastros",
+  "itens": [
+    {}
+  ],
+  "_espera": [
+    "Config",
+    "DEC-391",
+    "nenhuma chamada ao Asaas saiu"
+  ],
+  "_nao_espera": [
+    "HTTP simulado",
+    "Cobranças vencidas",
+    "Quem fotografar",
+    "asaas.com/v3",
+    "api-sandbox"
+  ]
+}

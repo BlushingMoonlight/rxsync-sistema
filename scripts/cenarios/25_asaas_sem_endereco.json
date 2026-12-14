@@ -1,0 +1,26 @@
+{
+  "_sobre": "Workflow 25 (DEC-391): o contratado sem pagamento aos 30 dias (contrato_conferir, que lê o Asaas) sem o endereço do Asaas vindo do banco: só esse item para (fica para a próxima rodada), sem nada ao Asaas nem à clínica e sem a reserva do sandbox; a rodada segue sem erro, e a falha vai à Central como as do 01 (central_falhas_estado, pelo nó \"Cobranças da assinatura\", e o aviso em Falhas). Com o endereço, igual a hoje (25_asaas_com_endereco). (antes: psql -c \"INSERT INTO cadastro (cliente_id, email, nome_exibicao, status, ativo, modalidade, data_aceite, asaas_assinatura_id) VALUES ('CLI-SE', 'se@clinica.test', 'Clínica Sem Endereço', 'Aceite registrado', 'NAO', 'contratado', to_char((now() AT TIME ZONE 'America/Sao_Paulo')::date - 35, 'YYYY-MM-DD'), 'sub_se')\" -c \"CREATE OR REPLACE FUNCTION rx_asaas_api() RETURNS text LANGUAGE sql STABLE AS $$ SELECT NULL::text $$\")",
+  "inicio": "Ler cadastros",
+  "itens": [
+    {}
+  ],
+  "mostrar_corpo_http": true,
+  "_ambiente": {
+    "SIMULAR_AGORA": "12:00"
+  },
+  "_espera": [
+    "Gravar falha do Asaas (central) → A falha do Asaas é nova? [saída 0] → Notificar (falha do Asaas)",
+    "sem o endereço do Asaas vindo do banco, DEC-391",
+    "1 clínica ficou para a próxima rodada",
+    "\"no\":\"Cobranças da assinatura\",\"tipo\":\"sem o endereço do Asaas: Cobranças da assinatura\",\"vezes\":1",
+    "(falha nº"
+  ],
+  "_nao_espera": [
+    "❌ Erro",
+    "HTTP simulado",
+    "Cobranças da assinatura (",
+    "asaas.com/v3",
+    "api-sandbox"
+  ],
+  "_depois_sql": "SELECT workflow, no, tipo, vezes FROM central_falhas_estado WHERE tipo LIKE 'sem o endereço do Asaas%' ORDER BY id"
+}

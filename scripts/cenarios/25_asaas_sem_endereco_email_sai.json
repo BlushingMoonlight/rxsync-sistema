@@ -1,0 +1,25 @@
+{
+  "_sobre": "Workflow 25 (DEC-391): na mesma rodada, uma clínica em teste com o aviso dos 2 dias (a do 25_pagar_aviso_com_plano_igual) e o contratado sem pagamento aos 30 dias, sem o endereço do Asaas vindo do banco: o e-mail do teste sai normalmente (Gravar aviso, Montar e-mail de aviso, Enviar aviso), só a conferência no Asaas fica para a próxima rodada, e a falha vai à Central. (antes: psql -c \"INSERT INTO cadastro (cliente_id, email, nome_exibicao, representante_nome, status, ativo, modalidade, plano, valor_mensal, valor_setup, _ciclo, _forma_pagamento, data_aceite, data_golive, trial_fim, trial_aviso) VALUES ('CLI-PCA', 'cli-pca@clinica.test', 'Clínica CLI-PCA', 'Ana Inventada', 'Ativo', 'SIM', 'teste', 'Essencial', '299', '', 'mensal', 'mensal', to_char((now() AT TIME ZONE 'America/Sao_Paulo')::date - 6, 'YYYY-MM-DD') || ' 10:00:00', to_char((now() AT TIME ZONE 'America/Sao_Paulo')::date - 5, 'YYYY-MM-DD'), to_char((now() AT TIME ZONE 'America/Sao_Paulo')::date + 2, 'YYYY-MM-DD'), '')\" -c \"INSERT INTO cadastro (cliente_id, email, nome_exibicao, status, ativo, modalidade, data_aceite, asaas_assinatura_id) VALUES ('CLI-SE', 'se@clinica.test', 'Clínica Sem Endereço', 'Aceite registrado', 'NAO', 'contratado', to_char((now() AT TIME ZONE 'America/Sao_Paulo')::date - 35, 'YYYY-MM-DD'), 'sub_se')\" -c \"CREATE OR REPLACE FUNCTION rx_asaas_api() RETURNS text LANGUAGE sql STABLE AS $$ SELECT NULL::text $$\")",
+  "inicio": "Ler cadastros",
+  "itens": [
+    {}
+  ],
+  "mostrar_corpo_http": true,
+  "_ambiente": {
+    "SIMULAR_AGORA": "12:00"
+  },
+  "_espera": [
+    "Gravar aviso → Montar e-mail de aviso → Enviar aviso",
+    "POST https://api.resend.com/emails",
+    "cli-pca@clinica.test",
+    "Notificar (falha do Asaas)",
+    "1 clínica ficou para a próxima rodada"
+  ],
+  "_nao_espera": [
+    "❌ Erro",
+    "asaas.com/v3",
+    "api-sandbox",
+    "se@clinica.test"
+  ],
+  "_depois_sql": "SELECT workflow, no, tipo, vezes FROM central_falhas_estado WHERE tipo LIKE 'sem o endereço do Asaas%' ORDER BY id"
+}

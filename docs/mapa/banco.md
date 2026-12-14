@@ -464,7 +464,7 @@ exportar os dados.
 | `rx_paciente_juntar` | Junta dois pacientes | 026 | `rx_paciente_painel` |
 | `rx_paciente_excluir` | Exclui o paciente e anonimiza as consultas passadas; desde o `sql/069`, apaga também os chamados de "Precisa de você" do telefone dele | 026, 069 | `rx_paciente_painel` |
 | `rx_paciente_painel` | Todas as ações de Pacientes, no painel | 026 | 24 (também pelo 13, `ver_paciente`) |
-| `rx_clinica_apagar` | Apaga todos os dados da clínica, menos o `cadastro` e a `faq` (e as provas de aceite) | 026 (+ 038: chave e links do Asaas da clínica; + 039: importações da agenda) | 25, 31 |
+| `rx_clinica_apagar` | Apaga todos os dados da clínica, menos o `cadastro` e a `faq` (e as provas de aceite) | 026 (+ 038: chave e links do Asaas da clínica; + 039: importações da agenda; + 207: a `central_config.cobranca_teste_cliente` volta a vazio quando aponta para a clínica apagada, DEC-391) | 25, 31 |
 | `rx_central` | Todas as ações da Central que não mandam código (código digitado, senha nova, chaves num toque, telas, edições com o nível de confirmação conferido, sair) | 027 (+ 028, 029, 030) | 04 |
 | `rx_central_preparar`, `rx_central_envio` | Entrar (e-mail + senha) e "Esqueci a senha": bloqueio, limites, sorteio do código; depois do e-mail do código (DEC-186), devolve o desafio ou cancela o código | 027 (+ 028) | 04 |
 | `rx_central_novo_codigo`, `rx_central_codigo_conferir`, `rx_central_senha_limite` | Sorteia e confere o código de 6 dígitos; limites de "Esqueci a senha" | 028 | funções da Central |
@@ -1025,10 +1025,18 @@ Registro e limite (`sql/199`, DEC-357): a `leitura_registro` guarda cada consult
 - `sql/204`: só o comentário da `rx_painel_token(text)`, que o `sql/203` deixou citando `token_autoedicao`, passa a citar a
   `chave_interna`. A função não muda.
 
+### A clínica de teste da cobrança apagada (sql/207, DEC-391)
+
+- `sql/207`: a `rx_clinica_apagar` (a cópia do `sql/078`; quem for mexer nela parte do 207) deixa a
+  `central_config.cobranca_teste_cliente` vazia quando ela aponta para a clínica apagada, com a linha
+  `cobranca_teste_cliente` no `central_registro` (o "antes" e o motivo), e devolve `cobranca_teste_limpa`. Quem chama:
+  o 25 (a exclusão do fim do teste), o 31 (o fim do contrato) e a Central ("Excluir agora", pela `rx_clinica_apagar_ja`).
+
 ## Decisões
 
 Decisões do [registro](../decisoes.md) que valem para esta página. Decisão nova que mexe nesta parte do sistema entra aqui também (DEC-008).
 
+- [DEC-391](../decisoes.md#dec-391) · `sql/207`: a `rx_clinica_apagar` limpa a `central_config.cobranca_teste_cliente` quando ela aponta para a clínica apagada
 - [DEC-384](../decisoes.md#dec-384) · `sql/204`: o comentário da `rx_painel_token` com a `chave_interna`
 - [DEC-376](../decisoes.md#dec-376) · `sql/203`: a coluna `cadastro.chave_interna` (era `token_autoedicao`, o Pacote C da #265), o índice, as 16 funções e a chave secreta na leitura do orquestrador e na IA da Central
 - [DEC-375](../decisoes.md#dec-375) · `sql/202`: a chave `func_preconsulta_reservio` (desligada), a pergunta de um serviço do Reservio e as duas funções
