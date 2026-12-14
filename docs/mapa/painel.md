@@ -9,7 +9,7 @@ os moldes e o dicionário de nomes ficam no [painel-novo.md](painel-novo.md)). D
 cabeçalho `x-rxsync-origem`; a clínica é descoberta só pela sessão, na `rx_painel_token`, nunca por um dado do navegador. O link que entrava
 sem senha, com o token no endereço (`?t=`), acabou no `sql/100` (DEC-212): o token não é mais lido em lugar nenhum.
 
-**O painel antigo saiu por inteiro (DEC-213, par 2 da #268):** a página de passagem não existe mais (quem tiver o endereço de antes guardado cai na página "não encontrada" do site, que leva a "Entrar no painel da clínica"); o `?t=` de um link de antes não é lido (a entrada abre normal, sem aviso); e as assinaturas antigas das funções, com o token, foram apagadas no `sql/101`. Continuam, porque são do painel de hoje: o endereço `/webhook/autoedicao` do workflow 24 e a coluna `token_autoedicao` (a chave interna da clínica).
+**O painel antigo saiu por inteiro (DEC-213, par 2 da #268):** a página de passagem não existe mais (quem tiver o endereço de antes guardado cai na página "não encontrada" do site, que leva a "Entrar no painel da clínica"); o `?t=` de um link de antes não é lido (a entrada abre normal, sem aviso); e as assinaturas antigas das funções, com o token, foram apagadas no `sql/101`. Continuam, porque são do painel de hoje: o endereço `/webhook/autoedicao` do workflow 24 e a coluna `chave_interna` (a chave interna da clínica).
 (os e-mails, os favoritos e o atalho na Tela de Início continuam abrindo; `#agenda/integracao` e `#pacientes/editar`
 chegam ao lugar novo). Os endpoints, as ações e o contrato com o servidor são os mesmos do painel antigo; esta página
 usa os nomes do painel novo desde o pente fino de 26/10/2026.
@@ -381,6 +381,7 @@ Ao reativar, o painel abre de novo, e a clínica conecta o WhatsApp em Conta ›
 
 Decisões do [registro](../decisoes.md) que valem para esta página. Decisão nova que mexe nesta parte do sistema entra aqui também (DEC-008).
 
+- [DEC-376](../decisoes.md#dec-376) · O Pacote C da #265: a coluna `cadastro.token_autoedicao` passa a `chave_interna` (`sql/203`); os workflows 12 e 24 leem e gravam pelo nome novo
 - [DEC-370](../decisoes.md#dec-370) · O `agenda_criar` recusa o feriado da clínica como o `agenda_editar` (o "Permitir encaixe" passa por cima); a `rx_remarcacao_livres` sem o LIMIT (`sql/201`)
 - [DEC-366](../decisoes.md#dec-366) · O arrastar para remarcar no servidor: `agenda_editar` com `avisar_paciente` e `desfazer_aviso` (o aviso 1 minuto depois, conferido de novo na hora), `agenda_livres` e `agenda_aviso_previa` (`sql/200`)
 - [DEC-369](../decisoes.md#dec-369) · O arrastar para remarcar no painel: a janela, o "Desfazer", a folha "Remarcar" com os horários livres e o nome do feriado no erro (3.14a concluída)

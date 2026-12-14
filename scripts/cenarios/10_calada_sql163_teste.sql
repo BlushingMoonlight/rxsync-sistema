@@ -15,7 +15,7 @@ CREATE FUNCTION pg_temp.t(p_cli text) RETURNS text LANGUAGE sql AS $$
   SELECT texto FROM central_avisos WHERE tipo LIKE 'calada%' AND cliente_id = p_cli ORDER BY id DESC LIMIT 1 $$;
 DELETE FROM central_avisos WHERE tipo LIKE 'calada%';
 
-INSERT INTO cadastro (cliente_id, nome_exibicao, plano, status, ativo, inbox_id, inbox_id_whatsapp, inbox_id_teste, instancia_evolution, token_autoedicao, pausa_painel_em)
+INSERT INTO cadastro (cliente_id, nome_exibicao, plano, status, ativo, inbox_id, inbox_id_whatsapp, inbox_id_teste, instancia_evolution, chave_interna, pausa_painel_em)
 VALUES ('CLI-T163A', 'Clínica No Ar', 'Essencial', 'Ativo', 'SIM', '9901', '9901', '', 'cli-t163a', 'T163aabcdefghijkmnopqrstuvw', ''),
        ('CLI-T163B', 'Clínica Pausada Central', 'Essencial', 'Ativo', 'NAO', '9902', '9902', '', 'cli-t163b', 'T163babcdefghijkmnopqrstuvw', ''),
        ('CLI-T163C', 'Clínica Pausada Painel', 'Essencial', 'Ativo', 'NAO', '9903', '9903', '', 'cli-t163c', 'T163cabcdefghijkmnopqrstuvw', '2026-12-08 10:00'),
@@ -47,7 +47,7 @@ SELECT pg_temp.ok(NOT rx_calada_avisar('9999', '', ''), 'caixa sem clínica: um 
 -- I-6: o chat de um site (WebWidget) nunca é "sem clínica"
 SELECT pg_temp.ok((rx_mensagem_reservar('9998', 'm1', 'c8', 'Channel::WebWidget') ->> 'instancia') = '' AND pg_temp.n('caixa 9998') = 0, 'chat de site: sem aviso');
 -- I-5: clínica no ar que recebe na caixa do teste antiga (depois do "Voltar"): sem aviso
-INSERT INTO cadastro (cliente_id, nome_exibicao, plano, status, ativo, inbox_id, inbox_id_whatsapp, inbox_id_teste, instancia_evolution, token_autoedicao)
+INSERT INTO cadastro (cliente_id, nome_exibicao, plano, status, ativo, inbox_id, inbox_id_whatsapp, inbox_id_teste, instancia_evolution, chave_interna)
 VALUES ('CLI-T163F', 'Clínica Voltou', 'Essencial', 'Ativo', 'SIM', '9907', '9907', '9908', 'cli-t163f', 'T163fabcdefghijkmnopqrstuvw');
 SELECT pg_temp.ok((rx_mensagem_reservar('9908', 'm1', 'c7', 'Channel::WebWidget') ->> 'instancia') = '' AND pg_temp.n('CLI-T163F') = 0, 'caixa do teste antiga de clínica no ar: sem aviso');
 -- conversa atribuída

@@ -419,14 +419,14 @@ for (const f of fs.existsSync('n8n') ? fs.readdirSync('n8n').filter(x => x.endsW
   // pelo rx_leitura (sem escrita e sem as colunas secretas); o código da clínica que a IA preenche só escolhe o que ler.
   if (!/^07 - /.test(w.name)) for (const t of textos) {
     // DEC-321: na volta das ferramentas do 10 e do 13, o que a IA preenche chega em $json.entrada.
-    const m = t.match(/(?:\$fromAI\(\s*['"]|\$json\.entrada \|\| \{\}\)\[")(cliente_id|cliente|clinica|codigo|token|token_autoedicao|sessao)['"]/);
+    const m = t.match(/(?:\$fromAI\(\s*['"]|\$json\.entrada \|\| \{\}\)\[")(cliente_id|cliente|clinica|codigo|token|chave_interna|sessao)['"]/);
     if (m) { erro(`${f}: a IA não pode preencher "${m[1]}" ($fromAI ou $json.entrada); a clínica e o código vêm fixos da entrada do workflow (DEC-148)`); break; }
   }
   if (textos.some(t => /webhook\/assistente-dono-acao/.test(t))) erro(`${f}: a entrada "ações" do 13 pela internet saiu (DEC-148); as ferramentas chamam a "Ferramenta do assistente"`);
   if (/^(10|13|26) - /.test(w.name)) {
     for (const n of w.nodes) {
       const t = JSON.stringify(n.parameters || {});
-      if (/token_autoedicao/.test(t)) erro(`${f}: o nó "${n.name}" usa o token do painel (token_autoedicao); o 10, o 13 e o 26 usam o código de uso único (DEC-148)`);
+      if (/\bchave_interna\b/.test(t)) erro(`${f}: o nó "${n.name}" usa a chave interna da clínica (chave_interna); o 10, o 13 e o 26 usam o código de uso único (DEC-148)`);
       const q = String(n.parameters?.query || '');
       const al = (q.match(/\bFROM\s+cadastro(?:\s+(?!WHERE\b|ORDER\b|CROSS\b|JOIN\b|LIMIT\b)(\w+))?/i) || [])[1];
       if (/\bFROM\s+cadastro\b/i.test(q) && (/SELECT\s+\*/i.test(q) || (al && new RegExp(`\\b${al}\\.\\*`).test(q))) && !/rx_cadastro_sem_token\(/.test(q))
@@ -945,7 +945,7 @@ for (const nome of ['rx_central_cliente', 'rx_painel_preparar', 'rx_painel'])
   if (/autoedicao\.html/.test(ultimaFuncao(nome))) erro(`sql/: a última ${nome} ainda cita a página do painel antigo (a entrada é o /painel/, com e-mail e senha, DEC-097 e DEC-213)`);
 // O painel antigo saiu por inteiro (DEC-213, sql/101, par 2 da #268): nenhum SQL novo recria uma assinatura com o token nem
 // cita a página que saiu, e os documentos de hoje (o mapa, o CLAUDE.md, o README.md e as etiquetas) não falam dela como
-// coisa que existe. O endereço /webhook/autoedicao do 24 e a coluna token_autoedicao continuam (são do painel de hoje).
+// coisa que existe. O endereço /webhook/autoedicao do 24 continua (é do painel de hoje; a coluna token_autoedicao virou chave_interna, sql/203, DEC-376).
 {
   const PAGINA = /autoedicao\.html/, ANTIGAS = /FUNCTION\s+(rx_painel_token|rx_painel_papel)\s*\([^()]*,|FUNCTION\s+(rx_painel_pode|rx_painel_cadastro_gravar|rx_painel_cliente)\s*\((?:[^(),]*,){3}|FUNCTION\s+rx_conexao_achar\s*\([^(),]*\)/i;
   for (const x of (fs.existsSync('sql') ? fs.readdirSync('sql').filter(x => /^\d{3}_.*\.sql$/.test(x) && Number(x.slice(0, 3)) > 101).sort() : [])) {

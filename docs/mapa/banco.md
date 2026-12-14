@@ -222,7 +222,7 @@ passam por `rx_tabela_atualizar` e `rx_tabela_inserir`, que só mexem nas coluna
 | Contrato e aceite | `razao_social`, `cnpj`, `representante_nome`, `representante_cpf`, `email`, `telefone`, endereço (`_cep`, `_logradouro`...), `_ciclo`, `_forma_pagamento`, `data_aceite`, `versao_termos`, `ip_aceite`, `aceite_dpa`, `_aceite_termos` | 20 (site); `email` e `telefone` também no painel (24) |
 | Plano e valores | `plano` (`Essencial`, `Gestao` ou Enterprise), `valor_mensal`, `valor_setup` | 20 (o servidor decide o preço); 24 (troca de plano); Central (troca de plano e preço especial, DEC-064) |
 | Etapa | `status`, `modalidade` (teste ou contratado), `ativo` (`SIM` = a IA atende), `onboarding_status`, `token_onboarding`, `onboarding_expira` | 20, 21, 22, 23, 25, 30, 31 |
-| WhatsApp e acesso | `instancia_evolution` e `token_conexao` (22); `conexao_link_ate` (até quando o link de conexão vale, dado pelo gatilho `rx_conexao_prazo`, `sql/040`, DEC-094); `inbox_id`, `inbox_id_whatsapp`, `inbox_id_teste`, `website_token`, `numero_whatsapp`, `data_golive`, `token_autoedicao`, `trial_fim` | 22, 23 (e limpos pelo 25 e 31 ao apagar os dados) |
+| WhatsApp e acesso | `instancia_evolution` e `token_conexao` (22); `conexao_link_ate` (até quando o link de conexão vale, dado pelo gatilho `rx_conexao_prazo`, `sql/040`, DEC-094); `inbox_id`, `inbox_id_whatsapp`, `inbox_id_teste`, `website_token`, `numero_whatsapp`, `data_golive`, `chave_interna` (a chave interna da clínica, secreta; era `token_autoedicao` até o `sql/203`, DEC-376), `trial_fim` | 22, 23 (e limpos pelo 25 e 31 ao apagar os dados) |
 | Conteúdo da assistente | `nome_exibicao`, `servicos`, `profissionais`, `politica_*`, `tom_de_voz`, `restricoes`, `nunca_dizer`, `gatilhos_*`, `mensagem_fora_horario`, `whatsapp_alerta`, `numeros_sem_ia`, `catalogo_de_vendas`, `resp_tecnico_*`, `aprovacao_*` | 22 (onboarding); 24 (painel, inclusive pelo 13 e pelo 26) |
 | Regras da agenda | `fuso_horario`, `duracao_padrao_min`, `antecedencia_minima_h`, `janela_agendamento_dias`, `buffer_min`, `lembrete_horarios`, `followup_horas`, `pausa_humano_horas`, `link_agendamento*` | 22, 24 |
 | Liga/desliga das funções | 16 colunas `func_*`: documentos, agendamento, briefing, lembretes, fila, feriados, reservio, regras_linguagem (entram `SIM`); reconhecer, tipo_visita, empilhamento, medicos, preconsulta, retorno, reativacao, pagamento_link (entram vazias) | 24 (criadas em `sql/006`, `008`, `009`, `010`, `017`, `020` e `037`) |
@@ -974,7 +974,7 @@ Registro e limite (`sql/199`, DEC-357): a `leitura_registro` guarda cada consult
   136: o cadastro antigo também; pede e grava a aprovação do responsável técnico no `resp_tecnico_nome`,
   `resp_tecnico_conselho`, `aprovacao_conteudo`, `data_aprovacao` e `aprovacao_registro`, como o 22 gravava). Quem for
   mexer nelas parte do 151.
-- Uma vez: a `token_autoedicao` (a chave do painel) para quem está em "Aguardando dados" ou "Em implantação", sem
+- Uma vez: a `chave_interna` (a chave do painel) para quem está em "Aguardando dados" ou "Em implantação", sem
   go-live e sem a chave, fora a clínica interna.
 
 ### Os avisos das clínicas à Maria (sql/135, DEC-279)
@@ -1009,10 +1009,22 @@ Registro e limite (`sql/199`, DEC-357): a `leitura_registro` guarda cada consult
 (`perguntas_preconsulta`) e o 12 ("Ler integração (assistente)"); quem grava as respostas: o 12 (`marcar`), em
 `respostas_preconsulta`. A chave e o serviço na pergunta só mudam pelo banco até a tela do painel sair.
 
+### A chave interna com o nome novo (sql/203, DEC-376)
+
+- `sql/203` (o Pacote C da #265): a coluna `cadastro.token_autoedicao` passa a `chave_interna` e o índice a
+  `cadastro_chave_interna_idx`; o valor de cada clínica não muda. 16 funções recriadas só com o nome novo
+  (`rx_cadastro_campos_pessoais`, `rx_cadastro_painel_aberto`, `rx_cadastro_sem_token`, `rx_central_cliente`,
+  `rx_central_ficha_completa`, `rx_conta_confirmar_ind`, `rx_onboarding_preparar`, `rx_pagamento_asaas_painel`,
+  `rx_painel`, `rx_painel_aberto`, `rx_painel_cliente`, `rx_painel_codigo_criar`, `rx_painel_codigo_usar`,
+  `rx_painel_preparar`, `rx_painel_so_baixar` e `rx_painel_token`): quem for mexer nelas parte do 203. A chave segue
+  secreta pelo nome: a `rx_leitura_coluna_secreta` (a leitura do orquestrador) e a `rx_central_ia_fora` (a IA da
+  Central) ganharam a `chave_interna`, que a regra do "token" deixava de pegar.
+
 ## Decisões
 
 Decisões do [registro](../decisoes.md) que valem para esta página. Decisão nova que mexe nesta parte do sistema entra aqui também (DEC-008).
 
+- [DEC-376](../decisoes.md#dec-376) · `sql/203`: a coluna `cadastro.chave_interna` (era `token_autoedicao`, o Pacote C da #265), o índice, as 16 funções e a chave secreta na leitura do orquestrador e na IA da Central
 - [DEC-375](../decisoes.md#dec-375) · `sql/202`: a chave `func_preconsulta_reservio` (desligada), a pergunta de um serviço do Reservio e as duas funções
 - [DEC-370](../decisoes.md#dec-370) · `sql/201`: a `rx_remarcacao_livres` sem o "LIMIT 400" (que não cortava nada) e sem teto
 - [DEC-366](../decisoes.md#dec-366) · `sql/200`: a `remarcacao_avisos`, as colunas `agendamentos.inicio_anterior` e `inicio_mudou_em` (gatilho), o índice único de um aviso esperando por consulta, as `rx_remarcacao_aviso_*` do aviso ao paciente, a `rx_remarcacao_livres` (os horários livres) e a `rx_painel_acao_nivel` com as duas leituras novas

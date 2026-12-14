@@ -17,7 +17,7 @@ CREATE FUNCTION pg_temp.aviso(p_cli text) RETURNS text LANGUAGE sql AS $$
   SELECT texto FROM central_avisos WHERE cliente_id = p_cli AND tipo = 'calada_inativa' ORDER BY id DESC LIMIT 1 $$;
 
 UPDATE central_config SET valor = 'SIM' WHERE chave = 'editar_situacao';   -- a edição da situação ligada, como na Central
-INSERT INTO cadastro (cliente_id, nome_exibicao, plano, status, ativo, inbox_id, inbox_id_whatsapp, instancia_evolution, token_autoedicao)
+INSERT INTO cadastro (cliente_id, nome_exibicao, plano, status, ativo, inbox_id, inbox_id_whatsapp, instancia_evolution, chave_interna)
 VALUES ('CLI-T165A', 'Clínica Pedido', 'Essencial', 'Ativo', 'SIM', '9951', '9951', 'cli-t165a', 'T165aabcdefghijkmnopqrstuvw');
 
 -- a Central pausa a pedido: a marca fica, o painel pode retomar

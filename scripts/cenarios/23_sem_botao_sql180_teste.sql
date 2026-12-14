@@ -19,7 +19,7 @@ CREATE FUNCTION pg_temp.pausa(p_cli text, p_acao text) RETURNS jsonb LANGUAGE sq
   SELECT rx_painel_pausa(p_acao, jsonb_populate_record(NULL::painel_usuarios, jsonb_build_object('cliente_id', p_cli, 'papel', 'dono')), '10.0.0.1', 'teste') -> 'resposta' $$;
 
 UPDATE central_config SET valor = 'SIM' WHERE chave = 'editar_situacao';
-INSERT INTO cadastro (cliente_id, nome_exibicao, plano, status, ativo, data_golive, inbox_id, inbox_id_whatsapp, instancia_evolution, token_autoedicao, modalidade, trial_fim)
+INSERT INTO cadastro (cliente_id, nome_exibicao, plano, status, ativo, data_golive, inbox_id, inbox_id_whatsapp, instancia_evolution, chave_interna, modalidade, trial_fim)
 VALUES ('CLI-T180A', 'Clínica Sem Botão', 'Essencial', 'Ativo', 'SIM', '2026-12-01', '9981', '9981', 'cli-t180a', 'T180aabcdefghijkmnopqrstuvw', '', ''),
        ('CLI-T180T', 'Clínica Em Teste', 'Essencial', 'Em teste', 'SIM', '2026-12-08', '9982', '9982', 'cli-t180t', 'T180tabcdefghijkmnopqrstuvw', 'teste', '2026-12-30');
 
@@ -56,7 +56,7 @@ SELECT pg_temp.ok(NOT (pg_temp.pausa('CLI-T180T', 'assistente_estado') ->> 'ativ
   AND pg_temp.pausa('CLI-T180T', 'assistente_estado') ->> 'pausa_motivo' = 'rxsync', 'Em teste pausada: o estado diz parada (rxsync), nunca atendendo');
 
 -- 4) começar sem a aprovação do responsável técnico
-INSERT INTO cadastro (cliente_id, email, telefone, status, ativo, modalidade, plano, token_autoedicao, data_golive, onboarding_status,
+INSERT INTO cadastro (cliente_id, email, telefone, status, ativo, modalidade, plano, chave_interna, data_golive, onboarding_status,
                       data_aceite, numero_whatsapp, aprovacao_conteudo, interna, instancia_evolution, token_conexao, nome_exibicao)
 VALUES ('CLI-T180N', 'n@clinica-t180.test', '41999995180', 'Aguardando dados', 'NAO', 'teste', '', 'T180nabcdefghijkmnopqrstuvw', '', '', '', '', '', '', '', '', ''),
        ('CLI-T180R', 'r@clinica-t180.test', '41999995181', 'Aguardando dados', 'NAO', 'teste', '', 'T180rabcdefghijkmnopqrstuvw', '', '', '', '', '', '', '', '', '');

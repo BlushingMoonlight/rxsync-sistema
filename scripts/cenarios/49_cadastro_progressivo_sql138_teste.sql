@@ -42,7 +42,7 @@ SELECT pg_temp.ok(pg_temp.politica('pxx@clinica-t138.test') = '2026-12-v38' AND 
 
 -- 2) O primeiro acesso. N (conta nova, antes do mínimo), W (conta nova, depois do mínimo), L (conta nova no ar),
 -- A (cadastro antigo em implantação, no conectar), T (cadastro antigo em teste).
-INSERT INTO cadastro (cliente_id, email, status, ativo, modalidade, plano, token_autoedicao, data_golive, onboarding_status, data_aceite, versao_termos)
+INSERT INTO cadastro (cliente_id, email, status, ativo, modalidade, plano, chave_interna, data_golive, onboarding_status, data_aceite, versao_termos)
 VALUES ('CLI-T138P-N', 'n@clinica-t138.test', 'Em teste', 'NAO', 'teste', '', 'T138PNabcdefghijkmnopqrstu', '', 'Minimo', '2026-12-06 09:00:00', (rx_termos_vigente()->>'versao')),
        ('CLI-T138P-W', 'w@clinica-t138.test', 'Em implantação', 'NAO', 'teste', '', 'T138PWabcdefghijkmnopqrstu', '', 'Concluido', '2026-12-06 09:00:00', (rx_termos_vigente()->>'versao')),
        ('CLI-T138P-L', 'l@clinica-t138.test', 'Ativo', 'SIM', 'teste', '', 'T138PLabcdefghijkmnopqrstu', '2026-12-06 10:00:00', 'Concluido', '2026-12-06 09:00:00', (rx_termos_vigente()->>'versao')),
