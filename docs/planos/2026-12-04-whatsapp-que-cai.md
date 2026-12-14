@@ -263,6 +263,39 @@ flowchart TD
   T -->|não| V
 ```
 
+### 9.2 A vigia depois de 11/12 (DEC-386): o fluxo
+
+O caso: a clínica CLI-904 caiu em 11/12/2026, às 20h05 (sexta à noite), em `close` sem código novo guardado pela
+Evolution; o alerta saiu, mas ninguém agiu por 2 dias e meio. E a clínica interna da RXSync (CLI-000, sem WhatsApp de
+verdade, `erro` desde 18/10) entrava na conta da vigia e da Central.
+
+Quem: o Jean (Alertas). O quê: a queda que continua não fica esquecida. Ordem e lugar natural: os mesmos Alertas de
+hoje (o "Notificar (conexão)", pelo 02); nada novo no painel, no e-mail nem na Central. Toques: nenhum a mais.
+
+```mermaid
+flowchart TD
+  L[Ler cadastros: 23 vigia e 05 coleta] -->|fora a clínica interna CLI-000 e a marca interna SIM| V[A vigia, de 5 em 5 min]
+  V --> Q{Queda confirmada?}
+  Q -->|não| V
+  Q -->|sim| J[Alertas e e-mail de sempre, uma vez]
+  J --> C{Continua fora no dia seguinte, entre 9h e 18h?}
+  C -->|sim, ainda sem lembrete hoje| M[Alertas: lembrete, o WhatsApp continua desconectado desde ...; a marca lembrete_em]
+  M --> C
+  C -->|voltou| F[Alertas: reconectado; as marcas zeram]
+```
+
+- **O que entra:** o mesmo `cadastro` e a `estado_workflows` (`23_conexao`); sai da leitura a clínica interna (a
+  CLI-000, pelo código, e qualquer uma com `interna` = SIM). Sem ela, a linha dela na `estado_workflows` e na
+  `central_whatsapp` é apagada na rodada seguinte, como a de quem sai do ar.
+- **O Restart do `close` ficou de fora:** a Evolution v2.3.8 recusa o `POST /instance/restart` com a instância em
+  `close` ("instance is not connected"), então o mesmo caminho do DEC-252 não religa o caso de 11/12. Outro caminho é
+  decisão do Jean (as Pendências do PR); o `close` segue como hoje.
+- **O lembrete:** um por dia, no mesmo canal do alerta da queda (Alertas, pelo 02), na primeira checagem entre 9h e 18h
+  (Brasília), todos os dias da semana, enquanto a queda confirmada continuar; não sai no mesmo dia do primeiro alerta.
+  Diz há quanto tempo (minutos, horas ou dias). Grava `avisado_dia` e `lembrete_em` na `estado_workflows`; a volta zera tudo. Numa queda geral, também sai (um por
+  clínica fora).
+- **Fica como está:** o mínimo de 3 clínicas da queda geral (a pergunta ao Jean está no PR).
+
 ## 10. Fontes (pesquisa de 04/12/2026)
 
 - A issue #2437 da Evolution (o `{"count": 0}` e os erros `515` e `408`):

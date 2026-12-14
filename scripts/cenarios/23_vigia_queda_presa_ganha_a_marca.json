@@ -1,5 +1,8 @@
 {
-  "_sobre": "Workflow 23 (DEC-385): o estado em que a clínica do caso de 11/12/2026 ficou: fora há 2 dias, o Jean avisado, mas sem a marca \"clinica\" (a queda tinha virado \"geral\" por causa da clínica interna). Esperado: na primeira checagem com a regra nova, a clínica recebe o e-mail e a marca \"clinica\" (o painel passa a mostrar \"Desconectado\" com o \"Reconectar\" em Hoje), sem repetir o alerta ao Jean. (antes: psql -c \"INSERT INTO estado_workflows (workflow, chave, valor) VALUES ('23_conexao', 'pag-ess', jsonb_build_object('falhas', 600, 'avisado', true, 'desde', '11/12/2026, 20:05:38'))\")",
+  "_sobre": "Workflow 23 (DEC-385): o estado em que a clínica do caso de 11/12/2026 ficou: fora há 2 dias, o Jean avisado, mas sem a marca \"clinica\" (a queda tinha virado \"geral\" por causa da clínica interna). Esperado: na primeira checagem com a regra nova, a clínica recebe o e-mail e a marca \"clinica\" (o painel passa a mostrar \"Desconectado\" com o \"Reconectar\" em Hoje), sem repetir o alerta ao Jean. (antes: psql -c \"INSERT INTO estado_workflows (workflow, chave, valor) VALUES ('23_conexao', 'pag-ess', jsonb_build_object('falhas', 600, 'avisado', true, 'desde', '11/12/2026, 20:05:38'))\") A hora fica fixa às 22h (fora do horário do lembrete da DEC-386), para o cenário não depender da hora em que roda.",
+  "_ambiente": {
+    "SIMULAR_AGORA": "2026-12-14T22:00:00-03:00"
+  },
   "inicio": "Mudou a conexão?",
   "itens": [
     {

@@ -1,0 +1,63 @@
+{
+  "_sobre": "Workflow 23 (DEC-386): a queda continua e o lembrete de hoje já saiu (a marca lembrete_em do dia). Esperado: nenhum lembrete de novo no mesmo dia.",
+  "inicio": "Mudou a conexão?",
+  "itens": [
+    {
+      "data": "[{\"name\": \"pag-ess\", \"connectionStatus\": \"close\", \"disconnectionReasonCode\": 401, \"disconnectionAt\": \"2026-12-10T17:18:00.000Z\"}]"
+    }
+  ],
+  "fixos": {
+    "Quem vigiar": [
+      {
+        "cliente_id": "pag-ess",
+        "nome": "Clínica Pagamento Essencial",
+        "instancia": "pag-ess",
+        "numero": "5548999990000",
+        "email": "ess@clinica.test",
+        "alerta": "",
+        "representante": "Dra. Ana",
+        "_conexao": {
+          "falhas": 150,
+          "avisado": true,
+          "clinica": true,
+          "religou": true,
+          "avisado_dia": "2026-12-11",
+          "desde": "11/12/2026, 20:05:00",
+          "inicio": "2026-12-11T23:05:00.000Z",
+          "aberto_em": "2026-12-11T12:00:00.000Z",
+          "estado": "close",
+          "lembrete_em": "2026-12-12"
+        }
+      }
+    ],
+    "Estado (vigia)": [
+      {
+        "instance": {
+          "state": "close"
+        }
+      }
+    ]
+  },
+  "mostrar_corpo_http": true,
+  "_espera": [
+    "Banco depois: [{\"lembrete_em\":\"2026-12-12\"}]"
+  ],
+  "_nao_espera": [
+    "Lembrete: o WhatsApp continua",
+    "Notificar (conexão)"
+  ],
+  "simular": {
+    "Ler motivo da queda": [
+      {
+        "name": "pag-ess",
+        "connectionStatus": "close",
+        "disconnectionReasonCode": 401,
+        "disconnectionAt": "2026-12-10T17:18:00.000Z"
+      }
+    ]
+  },
+  "_depois_sql": "SELECT valor->>'lembrete_em' AS lembrete_em FROM estado_workflows WHERE workflow = '23_conexao' AND chave = 'pag-ess'",
+  "_ambiente": {
+    "SIMULAR_AGORA": "2026-12-12T15:00:00-03:00"
+  }
+}
