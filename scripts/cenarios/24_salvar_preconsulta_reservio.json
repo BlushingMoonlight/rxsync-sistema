@@ -1,0 +1,42 @@
+{
+  "_sobre": "Workflow 24, salvar (DEC-376, Q-16): a clínica com o Reservio, no plano Gestão, liga a chave \"Também com o Reservio\". Esperado: ok e func_preconsulta_reservio = SIM. (antes: psql -f scripts/cenarios/12_reservio_dados.sql -f scripts/cenarios/12_reservio_preconsulta_dados.sql)",
+  "inicio": "Webhook",
+  "itens": [
+    {
+      "body": {
+        "acao": "salvar",
+        "dados": {
+          "func_preconsulta_reservio": "SIM"
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-real-ip": "10.0.0.9",
+        "user-agent": "Safari iPad",
+        "x-rxsync-painel": "abababababababababababababababababababababababababababababababab"
+      }
+    }
+  ],
+  "simular": {
+    "Notificar (alteração)": [
+      {
+        "ok": true
+      }
+    ],
+    "Notificar (ajuda com agenda)": [
+      {
+        "ok": true
+      }
+    ],
+    "Atualizar e-mail no Asaas": [
+      {
+        "ok": true
+      }
+    ]
+  },
+  "_espera": [
+    "\"ok\":true",
+    "\"chave\":\"SIM\""
+  ],
+  "_depois_sql": "SELECT func_preconsulta_reservio AS chave FROM cadastro WHERE cliente_id='rsv-cli'"
+}

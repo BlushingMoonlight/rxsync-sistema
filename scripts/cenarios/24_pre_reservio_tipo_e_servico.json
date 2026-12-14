@@ -1,0 +1,45 @@
+{
+  "_sobre": "Workflow 24, agenda_pergunta_salvar (DEC-376): o tipo e o serviço do Reservio juntos. Esperado: recusado com o erro servico (é um ou outro). (antes: psql -f scripts/cenarios/12_reservio_dados.sql -f scripts/cenarios/12_reservio_preconsulta_dados.sql)",
+  "inicio": "Webhook",
+  "itens": [
+    {
+      "body": {
+        "acao": "agenda_pergunta_salvar",
+        "dados": {
+          "texto": "Pergunta dupla inventada?",
+          "tipo_consulta_id": "9801",
+          "reservio_servico_id": "s30",
+          "obrigatoria": false,
+          "ordem": 0
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-real-ip": "10.0.0.9",
+        "user-agent": "Safari iPad",
+        "x-rxsync-painel": "abababababababababababababababababababababababababababababababab"
+      }
+    }
+  ],
+  "simular": {
+    "Notificar (alteração)": [
+      {
+        "ok": true
+      }
+    ],
+    "Notificar (ajuda com agenda)": [
+      {
+        "ok": true
+      }
+    ],
+    "Atualizar e-mail no Asaas": [
+      {
+        "ok": true
+      }
+    ]
+  },
+  "_espera": [
+    "\"ok\":false",
+    "\"erro\":\"servico\""
+  ]
+}

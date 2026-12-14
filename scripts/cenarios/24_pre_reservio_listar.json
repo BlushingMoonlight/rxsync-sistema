@@ -1,0 +1,41 @@
+{
+  "_sobre": "Workflow 24, agenda_preconsulta_listar (DEC-376): cada pergunta vem com o serviço do Reservio (null na geral e na do tipo). (antes: psql -f scripts/cenarios/12_reservio_dados.sql -f scripts/cenarios/12_reservio_preconsulta_dados.sql)",
+  "inicio": "Webhook",
+  "itens": [
+    {
+      "body": {
+        "acao": "agenda_preconsulta_listar",
+        "dados": {}
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-real-ip": "10.0.0.9",
+        "user-agent": "Safari iPad",
+        "x-rxsync-painel": "abababababababababababababababababababababababababababababababab"
+      }
+    }
+  ],
+  "simular": {
+    "Notificar (alteração)": [
+      {
+        "ok": true
+      }
+    ],
+    "Notificar (ajuda com agenda)": [
+      {
+        "ok": true
+      }
+    ],
+    "Atualizar e-mail no Asaas": [
+      {
+        "ok": true
+      }
+    ]
+  },
+  "_espera": [
+    "\"id\":9811,\"tipo_consulta_id\":null",
+    "\"reservio_servico_id\":\"s40\"",
+    "\"id\":9814,\"tipo_consulta_id\":9801",
+    "\"ativo\":true,\"reservio_servico_id\":null"
+  ]
+}

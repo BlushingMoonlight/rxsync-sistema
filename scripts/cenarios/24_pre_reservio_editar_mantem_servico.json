@@ -1,0 +1,47 @@
+{
+  "_sobre": "Workflow 24, agenda_pergunta_salvar (DEC-376, Q-14): a pergunta 9812 é do serviço s40; o texto muda e o serviço fica. Esperado: ok, ainda do s40. (antes: psql -f scripts/cenarios/12_reservio_dados.sql -f scripts/cenarios/12_reservio_preconsulta_dados.sql)",
+  "inicio": "Webhook",
+  "itens": [
+    {
+      "body": {
+        "acao": "agenda_pergunta_salvar",
+        "dados": {
+          "id": "9812",
+          "texto": "Pergunta do serviço presencial mudada?",
+          "tipo_consulta_id": "",
+          "reservio_servico_id": "s40",
+          "obrigatoria": false,
+          "ordem": 2
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-real-ip": "10.0.0.9",
+        "user-agent": "Safari iPad",
+        "x-rxsync-painel": "abababababababababababababababababababababababababababababababab"
+      }
+    }
+  ],
+  "simular": {
+    "Notificar (alteração)": [
+      {
+        "ok": true
+      }
+    ],
+    "Notificar (ajuda com agenda)": [
+      {
+        "ok": true
+      }
+    ],
+    "Atualizar e-mail no Asaas": [
+      {
+        "ok": true
+      }
+    ]
+  },
+  "_espera": [
+    "\"ok\":true",
+    "\"sv\":\"s40\",\"texto\":\"Pergunta do serviço presencial mudada?\""
+  ],
+  "_depois_sql": "SELECT reservio_servico_id AS sv, texto FROM perguntas_preconsulta WHERE id=9812"
+}

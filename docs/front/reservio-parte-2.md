@@ -13,7 +13,7 @@ que **não espera mais a resposta do suporte do Reservio** (DEC-377, no lugar da
 vários médicos no Reservio precisar, e antes de começar confere-se a documentação da API. O servidor do (b) saiu (**DEC-375**: o 10, o 12 e o `sql/202`, com
 a chave própria desligada para todas as clínicas). A tela do painel (a chave e o serviço do Reservio na pergunta) tem
 o encaixe e a prancheta em [reservio-perguntas-tela.md](reservio-perguntas-tela.md), aprovados pelo Jean (Q-10 a Q-16,
-**DEC-376**); o código do painel e do 24 vem num PR próprio.
+**DEC-376**), e o código do painel e do 24 saiu (**DEC-378**): o item (b) está concluído.
 
 ## 1. O que a API do Reservio diz (a pesquisa)
 
@@ -221,7 +221,7 @@ Q-7 e Q-8 → DEC-374. O texto de cada uma, com a sugestão que valeu:
 - **(b), as perguntas:** o servidor (o 10, o 24 e um `sql/` novo) entra num PR próprio, com a chave própria desligada e
   cenários que conferem que a clínica com o Reservio e a chave desligada fica idêntica à de hoje (saiu, DEC-375). A tela
   da chave e do serviço na pergunta (o painel, no `rxsync`): o encaixe e a prancheta saíram
-  ([reservio-perguntas-tela.md](reservio-perguntas-tela.md)) e o Jean aprovou (DEC-376); o código vem num PR próprio.
+  ([reservio-perguntas-tela.md](reservio-perguntas-tela.md)), o Jean aprovou (DEC-376) e o código saiu (DEC-378).
 - **(a), a agenda por médico:** na fila até uma clínica com vários médicos no Reservio precisar (DEC-377); antes de
   começar, a documentação da API conferida; depois, o encaixe, a prancheta e o código.
 - A parte P da #168 (o roteiro com a conta de teste do Reservio) ganha um passo para cada item.

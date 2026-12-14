@@ -1,0 +1,46 @@
+{
+  "_sobre": "Workflow 24, agenda_pergunta_salvar (DEC-376): a clínica com o Reservio cria uma pergunta do serviço s30, que a assistente oferece. Esperado: ok, gravada com o serviço e sem tipo. (antes: psql -f scripts/cenarios/12_reservio_dados.sql -f scripts/cenarios/12_reservio_preconsulta_dados.sql)",
+  "inicio": "Webhook",
+  "itens": [
+    {
+      "body": {
+        "acao": "agenda_pergunta_salvar",
+        "dados": {
+          "texto": "Tem câmera para a consulta inventada?",
+          "tipo_consulta_id": "",
+          "reservio_servico_id": "s30",
+          "obrigatoria": true,
+          "ordem": 2
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-real-ip": "10.0.0.9",
+        "user-agent": "Safari iPad",
+        "x-rxsync-painel": "abababababababababababababababababababababababababababababababab"
+      }
+    }
+  ],
+  "simular": {
+    "Notificar (alteração)": [
+      {
+        "ok": true
+      }
+    ],
+    "Notificar (ajuda com agenda)": [
+      {
+        "ok": true
+      }
+    ],
+    "Atualizar e-mail no Asaas": [
+      {
+        "ok": true
+      }
+    ]
+  },
+  "_espera": [
+    "\"ok\":true",
+    "\"sv\":\"s30\",\"tipo\":null,\"obrig\":true"
+  ],
+  "_depois_sql": "SELECT reservio_servico_id AS sv, tipo_consulta_id AS tipo, obrigatoria AS obrig FROM perguntas_preconsulta WHERE cliente_id='rsv-cli' AND texto LIKE 'Tem câmera%'"
+}

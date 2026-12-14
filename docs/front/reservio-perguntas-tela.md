@@ -10,15 +10,15 @@ na [DEC-375](../decisoes.md#dec-375) (o 10, o 12 e o `sql/202`), com a chave des
 
 **Estado:** o encaixe e a prancheta saíram, e o Jean aprovou a prancheta e as sugestões da seção 6 como estavam
 (Q-10 a Q-16, [DEC-376](../decisoes.md#dec-376)), com a regra para todo o trabalho: o mais simples possível para a
-clínica, sem complicar nada para quem usa. O servidor do 24 (seção 5) e o código do painel, no `rxsync`, vêm num PR
-próprio.
+clínica, sem complicar nada para quem usa. **Concluída:** o servidor do 24 (seção 5) e o código do painel, no `rxsync`,
+saíram ([DEC-378](../decisoes.md#dec-378)). A seção 1 conta como era antes.
 
 **A prancheta:** `_pranchetas/reservio-perguntas.html` no `rxsync` (a pasta começa com "_": o GitHub Pages não a
 publica), com 5 telas (P1 a P5). As fotos a 390, 820 e 1024 px, feitas pelo `scripts/prancheta_fotos.mjs` de lá, ficam
 no artefato "capturas" da Action "SEO e velocidade" do PR da prancheta (pasta `pranchetas/reservio-perguntas`). Os nomes
 das pessoas, dos serviços e das perguntas são inventados.
 
-## 1. Como é hoje (13/12/2026)
+## 1. Como era antes (13/12/2026)
 
 - **Onde:** Agenda › Ajustes da agenda › Perguntas antes de agendar (molde E + C; ações 55, 56 e 57 do
   [painel-novo.md](../mapa/painel-novo.md)). No alto, a chave "Perguntas antes de agendar" (`func_preconsulta`, salva na
@@ -119,13 +119,13 @@ na folha. 11. Um aviso por vez: a dica da chave. 12. Só os tokens (a prancheta 
 13. As fotos a 390, 820 e 1024 px no artefato do PR da prancheta. 16 a 19: sem abas, "‹ Ajustes da agenda" visível, um
 assunto, sem cartão dentro de cartão, formulário em uma coluna.
 
-## 5. O que o código vai precisar (depois do ok, nesta ordem)
+## 5. O que o código fez (DEC-378)
 
 1. **O servidor (o 24, um PR aqui):** `func_preconsulta_reservio` entre os campos editáveis do `abrir` e do `salvar`; o
    `agenda_preconsulta_listar` devolve o `reservio_servico_id` de cada pergunta, se o Reservio está conectado e os
    serviços que a assistente oferece (os marcados, de `integracoes_agenda.opcoes`); o `agenda_pergunta_salvar` aceita o
    `reservio_servico_id` (ou o tipo, ou nenhum: nunca os dois) e conta o limite de 10 ativas por serviço. É o que a
-   DEC-375 deixou "para depois".
+   DEC-375 deixou "para depois"; nenhum `sql/` novo.
 2. **O painel (o `painel/fonte/08_horarios.js` do `rxsync`, um PR lá, com a ordem do Merge):** a chave, o "Vale para",
    os grupos, as etiquetas e o estado no índice e em "O que ela faz"; os nomes novos no dicionário e a ação 55 do
    [painel-novo.md](../mapa/painel-novo.md) no PR do mapa daqui.
