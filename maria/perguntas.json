@@ -256,6 +256,14 @@
     {
       "pergunta": "os números da equipe são tratados como paciente?",
       "resposta": "R-041"
+    },
+    {
+      "pergunta": "tem como ganhar um mês grátis indicando outra clínica?",
+      "resposta": "R-042"
+    },
+    {
+      "pergunta": "onde pego o link para indicar um colega?",
+      "resposta": "R-042"
     }
   ]
 }
