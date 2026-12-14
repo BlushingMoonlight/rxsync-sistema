@@ -9,10 +9,11 @@ faltam da parte 2 da #220 (DEC-365):
 **Estado:** o fluxo saiu, e o Jean aprovou as 9 sugestões da seção 5 em 13/12/2026, como estavam (**DEC-373**, a agenda
 por médico com o Reservio; **DEC-374**, as perguntas antes de agendar com o Reservio e a ordem). A ordem (Q-8): primeiro
 as perguntas antes de agendar, (b), que entram no código com a chave própria desligada; depois a agenda por médico, (a),
-que **só começa depois da resposta do suporte do Reservio** à Q-9 (a reserva aceita o profissional pedido?), pergunta
-que é tarefa do Jean (a lista é a saas-standards#2). O servidor do (b) saiu (**DEC-375**: o 10, o 12 e o `sql/202`, com
-a chave própria desligada para todas as clínicas); falta a tela do painel (a chave e o serviço do Reservio na pergunta),
-no `rxsync`, pelo método.
+que **não espera mais a resposta do suporte do Reservio** (DEC-382, no lugar da Q-9): fica na fila até uma clínica com
+vários médicos no Reservio precisar, e antes de começar confere-se a documentação da API. O servidor do (b) saiu (**DEC-375**: o 10, o 12 e o `sql/202`, com
+a chave própria desligada para todas as clínicas). A tela do painel (a chave e o serviço do Reservio na pergunta) tem
+o encaixe e a prancheta em [reservio-perguntas-tela.md](reservio-perguntas-tela.md), aprovados pelo Jean (Q-10 a Q-16,
+**DEC-381**); o código do painel e do 24 vem num PR próprio.
 
 ## 1. O que a API do Reservio diz (a pesquisa)
 
@@ -71,8 +72,9 @@ Reservio, e as respostas são dado de saúde, que a DEC-173 já decidiu nunca ma
 
 ## 3. (a) A agenda por médico junto com o Reservio
 
-**Só começa depois da resposta do suporte do Reservio** (Q-9, DEC-373): a pergunta é do Jean, e nada do (a) entra no
-código antes dela.
+**Fica na fila até uma clínica com vários médicos no Reservio precisar** (DEC-382, no lugar da espera da Q-9): nada do
+(a) entra no código antes disso. Antes de começar, confere-se a documentação da API do Reservio: uma conta aceita vários
+profissionais (os "Staff", que a API chama de "resources") em todos os planos, e a API é do plano Pro.
 
 **A ideia (Q-1, aprovada, DEC-373):** o médico da RXSync é um profissional do Reservio. Os horários, a duração e a vaga
 continuam vindo do Reservio, na hora; o médico da RXSync dá o nome, a separação no painel, nos lembretes, na lista de
@@ -125,7 +127,7 @@ médico como está na RXSync.
    acompanha.
 4. **O profissional na reserva não está confirmado pela documentação.** Se o Reservio ignorar o profissional pedido,
    a reserva sai com outro, e a RXSync gravaria o médico errado. Proteção: gravar o médico pelo profissional que a
-   resposta do Reservio devolve (não pelo pedido), e a pergunta ao suporte antes de ligar.
+   resposta do Reservio devolve (não pelo pedido), e a documentação da API conferida antes de começar (DEC-382).
 5. **A grade da RXSync escondida.** Quem tinha a agenda por médico antes de conectar o Reservio tem grade e tipos por
    médico guardados; eles ficam guardados e voltam a valer se o Reservio for desligado.
 
@@ -211,12 +213,15 @@ Q-7 e Q-8 → DEC-374. O texto de cada uma, com a sugestão que valeu:
    10 com a chave ligada. Depois a agenda por médico (a), que mexe em mais lugares.
 9. **Q-9. A pergunta ao suporte do Reservio antes do (a).** Sugestão: perguntar antes de ligar o (a) se a reserva
    aceita o profissional pedido (`relationships.resource`) e se um serviço tem a lista dos profissionais que o fazem;
-   até a resposta, a RXSync grava o médico pelo profissional que o Reservio devolve.
+   até a resposta, a RXSync grava o médico pelo profissional que o Reservio devolve. *Depois:* a espera pela resposta
+   saiu (DEC-382); o (a) fica na fila até uma clínica precisar, com a documentação da API conferida antes.
 
 ## 6. Depois do ok
 
 - **(b), as perguntas:** o servidor (o 10, o 24 e um `sql/` novo) entra num PR próprio, com a chave própria desligada e
-  cenários que conferem que a clínica com o Reservio e a chave desligada fica idêntica à de hoje. A tela da chave e do
-  serviço na pergunta (o painel, no `rxsync`) segue o método: o encaixe e a prancheta antes do código.
-- **(a), a agenda por médico:** espera a resposta do suporte do Reservio (Q-9); depois, o encaixe, a prancheta e o código.
+  cenários que conferem que a clínica com o Reservio e a chave desligada fica idêntica à de hoje (saiu, DEC-375). A tela
+  da chave e do serviço na pergunta (o painel, no `rxsync`): o encaixe e a prancheta saíram
+  ([reservio-perguntas-tela.md](reservio-perguntas-tela.md)) e o Jean aprovou (DEC-381); o código vem num PR próprio.
+- **(a), a agenda por médico:** na fila até uma clínica com vários médicos no Reservio precisar (DEC-382); antes de
+  começar, a documentação da API conferida; depois, o encaixe, a prancheta e o código.
 - A parte P da #168 (o roteiro com a conta de teste do Reservio) ganha um passo para cada item.

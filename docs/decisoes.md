@@ -21,7 +21,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-381**; a DEC-378, a DEC-379 e a DEC-380 (as respostas da proposta de 07/12 da #265, o Pacote F e o `painel_precisa.mjs`) já entraram; a DEC-377 (o Pacote D da #265, o `csp_comum.mjs` do site) já entrou; a DEC-376 (o Pacote C da #265, a `chave_interna`) já entrou; a DEC-375 (as perguntas antes de agendar com o Reservio, o servidor, #220) já entrou; a DEC-374 e a DEC-373 já entraram (#489); a DEC-372 (o horário sem conferência no 13, #488) já entrou; a DEC-371 (as sobras do #479: a grade e a remarcação com o Reservio, #220) e a DEC-370 (o feriado ao criar e os livres sem o "LIMIT 400") já entraram; a DEC-369 (o painel do arrastar para remarcar), a DEC-368 (o assistente de gestão e o serviço do Reservio, #220), a DEC-367 (o refino visual), a DEC-366 (o servidor do aviso do arrastar para remarcar), a DEC-365 (a parte 1 do Reservio, #220), a DEC-364 (os avisos do workflow 10), a DEC-363 (o arrastar para remarcar), a DEC-362 (o Pacote B da #265), a DEC-360 e a DEC-361 já entraram; estão reservadas a DEC-354 (do #450, tirar uma clínica do programa de indicação) e a DEC-356; a DEC-355, a DEC-357 (do #470, o registro e o limite da leitura do orquestrador), a DEC-358 e a DEC-359 já entraram; a DEC-347 está reservada para outro PR; a DEC-342 é do #450 (indicação); as DEC-295 a DEC-310 são dos PRs da pilha aberta em 08/12/2026, e as DEC-311 a DEC-313, dos consertos do Reservio),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-383**; a DEC-382 (a agenda por médico com o Reservio sem esperar o suporte) e a DEC-381 (a tela das perguntas com o Reservio, o encaixe, #491) já entraram; a DEC-378, a DEC-379 e a DEC-380 (as respostas da proposta de 07/12 da #265, o Pacote F e o `painel_precisa.mjs`) já entraram; a DEC-377 (o Pacote D da #265, o `csp_comum.mjs` do site) já entrou; a DEC-376 (o Pacote C da #265, a `chave_interna`) já entrou; a DEC-375 (as perguntas antes de agendar com o Reservio, o servidor, #220) já entrou; a DEC-374 e a DEC-373 já entraram (#489); a DEC-372 (o horário sem conferência no 13, #488) já entrou; a DEC-371 (as sobras do #479: a grade e a remarcação com o Reservio, #220) e a DEC-370 (o feriado ao criar e os livres sem o "LIMIT 400") já entraram; a DEC-369 (o painel do arrastar para remarcar), a DEC-368 (o assistente de gestão e o serviço do Reservio, #220), a DEC-367 (o refino visual), a DEC-366 (o servidor do aviso do arrastar para remarcar), a DEC-365 (a parte 1 do Reservio, #220), a DEC-364 (os avisos do workflow 10), a DEC-363 (o arrastar para remarcar), a DEC-362 (o Pacote B da #265), a DEC-360 e a DEC-361 já entraram; estão reservadas a DEC-354 (do #450, tirar uma clínica do programa de indicação) e a DEC-356; a DEC-355, a DEC-357 (do #470, o registro e o limite da leitura do orquestrador), a DEC-358 e a DEC-359 já entraram; a DEC-347 está reservada para outro PR; a DEC-342 é do #450 (indicação); as DEC-295 a DEC-310 são dos PRs da pilha aberta em 08/12/2026, e as DEC-311 a DEC-313, dos consertos do Reservio),
 correspondente.
 
 ## Índice
@@ -375,6 +375,8 @@ correspondente.
 | [DEC-378](#dec-378) | O padrão de nomes da proposta de 07/12 (Q-NOM-1 a Q-NOM-3): a situação de um registro é `situacao` (o `estado` da `maria_saida` e da `leads_marcas` fica, exceção escrita); a assistente dos pacientes é "a assistente" na documentação | vigente | D-09 |
 | [DEC-379](#dec-379) | O Pacote F da #265: o `verificar.mjs` acusa webhook, agendamento, nota e tabela ou coluna nova (do `sql/204` em diante) fora das regras 3 a 6 do padrão | vigente | D-09 |
 | [DEC-380](#dec-380) | O teste do site `painel_precisam.mjs` passa a `painel_precisa.mjs` (só o nome, Q-NOM-3 c) | vigente | D-09 |
+| [DEC-381](#dec-381) | A tela das perguntas antes de agendar com o Reservio: a chave "Também com o Reservio" na página das perguntas (só com o Reservio conectado e a chave de sempre ligada), os serviços oferecidos no "Vale para", as etiquetas das perguntas que não valem e o estado "Pausada com o Reservio" | vigente | — |
+| [DEC-382](#dec-382) | A agenda por médico com o Reservio não espera mais a resposta do suporte: fica na fila até uma clínica com vários médicos no Reservio precisar, com a documentação da API conferida antes (substitui a Q-9 da DEC-373) | vigente | — |
 | [DEC-374](#dec-374) | As perguntas antes de agendar com o Reservio: perguntas e respostas só na RXSync (nunca no Reservio), depois da escolha do horário e antes da reserva, gerais ou de um serviço do Reservio, com uma chave própria que entra desligada; vêm antes da agenda por médico | vigente | — |
 | [DEC-373](#dec-373) | A agenda por médico com o Reservio: o médico da RXSync é um profissional de lá (escolhido pela clínica), a grade e os tipos da RXSync escondidos, o modo médicos só liga com tudo pronto, e o código só começa depois da resposta do suporte do Reservio | vigente | — |
 | [DEC-372](#dec-372) | O assistente de gestão com o Reservio: o pedido que iria com o `forcar` e o horário sem conferência (inválido, ou o `reservio_ocupado` vazio) volta com `erro: horario`; o horário que o Postgres recusa não para o "Ler cadastro (ação)"; as instruções usam o `rx_agenda_reservio_exige`; só o 13 muda | vigente | — |
@@ -11619,7 +11621,8 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
   fluxo); a `rx_modo_medicos` muda o 10, o 11, o 13, o 24 e a API de uma vez, e por isso só liga com tudo pronto.
 - **Descartado:** a grade e os tipos da RXSync valendo junto com o Reservio (duas fontes de horário, o R-02); ligar o
   modo médicos sozinho na clínica que já usa.
-- **Situação:** vigente (o código espera a resposta do suporte do Reservio).
+- **Situação:** vigente, menos a espera da Q-9, substituída pela [DEC-382](#dec-382) (o item (a) fica na fila até uma
+  clínica com vários médicos no Reservio precisar, sem esperar o suporte).
 - **Código antigo:** —
 - **Origem:** as respostas do Jean de 13/12/2026 às questões do #489 (a parte 2 da #220).
 - **Mapa:** — (sem código; o mapa muda no PR que fizer o (a)).
@@ -11818,3 +11821,52 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
 - **Código antigo:** D-09 do plano de zerar.
 - **Origem:** #265; DEC-378 (Q-NOM-3, c); DEC-187.
 - **Mapa:** [camadas](mapa/camadas.md), [pacotes](mapa/pacotes.md)
+### DEC-381
+**A tela das perguntas antes de agendar com o Reservio: a chave "Também com o Reservio" na própria página das perguntas e os serviços do Reservio no "Vale para", o mais simples possível para a clínica**
+- **Data:** 13/12/2026.
+- **Contexto:** o encaixe e a prancheta da tela que faltava do item (b) da parte 2 da #220
+  ([reservio-perguntas-tela.md](front/reservio-perguntas-tela.md), #491; a prancheta `_pranchetas/reservio-perguntas.html`
+  do `rxsync`, rxsync#251). O Jean aprovou a prancheta e respondeu às questões Q-10 a Q-16 em 13/12/2026, aceitando as
+  sugestões como estavam, com uma regra para todo o trabalho: **o mais simples possível para a clínica, sem complicar
+  nada para quem usa**.
+- **Decisão:**
+  - **Q-10:** a chave nova fica na página Agenda › Ajustes da agenda › Perguntas antes de agendar, logo abaixo da chave
+    de sempre, no mesmo cartão; não na página do Reservio. A árvore não muda;
+  - **Q-11:** na tela, "Também com o Reservio"; fora da página ("O que ela faz"), o nome inteiro "Perguntas antes de
+    agendar também com o Reservio";
+  - **Q-12:** a chave nova só aparece com o Reservio conectado e a chave de sempre ligada. Sem o Reservio, a página fica
+    como hoje; a única diferença é a pergunta de um serviço que sobrou de quando a clínica teve o Reservio, que aparece
+    com a etiqueta "Só com o Reservio";
+  - **Q-13:** em "Vale para", com o Reservio, só os serviços que a assistente oferece (os marcados na página do Reservio);
+    os tipos de consulta saem da lista;
+  - **Q-14:** nada é apagado: a pergunta de um tipo, com o Reservio, fica com "Não é feita com o Reservio"; a de um
+    serviço, sem o Reservio, com "Só com o Reservio"; a de um serviço que deixou de ser oferecido fica no grupo dele, com
+    o nome seguido de "(não oferecido)";
+  - **Q-15:** o estado no índice de Ajustes da agenda e em "O que ela faz": "Ligada", "Pausada com o Reservio" (a chave de
+    sempre ligada e a nova desligada, com o Reservio conectado) ou "Desligada";
+  - **Q-16:** a chave nova salva na hora (nível 0), como a de cima, com a mensagem rápida e "Desfazer", sem janela.
+- **Por quê:** é onde a clínica já cadastra as perguntas e liga a chave delas; nenhum nível novo, nenhuma tela nova, e a
+  clínica não acha que a assistente pergunta quando não pergunta.
+- **Descartado:** a chave na página do Reservio; uma janela ao ligar; apagar as perguntas que não valem no momento.
+- **Situação:** vigente.
+- **Código antigo:** —
+- **Origem:** as respostas do Jean de 13/12/2026 às questões do #491.
+- **Mapa:** — (o encaixe; o mapa muda no PR do código).
+### DEC-382
+**A agenda por médico com o Reservio não espera mais a resposta do suporte: fica na fila até uma clínica com vários médicos no Reservio precisar (substitui em parte a DEC-373)**
+- **Data:** 13/12/2026.
+- **Contexto:** a DEC-373 (Q-9) deixava o item (a) da parte 2 da #220 esperando a resposta do suporte do Reservio. O
+  Jean decidiu em 13/12/2026 não esperar a resposta.
+- **Decisão:**
+  - o item (a), a agenda por médico com o Reservio, fica na fila até uma clínica com vários médicos no Reservio precisar;
+    nada dele entra no código antes disso;
+  - antes de começar, confere-se a documentação da API do Reservio: uma conta aceita vários profissionais (os "Staff",
+    que a API chama de "resources") em todos os planos, e a API é do plano Pro;
+  - o resto da DEC-373 (Q-1 a Q-4 e o médico gravado pelo profissional que o Reservio devolve) continua valendo.
+- **Por quê:** nenhuma clínica precisa disso hoje, e a documentação já responde o essencial; a pergunta ao suporte sai
+  da lista.
+- **Descartado:** esperar a resposta do suporte para começar.
+- **Situação:** vigente. Substitui a Q-9 da [DEC-373](#dec-373).
+- **Código antigo:** —
+- **Origem:** a resposta do Jean de 13/12/2026 ao #491.
+- **Mapa:** — (sem código).
