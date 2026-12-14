@@ -151,9 +151,25 @@ flowchart LR
 ## O endereço do Asaas da RXSync (#66, DEC-391)
 
 Os nós que falam com o Asaas da RXSync (24, 25, 30 e 31) leem o endereço do banco (`_asaas_api`, pela `rx_asaas_api`, que
-segue a `asaas_ambiente`, `producao` desde o `sql/205`). Não há reserva: sem o endereço, nenhuma chamada ao Asaas sai, o
-que chamaria o Asaas para com erro e o 01 deixa o aviso de falha na Central, sem nada à clínica (no 31, o pedido da fila
-fica "enviando" e, em 30 minutos, vira falhou). O aviso de pagamento do 30 que não chama o Asaas segue igual.
+segue a `asaas_ambiente`, `producao` desde o `sql/205`). Não há reserva: sem o endereço, nenhuma chamada ao Asaas sai e
+nada vai à clínica. No 24 e no 31, o que chamaria o Asaas para com erro e o 01 deixa o aviso de falha na Central (no 31,
+o pedido da fila fica "enviando" e, em 30 minutos, vira falhou). No 25 e no 30, a rodada segue: param só os itens que
+chamam o Asaas (o expurgo e a conferência do contrato no 25; a clínica a cobrar no 30; no webhook do 30, só a nota da
+taxa), que ficam para a próxima rodada, e os nós "Gravar falha do Asaas (central)", "A falha do Asaas é nova?" e
+"Notificar (falha do Asaas)" registram a falha nos avisos de falha da Central, como as do 01 (só a nova avisa; ela volta a funcionar
+depois de 3 rodadas com o nó do Asaas rodando). Os e-mails do teste, os avisos à equipe e o aviso de pagamento seguem
+iguais.
+
+```mermaid
+flowchart LR
+  A[25 Classificar ou 30 Quem cobrar] -->|com o endereço| B[chamadas ao Asaas]
+  A -->|sem o endereço: o item do Asaas| C[Gravar falha do Asaas]
+  C --> D{nova?} -->|sim| E[Notificar em Falhas]
+  A -->|o resto: e-mails e avisos| F[segue igual]
+```
+
+A clínica de teste da cobrança (`central_config.cobranca_teste_cliente`) volta a vazio quando a `rx_clinica_apagar` apaga
+essa clínica (`sql/207`), com a linha no registro da Central.
 
 ## Onde cada valor de dinheiro é decidido
 
@@ -249,7 +265,7 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-185](../decisoes.md#dec-185) · Asaas da RXSync na produção: o que ficou pronto para o dia da troca (o 30 não cobra a clínica de teste da cobrança na produção); aplicada pela DEC-388
 - [DEC-388](../decisoes.md#dec-388) · O Asaas da RXSync sai do sandbox (`sql/205`): a chave em `producao`, as clínicas de teste sem os números do sandbox, a CLI-904 com a assinatura de produção a partir de 15/01/2027, a CLI-914 sem os números do sandbox e como a clínica de teste da cobrança (sem cobrança) e o aviso de quem sobrar
 - [DEC-390](../decisoes.md#dec-390) · A credencial do Asaas da RXSync se chama "Asaas" (antes "Asaas Sandbox"), só com o `api.asaas.com`; os textos do sandbox nos workflows e no mapa passam a valer para a produção, sem mudar o que os workflows fazem
-- [DEC-391](../decisoes.md#dec-391) · Sem a reserva do sandbox nos nós Code do Asaas da RXSync: sem o endereço vindo do banco, nenhuma chamada ao Asaas sai e a falha fica na Central; com ele, tudo igual
+- [DEC-391](../decisoes.md#dec-391) · Sem a reserva do sandbox nos nós Code do Asaas da RXSync: sem o endereço vindo do banco, nenhuma chamada ao Asaas sai e a falha fica na Central (no 25 e no 30, param só os itens do Asaas e a rodada segue); com ele, tudo igual; a clínica de teste da cobrança apagada sai da `cobranca_teste_cliente` (`sql/207`)
 - [DEC-188](../decisoes.md#dec-188) · Pix fora do Asaas: primeiro vencimento combinado, Implantação paga, sem avisos do Asaas; a receita mensal conta quem já pagou em implantação
 - [DEC-197](../decisoes.md#dec-197) · "Ajustes da agenda"; "Como a clínica recebe" com o link de cada tipo; token e ID do negócio juntos no Reservio; a lista de plataformas
 - [DEC-205](../decisoes.md#dec-205) · Excluir a clínica de verdade na hora só a pedido dela; sem o pedido, encerra hoje e desconecta na hora; a Central chama o 31 na hora
