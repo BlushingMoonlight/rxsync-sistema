@@ -9,9 +9,9 @@ Jean estão em [reservio-parte-2.md](reservio-parte-2.md) (seção 4, [DEC-374](
 na [DEC-375](../decisoes.md#dec-375) (o 10, o 12 e o `sql/202`), com a chave desligada para todas as clínicas.
 
 **Estado:** o encaixe e a prancheta saíram, e o Jean aprovou a prancheta e as sugestões da seção 6 como estavam
-(Q-10 a Q-16, [DEC-378](../decisoes.md#dec-378)), com a regra para todo o trabalho: o mais simples possível para a
+(Q-10 a Q-16, [DEC-381](../decisoes.md#dec-381)), com a regra para todo o trabalho: o mais simples possível para a
 clínica, sem complicar nada para quem usa. **Concluída:** o servidor do 24 (seção 5) e o código do painel, no `rxsync`,
-saíram ([DEC-380](../decisoes.md#dec-380)). A seção 1 conta como era antes.
+saíram ([DEC-383](../decisoes.md#dec-383)). A seção 1 conta como era antes.
 
 **A prancheta:** `_pranchetas/reservio-perguntas.html` no `rxsync` (a pasta começa com "_": o GitHub Pages não a
 publica), com 5 telas (P1 a P5). As fotos a 390, 820 e 1024 px, feitas pelo `scripts/prancheta_fotos.mjs` de lá, ficam
@@ -119,7 +119,7 @@ na folha. 11. Um aviso por vez: a dica da chave. 12. Só os tokens (a prancheta 
 13. As fotos a 390, 820 e 1024 px no artefato do PR da prancheta. 16 a 19: sem abas, "‹ Ajustes da agenda" visível, um
 assunto, sem cartão dentro de cartão, formulário em uma coluna.
 
-## 5. O que o código fez (DEC-380)
+## 5. O que o código fez (DEC-383)
 
 1. **O servidor (o 24, um PR aqui):** `func_preconsulta_reservio` entre os campos editáveis do `abrir` e do `salvar`; o
    `agenda_preconsulta_listar` devolve o `reservio_servico_id` de cada pergunta, se o Reservio está conectado e os
@@ -132,7 +132,7 @@ assunto, sem cartão dentro de cartão, formulário em uma coluna.
 
 ## 6. Decidido pelo Jean em 13/12/2026
 
-As 7 questões, com a sugestão que valeu (todas aceitas como estavam, [DEC-378](../decisoes.md#dec-378)).
+As 7 questões, com a sugestão que valeu (todas aceitas como estavam, [DEC-381](../decisoes.md#dec-381)).
 
 10. **Q-10. Onde fica a chave nova?** Sugestão: na página "Perguntas antes de agendar", logo abaixo da chave de sempre,
     no mesmo cartão (P2 e P3). Não na página do Reservio: lá a clínica não procura as perguntas.

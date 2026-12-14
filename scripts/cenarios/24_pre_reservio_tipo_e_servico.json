@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 24, agenda_pergunta_salvar (DEC-378): o tipo e o serviço do Reservio juntos. Esperado: recusado com o erro servico (é um ou outro). (antes: psql -f scripts/cenarios/12_reservio_dados.sql -f scripts/cenarios/12_reservio_preconsulta_dados.sql)",
+  "_sobre": "Workflow 24, agenda_pergunta_salvar (DEC-381): o tipo e o serviço do Reservio juntos. Esperado: recusado com o erro servico (é um ou outro). (antes: psql -f scripts/cenarios/12_reservio_dados.sql -f scripts/cenarios/12_reservio_preconsulta_dados.sql)",
   "inicio": "Webhook",
   "itens": [
     {

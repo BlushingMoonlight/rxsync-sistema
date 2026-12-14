@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 24, salvar (DEC-378, Q-16): a clínica com o Reservio, no plano Gestão, liga a chave \"Também com o Reservio\". Esperado: ok e func_preconsulta_reservio = SIM. (antes: psql -f scripts/cenarios/12_reservio_dados.sql -f scripts/cenarios/12_reservio_preconsulta_dados.sql)",
+  "_sobre": "Workflow 24, salvar (DEC-381, Q-16): a clínica com o Reservio, no plano Gestão, liga a chave \"Também com o Reservio\". Esperado: ok e func_preconsulta_reservio = SIM. (antes: psql -f scripts/cenarios/12_reservio_dados.sql -f scripts/cenarios/12_reservio_preconsulta_dados.sql)",
   "inicio": "Webhook",
   "itens": [
     {

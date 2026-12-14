@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 24, agenda_pergunta_salvar (DEC-378): a clínica com o Reservio cria uma pergunta do serviço s30, que a assistente oferece. Esperado: ok, gravada com o serviço e sem tipo. (antes: psql -f scripts/cenarios/12_reservio_dados.sql -f scripts/cenarios/12_reservio_preconsulta_dados.sql)",
+  "_sobre": "Workflow 24, agenda_pergunta_salvar (DEC-381): a clínica com o Reservio cria uma pergunta do serviço s30, que a assistente oferece. Esperado: ok, gravada com o serviço e sem tipo. (antes: psql -f scripts/cenarios/12_reservio_dados.sql -f scripts/cenarios/12_reservio_preconsulta_dados.sql)",
   "inicio": "Webhook",
   "itens": [
     {
