@@ -2,7 +2,7 @@
 // Cada pedido leva o DEPLOY_TOKEN e a prova do GitHub (token OIDC, cabeçalho X-GitHub-OIDC) de que vem desta Action
 // rodando na main (DEC-106): o workflow 00 confere a assinatura com as chaves públicas do GitHub. A prova vale poucos
 // minutos; um pedido novo a cada chamada. Precisa de "permissions: id-token: write" no publicar.yml.
-import fs from 'node:fs';
+import fs from 'node:fs'; import { comRetentativa } from './retentativa.mjs';
 export const BASE = (process.env.N8N_URL || '').replace(/\/+$/, '');
 export const TOKEN = process.env.DEPLOY_TOKEN || '';
 
@@ -15,14 +15,19 @@ async function provaDoGitHub() {
   return j.value;
 }
 
-// Manda um pedido ao 00. Devolve { ok, status, j } (j = o JSON da resposta, ou { message } com o começo do texto).
-export async function pedir00(corpo) {
+// Manda um pedido ao 00, uma vez. Devolve { ok, status, j } (j = o JSON da resposta, ou { message } com o começo do texto).
+export async function pedir00Uma(corpo) {
   const r = await fetch(BASE + '/webhook/aplicar-sql', {
     method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Deploy-Token': TOKEN, 'X-GitHub-OIDC': await provaDoGitHub() },
     body: JSON.stringify(corpo),
   });
   let j = {}; const texto = await r.text(); try { j = JSON.parse(texto); } catch { j = { message: texto.slice(0, 300) }; }
   return { ok: r.ok && !!j.ok, status: r.status, j };
+}
+// O pedido do estado e o do commit publicado podem ser repetidos sem efeito dobrado: tentam de novo na falha de rede e
+// no 502/503/504 (DEC-387, scripts/retentativa.mjs). O SQL não passa por aqui: o aplicar_sql.mjs relê o banco antes.
+export async function pedir00(corpo) {
+  return comRetentativa('Workflow 00 (' + (corpo.acao || corpo.arquivo || 'pedido') + ')', () => pedir00Uma(corpo));
 }
 
 // Por qual método o 00 conferiu a prova do GitHub (DEC-232): o 00 devolve "prova" em toda resposta que passou pela origem.

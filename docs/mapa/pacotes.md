@@ -446,7 +446,7 @@ avisos.
 é usado pelo 10, 13, 23 e 03.
 
 **Testes:** cenários `00_*` (9), `01_*` (5), `02_*` (13), `testar_assinaturas.mjs`, `testar_publicacao.mjs`,
-`conferir_publicacao.mjs`, `vapid_teste.mjs`; os próprios verificadores. **Sem teste:** a publicação contra o n8n de
+`testar_retentativa.mjs`, `conferir_publicacao.mjs`, `vapid_teste.mjs`; os próprios verificadores. **Sem teste:** a publicação contra o n8n de
 verdade (só na `main`).
 
 **Mapa:** [sistema](sistema.md), [inventário](../inventario.md).
