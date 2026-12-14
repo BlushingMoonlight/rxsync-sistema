@@ -902,7 +902,7 @@
       "credentials": {
         "httpHeaderAuth": {
           "id": "tpM6JdCUzx0Nx4Js",
-          "name": "Asaas Sandbox"
+          "name": "Asaas"
         }
       }
     },
@@ -926,7 +926,7 @@
       "credentials": {
         "httpHeaderAuth": {
           "id": "tpM6JdCUzx0Nx4Js",
-          "name": "Asaas Sandbox"
+          "name": "Asaas"
         }
       }
     },
@@ -940,7 +940,7 @@
         1328
       ],
       "parameters": {
-        "jsCode": "// Monta a situação da assinatura para o painel, com as cobranças do Asaas.\nconst P = $('Preparar assinatura').first().json;\nconst resp = $('Cobranças do cliente').first().json || {};\nconst sub = $('Assinatura no Asaas').first().json || {};\nconst lista = Array.isArray(resp.data) ? resp.data : [];\nconst br = iso => String(iso || '').slice(0, 10).split('-').reverse().join('/');\nconst hoje = P.hoje;\nconst ROT = { PENDING: 'Em aberto', OVERDUE: 'Vencida', RECEIVED: 'Paga', CONFIRMED: 'Paga', RECEIVED_IN_CASH: 'Paga', REFUNDED: 'Estornada', REFUND_REQUESTED: 'Estorno pedido', CHARGEBACK_REQUESTED: 'Contestada', AWAITING_RISK_ANALYSIS: 'Em análise' };\nconst cobrancas = lista\n  .filter(p => !p.deleted)\n  .map(p => ({ id: p.id, vencimento: br(p.dueDate), venc_iso: p.dueDate, valor: Number(p.value || 0).toFixed(2).replace('.', ','),\n    status: ROT[p.status] || p.status, aberta: ['PENDING', 'OVERDUE'].includes(p.status), vencida: p.status === 'OVERDUE',\n    pago_em: br(p.paymentDate || p.clientPaymentDate || ''), descricao: String(p.description || '').replace(/^RXSync — /, ''), link: p.invoiceUrl || '' }))\n  .sort((a, b) => String(b.venc_iso).localeCompare(String(a.venc_iso)));\nconst abertas = cobrancas.filter(c => c.aberta).sort((a, b) => String(a.venc_iso).localeCompare(String(b.venc_iso)));\nlet situacao = 'em_dia';\nif (P.modalidade === 'teste' && P.status !== 'Pago') situacao = P.status === 'Teste encerrado' ? 'teste_encerrado' : 'teste';\nif (abertas.some(c => c.vencida)) situacao = 'atrasada';\nif (P.suspenso_em || P.status === 'Suspenso') situacao = 'suspensa';\nif (P.status === 'Cancelado') situacao = 'cancelada';\n// DEC-223 (sql/108): quem paga por Pix combinado com a RXSync não vê as cobranças do Asaas (as do sandbox), o \"Pagar agora\"\n// nem o \"Pagamento em atraso\". Suspensa e cancelada continuam aparecendo como são.\nconst pix = !!P.pix_combinado && !['suspensa', 'cancelada'].includes(situacao);\nif (pix) { situacao = 'pix_combinado'; abertas.length = 0; }\n// DEC-283 (sql/137): a conta em teste sem plano (cadastro progressivo) não tem plano, valor nem ciclo ainda; a página mostra\n// \"Escolher o plano\", com a data da primeira cobrança, o valor da Implantação completa e o e-mail do link.\nconst semPlano = !!P.sem_plano;\nconst assinatura = {\n  plano: semPlano ? '' : P.plano_nome, plano_chave: semPlano ? '' : P.plano_atual, ciclo: P.ciclo, forma: P.forma,\n  valor: semPlano ? '' : P.valor_mensal, situacao, cancelar_em: br(P.cancelar_em), trial_fim: br(P.trial_fim),\n  valor_setup: P.valor_setup || '', implantacao_suporte_ate: P.implantacao_suporte_ate || '',\n  proxima: abertas[0] || null, pix_combinado: pix,\n  sem_plano: semPlano, primeira_cobranca: semPlano ? br(P.primeira_cobranca) : '', implantacao_valor: P.implantacao_valor || '', email_cobranca: P.email_cobranca || '', franquia: P.franquia || '',\n  abertas,\n  // DEC-299 (sql/149): o mês grátis por indicação.\n  indicacao: P.indicacao || null,\n  cobranca_gerada: !!P.cobranca_gerada, em_teste_no_ar: P.modalidade === 'teste' && !!P.golive,\n  proximo_vencimento: pix ? '' : (abertas[0] ? abertas[0].vencimento : (sub && sub.nextDueDate && sub.status === 'ACTIVE' ? br(sub.nextDueDate) : '')),\n  historico: pix ? [] : cobrancas.slice(0, 12),\n  asaas_ok: !resp.error && !resp.errors\n};\nreturn [{ json: { resposta: { ok: true, assinatura } } }];\n"
+        "jsCode": "// Monta a situação da assinatura para o painel, com as cobranças do Asaas.\nconst P = $('Preparar assinatura').first().json;\nconst resp = $('Cobranças do cliente').first().json || {};\nconst sub = $('Assinatura no Asaas').first().json || {};\nconst lista = Array.isArray(resp.data) ? resp.data : [];\nconst br = iso => String(iso || '').slice(0, 10).split('-').reverse().join('/');\nconst hoje = P.hoje;\nconst ROT = { PENDING: 'Em aberto', OVERDUE: 'Vencida', RECEIVED: 'Paga', CONFIRMED: 'Paga', RECEIVED_IN_CASH: 'Paga', REFUNDED: 'Estornada', REFUND_REQUESTED: 'Estorno pedido', CHARGEBACK_REQUESTED: 'Contestada', AWAITING_RISK_ANALYSIS: 'Em análise' };\nconst cobrancas = lista\n  .filter(p => !p.deleted)\n  .map(p => ({ id: p.id, vencimento: br(p.dueDate), venc_iso: p.dueDate, valor: Number(p.value || 0).toFixed(2).replace('.', ','),\n    status: ROT[p.status] || p.status, aberta: ['PENDING', 'OVERDUE'].includes(p.status), vencida: p.status === 'OVERDUE',\n    pago_em: br(p.paymentDate || p.clientPaymentDate || ''), descricao: String(p.description || '').replace(/^RXSync — /, ''), link: p.invoiceUrl || '' }))\n  .sort((a, b) => String(b.venc_iso).localeCompare(String(a.venc_iso)));\nconst abertas = cobrancas.filter(c => c.aberta).sort((a, b) => String(a.venc_iso).localeCompare(String(b.venc_iso)));\nlet situacao = 'em_dia';\nif (P.modalidade === 'teste' && P.status !== 'Pago') situacao = P.status === 'Teste encerrado' ? 'teste_encerrado' : 'teste';\nif (abertas.some(c => c.vencida)) situacao = 'atrasada';\nif (P.suspenso_em || P.status === 'Suspenso') situacao = 'suspensa';\nif (P.status === 'Cancelado') situacao = 'cancelada';\n// DEC-223 (sql/108): quem paga por Pix combinado com a RXSync não vê as cobranças do Asaas, o \"Pagar agora\"\n// nem o \"Pagamento em atraso\". Suspensa e cancelada continuam aparecendo como são.\nconst pix = !!P.pix_combinado && !['suspensa', 'cancelada'].includes(situacao);\nif (pix) { situacao = 'pix_combinado'; abertas.length = 0; }\n// DEC-283 (sql/137): a conta em teste sem plano (cadastro progressivo) não tem plano, valor nem ciclo ainda; a página mostra\n// \"Escolher o plano\", com a data da primeira cobrança, o valor da Implantação completa e o e-mail do link.\nconst semPlano = !!P.sem_plano;\nconst assinatura = {\n  plano: semPlano ? '' : P.plano_nome, plano_chave: semPlano ? '' : P.plano_atual, ciclo: P.ciclo, forma: P.forma,\n  valor: semPlano ? '' : P.valor_mensal, situacao, cancelar_em: br(P.cancelar_em), trial_fim: br(P.trial_fim),\n  valor_setup: P.valor_setup || '', implantacao_suporte_ate: P.implantacao_suporte_ate || '',\n  proxima: abertas[0] || null, pix_combinado: pix,\n  sem_plano: semPlano, primeira_cobranca: semPlano ? br(P.primeira_cobranca) : '', implantacao_valor: P.implantacao_valor || '', email_cobranca: P.email_cobranca || '', franquia: P.franquia || '',\n  abertas,\n  // DEC-299 (sql/149): o mês grátis por indicação.\n  indicacao: P.indicacao || null,\n  cobranca_gerada: !!P.cobranca_gerada, em_teste_no_ar: P.modalidade === 'teste' && !!P.golive,\n  proximo_vencimento: pix ? '' : (abertas[0] ? abertas[0].vencimento : (sub && sub.nextDueDate && sub.status === 'ACTIVE' ? br(sub.nextDueDate) : '')),\n  historico: pix ? [] : cobrancas.slice(0, 12),\n  asaas_ok: !resp.error && !resp.errors\n};\nreturn [{ json: { resposta: { ok: true, assinatura } } }];\n"
       }
     },
     {
@@ -1057,7 +1057,7 @@
       "credentials": {
         "httpHeaderAuth": {
           "id": "tpM6JdCUzx0Nx4Js",
-          "name": "Asaas Sandbox"
+          "name": "Asaas"
         }
       }
     },
@@ -1336,7 +1336,7 @@
       "credentials": {
         "httpHeaderAuth": {
           "id": "tpM6JdCUzx0Nx4Js",
-          "name": "Asaas Sandbox"
+          "name": "Asaas"
         }
       }
     },

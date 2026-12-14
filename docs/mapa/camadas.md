@@ -36,7 +36,7 @@ outras camadas mostraram que não tem uso.
 **27 workflows, 1009 nós** (contados em 01/12/2026), todos ligados, todos com o tratamento de erro apontando para o 01 (menos o próprio 01).
 Credenciais (pelo nome, como estão nos nós): `Postgres RXSync` (233 nós), `Evolution API` (25 nós em 7 workflows, contados
 em 07/12/2026; era também a senha do `/notificar`, do 02, e das ferramentas da IA do 10 e do 12: desde a DEC-296, só nos
-nós que chamam a Evolution, no 05, 10, 12, 13, 23, 25 e 31), `Chatwoot - Bot Assistente RXSync` (35), `Resend` (27), `Asaas Sandbox` (25), `OpenAI account` (10),
+nós que chamam a Evolution, no 05, 10, 12, 13, 23, 25 e 31), `Chatwoot - Bot Assistente RXSync` (35), `Resend` (27), `Asaas` (25), `OpenAI account` (10),
 `Chatwoot - Admin` (9) e `Asaas webhook` (1). A `SerpAPI account` só a prospecção usava (o Jean a apaga, DEC-224).
 
 | Nº | Nome | Nós | Gatilhos (webhook e horário) | Credenciais | Pacote | Cenários |
@@ -57,14 +57,14 @@ nós que chamam a Evolution, no 05, 10, 12, 13, 23, 25 e 31), `Chatwoot - Bot As
 | 21 | Clientes - Liberar onboarding | 9 | a cada 10 min | Postgres RXSync, Resend | P02 | 1 |
 | 22 | Clientes - Receber onboarding | 24 | /onboarding | Postgres RXSync, Resend | P02 | 6 |
 | 23 | Clientes - Conexão e go-live | 71 | /conectar; a cada 1 min; a cada 10 min; ? | Postgres RXSync, Evolution API, Chatwoot - Admin, Resend | P02 | 18 |
-| 24 | Clientes - Painel da clínica | 87 | /autoedicao | Postgres RXSync, Resend, Chatwoot - Bot Assistente RXSync, Asaas Sandbox | P09 | 126 |
-| 25 | Clientes - Controle do teste grátis | 58 | a cada 1 h | Postgres RXSync, Resend, Evolution API, Chatwoot - Admin, Asaas Sandbox | P12 | 19 |
+| 24 | Clientes - Painel da clínica | 87 | /autoedicao | Postgres RXSync, Resend, Chatwoot - Bot Assistente RXSync, Asaas | P09 | 126 |
+| 25 | Clientes - Controle do teste grátis | 58 | a cada 1 h | Postgres RXSync, Resend, Evolution API, Chatwoot - Admin, Asaas | P12 | 19 |
 | 26 | Clientes - API para extensões | 17 | /api | Postgres RXSync | P16 | 5 |
 | 27 | Clientes - Avisos de eventos | 12 | a cada 1 min; /avisos-teste | Postgres RXSync | P16 | 2 |
 | 28 | Clientes - Envio de mensagens | 18 | a cada 1 min | Postgres RXSync, Chatwoot - Bot Assistente RXSync, Chatwoot - Admin | P16 | 2 |
 | 29 | Clientes - Entrada do painel | 15 | /painel-entrada | Postgres RXSync, Resend | P09 | 65 |
-| 30 | Financeiro - Cobrança Asaas | 71 | a cada 15 min; /cobrar-agora; /link-pagamento; /asaas | Postgres RXSync, Asaas Sandbox, Resend, Asaas webhook | P11 | 21 |
-| 31 | Financeiro - Gestão de assinantes | 89 | cron 10 8 * * *; a cada 15 min | Postgres RXSync, Asaas Sandbox, Resend, Evolution API, Chatwoot - Admin | P11 | 26 |
+| 30 | Financeiro - Cobrança Asaas | 71 | a cada 15 min; /cobrar-agora; /link-pagamento; /asaas | Postgres RXSync, Asaas, Resend, Asaas webhook | P11 | 21 |
+| 31 | Financeiro - Gestão de assinantes | 89 | cron 10 8 * * *; a cada 15 min | Postgres RXSync, Asaas, Resend, Evolution API, Chatwoot - Admin | P11 | 26 |
 | 32 | Financeiro - Pagamento das consultas | 33 | /pagamento-clinica; chamado por outro workflow; /asaas-clinica; a cada 15 min | Postgres RXSync | P08 | 25 |
 | 40 | Site - Mini teste | 31 | /mini-teste-iniciar; /mini-teste-mensagem | Postgres RXSync, OpenAI account | P01 | 4 |
 | 41 | Site - E-mail e formulário | 22 | /email-recebido; /formulario-site | Resend, Postgres RXSync | P01 | 11 |
@@ -254,7 +254,7 @@ olhou os 34 e-mails no Gmail e no Outlook. **Sem teste:** o texto das mensagens 
 | --- | --- | --- | --- |
 | Evolution API (`rxsync-evolution-93znus-2c5a61-187-127-49-110.sslip.io`) | WhatsApp das clínicas | credencial `Evolution API`; chamam a Evolution de verdade: 05, 10, 12, 13, 23, 25 e 31 | P02, P03 |
 | Chatwoot (`rxsync-chatwoot-7680ea-187-127-49-110.sslip.io`) | as conversas e as caixas das clínicas (o chat do site saiu, DEC-288) | credenciais `Chatwoot - Bot…` e `Chatwoot - Admin`; webhook assinado do 10; `config_segredos` | P03, P07, P19 |
-| Asaas da RXSync (produção desde o `sql/205`, DEC-388) | assinatura, taxa e cobrança das clínicas | credenciais `Asaas Sandbox` e `Asaas webhook`; `/webhook/asaas`; `rx_asaas_api` | P11 |
+| Asaas da RXSync (produção desde o `sql/205`, DEC-388) | assinatura, taxa e cobrança das clínicas | credenciais `Asaas` e `Asaas webhook`; `/webhook/asaas`; `rx_asaas_api` | P11 |
 | Asaas de cada clínica | link de pagamento por consulta | a chave cifrada em `integracoes_pagamento`; `/webhook/asaas-clinica` | P08 |
 | Resend | e-mails enviados e recebidos | credencial `Resend`; `/webhook/email-recebido` (assinado) | P18, P01 |
 | OpenAI | a assistente, o assistente de gestão, o mini teste, a IA da Central, áudio, fotos e PDFs | credencial `OpenAI account` | P03, P10, P01, P13 |

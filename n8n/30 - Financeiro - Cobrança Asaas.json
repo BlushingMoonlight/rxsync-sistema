@@ -216,7 +216,7 @@
       "credentials": {
         "httpHeaderAuth": {
           "id": "tpM6JdCUzx0Nx4Js",
-          "name": "Asaas Sandbox"
+          "name": "Asaas"
         }
       }
     },
@@ -290,7 +290,7 @@
       "credentials": {
         "httpHeaderAuth": {
           "id": "tpM6JdCUzx0Nx4Js",
-          "name": "Asaas Sandbox"
+          "name": "Asaas"
         }
       }
     },
@@ -364,7 +364,7 @@
       "credentials": {
         "httpHeaderAuth": {
           "id": "tpM6JdCUzx0Nx4Js",
-          "name": "Asaas Sandbox"
+          "name": "Asaas"
         }
       }
     },
@@ -404,7 +404,7 @@
       "credentials": {
         "httpHeaderAuth": {
           "id": "tpM6JdCUzx0Nx4Js",
-          "name": "Asaas Sandbox"
+          "name": "Asaas"
         }
       }
     },
@@ -440,7 +440,7 @@
       "credentials": {
         "httpHeaderAuth": {
           "id": "tpM6JdCUzx0Nx4Js",
-          "name": "Asaas Sandbox"
+          "name": "Asaas"
         }
       }
     },
@@ -514,7 +514,7 @@
       "credentials": {
         "httpHeaderAuth": {
           "id": "tpM6JdCUzx0Nx4Js",
-          "name": "Asaas Sandbox"
+          "name": "Asaas"
         }
       }
     },
@@ -622,7 +622,7 @@
           "mappingMode": "defineBelow",
           "value": {
             "categoria": "financeiro",
-            "texto": "=💳 Cobrança criada no Asaas\n\n{{ $('Montar e-mail').item.json.nome_exibicao }}\nCliente: {{ $('Montar e-mail').item.json.cliente_id }}\nTipo: {{ $('Montar e-mail').item.json.tipo === 'taxa' ? 'Implantação completa' : ($('Montar e-mail').item.json.tipo === 'teste' ? 'fim do teste' : 'contrato novo') }}\n{{ $('Montar e-mail').item.json.tipo === 'taxa' ? '' : 'Plano ' + $('Montar e-mail').item.json.plano + ' (' + $('Montar e-mail').item.json.descricao_ciclo + '): R$ ' + $('Montar e-mail').item.json.valor + '\\n' }}{{ Number($('Montar e-mail').item.json.taxa_valor) > 0 ? 'Implantação completa: R$ ' + $('Montar e-mail').item.json.taxa_valor + '\\n' : '' }}Vencimento: {{ $('Montar e-mail').item.json.vencimento }}\n\n{{ $('Montar e-mail').item.json.sem_avisos === true ? 'Sem e-mail à clínica: os avisos do Asaas estão desligados para ela (sandbox, DEC-188).' : 'Link enviado por e-mail. Quando pagar, o status vira Pago sozinho.' }}"
+            "texto": "=💳 Cobrança criada no Asaas\n\n{{ $('Montar e-mail').item.json.nome_exibicao }}\nCliente: {{ $('Montar e-mail').item.json.cliente_id }}\nTipo: {{ $('Montar e-mail').item.json.tipo === 'taxa' ? 'Implantação completa' : ($('Montar e-mail').item.json.tipo === 'teste' ? 'fim do teste' : 'contrato novo') }}\n{{ $('Montar e-mail').item.json.tipo === 'taxa' ? '' : 'Plano ' + $('Montar e-mail').item.json.plano + ' (' + $('Montar e-mail').item.json.descricao_ciclo + '): R$ ' + $('Montar e-mail').item.json.valor + '\\n' }}{{ Number($('Montar e-mail').item.json.taxa_valor) > 0 ? 'Implantação completa: R$ ' + $('Montar e-mail').item.json.taxa_valor + '\\n' : '' }}Vencimento: {{ $('Montar e-mail').item.json.vencimento }}\n\n{{ $('Montar e-mail').item.json.sem_avisos === true ? 'Sem e-mail à clínica: os avisos do Asaas estão desligados para ela (DEC-188).' : 'Link enviado por e-mail. Quando pagar, o status vira Pago sozinho.' }}"
           },
           "matchingColumns": [],
           "schema": [
@@ -882,7 +882,7 @@
       "credentials": {
         "httpHeaderAuth": {
           "id": "tpM6JdCUzx0Nx4Js",
-          "name": "Asaas Sandbox"
+          "name": "Asaas"
         }
       }
     },
@@ -1769,7 +1769,7 @@
       "credentials": {
         "httpHeaderAuth": {
           "id": "tpM6JdCUzx0Nx4Js",
-          "name": "Asaas Sandbox"
+          "name": "Asaas"
         }
       }
     },
@@ -2023,7 +2023,7 @@
     },
     {
       "id": "82c7c616-5a23-41a4-a69b-0549347a4d3d",
-      "name": "Nota: Sair do sandbox",
+      "name": "Nota: Asaas da RXSync",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
@@ -2031,7 +2031,7 @@
         2000
       ],
       "parameters": {
-        "content": "## Sair do sandbox do Asaas (lista completa)\n\n**1. Endereço da API — num lugar só (#66, sql/062):** a `rx_asaas_api()` devolve o endereço conforme a `central_config.asaas_ambiente` (`sandbox` ou `producao`), e os 6 nós que falam com o Asaas da RXSync o leem do banco (30 Quem cobrar e Entender evento, 31 Config e Montar pedido (Asaas), 24 Achar pelo token, 25 Classificar). Para trocar: `UPDATE central_config SET valor = 'producao' WHERE chave = 'asaas_ambiente';` **só junto com o passo 2** (a chave tem de ser da produção). O 32 (o Asaas de cada clínica) não usa isto.\n\n**2. Chave:** abra a credencial **Asaas Sandbox** (Credentials) e cole a chave de PRODUÇÃO no lugar da atual. Todos os nós que falam com o Asaas da RXSync (25, em 4 workflows: 24 tem 4, 25 tem 3, 30 tem 9 e 31 tem 9) usam essa credencial, então não precisa mexer neles. Se quiser, renomeie a credencial para \"Asaas\".\n\n**3. Webhook:** na conta de produção do Asaas, cadastre o webhook apontando para o nó **Webhook (Asaas)** deste workflow, com o mesmo token de acesso que ele confere.\n\n**4. Nota fiscal:** se for emitir, ligue `NFSE.ativo` nos nós Quem cobrar e Entender evento (com o código de serviço do contador).\n\n**5. Cadastro:** clientes de teste com `asaas_cliente_id` do sandbox não existem na produção. Limpe as colunas asaas_* dessas linhas e deixe a clínica de teste da cobrança como interna (tudo no mesmo SQL que liga a produção; DEC-185, adiada). O \"Ler cadastros\" deste workflow já deixa de fora, na produção, a clínica de teste da cobrança.",
+        "content": "## Asaas da RXSync (na produção desde o sql/205, DEC-388)\n\n**1. Endereço da API — num lugar só (#66, sql/062):** a `rx_asaas_api()` devolve o endereço conforme a `central_config.asaas_ambiente` (`producao` desde o `sql/205`), e os 6 nós que falam com o Asaas da RXSync o leem do banco (30 Quem cobrar e Entender evento, 31 Config e Montar pedido (Asaas), 24 Achar pelo token, 25 Classificar). A chave e o endereço precisam bater: a `asaas_ambiente` só muda por SQL, junto com a chave da credencial. O 32 (o Asaas de cada clínica) não usa isto.\n\n**2. Chave:** a credencial **Asaas** (Credentials) guarda a chave de produção. Todos os nós que falam com o Asaas da RXSync (25, em 4 workflows: 24 tem 4, 25 tem 3, 30 tem 9 e 31 tem 9) usam essa credencial; trocar a chave não pede mexer neles.\n\n**3. Webhook:** o aviso da conta de produção do Asaas chega ao nó **Webhook (Asaas)** deste workflow, com o token de acesso que ele confere.\n\n**4. Nota fiscal:** se for emitir, ligue `NFSE.ativo` nos nós Quem cobrar e Entender evento (com o código de serviço do contador).\n\n**5. Cadastro:** o `sql/205` tirou os números do sandbox das clínicas de teste, e a clínica de teste da cobrança é interna. O \"Ler cadastros\" deste workflow deixa de fora, na produção, a clínica de teste da cobrança.",
         "height": 620,
         "width": 760,
         "color": 3
@@ -2302,7 +2302,7 @@
       "credentials": {
         "httpHeaderAuth": {
           "id": "tpM6JdCUzx0Nx4Js",
-          "name": "Asaas Sandbox"
+          "name": "Asaas"
         }
       }
     },
