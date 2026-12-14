@@ -239,12 +239,12 @@ olhou os 34 e-mails no Gmail e no Outlook. **Sem teste:** o texto das mensagens 
 | Actions daqui: `publicar.yml` (SQL e workflows na `main`), `backup.yml` (a cópia do n8n e o `backup-agora`), `conferir.yml` (verificar em todo PR, testes só quando o PR mexe no que eles testam e uma vez por dia na `main`, ADR 0016), `aviso-testes.yml` (a Issue quando os testes do dia falham, aqui ou no site), `central.yml` (coleta do GitHub para a Central), `etiquetas.yml` (etiquetas das Issues) | `.github/workflows/` | P17 (o `central.yml` alimenta o P13) |
 | Action do site: `conferir.yml` (verificar_site, testes de tela no Chrome, testes do painel no Safari) | `rxsync/.github/workflows/` | P17 |
 | Modelos e arquivos: `pull_request_template.md` (os dois), `ISSUE_TEMPLATE/pendencia.md` e `config.yml`, `etiquetas.json`, `backup-agora` | `.github/` | P17 |
-| Scripts daqui (20, mais o molde `ia_conferir_caminhos.js` e a lista `ajustes_assistente.json`) | `aplicar_sql.mjs`, `backup_n8n.mjs`, `caminhos_conferir.mjs`, `central_github.mjs`, `conferir_publicacao.mjs`, `etiquetas.mjs`, `ia_listas.mjs`, `n8n_00.mjs`, `n8n_api.mjs`, `publicacao.mjs`, `publicar_n8n.mjs`, `rodar_cenarios.mjs`, `rodar_testes.mjs`, `simular_workflow.mjs`, `testar_assinaturas.mjs`, `testar_publicacao.mjs`, `trava_email_teste.mjs`, `vapid_teste.mjs`, `verificar.mjs`, `historico/recursos_antes_depois.mjs` | P17 |
+| Scripts daqui (20, mais o molde `ia_conferir_caminhos.js` e a lista `ajustes_assistente.json`) | `aplicar_sql.mjs`, `backup_n8n.mjs`, `caminhos_conferir.mjs`, `central_github.mjs`, `conferir_publicacao.mjs`, `etiquetas.mjs`, `ia_listas.mjs`, `n8n_00.mjs`, `n8n_api.mjs`, `publicacao.mjs`, `publicar_n8n.mjs`, `retentativa.mjs`, `rodar_cenarios.mjs`, `rodar_testes.mjs`, `simular_workflow.mjs`, `testar_assinaturas.mjs`, `testar_publicacao.mjs`, `testar_retentativa.mjs`, `trava_email_teste.mjs`, `vapid_teste.mjs`, `verificar.mjs`, `historico/recursos_antes_depois.mjs` | P17 |
 | Cenários do simulador (865 + 42 SQL) | `scripts/cenarios/` | do pacote do workflow |
 | Scripts do site (60) | `rxsync/scripts/` (os testes estão na camada 3; aqui os montadores, o `verificar_site.mjs`, o `csp.mjs`, o `central_simulado.mjs` e o `testes_tela.mjs`) | P17 |
 | Listas: `scripts/caminhos_validos.json` (as duas cópias) e `rxsync/scripts/precos_oficiais.json` | os dois repositórios | P17 e P11 |
 
-**Teste:** `testar_publicacao.mjs`, `conferir_publicacao.mjs`, `testar_assinaturas.mjs` (a assinatura do 00 e dos webhooks),
+**Teste:** `testar_publicacao.mjs`, `testar_retentativa.mjs` (a nova tentativa na falha de rede, DEC-387), `conferir_publicacao.mjs`, `testar_assinaturas.mjs` (a assinatura do 00 e dos webhooks),
 `vapid_teste.mjs`, `trava_email_teste.mjs`; os verificadores conferem a si mesmos só pelo uso. **Sem teste:** as Actions
 (o YAML roda só no GitHub); a publicação de verdade contra o n8n; o `backup.yml` contra a API do n8n.
 

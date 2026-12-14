@@ -462,7 +462,7 @@ e segredos, SQL livre, apagar clínica, ligar ou desligar workflow, modo suporte
 | # | Funcionalidade | O que faz | Onde | Quem | Plano | Situação | DEC · Issue |
 |---|---|---|---|---|---|---|---|
 | 7.29 | Prazos de guarda | Tabela do `banco.md` seção 10 | 03, 40, 24, 29 | rotina | — | ✅ | DEC-051 · #158 |
-| 7.30 | Action "Publicar no banco e no n8n" | SQL em ordem e workflows alterados | `.github/workflows/publicar.yml` | Merge | — | ✅ (compara com o último commit publicado; só os SQL que faltam) | DEC-080, DEC-141 |
+| 7.30 | Action "Publicar no banco e no n8n" | SQL em ordem e workflows alterados | `.github/workflows/publicar.yml` | Merge | — | ✅ (compara com o último commit publicado; só os SQL que faltam; tenta de novo na falha de rede) | DEC-080, DEC-141, DEC-387 |
 | 7.31 | Action "Cópia diária" | n8n → `n8n/` às 6h ou com `backup-agora` | `backup.yml` | rotina | — | ✅ | DEC-005 |
 | 7.32 | Action "Conferir pull request" | `verificar.mjs` e, desde o PR B da #191, os cenários e os testes num Postgres só do teste (`rodar_testes.mjs`) | `conferir.yml` | PR | — | ✅ | — |
 | 7.33 | Action "Sincronizar etiquetas" | `.github/etiquetas.json` | `etiquetas.yml` | Merge | — | ✅ | DEC-007 |
