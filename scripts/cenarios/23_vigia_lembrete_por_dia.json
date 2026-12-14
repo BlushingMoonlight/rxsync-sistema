@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 23 (DEC-386): a queda confirmada de sexta à noite (11/12/2026, 20h05) continua no sábado de manhã; o alerta já saiu e a vigia já religou. Esperado: um lembrete ao Jean pelo mesmo canal do alerta da queda (Notificar (conexão), Alertas), na primeira checagem entre 9h e 18h, e a marca lembrete_em do dia; sem e-mail novo à clínica e sem religar de novo. Antes, depois do primeiro alerta nada mais saía. (antes: psql -c \"INSERT INTO estado_workflows (workflow, chave, valor) VALUES ('23_conexao', 'pag-ess', jsonb_build_object('falhas', 150, 'avisado', true, 'clinica', true, 'religou', true, 'desde', '11/12/2026, 20:05:00'))\")",
+  "_sobre": "Workflow 23 (DEC-386): a queda confirmada de sexta à noite (11/12/2026, 20h05) continua no sábado de manhã; o alerta já saiu. Esperado: um lembrete ao Jean pelo mesmo canal do alerta da queda (Notificar (conexão), Alertas), na primeira checagem entre 9h e 18h, e a marca lembrete_em do dia; sem e-mail novo à clínica e sem religar de novo. Antes, depois do primeiro alerta nada mais saía. (antes: psql -c \"INSERT INTO estado_workflows (workflow, chave, valor) VALUES ('23_conexao', 'pag-ess', jsonb_build_object('falhas', 150, 'avisado', true, 'clinica', true, 'religou', true, 'desde', '11/12/2026, 20:05:00'))\")",
   "inicio": "Mudou a conexão?",
   "itens": [
     {
@@ -42,7 +42,8 @@
     "Notificar (conexão)",
     "Lembrete: o WhatsApp continua DESCONECTADO",
     "Fora do ar desde 11/12/2026, 20:05:00",
-    "Banco depois: [{\"lembrete_em\":\"2026-12-12\"}]"
+    "Banco depois: [{\"lembrete_em\":\"2026-12-12\"}]",
+    "há 13 horas"
   ],
   "_nao_espera": [
     "Avisar a clínica (WhatsApp caiu)",

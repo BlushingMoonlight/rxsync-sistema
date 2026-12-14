@@ -21,7 +21,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-387**; a DEC-386 (a vigia sem a clínica interna, o "Restart" do `close` sem código e o lembrete por dia) já entrou; a DEC-385 (a queda geral da vigia sem a clínica que já estava fora e a coleta do 05 com a lista da vigia) já entrou; a DEC-384 (o acabamento da tela das perguntas com o Reservio e o comentário da `rx_painel_token`) já entrou; a DEC-383 (o código da tela das perguntas com o Reservio) já entrou; a DEC-382 (a agenda por médico com o Reservio sem esperar o suporte) e a DEC-381 (a tela das perguntas com o Reservio, o encaixe, #491) já entraram; a DEC-378, a DEC-379 e a DEC-380 (as respostas da proposta de 07/12 da #265, o Pacote F e o `painel_precisa.mjs`) já entraram; a DEC-377 (o Pacote D da #265, o `csp_comum.mjs` do site) já entrou; a DEC-376 (o Pacote C da #265, a `chave_interna`) já entrou; a DEC-375 (as perguntas antes de agendar com o Reservio, o servidor, #220) já entrou; a DEC-374 e a DEC-373 já entraram (#489); a DEC-372 (o horário sem conferência no 13, #488) já entrou; a DEC-371 (as sobras do #479: a grade e a remarcação com o Reservio, #220) e a DEC-370 (o feriado ao criar e os livres sem o "LIMIT 400") já entraram; a DEC-369 (o painel do arrastar para remarcar), a DEC-368 (o assistente de gestão e o serviço do Reservio, #220), a DEC-367 (o refino visual), a DEC-366 (o servidor do aviso do arrastar para remarcar), a DEC-365 (a parte 1 do Reservio, #220), a DEC-364 (os avisos do workflow 10), a DEC-363 (o arrastar para remarcar), a DEC-362 (o Pacote B da #265), a DEC-360 e a DEC-361 já entraram; estão reservadas a DEC-354 (do #450, tirar uma clínica do programa de indicação) e a DEC-356; a DEC-355, a DEC-357 (do #470, o registro e o limite da leitura do orquestrador), a DEC-358 e a DEC-359 já entraram; a DEC-347 está reservada para outro PR; a DEC-342 é do #450 (indicação); as DEC-295 a DEC-310 são dos PRs da pilha aberta em 08/12/2026, e as DEC-311 a DEC-313, dos consertos do Reservio),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-387**; a DEC-386 (a vigia sem a clínica interna e o lembrete por dia) já entrou; a DEC-385 (a queda geral da vigia sem a clínica que já estava fora e a coleta do 05 com a lista da vigia) já entrou; a DEC-384 (o acabamento da tela das perguntas com o Reservio e o comentário da `rx_painel_token`) já entrou; a DEC-383 (o código da tela das perguntas com o Reservio) já entrou; a DEC-382 (a agenda por médico com o Reservio sem esperar o suporte) e a DEC-381 (a tela das perguntas com o Reservio, o encaixe, #491) já entraram; a DEC-378, a DEC-379 e a DEC-380 (as respostas da proposta de 07/12 da #265, o Pacote F e o `painel_precisa.mjs`) já entraram; a DEC-377 (o Pacote D da #265, o `csp_comum.mjs` do site) já entrou; a DEC-376 (o Pacote C da #265, a `chave_interna`) já entrou; a DEC-375 (as perguntas antes de agendar com o Reservio, o servidor, #220) já entrou; a DEC-374 e a DEC-373 já entraram (#489); a DEC-372 (o horário sem conferência no 13, #488) já entrou; a DEC-371 (as sobras do #479: a grade e a remarcação com o Reservio, #220) e a DEC-370 (o feriado ao criar e os livres sem o "LIMIT 400") já entraram; a DEC-369 (o painel do arrastar para remarcar), a DEC-368 (o assistente de gestão e o serviço do Reservio, #220), a DEC-367 (o refino visual), a DEC-366 (o servidor do aviso do arrastar para remarcar), a DEC-365 (a parte 1 do Reservio, #220), a DEC-364 (os avisos do workflow 10), a DEC-363 (o arrastar para remarcar), a DEC-362 (o Pacote B da #265), a DEC-360 e a DEC-361 já entraram; estão reservadas a DEC-354 (do #450, tirar uma clínica do programa de indicação) e a DEC-356; a DEC-355, a DEC-357 (do #470, o registro e o limite da leitura do orquestrador), a DEC-358 e a DEC-359 já entraram; a DEC-347 está reservada para outro PR; a DEC-342 é do #450 (indicação); as DEC-295 a DEC-310 são dos PRs da pilha aberta em 08/12/2026, e as DEC-311 a DEC-313, dos consertos do Reservio),
 correspondente.
 
 ## Índice
@@ -287,7 +287,7 @@ correspondente.
 | [DEC-249](#dec-249) | O n8n de hoje usa SQLite: os workflows e as credenciais (criptografadas, com a mesma chave) passam pela linha de comando do n8n; o fuso fica `Europe/Berlin`; o ensaio 2 e a janela em 04/12, a trilha 3 em 05/12 e o fim em 06/12 | vigente; as datas da trilha 3 e do fim, substituídas pela DEC-253; o fuso, pela DEC-256 | — |
 | [DEC-250](#dec-250) | Os domínios antigos (`app.` e `api.`) e o DNS saem no dia do fim, depois da 7.2, sem o registro de acessos do Traefik: tirar do Dokploy, conferir a clínica CLI-904 e apagar o DNS; se algo quebrar, o domínio volta | vigente | — |
 | [DEC-251](#dec-251) | O "Reconectar ou trocar o número" mostra o código direto, sem religar antes: com a conexão travada (`connecting`), o 23 desfaz a sessão (o logout da Evolution) antes de pedir o código; no celular da clínica, o código de números; o "Reconectar" da faixa já começa | vigente | — |
-| [DEC-252](#dec-252) | A vigia religa sozinha a conexão travada (`connecting`), uma vez por queda (o "Restart" da Evolution), e nunca desconecta ninguém; o alerta da queda traz o motivo guardado pela Evolution | vigente; as 2 checagens, pela DEC-257; o `close` sem código desta queda também religa, pela DEC-386 | — |
+| [DEC-252](#dec-252) | A vigia religa sozinha a conexão travada (`connecting`), uma vez por queda (o "Restart" da Evolution), e nunca desconecta ninguém; o alerta da queda traz o motivo guardado pela Evolution | vigente; as 2 checagens, pela DEC-257 | — |
 | [DEC-253](#dec-253) | Tudo do RXSync fecha em 04/12/2026: a trilha 3 logo depois da trilha 2 e antes de a clínica CLI-904 reconectar o WhatsApp (ela lê o código uma vez só), depois o conserto do WhatsApp, o fim, o Asaas e a fila | vigente; a parada do Chatwoot na trilha 3, substituída pela DEC-255 | — |
 | [DEC-254](#dec-254) | O "Lead sem aceite" não tem data nem IP de aceite (o 20 grava os dois só no aceite; o `sql/119` limpa os que ficaram); o cadastro novo, lead e aceite, vai ao Jean por e-mail com o nome, o telefone, o código e o passo | vigente | — |
 | [DEC-255](#dec-255) | A trilha 3 só da Evolution, num Postgres dentro do Compose dela (`rxsync-evolution-pg`); o Chatwoot fica no Postgres do próprio Compose; a importação do Chatwoot sai; a chave geral da Evolution e o Redis trocados no fim | vigente | — |
@@ -380,7 +380,7 @@ correspondente.
 | [DEC-383](#dec-383) | A tela das perguntas antes de agendar com o Reservio no código: o 24 (a chave `func_preconsulta_reservio` e o `reservio_servico_id` na pergunta, só entre os serviços oferecidos) e o painel (a chave, o "Vale para", as etiquetas e o estado "Pausada com o Reservio") | vigente | — |
 | [DEC-384](#dec-384) | O acabamento da tela das perguntas com o Reservio: o estado "Pausada com o Reservio" e a linha da chave nova em "O que ela faz" pela `rsvOn()` (o Reservio ligado e conectado), o rótulo "Serviço do Reservio" uma vez só e o status do 12 só com o Reservio ligado; o comentário da `rx_painel_token` com a `chave_interna` (`sql/204`) | vigente | — |
 | [DEC-385](#dec-385) | A queda de uma clínica só não vira "queda geral" na vigia do 23 (a conta usa só as clínicas no ar, as que caíram há até 30 minutos e as que caíram numa queda geral), e o 05 olha as mesmas clínicas que a vigia (também a parada pela desconexão e a com o teste aberto) | vigente | o 23 contava todas as vigiadas; o 05 pedia `ativo` SIM e a caixa do WhatsApp |
-| [DEC-386](#dec-386) | A vigia do 23 e a coleta do 05 sem a clínica interna (a CLI-000 e a marca `interna`); o "Restart" também na queda `close` sem código guardado nesta queda (uma vez por queda); um lembrete por dia ao Jean, entre 9h e 18h, enquanto a queda confirmada continuar | vigente | o 23 religava só o `connecting` e avisava a queda uma vez só |
+| [DEC-386](#dec-386) | A vigia do 23 e a coleta do 05 sem a clínica interna (a CLI-000 e a marca `interna`); um lembrete por dia ao Jean, entre 9h e 18h, enquanto a queda confirmada continuar | vigente | o 23 avisava a queda uma vez só |
 | [DEC-374](#dec-374) | As perguntas antes de agendar com o Reservio: perguntas e respostas só na RXSync (nunca no Reservio), depois da escolha do horário e antes da reserva, gerais ou de um serviço do Reservio, com uma chave própria que entra desligada; vêm antes da agenda por médico | vigente | — |
 | [DEC-373](#dec-373) | A agenda por médico com o Reservio: o médico da RXSync é um profissional de lá (escolhido pela clínica), a grade e os tipos da RXSync escondidos, o modo médicos só liga com tudo pronto, e o código só começa depois da resposta do suporte do Reservio | vigente | — |
 | [DEC-372](#dec-372) | O assistente de gestão com o Reservio: o pedido que iria com o `forcar` e o horário sem conferência (inválido, ou o `reservio_ocupado` vazio) volta com `erro: horario`; o horário que o Postgres recusa não para o "Ler cadastro (ação)"; as instruções usam o `rx_agenda_reservio_exige`; só o 13 muda | vigente | — |
@@ -6611,7 +6611,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Por quê:** o "Restart" não mexe na sessão da clínica; o que a DEC-243 temia ("sem ninguém olhando") era desfazer a
   sessão, e isso continua proibido para a vigia. O motivo no alerta encurta o diagnóstico da próxima queda.
 - **Substitui:** o "Descartado" da DEC-243, na parte do "Restart" sozinho.
-- **Situação:** vigente; as "2 checagens seguidas" (20 minutos), substituídas pela DEC-257 (10 minutos, com 3 checagens de 5 em 5); o "com `close`, não religa", substituído pela [DEC-386](#dec-386) (o `close` sem código guardado nesta queda também religa, uma vez).
+- **Situação:** vigente; as "2 checagens seguidas" (20 minutos), substituídas pela DEC-257 (10 minutos, com 3 checagens de 5 em 5).
 - **Código antigo:** —
 - **Origem:** o plano do #327; o workflow 23.
 - **Mapa:** [clientes](mapa/clientes.md), [funcionalidades](mapa/funcionalidades.md)
@@ -11962,39 +11962,34 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
   `23_vigia_queda_geral_uma_fica` e `05_whatsapp_mesma_lista_da_vigia`.
 
 ### DEC-386
-**A vigia sem a clínica interna, o "Restart" também no `close` sem código e um lembrete por dia ao Jean**
+**A vigia sem a clínica interna e um lembrete por dia ao Jean enquanto a queda continua**
 - **Data:** 14/12/2026.
 - **Contexto:** continuação da DEC-385. O WhatsApp da clínica CLI-904 caiu de novo e de novo (10/12 e 11/12/2026); em
   11/12, às 20h05 (sexta à noite), caiu em `close` sem código novo guardado pela Evolution (só o 401 de 10/12, de antes
-  da última vez conectado) e ficou 2 dias e meio fora: a vigia não religava o `close` (DEC-252) e o alerta, único, ninguém
-  viu até segunda. A clínica interna da RXSync (CLI-000, sem WhatsApp de verdade, `erro` desde 18/10/2026) seguia na
-  vigia do 23 e na coleta do 05. O fluxo: `docs/planos/2026-12-04-whatsapp-que-cai.md`, seção 9.2.
+  da última vez conectado) e ficou 2 dias e meio fora: o alerta, único, ninguém viu até segunda. A clínica interna da
+  RXSync (CLI-000, sem WhatsApp de verdade, `erro` desde 18/10/2026) seguia na vigia do 23 e na coleta do 05. O fluxo:
+  `docs/planos/2026-12-04-whatsapp-que-cai.md`, seção 9.2.
 - **Decisão:**
   - **a clínica interna fora:** o "Ler cadastros (vigia)" e o "Quem vigiar" do 23 e o "Quem vigiar" do 05 deixam de
     fora a CLI-000 (ela não tem a marca `interna`, por isso pelo código) e qualquer clínica com `interna` = SIM. A linha
     dela na `estado_workflows` e na `central_whatsapp` sai na rodada seguinte, como a de quem sai do ar;
-  - **o "Restart" do `close`:** na queda confirmada em `close` **sem código guardado nesta queda** (depois da última vez
-    conectado, a marca `aberto_em`), a vigia faz o mesmo "Restart" da DEC-252 (o nó "Religar a conexão travada",
-    `POST /instance/restart/<instância da própria clínica>`, a mesma credencial), **uma vez por queda** (a marca
-    `religou`), nunca numa queda geral, e avisa o Jean ("🔁 A vigia religou o WhatsApp fechado"). Com um código desta
-    queda (401, 403, 402 ou 406), o WhatsApp recusou: não religa. Não voltou: segue como hoje (o alerta, o e-mail, a
-    faixa, a assistente parada);
   - **o lembrete:** enquanto a queda confirmada continuar, um lembrete por dia ao Jean pelo mesmo canal do alerta da
-    queda (o "Notificar (conexão)", Alertas pelo 02): "⏰ Lembrete: o WhatsApp continua DESCONECTADO", com o "desde" e o
-    motivo, na primeira checagem entre 9h e 18h (Brasília), todos os dias da semana; não sai no mesmo dia do primeiro
-    alerta (a marca `avisado_dia`) nem duas vezes no mesmo dia (a marca `lembrete_em`). A volta zera as marcas.
-- **Por quê:** a queda `close` sem código é a que a Evolution devia retomar sozinha (a v2.3.8 só guarda o código quando
-  não volta); o "Restart" pela sessão guardada não mexe no aparelho da clínica (DEC-252). Um alerta único, numa sexta à
-  noite, se perde; um lembrete por dia em horário comercial não deixa a clínica parada sem ninguém agir. A clínica
-  interna não tem WhatsApp de verdade e só poluía a conta.
-- **Descartado:** marcar a CLI-000 com `interna` = SIM (muda a cobrança e os outros workflows que olham a marca: fica
-  nas Pendências do PR); um lembrete só de segunda a sexta (o de 11/12 caiu na sexta e só seria lembrado na segunda);
-  mudar o mínimo de 3 clínicas da queda geral (é pergunta ao Jean, no PR).
-- **Situação:** vigente. Substitui em parte a [DEC-252](#dec-252) (o "com `close`, não religa") e completa a
-  [DEC-385](#dec-385).
-- **Código antigo:** o 23 religava só o `connecting`; depois do primeiro alerta, nada mais saía; a CLI-000 entrava na
-  vigia e na coleta.
+    queda (o "Notificar (conexão)", Alertas pelo 02): "⏰ Lembrete: o WhatsApp continua DESCONECTADO", com o "desde", há
+    quanto tempo (em minutos, horas ou dias) e o motivo, na primeira checagem entre 9h e 18h (Brasília), todos os dias da
+    semana; não sai no dia do primeiro alerta (a marca `avisado_dia`) nem duas vezes no mesmo dia (a marca
+    `lembrete_em`). A volta zera as marcas. A queda que já estava avisada antes desta decisão (sem `avisado_dia`) recebe
+    o lembrete na primeira checagem em horário comercial depois da publicação, mesmo que o alerta tenha saído no mesmo dia.
+- **Por quê:** um alerta único, numa sexta à noite, se perde; um lembrete por dia em horário comercial não deixa a clínica
+  parada sem ninguém agir. A clínica interna não tem WhatsApp de verdade e só poluía a conta.
+- **Descartado:** o "Restart" (DEC-252) também no `close` sem código: a Evolution v2.3.8 recusa o `POST
+  /instance/restart` com a instância em `close` ("instance is not connected", conferido no código da versão), então só
+  gastaria a marca `religou` e mandaria o alerta de recusa; outro caminho (o `GET /instance/connect`) é decisão do Jean,
+  nas Pendências do PR. Marcar a CLI-000 com `interna` = SIM (muda a cobrança e os outros workflows que olham a marca:
+  nas Pendências). Um lembrete só de segunda a sexta (o de 11/12 caiu na sexta e só seria lembrado na segunda). Mudar o
+  mínimo de 3 clínicas da queda geral (é pergunta ao Jean, no PR).
+- **Situação:** vigente. Completa a [DEC-385](#dec-385).
+- **Código antigo:** depois do primeiro alerta, nada mais saía; a CLI-000 entrava na vigia e na coleta.
 - **Origem:** o pedido do Jean de 14/12/2026 (a continuação do #497).
 - **Mapa:** `docs/mapa/clientes.md` (a vigia do 23) e `docs/mapa/central.md` (o 05). Cenários `23_vigia_sem_a_interna`,
-  `05_whatsapp_sem_a_interna`, `23_vigia_close_sem_codigo_religa`, `23_vigia_close_sem_codigo_religa_uma_vez`,
-  `23_vigia_lembrete_por_dia`, `23_vigia_lembrete_uma_vez_por_dia` e `23_vigia_lembrete_fora_do_horario`.
+  `05_whatsapp_sem_a_interna`, `23_vigia_lembrete_por_dia`, `23_vigia_lembrete_uma_vez_por_dia` e
+  `23_vigia_lembrete_fora_do_horario`.
