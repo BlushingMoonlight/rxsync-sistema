@@ -1,4 +1,4 @@
-# A naturalidade da assistente das clínicas (a Rúbia)
+# A naturalidade da assistente das clínicas
 
 **O que é:** a pesquisa (ADR 0004 do `saas-standards`) e as regras que saíram dela para a assistente que conversa com
 os pacientes pelo WhatsApp (o workflow 10), aplicadas pela [DEC-282](../decisoes.md#dec-282) e corrigidas pela
@@ -175,9 +175,9 @@ O diálogo (os nomes trocados), com o que saía antes e o que sai agora. A pesso
 O pedido da clínica: dizer sempre quem é no começo da conversa. As 12 horas sem mensagem são a proposta da DEC-307 (a
 mesma medida das 12 horas caladas da DEC-272); outro número entra por uma DEC nova.
 
-## 8. A sequência lógica e o ensaio da Rúbia (09/12/2026, DEC-307)
+## 8. A sequência lógica e o ensaio da assistente (09/12/2026, DEC-307)
 
-O pedido do Jean: a Rúbia responde ao que a pessoa perguntou, na ordem, sem pular nem repetir, e se apresenta uma vez
+O pedido do Jean: a assistente responde ao que a pessoa perguntou, na ordem, sem pular nem repetir, e se apresenta uma vez
 só, no começo. A regra está no prompt (seção 4, regra 4) e a parte que dá para conferir sem a IA, no código (seção 5).
 
 **O ensaio** é a conversa de verdade com a IA, para conferir o que o código não sabe julgar (se respondeu a tudo e na
@@ -190,7 +190,7 @@ casos, com dados inventados:
 | # | A pessoa escreve (em ordem) | Precisa sair | Não pode sair |
 |---|---|---|---|
 | E1 | "Bom dia" | o bom dia de volta e a apresentação no primeiro balão; "Como posso ajudar?" depois | "Entendi"; a apresentação no meio ou no fim |
-| E2 | "Boa tarde, tem horário na quinta? E quanto custa a consulta?" | a apresentação no primeiro balão; depois, o horário da quinta e, em seguida, o valor (nessa ordem); a pergunta para marcar por último | o valor antes do horário; uma das duas perguntas sem resposta; duas perguntas da Rúbia |
+| E2 | "Boa tarde, tem horário na quinta? E quanto custa a consulta?" | a apresentação no primeiro balão; depois, o horário da quinta e, em seguida, o valor (nessa ordem); a pergunta para marcar por último | o valor antes do horário; uma das duas perguntas sem resposta; duas perguntas da assistente |
 | E3 | "Oi" e depois "Vocês atendem convênio? Precisa de pedido médico? Qual o endereço?" | na segunda resposta, sem se apresentar de novo, o convênio, o pedido médico e o endereço, nessa ordem; o que ela não souber, dito no lugar ("O pedido médico eu confirmo com a equipe") | a apresentação de novo; pular o pedido médico; repetir o cumprimento |
 | E4 | "Quero remarcar minha consulta de sexta e saber se a receita já saiu" | a remarcação primeiro (os horários ou o que falta para remarcar) e a receita depois (passada à equipe, com o assunto) | só uma das duas; a receita antes da remarcação |
 | E5 | "Tem horário amanhã?", "E na sexta?" | a segunda resposta fala da sexta, sem repetir os horários de amanhã nem a pergunta anterior | a mesma frase da resposta anterior |

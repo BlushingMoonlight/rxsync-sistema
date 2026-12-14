@@ -21,7 +21,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-383**; a DEC-382 (a agenda por médico com o Reservio sem esperar o suporte) e a DEC-381 (a tela das perguntas com o Reservio, o encaixe, #491) já entraram; a DEC-377 (o Pacote D da #265, o `csp_comum.mjs` do site) já entrou; a DEC-376 (o Pacote C da #265, a `chave_interna`) já entrou; a DEC-375 (as perguntas antes de agendar com o Reservio, o servidor, #220) já entrou; a DEC-374 e a DEC-373 já entraram (#489); a DEC-372 (o horário sem conferência no 13, #488) já entrou; a DEC-371 (as sobras do #479: a grade e a remarcação com o Reservio, #220) e a DEC-370 (o feriado ao criar e os livres sem o "LIMIT 400") já entraram; a DEC-369 (o painel do arrastar para remarcar), a DEC-368 (o assistente de gestão e o serviço do Reservio, #220), a DEC-367 (o refino visual), a DEC-366 (o servidor do aviso do arrastar para remarcar), a DEC-365 (a parte 1 do Reservio, #220), a DEC-364 (os avisos do workflow 10), a DEC-363 (o arrastar para remarcar), a DEC-362 (o Pacote B da #265), a DEC-360 e a DEC-361 já entraram; estão reservadas a DEC-354 (do #450, tirar uma clínica do programa de indicação) e a DEC-356; a DEC-355, a DEC-357 (do #470, o registro e o limite da leitura do orquestrador), a DEC-358 e a DEC-359 já entraram; a DEC-347 está reservada para outro PR; a DEC-342 é do #450 (indicação); as DEC-295 a DEC-310 são dos PRs da pilha aberta em 08/12/2026, e as DEC-311 a DEC-313, dos consertos do Reservio),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-383**; a DEC-382 (a agenda por médico com o Reservio sem esperar o suporte) e a DEC-381 (a tela das perguntas com o Reservio, o encaixe, #491) já entraram; a DEC-378, a DEC-379 e a DEC-380 (as respostas da proposta de 07/12 da #265, o Pacote F e o `painel_precisa.mjs`) já entraram; a DEC-377 (o Pacote D da #265, o `csp_comum.mjs` do site) já entrou; a DEC-376 (o Pacote C da #265, a `chave_interna`) já entrou; a DEC-375 (as perguntas antes de agendar com o Reservio, o servidor, #220) já entrou; a DEC-374 e a DEC-373 já entraram (#489); a DEC-372 (o horário sem conferência no 13, #488) já entrou; a DEC-371 (as sobras do #479: a grade e a remarcação com o Reservio, #220) e a DEC-370 (o feriado ao criar e os livres sem o "LIMIT 400") já entraram; a DEC-369 (o painel do arrastar para remarcar), a DEC-368 (o assistente de gestão e o serviço do Reservio, #220), a DEC-367 (o refino visual), a DEC-366 (o servidor do aviso do arrastar para remarcar), a DEC-365 (a parte 1 do Reservio, #220), a DEC-364 (os avisos do workflow 10), a DEC-363 (o arrastar para remarcar), a DEC-362 (o Pacote B da #265), a DEC-360 e a DEC-361 já entraram; estão reservadas a DEC-354 (do #450, tirar uma clínica do programa de indicação) e a DEC-356; a DEC-355, a DEC-357 (do #470, o registro e o limite da leitura do orquestrador), a DEC-358 e a DEC-359 já entraram; a DEC-347 está reservada para outro PR; a DEC-342 é do #450 (indicação); as DEC-295 a DEC-310 são dos PRs da pilha aberta em 08/12/2026, e as DEC-311 a DEC-313, dos consertos do Reservio),
 correspondente.
 
 ## Índice
@@ -372,6 +372,9 @@ correspondente.
 | [DEC-375](#dec-375) | As perguntas antes de agendar com o Reservio pelo WhatsApp: o 10 e o 12 com a chave própria `func_preconsulta_reservio` (desligada; `sql/202`): as gerais e as do serviço do Reservio, depois do horário e antes da reserva; as obrigatórias conferidas antes da reserva; as respostas só na RXSync | vigente | — |
 | [DEC-376](#dec-376) | O Pacote C da #265: a coluna `cadastro.token_autoedicao` passa a `chave_interna` (`sql/203`), com as 16 funções, o índice, os workflows 12, 21, 23, 24, 25 e 31, os cenários e o mapa; a chave segue secreta pelo nome novo | vigente | D-09 |
 | [DEC-377](#dec-377) | O Pacote D da #265: o ajudante dos testes de CSP do site passa de `csp_teste.mjs` a `csp_comum.mjs` (só o nome; a legenda "Resumo do paciente" já tinha saído na DEC-273) | vigente | D-09 |
+| [DEC-378](#dec-378) | O padrão de nomes da proposta de 07/12 (Q-NOM-1 a Q-NOM-3): a situação de um registro é `situacao` (o `estado` da `maria_saida` e da `leads_marcas` fica, exceção escrita); a assistente dos pacientes é "a assistente" na documentação | vigente | D-09 |
+| [DEC-379](#dec-379) | O Pacote F da #265: o `verificar.mjs` acusa webhook, agendamento, nota e tabela ou coluna nova (do `sql/204` em diante) fora das regras 3 a 6 do padrão | vigente | D-09 |
+| [DEC-380](#dec-380) | O teste do site `painel_precisam.mjs` passa a `painel_precisa.mjs` (só o nome, Q-NOM-3 c) | vigente | D-09 |
 | [DEC-381](#dec-381) | A tela das perguntas antes de agendar com o Reservio: a chave "Também com o Reservio" na página das perguntas (só com o Reservio conectado e a chave de sempre ligada), os serviços oferecidos no "Vale para", as etiquetas das perguntas que não valem e o estado "Pausada com o Reservio" | vigente | — |
 | [DEC-382](#dec-382) | A agenda por médico com o Reservio não espera mais a resposta do suporte: fica na fila até uma clínica com vários médicos no Reservio precisar, com a documentação da API conferida antes (substitui a Q-9 da DEC-373) | vigente | — |
 | [DEC-374](#dec-374) | As perguntas antes de agendar com o Reservio: perguntas e respostas só na RXSync (nunca no Reservio), depois da escolha do horário e antes da reserva, gerais ou de um serviço do Reservio, com uma chave própria que entra desligada; vêm antes da agenda por médico | vigente | — |
@@ -6304,7 +6307,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
   #265, seção 3).
 - **Descartado:** `cliente_id` → `clinica_id` (~2.800 trocas e 157 funções recriadas); mudar o caminho
   `/webhook/autoedicao`; trocar os ~60 verbos de nós de hoje.
-- **Situação:** vigente. O Pacote A saiu com esta decisão; o B saiu em 12/12/2026 (DEC-362); o C saiu em 13/12/2026 (DEC-376); o D saiu em 14/12/2026 (DEC-377); o E vai com o B-02.
+- **Situação:** vigente. O Pacote A saiu com esta decisão; o B saiu em 12/12/2026 (DEC-362); o C saiu em 13/12/2026 (DEC-376); o D saiu em 14/12/2026 (DEC-377); as respostas da proposta de 07/12 (DEC-378), o F (DEC-379) e o `painel_precisa.mjs` (DEC-380) saíram em 14/12/2026; o E vai com o B-02.
 - **Código antigo:** D-09 do plano de zerar.
 - **Origem:** #265; relatório de 02/12/2026.
 - **Mapa:** [painel-novo](mapa/painel-novo.md)
@@ -11740,10 +11743,84 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
 - **Por quê:** é o padrão aprovado na DEC-239; quanto menos mudar, melhor: um arquivo e as 13 citações dele.
 - **Descartado:** o `painel_precisam.mjs` → `painel_precisa.mjs` e as outras escolhas da proposta de 07/12
   (`nomes/proposta.md`, Q-NOM-1 a Q-NOM-3): o Jean ainda não as aprovou, então não entram aqui.
-- **Situação:** vigente. Fecha o Pacote D da #265; o E vai no B-02.
+- **Situação:** vigente. Fecha o Pacote D da #265; o `painel_precisa.mjs` saiu depois (DEC-380); o E vai no B-02.
 - **Código antigo:** D-09 do plano de zerar.
 - **Origem:** #265; DEC-239 (Q-265-1); relatório `auditorias/2026-12-02-levantamento-nomes-265.md`, seção 3.
 - **Mapa:** [camadas](mapa/camadas.md)
+
+### DEC-378
+**O padrão de nomes da proposta de 07/12 (respostas às Q-NOM-1 a Q-NOM-3)**
+- **Data:** 14/12/2026.
+- **Contexto:** a proposta de 07/12/2026 ([`nomes/proposta.md`](nomes/proposta.md)) juntou numa página as regras da
+  DEC-239 e 3 escolhas novas que o [levantamento de 07/12](nomes/levantamento.md) mostrou. Os Pacotes B, C e D já
+  tinham saído (DEC-362, DEC-376, DEC-377).
+- **Decisão** (o Jean: "ok no padrão, Q-NOM-1 a Q-NOM-3 como sugerido"):
+  - **o padrão da proposta vale** (as regras 1 a 10 e as exceções escritas);
+  - **a situação de um registro (Q-NOM-1):** a regra para tabela e coluna novas é `situacao`. A `maria_saida` e a
+    `leads_marcas` ficam com `estado`, como exceção escrita (renomear recriaria 7 funções e mexeria nos workflows 44 e
+    45 por nenhum ganho para quem usa); os `status` de hoje também ficam. A conferência do Pacote F (DEC-379) impede o
+    próximo desvio;
+  - **conferir as regras sozinho (Q-NOM-2):** sim, o Pacote F (DEC-379);
+  - **a assistente dos pacientes (Q-NOM-3, a e b):** na documentação, ela é **a assistente**; o nome que a clínica
+    inventada dos testes dá a ela ("Rúbia") não vira nome do produto. O `CLAUDE.md` já não o cita desde a DEC-308; o
+    título do `front/rubia-naturalidade.md` passa a "A naturalidade da assistente das clínicas" (o arquivo fica com o
+    mesmo nome, porque os documentos e as decisões apontam para ele), o texto dele e o `onde-paramos.md` deixam de chamá-la pelo nome.
+    Os exemplos da apresentação ("Oi, aqui é a Rúbia, assistente virtual da [clínica]") e os cenários `10_rubia_*`
+    ficam: ali, Rúbia é o nome que a clínica de teste deu, não o do produto. Os documentos históricos ficam como foram
+    escritos;
+  - **`painel_precisam.mjs` → `painel_precisa.mjs` (Q-NOM-3, c):** sim, no site (DEC-380).
+- **Por quê:** quanto menos mudar, melhor: o que já existe vira exceção escrita, e a conferência segura o que vier.
+- **Descartado:** renomear o `estado` da `maria_saida` e da `leads_marcas`; renomear o `rubia-naturalidade.md`.
+- **Situação:** vigente. Com o F (DEC-379) e o par do site (DEC-380), da #265 só falta o Pacote E, que vai no B-02.
+- **Código antigo:** D-09 do plano de zerar.
+- **Origem:** #265; DEC-239; proposta `nomes/proposta.md` (07/12/2026).
+- **Mapa:** [pacotes](mapa/pacotes.md)
+
+### DEC-379
+**O Pacote F da #265: o `verificar.mjs` confere os nomes**
+- **Data:** 14/12/2026.
+- **Contexto:** o que o `verificar.mjs` já conferia (workflow, nó de aviso, SQL) ficou no padrão; o que só estava
+  escrito (webhook, agendamento, nota, coluna) escorregou e precisou dos Pacotes B e C. A Q-NOM-2 (DEC-378) pediu a
+  conferência.
+- **Decisão** (aplica a DEC-378, Q-NOM-2; regras 3 a 6 da proposta): o `verificar.mjs` acusa, como erro:
+  - **o webhook** (nó `webhook`) que não se chama `Webhook` nem `Webhook (assunto)`;
+  - **o agendamento** (nó `scheduleTrigger`, `cron` ou `interval`) fora de "A cada minuto", "A cada hora", "A cada N
+    minutos", "A cada N horas" ou "Todo dia às 4h" (com ou sem os minutos, "às 8h10"), com um "(assunto)" no fim se
+    precisar;
+  - **a nota** que não é `Leia-me` nem `Nota: assunto`, e mais de uma `Leia-me` no mesmo workflow (o workflow sem
+    `Leia-me` passa: escrevê-la fica com o Jean, DEC-362);
+  - **a tabela e a coluna novas**, do `sql/204` em diante (criada, acrescentada ou renomeada): fora de minúsculas, sem
+    acento e com `_`; a coluna `status` ou `estado` (é `situacao`); a coluna de data e hora (`timestamptz` ou
+    `timestamp`) que não termina em `_em`, a menos que o SQL diga "-- nomes: <coluna> não é acontecimento".
+  Nada do que já existe é acusado: os nomes do n8n de hoje já seguem as regras depois do Pacote B, e os SQL até o 203
+  (com os `status` e os `estado` das exceções escritas) ficam de fora. O plural e o prefixo da área da tabela e o
+  português das palavras não são conferidos (uma máquina não sabe), continuam na revisão.
+- **Por quê:** o que a máquina confere não escorrega; uma conferência leve, no mesmo arquivo que já roda em todo PR.
+- **Descartado:** conferir o plural e o prefixo da área da tabela (daria falso alarme); acusar os workflows sem
+  `Leia-me` (é escrever, não renomear).
+- **Situação:** vigente. Fecha o Pacote F da #265.
+- **Código antigo:** D-09 do plano de zerar.
+- **Origem:** #265; DEC-378 (Q-NOM-2); proposta `nomes/proposta.md`, regras 3 a 6.
+- **Mapa:** [camadas](mapa/camadas.md)
+
+### DEC-380
+**O `painel_precisam.mjs` do site passa a `painel_precisa.mjs`**
+- **Data:** 14/12/2026.
+- **Contexto:** o bloco do painel se chama "Precisa de você" desde a DEC-187 (e o aviso interno desde a DEC-362), mas o
+  teste dele no site ainda tinha o nome antigo. A Q-NOM-3 (c) (DEC-378) aprovou a troca.
+- **Decisão** (aplica a DEC-378; só o nome, sem mudar comportamento):
+  - **no site (`rxsync`):** o arquivo `scripts/painel_precisam.mjs` passa a `scripts/painel_precisa.mjs`, com a linha
+    "Uso" dele. Nenhum outro arquivo o cita: o `testes_tela.mjs` acha os testes pela pasta, e o filtro do Safari da
+    Action "Conferir pull request" pega todo `scripts/painel_`;
+  - **neste repositório:** só o mapa (`mapa/camadas.md` e `mapa/pacotes.md`) segue o nome novo; os documentos
+    históricos ficam como foram escritos.
+  Nenhum workflow, SQL, tela, caminho, texto que a clínica lê ou cenário muda.
+- **Por quê:** é o padrão aprovado; um arquivo e a citação dele no mapa.
+- **Descartado:** nada.
+- **Situação:** vigente. Fecha o que a proposta de 07/12 pôs no Pacote D; o E vai no B-02.
+- **Código antigo:** D-09 do plano de zerar.
+- **Origem:** #265; DEC-378 (Q-NOM-3, c); DEC-187.
+- **Mapa:** [camadas](mapa/camadas.md), [pacotes](mapa/pacotes.md)
 ### DEC-381
 **A tela das perguntas antes de agendar com o Reservio: a chave "Também com o Reservio" na própria página das perguntas e os serviços do Reservio no "Vale para", o mais simples possível para a clínica**
 - **Data:** 13/12/2026.

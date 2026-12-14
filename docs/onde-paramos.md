@@ -31,7 +31,7 @@ este resumo divergir delas, valem elas. As decisões, uma linha cada, estão no 
   e 46): o `maria/conhecimento.md`, a caixa do WhatsApp, a fila `maria_saida`, o lead novo sempre com e-mail ao Jean e à
   Maria, os leads na Central, o chat da Maria no site, a pessoa que saiu e os avisos das clínicas clientes. Tudo o que
   fala com a Maria nasce desligado (J-87).
-- DEC-272, 282 e 284 (a assistente das clínicas, a Rúbia, `docs/front/rubia-naturalidade.md`): só mensagem nova, uma vez
+- DEC-272, 282 e 284 (a assistente das clínicas, `docs/front/rubia-naturalidade.md`): só mensagem nova, uma vez
   cada (`sql/128`); calada 12 horas depois que a clínica responde; a apresentação como assistente virtual uma vez, até 3
   balões curtos, nunca a mesma pergunta de novo; a retomada saiu do 10 (a `rx_retomada_reservar` saiu no `sql/141`,
   DEC-289).
