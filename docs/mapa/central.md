@@ -466,7 +466,7 @@ only light` no `tokens.css`).
 12. **[anotação]** **Desfazer não desfaz o Asaas.** O que já foi pela fila (plano, preço, cobrança) não volta com "desfazer": é outra
     edição.
 13. **[anotação]** **Clínica de teste sem a ficha completa.** As cobranças da foto do Asaas vêm dentro da ficha completa: para o teste
-    no sandbox, as chaves de leitura `tela_cliente_completa` e `tela_cliente_asaas` precisam estar ligadas (as de
+    da cobrança, as chaves de leitura `tela_cliente_completa` e `tela_cliente_asaas` precisam estar ligadas (as de
     cobrança, não). Sem elas, a ficha da clínica de teste mostra os botões, mas não a lista de cobranças.
 14. **[anotação]** **A Central não chama serviço de fora na hora do toque** (Asaas pela fila, DEC-064). O QR e a situação dos números
     da prospecção, que vinham do 54, saíram com ela (DEC-224).

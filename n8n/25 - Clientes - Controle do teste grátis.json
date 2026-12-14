@@ -1506,7 +1506,7 @@
       "credentials": {
         "httpHeaderAuth": {
           "id": "tpM6JdCUzx0Nx4Js",
-          "name": "Asaas Sandbox"
+          "name": "Asaas"
         }
       }
     },
@@ -1536,7 +1536,7 @@
       "credentials": {
         "httpHeaderAuth": {
           "id": "tpM6JdCUzx0Nx4Js",
-          "name": "Asaas Sandbox"
+          "name": "Asaas"
         }
       }
     },
@@ -1753,7 +1753,7 @@
       "credentials": {
         "httpHeaderAuth": {
           "id": "tpM6JdCUzx0Nx4Js",
-          "name": "Asaas Sandbox"
+          "name": "Asaas"
         }
       }
     },

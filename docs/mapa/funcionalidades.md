@@ -496,7 +496,7 @@ e segredos, SQL livre, apagar clínica, ligar ou desligar workflow, modo suporte
 
 | # | Serviço | Para quê | Onde | Credencial / autenticação | Situação | DEC · Issue |
 |---|---|---|---|---|---|---|
-| 9.01 | Asaas da RXSync | Clientes, assinaturas, taxa, avisos de pagamento, foto, fila da Central | 24, 25, 30, 31 | "Asaas Sandbox" (25 nós); webhook com "Asaas webhook" (cabeçalho) | 🟡 produção (DEC-388); falta o teste de R$ 5 | DEC-064, DEC-120, DEC-388 · #66 |
+| 9.01 | Asaas da RXSync | Clientes, assinaturas, taxa, avisos de pagamento, foto, fila da Central | 24, 25, 30, 31 | "Asaas" (25 nós); webhook com "Asaas webhook" (cabeçalho) | 🟡 produção (DEC-388); falta o teste de R$ 5 | DEC-064, DEC-120, DEC-388 · #66 |
 | 9.02 | Asaas da clínica | Link por consulta, aviso de pagamento | 32 (lista fechada de 6 chamadas) | chave da clínica cifrada no banco; aviso com token por clínica (`?c=`) | 🔘 | DEC-092 · #94 |
 | 9.03 | Chatwoot | Caixas, conversas, notas, relatórios, o chat de teste da clínica (`teste.html`; o widget do site saiu, DEC-288) | 03 (contatos antigos), 10, 11, 13, 14, 23, 24, 25, 28, 31 | "Chatwoot - Bot", "Chatwoot - Admin", `chatwoot_token` no banco; webhook assinado | ✅ | DEC-019, DEC-046, DEC-119 · #94 |
 | 9.04 | Evolution API | Instâncias, QR, estado, avisos pelo WhatsApp da clínica | 05, 10, 12, 13, 23, 25, 31 | chave geral "Evolution API", só nos nós que chamam a Evolution (nunca como senha de webhook nem de aviso, DEC-296) | ✅ | DEC-296 |
@@ -570,7 +570,7 @@ flowchart LR
 | C-16 | Visitante | 20 | `/cadastro` | cabeçalho + CORS + armadilha + 15 s | 🟧 CPF/CNPJ, endereço, e-mail, telefone, aceite | a página mostra erro; nada gravado |
 | C-17 | Visitante | 30 | `/cobrar-agora` | cabeçalho + aceite há até 15 min | ⬜ cliente_id | o relógio de 15 min cobra depois |
 | C-18 | Visitante | 30 | `/link-pagamento` | cabeçalho + cliente_id + e-mail; CORS só `rxsync.com.br` (DEC-139) | 🟧 link e resumo do plano | "não pronto" |
-| C-19 | 30, 31, 24, 25 | Asaas RXSync | API (produção desde o `sql/205`, DEC-388; o endereço pela `rx_asaas_api`) | "Asaas Sandbox" | 🟧 nome, CPF/CNPJ, e-mail, valores | aviso em Financeiro; o 31 repete o cancelamento |
+| C-19 | 30, 31, 24, 25 | Asaas RXSync | API (produção desde o `sql/205`, DEC-388; o endereço pela `rx_asaas_api`) | "Asaas" | 🟧 nome, CPF/CNPJ, e-mail, valores | aviso em Financeiro; o 31 repete o cancelamento |
 | C-20 | Asaas RXSync | 30 | `/asaas` | headerAuth ("Asaas webhook") | 🟧 pagamento | 200 só depois de gravar (o Asaas manda de novo) |
 | C-21 | 04 (banco) | 31 → Asaas | `central_pedidos_asaas` | — (fila) | 🟧 | pedido "falhou" + Central › Avisos |
 | C-22 | Navegador (link do e-mail) | 22 | `/onboarding` | `token_onboarding` (7 dias, uso único) | 🟧 conteúdo da clínica, responsável técnico | a página mostra erro |
