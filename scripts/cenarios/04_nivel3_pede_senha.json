@@ -7,7 +7,7 @@
   "_nao_espera": [
     "o link vai para o e-mail"
   ],
-  "_depois_sql": "SELECT token_autoedicao FROM cadastro WHERE cliente_id = 'CLI-TESTE-ESS'",
+  "_depois_sql": "SELECT chave_interna FROM cadastro WHERE cliente_id = 'CLI-TESTE-ESS'",
   "inicio": "Webhook (central)",
   "itens": [
     {

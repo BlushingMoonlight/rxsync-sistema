@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 29 (sql/059, N-05): no fim do contrato, mexer na equipe é recusado (só baixar e sair). (antes: psql -f scripts/cenarios/29_painel_dados.sql -f scripts/cenarios/29_equipe_dados.sql -c \"UPDATE cadastro SET status = 'Cancelado', ativo = 'NAO', token_autoedicao = '' WHERE cliente_id = 'CLI-PNL-A'\")",
+  "_sobre": "Workflow 29 (sql/059, N-05): no fim do contrato, mexer na equipe é recusado (só baixar e sair). (antes: psql -f scripts/cenarios/29_painel_dados.sql -f scripts/cenarios/29_equipe_dados.sql -c \"UPDATE cadastro SET status = 'Cancelado', ativo = 'NAO', chave_interna = '' WHERE cliente_id = 'CLI-PNL-A'\")",
   "inicio": "Webhook",
   "itens": [
     {

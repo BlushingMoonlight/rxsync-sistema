@@ -12,7 +12,7 @@ CREATE FUNCTION pg_temp.acao(p_caixa text, p_conv text, p_msg text) RETURNS text
   SELECT rx_espera_conferir(p_caixa, p_conv, p_msg) ->> 'acao' $$;
 DELETE FROM estado_workflows WHERE workflow = '10_espera';
 
-INSERT INTO cadastro (cliente_id, nome_exibicao, plano, status, ativo, inbox_id, inbox_id_whatsapp, inbox_id_teste, instancia_evolution, token_autoedicao)
+INSERT INTO cadastro (cliente_id, nome_exibicao, plano, status, ativo, inbox_id, inbox_id_whatsapp, inbox_id_teste, instancia_evolution, chave_interna)
 VALUES ('CLI-T166A', 'Clínica Nova', 'Essencial', 'Em implantação', 'NAO', '', '', '', 'cli-t166a', 'T166aabcdefghijkmnopqrstuvw'),
        ('CLI-T166B', 'Clínica Pausada', 'Essencial', 'Ativo', 'NAO', '9802', '9802', '', 'cli-t166b', 'T166babcdefghijkmnopqrstuvw'),
        ('CLI-T166C', 'Clínica No Ar', 'Essencial', 'Ativo', 'SIM', '9803', '9803', '', 'cli-t166c', 'T166cabcdefghijkmnopqrstuvw'),
@@ -48,7 +48,7 @@ SELECT pg_temp.ok(NOT rx_espera_guardar('', 'c1', 'WAID:M1', '') AND NOT rx_espe
 -- passou 1 hora: para e a marca sai, mesmo que a clínica vá ao ar depois
 SELECT pg_temp.ok(rx_espera_guardar('9806', 'c1', 'WAID:V1', ''), 'a mensagem que vai passar de 1 hora espera');
 UPDATE estado_workflows SET valor = jsonb_set(valor, '{chegou}', to_jsonb(now() - interval '61 minutes')) WHERE workflow = '10_espera' AND chave = '9806|c1';
-INSERT INTO cadastro (cliente_id, nome_exibicao, plano, status, ativo, inbox_id, inbox_id_whatsapp, instancia_evolution, token_autoedicao)
+INSERT INTO cadastro (cliente_id, nome_exibicao, plano, status, ativo, inbox_id, inbox_id_whatsapp, instancia_evolution, chave_interna)
 VALUES ('CLI-T166E', 'Clínica Atrasada', 'Essencial', 'Ativo', 'SIM', '9806', '9806', 'cli-t166e', 'T166eabcdefghijkmnopqrstuvw');
 SELECT pg_temp.ok(pg_temp.acao('9806', 'c1', 'WAID:V1') = 'parar', 'chegou há mais de 1 hora: não responde');
 SELECT pg_temp.ok(NOT EXISTS (SELECT 1 FROM estado_workflows WHERE workflow = '10_espera' AND chave = '9806|c1'), 'passou 1 hora: a marca sai');

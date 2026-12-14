@@ -6,7 +6,7 @@
 padrão. **Só relatório: nada foi mudado em nenhum repositório.**
 
 **Respondido em 02/12/2026:** o Jean aprovou todas as sugestões da seção 5 (**DEC-239**). O Pacote A (as 6 linhas do
-dicionário) saiu com a DEC; o Pacote B saiu em 12/12/2026 (DEC-362); os C e D esperavam o fim da Fase 4 (concluída), e o E vai no B-02.
+dicionário) saiu com a DEC; o Pacote B saiu em 12/12/2026 (DEC-362); o C em 13/12/2026 (DEC-376) e o D em 14/12/2026 (DEC-377); o E vai no B-02.
 
 **Refeito em 07/12/2026:** as contas na `main` de depois da Fase 4 e o padrão numa página estão em
 [`nomes/levantamento.md`](../nomes/levantamento.md) e [`nomes/proposta.md`](../nomes/proposta.md).

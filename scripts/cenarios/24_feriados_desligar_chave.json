@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 24, agenda_feriados_salvar (S12, sql/072): o painel desliga \"Não atender em feriados\" (ativo:false). Esperado: a chave única, o func_feriados do cadastro, fica vazia (desligada). (antes: psql -f scripts/cenarios/10_pagamento_dados.sql -c \"UPDATE cadastro SET func_feriados = 'SIM' WHERE token_autoedicao = 'PAGESSENCIALPAGESSENCIALPAG1'\")",
+  "_sobre": "Workflow 24, agenda_feriados_salvar (S12, sql/072): o painel desliga \"Não atender em feriados\" (ativo:false). Esperado: a chave única, o func_feriados do cadastro, fica vazia (desligada). (antes: psql -f scripts/cenarios/10_pagamento_dados.sql -c \"UPDATE cadastro SET func_feriados = 'SIM' WHERE chave_interna = 'PAGESSENCIALPAGESSENCIALPAG1'\")",
   "_sessao": "pag-ess",
   "inicio": "Porteiro",
   "itens": [
@@ -47,6 +47,6 @@
     "\"ok\":true",
     "\"func_feriados\":\"\""
   ],
-  "_depois_sql": "SELECT k.func_feriados, f.ativo, f.uf FROM cadastro k LEFT JOIN feriados_config f ON f.cliente_id = k.cliente_id WHERE k.token_autoedicao = 'PAGESSENCIALPAGESSENCIALPAG1'",
+  "_depois_sql": "SELECT k.func_feriados, f.ativo, f.uf FROM cadastro k LEFT JOIN feriados_config f ON f.cliente_id = k.cliente_id WHERE k.chave_interna = 'PAGESSENCIALPAGESSENCIALPAG1'",
   "_nao_espera": []
 }

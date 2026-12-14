@@ -10,7 +10,7 @@ BEGIN IF NOT COALESCE(p, false) THEN RAISE EXCEPTION 'ERRO: %', p_msg; END IF; R
 CREATE FUNCTION pg_temp.caixa(p_cli text) RETURNS text LANGUAGE sql AS $$
   SELECT inbox_id FROM cadastro WHERE cliente_id = p_cli ORDER BY row_number LIMIT 1 $$;
 
-INSERT INTO cadastro (cliente_id, nome_exibicao, plano, status, ativo, data_golive, inbox_id, inbox_id_whatsapp, inbox_id_teste, instancia_evolution, token_autoedicao)
+INSERT INTO cadastro (cliente_id, nome_exibicao, plano, status, ativo, data_golive, inbox_id, inbox_id_whatsapp, inbox_id_teste, instancia_evolution, chave_interna)
 VALUES ('CLI-T193A', 'Clínica No Teste', 'Essencial', 'Ativo', 'SIM', '2026-12-01', '9932', '9931', '9932', 'cli-t193a', 'T193aabcdefghijkmnopqrstuvw'),
        ('CLI-T193B', 'Clínica Antes do Ar', 'Essencial', 'Em implantação', 'SIM', '', '9942', '', '9942', 'cli-t193b', 'T193babcdefghijkmnopqrstuvw');
 
