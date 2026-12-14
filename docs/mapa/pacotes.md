@@ -127,7 +127,7 @@ pacientes (P06), a FAQ (P02), o link de pagamento (P08, `rx_pagamento_a_enviar`)
 você" aparece em Hoje (P09).
 
 **Testes:** cenários `10_*` (75), `10_agenda_regras_teste.sql`, `10_chamado_resposta_teste.sql`, `10_remarcar_teste.sql`,
-`24_faq_painel_teste.sql`; no painel, `painel_faq`, `painel_precisam`, `painel_conversa`, `painel_pausa_acessos`.
+`24_faq_painel_teste.sql`; no painel, `painel_faq`, `painel_precisa`, `painel_conversa`, `painel_pausa_acessos`.
 **Sem teste:** a resposta real da OpenAI (o simulador devolve respostas fixas) e a transcrição de áudio de verdade.
 
 **Mapa:** [atendimento](atendimento.md) (10), [jornadas](jornadas.md) 1, 9 e 10.
