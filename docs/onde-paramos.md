@@ -31,7 +31,7 @@ este resumo divergir delas, valem elas. As decisões, uma linha cada, estão no 
   e 46): o `maria/conhecimento.md`, a caixa do WhatsApp, a fila `maria_saida`, o lead novo sempre com e-mail ao Jean e à
   Maria, os leads na Central, o chat da Maria no site, a pessoa que saiu e os avisos das clínicas clientes. Tudo o que
   fala com a Maria nasce desligado (J-87).
-- DEC-272, 282 e 284 (a assistente das clínicas, `docs/front/rubia-naturalidade.md`): só mensagem nova, uma vez
+- DEC-272, 282 e 284 (a assistente das clínicas, a Rúbia, `docs/front/rubia-naturalidade.md`): só mensagem nova, uma vez
   cada (`sql/128`); calada 12 horas depois que a clínica responde; a apresentação como assistente virtual uma vez, até 3
   balões curtos, nunca a mesma pergunta de novo; a retomada saiu do 10 (a `rx_retomada_reservar` saiu no `sql/141`,
   DEC-289).
@@ -71,7 +71,7 @@ este resumo divergir delas, valem elas. As decisões, uma linha cada, estão no 
 - DEC-288 (11/12/2026, o item 20 da lista do Jean): o Chatwoot saiu do site (o passo 16 do plano da Maria), com o
   `sql/187` e a Política v38; o chat do site é só o da Maria, pelo `rxsync.chat`. DEC-289: o
   fechamento (o mapa, o índice e este trecho em dia; o pente fino do código, `sql/141`).
-- A fila (DEC-245; nenhuma Issue sem etapa): #220, o Reservio (a parte 1 saiu, DEC-365; da parte 2, saiu o assistente de gestão escolher o serviço do Reservio, DEC-368, com a grade do Reservio e a remarcação sem serviço, DEC-371, e o servidor das perguntas antes de agendar com o Reservio, DEC-375, cuja tela tem o encaixe e a prancheta em `docs/front/reservio-perguntas-tela.md`, aprovados (DEC-381); a agenda por médico com o Reservio fica na fila até uma clínica precisar (DEC-382); fica o resto da parte 2 e a parte P da #168); #66 e #323, o Asaas fora
+- A fila (DEC-245; nenhuma Issue sem etapa): #220, o Reservio (a parte 1 saiu, DEC-365; da parte 2, saiu o assistente de gestão escolher o serviço do Reservio, DEC-368, com a grade do Reservio e a remarcação sem serviço, DEC-371, e o servidor das perguntas antes de agendar com o Reservio, DEC-375, com a tela no painel, DEC-381 e DEC-383; a agenda por médico com o Reservio fica na fila até uma clínica precisar (DEC-382); fica o resto da parte 2 e a parte P da #168); #66 e #323, o Asaas fora
   do sandbox, quando o token de produção sair (o último PR); #168, o roteiro final de testes do Jean; #94, a senha
   própria dos avisos internos; #265, a padronização dos nomes. A #89 e a #167 acompanham todas. O detalhe das tarefas
   do Jean fica na #167; a lista única é a saas-standards#2 (ADR 0015), que só o orquestrador escreve.
