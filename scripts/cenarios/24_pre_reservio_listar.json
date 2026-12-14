@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 24, agenda_preconsulta_listar (DEC-376): cada pergunta vem com o serviço do Reservio (null na geral e na do tipo). (antes: psql -f scripts/cenarios/12_reservio_dados.sql -f scripts/cenarios/12_reservio_preconsulta_dados.sql)",
+  "_sobre": "Workflow 24, agenda_preconsulta_listar (DEC-378): cada pergunta vem com o serviço do Reservio (null na geral e na do tipo). (antes: psql -f scripts/cenarios/12_reservio_dados.sql -f scripts/cenarios/12_reservio_preconsulta_dados.sql)",
   "inicio": "Webhook",
   "itens": [
     {
