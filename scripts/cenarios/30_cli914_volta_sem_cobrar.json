@@ -1,0 +1,16 @@
+{
+  "_sobre": "Workflow 30 (DEC-323, sql/170): a CLI-914 depois do sql/170 (inventada: CLI-T170A, em teste até hoje + 30, sem o aviso de fim, sem assinatura, com a Implantação completa dispensada, valor_setup 0) e a mesma clínica 2 dias antes do fim, já com o aviso do 25 (CLI-T170B). Esperado: a de depois do sql/170 não é cobrada; a avisada ganha a assinatura do teste, sem a taxa da implantação. (antes: psql -c \"INSERT INTO cadastro (cliente_id, email, nome_exibicao, representante_nome, representante_cpf, status, ativo, modalidade, plano, valor_mensal, valor_setup, _ciclo, _forma_pagamento, data_aceite, data_golive, trial_fim, trial_aviso, asaas_cliente_id) VALUES ('CLI-T170A', 'cli-t170a@clinica.test', 'Clínica Volta', 'Ana Inventada', '52998224725', 'Ativo', 'SIM', 'teste', 'Essencial', '299', '0', 'mensal', 'mensal', to_char((now() AT TIME ZONE 'America/Sao_Paulo')::date - 2, 'YYYY-MM-DD') || ' 10:00:00', to_char((now() AT TIME ZONE 'America/Sao_Paulo')::date - 1, 'YYYY-MM-DD'), to_char((now() AT TIME ZONE 'America/Sao_Paulo')::date + 30, 'YYYY-MM-DD'), '', 'cus_t170a'), ('CLI-T170B', 'cli-t170b@clinica.test', 'Clínica Avisada', 'Beto Inventado', '11144477735', 'Ativo', 'SIM', 'teste', 'Essencial', '299', '0', 'mensal', 'mensal', to_char((now() AT TIME ZONE 'America/Sao_Paulo')::date - 30, 'YYYY-MM-DD') || ' 10:00:00', to_char((now() AT TIME ZONE 'America/Sao_Paulo')::date - 28, 'YYYY-MM-DD'), to_char((now() AT TIME ZONE 'America/Sao_Paulo')::date + 2, 'YYYY-MM-DD'), to_char((now() AT TIME ZONE 'America/Sao_Paulo')::date + 0, 'YYYY-MM-DD'), 'cus_t170b')\")",
+  "inicio": "Ler cadastros",
+  "itens": [
+    {}
+  ],
+  "ate": "Quem cobrar",
+  "_espera": [
+    "\"cliente_id\":\"CLI-T170B\"",
+    "\"tipo\":\"teste\"",
+    "\"taxa_valor\":0"
+  ],
+  "_nao_espera": [
+    "CLI-T170A"
+  ]
+}
