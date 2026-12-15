@@ -920,6 +920,12 @@ Registro e limite (`sql/199`, DEC-357): a `leitura_registro` guarda cada consult
 - Refeita: a `rx_politica_vigente` (a vigente é a v38, sem o chat da equipe no Chatwoot; a v37 continua aceita). Quem for
   mexer nela parte do 187.
 
+### O passo da agenda no e-mail e no aviso do teste novo (sql/211, DEC-395)
+
+- Refeita: a `rx_conta_confirmar_ind` (o workflow 20 chama), só no texto do e-mail "Sua conta na RXSync foi criada" e do
+  aviso "Teste novo", que passam a dizer lançar as consultas já marcadas antes de conectar o WhatsApp; a assinatura,
+  o retorno e a lógica não mudam. Quem for mexer nela parte do 211.
+
 ### A Política v39 (sql/210, DEC-394)
 
 - Refeita: a `rx_politica_vigente` (a vigente é a v39, sem o Google Ads; a v38 continua aceita). Quem for mexer nela
