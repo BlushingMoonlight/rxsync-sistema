@@ -728,7 +728,11 @@ for (const f of fs.existsSync('n8n') ? fs.readdirSync('n8n').filter(x => x.endsW
     for (const a of viaInd) if (!tratadasInd.has(a)) erro(`${f}: o "Executar ação" manda "${a}" à rx_central_indicacoes, mas ela não a trata`);
     if (viaInd.size && !/rg\.evento = 'indicacao_marcada'\)\)\s*THEN rx_central_indicacoes\(/.test(qExec))
       erro(`${f}: o desfazer do "Vale" ou do "Não vale" precisa ir à rx_central_indicacoes (sql/147)`);
-    for (const a of diretas) if (!tratadas.has(a) && !(viaIa.has(a) && tratadasIa.has(a)) && !viaExtra.has(a) && !viaClinicas.has(a) && !viaLeads.has(a) && !viaInd.has(a)) erro(`${f}: a ação "${a}" está no Porteiro, mas a função rx_central não a trata`);
+    // sql/217 (DEC-401): o "Já troquei no Asaas" vai à rx_central_falhas (que confere a sessão e o nível 2 sozinha, como a rx_central_extra).
+    const viaFalhas = new Set([...qExec.matchAll(/WHEN \$1::text = '([a-z_]+)'[^\n]*\n\s*THEN rx_central_falhas\(/g)].map(m => m[1]));
+    const tratadasFalhas = new Set([...corpo('rx_central_falhas').matchAll(/'([a-z_]+)' THEN|DISTINCT FROM '([a-z_]+)'/g)].map(m => m[1] || m[2]));
+    for (const a of viaFalhas) if (!tratadasFalhas.has(a)) erro(`${f}: o "Executar ação" manda "${a}" à rx_central_falhas, mas ela não a trata`);
+    for (const a of diretas) if (!tratadas.has(a) && !(viaIa.has(a) && tratadasIa.has(a)) && !viaExtra.has(a) && !viaClinicas.has(a) && !viaLeads.has(a) && !viaInd.has(a) && !viaFalhas.has(a)) erro(`${f}: a ação "${a}" está no Porteiro, mas a função rx_central não a trata`);
     for (const a of mandaCodigo) if (!preparadas.has(a)) erro(`${f}: a ação "${a}" manda código, mas rx_central_preparar não a trata`);
     // Níveis de confirmação (DEC-066, sql/030): toda ação que muda algo tem um nível na rx_central_niveis. Só ficam sem
     // nível as telas (leitura), a entrada e a sessão.
@@ -741,7 +745,7 @@ for (const f of fs.existsSync('n8n') ? fs.readdirSync('n8n').filter(x => x.endsW
         'cliente', 'dinheiro', 'uso', 'sistema', 'avisos', 'funil', 'sessoes', 'funil_completo', 'registro', 'chaves_api', 'agregados', 'cliente_sensivel']);
       // sql/035 em diante: as leituras da lista fixa rx_central_leituras (a mesma que o banco usa para recusar edição sem nível, DEC-085).
       for (const m of (corpo('rx_central_leituras').match(/ARRAY\[([\s\S]*?)\]/) || [])[1]?.matchAll(/'([a-z_]+)'/g) || []) SEM_NIVEL.add(m[1]);
-      for (const a of diretas) if (!SEM_NIVEL.has(a) && !comNivel.has(a) && !viaIa.has(a) && !viaExtra.has(a) && !viaLeads.has(a) && !viaInd.has(a)) erro(`${f}: a ação "${a}" muda algo, mas não tem nível de confirmação na rx_central_niveis (DEC-066)`);
+      for (const a of diretas) if (!SEM_NIVEL.has(a) && !comNivel.has(a) && !viaIa.has(a) && !viaExtra.has(a) && !viaLeads.has(a) && !viaInd.has(a) && !viaFalhas.has(a)) erro(`${f}: a ação "${a}" muda algo, mas não tem nível de confirmação na rx_central_niveis (DEC-066)`);
       for (const a of comNivel) if (!diretas.has(a)) erro(`rx_central_niveis: a ação "${a}" tem nível, mas não está no Porteiro do 04`);
       if (!/v_nivel := rx_central_nivel\(p_acao, d\)/.test(disp)) erro('rx_central: o nível de confirmação precisa ser conferido antes das edições (DEC-066)');
     }

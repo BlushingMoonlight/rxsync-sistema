@@ -387,7 +387,8 @@ flowchart LR
 | 02 | `central_avisos` | Categoria, tipo, clínica e o **texto** (números longos só com os 4 últimos dígitos), 90 dias (DEC-179). `entradas`, `falhas` e `painel_chamado` são categorias só da Central |
 | 02 | aparelhos | "Ler destinos (notificações)" (`rx_push_destinos`) → "Mandar notificações" (VAPID ES256 em JavaScript puro, sinal vazio) → "Anotar notificações" (`rx_push_anotar`; 404/410 apaga). O 02 calcula a chave pública (87 letras) e a grava (`rx_push_publica_gravar`; a regra do tamanho foi corrigida no `sql/083`) no primeiro aviso que passar por ele, ou na rotina de hora em hora (DEC-181) |
 | 02 | Resend | "É urgente?" (`alertas` e `falhas`) → "Mandar e-mail do alerta": só o assunto, a clínica e o link para Avisos, sem o texto; nas falhas, o assunto de cada uma ("Falha num workflow", "A falha continua", "Voltou a funcionar", DEC-346) |
-| 04 | `rx_central_extra` | `avisos_ver` (desde o `sql/189`, o `estado` e as `vezes` de cada falha, DEC-346; desde o `sql/192`, `aberta`, `voltou` ou `fechada`, DEC-349), `avisos_lidos`, `aviso_apagar`, `avisos_apagar_lidos` (nível 2), `aviso_teste`, `totp_estado`, `totp_iniciar` e `totp_codigos_novos` (pedem a senha), `totp_ativar`, `push_chave`, `push_inscrever`, `push_sair` e `push_resumo` (sem sessão, só com a chave da inscrição) |
+| 04 | `rx_central_extra` | `avisos_ver` (desde o `sql/189`, o `estado` e as `vezes` de cada falha, DEC-346; desde o `sql/192`, `aberta`, `voltou` ou `fechada`, DEC-349; desde o `sql/217`, o `fecha_a_mao`, DEC-401), `avisos_lidos`, `aviso_apagar`, `avisos_apagar_lidos` (nível 2), `aviso_teste`, `totp_estado`, `totp_iniciar` e `totp_codigos_novos` (pedem a senha), `totp_ativar`, `push_chave`, `push_inscrever`, `push_sair` e `push_resumo` (sem sessão, só com a chave da inscrição) |
+| 04 | `rx_central_falhas` | `falha_feita_mao` (nível 2; `sql/217`, DEC-401): o "Já troquei no Asaas" de Avisos, assunto Falhas, dá por feita a falha aberta do e-mail de cobrança que não foi ao Asaas (`rx_central_falha_feita`), com a linha no registro; o 01 a fecha na hora seguinte |
 | 04 | 02 | "Notificar (aviso na Central)": o aviso de entrada, segurança e chaves vai à Central, assunto `entradas` |
 | 04 (banco) | entrada | Desde o `sql/083` (DEC-186), sem app autenticador: "entrar" e "Esqueci a senha" sorteiam o código e o 04 o manda ao e-mail de cadastro da Central (`rx_central_codigo_email`). As funções do app (`sql/082`) ficam sem uso; `rx_central_totp_ativo()` é sempre falso. |
 
@@ -515,6 +516,8 @@ Saiu da lista em 23/10/2026 (N-30): o risco de o n8n não ligar o 06, que só te
 
 Decisões do [registro](../decisoes.md) que valem para esta página. Decisão nova que mexe nesta parte do sistema entra aqui também (DEC-008).
 
+- [DEC-401](../decisoes.md#dec-401) · O "Já troquei no Asaas" em Avisos, assunto Falhas: fecha à mão a falha do e-mail de cobrança que não foi ao Asaas (`sql/217`)
+- [DEC-400](../decisoes.md#dec-400) · "Central RXSync" (curto "Central") e "Painel RXSync" (curto "RXSync") na Tela de Início, a Central com ícone próprio; o iPhone lê as linhas da página, não o manifest
 - [DEC-304](../decisoes.md#dec-304) · A medição do cadastro progressivo em Crescimento (30 dias), por semana, com as metas (`sql/155`, o CP-7)
 - [DEC-301](../decisoes.md#dec-301) · "Reenviar o link de conexão" sai do menu Ações (a clínica conecta no painel); "Reenviar o onboarding" manda o e-mail "Entrar no painel" do 21
 - [DEC-052](../decisoes.md#dec-052) · n8n fica no sslip.io

@@ -20,7 +20,7 @@ visual novo"). O plano, com as pesquisas, o andamento e o
   semanas). **Conta › Ajuda › O que mudou no painel** mostra onde ficou cada coisa (a busca também acha). Voltar atrás é
   reverter o PR da troca no `rxsync`.
 - **Identidade do painel (entrega 3):** favicon de 32 px e ícone da Tela de Início de 180 px (`assets/icones/`, gerados
-  do logo, que não muda), `theme-color` branco e manifest próprio (`painel/manifest.webmanifest`: "RXSync", branco,
+  do logo, que não muda), `theme-color` branco e manifest próprio (`painel/manifest.webmanifest`: "Painel RXSync", nome curto "RXSync", DEC-400; branco,
   ícones de 192 e 512 px). O `verificar_site.mjs` trava sem favicon, sem ícone da Tela de Início ou sem `theme-color`
   branco (painel e passagem; as entregas 4 e 5 acrescentam as outras páginas).
 - **Entrega 2 (26/10/2026):** o painel novo existe em `rxsync.com.br/painel/`, sem link de nenhum e-mail. As fontes ficam
