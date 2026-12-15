@@ -1,7 +1,9 @@
 -- sql/219: o plano do meio se chama "Gestão" em todo lugar (DEC-403, decisão do Jean de 15/12/2026; segue a DEC-402).
 -- O que é: o valor gravado no cadastro continua "Gestao"; muda só o nome que a pessoa lê. Quatro partes:
---   1) os Termos 2026-12-v17 (a linha na termos_versoes): a troca é só do nome, sem mudar direito nem dever. O aviso
---      de 30 dias às clínicas e a faixa "Termos atualizados" do painel saem pela regra de sempre (sql/168 e sql/181);
+--   1) os Termos 2026-12-v17 (a linha na termos_versoes): a troca é só do nome, sem mudar direito nem dever. Sem e-mail
+--      (decisão do Jean de 15/12/2026, 19h00): o Jean avisa pelo WhatsApp, como na DEC-322, e o aviso de cada clínica com
+--      conta fica registrado à mão (rx_termos_aviso_manual, sql/142), para o workflow 25 não mandar o e-mail de 30 dias;
+--      a faixa "Termos atualizados" do painel segue a regra de sempre;
 --   2) a Política de Privacidade 2026-12-v40 (a rx_politica_vigente): a mesma troca do nome; a v39 continua aceita, para
 --      quem abriu a página de criar a conta antes da troca;
 --   3) as funções que ainda diziam "Gestão Inteligente": o aviso à equipe da troca de plano (rx_central_cliente), a
@@ -25,6 +27,9 @@ INSERT INTO termos_versoes (versao, publicada_em, mudancas, nota) VALUES
        'texto', 'o plano intermediário passa a se chamar "Gestão" (antes, "Gestão Inteligente"), ao lado do Essencial e do Enterprise. A troca é só do nome: os recursos, os preços, os direitos e os deveres continuam os mesmos.')),
    'Nada muda no seu plano, no valor nem na cobrança.')
 ON CONFLICT (versao) DO NOTHING;
+-- Sem o e-mail de 30 dias da v17: o aviso de cada clínica com conta fica registrado à mão (o Jean avisa pelo WhatsApp).
+SELECT rx_termos_aviso_manual('2026-12-v17', DATE '2026-12-15',
+  ARRAY(SELECT c.cliente_id FROM cadastro c WHERE rx_termos_com_conta(c)));
 
 -- 2) A Política 2026-12-v40.
 CREATE OR REPLACE FUNCTION rx_politica_vigente() RETURNS jsonb LANGUAGE sql STABLE AS $$

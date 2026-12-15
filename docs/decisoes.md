@@ -12386,7 +12386,10 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
   - **a situação na Central:** a clínica em teste com o status "Excluir agora" ou "Aguardando dados" mostra o status
     (a `rx_central_situacao`, `sql/219`); "Congelada" e "Pausada" continuam na frente na tela, como antes;
   - **o que já está gravado:** o Registro (o antes → depois) e o texto dos avisos antigos mostram "Gestão" no lugar de
-    "Gestao" e "Gestão Inteligente" (a Central, no `rxsync`); nada gravado muda.
+    "Gestao" e "Gestão Inteligente" (a Central, no `rxsync`); nada gravado muda;
+  - **o aviso dos Termos v17 (decisão do Jean de 15/12/2026, 19h00):** sem o e-mail de 30 dias; o Jean avisa as clínicas
+    pelo WhatsApp, como na DEC-322, e o `sql/219` registra o aviso de cada clínica com conta à mão
+    (`rx_termos_aviso_manual`), para o workflow 25 não mandar o e-mail.
 - **Por quê:** um nome só, curto, igual ao que a Central já mostra; regravar o banco não vale o risco por uma troca de texto.
 - **Descartado:** regravar "Gestao" no banco (o mesmo motivo da DEC-402); reescrever os avisos e o registro antigos no
   banco (mostrar o nome novo basta e não apaga nada).
