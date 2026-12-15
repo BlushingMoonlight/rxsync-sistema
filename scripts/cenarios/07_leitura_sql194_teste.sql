@@ -43,7 +43,7 @@ SELECT pg_temp.ok(pg_temp.recusa('UPDATE cadastro SET status = ''x'' WHERE clien
 SELECT pg_temp.ok(pg_temp.recusa('DELETE FROM central_whatsapp'), 'não apaga');
 SELECT pg_temp.ok(pg_temp.recusa('CREATE TABLE public.x194 (a int)'), 'não cria tabela');
 SELECT pg_temp.ok(pg_temp.recusa('INSERT INTO central_whatsapp (cliente_id, estado) VALUES (''CLI-991'', ''conectado'')'), 'o INSERT direto é recusado');
-SELECT pg_temp.ok(rx_teste_fechar('CLI-990') IS NOT TRUE, 'não grava por função (a função esbarra na permissão)');
+SELECT pg_temp.ok(pg_temp.recusa('SELECT rx_tabela_atualizar(''cadastro'', ''cliente_id'', ''{"cliente_id": "CLI-990", "status": "x"}''::jsonb)'), 'não grava por função (a função esbarra na permissão)');
 -- 3) As leituras prontas
 SELECT pg_temp.ok((rx_leitura_clinica('990')->'cadastro'->>'nome_exibicao') = 'Clínica Inventada', 'a clínica pelo número');
 SELECT pg_temp.ok(NOT (rx_leitura_clinica('CLI-990')->'cadastro') ? 'token_conexao', 'a clínica sem o token');
@@ -65,7 +65,7 @@ SELECT pg_temp.ok(rx_leitura_consultar('WITH x AS (DELETE FROM cadastro RETURNIN
 SELECT pg_temp.ok(rx_leitura_consultar('SELECT valor FROM config_segredos') ? 'erro', 'a config_segredos');
 SELECT pg_temp.ok(rx_leitura_consultar('SELECT prosrc FROM pg_proc') ? 'erro', 'o catálogo');
 SELECT pg_temp.ok(rx_leitura_consultar('SELECT set_config(''default_transaction_read_only'', ''off'', false)') ? 'erro', 'mudar ajuste');
-SELECT pg_temp.ok(rx_leitura_consultar('SELECT rx_teste_fechar(''CLI-990'')') ? 'erro', 'função fora da lista');
+SELECT pg_temp.ok(rx_leitura_consultar('SELECT rx_tabela_atualizar(''cadastro'', ''cliente_id'', ''{}''::jsonb)') ? 'erro', 'função fora da lista');
 SELECT pg_temp.ok(rx_leitura_consultar('SELECT token_conexao FROM cadastro') ? 'erro', 'a coluna secreta');
 SELECT pg_temp.ok(rx_leitura_consultar('SELECT 1 -- x') ? 'erro', 'comentário');
 SELECT pg_temp.ok(rx_leitura_consultar('SELECT ''a') ? 'erro', 'aspas sem fechar');

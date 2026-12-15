@@ -277,8 +277,9 @@ Cada ponto leva o rótulo dele: [anotação], [risco aceito, DEC-NNN] ou [pendê
    número conectado nesse caminho; o gatilho do `cadastro` só age quando alguém grava o número. Enquanto ninguém desconecta, o aparelho do número reservado
    continua ligado à instância da clínica parada (a Rúbia não responde, a clínica não está ativa); o aviso em Alertas é o
    que pede a desconexão.
-8. **[pendência, DEC-352]** **A `rx_teste_fechar` e a `rx_teste_aberto` (`sql/193`) ainda no banco:** o 23 e o 24 não as
-   chamam mais (DEC-398, 15/12/2026); saem no `sql/215`, no PR seguinte, depois que a publicação mandar os workflows novos.
+8. ~~**O "Fechar o teste ao conectar" e o `whatsapp` do 23 ficavam por um tempo**~~: saíram em 15/12/2026 (DEC-398), sem
+   nenhuma clínica com o teste aberto: o 23 e o 24 não fecham mais o teste, e a `rx_teste_fechar` e a `rx_teste_aberto`
+   saíram no `sql/215`.
 9. **[anotação, DEC-355]** **A Evolution que não devolve o `ownerJid`:** sem ler o número, a vigia não compara e não religa a
    assistente parada pela desconexão (fechado na dúvida), e o status do painel e o go-live seguem sem comparar; o Jean recebe só o alerta
    de sempre. Os três leem o número do mesmo jeito, no `GET /instance/fetchInstances` da instância: o go-live no "Resolver
@@ -388,7 +389,7 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-352](../decisoes.md#dec-352) · O WhatsApp da clínica em Hoje e o teste em paralelo: o teste nunca tira a assistente do WhatsApp, e sai o "Voltar a atender no WhatsApp" (o desenho e o código de 11/12/2026: o 23, o 10, o 24, o `sql/195` e o `sql/195`)
 - [DEC-355](../decisoes.md#dec-355) · O número conectado é sempre o da clínica, antes e depois do go-live: outro número desconecta e nada é gravado; sem a sessão do painel, nunca é dono; o go-live nunca grava um número diferente do escolhido; a Evolution sem o `ownerJid` fica registrada no ponto de atenção 9
 - [DEC-359](../decisoes.md#dec-359) · O ciclo do go-live avisa o dono, uma vez por ocorrência, quando desconecta outro número
-- [DEC-398](../decisoes.md#dec-398) · Saem o "Fechar o teste ao conectar" e o `whatsapp` do 23 e o fechar do teste ao abrir o painel no 24 (não há mais teste aberto); as funções saem no `sql/215`
+- [DEC-398](../decisoes.md#dec-398) · Saem o "Fechar o teste ao conectar" e o `whatsapp` do 23 e o fechar do teste ao abrir o painel no 24 (não há mais teste aberto); as funções saíram no `sql/215`
 - [DEC-385](../decisoes.md#dec-385) · A queda de uma clínica só não vira "queda geral": a conta usa só as clínicas no ar ou que caíram há até 30 minutos; a clínica avisada pelo e-mail e pela faixa do painel
 - [DEC-386](../decisoes.md#dec-386) · A vigia sem a clínica interna e um lembrete por dia ao Jean, entre 9h e 18h, enquanto a queda continuar
 - [DEC-393](../decisoes.md#dec-393) · A vigia pede o connect da Evolution uma vez por queda em `close` sem código, com o token da própria instância (nunca a chave geral), antes de avisar a clínica; a volta fica registrada
