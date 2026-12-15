@@ -312,7 +312,7 @@ exportar os dados.
 | `central_config` | Chaves de ligar e desligar telas e edições da Central; desde o `sql/109` (DEC-224), também o preço do token da OpenAI do "Custo de IA (assistente da Central)" de Métricas (`preco_mil_tokens_entrada` e `preco_mil_tokens_saida`, só por SQL; mudam pela ação `custo_ia_preco_salvar`, nível 1); desde o `sql/168` (DEC-321), as chaves `ia_claude_interna` e `ia_claude_todas` (a IA no Claude, nascem em NÃO) | 027 | 04 (com "CONFIRMAR"; as "só por SQL" não); SQL num PR | 04 | — |
 | `central_avisos` | Avisos do 02: categoria, tipo, clínica e, desde o `sql/082` (DEC-179), o texto; desde o `sql/189`, o `falha_id` dos avisos de Falhas (DEC-346) | 027 (+ 082, 189) | 02 | 04, 05 | 03 (90 dias) |
 | `central_falhas` | Falhas do 01: workflow, nó e número da execução, sem a mensagem (cada vez) | 027 | 01 | 04 | 03 (90 dias) |
-| `central_falhas_estado` | Uma linha por falha (workflow e tipo do erro, sem a mensagem): as vezes, o último aviso de que continua, as rodadas com sucesso seguidas do workflow desde a última falha (`sucessos`, `sucesso_em` e `sucesso_execucao`, uma vez por execução) e quando voltou a funcionar (só com 3 seguidas depois da última falha, pelo nó dela, DEC-349), DEC-346 | 189 (+ 192) | 01 e os workflows (`rx_central_rodada_ok`) | 01, 04 | 03 (a fechada, 90 dias depois de fechar; `sql/192`) |
+| `central_falhas_estado` | Uma linha por falha (workflow e tipo do erro, sem a mensagem): as vezes, o último aviso de que continua, as rodadas com sucesso seguidas do workflow desde a última falha (`sucessos`, `sucesso_em` e `sucesso_execucao`, uma vez por execução) e quando voltou a funcionar (só com 3 seguidas depois da última falha, pelo nó dela, DEC-349; a do e-mail do 24, quando o e-mail da clínica chega ao Asaas, DEC-391), DEC-346 | 189 (+ 192, 208) | 01 e os workflows (`rx_central_rodada_ok`; o 24, `rx_central_falha_feita`) | 01, 04 | 03 (a fechada, 90 dias depois de fechar; `sql/192`) |
 | `pedidos_demonstracao` | Pedidos de demonstração do formulário do site; desde o `sql/121`, a caixa do WhatsApp (`aceite_whatsapp`, a hora e o texto) e a `origem` | 027, 121 | 41 | 04 | 03 (180 dias, Política v9) |
 | `maria_saida` | Os avisos do site à Maria, com reenvio (DEC-260); o estado `saiu` desde o `sql/134` (a pessoa pediu à Maria para parar, DEC-278); desde o `sql/135`, também os avisos das clínicas clientes e a coluna `ocorrencia` (um aviso por ocorrência, DEC-279) | 122, 134, 135 | gatilhos do `cadastro`, do `mini_teste` e do `pedidos_demonstracao` (`rx_maria_evento`, refeita no `sql/123`: o lead novo sempre com a chave, DEC-261, no `sql/125`: o `chat.iniciado`, e no `sql/143`: a base legal do pedido do titular, DEC-291); 45 (`rx_chat_pedido_gravar`); 44 (`rx_maria_saida_resultado`) | 44 (`rx_maria_saida_lote`) | o 44: o corpo sai ao terminar; a linha, 30 dias depois |
 | `leads_marcas` | As marcas do Jean nos leads: o "Já respondi" (em conversa) e o "Encerrar o lead" (o motivo), com o "Desfazer" (DEC-264, DEC-267) | 124 | 04 (`rx_central_leads`) | 04 (`rx_leads`) | 03 (`rx_leads_marcas_limpar`: 12 meses, ou antes quando o lead sai) |
@@ -1025,6 +1025,13 @@ Registro e limite (`sql/199`, DEC-357): a `leitura_registro` guarda cada consult
 - `sql/204`: só o comentário da `rx_painel_token(text)`, que o `sql/203` deixou citando `token_autoedicao`, passa a citar a
   `chave_interna`. A função não muda.
 
+### A falha do e-mail de cobrança que ficou sem ir ao Asaas (sql/208, DEC-391)
+
+- `sql/208`: a `rx_central_falha_feita(workflow, tipo)` dá a falha aberta como feita quando o trabalho dela foi feito: a
+  sequência de sucessos vai a 3 na hora, e o 01 (`rx_central_falhas_vigiar`) fecha a falha na hora seguinte, com o
+  "Voltou a funcionar" uma vez (DEC-349). Quem chama: o 24 ("Fechar falha do e-mail (central)"), quando o e-mail de
+  cobrança da clínica, que tinha ficado sem ir ao Asaas sem o endereço vindo do banco, chega lá.
+
 ### A clínica de teste da cobrança apagada (sql/207, DEC-391)
 
 - `sql/207`: a `rx_clinica_apagar` (a cópia do `sql/078`; quem for mexer nela parte do 207) deixa a
@@ -1036,7 +1043,7 @@ Registro e limite (`sql/199`, DEC-357): a `leitura_registro` guarda cada consult
 
 Decisões do [registro](../decisoes.md) que valem para esta página. Decisão nova que mexe nesta parte do sistema entra aqui também (DEC-008).
 
-- [DEC-391](../decisoes.md#dec-391) · `sql/207`: a `rx_clinica_apagar` limpa a `central_config.cobranca_teste_cliente` quando ela aponta para a clínica apagada
+- [DEC-391](../decisoes.md#dec-391) · `sql/207`: a `rx_clinica_apagar` limpa a `central_config.cobranca_teste_cliente` quando ela aponta para a clínica apagada; `sql/208`: a `rx_central_falha_feita`, a falha do e-mail do 24 que fecha quando o e-mail da clínica chega ao Asaas
 - [DEC-384](../decisoes.md#dec-384) · `sql/204`: o comentário da `rx_painel_token` com a `chave_interna`
 - [DEC-376](../decisoes.md#dec-376) · `sql/203`: a coluna `cadastro.chave_interna` (era `token_autoedicao`, o Pacote C da #265), o índice, as 16 funções e a chave secreta na leitura do orquestrador e na IA da Central
 - [DEC-375](../decisoes.md#dec-375) · `sql/202`: a chave `func_preconsulta_reservio` (desligada), a pergunta de um serviço do Reservio e as duas funções

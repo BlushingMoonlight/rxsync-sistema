@@ -12138,10 +12138,23 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
     falha aberta pelo nó do Asaas que não rodou ("Cancelar assinatura no Asaas", "Cobranças da assinatura", "Procurar
     cliente", "Emitir nota da taxa", "Atualizar e-mail no Asaas", "Cobranças vencidas", "Recancelar no Asaas" ou "Ler
     assinatura no Asaas") e avisam em Falhas só a nova; ela se repete a cada rodada sem o endereço e volta a funcionar
-    depois de 3 rodadas seguidas em que esse nó rodou com sucesso;
-  - **o aviso do fim do teste do 25 não promete o link** (14/12/2026): sem o endereço, o 30 não gera o link de pagamento
-    agora, e o aviso dos 2 dias da clínica com o plano escolhido sai sem a frase "use o link de pagamento que chega em
-    outro e-mail nos próximos minutos"; o link sai pelo 30 quando o endereço volta (ele cobra o teste depois desse aviso);
+    depois de 3 rodadas seguidas em que esse nó rodou com sucesso. A do e-mail no 24 é a exceção (14/12/2026; `sql/208`):
+    uma falha por clínica (o código dela no tipo e no nó, "Atualizar e-mail no Asaas (CLI-…)"), que fecha quando o e-mail
+    dessa clínica chega ao Asaas. O "Ler cadastros" do 24 vê a falha aberta da clínica, e o próximo salvar dela no painel,
+    com o endereço de volta, manda o e-mail ao Asaas de novo, mesmo sem mudança; com o "Atualizar e-mail no Asaas" sem
+    erro, o "Fechar falha do e-mail (central)" chama a `rx_central_falha_feita`, que põe a sequência de sucessos em 3 na
+    hora, e o 01 fecha a falha na hora seguinte, com o "Voltou a funcionar" uma vez, como as outras (DEC-349). A troca de
+    outra clínica não conta para ela;
+  - **os e-mails do fim do teste do 25 não prometem o link** (14/12/2026): sem o endereço, o 30 não gera o link de
+    pagamento agora, e saem sem a frase do link o aviso dos 2 dias da clínica com o plano escolhido ("use o link de
+    pagamento que chega em outro e-mail nos próximos minutos"), o "Seu teste terminou" dela ("Use o link de pagamento que
+    enviamos por e-mail") e os dois e-mails da conta sem plano ("O link de pagamento chega por e-mail logo depois", que
+    continuam pedindo para escolher o plano no painel); o link sai pelo 30 quando o endereço volta (ele cobra o teste
+    depois desse aviso);
+  - **a clínica nunca é apagada antes da data informada a ela** (14/12/2026): o 31 apaga os dados 15 dias depois do
+    `cancelar_em`, e o e-mail de cancelamento conta os 15 dias a partir do dia em que o cancelamento saiu. Se o
+    cancelamento atrasou (sem o endereço, ele fica para a próxima rodada), o "Marcar cancelado" grava no `cancelar_em` o
+    dia em que ele saiu de fato, e o prazo do apagar conta dali. No dia agendado, é a mesma data;
   - **a clínica de teste da cobrança não fica apontando para uma clínica apagada** (o Jean, 14/12/2026; `sql/207`): a
     `rx_clinica_apagar` (a exclusão do 25, o fim do contrato do 31 e o "Excluir agora" da Central) deixa a
     `central_config.cobranca_teste_cliente` vazia quando ela aponta para a clínica apagada, com a linha no registro da
@@ -12154,8 +12167,12 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
   silêncio sem a chamada (a falha não apareceria na Central); parar a rodada inteira do 25, do 30 e do 31 (o e-mail do
   teste, os avisos à equipe e a exclusão do fim do contrato não dependem do Asaas); parar o salvar inteiro do 24 (o
   cadastro deixaria de gravar); segurar o aviso do fim do teste do 25 até o endereço voltar (sem ele até o último dia, o
-  aviso não sairia, e o 30 só cobra o teste depois dele).
+  aviso não sairia, e o 30 só cobra o teste depois dele); no 31, uma coluna nova com o dia em que o cancelamento saiu
+  (o `cancelar_em` já guarda a data, e ela passa a ser a do cancelamento de fato); no 24, fechar a falha do e-mail à mão
+  na Central (o "Já vi" não resolve, DEC-346, e um botão novo seria uma mudança de tela no `rxsync`) e esperar 3 rodadas
+  do "Atualizar e-mail no Asaas" (ele quase nunca roda, e a troca de outra clínica não conserta o e-mail desta).
 - **Situação:** vigente.
 - **Código antigo:** —
-- **Origem:** #66, DEC-388, DEC-390 (as Pendências do #500); os achados do revisor do #501 (o 24, o 25 e o 31, 14/12/2026).
+- **Origem:** #66, DEC-388, DEC-390 (as Pendências do #500); os achados do revisor do #501 (o 24, o 25 e o 31, 14/12/2026);
+  as Pendências do #502 (o 25, o 31 e o 24, 14/12/2026).
 - **Mapa:** [financeiro](mapa/financeiro.md), [clientes](mapa/clientes.md), [banco](mapa/banco.md)

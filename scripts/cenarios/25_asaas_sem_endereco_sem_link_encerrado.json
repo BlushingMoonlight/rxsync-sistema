@@ -1,0 +1,24 @@
+{
+  "_sobre": "Workflow 25 (DEC-391, as Pendências do #502): sem o endereço do Asaas vindo do banco, o 30 não gera o link de pagamento agora, e nenhum e-mail do fim do teste promete o link. A clínica com o plano escolhido cujo teste terminou ontem (CLI-PCE) é pausada e recebe o \"Seu teste terminou\" sem o parágrafo \"Use o link de pagamento que enviamos por e-mail\"; o resto do e-mail é o de sempre. A conta sem plano está no 25_asaas_sem_endereco_sem_link_sem_plano (o simulador lê só o primeiro item no $('Classificar').item, então cada ramo do \"O que fazer?\" tem o seu cenário). Com o endereço, a frase sai como hoje. (antes: psql -c \"INSERT INTO cadastro (cliente_id, email, nome_exibicao, representante_nome, status, ativo, modalidade, plano, valor_mensal, valor_setup, _ciclo, _forma_pagamento, data_aceite, data_golive, trial_fim, trial_aviso) VALUES ('CLI-PCE', 'cli-pce@clinica.test', 'Clínica CLI-PCE', 'Ana Inventada', 'Ativo', 'SIM', 'teste', 'Essencial', '299', '', 'mensal', 'mensal', to_char((now() AT TIME ZONE 'America/Sao_Paulo')::date - 9, 'YYYY-MM-DD') || ' 10:00:00', to_char((now() AT TIME ZONE 'America/Sao_Paulo')::date - 8, 'YYYY-MM-DD'), to_char((now() AT TIME ZONE 'America/Sao_Paulo')::date - 1, 'YYYY-MM-DD'), to_char((now() AT TIME ZONE 'America/Sao_Paulo')::date - 3, 'YYYY-MM-DD'))\" -c \"CREATE OR REPLACE FUNCTION rx_asaas_api() RETURNS text LANGUAGE sql STABLE AS $$ SELECT NULL::text $$\")",
+  "inicio": "Ler cadastros",
+  "itens": [
+    {}
+  ],
+  "mostrar_corpo_http": true,
+  "_ambiente": {
+    "SIMULAR_AGORA": "12:00"
+  },
+  "_espera": [
+    "Suspender → Montar e-mail de cobrança → Enviar cobrança",
+    "cli-pce@clinica.test",
+    "Seu teste terminou",
+    "Para retomar, este é o plano que você escolheu"
+  ],
+  "_nao_espera": [
+    "❌ Erro",
+    "link de pagamento",
+    "nos próximos minutos",
+    "asaas.com/v3",
+    "api-sandbox"
+  ]
+}
