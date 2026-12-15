@@ -12318,7 +12318,8 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
   - **com a conta igual:** os dados pessoais do lead saem na hora, os mesmos da limpeza do lead parado
     (`rx_retomada_limpar`, `sql/153`), e a linha fica "Dados apagados" (sai da lista na hora). A clínica não recebe
     nada: nem o e-mail da Central, nem o do 31 (sem `cancelar_em` e sem o "agora", o 31 não pega a linha). A Central
-    responde qual conta continua igual, e o registro guarda o lead e a conta (`lead_repetido_excluido`). Toques: os
+    responde por que casou (o mesmo telefone, e-mail ou nome) e qual conta continua igual, e o registro guarda o lead, a
+    conta e o critério (`lead_repetido_excluido`); o motivo continua pedido. Toques: os
     mesmos de antes;
   - **sem a conta igual:** nada muda (o lead sozinho e a clínica de verdade seguem o caminho da DEC-205).
 - **Por quê:** o lead sem aceite não tem contrato a encerrar; a mensagem de encerramento só assusta quem tem a outra

@@ -42,7 +42,7 @@ CREATE OR REPLACE FUNCTION rx_central_clinicas(p_acao text, p_sessao text, p_dad
  LANGUAGE plpgsql
 AS $$
 DECLARE d jsonb := COALESCE(p_dados, '{}'); v_sessao bigint; v_ip text := left(COALESCE(p_ip, ''), 80); v_nav text := rx_central_nav(p_nav);
-        c cadastro; v_dup cadastro; v_set text; r jsonb; v_nome text; v_id bigint; v_res jsonb; v_email jsonb; v_novo text; v_antigo text; u painel_usuarios;
+        c cadastro; v_dup cadastro; v_set text; v_por text; r jsonb; v_nome text; v_id bigint; v_res jsonb; v_email jsonb; v_novo text; v_antigo text; u painel_usuarios;
         v_ids text[]; v_nivel int; n int := 0; v_hoje date := (now() AT TIME ZONE 'America/Sao_Paulo')::date;
         v_login_muda boolean := false; v_mod text; v_campos jsonb; v_partes text[] := '{}'; v_tg text[] := '{}';
         v_prox date; v_venc date; v_max date; v_ate date; v_dias int; v_valor numeric; v_ciclo text; v_desc text; v_ped bigint; v_antes text;
@@ -162,14 +162,22 @@ BEGIN
     IF btrim(COALESCE(c.status, '')) = 'Lead sem aceite' AND btrim(COALESCE(c.data_aceite, '')) = '' THEN
       v_dup := rx_cadastro_conta_igual(c);
       IF v_dup.cliente_id IS NOT NULL THEN
+        IF length(btrim(COALESCE(d->>'motivo', ''))) < 5 THEN
+          RETURN jsonb_build_object('resposta', jsonb_build_object('ok', false, 'mensagem', 'Escreva o motivo (5 letras ou mais).'));
+        END IF;
+        v_por := CASE WHEN rx_tel_chave(c.telefone) IN (rx_tel_chave(v_dup.telefone), rx_tel_chave(v_dup.numero_whatsapp))
+                        OR rx_tel_chave(c.numero_whatsapp) IN (rx_tel_chave(v_dup.telefone), rx_tel_chave(v_dup.numero_whatsapp)) THEN 'o mesmo telefone'
+                      WHEN btrim(COALESCE(c.email, '')) <> '' AND (lower(btrim(c.email)) = lower(btrim(COALESCE(v_dup.email, '')))
+                        OR EXISTS (SELECT 1 FROM painel_usuarios w WHERE w.cliente_id = v_dup.cliente_id AND w.papel = 'dono' AND w.email = lower(btrim(c.email)))) THEN 'o mesmo e-mail'
+                      ELSE 'o mesmo nome do representante' END;
         SELECT string_agg(format('%I = %L', k, ''), ', ') INTO v_set
           FROM unnest(rx_cadastro_campos_pessoais() || ARRAY['aceite_whatsapp', 'aceite_whatsapp_em', 'aceite_whatsapp_texto']) k;
         EXECUTE 'UPDATE cadastro SET ' || v_set || ', status = ''Dados apagados'', ativo = ''NAO'', expurgo_em = $1, atualizado_em = $2 WHERE cliente_id = $3'
           USING v_hoje::text, v_agora, c.cliente_id;
-        v_id := rx_central_registrar('lead_repetido_excluido', jsonb_build_object('cliente_id', c.cliente_id, 'conta', v_dup.cliente_id,
+        v_id := rx_central_registrar('lead_repetido_excluido', jsonb_build_object('cliente_id', c.cliente_id, 'conta', v_dup.cliente_id, 'por', v_por,
                   'motivo', left(btrim(COALESCE(d->>'motivo', '')), 300)), v_ip, v_nav, v_sessao);
         RETURN jsonb_build_object('resposta', jsonb_build_object('ok', true, 'registro_id', v_id, 'excluida', true,
-            'mensagem', 'Cadastro repetido excluído: era um lead sem aceite da mesma clínica da conta ' || rx_central_nome(v_dup) || ' (' || v_dup.cliente_id
+            'mensagem', 'Cadastro repetido excluído: era um lead sem aceite com ' || v_por || ' da conta ' || rx_central_nome(v_dup) || ' (' || v_dup.cliente_id
               || '). Os dados dele saíram agora, nenhum e-mail foi para a clínica e a conta ' || v_dup.cliente_id || ' continua igual.'),
           'aviso_equipe', '🗑️ Central RXSync: lead repetido ' || c.cliente_id || ' excluído (a conta ' || v_dup.cliente_id || ' continua igual; nenhum e-mail à clínica).');
       END IF;

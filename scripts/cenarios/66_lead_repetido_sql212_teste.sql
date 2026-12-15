@@ -1,7 +1,7 @@
 -- Teste do sql/212 (DEC-396): o "Excluir a clínica" da Central num lead sem aceite que repete uma conta da mesma clínica.
 -- Num banco LOCAL com instalacao/, sql/historico/ e sql/ aplicados (o banco-modelo dos cenários serve). Tudo roda numa
 -- transação desfeita no fim; as pessoas, os telefones e os e-mails são inventados.
--- Confere: o lead com o mesmo telefone, o mesmo e-mail de entrada do dono ou a mesma pessoa de uma conta sai na hora,
+-- Confere: o motivo continua pedido; o lead com o mesmo telefone, o mesmo e-mail de entrada do dono ou a mesma pessoa de uma conta sai na hora,
 -- sem e-mail à clínica, sem o "agora" ao 31 e sem o cancelar_em, com os dados pessoais apagados e a linha "Dados
 -- apagados"; a resposta diz qual conta continua igual; a conta não muda; o lead sem conta igual (e o de nome sem
 -- sobrenome) segue o caminho de antes, com o e-mail; a conta já cancelada não conta como igual.
@@ -33,7 +33,7 @@ INSERT INTO painel_usuarios (cliente_id, email, papel) VALUES ('CLI-R212-CONTA',
 CREATE TEMP TABLE r1 AS SELECT pg_temp.excluir('CLI-R212-TEL') AS r;
 SELECT pg_temp.ok((SELECT (r -> 'resposta' ->> 'ok') = 'true' AND r -> 'email_clinica' IS NULL AND r -> 'agora' IS NULL FROM r1),
   'o mesmo telefone: excluído, sem e-mail à clínica e sem o "agora" ao 31');
-SELECT pg_temp.ok((SELECT r -> 'resposta' ->> 'mensagem' LIKE '%CLI-R212-CONTA%continua igual%' FROM r1), 'a resposta diz qual conta continua igual');
+SELECT pg_temp.ok((SELECT r -> 'resposta' ->> 'mensagem' LIKE '%o mesmo telefone%CLI-R212-CONTA%continua igual%' FROM r1), 'a resposta diz por quê e qual conta continua igual');
 SELECT pg_temp.ok((SELECT status = 'Dados apagados' AND representante_nome = '' AND email = '' AND telefone = '' AND btrim(COALESCE(cancelar_em, '')) = ''
                    FROM cadastro WHERE cliente_id = 'CLI-R212-TEL'), 'o lead fica "Dados apagados", sem os dados pessoais e sem o cancelar_em');
 SELECT pg_temp.ok((SELECT status = 'Em teste' AND email = 'conta@exemplo.com.br' AND telefone = '41999990001' FROM cadastro WHERE cliente_id = 'CLI-R212-CONTA'),
