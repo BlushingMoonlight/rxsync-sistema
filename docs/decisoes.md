@@ -12126,7 +12126,7 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
     o Asaas (ver as cobranças de quem tem cliente lá, trocar de plano com assinatura) para no "Preparar assinatura", com
     erro e o aviso de falha do 01. No 31, o "Montar pedido (Asaas)", com pedido na fila, para com erro e o aviso do 01 (o
     pedido fica "enviando" e, em 30 minutos, a `rx_asaas_pedidos_pegar` o marca como falhou);
-  - **no 25, no 30 e na rotina do dia do 31, a rodada não para** (o Jean, 14/12/2026; o 31, 15/12/2026): param só os
+  - **no 25, no 30 e na rotina do dia do 31, a rodada não para** (o Jean, 14/12/2026; o 31, 14/12/2026): param só os
     itens que chamam o Asaas e ficam inteiros para a próxima rodada (no 25, o expurgo, que cancela a assinatura e a taxa
     antes de apagar, e a conferência do contrato parado; no 30, a clínica a cobrar, sem nada marcado; no webhook do 30, só
     a nota da taxa, com a NFS-e ligada, e o aviso da taxa paga segue; no 31, a leitura do atraso, sem aviso, suspensão,
@@ -12139,7 +12139,7 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
     cliente", "Emitir nota da taxa", "Atualizar e-mail no Asaas", "Cobranças vencidas", "Recancelar no Asaas" ou "Ler
     assinatura no Asaas") e avisam em Falhas só a nova; ela se repete a cada rodada sem o endereço e volta a funcionar
     depois de 3 rodadas seguidas em que esse nó rodou com sucesso;
-  - **o aviso do fim do teste do 25 não promete o link** (15/12/2026): sem o endereço, o 30 não gera o link de pagamento
+  - **o aviso do fim do teste do 25 não promete o link** (14/12/2026): sem o endereço, o 30 não gera o link de pagamento
     agora, e o aviso dos 2 dias da clínica com o plano escolhido sai sem a frase "use o link de pagamento que chega em
     outro e-mail nos próximos minutos"; o link sai pelo 30 quando o endereço volta (ele cobra o teste depois desse aviso);
   - **a clínica de teste da cobrança não fica apontando para uma clínica apagada** (o Jean, 14/12/2026; `sql/207`): a
@@ -12157,5 +12157,5 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
   aviso não sairia, e o 30 só cobra o teste depois dele).
 - **Situação:** vigente.
 - **Código antigo:** —
-- **Origem:** #66, DEC-388, DEC-390 (as Pendências do #500); os achados do revisor do #501 (o 24, o 25 e o 31, 15/12/2026).
+- **Origem:** #66, DEC-388, DEC-390 (as Pendências do #500); os achados do revisor do #501 (o 24, o 25 e o 31, 14/12/2026).
 - **Mapa:** [financeiro](mapa/financeiro.md), [clientes](mapa/clientes.md), [banco](mapa/banco.md)
