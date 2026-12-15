@@ -12,7 +12,7 @@ CREATE FUNCTION pg_temp.ok(p boolean, p_msg text) RETURNS void LANGUAGE plpgsql 
 BEGIN IF NOT COALESCE(p, false) THEN RAISE EXCEPTION 'ERRO: %', p_msg; END IF; RAISE NOTICE 'ok: %', p_msg; END $$;
 
 INSERT INTO cadastro (cliente_id, nome_exibicao, email, plano, status, ativo, chave_interna)
-VALUES ('CLI-ONB-G', 'Clínica Onboarding G', 'g@onboarding.test', 'Gestão', 'Em implantação', 'NAO', ''),
+VALUES ('CLI-ONB-G', 'Clínica Onboarding G', 'g@onboarding.test', 'Gestão Inteligente', 'Em implantação', 'NAO', ''),
        ('CLI-ONB-E', 'Clínica Onboarding E', 'e@onboarding.test', 'Essencial', 'Em implantação', 'NAO', '');
 CREATE TEMP TABLE r AS SELECT rx_onboarding_preparar('CLI-ONB-G',
   '{"tipos": [{"nome": "Primeira consulta", "duracao_min": 60, "valor": 350}, {"nome": "Retorno", "duracao_min": 30, "valor": null}],
