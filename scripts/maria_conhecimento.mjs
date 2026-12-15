@@ -85,7 +85,7 @@ export function conferir({ hoje = new Date(), ev = evento() } = {}) {
     if (!/^R-\d{3,4}$/.test(c.id || '')) erros.push(`${onde}: falta o id (R-001)`); else if (ids.has(c.id)) erros.push(`${onde}: o id ${c.id} se repete`); else ids.add(c.id);
     if (!(c.resposta || '').trim()) erros.push(`${onde}: falta a resposta`);
     // Para fora, sempre "a equipe" (a trava 101 do marialuisa-sistema): a resposta nunca cita o Jean pelo nome.
-    if (/\bJean\b/.test(c.resposta || '')) erros.push(`${onde}: a resposta cita o Jean; para fora é sempre "a equipe" (trava 101 da Maria)`);
+    if (/\bjean\b/i.test(c.resposta || '')) erros.push(`${onde}: a resposta cita o Jean; para fora é sempre "a equipe" (trava 101 da Maria)`);
     if (!['sim', 'não', 'só'].includes(c.site)) erros.push(`${onde}: "site" é sim, não ou só`);
     else if (c.site !== 'não' && !r.assunto.endsWith('?')) erros.push(`${onde}: a resposta vai ao FAQ do site, e o assunto é a pergunta (termina em "?")`);
     if (!(c.origem || '').trim()) erros.push(`${onde}: falta a origem`);
