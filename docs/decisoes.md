@@ -384,7 +384,7 @@ correspondente.
 | [DEC-387](#dec-387) | A Action "Publicar no banco e no n8n" tenta de novo sozinha na falha de rede e no 502/503/504 (10, 30 e 60 s, até 6 novas tentativas por passo); o SQL só é mandado de novo depois de reler o `deploy_sql`; 4xx, erro do SQL e criar workflow não se repetem | vigente | a falha de rede deixava a publicação vermelha e o orquestrador rodava de novo à mão |
 | [DEC-388](#dec-388) | O Asaas da RXSync sai do sandbox (cumpre a DEC-185), o último PR da fila, quando o token de produção saiu: o `sql/205` passa a chave a `producao`, limpa os números do sandbox das clínicas de teste, põe a CLI-904 (Pix combinado) para a assinatura de produção nascer em 15/01/2027, deixa a CLI-914 (teste encerrado) sem os números e como a clínica de teste da cobrança, sem cobrança, e avisa quem sobrar com número do sandbox | vigente | #66 |
 | [DEC-390](#dec-390) | A credencial do Asaas da RXSync se chama "Asaas" (o Jean a renomeou no n8n em 14/12/2026; a DEC-239 dizia "Asaas RXSync"), sem o `sandbox.asaas.com` nos endereços dela; os textos dos workflows e do mapa que ainda falavam do sandbox passam a valer para a produção, sem mudar o que os workflows fazem | vigente | #66 |
-| [DEC-391](#dec-391) | Sem a reserva do sandbox nos nós Code do Asaas da RXSync (24, 25, 30 e 31): o endereço vem só do banco (`_asaas_api`, pela `rx_asaas_api`), na lista fechada de produção e sandbox; sem ele, nenhuma chamada ao Asaas sai e a falha fica na Central, sem nada à clínica (no 25 e no 30, param só os itens do Asaas e a rodada segue); com o endereço, tudo igual; a `rx_clinica_apagar` limpa a clínica de teste da cobrança apagada (`sql/207`) | vigente | #66 |
+| [DEC-391](#dec-391) | Sem a reserva do sandbox nos nós Code do Asaas da RXSync (24, 25, 30 e 31): o endereço vem só do banco (`_asaas_api`, pela `rx_asaas_api`), na lista fechada de produção e sandbox; sem ele, nenhuma chamada ao Asaas sai e a falha fica na Central, sem nada à clínica (no 25, no 30 e na rotina do dia do 31, param só os itens do Asaas e a rodada segue; o salvar do 24 grava o cadastro e deixa de fora só o e-mail de cobrança no Asaas; o aviso do fim do teste sai sem a frase do link); com o endereço, tudo igual; a `rx_clinica_apagar` limpa a clínica de teste da cobrança apagada (`sql/207`) | vigente | #66 |
 | [DEC-374](#dec-374) | As perguntas antes de agendar com o Reservio: perguntas e respostas só na RXSync (nunca no Reservio), depois da escolha do horário e antes da reserva, gerais ou de um serviço do Reservio, com uma chave própria que entra desligada; vêm antes da agenda por médico | vigente | — |
 | [DEC-373](#dec-373) | A agenda por médico com o Reservio: o médico da RXSync é um profissional de lá (escolhido pela clínica), a grade e os tipos da RXSync escondidos, o modo médicos só liga com tudo pronto, e o código só começa depois da resposta do suporte do Reservio | vigente | — |
 | [DEC-372](#dec-372) | O assistente de gestão com o Reservio: o pedido que iria com o `forcar` e o horário sem conferência (inválido, ou o `reservio_ocupado` vazio) volta com `erro: horario`; o horário que o Postgres recusa não para o "Ler cadastro (ação)"; as instruções usam o `rx_agenda_reservio_exige`; só o 13 muda | vigente | — |
@@ -12119,19 +12119,29 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
     `api-sandbox.asaas.com` quando o endereço não vinha do banco (24 "Achar pelo token", 25 "Classificar", 30 "Quem
     cobrar" e "Entender evento", 31 "Config" e "Montar pedido (Asaas)") deixam o endereço vazio;
   - **sem o endereço, nenhuma chamada ao Asaas sai** (nem sandbox, nem produção), nada vai à clínica e a falha fica
-    registrada na Central. No 24, o painel abre igual e param o "Preparar assinatura" (ver as cobranças, trocar de plano
-    com assinatura) e o "Só a linha" (o e-mail de cobrança que mudaria no Asaas), com erro e o aviso de falha do 01; no
-    31, o "Config" para a rotina do dia, e o "Montar pedido (Asaas)", com pedido na fila (o pedido fica "enviando" e, em
-    30 minutos, a `rx_asaas_pedidos_pegar` o marca como falhou), também com o aviso do 01;
-  - **no 25 e no 30, a rodada não para** (o Jean, 14/12/2026): param só os itens que chamam o Asaas e ficam inteiros para
-    a próxima rodada (no 25, o expurgo, que cancela a assinatura e a taxa antes de apagar, e a conferência do contrato
-    parado; no 30, a clínica a cobrar, sem nada marcado; no webhook do 30, só a nota da taxa, com a NFS-e ligada, e o aviso
-    da taxa paga segue). Os e-mails do teste, os avisos à equipe e o resto da rodada seguem. A falha vai à Central como as
-    do 01 (`rx_central_falha_registrar`, sql/189 e sql/192): os nós novos "Gravar falha do Asaas (central)", "A falha do
-    Asaas é nova?" e "Notificar (falha do Asaas)" gravam a falha aberta pelo nó do Asaas que não rodou ("Cancelar
-    assinatura no Asaas", "Cobranças da assinatura", "Procurar cliente" ou "Emitir nota da taxa") e avisam em Falhas só
-    a nova; ela se repete a cada rodada sem o endereço e volta a funcionar depois de 3 rodadas seguidas em que esse nó
-    rodou com sucesso;
+    registrada na Central. No 24, o painel abre igual e o salvar grava o cadastro: só a troca do e-mail de cobrança no
+    Asaas fica de fora ("Tem o endereço do Asaas? (e-mail)"), com a falha na Central pelo nó "Atualizar e-mail no Asaas" e
+    o aviso pedindo a troca à mão no Asaas (o salvar seguinte já não vê a mudança); a clínica sem cliente no Asaas abre
+    Conta › Plano e pagamento sem ir ao Asaas ("Tem o endereço do Asaas? (ver)": não há nada dela lá); o resto que chamaria
+    o Asaas (ver as cobranças de quem tem cliente lá, trocar de plano com assinatura) para no "Preparar assinatura", com
+    erro e o aviso de falha do 01. No 31, o "Montar pedido (Asaas)", com pedido na fila, para com erro e o aviso do 01 (o
+    pedido fica "enviando" e, em 30 minutos, a `rx_asaas_pedidos_pegar` o marca como falhou);
+  - **no 25, no 30 e na rotina do dia do 31, a rodada não para** (o Jean, 14/12/2026; o 31, 14/12/2026): param só os
+    itens que chamam o Asaas e ficam inteiros para a próxima rodada (no 25, o expurgo, que cancela a assinatura e a taxa
+    antes de apagar, e a conferência do contrato parado; no 30, a clínica a cobrar, sem nada marcado; no webhook do 30, só
+    a nota da taxa, com a NFS-e ligada, e o aviso da taxa paga segue; no 31, a leitura do atraso, sem aviso, suspensão,
+    reativação nem aviso limpo, o cancelamento do dia, o recancelamento e a troca de valor, e a foto do dia não sai).
+    Os e-mails do teste, os avisos à equipe e o resto da rodada seguem (no 31, a exclusão do fim do contrato, com a
+    Evolution, o Chatwoot e a `rx_clinica_apagar`, os avisos de congelamento e o resumo do dia, com a linha do atraso não
+    lido). A falha vai à Central como as do 01 (`rx_central_falha_registrar`, sql/189 e sql/192): os nós "Gravar falha
+    do Asaas (central)", "A falha do Asaas é nova?" e "Notificar (falha do Asaas)" (no 24, no 25, no 30 e no 31) gravam a
+    falha aberta pelo nó do Asaas que não rodou ("Cancelar assinatura no Asaas", "Cobranças da assinatura", "Procurar
+    cliente", "Emitir nota da taxa", "Atualizar e-mail no Asaas", "Cobranças vencidas", "Recancelar no Asaas" ou "Ler
+    assinatura no Asaas") e avisam em Falhas só a nova; ela se repete a cada rodada sem o endereço e volta a funcionar
+    depois de 3 rodadas seguidas em que esse nó rodou com sucesso;
+  - **o aviso do fim do teste do 25 não promete o link** (14/12/2026): sem o endereço, o 30 não gera o link de pagamento
+    agora, e o aviso dos 2 dias da clínica com o plano escolhido sai sem a frase "use o link de pagamento que chega em
+    outro e-mail nos próximos minutos"; o link sai pelo 30 quando o endereço volta (ele cobra o teste depois desse aviso);
   - **a clínica de teste da cobrança não fica apontando para uma clínica apagada** (o Jean, 14/12/2026; `sql/207`): a
     `rx_clinica_apagar` (a exclusão do 25, o fim do contrato do 31 e o "Excluir agora" da Central) deixa a
     `central_config.cobranca_teste_cliente` vazia quando ela aponta para a clínica apagada, com a linha no registro da
@@ -12141,9 +12151,11 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
 - **Por quê:** o Asaas da RXSync está na produção desde a DEC-388; cair no sandbox sem avisar esconderia uma falha (a
   cobrança iria para a conta de testes) em vez de mostrá-la na Central.
 - **Descartado:** cair na produção sem o endereço (o endereço continua num lugar só, a `rx_asaas_api`); seguir em
-  silêncio sem a chamada (a falha não apareceria na Central); parar a rodada inteira do 25 e do 30 (o e-mail do teste e os
-  avisos à equipe não dependem do Asaas).
+  silêncio sem a chamada (a falha não apareceria na Central); parar a rodada inteira do 25, do 30 e do 31 (o e-mail do
+  teste, os avisos à equipe e a exclusão do fim do contrato não dependem do Asaas); parar o salvar inteiro do 24 (o
+  cadastro deixaria de gravar); segurar o aviso do fim do teste do 25 até o endereço voltar (sem ele até o último dia, o
+  aviso não sairia, e o 30 só cobra o teste depois dele).
 - **Situação:** vigente.
 - **Código antigo:** —
-- **Origem:** #66, DEC-388, DEC-390 (as Pendências do #500).
+- **Origem:** #66, DEC-388, DEC-390 (as Pendências do #500); os achados do revisor do #501 (o 24, o 25 e o 31, 14/12/2026).
 - **Mapa:** [financeiro](mapa/financeiro.md), [clientes](mapa/clientes.md), [banco](mapa/banco.md)

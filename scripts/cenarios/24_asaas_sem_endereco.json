@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 24 (DEC-391): sem o endereço do Asaas vindo do banco (a rx_asaas_api() devolve nada), Conta › Plano e pagamento não chama o Asaas: o \"Preparar assinatura\" para com erro (o 01 deixa o aviso de falha na Central) e nenhuma chamada ao Asaas sai; não há reserva do sandbox. Com o endereço, igual a hoje (24_asaas_endereco_producao e 24_pagar_ver_com_plano_igual). (antes: psql -f scripts/cenarios/24_pagar_dados.sql -c \"CREATE OR REPLACE FUNCTION rx_asaas_api() RETURNS text LANGUAGE sql STABLE AS $$ SELECT NULL::text $$\")",
+  "_sobre": "Workflow 24 (DEC-391): sem o endereço do Asaas vindo do banco (a rx_asaas_api() devolve nada), a clínica sem cliente no Asaas (CLI-PG-V) abre Conta › Plano e pagamento normalmente: não há nada dela no Asaas para ler, e o \"Tem o endereço do Asaas? (ver)\" leva direto ao \"Resumo da assinatura\", sem chamada ao Asaas e sem a reserva do sandbox. A clínica com cliente no Asaas para com erro (24_asaas_sem_endereco_com_cliente). Com o endereço, igual a hoje (24_asaas_endereco_producao e 24_pagar_ver_com_plano_igual). (antes: psql -f scripts/cenarios/24_pagar_dados.sql -c \"CREATE OR REPLACE FUNCTION rx_asaas_api() RETURNS text LANGUAGE sql STABLE AS $$ SELECT NULL::text $$\")",
   "_sessao": "CLI-PG-V",
   "inicio": "Porteiro",
   "itens": [
@@ -28,25 +28,15 @@
       }
     ]
   },
-  "simular": {
-    "Cobranças do cliente": [
-      {
-        "data": []
-      }
-    ],
-    "Assinatura no Asaas": [
-      {}
-    ]
-  },
   "_espera": [
-    "Preparar assinatura",
-    "DEC-391",
-    "nenhuma chamada ao Asaas saiu"
+    "Tem o endereço do Asaas? (ver) [saída 1] → Resumo da assinatura → Responder assinatura",
+    "\"ok\":true",
+    "\"plano\":\"Essencial\""
   ],
   "_nao_espera": [
-    "HTTP simulado",
     "Cobranças do cliente",
-    "Resposta:",
+    "HTTP simulado",
+    "DEC-391",
     "asaas.com/v3",
     "api-sandbox"
   ]
