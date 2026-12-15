@@ -43,6 +43,7 @@ SELECT pg_temp.ok((SELECT r->>'situacao' = 'Em teste até 20/12/2026' AND r->>'p
                   'o cartão da proposta do assistente');
 SELECT pg_temp.ok(position('''situacao_nome'', rx_central_situacao(x)' IN pg_get_functiondef('rx_indicacao_item(indicacoes)'::regprocedure)) > 0, 'Indicações: a situação da indicada');
 SELECT pg_temp.ok(position('Gestao' IN pg_get_functiondef('rx_central_validar(text,text,cadastro,jsonb)'::regprocedure)) = 0
+                  AND position('Gestao ou Enterprise' IN pg_get_functiondef('rx_central_cliente(text,jsonb,bigint,text,text)'::regprocedure)) = 0
                   AND position('rx_plano_nome(v_plano)' IN pg_get_functiondef('rx_central_cliente(text,jsonb,bigint,text,text)'::regprocedure)) > 0,
                   'a mensagem do recurso e o aviso da troca de plano sem "Gestao"');
 SELECT pg_temp.ok((SELECT plano = 'Gestao' FROM cadastro WHERE cliente_id = 'CLI-P218'), 'o valor gravado não muda');

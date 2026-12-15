@@ -14,7 +14,7 @@
 --   - rx_indicacao_item (Indicações: a situação da clínica indicada);
 --   - rx_central_ia_antes (o cartão da proposta do assistente da Central: a situação e o plano já vêm mostrados);
 --   - rx_central_validar (a mensagem do recurso que não está liberado) e rx_central_cliente (o aviso à equipe da troca
---     de plano e do preço especial), sem "Gestao".
+--     de plano e do preço especial, e a mensagem do plano inválido), sem "Gestao".
 -- Como: o mesmo do sql/216: cada função é lida do banco (pg_get_functiondef), o trecho de hoje é trocado pelo novo e ela
 --   é recriada; se o trecho não estiver lá exatamente o número de vezes previsto, nada muda e o arquivo para com o erro.
 -- Quem usa: o workflow 04 (as telas e as ações da Central) e o 06 (o assistente da Central).
@@ -61,7 +61,9 @@ DECLARE
     ARRAY['rx_central_validar(text,text,cadastro,jsonb)', '(plano '' || btrim(c.plano) || '')',
           '('' || CASE WHEN rx_teste_em_curso(c) THEN ''no teste, vale o Gestão'' ELSE ''plano '' || lower(rx_central_plano(c)) END || '')', '1'],
     ARRAY['rx_central_cliente(text,jsonb,bigint,text,text)', '|| btrim(c.plano) || '' R$ '' || c.valor_mensal || '' → '' || v_plano || '' R$ ''',
-          '|| rx_central_plano(c) || '' R$ '' || c.valor_mensal || '' → '' || rx_plano_nome(v_plano) || '' R$ ''', '1']];
+          '|| rx_central_plano(c) || '' R$ '' || c.valor_mensal || '' → '' || rx_plano_nome(v_plano) || '' R$ ''', '1'],
+    ARRAY['rx_central_cliente(text,jsonb,bigint,text,text)', 'Plano inválido (Essencial, Gestao ou Enterprise).',
+          'Plano inválido (Essencial, Gestão ou Enterprise).', '1']];
 BEGIN
   FOREACH t SLICE 1 IN ARRAY trocas LOOP
     v_def := pg_get_functiondef(t[1]::regprocedure);
