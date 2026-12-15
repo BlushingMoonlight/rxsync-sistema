@@ -31,11 +31,11 @@ Versão do modelo: 1. Quem muda: só o Jean, por PR (ou o PR automático da resp
   cartão; o plano é escolhido depois, no painel).
 
 ## O jeito
-- Tipo de venda: direta, de SaaS; fecha pelo link de contratar, com os 7 dias grátis. A reunião com o Jean é opção, não
+- Tipo de venda: direta, de SaaS; fecha pelo link de contratar, com os 7 dias grátis. A reunião com a equipe é opção, não
   o caminho.
 - Onde fecha: o link oficial (https://rxsync.com.br/contratar.html).
 - Até 2 perguntas, uma por mensagem:
-  - se atende sozinho ou com equipe (o motivo: com 3 ou mais profissionais, a reunião com o Jean ajuda);
+  - se atende sozinho ou com equipe (o motivo: com 3 ou mais profissionais, a reunião com a equipe ajuda);
   - onde fica a agenda hoje: no papel, num caderno ou num sistema (o motivo: a agenda da RXSync e o Reservio conectam
     direto; o Google Agenda, o Outlook e o Calendário do Mac entram pela importação do arquivo .ics, sem ligar a conta;
     os outros sistemas recebem o link de agendamento da própria clínica; a de papel não se importa: a clínica lança as
@@ -86,10 +86,10 @@ Nunca escritos aqui. Só marcadores, que vêm da tabela oficial no Merge:
 
 ### Como funciona?
 - id: R-004
-- resposta: Você escolhe o plano, conta como a clínica funciona num formulário guiado de cerca de 10 minutos e conecta o WhatsApp da clínica lendo um QR Code. A partir daí, a assistente responde os pacientes com o que você cadastrou, marca na agenda da RXSync e avisa a equipe quando o paciente precisa de uma pessoa. Pelo painel, você acompanha tudo e muda o que ela responde.
+- resposta: Você cria a conta em https://rxsync.com.br/contratar.html com o seu nome, o e-mail e o WhatsApp da clínica, confirmados por um código no e-mail, sem senha, sem cartão e sem plano para escolher agora. No painel, conta como a clínica funciona em "Sobre a clínica" e conecta o WhatsApp da clínica pelo código que o painel mostra (ou por um QR Code). A partir daí, a assistente responde os pacientes com o que você cadastrou, marca na agenda da RXSync e avisa a equipe quando o paciente precisa de uma pessoa. Pelo painel, você acompanha tudo e muda o que ela responde. O plano é escolhido depois, no painel.
 - site: sim
-- revisar em: 2027-06-04
-- origem: o FAQ do site, 05/12/2026 (DEC-258)
+- revisar em: 2027-06-15
+- origem: o FAQ do site, 05/12/2026 (DEC-258); o contratar novo, 06/12/2026 (DEC-285), e o cadastro que continua no painel ("Sobre a clínica"), conferido no site em 15/12/2026
 
 ### O paciente percebe que fala com uma assistente virtual?
 - id: R-005
@@ -219,10 +219,10 @@ Nunca escritos aqui. Só marcadores, que vêm da tabela oficial no Merge:
 
 ### Falar com uma pessoa da RXSync
 - id: R-023
-- resposta: Claro. O Jean, que cuida pessoalmente da implantação, conversa por vídeo ou ligação para tirar as dúvidas. Qual dia e horário ficam bons para você?
+- resposta: Claro. A equipe da RXSync, que cuida da implantação, conversa por vídeo ou ligação para tirar as dúvidas. Qual dia e horário ficam bons para você?
 - site: não
-- revisar em: 2027-06-04
-- origem: o manual negocio_rxsync.md da Maria, 05/12/2026 (DEC-258)
+- revisar em: 2027-06-15
+- origem: o manual negocio_rxsync.md da Maria, 05/12/2026 (DEC-258); para fora, sempre "a equipe", 15/12/2026 (marialuisa-sistema, trava 101)
 
 ### Testar antes de contratar
 - id: R-024
@@ -362,7 +362,7 @@ Nunca escritos aqui. Só marcadores, que vêm da tabela oficial no Merge:
 - resposta: Dá, no plano Gestão: cada profissional tem a própria agenda, com os dias, os horários e os tipos de consulta dele, em Agenda › Ajustes da agenda › Médicos e tipos, com "Agenda por médico" ligado. Assim, a sua agenda e a de outra pessoa da equipe ficam separadas, em dias diferentes, e a assistente pergunta ao paciente com qual profissional ele quer consultar. Isso vale na agenda da RXSync; com o Reservio conectado, a agenda de cada profissional fica no Reservio. No teste grátis, vale tudo do Gestão. O Essencial não inclui a agenda por profissional.
 - site: não
 - revisar em: 2027-06-15
-- origem: o recurso "medicos" do Gestão (docs/mapa/planos.md; DEC-103; o teste com tudo do Gestão, DEC-166), 15/12/2026
+- origem: o recurso "medicos" do Gestão (docs/mapa/planos.md; DEC-103; o teste com tudo do Gestão, DEC-166; liberar um recurso é da Central, nunca promessa dela, DEC-392), 15/12/2026
 
 ## O que ela nunca diz
 - As palavras que o CFM não deixa dizer: "melhor", "garante", "100%", "nunca erra", "substitui a secretária", "sem
