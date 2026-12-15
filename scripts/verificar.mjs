@@ -983,6 +983,9 @@ for (const x of fs.existsSync('sql') ? fs.readdirSync('sql').filter(x => /^\d{3}
   for (const m of t.matchAll(/CREATE OR REPLACE FUNCTION (?:public\.)?(\w+)\([\s\S]*?\$(\w*)\$([\s\S]*?)\$\2\$/g))
     if (/prosp|origem_clique|origem_campanha/i.test(m[3])) erro(`sql/${x}: a função ${m[1]} cita a prospecção, que saiu (DEC-224)`);
 }
+// DEC-405 (sql/221): a rx_aplicar_sql pega a trava (um pedido de cada vez) antes de olhar o deploy_sql.
+{ const t = ultimaFuncao('rx_aplicar_sql'), i = t.indexOf("pg_advisory_xact_lock(hashtext('rx_aplicar_sql'))");
+  if (i < 0 || i > t.indexOf('deploy_sql')) erro("sql/: a última rx_aplicar_sql precisa pegar a trava pg_advisory_xact_lock(hashtext('rx_aplicar_sql')) antes de olhar o deploy_sql (DEC-405)"); }
 // Agenda por médico (DEC-103): o modo médicos só liga com o botão func_medicos.
 if (ultimaFuncao('rx_modo_medicos') && !/func_medicos/.test(ultimaFuncao('rx_modo_medicos'))) erro('sql/: a última rx_modo_medicos precisa exigir o botão func_medicos (DEC-103)');
 // Remarcação pela IA (DEC-104): muda a mesma consulta e nunca mexe no pagamento nem no link já enviado.
