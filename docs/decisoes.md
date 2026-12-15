@@ -21,7 +21,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-400**; a DEC-399 (as clínicas de teste fora dos totais da Central, uma regra só) já entrou; a DEC-398 (saem o "Fechar o teste ao conectar" e o `whatsapp` do 23) já entrou; a DEC-397 (a falha dada por feita não volta a zero antes de fechar) já entrou; a DEC-396 (excluir pela Central o lead repetido de uma clínica que já tem conta, sem mensagem à clínica) já entrou; a DEC-395 (o primeiro uso da clínica sem agenda em sistema: as consultas já marcadas antes de ir ao ar, quem atende e a duração no mínimo, o passo certo no e-mail e no aviso do teste novo) já entrou, a DEC-394 (a Política v39, o Google Ads fora do site) já entrou; a DEC-393 (a vigia do 23 pede o connect da Evolution uma vez na queda em close sem código, com o token da própria instância) e a DEC-392 (liberar um recurso durante o teste grátis) já entraram; a DEC-391 (sem a reserva do sandbox nos nós Code do Asaas da RXSync: sem o endereço do banco, nada vai ao Asaas) já entrou; a DEC-390 (o nome "Asaas" da credencial do Asaas da RXSync e o resto do sandbox fora dos workflows e do mapa) já entrou; a DEC-388 (o Asaas da RXSync fora do sandbox, #323) já entrou, e a DEC-389 está reservada para o #429 (a CLI-914 volta ao teste); a DEC-387 (a nova tentativa da publicação na falha de rede) já entrou; a DEC-386 (a vigia sem a clínica interna e o lembrete por dia) já entrou; a DEC-385 (a queda geral da vigia sem a clínica que já estava fora e a coleta do 05 com a lista da vigia) já entrou; a DEC-384 (o acabamento da tela das perguntas com o Reservio e o comentário da `rx_painel_token`) já entrou; a DEC-383 (o código da tela das perguntas com o Reservio) já entrou; a DEC-382 (a agenda por médico com o Reservio sem esperar o suporte) e a DEC-381 (a tela das perguntas com o Reservio, o encaixe, #491) já entraram; a DEC-378, a DEC-379 e a DEC-380 (as respostas da proposta de 07/12 da #265, o Pacote F e o `painel_precisa.mjs`) já entraram; a DEC-377 (o Pacote D da #265, o `csp_comum.mjs` do site) já entrou; a DEC-376 (o Pacote C da #265, a `chave_interna`) já entrou; a DEC-375 (as perguntas antes de agendar com o Reservio, o servidor, #220) já entrou; a DEC-374 e a DEC-373 já entraram (#489); a DEC-372 (o horário sem conferência no 13, #488) já entrou; a DEC-371 (as sobras do #479: a grade e a remarcação com o Reservio, #220) e a DEC-370 (o feriado ao criar e os livres sem o "LIMIT 400") já entraram; a DEC-369 (o painel do arrastar para remarcar), a DEC-368 (o assistente de gestão e o serviço do Reservio, #220), a DEC-367 (o refino visual), a DEC-366 (o servidor do aviso do arrastar para remarcar), a DEC-365 (a parte 1 do Reservio, #220), a DEC-364 (os avisos do workflow 10), a DEC-363 (o arrastar para remarcar), a DEC-362 (o Pacote B da #265), a DEC-360 e a DEC-361 já entraram; estão reservadas a DEC-354 (do #450, tirar uma clínica do programa de indicação) e a DEC-356; a DEC-355, a DEC-357 (do #470, o registro e o limite da leitura do orquestrador), a DEC-358 e a DEC-359 já entraram; a DEC-347 está reservada para outro PR; a DEC-342 é do #450 (indicação); as DEC-295 a DEC-310 são dos PRs da pilha aberta em 08/12/2026, e as DEC-311 a DEC-313, dos consertos do Reservio),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-402**; a DEC-401 (o "Já troquei no Asaas" na Central, para fechar à mão a falha do e-mail de cobrança que não foi ao Asaas) e a DEC-400 (os nomes e o ícone do painel e da Central na Tela de Início) já entraram; a DEC-399 (as clínicas de teste fora dos totais da Central, uma regra só) já entrou; a DEC-398 (saem o "Fechar o teste ao conectar" e o `whatsapp` do 23) já entrou; a DEC-397 (a falha dada por feita não volta a zero antes de fechar) já entrou; a DEC-396 (excluir pela Central o lead repetido de uma clínica que já tem conta, sem mensagem à clínica) já entrou; a DEC-395 (o primeiro uso da clínica sem agenda em sistema: as consultas já marcadas antes de ir ao ar, quem atende e a duração no mínimo, o passo certo no e-mail e no aviso do teste novo) já entrou, a DEC-394 (a Política v39, o Google Ads fora do site) já entrou; a DEC-393 (a vigia do 23 pede o connect da Evolution uma vez na queda em close sem código, com o token da própria instância) e a DEC-392 (liberar um recurso durante o teste grátis) já entraram; a DEC-391 (sem a reserva do sandbox nos nós Code do Asaas da RXSync: sem o endereço do banco, nada vai ao Asaas) já entrou; a DEC-390 (o nome "Asaas" da credencial do Asaas da RXSync e o resto do sandbox fora dos workflows e do mapa) já entrou; a DEC-388 (o Asaas da RXSync fora do sandbox, #323) já entrou, e a DEC-389 está reservada para o #429 (a CLI-914 volta ao teste); a DEC-387 (a nova tentativa da publicação na falha de rede) já entrou; a DEC-386 (a vigia sem a clínica interna e o lembrete por dia) já entrou; a DEC-385 (a queda geral da vigia sem a clínica que já estava fora e a coleta do 05 com a lista da vigia) já entrou; a DEC-384 (o acabamento da tela das perguntas com o Reservio e o comentário da `rx_painel_token`) já entrou; a DEC-383 (o código da tela das perguntas com o Reservio) já entrou; a DEC-382 (a agenda por médico com o Reservio sem esperar o suporte) e a DEC-381 (a tela das perguntas com o Reservio, o encaixe, #491) já entraram; a DEC-378, a DEC-379 e a DEC-380 (as respostas da proposta de 07/12 da #265, o Pacote F e o `painel_precisa.mjs`) já entraram; a DEC-377 (o Pacote D da #265, o `csp_comum.mjs` do site) já entrou; a DEC-376 (o Pacote C da #265, a `chave_interna`) já entrou; a DEC-375 (as perguntas antes de agendar com o Reservio, o servidor, #220) já entrou; a DEC-374 e a DEC-373 já entraram (#489); a DEC-372 (o horário sem conferência no 13, #488) já entrou; a DEC-371 (as sobras do #479: a grade e a remarcação com o Reservio, #220) e a DEC-370 (o feriado ao criar e os livres sem o "LIMIT 400") já entraram; a DEC-369 (o painel do arrastar para remarcar), a DEC-368 (o assistente de gestão e o serviço do Reservio, #220), a DEC-367 (o refino visual), a DEC-366 (o servidor do aviso do arrastar para remarcar), a DEC-365 (a parte 1 do Reservio, #220), a DEC-364 (os avisos do workflow 10), a DEC-363 (o arrastar para remarcar), a DEC-362 (o Pacote B da #265), a DEC-360 e a DEC-361 já entraram; estão reservadas a DEC-354 (do #450, tirar uma clínica do programa de indicação) e a DEC-356; a DEC-355, a DEC-357 (do #470, o registro e o limite da leitura do orquestrador), a DEC-358 e a DEC-359 já entraram; a DEC-347 está reservada para outro PR; a DEC-342 é do #450 (indicação); as DEC-295 a DEC-310 são dos PRs da pilha aberta em 08/12/2026, e as DEC-311 a DEC-313, dos consertos do Reservio),
 correspondente.
 
 ## Índice
@@ -389,6 +389,8 @@ correspondente.
 | [DEC-393](#dec-393) | A vigia do 23 pede o connect da Evolution uma vez por queda quando o WhatsApp fica em close sem código desta queda (a 2.3.8 retoma a sessão guardada, sem QR), com o token da própria instância, nunca a chave geral; o e-mail à clínica espera a checagem seguinte; a volta fica registrada | vigente | — |
 | [DEC-394](#dec-394) | A Política v39: o Google Ads sai do site (a conta foi encerrada em 14/12/2026); a `rx_politica_vigente` passa à v39, com a v38 aceita | vigente | — |
 | [DEC-395](#dec-395) | O primeiro uso da clínica sem agenda em sistema: antes do número, o primeiro acesso pergunta pelas consultas já marcadas (lançar antes, em Agenda › Nova consulta ou por fotos à equipe; ou a confirmação de que a agenda está vazia); "Sobre a clínica" pede quem atende e a duração da consulta; o e-mail e o aviso do teste novo dizem lançar antes de conectar | vigente | — |
+| [DEC-401](#dec-401) | O "Já troquei no Asaas" na Central (Avisos, assunto Falhas, na linha da falha aberta do e-mail de cobrança que não foi ao Asaas), com o Confirmar: dá a falha por feita (`rx_central_falhas`, `sql/217`) e o 01 a fecha na hora seguinte, com o "Voltou a funcionar"; as outras falhas continuam fechando só pelas rodadas com sucesso | vigente | — |
+| [DEC-400](#dec-400) | Os nomes e o ícone na Tela de Início: "Painel RXSync" (curto "RXSync") e "Central RXSync" (curto "Central"), a Central com o ícone próprio (`assets/icones/central-*`); o iPhone lê o nome e o ícone das linhas da página, não do manifest (rxsync#264) | vigente | — |
 | [DEC-399](#dec-399) | As clínicas de teste fora dos totais da Central, com uma regra só (`rx_clinica_nos_totais`, `sql/216`): não contam a marcada como interna (também a marcada como teste), a CLI-000 e a de teste da cobrança; vale no Hoje, nas métricas, no funil, no Financeiro, na foto do dia, na medição do cadastro e no total de mensagens; as listas continuam com todas, com a etiqueta | vigente | — |
 | [DEC-398](#dec-398) | Saem o "Fechar o teste ao conectar" e a ação `whatsapp` do 23 e o fechar do teste ao abrir o painel no 24 (não há mais teste aberto, contado em 15/12/2026); a `rx_teste_fechar` e a `rx_teste_aberto` saíram no `sql/215`, num PR depois do dos workflows | vigente | — |
 | [DEC-397](#dec-397) | A falha dada por feita (`rx_central_falha_feita`, a do e-mail de cobrança do 24) guarda o momento (`feita_em`), que nada zera: o 01 a fecha na hora seguinte mesmo se outra falha do 24 entrar no meio; a mesma falha que se repete depois continua aberta (`sql/214`) | vigente | #66 |
@@ -12363,6 +12365,51 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
 - **Código antigo:** `sql/208` (a sequência de sucessos sozinha, que outra falha zerava).
 - **Origem:** as Pendências do #503 (#66).
 - **Mapa:** [banco](mapa/banco.md), [financeiro](mapa/financeiro.md)
+
+### DEC-401
+**O "Já troquei no Asaas": a Central fecha à mão a falha do e-mail de cobrança que não foi ao Asaas**
+- **Data:** 15/12/2026.
+- **Contexto:** sem o endereço do Asaas no banco, o salvar do painel (workflow 24) grava o cadastro, mas a troca do e-mail
+  de cobrança não vai ao Asaas, e a falha "Atualizar e-mail no Asaas" daquela clínica fica aberta na Central, pedindo a
+  troca à mão no Asaas (DEC-391). Ela só fechava quando o próximo salvar daquela clínica mandava o e-mail ao Asaas
+  (`sql/208`, `sql/214`); quem já tinha feito a troca à mão não tinha como fechar. Era a última sobra do Asaas.
+- **Decisão:**
+  - **o fluxo (sem visual):** quem fecha é a equipe da RXSync, na Central, em Avisos, assunto Falhas: na linha da falha
+    aberta do e-mail de cobrança, o botão "Já troquei no Asaas" (a mesma linha que já tem "Abrir a clínica" e "Apagar").
+    Um toque abre a confirmação (nível 2, "Confirme só se você já trocou o e-mail de cobrança desta clínica à mão no
+    Asaas"), e o segundo toque confirma: 2 toques. A resposta diz que a falha fecha na próxima hora, e o 01 manda o
+    "Voltou a funcionar" de sempre; a linha fica no registro da Central (`falha_feita_mao`);
+  - **o servidor:** a `rx_central_falhas` (`sql/217`), pela ação `falha_feita_mao` do workflow 04, com a sessão e o
+    Confirmar, chama a `rx_central_falha_feita` (`sql/214`). Só a falha aberta do workflow 24 com o tipo do e-mail de
+    cobrança fecha à mão (`rx_central_falha_fecha_a_mao`); o `avisos_ver` diz em cada aviso se o botão aparece
+    (`fecha_a_mao`). As outras falhas continuam fechando só quando o workflow volta a funcionar (DEC-349).
+- **Por quê:** o trabalho que a falha pede (trocar o e-mail no Asaas) pode ser feito à mão; sem o botão, a falha ficava
+  aberta até um novo salvar da clínica, que podia não vir.
+- **Descartado:** o "Já vi" fechar a falha (ele só marca como vista, DEC-346); o botão em toda falha aberta (as outras só
+  provam que voltaram pelas rodadas com sucesso); o botão na ficha da clínica (a falha é lida em Avisos, onde o Jean já
+  está quando ela chega).
+- **Situação:** vigente. Aplicada no `sql/217`, no workflow 04 e na Central (`central/fonte/06_telas.js` do `rxsync`);
+  cenário `70_falha_mao_sql217_teste.sql`.
+- **Origem:** DEC-391 (o "Descartado" do botão à mão), DEC-397; o pedido do orquestrador de 15/12/2026.
+- **Mapa:** [central](mapa/central.md)
+
+### DEC-400
+**Os nomes e o ícone do painel e da Central na Tela de Início**
+- **Data:** 15/12/2026.
+- **Contexto:** instalados no mesmo aparelho, o painel e a Central apareciam com o mesmo ícone, e o nome do painel era só
+  "RXSync". O site mudou no rxsync#264.
+- **Decisão:** o painel é "Painel RXSync" (nome curto, embaixo do ícone, "RXSync") e a Central é "Central RXSync" (nome
+  curto "Central"), com o ícone próprio da Central (`assets/icones/central-*`, de 32, 180, 192 e 512 px e os mascaráveis),
+  para não confundir com o painel. Cada manifest tem o `id` igual ao `start_url` (`/painel/` e `/central/`). No iPhone e
+  no iPad, a Tela de Início lê o nome curto e o ícone das linhas da própria página (`apple-mobile-web-app-title` e
+  `apple-touch-icon`), não do manifest: as duas fontes dizem o mesmo, e o `verificar_site.mjs` do `rxsync` confere (e
+  acusa a Central com um ícone do painel). Quem já instalou continua com o nome e o ícone antigos até tirar da Tela de
+  Início e pôr de novo.
+- **Por quê:** o Jean instala os dois no iPad; com o mesmo ícone e o mesmo nome, abria um no lugar do outro.
+- **Descartado:** só o manifest (o Safari do iPhone não lê o nome nem o ícone dele para a Tela de Início).
+- **Situação:** vigente. Aplicada no rxsync#264.
+- **Origem:** rxsync#264.
+- **Mapa:** [central](mapa/central.md), [painel novo](mapa/painel-novo.md)
 
 ### DEC-399
 **As clínicas de teste fora dos totais da Central, com uma regra só**
