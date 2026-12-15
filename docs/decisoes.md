@@ -12391,7 +12391,7 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
 - **Situação:** vigente. Aplicada no `sql/217`, no workflow 04 e na Central (`central/fonte/06_telas.js` do `rxsync`);
   cenário `70_falha_mao_sql217_teste.sql`.
 - **Origem:** DEC-391 (o "Descartado" do botão à mão), DEC-397; o pedido do orquestrador de 15/12/2026.
-- **Mapa:** [central](mapa/central.md), [financeiro](mapa/financeiro.md)
+- **Mapa:** [central](mapa/central.md)
 
 ### DEC-400
 **Os nomes e o ícone do painel e da Central na Tela de Início**
