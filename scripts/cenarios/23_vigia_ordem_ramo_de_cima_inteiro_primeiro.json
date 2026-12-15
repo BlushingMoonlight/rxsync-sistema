@@ -18,7 +18,8 @@
         "_conexao": {
           "falhas": 1,
           "avisado": false,
-          "desde": "28/11/2026, 10:00:00"
+          "desde": "28/11/2026, 10:00:00",
+          "retomou": true
         }
       }
     ],
@@ -30,7 +31,7 @@
       }
     ]
   },
-  "_sobre": "Simulador (DEC-360): a ordem v1 do n8n 2.x. O \"Gravar estado da conexão\" liga a quatro nós; o de cima no desenho (\"Separar avisos (conexão)\", menor y) roda primeiro e o ramo dele vai INTEIRO até o \"Notificar (conexão)\" antes do \"Separar avisos à clínica\", que também vai até o e-mail antes do \"Separar quem religar\" (depth-first). Antes do simulador novo, os quatro \"Separar\" rodavam lado a lado (em largura), o que o n8n não faz. Os dados são os do 23_vigia_caiu_email_clinica. (antes: psql -c \"INSERT INTO estado_workflows (workflow, chave, valor) VALUES ('23_conexao', 'pag-ess', jsonb_build_object('falhas', 1, 'avisado', false, 'desde', '28/11/2026, 10:00:00'))\")",
+  "_sobre": "Simulador (DEC-360): a ordem v1 do n8n 2.x. O \"Gravar estado da conexão\" liga a quatro nós; o de cima no desenho (\"Separar avisos (conexão)\", menor y) roda primeiro e o ramo dele vai INTEIRO até o \"Notificar (conexão)\" antes do \"Separar avisos à clínica\", que também vai até o e-mail antes do \"Separar quem religar\" (depth-first). Antes do simulador novo, os quatro \"Separar\" rodavam lado a lado (em largura), o que o n8n não faz. Os dados são os do 23_vigia_caiu_email_clinica. (antes: psql -c \"INSERT INTO estado_workflows (workflow, chave, valor) VALUES ('23_conexao', 'pag-ess', jsonb_build_object('retomou', true, 'falhas', 1, 'avisado', false, 'desde', '28/11/2026, 10:00:00'))\") Desde a DEC-393, a retomada pelo connect (close sem código desta queda) já foi tentada nesta queda (a marca retomou): o e-mail à clínica sai nesta checagem.",
   "_espera": [
     "Gravar estado da conexão → Separar avisos (conexão) → Ler motivo da queda (simulado) → Juntar o motivo → Notificar (conexão) (simulado) → Separar avisos à clínica → Montar e-mail (WhatsApp caiu) → Avisar a clínica (WhatsApp caiu) (simulado) → Separar quem religar"
   ],

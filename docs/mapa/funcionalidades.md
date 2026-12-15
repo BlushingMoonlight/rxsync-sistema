@@ -332,7 +332,7 @@ Em negrito, no começo do "O que faz", o lugar no painel novo (conferido no cód
 | 6.22 | Editar assistente, configurações e botões (1) | As mesmas regras do painel | `cliente_editar_assistente`, `_configuracoes`, `_recursos` | Jean | — | ✅ | DEC-065 · #82 (validação em dois lugares) |
 | 6.23 | Editar dados da empresa (2) | Garante a cópia fixa do aceite antes | `cliente_editar_empresa` | Jean | — | ⏸️ (`editar_empresa` = NAO) | DEC-065 |
 | 6.24 | Limites (1; limitar = 2) | Franquia, limite do assistente, relacionamento, info extra, envios | `editar_limites`, `franquia_aviso_registrar` | Jean | — | ✅ | DEC-065 |
-| 6.25 | Liberar e revogar recurso do Gestão (2) | Com motivo e data de fim | `recurso_liberar`, `recurso_revogar` | Jean | — | ✅ | DEC-063 · #167 (J-20) |
+| 6.25 | Liberar e revogar recurso do Gestão (2) | Com motivo e data de fim; desde a DEC-392, também na clínica em teste grátis, qualquer que seja o plano escolhido (vale sozinha quando ela fica num plano sem o recurso) | `recurso_liberar`, `recurso_revogar` · `sql/209` | Jean | — | ✅ | DEC-063, DEC-392 · #167 (J-20) |
 | 6.26 | Trocar plano (3) | Oficial ou proposta do Enterprise, pela fila do Asaas | `plano_trocar` | Jean | — | ⏸️ (`editar_plano`) | DEC-064 |
 | 6.27 | Preço especial (3) | Com motivo e combinado | `preco_especial` | Jean | — | ⏸️ (`editar_preco`) | DEC-064 |
 | 6.28 | Cobrança: próxima data, vencimento, "Cancelar a cobrança da implantação" (era "Isentar a implantação", DEC-182), recebido em dinheiro (3) | Pela fila do Asaas | `cobranca_*`, `implantacao_isentar`, `pagamento_receber_dinheiro` | Jean | — | ⏸️ (`editar_cobranca`) | DEC-064 · #66 |
@@ -781,3 +781,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-363](../decisoes.md#dec-363) · O arrastar para remarcar na Agenda (3.14a), aprovado com as 5 respostas do Jean; o código depois
 - [DEC-366](../decisoes.md#dec-366) · Arrastar para remarcar (3.14a): o servidor (o 24 e o `sql/200`): os livres, a prévia do texto e o aviso ao paciente
 - [DEC-369](../decisoes.md#dec-369) · Arrastar para remarcar (3.14a), concluída: o painel (o arrastar, a janela, o "Desfazer" e a folha "Remarcar" com os horários livres)
+- [DEC-392](../decisoes.md#dec-392) · Liberar um recurso durante o teste grátis: a liberação fica marcada e vale sozinha quando a clínica fica num plano sem o recurso
