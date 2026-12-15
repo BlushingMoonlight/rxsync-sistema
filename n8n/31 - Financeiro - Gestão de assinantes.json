@@ -1101,10 +1101,10 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT rx_tabela_atualizar('cadastro', 'cliente_id', $1::jsonb) AS linhas;",
+        "query": "-- DEC-391 (14/12/2026): o cancelar_em passa a ser o dia em que o cancelamento saiu de fato (hoje). O prazo de 15 dias do apagar\n-- conta dele, como o apagar_em do e-mail de cancelamento: se o cancelamento atrasou (sem o endereço do Asaas), a clínica\n-- nunca é apagada antes da data informada a ela. No dia agendado, é a mesma data.\nSELECT rx_tabela_atualizar('cadastro', 'cliente_id', $1::jsonb) AS linhas;",
         "options": {
           "queryBatching": "independently",
-          "queryReplacement": "={{ [ JSON.stringify({ \"cliente_id\": (v => v == null ? '' : v)(($('O que fazer?').item.json.cliente_id)), \"ativo\": (v => v == null ? '' : v)(\"NAO\"), \"status\": (v => v == null ? '' : v)(\"Cancelado\"), \"chave_interna\": (v => v == null ? '' : v)(\"\"), \"token_conexao\": (v => v == null ? '' : v)(\"\"), \"asaas_cancelar_falta\": (() => { const s = Number(($('Cancelar assinatura no Asaas').item.json || {}).statusCode); return !$('O que fazer?').item.json.asaas_assinatura_id || (s >= 200 && s < 300) || s === 404 ? '' : $('O que fazer?').item.json.hoje; })() }) ] }}"
+          "queryReplacement": "={{ [ JSON.stringify({ \"cliente_id\": (v => v == null ? '' : v)(($('O que fazer?').item.json.cliente_id)), \"ativo\": (v => v == null ? '' : v)(\"NAO\"), \"status\": (v => v == null ? '' : v)(\"Cancelado\"), \"cancelar_em\": $('O que fazer?').item.json.hoje, \"chave_interna\": (v => v == null ? '' : v)(\"\"), \"token_conexao\": (v => v == null ? '' : v)(\"\"), \"asaas_cancelar_falta\": (() => { const s = Number(($('Cancelar assinatura no Asaas').item.json || {}).statusCode); return !$('O que fazer?').item.json.asaas_assinatura_id || (s >= 200 && s < 300) || s === 404 ? '' : $('O que fazer?').item.json.hoje; })() }) ] }}"
         }
       },
       "credentials": {
