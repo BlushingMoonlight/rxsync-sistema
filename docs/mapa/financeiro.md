@@ -155,7 +155,7 @@ segue a `asaas_ambiente`, `producao` desde o `sql/205`). Não há reserva: sem o
 nada vai à clínica. No 24, o salvar grava o cadastro e só a troca do e-mail de cobrança no Asaas fica de fora (o aviso
 pede a troca à mão no Asaas; a falha é uma por clínica, e o próximo salvar dela com o endereço de volta manda o e-mail ao
 Asaas de novo e dá a falha por feita, `rx_central_falha_feita`, `sql/208`: o 01 a fecha na hora seguinte, sem esperar 3
-rodadas); a clínica sem cliente no Asaas abre Conta › Plano e pagamento sem ir ao Asaas; o resto que
+rodadas, mesmo se outra falha do 24 entrar no meio, pelo `feita_em`, `sql/214`, DEC-397); a clínica sem cliente no Asaas abre Conta › Plano e pagamento sem ir ao Asaas; o resto que
 chamaria o Asaas (as cobranças de quem tem cliente lá, a troca de plano) para com erro e o 01 deixa o aviso de falha na
 Central, como o pedido da fila do 31 (que fica "enviando" e, em 30 minutos, vira falhou). No 25, no 30 e na rotina do
 dia do 31, a rodada segue: param só os itens que chamam o Asaas (o expurgo e a conferência do contrato no 25; a clínica
@@ -275,6 +275,7 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-185](../decisoes.md#dec-185) · Asaas da RXSync na produção: o que ficou pronto para o dia da troca (o 30 não cobra a clínica de teste da cobrança na produção); aplicada pela DEC-388
 - [DEC-388](../decisoes.md#dec-388) · O Asaas da RXSync sai do sandbox (`sql/205`): a chave em `producao`, as clínicas de teste sem os números do sandbox, a CLI-904 com a assinatura de produção a partir de 15/01/2027, a CLI-914 sem os números do sandbox e como a clínica de teste da cobrança (sem cobrança) e o aviso de quem sobrar
 - [DEC-390](../decisoes.md#dec-390) · A credencial do Asaas da RXSync se chama "Asaas" (antes "Asaas Sandbox"), só com o `api.asaas.com`; os textos do sandbox nos workflows e no mapa passam a valer para a produção, sem mudar o que os workflows fazem
+- [DEC-397](../decisoes.md#dec-397) · A falha dada por feita (a do e-mail de cobrança do 24) guarda o `feita_em`, que nada zera: o 01 a fecha mesmo se outra falha do 24 entrar no meio (`sql/214`)
 - [DEC-391](../decisoes.md#dec-391) · Sem a reserva do sandbox nos nós Code do Asaas da RXSync: sem o endereço vindo do banco, nenhuma chamada ao Asaas sai e a falha fica na Central (no 25, no 30 e na rotina do dia do 31, param só os itens do Asaas e a rodada segue; o salvar do 24 grava o cadastro, e a falha do e-mail, uma por clínica, fecha quando o e-mail dela chega ao Asaas, `sql/208`; os e-mails do fim do teste saem sem a frase do link; o 31 grava no `cancelar_em` o dia em que o cancelamento saiu, e a clínica nunca é apagada antes da data informada a ela); com ele, tudo igual; a clínica de teste da cobrança apagada sai da `cobranca_teste_cliente` (`sql/207`)
 - [DEC-188](../decisoes.md#dec-188) · Pix fora do Asaas: primeiro vencimento combinado, Implantação paga, sem avisos do Asaas; a receita mensal conta quem já pagou em implantação
 - [DEC-197](../decisoes.md#dec-197) · "Ajustes da agenda"; "Como a clínica recebe" com o link de cada tipo; token e ID do negócio juntos no Reservio; a lista de plataformas
