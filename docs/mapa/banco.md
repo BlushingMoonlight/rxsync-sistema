@@ -496,7 +496,7 @@ exportar os dados.
 | `rx_central_niveis`, `rx_central_nivel`, `rx_central_conferir_nivel` | Níveis de confirmação da Central (DEC-066): a tabela de níveis, o nível de uma ação e a conferência (Confirmar ou nome da clínica) | 030 | `rx_central` |
 | `rx_central_cliente`, `rx_central_campos`, `rx_central_validar`, `rx_central_limite_campo`, `rx_central_pode_limitar`, `rx_central_mascara`, `rx_central_email`, `rx_central_linha_tempo`, `rx_central_ficha_completa`, `rx_central_ficha_sensivel`, `rx_central_desfaziveis` | Aba Clientes da Central (fase 4): edições, validação (as mesmas regras do 24), ficha completa e sensível, e-mail à clínica. A `rx_central_limite_campo` tem a versão valendo no `sql/106` (DEC-220: `numeros_sem_ia` com 3000) | 029, 106 | `rx_central` |
 | `rx_email_moldura`, `rx_email_visual` | A moldura dos e-mails do banco no visual da P12 (600 px, Arial, fundo branco, logo em PNG) e a troca das cores e do botão (vira tabela), sem mudar o texto (DEC-156, entrega 5). A `rx_central_email` e a `rx_painel_email` usam a moldura desde o `sql/064` | 064 | 04, 29 |
-| `rx_teste_aberto`, `rx_teste_fechar` | Conectou ou reconectou o WhatsApp, o teste aberto fecha (o `inbox_id` volta à caixa do WhatsApp), sem clique (DEC-351) | 193 | 23 ("Fechar o teste ao conectar") |
+| ~~`rx_teste_aberto`, `rx_teste_fechar`~~ | Saíram no `sql/215` (DEC-398): fechavam o teste aberto de antes da DEC-352 (o `inbox_id` voltava à caixa do WhatsApp); em 15/12/2026 nenhuma clínica tinha o teste aberto | 193, 215 | ninguém |
 | `rx_central_dia`, `rx_central_valor`, `rx_central_nome` e outras de apoio | Data em dois formatos (#86), valor em reais, nome da clínica, sorteio, resumo, bloqueio, sessão | 027 | funções da Central |
 
 
@@ -1046,6 +1046,8 @@ Registro e limite (`sql/199`, DEC-357): a `leitura_registro` guarda cada consult
   cobrança da clínica, que tinha ficado sem ir ao Asaas sem o endereço vindo do banco, chega lá.
 - `sql/214` (DEC-397): a falha feita guarda o momento (`central_falhas_estado.feita_em`), que nada zera; o 01 fecha a
   falha cujo `feita_em` vem depois da última vez que ela falhou, mesmo se outra falha do 24 zerou a sequência no meio.
+- `sql/215` (DEC-398): saem a `rx_teste_fechar` e a `rx_teste_aberto` (`sql/193`); o 23 e o 24 já não as chamavam, e
+  nenhuma clínica tinha o teste aberto. Não apaga dado.
 
 ### A clínica de teste da cobrança apagada (sql/207, DEC-391)
 
@@ -1170,4 +1172,5 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-326](../decisoes.md#dec-326) · `sql/173`: o `assistente_painel` e o `assistente_limite_dia` na `rx_recursos`, o assistente nascendo ligado, a descida sem desligá-lo, o "Desfazer" (`assistente_propostas` com os retratos) e a Política v36
 - [DEC-332](../decisoes.md#dec-332) · `sql/178`: a `rx_ia_escolher` sem a `rx_ia_claude_termos_ok` (a `ia_claude_todas` basta para todas as clínicas) e a descrição da chave
 - [DEC-330](../decisoes.md#dec-330) · `sql/176`: a coluna `cadastro.resumo_teste_frequencia`, a `rx_teste_jornada` com a frequência e a semana, o campo na Central (`rx_central_campos` e `rx_central_validar` por cima) e a CLI-914 no semanal
+- [DEC-398](../decisoes.md#dec-398) · `sql/215`: saem a `rx_teste_fechar` e a `rx_teste_aberto` (não há mais teste aberto; o 23 e o 24 já não as chamavam)
 - [DEC-344](../decisoes.md#dec-344) · `sql/188`: a coluna `origem` do `chat_pedidos`, a `rx_chat_pedido_gravar` com a origem e a `rx_maria_evento` com a `origem.canal` `suporte`

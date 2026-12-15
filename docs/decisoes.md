@@ -389,7 +389,7 @@ correspondente.
 | [DEC-393](#dec-393) | A vigia do 23 pede o connect da Evolution uma vez por queda quando o WhatsApp fica em close sem código desta queda (a 2.3.8 retoma a sessão guardada, sem QR), com o token da própria instância, nunca a chave geral; o e-mail à clínica espera a checagem seguinte; a volta fica registrada | vigente | — |
 | [DEC-394](#dec-394) | A Política v39: o Google Ads sai do site (a conta foi encerrada em 14/12/2026); a `rx_politica_vigente` passa à v39, com a v38 aceita | vigente | — |
 | [DEC-395](#dec-395) | O primeiro uso da clínica sem agenda em sistema: antes do número, o primeiro acesso pergunta pelas consultas já marcadas (lançar antes, em Agenda › Nova consulta ou por fotos à equipe; ou a confirmação de que a agenda está vazia); "Sobre a clínica" pede quem atende e a duração da consulta; o e-mail e o aviso do teste novo dizem lançar antes de conectar | vigente | — |
-| [DEC-398](#dec-398) | Saem o "Fechar o teste ao conectar" e a ação `whatsapp` do 23 e o fechar do teste ao abrir o painel no 24 (não há mais teste aberto, contado em 15/12/2026); a `rx_teste_fechar` e a `rx_teste_aberto` saem no `sql/215`, num PR depois do dos workflows | vigente | — |
+| [DEC-398](#dec-398) | Saem o "Fechar o teste ao conectar" e a ação `whatsapp` do 23 e o fechar do teste ao abrir o painel no 24 (não há mais teste aberto, contado em 15/12/2026); a `rx_teste_fechar` e a `rx_teste_aberto` saíram no `sql/215`, num PR depois do dos workflows | vigente | — |
 | [DEC-397](#dec-397) | A falha dada por feita (`rx_central_falha_feita`, a do e-mail de cobrança do 24) guarda o momento (`feita_em`), que nada zera: o 01 a fecha na hora seguinte mesmo se outra falha do 24 entrar no meio; a mesma falha que se repete depois continua aberta (`sql/214`) | vigente | #66 |
 | [DEC-396](#dec-396) | Excluir pela Central o lead sem aceite repetido de uma conta da mesma clínica (o mesmo telefone ou o mesmo e-mail; o nome só junto, e sem o telefone de dígitos todos iguais): os dados pessoais saem na hora, sem e-mail à clínica e sem o 31; a Central diz qual conta continua igual; o lead com algo na Evolution, no Asaas ou no Chatwoot segue pelo 31 | vigente | — |
 | [DEC-374](#dec-374) | As perguntas antes de agendar com o Reservio: perguntas e respostas só na RXSync (nunca no Reservio), depois da escolha do horário e antes da reserva, gerais ou de um serviço do Reservio, com uma chave própria que entra desligada; vêm antes da agenda por médico | vigente | — |
@@ -12374,14 +12374,14 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
   - **os workflows:** no 23, o "Fechar o teste ao conectar" (o conectar vai direto ao "Conectou", e a resposta
     "conectado" não leva mais o `teste_fechado`), a ação `whatsapp` (o Porteiro a recusa como qualquer ação que não
     existe), o "Fechar o teste (Voltar)" e o "Responder (o teste fechou)"; no 24, o `_teste_fechou` do "Ler cadastros";
-  - **as funções:** a `rx_teste_fechar` e a `rx_teste_aberto` saem no `sql/215`, num PR depois deste, quando nenhum
+  - **as funções:** a `rx_teste_fechar` e a `rx_teste_aberto` saíram no `sql/215`, num PR depois do dos workflows, quando nenhum
     workflow publicado as chama (a `rx_leitura_testes` do `sql/194` tem a regra escrita nela e não depende delas).
   Nada muda para a clínica: o teste segue em paralelo e o conectar segue igual.
 - **Por quê:** o código que só servia para a passagem não tem mais o que fazer; deixá-lo é um caminho a mais para
   conferir e testar.
 - **Descartado:** tirar tudo num PR só, com o SQL junto: entre o SQL e a publicação dos workflows, o 24 antigo chamaria a
   função que já saiu e o painel não abriria.
-- **Situação:** vigente.
+- **Situação:** vigente. Aplicada nos workflows 23 e 24 e no `sql/215`.
 - **Código antigo:** o `sql/193` (as duas funções) e o 23 e o 24 de 11/12/2026 (DEC-351, DEC-352).
 - **Origem:** a pendência 8 do mapa de clientes (DEC-352).
-- **Mapa:** [clientes](mapa/clientes.md), [painel-novo](mapa/painel-novo.md)
+- **Mapa:** [clientes](mapa/clientes.md), [painel-novo](mapa/painel-novo.md), [banco](mapa/banco.md)
