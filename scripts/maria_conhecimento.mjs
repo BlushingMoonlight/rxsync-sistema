@@ -3,7 +3,7 @@
 //
 // - node scripts/maria_conhecimento.mjs: confere os dois arquivos (o verificar.mjs chama o mesmo em todo PR). As mesmas
 //   regras que a Maria confere quando recebe (a ml.api_publicar_conhecimento, sql/074 de lá) e as deste negócio: as
-//   palavras do CFM, a data de revisão, o modelo de alto risco só com "travado" no título do PR e as perguntas.
+//   palavras do CFM, o nome do Jean nas respostas, a data de revisão, o modelo de alto risco só com "travado" no título do PR e as perguntas.
 // - node scripts/maria_conhecimento.mjs --publicar <precos_oficiais.json>: manda o arquivo e os preços à Maria (a Action
 //   "Publicar na Maria", no Merge). Precisa de MARIA_URL (o endereço do n8n dela) e MARIA_CHAVE_CONHECIMENTO (a chave do
 //   conhecimento da RXSync), os dois nos segredos do GitHub; sem eles, diz que está desligada e sai sem erro. Tenta até 3
@@ -84,6 +84,8 @@ export function conferir({ hoje = new Date(), ev = evento() } = {}) {
     if (assuntos.has(r.assunto.toLowerCase())) erros.push(`${onde}: assunto repetido (uma resposta por assunto)`); assuntos.add(r.assunto.toLowerCase());
     if (!/^R-\d{3,4}$/.test(c.id || '')) erros.push(`${onde}: falta o id (R-001)`); else if (ids.has(c.id)) erros.push(`${onde}: o id ${c.id} se repete`); else ids.add(c.id);
     if (!(c.resposta || '').trim()) erros.push(`${onde}: falta a resposta`);
+    // Para fora, sempre "a equipe" (a trava 101 do marialuisa-sistema): a resposta nunca cita o Jean pelo nome.
+    if (/\bjean\b/i.test(c.resposta || '')) erros.push(`${onde}: a resposta cita o Jean; para fora é sempre "a equipe" (trava 101 da Maria)`);
     if (!['sim', 'não', 'só'].includes(c.site)) erros.push(`${onde}: "site" é sim, não ou só`);
     else if (c.site !== 'não' && !r.assunto.endsWith('?')) erros.push(`${onde}: a resposta vai ao FAQ do site, e o assunto é a pergunta (termina em "?")`);
     if (!(c.origem || '').trim()) erros.push(`${onde}: falta a origem`);
