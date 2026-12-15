@@ -303,7 +303,8 @@ Cada ponto leva o rótulo dele: [anotação], [risco aceito, DEC-NNN] ou [pendê
    inteira da `Instance`, com o `ownerJid`, e o `connectionState`, só o estado. O `number` **não** serve de reserva: é o
    número dado na criação da instância (o do código de números), não o que conectou, e esconderia justamente o outro
    número. Por isso o 23 fica como está. Se o caso aparecer (o `ownerJid` vazio com o WhatsApp aberto), o caminho é
-   conferir a resposta do `fetchInstances` daquela clínica, com o token da própria instância, nunca a chave geral.
+   conferir a resposta do `fetchInstances` daquela clínica (o mesmo nó do 23 que já a lê), sem copiar a chave para fora
+   do n8n.
 10. **[anotação, DEC-386]** **A clínica interna da RXSync sai da vigia pelo código (`CLI-000`):** ela não tem a marca
    `interna` no cadastro, e marcá-la mudaria a cobrança e os outros workflows que olham a marca. O 23 e o 05 deixam de fora
    a `CLI-000` e qualquer clínica com `interna` = SIM; uma clínica interna nova precisa da marca para ficar fora.
