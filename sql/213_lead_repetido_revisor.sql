@@ -8,7 +8,7 @@ SET LOCAL statement_timeout = '60s';
 --   b) um telefone genérico ("00000000000") passava na rx_tel_chave e casaria com outro igual: a rx_cadastro_tel_chave
 --      (nova) é a rx_tel_chave sem o telefone de dígitos todos iguais (os 8 do fim, sem o DDD);
 --   c) a limpeza apagava a instancia_evolution, o asaas_cliente_id e os tokens sem passar pelo workflow 31: o lead com
---      instância na Evolution, cliente no Asaas ou caixa no Chatwoot (website_token) segue o caminho de antes (o 31 tira o
+--      instância na Evolution, cliente ou assinatura no Asaas ou caixa no Chatwoot (o website_token ou um inbox_id) segue o caminho de antes (o 31 tira o
 --      que está lá fora), e a resposta da Central diz que a clínica vai receber o e-mail de encerramento.
 --   rx_cadastro_conta_igual: redefinida (a) e (b). rx_central_clinicas: cópia da do sql/212, com o trecho "sql/212"
 --     trocado e a frase do (c) na resposta do encerramento; o resto não muda.
@@ -161,14 +161,18 @@ BEGIN
     -- caminho de antes, pelo 31, para nada ficar órfão lá fora; a resposta avisa que a clínica recebe o e-mail.
     IF btrim(COALESCE(c.status, '')) = 'Lead sem aceite' AND btrim(COALESCE(c.data_aceite, '')) = '' THEN
       v_dup := rx_cadastro_conta_igual(c);
-      IF v_dup.cliente_id IS NOT NULL AND (btrim(COALESCE(c.instancia_evolution, '')) <> '' OR btrim(COALESCE(c.asaas_cliente_id, '')) <> ''
-                                           OR btrim(COALESCE(c.website_token, '')) <> '') THEN
+      IF v_dup.cliente_id IS NOT NULL AND (btrim(COALESCE(c.instancia_evolution, '')) <> ''
+            OR btrim(COALESCE(c.asaas_cliente_id, '')) <> '' OR btrim(COALESCE(c.asaas_assinatura_id, '')) <> ''
+            OR btrim(COALESCE(c.website_token, '')) <> '' OR btrim(COALESCE(c.inbox_id, '')) <> ''
+            OR btrim(COALESCE(c.inbox_id_whatsapp, '')) <> '' OR btrim(COALESCE(c.inbox_id_teste, '')) <> '') THEN
         v_fora := 'Este lead repete a conta ' || v_dup.cliente_id || ', mas tem '
           || array_to_string(ARRAY_REMOVE(ARRAY[
                CASE WHEN btrim(COALESCE(c.instancia_evolution, '')) <> '' THEN 'instância na Evolution' END,
-               CASE WHEN btrim(COALESCE(c.asaas_cliente_id, '')) <> '' THEN 'cliente no Asaas' END,
-               CASE WHEN btrim(COALESCE(c.website_token, '')) <> '' THEN 'caixa no Chatwoot' END], NULL), ', ')
-          || ': seguiu o caminho de sempre, pelo workflow 31, e a clínica vai receber o e-mail de encerramento. ';
+               CASE WHEN btrim(COALESCE(c.asaas_cliente_id, '')) <> '' OR btrim(COALESCE(c.asaas_assinatura_id, '')) <> '' THEN 'cliente no Asaas' END,
+               CASE WHEN btrim(COALESCE(c.website_token, '')) <> '' OR btrim(COALESCE(c.inbox_id, '')) <> ''
+                      OR btrim(COALESCE(c.inbox_id_whatsapp, '')) <> '' OR btrim(COALESCE(c.inbox_id_teste, '')) <> '' THEN 'caixa no Chatwoot' END], NULL), ', ')
+          || ': seguiu o caminho de sempre, pelo workflow 31, e a clínica vai receber o e-mail de '
+          || CASE WHEN COALESCE(d->>'a_pedido', '') = 'true' THEN 'dados apagados' ELSE 'encerramento' END || '. ';
         v_dup := NULL;
       END IF;
       IF v_dup.cliente_id IS NOT NULL THEN

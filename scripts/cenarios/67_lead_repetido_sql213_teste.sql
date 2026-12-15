@@ -3,7 +3,7 @@
 -- transação desfeita no fim; as pessoas, os telefones e os e-mails são inventados.
 -- Confere: (a) o nome do representante sozinho não casa (o homônimo de outra clínica e o da clínica interna seguem o
 -- caminho de antes) e, junto com o telefone, entra na resposta; (b) o telefone genérico (dígitos todos iguais) não casa;
--- (c) o lead com instância na Evolution, cliente no Asaas ou caixa no Chatwoot segue o caminho de antes, pelo 31, sem
+-- (c) o lead com instância na Evolution, cliente no Asaas ou caixa no Chatwoot (o website_token ou um inbox_id) segue o caminho de antes, pelo 31, sem
 -- perder a instância nem o cliente, e a resposta diz que a clínica vai receber o e-mail de encerramento.
 -- Uso: psql -v ON_ERROR_STOP=1 -d <banco de teste> -f scripts/cenarios/67_lead_repetido_sql213_teste.sql
 BEGIN;
@@ -29,7 +29,9 @@ INSERT INTO cadastro (cliente_id, nome_exibicao, representante_nome, email, tele
   ('CLI-R213-ZERO', '', 'Beto Zero', 'zero@exemplo.com.br', '00000000000', '', 'Lead sem aceite', '', 'NAO', '', '', '', '', ''),
   ('CLI-R213-EVO', '', 'Caio Evo', 'conta@exemplo.com.br', '41944440004', '', 'Lead sem aceite', '', 'NAO', '', '', 'inst-exemplo-213', '', ''),
   ('CLI-R213-ASA', '', 'Dora Asaas', 'conta@exemplo.com.br', '41955550005', '', 'Lead sem aceite', '', 'NAO', '', '', '', 'cus_000000000213', ''),
-  ('CLI-R213-CHAT', '', 'Eva Chat', 'conta@exemplo.com.br', '41966660006', '', 'Lead sem aceite', '', 'NAO', '', '', '', '', 'tok-exemplo-213');
+  ('CLI-R213-CHAT', '', 'Eva Chat', 'conta@exemplo.com.br', '41966660006', '', 'Lead sem aceite', '', 'NAO', '', '', '', '', 'tok-exemplo-213'),
+  ('CLI-R213-INBOX', '', 'Ivo Caixa', 'conta@exemplo.com.br', '41977770007', '', 'Lead sem aceite', '', 'NAO', '', '', '', '', '');
+UPDATE cadastro SET inbox_id_teste = '213' WHERE cliente_id = 'CLI-R213-INBOX';
 
 -- (a) o homônimo de outra clínica e o da clínica interna: o caminho de antes
 SELECT pg_temp.ok(rx_cadastro_conta_igual(c) IS NULL, 'o nome sozinho não casa: ' || c.cliente_id) FROM cadastro c WHERE c.cliente_id IN ('CLI-R213-HOM', 'CLI-R213-HINT');
@@ -45,16 +47,17 @@ SELECT pg_temp.ok(rx_cadastro_tel_chave('00000000000') IS NULL AND rx_cadastro_t
 SELECT pg_temp.ok((SELECT rx_cadastro_conta_igual(c) IS NULL FROM cadastro c WHERE c.cliente_id = 'CLI-R213-ZERO'), 'o telefone genérico não casa');
 SELECT pg_temp.ok((SELECT r -> 'email_clinica' IS NOT NULL FROM (SELECT pg_temp.excluir('CLI-R213-ZERO') AS r) x), 'o telefone genérico: o caminho de antes');
 -- (c) com algo fora do banco: o caminho de antes, pelo 31, e a resposta avisa do e-mail
-CREATE TEMP TABLE rf AS SELECT c.cliente_id, pg_temp.excluir(c.cliente_id) AS r FROM cadastro c WHERE c.cliente_id IN ('CLI-R213-EVO', 'CLI-R213-ASA', 'CLI-R213-CHAT');
+CREATE TEMP TABLE rf AS SELECT c.cliente_id, pg_temp.excluir(c.cliente_id) AS r FROM cadastro c WHERE c.cliente_id IN ('CLI-R213-EVO', 'CLI-R213-ASA', 'CLI-R213-CHAT', 'CLI-R213-INBOX');
 SELECT pg_temp.ok(r -> 'email_clinica' IS NOT NULL AND r -> 'agora' -> 0 ->> 'acao' = 'desconectar'
                   AND r -> 'resposta' ->> 'mensagem' LIKE 'Este lead repete a conta CLI-R213-CONTA, mas tem %a clínica vai receber o e-mail de encerramento.%',
   'com algo fora do banco, o caminho de antes e o aviso do e-mail: ' || cliente_id) FROM rf;
 SELECT pg_temp.ok((SELECT r -> 'resposta' ->> 'mensagem' LIKE '%instância na Evolution%' FROM rf WHERE cliente_id = 'CLI-R213-EVO')
               AND (SELECT r -> 'resposta' ->> 'mensagem' LIKE '%cliente no Asaas%' FROM rf WHERE cliente_id = 'CLI-R213-ASA')
-              AND (SELECT r -> 'resposta' ->> 'mensagem' LIKE '%caixa no Chatwoot%' FROM rf WHERE cliente_id = 'CLI-R213-CHAT'), 'a resposta diz o que há fora');
+              AND (SELECT r -> 'resposta' ->> 'mensagem' LIKE '%caixa no Chatwoot%' FROM rf WHERE cliente_id = 'CLI-R213-CHAT')
+              AND (SELECT r -> 'resposta' ->> 'mensagem' LIKE '%caixa no Chatwoot%' FROM rf WHERE cliente_id = 'CLI-R213-INBOX'), 'a resposta diz o que há fora (também só pelo inbox_id_teste)');
 SELECT pg_temp.ok((SELECT instancia_evolution = 'inst-exemplo-213' AND btrim(cancelar_em) <> '' AND status = 'Lead sem aceite' FROM cadastro WHERE cliente_id = 'CLI-R213-EVO')
               AND (SELECT asaas_cliente_id = 'cus_000000000213' FROM cadastro WHERE cliente_id = 'CLI-R213-ASA'),
   'a instância e o cliente do Asaas ficam para o 31');
-SELECT pg_temp.ok((SELECT count(*) FROM central_registro WHERE evento = 'lead_repetido_excluido' AND detalhe ->> 'cliente_id' IN ('CLI-R213-EVO', 'CLI-R213-ASA', 'CLI-R213-CHAT')) = 0,
+SELECT pg_temp.ok((SELECT count(*) FROM central_registro WHERE evento = 'lead_repetido_excluido' AND detalhe ->> 'cliente_id' IN ('CLI-R213-EVO', 'CLI-R213-ASA', 'CLI-R213-CHAT', 'CLI-R213-INBOX')) = 0,
   'nenhum deles conta como lead repetido excluído');
 ROLLBACK;

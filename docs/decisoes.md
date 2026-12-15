@@ -12324,10 +12324,10 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
     responde por que casou (o mesmo telefone, e-mail ou nome) e qual conta continua igual, e o registro guarda o lead, a
     conta e o critério (`lead_repetido_excluido`); o motivo continua pedido. Toques: os
     mesmos de antes;
-  - **com a conta igual e algo fora do banco** (instância na Evolution, cliente no Asaas ou caixa no Chatwoot, o
-    `website_token`): a limpeza apagaria a referência sem passar pelo 31 e deixaria a instância ou o cliente órfão lá
+  - **com a conta igual e algo fora do banco** (instância na Evolution, cliente ou assinatura no Asaas ou caixa no Chatwoot, o
+    `website_token` ou um `inbox_id`): a limpeza apagaria a referência sem passar pelo 31 e deixaria a instância ou o cliente órfão lá
     fora; o lead segue o caminho de antes (o 31 tira o que está lá fora), e a resposta da Central diz o que ele tem fora
-    e que a clínica vai receber o e-mail de encerramento (`sql/213`);
+    e que a clínica vai receber o e-mail de encerramento (ou o de dados apagados, no caminho "a pedido") (`sql/213`);
   - **sem a conta igual:** nada muda (o lead sozinho e a clínica de verdade seguem o caminho da DEC-205).
 - **Por quê:** o lead sem aceite não tem contrato a encerrar; a mensagem de encerramento só assusta quem tem a outra
   conta. O caminho de apagar os dados pessoais do lead já existia (a limpeza do lead parado).
