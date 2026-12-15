@@ -359,7 +359,7 @@ Nunca escritos aqui. Só marcadores, que vêm da tabela oficial no Merge:
 
 ### Uma agenda para cada profissional
 - id: R-043
-- resposta: Dá, no plano Gestão: cada profissional tem a própria agenda, com os dias, os horários e os tipos de consulta dele, em Agenda › Ajustes da agenda › Médicos e tipos, com "Agenda por médico" ligado. Assim, a sua agenda e a de outra pessoa da equipe ficam separadas, em dias diferentes, e a assistente marca com quem atende naquele dia. No teste grátis, vale tudo do Gestão. O Essencial não inclui a agenda por profissional.
+- resposta: Dá, no plano Gestão: cada profissional tem a própria agenda, com os dias, os horários e os tipos de consulta dele, em Agenda › Ajustes da agenda › Médicos e tipos, com "Agenda por médico" ligado. Assim, a sua agenda e a de outra pessoa da equipe ficam separadas, em dias diferentes, e a assistente pergunta ao paciente com qual profissional ele quer consultar. Isso vale na agenda da RXSync; com o Reservio conectado, a agenda de cada profissional fica no Reservio. No teste grátis, vale tudo do Gestão. O Essencial não inclui a agenda por profissional.
 - site: não
 - revisar em: 2027-06-15
 - origem: o recurso "medicos" do Gestão (docs/mapa/planos.md; DEC-103; o teste com tudo do Gestão, DEC-166), 15/12/2026
@@ -371,7 +371,7 @@ Nunca escritos aqui. Só marcadores, que vêm da tabela oficial no Merge:
 - "Faz triagem": a assistente encaminha à equipe.
 - Bloqueio, Meta, banimento ou risco do número, nem para tranquilizar (a resposta R-018 é só do site).
 - Preço fora da tabela, "a partir de", desconto, condição especial, "só pra você": valor final, desconto e exceção são
-  do Jean ("isso eu vejo com o Jean").
+  do Jean ("isso eu vejo com a equipe").
 - Integração com outro sistema além do Reservio. O Google Agenda, o Outlook e o Calendário do Mac não se
   conectam: entram pela importação do arquivo .ics.
 - Importação da agenda de papel, nem que ela mesma lança as consultas: quem lança é a clínica, em Agenda › Nova
