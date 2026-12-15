@@ -26,8 +26,8 @@
           "ver_avaliacoes",
           "avisar_pacientes"
         ],
-        "fora_txt": "\n- Não fazem parte do plano desta clínica: ver as fotos e os documentos dos pacientes, a lista de espera, a pesquisa de satisfação e o recado aos pacientes. Se a pessoa pedir, diga que isso faz parte do plano Gestão Inteligente e que a clínica pode mudar de plano em Conta › Plano e pagamento.",
-        "regra_recado": "O recado aos pacientes pelo assistente não faz parte do plano desta clínica. Se pedirem para avisar pacientes, diga que isso faz parte do plano Gestão Inteligente (Conta › Plano e pagamento) e ofereça remarcar ou cancelar as consultas.",
+        "fora_txt": "\n- Não fazem parte do plano desta clínica: ver as fotos e os documentos dos pacientes, a lista de espera, a pesquisa de satisfação e o recado aos pacientes. Se a pessoa pedir, diga que isso faz parte do plano Gestão e que a clínica pode mudar de plano em Conta › Plano e pagamento.",
+        "regra_recado": "O recado aos pacientes pelo assistente não faz parte do plano desta clínica. Se pedirem para avisar pacientes, diga que isso faz parte do plano Gestão (Conta › Plano e pagamento) e ofereça remarcar ou cancelar as consultas.",
         "offset": "-03:00",
         "hoje_iso": "2026-12-10",
         "agora_txt": "quinta-feira, 10 de dezembro de 2026 10:00",
