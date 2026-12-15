@@ -3,7 +3,8 @@
 //   1) o SQL que entrou e cuja resposta se perdeu (a conexão caiu depois de gravar) NÃO é mandado de novo: o
 //      aplicar_sql.mjs relê o estado e vê o arquivo em deploy_sql;
 //   2) o SQL cujo envio caiu antes de rodar, ou voltou 503, é mandado de novo e entra uma vez só;
-//   3) o 4xx (pedido recusado) e o erro do próprio SQL não tentam de novo;
+//   3) o 4xx (pedido recusado) e o erro do próprio SQL não tentam de novo; o erro de dois pedidos do mesmo arquivo juntos
+//      (DEC-405) relê o estado: aplicado se o arquivo está lá, senão "a próxima publicação confere";
 //   4) o pedido do estado tenta de novo na queda de conexão;
 //   5) a API do n8n: o 502 tenta de novo, o 404 não, criar um workflow (POST /workflows) não, e o limite de novas
 //      tentativas da rodada (ORCAMENTO) para de repetir quando acaba.
@@ -36,6 +37,9 @@ const srv = http.createServer((req, res) => {
     if (passo === 503) return resp(503, { message: 'Service Unavailable' });
     if (passo === 403) return resp(403, { ok: false, erro: 'Pedido recusado: token errado. Nada rodou no banco.' });
     if (passo === 'erro_sql') return resp(200, { ok: false, erro: 'syntax error at or near "x"' });
+    // DEC-405: o outro pedido do mesmo arquivo gravou antes (a chave repetida) ou a espera pela trava acabou.
+    if (passo === 'chave_repetida') { aplicados[b.arquivo] = md5(b.sql); return resp(200, { ok: false, erro: 'duplicate key value violates unique constraint "deploy_sql_pkey"' }); }
+    if (passo === 'trava_ocupada') return resp(200, { ok: false, erro: 'Outra publicação ainda está aplicando um SQL no banco (esperei 6 minutos). Nada de ' + b.arquivo + ' rodou agora.' });
     // O rx_aplicar_sql: roda e grava em deploy_sql na mesma transação; o que já está lá não roda de novo.
     const ja = aplicados[b.arquivo];
     if (!ja) aplicados[b.arquivo] = md5(b.sql);
@@ -76,6 +80,14 @@ try {
   soEste('006_f.sql'); modo = { '006_f.sql': ['erro_sql'] };
   r = await rodar('aplicar_sql.mjs');
   ok(r.codigo !== 0 && envios['006_f.sql'] === 1 && /syntax error/.test(r.out) && /Nada deste arquivo ficou no banco/.test(r.out), 'erro do próprio SQL: não tenta de novo (1 envio)');
+  // 3b) A trava da publicação (DEC-405): a chave repetida com o arquivo no banco conta como aplicado; a espera que acabou sem
+  // o arquivo no banco não manda corrigir: a próxima publicação confere.
+  soEste('007_g.sql'); modo = { '007_g.sql': ['chave_repetida'] };
+  r = await rodar('aplicar_sql.mjs');
+  ok(r.codigo === 0 && envios['007_g.sql'] === 1 && /o banco confirmou/.test(r.out) && !/Corrija/.test(r.out), 'chave repetida do deploy_sql com o arquivo no banco: conta como aplicado (1 envio)');
+  soEste('008_h.sql'); modo = { '008_h.sql': ['trava_ocupada'] };
+  r = await rodar('aplicar_sql.mjs');
+  ok(r.codigo !== 0 && envios['008_h.sql'] === 1 && /a próxima publicação confere/.test(r.out) && !/Corrija/.test(r.out), 'espera pela trava acabou sem o arquivo no banco: "a próxima publicação confere", sem mandar corrigir');
   // 1b) O já aplicado nem é mandado (o estado lido antes já tem o arquivo).
   soEste('001_a.sql'); await rodar('publicacao.mjs', 'estado'); const antes = envios['001_a.sql'];
   r = await rodar('aplicar_sql.mjs');

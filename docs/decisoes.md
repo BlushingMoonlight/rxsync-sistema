@@ -21,7 +21,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-404**; a DEC-403 (o plano do meio se chama "Gestão" em todo lugar; os Termos v17 e a Política v40, só o nome) já entrou; a DEC-402 (o plano e a situação que a Central mostra: "Gestão" com o acento, "Teste (Gestão)" e "Em teste até dd/mm/aaaa" na clínica em teste) já entrou; a DEC-401 (o "Já troquei no Asaas" na Central, para fechar à mão a falha do e-mail de cobrança que não foi ao Asaas) e a DEC-400 (os nomes e o ícone do painel e da Central na Tela de Início) já entraram; a DEC-399 (as clínicas de teste fora dos totais da Central, uma regra só) já entrou; a DEC-398 (saem o "Fechar o teste ao conectar" e o `whatsapp` do 23) já entrou; a DEC-397 (a falha dada por feita não volta a zero antes de fechar) já entrou; a DEC-396 (excluir pela Central o lead repetido de uma clínica que já tem conta, sem mensagem à clínica) já entrou; a DEC-395 (o primeiro uso da clínica sem agenda em sistema: as consultas já marcadas antes de ir ao ar, quem atende e a duração no mínimo, o passo certo no e-mail e no aviso do teste novo) já entrou, a DEC-394 (a Política v39, o Google Ads fora do site) já entrou; a DEC-393 (a vigia do 23 pede o connect da Evolution uma vez na queda em close sem código, com o token da própria instância) e a DEC-392 (liberar um recurso durante o teste grátis) já entraram; a DEC-391 (sem a reserva do sandbox nos nós Code do Asaas da RXSync: sem o endereço do banco, nada vai ao Asaas) já entrou; a DEC-390 (o nome "Asaas" da credencial do Asaas da RXSync e o resto do sandbox fora dos workflows e do mapa) já entrou; a DEC-388 (o Asaas da RXSync fora do sandbox, #323) já entrou, e a DEC-389 está reservada para o #429 (a CLI-914 volta ao teste); a DEC-387 (a nova tentativa da publicação na falha de rede) já entrou; a DEC-386 (a vigia sem a clínica interna e o lembrete por dia) já entrou; a DEC-385 (a queda geral da vigia sem a clínica que já estava fora e a coleta do 05 com a lista da vigia) já entrou; a DEC-384 (o acabamento da tela das perguntas com o Reservio e o comentário da `rx_painel_token`) já entrou; a DEC-383 (o código da tela das perguntas com o Reservio) já entrou; a DEC-382 (a agenda por médico com o Reservio sem esperar o suporte) e a DEC-381 (a tela das perguntas com o Reservio, o encaixe, #491) já entraram; a DEC-378, a DEC-379 e a DEC-380 (as respostas da proposta de 07/12 da #265, o Pacote F e o `painel_precisa.mjs`) já entraram; a DEC-377 (o Pacote D da #265, o `csp_comum.mjs` do site) já entrou; a DEC-376 (o Pacote C da #265, a `chave_interna`) já entrou; a DEC-375 (as perguntas antes de agendar com o Reservio, o servidor, #220) já entrou; a DEC-374 e a DEC-373 já entraram (#489); a DEC-372 (o horário sem conferência no 13, #488) já entrou; a DEC-371 (as sobras do #479: a grade e a remarcação com o Reservio, #220) e a DEC-370 (o feriado ao criar e os livres sem o "LIMIT 400") já entraram; a DEC-369 (o painel do arrastar para remarcar), a DEC-368 (o assistente de gestão e o serviço do Reservio, #220), a DEC-367 (o refino visual), a DEC-366 (o servidor do aviso do arrastar para remarcar), a DEC-365 (a parte 1 do Reservio, #220), a DEC-364 (os avisos do workflow 10), a DEC-363 (o arrastar para remarcar), a DEC-362 (o Pacote B da #265), a DEC-360 e a DEC-361 já entraram; estão reservadas a DEC-354 (do #450, tirar uma clínica do programa de indicação) e a DEC-356; a DEC-355, a DEC-357 (do #470, o registro e o limite da leitura do orquestrador), a DEC-358 e a DEC-359 já entraram; a DEC-347 está reservada para outro PR; a DEC-342 é do #450 (indicação); as DEC-295 a DEC-310 são dos PRs da pilha aberta em 08/12/2026, e as DEC-311 a DEC-313, dos consertos do Reservio),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-406**; a DEC-405 (a trava da publicação no banco, um SQL de cada vez) e a DEC-404 (os avisos da Central: o que pede ação fica, o registro vai para o Histórico) já entraram; a DEC-403 (o plano do meio se chama "Gestão" em todo lugar; os Termos v17 e a Política v40, só o nome) já entrou; a DEC-402 (o plano e a situação que a Central mostra: "Gestão" com o acento, "Teste (Gestão)" e "Em teste até dd/mm/aaaa" na clínica em teste) já entrou; a DEC-401 (o "Já troquei no Asaas" na Central, para fechar à mão a falha do e-mail de cobrança que não foi ao Asaas) e a DEC-400 (os nomes e o ícone do painel e da Central na Tela de Início) já entraram; a DEC-399 (as clínicas de teste fora dos totais da Central, uma regra só) já entrou; a DEC-398 (saem o "Fechar o teste ao conectar" e o `whatsapp` do 23) já entrou; a DEC-397 (a falha dada por feita não volta a zero antes de fechar) já entrou; a DEC-396 (excluir pela Central o lead repetido de uma clínica que já tem conta, sem mensagem à clínica) já entrou; a DEC-395 (o primeiro uso da clínica sem agenda em sistema: as consultas já marcadas antes de ir ao ar, quem atende e a duração no mínimo, o passo certo no e-mail e no aviso do teste novo) já entrou, a DEC-394 (a Política v39, o Google Ads fora do site) já entrou; a DEC-393 (a vigia do 23 pede o connect da Evolution uma vez na queda em close sem código, com o token da própria instância) e a DEC-392 (liberar um recurso durante o teste grátis) já entraram; a DEC-391 (sem a reserva do sandbox nos nós Code do Asaas da RXSync: sem o endereço do banco, nada vai ao Asaas) já entrou; a DEC-390 (o nome "Asaas" da credencial do Asaas da RXSync e o resto do sandbox fora dos workflows e do mapa) já entrou; a DEC-388 (o Asaas da RXSync fora do sandbox, #323) já entrou, e a DEC-389 está reservada para o #429 (a CLI-914 volta ao teste); a DEC-387 (a nova tentativa da publicação na falha de rede) já entrou; a DEC-386 (a vigia sem a clínica interna e o lembrete por dia) já entrou; a DEC-385 (a queda geral da vigia sem a clínica que já estava fora e a coleta do 05 com a lista da vigia) já entrou; a DEC-384 (o acabamento da tela das perguntas com o Reservio e o comentário da `rx_painel_token`) já entrou; a DEC-383 (o código da tela das perguntas com o Reservio) já entrou; a DEC-382 (a agenda por médico com o Reservio sem esperar o suporte) e a DEC-381 (a tela das perguntas com o Reservio, o encaixe, #491) já entraram; a DEC-378, a DEC-379 e a DEC-380 (as respostas da proposta de 07/12 da #265, o Pacote F e o `painel_precisa.mjs`) já entraram; a DEC-377 (o Pacote D da #265, o `csp_comum.mjs` do site) já entrou; a DEC-376 (o Pacote C da #265, a `chave_interna`) já entrou; a DEC-375 (as perguntas antes de agendar com o Reservio, o servidor, #220) já entrou; a DEC-374 e a DEC-373 já entraram (#489); a DEC-372 (o horário sem conferência no 13, #488) já entrou; a DEC-371 (as sobras do #479: a grade e a remarcação com o Reservio, #220) e a DEC-370 (o feriado ao criar e os livres sem o "LIMIT 400") já entraram; a DEC-369 (o painel do arrastar para remarcar), a DEC-368 (o assistente de gestão e o serviço do Reservio, #220), a DEC-367 (o refino visual), a DEC-366 (o servidor do aviso do arrastar para remarcar), a DEC-365 (a parte 1 do Reservio, #220), a DEC-364 (os avisos do workflow 10), a DEC-363 (o arrastar para remarcar), a DEC-362 (o Pacote B da #265), a DEC-360 e a DEC-361 já entraram; estão reservadas a DEC-354 (do #450, tirar uma clínica do programa de indicação) e a DEC-356; a DEC-355, a DEC-357 (do #470, o registro e o limite da leitura do orquestrador), a DEC-358 e a DEC-359 já entraram; a DEC-347 está reservada para outro PR; a DEC-342 é do #450 (indicação); as DEC-295 a DEC-310 são dos PRs da pilha aberta em 08/12/2026, e as DEC-311 a DEC-313, dos consertos do Reservio),
 correspondente.
 
 ## Índice
@@ -389,6 +389,8 @@ correspondente.
 | [DEC-393](#dec-393) | A vigia do 23 pede o connect da Evolution uma vez por queda quando o WhatsApp fica em close sem código desta queda (a 2.3.8 retoma a sessão guardada, sem QR), com o token da própria instância, nunca a chave geral; o e-mail à clínica espera a checagem seguinte; a volta fica registrada | vigente | — |
 | [DEC-394](#dec-394) | A Política v39: o Google Ads sai do site (a conta foi encerrada em 14/12/2026); a `rx_politica_vigente` passa à v39, com a v38 aceita | vigente | — |
 | [DEC-395](#dec-395) | O primeiro uso da clínica sem agenda em sistema: antes do número, o primeiro acesso pergunta pelas consultas já marcadas (lançar antes, em Agenda › Nova consulta ou por fotos à equipe; ou a confirmação de que a agenda está vazia); "Sobre a clínica" pede quem atende e a duração da consulta; o e-mail e o aviso do teste novo dizem lançar antes de conectar | vigente | — |
+| [DEC-405](#dec-405) | A trava da publicação no banco: a `rx_aplicar_sql` aplica um pedido de cada vez (`pg_advisory_xact_lock`, até 6 minutos de espera, `sql/221`); o erro de dois pedidos do mesmo arquivo juntos relê o estado (aplicado, ou "a próxima publicação confere"), sem mandar corrigir o arquivo | vigente | — |
+| [DEC-404](#dec-404) | Os avisos da Central em dois grupos, numa regra só (`rx_aviso_pede_acao`, `sql/220`): "Pede ação" (o contador e a lista) e "Registro" (nasce lido e vai para o Histórico dos Avisos, 90 dias); o repetido não lido vira um só com "N vezes"; o par fecha o aberto (WhatsApp, atraso, falha); a limpeza de 15/12 sem apagar nada | vigente | — |
 | [DEC-403](#dec-403) | O plano do meio se chama "Gestão" em todo lugar (o site, os Termos v17, a Política v40, o painel, a Central, os e-mails, os avisos, o assistente e a Maria), ao lado do "Essencial" e do "Enterprise"; o gravado continua "Gestao" (`sql/219`); a clínica em teste com "Excluir agora" ou "Aguardando dados" mostra o status; o Registro e os avisos antigos mostram "Gestão" | vigente | — |
 | [DEC-402](#dec-402) | O plano e a situação que a Central mostra, numa regra só (`sql/218`): "Gestão" com o acento (`rx_plano_nome`; o gravado continua "Gestao"), e a clínica no teste grátis em curso (`rx_teste_em_curso`) com o plano "Teste (Gestão)" e a situação "Em teste até dd/mm/aaaa" (`rx_central_plano`, `rx_central_situacao`) em Clientes, na busca, na ficha, em Uso, no Financeiro, em Indicações e no cartão do assistente; o e-mail do teste (25) e o aviso da troca de plano sem "Gestao" | vigente | — |
 | [DEC-401](#dec-401) | O "Já troquei no Asaas" na Central (Avisos, assunto Falhas, na linha da falha aberta do e-mail de cobrança que não foi ao Asaas), com o Confirmar: dá a falha por feita (`rx_central_falhas`, `sql/217`) e o 01 a fecha na hora seguinte, com o "Voltou a funcionar"; as outras falhas continuam fechando só pelas rodadas com sucesso | vigente | — |
@@ -12046,6 +12048,10 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
   fila `publicar` roda uma publicação por vez). O "circuit breaker": a AWS prefere o limite de tentativas, mais simples
   de testar. Um prazo menor em cada pedido: o SQL pode levar até 5 minutos (DEC-122) e cortar antes faria reenviar
   enquanto ele roda. Repetir o `POST /workflows`.
+  - **quanto dura** (escrito em 15/12/2026, DEC-405): o limite de tentativas vale por passo (o estado, o SQL e os
+    workflows têm as suas 6 novas tentativas cada), não pela Action. Com o n8n fora do ar, a rodada leva até uns 8
+    minutos para desistir (a de 15/12 levou 7). Sem mudança de código: um limite único pela Action pediria guardar a conta
+    entre os passos e não traz ganho, porque a fila `publicar` espera de todo jeito.
 - **Situação:** vigente. Completa a [DEC-141](#dec-141).
 - **Código antigo:** qualquer falha de rede deixava o passo vermelho; o orquestrador rodava a Action de novo à mão.
 - **Origem:** o pedido do Jean de 14/12/2026.
@@ -12367,6 +12373,75 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
 - **Código antigo:** `sql/208` (a sequência de sucessos sozinha, que outra falha zerava).
 - **Origem:** as Pendências do #503 (#66).
 - **Mapa:** [banco](mapa/banco.md), [financeiro](mapa/financeiro.md)
+
+### DEC-405
+**A trava da publicação no banco: um SQL de cada vez, e a mensagem certa quando dois pedidos do mesmo arquivo chegam juntos**
+- **Data:** 15/12/2026.
+- **Contexto:** a fila `publicar` do GitHub põe uma publicação depois da outra, mas o banco não segurava nada: a
+  `rx_aplicar_sql` (`instalacao/preparar_banco.sql`) conferia o `deploy_sql` e só depois rodava o SQL e anotava. Se o
+  banco ainda rodava um SQL que a Action já tinha dado por perdido (a rede caiu depois de o pedido entrar, o
+  `timeout-minutes` passou, alguém cancelou) e a rodada seguinte mandava o mesmo arquivo, os dois rodavam juntos; o
+  segundo parava na chave do `deploy_sql` (ou no meio do próprio SQL, com dois `CREATE` iguais) e a rodada ficava
+  vermelha com "Nada deste arquivo ficou no banco. Corrija e publique de novo", o que podia não ser verdade. O caso de
+  15/12 (o `sql/213`) não chegou a isso: a fila e o estado (DEC-141) bastaram. O plano das três partes foi aprovado pelo
+  Jean em 15/12/2026 (saas-standards, `orquestrador/fila/publicacao-trava-plano.md`).
+- **Decisão:**
+  - **a trava no banco** (o molde da `ml.aplicar_sql` da Maria): a `rx_aplicar_sql` do `sql/221` pega
+    `pg_advisory_xact_lock(hashtext('rx_aplicar_sql'))` depois de conferir o token e o nome e antes de olhar o
+    `deploy_sql`; vale até o fim da transação. O segundo pedido espera o primeiro e recebe "ja_aplicado". A espera tem
+    limite próprio, de 6 minutos (o SQL mais longo leva até 5, DEC-122; a Action espera até 20): passou, o pedido para
+    com "Outra publicação ainda está aplicando um SQL no banco", sem rodar nada. Depois da trava, o limite de espera
+    volta ao de antes. O `verificar.mjs` acusa a última `rx_aplicar_sql` sem a trava antes do `deploy_sql`;
+  - **a mensagem certa no caso que sobra:** o erro da chave repetida do `deploy_sql` e o da espera que acabou não mandam
+    corrigir o arquivo. O `aplicar_sql.mjs` relê o estado: se o arquivo está lá, conta como aplicado ("o banco confirmou");
+    se não, diz que não deu para confirmar e que a próxima publicação confere (a rodada fica vermelha, como antes). O
+    erro do próprio SQL continua com "Nada deste arquivo ficou no banco. Corrija e publique de novo";
+  - **o tempo de desistir** fica escrito na [DEC-387](#dec-387).
+- **Por quê:** o banco é o único lugar que vê os dois pedidos ao mesmo tempo; a trava por transação é o que a Maria já
+  usa desde o `sql/001` dela, sem nenhum caso de espera longa.
+- **Descartado:** um limite único de tempo para a Action inteira (pediria guardar a conta entre os passos, sem ganho: a
+  fila espera de todo jeito); mexer na Maria (a trava já existe lá, e ela só repete o envio quando a conexão nem abriu,
+  DEC-380 e DEC-383 de lá).
+- **Situação:** vigente. Aplicada no `sql/221`, no `scripts/aplicar_sql.mjs` (teste no `scripts/testar_retentativa.mjs`)
+  e no `scripts/verificar.mjs`.
+- **Origem:** o item 45 do brainstorm do orquestrador; o plano aprovado pelo Jean em 15/12/2026.
+- **Mapa:** [sistema](mapa/sistema.md)
+
+### DEC-404
+**Os avisos da Central: o que pede ação fica, o que é registro vira Histórico**
+- **Data:** 15/12/2026.
+- **Contexto:** perto de 200 avisos sem ler na Central, e o Jean não conseguia saber o que importava: o contador somava
+  tudo, e metade era registro (o que só conta o que aconteceu); só as falhas juntavam as repetições (DEC-346). A proposta
+  (`docs/planos/2026-12-15-avisos-da-central.md`, o fluxo e a pesquisa) foi aprovada pelo Jean em 15/12/2026, 19h00, com
+  as duas respostas: a divisão dos tipos como está nela, com o "e-mail recebido" em "Pede ação"; e o Histórico guarda os
+  mesmos 90 dias de hoje.
+- **Decisão (na ordem da seção 3 da proposta):**
+  - **a regra única no banco:** `rx_aviso_pede_acao(tipo)` (`sql/220`), falso para a lista fechada dos tipos de registro
+    e verdadeiro para todo o resto, inclusive o tipo novo (fica em "Pede ação" até alguém classificar; nada some por
+    engano);
+  - **o contador e a lista só com o que pede ação:** o registro nasce lido (o gatilho `central_avisos_chegou`, antes de
+    gravar, vale para o workflow 02 e para os SQL que gravam direto) e vai para o Histórico dos Avisos e para a linha do
+    tempo da ficha; o número do Hoje, do botão Avisos e do aparelho contam os não lidos, como antes. Na tela, Avisos ›
+    "Pede ação" mostra os não lidos e Avisos › "Histórico" os lidos (o `avisos_ver` com `historico`); o "Só os não lidos"
+    sai, o "Marcar todos como lidos" (ou o "Já vi", em Falhas) fica em "Pede ação" e o "Apagar os lidos", no Histórico;
+  - **os repetidos viram um só:** o aviso que pede ação com a mesma chave de um ainda não lido (o tipo, a clínica e a
+    falha; sem clínica e sem falha, também o mesmo texto, para não juntar dois e-mails ou dois pedidos diferentes) leva
+    as vezes dele (coluna `central_avisos.vezes`, "N vezes" na tela) e o mais antigo vai para o Histórico, lido; nada é
+    apagado. Nos de Falhas, as vezes mostradas continuam as da falha;
+  - **o que tem par fecha sozinho:** "WhatsApp reconectado" leva para o Histórico o "WhatsApp desconectado" da mesma
+    clínica; "Pagou o atraso", o "Pagamento atrasado" da mesma clínica; "Voltou a funcionar", os avisos da mesma falha
+    (a `rx_central_aviso_gravar` grava a falha no mesmo passo, para o gatilho ver de que falha é);
+  - **a limpeza de hoje** (no próprio `sql/220`): o aviso aberto cujo par já chegou depois vai para o Histórico, todo
+    registro não lido fica lido e os repetidos não lidos viram um só, o mais novo com a soma das vezes; nada é apagado e
+    os 90 dias continuam.
+- **Por quê:** todo alerta precisa pedir uma ação, o resto é registro (o livro de SRE do Google, "Monitoring Distributed
+  Systems"); um incidente aberto com o número de vezes, que fecha quando o problema some (a deduplicação e o "resolve"
+  do PagerDuty e do Opsgenie). A pesquisa está na seção 2 da proposta.
+- **Descartado:** apagar os avisos antigos ou repetidos (o Histórico guarda os 90 dias); juntar os repetidos sem clínica
+  só pelo tipo (dois e-mails ou dois pedidos de demonstração diferentes virariam um).
+- **Situação:** vigente. Aplicada no `sql/220` e no par do `rxsync` (a tela Avisos da Central).
+- **Origem:** a proposta de 15/12/2026 e a aprovação do Jean (15/12/2026, 19h00).
+- **Mapa:** [central](mapa/central.md)
 
 ### DEC-403
 **O plano do meio se chama "Gestão" em todo lugar**

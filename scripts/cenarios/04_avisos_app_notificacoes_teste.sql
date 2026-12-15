@@ -27,10 +27,11 @@ CREATE TEMP TABLE sen AS SELECT rx_central_preparar('senha_pedir', '', '{"email"
 SELECT pg_temp.ok((SELECT r -> 'codigo_email' ->> 'assunto' LIKE 'Código para trocar a senha da Central: %' FROM sen), '"Esqueci a senha": o código para trocar a senha vai para o mesmo e-mail');
 -- avisos com texto
 DELETE FROM central_avisos;
-SELECT rx_central_aviso_gravar('clientes', 'contratacao_nova', 'CLI-1', '🆕 Contratação nova: Clínica Um');
+-- um aviso que pede ação: a contratação nova é registro e nasce lida desde o sql/220 (DEC-404)
+SELECT rx_central_aviso_gravar('clientes', 'pedido_cancelamento', 'CLI-1', 'Pedido de cancelamento: Clínica Um (contratacao inventada)');
 SELECT rx_central_aviso_gravar('alertas', 'outro', '', '⚠️ Algo falhou');
 SELECT pg_temp.ok((pg_temp.x('avisos_ver', '{}') -> 'resposta' ->> 'total_nao_lidos') = '2', 'Avisos: 2 não lidos, com o texto');
-SELECT pg_temp.ok((pg_temp.x('avisos_ver', '{"busca": "contratacao"}') -> 'resposta' -> 'avisos' -> 0 ->> 'texto') LIKE '%Contratação nova%', 'Avisos: a busca acha pelo texto');
+SELECT pg_temp.ok((pg_temp.x('avisos_ver', '{"busca": "contratacao"}') -> 'resposta' -> 'avisos' -> 0 ->> 'texto') LIKE '%Pedido de cancelamento%', 'Avisos: a busca acha pelo texto');
 SELECT pg_temp.x('avisos_lidos', '{"categoria": "clientes"}');
 SELECT pg_temp.ok((pg_temp.x('avisos_ver', '{}') -> 'resposta' ->> 'total_nao_lidos') = '1', 'marcar como lidos por assunto');
 SELECT pg_temp.ok((pg_temp.x('avisos_apagar_lidos', '{}') -> 'resposta' ->> 'ok') = 'false', 'apagar os lidos pede confirmação');

@@ -8,7 +8,8 @@
 // (scripts/retentativa.mjs), mas antes de cada nova tentativa relê o estado do banco: se o arquivo já está em deploy_sql
 // (o envio entrou e só a resposta se perdeu), não manda de novo. O rx_aplicar_sql roda o arquivo e grava em deploy_sql na
 // mesma transação e pula o que já está lá, então o reenvio nunca aplica um SQL duas vezes. O erro do próprio SQL e o 4xx
-// não se repetem.
+// não se repetem. Desde a DEC-405 (sql/221), o banco aplica um pedido de cada vez (a trava); o erro de dois pedidos do
+// mesmo arquivo juntos relê o estado e não manda corrigir o arquivo.
 import fs from 'node:fs'; import path from 'node:path'; import { createHash } from 'node:crypto';
 import { BASE, TOKEN, pedir00, pedir00Uma, anotarProva } from './n8n_00.mjs';
 import { comRetentativa, ehFalhaDeRede, descrever, HTTP_DE_NOVO } from './retentativa.mjs';
@@ -18,6 +19,9 @@ if (!BASE || !TOKEN) { console.log('::error::Faltam os secrets N8N_URL e/ou DEPL
 let aplicados = null;
 try { aplicados = JSON.parse(fs.readFileSync(process.env.PUBLICACAO_ESTADO || '/tmp/publicacao.json', 'utf8')).aplicados || null; } catch { aplicados = null; }
 if (!aplicados) console.log('Sem a lista do que já foi aplicado: todos os arquivos vão ao 00 (os já aplicados não rodam de novo).');
+// O erro de quando dois pedidos do mesmo arquivo chegam juntos ao banco (DEC-405): a chave repetida do deploy_sql ou a
+// espera pela trava da rx_aplicar_sql que acabou (sql/221).
+const OUTRO_PEDIDO = /deploy_sql_pkey|Outra publicação ainda está aplicando/;
 let pulados = 0;
 for (const f of arquivos) {
   // O arquivo inteiro já roda numa transação só; BEGIN/COMMIT soltos são tirados.
@@ -43,12 +47,17 @@ for (const f of arquivos) {
   }
   // Sem resposta boa depois de um reenvio (ou um 502/503/504 até o fim): o primeiro envio pode ter entrado. O banco diz.
   if (!r.ok && (reenviado || HTTP_DE_NOVO.has(r.status))) r = (await confirmar()) || r;
+  // A trava da publicação (DEC-405, sql/221): o erro que diz que outro pedido do mesmo arquivo chegou junto (a chave
+  // repetida do deploy_sql) ou que a espera pela trava acabou não manda corrigir nada. Relê o estado: se o arquivo está
+  // lá, conta como aplicado; se não, a próxima publicação confere (o banco nunca roda o mesmo arquivo duas vezes).
+  let naoConfirmado = false;
+  if (!r.ok && OUTRO_PEDIDO.test(String(r.j?.erro ?? r.j?.message ?? ''))) { const c = await confirmar(); if (c) r = c; else naoConfirmado = true; }
   const j = r.j;
   anotarProva(j, 'Aplicar SQL');
   // O erro vem como texto; se vier como objeto (o 00 de antes do #431 mandava "[object Object]"), vira JSON, para o erro
   // de verdade aparecer no registro da Action.
   const comoTexto = v => typeof v === 'string' ? v : JSON.stringify(v);
-  if (!r.ok) { const txt = (j.erro ? comoTexto(j.erro) : '') || ('HTTP ' + r.status + (j.message ? ' - ' + comoTexto(j.message) : '')); console.log(`::error title=SQL ${f}::${String(txt).replace(/\n/g, ' ')}`); console.log(`❌ ${f}: ${String(txt).replace(/\n/g, ' ')}`); console.log(HTTP_DE_NOVO.has(r.status) ? 'O n8n não respondeu. Se o arquivo entrou, ele ficou anotado e não roda de novo: rode a publicação outra vez.' : 'Nada deste arquivo ficou no banco. Corrija e publique de novo.'); process.exit(1); }
+  if (!r.ok) { const txt = (j.erro ? comoTexto(j.erro) : '') || ('HTTP ' + r.status + (j.message ? ' - ' + comoTexto(j.message) : '')); console.log(`::error title=SQL ${f}::${String(txt).replace(/\n/g, ' ')}`); console.log(`❌ ${f}: ${String(txt).replace(/\n/g, ' ')}`); console.log(naoConfirmado ? 'Outro pedido deste arquivo chegou ao banco ao mesmo tempo, e não deu para confirmar se ele entrou: a próxima publicação confere (o banco não roda o mesmo arquivo duas vezes).' : HTTP_DE_NOVO.has(r.status) ? 'O n8n não respondeu. Se o arquivo entrou, ele ficou anotado e não roda de novo: rode a publicação outra vez.' : 'Nada deste arquivo ficou no banco. Corrija e publique de novo.'); process.exit(1); }
   if (j.resultado === 'aplicado') console.log(`::notice title=SQL::${f} aplicado`);
   else if (j.resultado === 'aplicado_confirmado') console.log(`::notice title=SQL::${f} aplicado (a resposta se perdeu na rede; o banco confirmou que ele entrou, uma vez só)`);
   else if (j.resultado === 'ja_aplicado_diferente') console.log(`⚠️ ${f} já tinha sido aplicado e foi alterado depois. Ele não roda de novo: para mudar o banco, crie um arquivo novo.`);

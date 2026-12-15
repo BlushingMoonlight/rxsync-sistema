@@ -1,9 +1,9 @@
 <!-- caminhos-antigos: começo (proposta de 15/12/2026; os caminhos são os da época, DEC-208) -->
-# Os avisos da Central: o que pede ação fica, o que é registro vira histórico (proposta, 15/12/2026)
+# Os avisos da Central: o que pede ação fica, o que é registro vira histórico (aprovado e construído, 15/12/2026)
 
 O problema: perto de 200 avisos sem ler na Central, e o Jean não consegue saber o que importa. Este documento é o
-passo 1 do método (o fluxo, sem visual) e a proposta; nada dele foi construído ainda. O que falta construir está nas
-Pendências do PR que o trouxe e espera o ok do Jean.
+passo 1 do método (o fluxo, sem visual) e a proposta. O Jean aprovou em 15/12/2026, 19h00, e ela foi construída no
+mesmo dia (DEC-404): o `sql/220` no `rxsync-sistema` e a tela Avisos da Central no `rxsync`.
 
 ## 1. De onde vêm os avisos hoje (o código)
 
@@ -59,9 +59,16 @@ Pendências do PR que o trouxe e espera o ok do Jean.
    apagado (os 90 dias continuam).
 
 Toques do Jean: os mesmos de hoje (abrir os Avisos e marcar como lido); muda só o que aparece. O mapa da Central
-(`docs/mapa/central.md`) entra no PR que construir.
+(`docs/mapa/central.md`) saiu no PR que construiu.
 
-## 4. Questões para o Jean
+## 4. As respostas do Jean (15/12/2026, 19h00; DEC-404)
 
-- A divisão do item 1 (a lista acima) está certa? Sugestão: sim, e "e-mail recebido" fica em "Pede ação".
-- O "Histórico" dos Avisos guarda os 90 dias de hoje? Sugestão: sim.
+- A divisão do item 1 (a lista acima) está certa? Sim, e "e-mail recebido" fica em "Pede ação".
+- O "Histórico" dos Avisos guarda os 90 dias de hoje? Sim.
+
+## 5. Como saiu (DEC-404)
+
+- Os repetidos: a chave é o tipo, a clínica e a falha; sem clínica e sem falha, também o mesmo texto (dois e-mails ou dois
+  pedidos de demonstração diferentes não viram um). O aviso novo leva a soma das vezes, e o mais antigo vai para o
+  Histórico, lido.
+- A limpeza também fechou os pares que já tinham chegado (o aviso aberto cujo par veio depois foi para o Histórico).

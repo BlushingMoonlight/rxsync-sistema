@@ -393,6 +393,11 @@ flowchart LR
 | 04 (banco) | entrada | Desde o `sql/083` (DEC-186), sem app autenticador: "entrar" e "Esqueci a senha" sorteiam o código e o 04 o manda ao e-mail de cadastro da Central (`rx_central_codigo_email`). As funções do app (`sql/082`) ficam sem uso; `rx_central_totp_ativo()` é sempre falso. |
 
 
+**Os avisos que pedem ação (15/12/2026, DEC-404, `sql/220`, o [plano](../planos/2026-12-15-avisos-da-central.md)):**
+- **Avisos** abre em "Pede ação", com o número ao lado, e tem "Histórico" ao lado (os dois botões no alto da lista, a mesma lista com outro filtro: `avisos_ver` com `historico`). "Só os não lidos" saiu: "Pede ação" já é o que não foi lido. "Marcar todos como lidos" e "Já vi" ficam em "Pede ação"; "Apagar os lidos" fica no "Histórico". Os avisos continuam 90 dias.
+- **A regra única no banco:** `rx_aviso_pede_acao(tipo)` diz o que pede ação; os tipos que só contam o que aconteceu (cadastro, contratação, pagamento confirmado, resumo do dia, entre outros) nascem lidos e vão direto ao Histórico, então o número do botão Avisos (`avisos_nao_lidos`) e o do assunto contam só o que pede ação. O "e-mail recebido" pede ação (resposta do Jean em 15/12/2026). Tipo novo pede ação até entrar na lista do registro.
+- **Repetidos e pares:** o mesmo aviso ainda não lido (mesmo tipo, clínica e falha) vira um só, com "N vezes"; o que tem par fecha o outro sozinho ("WhatsApp reconectado" fecha o "WhatsApp desconectado", "Pagou o atraso" fecha o "Pagamento atrasado" e "Voltou a funcionar" fecha a falha da mesma linha). A limpeza de 15/12 marcou como lido o registro antigo e juntou os repetidos não lidos; nada foi apagado.
+
 **Depois da auditoria de fluxo e design (01/11/2026, [relatório](../auditorias/2026-11-01-fluxo-e-design.md), DEC-187):**
 - **Avisos:** agrupados por dia (Hoje, Ontem, o dia da semana), os 50 mais novos e "Mostrar mais 50"; no fim, só "Apagar
   os lidos" (FD-23 e FD-24). Todo tipo que o 02 grava tem um nome na tela (os 20 que apareciam com o nome técnico
@@ -518,6 +523,7 @@ Saiu da lista em 23/10/2026 (N-30): o risco de o n8n não ligar o 06, que só te
 
 Decisões do [registro](../decisoes.md) que valem para esta página. Decisão nova que mexe nesta parte do sistema entra aqui também (DEC-008).
 
+- [DEC-404](../decisoes.md#dec-404) · Avisos em "Pede ação" e "Histórico": a regra única `rx_aviso_pede_acao`, o registro nascendo lido, os repetidos com as vezes e os pares fechando sozinhos (`sql/220`)
 - [DEC-401](../decisoes.md#dec-401) · O "Já troquei no Asaas" em Avisos, assunto Falhas: fecha à mão a falha do e-mail de cobrança que não foi ao Asaas (`sql/217`)
 - [DEC-400](../decisoes.md#dec-400) · "Central RXSync" (curto "Central") e "Painel RXSync" (curto "RXSync") na Tela de Início, a Central com ícone próprio; o iPhone lê as linhas da página, não o manifest
 - [DEC-304](../decisoes.md#dec-304) · A medição do cadastro progressivo em Crescimento (30 dias), por semana, com as metas (`sql/155`, o CP-7)
