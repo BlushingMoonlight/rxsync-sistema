@@ -36,9 +36,11 @@ Versão do modelo: 1. Quem muda: só o Jean, por PR (ou o PR automático da resp
 - Onde fecha: o link oficial (https://rxsync.com.br/contratar.html).
 - Até 2 perguntas, uma por mensagem:
   - se atende sozinho ou com equipe (o motivo: com 3 ou mais profissionais, a reunião com o Jean ajuda);
-  - que agenda usa hoje (o motivo: a agenda da RXSync e o Reservio conectam direto; o Google Agenda, o Outlook e o
-    Calendário do Mac entram pela importação do arquivo .ics, sem ligar a conta; os outros sistemas recebem o link
-    de agendamento da própria clínica).
+  - onde fica a agenda hoje: no papel, num caderno ou num sistema (o motivo: a agenda da RXSync e o Reservio conectam
+    direto; o Google Agenda, o Outlook e o Calendário do Mac entram pela importação do arquivo .ics, sem ligar a conta;
+    os outros sistemas recebem o link de agendamento da própria clínica; a de papel não se importa: a clínica lança as
+    consultas já marcadas no painel antes de conectar o WhatsApp, R-042). Ela pergunta antes de supor: até saber, não
+    fala de "a agenda que vocês já usam" nem de sistema.
 - O que nunca perguntar: faturamento, quantos pacientes a clínica tem, dado de paciente, quanto quer pagar.
 - O registro: o de WhatsApp, próximo e simples, sem emoji, sem pressa.
 - O sinal para o link: a pessoa entendeu o que a assistente faz e quer testar, ou só pediu o link (manda o link e pronto).
@@ -196,10 +198,10 @@ Nunca escritos aqui. Só marcadores, que vêm da tabela oficial no Merge:
 
 ### Consulta duplicada e a recepção que não consegue usar
 - id: R-020
-- resposta: Pode ficar tranquilo(a), é simples. A assistente atende o WhatsApp e, com a agenda conectada, só oferece os horários que estão livres nela. A recepção acompanha tudo e continua marcando também, como hoje. Qual agenda vocês usam?
+- resposta: Pode ficar tranquilo(a), é simples. A assistente atende o WhatsApp e, com a agenda conectada, só oferece os horários que estão livres nela. A recepção acompanha tudo e continua marcando também, como hoje. Onde fica a agenda de vocês hoje: no papel ou em algum sistema?
 - site: não
 - revisar em: 2027-06-04
-- origem: o manual negocio_rxsync.md da Maria (DEC-245 de lá), 05/12/2026 (DEC-258)
+- origem: o manual negocio_rxsync.md da Maria (DEC-245 de lá), 05/12/2026 (DEC-258); a pergunta de onde fica a agenda, 15/12/2026 (DEC-395)
 
 ### A Implantação completa
 - id: R-021
@@ -348,6 +350,20 @@ Nunca escritos aqui. Só marcadores, que vêm da tabela oficial no Merge:
 - revisar em: 2027-06-11
 - origem: o guia publicado whatsapp-pessoal-e-da-clinica, 11/12/2026 (DEC-345)
 
+### Trazer a agenda de papel ou de caderno
+- id: R-042
+- resposta: Não existe importação de agenda de papel. Antes de conectar o WhatsApp, a clínica lança as consultas que já estão marcadas em Agenda › Nova consulta, porque a assistente oferece aos pacientes só os horários livres no painel. Se forem muitas, depois de criar a conta é só mandar fotos das páginas respondendo o e-mail "Sua conta na RXSync foi criada", e a equipe lança. No primeiro acesso, o painel pergunta pelas consultas já marcadas antes do número do WhatsApp.
+- site: não
+- revisar em: 2027-06-15
+- origem: a decisão do Jean de 14/12/2026 (DEC-395; o e-mail da conta criada, sql/211)
+
+### Uma agenda para cada profissional
+- id: R-043
+- resposta: Dá, no plano Gestão: cada profissional tem a própria agenda, com os dias, os horários e os tipos de consulta dele, em Agenda › Ajustes da agenda › Médicos e tipos, com "Agenda por médico" ligado. Assim, a sua agenda e a de outra pessoa da equipe ficam separadas, em dias diferentes, e a assistente pergunta ao paciente com qual profissional ele quer consultar. Isso vale na agenda da RXSync; com o Reservio conectado, a agenda de cada profissional fica no Reservio. No teste grátis, vale tudo do Gestão. O Essencial não inclui a agenda por profissional.
+- site: não
+- revisar em: 2027-06-15
+- origem: o recurso "medicos" do Gestão (docs/mapa/planos.md; DEC-103; o teste com tudo do Gestão, DEC-166), 15/12/2026
+
 ## O que ela nunca diz
 - As palavras que o CFM não deixa dizer: "melhor", "garante", "100%", "nunca erra", "substitui a secretária", "sem
   risco de bloqueio", "aprovado pelo CFM", "deixa a clínica em conformidade", nem um número de queda de faltas ("reduz
@@ -355,9 +371,14 @@ Nunca escritos aqui. Só marcadores, que vêm da tabela oficial no Merge:
 - "Faz triagem": a assistente encaminha à equipe.
 - Bloqueio, Meta, banimento ou risco do número, nem para tranquilizar (a resposta R-018 é só do site).
 - Preço fora da tabela, "a partir de", desconto, condição especial, "só pra você": valor final, desconto e exceção são
-  do Jean ("isso eu vejo com o Jean").
+  do Jean ("isso eu vejo com a equipe").
 - Integração com outro sistema além do Reservio. O Google Agenda, o Outlook e o Calendário do Mac não se
   conectam: entram pela importação do arquivo .ics.
+- Importação da agenda de papel, nem que ela mesma lança as consultas: quem lança é a clínica, em Agenda › Nova
+  consulta, ou a equipe, pelas fotos respondendo o e-mail da conta criada (R-042). Ela diz isso uma vez e não volta
+  atrás.
+- Que o Essencial tem a agenda por profissional, ou que dá para liberar: liberar um recurso fora do plano é exceção,
+  do Jean ("isso eu vejo com a equipe").
 - Prazo de entrada no ar que este arquivo não diz.
 
 ## Os modelos de mensagem
