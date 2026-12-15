@@ -55,7 +55,7 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-  E[Essencial<br/>R$ 299/mês] -->|tudo do Essencial +| G[Gestão Inteligente<br/>R$ 599/mês]
+  E[Essencial<br/>R$ 299/mês] -->|tudo do Essencial +| G[Gestão<br/>R$ 599/mês]
   G -->|tudo do Gestão +| X[Enterprise<br/>sob consulta]
   E --- E1[Atendimento, agenda,<br/>lembretes, retomada,<br/>urgência, painel,<br/>assistente de gestão no painel,<br/>feriados, Reservio]
   G --- G1[Lista de espera, documentos,<br/>pesquisa e Google, pacientes,<br/>assistente de gestão no WhatsApp,<br/>médicos, pré-consulta, relacionamento]
@@ -64,8 +64,8 @@ flowchart LR
 
 | Origem | Destino | O que passa |
 |---|---|---|
-| Essencial | Gestão Inteligente | Tudo do Essencial e os upgrades da tabela abaixo. Mesmo preço de implantação; troca pelo painel (no anual, só para cima). |
-| Gestão Inteligente | Enterprise | Tudo do Gestão e a API para extensões (26), os avisos de eventos (27) e o envio de mensagens (28). Contratação e troca só com a equipe. |
+| Essencial | Gestão | Tudo do Essencial e os upgrades da tabela abaixo. Mesmo preço de implantação; troca pelo painel (no anual, só para cima). |
+| Gestão | Enterprise | Tudo do Gestão e a API para extensões (26), os avisos de eventos (27) e o envio de mensagens (28). Contratação e troca só com a equipe. |
 
 ## Tabela: recurso × plano × onde o código confere
 
@@ -100,7 +100,7 @@ flowchart LR
 
 ## Preços e onde ficam
 
-| | Essencial | Gestão Inteligente | Enterprise |
+| | Essencial | Gestão | Enterprise |
 |---|---|---|---|
 | Mensal | R$ 299/mês | R$ 599/mês | sob consulta |
 | Anual em 12x | R$ 269,10/mês | R$ 539,10/mês | — |

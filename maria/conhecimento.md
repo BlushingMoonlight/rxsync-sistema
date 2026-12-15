@@ -79,7 +79,7 @@ Nunca escritos aqui. Só marcadores, que vêm da tabela oficial no Merge:
 
 ### Quanto custa?
 - id: R-003
-- resposta: O Essencial custa {{preco:essencial.mensal}} por mês, e o Gestão Inteligente, {{preco:gestao.mensal}} por mês. No anual, o Essencial sai por 12x de {{preco:essencial.parcelado}} ou {{preco:essencial.avista}} à vista, e o Gestão Inteligente, por 12x de {{preco:gestao.parcelado}} ou {{preco:gestao.avista}} à vista. A Implantação completa, opcional, custa {{preco:implantacao}}, uma vez só. Os primeiros 7 dias são grátis, sem cartão.
+- resposta: O Essencial custa {{preco:essencial.mensal}} por mês, e o Gestão, {{preco:gestao.mensal}} por mês. No anual, o Essencial sai por 12x de {{preco:essencial.parcelado}} ou {{preco:essencial.avista}} à vista, e o Gestão, por 12x de {{preco:gestao.parcelado}} ou {{preco:gestao.avista}} à vista. A Implantação completa, opcional, custa {{preco:implantacao}}, uma vez só. Os primeiros 7 dias são grátis, sem cartão.
 - site: sim
 - revisar em: 2027-06-04
 - origem: o FAQ do site, 05/12/2026 (DEC-258)
@@ -163,7 +163,7 @@ Nunca escritos aqui. Só marcadores, que vêm da tabela oficial no Merge:
 
 ### O que acontece no fim dos 7 dias?
 - id: R-015
-- resposta: Durante o teste, você usa tudo do Gestão Inteligente. No fim, nada é cobrado sozinho: avisamos antes por e-mail, inclusive o que o plano que você escolheu não inclui. Para continuar, você paga a primeira mensalidade (e a Implantação completa, se você a contratou). Se não continuar, a assistente para e o atendimento volta a ser só da equipe; seus dados ficam guardados por 15 dias, para você voltar se quiser, e depois são apagados.
+- resposta: Durante o teste, você usa tudo do Gestão. No fim, nada é cobrado sozinho: avisamos antes por e-mail, inclusive o que o plano que você escolheu não inclui. Para continuar, você paga a primeira mensalidade (e a Implantação completa, se você a contratou). Se não continuar, a assistente para e o atendimento volta a ser só da equipe; seus dados ficam guardados por 15 dias, para você voltar se quiser, e depois são apagados.
 - site: sim
 - revisar em: 2027-06-04
 - origem: o FAQ do site, 05/12/2026 (DEC-258)
