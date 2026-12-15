@@ -415,6 +415,8 @@ flowchart LR
 
 Cada ponto leva o rótulo dele: [anotação], [risco aceito, DEC-NNN] ou [pendência, #NN]; as listas do que já saiu não levam.
 
+**As clínicas de teste nos totais (DEC-399, `sql/216`):** toda contagem da Central passa pela `rx_clinica_nos_totais` (não contam a `interna` = SIM, a CLI-000 e a `cobranca_teste_cliente`): o Hoje (`rx_central_tela_inicio_base`), as métricas (`rx_central_metricas`), o funil (`rx_central_funil_dias`, `rx_central_tela_funil_completo`), o Financeiro (`rx_central_tela_dinheiro_ind`), a foto do dia (`rx_central_foto_dia`), a medição do cadastro (`rx_central_cadastro_medicao`) e o total de mensagens de 30 dias (`rx_central_tela_uso`). As listas mostram todas, com a etiqueta. Contagem nova de clínicas pergunta a ela, nunca escreve o filtro de novo. [anotação]
+
 **Fechamento da #203, lote 1 (27/10/2026, #215 e `rxsync` #92):** a ficha da clínica mostra no alto o "Pediu ajuda para
 configurar a agenda em …" (o botão do fim de Agenda › Ajustes da agenda, no painel), dos últimos 30 dias (`pedido_ajuda_agenda`,
 `sql/071`, S9). Vem do aviso `ajuda_agenda` que o 02 já guarda em `central_avisos`; nenhum dado novo.
@@ -600,4 +602,5 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-330](../decisoes.md#dec-330) · A "Frequência do resumo do teste" (diário ou semanal) nas configurações da ficha, uma lista fechada (`sql/176`)
 - [DEC-385](../decisoes.md#dec-385) · O 05 olha as mesmas clínicas que a vigia do 23 (também a parada pela desconexão e a com o teste aberto): o "desde" do WhatsApp na Central é o começo de verdade da queda
 - [DEC-386](../decisoes.md#dec-386) · O 05 e a vigia do 23 sem a clínica interna (a CLI-000 e a marca `interna`)
+- [DEC-399](../decisoes.md#dec-399) · As clínicas de teste fora dos totais da Central, com uma regra só (`rx_clinica_nos_totais`, `sql/216`): a interna, a CLI-000 e a de teste da cobrança
 - [DEC-392](../decisoes.md#dec-392) · Liberar um recurso durante o teste grátis: a liberação fica marcada e vale sozinha quando a clínica fica num plano sem o recurso
