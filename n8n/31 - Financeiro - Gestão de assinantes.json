@@ -59,7 +59,7 @@
         976
       ],
       "parameters": {
-        "jsCode": "// ASAAS — endereço da API: só o que vem do banco (_asaas_api, a rx_asaas_api() do sql/062, pela central_config.asaas_ambiente),\n// na lista fechada (produção ou sandbox). DEC-391: sem ele, não há reserva: a rotina do dia para aqui com erro (tudo depois dela lê o Asaas).\nconst api = (['https://api.asaas.com/v3', 'https://api-sandbox.asaas.com/v3'].includes(String(($input.first().json || {})._asaas_api || '')) ? String(($input.first().json || {})._asaas_api) : '');\nif (!api) throw new Error('Sem o endereço do Asaas da RXSync vindo do banco (_asaas_api, DEC-391): nenhuma chamada ao Asaas saiu.');\nreturn [{ json: { api } }];"
+        "jsCode": "// ASAAS — endereço da API: só o que vem do banco (_asaas_api, a rx_asaas_api() do sql/062, pela central_config.asaas_ambiente),\n// na lista fechada (produção ou sandbox). DEC-391: sem ele, não há reserva e a rotina do dia segue: só as chamadas ao Asaas\n// ficam para a próxima rodada (\"Tem o endereço do Asaas?\", \"Decidir\" e \"Quem fotografar\"), com a falha na Central.\nconst api = (['https://api.asaas.com/v3', 'https://api-sandbox.asaas.com/v3'].includes(String(($input.first().json || {})._asaas_api || '')) ? String(($input.first().json || {})._asaas_api) : '');\nreturn [{ json: { api } }];"
       }
     },
     {
@@ -71,7 +71,7 @@
       "maxTries": 3,
       "waitBetweenTries": 5000,
       "position": [
-        960,
+        1072,
         976
       ],
       "parameters": {
@@ -111,11 +111,11 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1184,
+        1296,
         976
       ],
       "parameters": {
-        "jsCode": "// Gestão diária dos assinantes: atraso, suspensão, reativação, cancelamento agendado, troca de valor e resumo.\n// Regras da Cláusula 11.7: aviso com 5 dias de antecedência e suspensão a partir de 10 dias de atraso.\nconst norm = v => String(v == null ? '' : v).trim();\nconst valorBR = v => { let s = norm(v).replace(/[^\\d.,]/g, ''); if (s.includes(',')) s = s.replace(/\\./g, '').replace(',', '.'); const n = Number(s); return Number.isFinite(n) ? Math.round(n * 100) / 100 : 0; };\nconst hoje = new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' });\nconst diaIso = x => { const t = norm(x); let m = t.match(/^(\\d{4})-(\\d{2})-(\\d{2})/); if (m) return `${m[1]}-${m[2]}-${m[3]}`; m = t.match(/^(\\d{1,2})\\/(\\d{1,2})\\/(\\d{4})/); return m ? `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}` : ''; };\nconst dias = (a, b) => Math.round((new Date(b + 'T12:00:00Z') - new Date(a + 'T12:00:00Z')) / 86400000);   // b - a\nconst maisDias = (iso, d) => { const x = new Date(iso + 'T12:00:00Z'); x.setUTCDate(x.getUTCDate() + d); return x.toISOString().slice(0, 10); };\nconst br = iso => String(iso || '').split('-').reverse().join('/');\n\nconst cfg = $('Config').first().json;\n// F-06 (sql/053, DEC-120): o nó lê todas as páginas (até 20 de 100). Se ainda sobrou, ninguém é reativado nem tem o aviso\n// limpo hoje (quem ficou de fora não conta como \"sem atraso\").\nconst paginas = $('Cobranças vencidas').all().map(i => i.json || {});\nconst vencidas = paginas.flatMap(pg => pg.data || []);\nconst haMais = paginas.length > 0 && paginas[paginas.length - 1].hasMore === true;\n// F-03 (DEC-120): o atraso é de cada clínica pela referência da cobrança (externalReference: \"CLI-...\" ou \"taxa:CLI-...\"),\n// como o 30 já faz. O cliente do Asaas (compartilhado entre linhas com o mesmo CPF/CNPJ) é só reserva, para cobrança sem\n// referência.\nconst porRef = {}, semRef = {};\nfor (const p of vencidas) {\n  const ref = norm(p.externalReference).replace(/^taxa:/, '');\n  if (ref) (porRef[ref] = porRef[ref] || []).push(p); else (semRef[p.customer] = semRef[p.customer] || []).push(p);\n}\n\nconst linhas = $('Ler cadastros').all().map(i => i.json).filter(l => l && l.cliente_id);\nconst saida = [];\nconst resumo = { ativos: 0, mrr: 0, teste: 0, implantacao: 0, atrasados: [], suspensos: [], cancelamentos: [] };\n\nfor (const l of linhas) {\n  const status = norm(l.status), modalidade = norm(l.modalidade).toLowerCase(), ativo = norm(l.ativo).toUpperCase() === 'SIM';\n  // sql/086 (DEC-190): a Central excluiu uma clínica de teste. O banco já foi apagado; aqui sai o que fica fora dele\n  // (Evolution e Chatwoot), pelo mesmo caminho do apagar_dados, e depois a linha do cadastro (\"Tirar clínica de teste\").\n  // sql/093 (DEC-205): também a clínica de verdade excluída a pedido dela. A Central já chama este caminho na hora; aqui é a\n  // segunda chance, se a chamada da hora falhou. A de verdade guarda o cadastro 5 anos a partir do fim (expurgo_em - 15).\n  if (status === 'Excluir agora') {\n    const teste = norm(l.interna) === 'SIM';\n    saida.push({ json: { acao: 'apagar_dados', cliente_id: l.cliente_id, nome_exibicao: norm(l.nome_exibicao) || norm(l.razao_social), hoje, teste,\n      expurgo_em: teste ? hoje : maisDias(hoje, 15), porque: teste ? 'clínica de teste excluída pela Central' : 'a pedido da clínica, pela Central',\n      instancia: norm(l.instancia_evolution), inbox_whatsapp: norm(l.inbox_id_whatsapp) || norm(l.inbox_id), inbox_teste: norm(l.inbox_id_teste) } });\n    continue;\n  }\n  // sql/093 (DEC-206): a clínica congelada fica parada (sem cobrança, painel nem assistente). Aviso 7 dias antes do fim dos\n  // 90 dias, no dia e, se ninguém renovar nem reativar, a cada 7 dias depois. Ela não volta sozinha.\n  // Pente fino (retomada de 18/11/2026, R-01): a congelada que a Central encerrou (cancelar_em de hoje ou antes: \"Excluir a\n  // clínica\" sem o pedido ou \"Agendar o cancelamento\") segue para o cancelamento de sempre, mais abaixo (cláusula 19.3).\n  const ceCongelada = diaIso(l.cancelar_em);\n  if (status === 'Congelado' && !(ceCongelada && ceCongelada <= hoje)) {\n    const ate = diaIso(l.congelado_ate), falta = ate ? dias(hoje, ate) : null;\n    if (falta !== null && (falta === 7 || falta === 0 || (falta < 0 && -falta % 7 === 0)))\n      saida.push({ json: { acao: 'congelado_aviso', cliente_id: l.cliente_id, nome_exibicao: norm(l.nome_exibicao) || norm(l.razao_social),\n        texto: falta > 0 ? `o prazo termina em ${falta} dias (${br(ate)})` : falta === 0 ? `o prazo termina hoje (${br(ate)})` : `o prazo terminou em ${br(ate)}, há ${-falta} dias` } });\n    continue;\n  }\n  if (status === 'Dados apagados' || status === 'Cancelado') {\n    const ce = diaIso(l.cancelar_em);\n    // F-02 (DEC-120): o Asaas não cancelou a assinatura. Tenta de novo todo dia; os dados só são apagados depois.\n    if (status === 'Cancelado' && norm(l.asaas_cancelar_falta)) {\n      saida.push({ json: { acao: 'recancelar', cliente_id: l.cliente_id, nome_exibicao: norm(l.nome_exibicao), api: cfg.api, hoje,\n        asaas_assinatura_id: norm(l.asaas_assinatura_id), falta_desde: br(diaIso(l.asaas_cancelar_falta)) } });\n      continue;\n    }\n    // 15 dias depois do encerramento (cláusula 19.3): apaga os dados de atendimento. \">= 15\" e não \"=== 15\":\n    // se o workflow falhar num dia, apaga no seguinte. Depois disso o status vira \"Dados apagados\" e não repete.\n    if (status === 'Cancelado' && ce && dias(ce, hoje) >= 15)\n      saida.push({ json: { acao: 'apagar_dados', cliente_id: l.cliente_id, nome_exibicao: norm(l.nome_exibicao), hoje,\n        expurgo_em: hoje, porque: '15 dias após o cancelamento, cláusula 19.3',\n        instancia: norm(l.instancia_evolution), inbox_whatsapp: norm(l.inbox_id_whatsapp) || norm(l.inbox_id), inbox_teste: norm(l.inbox_id_teste) } });\n    continue;\n  }\n  const nome = norm(l.nome_exibicao) || norm(l.razao_social);\n  const base = { cliente_id: l.cliente_id, nome_exibicao: nome, email: norm(l.email), representante: norm(l.representante_nome) || nome, api: cfg.api, hoje };\n\n  // resumo\n  if (modalidade === 'teste' && ativo) resumo.teste++;\n  if (modalidade === 'contratado' && ativo) {\n    resumo.ativos++;\n    const v = valorBR(l.valor_mensal);\n    resumo.mrr += norm(l._forma_pagamento).toLowerCase() === 'avista' ? v / 12 : v;\n  } else if (modalidade === 'contratado' && ['Pago', 'Aguardando dados', 'Em implantação'].includes(status) && diaIso(l.asaas_ultimo_pagamento)) {\n    // DEC-188 (sql/084): quem já pagou e está em implantação conta na receita mensal (a mesma regra da rx_central_pagante).\n    const v = valorBR(l.valor_mensal);\n    resumo.mrr += norm(l._forma_pagamento).toLowerCase() === 'avista' ? v / 12 : v;\n  }\n  if (modalidade === 'contratado' && !norm(l.data_golive) && ['Pago', 'Aguardando dados', 'Em implantação'].includes(status)) resumo.implantacao++;\n\n  // cancelamento agendado (você escreve a data em cancelar_em depois de confirmar o pedido)\n  const cancelarEm = diaIso(l.cancelar_em);\n  if (cancelarEm) resumo.cancelamentos.push(`${nome} em ${br(cancelarEm)}`);\n  if (cancelarEm && cancelarEm <= hoje) {\n    saida.push({ json: { ...base, acao: 'cancelar', asaas_assinatura_id: norm(l.asaas_assinatura_id), asaas_taxa_id: norm(l.asaas_taxa_id), cancelar_em: cancelarEm, instancia: norm(l.instancia_evolution), apagar_em: br(maisDias(hoje, 15)) } });\n    continue;\n  }\n\n  // troca de plano: valor do cadastro diferente do valor da assinatura no Asaas\n  const assinatura = norm(l.asaas_assinatura_id), valor = valorBR(l.valor_mensal), valorAsaas = valorBR(l.asaas_valor);\n  if (assinatura && valor > 0) {\n    if (!norm(l.asaas_valor)) saida.push({ json: { ...base, acao: 'iniciar_valor', valor } });\n    // F-01 (DEC-120): o ciclo que a assinatura precisa ter no Asaas. O \"Pode atualizar?\" confere antes de mudar o valor.\n    else if (valor !== valorAsaas) saida.push({ json: { ...base, acao: 'atualizar_valor', asaas_assinatura_id: assinatura, valor, valor_antigo: valorAsaas,\n      ciclo_asaas: norm(l._ciclo).toLowerCase() === 'anual' && norm(l._forma_pagamento).toLowerCase() === 'avista' ? 'YEARLY' : 'MONTHLY' } });\n  }\n\n  // atraso\n  const minhas = (porRef[norm(l.cliente_id)] || semRef[norm(l.asaas_cliente_id)] || []).slice().sort((a, b) => String(a.dueDate).localeCompare(String(b.dueDate)));\n  const aviso = diaIso(l.inadimplencia_aviso), suspenso = diaIso(l.suspenso_em);\n  const motivoSusp = norm(l.suspensao_motivo).toLowerCase(), reativaSozinho = !motivoSusp || motivoSusp === 'inadimplencia';\n  // DEC-223 (sql/108): quem paga por Pix combinado fora do Asaas nunca recebe o aviso de suspensão nem a suspensão; o atraso\n  // só gera o alerta para o Jean (uma vez, no 5º dia). Um aviso de atraso que já existia é limpo.\n  const foraAsaas = norm(l.pagamento_fora_asaas).toUpperCase() === 'SIM';\n  if (!minhas.length) {\n    if (haMais) continue;\n    // Suspensão à mão pela equipe (sql/029, suspensao_motivo = equipe) não volta sozinha. Vazio conta como inadimplência.\n    if (suspenso && reativaSozinho) saida.push({ json: { ...base, acao: 'reativar' } });            // pagou e o webhook não pegou\n    else if (aviso) saida.push({ json: { ...base, acao: 'limpar_aviso' } });       // pagou dentro do prazo\n    continue;\n  }\n  const maisAntiga = minhas[0];\n  const atraso = dias(maisAntiga.dueDate, hoje);\n  const total = minhas.reduce((s, p) => s + Number(p.value || 0), 0);\n  const info = { ...base, atraso, vencimento: maisAntiga.dueDate, total: total.toFixed(2).replace('.', ','), link: maisAntiga.invoiceUrl || '', qtd: minhas.length };\n  resumo.atrasados.push(`${nome}: ${atraso} dia(s), R$ ${info.total}`);\n  if (suspenso) {\n    resumo.suspensos.push(`${nome} desde ${br(suspenso)}${reativaSozinho ? '' : ' (pela equipe)'}`);\n    if (atraso === 30) saida.push({ json: { ...info, acao: 'alerta_encerrar' } });\n    continue;\n  }\n  const podeSuspender = modalidade === 'contratado' && ativo && status === 'Ativo' && !foraAsaas;\n  if (foraAsaas && aviso) saida.push({ json: { ...base, acao: 'limpar_aviso' } });\n  if (foraAsaas) { if (atraso === 5) saida.push({ json: { ...info, acao: 'alerta_atraso', pix: true } }); continue; }\n  if (!aviso && atraso >= 5) {\n    if (podeSuspender) saida.push({ json: { ...info, acao: 'avisar_suspensao', suspende_em: br(maisDias(hoje, 5)) } });\n    else if (atraso === 5) saida.push({ json: { ...info, acao: 'alerta_atraso' } });   // em implantação etc.: só avisa você, uma vez\n  }\n  else if (aviso && podeSuspender && atraso >= 10 && dias(aviso, hoje) >= 5) saida.push({ json: { ...info, acao: 'suspender' } });\n}\n\nif (haMais) resumo.atrasados.push('⚠️ Há mais de 2.000 cobranças vencidas no Asaas; só as 2.000 primeiras foram lidas, e ninguém foi reativado nem teve o aviso limpo hoje.');\nsaida.push({ json: { acao: 'resumo', hoje, ...resumo, mrr: resumo.mrr.toFixed(2).replace('.', ',') } });\nreturn saida;\n"
+        "jsCode": "// Gestão diária dos assinantes: atraso, suspensão, reativação, cancelamento agendado, troca de valor e resumo.\n// Regras da Cláusula 11.7: aviso com 5 dias de antecedência e suspensão a partir de 10 dias de atraso.\nconst norm = v => String(v == null ? '' : v).trim();\nconst valorBR = v => { let s = norm(v).replace(/[^\\d.,]/g, ''); if (s.includes(',')) s = s.replace(/\\./g, '').replace(',', '.'); const n = Number(s); return Number.isFinite(n) ? Math.round(n * 100) / 100 : 0; };\nconst hoje = new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' });\nconst diaIso = x => { const t = norm(x); let m = t.match(/^(\\d{4})-(\\d{2})-(\\d{2})/); if (m) return `${m[1]}-${m[2]}-${m[3]}`; m = t.match(/^(\\d{1,2})\\/(\\d{1,2})\\/(\\d{4})/); return m ? `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}` : ''; };\nconst dias = (a, b) => Math.round((new Date(b + 'T12:00:00Z') - new Date(a + 'T12:00:00Z')) / 86400000);   // b - a\nconst maisDias = (iso, d) => { const x = new Date(iso + 'T12:00:00Z'); x.setUTCDate(x.getUTCDate() + d); return x.toISOString().slice(0, 10); };\nconst br = iso => String(iso || '').split('-').reverse().join('/');\n\nconst cfg = $('Config').first().json;\n// F-06 (sql/053, DEC-120): o nó lê todas as páginas (até 20 de 100). Se ainda sobrou, ninguém é reativado nem tem o aviso\n// limpo hoje (quem ficou de fora não conta como \"sem atraso\").\n// DEC-391: sem o endereço do Asaas vindo do banco, o \"Cobranças vencidas\" não roda e nada vai ao Asaas: o que chama o Asaas (ler o\n// atraso, cancelar, cancelar de novo e trocar o valor) fica inteiro para a próxima rodada; o resto segue (a exclusão do fim do\n// contrato, os avisos de congelamento, o resumo). Um item por nó do Asaas que não rodou leva a falha à Central.\nconst comAsaas = !!cfg.api;\nconst semAsaas = {};\nconst deixar = no => { semAsaas[no] = (semAsaas[no] || 0) + 1; };\nconst paginas = comAsaas ? $('Cobranças vencidas').all().map(i => i.json || {}) : [];\nconst vencidas = paginas.flatMap(pg => pg.data || []);\nconst haMais = paginas.length > 0 && paginas[paginas.length - 1].hasMore === true;\n// F-03 (DEC-120): o atraso é de cada clínica pela referência da cobrança (externalReference: \"CLI-...\" ou \"taxa:CLI-...\"),\n// como o 30 já faz. O cliente do Asaas (compartilhado entre linhas com o mesmo CPF/CNPJ) é só reserva, para cobrança sem\n// referência.\nconst porRef = {}, semRef = {};\nfor (const p of vencidas) {\n  const ref = norm(p.externalReference).replace(/^taxa:/, '');\n  if (ref) (porRef[ref] = porRef[ref] || []).push(p); else (semRef[p.customer] = semRef[p.customer] || []).push(p);\n}\n\nconst linhas = $('Ler cadastros').all().map(i => i.json).filter(l => l && l.cliente_id);\nconst saida = [];\nconst resumo = { ativos: 0, mrr: 0, teste: 0, implantacao: 0, atrasados: [], suspensos: [], cancelamentos: [] };\n\nfor (const l of linhas) {\n  const status = norm(l.status), modalidade = norm(l.modalidade).toLowerCase(), ativo = norm(l.ativo).toUpperCase() === 'SIM';\n  // sql/086 (DEC-190): a Central excluiu uma clínica de teste. O banco já foi apagado; aqui sai o que fica fora dele\n  // (Evolution e Chatwoot), pelo mesmo caminho do apagar_dados, e depois a linha do cadastro (\"Tirar clínica de teste\").\n  // sql/093 (DEC-205): também a clínica de verdade excluída a pedido dela. A Central já chama este caminho na hora; aqui é a\n  // segunda chance, se a chamada da hora falhou. A de verdade guarda o cadastro 5 anos a partir do fim (expurgo_em - 15).\n  if (status === 'Excluir agora') {\n    const teste = norm(l.interna) === 'SIM';\n    saida.push({ json: { acao: 'apagar_dados', cliente_id: l.cliente_id, nome_exibicao: norm(l.nome_exibicao) || norm(l.razao_social), hoje, teste,\n      expurgo_em: teste ? hoje : maisDias(hoje, 15), porque: teste ? 'clínica de teste excluída pela Central' : 'a pedido da clínica, pela Central',\n      instancia: norm(l.instancia_evolution), inbox_whatsapp: norm(l.inbox_id_whatsapp) || norm(l.inbox_id), inbox_teste: norm(l.inbox_id_teste) } });\n    continue;\n  }\n  // sql/093 (DEC-206): a clínica congelada fica parada (sem cobrança, painel nem assistente). Aviso 7 dias antes do fim dos\n  // 90 dias, no dia e, se ninguém renovar nem reativar, a cada 7 dias depois. Ela não volta sozinha.\n  // Pente fino (retomada de 18/11/2026, R-01): a congelada que a Central encerrou (cancelar_em de hoje ou antes: \"Excluir a\n  // clínica\" sem o pedido ou \"Agendar o cancelamento\") segue para o cancelamento de sempre, mais abaixo (cláusula 19.3).\n  const ceCongelada = diaIso(l.cancelar_em);\n  if (status === 'Congelado' && !(ceCongelada && ceCongelada <= hoje)) {\n    const ate = diaIso(l.congelado_ate), falta = ate ? dias(hoje, ate) : null;\n    if (falta !== null && (falta === 7 || falta === 0 || (falta < 0 && -falta % 7 === 0)))\n      saida.push({ json: { acao: 'congelado_aviso', cliente_id: l.cliente_id, nome_exibicao: norm(l.nome_exibicao) || norm(l.razao_social),\n        texto: falta > 0 ? `o prazo termina em ${falta} dias (${br(ate)})` : falta === 0 ? `o prazo termina hoje (${br(ate)})` : `o prazo terminou em ${br(ate)}, há ${-falta} dias` } });\n    continue;\n  }\n  if (status === 'Dados apagados' || status === 'Cancelado') {\n    const ce = diaIso(l.cancelar_em);\n    // F-02 (DEC-120): o Asaas não cancelou a assinatura. Tenta de novo todo dia; os dados só são apagados depois.\n    if (status === 'Cancelado' && norm(l.asaas_cancelar_falta)) {\n      if (!comAsaas) { deixar('Recancelar no Asaas'); continue; }\n      saida.push({ json: { acao: 'recancelar', cliente_id: l.cliente_id, nome_exibicao: norm(l.nome_exibicao), api: cfg.api, hoje,\n        asaas_assinatura_id: norm(l.asaas_assinatura_id), falta_desde: br(diaIso(l.asaas_cancelar_falta)) } });\n      continue;\n    }\n    // 15 dias depois do encerramento (cláusula 19.3): apaga os dados de atendimento. \">= 15\" e não \"=== 15\":\n    // se o workflow falhar num dia, apaga no seguinte. Depois disso o status vira \"Dados apagados\" e não repete.\n    if (status === 'Cancelado' && ce && dias(ce, hoje) >= 15)\n      saida.push({ json: { acao: 'apagar_dados', cliente_id: l.cliente_id, nome_exibicao: norm(l.nome_exibicao), hoje,\n        expurgo_em: hoje, porque: '15 dias após o cancelamento, cláusula 19.3',\n        instancia: norm(l.instancia_evolution), inbox_whatsapp: norm(l.inbox_id_whatsapp) || norm(l.inbox_id), inbox_teste: norm(l.inbox_id_teste) } });\n    continue;\n  }\n  const nome = norm(l.nome_exibicao) || norm(l.razao_social);\n  const base = { cliente_id: l.cliente_id, nome_exibicao: nome, email: norm(l.email), representante: norm(l.representante_nome) || nome, api: cfg.api, hoje };\n\n  // resumo\n  if (modalidade === 'teste' && ativo) resumo.teste++;\n  if (modalidade === 'contratado' && ativo) {\n    resumo.ativos++;\n    const v = valorBR(l.valor_mensal);\n    resumo.mrr += norm(l._forma_pagamento).toLowerCase() === 'avista' ? v / 12 : v;\n  } else if (modalidade === 'contratado' && ['Pago', 'Aguardando dados', 'Em implantação'].includes(status) && diaIso(l.asaas_ultimo_pagamento)) {\n    // DEC-188 (sql/084): quem já pagou e está em implantação conta na receita mensal (a mesma regra da rx_central_pagante).\n    const v = valorBR(l.valor_mensal);\n    resumo.mrr += norm(l._forma_pagamento).toLowerCase() === 'avista' ? v / 12 : v;\n  }\n  if (modalidade === 'contratado' && !norm(l.data_golive) && ['Pago', 'Aguardando dados', 'Em implantação'].includes(status)) resumo.implantacao++;\n\n  // cancelamento agendado (você escreve a data em cancelar_em depois de confirmar o pedido)\n  const cancelarEm = diaIso(l.cancelar_em);\n  if (cancelarEm) resumo.cancelamentos.push(`${nome} em ${br(cancelarEm)}`);\n  if (cancelarEm && cancelarEm <= hoje) {\n    if (!comAsaas) { deixar('Cancelar assinatura no Asaas'); continue; }\n    saida.push({ json: { ...base, acao: 'cancelar', asaas_assinatura_id: norm(l.asaas_assinatura_id), asaas_taxa_id: norm(l.asaas_taxa_id), cancelar_em: cancelarEm, instancia: norm(l.instancia_evolution), apagar_em: br(maisDias(hoje, 15)) } });\n    continue;\n  }\n\n  // troca de plano: valor do cadastro diferente do valor da assinatura no Asaas\n  const assinatura = norm(l.asaas_assinatura_id), valor = valorBR(l.valor_mensal), valorAsaas = valorBR(l.asaas_valor);\n  if (assinatura && valor > 0) {\n    if (!norm(l.asaas_valor)) saida.push({ json: { ...base, acao: 'iniciar_valor', valor } });\n    // F-01 (DEC-120): o ciclo que a assinatura precisa ter no Asaas. O \"Pode atualizar?\" confere antes de mudar o valor.\n    else if (valor !== valorAsaas && !comAsaas) deixar('Ler assinatura no Asaas');\n    else if (valor !== valorAsaas) saida.push({ json: { ...base, acao: 'atualizar_valor', asaas_assinatura_id: assinatura, valor, valor_antigo: valorAsaas,\n      ciclo_asaas: norm(l._ciclo).toLowerCase() === 'anual' && norm(l._forma_pagamento).toLowerCase() === 'avista' ? 'YEARLY' : 'MONTHLY' } });\n  }\n\n  // atraso\n  if (!comAsaas) { deixar('Cobranças vencidas'); continue; }\n  const minhas = (porRef[norm(l.cliente_id)] || semRef[norm(l.asaas_cliente_id)] || []).slice().sort((a, b) => String(a.dueDate).localeCompare(String(b.dueDate)));\n  const aviso = diaIso(l.inadimplencia_aviso), suspenso = diaIso(l.suspenso_em);\n  const motivoSusp = norm(l.suspensao_motivo).toLowerCase(), reativaSozinho = !motivoSusp || motivoSusp === 'inadimplencia';\n  // DEC-223 (sql/108): quem paga por Pix combinado fora do Asaas nunca recebe o aviso de suspensão nem a suspensão; o atraso\n  // só gera o alerta para o Jean (uma vez, no 5º dia). Um aviso de atraso que já existia é limpo.\n  const foraAsaas = norm(l.pagamento_fora_asaas).toUpperCase() === 'SIM';\n  if (!minhas.length) {\n    if (haMais) continue;\n    // Suspensão à mão pela equipe (sql/029, suspensao_motivo = equipe) não volta sozinha. Vazio conta como inadimplência.\n    if (suspenso && reativaSozinho) saida.push({ json: { ...base, acao: 'reativar' } });            // pagou e o webhook não pegou\n    else if (aviso) saida.push({ json: { ...base, acao: 'limpar_aviso' } });       // pagou dentro do prazo\n    continue;\n  }\n  const maisAntiga = minhas[0];\n  const atraso = dias(maisAntiga.dueDate, hoje);\n  const total = minhas.reduce((s, p) => s + Number(p.value || 0), 0);\n  const info = { ...base, atraso, vencimento: maisAntiga.dueDate, total: total.toFixed(2).replace('.', ','), link: maisAntiga.invoiceUrl || '', qtd: minhas.length };\n  resumo.atrasados.push(`${nome}: ${atraso} dia(s), R$ ${info.total}`);\n  if (suspenso) {\n    resumo.suspensos.push(`${nome} desde ${br(suspenso)}${reativaSozinho ? '' : ' (pela equipe)'}`);\n    if (atraso === 30) saida.push({ json: { ...info, acao: 'alerta_encerrar' } });\n    continue;\n  }\n  const podeSuspender = modalidade === 'contratado' && ativo && status === 'Ativo' && !foraAsaas;\n  if (foraAsaas && aviso) saida.push({ json: { ...base, acao: 'limpar_aviso' } });\n  if (foraAsaas) { if (atraso === 5) saida.push({ json: { ...info, acao: 'alerta_atraso', pix: true } }); continue; }\n  if (!aviso && atraso >= 5) {\n    if (podeSuspender) saida.push({ json: { ...info, acao: 'avisar_suspensao', suspende_em: br(maisDias(hoje, 5)) } });\n    else if (atraso === 5) saida.push({ json: { ...info, acao: 'alerta_atraso' } });   // em implantação etc.: só avisa você, uma vez\n  }\n  else if (aviso && podeSuspender && atraso >= 10 && dias(aviso, hoje) >= 5) saida.push({ json: { ...info, acao: 'suspender' } });\n}\n\nif (haMais) resumo.atrasados.push('⚠️ Há mais de 2.000 cobranças vencidas no Asaas; só as 2.000 primeiras foram lidas, e ninguém foi reativado nem teve o aviso limpo hoje.');\nif (!comAsaas) resumo.atrasados.push('⚠️ Sem o endereço do Asaas vindo do banco (DEC-391): o atraso não foi lido hoje, e ninguém foi avisado, suspenso, reativado nem teve o aviso limpo.');\nsaida.push({ json: { acao: 'resumo', hoje, ...resumo, mrr: resumo.mrr.toFixed(2).replace('.', ',') } });\nfor (const [no, quantos] of Object.entries(semAsaas)) saida.push({ json: { acao: 'asaas_sem_endereco', no, quantos } });\nreturn saida;\n"
       }
     },
     {
@@ -465,6 +465,30 @@
               },
               "renameOutput": true,
               "outputKey": "congelado_aviso"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "5be866bf-a338-44f1-b89d-58769cb1a1cd",
+                    "leftValue": "={{ $json.acao }}",
+                    "rightValue": "asaas_sem_endereco",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "asaas sem endereço"
             }
           ]
         },
@@ -1868,7 +1892,7 @@
         2160
       ],
       "parameters": {
-        "jsCode": "// Foto diária das cobranças do Asaas para a Central (sql/029, DEC-064): só leitura (GET), uma por clínica com cliente no\n// Asaas, fora a interna e as com os dados apagados. As 20 cobranças mais novas de cada uma.\nconst api = $json.api;\nconst norm = v => String(v == null ? '' : v).trim();\nreturn $('Ler cadastros').all().map(i => i.json)\n  .filter(l => l && l.cliente_id && /^[A-Za-z0-9_-]{3,60}$/.test(norm(l.asaas_cliente_id)) && norm(l.interna) !== 'SIM' && norm(l.status) !== 'Dados apagados')\n  .map(l => ({ json: { cliente_id: l.cliente_id, url: `${api}/payments?customer=${norm(l.asaas_cliente_id)}&limit=20` } }));"
+        "jsCode": "// Foto diária das cobranças do Asaas para a Central (sql/029, DEC-064): só leitura (GET), uma por clínica com cliente no\n// Asaas, fora a interna e as com os dados apagados. As 20 cobranças mais novas de cada uma.\nconst api = $json.api;\n// DEC-391: sem o endereço do Asaas vindo do banco, a foto do dia não sai (a falha vai à Central pelo \"Decidir\").\nif (!api) return [];\nconst norm = v => String(v == null ? '' : v).trim();\nreturn $('Ler cadastros').all().map(i => i.json)\n  .filter(l => l && l.cliente_id && /^[A-Za-z0-9_-]{3,60}$/.test(norm(l.asaas_cliente_id)) && norm(l.interna) !== 'SIM' && norm(l.status) !== 'Dados apagados')\n  .map(l => ({ json: { cliente_id: l.cliente_id, url: `${api}/payments?customer=${norm(l.asaas_cliente_id)}&limit=20` } }));"
       }
     },
     {
@@ -3256,7 +3280,7 @@
     },
     {
       "parameters": {
-        "jsCode": "// DEC-349 (sql/192): o último ramo de cada gatilho (o n8n 1.x roda os ramos de cima para baixo, um inteiro antes do outro,\n// e para no erro). Devolve os nós que rodaram nesta execução: a rodada só conta para a falha aberta cujo nó está entre\n// eles (o caminho dela; o outro gatilho, outra ação do webhook ou o sub-workflow não fecham a falha de um caminho quebrado).\n// NOS: os nós que \"continuam se falhar\", [nó, saída de erro] (0 = o item com o campo error na saída normal; N = a saída de\n// erro N): se um deles falhou, a rodada não é sucesso. TODOS: os nós do workflow. As duas listas são geradas; o\n// verificar.mjs confere. PORTA: a chamada sem assinatura ou token certo nunca conta (DEC-119).\nconst NOS = [[\"Enviar aviso de atraso\", 0], [\"Notificar (aviso de atraso)\", 0], [\"Enviar suspensão\", 0], [\"Notificar (suspenso)\", 0], [\"Enviar reativação\", 0], [\"Notificar (reativado)\", 0], [\"Notificar (atraso na implantação)\", 0], [\"Notificar (30 dias)\", 0], [\"Cancelar assinatura no Asaas\", 0], [\"Enviar cancelamento\", 0], [\"Notificar (cancelado)\", 0], [\"Atualizar valor no Asaas\", 0], [\"Notificar (valor atualizado)\", 0], [\"Notificar (resumo do dia)\", 0], [\"Desconectar WhatsApp\", 0], [\"Apagar agenda no Postgres\", 0], [\"Notificar (dados apagados)\", 0], [\"Notificar (falha na exclusão)\", 0], [\"Ler cobranças do Asaas\", 0], [\"Gravar foto do Asaas\", 0], [\"Pedir ao Asaas (GET)\", 0], [\"Pedir ao Asaas (POST)\", 0], [\"Pedir ao Asaas (DELETE)\", 0], [\"Notificar (pedido ao Asaas)\", 0], [\"Recancelar no Asaas\", 0], [\"Notificar (recancelamento)\", 0], [\"Ler assinatura no Asaas\", 0], [\"Notificar (valor não atualizado)\", 0], [\"Montar arquivo das conversas\", 0], [\"Enviar conversas\", 0], [\"Notificar (conversas)\", 0], [\"Ler token do Chatwoot (contatos)\", 0], [\"Achar contatos da clínica\", 0], [\"Filtrar contatos protegidos\", 0], [\"Apagar contatos da clínica\", 0], [\"Notificar (contatos do Chatwoot)\", 0], [\"Desconectar WhatsApp (agora)\", 0], [\"Notificar (desconectar falhou)\", 0], [\"Notificar (congelamento)\", 0]];\nconst TODOS = [\"Todo dia às 8h10\", \"Ler cadastros\", \"Config\", \"Cobranças vencidas\", \"Decidir\", \"O que fazer?\", \"Gravar aviso de atraso\", \"E-mail de aviso de atraso\", \"Enviar aviso de atraso\", \"Notificar (aviso de atraso)\", \"Suspender\", \"E-mail de suspensão\", \"Enviar suspensão\", \"Notificar (suspenso)\", \"Reativar\", \"E-mail de reativação\", \"Enviar reativação\", \"Notificar (reativado)\", \"Limpar aviso\", \"Notificar (atraso na implantação)\", \"Notificar (30 dias)\", \"Cancelar assinatura no Asaas\", \"Marcar cancelado\", \"E-mail de cancelamento\", \"Enviar cancelamento\", \"Notificar (cancelado)\", \"Atualizar valor no Asaas\", \"Gravar novo valor\", \"Notificar (valor atualizado)\", \"Guardar valor atual\", \"Notificar (resumo do dia)\", \"Desconectar WhatsApp\", \"Apagar instância Evolution\", \"Apagar inbox WhatsApp\", \"Apagar inbox de teste\", \"Apagar agenda no Postgres\", \"Conferir exclusão\", \"Apagou tudo?\", \"Limpar cadastro\", \"Notificar (dados apagados)\", \"Notificar (falha na exclusão)\", \"Ler FAQ (exclusão)\", \"Achar FAQ para apagar\", \"Apagar FAQ\", \"Quem fotografar\", \"Ler cobranças do Asaas\", \"Resumir foto\", \"Gravar foto do Asaas\", \"A cada 15 minutos (pedidos da Central)\", \"Pegar pedidos ao Asaas\", \"Montar pedido (Asaas)\", \"Qual método?\", \"Pedir ao Asaas (GET)\", \"Pedir ao Asaas (POST)\", \"Pedir ao Asaas (DELETE)\", \"Resumir resposta (Asaas)\", \"Registrar resultado (Asaas)\", \"Tem aviso? (pedidos)\", \"Notificar (pedido ao Asaas)\", \"Recancelar no Asaas\", \"Gravar recancelamento\", \"Notificar (recancelamento)\", \"Ler assinatura no Asaas\", \"Pode atualizar?\", \"Ciclo confere?\", \"Valor atualizado?\", \"Notificar (valor não atualizado)\", \"Pegar pedido de conversas\", \"Montar arquivo das conversas\", \"Arquivo pronto?\", \"Enviar conversas\", \"Gravar envio das conversas\", \"Notificar (conversas)\", \"Ler token do Chatwoot (contatos)\", \"Achar contatos da clínica\", \"Filtrar contatos protegidos\", \"Apagar contatos da clínica\", \"Contatos ficaram?\", \"Notificar (contatos do Chatwoot)\", \"Tirar clínica de teste\", \"Pedido da Central (agora)\", \"Ler a clínica (agora)\", \"Decidir (agora)\", \"Desconectar WhatsApp (agora)\", \"Desconectou?\", \"Notificar (desconectar falhou)\", \"Notificar (congelamento)\", \"Ler pacientes e agenda\"];\nconst PORTA = () => true;\nif (!PORTA()) return [];\nconst rodou = n => { try { return $(n).isExecuted === true; } catch (e) { return false; } };\nconst falhou = ([n, s]) => {\n  try {\n    const x = $(n);\n    if (!x.isExecuted) return false;\n    return s ? x.all(s).length > 0 : x.all().some(i => i && i.json && typeof i.json === 'object' && 'error' in i.json && Object.keys(i.json).length <= 3);\n  } catch (e) { return false; }\n};\nconst comErro = NOS.filter(falhou).map(([n]) => n);\nconst nos = TODOS.filter(n => rodou(n) && !comErro.includes(n));\nreturn [{ json: { workflow: $workflow.name, execucao: String($execution.id || ''), teve_erro: comErro.length > 0, nos: nos.concat(comErro) } }];"
+        "jsCode": "// DEC-349 (sql/192): o último ramo de cada gatilho (o n8n 1.x roda os ramos de cima para baixo, um inteiro antes do outro,\n// e para no erro). Devolve os nós que rodaram nesta execução: a rodada só conta para a falha aberta cujo nó está entre\n// eles (o caminho dela; o outro gatilho, outra ação do webhook ou o sub-workflow não fecham a falha de um caminho quebrado).\n// NOS: os nós que \"continuam se falhar\", [nó, saída de erro] (0 = o item com o campo error na saída normal; N = a saída de\n// erro N): se um deles falhou, a rodada não é sucesso. TODOS: os nós do workflow. As duas listas são geradas; o\n// verificar.mjs confere. PORTA: a chamada sem assinatura ou token certo nunca conta (DEC-119).\nconst NOS = [[\"Enviar aviso de atraso\",0],[\"Notificar (aviso de atraso)\",0],[\"Enviar suspensão\",0],[\"Notificar (suspenso)\",0],[\"Enviar reativação\",0],[\"Notificar (reativado)\",0],[\"Notificar (atraso na implantação)\",0],[\"Notificar (30 dias)\",0],[\"Cancelar assinatura no Asaas\",0],[\"Enviar cancelamento\",0],[\"Notificar (cancelado)\",0],[\"Atualizar valor no Asaas\",0],[\"Notificar (valor atualizado)\",0],[\"Notificar (resumo do dia)\",0],[\"Desconectar WhatsApp\",0],[\"Apagar agenda no Postgres\",0],[\"Notificar (dados apagados)\",0],[\"Notificar (falha na exclusão)\",0],[\"Ler cobranças do Asaas\",0],[\"Gravar foto do Asaas\",0],[\"Pedir ao Asaas (GET)\",0],[\"Pedir ao Asaas (POST)\",0],[\"Pedir ao Asaas (DELETE)\",0],[\"Notificar (pedido ao Asaas)\",0],[\"Recancelar no Asaas\",0],[\"Notificar (recancelamento)\",0],[\"Ler assinatura no Asaas\",0],[\"Notificar (valor não atualizado)\",0],[\"Montar arquivo das conversas\",0],[\"Enviar conversas\",0],[\"Notificar (conversas)\",0],[\"Ler token do Chatwoot (contatos)\",0],[\"Achar contatos da clínica\",0],[\"Filtrar contatos protegidos\",0],[\"Apagar contatos da clínica\",0],[\"Notificar (contatos do Chatwoot)\",0],[\"Desconectar WhatsApp (agora)\",0],[\"Notificar (desconectar falhou)\",0],[\"Notificar (congelamento)\",0],[\"Gravar falha do Asaas (central)\",0],[\"Notificar (falha do Asaas)\",0]];\nconst TODOS = [\"Todo dia às 8h10\",\"Ler cadastros\",\"Config\",\"Cobranças vencidas\",\"Decidir\",\"O que fazer?\",\"Gravar aviso de atraso\",\"E-mail de aviso de atraso\",\"Enviar aviso de atraso\",\"Notificar (aviso de atraso)\",\"Suspender\",\"E-mail de suspensão\",\"Enviar suspensão\",\"Notificar (suspenso)\",\"Reativar\",\"E-mail de reativação\",\"Enviar reativação\",\"Notificar (reativado)\",\"Limpar aviso\",\"Notificar (atraso na implantação)\",\"Notificar (30 dias)\",\"Cancelar assinatura no Asaas\",\"Marcar cancelado\",\"E-mail de cancelamento\",\"Enviar cancelamento\",\"Notificar (cancelado)\",\"Atualizar valor no Asaas\",\"Gravar novo valor\",\"Notificar (valor atualizado)\",\"Guardar valor atual\",\"Notificar (resumo do dia)\",\"Desconectar WhatsApp\",\"Apagar instância Evolution\",\"Apagar inbox WhatsApp\",\"Apagar inbox de teste\",\"Apagar agenda no Postgres\",\"Conferir exclusão\",\"Apagou tudo?\",\"Limpar cadastro\",\"Notificar (dados apagados)\",\"Notificar (falha na exclusão)\",\"Ler FAQ (exclusão)\",\"Achar FAQ para apagar\",\"Apagar FAQ\",\"Quem fotografar\",\"Ler cobranças do Asaas\",\"Resumir foto\",\"Gravar foto do Asaas\",\"A cada 15 minutos (pedidos da Central)\",\"Pegar pedidos ao Asaas\",\"Montar pedido (Asaas)\",\"Qual método?\",\"Pedir ao Asaas (GET)\",\"Pedir ao Asaas (POST)\",\"Pedir ao Asaas (DELETE)\",\"Resumir resposta (Asaas)\",\"Registrar resultado (Asaas)\",\"Tem aviso? (pedidos)\",\"Notificar (pedido ao Asaas)\",\"Recancelar no Asaas\",\"Gravar recancelamento\",\"Notificar (recancelamento)\",\"Ler assinatura no Asaas\",\"Pode atualizar?\",\"Ciclo confere?\",\"Valor atualizado?\",\"Notificar (valor não atualizado)\",\"Pegar pedido de conversas\",\"Montar arquivo das conversas\",\"Arquivo pronto?\",\"Enviar conversas\",\"Gravar envio das conversas\",\"Notificar (conversas)\",\"Ler token do Chatwoot (contatos)\",\"Achar contatos da clínica\",\"Filtrar contatos protegidos\",\"Apagar contatos da clínica\",\"Contatos ficaram?\",\"Notificar (contatos do Chatwoot)\",\"Tirar clínica de teste\",\"Pedido da Central (agora)\",\"Ler a clínica (agora)\",\"Decidir (agora)\",\"Desconectar WhatsApp (agora)\",\"Desconectou?\",\"Notificar (desconectar falhou)\",\"Notificar (congelamento)\",\"Ler pacientes e agenda\",\"Tem o endereço do Asaas?\",\"Gravar falha do Asaas (central)\",\"A falha do Asaas é nova?\",\"Notificar (falha do Asaas)\"];\nconst PORTA = () => true;\nif (!PORTA()) return [];\nconst rodou = n => { try { return $(n).isExecuted === true; } catch (e) { return false; } };\nconst falhou = ([n, s]) => {\n  try {\n    const x = $(n);\n    if (!x.isExecuted) return false;\n    return s ? x.all(s).length > 0 : x.all().some(i => i && i.json && typeof i.json === 'object' && 'error' in i.json && Object.keys(i.json).length <= 3);\n  } catch (e) { return false; }\n};\nconst comErro = NOS.filter(falhou).map(([n]) => n);\nconst nos = TODOS.filter(n => rodou(n) && !comErro.includes(n));\nreturn [{ json: { workflow: $workflow.name, execucao: String($execution.id || ''), teve_erro: comErro.length > 0, nos: nos.concat(comErro) } }];"
       },
       "id": "149150c4-6394-5208-b7fc-ca9a8edc9d14",
       "name": "Conferir erros da rodada",
@@ -3290,6 +3314,164 @@
         "postgres": {
           "id": "y4Xsufqpm5xfLr96",
           "name": "Postgres RXSync"
+        }
+      }
+    },
+    {
+      "id": "c3b13d24-fad1-46b0-9099-2456619fe0d4",
+      "name": "Tem o endereço do Asaas?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        848,
+        976
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "586fa4e0-a51e-4da2-9ba5-7e01586bc9c5",
+              "leftValue": "={{ !!$json.api }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      }
+    },
+    {
+      "id": "75f16c94-d49b-4f22-92cc-e04ececcc379",
+      "name": "Gravar falha do Asaas (central)",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "onError": "continueRegularOutput",
+      "position": [
+        1744,
+        3600
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- DEC-391: sem o endereço do Asaas vindo do banco, os itens que chamariam o Asaas (o atraso, o cancelamento, o recancelamento e a\n-- troca de valor) ficam para a próxima rodada e a falha vai\n-- à Central como as do 01 (sql/189 e sql/192): a vez em central_falhas e a falha aberta em central_falhas_estado, pelo nó do\n-- Asaas que não rodou (ela fecha depois de 3 rodadas seguidas em que ele rodou com sucesso). Só a nova avisa; se o banco\n-- falhar, avisa como nova (DEC-184).\nSELECT r->>'id' AS falha_id, (r->>'nova')::boolean AS nova, $2::text AS no, $5::int AS quantos\n  FROM rx_central_falha_registrar($1::text, $2::text, $3::text, $4::text) r;",
+        "options": {
+          "queryReplacement": "={{ [ String($workflow.name || ''), String($json.no || ''), String($execution.id || ''), 'sem o endereço do Asaas: ' + String($json.no || ''), Number($json.quantos) || 0 ] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
+    },
+    {
+      "id": "bf500608-1ca6-48c5-a4d5-d6252997c702",
+      "name": "A falha do Asaas é nova?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1968,
+        3600
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "bedd2b0b-59e9-4ce8-a58f-f05c09bb702d",
+              "leftValue": "={{ $json.nova !== false }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      }
+    },
+    {
+      "id": "29712548-7af9-4000-982f-fbe8676dabeb",
+      "name": "Notificar (falha do Asaas)",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "onError": "continueRegularOutput",
+      "position": [
+        2192,
+        3600
+      ],
+      "parameters": {
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "h3mha5Vz9UKKlWZM",
+          "cachedResultName": "02 - Sistema - Avisos"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "categoria": "falhas",
+            "texto": "={{ '🔴 Falha nova no workflow ' + String($workflow.name || '?') + ' (nó ' + String($json.no || '?') + ', sem o endereço do Asaas vindo do banco, DEC-391, execução ' + String($execution.id || '?') + '). Nada foi ao Asaas: ' + (Number($json.quantos) === 1 ? '1 clínica ficou' : (Number($json.quantos) || 'as') + ' clínicas ficaram') + ' para a próxima rodada, e o resto da rodada seguiu. Se ela se repetir, aviso de novo a cada 6 horas; quando esse nó rodar 3 vezes seguidas com sucesso, aviso que voltou a funcionar.' + ($json.falha_id ? ' (falha nº ' + $json.falha_id + ')' : '') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "categoria",
+              "displayName": "categoria",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "texto",
+              "displayName": "texto",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "cliente_id",
+              "displayName": "cliente_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "mode": "each",
+        "options": {
+          "waitForSubWorkflow": false
         }
       }
     }
@@ -3396,6 +3578,13 @@
         [
           {
             "node": "Notificar (congelamento)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Gravar falha do Asaas (central)",
             "type": "main",
             "index": 0
           }
@@ -3598,7 +3787,7 @@
       "main": [
         [
           {
-            "node": "Cobranças vencidas",
+            "node": "Tem o endereço do Asaas?",
             "type": "main",
             "index": 0
           },
@@ -4195,6 +4384,46 @@
         [
           {
             "node": "Registrar rodada com sucesso",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tem o endereço do Asaas?": {
+      "main": [
+        [
+          {
+            "node": "Cobranças vencidas",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Decidir",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gravar falha do Asaas (central)": {
+      "main": [
+        [
+          {
+            "node": "A falha do Asaas é nova?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "A falha do Asaas é nova?": {
+      "main": [
+        [
+          {
+            "node": "Notificar (falha do Asaas)",
             "type": "main",
             "index": 0
           }
