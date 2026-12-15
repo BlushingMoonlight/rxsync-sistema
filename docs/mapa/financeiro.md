@@ -167,7 +167,8 @@ quando o e-mail da clínica chega ao Asaas). Os e-mails do teste, os avisos à
 equipe, o aviso de pagamento e, no 31, a exclusão do fim do contrato (Evolution, Chatwoot e `rx_clinica_apagar`), os
 avisos de congelamento e o resumo do dia seguem iguais; os e-mails do fim do teste do 25 (o aviso dos 2 dias e o "Seu
 teste terminou", com ou sem o plano escolhido) saem sem a frase do link de pagamento (o 30 gera o link quando o endereço
-volta). O cancelamento que atrasou não encurta o prazo do apagar: o "Marcar cancelado" do 31 grava no `cancelar_em` o dia
+volta), e o aviso à equipe do teste encerrado ("Notificar (encerrado)") diz que a cobrança não saiu agora e que a falha
+está na Central. O cancelamento que atrasou não encurta o prazo do apagar: o "Marcar cancelado" do 31 grava no `cancelar_em` o dia
 em que o cancelamento saiu de fato, e os 15 dias contam dali, como no e-mail de cancelamento.
 
 ```mermaid

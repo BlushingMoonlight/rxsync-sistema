@@ -12156,7 +12156,8 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
     pagamento que chega em outro e-mail nos próximos minutos"), o "Seu teste terminou" dela ("Use o link de pagamento que
     enviamos por e-mail") e os dois e-mails da conta sem plano ("O link de pagamento chega por e-mail logo depois", que
     continuam pedindo para escolher o plano no painel); o link sai pelo 30 quando o endereço volta (ele cobra o teste
-    depois desse aviso);
+    depois desse aviso). O aviso interno à equipe do teste encerrado ("Notificar (encerrado)", 15/12/2026) também não
+    diz mais que o link foi enviado: sem o endereço, diz que a cobrança não saiu agora e que a falha está na Central;
   - **a clínica nunca é apagada antes da data informada a ela** (14/12/2026): o 31 apaga os dados 15 dias depois do
     `cancelar_em`, e o e-mail de cancelamento conta os 15 dias a partir do dia em que o cancelamento saiu. Se o
     cancelamento atrasou (sem o endereço, ele fica para a próxima rodada), o "Marcar cancelado" grava no `cancelar_em` o
@@ -12180,7 +12181,8 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
 - **Situação:** vigente.
 - **Código antigo:** —
 - **Origem:** #66, DEC-388, DEC-390 (as Pendências do #500); os achados do revisor do #501 (o 24, o 25 e o 31, 14/12/2026);
-  as Pendências do #502 (o 25, o 31 e o 24, 14/12/2026).
+  as Pendências do #502 (o 25, o 31 e o 24, 14/12/2026); as Pendências do #503 (o aviso interno do 25 e o simulador que lia
+  só o primeiro item, 15/12/2026).
 - **Mapa:** [financeiro](mapa/financeiro.md), [clientes](mapa/clientes.md), [banco](mapa/banco.md)
 
 ### DEC-392
