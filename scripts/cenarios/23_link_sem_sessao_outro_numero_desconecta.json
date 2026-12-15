@@ -35,11 +35,6 @@
         }
       }
     ],
-    "Fechar o teste ao conectar": [
-      {
-        "teste_fechado": false
-      }
-    ],
     "Desconectar o outro número": [
       {
         "status": "SUCCESS"
@@ -65,7 +60,7 @@
   ],
   "_nao_espera": [
     "Gravar o número novo (dono)",
-    "Fechar o teste ao conectar",
+    "Conectou",
     "\"status\":\"conectado\"",
     "A equipe tentou conectar"
   ]
