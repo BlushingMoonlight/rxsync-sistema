@@ -389,6 +389,7 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-352](../decisoes.md#dec-352) · O WhatsApp da clínica em Hoje e o teste em paralelo: o teste nunca tira a assistente do WhatsApp, e sai o "Voltar a atender no WhatsApp" (o desenho e o código de 11/12/2026: o 23, o 10, o 24, o `sql/195` e o `sql/195`)
 - [DEC-355](../decisoes.md#dec-355) · O número conectado é sempre o da clínica, antes e depois do go-live: outro número desconecta e nada é gravado; sem a sessão do painel, nunca é dono; o go-live nunca grava um número diferente do escolhido; a Evolution sem o `ownerJid` fica registrada no ponto de atenção 9
 - [DEC-359](../decisoes.md#dec-359) · O ciclo do go-live avisa o dono, uma vez por ocorrência, quando desconecta outro número
+- [DEC-402](../decisoes.md#dec-402) · O e-mail do fim do teste (25) mostra o plano com o acento ("Gestão"), pela mesma regra da `rx_plano_nome` (`sql/218`)
 - [DEC-398](../decisoes.md#dec-398) · Saem o "Fechar o teste ao conectar" e o `whatsapp` do 23 e o fechar do teste ao abrir o painel no 24 (não há mais teste aberto); as funções saíram no `sql/215`
 - [DEC-385](../decisoes.md#dec-385) · A queda de uma clínica só não vira "queda geral": a conta usa só as clínicas no ar ou que caíram há até 30 minutos; a clínica avisada pelo e-mail e pela faixa do painel
 - [DEC-386](../decisoes.md#dec-386) · A vigia sem a clínica interna e um lembrete por dia ao Jean, entre 9h e 18h, enquanto a queda continuar
