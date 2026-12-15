@@ -74,7 +74,7 @@ modelo de PR). DEC-192.
 
 ## SQL e banco
 
-- `sql/`: próximo número livre (`NNN_assunto.sql`; olhe a pasta: em 15/12/2026, o 206 (reservado para o #429), depois o 212 (o 207 e o 208 são da DEC-391; o 209, da DEC-392; o 210, da DEC-394; o 211, da DEC-395); o 140 ficou vago, DEC-288). Um arquivo aplicado nunca é editado; para corrigir, crie outro. Sem `BEGIN/COMMIT` (o
+- `sql/`: próximo número livre (`NNN_assunto.sql`; olhe a pasta: em 15/12/2026, o 206 (reservado para o #429), depois o 213 (o 212 é da DEC-396; o 207 e o 208 são da DEC-391; o 209, da DEC-392; o 210, da DEC-394; o 211, da DEC-395); o 140 ficou vago, DEC-288). Um arquivo aplicado nunca é editado; para corrigir, crie outro. Sem `BEGIN/COMMIT` (o
   arquivo inteiro já roda numa transação). Evite `CREATE INDEX CONCURRENTLY`. Do `sql/054` em diante, os dois primeiros
   comandos são `SET LOCAL lock_timeout = '5s';` e `SET LOCAL statement_timeout = '60s';` (até 5 minutos), DEC-122.
 - Cada `sql/` novo segue o modelo do `sql/historico/` (a estrutura até a criação do repositório; ordem e origem no
