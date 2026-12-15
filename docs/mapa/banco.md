@@ -907,18 +907,23 @@ Registro e limite (`sql/199`, DEC-357): a `leitura_registro` guarda cada consult
 ### O contratar e o primeiro acesso (sql/138, DEC-285)
 
 - Novas: a `rx_politica_vigente` (a versão da Política que o contratar manda e as aceitas; no 138, a v29 e a v30; desde o
-  `sql/187`, DEC-288, a v37 e a v38) e a
+  `sql/210`, DEC-394, a v38 e a v39) e a
   `rx_painel_primeiro` (o passo do primeiro acesso: `clinica`, `whatsapp` ou vazio, só para a conta criada pelo
   contratar e antes do go-live).
 - Refeitas: a `rx_conta_pedir` (a partir do 136, a Política pela `rx_politica_vigente`) e a `rx_painel_termos` (a
   partir do 105, o `primeiro_acesso` em toda resposta do `termos_estado`) e a `rx_limpeza_prazos` (a partir do 125, a
   `rx_conta_limpar` todo dia pelo 03: o pedido do código sai 90 dias depois de criado, mesmo sem pedidos novos). Quem
-  for mexer nelas parte do 138 (na `rx_conta_pedir`, do 139; na `rx_politica_vigente`, do 187).
+  for mexer nelas parte do 138 (na `rx_conta_pedir`, do 139; na `rx_politica_vigente`, do 210).
 
 ### A Política v38 (sql/187, DEC-288)
 
 - Refeita: a `rx_politica_vigente` (a vigente é a v38, sem o chat da equipe no Chatwoot; a v37 continua aceita). Quem for
   mexer nela parte do 187.
+
+### A Política v39 (sql/210, DEC-394)
+
+- Refeita: a `rx_politica_vigente` (a vigente é a v39, sem o Google Ads; a v38 continua aceita). Quem for mexer nela
+  parte do 210.
 
 ### Todas as clínicas no Claude sem esperar os Termos v14 (sql/178, DEC-332)
 
@@ -1117,6 +1122,7 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-276](../decisoes.md#dec-276) · `sql/132`: a chave `termos_v11`, a `rx_termos_vigente` com a v11, a `rx_termos_vigente_v10`, a `rx_termos_v11_data` e a `rx_central_termos_v11`
 - [DEC-289](../decisoes.md#dec-289) · `sql/141`: saiu a `rx_retomada_reservar`, sem uso desde a DEC-282; a tabela das tabelas com as 82 de hoje
 - [DEC-288](../decisoes.md#dec-288) · `sql/187`: a `rx_politica_vigente` com a v38 (a v37 aceita)
+- [DEC-394](../decisoes.md#dec-394) · `sql/210`: a `rx_politica_vigente` com a v39 (a v38 aceita)
 - [DEC-286](../decisoes.md#dec-286) · `sql/139`: a chave `termos_v12`, a `rx_termos_vigente` com a v12, a `rx_termos_vigente_v11`, a `rx_termos_v12_data` e a `rx_central_termos_v12`; as colunas `nome`, `email` e `whatsapp` da `aceites_documentos` e a `rx_conta_pedir` e a `rx_conta_confirmar` com os dados do pedido daquele código (a cláusula 1.3)
 - [DEC-307](../decisoes.md#dec-307) · `sql/146`: a coluna `equipe_avisada` da `atendimento_chamados`, e `avisado_em` da `atendimento_chamados`, a `rx_chamado_juntar` e a `rx_chamado_registrar` com o motivo juntado (o detalhe novo no mesmo pedido da equipe, sem outro aviso; a urgência sempre avisa) e a `rx_chamados_painel` pela última atualização
 - [DEC-310](../decisoes.md#dec-310) · `sql/157`: a `rx_conexao_numero` (o número que vai atender, escolhido no conectar, e o teste grátis por ele)
