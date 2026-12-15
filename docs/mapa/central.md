@@ -266,7 +266,7 @@ depois; CPF e CNPJ mascarados) e avisa na central de avisos. As de plano e cobra
 | `editar_limites` (amplia) | `editar_limites` | Agora também `relac_limite_dia`, `limite_info_extra` e `envio_limite_dia`. Franquia abaixo de 5.000: recusada; limitar só depois de 2 meses acima e 15 dias do aviso. |
 | `franquia_aviso_registrar` | `editar_limites` | Registra a data do aviso de limitação (cláusula 11.4). |
 | `chave_api_limites` | `editar_chaves_api` | Limites por minuto e por dia de uma chave da API. |
-| `recurso_liberar`, `recurso_revogar` | `liberar_recursos` | Libera um recurso do Gestão (com motivo e data de fim opcional) ou revoga. Recursos do Enterprise: recusado. |
+| `recurso_liberar`, `recurso_revogar` | `liberar_recursos` | Libera um recurso do Gestão (com motivo e data de fim opcional) ou revoga. Recursos do Enterprise: recusado. Fora do teste, só na clínica do Essencial; desde o `sql/209` (DEC-392), também na clínica no teste grátis em curso (`rx_teste_em_curso`), qualquer que seja o plano escolhido: a liberação fica marcada e vale sozinha quando ela fica num plano sem o recurso. |
 | `plano_trocar` | `editar_plano` | Essencial ou Gestão pelo valor oficial; Enterprise com o valor da proposta e o combinado. A assinatura muda pela fila. |
 | `preco_especial` | `editar_preco` | Valor, motivo e combinado obrigatórios (`combinados_comerciais`). |
 | `cobranca_proxima_data`, `cobranca_vencimento`, `implantacao_isentar`, `pagamento_receber_dinheiro` | `editar_cobranca` | Pela fila do Asaas; só cobrança que está na foto. |
@@ -599,3 +599,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-330](../decisoes.md#dec-330) · A "Frequência do resumo do teste" (diário ou semanal) nas configurações da ficha, uma lista fechada (`sql/176`)
 - [DEC-385](../decisoes.md#dec-385) · O 05 olha as mesmas clínicas que a vigia do 23 (também a parada pela desconexão e a com o teste aberto): o "desde" do WhatsApp na Central é o começo de verdade da queda
 - [DEC-386](../decisoes.md#dec-386) · O 05 e a vigia do 23 sem a clínica interna (a CLI-000 e a marca `interna`)
+- [DEC-392](../decisoes.md#dec-392) · Liberar um recurso durante o teste grátis: a liberação fica marcada e vale sozinha quando a clínica fica num plano sem o recurso

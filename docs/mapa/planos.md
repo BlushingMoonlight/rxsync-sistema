@@ -25,7 +25,10 @@ e-mails) perguntam a ela.
   resumo do dia param pelo recurso.
 - **Liberação por clínica:** um recurso do Gestão pode ser liberado para uma clínica do Essencial pela Central
   (`recursos_liberados`, com motivo e data de fim opcional). Os do Enterprise (API, avisos de eventos, envio de
-  mensagens) **não se liberam**: troca-se o plano. O botão `func_*` de cada recurso continua valendo por cima.
+  mensagens) **não se liberam**: troca-se o plano. O botão `func_*` de cada recurso continua valendo por cima. Desde o
+  `sql/209` (DEC-392), a Central libera também na clínica no teste grátis em curso, qualquer que seja o plano escolhido:
+  a liberação fica marcada e, quando a clínica fica num plano sem o recurso, ele continua valendo, sem passo à mão; o
+  aviso do dia 5 e o e-mail do fim do teste (`rx_teste_nao_inclui`) não o contam no que o plano "não inclui".
 
 ```mermaid
 flowchart LR
@@ -166,3 +169,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-182](../decisoes.md#dec-182) · A taxa de implantação obrigatória sai; entra a Implantação completa opcional (R$ 999, a mesma chave `implantacao` da tabela `precos`), com 1 ano de suporte no WhatsApp
 - [DEC-218](../decisoes.md#dec-218) · Os Termos (Anexo I, 3.1) deixam de citar a "isenção da Taxa de Implantação" no anual, na próxima versão
 - [DEC-326](../decisoes.md#dec-326) · O assistente de gestão no painel em todos os planos (`assistente_painel`); o WhatsApp e o resumo do dia continuam do Gestão (`assistente_dono`); 20 ou 60 perguntas por dia
+- [DEC-392](../decisoes.md#dec-392) · Liberar um recurso durante o teste grátis: a liberação fica marcada e vale sozinha quando a clínica fica num plano sem o recurso

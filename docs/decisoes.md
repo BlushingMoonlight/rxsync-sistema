@@ -21,7 +21,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 - Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
   decisão (DEC-006).
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-392**; a DEC-391 (sem a reserva do sandbox nos nós Code do Asaas da RXSync: sem o endereço do banco, nada vai ao Asaas) já entrou; a DEC-390 (o nome "Asaas" da credencial do Asaas da RXSync e o resto do sandbox fora dos workflows e do mapa) já entrou; a DEC-388 (o Asaas da RXSync fora do sandbox, #323) já entrou, e a DEC-389 está reservada para o #429 (a CLI-914 volta ao teste); a DEC-387 (a nova tentativa da publicação na falha de rede) já entrou; a DEC-386 (a vigia sem a clínica interna e o lembrete por dia) já entrou; a DEC-385 (a queda geral da vigia sem a clínica que já estava fora e a coleta do 05 com a lista da vigia) já entrou; a DEC-384 (o acabamento da tela das perguntas com o Reservio e o comentário da `rx_painel_token`) já entrou; a DEC-383 (o código da tela das perguntas com o Reservio) já entrou; a DEC-382 (a agenda por médico com o Reservio sem esperar o suporte) e a DEC-381 (a tela das perguntas com o Reservio, o encaixe, #491) já entraram; a DEC-378, a DEC-379 e a DEC-380 (as respostas da proposta de 07/12 da #265, o Pacote F e o `painel_precisa.mjs`) já entraram; a DEC-377 (o Pacote D da #265, o `csp_comum.mjs` do site) já entrou; a DEC-376 (o Pacote C da #265, a `chave_interna`) já entrou; a DEC-375 (as perguntas antes de agendar com o Reservio, o servidor, #220) já entrou; a DEC-374 e a DEC-373 já entraram (#489); a DEC-372 (o horário sem conferência no 13, #488) já entrou; a DEC-371 (as sobras do #479: a grade e a remarcação com o Reservio, #220) e a DEC-370 (o feriado ao criar e os livres sem o "LIMIT 400") já entraram; a DEC-369 (o painel do arrastar para remarcar), a DEC-368 (o assistente de gestão e o serviço do Reservio, #220), a DEC-367 (o refino visual), a DEC-366 (o servidor do aviso do arrastar para remarcar), a DEC-365 (a parte 1 do Reservio, #220), a DEC-364 (os avisos do workflow 10), a DEC-363 (o arrastar para remarcar), a DEC-362 (o Pacote B da #265), a DEC-360 e a DEC-361 já entraram; estão reservadas a DEC-354 (do #450, tirar uma clínica do programa de indicação) e a DEC-356; a DEC-355, a DEC-357 (do #470, o registro e o limite da leitura do orquestrador), a DEC-358 e a DEC-359 já entraram; a DEC-347 está reservada para outro PR; a DEC-342 é do #450 (indicação); as DEC-295 a DEC-310 são dos PRs da pilha aberta em 08/12/2026, e as DEC-311 a DEC-313, dos consertos do Reservio),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-394**; a DEC-393 (a vigia do 23 pede o connect da Evolution uma vez na queda em close sem código, com o token da própria instância) e a DEC-392 (liberar um recurso durante o teste grátis) já entraram; a DEC-391 (sem a reserva do sandbox nos nós Code do Asaas da RXSync: sem o endereço do banco, nada vai ao Asaas) já entrou; a DEC-390 (o nome "Asaas" da credencial do Asaas da RXSync e o resto do sandbox fora dos workflows e do mapa) já entrou; a DEC-388 (o Asaas da RXSync fora do sandbox, #323) já entrou, e a DEC-389 está reservada para o #429 (a CLI-914 volta ao teste); a DEC-387 (a nova tentativa da publicação na falha de rede) já entrou; a DEC-386 (a vigia sem a clínica interna e o lembrete por dia) já entrou; a DEC-385 (a queda geral da vigia sem a clínica que já estava fora e a coleta do 05 com a lista da vigia) já entrou; a DEC-384 (o acabamento da tela das perguntas com o Reservio e o comentário da `rx_painel_token`) já entrou; a DEC-383 (o código da tela das perguntas com o Reservio) já entrou; a DEC-382 (a agenda por médico com o Reservio sem esperar o suporte) e a DEC-381 (a tela das perguntas com o Reservio, o encaixe, #491) já entraram; a DEC-378, a DEC-379 e a DEC-380 (as respostas da proposta de 07/12 da #265, o Pacote F e o `painel_precisa.mjs`) já entraram; a DEC-377 (o Pacote D da #265, o `csp_comum.mjs` do site) já entrou; a DEC-376 (o Pacote C da #265, a `chave_interna`) já entrou; a DEC-375 (as perguntas antes de agendar com o Reservio, o servidor, #220) já entrou; a DEC-374 e a DEC-373 já entraram (#489); a DEC-372 (o horário sem conferência no 13, #488) já entrou; a DEC-371 (as sobras do #479: a grade e a remarcação com o Reservio, #220) e a DEC-370 (o feriado ao criar e os livres sem o "LIMIT 400") já entraram; a DEC-369 (o painel do arrastar para remarcar), a DEC-368 (o assistente de gestão e o serviço do Reservio, #220), a DEC-367 (o refino visual), a DEC-366 (o servidor do aviso do arrastar para remarcar), a DEC-365 (a parte 1 do Reservio, #220), a DEC-364 (os avisos do workflow 10), a DEC-363 (o arrastar para remarcar), a DEC-362 (o Pacote B da #265), a DEC-360 e a DEC-361 já entraram; estão reservadas a DEC-354 (do #450, tirar uma clínica do programa de indicação) e a DEC-356; a DEC-355, a DEC-357 (do #470, o registro e o limite da leitura do orquestrador), a DEC-358 e a DEC-359 já entraram; a DEC-347 está reservada para outro PR; a DEC-342 é do #450 (indicação); as DEC-295 a DEC-310 são dos PRs da pilha aberta em 08/12/2026, e as DEC-311 a DEC-313, dos consertos do Reservio),
 correspondente.
 
 ## Índice
@@ -385,6 +385,8 @@ correspondente.
 | [DEC-388](#dec-388) | O Asaas da RXSync sai do sandbox (cumpre a DEC-185), o último PR da fila, quando o token de produção saiu: o `sql/205` passa a chave a `producao`, limpa os números do sandbox das clínicas de teste, põe a CLI-904 (Pix combinado) para a assinatura de produção nascer em 15/01/2027, deixa a CLI-914 (teste encerrado) sem os números e como a clínica de teste da cobrança, sem cobrança, e avisa quem sobrar com número do sandbox | vigente | #66 |
 | [DEC-390](#dec-390) | A credencial do Asaas da RXSync se chama "Asaas" (o Jean a renomeou no n8n em 14/12/2026; a DEC-239 dizia "Asaas RXSync"), sem o `sandbox.asaas.com` nos endereços dela; os textos dos workflows e do mapa que ainda falavam do sandbox passam a valer para a produção, sem mudar o que os workflows fazem | vigente | #66 |
 | [DEC-391](#dec-391) | Sem a reserva do sandbox nos nós Code do Asaas da RXSync (24, 25, 30 e 31): o endereço vem só do banco (`_asaas_api`, pela `rx_asaas_api`), na lista fechada de produção e sandbox; sem ele, nenhuma chamada ao Asaas sai e a falha fica na Central, sem nada à clínica (no 25, no 30 e na rotina do dia do 31, param só os itens do Asaas e a rodada segue; o salvar do 24 grava o cadastro e deixa de fora só o e-mail de cobrança no Asaas; o aviso do fim do teste sai sem a frase do link); com o endereço, tudo igual; a `rx_clinica_apagar` limpa a clínica de teste da cobrança apagada (`sql/207`) | vigente | #66 |
+| [DEC-392](#dec-392) | Liberar um recurso durante o teste grátis: na ficha da clínica em teste, a Central deixa a liberação marcada, qualquer que seja o plano escolhido, e ela vale sozinha quando a clínica fica num plano sem o recurso (`sql/209`, a `rx_teste_em_curso`); o aviso do dia 5 e o e-mail do fim do teste não dizem que o plano "não inclui" o que está liberado | vigente | — |
+| [DEC-393](#dec-393) | A vigia do 23 pede o connect da Evolution uma vez por queda quando o WhatsApp fica em close sem código desta queda (a 2.3.8 retoma a sessão guardada, sem QR), com o token da própria instância, nunca a chave geral; o e-mail à clínica espera a checagem seguinte; a volta fica registrada | vigente | — |
 | [DEC-374](#dec-374) | As perguntas antes de agendar com o Reservio: perguntas e respostas só na RXSync (nunca no Reservio), depois da escolha do horário e antes da reserva, gerais ou de um serviço do Reservio, com uma chave própria que entra desligada; vêm antes da agenda por médico | vigente | — |
 | [DEC-373](#dec-373) | A agenda por médico com o Reservio: o médico da RXSync é um profissional de lá (escolhido pela clínica), a grade e os tipos da RXSync escondidos, o modo médicos só liga com tudo pronto, e o código só começa depois da resposta do suporte do Reservio | vigente | — |
 | [DEC-372](#dec-372) | O assistente de gestão com o Reservio: o pedido que iria com o `forcar` e o horário sem conferência (inválido, ou o `reservio_ocupado` vazio) volta com `erro: horario`; o horário que o Postgres recusa não para o "Ler cadastro (ação)"; as instruções usam o `rx_agenda_reservio_exige`; só o 13 muda | vigente | — |
@@ -12176,3 +12178,65 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
 - **Origem:** #66, DEC-388, DEC-390 (as Pendências do #500); os achados do revisor do #501 (o 24, o 25 e o 31, 14/12/2026);
   as Pendências do #502 (o 25, o 31 e o 24, 14/12/2026).
 - **Mapa:** [financeiro](mapa/financeiro.md), [clientes](mapa/clientes.md), [banco](mapa/banco.md)
+
+### DEC-392
+**Liberar um recurso durante o teste grátis**
+- **Data:** 15/12/2026.
+- **Contexto:** a equipe combinou com uma clínica em teste (ainda antes de ir ao ar) a agenda por médico também no
+  Essencial. A Central só mostrava "Liberar um recurso" para a clínica que já estava no Essencial, e no teste (que libera
+  tudo do Gestão, DEC-166) não havia o que marcar. Entre a clínica escolher o plano e a equipe liberar à mão, a agenda da
+  técnica pararia.
+- **Decisão:**
+  - **o fluxo (sem visual):** quem libera é a equipe da RXSync, na Central, na ficha da clínica (aba Plano e recursos,
+    cartão Recursos, "Liberar um recurso"), o mesmo lugar e os mesmos campos de antes (o recurso, a data de fim opcional e
+    o motivo), com a mesma confirmação. Na clínica em teste grátis em curso, o botão aparece qualquer que seja o plano
+    escolhido, a lista traz os recursos que ainda não estão liberados para ela (no teste, todos valem pelo Gestão) e o
+    texto diz que a liberação fica marcada e passa a valer sozinha se ela escolher um plano sem o recurso. Toques da
+    ficha até liberar: 4 (a aba, o botão, o recurso e "Confirmar"). A clínica não vê nada novo no painel;
+  - **o banco:** a `rx_teste_em_curso` (a clínica está no teste e ele não terminou: modalidade teste, fora do "Teste
+    encerrado", suspensa, cancelada ou com os dados apagados) deixa o `recurso_liberar` da `rx_central_cliente` gravar
+    a liberação em `recursos_liberados`. A `rx_recursos` já soma a liberação ao plano (DEC-063), sem olhar o nome do
+    plano: quando a clínica fica num plano sem o recurso, ele continua valendo, sem passo à mão; o gatilho do plano que
+    desce já deixa ligado o botão de recurso liberado (`sql/173`). Fora do teste, nada muda (só no Essencial);
+  - **os e-mails do teste:** a `rx_teste_nao_inclui` deixa de fora o que está liberado para a clínica, e o aviso do dia 5
+    e o e-mail do fim do teste não dizem que o plano "não inclui" a agenda por médico liberada.
+- **Por quê:** o combinado com a clínica vale desde o primeiro dia depois do teste, sem depender de alguém lembrar de
+  liberar no dia em que ela escolhe o plano.
+- **Descartado:** uma liberação "agendada" com outra tabela ou outra coluna (a `recursos_liberados` já vale em qualquer
+  plano); liberar só depois que a clínica escolher o plano (é o passo à mão que parava a agenda).
+- **Situação:** vigente. Aplicada no `sql/209` e na Central do `rxsync` (`central/fonte/05_clientes.js`).
+- **Código antigo:** —
+- **Origem:** a CLI-915 (teste combinado com a equipe, 15/12/2026).
+- **Mapa:** [central](mapa/central.md), [planos](mapa/planos.md), [funcionalidades](mapa/funcionalidades.md)
+
+### DEC-393
+**A vigia do 23 pede o connect da Evolution na queda em close sem código**
+- **Data:** 15/12/2026.
+- **Contexto:** a Evolution v2.3.8 às vezes fica em "close" sem código de desconexão depois de uma queda curta de rede
+  (11/12/2026: a clínica ficou 2 dias e meio sem responder). O `/instance/restart` é recusado em "close" e a vigia só
+  religava o que ficava em "connecting" (DEC-252).
+- **Pesquisa** (o código da tag 2.3.8 do `EvolutionAPI/evolution-api`): na queda, a Baileys fecha a conexão e a Evolution
+  tenta abrir de novo na hora (`connectToWhatsapp`); com a rede fora, essa tentativa falha e ninguém tenta de novo, e a
+  instância fica em "close" sem código. A sessão guardada só é apagada no logout e nos códigos 401, 403, 402 e 406 (que
+  ficam gravados como o código da desconexão). O `/instance/connect` em "close" chama o `connectToWhatsapp`, que monta o
+  socket de novo com a sessão guardada: com ela, abre sem QR; sem ela, devolve um QR.
+- **Decisão:**
+  - na queda confirmada (10 minutos fora, não geral) em "close" sem o código desta queda (nenhum código, ou um de antes
+    dela), a vigia pede o `/instance/connect` **uma vez por queda**, com o **token da própria instância** (o `token` do
+    `fetchInstances` que ela já lê, no cabeçalho `apikey`, sem credencial), **nunca a chave geral**; sem o token, não
+    pede;
+  - o Jean recebe em Alertas o que a Evolution respondeu: abrindo com a sessão guardada, pediu o QR (a sessão não existe
+    mais) ou recusou. A resposta não vai a lugar nenhum (um QR nunca sai da vigia);
+  - **antes de avisar a clínica:** o e-mail "WhatsApp desconectado" e a faixa do painel esperam a checagem seguinte (5
+    minutos). Voltou: sai o "reconectado" ao Jean e fica gravada a hora (`retomada_voltou_em` em `estado_workflows`,
+    `23_conexao`), para saber se a retomada funciona; não voltou: a clínica é avisada como antes;
+  - o resto não muda: o 401 e o 403 desta queda avisam na hora e ninguém religa; o "connecting" segue com o restart
+    (DEC-252); a vigia nunca desconecta ninguém. A Evolution fica na 2.3.8 (sem atualizar para a 2.4).
+- **Por quê:** a sessão guardada continua valendo nessa queda; o connect a retoma sem a clínica precisar ler o código.
+- **Descartado:** o restart (recusado em "close"); a chave geral (fica só onde já era usada); repetir o connect a cada
+  checagem (uma vez por queda basta, e o resto é com a clínica); atualizar a Evolution para a 2.4.
+- **Situação:** vigente. Aplicada no workflow 23 (nós "Separar quem retomar", "Retomar a sessão guardada", "Conferir a
+  retomada" e "Notificar (retomada)").
+- **Código antigo:** —
+- **Origem:** a queda de 11/12/2026 (DEC-385, DEC-386).
+- **Mapa:** [clientes](mapa/clientes.md)

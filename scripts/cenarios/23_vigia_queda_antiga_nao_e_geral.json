@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 23 (DEC-385): 3 clínicas vigiadas; a interna (sem WhatsApp de verdade) está fora há semanas, com o estado erro; uma está no ar; a outra cai (a 2ª checagem, close). Antes, 2 de 3 fora virava \"queda geral\": a clínica não recebia o e-mail nem a marca \"clinica\" (o painel seguia \"Conectado\") e a assistente não parava (o caso de 11/12/2026). Esperado: a queda antiga não conta; é a queda de uma clínica só: o alerta ao Jean, o e-mail à clínica, a marca \"clinica\" e a assistente parada pela desconexão. (antes: psql -c \"INSERT INTO estado_workflows (workflow, chave, valor) VALUES ('23_conexao', 'pag-ess', jsonb_build_object('falhas', 1, 'avisado', false, 'desde', '28/11/2026, 10:00:00'))\")",
+  "_sobre": "Workflow 23 (DEC-385): 3 clínicas vigiadas; a interna (sem WhatsApp de verdade) está fora há semanas, com o estado erro; uma está no ar; a outra cai (a 2ª checagem, close). Antes, 2 de 3 fora virava \"queda geral\": a clínica não recebia o e-mail nem a marca \"clinica\" (o painel seguia \"Conectado\") e a assistente não parava (o caso de 11/12/2026). Esperado: a queda antiga não conta; é a queda de uma clínica só: o alerta ao Jean, o e-mail à clínica, a marca \"clinica\" e a assistente parada pela desconexão. (antes: psql -c \"INSERT INTO estado_workflows (workflow, chave, valor) VALUES ('23_conexao', 'pag-ess', jsonb_build_object('retomou', true, 'falhas', 1, 'avisado', false, 'desde', '28/11/2026, 10:00:00'))\") Desde a DEC-393, a retomada pelo connect (close sem código desta queda) já foi tentada nesta queda (a marca retomou): o e-mail à clínica sai nesta checagem.",
   "inicio": "Mudou a conexão?",
   "itens": [
     {
@@ -27,7 +27,8 @@
           "avisado": true,
           "desde": "18/10/2026, 18:10:38",
           "inicio": "2026-10-18T21:10:38.320Z",
-          "estado": "erro"
+          "estado": "erro",
+          "retomou": true
         }
       },
       {
@@ -41,7 +42,8 @@
         "_conexao": {
           "falhas": 1,
           "avisado": false,
-          "desde": "28/11/2026, 10:00:00"
+          "desde": "28/11/2026, 10:00:00",
+          "retomou": true
         }
       },
       {

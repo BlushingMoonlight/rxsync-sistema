@@ -1,0 +1,64 @@
+{
+  "_sobre": "Workflow 23 (DEC-393): a queda confirmada em close sem código, e a sessão guardada não existe mais: o connect responde com um QR. Esperado: o Jean é avisado de que a Evolution pediu o QR (a clínica lê o código pelo \"Reconectar\"), o QR não vai a lugar nenhum (nem no aviso) e o e-mail à clínica espera a próxima checagem. (antes: psql -c \"INSERT INTO estado_workflows (workflow, chave, valor) VALUES ('23_conexao', 'pag-ess', jsonb_build_object('falhas', 1, 'avisado', false, 'desde', '28/11/2026, 10:00:00'))\")",
+  "inicio": "Mudou a conexão?",
+  "itens": [
+    {
+      "data": "[{\"name\": \"pag-ess\", \"connectionStatus\": \"close\", \"token\": \"TOKEN-FALSO-DA-INSTANCIA\"}]"
+    }
+  ],
+  "fixos": {
+    "Quem vigiar": [
+      {
+        "cliente_id": "pag-ess",
+        "nome": "Clínica Pagamento Essencial",
+        "instancia": "pag-ess",
+        "numero": "5548999990000",
+        "email": "ess@clinica.test",
+        "alerta": "",
+        "representante": "Dra. Ana",
+        "_conexao": {
+          "falhas": 1,
+          "avisado": false,
+          "desde": "28/11/2026, 10:00:00"
+        }
+      }
+    ],
+    "Estado (vigia)": [
+      {
+        "instance": {
+          "state": "close"
+        }
+      }
+    ],
+    "Ler motivo (vigia)": [
+      {
+        "data": "[{\"name\": \"pag-ess\", \"connectionStatus\": \"close\", \"token\": \"TOKEN-FALSO-DA-INSTANCIA\"}]"
+      }
+    ]
+  },
+  "mostrar_corpo_http": true,
+  "_espera": [
+    "Retomar a sessão guardada",
+    "instance/connect/pag-ess",
+    "Notificar (retomada)",
+    "A sessão guardada não existe mais (a Evolution pediu o QR)"
+  ],
+  "_nao_espera": [
+    "QRFALSO",
+    "codigo-falso",
+    "Avisar a clínica (WhatsApp caiu)",
+    "instance/restart",
+    "instance/logout"
+  ],
+  "simular": {
+    "Retomar a sessão guardada": [
+      {
+        "pairingCode": null,
+        "code": "2@codigo-falso",
+        "base64": "data:image/png;base64,QRFALSO",
+        "count": 1
+      }
+    ]
+  },
+  "_depois_sql": "SELECT valor->>'retomou' AS retomou, valor->>'clinica' AS clinica FROM estado_workflows WHERE workflow = '23_conexao' AND chave = 'pag-ess'"
+}

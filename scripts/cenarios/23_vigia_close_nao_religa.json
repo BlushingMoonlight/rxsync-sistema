@@ -41,7 +41,9 @@
   ],
   "_nao_espera": [
     "instance/restart",
-    "Notificar (religou)"
+    "Notificar (religou)",
+    "instance/connect",
+    "Notificar (retomada)"
   ],
   "simular": {
     "Ler motivo da queda": [
