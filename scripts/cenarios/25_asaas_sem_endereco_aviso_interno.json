@@ -1,0 +1,23 @@
+{
+  "_sobre": "Workflow 25 (DEC-391, as Pendências do #503): duas clínicas com o plano escolhido e o teste encerrado ontem na mesma rodada, sem o endereço do Asaas vindo do banco. O aviso interno à equipe (\"Notificar (encerrado)\") de cada uma traz o nome dela (o simulador lê o $('Classificar').item pelo item pareado, como o n8n) e diz que a cobrança não saiu agora, sem prometer o link de pagamento. Com o endereço: 25_teste_encerrado_aviso_link. (antes: psql -c \"INSERT INTO cadastro (cliente_id, email, nome_exibicao, representante_nome, status, ativo, modalidade, plano, valor_mensal, valor_setup, _ciclo, _forma_pagamento, data_aceite, data_golive, trial_fim, trial_aviso) VALUES ('CLI-PCE', 'cli-pce@clinica.test', 'Clínica CLI-PCE', 'Ana Inventada', 'Ativo', 'SIM', 'teste', 'Essencial', '299', '', 'mensal', 'mensal', to_char((now() AT TIME ZONE 'America/Sao_Paulo')::date - 9, 'YYYY-MM-DD') || ' 10:00:00', to_char((now() AT TIME ZONE 'America/Sao_Paulo')::date - 8, 'YYYY-MM-DD'), to_char((now() AT TIME ZONE 'America/Sao_Paulo')::date - 1, 'YYYY-MM-DD'), to_char((now() AT TIME ZONE 'America/Sao_Paulo')::date - 3, 'YYYY-MM-DD')), ('CLI-PCF', 'cli-pcf@clinica.test', 'Clínica CLI-PCF', 'Caio Inventado', 'Ativo', 'SIM', 'teste', 'Essencial', '299', '', 'mensal', 'mensal', to_char((now() AT TIME ZONE 'America/Sao_Paulo')::date - 9, 'YYYY-MM-DD') || ' 10:00:00', to_char((now() AT TIME ZONE 'America/Sao_Paulo')::date - 8, 'YYYY-MM-DD'), to_char((now() AT TIME ZONE 'America/Sao_Paulo')::date - 1, 'YYYY-MM-DD'), to_char((now() AT TIME ZONE 'America/Sao_Paulo')::date - 3, 'YYYY-MM-DD'))\" -c \"CREATE OR REPLACE FUNCTION rx_asaas_api() RETURNS text LANGUAGE sql STABLE AS $$ SELECT NULL::text $$\")",
+  "inicio": "Ler cadastros",
+  "itens": [
+    {}
+  ],
+  "mostrar_corpo_http": true,
+  "_ambiente": {
+    "SIMULAR_AGORA": "12:00"
+  },
+  "_espera": [
+    "Enviar cobrança ×2",
+    "Clínica CLI-PCE\\nCliente: CLI-PCE",
+    "Clínica CLI-PCF\\nCliente: CLI-PCF",
+    "a cobrança não saiu agora"
+  ],
+  "_nao_espera": [
+    "❌ Erro",
+    "link de pagamento",
+    "asaas.com/v3",
+    "api-sandbox"
+  ]
+}
