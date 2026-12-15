@@ -389,7 +389,7 @@ correspondente.
 | [DEC-393](#dec-393) | A vigia do 23 pede o connect da Evolution uma vez por queda quando o WhatsApp fica em close sem código desta queda (a 2.3.8 retoma a sessão guardada, sem QR), com o token da própria instância, nunca a chave geral; o e-mail à clínica espera a checagem seguinte; a volta fica registrada | vigente | — |
 | [DEC-394](#dec-394) | A Política v39: o Google Ads sai do site (a conta foi encerrada em 14/12/2026); a `rx_politica_vigente` passa à v39, com a v38 aceita | vigente | — |
 | [DEC-395](#dec-395) | O primeiro uso da clínica sem agenda em sistema: antes do número, o primeiro acesso pergunta pelas consultas já marcadas (lançar antes, em Agenda › Nova consulta ou por fotos à equipe; ou a confirmação de que a agenda está vazia); "Sobre a clínica" pede quem atende e a duração da consulta; o e-mail e o aviso do teste novo dizem lançar antes de conectar | vigente | — |
-| [DEC-396](#dec-396) | Excluir pela Central o lead sem aceite repetido de uma conta da mesma clínica (o mesmo telefone, o mesmo e-mail ou a mesma pessoa): os dados pessoais saem na hora, sem e-mail à clínica e sem o 31; a Central diz qual conta continua igual | vigente | — |
+| [DEC-396](#dec-396) | Excluir pela Central o lead sem aceite repetido de uma conta da mesma clínica (o mesmo telefone ou o mesmo e-mail; o nome só junto, e sem o telefone de dígitos todos iguais): os dados pessoais saem na hora, sem e-mail à clínica e sem o 31; a Central diz qual conta continua igual; o lead com algo na Evolution, no Asaas ou no Chatwoot segue pelo 31 | vigente | — |
 | [DEC-374](#dec-374) | As perguntas antes de agendar com o Reservio: perguntas e respostas só na RXSync (nunca no Reservio), depois da escolha do horário e antes da reserva, gerais ou de um serviço do Reservio, com uma chave própria que entra desligada; vêm antes da agenda por médico | vigente | — |
 | [DEC-373](#dec-373) | A agenda por médico com o Reservio: o médico da RXSync é um profissional de lá (escolhido pela clínica), a grade e os tipos da RXSync escondidos, o modo médicos só liga com tudo pronto, e o código só começa depois da resposta do suporte do Reservio | vigente | — |
 | [DEC-372](#dec-372) | O assistente de gestão com o Reservio: o pedido que iria com o `forcar` e o horário sem conferência (inválido, ou o `reservio_ocupado` vazio) volta com `erro: horario`; o horário que o Postgres recusa não para o "Ler cadastro (ação)"; as instruções usam o `rx_agenda_reservio_exige`; só o 13 muda | vigente | — |
@@ -12313,21 +12313,29 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
   - **o fluxo (sem visual):** o Jean, na ficha do lead, Ações › "Excluir a clínica", os mesmos campos e a mesma
     confirmação (nível 3, o nome). O servidor confere se o lead é "Lead sem aceite", sem data de aceite, e se há uma
     conta da mesma clínica: outro cadastro que passou do lead e não saiu (fora "Excluir agora", "Dados apagados" e
-    "Cancelado"), com o mesmo telefone ou WhatsApp da clínica, o mesmo e-mail (do cadastro ou de entrada do dono) ou a
-    mesma pessoa (o nome do representante, com nome e sobrenome);
-  - **com a conta igual:** os dados pessoais do lead saem na hora, os mesmos da limpeza do lead parado
-    (`rx_retomada_limpar`, `sql/153`), e a linha fica "Dados apagados" (sai da lista na hora). A clínica não recebe
+    "Cancelado"), com o mesmo telefone ou WhatsApp da clínica ou o mesmo e-mail (do cadastro ou de entrada do dono).
+    O nome do representante não casa sozinho (um homônimo de outra clínica, ou a clínica interna): só entra na resposta,
+    junto com o telefone ou o e-mail. O telefone com os 8 dígitos do fim todos iguais (o genérico, como "00000000000")
+    não casa (`rx_cadastro_tel_chave`, `sql/213`);
+  - **com a conta igual:** os dados pessoais do lead saem na hora, como a limpeza do lead parado
+    (`rx_retomada_limpar`, `sql/153`), e também grava `ativo` e `atualizado_em`; a linha fica "Dados apagados" (sai da
+    lista na hora). A clínica não recebe
     nada: nem o e-mail da Central, nem o do 31 (sem `cancelar_em` e sem o "agora", o 31 não pega a linha). A Central
     responde por que casou (o mesmo telefone, e-mail ou nome) e qual conta continua igual, e o registro guarda o lead, a
     conta e o critério (`lead_repetido_excluido`); o motivo continua pedido. Toques: os
     mesmos de antes;
+  - **com a conta igual e algo fora do banco** (instância na Evolution, cliente no Asaas ou caixa no Chatwoot, o
+    `website_token`): a limpeza apagaria a referência sem passar pelo 31 e deixaria a instância ou o cliente órfão lá
+    fora; o lead segue o caminho de antes (o 31 tira o que está lá fora), e a resposta da Central diz o que ele tem fora
+    e que a clínica vai receber o e-mail de encerramento (`sql/213`);
   - **sem a conta igual:** nada muda (o lead sozinho e a clínica de verdade seguem o caminho da DEC-205).
 - **Por quê:** o lead sem aceite não tem contrato a encerrar; a mensagem de encerramento só assusta quem tem a outra
   conta. O caminho de apagar os dados pessoais do lead já existia (a limpeza do lead parado).
 - **Descartado:** um e-mail dizendo que a outra conta continua igual (mais um e-mail para quem não pediu nada); o
   "Excluir agora" do 31 (o lead não tem nada fora do banco, e o caminho guarda o cadastro 5 anos); o
   `rx_clinica_apagar_ja` (é da clínica que aceitou os Termos).
-- **Situação:** vigente. Aplicada no `sql/212`.
-- **Código antigo:** —
-- **Origem:** a clínica em teste com dois cadastros (14/12/2026).
+- **Situação:** vigente. Aplicada no `sql/212`; os três pontos do revisor (o nome sozinho, o telefone genérico e o lead
+  com algo fora do banco) no `sql/213`.
+- **Código antigo:** `sql/212` (a `rx_cadastro_conta_igual` casava também pelo nome sozinho e pelo telefone genérico).
+- **Origem:** a clínica em teste com dois cadastros (14/12/2026); a revisão do `sql/212` (15/12/2026).
 - **Mapa:** [central](mapa/central.md), [clientes](mapa/clientes.md)
