@@ -282,17 +282,29 @@ Cada ponto leva o rótulo dele: [anotação], [risco aceito, DEC-NNN] ou [pendê
    saíram no `sql/215`.
 9. **[anotação, DEC-355]** **A Evolution que não devolve o `ownerJid`:** sem ler o número, a vigia não compara e não religa a
    assistente parada pela desconexão (fechado na dúvida), e o status do painel e o go-live seguem sem comparar; o Jean recebe só o alerta
-   de sempre. Não há reserva porque a documentação oficial não traz outro caminho (pesquisado em 12/12/2026, a Evolution
-   em uso é a `evoapicloud/evolution-api:v2.3.8`, a imagem que a DEC-243 pôs e que o Jean conferiu no Compose da
-   Evolution no Dokploy em 04/12/2026, DEC-255; registrada no `docs/inventario.md`): o `GET /instance/connectionState/{instanceName}` devolve só o
-   `instanceName` e o `state` (`open`, `close`, `connecting`), sem o número
-   (<https://docs.evolutionfoundation.com.br/evolution-api/get-connection-state>); o `GET /instance/fetchInstances` está
-   documentado (para a 2.3.7) só com `instanceName`, `status`, `qrcode` e `connectionStatus`, sem o `ownerJid` nem
-   outro campo de número (<https://docs.evolutionfoundation.com.br/evolution-api/fetch-all-instances>); e o evento
-   `CONNECTION_UPDATE` do webhook aparece na lista dos eventos, sem o conteúdo descrito
-   (<https://docs.evolutionfoundation.com.br/evolution-api/configuration/webhooks>). As páginas antigas da v2
-   (`doc.evolution-api.com/v2/api-reference/...`) não existem mais (404). O `ownerJid` que o 23 lê vem da resposta real
-   da Evolution, não da documentação. Se o caso aparecer, o caminho é conferir a resposta da instância daquela clínica.
+   de sempre. Os três leem o número do mesmo jeito, no `GET /instance/fetchInstances` da instância: o go-live no "Resolver
+   inbox", o status do painel no "Conferir o número conectado" e a vigia no "Mudou a conexão?", todos pelo `ownerJid` (e o
+   `owner`, o nome da v1, como reserva), com o `@s.whatsapp.net` e o `:NN` do aparelho tirados; o 24 não lê o número.
+   **A documentação oficial não traz o número** (pesquisado de novo em 15/12/2026; a Evolution em uso é a
+   `evoapicloud/evolution-api:v2.3.8`, a imagem que a DEC-243 pôs e que o Jean conferiu no Compose da Evolution no Dokploy
+   em 04/12/2026, DEC-255; registrada no `docs/inventario.md`): o `GET /instance/connectionState/{instanceName}` devolve só
+   o `instanceName` e o `state` (<https://docs.evolutionfoundation.com.br/evolution-api/get-connection-state>); o
+   `fetchInstances` está documentado (para a 2.3.7) só com `instanceName`, `status`, `qrcode` e `connectionStatus`, sem
+   exemplo (<https://docs.evolutionfoundation.com.br/evolution-api/fetch-all-instances>); a criação da instância recebe o
+   `number` e não devolve número conectado (<https://docs.evolutionfoundation.com.br/evolution-api/create-instance>); o
+   `CONNECTION_UPDATE` do webhook aparece na lista dos eventos, sem o conteúdo
+   (<https://docs.evolutionfoundation.com.br/evolution-api/configuration/webhooks>); as páginas antigas da v2
+   (`doc.evolution-api.com/v2/api-reference/...`) seguem fora do ar (404). **O código da versão em uso confirma o
+   `ownerJid`** (o repositório oficial, <https://github.com/EvolutionAPI/evolution-api>, a tag `2.3.8`, lido em
+   15/12/2026): no `prisma/postgresql-schema.prisma`, a tabela `Instance` tem o `ownerJid` (e o `number`, o `profileName`
+   e o `profilePicUrl`; não há `owner`); no `whatsapp.baileys.service.ts`, ao abrir a conexão, a Evolution grava no
+   `ownerJid` o número que leu o código (`this.client.user.id`, sem o `:NN`, com o `@s.whatsapp.net`) e manda o mesmo no
+   `wuid` do `CONNECTION_UPDATE`; no `instance.controller.ts` e no `monitor.service.ts`, o `fetchInstances` devolve a linha
+   inteira da `Instance`, com o `ownerJid`, e o `connectionState`, só o estado. O `number` **não** serve de reserva: é o
+   número dado na criação da instância (o do código de números), não o que conectou, e esconderia justamente o outro
+   número. Por isso o 23 fica como está. Se o caso aparecer (o `ownerJid` vazio com o WhatsApp aberto), o caminho é
+   conferir a resposta do `fetchInstances` daquela clínica (o mesmo nó do 23 que já a lê), sem copiar a chave para fora
+   do n8n.
 10. **[anotação, DEC-386]** **A clínica interna da RXSync sai da vigia pelo código (`CLI-000`):** ela não tem a marca
    `interna` no cadastro, e marcá-la mudaria a cobrança e os outros workflows que olham a marca. O 23 e o 05 deixam de fora
    a `CLI-000` e qualquer clínica com `interna` = SIM; uma clínica interna nova precisa da marca para ficar fora.

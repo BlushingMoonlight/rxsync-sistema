@@ -619,7 +619,7 @@
           "mappingMode": "defineBelow",
           "value": {
             "categoria": "clientes",
-            "texto": "=🔒 Teste encerrado, assistente pausada\n\n{{ $('Classificar').item.json.nome_exibicao }}\nCliente: {{ $('Classificar').item.json.cliente_id }}\nPlano: {{ $('Classificar').item.json.plano }} — R$ {{ $('Classificar').item.json.valor_mensal }}/mês\n\nLink de pagamento enviado pelo Asaas (workflow 30). Quando pagar, o status vira Pago sozinho e o workflow 25 religa sozinho."
+            "texto": "=🔒 Teste encerrado, assistente pausada\n\n{{ $('Classificar').item.json.nome_exibicao }}\nCliente: {{ $('Classificar').item.json.cliente_id }}\nPlano: {{ $('Classificar').item.json.plano }} — R$ {{ $('Classificar').item.json.valor_mensal }}/mês\n\n{{ $('Classificar').item.json.asaas_api ? 'Link de pagamento enviado pelo Asaas (workflow 30).' : 'Sem o endereço do Asaas no banco (DEC-391): a cobrança não saiu agora; a falha está na Central.' }} Quando pagar, o status vira Pago sozinho e o workflow 25 religa sozinho."
           },
           "matchingColumns": [],
           "schema": [
