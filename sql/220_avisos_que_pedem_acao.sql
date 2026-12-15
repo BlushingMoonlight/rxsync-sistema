@@ -59,6 +59,8 @@ BEGIN
     NEW.lido_em := COALESCE(NEW.lido_em, now());
   ELSIF NEW.lido_em IS NULL THEN
     -- 3) o repetido ainda não lido: o novo leva as vezes dele, e o antigo vai para o Histórico.
+    -- A trava pela chave: dois avisos iguais ao mesmo tempo entram um depois do outro, e o segundo vê o primeiro.
+    PERFORM pg_advisory_xact_lock(hashtext('central_avisos:' || COALESCE(NEW.tipo, '') || ':' || COALESCE(NEW.cliente_id, '') || ':' || COALESCE(NEW.falha_id::text, '')));
     WITH juntados AS (
       UPDATE central_avisos SET lido_em = now()
        WHERE lido_em IS NULL AND tipo = NEW.tipo AND cliente_id = NEW.cliente_id AND falha_id IS NOT DISTINCT FROM NEW.falha_id

@@ -389,7 +389,7 @@ correspondente.
 | [DEC-393](#dec-393) | A vigia do 23 pede o connect da Evolution uma vez por queda quando o WhatsApp fica em close sem código desta queda (a 2.3.8 retoma a sessão guardada, sem QR), com o token da própria instância, nunca a chave geral; o e-mail à clínica espera a checagem seguinte; a volta fica registrada | vigente | — |
 | [DEC-394](#dec-394) | A Política v39: o Google Ads sai do site (a conta foi encerrada em 14/12/2026); a `rx_politica_vigente` passa à v39, com a v38 aceita | vigente | — |
 | [DEC-395](#dec-395) | O primeiro uso da clínica sem agenda em sistema: antes do número, o primeiro acesso pergunta pelas consultas já marcadas (lançar antes, em Agenda › Nova consulta ou por fotos à equipe; ou a confirmação de que a agenda está vazia); "Sobre a clínica" pede quem atende e a duração da consulta; o e-mail e o aviso do teste novo dizem lançar antes de conectar | vigente | — |
-| [DEC-405](#dec-405) | A trava da publicação no banco: a `rx_aplicar_sql` aplica um pedido de cada vez (`pg_advisory_xact_lock`, até 6 minutos de espera, `sql/221`); o erro de dois pedidos do mesmo arquivo juntos relê o estado (aplicado, ou "a próxima publicação confere"), sem mandar corrigir o arquivo | vigente | — |
+| [DEC-405](#dec-405) | A trava da publicação no banco: a `rx_aplicar_sql` aplica um pedido de cada vez (`pg_advisory_xact_lock`, até 4 minutos de espera, `sql/221`); o erro de dois pedidos do mesmo arquivo juntos relê o estado (aplicado, ou "a próxima publicação confere"), sem mandar corrigir o arquivo | vigente | — |
 | [DEC-404](#dec-404) | Os avisos da Central em dois grupos, numa regra só (`rx_aviso_pede_acao`, `sql/220`): "Pede ação" (o contador e a lista) e "Registro" (nasce lido e vai para o Histórico dos Avisos, 90 dias); o repetido não lido vira um só com "N vezes"; o par fecha o aberto (WhatsApp, atraso, falha); a limpeza de 15/12 sem apagar nada | vigente | — |
 | [DEC-403](#dec-403) | O plano do meio se chama "Gestão" em todo lugar (o site, os Termos v17, a Política v40, o painel, a Central, os e-mails, os avisos, o assistente e a Maria), ao lado do "Essencial" e do "Enterprise"; o gravado continua "Gestao" (`sql/219`); a clínica em teste com "Excluir agora" ou "Aguardando dados" mostra o status; o Registro e os avisos antigos mostram "Gestão" | vigente | — |
 | [DEC-402](#dec-402) | O plano e a situação que a Central mostra, numa regra só (`sql/218`): "Gestão" com o acento (`rx_plano_nome`; o gravado continua "Gestao"), e a clínica no teste grátis em curso (`rx_teste_em_curso`) com o plano "Teste (Gestão)" e a situação "Em teste até dd/mm/aaaa" (`rx_central_plano`, `rx_central_situacao`) em Clientes, na busca, na ficha, em Uso, no Financeiro, em Indicações e no cartão do assistente; o e-mail do teste (25) e o aviso da troca de plano sem "Gestao" | vigente | — |
@@ -12389,7 +12389,9 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
   - **a trava no banco** (o molde da `ml.aplicar_sql` da Maria): a `rx_aplicar_sql` do `sql/221` pega
     `pg_advisory_xact_lock(hashtext('rx_aplicar_sql'))` depois de conferir o token e o nome e antes de olhar o
     `deploy_sql`; vale até o fim da transação. O segundo pedido espera o primeiro e recebe "ja_aplicado". A espera tem
-    limite próprio, de 6 minutos (o SQL mais longo leva até 5, DEC-122; a Action espera até 20): passou, o pedido para
+    limite próprio, de 4 minutos, menos que os 5 minutos que a Action espera cada resposta (`scripts/retentativa.mjs`),
+    para a mensagem certa chegar a ela (o SQL mais longo leva até 5, DEC-122; se o outro passar disso, a próxima
+    publicação confere): passou, o pedido para
     com "Outra publicação ainda está aplicando um SQL no banco", sem rodar nada. Depois da trava, o limite de espera
     volta ao de antes. O `verificar.mjs` acusa a última `rx_aplicar_sql` sem a trava antes do `deploy_sql`;
   - **a mensagem certa no caso que sobra:** o erro da chave repetida do `deploy_sql` e o da espera que acabou não mandam
@@ -12441,7 +12443,7 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
   só pelo tipo (dois e-mails ou dois pedidos de demonstração diferentes virariam um).
 - **Situação:** vigente. Aplicada no `sql/220` e no par do `rxsync` (a tela Avisos da Central).
 - **Origem:** a proposta de 15/12/2026 e a aprovação do Jean (15/12/2026, 19h00).
-- **Mapa:** [central](mapa/central.md)
+- **Mapa:** [central](mapa/central.md), [sistema](mapa/sistema.md), [banco](mapa/banco.md)
 
 ### DEC-403
 **O plano do meio se chama "Gestão" em todo lugar**

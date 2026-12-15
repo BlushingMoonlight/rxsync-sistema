@@ -8,7 +8,9 @@ SET LOCAL statement_timeout = '60s';
 --   'rx_aplicar_sql')), que vale até o fim da transação. Dois pedidos que chegam juntos ao banco (a rodada que a Action deu
 --   por perdida ainda rodando quando a seguinte manda o mesmo arquivo) esperam um pelo outro, e o segundo recebe
 --   "ja_aplicado", em vez de rodar o SQL ao mesmo tempo e parar na chave do deploy_sql.
---   A espera pela trava tem limite próprio: 6 minutos (o SQL mais longo leva até 5, DEC-122; a Action espera até 20).
+--   A espera pela trava tem limite próprio: 4 minutos, menos que os 5 minutos que a Action espera cada resposta
+--   (scripts/retentativa.mjs), para a mensagem certa chegar a ela. O SQL mais longo leva até 5 (DEC-122): se o outro
+--   passar disso, nada roda agora e a próxima publicação confere.
 --   Passou disso, o pedido para com a mensagem "Outra publicação ainda está aplicando um SQL no banco", sem rodar nada;
 --   depois da trava, o limite de espera volta ao de antes (cada SQL do 054 em diante põe o seu).
 -- Quem usa: o workflow 00 (Aplicar SQL), chamado pela Action "Publicar no banco e no n8n" (scripts/aplicar_sql.mjs).
@@ -26,10 +28,10 @@ BEGIN
   END IF;
   -- sql/221 (DEC-405): um pedido de cada vez; o segundo espera o primeiro terminar e vê o arquivo já anotado.
   BEGIN
-    PERFORM set_config('lock_timeout', '6min', true);
+    PERFORM set_config('lock_timeout', '4min', true);
     PERFORM pg_advisory_xact_lock(hashtext('rx_aplicar_sql'));
   EXCEPTION WHEN lock_not_available THEN
-    RAISE EXCEPTION 'Outra publicação ainda está aplicando um SQL no banco (esperei 6 minutos). Nada de % rodou agora.', arq;
+    RAISE EXCEPTION 'Outra publicação ainda está aplicando um SQL no banco (esperei 4 minutos). Nada de % rodou agora.', arq;
   END;
   PERFORM set_config('lock_timeout', v_espera, true);
   IF EXISTS (SELECT 1 FROM deploy_sql WHERE arquivo = arq) THEN
@@ -40,4 +42,4 @@ BEGIN
   INSERT INTO deploy_sql (arquivo, hash) VALUES (arq, md5(conteudo));
   RETURN 'aplicado';
 END $$;
-COMMENT ON FUNCTION rx_aplicar_sql(text, text, text) IS 'Workflow 00: aplica um arquivo de sql/ uma vez só, inteiro ou nada, e anota em deploy_sql; um pedido de cada vez (a trava, com até 6 minutos de espera; DEC-405, sql/221).';
+COMMENT ON FUNCTION rx_aplicar_sql(text, text, text) IS 'Workflow 00: aplica um arquivo de sql/ uma vez só, inteiro ou nada, e anota em deploy_sql; um pedido de cada vez (a trava, com até 4 minutos de espera; DEC-405, sql/221).';

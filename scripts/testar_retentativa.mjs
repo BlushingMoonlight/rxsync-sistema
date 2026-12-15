@@ -39,7 +39,7 @@ const srv = http.createServer((req, res) => {
     if (passo === 'erro_sql') return resp(200, { ok: false, erro: 'syntax error at or near "x"' });
     // DEC-405: o outro pedido do mesmo arquivo gravou antes (a chave repetida) ou a espera pela trava acabou.
     if (passo === 'chave_repetida') { aplicados[b.arquivo] = md5(b.sql); return resp(200, { ok: false, erro: 'duplicate key value violates unique constraint "deploy_sql_pkey"' }); }
-    if (passo === 'trava_ocupada') return resp(200, { ok: false, erro: 'Outra publicação ainda está aplicando um SQL no banco (esperei 6 minutos). Nada de ' + b.arquivo + ' rodou agora.' });
+    if (passo === 'trava_ocupada') return resp(200, { ok: false, erro: 'Outra publicação ainda está aplicando um SQL no banco (esperei 4 minutos). Nada de ' + b.arquivo + ' rodou agora.' });
     // O rx_aplicar_sql: roda e grava em deploy_sql na mesma transação; o que já está lá não roda de novo.
     const ja = aplicados[b.arquivo];
     if (!ja) aplicados[b.arquivo] = md5(b.sql);
