@@ -17,8 +17,8 @@ todo mês. Decisão: [DEC-210](decisoes.md#dec-210).
   (FAQPage), que começam por "O que é a RXSync?", "Para quem é?", "Quanto custa?" e "Como funciona?", com a resposta
   na primeira frase.
 - **Guias:** cada um começa por uma frase que responde ao título (a mudança de texto vai num PR por guia).
-- **Não fazemos:** `llms.txt` (nenhum desses assistentes o usa hoje), texto escondido, página feita só para robô ou
-  qualquer outro truque.
+- **O `llms.txt`:** o site tem (DEC-408, a pedido do Jean); ninguém espera efeito. **Não fazemos:** texto escondido, página
+  feita só para robô ou qualquer outro truque.
 
 ## Uma vez só: o Bing Webmaster Tools
 
