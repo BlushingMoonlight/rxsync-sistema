@@ -364,6 +364,13 @@ Nunca escritos aqui. Só marcadores, que vêm da tabela oficial no Merge:
 - revisar em: 2027-06-15
 - origem: o recurso "medicos" do Gestão (docs/mapa/planos.md; DEC-103; o teste com tudo do Gestão, DEC-166; liberar um recurso é da Central, nunca promessa dela, DEC-392), 15/12/2026
 
+### Uma mensagem automática no WhatsApp da clínica atrapalha a assistente?
+- id: R-044
+- resposta: A assistente não responde à mensagem que sai do próprio WhatsApp da clínica, então ela não conversa com a mensagem automática. Mas, quando essa mensagem fica registrada como enviada pela clínica, a assistente entende que a equipe assumiu aquela conversa e fica pelo menos 12 horas sem responder nela: o que o paciente escrever nesse tempo fica para a equipe. Nas outras conversas, ela segue atendendo. Por isso, recomendamos mandar a mensagem de Boas Festas num horário em que a equipe consiga acompanhar as respostas e, enquanto a assistente atende, deixar desligadas as mensagens automáticas do WhatsApp Business, como a saudação e a ausência.
+- site: sim
+- revisar em: 2027-06-15
+- origem: a pergunta de uma clínica, 16/12/2026; o workflow 10 ("Mensagem é nova?" não responde ao fromMe; "Verificar silêncio humano", DEC-272: 12 horas caladas depois da mensagem que sai do celular da clínica)
+
 ## O que ela nunca diz
 - As palavras que o CFM não deixa dizer: "melhor", "garante", "100%", "nunca erra", "substitui a secretária", "sem
   risco de bloqueio", "aprovado pelo CFM", "deixa a clínica em conformidade", nem um número de queda de faltas ("reduz
