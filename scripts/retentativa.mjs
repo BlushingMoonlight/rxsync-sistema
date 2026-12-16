@@ -46,7 +46,7 @@ const ARQ = process.env.RETENTATIVA_ARQ || '';
 let restamLocal = ORCAMENTO;
 function restam() {
   if (!ARQ) return restamLocal;
-  try { const n = JSON.parse(fs.readFileSync(ARQ, 'utf8')).restam; return Number.isInteger(n) && n >= 0 ? n : ORCAMENTO; } catch { return ORCAMENTO; }
+  try { const n = JSON.parse(fs.readFileSync(ARQ, 'utf8')).restam; return Number.isInteger(n) && n >= 0 ? n : restamLocal; } catch { return restamLocal; }
 }
 function gastar() {
   const n = Math.max(0, restam() - 1);
