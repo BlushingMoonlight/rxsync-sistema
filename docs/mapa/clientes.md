@@ -309,6 +309,14 @@ Cada ponto leva o rótulo dele: [anotação], [risco aceito, DEC-NNN] ou [pendê
    `interna` no cadastro, e marcá-la mudaria a cobrança e os outros workflows que olham a marca. O 23 e o 05 deixam de fora
    a `CLI-000` e qualquer clínica com `interna` = SIM; uma clínica interna nova precisa da marca para ficar fora.
 
+11. **[anotação, DEC-411]** **A caixa do WhatsApp nasce antes de ir ao cadastro.** O "Criar instância" do 23 (no primeiro
+   pedido do código) cria a instância com `chatwootAutoCreate`, e a Evolution cria no Chatwoot a caixa `Channel::Api`; o
+   cadastro só recebe o `inbox_id` e o `inbox_id_whatsapp` no go-live, quando o "Resolver inbox" acha a caixa pelo webhook
+   da instância. Até lá, a clínica em implantação tem a caixa no Chatwoot e o cadastro vazio (a CLI-915, em 16/12/2026),
+   e a volta dela reaproveita a mesma caixa. **Falta:** a exclusão de quem nunca foi ao ar (o 25) apaga a instância e só
+   as caixas do cadastro (vazias), e a caixa `Channel::Api` fica no Chatwoot, sem dono; a correção (achar a caixa pela
+   instância também na exclusão) passa pelo fluxo antes.
+
 **Saiu da lista no `sql/100` (DEC-212):** o link antigo do painel (`?t=`), que abria sem senha: o 24, o 12, o 13, o 23 e o 32 só aceitam a sessão (e o código de uso único do 10, do 13 e do 26).
 
 **Saíram da lista no PR B da #191:** a versão dos termos que vinha do navegador (o 20 grava a vigente do banco, N-62).
@@ -323,6 +331,7 @@ O link de pagamento que a equipe pede e não sai solta a reserva na hora (item 2
 
 Decisões do [registro](../decisoes.md) que valem para esta página. Decisão nova que mexe nesta parte do sistema entra aqui também (DEC-008).
 
+- [DEC-411](../decisoes.md#dec-411) · A caixa do WhatsApp só vai ao cadastro no go-live (a CLI-915 fica vazia até lá); saem as caixas de teste que não existem mais (`sql/226`)
 - [DEC-376](../decisoes.md#dec-376) · O Pacote C da #265: a coluna `cadastro.token_autoedicao` passa a `chave_interna` (`sql/203`); os workflows 21, 23, 24 e 25 leem e gravam pelo nome novo
 - [DEC-019](../decisoes.md#dec-019) · Qual credencial do Chatwoot envia cada mensagem
 - [DEC-020](../decisoes.md#dec-020) · Clínica de teste interna dentro da produção

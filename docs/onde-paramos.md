@@ -75,6 +75,9 @@ este resumo divergir delas, valem elas. As decisões, uma linha cada, estão no 
   pergunta à RXSync o estado de uma clínica ou de um lead que ela já conhece (o workflow 49, `sql/225`), só leitura, com
   uma chave separada da de escrita e a lista fixa de campos. Desligado até a chave de leitura, o lado da Maria
   (`rxsync.estado`, no `marialuisa-sistema`) e o SQL que liga a `maria_estado`.
+- DEC-411 (16/12/2026): a caixa do WhatsApp da clínica nasce no Chatwoot ao pedir o código e só vai ao cadastro no
+  go-live (a CLI-915, em implantação, reaproveita a sua); saíram do cadastro as caixas de teste 40 e 42, que não existiam
+  mais (`sql/226`).
 - A fila (DEC-245; nenhuma Issue sem etapa): #220, o Reservio (a parte 1 saiu, DEC-365; da parte 2, saiu o assistente de gestão escolher o serviço do Reservio, DEC-368, com a grade do Reservio e a remarcação sem serviço, DEC-371, e o servidor das perguntas antes de agendar com o Reservio, DEC-375, com a tela no painel, DEC-381 e DEC-383; a agenda por médico com o Reservio fica na fila até uma clínica precisar (DEC-382); fica o resto da parte 2 e a parte P da #168); #66, o Asaas
   na produção desde o `sql/205` (DEC-388, #323), com a credencial "Asaas" e sem o resto do sandbox nos workflows e no mapa (DEC-390) nem a reserva do sandbox nos nós Code (sem o endereço do banco, nada vai ao Asaas, DEC-391), e com o teste de R$ 5 e a nota fiscal ainda abertos; #168, o roteiro final de testes do Jean; #94, a senha
   própria dos avisos internos; #265, a padronização dos nomes. A #89 e a #167 acompanham todas. O detalhe das tarefas
