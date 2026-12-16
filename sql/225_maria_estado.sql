@@ -55,7 +55,7 @@ COMMENT ON COLUMN maria_estado_registro.id IS 'O número da chamada.';
 COMMENT ON COLUMN maria_estado_registro.chamado_em IS 'Quando a Maria perguntou; a linha sai em 90 dias.';
 COMMENT ON COLUMN maria_estado_registro.tipo IS 'clinica ou lead (nulo quando o corpo veio errado).';
 COMMENT ON COLUMN maria_estado_registro.ref_externa IS 'O código perguntado (CLI-NNN, o número do mini teste ou do pedido, CHAT-NNN), até 100 letras; nulo quando o corpo veio errado.';
-COMMENT ON COLUMN maria_estado_registro.resultado IS 'O código HTTP devolvido: 200, 400, 404 ou 429.';
+COMMENT ON COLUMN maria_estado_registro.resultado IS 'O código HTTP devolvido: 200, 400, 404, 429 ou 503 (a resposta passaria de 1 KB).';
 CREATE INDEX IF NOT EXISTS maria_estado_registro_chamado_ix ON maria_estado_registro (chamado_em);
 CREATE INDEX IF NOT EXISTS maria_estado_registro_ref_ix ON maria_estado_registro (ref_externa, chamado_em);
 
