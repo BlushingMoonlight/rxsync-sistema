@@ -389,7 +389,7 @@ correspondente.
 | [DEC-393](#dec-393) | A vigia do 23 pede o connect da Evolution uma vez por queda quando o WhatsApp fica em close sem código desta queda (a 2.3.8 retoma a sessão guardada, sem QR), com o token da própria instância, nunca a chave geral; o e-mail à clínica espera a checagem seguinte; a volta fica registrada | vigente | — |
 | [DEC-394](#dec-394) | A Política v39: o Google Ads sai do site (a conta foi encerrada em 14/12/2026); a `rx_politica_vigente` passa à v39, com a v38 aceita | vigente | — |
 | [DEC-395](#dec-395) | O primeiro uso da clínica sem agenda em sistema: antes do número, o primeiro acesso pergunta pelas consultas já marcadas (lançar antes, em Agenda › Nova consulta ou por fotos à equipe; ou a confirmação de que a agenda está vazia); "Sobre a clínica" pede quem atende e a duração da consulta; o e-mail e o aviso do teste novo dizem lançar antes de conectar | vigente | — |
-| [DEC-412](#dec-412) | A exclusão de quem nunca foi ao ar (o 25 e o 31) apaga também a caixa do WhatsApp que não está no cadastro, achada no Chatwoot só pelo webhook que termina na instância (nunca pelo nome) e recusada se estiver no cadastro de outra clínica; sem caixa, o "Apagar inbox WhatsApp" não roda (antes, `/inboxes/0`) | vigente | — |
+| [DEC-412](#dec-412) | A exclusão de quem nunca foi ao ar (o 25 e o 31) apaga também a caixa do WhatsApp que não está no cadastro, achada no Chatwoot só pelo webhook que termina na instância (nunca pelo nome), só com uma caixa assim (duas ou mais: nenhuma), e recusada se estiver no cadastro de outra clínica ou se outro cadastro tiver a mesma instância; sem caixa, o "Apagar inbox WhatsApp" não roda (antes, `/inboxes/0`) | vigente | — |
 | [DEC-411](#dec-411) | A caixa do WhatsApp nasce no Chatwoot ao pedir o código (a Evolution cria) e só vai ao cadastro no go-live, que a acha pela instância: nada é gravado antes (a CLI-915); saem do cadastro as caixas de teste que não existem mais (a 40 e a 42, `sql/226`) | vigente | — |
 | [DEC-410](#dec-410) | A Maria pergunta à RXSync o estado de uma clínica ou de um lead que ela já conhece (workflow 49, `POST /webhook/maria/estado`, `sql/225`): uma chave só de leitura, separada da de escrita; a lista fixa de campos, só leitura, sem paciente, contato nem valor (da cobrança, só em dia ou atrasada há N dias); limite, registro de 90 dias; nasce desligada | vigente | Q-API-1 a Q-API-5 |
 | [DEC-409](#dec-409) | A #265 (a padronização dos nomes) fechada: o Pacote E (a credencial do Asaas) já tinha saído com a DEC-388 e a DEC-390, como "Asaas"; os documentos de `docs/nomes/` e a DEC-239 passam a dizer isso, sem mudar nenhum nome | vigente | #265 |
@@ -12396,8 +12396,10 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
   - **No 25 e no 31, o mesmo conserto:** o "Ler token do Chatwoot (contatos)" lê também as caixas gravadas no cadastro
     das outras clínicas (`inbox_id`, `inbox_id_whatsapp` e `inbox_id_teste`). Sem a caixa do WhatsApp no cadastro e com
     a instância, o "Achar contatos da clínica" lista as caixas do Chatwoot e acha a da clínica **só** pelo
-    `webhook_url` que termina em `/<instância>` (a 1ª regra do "Resolver inbox" do 23; nunca pelo nome); a que estiver no
-    cadastro de outra clínica é recusada e fica. A caixa achada entra nos contatos a apagar (as proteções da DEC-149
+    `webhook_url` que termina em `/<instância>` (a 1ª regra do "Resolver inbox" do 23; nunca pelo nome). Só apaga com
+    **exatamente uma** caixa assim: com duas ou mais, nenhuma é apagada (nem as conversas são lidas) e o "Conferir
+    exclusão" diz `caixa_ambigua: <ids>`. A única achada é recusada e fica quando está no cadastro de outra clínica (os ids
+    comparam como número: "038" é a 38) ou quando outro cadastro tem a mesma `instancia_evolution`. A caixa achada entra nos contatos a apagar (as proteções da DEC-149
     continuam) e no "Apagar inbox WhatsApp".
   - **Sem caixa, sem chamada:** o nó novo "Tem caixa do WhatsApp?" só deixa o "Apagar inbox WhatsApp" rodar com uma
     caixa; sem ela (nenhuma achada, recusada, ou o Chatwoot fora), segue como antes, sem a `/inboxes/0`, e o "Conferir
@@ -12409,7 +12411,8 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
   nome (a 2ª e a 3ª regras do 23 servem ao go-live, não para apagar); apagar a caixa antes da instância (a ordem não
   importa: a caixa fica no Chatwoot depois de a instância sair).
 - **Situação:** vigente. Cenários `25_caixa_achada_pela_instancia`, `25_caixa_de_outra_clinica_recusada`,
-  `25_caixa_sem_webhook_igual` e `31_caixa_achada_pela_instancia`.
+  `25_caixa_sem_webhook_igual`, `25_caixa_duas_com_webhook_igual`, `25_caixa_instancia_de_outra_clinica`,
+  `31_caixa_achada_pela_instancia` e `31_caixa_duas_com_webhook_igual`.
 - **Origem:** o pedido do orquestrador de 16/12/2026 (a pendência da DEC-411, ponto 11 do mapa de clientes).
 - **Mapa:** [clientes](mapa/clientes.md), [financeiro](mapa/financeiro.md)
 

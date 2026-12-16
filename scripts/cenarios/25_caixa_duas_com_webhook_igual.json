@@ -1,0 +1,121 @@
+{
+  "_sobre": "Workflow 25 (DEC-412): a clínica que sai (CLI-SAI, em implantação, sumiu antes de conectar) tem a instância cli-sai e nenhuma caixa do WhatsApp no cadastro (só vai no go-live, DEC-411); a caixa do teste é a 41. No Chatwoot, a 37 e a 38 têm as duas o webhook terminando em \"/cli-sai\". Esperado: nenhuma das duas é apagada (nem as conversas, nem o DELETE), o \"Apagar inbox WhatsApp\" não roda e o \"Conferir exclusão\" diz \"caixa_ambigua: 37, 38\"; a caixa do teste segue como antes. (antes: psql -c \"INSERT INTO config_segredos (nome, valor) VALUES ('chatwoot_token', 'token-de-teste') ON CONFLICT (nome) DO UPDATE SET valor = EXCLUDED.valor; INSERT INTO cadastro (cliente_id, email, status, ativo, instancia_evolution) VALUES ('CLI-SAI', 'sai@clinica.test', 'Em implantação', 'NAO', 'cli-sai')\")",
+  "inicio": "Apagar instância Evolution",
+  "itens": [
+    {
+      "acao": "expurgar",
+      "cliente_id": "CLI-SAI",
+      "nome_exibicao": "Clínica Sai",
+      "motivo": "abandono",
+      "hoje": "@DIA+0@",
+      "instancia": "cli-sai",
+      "inbox_whatsapp": "",
+      "inbox_teste": "41",
+      "asaas_api": "https://api.asaas.com/v3"
+    }
+  ],
+  "fixos": {
+    "Classificar": [
+      {
+        "acao": "expurgar",
+        "cliente_id": "CLI-SAI",
+        "nome_exibicao": "Clínica Sai",
+        "motivo": "abandono",
+        "hoje": "@DIA+0@",
+        "instancia": "cli-sai",
+        "inbox_whatsapp": "",
+        "inbox_teste": "41",
+        "asaas_api": "https://api.asaas.com/v3"
+      }
+    ]
+  },
+  "simular": {
+    "Apagar instância Evolution": [
+      {
+        "statusCode": 200
+      }
+    ],
+    "Apagar inbox WhatsApp": [
+      {
+        "statusCode": 200
+      }
+    ],
+    "Apagar inbox de teste": [
+      {
+        "statusCode": 200
+      }
+    ],
+    "Cancelar assinatura no Asaas": [
+      {
+        "statusCode": 404
+      }
+    ],
+    "Cancelar taxa no Asaas": [
+      {
+        "statusCode": 404
+      }
+    ]
+  },
+  "ate": "Conferir exclusão",
+  "http": {
+    "GET /api/v1/accounts/1/inboxes": {
+      "statusCode": 200,
+      "body": {
+        "payload": [
+          {
+            "id": 37,
+            "name": "Clínica Sai",
+            "channel_type": "Channel::Api",
+            "webhook_url": "https://evolution.exemplo.test/chatwoot/webhook/cli-sai"
+          },
+          {
+            "id": 38,
+            "name": "Outro nome",
+            "channel_type": "Channel::Api",
+            "webhook_url": "https://evolution.exemplo.test/chatwoot/webhook/cli-sai/"
+          }
+        ]
+      }
+    },
+    "GET /api/v1/profile": {
+      "statusCode": 200,
+      "body": {
+        "id": 7,
+        "accounts": [
+          {
+            "id": 1,
+            "role": "administrator"
+          }
+        ]
+      }
+    },
+    "GET /api/v1/accounts/1/conversations?inbox_id=38&status=all&page=1": {
+      "statusCode": 200,
+      "body": {
+        "data": {
+          "payload": []
+        }
+      }
+    },
+    "GET /api/v1/accounts/1/conversations?inbox_id=41&status=all&page=1": {
+      "statusCode": 200,
+      "body": {
+        "data": {
+          "payload": []
+        }
+      }
+    }
+  },
+  "_espera": [
+    "Tem caixa do WhatsApp? [saída 1]",
+    "\"inbox_whatsapp\":\"sem caixa (caixa_ambigua: 37, 38)\"",
+    "DELETE https://rxsync-chatwoot-7680ea-187-127-49-110.sslip.io/api/v1/accounts/1/inboxes/41"
+  ],
+  "_nao_espera": [
+    "https://rxsync-chatwoot-7680ea-187-127-49-110.sslip.io/api/v1/accounts/1/inboxes/37",
+    "https://rxsync-chatwoot-7680ea-187-127-49-110.sslip.io/api/v1/accounts/1/inboxes/38",
+    "https://rxsync-chatwoot-7680ea-187-127-49-110.sslip.io/api/v1/accounts/1/inboxes/0",
+    "inbox_id=37",
+    "inbox_id=38"
+  ]
+}
