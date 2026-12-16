@@ -285,7 +285,7 @@ flowchart LR
 | 400 `{erro: "campo", campo}` | o corpo não é `{tipo, ref}` (`marca` ou outro campo, o tipo fora de `clinica` e `lead`, o `ref` vazio, mais de 2 KB) |
 | 401 `{erro: "chave"}` | a chave não bate com o SHA-256 da chave de leitura (a de escrita, do 46 e do 48, também recebe 401) |
 | 404 `{erro: "desconhecido"}` | o código não passou pela `maria_saida`, a pessoa pediu para parar, a clínica não conta nos totais (a interna) ou não existe: o mesmo 404 |
-| 429 `{erro: "limite", tente_depois_s}` | mais de 60 num minuto, ou o mesmo código 2 vezes em 10 segundos |
+| 429 `{erro: "limite", tente_depois_s}` | mais de 60 num minuto, ou o mesmo código 2 vezes em 10 segundos (contados sob duas travas do banco, a do limite geral e a do código, `sql/228`, DEC-415: duas chamadas ao mesmo tempo não passam juntas) |
 | 503 | desligado ou o banco fora: a Maria segue sem a consulta |
 
 - **Ligado desde o `sql/227` (DEC-413, 16/12/2026):** a chave `maria_estado` da `central_config` nasceu vazia e ligou por SQL num PR, depois da chave de
@@ -823,6 +823,7 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-288](../decisoes.md#dec-288) · O Chatwoot sai do site (o passo 16): sem o chat da equipe e sem o `rxChat.equipe()`; o `?suporte=1` abre a janela do chat do site; a página inicial sem o Chatwoot e sem estilo livre na regra de segurança; o Chatwoot só na `teste.html`; Política v38
 - [DEC-410](../decisoes.md#dec-410) · O workflow 49: a Maria pergunta o estado de uma clínica ou de um lead que ela conhece (`sql/225`), com a chave só de leitura, a lista fixa de campos e o registro de 90 dias; nasce desligado
 - [DEC-413](../decisoes.md#dec-413) · O workflow 49 ligado: a `maria_estado` a SIM (`sql/227`)
+- [DEC-415](../decisoes.md#dec-415) · O limite do 49 com trava: a conta e o registro sob a trava do limite geral e a do código (`sql/228`); o contrato não muda
 - [DEC-341](../decisoes.md#dec-341) · O workflow 48: o `lead.atualizado` da Maria chega à Central (`sql/182`); o lead vai a "Em conversa" ou "Não quis"; ligado pelo `sql/185`
 - [DEC-325](../decisoes.md#dec-325) · De onde a pessoa veio: só o domínio, guardado na aba e mandado com o teste, o chat e o pedido de demonstração; "veio de" na Central › Leads; Política v35 (`sql/172`)
 - [DEC-344](../decisoes.md#dec-344) · O chat do "Fale com o suporte": a origem `suporte` no 45 e no `chat_pedidos`, e a `origem.canal` `suporte` no `chat.iniciado` (`sql/188`); a Maria atende como suporte

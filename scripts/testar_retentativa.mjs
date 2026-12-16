@@ -7,7 +7,10 @@
 //      (DEC-405) relê o estado: aplicado se o arquivo está lá, senão "a próxima publicação confere";
 //   4) o pedido do estado tenta de novo na queda de conexão;
 //   5) a API do n8n: o 502 tenta de novo, o 404 não, criar um workflow (POST /workflows) não, e o limite de novas
-//      tentativas da rodada (ORCAMENTO) para de repetir quando acaba.
+//      tentativas da rodada (ORCAMENTO) para de repetir quando acaba;
+//   6) DEC-416 (as 5 quedas de 16/12/2026 com UND_ERR_CONNECT_TIMEOUT): o fetch passa a ter 30 s para abrir a conexão;
+//      as esperas padrão são 7, somando 8 minutos; o connect timeout tenta de novo e relê o estado antes; o limite da
+//      rodada é dividido entre os passos da Action (o arquivo RETENTATIVA_ARQ): o passo seguinte só gasta o que sobrou.
 // Uso: node scripts/testar_retentativa.mjs (não fala com nada fora desta máquina).
 import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import http from 'node:http';
 import { execFile } from 'node:child_process'; import { createHash } from 'node:crypto';
@@ -51,11 +54,13 @@ await new Promise(r => srv.listen(0, '127.0.0.1', r));
 const porta = srv.address().port;
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rx-retentativa-'));
 const env = { ...process.env, N8N_URL: `http://127.0.0.1:${porta}`, N8N_API_KEY: 'k', DEPLOY_TOKEN: 't', RETENTATIVA_ESPERAS: '0,0,0',
-  ACTIONS_ID_TOKEN_REQUEST_URL: `http://127.0.0.1:${porta}/oidc`, ACTIONS_ID_TOKEN_REQUEST_TOKEN: 'x', PUBLICACAO_ESTADO: path.join(dir, 'estado.json') };
+  ACTIONS_ID_TOKEN_REQUEST_URL: `http://127.0.0.1:${porta}/oidc`, ACTIONS_ID_TOKEN_REQUEST_TOKEN: 'x', PUBLICACAO_ESTADO: path.join(dir, 'estado.json'),
+  RETENTATIVA_ARQ: path.join(dir, 'retentativa.json') };
+const limite = n => n === undefined ? fs.rmSync(env.RETENTATIVA_ARQ, { force: true }) : fs.writeFileSync(env.RETENTATIVA_ARQ, JSON.stringify({ restam: n }));
 Object.assign(process.env, env);
 const rodar = (script, ...a) => new Promise(r => execFile('node', [path.join(SCRIPTS, script), ...a], { cwd: dir, env }, (e, out, err) => r({ codigo: e ? e.code || 1 : 0, out: out + err })));
 // Um SQL por rodada: a pasta sql/ fica só com ele (o aplicar_sql.mjs para no primeiro que falha).
-const soEste = (arq, txt = 'SELECT 1;') => { fs.rmSync(path.join(dir, 'sql'), { recursive: true, force: true }); fs.mkdirSync(path.join(dir, 'sql')); fs.writeFileSync(path.join(dir, 'sql', arq), txt); fs.writeFileSync(env.PUBLICACAO_ESTADO, '{}'); };
+const soEste = (arq, txt = 'SELECT 1;') => { fs.rmSync(path.join(dir, 'sql'), { recursive: true, force: true }); fs.mkdirSync(path.join(dir, 'sql')); fs.writeFileSync(path.join(dir, 'sql', arq), txt); fs.writeFileSync(env.PUBLICACAO_ESTADO, '{}'); limite(); };
 try {
   // 1) Gravou e a resposta se perdeu: relê o estado e não manda de novo.
   soEste('001_a.sql'); modo = { '001_a.sql': ['cai_depois'] };
@@ -96,7 +101,14 @@ try {
   quedasEstado = 2; fs.writeFileSync(env.PUBLICACAO_ESTADO, '{}');
   r = await rodar('publicacao.mjs', 'estado');
   ok(quedasEstado === 0 && Object.keys(JSON.parse(fs.readFileSync(env.PUBLICACAO_ESTADO, 'utf8')).aplicados || {}).length > 0, 'estado da publicação: a queda de conexão tenta de novo e lê o estado');
-  // 5) A API do n8n (no próprio processo).
+  // 6a) O limite dividido entre os passos (DEC-416): um passo anterior deixou só 1 nova tentativa; este passo cai sempre e
+  // manda só 2 vezes (não as 4 de um passo sozinho), e o arquivo fica com 0.
+  soEste('009_i.sql'); modo = { '009_i.sql': ['cai_antes', 'cai_antes', 'cai_antes', 'cai_antes'] }; limite(1);
+  r = await rodar('aplicar_sql.mjs');
+  ok(r.codigo !== 0 && envios['009_i.sql'] === 2 && JSON.parse(fs.readFileSync(env.RETENTATIVA_ARQ, 'utf8')).restam === 0 && /acabou o limite/.test(r.out),
+    'o limite da rodada vale para a publicação inteira: o passo seguinte só gasta o que sobrou (2 envios)');
+  // 5) A API do n8n (no próprio processo), com o limite cheio de novo.
+  limite();
   const { api } = await import(path.join(SCRIPTS, 'n8n_api.mjs'));
   const conta = async (roteiro, chamada) => { n8n.pedidos = []; n8n.roteiro = [...roteiro]; let erro = null; try { await chamada(); } catch (e) { erro = e; } return { n: n8n.pedidos.length, erro }; };
   let c = await conta([502, 200], () => api('GET', '/workflows?limit=100', undefined, { repetir: true }));
@@ -107,11 +119,27 @@ try {
   ok(c.n === 1 && c.erro, 'API do n8n: criar um workflow não se repete (1 pedido)');
   c = await conta(['cai', 200], () => api('POST', '/workflows/x/activate', undefined, { repetir: true }));
   ok(c.n === 2 && !c.erro, 'API do n8n: a conexão caída ao ligar tenta de novo (2 pedidos)');
-  // O limite da rodada (6 novas tentativas): já foram 2 acima; este gasta 3 e o seguinte só tem mais 1.
   c = await conta([503, 503, 503, 503], () => api('GET', '/workflows/x', undefined, { repetir: true }));
   ok(c.n === 4 && c.erro, 'API do n8n: 503 que não passa desiste depois de 4 pedidos');
+  // O limite da rodada: sobrou 1 nova tentativa; este pedido vai 2 vezes e para.
+  limite(1);
   c = await conta([503, 503, 503, 503], () => api('GET', '/workflows/y', undefined, { repetir: true }));
   ok(c.n === 2 && c.erro, 'API do n8n: acabou o limite de novas tentativas da rodada, para de repetir (2 pedidos)');
+  // 6) DEC-416: o tempo para abrir a conexão, as esperas padrão e o connect timeout.
+  const ret = await import(path.join(SCRIPTS, 'retentativa.mjs'));
+  const desp = globalThis[Symbol.for('undici.globalDispatcher.1')];
+  const opcoes = desp && desp[Object.getOwnPropertySymbols(desp).find(x => x.description === 'options')];
+  ok(opcoes?.connect?.timeout === 30000 && ret.CONEXAO_S === 30, 'o fetch tem 30 s para abrir a conexão (antes, os 10 s do Node)');
+  ok(ret.ESPERAS_PADRAO.length === 7 && ret.ESPERAS_PADRAO.reduce((a, b) => a + b, 0) === 480 && ret.ORCAMENTO === 10,
+    'as esperas padrão: 7 novas tentativas, 8 minutos no total; 10 novas tentativas por publicação');
+  limite();
+  const queda = () => Object.assign(new TypeError('fetch failed'), { cause: Object.assign(new Error('Connect Timeout Error'), { code: 'UND_ERR_CONNECT_TIMEOUT' }) });
+  let vezes = 0, releu = 0;
+  const res = await ret.comRetentativa('teste', () => { vezes++; if (vezes < 3) throw queda(); return { status: 200 }; }, () => { releu++; return undefined; });
+  ok(res.status === 200 && vezes === 3 && releu === 2, 'UND_ERR_CONNECT_TIMEOUT: tenta de novo, relendo o estado antes de cada nova tentativa');
+  vezes = 0;
+  const pronto = await ret.comRetentativa('teste', () => { vezes++; throw queda(); }, () => ({ status: 200, ja: true }));
+  ok(pronto.ja === true && vezes === 1, 'UND_ERR_CONNECT_TIMEOUT: se o estado relido já tem o resultado, não manda de novo');
 } finally { srv.close(); fs.rmSync(dir, { recursive: true, force: true }); }
 console.log(falhas ? `${falhas} falha(s).` : 'Tudo certo.');
 process.exit(falhas ? 1 : 0);

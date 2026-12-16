@@ -103,7 +103,8 @@
   "_espera": [
     "Tem caixa do WhatsApp? [saída 1]",
     "\"inbox_whatsapp\":\"sem caixa\"",
-    "DELETE https://rxsync-chatwoot-7680ea-187-127-49-110.sslip.io/api/v1/accounts/1/inboxes/41"
+    "DELETE https://rxsync-chatwoot-7680ea-187-127-49-110.sslip.io/api/v1/accounts/1/inboxes/41",
+    "Tem caixa de teste? [saída 0]"
   ],
   "_nao_espera": [
     "https://rxsync-chatwoot-7680ea-187-127-49-110.sslip.io/api/v1/accounts/1/inboxes/37",
