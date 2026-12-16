@@ -12380,6 +12380,50 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
 - **Origem:** as Pendências do #503 (#66).
 - **Mapa:** [banco](mapa/banco.md), [financeiro](mapa/financeiro.md)
 
+### DEC-411
+**A caixa do WhatsApp só vai ao cadastro no go-live; saem as caixas de teste que não existem mais**
+- **Data:** 16/12/2026.
+- **Contexto:** em 16/12/2026 o orquestrador leu no banco: a CLI-915 (em implantação, conta de 07/12/2026) tem no
+  Chatwoot a caixa 38 (`Channel::Api`, criada em 07/12/2026, sem conversa), e o cadastro dela está com o `inbox_id`, o
+  `inbox_id_whatsapp` e o `inbox_id_teste` vazios. O cadastro guardava também caixas que não existem mais no Chatwoot: o
+  `inbox_id_teste` 40 (CLI-914) e 42 (CLI-904), e o `inbox_id` 1 (CLI-000, cancelada) e 41 (CLI-916, cancelada).
+- **O que o código diz (o 23):**
+  - **Onde a caixa nasce:** no "Conectar WhatsApp" do painel (ação `qr`), quando a instância ainda não existe na
+    Evolution, o "Criar instância" cria a instância com `chatwootAutoCreate`; é a Evolution que cria no Chatwoot a caixa
+    `Channel::Api` com o nome da clínica e o webhook terminando no nome da instância (`.../chatwoot/webhook/cli-NNN`). O
+    23 não grava nada no cadastro nesse passo.
+  - **Quando vai ao cadastro:** só no go-live (o ciclo de 5 minutos, ou o link de conexão), quando a instância está
+    `open`: o "Resolver inbox" lista as caixas do Chatwoot e acha a da clínica primeiro pelo webhook da instância, e o
+    "Ligar o cliente" grava o `inbox_id` e o `inbox_id_whatsapp` (DEC-352). A caixa do teste (`web_widget`, "Teste Widget
+    - ...") é outra, criada pelo `testar`, e vai ao `inbox_id_teste` na hora.
+  - **A CLI-915:** pediu o código em 07/12/2026 (a caixa 38 nasceu com a instância `cli-915`) e não terminou de conectar;
+    nunca usou o teste. O cadastro vazio é o estado esperado, não um defeito.
+  - **Quando ela continuar:** a instância `cli-915` ainda está no cadastro; o "Existe instância?" acha a instância na
+    Evolution e só pede o código (não cria outra instância nem outra caixa). Conectou, o go-live acha a 38 pelo webhook e
+    grava a 38 no `inbox_id` e no `inbox_id_whatsapp`. Não duplica e não falha. Se a instância tiver sumido da Evolution,
+    o "Criar instância" cria outra com o mesmo nome da caixa; se a Evolution criar uma segunda caixa em vez de
+    reaproveitar a 38, o "Resolver inbox" fica com a primeira de webhook igual (a conferir no Chatwoot nesse caso, que
+    hoje não acontece).
+- **Decisão:**
+  - **A CLI-915 fica como está:** nada é gravado no cadastro dela antes do go-live. Gravar a 38 antes faria o painel (o
+    "Achar pelo token" do 24, que conta o `inbox_id_whatsapp` preenchido como "conectou") dizer que o WhatsApp já
+    conectou, e o 10, o 11, o 14 e o 28 passariam a vê-la por essa caixa.
+  - **Saem as caixas de teste que não existem mais (`sql/226`):** o `inbox_id_teste` 40 da CLI-914 e 42 da CLI-904, cada
+    um só se ainda tiver esse número. Quem lê o campo já trata a caixa que não existe como vazia (o 23 confere no Chatwoot
+    e cria outra; o 10 não recebe mensagem de caixa que não existe; o 25 e o 31 apagam com `neverError`; o 24 só junta as
+    caixas da clínica), então nada muda no comportamento.
+  - **As das canceladas ficam (o 1 da CLI-000 e o 41 da CLI-916):** o 31 ainda as lê na exclusão da cancelada (as caixas
+    e os contatos a apagar), e a "Limpar cadastro" de lá as zera.
+- **Por quê:** o go-live já reaproveita a caixa pela instância; o cadastro só diz que há WhatsApp quando ele conectou.
+- **Descartado:** gravar a 38 na CLI-915 agora (o painel diria "conectado"); apagar a 38 no Chatwoot (o go-live a
+  reaproveita); limpar o `inbox_id` das canceladas (o 31 ainda os lê).
+- **Situação:** vigente. Aplicada no `sql/226`; teste `73_caixas_teste_sql226_teste.sql`.
+- **Pendência (fora deste PR):** a exclusão da clínica que nunca foi ao ar (o 25, "sumiu antes de conectar") apaga a
+  instância da Evolution e as caixas do cadastro, que estão vazias: a caixa `Channel::Api` criada com a instância fica no
+  Chatwoot, sem dono. Ponto 11 do mapa de clientes.
+- **Origem:** o pedido do orquestrador de 16/12/2026 (a caixa 38 da CLI-915).
+- **Mapa:** [clientes](mapa/clientes.md)
+
 ### DEC-410
 **A Maria pergunta à RXSync o estado de uma clínica ou de um lead (o workflow 49), só leitura e desligada**
 - **Data:** 16/12/2026.
@@ -12427,49 +12471,6 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
 - **Situação:** vigente, desligada até o SQL que liga (`maria_estado` = SIM).
 - **Origem:** o plano de 16/12/2026 (Q-API-1 a Q-API-5, respondidas pelo Jean em 16/12/2026, 10h01).
 - **Mapa:** [site](mapa/site.md), [banco](mapa/banco.md), [funcionalidades](mapa/funcionalidades.md)
-### DEC-411
-**A caixa do WhatsApp só vai ao cadastro no go-live; saem as caixas de teste que não existem mais**
-- **Data:** 16/12/2026.
-- **Contexto:** em 16/12/2026 o orquestrador leu no banco: a CLI-915 (em implantação, conta de 07/12/2026) tem no
-  Chatwoot a caixa 38 (`Channel::Api`, criada em 07/12/2026, sem conversa), e o cadastro dela está com o `inbox_id`, o
-  `inbox_id_whatsapp` e o `inbox_id_teste` vazios. O cadastro guardava também caixas que não existem mais no Chatwoot: o
-  `inbox_id_teste` 40 (CLI-914) e 42 (CLI-904), e o `inbox_id` 1 (CLI-000, cancelada) e 41 (CLI-916, cancelada).
-- **O que o código diz (o 23):**
-  - **Onde a caixa nasce:** no "Conectar WhatsApp" do painel (ação `qr`), quando a instância ainda não existe na
-    Evolution, o "Criar instância" cria a instância com `chatwootAutoCreate`; é a Evolution que cria no Chatwoot a caixa
-    `Channel::Api` com o nome da clínica e o webhook terminando no nome da instância (`.../chatwoot/webhook/cli-NNN`). O
-    23 não grava nada no cadastro nesse passo.
-  - **Quando vai ao cadastro:** só no go-live (o ciclo de 5 minutos, ou o link de conexão), quando a instância está
-    `open`: o "Resolver inbox" lista as caixas do Chatwoot e acha a da clínica primeiro pelo webhook da instância, e o
-    "Ligar o cliente" grava o `inbox_id` e o `inbox_id_whatsapp` (DEC-352). A caixa do teste (`web_widget`, "Teste Widget
-    - ...") é outra, criada pelo `testar`, e vai ao `inbox_id_teste` na hora.
-  - **A CLI-915:** pediu o código em 07/12/2026 (a caixa 38 nasceu com a instância `cli-915`) e não terminou de conectar;
-    nunca usou o teste. O cadastro vazio é o estado esperado, não um defeito.
-  - **Quando ela continuar:** a instância `cli-915` ainda está no cadastro; o "Existe instância?" acha a instância na
-    Evolution e só pede o código (não cria outra instância nem outra caixa). Conectou, o go-live acha a 38 pelo webhook e
-    grava a 38 no `inbox_id` e no `inbox_id_whatsapp`. Não duplica e não falha. Se a instância tiver sumido da Evolution,
-    o "Criar instância" cria outra com o mesmo nome da caixa; se a Evolution criar uma segunda caixa em vez de
-    reaproveitar a 38, o "Resolver inbox" fica com a primeira de webhook igual (a conferir no Chatwoot nesse caso, que
-    hoje não acontece).
-- **Decisão:**
-  - **A CLI-915 fica como está:** nada é gravado no cadastro dela antes do go-live. Gravar a 38 antes faria o painel (o
-    "Achar pelo token" do 24, que conta o `inbox_id_whatsapp` preenchido como "conectou") dizer que o WhatsApp já
-    conectou, e o 10, o 11, o 14 e o 28 passariam a vê-la por essa caixa.
-  - **Saem as caixas de teste que não existem mais (`sql/226`):** o `inbox_id_teste` 40 da CLI-914 e 42 da CLI-904, cada
-    um só se ainda tiver esse número. Quem lê o campo já trata a caixa que não existe como vazia (o 23 confere no Chatwoot
-    e cria outra; o 10 não recebe mensagem de caixa que não existe; o 25 e o 31 apagam com `neverError`; o 24 só junta as
-    caixas da clínica), então nada muda no comportamento.
-  - **As das canceladas ficam (o 1 da CLI-000 e o 41 da CLI-916):** o 31 ainda as lê na exclusão da cancelada (as caixas
-    e os contatos a apagar), e a "Limpar cadastro" de lá as zera.
-- **Por quê:** o go-live já reaproveita a caixa pela instância; o cadastro só diz que há WhatsApp quando ele conectou.
-- **Descartado:** gravar a 38 na CLI-915 agora (o painel diria "conectado"); apagar a 38 no Chatwoot (o go-live a
-  reaproveita); limpar o `inbox_id` das canceladas (o 31 ainda os lê).
-- **Situação:** vigente. Aplicada no `sql/226`; teste `73_caixas_teste_sql226_teste.sql`.
-- **Pendência (fora deste PR):** a exclusão da clínica que nunca foi ao ar (o 25, "sumiu antes de conectar") apaga a
-  instância da Evolution e as caixas do cadastro, que estão vazias: a caixa `Channel::Api` criada com a instância fica no
-  Chatwoot, sem dono. Ponto 11 do mapa de clientes.
-- **Origem:** o pedido do orquestrador de 16/12/2026 (a caixa 38 da CLI-915).
-- **Mapa:** [clientes](mapa/clientes.md)
 
 ### DEC-409
 **A #265 (a padronização dos nomes) fechada: o Pacote E já tinha saído**
