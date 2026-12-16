@@ -366,7 +366,7 @@ Nunca escritos aqui. Só marcadores, que vêm da tabela oficial no Merge:
 
 ### Uma mensagem automática no WhatsApp da clínica atrapalha a assistente?
 - id: R-044
-- resposta: A assistente não responde à mensagem que sai do próprio WhatsApp da clínica, então ela não conversa com a mensagem automática. Mas ela entende essa mensagem como a equipe assumindo a conversa: quando uma mensagem automática (de Boas Festas, a saudação ou a ausência do WhatsApp Business) sai para um paciente, a assistente fica pelo menos 12 horas sem responder naquela conversa, e o que o paciente escrever nesse tempo fica para a equipe. Nas outras conversas, ela segue atendendo. Por isso, enquanto a assistente atende, recomendamos desligar a saudação e a ausência do WhatsApp Business; uma mensagem de Boas Festas pode sair num horário em que a equipe consiga acompanhar as respostas.
+- resposta: A assistente não responde à mensagem que sai do próprio WhatsApp da clínica, então ela não conversa com a mensagem automática. Mas, quando essa mensagem fica registrada como enviada pela clínica, a assistente entende que a equipe assumiu aquela conversa e fica pelo menos 12 horas sem responder nela: o que o paciente escrever nesse tempo fica para a equipe. Nas outras conversas, ela segue atendendo. Por isso, recomendamos mandar a mensagem de Boas Festas num horário em que a equipe consiga acompanhar as respostas e, enquanto a assistente atende, deixar desligadas as mensagens automáticas do WhatsApp Business, como a saudação e a ausência.
 - site: sim
 - revisar em: 2027-06-15
 - origem: a pergunta de uma clínica, 16/12/2026; o workflow 10 ("Mensagem é nova?" não responde ao fromMe; "Verificar silêncio humano", DEC-272: 12 horas caladas depois da mensagem que sai do celular da clínica)
