@@ -12398,7 +12398,9 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
 - **Decisão:** a Política passa à v41 (rxsync, seções 3, 5 e 8, com a linha no histórico): na conversa, a assistente
   pode perguntar, uma vez, como a pessoa conheceu a RXSync; responder é opcional; ela guarda só a fonte, de uma lista
   fechada (Google, outro buscador, ChatGPT, Claude, Gemini, outra IA, Instagram, Facebook, YouTube, LinkedIn, TikTok,
-  indicação, internet, outra ou não lembra), e, na indicação, nunca o nome de quem indicou; a base legal é o legítimo
+  indicação, prospecção, internet, outra ou não lembra), e quando perguntou (ou que não houve resposta), e, na
+  indicação, nunca o nome de quem indicou; quando foi a RXSync que procurou a pessoa, ou quando ela conta que alguém
+  indicou, a fonte é registrada sem perguntar; a base legal é o legítimo
   interesse (art. 7º, IX), para saber de onde vêm os contatos; a fonte sai junto com o contato, no mesmo prazo das
   conversas (6 meses), e também com o "pare" ou o pedido de exclusão. A `rx_politica_vigente` passa à v41, com a v40
   aceita (`sql/230`); o contratar manda a v41. A pergunta e a fonte ficam no servidor da Maria: nada muda neste banco
