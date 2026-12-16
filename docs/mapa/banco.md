@@ -692,7 +692,7 @@ Registro e limite (`sql/199`, DEC-357): a `leitura_registro` guarda cada consult
 ### Os leads (sql/124, DEC-264 e DEC-267)
 
 - A tabela `leads_marcas` (a marca guarda as fontes do lead, `p-`, `t-` e `c-` com o código, e vale enquanto uma delas existir, mesmo que o lead ganhe ou perca uma fonte) e as funções `rx_lead_chave` (o telefone só com dígitos, com o 55, ou o e-mail),
-  `rx_lead_origem` (a página e a campanha, sem o identificador do clique; desde o `sql/171`, "página inicial" no lugar de "/"; desde o `sql/172`, "veio de" com o domínio de onde a pessoa veio, limpo pela `rx_lead_dominio`, DEC-325), `rx_lead_quando`, `rx_leads_fontes` (o pedido,
+  `rx_lead_origem` (a página e a campanha, sem o identificador do clique; desde o `sql/171`, "página inicial" no lugar de "/"; desde o `sql/172`, "veio de" com o domínio de onde a pessoa veio, limpo pela `rx_lead_dominio`, DEC-325; desde o `sql/229`, em palavras: a fonte primeiro, pela `rx_lead_fonte` e pela lista fixa da `rx_lead_fonte_nome`, com o meio, a campanha e a página entre parênteses, e a `rx_lead_origem_utm` monta a origem das colunas `utm_*` do cadastro e do chat, DEC-417), `rx_lead_quando`, `rx_leads_fontes` (o pedido,
   o teste e o cadastro parado, juntados pela pessoa), `rx_leads` (o estado de cada lead), `rx_lead_resolver`,
   `rx_lead_item`, `rx_central_leads` (a seção Leads, pelo 04), `rx_lead_email_cota` (o teto de e-mails de lead ao Jean:
   a chave `leads_email_teto`, 30 por dia, contada em `estado_workflows`) e `rx_leads_marcas_limpar`.

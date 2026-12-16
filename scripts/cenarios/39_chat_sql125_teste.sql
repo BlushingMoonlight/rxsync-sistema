@@ -70,7 +70,7 @@ SELECT pg_temp.ok(NOT EXISTS (SELECT 1 FROM rx_chat_atrasados()), 'e avisa uma v
 
 -- O pedido vira lead na Central.
 SELECT pg_temp.ok((SELECT count(*) FROM rx_leads_fontes() WHERE fonte = 'chat') = 3, 'os três pedidos do chat são fontes de lead');
-SELECT pg_temp.ok((SELECT detalhe->>'duvida' = 'Funciona com o Reservio?' AND maria_tipo = 'chat.iniciado' AND origem = '/contratar.html · campanha verao'
+SELECT pg_temp.ok((SELECT detalhe->>'duvida' = 'Funciona com o Reservio?' AND maria_tipo = 'chat.iniciado' AND origem = 'campanha verao (/contratar.html)'
                      FROM rx_leads_fontes() WHERE fonte = 'chat' AND telefone = '48900000603'), 'o lead mostra a dúvida e a origem');
 SELECT pg_temp.ok(rx_lead_resolver('h-' || (SELECT codigo FROM chat_pedidos WHERE telefone = '48900000603')) =
                   (SELECT lead FROM rx_leads_fontes() WHERE fonte = 'chat' AND telefone = '48900000603'), 'o h-CHAT-NNN leva ao lead');
