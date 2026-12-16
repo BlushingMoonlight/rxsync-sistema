@@ -168,6 +168,15 @@ flowchart LR
   "‹ Voltar" para o Mais (DEC-274). O botão Avisos mostra o número de avisos não lidos (o `avisos_nao_lidos` do `inicio`,
   `sql/131`), e o "Mais" a soma dos números das seções que ficaram nele (DEC-275). As listas ficam em `central/fonte/03_casca.js` (`SECOES`, `TRILHO` e `BARRA`).
 - **A seção da prospecção e o grupo Vendas saíram** em 01/12/2026 (DEC-224).
+- **Leads como funil (`sql/224`, DEC-407):** cada pessoa numa etapa só, nas visões na ordem do funil: Sem resposta,
+  Em conversa, Em teste, Contratou e Encerrados (`#leads`, `#leads/conversa`, `#leads/teste`, `#leads/contratou`,
+  `#leads/encerrados`), cada uma com o número. O lead sem clínica fica pelo estado (abaixo); com a clínica que aceitou os
+  Termos, pela etapa dela (`rx_leads_funil`): Em teste é o teste grátis em curso (`rx_teste_em_curso`), Contratou é a
+  contratada que não cancelou, e o teste que terminou sem contratar e a contratada cancelada vão a Encerrados ("o teste
+  terminou", "cancelou"); no item, a situação da ficha (`rx_central_situacao`, "Em teste até dd/mm/aaaa", "Contratou:
+  Ativo"). A clínica que criou a conta sem ter sido lead entra como "Conta criada no site" e o toque abre a ficha; o lead
+  com clínica abre o lead, com "Abrir a ficha". Ficam fora a clínica interna, a marcada como teste e as outras que não
+  contam nos totais (`rx_clinica_nos_totais`), e o lead ligado só a elas (também do número do Hoje e do Crescimento).
 - **Leads (`sql/124`, DEC-264, DEC-267):** um lead por pessoa (o pedido de demonstração, o teste ao vivo, o cadastro
   parado antes do aceite e, desde o `sql/125`, o pedido do chat da Maria, juntados pelo telefone ou pelo e-mail). O
   pedido do chat aparece como "Chat do site", com a dúvida enquanto a Maria não recebe (na reserva, até 30 dias), e o
@@ -224,7 +233,7 @@ manda a página para a tela de entrada; `desligada: true` + `chave` dizem que a 
 | `sistema` | sim | — | `dados` (falhas, SQL aplicados, último aviso, WhatsApp, integrações, avisos de eventos; `github` só com `tela_sistema_github`) |
 | `avisos` | sim | `categoria`?, `cliente_id`? | `dados.avisos` (200 últimos), `dados.por_categoria_7d` |
 | `funil` | sim | — | `dados` (30 dias por dia, totais e, desde o `sql/124`, `leads`: o total, os respondidos em 24 horas, a mediana até a resposta, os que viraram cliente e por origem; as listas de pedidos e de mini testes passaram à ação `leads`, DEC-264) |
-| `leads` (`sql/124`, `tela_leads`) | sim | `visao` (`sem_resposta`, `conversa` ou `encerrados`) | `dados.contagem`, `dados.leads` (até 100; sem a conversa do teste) |
+| `leads` (`sql/124`, `tela_leads`) | sim | `visao` (`sem_resposta`, `conversa`, `teste`, `contratou` ou `encerrados`; as duas do meio desde o `sql/224`) | `dados.contagem` (as cinco etapas e os sem resposta há mais de 24 horas), `dados.leads` (até 100, cada um com a `etapa` e a `situacao`; sem a conversa do teste) |
 | `lead` | sim | `id` (o lead, `w-<telefone>` ou `p-`, `t-`, `c-` com a referência) | `dados` (o lead, `fontes_detalhe` e `linha`); fica no registro (`viu_lead`) |
 | `lead_marcar`, `lead_encerrar` | sim | `id`; no encerrar, `motivo` (`nao_quis`, `parou`, `sem_retorno`); nível 1 | `registro_id`, `pode_desfazer`; o `desfazer` com o `registro_id` volta a marca |
 | `indicacoes` (`sql/147`, `tela_dinheiro`) | sim | `visao` (`conferir`, `andamento`, `ganhos` ou `nao_valeram`), `cliente_id`? (só as dessa clínica) | `dados.contagem`, `dados.indicacoes` (até 100; em Para conferir, a mais antiga primeiro), `dados.ligada` (DEC-297) |
@@ -590,6 +599,7 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-276](../decisoes.md#dec-276) · Os Termos v11 e a Política v29 (a versão única da DEC-262, sem a retomada); a chave `termos_v11` (`sql/132`) pela `rx_central_termos_v11`
 - [DEC-286](../decisoes.md#dec-286) · Os Termos v12 (o contratar novo como ele é); a chave `termos_v12` (`sql/139`) pela `rx_central_termos_v12`; a `termos_v11` não precisa ser ligada
 - [DEC-290](../decisoes.md#dec-290) · Os Termos sem chave: saem as chaves `termos_v7` a `termos_v12` (as linhas, as funções, os gatilhos, os ramos do 04 e a parte da página); a versão nova vale sozinha, com o aviso de 30 dias automático pelo 25
+- [DEC-407](../decisoes.md#dec-407) · Os Leads com o funil inteiro: Sem resposta, Em conversa, Em teste, Contratou e Encerrados, pela regra da Central, sem as clínicas que não contam (`sql/224`)
 - [DEC-291](../decisoes.md#dec-291) · O lead do chat sem a caixa: "Pediu resposta" no lugar de "Aceitou o WhatsApp" (a `rx_leads_fontes` com a base legal, `sql/143`)
 - [DEC-294](../decisoes.md#dec-294) · O aviso do chat do site fora do ar em Alertas com o tipo próprio `chat_fora` ("Chat do site fora do ar"), pelo 02
 - [DEC-238](../decisoes.md#dec-238) · A credencial única do Postgres nos workflows fica (risco aceito, ponto 5)

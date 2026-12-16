@@ -272,6 +272,14 @@
     {
       "pergunta": "cada profissional pode ter a sua agenda?",
       "resposta": "R-043"
+    },
+    {
+      "pergunta": "mandei uma mensagem automática de boas festas no whatsapp da clínica, atrapalha a assistente?",
+      "resposta": "R-044"
+    },
+    {
+      "pergunta": "posso deixar a mensagem de ausência do whatsapp business ligada com a assistente?",
+      "resposta": "R-044"
     }
   ]
 }
