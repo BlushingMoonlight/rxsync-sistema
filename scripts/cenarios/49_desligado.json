@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 49 (sql/225, DEC-410): como nasce, com a chave maria_estado vazia, tudo recebe 503 e nada é registrado. (antes: psql -c \"INSERT INTO config_segredos (nome, valor) VALUES ('maria_estado_chave_sha256', encode(sha256(convert_to(repeat('e', 64), 'UTF8')), 'hex'))\")",
+  "_sobre": "Workflow 49 (sql/225 e sql/227, DEC-410 e DEC-413): sem o SHA-256 da chave de leitura no banco (como antes de o Jean criar a chave), tudo recebe 503 e nada é registrado, mesmo com a maria_estado a SIM.",
   "inicio": "Webhook (estado)",
   "itens": [
     {
