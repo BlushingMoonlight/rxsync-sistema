@@ -59,7 +59,8 @@ INSERT INTO uso_mensagens (cliente_id, dia, recebidas, enviadas) VALUES ('CLI-T4
   ON CONFLICT DO NOTHING;
 
 -- 1) desligado
-SELECT pg_temp.ok((SELECT valor FROM central_config WHERE chave = 'maria_estado') = '', 'nasce desligada (maria_estado vazia)');
+SELECT pg_temp.ok((SELECT valor FROM central_config WHERE chave = 'maria_estado') = 'SIM', 'o sql/227 ligou a consulta (SIM)');
+UPDATE central_config SET valor = '' WHERE chave = 'maria_estado';
 CREATE TEMP TABLE t_chave AS SELECT rx_maria_estado_chave_nova() AS leitura, rx_maria_saida_chave_nova() AS escrita;
 SELECT pg_temp.ok((pg_temp.p((SELECT leitura FROM t_chave), 'clinica', 'CLI-T49-A')->>'codigo')::int = 503, 'com a chave certa, mas desligada: 503');
 UPDATE central_config SET valor = 'SIM' WHERE chave = 'maria_estado';

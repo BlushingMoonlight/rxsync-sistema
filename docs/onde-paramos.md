@@ -81,6 +81,8 @@ este resumo divergir delas, valem elas. As decisões, uma linha cada, estão no 
 - DEC-412 (16/12/2026): a exclusão de quem nunca foi ao ar (o 25, e o 31 na cancelada ou na "Excluir agora" sem
   go-live) apaga também a caixa do WhatsApp que a Evolution criou no Chatwoot, achada só pelo webhook da instância e
   nunca a de outra clínica; sem caixa, não chama mais a `/inboxes/0`. O ponto 11 do mapa de clientes saiu.
+- DEC-413 (16/12/2026): a consulta do estado pela Maria ligou (`sql/227`, a `maria_estado` a SIM), depois da chave de
+  leitura e do lado da Maria; ela só pergunta quando o Jean ligar o `rxsync.estado`.
 - A fila (DEC-245; nenhuma Issue sem etapa): #220, o Reservio (a parte 1 saiu, DEC-365; da parte 2, saiu o assistente de gestão escolher o serviço do Reservio, DEC-368, com a grade do Reservio e a remarcação sem serviço, DEC-371, e o servidor das perguntas antes de agendar com o Reservio, DEC-375, com a tela no painel, DEC-381 e DEC-383; a agenda por médico com o Reservio fica na fila até uma clínica precisar (DEC-382); fica o resto da parte 2 e a parte P da #168); #66, o Asaas
   na produção desde o `sql/205` (DEC-388, #323), com a credencial "Asaas" e sem o resto do sandbox nos workflows e no mapa (DEC-390) nem a reserva do sandbox nos nós Code (sem o endereço do banco, nada vai ao Asaas, DEC-391), e com o teste de R$ 5 e a nota fiscal ainda abertos; #168, o roteiro final de testes do Jean; #94, a senha
   própria dos avisos internos; #265, a padronização dos nomes. A #89 e a #167 acompanham todas. O detalhe das tarefas
