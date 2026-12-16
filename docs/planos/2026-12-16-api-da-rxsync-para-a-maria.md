@@ -3,7 +3,7 @@
 
 **O que é:** o plano (só o plano, nenhum código) para a Maria Luísa poder **perguntar sozinha** à RXSync o estado de uma
 clínica ou de um lead, em vez de só receber avisos. **Para quem:** o Jean (aprova) e quem for construir (um PR aqui e um
-no `marialuisa-sistema`). **Passo 1 do método: este é o fluxo, sem visual; construir só depois do ok do Jean; a DEC nasce com o PR de código.
+no `marialuisa-sistema`). **Passo 1 do método:** este é o fluxo, sem visual; construir só depois do ok do Jean; a DEC nasce com o PR de código.
 
 ## 1. O que já existe entre a RXSync e a Maria
 
