@@ -171,6 +171,7 @@ flowchart LR
   C --> AX[avisar exclusão]
   C --> EX[expurgar]
   EX --> FORA[Asaas, Evolution,<br/>Chatwoot, rx_clinica_apagar]
+  EX --> CX[sem caixa no cadastro:<br/>a caixa pelo webhook da instância]
   T --> TA[Clínicas com conta sem aviso<br/>da versão nova dos Termos]
   TA --> TE[Resend: aviso de 30 dias]
   TE --> TG[termos_avisos:<br/>só com o id do envio]
@@ -185,7 +186,7 @@ flowchart LR
 | 25 (e-mails de etapa, DEC-301) | Resend | O contrato parado e o lembrete do dia do cadastro levam ao "Entrar no painel" (`/painel/#codigo`, com o código no e-mail; o painel abre no passo em que a clínica parou), sem o formulário nem o link do e-mail que saíram. |
 | 25 (parado, fim do teste) | `maria_saida` | Desde o `sql/135` (DEC-279): o `parado_aviso` e o `trial_aviso` gravados põem o `onboarding.parado` (etapa e dias parado) e o `teste.acabando` (fim do teste e plano) na fila da Maria, pelos gatilhos do `cadastro`; desligados até cada tipo entrar na `maria_eventos`. |
 | 25 (jornada, DEC-166, `sql/068`) | Resend, `estado_workflows` | Só no teste aceito depois do `sql/068` (`_jornada` do "Ler cadastros", `rx_teste_jornada`): no dia 0, às 18h, sem WhatsApp, o e-mail "Conecte o WhatsApp hoje e comece o teste"; do dia seguinte ao go-live até o último dia, depois das 8h, o resumo diário (mensagens, consultas marcadas pela assistente e presenças confirmadas de ontem) ou, na clínica com a frequência semanal (`resumo_teste_frequencia`, DEC-330, `sql/176`, mudada na Central, nas Configurações da ficha), o resumo da semana, quando o período desde o último resumo (ou o go-live) chega a 7 dias, com os números do período e as datas, assunto "Seu teste: o que a assistente fez nesta semana" (a `rx_teste_jornada` devolve a `frequencia` e a `semana`; nenhum código de clínica no 25); um por dia, só quando não há outra ação, gravado depois que o Resend aceita (`rx_teste_jornada_marcar`, `25_jornada`). O aviso do dia 5 e o e-mail do fim ganham os números do teste e o que o plano escolhido não inclui. Durante o teste novo, a `rx_recursos` libera tudo do Gestão (sem o Enterprise). |
-| 25 (avisar exclusão, expurgar) | Asaas, Evolution API, Chatwoot, Postgres | Avisa em Sistema; no ciclo seguinte cancela assinatura e taxa, apaga a instância, os contatos da clínica no Chatwoot (menos os protegidos, e só com o token de um administrador do Chatwoot, conferido em `/api/v1/profile`; DEC-149) e as caixas, roda `rx_clinica_apagar`, esvazia a FAQ e limpa o cadastro (`status = 'Dados apagados'`). Para adiar, data futura em `expurgo_aviso`. |
+| 25 (avisar exclusão, expurgar) | Asaas, Evolution API, Chatwoot, Postgres | Avisa em Sistema; no ciclo seguinte cancela assinatura e taxa, apaga a instância, os contatos da clínica no Chatwoot (menos os protegidos, e só com o token de um administrador do Chatwoot, conferido em `/api/v1/profile`; DEC-149) e as caixas (a do WhatsApp de quem nunca foi ao ar, que não está no cadastro, achada pelo webhook da instância, só quando há uma caixa assim, e nunca a de outra clínica; sem caixa, não chama o Chatwoot; DEC-412), roda `rx_clinica_apagar`, esvazia a FAQ e limpa o cadastro (`status = 'Dados apagados'`). Para adiar, data futura em `expurgo_aviso`. |
 
 ## 26 a 28: plano Enterprise
 
@@ -309,13 +310,14 @@ Cada ponto leva o rótulo dele: [anotação], [risco aceito, DEC-NNN] ou [pendê
    `interna` no cadastro, e marcá-la mudaria a cobrança e os outros workflows que olham a marca. O 23 e o 05 deixam de fora
    a `CLI-000` e qualquer clínica com `interna` = SIM; uma clínica interna nova precisa da marca para ficar fora.
 
-11. **[anotação, DEC-411]** **A caixa do WhatsApp nasce antes de ir ao cadastro.** O "Criar instância" do 23 (no primeiro
-   pedido do código) cria a instância com `chatwootAutoCreate`, e a Evolution cria no Chatwoot a caixa `Channel::Api`; o
-   cadastro só recebe o `inbox_id` e o `inbox_id_whatsapp` no go-live, quando o "Resolver inbox" acha a caixa pelo webhook
-   da instância. Até lá, a clínica em implantação tem a caixa no Chatwoot e o cadastro vazio (a CLI-915, em 16/12/2026),
-   e a volta dela reaproveita a mesma caixa. **Falta:** a exclusão de quem nunca foi ao ar (o 25) apaga a instância e só
-   as caixas do cadastro (vazias), e a caixa `Channel::Api` fica no Chatwoot, sem dono; a correção (achar a caixa pela
-   instância também na exclusão) passa pelo fluxo antes.
+11. ~~**A caixa do WhatsApp nasce antes de ir ao cadastro**~~: resolvido em 16/12/2026 (DEC-412). A caixa continua indo ao
+   cadastro só no go-live (DEC-411); na exclusão de quem nunca foi ao ar (o 25, e também o 31: a cancelada e a "Excluir
+   agora" que não chegaram ao go-live), sem caixa do WhatsApp no cadastro e com a instância, o "Achar contatos da clínica"
+   acha a caixa no Chatwoot só pelo webhook que termina em `/<instância>` (a 1ª regra do "Resolver inbox" do 23, nunca
+   pelo nome); só apaga com exatamente uma caixa assim (duas ou mais: nenhuma, e o "Conferir exclusão" diz
+   `caixa_ambigua: <ids>`) e recusa a que está no cadastro de outra clínica (o id comparado como número) ou cuja instância
+   está também em outro cadastro; o "Tem caixa do WhatsApp?" só chama o "Apagar inbox
+   WhatsApp" com uma caixa (antes, `/inboxes/0`). O número fica, porque outros documentos citam este ponto.
 
 **Saiu da lista no `sql/100` (DEC-212):** o link antigo do painel (`?t=`), que abria sem senha: o 24, o 12, o 13, o 23 e o 32 só aceitam a sessão (e o código de uso único do 10, do 13 e do 26).
 
@@ -331,6 +333,7 @@ O link de pagamento que a equipe pede e não sai solta a reserva na hora (item 2
 
 Decisões do [registro](../decisoes.md) que valem para esta página. Decisão nova que mexe nesta parte do sistema entra aqui também (DEC-008).
 
+- [DEC-412](../decisoes.md#dec-412) · A exclusão de quem nunca foi ao ar apaga a caixa do WhatsApp achada pelo webhook da instância (o 25 e o 31), nunca a de outra clínica; sem caixa, não chama o Chatwoot
 - [DEC-411](../decisoes.md#dec-411) · A caixa do WhatsApp só vai ao cadastro no go-live (a CLI-915 fica vazia até lá); saem as caixas de teste que não existem mais (`sql/226`)
 - [DEC-376](../decisoes.md#dec-376) · O Pacote C da #265: a coluna `cadastro.token_autoedicao` passa a `chave_interna` (`sql/203`); os workflows 21, 23, 24 e 25 leem e gravam pelo nome novo
 - [DEC-019](../decisoes.md#dec-019) · Qual credencial do Chatwoot envia cada mensagem
