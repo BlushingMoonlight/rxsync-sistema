@@ -33,11 +33,11 @@ SELECT pg_temp.ok((SELECT texto FROM central_avisos WHERE lido_em IS NULL) LIKE 
 SELECT pg_temp.ok((SELECT count(*) FROM central_avisos WHERE tipo = 'lembrete_nao_saiu') = 3, 'os antigos ficam no Histórico (nada apagado)');
 SELECT rx_central_aviso_gravar('alertas', 'lembrete_nao_saiu', 'CLI-902', 'Lembrete não saiu (outra clínica)', '');
 SELECT pg_temp.ok(pg_temp.nl() = 2, 'outra clínica é outro aviso');
-SELECT rx_central_aviso_gravar('suporte', 'email_recebido', '', 'E-mail inventado A', '');
-SELECT rx_central_aviso_gravar('suporte', 'email_recebido', '', 'E-mail inventado B', '');
+SELECT rx_central_aviso_gravar('vendas', 'pedido_demonstracao', '', 'Pedido inventado A', '');
+SELECT rx_central_aviso_gravar('vendas', 'pedido_demonstracao', '', 'Pedido inventado B', '');
 SELECT pg_temp.ok(pg_temp.nl() = 4, 'sem clínica e com textos diferentes, cada um é um aviso');
-SELECT rx_central_aviso_gravar('suporte', 'email_recebido', '', 'E-mail inventado B', '');
-SELECT pg_temp.ok(pg_temp.nl() = 4 AND (SELECT vezes FROM central_avisos WHERE lido_em IS NULL AND texto = 'E-mail inventado B') = 2, 'sem clínica e com o mesmo texto, junta');
+SELECT rx_central_aviso_gravar('vendas', 'pedido_demonstracao', '', 'Pedido inventado B', '');
+SELECT pg_temp.ok(pg_temp.nl() = 4 AND (SELECT vezes FROM central_avisos WHERE lido_em IS NULL AND texto = 'Pedido inventado B') = 2, 'sem clínica e com o mesmo texto, junta');
 UPDATE central_avisos SET lido_em = now() WHERE tipo = 'lembrete_nao_saiu' AND cliente_id = 'CLI-902';
 SELECT rx_central_aviso_gravar('alertas', 'lembrete_nao_saiu', 'CLI-902', 'Lembrete não saiu (depois de lido)', '');
 SELECT pg_temp.ok((SELECT vezes FROM central_avisos WHERE lido_em IS NULL AND cliente_id = 'CLI-902') = 1, 'depois de lido, o aviso novo começa de 1');
@@ -70,7 +70,7 @@ SELECT pg_temp.ok((SELECT count(*) FROM jsonb_array_elements(pg_temp.ver('{}') -
 SELECT pg_temp.ok(jsonb_array_length(pg_temp.ver('{}') -> 'avisos') = pg_temp.nl(), 'Avisos: todos os não lidos');
 SELECT pg_temp.ok((SELECT count(*) FROM jsonb_array_elements(pg_temp.ver('{"historico": true}') -> 'avisos') a WHERE (a ->> 'lido') = 'false') = 0, 'Histórico: só os lidos');
 SELECT pg_temp.ok(jsonb_array_length(pg_temp.ver('{"historico": true}') -> 'avisos') = (SELECT count(*) FROM central_avisos WHERE lido_em IS NOT NULL), 'Histórico: todos os lidos');
-SELECT pg_temp.ok((SELECT (a ->> 'vezes')::int FROM jsonb_array_elements(pg_temp.ver('{}') -> 'avisos') a WHERE a ->> 'texto' = 'E-mail inventado B') = 2, 'Avisos: as vezes do aviso');
+SELECT pg_temp.ok((SELECT (a ->> 'vezes')::int FROM jsonb_array_elements(pg_temp.ver('{}') -> 'avisos') a WHERE a ->> 'texto' = 'Pedido inventado B') = 2, 'Avisos: as vezes do aviso');
 SELECT pg_temp.ok((pg_temp.ver('{}') ->> 'total_nao_lidos')::int = pg_temp.nl(), 'o número de não lidos');
 
 -- 7) a limpeza de hoje (o trecho 7 do sql/220, de novo, sobre avisos antigos gravados sem o gatilho)
