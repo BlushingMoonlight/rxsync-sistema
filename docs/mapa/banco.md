@@ -318,6 +318,7 @@ exportar os dados.
 | `leads_marcas` | As marcas do Jean nos leads: o "Já respondi" (em conversa) e o "Encerrar o lead" (o motivo), com o "Desfazer" (DEC-264, DEC-267) | 124 | 04 (`rx_central_leads`) | 04 (`rx_leads`) | 03 (`rx_leads_marcas_limpar`: 12 meses, ou antes quando o lead sai) |
 | `maria_bloqueados` | De quem a RXSync não manda mais nada à Maria: o código e o código do telefone (HMAC-SHA256 com o segredo `maria_bloqueio_segredo` da `config_segredos`, pseudonimizado: não é o número), e o motivo (`pare` ou `esquecer`) (DEC-278) | 134 | 46 (`rx_maria_pessoa_saiu`) | o gatilho `maria_saida_bloqueado` da `maria_saida` (`rx_maria_bloqueado`); o 47 (`rx_retomada_lote`, pela `rx_maria_bloqueado`); o gatilho `retomada_maria_saiu_gatilho` (`rx_retomada_maria_saiu`) | para sempre (o "pare" é para sempre) |
 | `maria_lead_eventos` | O que a Maria fez com cada lead (o `lead.atualizado`): o `evento_id`, o SHA-256 do conteúdo, o código do lead, o estado e a hora; nada da conversa (DEC-341) | 182 | 48 (`rx_maria_lead_atualizado`) | 48 (o repetido e o limite de 120 por minuto), 04 (`rx_lead_maria_eventos`, a Central) | 90 dias (a própria `rx_maria_lead_atualizado`) |
+| `maria_estado_registro` | Cada consulta do estado que a Maria fez com a chave de leitura certa (o 49): a hora, o tipo (`clinica` ou `lead`), o código perguntado e o resultado (200, 400, 404 ou 429); nunca a resposta. É também a conta do limite (60 por minuto; o mesmo código, 1 a cada 10 segundos) (DEC-410) | 225 | 49 (`rx_maria_estado_pedido`) | 49 (o limite) | 90 dias (03, `rx_limpeza_prazos`) |
 | `maria_saiu_recebidos` | Os avisos `pessoa.saiu` recebidos da Maria: o `evento_id`, o SHA-256 do conteúdo, o código e o motivo, para o repetido e o 409 (DEC-278) | 134 | 46 (`rx_maria_pessoa_saiu`) | 46 (o repetido e o limite de 60 por minuto) | 90 dias (a própria `rx_maria_pessoa_saiu`) |
 | `chat_pedidos` | O pedido do chat da Maria no site (desde o `sql/172`, a página leva `?ref=dominio` quando a pessoa veio de outro site, só o domínio, DEC-325): a dúvida, o nome, o WhatsApp só com dígitos, a base legal (`base_legal` e `base_legal_texto`: o pedido do titular desde o `sql/143`, DEC-291; nos pedidos de antes, a prova da caixa, que fica nas colunas `aceite_whatsapp*`), a página e a campanha, a rota (`maria` ou `equipe`) (DEC-266) e, desde o `sql/188`, a `origem` (`suporte` quando veio do "Fale com o suporte", DEC-344) | 125, 143, 188 | 45 (`rx_chat_pedido_gravar`); 44 (`rx_maria_saida_resultado`: a entrega; `rx_chat_atrasados`: o aviso do atraso) | 04 (`rx_leads_fontes`, a fonte `chat`); 45 (`rx_chat_estado`, o limite) | 03 (`rx_limpeza_prazos`: a dúvida e o nome quando entregues ou em 30 dias; a linha em 6 meses) |
 | `central_whatsapp` | Estado do WhatsApp de cada clínica no ar; o `motivo` (`whatsapp`: o próprio WhatsApp desfez o aparelho, pela marca da vigia do 23, DEC-257) | 027, 120 | 05 | 04, 05 | 05 (sai quem deixou de ser vigiado) |
@@ -522,6 +523,7 @@ ligado; qualquer erro dentro deles vira só um aviso no log, e a consulta é gra
 | Códigos de criar a conta (`conta_codigos`, DEC-280) | 90 dias depois de criados (valem 15 minutos) | a cada pedido de código (`rx_conta_limpar`, no `conta_pedir` do 20) |
 | Cadastro parado antes da conta ("Lead sem aceite") que recebeu a retomada: os dados pessoais | 30 dias depois do último contato, pelo e-mail da retomada ou pelo WhatsApp (o aviso à Maria e o último contato que a consulta dela contou), Política v33, seção 8 (Q-CP-3, DEC-265; o status vira "Dados apagados") | 47 (`rx_retomada_limpar`, `sql/153`) |
 | A retomada: os links / os envios / quem não quer receber | 60 dias / 12 meses / para sempre (só o SHA-256 do e-mail) | 47 (`rx_retomada_limpar`, `sql/153`) |
+| O registro das consultas do estado pela Maria (`maria_estado_registro`, sem a resposta, DEC-410) | 90 dias | 03 (`rx_limpeza_prazos`, `sql/225`) |
 | Os marcos do cadastro (`cadastro_marcos`) | 25 meses | a cada conta nova (o gatilho `rx_cadastro_marcos`, `sql/155`) |
 | Pedidos de exclusão da conta (prova) | sem confirmação: 12 meses; confirmados: 5 anos depois do fim do contrato (DEC-114) | 03 e 29 (`rx_painel_limpar`) |
 | Central: aparelhos lembrados (só o SHA-256 da lembrança) | 30 dias depois de vencer ou ser esquecido | 03 (`rx_central_limpar`) |
@@ -586,6 +588,16 @@ Cada ponto leva o rótulo dele: [anotação], [risco aceito, DEC-NNN] ou [pendê
     `rx_central_nivel`, no último SQL que a redefiniu. Quem for mexer nelas parte da versão mais nova (procure `CREATE OR REPLACE FUNCTION rx_central(` em
     `sql/`).
 
+
+### A Maria pergunta o estado de uma clínica ou de um lead (sql/225, DEC-410)
+
+- Nova: a tabela `maria_estado_registro` (90 dias, sem a resposta) e a chave `maria_estado` da `central_config` (vazia =
+  desligada; só por SQL num PR); o segredo `maria_estado_chave_sha256` na `config_segredos` (a chave de leitura da
+  Maria, separada da de escrita `maria_saida_chave_sha256`), criado pela `rx_maria_estado_chave_nova()`.
+- Novas: a `rx_maria_estado(tipo, ref)` (a leitura: `STABLE`, `SECURITY DEFINER`, sem `EXECUTE` para `PUBLIC`, a lista
+  fixa de campos, sem paciente, contato nem valor) e a `rx_maria_estado_pedido(chave, corpo)` (a entrada do 49: a
+  ligação, a chave, o corpo, o limite e o registro).
+- Refeita: a `rx_limpeza_prazos` (o 03) tira o registro de mais de 90 dias (a troca de um trecho, como no `sql/218`).
 
 ### O aviso ao paciente do arrastar para remarcar (sql/200, DEC-366)
 
@@ -1060,6 +1072,7 @@ Registro e limite (`sql/199`, DEC-357): a `leitura_registro` guarda cada consult
 
 Decisões do [registro](../decisoes.md) que valem para esta página. Decisão nova que mexe nesta parte do sistema entra aqui também (DEC-008).
 
+- [DEC-410](../decisoes.md#dec-410) · `sql/225`: a `maria_estado_registro`, a chave `maria_estado` (desligada), a chave de leitura da Maria (`rx_maria_estado_chave_nova`), a `rx_maria_estado` (só leitura, campos fixos) e a `rx_maria_estado_pedido` (o 49); a limpeza de 90 dias no 03
 - [DEC-391](../decisoes.md#dec-391) · `sql/207`: a `rx_clinica_apagar` limpa a `central_config.cobranca_teste_cliente` quando ela aponta para a clínica apagada; `sql/208`: a `rx_central_falha_feita`, a falha do e-mail do 24 que fecha quando o e-mail da clínica chega ao Asaas
 - [DEC-384](../decisoes.md#dec-384) · `sql/204`: o comentário da `rx_painel_token` com a `chave_interna`
 - [DEC-376](../decisoes.md#dec-376) · `sql/203`: a coluna `cadastro.chave_interna` (era `token_autoedicao`, o Pacote C da #265), o índice, as 16 funções e a chave secreta na leitura do orquestrador e na IA da Central

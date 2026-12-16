@@ -1,0 +1,21 @@
+{
+  "_sobre": "Workflow 49 (sql/225, DEC-410): como nasce, com a chave maria_estado vazia, tudo recebe 503 e nada é registrado. (antes: psql -c \"INSERT INTO config_segredos (nome, valor) VALUES ('maria_estado_chave_sha256', encode(sha256(convert_to(repeat('e', 64), 'UTF8')), 'hex'))\")",
+  "inicio": "Webhook (estado)",
+  "itens": [
+    {
+      "body": {
+        "tipo": "clinica",
+        "ref": "CLI-T49-R"
+      },
+      "headers": {
+        "x-ml-chave": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+      }
+    }
+  ],
+  "_espera": [
+    "Resposta: {\"erro\":\"desligado\"}",
+    "Código da resposta: 503",
+    "[]"
+  ],
+  "_depois_sql": "SELECT * FROM maria_estado_registro"
+}

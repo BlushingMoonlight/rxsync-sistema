@@ -3,7 +3,9 @@
 
 **O que é:** o plano (só o plano, nenhum código) para a Maria Luísa poder **perguntar sozinha** à RXSync o estado de uma
 clínica ou de um lead, em vez de só receber avisos. **Para quem:** o Jean (aprova) e quem for construir (um PR aqui e um
-no `marialuisa-sistema`). **Passo 1 do método:** este é o fluxo, sem visual; construir só depois do ok do Jean; a DEC nasce com o PR de código.
+no `marialuisa-sistema`). **Passo 1 do método:** este é o fluxo, sem visual. **Aprovado pelo Jean em 16/12/2026, às 10h01**, com as cinco
+respostas como a sugestão (DEC-410); o lado da RXSync saiu no workflow 49 e no `sql/225`, desligado (o detalhe do que
+saiu: [`mapa/site.md`](../mapa/site.md), seção do 49). Falta o lado da Maria, no `marialuisa-sistema`.
 
 ## 1. O que já existe entre a RXSync e a Maria
 
@@ -98,15 +100,17 @@ flowchart LR
   contra a regra de "sem dado de paciente" e contra o ADR 0014 (a única ligação é a API de chave por negócio).
 - **A Maria lendo a Central:** a Central é do painel do Jean, com login; criaria uma sessão de máquina onde hoje não há.
 
-## Questões abertas para o Jean
+## Questões respondidas (16/12/2026, 10h01; DEC-410)
 
-- **Q-API-1.** Você quer mesmo que a Maria consulte a RXSync sozinha (só o estado, sem paciente)? *Sugestão:* sim, porque
-  corta o aviso fora de hora; sem isso, o plano fica parado.
-- **Q-API-2.** Uma chave só para ler e escrever (a do 46 e do 48) ou uma chave separada só para ler? *Sugestão:* separada
-  (a que lê não pode gravar o `pessoa.saiu`), mais um SQL pequeno.
-- **Q-API-3.** O que a Maria pode saber da cobrança: só "em dia / atrasada há N dias", ou também o valor? *Sugestão:* só
-  o estado, o valor nunca (preço só pela tabela oficial).
-- **Q-API-4.** A Maria pode consultar uma clínica que não é cliente nem lead dela (por exemplo, quando você pergunta "e a
-  clínica X?")? *Sugestão:* não; só quem já passou pela fila `maria_saida`, e você continua usando o conector de leitura.
-- **Q-API-5.** Posso pôr no ensaio da Maria o caso "clínica que já contratou não recebe o `teste.acabando`" como o teste de
-  aceite? *Sugestão:* sim, é o motivo da porta.
+- **Q-API-1.** A Maria consulta a RXSync sozinha? **Sim**, só o estado da clínica ou do lead, nunca dado de paciente.
+- **Q-API-2.** Uma chave só ou separada? **Separada, só de leitura** (a que lê não grava nada): `maria_estado_chave_sha256`,
+  criada pela `rx_maria_estado_chave_nova()` (`sql/225`).
+- **Q-API-3.** O que a Maria sabe da cobrança? **Só "em dia" ou "atrasada há N dias"**, nunca o valor.
+- **Q-API-4.** Qualquer clínica? **Não:** só as que a Maria já conhece (as que passaram pela `maria_saida`); a consulta
+  livre de qualquer clínica fica só com o Jean.
+- **Q-API-5.** O caso de aceite? **Sim:** "a clínica que já contratou não recebe o `teste.acabando`", no ensaio da Maria,
+  no PR do `marialuisa-sistema`.
+
+O que mudou do desenho na construção (DEC-410): a etapa da clínica ganhou "Suspensa", "Congelada" e "Teste encerrado"
+(estados que o cadastro tem); a cobrança ganhou `sem_cobranca` (a clínica que não contratou); a chave errada não fica no
+registro (quem não tem a chave não enche a tabela).
