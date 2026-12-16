@@ -112,9 +112,6 @@
   "Hoje",
   "Hoje › Conectado",
   "Hoje › Instalar o painel",
-  "Hoje › João Lima",
-  "Hoje › João Lima › Cancelar consulta",
-  "Hoje › João Lima › Remarcar",
   "Hoje › Maria Souza",
   "Hoje › Maria Souza › Cancelar consulta",
   "Hoje › Maria Souza › Remarcar",
@@ -454,7 +451,7 @@
     "Cancelar",
     "Conectar",
     "Fechar",
-    "Termos de Uso, versão 2026-12-v16"
+    "Termos de Uso, versão 2026-12-v17"
    ],
    "Agenda › Ajustes da agenda › Receber dos pacientes › Conectado": [
     "Abrir Assistente",
@@ -792,7 +789,6 @@
     "O que ela faz",
     "Pacientes",
     "Perguntas antes de agendar",
-    "Perguntas antes de agendar também com o Reservio",
     "Perguntas frequentes",
     "Pesquisa de satisfação",
     "Reconhecer quem volta",
@@ -835,7 +831,6 @@
     "O que ela faz",
     "Pacientes",
     "Perguntas antes de agendar",
-    "Perguntas antes de agendar também com o Reservio",
     "Perguntas frequentes",
     "Pesquisa de satisfação",
     "Reconhecer quem volta",
@@ -1683,7 +1678,7 @@
     "Equipe",
     "Essencial",
     "Falar com a RXSync",
-    "Gestão Inteligente",
+    "Gestão",
     "Hoje",
     "Indicar uma clínica",
     "Ir para o pagamento",
@@ -1750,11 +1745,9 @@
     "Conta",
     "Hoje",
     "Instalar o painel",
-    "João Lima",
     "Maria Souza",
     "Não paga",
     "Pacientes",
-    "Paga",
     "Ver resultados"
    ],
    "Hoje › Conectado": [
@@ -1765,23 +1758,6 @@
    "Hoje › Instalar o painel": [
     "Agora não",
     "Fechar"
-   ],
-   "Hoje › João Lima": [
-    "Abrir no WhatsApp",
-    "Cancelar consulta",
-    "Desmarcar paga",
-    "Fechar",
-    "Marcar como não vista",
-    "Remarcar",
-    "Ver a conversa"
-   ],
-   "Hoje › João Lima › Cancelar consulta": [
-    "Cancelar",
-    "Cancelar consulta"
-   ],
-   "Hoje › João Lima › Remarcar": [
-    "Fechar",
-    "Outro dia ou hora à mão"
    ],
    "Hoje › Maria Souza": [
     "Abrir no WhatsApp",
@@ -2084,7 +2060,6 @@
     "Ajustes da Central",
     "Alertas1",
     "Apagar",
-    "Apagar os lidos",
     "API (Enterprise)",
     "Assistente",
     "Atualizar",
@@ -2098,18 +2073,19 @@
     "Falhas",
     "Fechar",
     "Financeiro",
+    "Histórico",
     "Hoje",
     "Leads",
     "Mais",
     "Marcar todos como lidos",
     "Métricas",
     "Painel",
+    "Pede ação",
     "Recolher o menu",
     "Sair",
     "Saúde do sistema",
     "Segurança",
     "Sistema",
-    "Só os não lidos",
     "Suporte",
     "Todos",
     "Uso e limites",
@@ -2650,7 +2626,6 @@
     "Ajustes da Central",
     "Alertas1",
     "Apagar",
-    "Apagar os lidos",
     "API (Enterprise)",
     "Assistente",
     "Atualizar",
@@ -2664,18 +2639,19 @@
     "Falhas",
     "Fechar",
     "Financeiro",
+    "Histórico",
     "Hoje",
     "Leads",
     "Mais",
     "Marcar todos como lidos",
     "Métricas",
     "Painel",
+    "Pede ação",
     "Recolher o menu",
     "Sair",
     "Saúde do sistema",
     "Segurança",
     "Sistema",
-    "Só os não lidos",
     "Suporte",
     "Todos",
     "Uso e limites",
@@ -3432,6 +3408,16 @@
    "tipo": "switch",
    "lugar": "Agenda › Ajustes da agenda › Perguntas antes de agendar",
    "recurso": "preconsulta"
+  },
+  {
+   "chave": "func_preconsulta_reservio",
+   "nome": "Também com o Reservio",
+   "tipo": "switch",
+   "lugar": "Agenda › Ajustes da agenda › Perguntas antes de agendar",
+   "recurso": "preconsulta",
+   "depende": [
+    "func_preconsulta"
+   ]
   },
   {
    "chave": "func_retorno",
