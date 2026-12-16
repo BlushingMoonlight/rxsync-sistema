@@ -599,6 +599,13 @@ Cada ponto leva o rótulo dele: [anotação], [risco aceito, DEC-NNN] ou [pendê
   ligação, a chave, o corpo, o limite e o registro).
 - Refeita: a `rx_limpeza_prazos` (o 03) tira o registro de mais de 90 dias (a troca de um trecho, como no `sql/218`).
 
+### As travas do limite da consulta do estado (sql/228, DEC-415)
+
+- Refeita: a `rx_maria_estado_pedido` (o 49), depois de conferir a chave, pega a trava do limite geral
+  (`pg_advisory_xact_lock`) e, depois de ler o código, a do código, sempre nessa ordem, até o fim da transação: a conta
+  do limite (60 por minuto; o mesmo código, 1 a cada 10 segundos) e a gravação do registro ficam juntas, e duas chamadas
+  ao mesmo tempo não passam juntas. O contrato (os códigos, o corpo e a ordem das conferências) não muda.
+
 ### O aviso ao paciente do arrastar para remarcar (sql/200, DEC-366)
 
 - **[anotação]** O aviso espera 1 minuto dentro da execução do 24 (o nó "Esperar 1 minuto", depois da resposta à tela). Se o n8n reiniciar nesse minuto, o aviso não sai: fica esperando e a próxima remarcação da clínica o marca como não enviado ("O envio parou no meio."). Nunca sai atrasado nem em dobro (a reserva é uma vez só).
@@ -1073,6 +1080,7 @@ Registro e limite (`sql/199`, DEC-357): a `leitura_registro` guarda cada consult
 Decisões do [registro](../decisoes.md) que valem para esta página. Decisão nova que mexe nesta parte do sistema entra aqui também (DEC-008).
 
 - [DEC-410](../decisoes.md#dec-410) · `sql/225`: a `maria_estado_registro`, a chave `maria_estado` (desligada), a chave de leitura da Maria (`rx_maria_estado_chave_nova`), a `rx_maria_estado` (só leitura, campos fixos) e a `rx_maria_estado_pedido` (o 49); a limpeza de 90 dias no 03
+- [DEC-415](../decisoes.md#dec-415) · `sql/228`: a `rx_maria_estado_pedido` com a trava do limite geral e a do código (a conta e o registro juntos)
 - [DEC-391](../decisoes.md#dec-391) · `sql/207`: a `rx_clinica_apagar` limpa a `central_config.cobranca_teste_cliente` quando ela aponta para a clínica apagada; `sql/208`: a `rx_central_falha_feita`, a falha do e-mail do 24 que fecha quando o e-mail da clínica chega ao Asaas
 - [DEC-384](../decisoes.md#dec-384) · `sql/204`: o comentário da `rx_painel_token` com a `chave_interna`
 - [DEC-376](../decisoes.md#dec-376) · `sql/203`: a coluna `cadastro.chave_interna` (era `token_autoedicao`, o Pacote C da #265), o índice, as 16 funções e a chave secreta na leitura do orquestrador e na IA da Central

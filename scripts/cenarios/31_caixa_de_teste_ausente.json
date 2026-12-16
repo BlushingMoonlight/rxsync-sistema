@@ -1,0 +1,107 @@
+{
+  "_sobre": "Workflow 31 (DEC-414): a clínica que sai (CLI-SAI, em implantação, sumiu antes de conectar) tem a instância cli-sai, nenhuma caixa do WhatsApp no cadastro e nenhuma caixa do teste (saíram, DEC-411). No Chatwoot, a 38 tem o webhook terminando em \"/cli-sai/\". Esperado: apaga a 38 (achada pela instância, DEC-412), o \"Tem caixa de teste?\" segue pela saída 1, o \"Apagar inbox de teste\" não roda (sem a /inboxes/0) e o \"Conferir exclusão\" diz \"sem caixa\" (conta como certo). (antes: psql -c \"INSERT INTO config_segredos (nome, valor) VALUES ('chatwoot_token', 'token-de-teste') ON CONFLICT (nome) DO UPDATE SET valor = EXCLUDED.valor; INSERT INTO cadastro (cliente_id, email, status, ativo, instancia_evolution) VALUES ('CLI-SAI', 'sai@clinica.test', 'Em implantação', 'NAO', 'cli-sai')\")",
+  "inicio": "Apagar instância Evolution",
+  "itens": [
+    {
+      "acao": "expurgar",
+      "cliente_id": "CLI-SAI",
+      "nome_exibicao": "Clínica Sai",
+      "motivo": "abandono",
+      "hoje": "@DIA+0@",
+      "instancia": "cli-sai",
+      "inbox_whatsapp": "",
+      "inbox_teste": "",
+      "asaas_api": "https://api.asaas.com/v3"
+    }
+  ],
+  "fixos": {
+    "O que fazer?": [
+      {
+        "acao": "expurgar",
+        "cliente_id": "CLI-SAI",
+        "nome_exibicao": "Clínica Sai",
+        "motivo": "abandono",
+        "hoje": "@DIA+0@",
+        "instancia": "cli-sai",
+        "inbox_whatsapp": "",
+        "inbox_teste": "",
+        "asaas_api": "https://api.asaas.com/v3"
+      }
+    ]
+  },
+  "simular": {
+    "Apagar instância Evolution": [
+      {
+        "statusCode": 200
+      }
+    ],
+    "Apagar inbox WhatsApp": [
+      {
+        "statusCode": 200
+      }
+    ],
+    "Cancelar assinatura no Asaas": [
+      {
+        "statusCode": 404
+      }
+    ],
+    "Cancelar taxa no Asaas": [
+      {
+        "statusCode": 404
+      }
+    ]
+  },
+  "ate": "Conferir exclusão",
+  "http": {
+    "GET /api/v1/accounts/1/inboxes": {
+      "statusCode": 200,
+      "body": {
+        "payload": [
+          {
+            "id": 37,
+            "name": "Clínica Sai",
+            "channel_type": "Channel::Api",
+            "webhook_url": "https://evolution.exemplo.test/chatwoot/webhook/cli-sai2"
+          },
+          {
+            "id": 38,
+            "name": "Outro nome",
+            "channel_type": "Channel::Api",
+            "webhook_url": "https://evolution.exemplo.test/chatwoot/webhook/cli-sai/"
+          }
+        ]
+      }
+    },
+    "GET /api/v1/profile": {
+      "statusCode": 200,
+      "body": {
+        "id": 7,
+        "accounts": [
+          {
+            "id": 1,
+            "role": "administrator"
+          }
+        ]
+      }
+    },
+    "GET /api/v1/accounts/1/conversations?inbox_id=38&status=all&page=1": {
+      "statusCode": 200,
+      "body": {
+        "data": {
+          "payload": []
+        }
+      }
+    }
+  },
+  "_espera": [
+    "DELETE https://rxsync-chatwoot-7680ea-187-127-49-110.sslip.io/api/v1/accounts/1/inboxes/38",
+    "Tem caixa de teste? [saída 1]",
+    "\"inbox_teste\":\"sem caixa\""
+  ],
+  "_nao_espera": [
+    "/inboxes/0",
+    "/inboxes/37",
+    "Apagar inbox de teste",
+    "inbox_id=41"
+  ]
+}

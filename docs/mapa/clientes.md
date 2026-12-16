@@ -186,7 +186,7 @@ flowchart LR
 | 25 (e-mails de etapa, DEC-301) | Resend | O contrato parado e o lembrete do dia do cadastro levam ao "Entrar no painel" (`/painel/#codigo`, com o código no e-mail; o painel abre no passo em que a clínica parou), sem o formulário nem o link do e-mail que saíram. |
 | 25 (parado, fim do teste) | `maria_saida` | Desde o `sql/135` (DEC-279): o `parado_aviso` e o `trial_aviso` gravados põem o `onboarding.parado` (etapa e dias parado) e o `teste.acabando` (fim do teste e plano) na fila da Maria, pelos gatilhos do `cadastro`; desligados até cada tipo entrar na `maria_eventos`. |
 | 25 (jornada, DEC-166, `sql/068`) | Resend, `estado_workflows` | Só no teste aceito depois do `sql/068` (`_jornada` do "Ler cadastros", `rx_teste_jornada`): no dia 0, às 18h, sem WhatsApp, o e-mail "Conecte o WhatsApp hoje e comece o teste"; do dia seguinte ao go-live até o último dia, depois das 8h, o resumo diário (mensagens, consultas marcadas pela assistente e presenças confirmadas de ontem) ou, na clínica com a frequência semanal (`resumo_teste_frequencia`, DEC-330, `sql/176`, mudada na Central, nas Configurações da ficha), o resumo da semana, quando o período desde o último resumo (ou o go-live) chega a 7 dias, com os números do período e as datas, assunto "Seu teste: o que a assistente fez nesta semana" (a `rx_teste_jornada` devolve a `frequencia` e a `semana`; nenhum código de clínica no 25); um por dia, só quando não há outra ação, gravado depois que o Resend aceita (`rx_teste_jornada_marcar`, `25_jornada`). O aviso do dia 5 e o e-mail do fim ganham os números do teste e o que o plano escolhido não inclui. Durante o teste novo, a `rx_recursos` libera tudo do Gestão (sem o Enterprise). |
-| 25 (avisar exclusão, expurgar) | Asaas, Evolution API, Chatwoot, Postgres | Avisa em Sistema; no ciclo seguinte cancela assinatura e taxa, apaga a instância, os contatos da clínica no Chatwoot (menos os protegidos, e só com o token de um administrador do Chatwoot, conferido em `/api/v1/profile`; DEC-149) e as caixas (a do WhatsApp de quem nunca foi ao ar, que não está no cadastro, achada pelo webhook da instância, só quando há uma caixa assim, e nunca a de outra clínica; sem caixa, não chama o Chatwoot; DEC-412), roda `rx_clinica_apagar`, esvazia a FAQ e limpa o cadastro (`status = 'Dados apagados'`). Para adiar, data futura em `expurgo_aviso`. |
+| 25 (avisar exclusão, expurgar) | Asaas, Evolution API, Chatwoot, Postgres | Avisa em Sistema; no ciclo seguinte cancela assinatura e taxa, apaga a instância, os contatos da clínica no Chatwoot (menos os protegidos, e só com o token de um administrador do Chatwoot, conferido em `/api/v1/profile`; DEC-149) e as caixas (a do WhatsApp de quem nunca foi ao ar, que não está no cadastro, achada pelo webhook da instância, só quando há uma caixa assim, e nunca a de outra clínica; sem caixa, não chama o Chatwoot; DEC-412; a caixa do teste só com ela no cadastro, sem a `/inboxes/0`; DEC-414), roda `rx_clinica_apagar`, esvazia a FAQ e limpa o cadastro (`status = 'Dados apagados'`). Para adiar, data futura em `expurgo_aviso`. |
 
 ## 26 a 28: plano Enterprise
 
@@ -317,7 +317,8 @@ Cada ponto leva o rótulo dele: [anotação], [risco aceito, DEC-NNN] ou [pendê
    pelo nome); só apaga com exatamente uma caixa assim (duas ou mais: nenhuma, e o "Conferir exclusão" diz
    `caixa_ambigua: <ids>`) e recusa a que está no cadastro de outra clínica (o id comparado como número) ou cuja instância
    está também em outro cadastro; o "Tem caixa do WhatsApp?" só chama o "Apagar inbox
-   WhatsApp" com uma caixa (antes, `/inboxes/0`). O número fica, porque outros documentos citam este ponto.
+   WhatsApp" com uma caixa (antes, `/inboxes/0`); e, desde a DEC-414, o "Tem caixa de teste?" só chama o "Apagar inbox de
+   teste" com a caixa do teste no cadastro. O número fica, porque outros documentos citam este ponto.
 
 **Saiu da lista no `sql/100` (DEC-212):** o link antigo do painel (`?t=`), que abria sem senha: o 24, o 12, o 13, o 23 e o 32 só aceitam a sessão (e o código de uso único do 10, do 13 e do 26).
 
@@ -334,6 +335,7 @@ O link de pagamento que a equipe pede e não sai solta a reserva na hora (item 2
 Decisões do [registro](../decisoes.md) que valem para esta página. Decisão nova que mexe nesta parte do sistema entra aqui também (DEC-008).
 
 - [DEC-412](../decisoes.md#dec-412) · A exclusão de quem nunca foi ao ar apaga a caixa do WhatsApp achada pelo webhook da instância (o 25 e o 31), nunca a de outra clínica; sem caixa, não chama o Chatwoot
+- [DEC-414](../decisoes.md#dec-414) · Sem a caixa do teste no cadastro, o "Apagar inbox de teste" do 25 e do 31 não roda (o "Tem caixa de teste?"; antes, `/inboxes/0`)
 - [DEC-411](../decisoes.md#dec-411) · A caixa do WhatsApp só vai ao cadastro no go-live (a CLI-915 fica vazia até lá); saem as caixas de teste que não existem mais (`sql/226`)
 - [DEC-376](../decisoes.md#dec-376) · O Pacote C da #265: a coluna `cadastro.token_autoedicao` passa a `chave_interna` (`sql/203`); os workflows 21, 23, 24 e 25 leem e gravam pelo nome novo
 - [DEC-019](../decisoes.md#dec-019) · Qual credencial do Chatwoot envia cada mensagem

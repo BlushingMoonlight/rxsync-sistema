@@ -111,7 +111,8 @@
     "GET https://rxsync-chatwoot-7680ea-187-127-49-110.sslip.io/api/v1/accounts/1/conversations?inbox_id=38&status=all&page=1",
     "DELETE https://rxsync-chatwoot-7680ea-187-127-49-110.sslip.io/api/v1/accounts/1/inboxes/38",
     "Tem caixa do WhatsApp? [saída 0]",
-    "\"inbox_whatsapp\":\"200 (caixa 38, achada pela instância)\""
+    "\"inbox_whatsapp\":\"200 (caixa 38, achada pela instância)\"",
+    "Tem caixa de teste? [saída 0]"
   ],
   "_nao_espera": [
     "https://rxsync-chatwoot-7680ea-187-127-49-110.sslip.io/api/v1/accounts/1/inboxes/37",

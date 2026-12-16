@@ -1586,17 +1586,53 @@
       "notes": "DEC-412: a caixa do cadastro ou, em quem nunca foi ao ar, a achada pela instância no \"Achar contatos da clínica\". Sem caixa, este nó não roda (o \"Tem caixa do WhatsApp?\")."
     },
     {
+      "id": "d996c889-ea89-4ce7-8bc1-056d925a63b0",
+      "name": "Tem caixa de teste?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        2080,
+        1360
+      ],
+      "notes": "DEC-414: sem a caixa do teste no cadastro, segue sem chamar o Chatwoot (antes, chamava /inboxes/0), como o \"Tem caixa do WhatsApp?\" da DEC-412.",
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c0a0f3f9-ab39-4ce6-80c9-b194cd8aa0df",
+              "leftValue": "={{ /^\\d+$/.test(String($('O que fazer?').item.json.inbox_teste ?? '').trim()) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      }
+    },
+    {
       "id": "30fb4336-18df-4370-bf1d-c451b992ef61",
       "name": "Apagar inbox de teste",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        2080,
+        2192,
         1360
       ],
       "parameters": {
         "method": "DELETE",
-        "url": "=https://rxsync-chatwoot-7680ea-187-127-49-110.sslip.io/api/v1/accounts/1/inboxes/{{ /^\\d+$/.test($('O que fazer?').item.json.inbox_teste) ? $('O que fazer?').item.json.inbox_teste : '0' }}",
+        "url": "=https://rxsync-chatwoot-7680ea-187-127-49-110.sslip.io/api/v1/accounts/1/inboxes/{{ String($('O que fazer?').item.json.inbox_teste ?? '').trim() }}",
         "authentication": "genericCredentialType",
         "genericAuthType": "httpHeaderAuth",
         "options": {
@@ -1613,7 +1649,8 @@
           "id": "t707J3WHA1vwSsiD",
           "name": "Chatwoot - Admin"
         }
-      }
+      },
+      "notes": "DEC-414: só roda com a caixa do teste no cadastro (o \"Tem caixa de teste?\"); sem ela, não chama o Chatwoot (antes, chamava /inboxes/0)."
     },
     {
       "id": "bbb076b5-c6f3-4f3a-8dd6-e268e3e12f9f",
@@ -1650,7 +1687,7 @@
         1360
       ],
       "parameters": {
-        "jsCode": "\n// Confere se cada apagamento deu certo. 404 conta como certo: já não existia.\nconst cod = n => { try { const r = $(n).item.json; return Number(r.statusCode); } catch (e) { return NaN; } };\nconst bom = x => (x >= 200 && x < 300) || x === 404;\nconst pg = (() => { try { const r = $('Apagar agenda no Postgres').item.json; return !r.error; } catch (e) { return false; } })();\nconst pgInfo = (() => { try { const r = $('Apagar agenda no Postgres').item.json; return r.error ? 'erro' : `${r.agendamentos ?? 0} agendamentos, ${r.pacientes ?? 0} pacientes, ${r.medicos ?? 0} médicos, ${r.grade ?? 0} faixas de horário, ${r.fila ?? 0} na lista de espera`; } catch (e) { return 'erro'; } })();\n// DEC-412: a caixa do WhatsApp do \"Achar contatos da clínica\" (a do cadastro ou a achada pela instância). Sem caixa, o\n// \"Apagar inbox WhatsApp\" não roda e conta como certo (\"sem caixa\").\nconst ach = (() => { try { return $('Achar contatos da clínica').item.json || {}; } catch (e) { return {}; } })();\nconst caixaW = (v => /^\\d+$/.test(v) ? v : '')(String(ach.caixa_whatsapp ?? ($('O que fazer?').item.json || {}).inbox_whatsapp ?? '').trim());\nconst r1 = cod('Apagar instância Evolution'), r2 = caixaW ? cod('Apagar inbox WhatsApp') : 'sem caixa', r3 = cod('Apagar inbox de teste');\nconst r2txt = ach.caixa_achada && caixaW ? r2 + ' (caixa ' + caixaW + ', achada pela instância)'\n  : (ach.caixa_motivo ? r2 + ' (' + ach.caixa_motivo + ')' : r2);\nconst ok = bom(r1) && (r2 === 'sem caixa' || bom(r2)) && bom(r3) && pg;\nreturn [{ json: { ok, evolution: r1, inbox_whatsapp: r2txt, inbox_teste: r3, postgres: pgInfo } }];\n"
+        "jsCode": "\n// Confere se cada apagamento deu certo. 404 conta como certo: já não existia.\nconst cod = n => { try { const r = $(n).item.json; return Number(r.statusCode); } catch (e) { return NaN; } };\nconst bom = x => (x >= 200 && x < 300) || x === 404;\nconst pg = (() => { try { const r = $('Apagar agenda no Postgres').item.json; return !r.error; } catch (e) { return false; } })();\nconst pgInfo = (() => { try { const r = $('Apagar agenda no Postgres').item.json; return r.error ? 'erro' : `${r.agendamentos ?? 0} agendamentos, ${r.pacientes ?? 0} pacientes, ${r.medicos ?? 0} médicos, ${r.grade ?? 0} faixas de horário, ${r.fila ?? 0} na lista de espera`; } catch (e) { return 'erro'; } })();\n// DEC-412: a caixa do WhatsApp do \"Achar contatos da clínica\" (a do cadastro ou a achada pela instância). Sem caixa, o\n// \"Apagar inbox WhatsApp\" não roda e conta como certo (\"sem caixa\").\nconst ach = (() => { try { return $('Achar contatos da clínica').item.json || {}; } catch (e) { return {}; } })();\nconst caixaW = (v => /^\\d+$/.test(v) ? v : '')(String(ach.caixa_whatsapp ?? ($('O que fazer?').item.json || {}).inbox_whatsapp ?? '').trim());\n// DEC-414: sem a caixa do teste no cadastro, o \"Apagar inbox de teste\" não roda e conta como certo (\"sem caixa\").\nconst caixaT = (v => /^\\d+$/.test(v) ? v : '')(String(($('O que fazer?').item.json || {}).inbox_teste ?? '').trim());\nconst r1 = cod('Apagar instância Evolution'), r2 = caixaW ? cod('Apagar inbox WhatsApp') : 'sem caixa', r3 = caixaT ? cod('Apagar inbox de teste') : 'sem caixa';\nconst r2txt = ach.caixa_achada && caixaW ? r2 + ' (caixa ' + caixaW + ', achada pela instância)'\n  : (ach.caixa_motivo ? r2 + ' (' + ach.caixa_motivo + ')' : r2);\nconst ok = bom(r1) && (r2 === 'sem caixa' || bom(r2)) && (r3 === 'sem caixa' || bom(r3)) && pg;\nreturn [{ json: { ok, evolution: r1, inbox_whatsapp: r2txt, inbox_teste: r3, postgres: pgInfo } }];\n"
       }
     },
     {
@@ -3319,7 +3356,7 @@
     },
     {
       "parameters": {
-        "jsCode": "// DEC-349 (sql/192): o último ramo de cada gatilho (o n8n 1.x roda os ramos de cima para baixo, um inteiro antes do outro,\n// e para no erro). Devolve os nós que rodaram nesta execução: a rodada só conta para a falha aberta cujo nó está entre\n// eles (o caminho dela; o outro gatilho, outra ação do webhook ou o sub-workflow não fecham a falha de um caminho quebrado).\n// NOS: os nós que \"continuam se falhar\", [nó, saída de erro] (0 = o item com o campo error na saída normal; N = a saída de\n// erro N): se um deles falhou, a rodada não é sucesso. TODOS: os nós do workflow. As duas listas são geradas; o\n// verificar.mjs confere. PORTA: a chamada sem assinatura ou token certo nunca conta (DEC-119).\nconst NOS = [[\"Enviar aviso de atraso\",0],[\"Notificar (aviso de atraso)\",0],[\"Enviar suspensão\",0],[\"Notificar (suspenso)\",0],[\"Enviar reativação\",0],[\"Notificar (reativado)\",0],[\"Notificar (atraso na implantação)\",0],[\"Notificar (30 dias)\",0],[\"Cancelar assinatura no Asaas\",0],[\"Enviar cancelamento\",0],[\"Notificar (cancelado)\",0],[\"Atualizar valor no Asaas\",0],[\"Notificar (valor atualizado)\",0],[\"Notificar (resumo do dia)\",0],[\"Desconectar WhatsApp\",0],[\"Apagar agenda no Postgres\",0],[\"Notificar (dados apagados)\",0],[\"Notificar (falha na exclusão)\",0],[\"Ler cobranças do Asaas\",0],[\"Gravar foto do Asaas\",0],[\"Pedir ao Asaas (GET)\",0],[\"Pedir ao Asaas (POST)\",0],[\"Pedir ao Asaas (DELETE)\",0],[\"Notificar (pedido ao Asaas)\",0],[\"Recancelar no Asaas\",0],[\"Notificar (recancelamento)\",0],[\"Ler assinatura no Asaas\",0],[\"Notificar (valor não atualizado)\",0],[\"Montar arquivo das conversas\",0],[\"Enviar conversas\",0],[\"Notificar (conversas)\",0],[\"Ler token do Chatwoot (contatos)\",0],[\"Achar contatos da clínica\",0],[\"Filtrar contatos protegidos\",0],[\"Apagar contatos da clínica\",0],[\"Notificar (contatos do Chatwoot)\",0],[\"Desconectar WhatsApp (agora)\",0],[\"Notificar (desconectar falhou)\",0],[\"Notificar (congelamento)\",0],[\"Gravar falha do Asaas (central)\",0],[\"Notificar (falha do Asaas)\",0]];\nconst TODOS = [\"Todo dia às 8h10\",\"Ler cadastros\",\"Config\",\"Cobranças vencidas\",\"Decidir\",\"O que fazer?\",\"Gravar aviso de atraso\",\"E-mail de aviso de atraso\",\"Enviar aviso de atraso\",\"Notificar (aviso de atraso)\",\"Suspender\",\"E-mail de suspensão\",\"Enviar suspensão\",\"Notificar (suspenso)\",\"Reativar\",\"E-mail de reativação\",\"Enviar reativação\",\"Notificar (reativado)\",\"Limpar aviso\",\"Notificar (atraso na implantação)\",\"Notificar (30 dias)\",\"Cancelar assinatura no Asaas\",\"Marcar cancelado\",\"E-mail de cancelamento\",\"Enviar cancelamento\",\"Notificar (cancelado)\",\"Atualizar valor no Asaas\",\"Gravar novo valor\",\"Notificar (valor atualizado)\",\"Guardar valor atual\",\"Notificar (resumo do dia)\",\"Desconectar WhatsApp\",\"Apagar instância Evolution\",\"Tem caixa do WhatsApp?\",\"Apagar inbox WhatsApp\",\"Apagar inbox de teste\",\"Apagar agenda no Postgres\",\"Conferir exclusão\",\"Apagou tudo?\",\"Limpar cadastro\",\"Notificar (dados apagados)\",\"Notificar (falha na exclusão)\",\"Ler FAQ (exclusão)\",\"Achar FAQ para apagar\",\"Apagar FAQ\",\"Quem fotografar\",\"Ler cobranças do Asaas\",\"Resumir foto\",\"Gravar foto do Asaas\",\"A cada 15 minutos (pedidos da Central)\",\"Pegar pedidos ao Asaas\",\"Montar pedido (Asaas)\",\"Qual método?\",\"Pedir ao Asaas (GET)\",\"Pedir ao Asaas (POST)\",\"Pedir ao Asaas (DELETE)\",\"Resumir resposta (Asaas)\",\"Registrar resultado (Asaas)\",\"Tem aviso? (pedidos)\",\"Notificar (pedido ao Asaas)\",\"Recancelar no Asaas\",\"Gravar recancelamento\",\"Notificar (recancelamento)\",\"Ler assinatura no Asaas\",\"Pode atualizar?\",\"Ciclo confere?\",\"Valor atualizado?\",\"Notificar (valor não atualizado)\",\"Pegar pedido de conversas\",\"Montar arquivo das conversas\",\"Arquivo pronto?\",\"Enviar conversas\",\"Gravar envio das conversas\",\"Notificar (conversas)\",\"Ler token do Chatwoot (contatos)\",\"Achar contatos da clínica\",\"Filtrar contatos protegidos\",\"Apagar contatos da clínica\",\"Contatos ficaram?\",\"Notificar (contatos do Chatwoot)\",\"Tirar clínica de teste\",\"Pedido da Central (agora)\",\"Ler a clínica (agora)\",\"Decidir (agora)\",\"Desconectar WhatsApp (agora)\",\"Desconectou?\",\"Notificar (desconectar falhou)\",\"Notificar (congelamento)\",\"Ler pacientes e agenda\",\"Tem o endereço do Asaas?\",\"Gravar falha do Asaas (central)\",\"A falha do Asaas é nova?\",\"Notificar (falha do Asaas)\"];\nconst PORTA = () => true;\nif (!PORTA()) return [];\nconst rodou = n => { try { return $(n).isExecuted === true; } catch (e) { return false; } };\nconst falhou = ([n, s]) => {\n  try {\n    const x = $(n);\n    if (!x.isExecuted) return false;\n    return s ? x.all(s).length > 0 : x.all().some(i => i && i.json && typeof i.json === 'object' && 'error' in i.json && Object.keys(i.json).length <= 3);\n  } catch (e) { return false; }\n};\nconst comErro = NOS.filter(falhou).map(([n]) => n);\nconst nos = TODOS.filter(n => rodou(n) && !comErro.includes(n));\nreturn [{ json: { workflow: $workflow.name, execucao: String($execution.id || ''), teve_erro: comErro.length > 0, nos: nos.concat(comErro) } }];"
+        "jsCode": "// DEC-349 (sql/192): o último ramo de cada gatilho (o n8n 1.x roda os ramos de cima para baixo, um inteiro antes do outro,\n// e para no erro). Devolve os nós que rodaram nesta execução: a rodada só conta para a falha aberta cujo nó está entre\n// eles (o caminho dela; o outro gatilho, outra ação do webhook ou o sub-workflow não fecham a falha de um caminho quebrado).\n// NOS: os nós que \"continuam se falhar\", [nó, saída de erro] (0 = o item com o campo error na saída normal; N = a saída de\n// erro N): se um deles falhou, a rodada não é sucesso. TODOS: os nós do workflow. As duas listas são geradas; o\n// verificar.mjs confere. PORTA: a chamada sem assinatura ou token certo nunca conta (DEC-119).\nconst NOS = [[\"Enviar aviso de atraso\",0],[\"Notificar (aviso de atraso)\",0],[\"Enviar suspensão\",0],[\"Notificar (suspenso)\",0],[\"Enviar reativação\",0],[\"Notificar (reativado)\",0],[\"Notificar (atraso na implantação)\",0],[\"Notificar (30 dias)\",0],[\"Cancelar assinatura no Asaas\",0],[\"Enviar cancelamento\",0],[\"Notificar (cancelado)\",0],[\"Atualizar valor no Asaas\",0],[\"Notificar (valor atualizado)\",0],[\"Notificar (resumo do dia)\",0],[\"Desconectar WhatsApp\",0],[\"Apagar agenda no Postgres\",0],[\"Notificar (dados apagados)\",0],[\"Notificar (falha na exclusão)\",0],[\"Ler cobranças do Asaas\",0],[\"Gravar foto do Asaas\",0],[\"Pedir ao Asaas (GET)\",0],[\"Pedir ao Asaas (POST)\",0],[\"Pedir ao Asaas (DELETE)\",0],[\"Notificar (pedido ao Asaas)\",0],[\"Recancelar no Asaas\",0],[\"Notificar (recancelamento)\",0],[\"Ler assinatura no Asaas\",0],[\"Notificar (valor não atualizado)\",0],[\"Montar arquivo das conversas\",0],[\"Enviar conversas\",0],[\"Notificar (conversas)\",0],[\"Ler token do Chatwoot (contatos)\",0],[\"Achar contatos da clínica\",0],[\"Filtrar contatos protegidos\",0],[\"Apagar contatos da clínica\",0],[\"Notificar (contatos do Chatwoot)\",0],[\"Desconectar WhatsApp (agora)\",0],[\"Notificar (desconectar falhou)\",0],[\"Notificar (congelamento)\",0],[\"Gravar falha do Asaas (central)\",0],[\"Notificar (falha do Asaas)\",0]];\nconst TODOS = [\"Todo dia às 8h10\",\"Ler cadastros\",\"Config\",\"Cobranças vencidas\",\"Decidir\",\"O que fazer?\",\"Gravar aviso de atraso\",\"E-mail de aviso de atraso\",\"Enviar aviso de atraso\",\"Notificar (aviso de atraso)\",\"Suspender\",\"E-mail de suspensão\",\"Enviar suspensão\",\"Notificar (suspenso)\",\"Reativar\",\"E-mail de reativação\",\"Enviar reativação\",\"Notificar (reativado)\",\"Limpar aviso\",\"Notificar (atraso na implantação)\",\"Notificar (30 dias)\",\"Cancelar assinatura no Asaas\",\"Marcar cancelado\",\"E-mail de cancelamento\",\"Enviar cancelamento\",\"Notificar (cancelado)\",\"Atualizar valor no Asaas\",\"Gravar novo valor\",\"Notificar (valor atualizado)\",\"Guardar valor atual\",\"Notificar (resumo do dia)\",\"Desconectar WhatsApp\",\"Apagar instância Evolution\",\"Tem caixa do WhatsApp?\",\"Apagar inbox WhatsApp\",\"Tem caixa de teste?\",\"Apagar inbox de teste\",\"Apagar agenda no Postgres\",\"Conferir exclusão\",\"Apagou tudo?\",\"Limpar cadastro\",\"Notificar (dados apagados)\",\"Notificar (falha na exclusão)\",\"Ler FAQ (exclusão)\",\"Achar FAQ para apagar\",\"Apagar FAQ\",\"Quem fotografar\",\"Ler cobranças do Asaas\",\"Resumir foto\",\"Gravar foto do Asaas\",\"A cada 15 minutos (pedidos da Central)\",\"Pegar pedidos ao Asaas\",\"Montar pedido (Asaas)\",\"Qual método?\",\"Pedir ao Asaas (GET)\",\"Pedir ao Asaas (POST)\",\"Pedir ao Asaas (DELETE)\",\"Resumir resposta (Asaas)\",\"Registrar resultado (Asaas)\",\"Tem aviso? (pedidos)\",\"Notificar (pedido ao Asaas)\",\"Recancelar no Asaas\",\"Gravar recancelamento\",\"Notificar (recancelamento)\",\"Ler assinatura no Asaas\",\"Pode atualizar?\",\"Ciclo confere?\",\"Valor atualizado?\",\"Notificar (valor não atualizado)\",\"Pegar pedido de conversas\",\"Montar arquivo das conversas\",\"Arquivo pronto?\",\"Enviar conversas\",\"Gravar envio das conversas\",\"Notificar (conversas)\",\"Ler token do Chatwoot (contatos)\",\"Achar contatos da clínica\",\"Filtrar contatos protegidos\",\"Apagar contatos da clínica\",\"Contatos ficaram?\",\"Notificar (contatos do Chatwoot)\",\"Tirar clínica de teste\",\"Pedido da Central (agora)\",\"Ler a clínica (agora)\",\"Decidir (agora)\",\"Desconectar WhatsApp (agora)\",\"Desconectou?\",\"Notificar (desconectar falhou)\",\"Notificar (congelamento)\",\"Ler pacientes e agenda\",\"Tem o endereço do Asaas?\",\"Gravar falha do Asaas (central)\",\"A falha do Asaas é nova?\",\"Notificar (falha do Asaas)\"];\nconst PORTA = () => true;\nif (!PORTA()) return [];\nconst rodou = n => { try { return $(n).isExecuted === true; } catch (e) { return false; } };\nconst falhou = ([n, s]) => {\n  try {\n    const x = $(n);\n    if (!x.isExecuted) return false;\n    return s ? x.all(s).length > 0 : x.all().some(i => i && i.json && typeof i.json === 'object' && 'error' in i.json && Object.keys(i.json).length <= 3);\n  } catch (e) { return false; }\n};\nconst comErro = NOS.filter(falhou).map(([n]) => n);\nconst nos = TODOS.filter(n => rodou(n) && !comErro.includes(n));\nreturn [{ json: { workflow: $workflow.name, execucao: String($execution.id || ''), teve_erro: comErro.length > 0, nos: nos.concat(comErro) } }];"
       },
       "id": "149150c4-6394-5208-b7fc-ca9a8edc9d14",
       "name": "Conferir erros da rodada",
@@ -3886,7 +3923,7 @@
       "main": [
         [
           {
-            "node": "Apagar inbox de teste",
+            "node": "Tem caixa de teste?",
             "type": "main",
             "index": 0
           }
@@ -4480,7 +4517,25 @@
         ],
         [
           {
+            "node": "Tem caixa de teste?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tem caixa de teste?": {
+      "main": [
+        [
+          {
             "node": "Apagar inbox de teste",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Apagar agenda no Postgres",
             "type": "main",
             "index": 0
           }

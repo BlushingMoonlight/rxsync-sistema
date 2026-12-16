@@ -244,7 +244,7 @@ olhou os 34 e-mails no Gmail e no Outlook. **Sem teste:** o texto das mensagens 
 | Scripts do site (60) | `rxsync/scripts/` (os testes estão na camada 3; aqui os montadores, o `verificar_site.mjs`, o `csp.mjs`, o `central_simulado.mjs` e o `testes_tela.mjs`) | P17 |
 | Listas: `scripts/caminhos_validos.json` (as duas cópias) e `rxsync/scripts/precos_oficiais.json` | os dois repositórios | P17 e P11 |
 
-**Teste:** `testar_publicacao.mjs`, `testar_retentativa.mjs` (a nova tentativa na falha de rede, DEC-387), `conferir_publicacao.mjs`, `testar_assinaturas.mjs` (a assinatura do 00 e dos webhooks),
+**Teste:** `testar_publicacao.mjs`, `testar_retentativa.mjs` (a nova tentativa na falha de rede, DEC-387 e DEC-416), `conferir_publicacao.mjs`, `testar_assinaturas.mjs` (a assinatura do 00 e dos webhooks),
 `vapid_teste.mjs`, `trava_email_teste.mjs`; os verificadores conferem a si mesmos só pelo uso. **Sem teste:** as Actions
 (o YAML roda só no GitHub); a publicação de verdade contra o n8n; o `backup.yml` contra a API do n8n.
 
