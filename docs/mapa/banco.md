@@ -589,6 +589,11 @@ Cada ponto leva o rótulo dele: [anotação], [risco aceito, DEC-NNN] ou [pendê
     `sql/`).
 
 
+### A Política v41 (sql/230, DEC-418)
+
+- Refeita: a `rx_politica_vigente` (a vigente é a v41, com a pergunta da assistente virtual de como a pessoa conheceu a
+  RXSync; a v40 continua aceita). A fonte fica no servidor da Maria, não neste banco. Quem for mexer nela parte do 230.
+
 ### A Maria pergunta o estado de uma clínica ou de um lead (sql/225, DEC-410)
 
 - Nova: a tabela `maria_estado_registro` (90 dias, sem a resposta) e a chave `maria_estado` da `central_config` (vazia =
@@ -928,7 +933,7 @@ Registro e limite (`sql/199`, DEC-357): a `leitura_registro` guarda cada consult
 ### O contratar e o primeiro acesso (sql/138, DEC-285)
 
 - Novas: a `rx_politica_vigente` (a versão da Política que o contratar manda e as aceitas; no 138, a v29 e a v30; desde o
-  `sql/210`, DEC-394, a v38 e a v39) e a
+  `sql/210`, DEC-394, a v38 e a v39; desde o `sql/230`, DEC-418, a v40 e a v41) e a
   `rx_painel_primeiro` (o passo do primeiro acesso: `clinica`, `whatsapp` ou vazio, só para a conta criada pelo
   contratar e antes do go-live).
 - Refeitas: a `rx_conta_pedir` (a partir do 136, a Política pela `rx_politica_vigente`) e a `rx_painel_termos` (a
