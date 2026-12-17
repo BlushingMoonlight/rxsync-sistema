@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 24 (DEC-209): o \"salvar\" que o assistente de gestão manda depois da confirmação passa pelas mesmas validações do painel. Aqui, os números que a assistente não responde chegam com pontuação e são gravados só com dígitos, e o registro guarda que veio pelo assistente. (antes: psql -f scripts/cenarios/29_painel_dados.sql -f scripts/cenarios/29_equipe_dados.sql)",
+  "_sobre": "Workflow 24 (DEC-209): o \"salvar\" que o assistente de gestão manda depois da confirmação passa pelas mesmas validações do painel. Aqui, os números que a assistente não responde chegam com pontuação e são gravados só com dígitos, e o registro guarda que veio pelo assistente, a tela e o nome do campo, sem o número (DEC-419). (antes: psql -f scripts/cenarios/29_painel_dados.sql -f scripts/cenarios/29_equipe_dados.sql)",
   "inicio": "Webhook",
   "itens": [
     {
@@ -38,7 +38,7 @@
   "_espera": [
     "\"ok\":true",
     "\"numeros_sem_ia\":\"48999990000,48988880000\"",
-    "Mudou: salvar (pelo assistente de gestão)"
+    "Mudou em Assistente › Limites: Números que ela não responde (pelo assistente de gestão)"
   ],
   "_depois_sql": "SELECT (SELECT numeros_sem_ia FROM cadastro WHERE cliente_id = 'CLI-PNL-A') AS numeros_sem_ia, rx_painel_acessos('CLI-PNL-A', false)->0->>'o_que' AS registro",
   "seguir": true

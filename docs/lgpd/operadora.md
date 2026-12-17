@@ -53,7 +53,7 @@ Chatwoot e Evolution são instalações próprias da RXSync na Hostinger, não f
   Chatwoot da RXSync (PR B da #191).
 - **No painel da clínica (desde o `sql/077`, S5):** na consulta, "Ver a conversa" mostra à equipe as últimas 20
   mensagens daquela conversa, lidas no Chatwoot na hora (o workflow 24 confere que é de uma caixa da clínica e tira as
-  notas internas). Nada é copiado para o banco nem guardado; o registro do painel guarda só o nome da ação.
+  notas internas). Nada é copiado para o banco nem guardado; o registro do painel guarda só o nome da ação e a tela.
 
 ## O2. Leitura de fotos e PDFs (plano Gestão)
 

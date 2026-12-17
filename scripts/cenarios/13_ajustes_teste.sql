@@ -65,7 +65,7 @@ SELECT pg_temp.ok(e::text NOT LIKE '%TOKENDOTESTE%' AND e::text NOT LIKE '%pagam
 -- acessos recentes
 SELECT rx_painel_acao('CLI-AJ-G', '', 'salvar', 'assistente', '10.0.0.1', 'teste');
 SELECT rx_painel_acao('CLI-AJ-G', '', 'faq_salvar', 'link', '10.0.0.1', 'teste');
-SELECT pg_temp.ok(a->0->>'o_que' = 'Mudou: faq_salvar' AND a->1->>'o_que' = 'Mudou: salvar (pelo assistente de gestão)', 'Acessos recentes: o que veio pelo assistente diz "pelo assistente de gestão"')
+SELECT pg_temp.ok(a->0->>'o_que' = 'Mudou em Assistente › Perguntas frequentes: faq_salvar' AND a->1->>'o_que' = 'Mudou: salvar (pelo assistente de gestão)', 'Acessos recentes: o que veio pelo assistente diz "pelo assistente de gestão"')
   FROM (SELECT rx_painel_acessos('CLI-AJ-G', false) AS a) x;
 -- aviso de caminho trocado: uma vez por dia por assistente
 SELECT pg_temp.ok(NOT rx_central_ia_caminho_aviso('gestao', 0), 'sem troca, sem aviso');

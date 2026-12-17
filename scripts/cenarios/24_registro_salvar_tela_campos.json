@@ -1,0 +1,40 @@
+{
+  "_sobre": "Workflow 24, registro do painel com a tela e os campos (DEC-419, sql/231): o dono salva pelo painel um texto (a primeira mensagem), um número (a duração da consulta) e uma chave (os lembretes). Esperado: o painel_registro guarda a ação, as duas telas e os três campos pelo nome; o valor só da duração e da chave (\"ligou\"), nunca o texto digitado; e Acessos recentes diz \"Mudou em ...\". (antes: psql -f scripts/cenarios/29_painel_dados.sql -f scripts/cenarios/29_equipe_dados.sql)",
+  "inicio": "Webhook",
+  "itens": [
+    {
+      "body": {
+        "acao": "salvar",
+        "dados": {
+          "saudacao": "Olá! Texto inventado do teste.",
+          "duracao_padrao_min": "45",
+          "func_lembretes": "SIM"
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-real-ip": "10.0.0.9",
+        "user-agent": "Safari iPad",
+        "x-rxsync-painel": "abababababababababababababababababababababababababababababababab"
+      }
+    }
+  ],
+  "simular": {
+    "Notificar (alteração)": [{ "ok": true }],
+    "Notificar (ajuda com agenda)": [{ "ok": true }],
+    "Atualizar e-mail no Asaas": [{ "ok": true }]
+  },
+  "_espera": [
+    "\"ok\":true",
+    "\"tela\":\"Agenda › Ajustes da agenda › Regras da agenda; Assistente › Mensagens automáticas; Assistente › Jeito de conversar\"",
+    "{\"nome\":\"Duração da consulta\",\"campo\":\"duracao_padrao_min\",\"valor\":\"45\"}",
+    "{\"nome\":\"Lembretes de consulta\",\"campo\":\"func_lembretes\",\"valor\":\"ligou\"}",
+    "{\"nome\":\"Primeira mensagem\",\"campo\":\"saudacao\"}",
+    "\"o_que\":\"Mudou em "
+  ],
+  "_nao_espera": [
+    "Texto inventado do teste.\"}]"
+  ],
+  "_depois_sql": "SELECT detalhe->'tela' AS tela, detalhe->'campos' AS campos, rx_painel_acessos('CLI-PNL-A', false)->0->>'o_que' AS o_que FROM painel_registro WHERE evento = 'acao' AND cliente_id = 'CLI-PNL-A'",
+  "seguir": true
+}

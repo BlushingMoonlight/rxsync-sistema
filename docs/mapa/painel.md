@@ -275,8 +275,13 @@ as listas da agenda, de pacientes, os indicadores e a assinatura não entram), n
 `integracao_configurar`, `integracao_sincronizar`…), no 23 (`conexao_qr`, `conexao_testar`, `conexao_whatsapp`, só pelo
 painel) e no 32 (`asaas_conectar`, `asaas_desconectar`). Fica a clínica, a pessoa (quando entrou com e-mail e senha), por
 onde veio (`sessao`, `assistente` ou `api`; as linhas antigas com `link` ficam até completar 12 meses), o papel de quem fez (`dono` ou `equipe`;
-desde o `sql/051`, ajuste 3 do Jean), o IP e o navegador. Só o nome da ação: nada do que foi visto ou
-digitado, nenhum dado de paciente. O que veio pelo assistente de gestão aparece como "Mudou: … (pelo assistente de gestão)" (`sql/094`, DEC-209). O 03 apaga depois de 12 meses (`rx_painel_limpar`). O dono vê em Conta › Pessoas › Acessos recentes
+desde o `sql/051`, ajuste 3 do Jean), o IP e o navegador. Desde o `sql/231` (DEC-419), também a **tela** (o caminho do
+painel, com os nomes da lista dos caminhos: no `salvar`, a de cada campo, pelo catálogo `rx_painel_campos`, gerado da
+`scripts/caminhos_validos.json`; nas outras ações, a `rx_painel_acao_tela`) e, no `salvar`, os **campos** que vieram:
+o nome de cada um e o valor só nos ajustes que não são dado pessoal (as chaves, como "ligou" ou "desligou", as
+escolhas, os números e os horários dos lembretes). Nada do que foi visto ou digitado (texto, telefone, e-mail,
+endereço), nenhum dado de paciente. Acessos recentes mostra "Mudou em (tela): (campos)"; as linhas de antes do
+`sql/231` seguem "Mudou: (ação)". O que veio pelo assistente de gestão aparece com "(pelo assistente de gestão)" no fim (`sql/094`, DEC-209). O 03 apaga depois de 12 meses (`rx_painel_limpar`). O dono vê em Conta › Pessoas › Acessos recentes
 (DEC-136, sem o IP) e a RXSync na ficha da clínica na Central, em Histórico › Acessos recentes (com o IP).
 
 ## Equipe e o que só o dono faz (DEC-115, `sql/051`)
@@ -381,6 +386,7 @@ Ao reativar, o painel abre de novo, e a clínica conecta o WhatsApp em Conta ›
 
 Decisões do [registro](../decisoes.md) que valem para esta página. Decisão nova que mexe nesta parte do sistema entra aqui também (DEC-008).
 
+- [DEC-419](../decisoes.md#dec-419) · O registro do painel com a tela e os campos do `salvar` (o nome; o valor só nos ajustes que não são dado pessoal); Acessos recentes diz "Mudou em (tela): (campos)" (`sql/231`)
 - [DEC-376](../decisoes.md#dec-376) · O Pacote C da #265: a coluna `cadastro.token_autoedicao` passa a `chave_interna` (`sql/203`); os workflows 12 e 24 leem e gravam pelo nome novo
 - [DEC-370](../decisoes.md#dec-370) · O `agenda_criar` recusa o feriado da clínica como o `agenda_editar` (o "Permitir encaixe" passa por cima); a `rx_remarcacao_livres` sem o LIMIT (`sql/201`)
 - [DEC-366](../decisoes.md#dec-366) · O arrastar para remarcar no servidor: `agenda_editar` com `avisar_paciente` e `desfazer_aviso` (o aviso 1 minuto depois, conferido de novo na hora), `agenda_livres` e `agenda_aviso_previa` (`sql/200`)

@@ -136,7 +136,7 @@ Em negrito, no começo do "O que faz", o lugar no painel novo (conferido no cód
 | 3.07 | O que só o dono faz | Conferido no banco (`rx_painel_acao_nivel`, `rx_painel_pode`) | 12, 23, 24, 29, 32 | — | todos | ✅ | DEC-115 |
 | 3.08 | Baixar meus dados | **Conta › Dados e contrato › Baixar meus dados.** Agenda e pacientes em CSV, páginas de 2.000 | 29 `dados_exportar` | dono | todos | ✅ (também nos 15 dias do fim do contrato) | DEC-114, DEC-131 |
 | 3.09 | Sair (e esquecer o aparelho) | — | 29 `sair` | dono, equipe | todos | ✅ | — |
-| 3.10 | Registro das ações do painel | Só o nome da ação, quem, IP; 12 meses | `painel_registro` (`rx_painel_acao`) | — | todos | ✅ (o dono vê em Conta › Pessoas › Acessos recentes; a RXSync, na ficha › Acessos recentes, antes "Histórico do painel", 3.62) | #102 (fechada) |
+| 3.10 | Registro das ações do painel | O nome da ação, a tela e, no salvar, os campos (o valor só nos ajustes que não são dado pessoal; DEC-419), quem, IP; 12 meses | `painel_registro` (`rx_painel_acao`) | — | todos | ✅ (o dono vê em Conta › Pessoas › Acessos recentes; a RXSync, na ficha › Acessos recentes, antes "Histórico do painel", 3.62) | #102 (fechada); DEC-419 |
 
 **Hoje e Agenda** (workflow 24, salvo indicação)
 
