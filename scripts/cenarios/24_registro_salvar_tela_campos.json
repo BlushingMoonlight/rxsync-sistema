@@ -1,0 +1,60 @@
+{
+  "_sobre": "Workflow 24, registro do painel com a tela e os campos (DEC-419, sql/231): o dono salva pelo painel um texto (a primeira mensagem), um número (a duração da consulta), uma chave (os lembretes), um telefone (o de urgência, inventado, só dígitos), uma chave que o catálogo não conhece (com dígitos no nome). Esperado: o painel_registro guarda a ação, as telas e os campos conhecidos pelo nome; o valor só da duração e da chave (\"ligou\"), nunca o texto digitado nem os dígitos do telefone (em nenhum lugar do detalhe); a chave desconhecida só na contagem (outros_campos), sem o nome; e Acessos recentes diz \"Mudou em ...\". (antes: psql -f scripts/cenarios/29_painel_dados.sql -f scripts/cenarios/29_equipe_dados.sql)",
+  "inicio": "Webhook",
+  "itens": [
+    {
+      "body": {
+        "acao": "salvar",
+        "dados": {
+          "saudacao": "Olá! Texto inventado do teste.",
+          "duracao_padrao_min": "45",
+          "func_lembretes": "SIM",
+          "telefone_urgencia": "48999990000",
+          "x48977770000": "1"
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-real-ip": "10.0.0.9",
+        "user-agent": "Safari iPad",
+        "x-rxsync-painel": "abababababababababababababababababababababababababababababababab"
+      }
+    }
+  ],
+  "simular": {
+    "Notificar (alteração)": [
+      {
+        "ok": true
+      }
+    ],
+    "Notificar (ajuda com agenda)": [
+      {
+        "ok": true
+      }
+    ],
+    "Atualizar e-mail no Asaas": [
+      {
+        "ok": true
+      }
+    ]
+  },
+  "_espera": [
+    "\"ok\":true",
+    "\"tela\":\"Agenda › Ajustes da agenda › Regras da agenda; Assistente › Mensagens automáticas; Assistente › Jeito de conversar; Assistente › Urgência e equipe\"",
+    "{\"nome\":\"Duração da consulta\",\"campo\":\"duracao_padrao_min\",\"valor\":\"45\"}",
+    "{\"nome\":\"Lembretes de consulta\",\"campo\":\"func_lembretes\",\"valor\":\"ligou\"}",
+    "{\"nome\":\"Primeira mensagem\",\"campo\":\"saudacao\"}",
+    "\"o_que\":\"Mudou em ",
+    "\"outros_campos\":1",
+    "{\"nome\":\"Telefone de urgência\",\"campo\":\"telefone_urgencia\"}"
+  ],
+  "_nao_espera": [
+    "Texto inventado do teste.\"}]",
+    "48999990000\",\"nome",
+    "999990000",
+    "977770000",
+    "x48977770000\""
+  ],
+  "_depois_sql": "SELECT detalhe->'tela' AS tela, detalhe->'campos' AS campos, detalhe->'outros_campos' AS outros_campos, detalhe::text AS detalhe_inteiro, rx_painel_acessos('CLI-PNL-A', false)->0->>'o_que' AS o_que FROM painel_registro WHERE evento = 'acao' AND cliente_id = 'CLI-PNL-A'",
+  "seguir": true
+}
