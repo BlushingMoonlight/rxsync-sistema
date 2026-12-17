@@ -404,6 +404,7 @@ exportar os dados.
 | `rx_painel_acao` | Grava a ação do painel no `painel_registro` (#102), sem dado de paciente; desde o `sql/051`, com o papel de quem fez; desde o `sql/231` (DEC-419), com a tela e, no `salvar`, os campos (o nome; o valor só nos ajustes que não são dado pessoal), pelo 7º parâmetro, que só o 24 manda | 045 (+ 051, 100, 231) | 24, 12, 13, 23, 32 |
 | `rx_painel_campos` | O catálogo dos campos do painel (nome, tela e se o valor pode ir ao registro), **gerado** da `scripts/caminhos_validos.json` pelo `scripts/ia_listas.mjs --gravar` (DEC-419) | 231 | `rx_painel_acao` |
 | `rx_painel_acao_tela` | A tela de cada ação que não é o `salvar` (vazia no `abrir` e no recado do assistente) | 231 | `rx_painel_acao` |
+| `rx_painel_acao_rotulo` | O que cada ação fez, em palavras de gente ("salvou as perguntas"), para Acessos recentes | 231 | `rx_painel_acessos` |
 | `rx_painel_acao_nivel` | Lista fechada das ações do painel: "todos" (dono e equipe) ou "dono"; fora da lista = dono (DEC-115) | 051 | `rx_painel_pode`, `rx_painel`; o `verificar.mjs` confere |
 | `rx_painel_campos_so_dono`, `rx_painel_campo_norm` | Os campos da Conta que só o dono muda (contato, responsável técnico e assistente de gestão) e o valor comparável de cada um | 051 | `rx_painel_pode`, `rx_painel_cadastro_gravar` |
 | `rx_painel_pessoa`, `rx_painel_papel` | A pessoa da sessão (sem anotar uso) e o papel de quem pede (só pela sessão desde o `sql/100`) | 051, 100 | 24 e as funções do painel |

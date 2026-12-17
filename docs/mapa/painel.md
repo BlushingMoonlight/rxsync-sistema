@@ -279,7 +279,9 @@ desde o `sql/051`, ajuste 3 do Jean), o IP e o navegador. Desde o `sql/231` (DEC
 painel, com os nomes da lista dos caminhos: no `salvar`, a de cada campo, pelo catálogo `rx_painel_campos`, gerado da
 `scripts/caminhos_validos.json`; nas outras ações, a `rx_painel_acao_tela`) e, no `salvar`, os **campos** que vieram:
 o nome de cada um e o valor só nos ajustes que não são dado pessoal (as chaves, como "ligou" ou "desligou", as
-escolhas, os números e os horários dos lembretes). Nada do que foi visto ou digitado (texto, telefone, e-mail,
+escolhas, os números e os horários dos lembretes); chave que o catálogo não conhece entra só na contagem
+(`outros_campos`), nunca pelo nome. Nas outras ações, Acessos recentes diz o que foi feito em palavras de gente
+(`rx_painel_acao_rotulo`: "salvou as perguntas", "cancelou uma consulta"). Nada do que foi visto ou digitado (texto, telefone, e-mail,
 endereço), nenhum dado de paciente. Acessos recentes mostra "Mudou em (tela): (campos)"; as linhas de antes do
 `sql/231` seguem "Mudou: (ação)". O que veio pelo assistente de gestão aparece com "(pelo assistente de gestão)" no fim (`sql/094`, DEC-209). O 03 apaga depois de 12 meses (`rx_painel_limpar`). O dono vê em Conta › Pessoas › Acessos recentes
 (DEC-136, sem o IP) e a RXSync na ficha da clínica na Central, em Histórico › Acessos recentes (com o IP).

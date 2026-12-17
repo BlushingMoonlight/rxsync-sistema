@@ -10,7 +10,8 @@ SET LOCAL statement_timeout = '60s';
 -- do campo), e nada de paciente.
 --   1) rx_painel_campos(): o catálogo dos campos do painel (a chave, o nome, a tela e se o valor pode ir ao registro),
 --      GERADO pelo scripts/ia_listas.mjs --gravar da scripts/caminhos_validos.json (não edite o bloco à mão);
---   2) rx_painel_acao_tela(acao): a tela de cada ação que não é o "salvar" (vazia quando não há uma tela só);
+--   2) rx_painel_acao_tela(acao): a tela de cada ação que não é o "salvar" (vazia quando não há uma tela só), e
+--      rx_painel_acao_rotulo(acao): o que a ação fez, em palavras de gente ("salvou as perguntas"), para Acessos recentes;
 --   3) rx_painel_acao (copiada do sql/100) com o 7º parâmetro, os dados do "salvar" (o 24 manda; os outros não mandam
 --      nada e continuam iguais). A de 6 parâmetros sai: a nova, com o padrão, atende as mesmas chamadas;
 --   4) rx_painel_acessos (copiada do sql/094): "Mudou em (tela): (campos)" quando a linha tem a tela; as linhas antigas
@@ -53,13 +54,45 @@ CREATE OR REPLACE FUNCTION rx_painel_acao_tela(p_acao text) RETURNS text LANGUAG
 $$;
 COMMENT ON FUNCTION rx_painel_acao_tela(text) IS 'A tela do painel de cada ação que não é o "salvar" (sql/231, DEC-419), com os nomes da lista dos caminhos; vazia quando a ação não tem uma tela só (o "abrir", o recado do assistente). Quem usa: rx_painel_acao.';
 
+CREATE OR REPLACE FUNCTION rx_painel_acao_rotulo(p_acao text) RETURNS text LANGUAGE sql IMMUTABLE AS $$
+  SELECT CASE p_acao
+    WHEN 'faq_salvar' THEN 'salvou as perguntas'
+    WHEN 'agenda_criar' THEN 'marcou uma consulta ou bloqueou um horário' WHEN 'agenda_editar' THEN 'mudou uma consulta'
+    WHEN 'agenda_cancelar' THEN 'cancelou uma consulta' WHEN 'agenda_cancelar_desfazer' THEN 'desfez um cancelamento'
+    WHEN 'agenda_excluir' THEN 'excluiu uma consulta' WHEN 'agenda_excluir_cancelados' THEN 'excluiu as consultas canceladas'
+    WHEN 'agenda_documento_excluir' THEN 'excluiu um documento' WHEN 'agenda_visto' THEN 'marcou uma consulta como vista'
+    WHEN 'agenda_visto_desfazer' THEN 'desfez o "Vista"' WHEN 'agenda_comparecimento' THEN 'marcou se o paciente veio'
+    WHEN 'agenda_chamado_resolver' THEN 'resolveu um pedido em Precisa de você' WHEN 'agenda_conversa' THEN 'abriu a conversa de uma consulta'
+    WHEN 'agenda_pago' THEN 'marcou o pagamento de uma consulta' WHEN 'agenda_pagamento_enviar' THEN 'mandou o link de pagamento'
+    WHEN 'agenda_importar' THEN 'importou a agenda' WHEN 'agenda_importacao_desfazer' THEN 'desfez uma importação da agenda'
+    WHEN 'agenda_grade_salvar' THEN 'salvou os horários de atendimento' WHEN 'agenda_feriados_salvar' THEN 'salvou os feriados'
+    WHEN 'agenda_medico_salvar' THEN 'salvou um médico' WHEN 'agenda_medico_ativo' THEN 'ligou ou desligou um médico'
+    WHEN 'agenda_medico_funcao' THEN 'mudou a agenda por médico' WHEN 'agenda_tipo_salvar' THEN 'salvou um tipo de consulta'
+    WHEN 'agenda_tipo_ativo' THEN 'ligou ou desligou um tipo de consulta' WHEN 'agenda_grade_medico_salvar' THEN 'salvou os horários de um médico'
+    WHEN 'agenda_pergunta_salvar' THEN 'salvou uma pergunta' WHEN 'agenda_pergunta_ativo' THEN 'ligou ou desligou uma pergunta'
+    WHEN 'paciente_ver' THEN 'abriu um paciente' WHEN 'paciente_salvar' THEN 'salvou um paciente' WHEN 'paciente_excluir' THEN 'excluiu um paciente'
+    WHEN 'paciente_juntar' THEN 'juntou pacientes duplicados' WHEN 'paciente_nao_contatar' THEN 'mudou o "Não contatar" de um paciente'
+    WHEN 'paciente_importar' THEN 'importou pacientes' WHEN 'paciente_importacao_desfazer' THEN 'desfez uma importação de pacientes'
+    WHEN 'assinatura_trocar_plano' THEN 'pediu para trocar o plano' WHEN 'assinatura_escolher_plano' THEN 'escolheu o plano'
+    WHEN 'assinatura_cancelar' THEN 'pediu o cancelamento' WHEN 'assinatura_desistir' THEN 'desistiu do cancelamento'
+    WHEN 'assinatura_pedido' THEN 'fez um pedido sobre a assinatura' WHEN 'assinatura_pagar_teste' THEN 'pediu para pagar no teste'
+    WHEN 'assinatura_indicacao' THEN 'abriu o link de indicação' WHEN 'conexao_pedir' THEN 'pediu o link de conexão'
+    WHEN 'conexao_qr' THEN 'pediu o código para conectar' WHEN 'conexao_qr_nao_veio' THEN 'avisou que o código não veio'
+    WHEN 'conexao_testar' THEN 'abriu o teste da assistente' WHEN 'conexao_whatsapp' THEN 'mexeu no WhatsApp da clínica'
+    WHEN 'integracao_conectar' THEN 'conectou o Reservio' WHEN 'integracao_desconectar' THEN 'desconectou o Reservio'
+    WHEN 'integracao_configurar' THEN 'mudou os ajustes do Reservio' WHEN 'integracao_sincronizar' THEN 'sincronizou com o Reservio'
+    WHEN 'asaas_conectar' THEN 'conectou o Asaas da clínica' WHEN 'asaas_desconectar' THEN 'desconectou o Asaas da clínica'
+    ELSE 'outra ação' END;
+$$;
+COMMENT ON FUNCTION rx_painel_acao_rotulo(text) IS 'O que cada ação do painel fez, em palavras de gente, para Acessos recentes (sql/231, DEC-419); "outra ação" quando a ação não está na lista. Quem usa: rx_painel_acessos.';
+
 -- ============================================================ 3) a ação com a tela e os campos
 -- rx_painel_acao copiada do sql/100. Mudanças (sql/231): o 7º parâmetro (os dados do "salvar"), a tela e os campos.
 DROP FUNCTION IF EXISTS rx_painel_acao(text, text, text, text, text, text);
 CREATE OR REPLACE FUNCTION rx_painel_acao(p_cliente text, p_sessao text, p_acao text, p_via text, p_ip text, p_nav text, p_dados jsonb DEFAULT NULL)
 RETURNS void LANGUAGE plpgsql AS $$
 DECLARE v_usuario bigint; v_papel text := ''; v_via text := CASE WHEN p_via IN ('sessao', 'assistente', 'api') THEN p_via ELSE 'sessao' END;
-        v_cat jsonb := rx_painel_campos(); v_campos jsonb := '[]'; v_telas text[] := '{}'; v_tela text := ''; k text; c jsonb; v_valor text; item jsonb;
+        v_cat jsonb := rx_painel_campos(); v_campos jsonb := '[]'; v_telas text[] := '{}'; v_tela text := ''; v_outros int := 0; k text; c jsonb; v_valor text; item jsonb;
 BEGIN
   IF COALESCE(btrim(p_cliente), '') = '' OR COALESCE(p_acao, '') !~ '^[a-z_]{1,40}$' THEN RETURN; END IF;
   IF COALESCE(p_sessao, '') ~ '^[0-9a-f]{64}$' THEN
@@ -67,21 +100,20 @@ BEGIN
      WHERE s.token_hash = rx_central_sha(p_sessao) AND s.cliente_id = btrim(p_cliente);
   END IF;
   -- sql/231: no "salvar", os campos que vieram (até 80), com a tela de cada um; o valor só nos ajustes que não são dado
-  -- pessoal (v no catálogo) e só se for curto e simples. Chave que o catálogo não conhece entra só com o nome técnico.
+  -- pessoal (v no catálogo) e só se for curto e simples. Chave que o catálogo não conhece não entra pelo nome (um nome
+  -- de chave pode carregar dígitos de telefone): só a contagem, em "outros_campos".
   IF p_acao = 'salvar' AND jsonb_typeof(p_dados) = 'object' THEN
-    FOR k IN SELECT x FROM jsonb_object_keys(p_dados) x WHERE x ~ '^[a-z0-9_]{1,40}$' ORDER BY x LIMIT 80 LOOP
+    FOR k IN SELECT x FROM jsonb_object_keys(p_dados) x ORDER BY x LOOP
       c := v_cat->k;
-      item := jsonb_build_object('campo', k);
-      IF c IS NOT NULL THEN
-        item := item || jsonb_build_object('nome', c->>'n');
-        IF COALESCE(c->>'l', '') <> '' AND NOT (c->>'l') = ANY(v_telas) THEN v_telas := v_telas || (c->>'l'); END IF;
-        IF c ? 'v' AND jsonb_typeof(p_dados->k) IN ('string', 'number', 'boolean', 'null') THEN
-          v_valor := COALESCE(p_dados->>k, '');
-          IF c->>'v' = 'chave' THEN
-            item := item || jsonb_build_object('valor', CASE WHEN upper(v_valor) IN ('SIM', 'TRUE') THEN 'ligou' ELSE 'desligou' END);
-          ELSIF v_valor ~ '^[A-Za-z0-9_:,./ -]{0,40}$' THEN
-            item := item || jsonb_build_object('valor', v_valor);
-          END IF;
+      IF c IS NULL OR jsonb_array_length(v_campos) >= 80 THEN v_outros := v_outros + 1; CONTINUE; END IF;
+      item := jsonb_build_object('campo', k, 'nome', c->>'n');
+      IF COALESCE(c->>'l', '') <> '' AND NOT (c->>'l') = ANY(v_telas) THEN v_telas := v_telas || (c->>'l'); END IF;
+      IF c ? 'v' AND jsonb_typeof(p_dados->k) IN ('string', 'number', 'boolean', 'null') THEN
+        v_valor := COALESCE(p_dados->>k, '');
+        IF c->>'v' = 'chave' THEN
+          item := item || jsonb_build_object('valor', CASE WHEN upper(v_valor) IN ('SIM', 'TRUE') THEN 'ligou' ELSE 'desligou' END);
+        ELSIF v_valor ~ '^[A-Za-z0-9_:,./ -]{0,40}$' THEN
+          item := item || jsonb_build_object('valor', v_valor);
         END IF;
       END IF;
       v_campos := v_campos || jsonb_build_array(item);
@@ -93,7 +125,8 @@ BEGIN
   PERFORM rx_painel_registrar('acao',
     jsonb_build_object('acao', p_acao, 'via', v_via, 'papel', COALESCE(v_papel, ''))   -- sql/051: papel
       || CASE WHEN v_tela <> '' THEN jsonb_build_object('tela', v_tela) ELSE '{}'::jsonb END   -- sql/231
-      || CASE WHEN jsonb_array_length(v_campos) > 0 THEN jsonb_build_object('campos', v_campos) ELSE '{}'::jsonb END,   -- sql/231
+      || CASE WHEN jsonb_array_length(v_campos) > 0 THEN jsonb_build_object('campos', v_campos) ELSE '{}'::jsonb END   -- sql/231
+      || CASE WHEN v_outros > 0 THEN jsonb_build_object('outros_campos', v_outros) ELSE '{}'::jsonb END,   -- sql/231: só a contagem
     v_usuario, btrim(p_cliente), p_ip, p_nav);
 EXCEPTION WHEN others THEN
   RAISE WARNING 'rx_painel_acao: %', SQLERRM;
@@ -115,9 +148,11 @@ CREATE OR REPLACE FUNCTION rx_painel_acessos(p_cliente text, p_ip boolean) RETUR
              WHEN 'acao' THEN
                CASE WHEN COALESCE(r.detalhe->>'tela', '') <> '' THEN   -- sql/231
                  'Mudou em ' || (r.detalhe->>'tela') || ': '
-                 || COALESCE((SELECT string_agg(COALESCE(e->>'nome', e->>'campo') || CASE WHEN e ? 'valor' THEN ' (' || (e->>'valor') || ')' ELSE '' END, ', ')
-                                FROM jsonb_array_elements(CASE WHEN jsonb_typeof(r.detalhe->'campos') = 'array' THEN r.detalhe->'campos' ELSE '[]'::jsonb END) e),
-                             r.detalhe->>'acao', '?')
+                 || COALESCE(NULLIF(concat_ws(', ',
+                      (SELECT string_agg(COALESCE(e->>'nome', 'um campo') || CASE WHEN e ? 'valor' THEN ' (' || (e->>'valor') || ')' ELSE '' END, ', ')
+                         FROM jsonb_array_elements(CASE WHEN jsonb_typeof(r.detalhe->'campos') = 'array' THEN r.detalhe->'campos' ELSE '[]'::jsonb END) e),
+                      CASE WHEN COALESCE(r.detalhe->>'outros_campos', '') ~ '^\d+$' THEN 'outros campos: ' || (r.detalhe->>'outros_campos') END), ''),
+                    rx_painel_acao_rotulo(r.detalhe->>'acao'))
                ELSE 'Mudou: ' || COALESCE(r.detalhe->>'acao', '?') END
                   || CASE WHEN r.detalhe->>'via' = 'assistente' THEN ' (pelo assistente de gestão)' ELSE '' END   -- sql/094
              ELSE r.evento END,

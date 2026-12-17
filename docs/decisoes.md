@@ -12400,6 +12400,9 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
   e, no "salvar", os **campos** que vieram (até 80): o nome de cada um e o valor **só** nos ajustes que não são dado
   pessoal (as chaves, gravadas como "ligou" ou "desligou", as escolhas, os números e os horários dos lembretes; e, mesmo
   nesses, só valor curto e simples). Texto digitado, telefone, e-mail e endereço entram só pelo nome; nada de paciente.
+  Chave que o catálogo não conhece não entra pelo nome (um nome de chave pode carregar dígitos de telefone): só a
+  contagem (`outros_campos`). Nas outras ações, Acessos recentes diz o que foi feito em palavras de gente
+  (`rx_painel_acao_rotulo`, ex.: "Mudou em Assistente › Perguntas frequentes: salvou as perguntas").
   O catálogo (chave, nome, tela, se o valor pode ir) é a `rx_painel_campos`, **gerada** pelo `scripts/ia_listas.mjs
   --gravar` da lista dos caminhos (o `verificar.mjs` confere); a tela das outras ações é a `rx_painel_acao_tela`. A
   `rx_painel_acao` ganha o 7º parâmetro (os dados do "salvar", que só o 24 manda); o 12, o 13, o 23 e o 32 não mudam.
