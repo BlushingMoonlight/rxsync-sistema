@@ -998,7 +998,7 @@ Cada ponto leva o rótulo dele: [anotação], [risco aceito, DEC-NNN] ou [pendê
 5. **[anotação]** **Frequência estimada.** A coluna "Frequência" da seção 6 é estimativa; o piloto corrige.
 6. **[anotação]** **A busca do painel novo é menor que a do plano:** acha telas, pacientes e consultas; os 74 campos e as ações ficam
    para depois (regra "nada novo").
-7. **[anotação]** **Tamanho:** o painel novo tem **384,7 KB** (393.951 bytes em 18/11/2026; 397,5 KB, 407.025 bytes, depois do PR 1 da auditoria, com a FAQ no `painel/faq.js`; 399,1 KB, 408.726 bytes, antes; 372 KB em 26/10/2026; eram 369 KB na entrega 2): sobram cerca de 15 KB para o limite de 400 KB do `verificar_site.mjs`. O tour, o instalar e as notificações já foram para arquivos à parte (DEC-178); o que crescer vai para um arquivo à parte (DEC-187: o limite continua 400 KB). Antes: abaixo dos 405 KB do painel antigo mas acima da meta "metade" (correção 7 do plano); o
+7. **[anotação]** **Tamanho:** o painel novo tem **358,9 KB** (367.555 bytes em 18/12/2026, depois da DEC-421, que tira na montagem os espaços que não fazem diferença; 397,8 KB, 407.376 bytes, antes dela; 384,7 KB, 393.951 bytes, em 18/11/2026; 397,5 KB, 407.025 bytes, depois do PR 1 da auditoria, com a FAQ no `painel/faq.js`; 372 KB em 26/10/2026; eram 369 KB na entrega 2): sobram cerca de 41 KB para o limite de 400 KB do `verificar_site.mjs`. O tour, o instalar e as notificações já foram para arquivos à parte (DEC-178); o que crescer além disso vai para um arquivo à parte (DEC-187: o limite continua 400 KB). Antes: abaixo dos 405 KB do painel antigo mas acima da meta "metade" (correção 7 do plano); o
    `verificar_site.mjs` trava em 400 KB.
 8. **[anotação]** **Piloto curto:** 30 minutos na clínica de teste, em vez de 1 a 2 semanas (decisão do Jean, 26/10/2026). O que a
    equipe estranhar no uso entra como ajuste num PR do painel; voltar atrás é reverter o PR da troca.
@@ -1013,6 +1013,7 @@ Cada ponto leva o rótulo dele: [anotação], [risco aceito, DEC-NNN] ou [pendê
 Decisões do [registro](../decisoes.md) que valem para esta página. Decisão nova que mexe nesta parte do sistema entra aqui também (DEC-008).
 
 - [DEC-384](../decisoes.md#dec-384) · O acabamento da tela das perguntas com o Reservio: o estado e a linha de "O que ela faz" pela `rsvOn()`, o rótulo "Serviço do Reservio" uma vez só e o `status` do 12 só com o Reservio ligado
+- [DEC-421](../decisoes.md#dec-421) · O peso do painel: a montagem tira do código e do estilo os espaços que não fazem diferença (de 407.376 para 367.555 bytes), sem mudar a tela nem o limite
 - [DEC-156](../decisoes.md#dec-156) · Rebranding do front: painel novo em `/painel/`, o Âncora como sistema único, 9 PRs em 5 entregas e nada novo no servidor
 - [DEC-063](../decisoes.md#dec-063) · Recursos por clínica: o plano + liberações (rx_recursos); Enterprise não se libera
 - [DEC-066](../decisoes.md#dec-066) · Central: liga/desliga num toque e confirmação em 3 níveis conferida no servidor
