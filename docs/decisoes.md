@@ -12404,7 +12404,9 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
   - **o código:** lido pedaço por pedaço; o texto entre aspas e a expressão regular passam inteiros; o espaço entre
     duas palavras (`return x`) e o que juntaria dois sinais (`a + +b`) ficam; as quebras de linha ficam (nada muda no
     ponto e vírgula automático); saem os outros espaços e os comentários do fim da linha. Aspas sem fim param a
-    montagem com erro;
+    montagem com erro, e a barra ambígua também (depois de `}`, depois do `)` de `if`, `while`, `for` ou `with`, ou no
+    começo da linha depois de um valor, onde a leitura não sabe se é divisão ou expressão regular): a montagem não
+    adivinha. Os casos-limite ficam no teste `scripts/painel_enxugar.mjs`, que o `verificar_site.mjs` roda;
   - **o estilo:** sai o espaço em volta de `{ } ; , >` e depois de `:`, e o `;` antes de `}`; o texto entre aspas, o
     valor das variáveis (`--nome: valor`), o espaço antes de `:` (o seletor `.a :hover`) e o do `calc()` ficam.
   As fontes em `painel/fonte/` não mudam. O painel montado passa de **407.376 para 367.555 bytes** (397,8 KB para
@@ -12412,8 +12414,8 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
   menos); sobram 42.045 bytes (41 KB) até o limite, que continua 400 KB. Comprimido na rede, de 110 KB para 106 KB. A conferência "todo pedido ao n8n passa pelo `pedir()`" do
   `verificar_site.mjs` passa a aceitar o código sem os espaços (`fetch(url,{method:'POST',headers:cab(`).
 - **Como foi conferido:** o código montado antes e depois, passados pelo mesmo minificador de espaços de fora (o
-  esbuild, só na conferência, sem entrar no site), dão o mesmo resultado, byte a byte; o estilo também, fora o espaço
-  depois de `:` nas `@media`, que o esbuild deixa. Os 9 prints do painel (`painel_prints.mjs`) saíram iguais, byte a
+  esbuild, só na conferência, sem entrar no site), dão o mesmo resultado, byte a byte; o estilo também, byte a byte
+  (as `@media` incluídas, conferido de novo na revisão do rxsync#275). Os 9 prints do painel (`painel_prints.mjs`) saíram iguais, byte a
   byte, e os testes de tela passaram.
 - **Por quê:** abrir espaço de verdade sem mudar nada que a clínica vê, sem afrouxar o limite e sem dividir o painel.
 - **Descartado:** dividir o painel em arquivos carregados sob demanda (muda a arquitetura); trocar os nomes do código
