@@ -10,7 +10,9 @@
 //      tentativas da rodada (ORCAMENTO) para de repetir quando acaba;
 //   6) DEC-416 (as 5 quedas de 16/12/2026 com UND_ERR_CONNECT_TIMEOUT): o fetch passa a ter 30 s para abrir a conexão;
 //      as esperas padrão são 7, somando 8 minutos; o connect timeout tenta de novo e relê o estado antes; o limite da
-//      rodada é dividido entre os passos da Action (o arquivo RETENTATIVA_ARQ): o passo seguinte só gasta o que sobrou.
+//      rodada é dividido entre os passos da Action (o arquivo RETENTATIVA_ARQ): o passo seguinte só gasta o que sobrou;
+//   7) DEC-420: a cópia diária (backup_n8n.mjs) tenta de novo a leitura que caiu e copia; a queda que não passa deixa a
+//      cópia vermelha com uma mensagem clara, sem o endereço do servidor e sem gravar nada.
 // Uso: node scripts/testar_retentativa.mjs (não fala com nada fora desta máquina).
 import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import http from 'node:http';
 import { execFile } from 'node:child_process'; import { createHash } from 'node:crypto';
@@ -30,7 +32,7 @@ const srv = http.createServer((req, res) => {
       n8n.pedidos.push(req.method + ' ' + req.url);
       const s = n8n.roteiro.shift() ?? 200;
       if (s === 'cai') return req.socket.destroy();
-      return resp(s, s === 200 ? { data: [], id: 'x' } : { message: 'erro ' + s });
+      return resp(s, s === 200 ? { data: [{ id: 'w1', name: '10 - A' }], id: 'w1', name: '10 - A', active: true, nodes: [], connections: {}, settings: {} } : { message: 'erro ' + s });
     }
     const b = JSON.parse(corpo || '{}');
     if (b.acao === 'estado') { if (quedasEstado > 0) { quedasEstado--; return req.socket.destroy(); } return resp(200, { ok: true, resultado: JSON.stringify({ aplicados }) }); }
@@ -140,6 +142,18 @@ try {
   vezes = 0;
   const pronto = await ret.comRetentativa('teste', () => { vezes++; throw queda(); }, () => ({ status: 200, ja: true }));
   ok(pronto.ja === true && vezes === 1, 'UND_ERR_CONNECT_TIMEOUT: se o estado relido já tem o resultado, não manda de novo');
+  // 7) A cópia diária (DEC-420): a lista e o workflow caem uma vez cada e passam na nova tentativa.
+  limite(); fs.rmSync(path.join(dir, 'n8n'), { recursive: true, force: true });
+  n8n.pedidos = []; n8n.roteiro = ['cai', 200, 'cai', 200];
+  r = await rodar('backup_n8n.mjs');
+  ok(r.codigo === 0 && n8n.pedidos.length === 4 && fs.existsSync(path.join(dir, 'n8n', '10 - A.json')) && /tento de novo/.test(r.out),
+    'cópia do n8n: a leitura que caiu tenta de novo e a cópia sai (4 pedidos)');
+  // A queda que não passa: 4 pedidos (1 + 3 novas tentativas), vermelha, com a mensagem clara e sem o endereço.
+  limite(); fs.rmSync(path.join(dir, 'n8n'), { recursive: true, force: true });
+  n8n.pedidos = []; n8n.roteiro = ['cai', 'cai', 'cai', 'cai'];
+  r = await rodar('backup_n8n.mjs');
+  ok(r.codigo !== 0 && n8n.pedidos.length === 4 && /::error title=Cópia::Não consegui falar com o n8n/.test(r.out) && !r.out.includes('127.0.0.1')
+    && !fs.readdirSync(path.join(dir, 'n8n')).length, 'cópia do n8n: a queda que não passa fica vermelha com a mensagem clara, sem o endereço e sem gravar nada');
 } finally { srv.close(); fs.rmSync(dir, { recursive: true, force: true }); }
 console.log(falhas ? `${falhas} falha(s).` : 'Tudo certo.');
 process.exit(falhas ? 1 : 0);

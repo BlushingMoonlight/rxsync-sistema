@@ -1,4 +1,5 @@
-// Tentar de novo na falha de rede, com espera crescente (DEC-387), para a Action "Publicar no banco e no n8n".
+// Tentar de novo na falha de rede, com espera crescente (DEC-387), para a Action "Publicar no banco e no n8n" e, desde a
+// DEC-420, para a "Cópia diária do n8n" (só leituras).
 // O padrão de mercado (AWS Builders' Library, "Timeouts, retries and backoff with jitter"; Google Cloud, "Retry strategy"):
 //   - só tenta de novo o que pode dar certo depois: a falha de conexão (o "fetch failed" do Node: ConnectTimeout,
 //     ECONNRESET, conexão recusada, a conexão caída no meio da resposta) e o 502, 503 e 504 de quem está na frente do n8n;
