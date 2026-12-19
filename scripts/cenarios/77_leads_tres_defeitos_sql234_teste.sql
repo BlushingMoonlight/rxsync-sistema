@@ -72,37 +72,67 @@ SELECT pg_temp.ok((SELECT (rx_cadastro_conta_igual(c)).cliente_id = 'CLI-R2' FRO
 SELECT pg_temp.ok((SELECT rx_central_lead_repetido('CLI-L2B') IS NULL AND rx_central_lead_repetido('CLI-L2C') ->> 'conta' = 'CLI-R2'),
   'a ficha: sem lead repetido para a interna, com ele para a de verdade');
 
--- ============================================================ 3) o cadastro novo acha o lead de antes pelo telefone
+-- ============================================================ 3) o lead de antes com o mesmo telefone
+-- O pedido nunca aproveita nem regrava o lead de outro e-mail; depois que a conta nasce (e-mail confirmado), o lead antigo com
+-- o mesmo telefone é o lead repetido dela (DEC-396), sem a conta herdar nada.
+CREATE FUNCTION pg_temp.confirmar(p_email text, p_codigo_id bigint) RETURNS jsonb LANGUAGE plpgsql AS $$
+BEGIN
+  UPDATE conta_codigos SET codigo_hash = crypt('234234', gen_salt('bf', 4)) WHERE id = p_codigo_id;
+  RETURN rx_conta_confirmar(jsonb_build_object('email', p_email, 'codigo', '234234'), '10.0.0.9', 'iPad · Safari');
+END $$;
 DELETE FROM cadastro; DELETE FROM conta_codigos;
-INSERT INTO cadastro (cliente_id, nome_exibicao, representante_nome, email, telefone, status, modalidade, ativo, interna, data_aceite) VALUES
-  ('CLI-A3', '', 'Pessoa Antiga', 'antigo234@exemplo.com.br', '(41) 90000-2361', 'Lead sem aceite', '', 'NAO', '', ''),     -- outro e-mail
-  ('CLI-B3', '', 'Pessoa Do Chat', '', '41900002362', 'Lead sem aceite', '', 'NAO', '', ''),                                 -- sem e-mail (chat, Maria)
-  ('CLI-C3', '', 'Dupla Um', 'c1234@exemplo.com.br', '41900002363', 'Lead sem aceite', '', 'NAO', '', ''),                   -- dois leads, um telefone
-  ('CLI-D3', '', 'Dupla Dois', 'c2234@exemplo.com.br', '41900002363', 'Lead sem aceite', '', 'NAO', '', ''),
-  ('CLI-E3', '', 'Pessoa Generica', 'g1234@exemplo.com.br', '41999999999', 'Lead sem aceite', '', 'NAO', '', ''),           -- telefone genérico
-  ('CLI-F3', '', 'Pessoa Interna', 'f234@exemplo.com.br', '41900002364', 'Lead sem aceite', '', 'NAO', 'SIM', ''),
-  ('CLI-G3', '', 'Pessoa Mesmo Email', 'mesmo234@exemplo.com.br', '41900002365', 'Lead sem aceite', '', 'NAO', '', '');     -- o e-mail ainda acha primeiro
-CREATE TEMP TABLE r1 AS SELECT pg_temp.pedir('Pessoa Antiga', 'novo234@exemplo.com.br', '41900002361') AS r;
+INSERT INTO cadastro (cliente_id, nome_exibicao, representante_nome, email, telefone, status, modalidade, ativo, interna, data_aceite,
+                      aceite_whatsapp, utm_source, utm_campaign) VALUES
+  ('CLI-A3', '', 'Pessoa Antiga', 'antigo234@exemplo.com.br', '(41) 90000-2361', 'Lead sem aceite', '', 'NAO', '', '', 'SIM', 'antiga', 'antiga'),
+  ('CLI-G3', '', 'Pessoa Mesmo Email', 'mesmo234@exemplo.com.br', '41900002365', 'Lead sem aceite', '', 'NAO', '', '', '', '', '');
+CREATE TEMP TABLE r1 AS SELECT pg_temp.pedir('Pessoa Nova A', 'novo234@exemplo.com.br', '41900002361') AS r;
 SELECT pg_temp.ok((SELECT (r->'resposta'->>'ok')::boolean FROM r1)
-                  AND (SELECT count(*) FROM cadastro) = 7
-                  AND (SELECT cliente_id FROM conta_codigos ORDER BY id DESC LIMIT 1) = 'CLI-A3'
-                  AND (SELECT email FROM cadastro WHERE cliente_id = 'CLI-A3') = 'novo234@exemplo.com.br',
-  'o lead com outro e-mail e o telefone com máscara: o pedido novo o aproveita (nenhum cadastro novo, o e-mail do pedido passa a ser o dele)');
-CREATE TEMP TABLE r2 AS SELECT pg_temp.pedir('Pessoa Do Chat', 'chat234@exemplo.com.br', '+55 (41) 90000-2362') AS r;
-SELECT pg_temp.ok((SELECT (cliente_id) FROM conta_codigos ORDER BY id DESC LIMIT 1) = 'CLI-B3' AND (SELECT count(*) FROM cadastro) = 7,
-  'o lead sem e-mail (chat ou Maria), o telefone com +55: aproveitado');
-CREATE TEMP TABLE r3 AS SELECT pg_temp.pedir('Outra Pessoa', 'dupla234@exemplo.com.br', '41900002363') AS r;
-SELECT pg_temp.ok((SELECT count(*) FROM cadastro) = 8 AND (SELECT cliente_id FROM conta_codigos ORDER BY id DESC LIMIT 1) NOT IN ('CLI-C3', 'CLI-D3'),
-  'dois leads com o mesmo telefone: não junta nenhum (pessoas diferentes), nasce o cadastro novo');
-CREATE TEMP TABLE r4 AS SELECT pg_temp.pedir('Pessoa Generica', 'novog234@exemplo.com.br', '41999999999') AS r;
-SELECT pg_temp.ok((SELECT count(*) FROM cadastro) = 9 AND (SELECT cliente_id FROM conta_codigos ORDER BY id DESC LIMIT 1) <> 'CLI-E3',
-  'o telefone genérico (dígitos todos iguais) não junta');
-CREATE TEMP TABLE r5 AS SELECT pg_temp.pedir('Pessoa Interna', 'novof234@exemplo.com.br', '41900002364') AS r;
-SELECT pg_temp.ok((SELECT count(*) FROM cadastro) = 10 AND (SELECT cliente_id FROM conta_codigos ORDER BY id DESC LIMIT 1) <> 'CLI-F3',
-  'o cadastro interno não é aproveitado');
+                  AND (SELECT count(*) FROM cadastro) = 3
+                  AND (SELECT cliente_id FROM conta_codigos ORDER BY id DESC LIMIT 1) <> 'CLI-A3'
+                  AND (SELECT (email, representante_nome, aceite_whatsapp, utm_source) = ('antigo234@exemplo.com.br', 'Pessoa Antiga', 'SIM', 'antiga')
+                         FROM cadastro WHERE cliente_id = 'CLI-A3'),
+  'o pedido com outro e-mail e o telefone do lead antigo: nasce o cadastro novo, e o lead antigo fica como estava');
 CREATE TEMP TABLE r6 AS SELECT pg_temp.pedir('Pessoa Mesmo Email', 'mesmo234@exemplo.com.br', '41900002366') AS r;
-SELECT pg_temp.ok((SELECT cliente_id FROM conta_codigos ORDER BY id DESC LIMIT 1) = 'CLI-G3' AND (SELECT count(*) FROM cadastro) = 10,
+SELECT pg_temp.ok((SELECT cliente_id FROM conta_codigos ORDER BY id DESC LIMIT 1) = 'CLI-G3' AND (SELECT count(*) FROM cadastro) = 3,
   'o mesmo e-mail continua achando o lead, como antes');
-CREATE TEMP TABLE r7 AS SELECT pg_temp.pedir('Pessoa Nova', 'nova234@exemplo.com.br', '41900002367') AS r;
-SELECT pg_temp.ok((SELECT count(*) FROM cadastro) = 11, 'sem lead nenhum: nasce o cadastro novo, como antes');
+-- A confirma: a conta nasce com os dados de A, e o lead antigo do mesmo telefone vira o lead repetido dela.
+CREATE TEMP TABLE c1 AS SELECT pg_temp.confirmar('novo234@exemplo.com.br', (SELECT (r->>'codigo_id')::bigint FROM r1)) AS r;
+CREATE TEMP TABLE cli_a AS SELECT r->'resposta'->>'cliente_id' AS c FROM c1;
+SELECT pg_temp.ok((SELECT (r->'resposta'->>'ok')::boolean FROM c1) AND (SELECT c FROM cli_a) <> 'CLI-A3'
+                  AND (SELECT (email, representante_nome) = ('novo234@exemplo.com.br', 'Pessoa Nova A') AND COALESCE(utm_source, '') = '' AND COALESCE(aceite_whatsapp, '') <> 'SIM'
+                         FROM cadastro WHERE cliente_id = (SELECT c FROM cli_a)),
+  'A confirma: a conta nasce no cadastro novo, com os dados de A e nada herdado do lead antigo (nem aceite do WhatsApp, nem utm)');
+SELECT pg_temp.ok((SELECT (rx_cadastro_conta_igual(c)).cliente_id = (SELECT c FROM cli_a) FROM cadastro c WHERE c.cliente_id = 'CLI-A3')
+                  AND rx_central_lead_repetido('CLI-A3') ->> 'conta' = (SELECT c FROM cli_a),
+  'depois da conta nascer, o lead antigo do mesmo telefone é o lead repetido dela (DEC-396)');
+
+-- O bloqueio do revisor: A pede com o e-mail dela e o telefone X; B, de outro IP, pede com o e-mail dela e o mesmo telefone.
+DELETE FROM cadastro; DELETE FROM conta_codigos;
+-- Uma clínica que indica (a do cenário 55), para A pedir com o código de indicação dela.
+INSERT INTO cadastro (cliente_id, nome_exibicao, email, telefone, cnpj, status, modalidade, plano, valor_mensal, asaas_ultimo_pagamento, interna)
+VALUES ('CLI-I234', 'Clínica Que Indica', 'i234@exemplo.com.br', '48900002379', '33.333.333/0001-33', 'Ativo', 'contratado', 'Gestão', '599,00', '2026-11-20', '');
+UPDATE central_config SET valor = 'sandbox' WHERE chave = 'asaas_ambiente';
+INSERT INTO central_config (chave, valor, descricao, fase, so_por_sql) SELECT 'asaas_ambiente', 'sandbox', 'teste', 4, true
+ WHERE NOT EXISTS (SELECT 1 FROM central_config WHERE chave = 'asaas_ambiente');
+UPDATE central_config SET valor = '' WHERE chave = 'cobranca_teste_cliente';
+UPDATE central_config SET valor = 'SIM' WHERE chave = 'indicacao_ligada';
+CREATE TEMP TABLE ra AS SELECT rx_conta_pedir(jsonb_build_object('nome', 'Pessoa A', 'email', 'a234@exemplo.com.br', 'whatsapp', '41900002370', 'aceite', true,
+  'aceite_whatsapp', true, 'utm_source', 'campanhaa', 'origem', 'https://rxsync.com.br/criar-conta/',
+  'indicacao', (SELECT indicacao_codigo FROM cadastro WHERE cliente_id = 'CLI-I234')), '10.0.1.1', 'iPad · Safari') AS r;
+CREATE TEMP TABLE cli_pa AS SELECT cliente_id AS c FROM conta_codigos WHERE id = (SELECT (r->>'codigo_id')::bigint FROM ra);
+CREATE TEMP TABLE rb AS SELECT rx_conta_pedir(jsonb_build_object('nome', 'Pessoa B', 'email', 'b234@exemplo.com.br', 'whatsapp', '41900002370', 'aceite', true),
+  '10.0.2.2', 'Android · Chrome') AS r;
+CREATE TEMP TABLE cli_pb AS SELECT cliente_id AS c FROM conta_codigos WHERE id = (SELECT (r->>'codigo_id')::bigint FROM rb);
+SELECT pg_temp.ok((SELECT c FROM cli_pa) <> (SELECT c FROM cli_pb)
+                  AND (SELECT (email, representante_nome) = ('a234@exemplo.com.br', 'Pessoa A') AND indicacao_recebida <> '' AND _origem <> '' FROM cadastro WHERE cliente_id = (SELECT c FROM cli_pa))
+                  AND (SELECT (email, representante_nome) = ('b234@exemplo.com.br', 'Pessoa B') AND COALESCE(aceite_whatsapp, '') <> 'SIM' AND COALESCE(utm_source, '') = ''
+                         AND COALESCE(_origem, '') = '' AND COALESCE(indicacao_recebida, '') = '' FROM cadastro WHERE cliente_id = (SELECT c FROM cli_pb)),
+  'B pede com o mesmo telefone: B ganha o cadastro dele, o de A fica com o e-mail, o nome e a indicação de A, e B não herda nada de A (nem aceite, utm, origem ou indicação)');
+CREATE TEMP TABLE ca AS SELECT pg_temp.confirmar('a234@exemplo.com.br', (SELECT (r->>'codigo_id')::bigint FROM ra)) AS r;
+SELECT pg_temp.ok((SELECT (r->'resposta'->>'ok')::boolean FROM ca) AND (SELECT r->'resposta'->>'cliente_id' FROM ca) = (SELECT c FROM cli_pa)
+                  AND (SELECT (email, representante_nome, aceite_whatsapp, utm_source) = ('a234@exemplo.com.br', 'Pessoa A', 'SIM', 'campanhaa')
+                         FROM cadastro WHERE cliente_id = (SELECT c FROM cli_pa))
+                  AND (SELECT (email, representante_nome) = ('b234@exemplo.com.br', 'Pessoa B') AND COALESCE(aceite_whatsapp, '') <> 'SIM' AND COALESCE(utm_source, '') = '' AND COALESCE(indicacao_recebida, '') = ''
+                         FROM cadastro WHERE cliente_id = (SELECT c FROM cli_pb)),
+  'A confirma normalmente: a conta é a de A, com os dados de A, e o cadastro de B continua só com os dados de B');
 ROLLBACK;
