@@ -1,0 +1,30 @@
+{
+  "_sobre": "Workflow 04, Central › Avisos, o \"Lido\" de um aviso em \"Pede ação\" (sql/235, DEC-426) (antes: psql -f scripts/cenarios/04_central_dados.sql -c \"DELETE FROM central_avisos; INSERT INTO central_avisos (id, categoria, tipo, cliente_id, texto) VALUES (987654, 'alertas', 'lembrete_nao_saiu', 'CLI-901', 'Aviso inventado do Lido')\"). Esperado: a resposta \"Aviso lido. Ele fica no Histórico.\" e o aviso continua no banco, lido (não é apagado).",
+  "inicio": "Webhook (central)",
+  "itens": [
+    {
+      "body": {
+        "acao": "aviso_lido",
+        "dados": {
+          "id": "987654"
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "user-agent": "Mozilla/5.0 (Macintosh) Safari/605.1.15",
+        "x-rxsync-aparelho": "iPad",
+        "x-real-ip": "10.0.0.1",
+        "x-rxsync-sessao": "1111111111111111111111111111111111111111111111111111111111111111"
+      }
+    }
+  ],
+  "seguir": true,
+  "_espera": [
+    "Aviso lido. Ele fica no Histórico.",
+    "\"lido\":true"
+  ],
+  "_nao_espera": [
+    "FALHOU"
+  ],
+  "_depois_sql": "SELECT texto, lido_em IS NOT NULL AS lido FROM central_avisos WHERE texto = 'Aviso inventado do Lido'"
+}

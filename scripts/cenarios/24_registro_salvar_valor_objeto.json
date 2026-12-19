@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 24, registro do painel (DEC-419, sql/231): um ajuste que pode levar o valor (a pausa quando a equipe responde) chega com um objeto que traz dígitos de telefone (inventados). O salvar é recusado, e o registro guarda a tela e o nome do campo, sem valor e sem os dígitos. (antes: psql -f scripts/cenarios/29_painel_dados.sql -f scripts/cenarios/29_equipe_dados.sql)",
+  "_sobre": "Workflow 24, registro do painel (DEC-419, sql/231; DEC-426, sql/235): um ajuste que pode levar o valor (a pausa quando a equipe responde) chega com um objeto que traz dígitos de telefone (inventados). O salvar é recusado e, desde o sql/235, não entra no registro (antes entrava como \"Mudou em ...\"): nenhuma linha de ação, e nenhum dígito em lugar nenhum. (antes: psql -f scripts/cenarios/29_painel_dados.sql -f scripts/cenarios/29_equipe_dados.sql)",
   "inicio": "Webhook",
   "itens": [
     {
@@ -38,11 +38,11 @@
   },
   "_espera": [
     "\"ok\":false",
-    "{\"nome\":\"Pausa quando a equipe responde\",\"campo\":\"pausa_humano_horas\"}"
+    "Banco depois: [{\"linhas\":0}]"
   ],
   "_nao_espera": [
     "966660000"
   ],
-  "_depois_sql": "SELECT detalhe->'tela' AS tela, detalhe->'campos' AS campos, rx_painel_acessos('CLI-PNL-A', false)->0->>'o_que' AS o_que FROM painel_registro WHERE evento = 'acao' AND cliente_id = 'CLI-PNL-A'",
+  "_depois_sql": "SELECT count(*)::int AS linhas FROM painel_registro WHERE evento = 'acao' AND cliente_id = 'CLI-PNL-A'",
   "seguir": true
 }
