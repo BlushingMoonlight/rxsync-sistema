@@ -4,7 +4,7 @@
 -- Confere: (a) o nome do representante sozinho não casa (o homônimo de outra clínica e o da clínica interna seguem o
 -- caminho de antes) e, junto com o telefone, entra na resposta; (b) o telefone genérico (dígitos todos iguais) não casa;
 -- (c) o lead com instância na Evolution, cliente no Asaas ou caixa no Chatwoot (o website_token ou um inbox_id) segue o caminho de antes, pelo 31, sem
--- perder a instância nem o cliente, e a resposta diz que a clínica vai receber o e-mail de encerramento.
+-- perder a instância nem o cliente, e a resposta diz que nenhum e-mail vai à clínica (lead sem aceite; desde o sql/233, DEC-424).
 -- Uso: psql -v ON_ERROR_STOP=1 -d <banco de teste> -f scripts/cenarios/67_lead_repetido_sql213_teste.sql
 BEGIN;
 SET client_min_messages = warning;
@@ -35,8 +35,8 @@ UPDATE cadastro SET inbox_id_teste = '213' WHERE cliente_id = 'CLI-R213-INBOX';
 
 -- (a) o homônimo de outra clínica e o da clínica interna: o caminho de antes
 SELECT pg_temp.ok(rx_cadastro_conta_igual(c) IS NULL, 'o nome sozinho não casa: ' || c.cliente_id) FROM cadastro c WHERE c.cliente_id IN ('CLI-R213-HOM', 'CLI-R213-HINT');
-SELECT pg_temp.ok((SELECT r -> 'email_clinica' IS NOT NULL AND r -> 'agora' IS NOT NULL FROM (SELECT pg_temp.excluir('CLI-R213-HOM') AS r) x),
-  'o homônimo: o caminho de antes, com o e-mail');
+SELECT pg_temp.ok((SELECT jsonb_typeof(r -> 'email_clinica') IS DISTINCT FROM 'object' AND r -> 'agora' IS NOT NULL FROM (SELECT pg_temp.excluir('CLI-R213-HOM') AS r) x),
+  'o homônimo: o caminho de antes, sem o e-mail (lead sem aceite, sql/233)');
 -- (a) o nome junto com o telefone: sai sem e-mail e a resposta diz os dois
 CREATE TEMP TABLE rj AS SELECT pg_temp.excluir('CLI-R213-JUNTO') AS r;
 SELECT pg_temp.ok((SELECT r -> 'email_clinica' IS NULL AND r -> 'resposta' ->> 'mensagem' LIKE '%o mesmo telefone e o mesmo nome do representante%CLI-R213-CONTA%' FROM rj),
@@ -45,11 +45,11 @@ SELECT pg_temp.ok((SELECT r -> 'email_clinica' IS NULL AND r -> 'resposta' ->> '
 SELECT pg_temp.ok(rx_cadastro_tel_chave('00000000000') IS NULL AND rx_cadastro_tel_chave('(41) 99999-9999') IS NULL AND rx_cadastro_tel_chave('41999990001') IS NOT NULL,
   'a chave do telefone de dígitos todos iguais é nula');
 SELECT pg_temp.ok((SELECT rx_cadastro_conta_igual(c) IS NULL FROM cadastro c WHERE c.cliente_id = 'CLI-R213-ZERO'), 'o telefone genérico não casa');
-SELECT pg_temp.ok((SELECT r -> 'email_clinica' IS NOT NULL FROM (SELECT pg_temp.excluir('CLI-R213-ZERO') AS r) x), 'o telefone genérico: o caminho de antes');
--- (c) com algo fora do banco: o caminho de antes, pelo 31, e a resposta avisa do e-mail
+SELECT pg_temp.ok((SELECT jsonb_typeof(r -> 'email_clinica') IS DISTINCT FROM 'object' AND r -> 'agora' IS NOT NULL FROM (SELECT pg_temp.excluir('CLI-R213-ZERO') AS r) x), 'o telefone genérico: o caminho de antes (sem o e-mail, sql/233)');
+-- (c) com algo fora do banco: o caminho de antes, pelo 31, e a resposta diz que não há e-mail
 CREATE TEMP TABLE rf AS SELECT c.cliente_id, pg_temp.excluir(c.cliente_id) AS r FROM cadastro c WHERE c.cliente_id IN ('CLI-R213-EVO', 'CLI-R213-ASA', 'CLI-R213-CHAT', 'CLI-R213-INBOX');
-SELECT pg_temp.ok(r -> 'email_clinica' IS NOT NULL AND r -> 'agora' -> 0 ->> 'acao' = 'desconectar'
-                  AND r -> 'resposta' ->> 'mensagem' LIKE 'Este lead repete a conta CLI-R213-CONTA, mas tem %a clínica vai receber o e-mail de encerramento.%',
+SELECT pg_temp.ok(jsonb_typeof(r -> 'email_clinica') IS DISTINCT FROM 'object' AND r -> 'agora' -> 0 ->> 'acao' = 'desconectar'
+                  AND r -> 'resposta' ->> 'mensagem' LIKE 'Este lead repete a conta CLI-R213-CONTA, mas tem %nenhum e-mail vai à clínica (lead sem aceite).%',
   'com algo fora do banco, o caminho de antes e o aviso do e-mail: ' || cliente_id) FROM rf;
 SELECT pg_temp.ok((SELECT r -> 'resposta' ->> 'mensagem' LIKE '%instância na Evolution%' FROM rf WHERE cliente_id = 'CLI-R213-EVO')
               AND (SELECT r -> 'resposta' ->> 'mensagem' LIKE '%cliente no Asaas%' FROM rf WHERE cliente_id = 'CLI-R213-ASA')
