@@ -18,10 +18,11 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
   - **em conflito, decidir**: as fontes dizem coisas diferentes; o Jean decide.
 - "Por quê" e "Descartado" só trazem o que estava escrito nas fontes. Quando a fonte não diz, está escrito
   "não registrado". Nada foi inventado.
-- Quando o registro passar de cerca de 50 decisões **novas**, ele vira uma pasta `docs/decisoes/` com um arquivo por
-  decisão (DEC-006).
+- A regra antiga da DEC-006 (passou de cerca de 50 decisões novas, o registro vira uma pasta `docs/decisoes/`) nunca
+  foi cumprida e foi substituída pelo índice (`docs/decisoes-indice.md`, DEC-308): o registro fica num arquivo só, e
+  se lê pelo índice e pelo grep.
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-422**; a DEC-421 (o peso do painel: a montagem tira os espaços que não fazem diferença, 41 KB de folga) já entrou; a DEC-420 (a cópia diária do n8n tenta de novo na falha de conexão, como a publicação) já entrou; a DEC-419 (o registro do painel com a tela e os campos do salvar, `sql/231`) já entrou; a DEC-418 (a Política v41: a assistente virtual pode perguntar como a pessoa conheceu a RXSync, `sql/230`) já entrou; a DEC-417 (a origem do lead em palavras na Central: ChatGPT, Google, outro site..., `sql/229`) já entrou; a DEC-414 (sem a caixa do teste, o "Apagar inbox de teste" do 25 e do 31 não roda), a DEC-415 (as travas do limite da consulta do estado pela Maria, `sql/228`) e a DEC-416 (a publicação resistente à falha de conexão: 30 s para conectar e até 8 minutos de novas tentativas) já entraram; a DEC-413 (a consulta do estado pela Maria ligada, `sql/227`) já entrou; a DEC-412 (a exclusão de quem nunca foi ao ar apaga a caixa do WhatsApp achada pela instância, o 25 e o 31) já entrou; a DEC-411 (o cadastro sem a caixa do Chatwoot antes do go-live e as caixas de teste que saíram, `sql/226`) já entrou; a DEC-410 (a Maria pergunta à RXSync o estado de uma clínica ou de um lead, o workflow 49) já entrou; a DEC-409 (a #265 fechada: o Pacote E já tinha saído) já entrou; a DEC-408 (o `llms.txt` do site, a pedido do Jean) já entrou; a DEC-407 (os Leads da Central com o funil inteiro, do lead ao teste e à contratação) já entrou; a DEC-406 (os avisos de e-mail recebido: e-mails diferentes viram avisos separados) já entrou; a DEC-405 (a trava da publicação no banco, um SQL de cada vez) e a DEC-404 (os avisos da Central: o que pede ação fica, o registro vai para o Histórico) já entraram; a DEC-403 (o plano do meio se chama "Gestão" em todo lugar; os Termos v17 e a Política v40, só o nome) já entrou; a DEC-402 (o plano e a situação que a Central mostra: "Gestão" com o acento, "Teste (Gestão)" e "Em teste até dd/mm/aaaa" na clínica em teste) já entrou; a DEC-401 (o "Já troquei no Asaas" na Central, para fechar à mão a falha do e-mail de cobrança que não foi ao Asaas) e a DEC-400 (os nomes e o ícone do painel e da Central na Tela de Início) já entraram; a DEC-399 (as clínicas de teste fora dos totais da Central, uma regra só) já entrou; a DEC-398 (saem o "Fechar o teste ao conectar" e o `whatsapp` do 23) já entrou; a DEC-397 (a falha dada por feita não volta a zero antes de fechar) já entrou; a DEC-396 (excluir pela Central o lead repetido de uma clínica que já tem conta, sem mensagem à clínica) já entrou; a DEC-395 (o primeiro uso da clínica sem agenda em sistema: as consultas já marcadas antes de ir ao ar, quem atende e a duração no mínimo, o passo certo no e-mail e no aviso do teste novo) já entrou, a DEC-394 (a Política v39, o Google Ads fora do site) já entrou; a DEC-393 (a vigia do 23 pede o connect da Evolution uma vez na queda em close sem código, com o token da própria instância) e a DEC-392 (liberar um recurso durante o teste grátis) já entraram; a DEC-391 (sem a reserva do sandbox nos nós Code do Asaas da RXSync: sem o endereço do banco, nada vai ao Asaas) já entrou; a DEC-390 (o nome "Asaas" da credencial do Asaas da RXSync e o resto do sandbox fora dos workflows e do mapa) já entrou; a DEC-388 (o Asaas da RXSync fora do sandbox, #323) já entrou, e a DEC-389 está reservada para o #429 (a CLI-914 volta ao teste); a DEC-387 (a nova tentativa da publicação na falha de rede) já entrou; a DEC-386 (a vigia sem a clínica interna e o lembrete por dia) já entrou; a DEC-385 (a queda geral da vigia sem a clínica que já estava fora e a coleta do 05 com a lista da vigia) já entrou; a DEC-384 (o acabamento da tela das perguntas com o Reservio e o comentário da `rx_painel_token`) já entrou; a DEC-383 (o código da tela das perguntas com o Reservio) já entrou; a DEC-382 (a agenda por médico com o Reservio sem esperar o suporte) e a DEC-381 (a tela das perguntas com o Reservio, o encaixe, #491) já entraram; a DEC-378, a DEC-379 e a DEC-380 (as respostas da proposta de 07/12 da #265, o Pacote F e o `painel_precisa.mjs`) já entraram; a DEC-377 (o Pacote D da #265, o `csp_comum.mjs` do site) já entrou; a DEC-376 (o Pacote C da #265, a `chave_interna`) já entrou; a DEC-375 (as perguntas antes de agendar com o Reservio, o servidor, #220) já entrou; a DEC-374 e a DEC-373 já entraram (#489); a DEC-372 (o horário sem conferência no 13, #488) já entrou; a DEC-371 (as sobras do #479: a grade e a remarcação com o Reservio, #220) e a DEC-370 (o feriado ao criar e os livres sem o "LIMIT 400") já entraram; a DEC-369 (o painel do arrastar para remarcar), a DEC-368 (o assistente de gestão e o serviço do Reservio, #220), a DEC-367 (o refino visual), a DEC-366 (o servidor do aviso do arrastar para remarcar), a DEC-365 (a parte 1 do Reservio, #220), a DEC-364 (os avisos do workflow 10), a DEC-363 (o arrastar para remarcar), a DEC-362 (o Pacote B da #265), a DEC-360 e a DEC-361 já entraram; estão reservadas a DEC-354 (do #450, tirar uma clínica do programa de indicação) e a DEC-356; a DEC-355, a DEC-357 (do #470, o registro e o limite da leitura do orquestrador), a DEC-358 e a DEC-359 já entraram; a DEC-347 está reservada para outro PR; a DEC-342 é do #450 (indicação); as DEC-295 a DEC-310 são dos PRs da pilha aberta em 08/12/2026, e as DEC-311 a DEC-313, dos consertos do Reservio),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-422**; a DEC-421 (o peso do painel: a montagem tira os espaços que não fazem diferença, 41 KB de folga) já entrou; a DEC-420 (a cópia diária do n8n tenta de novo na falha de conexão, como a publicação) já entrou; a DEC-419 (o registro do painel com a tela e os campos do salvar, `sql/231`) já entrou; a DEC-418 (a Política v41: a assistente virtual pode perguntar como a pessoa conheceu a RXSync, `sql/230`) já entrou; a DEC-417 (a origem do lead em palavras na Central: ChatGPT, Google, outro site..., `sql/229`) já entrou; a DEC-414 (sem a caixa do teste, o "Apagar inbox de teste" do 25 e do 31 não roda), a DEC-415 (as travas do limite da consulta do estado pela Maria, `sql/228`) e a DEC-416 (a publicação resistente à falha de conexão: 30 s para conectar e até 8 minutos de novas tentativas) já entraram; a DEC-413 (a consulta do estado pela Maria ligada, `sql/227`) já entrou; a DEC-412 (a exclusão de quem nunca foi ao ar apaga a caixa do WhatsApp achada pela instância, o 25 e o 31) já entrou; a DEC-411 (o cadastro sem a caixa do Chatwoot antes do go-live e as caixas de teste que saíram, `sql/226`) já entrou; a DEC-410 (a Maria pergunta à RXSync o estado de uma clínica ou de um lead, o workflow 49) já entrou; a DEC-409 (a #265 fechada: o Pacote E já tinha saído) já entrou; a DEC-408 (o `llms.txt` do site, a pedido do Jean) já entrou; a DEC-407 (os Leads da Central com o funil inteiro, do lead ao teste e à contratação) já entrou; a DEC-406 (os avisos de e-mail recebido: e-mails diferentes viram avisos separados) já entrou; a DEC-405 (a trava da publicação no banco, um SQL de cada vez) e a DEC-404 (os avisos da Central: o que pede ação fica, o registro vai para o Histórico) já entraram; a DEC-403 (o plano do meio se chama "Gestão" em todo lugar; os Termos v17 e a Política v40, só o nome) já entrou; a DEC-402 (o plano e a situação que a Central mostra: "Gestão" com o acento, "Teste (Gestão)" e "Em teste até dd/mm/aaaa" na clínica em teste) já entrou; a DEC-401 (o "Já troquei no Asaas" na Central, para fechar à mão a falha do e-mail de cobrança que não foi ao Asaas) e a DEC-400 (os nomes e o ícone do painel e da Central na Tela de Início) já entraram; a DEC-399 (as clínicas de teste fora dos totais da Central, uma regra só) já entrou; a DEC-398 (saem o "Fechar o teste ao conectar" e o `whatsapp` do 23) já entrou; a DEC-397 (a falha dada por feita não volta a zero antes de fechar) já entrou; a DEC-396 (excluir pela Central o lead repetido de uma clínica que já tem conta, sem mensagem à clínica) já entrou; a DEC-395 (o primeiro uso da clínica sem agenda em sistema: as consultas já marcadas antes de ir ao ar, quem atende e a duração no mínimo, o passo certo no e-mail e no aviso do teste novo) já entrou, a DEC-394 (a Política v39, o Google Ads fora do site) já entrou; a DEC-393 (a vigia do 23 pede o connect da Evolution uma vez na queda em close sem código, com o token da própria instância) e a DEC-392 (liberar um recurso durante o teste grátis) já entraram; a DEC-391 (sem a reserva do sandbox nos nós Code do Asaas da RXSync: sem o endereço do banco, nada vai ao Asaas) já entrou; a DEC-390 (o nome "Asaas" da credencial do Asaas da RXSync e o resto do sandbox fora dos workflows e do mapa) já entrou; a DEC-388 (o Asaas da RXSync fora do sandbox, #323) já entrou, e a DEC-389 ficou sem uso (era do #429, que fechou); a DEC-387 (a nova tentativa da publicação na falha de rede) já entrou; a DEC-386 (a vigia sem a clínica interna e o lembrete por dia) já entrou; a DEC-385 (a queda geral da vigia sem a clínica que já estava fora e a coleta do 05 com a lista da vigia) já entrou; a DEC-384 (o acabamento da tela das perguntas com o Reservio e o comentário da `rx_painel_token`) já entrou; a DEC-383 (o código da tela das perguntas com o Reservio) já entrou; a DEC-382 (a agenda por médico com o Reservio sem esperar o suporte) e a DEC-381 (a tela das perguntas com o Reservio, o encaixe, #491) já entraram; a DEC-378, a DEC-379 e a DEC-380 (as respostas da proposta de 07/12 da #265, o Pacote F e o `painel_precisa.mjs`) já entraram; a DEC-377 (o Pacote D da #265, o `csp_comum.mjs` do site) já entrou; a DEC-376 (o Pacote C da #265, a `chave_interna`) já entrou; a DEC-375 (as perguntas antes de agendar com o Reservio, o servidor, #220) já entrou; a DEC-374 e a DEC-373 já entraram (#489); a DEC-372 (o horário sem conferência no 13, #488) já entrou; a DEC-371 (as sobras do #479: a grade e a remarcação com o Reservio, #220) e a DEC-370 (o feriado ao criar e os livres sem o "LIMIT 400") já entraram; a DEC-369 (o painel do arrastar para remarcar), a DEC-368 (o assistente de gestão e o serviço do Reservio, #220), a DEC-367 (o refino visual), a DEC-366 (o servidor do aviso do arrastar para remarcar), a DEC-365 (a parte 1 do Reservio, #220), a DEC-364 (os avisos do workflow 10), a DEC-363 (o arrastar para remarcar), a DEC-362 (o Pacote B da #265), a DEC-360 e a DEC-361 já entraram; a DEC-354 e a DEC-356 ficaram sem uso; a DEC-355, a DEC-357 (do #470, o registro e o limite da leitura do orquestrador), a DEC-358 e a DEC-359 já entraram; a DEC-347 ficou sem uso; a DEC-342 é do #450 (indicação); as DEC-295 a DEC-310 são dos PRs da pilha aberta em 08/12/2026 (a DEC-295, a DEC-300, a DEC-305 e a DEC-306 ficaram sem uso), e as DEC-311 a DEC-313, dos consertos do Reservio),
 correspondente.
 
 ## Índice
@@ -34,7 +35,7 @@ correspondente.
 | [DEC-003](#dec-003) | Mudança no site e no n8n: um PR em cada, n8n primeiro | vigente | — |
 | [DEC-004](#dec-004) | O dono é o Jean; o nome do CNPJ não muda | vigente (o nome no site e nos documentos novos: DEC-175; o Merge: DEC-222) | — |
 | [DEC-005](#dec-005) | Cópia nova do n8n antes de editar, pedida pelo `backup-agora` | vigente | — |
-| [DEC-006](#dec-006) | Um registro de decisões, um índice de Issues e um quadro | vigente | — |
+| [DEC-006](#dec-006) | Um registro de decisões, um índice de Issues e um quadro | vigente, menos a pasta (substituída em parte por DEC-308) | — |
 | [DEC-007](#dec-007) | Etiquetas: prioridade separada do assunto | vigente | — |
 | [DEC-008](#dec-008) | Todo PR que muda um fluxo atualiza o mapa | vigente (completada pela DEC-130) | — |
 | [DEC-009](#dec-009) | A demonstração do Enterprise continua no site público | vigente | — |
@@ -574,7 +575,8 @@ Onde foi parar cada código usado antes deste registro.
   - rotina semanal de uns 20 minutos (README).
 - **Por quê:** as decisões estavam em 5 lugares, com contradições (DEC-021).
 - **Descartado:** um arquivo por decisão desde já.
-- **Situação:** vigente.
+- **Situação:** vigente, menos a pasta depois de cerca de 50 decisões novas, que nunca foi feita e foi substituída pelo
+  índice (DEC-308).
 - **Origem:** força-tarefa de organização, 14/10/2026 (plano aprovado pelo Jean).
 - **Mapa:** —
 
@@ -1255,7 +1257,7 @@ Onde foi parar cada código usado antes deste registro.
 - **Código antigo:** —
 - **Origem:** plano de login revisado pelo Claude do chat e aprovado pelo Jean, 17/10/2026 (Tarefa 2; respostas 2, 7, 8
   e 9), e o Lote B simplificado pelo Jean, 18/10/2026.
-- **Mapa:** [painel](mapa/painel.md), [clientes](mapa/clientes.md), [site](mapa/site.md), [central](mapa/central.md), [banco](mapa/banco.md), [marketing](mapa/marketing.md)
+- **Mapa:** [painel](mapa/painel.md), [clientes](mapa/clientes.md), [site](mapa/site.md), [central](mapa/central.md), [banco](mapa/banco.md), marketing (saiu com a prospecção, [DEC-224](#dec-224))
 
 ### DEC-100
 **Reservio só sincroniza clínica ativa**
@@ -1919,7 +1921,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Situação:** vigente. O 54 entra no PR 1; o 50 a 53, no PR 2.
 - **Código antigo:** —
 - **Origem:** plano v2 da prospecção, aprovado em 15/10/2026.
-- **Mapa:** [marketing](mapa/marketing.md)
+- **Mapa:** o de marketing saiu com a prospecção ([DEC-224](#dec-224))
 
 ### DEC-070
 **Prospecção em Campanha › Conjunto › Anúncio, com versões imutáveis**
@@ -1942,7 +1944,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Situação:** vigente. Estrutura e Central no PR 1 (`sql/031`); sorteio, envio e resultados no PR 2. Em 16/10/2026, a DEC-088 tirou do conjunto a busca, a qualificação, as redes e os concorrentes: ficam no **Público**, que o conjunto escolhe (`sql/036`).
 - **Código antigo:** —
 - **Origem:** plano v2 (item F), aprovado em 15/10/2026.
-- **Mapa:** [marketing](mapa/marketing.md), [central](mapa/central.md), [banco](mapa/banco.md)
+- **Mapa:** o de marketing saiu com a prospecção ([DEC-224](#dec-224)), [central](mapa/central.md), [banco](mapa/banco.md)
 
 ### DEC-071
 **Números de prospecção na mesma Evolution: só o 54 usa a chave geral; IP compartilhado (risco aceito)**
@@ -1975,7 +1977,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Situação:** vigente.
 - **Código antigo:** —
 - **Origem:** resposta A do Jean ao plano v1; plano v2; respostas finais de 15/10/2026.
-- **Mapa:** [marketing](mapa/marketing.md), [central](mapa/central.md), [sistema](mapa/sistema.md)
+- **Mapa:** o de marketing saiu com a prospecção ([DEC-224](#dec-224)), [central](mapa/central.md), [sistema](mapa/sistema.md)
 
 ### DEC-072
 **Travas da prospecção; o disparo só liga com a Política v10 e o teste de balanceamento**
@@ -2000,7 +2002,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Situação:** vigente. Em 15/10/2026, a DEC-083 cumpriu as duas condições (Política v10 publicada e teste de balanceamento assinado) e ligou `prosp_politica_v10` e `prosp_balanceamento` (`sql/034`); o disparo continua desligado até o Jean ligar pela Central.
 - **Código antigo:** —
 - **Origem:** plano v1 (limites) e v2; resposta B do Jean.
-- **Mapa:** [marketing](mapa/marketing.md)
+- **Mapa:** o de marketing saiu com a prospecção ([DEC-224](#dec-224))
 
 ### DEC-073
 **"Não contatar" da prospecção: permanente, para todas as campanhas, só o resumo**
@@ -2016,7 +2018,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Situação:** vigente; completada pela DEC-132 (o SAIR por frase e depois do prazo). Observação: a chave fica no mesmo banco; quem leva o banco inteiro leva a chave junto.
 - **Código antigo:** —
 - **Origem:** plano v1 e v2.
-- **Mapa:** [marketing](mapa/marketing.md), [banco](mapa/banco.md)
+- **Mapa:** o de marketing saiu com a prospecção ([DEC-224](#dec-224)), [banco](mapa/banco.md)
 
 ### DEC-074
 **Telefone do lead pelo número completo**
@@ -2030,7 +2032,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Situação:** vigente. Comportamento no PR 2 (workflow 52).
 - **Código antigo:** —
 - **Origem:** pedido do Jean (plano v1); plano v2.
-- **Mapa:** [marketing](mapa/marketing.md)
+- **Mapa:** o de marketing saiu com a prospecção ([DEC-224](#dec-224))
 
 ### DEC-075
 **IA de resposta da prospecção: modelo do 10, prompt do banco versionado, memória no banco**
@@ -2047,7 +2049,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Situação:** vigente. Tabelas no PR 1; comportamento no PR 2. Completada pela DEC-096 (prompt inteiro, texto da campanha, testar a conversa).
 - **Código antigo:** —
 - **Origem:** plano v1 e v2.
-- **Mapa:** [marketing](mapa/marketing.md)
+- **Mapa:** o de marketing saiu com a prospecção ([DEC-224](#dec-224))
 
 ### DEC-076
 **Medição da prospecção: o que cada mensagem guarda, funil e classificação sem telefone**
@@ -2068,7 +2070,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Situação:** vigente. Tabelas no PR 1; gravação no PR 2. Entra na Política v10 e no teste de balanceamento. Em 18/10/2026, a DEC-098 trouxe a IA analista da fase 2 sob demanda ("Sugerir melhorias", com a chave travada até o balanceamento revisado e assinado); a leitura automática da semana continua só descrita.
 - **Código antigo:** —
 - **Origem:** plano v2 (item E).
-- **Mapa:** [marketing](mapa/marketing.md), [banco](mapa/banco.md)
+- **Mapa:** o de marketing saiu com a prospecção ([DEC-224](#dec-224)), [banco](mapa/banco.md)
 
 ### DEC-077
 **SerpAPI: só o mínimo, nunca o resultado cru (risco dos Termos do Google aceito)**
@@ -2085,7 +2087,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Situação:** vigente. Comportamento no PR 2 (workflow 50). Completada pela DEC-124 (a cada 30 segundos).
 - **Código antigo:** —
 - **Origem:** resposta C do Jean; respostas finais de 15/10/2026.
-- **Mapa:** [marketing](mapa/marketing.md)
+- **Mapa:** o de marketing saiu com a prospecção ([DEC-224](#dec-224))
 
 ### DEC-078
 **Central › Marketing: chaves desligadas e níveis (exceção à DEC-066)**
@@ -2106,7 +2108,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Situação:** vigente. Servidor no PR 1 (`sql/031`); página no PR 3.
 - **Código antigo:** —
 - **Origem:** resposta "Níveis" do Jean ao plano v1; plano v2.
-- **Mapa:** [central](mapa/central.md), [marketing](mapa/marketing.md)
+- **Mapa:** [central](mapa/central.md), marketing (saiu com a prospecção, [DEC-224](#dec-224))
 
 ### DEC-079
 **Prospecção: exportar sem telefone; avisos só com códigos, na categoria vendas**
@@ -2121,7 +2123,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
   Central › Avisos.
 - **Código antigo:** —
 - **Origem:** respostas do Jean ao plano v1 (Telegram, exportar).
-- **Mapa:** [marketing](mapa/marketing.md)
+- **Mapa:** o de marketing saiu com a prospecção ([DEC-224](#dec-224))
 
 ### DEC-080
 **Sub-workflow fica publicado; o 54 publicado com o relógio desativado**
@@ -2143,7 +2145,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
   pelo `verificar.mjs`) foi **substituída por DEC-084** em 16/10/2026; a do sub-workflow publicado continua.
 - **Código antigo:** —
 - **Origem:** falha da publicação do #120; escolha do Jean (opção A).
-- **Mapa:** [marketing](mapa/marketing.md), [sistema](mapa/sistema.md)
+- **Mapa:** o de marketing saiu com a prospecção ([DEC-224](#dec-224)), [sistema](mapa/sistema.md)
 
 ### DEC-081
 **Disparo da prospecção: uma mensagem por número por rodada, sorteio do anúncio em partes iguais, token confirmado no envio**
@@ -2168,7 +2170,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Situação:** vigente. No PR 2 (`sql/032`, workflow 51).
 - **Código antigo:** —
 - **Origem:** pedido do Jean para o PR 2 ("estrutura Campanha › Conjunto › Anúncio com sorteio dos leads entre anúncios").
-- **Mapa:** [marketing](mapa/marketing.md)
+- **Mapa:** o de marketing saiu com a prospecção ([DEC-224](#dec-224))
 
 ### DEC-082
 **Medição da prospecção: foto do dia, relatório com margem de erro, vencedor por teste e atribuição**
@@ -2197,7 +2199,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Situação:** vigente, substituída em parte pela DEC-211 (o vencedor e o relatório detalhado saem da tela e ficam no banco). No PR 2 (`sql/032`, workflows 52 e 53); as telas no PR 3.
 - **Código antigo:** —
 - **Origem:** plano v2 (item E) e pedido do Jean para o PR 2.
-- **Mapa:** [marketing](mapa/marketing.md), [banco](mapa/banco.md)
+- **Mapa:** o de marketing saiu com a prospecção ([DEC-224](#dec-224)), [banco](mapa/banco.md)
 
 ### DEC-083
 **Política v10 publicada e balanceamento assinado: cada promessa vira trava no banco, escopo amplo, chaves liberadas e disparo desligado**
@@ -2225,7 +2227,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
     feriados **nacionais**; 8h–18h no horário local da região buscada (fuso do conjunto); a assistente é "programada
     para" nunca dizer que é pessoa; a seção 8 ganhou três prazos que o banco já aplicava (quem pediu para sair: 30 dias;
     quem já recebeu mensagem: 13 meses, só o resumo do número; o lead nunca abordado: 90 dias de quando foi achado);
-  - o teste de balanceamento ([docs/lgpd/prospeccao-balanceamento.md](lgpd/prospeccao-balanceamento.md)) foi concluído e
+  - o teste de balanceamento (o `docs/lgpd/prospeccao-balanceamento.md`, que saiu com a prospecção, [DEC-224](#dec-224)) foi concluído e
     assinado pelo Jean (encarregado) em 15/10/2026, com **revisão jurídica: não feita**;
   - com as duas condições da DEC-072 cumpridas, o `sql/034` liga `prosp_politica_v10` e `prosp_balanceamento`. O
     **disparo continua desligado**: só o Jean liga, pela Central (nível 3). Os workflows 50 a 53 continuam desligados.
@@ -2237,7 +2239,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Situação:** vigente; o escopo amplo foi substituído pela DEC-133 (só saúde, 22/10/2026).
 - **Código antigo:** —
 - **Origem:** revisão da v10 pelo Jean e pelo revisor (15/10/2026); `rxsync` #47; PR B no `rxsync-sistema`.
-- **Mapa:** [marketing](mapa/marketing.md), [site](mapa/site.md), [central](mapa/central.md), [banco](mapa/banco.md)
+- **Mapa:** o de marketing saiu com a prospecção ([DEC-224](#dec-224)), [site](mapa/site.md), [central](mapa/central.md), [banco](mapa/banco.md)
 
 ### DEC-084
 **Prospecção ligada: workflows 50 a 54 publicados e o relógio do 54 religado, com as chaves desligadas e sem chamada de fora**
@@ -2264,7 +2266,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Situação:** vigente. Substitui a parte do relógio da DEC-080.
 - **Código antigo:** —
 - **Origem:** pedido do Jean (16/10/2026, "PR 1: ligar a prospecção, só os workflows").
-- **Mapa:** [marketing](mapa/marketing.md), [sistema](mapa/sistema.md)
+- **Mapa:** o de marketing saiu com a prospecção ([DEC-224](#dec-224)), [sistema](mapa/sistema.md)
 
 ### DEC-085
 **Central: ação de edição sem nível é recusada**
@@ -2291,7 +2293,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Situação:** vigente.
 - **Código antigo:** —
 - **Origem:** pedido do Jean (16/10/2026).
-- **Mapa:** [central](mapa/central.md), [marketing](mapa/marketing.md)
+- **Mapa:** [central](mapa/central.md), marketing (saiu com a prospecção, [DEC-224](#dec-224))
 
 ### DEC-087
 **Central: sinal de vida do 52 e do 53 e o disparo segurado**
@@ -2306,7 +2308,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Situação:** vigente. O site mostra desde o `rxsync` #48 (16/10/2026): cartão Sinal de vida na prospecção e nos Ajustes.
 - **Código antigo:** —
 - **Origem:** pedido do Jean (16/10/2026).
-- **Mapa:** [central](mapa/central.md), [marketing](mapa/marketing.md)
+- **Mapa:** [central](mapa/central.md), marketing (saiu com a prospecção, [DEC-224](#dec-224))
 
 ### DEC-088
 **Públicos na prospecção: a busca e os contatos saem do conjunto, como no Meta Ads**
@@ -2344,7 +2346,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
   são os mesmos: o teste de balanceamento só ganha uma linha de revisão, sem assinatura nova, decisão 6).
 - **Código antigo:** —
 - **Origem:** pedido do Jean e plano "Plano: Públicos na prospecção", aprovado pelo Jean e pelo revisor (16/10/2026).
-- **Mapa:** [marketing](mapa/marketing.md), [central](mapa/central.md), [banco](mapa/banco.md)
+- **Mapa:** o de marketing saiu com a prospecção ([DEC-224](#dec-224)), [central](mapa/central.md), [banco](mapa/banco.md)
 
 ### DEC-089
 **Demonstração: Pacote V1 pós-reunião na página do escopo, sem mudar o escopo**
@@ -2422,7 +2424,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Código antigo:** —
 - **Origem:** plano de login revisado pelo Claude do chat e aprovado pelo Jean, 17/10/2026 (Tarefa 3, itens a, b e c;
   respostas 10, 11 e 13).
-- **Mapa:** [marketing](mapa/marketing.md), [central](mapa/central.md), [banco](mapa/banco.md)
+- **Mapa:** o de marketing saiu com a prospecção ([DEC-224](#dec-224)), [central](mapa/central.md), [banco](mapa/banco.md)
 
 
 ### DEC-098
@@ -2460,7 +2462,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Código antigo:** —
 - **Origem:** plano de login revisado pelo Claude do chat e aprovado pelo Jean, 17/10/2026 (Tarefa 3d; resposta 12), e o
   Lote C, 18/10/2026.
-- **Mapa:** [marketing](mapa/marketing.md), [central](mapa/central.md), [banco](mapa/banco.md)
+- **Mapa:** o de marketing saiu com a prospecção ([DEC-224](#dec-224)), [central](mapa/central.md), [banco](mapa/banco.md)
 
 ### DEC-110
 **Prompt da prospecção com a implantação de R$ 999 e a regra do teste grátis**
@@ -2480,7 +2482,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Situação:** vigente. Completa a DEC-096. (Atualizado no pente fino da camada 7: desde o `sql/083`, DEC-182, as regras fixas ensinam a Implantação completa opcional, nos planos mensal e anual.)
 - **Código antigo:** —
 - **Origem:** decisão do Jean de 20/10/2026 sobre a auditoria da página inicial.
-- **Mapa:** [marketing](mapa/marketing.md)
+- **Mapa:** o de marketing saiu com a prospecção ([DEC-224](#dec-224))
 
 ## Pagamento das consultas
 
@@ -3147,7 +3149,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Situação:** vigente. Completa a DEC-077 (busca de leads) e a DEC-088 (públicos).
 - **Código antigo:** —
 - **Origem:** pedido do Jean de 21/10/2026; PR deste repositório e o PR do `rxsync` com o texto da Central.
-- **Mapa:** [marketing](mapa/marketing.md)
+- **Mapa:** o de marketing saiu com a prospecção ([DEC-224](#dec-224))
 
 ### DEC-125
 **Demonstração por link: uma demonstração genérica com o nome da clínica, o uso registrado e o Telegram com a clínica**
@@ -3198,7 +3200,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
   `demo_links` continua desligada até o Jean ligar pela Central (nível 2).
 - **Código antigo:** —
 - **Origem:** plano aprovado pelo Jean em 21/10/2026 (respostas 1 a 10 e ajustes A a C).
-- **Mapa:** [site](mapa/site.md), [central](mapa/central.md), [marketing](mapa/marketing.md), [banco](mapa/banco.md)
+- **Mapa:** [site](mapa/site.md), [central](mapa/central.md), marketing (saiu com a prospecção, [DEC-224](#dec-224)), [banco](mapa/banco.md)
 
 ### DEC-126
 **Demonstração: manual, fluxogramas e tutorial saem de uma fonte só (`manual.js`); o uso do manual vai como "escopo"**
@@ -3398,7 +3400,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Situação:** vigente. Completa a DEC-073 (o "não contatar") e a DEC-076 (a classificação).
 - **Código antigo:** —
 - **Origem:** #157, #162 e #158 (S-06); respostas do Jean de 22/10/2026 (perguntas 1 e 2). PR 1 de 22/10/2026.
-- **Mapa:** [marketing](mapa/marketing.md)
+- **Mapa:** o de marketing saiu com a prospecção ([DEC-224](#dec-224))
 
 ### DEC-133
 **Prospecção só na saúde: clínicas, consultórios e profissionais de saúde (sem salões)**
@@ -3420,7 +3422,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Situação:** vigente. Substitui o "escopo amplo" da DEC-083 (o resto dela continua).
 - **Código antigo:** —
 - **Origem:** #149; respostas do Jean de 22/10/2026 (pergunta 3). PR 1 de 22/10/2026.
-- **Mapa:** [marketing](mapa/marketing.md)
+- **Mapa:** o de marketing saiu com a prospecção ([DEC-224](#dec-224))
 
 ### DEC-134
 **Dados pessoais fora do Telegram e os prazos que faltavam (limpezas que avisam, equipe, exclusões, chat do site, demo e execuções do n8n)**
@@ -3763,7 +3765,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Situação:** vigente. A ficha mostra os dois campos desde o `rxsync` #77 (23/10/2026).
 - **Código antigo:** N-23, N-27
 - **Origem:** [cruzamento de 22/10](auditorias/2026-10-22-cruzamento.md); `sql/061`.
-- **Mapa:** [central](mapa/central.md), [marketing](mapa/marketing.md)
+- **Mapa:** [central](mapa/central.md), marketing (saiu com a prospecção, [DEC-224](#dec-224))
 
 ---
 
@@ -4149,7 +4151,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
   (P10). A assinatura da revisão de 18/10 (J-27) e a chave do "Sugerir melhorias" continuam com o Jean.
 - **Código antigo:** —
 - **Origem:** #203, seção 4; `docs/front/plano.md`, P10.
-- **Mapa:** [marketing](mapa/marketing.md)
+- **Mapa:** o de marketing saiu com a prospecção ([DEC-224](#dec-224))
 
 ### DEC-164
 **Taxa de implantação de R$ 999: mantida e explicada no site**
@@ -4248,7 +4250,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
   registrou esta decisão (nenhum texto foi mudado).
 - **Código antigo:** J-47 (#167); item "Advogado" da #203, seção 4.
 - **Origem:** #203, seção 4; #190; #101; `docs/lgpd/pontos-juridicos.md`; `docs/lgpd/prospeccao-balanceamento.md`.
-- **Mapa:** [funcionalidades](mapa/funcionalidades.md), [marketing](mapa/marketing.md)
+- **Mapa:** [funcionalidades](mapa/funcionalidades.md), marketing (saiu com a prospecção, [DEC-224](#dec-224))
 
 ### DEC-168
 **Cadastro da clínica: 5 anos depois do fim do contrato (ou do teste), saem os dados pessoais; ficam o código, as datas, o plano e os aceites**
@@ -4511,7 +4513,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Situação:** vigente. A DEC-071 não muda (só o 54 usa a chave geral na prospecção).
 - **Código antigo:** —
 - **Origem:** #224, #225.
-- **Mapa:** [atendimento](mapa/atendimento.md), [clientes](mapa/clientes.md), [marketing](mapa/marketing.md)
+- **Mapa:** [atendimento](mapa/atendimento.md), [clientes](mapa/clientes.md), marketing (saiu com a prospecção, [DEC-224](#dec-224))
 
 
 ### DEC-177
@@ -4841,7 +4843,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Situação:** vigente, substituída em parte pela DEC-211 ("Créditos por busca" sai).
 - **Código antigo:** —
 - **Origem:** [auditoria dos pedidos do Jean](auditorias/2026-11-01-pedidos-do-jean.md).
-- **Mapa:** [marketing](mapa/marketing.md)
+- **Mapa:** o de marketing saiu com a prospecção ([DEC-224](#dec-224))
 
 
 ### DEC-190
@@ -4921,7 +4923,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Situação:** vigente, substituída em parte pela DEC-211 (a Prospecção perde as abas e o "Mais").
 - **Código antigo:** —
 - **Origem:** [auditoria dos pedidos do Jean](auditorias/2026-11-01-pedidos-do-jean.md).
-- **Mapa:** [central](mapa/central.md), [painel novo](mapa/painel-novo.md), [site](mapa/site.md), [marketing](mapa/marketing.md)
+- **Mapa:** [central](mapa/central.md), [painel novo](mapa/painel-novo.md), [site](mapa/site.md), marketing (saiu com a prospecção, [DEC-224](#dec-224))
 
 
 ### DEC-192
@@ -5546,7 +5548,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Situação:** vigente.
 - **Código antigo:** —
 - **Origem:** plano de 11/11/2026, aprovado pelo Jean.
-- **Mapa:** [marketing](mapa/marketing.md), [central](mapa/central.md), [banco](mapa/banco.md), [funcionalidades](mapa/funcionalidades.md)
+- **Mapa:** o de marketing saiu com a prospecção ([DEC-224](#dec-224)), [central](mapa/central.md), [banco](mapa/banco.md), [funcionalidades](mapa/funcionalidades.md)
 
 ### DEC-212
 **O fim do link do painel com token (`?t=`): só a sessão abre o painel**
@@ -5641,7 +5643,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Situação:** vigente. **Substitui a DEC-125, a DEC-126 e a DEC-127.**
 - **Código antigo:** —
 - **Origem:** #266 (plano definitivo de 13/11/2026, aprovado pelo Jean).
-- **Mapa:** [site](mapa/site.md), [central](mapa/central.md), [central-design](mapa/central-design.md), [marketing](mapa/marketing.md), [banco](mapa/banco.md), [funcionalidades](mapa/funcionalidades.md), [pacotes](mapa/pacotes.md), [camadas](mapa/camadas.md), [painel-novo](mapa/painel-novo.md)
+- **Mapa:** [site](mapa/site.md), [central](mapa/central.md), [central-design](mapa/central-design.md), marketing (saiu com a prospecção, [DEC-224](#dec-224)), [banco](mapa/banco.md), [funcionalidades](mapa/funcionalidades.md), [pacotes](mapa/pacotes.md), [camadas](mapa/camadas.md), [painel-novo](mapa/painel-novo.md)
 
 ### DEC-215
 **Reativar a clínica do plano anual à vista até o vencimento sugerido; a seção de retomada nos relatórios do pente fino**
@@ -5685,7 +5687,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Código antigo:** —
 - **Origem:** [pente fino da camada 6](auditorias/2026-11-18-pente-fino-camada-6-servicos.md), D-01 e D-02; escolha do
   Jean (opção A nas duas).
-- **Mapa:** [clientes](mapa/clientes.md), [marketing](mapa/marketing.md)
+- **Mapa:** [clientes](mapa/clientes.md), marketing (saiu com a prospecção, [DEC-224](#dec-224))
 
 ---
 
@@ -5726,7 +5728,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Código antigo:** —
 - **Origem:** [pente fino da camada 7](auditorias/2026-11-18-pente-fino-camada-7-documentos.md), D-01 e D-02; escolha do
   Jean (opção A nas duas).
-- **Mapa:** [marketing](mapa/marketing.md), [planos](mapa/planos.md)
+- **Mapa:** o de marketing saiu com a prospecção ([DEC-224](#dec-224)), [planos](mapa/planos.md)
 
 ### DEC-219
 **Os Termos v9 e a Política v24, a chave `termos_v9` e as versões novas aceitas no painel enquanto a chave não é ligada**
@@ -9466,7 +9468,7 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
 ### DEC-315
 **O go-live que não acontece com o WhatsApp conectado deixa de ser calado**
 - **Data:** 09/12/2026.
-- **Contexto:** em 08/12/2026, às 16h34, uma clínica nova (o Consultório Dermatovet) criou a conta, salvou "Sobre a
+- **Contexto:** em 08/12/2026, às 16h34, uma clínica nova criou a conta, salvou "Sobre a
   clínica", conectou o WhatsApp e mandou um "oi" de teste, como o painel pede. A assistente não respondeu. Em 09/12, a
   clínica continuava "Em implantação", com o `ativo` NAO e sem caixa. No código:
   - o "Conectar o WhatsApp" do primeiro acesso dizia "A assistente está no ar" (e "Mande \"oi\" de outro celular") assim

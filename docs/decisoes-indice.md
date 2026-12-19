@@ -12,7 +12,7 @@ nunca o arquivo inteiro. "ver" aponta as decisões que completam ou substituem u
 - [DEC-003](decisoes.md#dec-003) Mudança no site e no n8n: um PR em cada, n8n primeiro · mapa: site
 - [DEC-004](decisoes.md#dec-004) O dono é o Jean; o nome do CNPJ não muda (ver DEC-175, DEC-222)
 - [DEC-005](decisoes.md#dec-005) Cópia nova do n8n antes de editar, pedida pelo `backup-agora` · mapa: sistema
-- [DEC-006](decisoes.md#dec-006) Um registro de decisões, um índice de Issues e um quadro
+- [DEC-006](decisoes.md#dec-006) Um registro de decisões, um índice de Issues e um quadro (ver DEC-308)
 - [DEC-007](decisoes.md#dec-007) Etiquetas: prioridade separada do assunto
 - [DEC-008](decisoes.md#dec-008) Todo PR que muda um fluxo atualiza o mapa (ver DEC-130) · mapa: README, funcionalidades
 - [DEC-009](decisoes.md#dec-009) A demonstração do Enterprise continua no site público · mapa: site
@@ -68,7 +68,7 @@ nunca o arquivo inteiro. "ver" aponta as decisões que completam ou substituem u
 - [DEC-066](decisoes.md#dec-066) Central: liga/desliga num toque e confirmação em 3 níveis conferida no servidor · mapa: banco, central, central-design, painel-novo
 - [DEC-067](decisoes.md#dec-067) Central: chaves padrão (telas de leitura e edições de baixo risco ligadas) · mapa: central, central-design
 - [DEC-068](decisoes.md#dec-068) Central redesenhada: seções, navegação, sistema de design "Âncora" e CSP (ver DEC-156) · mapa: central, central-design, painel-novo, site
-- [DEC-080](decisoes.md#dec-080) Sub-workflow fica publicado; o 54 publicado com o relógio desativado (ver DEC-224) · mapa: marketing, sistema
+- [DEC-080](decisoes.md#dec-080) Sub-workflow fica publicado; o 54 publicado com o relógio desativado (ver DEC-224) · mapa: sistema
 - [DEC-085](decisoes.md#dec-085) Central: ação de edição sem nível é recusada · mapa: central
 - [DEC-089](decisoes.md#dec-089) Demonstração: Pacote V1 pós-reunião na página do escopo, sem mudar o escopo · mapa: site
 - [DEC-090](decisoes.md#dec-090) Demonstração do antigo cliente Enterprise: nome antigo cliente Enterprise e identidade visual dele · mapa: site
@@ -76,7 +76,7 @@ nunca o arquivo inteiro. "ver" aponta as decisões que completam ou substituem u
 - [DEC-092](decisoes.md#dec-092) Asaas da clínica: link por consulta, chave cifrada, aviso conferido por clínica, separado do 30 e do 31 · mapa: atendimento, banco, financeiro, painel, planos, site
 - [DEC-093](decisoes.md#dec-093) Importação da agenda por planilha, no molde da DEC-040 (ver DEC-116, DEC-328) · mapa: atendimento, banco, painel, site
 - [DEC-094](decisoes.md#dec-094) Link de conexão do WhatsApp com prazo; limite no "reenviar" do painel (ver DEC-097) · mapa: banco, central, clientes, painel, site
-- [DEC-097](decisoes.md#dec-097) Entrada do painel com e-mail e senha; o link antigo para quando a clínica cria a senha (ver DEC-115, DEC-156, DEC-212) · mapa: banco, central, clientes, marketing, painel, painel-novo, sistema, site
+- [DEC-097](decisoes.md#dec-097) Entrada do painel com e-mail e senha; o link antigo para quando a clínica cria a senha (ver DEC-115, DEC-156, DEC-212) · mapa: banco, central, clientes, painel, painel-novo, sistema, site
 - [DEC-099](decisoes.md#dec-099) Link de pagamento para a consulta marcada pela equipe, só quando ela pede · mapa: atendimento, banco, financeiro, painel
 - [DEC-100](decisoes.md#dec-100) Reservio só sincroniza clínica ativa · mapa: atendimento
 - [DEC-101](decisoes.md#dec-101) Sem checagem pública de e-mail na contratação · mapa: clientes, site
@@ -116,7 +116,7 @@ nunca o arquivo inteiro. "ver" aponta as decisões que completam ou substituem u
 - [DEC-144](decisoes.md#dec-144) Política v18 também declara a IA da Central, tira o backup da seção 8 e cita o recebimento de e-mails pelo Resend · mapa: funcionalidades, site
 - [DEC-145](decisoes.md#dec-145) IA da Central: o banco conduz a conversa e roda as ferramentas, filtro do "nunca" na leitura e na proposta, nada muda sem o Confirmar · mapa: banco, central, funcionalidades, painel-novo, sistema
 - [DEC-146](decisoes.md#dec-146) Análise › Métricas: as 8 métricas, o MRR com o anual à vista dividido por 12 e o "Custo de IA (Central e prospecção)" (ver DEC-224) · mapa: banco, central, funcionalidades
-- [DEC-147](decisoes.md#dec-147) Ficha da clínica na Central: a pausa feita pelo painel e os envios das conversas; "fora da saúde" no filtro e no lote dos públicos (ver DEC-224) · mapa: banco, central, funcionalidades, marketing
+- [DEC-147](decisoes.md#dec-147) Ficha da clínica na Central: a pausa feita pelo painel e os envios das conversas; "fora da saúde" no filtro e no lote dos públicos (ver DEC-224) · mapa: banco, central, funcionalidades
 - [DEC-148](decisoes.md#dec-148) Entre os workflows, um código de uso único pedido ao banco (10 → 13, ferramentas do 13 → 24, 26 → 24); a IA nunca escolhe a clínica; sai a entrada "ações" do 13 · mapa: atendimento, banco, clientes, painel
 - [DEC-149](decisoes.md#dec-149) Contatos do Chatwoot: saem com a clínica que sai, menos os protegidos; os que sobraram de antes, só com o "pode" do Jean · mapa: atendimento, central, clientes, financeiro, sistema
 - [DEC-150](decisoes.md#dec-150) Termos v7 no banco antes do site: a chave `termos_v7` (nível 3, data gravada uma vez) e as duas regras (contrato novo × quem já é cliente) · mapa: banco, central, clientes, financeiro, funcionalidades, painel, site
@@ -131,7 +131,7 @@ nunca o arquivo inteiro. "ver" aponta as decisões que completam ou substituem u
 - [DEC-162](decisoes.md#dec-162) API oficial do WhatsApp: não (a DEC-029 fica) · mapa: README
 - [DEC-165](decisoes.md#dec-165) Plano Gestão: o selo continua "Recomendado" · mapa: funcionalidades, site
 - [DEC-166](decisoes.md#dec-166) Teste grátis: libera tudo do Gestão e segue a jornada da P5 (ver DEC-330) · mapa: banco, clientes, funcionalidades, planos
-- [DEC-167](decisoes.md#dec-167) Jurídico sem advogado: cada ponto pelo caminho mais cuidadoso que o código já cumpre · mapa: funcionalidades, marketing
+- [DEC-167](decisoes.md#dec-167) Jurídico sem advogado: cada ponto pelo caminho mais cuidadoso que o código já cumpre · mapa: funcionalidades
 - [DEC-168](decisoes.md#dec-168) Cadastro da clínica: 5 anos depois do fim, saem os dados pessoais; ficam o código, as datas, o plano e os aceites · mapa: banco, funcionalidades, sistema
 - [DEC-169](decisoes.md#dec-169) Promessas de segurança (#101): TLS e OpenAI com prova; termo de confidencialidade pronto; a #101 fecha · mapa: funcionalidades
 - [DEC-170](decisoes.md#dec-170) Desmarcar "vista" e desfazer o cancelamento pelo painel, só com o horário livre e no futuro; nenhuma mensagem ao paciente · mapa: banco, clientes, funcionalidades, painel, painel-novo
@@ -140,7 +140,7 @@ nunca o arquivo inteiro. "ver" aponta as decisões que completam ou substituem u
 - [DEC-173](decisoes.md#dec-173) Reservio manda nos horários: serviços marcados pela clínica, horários e duração do Reservio na hora, reserva criada antes de confirmar, equipe pelo mesmo caminho, pendências para o que a API não faz · mapa: atendimento, banco, funcionalidades, jornadas, painel-novo
 - [DEC-174](decisoes.md#dec-174) Página inicial no celular: a conversa volta abaixo dos botões, sem a barra fixa de baixo, topo com movimento leve e o botão do chat igual ao do Chatwoot · mapa: funcionalidades, site
 - [DEC-175](decisoes.md#dec-175) O nome civil do CNPJ (MEI) sai do site; fica "RXSync Tecnologia e Automação em Saúde — CNPJ 52.970.673/0001-78" (risco do Decreto 7.962/2013 aceito) · mapa: site
-- [DEC-176](decisoes.md#dec-176) Grupos, status e canais do WhatsApp nunca são atendidos: na conexão (Evolution) e no atendimento (10 e 52) · mapa: atendimento, clientes, marketing
+- [DEC-176](decisoes.md#dec-176) Grupos, status e canais do WhatsApp nunca são atendidos: na conexão (Evolution) e no atendimento (10 e 52) · mapa: atendimento, clientes
 - [DEC-177](decisoes.md#dec-177) Onboarding em listas (tipos com duração e valor, formas de pagamento, convênios); o painel fica pronto no fim do onboarding; médicos e tipos criados no Gestão e no teste · mapa: banco, clientes, painel-novo
 - [DEC-178](decisoes.md#dec-178) Tour guiado do painel por pessoa (guardado no servidor) e arquivos à parte no painel (tour, app e service worker) em vez de subir o limite de 400 KB (ver DEC-191) · mapa: banco, clientes, painel-novo
 - [DEC-179](decisoes.md#dec-179) Central de avisos com o texto (90 dias), e-mail dos urgentes e categorias que nunca vão ao Telegram (entradas, falhas, Precisam de você); substitui a DEC-055 · mapa: central, sistema
@@ -153,7 +153,7 @@ nunca o arquivo inteiro. "ver" aponta as decisões que completam ou substituem u
 - [DEC-187](decisoes.md#dec-187) Depois da auditoria de fluxo e design: "Precisa de você" em tudo o que se vê; o painel fica em 400 KB e a FAQ vai para um arquivo à parte; "Cobrar a Implantação completa" sai do plano; o workflow 02 passa a se chamar "02 - Sistema - Avisos" · mapa: central, painel-novo, sistema, site
 - [DEC-188](decisoes.md#dec-188) Pix fora do Asaas: `cobranca_inicio` (primeiro vencimento combinado), `implantacao_paga_em`, `asaas_sem_avisos` no 30; a clínica da CLI-904; a receita mensal conta quem já pagou em implantação (muda a DEC-146) (ver DEC-223) · mapa: central, financeiro
 - [DEC-190](decisoes.md#dec-190) Excluir a clínica pela Central (de teste: na hora; de verdade: encerra hoje e os dados saem em 15 dias), marcar como teste só quem nunca pagou, o e-mail de entrada do dono e a origem da campanha · mapa: central, clientes, funcionalidades
-- [DEC-191](decisoes.md#dec-191) A árvore nova da Central (Vendas; barras do iPad e do celular), o tour do painel por tarefa, a demonstração com a faixa branca, o Consent Mode básico, os eventos recomendados (sign_up principal) e a página do anúncio com noindex (ver DEC-211) · mapa: central, funcionalidades, marketing, painel-novo, site
+- [DEC-191](decisoes.md#dec-191) A árvore nova da Central (Vendas; barras do iPad e do celular), o tour do painel por tarefa, a demonstração com a faixa branca, o Consent Mode básico, os eventos recomendados (sign_up principal) e a página do anúncio com noindex (ver DEC-211) · mapa: central, funcionalidades, painel-novo, site
 - [DEC-192](decisoes.md#dec-192) O método de produto obrigatório (docs/front/metodo.md): primeiro o fluxo, depois o design; o PR mostra a árvore e os toques; o que a máquina confere · mapa: central-design, painel-novo
 - [DEC-193](decisoes.md#dec-193) O assistente da Central não propõe as ações da DEC-190 (excluir clínica, marcar como teste, e-mail de entrada e modalidade): só pela tela · mapa: banco, central
 - [DEC-194](decisoes.md#dec-194) O aviso interno "Aviso NÃO chegou à clínica" sem o nome, o telefone e o motivo do paciente · mapa: atendimento
@@ -175,11 +175,11 @@ nunca o arquivo inteiro. "ver" aponta as decisões que completam ou substituem u
 - [DEC-210](decisoes.md#dec-210) GEO: os robôs de busca e de treino pelo nome no `robots.txt` (Bytespider barrado) e as páginas de uso fora; o `lastmod` do sitemap conferido; uma oferta por preço nos dados estruturados; as 4 perguntas diretas nas Dúvidas; um PR por guia; sem `llms.txt` · mapa: funcionalidades, site
 - [DEC-212](decisoes.md#dec-212) O fim do link do painel com token (`?t=`): só a sessão abre o painel; saem a chave `painel_link_antigo`, o `reenviar` do 24, o `senha_pedir_link` e a `rx_email_painel_novo`; as ações da Central passam a "Reenviar o endereço do painel" e "Encerrar todos os acessos" · mapa: atendimento, banco, central, clientes, funcionalidades, painel, painel-novo
 - [DEC-213](decisoes.md#dec-213) O painel antigo sai por inteiro: a página `autoedicao.html`, o aviso do `?t=` e as assinaturas antigas das funções (`sql/101`) · mapa: banco, clientes, funcionalidades, painel, painel-novo, site
-- [DEC-214](decisoes.md#dec-214) As demonstrações por link saem do sistema inteiro (`demo/clinica/`, Central › Demonstrações, workflow 43 e `sql/102`); o formulário "Pedir demonstração" e a demonstração do antigo cliente Enterprise ficam · mapa: banco, camadas, central, central-design, funcionalidades, marketing, pacotes, painel-novo, site
+- [DEC-214](decisoes.md#dec-214) As demonstrações por link saem do sistema inteiro (`demo/clinica/`, Central › Demonstrações, workflow 43 e `sql/102`); o formulário "Pedir demonstração" e a demonstração do antigo cliente Enterprise ficam · mapa: banco, camadas, central, central-design, funcionalidades, pacotes, painel-novo, site
 - [DEC-215](decisoes.md#dec-215) Reativar a clínica do plano anual à vista até o vencimento sugerido (`sql/103`); os relatórios do pente fino podem ganhar uma seção de retomada (exceção à DEC-118) · mapa: banco, central, financeiro
-- [DEC-216](decisoes.md#dec-216) Termos e Política: o Resend com a agenda e os pacientes, e o "Sugerir melhorias" fora da Política, acertados na próxima versão de cada um (ver DEC-219) · mapa: clientes, marketing
+- [DEC-216](decisoes.md#dec-216) Termos e Política: o Resend com a agenda e os pacientes, e o "Sugerir melhorias" fora da Política, acertados na próxima versão de cada um (ver DEC-219) · mapa: clientes
 - [DEC-217](decisoes.md#dec-217) Os testes do painel no Safari, no GitHub, com o limite de 45 minutos (como o Chrome)
-- [DEC-218](decisoes.md#dec-218) Política e Termos: a seção 3.1 da Política sem o "Sugerir melhorias" e o Anexo I, 3.1, dos Termos sem a "isenção da Taxa de Implantação", acertados na próxima versão de cada um (ver DEC-219) · mapa: marketing, planos
+- [DEC-218](decisoes.md#dec-218) Política e Termos: a seção 3.1 da Política sem o "Sugerir melhorias" e o Anexo I, 3.1, dos Termos sem a "isenção da Taxa de Implantação", acertados na próxima versão de cada um (ver DEC-219) · mapa: planos
 - [DEC-219](decisoes.md#dec-219) Os Termos v9 e a Política v24 (aplicam a DEC-195, a DEC-216, a DEC-218 e o J-50; fecham a #257), a chave `termos_v9` e as versões novas aceitas no painel enquanto a chave não é ligada (`sql/105`) · mapa: banco, central, funcionalidades, painel, site
 - [DEC-220](decisoes.md#dec-220) "Números que ela não responde" com até 3000 letras (antes, 300), no painel, na Central (`sql/106`) e nos workflows 13, 22 e 24 · mapa: atendimento, banco, funcionalidades, painel
 - [DEC-221](decisoes.md#dec-221) O projeto do antigo cliente Enterprise sai por inteiro (a demonstração por link do antigo cliente Enterprise, workflow 42, tabelas e funções `demo_*`, Política v25; o repositório do antigo cliente Enterprise é apagado); o plano Enterprise e a API ficam · mapa: banco, funcionalidades, sistema, site

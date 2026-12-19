@@ -323,7 +323,7 @@ indicadores são deste pacote) e `29_*` (69); no painel, `painel_entrada`, `pain
 **Fronteiras:** recebe o cadastro do P01; a fila `central_pedidos_asaas` e os combinados são da Central (P13); o 31
 encerra contratos e apaga dados junto do P12 e do P19 (`rx_clinica_apagar`); os preços vão ao site (P01).
 
-**Testes:** cenários `30_*` (21), `31_*` (26), `30_pix_fora_do_asaas_teste.sql`. **Sem teste:** o Asaas de verdade
+**Testes:** cenários `30_*` (21), `31_*` (26). O teste do `sql/084` saiu em 19/12/2026 (o SQL já rodou em produção e acha a clínica pelo nome real). **Sem teste:** o Asaas de verdade
 (produção).
 
 **Mapa:** [financeiro](financeiro.md) (30 e 31), [planos](planos.md), [clientes](clientes.md) (ciclo de vida).

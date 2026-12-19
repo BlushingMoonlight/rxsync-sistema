@@ -155,7 +155,7 @@ flowchart TD
 ```
 
 - **Só a assinatura de quem indicou:** a cobrança escolhida na foto tem `assinatura = asaas_assinatura_id` da clínica e
-  `taxa = false`, como no `sql/113` (a Dra. Regina). Nunca pelo `asaas_cliente_id`, que é o mesmo para as clínicas do
+  `taxa = false`, como no `sql/113` (a CLI-904). Nunca pelo `asaas_cliente_id`, que é o mesmo para as clínicas do
   mesmo CNPJ (auditoria #15).
 - **A foto é diária; a conferência é na hora:** antes de dar o mês, o 31 faz `GET /payments/{id}` do pagamento do
   indicado (o 30 ignora os eventos de estorno, e a foto pode ter um dia); logo antes do `DELETE`, faz `GET` da cobrança a

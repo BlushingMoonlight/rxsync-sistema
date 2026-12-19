@@ -7,7 +7,7 @@ está na fila. Saiu do `CLAUDE.md` pela DEC-308 (o contexto fixo pequeno, ADR 00
 verdade é a #89 (o índice das Issues); as tarefas do Jean ficam na saas-standards#2, com o detalhe do RXSync na #167; se
 este resumo divergir delas, valem elas. As decisões, uma linha cada, estão no [`decisoes-indice.md`](decisoes-indice.md).
 
-## Em 06/12/2026
+## Em 18/12/2026
 
 - Até a DEC-221 (o registro completo em `docs/decisoes.md`): a fila do Asaas (DEC-205 e 206), os lugares das assistentes
   gerados e os caminhos conferidos (DEC-207 a 209), o painel antigo, o link `?t=` e as demonstrações por link fora
@@ -89,7 +89,14 @@ este resumo divergir delas, valem elas. As decisões, uma linha cada, estão no 
 - DEC-417 (16/12/2026): a origem do lead na Central em palavras, de onde a pessoa veio: a fonte primeiro (ChatGPT,
   Google, Instagram, "outro site: dominio"...), com o meio, a campanha e a página, para todos os tipos de lead; o
   "Leads por fonte" do Crescimento junta pela fonte (`sql/229`; a tela, no `rxsync`).
-- A fila (DEC-245; nenhuma Issue sem etapa): #220, o Reservio (a parte 1 saiu, DEC-365; da parte 2, saiu o assistente de gestão escolher o serviço do Reservio, DEC-368, com a grade do Reservio e a remarcação sem serviço, DEC-371, e o servidor das perguntas antes de agendar com o Reservio, DEC-375, com a tela no painel, DEC-381 e DEC-383; a agenda por médico com o Reservio fica na fila até uma clínica precisar (DEC-382); fica o resto da parte 2 e a parte P da #168); #66, o Asaas
-  na produção desde o `sql/205` (DEC-388, #323), com a credencial "Asaas" e sem o resto do sandbox nos workflows e no mapa (DEC-390) nem a reserva do sandbox nos nós Code (sem o endereço do banco, nada vai ao Asaas, DEC-391), e com o teste de R$ 5 e a nota fiscal ainda abertos; #168, o roteiro final de testes do Jean; #94, a senha
-  própria dos avisos internos; #265, a padronização dos nomes. A #89 e a #167 acompanham todas. O detalhe das tarefas
+- DEC-418 a DEC-421 (16/12 a 18/12/2026): a Política v41 (a assistente pode perguntar, uma vez, como a pessoa conheceu
+  a RXSync e guarda só a fonte, de uma lista fechada); o registro do painel guarda a tela e os campos do "salvar", sem
+  dado pessoal (`sql/231`); a cópia diária do n8n tenta de novo na falha de conexão, como a publicação; a montagem do
+  painel tira os espaços que não fazem diferença (41 KB de folga até os 400 KB).
+- A fila (DEC-245; nenhuma Issue sem etapa): #66, o Asaas na produção desde o `sql/205` (DEC-388, #323), com a
+  credencial "Asaas" e sem o resto do sandbox nos workflows e no mapa (DEC-390) nem a reserva do sandbox nos nós Code
+  (sem o endereço do banco, nada vai ao Asaas, DEC-391), e com o teste de R$ 5 e a nota fiscal ainda abertos. A #220
+  (o Reservio), a #168 (o roteiro final de testes do Jean), a #94 (a senha própria dos avisos internos) e a #265 (a
+  padronização dos nomes) fecharam; a agenda por médico com o Reservio fica na fila até uma clínica precisar
+  (DEC-382). A #89 e a #167 acompanham todas. O detalhe das tarefas
   do Jean fica na #167; a lista única é a saas-standards#2 (ADR 0015), que só o orquestrador escreve.
