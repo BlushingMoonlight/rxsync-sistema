@@ -6,10 +6,11 @@
 // Sub-workflow chamado pelo nome ("nome:NN - Área - Nome") vira o código real; o chamado é publicado e ligado antes, e
 // quem o chama é religado depois (n8n_api.mjs e o fim deste arquivo).
 // Falha de rede (DEC-387): ler, gravar por cima, ligar e desligar tentam de novo com espera crescente
-// (scripts/retentativa.mjs); criar um workflow novo não se repete (criaria dois), falha como antes e entra na próxima.
+// (scripts/retentativa.mjs); criar um workflow novo também, mas antes de mandar de novo relê a lista e procura pelo nome,
+// para não criar dois (criarWorkflow, no n8n_api.mjs; #499, DEC-423).
 import fs from 'node:fs'; import path from 'node:path';
 import { randomBytes } from 'node:crypto';
-import { api, listarWorkflows, corpoWorkflow, SETTINGS_BASICAS, exigirConfig, resolverSubworkflows, ordenarPorChamadas, nomesChamados } from './n8n_api.mjs';
+import { api, criarWorkflow, listarWorkflows, corpoWorkflow, SETTINGS_BASICAS, exigirConfig, resolverSubworkflows, ordenarPorChamadas, nomesChamados } from './n8n_api.mjs';
 
 // O git escreve nomes com acento entre aspas e com códigos ("n8n/30 - Financeiro - Cobran\303\247a Asaas.json").
 // Isto volta ao nome normal. Sem isso, os workflows com acento no nome eram pulados sem aviso.
@@ -48,7 +49,8 @@ if (!arquivos.length) { console.log('Nenhum workflow para publicar.'); process.e
 exigirConfig();
 console.log('Vou publicar:\n' + arquivos.join('\n'));
 
-// Na falha de rede e no 502/503/504, os pedidos que podem ser repetidos tentam de novo (DEC-387); criar um workflow, não.
+// Na falha de rede e no 502/503/504, os pedidos que podem ser repetidos tentam de novo (DEC-387); criar um workflow, só
+// depois de procurar pelo nome (DEC-423).
 const R = { repetir: true };
 const vivos = await listarWorkflows(R);
 let falhas = 0;
@@ -111,10 +113,11 @@ for (const { arq, w: lido } of fila) {
       }
     }
     // Manda as configurações completas; se esta versão do n8n recusar alguma, manda só as básicas.
+    // O PUT tenta de novo na queda; o POST (criar) também, pela criarWorkflow, que procura pelo nome antes (DEC-423).
     const enviar = async (metodo, caminho) => {
-      const opcoes = { repetir: metodo === 'PUT' };
-      try { return await api(metodo, caminho, corpoWorkflow(w), opcoes); }
-      catch (e) { if (!/HTTP 400/.test(e.message) || !/propert/i.test(e.message)) throw e; return await api(metodo, caminho, corpoWorkflow(w, SETTINGS_BASICAS), opcoes); }
+      const mandar = corpo => metodo === 'POST' ? criarWorkflow(corpo) : api(metodo, caminho, corpo, { repetir: true });
+      try { return await mandar(corpoWorkflow(w)); }
+      catch (e) { if (!/HTTP 400/.test(e.message) || !/propert/i.test(e.message)) throw e; return await mandar(corpoWorkflow(w, SETTINGS_BASICAS)); }
     };
     let id, estavaAtivo = false;
     if (alvo) {

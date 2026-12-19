@@ -370,7 +370,10 @@ async function rodarNo(n, entrada) {
     const lote = (n.parameters.options || {}).queryBatching || 'single';
     for (const it of lista) {
       const q = avaliar(n.parameters.query, it.json, inp([it]));
-      const p = avaliar((n.parameters.options || {}).queryReplacement || '={{ [] }}', it.json, inp([it]));
+      // Como o n8n: a lista vai como está; o texto (o "={{ $('X').item.json.cliente_id }}" do "Apagar agenda no Postgres"
+      // do 25 e do 31) é separado pelas vírgulas, cada valor sem os espaços das pontas; outro valor vira uma lista de um.
+      const bruto = avaliar((n.parameters.options || {}).queryReplacement || '={{ [] }}', it.json, inp([it]));
+      const p = Array.isArray(bruto) ? bruto : typeof bruto === 'string' ? bruto.split(',').map(v => v.trim()) : bruto == null ? [] : [bruto];
       const linhas = (await db.query(q, p)).rows; consultas.push(q);
       // "independently" e "transaction": sem linha e sem ser só SELECT, um {success: true} por item.
       if (lote !== 'single' && !linhas.length && !ehSelect(q)) out.push({ json: { success: true } });

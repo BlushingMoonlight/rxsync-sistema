@@ -89,11 +89,14 @@
   },
   "_espera": [
     "Tem caixa de teste? [saída 1]",
-    "\"inbox_teste\":\"sem caixa\""
+    "\"inbox_teste\":\"sem caixa\"",
+    "Saída de \"Conferir exclusão\" (1 item(ns)): [{\"ok\":true,",
+    "\"postgres\":\"0 agendamentos, 0 pacientes, 0 médicos, 0 faixas de horário\""
   ],
   "_nao_espera": [
     "/inboxes/0",
     "/inboxes/37",
-    "Apagar inbox de teste"
+    "Apagar inbox de teste",
+    "Apagar agenda no Postgres ✗ FALHOU"
   ]
 }

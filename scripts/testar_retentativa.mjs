@@ -6,8 +6,9 @@
 //   3) o 4xx (pedido recusado) e o erro do próprio SQL não tentam de novo; o erro de dois pedidos do mesmo arquivo juntos
 //      (DEC-405) relê o estado: aplicado se o arquivo está lá, senão "a próxima publicação confere";
 //   4) o pedido do estado tenta de novo na queda de conexão;
-//   5) a API do n8n: o 502 tenta de novo, o 404 não, criar um workflow (POST /workflows) não, e o limite de novas
-//      tentativas da rodada (ORCAMENTO) para de repetir quando acaba;
+//   5) a API do n8n: o 502 tenta de novo, o 404 não, o POST /workflows sozinho não, e o limite de novas tentativas da
+//      rodada (ORCAMENTO) para de repetir quando acaba; criar um workflow (criarWorkflow, #499, DEC-423) tenta de novo
+//      só depois de relistar: criado na tentativa que caiu, não manda de novo; não criado, manda e cria um só;
 //   6) DEC-416 (as 5 quedas de 16/12/2026 com UND_ERR_CONNECT_TIMEOUT): o fetch passa a ter 30 s para abrir a conexão;
 //      as esperas padrão são 7, somando 8 minutos; o connect timeout tenta de novo e relê o estado antes; o limite da
 //      rodada é dividido entre os passos da Action (o arquivo RETENTATIVA_ARQ): o passo seguinte só gasta o que sobrou;
@@ -111,14 +112,23 @@ try {
     'o limite da rodada vale para a publicação inteira: o passo seguinte só gasta o que sobrou (2 envios)');
   // 5) A API do n8n (no próprio processo), com o limite cheio de novo.
   limite();
-  const { api } = await import(path.join(SCRIPTS, 'n8n_api.mjs'));
+  const { api, criarWorkflow } = await import(path.join(SCRIPTS, 'n8n_api.mjs'));
   const conta = async (roteiro, chamada) => { n8n.pedidos = []; n8n.roteiro = [...roteiro]; let erro = null; try { await chamada(); } catch (e) { erro = e; } return { n: n8n.pedidos.length, erro }; };
   let c = await conta([502, 200], () => api('GET', '/workflows?limit=100', undefined, { repetir: true }));
   ok(c.n === 2 && !c.erro, 'API do n8n: 502 tenta de novo (2 pedidos)');
   c = await conta([404], () => api('PUT', '/workflows/x', {}, { repetir: true }));
   ok(c.n === 1 && /HTTP 404/.test(c.erro?.message || ''), 'API do n8n: 404 não tenta de novo (1 pedido)');
   c = await conta([502], () => api('POST', '/workflows', {}));
-  ok(c.n === 1 && c.erro, 'API do n8n: criar um workflow não se repete (1 pedido)');
+  ok(c.n === 1 && c.erro, 'API do n8n: o POST /workflows sozinho (sem procurar pelo nome) não se repete (1 pedido)');
+  // #499 (DEC-423): a lista de mentira tem o "10 - A". A conexão caiu depois de criar: relê, acha pelo nome e não manda de novo.
+  let criado;
+  c = await conta(['cai', 200], async () => { criado = await criarWorkflow({ name: '10 - A', nodes: [] }); });
+  ok(c.n === 2 && !c.erro && criado?.id === 'w1' && n8n.pedidos[1].startsWith('GET /api/v1/workflows'),
+    'API do n8n: criar um workflow que caiu depois de criado relê a lista, acha pelo nome e não cria outro (1 POST)');
+  // O "10 - B" não está na lista: o 502 veio antes de criar; relê, não acha e manda de novo, uma vez.
+  c = await conta([502, 200, 200], () => criarWorkflow({ name: '10 - B', nodes: [] }));
+  ok(c.n === 3 && !c.erro && n8n.pedidos.filter(p => p === 'POST /api/v1/workflows').length === 2,
+    'API do n8n: criar um workflow que não chegou a ser criado relê a lista, não acha e manda de novo (2 POST)');
   c = await conta(['cai', 200], () => api('POST', '/workflows/x/activate', undefined, { repetir: true }));
   ok(c.n === 2 && !c.erro, 'API do n8n: a conexão caída ao ligar tenta de novo (2 pedidos)');
   c = await conta([503, 503, 503, 503], () => api('GET', '/workflows/x', undefined, { repetir: true }));

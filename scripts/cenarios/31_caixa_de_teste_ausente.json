@@ -96,12 +96,15 @@
   "_espera": [
     "DELETE https://rxsync-chatwoot-7680ea-187-127-49-110.sslip.io/api/v1/accounts/1/inboxes/38",
     "Tem caixa de teste? [saída 1]",
-    "\"inbox_teste\":\"sem caixa\""
+    "\"inbox_teste\":\"sem caixa\"",
+    "Saída de \"Conferir exclusão\" (1 item(ns)): [{\"ok\":true,",
+    "\"postgres\":\"0 agendamentos, 0 pacientes, 0 médicos, 0 faixas de horário, 0 na lista de espera\""
   ],
   "_nao_espera": [
     "/inboxes/0",
     "/inboxes/37",
     "Apagar inbox de teste",
-    "inbox_id=41"
+    "inbox_id=41",
+    "Apagar agenda no Postgres ✗ FALHOU"
   ]
 }
