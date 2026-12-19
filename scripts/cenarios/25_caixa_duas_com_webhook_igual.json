@@ -109,13 +109,16 @@
   "_espera": [
     "Tem caixa do WhatsApp? [saída 1]",
     "\"inbox_whatsapp\":\"sem caixa (caixa_ambigua: 37, 38)\"",
-    "DELETE https://rxsync-chatwoot-7680ea-187-127-49-110.sslip.io/api/v1/accounts/1/inboxes/41"
+    "DELETE https://rxsync-chatwoot-7680ea-187-127-49-110.sslip.io/api/v1/accounts/1/inboxes/41",
+    "Saída de \"Conferir exclusão\" (1 item(ns)): [{\"ok\":true,",
+    "\"postgres\":\"0 agendamentos, 0 pacientes, 0 médicos, 0 faixas de horário\""
   ],
   "_nao_espera": [
     "https://rxsync-chatwoot-7680ea-187-127-49-110.sslip.io/api/v1/accounts/1/inboxes/37",
     "https://rxsync-chatwoot-7680ea-187-127-49-110.sslip.io/api/v1/accounts/1/inboxes/38",
     "https://rxsync-chatwoot-7680ea-187-127-49-110.sslip.io/api/v1/accounts/1/inboxes/0",
     "inbox_id=37",
-    "inbox_id=38"
+    "inbox_id=38",
+    "Apagar agenda no Postgres ✗ FALHOU"
   ]
 }

@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 23 (DEC-393): o WhatsApp voltou na checagem seguinte ao connect da vigia. Esperado: o aviso de que voltou ao Jean, sem e-mail à clínica, e a hora da volta gravada (retomada_voltou_em), para saber se a retomada funciona. (antes: psql -c \"INSERT INTO estado_workflows (workflow, chave, valor) VALUES ('23_conexao', 'pag-ess', jsonb_build_object('falhas', 1, 'avisado', false, 'desde', '28/11/2026, 10:00:00'))\")",
+  "_sobre": "Workflow 23 (DEC-393): o WhatsApp voltou na checagem seguinte ao connect da vigia. Esperado: o aviso de que voltou ao Jean, sem e-mail à clínica, e a hora da volta gravada (retomada_voltou_em), para saber se a retomada funciona; desde a DEC-423, o aviso diz que a volta veio depois do connect que a vigia pediu, com a hora do pedido. (antes: psql -c \"INSERT INTO estado_workflows (workflow, chave, valor) VALUES ('23_conexao', 'pag-ess', jsonb_build_object('falhas', 1, 'avisado', false, 'desde', '28/11/2026, 10:00:00'))\")",
   "inicio": "Mudou a conexão?",
   "itens": [
     {
@@ -20,7 +20,8 @@
           "falhas": 3,
           "avisado": true,
           "desde": "28/11/2026, 10:00:00",
-          "retomou": true
+          "retomou": true,
+          "retomou_em": "2026-11-28T13:30:00.000Z"
         }
       }
     ],
@@ -40,11 +41,13 @@
   "mostrar_corpo_http": true,
   "_espera": [
     "Notificar (conexão)",
+    "A volta veio depois do connect que a vigia pediu em 28/11/2026, 10:30:00 (DEC-393).",
     "Banco depois: [{\"voltou\":true,\"retomou\":null}]"
   ],
   "_nao_espera": [
     "instance/connect",
-    "Avisar a clínica (WhatsApp caiu)"
+    "Avisar a clínica (WhatsApp caiu)",
+    "A vigia não pediu o connect nesta queda"
   ],
   "_depois_sql": "SELECT (valor->>'retomada_voltou_em') IS NOT NULL AS voltou, valor->>'retomou' AS retomou FROM estado_workflows WHERE workflow = '23_conexao' AND chave = 'pag-ess'"
 }
