@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 24, registro do painel com a tela e os campos (DEC-419, sql/231): o dono salva pelo painel um texto (a primeira mensagem), um número (a duração da consulta), uma chave (os lembretes), um telefone (o de urgência, inventado, só dígitos), uma chave que o catálogo não conhece (com dígitos no nome). Esperado: o painel_registro guarda a ação, as telas e os campos conhecidos pelo nome; o valor só da duração e da chave (\"ligou\"), nunca o texto digitado nem os dígitos do telefone (em nenhum lugar do detalhe); a chave desconhecida só na contagem (outros_campos), sem o nome; e Acessos recentes diz \"Mudou em ...\". (antes: psql -f scripts/cenarios/29_painel_dados.sql -f scripts/cenarios/29_equipe_dados.sql)",
+  "_sobre": "Workflow 24, registro do painel com a tela e os campos (DEC-419, sql/231): o dono salva pelo painel um texto (a primeira mensagem), um número (a duração da consulta), uma chave que desliga (a lista de espera), uma chave com o mesmo valor de antes (os lembretes, já ligados), um telefone (o de urgência, inventado, só dígitos), uma chave que o catálogo não conhece (com dígitos no nome). Esperado: o painel_registro guarda a ação, as telas e os campos conhecidos pelo nome; o valor só da duração e da chave (\"desligou\"), nunca o texto digitado nem os dígitos do telefone (em nenhum lugar do detalhe); a chave desconhecida e os lembretes (que não mudaram) ficam de fora (sql/235, DEC-426: o registro leva só o que gravou e mudou); e Acessos recentes diz \"Mudou em ...\". (antes: psql -f scripts/cenarios/29_painel_dados.sql -f scripts/cenarios/29_equipe_dados.sql)",
   "inicio": "Webhook",
   "itens": [
     {
@@ -9,6 +9,7 @@
           "saudacao": "Olá! Texto inventado do teste.",
           "duracao_padrao_min": "45",
           "func_lembretes": "SIM",
+          "func_fila": "",
           "telefone_urgencia": "48999990000",
           "x48977770000": "1"
         }
@@ -40,12 +41,11 @@
   },
   "_espera": [
     "\"ok\":true",
-    "\"tela\":\"Agenda › Ajustes da agenda › Regras da agenda; Assistente › Mensagens automáticas; Assistente › Jeito de conversar; Assistente › Urgência e equipe\"",
+    "\"tela\":\"Agenda › Ajustes da agenda › Regras da agenda; Assistente › O que ela faz; Assistente › Jeito de conversar; Assistente › Urgência e equipe\"",
     "{\"nome\":\"Duração da consulta\",\"campo\":\"duracao_padrao_min\",\"valor\":\"45\"}",
-    "{\"nome\":\"Lembretes de consulta\",\"campo\":\"func_lembretes\",\"valor\":\"ligou\"}",
+    "{\"nome\":\"Lista de espera\",\"campo\":\"func_fila\",\"valor\":\"desligou\"}",
     "{\"nome\":\"Primeira mensagem\",\"campo\":\"saudacao\"}",
     "\"o_que\":\"Mudou em ",
-    "\"outros_campos\":1",
     "{\"nome\":\"Telefone de urgência\",\"campo\":\"telefone_urgencia\"}"
   ],
   "_nao_espera": [
@@ -53,7 +53,9 @@
     "48999990000\",\"nome",
     "999990000",
     "977770000",
-    "x48977770000\""
+    "x48977770000\"",
+    "func_lembretes",
+    "outros_campos\":1"
   ],
   "_depois_sql": "SELECT detalhe->'tela' AS tela, detalhe->'campos' AS campos, detalhe->'outros_campos' AS outros_campos, detalhe::text AS detalhe_inteiro, rx_painel_acessos('CLI-PNL-A', false)->0->>'o_que' AS o_que FROM painel_registro WHERE evento = 'acao' AND cliente_id = 'CLI-PNL-A'",
   "seguir": true

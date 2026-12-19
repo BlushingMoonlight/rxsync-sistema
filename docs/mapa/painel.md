@@ -277,10 +277,13 @@ painel) e no 32 (`asaas_conectar`, `asaas_desconectar`). Fica a clínica, a pess
 onde veio (`sessao`, `assistente` ou `api`; as linhas antigas com `link` ficam até completar 12 meses), o papel de quem fez (`dono` ou `equipe`;
 desde o `sql/051`, ajuste 3 do Jean), o IP e o navegador. Desde o `sql/231` (DEC-419), também a **tela** (o caminho do
 painel, com os nomes da lista dos caminhos: no `salvar`, a de cada campo, pelo catálogo `rx_painel_campos`, gerado da
-`scripts/caminhos_validos.json`; nas outras ações, a `rx_painel_acao_tela`) e, no `salvar`, os **campos** que vieram:
+`scripts/caminhos_validos.json`; nas outras ações, a `rx_painel_acao_tela`) e, no `salvar`, os **campos** que mudaram:
 o nome de cada um e o valor só nos ajustes que não são dado pessoal (as chaves, como "ligou" ou "desligou", as
 escolhas, os números e os horários dos lembretes); chave que o catálogo não conhece entra só na contagem
-(`outros_campos`), nunca pelo nome. Nas outras ações, Acessos recentes diz o que foi feito em palavras de gente
+(`outros_campos`), nunca pelo nome. Desde o `sql/235` (DEC-426), o `salvar` entra só depois que gravou (o nó "Registrar
+salvar (painel)", depois do "Atualizar cadastro"; o recusado não entra), só com os campos que mudaram de valor (o
+"Validar e montar" compara com o de antes); o que gravou sem mudar nada diz "Salvou sem mudar nada". O Porteiro do 24
+tira o caractere nulo (`\u0000`) dos `dados`, e o registro passa pela `rx_jsonb_seguro`: a linha nunca se perde. Nas outras ações, Acessos recentes diz o que foi feito em palavras de gente
 (`rx_painel_acao_rotulo`: "salvou as perguntas", "cancelou uma consulta"). Nada do que foi visto ou digitado (texto, telefone, e-mail,
 endereço), nenhum dado de paciente. Acessos recentes mostra "Mudou em (tela): (campos)"; as linhas de antes do
 `sql/231` seguem "Mudou: (ação)". O que veio pelo assistente de gestão aparece com "(pelo assistente de gestão)" no fim (`sql/094`, DEC-209). O 03 apaga depois de 12 meses (`rx_painel_limpar`). O dono vê em Conta › Pessoas › Acessos recentes
@@ -388,6 +391,7 @@ Ao reativar, o painel abre de novo, e a clínica conecta o WhatsApp em Conta ›
 
 Decisões do [registro](../decisoes.md) que valem para esta página. Decisão nova que mexe nesta parte do sistema entra aqui também (DEC-008).
 
+- [DEC-426](../decisoes.md#dec-426) · O registro do painel só com o que gravou e mudou: o `salvar` recusado não entra, só os campos que mudaram de valor, "Salvou sem mudar nada" e o `\u0000` tirado na entrada do 24 (`sql/235`)
 - [DEC-419](../decisoes.md#dec-419) · O registro do painel com a tela e os campos do `salvar` (o nome; o valor só nos ajustes que não são dado pessoal); Acessos recentes diz "Mudou em (tela): (campos)" (`sql/231`)
 - [DEC-376](../decisoes.md#dec-376) · O Pacote C da #265: a coluna `cadastro.token_autoedicao` passa a `chave_interna` (`sql/203`); os workflows 12 e 24 leem e gravam pelo nome novo
 - [DEC-370](../decisoes.md#dec-370) · O `agenda_criar` recusa o feriado da clínica como o `agenda_editar` (o "Permitir encaixe" passa por cima); a `rx_remarcacao_livres` sem o LIMIT (`sql/201`)
