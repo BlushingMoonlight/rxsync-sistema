@@ -394,6 +394,7 @@ correspondente.
 | [DEC-419](#dec-419) | O registro do painel guarda também a tela (o caminho, com os nomes da lista dos caminhos) e, no `salvar`, os campos que vieram: o nome e, só nos ajustes que não são dado pessoal, o valor; Acessos recentes diz "Mudou em (tela): (campos)" (`sql/231`, catálogo gerado pelo `ia_listas.mjs`) | vigente | — |
 | [DEC-421](#dec-421) | O peso do painel: a montagem (`painel_montar.mjs`) tira do código e do estilo os espaços e os comentários do fim da linha que não fazem diferença; o painel montado passa de 407.376 para 367.555 bytes (41 KB de folga até os 400 KB), sem mudar nada na tela e sem mexer no limite | vigente | — |
 | [DEC-423](#dec-423) | A vigia do 23 avisa o Jean quando não pede o connect por falta do token da instância (o "Notificar (retomada sem token)") e o "reconectado" diz se a volta veio depois do connect; o simulador passa o `queryReplacement` em texto como o n8n (separado pelas vírgulas) e os cenários de exclusão conferem o `ok`; criar workflow tenta de novo depois de procurar pelo nome (`criarWorkflow`) | vigente | — |
+| [DEC-422](#dec-422) | Os Leads da Central com o "Ver mais" (de 100 em 100, `sql/232`), o `#leads/c-CLI-…` abrindo a ficha e o diálogo do "Excluir a clínica" no lead repetido dizendo, pelos códigos, qual lead sai e qual conta continua igual | vigente | — |
 | [DEC-420](#dec-420) | A Action "Cópia diária do n8n" tenta de novo a leitura que caiu (falha de conexão, 502/503/504), com a mesma regra da publicação (DEC-387, DEC-416): até 7 novas tentativas por pedido e 10 na cópia, 30 s para conectar; a queda que não passa deixa a cópia vermelha com uma mensagem clara, sem gravar nada; `timeout-minutes` 20 | vigente | a cópia lia uma vez só e caía com `UND_ERR_CONNECT_TIMEOUT` |
 | [DEC-418](#dec-418) | A Política v41: a assistente virtual da RXSync pode perguntar, uma vez, como a pessoa conheceu a RXSync e guarda só a fonte, de uma lista fechada, sem o nome de quem indicou (legítimo interesse; opcional; sai com o contato); a `rx_politica_vigente` passa à v41, com a v40 aceita (`sql/230`) | vigente | — |
 | [DEC-417](#dec-417) | A origem do lead em palavras na Central (Leads e Crescimento): a fonte primeiro, pela lista fixa (ChatGPT, Perplexity, Gemini, Claude, Copilot, Google, Bing, DuckDuckGo, Instagram, Facebook, LinkedIn, YouTube, WhatsApp, TikTok, X), o resto como "outro site: dominio", e o meio, a campanha e a página, como "ChatGPT (página inicial)"; o utm_source antes do ?ref=; o gclid é "Google, anúncio"; sem nada, "direto"; vale para o teste, o pedido, o chat, o cadastro e a clínica sem lead; o "Leads por fonte" junta pela fonte (`sql/229`) | vigente | só a página ("página inicial"), a campanha e o "veio de dominio" (DEC-324, DEC-325) |
@@ -12394,6 +12395,38 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
 - **Código antigo:** `sql/208` (a sequência de sucessos sozinha, que outra falha zerava).
 - **Origem:** as Pendências do #503 (#66).
 - **Mapa:** [banco](mapa/banco.md), [financeiro](mapa/financeiro.md)
+
+### DEC-422
+**Os Leads da Central com o "Ver mais", o endereço da clínica sem lead e o diálogo do lead repetido com os códigos**
+- **Data:** 19/12/2026.
+- **Contexto:** três pendências dos PRs da Central: a lista de cada etapa dos Leads parava em 100, sem aviso e sem
+  "ver mais" (a etapa Contratou vai passar disso, pendência 4 do #525); o endereço `#leads/c-CLI-…`, aberto à mão,
+  dizia "Este lead não existe mais" (pendência 5 do #525); e o diálogo do "Excluir a clínica" dizia "Nos dois casos, a
+  clínica recebe um e-mail" também no lead sem aceite que repete uma conta, que sai sem e-mail (DEC-396; pendência do
+  #509).
+- **Decisão:**
+  - **O "Ver mais" (`sql/232`):** a ação `leads` da `rx_central_leads` recebe `desde` (0 na primeira) e devolve os
+    próximos 100 da etapa, com `mais` (se há mais) e a mesma ordem de antes, com o lead no fim para desempatar (nada se
+    repete nem some entre as páginas). Na tela, o fim do cartão diz "Mostrando 100 de 230." e o botão "Ver mais" traz os
+    próximos no mesmo lugar; no fim, os dois somem. A contagem da etapa continua o total.
+  - **O endereço da clínica sem lead:** `#leads/c-CLI-…` abre a ficha da clínica (`#clientes/CLI-…`), no lugar do
+    endereço, sem chamar o servidor.
+  - **O lead repetido no diálogo (`sql/232`):** a ficha (`rx_central_tela_cliente`) traz `lead_repetido` (a função nova
+    `rx_central_lead_repetido`, com a mesma regra do "Excluir a clínica", `rx_cadastro_conta_igual`): o código da conta,
+    por que casou (o mesmo telefone ou o mesmo e-mail, e o nome do representante junto) e se o lead tem algo fora do
+    banco. Só códigos, nunca nome nem e-mail. O diálogo diz "Este lead (CLI-…) ainda não aceitou os Termos e tem o mesmo
+    telefone da conta CLI-…. Os dados do lead CLI-… saem agora, a conta CLI-… continua igual e a clínica não recebe
+    e-mail.", pede só o motivo e mostra as duas linhas (o lead vai a "Dados apagados", a conta continua igual). Com algo
+    fora do banco (o caminho de sempre, pelo 31, DEC-396 e `sql/213`), o diálogo de antes ganha a frase do lead e da conta.
+- **Por quê:** o "Ver mais" no fim da lista é o que já se espera numa lista longa e não muda a fila de etapas; a ficha
+  já é lida antes do toque, e o diálogo só pode dizer o que vai acontecer se souber, antes, que é um lead repetido.
+- **Descartado:** páginas numeradas (mais toques no celular); subir o limite (a lista só cresce); o diálogo com o nome
+  ou o e-mail da conta (o código basta e é o que a resposta e o registro já usam).
+- **Situação:** vigente. Aplicada no `sql/232` e na Central (`rxsync`, `central/fonte/05_clientes.js` e
+  `06_telas.js`).
+- **Código antigo:** —
+- **Origem:** o pedido do orquestrador de 19/12/2026 (as pendências do #509 e do #525).
+- **Mapa:** [central](mapa/central.md), [funcionalidades](mapa/funcionalidades.md).
 
 ### DEC-421
 **O peso do painel: a montagem tira os espaços que não fazem diferença**
