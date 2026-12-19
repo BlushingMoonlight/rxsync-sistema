@@ -1,0 +1,23 @@
+{
+  "_sobre": "Workflow 13 (DEC-372, S4): com o token do Reservio recusado, as instruções da IA não trazem a regra do serviço do Reservio (a mesma regra rx_agenda_reservio_exige do \"Ler cadastro (ação)\"; o pedido vai sem o serviço de lá). Dados inventados. (antes: psql -f scripts/cenarios/12_reservio_dados.sql -c \"UPDATE cadastro SET dono_pode_editar = 'SIM', assistente_dono_ativa = 'SIM' WHERE cliente_id IN ('rsv-cli', 'rsv-sem')\" -c \"UPDATE integracoes_agenda SET status = 'token_recusado' WHERE cliente_id = 'rsv-cli'\")",
+  "_espera": [
+    "\"cliente_id\":\"rsv-cli\"",
+    "\"reservio_txt\":\"\""
+  ],
+  "inicio": "Webhook (assistente)",
+  "itens": [
+    {
+      "body": {
+        "mensagem": "Marca a Ana amanhã às 10h."
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-rxsync-painel": "abababababababababababababababababababababababababababababababab"
+      }
+    }
+  ],
+  "ate": "Achar cliente",
+  "_nao_espera": [
+    "SERVIÇO DO RESERVIO"
+  ]
+}

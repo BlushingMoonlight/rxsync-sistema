@@ -39,7 +39,7 @@
 //       "http": {"POST /paymentLinks": {"statusCode": 200, "body": {...}}} responde as chamadas que um nó Code faz com
 //       this.helpers.httpRequest (como o 12 e o 32): a chave é o método + o caminho depois de /v3 (ou da URL toda), e um
 //       valor em lista responde uma chamada de cada vez. Nada sai daqui: cada chamada aparece em "HTTP simulado" (método
-//       e endereço, sem cabeçalhos). Sem resposta no cenário, a chamada devolve statusCode 599.
+//       e endereço, sem cabeçalhos; com "mostrar_corpo_http", também o corpo). Sem resposta no cenário, a chamada devolve statusCode 599.
 //       Nós HTTP (não Code) também aparecem em "HTTP simulado": método, endereço, os NOMES dos cabeçalhos ("(vazio)" quando
 //       o valor está vazio; o valor nunca aparece) e, com "mostrar_corpo_http": true no cenário, o corpo montado.
 //       Sub-workflow (nó "Executar workflow", como os "Notificar (...)" que chamam o 02, ou a ferramenta "Call n8n Workflow
@@ -117,7 +117,9 @@ const httpSimulado = [];
 const memoria = JSON.parse(JSON.stringify((cenario || {}).memoria || {}));
 const ctxCode = { helpers: { httpRequest: async o => {
   const url = String(o.url || ''), cam = url.replace(/^https?:\/\/[^/]+(\/v3)?/, '');
-  httpSimulado.push(`${o.method || 'GET'} ${url}`);
+  // Com "mostrar_corpo_http", o corpo mandado também (como no nó HTTP): é o que confere o que vai a um serviço de fora.
+  const corpoCode = !(cenario || {}).mostrar_corpo_http || o.body == null ? '' : (typeof o.body === 'object' ? JSON.stringify(o.body) : String(o.body));
+  httpSimulado.push(`${o.method || 'GET'} ${url}${corpoCode ? ' · corpo: ' + corpoCode : ''}`);
   const mapa = (cenario || {}).http || {};
   let r = mapa[`${o.method || 'GET'} ${cam}`] ?? mapa[`${o.method || 'GET'} ${url}`];
   if (Array.isArray(r)) r = r.length ? r.shift() : undefined;
@@ -133,10 +135,17 @@ const $workflow = { name: w.name, id: w.id, active: w.active }; const $execution
 const AF = (async () => {}).constructor;
 // Como no n8n: isExecuted diz se o nó rodou (sem erro); first, all e item param quando ele não rodou; all(n) é a saída n
 // (a de erro de um nó com "continuar pela saída de erro", por exemplo).
+// O item pareado (pairedItem do n8n): $('Nó').item é o item daquele nó de onde veio o item que está sendo lido agora
+// (o "atual", um por vez: o If, o Switch, o Postgres, o HTTP, o Notificar e o Code "uma vez por item"). Cada item que sai
+// de um nó guarda a linhagem (a "linhagem", nó → item): o item que passa igual guarda a dele; o item novo vem do item da
+// entrada de mesma posição (mesma quantidade) ou do único item da entrada. Sem linhagem (o Code "uma vez para todos"
+// com uma quantidade diferente, os "fixos"), vale o primeiro item, como antes (Pendências do #503, DEC-391).
+const linhagem = new WeakMap(); let atual = null;
 const $ = nome => {
   const rodou = () => { if (!saidas[nome]) throw new Error(`o nó "${nome}" ainda não rodou`); return saidas[nome]; };
   return { isExecuted: !!saidas[nome], first: () => rodou()[0] || { json: {} },
-    all: b => (rodou(), b === undefined ? saidas[nome] : ((porSaidaNo[nome] || [])[b] || [])), get item() { return rodou()[0] || { json: {} }; } };
+    all: b => (rodou(), b === undefined ? saidas[nome] : ((porSaidaNo[nome] || [])[b] || [])),
+    get item() { rodou(); const par = atual && (linhagem.get(atual) || {})[nome]; return par || saidas[nome][0] || { json: {} }; } };
 };
 // $fromAI das ferramentas da IA (nós "...Tool", rodados como um nó comum): o valor vem de "ia" no cenário; sem ele, vale o
 // padrão da ferramenta; sem padrão, o nó falha (a IA teria de preencher).
@@ -261,7 +270,7 @@ async function rodarNo(n, entrada) {
   // "ia" (como o antigo $fromAI).
   if ((cenario || {}).ia && n.name === cenario.inicio && ['postgres', 'httpRequest', 'executeWorkflow'].includes(tipo))
     lista = lista.map(it => (it.json && it.json.entrada !== undefined ? it : { ...it, json: { ...(it.json || {}), entrada: cenario.ia } }));
-  const inp = itens => ({ first: () => itens[0], all: () => itens, item: itens[0] });
+  const inp = itens => { atual = itens.length === 1 ? itens[0] : null; return { first: () => itens[0], all: () => itens, item: itens[0] }; };
   if (tipo === 'code') {
     // this.helpers do nó Code: httpRequest (simulado) e o arquivo do item (Raw Body do Webhook).
     const ctx = { helpers: { ...ctxCode.helpers, getBinaryDataBuffer: async (i, prop) => {
@@ -361,7 +370,10 @@ async function rodarNo(n, entrada) {
     const lote = (n.parameters.options || {}).queryBatching || 'single';
     for (const it of lista) {
       const q = avaliar(n.parameters.query, it.json, inp([it]));
-      const p = avaliar((n.parameters.options || {}).queryReplacement || '={{ [] }}', it.json, inp([it]));
+      // Como o n8n: a lista vai como está; o texto (o "={{ $('X').item.json.cliente_id }}" do "Apagar agenda no Postgres"
+      // do 25 e do 31) é separado pelas vírgulas, cada valor sem os espaços das pontas; outro valor vira uma lista de um.
+      const bruto = avaliar((n.parameters.options || {}).queryReplacement || '={{ [] }}', it.json, inp([it]));
+      const p = Array.isArray(bruto) ? bruto : typeof bruto === 'string' ? bruto.split(',').map(v => v.trim()) : bruto == null ? [] : [bruto];
       const linhas = (await db.query(q, p)).rows; consultas.push(q);
       // "independently" e "transaction": sem linha e sem ser só SELECT, um {success: true} por item.
       if (lote !== 'single' && !linhas.length && !ehSelect(q)) out.push({ json: { success: true } });
@@ -397,7 +409,9 @@ try {
     const [nome, entrada] = pilha.shift(); const n = N[nome];
     if (!n) throw new Error(`nó "${nome}" não existe`);
     const tipo = n.type.split('.').pop();
+    atual = null;
     if (tipo === 'respondToWebhook') {
+      atual = entrada[0] || null;
       const b = avaliar(n.parameters.responseBody, entrada[0].json, { first: () => entrada[0], all: () => entrada });
       if (resposta === undefined) resposta = typeof b === 'string' ? JSON.parse(b) : b;
       if (codigoResposta === undefined && (n.parameters.options || {}).responseCode !== undefined) codigoResposta = avaliar(n.parameters.options.responseCode, entrada[0].json, { first: () => entrada[0], all: () => entrada });
@@ -420,6 +434,12 @@ try {
     }
     if (!r) { caminho.push(nome + ' (não simulado)'); continue; }
     saidas[nome] = r.porSaida.flat().filter(Boolean); porSaidaNo[nome] = r.porSaida; ultimoNo = nome;
+    // A linhagem de cada item que saiu (o item pareado, ver o "$" lá em cima).
+    for (const saida of r.porSaida) (saida || []).forEach((x, i) => {
+      if (!x || typeof x !== 'object') return;
+      const fonte = entrada.includes(x) ? x : saida.length === entrada.length ? entrada[i] : entrada.length === 1 ? entrada[0] : null;
+      linhagem.set(x, { ...((fonte && linhagem.get(fonte)) || {}), [nome]: x });
+    });
     const usadas = r.porSaida.map((x, i) => (x && x.length ? i : -1)).filter(i => i >= 0);
     const info = `${r.vezes > 1 ? ` ×${r.vezes}` : ''}${tipo === 'if' || tipo === 'switch' ? ` [saída ${usadas.join(',') || 'nenhuma'}]` : ''}`;
     caminho.push(nome + info + (falhou ? ' ✗ FALHOU, seguiu' + (n.onError === 'continueErrorOutput' ? ' pela saída de erro' : '') : '') + (r.simulado ? ' (simulado)' : ''));

@@ -35,7 +35,7 @@
   },
   "_espera": [
     "Notificar (e-mail recebido) (simulado)",
-    "📧 Chegou e-mail de alguém @x.test. Leia no Resend (Emails › Received).",
+    "📧 Chegou e-mail de alguém @x.test. Leia no Resend (Emails › Received). (assunto #c282226b, mensagem #c388d8db)",
     "@x.test"
   ],
   "_nao_espera": [

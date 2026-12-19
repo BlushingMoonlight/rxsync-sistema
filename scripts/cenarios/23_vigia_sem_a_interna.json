@@ -1,0 +1,32 @@
+{
+  "_sobre": "Workflow 23 (DEC-386): a clínica interna da RXSync (a CLI-000, sem WhatsApp de verdade, em erro desde 18/10/2026) e outra marcada como interna (interna SIM) saem da vigia; só a clínica de verdade é olhada. A linha antiga da CLI-000 na estado_workflows é apagada, como a de quem sai do ar. Antes, a interna entrava na conta e poluía a queda geral. (antes: psql -c \"INSERT INTO cadastro (cliente_id, nome_exibicao, email, plano, status, ativo, interna, instancia_evolution, data_golive, representante_nome) VALUES ('CLI-000', 'RXSync', 'int@clinica.test', 'Gestao', 'Ativo', 'SIM', '', 'cli-000', '2026-10-01 10:00:00', 'Equipe'), ('CLI-INT2', 'Interna 2', 'int2@clinica.test', 'Gestao', 'Ativo', 'SIM', 'SIM', 'cli-int2', '2026-10-01 10:00:00', 'Equipe'), ('CLI-REAL', 'Clínica Real', 'real@clinica.test', 'Essencial', 'Ativo', 'SIM', '', 'cli-real', '2026-10-01 10:00:00', 'Dra. Ana'); INSERT INTO estado_workflows (workflow, chave, valor) VALUES ('23_conexao', 'CLI-000', jsonb_build_object('falhas', 9000, 'avisado', true, 'desde', '18/10/2026, 18:10:38', 'estado', 'erro'))\")",
+  "inicio": "Ler cadastros (vigia)",
+  "itens": [
+    {}
+  ],
+  "simular": {
+    "Estado (vigia)": [
+      {
+        "instance": {
+          "state": "open"
+        }
+      }
+    ],
+    "Ler motivo (vigia)": [
+      {
+        "data": "[]"
+      }
+    ]
+  },
+  "seguir": true,
+  "mostrar_corpo_http": true,
+  "_espera": [
+    "connectionState/cli-real",
+    "Banco depois: [{\"chaves\":\"CLI-REAL\"}]"
+  ],
+  "_nao_espera": [
+    "connectionState/cli-000",
+    "connectionState/cli-int2"
+  ],
+  "_depois_sql": "SELECT string_agg(chave, ',' ORDER BY chave) AS chaves FROM estado_workflows WHERE workflow = '23_conexao'"
+}

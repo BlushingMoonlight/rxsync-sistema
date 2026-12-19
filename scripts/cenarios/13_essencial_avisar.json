@@ -19,7 +19,7 @@
   "_espera": [
     "\"tipo\":\"direto\"",
     "\"erro\":\"plano\"",
-    "O recado aos pacientes pelo assistente faz parte do plano Gestão Inteligente."
+    "O recado aos pacientes pelo assistente faz parte do plano Gestão."
   ],
   "_nao_espera": [
     "\"tipo\":\"autoedicao\"",

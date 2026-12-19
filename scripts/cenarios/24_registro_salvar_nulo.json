@@ -1,0 +1,48 @@
+{
+  "_sobre": "Workflow 24, registro do painel (DEC-426, sql/235): o texto da primeira mensagem chega com um caractere nulo (\\u0000) no meio. Antes, o cast para jsonb quebrava já no \"Ler cadastros\": nada gravava e a linha do registro se perdia. Esperado: o nulo sai, o cadastro grava, a resposta é \"Salvo!\" e o registro tem a linha com o nome do campo, sem o texto. (antes: psql -f scripts/cenarios/29_painel_dados.sql -f scripts/cenarios/29_equipe_dados.sql)",
+  "inicio": "Webhook",
+  "itens": [
+    {
+      "body": {
+        "acao": "salvar",
+        "dados": {
+          "saudacao": "Olá\u0000 texto inventado do teste."
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-real-ip": "10.0.0.9",
+        "user-agent": "Safari iPad",
+        "x-rxsync-painel": "abababababababababababababababababababababababababababababababab"
+      }
+    }
+  ],
+  "simular": {
+    "Notificar (alteração)": [
+      {
+        "ok": true
+      }
+    ],
+    "Notificar (ajuda com agenda)": [
+      {
+        "ok": true
+      }
+    ],
+    "Atualizar e-mail no Asaas": [
+      {
+        "ok": true
+      }
+    ]
+  },
+  "_espera": [
+    "\"ok\":true",
+    "{\"nome\":\"Primeira mensagem\",\"campo\":\"saudacao\"}",
+    "\"o_que\":\"Mudou em Assistente › Jeito de conversar: Primeira mensagem\"",
+    "\"saudacao\":\"Olá texto inventado do teste.\""
+  ],
+  "_nao_espera": [
+    "texto inventado do teste.\"}]"
+  ],
+  "_depois_sql": "SELECT detalhe->'campos' AS campos, rx_painel_acessos('CLI-PNL-A', false)->0->>'o_que' AS o_que, (SELECT jsonb_build_object('saudacao', saudacao) FROM cadastro WHERE cliente_id = 'CLI-PNL-A') AS gravado FROM painel_registro WHERE evento = 'acao' AND cliente_id = 'CLI-PNL-A'",
+  "seguir": true
+}

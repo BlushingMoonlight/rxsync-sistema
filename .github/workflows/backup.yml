@@ -28,7 +28,10 @@ concurrency:
 jobs:
   copiar:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    # 20 minutos (DEC-420): a leitura tenta de novo na queda de conexão (até 7 novas tentativas por pedido e 10 na cópia
+    # inteira, com 30 s para conectar). O n8n fora do ar desde o começo deixa a cópia vermelha em uns 12 minutos; a queda
+    # que vai e volta no meio da cópia, em até uns 16.
+    timeout-minutes: 20
     env:
       N8N_URL: ${{ secrets.N8N_URL }}
       N8N_API_KEY: ${{ secrets.N8N_API_KEY }}

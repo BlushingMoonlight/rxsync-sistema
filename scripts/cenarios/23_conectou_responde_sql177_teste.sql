@@ -15,7 +15,7 @@ CREATE FUNCTION pg_temp.lote(p_cli text, p_estado jsonb, p_geral boolean DEFAULT
   SELECT rx_assistente_conexao_lote(jsonb_build_object(p_cli, p_estado), p_geral) $$;
 
 UPDATE central_config SET valor = 'SIM' WHERE chave = 'editar_situacao';
-INSERT INTO cadastro (cliente_id, nome_exibicao, plano, status, ativo, data_golive, inbox_id, inbox_id_whatsapp, instancia_evolution, token_autoedicao)
+INSERT INTO cadastro (cliente_id, nome_exibicao, plano, status, ativo, data_golive, inbox_id, inbox_id_whatsapp, instancia_evolution, chave_interna)
 VALUES ('CLI-T177A', 'Clínica Conecta', 'Essencial', 'Ativo', 'SIM', '2026-12-01', '9971', '9971', 'cli-t177a', 'T177aabcdefghijkmnopqrstuvw'),
        ('CLI-T177B', 'Clínica Parada', 'Essencial', 'Ativo', 'NAO', '2026-12-01', '9972', '9972', 'cli-t177b', 'T177babcdefghijkmnopqrstuvw');
 

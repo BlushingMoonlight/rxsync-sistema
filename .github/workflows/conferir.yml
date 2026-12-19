@@ -18,13 +18,20 @@ on:
 permissions:
   contents: read
 
+# A troca só do título ou da descrição ("edited" sem changes.base) vai para um grupo à parte: não cancela a rodada em
+# andamento do PR (ela pularia os testes e o PR ficaria sem eles; rxsync-sistema#513, #517 e #518, 15/12/2026). A troca
+# de base fica no grupo do PR, cancela a rodada velha e roda tudo de novo.
 concurrency:
-  group: conferir-${{ github.event.pull_request.number || github.ref }}
+  group: conferir-${{ github.event.pull_request.number || github.ref }}${{ github.event.action == 'edited' && !github.event.changes.base && '-descricao' || '' }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   conferir:
-    # Editar só o título ou a descrição do PR não roda nada; trocar a base, sim.
+    # Editar só o título ou a descrição do PR não roda nada; trocar a base, sim. O job pulado da edição ganha outro nome:
+    # o GitHub conta o pulado como verde, e com o mesmo nome ele ficaria por cima do resultado da conferência no mesmo
+    # commit (vale a última de cada nome). Assim, um "conferir" verde sempre quer dizer que a conferência rodou
+    # (saas-standards#120; o marialuisa-sistema faz igual, DEC-431).
+    name: ${{ github.event.action == 'edited' && !github.event.changes.base && 'conferir (edição do PR, não roda)' || 'conferir' }}
     if: github.event.action != 'edited' || github.event.changes.base != null
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -58,7 +65,8 @@ jobs:
   # Cenários, testes avulsos de SQL, publicação e assinaturas (scripts/rodar_testes.mjs), num Postgres só deste teste,
   # com dados inventados. Sem nenhum segredo, só leitura do repositório, versões fixas.
   testes:
-    name: Cenários e testes
+    # Pulado na edição só do título ou da descrição (o "conferir" pula): outro nome, para não ficar por cima do resultado.
+    name: ${{ github.event.action == 'edited' && !github.event.changes.base && 'Cenários e testes (edição do PR, não roda)' || 'Cenários e testes' }}
     needs: conferir
     # ADR 0016, item 13: os testes pesados só no PR que vai para a main e não é rascunho (numa pilha, só o topo,
     # depois que o Merge muda a base dele para a main); os PRs do meio da pilha rodam só a conferência leve.

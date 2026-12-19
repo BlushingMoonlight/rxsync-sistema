@@ -258,12 +258,36 @@
       "resposta": "R-041"
     },
     {
-      "pergunta": "tem como ganhar um mês grátis indicando outra clínica?",
+      "pergunta": "minha agenda é de papel, vocês importam?",
       "resposta": "R-042"
     },
     {
-      "pergunta": "onde pego o link para indicar um colega?",
+      "pergunta": "tenho tudo num caderno, como passo as consultas marcadas?",
       "resposta": "R-042"
+    },
+    {
+      "pergunta": "dá pra separar a minha agenda da agenda da técnica, em dias diferentes?",
+      "resposta": "R-043"
+    },
+    {
+      "pergunta": "cada profissional pode ter a sua agenda?",
+      "resposta": "R-043"
+    },
+    {
+      "pergunta": "mandei uma mensagem automática de boas festas no whatsapp da clínica, atrapalha a assistente?",
+      "resposta": "R-044"
+    },
+    {
+      "pergunta": "posso deixar a mensagem de ausência do whatsapp business ligada com a assistente?",
+      "resposta": "R-044"
+    },
+    {
+      "pergunta": "tem como ganhar um mês grátis indicando outra clínica?",
+      "resposta": "R-045"
+    },
+    {
+      "pergunta": "onde pego o link para indicar um colega?",
+      "resposta": "R-045"
     }
   ]
 }

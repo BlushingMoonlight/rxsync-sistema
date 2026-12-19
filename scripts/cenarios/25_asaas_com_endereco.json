@@ -1,0 +1,19 @@
+{
+  "_sobre": "Workflow 25 (DEC-391): o mesmo contratado sem pagamento aos 30 dias, com o endereço do Asaas vindo do banco (a produção, desde o sql/205): igual a hoje, o \"Classificar\" manda conferir no Asaas pelo endereço do banco. (antes: psql -c \"INSERT INTO cadastro (cliente_id, email, nome_exibicao, status, ativo, modalidade, data_aceite, asaas_assinatura_id) VALUES ('CLI-SE', 'se@clinica.test', 'Clínica Sem Endereço', 'Aceite registrado', 'NAO', 'contratado', to_char((now() AT TIME ZONE 'America/Sao_Paulo')::date - 35, 'YYYY-MM-DD'), 'sub_se')\")",
+  "inicio": "Ler cadastros",
+  "itens": [
+    {}
+  ],
+  "ate": "Classificar",
+  "_ambiente": {
+    "SIMULAR_AGORA": "12:00"
+  },
+  "_espera": [
+    "\"acao\":\"contrato_conferir\"",
+    "\"asaas_api\":\"https://api.asaas.com/v3\""
+  ],
+  "_nao_espera": [
+    "❌ Erro",
+    "api-sandbox"
+  ]
+}

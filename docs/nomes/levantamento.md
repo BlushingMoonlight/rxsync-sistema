@@ -115,7 +115,7 @@ O nome da Maria fica só no nome interno: a janela do site diz "RXSync" e "Atend
 | a IA de gestão | "Assistente de gestão" × "Assistente do dono" (13) | não |
 | o bloco de Hoje | "Precisa de você" × "Precisam de você" | 37 citações vivas em 17 arquivos do sistema (10, 24, 29, 7 cenários, `CLAUDE.md`, 6 documentos); 0 no site |
 | a assistente das clínicas | "Assistente" (dicionário), "IA de atendimento" (10), "a Rúbia" (`CLAUDE.md`, o título do `docs/front/rubia-naturalidade.md`, `docs/front/plano.md`) | **novo**: nos cenários `10_naturalidade_*`, a clínica inventada é o "consultório da Dra. Ana Teste", e "Rúbia" é o nome que essa clínica dá à assistente na saudação (cada clínica dá o nome da sua); os documentos passaram a usar esse nome como se fosse o da assistente do produto |
-| a credencial do Asaas | "Asaas Sandbox", que vai guardar a chave de produção | não; vai no B-02 (39 citações em 9 arquivos) |
+| a credencial do Asaas | "Asaas Sandbox", que vai guardar a chave de produção | não; foi no B-02, e o nome ficou "Asaas" (DEC-390) |
 | o resumo do paciente | "Resumo do paciente" × "Resumo da conversa" | **resolvido** (DEC-273) |
 
 ## 6. Site (`rxsync`)

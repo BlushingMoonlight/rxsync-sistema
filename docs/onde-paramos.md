@@ -4,10 +4,10 @@
 
 O resumo do estado do trabalho no `rxsync-sistema`, para quem começa uma sessão nova e quer saber o que já saiu e o que
 está na fila. Saiu do `CLAUDE.md` pela DEC-308 (o contexto fixo pequeno, ADR 0017 do `saas-standards`). A fonte de
-verdade é a #89 (o índice das Issues); as tarefas do Jean ficam na saas-standards#2, com o detalhe do RXSync na #167; se
+verdade é a #89 (o índice das Issues); tudo o que falta, também as tarefas do Jean, mora na saas-standards#88 (ADR 0024), com o detalhe do RXSync na #167; se
 este resumo divergir delas, valem elas. As decisões, uma linha cada, estão no [`decisoes-indice.md`](decisoes-indice.md).
 
-## Em 06/12/2026
+## Em 18/12/2026
 
 - Até a DEC-221 (o registro completo em `docs/decisoes.md`): a fila do Asaas (DEC-205 e 206), os lugares das assistentes
   gerados e os caminhos conferidos (DEC-207 a 209), o painel antigo, o link `?t=` e as demonstrações por link fora
@@ -71,7 +71,30 @@ este resumo divergir delas, valem elas. As decisões, uma linha cada, estão no 
 - DEC-288 (11/12/2026, o item 20 da lista do Jean): o Chatwoot saiu do site (o passo 16 do plano da Maria), com o
   `sql/187` e a Política v38; o chat do site é só o da Maria, pelo `rxsync.chat`. DEC-289: o
   fechamento (o mapa, o índice e este trecho em dia; o pente fino do código, `sql/141`).
-- A fila (DEC-245; nenhuma Issue sem etapa): #220, o Reservio (a parte 1 saiu, DEC-365; da parte 2, saiu o assistente de gestão escolher o serviço do Reservio, DEC-368, com a grade do Reservio e a remarcação sem serviço, DEC-371; fica o resto da parte 2 e a parte P da #168); #66 e #323, o Asaas fora
-  do sandbox, quando o token de produção sair (o último PR); #168, o roteiro final de testes do Jean; #94, a senha
-  própria dos avisos internos; #265, a padronização dos nomes. A #89 e a #167 acompanham todas. O detalhe das tarefas
-  do Jean fica na #167; a lista única é a saas-standards#2 (ADR 0015), que só o orquestrador escreve.
+- DEC-410 (16/12/2026, o plano `docs/planos/2026-12-16-api-da-rxsync-para-a-maria.md`, aprovado pelo Jean): a Maria
+  pergunta à RXSync o estado de uma clínica ou de um lead que ela já conhece (o workflow 49, `sql/225`), só leitura, com
+  uma chave separada da de escrita e a lista fixa de campos. Desligado até a chave de leitura, o lado da Maria
+  (`rxsync.estado`, no `marialuisa-sistema`) e o SQL que liga a `maria_estado`.
+- DEC-411 (16/12/2026): a caixa do WhatsApp da clínica nasce no Chatwoot ao pedir o código e só vai ao cadastro no
+  go-live (a CLI-915, em implantação, reaproveita a sua); saíram do cadastro as caixas de teste 40 e 42, que não existiam
+  mais (`sql/226`).
+- DEC-412 (16/12/2026): a exclusão de quem nunca foi ao ar (o 25, e o 31 na cancelada ou na "Excluir agora" sem
+  go-live) apaga também a caixa do WhatsApp que a Evolution criou no Chatwoot, achada só pelo webhook da instância e
+  nunca a de outra clínica; sem caixa, não chama mais a `/inboxes/0`. O ponto 11 do mapa de clientes saiu.
+- DEC-413 (16/12/2026): a consulta do estado pela Maria ligou (`sql/227`, a `maria_estado` a SIM), depois da chave de
+  leitura e do lado da Maria; ela só pergunta quando o Jean ligar o `rxsync.estado`.
+- DEC-414 a DEC-416 (16/12/2026): sem a caixa do teste, o "Apagar inbox de teste" do 25 e do 31 não roda mais (sem a
+  `/inboxes/0`); o limite da consulta do estado pela Maria conta e grava sob duas travas do banco (`sql/228`); a
+  publicação tem 30 s para conectar e tenta de novo por até 8 minutos, sem rodar nada duas vezes.
+- DEC-417 (16/12/2026): a origem do lead na Central em palavras, de onde a pessoa veio: a fonte primeiro (ChatGPT,
+  Google, Instagram, "outro site: dominio"...), com o meio, a campanha e a página, para todos os tipos de lead; o
+  "Leads por fonte" do Crescimento junta pela fonte (`sql/229`; a tela, no `rxsync`).
+- DEC-418 a DEC-421 (16/12 a 18/12/2026): a Política v41 (a assistente pode perguntar, uma vez, como a pessoa conheceu
+  a RXSync e guarda só a fonte, de uma lista fechada); o registro do painel guarda a tela e os campos do "salvar", sem
+  dado pessoal (`sql/231`); a cópia diária do n8n tenta de novo na falha de conexão, como a publicação; a montagem do
+  painel tira os espaços que não fazem diferença (41 KB de folga até os 400 KB).
+- A fila (DEC-245; nenhuma Issue sem etapa): #66, o Asaas na produção desde o `sql/205` (DEC-388, #323), com a
+  credencial "Asaas" e sem o resto do sandbox nos workflows e no mapa (DEC-390) nem a reserva do sandbox nos nós Code
+  (sem o endereço do banco, nada vai ao Asaas, DEC-391), e com o teste de R$ 5 e a nota fiscal ainda abertos. A agenda por médico com o
+  Reservio fica na fila até uma clínica precisar (DEC-382). A #89 e a #167 acompanham todas. Tudo o que falta, também o
+  que o Jean faz à mão, mora só na saas-standards#88 (ADR 0024), que só o orquestrador escreve.

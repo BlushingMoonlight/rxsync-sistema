@@ -79,7 +79,7 @@ O repositório do antigo cliente Enterprise, do projeto do antigo cliente Enterp
   | OpenAI account | a reserva da IA quando o Claude falha ou fica sem crédito (08), os áudios, as fotos e os PDFs (10) e o mini teste (40) (DEC-321) | 08, 10, 40 |
   | Resend | e-mails | 01, 02, 04, 20 a 25, 29, 30, 31, 41 |
   | a do mensageiro antigo dos avisos (o nome está na DEC-062) | sem uso desde a DEC-184 (nenhum nó de mensageiro); o Jean apaga | — |
-  | Asaas Sandbox | Asaas da RXSync (sandbox até a #66) | 24, 25, 30, 31 |
+  | Asaas | Asaas da RXSync (a chave de produção desde o `sql/205`, DEC-388; o nome "Asaas" desde 14/12/2026, antes "Asaas Sandbox", DEC-390) | 24, 25, 30, 31 |
   | Asaas webhook | confere o cabeçalho do aviso do Asaas | 30 |
   | SerpAPI account | sem uso desde a DEC-224 (a prospecção saiu em 01/12/2026); o Jean apaga | — |
 
@@ -94,7 +94,7 @@ O repositório do antigo cliente Enterprise, do projeto do antigo cliente Enterp
   aviso de toda entrada na Central › Avisos (DEC-184). Depois da senha + código, o aparelho fica lembrado (DEC-109: 30 dias sem uso, 90 no máximo; o nível 3 pede a senha de novo depois de 12 horas). Sem credencial "TOTP Central". Desbloqueio de emergência só por SQL num PR
   (`rx_central_reiniciar`). Desde a DEC-064 e a DEC-065 (aba Clientes, chaves desligadas): o 04 também manda e-mail à
   clínica pela credencial do Resend que já existe (sempre para o e-mail do cadastro), e os pedidos ao Asaas vão para a
-  fila `central_pedidos_asaas`, executada pelo 31 com a credencial "Asaas Sandbox" que já existe. Nenhuma credencial nova.
+  fila `central_pedidos_asaas`, executada pelo 31 com a credencial "Asaas" que já existe. Nenhuma credencial nova.
 - **Plano do GitHub: gratuito.** Num repositório privado, isso quer dizer que não há proteção da `main` nem busca
   automática de segredos. As regras do `CLAUDE.md` (bloco do
   `saas-standards`: tudo por PR com revisor independente, Merge do orquestrador só com a CI verde, e PR que apaga dado
@@ -125,8 +125,8 @@ Público, com GitHub Pages (`avxautomacao.com.br`). Site de outra empresa (AVX, 
 22/10/2026 (DEC-128, substitui a DEC-010), no mesmo padrão do `rxsync`: CLAUDE.md, README, SECURITY, modelo de PR e
 `scripts/verificar_site.mjs` em todo PR. Desde 30/11/2026, segue o `saas-standards`, do mesmo jeito que a DEC-222
 aplicou no `rxsync`: o bloco v6 na variante pública no topo do `CLAUDE.md`, o `.gitignore` do modelo e o Merge do
-orquestrador, com a CI verde. Desde a DEC-229 (ADR 0011), o formulário de contato fala com o n8n
-da própria AVX (`avxautomacao#9` e `avxautomacao-sistema#15`); nada dela passa pelo RXSync. Na busca de 14/10/2026, o
+orquestrador, com a CI verde. Desde a DEC-229 (ADR 0011), nada da AVX passa pelo RXSync. O
+formulário de contato vai hoje ao workflow 95 da Maria (o `avxautomacao-sistema` foi apagado em 09/12/2026). Na busca de 14/10/2026, o
 histórico não tinha segredos; o que aparece (o formulário antigo do Formspree e o WhatsApp da AVX, nos commits
 antigos, e o código do Google Analytics) é público de propósito.
 
@@ -167,7 +167,7 @@ abaixo. Se algum dia precisar mudar, cada linha é editada à mão. **Edite o en
 |---|---|---|---|
 | Segredo `N8N_URL` das Actions | API do n8n, `/webhook/aplicar-sql` e `/webhook/notificar-github` | 00, 02 e publicação | GitHub › `rxsync-sistema` › Settings › Secrets and variables › Actions |
 | Chatwoot (webhook da conta, assinado; DEC-119) | `/webhook/chatwoot` | 10 | Chatwoot › Settings › Integrations › Webhooks. O segredo do formulário fica em `config_segredos` (`chatwoot_webhook_segredo`), colado no terminal do Postgres (README, "Segredo do webhook do Chatwoot") |
-| Asaas (hoje o sandbox, #66) | `/webhook/asaas`, com o token no cabeçalho | 30 | Asaas › Integrações › Webhooks |
+| Asaas da RXSync (a produção desde o `sql/205`, DEC-388) | `/webhook/asaas`, com o token no cabeçalho | 30 | Asaas › Integrações › Webhooks |
 | Resend (e-mail recebido) | `/webhook/email-recebido` | 41 | Resend › Webhooks |
 | Asaas de cada clínica (DEC-092) | `/webhook/asaas-clinica?c=…`, com o token conferido no banco | 32 | o próprio 32 cadastra e apaga, pela chave da clínica |
 | Sistema do cliente Enterprise | `/webhook/api` | 26 | quem cuida daquele sistema |

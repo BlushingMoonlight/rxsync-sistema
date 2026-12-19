@@ -1,0 +1,28 @@
+{
+  "_sobre": "Workflow 49 (sql/225, DEC-410): ligado, a clínica que a Maria conhece recebe 200 com a lista fixa: a etapa, o plano e a cobrança, sem valor nem contato. (antes: psql -c \"INSERT INTO config_segredos (nome, valor) VALUES ('maria_estado_chave_sha256', encode(sha256(convert_to(repeat('e', 64), 'UTF8')), 'hex'))\" -c \"UPDATE central_config SET valor = 'SIM' WHERE chave = 'maria_estado'\" -c \"INSERT INTO cadastro (cliente_id, status, modalidade, plano, ativo, data_golive, valor_mensal, telefone, email) VALUES ('CLI-T49-R', 'Ativo', 'contratado', 'Gestao', 'SIM', '2026-11-01', '397,00', '48900004911', 'r49@exemplo.test')\" -c \"INSERT INTO maria_saida (tipo, ref_externa) VALUES ('cliente.golive', 'CLI-T49-R')\")",
+  "inicio": "Webhook (estado)",
+  "itens": [
+    {
+      "body": {
+        "tipo": "clinica",
+        "ref": "CLI-T49-R"
+      },
+      "headers": {
+        "x-ml-chave": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+      }
+    }
+  ],
+  "_espera": [
+    "Código da resposta: 200",
+    "\"etapa\":\"No ar\"",
+    "\"plano\":\"Gestão\"",
+    "\"cobranca\":\"em_dia\"",
+    "\"resultado\":200"
+  ],
+  "_nao_espera": [
+    "397",
+    "48900004911",
+    "r49@exemplo.test"
+  ],
+  "_depois_sql": "SELECT tipo, ref_externa, resultado FROM maria_estado_registro"
+}

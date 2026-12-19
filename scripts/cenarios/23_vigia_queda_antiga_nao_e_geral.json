@@ -1,0 +1,88 @@
+{
+  "_sobre": "Workflow 23 (DEC-385): 3 clínicas vigiadas; a interna (sem WhatsApp de verdade) está fora há semanas, com o estado erro; uma está no ar; a outra cai (a 2ª checagem, close). Antes, 2 de 3 fora virava \"queda geral\": a clínica não recebia o e-mail nem a marca \"clinica\" (o painel seguia \"Conectado\") e a assistente não parava (o caso de 11/12/2026). Esperado: a queda antiga não conta; é a queda de uma clínica só: o alerta ao Jean, o e-mail à clínica, a marca \"clinica\" e a assistente parada pela desconexão. (antes: psql -c \"INSERT INTO estado_workflows (workflow, chave, valor) VALUES ('23_conexao', 'pag-ess', jsonb_build_object('retomou', true, 'falhas', 1, 'avisado', false, 'desde', '28/11/2026, 10:00:00'))\") Desde a DEC-393, a retomada pelo connect (close sem código desta queda) já foi tentada nesta queda (a marca retomou): o e-mail à clínica sai nesta checagem.",
+  "inicio": "Mudou a conexão?",
+  "itens": [
+    {
+      "data": "[]"
+    },
+    {
+      "data": "[]"
+    },
+    {
+      "data": "[]"
+    }
+  ],
+  "fixos": {
+    "Quem vigiar": [
+      {
+        "cliente_id": "rx-int",
+        "nome": "Clínica rx-int",
+        "instancia": "rx-int",
+        "numero": "",
+        "email": "",
+        "alerta": "",
+        "representante": "Dra. rx-int",
+        "_conexao": {
+          "falhas": 9000,
+          "avisado": true,
+          "desde": "18/10/2026, 18:10:38",
+          "inicio": "2026-10-18T21:10:38.320Z",
+          "estado": "erro",
+          "retomou": true
+        }
+      },
+      {
+        "cliente_id": "pag-ess",
+        "nome": "Clínica pag-ess",
+        "instancia": "pag-ess",
+        "numero": "",
+        "email": "ess@clinica.test",
+        "alerta": "",
+        "representante": "Dra. pag-ess",
+        "_conexao": {
+          "falhas": 1,
+          "avisado": false,
+          "desde": "28/11/2026, 10:00:00",
+          "retomou": true
+        }
+      },
+      {
+        "cliente_id": "pag-ges",
+        "nome": "Clínica pag-ges",
+        "instancia": "pag-ges",
+        "numero": "",
+        "email": "ges@clinica.test",
+        "alerta": "",
+        "representante": "Dra. pag-ges",
+        "_conexao": null
+      }
+    ],
+    "Estado (vigia)": [
+      {
+        "error": "Not Found"
+      },
+      {
+        "instance": {
+          "state": "close"
+        }
+      },
+      {
+        "instance": {
+          "state": "open"
+        }
+      }
+    ]
+  },
+  "mostrar_corpo_http": true,
+  "_espera": [
+    "Notificar (conexão)",
+    "Avisar a clínica (WhatsApp caiu)",
+    "ess@clinica.test",
+    "WhatsApp desconectado: a assistente não está respondendo, Dra. pag-ess.",
+    "Banco depois: [{\"chave\":\"pag-ess\",\"avisado\":\"true\",\"clinica\":\"true\",\"geral\":\"false\"}]"
+  ],
+  "_nao_espera": [
+    "ges@clinica.test"
+  ],
+  "_depois_sql": "SELECT chave, valor->>'avisado' AS avisado, COALESCE(valor->>'clinica', 'false') AS clinica, COALESCE(valor->>'geral', 'false') AS geral FROM estado_workflows WHERE workflow = '23_conexao' AND chave = 'pag-ess'"
+}

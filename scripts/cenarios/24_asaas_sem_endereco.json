@@ -1,0 +1,43 @@
+{
+  "_sobre": "Workflow 24 (DEC-391): sem o endereço do Asaas vindo do banco (a rx_asaas_api() devolve nada), a clínica sem cliente no Asaas (CLI-PG-V) abre Conta › Plano e pagamento normalmente: não há nada dela no Asaas para ler, e o \"Tem o endereço do Asaas? (ver)\" leva direto ao \"Resumo da assinatura\", sem chamada ao Asaas e sem a reserva do sandbox. A clínica com cliente no Asaas para com erro (24_asaas_sem_endereco_com_cliente). Com o endereço, igual a hoje (24_asaas_endereco_producao e 24_pagar_ver_com_plano_igual). (antes: psql -f scripts/cenarios/24_pagar_dados.sql -c \"CREATE OR REPLACE FUNCTION rx_asaas_api() RETURNS text LANGUAGE sql STABLE AS $$ SELECT NULL::text $$\")",
+  "_sessao": "CLI-PG-V",
+  "inicio": "Porteiro",
+  "itens": [
+    {
+      "body": {
+        "acao": "assinatura_ver",
+        "dados": {}
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
+      }
+    }
+  ],
+  "fixos": {
+    "Webhook": [
+      {
+        "body": {
+          "acao": "assinatura_ver",
+          "dados": {}
+        },
+        "headers": {
+          "x-rxsync-origem": "rxsync-site-2026",
+          "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
+        }
+      }
+    ]
+  },
+  "_espera": [
+    "Tem o endereço do Asaas? (ver) [saída 1] → Resumo da assinatura → Responder assinatura",
+    "\"ok\":true",
+    "\"plano\":\"Essencial\""
+  ],
+  "_nao_espera": [
+    "Cobranças do cliente",
+    "HTTP simulado",
+    "DEC-391",
+    "asaas.com/v3",
+    "api-sandbox"
+  ]
+}

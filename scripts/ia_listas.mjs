@@ -4,7 +4,9 @@
 //     instruções do 13 e a regra "Lugares" da rx_central_ia_prompt (workflow 06, no SQL mais novo que a cria);
 //   - o nó "Conferir caminhos da resposta" do 13 e do 06 (o molde é o scripts/ia_conferir_caminhos.js);
 //   - a lista dos AJUSTES que o assistente de gestão muda (o catálogo menos o "fora" do scripts/ajustes_assistente.json),
-//     dentro do "Validar ação" do 13.
+//     dentro do "Validar ação" do 13;
+//   - o catálogo dos campos do registro do painel (a rx_painel_campos, DEC-419: o nome, a tela e se o valor pode ir ao
+//     registro), no SQL mais novo que a cria.
 // Uso: node scripts/ia_listas.mjs            mostra o que está diferente (sai com erro se houver)
 //      node scripts/ia_listas.mjs --gravar   escreve nos workflows e no SQL mais novo que cria a rx_central_ia_prompt
 // Quem usa: o verificar.mjs (confere que nada ficou diferente) e quem mudar a lista dos caminhos ou a dos ajustes.
@@ -65,7 +67,10 @@ return [{ json: { r: Object.assign({}, e, { texto: r.texto }), caminhos_trocados
   const outros = Object.fromEntries(Object.entries(aj.outros).map(([k, o]) => [k, Object.assign({ n: o.nome, l: o.lugar }, o.recurso ? { r: o.recurso } : {})]));
   const blocoAjustes = '// ajustes-ia: começo (GERADO pelo scripts/ia_listas.mjs --gravar a partir do catálogo do painel e do scripts/ajustes_assistente.json; não edite à mão)\n'
     + 'const AJUSTES = ' + JSON.stringify(ajustes) + ';\nconst AJUSTES_FORA = ' + JSON.stringify(fora) + ';\nconst AJUSTES_OUTROS = ' + JSON.stringify(outros) + ';\n// ajustes-ia: fim';
-  return { erros, regra13, regra06, no13, no06, blocoAjustes, entra: entra.map(c => c.chave), acoesOutros: Object.values(aj.outros).flatMap(o => o.acoes) };
+  // ---- o catálogo do registro do painel (DEC-419): o valor só vai ao registro nos ajustes que não são dado pessoal
+  const VALOR_REGISTRO = { switch: 'chave', select: 'ajuste', number: 'ajuste', multi: 'ajuste' };
+  const campos = Object.fromEntries(v.campos.map(c => [c.chave, Object.assign({ n: semParenteses(c.nome), l: c.lugar }, VALOR_REGISTRO[c.tipo] ? { v: VALOR_REGISTRO[c.tipo] } : {})]));
+  return { erros, regra13, regra06, no13, no06, blocoAjustes, campos, entra: entra.map(c => c.chave), acoesOutros: Object.values(aj.outros).flatMap(o => o.acoes) };
 }
 const sqlTexto = t => "'" + t.replace(/'/g, "''") + "'";
 // Aplica (gravar = true) ou só compara. Devolve a lista do que está diferente.
@@ -93,6 +98,19 @@ export function aplicar(gravar) {
     const novo = m[1] + '-- lugares-ia: começo (gerado pelo scripts/ia_listas.mjs --gravar; não edite à mão)\n'
       + L.regra06.map((r, i) => m[1] + '|| ' + sqlTexto(r) + (i < L.regra06.length - 1 ? " || E'\\n'" : '')).join('\n') + '\n' + m[1] + '-- lugares-ia: fim';
     if (novo !== m[0]) { dif.push(`${fsql}: os lugares da rx_central_ia_prompt estão diferentes da lista dos caminhos`); if (gravar) fs.writeFileSync(fsql, t.replace(m[0], () => novo)); }
+  }
+  // O catálogo do registro do painel (DEC-419) mora no banco: o SQL mais novo que cria a rx_painel_campos.
+  const sqlsC = fs.readdirSync('sql').filter(x => /^\d{3}_.*\.sql$/.test(x)).sort().filter(x => /FUNCTION rx_painel_campos\(/.test(fs.readFileSync(path.join('sql', x), 'utf8')));
+  if (!sqlsC.length) dif.push('sql/: nenhum SQL cria a rx_painel_campos (o catálogo do registro do painel)');
+  else {
+    const fc = path.join('sql', sqlsC.pop()), tc = fs.readFileSync(fc, 'utf8');
+    const mc = tc.match(/( *)-- campos-painel: começo[^\n]*\n[\s\S]*?-- campos-painel: fim/);
+    if (!mc) dif.push(`${fc}: a rx_painel_campos em vigor não tem o bloco "campos-painel" (gerado da lista dos caminhos)`);
+    else {
+      const novoC = mc[1] + '-- campos-painel: começo (gerado pelo scripts/ia_listas.mjs --gravar; não edite à mão)\n'
+        + mc[1] + sqlTexto(JSON.stringify(L.campos)) + '\n' + mc[1] + '-- campos-painel: fim';
+      if (novoC !== mc[0]) { dif.push(`${fc}: o catálogo da rx_painel_campos está diferente da lista dos caminhos`); if (gravar) fs.writeFileSync(fc, tc.replace(mc[0], () => novoC)); }
+    }
   }
   return dif;
 }
