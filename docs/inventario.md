@@ -125,8 +125,8 @@ Público, com GitHub Pages (`avxautomacao.com.br`). Site de outra empresa (AVX, 
 22/10/2026 (DEC-128, substitui a DEC-010), no mesmo padrão do `rxsync`: CLAUDE.md, README, SECURITY, modelo de PR e
 `scripts/verificar_site.mjs` em todo PR. Desde 30/11/2026, segue o `saas-standards`, do mesmo jeito que a DEC-222
 aplicou no `rxsync`: o bloco v6 na variante pública no topo do `CLAUDE.md`, o `.gitignore` do modelo e o Merge do
-orquestrador, com a CI verde. Desde a DEC-229 (ADR 0011), o formulário de contato fala com o n8n
-da própria AVX (`avxautomacao#9` e `avxautomacao-sistema#15`); nada dela passa pelo RXSync. Na busca de 14/10/2026, o
+orquestrador, com a CI verde. Desde a DEC-229 (ADR 0011), nada da AVX passa pelo RXSync. O
+formulário de contato vai hoje ao workflow 95 da Maria (o `avxautomacao-sistema` foi apagado em 09/12/2026). Na busca de 14/10/2026, o
 histórico não tinha segredos; o que aparece (o formulário antigo do Formspree e o WhatsApp da AVX, nos commits
 antigos, e o código do Google Analytics) é público de propósito.
 

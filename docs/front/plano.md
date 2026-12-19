@@ -572,6 +572,10 @@ Apareceram nas pesquisas e precisam de decisão do Jean, mas não entram no pain
 
 As 5 jornadas do produto contadas por quem usa, não pelo servidor. O `jornadas.md` de hoje conta só o lado do servidor, então estas foram desenhadas pela quarta revisão (25/10/2026). Entre colchetes, onde cada passo acontece. ⚠ marca um buraco.
 
+> **Histórico (o retrato de 25/10/2026).** Os passos abaixo contam o produto daquela data: a prospecção e as
+> demonstrações saíram depois (DEC-214, DEC-224), e o Telegram saiu de todos os workflows (ADR 0011 do
+> `saas-standards`); onde a jornada passava por ele, hoje o aviso aparece na Central, em Avisos.
+
 | Jornada | Situação no mapa de hoje |
 | --- | --- |
 | 1. Visitante → primeiro dia no painel | incompleta |
@@ -582,7 +586,7 @@ As 5 jornadas do produto contadas por quem usa, não pelo servidor. O `jornadas.
 
 ## 1. Visitante → primeiro dia
 
-1. [Site\] "Teste a assistente agora" (5 mensagens) → \[Telegram\] Vendas → \[Central\] Análise › Crescimento › Mini testes.
+1. [Site\] "Teste a assistente agora" (5 mensagens) → \[Central\] Avisos → \[Central\] Análise › Crescimento › Mini testes.
 2. [Site\] Planos → \[Contratar\] Quem vamos atender › Dados de faturamento › Termos → "7 dias grátis" ou contratar.
 3. [Contratar\] "Contratação registrada" → \[E-mail\] comprovante → \[Central\] Clientes › Implantação ou Em teste.
 4. (contratado) paga → \[E-mail\] "Pagamento confirmado — próximos passos".
@@ -590,7 +594,7 @@ As 5 jornadas do produto contadas por quem usa, não pelo servidor. O `jornadas.
 6. [E-mail\] "Último passo — conectar o WhatsApp" e "Seu ambiente de teste está pronto" → \[teste.html\].
 7. [Conectar\] QR → "Conectado!".
 8. [E-mail\] "Sua assistente está no ar" → "Entrar no painel". ⚠ O e-mail cita a "aba Assinatura", que não existe.
-9. [Painel\] Criar senha → código no e-mail → senha e aceite dos Termos → \[Telegram\] "criou a senha".
+9. [Painel\] Criar senha → código no e-mail → senha e aceite dos Termos → \[Central\] Avisos "criou a senha".
 10. [Painel\] Hoje. ⚠ Sem "primeiros passos": a tela abre vazia.
 11. (equipe) \[Painel\] Conta › Equipe › Convidar → \[E-mail\] convite → \[Painel\] Criar senha.
 
@@ -624,11 +628,11 @@ As 5 jornadas do produto contadas por quem usa, não pelo servidor. O `jornadas.
 ## 4. Jean: prospecção → cobrança
 
 1. [Central\] Marketing › Prospecção (desligada hoje) → \[WhatsApp\] números de prospecção → \[Central\] Leads e Conversas → o lead clica → \[Site\] com `?ref=PX-`.
-2. [Site\] formulário → \[Telegram\] "veja na Central › Funil" (⚠ nome velho) → \[Central\] Crescimento › Pedidos → Jean chama pelo WhatsApp dele.
-3. [Central\] Demonstrações › Criar → \[Demo\] → \[Telegram\] → \[Central\] visitas e escopo. ⚠ Da demonstração para o cliente não há caminho.
+2. [Site\] formulário → \[Central\] Avisos → \[Central\] Crescimento › Pedidos → Jean chama pelo WhatsApp dele.
+3. [Central\] Demonstrações › Criar → \[Demo\] → \[Central\] Avisos → \[Central\] visitas e escopo. ⚠ Da demonstração para o cliente não há caminho.
 4. Cliente novo: \[Central\] Clientes › Implantação → ficha › Caminho da clínica → Ações (reenviar onboarding, link de conexão, link do painel).
-5. Acompanhamento: \[Central\] Hoje → ficha (Histórico do painel, uso, WhatsApp). ⚠ A ficha usa rótulos diferentes do painel. ⚠ O "Pedir ajuda para configurar" chega só no Telegram.
-6. Cobrança: \[Central\] Financeiro e ficha › Cobrança → \[Telegram\] Financeiro.
+5. Acompanhamento: \[Central\] Hoje → ficha (Histórico do painel, uso, WhatsApp). ⚠ A ficha usa rótulos diferentes do painel. ⚠ O "Pedir ajuda para configurar" chegava só no Telegram (hoje, na Central, em Avisos; S9).
+6. Cobrança: \[Central\] Financeiro e ficha › Cobrança → \[Central\] Avisos (Financeiro).
 
 ## 5. Saída do cliente
 
