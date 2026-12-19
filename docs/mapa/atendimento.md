@@ -384,16 +384,6 @@ Cada ponto leva o rótulo dele: [anotação], [risco aceito, DEC-NNN] ou [pendê
    termina na marca "fim do código compartilhado" e o `verificar.mjs` recusa cópias diferentes (DEC-140, DEC-173).
 6. **[anotação]** **O Reservio não cancela, não muda e não bloqueia pela API** (DEC-173). Remarcar cria uma reserva nova e deixa a
    antiga como pendência; cancelar e bloquear viram pendência. Até a equipe fazer lá, o horário fica ocupado no Reservio.
-7. **[pendência, #168]** **A confirmar com a conta de teste** (#168, parte "Reservio com conta de teste"): se a reserva aceita o profissional
-   (`event.relationships.resource`; o exemplo da documentação só tem o serviço) e os limites de chamadas (a
-   documentação não diz). A ordem por `-updatedAt` saiu (DEC-311): o 12 lê pela data de criação e confere reserva por
-   reserva; a leitura de uma reserva pelo código só cancela depois de dar certo uma vez na conexão
-   (`reserva_individual_ok`) e na segunda "não encontrada", e a primeira conferência geral do `sql/158` mostra na
-   Central se deu. A lista de horários entrou na DEC-312 sem filtro por data (que não tem página na documentação): pela
-   ordem `-start`, conferida, e a contagem do dia na Central mostra se a ordem e o filtro da reserva pelo horário
-   funcionam no Reservio de verdade. Também a confirmar (DEC-313): os nomes reais do estado da reserva (a documentação
-   diz "canceled"; outro nome não cancela nem confirma, e o lembrete não sai) e o formato do link da próxima página (só
-   com `page[number]`, ou `page[offset]` e `page[limit]`, a página com erro é pulada e o tamanho vai a 100).
 8. **[anotação]** **Fila de espera com o Reservio:** o 11 continua oferecendo vagas de consultas canceladas na RXSync; a assistente
    marca a vaga pelo `marcar_reservio`, que confere no Reservio (a vaga só existe lá depois que a equipe cancela).
 4. **[risco aceito, DEC-142]** **Banco fora na conferência da assinatura = segue** (N-06, DEC-142). Desde o PR 1 de 22/10/2026, o "Assinatura
@@ -415,8 +405,6 @@ Cada ponto leva o rótulo dele: [anotação], [risco aceito, DEC-NNN] ou [pendê
 8. **[anotação]** **A retomada saiu do 10** (DEC-282): os nós da retomada não existem mais no workflow. Depois da
    publicação da DEC-272 (05/12/2026), não havia nenhuma execução do 10 em espera (conferido pelo conector só de
    leitura e pelo Jean).
-9. **[pendência]** **Devolver uma conversa à assistente antes das 12 horas**: o painel não tem botão para ligar ou
-   desligar a assistente (DEC-334); falta um "Devolver à assistente" por conversa (fluxo primeiro).
 10. **[risco aceito, DEC-282]** **A pergunta repetida que sobra sozinha não sai.** Quando a IA repete a pergunta mesmo
    depois do pedido de outra resposta (ou usou uma ferramenta, e pedir de novo poderia repetir uma ação), a pergunta
    sai da resposta; se ela era a resposta inteira, nada sai, e a pessoa escreve de novo. A conferência é por palavras

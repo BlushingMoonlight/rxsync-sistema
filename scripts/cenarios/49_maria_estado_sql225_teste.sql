@@ -19,6 +19,8 @@ BEGIN;
 SET client_min_messages = warning;
 CREATE FUNCTION pg_temp.ok(p boolean, p_msg text) RETURNS void LANGUAGE plpgsql AS $$
 BEGIN IF NOT COALESCE(p, false) THEN RAISE EXCEPTION 'ERRO: %', p_msg; END IF; RAISE WARNING 'ok: %', p_msg; END $$;
+-- A data de Brasília, a mesma que a rx_maria_estado usa (com o current_date, em UTC, o teste falhava entre 21h e meia-noite).
+CREATE FUNCTION pg_temp.hoje() RETURNS date LANGUAGE sql STABLE AS $$ SELECT (now() AT TIME ZONE 'America/Sao_Paulo')::date $$;
 CREATE FUNCTION pg_temp.p(p_chave text, p_tipo text, p_ref text) RETURNS jsonb LANGUAGE sql AS $$
   SELECT rx_maria_estado_pedido(p_chave, jsonb_build_object('tipo', p_tipo, 'ref', p_ref)) $$;
 
@@ -32,13 +34,13 @@ UPDATE cadastro SET status = 'Teste antigo' WHERE btrim(COALESCE(status, '')) = 
 -- A: contratada, no ar, com o aviso de atraso de 3 dias atrás (o 31 grava no 5º dia: 8 dias de atraso).
 INSERT INTO cadastro (cliente_id, status, modalidade, plano, ativo, data_golive, inadimplencia_aviso, valor_mensal, asaas_valor, asaas_link,
                       representante_nome, telefone, email, cnpj, razao_social, nome_exibicao, data_aceite)
-VALUES ('CLI-T49-A', 'Ativo', 'contratado', 'Gestao', 'SIM', to_char(current_date - 40, 'YYYY-MM-DD'), to_char(current_date - 3, 'YYYY-MM-DD'),
+VALUES ('CLI-T49-A', 'Ativo', 'contratado', 'Gestao', 'SIM', to_char(pg_temp.hoje() - 40, 'YYYY-MM-DD'), to_char(pg_temp.hoje() - 3, 'YYYY-MM-DD'),
         '397,00', '397.00', 'https://exemplo.test/fatura-t49', 'Pessoa Inventada A', '48900004901', 'a49@exemplo.test', '00000000000191',
-        'Clínica Inventada A Ltda', 'Clínica Inventada A', to_char(current_date - 60, 'YYYY-MM-DD'));
+        'Clínica Inventada A Ltda', 'Clínica Inventada A', to_char(pg_temp.hoje() - 60, 'YYYY-MM-DD'));
 -- B: era teste e já contratou (o caso de aceite, Q-API-5).
 INSERT INTO cadastro (cliente_id, status, modalidade, plano, ativo, data_golive, trial_fim, telefone, data_aceite)
-VALUES ('CLI-T49-B', 'Ativo', 'contratado', 'Essencial', 'SIM', to_char(current_date - 10, 'YYYY-MM-DD'), to_char(current_date + 2, 'YYYY-MM-DD'),
-        '48900004902', to_char(current_date - 20, 'YYYY-MM-DD'));
+VALUES ('CLI-T49-B', 'Ativo', 'contratado', 'Essencial', 'SIM', to_char(pg_temp.hoje() - 10, 'YYYY-MM-DD'), to_char(pg_temp.hoje() + 2, 'YYYY-MM-DD'),
+        '48900004902', to_char(pg_temp.hoje() - 20, 'YYYY-MM-DD'));
 -- C: existe, mas nunca passou pela fila da Maria. I: a interna. X: a que pediu para parar.
 INSERT INTO cadastro (cliente_id, status, modalidade, plano, telefone) VALUES ('CLI-T49-C', 'Ativo', 'contratado', 'Gestao', '48900004903');
 INSERT INTO cadastro (cliente_id, status, modalidade, plano, telefone, interna) VALUES ('CLI-T49-I', 'Ativo', 'contratado', 'Gestao', '48900004904', 'SIM');
@@ -55,7 +57,7 @@ INSERT INTO maria_saida (tipo, ref_externa, criado_em) SELECT 'formulario.enviad
 INSERT INTO maria_bloqueados (tipo, valor, motivo) VALUES ('ref', 'CLI-T49-X', 'pare');
 INSERT INTO central_whatsapp (cliente_id, estado, desde, verificado_em) VALUES ('CLI-T49-A', 'open', now() - interval '30 days', now())
   ON CONFLICT (cliente_id) DO UPDATE SET estado = 'open', desde = EXCLUDED.desde;
-INSERT INTO uso_mensagens (cliente_id, dia, recebidas, enviadas) VALUES ('CLI-T49-A', current_date - 2, 5, 5)
+INSERT INTO uso_mensagens (cliente_id, dia, recebidas, enviadas) VALUES ('CLI-T49-A', pg_temp.hoje() - 2, 5, 5)
   ON CONFLICT DO NOTHING;
 
 -- 1) desligado

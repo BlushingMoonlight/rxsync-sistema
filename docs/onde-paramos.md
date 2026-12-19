@@ -4,7 +4,7 @@
 
 O resumo do estado do trabalho no `rxsync-sistema`, para quem começa uma sessão nova e quer saber o que já saiu e o que
 está na fila. Saiu do `CLAUDE.md` pela DEC-308 (o contexto fixo pequeno, ADR 0017 do `saas-standards`). A fonte de
-verdade é a #89 (o índice das Issues); as tarefas do Jean ficam na saas-standards#2, com o detalhe do RXSync na #167; se
+verdade é a #89 (o índice das Issues); tudo o que falta, também as tarefas do Jean, mora na saas-standards#88 (ADR 0024), com o detalhe do RXSync na #167; se
 este resumo divergir delas, valem elas. As decisões, uma linha cada, estão no [`decisoes-indice.md`](decisoes-indice.md).
 
 ## Em 18/12/2026
@@ -95,8 +95,6 @@ este resumo divergir delas, valem elas. As decisões, uma linha cada, estão no 
   painel tira os espaços que não fazem diferença (41 KB de folga até os 400 KB).
 - A fila (DEC-245; nenhuma Issue sem etapa): #66, o Asaas na produção desde o `sql/205` (DEC-388, #323), com a
   credencial "Asaas" e sem o resto do sandbox nos workflows e no mapa (DEC-390) nem a reserva do sandbox nos nós Code
-  (sem o endereço do banco, nada vai ao Asaas, DEC-391), e com o teste de R$ 5 e a nota fiscal ainda abertos. A #220
-  (o Reservio), a #168 (o roteiro final de testes do Jean), a #94 (a senha própria dos avisos internos) e a #265 (a
-  padronização dos nomes) fecharam; a agenda por médico com o Reservio fica na fila até uma clínica precisar
-  (DEC-382). A #89 e a #167 acompanham todas. O detalhe das tarefas
-  do Jean fica na #167; a lista única é a saas-standards#2 (ADR 0015), que só o orquestrador escreve.
+  (sem o endereço do banco, nada vai ao Asaas, DEC-391), e com o teste de R$ 5 e a nota fiscal ainda abertos. A agenda por médico com o
+  Reservio fica na fila até uma clínica precisar (DEC-382). A #89 e a #167 acompanham todas. Tudo o que falta, também o
+  que o Jean faz à mão, mora só na saas-standards#88 (ADR 0024), que só o orquestrador escreve.
