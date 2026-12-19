@@ -171,7 +171,7 @@ flowchart LR
 - **Leads como funil (`sql/224`, DEC-407):** cada pessoa numa etapa só, nas visões na ordem do funil: Sem resposta,
   Em conversa, Em teste, Contratou e Encerrados (`#leads`, `#leads/conversa`, `#leads/teste`, `#leads/contratou`,
   `#leads/encerrados`), cada uma com o número. O lead sem clínica fica pelo estado (abaixo); com a clínica que aceitou os
-  Termos, pela etapa dela (`rx_leads_funil`): Em teste é o teste grátis em curso (`rx_teste_em_curso`), Contratou é a
+  Termos, pela etapa dela (`rx_leads_funil`): Em teste é o teste grátis em curso (`rx_teste_em_curso`; a clínica de teste em "Excluir agora", "Aguardando dados" ou "Congelado" fica em Em teste também, DEC-424), Contratou é a
   contratada que não cancelou, e o teste que terminou sem contratar e a contratada cancelada vão a Encerrados ("o teste
   terminou", "cancelou"); no item, a situação da ficha (`rx_central_situacao`, "Em teste até dd/mm/aaaa", "Contratou:
   Ativo"). A clínica que criou a conta sem ter sido lead entra como "Conta criada no site" e o toque abre a ficha; o lead
@@ -432,7 +432,7 @@ flowchart LR
 
 Cada ponto leva o rótulo dele: [anotação], [risco aceito, DEC-NNN] ou [pendência, #NN]; as listas do que já saiu não levam.
 
-**O plano e a situação mostrados (DEC-402, `sql/218`):** o gravado (`plano`, `status`) segue para as ações; Clientes, a busca, a ficha, Uso, Financeiro, Indicações e o cartão do assistente mostram o `plano_nome` (`rx_central_plano`: "Gestão" com o acento; "Teste (Gestão)" na clínica no teste em curso, pela `rx_teste_em_curso`; "Sem plano") e a `situacao_nome` (`rx_central_situacao`: "Em teste até dd/mm/aaaa" na clínica no teste em curso, também com o status "Ativo"). Tela nova que mostre o plano ou a situação usa as mesmas funções.
+**O plano e a situação mostrados (DEC-402, `sql/218`):** o gravado (`plano`, `status`) segue para as ações; Clientes, a busca, a ficha, Uso, Financeiro, Indicações e o cartão do assistente mostram o `plano_nome` (`rx_central_plano`: "Gestão" com o acento; "Teste (Gestão)" na clínica no teste em curso, pela `rx_teste_em_curso`; "Sem plano") e a `situacao_nome` (`rx_central_situacao`: "Em teste até dd/mm/aaaa" na clínica no teste em curso, também com o status "Ativo"). Desde o `sql/233` (DEC-424), a `rx_teste_em_curso` não vale com "Excluir agora", "Aguardando dados" nem "Congelado": nesses, a Central mostra o status. O lead ligado só a clínicas que não contam nos totais (DEC-399) já sai dos Leads desde o `sql/224` (DEC-407). Tela nova que mostre o plano ou a situação usa as mesmas funções.
 
 **As clínicas de teste nos totais (DEC-399, `sql/216`):** toda contagem da Central passa pela `rx_clinica_nos_totais` (não contam a `interna` = SIM, a CLI-000 e a `cobranca_teste_cliente`): o Hoje (`rx_central_tela_inicio_base`), as métricas (`rx_central_metricas`), o funil (`rx_central_funil_dias`, `rx_central_tela_funil_completo`), o Financeiro (`rx_central_tela_dinheiro_ind`), a foto do dia (`rx_central_foto_dia`), a medição do cadastro (`rx_central_cadastro_medicao`) e o total de mensagens de 30 dias (`rx_central_tela_uso`). As listas mostram todas, com a etiqueta. Contagem nova de clínicas pergunta a ela, nunca escreve o filtro de novo. [anotação]
 
@@ -597,6 +597,7 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-286](../decisoes.md#dec-286) · Os Termos v12 (o contratar novo como ele é); a chave `termos_v12` (`sql/139`) pela `rx_central_termos_v12`; a `termos_v11` não precisa ser ligada
 - [DEC-290](../decisoes.md#dec-290) · Os Termos sem chave: saem as chaves `termos_v7` a `termos_v12` (as linhas, as funções, os gatilhos, os ramos do 04 e a parte da página); a versão nova vale sozinha, com o aviso de 30 dias automático pelo 25
 - [DEC-407](../decisoes.md#dec-407) · Os Leads com o funil inteiro: Sem resposta, Em conversa, Em teste, Contratou e Encerrados, pela regra da Central, sem as clínicas que não contam (`sql/224`)
+- [DEC-424](../decisoes.md#dec-424) · O lead sem aceite não recebe e-mail de encerramento; a `rx_teste_em_curso` não vale em "Excluir agora", "Aguardando dados" e "Congelado" (`sql/233`)
 - [DEC-422](../decisoes.md#dec-422) · Os Leads com o "Ver mais" (de 100 em 100) e o `#leads/c-CLI-…` abrindo a ficha; o diálogo do "Excluir a clínica" no lead repetido cita o lead e a conta pelos códigos (`sql/232`)
 - [DEC-417](../decisoes.md#dec-417) · A origem do lead em palavras: a fonte primeiro (a lista fixa de IAs, buscadores e redes; o resto como "outro site: dominio"), com o meio, a campanha e a página; o "Leads por fonte" do Crescimento junta pela fonte (`sql/229`)
 - [DEC-291](../decisoes.md#dec-291) · O lead do chat sem a caixa: "Pediu resposta" no lugar de "Aceitou o WhatsApp" (a `rx_leads_fontes` com a base legal, `sql/143`)

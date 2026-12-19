@@ -5,7 +5,7 @@
 -- mesma pessoa sozinha não casa),
 -- sem e-mail à clínica, sem o "agora" ao 31 e sem o cancelar_em, com os dados pessoais apagados e a linha "Dados
 -- apagados"; a resposta diz qual conta continua igual; a conta não muda; o lead sem conta igual (e o de nome sem
--- sobrenome) segue o caminho de antes, com o e-mail; a conta já cancelada não conta como igual.
+-- sobrenome) segue o caminho de antes, pelo 31, mas sem o e-mail (desde o sql/233, DEC-424); a conta já cancelada não conta como igual.
 -- Uso: psql -v ON_ERROR_STOP=1 -d <banco de teste> -f scripts/cenarios/66_lead_repetido_sql212_teste.sql
 BEGIN;
 SET client_min_messages = warning;
@@ -45,14 +45,14 @@ SELECT pg_temp.ok((SELECT count(*) FROM central_registro WHERE evento = 'lead_re
 SELECT pg_temp.ok((SELECT (r -> 'resposta' ->> 'ok') = 'true' AND r -> 'email_clinica' IS NULL FROM (SELECT pg_temp.excluir('CLI-R212-MAIL') AS r) x),
   'o mesmo e-mail de entrada do dono: sem e-mail');
 -- a mesma pessoa sozinha não casa desde o sql/213 (o homônimo): o caminho de antes, com o e-mail (o 67 testa o nome junto)
-SELECT pg_temp.ok((SELECT r -> 'email_clinica' IS NOT NULL FROM (SELECT pg_temp.excluir('CLI-R212-NOME') AS r) x),
-  'só a mesma pessoa (sql/213): o caminho de antes, com o e-mail');
+SELECT pg_temp.ok((SELECT jsonb_typeof(r -> 'email_clinica') IS DISTINCT FROM 'object' FROM (SELECT pg_temp.excluir('CLI-R212-NOME') AS r) x),
+  'só a mesma pessoa (sql/213): o caminho de antes, mas sem o e-mail (lead sem aceite, sql/233)');
 -- só o primeiro nome igual: o caminho de antes
 CREATE TEMP TABLE r4 AS SELECT pg_temp.excluir('CLI-R212-SO') AS r;
-SELECT pg_temp.ok((SELECT r -> 'email_clinica' IS NOT NULL AND r -> 'agora' IS NOT NULL FROM r4)
+SELECT pg_temp.ok((SELECT jsonb_typeof(r -> 'email_clinica') IS DISTINCT FROM 'object' AND r -> 'agora' IS NOT NULL FROM r4)
   AND (SELECT btrim(cancelar_em) <> '' AND status = 'Lead sem aceite' FROM cadastro WHERE cliente_id = 'CLI-R212-SO'),
-  'sem conta igual (só o primeiro nome): o caminho de antes, com o e-mail');
+  'sem conta igual (só o primeiro nome): o caminho de antes, pelo 31, mas sem o e-mail (lead sem aceite, sql/233)');
 -- a conta já cancelada não conta como igual
-SELECT pg_temp.ok((SELECT r -> 'email_clinica' IS NOT NULL FROM (SELECT pg_temp.excluir('CLI-R212-LCANC') AS r) x),
-  'a conta cancelada não conta: o caminho de antes');
+SELECT pg_temp.ok((SELECT jsonb_typeof(r -> 'email_clinica') IS DISTINCT FROM 'object' AND r -> 'agora' IS NOT NULL FROM (SELECT pg_temp.excluir('CLI-R212-LCANC') AS r) x),
+  'a conta cancelada não conta: o caminho de antes (sem o e-mail, lead sem aceite, sql/233)');
 ROLLBACK;
