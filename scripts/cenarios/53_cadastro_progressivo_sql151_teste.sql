@@ -25,7 +25,7 @@ CREATE FUNCTION pg_temp.c(p_cliente text) RETURNS cadastro LANGUAGE sql AS $$ SE
 -- Os estados. Do cadastro antigo: LS (lead sem aceite), AR (aceite registrado, sem pagar), PG (pago, antes do 21), ET (em
 -- teste, onboarding enviado), AD (aguardando dados, sem a chave), AI (aguardando dados, interna), OI (em implantação: o
 -- onboarding foi mandado e parou no conectar, sem a chave), AT (no ar). Da conta nova: NI (fez o mínimo antes do sql/151).
-INSERT INTO cadastro (cliente_id, email, telefone, status, ativo, modalidade, plano, token_autoedicao, data_golive, onboarding_status,
+INSERT INTO cadastro (cliente_id, email, telefone, status, ativo, modalidade, plano, chave_interna, data_golive, onboarding_status,
                       data_aceite, numero_whatsapp, aprovacao_conteudo, interna, instancia_evolution, token_conexao, nome_exibicao)
 VALUES ('CLI-T151-LS', 'ls@clinica-t151.test', '41999995101', 'Lead sem aceite', 'NAO', '', '', '', '', '', '', '', '', '', '', '', ''),
        ('CLI-T151-AR', 'ar@clinica-t151.test', '41999995102', 'Aceite registrado', 'NAO', 'contratado', 'Essencial', '', '', '', '2026-12-01 10:00:00', '', '', '', '', '', ''),
@@ -40,13 +40,17 @@ INSERT INTO aceites_documentos (cliente_id, documento, versao, contexto, ip, use
 VALUES ('CLI-T151-NI', 'termos', '2026-12-v12', 'cadastro_conta', '9.9.7.2', 'teste', now());
 
 -- 1) A chave do painel (o passo 5 do sql/151, rodado de novo aqui): só quem está no meio, sem go-live e fora a interna.
+-- O sql/151 é da época em que a coluna se chamava token_autoedicao (antes do sql/203, DEC-376): o nome antigo volta só
+-- enquanto ele roda de novo, dentro da transação desfeita no fim.
+ALTER TABLE cadastro RENAME COLUMN chave_interna TO token_autoedicao;
 \ir ../../sql/151_cadastro_progressivo_contexto.sql
-SELECT pg_temp.ok(length((pg_temp.c('CLI-T151-AD')).token_autoedicao) = 28 AND length((pg_temp.c('CLI-T151-OI')).token_autoedicao) = 28,
+ALTER TABLE cadastro RENAME COLUMN token_autoedicao TO chave_interna;
+SELECT pg_temp.ok(length((pg_temp.c('CLI-T151-AD')).chave_interna) = 28 AND length((pg_temp.c('CLI-T151-OI')).chave_interna) = 28,
   '"Aguardando dados" e "Em implantação" sem a chave ganham a chave do painel');
-SELECT pg_temp.ok((pg_temp.c('CLI-T151-ET')).token_autoedicao = 'T151ETabcdefghijkmnopqrstu' AND (pg_temp.c('CLI-T151-NI')).token_autoedicao = 'T151NIabcdefghijkmnopqrstu',
+SELECT pg_temp.ok((pg_temp.c('CLI-T151-ET')).chave_interna = 'T151ETabcdefghijkmnopqrstu' AND (pg_temp.c('CLI-T151-NI')).chave_interna = 'T151NIabcdefghijkmnopqrstu',
   'a chave que já existe fica');
-SELECT pg_temp.ok((pg_temp.c('CLI-T151-AI')).token_autoedicao = '' AND (pg_temp.c('CLI-T151-AT')).token_autoedicao = ''
-  AND (pg_temp.c('CLI-T151-AR')).token_autoedicao = '' AND (pg_temp.c('CLI-T151-LS')).token_autoedicao = '',
+SELECT pg_temp.ok((pg_temp.c('CLI-T151-AI')).chave_interna = '' AND (pg_temp.c('CLI-T151-AT')).chave_interna = ''
+  AND (pg_temp.c('CLI-T151-AR')).chave_interna = '' AND (pg_temp.c('CLI-T151-LS')).chave_interna = '',
   'a interna, a que está no ar, o aceite sem pagamento e o lead ficam sem chave');
 SELECT pg_temp.ok((pg_temp.c('CLI-T151-OI')).numero_whatsapp = '41999995170' AND (pg_temp.c('CLI-T151-OI')).onboarding_status = 'Concluido',
   'nada mais muda nessas linhas');

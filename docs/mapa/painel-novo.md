@@ -20,7 +20,7 @@ visual novo"). O plano, com as pesquisas, o andamento e o
   semanas). **Conta › Ajuda › O que mudou no painel** mostra onde ficou cada coisa (a busca também acha). Voltar atrás é
   reverter o PR da troca no `rxsync`.
 - **Identidade do painel (entrega 3):** favicon de 32 px e ícone da Tela de Início de 180 px (`assets/icones/`, gerados
-  do logo, que não muda), `theme-color` branco e manifest próprio (`painel/manifest.webmanifest`: "RXSync", branco,
+  do logo, que não muda), `theme-color` branco e manifest próprio (`painel/manifest.webmanifest`: "Painel RXSync", nome curto "RXSync", DEC-400; branco,
   ícones de 192 e 512 px). O `verificar_site.mjs` trava sem favicon, sem ícone da Tela de Início ou sem `theme-color`
   branco (painel e passagem; as entregas 4 e 5 acrescentam as outras páginas).
 - **Entrega 2 (26/10/2026):** o painel novo existe em `rxsync.com.br/painel/`, sem link de nenhum e-mail. As fontes ficam
@@ -119,6 +119,8 @@ padrão de nomes da #265 (DEC-239).
 | As funções ligáveis da assistente | **O que ela faz** | Funções da assistente | — | Plano e recursos › botões `func_*` | — | os `func_*` |
 | Agenda separada por médico | **Agenda por médico** | Agenda por médico | site e `contratar.html`: "Agenda por profissional" (**exceção**, DEC-198: o site fala também com dentista, psicólogo e fisioterapeuta) | Agenda por médico | — | `func_medicos`, `rx_modo_medicos` |
 | Perguntas da pré-consulta | **Perguntas antes de agendar** | idem | site e `contratar.html` desde a DEC-198 (antes "Perguntas antes de marcar") | Perguntas antes de agendar (em Agregados, era "Pré-consulta" até a entrega 5) | Termos: "pré-consulta" | `func_preconsulta`, `perguntas_preconsulta` |
+| A chave das perguntas com o Reservio, só com ele conectado e a chave de cima ligada (DEC-381) | **Também com o Reservio**; fora da página ("O que ela faz"), **Perguntas antes de agendar também com o Reservio**; o estado **Pausada com o Reservio** (no índice e em "O que ela faz"; a linha e o estado só com o Reservio ligado e conectado, a `rsvOn()`, e o `status` do 12 só com o Reservio ligado, DEC-384) | — | — | — | — | `func_preconsulta_reservio` (`sql/202`) |
+| A pergunta de um serviço do Reservio (DEC-381) | **Serviço do Reservio: (nome)** (o grupo e a opção de "Vale para"; sem o nome, só **Serviço do Reservio**, uma vez, DEC-384; "(não oferecido)" no que a assistente deixou de oferecer); as etiquetas **Não é feita com o Reservio** (a de um tipo, com o Reservio) e **Só com o Reservio** (a de um serviço, sem ele) | — | — | — | — | `perguntas_preconsulta.reservio_servico_id` |
 | Feriados (1 chave desde o `sql/072`, S12) | **Não atender em feriados** (um controle, que grava o `func_feriados`) | "Bloquear feriados" (Funções, até a DEC-273) e "Não atender" (Feriados) | — | — | — | `func_feriados` (o `feriados_config` guarda a cidade, os facultativos e as exceções) |
 | Lembretes (2 controles no banco) | **Lembretes de consulta** (um controle) | "Lembretes de consulta" (Funções) e os horários (Mensagens automáticas) | — | — | — | `func_lembretes` + `lembrete_horarios` |
 | WhatsApp conectado e a assistente no ar (DEC-331) | **"Conectado, a assistente está respondendo"**; desconectado (a queda confirmada): **"Desconectado, a assistente parou"**, e ela volta sozinha ao reconectar, sem botão | Conectado; Desconectado | — | — | — | 29 `assistente_estado` (`pausa_motivo` "desconectado"); `cadastro.pausa_conexao_em` (`sql/177`) |
@@ -151,6 +153,8 @@ padrão de nomes da #265 (DEC-239).
 | Criar a conta nova pelo site (o D1) | — | — | **Criar a conta** (o botão do `contratar.html`; a página "Comece os 7 dias grátis") | — | "Código para criar a sua conta na RXSync" | 20 `conta_pedir` e `conta_confirmar`, `sql/136`; DEC-285 |
 | O mínimo da conta nova, no primeiro acesso (o D3) | **Sobre a clínica** (botão "Continuar"; depois, os campos vivem em Assistente e em Agenda › Ajustes da agenda) | — | — | — | — | 29 `conta_minimo`, `sql/136`; DEC-285 |
 | O responsável técnico no D3 (a cláusula 9.2) | **Responsável técnico**, **Registro no conselho** e a caixa "Declaro, como responsável técnico (…), que revisei e aprovo o conteúdo acima…" | — | — | — | — | 29 `conta_minimo`, `sql/151`; DEC-301 |
+| Quem atende e a duração no D3 (o mínimo para oferecer horário) | **Quem atende** e **Duração da consulta** (depois, em Assistente e em Agenda › Ajustes da agenda) | — | — | — | — | 24 `salvar` (`profissionais`, `duracao_padrao_min`); DEC-395 |
+| As consultas já marcadas, antes do número (o passo "Agenda" do primeiro acesso, entre o D3 e o D4) | **As consultas já marcadas** ("Sim, preciso lançar as consultas", "Já lancei todas as consultas marcadas" quando o painel já tem, "Não, a agenda está vazia"; botão **Continuar**); **Lance as consultas já marcadas** (botão **Lançar as consultas**, que abre a Agenda sem conectar, e o link **Mandar as fotos por e-mail**) | — | — | — | o e-mail "Sua conta na RXSync foi criada" e o aviso "Teste novo" (`sql/211`) | 24 `agenda_listar` (só conta as futuras); DEC-395 |
 | O WhatsApp no D3 do cadastro antigo sem o número | **WhatsApp da clínica** | — | — | — | — | 29 `conta_minimo` (`primeiro_numero`), `sql/151`; DEC-301 |
 | O próximo assunto que falta, no Hoje (o D5) | **Próximo passo** (nos "Primeiros passos") | — | — | — | — | — (só na tela, do que o painel já lê); DEC-301 |
 | O que a clínica contrata, antes de pagar (o D6) | **Resumo do contrato** (Prazo e cancelamento, Implantação completa, Limite de mensagens, O que a assistente não faz e o link "Termos de Uso") | — | — | — | — | 24 `assinatura_ver` (a franquia e a Implantação completa); DEC-302 |
@@ -417,8 +421,8 @@ Nível = nível de confirmação (seção 7, regra 8). Workflow 24 quando não d
 | 52 | Novo ou editar tipo (nome, duração, retorno, link, valor) | Médico › Tipos | formulário → folha | 1 | `agenda_tipo_salvar` | dono | rara |
 | 53 | Remover ou reativar tipo | idem | botão | 0 com Desfazer | `agenda_tipo_ativo` | dono | rara |
 | 54 | Horários do médico | Médico | editor · página | 1 | `agenda_grade_medico_salvar` | dono | mensal |
-| 55 | Perguntas antes de agendar | Agenda › Ajustes da agenda › Perguntas antes de agendar (topo) | liga/desliga | 0 | `salvar` (`func_preconsulta`) | dono | uma vez |
-| 56 | Nova ou editar pergunta | idem | formulário → folha | 1 | `agenda_preconsulta_listar`, `agenda_pergunta_salvar` | dono | rara |
+| 55 | Perguntas antes de agendar e, com o Reservio conectado e ela ligada, "Também com o Reservio" (DEC-381) | Agenda › Ajustes da agenda › Perguntas antes de agendar (topo) | liga/desliga | 0 | `salvar` (`func_preconsulta`, `func_preconsulta_reservio`) | dono | uma vez |
+| 56 | Nova ou editar pergunta ("Vale para": geral e os tipos; com o Reservio, geral e os serviços que a assistente oferece, DEC-381) | idem | formulário → folha | 1 | `agenda_preconsulta_listar`, `agenda_pergunta_salvar` (`reservio_servico_id`; com o 12 `status`) | dono | rara |
 | 57 | Remover ou reativar pergunta | idem | botão | 0 com Desfazer | `agenda_pergunta_ativo` | dono | rara |
 | 58 | Não atender em feriados (um controle) | Agenda › Ajustes da agenda › Feriados | liga/desliga | 0 | `salvar` (`func_feriados`; uma chave só desde o `sql/072`, S12) | dono | uma vez |
 | 59 | Estado e cidade, facultativos, "Atendo" | idem | lista com busca e caixas | 1 ("Salvar feriados") | `agenda_feriados_ver`, `agenda_feriados_salvar` | dono | rara |
@@ -457,7 +461,7 @@ Nível = nível de confirmação (seção 7, regra 8). Workflow 24 quando não d
 | 90 | ~~Pausar a assistente~~ (saiu, DEC-334: a pausa é pedida à RXSync, que pausa pela Central) | — | — | — | — | — | — |
 | 91 | ~~Retomar~~ (saiu, DEC-334) | — | — | — | — | — | — |
 | 92 | Testar a assistente | estado no alto e Assistente | botão → janela, depois o link | 2 | `salvar` (pendentes) e 23 `testar` | dono | rara |
-| 93 | ~~Voltar a atender no WhatsApp~~ (saiu, DEC-352: o teste roda em paralelo; o `whatsapp` do 23 só responde `ok` para o painel em cache) | — | — | — | 23 `whatsapp` | — | — |
+| 93 | ~~Voltar a atender no WhatsApp~~ (saiu, DEC-352: o teste roda em paralelo; o `whatsapp` do 23 saiu na DEC-398) | — | — | — | 23 `whatsapp` | — | — |
 | 94 | Sua clínica (7), Jeito de conversar (6), Valores (4), Urgência (6), Limites (3), Informações extras (1) | Assistente, cada assunto | campos · página | salva ao sair | `salvar` | dono | mensal |
 | 94b | Perguntas frequentes (S2, `sql/076`): lista e folha (desde a DEC-187, no arquivo à parte `painel/faq.js`): mudar, remover e adicionar | Assistente › O que ela sabe › Perguntas frequentes | lista · "Salvar as perguntas" | salva a lista inteira, de uma vez | `faq_listar`, `faq_salvar` | dono e equipe | rara |
 | 95 | Lembretes | Assistente › Como ela fala › Mensagens automáticas | várias escolhas | salva na hora | `salvar` (`lembrete_horarios`, `func_lembretes`); a retomada da conversa parada saiu (DEC-272) | dono | rara |
@@ -994,7 +998,7 @@ Cada ponto leva o rótulo dele: [anotação], [risco aceito, DEC-NNN] ou [pendê
 5. **[anotação]** **Frequência estimada.** A coluna "Frequência" da seção 6 é estimativa; o piloto corrige.
 6. **[anotação]** **A busca do painel novo é menor que a do plano:** acha telas, pacientes e consultas; os 74 campos e as ações ficam
    para depois (regra "nada novo").
-7. **[anotação]** **Tamanho:** o painel novo tem **384,7 KB** (393.951 bytes em 18/11/2026; 397,5 KB, 407.025 bytes, depois do PR 1 da auditoria, com a FAQ no `painel/faq.js`; 399,1 KB, 408.726 bytes, antes; 372 KB em 26/10/2026; eram 369 KB na entrega 2): sobram cerca de 15 KB para o limite de 400 KB do `verificar_site.mjs`. O tour, o instalar e as notificações já foram para arquivos à parte (DEC-178); o que crescer vai para um arquivo à parte (DEC-187: o limite continua 400 KB). Antes: abaixo dos 405 KB do painel antigo mas acima da meta "metade" (correção 7 do plano); o
+7. **[anotação]** **Tamanho:** o painel novo tem **358,9 KB** (367.555 bytes em 18/12/2026, depois da DEC-421, que tira na montagem os espaços que não fazem diferença; 397,8 KB, 407.376 bytes, antes dela; 384,7 KB, 393.951 bytes, em 18/11/2026; 397,5 KB, 407.025 bytes, depois do PR 1 da auditoria, com a FAQ no `painel/faq.js`; 372 KB em 26/10/2026; eram 369 KB na entrega 2): sobram cerca de 41 KB para o limite de 400 KB do `verificar_site.mjs`. O tour, o instalar e as notificações já foram para arquivos à parte (DEC-178); o que crescer além disso vai para um arquivo à parte (DEC-187: o limite continua 400 KB). Antes: abaixo dos 405 KB do painel antigo mas acima da meta "metade" (correção 7 do plano); o
    `verificar_site.mjs` trava em 400 KB.
 8. **[anotação]** **Piloto curto:** 30 minutos na clínica de teste, em vez de 1 a 2 semanas (decisão do Jean, 26/10/2026). O que a
    equipe estranhar no uso entra como ajuste num PR do painel; voltar atrás é reverter o PR da troca.
@@ -1008,6 +1012,8 @@ Cada ponto leva o rótulo dele: [anotação], [risco aceito, DEC-NNN] ou [pendê
 
 Decisões do [registro](../decisoes.md) que valem para esta página. Decisão nova que mexe nesta parte do sistema entra aqui também (DEC-008).
 
+- [DEC-384](../decisoes.md#dec-384) · O acabamento da tela das perguntas com o Reservio: o estado e a linha de "O que ela faz" pela `rsvOn()`, o rótulo "Serviço do Reservio" uma vez só e o `status` do 12 só com o Reservio ligado
+- [DEC-421](../decisoes.md#dec-421) · O peso do painel: a montagem tira do código e do estilo os espaços que não fazem diferença (de 407.376 para 367.555 bytes), sem mudar a tela nem o limite
 - [DEC-156](../decisoes.md#dec-156) · Rebranding do front: painel novo em `/painel/`, o Âncora como sistema único, 9 PRs em 5 entregas e nada novo no servidor
 - [DEC-063](../decisoes.md#dec-063) · Recursos por clínica: o plano + liberações (rx_recursos); Enterprise não se libera
 - [DEC-066](../decisoes.md#dec-066) · Central: liga/desliga num toque e confirmação em 3 níveis conferida no servidor

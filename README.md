@@ -88,7 +88,8 @@ Para desfazer: no pull request, botão **Revert**, e depois Merge do pull reques
 
 Cada coisa num lugar, sem repetir:
 
-- **Issue:** uma pendência (bug, melhoria, risco, decisão a tomar). Todas ficam **aqui**, inclusive as que são
+- **Issue:** o detalhe de uma pendência (bug, melhoria, risco, decisão a tomar); a lista do que falta é a
+  saas-standards#88 (ADR 0024). Todas ficam **aqui**, inclusive as que são
   corrigidas no site, porque tudo no `rxsync` é público. Modelo: **New issue › Pendência**.
 - **#89:** o índice de todas as Issues abertas, por prioridade. Sem caixinhas.
 - **Quadro (GitHub Projects):** o andamento de cada Issue, nas colunas A fazer, Esperando decisão, Fazendo (no máximo

@@ -156,7 +156,8 @@ Fornecedores comuns a várias operações:
   convida (DEC-097 e DEC-115).
 - **Dados:** Política v13: e-mail de acesso, resumo da senha (bcrypt), códigos de confirmação (só bcrypt, 10 minutos),
   sessões e aparelhos lembrados (só SHA-256), registro das entradas (entradas, erradas, bloqueios, IP, aparelho e
-  navegador), aceite dos Termos vigentes ao criar a senha (IP e navegador), ações realizadas, solicitações de suporte, avisos
+  navegador), aceite dos Termos vigentes ao criar a senha (IP e navegador), ações realizadas (desde o `sql/231`, DEC-419,
+  com a tela e o nome dos campos salvos; o valor só nos ajustes que não são dado pessoal; nunca o texto digitado), solicitações de suporte, avisos
   operacionais. Código: `painel_*` e `aceites_documentos` (`sql/042`, workflow 29); avisos na Central (Avisos) das alterações
   (DEC-043) e de "criou a senha".
 - **Finalidade:** dar acesso seguro ao painel, operar, proteger e dar suporte.

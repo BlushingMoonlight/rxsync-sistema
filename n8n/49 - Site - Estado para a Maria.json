@@ -1,0 +1,170 @@
+{
+  "id": "4NkrNV8Ap3gE3T8G",
+  "name": "49 - Site - Estado para a Maria",
+  "active": true,
+  "nodes": [
+    {
+      "id": "11e3df28-1cd3-409c-b118-8c134801c006",
+      "name": "Leia-me",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -420,
+        -360
+      ],
+      "parameters": {
+        "width": 680,
+        "height": 300,
+        "content": "## 49 - Estado para a Maria (sql/225, DEC-410)\nA Maria (a agente que atende pela RXSync) pergunta aqui o estado de **uma** clínica ou de **um** lead que ela já conhece, antes de agir (por exemplo, não mandar o `teste.acabando` a quem já contratou). Corpo: `{ \"tipo\": \"clinica\" | \"lead\", \"ref\": \"<código>\" }`, nada mais (`marca` é 400: a marca vem da chave). A `rx_maria_estado_pedido` confere a chave de **leitura** `x-ml-chave` (separada da do 46 e do 48; só o SHA-256 fica no banco), o corpo e o limite, e a `rx_maria_estado` (só SELECT) devolve a lista fixa de campos: nada de paciente, contato, documento, conversa, chave nem valor (da cobrança, só \"em dia\" ou \"atrasada há N dias\"). Cada chamada fica registrada 90 dias, sem a resposta.\nRespostas: 200, 400 (campo), 401 (chave), 404 (quem ela não conhece, igual para \"não existe\"), 429 (60 por minuto; o mesmo código, 1 a cada 10 segundos) e 503 (desligado ou o banco fora).\n**Nasce desligado:** sem `SIM` na chave `maria_estado` da `central_config` (só por SQL num PR), tudo recebe 503. Não guarda execuções."
+      }
+    },
+    {
+      "id": "fd8060c9-7ec9-4851-a5c7-419ca2fa956c",
+      "name": "Webhook (estado)",
+      "webhookId": "bcda69bf-3e2f-40e2-9415-465020aefefe",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -400,
+        0
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "maria/estado",
+        "responseMode": "responseNode",
+        "options": {}
+      }
+    },
+    {
+      "id": "2cc93ca5-400a-44c7-9be4-db95f6a358c2",
+      "name": "Conferir e ler o estado",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
+      "position": [
+        -160,
+        0
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- sql/225 (DEC-410): confere a ligação, a chave de leitura, o corpo e o limite; lê o estado (só SELECT) e registra a\n-- chamada (sem a resposta). Devolve o código HTTP e o corpo da resposta.\nSELECT rx_maria_estado_pedido($1, $2::jsonb) AS r;",
+        "options": {
+          "queryReplacement": "={{ [ String(($json.headers || {})['x-ml-chave'] || ''), JSON.stringify($json.body === undefined ? null : $json.body) ] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
+    },
+    {
+      "id": "c9f23af2-9c69-4add-b9c2-9d52f6f9a07d",
+      "name": "Responder à Maria",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        80,
+        0
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify(($json.r || {}).corpo || { erro: 'indisponivel' }) }}",
+        "options": {
+          "responseCode": "={{ ($json.r || {}).codigo || 503 }}"
+        }
+      }
+    },
+    {
+      "id": "da9c60f0-4b21-46f3-832b-5941dde2eb09",
+      "name": "Conferir erros da rodada",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "onError": "continueRegularOutput",
+      "position": [
+        -420,
+        400
+      ],
+      "parameters": {
+        "jsCode": "// DEC-349 (sql/192): o último ramo de cada gatilho (o n8n 1.x roda os ramos de cima para baixo, um inteiro antes do outro,\n// e para no erro). Devolve os nós que rodaram nesta execução: a rodada só conta para a falha aberta cujo nó está entre\n// eles (o caminho dela; o outro gatilho, outra ação do webhook ou o sub-workflow não fecham a falha de um caminho quebrado).\n// NOS: os nós que \"continuam se falhar\", [nó, saída de erro] (0 = o item com o campo error na saída normal; N = a saída de\n// erro N): se um deles falhou, a rodada não é sucesso. TODOS: os nós do workflow. As duas listas são geradas; o\n// verificar.mjs confere. PORTA: a chamada sem assinatura ou token certo nunca conta (DEC-119).\nconst NOS = [[\"Conferir e ler o estado\", 0]];\nconst TODOS = [\"Webhook (estado)\", \"Conferir e ler o estado\", \"Responder à Maria\"];\nconst PORTA = () => true;\nif (!PORTA()) return [];\nconst rodou = n => { try { return $(n).isExecuted === true; } catch (e) { return false; } };\nconst falhou = ([n, s]) => {\n  try {\n    const x = $(n);\n    if (!x.isExecuted) return false;\n    return s ? x.all(s).length > 0 : x.all().some(i => i && i.json && typeof i.json === 'object' && 'error' in i.json && Object.keys(i.json).length <= 3);\n  } catch (e) { return false; }\n};\nconst comErro = NOS.filter(falhou).map(([n]) => n);\nconst nos = TODOS.filter(n => rodou(n) && !comErro.includes(n));\nreturn [{ json: { workflow: $workflow.name, execucao: String($execution.id || ''), teve_erro: comErro.length > 0, nos: nos.concat(comErro) } }];"
+      }
+    },
+    {
+      "id": "e72f1340-4dff-486f-9b30-6005af206a0a",
+      "name": "Registrar rodada com sucesso",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "executeOnce": true,
+      "onError": "continueRegularOutput",
+      "position": [
+        -160,
+        400
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- DEC-349 (sql/192), o padrão dos monitores de rotina (o recovery threshold do Sentry Crons): soma a rodada só nas falhas\n-- abertas deste workflow cujo nó rodou nesta execução (o caminho dela), uma vez por execução; 3 seguidas, o 01 manda\n-- \"Voltou a funcionar\". Com erro de um nó que \"continua se falhar\", a sequência delas zera. Sem falha aberta, nada.\nSELECT rx_central_rodada_ok($1::text, $2::text, $3::boolean, $4::jsonb) AS falhas_com_sucesso;",
+        "options": {
+          "queryReplacement": "={{ [ $json.workflow, $json.execucao, $json.teve_erro, JSON.stringify($json.nos || []) ] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Conferir erros da rodada": {
+      "main": [
+        [
+          {
+            "node": "Registrar rodada com sucesso",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook (estado)": {
+      "main": [
+        [
+          {
+            "node": "Conferir e ler o estado",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Conferir erros da rodada",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Conferir e ler o estado": {
+      "main": [
+        [
+          {
+            "node": "Responder à Maria",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "saveManualExecutions": false,
+    "saveDataErrorExecution": "none",
+    "saveDataSuccessExecution": "none",
+    "errorWorkflow": "lOXNywTs0XXrWmuu",
+    "timezone": "America/Sao_Paulo",
+    "executionOrder": "v1",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  }
+}

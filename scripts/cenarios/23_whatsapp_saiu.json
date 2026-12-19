@@ -1,0 +1,26 @@
+{
+  "_sobre": "Workflow 23 (DEC-398): a ação \"whatsapp\" (o antigo \"Voltar a atender no WhatsApp\", do painel em cache) saiu: o Porteiro a recusa como as outras ações que não existem, e nada muda no cadastro. (antes: psql -f scripts/cenarios/23_conexao_dados.sql -c \"UPDATE cadastro SET data_golive = '2026-10-01', inbox_id_whatsapp = '501', inbox_id_teste = '502', inbox_id = '502' WHERE cliente_id = 'CLI-CNX-VIVO'\")",
+  "_sessao": "CLI-CNX-VIVO",
+  "inicio": "Webhook",
+  "itens": [
+    {
+      "body": {
+        "acao": "whatsapp"
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-real-ip": "10.0.0.1",
+        "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
+      }
+    }
+  ],
+  "_espera": [
+    "Ação desconhecida",
+    "[{\"inbox_id\":\"502\"}]"
+  ],
+  "_nao_espera": [
+    "Fechar o teste",
+    "voltou a atender"
+  ],
+  "_depois_sql": "SELECT inbox_id FROM cadastro WHERE cliente_id = 'CLI-CNX-VIVO'"
+}

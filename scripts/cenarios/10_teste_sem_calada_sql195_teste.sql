@@ -9,7 +9,7 @@ BEGIN IF NOT COALESCE(p, false) THEN RAISE EXCEPTION 'ERRO: %', p_msg; END IF; R
 CREATE FUNCTION pg_temp.avisos() RETURNS int LANGUAGE sql AS $$
   SELECT count(*)::int FROM central_avisos WHERE cliente_id = 'CLI-T195S' AND tipo LIKE 'calada_%' $$;
 
-INSERT INTO cadastro (cliente_id, nome_exibicao, plano, status, ativo, data_golive, inbox_id, inbox_id_whatsapp, inbox_id_teste, instancia_evolution, token_autoedicao, pausa_conexao_em)
+INSERT INTO cadastro (cliente_id, nome_exibicao, plano, status, ativo, data_golive, inbox_id, inbox_id_whatsapp, inbox_id_teste, instancia_evolution, chave_interna, pausa_conexao_em)
 VALUES ('CLI-T195S', 'Clínica Parada Testando', 'Essencial', 'Ativo', 'NAO', '2026-12-01', '9981', '9981', '9982', 'cli-t195s', 'T195sabcdefghijkmnopqrstuvw', '2026-12-11 18:00');
 
 SELECT rx_mensagem_reservar('9982', 'cw:900001', '7001', 'Channel::WebWidget');

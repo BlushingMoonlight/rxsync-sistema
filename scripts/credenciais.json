@@ -9,7 +9,7 @@
     { "nome": "OpenAI account", "tipo": "openAiApi", "id": "k67qvlMn7T67gGpV", "servico": "OpenAI (áudio e reserva)", "nos": ["httpRequest"], "hosts": ["api.openai.com"] },
     { "nome": "Chatwoot - Bot Assistente RXSync", "tipo": "httpHeaderAuth", "id": "B9FHiff3DGB4kklv", "servico": "Chatwoot (bot)", "nos": ["httpRequest"], "hosts": ["rxsync-chatwoot-7680ea-187-127-49-110.sslip.io"] },
     { "nome": "Chatwoot - Admin", "tipo": "httpHeaderAuth", "id": "t707J3WHA1vwSsiD", "servico": "Chatwoot (admin)", "nos": ["httpRequest"], "hosts": ["rxsync-chatwoot-7680ea-187-127-49-110.sslip.io"] },
-    { "nome": "Asaas Sandbox", "tipo": "httpHeaderAuth", "id": "tpM6JdCUzx0Nx4Js", "servico": "Asaas (cobrança)", "nos": ["httpRequest"], "hosts": ["sandbox.asaas.com", "api.asaas.com"], "url_dinamica": true },
+    { "nome": "Asaas", "tipo": "httpHeaderAuth", "id": "tpM6JdCUzx0Nx4Js", "servico": "Asaas (cobrança)", "nos": ["httpRequest"], "hosts": ["api.asaas.com"], "url_dinamica": true },
     { "nome": "Asaas webhook", "tipo": "httpHeaderAuth", "id": "WqPtNS6y5MDxG3js", "servico": "Asaas (aviso que chega)", "nos": ["webhook"], "hosts": [] }
   ]
 }

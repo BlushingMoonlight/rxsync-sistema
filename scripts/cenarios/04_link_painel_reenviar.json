@@ -31,6 +31,6 @@
     "TkTesteEssabcdefghijkmnopqrs",
     "autoedicao"
   ],
-  "_depois_sql": "SELECT token_autoedicao = 'TkTesteEssabcdefghijkmnopqrs' AS token_igual FROM cadastro WHERE cliente_id = 'CLI-TESTE-ESS'",
+  "_depois_sql": "SELECT chave_interna = 'TkTesteEssabcdefghijkmnopqrs' AS token_igual FROM cadastro WHERE cliente_id = 'CLI-TESTE-ESS'",
   "mostrar_corpo_http": true
 }

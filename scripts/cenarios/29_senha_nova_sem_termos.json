@@ -40,5 +40,5 @@
     "\"termos\":true",
     "\"token_igual\":true,\"codigo_aberto\":true"
   ],
-  "_depois_sql": "SELECT (SELECT token_autoedicao = 'PnlNabcdefghijkmnopqrstuvwxy' FROM cadastro WHERE cliente_id = 'CLI-PNL-N') AS token_igual, (SELECT usado_em IS NULL FROM painel_desafios WHERE finalidade = 'senha') AS codigo_aberto"
+  "_depois_sql": "SELECT (SELECT chave_interna = 'PnlNabcdefghijkmnopqrstuvwxy' FROM cadastro WHERE cliente_id = 'CLI-PNL-N') AS token_igual, (SELECT usado_em IS NULL FROM painel_desafios WHERE finalidade = 'senha') AS codigo_aberto"
 }

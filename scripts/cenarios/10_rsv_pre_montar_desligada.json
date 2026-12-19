@@ -1,0 +1,98 @@
+{
+  "_sobre": "Workflow 10, Montar (DEC-375): com o Reservio pronto, a \"Perguntas antes de agendar\" ligada e a chave própria do Reservio desligada (o padrão), as instruções ficam iguais às de hoje: sem PRÉ-CONSULTA. Dados inventados. (antes: psql -f scripts/cenarios/12_reservio_dados.sql)",
+  "inicio": "Montar",
+  "itens": [
+    {}
+  ],
+  "ate": "Montar",
+  "fixos": {
+    "Ler cadastro": [
+      {
+        "cliente_id": "rsv-cli",
+        "fuso_horario": "America/Sao_Paulo",
+        "func_agendamento": "SIM",
+        "func_feriados": "NAO",
+        "func_briefing": "SIM",
+        "recursos": {
+          "medicos": true,
+          "empilhamento": true,
+          "preconsulta": true
+        },
+        "plano": "Gestao",
+        "func_medicos": "SIM",
+        "reservio": {
+          "estado": "pronto",
+          "servicos": [
+            {
+              "id": "s30",
+              "nome": "Consulta online",
+              "duracao_min": 30,
+              "quando_usar": "consulta online, particular",
+              "convenio": false
+            },
+            {
+              "id": "s55",
+              "nome": "Consulta CarePlus",
+              "duracao_min": 55,
+              "quando_usar": "pacientes CarePlus",
+              "convenio": true
+            }
+          ],
+          "profissionais": [
+            "Dr. Bruno Melo",
+            "Dra. Ana Lima"
+          ]
+        },
+        "func_empilhamento": "SIM",
+        "func_preconsulta": "SIM"
+      }
+    ],
+    "Webhook": [
+      {
+        "body": {
+          "conversation": {
+            "id": 1,
+            "meta": {
+              "sender": {
+                "phone_number": "+5548977776666"
+              }
+            }
+          }
+        }
+      }
+    ],
+    "Verificar silêncio humano": [
+      {
+        "payload": []
+      }
+    ],
+    "Resolver mensagem": [
+      {
+        "mensagem_final": "Oi, quero marcar"
+      }
+    ],
+    "Juntar FAQ": [
+      {
+        "faq": ""
+      }
+    ],
+    "Achar pacientes": [
+      {
+        "payload": []
+      }
+    ],
+    "Ler médicos": [
+      {}
+    ]
+  },
+  "_espera": [
+    "AGENDA PELO RESERVIO (vale acima",
+    "\"empilhar_txt\":\"\""
+  ],
+  "_nao_espera": [
+    "PRÉ-CONSULTA"
+  ],
+  "_ambiente": {
+    "SIMULAR_AGORA": "@DIA+0@T12:00:00-03:00"
+  }
+}

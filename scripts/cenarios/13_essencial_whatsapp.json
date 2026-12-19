@@ -14,7 +14,7 @@
   "ate": "Achar cliente",
   "_espera": [
     "\"ok\":false",
-    "O assistente de gestão pelo WhatsApp faz parte do plano Gestão Inteligente. Pelo painel, ele continua no seu plano."
+    "O assistente de gestão pelo WhatsApp faz parte do plano Gestão. Pelo painel, ele continua no seu plano."
   ],
   "_nao_espera": [
     "\"ok\":true"

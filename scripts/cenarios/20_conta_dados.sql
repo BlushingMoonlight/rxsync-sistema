@@ -3,7 +3,7 @@
 --   CLI-CT-T: clínica em teste com o WhatsApp 41 99999-0404 (a regra de um teste por WhatsApp).
 --   CLI-CT-A: clínica no ar com o e-mail ativo@clinica-conta.test (o e-mail que já tem conta).
 --   CLI-CT-M: conta nova (Em teste, sem plano), antes do mínimo; o cenário do 29 abre a sessão do dono ("_sessao").
-INSERT INTO cadastro (cliente_id, representante_nome, email, telefone, produto, status, ativo, modalidade, plano, token_autoedicao, data_golive, onboarding_status, data_aceite)
+INSERT INTO cadastro (cliente_id, representante_nome, email, telefone, produto, status, ativo, modalidade, plano, chave_interna, data_golive, onboarding_status, data_aceite)
 VALUES ('CLI-CT-L', 'Bruno Inventado', 'lead@clinica-conta.test', '41999990303', 'RXSync', 'Lead sem aceite', 'NAO', '', '', '', '', '', ''),
        ('CLI-CT-T', 'Carla Inventada', 'teste@clinica-conta.test', '41999990404', 'RXSync', 'Em teste', 'NAO', 'teste', '', 'CtTabcdefghijkmnopqrstuvwxyz', '', 'Minimo', '2026-12-01 10:00:00'),
        ('CLI-CT-A', 'Davi Inventado', 'ativo@clinica-conta.test', '41999990606', 'RXSync', 'Ativo', 'SIM', 'contratado', 'Essencial', 'CtAabcdefghijkmnopqrstuvwxyz', '2026-10-01 10:00:00', 'Concluido', '2026-09-20 10:00:00'),

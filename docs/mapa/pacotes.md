@@ -127,7 +127,7 @@ pacientes (P06), a FAQ (P02), o link de pagamento (P08, `rx_pagamento_a_enviar`)
 você" aparece em Hoje (P09).
 
 **Testes:** cenários `10_*` (75), `10_agenda_regras_teste.sql`, `10_chamado_resposta_teste.sql`, `10_remarcar_teste.sql`,
-`24_faq_painel_teste.sql`; no painel, `painel_faq`, `painel_precisam`, `painel_conversa`, `painel_pausa_acessos`.
+`24_faq_painel_teste.sql`; no painel, `painel_faq`, `painel_precisa`, `painel_conversa`, `painel_pausa_acessos`.
 **Sem teste:** a resposta real da OpenAI (o simulador devolve respostas fixas) e a transcrição de áudio de verdade.
 
 **Mapa:** [atendimento](atendimento.md) (10), [jornadas](jornadas.md) 1, 9 e 10.
@@ -323,7 +323,7 @@ indicadores são deste pacote) e `29_*` (69); no painel, `painel_entrada`, `pain
 **Fronteiras:** recebe o cadastro do P01; a fila `central_pedidos_asaas` e os combinados são da Central (P13); o 31
 encerra contratos e apaga dados junto do P12 e do P19 (`rx_clinica_apagar`); os preços vão ao site (P01).
 
-**Testes:** cenários `30_*` (21), `31_*` (26), `30_pix_fora_do_asaas_teste.sql`. **Sem teste:** o Asaas de verdade
+**Testes:** cenários `30_*` (21), `31_*` (26). O teste do `sql/084` saiu em 19/12/2026 (o SQL já rodou em produção e acha a clínica pelo nome real). **Sem teste:** o Asaas de verdade
 (produção).
 
 **Mapa:** [financeiro](financeiro.md) (30 e 31), [planos](planos.md), [clientes](clientes.md) (ciclo de vida).
@@ -446,7 +446,7 @@ avisos.
 é usado pelo 10, 13, 23 e 03.
 
 **Testes:** cenários `00_*` (9), `01_*` (5), `02_*` (13), `testar_assinaturas.mjs`, `testar_publicacao.mjs`,
-`conferir_publicacao.mjs`, `vapid_teste.mjs`; os próprios verificadores. **Sem teste:** a publicação contra o n8n de
+`testar_retentativa.mjs`, `conferir_publicacao.mjs`, `vapid_teste.mjs`; os próprios verificadores. **Sem teste:** a publicação contra o n8n de
 verdade (só na `main`).
 
 **Mapa:** [sistema](sistema.md), [inventário](../inventario.md).

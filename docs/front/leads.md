@@ -151,3 +151,42 @@ O Jean aprovou todas as sugestões em 05/12/2026 ([DEC-264](../decisoes.md#dec-2
 - Q-LD-4 → DEC-264: um lead por pessoa (o mesmo telefone ou e-mail).
 - Q-LD-5 → DEC-264: Leads na barra do celular e no trilho do iPad, entre Clientes e Avisos.
 - Q-LD-6 → DEC-264: as metas da medição, revistas depois de um mês de dados.
+
+## 7. O funil inteiro (DEC-407, `sql/224`)
+
+**O que estava fora do lugar:** a clínica que terminou o cadastro e foi ao ar em teste sumia dos Leads (sem lead antes)
+ou ia a Encerrados como "virou cliente"; o Jean não via, numa tela, quem está em cada passo do lead ao pagamento.
+
+**Pesquisa:** os CRMs de SaaS com teste grátis seguem o mesmo caminho (o lead, o teste, a contratação, ganho ou
+perdido; HubSpot, Pipedrive e o noCRM.io usam etapas em colunas ou em filtros). O mais simples para o celular é a fila
+de etapas com o número de cada uma e a lista da etapa escolhida, como os filtros que a seção já tinha; o quadro em
+colunas não cabe em 390 px e pede arrastar, e aqui a etapa vem do que aconteceu, não de um toque.
+
+**O fluxo (quem, o quê, em que ordem, onde, quantos toques):**
+
+```mermaid
+flowchart LR
+  L[Sem resposta] -->|"Já respondi"| C[Em conversa]
+  L -->|criou a conta| T[Em teste]
+  C -->|criou a conta| T
+  T -->|pagou| P[Contratou]
+  L -->|"Encerrar o lead"| E[Encerrados]
+  C -->|"Encerrar o lead"| E
+  T -->|o teste terminou| E
+  P -->|cancelou| E
+```
+
+- **Quem:** o Jean, na Central › Leads (Operação), no celular, no iPad e no computador.
+- **Os dados:** a `rx_leads_funil` (o servidor, `rx_central_leads`, ação `leads`), uma linha por pessoa ou clínica,
+  com a etapa e a situação; lê a `rx_leads` (as fontes e as marcas, como antes) e o `cadastro` (as clínicas que
+  aceitaram os Termos). Nada é gravado de novo.
+- **A regra das etapas (a mesma da Central):** sem clínica, a etapa é o estado do lead; com a clínica, Em teste é o
+  teste grátis em curso (`rx_teste_em_curso`), Contratou é a contratada que não cancelou, e o teste que terminou sem
+  contratar e a contratada cancelada vão a Encerrados. A situação no item é a da ficha (`rx_central_situacao`). Ficam
+  fora a interna, a marcada como teste e as outras que não contam nos totais (`rx_clinica_nos_totais`).
+- **Os toques:** abrir Leads (1) → a etapa (1) → a pessoa (1): o lead, com "Abrir a ficha" quando já é clínica; a
+  clínica sem lead ("Conta criada no site") abre direto a ficha. "WhatsApp" e "Já respondi" ficam só em Sem resposta e
+  Em conversa.
+
+**O encaixe:** a mesma seção, o mesmo molde (filtros com o número e a lista), as etapas com os nomes do dicionário
+("Em teste", a situação "Em teste até dd/mm/aaaa"); a etapa sempre em palavra, além da cor.

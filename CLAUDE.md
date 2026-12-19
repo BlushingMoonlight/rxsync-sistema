@@ -10,7 +10,7 @@ Este repositório segue os padrões de `saas-standards` (fonte única da verdade
 - **Alinhamento perfeito:** o PR escreve a doc no estado de **depois do merge** ("saiu", "concluída", nunca "aberto" sobre si mesmo); o último PR de um trabalho fecha tudo; Issues e índice são atualizados logo depois do merge.
 - **Transversal é ADR; local é DEC; ADR vence DEC.**
 - **Banco:** mora no projeto de cada um no Dokploy, no Postgres do modelo "n8n with Postgres", num banco separado do banco do n8n (ADR 0012). **Sem Supabase.** Mudança de banco só por plano aprovado — não migre nem adapte por conta própria.
-- **Tarefas do Jean:** a lista única do que o Jean faz à mão é a Issue "Tarefas do Jean" do `saas-standards` (saas-standards#2, ADR 0015); só o orquestrador escreve nela. A sessão não mantém lista própria: termina cada resultado com "O que o Jean faz à mão", só o obrigatório, passo a passo.
+- **Uma lista só:** tudo o que falta, de todos os projetos (inclusive o que o Jean faz à mão), mora só na Issue saas-standards#88 (ADR 0024); só o orquestrador escreve nela, e nenhum outro arquivo guarda pendência. A sessão não mantém lista própria: termina cada resultado com "O que o Jean faz à mão", só o obrigatório, passo a passo.
 - **GitHub Actions econômico (ADR 0016):** todo workflow de PR com `concurrency` e `cancel-in-progress` (a publicação e a cópia não cancelam), `timeout-minutes`, `paths` nos testes pesados (os de tela só quando mexe em tela; PR só de `docs/` roda só a conferência leve), o leve antes do pesado, cache, só `ubuntu-latest` e rotina agendada no mínimo necessário.
 - **Começo, meio e fim (ADR 0018):** todo prompt diz quando está pronto; chegou lá, pare e responda. Achado novo que não impede o fim vai para as Pendências do PR, não vira trabalho agora (só segurança, dado de terceiro, cliente parado ou dinheiro entram na hora). No máximo 3 itens por prompt e teto duro de 1 hora: perto disso, abra o PR com o que está pronto, liste o que faltou e pare; uma rodada de revisor por PR e só os testes do que mudou; o cliente esperando vem antes da melhoria; abra o PR e pare, sem esperar a CI longa.
 - **Recurso compartilhado: pare e pergunte.** A VPS da Hostinger e o Dokploy são de todos os projetos (ADR 0011); dentro deles, cada projeto tem o seu n8n, banco e Evolution, sem nada dividido entre projetos. A "Central RXSync" é o painel admin do RXSync e **fica**.
@@ -38,8 +38,9 @@ modelo de PR). DEC-192.
   `saas-standards`), com a CI verde e o revisor sem bloqueio; PR que apaga dado em produção precisa antes do ok do Jean
   e do snapshot da Hostinger do dia (DEC-222, ADR 0008).
 - Antes de abrir o PR: `node scripts/verificar.mjs`.
-- Issues: só neste repositório (o `rxsync` é público), no modelo `.github/ISSUE_TEMPLATE/pendencia.md`, com uma
-  etiqueta de prioridade (P1 a P4), uma de tipo e as de área; toda Issue nova entra no índice da #89. As etiquetas
+- Issues: só neste repositório (os dois repositórios da RXSync são públicos; aqui, sem dado de terceiro), no modelo `.github/ISSUE_TEMPLATE/pendencia.md`, com uma
+  etiqueta de prioridade (P1 a P4), uma de tipo e as de área; toda Issue nova entra no índice da #89. As Issues guardam o detalhe: a lista do que falta é a saas-standards#88
+  (ADR 0024). As etiquetas
   mudam em `.github/etiquetas.json` (Action "Sincronizar etiquetas").
 - Decisões: toda decisão nova entra em `docs/decisoes.md` (próximo `DEC-NNN` no topo do arquivo, com a linha na tabela
   "Índice"), no mesmo PR que a aplica; Issues e PRs citam o número; decisão que muda outra marca a antiga como
@@ -74,7 +75,7 @@ modelo de PR). DEC-192.
 
 ## SQL e banco
 
-- `sql/`: próximo número livre (`NNN_assunto.sql`; olhe a pasta: em 11/12/2026, o 188; o 140 ficou vago, DEC-288). Um arquivo aplicado nunca é editado; para corrigir, crie outro. Sem `BEGIN/COMMIT` (o
+- `sql/`: próximo número livre (`NNN_assunto.sql`; olhe a pasta: em 19/12/2026, o 236 (o 235 é da DEC-426; o 234 é da DEC-425; o 233 é da DEC-424; o 206 ficou vago: era do #429, que fechou; o 232 é da DEC-422; o 231 é da DEC-419; o 230 é da DEC-418; o 229 é da DEC-417; o 228 é da DEC-415; o 227 é da DEC-413; o 226 é da DEC-411; o 225 é da DEC-410; o 224 é da DEC-407; o 223 é da DEC-406; o 222 é a cópia dos lugares do assistente da Central, gerada; o 221 é da DEC-405; o 220 é da DEC-404; o 219 é da DEC-403; o 218 é da DEC-402; o 217 é da DEC-401; o 216 é da DEC-399; o 215 é da DEC-398; o 214 é da DEC-397; o 212 e o 213 são da DEC-396; o 207 e o 208 são da DEC-391; o 209, da DEC-392; o 210, da DEC-394; o 211, da DEC-395); o 140 ficou vago, DEC-288). Um arquivo aplicado nunca é editado; para corrigir, crie outro. Sem `BEGIN/COMMIT` (o
   arquivo inteiro já roda numa transação). Evite `CREATE INDEX CONCURRENTLY`. Do `sql/054` em diante, os dois primeiros
   comandos são `SET LOCAL lock_timeout = '5s';` e `SET LOCAL statement_timeout = '60s';` (até 5 minutos), DEC-122.
 - Cada `sql/` novo segue o modelo do `sql/historico/` (a estrutura até a criação do repositório; ordem e origem no

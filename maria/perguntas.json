@@ -256,6 +256,30 @@
     {
       "pergunta": "os números da equipe são tratados como paciente?",
       "resposta": "R-041"
+    },
+    {
+      "pergunta": "minha agenda é de papel, vocês importam?",
+      "resposta": "R-042"
+    },
+    {
+      "pergunta": "tenho tudo num caderno, como passo as consultas marcadas?",
+      "resposta": "R-042"
+    },
+    {
+      "pergunta": "dá pra separar a minha agenda da agenda da técnica, em dias diferentes?",
+      "resposta": "R-043"
+    },
+    {
+      "pergunta": "cada profissional pode ter a sua agenda?",
+      "resposta": "R-043"
+    },
+    {
+      "pergunta": "mandei uma mensagem automática de boas festas no whatsapp da clínica, atrapalha a assistente?",
+      "resposta": "R-044"
+    },
+    {
+      "pergunta": "posso deixar a mensagem de ausência do whatsapp business ligada com a assistente?",
+      "resposta": "R-044"
     }
   ]
 }

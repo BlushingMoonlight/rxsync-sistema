@@ -5,9 +5,12 @@
 // Se o arquivo diz "active": true, o workflow fica ativo (e é religado para valer a versão nova).
 // Sub-workflow chamado pelo nome ("nome:NN - Área - Nome") vira o código real; o chamado é publicado e ligado antes, e
 // quem o chama é religado depois (n8n_api.mjs e o fim deste arquivo).
+// Falha de rede (DEC-387): ler, gravar por cima, ligar e desligar tentam de novo com espera crescente
+// (scripts/retentativa.mjs); criar um workflow novo também, mas antes de mandar de novo relê a lista e procura pelo nome,
+// para não criar dois (criarWorkflow, no n8n_api.mjs; #499, DEC-423).
 import fs from 'node:fs'; import path from 'node:path';
 import { randomBytes } from 'node:crypto';
-import { api, listarWorkflows, corpoWorkflow, SETTINGS_BASICAS, exigirConfig, resolverSubworkflows, ordenarPorChamadas, nomesChamados } from './n8n_api.mjs';
+import { api, criarWorkflow, listarWorkflows, corpoWorkflow, SETTINGS_BASICAS, exigirConfig, resolverSubworkflows, ordenarPorChamadas, nomesChamados } from './n8n_api.mjs';
 
 // O git escreve nomes com acento entre aspas e com códigos ("n8n/30 - Financeiro - Cobran\303\247a Asaas.json").
 // Isto volta ao nome normal. Sem isso, os workflows com acento no nome eram pulados sem aviso.
@@ -46,11 +49,14 @@ if (!arquivos.length) { console.log('Nenhum workflow para publicar.'); process.e
 exigirConfig();
 console.log('Vou publicar:\n' + arquivos.join('\n'));
 
-const vivos = await listarWorkflows();
+// Na falha de rede e no 502/503/504, os pedidos que podem ser repetidos tentam de novo (DEC-387); criar um workflow, só
+// depois de procurar pelo nome (DEC-423).
+const R = { repetir: true };
+const vivos = await listarWorkflows(R);
 let falhas = 0;
 const problema = (titulo, msg) => { falhas++; console.log(`::error title=${titulo}::${String(msg).replace(/\n/g, ' ')}`); };
 const ativar = async (id, nome) => {
-  try { await api('POST', `/workflows/${id}/activate`); }
+  try { await api('POST', `/workflows/${id}/activate`, undefined, R); }
   catch (e) { throw new Error(`"${nome}" ficou DESLIGADO no n8n (o n8n recusou ligar: ${e.message})`); }
   const v = vivos.find(x => x.id === id); if (v) v.active = true;
 };
@@ -100,27 +106,29 @@ for (const { arq, w: lido } of fila) {
     // O caminho do MCP Server Trigger (o 07, DEC-353) fica só no n8n e no app do Claude: no git, o marcador. Publica com o
     // caminho que o nó já tem no n8n; o gatilho novo ganha um caminho longo e aleatório. O caminho nunca é impresso.
     if (w.nodes.some(n => n.type === MCP_TRIGGER)) {
-      const vivo = alvo ? await api('GET', `/workflows/${alvo.id}`) : null;
+      const vivo = alvo ? await api('GET', `/workflows/${alvo.id}`, undefined, R) : null;
       for (const n of w.nodes.filter(x => x.type === MCP_TRIGGER)) {
         const atual = String((vivo?.nodes || []).find(x => x.name === n.name && x.type === MCP_TRIGGER)?.parameters?.path || '');
         n.parameters = { ...n.parameters, path: atual && atual !== MARCADOR_MCP ? atual : 'rx-' + randomBytes(24).toString('hex') };
       }
     }
     // Manda as configurações completas; se esta versão do n8n recusar alguma, manda só as básicas.
+    // O PUT tenta de novo na queda; o POST (criar) também, pela criarWorkflow, que procura pelo nome antes (DEC-423).
     const enviar = async (metodo, caminho) => {
-      try { return await api(metodo, caminho, corpoWorkflow(w)); }
-      catch (e) { if (!/HTTP 400/.test(e.message) || !/propert/i.test(e.message)) throw e; return await api(metodo, caminho, corpoWorkflow(w, SETTINGS_BASICAS)); }
+      const mandar = corpo => metodo === 'POST' ? criarWorkflow(corpo) : api(metodo, caminho, corpo, { repetir: true });
+      try { return await mandar(corpoWorkflow(w)); }
+      catch (e) { if (!/HTTP 400/.test(e.message) || !/propert/i.test(e.message)) throw e; return await mandar(corpoWorkflow(w, SETTINGS_BASICAS)); }
     };
     let id, estavaAtivo = false;
     if (alvo) {
       id = alvo.id; estavaAtivo = !!alvo.active;
       if (estavaAtivo) {
         // Sub-workflow em uso por quem está ligado: se o n8n não deixar desligar, grava por cima e liga de novo abaixo.
-        try { await api('POST', `/workflows/${id}/deactivate`); }
+        try { await api('POST', `/workflows/${id}/deactivate`, undefined, R); }
         catch (e) { if (!chamados.has(w.name)) throw e; console.log(`::notice title=n8n::${w.name}: o n8n não deixou desligar (sub-workflow em uso); gravo por cima e publico de novo.`); }
       }
       try { await enviar('PUT', `/workflows/${id}`); }
-      catch (e) { if (estavaAtivo) await api('POST', `/workflows/${id}/activate`).catch(() => {}); throw e; }  // falhou: religa a versão que estava no ar
+      catch (e) { if (estavaAtivo) await api('POST', `/workflows/${id}/activate`, undefined, R).catch(() => {}); throw e; }  // falhou: religa a versão que estava no ar
       alvo.active = false;
     } else {
       const novo = await enviar('POST', '/workflows');

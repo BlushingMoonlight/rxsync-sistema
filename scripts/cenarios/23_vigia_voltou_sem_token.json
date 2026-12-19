@@ -1,0 +1,54 @@
+{
+  "_sobre": "Workflow 23 (DEC-423): o WhatsApp voltou depois de uma queda em close em que a vigia não pediu o connect (a instância estava sem o token). Esperado: o aviso de que voltou diz que a vigia não pediu o connect; a hora da volta não conta como retomada (retomada_voltou_em vazio). (antes: psql -c \"INSERT INTO estado_workflows (workflow, chave, valor) VALUES ('23_conexao', 'pag-ess', jsonb_build_object('falhas', 1, 'avisado', false, 'desde', '28/11/2026, 10:00:00'))\")",
+  "inicio": "Mudou a conexão?",
+  "itens": [
+    {
+      "data": "[{\"name\": \"pag-ess\", \"connectionStatus\": \"open\", \"ownerJid\": \"5548999990000@s.whatsapp.net\"}]"
+    }
+  ],
+  "fixos": {
+    "Quem vigiar": [
+      {
+        "cliente_id": "pag-ess",
+        "nome": "Clínica Pagamento Essencial",
+        "instancia": "pag-ess",
+        "numero": "5548999990000",
+        "email": "ess@clinica.test",
+        "alerta": "",
+        "representante": "Dra. Ana",
+        "_conexao": {
+          "falhas": 3,
+          "avisado": true,
+          "desde": "28/11/2026, 10:00:00",
+          "retomou": true,
+          "retomou_em": "2026-11-28T13:30:00.000Z",
+          "retomou_sem_token": true
+        }
+      }
+    ],
+    "Estado (vigia)": [
+      {
+        "instance": {
+          "state": "open"
+        }
+      }
+    ],
+    "Ler motivo (vigia)": [
+      {
+        "data": "[{\"name\": \"pag-ess\", \"connectionStatus\": \"open\", \"ownerJid\": \"5548999990000@s.whatsapp.net\"}]"
+      }
+    ]
+  },
+  "mostrar_corpo_http": true,
+  "_espera": [
+    "Notificar (conexão)",
+    "A vigia não pediu o connect nesta queda (a instância estava sem o token): voltou sem ele.",
+    "Banco depois: [{\"voltou\":false,\"retomou\":null}]"
+  ],
+  "_nao_espera": [
+    "instance/connect",
+    "Avisar a clínica (WhatsApp caiu)",
+    "A volta veio depois do connect"
+  ],
+  "_depois_sql": "SELECT (valor->>'retomada_voltou_em') IS NOT NULL AS voltou, valor->>'retomou' AS retomou FROM estado_workflows WHERE workflow = '23_conexao' AND chave = 'pag-ess'"
+}

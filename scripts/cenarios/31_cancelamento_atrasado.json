@@ -1,0 +1,75 @@
+{
+  "_sobre": "Workflow 31 (DEC-391, as Pendências do #502): o cancelamento agendado para 01/10 só saiu em 20/10 (sem o endereço do Asaas vindo do banco, o 31 deixou o cancelamento para a próxima rodada por 19 dias). O e-mail de cancelamento informa que os dados são apagados depois de 15 dias, a partir de hoje (apagar_em 04/11). O \"Marcar cancelado\" grava o cancelar_em com o dia em que o cancelamento saiu (20/10): o prazo do apagar (15 dias a partir do cancelar_em, no \"Decidir\") conta dali, e a clínica nunca é apagada antes da data informada a ela. Antes, com o cancelar_em de 01/10, ela seria apagada na rodada seguinte (19 dias depois do agendado). No dia agendado, o cancelar_em fica o mesmo (31_f02_cancelar_404). (antes: psql -c \"INSERT INTO cadastro (cliente_id, email, status, ativo, asaas_assinatura_id, cancelar_em) VALUES ('CLI-ATR', 'atr@clinica.test', 'Ativo', 'SIM', 'sub_atr', '2026-10-01')\")",
+  "inicio": "Cancelar assinatura no Asaas",
+  "itens": [
+    {
+      "acao": "cancelar",
+      "cliente_id": "CLI-ATR",
+      "nome_exibicao": "Clínica Atrasada",
+      "api": "https://api.asaas.com/v3",
+      "asaas_assinatura_id": "sub_atr",
+      "asaas_taxa_id": "",
+      "hoje": "2026-10-20",
+      "instancia": "",
+      "apagar_em": "04/11/2026",
+      "cancelar_em": "2026-10-01",
+      "email": "atr@clinica.test",
+      "representante": "Ana Inventada"
+    }
+  ],
+  "fixos": {
+    "O que fazer?": [
+      {
+        "acao": "cancelar",
+        "cliente_id": "CLI-ATR",
+        "nome_exibicao": "Clínica Atrasada",
+        "api": "https://api.asaas.com/v3",
+        "asaas_assinatura_id": "sub_atr",
+        "asaas_taxa_id": "",
+        "hoje": "2026-10-20",
+        "instancia": "",
+        "apagar_em": "04/11/2026",
+        "cancelar_em": "2026-10-01",
+        "email": "atr@clinica.test",
+        "representante": "Ana Inventada"
+      }
+    ]
+  },
+  "simular": {
+    "Cancelar assinatura no Asaas": [
+      {
+        "statusCode": 200
+      }
+    ],
+    "Desconectar WhatsApp": [
+      {
+        "statusCode": 200
+      }
+    ],
+    "Enviar cancelamento": [
+      {
+        "id": "e1"
+      }
+    ],
+    "Notificar (cancelado)": [
+      {
+        "ok": true
+      }
+    ]
+  },
+  "ate": "Notificar (cancelado)",
+  "mostrar_corpo_http": true,
+  "_espera": [
+    "Marcar cancelado",
+    "\"cancelar_em\":\"2026-10-20\"",
+    "Cancelamento concluído",
+    "Nos próximos 15 dias",
+    "\"status\":\"Cancelado\",\"cancelar_em\":\"2026-10-20\""
+  ],
+  "_depois_sql": "SELECT status, cancelar_em FROM cadastro WHERE cliente_id = 'CLI-ATR'",
+  "_nao_espera": [
+    "❌ Erro",
+    "2026-10-01\"}",
+    "NÃO cancelou"
+  ]
+}

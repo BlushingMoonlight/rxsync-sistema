@@ -32,7 +32,9 @@
 - [ ] Formulário em uma coluna; um jeito de salvar por seção.
 - [ ] Site: a ordem da P7 e uma chamada só por página.
 - [ ] Texto na linguagem do CFM: sem "melhor", "garante", "100%" nem promessa de resultado.
-- [ ] Números tabulares; gráfico de barra ou linha; estado com cor, ícone e palavra; animação até 300 ms.
+- [ ] Números tabulares; gráfico de barra ou linha; estado com cor, ícone e palavra; animação até 250 ms.
+- [ ] Site: o conferidor de SEO "tudo igual" (ou a referência gravada de novo, dito no resumo) e a velocidade sem piorar.
+- [ ] Ajuste só visual: o fluxo da tela conferido contra as diretrizes, sem mudar texto, seção, nome de botão nem caminho.
 
 ## Issue que resolve
 

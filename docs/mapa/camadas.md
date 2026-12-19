@@ -11,16 +11,20 @@ pela DEC-221, #267): o workflow 42, as 5 tabelas `demo_*`, as 8 funções `demo_
 **A prospecção saiu em 01/12/2026** (DEC-224, #295; o n8n, os cenários e as credenciais recontados nesse dia): os
 workflows 50 a 54, a seção da Central e o pacote P14. As 27 tabelas `prosp_*`, as 126 funções, os 3 gatilhos e as 5
 sequências dela saíram no `sql/112` (o último PR do trabalho; banco recontado em 01/12/2026 com todos os `sql/` até o 112).
+**Os totais recontados em 19/12/2026** (os workflows, os nós, os SQL, as tabelas, as funções, os gatilhos, os cenários e os
+scripts, pelos comandos de "Como recontar", no fim desta página, com o banco-modelo até o `sql/231`). As listas por
+pacote abaixo (tabelas, funções, gatilhos e workflows) são as de 01/12/2026 e não trazem o que entrou depois: o total de
+hoje é o do Resumo e da Conferência; para o número de outro dia, rode o comando.
 
 ## Resumo
 
 | # | Camada | O que entra | Totais | Teste automático |
 | --- | --- | --- | --- | --- |
-| 1 | n8n | os workflows inteiros: lógica, nós, ligações, credenciais pelo nome, tratamento de erro, horários | 27 workflows, 1009 nós | 717 cenários do simulador (todos os workflows têm ao menos 1) |
-| 2 | Banco (Postgres) | os SQL, tabelas, funções, gatilhos e prazos de limpeza | 112 SQL + 11 do histórico + 1 de instalação; 76 tabelas; 307 funções; 11 gatilhos; 24 prazos | 23 testes de SQL, a reaplicação do último SQL e o `verificar.mjs` |
-| 3 | Interface | site público, painel da clínica e Central | 25 páginas + 6 guias montados; 45 telas do painel (43 rotas, a entrada e o chat); 16 telas da Central (a Prospecção saiu, DEC-224; as 5 páginas da demonstração por link saíram na DEC-214) | 60 scripts do `rxsync` (testes de tela, CSP e o `verificar_site.mjs`) |
+| 1 | n8n | os workflows inteiros: lógica, nós, ligações, credenciais pelo nome, tratamento de erro, horários | 36 workflows, 1288 nós (sem as notas) | 1.261 cenários do simulador (todos os workflows têm ao menos 1) |
+| 2 | Banco (Postgres) | os SQL, tabelas, funções, gatilhos e prazos de limpeza | 221 SQL + 11 do histórico + 1 de instalação; 97 tabelas; 558 funções; 28 gatilhos; 24 prazos (de 01/12/2026) | 93 testes de SQL, a reaplicação do último SQL e o `verificar.mjs` |
+| 3 | Interface | site público, painel da clínica e Central | 25 páginas + 6 guias montados; 45 telas do painel (43 rotas, a entrada e o chat); 16 telas da Central (a Prospecção saiu, DEC-224; as 5 páginas da demonstração por link saíram na DEC-214) | 83 scripts do `rxsync` (testes de tela, CSP e o `verificar_site.mjs`) |
 | 4 | Textos que saem para as pessoas | e-mails, mensagens do WhatsApp ao paciente e à clínica, avisos internos e notificações, os prompts que geram texto | 26 nós de e-mail em 13 workflows + 12 SQL com a moldura; 31 nós de mensagem no WhatsApp (24 pelo Chatwoot e os da Evolution; os 51 e 52 saíram, DEC-224); 85 chamadas de aviso interno; 5 prompts de IA | os cenários conferem trechos; 2 testes de e-mail; o `verificar.mjs` (moldura, destino, caminhos, frases do CFM) |
-| 5 | GitHub e automações | Actions, scripts, verificadores, simulador, modelos | 6 Actions (5 aqui, 1 no site com 3 trabalhos); 20 scripts aqui e 60 no site; 717 cenários e 40 SQL de cenário; 2 modelos de PR e 1 de Issue | `testar_publicacao`, `testar_assinaturas`, `vapid_teste`, `trava_email_teste` |
+| 5 | GitHub e automações | Actions, scripts, verificadores, simulador, modelos | 6 Actions (5 aqui, 1 no site com 3 trabalhos); 28 scripts aqui e 83 no site; 1.261 cenários e 115 SQL de cenário (93 deles, testes de SQL); 2 modelos de PR e 1 de Issue | `testar_publicacao`, `testar_assinaturas`, `vapid_teste`, `trava_email_teste` |
 | 6 | Serviços de fora e configurações | Evolution, Chatwoot, Asaas (RXSync e o das clínicas), Resend, OpenAI, Reservio, Google, BrasilAPI, GitHub, servidor (Hostinger e Dokploy), domínio e DNS | 13 serviços (a SerpAPI saiu, DEC-224); 8 credenciais do n8n pelo nome; os lugares fora do código que guardam o endereço do n8n | nenhum (o simulador finge os serviços); o resto é a lista de conferência do Jean |
 | 7 | Documentos | Termos, Política, mapa, decisões, catálogo, LGPD, inventário e os CLAUDE.md | 9 versões dos Termos; a Política (v26); 16 páginas do mapa; 226 decisões; 6 documentos da LGPD (o teste de balanceamento da prospecção saiu com o `sql/112`); 4 do front; 21 auditorias | o `verificar.mjs` e o `verificar_site.mjs` conferem caminhos, nomes, versões e números de achado; o resto é leitura |
 | 8 | Limpeza e organização | atravessa as outras: remove o que não tem uso (com prova) e arruma só a superfície (documentos, índices, README, CLAUDE.md, Issues e etiquetas) | nenhuma peça nova; os candidatos estão abaixo e na seção "Peças mortas ou sem uso" do [pacotes.md](pacotes.md) | os testes de todas as camadas, rodados antes e depois de cada remoção |
@@ -33,10 +37,10 @@ outras camadas mostraram que não tem uso.
 
 ## 1. n8n
 
-**27 workflows, 1009 nós** (contados em 01/12/2026), todos ligados, todos com o tratamento de erro apontando para o 01 (menos o próprio 01).
+**36 workflows, 1288 nós sem as notas** (recontados em 19/12/2026; a tabela abaixo é a de 01/12/2026, com 27), todos ligados, todos com o tratamento de erro apontando para o 01 (menos o próprio 01).
 Credenciais (pelo nome, como estão nos nós): `Postgres RXSync` (233 nós), `Evolution API` (25 nós em 7 workflows, contados
 em 07/12/2026; era também a senha do `/notificar`, do 02, e das ferramentas da IA do 10 e do 12: desde a DEC-296, só nos
-nós que chamam a Evolution, no 05, 10, 12, 13, 23, 25 e 31), `Chatwoot - Bot Assistente RXSync` (35), `Resend` (27), `Asaas Sandbox` (25), `OpenAI account` (10),
+nós que chamam a Evolution, no 05, 10, 12, 13, 23, 25 e 31), `Chatwoot - Bot Assistente RXSync` (35), `Resend` (27), `Asaas` (25), `OpenAI account` (10),
 `Chatwoot - Admin` (9) e `Asaas webhook` (1). A `SerpAPI account` só a prospecção usava (o Jean a apaga, DEC-224).
 
 | Nº | Nome | Nós | Gatilhos (webhook e horário) | Credenciais | Pacote | Cenários |
@@ -57,14 +61,14 @@ nós que chamam a Evolution, no 05, 10, 12, 13, 23, 25 e 31), `Chatwoot - Bot As
 | 21 | Clientes - Liberar onboarding | 9 | a cada 10 min | Postgres RXSync, Resend | P02 | 1 |
 | 22 | Clientes - Receber onboarding | 24 | /onboarding | Postgres RXSync, Resend | P02 | 6 |
 | 23 | Clientes - Conexão e go-live | 71 | /conectar; a cada 1 min; a cada 10 min; ? | Postgres RXSync, Evolution API, Chatwoot - Admin, Resend | P02 | 18 |
-| 24 | Clientes - Painel da clínica | 87 | /autoedicao | Postgres RXSync, Resend, Chatwoot - Bot Assistente RXSync, Asaas Sandbox | P09 | 126 |
-| 25 | Clientes - Controle do teste grátis | 58 | a cada 1 h | Postgres RXSync, Resend, Evolution API, Chatwoot - Admin, Asaas Sandbox | P12 | 19 |
+| 24 | Clientes - Painel da clínica | 87 | /autoedicao | Postgres RXSync, Resend, Chatwoot - Bot Assistente RXSync, Asaas | P09 | 126 |
+| 25 | Clientes - Controle do teste grátis | 58 | a cada 1 h | Postgres RXSync, Resend, Evolution API, Chatwoot - Admin, Asaas | P12 | 19 |
 | 26 | Clientes - API para extensões | 17 | /api | Postgres RXSync | P16 | 5 |
 | 27 | Clientes - Avisos de eventos | 12 | a cada 1 min; /avisos-teste | Postgres RXSync | P16 | 2 |
 | 28 | Clientes - Envio de mensagens | 18 | a cada 1 min | Postgres RXSync, Chatwoot - Bot Assistente RXSync, Chatwoot - Admin | P16 | 2 |
 | 29 | Clientes - Entrada do painel | 15 | /painel-entrada | Postgres RXSync, Resend | P09 | 65 |
-| 30 | Financeiro - Cobrança Asaas | 71 | a cada 15 min; /cobrar-agora; /link-pagamento; /asaas | Postgres RXSync, Asaas Sandbox, Resend, Asaas webhook | P11 | 21 |
-| 31 | Financeiro - Gestão de assinantes | 89 | cron 10 8 * * *; a cada 15 min | Postgres RXSync, Asaas Sandbox, Resend, Evolution API, Chatwoot - Admin | P11 | 26 |
+| 30 | Financeiro - Cobrança Asaas | 71 | a cada 15 min; /cobrar-agora; /link-pagamento; /asaas | Postgres RXSync, Asaas, Resend, Asaas webhook | P11 | 21 |
+| 31 | Financeiro - Gestão de assinantes | 89 | cron 10 8 * * *; a cada 15 min | Postgres RXSync, Asaas, Resend, Evolution API, Chatwoot - Admin | P11 | 26 |
 | 32 | Financeiro - Pagamento das consultas | 33 | /pagamento-clinica; chamado por outro workflow; /asaas-clinica; a cada 15 min | Postgres RXSync | P08 | 25 |
 | 40 | Site - Mini teste | 31 | /mini-teste-iniciar; /mini-teste-mensagem | Postgres RXSync, OpenAI account | P01 | 4 |
 | 41 | Site - E-mail e formulário | 22 | /email-recebido; /formulario-site | Resend, Postgres RXSync | P01 | 11 |
@@ -79,15 +83,15 @@ execuções guardadas no n8n (7 dias). Mapa: [sistema](sistema.md), [atendimento
 
 ## 2. Banco (Postgres)
 
-### Os SQL (112 + 11 do histórico + 1 de instalação)
+### Os SQL (221 + 11 do histórico + 1 de instalação, recontados em 19/12/2026)
 
 `instalacao/preparar_banco.sql`; `sql/historico/`: `01_agendamentos.sql`, `02_grade_horarios.sql`, `03_fila_espera.sql`, `04_uso_mensagens.sql`, `05_assistente_dono.sql`, `06_documentos_recebidos.sql`, `07_pesquisa_satisfacao.sql`, `08_mini_teste.sql`, `09_integracao_agenda.sql`, `10_feriados.sql`, `11_cadastro_faq_nichos.sql`.
 
-`sql/`: `001_teste_publicacao.sql`, `002_padronizar_funcoes_e_limpar_apostrofos.sql`, `003_limpar_apostrofos_de_novo.sql`, `004_indices_tokens.sql`, `005_clinica_teste_interna.sql`, `006_liga_desliga_funcoes.sql`, `007_pacientes.sql`, `008_reconhecer_e_backfill.sql`, `009_empilhamento.sql`, `010_medicos.sql`, `011_grade_medicos_copia.sql`, `012_regras_agenda_medicos.sql`, `013_tipo_consulta_agendamentos.sql`, `014_paciente_consultas_painel.sql`, `015_fila_vaga_tipo.sql`, `016_fila_preferencia_medico.sql`, `017_preconsulta.sql`, `018_preconsulta_indice.sql`, `019_api_extensoes.sql`, `020_relacionamento.sql`, `021_avisos_eventos.sql`, `022_envio_mensagens.sql`, `023_reservio_pacientes.sql`, `024_avisos_internos_dia.sql`, `025_demo_datalog.sql`, `026_pacientes_cadastro.sql`, `027_central.sql`, `028_central_entrada_telegram.sql`, `029_central_clientes.sql`, `030_central_niveis.sql`, `031_prospeccao_base.sql`, `032_prospeccao_motor.sql`, `033_prospeccao_custos_inicio.sql`, `034_prospeccao_politica_v10.sql`, `035_prospeccao_ligada.sql`, `036_prospeccao_publicos.sql`, `037_link_pagamento.sql`, `038_asaas_clinica.sql`, `039_importar_agenda.sql`, `040_conexao_prazo.sql`, `041_central_faceid_e_prompt.sql`, `042_painel_entrada.sql`, `043_prospeccao_sugestoes.sql`, `044_link_pagamento_equipe.sql`, `045_lote_issues_cadastro_cobranca_painel.sql`, `046_plano_precos_estado.sql`, `047_lote_medicos_remarcar_exclusoes.sql`, `048_central_lembrar_aparelho.sql`, `049_prospeccao_implantacao_prompt.sql`, `050_termos_v6_aceite_painel.sql`, `051_pacote_final_conta_equipe_reservio.sql`, `052_chatwoot_assinatura_chat_equipe.sql`, `053_financeiro_clinica_que_volta.sql`, `054_ia_agenda_regras.sql`, `055_busca_30_segundos.sql`, `056_demonstracoes_por_link.sql`, `057_demonstracao_politica_v17.sql`, `058_prospeccao_sair_e_saude.sql`, `059_dados_pessoais_e_prazos.sql`, `060_clientes_e_painel.sql`, `061_ia_central_e_metricas.sql`, `062_pr_b_auditoria.sql`, `063_termos_v7.sql`, `064_emails_visual.sql`, `065_painel_endereco_e_cadastro_5_anos.sql`, `066_agenda_desfazer.sql`, `067_precisam_de_voce.sql`, `068_teste_gratis_jornada.sql`, `069_paciente_excluir_chamados.sql`, `070_resend_sem_segredo_sem_aviso.sql`, `071_central_pedido_ajuda.sql`, `072_feriados_uma_chave.sql`, `073_origem_clique.sql`, `074_chamado_resposta_equipe.sql`, `075_chegou_faltou_motivo.sql`, `076_faq_painel.sql`, `077_conversa_da_consulta.sql`, `078_reservio_servicos.sql`, `079_caminhos_de_toque.sql`, `080_ia_formato_e_lugares.sql`, `081_onboarding_listas_e_tour.sql`, `082_avisos_notificacoes_e_app.sql`, `083_implantacao_completa_e_termos_v8.sql`, `084_cobranca_pix_fora_do_asaas.sql`, `085_busca_pagina_e_telefone_fixo.sql`, `086_excluir_e_marcar_clinica.sql`, `087_ia_lugares_arvore_nova.sql`, `088_estorno_pagamento_duplicado.sql`, `089_prospeccao_numeros_autorizados.sql`, `090_assistente_central_sem_excluir_clinica.sql`, `091_exclusao_conta_sem_taxa_antes_golive.sql`, `092_ajustes_da_agenda.sql`, `093_clinica_excluir_congelar_cadastro.sql`, `094_assistente_ajustes_e_caminhos.sql`, `095_prospeccao_sem_o_que_nao_funciona.sql`, `096_prospeccao_regras_proprias_desligadas.sql`, `097_prospeccao_prompt_num_lugar_so.sql`, `098_prospeccao_campanha_em_passos.sql`, `099_prospeccao_inicio_e_lugares.sql`, `100_painel_sem_link_antigo.sql`, `101_painel_antigo_fim.sql`, `102_demonstracoes_fim.sql`, `103_reativar_anual_vencimento.sql`, `104_funcoes_sem_uso.sql`, `105_termos_v9.sql`, `106_numeros_sem_ia_3000.sql`, `107_sai_demo_dr_andre.sql`, `108_pix_fora_do_asaas_sem_atraso.sql`, `109_prospeccao_sai_das_funcoes.sql`, `110_aviso_equipe.sql`, `111_pix_combinado_pela_central.sql` e `112_prospeccao_sai_do_banco.sql`.
+`sql/`: do `001_teste_publicacao.sql` ao `231_registro_do_painel_com_a_tela.sql` (o 140 e o 206 ficaram vagos); a lista é `ls sql/*.sql` e a conta, `ls sql/*.sql | wc -l`.
 
 Cada SQL é de quem o escreveu; o pacote de cada tabela e de cada função está abaixo.
 
-### As tabelas (76, pelo pacote dono)
+### As tabelas (97 em 19/12/2026; a lista por pacote, de 01/12/2026, tem 76)
 
 | Pacote | Tabelas |
 | --- | --- |
@@ -109,7 +113,7 @@ Cada SQL é de quem o escreveu; o pacote de cada tabela e de cada função está
 | P17 Sistema | `config_segredos`, `deploy_sql`, `conferencias_sql`, `estado_workflows`, `central_avisos`, `central_falhas` |
 | P19 LGPD | `pacientes_exclusoes`, `conta_exclusoes` |
 
-### As funções (307, pelo pacote dono)
+### As funções (558 em 19/12/2026; a lista por pacote, de 01/12/2026, tem 307)
 
 A lista sai do banco-modelo (`select proname from pg_proc where pronamespace = 'public'::regnamespace`, sem as do
 `pgcrypto`). Funções com o mesmo nome e argumentos diferentes contam uma vez por versão. O que cada uma faz está no
@@ -136,7 +140,7 @@ A lista sai do banco-modelo (`select proname from pg_proc where pronamespace = '
 | P18 E-mails | 4 | `rx_central_email`, `rx_email_moldura`, `rx_email_visual`, `rx_painel_email` |
 | P19 LGPD | 16 | `rx_cadastro_campos_pessoais`, `rx_cadastro_cinco_anos`, `rx_central_limpar`, `rx_chatwoot_antigos_apagados`, `rx_chatwoot_antigos_estado`, `rx_chatwoot_antigos_registrar`, `rx_chatwoot_contatos_filtrar`, `rx_clinica_apagar`, `rx_conta_exclusao_achar`, `rx_conta_exclusao_caso`, `rx_conta_exclusao_confirmar`, `rx_conta_exclusao_pedir`, `rx_conta_exclusao_ver`, `rx_limpeza_prazos`, `rx_paciente_excluir`, `rx_painel_dados_exportar` |
 
-### Os gatilhos (11; os 3 da prospecção saíram no `sql/112`, DEC-224)
+### Os gatilhos (28 em 19/12/2026; a lista, de 01/12/2026, tem 11; os 3 da prospecção saíram no `sql/112`, DEC-224)
 
 | Tabela | Gatilho | Pacote |
 | --- | --- | --- |
@@ -154,7 +158,7 @@ A lista sai do banco-modelo (`select proname from pg_proc where pronamespace = '
 Estão no [banco](banco.md), seção 10, e a maior parte roda no 03 (`rx_limpeza_prazos`, `rx_central_limpar`,
 `rx_cadastro_cinco_anos`); dono P19 LGPD, menos os que cada workflow apaga na hora (28, 40, 24, 29).
 
-**Teste:** 23 testes de SQL (`scripts/cenarios/*_teste.sql`: `04_avisos_app_notificacoes_teste.sql`, `04_central_ia_acoes_teste.sql`, `04_clinicas_congelar_teste.sql`, `04_clinicas_excluir_teste.sql`, `04_reativar_anual_teste.sql`, `25_termos_sem_chave_teste.sql`, `04_termos_v12_teste.sql`, `10_agenda_regras_teste.sql`, `10_chamado_resposta_teste.sql`, `10_remarcar_teste.sql`, `13_ajustes_teste.sql`, `22_onboarding_painel_teste.sql`, `24_agenda_desfazer_teste.sql`, `24_faq_painel_teste.sql`, `24_feriados_uma_chave_teste.sql`, `25_teste_gestao_teste.sql`, `29_conta_exclusao_texto_teste.sql`, `29_emails_endereco_do_painel_teste.sql`, `29_emails_visual_teste.sql`, `29_numeros_sem_ia_3000_teste.sql`, `30_pix_fora_do_asaas_teste.sql`, `31_pix_sql108_teste.sql`, `32_estorno_duplicado_teste.sql`);
+**Teste:** 93 testes de SQL (`scripts/cenarios/*_teste.sql`, recontados em 19/12/2026; a lista é `ls scripts/cenarios/*_teste.sql`);
 22 arquivos de dados dos cenários; o `rodar_testes.mjs` monta o banco-modelo do zero (instalação,
 histórico e todos os SQL), aplica de novo o último SQL e roda os cenários; o `verificar.mjs` confere as regras dos SQL
 (o cabeçalho, o `lock_timeout`, sem `BEGIN`, as funções copiadas por inteiro, o plano pela `rx_recursos`). **Sem teste:**
@@ -206,7 +210,7 @@ técnico), `assets/css/`, `assets/fontes/`, `assets/icones/`, `assets/vendor/`, 
 As abas de dentro (a ficha da clínica com Cadastro, Recursos, Cobrança e Situação) são da tela
 de cima.
 
-**Teste (no `rxsync`):** `anuncio_analytics.mjs`, `caminhos_conferir.mjs`, `central_acoes.mjs`, `central_assistente.mjs`, `central_avisos_app.mjs`, `central_conversas.mjs`, `central_lembrar.mjs`, `central_telas.mjs`, `conectar_csp.mjs`, `consentimento_token.mjs`, `conta_excluir.mjs`, `contratar_fluxo.mjs`, `contratar_pagamento.mjs`, `contratar_termos.mjs`, `contratar_termos_mudaram.mjs`, `csp_teste.mjs`, `demo_registro.mjs`, `documentos_csp.mjs`, `guias_telas.mjs`, `index_csp.mjs`, `onboarding_csp.mjs`, `painel_agenda_medico.mjs`, `painel_alcance.mjs`, `painel_chat_confirmar.mjs`, `painel_chegou_faltou.mjs`, `painel_conversa.mjs`, `painel_csp.mjs`, `painel_desfazer.mjs`, `painel_entrada.mjs`, `painel_equipe.mjs`, `painel_faq.mjs`, `painel_fim_contrato.mjs`, `painel_importar_agenda.mjs`, `painel_link_pagamento.mjs`, `painel_p1.mjs`, `painel_pacientes.mjs`, `painel_pausa_acessos.mjs`, `painel_precisam.mjs`, `painel_reservio.mjs`, `painel_revisitar.mjs`, `painel_sem_whatsapp.mjs`, `painel_tour.mjs`, `painel_troca.mjs`, `site_celular.mjs`, `site_identidade.mjs`, `teste_csp.mjs`, `verificar_site.mjs`;
+**Teste (no `rxsync`):** `anuncio_analytics.mjs`, `caminhos_conferir.mjs`, `central_acoes.mjs`, `central_assistente.mjs`, `central_avisos_app.mjs`, `central_conversas.mjs`, `central_lembrar.mjs`, `central_telas.mjs`, `conectar_csp.mjs`, `consentimento_token.mjs`, `conta_excluir.mjs`, `contratar_fluxo.mjs`, `contratar_pagamento.mjs`, `contratar_termos.mjs`, `contratar_termos_mudaram.mjs`, `csp_comum.mjs`, `demo_registro.mjs`, `documentos_csp.mjs`, `guias_telas.mjs`, `index_csp.mjs`, `onboarding_csp.mjs`, `painel_agenda_medico.mjs`, `painel_alcance.mjs`, `painel_chat_confirmar.mjs`, `painel_chegou_faltou.mjs`, `painel_conversa.mjs`, `painel_csp.mjs`, `painel_desfazer.mjs`, `painel_entrada.mjs`, `painel_equipe.mjs`, `painel_faq.mjs`, `painel_fim_contrato.mjs`, `painel_importar_agenda.mjs`, `painel_link_pagamento.mjs`, `painel_p1.mjs`, `painel_pacientes.mjs`, `painel_pausa_acessos.mjs`, `painel_precisa.mjs`, `painel_reservio.mjs`, `painel_revisitar.mjs`, `painel_sem_whatsapp.mjs`, `painel_tour.mjs`, `painel_troca.mjs`, `site_celular.mjs`, `site_identidade.mjs`, `teste_csp.mjs`, `verificar_site.mjs`;
 o `painel_alcance.mjs` chega a todas as telas só tocando (360, 820 e 1280 px) e grava a lista dos caminhos; os do painel
 rodam também no motor do Safari. **Sem teste:** a hierarquia de cada tela (olho humano, pelo [método](../front/metodo.md));
 as notificações no aparelho e o "Instalar" de verdade.
@@ -239,12 +243,12 @@ olhou os 34 e-mails no Gmail e no Outlook. **Sem teste:** o texto das mensagens 
 | Actions daqui: `publicar.yml` (SQL e workflows na `main`), `backup.yml` (a cópia do n8n e o `backup-agora`), `conferir.yml` (verificar em todo PR, testes só quando o PR mexe no que eles testam e uma vez por dia na `main`, ADR 0016), `aviso-testes.yml` (a Issue quando os testes do dia falham, aqui ou no site), `central.yml` (coleta do GitHub para a Central), `etiquetas.yml` (etiquetas das Issues) | `.github/workflows/` | P17 (o `central.yml` alimenta o P13) |
 | Action do site: `conferir.yml` (verificar_site, testes de tela no Chrome, testes do painel no Safari) | `rxsync/.github/workflows/` | P17 |
 | Modelos e arquivos: `pull_request_template.md` (os dois), `ISSUE_TEMPLATE/pendencia.md` e `config.yml`, `etiquetas.json`, `backup-agora` | `.github/` | P17 |
-| Scripts daqui (20, mais o molde `ia_conferir_caminhos.js` e a lista `ajustes_assistente.json`) | `aplicar_sql.mjs`, `backup_n8n.mjs`, `caminhos_conferir.mjs`, `central_github.mjs`, `conferir_publicacao.mjs`, `etiquetas.mjs`, `ia_listas.mjs`, `n8n_00.mjs`, `n8n_api.mjs`, `publicacao.mjs`, `publicar_n8n.mjs`, `rodar_cenarios.mjs`, `rodar_testes.mjs`, `simular_workflow.mjs`, `testar_assinaturas.mjs`, `testar_publicacao.mjs`, `trava_email_teste.mjs`, `vapid_teste.mjs`, `verificar.mjs`, `historico/recursos_antes_depois.mjs` | P17 |
-| Cenários do simulador (865 + 42 SQL) | `scripts/cenarios/` | do pacote do workflow |
-| Scripts do site (60) | `rxsync/scripts/` (os testes estão na camada 3; aqui os montadores, o `verificar_site.mjs`, o `csp.mjs`, o `central_simulado.mjs` e o `testes_tela.mjs`) | P17 |
+| Scripts daqui (28, mais o `historico/recursos_antes_depois.mjs`, o molde `ia_conferir_caminhos.js` e a lista `ajustes_assistente.json`) | `aplicar_sql.mjs`, `backup_n8n.mjs`, `caminhos_conferir.mjs`, `central_github.mjs`, `conferir_publicacao.mjs`, `conteudo_json.mjs`, `decisoes_indice.mjs`, `despublicar_n8n.mjs`, `etiquetas.mjs`, `ia_agente_claude.mjs`, `ia_comparar.mjs`, `ia_credencial.mjs`, `ia_listas.mjs`, `maria_conhecimento.mjs`, `n8n_00.mjs`, `n8n_api.mjs`, `publicacao.mjs`, `publicar_n8n.mjs`, `retentativa.mjs`, `rodar_cenarios.mjs`, `rodar_testes.mjs`, `simular_workflow.mjs`, `testar_assinaturas.mjs`, `testar_publicacao.mjs`, `testar_retentativa.mjs`, `trava_email_teste.mjs`, `vapid_teste.mjs`, `verificar.mjs` | P17 |
+| Cenários do simulador (1.261 `.json` e 115 `.sql`, recontados em 19/12/2026) | `scripts/cenarios/` | do pacote do workflow |
+| Scripts do site (83) | `rxsync/scripts/` (os testes estão na camada 3; aqui os montadores, o `verificar_site.mjs`, o `csp.mjs`, o `central_simulado.mjs` e o `testes_tela.mjs`) | P17 |
 | Listas: `scripts/caminhos_validos.json` (as duas cópias) e `rxsync/scripts/precos_oficiais.json` | os dois repositórios | P17 e P11 |
 
-**Teste:** `testar_publicacao.mjs`, `conferir_publicacao.mjs`, `testar_assinaturas.mjs` (a assinatura do 00 e dos webhooks),
+**Teste:** `testar_publicacao.mjs`, `testar_retentativa.mjs` (a nova tentativa na falha de rede, DEC-387 e DEC-416), `conferir_publicacao.mjs`, `testar_assinaturas.mjs` (a assinatura do 00 e dos webhooks),
 `vapid_teste.mjs`, `trava_email_teste.mjs`; os verificadores conferem a si mesmos só pelo uso. **Sem teste:** as Actions
 (o YAML roda só no GitHub); a publicação de verdade contra o n8n; o `backup.yml` contra a API do n8n.
 
@@ -254,7 +258,7 @@ olhou os 34 e-mails no Gmail e no Outlook. **Sem teste:** o texto das mensagens 
 | --- | --- | --- | --- |
 | Evolution API (`rxsync-evolution-93znus-2c5a61-187-127-49-110.sslip.io`) | WhatsApp das clínicas | credencial `Evolution API`; chamam a Evolution de verdade: 05, 10, 12, 13, 23, 25 e 31 | P02, P03 |
 | Chatwoot (`rxsync-chatwoot-7680ea-187-127-49-110.sslip.io`) | as conversas e as caixas das clínicas (o chat do site saiu, DEC-288) | credenciais `Chatwoot - Bot…` e `Chatwoot - Admin`; webhook assinado do 10; `config_segredos` | P03, P07, P19 |
-| Asaas da RXSync (produção desde o `sql/202`, DEC-373) | assinatura, taxa e cobrança das clínicas | credenciais `Asaas Sandbox` e `Asaas webhook`; `/webhook/asaas`; `rx_asaas_api` | P11 |
+| Asaas da RXSync (produção desde o `sql/205`, DEC-388) | assinatura, taxa e cobrança das clínicas | credenciais `Asaas` e `Asaas webhook`; `/webhook/asaas`; `rx_asaas_api` | P11 |
 | Asaas de cada clínica | link de pagamento por consulta | a chave cifrada em `integracoes_pagamento`; `/webhook/asaas-clinica` | P08 |
 | Resend | e-mails enviados e recebidos | credencial `Resend`; `/webhook/email-recebido` (assinado) | P18, P01 |
 | OpenAI | a assistente, o assistente de gestão, o mini teste, a IA da Central, áudio, fotos e PDFs | credencial `OpenAI account` | P03, P10, P01, P13 |
@@ -309,16 +313,16 @@ saiu pela própria Issue (#267, DEC-221, 30/11/2026), não por estas camadas.
 
 | Peça | Total | Numa camada | Fora do escopo |
 | --- | --- | --- | --- |
-| Workflows | 27 | 27 (camada 1; os textos deles também na 4) | — (o 42 saiu, DEC-221; os 50 a 54, DEC-224) |
-| Tabelas | 76 | 76 (camada 2) | — (as 5 `demo_*` saíram no `sql/107`, DEC-221; as 27 `prosp_*`, no `sql/112`, DEC-224) |
-| Funções | 307 | 307 (camada 2) | — (as 8 `demo_*` saíram no `sql/107`, DEC-221; as 126 da prospecção, no `sql/112`, DEC-224) |
-| Gatilhos | 11 | 11 (camada 2) | — (os 3 da prospecção saíram no `sql/112`, DEC-224) |
-| SQL | 124 | 124 (camada 2) | — |
+| Workflows | 36 | 36 (camada 1; os textos deles também na 4) | — (o 42 saiu, DEC-221; os 50 a 54, DEC-224) |
+| Tabelas | 97 | 97 (camada 2) | — (as 5 `demo_*` saíram no `sql/107`, DEC-221; as 27 `prosp_*`, no `sql/112`, DEC-224) |
+| Funções | 558 | 558 (camada 2) | — (as 8 `demo_*` saíram no `sql/107`, DEC-221; as 126 da prospecção, no `sql/112`, DEC-224) |
+| Gatilhos | 28 | 28 (camada 2) | — (os 3 da prospecção saíram no `sql/112`, DEC-224) |
+| SQL | 233 | 233 (camada 2) | — |
 | Páginas do site | 31 | 31 (camada 3; os Termos e a Política também na 7) | — (a demonstração por link do antigo cliente Enterprise saiu, DEC-221) |
 | Telas do painel | 45 | 45 (camada 3) | — |
 | Telas da Central | 17 | 17 (camada 3) | — |
 | Actions | 6 | 6 (camada 5) | — |
-| Scripts e cenários | 80 scripts, 865 cenários, 42 SQL de cenário | todos (camada 5; os testes de tela também na 3) | — |
+| Scripts e cenários | 111 scripts (28 `.mjs` daqui e 83 do site), 1.261 cenários, 115 SQL de cenário | todos (camada 5; os testes de tela também na 3) | — |
 | Serviços de fora | 14 | 14 (camada 6) | — |
 | Documentos | 8 Termos, a Política, 17 do mapa, 9 da LGPD, 4 do front, o inventário, as decisões | todos (camada 7) | — |
 
@@ -332,4 +336,12 @@ saiu pela própria Issue (#267, DEC-221, 30/11/2026), não por estas camadas.
 **Como recontar:** os workflows, `ls n8n/*.json`; as tabelas, as funções e os gatilhos, no banco-modelo dos cenários
 (`node scripts/rodar_cenarios.mjs --modelo` e depois `psql` em `rx_modelo_cenarios`: `pg_tables`, `pg_proc` e
 `pg_trigger` do esquema `public`); as páginas, `git ls-files '*.html'` no `rxsync`; as telas, o `painel_alcance.mjs`
-(que chega a todas só tocando); os testes, `ls scripts/cenarios` e `ls scripts` nos dois repositórios.
+(que chega a todas só tocando); os testes, `ls scripts/cenarios` e `ls scripts` nos dois repositórios. Os comandos de
+19/12/2026, um por número: `ls sql/*.sql | wc -l` (221), `ls sql/historico/*.sql | wc -l` (11),
+`ls scripts/cenarios/*.json | wc -l` (1.261), `ls scripts/cenarios/*.sql | wc -l` (115; os testes,
+`ls scripts/cenarios/*_teste.sql | wc -l`, 93), `ls scripts/*.mjs | wc -l` (28) e `ls scripts | wc -l` no `rxsync` (83),
+`ls n8n/*.json | wc -l` (36); os nós, sem as notas,
+`node -e "const fs=require('fs');let n=0;for(const f of fs.readdirSync('n8n'))n+=JSON.parse(fs.readFileSync('n8n/'+f)).nodes.filter(x=>!x.type.endsWith('stickyNote')).length;console.log(n)"`
+(1288); no `rx_modelo_cenarios`, as tabelas `SELECT count(*) FROM information_schema.tables WHERE table_schema = 'public' AND table_type = 'BASE TABLE'`
+(97), as funções `SELECT count(*) FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace WHERE n.nspname = 'public' AND p.prokind = 'f'`
+(558) e os gatilhos `SELECT count(*) FROM pg_trigger t JOIN pg_class c ON c.oid = t.tgrelid JOIN pg_namespace n ON n.oid = c.relnamespace WHERE NOT t.tgisinternal AND n.nspname = 'public'` (28).

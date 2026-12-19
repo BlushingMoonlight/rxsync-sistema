@@ -16,7 +16,7 @@ CREATE FUNCTION pg_temp.pedir(p_email text, p_tel text, p_ip text) RETURNS jsonb
     'versao_politica', 'v29'), p_ip, 'iPhone · Safari');
 $$;
 
-INSERT INTO cadastro (cliente_id, representante_nome, email, telefone, produto, status, ativo, modalidade, plano, token_autoedicao, data_golive, onboarding_status, data_aceite)
+INSERT INTO cadastro (cliente_id, representante_nome, email, telefone, produto, status, ativo, modalidade, plano, chave_interna, data_golive, onboarding_status, data_aceite)
 VALUES ('CLI-T136-T', 'Teste Inventado', 'testou@clinica-t136.test', '41999991404', 'RXSync', 'Em teste', 'NAO', 'teste', '', 'T136Tabcdefghijkmnopqrstuvw', '', 'Minimo', '2026-12-01 10:00:00'),
        ('CLI-T136-A', 'Ativo Inventado', 'ativo@clinica-t136.test', '41999991606', 'RXSync', 'Ativo', 'SIM', 'contratado', 'Essencial', 'T136Aabcdefghijkmnopqrstuvw', '2026-10-01 10:00:00', 'Concluido', '2026-09-20 10:00:00'),
        ('CLI-T136-V', 'Antigo Inventado', 'antigo@clinica-t136.test', '41999991707', 'RXSync', 'Em teste', 'NAO', 'teste', '', 'T136Vabcdefghijkmnopqrstuvw', '', 'Minimo', '2026-12-01 10:00:00'),

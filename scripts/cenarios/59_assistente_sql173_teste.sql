@@ -89,7 +89,7 @@ SELECT pg_temp.ok((rx_central_validar('dono_limite_dia', 'x', c, rx_recursos(c))
 -- 5) propor e confirmar pelo canal
 SELECT pg_temp.ok((rx_assistente_ajuste_propor('CLI-T173-E', repeat('ab', 32), 'rodada-e-0001', 'salvar', '{"servicos":"Consulta e retorno"}', 'x', 'a', 'b')->>'ok') = 'true',
   'Essencial pelo painel: a proposta é guardada');
-SELECT pg_temp.ok(r->>'ok' = 'false' AND r->>'erro' = 'plano' AND r->>'mensagem' LIKE '%pelo WhatsApp faz parte do plano Gestão Inteligente%',
+SELECT pg_temp.ok(r->>'ok' = 'false' AND r->>'erro' = 'plano' AND r->>'mensagem' LIKE '%pelo WhatsApp faz parte do plano Gestão%',
   'Essencial pelo WhatsApp: recusada, com o plano')
   FROM (SELECT rx_assistente_ajuste_propor('CLI-T173-E', '', 'rodada-e-0001', 'salvar', '{"servicos":"x"}', 'x', 'a', 'b') AS r) x;
 SELECT pg_temp.ok(r->>'ok' = 'true' AND r->>'proposta' ~ '^\d+$' AND r->>'desfazer' = 'true', 'Essencial pelo painel: confirmada, com o número da proposta')

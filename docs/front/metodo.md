@@ -30,6 +30,13 @@ obrigatório o método da DEC-156). O detalhe de cada regra fica onde já está 
    em HTML → código**, uma prancheta por seção, aprovada pelo Jean antes do código. O redesenho do site e do painel tem o
    fluxo e a pesquisa em [redesenho.md](redesenho.md) e [pesquisa-design.md](pesquisa-design.md).
 
+**Mesmo quando o PR só mexe no visual** (o refino visual, DEC-367, [refino-visual.md](refino-visual.md)), o passo 1
+vale: o fluxo de cada tela tocada é conferido de novo contra as diretrizes de simplicidade (uma ação principal, até 3
+ações rápidas, um aviso por vez, os toques do início até cada função, o lugar natural) e o resultado vai na seção
+"Fluxo e design" do PR. Um ajuste de acabamento não muda texto, seção, nome de botão nem caminho: o que a conferência
+achar fora das regras vira pendência da tela (ou pergunta ao Jean, se for texto), nunca uma mudança escondida no
+visual.
+
 ## As regras
 
 Numeradas para o PR citar ("regra 3"). Onde a regra já está bem escrita, o link manda.
@@ -54,9 +61,15 @@ Numeradas para o PR citar ("regra 3"). Onde a regra já está bem escrita, o lin
    `rxsync` e copie para cá no mesmo par de PRs (CLAUDE.md, "Caminhos").
 10. **Texto sem jargão.** O nome que a clínica usaria, igual ao botão e ao dicionário; sem nome técnico de campo,
     workflow ou tabela na tela; singular e plural certos; versão escrita igual à do link.
-11. **P12:** cores e tamanhos **só** do `assets/ancora/tokens.css`; pesos até 600; sem sombra de cartão (só no que
-    flutua) nem degradê; branco predominante, escuro só pela escolha da pessoa; só a Inter (DEC-367)
-    ([plano.md](plano.md), "P12").
+11. **P12:** cores e tamanhos **só** do `assets/ancora/tokens.css`, sem nome próprio por tela; pesos até 600; branco
+    predominante, escuro só pela escolha da pessoa ([plano.md](plano.md), "P12"). O Âncora refinado (DEC-367): só a
+    Inter; a escala de 8 tamanhos (12, 14, 16, 18, 20, 24, 28 e 32 px, mais o display de 34 a 48 px só no título do
+    site); o título numa cor só; os cantos 6 (rótulo e selo de estado), 8 (controle), 12 (cartão, também o avatar), 16
+    (janela) e a cápsula só no que é redondo por natureza (contador, chave, barras, o botão flutuante e o estado de
+    conexão); a borda suave nas linhas de lista;
+    sombra só no que flutua (`--sombra-menu`, `--sombra-janela`, `--sombra-flutua`), nunca no cartão, e nada de
+    degradê; os tempos do `tokens.css`; a margem do foco (o que tem foco nunca fica coberto pela barra fixa nem pelo
+    botão flutuante).
 12. **Celular 390, iPad 820 e 1024 px sem rolar para o lado** (e 360 px com zoom de 200%); iPad em pé com a barra
     própria, iPad deitado com o menu lateral.
 13. **Acessibilidade da P1:** contraste de 4,5:1, nada abaixo de 12 px, corpo de 16 px, alvos de 44 px, foco visível,
@@ -85,9 +98,9 @@ Numeradas para o PR citar ("regra 3"). Onde a regra já está bem escrita, o lin
     "Nunca prometer", na P6).
 23. **P1, os números e o movimento:** números tabulares (largura fixa) e alinhados em horários, valores e indicadores;
     gráficos de barra ou linha, **nunca pizza** nem rosca; estado sempre com cor, ícone e palavra (nunca só cor);
-    animação curta, de 200 a 300 ms no celular, desligada com "Reduzir movimento". A P12, mais nova, fixou 150 a 250 ms
-    para o painel (o "Salvo" até 500 ms); na dúvida vale a P12, e nada passa de 300 ms ([plano.md](plano.md), P1 itens 4,
-    6 e 7; P12 "Movimento").
+    animação curta, desligada com "Reduzir movimento". Desde o refino (DEC-367), os tempos são os do `tokens.css` por
+    função (100 ms no toque e no passar do mouse, 200 ms o padrão, 240 ms o que entra, 160 ms o que sai, o "Salvo" com
+    o tempo de entrada) e nada passa de 250 ms ([plano.md](plano.md), P1 itens 4, 6 e 7; P12 "Movimento").
 
 ## Lista de conferência (todo PR que muda tela preenche)
 
@@ -115,7 +128,10 @@ A mesma lista está na seção "Fluxo e design" do modelo de PR dos dois reposit
 19. Formulário em uma coluna; um jeito de salvar por seção.
 20. Site: a ordem da P7 e uma chamada só por página.
 21. Texto na linguagem do CFM (sem "melhor", "garante", "100%" nem promessa de resultado).
-22. Números tabulares; gráfico de barra ou linha; estado com cor, ícone e palavra; animação até 300 ms.
+22. Números tabulares; gráfico de barra ou linha; estado com cor, ícone e palavra; animação até 250 ms.
+23. Site: o conferidor de SEO "tudo igual" (ou a referência gravada de novo, de propósito, e dito no resumo) e a
+    velocidade sem piorar (a Action "SEO e velocidade").
+24. Ajuste só visual: o fluxo da tela conferido contra as diretrizes, sem mudar texto, seção, nome de botão nem caminho.
 
 ## O que a máquina confere e o que fica na lista
 
@@ -125,13 +141,16 @@ A mesma lista está na seção "Fluxo e design" do modelo de PR dos dois reposit
 | Mais de uma ação principal na tela | `painel_alcance.mjs` (visita todas as telas a 360, 820 e 1280 px e conta os botões principais fora das folhas e janelas) | avisa: há casos que a regra admite (a versão do topo e a fixa embaixo nunca aparecem juntas; uma tela vazia com "Começar" e "Importar") |
 | Mais de 3 ações rápidas no item | `painel_alcance.mjs` (conta os botões em `.rapidas`) | avisa |
 | Caminho escrito que não existe | `verificar_site.mjs` e `verificar.mjs` (já era regra, #219) | bloqueia |
-| Cor fora dos tokens | `verificar_site.mjs`: painel (já era regra), guias (já era regra) e Central (nova) | bloqueia o novo; as 3 cores antigas da Central ficam listadas com aviso (as 6 das clínicas da demonstração saíram com ela, DEC-214) |
-| Tamanho de letra fora dos tokens | `verificar_site.mjs` (painel e Central) | bloqueia se o arquivo passar do número de hoje; os 20 antigos (16 no painel e 4 na Central) ficam com aviso |
+| Cor fora dos tokens | `verificar_site.mjs`: o painel, a Central, os guias, a moldura de celular, o aviso de cookies e as páginas de uso (`conta-excluir.html`, `parar-de-receber.html`, `teste.html`) | bloqueia; não há mais cor antiga com aviso (as da Central saíram na etapa 4 do refino, DEC-367) |
+| Tamanho de letra fora dos tokens | `verificar_site.mjs`: o painel, a Central e as páginas de uso, sem nenhum escrito à mão; o `tokens.css` e os estilos do Âncora (`site.css`, `entrada.css`, `moldura.css`, `guias.css`, o aviso de cookies, o painel e a Central) só na escala de 8 tamanhos | bloqueia (os antigos saíram nas etapas 3 e 4 do refino, DEC-367) |
+| As regras do Âncora refinado (DEC-367): a Figtree, o canto fora dos tokens, a sombra fora das três de flutuante (e a sombra de cartão), a animação acima de 250 ms, a borda suave das listas do painel e da Central, a margem do foco no `tokens.css` e o título de duas cores | `verificar_site.mjs` (nos estilos do Âncora; o título em todas as páginas; o canto também nas páginas de uso) | bloqueia |
+| O que o Google, o Analytics e o Ads leem em cada página (título, descrição, canonical, robots, dados estruturados, títulos h1 a h3, links, Open Graph, as marcas `data-*`, as chamadas do Analytics e do Ads) e o `sitemap.xml` | `scripts/seo.mjs` do `rxsync`, dentro do `verificar_site.mjs`, contra a referência `scripts/seo_referencia.json` (DEC-367) | bloqueia qualquer mudança; a mudança de propósito grava a referência de novo (`node scripts/seo.mjs --gravar`) no mesmo PR, dita no resumo |
+| A velocidade (LCP e CLS) das páginas principais, antes e depois | `scripts/seo_velocidade.mjs` na Action "SEO e velocidade" do `rxsync`, com as capturas de 390, 820 e 1024 px no artefato (DEC-367) | bloqueia o que piorar além da margem e passar do limite "bom" da web.dev (LCP 2,5 s, CLS 0,1), ou o CLS que subir mais de 0,05 |
 | Pesos, sombra, degradê, letra mínima, escuro pelo aparelho, "Reduzir movimento" | `verificar_site.mjs` (`conferirP12`, já era regra) | bloqueia |
 | Contraste, alvos de 44 px, nada abaixo de 12 px, sem rolar para o lado | `painel_p1.mjs`, `site_celular.mjs` e os testes de tela (já eram regra) | bloqueia |
 | Linguagem do CFM: "melhor", "garante", "100%", "nunca erra", "substitui a secretária", "sem risco de bloqueio", "aprovado pelo CFM" | `verificar_site.mjs`: o texto visível das páginas de venda e de cadastro do site, os textos do painel (os guias já eram conferidos); `verificar.mjs`: as frases fortes ("nunca erra", "substitui a secretária", "sem risco de bloqueio", "aprovado pelo CFM") nos workflows e nos SQL | bloqueia (no site, uma lista curta de exceções conferidas, como o "Qual fica melhor?" da conversa de exemplo) |
 | Gráfico de pizza ou rosca | `verificar_site.mjs` (painel e Central) | bloqueia |
-| Números tabulares e animação até 300 ms | `verificar_site.mjs` (`conferirP12`, já era regra) | bloqueia |
+| Números tabulares e animação até 300 ms (250 ms nos estilos do Âncora, acima) | `verificar_site.mjs` (`conferirP12`, já era regra) | bloqueia |
 
 **Fica só na lista manual, e por quê:**
 - **o fluxo e o lugar natural** (passo 1): é julgamento sobre o trabalho de quem usa; a máquina não sabe se a pessoa

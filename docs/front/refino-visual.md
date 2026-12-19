@@ -5,13 +5,15 @@ O que é: a pesquisa e a proposta para dar ao site, ao painel e à Central o aca
 por vez. O Jean respondeu as 10 perguntas e decidiu o **plano enxuto** em 12/12/2026 (DEC-367, seção 7): só os
 acabamentos necessários, bons e fáceis. A **etapa 0 saiu** (o Âncora refinado no `tokens.css`, a Figtree fora e o
 conferidor de SEO e velocidade na CI do `rxsync`), e a **etapa 1 saiu** (a página inicial no Âncora, sem paleta
-própria), a **etapa 2 saiu** (as outras páginas e o modelo dos guias) e a **etapa 3 saiu** (o painel da clínica, menos o estado do WhatsApp repetido em Hoje); a etapa 4
-aplica o resto (seção 8).
+própria), a **etapa 2 saiu** (as outras páginas e o modelo dos guias), a **etapa 3 saiu** (o painel da clínica) e a
+**etapa 4 saiu** (a Central, a limpeza final e o `metodo.md` no estado de depois): o **acabamento está concluído**
+(seção 8). O estado do WhatsApp repetido em Hoje ficou como está, por decisão do Jean (o 2º passo do tour aponta para
+ele).
 
 **Isto é ajuste fino do design atual, não redesenho.** Os mesmos textos, as mesmas seções, a mesma ordem, os mesmos
 endereços, as mesmas funções, os mesmos moldes (A a H) e a mesma árvore. Muda só o acabamento: tipografia, escala,
 espaço, cor, borda e raio, sombra, ícones, estados, foco e movimento. O Âncora continua sendo **um sistema só** para os
-três; a proposta é uma evolução dele (`rxsync/_pranchetas/refino/`).
+três; a proposta foi uma evolução dele (as pranchetas `rxsync/_pranchetas/refino/` saíram na limpeza da etapa 4).
 
 - Data: 12/12/2026 (horário de Brasília). "Lido" = a página abriu e eu li o trecho citado; "não abriu" = está listado
   na seção 1.9. Nada de número, estudo ou nome inventado; fonte sem data fica sem data.
@@ -19,8 +21,9 @@ três; a proposta é uma evolução dele (`rxsync/_pranchetas/refino/`).
   diagnóstico (seção 5) e é conferido de novo dentro da etapa dela. Parte da pesquisa já existia e não foi refeita: `pesquisa-design.md` (concorrentes, WCAG
   2.2, Apple, Material, GOV.UK, Atlassian, NN/g, regras do CFM); aqui entra o que faltava para o **acabamento**.
 - Pranchetas: `rxsync/_pranchetas/refino-site-inicio.html`, `refino-painel-hoje.html`, `refino-central-hoje.html` (cada
-  uma com "hoje" e "refinado" lado a lado), mais `_pranchetas/refino/*.css` (a proposta em CSS). Capturas (390, 820 e
-  1024 px, dados inventados): ramo `capturas-refino-visual` deste repositório.
+  uma com "hoje" e "refinado" lado a lado), mais `_pranchetas/refino/*.css` (a proposta em CSS); saíram na limpeza da
+  etapa 4, com o acabamento já aplicado (ficam no histórico do git do `rxsync`). Capturas (390, 820 e 1024 px, dados
+  inventados): o ramo `capturas-refino-visual` deste repositório, que também sai na etapa 4.
 
 ## 1. A pesquisa, com as fontes
 
@@ -196,7 +199,7 @@ no painel), escuro só por escolha.
 Texto, ordem das seções, títulos, descrições, dados estruturados, canonical, sitemap, tags e eventos, endereços, funções,
 árvore, moldes, nomes do dicionário, textos da conversa de exemplo, preços, o consentimento de cookies.
 
-## 4. As pranchetas
+## 4. As pranchetas (saíram na etapa 4)
 
 - `rxsync/_pranchetas/refino-site-inicio.html` (a home de hoje ao lado da mesma página com o refino injetado; precisa
   ser aberta por servidor), `refino-painel-hoje.html` e `refino-central-hoje.html` (as telas Hoje com dados inventados).
@@ -273,7 +276,7 @@ conferidor de SEO incluído) e a conferência do fluxo das telas dela.
 | 1 | a página inicial: os defeitos (o cartão "Resposta em segundos" e o aviso de cookies sem tapar nada), a seção "Segurança" e a paleta própria do `<style>` dela para o Âncora | **concluída** |
 | 2 | as outras páginas e o modelo dos guias (os 16 montados de novo; o `guias.css` na escala de 8 tamanhos) | **concluída** |
 | 3 | o painel: o botão flutuante sem cobrir conteúdo, o estado do WhatsApp sem repetir no Hoje; depois do código do arrastar para remarcar (DEC-363) | **concluída**, menos o estado do WhatsApp repetido (decisão do Jean, etapa 4) |
-| 4 | a Central (o valor em reais sem quebrar a 390 px, só o contador do Hoje vermelho), a limpeza final (o CSS sem uso, as pranchetas e o ramo `capturas-refino-visual` fora) e o `metodo.md` no estado de depois | a Central **concluída**; a limpeza final, o `metodo.md` e o estado do WhatsApp repetido em Hoje (decisão do Jean) a fazer |
+| 4 | a Central (o valor em reais sem quebrar a 390 px, só o contador do Hoje vermelho), a limpeza final (o CSS sem uso, as pranchetas e o ramo `capturas-refino-visual` fora) e o `metodo.md` no estado de depois | **concluída**; o estado do WhatsApp repetido em Hoje fica como está (decisão do Jean: o 2º passo do tour aponta para ele) |
 
 **O que a etapa 1 fez (13/12/2026, `rxsync`):**
 
@@ -313,7 +316,7 @@ conferidor de SEO incluído) e a conferência do fluxo das telas dela.
   perguntas e chamada final; o Painel da clínica e o anúncio, a ordem de página de venda com uma chamada só; o guia:
   caminho, título, resposta curta, leitura, a RXSync, perguntas e chamada; a Política e os Termos, documento). O
   conferidor de SEO ficou "tudo igual"; as capturas de 390, 820 e 1024 px, antes e depois, no artefato do PR.
-- **Ficou de fora (pendência da etapa 4, a limpeza):** o `conta-excluir.html`, o `parar-de-receber.html` e o
+- **Ficou de fora (feito na limpeza da etapa 4):** o `conta-excluir.html`, o `parar-de-receber.html` e o
   `teste.html` (páginas de uso, fora do sitemap, com a paleta própria), os Termos antigos (v1 a v15, que não mudam) e o
   CSS do Tailwind guardado (`privacidade.css` e `termos-2026-10-v3.css`), coberto pelo `site.css`.
 
@@ -358,5 +361,25 @@ conferidor de SEO incluído) e a conferência do fluxo das telas dela.
   mudou). 390, 820 e 1024 px sem rolar para o lado, alvos de 44 px e o contraste conferidos pelo `central_telas.mjs`; as
   capturas de antes e depois (`scripts/central_capturas.mjs`, com o n8n simulado) no artefato da Action "SEO e
   velocidade", que as faz quando a Central muda.
-- **Ficou para o fim da etapa 4:** a limpeza final (as pranchetas, com a `refino/central.css`, e o ramo
-  `capturas-refino-visual`) e o `metodo.md` no estado de depois.
+- **Ficou para o fim da etapa 4:** a limpeza final e o `metodo.md` no estado de depois (feitos, abaixo).
+
+**O que a etapa 4 fez na limpeza final e no método (13/12/2026, `rxsync` e este repositório):**
+
+- **As páginas de uso:** o `conta-excluir.html`, o `parar-de-receber.html` e o `teste.html` carregam o `tokens.css` (no
+  lugar do `fontes.css`) e o `<style>` delas usa só as variáveis do Âncora: a paleta própria (`--bg`, `--ink`,
+  `--brand`, `--rose`…) e as cores à mão saíram, os tamanhos (13, 17 e 24 px) foram para a escala, os cantos para 8
+  (botão) e 12 (cartão), e o quadrado da marca do teste ficou na cor da marca, sem degradê. O `verificar_site.mjs` trava
+  cor, tamanho de letra e canto à mão nelas. Textos, botões e comportamento iguais.
+- **O desenho do fundo do topo** da página inicial pega as cores do `tokens.css` (`--borda` para o ponto e `--primaria`
+  perto do dedo ou do mouse, com a mesma transparência), sem cor escrita no script.
+- **O `tokens.css`:** o comentário do alto não fala mais nos "nomes próprios" da Central (saíram na etapa 4) e diz quem
+  usa o arquivo hoje (o painel, a Central e as páginas do site).
+- **Os Termos antigos e o CSS do Tailwind ficam:** as versões numeradas (v1 a v15) seguem no ar, porque o contrato de
+  cada clínica cita a versão que ela aceitou, e o `privacidade.css` e os `termos-2026-10-v1` a `v3.css` são usados por
+  elas e pela Política. Não há CSS sem uso no site.
+- **As pranchetas do refino** (`_pranchetas/refino-*.html` e `_pranchetas/refino/`) saíram; as outras pranchetas
+  ficam. O ramo `capturas-refino-visual` deste repositório sai (a exclusão é do Jean, à mão).
+- **O método:** o `docs/front/metodo.md` ganhou o que o refino mudou nele (a conferência do fluxo de cada tela contra
+  as diretrizes, o conferidor de SEO e velocidade e as regras do Âncora que o verificar bloqueia).
+- **O mapa:** a frase da cápsula do `central-design.md` sem o avatar (ele usa o canto do cartão) e a linha da DEC-367
+  na ordem da lista de Decisões do `central-design.md` e do `site.md`.

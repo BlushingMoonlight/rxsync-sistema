@@ -26,7 +26,7 @@ A organização das seções (abaixo) não mudou. O que mudou:
   como histórico do visual de antes.
 - **Acabamento (etapa 4 do refino visual, DEC-367):** os 8 tamanhos de letra (o título da tela em 28 px, o número do
   indicador em 32 px), os cantos da escala (selo e nível em 6 px, filtro em 8, cartão em 12, janela em 16; a cápsula só
-  no contador, na chave, no avatar e na barra de uso), a sombra só no que flutua e os tempos de até 250 ms (100 ms no
+  no contador, na chave e na barra de uso; o avatar no canto do cartão, 12 px, e 16 na ficha), a sombra só no que flutua e os tempos de até 250 ms (100 ms no
   passar do mouse da linha e do botão). O indicador tem largura para o número em uma linha ("R$ 5.388,00" não quebra a
   390, 820 nem 1024 px; no celular, um por linha); o cartão ao lado da lista ("Agora") fica do tamanho do que tem; só o
   contador do Hoje é vermelho, e os outros (Leads, Avisos, Saúde do sistema, o "Mais") ficam em cinza com o número.
@@ -223,5 +223,5 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-068](../decisoes.md#dec-068) · Central redesenhada: seções, navegação, sistema de design "Âncora" e CSP
 - [DEC-156](../decisoes.md#dec-156) · Rebranding do front: painel novo em `/painel/`, o Âncora como sistema único, 9 PRs em 5 entregas e nada novo no servidor
 - [DEC-214](../decisoes.md#dec-214) · As demonstrações por link saem: a seção Demonstrações sai do menu, do trilho e do Mais
-- [DEC-367](../decisoes.md#dec-367) · O refino visual: o Âncora refinado, o conferidor de SEO e velocidade e o acabamento por etapas (a Central na etapa 4)
 - [DEC-224](../decisoes.md#dec-224) · A prospecção saiu: a seção Prospecção e o grupo Vendas saem do menu, do trilho, da barra do celular e do Mais
+- [DEC-367](../decisoes.md#dec-367) · O refino visual: o Âncora refinado, o conferidor de SEO e velocidade e o acabamento por etapas (a Central na etapa 4)

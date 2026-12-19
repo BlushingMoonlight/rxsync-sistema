@@ -1,0 +1,53 @@
+{
+  "_sobre": "Workflow 24 (DEC-391): sem o endereço do Asaas vindo do banco, o dono da clínica com cliente no Asaas (CLI-PNL-A com um cliente inventado) troca o e-mail da conta: o cadastro grava e responde \"Salvo!\", só a troca do e-mail de cobrança no Asaas fica de fora (o \"Atualizar e-mail no Asaas\" não roda), e a falha vai à Central como as do 01, uma por clínica (o código dela no tipo e no nó; ela fecha quando o e-mail dessa clínica chega ao Asaas, 24_asaas_email_falta_fecha). Com o endereço, igual a hoje (24_dono_salvar_contato). (antes: psql -f scripts/cenarios/29_painel_dados.sql -f scripts/cenarios/29_equipe_dados.sql -c \"UPDATE cadastro SET asaas_cliente_id = 'cus_inventado' WHERE cliente_id = 'CLI-PNL-A'\" -c \"CREATE OR REPLACE FUNCTION rx_asaas_api() RETURNS text LANGUAGE sql STABLE AS $$ SELECT NULL::text $$\")",
+  "inicio": "Webhook",
+  "itens": [
+    {
+      "body": {
+        "acao": "salvar",
+        "dados": {
+          "email": "dono2@clinica-a.test"
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-real-ip": "10.0.0.9",
+        "user-agent": "Safari iPad",
+        "x-rxsync-painel": "abababababababababababababababababababababababababababababababab"
+      }
+    }
+  ],
+  "seguir": true,
+  "simular": {
+    "Notificar (alteração)": [
+      {
+        "ok": true
+      }
+    ],
+    "Notificar (ajuda com agenda)": [
+      {
+        "ok": true
+      }
+    ],
+    "Notificar (falha do Asaas)": [
+      {
+        "ok": true
+      }
+    ]
+  },
+  "_espera": [
+    "Só a linha → Atualizar cadastro",
+    "\"mensagem\":\"Salvo!\"",
+    "Mudou o e-mail de cobrança? [saída 0] → Tem o endereço do Asaas? (e-mail) [saída 1] → Gravar falha do Asaas (central) → A falha do Asaas é nova? [saída 0] → Notificar (falha do Asaas)",
+    "\"email\":\"dono2@clinica-a.test\"",
+    "\"no\":\"Atualizar e-mail no Asaas (CLI-PNL-A)\",\"tipo\":\"sem o endereço do Asaas: Atualizar e-mail no Asaas (CLI-PNL-A)\",\"vezes\":1"
+  ],
+  "_depois_sql": "SELECT (SELECT email FROM cadastro WHERE cliente_id = 'CLI-PNL-A') AS email, (SELECT json_agg(json_build_object('no', no, 'tipo', tipo, 'vezes', vezes)) FROM central_falhas_estado WHERE tipo LIKE 'sem o endereço do Asaas%') AS falhas",
+  "_nao_espera": [
+    "❌ Erro",
+    "→ Atualizar e-mail no Asaas",
+    "HTTP simulado",
+    "asaas.com/v3",
+    "api-sandbox"
+  ]
+}

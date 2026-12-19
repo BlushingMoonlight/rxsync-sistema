@@ -35,11 +35,6 @@
         }
       }
     ],
-    "Fechar o teste ao conectar": [
-      {
-        "teste_fechado": false
-      }
-    ],
     "Desconectar o outro número": [
       {
         "status": "SUCCESS"
@@ -55,7 +50,7 @@
   "mostrar_corpo_http": true,
   "_espera": [
     "Gravar o número novo (dono)",
-    "Fechar o teste ao conectar",
+    "Conectou",
     "\"status\":\"conectado\"",
     "[{\"numero_whatsapp\":\"5548988887777\"}]"
   ],

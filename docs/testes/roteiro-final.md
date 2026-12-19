@@ -25,7 +25,7 @@ Nunca escreva token, senha ou dado de paciente na #168 nem aqui. Nos testes, use
 
   A parte P foi reescrita.
 - **A Nova consulta e a Remarcar do painel** voltaram a gravar: o 24 recusava o fim com milissegundos, que é como o painel o manda, e respondia "Confira o nome, o telefone e o horário" (corrigido no #325). Os passos A4, D4, M2 e P6 dependem disso.
-- **O Asaas da RXSync está na produção** (#66, DEC-373): cobrança dali em diante é de verdade. A clínica descartável
+- **O Asaas da RXSync está na produção** (#66, DEC-388): cobrança dali em diante é de verdade. A clínica descartável
   (item 3) não chega a ser cobrada, desde que não conecte o WhatsApp: sem ir ao ar, o teste não gera cobrança. Se
   conectar (parte O), faça a exclusão (parte E7) antes do fim do teste.
 - **O formulário da AVX saiu do RXSync** (DEC-229): a parte L perdeu o passo 2.
@@ -101,7 +101,7 @@ Cada comando termina com `;`. Para sair, `\q`. Onde o roteiro diz "Terminal:", r
 2. No segundo e-mail chega "Convite para o painel da RXSync".
    → Em rxsync.com.br/painel/, botão "Criar senha", com esse e-mail: chega o código. Crie a senha marcando os Termos.
    → Entra no painel. A Central avisa em Avisos (assunto Painel): "uma pessoa da equipe … criou a senha".
-3. Terminal: `SELECT token_autoedicao FROM cadastro WHERE cliente_id = 'RX-TESTE';` antes e depois do passo 2.
+3. Terminal: `SELECT chave_interna FROM cadastro WHERE cliente_id = 'RX-TESTE';` antes e depois do passo 2.
    → **Não muda** (só a primeira senha do dono troca a chave interna, `sql/100`).
 4. Como a secretária: abra Agenda, Pacientes e Assistente.
    → Abrem e salvam normalmente.

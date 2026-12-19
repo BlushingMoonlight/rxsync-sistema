@@ -1,0 +1,104 @@
+{
+  "_sobre": "Workflow 23 (DEC-385): a queda geral passou dos 30 minutos: as 3 clínicas continuam fora (close), já avisadas ao Jean e marcadas como queda geral. Pela conta nova, elas não entram mais na conta da queda geral (caíram há mais de 30 minutos), mas a marca \"geral\" da queda fica até voltar. Esperado: nenhum e-mail às clínicas, nenhuma marca \"clinica\", nenhum alerta repetido ao Jean e o geral ainda ligado para a assistente não parar. A hora fica fixa às 22h (fora do horário do lembrete da DEC-386), para o cenário não depender da hora em que roda.",
+  "_ambiente": {
+    "SIMULAR_AGORA": "2026-12-14T22:00:00-03:00"
+  },
+  "inicio": "Mudou a conexão?",
+  "itens": [
+    {
+      "data": "[]"
+    },
+    {
+      "data": "[]"
+    },
+    {
+      "data": "[]"
+    }
+  ],
+  "fixos": {
+    "Quem vigiar": [
+      {
+        "cliente_id": "pag-ess",
+        "nome": "Clínica pag-ess",
+        "instancia": "pag-ess",
+        "numero": "",
+        "email": "ess@clinica.test",
+        "alerta": "",
+        "representante": "Dra. pag-ess",
+        "_conexao": {
+          "falhas": 8,
+          "avisado": true,
+          "clinica": false,
+          "geral": true,
+          "desde": "28/11/2026, 10:00:00",
+          "inicio": "2026-11-28T13:00:00.000Z",
+          "estado": "close"
+        }
+      },
+      {
+        "cliente_id": "pag-ges",
+        "nome": "Clínica pag-ges",
+        "instancia": "pag-ges",
+        "numero": "",
+        "email": "ges@clinica.test",
+        "alerta": "",
+        "representante": "Dra. pag-ges",
+        "_conexao": {
+          "falhas": 8,
+          "avisado": true,
+          "clinica": false,
+          "geral": true,
+          "desde": "28/11/2026, 10:00:00",
+          "inicio": "2026-11-28T13:00:00.000Z",
+          "estado": "close"
+        }
+      },
+      {
+        "cliente_id": "pag-ent",
+        "nome": "Clínica pag-ent",
+        "instancia": "pag-ent",
+        "numero": "",
+        "email": "ent@clinica.test",
+        "alerta": "",
+        "representante": "Dra. pag-ent",
+        "_conexao": {
+          "falhas": 8,
+          "avisado": true,
+          "clinica": false,
+          "geral": true,
+          "desde": "28/11/2026, 10:00:00",
+          "inicio": "2026-11-28T13:00:00.000Z",
+          "estado": "close"
+        }
+      }
+    ],
+    "Estado (vigia)": [
+      {
+        "instance": {
+          "state": "close"
+        }
+      },
+      {
+        "instance": {
+          "state": "close"
+        }
+      },
+      {
+        "instance": {
+          "state": "close"
+        }
+      }
+    ]
+  },
+  "_espera": [
+    "\"clinica\":\"false\"",
+    "\"geral\":\"true\""
+  ],
+  "_nao_espera": [
+    "Avisar a clínica (WhatsApp caiu)",
+    "api.resend.com",
+    "\"clinica\":\"true\"",
+    "Notificar (conexão)"
+  ],
+  "_depois_sql": "SELECT chave, COALESCE(valor->>'clinica', 'false') AS clinica, COALESCE(valor->>'geral', 'false') AS geral FROM estado_workflows WHERE workflow = '23_conexao' ORDER BY chave"
+}

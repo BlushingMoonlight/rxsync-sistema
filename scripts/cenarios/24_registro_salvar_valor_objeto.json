@@ -1,0 +1,48 @@
+{
+  "_sobre": "Workflow 24, registro do painel (DEC-419, sql/231; DEC-426, sql/235): um ajuste que pode levar o valor (a pausa quando a equipe responde) chega com um objeto que traz dígitos de telefone (inventados). O salvar é recusado e, desde o sql/235, não entra no registro (antes entrava como \"Mudou em ...\"): nenhuma linha de ação, e nenhum dígito em lugar nenhum. (antes: psql -f scripts/cenarios/29_painel_dados.sql -f scripts/cenarios/29_equipe_dados.sql)",
+  "inicio": "Webhook",
+  "itens": [
+    {
+      "body": {
+        "acao": "salvar",
+        "dados": {
+          "pausa_humano_horas": {
+            "a": "48966660000"
+          }
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-real-ip": "10.0.0.9",
+        "user-agent": "Safari iPad",
+        "x-rxsync-painel": "abababababababababababababababababababababababababababababababab"
+      }
+    }
+  ],
+  "simular": {
+    "Notificar (alteração)": [
+      {
+        "ok": true
+      }
+    ],
+    "Notificar (ajuda com agenda)": [
+      {
+        "ok": true
+      }
+    ],
+    "Atualizar e-mail no Asaas": [
+      {
+        "ok": true
+      }
+    ]
+  },
+  "_espera": [
+    "\"ok\":false",
+    "Banco depois: [{\"linhas\":0}]"
+  ],
+  "_nao_espera": [
+    "966660000"
+  ],
+  "_depois_sql": "SELECT count(*)::int AS linhas FROM painel_registro WHERE evento = 'acao' AND cliente_id = 'CLI-PNL-A'",
+  "seguir": true
+}

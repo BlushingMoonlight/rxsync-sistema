@@ -25,7 +25,10 @@ e-mails) perguntam a ela.
   resumo do dia param pelo recurso.
 - **Liberação por clínica:** um recurso do Gestão pode ser liberado para uma clínica do Essencial pela Central
   (`recursos_liberados`, com motivo e data de fim opcional). Os do Enterprise (API, avisos de eventos, envio de
-  mensagens) **não se liberam**: troca-se o plano. O botão `func_*` de cada recurso continua valendo por cima.
+  mensagens) **não se liberam**: troca-se o plano. O botão `func_*` de cada recurso continua valendo por cima. Desde o
+  `sql/209` (DEC-392), a Central libera também na clínica no teste grátis em curso, qualquer que seja o plano escolhido:
+  a liberação fica marcada e, quando a clínica fica num plano sem o recurso, ele continua valendo, sem passo à mão; o
+  aviso do dia 5 e o e-mail do fim do teste (`rx_teste_nao_inclui`) não o contam no que o plano "não inclui".
 
 ```mermaid
 flowchart LR
@@ -52,7 +55,7 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-  E[Essencial<br/>R$ 299/mês] -->|tudo do Essencial +| G[Gestão Inteligente<br/>R$ 599/mês]
+  E[Essencial<br/>R$ 299/mês] -->|tudo do Essencial +| G[Gestão<br/>R$ 599/mês]
   G -->|tudo do Gestão +| X[Enterprise<br/>sob consulta]
   E --- E1[Atendimento, agenda,<br/>lembretes, retomada,<br/>urgência, painel,<br/>assistente de gestão no painel,<br/>feriados, Reservio]
   G --- G1[Lista de espera, documentos,<br/>pesquisa e Google, pacientes,<br/>assistente de gestão no WhatsApp,<br/>médicos, pré-consulta, relacionamento]
@@ -61,8 +64,8 @@ flowchart LR
 
 | Origem | Destino | O que passa |
 |---|---|---|
-| Essencial | Gestão Inteligente | Tudo do Essencial e os upgrades da tabela abaixo. Mesmo preço de implantação; troca pelo painel (no anual, só para cima). |
-| Gestão Inteligente | Enterprise | Tudo do Gestão e a API para extensões (26), os avisos de eventos (27) e o envio de mensagens (28). Contratação e troca só com a equipe. |
+| Essencial | Gestão | Tudo do Essencial e os upgrades da tabela abaixo. Mesmo preço de implantação; troca pelo painel (no anual, só para cima). |
+| Gestão | Enterprise | Tudo do Gestão e a API para extensões (26), os avisos de eventos (27) e o envio de mensagens (28). Contratação e troca só com a equipe. |
 
 ## Tabela: recurso × plano × onde o código confere
 
@@ -97,7 +100,7 @@ flowchart LR
 
 ## Preços e onde ficam
 
-| | Essencial | Gestão Inteligente | Enterprise |
+| | Essencial | Gestão | Enterprise |
 |---|---|---|---|
 | Mensal | R$ 299/mês | R$ 599/mês | sob consulta |
 | Anual em 12x | R$ 269,10/mês | R$ 539,10/mês | — |
@@ -166,3 +169,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-182](../decisoes.md#dec-182) · A taxa de implantação obrigatória sai; entra a Implantação completa opcional (R$ 999, a mesma chave `implantacao` da tabela `precos`), com 1 ano de suporte no WhatsApp
 - [DEC-218](../decisoes.md#dec-218) · Os Termos (Anexo I, 3.1) deixam de citar a "isenção da Taxa de Implantação" no anual, na próxima versão
 - [DEC-326](../decisoes.md#dec-326) · O assistente de gestão no painel em todos os planos (`assistente_painel`); o WhatsApp e o resumo do dia continuam do Gestão (`assistente_dono`); 20 ou 60 perguntas por dia
+- [DEC-392](../decisoes.md#dec-392) · Liberar um recurso durante o teste grátis: a liberação fica marcada e vale sozinha quando a clínica fica num plano sem o recurso

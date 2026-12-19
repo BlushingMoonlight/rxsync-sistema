@@ -1,0 +1,26 @@
+{
+  "_sobre": "Workflow 31 (DEC-391): a rotina do dia sem o endereço do Asaas vindo do banco segue: só as chamadas ao Asaas ficam para a próxima rodada. A clínica com o cancelamento de hoje (CLI-CF) fica como está (o \"Cancelar assinatura no Asaas\" não roda), o atraso da clínica ativa (CLI-AS) não é lido (o \"Cobranças vencidas\" não roda) e a foto do dia não sai; a exclusão do fim do contrato (CLI-FIM, cancelada há 20 dias) segue inteira; a clínica interna do banco-modelo, que a Central manda excluir, sai do caminho para o cenário ter uma exclusão só (o simulador não roda o parâmetro do \"Apagar agenda no Postgres\", que não é uma lista; o resto da exclusão é o dos cenários 31_tirar_clinica_teste e 31_agora_apagar) (Evolution, Chatwoot e a rx_clinica_apagar), o resumo do dia sai com a linha do atraso não lido e a falha vai à Central como as do 01. Não há reserva do sandbox. Com o endereço, igual a hoje (31_asaas_endereco_producao). (antes: psql -c \"INSERT INTO cadastro (cliente_id, email, nome_exibicao, status, ativo, modalidade, valor_mensal, asaas_cliente_id, asaas_assinatura_id) VALUES ('CLI-AS', 'as@clinica.test', 'Clínica Asaas', 'Ativo', 'SIM', 'contratado', '299', 'cus_as', 'sub_as')\" -c \"INSERT INTO cadastro (cliente_id, email, nome_exibicao, status, ativo, modalidade, asaas_assinatura_id, cancelar_em) VALUES ('CLI-CF', 'cf@clinica.test', 'Clínica Cancela Hoje', 'Ativo', 'SIM', 'contratado', 'sub_cf', to_char((now() AT TIME ZONE 'America/Sao_Paulo')::date, 'YYYY-MM-DD'))\" -c \"INSERT INTO cadastro (cliente_id, email, nome_exibicao, status, ativo, modalidade, cancelar_em, instancia_evolution) VALUES ('CLI-FIM', 'fim@clinica.test', 'Clínica Fim do Contrato', 'Cancelado', 'NAO', 'contratado', to_char((now() AT TIME ZONE 'America/Sao_Paulo')::date - 20, 'YYYY-MM-DD'), 'rx-fim-inventada')\" -c \"UPDATE cadastro SET status = 'Em implantação' WHERE cliente_id = 'RX-TESTE-INTERNA'\" -c \"CREATE OR REPLACE FUNCTION rx_asaas_api() RETURNS text LANGUAGE sql STABLE AS $$ SELECT NULL::text $$\")",
+  "inicio": "Ler cadastros",
+  "itens": [
+    {}
+  ],
+  "_espera": [
+    "Config → Tem o endereço do Asaas? [saída 1] → Decidir",
+    "/instance/delete/rx-fim-inventada",
+    "Apagar agenda no Postgres",
+    "Notificar (resumo do dia)",
+    "Gravar falha do Asaas (central) ×2 → A falha do Asaas é nova? ×2 [saída 0] → Notificar (falha do Asaas) ×2",
+    "\"no\":\"Cobranças vencidas\",\"tipo\":\"sem o endereço do Asaas: Cobranças vencidas\",\"vezes\":1",
+    "\"no\":\"Cancelar assinatura no Asaas\",\"tipo\":\"sem o endereço do Asaas: Cancelar assinatura no Asaas\",\"vezes\":1",
+    "\"cliente_id\":\"CLI-CF\",\"status\":\"Ativo\""
+  ],
+  "_nao_espera": [
+    "❌ Erro",
+    "Cobranças vencidas (",
+    "Cancelar assinatura no Asaas (",
+    "Ler cobranças do Asaas",
+    "asaas.com/v3",
+    "api-sandbox"
+  ],
+  "_depois_sql": "SELECT (SELECT json_agg(json_build_object('cliente_id', cliente_id, 'status', status) ORDER BY cliente_id) FROM cadastro WHERE cliente_id IN ('CLI-CF', 'CLI-FIM')) AS clinicas, (SELECT json_agg(json_build_object('no', no, 'tipo', tipo, 'vezes', vezes) ORDER BY id) FROM central_falhas_estado WHERE tipo LIKE 'sem o endereço do Asaas%') AS falhas"
+}

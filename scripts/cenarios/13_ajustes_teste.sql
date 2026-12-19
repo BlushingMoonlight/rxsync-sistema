@@ -59,13 +59,13 @@ SELECT pg_temp.ok((SELECT count(*) FROM assistente_propostas) = 1, 'as propostas
 -- o estado: sem o token do painel e sem o link de pagamento do tipo
 INSERT INTO medicos (id, cliente_id, nome) VALUES (98701, 'CLI-AJ-G', 'Dra. Teste');
 INSERT INTO tipos_consulta (id, cliente_id, medico_id, nome, duracao_min, link_pagamento) VALUES (98702, 'CLI-AJ-G', 98701, 'Consulta', 30, 'https://pagamento.example/tipo');
-UPDATE cadastro SET token_autoedicao = 'TOKENDOTESTETOKENDOTESTE1234' WHERE cliente_id = 'CLI-AJ-G';
+UPDATE cadastro SET chave_interna = 'TOKENDOTESTETOKENDOTESTE1234' WHERE cliente_id = 'CLI-AJ-G';
 SELECT pg_temp.ok(e::text NOT LIKE '%TOKENDOTESTE%' AND e::text NOT LIKE '%pagamento.example%' AND e->'medicos'->0->'tipos'->0->>'nome' = 'Consulta' AND e->'cadastro'->>'servicos' = 'Consulta',
   'o estado dos ajustes vem sem o token do painel e sem o link de pagamento do tipo') FROM (SELECT rx_assistente_ajuste_estado('CLI-AJ-G') AS e) x;
 -- acessos recentes
 SELECT rx_painel_acao('CLI-AJ-G', '', 'salvar', 'assistente', '10.0.0.1', 'teste');
 SELECT rx_painel_acao('CLI-AJ-G', '', 'faq_salvar', 'link', '10.0.0.1', 'teste');
-SELECT pg_temp.ok(a->0->>'o_que' = 'Mudou: faq_salvar' AND a->1->>'o_que' = 'Mudou: salvar (pelo assistente de gestão)', 'Acessos recentes: o que veio pelo assistente diz "pelo assistente de gestão"')
+SELECT pg_temp.ok(a->0->>'o_que' = 'Mudou em Assistente › Perguntas frequentes: salvou as perguntas' AND a->1->>'o_que' = 'Mudou: salvar (pelo assistente de gestão)', 'Acessos recentes: o que veio pelo assistente diz "pelo assistente de gestão"')
   FROM (SELECT rx_painel_acessos('CLI-AJ-G', false) AS a) x;
 -- aviso de caminho trocado: uma vez por dia por assistente
 SELECT pg_temp.ok(NOT rx_central_ia_caminho_aviso('gestao', 0), 'sem troca, sem aviso');

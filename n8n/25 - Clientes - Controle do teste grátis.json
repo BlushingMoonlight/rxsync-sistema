@@ -59,7 +59,7 @@
         672
       ],
       "parameters": {
-        "jsCode": "\n// 25 - Clientes - Controle do teste grátis. Decide, para cada cliente em teste, o que fazer AGORA.\n// Cliente sem modalidade 'teste' (todos os atuais) é ignorado: nada muda para quem já paga.\nconst TZ = 'America/Sao_Paulo';\nconst agora = new Date();\nconst hoje = agora.toLocaleDateString('sv-SE', { timeZone: TZ });          // AAAA-MM-DD\nconst hora = parseInt(new Intl.DateTimeFormat('en-GB', { timeZone: TZ, hour: '2-digit', hourCycle: 'h23' }).format(agora), 10);\n// E-mail e suspensão só a partir das 8h: ninguém recebe cobrança de madrugada.\nconst noHorario = hora >= 8;\n\n// Aceita AAAA-MM-DD e DD/MM/AAAA (cadastros antigos podem ter a data formatada).\nconst dia = s => {\n  const t = String(s || '').trim();\n  let m = t.match(/^(\\d{4})-(\\d{2})-(\\d{2})/);\n  if (m) return `${m[1]}-${m[2]}-${m[3]}`;\n  m = t.match(/^(\\d{1,2})\\/(\\d{1,2})\\/(\\d{4})/);\n  if (m) return `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`;\n  return '';\n};\nconst somar = (iso, n) => { const d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };\nconst diff = (a, b) => Math.round((new Date(b + 'T12:00:00Z') - new Date(a + 'T12:00:00Z')) / 86400000);\nconst br = iso => iso.split('-').reverse().join('/');\nconst esc = v => String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\"/g, '&quot;');\n\n// ASAAS — endereço da API. Sandbox: https://api-sandbox.asaas.com/v3 · Produção: https://api.asaas.com/v3\n// #66 (sql/062): o endereço vem do banco (_asaas_api, pela central_config.asaas_ambiente); sem ele, fica o do sandbox.\nconst ASAAS_API = String(($input.first().json || {})._asaas_api || '') === 'https://api.asaas.com/v3' ? 'https://api.asaas.com/v3' : 'https://api-sandbox.asaas.com/v3';\nconst linhas = $input.all().map(i => i.json).filter(l => l && l.cliente_id);\nconst saida = [];\n\n// #73 (DEC-121): o contratado que ainda não foi ao ar. Não pagou: e-mail no dia 23 do aceite; no dia 30, confere no Asaas e\n// só encerra sem pagamento confirmado ou em compensação. Pagou e parou: e-mail aos 15 e aos 30 dias e aviso à equipe a\n// cada 30 dias; nunca encerra sozinho (o prazo final fica para a Política v17).\n// CP-5 (DEC-301): o formulário e o link de conexão saíram dos e-mails; a clínica entra no painel com um código no e-mail\n// (\"Entrar no painel\") e o painel abre no passo em que parou.\nconst ENTRAR = '<a href=\"https://rxsync.com.br/painel/#codigo\">Entrar no painel</a> (com um código de 6 dígitos que vai ao seu e-mail; o painel abre no passo em que você parou)';\nconst ETAPA_TXT = { 'Pago': 'contar sobre a clínica: ' + ENTRAR, 'Aguardando dados': 'contar sobre a clínica: ' + ENTRAR, 'Em implantação': 'conectar o WhatsApp da clínica: ' + ENTRAR };\nconst contrato = l => {\n  const status = String(l.status || '').trim();\n  const aceite = dia(l.data_aceite);\n  if (!aceite || !noHorario || dia(l.cancelar_em)) return null;\n  const dd = diff(aceite, hoje);\n  const pAv = dia(l.parado_aviso), avisou = !!pAv && pAv >= aceite;\n  const nome = l.nome_exibicao || l._nome_fantasia || l.razao_social || l.cliente_id;\n  const ola = esc(String(l.representante_nome || '').split(' ')[0] || 'olá');\n  const p = (t) => '<p>' + t + '</p>';\n  const caixa = h => '<div style=\"font-family:Arial,Helvetica,sans-serif;max-width:600px;margin:0 auto;padding:24px 16px;background:#FFFFFF;color:#15191C;font-size:16px;line-height:1.5\"><table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"margin:0 0 24px\"><tr><td style=\"vertical-align:middle;padding:0 10px 0 0\"><img src=\"https://rxsync.com.br/assets/email/rxsync-email.png\" width=\"32\" height=\"32\" alt=\"\" style=\"display:block;border:0\"></td><td style=\"vertical-align:middle;font-family:Arial,Helvetica,sans-serif;font-size:18px;font-weight:bold;color:#15191C\">RXSync</td></tr></table>' + h + '<p>Qualquer dúvida, é só responder este e-mail.</p><p>Equipe RXSync</p></div>';\n  const base = { cliente_id: l.cliente_id, email: l.email, nome_exibicao: nome, hoje, status_atual: status, dias_desde_aceite: dd,\n    asaas_api: ASAAS_API, asaas_assinatura_id: String(l.asaas_assinatura_id || '').trim() };\n  if (status === 'Aceite registrado') {\n    if (dd >= 30 && (!pAv || pAv < hoje)) return { ...base, acao: 'contrato_conferir' };\n    if (dd >= 23 && !avisou) {\n      const fim = br(somar(aceite, 30));\n      return { ...base, acao: 'contrato_aviso', email_assunto: 'Seu pedido na RXSync é encerrado em ' + fim,\n        email_html: caixa('<p style=\"font-size:18px;color:#15191C\"><strong>' + ola + ', o pagamento do seu pedido ainda não foi confirmado.</strong></p>'\n          + p('O contrato do ' + esc(nome) + ' foi aceito em ' + br(aceite) + '. Se o pagamento não for confirmado até ' + fim + ', o pedido é encerrado, a cobrança é cancelada e os dados preenchidos são apagados 15 dias depois.')\n          + p('Se você já pagou por boleto, a compensação pode levar até 3 dias úteis: não precisa fazer nada.')),\n        aviso_equipe: '⏳ Contrato sem pagamento\\n\\n' + nome + ' (' + l.cliente_id + ')\\nAceite em ' + br(aceite) + ', sem pagamento confirmado. E-mail enviado: encerra em ' + fim + ' se não pagar (DEC-121).' };\n    }\n    return null;\n  }\n  // Pagou e parou.\n  const etapa = ETAPA_TXT[status] || 'concluir a configuração';\n  if (!avisou && dd >= 15) {\n    const trinta = dd >= 30;\n    return { ...base, acao: 'contrato_parado', email_assunto: 'Falta pouco para a sua assistente ir ao ar',\n      email_html: caixa('<p style=\"font-size:18px;color:#15191C\"><strong>' + ola + ', falta pouco para a assistente do ' + esc(nome) + ' ir ao ar.</strong></p>'\n        + p('O pagamento está confirmado. O próximo passo é ' + etapa + '. Se o código não chegar ou se precisar de ajuda, responda este e-mail.')),\n      aviso_equipe: trinta ? '🐌 Contrato parado\\n\\n' + nome + ' (' + l.cliente_id + ')\\nPagou e está há ' + dd + ' dias sem ir ao ar. Etapa: ' + status + '. Vale uma mensagem pessoal (DEC-121).' : '' };\n  }\n  if (avisou && dd >= 30 && pAv < somar(aceite, 30)) {\n    return { ...base, acao: 'contrato_parado', email_assunto: 'Sua assistente ainda não foi ao ar',\n      email_html: caixa('<p style=\"font-size:18px;color:#15191C\"><strong>' + ola + ', a assistente do ' + esc(nome) + ' ainda não foi ao ar.</strong></p>'\n        + p('Já faz ' + dd + ' dias do contrato. Falta ' + etapa + '. Se precisar de ajuda, responda este e-mail que a nossa equipe chama você.')),\n      aviso_equipe: '🐌 Contrato parado\\n\\n' + nome + ' (' + l.cliente_id + ')\\nPagou e está há ' + dd + ' dias sem ir ao ar. Etapa: ' + status + '. Vale uma mensagem pessoal (DEC-121).' };\n  }\n  if (avisou && pAv >= somar(aceite, 30) && diff(pAv, hoje) >= 30)\n    return { ...base, acao: 'contrato_parado', email_assunto: '', email_html: '',\n      aviso_equipe: '🐌 Contrato parado (lembrete)\\n\\n' + nome + ' (' + l.cliente_id + ')\\nPagou e está há ' + dd + ' dias sem ir ao ar. Etapa: ' + status + '. Decida pela Central (DEC-121).' };\n  return null;\n};\n\nfor (const l of linhas) {\n  if (String(l.modalidade || '').trim().toLowerCase() === 'contratado') { const r = contrato(l); if (r) saida.push({ json: r }); continue; }\n  if (String(l.modalidade || '').trim().toLowerCase() !== 'teste') continue;\n\n  const status = String(l.status || '').trim();\n  const ativo = String(l.ativo || '').trim().toUpperCase();\n  const fim = dia(l.trial_fim);\n  const jaFoiAoArBruto = String(l.data_golive || '').trim() !== '';\n  const temToken = String(l.token_onboarding || '').trim() !== '';\n\n  const aceite = dia(l.data_aceite);\n  const expEm = dia(l.expurgo_em);\n  const expAviso = dia(l.expurgo_aviso);\n  const reaceitou = !!expEm && !!aceite && aceite > expEm;           // voltou a se cadastrar depois de ter os dados apagados\n  // C-02 (DEC-121): o go-live de antes da exclusão não conta (linha reaproveitada antes do sql/053).\n  const jaFoiAoAr = jaFoiAoArBruto && !(reaceitou && dia(l.data_golive) <= expEm);\n  const avisoValido = !!expAviso && (!aceite || expAviso >= aceite);\n  const etapaAbandono = ['Em teste', 'Aguardando dados', 'Em implantação'].includes(status);\n\n  // Motivo para apagar os dados: teste terminou há mais de 15 dias, ou o cliente sumiu antes de conectar.\n  let motivo = '';\n  if (status === 'Teste encerrado' && fim && hoje > somar(fim, 15)) motivo = 'teste_encerrado';\n  else if (etapaAbandono && !jaFoiAoAr && aceite && hoje > somar(aceite, 30) && (!expEm || reaceitou)) motivo = 'abandono';\n\n  let acao = null;\n  let status_novo = '';\n\n  if (expEm && !reaceitou && status !== 'Dados apagados' && status !== 'Pago') {\n    // Pagou depois de os dados terem sido apagados e o workflow 21 já mandou novo onboarding: só acerta a modalidade.\n    acao = 'converter'; status_novo = status;\n  } else if (status === 'Pago' && expEm && !reaceitou) {\n    acao = 'converter'; status_novo = 'Pago';                  // o workflow 21 manda um novo link de onboarding\n  } else if (status === 'Pago') {\n    // Você marcou Pago: o teste virou contrato.\n    if (jaFoiAoAr) {\n      acao = 'reativar';            // já esteve no ar: liga de novo\n    } else {\n      acao = 'converter';           // ainda em implantação: só troca a modalidade\n      // Marcar Pago apaga o status da etapa. Se o workflow 21 ainda não mandou o link, deixa Pago\n      // para ele mandar. Se já mandou, devolve a etapa em que o cliente estava.\n      // CP-5 (DEC-301): decide pelo onboarding_status, não só pelo link do 21. \"Concluido\" (o mínimo ou o formulário feito):\n      // \"Em implantação\". \"Minimo\" (a conta nova que pagou antes do \"Sobre a clínica\"): \"Aguardando dados\", que o painel abre\n      // em \"Sobre a clínica\" (o 21 não manda nada a ela, e \"Pago\" ficaria preso). O cadastro antigo com o link do 21:\n      // \"Aguardando dados\". Sem nada disso, \"Pago\", para o 21 mandar o e-mail \"Entrar no painel\".\n      const onb = String(l.onboarding_status || '').trim();\n      status_novo = onb === 'Concluido' ? 'Em implantação' : (onb === 'Minimo' || temToken) ? 'Aguardando dados' : 'Pago';\n    }\n  } else if (status === 'Ativo' && ativo === 'SIM' && fim && noHorario) {\n    if (hoje > fim) acao = 'encerrar';                                            // passou do último dia\n    else if (hoje >= somar(fim, -2) && !String(l.trial_aviso || '').trim()) acao = 'avisar';   // faltam até 2 dias\n  }\n  // Exclusão de dados: aviso um dia antes, apaga no ciclo seguinte (a não ser que você adie).\n  if (!acao && motivo && noHorario) {\n    if (!avisoValido) acao = 'avisar_expurgo';\n    else if (expAviso < hoje) acao = 'expurgar';\n  }\n  // Teste parado: cadastrou, mas 3 dias depois ainda não foi ao ar. É hora de você chamar.\n  if (!acao && !motivo && etapaAbandono && !jaFoiAoAr && aceite && noHorario && hoje >= somar(aceite, 3)) {\n    const pAv = dia(l.parado_aviso);\n    if (!(pAv && pAv >= aceite)) acao = 'parado';\n  }\n  // DEC-166 (sql/068): a jornada do teste grátis, só no teste aceito depois do sql/068 (_jornada.novo). Quem já estava em\n  // teste no dia do Merge segue como antes. Um e-mail por dia, no máximo: o aviso, a suspensão e a exclusão vêm antes.\n  const jor = l._jornada || { novo: false };\n  const env = jor.novo ? (jor.enviado || {}) : {};\n  const nomeJ = l.nome_exibicao || l._nome_fantasia || l.razao_social || l.cliente_id;\n  const olaJ = esc(String(l.representante_nome || '').split(' ')[0] || 'olá');\n  const caixaJ = h => '<div style=\"font-family:Arial,Helvetica,sans-serif;max-width:600px;margin:0 auto;padding:24px 16px;background:#FFFFFF;color:#15191C;font-size:16px;line-height:1.5\"><table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"margin:0 0 24px\"><tr><td style=\"vertical-align:middle;padding:0 10px 0 0\"><img src=\"https://rxsync.com.br/assets/email/rxsync-email.png\" width=\"32\" height=\"32\" alt=\"\" style=\"display:block;border:0\"></td><td style=\"vertical-align:middle;font-family:Arial,Helvetica,sans-serif;font-size:18px;font-weight:bold;color:#15191C\">RXSync</td></tr></table>' + h + '<p>Qualquer dúvida, é só responder este e-mail.</p><p>Equipe RXSync</p></div>';\n  const linhaJ = (k, v) => `<tr><td style=\"padding:8px 0;border-bottom:1px solid #E3E7E8;color:#4A545A\">${k}</td><td style=\"padding:8px 0;border-bottom:1px solid #E3E7E8;text-align:right\"><strong>${v}</strong></td></tr>`;\n  const numerosJ = n => '<table style=\"width:100%;border-collapse:collapse;margin:16px 0 24px;font-size:15px\">' + linhaJ('Mensagens de pacientes', Number((n || {}).mensagens) || 0)\n    + linhaJ('Consultas marcadas pela assistente', Number((n || {}).consultas_ia) || 0) + linhaJ('Presenças confirmadas pelo lembrete', Number((n || {}).confirmacoes) || 0) + '</table>';\n  const naoInclui = Array.isArray(jor.nao_inclui) ? jor.nao_inclui : [];\n  // DEC-283 (sql/137): a conta do cadastro progressivo (DEC-280) fica no teste sem plano até escolher o plano no painel.\n  const semPlano = !String(l.plano || '').trim();\n  const naoIncluiHtml = naoInclui.length && !semPlano ? '<p>Durante o teste, você usou tudo do plano Gestão. O plano ' + esc(l.plano || 'Essencial') + ', que você escolheu, não inclui: ' + naoInclui.map(esc).join(', ')\n    + '. Para continuar com eles, responda este e-mail antes do pagamento que a gente troca o plano.</p>' : '';\n  let extraHtml = '';\n  if (jor.novo && acao === 'avisar') extraHtml = '<p>Até agora, no teste:</p>' + numerosJ(jor.no_teste) + naoIncluiHtml;\n  else if (jor.novo && acao === 'encerrar') extraHtml = naoIncluiHtml;\n  let jornada = null;\n  // DEC-330 (sql/176): a frequência do resumo é da clínica (Central, Configurações), nunca um código de clínica aqui.\n  // Diário (o padrão): todo dia, com os números de ontem. Semanal: só quando o período (do dia do último resumo, ou do\n  // go-live se nunca saiu um, até ontem) tem 7 dias ou mais.\n  const semanal = jor.frequencia === 'semanal';\n  const inicioSem = dia((jor.semana || {}).de) || [dia(l.data_golive), dia(env.resumo)].filter(Boolean).sort().pop() || '';\n  const semanaPronta = !semanal || (!!inicioSem && diff(inicioSem, hoje) >= 7);\n  if (!acao && !motivo && jor.novo && etapaAbandono && !jaFoiAoAr && aceite === hoje && hora >= 18 && !env.conectar) {\n    // Dia 0 (P5): o teste começa quando o WhatsApp é conectado; no fim do dia do cadastro, um lembrete do próximo passo.\n    const etapaJ = (status === 'Em implantação' ? 'conectar o WhatsApp da clínica' : 'contar sobre a clínica') + ': ' + ENTRAR;\n    jornada = { tipo: 'conectar', assunto: 'Conecte o WhatsApp hoje e comece o teste', html: caixaJ('<p style=\"font-size:18px;color:#15191C\"><strong>' + olaJ + ', falta pouco para a assistente do ' + esc(nomeJ) + ' começar a atender.</strong></p>'\n      + '<p>Os 7 dias de teste começam quando o WhatsApp da clínica é conectado. O próximo passo é ' + etapaJ + '. Leva poucos minutos.</p>'\n      + '<p>Durante o teste, você usa tudo do plano Gestão. Se o código não chegar, confira o spam ou responda este e-mail.</p>') };\n  } else if (!acao && !motivo && jor.novo && status === 'Ativo' && ativo === 'SIM' && jaFoiAoAr && fim && hoje <= fim && dia(l.data_golive) < hoje && noHorario && env.resumo !== hoje && semanaPronta) {\n    // Resumo diário (P5): o que a assistente fez ontem; quando ainda não atendeu ninguém, o convite para mandar \"oi\".\n    // DEC-330 (sql/176): no semanal, a semana toda (do começo do período até ontem), com as datas.\n    const o = (semanal ? (jor.semana || {}).numeros : jor.ontem) || {}, nada = !(Number(o.mensagens) || Number(o.consultas_ia) || Number(o.confirmacoes));\n    const faltam = diff(hoje, fim);\n    jornada = { tipo: 'resumo', assunto: semanal ? 'Seu teste: o que a assistente fez nesta semana' : 'Seu teste: o que a assistente fez ontem', html: caixaJ('<p style=\"font-size:18px;color:#15191C\"><strong>' + olaJ\n      + (semanal ? ', este é o resumo da semana da assistente do ' + esc(nomeJ) + ', de ' + br(inicioSem) + ' a ' + br(somar(hoje, -1)) + '.' : ', este é o resumo de ontem da assistente do ' + esc(nomeJ) + '.') + '</strong></p>'\n      + numerosJ(o)\n      + (nada ? '<p>Ela ainda não atendeu ninguém. Mande um \"oi\" do seu celular para o WhatsApp da clínica e veja ela responder.</p>' : '')\n      + '<p>' + (faltam > 0 ? 'Faltam ' + faltam + (faltam === 1 ? ' dia' : ' dias') + ' de teste (até ' + br(fim) + ').' : 'Hoje é o último dia do teste.') + ' Os detalhes estão no painel, em <a href=\"https://rxsync.com.br/painel/\">rxsync.com.br/painel/</a>.</p>') };\n  }\n  if (jornada) {\n    saida.push({ json: { acao: 'jornada', jornada_tipo: jornada.tipo, cliente_id: l.cliente_id, email: l.email, hoje, nome_exibicao: nomeJ,\n      email_assunto: jornada.assunto, email_html: jornada.html } });\n    continue;\n  }\n  if (!acao) continue;\n\n  const ciclo = String(l._ciclo || '').toLowerCase() === 'anual'\n    ? 'Anual (' + (String(l._forma_pagamento || '').toLowerCase() === 'avista' ? 'à vista' : 'parcelado em 12x') + ')'\n    : 'Mensal';\n  const linha = (k, v) => `<tr><td style=\"padding:8px 0;border-bottom:1px solid #E3E7E8;color:#4A545A\">${k}</td><td style=\"padding:8px 0;border-bottom:1px solid #E3E7E8;text-align:right\"><strong>${v}</strong></td></tr>`;\n  const forma = String(l._forma_pagamento || '').toLowerCase();\n  const anual = String(l._ciclo || '').toLowerCase() === 'anual';\n  const rotuloValor = !anual ? 'Mensalidade' : (forma === 'avista' ? 'Valor anual, à vista' : 'Parcela mensal (12x)');\n  const temSetup = Number(String(l.valor_setup || '').replace(/[^\\d,]/g, '').replace(',', '.')) > 0;\n  const resumo = '<table style=\"width:100%;border-collapse:collapse;margin:24px 0;font-size:15px\">'\n    + linha('Plano', esc(l.plano))\n    + linha('Ciclo', esc(ciclo))\n    + linha(rotuloValor, 'R$ ' + esc(l.valor_mensal))\n    + (temSetup ? linha('Implantação completa', 'R$ ' + esc(l.valor_setup) + ', uma única vez, não cobrada durante o teste e devida agora, junto com a primeira mensalidade') : linha('Implantação completa', 'Não contratada'))\n    + '</table>';\n\n  const nome = l.nome_exibicao || l._nome_fantasia || l.razao_social || l.cliente_id;\n  saida.push({ json: {\n    acao,\n    cliente_id: l.cliente_id,\n    email: l.email,\n    produto: l.produto,\n    representante_nome: l.representante_nome,\n    nome_exibicao: nome,\n    plano: l.plano,\n    valor_mensal: l.valor_mensal,\n    valor_setup: l.valor_setup,\n    status_novo,\n    hoje,\n    trial_fim_br: fim ? br(fim) : '',\n    dias_restantes: fim ? diff(hoje, fim) : '',\n    nome_html: esc(String(l.representante_nome || '').split(' ')[0] || 'olá'),\n    clinica_html: esc(nome),\n    resumo_html: resumo,\n    extra_html: extraHtml,\n    // DEC-283: o plano escolhido e o pedido de pagamento. A conta sem plano escolhe o plano no painel; a com plano (o\n    // contratar de hoje) recebe o mesmo texto de antes.\n    plano_html: semPlano ? '' : (acao === 'encerrar' ? '<p>Para retomar, este é o plano que você escolheu:</p>' : '<p>Este é o plano que você escolheu na contratação:</p>') + '\\n\\n' + resumo,\n    pagar_html: !semPlano\n      ? (acao === 'encerrar'\n        ? '<p>Use o <strong>link de pagamento</strong> que enviamos por e-mail (Pix, boleto ou cartão). Assim que o pagamento for confirmado, a assistente volta ao ar sozinha. Se não encontrar o link, confira o spam ou responda este e-mail.</p>'\n        : '<p>Para continuar sem interrupção, use o <strong>link de pagamento</strong> que chega em outro e-mail nos próximos minutos (Pix, boleto ou cartão). Se não encontrar, confira o spam ou responda este e-mail.</p>')\n      : (acao === 'encerrar'\n        ? '<p>Para retomar, escolha o plano no painel, em Conta › Plano e pagamento, no botão \"Escolher o plano\", com os dados de quem paga. O link de pagamento chega por e-mail logo depois (Pix, boleto ou cartão). Assim que o pagamento for confirmado, a assistente volta ao ar sozinha.</p>'\n        : '<p>Para continuar sem interrupção, escolha o plano no painel, em Conta › Plano e pagamento, no botão \"Escolher o plano\", com os dados de quem paga. O link de pagamento chega por e-mail logo depois (Pix, boleto ou cartão), com o vencimento no último dia do teste.</p>'),          // DEC-166: no teste novo, os números (dia 5) e o que o plano escolhido não inclui (dia 5 e fim)\n    motivo,\n    status_atual: status,\n    dias_desde_aceite: aceite ? diff(aceite, hoje) : '',\n    telefone: l.telefone,\n    estava_pausado: ativo !== 'SIM',          // na reativação: a assistente estava pausada (teste encerrado) ou seguia no ar\n    // ASAAS — endereço da API. Sandbox: https://api-sandbox.asaas.com/v3 · Produção: https://api.asaas.com/v3\n    asaas_api: ASAAS_API,\n    asaas_assinatura_id: String(l.asaas_assinatura_id || '').trim(),\n    asaas_taxa_id: String(l.asaas_taxa_id || '').trim(),\n    instancia: String(l.instancia_evolution || '').trim(),\n    inbox_whatsapp: String(l.inbox_id_whatsapp || l.inbox_id || '').trim(),\n    inbox_teste: String(l.inbox_id_teste || '').trim()\n  }});\n}\n\nreturn saida;\n"
+        "jsCode": "\n// 25 - Clientes - Controle do teste grátis. Decide, para cada cliente em teste, o que fazer AGORA.\n// Cliente sem modalidade 'teste' (todos os atuais) é ignorado: nada muda para quem já paga.\nconst TZ = 'America/Sao_Paulo';\nconst agora = new Date();\nconst hoje = agora.toLocaleDateString('sv-SE', { timeZone: TZ });          // AAAA-MM-DD\nconst hora = parseInt(new Intl.DateTimeFormat('en-GB', { timeZone: TZ, hour: '2-digit', hourCycle: 'h23' }).format(agora), 10);\n// E-mail e suspensão só a partir das 8h: ninguém recebe cobrança de madrugada.\nconst noHorario = hora >= 8;\n\n// Aceita AAAA-MM-DD e DD/MM/AAAA (cadastros antigos podem ter a data formatada).\nconst dia = s => {\n  const t = String(s || '').trim();\n  let m = t.match(/^(\\d{4})-(\\d{2})-(\\d{2})/);\n  if (m) return `${m[1]}-${m[2]}-${m[3]}`;\n  m = t.match(/^(\\d{1,2})\\/(\\d{1,2})\\/(\\d{4})/);\n  if (m) return `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`;\n  return '';\n};\nconst somar = (iso, n) => { const d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };\nconst diff = (a, b) => Math.round((new Date(b + 'T12:00:00Z') - new Date(a + 'T12:00:00Z')) / 86400000);\nconst br = iso => iso.split('-').reverse().join('/');\nconst esc = v => String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\"/g, '&quot;');\n\n// ASAAS — endereço da API: só o que vem do banco (_asaas_api, a rx_asaas_api() do sql/062, pela central_config.asaas_ambiente),\n// na lista fechada (produção ou sandbox). DEC-391: sem ele, não há reserva: o expurgo e a conferência do contrato (as ações que chamam o Asaas) ficam para a próxima rodada, no fim deste nó; o resto segue, e os e-mails do fim do teste (o aviso e o teste encerrado, com ou sem o plano escolhido) saem sem a frase do link de pagamento.\nconst ASAAS_API = (['https://api.asaas.com/v3', 'https://api-sandbox.asaas.com/v3'].includes(String(($input.first().json || {})._asaas_api || '')) ? String(($input.first().json || {})._asaas_api) : '');\nconst linhas = $input.all().map(i => i.json).filter(l => l && l.cliente_id);\nconst saida = [];\n\n// #73 (DEC-121): o contratado que ainda não foi ao ar. Não pagou: e-mail no dia 23 do aceite; no dia 30, confere no Asaas e\n// só encerra sem pagamento confirmado ou em compensação. Pagou e parou: e-mail aos 15 e aos 30 dias e aviso à equipe a\n// cada 30 dias; nunca encerra sozinho (o prazo final fica para a Política v17).\n// CP-5 (DEC-301): o formulário e o link de conexão saíram dos e-mails; a clínica entra no painel com um código no e-mail\n// (\"Entrar no painel\") e o painel abre no passo em que parou.\nconst ENTRAR = '<a href=\"https://rxsync.com.br/painel/#codigo\">Entrar no painel</a> (com um código de 6 dígitos que vai ao seu e-mail; o painel abre no passo em que você parou)';\nconst ETAPA_TXT = { 'Pago': 'contar sobre a clínica: ' + ENTRAR, 'Aguardando dados': 'contar sobre a clínica: ' + ENTRAR, 'Em implantação': 'conectar o WhatsApp da clínica: ' + ENTRAR };\nconst contrato = l => {\n  const status = String(l.status || '').trim();\n  const aceite = dia(l.data_aceite);\n  if (!aceite || !noHorario || dia(l.cancelar_em)) return null;\n  const dd = diff(aceite, hoje);\n  const pAv = dia(l.parado_aviso), avisou = !!pAv && pAv >= aceite;\n  const nome = l.nome_exibicao || l._nome_fantasia || l.razao_social || l.cliente_id;\n  const ola = esc(String(l.representante_nome || '').split(' ')[0] || 'olá');\n  const p = (t) => '<p>' + t + '</p>';\n  const caixa = h => '<div style=\"font-family:Arial,Helvetica,sans-serif;max-width:600px;margin:0 auto;padding:24px 16px;background:#FFFFFF;color:#15191C;font-size:16px;line-height:1.5\"><table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"margin:0 0 24px\"><tr><td style=\"vertical-align:middle;padding:0 10px 0 0\"><img src=\"https://rxsync.com.br/assets/email/rxsync-email.png\" width=\"32\" height=\"32\" alt=\"\" style=\"display:block;border:0\"></td><td style=\"vertical-align:middle;font-family:Arial,Helvetica,sans-serif;font-size:18px;font-weight:bold;color:#15191C\">RXSync</td></tr></table>' + h + '<p>Qualquer dúvida, é só responder este e-mail.</p><p>Equipe RXSync</p></div>';\n  const base = { cliente_id: l.cliente_id, email: l.email, nome_exibicao: nome, hoje, status_atual: status, dias_desde_aceite: dd,\n    asaas_api: ASAAS_API, asaas_assinatura_id: String(l.asaas_assinatura_id || '').trim() };\n  if (status === 'Aceite registrado') {\n    if (dd >= 30 && (!pAv || pAv < hoje)) return { ...base, acao: 'contrato_conferir' };\n    if (dd >= 23 && !avisou) {\n      const fim = br(somar(aceite, 30));\n      return { ...base, acao: 'contrato_aviso', email_assunto: 'Seu pedido na RXSync é encerrado em ' + fim,\n        email_html: caixa('<p style=\"font-size:18px;color:#15191C\"><strong>' + ola + ', o pagamento do seu pedido ainda não foi confirmado.</strong></p>'\n          + p('O contrato do ' + esc(nome) + ' foi aceito em ' + br(aceite) + '. Se o pagamento não for confirmado até ' + fim + ', o pedido é encerrado, a cobrança é cancelada e os dados preenchidos são apagados 15 dias depois.')\n          + p('Se você já pagou por boleto, a compensação pode levar até 3 dias úteis: não precisa fazer nada.')),\n        aviso_equipe: '⏳ Contrato sem pagamento\\n\\n' + nome + ' (' + l.cliente_id + ')\\nAceite em ' + br(aceite) + ', sem pagamento confirmado. E-mail enviado: encerra em ' + fim + ' se não pagar (DEC-121).' };\n    }\n    return null;\n  }\n  // Pagou e parou.\n  const etapa = ETAPA_TXT[status] || 'concluir a configuração';\n  if (!avisou && dd >= 15) {\n    const trinta = dd >= 30;\n    return { ...base, acao: 'contrato_parado', email_assunto: 'Falta pouco para a sua assistente ir ao ar',\n      email_html: caixa('<p style=\"font-size:18px;color:#15191C\"><strong>' + ola + ', falta pouco para a assistente do ' + esc(nome) + ' ir ao ar.</strong></p>'\n        + p('O pagamento está confirmado. O próximo passo é ' + etapa + '. Se o código não chegar ou se precisar de ajuda, responda este e-mail.')),\n      aviso_equipe: trinta ? '🐌 Contrato parado\\n\\n' + nome + ' (' + l.cliente_id + ')\\nPagou e está há ' + dd + ' dias sem ir ao ar. Etapa: ' + status + '. Vale uma mensagem pessoal (DEC-121).' : '' };\n  }\n  if (avisou && dd >= 30 && pAv < somar(aceite, 30)) {\n    return { ...base, acao: 'contrato_parado', email_assunto: 'Sua assistente ainda não foi ao ar',\n      email_html: caixa('<p style=\"font-size:18px;color:#15191C\"><strong>' + ola + ', a assistente do ' + esc(nome) + ' ainda não foi ao ar.</strong></p>'\n        + p('Já faz ' + dd + ' dias do contrato. Falta ' + etapa + '. Se precisar de ajuda, responda este e-mail que a nossa equipe chama você.')),\n      aviso_equipe: '🐌 Contrato parado\\n\\n' + nome + ' (' + l.cliente_id + ')\\nPagou e está há ' + dd + ' dias sem ir ao ar. Etapa: ' + status + '. Vale uma mensagem pessoal (DEC-121).' };\n  }\n  if (avisou && pAv >= somar(aceite, 30) && diff(pAv, hoje) >= 30)\n    return { ...base, acao: 'contrato_parado', email_assunto: '', email_html: '',\n      aviso_equipe: '🐌 Contrato parado (lembrete)\\n\\n' + nome + ' (' + l.cliente_id + ')\\nPagou e está há ' + dd + ' dias sem ir ao ar. Etapa: ' + status + '. Decida pela Central (DEC-121).' };\n  return null;\n};\n\nfor (const l of linhas) {\n  if (String(l.modalidade || '').trim().toLowerCase() === 'contratado') { const r = contrato(l); if (r) saida.push({ json: r }); continue; }\n  if (String(l.modalidade || '').trim().toLowerCase() !== 'teste') continue;\n\n  const status = String(l.status || '').trim();\n  const ativo = String(l.ativo || '').trim().toUpperCase();\n  const fim = dia(l.trial_fim);\n  const jaFoiAoArBruto = String(l.data_golive || '').trim() !== '';\n  const temToken = String(l.token_onboarding || '').trim() !== '';\n\n  const aceite = dia(l.data_aceite);\n  const expEm = dia(l.expurgo_em);\n  const expAviso = dia(l.expurgo_aviso);\n  const reaceitou = !!expEm && !!aceite && aceite > expEm;           // voltou a se cadastrar depois de ter os dados apagados\n  // C-02 (DEC-121): o go-live de antes da exclusão não conta (linha reaproveitada antes do sql/053).\n  const jaFoiAoAr = jaFoiAoArBruto && !(reaceitou && dia(l.data_golive) <= expEm);\n  const avisoValido = !!expAviso && (!aceite || expAviso >= aceite);\n  const etapaAbandono = ['Em teste', 'Aguardando dados', 'Em implantação'].includes(status);\n\n  // Motivo para apagar os dados: teste terminou há mais de 15 dias, ou o cliente sumiu antes de conectar.\n  let motivo = '';\n  if (status === 'Teste encerrado' && fim && hoje > somar(fim, 15)) motivo = 'teste_encerrado';\n  else if (etapaAbandono && !jaFoiAoAr && aceite && hoje > somar(aceite, 30) && (!expEm || reaceitou)) motivo = 'abandono';\n\n  let acao = null;\n  let status_novo = '';\n\n  if (expEm && !reaceitou && status !== 'Dados apagados' && status !== 'Pago') {\n    // Pagou depois de os dados terem sido apagados e o workflow 21 já mandou novo onboarding: só acerta a modalidade.\n    acao = 'converter'; status_novo = status;\n  } else if (status === 'Pago' && expEm && !reaceitou) {\n    acao = 'converter'; status_novo = 'Pago';                  // o workflow 21 manda um novo link de onboarding\n  } else if (status === 'Pago') {\n    // Você marcou Pago: o teste virou contrato.\n    if (jaFoiAoAr) {\n      acao = 'reativar';            // já esteve no ar: liga de novo\n    } else {\n      acao = 'converter';           // ainda em implantação: só troca a modalidade\n      // Marcar Pago apaga o status da etapa. Se o workflow 21 ainda não mandou o link, deixa Pago\n      // para ele mandar. Se já mandou, devolve a etapa em que o cliente estava.\n      // CP-5 (DEC-301): decide pelo onboarding_status, não só pelo link do 21. \"Concluido\" (o mínimo ou o formulário feito):\n      // \"Em implantação\". \"Minimo\" (a conta nova que pagou antes do \"Sobre a clínica\"): \"Aguardando dados\", que o painel abre\n      // em \"Sobre a clínica\" (o 21 não manda nada a ela, e \"Pago\" ficaria preso). O cadastro antigo com o link do 21:\n      // \"Aguardando dados\". Sem nada disso, \"Pago\", para o 21 mandar o e-mail \"Entrar no painel\".\n      const onb = String(l.onboarding_status || '').trim();\n      status_novo = onb === 'Concluido' ? 'Em implantação' : (onb === 'Minimo' || temToken) ? 'Aguardando dados' : 'Pago';\n    }\n  } else if (status === 'Ativo' && ativo === 'SIM' && fim && noHorario) {\n    if (hoje > fim) acao = 'encerrar';                                            // passou do último dia\n    else if (hoje >= somar(fim, -2) && !String(l.trial_aviso || '').trim()) acao = 'avisar';   // faltam até 2 dias\n  }\n  // Exclusão de dados: aviso um dia antes, apaga no ciclo seguinte (a não ser que você adie).\n  if (!acao && motivo && noHorario) {\n    if (!avisoValido) acao = 'avisar_expurgo';\n    else if (expAviso < hoje) acao = 'expurgar';\n  }\n  // Teste parado: cadastrou, mas 3 dias depois ainda não foi ao ar. É hora de você chamar.\n  if (!acao && !motivo && etapaAbandono && !jaFoiAoAr && aceite && noHorario && hoje >= somar(aceite, 3)) {\n    const pAv = dia(l.parado_aviso);\n    if (!(pAv && pAv >= aceite)) acao = 'parado';\n  }\n  // DEC-166 (sql/068): a jornada do teste grátis, só no teste aceito depois do sql/068 (_jornada.novo). Quem já estava em\n  // teste no dia do Merge segue como antes. Um e-mail por dia, no máximo: o aviso, a suspensão e a exclusão vêm antes.\n  const jor = l._jornada || { novo: false };\n  const env = jor.novo ? (jor.enviado || {}) : {};\n  const nomeJ = l.nome_exibicao || l._nome_fantasia || l.razao_social || l.cliente_id;\n  const olaJ = esc(String(l.representante_nome || '').split(' ')[0] || 'olá');\n  const caixaJ = h => '<div style=\"font-family:Arial,Helvetica,sans-serif;max-width:600px;margin:0 auto;padding:24px 16px;background:#FFFFFF;color:#15191C;font-size:16px;line-height:1.5\"><table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"margin:0 0 24px\"><tr><td style=\"vertical-align:middle;padding:0 10px 0 0\"><img src=\"https://rxsync.com.br/assets/email/rxsync-email.png\" width=\"32\" height=\"32\" alt=\"\" style=\"display:block;border:0\"></td><td style=\"vertical-align:middle;font-family:Arial,Helvetica,sans-serif;font-size:18px;font-weight:bold;color:#15191C\">RXSync</td></tr></table>' + h + '<p>Qualquer dúvida, é só responder este e-mail.</p><p>Equipe RXSync</p></div>';\n  const linhaJ = (k, v) => `<tr><td style=\"padding:8px 0;border-bottom:1px solid #E3E7E8;color:#4A545A\">${k}</td><td style=\"padding:8px 0;border-bottom:1px solid #E3E7E8;text-align:right\"><strong>${v}</strong></td></tr>`;\n  const numerosJ = n => '<table style=\"width:100%;border-collapse:collapse;margin:16px 0 24px;font-size:15px\">' + linhaJ('Mensagens de pacientes', Number((n || {}).mensagens) || 0)\n    + linhaJ('Consultas marcadas pela assistente', Number((n || {}).consultas_ia) || 0) + linhaJ('Presenças confirmadas pelo lembrete', Number((n || {}).confirmacoes) || 0) + '</table>';\n  const naoInclui = Array.isArray(jor.nao_inclui) ? jor.nao_inclui : [];\n  // DEC-283 (sql/137): a conta do cadastro progressivo (DEC-280) fica no teste sem plano até escolher o plano no painel.\n  const semPlano = !String(l.plano || '').trim();\n  // DEC-402: o nome do plano com o acento (\"Gestao\", como está gravado, vira \"Gestão\"), a mesma regra da rx_plano_nome.\n  const nomePlano = p => String(p || '').trim().replace(/^gest[aã]o/i, 'Gestão');\n  const naoIncluiHtml = naoInclui.length && !semPlano ? '<p>Durante o teste, você usou tudo do plano Gestão. O plano ' + esc(nomePlano(l.plano) || 'Essencial') + ', que você escolheu, não inclui: ' + naoInclui.map(esc).join(', ')\n    + '. Para continuar com eles, responda este e-mail antes do pagamento que a gente troca o plano.</p>' : '';\n  let extraHtml = '';\n  if (jor.novo && acao === 'avisar') extraHtml = '<p>Até agora, no teste:</p>' + numerosJ(jor.no_teste) + naoIncluiHtml;\n  else if (jor.novo && acao === 'encerrar') extraHtml = naoIncluiHtml;\n  let jornada = null;\n  // DEC-330 (sql/176): a frequência do resumo é da clínica (Central, Configurações), nunca um código de clínica aqui.\n  // Diário (o padrão): todo dia, com os números de ontem. Semanal: só quando o período (do dia do último resumo, ou do\n  // go-live se nunca saiu um, até ontem) tem 7 dias ou mais.\n  const semanal = jor.frequencia === 'semanal';\n  const inicioSem = dia((jor.semana || {}).de) || [dia(l.data_golive), dia(env.resumo)].filter(Boolean).sort().pop() || '';\n  const semanaPronta = !semanal || (!!inicioSem && diff(inicioSem, hoje) >= 7);\n  if (!acao && !motivo && jor.novo && etapaAbandono && !jaFoiAoAr && aceite === hoje && hora >= 18 && !env.conectar) {\n    // Dia 0 (P5): o teste começa quando o WhatsApp é conectado; no fim do dia do cadastro, um lembrete do próximo passo.\n    const etapaJ = (status === 'Em implantação' ? 'conectar o WhatsApp da clínica' : 'contar sobre a clínica') + ': ' + ENTRAR;\n    jornada = { tipo: 'conectar', assunto: 'Conecte o WhatsApp hoje e comece o teste', html: caixaJ('<p style=\"font-size:18px;color:#15191C\"><strong>' + olaJ + ', falta pouco para a assistente do ' + esc(nomeJ) + ' começar a atender.</strong></p>'\n      + '<p>Os 7 dias de teste começam quando o WhatsApp da clínica é conectado. O próximo passo é ' + etapaJ + '. Leva poucos minutos.</p>'\n      + '<p>Durante o teste, você usa tudo do plano Gestão. Se o código não chegar, confira o spam ou responda este e-mail.</p>') };\n  } else if (!acao && !motivo && jor.novo && status === 'Ativo' && ativo === 'SIM' && jaFoiAoAr && fim && hoje <= fim && dia(l.data_golive) < hoje && noHorario && env.resumo !== hoje && semanaPronta) {\n    // Resumo diário (P5): o que a assistente fez ontem; quando ainda não atendeu ninguém, o convite para mandar \"oi\".\n    // DEC-330 (sql/176): no semanal, a semana toda (do começo do período até ontem), com as datas.\n    const o = (semanal ? (jor.semana || {}).numeros : jor.ontem) || {}, nada = !(Number(o.mensagens) || Number(o.consultas_ia) || Number(o.confirmacoes));\n    const faltam = diff(hoje, fim);\n    jornada = { tipo: 'resumo', assunto: semanal ? 'Seu teste: o que a assistente fez nesta semana' : 'Seu teste: o que a assistente fez ontem', html: caixaJ('<p style=\"font-size:18px;color:#15191C\"><strong>' + olaJ\n      + (semanal ? ', este é o resumo da semana da assistente do ' + esc(nomeJ) + ', de ' + br(inicioSem) + ' a ' + br(somar(hoje, -1)) + '.' : ', este é o resumo de ontem da assistente do ' + esc(nomeJ) + '.') + '</strong></p>'\n      + numerosJ(o)\n      + (nada ? '<p>Ela ainda não atendeu ninguém. Mande um \"oi\" do seu celular para o WhatsApp da clínica e veja ela responder.</p>' : '')\n      + '<p>' + (faltam > 0 ? 'Faltam ' + faltam + (faltam === 1 ? ' dia' : ' dias') + ' de teste (até ' + br(fim) + ').' : 'Hoje é o último dia do teste.') + ' Os detalhes estão no painel, em <a href=\"https://rxsync.com.br/painel/\">rxsync.com.br/painel/</a>.</p>') };\n  }\n  if (jornada) {\n    saida.push({ json: { acao: 'jornada', jornada_tipo: jornada.tipo, cliente_id: l.cliente_id, email: l.email, hoje, nome_exibicao: nomeJ,\n      email_assunto: jornada.assunto, email_html: jornada.html } });\n    continue;\n  }\n  if (!acao) continue;\n\n  const ciclo = String(l._ciclo || '').toLowerCase() === 'anual'\n    ? 'Anual (' + (String(l._forma_pagamento || '').toLowerCase() === 'avista' ? 'à vista' : 'parcelado em 12x') + ')'\n    : 'Mensal';\n  const linha = (k, v) => `<tr><td style=\"padding:8px 0;border-bottom:1px solid #E3E7E8;color:#4A545A\">${k}</td><td style=\"padding:8px 0;border-bottom:1px solid #E3E7E8;text-align:right\"><strong>${v}</strong></td></tr>`;\n  const forma = String(l._forma_pagamento || '').toLowerCase();\n  const anual = String(l._ciclo || '').toLowerCase() === 'anual';\n  const rotuloValor = !anual ? 'Mensalidade' : (forma === 'avista' ? 'Valor anual, à vista' : 'Parcela mensal (12x)');\n  const temSetup = Number(String(l.valor_setup || '').replace(/[^\\d,]/g, '').replace(',', '.')) > 0;\n  const resumo = '<table style=\"width:100%;border-collapse:collapse;margin:24px 0;font-size:15px\">'\n    + linha('Plano', esc(nomePlano(l.plano)))\n    + linha('Ciclo', esc(ciclo))\n    + linha(rotuloValor, 'R$ ' + esc(l.valor_mensal))\n    + (temSetup ? linha('Implantação completa', 'R$ ' + esc(l.valor_setup) + ', uma única vez, não cobrada durante o teste e devida agora, junto com a primeira mensalidade') : linha('Implantação completa', 'Não contratada'))\n    + '</table>';\n\n  const nome = l.nome_exibicao || l._nome_fantasia || l.razao_social || l.cliente_id;\n  saida.push({ json: {\n    acao,\n    cliente_id: l.cliente_id,\n    email: l.email,\n    produto: l.produto,\n    representante_nome: l.representante_nome,\n    nome_exibicao: nome,\n    plano: l.plano,\n    valor_mensal: l.valor_mensal,\n    valor_setup: l.valor_setup,\n    status_novo,\n    hoje,\n    trial_fim_br: fim ? br(fim) : '',\n    dias_restantes: fim ? diff(hoje, fim) : '',\n    nome_html: esc(String(l.representante_nome || '').split(' ')[0] || 'olá'),\n    clinica_html: esc(nome),\n    resumo_html: resumo,\n    extra_html: extraHtml,\n    // DEC-283: o plano escolhido e o pedido de pagamento. A conta sem plano escolhe o plano no painel; a com plano (o\n    // contratar de hoje) recebe o mesmo texto de antes.\n    plano_html: semPlano ? '' : (acao === 'encerrar' ? '<p>Para retomar, este é o plano que você escolheu:</p>' : '<p>Este é o plano que você escolheu na contratação:</p>') + '\\n\\n' + resumo,\n    pagar_html: !semPlano\n      ? (acao === 'encerrar'\n        // DEC-391: sem o endereço do Asaas vindo do banco, o 30 não gera o link agora; o aviso e o teste encerrado saem sem a frase do link.\n        ? (!ASAAS_API ? '' : '<p>Use o <strong>link de pagamento</strong> que enviamos por e-mail (Pix, boleto ou cartão). Assim que o pagamento for confirmado, a assistente volta ao ar sozinha. Se não encontrar o link, confira o spam ou responda este e-mail.</p>')\n        : (!ASAAS_API ? '' : '<p>Para continuar sem interrupção, use o <strong>link de pagamento</strong> que chega em outro e-mail nos próximos minutos (Pix, boleto ou cartão). Se não encontrar, confira o spam ou responda este e-mail.</p>'))\n      : (acao === 'encerrar'\n        ? '<p>Para retomar, escolha o plano no painel, em Conta › Plano e pagamento, no botão \"Escolher o plano\", com os dados de quem paga.' + (!ASAAS_API ? '' : ' O link de pagamento chega por e-mail logo depois (Pix, boleto ou cartão).') + ' Assim que o pagamento for confirmado, a assistente volta ao ar sozinha.</p>'\n        : '<p>Para continuar sem interrupção, escolha o plano no painel, em Conta › Plano e pagamento, no botão \"Escolher o plano\", com os dados de quem paga.' + (!ASAAS_API ? '' : ' O link de pagamento chega por e-mail logo depois (Pix, boleto ou cartão), com o vencimento no último dia do teste.') + '</p>'),          // DEC-166: no teste novo, os números (dia 5) e o que o plano escolhido não inclui (dia 5 e fim)\n    motivo,\n    status_atual: status,\n    dias_desde_aceite: aceite ? diff(aceite, hoje) : '',\n    telefone: l.telefone,\n    estava_pausado: ativo !== 'SIM',          // na reativação: a assistente estava pausada (teste encerrado) ou seguia no ar\n    asaas_api: ASAAS_API,   // vazio sem o endereço do banco (DEC-391)\n    asaas_assinatura_id: String(l.asaas_assinatura_id || '').trim(),\n    asaas_taxa_id: String(l.asaas_taxa_id || '').trim(),\n    instancia: String(l.instancia_evolution || '').trim(),\n    inbox_whatsapp: String(l.inbox_id_whatsapp || l.inbox_id || '').trim(),\n    inbox_teste: String(l.inbox_id_teste || '').trim()\n  }});\n}\n\n// DEC-391: sem o endereço do Asaas vindo do banco, só param os itens que chamam o Asaas: o expurgo (que cancela a assinatura e a\n// taxa antes de apagar) e a conferência do contrato parado ficam inteiros para a próxima rodada, sem nada ao Asaas nem à\n// clínica. Os e-mails do teste, os avisos à equipe e o resto seguem. Um item por nó do Asaas que não rodou leva a falha à\n// Central (\"Gravar falha do Asaas (central)\", como as do 01).\nif (!ASAAS_API) {\n  const NO_ASAAS = { expurgar: 'Cancelar assinatura no Asaas', contrato_conferir: 'Cobranças da assinatura' };\n  const parados = saida.filter(i => NO_ASAAS[i.json.acao]);\n  if (parados.length) {\n    const nos = [...new Set(parados.map(i => NO_ASAAS[i.json.acao]))];\n    return saida.filter(i => !NO_ASAAS[i.json.acao])\n      .concat(nos.map(no => ({ json: { acao: 'asaas_sem_endereco', no, quantos: parados.filter(i => NO_ASAAS[i.json.acao] === no).length } })));\n  }\n}\nreturn saida;\n"
       }
     },
     {
@@ -337,6 +337,30 @@
               },
               "renameOutput": true,
               "outputKey": "jornada"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "32fc21ad-7196-40ca-9f9f-fa078eef158f",
+                    "leftValue": "={{ $json.acao }}",
+                    "rightValue": "asaas_sem_endereco",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "asaas sem endereço"
             }
           ]
         },
@@ -595,7 +619,7 @@
           "mappingMode": "defineBelow",
           "value": {
             "categoria": "clientes",
-            "texto": "=🔒 Teste encerrado, assistente pausada\n\n{{ $('Classificar').item.json.nome_exibicao }}\nCliente: {{ $('Classificar').item.json.cliente_id }}\nPlano: {{ $('Classificar').item.json.plano }} — R$ {{ $('Classificar').item.json.valor_mensal }}/mês\n\nLink de pagamento enviado pelo Asaas (workflow 30). Quando pagar, o status vira Pago sozinho e o workflow 25 religa sozinho."
+            "texto": "=🔒 Teste encerrado, assistente pausada\n\n{{ $('Classificar').item.json.nome_exibicao }}\nCliente: {{ $('Classificar').item.json.cliente_id }}\nPlano: {{ $('Classificar').item.json.plano }} — R$ {{ $('Classificar').item.json.valor_mensal }}/mês\n\n{{ $('Classificar').item.json.asaas_api ? 'Link de pagamento enviado pelo Asaas (workflow 30).' : 'Sem o endereço do Asaas no banco (DEC-391): a cobrança não saiu agora; a falha está na Central.' }} Quando pagar, o status vira Pago sozinho e o workflow 25 religa sozinho."
           },
           "matchingColumns": [],
           "schema": [
@@ -1116,17 +1140,53 @@
       }
     },
     {
+      "id": "cbe93072-3bc3-42b9-81b5-199190bcb5b4",
+      "name": "Tem caixa do WhatsApp?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        224,
+        1152
+      ],
+      "notes": "DEC-412: sem a caixa do WhatsApp (nem no cadastro, nem achada pela instância), segue sem chamar o Chatwoot (antes, chamava /inboxes/0).",
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "888d452b-4da1-45bd-851d-a35a80a4e551",
+              "leftValue": "={{ /^\\d+$/.test(String($('Achar contatos da clínica').item.json.caixa_whatsapp ?? $('Classificar').item.json.inbox_whatsapp ?? '').trim()) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      }
+    },
+    {
       "id": "324e546a-9613-4dec-bffb-9b8fb22cc454",
       "name": "Apagar inbox WhatsApp",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        224,
-        1152
+        336,
+        1008
       ],
       "parameters": {
         "method": "DELETE",
-        "url": "=https://rxsync-chatwoot-7680ea-187-127-49-110.sslip.io/api/v1/accounts/1/inboxes/{{ /^\\d+$/.test($('Classificar').item.json.inbox_whatsapp) ? $('Classificar').item.json.inbox_whatsapp : '0' }}",
+        "url": "=https://rxsync-chatwoot-7680ea-187-127-49-110.sslip.io/api/v1/accounts/1/inboxes/{{ /^\\d+$/.test(String($('Achar contatos da clínica').item.json.caixa_whatsapp ?? $('Classificar').item.json.inbox_whatsapp ?? '').trim()) ? String($('Achar contatos da clínica').item.json.caixa_whatsapp ?? $('Classificar').item.json.inbox_whatsapp ?? '').trim() : '0' }}",
         "authentication": "genericCredentialType",
         "genericAuthType": "httpHeaderAuth",
         "options": {
@@ -1143,6 +1203,43 @@
           "id": "t707J3WHA1vwSsiD",
           "name": "Chatwoot - Admin"
         }
+      },
+      "notes": "DEC-412: a caixa do cadastro ou, em quem nunca foi ao ar, a achada pela instância no \"Achar contatos da clínica\". Sem caixa, este nó não roda (o \"Tem caixa do WhatsApp?\")."
+    },
+    {
+      "id": "eed68d31-2d49-4864-b5f2-80bd8afa0c4e",
+      "name": "Tem caixa de teste?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        448,
+        1152
+      ],
+      "notes": "DEC-414: sem a caixa do teste no cadastro, segue sem chamar o Chatwoot (antes, chamava /inboxes/0), como o \"Tem caixa do WhatsApp?\" da DEC-412.",
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "d8611435-3ab4-49a3-aa14-218e6a8c36a3",
+              "leftValue": "={{ /^\\d+$/.test(String($('Classificar').item.json.inbox_teste ?? '').trim()) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
       }
     },
     {
@@ -1151,12 +1248,12 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        448,
+        560,
         1152
       ],
       "parameters": {
         "method": "DELETE",
-        "url": "=https://rxsync-chatwoot-7680ea-187-127-49-110.sslip.io/api/v1/accounts/1/inboxes/{{ /^\\d+$/.test($('Classificar').item.json.inbox_teste) ? $('Classificar').item.json.inbox_teste : '0' }}",
+        "url": "=https://rxsync-chatwoot-7680ea-187-127-49-110.sslip.io/api/v1/accounts/1/inboxes/{{ String($('Classificar').item.json.inbox_teste ?? '').trim() }}",
         "authentication": "genericCredentialType",
         "genericAuthType": "httpHeaderAuth",
         "options": {
@@ -1173,7 +1270,8 @@
           "id": "t707J3WHA1vwSsiD",
           "name": "Chatwoot - Admin"
         }
-      }
+      },
+      "notes": "DEC-414: só roda com a caixa do teste no cadastro (o \"Tem caixa de teste?\"); sem ela, não chama o Chatwoot (antes, chamava /inboxes/0)."
     },
     {
       "id": "83bfdb56-6bf0-47ae-8cb4-decf535dcceb",
@@ -1210,7 +1308,7 @@
         1152
       ],
       "parameters": {
-        "jsCode": "\n// Confere se cada apagamento deu certo. 404 conta como certo: já não existia.\nconst c = $('Classificar').item.json;\nconst cod = n => { try { const r = $(n).item.json; return Number(r.statusCode); } catch (e) { return NaN; } };\nconst bom = x => (x >= 200 && x < 300) || x === 404;\nconst pg = (() => { try { const r = $('Apagar agenda no Postgres').item.json; return !r.error; } catch (e) { return false; } })();\nconst pgInfo = (() => { try { const r = $('Apagar agenda no Postgres').item.json; return r.error ? 'erro' : `${r.agendamentos ?? 0} agendamentos, ${r.pacientes ?? 0} pacientes, ${r.medicos ?? 0} médicos, ${r.grade ?? 0} faixas de horário`; } catch (e) { return 'erro'; } })();\nconst r1 = cod('Apagar instância Evolution'), r2 = cod('Apagar inbox WhatsApp'), r3 = cod('Apagar inbox de teste');\nconst r4 = cod('Cancelar assinatura no Asaas'), r5 = cod('Cancelar taxa no Asaas');\nconst ok = bom(r1) && bom(r2) && bom(r3) && bom(r4) && bom(r5) && pg;\nreturn [{ json: { ok, evolution: r1, inbox_whatsapp: r2, inbox_teste: r3, asaas_assinatura: r4, asaas_taxa: r5, postgres: pgInfo } }];\n"
+        "jsCode": "\n// Confere se cada apagamento deu certo. 404 conta como certo: já não existia.\nconst c = $('Classificar').item.json;\nconst cod = n => { try { const r = $(n).item.json; return Number(r.statusCode); } catch (e) { return NaN; } };\nconst bom = x => (x >= 200 && x < 300) || x === 404;\nconst pg = (() => { try { const r = $('Apagar agenda no Postgres').item.json; return !r.error; } catch (e) { return false; } })();\nconst pgInfo = (() => { try { const r = $('Apagar agenda no Postgres').item.json; return r.error ? 'erro' : `${r.agendamentos ?? 0} agendamentos, ${r.pacientes ?? 0} pacientes, ${r.medicos ?? 0} médicos, ${r.grade ?? 0} faixas de horário`; } catch (e) { return 'erro'; } })();\n// DEC-412: a caixa do WhatsApp do \"Achar contatos da clínica\" (a do cadastro ou a achada pela instância). Sem caixa, o\n// \"Apagar inbox WhatsApp\" não roda e conta como certo (\"sem caixa\").\nconst ach = (() => { try { return $('Achar contatos da clínica').item.json || {}; } catch (e) { return {}; } })();\nconst caixaW = (v => /^\\d+$/.test(v) ? v : '')(String(ach.caixa_whatsapp ?? ($('Classificar').item.json || {}).inbox_whatsapp ?? '').trim());\n// DEC-414: sem a caixa do teste no cadastro, o \"Apagar inbox de teste\" não roda e conta como certo (\"sem caixa\").\nconst caixaT = (v => /^\\d+$/.test(v) ? v : '')(String(($('Classificar').item.json || {}).inbox_teste ?? '').trim());\nconst r1 = cod('Apagar instância Evolution'), r2 = caixaW ? cod('Apagar inbox WhatsApp') : 'sem caixa', r3 = caixaT ? cod('Apagar inbox de teste') : 'sem caixa';\nconst r2txt = ach.caixa_achada && caixaW ? r2 + ' (caixa ' + caixaW + ', achada pela instância)'\n  : (ach.caixa_motivo ? r2 + ' (' + ach.caixa_motivo + ')' : r2);\nconst r4 = cod('Cancelar assinatura no Asaas'), r5 = cod('Cancelar taxa no Asaas');\nconst ok = bom(r1) && (r2 === 'sem caixa' || bom(r2)) && (r3 === 'sem caixa' || bom(r3)) && bom(r4) && bom(r5) && pg;\nreturn [{ json: { ok, evolution: r1, inbox_whatsapp: r2txt, inbox_teste: r3, asaas_assinatura: r4, asaas_taxa: r5, postgres: pgInfo } }];\n"
       }
     },
     {
@@ -1267,7 +1365,7 @@
         "query": "-- DEC-121 (sql/053): junta a lista única do que é do contrato (rx_cadastro_campos_contrato), zerada; os campos deste nó valem por cima.\nSELECT rx_tabela_atualizar('cadastro', 'cliente_id', rx_cadastro_campos_contrato() || $1::jsonb) AS linhas;",
         "options": {
           "queryBatching": "independently",
-          "queryReplacement": "={{ [ JSON.stringify({ \"cliente_id\": (v => v == null ? '' : v)(($('Classificar').item.json.cliente_id)), \"status\": (v => v == null ? '' : v)(\"Dados apagados\"), \"ativo\": (v => v == null ? '' : v)(\"NAO\"), \"onboarding_status\": (v => v == null ? '' : v)(\"Nao enviado\"), \"expurgo_em\": (v => v == null ? '' : v)(($('Classificar').item.json.hoje)), \"atualizado_em\": (v => v == null ? '' : v)(($('Classificar').item.json.hoje)), \"inbox_id\": (v => v == null ? '' : v)(\"\"), \"numero_whatsapp\": (v => v == null ? '' : v)(\"\"), \"numero_reserva\": (v => v == null ? '' : v)(\"\"), \"sistema_gestao\": (v => v == null ? '' : v)(\"\"), \"usuarios_painel\": (v => v == null ? '' : v)(\"\"), \"website_token\": (v => v == null ? '' : v)(\"\"), \"aprovacao_conteudo\": (v => v == null ? '' : v)(\"\"), \"data_aprovacao\": (v => v == null ? '' : v)(\"\"), \"resp_tecnico_nome\": (v => v == null ? '' : v)(\"\"), \"resp_tecnico_conselho\": (v => v == null ? '' : v)(\"\"), \"endereco_atendimento\": (v => v == null ? '' : v)(\"\"), \"nome_exibicao\": (v => v == null ? '' : v)(\"\"), \"tipo_negocio\": (v => v == null ? '' : v)(\"\"), \"descricao_curta\": (v => v == null ? '' : v)(\"\"), \"servicos\": (v => v == null ? '' : v)(\"\"), \"nao_oferecemos\": (v => v == null ? '' : v)(\"\"), \"profissionais\": (v => v == null ? '' : v)(\"\"), \"como_chegar\": (v => v == null ? '' : v)(\"\"), \"horario_funcionamento\": (v => v == null ? '' : v)(\"\"), \"horario_humano\": (v => v == null ? '' : v)(\"\"), \"formas_pagamento\": (v => v == null ? '' : v)(\"\"), \"convenios_parcerias\": (v => v == null ? '' : v)(\"\"), \"politica_agendamento\": (v => v == null ? '' : v)(\"\"), \"politica_precos\": (v => v == null ? '' : v)(\"\"), \"tom_de_voz\": (v => v == null ? '' : v)(\"\"), \"saudacao\": (v => v == null ? '' : v)(\"\"), \"restricoes\": (v => v == null ? '' : v)(\"\"), \"nunca_dizer\": (v => v == null ? '' : v)(\"\"), \"gatilhos_escalonamento\": (v => v == null ? '' : v)(\"\"), \"gatilhos_urgencia\": (v => v == null ? '' : v)(\"\"), \"resposta_urgencia\": (v => v == null ? '' : v)(\"\"), \"mensagem_fora_horario\": (v => v == null ? '' : v)(\"\"), \"telefone_urgencia\": (v => v == null ? '' : v)(\"\"), \"whatsapp_alerta\": (v => v == null ? '' : v)(\"\"), \"termo_profissional\": (v => v == null ? '' : v)(\"\"), \"catalogo_de_vendas\": (v => v == null ? '' : v)(\"\"), \"dados_obrigatorios_agendamento\": (v => v == null ? '' : v)(\"\"), \"duracao_padrao_min\": (v => v == null ? '' : v)(\"\"), \"antecedencia_minima_h\": (v => v == null ? '' : v)(\"\"), \"janela_agendamento_dias\": (v => v == null ? '' : v)(\"\"), \"buffer_min\": (v => v == null ? '' : v)(\"\"), \"token_conexao\": (v => v == null ? '' : v)(\"\"), \"instancia_evolution\": (v => v == null ? '' : v)(\"\"), \"token_onboarding\": (v => v == null ? '' : v)(\"\"), \"onboarding_expira\": (v => v == null ? '' : v)(\"\"), \"numeros_sem_ia\": (v => v == null ? '' : v)(\"\"), \"token_autoedicao\": (v => v == null ? '' : v)(\"\"), \"inbox_id_whatsapp\": (v => v == null ? '' : v)(\"\"), \"inbox_id_teste\": (v => v == null ? '' : v)(\"\"), \"fuso_horario\": (v => v == null ? '' : v)(\"\"), \"lembrete_horarios\": (v => v == null ? '' : v)(\"\"), \"followup_horas\": (v => v == null ? '' : v)(\"\"), \"link_privacidade\": (v => v == null ? '' : v)(\"\"), \"cancelar_em\": (v => v == null ? '' : v)(\"\"), \"trial_aviso\": (v => v == null ? '' : v)(\"\"), \"parado_aviso\": (v => v == null ? '' : v)(\"\"), \"asaas_assinatura_id\": (v => v == null ? '' : v)(\"\"), \"asaas_taxa_id\": (v => v == null ? '' : v)(\"\"), \"asaas_link\": (v => v == null ? '' : v)(\"\"), \"asaas_valor\": (v => v == null ? '' : v)(\"\"), \"asaas_cobranca_em\": (v => v == null ? '' : v)(\"\"), \"asaas_taxa_em\": (v => v == null ? '' : v)(\"\"), \"pausa_humano_horas\": (v => v == null ? '' : v)(\"\"), \"aprovacao_registro\": (v => v == null ? '' : v)(\"\"), \"link_agendamento_ativo\": (v => v == null ? '' : v)(\"\"), \"link_agendamento\": (v => v == null ? '' : v)(\"\") }) ] }}"
+          "queryReplacement": "={{ [ JSON.stringify({ \"cliente_id\": (v => v == null ? '' : v)(($('Classificar').item.json.cliente_id)), \"status\": (v => v == null ? '' : v)(\"Dados apagados\"), \"ativo\": (v => v == null ? '' : v)(\"NAO\"), \"onboarding_status\": (v => v == null ? '' : v)(\"Nao enviado\"), \"expurgo_em\": (v => v == null ? '' : v)(($('Classificar').item.json.hoje)), \"atualizado_em\": (v => v == null ? '' : v)(($('Classificar').item.json.hoje)), \"inbox_id\": (v => v == null ? '' : v)(\"\"), \"numero_whatsapp\": (v => v == null ? '' : v)(\"\"), \"numero_reserva\": (v => v == null ? '' : v)(\"\"), \"sistema_gestao\": (v => v == null ? '' : v)(\"\"), \"usuarios_painel\": (v => v == null ? '' : v)(\"\"), \"website_token\": (v => v == null ? '' : v)(\"\"), \"aprovacao_conteudo\": (v => v == null ? '' : v)(\"\"), \"data_aprovacao\": (v => v == null ? '' : v)(\"\"), \"resp_tecnico_nome\": (v => v == null ? '' : v)(\"\"), \"resp_tecnico_conselho\": (v => v == null ? '' : v)(\"\"), \"endereco_atendimento\": (v => v == null ? '' : v)(\"\"), \"nome_exibicao\": (v => v == null ? '' : v)(\"\"), \"tipo_negocio\": (v => v == null ? '' : v)(\"\"), \"descricao_curta\": (v => v == null ? '' : v)(\"\"), \"servicos\": (v => v == null ? '' : v)(\"\"), \"nao_oferecemos\": (v => v == null ? '' : v)(\"\"), \"profissionais\": (v => v == null ? '' : v)(\"\"), \"como_chegar\": (v => v == null ? '' : v)(\"\"), \"horario_funcionamento\": (v => v == null ? '' : v)(\"\"), \"horario_humano\": (v => v == null ? '' : v)(\"\"), \"formas_pagamento\": (v => v == null ? '' : v)(\"\"), \"convenios_parcerias\": (v => v == null ? '' : v)(\"\"), \"politica_agendamento\": (v => v == null ? '' : v)(\"\"), \"politica_precos\": (v => v == null ? '' : v)(\"\"), \"tom_de_voz\": (v => v == null ? '' : v)(\"\"), \"saudacao\": (v => v == null ? '' : v)(\"\"), \"restricoes\": (v => v == null ? '' : v)(\"\"), \"nunca_dizer\": (v => v == null ? '' : v)(\"\"), \"gatilhos_escalonamento\": (v => v == null ? '' : v)(\"\"), \"gatilhos_urgencia\": (v => v == null ? '' : v)(\"\"), \"resposta_urgencia\": (v => v == null ? '' : v)(\"\"), \"mensagem_fora_horario\": (v => v == null ? '' : v)(\"\"), \"telefone_urgencia\": (v => v == null ? '' : v)(\"\"), \"whatsapp_alerta\": (v => v == null ? '' : v)(\"\"), \"termo_profissional\": (v => v == null ? '' : v)(\"\"), \"catalogo_de_vendas\": (v => v == null ? '' : v)(\"\"), \"dados_obrigatorios_agendamento\": (v => v == null ? '' : v)(\"\"), \"duracao_padrao_min\": (v => v == null ? '' : v)(\"\"), \"antecedencia_minima_h\": (v => v == null ? '' : v)(\"\"), \"janela_agendamento_dias\": (v => v == null ? '' : v)(\"\"), \"buffer_min\": (v => v == null ? '' : v)(\"\"), \"token_conexao\": (v => v == null ? '' : v)(\"\"), \"instancia_evolution\": (v => v == null ? '' : v)(\"\"), \"token_onboarding\": (v => v == null ? '' : v)(\"\"), \"onboarding_expira\": (v => v == null ? '' : v)(\"\"), \"numeros_sem_ia\": (v => v == null ? '' : v)(\"\"), \"chave_interna\": (v => v == null ? '' : v)(\"\"), \"inbox_id_whatsapp\": (v => v == null ? '' : v)(\"\"), \"inbox_id_teste\": (v => v == null ? '' : v)(\"\"), \"fuso_horario\": (v => v == null ? '' : v)(\"\"), \"lembrete_horarios\": (v => v == null ? '' : v)(\"\"), \"followup_horas\": (v => v == null ? '' : v)(\"\"), \"link_privacidade\": (v => v == null ? '' : v)(\"\"), \"cancelar_em\": (v => v == null ? '' : v)(\"\"), \"trial_aviso\": (v => v == null ? '' : v)(\"\"), \"parado_aviso\": (v => v == null ? '' : v)(\"\"), \"asaas_assinatura_id\": (v => v == null ? '' : v)(\"\"), \"asaas_taxa_id\": (v => v == null ? '' : v)(\"\"), \"asaas_link\": (v => v == null ? '' : v)(\"\"), \"asaas_valor\": (v => v == null ? '' : v)(\"\"), \"asaas_cobranca_em\": (v => v == null ? '' : v)(\"\"), \"asaas_taxa_em\": (v => v == null ? '' : v)(\"\"), \"pausa_humano_horas\": (v => v == null ? '' : v)(\"\"), \"aprovacao_registro\": (v => v == null ? '' : v)(\"\"), \"link_agendamento_ativo\": (v => v == null ? '' : v)(\"\"), \"link_agendamento\": (v => v == null ? '' : v)(\"\") }) ] }}"
         }
       },
       "credentials": {
@@ -1506,7 +1604,7 @@
       "credentials": {
         "httpHeaderAuth": {
           "id": "tpM6JdCUzx0Nx4Js",
-          "name": "Asaas Sandbox"
+          "name": "Asaas"
         }
       }
     },
@@ -1536,7 +1634,7 @@
       "credentials": {
         "httpHeaderAuth": {
           "id": "tpM6JdCUzx0Nx4Js",
-          "name": "Asaas Sandbox"
+          "name": "Asaas"
         }
       }
     },
@@ -1753,7 +1851,7 @@
       "credentials": {
         "httpHeaderAuth": {
           "id": "tpM6JdCUzx0Nx4Js",
-          "name": "Asaas Sandbox"
+          "name": "Asaas"
         }
       }
     },
@@ -1998,8 +2096,10 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "-- N-33 (DEC-149): o mesmo token do 23 e do 03 (config_segredos), só até o nó seguinte; o workflow não guarda execuções.\nSELECT valor AS chatwoot_token FROM config_segredos WHERE nome = 'chatwoot_token';",
-        "options": {}
+        "query": "-- N-33 (DEC-149): o mesmo token do 23 e do 03 (config_segredos), só até o nó seguinte; o workflow não guarda execuções.\n-- DEC-412: e as caixas gravadas no cadastro das OUTRAS clínicas (inbox_id, inbox_id_whatsapp e inbox_id_teste): a caixa do\n-- WhatsApp achada pela instância (quem nunca foi ao ar) nunca é apagada se for de outra clínica; e as instâncias das outras\n-- clínicas (a mesma instância em outro cadastro: não apaga nada).\nSELECT (SELECT valor FROM config_segredos WHERE nome = 'chatwoot_token') AS chatwoot_token,\n  (SELECT COALESCE(jsonb_agg(DISTINCT btrim(x)), '[]'::jsonb) FROM cadastro o CROSS JOIN LATERAL unnest(ARRAY[o.inbox_id, o.inbox_id_whatsapp, o.inbox_id_teste]) AS x\n    WHERE btrim(o.cliente_id) <> btrim($1::text) AND btrim(COALESCE(x, '')) ~ '^[0-9]+$') AS caixas_de_outras,\n  (SELECT COALESCE(jsonb_agg(DISTINCT lower(btrim(o.instancia_evolution))), '[]'::jsonb) FROM cadastro o\n    WHERE btrim(o.cliente_id) <> btrim($1::text) AND btrim(COALESCE(o.instancia_evolution, '')) <> '') AS instancias_de_outras;",
+        "options": {
+          "queryReplacement": "={{ [ String($('Classificar').item.json.cliente_id || '') ] }}"
+        }
       },
       "credentials": {
         "postgres": {
@@ -2020,7 +2120,7 @@
       ],
       "parameters": {
         "mode": "runOnceForEachItem",
-        "jsCode": "// N-33 (DEC-149): antes de apagar as caixas da clínica que sai, lista os contatos das conversas delas no Chatwoot. Contato\n// com conversa em qualquer outra caixa (outra clínica, o chat de teste) fica: nunca é apagado. Depois, o banco tira os\n// protegidos (\"Filtrar contatos protegidos\"). Sem token, sem o token de um administrador ou com qualquer erro do Chatwoot, não apaga nenhum contato (avisa).\nconst c = $('Classificar').item.json;\nconst token = String($json.chatwoot_token || '');\nconst caixas = [c.inbox_whatsapp, c.inbox_teste].map(x => String(x == null ? '' : x).trim()).filter(x => /^\\d+$/.test(x));\nconst base = 'https://rxsync-chatwoot-7680ea-187-127-49-110.sslip.io/api/v1/accounts/1';\nconst saida = { cliente_id: String(c.cliente_id || ''), candidatos: [], outra_caixa: 0, erro: '' };\nif (!caixas.length) return { json: saida };\nif (!token) return { json: Object.assign(saida, { erro: 'sem o chatwoot_token' }) };\nconst pedir = (method, url) => this.helpers.httpRequest({ method, url, headers: { api_access_token: token }, json: true,\n  returnFullResponse: true, ignoreHttpStatusErrors: true, timeout: 20000 });\n// DEC-149 (revisão de 24/10/2026): só com o token de um administrador do Chatwoot. Com o de um agente, a lista de conversas\n// de um contato vem só das caixas que ele vê, e um contato com conversa em outra caixa pareceria sem conversa.\nconst adm = await this.helpers.httpRequest({ method: 'GET', url: 'https://rxsync-chatwoot-7680ea-187-127-49-110.sslip.io/api/v1/profile', headers: { api_access_token: token },\n  json: true, returnFullResponse: true, ignoreHttpStatusErrors: true, timeout: 20000 })\n  .then(p => p.statusCode === 200 && (((p.body || {}).accounts) || []).some(a => String((a || {}).id) === '1' && String((a || {}).role || '') === 'administrator'), () => false);\nif (!adm) return { json: Object.assign(saida, { erro: 'o chatwoot_token não é de um administrador do Chatwoot (ou a conferência falhou)' }) };\nconst contatos = new Map();\ntry {\n  for (const caixa of caixas) for (let pg = 1; pg <= 200; pg++) {\n    const r = await pedir('GET', `${base}/conversations?inbox_id=${caixa}&status=all&page=${pg}`);\n    if (r.statusCode !== 200) throw new Error('as conversas não vieram (HTTP ' + r.statusCode + ')');\n    const conv = (((r.body || {}).data || {}).payload) || [];\n    if (!conv.length) break;\n    for (const x of conv) { const s = ((x.meta || {}).sender) || {}; if (/^\\d+$/.test(String(s.id || ''))) contatos.set(String(s.id), String(s.phone_number || '')); }\n  }\n  for (const [id, telefone] of contatos) {\n    const r = await pedir('GET', `${base}/contacts/${id}/conversations`);\n    if (r.statusCode !== 200) throw new Error('as conversas de um contato não vieram (HTTP ' + r.statusCode + ')');\n    const lista = (r.body || {}).payload || [];\n    if (lista.some(x => !caixas.includes(String((x || {}).inbox_id)))) saida.outra_caixa++;\n    else saida.candidatos.push({ id, telefone });\n  }\n} catch (e) {\n  return { json: Object.assign(saida, { candidatos: [], erro: String((e && e.message) || e).slice(0, 80) }) };\n}\nreturn { json: saida };"
+        "jsCode": "// N-33 (DEC-149): antes de apagar as caixas da clínica que sai, lista os contatos das conversas delas no Chatwoot. Contato\n// com conversa em qualquer outra caixa (outra clínica, o chat de teste) fica: nunca é apagado. Depois, o banco tira os\n// protegidos (\"Filtrar contatos protegidos\"). Sem token, sem o token de um administrador ou com qualquer erro do Chatwoot, não apaga nenhum contato (avisa).\nconst c = $('Classificar').item.json;\nconst token = String($json.chatwoot_token || '');\nconst digitos = x => { const v = String(x == null ? '' : x).trim(); return /^\\d+$/.test(v) ? v : ''; };\nconst base = 'https://rxsync-chatwoot-7680ea-187-127-49-110.sslip.io/api/v1/accounts/1';\n// caixa_whatsapp: a caixa do WhatsApp que o \"Apagar inbox WhatsApp\" apaga ('' = nenhuma, e ele não roda).\nconst saida = { cliente_id: String(c.cliente_id || ''), candidatos: [], outra_caixa: 0, erro: '', caixa_whatsapp: digitos(c.inbox_whatsapp),\n  caixa_achada: '', caixa_recusada: '', caixa_motivo: '' };\nconst pedir = (method, url) => this.helpers.httpRequest({ method, url, headers: { api_access_token: token }, json: true,\n  returnFullResponse: true, ignoreHttpStatusErrors: true, timeout: 20000 });\n// DEC-412: quem nunca foi ao ar tem a caixa do WhatsApp no Chatwoot (a Evolution a cria com a instância) e não no cadastro\n// (só vai no go-live, DEC-411). Sem a caixa no cadastro e com a instância, acha a caixa só pelo webhook que termina em\n// \"/<instância>\" (a 1ª regra do \"Resolver inbox\" do 23; nunca pelo nome) e recusa a que estiver no cadastro de outra\n// clínica. Só apaga com exatamente UMA caixa de webhook igual: duas ou mais, nenhuma é apagada (caixa_ambigua). Recusa\n// também quando outro cadastro tem a mesma instância. Os ids comparam como número (\"038\" é a 38). Sem caixa achada (ou com\n// erro do Chatwoot), segue sem caixa do WhatsApp, como antes.\nconst inst = String(c.instancia || '').trim().toLowerCase();\nconst numero = x => { const v = digitos(x); return v ? String(Number(v)) : ''; };\nconst outras = Array.isArray($json.caixas_de_outras) ? $json.caixas_de_outras.map(numero).filter(Boolean) : null;\nconst instOutras = Array.isArray($json.instancias_de_outras) ? $json.instancias_de_outras.map(x => String(x || '').trim().toLowerCase()) : [];\nif (!saida.caixa_whatsapp && inst && token && outras) {\n  const r = await pedir('GET', `${base}/inboxes`).catch(() => null);\n  const corpo = r && r.statusCode === 200 ? (r.body || {}) : {};\n  const lista = Array.isArray(corpo.payload) ? corpo.payload : (Array.isArray(corpo) ? corpo : []);\n  const fimWebhook = i => { const u = String((i || {}).webhook_url || '').trim().replace(/\\/+$/, ''); try { return decodeURIComponent(u).toLowerCase(); } catch (e) { return u.toLowerCase(); } };\n  const achadas = lista.filter(i => fimWebhook(i).endsWith('/' + inst));\n  const ids = achadas.map(i => digitos((i || {}).id) || '?');\n  if (achadas.length > 1) saida.caixa_motivo = 'caixa_ambigua: ' + ids.join(', ');\n  else if (achadas.length === 1) {\n    const id = digitos(achadas[0].id);\n    if (!id) saida.caixa_motivo = 'caixa sem id';\n    else if (outras.includes(numero(id))) { saida.caixa_recusada = id; saida.caixa_motivo = 'a caixa ' + id + ', achada pela instância, é de outra clínica: ficou'; }\n    else if (instOutras.includes(inst)) { saida.caixa_recusada = id; saida.caixa_motivo = 'a instância está também no cadastro de outra clínica: a caixa ' + id + ' ficou'; }\n    else { saida.caixa_whatsapp = id; saida.caixa_achada = id; }\n  }\n}\nconst caixas = [saida.caixa_whatsapp, digitos(c.inbox_teste)].filter(Boolean);\nif (!caixas.length) return { json: saida };\nif (!token) return { json: Object.assign(saida, { erro: 'sem o chatwoot_token' }) };\n// DEC-149 (revisão de 24/10/2026): só com o token de um administrador do Chatwoot. Com o de um agente, a lista de conversas\n// de um contato vem só das caixas que ele vê, e um contato com conversa em outra caixa pareceria sem conversa.\nconst adm = await this.helpers.httpRequest({ method: 'GET', url: 'https://rxsync-chatwoot-7680ea-187-127-49-110.sslip.io/api/v1/profile', headers: { api_access_token: token },\n  json: true, returnFullResponse: true, ignoreHttpStatusErrors: true, timeout: 20000 })\n  .then(p => p.statusCode === 200 && (((p.body || {}).accounts) || []).some(a => String((a || {}).id) === '1' && String((a || {}).role || '') === 'administrator'), () => false);\nif (!adm) return { json: Object.assign(saida, { erro: 'o chatwoot_token não é de um administrador do Chatwoot (ou a conferência falhou)' }) };\nconst contatos = new Map();\ntry {\n  for (const caixa of caixas) for (let pg = 1; pg <= 200; pg++) {\n    const r = await pedir('GET', `${base}/conversations?inbox_id=${caixa}&status=all&page=${pg}`);\n    if (r.statusCode !== 200) throw new Error('as conversas não vieram (HTTP ' + r.statusCode + ')');\n    const conv = (((r.body || {}).data || {}).payload) || [];\n    if (!conv.length) break;\n    for (const x of conv) { const s = ((x.meta || {}).sender) || {}; if (/^\\d+$/.test(String(s.id || ''))) contatos.set(String(s.id), String(s.phone_number || '')); }\n  }\n  for (const [id, telefone] of contatos) {\n    const r = await pedir('GET', `${base}/contacts/${id}/conversations`);\n    if (r.statusCode !== 200) throw new Error('as conversas de um contato não vieram (HTTP ' + r.statusCode + ')');\n    const lista = (r.body || {}).payload || [];\n    if (lista.some(x => !caixas.includes(String((x || {}).inbox_id)))) saida.outra_caixa++;\n    else saida.candidatos.push({ id, telefone });\n  }\n} catch (e) {\n  return { json: Object.assign(saida, { candidatos: [], erro: String((e && e.message) || e).slice(0, 80) }) };\n}\nreturn { json: saida };"
       }
     },
     {
@@ -2483,7 +2583,7 @@
     },
     {
       "parameters": {
-        "jsCode": "// DEC-349 (sql/192): o último ramo de cada gatilho (o n8n 1.x roda os ramos de cima para baixo, um inteiro antes do outro,\n// e para no erro). Devolve os nós que rodaram nesta execução: a rodada só conta para a falha aberta cujo nó está entre\n// eles (o caminho dela; o outro gatilho, outra ação do webhook ou o sub-workflow não fecham a falha de um caminho quebrado).\n// NOS: os nós que \"continuam se falhar\", [nó, saída de erro] (0 = o item com o campo error na saída normal; N = a saída de\n// erro N): se um deles falhou, a rodada não é sucesso. TODOS: os nós do workflow. As duas listas são geradas; o\n// verificar.mjs confere. PORTA: a chamada sem assinatura ou token certo nunca conta (DEC-119).\nconst NOS = [[\"Notificar (aviso)\", 0], [\"Notificar (encerrado)\", 0], [\"Notificar (reativado)\", 0], [\"Notificar (convertido)\", 0], [\"Notificar (aviso de exclusão)\", 0], [\"Notificar (teste parado)\", 0], [\"Apagar agenda no Postgres\", 0], [\"Notificar (dados apagados)\", 0], [\"Notificar (falha na exclusão)\", 0], [\"Enviar e-mail do contrato\", 0], [\"Notificar (contrato parado)\", 0], [\"Cobranças da assinatura\", 0], [\"Notificar (contrato encerrado)\", 0], [\"Notificar (encerramento adiado)\", 0], [\"Ler token do Chatwoot (contatos)\", 0], [\"Achar contatos da clínica\", 0], [\"Filtrar contatos protegidos\", 0], [\"Apagar contatos da clínica\", 0], [\"Notificar (contatos do Chatwoot)\", 0], [\"Enviar e-mail da jornada\", 0], [\"Enviar aviso dos Termos\", 0], [\"Notificar (aviso dos Termos)\", 0]];\nconst TODOS = [\"A cada hora\", \"Ler cadastros\", \"Classificar\", \"O que fazer?\", \"Gravar aviso\", \"Montar e-mail de aviso\", \"Enviar aviso\", \"Notificar (aviso)\", \"Suspender\", \"Montar e-mail de cobrança\", \"Enviar cobrança\", \"Notificar (encerrado)\", \"Reativar\", \"Montar e-mail de pagamento\", \"Enviar confirmação\", \"Notificar (reativado)\", \"Converter em contrato\", \"Notificar (convertido)\", \"Gravar aviso de exclusão\", \"Notificar (aviso de exclusão)\", \"Gravar aviso de parado\", \"Notificar (teste parado)\", \"Apagar instância Evolution\", \"Apagar inbox WhatsApp\", \"Apagar inbox de teste\", \"Apagar agenda no Postgres\", \"Conferir exclusão\", \"Apagou tudo?\", \"Limpar cadastro\", \"Notificar (dados apagados)\", \"Notificar (falha na exclusão)\", \"Ler FAQ (exclusão)\", \"Achar FAQ para apagar\", \"Apagar FAQ\", \"Cancelar assinatura no Asaas\", \"Cancelar taxa no Asaas\", \"Gravar aviso do contrato\", \"Tem e-mail?\", \"Enviar e-mail do contrato\", \"Tem aviso à equipe?\", \"Notificar (contrato parado)\", \"Cobranças da assinatura\", \"Pode encerrar?\", \"Encerrar?\", \"Encerrar contrato parado\", \"Notificar (contrato encerrado)\", \"Adiar encerramento\", \"Notificar (encerramento adiado)\", \"Ler token do Chatwoot (contatos)\", \"Achar contatos da clínica\", \"Filtrar contatos protegidos\", \"Apagar contatos da clínica\", \"Contatos ficaram?\", \"Notificar (contatos do Chatwoot)\", \"Enviar e-mail da jornada\", \"E-mail da jornada saiu?\", \"Gravar envio da jornada\", \"Reservar avisos dos Termos\", \"Tem aviso dos Termos?\", \"Enviar aviso dos Termos\", \"Gravar aviso dos Termos\", \"Tem falha a avisar?\", \"Notificar (aviso dos Termos)\"];\nconst PORTA = () => true;\nif (!PORTA()) return [];\nconst rodou = n => { try { return $(n).isExecuted === true; } catch (e) { return false; } };\nconst falhou = ([n, s]) => {\n  try {\n    const x = $(n);\n    if (!x.isExecuted) return false;\n    return s ? x.all(s).length > 0 : x.all().some(i => i && i.json && typeof i.json === 'object' && 'error' in i.json && Object.keys(i.json).length <= 3);\n  } catch (e) { return false; }\n};\nconst comErro = NOS.filter(falhou).map(([n]) => n);\nconst nos = TODOS.filter(n => rodou(n) && !comErro.includes(n));\nreturn [{ json: { workflow: $workflow.name, execucao: String($execution.id || ''), teve_erro: comErro.length > 0, nos: nos.concat(comErro) } }];"
+        "jsCode": "// DEC-349 (sql/192): o último ramo de cada gatilho (o n8n 1.x roda os ramos de cima para baixo, um inteiro antes do outro,\n// e para no erro). Devolve os nós que rodaram nesta execução: a rodada só conta para a falha aberta cujo nó está entre\n// eles (o caminho dela; o outro gatilho, outra ação do webhook ou o sub-workflow não fecham a falha de um caminho quebrado).\n// NOS: os nós que \"continuam se falhar\", [nó, saída de erro] (0 = o item com o campo error na saída normal; N = a saída de\n// erro N): se um deles falhou, a rodada não é sucesso. TODOS: os nós do workflow. As duas listas são geradas; o\n// verificar.mjs confere. PORTA: a chamada sem assinatura ou token certo nunca conta (DEC-119).\nconst NOS = [[\"Notificar (aviso)\",0],[\"Notificar (encerrado)\",0],[\"Notificar (reativado)\",0],[\"Notificar (convertido)\",0],[\"Notificar (aviso de exclusão)\",0],[\"Notificar (teste parado)\",0],[\"Apagar agenda no Postgres\",0],[\"Notificar (dados apagados)\",0],[\"Notificar (falha na exclusão)\",0],[\"Enviar e-mail do contrato\",0],[\"Notificar (contrato parado)\",0],[\"Cobranças da assinatura\",0],[\"Notificar (contrato encerrado)\",0],[\"Notificar (encerramento adiado)\",0],[\"Ler token do Chatwoot (contatos)\",0],[\"Achar contatos da clínica\",0],[\"Filtrar contatos protegidos\",0],[\"Apagar contatos da clínica\",0],[\"Notificar (contatos do Chatwoot)\",0],[\"Enviar e-mail da jornada\",0],[\"Enviar aviso dos Termos\",0],[\"Notificar (aviso dos Termos)\",0],[\"Gravar falha do Asaas (central)\",0],[\"Notificar (falha do Asaas)\",0]];\nconst TODOS = [\"A cada hora\",\"Ler cadastros\",\"Classificar\",\"O que fazer?\",\"Gravar aviso\",\"Montar e-mail de aviso\",\"Enviar aviso\",\"Notificar (aviso)\",\"Suspender\",\"Montar e-mail de cobrança\",\"Enviar cobrança\",\"Notificar (encerrado)\",\"Reativar\",\"Montar e-mail de pagamento\",\"Enviar confirmação\",\"Notificar (reativado)\",\"Converter em contrato\",\"Notificar (convertido)\",\"Gravar aviso de exclusão\",\"Notificar (aviso de exclusão)\",\"Gravar aviso de parado\",\"Notificar (teste parado)\",\"Apagar instância Evolution\",\"Tem caixa do WhatsApp?\",\"Apagar inbox WhatsApp\",\"Tem caixa de teste?\",\"Apagar inbox de teste\",\"Apagar agenda no Postgres\",\"Conferir exclusão\",\"Apagou tudo?\",\"Limpar cadastro\",\"Notificar (dados apagados)\",\"Notificar (falha na exclusão)\",\"Ler FAQ (exclusão)\",\"Achar FAQ para apagar\",\"Apagar FAQ\",\"Cancelar assinatura no Asaas\",\"Cancelar taxa no Asaas\",\"Gravar aviso do contrato\",\"Tem e-mail?\",\"Enviar e-mail do contrato\",\"Tem aviso à equipe?\",\"Notificar (contrato parado)\",\"Cobranças da assinatura\",\"Pode encerrar?\",\"Encerrar?\",\"Encerrar contrato parado\",\"Notificar (contrato encerrado)\",\"Adiar encerramento\",\"Notificar (encerramento adiado)\",\"Ler token do Chatwoot (contatos)\",\"Achar contatos da clínica\",\"Filtrar contatos protegidos\",\"Apagar contatos da clínica\",\"Contatos ficaram?\",\"Notificar (contatos do Chatwoot)\",\"Enviar e-mail da jornada\",\"E-mail da jornada saiu?\",\"Gravar envio da jornada\",\"Reservar avisos dos Termos\",\"Tem aviso dos Termos?\",\"Enviar aviso dos Termos\",\"Gravar aviso dos Termos\",\"Tem falha a avisar?\",\"Notificar (aviso dos Termos)\",\"Gravar falha do Asaas (central)\",\"A falha do Asaas é nova?\",\"Notificar (falha do Asaas)\"];\nconst PORTA = () => true;\nif (!PORTA()) return [];\nconst rodou = n => { try { return $(n).isExecuted === true; } catch (e) { return false; } };\nconst falhou = ([n, s]) => {\n  try {\n    const x = $(n);\n    if (!x.isExecuted) return false;\n    return s ? x.all(s).length > 0 : x.all().some(i => i && i.json && typeof i.json === 'object' && 'error' in i.json && Object.keys(i.json).length <= 3);\n  } catch (e) { return false; }\n};\nconst comErro = NOS.filter(falhou).map(([n]) => n);\nconst nos = TODOS.filter(n => rodou(n) && !comErro.includes(n));\nreturn [{ json: { workflow: $workflow.name, execucao: String($execution.id || ''), teve_erro: comErro.length > 0, nos: nos.concat(comErro) } }];"
       },
       "id": "d98af20a-00c0-554b-83ae-944b48556426",
       "name": "Conferir erros da rodada",
@@ -2517,6 +2617,130 @@
         "postgres": {
           "id": "y4Xsufqpm5xfLr96",
           "name": "Postgres RXSync"
+        }
+      }
+    },
+    {
+      "id": "04a5f0fb-ad0b-4615-8180-623151427214",
+      "name": "Gravar falha do Asaas (central)",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "onError": "continueRegularOutput",
+      "position": [
+        0,
+        2350
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- DEC-391: sem o endereço do Asaas vindo do banco, os itens que chamariam o Asaas ficam para a próxima rodada e a falha vai\n-- à Central como as do 01 (sql/189 e sql/192): a vez em central_falhas e a falha aberta em central_falhas_estado, pelo nó do\n-- Asaas que não rodou (ela fecha depois de 3 rodadas seguidas em que ele rodou com sucesso). Só a nova avisa; se o banco\n-- falhar, avisa como nova (DEC-184).\nSELECT r->>'id' AS falha_id, (r->>'nova')::boolean AS nova, $2::text AS no, $5::int AS quantos\n  FROM rx_central_falha_registrar($1::text, $2::text, $3::text, $4::text) r;",
+        "options": {
+          "queryReplacement": "={{ [ String($workflow.name || ''), String($json.no || ''), String($execution.id || ''), 'sem o endereço do Asaas: ' + String($json.no || ''), Number($json.quantos) || 0 ] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
+    },
+    {
+      "id": "5f7ceccf-d874-4032-b17a-4e2a8bcb15cd",
+      "name": "A falha do Asaas é nova?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        224,
+        2350
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "bedd2b0b-59e9-4ce8-a58f-f05c09bb702d",
+              "leftValue": "={{ $json.nova !== false }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      }
+    },
+    {
+      "id": "ffac39a5-60ec-477f-9997-c62ae81e1bdb",
+      "name": "Notificar (falha do Asaas)",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "onError": "continueRegularOutput",
+      "position": [
+        448,
+        2350
+      ],
+      "parameters": {
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "h3mha5Vz9UKKlWZM",
+          "cachedResultName": "02 - Sistema - Avisos"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "categoria": "falhas",
+            "texto": "={{ '🔴 Falha nova no workflow ' + String($workflow.name || '?') + ' (nó ' + String($json.no || '?') + ', sem o endereço do Asaas vindo do banco, DEC-391, execução ' + String($execution.id || '?') + '). Nada foi ao Asaas: ' + (Number($json.quantos) === 1 ? '1 clínica ficou' : (Number($json.quantos) || 'as') + ' clínicas ficaram') + ' para a próxima rodada, e o resto da rodada seguiu. Se ela se repetir, aviso de novo a cada 6 horas; quando esse nó rodar 3 vezes seguidas com sucesso, aviso que voltou a funcionar.' + ($json.falha_id ? ' (falha nº ' + $json.falha_id + ')' : '') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "categoria",
+              "displayName": "categoria",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "texto",
+              "displayName": "texto",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "cliente_id",
+              "displayName": "cliente_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "mode": "each",
+        "options": {
+          "waitForSubWorkflow": false
         }
       }
     }
@@ -2758,6 +2982,13 @@
             "type": "main",
             "index": 0
           }
+        ],
+        [
+          {
+            "node": "Gravar falha do Asaas (central)",
+            "type": "main",
+            "index": 0
+          }
         ]
       ]
     },
@@ -2798,7 +3029,7 @@
       "main": [
         [
           {
-            "node": "Apagar inbox de teste",
+            "node": "Tem caixa de teste?",
             "type": "main",
             "index": 0
           }
@@ -3050,7 +3281,7 @@
       "main": [
         [
           {
-            "node": "Apagar inbox WhatsApp",
+            "node": "Tem caixa do WhatsApp?",
             "type": "main",
             "index": 0
           },
@@ -3164,6 +3395,65 @@
         [
           {
             "node": "Registrar rodada com sucesso",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gravar falha do Asaas (central)": {
+      "main": [
+        [
+          {
+            "node": "A falha do Asaas é nova?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "A falha do Asaas é nova?": {
+      "main": [
+        [
+          {
+            "node": "Notificar (falha do Asaas)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Tem caixa do WhatsApp?": {
+      "main": [
+        [
+          {
+            "node": "Apagar inbox WhatsApp",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Tem caixa de teste?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tem caixa de teste?": {
+      "main": [
+        [
+          {
+            "node": "Apagar inbox de teste",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Cancelar assinatura no Asaas",
             "type": "main",
             "index": 0
           }
