@@ -252,8 +252,8 @@ manda a página para a tela de entrada; `desligada: true` + `chave` dizem que a 
 | `chave_api_revogar` | sim | `id`, `confirmacao` | `revogadas` |
 | `aviso_destino_definir` | sim | `cliente_id`, `url`, `confirmacao` | `segredo` (uma vez só), `antes`, `depois` |
 | `aviso_destino_desligar` | sim | `cliente_id`, `confirmacao` | — |
-| `metricas` | sim | — (chave `tela_metricas`) | `dados`: `mrr` (mensal, anual parcelado e anual à vista ÷ 12), `pagantes_no_ar`, `ticket_medio`, `cancelamentos_mes`, `conversao_teste_90d`, `dias_ate_go_live_90d`, `custo_ia_mes` ("Custo de IA (assistente da Central)", desde a DEC-224, com o preço do token da OpenAI nas chaves `preco_mil_tokens_entrada` e `preco_mil_tokens_saida` e o aviso de que o atendimento das clínicas não entra e o total de mensagens do atendimento no mês), `uso_ia_central_mes` (DEC-146) |
-| `custo_ia_preco_salvar` | sim | `itens` (`tipo` = `preco_mil_tokens_entrada` ou `preco_mil_tokens_saida`, `valor` em reais de 0 a 100.000); nível 1, só com a `tela_metricas` ligada; fora do assistente; grava no registro (`custo_ia_preco`) (DEC-224, `sql/109`) | `mensagem` ("Preço salvo.") |
+| `metricas` | sim | — (chave `tela_metricas`) | `dados`: `mrr` (mensal, anual parcelado e anual à vista ÷ 12), `pagantes_no_ar`, `ticket_medio`, `cancelamentos_mes`, `conversao_teste_90d`, `dias_ate_go_live_90d`, `custo_ia_mes` ("Custo de IA do mês", desde a DEC-429: a `rx_ia_custo_mes` com o total em reais e em dólar, `por_origem` (atendimento das clínicas, assistente de gestão e assistente da Central), `por_modelo`, `sem_preco`, `dolar`, `limite_aviso_reais`, `preco_preenchido` e o aviso do que fica de fora; `central` e `total_reais` continuam, para a tela de antes; e o total de mensagens do atendimento no mês), `uso_ia_central_mes` (DEC-146) |
+| `custo_ia_preco_salvar` | sim | `itens` (`tipo` = `ia_dolar` (reais por dólar), `ia_preco_<modelo>_<entrada, saida, cache_leitura ou cache_escrita>` (dólares por milhão de tokens; o modelo novo entra) ou as antigas `preco_mil_tokens_*`, paradas desde a DEC-429; `valor` de 0 a 100.000); nível 1, só com a `tela_metricas` ligada; fora do assistente; grava no registro (`custo_ia_preco`) (DEC-224, `sql/109`) | `mensagem` ("Preço salvo.") |
 | `cobranca_pix_combinado` | sim | `cliente_id`, `valor` (SIM = marcar, NAO = desmarcar), `motivo` (5 letras ou mais), `combinado` (para marcar); nível 3 (o nome da clínica), só com a `editar_cobranca` ligada; marcar só clínica contratada; fora do assistente; grava `cadastro.pagamento_fora_asaas`, uma linha em `combinados_comerciais` (`pix_fora_asaas` ou `pix_fora_asaas_desfeito`) e o registro (`cobranca_pix_combinado`) (DEC-226, `sql/111`, `rx_central_pix_combinado`) | `mensagem` e o aviso interno |
 | `assistente_perguntar` | sim | `texto` (até 500), `historico` (até 6 falas, cada uma até 1.000); chaves `assistente_politica` e `tela_assistente`; 100 por dia e 10 por minuto | `texto` (a resposta, mascarada), `propostas` (id, ação, resumo, nível, antes e depois limpos, nome do nível 3, vencimento) (DEC-145) |
 | `proposta_ver` | sim | `proposta_id` (só da mesma sessão) | `proposta` (com a `situacao`). Aceita pelo servidor e ainda sem botão na tela: fica para um "ver proposta" futuro (N-68, decisão do Jean de 24/10/2026) |
@@ -298,6 +298,43 @@ depois; CPF e CNPJ mascarados) e avisa na central de avisos. As de plano e cobra
 | `cliente_congelar_renovar` (`sql/093`) | `editar_situacao` (nível 2) | Mais 90 dias a partir do fim atual (ou de hoje, se já passou); `combinados_comerciais` (`congelamento_renovado`). |
 | `cliente_descongelar` (`sql/093`; o limite no `sql/103`) | `editar_situacao` (nível 3: o nome da clínica) | "Reativar" da congelada: `vencimento` (depois de hoje, até 90 dias; no plano anual à vista, até o sugerido, até 12 meses, DEC-215; a Central sugere o vencimento antigo mais os dias congelados). Volta à situação de antes, soma os dias em `congelado_dias_total` (o fim do ano contratado anda junto) e põe na fila do Asaas a assinatura nova (`assinatura_recriar`, POST `/subscriptions`; o código `sub_…` da resposta vai para o cadastro). E-mail à clínica com o caminho para conectar o WhatsApp no painel. |
 
+## O custo da IA em reais (DEC-429, `sql/239`)
+
+O fluxo, sem visual: de onde vêm os números, onde aparece e como o Jean é avisado. Nada é cortado das clínicas.
+
+```mermaid
+flowchart LR
+  W[06, 10 e 13] --> O8[08 Perguntar à IA]
+  O8 -->|cada chamada: tokens por dia, origem, provedor e modelo| U[ia_uso]
+  P[central_config<br/>ia_dolar e ia_preco_modelo_campo] --> C{rx_ia_custo_mes}
+  U --> C
+  C -->|Análise › Métricas| M[Custo de IA do mês<br/>por origem e por modelo]
+  O8 -->|depois de somar| V{rx_ia_custo_vigiar<br/>passou de R$ 300?}
+  V -->|sim, a 1ª vez no mês| A[Central › Avisos<br/>Pede ação, Financeiro]
+  V -->|não, ou já avisou| N[nada]
+  J[Jean: Mudar o preço] -->|custo_ia_preco_salvar| P
+```
+
+- **De onde vêm os números:** a `ia_uso` (o 08 grava cada chamada do atendimento das clínicas, 10, do assistente de
+  gestão, 13, e do assistente da Central, 06). Cada linha é paga pelo preço do modelo que respondeu: o Claude pelo dele,
+  a OpenAI pelo dela (antes, o assistente da Central era contado no registro e pago pelo preço da OpenAI mesmo quando o
+  Claude respondia). A conta: entrada, saída, cache lido e cache gravado, cada um pelo seu preço, em dólares por milhão,
+  vezes o `ia_dolar`.
+- **Fica de fora por enquanto** (não passa pelo 08; a tela diz isso): o áudio e o documento do 10 (`whisper-1` e
+  `gpt-4o-mini`), o mini teste do 40 e a volta da reserva do 09. O passo seguinte é eles gravarem na `ia_uso`.
+- **O preço:** na `central_config`, como o preço de antes (DEC-224), uma chave por número: `ia_dolar` (reais por dólar)
+  e `ia_preco_<modelo>_<entrada, saida, cache_leitura ou cache_escrita>` (dólares por milhão de tokens, como os
+  fornecedores publicam). Modelo sem os 4 preços fica fora da soma, na lista "sem preço".
+- **Onde aparece (o lugar natural, 1 toque a partir do menu):** Análise › Métricas, o cartão "Custo de IA do mês": o
+  total em reais, uma linha por origem (Atendimento das clínicas, Assistente de gestão, Assistente da Central), o dólar
+  usado, o limite do aviso e o que fica de fora; "Mudar o preço" (o botão de antes, mesmo nome e mesmo lugar) abre a
+  folha com o dólar e os preços. A tela nova é do `rxsync` (o próximo PR); até lá, a tela de hoje mostra o total certo
+  e a linha da Central pelo preço certo.
+- **O aviso:** `ia_custo_mes`, em Central › Avisos (Pede ação, Financeiro), como os outros avisos que o banco grava
+  (indicação, go-live parado): "O custo da IA passou de R$ 300,00 neste mês: R$ … até agora (cada origem). Nada foi
+  cortado das clínicas. O detalhe está em Métricas." Uma vez por mês (a marca `ia_custo_mes` em `avisos_internos_dia`,
+  no dia 1 do mês); o limite é a `ia_custo_aviso_reais`.
+
 ## Níveis de confirmação (DEC-066, `sql/030`)
 
 O servidor confere o nível antes de qualquer edição (`rx_central_nivel` e `rx_central_conferir_nivel`); a tabela é uma só
@@ -338,7 +375,9 @@ ele só liga o que estava desligado, uma vez só, e nunca desliga nada.
 | `assistente_politica` | **SIM** (`sql/061`: a Política v18 declara a IA da Central, DEC-144) | 6 | **não**: só por SQL num PR |
 | `tela_assistente` | NAO (`sql/061`) | 6 | ligar = nível 2 e só com `assistente_politica` = SIM (DEC-145, J-38); desligar = um toque. Desligada, a IA da Central recusa tudo |
 | `tela_metricas` | NAO (`sql/061`) | 6 | sim (um toque) (DEC-146) |
-| `preco_mil_tokens_entrada`, `preco_mil_tokens_saida` | o preço de hoje (`sql/109`) | 1 | **não** pela "ligar_chave": só pela ação `custo_ia_preco_salvar`, em Métricas (DEC-224) |
+| `preco_mil_tokens_entrada`, `preco_mil_tokens_saida` | o preço de hoje (`sql/109`) | 1 | paradas desde a DEC-429 (a conta usa as de baixo); só pela ação `custo_ia_preco_salvar` (DEC-224) |
+| `ia_dolar`, `ia_preco_<modelo>_<campo>` | 5,59 reais por dólar; Claude Sonnet 5.5 (2; 10; 0,20; 2,50) e GPT-5.6 Luna (0,20; 1,20; 0,02; 0,20), em dólares por milhão de tokens (`sql/239`) | 1 | **não** pela "ligar_chave": só pelo "Mudar o preço" de Métricas (`custo_ia_preco_salvar`, DEC-429) |
+| `ia_custo_aviso_reais` | 300 (`sql/239`) | 1 | só por SQL: o valor do mês em reais que gera o aviso `ia_custo_mes` (DEC-429) |
 | `chatwoot_contatos_antigos` | NAO (`sql/062`) | 2 | um toque (aparece em "Só por PR (SQL)", com o botão). Com NAO, o 03 só conta os contatos sem conversa que sobraram das clínicas que já saíram e manda o número à central de avisos; ligada, o 03 avisa e só começa a apagar na limpeza do dia seguinte, sempre com as proteções (N-33, DEC-149) |
 
 ## Tipos de aviso (`central_avisos.tipo`)
@@ -351,7 +390,7 @@ O 02 reconhece o tipo pelo começo do aviso (lista fixa no nó **Resumir aviso (
 | vendas | `cadastro_teste`, `contratacao_nova`, `mini_teste_comecou`, `mini_teste_terminou`, `pedido_demonstracao`, `pedido_demonstracao_nao_gravado` (os tipos da prospecção saíram, DEC-224) |
 | clientes | `onboarding_enviado`, `onboarding_concluido`, `no_ar`, `teste_ambiente_criado`, `teste_fim_proximo`, `teste_encerrado`, `teste_virou_contrato`, `pago_na_implantacao`, `teste_parado`; desde o PR B da #191 (N-55): `link_conexao_nao_saiu`, `encerramento_adiado`, `contrato_sem_pagamento`, `contrato_parado`, `conversas_enviadas`, `conversas_falhou`, `contatos_chatwoot_ficaram`, `contatos_antigos` |
 | alertas | `aviso_equipe_nao_chegou`, `franquia_100`, `franquia_80`, `integracao_agenda`, `assistente_dono_falhou`, `whatsapp_caiu`, `whatsapp_voltou`, `aviso_evento_nao_entregue`, `mini_teste_teto`, `copia_n8n_parada`, `deploy_recusado`, `github_recusado`; desde o PR B da #191 (N-55): `deploy_sem_prova`, `limpeza_falhou`, `coleta_recusada`, `lembrete_nao_saiu`, `reenvio_sem_ip`; `chat_teto` (o teto geral do chat da Maria, DEC-269); `chat_fora` (o chat do site fora do ar pela fila parada, DEC-293 e DEC-294) |
-| financeiro | `cobranca_criada`, `cobranca_faltam_dados`, `cobranca_incompleta`, `pagamento_confirmado`, `mensalidade_recebida`, `taxa_recebida`, `atraso_na_implantacao`, `pagamento_atrasado`, `pagamento_nao_identificado`, `nota_fiscal_erro`, `reativado_apos_atraso`, `valor_divergente`, `aviso_suspensao`, `suspenso`, `reativado`, `atraso_30_dias`, `contrato_encerrado`, `valor_atualizado`, `resumo_do_dia`, `troca_de_plano`, `teste_encerrado_pelo_cliente`, `pedido_cancelamento`, `cancelamento_agendado`, `cancelamento_desfeito`, `teste_quer_pagar`, `pedido_assinatura` ; desde o PR B da #191 (N-55): `valor_nao_atualizado`, `recancelado`, `recancelamento_falhou`, `pedido_asaas_falhou`, `pago_em_dobro` |
+| financeiro | `ia_custo_mes` (o custo da IA passou do `ia_custo_aviso_reais` no mês; gravado pelo banco, `rx_ia_custo_vigiar`, uma vez por mês; pede ação; DEC-429), `cobranca_criada`, `cobranca_faltam_dados`, `cobranca_incompleta`, `pagamento_confirmado`, `mensalidade_recebida`, `taxa_recebida`, `atraso_na_implantacao`, `pagamento_atrasado`, `pagamento_nao_identificado`, `nota_fiscal_erro`, `reativado_apos_atraso`, `valor_divergente`, `aviso_suspensao`, `suspenso`, `reativado`, `atraso_30_dias`, `contrato_encerrado`, `valor_atualizado`, `resumo_do_dia`, `troca_de_plano`, `teste_encerrado_pelo_cliente`, `pedido_cancelamento`, `cancelamento_agendado`, `cancelamento_desfeito`, `teste_quer_pagar`, `pedido_assinatura` ; desde o PR B da #191 (N-55): `valor_nao_atualizado`, `recancelado`, `recancelamento_falhou`, `pedido_asaas_falhou`, `pago_em_dobro` |
 | suporte | `ajuda_agenda`, `email_recebido` |
 | painel | `painel_movimento` |
 | sistema | `exclusao_amanha`, `exclusao_falhou`, `dados_apagados` |
@@ -629,3 +668,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-402](../decisoes.md#dec-402) · O plano e a situação que a Central mostra, numa regra só (`sql/218`): "Gestão" com o acento, "Teste (Gestão)" e "Em teste até dd/mm/aaaa" na clínica no teste em curso
 - [DEC-399](../decisoes.md#dec-399) · As clínicas de teste fora dos totais da Central, com uma regra só (`rx_clinica_nos_totais`, `sql/216`): a interna, a CLI-000 e a de teste da cobrança
 - [DEC-392](../decisoes.md#dec-392) · Liberar um recurso durante o teste grátis: a liberação fica marcada e vale sozinha quando a clínica fica num plano sem o recurso
+- [DEC-429](../decisoes.md#dec-429) · O custo da IA em reais, mostrar e avisar (`sql/239`): Métricas com o custo de toda a IA do 08, cada provedor pelo seu preço (dólar por milhão de tokens por modelo e o `ia_dolar`), e o aviso `ia_custo_mes` quando o mês passa de R$ 300, uma vez por mês; nada é cortado
