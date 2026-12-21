@@ -12413,8 +12413,8 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
   - **o preço** fica onde o preço da IA já ficava (a `central_config`, DEC-224), uma chave por número: `ia_dolar`
     (reais por dólar; começa com o 5,59 da verba da Maria, a única cotação já usada nos projetos) e
     `ia_preco_<modelo>_<entrada, saida, cache_leitura ou cache_escrita>`, em dólares por milhão de tokens, como os
-    fornecedores publicam: o Claude Sonnet 5.5 (2; 10; 0,20; 2,50) e o GPT-5.6 Luna (0,20; 1,20; 0,02; a gravação do
-    cache pelo preço da entrada, 0,20). As antigas `preco_mil_tokens_*` (reais por mil, só da OpenAI) ficam paradas;
+    fornecedores publicam (as páginas oficiais de 21/12/2026): o Claude Sonnet 5.5 (2; 10; 0,10; 2,50) e o GPT-5.6 Luna
+    (0,20; 1,20; 0,02; a gravação do cache a 1,25x a entrada, 0,25). As antigas `preco_mil_tokens_*` (reais por mil, só da OpenAI) ficam paradas;
   - **a conta** (`rx_ia_custo_mes`): cada linha da `ia_uso` pelo preço do modelo que respondeu (entrada, saída, cache
     lido e cache gravado), por origem (atendimento das clínicas, assistente de gestão e assistente da Central) e por
     modelo; o modelo sem os 4 preços fica fora da soma e na lista "sem preço";

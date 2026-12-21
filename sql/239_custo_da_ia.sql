@@ -4,8 +4,9 @@
 --   1) as chaves do preço na central_config, no mesmo lugar do preço de antes (sql/109) e só por SQL ou pelo
 --      "Mudar o preço" de Métricas: o dólar (ia_dolar, reais por dólar; começa com o 5,59 da verba da Maria) e o preço de
 --      cada modelo em dólar por milhão de tokens, como os dois fornecedores publicam (ia_preco_<modelo>_entrada, _saida,
---      _cache_leitura e _cache_escrita): o Claude Sonnet 5.5 (2; 10; 0,20; 2,50) e o GPT-5.6 Luna (0,20; 1,20; 0,02; 0,20;
---      a OpenAI não cobra a gravação do cache à parte, ela entra pelo preço da entrada). E o limite do aviso
+--      _cache_leitura e _cache_escrita): o Claude Sonnet 5.5 (2; 10; 0,10; 2,50) e o GPT-5.6 Luna (0,20; 1,20; 0,02; 0,25;
+--      a OpenAI cobra a gravação do cache a 1,25x a entrada). Fontes oficiais de 21/12/2026: a página de preços da
+--      Anthropic e a do modelo na OpenAI. E o limite do aviso
 --      (ia_custo_aviso_reais, 300). As 2 chaves antigas (preco_mil_tokens_*) ficam paradas, com a descrição dizendo isso;
 --   2) rx_ia_preco(modelo, campo) e rx_ia_custo_mes(dia): o custo do mês da ia_uso, cada linha pelo preço do modelo que
 --      respondeu, em dólar e em reais, por origem (o atendimento das clínicas, o assistente de gestão e o assistente da
@@ -35,12 +36,12 @@ INSERT INTO central_config (chave, valor, descricao, fase, so_por_sql) VALUES
   ('ia_custo_aviso_reais', '300', 'O aviso do custo da IA: quando o mês passa deste valor em reais, um aviso na Central, uma vez por mês; nada é cortado (DEC-429)', 1, true),
   ('ia_preco_claude-sonnet-5-5_entrada', '2', 'Claude Sonnet 5.5: dólares por milhão de tokens de entrada (DEC-429)', 1, true),
   ('ia_preco_claude-sonnet-5-5_saida', '10', 'Claude Sonnet 5.5: dólares por milhão de tokens de saída, com o raciocínio (DEC-429)', 1, true),
-  ('ia_preco_claude-sonnet-5-5_cache_leitura', '0.2', 'Claude Sonnet 5.5: dólares por milhão de tokens lidos do cache (DEC-429)', 1, true),
+  ('ia_preco_claude-sonnet-5-5_cache_leitura', '0.1', 'Claude Sonnet 5.5: dólares por milhão de tokens lidos do cache (DEC-429)', 1, true),
   ('ia_preco_claude-sonnet-5-5_cache_escrita', '2.5', 'Claude Sonnet 5.5: dólares por milhão de tokens gravados no cache de 5 minutos (DEC-429)', 1, true),
   ('ia_preco_gpt-5.6-luna_entrada', '0.2', 'GPT-5.6 Luna: dólares por milhão de tokens de entrada (DEC-429)', 1, true),
   ('ia_preco_gpt-5.6-luna_saida', '1.2', 'GPT-5.6 Luna: dólares por milhão de tokens de saída (DEC-429)', 1, true),
   ('ia_preco_gpt-5.6-luna_cache_leitura', '0.02', 'GPT-5.6 Luna: dólares por milhão de tokens lidos do cache (DEC-429)', 1, true),
-  ('ia_preco_gpt-5.6-luna_cache_escrita', '0.2', 'GPT-5.6 Luna: dólares por milhão de tokens gravados no cache (a OpenAI cobra como entrada; DEC-429)', 1, true)
+  ('ia_preco_gpt-5.6-luna_cache_escrita', '0.25', 'GPT-5.6 Luna: dólares por milhão de tokens gravados no cache (1,25x a entrada; DEC-429)', 1, true)
 ON CONFLICT (chave) DO NOTHING;
 
 UPDATE central_config SET descricao = 'Parada desde a DEC-429: o custo da IA usa o ia_dolar e os ia_preco_* (dólar por milhão de tokens, por modelo)'
@@ -186,7 +187,11 @@ BEGIN
   -- A limpeza dos 13 meses, uma vez por dia (a primeira chamada do dia grava a marca em avisos_internos_dia).
   INSERT INTO avisos_internos_dia (assunto, dia) VALUES ('ia_uso_limpeza', rx_central_hoje()) ON CONFLICT DO NOTHING RETURNING 1 INTO n;
   IF n IS NOT NULL THEN DELETE FROM ia_uso WHERE dia < rx_central_hoje() - interval '13 months'; END IF;
-  PERFORM rx_ia_custo_vigiar();   -- sql/239 (DEC-429): o aviso do mês; o erro dele cai no EXCEPTION abaixo
+  -- sql/239 (DEC-429): o aviso do mês, no próprio bloco: um erro dele nunca desfaz a soma na ia_uso.
+  BEGIN
+    PERFORM rx_ia_custo_vigiar();
+  EXCEPTION WHEN others THEN NULL;
+  END;
   RETURN true;
 EXCEPTION WHEN others THEN RETURN false;
 END $$;

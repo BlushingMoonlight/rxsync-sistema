@@ -376,7 +376,7 @@ ele só liga o que estava desligado, uma vez só, e nunca desliga nada.
 | `tela_assistente` | NAO (`sql/061`) | 6 | ligar = nível 2 e só com `assistente_politica` = SIM (DEC-145, J-38); desligar = um toque. Desligada, a IA da Central recusa tudo |
 | `tela_metricas` | NAO (`sql/061`) | 6 | sim (um toque) (DEC-146) |
 | `preco_mil_tokens_entrada`, `preco_mil_tokens_saida` | o preço de hoje (`sql/109`) | 1 | paradas desde a DEC-429 (a conta usa as de baixo); só pela ação `custo_ia_preco_salvar` (DEC-224) |
-| `ia_dolar`, `ia_preco_<modelo>_<campo>` | 5,59 reais por dólar; Claude Sonnet 5.5 (2; 10; 0,20; 2,50) e GPT-5.6 Luna (0,20; 1,20; 0,02; 0,20), em dólares por milhão de tokens (`sql/239`) | 1 | **não** pela "ligar_chave": só pelo "Mudar o preço" de Métricas (`custo_ia_preco_salvar`, DEC-429) |
+| `ia_dolar`, `ia_preco_<modelo>_<campo>` | 5,59 reais por dólar; Claude Sonnet 5.5 (2; 10; 0,10; 2,50) e GPT-5.6 Luna (0,20; 1,20; 0,02; 0,25), em dólares por milhão de tokens (`sql/239`) | 1 | **não** pela "ligar_chave": só pelo "Mudar o preço" de Métricas (`custo_ia_preco_salvar`, DEC-429) |
 | `ia_custo_aviso_reais` | 300 (`sql/239`) | 1 | só por SQL: o valor do mês em reais que gera o aviso `ia_custo_mes` (DEC-429) |
 | `chatwoot_contatos_antigos` | NAO (`sql/062`) | 2 | um toque (aparece em "Só por PR (SQL)", com o botão). Com NAO, o 03 só conta os contatos sem conversa que sobraram das clínicas que já saíram e manda o número à central de avisos; ligada, o 03 avisa e só começa a apagar na limpeza do dia seguinte, sempre com as proteções (N-33, DEC-149) |
 

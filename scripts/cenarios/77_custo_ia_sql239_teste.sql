@@ -16,15 +16,15 @@ BEGIN IF NOT COALESCE(p, false) THEN RAISE EXCEPTION 'ERRO: %', p_msg; END IF; R
 CREATE FUNCTION pg_temp.reg(p text) RETURNS boolean LANGUAGE sql AS $$ SELECT rx_ia_uso_registrar(p::jsonb) $$;
 CREATE FUNCTION pg_temp.avisos() RETURNS bigint LANGUAGE sql AS $$ SELECT count(*) FROM central_avisos WHERE tipo = 'ia_custo_mes' $$;
 
--- Claude: 1 milhão de entrada (2), 1 milhão de saída (10), 1 milhão lido do cache (0,20), 1 milhão gravado (2,50) = US$ 14,70
+-- Claude: 1 milhão de entrada (2), 1 milhão de saída (10), 1 milhão lido do cache (0,10), 1 milhão gravado (2,50) = US$ 14,60
 SELECT pg_temp.reg('{"origem":"10","provedor":"claude","modelo":"claude-sonnet-5-5","ok":true,"entrada":1000000,"saida":1000000,"cache_leitura":1000000,"cache_escrita":1000000}');
 -- OpenAI no assistente da Central: 1 milhão de entrada (0,20) e 1 milhão de saída (1,20) = US$ 1,40
 SELECT pg_temp.reg('{"origem":"06","provedor":"openai","modelo":"gpt-5.6-luna","ok":true,"entrada":1000000,"saida":1000000}');
 -- um modelo sem preço, no assistente de gestão
 SELECT pg_temp.reg('{"origem":"13","provedor":"openai","modelo":"modelo-inventado","ok":true,"entrada":5000}');
 
-SELECT pg_temp.ok((rx_ia_custo_mes()->>'total_dolares')::numeric = 16.10, 'o total em dólar: cada provedor pelo seu preço, com o cache');
-SELECT pg_temp.ok((rx_ia_custo_mes()->>'total_reais')::numeric = round(16.10 * 5.59, 2), 'o total em reais pelo ia_dolar');
+SELECT pg_temp.ok((rx_ia_custo_mes()->>'total_dolares')::numeric = 16.00, 'o total em dólar: cada provedor pelo seu preço, com o cache');
+SELECT pg_temp.ok((rx_ia_custo_mes()->>'total_reais')::numeric = round(16.00 * 5.59, 2), 'o total em reais pelo ia_dolar');
 SELECT pg_temp.ok(rx_ia_custo_mes()->'sem_preco' = '["modelo-inventado"]'::jsonb AND NOT (rx_ia_custo_mes()->>'preco_preenchido')::boolean,
   'o modelo sem preço fica fora da soma e aparece na lista');
 SELECT pg_temp.ok((SELECT string_agg(e->>'origem', ',') FROM jsonb_array_elements(rx_central_metricas()#>'{custo_ia_mes,por_origem}') e) = '10,13,06',
