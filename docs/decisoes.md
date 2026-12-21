@@ -394,7 +394,7 @@ correspondente.
 | [DEC-419](#dec-419) | O registro do painel guarda também a tela (o caminho, com os nomes da lista dos caminhos) e, no `salvar`, os campos que vieram: o nome e, só nos ajustes que não são dado pessoal, o valor; Acessos recentes diz "Mudou em (tela): (campos)" (`sql/231`, catálogo gerado pelo `ia_listas.mjs`) | vigente | — |
 | [DEC-421](#dec-421) | O peso do painel: a montagem (`painel_montar.mjs`) tira do código e do estilo os espaços e os comentários do fim da linha que não fazem diferença; o painel montado passa de 407.376 para 367.555 bytes (41 KB de folga até os 400 KB), sem mudar nada na tela e sem mexer no limite | vigente | — |
 | [DEC-424](#dec-424) | Três consertos pequenos da Central e dos e-mails (`sql/233`): o lead que nunca aceitou os Termos nem criou conta não recebe o "Encerramento da assinatura" nem o "Cancelamento concluído" (#509); o lead de clínica de teste já saía do funil dos Leads desde a DEC-407, e ganhou o teste (#518); a `rx_teste_em_curso` não vale em "Excluir agora", "Aguardando dados" e "Congelado" (#520) | vigente | DEC-396 (complementa) |
-| [DEC-428](#dec-428) | Tirar uma clínica do programa de indicação (o caso de abuso): a `indicacao_fora` e a `rx_indicacao_fora` (`sql/237`); o link não vale, nenhum mês novo, o que já ganhou fica; na Central, o bloco Indicação da ficha › Cobrança, nível 2, com o motivo | vigente | — |
+| [DEC-428](#dec-428) | Tirar uma clínica do programa de indicação (o caso de abuso): a `indicacao_fora` e a `rx_indicacao_fora` (`sql/237`); o link não vale, nenhum mês novo, o que já ganhou fica; na Central, o bloco Indicação da ficha › Cobrança, nível 2, com o motivo; os Termos v18 com o item 8 do Anexo V (`sql/238`) | vigente | — |
 | [DEC-427](#dec-427) | O programa de indicação liga (a parte 4): a chave `indicacao_ligada` a SIM (`sql/236`) e a linha dos 15% no contratar, pela decisão do Jean de 19/12/2026, com o Asaas em produção (`sql/205`, DEC-388) | vigente | — |
 | [DEC-426](#dec-426) | O registro do painel só com o que gravou e mudou (`sql/235`): o salvar recusado não entra, só os campos que mudaram de valor, o \u0000 sai na entrada do 24 e o texto vira jsonb sem erro; na Central, o "Lido" de cada aviso em "Pede ação", sem apagar | vigente | DEC-419, DEC-404 (complementa) |
 | [DEC-425](#dec-425) | Três defeitos dos Leads da Central (`sql/234`): a clínica ligada a dois leads aparece uma vez só, com a contagem pela mesma conta (#525); a clínica interna nunca é a conta igual (#511); o lead antigo do mesmo telefone vira o lead repetido da conta só depois do e-mail confirmado, sem a conta herdar nada (#509) | vigente | DEC-396, DEC-407 (complementa) |
@@ -12460,21 +12460,31 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
     indicações que não valeram enquanto ela estava fora continuam sem valer. Os dois ficam no registro
     (`indicacao_fora`). É a ação `indicacao_marcar`, com o `cliente_id` e o valor `fora` ou `volta`, para não mudar o
     Porteiro nem o "Executar ação" do 04;
-  - **o painel da clínica** não diz nada além de não mostrar mais a indicação; o motivo nunca vai ao painel.
+  - **o painel da clínica** não diz nada além de não mostrar mais a indicação; o motivo nunca vai ao painel;
+  - **os Termos** (decisão do Jean de 21/12/2026, 18h40): o abuso fica tratado no item 8 do Anexo V, que entra nos
+    Termos 2026-12-v18 ("Uso indevido": a RXSync pode excluir do programa o Cliente que usar o link de forma indevida;
+    o código deixa de valer, nenhum mês novo, os meses já ganhos ficam e a clínica indicada antes mantém os 15%); o
+    item 7 passa a dizer que o programa está em vigor desde a data informada pela RXSync, sem parecer que espera
+    outra versão; o item 6 inclui a exclusão, com o motivo, nos dados do programa. A v18 entra na `termos_versoes`
+    pelo `sql/238`, com a mesma regra de sempre ([DEC-290](#dec-290)): o aviso de 30 dias às clínicas sai sozinho
+    pelo workflow 25;
 - **O fluxo:** quem usa é só o Jean, no caso raro de abuso; o lugar natural é a ficha da clínica, onde ele já vê o bloco
   Indicação (quem ela indicou, os meses) e de onde chega pelo "Abrir a ficha" de uma indicação. Os toques: Clientes, a
   clínica, a aba Cobrança, "Tirar do programa de indicação" e "Tirar do programa" na janela (5 toques, uso raro, o
   perigoso no fim do bloco).
-- **O código (saiu):** o `sql/237` e o teste `79_indicacao_fora_sql237_teste.sql`; no `rxsync`, a ficha da Central
-  (`central/fonte/05_clientes.js` e o motivo novo na lista, `06_telas.js`) e o teste `central_acoes.mjs`.
+- **O código (saiu):** o `sql/237` e o teste `79_indicacao_fora_sql237_teste.sql`; o `sql/238` (os Termos v18) e o teste
+  `80_termos_v18_sql238_teste.sql`; no `rxsync`, a ficha da Central (`central/fonte/05_clientes.js` e o motivo novo na
+  lista, `06_telas.js`), o teste `central_acoes.mjs` e os Termos `termos/2026-12-v18.html`, com os links e a versão do
+  aceite passando à v18.
 - **Por quê:** a regra de quem pode indicar e o "Não vale" de cada indicação não param uma clínica que abusa do link; a
   chave para na origem e não tira o que já foi dado.
 - **Descartado:** uma coluna no `cadastro` (a tabela própria não mexe no cadastro e guarda o motivo); uma ação nova no 04
   (mudaria o Porteiro e o "Executar ação", com a cópia nova do n8n); tirar também os 15% da clínica indicada em teste (o
-  desconto é dela, pelo Anexo V); mostrar um aviso no painel da clínica (fica para o Jean decidir, nas questões do PR).
+  desconto é dela, pelo Anexo V); mostrar um aviso no painel da clínica (o Jean decidiu: sem aviso no painel, 21/12/2026).
 - **Situação:** vigente.
 - **Código antigo:** —
-- **Origem:** a decisão do Jean de 11/12/2026, 14h45.
+- **Origem:** a decisão do Jean de 11/12/2026, 14h45; os Termos (o item 8, os 15% mantidos e nenhum aviso no painel),
+  a decisão dele de 21/12/2026, 18h40.
 - **Mapa:** [banco](mapa/banco.md), [central](mapa/central.md), [financeiro](mapa/financeiro.md), [funcionalidades](mapa/funcionalidades.md)
 
 ### DEC-426
