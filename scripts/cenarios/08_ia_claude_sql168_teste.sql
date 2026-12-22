@@ -51,7 +51,7 @@ SELECT pg_temp.ok(pg_temp.prov('CLI-T168-I', '10') = 'openai' AND pg_temp.prov('
 SELECT pg_temp.ok(rx_ia_escolher('CLI-T168-N', '10') = '{"provedor": "openai", "modelo": "gpt-5.6-luna", "esforco": "none", "reserva": false}'::jsonb,
   'a OpenAI com o modelo e o esforço de hoje');
 SELECT pg_temp.cfg('ia_claude_interna', 'SIM');
-SELECT pg_temp.ok(rx_ia_escolher('CLI-T168-I', '10') = '{"provedor": "claude", "modelo": "claude-sonnet-5-5", "esforco": "low", "reserva": false}'::jsonb
+SELECT pg_temp.ok(rx_ia_escolher('CLI-T168-I', '10') = '{"provedor": "claude", "modelo": "claude-sonnet-5-6", "esforco": "low", "reserva": false}'::jsonb
     AND rx_ia_escolher('CLI-T168-I', '13')->>'esforco' = 'low' AND rx_ia_escolher('', '06')->>'esforco' = 'medium' AND pg_temp.prov('', '06') = 'claude',
   'a ia_claude_interna: a clínica interna (10 e 13, esforço baixo) e a Central (06, esforço médio) no Claude');
 SELECT pg_temp.ok(pg_temp.prov('CLI-T168-A', '10') = 'openai' AND pg_temp.prov('CLI-T168-N', '13') = 'openai',
@@ -84,14 +84,14 @@ SELECT pg_temp.ok(NOT rx_ia_falha_avisar('erro'), 'o segundo do mesmo assunto, n
 SELECT pg_temp.ok(rx_ia_falha_avisar('recusa') AND NOT rx_ia_falha_avisar('outro'), 'outro assunto da lista sai; fora da lista, nada');
 
 -- 4) O consumo.
-SELECT pg_temp.ok(rx_ia_uso_registrar('{"origem": "10", "provedor": "claude", "modelo": "claude-sonnet-5-5", "ok": true, "entrada": 900, "saida": 80, "cache_leitura": 12000, "cache_escrita": 0}')
-    AND rx_ia_uso_registrar('{"origem": "10", "provedor": "claude", "modelo": "claude-sonnet-5-5", "ok": true, "entrada": 300, "saida": 40, "cache_leitura": 0, "cache_escrita": 11800}')
-    AND rx_ia_uso_registrar('{"origem": "10", "provedor": "claude", "modelo": "claude-sonnet-5-5", "ok": false}')
+SELECT pg_temp.ok(rx_ia_uso_registrar('{"origem": "10", "provedor": "claude", "modelo": "claude-sonnet-5-6", "ok": true, "entrada": 900, "saida": 80, "cache_leitura": 12000, "cache_escrita": 0}')
+    AND rx_ia_uso_registrar('{"origem": "10", "provedor": "claude", "modelo": "claude-sonnet-5-6", "ok": true, "entrada": 300, "saida": 40, "cache_leitura": 0, "cache_escrita": 11800}')
+    AND rx_ia_uso_registrar('{"origem": "10", "provedor": "claude", "modelo": "claude-sonnet-5-6", "ok": false}')
     AND NOT rx_ia_uso_registrar('{"origem": "42", "provedor": "claude", "modelo": "x", "ok": true}')
     AND NOT rx_ia_uso_registrar('{"origem": "10", "provedor": "claude", "modelo": "x", "ok": true, "entrada": "muito"}'),
   'o consumo: grava as chamadas, recusa a origem de fora e não dá erro com número inválido');
 SELECT pg_temp.ok((SELECT chamadas = 2 AND falhas = 1 AND entrada = 1200 AND saida = 120 AND cache_leitura = 12000 AND cache_escrita = 11800
-                     FROM ia_uso WHERE dia = rx_central_hoje() AND origem = '10' AND provedor = 'claude' AND modelo = 'claude-sonnet-5-5'),
+                     FROM ia_uso WHERE dia = rx_central_hoje() AND origem = '10' AND provedor = 'claude' AND modelo = 'claude-sonnet-5-6'),
   'o consumo do dia soma as chamadas');
 SELECT pg_temp.ok((SELECT count(*) = 0 FROM information_schema.columns WHERE table_name = 'ia_uso' AND data_type IN ('text', 'jsonb', 'character varying')
                      AND column_name NOT IN ('origem', 'provedor', 'modelo')), 'a ia_uso guarda só números (e a origem, o provedor e o modelo)');
