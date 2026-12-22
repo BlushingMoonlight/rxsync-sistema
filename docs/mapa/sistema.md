@@ -360,7 +360,7 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-184](../decisoes.md#dec-184) · Nenhum workflow tem nó de mensageiro; o 02 grava tudo na Central e o 01 manda por e-mail a falha do próprio 02; o `sql/083` para (e nada do PR vai ao ar) se a Central não tiver um e-mail de cadastro válido; o código de entrada vai a esse e-mail (DEC-186)
 - [DEC-224](../decisoes.md#dec-224) · A prospecção saiu: os workflows 50 a 54, os tipos de aviso dela no 02 e os nós do 04 que chamavam o 52 e o 54; a publicação arquiva no n8n o workflow que saiu da pasta
 - [DEC-225](../decisoes.md#dec-225) · Sem o nome antigo do mensageiro: a chave do aviso interno se chama `aviso_equipe` (`sql/110`), nos workflows, no verificador e nos cenários
-- [DEC-439](../decisoes.md#dec-439) · "Os modelos de mensagem" da Maria com os 9 textos aprovados do lead quente e do teste, e a regra da configuração no teste (R-046)
+- [DEC-442](../decisoes.md#dec-442) · "Os modelos de mensagem" da Maria com os 9 textos aprovados do lead quente e do teste, e a regra da configuração no teste (R-048)
 - [DEC-258](../decisoes.md#dec-258) · O conhecimento da Maria (`maria/`), a conferência no `verificar.mjs` e a Action "Publicar na Maria", desligada até o Jean gravar a chave
 - [DEC-266](../decisoes.md#dec-266) · O chat da Maria: o workflow 45 (sem guardar execuções; Vendas e, na reserva, o e-mail ao Jean sem dado pessoal), o 44 avisa o pedido do chat não entregue em 10 minutos e o 03 apaga a dúvida e o pedido nos prazos (`sql/125`)
 - [DEC-269](../decisoes.md#dec-269) · O 02 reconhece o aviso do teto do chat ("Teto do chat da Maria") como o tipo `chat_teto`
