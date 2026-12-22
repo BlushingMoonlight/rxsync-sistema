@@ -133,7 +133,7 @@ manda todo minuto.
 ```mermaid
 flowchart LR
   C20[20: lead / aceite] -->|gatilho| F[(maria_saida)]
-  C40[40: 5ª mensagem<br/>ou 6 horas] -->|gatilho / lote| F
+  C40[40: 5ª mensagem, ou<br/>30 min da última] -->|gatilho / lote| F
   C41[41: pedido de demonstração] -->|gatilho| F
   F -->|todo minuto, só com a URL e a chave| W[44]
   W -->|x-ml-chave| M[Maria: /webhook/api/v1/eventos]
@@ -147,7 +147,7 @@ flowchart LR
 |---|---|---|
 | `ficha.iniciada` | o lead novo do contratar (o passo do contato) | `cliente_id` |
 | `ficha.concluida` | a `data_aceite` preenchida (o aceite dos Termos) | `cliente_id` |
-| `mini_teste.concluido` | a 5ª mensagem, ou de 6 a 12 horas depois de começar com pelo menos 1 mensagem | o id do teste |
+| `mini_teste.concluido` | a 5ª mensagem (na hora), ou 30 minutos depois da última com pelo menos 1 (até 12 horas depois de começar); nunca de quem já criou a conta (`rx_maria_tem_conta`; `sql/247`, DEC-440) | o id do teste |
 | `formulario.enviado` | o pedido de demonstração gravado | o id do pedido |
 | `chat.iniciado` | o pedido do chat da Maria gravado com a rota `maria` (45, `sql/125`); na `maria_eventos` desde o `sql/144` (DEC-291, o último PR, depois de a Maria ler a base legal), com a base legal do pedido do titular no `consentimento`; a `origem.canal` é `suporte` quando o pedido veio do "Fale com o suporte" (o `?suporte=1`, `sql/188`, DEC-344) e `chat` nos outros | o código `CHAT-NNN` |
 | `onboarding.parado` | o 25 marca a implantação parada (`parado_aviso`), só antes do go-live (`sql/135`, DEC-279); a conta sem WhatsApp conectado (`rx_retomada_maria_conectar`, `sql/153`); na `maria_eventos` e com a `retomada_maria_conectar` ligada desde o `sql/191` (DEC-348) | `cliente_id` |
@@ -175,7 +175,7 @@ flowchart LR
 - **"Maria: avisada" só com o evento gravado por ela (DEC-438, `sql/246`):** a linha do tempo do lead diz "avisada" na
   hora da confirmação; antes, "Maria: não recebeu (na fila)" ou "(tentando de novo, 3 tentativas, código 500)"; no fim,
   "(não avisada, código 500)". O evento que perdeu a razão de ser enquanto esperava (o cadastro parado de quem concluiu,
-  a implantação parada de quem saiu dela, a queda do WhatsApp que voltou) fica como `venceu` e não vai.
+  a implantação parada de quem saiu dela, a queda do WhatsApp que voltou, o mini teste de quem criou a conta) fica como `venceu` e não vai.
 - **O chat fora do ar pela fila parada (DEC-293, `sql/145`):** a janela mostra o formulário de contato quando, entre os
   `chat.iniciado` pendentes criados nas últimas 2 horas, 2 ou mais esperam há mais de 10 minutos ou 1 há mais de 30 (os
   mais velhos não contam). Enquanto isso durar, o ramo "Ler a queda do chat" → "Notificar (chat fora do ar)" do 44 avisa
@@ -811,6 +811,7 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-241](../decisoes.md#dec-241) · O card do CFM da página inicial sem "Pronta para", conferido com a resolução (a pergunta frequente e o JSON-LD também; o guia foi conferido e ficou como estava)
 - [DEC-259](../decisoes.md#dec-259) · A caixa do WhatsApp (desmarcada, opcional) no passo 1 do contratar, no teste ao vivo e no pedido de demonstração; a campanha (`utm_source`, `utm_medium`, `utm_campaign`) volta ao cadastro, pelo 20; a origem no pedido de demonstração, pelo 41; Política v28
 - [DEC-261](../decisoes.md#dec-261) · O e-mail ao Jean do pedido de demonstração (41) e do teste ao vivo (40); o lead novo sempre à Maria com a chave (`sql/123`)
+- [DEC-440](../decisoes.md#dec-440) · O mini teste avisa a Maria 30 minutos depois da última mensagem, e não avisa quem já criou a conta (`sql/247`)
 - [DEC-438](../decisoes.md#dec-438) · "Maria: avisada" só com o evento gravado por ela, a espera de até 1 hora, o aviso na 5ª falha e o `venceu` (`sql/246`, o 44 e os Leads)
 - [DEC-260](../decisoes.md#dec-260) · O aviso à Maria: a fila `maria_saida`, os gatilhos do 20, do 40 e do 41 e o workflow 44, ligados no PR 12; nada sai antes da chave do Jean (`sql/122`)
 - [DEC-278](../decisoes.md#dec-278) · O workflow 46: o `pessoa.saiu` da Maria bloqueia a pessoa nos avisos à Maria, sem apagar o cadastro (`sql/134`); nasce desligado

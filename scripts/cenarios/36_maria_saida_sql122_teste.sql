@@ -42,11 +42,11 @@ UPDATE mini_teste SET n_msgs = 4 WHERE telefone = '5548900000025';
 SELECT pg_temp.ok((SELECT count(*) = 0 FROM maria_saida WHERE tipo = 'mini_teste.concluido'), 'o mini teste na 4ª mensagem ainda não conta');
 UPDATE mini_teste SET n_msgs = 5 WHERE telefone = '5548900000025';
 SELECT pg_temp.ok((SELECT count(*) = 1 FROM maria_saida WHERE tipo = 'mini_teste.concluido' AND corpo->'dados'->>'especialidade' = 'pediatria'), 'na 5ª mensagem, mini_teste.concluido');
-INSERT INTO mini_teste (telefone, clinica, especialidade, n_msgs, criado_em) VALUES ('5548900000026', 'Clínica Cinco', 'cardiologia', 2, now() - interval '7 hours');
+INSERT INTO mini_teste (telefone, clinica, especialidade, n_msgs, criado_em, atualizado_em) VALUES ('5548900000026', 'Clínica Cinco', 'cardiologia', 2, now() - interval '40 minutes', now() - interval '31 minutes');
 
 -- O lote, sem e com a chave.
 SELECT pg_temp.ok((SELECT count(*) = 0 FROM rx_maria_saida_lote(20)), 'sem a URL e a chave, o lote não devolve nada');
-SELECT pg_temp.ok((SELECT count(*) = 2 FROM maria_saida WHERE tipo = 'mini_teste.concluido'), 'o mini teste que acabou pelo tempo entra na fila');
+SELECT pg_temp.ok((SELECT count(*) = 2 FROM maria_saida WHERE tipo = 'mini_teste.concluido'), 'o mini teste parado há 30 minutos entra na fila (sql/247)');
 INSERT INTO config_segredos (nome, valor) VALUES ('maria_url', 'https://maria.exemplo.test/'), ('maria_eventos_chave', repeat('k', 40));
 CREATE TEMP TABLE lote AS SELECT * FROM rx_maria_saida_lote(20);
 SELECT pg_temp.ok((SELECT count(*) = 5 AND bool_and(url = 'https://maria.exemplo.test/webhook/api/v1/eventos') FROM lote), 'com a chave, o lote devolve os 5, com o endereço dos eventos');
