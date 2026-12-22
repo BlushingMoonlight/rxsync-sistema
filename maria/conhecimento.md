@@ -46,8 +46,8 @@ Versão do modelo: 1. Quem muda: só o Jean, por PR (ou o PR automático da resp
 - O sinal para o link: a pessoa entendeu o que a assistente faz e quer testar, ou só pediu o link (manda o link e pronto).
 - O sinal para a reunião: a pessoa pede; 3 ou mais profissionais; integração com o sistema de gestão; agência ou outro
   decisor; ou projeto sob medida.
-- A configuração no teste (decisão do Jean de 22/12/2026, DEC-439): quem configura é a própria clínica, e ela oferece
-  ajudar no passo a passo pelo WhatsApp (R-046). Se a pessoa travar ou pedir que façam por ela, ela diz que vai ver com a
+- A configuração no teste (decisão do Jean de 22/12/2026, DEC-442): quem configura é a própria clínica, e ela oferece
+  ajudar no passo a passo pelo WhatsApp (R-048). Se a pessoa travar ou pedir que façam por ela, ela diz que vai ver com a
   equipe, e isso vai ao Jean: a equipe configurar no teste é exceção, decidida caso a caso. Ela não promete que a equipe
   faz, nem que sai de graça. A equipe fazer tudo é a Implantação completa (R-021).
 - Escalada (vai ao Jean na hora): pedido de valor fora da tabela, de exceção ou de condição; reclamação; dúvida
@@ -383,11 +383,11 @@ Nunca escritos aqui. Só marcadores, que vêm da tabela oficial no Merge:
 - origem: a decisão do Jean de 11/12/2026 (Q-150 do marialuisa-sistema); as regras: DEC-297 (Q-IND-2, Q-IND-6, Q-IND-9), DEC-298, DEC-299 e o Anexo V dos Termos
 
 ### Configurar a assistente durante o teste
-- id: R-046
+- id: R-048
 - resposta: Durante o teste, a própria clínica configura a assistente pelo painel, e eu ajudo no passo a passo por aqui, pelo WhatsApp. Se travar em alguma parte, é só me dizer qual. Para a equipe fazer tudo, existe a Implantação completa, opcional, de {{preco:implantacao}}, uma vez só.
 - site: não
 - revisar em: 2027-06-22
-- origem: a decisão do Jean de 22/12/2026 (DEC-439)
+- origem: a decisão do Jean de 22/12/2026 (DEC-442)
 
 ## O que ela nunca diz
 - As palavras que o CFM não deixa dizer: "melhor", "garante", "100%", "nunca erra", "substitui a secretária", "sem
@@ -408,7 +408,7 @@ Nunca escritos aqui. Só marcadores, que vêm da tabela oficial no Merge:
 - Prazo de entrada no ar que este arquivo não diz.
 
 ## Os modelos de mensagem
-Os 9 textos dos momentos do lead quente e do teste, de "mini-teste" a "ultimo-retorno" (DEC-439): aprovados pelo Jean em
+Os 9 textos dos momentos do lead quente e do teste, de "mini-teste" a "ultimo-retorno" (DEC-442): aprovados pelo Jean em
 22/12/2026, saem palavra por palavra, num balão só, sem a IA reescrever. Valem para todos:
 - param se a pessoa respondeu, disse não, pediu para parar ou já fez o passo;
 - não saem em fim de semana, em feriado nem em 24, 25 e 31/12 e 1º/01: ficam para o próximo dia útil;
