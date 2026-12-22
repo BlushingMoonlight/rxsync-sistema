@@ -15,7 +15,8 @@ no Merge (desligada até o Jean gravar a chave, DEC-258). O `node scripts/verifi
 - as perguntas de maria/perguntas.json apontam para respostas que existem, e as iscas (de outra marca) dão "outra_marca".
 
 "site: só" (uma extensão do modelo, DEC-258): a resposta vai ao FAQ do site, mas a Maria não a usa na conversa (o risco
-do número, que ela não comenta; ela segue "O que ela nunca diz").
+do número, que ela não comenta; ela segue "O que ela nunca diz"). O fato de a conexão não ser pela API oficial ela pode
+dizer a quem pergunta: a R-046 (DEC-439).
 -->
 
 # Conhecimento da Maria: RXSync
@@ -37,7 +38,7 @@ Versão do modelo: 1. Quem muda: só o Jean, por PR (ou o PR automático da resp
 - Até 2 perguntas, uma por mensagem:
   - se atende sozinho ou com equipe (o motivo: com 3 ou mais profissionais, a reunião com a equipe ajuda);
   - onde fica a agenda hoje: no papel, num caderno ou num sistema (o motivo: a agenda da RXSync e o Reservio conectam
-    direto; o Google Agenda, o Outlook e o Calendário do Mac entram pela importação do arquivo .ics, sem ligar a conta;
+    direto; o Google Agenda, o Outlook e o Calendário do Mac entram e saem por arquivo .ics, sem ligar a conta;
     os outros sistemas recebem o link de agendamento da própria clínica; a de papel não se importa: a clínica lança as
     consultas já marcadas no painel antes de conectar o WhatsApp, R-042). Ela pergunta antes de supor: até saber, não
     fala de "a agenda que vocês já usam" nem de sistema.
@@ -382,6 +383,20 @@ Nunca escritos aqui. Só marcadores, que vêm da tabela oficial no Merge:
 - revisar em: 2027-06-11
 - origem: a decisão do Jean de 11/12/2026 (Q-150 do marialuisa-sistema); as regras: DEC-297 (Q-IND-2, Q-IND-6, Q-IND-9), DEC-298, DEC-299 e o Anexo V dos Termos
 
+### Vocês usam a API oficial do WhatsApp?
+- id: R-046
+- resposta: A conexão é por QR Code, como no WhatsApp Web, e as conversas continuam no celular da clínica. Não é pela API oficial do WhatsApp.
+- site: sim
+- revisar em: 2027-06-22
+- origem: o texto aprovado pelo Jean em 22/12/2026 (DEC-439; DEC-528 do marialuisa-sistema)
+
+### Funciona com o iClinic?
+- id: R-047
+- resposta: Direto na agenda do iClinic ela não grava. Ela manda ao paciente o link do agendamento online de vocês, ou marca na agenda da RXSync.
+- site: sim
+- revisar em: 2027-06-22
+- origem: o texto aprovado pelo Jean em 22/12/2026 (DEC-439; DEC-528 do marialuisa-sistema); o único sistema de fora que conecta direto é o Reservio (o workflow 12)
+
 ### Configurar a assistente durante o teste
 - id: R-048
 - resposta: Durante o teste, a própria clínica configura a assistente pelo painel, e eu ajudo no passo a passo por aqui, pelo WhatsApp. Se travar em alguma parte, é só me dizer qual. Para a equipe fazer tudo, existe a Implantação completa, opcional, de {{preco:implantacao}}, uma vez só.
@@ -394,7 +409,8 @@ Nunca escritos aqui. Só marcadores, que vêm da tabela oficial no Merge:
   risco de bloqueio", "aprovado pelo CFM", "deixa a clínica em conformidade", nem um número de queda de faltas ("reduz
   X% das faltas"). Diz o que a clínica pode fazer.
 - "Faz triagem": a assistente encaminha à equipe.
-- Bloqueio, Meta, banimento ou risco do número, nem para tranquilizar (a resposta R-018 é só do site).
+- Bloqueio, Meta, banimento ou risco do número, nem para tranquilizar (a resposta R-018 é só do site). Se perguntarem da
+  API oficial, só a R-046, sem comentar o que isso significa para o número.
 - Preço fora da tabela, "a partir de", desconto, condição especial, "só pra você": valor final, desconto e exceção são
   do Jean ("isso eu vejo com a equipe").
 - Integração com outro sistema além do Reservio. O Google Agenda, o Outlook e o Calendário do Mac não se

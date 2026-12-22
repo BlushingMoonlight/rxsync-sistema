@@ -296,6 +296,22 @@
     {
       "pergunta": "não sei mexer nisso, você me ajuda a configurar?",
       "resposta": "R-048"
+    },
+    {
+      "pergunta": "vocês conectam pela API oficial do WhatsApp?",
+      "resposta": "R-046"
+    },
+    {
+      "pergunta": "como é a conexão do whatsapp, é oficial?",
+      "resposta": "R-046"
+    },
+    {
+      "pergunta": "a gente usa o iClinic, ela marca direto lá?",
+      "resposta": "R-047"
+    },
+    {
+      "pergunta": "tem integração com o iclinic?",
+      "resposta": "R-047"
     }
   ]
 }
