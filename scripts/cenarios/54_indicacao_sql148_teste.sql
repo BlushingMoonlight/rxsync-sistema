@@ -25,6 +25,8 @@ CREATE FUNCTION pg_temp.ind(p_indicado text) RETURNS indicacoes LANGUAGE sql AS 
 
 -- O sql/148 roda de novo sem erro.
 \i sql/148_indicacao_desconto_mes.sql
+-- O banco-modelo já tem o sql/236 (a chave ligada): este teste começa desligado.
+UPDATE central_config SET valor = 'NAO' WHERE chave = 'indicacao_ligada';
 
 INSERT INTO cadastro (cliente_id, nome_exibicao, email, telefone, cnpj, status, modalidade, plano, valor_mensal, _ciclo, _forma_pagamento,
                       asaas_ultimo_pagamento, asaas_cliente_id, asaas_assinatura_id, asaas_valor, interna)
@@ -41,7 +43,7 @@ UPDATE central_config SET valor = 'producao' WHERE chave = 'asaas_ambiente';
 INSERT INTO central_config (chave, valor, descricao, fase, so_por_sql) SELECT 'asaas_ambiente', 'producao', 'teste', 4, true
  WHERE NOT EXISTS (SELECT 1 FROM central_config WHERE chave = 'asaas_ambiente');
 SELECT pg_temp.ok(NOT rx_indicacao_age() AND NOT rx_indicacao_desconto_previsto('CLI-T148-B'), 'desligado na produção: não age e não promete desconto');
-SELECT pg_temp.ok(rx_indicacao_desconto('CLI-T148-B', '{"id": "pay_b1", "valor": "299", "vencimento": "2026-12-20", "forma": "UNDEFINED"}') = '{}'
+SELECT pg_temp.ok(rx_indicacao_desconto('CLI-T148-B', '{"id": "pay_b1", "valor": "299", "vencimento": "2099-12-20", "forma": "UNDEFINED"}') = '{}'
                   AND (SELECT cobranca_id = '' FROM pg_temp.ind('CLI-T148-B')), 'desligado na produção: o 30 não pede desconto');
 SELECT pg_temp.ok((rx_indicacao_rodada()->>'age')::boolean = false, 'desligado na produção: a rodada não roda');
 -- O Asaas de testes: age, com a chave ainda desligada (o plano de testes do sandbox).
@@ -50,10 +52,10 @@ SELECT pg_temp.ok(rx_indicacao_age() AND NOT rx_indicacao_ligada(), 'no Asaas de
 SELECT pg_temp.ok(rx_indicacao_desconto_previsto('CLI-T148-B') AND NOT rx_indicacao_desconto_previsto('CLI-T148-A'), 'o desconto previsto: só a indicada');
 
 -- Os 15% na primeira cobrança.
-SELECT pg_temp.ok(rx_indicacao_desconto('CLI-T148-B', '{"id": "pay_b1", "valor": "299", "vencimento": "2026-12-20", "forma": "UNDEFINED", "cliente": "cus_t148b"}')->>'indicacao' = 'desconto_pedido',
+SELECT pg_temp.ok(rx_indicacao_desconto('CLI-T148-B', '{"id": "pay_b1", "valor": "299", "vencimento": "2099-12-20", "forma": "UNDEFINED", "cliente": "cus_t148b"}')->>'indicacao' = 'desconto_pedido',
                   'a primeira cobrança: o desconto pedido');
 SELECT pg_temp.ok((SELECT valor_primeira = 254.15 AND desconto_valor IS NULL AND cobranca_id = 'pay_b1' FROM pg_temp.ind('CLI-T148-B')), '85% de 299,00 = 254,15 esperado; o desconto só depois do Asaas');
-SELECT pg_temp.ok((SELECT metodo = 'POST' AND caminho = '/payments/pay_b1' AND corpo = '{"value": 254.15, "dueDate": "2026-12-20", "billingType": "UNDEFINED"}'::jsonb
+SELECT pg_temp.ok((SELECT metodo = 'POST' AND caminho = '/payments/pay_b1' AND corpo = '{"value": 254.15, "dueDate": "2099-12-20", "billingType": "UNDEFINED"}'::jsonb
                      FROM central_pedidos_asaas WHERE tipo = 'desconto_primeira' AND cliente_id = 'CLI-T148-B' AND status = 'pendente'), 'o pedido: POST com o valor, o vencimento e a forma');
 SELECT pg_temp.ok(rx_indicacao_valor_esperado('CLI-T148-B') = 254.15 AND rx_indicacao_valor_esperado('CLI-T148-A') IS NULL, 'o valor esperado do 30');
 SELECT pg_temp.ok(rx_indicacao_desconto('CLI-T148-B', '{"id": "pay_b1", "valor": "299"}')->>'indicacao' = 'sem_desconto'
@@ -62,7 +64,7 @@ SELECT pg_temp.ok((pg_temp.responder('desconto_primeira', true, 'ok PENDING pay_
 SELECT pg_temp.ok((SELECT desconto_valor = 44.85 AND valor_primeira = 254.15 FROM pg_temp.ind('CLI-T148-B')), 'o desconto gravado: 44,85');
 SELECT pg_temp.ok(rx_indicacao_desconto('CLI-T148-B', '{"id": "pay_b2", "valor": "299"}') = '{}', 'o desconto uma vez só (a assinatura recriada)');
 -- O anual à vista: 15% de 1/12 da anuidade.
-SELECT rx_indicacao_desconto('CLI-T148-C', '{"id": "pay_c1", "valor": "5990", "vencimento": "2026-12-20", "forma": "UNDEFINED"}');
+SELECT rx_indicacao_desconto('CLI-T148-C', '{"id": "pay_c1", "valor": "5990", "vencimento": "2099-12-20", "forma": "UNDEFINED"}');
 SELECT pg_temp.ok((SELECT valor_primeira = 5915.12 FROM pg_temp.ind('CLI-T148-C')), 'anual à vista: 5.990,00 menos 15% de 1/12 (74,88)');
 -- O Asaas recusou: para conferir, a cobrança segue cheia.
 SELECT pg_temp.ok((pg_temp.responder('desconto_primeira', false, 'erro: valor inválido')->>'aviso_equipe') LIKE '%recusou os 15%%', 'recusou: o aviso');
@@ -95,7 +97,7 @@ SELECT pg_temp.ok(rx_indicacao_pagou('CLI-T148-B', 'pay_b9') = '{}', 'o segundo 
 INSERT INTO cadastro (cliente_id, nome_exibicao, email, telefone, status, modalidade, plano, valor_mensal, asaas_valor) VALUES
   ('CLI-T148-I', 'Clínica Exemplo I', 'i@exemplo.invalid', '48900014809', 'Em teste', 'teste', 'Essencial', '299,00', '299,00');
 INSERT INTO indicacoes (quem_indicou, indicado, codigo, estado) VALUES ('CLI-T148-A', 'CLI-T148-I', 'T148AA', 'em_teste');
-SELECT rx_indicacao_desconto('CLI-T148-I', '{"id": "pay_i1", "valor": "299", "vencimento": "2026-12-20", "forma": "UNDEFINED"}');
+SELECT rx_indicacao_desconto('CLI-T148-I', '{"id": "pay_i1", "valor": "299", "vencimento": "2099-12-20", "forma": "UNDEFINED"}');
 SELECT pg_temp.ok(rx_indicacao_pagou('CLI-T148-I', 'pay_i1')->>'indicacao' = 'conferir', 'pago antes dos 15%: para conferir');
 SELECT pg_temp.ok((SELECT estado = 'conferir' AND motivo = 'pago_sem_desconto' AND pago_em IS NOT NULL AND libera_em = rx_indicacao_hoje() + 7 FROM pg_temp.ind('CLI-T148-I')),
                   'para conferir (pago_sem_desconto), com o pagamento e o prazo do mês guardados');
