@@ -7,7 +7,13 @@ CREATE FUNCTION pg_temp.ok(p boolean, p_msg text) RETURNS void LANGUAGE plpgsql 
 BEGIN IF NOT COALESCE(p, false) THEN RAISE EXCEPTION 'ERRO: %', p_msg; END IF; RAISE WARNING 'ok: %', p_msg; END $$;
 CREATE FUNCTION pg_temp.n(p_tipo text, p_cli text) RETURNS int LANGUAGE sql AS $$ SELECT count(*)::int FROM maria_saida WHERE tipo = p_tipo AND ref_externa = p_cli $$;
 CREATE FUNCTION pg_temp.d(p_tipo text, p_cli text) RETURNS jsonb LANGUAGE sql AS $$ SELECT corpo FROM maria_saida WHERE tipo = p_tipo AND ref_externa = p_cli $$;
-SELECT pg_temp.ok((SELECT valor NOT LIKE '%cliente.pagou%' AND descricao LIKE '%cliente.pagou%' FROM central_config WHERE chave = 'maria_eventos'), 'nasce desligado, e a descrição diz que existe');
+-- O banco-modelo já tem o sql/249 (DEC-447): o cliente.pagou ligado, uma vez, no fim, com os outros tipos no lugar.
+SELECT pg_temp.ok((SELECT valor LIKE '%onboarding.parado,cliente.pagou%' AND valor NOT LIKE '%cliente.pagou%cliente.pagou%' AND valor LIKE '%ficha.concluida%' AND descricao LIKE '%cliente.pagou (ligado no sql/249%'
+  FROM central_config WHERE chave = 'maria_eventos'), 'o cliente.pagou ligado no fim da lista, e a descrição diz');
+SELECT pg_temp.ok((SELECT valor NOT LIKE '%cliente.cancelamento%' FROM central_config WHERE chave = 'maria_eventos'), 'o cliente.cancelamento, que faz a Maria escrever, continua desligado');
+\i sql/249_maria_liga_cliente_pagou.sql
+SELECT pg_temp.ok((SELECT valor NOT LIKE '%cliente.pagou%cliente.pagou%' FROM central_config WHERE chave = 'maria_eventos'), 'rodando de novo, não repete');
+UPDATE central_config SET valor = replace(valor, ',cliente.pagou', '') WHERE chave = 'maria_eventos';
 DELETE FROM maria_saida; DELETE FROM maria_bloqueados;
 INSERT INTO cadastro (cliente_id, status, ativo, modalidade, plano, telefone, dono_whatsapp, numero_whatsapp, representante_nome, _nome_fantasia, email, data_aceite, interna)
 VALUES ('CLI-T248-A', 'Em implantação', 'NAO', 'teste', 'Gestão', '48984124801', '48984124802', '5548984124801', 'Dona Inventada', 'Clínica Inventada', 'a248@exemplo.test', '2026-12-20 10:00', ''),
