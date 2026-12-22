@@ -1,4 +1,4 @@
--- Teste do sql/108 (DEC-223): a clínica que paga por Pix combinado fora do Asaas (CLI-904, a da CLI-904). Num
+-- Teste do sql/108 (DEC-223): a clínica que paga por Pix combinado fora do Asaas (a CLI-904). Num
 -- banco LOCAL com instalacao/, sql/historico/ e sql/ aplicados (o banco-modelo dos cenários serve). Tudo roda numa
 -- transação desfeita no fim; os dados são de teste.
 -- Confere: a coluna pagamento_fora_asaas existe; sem a CLI-904 nada muda; com a CLI-904 contratada e com o aviso de
@@ -36,6 +36,6 @@ SELECT pg_temp.ok((SELECT pagamento_fora_asaas = 'SIM' AND inadimplencia_aviso =
 UPDATE cadastro SET pagamento_fora_asaas = '', inadimplencia_aviso = '2026-11-29', modalidade = 'teste' WHERE cliente_id = 'CLI-904';
 \i sql/108_pix_fora_do_asaas_sem_atraso.sql
 SELECT pg_temp.ok((SELECT pagamento_fora_asaas = '' AND inadimplencia_aviso = '2026-11-29' FROM cadastro WHERE cliente_id = 'CLI-904')
-  AND (SELECT count(*) FROM central_avisos WHERE tipo = 'pix_regina_sql108') = 1, 'sem ser contratada: nada muda e a Central avisa');
+  AND (SELECT count(*) FROM central_avisos WHERE tipo LIKE 'pix\_%\_sql108') = 1, 'sem ser contratada: nada muda e a Central avisa');
 
 ROLLBACK;

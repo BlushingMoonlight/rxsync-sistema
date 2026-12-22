@@ -1,4 +1,4 @@
--- sql/084: pagamento por Pix fora do Asaas e o primeiro vencimento combinado (a clínica da Dra. Regina Biasoli; DEC-188).
+-- sql/084: pagamento por Pix fora do Asaas e o primeiro vencimento combinado (a clínica CLI-904; DEC-188).
 -- O que é:
 --   1) três colunas novas no cadastro, que valem para qualquer clínica:
 --      - cobranca_inicio (AAAA-MM-DD): o primeiro vencimento combinado. O workflow 30 cria a assinatura com essa data, mesmo
@@ -9,7 +9,7 @@
 --   2) a receita mensal (MRR) passa a contar também a clínica contratada que já pagou e ainda está em implantação
 --      (rx_central_pagante; muda em parte a DEC-146). Cópias com essa regra: rx_central_tela_inicio,
 --      rx_central_tela_dinheiro (as duas do sql/061) e rx_central_metricas (sql/061);
---   3) a clínica da Dra. Regina Biasoli: os dois Pix de 14/10/2026 (R$ 299,00, a 1ª mensalidade do Essencial mensal, e
+--   3) a clínica CLI-904: os dois Pix de 14/10/2026 (R$ 299,00, a 1ª mensalidade do Essencial mensal, e
 --      R$ 999,00, a Implantação completa) registrados como combinados e como último pagamento; Implantação completa com
 --      suporte até 14/10/2027; primeiro vencimento em 18/11/2026; sem avisos do Asaas. No sandbox, pela fila da Central
 --      (o 31 executa em até 15 minutos): avisos do cliente desligados, as cobranças em aberto (outubro e a taxa) apagadas
@@ -171,7 +171,7 @@ CREATE OR REPLACE FUNCTION rx_central_metricas() RETURNS jsonb LANGUAGE sql STAB
                              'confirmadas', (SELECT count(*) FROM central_ia_propostas, mes WHERE criada_em >= mes.ini AND situacao = 'confirmada'))));
 $$;
 
--- ============================================================ 3) a clínica da Dra. Regina Biasoli (Pix de 14/10/2026)
+-- ============================================================ 3) a clínica CLI-904 (Pix de 14/10/2026)
 DO $$
 DECLARE
   c cadastro; v_n int; v_motivo text := 'Pix fora do Asaas em 14/10/2026 (sql/084, DEC-188)';

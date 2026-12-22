@@ -6,7 +6,7 @@
 --   2) mini teste (40): até 8 chamadas à IA por teste (coluna chamadas_ia, W-01) e a criação e a reserva com trava
 --      (rx_mini_teste_criar e rx_mini_teste_reservar, W-06);
 --   3) formulário de demonstração (41): o limite de 30 por hora conferido antes do aviso (rx_central_pedido_conferir, W-04);
---   4) registro da demonstração do Dr. André (42): IP só resumido (demo_ip_resumo; os antigos também), limites por
+--   4) registro da demonstração sob medida do antigo cliente (42): IP só resumido (demo_ip_resumo; os antigos também), limites por
 --      aparelho e do total (W-03), e o prazo de 90 dias depois do último uso (demo_limpar, que o 03 chama; #99);
 --   5) prazos que faltavam, todos no 03: equipe removida e convites vencidos (rx_painel_limpar, N-03), pedidos de reenviar
 --      o link (S-09) e pacientes_exclusoes 5 anos depois do fim do contrato (rx_limpeza_prazos, S-07);
@@ -103,7 +103,7 @@ BEGIN
   RETURN jsonb_build_object('dentro', false, 'avisar', true);
 END $$;
 
--- ============================================================ 4) registro da demonstração do Dr. André (#99, W-03; DEC-134 e DEC-135)
+-- ============================================================ 4) registro da demonstração sob medida do antigo cliente (#99, W-03; DEC-134 e DEC-135)
 
 -- Resumo do IP (#99): só a parte que diz a rede e a região (IPv4: os dois primeiros blocos; IPv6: os dois primeiros
 -- grupos), nunca o endereço de uma pessoa. Sem IP, fica vazio.
@@ -308,7 +308,7 @@ $$;
 -- Os outros prazos do 03 que não tinham rotina (sql/059): pedidos de exclusão do titular (pacientes_exclusoes, S-07), 5
 -- anos depois do fim do contrato, como a conta_exclusoes (DEC-114): a clínica com os dados apagados (25 e 31) e a data do
 -- apagamento (expurgo_em) há mais de 5 anos; se a clínica voltar (sql/053), a prova fica. E o registro da demonstração
--- do Dr. André (demo_limpar, #99). Devolve o que apagou (sem dado pessoal) para o 03.
+-- sob medida do antigo cliente (demo_limpar, #99). Devolve o que apagou (sem dado pessoal) para o 03.
 CREATE OR REPLACE FUNCTION rx_limpeza_prazos() RETURNS jsonb LANGUAGE plpgsql AS $$
 DECLARE v_hoje date := (now() AT TIME ZONE 'America/Sao_Paulo')::date; n int;
 BEGIN

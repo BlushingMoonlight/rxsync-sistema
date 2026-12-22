@@ -10,7 +10,7 @@
 --   4) Central (workflow 04): rx_central_demonstracoes (Marketing › Demonstrações);
 --   5) cópias: rx_central_niveis e rx_central_leituras (sql/043), rx_central_conferir_nivel (sql/031), rx_central_limpar e
 --      rx_central (sql/048), com as ações dem_* e a regra da chave demo_links.
--- Separado da demonstração do Dr. André (sql/025, tabelas demo_*, workflow 42), que não muda.
+-- Separado da demonstração sob medida do antigo cliente (sql/025, tabelas demo_*, workflow 42), que não muda.
 -- Quem usa: workflow 43 (rx_demonstracao_site); workflow 04, Central (rx_central); workflow 03 (rx_central_limpar).
 -- Pode rodar de novo sem problema: IF NOT EXISTS, ON CONFLICT DO NOTHING e CREATE OR REPLACE FUNCTION; não muda dado.
 -- Funções copiadas (só os trechos marcados "sql/056" mudam; um SQL futuro que mexer nelas parte desta versão): as do item 5.
