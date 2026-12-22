@@ -1,5 +1,6 @@
 name: Publicar no banco e no n8n
 
+# A conexão com o n8n (DEC-456): cada job testa por uns 50 segundos e, sem conexão, passa a outro, em outra máquina, até 4.
 on:
   push:
     branches: [main]
@@ -26,34 +27,44 @@ jobs:
   publicar:
     # Cópias automáticas do n8n não precisam ser publicadas de volta. Só pula o commit do robô da cópia (autor
     # rxsync-backup) com a mensagem começando por [backup] (#96); um commit de pessoa com "[backup]" no texto é publicado.
-    if: ${{ !(github.event_name == 'push' && github.event.head_commit.author.name == 'rxsync-backup' && startsWith(github.event.head_commit.message, '[backup]')) }}
+    # Só na main (DEC-456): o "Run workflow" num ramo trocaria o 00 e os outros workflows pelos daquele ramo.
+    if: ${{ github.ref == 'refs/heads/main' && !(github.event_name == 'push' && github.event.head_commit.author.name == 'rxsync-backup' && startsWith(github.event.head_commit.message, '[backup]')) }}
     runs-on: ubuntu-latest
     # Leva até 3 minutos; a fila do 00 com muitos SQL pode demorar mais. Na falha de rede (DEC-387, DEC-416), cada
     # pedido tenta de novo até 7 vezes, espaçadas por 8 minutos no total, com 30 s para abrir a conexão, e a publicação
     # inteira tem no máximo 10 novas tentativas (os passos dividem a conta). O pior caso (o n8n fora do ar desde o
     # começo) passa pouco dos 16 minutos antes de ficar vermelha: cabe nos 30.
     timeout-minutes: 30
-    env:
+    outputs: &saidas
+      conectou: ${{ steps.conexao.outputs.conectou }}
+    env: &ambiente
       N8N_URL: ${{ secrets.N8N_URL }}
       N8N_API_KEY: ${{ secrets.N8N_API_KEY }}
       DEPLOY_TOKEN: ${{ secrets.DEPLOY_TOKEN }}
       # O limite de novas tentativas na falha de rede vale para a publicação inteira, dividido pelos passos (DEC-416).
       RETENTATIVA_ARQ: /tmp/retentativa-${{ github.run_id }}-${{ github.run_attempt }}.json
-    steps:
+    steps: &passos
       - uses: actions/checkout@v5
         with:
           fetch-depth: 0
       - uses: actions/setup-node@v5
         with:
           node-version: 22
+      # Sem conexão, nenhum dos passos abaixo roda, e o próximo job tenta em outra máquina (DEC-456).
+      - name: Testar a conexão com o n8n
+        id: conexao
+        run: node scripts/conexao_n8n.mjs
       - name: Conferir arquivos
+        if: ${{ steps.conexao.outputs.conectou == 'sim' }}
         run: node scripts/verificar.mjs
       # #144 (DEC-141): o último commit publicado com sucesso e os SQL já aplicados vêm do banco (pelo 00). Os workflows
       # que mudaram desde aquele commit entram (o que ficou para trás numa publicação que falhou entra nesta), e só os SQL
       # que faltam vão ao 00. Sem esse estado (00 antigo ou fora do ar), faz como antes: o push atual e todos os SQL.
       - name: Ler o estado da publicação
+        if: ${{ steps.conexao.outputs.conectou == 'sim' }}
         run: node scripts/publicacao.mjs estado
       - name: Listar workflows alterados
+        if: ${{ steps.conexao.outputs.conectou == 'sim' }}
         id: lista
         run: |
           if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.todos }}" = "true" ]; then
@@ -68,15 +79,47 @@ jobs:
           fi
           echo "Alterados:"; cat /tmp/alterados.txt
       - name: 1. Publicar o workflow que recebe os SQL (se mudou)
+        if: ${{ steps.conexao.outputs.conectou == 'sim' }}
         run: node scripts/publicar_n8n.mjs --lista /tmp/alterados.txt --infra
       - name: 2. Aplicar SQL novos no banco
+        if: ${{ steps.conexao.outputs.conectou == 'sim' }}
         run: node scripts/aplicar_sql.mjs
       - name: 3. Publicar os outros workflows alterados
+        if: ${{ steps.conexao.outputs.conectou == 'sim' }}
         run: node scripts/publicar_n8n.mjs --lista /tmp/alterados.txt --resto
       # DEC-224 (#295): o workflow cujo arquivo saiu da pasta n8n/ é desligado e arquivado no n8n (só com o mesmo id e o
       # mesmo nome do arquivo; nunca um 00 nem um que ainda é chamado). Vem depois do passo 3, quando quem o chamava já
       # foi publicado sem ele.
       - name: 4. Arquivar no n8n os workflows que saíram do repositório
+        if: ${{ steps.conexao.outputs.conectou == 'sim' }}
         run: node scripts/despublicar_n8n.mjs "${{ steps.lista.outputs.antes }}" "${{ github.sha }}"
       - name: 5. Guardar o commit publicado
+        if: ${{ steps.conexao.outputs.conectou == 'sim' }}
         run: node scripts/publicacao.mjs publicado "${{ github.sha }}"
+
+  # A mesma coisa em outra máquina, só se a de antes não conectou (e, por isso, não fez nada). Os jobs são da mesma rodada,
+  # um depois do outro: nunca há dois trabalhando, e o que conectou é o último, dê certo ou não.
+  publicar_2:
+    needs: publicar
+    if: ${{ needs.publicar.outputs.conectou == 'nao' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs: *saidas
+    env: *ambiente
+    steps: *passos
+  publicar_3:
+    needs: publicar_2
+    if: ${{ needs.publicar_2.outputs.conectou == 'nao' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs: *saidas
+    env: *ambiente
+    steps: *passos
+  publicar_4:
+    needs: publicar_3
+    if: ${{ needs.publicar_3.outputs.conectou == 'nao' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs: *saidas
+    env: *ambiente
+    steps: *passos

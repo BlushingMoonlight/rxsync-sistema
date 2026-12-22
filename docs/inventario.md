@@ -58,7 +58,7 @@ O repositório do antigo cliente Enterprise, do projeto do antigo cliente Enterp
 
   | Action | Quando roda | Permissões | Segredos |
   |---|---|---|---|
-  | `publicar.yml` (Publicar no banco e no n8n) | Merge que muda `n8n/` ou `sql/`; à mão | `contents: read`, `id-token: write` (a prova OIDC do 00, DEC-106) | `N8N_URL`, `N8N_API_KEY`, `DEPLOY_TOKEN` |
+  | `publicar.yml` (Publicar no banco e no n8n) | Merge que muda `n8n/` ou `sql/`; à mão, só na `main` (DEC-456) | `contents: read`, `id-token: write` (a prova OIDC do 00, DEC-106) | `N8N_URL`, `N8N_API_KEY`, `DEPLOY_TOKEN` |
   | `backup.yml` (Cópia diária do n8n) | 6h e quando muda `.github/backup-agora` | `contents: write` (só ela grava na `main`, como **rxsync-backup**), `actions: read` | `N8N_URL`, `N8N_API_KEY`, `DEPLOY_TOKEN` (aviso) |
   | `central.yml` (Central: dados do GitHub) | a cada 3 horas e depois da publicação e da cópia | `contents`, `actions`, `issues` e `pull-requests`: leitura | `N8N_URL`, `DEPLOY_TOKEN` |
   | `conferir.yml` (Conferir pull request) | todo PR (a conferência leve sempre; os cenários e testes só quando o PR mexe em `sql/`, `n8n/`, `scripts/`, `instalacao/`, `maria/` ou nas Actions; um push novo cancela a rodada velha) e às 6h27 na `main`, todos os testes, quando houve Merge nas últimas 24 horas (o `[backup]` não conta); à mão (ADR 0016) | `contents: read` | nenhum |

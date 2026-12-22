@@ -2,6 +2,7 @@ name: Cópia diária do n8n
 
 # Frequência (ADR 0016): uma vez por dia, às 6h (Brasília), antes do uso do dia. É a cópia que o ADR 0003 pede: o que
 # alguém mudou na tela do n8n volta ao repositório no dia seguinte, no máximo. Gasta menos de 1 minuto por dia.
+# A conexão com o n8n (DEC-456): cada job testa por uns 50 segundos e, sem conexão, passa a outro, em outra máquina, até 4.
 on:
   schedule:
     - cron: '0 9 * * *'   # 6h da manhã (Brasília)
@@ -32,25 +33,34 @@ jobs:
     # inteira, com 30 s para conectar). O n8n fora do ar desde o começo deixa a cópia vermelha em uns 12 minutos; a queda
     # que vai e volta no meio da cópia, em até uns 16.
     timeout-minutes: 20
-    env:
+    outputs: &saidas
+      conectou: ${{ steps.conexao.outputs.conectou }}
+    env: &ambiente
       N8N_URL: ${{ secrets.N8N_URL }}
       N8N_API_KEY: ${{ secrets.N8N_API_KEY }}
-    steps:
+    steps: &passos
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
         with:
           node-version: 22
+      # Sem conexão, nenhum dos passos abaixo roda, e o próximo job tenta em outra máquina (DEC-456).
+      - name: Testar a conexão com o n8n
+        id: conexao
+        run: node scripts/conexao_n8n.mjs
       # Se alguma publicação desde a última cópia não ficou verde, para aqui (sem commit) e manda o aviso interno.
       # Sem isso, a cópia gravaria na main as versões antigas do n8n por cima do PR que não foi publicado.
       - name: Conferir as publicações no n8n
+        if: ${{ steps.conexao.outputs.conectou == 'sim' }}
         env:
           IGNORAR: ${{ inputs.ignorar_publicacao }}
           DEPLOY_TOKEN: ${{ secrets.DEPLOY_TOKEN }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: node scripts/conferir_publicacao.mjs
       - name: Copiar workflows do n8n
+        if: ${{ steps.conexao.outputs.conectou == 'sim' }}
         run: node scripts/backup_n8n.mjs
       - name: Guardar no repositório
+        if: ${{ steps.conexao.outputs.conectou == 'sim' }}
         run: |
           git config user.name "rxsync-backup"
           git config user.email "backup@rxsync.com.br"
@@ -58,3 +68,30 @@ jobs:
           if git diff --cached --quiet; then echo "Nada mudou no n8n."; exit 0; fi
           git commit -m "[backup] cópia do n8n $(TZ=America/Sao_Paulo date '+%d/%m/%Y %H:%M')"
           git push
+
+  # A mesma coisa em outra máquina, só se a de antes não conectou (e, por isso, não fez nada). Os jobs são da mesma rodada,
+  # um depois do outro: nunca há dois trabalhando, e o que conectou é o último, dê certo ou não.
+  copiar_2:
+    needs: copiar
+    if: ${{ needs.copiar.outputs.conectou == 'nao' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs: *saidas
+    env: *ambiente
+    steps: *passos
+  copiar_3:
+    needs: copiar_2
+    if: ${{ needs.copiar_2.outputs.conectou == 'nao' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs: *saidas
+    env: *ambiente
+    steps: *passos
+  copiar_4:
+    needs: copiar_3
+    if: ${{ needs.copiar_3.outputs.conectou == 'nao' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs: *saidas
+    env: *ambiente
+    steps: *passos
