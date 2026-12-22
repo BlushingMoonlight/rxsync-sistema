@@ -101,7 +101,7 @@ $$;
 -- Usuário da demonstração: admin, o do médico ou convidado (qualquer outro vira 'outro').
 CREATE OR REPLACE FUNCTION demo_usuario(p_valor text) RETURNS text
 LANGUAGE sql IMMUTABLE AS $$
-  SELECT CASE WHEN lower(COALESCE(p_valor, '')) IN ('admin', 'andre', 'convidado') THEN lower(p_valor) ELSE 'outro' END;
+  SELECT CASE WHEN lower(COALESCE(p_valor, '')) IN ('admin', 'medico', 'convidado') THEN lower(p_valor) ELSE 'outro' END;
 $$;
 
 -- Grava um lote de eventos. p_lote: {usuario, aparelho, sessao, eventos: [{t (milissegundos), pagina, tela, acao, detalhe}]}.

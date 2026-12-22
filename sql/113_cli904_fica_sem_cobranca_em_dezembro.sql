@@ -29,7 +29,7 @@ BEGIN
     RETURN;   -- já feito
   END IF;
   IF btrim(COALESCE(c.status, '')) IN ('Cancelado', 'Excluir agora', 'Dados apagados') THEN
-    PERFORM rx_central_aviso_gravar('financeiro', 'regina_sql113', c.cliente_id,
+    PERFORM rx_central_aviso_gravar('financeiro', 'cli904_sql113', c.cliente_id,
       'O sql/113 não registrou a proposta aceita pela CLI-904: a clínica está como ' || btrim(c.status) || '. Peça a correção num PR.');
     RETURN;
   END IF;
@@ -79,7 +79,7 @@ BEGIN
     'proximo_vencimento', '2027-01-15', 'motivo', v_motivo), '', 'sql/113', NULL);
 
   -- 4) o aviso na Central
-  PERFORM rx_central_aviso_gravar('financeiro', 'regina_fica', c.cliente_id,
+  PERFORM rx_central_aviso_gravar('financeiro', 'cli904_fica', c.cliente_id,
     '🤝 ' || rx_central_nome(c) || ' (' || c.cliente_id || ') fica: a proposta foi aceita em 01/12/2026. Sem cobrança em 15/12/2026; '
     || 'a próxima mensalidade é em 15/01/2027 (todo dia 15, Pix combinado). O plano não muda.'
     || CASE WHEN v_cancelava <> '' THEN ' O cancelamento agendado (' || v_cancelava || ') foi desfeito.' ELSE '' END
