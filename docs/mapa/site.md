@@ -66,7 +66,7 @@ Jean ter o código, e as fontes (Figtree e Inter) servidas do próprio site, sem
 | Nº | Workflow | Dispara | Lê | Grava | Chama | Serviços externos |
 |---|---|---|---|---|---|---|
 | 40 | Site - Mini teste | webhooks `POST /mini-teste-iniciar` e `POST /mini-teste-mensagem` (`index.html`) | `mini_teste`, `avisos_internos_dia` | `mini_teste`, `avisos_internos_dia` | 02 | OpenAI |
-| 41 | Site - E-mail e formulário | webhooks `POST /email-recebido` (Resend), `POST /formulario-site` (`index.html`) | `config_segredos` (pela função da assinatura) | `pedidos_demonstracao` (`rx_central_pedido_gravar`) | 02 | Resend |
+| 41 | Site - E-mail e formulário | webhooks `POST /email-recebido` (Resend), `POST /formulario-site` (`index.html`); a cada 10 minutos (o e-mail da AVX) | `config_segredos` (pela função da assinatura) | `pedidos_demonstracao` (`rx_central_pedido_gravar`) | 02 | Resend |
 | 44 | Site - Avisar a Maria | todo minuto | `maria_saida`, `config_segredos` (`rx_maria_saida_lote`); `chat_pedidos` (`rx_chat_atrasados`, `sql/125`); `central_config`, `config_segredos`, `maria_saida` (`rx_chat_queda_aviso`, `sql/145`) | `maria_saida` (`rx_maria_saida_resultado`, que também apaga a dúvida do pedido do chat entregue); `estado_workflows` (`44_chat_queda`, a hora do último aviso da queda) | 02 (a falha, sem dado pessoal; o pedido do chat não entregue em 10 minutos, em Vendas, com a dúvida e sem o contato; o chat fora do ar pela fila parada, em Alertas, uma vez por hora, sem dado pessoal, DEC-293) | a API da Maria (`/webhook/api/v1/eventos`), desligada até o Jean ligar (DEC-260) |
 | 45 | Site - Chat da Maria | webhook `POST /chat-maria` (a janela do chat em `assets/chat-maria.js`) | `central_config`, `config_segredos`, `maria_saida` (`rx_chat_estado`); `central_acesso` (o e-mail do Jean) | `chat_pedidos` e, com a Maria atendendo, `maria_saida` (`rx_chat_pedido_gravar`, `sql/125`) | 02 (Vendas: com a Maria, sem a dúvida; na reserva, com a dúvida, Q-CM-7) | Resend (na reserva, um e-mail ao Jean sem dado pessoal, dentro do teto do dia, DEC-267) |
 | 46 | Site - Pessoa que saiu da Maria | webhook `POST /maria/saida` (a Maria, com o cabeçalho `x-ml-chave`) | `config_segredos` (o SHA-256 da chave), `cadastro`, `mini_teste`, `pedidos_demonstracao`, `chat_pedidos` (o telefone de quem tem o código) | `maria_saiu_recebidos`, `maria_bloqueados`, `maria_saida` (o que ia à pessoa desiste) (`rx_maria_pessoa_saiu`, `sql/134`) | — | — (nasce desligado: 503 até o Jean gerar a chave, DEC-278) |
@@ -96,7 +96,7 @@ flowchart LR
 | 40 | `avisos_internos_dia` e 02 | Bateu o teto de 300: aviso em Alertas, uma vez por dia. Teste começou e terminou: só a especialidade, a origem e se agendou, em Vendas; a clínica, o WhatsApp e a conversa ficam na Central › Leads (desde o `sql/124`; antes, em Crescimento, DEC-134). |
 | 40 | Resend (ao Jean) | Desde a DEC-261: o teste que começa manda na hora um e-mail ao endereço dos alertas da Central (`central_acesso`), com a clínica, a especialidade, quem atende, o WhatsApp, a origem (só a campanha, sem o identificador do clique), a caixa do WhatsApp e o link do lead na Central (`central/#leads/w-<telefone>`, desde o `sql/124`). Até o teto de 30 por dia (DEC-267, `rx_lead_email_cota`), um por lead; no primeiro que passa, um resumo só ("os próximos só na Central"). Sai depois da resposta ao visitante, com "continuar se falhar". Só este e-mail interno leva os dados. |
 | `index.html` | 40 (`/mini-teste-mensagem`) | Código da sessão e a mensagem. Reserva 1 das 5 mensagens (teste de até 6 horas, uma mensagem por vez) e, desde o `sql/059`, 1 das 8 chamadas à IA do teste (`rx_mini_teste_reservar`; W-01, DEC-135). |
-| 40 | OpenAI → `mini_teste` | A IA responde e, se marcar, devolve o agendamento. O consumo da resposta vai também à `ia_uso` (origem 40, "Registrar o uso (mini teste)", que continua se falhar; DEC-430, `sql/240`). Desde a DEC-324, o pedido diz que os valores são de exemplo: ela só fala de valor se perguntarem, sempre como exemplo, e termina cada resposta oferecendo o horário da avaliação (o clínico fica com o profissional); desde a DEC-204 o site não tem mais a agenda de exemplo e só conta o agendamento para a medição (a consulta aparece na resposta da assistente). Falhou: devolve a mensagem gasta (a chamada continua contando: com 8, o teste para). Na 5ª mensagem, o aviso (sem dados) vai para Vendas. Desde o `sql/156` (DEC-309), o "Salvar conversa" soma também o consumo da resposta, só números (`tokens_entrada`, `tokens_cache` e `tokens_cache_escrita`, do `usage` da OpenAI), para medir o cache de prompt; o pedido à OpenAI não muda. |
+| 40 | OpenAI → `mini_teste` | A IA responde e, se marcar, devolve o agendamento. O consumo da resposta vai também à `ia_uso` (origem 40, "Registrar o uso (mini teste)", que continua se falhar; DEC-430, `sql/240`). Desde a DEC-324, o pedido diz que os valores são de exemplo: ela só fala de valor se perguntarem, sempre como exemplo, e termina cada resposta oferecendo o horário da avaliação (o clínico fica com o profissional); desde a DEC-439, não afirma integração que não existe nem a API oficial: o "Ler resposta" tira a frase e põe o texto aprovado; desde a DEC-204 o site não tem mais a agenda de exemplo e só conta o agendamento para a medição (a consulta aparece na resposta da assistente). Falhou: devolve a mensagem gasta (a chamada continua contando: com 8, o teste para). Na 5ª mensagem, o aviso (sem dados) vai para Vendas. Desde o `sql/156` (DEC-309), o "Salvar conversa" soma também o consumo da resposta, só números (`tokens_entrada`, `tokens_cache` e `tokens_cache_escrita`, do `usage` da OpenAI), para medir o cache de prompt; o pedido à OpenAI não muda. |
 
 ## 41: e-mail recebido e formulário do site
 
@@ -105,10 +105,8 @@ flowchart LR
   RS([Resend: e-mail chegou]) -->|/email-recebido| F[Só as caixas<br/>da RXSync]
   F --> B[Buscar o e-mail<br/>completo no Resend]
   B --> SUP[02 Suporte<br/>só o aviso e o domínio]
-  RS -->|DEC-445| AX[As caixas da AVX]
-  AX --> AB[Buscar o e-mail<br/>no Resend e montar]
-  AB --> AJ[Resend: encaminhado<br/>ao Jean, em texto puro]
-  AB -. não deu .-> SUP
+  RS -->|DEC-445| AX[As caixas da AVX:<br/>junta por 30 minutos]
+  AX --> SUP
   IDX([index.html:<br/>formulário]) -->|/formulario-site| P[Montar pedido<br/>de demonstração]
   P --> VEN[02 Vendas<br/>só o aviso, sem dados]
   VEN --> PD[(pedidos_demonstracao<br/>180 dias)]
@@ -120,7 +118,7 @@ flowchart LR
 |---|---|---|
 | Resend | 41 (`/email-recebido`) | Aviso de e-mail recebido. Desde o PR 1 de 22/10/2026 (DEC-138): o Webhook responde 200 na hora (sempre) e guarda o corpo cru; a assinatura svix é conferida no banco (`rx_resend_assinatura`; modo em `config_segredos`, que fica em observar: a recusa foi abandonada, DEC-160), com a contagem do dia em `estado_workflows` (`41_assinatura`) e um aviso por dia em Alertas. Desde o `sql/070` (S16 da #203), o motivo `sem_segredo` (o segredo nunca colado) só entra na contagem, sem aviso. Segue só se o destinatário for uma das duas caixas da RXSync e vier o `email_id`. |
 | 41 | Resend → 02 | Busca o e-mail no Resend (confirma o remetente) e manda para Suporte só "📧 Chegou e-mail de alguém @dominio", com só o domínio de quem mandou: sem o endereço, o nome, o assunto e o texto, que podem ser ou citar paciente (N-34, DEC-154). O e-mail inteiro se lê no Resend (Emails › Received), onde o Jean lê todos (DEC-230). No fim do aviso, duas marcas de 8 letras (um resumo do assunto e da mensagem que não deixa ler nenhum dos dois): só o mesmo e-mail junta em "N vezes" na Central (DEC-406, `sql/223`). |
-| Resend | 41 → Resend (ao Jean) | As caixas da AVX (DEC-445, a exceção do Jean ao ADR 0011): o `sac@` e o `privacidade@`, e o que for de pessoa nas outras, vão ao e-mail do Jean (`central_acesso`) em texto puro, sem anexo, com como responder. O que parece golpe no `sac@` vai com "[possível golpe]" no assunto e sem os links; o golpe das outras fica no Resend. Nada é guardado nem vai a uma IA; o que sai dos domínios da casa não é encaminhado (sem laço). Até 30 por dia, porque o envio é o mesmo da RXSync; no que passa, um aviso na Central. Se a busca ou o envio falhar, a Central avisa, sem nada do e-mail. O caminho das caixas da RXSync não mudou. |
+| Resend | 41 → 02 | As caixas da AVX (DEC-445, a exceção do Jean ao ADR 0011): "📧 Chegou e-mail no sac@ da AVX, de alguém @dominio. Leia no Resend", em Suporte. O `sac@` e o `privacidade@`, sempre; as outras, só o que parece de pessoa. O que parece golpe no `sac@` diz "Parece golpe, não abra link nem anexo". O e-mail não é buscado nem encaminhado, e nada dele vai ao aviso além do domínio. Um aviso por caixa a cada 30 minutos: os que chegam nesse meio saem juntos, pelo "A cada 10 minutos (e-mail da AVX)" (na memória do workflow, só a conta e os domínios). O que sai dos domínios da casa não avisa. |
 | `index.html` | 41 (`/formulario-site`) | Pedido de demonstração (plano escolhido, contato). Recusado sem o cabeçalho do site, que só filtra robôs simples (W-07); a proteção é o limite de 30 por hora no banco. |
 | 41 | 02 | Só "📋 Novo pedido de demonstração, veja na Central › Leads" (Crescimento até o `sql/124`) (era o "Funil" da Central até o PR B de 27/10/2026, S8), em Vendas: sem nome, clínica, e-mail, WhatsApp nem `wa.me` (DEC-061). |
 | 41 | banco | Desde o `sql/059` (W-04, DEC-135): antes do aviso, `rx_central_pedido_conferir` confere o limite de 30 pedidos por hora. Fora dele: o pedido não é gravado e o "não foi guardado" sai no máximo uma vez por hora; banco fora: avisa do mesmo jeito. |
@@ -138,7 +136,7 @@ manda todo minuto.
 ```mermaid
 flowchart LR
   C20[20: lead / aceite] -->|gatilho| F[(maria_saida)]
-  C40[40: 5ª mensagem<br/>ou 6 horas] -->|gatilho / lote| F
+  C40[40: 5ª mensagem, ou<br/>30 min da última] -->|gatilho / lote| F
   C41[41: pedido de demonstração] -->|gatilho| F
   F -->|todo minuto, só com a URL e a chave| W[44]
   W -->|x-ml-chave| M[Maria: /webhook/api/v1/eventos]
@@ -152,13 +150,14 @@ flowchart LR
 |---|---|---|
 | `ficha.iniciada` | o lead novo do contratar (o passo do contato) | `cliente_id` |
 | `ficha.concluida` | a `data_aceite` preenchida (o aceite dos Termos) | `cliente_id` |
-| `mini_teste.concluido` | a 5ª mensagem, ou de 6 a 12 horas depois de começar com pelo menos 1 mensagem | o id do teste |
+| `mini_teste.concluido` | a 5ª mensagem (na hora), ou 30 minutos depois da última com pelo menos 1 (até 12 horas depois de começar); nunca de quem já criou a conta (`rx_maria_tem_conta`; `sql/247`, DEC-440) | o id do teste |
 | `formulario.enviado` | o pedido de demonstração gravado | o id do pedido |
 | `chat.iniciado` | o pedido do chat da Maria gravado com a rota `maria` (45, `sql/125`); na `maria_eventos` desde o `sql/144` (DEC-291, o último PR, depois de a Maria ler a base legal), com a base legal do pedido do titular no `consentimento`; a `origem.canal` é `suporte` quando o pedido veio do "Fale com o suporte" (o `?suporte=1`, `sql/188`, DEC-344) e `chat` nos outros | o código `CHAT-NNN` |
 | `onboarding.parado` | o 25 marca a implantação parada (`parado_aviso`), só antes do go-live (`sql/135`, DEC-279); a conta sem WhatsApp conectado (`rx_retomada_maria_conectar`, `sql/153`); na `maria_eventos` e com a `retomada_maria_conectar` ligada desde o `sql/191` (DEC-348) | `cliente_id` |
 | `teste.acabando` | o 25 grava o aviso do fim do teste (`trial_aviso`) | `cliente_id` |
 | `whatsapp.caiu`, `whatsapp.voltou` | a vigia do 23 marca a queda real da clínica (a mesma do e-mail a ela) e a volta depois dela | `cliente_id` |
-| `cliente.golive` | o 23 grava a `data_golive` | `cliente_id` |
+| `cliente.golive` | o 23 grava a `data_golive`; leva também a hora, no `conectado_em` (`sql/248`, DEC-441) | `cliente_id` |
+| `cliente.pagou` | o primeiro pagamento (`asaas_ultimo_pagamento` ou o Pix combinado, `pagamento_fora_asaas`), uma vez, com o `pago_em` e o plano, sem valor (`sql/248`, DEC-441); desligado | `cliente_id` |
 | `cliente.cancelamento` | a exclusão da conta confirmada pelo painel (`conta_exclusoes`) | `cliente_id` |
 | `cliente.parou` | uma vez por dia, no lote do 44 (`rx_maria_parados`): no ar há 7 dias ou mais e sem mensagens de 7 a 30 dias | `cliente_id` |
 | `cobranca.atrasada` | o 31 grava o aviso de atraso (`rx_maria_cobranca_atrasada`), com o link oficial do Asaas | `cliente_id` |
@@ -180,7 +179,7 @@ flowchart LR
 - **"Maria: avisada" só com o evento gravado por ela (DEC-438, `sql/246`):** a linha do tempo do lead diz "avisada" na
   hora da confirmação; antes, "Maria: não recebeu (na fila)" ou "(tentando de novo, 3 tentativas, código 500)"; no fim,
   "(não avisada, código 500)". O evento que perdeu a razão de ser enquanto esperava (o cadastro parado de quem concluiu,
-  a implantação parada de quem saiu dela, a queda do WhatsApp que voltou) fica como `venceu` e não vai.
+  a implantação parada de quem saiu dela, a queda do WhatsApp que voltou, o mini teste de quem criou a conta) fica como `venceu` e não vai.
 - **O chat fora do ar pela fila parada (DEC-293, `sql/145`):** a janela mostra o formulário de contato quando, entre os
   `chat.iniciado` pendentes criados nas últimas 2 horas, 2 ou mais esperam há mais de 10 minutos ou 1 há mais de 30 (os
   mais velhos não contam). Enquanto isso durar, o ramo "Ler a queda do chat" → "Notificar (chat fora do ar)" do 44 avisa
@@ -188,11 +187,13 @@ flowchart LR
   `estado_workflows`, `44_chat_queda`; na Central, o tipo `chat_fora`, "Chat do site fora do ar", DEC-294), só com
   quantos pedidos esperam e há quanto tempo; desligado de propósito (o
   `chat.iniciado` fora da lista, a URL ou a chave faltando), nada avisa.
-- **As clínicas clientes (DEC-279, `sql/135`, o PR 17 do plano da Maria):** os 8 tipos das clínicas nascem fora da
+- **As clínicas clientes (DEC-279, `sql/135`, o PR 17 do plano da Maria):** os 8 tipos das clínicas (9 com o `cliente.pagou`, `sql/248`) nascem fora da
   `maria_eventos` e ligam um a um, por SQL (o `onboarding.parado` ligou no `sql/191`, DEC-348). A pessoa é sempre o responsável pela conta (o WhatsApp do dono, senão o
   telefone do cadastro), nunca o número da assistente nem um paciente; a clínica interna e quem saiu da Maria (DEC-278)
   não entram. Um aviso por ocorrência (a coluna `ocorrencia`: a data, o começo da queda ou o número do pedido de
-  cancelamento). O `motivo_escolhido` do cancelamento vai vazio até o painel perguntar o motivo.
+  cancelamento). A clínica sem outro WhatsApp além do da assistente (toda conta nova em que o dono não
+  pôs o dele) não gera o `onboarding.parado`, o `cliente.parou` nem a `cobranca.atrasada`; os outros vão só com o
+  código, sem telefone, nome, e-mail nem clínica (DEC-441). O `motivo_escolhido` do cancelamento vai vazio até o painel perguntar o motivo.
 
 ## 45: o chat da Maria (sql/125, DEC-266; sem a caixa no sql/143 e ligado no sql/144, DEC-291)
 
@@ -740,8 +741,8 @@ saíram dela.
 7. ~~**O e-mail recebido se perde**~~ (01/12/2026): respondido pela DEC-230. O Jean lê os e-mails recebidos direto no
    Resend, inclusive o `contato@` (o canal da Política para os titulares) e os da própria Central ao `jean@`; o 41
    continua só com o aviso de que chegou e-mail, e cada e-mail da Central ao `jean@` também vira um aviso em Suporte. O
-   webhook de e-mail recebido segue um só para a conta do Resend (é o limite do plano); o 41 encaminha ao Jean o que é da AVX
-   (DEC-445) e joga fora o resto. A proposta e o
+   webhook de e-mail recebido segue um só para a conta do Resend (é o limite do plano); do que não é do RXSync, o 41 só avisa
+   o que chega nas caixas da AVX (DEC-445) e joga fora o resto. A proposta e o
    MX conferido estão em [`docs/planos/2026-12-01-email-recebido.md`](../planos/2026-12-01-email-recebido.md).
 
 **Auditoria "pente fino" de 19/10/2026** (cruzamentos de 20, 21 e 22/10/2026, [`docs/auditorias/`](../auditorias/LEIA-ME.md), DEC-118):
@@ -817,6 +818,9 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-241](../decisoes.md#dec-241) · O card do CFM da página inicial sem "Pronta para", conferido com a resolução (a pergunta frequente e o JSON-LD também; o guia foi conferido e ficou como estava)
 - [DEC-259](../decisoes.md#dec-259) · A caixa do WhatsApp (desmarcada, opcional) no passo 1 do contratar, no teste ao vivo e no pedido de demonstração; a campanha (`utm_source`, `utm_medium`, `utm_campaign`) volta ao cadastro, pelo 20; a origem no pedido de demonstração, pelo 41; Política v28
 - [DEC-261](../decisoes.md#dec-261) · O e-mail ao Jean do pedido de demonstração (41) e do teste ao vivo (40); o lead novo sempre à Maria com a chave (`sql/123`)
+- [DEC-441](../decisoes.md#dec-441) · O `cliente.pagou`, a hora do go-live e os avisos com o telefone nulo (`sql/248`), desligados
+- [DEC-440](../decisoes.md#dec-440) · O mini teste avisa a Maria 30 minutos depois da última mensagem, e não avisa quem já criou a conta (`sql/247`)
+- [DEC-439](../decisoes.md#dec-439) · A API oficial e o iClinic no FAQ (R-046 e R-047), e o mini teste (40) que não afirma integração que não existe
 - [DEC-438](../decisoes.md#dec-438) · "Maria: avisada" só com o evento gravado por ela, a espera de até 1 hora, o aviso na 5ª falha e o `venceu` (`sql/246`, o 44 e os Leads)
 - [DEC-260](../decisoes.md#dec-260) · O aviso à Maria: a fila `maria_saida`, os gatilhos do 20, do 40 e do 41 e o workflow 44, ligados no PR 12; nada sai antes da chave do Jean (`sql/122`)
 - [DEC-278](../decisoes.md#dec-278) · O workflow 46: o `pessoa.saiu` da Maria bloqueia a pessoa nos avisos à Maria, sem apagar o cadastro (`sql/134`); nasce desligado
@@ -843,4 +847,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-358](../decisoes.md#dec-358) · A caixa do site apagada no Chatwoot (12/12/2026): a `index.html` sem o Chatwoot na tabela da regra de segurança; a `teste.html` é a única página com ele (o chat de teste da clínica)
 - [DEC-367](../decisoes.md#dec-367) · O refino visual (etapas 0, 1, 2 e 4; a 1 é a página inicial; a 2, as outras páginas e o modelo dos guias; a 4, a limpeza: as páginas de uso nos tokens e as pranchetas do refino fora): o Âncora refinado (só a Inter, a escala de 8 tamanhos, título de uma cor, cantos, borda suave, tempos, sombra só no que flutua, margem do foco) e o conferidor de SEO e velocidade
 - [DEC-430](../decisoes.md#dec-430) · O custo da IA sem nada de fora (`sql/240`): o áudio e o documento do 10, o mini teste do 40 e a volta da reserva do 09 gravam na `ia_uso` pela `rx_ia_uso_registrar`; o Whisper pelo preço por minuto (`audio_segundos`)
-- [DEC-445](../decisoes.md#dec-445) · O 41 encaminha ao Jean o e-mail das caixas da AVX, sem guardar nada e sem IA: a exceção dele à separação entre os projetos (ADR 0011)
+- [DEC-445](../decisoes.md#dec-445) · O 41 avisa na Central o e-mail das caixas da AVX, só com a caixa e o domínio: a exceção do Jean à separação entre os projetos (ADR 0011)

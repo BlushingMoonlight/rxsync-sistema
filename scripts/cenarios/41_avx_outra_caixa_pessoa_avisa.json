@@ -1,0 +1,31 @@
+{
+  "_sobre": "Workflow 41, DEC-445: a pessoa numa caixa que o site não publica avisa.",
+  "inicio": "Webhook",
+  "itens": [
+    {
+      "body": {
+        "type": "email.received",
+        "data": {
+          "email_id": "em_4",
+          "to": [
+            "info@avxautomacao.com.br"
+          ],
+          "from": "ana@exemplo.test",
+          "subject": "Oi",
+          "message_id": "<a@mail.exemplo.test>"
+        }
+      },
+      "headers": {}
+    }
+  ],
+  "seguir": true,
+  "mostrar_corpo_http": true,
+  "_espera": [
+    "Chegou e-mail noutra caixa da AVX, de alguém @exemplo.test."
+  ],
+  "_nao_espera": [
+    "Buscar e-mail completo",
+    "Notificar (e-mail recebido)",
+    "HTTP simulado"
+  ]
+}

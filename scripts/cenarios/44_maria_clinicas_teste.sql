@@ -46,7 +46,7 @@ SELECT pg_temp.ok(pg_temp.n('onboarding.parado') = 2, 'fora das etapas de implan
 
 INSERT INTO aceites_documentos (cliente_id, documento, versao, contexto) VALUES ('CLI-T47-A', 'termos', '2026-12-v11', 'contratacao');
 UPDATE cadastro SET status = 'Ativo', data_golive = '2026-12-02', trial_fim = '2026-12-16' WHERE cliente_id = 'CLI-T47-A';
-SELECT pg_temp.ok((SELECT corpo->'dados' FROM maria_saida WHERE tipo = 'cliente.golive') = '{"plano": "Gestão", "golive_em": "2026-12-02"}', 'o começo da operação, com a data e o plano');
+SELECT pg_temp.ok((SELECT (corpo->'dados') - 'conectado_em' FROM maria_saida WHERE tipo = 'cliente.golive') = '{"plano": "Gestão", "golive_em": "2026-12-02"}', 'o começo da operação, com a data e o plano');
 SELECT pg_temp.ok((SELECT corpo->'consentimento' @> '{"whatsapp": true, "texto_versao": "termos-2026-12-v11"}' FROM maria_saida WHERE tipo = 'cliente.golive'), 'com os Termos v11, o consentimento é a cláusula 5.2.1');
 UPDATE cadastro SET trial_aviso = 'painel 2026-12-06T10:00:00.000Z' WHERE cliente_id = 'CLI-T47-A';
 SELECT pg_temp.ok(pg_temp.n('teste.acabando') = 0, 'o pedido de pagar o teste pelo painel (o 24) não é o teste acabando');

@@ -836,9 +836,9 @@ for (const { f, w } of lidos) for (const nome of nomesChamados(w)) {
 // O formulário da AVX saiu do RXSync (DEC-229, ADR 0011): o site da AVX fala com o n8n dela. Nenhum workflow recebe o
 // formulário da AVX (/formulario-avx, cabeçalho x-avx-origem) nem manda aviso na categoria avx.
 for (const { f, w } of lidos) {
-  // A exceção do Jean (DEC-445): só no 41, só estes dois nós conhecem as caixas da AVX, para encaminhar o e-mail a ele.
-  const txt = JSON.stringify(w.nodes.filter(n => !(f.startsWith('41 ') && ['Filtrar e-mail da AVX', 'Montar e-mail encaminhado (AVX)'].includes(n.name)
-    && !/formulario-avx|x-avx-origem|avx-site-2026/i.test(JSON.stringify(n.parameters)))).map(n => n.parameters));
+  // A exceção do Jean (DEC-445): só no 41, só o nó que avisa do e-mail das caixas da AVX conhece o domínio dela.
+  const txt = JSON.stringify(w.nodes.filter(n => !(f.startsWith('41 ') && n.name === 'Juntar e-mails da AVX'
+    && !/formulario-avx|x-avx-origem|avx-site-2026|fetch\(|httpRequest/i.test(JSON.stringify(n.parameters)))).map(n => n.parameters));
   if (/formulario-avx|x-avx-origem|avx-site-2026|avxautomacao\.com\.br/i.test(txt) || /categoria\W{1,8}avx\b|["'`]avx["'`\\]/i.test(txt))
     erro(`${f}: o formulário da AVX saiu do RXSync (DEC-229); nenhum nó o recebe nem manda aviso na categoria avx`);
 }

@@ -1,0 +1,47 @@
+{
+  "_sobre": "Workflow 40 · mini teste (DEC-439): a resposta certa (nega a integração e a API oficial, e fala do Reservio) sai como a IA escreveu. (antes: psql -c \"INSERT INTO mini_teste (id, telefone, clinica, especialidade, profissionais, config, agenda, historico, n_msgs, chamadas_ia, origem, ip_hash, atualizado_em) VALUES ('22222222-3333-4444-5555-666666666666', '5511900000000', 'Clínica Cache de Teste', 'cardiologia', jsonb_build_array('Dra. Ana Souza'), jsonb_build_object('rotulo', 'Cardiologia', 'principal', 'Consulta cardiológica', 'servicos', jsonb_build_array('Consulta cardiológica: R$ 400 (40 min)'), 'convenios', jsonb_build_array('Unimed'), 'endereco', 'Rua das Flores, 120 (endereço de exemplo)', 'horario', 'segunda a sexta, das 8h às 18h', 'pagamento', 'Pix'), jsonb_build_object('dias', jsonb_build_array(jsonb_build_object('id', 'd1', 'rotulo', 'Seg, 14/12', 'longo', 'segunda-feira, 14/12')), 'horas', jsonb_build_array('09:00', '10:00'), 'ocupados', jsonb_build_array('d1|09:00|0')), jsonb_build_array(jsonb_build_object('r', 'u', 't', 'Oi'), jsonb_build_object('r', 'a', 't', 'Olá! Sou a assistente virtual da Clínica Cache de Teste.')), 1, 1, '/', 'x', now() - interval '1 minute')\")",
+  "inicio": "Webhook (mensagem)",
+  "itens": [
+    {
+      "body": {
+        "sessao": "22222222-3333-4444-5555-666666666666",
+        "mensagem": "Integra com o Google Agenda?"
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026"
+      }
+    }
+  ],
+  "_ambiente": {
+    "SIMULAR_AGORA": "2026-12-10T10:15:00-03:00"
+  },
+  "simular": {
+    "OpenAI (mini teste)": [
+      {
+        "choices": [
+          {
+            "message": {
+              "content": "{\"resposta\": \"Não integra com o Google Agenda. Só o Reservio conecta direto. Não é pela API oficial do WhatsApp. Quer marcar segunda às 10h?\", \"agendar\": null}"
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 1500,
+          "completion_tokens": 40,
+          "prompt_tokens_details": {
+            "cached_tokens": 1024,
+            "cache_write_tokens": 476
+          }
+        }
+      }
+    ]
+  },
+  "seguir": true,
+  "_espera": [
+    "\"dita\":\"Não integra com o Google Agenda. Só o Reservio conecta direto. Não é pela API oficial do WhatsApp. Quer marcar segunda às 10h?\""
+  ],
+  "_depois_sql": "SELECT historico->-1->>'t' AS dita FROM mini_teste WHERE id = '22222222-3333-4444-5555-666666666666'",
+  "_nao_espera": [
+    "Direto na agenda de outro sistema"
+  ]
+}
