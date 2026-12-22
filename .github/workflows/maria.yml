@@ -20,6 +20,8 @@ concurrency:
 
 jobs:
   publicar:
+    # Só na main (DEC-456): o "Run workflow" num ramo mandaria à Maria o conhecimento daquele ramo.
+    if: ${{ github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     outputs: &saidas

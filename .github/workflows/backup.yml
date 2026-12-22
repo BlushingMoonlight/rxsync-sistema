@@ -28,6 +28,8 @@ concurrency:
 
 jobs:
   copiar:
+    # Só na main (DEC-456): o "Run workflow" num ramo gravaria a cópia do n8n naquele ramo.
+    if: ${{ github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
     # 20 minutos (DEC-420): a leitura tenta de novo na queda de conexão (até 7 novas tentativas por pedido e 10 na cópia
     # inteira, com 30 s para conectar). O n8n fora do ar desde o começo deixa a cópia vermelha em uns 12 minutos; a queda
