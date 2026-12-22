@@ -106,9 +106,9 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "-- sql/122: 2xx entregue (o corpo sai); 400, 401, 403 e 409 erro; o resto (429, 5xx, sem resposta) tenta de novo.\nSELECT rx_maria_saida_resultado($1::uuid, $2::int) AS estado, $3::text AS tipo, $2::int AS codigo;",
+        "query": "-- sql/246 (DEC-438): entregue só com 200 ou 202 e o recebido = true da Maria (o corpo sai); 400 e 409 erro; o resto tenta\n-- de novo; \"atrasado\" sai uma vez, para o aviso.\nSELECT rx_maria_saida_resultado($1::uuid, $2::int, $4::text = 'sim') AS estado, $3::text AS tipo, $2::int AS codigo;",
         "options": {
-          "queryReplacement": "={{ [ $('Ler a fila').item.json.evento_id, Number($json.statusCode) || 0, $('Ler a fila').item.json.tipo ] }}"
+          "queryReplacement": "={{ [ $('Ler a fila').item.json.evento_id, Number($json.statusCode) || 0, $('Ler a fila').item.json.tipo, $json.body && $json.body.recebido === true ? 'sim' : 'nao' ] }}"
         }
       },
       "credentials": {
@@ -138,7 +138,7 @@
           "conditions": [
             {
               "id": "d403e49a-d885-45a8-9f17-3439e711f13d",
-              "leftValue": "={{ ['erro', 'desistiu'].includes($json.estado) }}",
+              "leftValue": "={{ ['erro', 'desistiu', 'atrasado'].includes($json.estado) }}",
               "rightValue": "",
               "operator": {
                 "type": "boolean",
@@ -175,7 +175,7 @@
           "mappingMode": "defineBelow",
           "value": {
             "categoria": "sistema",
-            "texto": "={{ '⚠️ Um aviso à Maria (' + $json.tipo + ') ' + ($json.estado === 'erro' ? 'foi recusado por ela (código ' + $json.codigo + '): confira a chave e o tipo ligado do lado dela.' : 'não foi entregue em 7 dias (último código ' + $json.codigo + ').') + ' Sem dado pessoal aqui; a fila é a maria_saida.' }}"
+            "texto": "={{ '⚠️ Um aviso à Maria (' + $json.tipo + ') ' + ($json.estado === 'erro' ? 'foi recusado por ela (código ' + $json.codigo + ') e não vai de novo.' : $json.estado === 'atrasado' ? 'ainda não chegou (código ' + $json.codigo + '): ela não está gravando os eventos. A fila tenta de novo sozinha, por até 7 dias.' : 'não foi entregue e a fila desistiu (último código ' + $json.codigo + ').') + ' Sem dado pessoal aqui; a fila é a maria_saida.' }}"
           },
           "matchingColumns": [],
           "schema": [

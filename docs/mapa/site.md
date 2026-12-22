@@ -137,9 +137,10 @@ flowchart LR
   C41[41: pedido de demonstração] -->|gatilho| F
   F -->|todo minuto, só com a URL e a chave| W[44]
   W -->|x-ml-chave| M[Maria: /webhook/api/v1/eventos]
-  M -->|2xx| E[entregue: o corpo sai]
-  M -->|400 401 403 409| R[erro: aviso na Central, sem dado pessoal]
-  M -->|429, 5xx, sem resposta| P[de novo: 1, 2, 4... min até 24 h; 7 dias e desiste]
+  M -->|200 ou 202 com recebido = true| E[entregue: o corpo sai e a Central mostra avisada]
+  M -->|400 409| R[erro: aviso na Central, sem dado pessoal]
+  M -->|o resto, ou sem o recebido| P[de novo: 1, 2, 4... min até 1 h; do 3º dia, 6 h; avisa na 5ª falha]
+  P -->|7 dias ou 100 tentativas| D[desistiu: aviso na Central]
 ```
 
 | Tipo | Quando entra | `ref_externa` |
@@ -171,6 +172,10 @@ flowchart LR
   `base_legal: pedido_do_titular` (LGPD art. 7º, V, sem caixa), o `texto_versao` `pedido-chat-2026-12-v1` (a frase "Vamos
   continuar pelo WhatsApp.") e o `marcado_em` na hora do pedido; os pedidos de antes, com a caixa, seguem como eram. Entregue, a dúvida e o nome saem do pedido do chat na hora. Não entregue em 10
   minutos, o 44 avisa Vendas uma vez (`rx_chat_atrasados`), com a dúvida e sem o contato.
+- **"Maria: avisada" só com o evento gravado por ela (DEC-438, `sql/246`):** a linha do tempo do lead diz "avisada" na
+  hora da confirmação; antes, "Maria: não recebeu (na fila)" ou "(tentando de novo, 3 tentativas, código 500)"; no fim,
+  "(não avisada, código 500)". O evento que perdeu a razão de ser enquanto esperava (o cadastro parado de quem concluiu,
+  a implantação parada de quem saiu dela, a queda do WhatsApp que voltou) fica como `venceu` e não vai.
 - **O chat fora do ar pela fila parada (DEC-293, `sql/145`):** a janela mostra o formulário de contato quando, entre os
   `chat.iniciado` pendentes criados nas últimas 2 horas, 2 ou mais esperam há mais de 10 minutos ou 1 há mais de 30 (os
   mais velhos não contam). Enquanto isso durar, o ramo "Ler a queda do chat" → "Notificar (chat fora do ar)" do 44 avisa
@@ -806,6 +811,7 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-241](../decisoes.md#dec-241) · O card do CFM da página inicial sem "Pronta para", conferido com a resolução (a pergunta frequente e o JSON-LD também; o guia foi conferido e ficou como estava)
 - [DEC-259](../decisoes.md#dec-259) · A caixa do WhatsApp (desmarcada, opcional) no passo 1 do contratar, no teste ao vivo e no pedido de demonstração; a campanha (`utm_source`, `utm_medium`, `utm_campaign`) volta ao cadastro, pelo 20; a origem no pedido de demonstração, pelo 41; Política v28
 - [DEC-261](../decisoes.md#dec-261) · O e-mail ao Jean do pedido de demonstração (41) e do teste ao vivo (40); o lead novo sempre à Maria com a chave (`sql/123`)
+- [DEC-438](../decisoes.md#dec-438) · "Maria: avisada" só com o evento gravado por ela, a espera de até 1 hora, o aviso na 5ª falha e o `venceu` (`sql/246`, o 44 e os Leads)
 - [DEC-260](../decisoes.md#dec-260) · O aviso à Maria: a fila `maria_saida`, os gatilhos do 20, do 40 e do 41 e o workflow 44, ligados no PR 12; nada sai antes da chave do Jean (`sql/122`)
 - [DEC-278](../decisoes.md#dec-278) · O workflow 46: o `pessoa.saiu` da Maria bloqueia a pessoa nos avisos à Maria, sem apagar o cadastro (`sql/134`); nasce desligado
 - [DEC-266](../decisoes.md#dec-266) · O chat da Maria no site (o passo 15, desenho aprovado em `docs/front/chat-maria.md`): a janela pede a dúvida, o nome, o WhatsApp e a caixa, e a conversa segue no WhatsApp; a reserva na Central; o Chatwoot sai no passo 16. O código saiu: o `sql/125`, o 45, o aviso do 44 e a janela (`assets/chat-maria.js`)

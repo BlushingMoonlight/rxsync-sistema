@@ -399,6 +399,7 @@ correspondente.
 | [DEC-426](#dec-426) | O registro do painel só com o que gravou e mudou (`sql/235`): o salvar recusado não entra, só os campos que mudaram de valor, o \u0000 sai na entrada do 24 e o texto vira jsonb sem erro; na Central, o "Lido" de cada aviso em "Pede ação", sem apagar | vigente | DEC-419, DEC-404 (complementa) |
 | [DEC-429](#dec-429) | O custo da IA em reais, mostrar e avisar (`sql/239`): Métricas com toda a IA do 08 (atendimento das clínicas, assistente de gestão e da Central), cada provedor pelo seu preço (dólar por milhão de tokens por modelo e o `ia_dolar` na `central_config`); o aviso `ia_custo_mes` acima de R$ 300, uma vez por mês; nada é cortado | vigente | DEC-224 (substitui em parte), DEC-321 |
 | [DEC-436](#dec-436) | O paciente não fica sem resposta quando o áudio não vira texto (o arquivo não baixa, ou a OpenAI recusa ou demora: o 10 continua), e o documento ilegível também avisa a equipe pelo "Precisa de você" | vigente | DEC-272 (complementa) |
+| [DEC-438](#dec-438) | "Maria: avisada" só com o evento gravado por ela, e a fila que não perde o lead (`sql/246`) | vigente | DEC-272 (complementa) |
 | [DEC-425](#dec-425) | Três defeitos dos Leads da Central (`sql/234`): a clínica ligada a dois leads aparece uma vez só, com a contagem pela mesma conta (#525); a clínica interna nunca é a conta igual (#511); o lead antigo do mesmo telefone vira o lead repetido da conta só depois do e-mail confirmado, sem a conta herdar nada (#509) | vigente | DEC-396, DEC-407 (complementa) |
 | [DEC-423](#dec-423) | A vigia do 23 avisa o Jean quando não pede o connect por falta do token da instância (o "Notificar (retomada sem token)") e o "reconectado" diz se a volta veio depois do connect; o simulador passa o `queryReplacement` em texto como o n8n (separado pelas vírgulas) e os cenários de exclusão conferem o `ok`; criar workflow tenta de novo depois de procurar pelo nome (`criarWorkflow`) | vigente | — |
 | [DEC-422](#dec-422) | Os Leads da Central com o "Ver mais" (de 100 em 100, `sql/232`), o `#leads/c-CLI-…` abrindo a ficha e o diálogo do "Excluir a clínica" no lead repetido dizendo, pelos códigos, qual lead sai e qual conta continua igual | vigente | — |
@@ -12427,6 +12428,23 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
 - **Código antigo:** nenhum.
 - **Origem:** a revisão do #558, no pedido do orquestrador (22/12/2026).
 - **Mapa:** [atendimento](mapa/atendimento.md), [funcionalidades](mapa/funcionalidades.md)
+
+### DEC-438
+**"Maria: avisada" só com o evento gravado por ela, e a fila que não perde o lead**
+- **Data:** 22/12/2026.
+- **Contexto:** em 21/12 a Maria respondeu 500 a todos os eventos por horas. A fila guardou tudo, mas a Central mostrou
+  "Maria: avisada" na hora em que o evento entrou na fila (a `rx_central_leads` lia o `criado_em`), ninguém foi avisado
+  da falha, e a espera dobrada já ia em 17 horas.
+- **Decisão (`sql/246`, o workflow 44 e os Leads):**
+  - **avisada** é só o 200 ou o 202 com o `recebido: true` da Maria; antes disso, a linha do tempo diz "não recebeu", com
+    "na fila", "tentando de novo" ou "não avisada" e o código;
+  - **de novo:** a espera cresce até 1 hora (6 horas depois do 3º dia), até 7 dias ou 100 tentativas; o 401 e o 403
+    também tentam de novo (a chave se conserta, o lead perdido não);
+  - **o aviso:** uma vez na 5ª falha seguida (cerca de 15 minutos) ou no 1º 401 ou 403, e outra quando a fila desiste;
+  - **o evento velho:** o que perdeu a razão de ser enquanto esperava fica como `venceu` e não vai.
+- **Por quê:** a tela dizia que o lead estava atendido quando ninguém sabia dele.
+- **Descartado:** um estado novo no site (a Central já mostra, entre parênteses, o que o servidor manda; os rótulos
+  próprios ficam para um PR no `rxsync`); reenviar à mão (o mesmo evento_id já impede o repetido).
 
 ### DEC-427
 **O programa de indicação liga (a parte 4 da DEC-297)**

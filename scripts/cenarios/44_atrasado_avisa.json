@@ -1,0 +1,27 @@
+{
+  "_sobre": "Workflow 44 (sql/246, DEC-438): a 5ª falha seguida da Maria (500) avisa a Central uma vez, sem dado pessoal, e o evento segue na fila. (antes: psql -c \"UPDATE central_config SET valor = 'formulario.enviado' WHERE chave = 'maria_eventos'\" -c \"INSERT INTO pedidos_demonstracao (nome, clinica, email, telefone) VALUES ('Pessoa Inventada', 'Clínica Inventada', 'p@exemplo.test', '48900000031')\" -c \"INSERT INTO config_segredos (nome, valor) VALUES ('maria_url', 'https://maria.exemplo.test'), ('maria_eventos_chave', repeat('k', 40))\" -c \"UPDATE maria_saida SET tentativas = 4\")",
+  "inicio": "A cada minuto",
+  "itens": [
+    {}
+  ],
+  "mostrar_corpo_http": true,
+  "_espera": [
+    "[{\"tipo\":\"formulario.enviado\",\"estado\":\"pendente\",\"sem_corpo\":false,\"tentativas\":5}]",
+    "sub-workflow 02 - Sistema - Avisos",
+    "ainda não chegou (código 500)"
+  ],
+  "_nao_espera": [
+    "Pessoa Inventada\\\",\\\"categoria"
+  ],
+  "_depois_sql": "SELECT tipo, estado, corpo IS NULL AS sem_corpo, tentativas FROM maria_saida",
+  "simular": {
+    "Mandar à Maria": [
+      {
+        "statusCode": 500,
+        "body": {
+          "message": "Error in workflow"
+        }
+      }
+    ]
+  }
+}
