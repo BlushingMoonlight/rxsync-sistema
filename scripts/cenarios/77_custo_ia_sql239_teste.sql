@@ -2,7 +2,7 @@
 -- Num banco LOCAL com instalacao/, sql/historico/ e sql/ aplicados (o banco-modelo dos cenários serve). Tudo roda numa
 -- transação desfeita no fim; os números são inventados.
 -- Confere: o Claude e a OpenAI, cada um pelo preço dele (com o cache); o modelo sem preço fica fora da soma e na lista; as
--- três origens em Métricas, com a do assistente da Central no campo "central" de antes; abaixo de R$ 300 não avisa; acima,
+-- origens em Métricas (as cinco desde o sql/240), com a do assistente da Central no campo "central" de antes; abaixo de R$ 300 não avisa; acima,
 -- um aviso só no mês (em "Pede ação", com os reais no jeito brasileiro); nada é cortado (a chamada segue registrada); o
 -- "Mudar o preço" de Métricas salva o dólar e o preço de um modelo novo, e recusa uma chave que não é de preço.
 -- Uso: psql -v ON_ERROR_STOP=1 -d <banco de teste> -f scripts/cenarios/77_custo_ia_sql239_teste.sql
@@ -27,8 +27,8 @@ SELECT pg_temp.ok((rx_ia_custo_mes()->>'total_dolares')::numeric = 16.00, 'o tot
 SELECT pg_temp.ok((rx_ia_custo_mes()->>'total_reais')::numeric = round(16.00 * 5.59, 2), 'o total em reais pelo ia_dolar');
 SELECT pg_temp.ok(rx_ia_custo_mes()->'sem_preco' = '["modelo-inventado"]'::jsonb AND NOT (rx_ia_custo_mes()->>'preco_preenchido')::boolean,
   'o modelo sem preço fica fora da soma e aparece na lista');
-SELECT pg_temp.ok((SELECT string_agg(e->>'origem', ',') FROM jsonb_array_elements(rx_central_metricas()#>'{custo_ia_mes,por_origem}') e) = '10,13,06',
-  'Métricas: as três origens, o atendimento primeiro');
+SELECT pg_temp.ok((SELECT string_agg(e->>'origem', ',') FROM jsonb_array_elements(rx_central_metricas()#>'{custo_ia_mes,por_origem}') e) = '10,13,06,40,09',
+  'Métricas: as origens (com o 40 e o 09 do sql/240), o atendimento primeiro');
 SELECT pg_temp.ok((rx_central_metricas()#>>'{custo_ia_mes,central,reais}')::numeric = round(1.40 * 5.59, 2),
   'Métricas: o assistente da Central pelo preço da OpenAI, no campo "central" de antes');
 SELECT pg_temp.ok(pg_temp.avisos() = 0, 'abaixo de R$ 300: sem aviso');
