@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 10, Preparar a resposta (DEC-307, o caso da CLI-904): a pessoa manda mais um detalhe (\"O link da memed não conseguimos abrir\"), a IA chama acionar_equipe de novo e responde a mesma frase da resposta anterior (\"A equipe foi avisada e vai retornar por aqui.\"). Esperado: a frase igual nunca sai de novo; como a IA usou ferramenta, não pede outra resposta, e sai uma variação curta que ainda não saiu (\"Anotei isso também...\"). Dados inventados.",
+  "_sobre": "Workflow 10, Preparar a resposta (DEC-307): a pessoa manda mais um detalhe (\"O arquivo do atestado chegou em branco aqui\"), a IA chama acionar_equipe de novo e responde a mesma frase da resposta anterior (\"A equipe foi avisada e vai retornar por aqui.\"). Esperado: a frase igual nunca sai de novo; como a IA usou ferramenta, não pede outra resposta, e sai uma variação curta que ainda não saiu (\"Anotei isso também...\"). Dados inventados.",
   "inicio": "Preparar a resposta",
   "itens": [
     {
@@ -14,7 +14,7 @@
           "event": "message_created",
           "message_type": "incoming",
           "id": 9303,
-          "content": "O link da memed não conseguimos abrir",
+          "content": "O arquivo do atestado chegou em branco aqui",
           "account": {
             "id": 1
           },
@@ -62,7 +62,7 @@
     ],
     "Resolver mensagem": [
       {
-        "mensagem_final": "O link da memed não conseguimos abrir"
+        "mensagem_final": "O arquivo do atestado chegou em branco aqui"
       }
     ],
     "Conferir antes de enviar": [
@@ -73,7 +73,7 @@
             "message_type": 0,
             "private": false,
             "created_at": "@EPOCHH-1@",
-            "content": "A senhora enviou para o Sr. Caio Inventado as receitas e pedidos médicos on line"
+            "content": "Já ficou pronto o atestado para a academia?"
           },
           {
             "id": 8003,
@@ -91,7 +91,7 @@
             "message_type": 0,
             "private": false,
             "created_at": "@EPOCHH-0@",
-            "content": "O link da memed não conseguimos abrir"
+            "content": "O arquivo do atestado chegou em branco aqui"
           }
         ]
       }
@@ -105,7 +105,7 @@
               "tool": "acionar_equipe",
               "toolInput": {
                 "tipo": "atendimento",
-                "motivo": "O link da Memed não abre"
+                "motivo": "O arquivo do atestado chegou em branco"
               }
             }
           }

@@ -339,7 +339,7 @@ correspondente.
 | [DEC-302](#dec-302) | O resumo do contrato antes de pagar (J-77, Q-RD-6) e os 7 dias para desistir com devolução, por escolha da RXSync (J-78, Q-RD-7): em Conta › Plano e pagamento › "Escolher o plano", 4 pontos com os números do servidor e o link para os Termos; o FAQ e as páginas de preço dizem os 7 dias sem citar o CDC | vigente | — |
 | [DEC-303](#dec-303) | O CP-6 do cadastro progressivo: a retomada por e-mail (workflow 47, `sql/153`), primeiro o cadastro antigo, um e-mail só a quem tem WhatsApp e a cadência a quem não tem; o "não quero receber" (`parar-de-receber.html` e o `List-Unsubscribe`) para sempre; a consulta à Maria antes de mandar; o gatilho da conta sem WhatsApp à Maria; a limpeza do cadastro parado 30 dias depois do último e-mail; a Política v33. Tudo nasce desligado | vigente (desligada até as chaves) | — |
 | [DEC-304](#dec-304) | O CP-7 do cadastro progressivo: a medição em Central › Crescimento (30 dias), por semana do primeiro código pedido, com o resumo das 4 últimas semanas fechadas e as metas do plano; os marcos de cada clínica gravados por gatilhos (`sql/155`) | vigente | — |
-| [DEC-307](#dec-307) | O caso da CLI-904 de 07/12/2026: a assistente das clínicas se apresenta na primeira resposta de cada conversa (o primeiro contato ou 12 horas sem mensagem, calculado no fluxo, com a frase pronta), não responde "Entendi" a um cumprimento, nunca manda a mesma frase duas vezes (conferido no código) e, ao passar para a equipe, diz o assunto; o detalhe novo vai para o mesmo pedido, sem outro aviso nem outro item, e a urgência sempre avisa (`sql/146`) | vigente | — |
+| [DEC-307](#dec-307) | A assistente das clínicas se apresenta na primeira resposta de cada conversa (o primeiro contato ou 12 horas sem mensagem, calculado no fluxo, com a frase pronta), não responde "Entendi" a um cumprimento, nunca manda a mesma frase duas vezes (conferido no código) e, ao passar para a equipe, diz o assunto; o detalhe novo vai para o mesmo pedido, sem outro aviso nem outro item, e a urgência sempre avisa (`sql/146`) | vigente | — |
 | [DEC-308](#dec-308) | O índice das decisões vigentes (`docs/decisoes-indice.md`, gerado pelo `scripts/decisoes_indice.mjs` e conferido pelo `verificar.mjs`) e o `CLAUDE.md` enxuto, só com a regra que vale sempre, provado com 12 tarefas fixas antes e depois (ADR 0017, itens 8 e 9) | vigente | — |
 | [DEC-309](#dec-309) | A medição do cache de prompt da OpenAI (ADR 0017, item 10), sem mudar o texto que o modelo vê: o 06 soma o `cached_tokens` e o `cache_write_tokens` no registro da pergunta e o 40 grava o consumo no teste, só números (`sql/156`); o 10 e o 13 medem-se pelo painel da OpenAI | vigente | — |
 | [DEC-310](#dec-310) | "Conectar o WhatsApp" pergunta antes do código qual número vai atender (o do cadastro como sugestão, ou outro); o código sai para o número escolhido, que vira o WhatsApp da clínica e conta para o teste grátis; o do cadastro fica como o contato de quem criou a conta (`sql/157`) | vigente | — |
@@ -8814,10 +8814,10 @@ pergunta repetida; a retomada sai do 10**
 **A assistente das clínicas se apresenta em cada conversa nova, não responde "Entendi" a um cumprimento, nunca manda a
 mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
 - **Data:** 07/12/2026.
-- **O que aconteceu** (a clínica CLI-904, 07/12/2026, 12h10, com um contato que já tinha conversado com a clínica dias
-  antes): ao "Dra. [médica] bom dia", a assistente respondeu "Entendi. Como posso ajudar?", sem dizer quem era; ao
-  "A senhora enviou para o Sr. [paciente] as receitas e pedidos médicos on line", "A equipe foi avisada e vai retornar
-  por aqui."; e ao "O link da memed não conseguimos abrir", a mesma frase de novo. As execuções de sucesso do 10 não
+- **O que aconteceu** (numa clínica, com um contato que já tinha conversado com ela dias antes; as frases daqui são
+  inventadas, com a mesma sequência do caso): ao "Dr. Caio, bom dia", a assistente respondeu "Entendi. Como posso
+  ajudar?", sem dizer quem era; ao "Já ficou pronto o atestado para a academia?", "A equipe foi avisada e vai retornar
+  por aqui."; e ao "O arquivo do atestado chegou em branco aqui", a mesma frase de novo. As execuções de sucesso do 10 não
   ficam guardadas; pelo código, as causas: (1) a "primeira resposta" (DEC-282) olhava a conversa inteira do Chatwoot, e
   como a clínica já tinha respondido àquele contato antes, o prompt dizia "você já se apresentou" e mandava "retomar de
   onde pararam"; (2) o prompt mandava "reagir primeiro" com "Entendi", "Certo", "Que bom", também a um cumprimento; (3)
@@ -8827,7 +8827,7 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
   pausa estiver desligada ("Não pausar"); nesse caso, a IA chamou a `acionar_equipe` de novo (a frase "A equipe foi
   avisada" vem da ferramenta): **a equipe recebeu 2 avisos no WhatsApp de avisos, a conversa ganhou 2 notas "🔔 Equipe
   acionada", o painel recebeu 2 notificações "Precisam de você" e o chamado de Hoje ficou um só, mas com o motivo
-  trocado pelo do link** (o da receita sumiu). A outra explicação possível, sem a execução guardada, é a IA ter dito a
+  trocado pelo do arquivo** (o do primeiro pedido sumiu). A outra explicação possível, sem a execução guardada, é a IA ter dito a
   frase na segunda resposta sem chamar a ferramenta (aí, um aviso só, na terceira). A clínica pediu que a assistente
   sempre diga quem é no começo da conversa.
 - **Decisão** (workflow 10 e `sql/146`):
@@ -8869,7 +8869,7 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
     repetida nunca sai igual e nunca vira silêncio** (o silêncio só quando todas as frases já saíram e a pessoa não
     perguntou nada). O que saiu em outra conversa (ontem) não conta;
   - **ao passar para a equipe, o assunto:** com `aviso_enviado = true`, a frase diz o assunto com as palavras da pessoa
-    ("Entendi, é sobre a receita pela Memed. Já passei para a equipe, que te responde por aqui."), sem nenhum dado de
+    ("Entendi, é sobre o atestado para a academia. Já passei para a equipe, que te responde por aqui."), sem nenhum dado de
     saúde além do que ela escreveu (o prompt e o "Responder à IA");
   - **o detalhe novo vai para o mesmo pedido** (`sql/146`): o "Montar" diz ao prompt quando a conversa já tem um pedido
     com a equipe (a nota "🔔 Equipe acionada" das últimas 48 horas, sem resposta da clínica depois), e a IA chama a
@@ -8928,10 +8928,10 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
 - **Situação:** vigente. O código: o 10 ("Montar", "Verificar silêncio humano", "Agente IA", "Preparar a resposta",
   "Pedir outra resposta", a descrição da `acionar_equipe`, os nós novos "Juntar ao chamado aberto", "Já com a equipe?"
   e "Responder à IA (detalhe juntado)", o "Avisar equipe no WhatsApp", o "Responder à IA" e o "Registrar chamado no
-  painel") e o `sql/146`; os testes: os cenários `10_rubia_*` (o diálogo do caso, com nomes inventados) e o
+  painel") e o `sql/146`; os testes: os cenários `10_rubia_*` (o diálogo do caso, com frases inventadas) e o
   `10_chamado_juntar_teste.sql`.
 - **Código antigo:** —
-- **Origem:** o caso da clínica CLI-904 de 07/12/2026 e o pedido da clínica, trazidos pelo orquestrador.
+- **Origem:** o caso de uma clínica e o pedido dela, trazidos pelo orquestrador.
 - **Mapa:** [`atendimento.md`](mapa/atendimento.md), [`banco.md`](mapa/banco.md),
   [`funcionalidades.md`](mapa/funcionalidades.md) (4.02a e 4.18); a pesquisa e as regras em
   [`docs/front/rubia-naturalidade.md`](front/rubia-naturalidade.md).
