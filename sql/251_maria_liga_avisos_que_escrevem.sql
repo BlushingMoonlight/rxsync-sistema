@@ -1,10 +1,11 @@
 SET LOCAL lock_timeout = '5s';
 SET LOCAL statement_timeout = '60s';
 -- =====================================================================================================================
--- sql/251 · Liga os 4 avisos que fazem a Maria escrever à clínica (DEC-449). SÓ ENTRA COM A ORDEM DO JEAN.
+-- sql/251 · Liga os 4 avisos que fazem a Maria escrever à clínica (DEC-449), por ordem do Jean em 22/12/2026.
 -- O que é: o whatsapp.caiu, o whatsapp.voltou, o teste.acabando e o cliente.golive entram na maria_eventos da central_config, no
---   fim, sem tirar nenhum tipo e sem repetir. Do lado da Maria, os touch points deles já estão ligados desde 11/12/2026
---   (rxsync.whatsapp_caiu, rxsync.teste_acabando e rxsync.checkin): no Merge deste SQL, as mensagens passam a sair.
+--   fim, sem tirar nenhum tipo e sem repetir. Do lado da Maria, os touch points deles já estão ligados: desde 11/12/2026, o
+--   rxsync.whatsapp_caiu, o rxsync.teste_acabando e o rxsync.checkin; desde 22/12/2026, o rxsync.textos_fixos e o
+--   rxsync.teste_abertura. Com este SQL, as mensagens passam a sair.
 -- Só vale para o que acontecer daqui em diante: a queda, o fim de teste e o go-live de antes não geram aviso.
 -- Desligar é tirar o tipo da lista, num SQL por PR, ou desligar o touch point na Maria.
 -- Quem usa: os gatilhos do cadastro e da estado_workflows, e o workflow 44.

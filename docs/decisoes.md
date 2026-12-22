@@ -401,7 +401,7 @@ correspondente.
 | [DEC-429](#dec-429) | O custo da IA em reais, mostrar e avisar (`sql/239`): Métricas com toda a IA do 08 (atendimento das clínicas, assistente de gestão e da Central), cada provedor pelo seu preço (dólar por milhão de tokens por modelo e o `ia_dolar` na `central_config`); o aviso `ia_custo_mes` acima de R$ 300, uma vez por mês; nada é cortado | vigente | DEC-224 (substitui em parte), DEC-321 |
 | [DEC-430](#dec-430) | O custo da IA sem nada de fora (`sql/240`): o áudio e o documento do 10 (`whisper-1`, pelo preço por minuto, e `gpt-4o-mini`), o mini teste do 40 e a volta da reserva do 09 gravam na `ia_uso` pela `rx_ia_uso_registrar`; Métricas sem o "fica de fora" | vigente | DEC-429 |
 | [DEC-436](#dec-436) | O paciente não fica sem resposta quando o áudio não vira texto (o arquivo não baixa, ou a OpenAI recusa ou demora: o 10 continua), e o documento ilegível também avisa a equipe pelo "Precisa de você" | vigente | DEC-272 (complementa) |
-| [DEC-449](#dec-449) | A Maria escreve à clínica na queda do WhatsApp, no fim do teste e no go-live (`sql/251`), por ordem do Jean | vigente | DEC-279, DEC-447 (complementa) |
+| [DEC-449](#dec-449) | A Maria escreve à clínica na queda do WhatsApp, no fim do teste e no go-live (`sql/251`), ligada por ordem do Jean em 22/12/2026 | vigente | DEC-279, DEC-447 (complementa) |
 | [DEC-448](#dec-448) | O número da assistente nunca vai à Maria como se fosse o do dono, e quem pediu para parar é reconhecido, com ou sem o 9 (`sql/250`) | vigente | DEC-278, DEC-279 (complementa) |
 | [DEC-447](#dec-447) | O primeiro pagamento avisa a Maria, para ela parar (`sql/249`): o `cliente.pagou` entra na `maria_eventos`; o `cliente.cancelamento` fica de fora, porque faria ela escrever ao cliente | vigente | DEC-441 (complementa) |
 | [DEC-446](#dec-446) | Quem testa sabe que a assistente não responde ao celular que recebe os avisos (a dica do campo, o fim do primeiro acesso, o e-mail do go-live e a R-049); a R-011 diz que só o Reservio conecta direto; e o contexto da DEC-315 e da DEC-319 corrigido | vigente | DEC-443 (complementa) |
@@ -12482,21 +12482,22 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
 **A Maria escreve à clínica na queda do WhatsApp, no fim do teste e no go-live**
 - **Data:** 22/12/2026.
 - **Contexto:** do lado da Maria, as funções do WhatsApp que caiu, do teste acabando e do check-in estão ligadas desde
-  11/12/2026, mas a RXSync não mandava os avisos ([DEC-441](#dec-441)). A [DEC-447](#dec-447) ligou só o que faz ela parar.
-- **Decisão (`sql/251`, por ordem do Jean):** entram na `maria_eventos` o `whatsapp.caiu`, o `whatsapp.voltou`, o
+  11/12/2026, mas a RXSync não mandava os avisos ([DEC-441](#dec-441)). A [DEC-447](#dec-447) ligou só o que faz ela
+  parar. Em 22/12, o Jean ligou lá os textos aprovados e o teste de abertura, que dependem destes avisos.
+- **Decisão (`sql/251`, ligada por ordem do Jean em 22/12/2026):** entram na `maria_eventos` o `whatsapp.caiu`, o `whatsapp.voltou`, o
   `teste.acabando` e o `cliente.golive`:
   - **a queda:** ela explica na hora como reconectar e escreve mais uma vez em 1 hora, se não voltou; depois, o Jean é
     avisado. A volta não escreve a ninguém: só encerra o caso;
-  - **o fim do teste:** uma mensagem, 2 dias antes, perguntando como foi;
-  - **o go-live:** o check-in no 3º e no 30º dia e, com o teste de abertura ligado lá, o pedido de testar 15 minutos depois
-    de conectar.
+  - **o fim do teste:** uma mensagem, 2 dias antes, com o texto aprovado ([DEC-442](#dec-442));
+  - **o go-live:** o pedido de testar, 15 minutos depois de conectar, com o texto aprovado, e o check-in no 3º e no 30º dia.
   A mensagem vai ao WhatsApp do dono, nunca ao número que a assistente atende ([DEC-448](#dec-448)). Com o número da
-  assistente como único da conta, o aviso vai sem telefone e serve só para a Maria saber.
+  assistente como único da conta, o aviso vai sem telefone: só os dois textos aprovados podem sair, e por outro número em
+  que a pessoa já converse com ela.
 - **Por quê:** a clínica que cai ou termina o teste em silêncio vai embora sem ninguém saber.
 - **Descartado:** avisar pelo que já aconteceu (a queda e o go-live de antes não geram aviso).
 - **Situação:** vigente. Aplicada no `sql/251`; teste `44_maria_liga_avisos_sql251_teste.sql`.
 - **Código antigo:** nenhum.
-- **Origem:** o pedido do orquestrador de 22/12/2026, com a ordem de ligar do Jean.
+- **Origem:** o pedido do orquestrador e a ordem do Jean, os dois de 22/12/2026.
 - **Mapa:** [site](mapa/site.md), [banco](mapa/banco.md), [funcionalidades](mapa/funcionalidades.md)
 
 ### DEC-448
