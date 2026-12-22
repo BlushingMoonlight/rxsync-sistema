@@ -401,6 +401,7 @@ correspondente.
 | [DEC-429](#dec-429) | O custo da IA em reais, mostrar e avisar (`sql/239`): Métricas com toda a IA do 08 (atendimento das clínicas, assistente de gestão e da Central), cada provedor pelo seu preço (dólar por milhão de tokens por modelo e o `ia_dolar` na `central_config`); o aviso `ia_custo_mes` acima de R$ 300, uma vez por mês; nada é cortado | vigente | DEC-224 (substitui em parte), DEC-321 |
 | [DEC-430](#dec-430) | O custo da IA sem nada de fora (`sql/240`): o áudio e o documento do 10 (`whisper-1`, pelo preço por minuto, e `gpt-4o-mini`), o mini teste do 40 e a volta da reserva do 09 gravam na `ia_uso` pela `rx_ia_uso_registrar`; Métricas sem o "fica de fora" | vigente | DEC-429 |
 | [DEC-436](#dec-436) | O paciente não fica sem resposta quando o áudio não vira texto (o arquivo não baixa, ou a OpenAI recusa ou demora: o 10 continua), e o documento ilegível também avisa a equipe pelo "Precisa de você" | vigente | DEC-272 (complementa) |
+| [DEC-437](#dec-437) | O segundo arquivo ou áudio que a assistente não leu (`sql/245`): com o "Precisa de você" já resolvido, abre outro e avisa; a pessoa recebe resposta de novo, menos nos arquivos em sequência; e a falha em série da leitura (3 seguidas) avisa a RXSync na Central, uma vez por dia | vigente | DEC-272 (substitui em parte: a marca de 24 horas), DEC-436 (complementa) |
 | [DEC-425](#dec-425) | Três defeitos dos Leads da Central (`sql/234`): a clínica ligada a dois leads aparece uma vez só, com a contagem pela mesma conta (#525); a clínica interna nunca é a conta igual (#511); o lead antigo do mesmo telefone vira o lead repetido da conta só depois do e-mail confirmado, sem a conta herdar nada (#509) | vigente | DEC-396, DEC-407 (complementa) |
 | [DEC-423](#dec-423) | A vigia do 23 avisa o Jean quando não pede o connect por falta do token da instância (o "Notificar (retomada sem token)") e o "reconectado" diz se a volta veio depois do connect; o simulador passa o `queryReplacement` em texto como o n8n (separado pelas vírgulas) e os cenários de exclusão conferem o `ok`; criar workflow tenta de novo depois de procurar pelo nome (`criarWorkflow`) | vigente | — |
 | [DEC-422](#dec-422) | Os Leads da Central com o "Ver mais" (de 100 em 100, `sql/232`), o `#leads/c-CLI-…` abrindo a ficha e o diálogo do "Excluir a clínica" no lead repetido dizendo, pelos códigos, qual lead sai e qual conta continua igual | vigente | — |
@@ -12544,6 +12545,40 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
 - **Origem:** a decisão do Jean de 11/12/2026, 14h45; os Termos (o item 8, os 15% mantidos e nenhum aviso no painel),
   a decisão dele de 21/12/2026, 18h40.
 - **Mapa:** [banco](mapa/banco.md), [central](mapa/central.md), [financeiro](mapa/financeiro.md), [funcionalidades](mapa/funcionalidades.md)
+
+### DEC-437
+**O segundo arquivo que a assistente não leu não fica em silêncio, e a falha em série da leitura avisa a RXSync**
+- **Data:** 22/12/2026.
+- **Contexto:** a marca `10_arquivo` (DEC-272) valia 24 horas por conversa. O segundo arquivo ou áudio que não desse para
+  ler, sem texto junto, não tinha resposta nem aviso, mesmo com o "Precisa de você" anterior já resolvido pela equipe. E,
+  desde a DEC-436, a falha do áudio não para mais a execução: o 01 deixou de avisar a RXSync, e a OpenAI podia ficar fora
+  por horas sem ninguém da RXSync saber.
+- **Decisão (`sql/245` e o workflow 10):**
+  - **a equipe:** sem chamado aberto, o arquivo novo abre outro e a clínica é avisada. Com o chamado aberto, nenhum aviso
+    repetido. "Aberto" é o das últimas 48 horas, como o painel mostra (DEC-307): um mais velho sumiu da tela da equipe e
+    não segura o aviso;
+  - **a pessoa:** recebe resposta de novo, menos no arquivo em sequência, que é o que chega a menos de 10 minutos da
+    última resposta com o chamado aberto. Os 10 minutos são os que o 10 já usa para juntar o texto e a foto da mesma vez
+    (DEC-272): quem manda 5 fotos seguidas não recebe 5 "Recebi". Se o banco falhar nessa hora, a pessoa recebe a resposta.
+    O silêncio só vale com a conversa já respondida: no começo dela, dois arquivos seguidos se cruzam (a resposta ao primeiro
+    é descartada porque chegou o segundo), e a marca diz que o 10 ia responder, não que respondeu; aí a IA responde ao segundo;
+  - **a falha em série:** o nó "Contar falhas da leitura" conta as falhas seguidas do áudio e do documento, cada um a sua
+    conta, de todas as clínicas juntas. Na **terceira**, a Central recebe o aviso `leitura_falhou_seguidas` ("Pede ação",
+    Alertas), uma vez por dia e por tipo; o acerto zera;
+  - **o texto do aviso à clínica** diz "mandou um áudio para a equipe ouvir" quando foi áudio.
+- **Por que 3:** uma falha pode ser um arquivo ruim, e duas, o mesmo arquivo mandado de novo. Três seguidas, sem nenhum
+  acerto no meio e somando todas as clínicas, já apontam para a OpenAI, o crédito ou a chave. É o mesmo número da volta ao
+  normal das falhas (3 rodadas seguidas, DEC-349). Um número maior demoraria demais com o movimento de hoje.
+- **Descartado:** contar pela `ia_uso` (guarda o total do dia, não a sequência, e o áudio e o documento só entram nela com a
+  DEC-430); avisar pela porcentagem de falhas (com poucos áudios por dia, não diz nada); responder a todo arquivo da
+  sequência (volta o "Recebi" repetido que a DEC-272 tirou).
+- **Consequências:** uma pessoa que mande 3 vezes um arquivo estragado, sem outro áudio certo no meio, gera um aviso à toa,
+  no máximo um por dia.
+- **Situação:** vigente. Aplicada no `sql/245` e no workflow 10; teste `80_arquivo_e_leitura_sql245_teste.sql` e cenários
+  `10_arquivo_*`, `10_corrida_*` e `10_leitura_*`.
+- **Código antigo:** a `rx_arquivo_para_equipe` do `sql/128`.
+- **Origem:** a revisão do #561, no pedido do orquestrador (22/12/2026).
+- **Mapa:** [atendimento](mapa/atendimento.md), [banco](mapa/banco.md), [central](mapa/central.md), [funcionalidades](mapa/funcionalidades.md)
 
 ### DEC-430
 **O custo da IA sem nada de fora (o áudio e o documento do 10, o mini teste do 40 e a volta da reserva do 09 na `ia_uso`)**
