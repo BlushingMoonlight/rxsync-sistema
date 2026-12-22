@@ -398,3 +398,4 @@ nunca o arquivo inteiro. "ver" aponta as decisões que completam ou substituem u
 - [DEC-447](decisoes.md#dec-447) O primeiro pagamento avisa a Maria, para ela parar (`sql/249`): o `cliente.pagou` entra na `maria_eventos`; o `cliente.cancelamento` fica de fora, porque faria ela escrever ao cliente · mapa: banco, funcionalidades, site
 - [DEC-448](decisoes.md#dec-448) O número da assistente nunca vai à Maria como se fosse o do dono, e quem pediu para parar é reconhecido, com ou sem o 9 (`sql/250`) · mapa: banco, site
 - [DEC-449](decisoes.md#dec-449) A Maria escreve à clínica na queda do WhatsApp, no fim do teste e no go-live (`sql/251`), ligada por ordem do Jean em 22/12/2026 · mapa: banco, funcionalidades, site
+- [DEC-451](decisoes.md#dec-451) O teste grátis conta a partir do dia combinado na Central, com a assistente já atendendo; o cadastro que espera esse dia não é cobrado nem apagado (`sql/253`) · mapa: banco, central, clientes, funcionalidades

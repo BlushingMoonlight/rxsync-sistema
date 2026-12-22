@@ -1,0 +1,68 @@
+{
+  "inicio": "Resolver inbox",
+  "itens": [
+    {}
+  ],
+  "fixos": {
+    "Um de cada vez": [
+      {
+        "cliente_id": "CLI-CNX-PRE",
+        "instancia": "cli-cnx-pre",
+        "nome_exibicao": "Clínica Conexão Pré",
+        "inbox_id_atual": "",
+        "email": "pre@clinica.test",
+        "modalidade": "teste",
+        "chave_interna": "",
+        "token_novo": "Abcdefghijkmnopqrstuvwxyz234",
+        "numero_cadastro": "41988880202",
+        "trial_marcado": "2026-01-10"
+      }
+    ],
+    "Estado da instância": [
+      {
+        "instance": {
+          "instanceName": "cli-cnx-pre",
+          "state": "open"
+        }
+      }
+    ],
+    "Buscar instância": [
+      {
+        "instance": {
+          "instanceName": "cli-cnx-pre",
+          "ownerJid": "5541988880202:3@s.whatsapp.net"
+        }
+      }
+    ],
+    "Buscar inboxes": [
+      {
+        "payload": [
+          {
+            "id": 7,
+            "name": "Outra Clínica",
+            "channel_type": "Channel::Api",
+            "webhook_url": "https://evo.test/chatwoot/webhook/cli-cnx-pre"
+          }
+        ]
+      }
+    ]
+  },
+  "seguir": true,
+  "ate": "Ler FAQ",
+  "_sobre": "Workflow 23 (DEC-451, sql/253): conectou depois do dia combinado. Esperado: os 7 dias de sempre, contados da conexão, como na clínica comum. (antes: psql -f scripts/cenarios/23_conexao_dados.sql -c \"UPDATE cadastro SET numero_whatsapp = '41988880202' WHERE cliente_id = 'CLI-CNX-PRE'\")",
+  "_depois_sql": "SELECT ativo, status, trial_fim, trial_fim = ((now() AT TIME ZONE 'America/Sao_Paulo')::date + 7)::text AS sete_dias FROM cadastro WHERE cliente_id = 'CLI-CNX-PRE'",
+  "_espera": [
+    "\"sete_dias\":true"
+  ],
+  "_nao_espera": [
+    "\"sete_dias\":false"
+  ],
+  "simular": {
+    "Desconectar o outro número (go-live)": [
+      {
+        "status": "SUCCESS"
+      }
+    ]
+  },
+  "mostrar_corpo_http": true
+}
