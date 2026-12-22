@@ -389,3 +389,4 @@ nunca o arquivo inteiro. "ver" aponta as decisões que completam ou substituem u
 - [DEC-438](decisoes.md#dec-438) "Maria: avisada" só com o evento gravado por ela, e a fila que não perde o lead (`sql/246`) · mapa: banco, site
 - [DEC-439](decisoes.md#dec-439) Os 9 textos do lead quente e do teste em "Os modelos de mensagem" da Maria, palavra por palavra, e a configuração no teste: a clínica configura com a ajuda dela, e a equipe fazer é exceção, do Jean · mapa: funcionalidades, sistema
 - [DEC-440](decisoes.md#dec-440) O mini teste avisa a Maria 30 minutos depois da última mensagem (antes, 6 horas depois de começar), uma vez, e não avisa quem já criou a conta (`sql/247`) · mapa: banco, site
+- [DEC-441](decisoes.md#dec-441) Os avisos à Maria que faltavam para acompanhar o teste (`sql/248`): o `cliente.pagou`, a hora do go-live e a clínica que só tem o WhatsApp da assistente, com o telefone nulo; desligados · mapa: banco, clientes, financeiro, funcionalidades, site
