@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 10 (DEC-282, pedido do Jean de 05/12/2026): a pessoa mandou a foto de um pedido de exame com uma pergunta, e a IA escreveu que não consegue abrir o arquivo. Esperado: a frase de incapacidade sai no \"Preparar a resposta\"; o agradecimento e o resto seguem, em dois balões. Dados inventados.",
+  "_sobre": "Workflow 10 (DEC-282): a pessoa mandou a foto de um pedido de exame com uma pergunta, e a IA escreveu que não consegue abrir o arquivo. Esperado: a frase de incapacidade sai no \"Preparar a resposta\"; o agradecimento e o resto seguem, em dois balões. Dados inventados.",
   "inicio": "Preparar a resposta",
   "itens": [
     {
