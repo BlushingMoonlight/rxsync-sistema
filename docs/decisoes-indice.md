@@ -400,3 +400,4 @@ nunca o arquivo inteiro. "ver" aponta as decisões que completam ou substituem u
 - [DEC-449](decisoes.md#dec-449) A Maria escreve à clínica na queda do WhatsApp, no fim do teste e no go-live (`sql/251`), ligada por ordem do Jean em 22/12/2026 · mapa: banco, funcionalidades, site
 - [DEC-450](decisoes.md#dec-450) O aviso de clínica parada não se perde quando a primeira entrega falha, e a conferência da indicação reconhece o mesmo celular com ou sem o 9 (`sql/252`) · mapa: banco, clientes, financeiro, site
 - [DEC-451](decisoes.md#dec-451) O teste grátis conta da volta da clínica, calculada pela agenda dela e recalculada até o dia chegar; o cadastro que espera a volta não é cobrado nem apagado (`sql/253`) · mapa: banco, central, clientes, funcionalidades
+- [DEC-452](decisoes.md#dec-452) O limite de 3 avisos à Maria da clínica parada vale depois da entrega, e o mesmo celular com e sem o 9 é um lead só na Central (`sql/254`) · mapa: banco, central, clientes, site
