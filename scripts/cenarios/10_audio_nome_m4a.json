@@ -1,0 +1,22 @@
+{
+  "_sobre": "Workflow 10 (DEC-434): um m4a com o nome .oga por engano vale pelo começo do arquivo. Esperado: audio.m4a (audio/mp4).",
+  "inicio": "Nomear o áudio",
+  "itens": [
+    {
+      "json": {},
+      "binary": {
+        "data": {
+          "data": "AAAAIGZ0eXBNNEEgaW52ZW50YWRv",
+          "fileName": "voz.oga",
+          "fileExtension": "oga",
+          "mimeType": "application/octet-stream"
+        }
+      }
+    }
+  ],
+  "ate": "Nomear o áudio",
+  "_espera": [
+    "\"nome\":\"audio.m4a\"",
+    "\"tipo\":\"audio/mp4\""
+  ]
+}
