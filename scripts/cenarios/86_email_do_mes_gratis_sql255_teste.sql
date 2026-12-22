@@ -1,4 +1,4 @@
--- Teste do sql/255 (DEC-454): o e-mail à clínica que ganhou 1 mês grátis por indicar outra. Num banco LOCAL com
+-- Teste do sql/255 e do sql/257 (DEC-454 e DEC-457): o e-mail à clínica que ganhou 1 mês grátis por indicar outra. Num banco LOCAL com
 -- instalacao/, sql/historico/ e sql/ aplicados (o banco-modelo dos cenários serve), rodado da raiz do repositório (o \i).
 -- Tudo roda numa transação desfeita no fim; as clínicas, os endereços e as cobranças são inventados.
 -- Confere: o ganho antigo não manda nada; o texto certo e exato para cada forma de pagar; o primeiro só depois que a
@@ -43,6 +43,7 @@ SELECT 'CLI-T255-' || a, 'CLI-T255-' || b, 'X', 'pagou', now() - interval '8 day
 INSERT INTO indicacoes (quem_indicou, indicado, codigo, estado, pago_em, pagamento_id, mes_ganho_em)
 VALUES ('CLI-T255-X', 'CLI-T255-velha', 'X', 'mes_ganho', now() - interval '30 days', 'pay_velha', now() - interval '20 days');
 \i sql/255_email_do_mes_gratis.sql
+\i sql/257_aviso_do_mes_gratis_nao_se_perde.sql
 SELECT pg_temp.ok((SELECT count(*) = 0 FROM indicacao_emails), 'o sql/255 roda de novo e não cria e-mail para ganho antigo');
 UPDATE indicacoes SET estado = 'conferir', motivo = 'pix_combinado' WHERE indicado = 'CLI-T255-velha';
 SELECT pg_temp.ok((SELECT count(*) = 0 FROM indicacao_emails), 'o ganho antigo muda de estado: sem e-mail');
@@ -92,7 +93,17 @@ SELECT rx_indicacao_email_gravar((pg_temp.ind('CLI-T255-x1')).id, '', 'tempo esg
 SELECT pg_temp.ok((SELECT estado = 'mes_ganho' AND mes_ganho_em IS NOT NULL FROM pg_temp.ind('CLI-T255-x1')) AND (SELECT enviado_em IS NULL AND ultimo_erro = 'tempo esgotado' FROM pg_temp.mail('CLI-T255-x1')), 'a falha do e-mail não mexe no mês grátis');
 INSERT INTO r SELECT 'fim', * FROM rx_indicacao_emails_reservar(20, pg_temp.as_('09:00', 1));
 SELECT pg_temp.ok((SELECT count(*) = 1 AND bool_and(para = '' AND aviso_equipe LIKE '%CLI-T255-X%23 horas%tempo esgotado%Confira no Resend%continua valendo.') FROM r WHERE rodada = 'fim'), '23 horas: não tenta mais e avisa a equipe');
-SELECT pg_temp.ok((SELECT count(*) = 0 FROM rx_indicacao_emails_reservar(20, pg_temp.as_('09:45', 1))), 'e nunca mais, nem para a V já enviada');
+-- O sql/257: o aviso que não foi confirmado volta 30 minutos depois; o mês que deixou de valer não é dado como valendo.
+SELECT pg_temp.ok((SELECT encerrado_em IS NULL AND aviso_pendente = 'nao_confirmado' FROM pg_temp.mail('CLI-T255-x1')) AND (SELECT count(*) = 0 FROM rx_indicacao_emails_reservar(20, pg_temp.as_('09:15', 1))), 'o aviso ainda não saiu: fica pendente, seguro por 30 minutos');
+SELECT rx_asaas_foto_gravar('CLI-T255-x1', true, '[{"id": "pay_x1", "status": "REFUNDED", "valor": 299, "vencimento": "2026-12-01"}]');
+SELECT pg_temp.ok((SELECT count(*) = 1 AND bool_and(para = '' AND aviso_equipe LIKE '%CLI-T255-X%23 horas%se ele saiu.' AND aviso_equipe NOT LIKE '%valendo%') FROM rx_indicacao_emails_reservar(20, pg_temp.as_('09:31', 1))), 'a rodada caiu: o aviso volta; com o estorno, sem dizer que o mês vale');
+SELECT rx_asaas_foto_gravar('CLI-T255-x1', true, '[]');
+UPDATE indicacoes SET estado = 'nao_valeu' WHERE indicado = 'CLI-T255-x1';
+SELECT pg_temp.ok((SELECT count(*) = 1 AND bool_and(aviso_equipe LIKE '%se ele saiu.' AND aviso_equipe NOT LIKE '%valendo%') FROM rx_indicacao_emails_reservar(20, pg_temp.as_('10:02', 1))), 'a indicação em "não valeu": também sem a frase');
+UPDATE indicacoes SET estado = 'mes_ganho' WHERE indicado = 'CLI-T255-x1';
+SELECT pg_temp.ok(rx_indicacao_email_avisado(jsonb_build_array((pg_temp.ind('CLI-T255-x1')).id, (pg_temp.ind('CLI-T255-v1')).id)) = 1
+                  AND (SELECT encerrado_motivo = 'nao_confirmado' AND encerrado_em IS NOT NULL AND aviso_pendente = '' FROM pg_temp.mail('CLI-T255-x1')), 'o aviso saiu: agora o e-mail se encerra');
+SELECT pg_temp.ok((SELECT count(*) = 0 FROM rx_indicacao_emails_reservar(20, pg_temp.as_('10:45', 1))), 'e nunca mais, nem para a V já enviada');
 
 -- M e P: os dois meses da M na mesma foto; o e-mail só depois do DELETE.
 SELECT rx_asaas_foto_gravar('CLI-T255-M', true, jsonb_build_array(pg_temp.cob('pay_ma', 10, 'sub_m'), pg_temp.cob('pay_mb', 40, 'sub_m')));
@@ -115,7 +126,8 @@ INSERT INTO r SELECT 'cob', * FROM rx_indicacao_emails_reservar(20, pg_temp.as_(
 SELECT pg_temp.ok((SELECT count(*) = 1 AND bool_and(html LIKE '%<p>A clínica que você indicou pagou a primeira mensalidade e já passaram os 7 dias, então você ganhou 1 mês grátis. Ele vale para a sua próxima cobrança com vencimento daqui a 3 dias ou mais, que não vai sair. Obrigada pela indicação.</p>%'
                     AND html NOT LIKE '%Secreta%' AND html NOT LIKE '%R$%') FROM r WHERE rodada = 'cob' AND para = 'p@exemplo.invalid'), 'o primeiro texto, palavra por palavra');
 SELECT pg_temp.ok((SELECT count(*) = 1 FROM r WHERE rodada = 'cob' AND para = '' AND aviso_equipe LIKE '%CLI-T255-M%não tem e-mail válido%'), 'sem e-mail válido: o aviso à equipe');
-SELECT pg_temp.ok((SELECT count(*) = 0 FROM rx_indicacao_emails_reservar(20, pg_temp.as_('11:15'))), 'o aviso sai uma vez só');
+SELECT rx_indicacao_email_avisado(jsonb_build_array((pg_temp.ind('CLI-T255-m2')).id));
+SELECT pg_temp.ok((SELECT count(*) = 0 FROM rx_indicacao_emails_reservar(20, pg_temp.as_('11:15'))), 'confirmado, o aviso sai uma vez só');
 UPDATE cadastro SET email = 'm@exemplo.invalid' WHERE cliente_id = 'CLI-T255-M';
 SELECT pg_temp.ok((SELECT count(*) = 1 FROM rx_indicacao_emails_reservar(20, pg_temp.as_('11:20')) WHERE para = 'm@exemplo.invalid'), 'corrigido o e-mail, sai');
 

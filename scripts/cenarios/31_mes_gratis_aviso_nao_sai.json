@@ -1,0 +1,36 @@
+{
+  "_sobre": "Workflow 31 (DEC-457, sql/257): o aviso à equipe não sai (o 02 fora do ar): continua pendente e volta na rodada seguinte. Clínica inventada. (antes: psql -c \"INSERT INTO cadastro (cliente_id, email, nome_exibicao, status, modalidade) VALUES ('CLI-T255-W', 'w@exemplo.invalid', 'Clínica Exemplo W', 'Ativo', 'contratado'); INSERT INTO indicacoes (id, quem_indicou, indicado, codigo, estado) VALUES (990255, 'CLI-T255-W', 'CLI-T255-Z', 'X', 'pagou'); UPDATE indicacoes SET estado = 'mes_ganho', mes_ganho_em = now() WHERE id = 990255; UPDATE indicacao_emails SET aviso_pendente = 'sem_email', reservado_em = now() WHERE indicacao_id = 990255;\")",
+  "inicio": "Tem e-mail do mês grátis?",
+  "itens": [
+    {
+      "indicacao_id": 990255,
+      "para": "",
+      "assunto": "",
+      "html": "",
+      "aviso_equipe": "Clínica Exemplo W (CLI-T255-W) ganhou 1 mês grátis, mas não tem e-mail válido no cadastro."
+    }
+  ],
+  "mostrar_corpo_http": true,
+  "_espera": [
+    "Notificar (e-mail do mês grátis) ✗ FALHOU, seguiu",
+    "\"aviso_pendente\":\"sem_email\",\"ultimo_erro\":\"\""
+  ],
+  "_nao_espera": [
+    "🌐 POST https://api.resend.com/emails"
+  ],
+  "_depois_sql": "SELECT m.aviso_pendente, m.ultimo_erro, m.enviado_em IS NOT NULL AS enviado, i.estado FROM indicacao_emails m JOIN indicacoes i ON i.id = m.indicacao_id WHERE m.indicacao_id = 990255",
+  "falhar": [
+    "Notificar (e-mail do mês grátis)"
+  ],
+  "fixos": {
+    "Reservar e-mails do mês grátis": [
+      {
+        "indicacao_id": 990255,
+        "para": "",
+        "assunto": "",
+        "html": "",
+        "aviso_equipe": "Clínica Exemplo W (CLI-T255-W) ganhou 1 mês grátis, mas não tem e-mail válido no cadastro."
+      }
+    ]
+  }
+}
