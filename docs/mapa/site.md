@@ -158,9 +158,9 @@ flowchart LR
 | `whatsapp.caiu`, `whatsapp.voltou` | a vigia do 23 marca a queda real da clínica (a mesma do e-mail a ela) e a volta depois dela | `cliente_id` |
 | `cliente.golive` | o 23 grava a `data_golive`; leva também a hora, no `conectado_em` (`sql/248`, DEC-441) | `cliente_id` |
 | `cliente.pagou` | o primeiro pagamento (`asaas_ultimo_pagamento` ou o Pix combinado, `pagamento_fora_asaas`), uma vez, com o `pago_em` e o plano, sem valor (`sql/248`, DEC-441); na `maria_eventos` desde o `sql/249` (DEC-447), só para a Maria parar | `cliente_id` |
-| `cliente.cancelamento` | a exclusão da conta confirmada pelo painel (`conta_exclusoes`) | `cliente_id` |
-| `cliente.parou` | uma vez por dia, no lote do 44 (`rx_maria_parados`): no ar há 7 dias ou mais e sem mensagens de 7 a 30 dias | `cliente_id` |
-| `cobranca.atrasada` | o 31 grava o aviso de atraso (`rx_maria_cobranca_atrasada`), com o link oficial do Asaas | `cliente_id` |
+| `cliente.cancelamento` | a exclusão da conta confirmada pelo painel (`conta_exclusoes`), com o `em_teste` de quem estava no teste grátis; na `maria_eventos` desde o `sql/256` (DEC-455) | `cliente_id` |
+| `cliente.parou` | uma vez por dia, no lote do 44 (`rx_maria_parados`): a clínica contratada, que não pediu para sair, ao chegar a 14 dias sem mensagens, sem contar o feriado e as férias da agenda, e só depois da data em `44_parados`, `desde`; na `maria_eventos` desde o `sql/256` (DEC-455) | `cliente_id` |
+| `cobranca.atrasada` | o 31 grava o aviso de atraso (`rx_maria_cobranca_atrasada`), com os dias, o vencimento e o link do Asaas, um por cobrança; na `maria_eventos` desde o `sql/256` (DEC-455) | `cliente_id` |
 
 - **O lead novo vai sempre com a chave (DEC-261, `sql/123`):** com a `maria_url` e a `maria_eventos_chave` na
   `config_segredos`, a `ficha.iniciada`, o `mini_teste.concluido` e o `formulario.enviado` entram na fila sem depender
@@ -822,7 +822,7 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-450](../decisoes.md#dec-450) · O `onboarding.parado` conferido na fila pela mesma regra que o cria (`sql/252`)
 - [DEC-449](../decisoes.md#dec-449) · O `whatsapp.caiu`, o `whatsapp.voltou`, o `teste.acabando` e o `cliente.golive` na `maria_eventos` (`sql/251`)
 - [DEC-448](../decisoes.md#dec-448) · O número da assistente e o de quem pediu para parar comparados com ou sem o 9 (`sql/250`)
-- [DEC-447](../decisoes.md#dec-447) · O `cliente.pagou` na `maria_eventos` (`sql/249`); o `cliente.cancelamento` continua fora
+- [DEC-447](../decisoes.md#dec-447) · O `cliente.pagou` na `maria_eventos` (`sql/249`); o `cliente.cancelamento` entrou no `sql/256` (DEC-455)
 - [DEC-441](../decisoes.md#dec-441) · O `cliente.pagou`, a hora do go-live e os avisos com o telefone nulo (`sql/248`), desligados
 - [DEC-440](../decisoes.md#dec-440) · O mini teste avisa a Maria 30 minutos depois da última mensagem, e não avisa quem já criou a conta (`sql/247`)
 - [DEC-439](../decisoes.md#dec-439) · A API oficial e o iClinic no FAQ (R-046 e R-047), e o mini teste (40) que não afirma integração que não existe
@@ -837,6 +837,7 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-348](../decisoes.md#dec-348) · Liga o aviso à Maria de quem criou a conta e parou no meio do cadastro (`sql/191`): o `onboarding.parado` na `maria_eventos` e a chave `retomada_maria_conectar`
 - [DEC-291](../decisoes.md#dec-291) · O chat do site ligado do lado da RXSync (`sql/144`, o último da ordem do Merge, depois de a Maria ler a base legal: o `chat.iniciado` na `maria_eventos`); sem a caixa (`sql/143`) (a base legal do pedido do titular, `base_legal` no pedido e no `consentimento` do evento); sem o nome da Maria e sem "assistente virtual" na janela ("RXSync" e "Atendimento automatizado"); sem o atalho para o chat da equipe; fora do ar, o formulário de contato (numa aba nova nas páginas com `data-chat-fora`); o estado espera 5 segundos e é perguntado de novo a cada abertura até o "sim", sem campo para escrever enquanto espera; na Central, "Pediu resposta"; Política v31 (o "pedido no chat do site" e o "chat da equipe" com nomes distintos)
 - [DEC-267](../decisoes.md#dec-267) · O e-mail do lead ao Jean com o link do lead na Central e o teto de 30 por dia, com um resumo
+- [DEC-455](../decisoes.md#dec-455) · O cancelamento, a parada aos 14 dias e a mensalidade em atraso na `maria_eventos` (`sql/256`)
 - [DEC-279](../decisoes.md#dec-279) · Os avisos das clínicas clientes à Maria pela `maria_saida` (`sql/135`, o PR 17): 8 tipos, desligados; o 44 roda a `rx_maria_parados` uma vez por dia
 - [DEC-303](../decisoes.md#dec-303) · O workflow 47 e a `parar-de-receber.html`: a retomada do cadastro por e-mail (`sql/153`), com o "não quero receber" e a consulta à Maria; nasce desligado (o CP-6)
 - [DEC-309](../decisoes.md#dec-309) · O mini teste (40) grava o consumo do cache de prompt da OpenAI no teste, só números, sem mudar o pedido à OpenAI (`sql/156`)

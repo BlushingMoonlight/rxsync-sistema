@@ -27,7 +27,7 @@ este resumo divergir delas, valem elas. As decisões, uma linha cada, estão no 
 - DEC-237 a 243: os Termos v10, a credencial única do Postgres (risco aceito), o padrão de nomes da #265, as respostas
   do redesenho (`docs/front/redesenho.md`) e o código do WhatsApp que não vem (`sql/116`). DEC-248: as telas do Reservio
   no padrão do painel (#223, fechada em 05/12, `sql/118`).
-- O plano da Maria (DEC-258 a 261, 266 a 269, 278 e 279; `sql/121` a `sql/127`, `sql/134` e `sql/135`; workflows 44, 45
+- O plano da Maria (DEC-258 a 261, 266 a 269, 278 e 279; `sql/121` a `sql/127`, `sql/134`, `sql/135` e `sql/256`; workflows 44, 45
   e 46): o `maria/conhecimento.md`, a caixa do WhatsApp, a fila `maria_saida`, o lead novo sempre com e-mail ao Jean e à
   Maria, os leads na Central, o chat da Maria no site, a pessoa que saiu e os avisos das clínicas clientes. Tudo o que
   fala com a Maria nasce desligado (J-87).

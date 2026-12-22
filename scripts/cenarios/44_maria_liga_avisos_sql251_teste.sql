@@ -9,7 +9,7 @@ BEGIN IF NOT COALESCE(p, false) THEN RAISE EXCEPTION 'ERRO: %', p_msg; END IF; R
 CREATE FUNCTION pg_temp.lista() RETURNS text[] LANGUAGE sql AS $$
   SELECT string_to_array(valor, ',') FROM central_config WHERE chave = 'maria_eventos' $$;
 SELECT pg_temp.ok(pg_temp.lista() @> ARRAY['whatsapp.caiu', 'whatsapp.voltou', 'teste.acabando', 'cliente.golive', 'cliente.pagou', 'onboarding.parado', 'chat.iniciado', 'ficha.concluida'], 'os 4 entram, e os de antes ficam');
-SELECT pg_temp.ok(NOT pg_temp.lista() && ARRAY['cliente.cancelamento', 'cliente.parou', 'cobranca.atrasada'], 'os outros continuam desligados');
+SELECT pg_temp.ok(pg_temp.lista() @> ARRAY['cliente.cancelamento', 'cliente.parou', 'cobranca.atrasada'], 'os outros entraram no sql/256 (DEC-455)');
 
 -- Desligado de novo, para criar uma clínica com a queda, o go-live e o aviso de fim de teste de antes de ligar.
 UPDATE central_config SET valor = 'onboarding.parado,cliente.pagou' WHERE chave = 'maria_eventos';
