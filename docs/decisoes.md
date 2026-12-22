@@ -12499,7 +12499,7 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
     `usage.seconds`, se vier, ou essa medida; os tokens não são gravados (o modelo cairia em "sem preço"). O nó roda ao
     lado, continua se falhar e não muda o caminho da mensagem;
   - o preço do `whisper-1` fica na `central_config`, para as linhas da `ia_uso` de antes da troca.
-- **Por quê:** sem a troca, o áudio dos pacientes para em 26/02/2027. Sai num PR separado do `gpt-6-luna` para não esperar
+- **Por quê:** sem a troca, o áudio dos pacientes para em 26/02/2027. Sai num PR separado do `gpt-6-luna` (o #557) para não esperar
   o ensaio dos modelos de conversa, que não cobre áudio.
 - **Descartado:** gravar os tokens do áudio (o preço é por minuto); calcular a duração pelos tokens (a OpenAI não publica
   a relação).
