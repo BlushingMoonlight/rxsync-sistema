@@ -401,6 +401,7 @@ correspondente.
 | [DEC-429](#dec-429) | O custo da IA em reais, mostrar e avisar (`sql/239`): Métricas com toda a IA do 08 (atendimento das clínicas, assistente de gestão e da Central), cada provedor pelo seu preço (dólar por milhão de tokens por modelo e o `ia_dolar` na `central_config`); o aviso `ia_custo_mes` acima de R$ 300, uma vez por mês; nada é cortado | vigente | DEC-224 (substitui em parte), DEC-321 |
 | [DEC-430](#dec-430) | O custo da IA sem nada de fora (`sql/240`): o áudio e o documento do 10 (`whisper-1`, pelo preço por minuto, e `gpt-4o-mini`), o mini teste do 40 e a volta da reserva do 09 gravam na `ia_uso` pela `rx_ia_uso_registrar`; Métricas sem o "fica de fora" | vigente | DEC-429 |
 | [DEC-436](#dec-436) | O paciente não fica sem resposta quando o áudio não vira texto (o arquivo não baixa, ou a OpenAI recusa ou demora: o 10 continua), e o documento ilegível também avisa a equipe pelo "Precisa de você" | vigente | DEC-272 (complementa) |
+| [DEC-438](#dec-438) | "Maria: avisada" só com o evento gravado por ela, e a fila que não perde o lead (`sql/246`) | vigente | DEC-272 (complementa) |
 | [DEC-434](#dec-434) | O áudio dos pacientes no `gpt-transcribe` (`sql/243`): sai o `whisper-1`, que a OpenAI desliga em 26/02/2027; o preço por minuto no custo do mês, com a duração lida no próprio arquivo quando a resposta traz só tokens | vigente | DEC-430 (substitui em parte: o modelo do áudio) |
 | [DEC-435](#dec-435) | A leitura de foto e PDF dos pacientes no `gpt-6-luna` (`sql/244`): sai o `gpt-4o-mini`, que a OpenAI desliga em 14/01/2027; os preços novos no custo do mês; se a leitura falhar, o atendimento segue e a pessoa recebe resposta | vigente | DEC-430 (substitui em parte: o modelo do documento) |
 | [DEC-437](#dec-437) | O segundo arquivo ou áudio que a assistente não leu (`sql/245`): com o "Precisa de você" já resolvido, abre outro e avisa; a pessoa recebe resposta de novo, menos nos arquivos em sequência; e a falha em série da leitura (3 seguidas) avisa a RXSync na Central, uma vez por dia | vigente | DEC-272 (substitui em parte: a marca de 24 horas), DEC-436 (complementa) |
@@ -12461,6 +12462,23 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
 - **Código antigo:** nenhum.
 - **Origem:** a revisão do #558, no pedido do orquestrador (22/12/2026).
 - **Mapa:** [atendimento](mapa/atendimento.md), [funcionalidades](mapa/funcionalidades.md)
+
+### DEC-438
+**"Maria: avisada" só com o evento gravado por ela, e a fila que não perde o lead**
+- **Data:** 22/12/2026.
+- **Contexto:** em 21/12 a Maria respondeu 500 a todos os eventos por horas. A fila guardou tudo, mas a Central mostrou
+  "Maria: avisada" na hora em que o evento entrou na fila (a `rx_central_leads` lia o `criado_em`), ninguém foi avisado
+  da falha, e a espera dobrada já ia em 17 horas.
+- **Decisão (`sql/246`, o workflow 44 e os Leads):**
+  - **avisada** é só o 200 ou o 202 com o `recebido: true` da Maria; antes disso, a linha do tempo diz "não recebeu", com
+    "na fila", "tentando de novo" ou "não avisada" e o código;
+  - **de novo:** a espera cresce até 1 hora (6 horas depois do 3º dia), até 7 dias ou 100 tentativas; o 401 e o 403
+    também tentam de novo (a chave se conserta, o lead perdido não);
+  - **o aviso:** uma vez na 5ª falha seguida (cerca de 15 minutos) ou no 1º 401 ou 403, e outra quando a fila desiste;
+  - **o evento velho:** o que perdeu a razão de ser enquanto esperava fica como `venceu` e não vai.
+- **Por quê:** a tela dizia que o lead estava atendido quando ninguém sabia dele.
+- **Descartado:** um estado novo no site (a Central já mostra, entre parênteses, o que o servidor manda; os rótulos
+  próprios ficam para um PR no `rxsync`); reenviar à mão (o mesmo evento_id já impede o repetido).
 
 ### DEC-427
 **O programa de indicação liga (a parte 4 da DEC-297)**
