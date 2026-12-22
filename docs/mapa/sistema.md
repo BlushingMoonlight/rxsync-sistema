@@ -231,7 +231,9 @@ flowchart LR
   desligada; senão, a OpenAI de hoje. Na dúvida (o banco sem resposta), a OpenAI.
 - **O cache:** as instruções vêm em duas partes (o texto fixo e o que vale só para esta mensagem); o 08 põe o ponto de
   cache no fim do texto fixo e na última mensagem. O consumo (entrada, saída, cache lido e cache gravado) fica na
-  `ia_uso`, só números, por dia, por 13 meses.
+  `ia_uso`, só números, por dia, por 13 meses. Desde a DEC-429 (`sql/239`), a mesma `rx_ia_uso_registrar` confere o
+  custo do mês e grava o aviso `ia_custo_mes` na Central quando passa de R$ 300 (uma vez por mês; nada é cortado), e
+  Métricas mostra o custo em reais, cada provedor pelo seu preço.
 - **A credencial** "API do Claude (RXSync)" é do tipo oficial do n8n para a Anthropic (`anthropicApi`); os nós do
   Claude no 08 e no 09 a usam pelo tipo (`predefinedCredentialType`), com o cabeçalho `anthropic-version` no próprio
   nó. O id entrou por PR (`scripts/ia_credencial.mjs` grava o id e o tipo); sem ele, a publicação deixaria o 06, o 08, o
@@ -369,3 +371,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-349](../decisoes.md#dec-349) · A falha só "Voltou a funcionar" depois de 3 rodadas com sucesso seguidas do mesmo workflow (os nós "Conferir erros da rodada" e "Registrar rodada com sucesso", `sql/192`), nunca por silêncio; substitui a DEC-346 nessa parte
 - [DEC-346](../decisoes.md#dec-346) · A falha avisa como a da Maria: uma vez e a cada 6 horas se continua (`sql/189`); o "Voltou a funcionar" por 6 horas sem repetir foi substituído pela DEC-349; nada ao WhatsApp
 - [DEC-326](../decisoes.md#dec-326) · O workflow 03 apaga as propostas do assistente de gestão 2 dias depois da criação (`sql/173`)
+- [DEC-429](../decisoes.md#dec-429) · O custo da IA em reais, mostrar e avisar (`sql/239`): Métricas com o custo de toda a IA do 08, cada provedor pelo seu preço (dólar por milhão de tokens por modelo e o `ia_dolar`), e o aviso `ia_custo_mes` quando o mês passa de R$ 300, uma vez por mês; nada é cortado
