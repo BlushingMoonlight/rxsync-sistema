@@ -9,10 +9,10 @@ CREATE FUNCTION pg_temp.n(p_tipo text, p_cli text) RETURNS int LANGUAGE sql AS $
 CREATE FUNCTION pg_temp.d(p_tipo text, p_cli text) RETURNS jsonb LANGUAGE sql AS $$ SELECT corpo FROM maria_saida WHERE tipo = p_tipo AND ref_externa = p_cli $$;
 SELECT pg_temp.ok((SELECT valor NOT LIKE '%cliente.pagou%' AND descricao LIKE '%cliente.pagou%' FROM central_config WHERE chave = 'maria_eventos'), 'nasce desligado, e a descrição diz que existe');
 DELETE FROM maria_saida; DELETE FROM maria_bloqueados;
-INSERT INTO cadastro (cliente_id, status, ativo, modalidade, plano, telefone, dono_whatsapp, numero_whatsapp, representante_nome, email, data_aceite, interna)
-VALUES ('CLI-T248-A', 'Em implantação', 'NAO', 'teste', 'Gestão', '48984124801', '48984124802', '5548984124801', 'Dona Inventada', 'a248@exemplo.test', '2026-12-20 10:00', ''),
-       ('CLI-T248-B', 'Em implantação', 'NAO', 'teste', '', '48984124811', '', '48984124811', 'Dono Inventado', 'b248@exemplo.test', '2026-12-20 10:00', ''),
-       ('CLI-T248-C', 'Em teste', 'SIM', 'teste', 'Gestão', '48984124821', '', '48984124821', 'Interna', 'c248@exemplo.test', '2026-12-20 10:00', 'SIM');
+INSERT INTO cadastro (cliente_id, status, ativo, modalidade, plano, telefone, dono_whatsapp, numero_whatsapp, representante_nome, _nome_fantasia, email, data_aceite, interna)
+VALUES ('CLI-T248-A', 'Em implantação', 'NAO', 'teste', 'Gestão', '48984124801', '48984124802', '5548984124801', 'Dona Inventada', 'Clínica Inventada', 'a248@exemplo.test', '2026-12-20 10:00', ''),
+       ('CLI-T248-B', 'Em implantação', 'NAO', 'teste', '', '48984124811', '', '48984124811', 'Dono Inventado', 'Clínica Inventada', 'b248@exemplo.test', '2026-12-20 10:00', ''),
+       ('CLI-T248-C', 'Em teste', 'SIM', 'teste', 'Gestão', '48984124821', '', '48984124821', 'Interna', 'Clínica Inventada', 'c248@exemplo.test', '2026-12-20 10:00', 'SIM');
 
 -- 1) desligado: nada entra
 UPDATE cadastro SET asaas_ultimo_pagamento = '2026-12-22' WHERE cliente_id LIKE 'CLI-T248-%';
@@ -27,6 +27,10 @@ SELECT pg_temp.ok(pg_temp.d('cliente.golive', 'CLI-T248-A')->'dados' @> '{"goliv
 SELECT pg_temp.ok(pg_temp.d('cliente.golive', 'CLI-T248-A') #>> '{pessoa,telefone}' = '5548984124802', 'com o WhatsApp do dono, vai o do dono');
 SELECT pg_temp.ok(pg_temp.n('cliente.golive', 'CLI-T248-B') = 1 AND pg_temp.d('cliente.golive', 'CLI-T248-B')->'pessoa'->'telefone' = 'null'::jsonb
   AND pg_temp.d('cliente.golive', 'CLI-T248-B')::text NOT LIKE '%984124811%', 'só com o da assistente: vai pelo código, sem o número');
+SELECT pg_temp.ok(pg_temp.d('cliente.golive', 'CLI-T248-B')->'pessoa' = '{"nome": null, "telefone": null, "email": null}' AND pg_temp.d('cliente.golive', 'CLI-T248-B')->'empresa' = '{"nome": null}'
+  AND pg_temp.d('cliente.golive', 'CLI-T248-B')::text NOT LIKE '%b248@exemplo.test%' AND pg_temp.d('cliente.golive', 'CLI-T248-B')::text NOT LIKE '%Inventad%', 'e sem o nome, o e-mail nem a clínica');
+SELECT pg_temp.ok(pg_temp.d('cliente.golive', 'CLI-T248-A') #>> '{pessoa,nome}' = 'Dona Inventada' AND pg_temp.d('cliente.golive', 'CLI-T248-A') #>> '{pessoa,email}' = 'a248@exemplo.test'
+  AND pg_temp.d('cliente.golive', 'CLI-T248-A') #>> '{empresa,nome}' = 'Clínica Inventada', 'com o WhatsApp do dono, o nome, o e-mail e a clínica continuam');
 
 -- 3) o fim do teste, a queda e o cancelamento de quem só tem o da assistente
 UPDATE cadastro SET trial_aviso = '2026-12-26' WHERE cliente_id = 'CLI-T248-B';

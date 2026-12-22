@@ -7,7 +7,7 @@ SET LOCAL statement_timeout = '60s';
 --   2) o cliente.golive leva o conectado_em, com a hora (o golive_em é só o dia);
 --   3) a clínica que só tem o WhatsApp da assistente (a conta nova: o da clínica é o único) não gerava aviso nenhum. Agora
 --      o teste.acabando, o whatsapp.caiu, o whatsapp.voltou, o cliente.golive, o cliente.pagou e o cliente.cancelamento vão
---      com o telefone nulo, só com o código: a Maria sabe o que aconteceu e nunca recebe o número da assistente. O
+--      sem telefone, nome, e-mail nem clínica, só com o código: a Maria sabe o que aconteceu e nunca recebe o número da assistente. O
 --      onboarding.parado, que está ligado, o cliente.parou e a cobranca.atrasada não mudam.
 -- NADA LIGA AQUI: a maria_eventos não ganha tipo nenhum; o cliente.pagou só pode entrar nela depois de a Maria conhecer o
 -- tipo (antes, ela responde 400 e o aviso se perde).
@@ -28,7 +28,8 @@ BEGIN
   IF NOT FOUND OR upper(btrim(COALESCE(c.interna, ''))) = 'SIM' THEN RETURN NULL; END IF;
   v_tel := rx_maria_telefone_dono(p_cliente);
   -- sql/248 (DEC-441): sem outro WhatsApp além do da assistente (a conta nova, em que o da clínica é o único), o aviso vai
-  -- sem telefone, só com o código, para a Maria saber e parar o que não cabe mais. Os outros tipos seguem sem ir.
+  -- sem telefone, nome, e-mail nem clínica, só com o código, para a Maria saber e parar o que não cabe mais. Os outros tipos
+  -- seguem sem ir.
   IF v_tel IS NULL AND (p_tipo NOT IN ('teste.acabando', 'whatsapp.caiu', 'whatsapp.voltou', 'cliente.golive', 'cliente.pagou', 'cliente.cancelamento')
                         OR rx_maria_bloqueado(p_cliente, c.telefone)) THEN RETURN NULL; END IF;
   -- A base: os Termos v11 ou mais novos (cláusula 5.2.1, mensagens da assistente ao responsável durante o contrato), aceitos
@@ -51,6 +52,9 @@ BEGIN
              'marcado_em', CASE WHEN COALESCE(c.aceite_whatsapp, '') = 'SIM' AND COALESCE(c.aceite_whatsapp_em, '') <> ''
                                 THEN replace(c.aceite_whatsapp_em, ' ', 'T') || '-03:00' END) END,
     'dados', COALESCE(p_dados, '{}'::jsonb));
+  IF v_tel IS NULL THEN
+    v_corpo := v_corpo || '{"pessoa": {"nome": null, "telefone": null, "email": null}, "empresa": {"nome": null}}'::jsonb;
+  END IF;
   INSERT INTO maria_saida (evento_id, tipo, ref_externa, ocorrencia, corpo) VALUES (v_id, p_tipo, p_cliente, COALESCE(p_ocorrencia, ''), v_corpo)
   ON CONFLICT (tipo, ref_externa, ocorrencia) DO NOTHING;
   RETURN CASE WHEN FOUND THEN v_id END;
@@ -59,7 +63,7 @@ EXCEPTION WHEN OTHERS THEN
   RAISE WARNING 'rx_maria_evento_cliente(%): %', p_tipo, SQLSTATE;
   RETURN NULL;
 END $$;
-COMMENT ON FUNCTION rx_maria_evento_cliente(text, text, text, jsonb) IS 'Grava na maria_saida o aviso de uma clínica cliente (o responsável pela conta, nunca a assistente nem paciente), se o tipo estiver na maria_eventos; um por tipo, clínica e ocorrência; sem outro WhatsApp além do da assistente, os tipos do teste vão com o telefone nulo (sql/248); nunca dá erro (sql/135, DEC-279).';
+COMMENT ON FUNCTION rx_maria_evento_cliente(text, text, text, jsonb) IS 'Grava na maria_saida o aviso de uma clínica cliente (o responsável pela conta, nunca a assistente nem paciente), se o tipo estiver na maria_eventos; um por tipo, clínica e ocorrência; sem outro WhatsApp além do da assistente, os tipos do teste vão só com o código, sem telefone, nome, e-mail nem clínica (sql/248); nunca dá erro (sql/135, DEC-279).';
 
 -- ============================================================ 2) o cadastro (cópia do sql/191; os trechos marcados)
 CREATE OR REPLACE FUNCTION rx_maria_gatilho_cliente() RETURNS trigger LANGUAGE plpgsql AS $$

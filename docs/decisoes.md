@@ -12480,8 +12480,8 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
     plano, sem valor;
   - **`cliente.golive`:** ganha o `conectado_em`, com a hora;
   - **sem outro WhatsApp além do da assistente,** os 6 avisos do teste (o fim do teste, a queda, a volta, o go-live, o
-    pagamento e o cancelamento) vão com o telefone nulo, só com o código da clínica. A Maria sabe o que aconteceu e
-    para o que não cabe mais, e nunca recebe o número da assistente. O `onboarding.parado`, que está ligado, não muda.
+    pagamento e o cancelamento) vão só com o código da clínica, sem telefone, nome, e-mail nem o nome dela. A Maria
+    sabe o que aconteceu e para o que não cabe mais, e nunca recebe o número da assistente. O `onboarding.parado`, que está ligado, não muda.
 - **Nada liga aqui:** cada tipo entra na `maria_eventos` por um SQL próprio, com o texto da Maria pronto. O
   `cliente.pagou`, só depois de ela conhecer o tipo: antes, ela responde 400 e o aviso se perde.
 - **Por quê:** sem saber que a pessoa pagou ou conectou, a Maria perguntaria de um passo já feito.

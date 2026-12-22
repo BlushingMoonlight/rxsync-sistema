@@ -189,8 +189,8 @@ flowchart LR
   telefone do cadastro), nunca o número da assistente nem um paciente; a clínica interna e quem saiu da Maria (DEC-278)
   não entram. Um aviso por ocorrência (a coluna `ocorrencia`: a data, o começo da queda ou o número do pedido de
   cancelamento). A clínica sem outro WhatsApp além do da assistente (toda conta nova em que o dono não
-  pôs o dele) não gera o `onboarding.parado`, o `cliente.parou` nem a `cobranca.atrasada`; os outros vão com o telefone
-  nulo, só com o código (DEC-441). O `motivo_escolhido` do cancelamento vai vazio até o painel perguntar o motivo.
+  pôs o dele) não gera o `onboarding.parado`, o `cliente.parou` nem a `cobranca.atrasada`; os outros vão só com o
+  código, sem telefone, nome, e-mail nem clínica (DEC-441). O `motivo_escolhido` do cancelamento vai vazio até o painel perguntar o motivo.
 
 ## 45: o chat da Maria (sql/125, DEC-266; sem a caixa no sql/143 e ligado no sql/144, DEC-291)
 
