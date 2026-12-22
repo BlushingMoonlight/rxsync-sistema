@@ -288,6 +288,14 @@
     {
       "pergunta": "onde pego o link para indicar um colega?",
       "resposta": "R-045"
+    },
+    {
+      "pergunta": "no teste, sou eu que configuro ou vocês configuram?",
+      "resposta": "R-046"
+    },
+    {
+      "pergunta": "não sei mexer nisso, você me ajuda a configurar?",
+      "resposta": "R-046"
     }
   ]
 }
