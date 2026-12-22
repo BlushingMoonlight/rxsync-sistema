@@ -1,10 +1,10 @@
 {
-  "_sobre": "Workflow 10, prompt (o \"Montar as instruções\", DEC-321) (DEC-307, o caso da CLI-904 de 07/12/2026): ao passar para a equipe, a frase mostra o assunto com as palavras da pessoa, em vez de \"a equipe foi avisada e vai retornar por aqui\"; com o pedido já com a equipe (do \"Montar\"), o detalhe novo vai pela acionar_equipe para o mesmo pedido, com uma resposta diferente da anterior. Dados inventados.",
+  "_sobre": "Workflow 10, prompt (o \"Montar as instruções\", DEC-321) (DEC-307): ao passar para a equipe, a frase mostra o assunto com as palavras da pessoa, em vez de \"a equipe foi avisada e vai retornar por aqui\"; com o pedido já com a equipe (do \"Montar\"), o detalhe novo vai pela acionar_equipe para o mesmo pedido, com uma resposta diferente da anterior. Dados inventados.",
   "inicio": "Montar as instruções",
   "mostrar_prompt": true,
   "itens": [
     {
-      "historico": "Cliente: A senhora enviou as receitas e pedidos médicos on line?\nAssistente: Entendi, é sobre as receitas e os pedidos médicos online. Já passei para a equipe, que te responde por aqui.",
+      "historico": "Cliente: Já ficou pronto o atestado para a academia?\nAssistente: Entendi, é sobre o atestado para a academia. Já passei para a equipe, que te responde por aqui.",
       "primeira": false,
       "faq": "",
       "func_fila": false,
@@ -17,8 +17,8 @@
       "reservio_txt": "",
       "medicos_txt": "",
       "ultima_pergunta_txt": "",
-      "ultima_resposta_txt": "SUA ÚLTIMA RESPOSTA NESTA CONVERSA FOI: \"Entendi, é sobre as receitas e os pedidos médicos online. Já passei para a equipe, que te responde por aqui.\". Não mande nenhuma frase dela de novo.",
-      "equipe_txt": "PEDIDO JÁ COM A EQUIPE: nesta conversa você já passou um pedido para a equipe (\"Pergunta pelas receitas online\"), e ninguém da equipe respondeu ainda."
+      "ultima_resposta_txt": "SUA ÚLTIMA RESPOSTA NESTA CONVERSA FOI: \"Entendi, é sobre o atestado para a academia. Já passei para a equipe, que te responde por aqui.\". Não mande nenhuma frase dela de novo.",
+      "equipe_txt": "PEDIDO JÁ COM A EQUIPE: nesta conversa você já passou um pedido para a equipe (\"Pergunta pelo atestado da academia\"), e ninguém da equipe respondeu ainda."
     }
   ],
   "fixos": {
@@ -38,7 +38,7 @@
     ],
     "Resolver mensagem": [
       {
-        "mensagem_final": "O link da memed não conseguimos abrir"
+        "mensagem_final": "O arquivo do atestado chegou em branco aqui"
       }
     ]
   },
