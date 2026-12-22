@@ -8,11 +8,13 @@ SET LOCAL statement_timeout = '60s';
 --      (o modo médicos, a grade, o feriado e o bloqueio). Consulta marcada não fecha o dia; bloqueio que cobre a grade, sim;
 --   2) rx_teste_volta_calcular: o primeiro dia de atendimento depois da data marcada, em até 60 dias;
 --   3) rx_teste_volta_aplicar e rx_teste_volta_rodada (o 25, de hora em hora): recalculam até o dia chegar; chegou, trava. Só
---      anda para a frente, e o fim do teste (trial_fim = a volta + 7, a conta do go-live) nunca diminui. Sem nenhum dia
---      aberto, a conta não começa (o fim fica sempre à frente) e a equipe é avisada uma vez na Central;
---   4) rx_teste_fim_marcado (o 23, na hora do go-live): o fim calculado agora; o go-live fica com o mais tarde entre ele e hoje + 7;
+--      anda para a frente. Sem nenhum dia aberto, a conta não começa (o fim fica sempre à frente) e a equipe é avisada uma vez;
+--   4) antes do go-live, a volta fica só na marca: o trial_fim continua vazio, porque quem o lê (o painel, a Maria, a Central, a
+--      cobrança) entende teste em curso. Quem o grava é o go-live (23), com o mais tarde entre a volta + 7
+--      (rx_teste_fim_marcado) e hoje + 7; daí em diante, a rodada o leva junto com a volta, sem nunca diminuir;
 --   5) rx_teste_espera_inicio: antes da volta, a retomada (o e-mail e o aviso à Maria) não cobra o WhatsApp;
---   6) rx_central_cliente, ação teste_estender (remendo sobre a versão valendo, no molde do sql/218): o campo volta_depois_de
+--   6) rx_teste_volta_info: a volta para o painel (24), o 25 e a ficha da Central (rx_central_tela_cliente_ind, remendo);
+--   7) rx_central_cliente, ação teste_estender (remendo sobre a versão valendo, no molde do sql/218): o campo volta_depois_de
 --      marca a data, antes ou depois do go-live. Sem ele, tudo como antes.
 -- Onde fica: estado_workflows, workflow 'teste_volta', chave = o código da clínica: {depois_de, volta, travada, sem_dia}. Só
 --   datas. Sai quando a clínica deixa de estar em teste.
@@ -22,9 +24,19 @@ SET LOCAL statement_timeout = '60s';
 SET client_min_messages = warning;
 
 -- ============================================================ 1) o dia em que a clínica atende
+-- O fuso conferido usando-o, sem ler a pg_timezone_names (lenta: lê os arquivos de todos os fusos).
+CREATE OR REPLACE FUNCTION rx_fuso_valido(p text) RETURNS text LANGUAGE plpgsql STABLE AS $$
+BEGIN
+  IF btrim(COALESCE(p, '')) = '' THEN RETURN 'America/Sao_Paulo'; END IF;
+  PERFORM now() AT TIME ZONE btrim(p);
+  RETURN btrim(p);
+EXCEPTION WHEN OTHERS THEN RETURN 'America/Sao_Paulo';
+END $$;
+COMMENT ON FUNCTION rx_fuso_valido(text) IS 'O fuso, se o Postgres o aceita; vazio ou inválido = America/Sao_Paulo (sql/253, DEC-451).';
+
 CREATE OR REPLACE FUNCTION rx_agenda_dia_atende(p_cliente text, p_dia date) RETURNS boolean LANGUAGE sql STABLE AS $$
-  WITH c AS (
-    SELECT COALESCE((SELECT name FROM pg_timezone_names WHERE name = btrim(k.fuso_horario)), 'America/Sao_Paulo') AS tz,
+  WITH c AS MATERIALIZED (
+    SELECT rx_fuso_valido(k.fuso_horario) AS tz,
            upper(btrim(COALESCE(k.func_feriados, 'SIM'))) = 'SIM' AS feriados, rx_modo_medicos(p_cliente) AS modo,
            make_interval(mins => CASE WHEN btrim(k.duracao_padrao_min) ~ '^[1-9]\d{0,2}$' THEN btrim(k.duracao_padrao_min)::int ELSE 30 END) AS dur
       FROM cadastro k WHERE k.cliente_id = p_cliente LIMIT 1),
@@ -52,11 +64,17 @@ $$;
 COMMENT ON FUNCTION rx_teste_volta_calcular(text, date) IS 'O primeiro dia, de hoje em diante, em que a clínica atende depois da data, em até 60 dias; vazio sem nenhum (sql/253, DEC-451).';
 
 -- ============================================================ 2) o fim marcado, calculado na hora (o go-live)
+CREATE OR REPLACE FUNCTION rx_teste_volta_info(p_cliente text) RETURNS jsonb LANGUAGE sql STABLE AS $$
+  SELECT jsonb_build_object('volta', CASE WHEN x.travada THEN x.volta ELSE GREATEST(x.volta, COALESCE(x.calc, rx_central_hoje() + 1)) END,
+                            'sem_dia', NOT x.travada AND x.calc IS NULL)
+    FROM (SELECT COALESCE((e.valor ->> 'travada')::boolean, false) AS travada, (e.valor ->> 'volta')::date AS volta,
+                 CASE WHEN COALESCE((e.valor ->> 'travada')::boolean, false) THEN NULL ELSE rx_teste_volta_calcular(p_cliente, (e.valor ->> 'depois_de')::date) END AS calc
+            FROM estado_workflows e WHERE e.workflow = 'teste_volta' AND e.chave = p_cliente) x;
+$$;
+COMMENT ON FUNCTION rx_teste_volta_info(text) IS 'A volta da clínica marcada na Central, calculada agora: {volta, sem_dia}; sem_dia = a agenda não tem dia aberto e a data ainda não vale. Nulo sem a marca. Quem usa: o painel (24), o 25, a ficha da Central e a rx_teste_fim_marcado (sql/253, DEC-451).';
+
 CREATE OR REPLACE FUNCTION rx_teste_fim_marcado(p_cliente text) RETURNS text LANGUAGE sql STABLE AS $$
-  SELECT COALESCE((
-    SELECT (CASE WHEN (e.valor ->> 'travada')::boolean THEN (e.valor ->> 'volta')::date
-                 ELSE GREATEST((e.valor ->> 'volta')::date, COALESCE(rx_teste_volta_calcular(p_cliente, (e.valor ->> 'depois_de')::date), rx_central_hoje() + 1)) END + 7)::text
-      FROM estado_workflows e WHERE e.workflow = 'teste_volta' AND e.chave = p_cliente), '');
+  SELECT COALESCE((((rx_teste_volta_info(p_cliente)) ->> 'volta')::date + 7)::text, '');
 $$;
 COMMENT ON FUNCTION rx_teste_fim_marcado(text) IS 'O fim do teste da clínica marcada na Central para contar da volta (a volta calculada agora + 7); vazio sem a marca. Quem usa: o go-live do 23 (sql/253, DEC-451).';
 
@@ -76,7 +94,8 @@ BEGIN
   UPDATE estado_workflows SET atualizado_em = now(),
          valor = v || jsonb_build_object('volta', v_volta, 'travada', v_calc IS NOT NULL AND v_volta <= hoje, 'sem_dia', v_calc IS NULL)
    WHERE workflow = 'teste_volta' AND chave = p_cliente;
-  IF v_fim IS DISTINCT FROM rx_central_dia(c.trial_fim) THEN
+  -- Antes do go-live, o trial_fim fica vazio: quem o grava é o 23.
+  IF btrim(c.data_golive) <> '' AND v_fim IS DISTINCT FROM rx_central_dia(c.trial_fim) THEN
     PERFORM rx_tabela_atualizar('cadastro', 'cliente_id', jsonb_build_object('cliente_id', p_cliente, 'trial_fim', v_fim::text));
   END IF;
   IF v_calc IS NULL AND NOT COALESCE((v ->> 'sem_dia')::boolean, false) THEN
@@ -89,7 +108,7 @@ BEGIN
   END IF;
   RETURN v_volta;
 END $$;
-COMMENT ON FUNCTION rx_teste_volta_aplicar(text) IS 'Recalcula a volta da clínica marcada e grava o fim do teste (a volta + 7). Só anda para a frente; no dia da volta, trava. Sem dia aberto, mantém o fim à frente e avisa a equipe uma vez (sql/253, DEC-451).';
+COMMENT ON FUNCTION rx_teste_volta_aplicar(text) IS 'Recalcula a volta da clínica marcada e, depois do go-live, leva junto o fim do teste (a volta + 7). Só anda para a frente; no dia da volta, trava. Sem dia aberto, mantém o fim à frente e avisa a equipe uma vez (sql/253, DEC-451).';
 
 CREATE OR REPLACE FUNCTION rx_teste_volta_rodada() RETURNS integer LANGUAGE plpgsql AS $$
 DECLARE r record; n integer := 0;
@@ -107,9 +126,9 @@ COMMENT ON FUNCTION rx_teste_volta_rodada() IS 'O 25, de hora em hora, antes de 
 -- ============================================================ 4) antes da volta, a retomada espera
 CREATE OR REPLACE FUNCTION rx_teste_espera_inicio(c cadastro) RETURNS boolean LANGUAGE sql STABLE AS $$
   SELECT lower(btrim(COALESCE(c.modalidade, ''))) = 'teste' AND btrim(COALESCE(c.data_golive, '')) = ''
-     AND COALESCE(rx_central_hoje() < rx_central_dia(c.trial_fim) - 7, false);
+     AND COALESCE((rx_teste_volta_info(c.cliente_id) ->> 'volta')::date > rx_central_hoje(), false);
 $$;
-COMMENT ON FUNCTION rx_teste_espera_inicio(cadastro) IS 'A clínica em teste que ainda não foi ao ar, com o teste marcado na Central para contar da volta (trial_fim = a volta + 7) e a volta ainda por vir: a retomada não cobra o WhatsApp dela (sql/253, DEC-451).';
+COMMENT ON FUNCTION rx_teste_espera_inicio(cadastro) IS 'A clínica em teste que ainda não foi ao ar, com o teste marcado na Central para contar da volta e a volta ainda por vir: a retomada não cobra o WhatsApp dela (sql/253, DEC-451).';
 
 DO $patch$
 DECLARE
@@ -125,11 +144,13 @@ DECLARE
           'AND btrim(COALESCE(c.data_golive, '''')) = ''''
        AND EXISTS',
           'AND btrim(COALESCE(c.data_golive, '''')) = '''' AND NOT rx_teste_espera_inicio(c)   -- sql/253 (DEC-451)
-       AND EXISTS']];
+       AND EXISTS'],
+    ARRAY['rx_central_tela_cliente_ind(text)', '''fim_teste'', rx_central_dia(c.trial_fim),',
+          '''fim_teste'', rx_central_dia(c.trial_fim), ''teste_volta'', rx_teste_volta_info(c.cliente_id),']];
 BEGIN
   FOREACH t SLICE 1 IN ARRAY trocas LOOP
     v_def := pg_get_functiondef(t[1]::regprocedure);
-    IF position('rx_teste_espera_inicio' IN v_def) > 0 THEN CONTINUE; END IF;
+    IF position(t[3] IN v_def) > 0 THEN CONTINUE; END IF;
     IF (length(v_def) - length(replace(v_def, t[2], ''))) / length(t[2]) <> 1 THEN
       RAISE EXCEPTION 'sql/253: o trecho não apareceu uma vez na %; nada foi mudado', t[1];
     END IF;
@@ -155,19 +176,18 @@ DECLARE
       antes := jsonb_build_object('trial_fim', c.trial_fim);
       INSERT INTO estado_workflows (workflow, chave, valor) VALUES ('teste_volta', c.cliente_id, jsonb_build_object('depois_de', v_dia, 'travada', false))
       ON CONFLICT (workflow, chave) DO UPDATE SET valor = EXCLUDED.valor, atualizado_em = now();
-      -- Antes do go-live, marcar de novo troca a data; depois dele, o teste nunca encurta. O aviso do fim volta a valer.
+      -- Antes do go-live, a data fica só na marca (marcar de novo troca); depois dele, o teste nunca encurta. O aviso do fim volta a valer.
       linha := jsonb_build_object('cliente_id', c.cliente_id, 'atualizado_em', agora_txt, 'expurgo_aviso', '')
-            || CASE WHEN btrim(c.data_golive) = '' THEN jsonb_build_object('trial_fim', '') ELSE '{}' END
             || CASE WHEN btrim(c.trial_aviso) !~ '^painel ' THEN jsonb_build_object('trial_aviso', '') ELSE '{}' END;
       PERFORM rx_tabela_atualizar('cadastro', 'cliente_id', linha);
       v_dia := rx_teste_volta_aplicar(c.cliente_id);
-      SELECT trial_fim INTO v_valor FROM cadastro WHERE cliente_id = c.cliente_id;
+      SELECT CASE WHEN btrim(data_golive) = '' THEN (v_dia + 7)::text ELSE trial_fim END INTO v_valor FROM cadastro WHERE cliente_id = c.cliente_id;
       SELECT CASE WHEN (valor ->> 'sem_dia')::boolean THEN 'A agenda não tem dia de atendimento depois dessa data: o teste não começa a contar até ter.'
                   ELSE 'O teste conta de ' || to_char(v_dia, 'DD/MM/YYYY') || ', o primeiro dia de atendimento, até ' || to_char(v_valor::date, 'DD/MM/YYYY') || '. Se a agenda mudar antes, a data acompanha.' END
         INTO v_txt FROM estado_workflows WHERE workflow = 'teste_volta' AND chave = c.cliente_id;
       INSERT INTO combinados_comerciais (cliente_id, tipo, detalhe, motivo, combinado, sessao_id)
       VALUES (c.cliente_id, 'volta_teste', jsonb_build_object('depois_de', d ->> 'volta_depois_de', 'volta', v_dia, 'antes', c.trial_fim, 'depois', v_valor), left(v_motivo, 300), left(v_combinado, 500), p_sessao);
-      v_id := rx_central_registrar('teste_volta_marcada', jsonb_build_object('cliente_id', c.cliente_id, 'antes', antes, 'depois', jsonb_build_object('trial_fim', v_valor, 'volta', v_dia)), p_ip, p_nav, p_sessao);
+      v_id := rx_central_registrar('teste_volta_marcada', jsonb_build_object('cliente_id', c.cliente_id, 'antes', antes, 'depois', jsonb_build_object('fim_previsto', v_valor, 'volta', v_dia)), p_ip, p_nav, p_sessao);
       RETURN jsonb_build_object('resposta', jsonb_build_object('ok', true, 'registro_id', v_id, 'mensagem', v_txt),
         'aviso_equipe', '⏳ Central RXSync: ' || v_nome || ' (' || c.cliente_id || '). ' || v_txt);
     END IF;

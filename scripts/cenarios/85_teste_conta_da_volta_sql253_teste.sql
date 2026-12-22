@@ -42,7 +42,10 @@ SELECT pg_temp.ok(pg_temp.est('CLI-T253-A', '{"volta_depois_de": "2027-01-22"}')
 SELECT pg_temp.ok(pg_temp.est('CLI-T253-A', '{"volta_depois_de": "31/02/2027"}') ->> 'erro' LIKE 'A data da volta%', 'data errada é recusada');
 SELECT pg_temp.ok(pg_temp.est('CLI-T253-A', '{"dias": "5"}') ->> 'erro' LIKE 'Só dá para estender%', 'em dias, antes do go-live, é recusado como antes');
 SELECT pg_temp.ok(pg_temp.fim('CLI-T253-A') = '' AND rx_teste_fim_marcado('CLI-T253-A') = '', 'as recusas não gravam nada');
-SELECT pg_temp.ok(pg_temp.est('CLI-T253-A', '{"volta_depois_de": "2027-01-01"}') #>> '{resposta,mensagem}' LIKE 'O teste conta de 04/01/2027%até 11/01/2027%' AND pg_temp.fim('CLI-T253-A') = '2027-01-11', 'depois de 01/01: conta de 04/01, até 11/01');
+SELECT pg_temp.ok(pg_temp.est('CLI-T253-A', '{"volta_depois_de": "2027-01-01"}') #>> '{resposta,mensagem}' LIKE 'O teste conta de 04/01/2027%até 11/01/2027%', 'depois de 01/01: conta de 04/01, até 11/01');
+SELECT pg_temp.ok(pg_temp.fim('CLI-T253-A') = '', 'antes do go-live, o trial_fim fica vazio: ninguém o lê como teste em curso');
+SELECT pg_temp.ok((SELECT rx_central_situacao(c) FROM cadastro c WHERE cliente_id = 'CLI-T253-A') IS NOT DISTINCT FROM (SELECT rx_central_situacao(c) FROM cadastro c WHERE cliente_id = 'CLI-T253-B'), 'na Central, a situação da marcada é a mesma da comum');
+SELECT pg_temp.ok((rx_central_tela_cliente_ind('CLI-T253-A') #>> '{cliente,teste_volta,volta}') = '2027-01-04' AND rx_central_tela_cliente_ind('CLI-T253-B') #>> '{cliente,teste_volta}' IS NULL, 'a ficha mostra a volta só na marcada');
 SELECT pg_temp.ok(rx_teste_fim_marcado('CLI-T253-A') = '2027-01-11' AND rx_teste_fim_marcado('CLI-T253-B') = '', 'o go-live lê 11/01; a comum, vazio');
 SELECT pg_temp.ok((SELECT string_agg(right(c.cliente_id, 1), '' ORDER BY 1) FROM cadastro c WHERE c.cliente_id LIKE 'CLI-T253-%' AND rx_teste_espera_inicio(c)) = 'A', 'só a marcada espera a volta');
 
@@ -58,7 +61,7 @@ SELECT pg_temp.ok((SELECT count(*) FILTER (WHERE cliente_id = 'CLI-T253-B') = 1 
 SELECT pg_temp.ok((SELECT array_agg(ref_externa) FROM maria_saida WHERE ref_externa LIKE 'CLI-T253-%' AND tipo = 'onboarding.parado') = ARRAY['CLI-T253-B'], 'a Maria só é avisada da comum');
 
 -- a agenda muda antes da volta
-UPDATE cadastro SET status = 'Ativo', ativo = 'SIM', data_golive = '2026-12-23' WHERE cliente_id = 'CLI-T253-A';
+UPDATE cadastro SET status = 'Ativo', ativo = 'SIM', data_golive = '2026-12-23', trial_fim = rx_teste_fim_marcado(cliente_id) WHERE cliente_id = 'CLI-T253-A';
 SELECT pg_temp.fechar('CLI-T253-A', '2027-01-04', (SELECT id FROM medicos WHERE cliente_id = 'CLI-T253-A' AND nome = 'Dra. Dois'));
 SELECT pg_temp.em('2026-12-28');
 SELECT pg_temp.ok(pg_temp.fim('CLI-T253-A') = '2027-01-11', 'fechar 04/01 só para quem não atende nele não muda nada');
@@ -79,11 +82,17 @@ SELECT pg_temp.ok(pg_temp.fim('CLI-T253-A') = '2027-01-13' AND (SELECT (valor ->
 UPDATE relogio SET dia = '2026-12-22';
 SELECT pg_temp.ok(pg_temp.est('CLI-T253-D', '{"volta_depois_de": "2027-01-01"}') #>> '{resposta,mensagem}' LIKE 'A agenda não tem dia%', 'sem dia aberto, a Central diz');
 SELECT pg_temp.em('2027-01-10'), pg_temp.em('2027-01-20');
-SELECT pg_temp.ok(pg_temp.fim('CLI-T253-D') = '2027-01-28' AND (SELECT rx_teste_espera_inicio(c) FROM cadastro c WHERE cliente_id = 'CLI-T253-D'), 'sem dia aberto, o fim fica à frente e o cadastro não vira parado');
+SELECT pg_temp.ok(rx_teste_fim_marcado('CLI-T253-D') = '2027-01-28' AND (rx_teste_volta_info('CLI-T253-D') ->> 'sem_dia')::boolean AND (SELECT rx_teste_espera_inicio(c) FROM cadastro c WHERE cliente_id = 'CLI-T253-D'), 'sem dia aberto, o fim fica à frente e o cadastro não vira parado');
 SELECT pg_temp.ok((SELECT count(*) FROM central_avisos WHERE cliente_id = 'CLI-T253-D' AND tipo = 'teste_volta_sem_dia') = 1, 'a equipe é avisada uma vez');
 INSERT INTO grade_horarios (cliente_id, dia_semana, hora_inicio, hora_fim) VALUES ('CLI-T253-D', 5, '08:00', '12:00');
 SELECT pg_temp.em('2027-01-20');
-SELECT pg_temp.ok(pg_temp.fim('CLI-T253-D') = '2027-01-29', 'a agenda abriu na sexta 22/01: até 29/01');
+SELECT pg_temp.ok(rx_teste_fim_marcado('CLI-T253-D') = '2027-01-29', 'a agenda abriu na sexta 22/01: até 29/01');
+
+-- marcar de novo, antes do go-live, troca a data; o cálculo é rápido
+UPDATE relogio SET dia = '2026-12-22';
+SELECT pg_temp.est('CLI-T253-B', '{"volta_depois_de": "2027-01-10"}'), pg_temp.est('CLI-T253-B', '{"volta_depois_de": "2027-01-01"}');
+SELECT pg_temp.ok((SELECT valor ->> 'depois_de' FROM estado_workflows WHERE workflow = 'teste_volta' AND chave = 'CLI-T253-B') = '2027-01-01' AND pg_temp.fim('CLI-T253-B') = '', 'marcar de novo troca a data, também para antes');
+DELETE FROM estado_workflows WHERE workflow = 'teste_volta' AND chave = 'CLI-T253-B';
 
 -- marcada depois do go-live, com o aviso do fim já dado; e a extensão em dias
 UPDATE relogio SET dia = '2026-12-26'; UPDATE cadastro SET trial_aviso = '2026-12-26' WHERE cliente_id = 'CLI-T253-C';

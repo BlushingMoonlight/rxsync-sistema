@@ -3884,7 +3884,7 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
 - **Por quê:** o banco decide qual versão foi aceita; se o site e o banco virassem em momentos diferentes, alguém
   aceitaria uma versão e ficaria gravada outra. Pontos do revisor (24/10/2026) e respostas do Jean às perguntas dos
   planos do C e do D.
-- **Descartado:** uma data fixa no SQL; usar o `atualizado_em` da chave; manter o C antes do D com uma janela errada.
+- **Descartado:** marcar no próprio `trial_fim` (o painel diria "faltam 20 dias" sem a clínica ter conectado); uma data fixa no SQL; usar o `atualizado_em` da chave; manter o C antes do D com uma janela errada.
 - **Situação:** vigente. Depois de ligada a chave, não desfazer o PR D (o 32 antigo só aceitava a v6).
 - **Código antigo:** —
 - **Origem:** planos do PR C e do PR D da #191 (24/10/2026); `sql/063`.
@@ -12515,12 +12515,15 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
 - **Data:** 22/12/2026.
 - **Contexto:** a clínica que conecta antes de um recesso gastava os 7 dias grátis com a agenda fechada. A Central só
   estendia o teste depois do go-live, e o go-live gravava sempre hoje + 7 por cima.
-- **Decisão (`sql/253`, workflows 23, 25 e 47):**
+- **Decisão (`sql/253`, workflows 23, 24, 25 e 47):**
   - **a marca,** na Central, no "Estender o teste" da aba Cobrança da ficha: o teste conta do primeiro dia de atendimento
     depois de uma data (de hoje a 30 dias), com o motivo. Vale antes e depois do go-live;
   - **a volta sai da agenda:** o primeiro dia em que ao menos um profissional atende (a grade, os feriados e os bloqueios,
     como no `horarios_livres` do 10). O 25 recalcula de hora em hora até o dia chegar; chegou, trava. Só anda para a
     frente. O teste vai até a volta + 7, a mesma conta do go-live;
+  - **antes do go-live, a data fica só na marca,** nunca no `trial_fim`: com ele preenchido, o painel, a Maria e a Central
+    leriam um teste em curso. O painel de quem não conectou continua em "Falta conectar" e diz de que dia os 7 dias
+    contam; a ficha da Central mostra a volta;
   - **sem nenhum dia aberto** em 60 dias, a conta não começa, e a equipe é avisada na Central; também quando a volta anda;
   - **no go-live (23),** vale a data mais tarde entre essa e hoje + 7. A assistente atende desde a conexão, e o e-mail
     "está no ar" já sai com a data certa;
@@ -12532,7 +12535,7 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
 - **Descartado:** uma data fixa (a clínica muda a agenda e a conta ficaria errada); bloquear a agenda por ela; qualquer
   valor de clínica em SQL (entra só pela Central).
 - **Situação:** vigente. Aplicada no `sql/253`; teste `85_teste_conta_da_volta_sql253_teste.sql` e cenários
-  `23_golive_volta*`, `23_golive_email_volta`, `23_golive_email_teste_comum` e `25_volta_*`.
+  `23_golive_volta*`, `23_golive_email_volta`, `23_golive_email_teste_comum`, `24_abrir_volta_*` e `25_volta_*`.
 - **Código antigo:** nenhum.
 - **Origem:** os pedidos do Jean, de 22/12/2026.
 - **Mapa:** [clientes](mapa/clientes.md), [central](mapa/central.md), [banco](mapa/banco.md), [funcionalidades](mapa/funcionalidades.md)
