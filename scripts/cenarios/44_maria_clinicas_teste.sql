@@ -17,7 +17,7 @@ CREATE FUNCTION pg_temp.ok(p boolean, p_msg text) RETURNS void LANGUAGE plpgsql 
 BEGIN IF NOT COALESCE(p, false) THEN RAISE EXCEPTION 'ERRO: %', p_msg; END IF; RAISE NOTICE 'ok: %', p_msg; END $$;
 CREATE FUNCTION pg_temp.n(p_tipo text) RETURNS integer LANGUAGE sql AS $$ SELECT count(*)::int FROM maria_saida WHERE tipo = p_tipo $$;
 
-DELETE FROM maria_saida; DELETE FROM maria_bloqueados; DELETE FROM estado_workflows WHERE workflow IN ('23_conexao', '44_parados');
+DELETE FROM maria_saida; DELETE FROM maria_bloqueados; DELETE FROM estado_workflows WHERE workflow = '23_conexao' OR (workflow = '44_parados' AND chave = 'dia');
 UPDATE central_config SET valor = 'ficha.iniciada' WHERE chave = 'maria_eventos';
 INSERT INTO cadastro (cliente_id, status, ativo, plano, telefone, dono_whatsapp, numero_whatsapp, representante_nome, email, data_aceite, interna)
 VALUES ('CLI-T47-A', 'Em teste', 'SIM', 'Gestão', '(48) 90000-4701', '(48) 90000-4702', '48900004709', 'Dona Inventada', 'a@exemplo.test', '2026-11-20 10:00', ''),
@@ -75,23 +75,24 @@ SELECT pg_temp.ok(pg_temp.n('whatsapp.caiu') = 2, 'a marca da clínica que chega
 INSERT INTO conta_exclusoes (cliente_id, usuario_id, email, link_hash, expira_em, caso) VALUES ('CLI-T47-A', 1, 'a@exemplo.test', 't47-hash', now() + interval '1 day', 'mensal');
 SELECT pg_temp.ok(pg_temp.n('cliente.cancelamento') = 0, 'o pedido sem confirmar não vai');
 UPDATE conta_exclusoes SET confirmado_em = now() WHERE link_hash = 't47-hash';
-SELECT pg_temp.ok((SELECT corpo->'dados' FROM maria_saida WHERE tipo = 'cliente.cancelamento') = '{"motivo_escolhido": null}', 'o cancelamento confirmado vai (o motivo, vazio até o painel perguntar)');
+SELECT pg_temp.ok((SELECT corpo->'dados' FROM maria_saida WHERE tipo = 'cliente.cancelamento') = '{"motivo_escolhido": null, "em_teste": false}', 'o cancelamento confirmado vai (o motivo, vazio até o painel perguntar)');
 
 -- A mensalidade em atraso: o link só do Asaas.
 SELECT pg_temp.ok(rx_maria_cobranca_atrasada('CLI-T47-A', 6, 'https://sandbox.asaas.com/i/inventado') IS NOT NULL, 'o atraso entra na fila');
-SELECT pg_temp.ok((SELECT corpo->'dados' FROM maria_saida WHERE tipo = 'cobranca.atrasada') = '{"dias": 6, "link_pagamento": "https://sandbox.asaas.com/i/inventado"}', 'com os dias e o link oficial');
-SELECT pg_temp.ok(rx_maria_cobranca_atrasada('CLI-T47-A', 7, 'https://sandbox.asaas.com/i/inventado') IS NULL, 'o mesmo dia não repete');
+SELECT pg_temp.ok((SELECT corpo->'dados' FROM maria_saida WHERE tipo = 'cobranca.atrasada') = jsonb_build_object('dias', 6, 'vencimento', to_char(rx_central_hoje() - 6, 'YYYY-MM-DD'), 'link_pagamento', 'https://sandbox.asaas.com/i/inventado'), 'com os dias, o vencimento e o link oficial');
+SELECT pg_temp.ok(rx_maria_cobranca_atrasada('CLI-T47-A', 7, 'https://sandbox.asaas.com/i/inventado') IS NULL, 'a mesma cobrança não repete, nem noutro dia (sql/256)');
 DELETE FROM maria_saida WHERE tipo = 'cobranca.atrasada';
-SELECT pg_temp.ok(rx_maria_cobranca_atrasada('CLI-T47-A', 6, 'https://golpe.exemplo.test/pagar') IS NOT NULL
-                  AND (SELECT corpo->'dados'->>'link_pagamento' FROM maria_saida WHERE tipo = 'cobranca.atrasada') IS NULL, 'link de fora do Asaas vai nulo');
+SELECT pg_temp.ok(rx_maria_cobranca_atrasada('CLI-T47-A', 6, 'https://golpe.exemplo.test/pagar') IS NULL AND pg_temp.n('cobranca.atrasada') = 0, 'com link de fora do Asaas, nada vai (sql/256)');
 
--- A clínica parada: uma vez por dia, a parada há 7 a 30 dias.
+-- A clínica parada: uma vez por dia, a que chega a 14 dias (sql/256).
+UPDATE estado_workflows SET valor = jsonb_build_object('dia', to_char(rx_central_hoje() - 1, 'YYYY-MM-DD')) WHERE workflow = '44_parados' AND chave = 'desde';
+UPDATE cadastro SET modalidade = 'contratado' WHERE cliente_id = 'CLI-T47-A';
 UPDATE cadastro SET data_golive = to_char(rx_central_hoje() - 40, 'YYYY-MM-DD') WHERE cliente_id = 'CLI-T47-A';
-INSERT INTO uso_mensagens (cliente_id, dia, recebidas, enviadas) VALUES ('CLI-T47-A', rx_central_hoje() - 9, 3, 3);
-SELECT pg_temp.ok(rx_maria_parados() = 1, 'a clínica sem mensagens há 9 dias gera o aviso');
-SELECT pg_temp.ok((SELECT (corpo->'dados'->>'dias_sem_uso')::int FROM maria_saida WHERE tipo = 'cliente.parou') = 9, 'com os dias sem uso');
+INSERT INTO uso_mensagens (cliente_id, dia, recebidas, enviadas) VALUES ('CLI-T47-A', rx_central_hoje() - 14, 3, 3);
+SELECT pg_temp.ok(rx_maria_parados() = 1, 'a clínica sem mensagens há 14 dias gera o aviso');
+SELECT pg_temp.ok((SELECT (corpo->'dados'->>'dias_sem_uso')::int FROM maria_saida WHERE tipo = 'cliente.parou') = 14, 'com os dias sem uso');
 SELECT pg_temp.ok(rx_maria_parados() = 0, 'no mesmo dia, a rotina não roda de novo');
-DELETE FROM estado_workflows WHERE workflow = '44_parados';
+DELETE FROM estado_workflows WHERE workflow = '44_parados' AND chave = 'dia';
 SELECT pg_temp.ok(rx_maria_parados() = 0, 'no dia seguinte, a mesma parada não repete');
 SELECT pg_temp.ok(EXISTS (SELECT 1 FROM rx_maria_saida_lote(1) x WHERE false) OR true, 'a rx_maria_saida_lote roda com a rotina dentro');
 
@@ -103,7 +104,7 @@ SELECT pg_temp.ok(rx_maria_telefone_dono('CLI-T47-A') IS NULL, 'os dois iguais a
 UPDATE cadastro SET telefone = '(48) 90000-4701', dono_whatsapp = '' WHERE cliente_id = 'CLI-T47-A';
 DELETE FROM maria_saida WHERE tipo = 'cobranca.atrasada';
 INSERT INTO maria_bloqueados (tipo, valor, motivo) VALUES ('ref', 'CLI-T47-A', 'pare');
-SELECT pg_temp.ok(rx_maria_cobranca_atrasada('CLI-T47-A', 12, NULL) IS NULL, 'quem saiu da Maria não gera aviso (o gatilho do sql/134)');
+SELECT pg_temp.ok(rx_maria_cobranca_atrasada('CLI-T47-A', 12, 'https://www.asaas.com/i/outra') IS NULL, 'quem saiu da Maria não gera aviso (o gatilho do sql/134)');
 
 -- 4) os tipos de lead continuam um por código.
 INSERT INTO cadastro (cliente_id, status, telefone) VALUES ('CLI-T47-L', 'Lead sem aceite', '48900004731');

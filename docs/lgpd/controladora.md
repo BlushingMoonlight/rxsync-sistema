@@ -152,6 +152,10 @@ Fornecedores comuns a várias operações:
 - **O e-mail do mês grátis (DEC-454, `sql/255`):** à clínica que indicou outra, no e-mail do cadastro, pelo Resend (fora do
   Brasil). Não diz qual clínica foi indicada nem valores. A `indicacao_emails` guarda só as tentativas, o envio e o id do
   Resend, sem endereço nem nome, e sai junto com a indicação.
+- **O aviso de atraso à Maria (DEC-455, `sql/256`):** o atendimento automatizado da RXSync recebe o nome, o WhatsApp e o e-mail do
+  responsável, o nome da clínica, o vencimento, os dias de atraso e o link da fatura, nunca o valor, para lembrar o pagamento uma vez.
+  O cancelamento (só se era teste grátis) e os dias sem uso (só o número) vão do mesmo jeito, nunca com dado de paciente. Base legal: art. 7º, V (os Termos, cláusula
+  5.2.1). O corpo sai da `maria_saida` na entrega; com a função desligada na Maria, ela guarda só o id e o tipo do aviso.
 - **Fora do Brasil:** não (Asaas no Brasil).
 - **Medidas:** webhook do Asaas com autenticação; valor conferido no "Pago" (PR #10).
 

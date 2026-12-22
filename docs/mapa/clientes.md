@@ -395,6 +395,7 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-452](../decisoes.md#dec-452) · O limite de 3 avisos à Maria da clínica parada vale depois da entrega (`sql/254`)
 - [DEC-450](../decisoes.md#dec-450) · O aviso de clínica parada não se perde quando a primeira entrega à Maria falha (`sql/252`)
 - [DEC-348](../decisoes.md#dec-348) · O `onboarding.parado` ligado (`sql/191`): o aviso à Maria de quem parou em "Sobre a clínica" e em "Conectar o WhatsApp"
+- [DEC-455](../decisoes.md#dec-455) · O cancelamento pelo painel e a clínica parada vão à Maria (`sql/256`)
 - [DEC-279](../decisoes.md#dec-279) · Os avisos das clínicas à Maria (`sql/135`): a implantação parada, o fim do teste, o WhatsApp que cai e volta, o go-live e o cancelamento confirmado pelo painel, desligados
 - [DEC-283](../decisoes.md#dec-283) · O pagar do cadastro progressivo (`sql/137`): a conta em teste sem plano escolhe o plano no painel; o 25 manda escolher o plano no aviso e no fim do teste; o contratar de hoje não muda
 - [DEC-301](../decisoes.md#dec-301) · O CP-5: quem está no meio do cadastro antigo segue de onde parou (`sql/151`); o 21 libera o painel; o 20 recusa o contratar antigo; o 23 só faz o go-live da conta nova com a aprovação do responsável técnico (também pelo caminho do link); o 25 manda ao "Entrar no painel" e tira do "Pago" pelo `onboarding_status`; o 22 leva a `/painel/#codigo`; o "Reenviar o onboarding" fala do e-mail "Entrar no painel" (`sql/152`)

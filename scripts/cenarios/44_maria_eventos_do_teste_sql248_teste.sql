@@ -10,7 +10,7 @@ CREATE FUNCTION pg_temp.d(p_tipo text, p_cli text) RETURNS jsonb LANGUAGE sql AS
 -- O banco-modelo já tem o sql/249 (DEC-447): o cliente.pagou ligado, uma vez, no fim, com os outros tipos no lugar.
 SELECT pg_temp.ok((SELECT valor LIKE '%onboarding.parado,cliente.pagou%' AND valor NOT LIKE '%cliente.pagou%cliente.pagou%' AND valor LIKE '%ficha.concluida%' AND descricao LIKE '%cliente.pagou (ligado no sql/249%'
   FROM central_config WHERE chave = 'maria_eventos'), 'o cliente.pagou ligado no fim da lista, e a descrição diz');
-SELECT pg_temp.ok((SELECT valor NOT LIKE '%cliente.cancelamento%' FROM central_config WHERE chave = 'maria_eventos'), 'o cliente.cancelamento, que faz a Maria escrever, continua desligado');
+SELECT pg_temp.ok((SELECT valor LIKE '%cliente.cancelamento%' FROM central_config WHERE chave = 'maria_eventos'), 'o cliente.cancelamento entrou na lista no sql/256 (DEC-455)');
 \i sql/249_maria_liga_cliente_pagou.sql
 SELECT pg_temp.ok((SELECT valor NOT LIKE '%cliente.pagou%cliente.pagou%' FROM central_config WHERE chave = 'maria_eventos'), 'rodando de novo, não repete');
 UPDATE central_config SET valor = replace(valor, ',cliente.pagou', '') WHERE chave = 'maria_eventos';
