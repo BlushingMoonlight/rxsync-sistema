@@ -334,7 +334,7 @@ O link de pagamento que a equipe pede e não sai solta a reserva na hora (item 2
 
 Decisões do [registro](../decisoes.md) que valem para esta página. Decisão nova que mexe nesta parte do sistema entra aqui também (DEC-008).
 
-- [DEC-444](../decisoes.md#dec-444) · O e-mail do go-live (23) diz para testar de um celular que não receba os avisos
+- [DEC-446](../decisoes.md#dec-446) · O e-mail do go-live (23) diz para testar de um celular que não receba os avisos
 - [DEC-443](../decisoes.md#dec-443) · O e-mail do go-live (23) diz para testar de outro celular e a pausa certa, de 12 horas
 - [DEC-412](../decisoes.md#dec-412) · A exclusão de quem nunca foi ao ar apaga a caixa do WhatsApp achada pelo webhook da instância (o 25 e o 31), nunca a de outra clínica; sem caixa, não chama o Chatwoot
 - [DEC-414](../decisoes.md#dec-414) · Sem a caixa do teste no cadastro, o "Apagar inbox de teste" do 25 e do 31 não roda (o "Tem caixa de teste?"; antes, `/inboxes/0`)
