@@ -42,6 +42,13 @@ export function semSuperadas(ruins, execucoes, comEstado) {
   });
 }
 
+// Só conta a verde com um job que publicou até o fim: o passo que guarda o commit deu certo. O job pulado não leu nada, e o que
+// não se conectou ao n8n termina verde sem publicar e passa a vez a outra máquina (publicar_2 a publicar_4, DEC-456).
+export const PASSO_FINAL = '5. Guardar o commit publicado';
+export function publicouInteira(jobs) {
+  return jobs.some(j => /^publicar(_[234])?$/.test(j.name) && j.conclusion === 'success' && (j.steps || []).some(p => p.name === PASSO_FINAL && p.conclusion === 'success'));
+}
+
 // Texto do aviso (sem dado de cliente: só o título do commit e o link da execução).
 export function aviso(ruins, maisNova) {
   const linhas = ruins.map(r => `• "${String(r.display_title || '').slice(0, 90)}": ${r.status !== 'completed' ? 'ainda não terminou' : r.conclusion === 'cancelled' ? 'foi cancelada' : 'falhou'}\n${r.html_url}`);
@@ -88,8 +95,7 @@ async function principal() {
       const anot = await ghUrl(`https://api.github.com/repos/${repo}/check-runs/${j.id}/annotations?per_page=100`);
       if ((anot || []).some(a => SEM_ESTADO.test(a.message || ''))) return false;
     }
-    // Só conta a verde cujo job "publicar" terminou bem (um job pulado não leu nada).
-    return jobs.some(j => j.name === 'publicar' && j.conclusion === 'success');
+    return publicouInteira(jobs);
   };
   let execucoes, desde;
   try {
