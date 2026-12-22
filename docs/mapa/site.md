@@ -96,7 +96,7 @@ flowchart LR
 | 40 | `avisos_internos_dia` e 02 | Bateu o teto de 300: aviso em Alertas, uma vez por dia. Teste começou e terminou: só a especialidade, a origem e se agendou, em Vendas; a clínica, o WhatsApp e a conversa ficam na Central › Leads (desde o `sql/124`; antes, em Crescimento, DEC-134). |
 | 40 | Resend (ao Jean) | Desde a DEC-261: o teste que começa manda na hora um e-mail ao endereço dos alertas da Central (`central_acesso`), com a clínica, a especialidade, quem atende, o WhatsApp, a origem (só a campanha, sem o identificador do clique), a caixa do WhatsApp e o link do lead na Central (`central/#leads/w-<telefone>`, desde o `sql/124`). Até o teto de 30 por dia (DEC-267, `rx_lead_email_cota`), um por lead; no primeiro que passa, um resumo só ("os próximos só na Central"). Sai depois da resposta ao visitante, com "continuar se falhar". Só este e-mail interno leva os dados. |
 | `index.html` | 40 (`/mini-teste-mensagem`) | Código da sessão e a mensagem. Reserva 1 das 5 mensagens (teste de até 6 horas, uma mensagem por vez) e, desde o `sql/059`, 1 das 8 chamadas à IA do teste (`rx_mini_teste_reservar`; W-01, DEC-135). |
-| 40 | OpenAI → `mini_teste` | A IA responde e, se marcar, devolve o agendamento. O consumo da resposta vai também à `ia_uso` (origem 40, "Registrar o uso (mini teste)", que continua se falhar; DEC-430, `sql/240`). Desde a DEC-324, o pedido diz que os valores são de exemplo: ela só fala de valor se perguntarem, sempre como exemplo, e termina cada resposta oferecendo o horário da avaliação (o clínico fica com o profissional); desde a DEC-204 o site não tem mais a agenda de exemplo e só conta o agendamento para a medição (a consulta aparece na resposta da assistente). Falhou: devolve a mensagem gasta (a chamada continua contando: com 8, o teste para). Na 5ª mensagem, o aviso (sem dados) vai para Vendas. Desde o `sql/156` (DEC-309), o "Salvar conversa" soma também o consumo da resposta, só números (`tokens_entrada`, `tokens_cache` e `tokens_cache_escrita`, do `usage` da OpenAI), para medir o cache de prompt; o pedido à OpenAI não muda. |
+| 40 | OpenAI → `mini_teste` | A IA responde e, se marcar, devolve o agendamento. O consumo da resposta vai também à `ia_uso` (origem 40, "Registrar o uso (mini teste)", que continua se falhar; DEC-430, `sql/240`). Desde a DEC-324, o pedido diz que os valores são de exemplo: ela só fala de valor se perguntarem, sempre como exemplo, e termina cada resposta oferecendo o horário da avaliação (o clínico fica com o profissional); desde a DEC-439, não afirma integração que não existe nem a API oficial: o "Ler resposta" tira a frase e põe o texto aprovado; desde a DEC-204 o site não tem mais a agenda de exemplo e só conta o agendamento para a medição (a consulta aparece na resposta da assistente). Falhou: devolve a mensagem gasta (a chamada continua contando: com 8, o teste para). Na 5ª mensagem, o aviso (sem dados) vai para Vendas. Desde o `sql/156` (DEC-309), o "Salvar conversa" soma também o consumo da resposta, só números (`tokens_entrada`, `tokens_cache` e `tokens_cache_escrita`, do `usage` da OpenAI), para medir o cache de prompt; o pedido à OpenAI não muda. |
 
 ## 41: e-mail recebido e formulário do site
 
@@ -133,7 +133,7 @@ manda todo minuto.
 ```mermaid
 flowchart LR
   C20[20: lead / aceite] -->|gatilho| F[(maria_saida)]
-  C40[40: 5ª mensagem<br/>ou 6 horas] -->|gatilho / lote| F
+  C40[40: 5ª mensagem, ou<br/>30 min da última] -->|gatilho / lote| F
   C41[41: pedido de demonstração] -->|gatilho| F
   F -->|todo minuto, só com a URL e a chave| W[44]
   W -->|x-ml-chave| M[Maria: /webhook/api/v1/eventos]
@@ -147,13 +147,14 @@ flowchart LR
 |---|---|---|
 | `ficha.iniciada` | o lead novo do contratar (o passo do contato) | `cliente_id` |
 | `ficha.concluida` | a `data_aceite` preenchida (o aceite dos Termos) | `cliente_id` |
-| `mini_teste.concluido` | a 5ª mensagem, ou de 6 a 12 horas depois de começar com pelo menos 1 mensagem | o id do teste |
+| `mini_teste.concluido` | a 5ª mensagem (na hora), ou 30 minutos depois da última com pelo menos 1 (até 12 horas depois de começar); nunca de quem já criou a conta (`rx_maria_tem_conta`; `sql/247`, DEC-440) | o id do teste |
 | `formulario.enviado` | o pedido de demonstração gravado | o id do pedido |
 | `chat.iniciado` | o pedido do chat da Maria gravado com a rota `maria` (45, `sql/125`); na `maria_eventos` desde o `sql/144` (DEC-291, o último PR, depois de a Maria ler a base legal), com a base legal do pedido do titular no `consentimento`; a `origem.canal` é `suporte` quando o pedido veio do "Fale com o suporte" (o `?suporte=1`, `sql/188`, DEC-344) e `chat` nos outros | o código `CHAT-NNN` |
 | `onboarding.parado` | o 25 marca a implantação parada (`parado_aviso`), só antes do go-live (`sql/135`, DEC-279); a conta sem WhatsApp conectado (`rx_retomada_maria_conectar`, `sql/153`); na `maria_eventos` e com a `retomada_maria_conectar` ligada desde o `sql/191` (DEC-348) | `cliente_id` |
 | `teste.acabando` | o 25 grava o aviso do fim do teste (`trial_aviso`) | `cliente_id` |
 | `whatsapp.caiu`, `whatsapp.voltou` | a vigia do 23 marca a queda real da clínica (a mesma do e-mail a ela) e a volta depois dela | `cliente_id` |
-| `cliente.golive` | o 23 grava a `data_golive` | `cliente_id` |
+| `cliente.golive` | o 23 grava a `data_golive`; leva também a hora, no `conectado_em` (`sql/248`, DEC-441) | `cliente_id` |
+| `cliente.pagou` | o primeiro pagamento (`asaas_ultimo_pagamento` ou o Pix combinado, `pagamento_fora_asaas`), uma vez, com o `pago_em` e o plano, sem valor (`sql/248`, DEC-441); desligado | `cliente_id` |
 | `cliente.cancelamento` | a exclusão da conta confirmada pelo painel (`conta_exclusoes`) | `cliente_id` |
 | `cliente.parou` | uma vez por dia, no lote do 44 (`rx_maria_parados`): no ar há 7 dias ou mais e sem mensagens de 7 a 30 dias | `cliente_id` |
 | `cobranca.atrasada` | o 31 grava o aviso de atraso (`rx_maria_cobranca_atrasada`), com o link oficial do Asaas | `cliente_id` |
@@ -175,7 +176,7 @@ flowchart LR
 - **"Maria: avisada" só com o evento gravado por ela (DEC-438, `sql/246`):** a linha do tempo do lead diz "avisada" na
   hora da confirmação; antes, "Maria: não recebeu (na fila)" ou "(tentando de novo, 3 tentativas, código 500)"; no fim,
   "(não avisada, código 500)". O evento que perdeu a razão de ser enquanto esperava (o cadastro parado de quem concluiu,
-  a implantação parada de quem saiu dela, a queda do WhatsApp que voltou) fica como `venceu` e não vai.
+  a implantação parada de quem saiu dela, a queda do WhatsApp que voltou, o mini teste de quem criou a conta) fica como `venceu` e não vai.
 - **O chat fora do ar pela fila parada (DEC-293, `sql/145`):** a janela mostra o formulário de contato quando, entre os
   `chat.iniciado` pendentes criados nas últimas 2 horas, 2 ou mais esperam há mais de 10 minutos ou 1 há mais de 30 (os
   mais velhos não contam). Enquanto isso durar, o ramo "Ler a queda do chat" → "Notificar (chat fora do ar)" do 44 avisa
@@ -183,11 +184,13 @@ flowchart LR
   `estado_workflows`, `44_chat_queda`; na Central, o tipo `chat_fora`, "Chat do site fora do ar", DEC-294), só com
   quantos pedidos esperam e há quanto tempo; desligado de propósito (o
   `chat.iniciado` fora da lista, a URL ou a chave faltando), nada avisa.
-- **As clínicas clientes (DEC-279, `sql/135`, o PR 17 do plano da Maria):** os 8 tipos das clínicas nascem fora da
+- **As clínicas clientes (DEC-279, `sql/135`, o PR 17 do plano da Maria):** os 8 tipos das clínicas (9 com o `cliente.pagou`, `sql/248`) nascem fora da
   `maria_eventos` e ligam um a um, por SQL (o `onboarding.parado` ligou no `sql/191`, DEC-348). A pessoa é sempre o responsável pela conta (o WhatsApp do dono, senão o
   telefone do cadastro), nunca o número da assistente nem um paciente; a clínica interna e quem saiu da Maria (DEC-278)
   não entram. Um aviso por ocorrência (a coluna `ocorrencia`: a data, o começo da queda ou o número do pedido de
-  cancelamento). O `motivo_escolhido` do cancelamento vai vazio até o painel perguntar o motivo.
+  cancelamento). A clínica sem outro WhatsApp além do da assistente (toda conta nova em que o dono não
+  pôs o dele) não gera o `onboarding.parado`, o `cliente.parou` nem a `cobranca.atrasada`; os outros vão só com o
+  código, sem telefone, nome, e-mail nem clínica (DEC-441). O `motivo_escolhido` do cancelamento vai vazio até o painel perguntar o motivo.
 
 ## 45: o chat da Maria (sql/125, DEC-266; sem a caixa no sql/143 e ligado no sql/144, DEC-291)
 
@@ -811,6 +814,9 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-241](../decisoes.md#dec-241) · O card do CFM da página inicial sem "Pronta para", conferido com a resolução (a pergunta frequente e o JSON-LD também; o guia foi conferido e ficou como estava)
 - [DEC-259](../decisoes.md#dec-259) · A caixa do WhatsApp (desmarcada, opcional) no passo 1 do contratar, no teste ao vivo e no pedido de demonstração; a campanha (`utm_source`, `utm_medium`, `utm_campaign`) volta ao cadastro, pelo 20; a origem no pedido de demonstração, pelo 41; Política v28
 - [DEC-261](../decisoes.md#dec-261) · O e-mail ao Jean do pedido de demonstração (41) e do teste ao vivo (40); o lead novo sempre à Maria com a chave (`sql/123`)
+- [DEC-441](../decisoes.md#dec-441) · O `cliente.pagou`, a hora do go-live e os avisos com o telefone nulo (`sql/248`), desligados
+- [DEC-440](../decisoes.md#dec-440) · O mini teste avisa a Maria 30 minutos depois da última mensagem, e não avisa quem já criou a conta (`sql/247`)
+- [DEC-439](../decisoes.md#dec-439) · A API oficial e o iClinic no FAQ (R-046 e R-047), e o mini teste (40) que não afirma integração que não existe
 - [DEC-438](../decisoes.md#dec-438) · "Maria: avisada" só com o evento gravado por ela, a espera de até 1 hora, o aviso na 5ª falha e o `venceu` (`sql/246`, o 44 e os Leads)
 - [DEC-260](../decisoes.md#dec-260) · O aviso à Maria: a fila `maria_saida`, os gatilhos do 20, do 40 e do 41 e o workflow 44, ligados no PR 12; nada sai antes da chave do Jean (`sql/122`)
 - [DEC-278](../decisoes.md#dec-278) · O workflow 46: o `pessoa.saiu` da Maria bloqueia a pessoa nos avisos à Maria, sem apagar o cadastro (`sql/134`); nasce desligado
