@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 10, Montar (DEC-307, o caso da CLI-904): na mesma conversa, a assistente já se apresentou e passou o pedido das receitas à equipe (a nota \"🔔 Equipe acionada\"), e a pessoa escreve que o link não abre. Esperado: primeira = false, o pedido aberto com o motivo vai ao prompt (chamar acionar_equipe de novo só com o detalhe novo, que o sistema junta), e a última resposta vai junto para não ser repetida. Dados inventados.",
+  "_sobre": "Workflow 10, Montar (DEC-307): na mesma conversa, a assistente já se apresentou e passou o pedido do atestado à equipe (a nota \"🔔 Equipe acionada\"), e a pessoa escreve que o arquivo chegou em branco. Esperado: primeira = false, o pedido aberto com o motivo vai ao prompt (chamar acionar_equipe de novo só com o detalhe novo, que o sistema junta), e a última resposta vai junto para não ser repetida. Dados inventados.",
   "inicio": "Montar",
   "itens": [
     {}
@@ -26,7 +26,7 @@
           "event": "message_created",
           "message_type": "incoming",
           "id": 9303,
-          "content": "O link da memed não conseguimos abrir",
+          "content": "O arquivo do atestado chegou em branco aqui",
           "account": {
             "id": 1
           },
@@ -59,7 +59,7 @@
             "message_type": 0,
             "private": false,
             "created_at": "@EPOCHH-1@",
-            "content": "Dra. Lia bom dia"
+            "content": "Dr. Caio, bom dia"
           },
           {
             "id": 8001,
@@ -77,14 +77,14 @@
             "message_type": 0,
             "private": false,
             "created_at": "@EPOCHH-1@",
-            "content": "A senhora enviou para o Sr. Caio Inventado as receitas e pedidos médicos on line"
+            "content": "Já ficou pronto o atestado para a academia?"
           },
           {
             "id": 8002,
             "message_type": 1,
             "private": true,
             "created_at": "@EPOCHH-1@",
-            "content": "🔔 Equipe acionada (atendimento) — aviso enviado para 5547900000000. Motivo: Pergunta se as receitas e os pedidos médicos online foram enviados ao Sr. Caio Inventado",
+            "content": "🔔 Equipe acionada (atendimento) — aviso enviado para 5547900000000. Motivo: Pergunta se o atestado para a academia ficou pronto",
             "sender": {
               "type": "user",
               "name": "Assistente RXSync"
@@ -95,7 +95,7 @@
             "message_type": 1,
             "private": false,
             "created_at": "@EPOCHH-1@",
-            "content": "Entendi, é sobre as receitas e os pedidos médicos online. Já passei para a equipe, que te responde por aqui.",
+            "content": "Entendi, é sobre o atestado para a academia. Já passei para a equipe, que te responde por aqui.",
             "sender": {
               "type": "user",
               "name": "Assistente RXSync"
@@ -106,14 +106,14 @@
             "message_type": 0,
             "private": false,
             "created_at": "@EPOCHH-0@",
-            "content": "O link da memed não conseguimos abrir"
+            "content": "O arquivo do atestado chegou em branco aqui"
           }
         ]
       }
     ],
     "Resolver mensagem": [
       {
-        "mensagem_final": "O link da memed não conseguimos abrir"
+        "mensagem_final": "O arquivo do atestado chegou em branco aqui"
       }
     ],
     "Juntar FAQ": [
@@ -134,8 +134,8 @@
     "\"primeira\":false",
     "\"chamado_aberto\":true",
     "PEDIDO JÁ COM A EQUIPE",
-    "Pergunta se as receitas e os pedidos médicos online foram enviados",
+    "Pergunta se o atestado para a academia ficou pronto",
     "chame acionar_equipe de novo só com o detalhe novo no motivo",
-    "SUA ÚLTIMA RESPOSTA NESTA CONVERSA FOI: \\\"Entendi, é sobre as receitas e os pedidos médicos online. Já passei para a equipe, que te responde por aqui.\\\""
+    "SUA ÚLTIMA RESPOSTA NESTA CONVERSA FOI: \\\"Entendi, é sobre o atestado para a academia. Já passei para a equipe, que te responde por aqui.\\\""
   ]
 }

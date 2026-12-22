@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 10 (DEC-272, sql/128, P1 de 05/12/2026): a pessoa manda o segundo e o terceiro arquivo na mesma conversa (o primeiro já teve o \"Recebi\"). Esperado: nada sai, nem o \"Recebi\" de novo, nem a IA pedindo para escrever. (antes: psql -f scripts/cenarios/10_mensagem_nova_dados.sql -c \"INSERT INTO estado_workflows (workflow, chave) VALUES ('10_arquivo', 'msg-nova:5101')\")",
+  "_sobre": "Workflow 10 (DEC-272, sql/128, P1 de 05/12/2026): a pessoa manda o segundo e o terceiro arquivo na mesma conversa (o primeiro acabou de ter o \"Recebi\" e o chamado está aberto; DEC-437). Esperado: nada sai, nem o \"Recebi\" de novo, nem a IA pedindo para escrever. (antes: psql -f scripts/cenarios/10_mensagem_nova_dados.sql -c \"INSERT INTO estado_workflows (workflow, chave) VALUES ('10_arquivo', 'msg-nova:5101')\" -c \"INSERT INTO atendimento_chamados (cliente_id, conversa_id, motivo) VALUES ('msg-nova', 5101, 'Mandou arquivo')\")",
   "inicio": "Só arquivo?",
   "itens": [
     {

@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 10, Montar (DEC-307, o caso da CLI-904 de 07/12/2026): a pessoa já tinha falado com a clínica 3 dias antes e agora escreve \"Dra. Lia bom dia\". Antes, \"primeira\" olhava a conversa inteira do Chatwoot, dava false, e a assistente não se apresentou (\"Entendi. Como posso ajudar?\"). Esperado: 12 horas sem mensagem abrem uma conversa nova, primeira = true, e a apresentação pronta vem do nome da saudação (\"Rúbia\") e do nome da clínica. Dados inventados.",
+  "_sobre": "Workflow 10, Montar (DEC-307): a pessoa já tinha falado com a clínica 3 dias antes e agora escreve \"Dr. Caio, bom dia\". Antes, \"primeira\" olhava a conversa inteira do Chatwoot, dava false, e a assistente não se apresentou (\"Entendi. Como posso ajudar?\"). Esperado: 12 horas sem mensagem abrem uma conversa nova, primeira = true, e a apresentação pronta vem do nome da saudação (\"Rúbia\") e do nome da clínica. Dados inventados.",
   "inicio": "Montar",
   "itens": [
     {}
@@ -26,7 +26,7 @@
           "event": "message_created",
           "message_type": "incoming",
           "id": 9303,
-          "content": "Dra. Lia bom dia",
+          "content": "Dr. Caio, bom dia",
           "account": {
             "id": 1
           },
@@ -77,14 +77,14 @@
             "message_type": 0,
             "private": false,
             "created_at": "@EPOCHH-0@",
-            "content": "Dra. Lia bom dia"
+            "content": "Dr. Caio, bom dia"
           }
         ]
       }
     ],
     "Resolver mensagem": [
       {
-        "mensagem_final": "Dra. Lia bom dia"
+        "mensagem_final": "Dr. Caio, bom dia"
       }
     ],
     "Juntar FAQ": [
