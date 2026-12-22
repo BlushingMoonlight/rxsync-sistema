@@ -1063,7 +1063,7 @@ Registro e limite (`sql/199`, DEC-357): a `leitura_registro` guarda cada consult
   a `rx_maria_parados` antes da limpeza). Quem for mexer nessas duas parte do 135.
 - A chave `maria_eventos` não muda aqui: os 8 tipos ligam um a um, por SQL (o `onboarding.parado` ligou no `sql/191`, DEC-348; os 3 últimos, o
   cancelamento, a parada e a mensalidade em atraso, no `sql/256`, DEC-455).
-- Desde o `sql/256` (DEC-455): a `rx_maria_dias_sem_uso` conta os dias sem mensagens fora o feriado e as férias (a `rx_agenda_dia_atende`), e a
+- Desde o `sql/256` (DEC-455): a `rx_maria_dias_da_semana` diz em que dias da semana a clínica atende, a `rx_maria_dias_sem_uso` conta os dias sem mensagens fora o feriado e as férias (a `rx_agenda_dia_atende`), e a
   linha `44_parados`, `desde`, guarda de quando a parada vale. Quem for mexer na `rx_maria_saida_lote` e na `rx_maria_estado` parte dele.
 
 ### Os avisos não lidos no início da Central (sql/131, DEC-275)
@@ -1252,7 +1252,7 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-399](../decisoes.md#dec-399) · `sql/216`: a `rx_clinica_nos_totais` (as clínicas de teste fora dos totais da Central)
 - [DEC-401](../decisoes.md#dec-401) · `sql/217`: a `rx_central_falha_fecha_a_mao` e a ação `falha_feita_mao` da `rx_central_falhas` ("Já troquei no Asaas")
 - [DEC-402](../decisoes.md#dec-402) · `sql/218`: a `rx_plano_nome`, a `rx_central_plano` e a `rx_central_situacao` (o plano e a situação mostrados)
-- [DEC-455](../decisoes.md#dec-455) · `sql/256`: a `rx_maria_dias_sem_uso`, a linha `44_parados`, `desde`, da `estado_workflows` e, refeitas, a `rx_maria_cobranca_atrasada`, a `rx_maria_gatilho_cancelamento`, a `rx_maria_parados`, a `rx_maria_saida_lote` e a `rx_maria_estado`
+- [DEC-455](../decisoes.md#dec-455) · `sql/256`: a `rx_maria_dias_da_semana`, a `rx_maria_dias_sem_uso`, a linha `44_parados`, `desde`, da `estado_workflows` e, refeitas, a `rx_maria_cobranca_atrasada`, a `rx_maria_gatilho_cancelamento`, a `rx_maria_parados`, a `rx_maria_saida_lote` e a `rx_maria_estado`
 - [DEC-454](../decisoes.md#dec-454) · `sql/255`: a `indicacao_emails`, o gatilho `indicacoes_email_trg`, a `rx_indicacao_email_texto`, a `rx_indicacao_emails_reservar` e a `rx_indicacao_email_gravar` (o e-mail do mês grátis)
 - [DEC-428](../decisoes.md#dec-428) · `sql/237`: a `indicacao_fora`, a `rx_indicacao_fora`, o gatilho `indicacoes_fora_trg` e as funções da indicação que perguntam por ela
 - [DEC-344](../decisoes.md#dec-344) · `sql/188`: a coluna `origem` do `chat_pedidos`, a `rx_chat_pedido_gravar` com a origem e a `rx_maria_evento` com a `origem.canal` `suporte`

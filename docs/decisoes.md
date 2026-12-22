@@ -12497,6 +12497,10 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
   - **`cliente.cancelamento`:** leva o `em_teste`. A Maria não pergunta nada a quem apagou a conta no teste grátis;
   - **`cliente.parou`:** aos 14 dias sem mensagens (eram 7), como o Jean decidiu na DEC-249 do `marialuisa-sistema`. O feriado e
     as férias marcadas na agenda não contam. Só a clínica contratada e que não pediu para sair;
+  - **a conta da parada não trava a fila da Maria:** os dias da semana em que a clínica atende são calculados uma vez, a conta para em
+    uns 5 segundos, e o limite de tempo do banco que cair nela desfaz só os avisos daquele dia; quem ficou entra nos 2 dias seguintes.
+    A mesma parada não avisa de novo quando a linha da fila sai, 30 dias depois;
+  - **a taxa de implantação não vai à Maria:** o texto dela fala da mensalidade. O e-mail de atraso da taxa segue igual (o 31);
   - **a consulta de estado ([DEC-410](#dec-410)):** quem paga por fora do Asaas está sempre `em_dia`;
   - **os 3 tipos entram na `maria_eventos`,** e só vale o que acontecer daí em diante: o atraso e o cancelamento nascem do que o
     31 e o painel gravam na hora, e a parada só vale para quem chega aos 14 dias depois da data guardada em `44_parados`,
@@ -12508,9 +12512,10 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
   virar mensagem. Agora é isso que o Jean pediu, e a trava está do lado dela: o touch point desligado, só com a ordem dele, uma
   pergunta só e nada ao teste grátis.
 - **Descartado:** mandar o vencimento pelo 31 (ele conta os dias a partir do vencimento, no mesmo dia: a conta de volta é exata,
-  sem mexer no workflow); avisar das clínicas que já estavam paradas (seria coisa antiga).
-- **Limite:** a clínica cujo único WhatsApp é o da assistente não recebe a cobrança nem a pergunta da parada (como antes, DEC-441).
-- **Situação:** vigente. Teste `44_pos_venda_sql256_teste.sql` e cenário `31_maria_cobranca_atrasada.json`.
+  sem um campo a mais no workflow); avisar das clínicas que já estavam paradas (seria coisa antiga).
+- **Limite:** com a taxa e a mensalidade vencidas juntas, vale a mais antiga: se for a taxa, a Maria não escreve. A clínica cujo único WhatsApp é o da assistente não recebe a cobrança nem a pergunta da parada (como antes, DEC-441).
+- **Situação:** vigente. Teste `44_pos_venda_sql256_teste.sql` e cenários `31_maria_cobranca_atrasada.json` e
+  `31_maria_taxa_nao_vai.json`.
 - **Código antigo:** nenhum.
 - **Origem:** a ordem do Jean de 22/12/2026, trazida pelo orquestrador.
 - **Mapa:** [site](mapa/site.md), [financeiro](mapa/financeiro.md), [banco](mapa/banco.md), [clientes](mapa/clientes.md),

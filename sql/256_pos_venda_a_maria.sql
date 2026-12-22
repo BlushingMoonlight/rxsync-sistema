@@ -4,7 +4,8 @@ SET LOCAL statement_timeout = '60s';
 -- sql/256 · Os avisos do pós-venda à Maria: a mensalidade em atraso, o cancelamento e a clínica que parou de usar (DEC-455).
 -- O que é:
 --   1) o cobranca.atrasada leva também o vencimento da cobrança; é um por cobrança (antes, um por dia); sem o link do Asaas,
---      sem o vencimento ou com o pagamento por fora do Asaas, ele não existe; e o que foi pago na espera não vai;
+--      sem o vencimento ou com o pagamento por fora do Asaas, ele não existe; e o que foi pago na espera não vai (a taxa de
+--      implantação vem do 31 sem o link);
 --   2) o cliente.cancelamento diz se a clínica estava no teste grátis (em_teste): a Maria para o que mandaria a ela e não pergunta nada;
 --   3) o cliente.parou sai aos 14 dias sem mensagens (antes, 7), sem contar o feriado e as férias marcadas na agenda, e só de
 --      quem chega aos 14 dias depois deste SQL;
@@ -48,21 +49,36 @@ BEGIN
 END $$;
 
 -- ============================================================ 3) a clínica que parou de usar
-CREATE OR REPLACE FUNCTION rx_maria_dias_sem_uso(p_cliente text, p_ultimo date, p_ate date) RETURNS integer LANGUAGE sql STABLE AS $$
-  -- O dia fechado fora do comum (o feriado, as férias marcadas na agenda) não conta: a agenda não atende nele, mas atende no
-  -- mesmo dia da semana em alguma das 9 semanas em volta. O dia em que a clínica nunca abre conta, e quem não tem agenda também.
-  SELECT count(*)::integer FROM generate_series(p_ultimo + 1, p_ate, interval '1 day') g(d)
-   WHERE rx_agenda_dia_atende(p_cliente, g.d::date)
-      OR NOT EXISTS (SELECT 1 FROM generate_series(-9, 9) s(n) WHERE s.n <> 0 AND rx_agenda_dia_atende(p_cliente, g.d::date + s.n * 7))
+CREATE OR REPLACE FUNCTION rx_maria_dias_da_semana(p_cliente text) RETURNS integer[] LANGUAGE sql STABLE AS $$
+  -- Os que têm ao menos um dia aberto nas 9 semanas antes ou depois; o dia fora da grade nem é procurado.
+  SELECT COALESCE(array_agg(d.n), '{}') FROM generate_series(0, 6) d(n)
+   WHERE (EXISTS (SELECT 1 FROM grade_horarios g WHERE g.cliente_id = p_cliente AND g.dia_semana = d.n)
+       OR EXISTS (SELECT 1 FROM grade_medicos g WHERE g.cliente_id = p_cliente AND g.dia_semana = d.n))
+     AND EXISTS (SELECT 1 FROM generate_series(-9, 9) s(k)
+                  WHERE rx_agenda_dia_atende(p_cliente, rx_central_hoje() - EXTRACT(DOW FROM rx_central_hoje())::integer + d.n + s.k * 7))
 $$;
-COMMENT ON FUNCTION rx_maria_dias_sem_uso(text, date, date) IS 'Quantos dias a clínica passou sem mensagens entre as duas datas, sem contar o feriado e as férias marcadas na agenda (sql/256, DEC-455). Quem usa: a rx_maria_parados.';
+COMMENT ON FUNCTION rx_maria_dias_da_semana(text) IS 'Os dias da semana em que a clínica atende (0 = domingo), pela agenda das 9 semanas antes e depois de hoje (sql/256, DEC-455). Quem usa: a rx_maria_parados, uma vez por clínica.';
+
+CREATE OR REPLACE FUNCTION rx_maria_dias_sem_uso(p_cliente text, p_ultimo date, p_ate date, p_semana integer[]) RETURNS integer LANGUAGE sql STABLE AS $$
+  -- O dia fechado fora do comum (o feriado, as férias marcadas na agenda) não conta. O dia da semana em que a clínica nunca abre
+  -- conta, e quem não tem agenda também. A agenda do dia (lenta) só é conferida quando há feriado ou bloqueio perto dele: sem
+  -- os dois, o dia da semana aberto está aberto.
+  SELECT count(*)::integer
+    FROM (SELECT p_ultimo + g.i AS dia FROM generate_series(1, p_ate - p_ultimo) g(i)) x
+   WHERE CASE WHEN NOT (EXTRACT(DOW FROM x.dia)::integer = ANY (p_semana)) THEN true
+              WHEN feriado_nome(p_cliente, x.dia) IS NULL
+                   AND NOT EXISTS (SELECT 1 FROM agendamentos a WHERE a.cliente_id = p_cliente AND a.status = 'confirmado' AND COALESCE(a.servico, '') = 'BLOQUEIO'
+                                      AND a.inicio < x.dia + 2 AND a.fim > x.dia - 1) THEN true
+              ELSE rx_agenda_dia_atende(p_cliente, x.dia) END
+$$;
+COMMENT ON FUNCTION rx_maria_dias_sem_uso(text, date, date, integer[]) IS 'Quantos dias a clínica passou sem mensagens entre as duas datas, sem contar o feriado e as férias marcadas na agenda; recebe os dias da semana em que ela atende (rx_maria_dias_da_semana) (sql/256, DEC-455). Quem usa: a rx_maria_parados.';
 
 -- De quando vale: quem já estava parada há 14 dias neste dia não gera aviso.
 INSERT INTO estado_workflows (workflow, chave, valor) VALUES ('44_parados', 'desde', jsonb_build_object('dia', to_char(rx_central_hoje(), 'YYYY-MM-DD')))
 ON CONFLICT (workflow, chave) DO NOTHING;
 
 CREATE OR REPLACE FUNCTION rx_maria_parados() RETURNS integer LANGUAGE plpgsql AS $$
-DECLARE r record; n integer := 0; v_hoje text := to_char(rx_central_hoje(), 'YYYY-MM-DD'); v_desde date;
+DECLARE r record; n integer := 0; v_hoje text := to_char(rx_central_hoje(), 'YYYY-MM-DD'); v_desde date; v_dias integer; v_semana integer[]; v_inicio timestamptz := clock_timestamp();
 BEGIN
   IF NOT EXISTS (SELECT 1 FROM central_config WHERE chave = 'maria_eventos' AND 'cliente.parou' = ANY (string_to_array(regexp_replace(COALESCE(valor, ''), '\s', '', 'g'), ','))) THEN
     RETURN 0;
@@ -73,21 +89,35 @@ BEGIN
   -- Sem saber de quando vale, nada sai.
   SELECT rx_maria_data(valor->>'dia') INTO v_desde FROM estado_workflows WHERE workflow = '44_parados' AND chave = 'desde';
   IF v_desde IS NULL THEN RETURN 0; END IF;
+  -- Só quem chegou aos 14 dias nos últimos 3 (a folga de uma rodada que falhou) e depois do "desde": quem já teve o aviso não o
+  -- recebe de novo quando a linha da fila sai, 30 dias depois.
+  v_desde := GREATEST(v_desde, rx_central_hoje() - 3);
+  -- Num bloco à parte: o limite de tempo do banco que cair aqui desfaz só os avisos de hoje. A marca do dia fica (ela não roda de
+  -- novo a cada minuto), o lote segue mandando a fila, e a rodada de amanhã ainda pega quem ficou.
+  BEGIN
   FOR r IN
-    SELECT x.*, rx_maria_dias_sem_uso(x.cliente_id, x.base, rx_central_hoje()) AS dias
-      FROM (SELECT c.cliente_id, u.ultimo, COALESCE(u.ultimo, rx_maria_data(c.data_golive)) AS base
+    SELECT x.* FROM (SELECT c.cliente_id, u.ultimo, COALESCE(u.ultimo, rx_maria_data(c.data_golive)) AS base
               FROM cadastro c
               LEFT JOIN LATERAL (SELECT max(m.dia) AS ultimo FROM uso_mensagens m WHERE m.cliente_id = c.cliente_id AND m.recebidas + m.enviadas > 0) u ON true
              -- Só quem contratou e não pediu para sair: o teste grátis tem os avisos dele.
              WHERE c.ativo = 'SIM' AND c.status = 'Ativo' AND upper(btrim(COALESCE(c.interna, ''))) <> 'SIM'
                AND lower(btrim(COALESCE(c.modalidade, ''))) <> 'teste' AND btrim(COALESCE(c.cancelar_em, '')) = '') x
      WHERE x.base BETWEEN rx_central_hoje() - 60 AND rx_central_hoje() - 14
+     ORDER BY random()
   LOOP
-    CONTINUE WHEN r.dias < 14 OR rx_maria_dias_sem_uso(r.cliente_id, r.base, v_desde) >= 14;
-    IF rx_maria_evento_cliente('cliente.parou', r.cliente_id, COALESCE(r.ultimo::text, 'sem-uso'), jsonb_build_object('dias_sem_uso', r.dias)) IS NOT NULL THEN
+    -- No máximo uns 5 segundos por dia; a ordem é sorteada para a sobra não ser sempre a mesma.
+    IF clock_timestamp() > v_inicio + interval '5 seconds' THEN RAISE WARNING 'rx_maria_parados: parou nos 5 segundos'; EXIT; END IF;
+    v_semana := rx_maria_dias_da_semana(r.cliente_id);
+    v_dias := rx_maria_dias_sem_uso(r.cliente_id, r.base, rx_central_hoje(), v_semana);
+    CONTINUE WHEN v_dias < 14 OR v_dias - rx_maria_dias_sem_uso(r.cliente_id, GREATEST(v_desde, r.base), rx_central_hoje(), v_semana) >= 14;
+    IF rx_maria_evento_cliente('cliente.parou', r.cliente_id, COALESCE(r.ultimo::text, 'sem-uso'), jsonb_build_object('dias_sem_uso', v_dias)) IS NOT NULL THEN
       n := n + 1;
     END IF;
   END LOOP;
+  EXCEPTION WHEN query_canceled OR OTHERS THEN
+    RAISE WARNING 'rx_maria_parados: %', SQLSTATE;
+    RETURN 0;
+  END;
   RETURN n;
 EXCEPTION WHEN OTHERS THEN
   RAISE WARNING 'rx_maria_parados: %', SQLSTATE;

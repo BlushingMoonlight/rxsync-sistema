@@ -57,14 +57,32 @@ INSERT INTO uso_mensagens (cliente_id, dia, recebidas, enviadas) SELECT 'CLI-T25
   FROM (VALUES ('A', 1), ('B', 13), ('C', 14), ('D', 17), ('E', 14), ('F', 14), ('G', 15)) t(x, d);
 UPDATE cadastro SET modalidade = 'teste' WHERE cliente_id = 'CLI-T256-E';
 UPDATE cadastro SET cancelar_em = to_char(rx_central_hoje() + 20, 'YYYY-MM-DD') WHERE cliente_id = 'CLI-T256-F';
--- A regra das férias, com uma agenda de mentira: a G não atende nos 10 dias antes de hoje.
-CREATE OR REPLACE FUNCTION rx_agenda_dia_atende(p_cliente text, p_dia date) RETURNS boolean LANGUAGE sql STABLE AS $$
-  SELECT extract(isodow FROM p_dia) < 6 AND NOT (p_cliente = 'CLI-T256-G' AND p_dia BETWEEN rx_central_hoje() - 10 AND rx_central_hoje() - 1) $$;
+-- As férias marcadas na agenda: a G atende de segunda a sexta e bloqueou os 10 dias antes de hoje.
+INSERT INTO grade_horarios (cliente_id, dia_semana, hora_inicio, hora_fim) SELECT 'CLI-T256-G', d, '08:00', '12:00' FROM generate_series(1, 5) d;
+INSERT INTO agendamentos (cliente_id, nome_paciente, telefone_paciente, servico, status, criado_por, inicio, fim)
+VALUES ('CLI-T256-G', 'Bloqueio', '', 'BLOQUEIO', 'confirmado', 'manual', (rx_central_hoje() - 10)::timestamp AT TIME ZONE 'America/Sao_Paulo', rx_central_hoje()::timestamp AT TIME ZONE 'America/Sao_Paulo');
+SELECT pg_temp.ok(rx_maria_dias_da_semana('CLI-T256-G') = '{1,2,3,4,5}' AND rx_maria_dias_da_semana('CLI-T256-C') = '{}', 'os dias da semana de quem tem e de quem não tem agenda');
 SELECT pg_temp.ok(rx_maria_parados() = 1, 'um aviso só');
 SELECT pg_temp.ok((SELECT ref_externa = 'CLI-T256-C' AND corpo->'dados' = '{"dias_sem_uso": 14}' FROM maria_saida WHERE tipo = 'cliente.parou'), 'a que chegou aos 14 dias; a de antes, a em teste, a de saída e a de férias, não');
-SELECT pg_temp.ok(rx_maria_dias_sem_uso('CLI-T256-G', rx_central_hoje() - 15, rx_central_hoje()) BETWEEN 5 AND 9, 'as férias não contam; o fim de semana conta');
+SELECT pg_temp.ok(rx_maria_dias_sem_uso('CLI-T256-G', rx_central_hoje() - 15, rx_central_hoje(), rx_maria_dias_da_semana('CLI-T256-G')) BETWEEN 5 AND 9, 'as férias não contam; o fim de semana conta');
 DELETE FROM maria_saida; DELETE FROM estado_workflows WHERE workflow = '44_parados';
 SELECT pg_temp.ok(rx_maria_parados() = 0, 'sem saber de quando vale, nada sai');
+-- O aviso entregue sai da fila em 30 dias: a mesma parada, com o "desde" antigo, não volta a avisar.
+INSERT INTO estado_workflows (workflow, chave, valor) VALUES ('44_parados', 'desde', '{"dia": "2026-01-01"}');
+UPDATE uso_mensagens SET dia = rx_central_hoje() - 45 WHERE cliente_id = 'CLI-T256-C';
+SELECT pg_temp.ok(rx_maria_parados() = 0 AND pg_temp.n('cliente.parou') = 0, 'a parada de 45 dias não avisa de novo');
+-- O limite de tempo do banco na conta dos dias: a fila da Maria segue, e a conta não roda de novo no mesmo dia.
+UPDATE uso_mensagens SET dia = rx_central_hoje() - 14 WHERE cliente_id = 'CLI-T256-C';
+INSERT INTO grade_horarios (cliente_id, dia_semana, hora_inicio, hora_fim) SELECT 'CLI-T256-C', d, '08:00', '12:00' FROM generate_series(0, 6) d;
+DELETE FROM estado_workflows WHERE workflow = '44_parados' AND chave = 'dia';
+INSERT INTO config_segredos (nome, valor) VALUES ('maria_url', 'https://maria.exemplo.test'), ('maria_eventos_chave', 'chave-de-teste-dos-cenarios-inventada')
+ON CONFLICT (nome) DO UPDATE SET valor = EXCLUDED.valor;
+INSERT INTO maria_saida (evento_id, tipo, ref_externa, corpo) VALUES (gen_random_uuid(), 'cliente.golive', 'CLI-T256-B', '{}');
+CREATE OR REPLACE FUNCTION rx_agenda_dia_atende(p_cliente text, p_dia date) RETURNS boolean LANGUAGE sql VOLATILE AS $$ SELECT pg_sleep(1) IS NOT NULL $$;
+SET LOCAL statement_timeout = '700ms';
+SELECT pg_temp.ok((SELECT count(*) = 1 FROM rx_maria_saida_lote(20) WHERE tipo = 'cliente.golive'), 'com o limite de tempo estourado, a fila segue');
+SELECT pg_temp.ok((SELECT count(*) = 0 FROM rx_maria_saida_lote(20)) AND pg_temp.n('cliente.parou') = 0, 'e a conta espera o dia seguinte');
+SET LOCAL statement_timeout = 0;
 
 -- 5) a consulta de estado
 INSERT INTO maria_saida (evento_id, tipo, ref_externa, corpo) VALUES (gen_random_uuid(), 'cliente.golive', 'CLI-T256-D', '{}');
