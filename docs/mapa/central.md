@@ -645,6 +645,7 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-286](../decisoes.md#dec-286) · Os Termos v12 (o contratar novo como ele é); a chave `termos_v12` (`sql/139`) pela `rx_central_termos_v12`; a `termos_v11` não precisa ser ligada
 - [DEC-290](../decisoes.md#dec-290) · Os Termos sem chave: saem as chaves `termos_v7` a `termos_v12` (as linhas, as funções, os gatilhos, os ramos do 04 e a parte da página); a versão nova vale sozinha, com o aviso de 30 dias automático pelo 25
 - [DEC-407](../decisoes.md#dec-407) · Os Leads com o funil inteiro: Sem resposta, Em conversa, Em teste, Contratou e Encerrados, pela regra da Central, sem as clínicas que não contam (`sql/224`)
+- [DEC-452](../decisoes.md#dec-452) · Nos Leads, o mesmo celular com e sem o 9 é uma pessoa só (`sql/254`)
 - [DEC-425](../decisoes.md#dec-425) · Uma clínica, uma linha nos Leads (a lista e a contagem pela mesma conta); a clínica interna nunca é a conta igual (`sql/234`)
 - [DEC-424](../decisoes.md#dec-424) · O lead sem aceite não recebe e-mail de encerramento; a `rx_teste_em_curso` não vale em "Excluir agora", "Aguardando dados" e "Congelado" (`sql/233`)
 - [DEC-422](../decisoes.md#dec-422) · Os Leads com o "Ver mais" (de 100 em 100) e o `#leads/c-CLI-…` abrindo a ficha; o diálogo do "Excluir a clínica" no lead repetido cita o lead e a conta pelos códigos (`sql/232`)
