@@ -1325,6 +1325,8 @@ function funcoesDefiner(t) {
   for (const a of r.avisos) console.log(`::warning title=Conhecimento da Maria::${a}`);
   for (const e of r.erros) erro(e);
 }
+// O mini teste do site (40) não afirma integração que não existe nem a API oficial (DEC-439).
+(await import('./mini_teste_trava.mjs')).conferir().forEach(e => erro(e));
 // O índice das decisões vigentes (ADR 0017, item 9, DEC-308): gerado da tabela "Índice" do docs/decisoes.md. Na máquina,
 // o verificar grava o índice; na CI (GITHUB_ACTIONS), só confere, e o arquivo diferente do gerado é erro.
 {

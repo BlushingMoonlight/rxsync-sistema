@@ -12579,7 +12579,10 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
     risco do número) continua só do site;
   - **o mini teste:** o pedido à IA leva os dois textos e a regra de nunca afirmar outra integração. E o "Ler resposta"
     confere: a frase que afirma integração com outro sistema, ou a API oficial, sai, e entra o texto aprovado (com "de outro
-    sistema" no lugar de "do iClinic", quando é outro). A frase que nega e o resto da resposta ficam.
+    sistema" no lugar de "do iClinic", quando é outro; e, se a frase citava o Reservio, antes dele "Só o Reservio conecta direto
+    com a assistente.", do roteiro que ele também aprovou). Vale para qualquer sistema, também o que não está na lista, e para
+    "marca direto no", "funciona com" e "a conexão é oficial". A frase que nega, a confirmação da consulta e o resto da
+    resposta ficam. Os casos estão no `scripts/mini_teste_trava.mjs`, que o `verificar.mjs` roda em todo PR.
 - **Por quê:** quem tem agenda em outro sistema decide por essa resposta; ela precisa ser a mesma em todo lugar.
 - **Descartado:** só a regra no pedido (a IA pode não seguir); trocar a resposta inteira (perderia o próximo passo).
 - **Situação:** vigente. Aplicada no `maria/conhecimento.md`, no `maria/perguntas.json` e no workflow 40; cenários
