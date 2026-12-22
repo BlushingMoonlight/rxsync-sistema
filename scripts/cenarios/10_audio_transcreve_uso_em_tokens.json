@@ -1,0 +1,51 @@
+{
+  "_sobre": "Workflow 10 (DEC-434): o áudio vai ao gpt-transcribe sem idioma e a resposta traz o uso só em tokens (o exemplo da página da OpenAI). Esperado: a ia_uso guarda os segundos medidos no arquivo (12,4 vira 13), sem tokens, e a transcrição segue para o atendimento.",
+  "inicio": "Transcrever áudio",
+  "itens": [
+    {}
+  ],
+  "ate": "Resultado: transcrição",
+  "fixos": {
+    "Medir o áudio": [
+      {
+        "segundos": 12.4,
+        "estimado": false
+      }
+    ]
+  },
+  "mostrar_corpo_http": true,
+  "simular": {
+    "Transcrever áudio": [
+      {
+        "text": "Quero marcar uma consulta",
+        "languages": [
+          {
+            "code": "pt"
+          }
+        ],
+        "usage": {
+          "type": "tokens",
+          "input_tokens": 14,
+          "output_tokens": 45,
+          "total_tokens": 59,
+          "input_token_details": {
+            "audio_tokens": 14,
+            "text_tokens": 0
+          }
+        }
+      }
+    ]
+  },
+  "_espera": [
+    "\"model\":\"gpt-transcribe\"",
+    "\"mensagem_final\":\"Quero marcar uma consulta\"",
+    "\"modelo\":\"gpt-transcribe\"",
+    "\"audio_segundos\":\"13\"",
+    "\"entrada\":\"0\""
+  ],
+  "_nao_espera": [
+    "whisper-1",
+    "\"language"
+  ],
+  "_depois_sql": "SELECT modelo, audio_segundos, entrada, saida, chamadas FROM ia_uso WHERE origem = '10'"
+}

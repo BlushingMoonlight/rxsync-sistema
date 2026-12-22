@@ -334,7 +334,7 @@ exportar os dados.
 | `retomada_links` | O link de cada e-mail da retomada: só o SHA-256 do link, a clínica e o SHA-256 do e-mail | 153 | 47 | 47 (`rx_retomada_parar`) | 60 dias |
 | `retomada_parar` | Quem não quer receber os e-mails da retomada: só o SHA-256 do e-mail, a clínica, a origem (`email` ou `maria`) e a hora | 153 | 47 (`rx_retomada_parar`, `rx_retomada_decidir`) e o gatilho `rx_retomada_maria_saiu` da `maria_bloqueados` (o 46) | 47 | nunca (para sempre, Política v33) |
 | `cadastro_marcos` | A primeira vez que cada clínica passa por um marco do cadastro progressivo (DEC-304): `conta`, `whatsapp` (o go-live), `plano`, `pago` e `resposta` (a primeira mensagem enviada depois do go-live), com a hora; os de antes do `sql/155` só com o dia (`aproximado`). Sem dado pessoal | 155 | os gatilhos `cadastro_marcos_gatilho` (cadastro) e `uso_marco_resposta_gatilho` (uso_mensagens) | 04 (`rx_central_cadastro_medicao`) | 25 meses (a cada conta nova) |
-| `ia_uso` | O consumo da IA por dia, origem (06, 10, 13, 40 ou 09), provedor e modelo (DEC-321, DEC-430): os pedidos, as falhas e os tokens de entrada, de saída, lidos do cache e gravados no cache, e os segundos de áudio (`audio_segundos`, o Whisper, `sql/240`), só números, sem texto nem clínica | 168, 240 | 08, 10 (o áudio e o documento), 40 e 09 (`rx_ia_uso_registrar`) | Central (Métricas, pela `rx_ia_custo_mes`, DEC-429), o aviso do mês (`rx_ia_custo_vigiar`) e quem confere o cache | 13 meses (a própria `rx_ia_uso_registrar`, uma vez por dia) |
+| `ia_uso` | O consumo da IA por dia, origem (06, 10, 13, 40 ou 09), provedor e modelo (DEC-321, DEC-430): os pedidos, as falhas e os tokens de entrada, de saída, lidos do cache e gravados no cache, e os segundos de áudio (`audio_segundos`, `sql/240`), só números, sem texto nem clínica | 168, 240 | 08, 10 (o áudio e o documento), 40 e 09 (`rx_ia_uso_registrar`) | Central (Métricas, pela `rx_ia_custo_mes`, DEC-429), o aviso do mês (`rx_ia_custo_vigiar`) e quem confere o cache | 13 meses (a própria `rx_ia_uso_registrar`, uma vez por dia) |
 | `leitura_registro` | O registro da leitura do orquestrador (DEC-357): uma linha por consulta do workflow 07, com quando, a ferramenta, a consulta ou o parâmetro (sem as sequências de 8 ou mais dígitos, trocadas por `########`), quantas linhas voltaram (nunca o resultado) e se foi barrada pelo limite de 30 por hora (a barrada não conta no limite) | 199 | 07 (`rx_leitura_registrar`, `rx_leitura_registrar_linhas`, pela credencial que grava; o `rx_leitura` só lê) | 07 (o limite da hora); o orquestrador, pela consulta livre | 30 dias (03, `rx_leitura_registro_limpar`) |
 
 ### Tabelas novas do sql/082 (#225)
@@ -597,6 +597,11 @@ Cada ponto leva o rótulo dele: [anotação], [risco aceito, DEC-NNN] ou [pendê
     `rx_central_nivel`, no último SQL que a redefiniu. Quem for mexer nelas parte da versão mais nova (procure `CREATE OR REPLACE FUNCTION rx_central(` em
     `sql/`).
 
+
+### O áudio no GPT-Transcribe (sql/243, DEC-434)
+
+- Uma vez: o preço `ia_preco_gpt-transcribe_minuto` na `central_config`; o do `whisper-1` fica, para as linhas passadas da
+  `ia_uso`. Muda o comentário da `ia_uso.audio_segundos`.
 
 ### A Política v41 (sql/230, DEC-418)
 
@@ -1215,3 +1220,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-344](../decisoes.md#dec-344) · `sql/188`: a coluna `origem` do `chat_pedidos`, a `rx_chat_pedido_gravar` com a origem e a `rx_maria_evento` com a `origem.canal` `suporte`
 - [DEC-429](../decisoes.md#dec-429) · O custo da IA em reais, mostrar e avisar (`sql/239`): Métricas com o custo de toda a IA do 08, cada provedor pelo seu preço (dólar por milhão de tokens por modelo e o `ia_dolar`), e o aviso `ia_custo_mes` quando o mês passa de R$ 300, uma vez por mês; nada é cortado
 - [DEC-430](../decisoes.md#dec-430) · O custo da IA sem nada de fora (`sql/240`): o áudio e o documento do 10, o mini teste do 40 e a volta da reserva do 09 gravam na `ia_uso` pela `rx_ia_uso_registrar`; o Whisper pelo preço por minuto (`audio_segundos`)
+- [DEC-434](../decisoes.md#dec-434) · O áudio dos pacientes no `gpt-transcribe` (`sql/243`), com o preço por minuto e a duração lida no arquivo pelo "Medir o áudio"
