@@ -179,7 +179,7 @@ flowchart LR
 - **"Maria: avisada" só com o evento gravado por ela (DEC-438, `sql/246`):** a linha do tempo do lead diz "avisada" na
   hora da confirmação; antes, "Maria: não recebeu (na fila)" ou "(tentando de novo, 3 tentativas, código 500)"; no fim,
   "(não avisada, código 500)". O evento que perdeu a razão de ser enquanto esperava (o cadastro parado de quem concluiu,
-  a implantação parada de quem saiu dela, a queda do WhatsApp que voltou, o mini teste de quem criou a conta) fica como `venceu` e não vai.
+  a clínica parada que foi ao ar ou saiu, pela mesma regra que cria o aviso e em toda tentativa (`sql/252`, DEC-450), a queda do WhatsApp que voltou, o mini teste de quem criou a conta) fica como `venceu` e não vai.
 - **O chat fora do ar pela fila parada (DEC-293, `sql/145`):** a janela mostra o formulário de contato quando, entre os
   `chat.iniciado` pendentes criados nas últimas 2 horas, 2 ou mais esperam há mais de 10 minutos ou 1 há mais de 30 (os
   mais velhos não contam). Enquanto isso durar, o ramo "Ler a queda do chat" → "Notificar (chat fora do ar)" do 44 avisa
@@ -818,6 +818,7 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-241](../decisoes.md#dec-241) · O card do CFM da página inicial sem "Pronta para", conferido com a resolução (a pergunta frequente e o JSON-LD também; o guia foi conferido e ficou como estava)
 - [DEC-259](../decisoes.md#dec-259) · A caixa do WhatsApp (desmarcada, opcional) no passo 1 do contratar, no teste ao vivo e no pedido de demonstração; a campanha (`utm_source`, `utm_medium`, `utm_campaign`) volta ao cadastro, pelo 20; a origem no pedido de demonstração, pelo 41; Política v28
 - [DEC-261](../decisoes.md#dec-261) · O e-mail ao Jean do pedido de demonstração (41) e do teste ao vivo (40); o lead novo sempre à Maria com a chave (`sql/123`)
+- [DEC-450](../decisoes.md#dec-450) · O `onboarding.parado` conferido na fila pela mesma regra que o cria (`sql/252`)
 - [DEC-449](../decisoes.md#dec-449) · O `whatsapp.caiu`, o `whatsapp.voltou`, o `teste.acabando` e o `cliente.golive` na `maria_eventos` (`sql/251`)
 - [DEC-448](../decisoes.md#dec-448) · O número da assistente e o de quem pediu para parar comparados com ou sem o 9 (`sql/250`)
 - [DEC-447](../decisoes.md#dec-447) · O `cliente.pagou` na `maria_eventos` (`sql/249`); o `cliente.cancelamento` continua fora
