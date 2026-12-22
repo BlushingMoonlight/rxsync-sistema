@@ -399,6 +399,7 @@ correspondente.
 | [DEC-426](#dec-426) | O registro do painel só com o que gravou e mudou (`sql/235`): o salvar recusado não entra, só os campos que mudaram de valor, o \u0000 sai na entrada do 24 e o texto vira jsonb sem erro; na Central, o "Lido" de cada aviso em "Pede ação", sem apagar | vigente | DEC-419, DEC-404 (complementa) |
 | [DEC-429](#dec-429) | O custo da IA em reais, mostrar e avisar (`sql/239`): Métricas com toda a IA do 08 (atendimento das clínicas, assistente de gestão e da Central), cada provedor pelo seu preço (dólar por milhão de tokens por modelo e o `ia_dolar` na `central_config`); o aviso `ia_custo_mes` acima de R$ 300, uma vez por mês; nada é cortado | vigente | DEC-224 (substitui em parte), DEC-321 |
 | [DEC-430](#dec-430) | O custo da IA sem nada de fora (`sql/240`): o áudio e o documento do 10 (`whisper-1`, pelo preço por minuto, e `gpt-4o-mini`), o mini teste do 40 e a volta da reserva do 09 gravam na `ia_uso` pela `rx_ia_uso_registrar`; Métricas sem o "fica de fora" | vigente | DEC-429 |
+| [DEC-436](#dec-436) | O paciente não fica sem resposta quando o áudio não vira texto (o arquivo não baixa, ou a OpenAI recusa ou demora: o 10 continua), e o documento ilegível também avisa a equipe pelo "Precisa de você" | vigente | DEC-272 (complementa) |
 | [DEC-425](#dec-425) | Três defeitos dos Leads da Central (`sql/234`): a clínica ligada a dois leads aparece uma vez só, com a contagem pela mesma conta (#525); a clínica interna nunca é a conta igual (#511); o lead antigo do mesmo telefone vira o lead repetido da conta só depois do e-mail confirmado, sem a conta herdar nada (#509) | vigente | DEC-396, DEC-407 (complementa) |
 | [DEC-423](#dec-423) | A vigia do 23 avisa o Jean quando não pede o connect por falta do token da instância (o "Notificar (retomada sem token)") e o "reconectado" diz se a volta veio depois do connect; o simulador passa o `queryReplacement` em texto como o n8n (separado pelas vírgulas) e os cenários de exclusão conferem o `ok`; criar workflow tenta de novo depois de procurar pelo nome (`criarWorkflow`) | vigente | — |
 | [DEC-422](#dec-422) | Os Leads da Central com o "Ver mais" (de 100 em 100, `sql/232`), o `#leads/c-CLI-…` abrindo a ficha e o diálogo do "Excluir a clínica" no lead repetido dizendo, pelos códigos, qual lead sai e qual conta continua igual | vigente | — |
@@ -12402,6 +12403,31 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
 - **Código antigo:** `sql/208` (a sequência de sucessos sozinha, que outra falha zerava).
 - **Origem:** as Pendências do #503 (#66).
 - **Mapa:** [banco](mapa/banco.md), [financeiro](mapa/financeiro.md)
+
+### DEC-436
+**O áudio que não vira texto e o documento ilegível: a pessoa recebe resposta e a equipe é avisada**
+- **Data:** 22/12/2026.
+- **Contexto:** dois defeitos do workflow 10, em produção. O "Baixar áudio" e o "Transcrever áudio" não tinham o
+  "continuar se falhar" nem limite de tempo: se o arquivo não baixasse, ou se a OpenAI recusasse ou demorasse, a execução
+  parava e o paciente ficava sem resposta. E, com a foto ou o PDF ilegível (ou com a leitura que falhou), a IA dizia que o
+  arquivo já estava com a equipe, mas a equipe só ganhava a nota na conversa, sem aviso.
+- **Decisão (o workflow 10):**
+  - **o áudio:** os dois nós continuam se falhar, com limite de 30 segundos para baixar e de 60 para transcrever. O
+    "Resultado: transcrição" já tratava o texto vazio como arquivo para a equipe (DEC-272), e a falha cai no mesmo caminho;
+  - **o documento:** o "Extrair dados" marca o ilegível como arquivo (`_arquivo`, e `_so_arquivo` sem legenda), e o
+    "Resultado: documento" repassa. O "Só arquivo?" leva ao "Arquivo para a equipe": sem texto junto, "Recebi, obrigada!"
+    (ou a IA, no começo da conversa); com texto, a IA responde ao texto. Nos dois, o "Precisa de você" abre e a clínica é
+    avisada. A resposta nunca diz que leu. O documento lido certo segue igual, sem aviso.
+- **Por quê:** ninguém pode ficar esperando por uma falha que nem o paciente nem a clínica veem.
+- **Descartado:** tentar de novo a transcrição (a pessoa esperaria até o dobro do tempo); um aviso novo só do áudio (o
+  "Precisa de você" já é o lugar).
+- **Consequências:** valem as regras da DEC-272: o "Recebi" e o aviso saem uma vez por conversa em 24 horas, e o arquivo
+  seguinte sem texto não tem resposta. E a falha do áudio deixa de parar a execução, então o 01 não avisa mais a RXSync
+  dela, como já era na leitura do documento.
+- **Situação:** vigente. Aplicada no workflow 10; cenários `10_audio_*` e `10_documento_*`, de ponta a ponta.
+- **Código antigo:** nenhum.
+- **Origem:** a revisão do #558, no pedido do orquestrador (22/12/2026).
+- **Mapa:** [atendimento](mapa/atendimento.md), [funcionalidades](mapa/funcionalidades.md)
 
 ### DEC-427
 **O programa de indicação liga (a parte 4 da DEC-297)**
