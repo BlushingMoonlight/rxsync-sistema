@@ -323,7 +323,7 @@ flowchart LR
   Claude respondia). A conta: entrada, saída, cache lido e cache gravado, cada um pelo seu preço, em dólares por milhão,
   vezes o `ia_dolar`.
 - **O que não passa pelo 08 também entra** (DEC-430, `sql/240`): o áudio e o documento do 10 (`gpt-transcribe`, desde a DEC-434, e
-  `gpt-4o-mini`, na origem 10), o mini teste do 40 (`gpt-5.6-luna`, origem 40) e a volta da reserva do 09
+  `gpt-6-luna`, desde a DEC-435, na origem 10), o mini teste do 40 (`gpt-5.6-luna`, origem 40) e a volta da reserva do 09
   (`claude-haiku-5-5`, origem 09) gravam na `ia_uso` pela mesma `rx_ia_uso_registrar`, cada um num nó "Registrar o uso
   (…)" que continua se falhar e não muda o caminho da mensagem. O `gpt-transcribe` cobra por minuto: a `ia_uso` guarda os
   segundos de áudio (`audio_segundos`: o `usage.seconds` da OpenAI ou, sem ele, a duração que o "Medir o áudio" do 10 lê
@@ -383,7 +383,7 @@ ele só liga o que estava desligado, uma vez só, e nunca desliga nada.
 | `tela_assistente` | NAO (`sql/061`) | 6 | ligar = nível 2 e só com `assistente_politica` = SIM (DEC-145, J-38); desligar = um toque. Desligada, a IA da Central recusa tudo |
 | `tela_metricas` | NAO (`sql/061`) | 6 | sim (um toque) (DEC-146) |
 | `preco_mil_tokens_entrada`, `preco_mil_tokens_saida` | o preço de hoje (`sql/109`) | 1 | paradas desde a DEC-429 (a conta usa as de baixo); só pela ação `custo_ia_preco_salvar` (DEC-224) |
-| `ia_dolar`, `ia_preco_<modelo>_<campo>` | 5,59 reais por dólar; Claude Sonnet 5.5 (2; 10; 0,10; 2,50) e GPT-5.6 Luna (0,20; 1,20; 0,02; 0,25), em dólares por milhão de tokens (`sql/239`); GPT-4o mini (0,15; 0,60; 0,075; 0,15) e Claude Haiku 5.5 (0,10; 0,50; 0,01; 0,125), e o Whisper (`ia_preco_whisper-1_minuto`, 0,006 dólar por minuto) (`sql/240`); o GPT-Transcribe (`ia_preco_gpt-transcribe_minuto`, 0,0045 dólar por minuto) (`sql/243`, DEC-434) | 1 | **não** pela "ligar_chave": só pelo "Mudar o preço" de Métricas (`custo_ia_preco_salvar`, DEC-429) |
+| `ia_dolar`, `ia_preco_<modelo>_<campo>` | 5,59 reais por dólar; Claude Sonnet 5.5 (2; 10; 0,10; 2,50) e GPT-5.6 Luna (0,20; 1,20; 0,02; 0,25), em dólares por milhão de tokens (`sql/239`); GPT-4o mini (0,15; 0,60; 0,075; 0,15) e Claude Haiku 5.5 (0,10; 0,50; 0,01; 0,125), e o Whisper (`ia_preco_whisper-1_minuto`, 0,006 dólar por minuto) (`sql/240`); o GPT-Transcribe (`ia_preco_gpt-transcribe_minuto`, 0,0045 dólar por minuto) (`sql/243`, DEC-434); GPT-6 Luna (0,10; 0,50; 0,01; 0,125) (`sql/244`, DEC-435) | 1 | **não** pela "ligar_chave": só pelo "Mudar o preço" de Métricas (`custo_ia_preco_salvar`, DEC-429) |
 | `ia_custo_aviso_reais` | 300 (`sql/239`) | 1 | só por SQL: o valor do mês em reais que gera o aviso `ia_custo_mes` (DEC-429) |
 | `chatwoot_contatos_antigos` | NAO (`sql/062`) | 2 | um toque (aparece em "Só por PR (SQL)", com o botão). Com NAO, o 03 só conta os contatos sem conversa que sobraram das clínicas que já saíram e manda o número à central de avisos; ligada, o 03 avisa e só começa a apagar na limpeza do dia seguinte, sempre com as proteções (N-33, DEC-149) |
 
@@ -678,5 +678,6 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-392](../decisoes.md#dec-392) · Liberar um recurso durante o teste grátis: a liberação fica marcada e vale sozinha quando a clínica fica num plano sem o recurso
 - [DEC-429](../decisoes.md#dec-429) · O custo da IA em reais, mostrar e avisar (`sql/239`): Métricas com o custo de toda a IA do 08, cada provedor pelo seu preço (dólar por milhão de tokens por modelo e o `ia_dolar`), e o aviso `ia_custo_mes` quando o mês passa de R$ 300, uma vez por mês; nada é cortado
 - [DEC-430](../decisoes.md#dec-430) · O custo da IA sem nada de fora (`sql/240`): o áudio e o documento do 10, o mini teste do 40 e a volta da reserva do 09 gravam na `ia_uso` pela `rx_ia_uso_registrar`; o Whisper pelo preço por minuto (`audio_segundos`)
+- [DEC-435](../decisoes.md#dec-435) · A leitura de foto e PDF dos pacientes no `gpt-6-luna` (`sql/244`); se ela falhar, o atendimento segue e a pessoa recebe resposta
 - [DEC-434](../decisoes.md#dec-434) · O áudio dos pacientes no `gpt-transcribe` (`sql/243`), com o preço por minuto e a duração lida no arquivo pelo "Medir o áudio"
 - [DEC-437](../decisoes.md#dec-437) · O segundo arquivo ou áudio que a assistente não leu (`sql/245`): com o "Precisa de você" já resolvido, abre outro e avisa; a pessoa recebe resposta de novo, menos nos arquivos em sequência; e a falha em série da leitura (3 seguidas) avisa a RXSync na Central, uma vez por dia
