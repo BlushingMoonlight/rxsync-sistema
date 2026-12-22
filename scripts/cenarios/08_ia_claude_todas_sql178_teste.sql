@@ -43,13 +43,13 @@ SELECT pg_temp.ok(rx_ia_escolher('CLI-T178-N', '10') = '{"provedor": "openai", "
 
 -- 2) A ia_claude_todas ligada.
 SELECT pg_temp.cfg('ia_claude_todas', 'SIM');
-SELECT pg_temp.ok(rx_ia_escolher('CLI-T178-N', '10') = '{"provedor": "claude", "modelo": "claude-sonnet-5-5", "esforco": "low", "reserva": false}'::jsonb
-    AND rx_ia_escolher('CLI-T178-N', '13') = '{"provedor": "claude", "modelo": "claude-sonnet-5-5", "esforco": "low", "reserva": false}'::jsonb,
+SELECT pg_temp.ok(rx_ia_escolher('CLI-T178-N', '10') = '{"provedor": "claude", "modelo": "claude-sonnet-5-6", "esforco": "low", "reserva": false}'::jsonb
+    AND rx_ia_escolher('CLI-T178-N', '13') = '{"provedor": "claude", "modelo": "claude-sonnet-5-6", "esforco": "low", "reserva": false}'::jsonb,
   'ligada: a clínica sem o aceite da v14 cai no Claude (10 e 13, esforço baixo)');
 SELECT pg_temp.ok(pg_temp.prov('CLI-T178-T', '10') = 'claude' AND pg_temp.prov('CLI-T178-P', '13') = 'claude'
     AND pg_temp.prov('CLI-T178-A', '10') = 'claude' AND pg_temp.prov('CLI-T178-I', '10') = 'claude',
   'ligada: só com a v13, no último dia do aviso, com o aceite e a interna, todas no Claude');
-SELECT pg_temp.ok(rx_ia_escolher('', '06') = '{"provedor": "claude", "modelo": "claude-sonnet-5-5", "esforco": "medium", "reserva": false}'::jsonb,
+SELECT pg_temp.ok(rx_ia_escolher('', '06') = '{"provedor": "claude", "modelo": "claude-sonnet-5-6", "esforco": "medium", "reserva": false}'::jsonb,
   'ligada: a Central (06) no Claude, esforço médio');
 SELECT pg_temp.ok(pg_temp.prov('CLI-T178-N', '99') = 'openai' AND pg_temp.prov('CLI-T178-N', NULL) = 'openai', 'origem desconhecida: a OpenAI');
 

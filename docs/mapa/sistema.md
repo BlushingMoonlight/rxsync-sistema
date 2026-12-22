@@ -226,7 +226,7 @@ flowchart LR
   T -->|respondeu| D[desliga a reserva<br/>aviso]
 ```
 
-- **Quem responde** (`rx_ia_escolher`): o Claude Sonnet 5.5 quando a chave vale para a origem (a `ia_claude_interna`: a
+- **Quem responde** (`rx_ia_escolher`): o Claude Sonnet 5.6 (`claude-sonnet-5-6`, desde o `sql/241`, DEC-431) quando a chave vale para a origem (a `ia_claude_interna`: a
   clínica interna e a IA da Central; a `ia_claude_todas`: todas as clínicas, sem esperar os Termos v14 desde o `sql/178`, DEC-332, em Mais › Ajustes da Central) e a reserva está
   desligada; senão, a OpenAI de hoje. Na dúvida (o banco sem resposta), a OpenAI.
 - **O cache:** as instruções vêm em duas partes (o texto fixo e o que vale só para esta mensagem); o 08 põe o ponto de
@@ -374,3 +374,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-326](../decisoes.md#dec-326) · O workflow 03 apaga as propostas do assistente de gestão 2 dias depois da criação (`sql/173`)
 - [DEC-429](../decisoes.md#dec-429) · O custo da IA em reais, mostrar e avisar (`sql/239`): Métricas com o custo de toda a IA do 08, cada provedor pelo seu preço (dólar por milhão de tokens por modelo e o `ia_dolar`), e o aviso `ia_custo_mes` quando o mês passa de R$ 300, uma vez por mês; nada é cortado
 - [DEC-430](../decisoes.md#dec-430) · O custo da IA sem nada de fora (`sql/240`): o áudio e o documento do 10, o mini teste do 40 e a volta da reserva do 09 gravam na `ia_uso` pela `rx_ia_uso_registrar`; o Whisper pelo preço por minuto (`audio_segundos`)
+- [DEC-431](../decisoes.md#dec-431) · A IA na geração 5.6 da Anthropic (`sql/241`): o Claude Sonnet 5.6 no lugar do Sonnet 5.5 (mesmos esforços, a mesma reserva da OpenAI), com o preço do Sonnet 5.6 e do Opus 5.6 no custo do mês; o Haiku continua o 5.5

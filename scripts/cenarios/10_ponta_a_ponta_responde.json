@@ -44,11 +44,11 @@
     "Perguntar à IA": [
       {
         "provedor": "claude",
-        "modelo": "claude-sonnet-5-5",
+        "modelo": "claude-sonnet-5-6",
         "resposta": {
           "statusCode": 200,
           "body": {
-            "model": "claude-sonnet-5-5",
+            "model": "claude-sonnet-5-6",
             "choices": [
               {
                 "message": {
