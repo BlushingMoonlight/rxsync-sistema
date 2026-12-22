@@ -22,9 +22,8 @@ SELECT pg_temp.ok(rx_ia_escolher('CLI-X', '10')->>'modelo' = 'claude-sonnet-5-6'
 SELECT rx_ia_uso_registrar('{"origem":"10","provedor":"openai","modelo":"gpt-6-luna","ok":true,"entrada":1000000,"saida":1000000,"cache_leitura":1000000,"cache_escrita":1000000}');
 SELECT pg_temp.ok(pg_temp.reais('gpt-6-luna') = round(0.735 * 5, 2), 'o gpt-6-luna pelo seu preço');
 -- as linhas de antes da troca
-SELECT rx_ia_uso_registrar('{"origem":"10","provedor":"openai","modelo":"gpt-4o-mini","ok":true,"entrada":1000000}');
 SELECT rx_ia_uso_registrar('{"origem":"40","provedor":"openai","modelo":"gpt-5.6-luna","ok":true,"entrada":1000000}');
-SELECT pg_temp.ok(pg_temp.reais('gpt-4o-mini') = 0.75 AND pg_temp.reais('gpt-5.6-luna') = 1.00, 'os modelos de antes com o preço de antes');
+SELECT pg_temp.ok(pg_temp.reais('gpt-5.6-luna') = 1.00, 'os modelos de antes com o preço de antes');
 SELECT pg_temp.ok(rx_ia_custo_mes()->'sem_preco' = '[]'::jsonb, 'nenhum modelo sem preço');
 -- rodar de novo
 UPDATE central_config SET valor = '0.2' WHERE chave = 'ia_preco_gpt-6-luna_entrada';

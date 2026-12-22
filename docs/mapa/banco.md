@@ -598,17 +598,22 @@ Cada ponto leva o rótulo dele: [anotação], [risco aceito, DEC-NNN] ou [pendê
     `sql/`).
 
 
+### A leitura de foto e PDF no GPT-6 Luna (sql/244, DEC-435)
+
+- Uma vez: os 4 preços `ia_preco_gpt-6-luna_*` na `central_config`; os do `gpt-4o-mini` ficam, para as linhas passadas da
+  `ia_uso`.
+
 ### O áudio no GPT-Transcribe (sql/243, DEC-434)
 
 - Uma vez: o preço `ia_preco_gpt-transcribe_minuto` na `central_config`; o do `whisper-1` fica, para as linhas passadas da
   `ia_uso`. Muda o comentário da `ia_uso.audio_segundos`.
 
-### O modelo atual da OpenAI no texto (sql/242, DEC-433)
+### O modelo atual da OpenAI na reserva e no mini teste (sql/242, DEC-433)
 
 - Refeitas: a `rx_ia_escolher` (cópia da do 241): a OpenAI passa ao `gpt-6-luna`; o Claude, as chaves e os esforços não
   mudam; e a `rx_central_ia_modelo` (o nome no pedido do 06). Quem for mexer nelas parte do 242.
-- Uma vez: os preços `ia_preco_gpt-6-luna_*` na `central_config`; os do `gpt-5.6-luna` e do `gpt-4o-mini`
-  ficam, para as linhas passadas da `ia_uso`.
+- Uma vez: os preços `ia_preco_gpt-6-luna_*` na `central_config`, os mesmos do `sql/244` (vale quem entrou
+  primeiro); os do `gpt-5.6-luna` ficam, para as linhas passadas da `ia_uso`.
 
 ### A IA na geração 5.6 (sql/241, DEC-431)
 
@@ -1234,5 +1239,6 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-429](../decisoes.md#dec-429) · O custo da IA em reais, mostrar e avisar (`sql/239`): Métricas com o custo de toda a IA do 08, cada provedor pelo seu preço (dólar por milhão de tokens por modelo e o `ia_dolar`), e o aviso `ia_custo_mes` quando o mês passa de R$ 300, uma vez por mês; nada é cortado
 - [DEC-430](../decisoes.md#dec-430) · O custo da IA sem nada de fora (`sql/240`): o áudio e o documento do 10, o mini teste do 40 e a volta da reserva do 09 gravam na `ia_uso` pela `rx_ia_uso_registrar`; o Whisper pelo preço por minuto (`audio_segundos`)
 - [DEC-431](../decisoes.md#dec-431) · A IA na geração 5.6 da Anthropic (`sql/241`): o Claude Sonnet 5.6 no lugar do Sonnet 5.5 (mesmos esforços, a mesma reserva da OpenAI), com o preço do Sonnet 5.6 e do Opus 5.6 no custo do mês; o Haiku continua o 5.5
-- [DEC-433](../decisoes.md#dec-433) · O modelo atual da OpenAI no texto, o `gpt-6-luna` (`sql/242`): a reserva do 08, o documento do 10 e o mini teste do 40, com os preços novos no custo do mês
+- [DEC-433](../decisoes.md#dec-433) · O modelo atual da OpenAI na reserva do 08 e no mini teste do 40, o `gpt-6-luna` (`sql/242`), com o preço novo no custo do mês
 - [DEC-434](../decisoes.md#dec-434) · O áudio dos pacientes no `gpt-transcribe` (`sql/243`), com o preço por minuto e a duração lida no arquivo pelo "Medir o áudio"
+- [DEC-435](../decisoes.md#dec-435) · A leitura de foto e PDF dos pacientes no `gpt-6-luna` (`sql/244`); se ela falhar, o atendimento segue e a pessoa recebe resposta

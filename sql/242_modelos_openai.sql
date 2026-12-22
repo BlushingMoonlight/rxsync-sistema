@@ -1,20 +1,21 @@
 -- =====================================================================================================================
--- sql/242 · O modelo atual da OpenAI no texto: o GPT-6 Luna (DEC-433; decisão do Jean de 21/12/2026).
+-- sql/242 · O modelo atual da OpenAI na reserva e no mini teste: o GPT-6 Luna (DEC-433; decisão do Jean de 21/12/2026).
 -- O que é:
 --   1) rx_ia_escolher (cópia da do sql/241): a OpenAI (a reserva do Claude e o "na dúvida") passa de gpt-5.6-luna a
 --      gpt-6-luna. As chaves, o Claude Sonnet 5.6 e os esforços ficam como estavam;
 --   2) os preços na central_config, no padrão do sql/239 (ia_preco_<modelo>_<campo>): o GPT-6 Luna (0,10 entrada; 0,50
 --      saída; 0,01 cache lido; 0,125 cache gravado, dólares por milhão de tokens, pedidos de até 272 mil tokens). Fonte
---      oficial de 21/12/2026: developers.openai.com/api/docs/models/gpt-6-luna. Os preços do gpt-5.6-luna e do
---      gpt-4o-mini ficam, para as linhas da ia_uso de antes da troca;
+--      oficial de 21/12/2026: developers.openai.com/api/docs/models/gpt-6-luna. O preço do gpt-5.6-luna fica,
+--      para as linhas da ia_uso de antes da troca. As mesmas chaves estão no sql/244, com o mesmo valor: os dois usam ON
+--      CONFLICT DO NOTHING, então vale quem entrar primeiro;
 --   3) rx_central_ia_modelo (do sql/061): o nome do modelo no pedido da IA da Central (o 06). O 08 não usa esse nome (o
 --      modelo é dele); muda para o pedido não citar um modelo antigo.
--- O áudio (o gpt-transcribe) é do sql/243.
--- Quem usa: o workflow 08 (a escolha), o 10 (o documento), o 40 (o mini teste) e a Central › Métricas (os preços).
+-- O áudio (o gpt-transcribe) é do sql/243, e a leitura de foto e PDF, do sql/244.
+-- Quem usa: o workflow 08 (a escolha), o 40 (o mini teste) e a Central › Métricas (os preços).
 -- Funções copiadas (um SQL futuro que mexer nelas parte desta versão): rx_ia_escolher (sql/241) e
 --   rx_central_ia_modelo (sql/061).
 -- Pode rodar de novo: sim (CREATE OR REPLACE; ON CONFLICT DO NOTHING nas chaves). Apaga dado: não.
--- Revert: um SQL novo com a rx_ia_escolher do sql/241, junto com o revert dos workflows 08, 10 e 40. O modelo que o 08
+-- Revert: um SQL novo com a rx_ia_escolher do sql/241, junto com o revert dos workflows 08 e 40. O modelo que o 08
 --   manda à OpenAI está no próprio workflow; a escolha do banco só diz o provedor.
 -- =====================================================================================================================
 SET LOCAL lock_timeout = '5s';
