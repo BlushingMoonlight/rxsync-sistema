@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 10, Preparar a resposta (DEC-307, o caso da CLI-904 de 07/12/2026): conversa nova (o \"Montar\" calculou primeira = true), a pessoa escreve \"Dra. Lia bom dia\" e a IA responde \"Entendi. Como posso ajudar?\", sem dizer quem é. Esperado: sai a apresentação pronta antes de tudo, com o bom dia de volta (\"Bom dia! Aqui é a Rúbia, assistente virtual da Clínica Inventada.\") e \"Como posso ajudar?\" no balão seguinte; nada de \"Entendi\". Dados inventados.",
+  "_sobre": "Workflow 10, Preparar a resposta (DEC-307): conversa nova (o \"Montar\" calculou primeira = true), a pessoa escreve \"Dr. Caio, bom dia\" e a IA responde \"Entendi. Como posso ajudar?\", sem dizer quem é. Esperado: sai a apresentação pronta antes de tudo, com o bom dia de volta (\"Bom dia! Aqui é a Rúbia, assistente virtual da Clínica Inventada.\") e \"Como posso ajudar?\" no balão seguinte; nada de \"Entendi\". Dados inventados.",
   "inicio": "Preparar a resposta",
   "itens": [
     {
@@ -14,7 +14,7 @@
           "event": "message_created",
           "message_type": "incoming",
           "id": 9303,
-          "content": "Dra. Lia bom dia",
+          "content": "Dr. Caio, bom dia",
           "account": {
             "id": 1
           },
@@ -62,7 +62,7 @@
     ],
     "Resolver mensagem": [
       {
-        "mensagem_final": "Dra. Lia bom dia"
+        "mensagem_final": "Dr. Caio, bom dia"
       }
     ],
     "Conferir antes de enviar": [
@@ -84,7 +84,7 @@
             "message_type": 0,
             "private": false,
             "created_at": "@EPOCHH-0@",
-            "content": "Dra. Lia bom dia"
+            "content": "Dr. Caio, bom dia"
           }
         ]
       }

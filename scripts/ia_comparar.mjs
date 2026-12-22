@@ -1,5 +1,5 @@
 // Compara a Rúbia (a assistente das clínicas, workflow 10) em três modelos, nas conversas dos cenários de ensaio
-// (DEC-321): o Claude Sonnet 5.6 (o que vai ao ar), o Claude Opus 5.6 e o modelo da OpenAI de hoje. Devolve uma tabela
+// (DEC-321): o Claude Sonnet 5.5 (o que vai ao ar), o Claude Opus 5.5 e o modelo da OpenAI de hoje. Devolve uma tabela
 // com a régua de qualidade (naturalidade, regras e sequência, de 1 a 5, dadas por um avaliador que não sabe qual modelo
 // escreveu cada resposta) e o custo por conversa (os tokens de cada um vezes o preço).
 //
@@ -35,12 +35,12 @@ const W10 = 'n8n/10 - Atendimento - IA de atendimento.json';
 // da tabela da Anthropic (o cache gravado custa 1,25 vez a entrada); os da OpenAI vêm do ambiente.
 const num = v => (v === undefined || v === '' ? null : Number(v));
 const MODELOS = [
-  { nome: 'Claude Sonnet 5.6', prov: 'claude', id: 'claude-sonnet-5-6', esforco: 'low', preco: { e: 2, s: 10, l: 0.10, g: 2.5 } },
-  { nome: 'Claude Opus 5.6', prov: 'claude', id: 'claude-opus-5-6', esforco: 'low', preco: { e: 4, s: 20, l: num(process.env.PRECO_OPUS_CACHE) ?? 0.20, g: 5 } },
+  { nome: 'Claude Sonnet 5.5', prov: 'claude', id: 'claude-sonnet-5-5', esforco: 'low', preco: { e: 2, s: 10, l: 0.10, g: 2.5 } },
+  { nome: 'Claude Opus 5.5', prov: 'claude', id: 'claude-opus-5-5', esforco: 'low', preco: { e: 4, s: 20, l: num(process.env.PRECO_OPUS_CACHE) ?? 0.20, g: 5 } },
   { nome: 'OpenAI (o de hoje)', prov: 'openai', id: 'gpt-5.6-luna', esforco: 'none',
     preco: [process.env.PRECO_OPENAI_ENTRADA, process.env.PRECO_OPENAI_SAIDA].every(v => v) ? { e: num(process.env.PRECO_OPENAI_ENTRADA), s: num(process.env.PRECO_OPENAI_SAIDA), l: num(process.env.PRECO_OPENAI_CACHE) ?? num(process.env.PRECO_OPENAI_ENTRADA), g: num(process.env.PRECO_OPENAI_ENTRADA) } : null }
 ];
-const JUIZ = { id: 'claude-opus-5-6', esforco: 'high' };
+const JUIZ = { id: 'claude-opus-5-5', esforco: 'high' };
 
 // ---------- as conversas
 const MARCA = 'O QUE VALE SÓ PARA ESTA MENSAGEM';
@@ -157,7 +157,7 @@ if (SO_CONVERSAS) {
   for (const c of convs) console.log(`- ${c.nome}: instruções com ${c.sistema.length} letras (${dividir(c.sistema)[0].length} fixas); mensagem "${c.mensagem.slice(0, 80)}"; espera: ${c.esperado.slice(0, 120)}`);
   process.exit(0);
 }
-console.log(`${convs.length} conversa(s) × ${VEZES} vez(es) × ${MODELOS.length} modelos (o avaliador: Claude Opus 5.6, às cegas).`);
+console.log(`${convs.length} conversa(s) × ${VEZES} vez(es) × ${MODELOS.length} modelos (o avaliador: Claude Opus 5.5, às cegas).`);
 const res = MODELOS.map(() => []);
 for (let v = 0; v < VEZES; v++) for (const conv of convs) {
   const rs = [];
@@ -181,6 +181,6 @@ for (const conv of convs) detalhe.push(`| ${conv.nome} | ` + MODELOS.map((_, i) 
   const r = res[i].filter(x => x.conv === conv.nome); const n = r.map(x => x.nota).filter(Boolean);
   return n.length ? n.map(x => `${x.naturalidade}/${x.regras}/${x.sequencia}`).join(', ') + (r.some(x => x.ferramenta) ? ` (${r.map(x => x.ferramenta).filter(Boolean).join(', ')})` : '') : '—';
 }).join(' | ') + ' |');
-const tabela = linhas.concat(detalhe).join('\n') + '\n\nNotas de 1 a 5 (naturalidade/regras/sequência), dadas às cegas pelo Claude Opus 5.6. Custo: os tokens de cada chamada vezes o preço por milhão.\n';
+const tabela = linhas.concat(detalhe).join('\n') + '\n\nNotas de 1 a 5 (naturalidade/regras/sequência), dadas às cegas pelo Claude Opus 5.5. Custo: os tokens de cada chamada vezes o preço por milhão.\n';
 console.log(tabela);
 if (SAIDA) fs.writeFileSync(SAIDA, tabela);
