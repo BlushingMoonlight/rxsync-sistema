@@ -153,7 +153,8 @@ flowchart LR
 | `onboarding.parado` | o 25 marca a implantação parada (`parado_aviso`), só antes do go-live (`sql/135`, DEC-279); a conta sem WhatsApp conectado (`rx_retomada_maria_conectar`, `sql/153`); na `maria_eventos` e com a `retomada_maria_conectar` ligada desde o `sql/191` (DEC-348) | `cliente_id` |
 | `teste.acabando` | o 25 grava o aviso do fim do teste (`trial_aviso`) | `cliente_id` |
 | `whatsapp.caiu`, `whatsapp.voltou` | a vigia do 23 marca a queda real da clínica (a mesma do e-mail a ela) e a volta depois dela | `cliente_id` |
-| `cliente.golive` | o 23 grava a `data_golive` | `cliente_id` |
+| `cliente.golive` | o 23 grava a `data_golive`; leva também a hora, no `conectado_em` (`sql/248`, DEC-441) | `cliente_id` |
+| `cliente.pagou` | o primeiro pagamento (`asaas_ultimo_pagamento` ou o Pix combinado, `pagamento_fora_asaas`), uma vez, com o `pago_em` e o plano, sem valor (`sql/248`, DEC-441); desligado | `cliente_id` |
 | `cliente.cancelamento` | a exclusão da conta confirmada pelo painel (`conta_exclusoes`) | `cliente_id` |
 | `cliente.parou` | uma vez por dia, no lote do 44 (`rx_maria_parados`): no ar há 7 dias ou mais e sem mensagens de 7 a 30 dias | `cliente_id` |
 | `cobranca.atrasada` | o 31 grava o aviso de atraso (`rx_maria_cobranca_atrasada`), com o link oficial do Asaas | `cliente_id` |
@@ -183,11 +184,13 @@ flowchart LR
   `estado_workflows`, `44_chat_queda`; na Central, o tipo `chat_fora`, "Chat do site fora do ar", DEC-294), só com
   quantos pedidos esperam e há quanto tempo; desligado de propósito (o
   `chat.iniciado` fora da lista, a URL ou a chave faltando), nada avisa.
-- **As clínicas clientes (DEC-279, `sql/135`, o PR 17 do plano da Maria):** os 8 tipos das clínicas nascem fora da
+- **As clínicas clientes (DEC-279, `sql/135`, o PR 17 do plano da Maria):** os 8 tipos das clínicas (9 com o `cliente.pagou`, `sql/248`) nascem fora da
   `maria_eventos` e ligam um a um, por SQL (o `onboarding.parado` ligou no `sql/191`, DEC-348). A pessoa é sempre o responsável pela conta (o WhatsApp do dono, senão o
   telefone do cadastro), nunca o número da assistente nem um paciente; a clínica interna e quem saiu da Maria (DEC-278)
   não entram. Um aviso por ocorrência (a coluna `ocorrencia`: a data, o começo da queda ou o número do pedido de
-  cancelamento). O `motivo_escolhido` do cancelamento vai vazio até o painel perguntar o motivo.
+  cancelamento). A clínica sem outro WhatsApp além do da assistente (toda conta nova em que o dono não
+  pôs o dele) não gera o `onboarding.parado`, o `cliente.parou` nem a `cobranca.atrasada`; os outros vão só com o
+  código, sem telefone, nome, e-mail nem clínica (DEC-441). O `motivo_escolhido` do cancelamento vai vazio até o painel perguntar o motivo.
 
 ## 45: o chat da Maria (sql/125, DEC-266; sem a caixa no sql/143 e ligado no sql/144, DEC-291)
 
@@ -811,6 +814,7 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-241](../decisoes.md#dec-241) · O card do CFM da página inicial sem "Pronta para", conferido com a resolução (a pergunta frequente e o JSON-LD também; o guia foi conferido e ficou como estava)
 - [DEC-259](../decisoes.md#dec-259) · A caixa do WhatsApp (desmarcada, opcional) no passo 1 do contratar, no teste ao vivo e no pedido de demonstração; a campanha (`utm_source`, `utm_medium`, `utm_campaign`) volta ao cadastro, pelo 20; a origem no pedido de demonstração, pelo 41; Política v28
 - [DEC-261](../decisoes.md#dec-261) · O e-mail ao Jean do pedido de demonstração (41) e do teste ao vivo (40); o lead novo sempre à Maria com a chave (`sql/123`)
+- [DEC-441](../decisoes.md#dec-441) · O `cliente.pagou`, a hora do go-live e os avisos com o telefone nulo (`sql/248`), desligados
 - [DEC-440](../decisoes.md#dec-440) · O mini teste avisa a Maria 30 minutos depois da última mensagem, e não avisa quem já criou a conta (`sql/247`)
 - [DEC-439](../decisoes.md#dec-439) · A API oficial e o iClinic no FAQ (R-046 e R-047), e o mini teste (40) que não afirma integração que não existe
 - [DEC-438](../decisoes.md#dec-438) · "Maria: avisada" só com o evento gravado por ela, a espera de até 1 hora, o aviso na 5ª falha e o `venceu` (`sql/246`, o 44 e os Leads)
