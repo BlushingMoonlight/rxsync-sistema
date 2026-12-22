@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 10 (DEC-432): a duração do áudio lida no próprio arquivo (um .ogg de 1 segundo, só um apito, feito para o teste). Esperado: 1 segundo, medido, e não estimado.",
+  "_sobre": "Workflow 10 (DEC-434): a duração do áudio lida no próprio arquivo (um .ogg de 1 segundo, só um apito, feito para o teste). Esperado: 1 segundo, medido, e não estimado.",
   "inicio": "Medir o áudio",
   "itens": [
     {

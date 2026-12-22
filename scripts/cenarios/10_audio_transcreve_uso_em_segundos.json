@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 10 (DEC-432): quando a resposta traz os segundos (usage.seconds), valem eles, e não a medida do arquivo; a transcrição vazia segue como arquivo, para a equipe.",
+  "_sobre": "Workflow 10 (DEC-434): quando a resposta traz os segundos (usage.seconds), valem eles, e não a medida do arquivo; a transcrição vazia segue como arquivo, para a equipe.",
   "inicio": "Transcrever áudio",
   "itens": [
     {}

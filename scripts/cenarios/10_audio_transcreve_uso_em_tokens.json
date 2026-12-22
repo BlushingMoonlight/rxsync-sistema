@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 10 (DEC-432): o áudio vai ao gpt-transcribe sem idioma e a resposta traz o uso só em tokens (o exemplo da página da OpenAI). Esperado: a ia_uso guarda os segundos medidos no arquivo (12,4 vira 13), sem tokens, e a transcrição segue para o atendimento.",
+  "_sobre": "Workflow 10 (DEC-434): o áudio vai ao gpt-transcribe sem idioma e a resposta traz o uso só em tokens (o exemplo da página da OpenAI). Esperado: a ia_uso guarda os segundos medidos no arquivo (12,4 vira 13), sem tokens, e a transcrição segue para o atendimento.",
   "inicio": "Transcrever áudio",
   "itens": [
     {}

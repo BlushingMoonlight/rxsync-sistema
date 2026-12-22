@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 10 (DEC-432): o PDF vai ao gpt-6-luna sem raciocínio, com o max_completion_tokens e sem max_tokens nem temperature; o uso fica na ia_uso com o cache separado.",
+  "_sobre": "Workflow 10 (DEC-433): o PDF vai ao gpt-6-luna sem raciocínio, com o max_completion_tokens e sem max_tokens nem temperature; o uso fica na ia_uso com o cache separado.",
   "inicio": "Preparar leitura",
   "itens": [
     {
