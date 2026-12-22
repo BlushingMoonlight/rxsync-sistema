@@ -22,7 +22,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
   foi cumprida e foi substituída pelo índice (`docs/decisoes-indice.md`, DEC-308): o registro fica num arquivo só, e
   se lê pelo índice e pelo grep.
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-430**; a DEC-429 (o custo da IA em reais, mostrar e avisar, `sql/239`) já entrou; a DEC-427 e a DEC-428 (o programa de indicação ligado e tirar uma clínica do programa, #450) já entraram; a DEC-426 (o registro do painel só com o que gravou e mudou, e o "Lido" de cada aviso da Central, `sql/235`) já entrou; a DEC-425 (os três defeitos dos Leads: uma clínica, uma linha; a interna nunca é a conta igual; o lead do mesmo telefone só depois do e-mail confirmado, `sql/234`) já entrou; a DEC-424 (o lead sem aceite sem e-mail de encerramento, o "Em teste até" só na clínica em teste, `sql/233`) já entrou; a DEC-423 (a vigia avisa o "sem token" e diz se a volta veio do connect; o simulador com o `queryReplacement` em texto; criar workflow com nova tentativa segura) já entrou; a DEC-422 é do #546; a DEC-421 (o peso do painel: a montagem tira os espaços que não fazem diferença, 41 KB de folga) já entrou; a DEC-420 (a cópia diária do n8n tenta de novo na falha de conexão, como a publicação) já entrou; a DEC-419 (o registro do painel com a tela e os campos do salvar, `sql/231`) já entrou; a DEC-418 (a Política v41: a assistente virtual pode perguntar como a pessoa conheceu a RXSync, `sql/230`) já entrou; a DEC-417 (a origem do lead em palavras na Central: ChatGPT, Google, outro site..., `sql/229`) já entrou; a DEC-414 (sem a caixa do teste, o "Apagar inbox de teste" do 25 e do 31 não roda), a DEC-415 (as travas do limite da consulta do estado pela Maria, `sql/228`) e a DEC-416 (a publicação resistente à falha de conexão: 30 s para conectar e até 8 minutos de novas tentativas) já entraram; a DEC-413 (a consulta do estado pela Maria ligada, `sql/227`) já entrou; a DEC-412 (a exclusão de quem nunca foi ao ar apaga a caixa do WhatsApp achada pela instância, o 25 e o 31) já entrou; a DEC-411 (o cadastro sem a caixa do Chatwoot antes do go-live e as caixas de teste que saíram, `sql/226`) já entrou; a DEC-410 (a Maria pergunta à RXSync o estado de uma clínica ou de um lead, o workflow 49) já entrou; a DEC-409 (a #265 fechada: o Pacote E já tinha saído) já entrou; a DEC-408 (o `llms.txt` do site, a pedido do Jean) já entrou; a DEC-407 (os Leads da Central com o funil inteiro, do lead ao teste e à contratação) já entrou; a DEC-406 (os avisos de e-mail recebido: e-mails diferentes viram avisos separados) já entrou; a DEC-405 (a trava da publicação no banco, um SQL de cada vez) e a DEC-404 (os avisos da Central: o que pede ação fica, o registro vai para o Histórico) já entraram; a DEC-403 (o plano do meio se chama "Gestão" em todo lugar; os Termos v17 e a Política v40, só o nome) já entrou; a DEC-402 (o plano e a situação que a Central mostra: "Gestão" com o acento, "Teste (Gestão)" e "Em teste até dd/mm/aaaa" na clínica em teste) já entrou; a DEC-401 (o "Já troquei no Asaas" na Central, para fechar à mão a falha do e-mail de cobrança que não foi ao Asaas) e a DEC-400 (os nomes e o ícone do painel e da Central na Tela de Início) já entraram; a DEC-399 (as clínicas de teste fora dos totais da Central, uma regra só) já entrou; a DEC-398 (saem o "Fechar o teste ao conectar" e o `whatsapp` do 23) já entrou; a DEC-397 (a falha dada por feita não volta a zero antes de fechar) já entrou; a DEC-396 (excluir pela Central o lead repetido de uma clínica que já tem conta, sem mensagem à clínica) já entrou; a DEC-395 (o primeiro uso da clínica sem agenda em sistema: as consultas já marcadas antes de ir ao ar, quem atende e a duração no mínimo, o passo certo no e-mail e no aviso do teste novo) já entrou, a DEC-394 (a Política v39, o Google Ads fora do site) já entrou; a DEC-393 (a vigia do 23 pede o connect da Evolution uma vez na queda em close sem código, com o token da própria instância) e a DEC-392 (liberar um recurso durante o teste grátis) já entraram; a DEC-391 (sem a reserva do sandbox nos nós Code do Asaas da RXSync: sem o endereço do banco, nada vai ao Asaas) já entrou; a DEC-390 (o nome "Asaas" da credencial do Asaas da RXSync e o resto do sandbox fora dos workflows e do mapa) já entrou; a DEC-388 (o Asaas da RXSync fora do sandbox, #323) já entrou, e a DEC-389 ficou sem uso (era do #429, que fechou); a DEC-387 (a nova tentativa da publicação na falha de rede) já entrou; a DEC-386 (a vigia sem a clínica interna e o lembrete por dia) já entrou; a DEC-385 (a queda geral da vigia sem a clínica que já estava fora e a coleta do 05 com a lista da vigia) já entrou; a DEC-384 (o acabamento da tela das perguntas com o Reservio e o comentário da `rx_painel_token`) já entrou; a DEC-383 (o código da tela das perguntas com o Reservio) já entrou; a DEC-382 (a agenda por médico com o Reservio sem esperar o suporte) e a DEC-381 (a tela das perguntas com o Reservio, o encaixe, #491) já entraram; a DEC-378, a DEC-379 e a DEC-380 (as respostas da proposta de 07/12 da #265, o Pacote F e o `painel_precisa.mjs`) já entraram; a DEC-377 (o Pacote D da #265, o `csp_comum.mjs` do site) já entrou; a DEC-376 (o Pacote C da #265, a `chave_interna`) já entrou; a DEC-375 (as perguntas antes de agendar com o Reservio, o servidor, #220) já entrou; a DEC-374 e a DEC-373 já entraram (#489); a DEC-372 (o horário sem conferência no 13, #488) já entrou; a DEC-371 (as sobras do #479: a grade e a remarcação com o Reservio, #220) e a DEC-370 (o feriado ao criar e os livres sem o "LIMIT 400") já entraram; a DEC-369 (o painel do arrastar para remarcar), a DEC-368 (o assistente de gestão e o serviço do Reservio, #220), a DEC-367 (o refino visual), a DEC-366 (o servidor do aviso do arrastar para remarcar), a DEC-365 (a parte 1 do Reservio, #220), a DEC-364 (os avisos do workflow 10), a DEC-363 (o arrastar para remarcar), a DEC-362 (o Pacote B da #265), a DEC-360 e a DEC-361 já entraram; a DEC-354 e a DEC-356 ficaram sem uso; a DEC-355, a DEC-357 (do #470, o registro e o limite da leitura do orquestrador), a DEC-358 e a DEC-359 já entraram; a DEC-347 ficou sem uso; a DEC-342 é do #450 (indicação); as DEC-295 a DEC-310 são dos PRs da pilha aberta em 08/12/2026 (a DEC-295, a DEC-300, a DEC-305 e a DEC-306 ficaram sem uso), e as DEC-311 a DEC-313, dos consertos do Reservio),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-431**; a DEC-430 (o custo da IA sem nada de fora: o áudio, o documento, o mini teste e a volta da reserva, `sql/240`) já entrou; a DEC-429 (o custo da IA em reais, mostrar e avisar, `sql/239`) já entrou; a DEC-427 e a DEC-428 (o programa de indicação ligado e tirar uma clínica do programa, #450) já entraram; a DEC-426 (o registro do painel só com o que gravou e mudou, e o "Lido" de cada aviso da Central, `sql/235`) já entrou; a DEC-425 (os três defeitos dos Leads: uma clínica, uma linha; a interna nunca é a conta igual; o lead do mesmo telefone só depois do e-mail confirmado, `sql/234`) já entrou; a DEC-424 (o lead sem aceite sem e-mail de encerramento, o "Em teste até" só na clínica em teste, `sql/233`) já entrou; a DEC-423 (a vigia avisa o "sem token" e diz se a volta veio do connect; o simulador com o `queryReplacement` em texto; criar workflow com nova tentativa segura) já entrou; a DEC-422 é do #546; a DEC-421 (o peso do painel: a montagem tira os espaços que não fazem diferença, 41 KB de folga) já entrou; a DEC-420 (a cópia diária do n8n tenta de novo na falha de conexão, como a publicação) já entrou; a DEC-419 (o registro do painel com a tela e os campos do salvar, `sql/231`) já entrou; a DEC-418 (a Política v41: a assistente virtual pode perguntar como a pessoa conheceu a RXSync, `sql/230`) já entrou; a DEC-417 (a origem do lead em palavras na Central: ChatGPT, Google, outro site..., `sql/229`) já entrou; a DEC-414 (sem a caixa do teste, o "Apagar inbox de teste" do 25 e do 31 não roda), a DEC-415 (as travas do limite da consulta do estado pela Maria, `sql/228`) e a DEC-416 (a publicação resistente à falha de conexão: 30 s para conectar e até 8 minutos de novas tentativas) já entraram; a DEC-413 (a consulta do estado pela Maria ligada, `sql/227`) já entrou; a DEC-412 (a exclusão de quem nunca foi ao ar apaga a caixa do WhatsApp achada pela instância, o 25 e o 31) já entrou; a DEC-411 (o cadastro sem a caixa do Chatwoot antes do go-live e as caixas de teste que saíram, `sql/226`) já entrou; a DEC-410 (a Maria pergunta à RXSync o estado de uma clínica ou de um lead, o workflow 49) já entrou; a DEC-409 (a #265 fechada: o Pacote E já tinha saído) já entrou; a DEC-408 (o `llms.txt` do site, a pedido do Jean) já entrou; a DEC-407 (os Leads da Central com o funil inteiro, do lead ao teste e à contratação) já entrou; a DEC-406 (os avisos de e-mail recebido: e-mails diferentes viram avisos separados) já entrou; a DEC-405 (a trava da publicação no banco, um SQL de cada vez) e a DEC-404 (os avisos da Central: o que pede ação fica, o registro vai para o Histórico) já entraram; a DEC-403 (o plano do meio se chama "Gestão" em todo lugar; os Termos v17 e a Política v40, só o nome) já entrou; a DEC-402 (o plano e a situação que a Central mostra: "Gestão" com o acento, "Teste (Gestão)" e "Em teste até dd/mm/aaaa" na clínica em teste) já entrou; a DEC-401 (o "Já troquei no Asaas" na Central, para fechar à mão a falha do e-mail de cobrança que não foi ao Asaas) e a DEC-400 (os nomes e o ícone do painel e da Central na Tela de Início) já entraram; a DEC-399 (as clínicas de teste fora dos totais da Central, uma regra só) já entrou; a DEC-398 (saem o "Fechar o teste ao conectar" e o `whatsapp` do 23) já entrou; a DEC-397 (a falha dada por feita não volta a zero antes de fechar) já entrou; a DEC-396 (excluir pela Central o lead repetido de uma clínica que já tem conta, sem mensagem à clínica) já entrou; a DEC-395 (o primeiro uso da clínica sem agenda em sistema: as consultas já marcadas antes de ir ao ar, quem atende e a duração no mínimo, o passo certo no e-mail e no aviso do teste novo) já entrou, a DEC-394 (a Política v39, o Google Ads fora do site) já entrou; a DEC-393 (a vigia do 23 pede o connect da Evolution uma vez na queda em close sem código, com o token da própria instância) e a DEC-392 (liberar um recurso durante o teste grátis) já entraram; a DEC-391 (sem a reserva do sandbox nos nós Code do Asaas da RXSync: sem o endereço do banco, nada vai ao Asaas) já entrou; a DEC-390 (o nome "Asaas" da credencial do Asaas da RXSync e o resto do sandbox fora dos workflows e do mapa) já entrou; a DEC-388 (o Asaas da RXSync fora do sandbox, #323) já entrou, e a DEC-389 ficou sem uso (era do #429, que fechou); a DEC-387 (a nova tentativa da publicação na falha de rede) já entrou; a DEC-386 (a vigia sem a clínica interna e o lembrete por dia) já entrou; a DEC-385 (a queda geral da vigia sem a clínica que já estava fora e a coleta do 05 com a lista da vigia) já entrou; a DEC-384 (o acabamento da tela das perguntas com o Reservio e o comentário da `rx_painel_token`) já entrou; a DEC-383 (o código da tela das perguntas com o Reservio) já entrou; a DEC-382 (a agenda por médico com o Reservio sem esperar o suporte) e a DEC-381 (a tela das perguntas com o Reservio, o encaixe, #491) já entraram; a DEC-378, a DEC-379 e a DEC-380 (as respostas da proposta de 07/12 da #265, o Pacote F e o `painel_precisa.mjs`) já entraram; a DEC-377 (o Pacote D da #265, o `csp_comum.mjs` do site) já entrou; a DEC-376 (o Pacote C da #265, a `chave_interna`) já entrou; a DEC-375 (as perguntas antes de agendar com o Reservio, o servidor, #220) já entrou; a DEC-374 e a DEC-373 já entraram (#489); a DEC-372 (o horário sem conferência no 13, #488) já entrou; a DEC-371 (as sobras do #479: a grade e a remarcação com o Reservio, #220) e a DEC-370 (o feriado ao criar e os livres sem o "LIMIT 400") já entraram; a DEC-369 (o painel do arrastar para remarcar), a DEC-368 (o assistente de gestão e o serviço do Reservio, #220), a DEC-367 (o refino visual), a DEC-366 (o servidor do aviso do arrastar para remarcar), a DEC-365 (a parte 1 do Reservio, #220), a DEC-364 (os avisos do workflow 10), a DEC-363 (o arrastar para remarcar), a DEC-362 (o Pacote B da #265), a DEC-360 e a DEC-361 já entraram; a DEC-354 e a DEC-356 ficaram sem uso; a DEC-355, a DEC-357 (do #470, o registro e o limite da leitura do orquestrador), a DEC-358 e a DEC-359 já entraram; a DEC-347 ficou sem uso; a DEC-342 é do #450 (indicação); as DEC-295 a DEC-310 são dos PRs da pilha aberta em 08/12/2026 (a DEC-295, a DEC-300, a DEC-305 e a DEC-306 ficaram sem uso), e as DEC-311 a DEC-313, dos consertos do Reservio),
 correspondente.
 
 ## Índice
@@ -339,7 +339,7 @@ correspondente.
 | [DEC-302](#dec-302) | O resumo do contrato antes de pagar (J-77, Q-RD-6) e os 7 dias para desistir com devolução, por escolha da RXSync (J-78, Q-RD-7): em Conta › Plano e pagamento › "Escolher o plano", 4 pontos com os números do servidor e o link para os Termos; o FAQ e as páginas de preço dizem os 7 dias sem citar o CDC | vigente | — |
 | [DEC-303](#dec-303) | O CP-6 do cadastro progressivo: a retomada por e-mail (workflow 47, `sql/153`), primeiro o cadastro antigo, um e-mail só a quem tem WhatsApp e a cadência a quem não tem; o "não quero receber" (`parar-de-receber.html` e o `List-Unsubscribe`) para sempre; a consulta à Maria antes de mandar; o gatilho da conta sem WhatsApp à Maria; a limpeza do cadastro parado 30 dias depois do último e-mail; a Política v33. Tudo nasce desligado | vigente (desligada até as chaves) | — |
 | [DEC-304](#dec-304) | O CP-7 do cadastro progressivo: a medição em Central › Crescimento (30 dias), por semana do primeiro código pedido, com o resumo das 4 últimas semanas fechadas e as metas do plano; os marcos de cada clínica gravados por gatilhos (`sql/155`) | vigente | — |
-| [DEC-307](#dec-307) | O caso da CLI-904 de 07/12/2026: a assistente das clínicas se apresenta na primeira resposta de cada conversa (o primeiro contato ou 12 horas sem mensagem, calculado no fluxo, com a frase pronta), não responde "Entendi" a um cumprimento, nunca manda a mesma frase duas vezes (conferido no código) e, ao passar para a equipe, diz o assunto; o detalhe novo vai para o mesmo pedido, sem outro aviso nem outro item, e a urgência sempre avisa (`sql/146`) | vigente | — |
+| [DEC-307](#dec-307) | A assistente das clínicas se apresenta na primeira resposta de cada conversa (o primeiro contato ou 12 horas sem mensagem, calculado no fluxo, com a frase pronta), não responde "Entendi" a um cumprimento, nunca manda a mesma frase duas vezes (conferido no código) e, ao passar para a equipe, diz o assunto; o detalhe novo vai para o mesmo pedido, sem outro aviso nem outro item, e a urgência sempre avisa (`sql/146`) | vigente | — |
 | [DEC-308](#dec-308) | O índice das decisões vigentes (`docs/decisoes-indice.md`, gerado pelo `scripts/decisoes_indice.mjs` e conferido pelo `verificar.mjs`) e o `CLAUDE.md` enxuto, só com a regra que vale sempre, provado com 12 tarefas fixas antes e depois (ADR 0017, itens 8 e 9) | vigente | — |
 | [DEC-309](#dec-309) | A medição do cache de prompt da OpenAI (ADR 0017, item 10), sem mudar o texto que o modelo vê: o 06 soma o `cached_tokens` e o `cache_write_tokens` no registro da pergunta e o 40 grava o consumo no teste, só números (`sql/156`); o 10 e o 13 medem-se pelo painel da OpenAI | vigente | — |
 | [DEC-310](#dec-310) | "Conectar o WhatsApp" pergunta antes do código qual número vai atender (o do cadastro como sugestão, ou outro); o código sai para o número escolhido, que vira o WhatsApp da clínica e conta para o teste grátis; o do cadastro fica como o contato de quem criou a conta (`sql/157`) | vigente | — |
@@ -399,6 +399,8 @@ correspondente.
 | [DEC-426](#dec-426) | O registro do painel só com o que gravou e mudou (`sql/235`): o salvar recusado não entra, só os campos que mudaram de valor, o \u0000 sai na entrada do 24 e o texto vira jsonb sem erro; na Central, o "Lido" de cada aviso em "Pede ação", sem apagar | vigente | DEC-419, DEC-404 (complementa) |
 | [DEC-432](#dec-432) | O ensaio dos modelos da IA antes de uma troca: a Action à mão "Ensaio dos modelos da IA" (`scripts/ia_comparar.mjs`) e o critério de aprovação escrito antes da rodada (nenhuma falha grave a mais, "regras" sem cair mais que 0,05, as outras notas até 0,20, sem mais erros) | vigente | DEC-321 (complementa) |
 | [DEC-429](#dec-429) | O custo da IA em reais, mostrar e avisar (`sql/239`): Métricas com toda a IA do 08 (atendimento das clínicas, assistente de gestão e da Central), cada provedor pelo seu preço (dólar por milhão de tokens por modelo e o `ia_dolar` na `central_config`); o aviso `ia_custo_mes` acima de R$ 300, uma vez por mês; nada é cortado | vigente | DEC-224 (substitui em parte), DEC-321 |
+| [DEC-430](#dec-430) | O custo da IA sem nada de fora (`sql/240`): o áudio e o documento do 10 (`whisper-1`, pelo preço por minuto, e `gpt-4o-mini`), o mini teste do 40 e a volta da reserva do 09 gravam na `ia_uso` pela `rx_ia_uso_registrar`; Métricas sem o "fica de fora" | vigente | DEC-429 |
+| [DEC-436](#dec-436) | O paciente não fica sem resposta quando o áudio não vira texto (o arquivo não baixa, ou a OpenAI recusa ou demora: o 10 continua), e o documento ilegível também avisa a equipe pelo "Precisa de você" | vigente | DEC-272 (complementa) |
 | [DEC-425](#dec-425) | Três defeitos dos Leads da Central (`sql/234`): a clínica ligada a dois leads aparece uma vez só, com a contagem pela mesma conta (#525); a clínica interna nunca é a conta igual (#511); o lead antigo do mesmo telefone vira o lead repetido da conta só depois do e-mail confirmado, sem a conta herdar nada (#509) | vigente | DEC-396, DEC-407 (complementa) |
 | [DEC-423](#dec-423) | A vigia do 23 avisa o Jean quando não pede o connect por falta do token da instância (o "Notificar (retomada sem token)") e o "reconectado" diz se a volta veio depois do connect; o simulador passa o `queryReplacement` em texto como o n8n (separado pelas vírgulas) e os cenários de exclusão conferem o `ok`; criar workflow tenta de novo depois de procurar pelo nome (`criarWorkflow`) | vigente | — |
 | [DEC-422](#dec-422) | Os Leads da Central com o "Ver mais" (de 100 em 100, `sql/232`), o `#leads/c-CLI-…` abrindo a ficha e o diálogo do "Excluir a clínica" no lead repetido dizendo, pelos códigos, qual lead sai e qual conta continua igual | vigente | — |
@@ -8815,10 +8817,10 @@ pergunta repetida; a retomada sai do 10**
 **A assistente das clínicas se apresenta em cada conversa nova, não responde "Entendi" a um cumprimento, nunca manda a
 mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
 - **Data:** 07/12/2026.
-- **O que aconteceu** (a clínica CLI-904, 07/12/2026, 12h10, com um contato que já tinha conversado com a clínica dias
-  antes): ao "Dra. [médica] bom dia", a assistente respondeu "Entendi. Como posso ajudar?", sem dizer quem era; ao
-  "A senhora enviou para o Sr. [paciente] as receitas e pedidos médicos on line", "A equipe foi avisada e vai retornar
-  por aqui."; e ao "O link da memed não conseguimos abrir", a mesma frase de novo. As execuções de sucesso do 10 não
+- **O que aconteceu** (numa clínica, com um contato que já tinha conversado com ela dias antes; as frases daqui são
+  inventadas, com a mesma sequência do caso): ao "Dr. Caio, bom dia", a assistente respondeu "Entendi. Como posso
+  ajudar?", sem dizer quem era; ao "Já ficou pronto o atestado para a academia?", "A equipe foi avisada e vai retornar
+  por aqui."; e ao "O arquivo do atestado chegou em branco aqui", a mesma frase de novo. As execuções de sucesso do 10 não
   ficam guardadas; pelo código, as causas: (1) a "primeira resposta" (DEC-282) olhava a conversa inteira do Chatwoot, e
   como a clínica já tinha respondido àquele contato antes, o prompt dizia "você já se apresentou" e mandava "retomar de
   onde pararam"; (2) o prompt mandava "reagir primeiro" com "Entendi", "Certo", "Que bom", também a um cumprimento; (3)
@@ -8828,7 +8830,7 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
   pausa estiver desligada ("Não pausar"); nesse caso, a IA chamou a `acionar_equipe` de novo (a frase "A equipe foi
   avisada" vem da ferramenta): **a equipe recebeu 2 avisos no WhatsApp de avisos, a conversa ganhou 2 notas "🔔 Equipe
   acionada", o painel recebeu 2 notificações "Precisam de você" e o chamado de Hoje ficou um só, mas com o motivo
-  trocado pelo do link** (o da receita sumiu). A outra explicação possível, sem a execução guardada, é a IA ter dito a
+  trocado pelo do arquivo** (o do primeiro pedido sumiu). A outra explicação possível, sem a execução guardada, é a IA ter dito a
   frase na segunda resposta sem chamar a ferramenta (aí, um aviso só, na terceira). A clínica pediu que a assistente
   sempre diga quem é no começo da conversa.
 - **Decisão** (workflow 10 e `sql/146`):
@@ -8870,7 +8872,7 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
     repetida nunca sai igual e nunca vira silêncio** (o silêncio só quando todas as frases já saíram e a pessoa não
     perguntou nada). O que saiu em outra conversa (ontem) não conta;
   - **ao passar para a equipe, o assunto:** com `aviso_enviado = true`, a frase diz o assunto com as palavras da pessoa
-    ("Entendi, é sobre a receita pela Memed. Já passei para a equipe, que te responde por aqui."), sem nenhum dado de
+    ("Entendi, é sobre o atestado para a academia. Já passei para a equipe, que te responde por aqui."), sem nenhum dado de
     saúde além do que ela escreveu (o prompt e o "Responder à IA");
   - **o detalhe novo vai para o mesmo pedido** (`sql/146`): o "Montar" diz ao prompt quando a conversa já tem um pedido
     com a equipe (a nota "🔔 Equipe acionada" das últimas 48 horas, sem resposta da clínica depois), e a IA chama a
@@ -8929,10 +8931,10 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
 - **Situação:** vigente. O código: o 10 ("Montar", "Verificar silêncio humano", "Agente IA", "Preparar a resposta",
   "Pedir outra resposta", a descrição da `acionar_equipe`, os nós novos "Juntar ao chamado aberto", "Já com a equipe?"
   e "Responder à IA (detalhe juntado)", o "Avisar equipe no WhatsApp", o "Responder à IA" e o "Registrar chamado no
-  painel") e o `sql/146`; os testes: os cenários `10_rubia_*` (o diálogo do caso, com nomes inventados) e o
+  painel") e o `sql/146`; os testes: os cenários `10_rubia_*` (o diálogo do caso, com frases inventadas) e o
   `10_chamado_juntar_teste.sql`.
 - **Código antigo:** —
-- **Origem:** o caso da clínica CLI-904 de 07/12/2026 e o pedido da clínica, trazidos pelo orquestrador.
+- **Origem:** o caso de uma clínica e o pedido dela, trazidos pelo orquestrador.
 - **Mapa:** [`atendimento.md`](mapa/atendimento.md), [`banco.md`](mapa/banco.md),
   [`funcionalidades.md`](mapa/funcionalidades.md) (4.02a e 4.18); a pesquisa e as regras em
   [`docs/front/rubia-naturalidade.md`](front/rubia-naturalidade.md).
@@ -12432,6 +12434,31 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
 - **Origem:** pedido do orquestrador de 21/12/2026.
 - **Mapa:** [camadas](mapa/camadas.md), [funcionalidades](mapa/funcionalidades.md)
 
+### DEC-436
+**O áudio que não vira texto e o documento ilegível: a pessoa recebe resposta e a equipe é avisada**
+- **Data:** 22/12/2026.
+- **Contexto:** dois defeitos do workflow 10, em produção. O "Baixar áudio" e o "Transcrever áudio" não tinham o
+  "continuar se falhar" nem limite de tempo: se o arquivo não baixasse, ou se a OpenAI recusasse ou demorasse, a execução
+  parava e o paciente ficava sem resposta. E, com a foto ou o PDF ilegível (ou com a leitura que falhou), a IA dizia que o
+  arquivo já estava com a equipe, mas a equipe só ganhava a nota na conversa, sem aviso.
+- **Decisão (o workflow 10):**
+  - **o áudio:** os dois nós continuam se falhar, com limite de 30 segundos para baixar e de 60 para transcrever. O
+    "Resultado: transcrição" já tratava o texto vazio como arquivo para a equipe (DEC-272), e a falha cai no mesmo caminho;
+  - **o documento:** o "Extrair dados" marca o ilegível como arquivo (`_arquivo`, e `_so_arquivo` sem legenda), e o
+    "Resultado: documento" repassa. O "Só arquivo?" leva ao "Arquivo para a equipe": sem texto junto, "Recebi, obrigada!"
+    (ou a IA, no começo da conversa); com texto, a IA responde ao texto. Nos dois, o "Precisa de você" abre e a clínica é
+    avisada. A resposta nunca diz que leu. O documento lido certo segue igual, sem aviso.
+- **Por quê:** ninguém pode ficar esperando por uma falha que nem o paciente nem a clínica veem.
+- **Descartado:** tentar de novo a transcrição (a pessoa esperaria até o dobro do tempo); um aviso novo só do áudio (o
+  "Precisa de você" já é o lugar).
+- **Consequências:** valem as regras da DEC-272: o "Recebi" e o aviso saem uma vez por conversa em 24 horas, e o arquivo
+  seguinte sem texto não tem resposta. E a falha do áudio deixa de parar a execução, então o 01 não avisa mais a RXSync
+  dela, como já era na leitura do documento.
+- **Situação:** vigente. Aplicada no workflow 10; cenários `10_audio_*` e `10_documento_*`, de ponta a ponta.
+- **Código antigo:** nenhum.
+- **Origem:** a revisão do #558, no pedido do orquestrador (22/12/2026).
+- **Mapa:** [atendimento](mapa/atendimento.md), [funcionalidades](mapa/funcionalidades.md)
+
 ### DEC-427
 **O programa de indicação liga (a parte 4 da DEC-297)**
 - **Data:** 19/12/2026.
@@ -12518,6 +12545,37 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
   a decisão dele de 21/12/2026, 18h40.
 - **Mapa:** [banco](mapa/banco.md), [central](mapa/central.md), [financeiro](mapa/financeiro.md), [funcionalidades](mapa/funcionalidades.md)
 
+### DEC-430
+**O custo da IA sem nada de fora (o áudio e o documento do 10, o mini teste do 40 e a volta da reserva do 09 na `ia_uso`)**
+- **Data:** 21/12/2026.
+- **Contexto:** a DEC-429 (`sql/239`) pôs o custo da IA em reais em Métricas e o aviso dos R$ 300, mas só somava o que
+  passa pelo workflow 08. Ficavam de fora o áudio (`whisper-1`) e o documento (`gpt-4o-mini`) do 10, o mini teste do
+  40 (`gpt-5.6-luna`) e a chamada mínima da volta da reserva do 09 (`claude-haiku-5-5`); a tela dizia isso.
+- **Decisão (`sql/240` e os workflows 10, 40 e 09):**
+  - **cada um grava na `ia_uso` pela mesma `rx_ia_uso_registrar`**, num nó "Registrar o uso (áudio)", "(documento)",
+    "(mini teste)" ou "(volta da reserva)", com a origem (10, 40 ou 09), o provedor, o modelo pedido e o que a resposta
+    devolve (os tokens; no áudio, os segundos). O nó continua se falhar, roda logo depois da chamada (acima dos outros
+    ramos) e não liga em nada: o caminho da mensagem segue com o mesmo `$json` de antes, e a função nunca dá erro (como
+    no 08). A `rx_ia_uso_registrar` passa a aceitar as origens 40 e 09;
+  - **o áudio por minuto:** o `whisper-1` não cobra por token. A resposta da OpenAI traz `usage.type = "duration"` e
+    `usage.seconds`; a `ia_uso` ganha a coluna `audio_segundos` e o preço fica no mesmo padrão, com o campo novo
+    `minuto`: `ia_preco_whisper-1_minuto`, em dólares por minuto. O "Mudar o preço" de Métricas aceita o `minuto`;
+  - **os preços** (as páginas oficiais de 21/12/2026): o GPT-4o mini (0,15 entrada; 0,60 saída; 0,075 cache lido; a
+    OpenAI não cobra a gravação do cache à parte nele, então 0,15, o preço da entrada), o Whisper (0,006 por minuto,
+    developers.openai.com/api/docs/models/whisper-1) e o Claude Haiku 5.5 da volta da reserva (0,10; 0,50; 0,01; 0,125,
+    nos pedidos de até 100 mil tokens, platform.claude.com/docs/en/about-claude/pricing); o GPT-4o mini pela página do
+    modelo (developers.openai.com/docs/models/gpt-4o-mini);
+  - **Métricas** ganha as linhas "Mini teste do site" (40) e "Volta da reserva" (09), com o `audio_segundos` por origem,
+    e o `aviso` deixa de dizer o que fica de fora ("Entra toda a IA…"). A frase da tela sai no `rxsync` (o PR par, o
+    rxsync#284).
+- **Por quê:** o aviso dos R$ 300 só vale se a conta tiver toda a IA paga pela RXSync.
+- **Descartado:** gravar o áudio como tokens (a conta ficaria errada e escondida); uma tabela nova só do áudio (a
+  `ia_uso` já é o lugar do consumo); pôr o nó no meio do caminho (mudaria o `$json` dos nós seguintes).
+- **Situação:** vigente. Aplicada no `sql/240` e nos workflows 10, 40 e 09; teste `78_custo_ia_sql240_teste.sql`.
+- **Código antigo:** o "fica de fora" da [DEC-429](#dec-429).
+- **Origem:** o passo seguinte da DEC-429, no pedido do orquestrador (21/12/2026).
+- **Mapa:** [central](mapa/central.md), [banco](mapa/banco.md), [sistema](mapa/sistema.md), [atendimento](mapa/atendimento.md), [site](mapa/site.md), [funcionalidades](mapa/funcionalidades.md)
+
 ### DEC-429
 **O custo da IA em reais: mostrar e avisar (Métricas com toda a IA do 08, cada provedor pelo seu preço; aviso acima de R$ 300 por mês; nada é cortado)**
 - **Data:** 21/12/2026.
@@ -12548,7 +12606,7 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
   tokens (a conta à mão a cada mudança do dólar); cortar ou trocar o modelo ao passar do limite (o Jean decidiu só mostrar
   e avisar); o aviso a cada dia acima do limite (um por mês basta; o detalhe fica em Métricas).
 - **Fica de fora (o próximo passo):** o áudio e o documento do 10 (`whisper-1` e `gpt-4o-mini`), o mini teste do 40 e a
-  volta da reserva do 09 não passam pelo 08 e não entram na `ia_uso` (a tela diz isso); e a tela nova de Métricas no
+  volta da reserva do 09 não passam pelo 08 e não entram na `ia_uso` (a tela diz isso; entraram pela [DEC-430](#dec-430)); e a tela nova de Métricas no
   `rxsync` (o total, uma linha por origem, o dólar, o limite e a folha dos preços).
 - **Questões abertas para o Jean** (o código segue a sugestão de cada uma):
   - Q-CIA-1: o dólar. Nenhum projeto da RXSync guardava uma cotação; a Maria usa 5,59 na verba dela. Sugestão: 5,59

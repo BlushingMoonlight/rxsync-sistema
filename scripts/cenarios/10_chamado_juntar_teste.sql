@@ -16,20 +16,20 @@ BEGIN IF NOT COALESCE(p, false) THEN RAISE EXCEPTION 'ERRO: %', p_msg; END IF; R
 INSERT INTO cadastro (cliente_id, status, ativo, nome_exibicao) VALUES ('jt-a', 'Ativo', 'SIM', 'Clínica Inventada A');
 
 -- o primeiro pedido: grava com a equipe avisada
-SELECT pg_temp.ok(rx_chamado_registrar('jt-a', 801, 1, false, '', '+55 47 99999-0003', 'Pede as receitas online', true, true), 'primeiro pedido gravado');
-SELECT pg_temp.ok((SELECT equipe_avisada AND motivo = 'Pede as receitas online' AND telefone = '5547999990003' FROM atendimento_chamados WHERE conversa_id = 801), 'equipe_avisada = true, motivo e telefone');
+SELECT pg_temp.ok(rx_chamado_registrar('jt-a', 801, 1, false, '', '+55 47 99999-0003', 'Pede o atestado para a academia', true, true), 'primeiro pedido gravado');
+SELECT pg_temp.ok((SELECT equipe_avisada AND motivo = 'Pede o atestado para a academia' AND telefone = '5547999990003' FROM atendimento_chamados WHERE conversa_id = 801), 'equipe_avisada = true, motivo e telefone');
 
 -- o detalhe novo: junta, sem outra linha
-SELECT pg_temp.ok((rx_chamado_juntar('jt-a', 801, false, 'O link da Memed não abre', false)->>'juntou')::boolean, 'detalhe juntado');
+SELECT pg_temp.ok((rx_chamado_juntar('jt-a', 801, false, 'O arquivo do atestado chegou em branco', false)->>'juntou')::boolean, 'detalhe juntado');
 SELECT pg_temp.ok((SELECT count(*) FROM atendimento_chamados WHERE cliente_id = 'jt-a') = 1, 'uma linha só');
-SELECT pg_temp.ok((SELECT motivo FROM atendimento_chamados WHERE conversa_id = 801) = 'Pede as receitas online Também: O link da Memed não abre', 'os dois motivos juntos');
-SELECT pg_temp.ok((rx_chamado_juntar('jt-a', 801, false, 'o link da memed não abre', false)->>'juntou')::boolean, 'o mesmo texto de novo: junta');
-SELECT pg_temp.ok((SELECT motivo FROM atendimento_chamados WHERE conversa_id = 801) = 'Pede as receitas online Também: O link da Memed não abre', 'o mesmo texto não entra duas vezes');
+SELECT pg_temp.ok((SELECT motivo FROM atendimento_chamados WHERE conversa_id = 801) = 'Pede o atestado para a academia Também: O arquivo do atestado chegou em branco', 'os dois motivos juntos');
+SELECT pg_temp.ok((rx_chamado_juntar('jt-a', 801, false, 'o arquivo do atestado chegou em branco', false)->>'juntou')::boolean, 'o mesmo texto de novo: junta');
+SELECT pg_temp.ok((SELECT motivo FROM atendimento_chamados WHERE conversa_id = 801) = 'Pede o atestado para a academia Também: O arquivo do atestado chegou em branco', 'o mesmo texto não entra duas vezes');
 
 -- a urgência nunca junta (a equipe precisa do aviso, sempre)
 SELECT pg_temp.ok(NOT (rx_chamado_juntar('jt-a', 801, true, 'Falta de ar', false)->>'juntou')::boolean, 'urgência não é juntada');
 SELECT pg_temp.ok(rx_chamado_registrar('jt-a', 801, 1, true, '', '', 'Falta de ar', true, true), 'urgência gravada depois do aviso');
-SELECT pg_temp.ok((SELECT urgente AND motivo LIKE 'Falta de ar Também: Pede as receitas%' FROM atendimento_chamados WHERE conversa_id = 801), 'a urgência vem na frente do motivo');
+SELECT pg_temp.ok((SELECT urgente AND motivo LIKE 'Falta de ar Também: Pede o atestado%' FROM atendimento_chamados WHERE conversa_id = 801), 'a urgência vem na frente do motivo');
 SELECT pg_temp.ok(NOT (rx_chamado_juntar('jt-a', 801, true, 'Piorou', false)->>'juntou')::boolean, 'num chamado já urgente, a urgência nova também avisa (não junta)');
 SELECT pg_temp.ok((rx_chamado_juntar('jt-a', 801, false, 'Quer saber o horário', false)->>'juntou')::boolean, 'o detalhe comum num chamado urgente junta');
 

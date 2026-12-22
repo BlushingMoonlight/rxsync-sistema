@@ -4,7 +4,7 @@
   "itens": [
     {
       "tipo": "atendimento",
-      "motivo": "Pergunta se as receitas e os pedidos médicos online foram enviados",
+      "motivo": "Pergunta se o atestado para a academia ficou pronto",
       "nome_paciente": "",
       "conta_id": 1,
       "conversa_id": 5005,
@@ -50,7 +50,7 @@
     "sendText",
     "🔔 Equipe acionada",
     "painel_chamado",
-    "\"chamados\":\"1|5005|f|t|Pergunta se as receitas e os pedidos médicos online foram enviados\""
+    "\"chamados\":\"1|5005|f|t|Pergunta se o atestado para a academia ficou pronto\""
   ],
   "_nao_espera": [
     "ja_com_a_equipe"
