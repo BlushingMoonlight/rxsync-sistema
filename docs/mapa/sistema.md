@@ -228,7 +228,7 @@ flowchart LR
 
 - **Quem responde** (`rx_ia_escolher`): o Claude Sonnet 5.6 (`claude-sonnet-5-6`, desde o `sql/241`, DEC-431) quando a chave vale para a origem (a `ia_claude_interna`: a
   clínica interna e a IA da Central; a `ia_claude_todas`: todas as clínicas, sem esperar os Termos v14 desde o `sql/178`, DEC-332, em Mais › Ajustes da Central) e a reserva está
-  desligada; senão, a OpenAI de hoje. Na dúvida (o banco sem resposta), a OpenAI.
+  desligada; senão, a OpenAI (`gpt-6-luna`, desde o `sql/242`, DEC-432). Na dúvida (o banco sem resposta), a OpenAI.
 - **O cache:** as instruções vêm em duas partes (o texto fixo e o que vale só para esta mensagem); o 08 põe o ponto de
   cache no fim do texto fixo e na última mensagem. O consumo (entrada, saída, cache lido e cache gravado) fica na
   `ia_uso`, só números, por dia, por 13 meses. Desde a DEC-429 (`sql/239`), a mesma `rx_ia_uso_registrar` confere o
@@ -375,3 +375,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-429](../decisoes.md#dec-429) · O custo da IA em reais, mostrar e avisar (`sql/239`): Métricas com o custo de toda a IA do 08, cada provedor pelo seu preço (dólar por milhão de tokens por modelo e o `ia_dolar`), e o aviso `ia_custo_mes` quando o mês passa de R$ 300, uma vez por mês; nada é cortado
 - [DEC-430](../decisoes.md#dec-430) · O custo da IA sem nada de fora (`sql/240`): o áudio e o documento do 10, o mini teste do 40 e a volta da reserva do 09 gravam na `ia_uso` pela `rx_ia_uso_registrar`; o Whisper pelo preço por minuto (`audio_segundos`)
 - [DEC-431](../decisoes.md#dec-431) · A IA na geração 5.6 da Anthropic (`sql/241`): o Claude Sonnet 5.6 no lugar do Sonnet 5.5 (mesmos esforços, a mesma reserva da OpenAI), com o preço do Sonnet 5.6 e do Opus 5.6 no custo do mês; o Haiku continua o 5.5
+- [DEC-432](../decisoes.md#dec-432) · Os modelos atuais da OpenAI (`sql/242`): o áudio no `gpt-transcribe`, o documento, a reserva do 08 e o mini teste no `gpt-6-luna`, com os preços novos no custo do mês

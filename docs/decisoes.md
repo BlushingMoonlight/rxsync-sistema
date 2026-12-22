@@ -398,6 +398,7 @@ correspondente.
 | [DEC-429](#dec-429) | O custo da IA em reais, mostrar e avisar (`sql/239`): Métricas com toda a IA do 08 (atendimento das clínicas, assistente de gestão e da Central), cada provedor pelo seu preço (dólar por milhão de tokens por modelo e o `ia_dolar` na `central_config`); o aviso `ia_custo_mes` acima de R$ 300, uma vez por mês; nada é cortado | vigente | DEC-224 (substitui em parte), DEC-321 |
 | [DEC-430](#dec-430) | O custo da IA sem nada de fora (`sql/240`): o áudio e o documento do 10 (`whisper-1`, pelo preço por minuto, e `gpt-4o-mini`), o mini teste do 40 e a volta da reserva do 09 gravam na `ia_uso` pela `rx_ia_uso_registrar`; Métricas sem o "fica de fora" | vigente | DEC-429 |
 | [DEC-431](#dec-431) | A IA na geração 5.6 da Anthropic (`sql/241`): o Claude Sonnet 5.6 (`claude-sonnet-5-6`) no lugar do Sonnet 5.5 no 06, no 10 e no 13, com os mesmos esforços e a mesma reserva da OpenAI; o preço do Sonnet 5.6 e do Opus 5.6 no custo do mês; o Haiku continua o 5.5 | vigente | DEC-321 (substitui em parte: o modelo), DEC-429 |
+| [DEC-432](#dec-432) | Os modelos atuais da OpenAI (`sql/242`): o áudio do 10 no `gpt-transcribe` (sai o `whisper-1`, que a OpenAI desliga em 26/02/2027), o documento do 10 (sai o `gpt-4o-mini`, desligado em 14/01/2027), a reserva do 08 e o mini teste do 40 no `gpt-6-luna`; os preços novos no custo do mês, e os antigos ficam | vigente | DEC-321 (substitui em parte: o modelo da OpenAI), DEC-430, DEC-431 |
 | [DEC-425](#dec-425) | Três defeitos dos Leads da Central (`sql/234`): a clínica ligada a dois leads aparece uma vez só, com a contagem pela mesma conta (#525); a clínica interna nunca é a conta igual (#511); o lead antigo do mesmo telefone vira o lead repetido da conta só depois do e-mail confirmado, sem a conta herdar nada (#509) | vigente | DEC-396, DEC-407 (complementa) |
 | [DEC-423](#dec-423) | A vigia do 23 avisa o Jean quando não pede o connect por falta do token da instância (o "Notificar (retomada sem token)") e o "reconectado" diz se a volta veio depois do connect; o simulador passa o `queryReplacement` em texto como o n8n (separado pelas vírgulas) e os cenários de exclusão conferem o `ok`; criar workflow tenta de novo depois de procurar pelo nome (`criarWorkflow`) | vigente | — |
 | [DEC-422](#dec-422) | Os Leads da Central com o "Ver mais" (de 100 em 100, `sql/232`), o `#leads/c-CLI-…` abrindo a ficha e o diálogo do "Excluir a clínica" no lead repetido dizendo, pelos códigos, qual lead sai e qual conta continua igual | vigente | — |
@@ -12455,6 +12456,40 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
 - **Código antigo:** o `claude-sonnet-5-5` da DEC-321 (`sql/168` e `sql/178`).
 - **Origem:** decisão do Jean de 21/12/2026, no pedido do orquestrador.
 - **Mapa:** [sistema](mapa/sistema.md), [central](mapa/central.md), [atendimento](mapa/atendimento.md), [banco](mapa/banco.md), [funcionalidades](mapa/funcionalidades.md)
+
+### DEC-432
+**Os modelos atuais da OpenAI: o GPT-Transcribe no áudio e o GPT-6 Luna no documento, na reserva e no mini teste**
+- **Data:** 21/12/2026.
+- **Contexto:** o Jean decidiu (21/12/2026) usar sempre os últimos modelos da Anthropic (a DEC-431) e da OpenAI. E dois
+  dos modelos de antes têm data para sair do ar, pela página de descontinuações da OpenAI
+  (developers.openai.com/api/docs/deprecations): o `gpt-4o-mini` (o documento do 10) em **14/01/2027**, com o
+  `gpt-6-luna` como substituto, e o `whisper-1` (o áudio do 10) em **26/02/2027**, com o `gpt-transcribe`.
+- **Decisão (`sql/242` e os workflows 08, 10 e 40):**
+  - **o áudio:** o "Transcrever áudio" manda o `gpt-transcribe` no mesmo endereço (`/v1/audio/transcriptions`), com a
+    mesma credencial. Nenhum idioma é mandado, como antes: a pessoa pode falar outra língua. Se um dia for, é o
+    `languages` (lista), nunca o `language` junto;
+  - **a conta do áudio:** o preço é por minuto (0,0045 dólar), mas o exemplo da OpenAI para esse modelo traz o uso só em
+    tokens. O nó novo "Medir o áudio" lê a duração no próprio arquivo (ogg, m4a, wav e mp3; em outro formato, estima
+    pelo tamanho, a 16 kbps). O "Registrar o uso (áudio)" grava o `usage.seconds`, se vier, ou essa medida; os tokens não
+    são gravados (o modelo cairia em "sem preço"). O nó roda ao lado, continua se falhar e não muda o caminho da mensagem;
+  - **o documento:** `gpt-6-luna`, que aceita imagem, e o PDF vai em base64 como antes. O raciocínio fica desligado
+    (`reasoning_effort: 'none'`; o padrão do modelo é o médio, que gastaria o limite da resposta), o `max_tokens` vira
+    `max_completion_tokens` (700) e a `temperature: 0` sai (a página do modelo não diz que aceita);
+  - **a reserva do 08 e o mini teste do 40:** `gpt-5.6-luna` → `gpt-6-luna`, com os mesmos parâmetros. Na reserva, o
+    raciocínio continua `none`: no Chat Completions, o modelo só aceita ferramentas assim. No 40, `low`;
+  - **os preços** (as páginas dos modelos, 21/12/2026), em dólares: GPT-6 Luna 0,10 entrada; 0,50 saída; 0,01 cache lido;
+    0,125 cache gravado, por milhão de tokens (até 272 mil tokens por pedido); GPT-Transcribe 0,0045 por minuto. Os de
+    antes ficam na `central_config`, para as linhas da `ia_uso` de antes da troca.
+- **Por quê:** sem a troca, a leitura de documentos pararia em 14/01/2027 e o áudio em 26/02/2027. Os modelos novos custam
+  menos que os de antes por token e por minuto.
+- **Descartado:** o `gpt-6.1-terra` e os maiores no documento (10 vezes o preço ou mais, para ler dados administrativos);
+  gravar os tokens do áudio (o preço é por minuto); calcular a duração pelos tokens (a OpenAI não publica a relação).
+- **Situação:** vigente. Aplicada no `sql/242` e nos workflows 08, 10 e 40; testes `78_modelos_openai_sql242_teste.sql`,
+  `10_audio_*` e `10_documento_gpt_6_luna`, sem chamada real à OpenAI. Revert: o do PR, com um SQL novo que volta a
+  `rx_ia_escolher` do `sql/241` (vale só até as datas acima).
+- **Código antigo:** o `whisper-1`, o `gpt-4o-mini` e o `gpt-5.6-luna` nos workflows 08, 10 e 40.
+- **Origem:** decisão do Jean de 21/12/2026, no pedido do orquestrador.
+- **Mapa:** [atendimento](mapa/atendimento.md), [sistema](mapa/sistema.md), [central](mapa/central.md), [banco](mapa/banco.md), [site](mapa/site.md), [jornadas](mapa/jornadas.md), [funcionalidades](mapa/funcionalidades.md)
 
 ### DEC-429
 **O custo da IA em reais: mostrar e avisar (Métricas com toda a IA do 08, cada provedor pelo seu preço; aviso acima de R$ 300 por mês; nada é cortado)**

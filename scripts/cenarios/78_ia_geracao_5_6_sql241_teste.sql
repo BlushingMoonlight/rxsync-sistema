@@ -45,6 +45,6 @@ SELECT pg_temp.ok(rx_ia_custo_mes()->'sem_preco' = '[]'::jsonb, 'nenhum modelo s
 
 -- 3) a reserva: quem iria ao Claude vai à OpenAI, marcado
 SELECT pg_temp.ok(rx_ia_reserva_ligar('credito'), 'a reserva liga (crédito do Claude acabado)');
-SELECT pg_temp.ok(rx_ia_escolher('CLI-T241-A', '10') = '{"provedor": "openai", "modelo": "gpt-5.6-luna", "esforco": "none", "reserva": true}'::jsonb,
+SELECT pg_temp.ok(rx_ia_escolher('CLI-T241-A', '10') = '{"provedor": "openai", "modelo": "gpt-6-luna", "esforco": "none", "reserva": true}'::jsonb,
   'com a reserva ligada: a OpenAI, marcada "reserva"');
 ROLLBACK;

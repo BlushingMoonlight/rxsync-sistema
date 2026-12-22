@@ -37,7 +37,7 @@ SELECT pg_temp.ok(NOT rx_ia_claude_termos_ok('CLI-T178-N') AND NOT rx_ia_claude_
 -- 1) As duas chaves desligadas.
 SELECT pg_temp.ok((SELECT count(*) = 2 FROM central_config WHERE chave IN ('ia_claude_interna', 'ia_claude_todas') AND valor = 'NAO'),
   'as duas chaves nascem desligadas');
-SELECT pg_temp.ok(rx_ia_escolher('CLI-T178-N', '10') = '{"provedor": "openai", "modelo": "gpt-5.6-luna", "esforco": "none", "reserva": false}'::jsonb
+SELECT pg_temp.ok(rx_ia_escolher('CLI-T178-N', '10') = '{"provedor": "openai", "modelo": "gpt-6-luna", "esforco": "none", "reserva": false}'::jsonb
     AND pg_temp.prov('CLI-T178-A', '13') = 'openai' AND pg_temp.prov('', '06') = 'openai',
   'desligadas: a clínica sem o aceite da v14 (e todas) na OpenAI, como antes');
 
@@ -63,7 +63,7 @@ SELECT pg_temp.cfg('ia_claude_interna', 'NAO');
 -- 4) A reserva OpenAI continua. Uma chamada por comando: a ordem dentro de um AND não é garantida.
 SELECT pg_temp.cfg('ia_claude_todas', 'SIM');
 SELECT pg_temp.ok(rx_ia_reserva_ligar('credito'), 'a reserva liga (crédito do Claude acabado)');
-SELECT pg_temp.ok(rx_ia_escolher('CLI-T178-N', '10') = '{"provedor": "openai", "modelo": "gpt-5.6-luna", "esforco": "none", "reserva": true}'::jsonb,
+SELECT pg_temp.ok(rx_ia_escolher('CLI-T178-N', '10') = '{"provedor": "openai", "modelo": "gpt-6-luna", "esforco": "none", "reserva": true}'::jsonb,
   'com a reserva ligada, a clínica sem o aceite vai à OpenAI, marcada como reserva');
 SELECT pg_temp.ok(rx_ia_escolher('', '06')->>'provedor' = 'openai' AND (rx_ia_escolher('', '06')->>'reserva')::boolean,
   'com a reserva, a Central também vai à OpenAI');

@@ -1,0 +1,33 @@
+{
+  "_sobre": "Workflow 10 (DEC-432): quando a resposta traz os segundos (usage.seconds), valem eles, e não a medida do arquivo; a transcrição vazia segue como arquivo, para a equipe.",
+  "inicio": "Transcrever áudio",
+  "itens": [
+    {}
+  ],
+  "ate": "Resultado: transcrição",
+  "fixos": {
+    "Medir o áudio": [
+      {
+        "segundos": 99,
+        "estimado": true
+      }
+    ]
+  },
+  "simular": {
+    "Transcrever áudio": [
+      {
+        "text": "",
+        "languages": [],
+        "usage": {
+          "type": "duration",
+          "seconds": 27
+        }
+      }
+    ]
+  },
+  "_espera": [
+    "\"_so_arquivo\":true",
+    "\"audio_segundos\":\"27\""
+  ],
+  "_depois_sql": "SELECT modelo, audio_segundos, entrada, saida, chamadas FROM ia_uso WHERE origem = '10'"
+}

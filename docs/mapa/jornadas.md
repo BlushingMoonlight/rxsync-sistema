@@ -39,7 +39,7 @@ sequenceDiagram
 |---|---|---|
 | Paciente | Evolution API → Chatwoot | A mensagem entra na caixa (inbox) da clínica. |
 | Chatwoot | 10 | Webhook; segue só mensagem recebida em conversa sem atendente designado. |
-| 10 | OpenAI | Áudio (Whisper); foto ou PDF só fora do Essencial (nota interna e `documentos_recebidos`). |
+| 10 | OpenAI | Áudio (`gpt-transcribe`); foto ou PDF só fora do Essencial (nota interna e `documentos_recebidos`). |
 | 10 | Postgres | Clínica pelo `inbox_id` (precisa `ativo = 'SIM'`), `rx_marcar_conversou`, franquia do mês. Número do dono → [jornada 8](#8-assistente-de-gestão-assistente-do-dono); número da equipe → aviso `mensagem_equipe` e silêncio. |
 | 10 | Chatwoot | Silêncio se a equipe respondeu há menos de `pausa_humano_horas`; espera um instante para juntar mensagens seguidas. |
 | 10 | OpenAI e Postgres | O agente decide e usa as ferramentas ([lista](atendimento.md#10-ferramentas-da-ia)). |

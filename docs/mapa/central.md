@@ -321,11 +321,12 @@ flowchart LR
   a OpenAI pelo dela (antes, o assistente da Central era contado no registro e pago pelo preço da OpenAI mesmo quando o
   Claude respondia). A conta: entrada, saída, cache lido e cache gravado, cada um pelo seu preço, em dólares por milhão,
   vezes o `ia_dolar`.
-- **O que não passa pelo 08 também entra** (DEC-430, `sql/240`): o áudio e o documento do 10 (`whisper-1` e
-  `gpt-4o-mini`, na origem 10), o mini teste do 40 (`gpt-5.6-luna`, origem 40) e a volta da reserva do 09
+- **O que não passa pelo 08 também entra** (DEC-430, `sql/240`): o áudio e o documento do 10 (`gpt-transcribe` e
+  `gpt-6-luna` desde a DEC-432, na origem 10), o mini teste do 40 (`gpt-6-luna`, origem 40) e a volta da reserva do 09
   (`claude-haiku-5-5`, origem 09) gravam na `ia_uso` pela mesma `rx_ia_uso_registrar`, cada um num nó "Registrar o uso
-  (…)" que continua se falhar e não muda o caminho da mensagem. O `whisper-1` cobra por minuto: a `ia_uso` guarda os
-  segundos de áudio (`audio_segundos`, o `usage.seconds` da OpenAI) e o preço é o `ia_preco_whisper-1_minuto`. Métricas
+  (…)" que continua se falhar e não muda o caminho da mensagem. O `gpt-transcribe` cobra por minuto: a `ia_uso` guarda os
+  segundos de áudio (`audio_segundos`: o `usage.seconds` da OpenAI ou, sem ele, a duração que o "Medir o áudio" do 10 lê
+  no arquivo) e o preço é o `ia_preco_gpt-transcribe_minuto`. Os preços dos modelos de antes ficam, para as linhas passadas. Métricas
   ganha as linhas "Mini teste do site" e "Volta da reserva"; nada fica de fora.
 - **O preço:** na `central_config`, como o preço de antes (DEC-224), uma chave por número: `ia_dolar` (reais por dólar)
   e `ia_preco_<modelo>_<entrada, saida, cache_leitura ou cache_escrita>` (dólares por milhão de tokens, como os
@@ -676,3 +677,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-429](../decisoes.md#dec-429) · O custo da IA em reais, mostrar e avisar (`sql/239`): Métricas com o custo de toda a IA do 08, cada provedor pelo seu preço (dólar por milhão de tokens por modelo e o `ia_dolar`), e o aviso `ia_custo_mes` quando o mês passa de R$ 300, uma vez por mês; nada é cortado
 - [DEC-430](../decisoes.md#dec-430) · O custo da IA sem nada de fora (`sql/240`): o áudio e o documento do 10, o mini teste do 40 e a volta da reserva do 09 gravam na `ia_uso` pela `rx_ia_uso_registrar`; o Whisper pelo preço por minuto (`audio_segundos`)
 - [DEC-431](../decisoes.md#dec-431) · A IA na geração 5.6 da Anthropic (`sql/241`): o Claude Sonnet 5.6 no lugar do Sonnet 5.5 (mesmos esforços, a mesma reserva da OpenAI), com o preço do Sonnet 5.6 e do Opus 5.6 no custo do mês; o Haiku continua o 5.5
+- [DEC-432](../decisoes.md#dec-432) · Os modelos atuais da OpenAI (`sql/242`): o áudio no `gpt-transcribe`, o documento, a reserva do 08 e o mini teste no `gpt-6-luna`, com os preços novos no custo do mês
