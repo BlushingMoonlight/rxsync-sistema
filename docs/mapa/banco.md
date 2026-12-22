@@ -211,6 +211,7 @@ erDiagram
 | `painel_usuarios` | `painel_desafios`, `painel_sessoes`, `painel_aparelhos`, `painel_registro` | Códigos de 6 dígitos (só bcrypt, 10 minutos), sessões (só SHA-256, 8 horas, 2 sem uso), aparelhos lembrados (só SHA-256 da lembrança atual e da anterior, folga de 24 horas) e o registro das entradas (12 meses). Tudo pelas funções `rx_painel*` (workflow 29); o 03 limpa todo dia. |
 | `cadastro` | `indicacoes` | O programa de indicação (DEC-297): quem indicou quem, o código usado, o estado (em teste, para conferir, pagou, mês ganho, usando, mês usado, não valeu), o motivo, o que bate (só verdadeiro ou falso), o desconto da primeira mensalidade, o pagamento, os 7 dias, o mês e a cobrança removida, e a decisão do Jean | 147 | 04 (`rx_central_indicacoes`) | 04 | 5 anos depois do fim do contrato de quem indicou (Q-IND-12) |
 | `cadastro` | `indicacao_fora` | As clínicas fora do programa de indicação (DEC-428), o caso de abuso: desde quando, o motivo e quem tirou; a linha sai quando ela volta | 237 | 04 (`rx_central_indicacoes`) | 04, 20, 24, 31 (`rx_indicacao_fora`) | quando a clínica volta ao programa |
+| `indicacoes` | `indicacao_emails` | O e-mail do mês grátis à clínica que indicou (DEC-454), um por mês ganho: o texto usado, as tentativas, o envio e o id do Resend, ou por que não saiu; sem endereço, nome nem valor | 255 | 31 (o gatilho `indicacoes_email_trg`, `rx_indicacao_emails_reservar`, `rx_indicacao_email_gravar`) | 31 | com a indicação |
 | `conta_codigos` | O código do e-mail de criar a conta (DEC-280, `sql/136`): só o SHA-256 do e-mail e o bcrypt do código, com a prova do aceite; 15 minutos, 5 erros; sai em 90 dias. |
 
 ## 7. As colunas do `cadastro`
@@ -1248,6 +1249,7 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-399](../decisoes.md#dec-399) · `sql/216`: a `rx_clinica_nos_totais` (as clínicas de teste fora dos totais da Central)
 - [DEC-401](../decisoes.md#dec-401) · `sql/217`: a `rx_central_falha_fecha_a_mao` e a ação `falha_feita_mao` da `rx_central_falhas` ("Já troquei no Asaas")
 - [DEC-402](../decisoes.md#dec-402) · `sql/218`: a `rx_plano_nome`, a `rx_central_plano` e a `rx_central_situacao` (o plano e a situação mostrados)
+- [DEC-454](../decisoes.md#dec-454) · `sql/255`: a `indicacao_emails`, o gatilho `indicacoes_email_trg`, a `rx_indicacao_email_texto`, a `rx_indicacao_emails_reservar` e a `rx_indicacao_email_gravar` (o e-mail do mês grátis)
 - [DEC-428](../decisoes.md#dec-428) · `sql/237`: a `indicacao_fora`, a `rx_indicacao_fora`, o gatilho `indicacoes_fora_trg` e as funções da indicação que perguntam por ela
 - [DEC-344](../decisoes.md#dec-344) · `sql/188`: a coluna `origem` do `chat_pedidos`, a `rx_chat_pedido_gravar` com a origem e a `rx_maria_evento` com a `origem.canal` `suporte`
 - [DEC-429](../decisoes.md#dec-429) · O custo da IA em reais, mostrar e avisar (`sql/239`): Métricas com o custo de toda a IA do 08, cada provedor pelo seu preço (dólar por milhão de tokens por modelo e o `ia_dolar`), e o aviso `ia_custo_mes` quando o mês passa de R$ 300, uma vez por mês; nada é cortado

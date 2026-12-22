@@ -1,0 +1,23 @@
+{
+  "_sobre": "Workflow 31 (DEC-454, sql/255): o que não pode sair vira um aviso à equipe, sem e-mail à clínica. Clínica inventada. (antes: psql -c \"INSERT INTO cadastro (cliente_id, email, nome_exibicao, status, modalidade) VALUES ('CLI-T255-W', 'w@exemplo.invalid', 'Clínica Exemplo W', 'Ativo', 'contratado'); INSERT INTO indicacoes (id, quem_indicou, indicado, codigo, estado) VALUES (990255, 'CLI-T255-W', 'CLI-T255-Z', 'X', 'pagou'); UPDATE indicacoes SET estado = 'mes_ganho', mes_ganho_em = now() WHERE id = 990255;\")",
+  "inicio": "Tem e-mail do mês grátis?",
+  "itens": [
+    {
+      "indicacao_id": 990255,
+      "para": "",
+      "assunto": "",
+      "html": "",
+      "aviso_equipe": "Clínica Exemplo W (CLI-T255-W) ganhou 1 mês grátis, mas não tem e-mail válido no cadastro."
+    }
+  ],
+  "mostrar_corpo_http": true,
+  "_espera": [
+    "sub-workflow 02 - Sistema - Avisos",
+    "CLI-T255-W) ganhou 1 mês grátis",
+    "\"enviado\":false"
+  ],
+  "_nao_espera": [
+    "🌐 POST https://api.resend.com/emails"
+  ],
+  "_depois_sql": "SELECT m.enviado_em IS NOT NULL AS enviado, m.resend_id, m.ultimo_erro, i.estado FROM indicacao_emails m JOIN indicacoes i ON i.id = m.indicacao_id WHERE m.indicacao_id = 990255"
+}
