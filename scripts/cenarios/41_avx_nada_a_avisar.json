@@ -1,0 +1,26 @@
+{
+  "_sobre": "Workflow 41, DEC-445: sem e-mail esperando, o \"A cada 10 minutos\" não avisa nada.",
+  "inicio": "A cada 10 minutos (e-mail da AVX)",
+  "itens": [
+    {}
+  ],
+  "seguir": true,
+  "mostrar_corpo_http": true,
+  "memoria": {
+    "avx": {
+      "sac": {
+        "avisado": "@EPOCHH-1@",
+        "n": 0,
+        "golpe": 0,
+        "dominios": []
+      }
+    }
+  },
+  "_espera": [
+    "Juntar e-mails da AVX",
+    "Registrar rodada com sucesso"
+  ],
+  "_nao_espera": [
+    "Notificar (e-mail da AVX)"
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "_sobre": "Workflow 41, DEC-445: a cobrança falsa no sac@ avisa, dizendo que parece golpe.",
+  "inicio": "Webhook",
+  "itens": [
+    {
+      "body": {
+        "type": "email.received",
+        "data": {
+          "email_id": "em_2",
+          "to": [
+            "sac@avxautomacao.com.br"
+          ],
+          "from": "billing@golpe.test",
+          "subject": "Update your payment details",
+          "message_id": "<a@mail.exemplo.test>"
+        }
+      },
+      "headers": {}
+    }
+  ],
+  "seguir": true,
+  "mostrar_corpo_http": true,
+  "_espera": [
+    "Chegou e-mail no sac@ da AVX, de alguém @golpe.test. Parece golpe, não abra link nem anexo. Leia no Resend"
+  ],
+  "_nao_espera": [
+    "Buscar e-mail completo",
+    "Notificar (e-mail recebido)",
+    "HTTP simulado"
+  ]
+}

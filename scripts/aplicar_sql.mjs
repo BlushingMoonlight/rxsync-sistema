@@ -11,8 +11,9 @@
 // não se repetem. Desde a DEC-405 (sql/221), o banco aplica um pedido de cada vez (a trava); o erro de dois pedidos do
 // mesmo arquivo juntos relê o estado e não manda corrigir o arquivo.
 // Arquivo renomeado (DEC-444): o banco guarda o nome de quando aplicou. Os números da RENOMEADOS mudaram só de nome (o
-// antigo tinha nome de pessoa): com o número já no estado, contam como aplicados; sem o estado, não vão ao 00, para não
-// rodar de novo. Num banco novo (o estado veio, sem o número), vão como qualquer outro.
+// antigo tinha nome de pessoa): com o número já no estado, contam como aplicados. Sem o estado (num banco novo, ele só
+// existe depois do sql/060), pede o estado de novo ao chegar no renomeado e decide por ele: sem o número, vai na ordem,
+// como qualquer outro. Se o estado não vier, para com erro ali: seguir sem ele poria o renomeado depois dos seguintes.
 import fs from 'node:fs'; import path from 'node:path'; import { createHash } from 'node:crypto';
 import { BASE, TOKEN, pedir00, pedir00Uma, anotarProva } from './n8n_00.mjs';
 import { comRetentativa, ehFalhaDeRede, descrever, HTTP_DE_NOVO } from './retentativa.mjs';
@@ -31,8 +32,17 @@ for (const f of arquivos) {
   // O arquivo inteiro já roda numa transação só; BEGIN/COMMIT soltos são tirados.
   const sql = fs.readFileSync(path.join('sql', f), 'utf8').replace(/^\s*(BEGIN|COMMIT)\s*;\s*$/gim, '');
   if (RENOMEADOS.has(f.slice(0, 3)) && !aplicados?.[f]) {
-    if (!aplicados) { console.log(`⚠️ ${f} mudou de nome e, sem a lista do que já foi aplicado, não vai ao 00 nesta rodada (DEC-444).`); continue; }
-    if (Object.keys(aplicados).some(a => a.startsWith(f.slice(0, 4)))) { pulados++; continue; }
+    let lista = aplicados, motivo = '';
+    if (!lista) {
+      try { const e = await pedir00({ acao: 'estado' }); if (e.ok) lista = JSON.parse(e.j.resultado || '{}').aplicados || null; else motivo = 'HTTP ' + e.status; }
+      catch (e) { motivo = descrever(e); }
+      if (!lista || typeof lista !== 'object') {
+        console.log(`::error title=SQL ${f}::O arquivo mudou de nome e o 00 não deu a lista do que já foi aplicado${motivo ? ' (' + motivo + ')' : ''}.`);
+        console.log(`❌ ${f}: sem a lista, não dá para saber se ele já rodou com o nome antigo. Este e os seguintes não foram mandados: rode a publicação outra vez (DEC-444).`);
+        process.exit(1);
+      }
+    }
+    if (Object.keys(lista).some(a => a.startsWith(f.slice(0, 4)))) { pulados++; continue; }
   }
   if (aplicados && aplicados[f]) {
     if (aplicados[f] !== createHash('md5').update(sql, 'utf8').digest('hex'))

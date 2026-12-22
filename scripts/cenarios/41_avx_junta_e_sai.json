@@ -1,0 +1,37 @@
+{
+  "_sobre": "Workflow 41, DEC-445: no fim dos 30 minutos, o \"A cada 10 minutos\" manda um aviso só, com os que esperaram, e a conta zera; a caixa que ainda espera não sai.",
+  "inicio": "A cada 10 minutos (e-mail da AVX)",
+  "itens": [
+    {}
+  ],
+  "seguir": true,
+  "mostrar_corpo_http": true,
+  "memoria": {
+    "avx": {
+      "sac": {
+        "avisado": "@EPOCHH-1@",
+        "n": 3,
+        "golpe": 1,
+        "dominios": [
+          "exemplo.test",
+          "golpe.test"
+        ]
+      },
+      "privacidade": {
+        "avisado": "@EPOCHH-0@",
+        "n": 1,
+        "golpe": 0,
+        "dominios": [
+          "exemplo.test"
+        ]
+      }
+    }
+  },
+  "_espera": [
+    "📧 Chegaram 3 e-mails no sac@ da AVX, de @exemplo.test, @golpe.test. 1 parece golpe, não abra link nem anexo. Leia no Resend",
+    "\"n\":0"
+  ],
+  "_nao_espera": [
+    "privacidade@ da AVX"
+  ]
+}

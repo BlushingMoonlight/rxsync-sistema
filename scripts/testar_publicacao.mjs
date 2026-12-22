@@ -15,7 +15,7 @@ import { execFileSync } from 'node:child_process'; import { createHash } from 'n
 let falhas = 0; const ok = (c, m) => { console.log((c ? '✓ ' : '✗ ') + m); if (!c) falhas++; };
 const SCRIPTS = path.resolve('scripts');
 const md5 = t => createHash('md5').update(t, 'utf8').digest('hex');
-const estado = { ultimo_commit: null, aplicados: {} }; let antigo = false; const recebidos = [];
+const estado = { ultimo_commit: null, aplicados: {} }; let antigo = false, soDepoisDo060 = false; const recebidos = [];
 // A API do n8n de mentira (cópia diária): n8nLista é o que GET /workflows devolve; n8nWorkflow, o de GET /workflows/<id>.
 let n8nLista = null, n8nWorkflow = null;
 const n8nApi = (req, res) => {
@@ -31,7 +31,7 @@ const srv = http.createServer((req, res) => {
     if (b.acao && antigo) return resp({ ok: false, erro: 'Nome de arquivo inválido' });   // o 00 de antes do sql/060
     if (b.acao === 'estado') return resp({ ok: true, resultado: JSON.stringify(estado) });
     if (b.acao === 'publicado') { estado.ultimo_commit = b.commit; return resp({ ok: true, resultado: 'gravado' }); }
-    recebidos.push(b.arquivo);
+    recebidos.push(b.arquivo); if (soDepoisDo060 && b.arquivo.startsWith('060_')) antigo = false;   // o banco novo: o estado nasce no 060
     if (estado.aplicados[b.arquivo]) return resp({ ok: true, resultado: estado.aplicados[b.arquivo] === md5(b.sql) ? 'ja_aplicado' : 'ja_aplicado_diferente' });
     estado.aplicados[b.arquivo] = md5(b.sql); return resp({ ok: true, resultado: 'aplicado' });
   });
@@ -76,17 +76,24 @@ try {
   ok(JSON.stringify(await lista(pA)) === '["n8n/11 - B.json"]', '00 antigo: compara com o push, como antes');
   await no(path.join(SCRIPTS, 'aplicar_sql.mjs'));
   ok(JSON.stringify(recebidos) === '["001_a.sql","002_b.sql"]', '00 antigo: todos os SQL vão ao 00, como antes');
-  // Arquivo renomeado (DEC-444): o 107 aplicado com o nome antigo não roda de novo; sem o estado, também não vai; num
-  // banco novo, vai.
-  fs.writeFileSync(path.join(dir, 'sql/107_nome_novo.sql'), 'SELECT 107;'); recebidos.length = 0;
-  await no(path.join(SCRIPTS, 'publicacao.mjs'), 'estado'); await no(path.join(SCRIPTS, 'aplicar_sql.mjs'));
-  ok(!recebidos.includes('107_nome_novo.sql'), 'aplicar_sql: sem o estado, o renomeado não vai ao 00');
-  antigo = false; estado.aplicados['107_nome_velho.sql'] = md5('SELECT 107;'); recebidos.length = 0;
+  // Arquivo renomeado (DEC-444): o 107 aplicado com o nome antigo não roda de novo. Na 1ª rodada sem o estado, ele é pedido
+  // de novo ao chegar no 107: num banco novo, o 107 vai na ordem, antes do 108; se o estado não vier, para antes dos dois.
+  const saidaDaFalha = async (...a) => { try { await no(...a); return ''; } catch (e) { return e.message; } };
+  const semEstado = () => fs.writeFileSync(env.PUBLICACAO_ESTADO, '{}');
+  for (const [n, txt] of [['060_estado', 'SELECT 60;'], ['107_nome_novo', 'SELECT 107;'], ['108_seguinte', 'SELECT 108;']]) fs.writeFileSync(path.join(dir, `sql/${n}.sql`), txt);
+  semEstado(); estado.aplicados = {}; recebidos.length = 0;
+  out = await saidaDaFalha(path.join(SCRIPTS, 'aplicar_sql.mjs'));
+  ok(/107_nome_novo\.sql/.test(out) && JSON.stringify(recebidos) === '["001_a.sql","002_b.sql","060_estado.sql"]', 'aplicar_sql: sem o estado até o fim, para com erro no renomeado, sem mandar os seguintes');
+  estado.aplicados = {}; recebidos.length = 0; antigo = true; soDepoisDo060 = true; semEstado();
+  await no(path.join(SCRIPTS, 'aplicar_sql.mjs')); soDepoisDo060 = false;
+  ok(JSON.stringify(recebidos) === '["001_a.sql","002_b.sql","060_estado.sql","107_nome_novo.sql","108_seguinte.sql"]', 'aplicar_sql: banco novo, 1ª rodada: o estado só existe depois do 060, e o renomeado vai na ordem');
+  recebidos.length = 0; await no(path.join(SCRIPTS, 'publicacao.mjs'), 'estado'); await no(path.join(SCRIPTS, 'aplicar_sql.mjs'));
+  ok(recebidos.length === 0, 'aplicar_sql: banco novo, 2ª rodada: nada vai de novo');
+  delete estado.aplicados['107_nome_novo.sql']; estado.aplicados['107_nome_velho.sql'] = md5('SELECT 107;');
   await no(path.join(SCRIPTS, 'publicacao.mjs'), 'estado'); await no(path.join(SCRIPTS, 'aplicar_sql.mjs'));
   ok(recebidos.length === 0, 'aplicar_sql: o renomeado já aplicado com o nome antigo não roda de novo');
-  delete estado.aplicados['107_nome_velho.sql'];
-  await no(path.join(SCRIPTS, 'publicacao.mjs'), 'estado'); await no(path.join(SCRIPTS, 'aplicar_sql.mjs'));
-  ok(JSON.stringify(recebidos) === '["107_nome_novo.sql"]', 'aplicar_sql: num banco novo, o renomeado vai');
+  semEstado(); await no(path.join(SCRIPTS, 'aplicar_sql.mjs'));
+  ok(!recebidos.includes('107_nome_novo.sql') && recebidos.includes('108_seguinte.sql'), 'aplicar_sql: sem o estado no começo, o renomeado já aplicado não roda de novo, e os outros seguem');
   // 6) Cópia diária: a pasta n8n/ tem o 10 e o 11. Resposta 200 sem a lista de verdade: para com erro e não apaga nada.
   const pastaN8n = () => fs.readdirSync(path.join(dir, 'n8n')).sort().map(f => f + ':' + fs.readFileSync(path.join(dir, 'n8n', f), 'utf8')).join('|');
   const copia = async () => { try { await no(path.join(SCRIPTS, 'backup_n8n.mjs')); return 0; } catch { return 1; } };
