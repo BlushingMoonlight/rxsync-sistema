@@ -193,13 +193,13 @@ cada versão. Duas funções têm duas versões com argumentos diferentes (`rx_c
 
 ## Uma falha do CI neste PR (bug do teste, não do sistema)
 
-O "Cenários e testes" falhou uma vez neste PR (o commit `792f666`) no `51_publico_fixo_limite.json`: "faltou: Sorriso
-Batel|5541988882001|maps|enviado". Não depende da hora: passou aqui no mesmo horário e em todas as outras rodadas do CI.
+O "Cenários e testes" falhou uma vez neste PR (o commit `792f666`) no `51_publico_fixo_limite.json`: "faltou: Clínica
+Inventada|5541988882001|maps|enviado". Não depende da hora: passou aqui no mesmo horário e em todas as outras rodadas do CI.
 A causa está na consulta do fim do cenário (`_depois_sql`): `id NOT LIKE 'PX-F%'`, posta para esconder os 15 leads de
 fixo que o próprio cenário cria (`PX-F0001` a `PX-F0015`). O código de um lead novo é sorteado pela
 `rx_prosp_codigo_lead` ("PX-" + 5 letras de um alfabeto de 24 que inclui o F): em cerca de 1 rodada a cada 24, o lead
-do Sorriso Batel ganhava um código começando com F e a consulta o escondia. O sistema fez o certo (a mensagem saiu para
-o Sorriso Batel); o teste é que olhava errado. Prova: com a `rx_prosp_codigo_lead` trocada por uma que devolve sempre
+da Clínica Inventada ganhava um código começando com F e a consulta o escondia. O sistema fez o certo (a mensagem saiu para
+a Clínica Inventada); o teste é que olhava errado. Prova: com a `rx_prosp_codigo_lead` trocada por uma que devolve sempre
 "PX-FACDE", o cenário falha igual ao CI; sem o filtro, passa. A correção tira o filtro do código no
 `51_publico_fixo_limite.json` e no `51_publico_fixo_conferido.json` (que tinha o mesmo risco). Os 15 leads de fixo
 continuam fora da conta, porque estão "sem_whatsapp" e a consulta só conta "enviado". O sistema não muda.

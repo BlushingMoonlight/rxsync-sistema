@@ -1,4 +1,4 @@
--- RXSync: datalog da demonstração do Dr. André (site, demo/drandrepontes/; Datalog A).
+-- RXSync: datalog da demonstração sob medida do antigo cliente (site; Datalog A).
 -- O que é: o registro de uso da demonstração (quem abriu o quê, em qual aparelho, quanto tempo, o que tocou e o que
 --   perguntou), as versões do escopo salvas ("Salvar e enviar à RXSync") e as respostas do questionário.
 --   Tudo tem o prefixo demo_ para poder ser removido de uma vez depois da negociação (veja o fim deste cabeçalho).
@@ -31,7 +31,7 @@ ON CONFLICT (chave) DO NOTHING;
 -- Aparelhos que abriram a demonstração (um por navegador; o código fica guardado no próprio navegador).
 CREATE TABLE IF NOT EXISTS demo_dispositivos (
   aparelho     text      PRIMARY KEY,               -- código do aparelho (gerado e guardado no navegador)
-  usuario      text      NOT NULL DEFAULT '',       -- último usuário escolhido na home (admin, andre ou convidado)
+  usuario      text      NOT NULL DEFAULT '',       -- último usuário escolhido na home (admin, o do médico ou convidado)
   navegador    text      NOT NULL DEFAULT '',       -- navegador (user-agent, cortado em 300 letras)
   primeiro_ip  text      NOT NULL DEFAULT '',       -- IP da primeira visita (cabeçalho x-forwarded-for)
   ultimo_ip    text      NOT NULL DEFAULT '',       -- IP mais recente
@@ -45,7 +45,7 @@ CREATE TABLE IF NOT EXISTS demo_eventos (
   id          bigserial PRIMARY KEY,                                                -- número do evento
   quando      timestamp NOT NULL,                                                   -- quando aconteceu no aparelho (São Paulo)
   recebido_em timestamp NOT NULL DEFAULT (now() AT TIME ZONE 'America/Sao_Paulo'),  -- quando chegou ao servidor (São Paulo)
-  usuario     text      NOT NULL DEFAULT '',                                        -- admin, andre ou convidado
+  usuario     text      NOT NULL DEFAULT '',                                        -- admin, o do médico ou convidado
   aparelho    text      NOT NULL DEFAULT '',                                        -- código do aparelho
   sessao      text      NOT NULL DEFAULT '',                                        -- código da sessão (uma por abertura da demonstração)
   ip          text      NOT NULL DEFAULT '',                                        -- IP (cabeçalho x-forwarded-for)
@@ -98,7 +98,7 @@ LANGUAGE sql IMMUTABLE AS $$
   SELECT left(regexp_replace(COALESCE(p_valor, ''), '[^A-Za-z0-9-]', '', 'g'), 64);
 $$;
 
--- Usuário da demonstração: admin, andre ou convidado (qualquer outro vira 'outro').
+-- Usuário da demonstração: admin, o do médico ou convidado (qualquer outro vira 'outro').
 CREATE OR REPLACE FUNCTION demo_usuario(p_valor text) RETURNS text
 LANGUAGE sql IMMUTABLE AS $$
   SELECT CASE WHEN lower(COALESCE(p_valor, '')) IN ('admin', 'andre', 'convidado') THEN lower(p_valor) ELSE 'outro' END;

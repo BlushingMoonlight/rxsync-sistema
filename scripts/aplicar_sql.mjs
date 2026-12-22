@@ -10,6 +10,9 @@
 // mesma transação e pula o que já está lá, então o reenvio nunca aplica um SQL duas vezes. O erro do próprio SQL e o 4xx
 // não se repetem. Desde a DEC-405 (sql/221), o banco aplica um pedido de cada vez (a trava); o erro de dois pedidos do
 // mesmo arquivo juntos relê o estado e não manda corrigir o arquivo.
+// Arquivo renomeado (DEC-444): o banco guarda o nome de quando aplicou. Os números da RENOMEADOS mudaram só de nome (o
+// antigo tinha nome de pessoa): com o número já no estado, contam como aplicados; sem o estado, não vão ao 00, para não
+// rodar de novo. Num banco novo (o estado veio, sem o número), vão como qualquer outro.
 import fs from 'node:fs'; import path from 'node:path'; import { createHash } from 'node:crypto';
 import { BASE, TOKEN, pedir00, pedir00Uma, anotarProva } from './n8n_00.mjs';
 import { comRetentativa, ehFalhaDeRede, descrever, HTTP_DE_NOVO } from './retentativa.mjs';
@@ -22,10 +25,15 @@ if (!aplicados) console.log('Sem a lista do que já foi aplicado: todos os arqui
 // O erro de quando dois pedidos do mesmo arquivo chegam juntos ao banco (DEC-405): a chave repetida do deploy_sql ou a
 // espera pela trava da rx_aplicar_sql que acabou (sql/221).
 const OUTRO_PEDIDO = /deploy_sql_pkey|Outra publicação ainda está aplicando/;
+const RENOMEADOS = new Set(['107', '113']);
 let pulados = 0;
 for (const f of arquivos) {
   // O arquivo inteiro já roda numa transação só; BEGIN/COMMIT soltos são tirados.
   const sql = fs.readFileSync(path.join('sql', f), 'utf8').replace(/^\s*(BEGIN|COMMIT)\s*;\s*$/gim, '');
+  if (RENOMEADOS.has(f.slice(0, 3)) && !aplicados?.[f]) {
+    if (!aplicados) { console.log(`⚠️ ${f} mudou de nome e, sem a lista do que já foi aplicado, não vai ao 00 nesta rodada (DEC-444).`); continue; }
+    if (Object.keys(aplicados).some(a => a.startsWith(f.slice(0, 4)))) { pulados++; continue; }
+  }
   if (aplicados && aplicados[f]) {
     if (aplicados[f] !== createHash('md5').update(sql, 'utf8').digest('hex'))
       console.log(`⚠️ ${f} já tinha sido aplicado e foi alterado depois. Ele não roda de novo: para mudar o banco, crie um arquivo novo.`);
