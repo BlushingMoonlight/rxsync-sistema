@@ -149,6 +149,9 @@ Fornecedores comuns a várias operações:
 - **Onde fica:** Asaas (hoje no **sandbox**, #66); colunas `asaas_*` do `cadastro`.
 - **Prazo:** como C6.
 - **Compartilhamento:** Asaas. O resumo do dia do workflow 31 fica na Central (Avisos).
+- **O e-mail do mês grátis (DEC-454, `sql/255`):** à clínica que indicou outra, no e-mail do cadastro, pelo Resend (fora do
+  Brasil). Não diz qual clínica foi indicada nem valores. A `indicacao_emails` guarda só as tentativas, o envio e o id do
+  Resend, sem endereço nem nome, e sai junto com a indicação.
 - **Fora do Brasil:** não (Asaas no Brasil).
 - **Medidas:** webhook do Asaas com autenticação; valor conferido no "Pago" (PR #10).
 

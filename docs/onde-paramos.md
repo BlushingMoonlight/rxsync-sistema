@@ -68,7 +68,7 @@ este resumo divergir delas, valem elas. As decisões, uma linha cada, estão no 
   e o mês grátis pela fila do 31, no 30 e na rodada do dia (`sql/148`, DEC-298); a parte 3, o criar a conta, o pagar,
   Conta › Indicar uma clínica, o contratar, os Termos v13 e a Política v32 (`sql/149`, DEC-299). A parte 4 ligou o
   programa (`sql/236`, DEC-427), depois do Asaas em produção (`sql/205`, DEC-388), com a chave para tirar uma clínica do programa no caso
-  de abuso (`sql/237`, DEC-428); falta a parte 5, o aviso do mês ganho pela Maria.
+  de abuso (`sql/237`, DEC-428); a parte 5 avisa por e-mail a clínica que ganhou o mês (`sql/255`, DEC-454).
 - DEC-288 (11/12/2026, o item 20 da lista do Jean): o Chatwoot saiu do site (o passo 16 do plano da Maria), com o
   `sql/187` e a Política v38; o chat do site é só o da Maria, pelo `rxsync.chat`. DEC-289: o
   fechamento (o mapa, o índice e este trecho em dia; o pente fino do código, `sql/141`).

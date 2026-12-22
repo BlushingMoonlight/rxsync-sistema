@@ -250,6 +250,7 @@ Todos saem pelo Resend. A entrega 5 muda só o visual (P12, onda 6) e o texto, c
 | 31 | Pagamento em atraso — RXSync | 5 dias de atraso (nunca para quem paga por Pix combinado, DEC-223) | — |
 | 31 | Assistente suspensa por falta de pagamento — RXSync | 10 dias de atraso (nunca para quem paga por Pix combinado, DEC-223) | — |
 | 31 | Cancelamento concluído — RXSync | dia do `cancelar_em` | **sim** (15 dias para baixar e sair) |
+| 31 (banco) | Você ganhou 1 mês grátis — RXSync | o mês ganho por indicação: no mensal e no anual parcelado, depois que a cobrança sai do Asaas; no anual à vista e no Pix combinado, ao ganhar (DEC-454, `sql/255`) | — |
 | 31 | Histórico das conversas — (clínica) | Central › Clientes › (a clínica) › Ações | — |
 | Central (04) | Como entrar no Painel RXSync | ficha › Ações, "Reenviar o endereço do painel" | **sim** |
 | Central (04) | Acessos ao Painel RXSync encerrados | ficha › Ações, "Encerrar todos os acessos" | **sim** |

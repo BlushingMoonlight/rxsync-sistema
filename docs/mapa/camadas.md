@@ -68,7 +68,7 @@ nós que chamam a Evolution, no 05, 10, 12, 13, 23, 25 e 31), `Chatwoot - Bot As
 | 28 | Clientes - Envio de mensagens | 18 | a cada 1 min | Postgres RXSync, Chatwoot - Bot Assistente RXSync, Chatwoot - Admin | P16 | 2 |
 | 29 | Clientes - Entrada do painel | 15 | /painel-entrada | Postgres RXSync, Resend | P09 | 65 |
 | 30 | Financeiro - Cobrança Asaas | 71 | a cada 15 min; /cobrar-agora; /link-pagamento; /asaas | Postgres RXSync, Asaas, Resend, Asaas webhook | P11 | 21 |
-| 31 | Financeiro - Gestão de assinantes | 89 | cron 10 8 * * *; a cada 15 min | Postgres RXSync, Asaas, Resend, Evolution API, Chatwoot - Admin | P11 | 26 |
+| 31 | Financeiro - Gestão de assinantes | 102 | cron 10 8 * * *; a cada 15 min | Postgres RXSync, Asaas, Resend, Evolution API, Chatwoot - Admin | P11 | 26 |
 | 32 | Financeiro - Pagamento das consultas | 33 | /pagamento-clinica; chamado por outro workflow; /asaas-clinica; a cada 15 min | Postgres RXSync | P08 | 25 |
 | 40 | Site - Mini teste | 31 | /mini-teste-iniciar; /mini-teste-mensagem | Postgres RXSync, OpenAI account | P01 | 4 |
 | 41 | Site - E-mail e formulário | 22 | /email-recebido; /formulario-site | Resend, Postgres RXSync | P01 | 11 |

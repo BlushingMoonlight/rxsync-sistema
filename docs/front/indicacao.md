@@ -14,7 +14,8 @@ O código vem na ordem da seção 5, tudo desligado pela chave `indicacao_ligada
 Central, `sql/147` e o 04, DEC-297; os 15% e o mês grátis, `sql/148`, o 30 e o 31, DEC-298; o criar a conta, o pagar,
 o painel, o contratar, os Termos v13 e a Política v32, `sql/149`, o 24 e o `rxsync`, DEC-299). **A parte 4 ligou o programa** em [DEC-427](../decisoes.md#dec-427) (`sql/236` e a linha dos
 15% no contratar), depois do Asaas em produção e do Anexo V valendo para todos; com ela, a chave para tirar uma clínica do
-programa no caso de abuso ([DEC-428](../decisoes.md#dec-428), `sql/237`). Falta a parte 5 (o aviso pela Maria).
+programa no caso de abuso ([DEC-428](../decisoes.md#dec-428), `sql/237`). **A parte 5 avisa a clínica do mês
+ganho por e-mail**, pela RXSync, e não mais pela Maria ([DEC-454](../decisoes.md#dec-454), `sql/255`, seção 2.5).
 
 **A decisão do Jean (seção 7.14 do plano da Maria):** quem indica ganha **1 mês grátis** quando o indicado passa pelo
 teste grátis e paga a primeira mensalidade; os meses **acumulam sem limite**. Quem é indicado ganha **15% de desconto
@@ -190,6 +191,29 @@ flowchart TD
 | **Mês usado** | a cobrança foi removida | "Mês ganho", e o mês em Plano e pagamento | Meses ganhos, com a cobrança |
 | **Não valeu** | o teste acabou sem pagar, desistiu nos 7 dias, foi estornado antes do mês, ou o Jean disse "Não vale" (a autoindicação só pela decisão dele) | "Não valeu" (neutro, x), sem dizer o motivo de outra clínica | Não valeram, com o motivo |
 
+### 2.5 O e-mail do mês ganho (DEC-454)
+
+Substitui, nas seções 0 a 5, o aviso pela Maria (`mensagem.pedido`), que fica desligado.
+
+```mermaid
+flowchart TD
+  A[a indicação ganha o mês] --> B[(indicacao_emails: uma linha por mês ganho)]
+  B --> C[o 31, a cada 15 minutos, das 8h às 20h]
+  C --> D{estorno, quem indicou cancelada ou fora do programa?}
+  D -- sim --> N[nada sai]
+  D -- não --> E{como ela paga?}
+  E -- por mês ou anual parcelado --> F{a próxima cobrança já saiu do Asaas?}
+  F -- não --> G[espera]
+  F -- sim --> T1[texto 1: a próxima cobrança não vai sair]
+  E -- anual à vista ou Pix combinado --> T2[texto 2: a equipe vai lançar no contrato]
+  T1 --> R[Resend, com a chave mes-gratis-ID]
+  T2 --> R
+  R -- o id do envio --> S[(enviado, uma vez só)]
+  R -- falhou --> H[tenta de novo por até 23 horas; depois, aviso à equipe]
+```
+
+A clínica não faz nada: zero toques. O e-mail não diz qual clínica foi indicada nem valores.
+
 ## 3. O que lê e grava em cada passo
 
 | Passo | Workflow | Lê | Grava | Serviço de fora |
@@ -312,7 +336,7 @@ foi paga; duas indicações no mesmo dia; o anual à vista com a assinatura à f
 **A ordem dos PRs (DEC-297), cada um com o ok do Jean:** 1) o banco e a Central (tudo desligado; dá para conferir à mão; saiu: `sql/147` e o 04);
 2) os 15% e o mês grátis no 30 e no 31, testados no sandbox com a clínica de teste da cobrança (saiu: `sql/148` e o 30,
 DEC-298; o Pix combinado e o anual à vista de quem indicou vão para conferir); 3) o painel, o contratar,
-os Termos v13 e a Política (saiu: `sql/149`, o 24 e o `rxsync`, DEC-299; a ação do painel é a `assinatura_indicacao`); 4) ligar a `indicacao_ligada` e, no `rxsync`, a linha dos 15% do contratar (`INDICACAO_LIGADA`) (saiu: `sql/236`, DEC-427); 5) o touch point da Maria.
+os Termos v13 e a Política (saiu: `sql/149`, o 24 e o `rxsync`, DEC-299; a ação do painel é a `assinatura_indicacao`); 4) ligar a `indicacao_ligada` e, no `rxsync`, a linha dos 15% do contratar (`INDICACAO_LIGADA`) (saiu: `sql/236`, DEC-427); 5) o aviso do mês ganho, por e-mail (saiu: `sql/255`, DEC-454, no lugar do touch point da Maria).
 
 **Medição:** indicações por mês, a parte que vira pagante (comparada com quem chega sem indicação), o total dos
 descontos e dos meses, e as que foram para conferir.

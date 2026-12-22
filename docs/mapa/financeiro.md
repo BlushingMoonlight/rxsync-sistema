@@ -10,7 +10,7 @@ coisa: o Asaas **da clínica**, para o paciente pagar a consulta (DEC-092); ele 
 |---|---|---|---|---|---|---|
 | 30 | Financeiro - Cobrança Asaas | a cada 15 minutos; webhook `POST /cobrar-agora` (`contratar.html` e workflow 24, no "pagar o teste" e no "Escolher o plano" da conta sem plano, DEC-283, com o cabeçalho do site e só para quem aceitou ou pediu para pagar há até 15 minutos, `rx_cobrar_agora_pode`, #71); `POST /link-pagamento` (`contratar.html`); `POST /asaas` (Asaas, com autenticação no cabeçalho) | `cadastro`, `asaas_eventos_vistos` | `cadastro` | 02 | Asaas, Resend |
 | 32 | Financeiro - Pagamento das consultas | webhook `POST /pagamento-clinica` (painel, Agenda › Ajustes da agenda › Receber dos pacientes); `POST /asaas-clinica?c=` (Asaas da clínica, token conferido no banco); chamado pelo 10 (sub-workflow); a cada 15 minutos | `integracoes_pagamento`, `pagamentos_consulta`, `agendamentos`, `cadastro`, `tipos_consulta`, `config_segredos` (pelas funções) | `integracoes_pagamento`, `pagamentos_consulta`, `aceites_documentos`, `agendamentos.pago_em` (pelas funções `rx_pagamento_asaas_*`) | — | Asaas da clínica (lista fechada) |
-| 31 | Financeiro - Gestão de assinantes | todo dia às 8h10; a cada 15 minutos (pedidos da Central) | `cadastro`, `faq`, `central_pedidos_asaas`, `config_segredos` (token do Chatwoot) | `cadastro`, `faq`, `asaas_fotos`, `central_pedidos_asaas`; apaga tudo da clínica (`rx_clinica_apagar`) | 02 | Asaas, Evolution API, Chatwoot, Resend, Central (Avisos, pelo 02) |
+| 31 | Financeiro - Gestão de assinantes | todo dia às 8h10; a cada 15 minutos (pedidos da Central) | `cadastro`, `faq`, `central_pedidos_asaas`, `config_segredos` (token do Chatwoot), `indicacao_emails` | `cadastro`, `faq`, `asaas_fotos`, `central_pedidos_asaas`, `indicacao_emails`; apaga tudo da clínica (`rx_clinica_apagar`) | 02 | Asaas, Evolution API, Chatwoot, Resend, Central (Avisos, pelo 02) |
 
 ## 30: gerar cobranças
 
@@ -105,6 +105,11 @@ flowchart LR
   R --> CAD[(cadastro, asaas_fotos,<br/>pedido feito/falhou)]
   R --> TG[Notificar<br/>Central › Avisos]
   D([1 vez por dia,<br/>depois das 8h10]) -->|rx_indicacao_rodada| FILA
+  T --> IE[Reservar e-mails<br/>do mês grátis]
+  IND[(indicacao_emails)] --> IE
+  IE -->|e-mail pronto| RES[Resend: a clínica<br/>que indicou]
+  RES -->|id do envio| IND
+  IE -->|não pode sair| TG
 ```
 
 | Origem | Destino | O que passa |
@@ -112,6 +117,7 @@ flowchart LR
 | Central (04) | `central_pedidos_asaas` | Pedido com tipo (os que a `rx_central` e a `rx_central_clinicas` gravam pela `rx_asaas_pedido_criar`: `atualizar_email`, `atualizar_valor`, `proxima_cobranca`, `mudar_vencimento`, `receber_dinheiro`, `cancelar_cobranca`, `foto`, `cancelar_assinatura`, `assinatura_recriar` e `apagar_cliente`), o endereço do Asaas, o corpo e o efeito no cadastro depois do sucesso. A Central não chama o Asaas. |
 | 29 (confirmação da exclusão da conta, `sql/051`) | `central_pedidos_asaas` | Desde a DEC-114: contratado sem go-live, `assinatura_cancelar` (`DELETE /subscriptions/…`); teste grátis com o pagamento gerado, `assinatura_cancelar` e `cobranca_cancelar` (`DELETE /payments/…` da taxa). Sem efeito no cadastro (a confirmação já gravou). |
 | Rodada do dia da indicação (DEC-298, `sql/148`) | `central_pedidos_asaas`, `indicacoes`, `central_avisos` | A `rx_asaas_pedidos_pegar` roda a `rx_indicacao_rodada` uma vez por dia, depois das 8h10, antes de pegar a fila (sem nó novo; ligada pela `indicacao_ligada` desde o `sql/236`, DEC-427): o teste encerrado há mais de 15 dias e a indicada cancelada viram Não valeu; depois dos 7 dias, o `GET /payments/{id}` do pagamento do indicado (`indicacao_conferir`); o mês ganho escolhe a próxima mensalidade pendente de quem indicou na foto do Asaas, confere (`indicacao_mes_conferir`, `GET`) e remove (`indicacao_mes`, `DELETE`, na rodada seguinte da fila). O Pix combinado e o anual à vista de quem indicou vão para conferir. Mais de 3 indicações pagas em 30 dias da mesma clínica: aviso, sem bloquear. A clínica que o Jean tirou do programa (`indicacao_fora`, `sql/237`, DEC-428) não ganha mês novo: a conferência do pagamento não sai e a indicação vira Não valeu (`fora_do_programa`); os meses que ela já ganhou seguem. Os 4 tipos voltam pela `rx_indicacao_pedido_resultado` (a `rx_asaas_pedido_resultado` encaminha; a de antes é a `_ind`). |
+| 31 "Reservar e-mails do mês grátis" (DEC-454, `sql/255`) | Resend, `indicacao_emails`, 02 | A cada 15 minutos, das 8h às 20h, um e-mail por mês ganho à clínica que indicou, com a chave de idempotência `mes-gratis-<indicação>`: no mensal e no anual parcelado, só depois que a próxima cobrança saiu do Asaas; no anual à vista e no Pix combinado, ao ganhar. Nada com estorno, cancelada, saída marcada ou fora do programa. Tenta por até 23 horas; o que não pode sair vira aviso em Financeiro. A falha não mexe no mês. |
 | 31 "Pegar pedidos ao Asaas" | 31 | Até 10 pedidos `pendente` passam a `enviando`; um `enviando` parado há mais de 30 minutos vira `falhou`. **Fila vazia: o workflow para ali, sem nenhuma chamada ao Asaas.** |
 | 31 "Pedir ao Asaas" | Asaas | A chamada pedida, com a credencial que já existe ("Asaas"). |
 | 31 "Registrar resultado (Asaas)" | `cadastro`, `asaas_fotos`, `central_pedidos_asaas` | Deu certo: aplica o efeito (pela `rx_tabela_atualizar`) e marca `feito`; deu errado: `falhou`, com a resposta. Aviso na Central (Avisos, pelo 02) com o resultado. |
@@ -293,6 +299,7 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-290](../decisoes.md#dec-290) · O conectar do Asaas confere a versão dos Termos pela regra da clínica (`rx_termos_vigente_clinica`), não mais pela geral
 - [DEC-297](../decisoes.md#dec-297) · O programa de indicação, parte 1 (`sql/147`): a tabela `indicacoes`, o código de cada clínica que já pagou e a chave `indicacao_ligada` desligada; os tipos da fila `desconto_primeira`, `indicacao_conferir`, `indicacao_mes_conferir` e `indicacao_mes` com o índice único parcial (um pedido por cobrança)
 - [DEC-298](../decisoes.md#dec-298) · O programa de indicação, parte 2 (`sql/148`): os 15% na primeira mensalidade pela fila, o pagamento no 30 (cheio ou com desconto) e a rodada do dia que confere o pagamento e remove a mensalidade do mês grátis; o Pix combinado e o anual à vista de quem indicou para conferir; desligado
+- [DEC-454](../decisoes.md#dec-454) · O e-mail à clínica que ganhou 1 mês grátis por indicar outra, pelo 31 (`sql/255`)
 - [DEC-450](../decisoes.md#dec-450) · A conferência da indicação reconhece o mesmo celular com ou sem o 9 (`sql/252`)
 - [DEC-428](../decisoes.md#dec-428) · Tirar uma clínica do programa de indicação (`sql/237`): o link não vale e nenhum mês novo nasce na rodada; o que já ganhou fica
 - [DEC-427](../decisoes.md#dec-427) · O programa de indicação ligado: a chave `indicacao_ligada` a SIM (`sql/236`); o 30 dá os 15% e o 31 roda o mês grátis, com o Asaas em produção
