@@ -252,10 +252,10 @@ Nunca escritos aqui. Só marcadores, que vêm da tabela oficial no Merge:
 
 ### Guia: agendamento de consultas pelo WhatsApp
 - id: R-027
-- resposta: O guia ensina o que a clínica precisa para marcar pelo WhatsApp sem confusão: uma agenda só, uma lista curta do que perguntar, uma confirmação com dia, hora, médico e endereço, e remarcar e desmarcar tão fáceis quanto marcar. Na RXSync, a assistente vê os horários livres na agenda da clínica, com as regras e os feriados, marca e confirma na hora; remarca a mesma consulta e desmarca só a consulta do próprio paciente. A agenda pode começar com uma planilha importada, ou com o arquivo .ics exportado do Google Agenda, do Outlook ou do Calendário do Mac, ou ficar ligada à agenda online que a clínica já usa, quando ela tem integração com a RXSync. O guia publicado: https://rxsync.com.br/guias/agendamento-pelo-whatsapp/
+- resposta: O guia ensina o que a clínica precisa para marcar pelo WhatsApp sem confusão: uma agenda só, uma lista curta do que perguntar, uma confirmação com dia, hora, médico e endereço, e remarcar e desmarcar tão fáceis quanto marcar. Na RXSync, a assistente vê os horários livres na agenda da clínica, com as regras e os feriados, marca e confirma na hora; remarca a mesma consulta e desmarca só a consulta do próprio paciente. A agenda pode começar com uma planilha importada, ou com o arquivo .ics exportado do Google Agenda, do Outlook ou do Calendário do Mac. Das agendas de fora, só o Reservio conecta direto. Nos outros sistemas, a assistente pode enviar ao paciente o link de agendamento da clínica. O guia publicado: https://rxsync.com.br/guias/agendamento-pelo-whatsapp/
 - site: não
 - revisar em: 2027-06-11
-- origem: o guia publicado agendamento-pelo-whatsapp, 11/12/2026 (DEC-345)
+- origem: o guia publicado agendamento-pelo-whatsapp, 11/12/2026 (DEC-345); só o Reservio conecta direto, 22/12/2026 (DEC-446)
 
 ### Guia: calculadora de faltas
 - id: R-028

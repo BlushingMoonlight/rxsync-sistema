@@ -12512,6 +12512,7 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
     [DEC-443](#dec-443);
   - a R-011 e o cartão "Sua agenda ou a nossa" do site: "Das agendas de fora, só o Reservio conecta direto. O Google
     Agenda entra por arquivo. Nos outros sistemas, ela pode enviar ao paciente o link de agendamento da clínica.";
+  - o mesmo no guia do agendamento pelo WhatsApp e na R-027, que o resume;
   - o contexto da [DEC-315](#dec-315) e da [DEC-319](#dec-319) ganha a correção: para a clínica do "oi", o go-live já
     tinha acontecido.
 - **Por quê:** o primeiro teste decide se a clínica fica; o silêncio de propósito precisa estar escrito antes dele.
