@@ -158,7 +158,7 @@ padrão de nomes da #265 (DEC-239).
 | O WhatsApp no D3 do cadastro antigo sem o número | **WhatsApp da clínica** | — | — | — | — | 29 `conta_minimo` (`primeiro_numero`), `sql/151`; DEC-301 |
 | O próximo assunto que falta, no Hoje (o D5) | **Próximo passo** (nos "Primeiros passos") | — | — | — | — | — (só na tela, do que o painel já lê); DEC-301 |
 | O que a clínica contrata, antes de pagar (o D6) | **Resumo do contrato** (Prazo e cancelamento, Implantação completa, Limite de mensagens, O que a assistente não faz e o link "Termos de Uso") | — | — | — | — | 24 `assinatura_ver` (a franquia e a Implantação completa); DEC-302 |
-| Conectar o WhatsApp no primeiro acesso (o D4) | **Conectar o WhatsApp** (depois, Conta › WhatsApp da clínica) | — | — (o `conectar.html` saiu, DEC-301) | — | — | 23 `qr` e `status`; o passo vem do `primeiro_acesso` do 29, `sql/138` e `sql/151`; DEC-285, DEC-301 |
+| Conectar o WhatsApp no primeiro acesso (o D4) | **Conectar o WhatsApp** (depois, Conta › WhatsApp da clínica) | — | — (o `conectar.html` saiu, DEC-301) | — | — | 23 `qr` e `status`; o passo vem do `primeiro_acesso` do 29, `sql/138` e `sql/151`; no fim, "Para testar, mande "oi" de outro celular" e as 12 horas de silêncio (DEC-443); DEC-285, DEC-301 |
 | Copiar o código de 8 letras e números do D4 | **Copiar o código** | — | — | — | — | — (só na tela); DEC-285 |
 | A pergunta do D4, antes do código: o número que a assistente vai atender | **Qual número vai atender os pacientes?** (o WhatsApp do cadastro como sugestão, "Outro número" e o botão **Pedir o código**; na tela do código, **Trocar o número** volta à pergunta) | — | — | — | — | 23 `qr` com o `numero`, `rx_conexao_numero` (`sql/157`); DEC-310 |
 | Pedir outro código quando o WhatsApp não conectou | **Pedir um código novo** | — | — | — | — | 23 `qr`; DEC-285 |
@@ -230,7 +230,7 @@ Todos saem pelo Resend. A entrega 5 muda só o visual (P12, onda 6) e o texto, c
 | 21 | Falta pouco, (representante) — configure sua assistente (no teste e no contratado; o assunto antigo "Falta pouco para a sua assistente ir ao ar" é o do 25, contrato pago e parado) | link do onboarding | — |
 | 22 | Último passo — conectar o WhatsApp do (clínica) | onboarding recebido | **sim** (desde o PR 4 da #225, DEC-177: o painel já está pronto e o texto ensina a criar a senha, tocando em "Criar senha", o nome do botão desde a auditoria de 01/11/2026) |
 | 24, Central (04) | Seu link para conectar o WhatsApp — RXSync | link de conexão novo (antes do go-live) | — |
-| 23 | Sua assistente está no ar — (clínica) | go-live | **sim** ("Entrar no painel"; no teste, cita Conta › Plano e pagamento desde a entrega 5; o botão de reconectar com o nome de verdade, "Reconectar ou trocar o número", desde o pente fino da camada 4, T-04) |
+| 23 | Sua assistente está no ar — (clínica) | go-live | **sim** (como testar de outro celular e a pausa de 12 horas, DEC-443; "Entrar no painel"; no teste, cita Conta › Plano e pagamento desde a entrega 5; o botão de reconectar com o nome de verdade, "Reconectar ou trocar o número", desde o pente fino da camada 4, T-04) |
 | 23 | Seu ambiente de teste está pronto — (clínica) | teste grátis no ar | — |
 | 29 | Código para entrar no painel — (clínica) | entrar, criar ou trocar a senha | — |
 | 29 | Senha do painel criada (ou trocada) — (clínica) | criar ou trocar a senha | **sim** |
@@ -1039,6 +1039,7 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-283](../decisoes.md#dec-283) · Conta › Plano e pagamento › "Escolher o plano" (o D6 do cadastro progressivo): a conta em teste sem plano escolhe o plano e passa os dados de quem paga; a cobrança pelo 30, como no "pagar o teste"
 - [DEC-302](../decisoes.md#dec-302) · O resumo do contrato no "Escolher o plano", antes do "Ir para o pagamento": prazo e cancelamento conforme o ciclo e os 7 dias para desistir, a Implantação completa e a franquia vindas do 24, o que a assistente não faz e o link para os Termos
 - [DEC-301](../decisoes.md#dec-301) · O cadastro antigo no primeiro acesso, no passo em que parou (`sql/151`); o responsável técnico e, ao cadastro antigo sem o número, o WhatsApp da clínica em "Sobre a clínica"; o "Próximo passo" no Hoje; `/painel/#codigo` abre a entrada só com o código
+- [DEC-443](../decisoes.md#dec-443) · Testar de outro celular e as 12 horas de silêncio, no fim do primeiro acesso e no e-mail do go-live
 - [DEC-285](../decisoes.md#dec-285) · O primeiro acesso da conta nova (o D3 "Sobre a clínica" e o D4 "Conectar o WhatsApp", só o dono, sem o menu, pelo `primeiro_acesso` do termos_estado, `sql/138`), a entrada só com o código no e-mail e os nomes novos do dicionário
 - [DEC-317](../decisoes.md#dec-317) · A pausa visível: "A assistente está pausada" com "Retomar a assistente" em Hoje e em Conta › WhatsApp da clínica, a pergunta ao reconectar com a pausa e o retomar da pausa a pedido da clínica (substitui em parte a DEC-136)
 - [DEC-352](../decisoes.md#dec-352) · O WhatsApp da clínica em Hoje (o estado e o "Reconectar", 1 toque) e o teste em paralelo, sem "Atendendo só no teste" nem "Voltar a atender no WhatsApp" (o desenho e o código de 11/12/2026)

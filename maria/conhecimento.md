@@ -147,10 +147,10 @@ Nunca escritos aqui. Só marcadores, que vêm da tabela oficial no Merge:
 
 ### Preciso entender de inteligência artificial?
 - id: R-012
-- resposta: Não. Você responde um formulário guiado sobre a clínica, de cerca de 10 minutos, e a assistente sai configurada. Se preferir, preenchemos com você.
+- resposta: Não. Você responde um formulário guiado sobre a clínica, de cerca de 10 minutos, e a assistente sai configurada. Se travar em alguma parte, a gente te ajuda no passo a passo.
 - site: sim
-- revisar em: 2027-06-04
-- origem: o FAQ do site, 05/12/2026 (DEC-258)
+- revisar em: 2027-06-22
+- origem: o FAQ do site, 05/12/2026 (DEC-258); a ajuda no passo a passo, 22/12/2026 (DEC-443)
 
 ### Posso testar antes de colocar no WhatsApp da clínica?
 - id: R-013
@@ -403,6 +403,13 @@ Nunca escritos aqui. Só marcadores, que vêm da tabela oficial no Merge:
 - site: não
 - revisar em: 2027-06-22
 - origem: a decisão do Jean de 22/12/2026 (DEC-442)
+
+### Testar a assistente depois de conectar o WhatsApp
+- id: R-049
+- resposta: Para testar, mande mensagem de outro celular. Se alguém responder pelo WhatsApp da clínica, a assistente fica 12 horas quieta naquela conversa.
+- site: não
+- revisar em: 2027-06-22
+- origem: o pedido do Jean de 22/12/2026 (DEC-443); o workflow 10 ("Verificar silêncio humano", DEC-272)
 
 ## O que ela nunca diz
 - As palavras que o CFM não deixa dizer: "melhor", "garante", "100%", "nunca erra", "substitui a secretária", "sem
