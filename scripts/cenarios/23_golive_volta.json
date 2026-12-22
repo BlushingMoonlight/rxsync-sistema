@@ -49,7 +49,7 @@
   },
   "seguir": true,
   "ate": "Ler FAQ",
-  "_sobre": "Workflow 23 (DEC-451, sql/253): o go-live de uma clínica com o começo do teste combinado na Central. Esperado: vai ao ar na hora, com o fim combinado, sem gravar hoje + 7 por cima. (antes: psql -f scripts/cenarios/23_conexao_dados.sql -c \"UPDATE cadastro SET numero_whatsapp = '41988880202' WHERE cliente_id = 'CLI-CNX-PRE'\")",
+  "_sobre": "Workflow 23 (DEC-451, sql/253): o go-live de uma clínica com o teste que conta da volta. Esperado: vai ao ar na hora, com o fim da volta, sem gravar hoje + 7 por cima. (antes: psql -f scripts/cenarios/23_conexao_dados.sql -c \"UPDATE cadastro SET numero_whatsapp = '41988880202' WHERE cliente_id = 'CLI-CNX-PRE'\")",
   "_depois_sql": "SELECT ativo, status, trial_fim, trial_fim = ((now() AT TIME ZONE 'America/Sao_Paulo')::date + 7)::text AS sete_dias FROM cadastro WHERE cliente_id = 'CLI-CNX-PRE'",
   "_espera": [
     "\"ativo\":\"SIM\",\"status\":\"Ativo\",\"trial_fim\":\"@DIA+20@\",\"sete_dias\":false"

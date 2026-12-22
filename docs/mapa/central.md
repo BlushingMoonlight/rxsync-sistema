@@ -283,7 +283,7 @@ depois; CPF e CNPJ mascarados) e avisa na central de avisos. As de plano e cobra
 | `preco_especial` | `editar_preco` | Valor, motivo e combinado obrigatórios (`combinados_comerciais`). |
 | `cobranca_proxima_data`, `cobranca_vencimento`, `implantacao_isentar`, `pagamento_receber_dinheiro` | `editar_cobranca` | Pela fila do Asaas; só cobrança que está na foto. |
 | `asaas_foto_atualizar` | `tela_cliente_asaas` | Pede uma foto nova (pela fila). |
-| `teste_estender` | `editar_teste` | Até 30 dias a mais no total; reabre "Teste encerrado"; o vencimento da 1ª cobrança vai junto. Antes de a clínica ir ao ar, a mesma ação marca o dia em que os 7 dias começam a contar (`conta_de`, de amanhã a 30 dias; `sql/253`, DEC-451). |
+| `teste_estender` | `editar_teste` | Até 30 dias a mais no total; reabre "Teste encerrado"; o vencimento da 1ª cobrança vai junto. A mesma ação, com `volta_depois_de` (de hoje a 30 dias), faz o teste contar do primeiro dia de atendimento da agenda depois da data, antes ou depois do go-live (`sql/253`, DEC-451). |
 | `situacao_suspender`, `situacao_reativar` | `editar_situacao` | Suspender com motivo (`equipe` ou `inadimplencia`) e reativar. |
 | `situacao_pausar`, `situacao_retomar` | `editar_situacao` | Pausa a pedido da clínica (8.4): `ativo = NAO`, sem mudar status nem cobrança. |
 | `cancelamento_agendar`, `cancelamento_desfazer` | `editar_situacao` | Preenche ou limpa `cancelar_em` (o 31 cancela no dia), com e-mail à clínica. |
@@ -680,5 +680,5 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-430](../decisoes.md#dec-430) · O custo da IA sem nada de fora (`sql/240`): o áudio e o documento do 10, o mini teste do 40 e a volta da reserva do 09 gravam na `ia_uso` pela `rx_ia_uso_registrar`; o Whisper pelo preço por minuto (`audio_segundos`)
 - [DEC-435](../decisoes.md#dec-435) · A leitura de foto e PDF dos pacientes no `gpt-6-luna` (`sql/244`); se ela falhar, o atendimento segue e a pessoa recebe resposta
 - [DEC-434](../decisoes.md#dec-434) · O áudio dos pacientes no `gpt-transcribe` (`sql/243`), com o preço por minuto e a duração lida no arquivo pelo "Medir o áudio"
-- [DEC-451](../decisoes.md#dec-451) · O "Estender o teste" marca, antes do go-live, o dia em que os 7 dias começam a contar (`sql/253`)
+- [DEC-451](../decisoes.md#dec-451) · O "Estender o teste" também faz os 7 dias contarem da volta da clínica, calculada pela agenda; os avisos `teste_volta_sem_dia` e `teste_volta_andou` (`sql/253`)
 - [DEC-437](../decisoes.md#dec-437) · O segundo arquivo ou áudio que a assistente não leu (`sql/245`): com o "Precisa de você" já resolvido, abre outro e avisa; a pessoa recebe resposta de novo, menos nos arquivos em sequência; e a falha em série da leitura (3 seguidas) avisa a RXSync na Central, uma vez por dia
