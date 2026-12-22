@@ -282,7 +282,7 @@ Nunca escritos aqui. Só marcadores, que vêm da tabela oficial no Merge:
 
 ### Guia: IA no WhatsApp da clínica e a resolução do CFM
 - id: R-032
-- resposta: O guia explica que o CFM não proíbe a IA no atendimento: desde 26/08/2026, a Resolução CFM nº 2.454/2026 pede que o paciente seja informado quando a IA é usada, proíbe deixar a IA comunicar diagnóstico ou decisão de tratamento e deixa o médico responsável pelo que acontece. Uma IA que marca consultas aparece na resolução como exemplo de baixo risco. Na RXSync, a assistente se apresenta pela primeira mensagem que a clínica escreve no painel e, na primeira resposta, diz que é a assistente virtual da clínica, um atendimento automatizado e não uma pessoa. Ela não diagnostica nem indica tratamento e passa a conversa para a equipe quando o paciente pede uma pessoa ou fala de urgência. A avaliação de risco é da clínica. O guia publicado: https://rxsync.com.br/guias/ia-whatsapp-clinica-cfm/
+- resposta: O guia explica que o CFM não proíbe a IA no atendimento: desde 26/08/2026, a Resolução CFM nº 2.454/2026 pede que o paciente seja informado quando a IA é usada, proíbe deixar a IA comunicar diagnóstico ou decisão de tratamento e deixa o médico responsável pelo que acontece. Uma IA que marca consultas aparece na resolução como exemplo de baixo risco. Na RXSync, a assistente se apresenta na primeira resposta como a assistente virtual da clínica, a partir da primeira mensagem que a clínica escreve no painel. Se o paciente perguntar se fala com uma pessoa ou com um robô, ela não finge ser uma pessoa. Ela não diagnostica nem indica tratamento e passa a conversa para a equipe quando o paciente pede uma pessoa ou fala de urgência. A avaliação de risco é da clínica. O guia publicado: https://rxsync.com.br/guias/ia-whatsapp-clinica-cfm/
 - site: não
 - revisar em: 2027-06-11
 - origem: o guia publicado ia-whatsapp-clinica-cfm, 11/12/2026 (DEC-345)
@@ -310,7 +310,7 @@ Nunca escritos aqui. Só marcadores, que vêm da tabela oficial no Merge:
 
 ### Guia: mensagens prontas para a recepção
 - id: R-036
-- resposta: O guia traz modelos prontos para copiar, do primeiro contato ao depois da consulta (boas-vindas, fora do horário, valor e formas de pagamento, confirmação, lembrete, remarcação, pedido de orientação médica e urgência); todos podem dizer valor, horário e como marcar, e nenhum pode prometer resultado nem orientar tratamento. Na RXSync, a clínica escreve no painel a primeira mensagem, a resposta fora do horário e a resposta de urgência, e escolhe quando os lembretes saem; a assistente usa cada um no momento certo. As perguntas frequentes da clínica também ficam no painel, para a assistente responder com as palavras da clínica. O guia publicado: https://rxsync.com.br/guias/mensagens-prontas-recepcao/
+- resposta: O guia traz modelos prontos para copiar, do primeiro contato ao depois da consulta (boas-vindas, fora do horário, valor e formas de pagamento, confirmação, lembrete, remarcação, pedido de orientação médica e urgência); todos podem dizer valor, horário e como marcar, e nenhum pode prometer resultado nem orientar tratamento. Na RXSync, a clínica escreve no painel a primeira mensagem, a resposta de urgência e o que dizer quando o paciente pede uma pessoa fora do horário da equipe, e escolhe quando os lembretes saem; a assistente usa cada um no momento certo. As perguntas frequentes da clínica também ficam no painel, para a assistente responder com as palavras da clínica. O guia publicado: https://rxsync.com.br/guias/mensagens-prontas-recepcao/
 - site: não
 - revisar em: 2027-06-11
 - origem: o guia publicado mensagens-prontas-recepcao, 11/12/2026 (DEC-345)
@@ -370,6 +370,13 @@ Nunca escritos aqui. Só marcadores, que vêm da tabela oficial no Merge:
 - site: sim
 - revisar em: 2027-06-15
 - origem: a pergunta de uma clínica, 16/12/2026; o workflow 10 ("Mensagem é nova?" não responde ao fromMe; "Verificar silêncio humano", DEC-272: 12 horas caladas depois da mensagem que sai do celular da clínica)
+
+### A indicação de outra clínica
+- id: R-045
+- resposta: Quem indica uma clínica ganha 1 mês grátis por clínica indicada, e os meses se somam. O mês não vem na hora: ele entra 7 dias depois do pagamento confirmado da primeira mensalidade da clínica indicada, se ela não desistir, não cancelar e não tiver o pagamento estornado ou contestado nesses 7 dias; se a clínica indicada cancelar depois desses 7 dias, quem indicou continua com o mês já ganho. Os meses de quem indicou não viram dinheiro, não passam a outra clínica e acabam se o contrato de quem indicou terminar. A clínica indicada faz o teste grátis como qualquer clínica e, se continuar, ganha 15% na primeira mensalidade, uma vez só. O link de indicação fica no painel, em Conta › Indicar uma clínica; só o dono da conta o vê, e só depois que a clínica pagou a primeira mensalidade. A Maria não promete o mês antes desses 7 dias, não diz se uma indicação vale (há casos que a equipe confere) e não calcula valor nem data: o resto é da equipe. No check-in do 30º dia, só quando a clínica responde bem, ela lembra da indicação com as próprias palavras, a partir destes fatos. Exemplo (não é texto fixo, ela escreve do jeito dela a cada vez): "Que bom que está ajudando. Se conhecer outra clínica que possa gostar, tem o link de indicação no painel: quando a clínica indicada paga a primeira mensalidade e passam 7 dias, você ganha 1 mês grátis."
+- site: não
+- revisar em: 2027-06-11
+- origem: a decisão do Jean de 11/12/2026 (Q-150 do marialuisa-sistema); as regras: DEC-297 (Q-IND-2, Q-IND-6, Q-IND-9), DEC-298, DEC-299 e o Anexo V dos Termos
 
 ## O que ela nunca diz
 - As palavras que o CFM não deixa dizer: "melhor", "garante", "100%", "nunca erra", "substitui a secretária", "sem

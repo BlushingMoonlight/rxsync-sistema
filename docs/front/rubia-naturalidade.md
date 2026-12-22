@@ -2,7 +2,7 @@
 
 **O que é:** a pesquisa (ADR 0004 do `saas-standards`) e as regras que saíram dela para a assistente que conversa com
 os pacientes pelo WhatsApp (o workflow 10), aplicadas pela [DEC-282](../decisoes.md#dec-282) e corrigidas pela
-[DEC-307](../decisoes.md#dec-307) (o caso da CLI-904 de 07/12/2026, seção 7). **Para quem:** o Jean, que pediu as
+[DEC-307](../decisoes.md#dec-307) (o caso de uma clínica, seção 7). **Para quem:** o Jean, que pediu as
 mudanças em 05/12/2026, e quem mexer no prompt ou no envio do 10 depois.
 
 **Estado:** saiu com a DEC-282 (o prompt do "Agente IA", os nós "Preparar a resposta", "Pedir outra resposta" e
@@ -73,8 +73,8 @@ orientação de tratamento; T-01) e a urgência, que segue o texto exato da clí
    mesma conversa, nunca mais. Se perguntarem se é robô ou pessoa, diz com naturalidade que é a assistente virtual da clínica e segue.
 2. **Curto e em balões** (F1, F6): de 1 a 3 mensagens curtas, uma ideia cada, separadas por linha em branco; o 10 manda
    uma de cada vez, com 2 segundos entre elas. Nunca uma palavra solta por balão, nunca um textão.
-3. **Mostrar que entendeu pelo assunto** (F4, F6; DEC-307): com as palavras da pessoa ("Entendi, é sobre a receita
-   pela Memed."), nunca com uma confirmação vazia sozinha ("Entendi.", "Certo.", "Ok."). A um cumprimento, cumprimenta
+3. **Mostrar que entendeu pelo assunto** (F4, F6; DEC-307): com as palavras da pessoa ("Entendi, é sobre o atestado
+   para a academia."), nunca com uma confirmação vazia sozinha ("Entendi.", "Certo.", "Ok."). A um cumprimento, cumprimenta
    de volta e pergunta como pode ajudar. Nunca a mesma frase duas vezes na conversa, menos quando a pessoa pede para repetir;
    e a frase repetida nunca vira silêncio.
 4. **Sequência lógica** (F2, F4; DEC-307, pedido do Jean de 09/12/2026): responde ao que a pessoa perguntou ou pediu,
@@ -144,12 +144,13 @@ incapacidade, o arquivo no primeiro contato indo para a IA, a apresentação na 
 apresentação (no prompt e no código), a pergunta repetida que pede outra resposta, a que sai na segunda vez, o "Montar"
 com a última pergunta e, depois da revisão independente, a urgência e a barreira clínica intactas, a resposta a "você é
 uma pessoa?" (5 jeitos de perguntar), a resposta com ferramenta que nunca fica vazia e o "automatizado" da clínica que
-fica. Os cenários `10_rubia_*` (DEC-307) provam o diálogo do caso da CLI-904, com nomes inventados (seção 7), e os
+fica. Os cenários `10_rubia_*` (DEC-307) provam o diálogo da seção 7, com frases inventadas, e os
 `10_rubia_sequencia_*` e o `10_rubia_prompt_sequencia_logica`, a sequência lógica (seção 8).
 
 Desde a DEC-321, a resposta vem do Claude (a OpenAI fica de reserva), pelo 08; as regras e as conferências acima são
 as mesmas para os dois. O `scripts/ia_comparar.mjs` compara os modelos nessas mesmas conversas, pela régua desta página
-(naturalidade, regras e sequência) e pelo custo de cada conversa.
+(naturalidade, regras e sequência) e pelo custo de cada conversa, na Action "Ensaio dos modelos da IA", com o critério de
+aprovação da DEC-432.
 
 ## 6. Questões para o Jean, respondidas em 06/12/2026 com as sugestões (DEC-284)
 
@@ -162,15 +163,15 @@ as mesmas para os dois. O `scripts/ia_comparar.mjs` compara os modelos nessas me
   que 33,9% dos pacientes não entendem que a "assistente virtual" é um programa. Sugestão: ficar com "assistente
   virtual", como o Jean pediu, e, se ele quiser, acrescentar "(uma IA)" na apresentação (descartado na DEC-284).
 
-## 7. O caso da CLI-904 (07/12/2026, DEC-307)
+## 7. O caso que levou à DEC-307
 
-O diálogo (os nomes trocados), com o que saía antes e o que sai agora. A pessoa já tinha falado com a clínica dias antes.
+Um diálogo inventado, com a mesma sequência do caso: o que saía antes e o que sai agora. A pessoa já tinha falado com a clínica dias antes.
 
 | A pessoa escreveu | Antes | Agora (cenário) |
 |---|---|---|
-| "Dra. [médica] bom dia" | "Entendi. Como posso ajudar?" (sem dizer quem era: a "primeira resposta" olhava a conversa inteira) | "Bom dia! Aqui é a Rúbia, assistente virtual da [clínica]." e "Como posso ajudar?" (`10_rubia_montar_conversa_nova`, `10_rubia_cumprimento_apresenta`) |
-| "A senhora enviou para o Sr. [paciente] as receitas e pedidos médicos on line" | "A equipe foi avisada e vai retornar por aqui." (aviso à equipe e "Precisa de você") | O assunto: "Entendi, é sobre as receitas e os pedidos médicos online. Já passei para a equipe, que te responde por aqui." (o prompt, `10_rubia_prompt_passar_equipe`); aviso e item como antes (`10_rubia_primeiro_pedido`) |
-| "O link da memed não conseguimos abrir" | A mesma frase de novo; com a pausa desligada, outro aviso no WhatsApp de avisos, outra nota e outra notificação, e o motivo do item trocado pelo do link | Uma frase nova ("Anotei isso também. Já está com a equipe, que te responde por aqui.", `10_rubia_mesma_frase_com_equipe`); o detalhe junta ao mesmo item, sem outro aviso (`10_rubia_montar_pedido_com_a_equipe`, `10_rubia_detalhe_juntado`) |
+| "Dr. Caio, bom dia" | "Entendi. Como posso ajudar?" (sem dizer quem era: a "primeira resposta" olhava a conversa inteira) | "Bom dia! Aqui é a Rúbia, assistente virtual da [clínica]." e "Como posso ajudar?" (`10_rubia_montar_conversa_nova`, `10_rubia_cumprimento_apresenta`) |
+| "Já ficou pronto o atestado para a academia?" | "A equipe foi avisada e vai retornar por aqui." (aviso à equipe e "Precisa de você") | O assunto: "Entendi, é sobre o atestado para a academia. Já passei para a equipe, que te responde por aqui." (o prompt, `10_rubia_prompt_passar_equipe`); aviso e item como antes (`10_rubia_primeiro_pedido`) |
+| "O arquivo do atestado chegou em branco aqui" | A mesma frase de novo; com a pausa desligada, outro aviso no WhatsApp de avisos, outra nota e outra notificação, e o motivo do item trocado pelo do arquivo | Uma frase nova ("Anotei isso também. Já está com a equipe, que te responde por aqui.", `10_rubia_mesma_frase_com_equipe`); o detalhe junta ao mesmo item, sem outro aviso (`10_rubia_montar_pedido_com_a_equipe`, `10_rubia_detalhe_juntado`) |
 
 O pedido da clínica: dizer sempre quem é no começo da conversa. As 12 horas sem mensagem são a proposta da DEC-307 (a
 mesma medida das 12 horas caladas da DEC-272); outro número entra por uma DEC nova.

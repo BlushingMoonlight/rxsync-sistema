@@ -1,0 +1,25 @@
+{
+  "_sobre": "Workflow 10 (DEC-434): o áudio do WhatsApp chega como .oga, fora da lista do gpt-transcribe. Esperado: vai como audio.ogg (audio/ogg).",
+  "inicio": "Nomear o áudio",
+  "itens": [
+    {
+      "json": {},
+      "binary": {
+        "data": {
+          "data": "T2dnUwACAAAAAAAAAADK6dgSAAAAAG/7MCwBE09wdXNIZWFkAQE4AYC7AAAAAABPZ2dTAAAAAAAAAAAAAMrp2BIBAAAAa9Bf2QE+T3B1c1RhZ3MNAAAATGF2ZjYwLjE2LjEwMAEAAAAdAAAAZW5jb2Rlcj1MYXZjNjAuMzEuMTAyIGxpYm9wdXNPZ2dTAACAuwAAAAAAAMrp2BICAAAAvxhRDjISFRIQEg8QDxEPERIQDw4RDw8QDg8NDg0PDg8PDgsLCwsLCwsLCwsLCwsLCwsLCwsLCwiDEIJ/4wlhjcAf/MGIwyKiEAikiu5O9JEZy6ZJxly+ppjJh0LKIAif5bZ8IaOb0bXIQJpq1V4f4Aif5bZ8IaObxp7KtFqKvCAIn+W3JbvHhJDpPB5pLxh5MIAIn+W2fCM1/IQpxJ6iod4In+W2fCM1/IQ1/SGMimgwCJ/ltnwjNhkaT+uWegPLCJ/ltnwjNfx+vnt2OoGNsBYIn+W3JbvbQyWTVXgzl+AIn+W3JbvbQyXV5nLqjZ6lwAif5bclu9tDJZIjbXMM/Gq2gAif5bclu9tDJlqkj8QhRpgIn+8RBXpDbqUrnQ6FMtAIn+W2Rq9X+5Sjk8u+0Aif5bZ8IzYZHLPKqMP9/kGgCJ/ltnwiFrKQv1u0Y/3MCJ/ltnwjNf3YBEDhMiftCJ/ltnwjNf3aY2ki4AgOSAif5bZ8IaObzaYWby/ACJ/ltnwjNfyEO4HYOI5CCJ/ltnwjNfx+RchmMAif5bZ8IzX8fmSPcRvgCKEvCBvumQCWQjg8Vgiid2gbMTCQM8pZXVtqIAiid2gbmrhhOzlcN/A1CKJ3aBuauGE7OKos0UeACKJ3aBsxMJAzyluzakHACDtgiGFFAxSnP/HuXrAIO2CIYUN6nvO7fAg7YIhhQ3qe87t8CDtgiGFDep7zu3wIO2CIYUN6nvO7fAg7YIhhQ3qe87t8CDtgiGFDep7zu3wIO2CIYUN6nvO7fAg7YIhhQ3qe87t8CDtgiGFDep7zu3wIO2CIYUN6nvO7fAg7YIhhQ3qe87t8CDtgiGFDep7zu3wIO2CIYUN6nvO7fAg7YIhhQ3qe87t8CDtgiGFDep7zu3wIO2CIYUN6nvO7fAg7YIhhQ3qe87t8CDtgiGFDep7zu3wIO2CIYUN6nvO7fAg7YIhhQ3qe87t8CDtgiGFDep7zu3xPZ2dTAAS4vAAAAAAAAMrp2BIDAAAAY4z6TQEPCAYwjYM4ezM+MhDi17eA",
+          "fileName": "voz.oga",
+          "fileExtension": "oga",
+          "mimeType": "application/ogg"
+        }
+      }
+    }
+  ],
+  "ate": "Nomear o áudio",
+  "_espera": [
+    "\"nome\":\"audio.ogg\"",
+    "\"tipo\":\"audio/ogg\""
+  ],
+  "_nao_espera": [
+    "voz.oga"
+  ]
+}
