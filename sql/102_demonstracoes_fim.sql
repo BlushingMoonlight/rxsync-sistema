@@ -12,7 +12,7 @@
 --      demo_politica_v17), as linhas 43_codigo do estado_workflows, os avisos demo_aberta, demo_conversar e demo_escopo, as
 --      ações dem_* do registro da Central e as propostas dem_* do assistente da Central.
 -- Ficam (são outras funções): o formulário "Pedir demonstração" (pedidos_demonstracao, workflow 41) e a demonstração do
---   Dr. André (tabelas e funções demo_*, workflow 42; #267).
+--   antigo cliente (tabelas e funções demo_*, workflow 42; #267).
 -- Quem usa: workflow 04 (rx_central), 06 (o assistente da Central) e 03 (rx_central_limpar). O workflow 43 sai no mesmo PR.
 -- Pode rodar de novo: sim (CREATE OR REPLACE, DROP ... IF EXISTS e DELETE). Apaga dado: sim, sem volta (item 2 e 3).
 -- Funções copiadas (só os trechos das demonstrações saem; um SQL futuro parte desta versão): rx_central, rx_central_niveis e

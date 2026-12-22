@@ -1,4 +1,4 @@
--- sql/107: sai do banco a demonstração do Dr. André, com as 5 tabelas e as 8 funções demo_* (DEC-221, par 3 da #267).
+-- sql/107: sai do banco a demonstração sob medida do antigo cliente, com as 5 tabelas e as 8 funções demo_* (DEC-221, par 3 da #267).
 -- O que é, em 3 passos, nesta ordem:
 --   1) a rx_limpeza_prazos (workflow 03, todo dia às 3h13) é recriada SEM a chamada à demo_limpar. Mesma assinatura
 --      (sem argumentos) e o mesmo tipo de retorno (jsonb); o objeto devolvido só perde a chave "demo". Ninguém lê essa

@@ -1,4 +1,4 @@
--- sql/092: "Agenda › Horários" passa a se chamar "Agenda › Ajustes da agenda" no painel (DEC-197, pedidos da Dra. Regina).
+-- sql/092: "Agenda › Horários" passa a se chamar "Agenda › Ajustes da agenda" no painel (DEC-197, pedidos da CLI-904).
 -- O que é: a rx_pagamento_equipe de novo (copiada do sql/079, a versão em vigor), só com o caminho novo na frase "O link
 -- de pagamento está desligado. Ligue em Agenda › Ajustes da agenda › Receber dos pacientes." (o verificar.mjs confere os
 -- caminhos da versão em vigor de cada função).

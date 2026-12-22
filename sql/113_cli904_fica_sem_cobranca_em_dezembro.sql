@@ -1,4 +1,4 @@
--- sql/113: a Dra. Regina Biasoli (CLI-904) fica: 30 dias sem cobrança e não cancela mais (DEC-227).
+-- sql/113: a clínica CLI-904 fica: 30 dias sem cobrança e não cancela mais (DEC-227).
 -- O que é: em 01/12/2026 ela aceitou a proposta para ficar. O plano não muda (Essencial mensal, Pix combinado fora do
 --   Asaas, DEC-223). A mensalidade de 15/12/2026 não é cobrada; a próxima é em 15/01/2027, e o vencimento continua todo
 --   dia 15. Este arquivo faz, pelos mesmos caminhos da Central:

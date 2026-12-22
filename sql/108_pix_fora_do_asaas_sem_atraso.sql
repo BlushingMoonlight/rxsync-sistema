@@ -9,7 +9,7 @@
 --      Por que uma coluna nova e não a asaas_sem_avisos (sql/084, DEC-188): a asaas_sem_avisos só diz que o Asaas não avisa
 --      a clínica (notificationDisabled) e pode valer também para quem paga pelo Asaas; usá-la para nunca suspender
 --      tiraria a suspensão de quem deve de verdade. As duas ficam: a da DEC-188 continua desligando os avisos do Asaas;
---   2) a clínica da Dra. Regina Biasoli (CLI-904, Essencial mensal, Pix desde 14/10/2026): a marca nova e, se o 31 já
+--   2) a clínica CLI-904 (Essencial mensal, Pix desde 14/10/2026): a marca nova e, se o 31 já
 --      tinha mandado o aviso de atraso (29/11/2026, mensalidade de 18/11 do sandbox), a marca do aviso sai, para não haver
 --      suspensão em 04/12. O vencimento dela é todo dia 15 (o Jean mudou na Central em 01/12/2026; a DEC-188 dizia 18).
 -- Quem usa: workflows 31 (Decidir) e 24 (Assinatura).
@@ -22,7 +22,7 @@ SET LOCAL statement_timeout = '60s';
 ALTER TABLE cadastro ADD COLUMN IF NOT EXISTS pagamento_fora_asaas text NOT NULL DEFAULT '';   -- SIM = paga por Pix combinado fora do Asaas
 COMMENT ON COLUMN cadastro.pagamento_fora_asaas IS 'SIM = a clínica paga por Pix combinado com a RXSync, fora do Asaas: o workflow 31 nunca manda atraso, aviso de suspensão nem suspensão (só o alerta ao Jean) e o painel mostra "Pagamento por Pix combinado com a RXSync", sem cobranças nem "Pagar agora" (DEC-223, sql/108).';
 
--- ============================================================ 2) a clínica da Dra. Regina Biasoli (CLI-904)
+-- ============================================================ 2) a clínica CLI-904
 DO $$
 DECLARE c cadastro;
 BEGIN
