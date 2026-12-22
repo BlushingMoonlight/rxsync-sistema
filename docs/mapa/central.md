@@ -241,6 +241,7 @@ manda a página para a tela de entrada; `desligada: true` + `chave` dizem que a 
 | `indicacoes` (`sql/147`, `tela_dinheiro`) | sim | `visao` (`conferir`, `andamento`, `ganhos` ou `nao_valeram`), `cliente_id`? (só as dessa clínica) | `dados.contagem`, `dados.indicacoes` (até 100; em Para conferir, a mais antiga primeiro), `dados.ligada` (DEC-297) |
 | `indicacao` | sim | `id` | `dados` (a indicação, com quem indicou, quem foi indicada, o código, o que bate, a resposta do Asaas e a `linha`; `pode_desfazer`); fica no registro (`viu_indicacao`) |
 | `indicacao_marcar` | sim | `id`, `valor` (`vale` ou `nao_vale`), `motivo` (5 letras ou mais); nível 1; só numa indicação para conferir | `registro_id`, `pode_desfazer` (até a primeira cobrança do indicado ser paga ou mudar no Asaas); o `desfazer` com o `registro_id` volta a indicação a Para conferir |
+| `indicacao_marcar` com `cliente_id` (`sql/237`, DEC-428) | sim | `cliente_id`, `valor` (`fora` ou `volta`), `motivo` (no `fora`, 5 letras ou mais), `confirmacao`; nível 2 | `registro_id`, `mensagem`; no `fora`, a clínica entra na `indicacao_fora` (o link não vale, nenhum mês novo; a indicação que esperava o mês não vale); no `volta`, sai; fica no registro (`indicacao_fora`) |
 | `sessoes` | sim | — | `dados.sessoes`, `dados.senha_trocada_em`, `dados.aparelhos` (lembrados, sem a lembrança) e `dados.aparelho_esta` |
 | `funil_completo` | sim | — | `dados` (90 dias, origem e especialidade do mini teste, origem dos cadastros, conversão, tempo até o go-live, parados, onboarding vencido) |
 | `registro` | sim | — | `dados.registro` (300 últimos) |
@@ -252,8 +253,8 @@ manda a página para a tela de entrada; `desligada: true` + `chave` dizem que a 
 | `chave_api_revogar` | sim | `id`, `confirmacao` | `revogadas` |
 | `aviso_destino_definir` | sim | `cliente_id`, `url`, `confirmacao` | `segredo` (uma vez só), `antes`, `depois` |
 | `aviso_destino_desligar` | sim | `cliente_id`, `confirmacao` | — |
-| `metricas` | sim | — (chave `tela_metricas`) | `dados`: `mrr` (mensal, anual parcelado e anual à vista ÷ 12), `pagantes_no_ar`, `ticket_medio`, `cancelamentos_mes`, `conversao_teste_90d`, `dias_ate_go_live_90d`, `custo_ia_mes` ("Custo de IA do mês", desde a DEC-429: a `rx_ia_custo_mes` com o total em reais e em dólar, `por_origem` (atendimento das clínicas, assistente de gestão e assistente da Central), `por_modelo`, `sem_preco`, `dolar`, `limite_aviso_reais`, `preco_preenchido` e o aviso do que fica de fora; `central` e `total_reais` continuam, para a tela de antes; e o total de mensagens do atendimento no mês), `uso_ia_central_mes` (DEC-146) |
-| `custo_ia_preco_salvar` | sim | `itens` (`tipo` = `ia_dolar` (reais por dólar), `ia_preco_<modelo>_<entrada, saida, cache_leitura ou cache_escrita>` (dólares por milhão de tokens; o modelo novo entra) ou as antigas `preco_mil_tokens_*`, paradas desde a DEC-429; `valor` de 0 a 100.000); nível 1, só com a `tela_metricas` ligada; fora do assistente; grava no registro (`custo_ia_preco`) (DEC-224, `sql/109`) | `mensagem` ("Preço salvo.") |
+| `metricas` | sim | — (chave `tela_metricas`) | `dados`: `mrr` (mensal, anual parcelado e anual à vista ÷ 12), `pagantes_no_ar`, `ticket_medio`, `cancelamentos_mes`, `conversao_teste_90d`, `dias_ate_go_live_90d`, `custo_ia_mes` ("Custo de IA do mês", desde a DEC-429: a `rx_ia_custo_mes` com o total em reais e em dólar, `por_origem` (atendimento das clínicas, assistente de gestão, assistente da Central, mini teste do site e volta da reserva, com o `audio_segundos`, DEC-430), `por_modelo`, `sem_preco`, `dolar`, `limite_aviso_reais`, `preco_preenchido` e o `aviso` (desde a DEC-430, "Entra toda a IA…"); `central` e `total_reais` continuam, para a tela de antes; e o total de mensagens do atendimento no mês), `uso_ia_central_mes` (DEC-146) |
+| `custo_ia_preco_salvar` | sim | `itens` (`tipo` = `ia_dolar` (reais por dólar), `ia_preco_<modelo>_<entrada, saida, cache_leitura, cache_escrita ou minuto>` (dólares por milhão de tokens, ou por minuto de áudio desde a DEC-430; o modelo novo entra) ou as antigas `preco_mil_tokens_*`, paradas desde a DEC-429; `valor` de 0 a 100.000); nível 1, só com a `tela_metricas` ligada; fora do assistente; grava no registro (`custo_ia_preco`) (DEC-224, `sql/109`) | `mensagem` ("Preço salvo.") |
 | `cobranca_pix_combinado` | sim | `cliente_id`, `valor` (SIM = marcar, NAO = desmarcar), `motivo` (5 letras ou mais), `combinado` (para marcar); nível 3 (o nome da clínica), só com a `editar_cobranca` ligada; marcar só clínica contratada; fora do assistente; grava `cadastro.pagamento_fora_asaas`, uma linha em `combinados_comerciais` (`pix_fora_asaas` ou `pix_fora_asaas_desfeito`) e o registro (`cobranca_pix_combinado`) (DEC-226, `sql/111`, `rx_central_pix_combinado`) | `mensagem` e o aviso interno |
 | `assistente_perguntar` | sim | `texto` (até 500), `historico` (até 6 falas, cada uma até 1.000); chaves `assistente_politica` e `tela_assistente`; 100 por dia e 10 por minuto | `texto` (a resposta, mascarada), `propostas` (id, ação, resumo, nível, antes e depois limpos, nome do nível 3, vencimento) (DEC-145) |
 | `proposta_ver` | sim | `proposta_id` (só da mesma sessão) | `proposta` (com a `situacao`). Aceita pelo servidor e ainda sem botão na tela: fica para um "ver proposta" futuro (N-68, decisão do Jean de 24/10/2026) |
@@ -306,6 +307,7 @@ O fluxo, sem visual: de onde vêm os números, onde aparece e como o Jean é avi
 flowchart LR
   W[06, 10 e 13] --> O8[08 Perguntar à IA]
   O8 -->|cada chamada: tokens por dia, origem, provedor e modelo| U[ia_uso]
+  F[10 áudio e documento, 40 mini teste, 09 volta da reserva] -->|Registrar o uso: tokens ou segundos de áudio| U
   P[central_config<br/>ia_dolar e ia_preco_modelo_campo] --> C{rx_ia_custo_mes}
   U --> C
   C -->|Análise › Métricas| M[Custo de IA do mês<br/>por origem e por modelo]
@@ -320,14 +322,18 @@ flowchart LR
   a OpenAI pelo dela (antes, o assistente da Central era contado no registro e pago pelo preço da OpenAI mesmo quando o
   Claude respondia). A conta: entrada, saída, cache lido e cache gravado, cada um pelo seu preço, em dólares por milhão,
   vezes o `ia_dolar`.
-- **Fica de fora por enquanto** (não passa pelo 08; a tela diz isso): o áudio e o documento do 10 (`whisper-1` e
-  `gpt-4o-mini`), o mini teste do 40 e a volta da reserva do 09. O passo seguinte é eles gravarem na `ia_uso`.
+- **O que não passa pelo 08 também entra** (DEC-430, `sql/240`): o áudio e o documento do 10 (`whisper-1` e
+  `gpt-4o-mini`, na origem 10), o mini teste do 40 (`gpt-5.6-luna`, origem 40) e a volta da reserva do 09
+  (`claude-haiku-5-5`, origem 09) gravam na `ia_uso` pela mesma `rx_ia_uso_registrar`, cada um num nó "Registrar o uso
+  (…)" que continua se falhar e não muda o caminho da mensagem. O `whisper-1` cobra por minuto: a `ia_uso` guarda os
+  segundos de áudio (`audio_segundos`, o `usage.seconds` da OpenAI) e o preço é o `ia_preco_whisper-1_minuto`. Métricas
+  ganha as linhas "Mini teste do site" e "Volta da reserva"; nada fica de fora.
 - **O preço:** na `central_config`, como o preço de antes (DEC-224), uma chave por número: `ia_dolar` (reais por dólar)
   e `ia_preco_<modelo>_<entrada, saida, cache_leitura ou cache_escrita>` (dólares por milhão de tokens, como os
-  fornecedores publicam). Modelo sem os 4 preços fica fora da soma, na lista "sem preço".
+  fornecedores publicam); o modelo de áudio, `ia_preco_<modelo>_minuto` (dólares por minuto, DEC-430). Modelo sem os 4 preços fica fora da soma, na lista "sem preço".
 - **Onde aparece (o lugar natural, 1 toque a partir do menu):** Análise › Métricas, o cartão "Custo de IA do mês": o
-  total em reais, uma linha por origem (Atendimento das clínicas, Assistente de gestão, Assistente da Central), o dólar
-  usado, o limite do aviso e o que fica de fora; "Mudar o preço" (o botão de antes, mesmo nome e mesmo lugar) abre a
+  total em reais, uma linha por origem (Atendimento das clínicas, Assistente de gestão, Assistente da Central, Mini teste
+  do site e Volta da reserva, DEC-430), o dólar usado e o limite do aviso; "Mudar o preço" (o botão de antes, mesmo nome e mesmo lugar) abre a
   folha com o dólar e os preços. A tela nova é do `rxsync` (o próximo PR); até lá, a tela de hoje mostra o total certo
   e a linha da Central pelo preço certo.
 - **O aviso:** `ia_custo_mes`, em Central › Avisos (Pede ação, Financeiro), como os outros avisos que o banco grava
@@ -371,12 +377,12 @@ ele só liga o que estava desligado, uma vez só, e nunca desliga nada.
 | `cobranca_teste_cliente` | vazio | 4 | não pela "ligar_chave": só por `cobranca_teste_definir` |
 | `asaas_ambiente` | `producao` (desde o `sql/205`, DEC-388) | — | não: só por SQL. Desde o `sql/062` (#66, preparo), é dela que vem o endereço do Asaas da RXSync (`rx_asaas_api`, nos workflows 24, 25, 30 e 31); o `sql/205` passou de `sandbox` a `producao`, junto com a chave de produção |
 | `termos_v7` a `termos_v12` | — | — | **saíram** no `sql/142` (DEC-290): a versão nova dos Termos vale sozinha (na contratação, na hora; para quem já é cliente, 30 dias depois do aviso que o 25 manda àquela clínica). As datas de troca já gravadas ficam em `estado_workflows`, só como registro |
-| `indicacao_ligada` | NAO (`sql/147`) | 4 | **não**: só por SQL, num PR próprio, depois do aviso de 30 dias dos Termos v13 (DEC-297). Desligada, o painel não mostra o link, o 20 ignora o código e o 30 e o 31 não dão desconto nem mês; a Central mostra as indicações |
+| `indicacao_ligada` | **SIM** (`sql/236`, DEC-427; nasceu NAO no `sql/147`) | 4 | **não**: só por SQL, num PR próprio. Ligada, o painel mostra o link ao dono de quem pagou, o 20 guarda o código, o 30 dá os 15% e o 31 roda o mês grátis; desligar é outro PR (a chave a NAO; as indicações ficam na Central) |
 | `assistente_politica` | **SIM** (`sql/061`: a Política v18 declara a IA da Central, DEC-144) | 6 | **não**: só por SQL num PR |
 | `tela_assistente` | NAO (`sql/061`) | 6 | ligar = nível 2 e só com `assistente_politica` = SIM (DEC-145, J-38); desligar = um toque. Desligada, a IA da Central recusa tudo |
 | `tela_metricas` | NAO (`sql/061`) | 6 | sim (um toque) (DEC-146) |
 | `preco_mil_tokens_entrada`, `preco_mil_tokens_saida` | o preço de hoje (`sql/109`) | 1 | paradas desde a DEC-429 (a conta usa as de baixo); só pela ação `custo_ia_preco_salvar` (DEC-224) |
-| `ia_dolar`, `ia_preco_<modelo>_<campo>` | 5,59 reais por dólar; Claude Sonnet 5.5 (2; 10; 0,10; 2,50) e GPT-5.6 Luna (0,20; 1,20; 0,02; 0,25), em dólares por milhão de tokens (`sql/239`) | 1 | **não** pela "ligar_chave": só pelo "Mudar o preço" de Métricas (`custo_ia_preco_salvar`, DEC-429) |
+| `ia_dolar`, `ia_preco_<modelo>_<campo>` | 5,59 reais por dólar; Claude Sonnet 5.5 (2; 10; 0,10; 2,50) e GPT-5.6 Luna (0,20; 1,20; 0,02; 0,25), em dólares por milhão de tokens (`sql/239`); GPT-4o mini (0,15; 0,60; 0,075; 0,15) e Claude Haiku 5.5 (0,10; 0,50; 0,01; 0,125), e o Whisper (`ia_preco_whisper-1_minuto`, 0,006 dólar por minuto) (`sql/240`) | 1 | **não** pela "ligar_chave": só pelo "Mudar o preço" de Métricas (`custo_ia_preco_salvar`, DEC-429) |
 | `ia_custo_aviso_reais` | 300 (`sql/239`) | 1 | só por SQL: o valor do mês em reais que gera o aviso `ia_custo_mes` (DEC-429) |
 | `chatwoot_contatos_antigos` | NAO (`sql/062`) | 2 | um toque (aparece em "Só por PR (SQL)", com o botão). Com NAO, o 03 só conta os contatos sem conversa que sobraram das clínicas que já saíram e manda o número à central de avisos; ligada, o 03 avisa e só começa a apagar na limpeza do dia seguinte, sempre com as proteções (N-33, DEC-149) |
 
@@ -659,6 +665,7 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-275](../decisoes.md#dec-275) · O número de avisos não lidos no botão Avisos (barra, trilho e menu), pelo `avisos_nao_lidos` do `inicio` (`sql/131`), e no "Mais" a soma das seções que ficaram nele
 - [DEC-277](../decisoes.md#dec-277) · O assistente da Central (06) sem a tela do meio da integração: o Reservio, o link, a importação e as importações em Agenda › Ajustes da agenda (`sql/133`)
 - [DEC-296](../decisoes.md#dec-296) · Avisos internos sem senha: os "Notificar (assunto)" (entradas, ações, falhas) chamam o 02 por dentro do n8n
+- [DEC-428](../decisoes.md#dec-428) · Tirar uma clínica do programa de indicação: no bloco Indicação da ficha (aba Cobrança), a linha Programa e o "Tirar do programa de indicação" ou "Devolver ao programa", nível 2, com o motivo (`sql/237`)
 - [DEC-297](../decisoes.md#dec-297) · O programa de indicação na Central (`sql/147`): Financeiro › "Ver as indicações" (os filtros, a indicação, o "Vale" e o "Não vale" no nível 1, com o motivo e o desfazer), o Hoje ("N indicações para conferir"), o bloco do Financeiro e o da ficha › Cobrança; a chave `indicacao_ligada`, só por SQL
 - [DEC-309](../decisoes.md#dec-309) · A medição do cache de prompt da OpenAI no assistente da Central (06): o `cached_tokens` e o `cache_write_tokens` no registro da pergunta, sem mudar o pedido nem a resposta (`sql/156`)
 - [DEC-388](../decisoes.md#dec-388) · O Asaas da RXSync fora do sandbox (`sql/205`): a `asaas_ambiente` em `producao`; as edições de dinheiro seguem desligadas até o teste de R$ 5
@@ -669,3 +676,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-399](../decisoes.md#dec-399) · As clínicas de teste fora dos totais da Central, com uma regra só (`rx_clinica_nos_totais`, `sql/216`): a interna, a CLI-000 e a de teste da cobrança
 - [DEC-392](../decisoes.md#dec-392) · Liberar um recurso durante o teste grátis: a liberação fica marcada e vale sozinha quando a clínica fica num plano sem o recurso
 - [DEC-429](../decisoes.md#dec-429) · O custo da IA em reais, mostrar e avisar (`sql/239`): Métricas com o custo de toda a IA do 08, cada provedor pelo seu preço (dólar por milhão de tokens por modelo e o `ia_dolar`), e o aviso `ia_custo_mes` quando o mês passa de R$ 300, uma vez por mês; nada é cortado
+- [DEC-430](../decisoes.md#dec-430) · O custo da IA sem nada de fora (`sql/240`): o áudio e o documento do 10, o mini teste do 40 e a volta da reserva do 09 gravam na `ia_uso` pela `rx_ia_uso_registrar`; o Whisper pelo preço por minuto (`audio_segundos`)

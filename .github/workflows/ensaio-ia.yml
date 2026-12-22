@@ -1,0 +1,84 @@
+name: Ensaio dos modelos da IA
+
+# O ensaio antes de trocar o modelo que atende os pacientes (ADR 0017, item 7, e ADR 0018 da IA, item 3, do
+# saas-standards; DEC-432): roda o scripts/ia_comparar.mjs num Postgres só desta máquina, com conversas inventadas, e põe a
+# tabela e o veredito no resumo da execução.
+# O repositório é público (o resumo e os registros também): só à mão e só na main, nunca em pull_request nem em push; só
+# leitura; as duas chaves entram num passo só, o que chama a IA.
+on:
+  workflow_dispatch:
+    inputs:
+      vezes:
+        description: Quantas vezes cada conversa (1 só testa; de 2 em diante, decide)
+        type: choice
+        options: ['1', '2', '3']
+        default: '2'
+      teto:
+        description: Teto de gasto da rodada, em dólares
+        type: choice
+        options: ['5', '10', '15']
+        default: '10'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ensaio-ia
+  cancel-in-progress: false   # a rodada que já gastou crédito termina
+
+jobs:
+  ensaio:
+    name: Ensaio dos modelos da IA
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 50   # o script não começa conversa nova depois de 35 minutos
+    services:
+      postgres:
+        image: postgres:16.14@sha256:95206741a5b214807675e14165369d05b93a9cf692223b616d07cca227e74b0b
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust   # banco descartável, só dentro desta máquina
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 20
+    env:
+      PGHOST: 127.0.0.1
+      PGUSER: postgres
+    steps:
+      - name: Conferir se os segredos existem
+        env:   # só "true" ou "false": o valor da chave não entra aqui
+          TEM_ANTHROPIC: ${{ secrets.ENSAIO_ANTHROPIC_API_KEY != '' }}
+          TEM_OPENAI: ${{ secrets.ENSAIO_OPENAI_API_KEY != '' }}
+        run: |
+          falta=''
+          [ "$TEM_ANTHROPIC" = "true" ] || falta="$falta ENSAIO_ANTHROPIC_API_KEY"
+          [ "$TEM_OPENAI" = "true" ] || falta="$falta ENSAIO_OPENAI_API_KEY"
+          if [ -n "$falta" ]; then
+            echo "::error::Falta o segredo do repositório:$falta. Nada foi chamado."
+            echo "**Falta o segredo:**$falta. Crie em Settings, Secrets and variables, Actions, New repository secret, e rode de novo. Nada foi chamado." >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: 22
+      - name: Guardar o npm
+        uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
+        with:
+          path: ~/.npm
+          key: npm-pg-8.23.1-${{ runner.os }}
+      - run: npm install --no-save --no-package-lock --ignore-scripts pg@8.23.1
+      - name: Montar o banco-modelo
+        run: node scripts/rodar_cenarios.mjs --modelo
+      - name: Rodar o ensaio
+        env:
+          PGDATABASE: rx_modelo_cenarios
+          VEZES: ${{ inputs.vezes }}
+          TETO: ${{ inputs.teto }}
+          ANTHROPIC_API_KEY: ${{ secrets.ENSAIO_ANTHROPIC_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.ENSAIO_OPENAI_API_KEY }}
+        run: node scripts/ia_comparar.mjs --vezes="$VEZES" --teto="$TETO" --saida="$RUNNER_TEMP/ensaio.md"
+      - name: Pôr a tabela no resumo
+        if: always()
+        run: if [ -f "$RUNNER_TEMP/ensaio.md" ]; then cat "$RUNNER_TEMP/ensaio.md" >> "$GITHUB_STEP_SUMMARY"; fi

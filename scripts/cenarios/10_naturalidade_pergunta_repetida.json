@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 10 (DEC-282, o print do Jean de 05/12/2026: a mesma pergunta 3 vezes): a pessoa respondeu \"Presencial\", e a IA perguntou de novo \"presencial ou telemedicina\". Esperado: o \"Preparar a resposta\" acha a pergunta repetida e, como a IA não usou ferramenta, pede outra resposta (\"Pedir outra resposta\", com o aviso no prompt); nada sai para a pessoa. Dados inventados.",
+  "_sobre": "Workflow 10 (DEC-282): a pessoa respondeu \"Presencial\", e a IA perguntou de novo \"presencial ou telemedicina\". Esperado: o \"Preparar a resposta\" acha a pergunta repetida e, como a IA não usou ferramenta, pede outra resposta (\"Pedir outra resposta\", com o aviso no prompt); nada sai para a pessoa. Dados inventados.",
   "inicio": "Preparar a resposta",
   "itens": [
     {
