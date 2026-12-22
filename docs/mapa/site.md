@@ -105,6 +105,10 @@ flowchart LR
   RS([Resend: e-mail chegou]) -->|/email-recebido| F[Só as caixas<br/>da RXSync]
   F --> B[Buscar o e-mail<br/>completo no Resend]
   B --> SUP[02 Suporte<br/>só o aviso e o domínio]
+  RS -->|DEC-445| AX[As caixas da AVX]
+  AX --> AB[Buscar o e-mail<br/>no Resend e montar]
+  AB --> AJ[Resend: encaminhado<br/>ao Jean, em texto puro]
+  AB -. não deu .-> SUP
   IDX([index.html:<br/>formulário]) -->|/formulario-site| P[Montar pedido<br/>de demonstração]
   P --> VEN[02 Vendas<br/>só o aviso, sem dados]
   VEN --> PD[(pedidos_demonstracao<br/>180 dias)]
@@ -116,6 +120,7 @@ flowchart LR
 |---|---|---|
 | Resend | 41 (`/email-recebido`) | Aviso de e-mail recebido. Desde o PR 1 de 22/10/2026 (DEC-138): o Webhook responde 200 na hora (sempre) e guarda o corpo cru; a assinatura svix é conferida no banco (`rx_resend_assinatura`; modo em `config_segredos`, que fica em observar: a recusa foi abandonada, DEC-160), com a contagem do dia em `estado_workflows` (`41_assinatura`) e um aviso por dia em Alertas. Desde o `sql/070` (S16 da #203), o motivo `sem_segredo` (o segredo nunca colado) só entra na contagem, sem aviso. Segue só se o destinatário for uma das duas caixas da RXSync e vier o `email_id`. |
 | 41 | Resend → 02 | Busca o e-mail no Resend (confirma o remetente) e manda para Suporte só "📧 Chegou e-mail de alguém @dominio", com só o domínio de quem mandou: sem o endereço, o nome, o assunto e o texto, que podem ser ou citar paciente (N-34, DEC-154). O e-mail inteiro se lê no Resend (Emails › Received), onde o Jean lê todos (DEC-230). No fim do aviso, duas marcas de 8 letras (um resumo do assunto e da mensagem que não deixa ler nenhum dos dois): só o mesmo e-mail junta em "N vezes" na Central (DEC-406, `sql/223`). |
+| Resend | 41 → Resend (ao Jean) | As caixas da AVX (DEC-445, a exceção do Jean ao ADR 0011): o `sac@` e o `privacidade@`, e o que for de pessoa nas outras, vão ao e-mail do Jean (`central_acesso`) em texto puro, sem anexo, com como responder. O que parece golpe no `sac@` vai com "[possível golpe]" no assunto e sem os links; o golpe das outras fica no Resend. Nada é guardado nem vai a uma IA; o que sai dos domínios da casa não é encaminhado (sem laço). Até 30 por dia, porque o envio é o mesmo da RXSync; no que passa, um aviso na Central. Se a busca ou o envio falhar, a Central avisa, sem nada do e-mail. O caminho das caixas da RXSync não mudou. |
 | `index.html` | 41 (`/formulario-site`) | Pedido de demonstração (plano escolhido, contato). Recusado sem o cabeçalho do site, que só filtra robôs simples (W-07); a proteção é o limite de 30 por hora no banco. |
 | 41 | 02 | Só "📋 Novo pedido de demonstração, veja na Central › Leads" (Crescimento até o `sql/124`) (era o "Funil" da Central até o PR B de 27/10/2026, S8), em Vendas: sem nome, clínica, e-mail, WhatsApp nem `wa.me` (DEC-061). |
 | 41 | banco | Desde o `sql/059` (W-04, DEC-135): antes do aviso, `rx_central_pedido_conferir` confere o limite de 30 pedidos por hora. Fora dele: o pedido não é gravado e o "não foi guardado" sai no máximo uma vez por hora; banco fora: avisa do mesmo jeito. |
@@ -735,7 +740,8 @@ saíram dela.
 7. ~~**O e-mail recebido se perde**~~ (01/12/2026): respondido pela DEC-230. O Jean lê os e-mails recebidos direto no
    Resend, inclusive o `contato@` (o canal da Política para os titulares) e os da própria Central ao `jean@`; o 41
    continua só com o aviso de que chegou e-mail, e cada e-mail da Central ao `jean@` também vira um aviso em Suporte. O
-   webhook de e-mail recebido segue um só para a conta do Resend (o 41 joga fora o que não é do RXSync). A proposta e o
+   webhook de e-mail recebido segue um só para a conta do Resend (é o limite do plano); o 41 encaminha ao Jean o que é da AVX
+   (DEC-445) e joga fora o resto. A proposta e o
    MX conferido estão em [`docs/planos/2026-12-01-email-recebido.md`](../planos/2026-12-01-email-recebido.md).
 
 **Auditoria "pente fino" de 19/10/2026** (cruzamentos de 20, 21 e 22/10/2026, [`docs/auditorias/`](../auditorias/LEIA-ME.md), DEC-118):
@@ -837,3 +843,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-358](../decisoes.md#dec-358) · A caixa do site apagada no Chatwoot (12/12/2026): a `index.html` sem o Chatwoot na tabela da regra de segurança; a `teste.html` é a única página com ele (o chat de teste da clínica)
 - [DEC-367](../decisoes.md#dec-367) · O refino visual (etapas 0, 1, 2 e 4; a 1 é a página inicial; a 2, as outras páginas e o modelo dos guias; a 4, a limpeza: as páginas de uso nos tokens e as pranchetas do refino fora): o Âncora refinado (só a Inter, a escala de 8 tamanhos, título de uma cor, cantos, borda suave, tempos, sombra só no que flutua, margem do foco) e o conferidor de SEO e velocidade
 - [DEC-430](../decisoes.md#dec-430) · O custo da IA sem nada de fora (`sql/240`): o áudio e o documento do 10, o mini teste do 40 e a volta da reserva do 09 gravam na `ia_uso` pela `rx_ia_uso_registrar`; o Whisper pelo preço por minuto (`audio_segundos`)
+- [DEC-445](../decisoes.md#dec-445) · O 41 encaminha ao Jean o e-mail das caixas da AVX, sem guardar nada e sem IA: a exceção dele à separação entre os projetos (ADR 0011)

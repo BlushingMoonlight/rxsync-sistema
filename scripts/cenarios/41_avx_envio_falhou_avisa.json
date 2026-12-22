@@ -1,0 +1,44 @@
+{
+  "_sobre": "Workflow 41, DEC-445: o Resend recusou o envio: o aviso vai à Central, sem nada do e-mail. (antes: psql -c \"UPDATE central_acesso SET usuario = 'jean@exemplo.test' WHERE id = 1\")",
+  "inicio": "Webhook",
+  "itens": [
+    {
+      "body": {
+        "type": "email.received",
+        "data": {
+          "email_id": "em_avx_7",
+          "to": [
+            "sac@avxautomacao.com.br"
+          ],
+          "from": "ana@exemplo.test",
+          "subject": "Oi",
+          "message_id": "<abc@mail.exemplo.test>"
+        }
+      },
+      "headers": {}
+    }
+  ],
+  "seguir": true,
+  "mostrar_corpo_http": true,
+  "simular": {
+    "Buscar e-mail da AVX": [
+      {
+        "from": "ana@exemplo.test",
+        "subject": "Oi",
+        "text": "oi"
+      }
+    ],
+    "Notificar (e-mail da AVX)": [
+      {
+        "id": "aceito-1"
+      }
+    ]
+  },
+  "_espera": [
+    "Chegou e-mail na AVX, e ele não foi encaminhado"
+  ],
+  "_nao_espera": [],
+  "falhar": [
+    "Notificar (e-mail da AVX)"
+  ]
+}

@@ -1,0 +1,65 @@
+{
+  "_sobre": "Workflow 41, DEC-445: o e-mail de uma pessoa no sac@ vai inteiro ao e-mail do Jean, em texto puro, com como responder, sem anexo; o boleto não é golpe; nada vai ao aviso da Central. (antes: psql -c \"UPDATE central_acesso SET usuario = 'jean@exemplo.test' WHERE id = 1\")",
+  "inicio": "Webhook",
+  "itens": [
+    {
+      "body": {
+        "type": "email.received",
+        "data": {
+          "email_id": "em_avx_1",
+          "to": [
+            "AVX <SAC+casa@avxautomacao.com.br>"
+          ],
+          "from": "Ana Inventada <ana@exemplo.test>",
+          "subject": "Preciso do boleto da parcela",
+          "message_id": "<abc@mail.exemplo.test>"
+        }
+      },
+      "headers": {}
+    }
+  ],
+  "seguir": true,
+  "mostrar_corpo_http": true,
+  "simular": {
+    "Buscar e-mail da AVX": [
+      {
+        "from": "Ana Inventada <ana@exemplo.test>",
+        "to": [
+          "sac@avxautomacao.com.br"
+        ],
+        "subject": "Preciso do boleto\nda parcela",
+        "message_id": "<abc@mail.exemplo.test>",
+        "text": "Olá, <b>podem</b> mandar?\nVejam https://exemplo.test/obra",
+        "attachments": [
+          {
+            "filename": "planta-secreta.pdf"
+          }
+        ]
+      }
+    ],
+    "Notificar (e-mail da AVX)": [
+      {
+        "id": "aceito-1"
+      }
+    ]
+  },
+  "_espera": [
+    "\"to\":[\"jean@exemplo.test\"]",
+    "\"from\":\"AVX, encaminhado <contato@rxsync.com.br>\"",
+    "AVX, sac@: Preciso do boleto da parcela",
+    "manda um e-mail pela AVX para ana@exemplo.test",
+    "Não responda por este e-mail",
+    "De: Ana Inventada <ana@exemplo.test>",
+    "Vejam https://exemplo.test/obra",
+    "Anexos: 1 (não vão junto",
+    "<b>podem</b>"
+  ],
+  "_nao_espera": [
+    "Filtrar e extrair ID → Buscar e-mail completo",
+    "Notificar (e-mail recebido)",
+    "possível golpe",
+    "planta-secreta",
+    "\"html\"",
+    "Notificar (e-mail da AVX não encaminhado)"
+  ]
+}

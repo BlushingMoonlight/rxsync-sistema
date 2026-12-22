@@ -1,0 +1,47 @@
+{
+  "_sobre": "Workflow 41, DEC-445: o pedido de LGPD no privacidade@ (em cópia) vai sem marca de golpe. (antes: psql -c \"UPDATE central_acesso SET usuario = 'jean@exemplo.test' WHERE id = 1\")",
+  "inicio": "Webhook",
+  "itens": [
+    {
+      "body": {
+        "type": "email.received",
+        "data": {
+          "email_id": "em_avx_4",
+          "to": [
+            "outro@exemplo.test"
+          ],
+          "cc": [
+            "privacidade@avxautomacao.com.br"
+          ],
+          "from": "no-reply@exemplo.test",
+          "subject": "Invoice e meus dados",
+          "message_id": "<77-missing-id@inbound.resend.dev>"
+        }
+      },
+      "headers": {}
+    }
+  ],
+  "seguir": true,
+  "mostrar_corpo_http": true,
+  "simular": {
+    "Buscar e-mail da AVX": [
+      {
+        "from": "no-reply@exemplo.test",
+        "subject": "Invoice e meus dados",
+        "text": "Apaguem os meus dados"
+      }
+    ],
+    "Notificar (e-mail da AVX)": [
+      {
+        "id": "aceito-1"
+      }
+    ]
+  },
+  "_espera": [
+    "AVX, privacidade@: Invoice e meus dados",
+    "Apaguem os meus dados"
+  ],
+  "_nao_espera": [
+    "possível golpe"
+  ]
+}

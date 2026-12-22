@@ -69,6 +69,8 @@ Fornecedores comuns a várias operações:
 - **Compartilhamento:** Resend.
 - **Fora do Brasil:** sim (Resend).
 - **Medidas:** o 41 só segue para as caixas da RXSync e busca o conteúdo no próprio Resend (#71).
+- **As caixas da AVX (DEC-445):** a responsável é a AVX. O 41 só encaminha o e-mail ao Jean, na hora, sem gravar, sem IA e sem
+  anexo; a execução não falha no caminho dele, para o n8n não guardar o conteúdo.
 
 ## C4. Mini teste da assistente (página inicial)
 

@@ -1,0 +1,50 @@
+{
+  "_sobre": "Workflow 41, DEC-445: passou de 30 no dia: um aviso só na Central, e o e-mail fica no Resend (o envio é o mesmo da RXSync). (antes: psql -c \"UPDATE central_acesso SET usuario = 'jean@exemplo.test' WHERE id = 1\")",
+  "inicio": "Webhook",
+  "itens": [
+    {
+      "body": {
+        "type": "email.received",
+        "data": {
+          "email_id": "em_avx_8",
+          "to": [
+            "sac@avxautomacao.com.br"
+          ],
+          "from": "ana@exemplo.test",
+          "subject": "Oi",
+          "message_id": "<abc@mail.exemplo.test>"
+        }
+      },
+      "headers": {}
+    }
+  ],
+  "seguir": true,
+  "mostrar_corpo_http": true,
+  "simular": {
+    "Buscar e-mail da AVX": [
+      {
+        "from": "ana@exemplo.test",
+        "subject": "Oi",
+        "text": "oi"
+      }
+    ],
+    "Notificar (e-mail da AVX)": [
+      {
+        "id": "aceito-1"
+      }
+    ]
+  },
+  "_espera": [
+    "Já encaminhei 30 e-mails da AVX hoje"
+  ],
+  "_nao_espera": [
+    "Notificar (e-mail da AVX) (simulado)"
+  ],
+  "memoria": {
+    "avx": {
+      "dia": "2999-12-31",
+      "enviados": 30,
+      "falhas": 0
+    }
+  }
+}
