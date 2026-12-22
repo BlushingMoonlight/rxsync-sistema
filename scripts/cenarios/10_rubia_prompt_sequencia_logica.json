@@ -1,10 +1,10 @@
 {
-  "_sobre": "Workflow 10, prompt (o \"Montar as instruções\", DEC-321) (DEC-307, a sequência lógica, pedido do Jean de 09/12/2026): o prompt pede responder ao que a pessoa perguntou, na ordem dela, sem pular nem repetir, a apresentação uma vez só no começo da primeira resposta e a pergunta depois das respostas. Dados inventados.",
+  "_sobre": "Workflow 10, prompt (o \"Montar as instruções\", DEC-321) (DEC-307, a sequência lógica): o prompt pede responder ao que a pessoa perguntou, na ordem dela, sem pular nem repetir, a apresentação uma vez só no começo da primeira resposta e a pergunta depois das respostas. Dados inventados.",
   "inicio": "Montar as instruções",
   "mostrar_prompt": true,
   "itens": [
     {
-      "historico": "Cliente: A senhora enviou as receitas e pedidos médicos on line?\nAssistente: Entendi, é sobre as receitas e os pedidos médicos online. Já passei para a equipe, que te responde por aqui.",
+      "historico": "Cliente: Dá para trocar o nome no recibo?\nAssistente: Entendi, é sobre o nome no recibo. Já passei para a equipe, que te responde por aqui.",
       "primeira": false,
       "faq": "",
       "func_fila": false,
@@ -17,8 +17,8 @@
       "reservio_txt": "",
       "medicos_txt": "",
       "ultima_pergunta_txt": "",
-      "ultima_resposta_txt": "SUA ÚLTIMA RESPOSTA NESTA CONVERSA FOI: \"Entendi, é sobre as receitas e os pedidos médicos online. Já passei para a equipe, que te responde por aqui.\". Não mande nenhuma frase dela de novo.",
-      "equipe_txt": "PEDIDO JÁ COM A EQUIPE: nesta conversa você já passou um pedido para a equipe (\"Pergunta pelas receitas online\"), e ninguém da equipe respondeu ainda."
+      "ultima_resposta_txt": "SUA ÚLTIMA RESPOSTA NESTA CONVERSA FOI: \"Entendi, é sobre o nome no recibo. Já passei para a equipe, que te responde por aqui.\". Não mande nenhuma frase dela de novo.",
+      "equipe_txt": "PEDIDO JÁ COM A EQUIPE: nesta conversa você já passou um pedido para a equipe (\"Pedido para trocar o nome no recibo\"), e ninguém da equipe respondeu ainda."
     }
   ],
   "fixos": {
@@ -38,7 +38,7 @@
     ],
     "Resolver mensagem": [
       {
-        "mensagem_final": "O link da memed não conseguimos abrir"
+        "mensagem_final": "O nome certo é o da minha empresa. E dá para marcar um retorno na semana que vem?"
       }
     ]
   },

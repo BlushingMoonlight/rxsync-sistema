@@ -149,7 +149,8 @@ fica. Os cenários `10_rubia_*` (DEC-307) provam o diálogo da seção 7, com fr
 
 Desde a DEC-321, a resposta vem do Claude (a OpenAI fica de reserva), pelo 08; as regras e as conferências acima são
 as mesmas para os dois. O `scripts/ia_comparar.mjs` compara os modelos nessas mesmas conversas, pela régua desta página
-(naturalidade, regras e sequência) e pelo custo de cada conversa.
+(naturalidade, regras e sequência) e pelo custo de cada conversa, na Action "Ensaio dos modelos da IA", com o critério de
+aprovação da DEC-432.
 
 ## 6. Questões para o Jean, respondidas em 06/12/2026 com as sugestões (DEC-284)
 
