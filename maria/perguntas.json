@@ -312,6 +312,14 @@
     {
       "pergunta": "tem integração com o iclinic?",
       "resposta": "R-047"
+    },
+    {
+      "pergunta": "conectei o WhatsApp, como eu testo se ela responde?",
+      "resposta": "R-049"
+    },
+    {
+      "pergunta": "respondi um paciente pelo celular da clínica e ela parou de responder, é normal?",
+      "resposta": "R-049"
     }
   ]
 }

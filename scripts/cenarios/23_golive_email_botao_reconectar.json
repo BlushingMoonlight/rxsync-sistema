@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 23, pente fino da camada 4 (T-04), atualizado pela DEC-352: o e-mail \"Sua assistente está no ar\" cita o botão do painel pelo nome e pelo lugar de agora, \"Reconectar\" na tela Hoje, e não o caminho antigo (Conta › WhatsApp da clínica).",
+  "_sobre": "Workflow 23, pente fino da camada 4 (T-04), atualizado pela DEC-352: o e-mail \"Sua assistente está no ar\" cita o botão do painel pelo nome e pelo lugar de agora, \"Reconectar\" na tela Hoje, e não o caminho antigo (Conta › WhatsApp da clínica). Desde a DEC-443, diz para testar de outro celular e a pausa certa, de 12 horas (DEC-272).",
   "inicio": "Ligar a FAQ",
   "itens": [
     {
@@ -37,9 +37,11 @@
   "ate": "Notificar (no ar)",
   "_espera": [
     "Avisar o cliente",
-    "botão “Reconectar”, na tela Hoje do seu painel"
+    "botão “Reconectar”, na tela Hoje do seu painel",
+    "Para testar, mande mensagem de outro celular. Se alguém responder pelo WhatsApp da clínica, a assistente fica 12 horas quieta naquela conversa."
   ],
   "_nao_espera": [
-    "Conta › WhatsApp da clínica"
+    "Conta › WhatsApp da clínica",
+    "por 2 horas"
   ]
 }
