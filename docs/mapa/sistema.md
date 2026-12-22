@@ -375,4 +375,5 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-326](../decisoes.md#dec-326) · O workflow 03 apaga as propostas do assistente de gestão 2 dias depois da criação (`sql/173`)
 - [DEC-429](../decisoes.md#dec-429) · O custo da IA em reais, mostrar e avisar (`sql/239`): Métricas com o custo de toda a IA do 08, cada provedor pelo seu preço (dólar por milhão de tokens por modelo e o `ia_dolar`), e o aviso `ia_custo_mes` quando o mês passa de R$ 300, uma vez por mês; nada é cortado
 - [DEC-430](../decisoes.md#dec-430) · O custo da IA sem nada de fora (`sql/240`): o áudio e o documento do 10, o mini teste do 40 e a volta da reserva do 09 gravam na `ia_uso` pela `rx_ia_uso_registrar`; o Whisper pelo preço por minuto (`audio_segundos`)
+- [DEC-453](../decisoes.md#dec-453) · O nome de terceiro sai também do que executa em 5 SQL já aplicados; nenhum roda de novo, e a publicação só avisa que mudaram
 - [DEC-444](../decisoes.md#dec-444) · O nome de terceiro sai dos SQL já aplicados sem mudar o que executa; o renomeado não roda de novo

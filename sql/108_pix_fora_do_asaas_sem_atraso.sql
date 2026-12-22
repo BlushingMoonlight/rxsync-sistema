@@ -29,7 +29,7 @@ BEGIN
   SELECT * INTO c FROM cadastro WHERE cliente_id = 'CLI-904';
   IF NOT FOUND THEN RETURN; END IF;   -- banco de teste: a clínica não existe
   IF lower(btrim(COALESCE(c.modalidade, ''))) <> 'contratado' OR COALESCE(btrim(c.status), '') IN ('Dados apagados', 'Cancelado') THEN
-    PERFORM rx_central_aviso_gravar('financeiro', 'pix_regina_sql108', c.cliente_id,
+    PERFORM rx_central_aviso_gravar('financeiro', 'pix_cli904_sql108', c.cliente_id,
       'O sql/108 não marcou a CLI-904 como "paga por Pix fora do Asaas": ela não está como contratada (modalidade '
       || COALESCE(NULLIF(btrim(c.modalidade), ''), 'vazia') || ', situação ' || COALESCE(NULLIF(btrim(c.status), ''), 'vazia') || '). Peça a correção num PR.');
     RETURN;

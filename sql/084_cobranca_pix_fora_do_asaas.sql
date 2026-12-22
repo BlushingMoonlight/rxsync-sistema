@@ -179,28 +179,28 @@ DECLARE
 BEGIN
   SELECT count(*) INTO v_n FROM cadastro k
    WHERE COALESCE(btrim(k.status), '') <> 'Dados apagados' AND COALESCE(btrim(k.interna), '') <> 'SIM'
-     AND (k.nome_exibicao ILIKE '%Regina Biasoli%' OR k.razao_social ILIKE '%Regina Biasoli%' OR k.representante_nome ILIKE '%Regina Biasoli%');
+     AND k.cliente_id = 'CLI-904';
   IF v_n <> 1 THEN
-    -- Banco de teste (sem a clínica) ou nome diferente: nada muda e a Central avisa (só quando há alguma clínica, nunca
+    -- Banco de teste (sem a clínica) ou código diferente: nada muda e a Central avisa (só quando há alguma clínica, nunca
     -- no banco vazio do teste).
     IF EXISTS (SELECT 1 FROM cadastro WHERE COALESCE(btrim(interna), '') <> 'SIM' AND lower(btrim(modalidade)) = 'contratado') THEN
-      PERFORM rx_central_aviso_gravar('financeiro', 'pix_regina_nao_achada', '',
-        'O sql/084 não mudou a cobrança da clínica da Dra. Regina Biasoli: ' || CASE WHEN v_n = 0 THEN 'não achei a clínica pelo nome' ELSE 'achei ' || v_n || ' clínicas com esse nome' END
+      PERFORM rx_central_aviso_gravar('financeiro', 'pix_cli904_nao_achada', '',
+        'O sql/084 não mudou a cobrança da clínica CLI-904: ' || CASE WHEN v_n = 0 THEN 'não achei a clínica pelo código' ELSE 'achei ' || v_n || ' clínicas com esse código' END
         || '. Os Pix de 14/10/2026 não foram registrados. Peça a correção num PR.');
     END IF;
     RETURN;
   END IF;
   SELECT * INTO c FROM cadastro k
    WHERE COALESCE(btrim(k.status), '') <> 'Dados apagados' AND COALESCE(btrim(k.interna), '') <> 'SIM'
-     AND (k.nome_exibicao ILIKE '%Regina Biasoli%' OR k.razao_social ILIKE '%Regina Biasoli%' OR k.representante_nome ILIKE '%Regina Biasoli%');
+     AND k.cliente_id = 'CLI-904';
   -- Já feito (o arquivo rodou de novo): nada.
   IF EXISTS (SELECT 1 FROM combinados_comerciais WHERE cliente_id = c.cliente_id AND tipo = 'pagamento_fora_asaas' AND detalhe ->> 'pago_em' = '2026-10-14') THEN
     RETURN;
   END IF;
   -- O que foi combinado: Essencial mensal de R$ 299,00. Se o cadastro diz outra coisa, nada muda e a Central avisa.
   IF lower(btrim(c.modalidade)) <> 'contratado' OR rx_central_valor(c.valor_mensal) <> 299 OR lower(btrim(c._ciclo)) = 'anual' THEN
-    PERFORM rx_central_aviso_gravar('financeiro', 'pix_regina_cadastro_diferente', c.cliente_id,
-      'O sql/084 não mudou a cobrança da clínica da Dra. Regina Biasoli: o cadastro não está como contratado, Essencial mensal de R$ 299,00 (modalidade '
+    PERFORM rx_central_aviso_gravar('financeiro', 'pix_cli904_cadastro_diferente', c.cliente_id,
+      'O sql/084 não mudou a cobrança da clínica CLI-904: o cadastro não está como contratado, Essencial mensal de R$ 299,00 (modalidade '
       || COALESCE(NULLIF(btrim(c.modalidade), ''), 'vazia') || ', valor ' || COALESCE(NULLIF(btrim(c.valor_mensal), ''), 'vazio') || ', ciclo '
       || COALESCE(NULLIF(btrim(c._ciclo), ''), 'mensal') || '). Peça a correção num PR.');
     RETURN;

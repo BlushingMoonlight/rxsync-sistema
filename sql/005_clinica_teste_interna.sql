@@ -28,7 +28,7 @@ INSERT INTO cadastro (
 )
 VALUES (
   'RX-TESTE-INTERNA', 'SIM', 'Clínica de Teste RXSync',
-  'RXSync — clínica de teste interna', 'Equipe RXSync', 'luancvlr@gmail.com',
+  'RXSync — clínica de teste interna', 'Equipe RXSync', 'teste@exemplo.invalid',
   'Gestao', 'Em implantação', 'contratado', '', 'America/Sao_Paulo', 'rx-teste-interna',
   substr(md5(random()::text || clock_timestamp()::text), 1, 28),
   substr(md5(random()::text || clock_timestamp()::text), 1, 28)
