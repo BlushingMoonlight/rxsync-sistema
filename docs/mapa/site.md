@@ -818,6 +818,7 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-241](../decisoes.md#dec-241) · O card do CFM da página inicial sem "Pronta para", conferido com a resolução (a pergunta frequente e o JSON-LD também; o guia foi conferido e ficou como estava)
 - [DEC-259](../decisoes.md#dec-259) · A caixa do WhatsApp (desmarcada, opcional) no passo 1 do contratar, no teste ao vivo e no pedido de demonstração; a campanha (`utm_source`, `utm_medium`, `utm_campaign`) volta ao cadastro, pelo 20; a origem no pedido de demonstração, pelo 41; Política v28
 - [DEC-261](../decisoes.md#dec-261) · O e-mail ao Jean do pedido de demonstração (41) e do teste ao vivo (40); o lead novo sempre à Maria com a chave (`sql/123`)
+- [DEC-452](../decisoes.md#dec-452) · O limite de 3 avisos da clínica parada vale depois da entrega (`sql/254`)
 - [DEC-450](../decisoes.md#dec-450) · O `onboarding.parado` conferido na fila pela mesma regra que o cria (`sql/252`)
 - [DEC-449](../decisoes.md#dec-449) · O `whatsapp.caiu`, o `whatsapp.voltou`, o `teste.acabando` e o `cliente.golive` na `maria_eventos` (`sql/251`)
 - [DEC-448](../decisoes.md#dec-448) · O número da assistente e o de quem pediu para parar comparados com ou sem o 9 (`sql/250`)
