@@ -598,6 +598,11 @@ Cada ponto leva o rótulo dele: [anotação], [risco aceito, DEC-NNN] ou [pendê
     `sql/`).
 
 
+### A leitura de foto e PDF no GPT-6 Luna (sql/244, DEC-435)
+
+- Uma vez: os 4 preços `ia_preco_gpt-6-luna_*` na `central_config`; os do `gpt-4o-mini` ficam, para as linhas passadas da
+  `ia_uso`.
+
 ### O áudio no GPT-Transcribe (sql/243, DEC-434)
 
 - Uma vez: o preço `ia_preco_gpt-transcribe_minuto` na `central_config`; o do `whisper-1` fica, para as linhas passadas da
@@ -1221,3 +1226,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-429](../decisoes.md#dec-429) · O custo da IA em reais, mostrar e avisar (`sql/239`): Métricas com o custo de toda a IA do 08, cada provedor pelo seu preço (dólar por milhão de tokens por modelo e o `ia_dolar`), e o aviso `ia_custo_mes` quando o mês passa de R$ 300, uma vez por mês; nada é cortado
 - [DEC-430](../decisoes.md#dec-430) · O custo da IA sem nada de fora (`sql/240`): o áudio e o documento do 10, o mini teste do 40 e a volta da reserva do 09 gravam na `ia_uso` pela `rx_ia_uso_registrar`; o Whisper pelo preço por minuto (`audio_segundos`)
 - [DEC-434](../decisoes.md#dec-434) · O áudio dos pacientes no `gpt-transcribe` (`sql/243`), com o preço por minuto e a duração lida no arquivo pelo "Medir o áudio"
+- [DEC-435](../decisoes.md#dec-435) · A leitura de foto e PDF dos pacientes no `gpt-6-luna` (`sql/244`); se ela falhar, o atendimento segue e a pessoa recebe resposta
