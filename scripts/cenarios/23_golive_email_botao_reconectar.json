@@ -38,7 +38,7 @@
   "_espera": [
     "Avisar o cliente",
     "botão “Reconectar”, na tela Hoje do seu painel",
-    "Para testar, mande mensagem de outro celular. Se alguém responder pelo WhatsApp da clínica, a assistente fica 12 horas quieta naquela conversa."
+    "Para testar, use outro celular, que não seja o que recebe os avisos, e mande uma mensagem para o WhatsApp da clínica. Se alguém responder por lá, a assistente fica 12 horas quieta naquela conversa."
   ],
   "_nao_espera": [
     "Conta › WhatsApp da clínica",

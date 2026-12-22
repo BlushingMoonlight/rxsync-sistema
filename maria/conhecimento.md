@@ -140,10 +140,10 @@ Nunca escritos aqui. Só marcadores, que vêm da tabela oficial no Merge:
 
 ### Preciso trocar de sistema?
 - id: R-011
-- resposta: Não. A agenda da RXSync vem com todos os planos: a assistente marca ali, e a recepção acompanha e marca também. Se a sua agenda online tem integração com a RXSync, ela se conecta a ela. Se não tem, ela pode enviar ao paciente o link de agendamento do seu sistema.
+- resposta: Não. A agenda da RXSync vem com todos os planos: a assistente marca ali, e a recepção acompanha e marca também. Das agendas de fora, só o Reservio conecta direto. O Google Agenda entra por arquivo. Nos outros sistemas, ela pode enviar ao paciente o link de agendamento da clínica.
 - site: sim
-- revisar em: 2027-06-04
-- origem: o FAQ do site, 05/12/2026 (DEC-258)
+- revisar em: 2027-06-22
+- origem: o FAQ do site, 05/12/2026 (DEC-258); só o Reservio conecta direto, 22/12/2026 (DEC-439 e DEC-444)
 
 ### Preciso entender de inteligência artificial?
 - id: R-012
@@ -406,10 +406,10 @@ Nunca escritos aqui. Só marcadores, que vêm da tabela oficial no Merge:
 
 ### Testar a assistente depois de conectar o WhatsApp
 - id: R-049
-- resposta: Para testar, mande mensagem de outro celular. Se alguém responder pelo WhatsApp da clínica, a assistente fica 12 horas quieta naquela conversa.
+- resposta: Para testar, use outro celular, que não seja o que recebe os avisos, e mande uma mensagem para o WhatsApp da clínica. Se alguém responder por lá, a assistente fica 12 horas quieta naquela conversa.
 - site: não
 - revisar em: 2027-06-22
-- origem: o pedido do Jean de 22/12/2026 (DEC-443); o workflow 10 ("Verificar silêncio humano", DEC-272)
+- origem: o pedido do Jean de 22/12/2026 (DEC-443 e DEC-444); o workflow 10 ("Verificar silêncio humano", DEC-272, e o "Juntar FAQ", que não responde ao número dos avisos)
 
 ## O que ela nunca diz
 - As palavras que o CFM não deixa dizer: "melhor", "garante", "100%", "nunca erra", "substitui a secretária", "sem
