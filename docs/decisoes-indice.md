@@ -398,3 +398,4 @@ nunca o arquivo inteiro. "ver" aponta as decisões que completam ou substituem u
 - [DEC-447](decisoes.md#dec-447) O primeiro pagamento avisa a Maria, para ela parar (`sql/249`): o `cliente.pagou` entra na `maria_eventos`; o `cliente.cancelamento` fica de fora, porque faria ela escrever ao cliente · mapa: banco, funcionalidades, site
 - [DEC-448](decisoes.md#dec-448) O número da assistente nunca vai à Maria como se fosse o do dono, e quem pediu para parar é reconhecido, com ou sem o 9 (`sql/250`) · mapa: banco, site
 - [DEC-449](decisoes.md#dec-449) A Maria escreve à clínica na queda do WhatsApp, no fim do teste e no go-live (`sql/251`), ligada por ordem do Jean em 22/12/2026 · mapa: banco, funcionalidades, site
+- [DEC-450](decisoes.md#dec-450) O aviso de clínica parada não se perde quando a primeira entrega falha, e a conferência da indicação reconhece o mesmo celular com ou sem o 9 (`sql/252`) · mapa: banco, clientes, financeiro, site

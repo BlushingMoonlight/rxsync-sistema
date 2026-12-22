@@ -917,7 +917,7 @@ Registro e limite (`sql/199`, DEC-357): a `leitura_registro` guarda cada consult
 - Novas: a tabela `indicacoes`; as colunas `indicacao_codigo` (único, 6 sinais sem 0, O, 1 e I) e `indicacao_recebida`
   do `cadastro`; o gatilho `cadastro_indicacao_codigo_trg` (o código nasce quando a clínica passa a poder indicar, a
   `rx_indicacao_pode_indicar`; as que já podiam ganharam o código no SQL); a chave `indicacao_ligada` (NAO, só por SQL) e
-  a `rx_indicacao_ligada`; a `rx_indicacao_bate` e a `rx_indicacao_motivo_bate` (a autoindicação, sem o IP); o índice
+  a `rx_indicacao_ligada`; a `rx_indicacao_bate` e a `rx_indicacao_motivo_bate` (a autoindicação, sem o IP; o WhatsApp com ou sem o 9 desde o `sql/252`, DEC-450); o índice
   único parcial `central_pedidos_asaas_indicacao_uk` (só os tipos da indicação); a `rx_central_indicacoes`, a
   `rx_indicacao_item`, a `rx_indicacao_estado_vale`, a `rx_indicacao_resumo`, a `rx_indicacao_da_clinica` e a
   `rx_central_tela_inicio_indicacoes`.
@@ -1210,6 +1210,7 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-291](../decisoes.md#dec-291) · `sql/143`: a `base_legal` e a `base_legal_texto` do `chat_pedidos`, a `rx_chat_pedido_gravar` sem a caixa, a `rx_maria_evento` com a base legal do pedido do titular, a `rx_politica_vigente` na v31 e a `rx_leads_fontes` com a base legal; `sql/144`: o `chat.iniciado` na `maria_eventos` (o chat ligado do lado da RXSync, por último) e a descrição da chave
 - [DEC-290](../decisoes.md#dec-290) · `sql/142`: os Termos sem chave; a `termos_versoes` e a `termos_avisos`, a `rx_termos_vigente` sem chave, a `rx_termos_vigente_clinica`, o aviso de 30 dias automático pelo 25 e a saída das chaves `termos_v7` a `termos_v12`, das funções e dos gatilhos delas
 - [DEC-262](../decisoes.md#dec-262) · A chave `termos_v10` não é ligada sozinha: os Termos v10, v11 e v12 saem numa versão só, no passo 17
+- [DEC-450](../decisoes.md#dec-450) · `sql/252`: a `rx_maria_parado_vale` e refeitas a `rx_maria_gatilho_cliente` (a do 248), a `rx_maria_saida_lote` (a do 247) e a `rx_indicacao_bate` (a do 147); quem for mexer parte do 252
 - [DEC-449](../decisoes.md#dec-449) · `sql/251`: mais 4 tipos na chave `maria_eventos` (só dado, sem função nova)
 - [DEC-448](../decisoes.md#dec-448) · `sql/250`: a `rx_maria_telefone_formas` e refeitas a `rx_maria_telefone_dono` (a do 135), a `rx_maria_bloqueado` e a `rx_maria_pessoa_saiu` (as do 134; quem for mexer parte do 250)
 - [DEC-447](../decisoes.md#dec-447) · `sql/249`: o `cliente.pagou` na chave `maria_eventos` (só dado, sem função nova)
