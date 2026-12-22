@@ -17,7 +17,7 @@ Junto vem o caminho de publicação pelo GitHub Actions, que é o que leva este 
 | 05 | Sistema - Coleta da Central | todo dia às 23h50; a cada 10 minutos; webhook `POST /central-github` (Action) | `indicadores_dia`, `central_whatsapp`, `central_github` | — | Evolution API (leitura) |
 | 07 | Sistema - Leitura do orquestrador (DEC-353) | o conector (MCP) "n8n RXSync (leitura)" do app do Claude, pelo MCP Server Trigger; desligado até o Jean ligar | a leitura, só pelo usuário `rx_leitura` (credencial "Postgres RXSync (leitura)"): as `rx_leitura_*` do `sql/194` e a consulta livre (`rx_leitura_consultar`), sem escrita, sem a `config_segredos` e sem as colunas secretas; o registro de cada consulta e o limite de 30 por hora, pela credencial "Postgres RXSync" (a que grava): `leitura_registro` (`rx_leitura_registrar`, `rx_leitura_registrar_linhas`, `sql/199`, DEC-357) | — | — |
 | 08 | Sistema - Perguntar à IA (DEC-321) | só pelo 06, pelo 10 e pelo 13 (Executar outro workflow; a lista de quem pode chamar nos ajustes), com a origem, a clínica, o pedido e o estado da volta | `rx_ia_escolher`, `rx_ia_uso_registrar` → `ia_uso`, `rx_ia_reserva_ligar`, `rx_ia_falha_avisar` (`sql/168`); não guarda execuções | o 02 (por dentro do n8n, sem senha, DEC-296; Alertas: a reserva ligada, a falha do Claude, a recusa e a falha da OpenAI, sem a conversa) | Anthropic (credencial "API do Claude (RXSync)", o Sonnet 5.5, com o cache) e OpenAI (a reserva, "OpenAI account") |
-| 09 | Sistema - Voltar à IA (DEC-321) | de hora em hora (minuto 17) | `estado_workflows` (`ia`, `reserva`): `rx_ia_reserva_desligar` | o 02 (o Claude voltou) | Anthropic (uma chamada mínima ao Haiku 5.5, só com a reserva ligada) |
+| 09 | Sistema - Voltar à IA (DEC-321) | de hora em hora (minuto 17) | `estado_workflows` (`ia`, `reserva`): `rx_ia_reserva_desligar`; o consumo da chamada mínima na `ia_uso` (origem 09, "Registrar o uso (volta da reserva)", DEC-430) | o 02 (o Claude voltou) | Anthropic (uma chamada mínima ao Haiku 5.5, só com a reserva ligada) |
 | 06 | Sistema - Assistente da Central | só pelo 04 (Executar outro workflow), com o número do pedido (`sql/061`, DEC-145) | `rx_central_ia_pegar`, `rx_central_ia_passo` (só estas, o `verificar.mjs` confere) | — | OpenAI (até 4 rodadas, o modelo do 10 e do 13). Não guarda execuções, nem as com erro (passam dados de clientes); falha vai ao 01 só com o tipo do erro. Os lugares que ele cita e o "Conferir caminhos da resposta" saem da lista dos caminhos (`scripts/ia_listas.mjs --gravar`), regravada sem a prospecção (DEC-224) |
 
 Todos os workflows, menos o 01, têm o 01 como "workflow de erro": quando um nó falha, o n8n chama o 01.
@@ -233,7 +233,8 @@ flowchart LR
   cache no fim do texto fixo e na última mensagem. O consumo (entrada, saída, cache lido e cache gravado) fica na
   `ia_uso`, só números, por dia, por 13 meses. Desde a DEC-429 (`sql/239`), a mesma `rx_ia_uso_registrar` confere o
   custo do mês e grava o aviso `ia_custo_mes` na Central quando passa de R$ 300 (uma vez por mês; nada é cortado), e
-  Métricas mostra o custo em reais, cada provedor pelo seu preço.
+  Métricas mostra o custo em reais, cada provedor pelo seu preço. Desde a DEC-430 (`sql/240`), o que não passa pelo 08
+  também grava pela mesma função: o áudio e o documento do 10, o mini teste do 40 e a volta da reserva do 09.
 - **A credencial** "API do Claude (RXSync)" é do tipo oficial do n8n para a Anthropic (`anthropicApi`); os nós do
   Claude no 08 e no 09 a usam pelo tipo (`predefinedCredentialType`), com o cabeçalho `anthropic-version` no próprio
   nó. O id entrou por PR (`scripts/ia_credencial.mjs` grava o id e o tipo); sem ele, a publicação deixaria o 06, o 08, o
@@ -372,4 +373,5 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-346](../decisoes.md#dec-346) · A falha avisa como a da Maria: uma vez e a cada 6 horas se continua (`sql/189`); o "Voltou a funcionar" por 6 horas sem repetir foi substituído pela DEC-349; nada ao WhatsApp
 - [DEC-326](../decisoes.md#dec-326) · O workflow 03 apaga as propostas do assistente de gestão 2 dias depois da criação (`sql/173`)
 - [DEC-429](../decisoes.md#dec-429) · O custo da IA em reais, mostrar e avisar (`sql/239`): Métricas com o custo de toda a IA do 08, cada provedor pelo seu preço (dólar por milhão de tokens por modelo e o `ia_dolar`), e o aviso `ia_custo_mes` quando o mês passa de R$ 300, uma vez por mês; nada é cortado
+- [DEC-430](../decisoes.md#dec-430) · O custo da IA sem nada de fora (`sql/240`): o áudio e o documento do 10, o mini teste do 40 e a volta da reserva do 09 gravam na `ia_uso` pela `rx_ia_uso_registrar`; o Whisper pelo preço por minuto (`audio_segundos`)
 - [DEC-431](../decisoes.md#dec-431) · A IA na geração 5.6 da Anthropic (`sql/241`): o Claude Sonnet 5.6 no lugar do Sonnet 5.5 (mesmos esforços, a mesma reserva da OpenAI), com o preço do Sonnet 5.6 e do Opus 5.6 no custo do mês; o Haiku continua o 5.5

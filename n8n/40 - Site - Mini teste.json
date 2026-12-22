@@ -880,7 +880,7 @@
     },
     {
       "parameters": {
-        "jsCode": "// DEC-349 (sql/192): o último ramo de cada gatilho (o n8n 1.x roda os ramos de cima para baixo, um inteiro antes do outro,\n// e para no erro). Devolve os nós que rodaram nesta execução: a rodada só conta para a falha aberta cujo nó está entre\n// eles (o caminho dela; o outro gatilho, outra ação do webhook ou o sub-workflow não fecham a falha de um caminho quebrado).\n// NOS: os nós que \"continuam se falhar\", [nó, saída de erro] (0 = o item com o campo error na saída normal; N = a saída de\n// erro N): se um deles falhou, a rodada não é sucesso. TODOS: os nós do workflow. As duas listas são geradas; o\n// verificar.mjs confere. PORTA: a chamada sem assinatura ou token certo nunca conta (DEC-119).\nconst NOS = [[\"Notificar (teto do mini teste)\", 0], [\"Notificar (teste começou)\", 0], [\"Notificar (teste terminou)\", 0], [\"Ler e-mail do Jean (teste)\", 0], [\"Notificar (e-mail do teste)\", 0]];\nconst TODOS = [\"Webhook (iniciar)\", \"Validar cadastro\", \"Cadastro válido?\", \"Criar teste\", \"Responder recusa (cadastro)\", \"Montar início\", \"Teste criado?\", \"Responder início\", \"Responder limite (início)\", \"Avisar teto?\", \"Notificar (teto do mini teste)\", \"Notificar (teste começou)\", \"Webhook (mensagem)\", \"Validar mensagem\", \"Mensagem válida?\", \"Reservar mensagem\", \"Responder recusa (mensagem)\", \"Montar conversa\", \"Pode responder?\", \"OpenAI (mini teste)\", \"Responder sem mensagens\", \"Ler resposta\", \"Resposta ok?\", \"Salvar conversa\", \"Devolver mensagem\", \"Responder falha da IA\", \"Montar retorno\", \"Responder mensagem\", \"Terminou?\", \"Notificar (teste terminou)\", \"Ler e-mail do Jean (teste)\", \"Montar e-mail ao Jean (teste)\", \"Notificar (e-mail do teste)\"];\nconst PORTA = () => true;\nif (!PORTA()) return [];\nconst rodou = n => { try { return $(n).isExecuted === true; } catch (e) { return false; } };\nconst falhou = ([n, s]) => {\n  try {\n    const x = $(n);\n    if (!x.isExecuted) return false;\n    return s ? x.all(s).length > 0 : x.all().some(i => i && i.json && typeof i.json === 'object' && 'error' in i.json && Object.keys(i.json).length <= 3);\n  } catch (e) { return false; }\n};\nconst comErro = NOS.filter(falhou).map(([n]) => n);\nconst nos = TODOS.filter(n => rodou(n) && !comErro.includes(n));\nreturn [{ json: { workflow: $workflow.name, execucao: String($execution.id || ''), teve_erro: comErro.length > 0, nos: nos.concat(comErro) } }];"
+        "jsCode": "// DEC-349 (sql/192): o último ramo de cada gatilho (o n8n 1.x roda os ramos de cima para baixo, um inteiro antes do outro,\n// e para no erro). Devolve os nós que rodaram nesta execução: a rodada só conta para a falha aberta cujo nó está entre\n// eles (o caminho dela; o outro gatilho, outra ação do webhook ou o sub-workflow não fecham a falha de um caminho quebrado).\n// NOS: os nós que \"continuam se falhar\", [nó, saída de erro] (0 = o item com o campo error na saída normal; N = a saída de\n// erro N): se um deles falhou, a rodada não é sucesso. TODOS: os nós do workflow. As duas listas são geradas; o\n// verificar.mjs confere. PORTA: a chamada sem assinatura ou token certo nunca conta (DEC-119).\nconst NOS = [[\"Notificar (teto do mini teste)\", 0], [\"Notificar (teste começou)\", 0], [\"Notificar (teste terminou)\", 0], [\"Ler e-mail do Jean (teste)\", 0], [\"Notificar (e-mail do teste)\", 0], [\"Registrar o uso (mini teste)\", 0]];\nconst TODOS = [\"Webhook (iniciar)\", \"Validar cadastro\", \"Cadastro válido?\", \"Criar teste\", \"Responder recusa (cadastro)\", \"Montar início\", \"Teste criado?\", \"Responder início\", \"Responder limite (início)\", \"Avisar teto?\", \"Notificar (teto do mini teste)\", \"Notificar (teste começou)\", \"Webhook (mensagem)\", \"Validar mensagem\", \"Mensagem válida?\", \"Reservar mensagem\", \"Responder recusa (mensagem)\", \"Montar conversa\", \"Pode responder?\", \"OpenAI (mini teste)\", \"Responder sem mensagens\", \"Ler resposta\", \"Resposta ok?\", \"Salvar conversa\", \"Devolver mensagem\", \"Responder falha da IA\", \"Montar retorno\", \"Responder mensagem\", \"Terminou?\", \"Notificar (teste terminou)\", \"Ler e-mail do Jean (teste)\", \"Montar e-mail ao Jean (teste)\", \"Notificar (e-mail do teste)\", \"Registrar o uso (mini teste)\"];\nconst PORTA = () => true;\nif (!PORTA()) return [];\nconst rodou = n => { try { return $(n).isExecuted === true; } catch (e) { return false; } };\nconst falhou = ([n, s]) => {\n  try {\n    const x = $(n);\n    if (!x.isExecuted) return false;\n    return s ? x.all(s).length > 0 : x.all().some(i => i && i.json && typeof i.json === 'object' && 'error' in i.json && Object.keys(i.json).length <= 3);\n  } catch (e) { return false; }\n};\nconst comErro = NOS.filter(falhou).map(([n]) => n);\nconst nos = TODOS.filter(n => rodou(n) && !comErro.includes(n));\nreturn [{ json: { workflow: $workflow.name, execucao: String($execution.id || ''), teve_erro: comErro.length > 0, nos: nos.concat(comErro) } }];"
       },
       "id": "55ad076b-7f0f-5e44-b0ff-01e922579070",
       "name": "Conferir erros da rodada",
@@ -910,6 +910,31 @@
       ],
       "executeOnce": true,
       "onError": "continueRegularOutput",
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
+    },
+    {
+      "id": "5a10a021-b04c-46c0-aab0-560d9cf1f827",
+      "name": "Registrar o uso (mini teste)",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
+      "position": [
+        1552,
+        528
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- O mini teste do site no consumo do dia, só números (sql/240, DEC-430).\nSELECT rx_ia_uso_registrar($1::jsonb) AS ok;",
+        "options": {
+          "queryReplacement": "={{ [ JSON.stringify((() => { const u = $json.usage || {}; const d = u.prompt_tokens_details || {}; const lidos = Number(d.cached_tokens) || 0, gravados = Number(d.cache_write_tokens) || 0; return { origem: '40', provedor: 'openai', modelo: 'gpt-5.6-luna', ok: Array.isArray($json.choices) && $json.choices.length > 0, entrada: Math.max((Number(u.prompt_tokens) || 0) - lidos - gravados, 0), saida: Number(u.completion_tokens) || 0, cache_leitura: lidos, cache_escrita: gravados }; })()) ] }}"
+        }
+      },
       "credentials": {
         "postgres": {
           "id": "y4Xsufqpm5xfLr96",
@@ -1108,6 +1133,11 @@
     "OpenAI (mini teste)": {
       "main": [
         [
+          {
+            "node": "Registrar o uso (mini teste)",
+            "type": "main",
+            "index": 0
+          },
           {
             "node": "Ler resposta",
             "type": "main",
