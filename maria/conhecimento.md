@@ -442,7 +442,7 @@ Os 9 textos dos momentos do lead quente e do teste, de "mini-teste" a "ultimo-re
 ### cobranca-atrasada
 - risco: alto
 - texto: Oi, {{primeiro_nome}}. A mensalidade da RXSync de {{vencimento}} ainda está em aberto. Para a assistente continuar atendendo sem pausa, o pagamento é por este link: {{link_pagamento}}. Se já pagou, é só desconsiderar.
-- aprovado: não (o Jean aprova o texto no PR 17 do plano, antes de ligar o rxsync.cobranca)
+- aprovado: sim (o Jean, 22/12/2026)
 
 ### mini-teste
 - risco: médio
