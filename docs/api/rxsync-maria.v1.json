@@ -2,7 +2,7 @@
   "openapi": "3.0.3",
   "info": {
     "title": "API da RXSync para a Maria",
-    "version": "1.1.0",
+    "version": "1.2.0",
     "x-dono": "rxsync-sistema",
     "description": "O que a Maria pode contar e perguntar à RXSync, também no CRM dos leads (DEC-486) (ADR 0014 e ADR 0026 do saas-standards; DEC-464). Dentro da v1 só se acrescenta; o que quebra vira a v2, com as duas no ar. Quem recebe aceita o campo novo antes de quem envia mandar. O que a RXSync manda à Maria (os eventos, a consulta e o conhecimento) está no contrato dela: docs/api/maria.v1.json do marialuisa-sistema. A API das clínicas Enterprise é outra (docs/api.md). O caminho começa no endereço do n8n da RXSync."
   },
@@ -329,6 +329,11 @@
             "description": "O nome por extenso: Aguardando dados, Em implantação, Em teste, No ar, Teste encerrado, Suspensa, Congelada, Cancelada, Dados apagados. Fica enquanto a Maria o ler; para decidir, use o etapa_codigo."
           },
           "consultado_em": {"type": "string", "description": "A hora de Brasília da resposta"},
+          "agenda_volta_em": {
+            "type": "string",
+            "nullable": true,
+            "description": "O primeiro dia de atendimento, quando a clínica está fechada fora do comum: recesso, férias ou feriado (AAAA-MM-DD, sempre depois de hoje e até 60 dias). Vazio: atende hoje, é só a folga de toda semana ou não tem agenda. Desde a 1.2.0 (DEC-489)."
+          },
           "plano": {"type": "string", "description": "O nome mostrado do plano; não serve para decidir"},
           "teste_fim": {"type": "string", "nullable": true, "description": "O último dia do teste grátis; vazio fora dele (AAAA-MM-DD)"},
           "whatsapp_conectado": {"type": "boolean"},
@@ -361,6 +366,11 @@
             "description": "A etapa do funil: sem_resposta, conversa, teste, contratou ou encerrado. Fica enquanto a Maria a ler; para decidir, use o etapa_codigo."
           },
           "consultado_em": {"type": "string", "description": "A hora de Brasília da resposta"},
+          "agenda_volta_em": {
+            "type": "string",
+            "nullable": true,
+            "description": "O mesmo da clínica, quando o lead já tem conta (AAAA-MM-DD, sempre depois de hoje e até 60 dias). Vazio: atende hoje, é só a folga de toda semana ou não tem agenda. Desde a 1.2.0 (DEC-489)."
+          },
           "maria_ultimo": {"type": "string", "nullable": true, "description": "O último estado que a Maria contou deste código"},
           "maria_ultimo_em": {"type": "string", "nullable": true, "description": "Quando, com o fuso"},
           "tem_conta": {"type": "boolean"},
