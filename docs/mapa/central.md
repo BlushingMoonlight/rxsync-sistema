@@ -170,10 +170,24 @@ flowchart LR
 - **A seção da prospecção e o grupo Vendas saíram** em 01/12/2026 (DEC-224).
 - **Leads e Clientes em quadro, no servidor (`sql/285`, DEC-496):** cada clínica tem um `quadro` e uma `coluna`, calculados dos fatos. Leads: `chegou`, `contatado`, `conversa`,
   `proposta`, `conta` e, à parte, `perdido`. Clientes (do teste de 7 dias em diante): `teste`, `implantacao`, `ativo`, `atraso` e, à parte, `saiu`. As ações `crm_quadro`, `crm_marca`,
-  `crm_resolvi` e o `crm_mover` com `coluna` estão na tabela das ações; a tela que as usa é do `rxsync`, e até ela entrar valem as três visões abaixo. A receita e a previsão não
+  `crm_resolvi` e o `crm_mover` com `coluna` estão na tabela das ações. A receita e a previsão não
   mudam: `coluna` não é a etapa, e `quadro` não é a relação. O fluxo: [leads-crm](../front/leads-crm.md), seção 13.
+- **Leads e Clientes em quadro, na tela (`central/fonte/09_quadro.js` e `estilo_quadro.css` do `rxsync`, com a chave `tela_leads_crm`):**
+  - **O quadro** (`#leads` e `#clientes`): Novo, Contatado, Em conversa, Proposta enviada e Criou a conta; Em teste, Implantação, Ativos e Em atraso. No celular, uma coluna por vez,
+    com as etapas em abas. No alto, a busca, "Precisa de você" (`#leads/precisa`, `#clientes/precisa`), "Esfriando" (só Leads) e "Quadro | Lista"; em cada coluna, "Ver mais".
+  - **Mover** (só Leads): arrastar com o mouse, segurar e arrastar com o dedo, ou "Mover" no "⋯", com "Desfazer". Criou a conta não se move à mão. Soltar embaixo pede o motivo e marca
+    como perdido. O cartão anda na hora e volta ao lugar se o servidor recusar ou a internet cair. Em Clientes, o "⋯" abre as Ações de sempre.
+  - **A ficha ao lado** (por cima, no celular): o próximo passo, "Resolvi", o plano provável, quem é, o que pediu, o que aconteceu, a nota e "Marcar como perdido". Quem tem conta tem "Ficha
+    completa", a de sempre. `#leads/LEAD-NNNNNN` abre o quadro com a ficha.
+  - **Perdidos** (`#leads/perdidos`, com "Reabrir") e **Saíram** (`#clientes/sairam`), com o motivo. **Lista:** `#leads/lista` e `#clientes/lista` (a lista e os filtros de sempre, mais Em teste e
+    Saíram; "Todos" e "Em atraso" são os do quadro).
+  - **Atualiza sozinho:** com a aba à vista, a `crm_marca` a cada 15 segundos e na hora ao voltar; mudou, o `crm_quadro` com `sozinha`. Espera o arraste e a janela aberta; a falha dobra a
+    espera, até 4 minutos, sem mensagem. Não renova a sessão, e, com o aparelho lembrado, a aba esquecida só volta quando a pessoa toca em "Voltar à Central".
+  - **O menu e o Hoje** contam `leads_precisam` e `clientes_precisam`. Os endereços de antes (`#leads/funil/<etapa>`, `#leads/conversa`, `#leads/encerrados`) abrem o lugar de hoje.
+  - **Reserva:** se o servidor não conhecer o `crm_quadro`, valem as telas do item abaixo.
 - **Leads como CRM (a chave `tela_leads_crm`, ligada pelo Jean em 23/12/2026; pedidos do Jean de 23/12/2026; `central/fonte/08_leads_crm.js` do
-  `rxsync`):** com a chave ligada, cliente é só quem já paga, dito pelo servidor (`relacao`), e o resto é lead. As telas:
+  `rxsync`):** cliente, para a receita, é só quem já paga (`relacao`). A aba Acompanhamento, o Financeiro e os níveis valem; Leads em três visões, a tela da pessoa e Clientes só com quem
+  paga ficam como reserva do quadro, acima. As telas:
   - **Leads** (`#leads`), em três visões: **Para fazer** (só o que espera o Jean: o que precisa dele, com o motivo, e quem chegou há mais de 10 minutos sem a Maria escrever, `sql/285`; com o que a Maria faz sozinha num resumo),
     **Funil** (`#leads/funil`: Procurados pela Maria, Vieram até nós, Em conversa, Em teste e Fechando, com quantas clínicas e
     quanto valem; `#leads/funil/<etapa>` é a lista) e **Perdidos** (`#leads/perdidos`, com os motivos e "Reabrir"). No Funil,

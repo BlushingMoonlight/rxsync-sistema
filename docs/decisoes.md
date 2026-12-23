@@ -12684,7 +12684,7 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
 - **Descartado:** dizer sempre `maria` no dono (soltaria a trava dela); uma sequência para a marca (anda antes de a mudança ser gravada, e a
   tela perderia a mudança); a marca na `crm_rodada` (a rodada segura essa linha, e as duas travariam uma à outra); arrastar em Clientes (um
   cartão em "Ativos" sem pagamento mentiria sobre dinheiro).
-- **Situação:** vigente. A tela é do `rxsync`; as ações de antes seguem para a tela atual. O teste:
+- **Situação:** vigente. A tela é o `central/fonte/09_quadro.js` do `rxsync`; as ações e as telas de antes ficam de reserva. O teste:
   `91_quadro_leads_clientes_sql285_teste.sql`, que compara a receita, a previsão e a agenda da Maria antes e depois, e os `04_crm_*`.
 - **Código antigo:** nenhum.
 - **Origem:** os pedidos do Jean de 23/12/2026, 17h03 e 17h05.
