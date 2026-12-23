@@ -97,7 +97,7 @@ a borda carrega (Atlassian), o que o Âncora já faz (`--sombra-*: none`).
 
 ### 1.7 Imagens e ícones
 
-Só fotos de banco com a legenda "Imagem ilustrativa" e os prints do painel com clínica inventada (DEC-350). Ícones: um
+Os prints do painel com clínica inventada (DEC-350); a página inicial não tem mais foto de banco (DEC-497). Ícones: um
 conjunto só, de traço, alinhado ao peso do texto (a nota do HIG sobre símbolos e pesos de letra). Estudo específico de
 ícones **não li**; a proposta se limita a padronizar tamanho (20 px) e traço, o que se confere no diagnóstico.
 
