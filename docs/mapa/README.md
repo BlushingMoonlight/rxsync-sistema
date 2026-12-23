@@ -5,7 +5,7 @@ e os planos. Serve para planejar coisas novas e achar bugs.
 
 - **Escopo:** só a RXSync, ou seja, este repositório (`rxsync-sistema`) e o site (`rxsync`). O que existe só por causa de
   um projeto Enterprise aparece apenas pelo nome, em "Pontos de atenção".
-- **Base:** `main` de 14/10/2026 (merge do PR #62 no `rxsync-sistema` e do PR #38 no `rxsync`), mantida em dia PR a PR (DEC-008); números conferidos em 14/11/2026.
+- **Base:** `main` de 14/10/2026 (merge do PR #62 no `rxsync-sistema` e do PR #38 no `rxsync`), mantida em dia PR a PR (DEC-008); os números são gerados por script (seção [Números](#números)).
 - **Só documentação:** o mapa descreve o código; ele não muda nada. Quando o código e o mapa discordarem, vale o código.
 - **Diagramas:** o GitHub desenha sozinho. No iPad, toque no diagrama para abrir em tela cheia e aproximar com dois dedos.
 
@@ -15,11 +15,11 @@ e os planos. Serve para planejar coisas novas e achar bugs.
 flowchart TB
   PAC([Paciente no WhatsApp]) --> EVO[Evolution API<br/>WhatsApp da clínica]
   EVO <--> CW[Chatwoot<br/>conversas]
-  CW -->|mensagem nova| N8N{{n8n<br/>30 workflows}}
+  CW -->|mensagem nova| N8N{{n8n<br/>workflows}}
   N8N -->|resposta e avisos| CW
   SITE[Site e painel<br/>GitHub Pages] -->|webhooks| N8N
-  N8N <--> PG[(Postgres<br/>88 tabelas)]
-  N8N --> IA[OpenAI]
+  N8N <--> PG[(Postgres<br/>banco rxsync)]
+  N8N --> IA[Claude<br/>OpenAI de reserva]
   N8N --> MAIL[Resend<br/>e-mail]
   N8N <--> ASA[Asaas<br/>cobrança]
   N8N <--> RES[Reservio<br/>agenda externa]
@@ -37,7 +37,8 @@ flowchart TB
 | n8n | Evolution API | Avisos diretos pelo WhatsApp da clínica (urgência, resumo do dia, avisos da agenda externa), criação e conexão do WhatsApp (QR) e exclusão da instância. |
 | Site e painel | n8n | Contratação, teste grátis, onboarding, conexão do WhatsApp, painel da clínica, assistente de gestão, integração de agenda, mini teste e formulário. |
 | n8n | Postgres | Toda a informação: cadastro das clínicas, agenda, pacientes, uso de mensagens, filas e registros. |
-| n8n | OpenAI | Respostas da assistente e do assistente de gestão, transcrição de áudio, leitura de fotos e PDFs e o mini teste do site. |
+| n8n | Claude (Anthropic) | Respostas da assistente, do assistente de gestão e do assistente da Central, pelo 08 e pelo 09 (DEC-321). |
+| n8n | OpenAI | A reserva do Claude; a transcrição de áudio, a leitura de fotos e PDFs e o mini teste do site. |
 | n8n | Resend | E-mails para a clínica (comprovante, links, avisos de teste e de cobrança). O Resend também avisa o n8n quando chega e-mail para a RXSync. |
 | n8n | Asaas | Cria cliente, assinatura e taxa; consulta, muda e cancela cobranças. O Asaas avisa o n8n quando um pagamento é confirmado ou atrasa. |
 | n8n | Reservio | A cada 2 minutos lê e grava consultas na agenda externa da clínica. |
@@ -62,7 +63,7 @@ flowchart LR
   JEAN([Jean, pelo iPad]) -.->|ok antes, só em PR que apaga dado em produção| ORQ
   CC[Claude Code] -->|abre PR| SIS
   CC -->|abre PR| SITE
-  subgraph SIS[rxsync-sistema · privado]
+  subgraph SIS[rxsync-sistema · público]
     WF[n8n/ · sql/ · docs/ · Issues]
   end
   subgraph SITE[rxsync · público]
@@ -89,27 +90,40 @@ flowchart LR
 | [Pacotes](pacotes.md) | O SaaS dividido em 19 pacotes de ponta a ponta para o pente fino: o que cada um faz, quem usa, o peso, as peças (cada workflow, tabela, página e tela com um dono só), as fronteiras, os testes e a ordem do pente fino. | pronto |
 | [Camadas](camadas.md) | Tudo o que forma a RXSync separado por onde mora (n8n, banco, interface, textos, GitHub, serviços de fora, documentos), com os totais, o pacote de cada peça e o que tem teste; os prompts do pente fino de cada camada estão em [`docs/pente-fino/`](../pente-fino/LEIA-ME.md). | pronto |
 | [Banco](banco.md) | As tabelas e as funções do Postgres, quem lê e quem grava cada uma, as ligações entre elas e os prazos de guarda. | pronto |
-| [Sistema](sistema.md) | Workflows 00 a 05: publicação do SQL, alertas de falha, avisos internos (Central › Avisos) e limpeza diária. | pronto |
+| [Sistema](sistema.md) | Workflows 00 a 09: publicação do SQL, alertas de falha, avisos internos (Central › Avisos), limpeza diária, a leitura do orquestrador e a IA (o Claude e a reserva). | pronto |
 | [Central](central.md) | Central RXSync (workflows 04, 05 e 06): entrada com dois fatores, telas, ações, a IA da Central, níveis de confirmação, chaves de ligar e desligar, tipos de aviso e prazos. | pronto |
 | [Central: sistema de design](central-design.md) | Seções, navegação, tokens, componentes, interação e acessibilidade da Central redesenhada (DEC-068). | no ar; as telas que entraram depois (Métricas, o assistente ao lado, Acessos recentes) e o visual claro (entrega 5, DEC-156) estão na página |
 | [Atendimento](atendimento.md) | Workflows 10 a 14: a assistente no WhatsApp, lembretes, fila de espera, pesquisa, agenda externa, assistente do dono e relacionamento. | pronto |
 | [Clientes](clientes.md) | Workflows 20 a 29: cadastro, onboarding, conexão e go-live, painel, teste grátis, API, avisos de eventos, envio de mensagens e a entrada do painel. | pronto |
 | [Financeiro](financeiro.md) | Workflows 30 e 31: cobrança no Asaas e gestão diária dos assinantes. Workflow 32: o Asaas da clínica (pagamento das consultas). | pronto |
-| [Site](site.md) | As páginas públicas do site, o que cada uma chama, e os workflows 40 a 47. | pronto |
+| [Site](site.md) | As páginas públicas do site, o que cada uma chama, e os workflows 40 a 49. | pronto |
 | [Painel](painel.md) | O painel da clínica de hoje (`/painel/`): cada tela, cada ação e o workflow que ela chama, a entrada, a equipe e a exclusão da conta. O desenho, os moldes e o dicionário estão no [Painel novo](painel-novo.md); o painel antigo e o link `?t=` saíram nas DEC-212 e DEC-213. | pronto |
 | [Jornadas](jornadas.md) | As jornadas de ponta a ponta: do paciente à resposta, agenda, lembretes, contratação, cobrança, aceite, pacientes, assistentes. | pronto |
 | [Planos](planos.md) | O que cada plano libera e onde o código confere isso. | pronto |
 | [Painel novo](painel-novo.md) | O rebranding do front (DEC-156): o mapa do produto, o dicionário de nomes, os caminhos que o servidor cita, os e-mails, as jornadas de quem usa, as 120 ações do painel no lugar novo, o manual de montagem, os estados, os 8 moldes, as regras de design (P1, P2, P12), o contrato de dados por tela e as medidas de hoje. O plano inteiro, com o andamento, está em [`docs/front/plano.md`](../front/plano.md). | no ar desde 26/10/2026 (as 5 entregas); a página do painel antigo saiu na DEC-213 |
 
-## Números (01/12/2026)
+## Números
 
-| O quê | Quantos | Observação |
-|---|---|---|
-| Workflows no n8n | 27 | 27 da RXSync (00 a 06, 10 a 14, 20 a 29, 30 a 32, 40 e 41). O 42, do projeto do antigo cliente Enterprise, saiu (DEC-221); os 50 a 54, da prospecção, saíram em 01/12/2026 (DEC-224). |
-| Tabelas no Postgres | 76 | Todas da RXSync (lista no `CLAUDE.md` e no [banco](banco.md), seção 8). As 5 temporárias da demonstração do antigo cliente Enterprise (`demo_*`) saíram no `sql/107` (DEC-221). As 27 da prospecção (`prosp_*`) saíram no `sql/112` (DEC-224). Contadas no banco-modelo dos cenários com todos os `sql/` até o `sql/112`. |
-| Funções no Postgres | 307 | Contadas no banco-modelo dos cenários com o `sql/112` (fora as 36 do `pgcrypto`): todas da RXSync (as 8 `demo_*` saíram no `sql/107`, DEC-221; a `rx_central_origem_grupo` saiu no `sql/109`; a `rx_central_pix_combinado` entrou no `sql/111`, DEC-226; as 126 `rx_prosp_*` e `rx_central_prosp*` e os 3 gatilhos da prospecção saíram no `sql/112`, DEC-224); 11 gatilhos; as sem uso saíram no `sql/104` (pente fino da camada 8), menos as do app autenticador que a entrada da Central ainda chama (marcadas no [banco](banco.md)). Lista das principais no [banco](banco.md), seção 9. |
-| Páginas do site | 27 | 11 páginas (`index`, `contratar`, `teste`, `onboarding`, `conectar`, `painel/` (o painel da clínica, DEC-156), `conta-excluir`, `central/` (Central RXSync), `privacidade`, `painel-da-clinica/` e `assistente-whatsapp-clinica/` (a página do anúncio)), a `404.html`, as 8 versões de `termos/` (v1 a v8; a v8 publicada em 01/11/2026) e os guias (`guias/` e 6 guias, DEC-172). Mais o arquivo de verificação do Google Search Console. A página do painel antigo saiu (DEC-213), a demonstração por link também (DEC-214) e a pasta `demo/`, com a demonstração do antigo cliente Enterprise, também (DEC-221). Tudo no visual do Âncora (DEC-156). |
-| Serviços externos | 11 | Evolution API, Chatwoot, OpenAI, Resend, Asaas (RXSync e o das clínicas), Reservio, GitHub, Google Analytics, BrasilAPI, sslip.io (nome do n8n) e Hostinger (servidores). A SerpAPI saiu com a prospecção (DEC-224). Detalhe em [funcionalidades](funcionalidades.md#9-integrações-externas). |
+<!-- numeros: começo (node scripts/numeros_mapa.mjs --gravar) -->
+Contados em 23/12/2026 (até o `sql/271`).
+
+| O quê | Quantos |
+|---|---|
+| Workflows no n8n | 35 (do 00 ao 49, com faixas vagas) |
+| Nós dos workflows, sem as notas | 1.277 |
+| Tabelas no Postgres | 99 |
+| Funções no Postgres, fora as do `pgcrypto` | 550 |
+| Gatilhos | 30 |
+| SQL numerados em `sql/` | 247 (mais 11 do histórico) |
+| Cenários do simulador | 1.325 |
+| SQL de cenário | 136 (114 são testes) |
+| Scripts daqui | 32 |
+| Actions daqui | 8 |
+<!-- numeros: fim -->
+
+O bloco acima é gerado (não edite à mão) e leva a data: para o número de hoje, rode o script. O que não é contado ali mora
+num lugar só: as páginas do site no [Site](site.md), os serviços de fora na [seção 9 das funcionalidades](funcionalidades.md#9-integrações-externas),
+as tabelas e as funções, uma a uma, no [Banco](banco.md).
 
 ## Pontos de atenção
 
