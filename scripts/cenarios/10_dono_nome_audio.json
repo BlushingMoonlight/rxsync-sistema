@@ -1,0 +1,123 @@
+{
+  "_sobre": "Workflow 10 (DEC-498): o áudio do número autorizado, já transcrito, começa com o nome. Esperado: vai ao assistente de gestão. O áudio sem o nome para no \"É o dono?\" (scripts/assistente_nome_teste.mjs).",
+  "inicio": "É o dono?",
+  "itens": [
+    {}
+  ],
+  "fixos": {
+    "Webhook": [
+      {
+        "body": {
+          "account": {
+            "id": 1
+          },
+          "conversation": {
+            "id": 5001,
+            "meta": {
+              "sender": {
+                "phone_number": "+5541999998888"
+              }
+            }
+          },
+          "sender": {
+            "phone_number": "+5541999998888"
+          },
+          "message_type": "incoming",
+          "id": 900,
+          "created_at": 1800000000
+        },
+        "headers": {}
+      }
+    ],
+    "Ler cadastro": [
+      {
+        "cliente_id": "CLI-DONO",
+        "dono_whatsapp": "41999998888",
+        "recursos": {
+          "assistente_dono": true
+        },
+        "assistente_dono_ativa": "SIM",
+        "_painel_aberto": true,
+        "saudacao": "Oi! Aqui é a Rúbia, assistente virtual da Clínica Exemplo.",
+        "nome_exibicao": "Clínica Exemplo"
+      }
+    ],
+    "Assinatura vale?": [
+      {
+        "r": {
+          "modo": "recusar",
+          "seguir": true
+        }
+      }
+    ],
+    "Resolver mensagem": [
+      {
+        "mensagem_final": "Rúbia, como está a agenda de amanhã?"
+      }
+    ],
+    "Mensagem é nova?": [
+      {
+        "nova": true,
+        "confirmada": true
+      }
+    ],
+    "Conferir última": [
+      {
+        "payload": [
+          {
+            "id": 900,
+            "message_type": 0,
+            "content": null,
+            "created_at": 1800000000,
+            "attachments": [
+              {
+                "file_type": "audio"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "simular": {
+    "Confirmar dono no Chatwoot": [
+      {
+        "id": 5001,
+        "meta": {
+          "sender": {
+            "phone_number": "+55 41 99999-8888"
+          }
+        }
+      }
+    ],
+    "Histórico do dono": [
+      {
+        "payload": []
+      }
+    ],
+    "Notificar (dono não confirmado)": [
+      {
+        "ok": true
+      }
+    ],
+    "Perguntar ao assistente do dono": [
+      {
+        "resposta": "ok"
+      }
+    ],
+    "Responder ao dono": [
+      {
+        "id": 1
+      }
+    ]
+  },
+  "ate": "Histórico do dono",
+  "_espera": [
+    "Falar com o assistente do dono? [saída 0]",
+    "É mesmo o dono? [saída 0]",
+    "Histórico do dono"
+  ],
+  "_nao_espera": [
+    "Notificar (dono não confirmado)"
+  ]
+}

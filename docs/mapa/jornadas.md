@@ -206,7 +206,7 @@ flowchart LR
 ```mermaid
 flowchart LR
   P[Painel: chat] --> W13[13]
-  WA[Dono no WhatsApp<br/>da clínica] --> W10[10 É o dono?] --> W13
+  WA[Dono no WhatsApp<br/>da clínica, chamando<br/>pelo nome] --> W10[10 É o dono?] --> W13
   W13 --> IA[Agente do dono]
   IA -->|ler| W24[24]
   IA -->|mudar, com dono_pode_editar| AC[13 ação] --> W24
@@ -216,7 +216,7 @@ flowchart LR
 
 | Origem | Destino | O que passa |
 |---|---|---|
-| Painel (chat) ou WhatsApp | 13 | Fora do Essencial e com o assistente ligado; até `dono_limite_dia` perguntas por dia (60). |
+| Painel (chat) ou WhatsApp | 13 | Fora do Essencial e com o assistente ligado; até `dono_limite_dia` perguntas por dia (60). No WhatsApp, só a mensagem que chama o assistente pelo nome (DEC-498). |
 | Agente do dono | 24 | Lê agenda, grade, resultados, documentos, fila, avaliações, assinatura e pacientes; muda consultas, bloqueios, grade e textos (se `dono_pode_editar`). |
 | Agente do dono | Chatwoot | Recado operacional para até 30 pacientes com conversa. |
 | 13 (a cada 15 min) | WhatsApp do dono | Resumo do dia no `briefing_horario`, nos dias de `briefing_dias`; às segundas, números da semana. |
