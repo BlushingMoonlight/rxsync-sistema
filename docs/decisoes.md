@@ -12506,8 +12506,9 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
   - **a verde que cobre uma falha antiga** ([DEC-340](#dec-340)) é a que tem um job que publicou até o fim, e não mais a do job
     `publicar` verde: o que não conectou também termina verde;
   - **o registro** traz o IP da máquina do GitHub que falhou, nunca o endereço do n8n. Falta de segredo não conta como falha de conexão;
-  - **a publicação só roda a partir da `main`:** o "Run workflow" num ramo não faz nada. Antes, ele podia trocar o 00 do n8n
-    pelo do ramo (item 264 da saas-standards#88).
+  - **as quatro só rodam a partir da `main`:** o "Run workflow" num ramo não faz nada. Antes, ele podia trocar o 00 do n8n pelo
+    do ramo, gravar a cópia no ramo ou mandar à Maria o conhecimento do ramo (item 264 da saas-standards#88). O agendamento e o
+    envio à Central depois de outra Action já rodam sempre na `main`.
 - **Situação:** vigente. O teste: `scripts/testar_conexao.mjs`.
 - **Código antigo:** nenhum.
 - **Origem:** os itens 261 e 264 da saas-standards#88; marialuisa-sistema DEC-556.

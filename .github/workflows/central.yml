@@ -22,6 +22,8 @@ permissions:
 
 jobs:
   enviar:
+    # Só na main (DEC-456): o "Run workflow" num ramo mandaria à Central pelo script daquele ramo.
+    if: ${{ github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs: &saidas

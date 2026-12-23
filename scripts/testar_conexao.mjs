@@ -49,7 +49,8 @@ await caso('o que o job grava: sim e nao; só o último job fica vermelho, e o l
 
 for (const [arquivo, job, fila] of [['publicar', 'publicar', true], ['backup', 'copiar', true], ['maria', 'publicar', true], ['central', 'enviar', false]]) await caso(`${arquivo}.yml: 4 máquinas, uma depois da outra, e nada antes do teste`, () => {
   const y = fs.readFileSync(`.github/workflows/${arquivo}.yml`, 'utf8'), [topo, resto] = y.split('\njobs:\n');
-  if (arquivo === 'publicar') assert.match(resto, /^    if: \$\{\{ github\.ref == 'refs\/heads\/main' && !\(/m, 'publicaria a partir de um ramo');
+  // O primeiro job só roda na main; os outros três só começam se o anterior rodou.
+  assert.match(resto.split(`\n  ${job}_2:\n`)[0], /^    if: \$\{\{ github\.ref == 'refs\/heads\/main'(?: && !\([^|]*\))? \}\}$/m, 'rodaria a partir de um ramo');
   if (fila) assert.match(topo, /\nconcurrency:\n  group: publicar(-maria)?\n  cancel-in-progress: false\n/, 'a fila é da rodada inteira'); assert.doesNotMatch(resto, /^    concurrency:/m);
   assert.deepEqual([...resto.matchAll(/^  ([a-z0-9_-]+):$/gm)].map(m => m[1]), [job, job + '_2', job + '_3', job + '_4']);
   const tempo = /^    timeout-minutes: \d+$/m.exec(resto)[0], amb = resto.includes('    env: &ambiente\n') ? '    env: *ambiente\n' : '';
