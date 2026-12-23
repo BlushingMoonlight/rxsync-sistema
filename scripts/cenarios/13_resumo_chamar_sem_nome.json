@@ -1,0 +1,36 @@
+{
+  "_sobre": "Workflow 13 (DEC-498): a última linha do resumo da agenda ensina a chamar o assistente por \"assistente\", sem um nome na \"Primeira mensagem\".",
+  "inicio": "Montar briefing",
+  "itens": [
+    {
+      "data": {
+        "consultas": []
+      }
+    }
+  ],
+  "fixos": {
+    "Quem recebe agora": [
+      {
+        "_chave": "x",
+        "cliente_id": "CLI-X",
+        "nome": "Clínica Exemplo",
+        "instancia": "exemplo",
+        "numeros": [
+          "5541999998888"
+        ],
+        "alvo": "2026-10-20",
+        "noite": false,
+        "franquia": 5000,
+        "pode_editar": true,
+        "nome_assistente": ""
+      }
+    ]
+  },
+  "ate": "Montar briefing",
+  "_espera": [
+    "comece a mensagem com \\\"Assistente\\\". Exemplo: \\\"Assistente, quem vem amanhã?\\\""
+  ],
+  "_nao_espera": [
+    "Responda aqui"
+  ]
+}

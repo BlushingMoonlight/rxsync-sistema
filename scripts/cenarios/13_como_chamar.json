@@ -1,0 +1,24 @@
+{
+  "_sobre": "Workflow 13 (DEC-498): o assistente sabe explicar como é chamado no WhatsApp, com o nome da \"Primeira mensagem\". (antes: psql -f scripts/cenarios/29_painel_dados.sql -c \"UPDATE cadastro SET plano = 'Gestao', saudacao = 'Oi! Aqui é a Rúbia, assistente virtual da clínica.' WHERE cliente_id = 'CLI-PNL-A'\")",
+  "inicio": "Webhook (assistente)",
+  "itens": [
+    {
+      "body": {
+        "mensagem": "Como falo com você pelo WhatsApp?"
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-rxsync-painel": "abababababababababababababababababababababababababababababababab"
+      }
+    }
+  ],
+  "ate": "Achar cliente",
+  "_espera": [
+    "\"nome_ex\":\"Rúbia\"",
+    "começando a mensagem com \\\"Rúbia\\\" ou \\\"assistente\\\"",
+    "Rúbia, como está a agenda de amanhã?"
+  ],
+  "_nao_espera": [
+    "nunca pergunte se a pessoa quer mais alguma coisa"
+  ]
+}
