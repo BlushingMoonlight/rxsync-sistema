@@ -12654,9 +12654,9 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
   - **o ambiente de teste** do painel não abre chamado; o mini teste do site (40) não passa por aqui;
   - **a hora da volta:** a `rx_chamados_painel` só diz quando a assistente volta no chamado em que ela parou (`equipe_avisada`). No
     deste caminho e no do arquivo, o painel diz "a assistente continua respondendo", que é o que acontece;
-  - **o título em Hoje** (Jean, 23/12/2026, no site): o chamado só do arquivo que ela não lê ou só deste caminho diz "Esperando a
-    equipe: (nome)", porque o paciente não pediu ninguém; os demais dizem "Pediu para falar com alguém: (nome)", também quando o motivo
-    junta os dois; o urgente não muda. O painel reconhece pelos motivos inteiros do `sql/128`, do `sql/245` e do `sql/283`: quem
+  - **o título em Hoje** (Jean, 23/12/2026, no site): o chamado cujos motivos são só o do arquivo que ela não lê, só o deste
+    caminho, ou os dois juntos, diz "Esperando a equipe: (nome)", porque o paciente não pediu ninguém; com qualquer outro motivo junto,
+    e nos demais, diz "Pediu para falar com alguém: (nome)"; o urgente não muda. O painel reconhece pelos motivos inteiros do `sql/128`, do `sql/245` e do `sql/283`: quem
     mudar um desses textos muda junto o `painel/fonte/06_hoje.js` do `rxsync`;
   - **a falha em série da leitura** ([DEC-437](#dec-437)) conta também o áudio que voltou sem texto, o documento ilegível e o que não
     baixou do Chatwoot. O limite é o mesmo: 3 seguidas, somando as clínicas, um aviso por dia e por tipo na Central, só com a contagem.
