@@ -168,6 +168,22 @@ flowchart LR
   "‹ Voltar" para o Mais (DEC-274). O botão Avisos mostra o número de avisos não lidos (o `avisos_nao_lidos` do `inicio`,
   `sql/131`), e o "Mais" a soma dos números das seções que ficaram nele (DEC-275). As listas ficam em `central/fonte/03_casca.js` (`SECOES`, `TRILHO` e `BARRA`).
 - **A seção da prospecção e o grupo Vendas saíram** em 01/12/2026 (DEC-224).
+- **Leads como CRM (a chave `tela_leads_crm`, desligada; pedidos do Jean de 23/12/2026; `central/fonte/08_leads_crm.js` do
+  `rxsync`):** com a chave ligada, cliente é só quem já paga, dito pelo servidor (`relacao`), e o resto é lead. As telas:
+  - **Leads** (`#leads`), em três visões: **Para fazer** (só o que espera o Jean, com o que a Maria faz sozinha num resumo),
+    **Funil** (`#leads/funil`: Procurados pela Maria, Vieram até nós, Em conversa, Em teste e Fechando, com quantas clínicas e
+    quanto valem; `#leads/funil/<etapa>` é a lista) e **Perdidos** (`#leads/perdidos`, com os motivos e "Reabrir"). No Funil,
+    a busca e os filtros de temperatura e de quem cuida. Os endereços antigos abrem o lugar de hoje.
+  - **A pessoa** (`#leads/LEAD-NNNNNN`): a próxima ação ("Mudar", "Feito", "Eu cuido" ou "A Maria cuida"), quem é, o plano
+    provável, o que pediu e o que aconteceu, com "Escrever uma nota", "Mudar a etapa" e "Marcar como perdido". Quem tem conta
+    abre a **ficha da clínica**, uma só, na aba **Acompanhamento** (a primeira do lead; no cliente, antes do Histórico); o menu
+    marca Leads ou Clientes conforme quem é.
+  - **Clientes** mostra só quem já paga (Todos, Em atraso, Pausadas, Suspensas, Congeladas, Clínicas de teste, Dados apagados).
+  - **Financeiro**: Entra por mês hoje (`#financeiro/hoje`), Se todos os leads fecharem (`#financeiro/conta`, a conta por etapa),
+    O mais provável e Este mês. O **Hoje** diz "N leads esperam você".
+  - Tudo é nível 1 com "Desfazer", menos o perdido com "Pediu para não chamar": nível 2, sem volta, porque apaga dos dois lados.
+    Lê `crm_leads`, `crm_lead` e `receita`; grava `crm_acao`, `crm_dono`, `crm_mover`, `crm_plano`, `crm_nota`, `crm_reabrir` e
+    `crm_perdido`. Com a versão velha, a tela avisa e carrega de novo. Sem a chave, vale o que está descrito abaixo.
 - **Leads como funil (`sql/224`, DEC-407):** cada pessoa numa etapa só, nas visões na ordem do funil: Sem resposta,
   Em conversa, Em teste, Contratou e Encerrados (`#leads`, `#leads/conversa`, `#leads/teste`, `#leads/contratou`,
   `#leads/encerrados`), cada uma com o número. O lead sem clínica fica pelo estado (abaixo); com a clínica que aceitou os
