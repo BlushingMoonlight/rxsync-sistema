@@ -148,7 +148,7 @@ flowchart LR
 | Origem | Destino | O que passa |
 |---|---|---|
 | `maria/conhecimento.md` e `maria/perguntas.json` | `scripts/maria_conhecimento.mjs` (pelo `verificar.mjs`, em todo PR) | As seções do modelo; preço só por marcador; nada de "R$" nem desconto; as palavras do CFM; revisão em até 6 meses; o modelo de alto risco só com "travado" no título do PR; as perguntas apontam para respostas que existem e as iscas dão "outra_marca". |
-| Merge que muda `maria/` | Action `maria.yml` → n8n da Maria (o workflow 91) | O arquivo inteiro (sem o comentário do começo), o commit e os preços oficiais em número (da cópia do site). Os blocos "site: só" ficam de fora. Sem os segredos `MARIA_URL` e `MARIA_CHAVE_CONHECIMENTO`, a Action diz que está desligada e não manda nada. Mudou o preço: depois do Merge do `rxsync`, "Run workflow" na Action. |
+| Merge que muda `maria/` ou a tabela `precos` (o SQL com "precos" no nome, DEC-462) | Action `maria.yml` → n8n da Maria (o workflow 91) | O arquivo inteiro (sem o comentário do começo), o commit e os preços oficiais em número (da cópia do site, só se for igual à tabela `precos`; diferente, nada vai e a Action fica vermelha, DEC-462). Os blocos "site: só" ficam de fora. Sem os segredos `MARIA_URL` e `MARIA_CHAVE_CONHECIMENTO`, a Action diz que está desligada e não manda nada. Mudou o preço: depois do Merge do `rxsync`, "Run workflow" na Action. |
 
 ## 07: a leitura do orquestrador (DEC-353)
 
@@ -361,6 +361,7 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-224](../decisoes.md#dec-224) · A prospecção saiu: os workflows 50 a 54, os tipos de aviso dela no 02 e os nós do 04 que chamavam o 52 e o 54; a publicação arquiva no n8n o workflow que saiu da pasta
 - [DEC-225](../decisoes.md#dec-225) · Sem o nome antigo do mensageiro: a chave do aviso interno se chama `aviso_equipe` (`sql/110`), nos workflows, no verificador e nos cenários
 - [DEC-442](../decisoes.md#dec-442) · "Os modelos de mensagem" da Maria com os 9 textos aprovados do lead quente e do teste, e a regra da configuração no teste (R-048)
+- [DEC-462](../decisoes.md#dec-462) · O preço só vai à Maria quando o banco e o site dizem o mesmo; o preço novo vai no Merge do SQL dele
 - [DEC-258](../decisoes.md#dec-258) · O conhecimento da Maria (`maria/`), a conferência no `verificar.mjs` e a Action "Publicar na Maria", desligada até o Jean gravar a chave
 - [DEC-266](../decisoes.md#dec-266) · O chat da Maria: o workflow 45 (sem guardar execuções; Vendas e, na reserva, o e-mail ao Jean sem dado pessoal), o 44 avisa o pedido do chat não entregue em 10 minutos e o 03 apaga a dúvida e o pedido nos prazos (`sql/125`)
 - [DEC-269](../decisoes.md#dec-269) · O 02 reconhece o aviso do teto do chat ("Teto do chat da Maria") como o tipo `chat_teto`
