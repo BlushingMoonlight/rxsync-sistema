@@ -18,7 +18,7 @@ import { pathToFileURL } from 'node:url';
 export const ARQUIVO = 'maria/conhecimento.md', PERGUNTAS = 'maria/perguntas.json';
 // Os marcadores de preço: os da tabela precos (sql/046), plano.forma; a implantação é um valor só.
 export const PRECOS = ['essencial.mensal', 'essencial.parcelado', 'essencial.avista', 'gestao.mensal', 'gestao.parcelado', 'gestao.avista', 'implantacao'];
-const SECOES = ['A marca', 'O jeito', 'Os preços', 'As respostas', 'O que ela nunca diz', 'Os modelos de mensagem'];
+const SECOES = ['A marca', 'O jeito', 'Os preços', 'As respostas', 'O que ela nunca diz', 'Os modelos de mensagem', 'Os fatos'];
 // As palavras que o CFM não deixa dizer (as do verificar_site.mjs do rxsync e as do manual da Maria).
 const CFM = [[/\bmelhor(es)?\b/i, '"melhor"'], [/\bgarant(e|em|ido|ida|idos|idas|imos)\b/i, '"garante"'], [/\b100\s*%/, '"100%"'],
   [/nunca erra/i, '"nunca erra"'], [/substitui a secret[aá]ria/i, '"substitui a secretária"'], [/sem risco de bloqueio/i, '"sem risco de bloqueio"'],
@@ -40,7 +40,18 @@ const blocos = texto => texto.split(/\n(?=### )/).filter(b => b.startsWith('### 
   return { assunto: tit.slice(4).trim(), campos, texto: b }; });
 
 // O que vai à Maria: sem os blocos "site: só" (só do FAQ do site; a Maria não os usa na conversa).
-export const corpoParaMaria = t => corpoDoArquivo(t).split(/\n(?=##?#? )/).filter(b => !/\n- site: só\s*(\n|$)/.test(b)).join('\n');
+// Sem também o que vai em campo próprio (DEC-467): as aberturas ("só nos textos: sim"), "Os fatos" e a linha "momentos".
+export const corpoParaMaria = t => corpoDoArquivo(t).split(/\n(?=##?#? )/)
+  .filter(b => !/\n- (site: só|só nos textos: sim)\s*(\n|$)/.test(b) && !b.startsWith('## Os fatos')).join('\n').replace(/\n- momentos: [^\n]*/g, '').replace(/\s*$/, '\n');
+
+// Os textos aprovados, um por momento, com [nome] e [data] no lugar dos marcadores do modelo (DEC-467). O preço segue no marcador.
+export const textosDoArquivo = t => ler(t).modelos.filter(m => m.campos.momentos).flatMap(m => {
+  const d = (m.campos.aprovado || '').match(/^sim \(.*?(\d{2})\/(\d{2})\/(\d{4})\)$/);
+  const texto = (m.campos.texto || '').replaceAll('{{primeiro_nome}}', '[nome]').replaceAll('{{termina_em}}', '[data]');
+  return m.campos.momentos.split(',').map(id => ({ id: id.trim(), texto, aprovado_em: d ? `${d[3]}-${d[2]}-${d[1]}` : '' }));
+});
+export const fatosDoArquivo = t => Object.fromEntries((ler(t).secoes.find(s => s.nome === 'Os fatos')?.texto || '')
+  .split('\n').map(l => l.match(/^- ([a-z_]+): (.+)$/)).filter(Boolean).map(m => [m[1], m[2].trim()]));
 
 export function ler(t = fs.readFileSync(ARQUIVO, 'utf8')) {
   const corpo = corpoDoArquivo(t), ss = secoes(corpo), por = Object.fromEntries(ss.map(s => [s.nome, s.texto]));
@@ -75,6 +86,19 @@ export function conferir({ hoje = new Date(), ev = evento() } = {}) {
   // Marcador que não é de preço só nos modelos de mensagem (o nome, a data, o link vêm do evento).
   for (const s of k.secoes.filter(s => s.nome !== 'Os modelos de mensagem'))
     for (const m of s.texto.matchAll(/\{\{(?!preco:)([^}]*)\}\}/g)) erros.push(`${ARQUIVO}, "${s.nome}": o marcador {{${m[1]}}} só vale nos modelos de mensagem`);
+  // Os textos aprovados e os fatos (DEC-467): o formato que a Maria aceita no "textos" e no "fatos".
+  const textos = textosDoArquivo(), fatos = fatosDoArquivo(), vistos = new Set();
+  for (const x of textos) {
+    const onde = `${ARQUIVO}, texto "${x.id}"`;
+    if (!/^[a-z0-9_]{1,40}$/.test(x.id)) erros.push(`${onde}: o momento é em minúsculas, com _`);
+    if (vistos.has(x.id)) erros.push(`${onde}: o momento se repete`); vistos.add(x.id);
+    if (!x.aprovado_em) erros.push(`${onde}: falta "aprovado: sim (o Jean, DD/MM/AAAA)"`);
+    if (!x.texto || x.texto.length > 1000) erros.push(`${onde}: o texto tem de 1 a 1000 letras`);
+    if (/\{\{(?!preco:)/.test(x.texto)) erros.push(`${onde}: só os marcadores {{primeiro_nome}}, {{termina_em}} e {{preco:...}}`);
+    if (/\bjean\b/i.test(x.texto)) erros.push(`${onde}: cita o Jean; para fora é sempre "a equipe" (trava 101 da Maria)`);
+  }
+  for (const c of ['site', 'quem_e', 'o_que_e', 'preco', 'teste']) if (!fatos[c]) erros.push(`${ARQUIVO}, "Os fatos": falta "${c}"`);
+  for (const [c, v] of Object.entries(fatos)) if (v.length > 500 || /\bjean\b/i.test(v)) erros.push(`${ARQUIVO}, "Os fatos", "${c}": passa de 500 letras ou cita o Jean`);
   // As respostas: um assunto e um id por resposta, os campos do modelo, a revisão em até 6 meses.
   // O dia em Brasília; 6 meses depois, no máximo o último dia do mês (31/08 + 6 meses = 28 ou 29/02).
   const dia = d => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit', day: '2-digit' }).format(d);
@@ -106,10 +130,10 @@ export function conferir({ hoje = new Date(), ev = evento() } = {}) {
     const base = naBase(ev);
     if (base === null) avisos.push(`a base do PR (${ev.pull_request.base.ref}) não está no clone: o modelo de alto risco não foi comparado`);
     const antes = base === null ? null : Object.fromEntries(ler(base || '').modelos.map(m => [m.assunto, m.texto.trim()]));
-    const mudou = antes && k.modelos.filter(m => m.campos.risco === 'alto' && antes[m.assunto] !== m.texto.trim()).map(m => m.assunto);
-    const saiu = antes && Object.keys(antes).filter(a => !k.modelos.some(m => m.assunto === a) && /- risco: alto/.test(antes[a]));
+    const mudou = antes && k.modelos.filter(m => (m.campos.risco === 'alto' || m.campos.momentos) && antes[m.assunto] !== m.texto.trim()).map(m => m.assunto);
+    const saiu = antes && Object.keys(antes).filter(a => !k.modelos.some(m => m.assunto === a) && /- (risco: alto|momentos: )/.test(antes[a]));
     const alto = [...(mudou || []), ...(saiu || [])];
-    if (alto.length && !/travado/i.test(ev.pull_request.title || '')) erros.push(`${ARQUIVO}: o modelo de alto risco ${alto.join(', ')} mudou; o título do PR precisa dizer "travado" (DEC-258)`);
+    if (alto.length && !/travado/i.test(ev.pull_request.title || '')) erros.push(`${ARQUIVO}: o modelo aprovado (de alto risco ou com momento) ${alto.join(', ')} mudou; o título do PR precisa dizer "travado" (DEC-258)`);
   }
   // As perguntas: cada uma aponta para uma resposta que existe (as iscas, para "outra_marca"); toda resposta que a Maria
   // usa tem pelo menos uma pergunta; pelo menos 3 iscas; nada que pareça dado pessoal.
@@ -173,7 +197,7 @@ async function publicar(arqPrecos) {
   const precos = precosDoSite(JSON.parse(fs.readFileSync(arqPrecos, 'utf8'))), dif = precosDiferentes(precosDoSql(), precos);
   if (dif.length) { console.log(`::error::O preço do banco e o do site não batem (${dif.join('; ')}). Nada foi enviado à Maria: acerte o scripts/precos_oficiais.json do rxsync e rode a Action de novo.`); return 1; }
   const commit = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
-  const corpo = JSON.stringify({ versao_modelo: 1, commit, arquivo: corpoParaMaria(fs.readFileSync(ARQUIVO, 'utf8')), precos });
+  const corpo = JSON.stringify({ versao_modelo: 1, commit, arquivo: corpoParaMaria(fs.readFileSync(ARQUIVO, 'utf8')), precos, textos: textosDoArquivo(), fatos: fatosDoArquivo() });
   for (let t = 1; t <= 3; t++) {
     try {
       const r = await fetch(url + '/webhook/api/v1/conhecimento', { method: 'POST', headers: { 'content-type': 'application/json', 'x-ml-chave': chave }, body: corpo, signal: AbortSignal.timeout(30000) });
