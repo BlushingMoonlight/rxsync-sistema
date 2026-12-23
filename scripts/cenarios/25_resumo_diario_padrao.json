@@ -8,7 +8,7 @@
   "_espera": [
     "\"jornada_tipo\":\"resumo\"",
     "Seu teste: o que a assistente fez ontem",
-    "este é o resumo de ontem da assistente do Clínica CLI-RD1.",
+    "este é o resumo de ontem da assistente de Clínica CLI-RD1.",
     "Mensagens de pacientes</td><td style=\\\"padding:8px 0;border-bottom:1px solid #E3E7E8;text-align:right\\\"><strong>2</strong>"
   ],
   "_nao_espera": [

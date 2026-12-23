@@ -1,0 +1,76 @@
+{
+  "_sobre": "Workflow 24, agenda_grade_salvar: uma grade com horários não pede confirmação (DEC-480). Esperado: salva as 3 faixas no lugar das 2. (antes: psql -f scripts/cenarios/10_pagamento_dados.sql -c \"DELETE FROM grade_horarios WHERE cliente_id='pag-ess'; INSERT INTO grade_horarios (cliente_id, dia_semana, hora_inicio, hora_fim) VALUES ('pag-ess', 1, '08:00', '12:00'), ('pag-ess', 2, '08:00', '12:00')\")",
+  "_sessao": "pag-ess",
+  "inicio": "Porteiro",
+  "itens": [
+    {
+      "body": {
+        "acao": "agenda_grade_salvar",
+        "dados": {
+          "grade": [
+            {
+              "dia": 1,
+              "inicio": "08:00",
+              "fim": "12:00"
+            },
+            {
+              "dia": 1,
+              "inicio": "14:00",
+              "fim": "18:00"
+            },
+            {
+              "dia": 3,
+              "inicio": "08:00",
+              "fim": "12:00"
+            }
+          ]
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
+      }
+    }
+  ],
+  "ate": "Agenda Postgres",
+  "fixos": {
+    "Webhook": [
+      {
+        "body": {
+          "acao": "agenda_grade_salvar",
+          "dados": {
+            "grade": [
+              {
+                "dia": 1,
+                "inicio": "08:00",
+                "fim": "12:00"
+              },
+              {
+                "dia": 1,
+                "inicio": "14:00",
+                "fim": "18:00"
+              },
+              {
+                "dia": 3,
+                "inicio": "08:00",
+                "fim": "12:00"
+              }
+            ]
+          }
+        },
+        "headers": {
+          "x-rxsync-origem": "rxsync-site-2026",
+          "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
+        }
+      }
+    ]
+  },
+  "_espera": [
+    "\"ok\":true",
+    "faixas=3"
+  ],
+  "_nao_espera": [
+    "grade_vazia"
+  ],
+  "_depois_sql": "SELECT 'faixas=' || count(*) AS grade FROM grade_horarios WHERE cliente_id = 'pag-ess'"
+}

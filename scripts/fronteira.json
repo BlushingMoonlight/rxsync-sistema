@@ -1,0 +1,90 @@
+{
+  "_leia": "O que o scripts/fronteira.mjs confere aqui (ADR 0026 do saas-standards, DEC-464). contratos: as APIs de que este repositório é dono. provas: a lista do código igual à do contrato. regras: o que é da Maria ou da AVX e não mora aqui. permitidas: o que a regra acharia e está certo, com o motivo.",
+  "contratos": ["docs/api/rxsync-maria.v1.json"],
+  "escopos": {"sql": {"tipo": "sql", "caminhos": ["sql/"]}, "n8n": {"tipo": "n8n", "caminhos": ["n8n/"]}},
+  "provas": [
+    {
+      "nome": "os campos do lead atualizado",
+      "igual_a": "docs/api/rxsync-maria.v1.json#/components/schemas/LeadAtualizado/properties",
+      "onde": [{"funcao": "rx_maria_lead_atualizado", "lista": "v_campos constant text\\[\\] := ARRAY\\[([^\\]]*)\\]"}]
+    },
+    {
+      "nome": "os estados do lead",
+      "igual_a": "docs/api/rxsync-maria.v1.json#/components/schemas/LeadAtualizado/properties/dados/properties/estado/enum",
+      "onde": [{"funcao": "rx_maria_lead_atualizado", "lista": "v_sit NOT IN \\(([^)]*)\\)"}]
+    },
+    {
+      "nome": "os campos da pessoa que saiu",
+      "igual_a": "docs/api/rxsync-maria.v1.json#/components/schemas/PessoaSaiu/properties",
+      "onde": [{"funcao": "rx_maria_pessoa_saiu", "lista": "v_campos constant text\\[\\] := ARRAY\\[([^\\]]*)\\]"}]
+    },
+    {
+      "nome": "os motivos da saída",
+      "igual_a": "docs/api/rxsync-maria.v1.json#/components/schemas/PessoaSaiu/properties/dados/properties/motivo/enum",
+      "onde": [{"funcao": "rx_maria_pessoa_saiu", "lista": "v_motivo NOT IN \\(([^)]*)\\)"}]
+    },
+    {
+      "nome": "os campos da pergunta",
+      "igual_a": "docs/api/rxsync-maria.v1.json#/components/schemas/Pergunta/properties",
+      "onde": [{"funcao": "rx_maria_estado_pedido", "lista": "IF k NOT IN \\(([^)]*)\\)"}]
+    },
+    {
+      "nome": "os tipos da pergunta",
+      "igual_a": "docs/api/rxsync-maria.v1.json#/components/schemas/Pergunta/properties/tipo/enum",
+      "onde": [{"funcao": "rx_maria_estado_pedido", "lista": "p_corpo->>'tipo' NOT IN \\(([^)]*)\\)"}]
+    },
+    {
+      "nome": "os campos da resposta da clínica (o teste compara com o banco)",
+      "igual_a": "docs/api/rxsync-maria.v1.json#/components/schemas/EstadoDaClinica/properties",
+      "onde": [{"arquivo": "scripts/cenarios/49_maria_estado_sql225_teste.sql", "lista": "= ARRAY\\[('agenda_volta_em', 'cancelamento_em'[^\\]]*)\\]"}]
+    },
+    {
+      "nome": "os campos da resposta do lead (o teste compara com o banco)",
+      "igual_a": "docs/api/rxsync-maria.v1.json#/components/schemas/EstadoDoLead/properties",
+      "onde": [{"arquivo": "scripts/cenarios/49_maria_estado_sql225_teste.sql", "lista": "= ARRAY\\[('agenda_volta_em', 'consultado_em'[^\\]]*)\\]"}]
+    },
+    {"nome": "o que aconteceu, no CRM", "igual_a": "docs/api/rxsync-maria.v1.json#/components/schemas/CrmAtividade/properties/dados/properties/o_que/enum", "onde": [{"funcao": "rx_crm_receber", "lista": "v NOT IN \\(('escreveu'[^)]*)\\)"}]},
+    {"nome": "os campos da atividade do CRM", "igual_a": "docs/api/rxsync-maria.v1.json#/components/schemas/CrmAtividade/properties/dados/properties", "onde": [{"funcao": "rx_crm_receber", "lista": "ARRAY\\[('quem', 'o_que'[^\\]]*)\\]"}]},
+    {"nome": "as ações do CRM", "igual_a": "docs/api/rxsync-maria.v1.json#/components/schemas/CrmAtividade/properties/dados/properties/proxima/properties/acao/enum", "onde": [{"funcao": "rx_crm_receber", "lista": "v_acoes constant text\\[\\] := ARRAY\\[([^\\]]*)\\]"}]},
+    {"nome": "os motivos de adiar", "igual_a": "docs/api/rxsync-maria.v1.json#/components/schemas/CrmAdiada/properties/dados/properties/motivo/enum", "onde": [{"funcao": "rx_crm_receber", "lista": "'motivo', ''\\) NOT IN \\(([^)]*)\\)"}]},
+    {"nome": "as origens do CRM", "igual_a": "docs/api/rxsync-maria.v1.json#/components/schemas/CrmContato/properties/dados/properties/origem/enum", "onde": [{"funcao": "rx_crm_receber", "lista": "'origem', ''\\) NOT IN \\(([^)]*)\\)"}]},
+    {"nome": "os campos da pessoa no CRM", "igual_a": "docs/api/rxsync-maria.v1.json#/components/schemas/CrmContato/properties/pessoa/properties", "onde": [{"funcao": "rx_crm_receber", "lista": "rx_crm_campo_a_mais\\(pes, ARRAY\\[([^\\]]*)\\]"}]}
+  ],
+  "regras": [
+    {
+      "id": "etapa-da-maria",
+      "escopos": ["sql", "n8n"],
+      "sinais": "gu",
+      "procura": "'(?:a_contatar|contatado|agora_nao)'|(?<='contatado', )'sem_resposta'",
+      "porque": "A etapa interna e o ritmo da Maria são dela.",
+      "conserto": "Use o pode_escrever que ela devolver, ou traduza na entrada pelo contrato."
+    },
+    {
+      "id": "porta-da-maria",
+      "escopos": ["sql", "n8n"],
+      "procura": "/webhook/api/v1/|'maria_url'|'maria_eventos_chave'",
+      "porque": "Só a fila dos avisos e a retomada chamam a Maria.",
+      "conserto": "Ponha o aviso na fila (rx_maria_evento_cliente); quem manda é o 44."
+    },
+    {
+      "id": "avx",
+      "escopos": ["sql", "n8n"],
+      "procura": "avxautomacao\\\\?\\.com\\\\?\\.br|x-avx-origem|formulario-avx",
+      "porque": "A AVX é outro projeto.",
+      "conserto": "A entrada da AVX é da Maria. O aviso do e-mail no 41 é a exceção do Jean (DEC-445), com data no ADR 0026."
+    },
+    {
+      "id": "banco-da-maria",
+      "escopos": ["sql", "n8n"],
+      "procura": "\\bml\\.[a-z_]+",
+      "porque": "O banco do outro nunca é lido nem escrito daqui.",
+      "conserto": "Peça pela API dela."
+    }
+  ],
+  "permitidas": [
+    {"regra": "porta-da-maria", "onde": "^rx_maria_(evento|saida_lote)$", "motivo": "A fila dos avisos: grava e monta o que o 44 manda."},
+    {"regra": "porta-da-maria", "onde": "^rx_retomada_lote$", "motivo": "A consulta do 47, antes de escrever a quem parou o cadastro (desligada)."},
+    {"regra": "porta-da-maria", "onde": "^rx_chat_estado$", "motivo": "Só confere se a Maria está ligada, para mostrar o chat do site; não chama nada."},
+    {"regra": "etapa-da-maria", "onde": "^rx_crm_receber$", "motivo": "agora_nao é um código do contrato (crm.atividade): o que a pessoa disse, não a etapa da Maria (DEC-486)."}
+  ]
+}

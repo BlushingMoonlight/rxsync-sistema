@@ -1,0 +1,31 @@
+{
+  "_sobre": "Workflow 46 (sql/274, DEC-486): a saída pelo LEAD- apaga a pessoa do CRM e deixa só o bloqueio e o número. (antes: psql -c \"INSERT INTO config_segredos (nome, valor) VALUES ('maria_saida_chave_sha256', encode(sha256(convert_to(repeat('k', 64), 'UTF8')), 'hex')), ('maria_estado_chave_sha256', encode(sha256(convert_to(repeat('e', 64), 'UTF8')), 'hex')) ON CONFLICT (nome) DO UPDATE SET valor = EXCLUDED.valor\" -c \"UPDATE central_config SET valor = 'SIM' WHERE chave = 'crm_maria'\" -c \"INSERT INTO crm_leads (chave, da_maria, telefone, origem, base_legal, veio_sozinha, acao_id, acao, acao_em) VALUES ('t5500900000101', true, '5500900000101', 'escreveu_primeiro', 'pedido_do_titular', true, 9001, 'retorno', '2026-12-01')\")",
+  "inicio": "Webhook (saída da Maria)",
+  "itens": [
+    {
+      "body": {
+        "versao": 1,
+        "tipo": "pessoa.saiu",
+        "evento_id": "00000000-0000-4000-8000-000000000001",
+        "ocorrido_em": "2026-12-23T09:00:00-03:00",
+        "ref_externa": "LEAD-000001",
+        "pessoa": {
+          "telefone_hmac": "0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        "dados": {
+          "motivo": "pare"
+        }
+      },
+      "headers": {
+        "x-ml-chave": "kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk"
+      }
+    }
+  ],
+  "_espera": [
+    "Código da resposta: 202",
+    "\"leads\":0",
+    "\"saidas\":1",
+    "\"bloqueios\":2"
+  ],
+  "_depois_sql": "SELECT (SELECT count(*)::int FROM crm_leads) AS leads, (SELECT sum(n)::int FROM crm_saidas) AS saidas, (SELECT count(*)::int FROM maria_bloqueados) AS bloqueios"
+}

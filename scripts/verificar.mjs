@@ -166,7 +166,7 @@ for (const f of fs.existsSync('n8n') ? fs.readdirSync('n8n').filter(x => x.endsW
   // Link de conexão com prazo (DEC-094, sql/040). O 23 acha a clínica pela rx_conexao_achar (que dá o prazo) e o "Achar
   // cliente" recusa o link vencido; o 23 não guarda as execuções que dão certo (passam o QR e o token). O link novo vem da
   // rx_conexao_pedir. O "reenviar o link do painel" do 24 saiu com o painel antigo (sql/100, DEC-212).
-  // Só o 22 (fim do onboarding) monta o link conectar.html?t= num workflow; a Central monta no banco.
+  // Nenhum workflow monta o link conectar.html?t= (o 22, que montava, saiu na DEC-472); a Central monta no banco.
   if (/^23 - /.test(w.name)) {
     const n = nome => w.nodes.find(x => x.name === nome) || {};
     if (!/rx_conexao_achar\(\$1::text, \$2::text\)/.test(n('Ler cadastros (link)').parameters?.query || '')) erro(`${f}: o "Ler cadastros (link)" precisa achar a clínica pela rx_conexao_achar(token da conexão, sessão) (DEC-094, DEC-212)`);
@@ -268,7 +268,7 @@ for (const f of fs.existsSync('n8n') ? fs.readdirSync('n8n').filter(x => x.endsW
       classificar(diretas.map(x => x.slice(1, -1)).filter(a => !SEM_SESSAO.includes(a)), 'Porteiro');
     }
   }
-  if (!/^22 - /.test(w.name) && textos.some(t => /conectar\.html\?t=/.test(t))) erro(`${f}: só o 22 monta o link conectar.html?t= (o link novo sai da rx_conexao_pedir ou da Central, DEC-094)`);
+  if (textos.some(t => /conectar\.html\?t=/.test(t))) erro(`${f}: nenhum workflow monta o link conectar.html?t= (o link novo sai da rx_conexao_pedir ou da Central, DEC-094)`);
   // Workflow 13 (assistente de gestão): só lê pacientes. A ferramenta ver_paciente pode chamar paciente_listar e
   // paciente_ver; nenhuma outra ação de paciente (salvar, juntar, excluir, não contatar, importar) pode aparecer aqui.
   if (/^13 - /.test(w.name)) {
@@ -735,7 +735,15 @@ for (const f of fs.existsSync('n8n') ? fs.readdirSync('n8n').filter(x => x.endsW
     // sql/235 (DEC-426): o "Lido" de um aviso vai à rx_central_aviso_lido (que confere a sessão; nível 1, com Desfazer, sem janela).
     const viaLido = new Set([...qExec.matchAll(/WHEN \$1::text = '([a-z_]+)'[^\n]*\n\s*THEN rx_central_aviso_lido\(/g)].map(m => m[1]));
     for (const a of viaLido) if (a !== 'aviso_lido') erro(`${f}: o "Executar ação" manda "${a}" à rx_central_aviso_lido, mas ela só trata o aviso_lido`);
-    for (const a of diretas) if (!tratadas.has(a) && !(viaIa.has(a) && tratadasIa.has(a)) && !viaExtra.has(a) && !viaClinicas.has(a) && !viaLeads.has(a) && !viaInd.has(a) && !viaFalhas.has(a) && !viaLido.has(a)) erro(`${f}: a ação "${a}" está no Porteiro, mas a função rx_central não a trata`);
+    // sql/275 (DEC-485): o CRM dos leads e a previsão vão à rx_central_crm (que confere a sessão, a chave tela_leads_crm e a versão; nível 1
+    // com Desfazer, e o "Pediu para não chamar", que apaga, nível 2 conferido por ela).
+    const antesCrm = qExec.slice(0, Math.max(0, qExec.indexOf('THEN rx_central_crm(')));
+    const viaCrm = new Set(qExec.includes('THEN rx_central_crm(') ? [...(([...antesCrm.matchAll(/WHEN \$1::text IN \(([^)]*)\)/g)].pop() || [])[1] || '').matchAll(/'([a-z_]+)'/g)].map(m => m[1]) : []);
+    const tratadasCrm = new Set([...corpo('rx_central_crm').matchAll(/p_acao\s*=\s*'([a-z_]+)'/g), ...[...corpo('rx_central_crm').matchAll(/p_acao NOT IN \(([^)]*)\)/g)].flatMap(m => [...m[1].matchAll(/'([a-z_]+)'/g)])].map(m => m[1]));
+    for (const a of viaCrm) if (!tratadasCrm.has(a)) erro(`${f}: o "Executar ação" manda "${a}" à rx_central_crm, mas ela não a trata`);
+    if (viaCrm.size && !/rg\.evento = 'crm_mudou'\)\)\s*THEN rx_central_crm\(/.test(qExec)) erro(`${f}: o desfazer do CRM dos leads precisa ir à rx_central_crm (sql/275)`);
+    if (viaCrm.size && !/rx_central_conferir_nivel\('crm_perdido', d, 2\)/.test(corpo('rx_central_crm'))) erro('rx_central_crm: "Pediu para não chamar" apaga: precisa do nível 2 (sql/275)');
+    for (const a of diretas) if (!tratadas.has(a) && !(viaIa.has(a) && tratadasIa.has(a)) && !viaExtra.has(a) && !viaClinicas.has(a) && !viaLeads.has(a) && !viaInd.has(a) && !viaFalhas.has(a) && !viaLido.has(a) && !viaCrm.has(a)) erro(`${f}: a ação "${a}" está no Porteiro, mas a função rx_central não a trata`);
     for (const a of mandaCodigo) if (!preparadas.has(a)) erro(`${f}: a ação "${a}" manda código, mas rx_central_preparar não a trata`);
     // Níveis de confirmação (DEC-066, sql/030): toda ação que muda algo tem um nível na rx_central_niveis. Só ficam sem
     // nível as telas (leitura), a entrada e a sessão.
@@ -748,7 +756,7 @@ for (const f of fs.existsSync('n8n') ? fs.readdirSync('n8n').filter(x => x.endsW
         'cliente', 'dinheiro', 'uso', 'sistema', 'avisos', 'funil', 'sessoes', 'funil_completo', 'registro', 'chaves_api', 'agregados', 'cliente_sensivel']);
       // sql/035 em diante: as leituras da lista fixa rx_central_leituras (a mesma que o banco usa para recusar edição sem nível, DEC-085).
       for (const m of (corpo('rx_central_leituras').match(/ARRAY\[([\s\S]*?)\]/) || [])[1]?.matchAll(/'([a-z_]+)'/g) || []) SEM_NIVEL.add(m[1]);
-      for (const a of diretas) if (!SEM_NIVEL.has(a) && !comNivel.has(a) && !viaIa.has(a) && !viaExtra.has(a) && !viaLeads.has(a) && !viaInd.has(a) && !viaFalhas.has(a) && !viaLido.has(a)) erro(`${f}: a ação "${a}" muda algo, mas não tem nível de confirmação na rx_central_niveis (DEC-066)`);
+      for (const a of diretas) if (!SEM_NIVEL.has(a) && !comNivel.has(a) && !viaIa.has(a) && !viaExtra.has(a) && !viaLeads.has(a) && !viaInd.has(a) && !viaFalhas.has(a) && !viaLido.has(a) && !viaCrm.has(a)) erro(`${f}: a ação "${a}" muda algo, mas não tem nível de confirmação na rx_central_niveis (DEC-066)`);
       for (const a of comNivel) if (!diretas.has(a)) erro(`rx_central_niveis: a ação "${a}" tem nível, mas não está no Porteiro do 04`);
       if (!/v_nivel := rx_central_nivel\(p_acao, d\)/.test(disp)) erro('rx_central: o nível de confirmação precisa ser conferido antes das edições (DEC-066)');
     }
@@ -810,6 +818,35 @@ for (const f of fs.existsSync('n8n') ? fs.readdirSync('n8n').filter(x => x.endsW
   for (const [de, saidas] of Object.entries(w.connections || {})) {
     if (!nos.has(de)) erro(`${f}: ligação sai de um nó que não existe ("${de}")`);
     for (const lista of Object.values(saidas)) for (const s of lista || []) for (const c of s || []) if (!nos.has(c.node)) erro(`${f}: ligação para nó inexistente ("${c.node}")`);
+  }
+}
+// DEC-461: no 10, as três leituras da conversa no Chatwoot tentam de novo (repetir uma leitura não muda nada; sem isso, um
+// soluço deixava o paciente sem resposta), e o que manda mensagem ao paciente nunca tenta (ele receberia em dobro).
+{
+  const w10 = lidos.find(x => x.f.startsWith('10 '));
+  if (w10) {
+    for (const nome of ['Conferir última', 'Buscar histórico', 'Conferir antes de enviar']) {
+      const n = w10.w.nodes.find(x => x.name === nome);
+      if (!n || (n.parameters.method || 'GET') !== 'GET' || n.retryOnFail !== true || !(n.maxTries >= 3)) erro(`${w10.f}: a leitura "${nome}" precisa de nova tentativa (retryOnFail, 3 vezes; DEC-461)`);
+    }
+    for (const n of w10.w.nodes.filter(x => /httpRequest$/.test(x.type) && x.parameters.method === 'POST' && /\/messages\b/.test(String(x.parameters.url || ''))))
+      if (n.retryOnFail) erro(`${w10.f}: o "${n.name}" manda mensagem na conversa e não pode ter nova tentativa (sairia em dobro; DEC-461)`);
+  }
+}
+// DEC-462: os e-mails de dinheiro e de contrato saem só pelo 33, que confere a prova do Resend. Quem ainda fala direto com o
+// Resend no 24, 25, 30 e 31 está na lista (o teste grátis, as conversas, os Termos e o mês grátis, cada um com a sua conferência).
+// E a data do aviso de atraso, da qual conta a suspensão, só nasce na rx_email_gravar: os workflows só a limpam.
+{
+  const DIRETO = { '24': [], '25': ['Enviar aviso', 'Enviar cobrança', 'Enviar confirmação', 'Enviar e-mail da jornada', 'Enviar aviso dos Termos'], '30': [], '31': ['Enviar conversas', 'Enviar e-mail do mês grátis'] };
+  for (const { f, w } of lidos) {
+    const n2 = f.slice(0, 2);
+    if (DIRETO[n2]) for (const n of w.nodes) if (/api\.resend\.com/.test(String(n.parameters?.url || '')) && !DIRETO[n2].includes(n.name)) erro(`${f}: o "${n.name}" fala direto com o Resend; e-mail de dinheiro ou de contrato sai pelo 33 (DEC-462)`);
+    if (n2 === '33') {
+      caminhoDeSubworkflow(w, f, 'Pedido de outro workflow', ['Devolver o resultado'], ['StNMIaFCMLq9KHJM', 'eqPdMwnFUPvwpkcm', 'veCCSllVe0DOZuNg', 'uJqOEwd5Xw7aeMVv']);
+      const h = w.nodes.find(n => n.name === 'Enviar pelo Resend');
+      if (!JSON.stringify(h?.parameters?.headerParameters || '').includes('Idempotency-Key')) erro(`${f}: o "Enviar pelo Resend" precisa da chave de idempotência (sem ela, a nova tentativa mandaria dois; DEC-462)`);
+    }
+    for (const n of w.nodes) if (/postgres$/.test(n.type) && /inadimplencia_aviso/.test(JSON.stringify(n.parameters).replace(/inadimplencia_aviso\\*": \(v => v == null \? '' : v\)\(\\*"\\*"\)/g, ''))) erro(`${f}: o "${n.name}" grava a data do aviso de atraso; ela só nasce com o e-mail confirmado (rx_email_gravar, DEC-462)`);
   }
 }
 // Sub-workflow chamado por outro (nó "Executar workflow") precisa estar "active": true: o n8n recusa ligar quem chama um
@@ -957,6 +994,16 @@ if (base) {
   }
   if (avisos) console.log(`⚠️ ${avisos} arquivo(s) mudaram sem a página do mapa (só aviso, não bloqueia).`);
 }
+// Função do banco fora do mapa (DEC-008): a que os sql/ criam, não apagam depois, e nenhuma página de docs/mapa cita. Só
+// avisa, como o aviso de cima.
+if (fs.existsSync('sql') && fs.existsSync('docs/mapa')) {
+  const vivas = new Map(), mapa = fs.readdirSync('docs/mapa').filter(f => f.endsWith('.md')).map(f => fs.readFileSync('docs/mapa/' + f, 'utf8')).join('\n');
+  for (const f of fs.readdirSync('sql').filter(x => x.endsWith('.sql')).sort())
+    for (const m of fs.readFileSync('sql/' + f, 'utf8').replace(/--[^\n]*/g, '').matchAll(/\b(CREATE(?:\s+OR\s+REPLACE)?|DROP)\s+FUNCTION\s+(?:IF\s+EXISTS\s+)?(?:public\.)?(rx_\w+)/gi))
+      if (/^DROP/i.test(m[1])) vivas.delete(m[2]); else vivas.set(m[2], f);
+  const fora = [...vivas].filter(([nome]) => !new RegExp('\\b' + nome + '\\b').test(mapa));
+  for (const [nome, f] of fora) console.log(`::warning title=Mapa::a função ${nome} (sql/${f}) não está em nenhuma página de docs/mapa. Acrescente em docs/mapa/banco.md.`);
+}
 // Importação da agenda (DEC-093): a última versão do gatilho dos avisos (rx_aviso_agenda) ignora a consulta importada.
 {
   let t = '';
@@ -986,7 +1033,8 @@ for (const x of fs.existsSync('sql') ? fs.readdirSync('sql').filter(x => /^\d{3}
   const t = fs.readFileSync(path.join('sql', x), 'utf8').replace(/--[^\n]*/g, '').replace(/'- Lugares da Central[^\n]*/g, '');
   if (/CREATE\s+(TABLE|OR REPLACE FUNCTION|FUNCTION)\s+(IF NOT EXISTS\s+)?(public\.)?(prosp_|rx_prosp_|rx_central_prosp)/i.test(t)) erro(`sql/${x}: cria tabela ou função da prospecção, que saiu (DEC-224)`);
   for (const m of t.matchAll(/CREATE OR REPLACE FUNCTION (?:public\.)?(\w+)\([\s\S]*?\$(\w*)\$([\s\S]*?)\$\2\$/g))
-    if (/prosp|origem_clique|origem_campanha/i.test(m[3])) erro(`sql/${x}: a função ${m[1]} cita a prospecção, que saiu (DEC-224)`);
+    // sql/274 (DEC-486): prospeccao_pausada é um código do contrato, o motivo com que a Maria adia uma ação dela.
+    if (/prosp|origem_clique|origem_campanha/i.test(m[3].replace(/'prospeccao_pausada'/g, ''))) erro(`sql/${x}: a função ${m[1]} cita a prospecção, que saiu (DEC-224)`);
 }
 // DEC-405 (sql/221): a rx_aplicar_sql pega a trava (um pedido de cada vez) antes de olhar o deploy_sql.
 { const t = ultimaFuncao('rx_aplicar_sql'), i = t.indexOf("pg_advisory_xact_lock(hashtext('rx_aplicar_sql'))");

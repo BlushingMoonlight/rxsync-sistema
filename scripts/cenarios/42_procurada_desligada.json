@@ -1,0 +1,32 @@
+{
+  "_sobre": "Workflow 42 (sql/274, DEC-487): quem a Maria procurou é recusado enquanto a crm_procurados estiver desligada, e nada é guardado. (antes: psql -c \"INSERT INTO config_segredos (nome, valor) VALUES ('maria_saida_chave_sha256', encode(sha256(convert_to(repeat('k', 64), 'UTF8')), 'hex')), ('maria_estado_chave_sha256', encode(sha256(convert_to(repeat('e', 64), 'UTF8')), 'hex')) ON CONFLICT (nome) DO UPDATE SET valor = EXCLUDED.valor\" -c \"UPDATE central_config SET valor = 'SIM' WHERE chave = 'crm_maria'\")",
+  "inicio": "Webhook (CRM da Maria)",
+  "itens": [
+    {
+      "body": {
+        "versao": 1,
+        "tipo": "crm.contato",
+        "evento_id": "00000000-0000-4000-8000-000000000001",
+        "ocorrido_em": "2026-12-20T10:00:00-03:00",
+        "pessoa": {
+          "telefone": "5500900000101",
+          "nome": "Irene"
+        },
+        "dados": {
+          "origem": "procurada",
+          "origem_detalhe": "google",
+          "base_legal": "legitimo_interesse"
+        }
+      },
+      "headers": {
+        "x-ml-chave": "kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk"
+      }
+    }
+  ],
+  "_espera": [
+    "Código da resposta: 403",
+    "procurados_desligado",
+    "[]"
+  ],
+  "_depois_sql": "SELECT * FROM crm_leads"
+}

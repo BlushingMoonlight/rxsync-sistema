@@ -1,10 +1,10 @@
 {
-  "_sobre": "Workflow 31 (DEC-455): a cobrança vencida é a taxa de implantação. Esperado: o aviso de atraso é gravado no cadastro como sempre, e nada vai à Maria, porque o texto dela fala da mensalidade. (antes: psql -c \"INSERT INTO cadastro (cliente_id, status, ativo, modalidade, telefone, representante_nome, email) VALUES ('CLI-PIX', 'Ativo', 'SIM', 'contratado', '48900003101', 'Pessoa Inventada', 'pix@clinica.test') ON CONFLICT (cliente_id) DO NOTHING\" -c \"INSERT INTO config_segredos (nome, valor) VALUES ('maria_url', 'https://maria.exemplo.test/webhook/api/v1/eventos'), ('maria_eventos_chave', 'chave-de-teste-dos-cenarios') ON CONFLICT (nome) DO UPDATE SET valor = EXCLUDED.valor\" -c \"UPDATE central_config SET valor = valor || ',cobranca.atrasada' WHERE chave = 'maria_eventos'\")",
+  "_sobre": "Workflow 31 (DEC-455): a cobrança vencida é a taxa de implantação. Esperado: o aviso de atraso vai ao 33 como sempre, sem o link da Maria: nada vai a ela, porque o texto dela fala da mensalidade. (antes: psql -c \"INSERT INTO cadastro (cliente_id, status, ativo, modalidade, telefone, representante_nome, email) VALUES ('CLI-PIX', 'Ativo', 'SIM', 'contratado', '48900003101', 'Pessoa Inventada', 'pix@clinica.test') ON CONFLICT (cliente_id) DO NOTHING\" -c \"INSERT INTO config_segredos (nome, valor) VALUES ('maria_url', 'https://maria.exemplo.test/webhook/api/v1/eventos'), ('maria_eventos_chave', 'chave-de-teste-dos-cenarios') ON CONFLICT (nome) DO UPDATE SET valor = EXCLUDED.valor\" -c \"UPDATE central_config SET valor = valor || ',cobranca.atrasada' WHERE chave = 'maria_eventos'\")",
   "_ambiente": {
     "SIMULAR_AGORA": "@DIA+5@T12:00:00-03:00"
   },
   "inicio": "Decidir",
-  "ate": "Gravar aviso de atraso",
+  "ate": "Enviar aviso de atraso",
   "itens": [
     {}
   ],
@@ -49,12 +49,15 @@
     ]
   },
   "_espera": [
-    "\"linhas\":1",
-    "\"maria\":null",
-    "Banco depois: []"
+    "sub-workflow nome:33 - Financeiro - Enviar e-mail",
+    "\"status\":\"Ativo\"",
+    "\"link_maria\":\"\"",
+    "\"vencimento\":\"@DIA+0@\"",
+    "Banco depois: [{\"aviso\":\"\",\"maria\":0}]"
   ],
   "_nao_espera": [
-    "cobranca.atrasada\""
+    "api.resend.com"
   ],
-  "_depois_sql": "SELECT tipo, ref_externa, corpo->'dados'->>'dias' AS dias, rx_central_hoje() - (corpo->'dados'->>'vencimento')::date AS venceu, corpo->'dados'->>'link_pagamento' AS link, corpo->'pessoa'->>'telefone' AS tel FROM maria_saida WHERE tipo = 'cobranca.atrasada'"
+  "_depois_sql": "SELECT COALESCE(inadimplencia_aviso, '') AS aviso, (SELECT count(*)::int FROM maria_saida WHERE tipo = 'cobranca.atrasada') AS maria FROM cadastro WHERE cliente_id = 'CLI-PIX'",
+  "mostrar_corpo_http": true
 }

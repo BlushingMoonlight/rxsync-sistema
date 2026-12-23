@@ -130,7 +130,7 @@ Fornecedores comuns a várias operações:
   aviso da equipe, usuários do painel, aprovação do responsável técnico.
 - **Finalidade:** configurar a assistente e provar a aprovação do conteúdo.
 - **Base legal (Política diz):** art. 7º, V e VI.
-- **Onde fica:** `cadastro`, `faq`, `grade_horarios` (workflows 21, 22 e 23); Evolution e Chatwoot (instância e caixa de
+- **Onde fica:** `cadastro`, `faq`, `grade_horarios` (workflows 21, 23, 24 e 29); Evolution e Chatwoot (instância e caixa de
   entrada).
 - **Prazo:** Política: cadastro iniciado e nunca conectado pode ser eliminado em 30 dias; resto como C6. Código:
   `rx_clinica_apagar` depois de 30 dias parado (25) ou 15 dias depois do fim; o cadastro fica (#73).
@@ -152,6 +152,9 @@ Fornecedores comuns a várias operações:
 - **O e-mail do mês grátis (DEC-454, `sql/255`):** à clínica que indicou outra, no e-mail do cadastro, pelo Resend (fora do
   Brasil). Não diz qual clínica foi indicada nem valores. A `indicacao_emails` guarda só as tentativas, o envio e o id do
   Resend, sem endereço nem nome, e sai junto com a indicação.
+- **Os e-mails de dinheiro e de contrato (DEC-462, `sql/261`):** à clínica, no e-mail do cadastro, pelo Resend (fora do Brasil), como
+  antes. A `emails_saida` guarda o endereço e o texto só até o envio, no máximo 23 horas; depois, fica a prova (o tipo, a clínica, o
+  assunto, a hora e o id do Resend), sem nome nem endereço.
 - **O aviso de atraso à Maria (DEC-455, `sql/256`):** o atendimento automatizado da RXSync recebe o nome, o WhatsApp e o e-mail do
   responsável, o nome da clínica, o vencimento, os dias de atraso e o link da fatura, nunca o valor, para lembrar o pagamento uma vez.
   O cancelamento (só se era teste grátis) e os dias sem uso (só o número) vão do mesmo jeito, nunca com dado de paciente. Base legal: art. 7º, V (os Termos, cláusula
@@ -315,3 +318,21 @@ saiu e a Política v23 deixou de descrever a demonstração por link. O número 
 - **Medidas:** nasceu desligado e ligou pelo `sql/185`, depois da Política v37 (a chave `maria_lead_atualizado`, só
   por SQL num PR); a chave da Maria só em
   SHA-256; só o lead que a RXSync mandou à Maria; o 48 não guarda execuções.
+
+## C18. O CRM dos leads (DEC-485 e DEC-486; desligado)
+
+- **Titulares:** quem pediu contato pelo site, criou conta ou escreveu primeiro no WhatsApp da RXSync. Quem a Maria procurou só entra com a
+  chave `crm_procurados`. Ela e a `crm_maria` só ligam com a Política v43 no ar (DEC-487).
+- **Dados:** a etapa, quem cuida, a próxima ação e a data, o que aconteceu (de lista fechada, com a hora), por que se perdeu, o plano provável, o
+  preço combinado e a nota curta do Jean. De quem escreveu primeiro, também o nome, a clínica, o WhatsApp, a cidade e a especialidade. Nunca o
+  texto da conversa nem dado de paciente.
+- **Finalidade:** saber em que ponto está cada contato, quem fala com a pessoa e quando.
+- **Base legal:** art. 7º, V (o pedido da pessoa) e IX (acompanhar o contato), Política, seção 3.
+- **Onde fica:** `crm_leads` e `crm_atividades` (`sql/273`), em São Paulo. O nome de quem veio pelo site não é copiado: fica na fonte. A coluna `chave`
+  guarda o telefone (ou o e-mail), para juntar a pessoa, e sai com a linha.
+- **Prazo:** 6 meses depois do último contato; 90 dias o que a Maria conta de quem veio pelo site; o resto sai com a fonte (o 03,
+  `rx_crm_limpar`).
+- **"Pare" e "esquecer":** apagam na hora, aqui e na Maria; fica só o código que não deixa ler o número (`rx_crm_esquecer`).
+- **Compartilhamento:** nenhum fora da RXSync; a Maria é operada pelo Jean em nome dela, e recebe só códigos, datas e o preço que ela mandou.
+- **Fora do Brasil:** não.
+- **Teste de balanceamento:** [lead-maria-balanceamento.md](lead-maria-balanceamento.md), a parte do CRM.
