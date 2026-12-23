@@ -1,0 +1,39 @@
+{
+  "_sobre": "Workflow 33 (DEC-462): o Resend responde sem o id do envio. Esperado: não conta como enviado, com o motivo guardado. Clínica inventada. (antes: psql -c \"INSERT INTO cadastro (cliente_id, nome_exibicao, email, status, ativo, modalidade, telefone, representante_nome) VALUES ('CLI-T261-A', 'Clínica Exemplo A', 'a@exemplo.invalid', 'Ativo', 'SIM', 'contratado', '48900003101', 'Pessoa Inventada')\")",
+  "inicio": "Pedido de outro workflow",
+  "itens": [
+    {
+      "chave": "atraso-CLI-T261-A-@DIA+0@",
+      "tipo": "atraso",
+      "cliente_id": "CLI-T261-A",
+      "para": "a@exemplo.invalid",
+      "assunto": "Pagamento em atraso — RXSync",
+      "html": "<p>texto inventado</p>",
+      "contexto": {
+        "status": "Ativo",
+        "vencimento": "@DIA-5@",
+        "link_maria": "https://sandbox.asaas.com/i/pay_a"
+      }
+    }
+  ],
+  "mostrar_corpo_http": true,
+  "seguir": true,
+  "simular": {
+    "Enviar pelo Resend": [
+      {
+        "statusCode": 422,
+        "name": "validation_error",
+        "message": "recusa inventada"
+      }
+    ]
+  },
+  "_depois_sql": "SELECT COALESCE(c.inadimplencia_aviso, '') = to_char(rx_central_hoje(), 'YYYY-MM-DD') AS conta, m.enviado_em IS NOT NULL AS enviado, m.resend_id, m.ultimo_erro, m.tentativas, m.html = '' AS limpo FROM cadastro c LEFT JOIN emails_saida m ON m.cliente_id = c.cliente_id WHERE c.cliente_id = 'CLI-T261-A'",
+  "_espera": [
+    "\"saiu\":false",
+    "(recusa inventada)",
+    "\"conta\":false,\"enviado\":false"
+  ],
+  "_nao_espera": [
+    "\"saiu\":true"
+  ]
+}

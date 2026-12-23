@@ -496,33 +496,6 @@
       }
     },
     {
-      "id": "92e5dd63-0b39-4aaf-b198-4aa4fb6f6c2c",
-      "name": "Gravar aviso de atraso",
-      "type": "n8n-nodes-base.postgres",
-      "typeVersion": 2.5,
-      "retryOnFail": true,
-      "maxTries": 3,
-      "waitBetweenTries": 2000,
-      "position": [
-        1632,
-        16
-      ],
-      "parameters": {
-        "operation": "executeQuery",
-        "query": "-- O aviso de atraso (Cláusula 11.7) e, na mesma transação, o cobranca.atrasada para a Maria (sql/135, DEC-279: só com o tipo\n-- ligado na maria_eventos; com os dias e o link oficial da cobrança mais antiga; a taxa de implantação vai sem link, e sem link\n-- não há evento, DEC-455; nunca derruba o aviso).\nSELECT rx_tabela_atualizar('cadastro', 'cliente_id', $1::jsonb) AS linhas, rx_maria_cobranca_atrasada($2, $3::int, $4) AS maria;",
-        "options": {
-          "queryBatching": "independently",
-          "queryReplacement": "={{ [ JSON.stringify({ \"cliente_id\": (v => v == null ? '' : v)(($json.cliente_id)), \"inadimplencia_aviso\": (v => v == null ? '' : v)(($json.hoje)) }), String($json.cliente_id || ''), Number($json.atraso) || 0, String($json.link_maria || '') ] }}"
-        }
-      },
-      "credentials": {
-        "postgres": {
-          "id": "y4Xsufqpm5xfLr96",
-          "name": "Postgres RXSync"
-        }
-      }
-    },
-    {
       "id": "0a5226bc-8680-49a0-8993-0ede3acad207",
       "name": "E-mail de aviso de atraso",
       "type": "n8n-nodes-base.code",
@@ -539,27 +512,110 @@
     {
       "id": "2ea933a0-4208-41c2-93d5-f5d5b6e7631a",
       "name": "Enviar aviso de atraso",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.3,
       "onError": "continueRegularOutput",
       "position": [
         2080,
         16
       ],
       "parameters": {
-        "method": "POST",
-        "url": "https://api.resend.com/emails",
-        "authentication": "genericCredentialType",
-        "genericAuthType": "httpHeaderAuth",
-        "sendBody": true,
-        "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ from: 'RXSync <contato@rxsync.com.br>', to: [$('E-mail de aviso de atraso').item.json.email], reply_to: 'contato@rxsync.com.br', subject: $('E-mail de aviso de atraso').item.json.assunto, html: $('E-mail de aviso de atraso').item.json.corpo }) }}",
-        "options": {}
-      },
-      "credentials": {
-        "httpHeaderAuth": {
-          "id": "go96Vh6kalFyVktS",
-          "name": "Resend"
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "nome:33 - Financeiro - Enviar e-mail"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "chave": "={{ 'atraso-' + $('O que fazer?').item.json.cliente_id + '-' + $('O que fazer?').item.json.hoje }}",
+            "tipo": "atraso",
+            "cliente_id": "={{ $('O que fazer?').item.json.cliente_id }}",
+            "para": "={{ $('E-mail de aviso de atraso').item.json.email }}",
+            "assunto": "={{ $('E-mail de aviso de atraso').item.json.assunto }}",
+            "html": "={{ $('E-mail de aviso de atraso').item.json.corpo }}",
+            "contexto": "={{ ({ status: 'Ativo', vencimento: $('O que fazer?').item.json.vencimento, link_maria: $('O que fazer?').item.json.link_maria || '' }) }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "chave",
+              "displayName": "chave",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "tipo",
+              "displayName": "tipo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "cliente_id",
+              "displayName": "cliente_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "para",
+              "displayName": "para",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "assunto",
+              "displayName": "assunto",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "html",
+              "displayName": "html",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "contexto",
+              "displayName": "contexto",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "object",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "mode": "each",
+        "options": {
+          "waitForSubWorkflow": true
         }
       }
     },
@@ -585,7 +641,7 @@
           "mappingMode": "defineBelow",
           "value": {
             "categoria": "financeiro",
-            "texto": "=⏰ Aviso de suspensão enviado\n\n{{ $('O que fazer?').item.json.nome_exibicao }} ({{ $('O que fazer?').item.json.cliente_id }})\nAtraso: {{ $('O que fazer?').item.json.atraso }} dias · R$ {{ $('O que fazer?').item.json.total }}\nSe não pagar, a assistente é suspensa em {{ $('O que fazer?').item.json.suspende_em }}."
+            "texto": "={{ $json.saiu ? '⏰ Aviso de suspensão enviado' : '⚠️ O aviso de suspensão NÃO saiu' }}\n\n{{ $('O que fazer?').item.json.nome_exibicao }} ({{ $('O que fazer?').item.json.cliente_id }})\nAtraso: {{ $('O que fazer?').item.json.atraso }} dias · R$ {{ $('O que fazer?').item.json.total }}\n{{ $json.saiu ? 'Se não pagar, a assistente é suspensa em ' + $('O que fazer?').item.json.suspende_em + '.' : ($json.aviso || 'Não deu para mandar nem guardar o e-mail à clínica: confira no Resend e mande à mão.') + ' Sem o aviso, a clínica não é suspensa.' }}"
           },
           "matchingColumns": [],
           "schema": [
@@ -673,27 +729,110 @@
     {
       "id": "1e018368-72ae-46e5-802f-de771f0785c3",
       "name": "Enviar suspensão",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.3,
       "onError": "continueRegularOutput",
       "position": [
         2080,
         208
       ],
       "parameters": {
-        "method": "POST",
-        "url": "https://api.resend.com/emails",
-        "authentication": "genericCredentialType",
-        "genericAuthType": "httpHeaderAuth",
-        "sendBody": true,
-        "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ from: 'RXSync <contato@rxsync.com.br>', to: [$('E-mail de suspensão').item.json.email], reply_to: 'contato@rxsync.com.br', subject: $('E-mail de suspensão').item.json.assunto, html: $('E-mail de suspensão').item.json.corpo }) }}",
-        "options": {}
-      },
-      "credentials": {
-        "httpHeaderAuth": {
-          "id": "go96Vh6kalFyVktS",
-          "name": "Resend"
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "nome:33 - Financeiro - Enviar e-mail"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "chave": "={{ 'suspensao-' + $('O que fazer?').item.json.cliente_id + '-' + $('O que fazer?').item.json.hoje }}",
+            "tipo": "suspensao",
+            "cliente_id": "={{ $('O que fazer?').item.json.cliente_id }}",
+            "para": "={{ $('E-mail de suspensão').item.json.email }}",
+            "assunto": "={{ $('E-mail de suspensão').item.json.assunto }}",
+            "html": "={{ $('E-mail de suspensão').item.json.corpo }}",
+            "contexto": "={{ ({ status: 'Suspenso' }) }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "chave",
+              "displayName": "chave",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "tipo",
+              "displayName": "tipo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "cliente_id",
+              "displayName": "cliente_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "para",
+              "displayName": "para",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "assunto",
+              "displayName": "assunto",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "html",
+              "displayName": "html",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "contexto",
+              "displayName": "contexto",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "object",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "mode": "each",
+        "options": {
+          "waitForSubWorkflow": true
         }
       }
     },
@@ -719,7 +858,7 @@
           "mappingMode": "defineBelow",
           "value": {
             "categoria": "financeiro",
-            "texto": "=⛔ Assistente suspensa por falta de pagamento\n\n{{ $('O que fazer?').item.json.nome_exibicao }} ({{ $('O que fazer?').item.json.cliente_id }})\nAtraso: {{ $('O que fazer?').item.json.atraso }} dias · R$ {{ $('O que fazer?').item.json.total }}\n\nQuando pagar, ela volta ao ar sozinha."
+            "texto": "=⛔ Assistente suspensa por falta de pagamento\n\n{{ $('O que fazer?').item.json.nome_exibicao }} ({{ $('O que fazer?').item.json.cliente_id }})\nAtraso: {{ $('O que fazer?').item.json.atraso }} dias · R$ {{ $('O que fazer?').item.json.total }}\n\nQuando pagar, ela volta ao ar sozinha.{{ $json.saiu ? '' : '\\n\\n⚠️ ' + ($json.aviso || 'Não deu para mandar nem guardar o e-mail à clínica: confira no Resend e mande à mão.') }}"
           },
           "matchingColumns": [],
           "schema": [
@@ -807,27 +946,110 @@
     {
       "id": "eee6b93f-3b95-4b2a-b490-732e2a316b93",
       "name": "Enviar reativação",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.3,
       "onError": "continueRegularOutput",
       "position": [
         2080,
         400
       ],
       "parameters": {
-        "method": "POST",
-        "url": "https://api.resend.com/emails",
-        "authentication": "genericCredentialType",
-        "genericAuthType": "httpHeaderAuth",
-        "sendBody": true,
-        "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ from: 'RXSync <contato@rxsync.com.br>', to: [$('E-mail de reativação').item.json.email], reply_to: 'contato@rxsync.com.br', subject: $('E-mail de reativação').item.json.assunto, html: $('E-mail de reativação').item.json.corpo }) }}",
-        "options": {}
-      },
-      "credentials": {
-        "httpHeaderAuth": {
-          "id": "go96Vh6kalFyVktS",
-          "name": "Resend"
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "nome:33 - Financeiro - Enviar e-mail"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "chave": "={{ 'reativacao-' + $('O que fazer?').item.json.cliente_id + '-' + $('O que fazer?').item.json.hoje }}",
+            "tipo": "reativacao",
+            "cliente_id": "={{ $('O que fazer?').item.json.cliente_id }}",
+            "para": "={{ $('E-mail de reativação').item.json.email }}",
+            "assunto": "={{ $('E-mail de reativação').item.json.assunto }}",
+            "html": "={{ $('E-mail de reativação').item.json.corpo }}",
+            "contexto": "={{ ({ status: 'Ativo' }) }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "chave",
+              "displayName": "chave",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "tipo",
+              "displayName": "tipo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "cliente_id",
+              "displayName": "cliente_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "para",
+              "displayName": "para",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "assunto",
+              "displayName": "assunto",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "html",
+              "displayName": "html",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "contexto",
+              "displayName": "contexto",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "object",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "mode": "each",
+        "options": {
+          "waitForSubWorkflow": true
         }
       }
     },
@@ -853,7 +1075,7 @@
           "mappingMode": "defineBelow",
           "value": {
             "categoria": "financeiro",
-            "texto": "=✅ Pagamento em dia, assistente de volta ao ar\n\n{{ $('O que fazer?').item.json.nome_exibicao }} ({{ $('O que fazer?').item.json.cliente_id }})"
+            "texto": "=✅ Pagamento em dia, assistente de volta ao ar\n\n{{ $('O que fazer?').item.json.nome_exibicao }} ({{ $('O que fazer?').item.json.cliente_id }}){{ $json.saiu ? '' : '\\n\\n⚠️ ' + ($json.aviso || 'Não deu para mandar nem guardar o e-mail à clínica: confira no Resend e mande à mão.') }}"
           },
           "matchingColumns": [],
           "schema": [
@@ -1131,27 +1353,110 @@
     {
       "id": "3e8cbf70-ed2c-45df-88d7-0bef34ef3ea0",
       "name": "Enviar cancelamento",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.3,
       "onError": "continueRegularOutput",
       "position": [
         2304,
         1168
       ],
       "parameters": {
-        "method": "POST",
-        "url": "https://api.resend.com/emails",
-        "authentication": "genericCredentialType",
-        "genericAuthType": "httpHeaderAuth",
-        "sendBody": true,
-        "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ from: 'RXSync <contato@rxsync.com.br>', to: [$('E-mail de cancelamento').item.json.email], reply_to: 'contato@rxsync.com.br', subject: $('E-mail de cancelamento').item.json.assunto, html: $('E-mail de cancelamento').item.json.corpo }) }}",
-        "options": {}
-      },
-      "credentials": {
-        "httpHeaderAuth": {
-          "id": "go96Vh6kalFyVktS",
-          "name": "Resend"
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "nome:33 - Financeiro - Enviar e-mail"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "chave": "={{ 'cancelamento-' + $('O que fazer?').item.json.cliente_id + '-' + $('O que fazer?').item.json.hoje }}",
+            "tipo": "cancelamento",
+            "cliente_id": "={{ $('O que fazer?').item.json.cliente_id }}",
+            "para": "={{ $('E-mail de cancelamento').item.json.email }}",
+            "assunto": "={{ $('E-mail de cancelamento').item.json.assunto }}",
+            "html": "={{ $('E-mail de cancelamento').item.json.corpo }}",
+            "contexto": "={{ ({ status: 'Cancelado' }) }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "chave",
+              "displayName": "chave",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "tipo",
+              "displayName": "tipo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "cliente_id",
+              "displayName": "cliente_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "para",
+              "displayName": "para",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "assunto",
+              "displayName": "assunto",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "html",
+              "displayName": "html",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "contexto",
+              "displayName": "contexto",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "object",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "mode": "each",
+        "options": {
+          "waitForSubWorkflow": true
         }
       }
     },
@@ -1177,7 +1482,7 @@
           "mappingMode": "defineBelow",
           "value": {
             "categoria": "financeiro",
-            "texto": "=👋 Contrato encerrado\n\n{{ $('O que fazer?').item.json.nome_exibicao }} ({{ $('O que fazer?').item.json.cliente_id }})\n{{ (() => { const s = Number(($('Cancelar assinatura no Asaas').item.json || {}).statusCode); return !$('O que fazer?').item.json.asaas_assinatura_id || (s >= 200 && s < 300) || s === 404 ? 'Assinatura cancelada no Asaas e assistente desligada.' : '⚠️ O Asaas NÃO cancelou a assinatura (código ' + (s || 'sem resposta') + '). A assistente foi desligada; o 31 tenta cancelar de novo todo dia, e os dados só são apagados depois (DEC-120).'; })() }}{{ $('O que fazer?').item.json.asaas_taxa_id ? '\\nHá uma cobrança da Implantação completa no Asaas (' + $('O que fazer?').item.json.asaas_taxa_id + '): confira se está em aberto e decida (não é cancelada sozinha).' : '' }}\nWhatsApp desconectado: {{ ($('Desconectar WhatsApp').item.json.statusCode >= 200 && $('Desconectar WhatsApp').item.json.statusCode < 300) || $('Desconectar WhatsApp').item.json.statusCode === 404 ? 'sim' : 'NÃO (código ' + $('Desconectar WhatsApp').item.json.statusCode + '), desconecte na mão' }}. Painel e link de conexão desativados.\n\nCobranças já vencidas continuam em aberto no Asaas. Se for anual com permanência, confira a recomposição da cláusula 18.4.\nOs dados ficam guardados 15 dias para exportação (cláusula 19.2) e são apagados sozinhos em {{ $('O que fazer?').item.json.apagar_em }}. Se o cliente pedir cópia do histórico, exporte antes dessa data."
+            "texto": "=👋 Contrato encerrado\n\n{{ $('O que fazer?').item.json.nome_exibicao }} ({{ $('O que fazer?').item.json.cliente_id }})\n{{ (() => { const s = Number(($('Cancelar assinatura no Asaas').item.json || {}).statusCode); return !$('O que fazer?').item.json.asaas_assinatura_id || (s >= 200 && s < 300) || s === 404 ? 'Assinatura cancelada no Asaas e assistente desligada.' : '⚠️ O Asaas NÃO cancelou a assinatura (código ' + (s || 'sem resposta') + '). A assistente foi desligada; o 31 tenta cancelar de novo todo dia, e os dados só são apagados depois (DEC-120).'; })() }}{{ $('O que fazer?').item.json.asaas_taxa_id ? '\\nHá uma cobrança da Implantação completa no Asaas (' + $('O que fazer?').item.json.asaas_taxa_id + '): confira se está em aberto e decida (não é cancelada sozinha).' : '' }}\nWhatsApp desconectado: {{ ($('Desconectar WhatsApp').item.json.statusCode >= 200 && $('Desconectar WhatsApp').item.json.statusCode < 300) || $('Desconectar WhatsApp').item.json.statusCode === 404 ? 'sim' : 'NÃO (código ' + $('Desconectar WhatsApp').item.json.statusCode + '), desconecte na mão' }}. Painel e link de conexão desativados.\n\nCobranças já vencidas continuam em aberto no Asaas. Se for anual com permanência, confira a recomposição da cláusula 18.4.\nOs dados ficam guardados 15 dias para exportação (cláusula 19.2) e são apagados sozinhos em {{ $('O que fazer?').item.json.apagar_em }}. Se o cliente pedir cópia do histórico, exporte antes dessa data.{{ $('O que fazer?').item.json.sem_email === true || $json.saiu ? '' : '\\n\\n⚠️ ' + ($json.aviso || 'Não deu para mandar nem guardar o e-mail à clínica: confira no Resend e mande à mão.') }}"
           },
           "matchingColumns": [],
           "schema": [
@@ -3356,7 +3661,7 @@
     },
     {
       "parameters": {
-        "jsCode": "// DEC-349 (sql/192): o último ramo de cada gatilho (o n8n 1.x roda os ramos de cima para baixo, um inteiro antes do outro,\n// e para no erro). Devolve os nós que rodaram nesta execução: a rodada só conta para a falha aberta cujo nó está entre\n// eles (o caminho dela; o outro gatilho, outra ação do webhook ou o sub-workflow não fecham a falha de um caminho quebrado).\n// NOS: os nós que \"continuam se falhar\", [nó, saída de erro] (0 = o item com o campo error na saída normal; N = a saída de\n// erro N): se um deles falhou, a rodada não é sucesso. TODOS: os nós do workflow. As duas listas são geradas; o\n// verificar.mjs confere. PORTA: a chamada sem assinatura ou token certo nunca conta (DEC-119).\nconst NOS = [[\"Enviar aviso de atraso\",0],[\"Notificar (aviso de atraso)\",0],[\"Enviar suspensão\",0],[\"Notificar (suspenso)\",0],[\"Enviar reativação\",0],[\"Notificar (reativado)\",0],[\"Notificar (atraso na implantação)\",0],[\"Notificar (30 dias)\",0],[\"Cancelar assinatura no Asaas\",0],[\"Enviar cancelamento\",0],[\"Notificar (cancelado)\",0],[\"Atualizar valor no Asaas\",0],[\"Notificar (valor atualizado)\",0],[\"Notificar (resumo do dia)\",0],[\"Desconectar WhatsApp\",0],[\"Apagar agenda no Postgres\",0],[\"Notificar (dados apagados)\",0],[\"Notificar (falha na exclusão)\",0],[\"Ler cobranças do Asaas\",0],[\"Gravar foto do Asaas\",0],[\"Pedir ao Asaas (GET)\",0],[\"Pedir ao Asaas (POST)\",0],[\"Pedir ao Asaas (DELETE)\",0],[\"Notificar (pedido ao Asaas)\",0],[\"Recancelar no Asaas\",0],[\"Notificar (recancelamento)\",0],[\"Ler assinatura no Asaas\",0],[\"Notificar (valor não atualizado)\",0],[\"Montar arquivo das conversas\",0],[\"Enviar conversas\",0],[\"Notificar (conversas)\",0],[\"Ler token do Chatwoot (contatos)\",0],[\"Achar contatos da clínica\",0],[\"Filtrar contatos protegidos\",0],[\"Apagar contatos da clínica\",0],[\"Notificar (contatos do Chatwoot)\",0],[\"Desconectar WhatsApp (agora)\",0],[\"Notificar (desconectar falhou)\",0],[\"Notificar (congelamento)\",0],[\"Gravar falha do Asaas (central)\",0],[\"Notificar (falha do Asaas)\",0],[\"Enviar e-mail do mês grátis\",0],[\"Notificar (e-mail do mês grátis)\",0]];\nconst TODOS = [\"Todo dia às 8h10\",\"Ler cadastros\",\"Config\",\"Cobranças vencidas\",\"Decidir\",\"O que fazer?\",\"Gravar aviso de atraso\",\"E-mail de aviso de atraso\",\"Enviar aviso de atraso\",\"Notificar (aviso de atraso)\",\"Suspender\",\"E-mail de suspensão\",\"Enviar suspensão\",\"Notificar (suspenso)\",\"Reativar\",\"E-mail de reativação\",\"Enviar reativação\",\"Notificar (reativado)\",\"Limpar aviso\",\"Notificar (atraso na implantação)\",\"Notificar (30 dias)\",\"Cancelar assinatura no Asaas\",\"Marcar cancelado\",\"E-mail de cancelamento\",\"Enviar cancelamento\",\"Notificar (cancelado)\",\"Atualizar valor no Asaas\",\"Gravar novo valor\",\"Notificar (valor atualizado)\",\"Guardar valor atual\",\"Notificar (resumo do dia)\",\"Desconectar WhatsApp\",\"Apagar instância Evolution\",\"Tem caixa do WhatsApp?\",\"Apagar inbox WhatsApp\",\"Tem caixa de teste?\",\"Apagar inbox de teste\",\"Apagar agenda no Postgres\",\"Conferir exclusão\",\"Apagou tudo?\",\"Limpar cadastro\",\"Notificar (dados apagados)\",\"Notificar (falha na exclusão)\",\"Ler FAQ (exclusão)\",\"Achar FAQ para apagar\",\"Apagar FAQ\",\"Quem fotografar\",\"Ler cobranças do Asaas\",\"Resumir foto\",\"Gravar foto do Asaas\",\"A cada 15 minutos (pedidos da Central)\",\"Pegar pedidos ao Asaas\",\"Montar pedido (Asaas)\",\"Qual método?\",\"Pedir ao Asaas (GET)\",\"Pedir ao Asaas (POST)\",\"Pedir ao Asaas (DELETE)\",\"Resumir resposta (Asaas)\",\"Registrar resultado (Asaas)\",\"Tem aviso? (pedidos)\",\"Notificar (pedido ao Asaas)\",\"Recancelar no Asaas\",\"Gravar recancelamento\",\"Notificar (recancelamento)\",\"Ler assinatura no Asaas\",\"Pode atualizar?\",\"Ciclo confere?\",\"Valor atualizado?\",\"Notificar (valor não atualizado)\",\"Pegar pedido de conversas\",\"Montar arquivo das conversas\",\"Arquivo pronto?\",\"Enviar conversas\",\"Gravar envio das conversas\",\"Notificar (conversas)\",\"Ler token do Chatwoot (contatos)\",\"Achar contatos da clínica\",\"Filtrar contatos protegidos\",\"Apagar contatos da clínica\",\"Contatos ficaram?\",\"Notificar (contatos do Chatwoot)\",\"Tirar clínica de teste\",\"Pedido da Central (agora)\",\"Ler a clínica (agora)\",\"Decidir (agora)\",\"Desconectar WhatsApp (agora)\",\"Desconectou?\",\"Notificar (desconectar falhou)\",\"Notificar (congelamento)\",\"Ler pacientes e agenda\",\"Tem o endereço do Asaas?\",\"Gravar falha do Asaas (central)\",\"A falha do Asaas é nova?\",\"Notificar (falha do Asaas)\",\"Manda e-mail de cancelamento?\",\"Reservar e-mails do mês grátis\",\"Tem e-mail do mês grátis?\",\"Enviar e-mail do mês grátis\",\"Gravar e-mail do mês grátis\",\"Notificar (e-mail do mês grátis)\",\"Confirmar aviso do mês grátis\"];\nconst PORTA = () => true;\nif (!PORTA()) return [];\nconst rodou = n => { try { return $(n).isExecuted === true; } catch (e) { return false; } };\nconst falhou = ([n, s]) => {\n  try {\n    const x = $(n);\n    if (!x.isExecuted) return false;\n    return s ? x.all(s).length > 0 : x.all().some(i => i && i.json && typeof i.json === 'object' && 'error' in i.json && Object.keys(i.json).length <= 3);\n  } catch (e) { return false; }\n};\nconst comErro = NOS.filter(falhou).map(([n]) => n);\nconst nos = TODOS.filter(n => rodou(n) && !comErro.includes(n));\nreturn [{ json: { workflow: $workflow.name, execucao: String($execution.id || ''), teve_erro: comErro.length > 0, nos: nos.concat(comErro) } }];"
+        "jsCode": "// DEC-349 (sql/192): o último ramo de cada gatilho (o n8n 1.x roda os ramos de cima para baixo, um inteiro antes do outro,\n// e para no erro). Devolve os nós que rodaram nesta execução: a rodada só conta para a falha aberta cujo nó está entre\n// eles (o caminho dela; o outro gatilho, outra ação do webhook ou o sub-workflow não fecham a falha de um caminho quebrado).\n// NOS: os nós que \"continuam se falhar\", [nó, saída de erro] (0 = o item com o campo error na saída normal; N = a saída de\n// erro N): se um deles falhou, a rodada não é sucesso. TODOS: os nós do workflow. As duas listas são geradas; o\n// verificar.mjs confere. PORTA: a chamada sem assinatura ou token certo nunca conta (DEC-119).\nconst NOS = [[\"Enviar aviso de atraso\",0],[\"Notificar (aviso de atraso)\",0],[\"Enviar suspensão\",0],[\"Notificar (suspenso)\",0],[\"Enviar reativação\",0],[\"Notificar (reativado)\",0],[\"Notificar (atraso na implantação)\",0],[\"Notificar (30 dias)\",0],[\"Cancelar assinatura no Asaas\",0],[\"Enviar cancelamento\",0],[\"Notificar (cancelado)\",0],[\"Atualizar valor no Asaas\",0],[\"Notificar (valor atualizado)\",0],[\"Notificar (resumo do dia)\",0],[\"Desconectar WhatsApp\",0],[\"Apagar agenda no Postgres\",0],[\"Notificar (dados apagados)\",0],[\"Notificar (falha na exclusão)\",0],[\"Ler cobranças do Asaas\",0],[\"Gravar foto do Asaas\",0],[\"Pedir ao Asaas (GET)\",0],[\"Pedir ao Asaas (POST)\",0],[\"Pedir ao Asaas (DELETE)\",0],[\"Notificar (pedido ao Asaas)\",0],[\"Recancelar no Asaas\",0],[\"Notificar (recancelamento)\",0],[\"Ler assinatura no Asaas\",0],[\"Notificar (valor não atualizado)\",0],[\"Montar arquivo das conversas\",0],[\"Enviar conversas\",0],[\"Notificar (conversas)\",0],[\"Ler token do Chatwoot (contatos)\",0],[\"Achar contatos da clínica\",0],[\"Filtrar contatos protegidos\",0],[\"Apagar contatos da clínica\",0],[\"Notificar (contatos do Chatwoot)\",0],[\"Desconectar WhatsApp (agora)\",0],[\"Notificar (desconectar falhou)\",0],[\"Notificar (congelamento)\",0],[\"Gravar falha do Asaas (central)\",0],[\"Notificar (falha do Asaas)\",0],[\"Enviar e-mail do mês grátis\",0],[\"Notificar (e-mail do mês grátis)\",0],[\"Notificar (e-mail que não saiu)\",0],[\"Tentar o e-mail de novo\",0]];\nconst TODOS = [\"Todo dia às 8h10\",\"Ler cadastros\",\"Config\",\"Cobranças vencidas\",\"Decidir\",\"O que fazer?\",\"E-mail de aviso de atraso\",\"Enviar aviso de atraso\",\"Notificar (aviso de atraso)\",\"Suspender\",\"E-mail de suspensão\",\"Enviar suspensão\",\"Notificar (suspenso)\",\"Reativar\",\"E-mail de reativação\",\"Enviar reativação\",\"Notificar (reativado)\",\"Limpar aviso\",\"Notificar (atraso na implantação)\",\"Notificar (30 dias)\",\"Cancelar assinatura no Asaas\",\"Marcar cancelado\",\"E-mail de cancelamento\",\"Enviar cancelamento\",\"Notificar (cancelado)\",\"Atualizar valor no Asaas\",\"Gravar novo valor\",\"Notificar (valor atualizado)\",\"Guardar valor atual\",\"Notificar (resumo do dia)\",\"Desconectar WhatsApp\",\"Apagar instância Evolution\",\"Tem caixa do WhatsApp?\",\"Apagar inbox WhatsApp\",\"Tem caixa de teste?\",\"Apagar inbox de teste\",\"Apagar agenda no Postgres\",\"Conferir exclusão\",\"Apagou tudo?\",\"Limpar cadastro\",\"Notificar (dados apagados)\",\"Notificar (falha na exclusão)\",\"Ler FAQ (exclusão)\",\"Achar FAQ para apagar\",\"Apagar FAQ\",\"Quem fotografar\",\"Ler cobranças do Asaas\",\"Resumir foto\",\"Gravar foto do Asaas\",\"A cada 15 minutos (pedidos da Central)\",\"Pegar pedidos ao Asaas\",\"Montar pedido (Asaas)\",\"Qual método?\",\"Pedir ao Asaas (GET)\",\"Pedir ao Asaas (POST)\",\"Pedir ao Asaas (DELETE)\",\"Resumir resposta (Asaas)\",\"Registrar resultado (Asaas)\",\"Tem aviso? (pedidos)\",\"Notificar (pedido ao Asaas)\",\"Recancelar no Asaas\",\"Gravar recancelamento\",\"Notificar (recancelamento)\",\"Ler assinatura no Asaas\",\"Pode atualizar?\",\"Ciclo confere?\",\"Valor atualizado?\",\"Notificar (valor não atualizado)\",\"Pegar pedido de conversas\",\"Montar arquivo das conversas\",\"Arquivo pronto?\",\"Enviar conversas\",\"Gravar envio das conversas\",\"Notificar (conversas)\",\"Ler token do Chatwoot (contatos)\",\"Achar contatos da clínica\",\"Filtrar contatos protegidos\",\"Apagar contatos da clínica\",\"Contatos ficaram?\",\"Notificar (contatos do Chatwoot)\",\"Tirar clínica de teste\",\"Pedido da Central (agora)\",\"Ler a clínica (agora)\",\"Decidir (agora)\",\"Desconectar WhatsApp (agora)\",\"Desconectou?\",\"Notificar (desconectar falhou)\",\"Notificar (congelamento)\",\"Ler pacientes e agenda\",\"Tem o endereço do Asaas?\",\"Gravar falha do Asaas (central)\",\"A falha do Asaas é nova?\",\"Notificar (falha do Asaas)\",\"Manda e-mail de cancelamento?\",\"Reservar e-mails do mês grátis\",\"Tem e-mail do mês grátis?\",\"Enviar e-mail do mês grátis\",\"Gravar e-mail do mês grátis\",\"Notificar (e-mail do mês grátis)\",\"Confirmar aviso do mês grátis\",\"Pegar e-mails que não saíram\",\"É aviso à equipe?\",\"Notificar (e-mail que não saiu)\",\"Confirmar avisos dos e-mails\",\"Tentar o e-mail de novo\"];\nconst PORTA = () => true;\nif (!PORTA()) return [];\nconst rodou = n => { try { return $(n).isExecuted === true; } catch (e) { return false; } };\nconst falhou = ([n, s]) => {\n  try {\n    const x = $(n);\n    if (!x.isExecuted) return false;\n    return s ? x.all(s).length > 0 : x.all().some(i => i && i.json && typeof i.json === 'object' && 'error' in i.json && Object.keys(i.json).length <= 3);\n  } catch (e) { return false; }\n};\nconst comErro = NOS.filter(falhou).map(([n]) => n);\nconst nos = TODOS.filter(n => rodou(n) && !comErro.includes(n));\nreturn [{ json: { workflow: $workflow.name, execucao: String($execution.id || ''), teve_erro: comErro.length > 0, nos: nos.concat(comErro) } }];"
       },
       "id": "149150c4-6394-5208-b7fc-ca9a8edc9d14",
       "name": "Conferir erros da rodada",
@@ -3808,6 +4113,268 @@
         }
       },
       "executeOnce": true
+    },
+    {
+      "id": "2cc0cabe-8a78-5394-a5a1-eac0f64bc5f4",
+      "name": "Pegar e-mails que não saíram",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "position": [
+        512,
+        3440
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- DEC-462 (sql/261): os e-mails de dinheiro e de contrato que não saíram: a chave a tentar de novo ou, com o aviso preenchido, o que\n-- contar à equipe. O que passou de 23 horas ou deixou de fazer sentido se encerra aqui.\nSELECT * FROM rx_emails_retomar(20);",
+        "options": {}
+      },
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
+    },
+    {
+      "id": "cce7108c-53b0-5f01-9647-011d06ff439d",
+      "name": "É aviso à equipe?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        736,
+        3440
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "8c82faba-0963-5104-a55f-a8d874741f4f",
+              "leftValue": "={{ !!$json.aviso }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      }
+    },
+    {
+      "id": "1dab7406-843e-516a-a8c7-3f3a8100f543",
+      "name": "Notificar (e-mail que não saiu)",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.3,
+      "onError": "continueRegularOutput",
+      "position": [
+        960,
+        3520
+      ],
+      "parameters": {
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "h3mha5Vz9UKKlWZM",
+          "cachedResultName": "02 - Sistema - Avisos"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "categoria": "financeiro",
+            "texto": "=✉️ E-mail à clínica\n\n{{ $json.aviso_equipe }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "categoria",
+              "displayName": "categoria",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "texto",
+              "displayName": "texto",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "cliente_id",
+              "displayName": "cliente_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "mode": "each",
+        "options": {
+          "waitForSubWorkflow": false
+        }
+      }
+    },
+    {
+      "id": "c37da171-c39d-5e66-97d6-ccc62588028e",
+      "name": "Confirmar avisos dos e-mails",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "executeOnce": true,
+      "position": [
+        1184,
+        3520
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- DEC-462 (sql/261): como no mês grátis (DEC-457), o aviso só conta como dado depois de sair; o que falhou volta em 30 minutos.\nSELECT rx_emails_avisados($1::jsonb) AS confirmados;",
+        "options": {
+          "queryReplacement": "={{ [ JSON.stringify($('Pegar e-mails que não saíram').all().filter(i => i.json.aviso).filter((_, k, avisos) => { const saidas = $('Notificar (e-mail que não saiu)').all(); return saidas.length === avisos.length && !saidas[k].json.error; }).map(i => ({ id: i.json.id, aviso: i.json.aviso }))) ] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
+    },
+    {
+      "id": "41f40501-5d8c-593a-aa7e-1777b6b695aa",
+      "name": "Tentar o e-mail de novo",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.3,
+      "onError": "continueRegularOutput",
+      "position": [
+        960,
+        3360
+      ],
+      "parameters": {
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "nome:33 - Financeiro - Enviar e-mail"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "chave": "={{ $json.chave }}",
+            "tipo": "",
+            "cliente_id": "",
+            "para": "",
+            "assunto": "",
+            "html": "",
+            "contexto": "={{ {} }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "chave",
+              "displayName": "chave",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "tipo",
+              "displayName": "tipo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "cliente_id",
+              "displayName": "cliente_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "para",
+              "displayName": "para",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "assunto",
+              "displayName": "assunto",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "html",
+              "displayName": "html",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "contexto",
+              "displayName": "contexto",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "object",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "mode": "each",
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      }
     }
   ],
   "connections": {
@@ -3815,7 +4382,7 @@
       "main": [
         [
           {
-            "node": "Gravar aviso de atraso",
+            "node": "E-mail de aviso de atraso",
             "type": "main",
             "index": 0
           }
@@ -3919,17 +4486,6 @@
         [
           {
             "node": "Gravar falha do Asaas (central)",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Gravar aviso de atraso": {
-      "main": [
-        [
-          {
-            "node": "E-mail de aviso de atraso",
             "type": "main",
             "index": 0
           }
@@ -4383,6 +4939,11 @@
           },
           {
             "node": "Reservar e-mails do mês grátis",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Pegar e-mails que não saíram",
             "type": "main",
             "index": 0
           },
@@ -4868,6 +5429,46 @@
         [
           {
             "node": "Confirmar aviso do mês grátis",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pegar e-mails que não saíram": {
+      "main": [
+        [
+          {
+            "node": "É aviso à equipe?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "É aviso à equipe?": {
+      "main": [
+        [
+          {
+            "node": "Notificar (e-mail que não saiu)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Tentar o e-mail de novo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Notificar (e-mail que não saiu)": {
+      "main": [
+        [
+          {
+            "node": "Confirmar avisos dos e-mails",
             "type": "main",
             "index": 0
           }

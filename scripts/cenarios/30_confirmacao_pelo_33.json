@@ -1,0 +1,45 @@
+{
+  "_sobre": "Workflow 30 (DEC-462): a confirmação do primeiro pagamento. Esperado: vai pelo 33, com a chave da cobrança (o aviso repetido do Asaas não manda duas). Clínica inventada.",
+  "inicio": "E-mail de pagamento confirmado",
+  "itens": [
+    {
+      "acao": "x",
+      "cliente_id": "CLI-T261-A",
+      "nome_exibicao": "Clínica Exemplo A",
+      "email": "a@exemplo.invalid",
+      "representante": "Pessoa A",
+      "valor": "299,00",
+      "forma": "PIX",
+      "modalidade": "contratado",
+      "pagamento_id": "pay_1",
+      "hoje": "@DIA+0@"
+    }
+  ],
+  "fixos": {
+    "Entender evento": [
+      {
+        "acao": "x",
+        "cliente_id": "CLI-T261-A",
+        "nome_exibicao": "Clínica Exemplo A",
+        "email": "a@exemplo.invalid",
+        "representante": "Pessoa A",
+        "valor": "299,00",
+        "forma": "PIX",
+        "modalidade": "contratado",
+        "pagamento_id": "pay_1",
+        "hoje": "@DIA+0@"
+      }
+    ]
+  },
+  "seguir": true,
+  "mostrar_corpo_http": true,
+  "_espera": [
+    "sub-workflow nome:33 - Financeiro - Enviar e-mail",
+    "\"chave\":\"pagamento-CLI-T261-A-pay_1\"",
+    "\"tipo\":\"pagamento\""
+  ],
+  "_nao_espera": [
+    "api.resend.com",
+    "❌ Erro"
+  ]
+}

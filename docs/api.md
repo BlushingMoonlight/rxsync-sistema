@@ -89,7 +89,7 @@ Uma recusa do painel volta como `{"ok": true, "data": {"ok": false, "erro": "...
 | `agenda_excluir`, `agenda_excluir_cancelados` | excluir consulta cancelada (apaga as respostas da pré-consulta dela) |
 | `agenda_visto` | marcar como vistas as consultas novas marcadas pela IA |
 | `agenda_documento_excluir` | excluir um documento lido pela assistente |
-| `agenda_grade_salvar`, `agenda_feriados_salvar` | grade da clínica e feriados |
+| `agenda_grade_salvar`, `agenda_feriados_salvar` | grade da clínica e feriados (a grade sem nenhum horário só é gravada com `confirmar_vazia: true`; sem isso, `grade_vazia`) |
 | `agenda_medico_salvar`, `agenda_medico_ativo`, `agenda_grade_medico_salvar`, `agenda_medico_funcao` | médicos, grade e liga/desliga por médico |
 | `agenda_tipo_salvar`, `agenda_tipo_ativo` | tipos de consulta |
 | `agenda_pergunta_salvar`, `agenda_pergunta_ativo` | perguntas da pré-consulta |

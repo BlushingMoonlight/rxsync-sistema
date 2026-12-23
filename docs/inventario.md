@@ -9,8 +9,8 @@ Como os repositórios se ligam: ver o diagrama em [`docs/mapa/README.md`](mapa/R
 
 | Repositório | Visibilidade | Para que serve | Situação | Wiki | Pages | Issues |
 |---|---|---|---|---|---|---|
-| `rxsync-sistema` | privado | n8n, banco, Actions, mapa, decisões e todas as Issues da RXSync | ativo | desligado | não | **ligadas** (é aqui que ficam) |
-| `rxsync` | **público** | site rxsync.com.br e painel do cliente | ativo | ligado (desligar) | **sim** | ligadas, nenhuma Issue (desligar) |
+| `rxsync-sistema` | **público** (nunca dado de cliente, telefone, e-mail, senha ou token aqui, nem em Issue ou PR) | n8n, banco, Actions, mapa, decisões e todas as Issues da RXSync | ativo | desligado | não | **ligadas** (é aqui que ficam) |
+| `rxsync` | **público** | site rxsync.com.br e painel do cliente | ativo | desligado | **sim** | desligadas |
 | `avxautomacao` | **público** | site de outra empresa (AVX); desde a DEC-229, nada dela passa pelo RXSync | ativo | ligado | sim | ligadas |
 
 O repositório do antigo cliente Enterprise, do projeto do antigo cliente Enterprise, foi apagado em 30/11/2026, sem arquivar e sem guardar nada
@@ -21,8 +21,8 @@ O repositório do antigo cliente Enterprise, do projeto do antigo cliente Enterp
 - **Para que serve:** tudo o que roda por trás da RXSync. Workflows do n8n, mudanças do banco (Postgres), scripts de
   publicação, o mapa do sistema, o registro de decisões e todas as Issues (inclusive as que são corrigidas no site).
 - **Pastas principais:**
-  - `n8n/`: um arquivo por workflow (32 da RXSync; o 42, do projeto do antigo cliente Enterprise, saiu em 30/11/2026, DEC-221);
-  - `sql/`: mudanças do banco numeradas (`001` a `107` em 30/11/2026; o próximo é o `108`);
+  - `n8n/`: um arquivo por workflow (quantos são: [Números](mapa/README.md#números));
+  - `sql/`: mudanças do banco numeradas (o próximo é o número livre depois do último da pasta);
   - `sql/historico/`: a estrutura do banco até a criação do repositório;
   - `instalacao/`: o que foi configurado uma vez;
   - `scripts/`: publicação, cópia diária, conferência e simulador local;
@@ -65,7 +65,7 @@ O repositório do antigo cliente Enterprise, do projeto do antigo cliente Enterp
   | `aviso-testes.yml` (Aviso dos testes do dia) | 9h17; à mão | `contents` e `actions`: leitura; `issues: write` (abre a Issue quando os testes do dia falham aqui ou no `rxsync`, ADR 0016) | nenhum |
   | `etiquetas.yml` (Sincronizar etiquetas) | só pelo botão (Actions › Run workflow) | `contents: read`, `issues: write` | nenhum |
   | `ensaio-ia.yml` (Ensaio dos modelos da IA) | só à mão e só na `main` (Actions › Run workflow), antes de trocar o modelo da IA (DEC-432) | `contents: read` | `ENSAIO_ANTHROPIC_API_KEY`, `ENSAIO_OPENAI_API_KEY` (só no passo que chama a IA; sem eles, para com o aviso) |
-  | `maria.yml` (Publicar na Maria) | Merge que muda `maria/`; à mão, só na `main` (também depois de mudar o preço; DEC-456) | `contents: read` | `MARIA_URL`, `MARIA_CHAVE_CONHECIMENTO` (sem eles, desligada) |
+  | `maria.yml` (Publicar na Maria) | Merge que muda `maria/` ou a tabela `precos` (DEC-465); à mão, só na `main` (DEC-456) | `contents: read` | `MARIA_URL`, `MARIA_CHAVE_CONHECIMENTO` (sem eles, desligada) |
 
 - **Credenciais do n8n** (o valor fica só no n8n; aqui, o nome e quem usa). A lista com nome, tipo, id e serviço de cada uma é `scripts/credenciais.json`: todo nó de `n8n/` cita a credencial pelo nome e pelo id, e só no serviço dela (o `verificar.mjs` acusa credencial sem id, fora da lista ou em outro serviço). Credencial nova entra na lista no mesmo PR que a usa:
 
@@ -96,10 +96,9 @@ O repositório do antigo cliente Enterprise, do projeto do antigo cliente Enterp
   (`rx_central_reiniciar`). Desde a DEC-064 e a DEC-065 (aba Clientes, chaves desligadas): o 04 também manda e-mail à
   clínica pela credencial do Resend que já existe (sempre para o e-mail do cadastro), e os pedidos ao Asaas vão para a
   fila `central_pedidos_asaas`, executada pelo 31 com a credencial "Asaas" que já existe. Nenhuma credencial nova.
-- **Plano do GitHub: gratuito.** Num repositório privado, isso quer dizer que não há proteção da `main` nem busca
-  automática de segredos. As regras do `CLAUDE.md` (bloco do
+- **Plano do GitHub: gratuito.** Os dois repositórios são públicos, e a `main` dos dois está protegida (conferido em 23/12/2026). As regras do `CLAUDE.md` (bloco do
   `saas-standards`: tudo por PR com revisor independente, Merge do orquestrador só com a CI verde, e PR que apaga dado
-  em produção só com o ok do Jean; DEC-222) fazem esse papel.
+  em produção só com o ok do Jean; DEC-222) valem por cima disso.
 
 ## `rxsync` (site, público)
 

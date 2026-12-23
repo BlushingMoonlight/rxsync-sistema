@@ -166,7 +166,7 @@ for (const f of fs.existsSync('n8n') ? fs.readdirSync('n8n').filter(x => x.endsW
   // Link de conexão com prazo (DEC-094, sql/040). O 23 acha a clínica pela rx_conexao_achar (que dá o prazo) e o "Achar
   // cliente" recusa o link vencido; o 23 não guarda as execuções que dão certo (passam o QR e o token). O link novo vem da
   // rx_conexao_pedir. O "reenviar o link do painel" do 24 saiu com o painel antigo (sql/100, DEC-212).
-  // Só o 22 (fim do onboarding) monta o link conectar.html?t= num workflow; a Central monta no banco.
+  // Nenhum workflow monta o link conectar.html?t= (o 22, que montava, saiu na DEC-472); a Central monta no banco.
   if (/^23 - /.test(w.name)) {
     const n = nome => w.nodes.find(x => x.name === nome) || {};
     if (!/rx_conexao_achar\(\$1::text, \$2::text\)/.test(n('Ler cadastros (link)').parameters?.query || '')) erro(`${f}: o "Ler cadastros (link)" precisa achar a clínica pela rx_conexao_achar(token da conexão, sessão) (DEC-094, DEC-212)`);
@@ -268,7 +268,7 @@ for (const f of fs.existsSync('n8n') ? fs.readdirSync('n8n').filter(x => x.endsW
       classificar(diretas.map(x => x.slice(1, -1)).filter(a => !SEM_SESSAO.includes(a)), 'Porteiro');
     }
   }
-  if (!/^22 - /.test(w.name) && textos.some(t => /conectar\.html\?t=/.test(t))) erro(`${f}: só o 22 monta o link conectar.html?t= (o link novo sai da rx_conexao_pedir ou da Central, DEC-094)`);
+  if (textos.some(t => /conectar\.html\?t=/.test(t))) erro(`${f}: nenhum workflow monta o link conectar.html?t= (o link novo sai da rx_conexao_pedir ou da Central, DEC-094)`);
   // Workflow 13 (assistente de gestão): só lê pacientes. A ferramenta ver_paciente pode chamar paciente_listar e
   // paciente_ver; nenhuma outra ação de paciente (salvar, juntar, excluir, não contatar, importar) pode aparecer aqui.
   if (/^13 - /.test(w.name)) {
@@ -812,6 +812,35 @@ for (const f of fs.existsSync('n8n') ? fs.readdirSync('n8n').filter(x => x.endsW
     for (const lista of Object.values(saidas)) for (const s of lista || []) for (const c of s || []) if (!nos.has(c.node)) erro(`${f}: ligação para nó inexistente ("${c.node}")`);
   }
 }
+// DEC-461: no 10, as três leituras da conversa no Chatwoot tentam de novo (repetir uma leitura não muda nada; sem isso, um
+// soluço deixava o paciente sem resposta), e o que manda mensagem ao paciente nunca tenta (ele receberia em dobro).
+{
+  const w10 = lidos.find(x => x.f.startsWith('10 '));
+  if (w10) {
+    for (const nome of ['Conferir última', 'Buscar histórico', 'Conferir antes de enviar']) {
+      const n = w10.w.nodes.find(x => x.name === nome);
+      if (!n || (n.parameters.method || 'GET') !== 'GET' || n.retryOnFail !== true || !(n.maxTries >= 3)) erro(`${w10.f}: a leitura "${nome}" precisa de nova tentativa (retryOnFail, 3 vezes; DEC-461)`);
+    }
+    for (const n of w10.w.nodes.filter(x => /httpRequest$/.test(x.type) && x.parameters.method === 'POST' && /\/messages\b/.test(String(x.parameters.url || ''))))
+      if (n.retryOnFail) erro(`${w10.f}: o "${n.name}" manda mensagem na conversa e não pode ter nova tentativa (sairia em dobro; DEC-461)`);
+  }
+}
+// DEC-462: os e-mails de dinheiro e de contrato saem só pelo 33, que confere a prova do Resend. Quem ainda fala direto com o
+// Resend no 24, 25, 30 e 31 está na lista (o teste grátis, as conversas, os Termos e o mês grátis, cada um com a sua conferência).
+// E a data do aviso de atraso, da qual conta a suspensão, só nasce na rx_email_gravar: os workflows só a limpam.
+{
+  const DIRETO = { '24': [], '25': ['Enviar aviso', 'Enviar cobrança', 'Enviar confirmação', 'Enviar e-mail da jornada', 'Enviar aviso dos Termos'], '30': [], '31': ['Enviar conversas', 'Enviar e-mail do mês grátis'] };
+  for (const { f, w } of lidos) {
+    const n2 = f.slice(0, 2);
+    if (DIRETO[n2]) for (const n of w.nodes) if (/api\.resend\.com/.test(String(n.parameters?.url || '')) && !DIRETO[n2].includes(n.name)) erro(`${f}: o "${n.name}" fala direto com o Resend; e-mail de dinheiro ou de contrato sai pelo 33 (DEC-462)`);
+    if (n2 === '33') {
+      caminhoDeSubworkflow(w, f, 'Pedido de outro workflow', ['Devolver o resultado'], ['StNMIaFCMLq9KHJM', 'eqPdMwnFUPvwpkcm', 'veCCSllVe0DOZuNg', 'uJqOEwd5Xw7aeMVv']);
+      const h = w.nodes.find(n => n.name === 'Enviar pelo Resend');
+      if (!JSON.stringify(h?.parameters?.headerParameters || '').includes('Idempotency-Key')) erro(`${f}: o "Enviar pelo Resend" precisa da chave de idempotência (sem ela, a nova tentativa mandaria dois; DEC-462)`);
+    }
+    for (const n of w.nodes) if (/postgres$/.test(n.type) && /inadimplencia_aviso/.test(JSON.stringify(n.parameters).replace(/inadimplencia_aviso\\*": \(v => v == null \? '' : v\)\(\\*"\\*"\)/g, ''))) erro(`${f}: o "${n.name}" grava a data do aviso de atraso; ela só nasce com o e-mail confirmado (rx_email_gravar, DEC-462)`);
+  }
+}
 // Sub-workflow chamado por outro (nó "Executar workflow") precisa estar "active": true: o n8n recusa ligar quem chama um
 // sub-workflow não publicado e quem chama fica DESLIGADO (PR #120: a Central ficou fora do ar).
 for (const { f, w } of lidos) for (const nome of nomesChamados(w)) {
@@ -956,6 +985,16 @@ if (base) {
     console.log(`::warning title=Mapa::${f} mudou, mas ${paginas.map(p => 'docs/mapa/' + p).join(' ou ')} não. Atualize o mapa no mesmo PR (DEC-008) ou diga no PR por que não precisa.`);
   }
   if (avisos) console.log(`⚠️ ${avisos} arquivo(s) mudaram sem a página do mapa (só aviso, não bloqueia).`);
+}
+// Função do banco fora do mapa (DEC-008): a que os sql/ criam, não apagam depois, e nenhuma página de docs/mapa cita. Só
+// avisa, como o aviso de cima.
+if (fs.existsSync('sql') && fs.existsSync('docs/mapa')) {
+  const vivas = new Map(), mapa = fs.readdirSync('docs/mapa').filter(f => f.endsWith('.md')).map(f => fs.readFileSync('docs/mapa/' + f, 'utf8')).join('\n');
+  for (const f of fs.readdirSync('sql').filter(x => x.endsWith('.sql')).sort())
+    for (const m of fs.readFileSync('sql/' + f, 'utf8').replace(/--[^\n]*/g, '').matchAll(/\b(CREATE(?:\s+OR\s+REPLACE)?|DROP)\s+FUNCTION\s+(?:IF\s+EXISTS\s+)?(?:public\.)?(rx_\w+)/gi))
+      if (/^DROP/i.test(m[1])) vivas.delete(m[2]); else vivas.set(m[2], f);
+  const fora = [...vivas].filter(([nome]) => !new RegExp('\\b' + nome + '\\b').test(mapa));
+  for (const [nome, f] of fora) console.log(`::warning title=Mapa::a função ${nome} (sql/${f}) não está em nenhuma página de docs/mapa. Acrescente em docs/mapa/banco.md.`);
 }
 // Importação da agenda (DEC-093): a última versão do gatilho dos avisos (rx_aviso_agenda) ignora a consulta importada.
 {

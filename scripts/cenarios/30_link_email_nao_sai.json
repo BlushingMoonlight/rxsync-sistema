@@ -1,0 +1,60 @@
+{
+  "_sobre": "Workflow 30 (DEC-462): a cobrança é criada e o e-mail com o link de pagamento cai. Esperado: a cobrança fica gravada, e a Central diz que o link NÃO foi por e-mail (antes dizia \"Link enviado\"). (antes: psql -c \"INSERT INTO cadastro (cliente_id, nome_exibicao, representante_nome, representante_cpf, email, plano, valor_mensal, valor_setup, ativo, status, modalidade, data_aceite, asaas_cliente_id, cobranca_inicio, implantacao_paga_em, asaas_sem_avisos) VALUES ('CLI-PIX-1', 'Clínica Pix', 'Ana Pix', '52998224725', 'pix@clinica.test', 'Essencial', '299', '999', 'NAO', 'Em implantação', 'contratado', '2026-10-14 10:00:00', 'cus_pix', '2099-11-18', '2026-10-14', '')\")",
+  "inicio": "Ler cadastros",
+  "itens": [
+    {}
+  ],
+  "seguir": true,
+  "mostrar_corpo_http": true,
+  "simular": {
+    "Procurar cliente": [
+      {
+        "data": [
+          {
+            "id": "cus_pix"
+          }
+        ]
+      }
+    ],
+    "Desligar avisos do Asaas": [
+      {
+        "id": "cus_pix",
+        "notificationDisabled": true
+      }
+    ],
+    "Criar assinatura": [
+      {
+        "id": "sub_pix"
+      }
+    ],
+    "Primeira cobrança": [
+      {
+        "data": [
+          {
+            "id": "pay_pix",
+            "dueDate": "2099-11-18",
+            "invoiceUrl": "https://sandbox.asaas.com/i/pay_pix"
+          }
+        ]
+      }
+    ],
+    "Enviar e-mail": [
+      {
+        "saiu": false,
+        "aviso": "O e-mail à clínica ainda NÃO saiu (falha inventada). A RXSync tenta de novo sozinha."
+      }
+    ]
+  },
+  "_depois_sql": "SELECT asaas_assinatura_id, asaas_taxa_id, asaas_taxa_em FROM cadastro WHERE cliente_id = 'CLI-PIX-1'",
+  "_espera": [
+    "Mandar e-mail do link? [saída 0]",
+    "\"chave\":\"cobranca-CLI-PIX-1-",
+    "sub_pix\"",
+    "ainda NÃO saiu (falha inventada)",
+    "\"asaas_assinatura_id\":\"sub_pix\""
+  ],
+  "_nao_espera": [
+    "Link enviado por e-mail",
+    "api.resend.com"
+  ]
+}

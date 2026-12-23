@@ -26,7 +26,6 @@ Nome sempre no formato **`NN - Área - Nome`**. O número diz a área:
 | **20–29 · Clientes** | | |
 | 20 | Clientes - Cadastro | contratação e teste grátis vindos do site |
 | 21 | Clientes - Liberar onboarding | manda o link do formulário de implantação |
-| 22 | Clientes - Receber onboarding | recebe o formulário de implantação |
 | 23 | Clientes - Conexão e go-live | conecta o WhatsApp da clínica e coloca no ar |
 | 24 | Clientes - Painel da clínica | o painel da clínica (`rxsync.com.br/painel/`; inclui Pacientes, do Gestão: busca, ficha, juntar, excluir e importação por planilha em lotes de 500; regras em `rx_paciente_painel`, sql/026) |
 | 25 | Clientes - Controle do teste grátis | avisos, fim e conversão do teste de 7 dias (apaga todos os dados da clínica 15 dias depois do fim, `rx_clinica_apagar`) |
@@ -81,6 +80,7 @@ Para desfazer: no pull request, botão **Revert**, e depois Merge do pull reques
 | [`docs/auditorias/`](docs/auditorias/LEIA-ME.md) | auditorias e cruzamentos com o que entrou depois (DEC-118) |
 | [`docs/mapa/funcionalidades.md`](docs/mapa/funcionalidades.md) | o catálogo de tudo o que a plataforma faz, por ambiente (DEC-130) |
 | [`docs/api.md`](docs/api.md) | a API das clínicas Enterprise |
+| [`docs/api/`](docs/api/rxsync-maria.v1.json) | o contrato da API entre a RXSync e a Maria (DEC-464) |
 | [`docs/front/plano.md`](docs/front/plano.md) | o plano do novo front (DEC-156), concluído em 26/10/2026, com o "Fora do escopo" |
 | [`docs/projeto-1-gestao-inteligente.md`](docs/projeto-1-gestao-inteligente.md) | o escopo do Projeto 1 |
 
