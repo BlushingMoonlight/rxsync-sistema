@@ -632,6 +632,13 @@ Cada ponto leva o rótulo dele: [anotação], [risco aceito, DEC-NNN] ou [pendê
   ligação, a chave, o corpo, o limite e o registro).
 - Refeita: a `rx_limpeza_prazos` (o 03) tira o registro de mais de 90 dias (a troca de um trecho, como no `sql/218`).
 
+### Quem é cliente e a etapa em código (sql/260, DEC-460)
+
+- Novas: a `rx_clinica_ja_pagou(cadastro)` (teve uma mensalidade confirmada, no Asaas ou por Pix combinado), a
+  `rx_clinica_cliente(cadastro)` (**a única regra de "cliente"**: já pagou, conta nos totais e o contrato vale; a tela e a Maria
+  perguntam a ela) e a `rx_clinica_etapa_codigo(cadastro)` (a etapa em código fixo).
+- Refeita: a `rx_maria_estado` (cópia do `sql/256`) responde também a `relacao` e o `etapa_codigo`; o resto não muda.
+
 ### As travas do limite da consulta do estado (sql/228, DEC-415)
 
 - Refeita: a `rx_maria_estado_pedido` (o 49), depois de conferir a chave, pega a trava do limite geral
@@ -1253,6 +1260,7 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-401](../decisoes.md#dec-401) · `sql/217`: a `rx_central_falha_fecha_a_mao` e a ação `falha_feita_mao` da `rx_central_falhas` ("Já troquei no Asaas")
 - [DEC-402](../decisoes.md#dec-402) · `sql/218`: a `rx_plano_nome`, a `rx_central_plano` e a `rx_central_situacao` (o plano e a situação mostrados)
 - [DEC-455](../decisoes.md#dec-455) · `sql/256`: a `rx_maria_dias_da_semana`, a `rx_maria_dias_sem_uso`, a linha `44_parados`, `desde`, da `estado_workflows` e, refeitas, a `rx_maria_cobranca_atrasada`, a `rx_maria_gatilho_cancelamento`, a `rx_maria_parados`, a `rx_maria_saida_lote` e a `rx_maria_estado`
+- [DEC-460](../decisoes.md#dec-460) · `sql/260`: a `rx_clinica_ja_pagou`, a `rx_clinica_cliente` (a regra única de "cliente"), a `rx_clinica_etapa_codigo` e refeita a `rx_maria_estado` (quem for mexer parte do 260)
 - [DEC-457](../decisoes.md#dec-457) · `sql/257`: a coluna `aviso_pendente`, a `rx_indicacao_mes_vale`, a `rx_indicacao_email_avisado` e refeita a `rx_indicacao_emails_reservar` (quem for mexer parte do 257)
 - [DEC-454](../decisoes.md#dec-454) · `sql/255`: a `indicacao_emails`, o gatilho `indicacoes_email_trg`, a `rx_indicacao_email_texto`, a `rx_indicacao_emails_reservar` e a `rx_indicacao_email_gravar` (o e-mail do mês grátis)
 - [DEC-428](../decisoes.md#dec-428) · `sql/237`: a `indicacao_fora`, a `rx_indicacao_fora`, o gatilho `indicacoes_fora_trg` e as funções da indicação que perguntam por ela

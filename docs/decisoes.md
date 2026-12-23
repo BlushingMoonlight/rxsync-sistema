@@ -401,6 +401,7 @@ correspondente.
 | [DEC-429](#dec-429) | O custo da IA em reais, mostrar e avisar (`sql/239`): Métricas com toda a IA do 08 (atendimento das clínicas, assistente de gestão e da Central), cada provedor pelo seu preço (dólar por milhão de tokens por modelo e o `ia_dolar` na `central_config`); o aviso `ia_custo_mes` acima de R$ 300, uma vez por mês; nada é cortado | vigente | DEC-224 (substitui em parte), DEC-321 |
 | [DEC-430](#dec-430) | O custo da IA sem nada de fora (`sql/240`): o áudio e o documento do 10 (`whisper-1`, pelo preço por minuto, e `gpt-4o-mini`), o mini teste do 40 e a volta da reserva do 09 gravam na `ia_uso` pela `rx_ia_uso_registrar`; Métricas sem o "fica de fora" | vigente | DEC-429 |
 | [DEC-436](#dec-436) | O paciente não fica sem resposta quando o áudio não vira texto (o arquivo não baixa, ou a OpenAI recusa ou demora: o 10 continua), e o documento ilegível também avisa a equipe pelo "Precisa de você" | vigente | DEC-272 (complementa) |
+| [DEC-460](#dec-460) | Cliente é só quem já teve uma mensalidade confirmada e está com o contrato valendo, numa regra só no banco (`rx_clinica_cliente`, `sql/260`); a consulta de estado da Maria ganha a `relacao` e o `etapa_codigo`, em código fixo, sem mudar o que já respondia | vigente | DEC-410 (complementa), DEC-441 (a regra do primeiro pagamento) |
 | [DEC-457](#dec-457) | O aviso à equipe do e-mail do mês grátis só conta depois de sair, e não diz que o mês vale quando ele deixou de valer (`sql/257`, o 31) | vigente | DEC-454 (complementa) |
 | [DEC-456](#dec-456) | A Action que não se conecta ao n8n passa a outra máquina do GitHub, até 4 (`publicar.yml`, `backup.yml`, `central.yml`, `maria.yml`; `scripts/conexao_n8n.mjs`); a ordem da publicação não muda | vigente | DEC-387, DEC-416, DEC-420 (complementa), DEC-340 (muda em parte) |
 | [DEC-455](#dec-455) | A mensalidade em atraso (com o vencimento, um por cobrança), o cancelamento (com a marca do teste grátis) e a clínica que chega a 14 dias parada vão à Maria (`sql/256`), só do que acontecer daí em diante; quem escreve à clínica são os touch points dela, desligados | vigente | DEC-279, DEC-447 (muda em parte), DEC-410 (complementa) |
@@ -12486,6 +12487,37 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
 - **Código antigo:** nenhum.
 - **Origem:** a revisão do #558, no pedido do orquestrador (22/12/2026).
 - **Mapa:** [atendimento](mapa/atendimento.md), [funcionalidades](mapa/funcionalidades.md)
+
+### DEC-460
+**Quem é cliente, numa regra só, e a etapa em código fixo para a Maria**
+- **Data:** 23/12/2026.
+- **Contexto:** o Jean decidiu que cliente é só quem paga; todo o resto é lead. A consulta de estado ([DEC-410](#dec-410))
+  responde a etapa por extenso ("Em teste", "No ar"), e a Maria compara esses textos: trocar um nome na tela quebraria a
+  leitura dela sem erro visível. E "No ar" não diz se a clínica já pagou.
+- **Decisão** (`sql/260`, sem mudar nó do 49):
+  - **cliente** (`rx_clinica_cliente`): já teve ao menos uma mensalidade confirmada, no Asaas ou por Pix combinado fora dele
+    (`rx_clinica_ja_pagou`, a mesma regra do primeiro pagamento da [DEC-441](#dec-441)), conta nos totais
+    ([DEC-399](#dec-399)) e o contrato não terminou. É a única conta de "cliente" do sistema, também para a Central;
+  - **continua cliente** quem está em atraso, suspensa, pausada, congelada ou com a saída marcada. **É lead** o teste grátis,
+    quem escolheu o plano e não pagou, quem só pagou a taxa de implantação e quem cancelou, foi excluída ou chegou ao dia da
+    saída. A interna e a de teste nunca são clientes, mesmo com pagamento. Quem paga ainda no teste é cliente na hora;
+  - **a resposta à Maria** ganha `relacao` (`cliente` ou `lead`) e `etapa_codigo`. De cliente: `em_dia`, `atrasada`,
+    `suspensa`, `pausada`, `congelada`, `saindo`. De lead: `chegou`, `conversa`, `teste`, `fechando`, `perdido`. O código não
+    muda com o nome da tela; valor novo entra antes no contrato entre as duas;
+  - **nada do que ela já lia muda:** a `etapa` e os outros campos saem iguais.
+- **Escolhas que a resposta carrega:** "conversa" só quando a pessoa respondeu à Maria ou o Jean marcou a conversa (a `etapa`
+  por extenso diz "conversa" também quando só a Maria escreveu); com mais de uma situação ao mesmo tempo, vale a primeira
+  de: saindo, congelada, suspensa, pausada, atrasada; o teste encerrado segue "teste" por 15 dias, o prazo do 25; e o teste
+  que ganhou a cobrança, também a que o 30 cria sozinho no fim, é "fechando".
+- **Limite conhecido:** o estorno da mensalidade não é gravado no cadastro (o 30 não trata esse aviso do Asaas): quem recebeu o
+  dinheiro de volta segue cliente até o contrato ser cancelado.
+- **Por quê:** com uma função só, a tela e a Maria nunca discordam de quem é cliente.
+- **Descartado:** renomear a `etapa` de hoje (a Maria pararia de entender); usar a `rx_central_pagante` (a da receita mensal conta a
+  contratada no ar que ainda não pagou).
+- **Situação:** vigente. Aplicada no `sql/260`; o teste: `49_relacao_e_etapa_sql260_teste.sql`.
+- **Código antigo:** nenhum.
+- **Origem:** o pedido do Jean de 23/12/2026 (o CRM dos leads e "só por API").
+- **Mapa:** [site](mapa/site.md), [banco](mapa/banco.md), [funcionalidades](mapa/funcionalidades.md)
 
 ### DEC-457
 **O aviso à equipe do e-mail do mês grátis não se perde e não diz que o mês vale quando ele deixou de valer**
