@@ -401,6 +401,7 @@ correspondente.
 | [DEC-429](#dec-429) | O custo da IA em reais, mostrar e avisar (`sql/239`): Métricas com toda a IA do 08 (atendimento das clínicas, assistente de gestão e da Central), cada provedor pelo seu preço (dólar por milhão de tokens por modelo e o `ia_dolar` na `central_config`); o aviso `ia_custo_mes` acima de R$ 300, uma vez por mês; nada é cortado | vigente | DEC-224 (substitui em parte), DEC-321 |
 | [DEC-430](#dec-430) | O custo da IA sem nada de fora (`sql/240`): o áudio e o documento do 10 (`whisper-1`, pelo preço por minuto, e `gpt-4o-mini`), o mini teste do 40 e a volta da reserva do 09 gravam na `ia_uso` pela `rx_ia_uso_registrar`; Métricas sem o "fica de fora" | vigente | DEC-429 |
 | [DEC-436](#dec-436) | O paciente não fica sem resposta quando o áudio não vira texto (o arquivo não baixa, ou a OpenAI recusa ou demora: o 10 continua), e o documento ilegível também avisa a equipe pelo "Precisa de você" | vigente | DEC-272 (complementa) |
+| [DEC-482](#dec-482) | O site não manda mais escolher o plano para começar o teste (o passo 1 e a R-015), e o painel usa os nomes certos na ajuda | vigente | — |
 | [DEC-457](#dec-457) | O aviso à equipe do e-mail do mês grátis só conta depois de sair, e não diz que o mês vale quando ele deixou de valer (`sql/257`, o 31) | vigente | DEC-454 (complementa) |
 | [DEC-456](#dec-456) | A Action que não se conecta ao n8n passa a outra máquina do GitHub, até 4 (`publicar.yml`, `backup.yml`, `central.yml`, `maria.yml`; `scripts/conexao_n8n.mjs`); a ordem da publicação não muda | vigente | DEC-387, DEC-416, DEC-420 (complementa), DEC-340 (muda em parte) |
 | [DEC-455](#dec-455) | A mensalidade em atraso (com o vencimento, um por cobrança), o cancelamento (com a marca do teste grátis) e a clínica que chega a 14 dias parada vão à Maria (`sql/256`), só do que acontecer daí em diante; quem escreve à clínica são os touch points dela, desligados | vigente | DEC-279, DEC-447 (muda em parte), DEC-410 (complementa) |
@@ -12486,6 +12487,24 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
 - **Código antigo:** nenhum.
 - **Origem:** a revisão do #558, no pedido do orquestrador (22/12/2026).
 - **Mapa:** [atendimento](mapa/atendimento.md), [funcionalidades](mapa/funcionalidades.md)
+
+### DEC-482
+**O plano se escolhe no painel, e não para começar o teste: o passo 1 da página inicial e a R-015**
+- **Data:** 23/12/2026.
+- **Contexto:** desde a [DEC-280](#dec-280), a conta nasce sem plano, e o `contratar.html` diz "sem plano para escolher agora". A
+  página inicial ainda dizia "Escolha o plano e comece o teste", e a R-015 (o FAQ e a Maria), "o plano que você escolheu".
+- **Decisão:**
+  - **o passo 1:** "Crie a conta e comece o teste", com "Seu nome, o e-mail e o WhatsApp da clínica. Sem cartão e sem escolher
+    plano agora.";
+  - **a R-015:** "avisamos antes por e-mail. Para continuar, você escolhe o plano no painel e paga a primeira mensalidade". É o que o
+    25 já escreve à conta sem plano ([DEC-283](#dec-283)); o e-mail de quem já tem plano não muda;
+  - **no painel:** a ajuda e o fim do primeiro acesso dizem "Conectado", o nome do estado, no lugar de "Atendendo"; o assistente de
+    gestão "abre pelo balão, no canto de baixo"; Feriados começa com "Com a chave ligada";
+  - **a clínica sem nenhuma conversa** vê "Os números aparecem depois das primeiras conversas." no lugar dos cartões e gráficos vazios.
+- **Situação:** vigente.
+- **Código antigo:** nenhum.
+- **Origem:** os achados 9 a 12 e 22 do pente fino do site de 23/12/2026.
+- **Mapa:** [site](mapa/site.md), [painel](mapa/painel.md)
 
 ### DEC-457
 **O aviso à equipe do e-mail do mês grátis não se perde e não diz que o mês vale quando ele deixou de valer**
