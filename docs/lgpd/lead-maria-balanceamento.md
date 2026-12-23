@@ -68,3 +68,16 @@ isso).
   próprio na DEC-487.
 - **Antes de ligar a `crm_maria`:** a Política em vigor lista o que a Maria conta (escreveu, respondeu, pediu o link, criou a conta, não quer).
   O assunto, a próxima ação e o motivo entram no texto da mesma versão nova.
+
+## Quem a RXSync procura (DEC-487, com a Política v43)
+
+- **Finalidade:** oferecer um produto feito para clínicas a uma clínica, pelo número que ela publicou para ser chamada.
+- **Necessidade:** só o nome, o número comercial, a cidade, a especialidade e o andamento. Nada do que a Maria pesquisou sobre a clínica, nada da
+  conversa. Sem guardar o contato feito, a mesma clínica seria chamada duas vezes.
+- **Expectativa:** menor que a de quem pediu contato: a clínica publicou o número para os pacientes. Por isso poucas mensagens, a RXSync dita na
+  primeira e a saída fácil.
+- **Risco:** baixo a médio. O número pode ser de uma pessoa, e receber oferta incomoda. O dado é profissional, não é sensível, e ninguém decide nada
+  sobre a pessoa com ele.
+- **Salvaguardas:** a Política diz antes; o "pare" apaga na hora e bloqueia para sempre por um código que não deixa ler o número; 6 meses depois do
+  último contato, tudo sai; a pausa e os limites de envio são travas da Maria.
+- **Conclusão sugerida (a decidir pelo Jean):** o legítimo interesse se sustenta com essas salvaguardas, e não sem elas.

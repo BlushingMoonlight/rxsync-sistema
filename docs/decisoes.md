@@ -30,6 +30,7 @@ correspondente.
 | Nº | Assunto | Situação | Código antigo |
 |---|---|---|---|
 | **Jeito de trabalhar** | | | |
+| [DEC-487](#dec-487) | A Política v43 diz que a RXSync procura clínicas, e só com ela os contatos que a Maria procurou entram no CRM (`crm_procurados`, `sql/276`) | vigente | DEC-486 (completa), DEC-224 (a Política volta a falar do contato por iniciativa nossa) |
 | [DEC-486](#dec-486) | A Maria escreve (o 42) e lê (o 43) o CRM dos leads só pela API, com o contrato em `docs/api/rxsync-maria.v1.json`; o que muda aqui vai a ela pela fila do 44; o "pare" e o "esquecer" apagam na hora (`sql/274`); atrás da `crm_maria`, desligada | vigente | DEC-459 (aplica), DEC-464 (estende o contrato), DEC-278 (o "pare" passa a apagar, com a chave ligada) |
 | [DEC-485](#dec-485) | O CRM dos leads no servidor (`sql/273` e `sql/275`): uma linha por pessoa, com a etapa calculada dos fatos, a próxima ação, o que aconteceu e a previsão da receita; atrás da chave `tela_leads_crm`, desligada | vigente | DEC-458 a DEC-460 (aplica), DEC-407 (toma o lugar do funil, com a chave ligada) |
 | [DEC-484](#dec-484) | A receita numa conta só (`rx_central_pagante`, `sql/272`): a pausada a pedido que paga conta, a contratada sem pagamento não; o que entrou e saiu por clínica (`receita_movimentos`); e o 30 trata a mensalidade estornada por inteiro | vigente | DEC-460 (aplica), DEC-188 (muda quem conta), DEC-463 (tira o limite do estorno) |
@@ -530,6 +531,26 @@ Onde foi parar cada código usado antes deste registro.
 ---
 
 ## Jeito de trabalhar
+
+### DEC-487
+**A Política v43 e a entrada, no CRM, dos contatos que a Maria procurou**
+- **Data:** 23/12/2026 (o texto espera a aprovação do Jean para o Merge).
+- **Contexto:** o Jean quer na aba Leads todo mundo com quem a Maria conversa. A parte da prospecção saiu da Política na v26, e a versão em
+  vigor não diz que a RXSync procura clínicas: guardar esses contatos na Central sem dizer seria tratar dado às escondidas.
+- **Decisão** (`sql/276`, com a página no rxsync):
+  - **a Política v43** diz o que guardamos de quem procuramos (o nome, a clínica, o número comercial, a cidade, a especialidade e o andamento),
+    a base (legítimo interesse, art. 7º, IX), os 6 meses depois do último contato e o "pare", que apaga na hora;
+  - ela passa a dizer também tudo o que a assistente conta de quem veio pelo site: o assunto, por que a pessoa não quer, o preço combinado e
+    quando voltaremos a falar. Por isso a `crm_maria` também só liga com ela no ar;
+  - **a `crm_procurados` vai a SIM** no mesmo SQL. Ela não solta a prospecção pausada: só deixa a RXSync guardar o que a Maria já fez.
+- **A carga** de quem ela já procurou é pela API, com `carga: true`, depois das duas chaves; nenhuma ação nasce vencida.
+- **Balanceamento:** [lead-maria-balanceamento.md](lgpd/lead-maria-balanceamento.md), a parte de quem procuramos.
+- **Por quê:** primeiro dizer, depois guardar.
+- **Descartado:** guardar só um código sem o nome (o Jean não saberia de quem se trata).
+- **Situação:** vigente, com a Política v43.
+- **Código antigo:** nenhum.
+- **Origem:** o pedido do Jean de 23/12/2026, item 13.
+- **Mapa:** [banco](mapa/banco.md), [site](mapa/site.md)
 
 ### DEC-486
 **A Maria escreve e lê o CRM dos leads só pela API, e o "pare" apaga dos dois lados**

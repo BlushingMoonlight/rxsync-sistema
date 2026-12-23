@@ -94,7 +94,7 @@ flowchart TD
 ```
 
 - **A etapa sai dos fatos**, numa função só (`rx_crm_pessoas`); a Maria e a Central nunca escrevem a etapa, só o que aconteceu.
-- **Quem a Maria procurou** (a origem `procurada`, ou a base `legitimo_interesse`) recebe 403 `procurados_desligado` até a Política nova.
+- **Quem a Maria procurou** (a origem `procurada`, ou a base `legitimo_interesse`) entra desde a Política v43 (a `crm_procurados`, `sql/276`, DEC-487), com a `crm_maria` ligada.
 - **O contrato** das cinco portas (42, 43, 46, 48 e 49): [`api/rxsync-maria.v1.json`](../api/rxsync-maria.v1.json).
 
 ## 40: mini teste da assistente
@@ -872,6 +872,7 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-348](../decisoes.md#dec-348) · Liga o aviso à Maria de quem criou a conta e parou no meio do cadastro (`sql/191`): o `onboarding.parado` na `maria_eventos` e a chave `retomada_maria_conectar`
 - [DEC-291](../decisoes.md#dec-291) · O chat do site ligado do lado da RXSync (`sql/144`, o último da ordem do Merge, depois de a Maria ler a base legal: o `chat.iniciado` na `maria_eventos`); sem a caixa (`sql/143`) (a base legal do pedido do titular, `base_legal` no pedido e no `consentimento` do evento); sem o nome da Maria e sem "assistente virtual" na janela ("RXSync" e "Atendimento automatizado"); sem o atalho para o chat da equipe; fora do ar, o formulário de contato (numa aba nova nas páginas com `data-chat-fora`); o estado espera 5 segundos e é perguntado de novo a cada abertura até o "sim", sem campo para escrever enquanto espera; na Central, "Pediu resposta"; Política v31 (o "pedido no chat do site" e o "chat da equipe" com nomes distintos)
 - [DEC-267](../decisoes.md#dec-267) · O e-mail do lead ao Jean com o link do lead na Central e o teto de 30 por dia, com um resumo
+- [DEC-487](../decisoes.md#dec-487) · A Política v43 e os contatos que a Maria procurou, no CRM
 - [DEC-485](../decisoes.md#dec-485) · O CRM dos leads acertado com os fatos a cada 5 minutos pelo 44, com a chave ligada
 - [DEC-486](../decisoes.md#dec-486) · Os workflows 42 e 43, o `crm.mudou` e o `crm.saiu`, e o "pare" que apaga; desligados
 - [DEC-464](../decisoes.md#dec-464) · O contrato das portas da Maria (46, 48 e 49) em `docs/api/rxsync-maria.v1.json`, conferido em todo PR
