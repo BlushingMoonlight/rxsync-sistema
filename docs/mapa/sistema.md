@@ -363,6 +363,7 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-442](../decisoes.md#dec-442) · "Os modelos de mensagem" da Maria com os 9 textos aprovados do lead quente e do teste, e a regra da configuração no teste (R-048)
 - [DEC-467](../decisoes.md#dec-467) · Os 12 textos aprovados e os 5 fatos vão à Maria nos campos `textos` e `fatos`
 - [DEC-465](../decisoes.md#dec-465) · O preço só vai à Maria quando o banco e o site dizem o mesmo; o preço novo vai no Merge do SQL dele
+- [DEC-466](../decisoes.md#dec-466) · O conhecimento ganha 4 respostas que só existiam no manual da Maria (R-050 a R-053)
 - [DEC-258](../decisoes.md#dec-258) · O conhecimento da Maria (`maria/`), a conferência no `verificar.mjs` e a Action "Publicar na Maria", desligada até o Jean gravar a chave
 - [DEC-266](../decisoes.md#dec-266) · O chat da Maria: o workflow 45 (sem guardar execuções; Vendas e, na reserva, o e-mail ao Jean sem dado pessoal), o 44 avisa o pedido do chat não entregue em 10 minutos e o 03 apaga a dúvida e o pedido nos prazos (`sql/125`)
 - [DEC-269](../decisoes.md#dec-269) · O 02 reconhece o aviso do teto do chat ("Teto do chat da Maria") como o tipo `chat_teto`

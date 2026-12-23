@@ -415,6 +415,7 @@ correspondente.
 | [DEC-480](#dec-480) | A semana sem nenhum horário só é gravada com confirmação (24), e o painel não salva a grade que não leu nem mostra a falha de carga como "está tudo em dia" | vigente | — |
 | [DEC-467](#dec-467) | Os 12 textos que o Jean aprovou para a Maria mandar pela RXSync, e os 5 fatos da marca, moram e são aprovados aqui, no `maria/conhecimento.md`, e vão a ela pela API (`textos` e `fatos`) | vigente | DEC-258, DEC-442 (complementa) |
 | [DEC-465](#dec-465) | O preço só vai à Maria quando a tabela do banco e a cópia do site dizem o mesmo, e o preço novo é mandado no Merge do SQL dele (`scripts/maria_conhecimento.mjs`, `maria.yml`) | vigente | DEC-258 (complementa) |
+| [DEC-466](#dec-466) | O conhecimento que a RXSync publica ganha o que só existia no manual da Maria: reconectar o WhatsApp, os outros sistemas, o lembrete do sistema de gestão e o anual à vista (R-050 a R-053) | vigente | DEC-258 (complementa) |
 | [DEC-464](#dec-464) | O contrato da API entre a RXSync e a Maria num arquivo (`docs/api/rxsync-maria.v1.json`) e o conferidor da fronteira na CI (`scripts/fronteira.mjs`), com a lista do que já fere a regra, que só diminui | vigente | DEC-278, DEC-341, DEC-410 (complementa) |
 | [DEC-463](#dec-463) | Cliente é só quem já teve uma mensalidade confirmada e está com o contrato valendo, numa regra só no banco (`rx_relacao`, `sql/260`); a consulta de estado da Maria ganha a `relacao` e o `etapa_codigo`, em código fixo, sem mudar o que já respondia | vigente | DEC-410 (complementa), DEC-441 (a regra do primeiro pagamento) |
 | [DEC-462](#dec-462) | Os nove e-mails de dinheiro e de contrato saem pelo 33 e só contam com a prova do Resend; a suspensão só conta de um aviso que saiu (`sql/261`, o 24, 25, 30, 31 e 33) | vigente | DEC-279, DEC-455 (muda em parte: quando nasce a data do aviso) |
@@ -12729,6 +12730,24 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
 - **Situação:** vigente. Hoje os 7 valores batem.
 - **Código antigo:** nenhum.
 - **Origem:** a auditoria "só por API" de 23/12/2026, item A2.
+- **Mapa:** [sistema](mapa/sistema.md)
+
+### DEC-466
+**O que só existia no manual da Maria entra no conhecimento da RXSync**
+- **Data:** 23/12/2026.
+- **Contexto:** o manual `negocio_rxsync.md` da Maria guardava cópias de fatos da RXSync. Uma cópia já ficou velha uma vez (o
+  Google Agenda "conecta"). E o manual manda ensinar a reconectar o WhatsApp "pelo caminho que está no conhecimento", que não
+  estava aqui.
+- **Decisão:** quatro respostas novas em `maria/conhecimento.md`, só com fato que já valia: reconectar o WhatsApp (R-050, do
+  e-mail que a clínica já recebe), os outros sistemas (R-051), o lembrete do sistema de gestão (R-052) e o anual à vista
+  (R-053). E um acerto: a R-022 diz que o link antigo do cadastro leva ao painel ([DEC-301](#dec-301)). O manual dela fica
+  com o jeito de conversar e perde os fatos num PR de lá, depois deste.
+- **O risco do número (R-018) continua só no site:** o Jean decidiu em 23/12/2026 que a Maria não fala dele.
+- **Descartado:** copiar para cá a conduta (a ordem dos planos, quando oferecer a reunião, como responder sobre o risco do
+  número): é da Maria.
+- **Situação:** vigente. O Jean aprovou os textos em 23/12/2026.
+- **Código antigo:** nenhum.
+- **Origem:** a auditoria "só por API" de 23/12/2026 (PR 10).
 - **Mapa:** [sistema](mapa/sistema.md)
 
 ### DEC-464

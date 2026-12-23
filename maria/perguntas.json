@@ -324,6 +324,42 @@
     {
       "pergunta": "mandei oi do meu celular e a assistente não respondeu",
       "resposta": "R-049"
+    },
+    {
+      "pergunta": "o whatsapp desconectou, como eu volto?",
+      "resposta": "R-050"
+    },
+    {
+      "pergunta": "apareceu que o whatsapp tá desconectado, e agora?",
+      "resposta": "R-050"
+    },
+    {
+      "pergunta": "vocês integram com a Feegow?",
+      "resposta": "R-051"
+    },
+    {
+      "pergunta": "uso Doctoralia, dá certo?",
+      "resposta": "R-051"
+    },
+    {
+      "pergunta": "e com o clinicorp?",
+      "resposta": "R-051"
+    },
+    {
+      "pergunta": "mas o meu sistema já manda lembrete",
+      "resposta": "R-052"
+    },
+    {
+      "pergunta": "isso já vem no sistema que eu uso",
+      "resposta": "R-052"
+    },
+    {
+      "pergunta": "quanto fica pagando o ano todo de uma vez?",
+      "resposta": "R-053"
+    },
+    {
+      "pergunta": "compensa pagar à vista?",
+      "resposta": "R-053"
     }
   ]
 }
