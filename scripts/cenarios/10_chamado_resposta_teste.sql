@@ -24,12 +24,12 @@ SELECT pg_temp.ok(rx_pausa_minutos('qualquer') = 120, 'texto estranho = 2 horas'
 
 INSERT INTO cadastro (cliente_id, status, ativo, nome_exibicao, pausa_humano_horas) VALUES
   ('ch-a', 'Ativo', 'SIM', 'Clínica A', '30m'), ('ch-b', 'Ativo', 'SIM', 'Clínica B', 'nao');
-INSERT INTO atendimento_chamados (cliente_id, conversa_id, conta_id, urgente, aviso_enviado, atualizado_em) VALUES
-  ('ch-a', 7001, 1, false, true, now() - interval '10 minutes'),
-  ('ch-a', 7002, 1, false, false, now()),
-  ('ch-b', 7003, 1, false, true, now()),
-  ('ch-b', 7004, 1, true, true, now()),
-  ('ch-b', 7001, 2, false, true, now());
+INSERT INTO atendimento_chamados (cliente_id, conversa_id, conta_id, urgente, aviso_enviado, equipe_avisada, atualizado_em) VALUES
+  ('ch-a', 7001, 1, false, true, true, now() - interval '10 minutes'),
+  ('ch-a', 7002, 1, false, false, false, now()),
+  ('ch-b', 7003, 1, false, true, true, now()),
+  ('ch-b', 7004, 1, true, true, true, now()),
+  ('ch-b', 7001, 2, false, true, true, now());
 
 -- a hora em que a assistente volta
 SELECT pg_temp.ok((SELECT (e->>'volta_em')::timestamptz FROM json_array_elements(rx_chamados_painel('ch-a')) e WHERE e->>'motivo' = '' AND (e->>'aviso_enviado')::boolean)

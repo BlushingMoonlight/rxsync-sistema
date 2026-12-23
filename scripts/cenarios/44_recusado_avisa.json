@@ -14,7 +14,7 @@
     "Pessoa Inventada\\\",\\\"categoria",
     "p@exemplo.test\",\"categoria"
   ],
-  "_depois_sql": "SELECT tipo, estado, corpo IS NULL AS sem_corpo, tentativas FROM maria_saida",
+  "_depois_sql": "SELECT tipo, estado, corpo IS NULL AS sem_corpo, tentativas FROM maria_saida WHERE tipo NOT LIKE 'crm.%'",
   "simular": {
     "Mandar à Maria": [
       {

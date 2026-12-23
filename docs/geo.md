@@ -12,6 +12,8 @@ todo mês. Decisão: [DEC-210](decisoes.md#dec-210).
   formulário de configuração) ficam fora para todos.
 - **`sitemap.xml`:** cada página com a data da última mudança. O `verificar_site.mjs` trava o PR que muda uma página sem
   mudar a data, e a página indexável que ficou fora do sitemap.
+- **Aviso ao Bing (IndexNow):** quando uma página pública muda ou nasce, o site avisa o Bing sozinho depois do Merge
+  (`rxsync` #309). O Google não usa esse aviso.
 - **Dados estruturados da página inicial:** uma oferta para cada preço (mensal, anual em 12 vezes e anual à vista de
   cada plano, e a Implantação completa à parte), conferidas com o `precos_oficiais.json` a cada PR; e as Dúvidas
   (FAQPage), que começam por "O que é a RXSync?", "Para quem é?", "Quanto custa?" e "Como funciona?", com a resposta

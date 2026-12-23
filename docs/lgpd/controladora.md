@@ -323,15 +323,15 @@ saiu e a Política v23 deixou de descrever a demonstração por link. O número 
   por SQL num PR); a chave da Maria só em
   SHA-256; só o lead que a RXSync mandou à Maria; o 48 não guarda execuções.
 
-## C18. O CRM dos leads (DEC-485 e DEC-486; desligado)
+## C18. O CRM dos leads (DEC-485 a DEC-487; ligado com a Política v43)
 
-- **Titulares:** quem pediu contato pelo site, criou conta ou escreveu primeiro no WhatsApp da RXSync. Quem a Maria procurou só entra com a
-  chave `crm_procurados`. Ela e a `crm_maria` só ligam com a Política v43 no ar (DEC-487).
+- **Titulares:** quem pediu contato pelo site, criou conta ou escreveu primeiro no WhatsApp da RXSync. Quem a Maria procurou
+  entra desde a Política v43 (DEC-487).
 - **Dados:** a etapa, quem cuida, a próxima ação e a data, o que aconteceu (de lista fechada, com a hora), por que se perdeu, o plano provável, o
   preço combinado e a nota curta do Jean. De quem escreveu primeiro, também o nome, a clínica, o WhatsApp, a cidade e a especialidade. Nunca o
   texto da conversa nem dado de paciente.
 - **Finalidade:** saber em que ponto está cada contato, quem fala com a pessoa e quando.
-- **Base legal:** art. 7º, V (o pedido da pessoa) e IX (acompanhar o contato), Política, seção 3.
+- **Base legal:** art. 7º, V (o pedido da pessoa) e IX (acompanhar o contato e procurar a clínica), Política v43, seções 3 e 5.
 - **Onde fica:** `crm_leads` e `crm_atividades` (`sql/273`), em São Paulo. O nome de quem veio pelo site não é copiado: fica na fonte. A coluna `chave`
   guarda o telefone (ou o e-mail), para juntar a pessoa, e sai com a linha.
 - **Prazo:** 6 meses depois do último contato; 90 dias o que a Maria conta de quem veio pelo site; o resto sai com a fonte (o 03,

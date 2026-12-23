@@ -44,8 +44,8 @@ Nome sempre no formato **`NN - Área - Nome`**. O número diz a área:
 | **40–49 · Site** | | |
 | 40 | Site - Mini teste | o teste da assistente na página inicial |
 | 41 | Site - E-mail e formulário | e-mails de contato e pedidos de demonstração |
-| 42 | Site - CRM escrito pela Maria | recebe da Maria o que muda no CRM dos leads (DEC-486; desligado até a chave `crm_maria`) |
-| 43 | Site - Agenda do CRM para a Maria | responde à Maria a agenda do CRM dos leads (DEC-486; desligado até a chave `crm_maria`) |
+| 42 | Site - CRM escrito pela Maria | recebe da Maria o que muda no CRM dos leads (DEC-486; a chave `crm_maria`, ligada pela DEC-487) |
+| 43 | Site - Agenda do CRM para a Maria | responde à Maria a agenda do CRM dos leads (DEC-486; a chave `crm_maria`, ligada pela DEC-487) |
 | 44 | Site - Avisar a Maria | todo minuto, entrega à Maria os avisos da fila `maria_saida`, com reenvio (DEC-260) |
 | 45 | Site - Chat da Maria | recebe o pedido do chat do site e passa à Maria ou, na reserva, à equipe (DEC-266) |
 | 46 | Site - Pessoa que saiu da Maria | recebe da Maria quem pediu para parar ou para ser esquecido, e nada mais vai a ela sobre essa pessoa (DEC-278) |
