@@ -567,8 +567,9 @@ A prancheta `_pranchetas/inicio-imagens.html` (rxsync#231), aprovada pelo Jean, 
 - **Perguntas frequentes:** de 1024 px em diante, uma foto de banco (o balcão de uma recepção vazia), 320 px, ao lado das
   perguntas, fixa ao rolar; no celular não entra nem carrega.
 - **Chamada final:** desde 23/12/2026, a pedido do Jean, um celular atual, sem marca (a `.moldura` do Âncora), com a
-  conversa inventada do lembrete da véspera e a legenda "Conversa ilustrativa", no lugar da foto do celular com o
-  estetoscópio, que saiu. De 700 a 1023 px (o iPad em pé), ao lado do texto; no celular e de 1024 px em diante, abaixo
+  conversa do lembrete da véspera e a legenda "Conversa ilustrativa", no lugar da foto do celular com o estetoscópio, que
+  saiu. O lembrete é o texto que o workflow 11 manda, sem a última frase, e o agradecimento segue a regra do workflow 10
+  (uma frase curta); só os nomes são inventados. Mudou o texto do lembrete no 11: mude a ilustração também. De 700 a 1023 px (o iPad em pé), ao lado do texto; no celular e de 1024 px em diante, abaixo
   dele, na largura da coluna. É HTML e CSS (`assets/css/inicio.css`), sem imagem para baixar.
 - A foto das Perguntas: Unsplash, gratuita (Unsplash License), sem pessoa, recortada e em WebP, com a legenda "Imagem
   ilustrativa", largura, altura, texto alternativo e `loading="lazy"`; o autor e o endereço em `assets/fotos/LICENCAS.md`
