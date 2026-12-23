@@ -60,7 +60,7 @@ flowchart LR
 | Ação na tela | Chama | O que faz |
 |---|---|---|
 | Abrir a área | `agenda_listar`, `agenda_documentos`, `agenda_chamados` (24) | A faixa de estado, os primeiros passos (só no começo), "Precisa de você" (desde o `sql/067`, S3: primeiro os pacientes que pediram uma pessoa ou tiveram urgência nas últimas 48 horas, com "Abrir no WhatsApp" e "Resolvido", `agenda_chamado_resolver`; desde o `sql/074`, também a hora em que a assistente volta a responder a conversa, `volta_em`, ou "a assistente continua respondendo", e o chamado sai sozinho quando a equipe responde o paciente; depois as consultas novas para ver, as não pagas, com o link de pagamento ligado, as consultas futuras sem telefone, DEC-329, as dos próximos 3 dias que ficam sem lembrete, DEC-470, e os documentos dos últimos 7 dias), as consultas de hoje (com "confirmou presença" e quem marcou), "Amanhã: N consultas" e 3 números do mês com "Ver resultados". |
-| Estado da assistente (no cabeçalho de todas as telas, tocável, e a faixa abaixo dele) | `abrir` (24, `situacao`, `no_ar`, `dias_restantes`) e 29 `assistente_estado` | Atendendo, pausada, em teste grátis, falta conectar, teste encerrado ou suspensa, com a ação certa (Testar, Conectar, Continuar, Pagar agora). |
+| Estado da assistente (no cabeçalho de todas as telas, tocável, e a faixa abaixo dele) | `abrir` (24, `situacao`, `no_ar`, `dias_restantes`) e 29 `assistente_estado` | Conectado, pausada, em teste grátis, falta conectar, teste encerrado ou suspensa, com a ação certa (Testar, Conectar, Continuar, Pagar agora). |
 | Consultas novas para ver | — (leva à Agenda, visão Consultas em lista, filtro Novas) | — |
 | Não pagas | `agenda_listar` com `nao_pagas` | Leva à Agenda em lista, filtro "Não pagas". |
 | Sem telefone | `agenda_listar` com `sem_telefone` | "N consultas sem telefone" (as futuras confirmadas sem telefone, só quando há alguma; DEC-329). Leva à Agenda em lista, filtro "Sem telefone". |
@@ -176,7 +176,7 @@ flowchart TD
 
 ## Assistente
 
-O Assistente é um índice (molde D) com o estado no topo (Atendendo, Pausar, Testar) e três grupos: **O que ela sabe**
+O Assistente é um índice (molde D) com o estado no topo (Conectado, Testar) e três grupos: **O que ela sabe**
 (Sua clínica; Valores, convênios e regras; Informações extras; Perguntas frequentes: desde o `sql/076`, S2, a lista
 inteira se edita e se salva de uma vez, `faq_listar` e `faq_salvar`, até 20 perguntas com 200 e 800 letras), **Como ela fala** (Jeito de conversar, Mensagens automáticas, Limites) e **O que ela pode
 fazer** (Urgência e equipe, O que ela faz).
@@ -445,3 +445,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-317](../decisoes.md#dec-317) · A pausa visível: o cartão "A assistente está pausada" com "Retomar a assistente" em Hoje e em Conta › WhatsApp da clínica, a pergunta ao reconectar e o retomar da pausa a pedido da clínica (`sql/165`)
 - [DEC-480](../decisoes.md#dec-480) · A grade vazia só com confirmação, e a falha de carga com "Tentar de novo" em Horários de atendimento, em Hoje e na Agenda
 - [DEC-481](../decisoes.md#dec-481) · O acabamento do pente fino: os números sem quebra, a semana do iPad com o nome inteiro, as abas a partir de 360 px
+- [DEC-482](../decisoes.md#dec-482) · "Conectado" na ajuda e no fim do primeiro acesso, e a frase no lugar dos números da clínica sem conversa

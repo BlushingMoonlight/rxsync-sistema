@@ -410,10 +410,12 @@ correspondente.
 | [DEC-430](#dec-430) | O custo da IA sem nada de fora (`sql/240`): o áudio e o documento do 10 (`whisper-1`, pelo preço por minuto, e `gpt-4o-mini`), o mini teste do 40 e a volta da reserva do 09 gravam na `ia_uso` pela `rx_ia_uso_registrar`; Métricas sem o "fica de fora" | vigente | DEC-429 |
 | [DEC-436](#dec-436) | O paciente não fica sem resposta quando o áudio não vira texto (o arquivo não baixa, ou a OpenAI recusa ou demora: o 10 continua), e o documento ilegível também avisa a equipe pelo "Precisa de você" | vigente | DEC-272 (complementa) |
 | [DEC-489](#dec-489) | A consulta de estado da Maria ganha `agenda_volta_em`: o primeiro dia de atendimento, quando a clínica está fechada fora do comum (recesso, férias, feriado) (`rx_agenda_volta_em`, `sql/278`) | vigente | DEC-410, DEC-463 (complementa) |
+| [DEC-482](#dec-482) | O site não manda mais escolher o plano para começar o teste (o passo 1 e a R-015), e o painel usa os nomes certos na ajuda | vigente | — |
 | [DEC-481](#dec-481) | O acabamento do painel, as páginas de apoio com o mesmo símbolo, as tabelas dos guias que cabem no celular e a faxina do estilo antigo do site | vigente | — |
 | [DEC-480](#dec-480) | A semana sem nenhum horário só é gravada com confirmação (24), e o painel não salva a grade que não leu nem mostra a falha de carga como "está tudo em dia" | vigente | — |
 | [DEC-467](#dec-467) | Os 12 textos que o Jean aprovou para a Maria mandar pela RXSync, e os 5 fatos da marca, moram e são aprovados aqui, no `maria/conhecimento.md`, e vão a ela pela API (`textos` e `fatos`) | vigente | DEC-258, DEC-442 (complementa) |
 | [DEC-465](#dec-465) | O preço só vai à Maria quando a tabela do banco e a cópia do site dizem o mesmo, e o preço novo é mandado no Merge do SQL dele (`scripts/maria_conhecimento.mjs`, `maria.yml`) | vigente | DEC-258 (complementa) |
+| [DEC-466](#dec-466) | O conhecimento que a RXSync publica ganha o que só existia no manual da Maria: reconectar o WhatsApp, os outros sistemas, o lembrete do sistema de gestão e o anual à vista (R-050 a R-053) | vigente | DEC-258 (complementa) |
 | [DEC-464](#dec-464) | O contrato da API entre a RXSync e a Maria num arquivo (`docs/api/rxsync-maria.v1.json`) e o conferidor da fronteira na CI (`scripts/fronteira.mjs`), com a lista do que já fere a regra, que só diminui | vigente | DEC-278, DEC-341, DEC-410 (complementa) |
 | [DEC-487](#dec-487) | A Política v43 diz que a RXSync procura clínicas, e só com ela os contatos que a Maria procurou entram no CRM (`crm_procurados`, `sql/276`) | vigente | DEC-486 (completa), DEC-224 (a Política volta a falar do contato por iniciativa nossa) |
 | [DEC-463](#dec-463) | Cliente é só quem já teve uma mensalidade confirmada e está com o contrato valendo, numa regra só no banco (`rx_relacao`, `sql/260`); a consulta de estado da Maria ganha a `relacao` e o `etapa_codigo`, em código fixo, sem mudar o que já respondia | vigente | DEC-410 (complementa), DEC-441 (a regra do primeiro pagamento) |
@@ -12649,6 +12651,25 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
 - **Origem:** o pedido do Jean de 23/12/2026 (o retorno no recesso), na DEC-569 da Maria.
 - **Mapa:** [site](mapa/site.md), [banco](mapa/banco.md), [funcionalidades](mapa/funcionalidades.md)
 
+### DEC-482
+**O plano se escolhe no painel, e não para começar o teste: o passo 1 da página inicial e a R-015**
+- **Data:** 23/12/2026.
+- **Contexto:** desde a [DEC-280](#dec-280), a conta nasce sem plano, e o `contratar.html` diz "sem plano para escolher agora". A
+  página inicial ainda dizia "Escolha o plano e comece o teste", e a R-015 (o FAQ e a Maria), "o plano que você escolheu".
+- **Decisão:**
+  - **o passo 1:** "Crie a conta e comece o teste", com "Seu nome, o e-mail e o WhatsApp da clínica. Sem cartão e sem escolher
+    plano agora.";
+  - **a R-015:** "avisamos antes por e-mail. Para continuar, você escolhe o plano no painel e paga a primeira mensalidade". É o que o
+    25 já escreve à conta sem plano ([DEC-283](#dec-283)); o e-mail de quem já tem plano não muda;
+  - **no painel:** a ajuda e o fim do primeiro acesso dizem "Conectado", o nome do estado, no lugar de "Atendendo"; o assistente de
+    gestão "abre pelo balão, no canto de baixo"; Feriados começa com "Com a chave ligada";
+  - **a clínica sem nenhuma conversa** vê "Os números aparecem depois das primeiras conversas." no lugar dos cartões e gráficos vazios. Só quem
+    nunca teve conversa nem consulta: num período parado, a clínica que já tem história continua com os números e o "Desde o início".
+- **Situação:** vigente.
+- **Código antigo:** nenhum.
+- **Origem:** os achados 9 a 12 e 22 do pente fino do site de 23/12/2026.
+- **Mapa:** [site](mapa/site.md), [painel](mapa/painel.md)
+
 ### DEC-481
 **O acabamento do pente fino: o painel, as páginas de apoio e o estilo antigo do site**
 - **Data:** 23/12/2026.
@@ -12710,6 +12731,24 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
 - **Situação:** vigente. Hoje os 7 valores batem.
 - **Código antigo:** nenhum.
 - **Origem:** a auditoria "só por API" de 23/12/2026, item A2.
+- **Mapa:** [sistema](mapa/sistema.md)
+
+### DEC-466
+**O que só existia no manual da Maria entra no conhecimento da RXSync**
+- **Data:** 23/12/2026.
+- **Contexto:** o manual `negocio_rxsync.md` da Maria guardava cópias de fatos da RXSync. Uma cópia já ficou velha uma vez (o
+  Google Agenda "conecta"). E o manual manda ensinar a reconectar o WhatsApp "pelo caminho que está no conhecimento", que não
+  estava aqui.
+- **Decisão:** quatro respostas novas em `maria/conhecimento.md`, só com fato que já valia: reconectar o WhatsApp (R-050, do
+  e-mail que a clínica já recebe), os outros sistemas (R-051), o lembrete do sistema de gestão (R-052) e o anual à vista
+  (R-053). E um acerto: a R-022 diz que o link antigo do cadastro leva ao painel ([DEC-301](#dec-301)). O manual dela fica
+  com o jeito de conversar e perde os fatos num PR de lá, depois deste.
+- **O risco do número (R-018) continua só no site:** o Jean decidiu em 23/12/2026 que a Maria não fala dele.
+- **Descartado:** copiar para cá a conduta (a ordem dos planos, quando oferecer a reunião, como responder sobre o risco do
+  número): é da Maria.
+- **Situação:** vigente. O Jean aprovou os textos em 23/12/2026.
+- **Código antigo:** nenhum.
+- **Origem:** a auditoria "só por API" de 23/12/2026 (PR 10).
 - **Mapa:** [sistema](mapa/sistema.md)
 
 ### DEC-464

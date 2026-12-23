@@ -900,3 +900,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-430](../decisoes.md#dec-430) · O custo da IA sem nada de fora (`sql/240`): o áudio e o documento do 10, o mini teste do 40 e a volta da reserva do 09 gravam na `ia_uso` pela `rx_ia_uso_registrar`; o Whisper pelo preço por minuto (`audio_segundos`)
 - [DEC-445](../decisoes.md#dec-445) · O 41 avisa na Central o e-mail das caixas da AVX, só com a caixa e o domínio: a exceção do Jean à separação entre os projetos (ADR 0011)
 - [DEC-481](../decisoes.md#dec-481) · As páginas de apoio com o mesmo símbolo, as tabelas dos guias no celular, e o molde dos depoimentos fora da página inicial
+- [DEC-482](../decisoes.md#dec-482) · O passo 1 da página inicial e a R-015: o plano se escolhe no painel, depois

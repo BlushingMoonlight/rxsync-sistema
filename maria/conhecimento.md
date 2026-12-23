@@ -172,7 +172,7 @@ Nunca escritos aqui. Só marcadores, que vêm da tabela oficial no Merge:
 
 ### O que acontece no fim dos 7 dias?
 - id: R-015
-- resposta: Durante o teste, você usa tudo do Gestão. No fim, nada é cobrado sozinho: avisamos antes por e-mail, inclusive o que o plano que você escolheu não inclui. Para continuar, você paga a primeira mensalidade (e a Implantação completa, se você a contratou). Se não continuar, a assistente para e o atendimento volta a ser só da equipe; seus dados ficam guardados por 15 dias, para você voltar se quiser, e depois são apagados.
+- resposta: Durante o teste, você usa tudo do Gestão. No fim, nada é cobrado sozinho: avisamos antes por e-mail. Para continuar, você escolhe o plano no painel e paga a primeira mensalidade (e a Implantação completa, se você a contratou). Se não continuar, a assistente para e o atendimento volta a ser só da equipe; seus dados ficam guardados por 15 dias, para você voltar se quiser, e depois são apagados.
 - site: sim
 - revisar em: 2027-06-04
 - origem: o FAQ do site, 05/12/2026 (DEC-258)
@@ -221,10 +221,10 @@ Nunca escritos aqui. Só marcadores, que vêm da tabela oficial no Merge:
 
 ### O cadastro que parou no meio
 - id: R-022
-- resposta: Você não perde nada: o que já foi preenchido fica guardado. Se você já recebeu um link por e-mail, o cadastro continua por ele; se não, é só começar em https://rxsync.com.br/contratar.html: a conta nasce com um código no e-mail, sem plano e sem cartão. Os 7 dias grátis contam de quando a assistente entra no ar; depois, o plano é escolhido no painel, por mês, sem fidelidade.
+- resposta: Você não perde nada: o que já foi preenchido fica guardado. Se você já recebeu um link por e-mail, ele leva ao painel, e o cadastro continua lá: entre com o código que chega no seu e-mail. Se ainda não criou a conta, é só começar em https://rxsync.com.br/contratar.html: ela nasce com um código no e-mail, sem plano e sem cartão. Os 7 dias grátis contam de quando a assistente entra no ar; depois, o plano é escolhido no painel, por mês, sem fidelidade.
 - site: não
 - revisar em: 2027-06-04
-- origem: o manual negocio_rxsync.md da Maria, 05/12/2026 (DEC-258); o contratar novo, 06/12/2026 (DEC-285)
+- origem: o manual negocio_rxsync.md da Maria, 05/12/2026 (DEC-258); o contratar novo, 06/12/2026 (DEC-285); o link antigo leva ao painel (DEC-301), 23/12/2026 (DEC-466)
 
 ### Falar com uma pessoa da RXSync
 - id: R-023
@@ -414,6 +414,34 @@ Nunca escritos aqui. Só marcadores, que vêm da tabela oficial no Merge:
 - site: não
 - revisar em: 2027-06-22
 - origem: o pedido do Jean de 22/12/2026 (DEC-443 e DEC-446); o workflow 10 ("Verificar silêncio humano", DEC-272, e o "Juntar FAQ", que não responde ao número dos avisos)
+
+### O WhatsApp da clínica desconectou da RXSync
+- id: R-050
+- resposta: Enquanto o WhatsApp estiver desconectado, as mensagens dos pacientes chegam no celular da clínica, mas a assistente não responde. Para voltar, abra o painel da RXSync na tela Hoje, toque em "Reconectar" e aponte a câmera do WhatsApp da clínica para o código (no celular: WhatsApp › Aparelhos conectados › Conectar um aparelho). Leva menos de um minuto. Se o código não aparecer ou algo der errado, me fala que eu vejo com a equipe.
+- site: não
+- revisar em: 2027-06-23
+- origem: o e-mail "WhatsApp desconectado" que a clínica já recebe (o workflow 23), 23/12/2026 (DEC-466)
+
+### Funciona com Clinicorp, Doctoralia, Feegow, Amplimed ou Clínica nas Nuvens?
+- id: R-051
+- resposta: Direto na agenda desses sistemas ela não grava. Se o seu tem uma página de agendamento, ela manda ao paciente o link da própria clínica; ou ela marca na agenda da RXSync, que vem em todos os planos.
+- site: não
+- revisar em: 2027-06-23
+- origem: o manual negocio_rxsync.md da Maria (DEC-201 de lá) e a lista de sistemas do site, no molde da R-047, 23/12/2026 (DEC-466)
+
+### O meu sistema já manda lembrete
+- id: R-052
+- resposta: O lembrete do sistema de gestão costuma ser de mão única: avisa, mas não conversa. A assistente responde a dúvida, confirma e remarca ali mesmo, na conversa, e ninguém da clínica precisa montar fluxos.
+- site: não
+- revisar em: 2027-06-23
+- origem: o manual negocio_rxsync.md da Maria ("Já vem no meu sistema"), 23/12/2026 (DEC-466)
+
+### O anual à vista
+- id: R-053
+- resposta: No anual à vista, são 12 meses pelo preço de 10: {{preco:essencial.avista}} no Essencial e {{preco:gestao.avista}} no Gestão. O anual tem permanência de 12 meses; o mensal é sem fidelidade.
+- site: não
+- revisar em: 2027-06-23
+- origem: o manual negocio_rxsync.md da Maria ("A oferta oficial"), 23/12/2026 (DEC-466)
 
 ## O que ela nunca diz
 - As palavras que o CFM não deixa dizer: "melhor", "garante", "100%", "nunca erra", "substitui a secretária", "sem
