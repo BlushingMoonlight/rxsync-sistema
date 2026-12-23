@@ -1,5 +1,5 @@
 {
-  "id": "RxEmailComProva3",
+  "id": "DZEBWu5ROuBOfx6V",
   "name": "33 - Financeiro - Enviar e-mail",
   "active": true,
   "nodes": [
@@ -108,10 +108,10 @@
       "name": "Enviar pelo Resend",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "onError": "continueRegularOutput",
       "retryOnFail": true,
       "maxTries": 2,
       "waitBetweenTries": 2000,
+      "onError": "continueRegularOutput",
       "position": [
         672,
         -96
