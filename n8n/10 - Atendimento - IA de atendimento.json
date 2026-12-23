@@ -437,9 +437,9 @@
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "-- A falha em série da transcrição ou da leitura (sql/245, DEC-437): 3 seguidas, um aviso na Central, uma vez por dia. Só o tipo e\n-- se deu certo; roda ao lado, continua se falhar e não muda o caminho da mensagem.\nSELECT rx_leitura_vigiar($1::text, $2::boolean) AS avisou;",
+        "query": "-- A falha em série da transcrição ou da leitura (sql/245, DEC-437): 3 seguidas, um aviso na Central, uma vez por dia. Só o tipo e\n-- se deu certo (DEC-493: o áudio sem texto, o documento ilegível e o que não baixou contam como falha); roda ao lado, continua se falhar e não muda o caminho da mensagem.\nSELECT rx_leitura_vigiar($1::text, $2::boolean) AS avisou;",
         "options": {
-          "queryReplacement": "={{ [ $('Transcrever áudio').isExecuted ? 'audio' : 'documento', $('Transcrever áudio').isExecuted ? typeof $json.text === 'string' : (Array.isArray($json.choices) && $json.choices.length > 0) ] }}"
+          "queryReplacement": "={{ [ $('Transcrever áudio').isExecuted ? 'audio' : 'documento', $('Transcrever áudio').isExecuted ? (typeof $json.text === 'string' && $json.text.trim() !== '') : (() => { try { const t = JSON.parse($json.choices[0].message.content).tipo; return typeof t === 'string' && t !== '' && t !== 'ilegivel'; } catch (e) { return false; } })() ] }}"
         }
       },
       "id": "c93f5b1e-60a7-4d2b-b8c4-1e7a90d35f62",
@@ -5287,7 +5287,8 @@
         "options": {
           "waitForSubWorkflow": true
         }
-      }
+      },
+      "onError": "continueErrorOutput"
     },
     {
       "id": "aea6169b-5986-403e-a17b-6f48459c1f29",
@@ -5299,7 +5300,7 @@
         400
       ],
       "parameters": {
-        "jsCode": "// A resposta da IA (DEC-321): a mensagem nova entra na conversa (com o _claude, o conteúdo inteiro do Claude, que volta\n// como veio). Se a IA pediu uma ferramenta (uma por vez), ela segue para o \"Qual ferramenta a IA pediu?\" com o que a IA\n// preencheu em entrada; faltando um campo obrigatório ou com um nome desconhecido, a ferramenta não roda e a IA recebe o\n// erro. Sem ferramenta, ou no limite de voltas, a resposta vai ao \"Agente IA\".\nconst OBRIGATORIOS = {\"criar_agendamento\":[\"nome_paciente\",\"telefone_paciente\",\"servico\",\"inicio\",\"fim\",\"briefing\"],\"cancelar_agendamento\":[\"inicio\"],\"horarios_livres\":[\"data_inicio\",\"data_fim\"],\"ver_grade\":[],\"confirmar_presenca\":[],\"entrar_na_fila\":[\"nome_paciente\",\"telefone_paciente\",\"servico\",\"preferencia\"],\"aceitar_vaga\":[],\"recusar_vaga\":[],\"sair_da_fila\":[],\"acionar_equipe\":[\"tipo\",\"motivo\",\"nome_paciente\"],\"registrar_avaliacao\":[\"nota\",\"comentario\"],\"perguntas_preconsulta\":[],\"perguntas_vaga\":[],\"nao_contatar\":[],\"remarcar_agendamento\":[\"inicio_atual\",\"inicio\"],\"horarios_reservio\":[\"servico_id\",\"data_inicio\",\"data_fim\"],\"marcar_reservio\":[\"servico_id\",\"inicio\",\"nome_paciente\"],\"remarcar_reservio\":[\"inicio_atual\",\"inicio\"]};\nconst ped = $json.pedido || {}, est = $json.estado || {};\nconst m = ((((($json.resposta || {}).body) || {}).choices || [])[0] || {}).message;\nif (!m || typeof m !== 'object') throw new Error('a IA não respondeu (08)');\nconst chamadas = Array.isArray(m.tool_calls) ? m.tool_calls.slice(0, 1) : [];\nconst msg = { ...m }; if (chamadas.length) msg.tool_calls = chamadas; else delete msg.tool_calls;\nconst pedido = { ...ped, messages: [...(ped.messages || []), msg] };\nif (!chamadas.length || est.volta >= est.max) return [{ json: { fim: true, output: String(m.content || ''), estado: est } }];\nconst c = chamadas[0], nome = String((c.function || {}).name || '');\nlet entrada = {}; try { entrada = JSON.parse((c.function || {}).arguments || '{}'); } catch (e) { entrada = {}; }\nif (!entrada || typeof entrada !== 'object' || Array.isArray(entrada)) entrada = {};\nlet ferramenta = nome, problema = '';\nif (!Object.prototype.hasOwnProperty.call(OBRIGATORIOS, nome)) { ferramenta = '__nenhuma'; problema = 'Ferramenta desconhecida: ' + nome.slice(0, 60) + '.'; }\nelse { const falta = OBRIGATORIOS[nome].filter(k => entrada[k] === undefined || entrada[k] === null); if (falta.length) { ferramenta = '__nenhuma'; problema = 'Faltou preencher: ' + falta.join(', ') + '.'; } }\nreturn [{ json: { fim: false, ferramenta, nome, entrada, chamada_id: String(c.id || ''), problema, pedido, estado: est } }];\n"
+        "jsCode": "// A resposta da IA (DEC-321): a mensagem nova entra na conversa (com o _claude, o conteúdo inteiro do Claude, que volta\n// como veio). Se a IA pediu uma ferramenta (uma por vez), ela segue para o \"Qual ferramenta a IA pediu?\" com o que a IA\n// preencheu em entrada; faltando um campo obrigatório ou com um nome desconhecido, a ferramenta não roda e a IA recebe o\n// erro. Sem ferramenta, ou no limite de voltas, a resposta vai ao \"Agente IA\".\nconst OBRIGATORIOS = {\"criar_agendamento\":[\"nome_paciente\",\"telefone_paciente\",\"servico\",\"inicio\",\"fim\",\"briefing\"],\"cancelar_agendamento\":[\"inicio\"],\"horarios_livres\":[\"data_inicio\",\"data_fim\"],\"ver_grade\":[],\"confirmar_presenca\":[],\"entrar_na_fila\":[\"nome_paciente\",\"telefone_paciente\",\"servico\",\"preferencia\"],\"aceitar_vaga\":[],\"recusar_vaga\":[],\"sair_da_fila\":[],\"acionar_equipe\":[\"tipo\",\"motivo\",\"nome_paciente\"],\"registrar_avaliacao\":[\"nota\",\"comentario\"],\"perguntas_preconsulta\":[],\"perguntas_vaga\":[],\"nao_contatar\":[],\"remarcar_agendamento\":[\"inicio_atual\",\"inicio\"],\"horarios_reservio\":[\"servico_id\",\"data_inicio\",\"data_fim\"],\"marcar_reservio\":[\"servico_id\",\"inicio\",\"nome_paciente\"],\"remarcar_reservio\":[\"inicio_atual\",\"inicio\"]};\n// DEC-493: sem resposta (a saída de erro do \"Perguntar à IA\"), a clínica já foi chamada antes daqui; este nó para a execução com\n// erro, e o 01 avisa a RXSync. É ele, e não um \"Parar com erro\", porque roda em toda resposta boa: a falha fecha sozinha (DEC-349).\nconst ped = $json.pedido || {}, est = $json.estado || {};\nconst m = ((((($json.resposta || {}).body) || {}).choices || [])[0] || {}).message;\nif (!m || typeof m !== 'object') throw new Error('a IA não respondeu (08)');\nconst chamadas = Array.isArray(m.tool_calls) ? m.tool_calls.slice(0, 1) : [];\nconst msg = { ...m }; if (chamadas.length) msg.tool_calls = chamadas; else delete msg.tool_calls;\nconst pedido = { ...ped, messages: [...(ped.messages || []), msg] };\nif (!chamadas.length || est.volta >= est.max) return [{ json: { fim: true, output: String(m.content || ''), estado: est } }];\nconst c = chamadas[0], nome = String((c.function || {}).name || '');\nlet entrada = {}; try { entrada = JSON.parse((c.function || {}).arguments || '{}'); } catch (e) { entrada = {}; }\nif (!entrada || typeof entrada !== 'object' || Array.isArray(entrada)) entrada = {};\nlet ferramenta = nome, problema = '';\nif (!Object.prototype.hasOwnProperty.call(OBRIGATORIOS, nome)) { ferramenta = '__nenhuma'; problema = 'Ferramenta desconhecida: ' + nome.slice(0, 60) + '.'; }\nelse { const falta = OBRIGATORIOS[nome].filter(k => entrada[k] === undefined || entrada[k] === null); if (falta.length) { ferramenta = '__nenhuma'; problema = 'Faltou preencher: ' + falta.join(', ') + '.'; } }\nreturn [{ json: { fim: false, ferramenta, nome, entrada, chamada_id: String(c.id || ''), problema, pedido, estado: est } }];\n"
       }
     },
     {
@@ -5928,7 +5929,7 @@
     },
     {
       "parameters": {
-        "jsCode": "// DEC-349 (sql/192): o último ramo de cada gatilho (o n8n 1.x roda os ramos de cima para baixo, um inteiro antes do outro,\n// e para no erro). Devolve os nós que rodaram nesta execução: a rodada só conta para a falha aberta cujo nó está entre\n// eles (o caminho dela; o outro gatilho, outra ação do webhook ou o sub-workflow não fecham a falha de um caminho quebrado).\n// NOS: os nós que \"continuam se falhar\", [nó, saída de erro] (0 = o item com o campo error na saída normal; N = a saída de\n// erro N): se um deles falhou, a rodada não é sucesso. TODOS: os nós do workflow. As duas listas são geradas; o\n// verificar.mjs confere. PORTA: a chamada sem assinatura ou token certo nunca conta (DEC-119).\nconst NOS = [[\"Baixar áudio\", 0], [\"Medir o áudio\", 0], [\"Nomear o áudio\", 0], [\"Transcrever áudio\", 0], [\"Contar falhas da leitura\", 0], [\"horarios_livres\", 0], [\"criar_agendamento\", 0], [\"cancelar_agendamento\", 0], [\"ver_grade\", 0], [\"confirmar_presenca\", 0], [\"entrar_na_fila\", 0], [\"aceitar_vaga\", 0], [\"recusar_vaga\", 0], [\"sair_da_fila\", 0], [\"acionar_equipe\", 0], [\"Avisar equipe no WhatsApp\", 0], [\"Registrar na conversa\", 0], [\"Notificar (aviso não chegou)\", 0], [\"Uso do mês\", 0], [\"Registrar uso\", 0], [\"Notificar (franquia)\", 0], [\"registrar_avaliacao\", 0], [\"Gravar nota\", 0], [\"Nota interna (avaliação)\", 0], [\"Prioridade urgente\", 0], [\"Avisar equipe (avaliação)\", 0], [\"Baixar documento\", 1], [\"Preparar leitura\", 0], [\"Ler documento\", 0], [\"Nota do documento\", 0], [\"Guardar documento\", 0], [\"Histórico do dono\", 0], [\"Perguntar ao assistente do dono\", 0], [\"Responder ao dono\", 0], [\"Achar pacientes\", 0], [\"Ler médicos\", 0], [\"perguntas_preconsulta\", 0], [\"perguntas_vaga\", 0], [\"nao_contatar\", 0], [\"Registrar convite (avaliação)\", 0], [\"Registrar mensagem da equipe\", 0], [\"Registrar encaminhamento\", 0], [\"Marcar que conversou\", 0], [\"Consultas para pagar\", 0], [\"Enviar link de pagamento\", 0], [\"Marcar link enviado\", 0], [\"Gerar cobranças no Asaas (32)\", 0], [\"remarcar_agendamento\", 0], [\"Assinatura vale?\", 0], [\"Notificar (assinatura do Chatwoot)\", 0], [\"Confirmar dono no Chatwoot\", 0], [\"Marcar aviso do dono\", 0], [\"Notificar (dono não confirmado)\", 0], [\"Registrar chamado no painel\", 0], [\"Fechar chamado respondido\", 0], [\"horarios_reservio\", 0], [\"marcar_reservio\", 0], [\"remarcar_reservio\", 0], [\"Notificar (Precisa de você)\", 0], [\"Reservar mensagem\", 0], [\"Buscar mensagem na Evolution\", 0], [\"Arquivo para a equipe\", 0], [\"Enviar recebi no Chatwoot\", 0], [\"Notificar (arquivo para a equipe)\", 0], [\"Avisar (conversa atribuída)\", 0], [\"Guardar na espera\", 0], [\"Conferir o go-live\", 0], [\"Ler a conversa depois da espera\", 0], [\"Juntar ao chamado aberto\", 0], [\"Registrar o uso (áudio)\", 0], [\"Registrar o uso (documento)\", 0]];\nconst TODOS = [\"Webhook\", \"Mensagem nova do paciente?\", \"Enviar resposta no Chatwoot\", \"Ler cadastro\", \"Buscar FAQ\", \"Juntar FAQ\", \"Buscar histórico\", \"Montar\", \"Aguardar\", \"Conferir última\", \"Ainda vale?\", \"Buscar nicho\", \"Detectar áudio\", \"Tem áudio?\", \"Baixar áudio\", \"Medir o áudio\", \"Nomear o áudio\", \"Transcrever áudio\", \"Contar falhas da leitura\", \"Resultado: transcrição\", \"Resultado: texto normal\", \"Resolver mensagem\", \"Verificar silêncio humano\", \"horarios_livres\", \"criar_agendamento\", \"cancelar_agendamento\", \"ver_grade\", \"Conferir antes de enviar\", \"Ainda é a última?\", \"confirmar_presenca\", \"entrar_na_fila\", \"aceitar_vaga\", \"recusar_vaga\", \"sair_da_fila\", \"acionar_equipe\", \"Montar aviso da equipe\", \"Avisar equipe no WhatsApp\", \"Registrar na conversa\", \"Aviso chegou?\", \"Notificar (aviso não chegou)\", \"Responder à IA\", \"Uso do mês\", \"Dentro da franquia?\", \"Contar resposta\", \"Registrar uso\", \"Aviso de franquia\", \"Notificar (franquia)\", \"registrar_avaliacao\", \"Montar avaliação\", \"Gravar nota\", \"Classificar avaliação\", \"Nota baixa?\", \"Nota interna (avaliação)\", \"Prioridade urgente\", \"Avisar equipe (avaliação)\", \"Responder avaliação\", \"Tem documento?\", \"Cadastro (documento)\", \"Ler o documento?\", \"Vai ler?\", \"Baixar documento\", \"Preparar leitura\", \"Ler documento\", \"Extrair dados\", \"Nota do documento\", \"Guardar documento\", \"Resultado: documento\", \"Resultado: documento não lido\", \"É o dono?\", \"Falar com o assistente do dono?\", \"Histórico do dono\", \"Montar pedido do dono\", \"Perguntar ao assistente do dono\", \"Responder ao dono\", \"Achar pacientes\", \"Ler médicos\", \"perguntas_preconsulta\", \"perguntas_vaga\", \"nao_contatar\", \"Registrar convite (avaliação)\", \"Mensagem da equipe?\", \"Registrar mensagem da equipe\", \"Registrar encaminhamento\", \"Marcar que conversou\", \"Consultas para pagar\", \"Montar mensagem de pagamento\", \"Enviar link de pagamento\", \"Marcar link enviado\", \"Tem cobrança do Asaas?\", \"Gerar cobranças no Asaas (32)\", \"remarcar_agendamento\", \"Conferir assinatura\", \"Assinatura vale?\", \"Seguir?\", \"Avisar (assinatura)?\", \"Notificar (assinatura do Chatwoot)\", \"Confirmar dono no Chatwoot\", \"Dono confirmado?\", \"É mesmo o dono?\", \"Avisar (dono)?\", \"Marcar aviso do dono\", \"Avisar hoje (dono)?\", \"Notificar (dono não confirmado)\", \"Pedir código (assistente do dono)\", \"Registrar chamado no painel\", \"Resposta da equipe?\", \"Fechar chamado respondido\", \"horarios_reservio\", \"marcar_reservio\", \"remarcar_reservio\", \"Chamado gravado?\", \"Notificar (Precisa de você)\", \"Reservar mensagem\", \"Mensagem inédita?\", \"Veio do WhatsApp?\", \"Buscar mensagem na Evolution\", \"Mensagem é nova?\", \"Só arquivo?\", \"Arquivo para a equipe\", \"Primeiro arquivo?\", \"Mandar o recebi?\", \"Responder o texto?\", \"Enviar recebi no Chatwoot\", \"Notificar (arquivo para a equipe)\", \"Chamado aberto agora?\", \"Preparar a resposta\", \"Repetiu a pergunta?\", \"Pedir outra resposta\", \"Juntar os balões\", \"Passar um balão por vez\", \"Esperar entre os balões\", \"Conversa atribuída?\", \"Avisar (conversa atribuída)\", \"Guardar na espera\", \"Esperar o go-live?\", \"Esperar 2 minutos\", \"Conferir o go-live\", \"Foi ao ar?\", \"Seguir esperando?\", \"Ler a conversa depois da espera\", \"Conversa livre depois da espera?\", \"Atribuída na espera?\", \"Juntar ao chamado aberto\", \"Já com a equipe?\", \"Responder à IA (detalhe juntado)\", \"Ferramenta da IA\", \"Qual ferramenta?\", \"Parar (ferramenta desconhecida)\", \"Montar as instruções\", \"Montar o pedido à IA\", \"Perguntar à IA\", \"Ver a resposta da IA\", \"A IA pediu ferramenta?\", \"Qual ferramenta a IA pediu?\", \"Devolver o resultado à IA\", \"Agente IA\", \"Responder sem gravar (teste)\", \"Registrar o uso (áudio)\", \"Registrar o uso (documento)\"];\nconst PORTA = () => { try { return ((($('Assinatura vale?').first().json || {}).r) || {}).motivo === 'ok'; } catch (e) { return false; } };\nif (!PORTA()) return [];\nconst rodou = n => { try { return $(n).isExecuted === true; } catch (e) { return false; } };\nconst falhou = ([n, s]) => {\n  try {\n    const x = $(n);\n    if (!x.isExecuted) return false;\n    return s ? x.all(s).length > 0 : x.all().some(i => i && i.json && typeof i.json === 'object' && 'error' in i.json && Object.keys(i.json).length <= 3);\n  } catch (e) { return false; }\n};\nconst comErro = NOS.filter(falhou).map(([n]) => n);\nconst nos = TODOS.filter(n => rodou(n) && !comErro.includes(n));\nreturn [{ json: { workflow: $workflow.name, execucao: String($execution.id || ''), teve_erro: comErro.length > 0, nos: nos.concat(comErro) } }];"
+        "jsCode": "// DEC-349 (sql/192): o último ramo de cada gatilho (o n8n 1.x roda os ramos de cima para baixo, um inteiro antes do outro,\n// e para no erro). Devolve os nós que rodaram nesta execução: a rodada só conta para a falha aberta cujo nó está entre\n// eles (o caminho dela; o outro gatilho, outra ação do webhook ou o sub-workflow não fecham a falha de um caminho quebrado).\n// NOS: os nós que \"continuam se falhar\", [nó, saída de erro] (0 = o item com o campo error na saída normal; N = a saída de\n// erro N): se um deles falhou, a rodada não é sucesso. TODOS: os nós do workflow. As duas listas são geradas; o\n// verificar.mjs confere. PORTA: a chamada sem assinatura ou token certo nunca conta (DEC-119).\nconst NOS = [[\"Baixar áudio\", 0], [\"Medir o áudio\", 0], [\"Nomear o áudio\", 0], [\"Transcrever áudio\", 0], [\"Contar falhas da leitura\", 0], [\"horarios_livres\", 0], [\"criar_agendamento\", 0], [\"cancelar_agendamento\", 0], [\"ver_grade\", 0], [\"confirmar_presenca\", 0], [\"entrar_na_fila\", 0], [\"aceitar_vaga\", 0], [\"recusar_vaga\", 0], [\"sair_da_fila\", 0], [\"acionar_equipe\", 0], [\"Avisar equipe no WhatsApp\", 0], [\"Registrar na conversa\", 0], [\"Notificar (aviso não chegou)\", 0], [\"Uso do mês\", 0], [\"Registrar uso\", 0], [\"Notificar (franquia)\", 0], [\"registrar_avaliacao\", 0], [\"Gravar nota\", 0], [\"Nota interna (avaliação)\", 0], [\"Prioridade urgente\", 0], [\"Avisar equipe (avaliação)\", 0], [\"Baixar documento\", 1], [\"Preparar leitura\", 0], [\"Ler documento\", 0], [\"Nota do documento\", 0], [\"Guardar documento\", 0], [\"Histórico do dono\", 0], [\"Perguntar ao assistente do dono\", 0], [\"Responder ao dono\", 0], [\"Achar pacientes\", 0], [\"Ler médicos\", 0], [\"perguntas_preconsulta\", 0], [\"perguntas_vaga\", 0], [\"nao_contatar\", 0], [\"Registrar convite (avaliação)\", 0], [\"Registrar mensagem da equipe\", 0], [\"Registrar encaminhamento\", 0], [\"Marcar que conversou\", 0], [\"Consultas para pagar\", 0], [\"Enviar link de pagamento\", 0], [\"Marcar link enviado\", 0], [\"Gerar cobranças no Asaas (32)\", 0], [\"remarcar_agendamento\", 0], [\"Assinatura vale?\", 0], [\"Notificar (assinatura do Chatwoot)\", 0], [\"Confirmar dono no Chatwoot\", 0], [\"Marcar aviso do dono\", 0], [\"Notificar (dono não confirmado)\", 0], [\"Registrar chamado no painel\", 0], [\"Fechar chamado respondido\", 0], [\"horarios_reservio\", 0], [\"marcar_reservio\", 0], [\"remarcar_reservio\", 0], [\"Notificar (Precisa de você)\", 0], [\"Reservar mensagem\", 0], [\"Buscar mensagem na Evolution\", 0], [\"Arquivo para a equipe\", 0], [\"Enviar recebi no Chatwoot\", 0], [\"Notificar (arquivo para a equipe)\", 0], [\"Avisar (conversa atribuída)\", 0], [\"Guardar na espera\", 0], [\"Conferir o go-live\", 0], [\"Ler a conversa depois da espera\", 0], [\"Juntar ao chamado aberto\", 0], [\"Perguntar à IA\", 1], [\"Registrar o uso (áudio)\", 0], [\"Registrar o uso (documento)\", 0], [\"Abrir chamado (IA sem resposta)\", 0], [\"Notificar (IA sem resposta)\", 0]];\nconst TODOS = [\"Webhook\", \"Mensagem nova do paciente?\", \"Enviar resposta no Chatwoot\", \"Ler cadastro\", \"Buscar FAQ\", \"Juntar FAQ\", \"Buscar histórico\", \"Montar\", \"Aguardar\", \"Conferir última\", \"Ainda vale?\", \"Buscar nicho\", \"Detectar áudio\", \"Tem áudio?\", \"Baixar áudio\", \"Medir o áudio\", \"Nomear o áudio\", \"Transcrever áudio\", \"Contar falhas da leitura\", \"Resultado: transcrição\", \"Resultado: texto normal\", \"Resolver mensagem\", \"Verificar silêncio humano\", \"horarios_livres\", \"criar_agendamento\", \"cancelar_agendamento\", \"ver_grade\", \"Conferir antes de enviar\", \"Ainda é a última?\", \"confirmar_presenca\", \"entrar_na_fila\", \"aceitar_vaga\", \"recusar_vaga\", \"sair_da_fila\", \"acionar_equipe\", \"Montar aviso da equipe\", \"Avisar equipe no WhatsApp\", \"Registrar na conversa\", \"Aviso chegou?\", \"Notificar (aviso não chegou)\", \"Responder à IA\", \"Uso do mês\", \"Dentro da franquia?\", \"Contar resposta\", \"Registrar uso\", \"Aviso de franquia\", \"Notificar (franquia)\", \"registrar_avaliacao\", \"Montar avaliação\", \"Gravar nota\", \"Classificar avaliação\", \"Nota baixa?\", \"Nota interna (avaliação)\", \"Prioridade urgente\", \"Avisar equipe (avaliação)\", \"Responder avaliação\", \"Tem documento?\", \"Cadastro (documento)\", \"Ler o documento?\", \"Vai ler?\", \"Baixar documento\", \"Preparar leitura\", \"Ler documento\", \"Extrair dados\", \"Nota do documento\", \"Guardar documento\", \"Resultado: documento\", \"Resultado: documento não lido\", \"É o dono?\", \"Falar com o assistente do dono?\", \"Histórico do dono\", \"Montar pedido do dono\", \"Perguntar ao assistente do dono\", \"Responder ao dono\", \"Achar pacientes\", \"Ler médicos\", \"perguntas_preconsulta\", \"perguntas_vaga\", \"nao_contatar\", \"Registrar convite (avaliação)\", \"Mensagem da equipe?\", \"Registrar mensagem da equipe\", \"Registrar encaminhamento\", \"Marcar que conversou\", \"Consultas para pagar\", \"Montar mensagem de pagamento\", \"Enviar link de pagamento\", \"Marcar link enviado\", \"Tem cobrança do Asaas?\", \"Gerar cobranças no Asaas (32)\", \"remarcar_agendamento\", \"Conferir assinatura\", \"Assinatura vale?\", \"Seguir?\", \"Avisar (assinatura)?\", \"Notificar (assinatura do Chatwoot)\", \"Confirmar dono no Chatwoot\", \"Dono confirmado?\", \"É mesmo o dono?\", \"Avisar (dono)?\", \"Marcar aviso do dono\", \"Avisar hoje (dono)?\", \"Notificar (dono não confirmado)\", \"Pedir código (assistente do dono)\", \"Registrar chamado no painel\", \"Resposta da equipe?\", \"Fechar chamado respondido\", \"horarios_reservio\", \"marcar_reservio\", \"remarcar_reservio\", \"Chamado gravado?\", \"Notificar (Precisa de você)\", \"Reservar mensagem\", \"Mensagem inédita?\", \"Veio do WhatsApp?\", \"Buscar mensagem na Evolution\", \"Mensagem é nova?\", \"Só arquivo?\", \"Arquivo para a equipe\", \"Primeiro arquivo?\", \"Mandar o recebi?\", \"Responder o texto?\", \"Enviar recebi no Chatwoot\", \"Notificar (arquivo para a equipe)\", \"Chamado aberto agora?\", \"Preparar a resposta\", \"Repetiu a pergunta?\", \"Pedir outra resposta\", \"Juntar os balões\", \"Passar um balão por vez\", \"Esperar entre os balões\", \"Conversa atribuída?\", \"Avisar (conversa atribuída)\", \"Guardar na espera\", \"Esperar o go-live?\", \"Esperar 2 minutos\", \"Conferir o go-live\", \"Foi ao ar?\", \"Seguir esperando?\", \"Ler a conversa depois da espera\", \"Conversa livre depois da espera?\", \"Atribuída na espera?\", \"Juntar ao chamado aberto\", \"Já com a equipe?\", \"Responder à IA (detalhe juntado)\", \"Ferramenta da IA\", \"Qual ferramenta?\", \"Parar (ferramenta desconhecida)\", \"Montar as instruções\", \"Montar o pedido à IA\", \"Perguntar à IA\", \"Ver a resposta da IA\", \"A IA pediu ferramenta?\", \"Qual ferramenta a IA pediu?\", \"Devolver o resultado à IA\", \"Agente IA\", \"Responder sem gravar (teste)\", \"Registrar o uso (áudio)\", \"Registrar o uso (documento)\", \"Abrir chamado (IA sem resposta)\", \"Avisar a clínica agora?\", \"Notificar (IA sem resposta)\"];\nconst PORTA = () => { try { return ((($('Assinatura vale?').first().json || {}).r) || {}).motivo === 'ok'; } catch (e) { return false; } };\nif (!PORTA()) return [];\nconst rodou = n => { try { return $(n).isExecuted === true; } catch (e) { return false; } };\nconst falhou = ([n, s]) => {\n  try {\n    const x = $(n);\n    if (!x.isExecuted) return false;\n    return s ? x.all(s).length > 0 : x.all().some(i => i && i.json && typeof i.json === 'object' && 'error' in i.json && Object.keys(i.json).length <= 3);\n  } catch (e) { return false; }\n};\nconst comErro = NOS.filter(falhou).map(([n]) => n);\nconst nos = TODOS.filter(n => rodou(n) && !comErro.includes(n));\nreturn [{ json: { workflow: $workflow.name, execucao: String($execution.id || ''), teve_erro: comErro.length > 0, nos: nos.concat(comErro) } }];"
       },
       "id": "a066f164-1d56-5eb6-9527-41195746bb2f",
       "name": "Conferir erros da rodada",
@@ -6025,6 +6026,136 @@
         "postgres": {
           "id": "y4Xsufqpm5xfLr96",
           "name": "Postgres RXSync"
+        }
+      }
+    },
+    {
+      "id": "1f6ff306-88e1-4901-b804-ec6f673f9de0",
+      "name": "Abrir chamado (IA sem resposta)",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
+      "position": [
+        2300,
+        640
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- DEC-493 (sql/283): a IA não respondeu (o Claude se recusou, ou ele e a reserva falharam). Abre o \"Precisa de você\" em Hoje, ou\n-- junta o motivo ao que já está aberto na conversa. Devolve {chamado, avisar}: avisar = a clínica recebe o aviso agora (um\n-- sinal a cada 10 minutos, no máximo, na queda geral). O ambiente de teste não abre. Nunca dá erro.\nSELECT rx_ia_sem_resposta($1::text, NULLIF($2::text, '')::bigint, NULLIF($3::text, '')::bigint, $4::text, $5::text, $6::boolean) AS r;",
+        "options": {
+          "queryReplacement": "={{ [ $('Ler cadastro').first().json.cliente_id, String($('Webhook').first().json.body.conversation?.id ?? ''), String($('Webhook').first().json.body.account?.id ?? ''), String($('Webhook').first().json.body.conversation?.meta?.sender?.name || $('Webhook').first().json.body.sender?.name || ''), String($('Webhook').first().json.body.conversation?.meta?.sender?.phone_number || $('Webhook').first().json.body.sender?.phone_number || ''), (() => { const b = $('Webhook').first().json.body || {}; const inb = String((b.inbox && b.inbox.id) || (b.conversation && b.conversation.inbox_id) || ''); const t = String($('Ler cadastro').first().json.inbox_id_teste || ''); return (!!inb && inb === t) || /^teste\\b/i.test(String((b.inbox && b.inbox.name) || '')); })() ] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
+    },
+    {
+      "id": "282fbf10-2b5d-4f29-8f75-d8b0d7916939",
+      "name": "Avisar a clínica agora?",
+      "notesInFlow": false,
+      "notes": "DEC-493: o aviso à clínica só quando o chamado abriu agora e o último sinal tem mais de 10 minutos. Os dois lados seguem ao \"Ver a resposta da IA\", que para a execução com erro (o aviso técnico do 01).",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2520,
+        640
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "cd306008-ee26-4daa-8bd6-bcd2bdb3f622",
+              "leftValue": "={{ ($json.r || {}).avisar === true }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      }
+    },
+    {
+      "id": "ed8b4d41-4414-47e2-be64-ce2d4785969d",
+      "name": "Notificar (IA sem resposta)",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "onError": "continueRegularOutput",
+      "position": [
+        2520,
+        820
+      ],
+      "parameters": {
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "h3mha5Vz9UKKlWZM",
+          "cachedResultName": "02 - Sistema - Avisos"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "categoria": "painel_chamado",
+            "texto": "={{ '🙋 Precisa de você: a assistente não conseguiu responder um paciente (' + $('Ler cadastro').first().json.cliente_id + ').' }}",
+            "cliente_id": "={{ $('Ler cadastro').first().json.cliente_id }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "categoria",
+              "displayName": "categoria",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "texto",
+              "displayName": "texto",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "cliente_id",
+              "displayName": "cliente_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "mode": "each",
+        "options": {
+          "waitForSubWorkflow": false
         }
       }
     }
@@ -6570,6 +6701,11 @@
           }
         ],
         [
+          {
+            "node": "Contar falhas da leitura",
+            "type": "main",
+            "index": 0
+          },
           {
             "node": "Resultado: documento não lido",
             "type": "main",
@@ -7525,6 +7661,13 @@
             "type": "main",
             "index": 0
           }
+        ],
+        [
+          {
+            "node": "Abrir chamado (IA sem resposta)",
+            "type": "main",
+            "index": 0
+          }
         ]
       ]
     },
@@ -7960,6 +8103,46 @@
         [
           {
             "node": "Transcrever áudio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Abrir chamado (IA sem resposta)": {
+      "main": [
+        [
+          {
+            "node": "Avisar a clínica agora?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Avisar a clínica agora?": {
+      "main": [
+        [
+          {
+            "node": "Notificar (IA sem resposta)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Ver a resposta da IA",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Notificar (IA sem resposta)": {
+      "main": [
+        [
+          {
+            "node": "Ver a resposta da IA",
             "type": "main",
             "index": 0
           }
