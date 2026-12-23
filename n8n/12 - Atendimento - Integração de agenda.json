@@ -1303,7 +1303,7 @@
     "timeSavedMode": "fixed",
     "errorWorkflow": "lOXNywTs0XXrWmuu",
     "callerPolicy": "workflowsFromAList",
-    "availableInMCP": true,
+    "availableInMCP": false,
     "saveDataSuccessExecution": "none",
     "saveExecutionProgress": false,
     "saveManualExecutions": false,
