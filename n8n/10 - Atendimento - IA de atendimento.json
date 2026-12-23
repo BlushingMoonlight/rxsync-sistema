@@ -198,7 +198,10 @@
           "id": "B9FHiff3DGB4kklv",
           "name": "Chatwoot - Bot Assistente RXSync"
         }
-      }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
     },
     {
       "id": "39399cd5-a344-4852-a8d5-723316e218e4",
@@ -247,7 +250,10 @@
           "id": "B9FHiff3DGB4kklv",
           "name": "Chatwoot - Bot Assistente RXSync"
         }
-      }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
     },
     {
       "id": "79c65fa6-773c-45b2-9389-ffc3abf18e55",
@@ -625,7 +631,10 @@
           "id": "B9FHiff3DGB4kklv",
           "name": "Chatwoot - Bot Assistente RXSync"
         }
-      }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
     },
     {
       "id": "afd4409c-8db3-44d6-9a7d-0d912b2e30e0",
