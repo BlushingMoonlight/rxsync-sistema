@@ -402,6 +402,7 @@ correspondente.
 | [DEC-430](#dec-430) | O custo da IA sem nada de fora (`sql/240`): o áudio e o documento do 10 (`whisper-1`, pelo preço por minuto, e `gpt-4o-mini`), o mini teste do 40 e a volta da reserva do 09 gravam na `ia_uso` pela `rx_ia_uso_registrar`; Métricas sem o "fica de fora" | vigente | DEC-429 |
 | [DEC-436](#dec-436) | O paciente não fica sem resposta quando o áudio não vira texto (o arquivo não baixa, ou a OpenAI recusa ou demora: o 10 continua), e o documento ilegível também avisa a equipe pelo "Precisa de você" | vigente | DEC-272 (complementa) |
 | [DEC-464](#dec-464) | O contrato da API entre a RXSync e a Maria num arquivo (`docs/api/rxsync-maria.v1.json`) e o conferidor da fronteira na CI (`scripts/fronteira.mjs`), com a lista do que já fere a regra, que só diminui | vigente | DEC-278, DEC-341, DEC-410 (complementa) |
+| [DEC-489](#dec-489) | A consulta de estado da Maria ganha `agenda_volta_em`: o primeiro dia de atendimento, quando a clínica está fechada fora do comum (recesso, férias, feriado) (`rx_agenda_volta_em`, `sql/278`) | vigente | DEC-410, DEC-463 (complementa) |
 | [DEC-463](#dec-463) | Cliente é só quem já teve uma mensalidade confirmada e está com o contrato valendo, numa regra só no banco (`rx_relacao`, `sql/260`); a consulta de estado da Maria ganha a `relacao` e o `etapa_codigo`, em código fixo, sem mudar o que já respondia | vigente | DEC-410 (complementa), DEC-441 (a regra do primeiro pagamento) |
 | [DEC-457](#dec-457) | O aviso à equipe do e-mail do mês grátis só conta depois de sair, e não diz que o mês vale quando ele deixou de valer (`sql/257`, o 31) | vigente | DEC-454 (complementa) |
 | [DEC-456](#dec-456) | A Action que não se conecta ao n8n passa a outra máquina do GitHub, até 4 (`publicar.yml`, `backup.yml`, `central.yml`, `maria.yml`; `scripts/conexao_n8n.mjs`); a ordem da publicação não muda | vigente | DEC-387, DEC-416, DEC-420 (complementa), DEC-340 (muda em parte) |
@@ -12508,6 +12509,25 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
 - **Código antigo:** nenhum.
 - **Origem:** o pedido do Jean de 23/12/2026 (só por API) e o ADR 0026 do `saas-standards`.
 - **Mapa:** [site](mapa/site.md), [camadas](mapa/camadas.md)
+
+### DEC-489
+**A consulta de estado diz quando a agenda da clínica fechada volta**
+- **Data:** 23/12/2026.
+- **Contexto:** a Maria marcou um retorno no meio do recesso de uma clínica. A consulta de estado ([DEC-410](#dec-410)) não falava da
+  agenda, e ela pediu o campo (a DEC-569 de lá). A RXSync já sabe dos bloqueios, das férias e dos feriados.
+- **Decisão** (`sql/278`, sem mudar nó do 49): a resposta ganha `agenda_volta_em`, o primeiro dia de atendimento quando a clínica está
+  fechada **fora do comum** (`rx_agenda_volta_em`), na clínica e no lead que já tem conta. O contrato passa à 1.1.0.
+  - **Vazio** quando ela atende hoje, mesmo em parte do dia; na folga de toda semana; e sem agenda.
+  - No sábado ou domingo dentro do recesso, a volta vem do mesmo jeito.
+  - Fechada por mais de 60 dias: vem o 60º dia, e quem perguntar nele recebe outra data.
+- **Por quê:** a regra é a mesma da assistente e dos dias sem uso (`rx_agenda_dia_atende`, `rx_maria_dias_da_semana`): as três nunca
+  discordam. Quem decide esperar é a Maria.
+- **Descartado:** devolver os bloqueios (é mais do que ela precisa) e contar o sábado e o domingo como fechada (seguraria toda clínica,
+  toda semana).
+- **Situação:** vigente. Aplicada no `sql/278`; o teste: `49_agenda_volta_sql278_teste.sql`.
+- **Código antigo:** nenhum.
+- **Origem:** o pedido do Jean de 23/12/2026 (o retorno no recesso), na DEC-569 da Maria.
+- **Mapa:** [site](mapa/site.md), [banco](mapa/banco.md), [funcionalidades](mapa/funcionalidades.md)
 
 ### DEC-463
 **Quem é cliente, numa regra só, e a etapa em código fixo para a Maria**

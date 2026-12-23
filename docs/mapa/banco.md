@@ -639,6 +639,12 @@ Cada ponto leva o rótulo dele: [anotação], [risco aceito, DEC-NNN] ou [pendê
   perguntam a ela) e a `rx_clinica_etapa_codigo(cadastro)` (a etapa em código fixo).
 - Refeita: a `rx_maria_estado` (cópia do `sql/256`) responde também a `relacao` e o `etapa_codigo`; o resto não muda.
 
+### Quando a agenda volta (sql/278, DEC-489)
+
+- Nova: a `rx_agenda_volta_em(cliente)`, o primeiro dia de atendimento da clínica fechada fora do comum, pela `rx_agenda_dia_atende` e
+  pela `rx_maria_dias_da_semana`; vazia quando atende hoje, na folga de toda semana e sem agenda.
+- Refeita: a `rx_maria_estado` (cópia do `sql/260`) responde também o `agenda_volta_em`; o resto não muda.
+
 ### As travas do limite da consulta do estado (sql/228, DEC-415)
 
 - Refeita: a `rx_maria_estado_pedido` (o 49), depois de conferir a chave, pega a trava do limite geral
@@ -1260,7 +1266,8 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-401](../decisoes.md#dec-401) · `sql/217`: a `rx_central_falha_fecha_a_mao` e a ação `falha_feita_mao` da `rx_central_falhas` ("Já troquei no Asaas")
 - [DEC-402](../decisoes.md#dec-402) · `sql/218`: a `rx_plano_nome`, a `rx_central_plano` e a `rx_central_situacao` (o plano e a situação mostrados)
 - [DEC-455](../decisoes.md#dec-455) · `sql/256`: a `rx_maria_dias_da_semana`, a `rx_maria_dias_sem_uso`, a linha `44_parados`, `desde`, da `estado_workflows` e, refeitas, a `rx_maria_cobranca_atrasada`, a `rx_maria_gatilho_cancelamento`, a `rx_maria_parados`, a `rx_maria_saida_lote` e a `rx_maria_estado`
-- [DEC-463](../decisoes.md#dec-463) · `sql/260`: a `rx_clinica_ja_pagou`, a `rx_relacao` (a regra única de "cliente"), a `rx_clinica_etapa_codigo` e refeita a `rx_maria_estado` (quem for mexer parte do 260)
+- [DEC-489](../decisoes.md#dec-489) · `sql/278`: a `rx_agenda_volta_em` e refeita a `rx_maria_estado` (quem for mexer parte do 278)
+- [DEC-463](../decisoes.md#dec-463) · `sql/260`: a `rx_clinica_ja_pagou`, a `rx_relacao` (a regra única de "cliente"), a `rx_clinica_etapa_codigo` e refeita a `rx_maria_estado`
 - [DEC-457](../decisoes.md#dec-457) · `sql/257`: a coluna `aviso_pendente`, a `rx_indicacao_mes_vale`, a `rx_indicacao_email_avisado` e refeita a `rx_indicacao_emails_reservar` (quem for mexer parte do 257)
 - [DEC-454](../decisoes.md#dec-454) · `sql/255`: a `indicacao_emails`, o gatilho `indicacoes_email_trg`, a `rx_indicacao_email_texto`, a `rx_indicacao_emails_reservar` e a `rx_indicacao_email_gravar` (o e-mail do mês grátis)
 - [DEC-428](../decisoes.md#dec-428) · `sql/237`: a `indicacao_fora`, a `rx_indicacao_fora`, o gatilho `indicacoes_fora_trg` e as funções da indicação que perguntam por ela

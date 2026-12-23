@@ -36,12 +36,12 @@
     {
       "nome": "os campos da resposta da clínica (o teste compara com o banco)",
       "igual_a": "docs/api/rxsync-maria.v1.json#/components/schemas/EstadoDaClinica/properties",
-      "onde": [{"arquivo": "scripts/cenarios/49_maria_estado_sql225_teste.sql", "lista": "= ARRAY\\[('cancelamento_em'[^\\]]*)\\]"}]
+      "onde": [{"arquivo": "scripts/cenarios/49_maria_estado_sql225_teste.sql", "lista": "= ARRAY\\[('agenda_volta_em', 'cancelamento_em'[^\\]]*)\\]"}]
     },
     {
       "nome": "os campos da resposta do lead (o teste compara com o banco)",
       "igual_a": "docs/api/rxsync-maria.v1.json#/components/schemas/EstadoDoLead/properties",
-      "onde": [{"arquivo": "scripts/cenarios/49_maria_estado_sql225_teste.sql", "lista": "= ARRAY\\[('consultado_em'[^\\]]*)\\]"}]
+      "onde": [{"arquivo": "scripts/cenarios/49_maria_estado_sql225_teste.sql", "lista": "= ARRAY\\[('agenda_volta_em', 'consultado_em'[^\\]]*)\\]"}]
     }
   ],
   "regras": [
