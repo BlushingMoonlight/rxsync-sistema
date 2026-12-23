@@ -567,11 +567,14 @@ A prancheta `_pranchetas/inicio-imagens.html` (rxsync#231), aprovada pelo Jean, 
 - **O painel da clínica:** o tour de 4 telas (acima).
 - **Perguntas frequentes:** de 1024 px em diante, uma foto de banco (o balcão de uma recepção vazia), 320 px, ao lado das
   perguntas, fixa ao rolar; no celular não entra nem carrega.
-- **Chamada final:** uma foto de banco (um celular com um estetoscópio na mesa do consultório) abaixo do título e do
-  texto, até 560 px.
-- As fotos: Unsplash, gratuitas (Unsplash License), sem pessoa, recortadas e em WebP (1x de até 17 KB; 2x de até 40 KB),
-  com a legenda "Imagem ilustrativa", largura, altura, texto alternativo e `loading="lazy"`; autor e endereço de cada uma
-  em `assets/fotos/LICENCAS.md` do `rxsync`.
+- **Chamada final:** desde 23/12/2026, a pedido do Jean, um celular atual, sem marca (a `.moldura` do Âncora), com a
+  conversa do lembrete da véspera e a legenda "Conversa ilustrativa", no lugar da foto do celular com o estetoscópio, que
+  saiu. O lembrete é o texto que o workflow 11 manda, sem a última frase, e o agradecimento segue a regra do workflow 10
+  (uma frase curta); só os nomes são inventados. Mudou o texto do lembrete no 11: mude a ilustração também. De 700 a 1023 px (o iPad em pé), ao lado do texto; no celular e de 1024 px em diante, abaixo
+  dele, na largura da coluna. É HTML e CSS (`assets/css/inicio.css`), sem imagem para baixar.
+- A foto das Perguntas: Unsplash, gratuita (Unsplash License), sem pessoa, recortada e em WebP, com a legenda "Imagem
+  ilustrativa", largura, altura, texto alternativo e `loading="lazy"`; o autor e o endereço em `assets/fotos/LICENCAS.md`
+  do `rxsync`.
 - **SEO e GEO:** o title, a description, os dados estruturados, o h1, os 10 h2 e os 33 h3 iguais aos de antes; o texto
   ganhou as frases do tour e as legendas (3.389 → 3.478 palavras); os textos alternativos, de 1 para 7.
 
