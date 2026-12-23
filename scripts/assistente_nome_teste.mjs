@@ -50,7 +50,18 @@ vai([PEDE, CONFIRMA, ['s', 'sim', 599]], 'dentro dos 10 minutos');
 cala([PEDE, CONFIRMA, ['s', 'sim', 601]], 'a janela venceu');
 vai([PEDE, CONFIRMA, ['s', 'Rúbia, sim', 900]], 'chamada depois da janela');
 cala([PEDE, CONFIRMA, ['s', 'Chegou a paciente das 9h?', 60], ['s', 'sim', 30]].slice(0, 4), 'o "sim" a outra pessoa, com mensagem no meio');
-vai([PEDE, CONFIRMA, ['s', 'sim', 20], ['s', 'das 14h às 18h', 5]], 'a resposta em duas mensagens');
+// A médica escreve no celular da clínica, e a mensagem dela também chega como recebida: o "sim" depois dela não é ao assistente.
+for (const dt of [3, 8, 10]) for (const x of ['sim', 'ok', 'pode', 'não', 'Sim!', 'ta bom', '👍']) {
+  cala([PEDE, CONFIRMA, ['s', 'A paciente das 9h chegou?', 40], ['s', x, dt]], `depois da pergunta dele, mensagem no meio e "${x}" em ${dt} s`);
+  cala([PEDE, ['s', 'A paciente das 9h chegou?', 3], ['s', x, dt]], `depois do nome, mensagem no meio e "${x}" em ${dt} s`);
+  cala([PEDE, ['s', x, dt]], `depois do nome com pedido, "${x}" sozinho em ${dt} s`);
+  cala([['s', 'Rúbia'], ['s', 'A paciente das 9h chegou?', 3], ['s', x, dt]], `depois só do nome, mensagem no meio e "${x}" em ${dt} s`);
+  vai([['s', 'Rúbia'], ['s', x, dt]], `depois só do nome, "${x}" em ${dt} s`);
+}
+cala([PEDE, CONFIRMA, ['s', 'sim', 20], ['s', 'das 14h às 18h', 5]], 'sem o nome, só a primeira mensagem depois da pergunta');
+vai([['s', 'Rúbia, bloqueia sexta'], ['s', 'das 14h às 18h', 12]], 'o pedido completado logo depois do nome');
+for (const x of ['para agora', 'para por volta das 14h', 'para por volta das 14 horas', 'para amanhã', 'para as 14h', 'para uma hora', 'para até as 16h']) vai([['s', 'Rúbia, marca a Joana'], ['a', 'Para quando?', 8], ['s', x, 20]], 'a resposta a "Para quando?": ' + x);
+for (const x of ['para', 'para aí', 'para, por favor', 'pare por 2 horas', 'pare por 2h', 'para por uma hora', 'para por meia hora', 'para de responder', 'para de responder por duas horas']) { cala([['s', 'Rúbia, marca a Joana'], ['a', 'Para quando?', 8], ['s', x, 20]], 'encerrou: ' + x); nao('Rúbia, ' + x); }
 for (const x of ['para', 'Pare', 'pare por duas horas', 'obrigada, Rúbia', 'obrigada', 'valeu!', 'deixa pra lá']) cala([PEDE, CONFIRMA, ['s', x, 20]], 'encerrou: ' + x);
 cala([PEDE, CONFIRMA, ['s', 'pare', 20], ['s', 'sim', 5]], 'o "sim" depois do "pare"');
 cala([['s', 'Rúbia, quem vem hoje?'], ['a', 'Hoje: 9h, Joana.', 8], ['s', 'Já avisei a Joana', 30]], 'resposta sem pergunta não abre a continuação');

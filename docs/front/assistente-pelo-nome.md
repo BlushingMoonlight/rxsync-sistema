@@ -28,11 +28,12 @@ flowchart TD
   funciona sempre, em todas as clínicas.
 - **Chamar:** o nome no começo, com ou sem cumprimento antes ("oi", "bom dia", "ei"), sem ligar para acento, maiúscula, vírgula ou uma
   letra trocada. O nome no meio da frase não chama, nem o nome de outra pessoa parecido ("Mara" não chama a "Maria").
-- **Duas mensagens seguidas:** "Rúbia" e, em até 30 segundos, o resto do pedido: as duas são com ele.
+- **Duas mensagens seguidas:** "Rúbia" e, em até 30 segundos, o resto do pedido: as duas são com ele. Um "sim", "ok", "pode" ou "não"
+  sozinho só vale por essa janela se a mensagem anterior foi só o nome.
 - **A continuação:** a mensagem logo depois de uma pergunta dele vale sem o nome por 10 minutos (a validade da proposta, DEC-209); "desfaz"
-  vale do mesmo jeito. Se outra mensagem entrou na conversa antes, é preciso chamar de novo: assim o "sim" dito à médica nunca confirma
+  vale do mesmo jeito. Só a primeira mensagem conta: a que a médica escreve no celular da clínica também chega como recebida. Se outra mensagem entrou na conversa antes, é preciso chamar de novo: assim o "sim" dito à médica nunca confirma
   uma mudança. Depois de 6 respostas seguidas sem o nome, também.
-- **Encerrar:** "para", "pare", "obrigada, Rúbia". Ele não responde, e a continuação acaba.
+- **Encerrar:** "para", "pare", "pare por duas horas", "obrigada, Rúbia" ("para agora" é resposta, não é encerrar). Ele não responde, e a continuação acaba.
 - **O áudio:** só se sabe se ele chama depois de transcrito. O áudio de um número autorizado continua sendo transcrito, como o de todo
   mundo; sem o nome, para ali. A foto e o PDF de um número autorizado não vão mais à leitura por IA.
 - **O que a IA lê:** a conversa que vai ao 13 leva só o que foi com ele, sem o que a pessoa falou com a clínica.

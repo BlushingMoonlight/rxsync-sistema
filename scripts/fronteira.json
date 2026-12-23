@@ -45,6 +45,7 @@
     },
     {"nome": "o que aconteceu, no CRM", "igual_a": "docs/api/rxsync-maria.v1.json#/components/schemas/CrmAtividade/properties/dados/properties/o_que/enum", "onde": [{"funcao": "rx_crm_receber", "lista": "v NOT IN \\(('escreveu'[^)]*)\\)"}]},
     {"nome": "os campos da atividade do CRM", "igual_a": "docs/api/rxsync-maria.v1.json#/components/schemas/CrmAtividade/properties/dados/properties", "onde": [{"funcao": "rx_crm_receber", "lista": "ARRAY\\[('quem', 'o_que'[^\\]]*)\\]"}]},
+    {"nome": "por que precisa do Jean, no CRM", "igual_a": "docs/api/rxsync-maria.v1.json#/components/schemas/CrmAtividade/properties/dados/properties/precisa_jean/enum", "onde": [{"funcao": "rx_crm_receber", "lista": "v_motivos constant text\\[\\] := ARRAY\\[([^\\]]*)\\]"}]},
     {"nome": "as ações do CRM", "igual_a": "docs/api/rxsync-maria.v1.json#/components/schemas/CrmAtividade/properties/dados/properties/proxima/properties/acao/enum", "onde": [{"funcao": "rx_crm_receber", "lista": "v_acoes constant text\\[\\] := ARRAY\\[([^\\]]*)\\]"}]},
     {"nome": "os motivos de adiar", "igual_a": "docs/api/rxsync-maria.v1.json#/components/schemas/CrmAdiada/properties/dados/properties/motivo/enum", "onde": [{"funcao": "rx_crm_receber", "lista": "'motivo', ''\\) NOT IN \\(([^)]*)\\)"}]},
     {"nome": "as origens do CRM", "igual_a": "docs/api/rxsync-maria.v1.json#/components/schemas/CrmContato/properties/dados/properties/origem/enum", "onde": [{"funcao": "rx_crm_receber", "lista": "'origem', ''\\) NOT IN \\(([^)]*)\\)"}]},
@@ -85,6 +86,7 @@
     {"regra": "porta-da-maria", "onde": "^rx_maria_(evento|saida_lote)$", "motivo": "A fila dos avisos: grava e monta o que o 44 manda."},
     {"regra": "porta-da-maria", "onde": "^rx_retomada_lote$", "motivo": "A consulta do 47, antes de escrever a quem parou o cadastro (desligada)."},
     {"regra": "porta-da-maria", "onde": "^rx_chat_estado$", "motivo": "Só confere se a Maria está ligada, para mostrar o chat do site; não chama nada."},
-    {"regra": "etapa-da-maria", "onde": "^rx_crm_receber$", "motivo": "agora_nao é um código do contrato (crm.atividade): o que a pessoa disse, não a etapa da Maria (DEC-486)."}
+    {"regra": "etapa-da-maria", "onde": "^rx_crm_receber$", "motivo": "agora_nao é um código do contrato (crm.atividade): o que a pessoa disse, não a etapa da Maria (DEC-486)."},
+    {"regra": "etapa-da-maria", "onde": "^(rx_crm_coluna|rx_crm_pessoas|rx_crm_quadro|rx_central_crm|sql/285_quadro_dos_leads_e_clientes\\.sql.*)$", "motivo": "contatado é uma coluna do quadro da RXSync, calculada dos fatos daqui, e agora_nao é um fato do contrato: nenhum é a etapa da Maria (DEC-496)."}
   ]
 }
