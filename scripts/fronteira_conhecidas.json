@@ -1,0 +1,10 @@
+{
+  "_leia": "As violações da fronteira que já existiam quando o conferidor entrou (ADR 0026). Só diminui: tirou uma, rode node scripts/fronteira.mjs --gravar no mesmo PR.",
+  "conhecidas": [
+    {"regra":"avx","onde":"41: Juntar e-mails da AVX","achado":"avxautomacao.com.br","vezes":1},
+    {"regra":"avx","onde":"41: Juntar e-mails da AVX","achado":"avxautomacao\\.com\\.br","vezes":1},
+    {"regra":"etapa-da-maria","onde":"rx_retomada_decidir","achado":"'a_contatar'","vezes":1},
+    {"regra":"etapa-da-maria","onde":"rx_retomada_decidir","achado":"'contatado'","vezes":1},
+    {"regra":"etapa-da-maria","onde":"rx_retomada_decidir","achado":"'sem_resposta'","vezes":1}
+  ]
+}

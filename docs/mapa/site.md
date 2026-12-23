@@ -289,6 +289,8 @@ flowchart LR
   N --> G
 ```
 
+O contrato das três portas (46, 48 e 49): [`api/rxsync-maria.v1.json`](../api/rxsync-maria.v1.json) (DEC-464).
+
 Quem é cliente e em que etapa está (`sql/260`, DEC-463), em código que não muda com o nome da tela:
 
 | `relacao` | `etapa_codigo` | Quando |
@@ -848,6 +850,7 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-348](../decisoes.md#dec-348) · Liga o aviso à Maria de quem criou a conta e parou no meio do cadastro (`sql/191`): o `onboarding.parado` na `maria_eventos` e a chave `retomada_maria_conectar`
 - [DEC-291](../decisoes.md#dec-291) · O chat do site ligado do lado da RXSync (`sql/144`, o último da ordem do Merge, depois de a Maria ler a base legal: o `chat.iniciado` na `maria_eventos`); sem a caixa (`sql/143`) (a base legal do pedido do titular, `base_legal` no pedido e no `consentimento` do evento); sem o nome da Maria e sem "assistente virtual" na janela ("RXSync" e "Atendimento automatizado"); sem o atalho para o chat da equipe; fora do ar, o formulário de contato (numa aba nova nas páginas com `data-chat-fora`); o estado espera 5 segundos e é perguntado de novo a cada abertura até o "sim", sem campo para escrever enquanto espera; na Central, "Pediu resposta"; Política v31 (o "pedido no chat do site" e o "chat da equipe" com nomes distintos)
 - [DEC-267](../decisoes.md#dec-267) · O e-mail do lead ao Jean com o link do lead na Central e o teto de 30 por dia, com um resumo
+- [DEC-464](../decisoes.md#dec-464) · O contrato das portas da Maria (46, 48 e 49) em `docs/api/rxsync-maria.v1.json`, conferido em todo PR
 - [DEC-463](../decisoes.md#dec-463) · O 49 responde também a `relacao` (cliente ou lead) e o `etapa_codigo` (`sql/260`)
 - [DEC-455](../decisoes.md#dec-455) · O cancelamento, a parada aos 14 dias e a mensalidade em atraso na `maria_eventos` (`sql/256`)
 - [DEC-279](../decisoes.md#dec-279) · Os avisos das clínicas clientes à Maria pela `maria_saida` (`sql/135`, o PR 17): 8 tipos, desligados; o 44 roda a `rx_maria_parados` uma vez por dia

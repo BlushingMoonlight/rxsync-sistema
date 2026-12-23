@@ -81,6 +81,7 @@ Para desfazer: no pull request, botão **Revert**, e depois Merge do pull reques
 | [`docs/auditorias/`](docs/auditorias/LEIA-ME.md) | auditorias e cruzamentos com o que entrou depois (DEC-118) |
 | [`docs/mapa/funcionalidades.md`](docs/mapa/funcionalidades.md) | o catálogo de tudo o que a plataforma faz, por ambiente (DEC-130) |
 | [`docs/api.md`](docs/api.md) | a API das clínicas Enterprise |
+| [`docs/api/`](docs/api/rxsync-maria.v1.json) | o contrato da API entre a RXSync e a Maria (DEC-464) |
 | [`docs/front/plano.md`](docs/front/plano.md) | o plano do novo front (DEC-156), concluído em 26/10/2026, com o "Fora do escopo" |
 | [`docs/projeto-1-gestao-inteligente.md`](docs/projeto-1-gestao-inteligente.md) | o escopo do Projeto 1 |
 
