@@ -30,6 +30,8 @@ correspondente.
 | Nº | Assunto | Situação | Código antigo |
 |---|---|---|---|
 | **Jeito de trabalhar** | | | |
+| [DEC-484](#dec-484) | A receita numa conta só (`rx_central_pagante`, `sql/272`): a pausada a pedido que paga conta, a contratada sem pagamento não; o que entrou e saiu por clínica (`receita_movimentos`); e o 30 trata a mensalidade estornada por inteiro | vigente | DEC-460 (aplica), DEC-188 (muda quem conta), DEC-463 (tira o limite do estorno) |
+| [DEC-483](#dec-483) | Cliente é só quem já paga, com a data gravada (`cadastro.cliente_desde`, `sql/272`): a `rx_relacao` parte dela, e a Central mostra a relação de cada clínica | vigente | DEC-458 (aplica), DEC-463 (complementa) |
 | [DEC-001](#dec-001) | Toda entrega é um PR; o Jean faz o Merge | vigente, menos o Merge, que passou ao orquestrador (substituída em parte por DEC-222) | — |
 | [DEC-002](#dec-002) | Trabalho por pacote: perguntas no começo, um PR aberto por vez, roteiro único no fim | vigente | B11, B12 |
 | [DEC-003](#dec-003) | Mudança no site e no n8n: um PR em cada, n8n primeiro | vigente | — |
@@ -534,6 +536,46 @@ Onde foi parar cada código usado antes deste registro.
 ---
 
 ## Jeito de trabalhar
+
+### DEC-484
+**A receita do mês numa conta só, com a pausada a pedido, sem a que nunca pagou, e o estorno**
+- **Data:** 23/12/2026.
+- **Contexto:** a receita somava quem estava com a assistente ligada. A clínica que pausou a pedido e continua pagando sumia da conta, e a
+  contratada no ar que nunca pagou entrava. O 31 tinha a mesma conta copiada no código dele. E o estorno não era tratado.
+- **Decisão** (`sql/272`, o 30 e o 31):
+  - **entra na receita** quem é cliente (`rx_relacao`) e não está suspensa nem congelada: em atraso, pausada, em implantação já paga, com
+    a saída marcada (até o dia) e no mês grátis, pelo valor do contrato. **Não entra** a contratada sem nenhum pagamento;
+  - **uma conta só**, no banco: o Hoje, o Financeiro, Métricas, a foto do dia e o resumo do 31 perguntam à mesma função;
+  - **`receita_movimentos`**: por clínica e por dia, o que entrou (novo, voltou, aumentou) e saiu (diminuiu, saiu). Quem já pagava quando
+    a tabela nasceu é "inicio" e não conta como novo;
+  - **o estorno inteiro** (`PAYMENT_REFUNDED`, e o "recebido em dinheiro" desfeito): o 30 marca a mensalidade. Havia outra paga (no
+    registro do 30, na foto do Asaas ou antes dela): segue cliente. Era a única: volta a ser lead, em "Fechando", e o Jean recebe o aviso.
+    **Nada é suspenso nem apagado sozinho.** O estorno parcial não muda nada; o da Implantação completa só avisa.
+- **Limite conhecido:** as mensalidades de antes do `sql/272` não estão no registro; aí valem a foto do Asaas (até 20 cobranças) e a data.
+- **Por quê:** dois números diferentes para a mesma receita, em duas telas, tiram a confiança dos dois.
+- **Descartado:** suspender a clínica no estorno (pode ser combinado, e a assistente dela pararia sem ninguém decidir).
+- **Situação:** vigente. Os testes: `80_cliente_e_receita_sql272_teste.sql`, os `30_estorno_*` e o `31_resumo_receita_da_central.json`.
+- **Código antigo:** nenhum.
+- **Origem:** o pedido do Jean de 23/12/2026, itens 6 e 9.
+- **Mapa:** [financeiro](mapa/financeiro.md), [banco](mapa/banco.md)
+
+### DEC-483
+**Cliente é só quem já paga: a data em que virou cliente fica gravada**
+- **Data:** 23/12/2026.
+- **Contexto:** a `rx_relacao` ([DEC-463](#dec-463)) olhava o último pagamento do Asaas, que o estorno não limpa. Faltava saber desde
+  quando a clínica é cliente, e a Central não dizia, em Clientes, quem é cliente e quem é lead.
+- **Decisão** (`sql/272`):
+  - **`cadastro.cliente_desde`**: o dia da primeira mensalidade confirmada deste contrato, no Asaas ou por Pix combinado fora dele. Um
+    gatilho grava; o contrato novo de quem volta zera, e a clínica só é cliente de novo quando pagar;
+  - **o Pix combinado fora do Asaas, com o contrato valendo, é cliente** (decidido pelo Jean em 23/12/2026), sem esperar outro registro;
+  - a `rx_clinica_ja_pagou` lê essa data, e tudo o que já perguntava a ela (a `rx_relacao`, a etapa em código, a Maria) segue junto;
+  - a lista e a ficha de Clientes ganham `relacao` (`cliente`, `lead` ou vazia, na interna e na de teste).
+- **Por quê:** uma regra só, com a data, serve à tela, à Maria e à receita.
+- **Descartado:** exigir o registro de um pagamento no Pix combinado (não há onde registrar, e a clínica que paga assim sairia de Clientes).
+- **Situação:** vigente. O teste: `80_cliente_e_receita_sql272_teste.sql`.
+- **Código antigo:** nenhum.
+- **Origem:** o pedido do Jean de 23/12/2026, item 6.
+- **Mapa:** [financeiro](mapa/financeiro.md), [central](mapa/central.md), [banco](mapa/banco.md)
 
 ### DEC-001
 **Toda entrega é um PR; o Jean faz o Merge**
@@ -12602,8 +12644,7 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
   por extenso diz "conversa" também quando só a Maria escreveu); com mais de uma situação ao mesmo tempo, vale a primeira
   de: saindo, congelada, suspensa, pausada, atrasada; o teste encerrado segue "teste" por 15 dias, o prazo do 25; e o teste
   que ganhou a cobrança, também a que o 30 cria sozinho no fim, é "fechando".
-- **Limite conhecido:** o estorno da mensalidade não é gravado no cadastro (o 30 não trata esse aviso do Asaas): quem recebeu o
-  dinheiro de volta segue cliente até o contrato ser cancelado.
+- **O estorno** da mensalidade: ver a [DEC-484](#dec-484).
 - **Por quê:** com uma função só, a tela e a Maria nunca discordam de quem é cliente.
 - **Descartado:** renomear a `etapa` de hoje (a Maria pararia de entender); usar a `rx_central_pagante` (a da receita mensal conta a
   contratada no ar que ainda não pagou).

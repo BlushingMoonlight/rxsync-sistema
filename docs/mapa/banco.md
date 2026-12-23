@@ -667,6 +667,14 @@ Cada ponto leva o rótulo dele: [anotação], [risco aceito, DEC-NNN] ou [pendê
   perguntam a ela) e a `rx_clinica_etapa_codigo(cadastro)` (a etapa em código fixo).
 - Refeita: a `rx_maria_estado` (cópia do `sql/256`) responde também a `relacao` e o `etapa_codigo`; o resto não muda.
 
+### Cliente desde quando, a receita e o estorno (sql/272, DEC-483 e DEC-484)
+
+- Novas: a coluna `cadastro.cliente_desde` (o gatilho `cadastro_cliente_desde` grava), a `mensalidades_pagas` (cada mensalidade que o 30
+  confirma, com o `rx_mensalidade_paga`, e as estornadas, com o `rx_mensalidade_estornada`), a `receita_movimentos` (o que entrou e saiu,
+  por clínica; grava a `rx_receita_movimentar`, na foto do dia) e as leituras `rx_receita_da_clinica`, `rx_receita_hoje` e `rx_receita_mes`.
+- Refeitas: a `rx_clinica_ja_pagou` (lê a `cliente_desde`), a `rx_central_pagante` (**a única conta de quem entra na receita**), a
+  `rx_central_foto_dia`, a `rx_central_tela_clientes` e a `rx_central_tela_cliente` (com a `relacao`). Quem for mexer parte do 272.
+
 ### As travas do limite da consulta do estado (sql/228, DEC-415)
 
 - Refeita: a `rx_maria_estado_pedido` (o 49), depois de conferir a chave, pega a trava do limite geral
@@ -1290,6 +1298,8 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-401](../decisoes.md#dec-401) · `sql/217`: a `rx_central_falha_fecha_a_mao` e a ação `falha_feita_mao` da `rx_central_falhas` ("Já troquei no Asaas")
 - [DEC-402](../decisoes.md#dec-402) · `sql/218`: a `rx_plano_nome`, a `rx_central_plano` e a `rx_central_situacao` (o plano e a situação mostrados)
 - [DEC-455](../decisoes.md#dec-455) · `sql/256`: a `rx_maria_dias_da_semana`, a `rx_maria_dias_sem_uso`, a linha `44_parados`, `desde`, da `estado_workflows` e, refeitas, a `rx_maria_cobranca_atrasada`, a `rx_maria_gatilho_cancelamento`, a `rx_maria_parados`, a `rx_maria_saida_lote` e a `rx_maria_estado`
+- [DEC-483](../decisoes.md#dec-483) · `sql/272`: a `cadastro.cliente_desde` e a relação em Clientes
+- [DEC-484](../decisoes.md#dec-484) · `sql/272`: a `rx_central_pagante` refeita, a `mensalidades_pagas` e a `receita_movimentos`
 - [DEC-463](../decisoes.md#dec-463) · `sql/260`: a `rx_clinica_ja_pagou`, a `rx_relacao` (a regra única de "cliente"), a `rx_clinica_etapa_codigo` e refeita a `rx_maria_estado` (quem for mexer parte do 260)
 - [DEC-462](../decisoes.md#dec-462) · `sql/261`: a `emails_saida` e as `rx_email_*` e `rx_emails_*` do envio com prova
 - [DEC-457](../decisoes.md#dec-457) · `sql/257`: a coluna `aviso_pendente`, a `rx_indicacao_mes_vale`, a `rx_indicacao_email_avisado` e refeita a `rx_indicacao_emails_reservar` (quem for mexer parte do 257)
