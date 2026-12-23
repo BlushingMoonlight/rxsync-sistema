@@ -276,8 +276,8 @@ Cada ponto leva o rótulo dele: [anotação], [risco aceito, DEC-NNN] ou [pendê
    separar nem trocar agora (decisão do Jean de 26/10/2026, #94 seção 2, DEC-161): quem tiver o token não aplica SQL sem a
    prova do GitHub (DEC-106), e cada tentativa errada avisa. O roteiro do README ("Trocar o DEPLOY_TOKEN") continua para
    quando o Jean quiser trocar (a cada 6 meses e quando alguém com acesso sair).
-5. **[risco aceito, DEC-158]** **O backup do banco é manual, feito pelo Jean** (DEC-158, 26/10/2026; #100 fechada). Não há cópia diária automática do
-   Postgres; a Action "Cópia diária do n8n" copia só os workflows. Cada cópia manual tem dados de pacientes: guardar só as
+5. **[risco aceito, DEC-158]** **O backup do banco é manual, feito pelo Jean** (DEC-158, 26/10/2026; #100 fechada), além da cópia semanal da VPS inteira pela
+   Hostinger (os Termos v19, 6.5, DEC-494). Não há cópia diária automática do Postgres; a Action "Cópia diária do n8n" copia só os workflows. Cada cópia manual tem dados de pacientes: guardar só as
    mais recentes, num lugar com senha.
 6. **[risco aceito, DEC-228]** **A prova do GitHub depende do crypto no n8n** (DEC-108, DEC-228). O 00 confere a assinatura pelo `crypto` do Node,
    que o Code node só libera com a variável `NODE_FUNCTION_ALLOW_BUILTIN=crypto` **no Compose do n8n** (a aba
@@ -375,6 +375,7 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-266](../decisoes.md#dec-266) · O chat da Maria: o workflow 45 (sem guardar execuções; Vendas e, na reserva, o e-mail ao Jean sem dado pessoal), o 44 avisa o pedido do chat não entregue em 10 minutos e o 03 apaga a dúvida e o pedido nos prazos (`sql/125`)
 - [DEC-269](../decisoes.md#dec-269) · O 02 reconhece o aviso do teto do chat ("Teto do chat da Maria") como o tipo `chat_teto`
 - [DEC-294](../decisoes.md#dec-294) · O 02 reconhece o aviso do chat do site fora do ar ("O chat do site está fora do ar", o 44, DEC-293) como o tipo `chat_fora`
+- [DEC-494](../decisoes.md#dec-494) · A cópia semanal da VPS nos Termos v19; sem cópia diária
 - [DEC-493](../decisoes.md#dec-493) · Quando o 08 para (a recusa ou as duas IAs fora), o 10 chama a equipe da clínica antes de parar com erro
 - [DEC-492](../decisoes.md#dec-492) · Os modelos novos da IA por chave (`sql/282`): a `ia_nova` e a `ia_nova_todas`, a volta na mensagem seguinte e a reserva em toda falha
 - [DEC-321](../decisoes.md#dec-321) · A IA no Claude, com a OpenAI de reserva: o 08 (o cache de verdade e a reserva) e o 09 (a volta de hora em hora); a credencial (anthropicApi) com o id gravado
