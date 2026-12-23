@@ -432,6 +432,7 @@ exportar os dados.
 | `rx_mensagem_reservar` | Só mensagem nova, uma vez cada: reserva a caixa + o id da mensagem (`estado_workflows`, `10_mensagem`, 7 dias) e devolve a instância da Evolution e quantas conversas da caixa chegaram em 3 minutos (DEC-272) | 117 | 10 |
 | `rx_espera_guardar`, `rx_espera_conferir` | A mensagem do WhatsApp que chega antes do go-live espera até 1 hora a clínica ir ao ar (`estado_workflows`, `10_espera`, só a última de cada conversa) e é respondida uma vez (DEC-319) | 166 | 10 |
 | `rx_arquivo_para_equipe` | O arquivo ou o áudio que a assistente não leu: devolve {primeira, chamado}. `primeira` = a pessoa recebe resposta (falso só no arquivo em sequência: menos de 10 minutos da última resposta, `10_arquivo`, com o chamado aberto); `chamado` = abriu agora o "Precisa de você" (`rx_chamado_registrar`), só quando a conversa não tem um aberto nas últimas 48 horas (DEC-272, DEC-437) | 128, 245 | 10 |
+| `rx_ia_sem_resposta`, `rx_chamados_painel` (cópia) | A IA não respondeu o paciente (DEC-493): devolve {chamado, avisar}. `chamado` = abriu agora o "Precisa de você" (`rx_chamado_registrar`); com um aberto nas últimas 48 horas, junta o motivo a ele; `avisar` = manda o sinal à clínica (no máximo um a cada 10 minutos enquanto houver outro desses aberto, `10_sem_resposta`). Nunca no ambiente de teste. A `rx_chamados_painel` só diz a hora da volta (`volta_em`) no chamado em que a assistente parou (`equipe_avisada`) | 283 | 10, 24 |
 | `rx_leitura_vigiar` | Conta as falhas seguidas da transcrição e da leitura de foto e PDF (`10_leitura`); na terceira, grava o aviso `leitura_falhou_seguidas` na Central, uma vez por dia e por tipo (DEC-437) | 245 | 10 |
 | `rx_chamado_juntar` e `rx_chamado_registrar` (cópia, com o `p_equipe`) | O detalhe novo no mesmo pedido (DEC-307): junta o motivo novo ao chamado aberto da conversa em que a equipe já foi avisada, avisado ou atualizado nas últimas 12 horas, sem outro aviso (nunca a urgência, nunca no ambiente de teste); o registrar junta o motivo (antes, trocava) e marca `equipe_avisada` e `avisado_em`; as duas seguram a conversa (`pg_advisory_xact_lock`); a `rx_chamados_painel` (cópia) conta as 48 horas da última atualização | 146 | 10, 24 |
 | `rx_lembrete_falhou` | Lembrete que o Chatwoot recusou: conta a tentativa; na 3ª, dá como tratado e avisa 1 vez por dia por clínica (DEC-123) | 054 | 11 |
@@ -633,6 +634,12 @@ Cada ponto leva o rótulo dele: [anotação], [risco aceito, DEC-NNN] ou [pendê
     `rx_central_nivel`, no último SQL que a redefiniu. Quem for mexer nelas parte da versão mais nova (procure `CREATE OR REPLACE FUNCTION rx_central(` em
     `sql/`).
 
+
+### A IA não respondeu o paciente (sql/283, DEC-493)
+
+- Nova: a `rx_ia_sem_resposta`. Refeita: a `rx_chamados_painel` (a partir do 146). Quem for mexer nelas parte do 283.
+- Sem tabela nova: a hora do último sinal de cada clínica fica em `estado_workflows` (`10_sem_resposta`, a chave é o
+  `cliente_id`), até 24 horas. Nada do paciente nem da conversa.
 
 ### A leitura de foto e PDF no GPT-6 Luna (sql/244, DEC-435)
 
@@ -1345,4 +1352,5 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-430](../decisoes.md#dec-430) · O custo da IA sem nada de fora (`sql/240`): o áudio e o documento do 10, o mini teste do 40 e a volta da reserva do 09 gravam na `ia_uso` pela `rx_ia_uso_registrar`; o Whisper pelo preço por minuto (`audio_segundos`)
 - [DEC-435](../decisoes.md#dec-435) · A leitura de foto e PDF dos pacientes no `gpt-6-luna` (`sql/244`); se ela falhar, o atendimento segue e a pessoa recebe resposta
 - [DEC-434](../decisoes.md#dec-434) · O áudio dos pacientes no `gpt-transcribe` (`sql/243`), com o preço por minuto e a duração lida no arquivo pelo "Medir o áudio"
+- [DEC-493](../decisoes.md#dec-493) · `sql/283`: a `rx_ia_sem_resposta` (o "Precisa de você" quando a IA não responde o paciente) e a `rx_chamados_painel` sem a hora da volta quando a assistente não parou
 - [DEC-437](../decisoes.md#dec-437) · O segundo arquivo ou áudio que a assistente não leu (`sql/245`): com o "Precisa de você" já resolvido, abre outro e avisa; a pessoa recebe resposta de novo, menos nos arquivos em sequência; e a falha em série da leitura (3 seguidas) avisa a RXSync na Central, uma vez por dia

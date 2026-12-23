@@ -703,5 +703,6 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-435](../decisoes.md#dec-435) · A leitura de foto e PDF dos pacientes no `gpt-6-luna` (`sql/244`); se ela falhar, o atendimento segue e a pessoa recebe resposta
 - [DEC-434](../decisoes.md#dec-434) · O áudio dos pacientes no `gpt-transcribe` (`sql/243`), com o preço por minuto e a duração lida no arquivo pelo "Medir o áudio"
 - [DEC-451](../decisoes.md#dec-451) · O "Estender o teste" também faz os 7 dias contarem da volta da clínica, calculada pela agenda; os avisos `teste_volta_sem_dia` e `teste_volta_andou` (`sql/253`)
+- [DEC-493](../decisoes.md#dec-493) · O aviso `leitura_falhou_seguidas` conta também o documento ilegível, o que não baixou e o áudio sem texto
 - [DEC-437](../decisoes.md#dec-437) · O segundo arquivo ou áudio que a assistente não leu (`sql/245`): com o "Precisa de você" já resolvido, abre outro e avisa; a pessoa recebe resposta de novo, menos nos arquivos em sequência; e a falha em série da leitura (3 seguidas) avisa a RXSync na Central, uma vez por dia
 - [DEC-481](../decisoes.md#dec-481) · Os botões do aviso embaixo do texto no celular, e "Aparelhos lembrados" num cartão próprio em Segurança
