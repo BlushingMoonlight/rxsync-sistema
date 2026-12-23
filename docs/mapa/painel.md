@@ -59,11 +59,12 @@ flowchart LR
 
 | Ação na tela | Chama | O que faz |
 |---|---|---|
-| Abrir a área | `agenda_listar`, `agenda_documentos`, `agenda_chamados` (24) | A faixa de estado, os primeiros passos (só no começo), "Precisa de você" (desde o `sql/067`, S3: primeiro os pacientes que pediram uma pessoa ou tiveram urgência nas últimas 48 horas, com "Abrir no WhatsApp" e "Resolvido", `agenda_chamado_resolver`; desde o `sql/074`, também a hora em que a assistente volta a responder a conversa, `volta_em`, ou "a assistente continua respondendo", e o chamado sai sozinho quando a equipe responde o paciente; depois as consultas novas para ver, as não pagas, com o link de pagamento ligado, as consultas futuras sem telefone, DEC-329, e os documentos dos últimos 7 dias), as consultas de hoje (com "confirmou presença" e quem marcou), "Amanhã: N consultas" e 3 números do mês com "Ver resultados". |
+| Abrir a área | `agenda_listar`, `agenda_documentos`, `agenda_chamados` (24) | A faixa de estado, os primeiros passos (só no começo), "Precisa de você" (desde o `sql/067`, S3: primeiro os pacientes que pediram uma pessoa ou tiveram urgência nas últimas 48 horas, com "Abrir no WhatsApp" e "Resolvido", `agenda_chamado_resolver`; desde o `sql/074`, também a hora em que a assistente volta a responder a conversa, `volta_em`, ou "a assistente continua respondendo", e o chamado sai sozinho quando a equipe responde o paciente; depois as consultas novas para ver, as não pagas, com o link de pagamento ligado, as consultas futuras sem telefone, DEC-329, as dos próximos 3 dias que ficam sem lembrete, DEC-470, e os documentos dos últimos 7 dias), as consultas de hoje (com "confirmou presença" e quem marcou), "Amanhã: N consultas" e 3 números do mês com "Ver resultados". |
 | Estado da assistente (no cabeçalho de todas as telas, tocável, e a faixa abaixo dele) | `abrir` (24, `situacao`, `no_ar`, `dias_restantes`) e 29 `assistente_estado` | Atendendo, pausada, em teste grátis, falta conectar, teste encerrado ou suspensa, com a ação certa (Testar, Conectar, Continuar, Pagar agora). |
 | Consultas novas para ver | — (leva à Agenda, visão Consultas em lista, filtro Novas) | — |
 | Não pagas | `agenda_listar` com `nao_pagas` | Leva à Agenda em lista, filtro "Não pagas". |
 | Sem telefone | `agenda_listar` com `sem_telefone` | "N consultas sem telefone" (as futuras confirmadas sem telefone, só quando há alguma; DEC-329). Leva à Agenda em lista, filtro "Sem telefone". |
+| Sem lembrete | `agenda_listar` com `sem_lembrete` | "N consultas sem lembrete", "A equipe precisa lembrar": as dos próximos 3 dias de pacientes que nunca conversaram com a clínica no WhatsApp (o lembrete só vai a quem já conversou, Termos 10.5; DEC-470). Só quando há alguma. Leva à Agenda em lista, filtro "Sem lembrete". |
 | Documentos recebidos | — (leva à Agenda, visão Documentos) | — |
 | Abrir uma consulta de hoje | — (leva à Agenda, visão Dia, com a consulta aberta) | — |
 | ~~Retomar~~ (saiu, DEC-334) | — | O painel não retoma; a pausa de propósito só a Central desfaz. |
@@ -133,6 +134,7 @@ flowchart TD
 | Consultas | Marcar como paga / desmarcar (todos os planos, DEC-091) | `agenda_pago` | `rx_agenda_pago` (`agendamentos.pago_em`, `pago_origem` = painel). Só registro: nada cancela sozinho. A lista mostra "Paga", "Paga (remarcada)" ou "Não paga". |
 | Consultas | Filtro "Não pagas" | `agenda_listar` com `nao_pagas` | Confirmadas sem pagamento, passadas e futuras (sem período: dos últimos 180 dias em diante), sem bloqueios. |
 | Consultas | Filtro "Sem telefone" | `agenda_listar` com `sem_telefone` | As futuras confirmadas sem telefone (vieram da importação), sem bloqueios, até 2.000; só aparece com alguma, com a dica de abrir a consulta e pôr o telefone em "Remarcar" › "Outro dia ou hora à mão" (DEC-329, DEC-369). |
+| Consultas | Filtro "Sem lembrete" | `agenda_listar` com `sem_lembrete` | As confirmadas dos próximos 3 dias (as 75 horas do 11) que ficam sem lembrete porque o paciente nunca conversou; fora as marcadas em cima da hora, as que já confirmaram, as sem telefone, as importadas sem lembrete e a clínica com os lembretes desligados; só aparece com alguma, com o motivo no alto (DEC-470). |
 | Consultas | Cancelar, com o motivo opcional (S4, `sql/075`: lista curta e "outro", até 100 letras) | `agenda_cancelar` | `agendamentos` (vira vaga para a fila, no 11); `motivo_cancelamento` e `motivo_cancelamento_outro` |
 | Consultas | "Chegou" e "Faltou" (S4, `sql/075`), só na consulta confirmada que já começou; desmarcar | `agenda_comparecimento` | `agendamentos.comparecimento` e `comparecimento_em` (nada vai ao paciente) |
 | Hoje | Precisa de você › Resolvido (S3, `sql/067`) | `agenda_chamado_resolver` → `rx_chamado_resolver` | `atendimento_chamados.resolvido_em` e `resolvido_por` (a pessoa da sessão) |
@@ -196,7 +198,7 @@ fazer** (Urgência e equipe, O que ela faz).
 
 | Ação na tela | Chama | O que faz |
 |---|---|---|
-| Abrir (por "Ver resultados", em Hoje) / trocar o período | `indicadores` (24) | Conversas (relatório do Chatwoot), consultas pela IA e pela equipe, taxa de agendamento, confirmações, cancelamentos, taxa de faltas (desde o `sql/075`, S4: "Faltou" ÷ "Chegou" mais "Faltou", só entre as consultas marcadas pela equipe), fila, uso do mês. As consultas importadas não contam como marcadas no período, e as que já tinham passado na importação ficam fora (DEC-093). |
+| Abrir (por "Ver resultados", em Hoje) / trocar o período | `indicadores` (24) | Conversas (relatório do Chatwoot), consultas pela IA e pela equipe, taxa de agendamento, confirmações (só entre as consultas em que o lembrete saiu, DEC-470; sem nenhuma, o número e o gráfico não aparecem), cancelamentos, taxa de faltas (desde o `sql/075`, S4: "Faltou" ÷ "Chegou" mais "Faltou", só entre as consultas marcadas pela equipe), fila, uso do mês. As consultas importadas não contam como marcadas no período, e as que já tinham passado na importação ficam fora (DEC-093). |
 | Avaliações | `agenda_avaliacoes` (24) | Notas e comentários da pesquisa de satisfação. |
 
 ## Conta
@@ -410,6 +412,7 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-091](../decisoes.md#dec-091) · Link de pagamento fixo, marcação de "paga" e filtro de não pagas
 - [DEC-092](../decisoes.md#dec-092) · Asaas da clínica: link por consulta, chave cifrada, aviso conferido por clínica, separado do 30 e do 31
 - [DEC-093](../decisoes.md#dec-093) · Importação da agenda por planilha, no molde da DEC-040
+- [DEC-470](../decisoes.md#dec-470) · Só conta como lembrada a consulta em que o lembrete saiu; "Sem lembrete" em Hoje e na Agenda
 - [DEC-329](../decisoes.md#dec-329) · A planilha também aceita a consulta sem telefone; "Sem telefone" em Hoje e na Agenda; o lembrete quando o telefone chega
 - [DEC-328](../decisoes.md#dec-328) · A importação da agenda aceita o arquivo .ics (Google Agenda, Outlook, Calendário do Mac), sem integração com o Google
 - [DEC-099](../decisoes.md#dec-099) · Link de pagamento para a consulta marcada pela equipe, só quando ela pede
