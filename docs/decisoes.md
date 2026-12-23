@@ -12496,15 +12496,21 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
   também aqui, sem ninguém comparar. Eles afirmam regras do produto ("7 dias, sem cartão"): se a regra mudasse, a RXSync não
   saberia da cópia.
 - **Decisão:**
-  - **a fonte é o `maria/conhecimento.md`:** o modelo com a linha "momentos" vai no campo `textos` (o momento, o texto, com [nome] e
+  - **a fonte é o `maria/conhecimento.md`:** o modelo com a linha "momentos" vai no campo `textos` (o id, o momento, o texto, com [nome] e
     [data], e a data da aprovação), e a seção "Os fatos", no campo `fatos`. A versão é o commit, que já ia;
+  - **o id é fixo, um por momento** (T-001 a T-012), escrito ao lado dele na linha "momentos": o `ultimo-retorno` serve a dois
+    momentos e tem dois ids. Id nunca muda de momento; texto de momento novo leva o próximo número. O conferidor cobra o mesmo
+    que o contrato dela (`docs/api/maria.v1.json`, 1.1.0) e os 12 momentos;
+  - **o preço que muda só no site também chega a ela:** uma vez por dia a Action compara o que mandaria com o resumo do último
+    envio (no cache do GitHub) e só manda se mudou. A mudança no banco já vai no Merge do SQL (DEC-465);
   - **a aprovação do Jean passa a ser no PR daqui:** mudar um texto com momento pede "travado" no título e a data nova;
   - **nenhuma letra mudou:** os 12 foram comparados com os SQL dela, byte a byte. O preço da abertura B vai pelo marcador, e o
     fato do preço diz "Gestão", o nome do site;
   - **o arquivo que ela já recebia não muda:** as aberturas e os fatos vão só nos campos próprios.
 - **Ordem:** a Maria aceita os dois campos antes de este PR entrar; senão, ela recusa a publicação inteira (400).
 - **Por quê:** cada fato com um dono só; a mudança do produto e a do texto ficam no mesmo repositório.
-- **Descartado:** um arquivo novo só dos textos (9 deles já moram aqui e ficariam duas vezes).
+- **Descartado:** um arquivo novo só dos textos (9 deles já moram aqui e ficariam duas vezes); o
+  site avisar esta Action na hora (pediria uma chave do GitHub a mais, para um preço que muda raramente).
 - **Situação:** vigente.
 - **Código antigo:** nenhum.
 - **Origem:** a auditoria "só por API" de 23/12/2026 (PR 8).

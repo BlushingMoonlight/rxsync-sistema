@@ -4,11 +4,15 @@ name: Publicar na Maria
 # oficiais ao n8n dela (POST /webhook/api/v1/conhecimento, o workflow 91 do marialuisa-sistema). Nasce desligada: sem os
 # segredos MARIA_URL e MARIA_CHAVE_CONHECIMENTO (o Jean grava quando ligar), só diz que está desligada. Os preços vêm da
 # cópia pública do site (scripts/precos_oficiais.json do rxsync), a mesma que o verificar_site.mjs confere nas páginas.
+# O preço que muda só no site não é um Merge daqui: uma vez por dia ela compara o que mandaria com o último envio (o resumo fica no
+# cache) e só manda se algo mudou (DEC-467). Com o preço do banco e o do site diferentes, fica vermelha até baterem.
 # A conexão com o n8n (DEC-456): cada job testa por uns 50 segundos e, sem conexão, passa a outro, em outra máquina, até 4.
 on:
   push:
     branches: [main]
     paths: ['maria/**', 'scripts/maria_conhecimento.mjs', 'sql/*precos*.sql']   # o preço novo também (DEC-465)
+  schedule:
+    - cron: '41 9 * * *'   # 6h41 da manhã (Brasília)
   workflow_dispatch:
 
 permissions:
@@ -29,6 +33,7 @@ jobs:
     env: &ambiente
       MARIA_URL: ${{ secrets.MARIA_URL }}
       MARIA_CHAVE_CONHECIMENTO: ${{ secrets.MARIA_CHAVE_CONHECIMENTO }}
+      MARIA_MARCA: .maria-publicado   # o resumo do último envio
     steps: &passos
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
@@ -52,9 +57,23 @@ jobs:
       - name: Conferir o conhecimento
         if: ${{ steps.conexao.outputs.conectou == 'sim' }}
         run: node scripts/maria_conhecimento.mjs
-      - name: Publicar na Maria
+      - name: Ler o resumo do último envio
         if: ${{ steps.conexao.outputs.conectou == 'sim' }}
-        run: node scripts/maria_conhecimento.mjs --publicar _site/scripts/precos_oficiais.json
+        uses: actions/cache/restore@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
+        with:
+          path: .maria-publicado
+          key: maria-publicado-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: maria-publicado-
+      - name: Publicar na Maria
+        id: publicar
+        if: ${{ steps.conexao.outputs.conectou == 'sim' }}
+        run: node scripts/maria_conhecimento.mjs --publicar _site/scripts/precos_oficiais.json ${{ github.event_name == 'schedule' && '--se-mudou' || '' }}
+      - name: Guardar o resumo do envio
+        if: ${{ steps.publicar.outputs.publicou == 'sim' }}
+        uses: actions/cache/save@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
+        with:
+          path: .maria-publicado
+          key: maria-publicado-${{ github.run_id }}-${{ github.run_attempt }}
 
   # A mesma coisa em outra máquina, só se a de antes não conectou (e, por isso, não fez nada). Os jobs são da mesma rodada,
   # um depois do outro: nunca há dois trabalhando, e o que conectou é o último, dê certo ou não.
