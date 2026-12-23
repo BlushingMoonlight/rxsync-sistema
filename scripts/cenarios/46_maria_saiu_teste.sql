@@ -70,7 +70,7 @@ SELECT pg_temp.ok((SELECT count(*) FROM maria_bloqueados WHERE tipo = 'telefone'
 SELECT pg_temp.ok(NOT EXISTS (SELECT 1 FROM maria_bloqueados WHERE valor = encode(sha256(convert_to('5548900004601', 'UTF8')), 'hex')), 'o código do telefone usa o segredo do banco (não é o SHA-256 sem segredo)');
 SELECT pg_temp.ok(NOT EXISTS (SELECT 1 FROM maria_bloqueados WHERE valor LIKE '%900004601%'), 'o número não fica guardado');
 SELECT pg_temp.ok(NOT EXISTS (SELECT 1 FROM maria_saiu_recebidos WHERE conteudo LIKE '%abab%'), 'o HMAC não fica guardado');
-SELECT pg_temp.ok((SELECT count(*) FROM maria_saida WHERE estado = 'saiu' AND corpo IS NULL) = 2, 'os dois avisos da A saem da fila, no estado saiu (o da ficha e o do pedido com o mesmo telefone)');
+SELECT pg_temp.ok((SELECT count(*) FROM maria_saida WHERE estado = 'saiu' AND corpo IS NULL AND tipo NOT LIKE 'crm.%') = 2, 'os dois avisos da A saem da fila, no estado saiu (o da ficha e o do pedido com o mesmo telefone)');
 SELECT pg_temp.ok((SELECT count(*) FROM maria_saida WHERE estado = 'pendente' AND corpo #>> '{pessoa,telefone}' = '5548900004602') = 1, 'o aviso da B continua na fila');
 SELECT pg_temp.ok(EXISTS (SELECT 1 FROM cadastro WHERE cliente_id = 'CLI-T46-A'), 'o cadastro não é apagado');
 

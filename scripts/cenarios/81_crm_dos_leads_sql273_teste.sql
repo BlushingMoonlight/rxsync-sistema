@@ -36,15 +36,17 @@ INSERT INTO cadastro (cliente_id, status, ativo, modalidade, plano, valor_mensal
  ('CLI-E', 'Dados apagados', 'NAO', 'teste', '', '', '2026-06-20', '', '', '', '', '', '', '', ''),
  ('CLI-F', 'Ativo', 'SIM', 'contratado', 'Gestao', '599', '2026-06-20', '2026-06-21', '', '2026-12-01', '00900000115', 'f@exemplo.com.br', 'Interna', 'X', 'SIM');
 
--- ---------- desligado: nada acontece
+-- ---------- como as chaves ficam: as da Maria ligadas com a Política v43, a tela esperando o Jean
+SELECT pg_temp.ok((SELECT string_agg(chave || ' ' || valor, ', ' ORDER BY chave) FROM central_config WHERE chave IN ('tela_leads_crm', 'crm_maria', 'crm_procurados')) = 'crm_maria SIM, crm_procurados SIM, tela_leads_crm NAO'
+  AND rx_politica_vigente()->>'versao' >= '2026-12-v43', 'a crm_maria e a crm_procurados ligam junto com a Política v43 (sql/276); a tela nasce desligada');
+
+-- ---------- desligado (o caso de antes do sql/276): nada acontece
+UPDATE central_config SET valor = 'NAO' WHERE chave IN ('crm_maria', 'crm_procurados');
 SELECT rx_crm_sincronizar(); SELECT rx_crm_rodada();
 SELECT pg_temp.ok((SELECT count(*) FROM crm_leads) = 0 AND NOT (pg_temp.c('crm_leads')->>'ok')::boolean AND pg_temp.c('receita')->>'chave' = 'tela_leads_crm', 'com as chaves desligadas, nada é guardado e a tela diz que está desligada');
 SELECT pg_temp.ok((pg_temp.m('crm.preco', 'LEAD-000001', '{"valor": 1}')->>'codigo')::int = 503 AND (pg_temp.a('{"tipo": "conferir"}')->>'codigo')::int = 503, 'as duas portas respondem 503');
 SELECT pg_temp.ok(NOT (rx_central_tela_inicio()->'pendencias') ? 'leads_esperam', 'o Hoje não muda');
 
-SELECT pg_temp.ok((SELECT count(*) FROM central_config WHERE chave IN ('tela_leads_crm', 'crm_maria') AND valor = 'NAO') = 2 AND (SELECT valor = 'SIM' FROM central_config WHERE chave = 'crm_procurados') AND (SELECT descricao LIKE '%só com a Política v43 no ar%' FROM central_config WHERE chave = 'crm_maria'), 'a tela e a crm_maria nascem desligadas, a crm_maria diz que espera a Política v43, e a crm_procurados liga com ela (sql/276)');
--- O caso de antes da Política v43: a porta dos procurados fechada, até a linha que a abre de novo.
-UPDATE central_config SET valor = 'NAO' WHERE chave = 'crm_procurados';
 SELECT rx_maria_pessoa_saiu(repeat('e', 40), jsonb_build_object('versao', 1, 'tipo', 'pessoa.saiu', 'evento_id', gen_random_uuid(), 'ocorrido_em', '2026-12-23T09:00:00-03:00', 'ref_externa', '902', 'pessoa', jsonb_build_object('telefone_hmac', repeat('0', 64)), 'dados', '{"motivo": "pare"}'::jsonb));
 SELECT pg_temp.ok((SELECT nome FROM pedidos_demonstracao WHERE id = 902) = 'Nina' AND (SELECT count(*) FROM crm_leads) + (SELECT count(*) FROM crm_saidas) = 0, 'com as chaves desligadas, o "pare" faz só o de antes');
 DELETE FROM maria_bloqueados;

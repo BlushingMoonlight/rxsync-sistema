@@ -1327,7 +1327,7 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-401](../decisoes.md#dec-401) · `sql/217`: a `rx_central_falha_fecha_a_mao` e a ação `falha_feita_mao` da `rx_central_falhas` ("Já troquei no Asaas")
 - [DEC-402](../decisoes.md#dec-402) · `sql/218`: a `rx_plano_nome`, a `rx_central_plano` e a `rx_central_situacao` (o plano e a situação mostrados)
 - [DEC-455](../decisoes.md#dec-455) · `sql/256`: a `rx_maria_dias_da_semana`, a `rx_maria_dias_sem_uso`, a linha `44_parados`, `desde`, da `estado_workflows` e, refeitas, a `rx_maria_cobranca_atrasada`, a `rx_maria_gatilho_cancelamento`, a `rx_maria_parados`, a `rx_maria_saida_lote` e a `rx_maria_estado`
-- [DEC-487](../decisoes.md#dec-487) · `sql/276`: a Política v43 na `rx_politica_vigente` e a `crm_procurados` ligada
+- [DEC-487](../decisoes.md#dec-487) · `sql/276`: a Política v43 na `rx_politica_vigente` e as chaves `crm_maria` e `crm_procurados` ligadas
 - [DEC-489](../decisoes.md#dec-489) · `sql/278`: a `rx_agenda_volta_em` e refeita a `rx_maria_estado` (quem for mexer parte do 278)
 - [DEC-485](../decisoes.md#dec-485) · `sql/273` e `sql/275`: o CRM dos leads e a previsão
 - [DEC-486](../decisoes.md#dec-486) · `sql/274`: a API do CRM com a Maria e o "pare" que apaga

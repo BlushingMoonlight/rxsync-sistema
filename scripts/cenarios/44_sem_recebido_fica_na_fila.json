@@ -11,7 +11,7 @@
   "_nao_espera": [
     "sub-workflow 02 - Sistema - Avisos"
   ],
-  "_depois_sql": "SELECT tipo, estado, corpo IS NULL AS sem_corpo, tentativas FROM maria_saida",
+  "_depois_sql": "SELECT tipo, estado, corpo IS NULL AS sem_corpo, tentativas FROM maria_saida WHERE tipo NOT LIKE 'crm.%'",
   "simular": {
     "Mandar à Maria": [
       {

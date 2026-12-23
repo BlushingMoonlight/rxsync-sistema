@@ -323,10 +323,10 @@ saiu e a Política v23 deixou de descrever a demonstração por link. O número 
   por SQL num PR); a chave da Maria só em
   SHA-256; só o lead que a RXSync mandou à Maria; o 48 não guarda execuções.
 
-## C18. O CRM dos leads (DEC-485 e DEC-486; desligado)
+## C18. O CRM dos leads (DEC-485 a DEC-487; ligado com a Política v43)
 
 - **Titulares:** quem pediu contato pelo site, criou conta ou escreveu primeiro no WhatsApp da RXSync. Quem a Maria procurou
-  entra desde a Política v43 (a `crm_procurados`, DEC-487), com a `crm_maria` ligada.
+  entra desde a Política v43 (DEC-487).
 - **Dados:** a etapa, quem cuida, a próxima ação e a data, o que aconteceu (de lista fechada, com a hora), por que se perdeu, o plano provável, o
   preço combinado e a nota curta do Jean. De quem escreveu primeiro, também o nome, a clínica, o WhatsApp, a cidade e a especialidade. Nunca o
   texto da conversa nem dado de paciente.

@@ -5,8 +5,8 @@
 **O que é:** o desenho dos pedidos do Jean de 23/12/2026: cliente é só quem já paga, os leads viram um CRM que a Maria
 também usa, e o Financeiro mostra a previsão. Decisões: [DEC-458](../decisoes.md#dec-458),
 [DEC-459](../decisoes.md#dec-459) e [DEC-460](../decisoes.md#dec-460). Para quem escreve o código. A regra de cliente e a
-receita valem desde o `sql/272`; o CRM, a API e as telas saíram desligados (DEC-485 e DEC-486): o que está no ar é o
-do mapa ([central](../mapa/central.md)).
+receita valem desde o `sql/272`; o CRM, a API e as telas saíram desligados (DEC-485 e DEC-486), e a API com a Maria liga
+com a Política v43 (DEC-487): o que está no ar é o do mapa ([central](../mapa/central.md)).
 
 **A prancheta:** `_pranchetas/leads-crm.html` no `rxsync`, com dados inventados. As fotos estão na seção 10.
 
@@ -285,7 +285,7 @@ Resposta: `{ "recebido": true, "lead": "LEAD-000123", "novo": true, "retrato": {
 - **Limites:** 120 por minuto na escrita e 60 na leitura. Os workflows não guardam execuções, e o registro nunca leva
   telefone, nome ou o corpo.
 - **Chaves de ligar:** `crm_maria` (tudo) e `crm_procurados` (quem ela procurou), na RXSync; um touch point na Maria.
-  Nascem desligadas.
+  Nasceram desligadas; as da RXSync ligam com a Política v43 (`sql/276`, DEC-487).
 - **O 48 continua** até o lado da Maria trocar, e sai depois com a `maria_lead_eventos`.
 
 ### A carga de quem já existe
@@ -298,7 +298,7 @@ conferência no fim compara os totais dos dois lados.
 ## 8. A proteção de dados
 
 - **A Política v43 (DEC-487)** volta a dizer que a RXSync procura clínicas; a parte da prospecção tinha saído na v26. Com ela no
-  ar, liga a API com a Maria (`crm_maria`) e, depois, os contatos procurados
+  ar, ligam no mesmo SQL (`sql/276`) a API com a Maria (`crm_maria`) e os contatos procurados
   (`crm_procurados`). A tela (`tela_leads_crm`), que só mostra o que a RXSync já guarda, não depende disso.
 - **Só o necessário:** nome, clínica, telefone, cidade, especialidade, a origem e o andamento. Nunca o texto da conversa,
   os fatos pesquisados sobre a clínica nem dado de paciente.
@@ -396,8 +396,8 @@ sequência, para cada um caber em 1 hora.
 servidor simulado. Depende também de o `relacao` e o `etapa_codigo` já estarem no estado e de a Maria os ler antes de
 qualquer nome de etapa mudar.
 
-**A ordem de ligar:** `tela_leads_crm`; a Política v43; `crm_maria` com quem veio pelo site; `crm_procurados` e a carga;
-por último, a Maria passa a tirar o acompanhamento da agenda. Até esse passo, os retornos dela seguem como hoje, e os
+**A ordem de ligar:** `tela_leads_crm`; a Política v43, com a `crm_maria` e a `crm_procurados` (`sql/276`); na
+Maria, quem veio pelo site; na Maria, quem ela procurou e a carga; por último, a Maria passa a tirar o acompanhamento da agenda. Até esse passo, os retornos dela seguem como hoje, e os
 dois jeitos nunca ficam ligados juntos.
 
 **Depois de uma semana certa:** um PR tira o 48, a `maria_lead_eventos`, a `leads_marcas` e a `rx_leads_funil`.
