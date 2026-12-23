@@ -12645,7 +12645,12 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
   - **desligadas, os modelos são os de antes:** a `rx_ia_escolher` devolve a mesma resposta do `sql/178`;
   - **ninguém fica sem resposta:** o erro do Claude (400, 404, 429, 529, fora do ar), a resposta vazia ou cortada e a chamada de
     ferramenta malformada mandam a mensagem à reserva na hora. Se o GPT-6 Luna falhar (também vazio ou malformado), a mesma mensagem
-    vai ao GPT-5.6 Luna, uma vez, no 08 e no 40 (no 40, também com a chave desligada: uma segunda tentativa);
+    vai ao GPT-5.6 Luna, uma vez. A ferramenta malformada da OpenAI só conta como falha enquanto há outro modelo para tentar; no
+    último, ela segue, e o 10 e o 13 dizem o erro à IA, que tenta de novo;
+  - **o que vale também com as chaves desligadas:** a resposta do Claude com ferramenta malformada ou cortada pelo tamanho da conversa
+    (`model_context_window_exceeded`) ou pelo formato (`schema_enforcement_failed`) vai à reserva; a resposta vazia da OpenAI vira falha,
+    com aviso (antes, saía em silêncio); e o mini teste (40) tenta de novo, uma vez, no GPT-5.6 Luna quando a IA falha, demora ou
+    responde fora do formato (até 45 segundos por tentativa, 90 no total);
   - **a recusa:** nos modelos novos, a recusa do Claude (`refusal`) numa conversa com o paciente (o 10) também vai à reserva, com o
     aviso do dia (muda a [DEC-321](#dec-321) só aí): o Sonnet 5.6 pode recusar mais em biologia, e a conversa da clínica não pode ficar
     muda. No 13 e no 06, a recusa continua parando;

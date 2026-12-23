@@ -234,7 +234,8 @@ flowchart LR
   Luna, na clínica interna e na IA da Central (e o GPT-6 Luna no mini teste, o 40); com a `ia_nova_todas` também, em todas as clínicas.
   Desligou a `ia_nova`, a mensagem seguinte volta ao Sonnet 5.5 e ao GPT-5.6 Luna.
 - **Quando falha:** o erro do Claude, a resposta vazia ou cortada e a ferramenta malformada vão na hora à OpenAI; se o GPT-6 Luna também
-  falhar, a mesma mensagem vai ao GPT-5.6 Luna ("Perguntar à OpenAI (modelo de antes)"). Nos modelos novos, a recusa numa conversa com o
+  falhar, a mesma mensagem vai ao GPT-5.6 Luna ("Perguntar à OpenAI (modelo de antes)"). A ferramenta malformada da OpenAI só conta como
+  falha enquanto há outro modelo; no último, ela segue, e o 10 e o 13 dizem o erro à IA. A resposta vazia da OpenAI é falha, com aviso. Nos modelos novos, a recusa numa conversa com o
   paciente (o 10) também vai à OpenAI. Os cenários `08_nova_*` provam.
 - **O cache:** as instruções vêm em duas partes (o texto fixo e o que vale só para esta mensagem); o 08 põe o ponto de
   cache no fim do texto fixo e na última mensagem. O consumo (entrada, saída, cache lido e cache gravado) fica na
