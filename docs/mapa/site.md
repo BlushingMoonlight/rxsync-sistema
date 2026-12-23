@@ -484,6 +484,12 @@ flowchart LR
   estruturados (a Implantação completa à parte e o anual em 12 vezes), conferidas com o `precos_oficiais.json`, e a aba
   "A RXSync" nas Dúvidas ("O que é a RXSync?", "Para quem é?", "Quanto custa?" e "Como funciona?", também no FAQPage;
   19 perguntas). O Bing, as 8 perguntas do mês e o canal "IA" do Analytics ficam com o Jean, no [docs/geo.md](../geo.md).
+- **Aviso IndexNow (`rxsync` #309):** depois do Merge que muda página pública, a Action "Avisar o IndexNow"
+  (`indexnow.yml`, `scripts/indexnow.mjs`) conta ao Bing e aos outros buscadores do protocolo quais endereços são novos
+  ou mudaram; o Google não usa. Só vai endereço do `sitemap.xml` sem `noindex` (nunca o painel, a Central, a contratação,
+  a conexão nem o teste). Ela espera o GitHub Pages publicar, manda só o que responde 200 e não fica vermelha se falhar
+  (o motivo fica no registro). "Run workflow" manda o sitemap inteiro. A chave é pública pela regra do protocolo (um
+  `.txt` na raiz do site); sai só endereço de página, nenhum dado de pessoa.
 
 ### Entrega 5: a Central (a demonstração por link desta entrega saiu na DEC-214)
 
