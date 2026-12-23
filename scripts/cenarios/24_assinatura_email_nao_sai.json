@@ -1,0 +1,42 @@
+{
+  "_sobre": "Workflow 24 (DEC-462): a clínica muda a assinatura pelo painel e o e-mail de confirmação cai. Esperado: o painel responde como sempre, e a Central diz que o e-mail não saiu. Clínica inventada.",
+  "inicio": "Enviar e-mail da assinatura",
+  "itens": [
+    {
+      "email": "a@exemplo.invalid",
+      "assunto": "Cancelamento desfeito — RXSync",
+      "corpo": "<p>inventado</p>"
+    }
+  ],
+  "fixos": {
+    "Preparar assinatura": [
+      {
+        "cliente_id": "CLI-T261-A",
+        "nome_exibicao": "Clínica Exemplo A",
+        "aviso_equipe": "🎉 Cliente desistiu do cancelamento",
+        "resposta": {
+          "ok": true
+        }
+      }
+    ]
+  },
+  "mostrar_corpo_http": true,
+  "simular": {
+    "Enviar e-mail da assinatura": [
+      {
+        "saiu": false,
+        "aviso": "O e-mail à clínica ainda NÃO saiu (falha inventada). A RXSync tenta de novo sozinha."
+      }
+    ]
+  },
+  "_espera": [
+    "\"chave\":\"assinatura-CLI-T261-A-",
+    "Cliente desistiu do cancelamento",
+    "ainda NÃO saiu (falha inventada)",
+    "Resposta: {\"ok\":true}"
+  ],
+  "_nao_espera": [
+    "api.resend.com",
+    "❌ Erro"
+  ]
+}

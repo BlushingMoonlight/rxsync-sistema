@@ -1,0 +1,56 @@
+{
+  "_sobre": "Workflow 30 (DEC-462): a cobrança é criada e o e-mail com o link de pagamento sai. Esperado: a Central diz \"Link enviado por e-mail\". (antes: psql -c \"INSERT INTO cadastro (cliente_id, nome_exibicao, representante_nome, representante_cpf, email, plano, valor_mensal, valor_setup, ativo, status, modalidade, data_aceite, asaas_cliente_id, cobranca_inicio, implantacao_paga_em, asaas_sem_avisos) VALUES ('CLI-PIX-1', 'Clínica Pix', 'Ana Pix', '52998224725', 'pix@clinica.test', 'Essencial', '299', '999', 'NAO', 'Em implantação', 'contratado', '2026-10-14 10:00:00', 'cus_pix', '2099-11-18', '2026-10-14', '')\")",
+  "inicio": "Ler cadastros",
+  "itens": [
+    {}
+  ],
+  "seguir": true,
+  "mostrar_corpo_http": true,
+  "simular": {
+    "Procurar cliente": [
+      {
+        "data": [
+          {
+            "id": "cus_pix"
+          }
+        ]
+      }
+    ],
+    "Desligar avisos do Asaas": [
+      {
+        "id": "cus_pix",
+        "notificationDisabled": true
+      }
+    ],
+    "Criar assinatura": [
+      {
+        "id": "sub_pix"
+      }
+    ],
+    "Primeira cobrança": [
+      {
+        "data": [
+          {
+            "id": "pay_pix",
+            "dueDate": "2099-11-18",
+            "invoiceUrl": "https://sandbox.asaas.com/i/pay_pix"
+          }
+        ]
+      }
+    ],
+    "Enviar e-mail": [
+      {
+        "saiu": true,
+        "aviso": ""
+      }
+    ]
+  },
+  "_depois_sql": "SELECT asaas_assinatura_id, asaas_taxa_id, asaas_taxa_em FROM cadastro WHERE cliente_id = 'CLI-PIX-1'",
+  "_espera": [
+    "Link enviado por e-mail. Quando pagar"
+  ],
+  "_nao_espera": [
+    "NÃO saiu",
+    "api.resend.com"
+  ]
+}
