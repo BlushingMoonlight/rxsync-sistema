@@ -166,7 +166,7 @@ for (const f of fs.existsSync('n8n') ? fs.readdirSync('n8n').filter(x => x.endsW
   // Link de conexão com prazo (DEC-094, sql/040). O 23 acha a clínica pela rx_conexao_achar (que dá o prazo) e o "Achar
   // cliente" recusa o link vencido; o 23 não guarda as execuções que dão certo (passam o QR e o token). O link novo vem da
   // rx_conexao_pedir. O "reenviar o link do painel" do 24 saiu com o painel antigo (sql/100, DEC-212).
-  // Só o 22 (fim do onboarding) monta o link conectar.html?t= num workflow; a Central monta no banco.
+  // Nenhum workflow monta o link conectar.html?t= (o 22, que montava, saiu na DEC-472); a Central monta no banco.
   if (/^23 - /.test(w.name)) {
     const n = nome => w.nodes.find(x => x.name === nome) || {};
     if (!/rx_conexao_achar\(\$1::text, \$2::text\)/.test(n('Ler cadastros (link)').parameters?.query || '')) erro(`${f}: o "Ler cadastros (link)" precisa achar a clínica pela rx_conexao_achar(token da conexão, sessão) (DEC-094, DEC-212)`);
@@ -268,7 +268,7 @@ for (const f of fs.existsSync('n8n') ? fs.readdirSync('n8n').filter(x => x.endsW
       classificar(diretas.map(x => x.slice(1, -1)).filter(a => !SEM_SESSAO.includes(a)), 'Porteiro');
     }
   }
-  if (!/^22 - /.test(w.name) && textos.some(t => /conectar\.html\?t=/.test(t))) erro(`${f}: só o 22 monta o link conectar.html?t= (o link novo sai da rx_conexao_pedir ou da Central, DEC-094)`);
+  if (textos.some(t => /conectar\.html\?t=/.test(t))) erro(`${f}: nenhum workflow monta o link conectar.html?t= (o link novo sai da rx_conexao_pedir ou da Central, DEC-094)`);
   // Workflow 13 (assistente de gestão): só lê pacientes. A ferramenta ver_paciente pode chamar paciente_listar e
   // paciente_ver; nenhuma outra ação de paciente (salvar, juntar, excluir, não contatar, importar) pode aparecer aqui.
   if (/^13 - /.test(w.name)) {

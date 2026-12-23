@@ -59,7 +59,6 @@ nós que chamam a Evolution, no 05, 10, 12, 13, 23, 25 e 31), `Chatwoot - Bot As
 | 14 | Atendimento - Relacionamento | 23 | a cada 10 min | Postgres RXSync, Chatwoot - Bot Assistente RXSync | P07 | 3 |
 | 20 | Clientes - Cadastro | 21 | /cadastro | Postgres RXSync, Resend | P01 | 13 |
 | 21 | Clientes - Liberar onboarding | 9 | a cada 10 min | Postgres RXSync, Resend | P02 | 1 |
-| 22 | Clientes - Receber onboarding | 24 | /onboarding | Postgres RXSync, Resend | P02 | 6 |
 | 23 | Clientes - Conexão e go-live | 71 | /conectar; a cada 1 min; a cada 10 min; ? | Postgres RXSync, Evolution API, Chatwoot - Admin, Resend | P02 | 18 |
 | 24 | Clientes - Painel da clínica | 87 | /autoedicao | Postgres RXSync, Resend, Chatwoot - Bot Assistente RXSync, Asaas | P09 | 126 |
 | 25 | Clientes - Controle do teste grátis | 58 | a cada 1 h | Postgres RXSync, Resend, Evolution API, Chatwoot - Admin, Asaas | P12 | 19 |
@@ -123,7 +122,7 @@ A lista sai do banco-modelo (`select proname from pg_proc where pronamespace = '
 | Pacote | Quantas | Funções |
 | --- | --- | --- |
 | P01 Site e contratação | 6 | `rx_cadastro_novo`, `rx_mini_teste_criar`, `rx_mini_teste_reservar`, `rx_resend_assinatura`, `rx_tabela_atualizar`, `rx_texto` |
-| P02 Onboarding e WhatsApp | 6 | `rx_conexao_achar`, `rx_conexao_pedir`, `rx_conexao_prazo`, `rx_onboarding_preparar`, `rx_tabela_inserir`, `rx_token_28` |
+| P02 Onboarding e WhatsApp | 5 | `rx_conexao_achar`, `rx_conexao_pedir`, `rx_conexao_prazo`, `rx_tabela_inserir`, `rx_token_28` |
 | P03 Atendimento pela IA | 10 | `rx_cadastro_pausa_limpar`, `rx_chamado_registrar`, `rx_chamado_resolver`, `rx_chamado_respondido`, `rx_chamados_painel`, `rx_chatwoot_assinatura`, `rx_faq_painel`, `rx_faq_salvar`, `rx_json_seguro`, `rx_pausa_minutos` (a `rx_retomada_reservar` saiu no `sql/141`, DEC-289) |
 | P04 Agenda | 13 | `feriado_nome`, `pascoa`, `rx_agenda_cancelamento_desfazer`, `rx_agenda_importacao_desfazer`, `rx_agenda_importacoes`, `rx_agenda_importar`, `rx_agenda_regras`, `rx_agenda_remarcar`, `rx_medico_agenda`, `rx_modo_medicos`, `rx_na_grade`, `rx_ocupado`, `rx_ts_ou_nulo` |
 | P05 Reservio e link | 9 | `rx_agenda_ligar_reserva`, `rx_agenda_reservio_exige` (sql/118), `rx_integracao_negocio_unico`, `rx_integracao_pendencia_reabrir` (sql/118), `rx_integracao_pendencia_resolver`, `rx_integracao_pendencias`, `rx_paciente_achar_criar`, `rx_reservio_estado`, `rx_reservio_info` |
@@ -222,7 +221,7 @@ Os textos estão espalhados pelas três plataformas; o pente fino olha **o texto
 
 | De onde sai | Onde está escrito | Quantos | Pacote |
 | --- | --- | --- | --- |
-| E-mails à clínica e ao Jean (Resend) | nós "Mandar e-mail…" dos workflows 01, 02, 04, 20, 21, 22, 23, 24, 25, 29, 30, 31 e 41 | 26 nós | do pacote do workflow; a moldura é do P18 |
+| E-mails à clínica e ao Jean (Resend) | nós "Mandar e-mail…" dos workflows 01, 02, 04, 20, 21, 23, 24, 25, 29, 30, 31 e 41 | 26 nós | do pacote do workflow; a moldura é do P18 |
 | E-mails montados no banco | `rx_email_moldura`, `rx_email_visual`, `rx_central_email`, `rx_painel_email` e as funções que os chamam (12 SQL) | 12 SQL | P18 e o pacote que chama |
 | Mensagens ao paciente no WhatsApp (pelo Chatwoot) | nós dos workflows 10, 11, 13, 14, 24 e 28 | 24 nós | P03, P07, P10, P09, P16 |
 | Mensagens pela Evolution (urgência à equipe, resumo do dia, avisos do Reservio) | nós dos workflows 10, 12 e 13 | — | P03, P05, P10 |

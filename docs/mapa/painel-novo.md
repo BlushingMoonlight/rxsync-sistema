@@ -228,7 +228,6 @@ Todos saem pelo Resend. A entrega 5 muda só o visual (P12, onda 6) e o texto, c
 | 30 | Continue com a RXSync — seu link de pagamento | teste encerrado, cobrança | — |
 | 30, 31 | Pagamento confirmado — sua assistente voltou ao ar | pagou depois de suspensa | — |
 | 21 | Falta pouco, (representante) — configure sua assistente (no teste e no contratado; o assunto antigo "Falta pouco para a sua assistente ir ao ar" é o do 25, contrato pago e parado) | link do onboarding | — |
-| 22 | Último passo — conectar o WhatsApp do (clínica) | onboarding recebido | **sim** (desde o PR 4 da #225, DEC-177: o painel já está pronto e o texto ensina a criar a senha, tocando em "Criar senha", o nome do botão desde a auditoria de 01/11/2026) |
 | 24, Central (04) | Seu link para conectar o WhatsApp — RXSync | link de conexão novo (antes do go-live) | — |
 | 23 | Sua assistente está no ar — (clínica) | go-live | **sim** (como testar de outro celular e a pausa de 12 horas, DEC-443; "Entrar no painel"; no teste, cita Conta › Plano e pagamento desde a entrega 5; o botão de reconectar com o nome de verdade, "Reconectar ou trocar o número", desde o pente fino da camada 4, T-04) |
 | 23 | Seu ambiente de teste está pronto — (clínica) | teste grátis no ar | — |
@@ -913,7 +912,7 @@ stateDiagram-v2
 | Presença confirmada | `presenca_confirmada` | o paciente, pelo lembrete | "confirmou presença" na linha |
 | Bloqueio | `servico = BLOQUEIO` | equipe | "Horário bloqueado"; sem paga, link nem WhatsApp |
 
-**Conta** (`cadastro.status`; conferido nos workflows 20, 21, 22, 23, 25, 30 e 31 e em [clientes](clientes.md)):
+**Conta** (`cadastro.status`; conferido nos workflows 20, 21, 23, 25, 29, 30 e 31 e em [clientes](clientes.md)):
 
 ```mermaid
 stateDiagram-v2
@@ -1080,7 +1079,7 @@ painel, por PR do `rxsync`:
   fica num bloco só (FD-08, FD-11).
 - **Perguntas frequentes:** lista e folha, como as "Perguntas antes de agendar", no arquivo à parte `painel/faq.js`
   (FD-14, FD-15, FD-21).
-- **Entrada:** o botão se chama "Criar senha" (o nome que os e-mails do 22, 23 e 24 e o `sql/079` já citavam) e a caixa
+- **Entrada:** o botão se chama "Criar senha" (o nome que os e-mails do 23 e do 24 e o `sql/079` já citavam) e a caixa
   dos Termos diz a versão do link (FD-18, FD-19).
 - **"Precisa de você"** em tudo o que se vê, também na notificação e na Central (FD-04).
 - [DEC-290](../decisoes.md#dec-290) · A faixa "Termos atualizados" pela data do aviso de cada clínica, sem chave na Central

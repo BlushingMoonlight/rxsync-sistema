@@ -94,7 +94,7 @@ flowchart LR
 | Categoria | Workflows |
 |---|---|
 | vendas | 20 (cadastro novo), 40 (mini teste começou e terminou), 41 (pedido de demonstração) |
-| clientes | 03 (contatos antigos do Chatwoot), 21, 22, 23 (go-live, ambiente de teste), 25 (teste grátis, contatos do Chatwoot), 29 (entrada do painel), 31 (conversas, contatos do Chatwoot) |
+| clientes | 03 (contatos antigos do Chatwoot), 21, 23 (go-live, ambiente de teste), 25 (teste grátis, contatos do Chatwoot), 29 (entrada do painel), 31 (conversas, contatos do Chatwoot) |
 | financeiro | 24 (pedidos de assinatura), 30, 31, 32 (consulta paga duas vezes) |
 | alertas | 00 (pedido recusado, sem o crypto no n8n), 03 (limpeza falhou), 05 (token errado), 10 (aviso que não chegou, franquia, assinatura do Chatwoot, dono não confirmado), 11 (lembrete não saiu), 12 (agenda externa), 13 (erro do assistente), 23 (WhatsApp caiu ou voltou), 24 (reenvio sem IP), 27 (aviso não entregue), 40 (teto do mini teste), 41 (assinatura do Resend), 44 (o chat do site fora do ar pela fila parada, uma vez por hora, DEC-293), 45 (teto do chat), GitHub |
 | suporte | 24 (pedido de ajuda com a agenda), 41 (e-mail recebido) |

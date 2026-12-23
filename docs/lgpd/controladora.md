@@ -130,7 +130,7 @@ Fornecedores comuns a várias operações:
   aviso da equipe, usuários do painel, aprovação do responsável técnico.
 - **Finalidade:** configurar a assistente e provar a aprovação do conteúdo.
 - **Base legal (Política diz):** art. 7º, V e VI.
-- **Onde fica:** `cadastro`, `faq`, `grade_horarios` (workflows 21, 22 e 23); Evolution e Chatwoot (instância e caixa de
+- **Onde fica:** `cadastro`, `faq`, `grade_horarios` (workflows 21, 23, 24 e 29); Evolution e Chatwoot (instância e caixa de
   entrada).
 - **Prazo:** Política: cadastro iniciado e nunca conectado pode ser eliminado em 30 dias; resto como C6. Código:
   `rx_clinica_apagar` depois de 30 dias parado (25) ou 15 dias depois do fim; o cadastro fica (#73).
