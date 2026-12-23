@@ -42,7 +42,13 @@
       "nome": "os campos da resposta do lead (o teste compara com o banco)",
       "igual_a": "docs/api/rxsync-maria.v1.json#/components/schemas/EstadoDoLead/properties",
       "onde": [{"arquivo": "scripts/cenarios/49_maria_estado_sql225_teste.sql", "lista": "= ARRAY\\[('consultado_em'[^\\]]*)\\]"}]
-    }
+    },
+    {"nome": "o que aconteceu, no CRM", "igual_a": "docs/api/rxsync-maria.v1.json#/components/schemas/CrmAtividade/properties/dados/properties/o_que/enum", "onde": [{"funcao": "rx_crm_receber", "lista": "v NOT IN \\(('escreveu'[^)]*)\\)"}]},
+    {"nome": "os campos da atividade do CRM", "igual_a": "docs/api/rxsync-maria.v1.json#/components/schemas/CrmAtividade/properties/dados/properties", "onde": [{"funcao": "rx_crm_receber", "lista": "ARRAY\\[('quem', 'o_que'[^\\]]*)\\]"}]},
+    {"nome": "as ações do CRM", "igual_a": "docs/api/rxsync-maria.v1.json#/components/schemas/CrmAtividade/properties/dados/properties/proxima/properties/acao/enum", "onde": [{"funcao": "rx_crm_receber", "lista": "v_acoes constant text\\[\\] := ARRAY\\[([^\\]]*)\\]"}]},
+    {"nome": "os motivos de adiar", "igual_a": "docs/api/rxsync-maria.v1.json#/components/schemas/CrmAdiada/properties/dados/properties/motivo/enum", "onde": [{"funcao": "rx_crm_receber", "lista": "'motivo', ''\\) NOT IN \\(([^)]*)\\)"}]},
+    {"nome": "as origens do CRM", "igual_a": "docs/api/rxsync-maria.v1.json#/components/schemas/CrmContato/properties/dados/properties/origem/enum", "onde": [{"funcao": "rx_crm_receber", "lista": "'origem', ''\\) NOT IN \\(([^)]*)\\)"}]},
+    {"nome": "os campos da pessoa no CRM", "igual_a": "docs/api/rxsync-maria.v1.json#/components/schemas/CrmContato/properties/pessoa/properties", "onde": [{"funcao": "rx_crm_receber", "lista": "rx_crm_campo_a_mais\\(pes, ARRAY\\[([^\\]]*)\\]"}]}
   ],
   "regras": [
     {
@@ -78,6 +84,7 @@
   "permitidas": [
     {"regra": "porta-da-maria", "onde": "^rx_maria_(evento|saida_lote)$", "motivo": "A fila dos avisos: grava e monta o que o 44 manda."},
     {"regra": "porta-da-maria", "onde": "^rx_retomada_lote$", "motivo": "A consulta do 47, antes de escrever a quem parou o cadastro (desligada)."},
-    {"regra": "porta-da-maria", "onde": "^rx_chat_estado$", "motivo": "Só confere se a Maria está ligada, para mostrar o chat do site; não chama nada."}
+    {"regra": "porta-da-maria", "onde": "^rx_chat_estado$", "motivo": "Só confere se a Maria está ligada, para mostrar o chat do site; não chama nada."},
+    {"regra": "etapa-da-maria", "onde": "^rx_crm_receber$", "motivo": "agora_nao é um código do contrato (crm.atividade): o que a pessoa disse, não a etapa da Maria (DEC-486)."}
   ]
 }

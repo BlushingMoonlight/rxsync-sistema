@@ -54,3 +54,17 @@ O legítimo interesse se sustenta: o dado é mínimo (situação, hora e código
 pediu, não tem a conversa nem dado sensível e não decide nada sobre a pessoa. Ponto para o Jean olhar: se a marca da
 Maria deve ficar 12 meses, como as do Jean, ou sair com o evento, em 90 dias (hoje fica 12 meses, e a Política v37 diz
 isso).
+
+## O CRM dos leads (DEC-485 e DEC-486, 23/12/2026)
+
+- **O que muda:** além da situação e da hora, entram o assunto (de lista fechada), a próxima ação com a data, por que a pessoa não quis e o preço
+  combinado. Nada disso é o texto da conversa.
+- **Necessidade:** sem a próxima ação e a data, a pessoa recebe duas mensagens iguais ou nenhuma. O nome e o telefone de quem veio pelo site não são
+  copiados.
+- **Expectativa e risco:** é o acompanhamento do contato que a pessoa pediu. O preço e a nota são os pontos sensíveis: ficam na RXSync, e a nota
+  nunca vai à Maria.
+- **Salvaguardas:** o "pare" passa a apagar os dados, e não só a parar os envios; o prazo de 6 meses do último contato; as chaves separadas.
+- **Quem a Maria procurou é outro caso:** a pessoa não pediu o contato. A porta fica fechada (`crm_procurados`) até a Política dizer, com o teste
+  próprio na DEC-487.
+- **Antes de ligar a `crm_maria`:** a Política em vigor lista o que a Maria conta (escreveu, respondeu, pediu o link, criou a conta, não quer).
+  O assunto, a próxima ação e o motivo entram no texto da mesma versão nova.
