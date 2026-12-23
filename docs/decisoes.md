@@ -30,7 +30,7 @@ correspondente.
 | Nº | Assunto | Situação | Código antigo |
 |---|---|---|---|
 | **Jeito de trabalhar** | | | |
-| [DEC-492](#dec-492) | Os modelos novos da IA por chave (`sql/282`): o Claude Sonnet 5.6 e o GPT-6 Luna primeiro na clínica interna, na IA da Central e no mini teste (`ia_nova`), depois em todas (`ia_nova_todas`); desligou a `ia_nova`, volta na mensagem seguinte; e quem falha cai na reserva | vigente | DEC-321 (muda a recusa no 10) |
+| [DEC-492](#dec-492) | Os modelos novos da IA por chave (`sql/282`): o Claude Sonnet 5.6 e o GPT-6 Luna primeiro na clínica interna, na IA da Central e no mini teste (`ia_nova`), depois em todas (`ia_nova_todas`); desligou a `ia_nova`, volta na mensagem seguinte; e quem falha cai na reserva | vigente | — |
 | [DEC-486](#dec-486) | A Maria escreve (o 42) e lê (o 43) o CRM dos leads só pela API, com o contrato em `docs/api/rxsync-maria.v1.json`; o que muda aqui vai a ela pela fila do 44; o "pare" e o "esquecer" apagam na hora (`sql/274`); atrás da `crm_maria`, desligada | vigente | DEC-459 (aplica), DEC-464 (estende o contrato), DEC-278 (o "pare" passa a apagar, com a chave ligada) |
 | [DEC-485](#dec-485) | O CRM dos leads no servidor (`sql/273` e `sql/275`): uma linha por pessoa, com a etapa calculada dos fatos, a próxima ação, o que aconteceu e a previsão da receita; atrás da chave `tela_leads_crm`, desligada | vigente | DEC-458 a DEC-460 (aplica), DEC-407 (toma o lugar do funil, com a chave ligada) |
 | [DEC-484](#dec-484) | A receita numa conta só (`rx_central_pagante`, `sql/272`): a pausada a pedido que paga conta, a contratada sem pagamento não; o que entrou e saiu por clínica (`receita_movimentos`); e o 30 trata a mensalidade estornada por inteiro | vigente | DEC-460 (aplica), DEC-188 (muda quem conta), DEC-463 (tira o limite do estorno) |
@@ -12643,7 +12643,7 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
     ou a CLI-000), na IA da Central (06) e no mini teste do site (40); a `ia_nova_todas` estende a todas as clínicas e sozinha não faz
     nada. **Para voltar, desliga-se só a `ia_nova`:** vale na mensagem seguinte, sem publicar nada;
   - **desligadas, os modelos são os de antes:** a `rx_ia_escolher` devolve a mesma resposta do `sql/178`;
-  - **ninguém fica sem resposta:** o erro do Claude (400, 404, 429, 529, fora do ar), a resposta vazia ou cortada e a chamada de
+  - **a falha cai na reserva:** o erro do Claude (400, 404, 429, 529, fora do ar), a resposta vazia ou cortada e a chamada de
     ferramenta malformada mandam a mensagem à reserva na hora. Se o GPT-6 Luna falhar (também vazio ou malformado), a mesma mensagem
     vai ao GPT-5.6 Luna, uma vez. A ferramenta malformada da OpenAI só conta como falha enquanto há outro modelo para tentar; no
     último, ela segue, e o 10 e o 13 dizem o erro à IA, que tenta de novo;
@@ -12651,14 +12651,13 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
     (`model_context_window_exceeded`) ou pelo formato (`schema_enforcement_failed`) vai à reserva; a resposta vazia da OpenAI vira falha,
     com aviso (antes, saía em silêncio); e o mini teste (40) tenta de novo, uma vez, no GPT-5.6 Luna quando a IA falha, demora ou
     responde fora do formato (até 45 segundos por tentativa, 90 no total);
-  - **a recusa:** nos modelos novos, a recusa do Claude (`refusal`) numa conversa com o paciente (o 10) também vai à reserva, com o
-    aviso do dia (muda a [DEC-321](#dec-321) só aí): o Sonnet 5.6 pode recusar mais em biologia, e a conversa da clínica não pode ficar
-    muda. No 13 e no 06, a recusa continua parando;
+  - **a recusa não muda (decisão do Jean de 23/12/2026):** quando o Claude se recusa a responder (`refusal`), a OpenAI não responde no
+    lugar, também nos modelos novos: vale a [DEC-321](#dec-321), que para com o aviso do dia;
   - **o pedido não muda:** conferido em 23/12/2026 nas páginas oficiais, o Sonnet 5.6 aceita tudo o que o 08 manda (o raciocínio
     adaptativo, os esforços baixo e médio, `tool_choice` auto ou none, o cache, o `fallbacks` e os dois cabeçalhos beta), e o GPT-6
     Luna só aceita ferramentas no Chat Completions com o raciocínio `none`, que é o que vai.
 - **Por quê:** a chave muda em segundos; um PR de volta levaria a CI e a publicação.
-- **Descartado:** trocar o modelo direto na `rx_ia_escolher` (era o #554 e o #557): valeria para todas as clínicas no Merge, e a
+- **Descartado:** a OpenAI responder o paciente quando o Claude se recusa (o Jean quer o Claude); trocar o modelo direto na `rx_ia_escolher` (era o #554 e o #557): valeria para todas as clínicas no Merge, e a
   volta seria outro SQL. O ensaio do [DEC-432](#dec-432) continua disponível, mas não é condição desta troca.
 - **Situação:** vigente. Aplicada no `sql/282` e nos workflows 08 e 40; os testes: `08_ia_nova_sql282_teste.sql` e os cenários
   `08_nova_*` e `40_ia_nova_*`. Os números do #554 (DEC-431, `sql/241`) e do #557 (DEC-433, `sql/242`) ficam vagos.
