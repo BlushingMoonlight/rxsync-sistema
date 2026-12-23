@@ -703,6 +703,9 @@ Cada ponto leva o rótulo dele: [anotação], [risco aceito, DEC-NNN] ou [pendê
 - `sql/274`: a `rx_crm_receber` (o 42), a `rx_crm_agenda` (o 43), com a `rx_crm_campo_a_mais` e a `rx_crm_resposta`; a `rx_crm_esquecer`, com a
   `rx_crm_saiu_pela_maria` (o 46); a `rx_crm_no_estado`, com a `rx_crm_etapa_da_ref`; refeitas a
   `rx_maria_ref_telefone`, a `rx_maria_pessoa_saiu` e a `rx_maria_estado_pedido` (quem for mexer parte do 274).
+- `sql/276`: um número por pessoa (o mesmo e-mail com outro número entra "junto de"), a `rx_crm_contas` e a `rx_crm_sem_fonte` (o prazo do pedido leva o lead
+  e as anotações); refeitas a `rx_crm_pessoas`, a `rx_crm_sincronizar`, a `rx_crm_limpar`, a `rx_crm_esquecer`, a `rx_crm_saiu_pela_maria` e a
+  `rx_maria_ref_telefone`, que valem no lugar das do 273 e do 274 (DEC-487);
 - `sql/275`: a `rx_crm_lista`, a `rx_crm_item`, a `rx_crm_linha`, a `rx_crm_receita` (a previsão) e a `rx_central_crm`; refeita a
   `rx_central_tela_inicio` (o `leads_esperam`).
 
@@ -1050,7 +1053,7 @@ Registro e limite (`sql/199`, DEC-357): a `leitura_registro` guarda cada consult
 ### O contratar e o primeiro acesso (sql/138, DEC-285)
 
 - Novas: a `rx_politica_vigente` (a versão da Política que o contratar manda e as aceitas; no 138, a v29 e a v30; desde o
-  `sql/210`, DEC-394, a v38 e a v39; desde o `sql/230`, DEC-418, a v40 e a v41; desde o `sql/265`, DEC-475, a v41 e a v42) e a
+  `sql/210`, DEC-394, a v38 e a v39; desde o `sql/230`, DEC-418, a v40 e a v41; desde o `sql/265`, DEC-475, a v41 e a v42; desde o `sql/276`, DEC-487, a v42 e a v43) e a
   `rx_painel_primeiro` (o passo do primeiro acesso: `clinica`, `whatsapp` ou vazio, só para a conta criada pelo
   contratar e antes do go-live).
 - Refeitas: a `rx_conta_pedir` (a partir do 136, a Política pela `rx_politica_vigente`) e a `rx_painel_termos` (a
@@ -1335,6 +1338,7 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-401](../decisoes.md#dec-401) · `sql/217`: a `rx_central_falha_fecha_a_mao` e a ação `falha_feita_mao` da `rx_central_falhas` ("Já troquei no Asaas")
 - [DEC-402](../decisoes.md#dec-402) · `sql/218`: a `rx_plano_nome`, a `rx_central_plano` e a `rx_central_situacao` (o plano e a situação mostrados)
 - [DEC-455](../decisoes.md#dec-455) · `sql/256`: a `rx_maria_dias_da_semana`, a `rx_maria_dias_sem_uso`, a linha `44_parados`, `desde`, da `estado_workflows` e, refeitas, a `rx_maria_cobranca_atrasada`, a `rx_maria_gatilho_cancelamento`, a `rx_maria_parados`, a `rx_maria_saida_lote` e a `rx_maria_estado`
+- [DEC-487](../decisoes.md#dec-487) · `sql/276`: a Política v43 na `rx_politica_vigente` e as chaves `crm_maria` e `crm_procurados` ligadas; a `crm_leads.do_site`; novas, a `rx_crm_contas` e a `rx_crm_sem_fonte`; refeitas (quem for mexer parte do 276), a `rx_crm_pessoas`, a `rx_crm_sincronizar`, a `rx_crm_limpar`, a `rx_crm_esquecer`, a `rx_crm_saiu_pela_maria` e a `rx_maria_ref_telefone`: um número por pessoa, e as anotações saem com o pedido
 - [DEC-489](../decisoes.md#dec-489) · `sql/278`: a `rx_agenda_volta_em` e refeita a `rx_maria_estado` (quem for mexer parte do 278)
 - [DEC-485](../decisoes.md#dec-485) · `sql/273` e `sql/275`: o CRM dos leads e a previsão
 - [DEC-486](../decisoes.md#dec-486) · `sql/274`: a API do CRM com a Maria e o "pare" que apaga

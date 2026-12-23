@@ -32,7 +32,7 @@ correspondente.
 | **Jeito de trabalhar** | | | |
 | [DEC-493](#dec-493) | Quando a IA não consegue responder um paciente (o Claude se recusa, ou ele e a reserva falham), abre o "Precisa de você" em Hoje e a clínica é avisada (`sql/283`); a falha em série da leitura conta também o ilegível, o áudio sem texto e o documento que não baixou | vigente | — |
 | [DEC-492](#dec-492) | Os modelos novos da IA por chave (`sql/282`): o Claude Sonnet 5.6 e o GPT-6 Luna primeiro na clínica interna, na IA da Central e no mini teste (`ia_nova`), depois em todas (`ia_nova_todas`); desligou a `ia_nova`, volta na mensagem seguinte; e quem falha cai na reserva | vigente | — |
-| [DEC-486](#dec-486) | A Maria escreve (o 42) e lê (o 43) o CRM dos leads só pela API, com o contrato em `docs/api/rxsync-maria.v1.json`; o que muda aqui vai a ela pela fila do 44; o "pare" e o "esquecer" apagam na hora (`sql/274`); atrás da `crm_maria`, desligada | vigente | DEC-459 (aplica), DEC-464 (estende o contrato), DEC-278 (o "pare" passa a apagar, com a chave ligada) |
+| [DEC-486](#dec-486) | A Maria escreve (o 42) e lê (o 43) o CRM dos leads só pela API, com o contrato em `docs/api/rxsync-maria.v1.json`; o que muda aqui vai a ela pela fila do 44; o "pare" e o "esquecer" apagam na hora (`sql/274`); atrás da `crm_maria`, ligada pelo `sql/276` (DEC-487) | vigente | DEC-459 (aplica), DEC-464 (estende o contrato), DEC-278 (o "pare" passa a apagar, com a chave ligada) |
 | [DEC-485](#dec-485) | O CRM dos leads no servidor (`sql/273` e `sql/275`): uma linha por pessoa, com a etapa calculada dos fatos, a próxima ação, o que aconteceu e a previsão da receita; atrás da chave `tela_leads_crm`, desligada | vigente | DEC-458 a DEC-460 (aplica), DEC-407 (toma o lugar do funil, com a chave ligada) |
 | [DEC-484](#dec-484) | A receita numa conta só (`rx_central_pagante`, `sql/272`): a pausada a pedido que paga conta, a contratada sem pagamento não; o que entrou e saiu por clínica (`receita_movimentos`); e o 30 trata a mensalidade estornada por inteiro | vigente | DEC-460 (aplica), DEC-188 (muda quem conta), DEC-463 (tira o limite do estorno) |
 | [DEC-483](#dec-483) | Cliente é só quem já paga, com a data gravada (`cadastro.cliente_desde`, `sql/272`): a `rx_relacao` parte dela, e a Central mostra a relação de cada clínica | vigente | DEC-458 (aplica), DEC-463 (complementa) |
@@ -419,6 +419,7 @@ correspondente.
 | [DEC-465](#dec-465) | O preço só vai à Maria quando a tabela do banco e a cópia do site dizem o mesmo, e o preço novo é mandado no Merge do SQL dele (`scripts/maria_conhecimento.mjs`, `maria.yml`) | vigente | DEC-258 (complementa) |
 | [DEC-466](#dec-466) | O conhecimento que a RXSync publica ganha o que só existia no manual da Maria: reconectar o WhatsApp, os outros sistemas, o lembrete do sistema de gestão e o anual à vista (R-050 a R-053) | vigente | DEC-258 (complementa) |
 | [DEC-464](#dec-464) | O contrato da API entre a RXSync e a Maria num arquivo (`docs/api/rxsync-maria.v1.json`) e o conferidor da fronteira na CI (`scripts/fronteira.mjs`), com a lista do que já fere a regra, que só diminui | vigente | DEC-278, DEC-341, DEC-410 (complementa) |
+| [DEC-487](#dec-487) | A Política v43 diz que a RXSync procura clínicas, e com ela a Maria liga no CRM dos leads (`crm_maria`), também com quem ela procurou (`crm_procurados`, `sql/276`) | vigente | DEC-486 (completa), DEC-224 (a Política volta a falar do contato por iniciativa nossa) |
 | [DEC-463](#dec-463) | Cliente é só quem já teve uma mensalidade confirmada e está com o contrato valendo, numa regra só no banco (`rx_relacao`, `sql/260`); a consulta de estado da Maria ganha a `relacao` e o `etapa_codigo`, em código fixo, sem mudar o que já respondia | vigente | DEC-410 (complementa), DEC-441 (a regra do primeiro pagamento) |
 | [DEC-462](#dec-462) | Os nove e-mails de dinheiro e de contrato saem pelo 33 e só contam com a prova do Resend; a suspensão só conta de um aviso que saiu (`sql/261`, o 24, 25, 30, 31 e 33) | vigente | DEC-279, DEC-455 (muda em parte: quando nasce a data do aviso) |
 | [DEC-461](#dec-461) | As três leituras da conversa no Chatwoot, no 10, tentam 3 vezes; o envio ao paciente, nunca | vigente | — |
@@ -571,7 +572,7 @@ Onde foi parar cada código usado antes deste registro.
   linha do tempo.
 - **Por quê:** cada lado só com o seu código; o contrato num arquivo, conferido na CI.
 - **Descartado:** responder 503 para quem ela procurou (ela ficaria repetindo por 7 dias) e copiar os contatos dela por SQL.
-- **Situação:** vigente, desligada até o SQL que ligar. O teste: `81_crm_dos_leads_sql273_teste.sql`, os `42_*`, os `43_*` e o `46_lead_do_crm`.
+- **Situação:** vigente, ligada pelo `sql/276` com a Política v43 (DEC-487). O teste: `81_crm_dos_leads_sql273_teste.sql`, os `42_*`, os `43_*` e o `46_lead_do_crm`.
 - **Código antigo:** nenhum.
 - **Origem:** o pedido do Jean de 23/12/2026, itens 7, 8 e 13.
 - **Mapa:** [site](mapa/site.md), [banco](mapa/banco.md)
@@ -598,7 +599,7 @@ Onde foi parar cada código usado antes deste registro.
   - **o preço combinado tem uma fonte, a Maria** (`crm.preco`): a Central mostra e recusa mudar.
 - **Por quê:** calcular a etapa dos fatos, e não guardar a que alguém marcou, é o que impede a tela de discordar do que aconteceu.
 - **Descartado:** gatilhos nas tabelas (o desenho previa): um erro neles pararia o cadastro ou o site; e a rodada resolve igual.
-- **Situação:** vigente; a tela espera o Jean ligar a `tela_leads_crm`. O teste: `81_crm_dos_leads_sql273_teste.sql` e os `04_crm_*`.
+- **Situação:** vigente; o Jean ligou a `tela_leads_crm` em 23/12/2026. O teste: `81_crm_dos_leads_sql273_teste.sql` e os `04_crm_*`.
 - **Código antigo:** nenhum. A `leads_marcas` e a `rx_leads_funil` seguem valendo com a chave desligada.
 - **Origem:** o pedido do Jean de 23/12/2026, itens 7, 9 e 13.
 - **Mapa:** [central](mapa/central.md), [financeiro](mapa/financeiro.md), [banco](mapa/banco.md), [funcionalidades](mapa/funcionalidades.md)
@@ -12840,6 +12841,41 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
 - **Código antigo:** nenhum.
 - **Origem:** o pedido do Jean de 23/12/2026 (só por API) e o ADR 0026 do `saas-standards`.
 - **Mapa:** [site](mapa/site.md), [camadas](mapa/camadas.md)
+
+### DEC-487
+**A Política v43 e a entrada, no CRM, dos contatos que a Maria procurou**
+- **Data:** 23/12/2026. O Jean aprovou neste dia o texto da Política v43 e a ligação da Maria no CRM.
+- **Contexto:** o Jean quer na aba Leads todo mundo com quem a Maria conversa. A parte da prospecção saiu da Política na v26, e a versão em
+  vigor não diz que a RXSync procura clínicas: guardar esses contatos na Central sem dizer seria tratar dado às escondidas.
+- **Decisão** (`sql/276`, com a página no rxsync):
+  - **a Política v43** diz o que guardamos de quem procuramos (o nome, a clínica, o número comercial, a cidade, a especialidade, o andamento
+    e as anotações da equipe), a base (legítimo interesse, art. 7º, IX), os 6 meses depois do último contato e o "pare", que apaga na hora;
+  - ela passa a dizer também tudo o que a assistente conta de quem veio pelo site: o assunto, por que a pessoa não quer, o preço combinado e
+    quando voltaremos a falar;
+  - **a `crm_maria` vai a SIM** no mesmo SQL: a Maria pode registrar e ler o CRM (o 42 e o 43), e o "pare" de quem ainda não tem conta apaga na
+    hora, como a v43 promete. Quem tem contrato segue as regras dele: só a Maria para de escrever;
+  - **a `crm_procurados` vai a SIM** também. Ela não solta a prospecção pausada: só deixa a RXSync guardar o que a Maria já fez.
+- **O CRM corrigido antes de ligar** (o mesmo SQL recria as funções do `sql/273` e do `sql/274`):
+  - **um número é uma pessoa.** O mesmo e-mail com outro número é outra pessoa (a secretária, ou quem pôs o e-mail de alguém): ela tem a linha
+    dela, "junto de" quem já estava, e a clínica conta uma vez. O "pare" de uma só apaga e bloqueia o que é do número dela, com e sem o 9; a
+    clínica com contrato não é bloqueada nem perde o aviso da fila por causa de um terceiro;
+  - **as anotações saem junto com o pedido** ou o teste ao vivo, também de quem a Maria registrou (`crm_leads.do_site`, `rx_crm_sem_fonte`).
+    Quem já falava com a Maria antes de pedir pelo site fica pelos 6 meses dela, sem as anotações;
+  - **o "pare" limpa o cadastro parado inteiro**, com o endereço, o IP do aceite e a descrição da clínica.
+- **O `crm.mudou` de quem vira cliente continua indo.** Sem ele, a Maria ficaria com o retrato velho: quem estava "perdido", ou que o Jean cuidava
+  como lead, seguiria segurado, e o aviso do WhatsApp caído ou da mensalidade não sairia.
+- **Nenhuma mensagem sai por causa disso:** à Maria vai só o retrato de quem ela já conhece (`crm.mudou`), e o lado dela (`rxsync.crm` e
+  `rxsync.crm_procurados`) só liga por ordem do Jean a ela.
+- **A ordem:** primeiro este SQL, depois a página no rxsync. O banco aceita a v42 e a v43, e cada aceite guarda a versão que a página mostrou.
+  Ao contrário, quem criasse a conta no intervalo ficaria com a v42 no registro, e o teste ao vivo, sem versão nenhuma.
+- **A carga** de quem ela já procurou é pela API, com `carga: true`, depois das duas chaves; nenhuma ação nasce vencida.
+- **Balanceamento:** [lead-maria-balanceamento.md](lgpd/lead-maria-balanceamento.md), a parte de quem procuramos.
+- **Por quê:** primeiro dizer, depois guardar. A Maria não manda ninguém novo enquanto o lado dela não ligar, o que vem depois da página.
+- **Descartado:** guardar só um código sem o nome (o Jean não saberia de quem se trata).
+- **Situação:** vigente. Os testes: `81_crm_dos_leads_sql273_teste.sql`, `82_politica_v43_sql276_teste.sql` e os `42_*`.
+- **Código antigo:** nenhum.
+- **Origem:** o pedido do Jean de 23/12/2026, item 13, e o "sim" dele no mesmo dia.
+- **Mapa:** [banco](mapa/banco.md), [site](mapa/site.md)
 
 ### DEC-463
 **Quem é cliente, numa regra só, e a etapa em código fixo para a Maria**

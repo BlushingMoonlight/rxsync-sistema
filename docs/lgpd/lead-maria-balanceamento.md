@@ -64,7 +64,20 @@ isso).
 - **Expectativa e risco:** é o acompanhamento do contato que a pessoa pediu. O preço e a nota são os pontos sensíveis: ficam na RXSync, e a nota
   nunca vai à Maria.
 - **Salvaguardas:** o "pare" passa a apagar os dados, e não só a parar os envios; o prazo de 6 meses do último contato; as chaves separadas.
-- **Quem a Maria procurou é outro caso:** a pessoa não pediu o contato. A porta fica fechada (`crm_procurados`) até a Política dizer, com o teste
-  próprio na DEC-487.
-- **Antes de ligar a `crm_maria`:** a Política em vigor lista o que a Maria conta (escreveu, respondeu, pediu o link, criou a conta, não quer).
-  O assunto, a próxima ação e o motivo entram no texto da Política v43: sem ela no ar, a `crm_maria` não liga.
+- **Quem a Maria procurou é outro caso:** a pessoa não pediu o contato. A porta (`crm_procurados`) só abriu com a Política v43, que conta isso, e
+  com o teste próprio, abaixo (DEC-487).
+- **A `crm_maria` ligou com a Política v43** (`sql/276`), que conta também o assunto, a próxima ação e o motivo. A v42 listava só cinco situações
+  (escreveu, respondeu, pediu o link, criou a conta, não quer).
+
+## Quem a RXSync procura (DEC-487, com a Política v43)
+
+- **Finalidade:** oferecer um produto feito para clínicas a uma clínica, pelo número que ela publicou para ser chamada.
+- **Necessidade:** só o nome, o número comercial, a cidade, a especialidade, o andamento e a nota curta da equipe, que a Política conta. Nada do que a
+  Maria pesquisou sobre a clínica, nada da conversa. Sem guardar o contato feito, a mesma clínica seria chamada duas vezes.
+- **Expectativa:** menor que a de quem pediu contato: a clínica publicou o número para os pacientes. Por isso poucas mensagens, a RXSync dita na
+  primeira e a saída fácil.
+- **Risco:** baixo a médio. O número pode ser de uma pessoa, e receber oferta incomoda. O dado é profissional, não é sensível, e ninguém decide nada
+  sobre a pessoa com ele.
+- **Salvaguardas:** a Política diz antes; o "pare" apaga na hora e bloqueia para sempre por um código que não deixa ler o número; 6 meses depois do
+  último contato, tudo sai; a pausa e os limites de envio são travas da Maria.
+- **Conclusão** (o Jean aprovou a Política v43, com esta base legal, em 23/12/2026): o legítimo interesse se sustenta com essas salvaguardas, e não sem elas.
