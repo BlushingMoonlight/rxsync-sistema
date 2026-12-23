@@ -79,8 +79,8 @@ flowchart LR
 - **`rxsync-sistema`:** um Merge que muda `n8n/` ou `sql/` publica sozinho (Action "Publicar no banco e no n8n").
   Documentos (`docs/`, `.github/`) não publicam nada.
 - **`rxsync`:** um Merge atualiza o site em 1 ou 2 minutos (GitHub Pages).
-- **`avxautomacao`:** site de outra empresa (AVX). Desde a DEC-229 (ADR 0011), nada dela passa pelo RXSync: o formulário
-  de contato fala com o n8n da própria AVX.
+- **`avxautomacao`:** site de outra marca (AVX). O formulário vai direto à Maria (ADR 0014); pela RXSync passa só o
+  aviso de que chegou e-mail (ADR 0026, item 9).
 
 ## Índice
 
@@ -109,14 +109,14 @@ Contados em 23/12/2026 (até o `sql/279`).
 
 | O quê | Quantos |
 |---|---|
-| Workflows no n8n | 36 (do 00 ao 49, com faixas vagas) |
-| Nós dos workflows, sem as notas | 1.287 |
-| Tabelas no Postgres | 100 |
-| Funções no Postgres, fora as do `pgcrypto` | 558 |
-| Gatilhos | 30 |
-| SQL numerados em `sql/` | 250 (mais 11 do histórico) |
-| Cenários do simulador | 1.353 |
-| SQL de cenário | 138 (116 são testes) |
+| Workflows no n8n | 38 (do 00 ao 49, com faixas vagas) |
+| Nós dos workflows, sem as notas | 1.301 |
+| Tabelas no Postgres | 109 |
+| Funções no Postgres, fora as do `pgcrypto` | 589 |
+| Gatilhos | 31 |
+| SQL numerados em `sql/` | 255 (mais 11 do histórico) |
+| Cenários do simulador | 1.372 |
+| SQL de cenário | 141 (119 são testes) |
 | Scripts daqui | 34 |
 | Actions daqui | 8 |
 <!-- numeros: fim -->
