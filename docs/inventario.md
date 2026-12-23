@@ -34,8 +34,7 @@ O repositório do antigo cliente Enterprise, do projeto do antigo cliente Enterp
   (`scripts/despublicar_n8n.mjs`, DEC-224). Todo dia às 6h a Action **Cópia diária do n8n** (`backup.yml`) traz os workflows de
   volta (commits `[backup]`; a cópia compara o conteúdo do JSON, não o texto, e não regrava o arquivo quando só mudou a ordem das chaves ou o espaço). Documentos (`docs/`, `.github/`, `README.md`) não publicam nada.
 - **Dados que o repositório guarda:** só a estrutura do banco, código e dados de teste fictícios
-  (`scripts/cenarios/`). Exceções conhecidas:
-  - um e-mail pessoal em `sql/005_clinica_teste_interna.sql` (SQL já aplicado; não se edita);
+  (`scripts/cenarios/`). Exceção conhecida:
   - o valor antigo do token do Chatwoot no histórico do workflow 23 (não serve mais: o Jean trocou o token em 26/10/2026, J-29, DEC-161).
 - **Dados que o sistema trata** (fora do repositório, no n8n e no Postgres): clínicas e seus representantes, pacientes
   (inclusive dados de saúde que o paciente conta na conversa), leads do site e visitantes do mini teste. Detalhe em
@@ -96,7 +95,7 @@ O repositório do antigo cliente Enterprise, do projeto do antigo cliente Enterp
   (`rx_central_reiniciar`). Desde a DEC-064 e a DEC-065 (aba Clientes, chaves desligadas): o 04 também manda e-mail à
   clínica pela credencial do Resend que já existe (sempre para o e-mail do cadastro), e os pedidos ao Asaas vão para a
   fila `central_pedidos_asaas`, executada pelo 31 com a credencial "Asaas" que já existe. Nenhuma credencial nova.
-- **Plano do GitHub: gratuito.** Os dois repositórios são públicos, e a `main` dos dois está protegida (conferido em 23/12/2026). As regras do `CLAUDE.md` (bloco do
+- **Plano do GitHub: gratuito.** Os dois repositórios são públicos; neles, a regra "proteger-main" só barra apagar e forçar a `main` (conferido em 23/12/2026). As regras do `CLAUDE.md` (bloco do
   `saas-standards`: tudo por PR com revisor independente, Merge do orquestrador só com a CI verde, e PR que apaga dado
   em produção só com o ok do Jean; DEC-222) valem por cima disso.
 
