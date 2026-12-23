@@ -56,9 +56,12 @@ SELECT rx_crm_sincronizar();
 CREATE TEMP TABLE antes AS SELECT pg_temp.clinicas() AS clinicas, pg_temp.saidas() AS saidas;
 SELECT pg_temp.ok((SELECT clinicas ~ 'etapa_codigo' FROM antes), 'as clínicas respondem à Maria antes de ligar');
 
--- ---------- 2) o sql/276, duas vezes (pode rodar de novo)
+-- ---------- 2) o sql/276, duas vezes (pode rodar de novo), e o sql/285, que veio depois e recria as mesmas funções
+SET CONSTRAINTS ALL IMMEDIATE;
+DROP FUNCTION rx_crm_lista(); DROP FUNCTION rx_crm_pessoas(bigint);
 \i sql/276_politica_v43_e_contatos_procurados.sql
 \i sql/276_politica_v43_e_contatos_procurados.sql
+\i sql/285_quadro_dos_leads_e_clientes.sql
 SELECT pg_temp.ok((SELECT string_agg(valor, '' ORDER BY chave) FROM central_config WHERE chave IN ('crm_maria', 'crm_procurados')) = 'SIMSIM', 'as duas chaves ligadas');
 
 -- ---------- 3) ligar não mexe em clínica nem manda mensagem

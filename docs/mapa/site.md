@@ -95,6 +95,9 @@ flowchart TD
 ```
 
 - **A etapa sai dos fatos**, numa função só (`rx_crm_pessoas`); a Maria e a Central nunca escrevem a etapa, só o que aconteceu.
+- **O quadro (`sql/285`, DEC-496):** o `crm.atividade` aceita também `precisa_jean` (por que só o Jean resolve, ou `nao`), `mostrou` (`preco`, `link`) e os fatos `resolvido`,
+  `retorno_marcado`, `reuniao` e `interesse`, que não são mensagem e não mudam o último contato. O retrato leva `quadro`, `coluna` e `precisa_jean`. Na carga, a pessoa nasce
+  com a Maria, sem ação e sem data. O que o Jean pegou para si só ele devolve (409 `versao_velha`).
 - **Um número é uma pessoa:** o mesmo e-mail com outro número entra "junto de" quem já está, e o "pare" de um só apaga e bloqueia o que é do número dele (`sql/276`, DEC-487).
 - **Quem a Maria procurou** (a origem `procurada`, ou a base `legitimo_interesse`) entra desde a Política v43 (a `crm_procurados`, `sql/276`, DEC-487).
 - **O contrato** das cinco portas (42, 43, 46, 48 e 49): [`api/rxsync-maria.v1.json`](../api/rxsync-maria.v1.json).
@@ -889,6 +892,7 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-291](../decisoes.md#dec-291) · O chat do site ligado do lado da RXSync (`sql/144`, o último da ordem do Merge, depois de a Maria ler a base legal: o `chat.iniciado` na `maria_eventos`); sem a caixa (`sql/143`) (a base legal do pedido do titular, `base_legal` no pedido e no `consentimento` do evento); sem o nome da Maria e sem "assistente virtual" na janela ("RXSync" e "Atendimento automatizado"); sem o atalho para o chat da equipe; fora do ar, o formulário de contato (numa aba nova nas páginas com `data-chat-fora`); o estado espera 5 segundos e é perguntado de novo a cada abertura até o "sim", sem campo para escrever enquanto espera; na Central, "Pediu resposta"; Política v31 (o "pedido no chat do site" e o "chat da equipe" com nomes distintos)
 - [DEC-267](../decisoes.md#dec-267) · O e-mail do lead ao Jean com o link do lead na Central e o teto de 30 por dia, com um resumo
 - [DEC-487](../decisoes.md#dec-487) · A Política v43 e os contatos que a Maria procurou, no CRM
+- [DEC-496](../decisoes.md#dec-496) · Os campos e os fatos novos do CRM com a Maria (42) e o retrato com a coluna
 - [DEC-485](../decisoes.md#dec-485) · O CRM dos leads acertado com os fatos a cada 5 minutos pelo 44, com a chave ligada
 - [DEC-486](../decisoes.md#dec-486) · Os workflows 42 e 43, o `crm.mudou` e o `crm.saiu`, e o "pare" que apaga; desligados
 - [DEC-464](../decisoes.md#dec-464) · O contrato das portas da Maria (46, 48 e 49) em `docs/api/rxsync-maria.v1.json`, conferido em todo PR
