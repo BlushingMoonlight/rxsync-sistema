@@ -1,0 +1,145 @@
+{
+  "_sobre": "Workflow 11, o texto do lembrete (DEC-471): o serviço que já começa com \"Consulta\" não repete a palavra. \"Consulta\" vira \"sua consulta\", \"Consulta de retorno\" vira \"sua consulta de retorno\", e os outros seguem como sempre (\"sua consulta de Avaliação\"), nos dois textos (na véspera e perto da hora).",
+  "inicio": "Decidir lembretes",
+  "itens": [
+    {
+      "id": 1,
+      "cliente_id": "txt-cli",
+      "nome_paciente": "Ana Exemplo",
+      "telefone_paciente": "11900000001",
+      "servico": "Consulta",
+      "inicio": "@DIA+1@T10:00:00-03:00",
+      "criado_em": "@DIA-5@T10:00:00-03:00",
+      "conversa_id": 77,
+      "conta_id": 1,
+      "lembretes_enviados": "",
+      "presenca_confirmada": false,
+      "link_pagamento": null,
+      "reservio": false,
+      "conferida": false
+    },
+    {
+      "id": 2,
+      "cliente_id": "txt-cli",
+      "nome_paciente": "Ana Exemplo",
+      "telefone_paciente": "11900000001",
+      "servico": "Consulta de retorno",
+      "inicio": "@DIA+1@T10:00:00-03:00",
+      "criado_em": "@DIA-5@T10:00:00-03:00",
+      "conversa_id": 77,
+      "conta_id": 1,
+      "lembretes_enviados": "",
+      "presenca_confirmada": false,
+      "link_pagamento": null,
+      "reservio": false,
+      "conferida": false
+    },
+    {
+      "id": 3,
+      "cliente_id": "txt-cli",
+      "nome_paciente": "Ana Exemplo",
+      "telefone_paciente": "11900000001",
+      "servico": "Avaliação",
+      "inicio": "@DIA+1@T10:00:00-03:00",
+      "criado_em": "@DIA-5@T10:00:00-03:00",
+      "conversa_id": 77,
+      "conta_id": 1,
+      "lembretes_enviados": "",
+      "presenca_confirmada": false,
+      "link_pagamento": null,
+      "reservio": false,
+      "conferida": false
+    },
+    {
+      "id": 4,
+      "cliente_id": "txt-cli",
+      "nome_paciente": "Ana Exemplo",
+      "telefone_paciente": "11900000001",
+      "servico": "",
+      "inicio": "@DIA+1@T10:00:00-03:00",
+      "criado_em": "@DIA-5@T10:00:00-03:00",
+      "conversa_id": 77,
+      "conta_id": 1,
+      "lembretes_enviados": "",
+      "presenca_confirmada": false,
+      "link_pagamento": null,
+      "reservio": false,
+      "conferida": false
+    },
+    {
+      "id": 5,
+      "cliente_id": "txt-cli",
+      "nome_paciente": "Ana Exemplo",
+      "telefone_paciente": "11900000001",
+      "servico": "CONSULTA",
+      "inicio": "@DIA+0@T13:30:00-03:00",
+      "criado_em": "@DIA-5@T10:00:00-03:00",
+      "conversa_id": 77,
+      "conta_id": 1,
+      "lembretes_enviados": "",
+      "presenca_confirmada": false,
+      "link_pagamento": null,
+      "reservio": false,
+      "conferida": false
+    },
+    {
+      "id": 6,
+      "cliente_id": "txt-cli",
+      "nome_paciente": "Ana Exemplo",
+      "telefone_paciente": "11900000001",
+      "servico": "Consultoria estética",
+      "inicio": "@DIA+1@T10:00:00-03:00",
+      "criado_em": "@DIA-5@T10:00:00-03:00",
+      "conversa_id": 77,
+      "conta_id": 1,
+      "lembretes_enviados": "",
+      "presenca_confirmada": false,
+      "link_pagamento": null,
+      "reservio": false,
+      "conferida": false
+    }
+  ],
+  "fixos": {
+    "Preparar clientes": [
+      {
+        "clientes": [
+          {
+            "cliente_id": "txt-cli",
+            "inbox_id": "7",
+            "nome_exibicao": "Clínica Exemplo",
+            "plano": "Essencial",
+            "fuso": "America/Sao_Paulo",
+            "preconsulta": false,
+            "offsets": [
+              "24",
+              "2"
+            ],
+            "fila": false,
+            "pesquisa": false,
+            "pesquisa_horas": 3
+          }
+        ],
+        "ids_lembrete": [
+          "txt-cli"
+        ],
+        "ids_fila": [],
+        "ids_pesquisa": []
+      }
+    ]
+  },
+  "ate": "Decidir lembretes",
+  "_espera": [
+    "lembrar da sua consulta amanhã, às 10:00",
+    "lembrar da sua consulta de retorno amanhã",
+    "lembrar da sua consulta de Avaliação amanhã",
+    "Lembrete: sua consulta é hoje, às 13:30",
+    "sua consulta de Consultoria estética amanhã"
+  ],
+  "_nao_espera": [
+    "consulta de Consulta ",
+    "consulta de CONSULTA"
+  ],
+  "_ambiente": {
+    "SIMULAR_AGORA": "@DIA+0@T12:00:00-03:00"
+  }
+}

@@ -463,6 +463,7 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-092](../decisoes.md#dec-092) · Asaas da clínica: link por consulta, chave cifrada, aviso conferido por clínica, separado do 30 e do 31
 - [DEC-099](../decisoes.md#dec-099) · Link de pagamento para a consulta marcada pela equipe, só quando ela pede
 - [DEC-093](../decisoes.md#dec-093) · Importação da agenda por planilha, no molde da DEC-040
+- [DEC-471](../decisoes.md#dec-471) · O lembrete (11) não repete "consulta de Consulta", e o "Marcar lembrete" tenta 3 vezes
 - [DEC-329](../decisoes.md#dec-329) · A consulta importada sem telefone (também da planilha) volta a ser lembrada quando ganha o telefone, se a importação foi com "Mandar lembrete"
 - [DEC-328](../decisoes.md#dec-328) · A importação pelo arquivo .ics: a consulta sem telefone entra com o lembrete desligado (o 11 não a lembra)
 - [DEC-100](../decisoes.md#dec-100) · Reservio só sincroniza clínica ativa
