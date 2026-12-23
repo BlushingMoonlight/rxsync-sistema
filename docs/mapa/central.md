@@ -673,6 +673,7 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-294](../decisoes.md#dec-294) · O aviso do chat do site fora do ar em Alertas com o tipo próprio `chat_fora` ("Chat do site fora do ar"), pelo 02
 - [DEC-238](../decisoes.md#dec-238) · A credencial única do Postgres nos workflows fica (risco aceito, ponto 5)
 - [DEC-257](../decisoes.md#dec-257) · A ficha mostra "desconectado pelo WhatsApp, precisa reconectar" (`central_whatsapp.motivo`, `sql/120`)
+- [DEC-459](../decisoes.md#dec-459), [DEC-458](../decisoes.md#dec-458) e [DEC-460](../decisoes.md#dec-460) · O CRM dos leads, cliente é só quem já paga e a previsão: o desenho em `docs/front/leads-crm.md`; esta página muda quando o código sair
 - [DEC-264](../decisoes.md#dec-264) · Os leads (desenho aprovado, `docs/front/leads.md`): a seção Leads em Operação, na barra e no trilho; as listas saem do Crescimento; um lead por pessoa; a Maria devolve `lead.atualizado`
 - [DEC-341](../decisoes.md#dec-341) · O que a Maria fez com cada lead (o `lead.atualizado`, workflow 48, `sql/182`): no item, no lead e na linha do tempo; o lead vai a "Em conversa" ou "Não quis"
 - [DEC-267](../decisoes.md#dec-267) · O código dos leads (`sql/124`, o 04, a seção Leads) e o teto de 30 e-mails de lead por dia ao Jean, com um resumo quando passa
