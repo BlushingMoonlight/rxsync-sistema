@@ -1,23 +1,21 @@
 {
-  "_sobre": "Workflow 40 (sql/121, DEC-259): o mini teste com a caixa do WhatsApp marcada grava o aceite, a hora e o texto no mini_teste.",
+  "_sobre": "Workflow 40 (sql/121, DEC-259; sql/265, DEC-475): o teste grava o nome, o aceite, a hora, a versão da Política e o texto do servidor (não o do navegador) no mini_teste; a clínica fica vazia, porque a de exemplo não é a da pessoa.",
   "_espera": [
-    "[{\"aceite_whatsapp\":true,\"tem_hora\":true,\"texto\":\"Aceito que a RXSync fale comigo pelo WhatsApp, inclusive pela assistente virtual dela.\"}]"
+    "[{\"nome\":\"Ana Beatriz\",\"clinica\":\"\",\"especialidade\":\"nao_disse\",\"telefone\":\"5511987654321\",\"aceite_whatsapp\":true,\"tem_hora\":true,\"texto\":\"Aceito que a RXSync fale comigo pelo WhatsApp, inclusive pela assistente virtual dela.\",\"politica\":\"2026-12-v42\"}]"
   ],
   "_nao_espera": [
-    "wa.me"
+    "texto do navegador"
   ],
-  "_depois_sql": "SELECT aceite_whatsapp, aceite_whatsapp_em IS NOT NULL AS tem_hora, aceite_whatsapp_texto AS texto FROM mini_teste",
   "inicio": "Webhook (iniciar)",
   "itens": [
     {
       "body": {
-        "especialidade": "cardiologia",
-        "clinica": "Clínica Coração Feliz",
-        "profissionais": "Dra. Ana Souza",
+        "nome": "Ana Beatriz",
         "telefone": "(11) 98765-4321",
-        "pagina": "https://rxsync.com.br/?utm_source=google",
         "aceite_whatsapp": true,
-        "aceite_whatsapp_texto": "Aceito que a RXSync fale comigo pelo WhatsApp, inclusive pela assistente virtual dela."
+        "pagina": "https://rxsync.com.br/?utm_source=google",
+        "aceite_whatsapp_texto": "texto do navegador",
+        "versao_politica": "2026-12-v42"
       },
       "headers": {
         "x-rxsync-origem": "rxsync-site-2026",
@@ -25,5 +23,6 @@
       }
     }
   ],
-  "seguir": true
+  "seguir": true,
+  "_depois_sql": "SELECT nome, clinica, especialidade, telefone, aceite_whatsapp, aceite_whatsapp_em IS NOT NULL AS tem_hora, aceite_whatsapp_texto AS texto, aceite_whatsapp_politica AS politica FROM mini_teste"
 }

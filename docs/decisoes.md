@@ -326,6 +326,7 @@ correspondente.
 | [DEC-283](#dec-283) | O pagar do cadastro progressivo (o CP-4, `sql/137`): a conta em teste sem plano escolhe o plano e passa os dados de quem paga em Conta › Plano e pagamento › "Escolher o plano"; o valor da tabela `precos`; a cobrança pelo mesmo pedido ao 30 do "pagar o teste"; o caminho de hoje igual | vigente | — |
 | [DEC-284](#dec-284) | As respostas do Jean de 06/12/2026: as Q-RN-1 a Q-RN-3 da assistente das clínicas (DEC-282) e as Q-CP4-1 a Q-CP4-5 do pagar (DEC-283) ficam com as sugestões | vigente (substituída em parte pela DEC-307: com a equipe, a resposta repetida vira uma variação curta em vez de nada) | — |
 | [DEC-285](#dec-285) | O CP-3 do cadastro progressivo: o contratar só cria a conta (o D1 e o D2), o painel abre no primeiro acesso ("Sobre a clínica" e "Conectar o WhatsApp", `sql/138`), os links sem o plano e a Política v30 | vigente | — |
+| [DEC-475](#dec-475) | O teste ao vivo da página inicial com uma clínica de exemplo só, a conversa já aberta e o nome e o WhatsApp pedidos nela, depois da primeira mensagem; Política v42 (`sql/265`, o 40) | vigente | DEC-259 (muda, no teste ao vivo), DEC-042, DEC-324 (complementa) |
 | [DEC-473](#dec-473) | Sai o caminho `/link-pagamento` do 30, que só a página de contratação antiga chamava, e três funções sem uso (`sql/271`); o `/cobrar-agora` e as colunas `contratacao_chave_*` ficam | vigente | DEC-182 (muda em parte), DEC-281 (muda em parte) |
 | [DEC-286](#dec-286) | Os Termos v12 (a resposta do Jean à Q-CP3-10): o contratar novo como ele é (1.1 sem CPF nem CNPJ e com o aceite único, 1.3 o registro que o código guarda, 4.13 um teste por WhatsApp, o painel também só com um código no e-mail; o topo, 1.2, 1.6, 4.5, 4.9, 4.11 e 7.8 sem o contratar anterior); a chave `termos_v12` (`sql/139`) e o e-mail de 30 dias às clínicas | vigente (a chave e o e-mail à mão: substituída em parte pela DEC-290) | — |
 | [DEC-287](#dec-287) | O desenho do programa de indicação (a linha 17c do plano da Maria): o código e o link por clínica, os 15% na primeira mensalidade, o mês grátis depois do pagamento e dos 7 dias, a Central, o painel e a Maria, para o Jean aprovar; o código só depois do ok | vigente (o desenho foi aprovado e as questões respondidas: substituída no "o código espera o ok" pela DEC-297) | — |
@@ -13070,6 +13071,31 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
 - **Código antigo:** nenhum.
 - **Origem:** o item 223 da saas-standards#88; o Jean delegou a decisão ao orquestrador.
 - **Mapa:** [sistema](mapa/sistema.md)
+
+### DEC-475
+**O teste ao vivo da página inicial: uma clínica de exemplo só, a conversa já aberta e o contato pedido dentro dela**
+- **Data:** 23/12/2026.
+- **Contexto:** a seção abria num formulário ("Monte sua clínica de teste") e num botão "Começar a conversa". O Jean viu que
+  muita gente rola a página sem perceber que ali é um teste, e que o botão parece chamar alguém da RXSync.
+- **Decisão:** (1) uma clínica de exemplo global, inventada, a Clínica Vila Modelo, com 14 especialidades; a IA atende
+  conforme o que a pessoa pede; (2) a conversa já está aberta ao rolar, com a etiqueta "Teste", o aviso "Você é o paciente"
+  e sugestões para tocar; os links passam a "Teste a assistente"; o botão flutuante do chat some enquanto o teste está na
+  tela; (3) depois da primeira mensagem, o nome, o WhatsApp e a caixa do WhatsApp, na conversa. Sem os três o teste não
+  segue, e a página diz isso antes (LGPD, art. 9º, § 3º); com o aceite fica a versão da Política; a primeira mensagem só sai do navegador depois disso, e quem
+  recusa não deixa nada; (4) o sinal de urgência recebe sempre o mesmo texto fixo, com o 192 e o 188, na hora: no site, antes do
+  contato e em toda mensagem; no 40, antes do limite e da IA, que nem é chamada. A lista é a mesma nos dois, com os casos no
+  `scripts/urgencia_casos.json`, e na dúvida avisa; (4b) à OpenAI vai só o primeiro nome; (5) o lead vai com o nome à Central e à Maria, sem a clínica de exemplo nem a especialidade, que é a do
+  papel de paciente; (6) a Política v42.
+- **O que não muda:** 5 mensagens e 8 chamadas à IA por teste, 3 testes por WhatsApp, 8 por IP e 300 por dia, os 90 dias, a
+  trava da integração (DEC-439), os valores como exemplo (DEC-324) e o modelo de IA.
+- **Por quê:** a pesquisa e o fluxo estão no [teste-ao-vivo](front/teste-ao-vivo.md).
+- **Descartado:** pedir o contato por mensagens soltas (gasta IA antes do lead e erra o número); guardar a primeira mensagem
+  de quem não deu o contato; mandar à Maria a especialidade pedida (ela a tomaria como a da clínica da pessoa).
+- **Situação:** vigente. Aplicada no `sql/265`, no 40 e no `index.html` (par no `rxsync`); cenários `40_*` e
+  `79_teste_ao_vivo_sql265_teste.sql`; tela, `scripts/teste_ao_vivo.mjs` do `rxsync`. A página de antes, ainda aberta em
+  alguma aba, continua funcionando com o 40 novo.
+- **Origem:** o pedido do Jean de 23/12/2026 (itens 10 a 12).
+- **Mapa:** [site](mapa/site.md), [banco](mapa/banco.md), [funcionalidades](mapa/funcionalidades.md)
 
 ### DEC-473
 **Sai o `/link-pagamento` do 30 e três funções que ninguém chama**
