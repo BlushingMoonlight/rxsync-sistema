@@ -2,7 +2,7 @@
   "openapi": "3.0.3",
   "info": {
     "title": "API da RXSync para a Maria",
-    "version": "1.2.0",
+    "version": "1.3.0",
     "x-dono": "rxsync-sistema",
     "description": "O que a Maria pode contar e perguntar à RXSync, também no CRM dos leads (DEC-486) (ADR 0014 e ADR 0026 do saas-standards; DEC-464). Dentro da v1 só se acrescenta; o que quebra vira a v2, com as duas no ar. Quem recebe aceita o campo novo antes de quem envia mandar. O que a RXSync manda à Maria (os eventos, a consulta e o conhecimento) está no contrato dela: docs/api/maria.v1.json do marialuisa-sistema. A API das clínicas Enterprise é outra (docs/api.md). O caminho começa no endereço do n8n da RXSync."
   },
@@ -456,8 +456,20 @@
               "quem": {"type": "string", "enum": ["maria", "pessoa"]},
               "o_que": {
                 "type": "string",
-                "enum": ["escreveu", "passou_ao_jean", "fim_das_tentativas", "respondeu", "so_robo", "sem_interesse", "agora_nao"],
-                "description": "Da Maria: escreveu, passou_ao_jean, fim_das_tentativas. Da pessoa: os outros"
+                "enum": [
+                  "escreveu",
+                  "passou_ao_jean",
+                  "fim_das_tentativas",
+                  "respondeu",
+                  "so_robo",
+                  "sem_interesse",
+                  "agora_nao",
+                  "resolvido",
+                  "retorno_marcado",
+                  "reuniao",
+                  "interesse"
+                ],
+                "description": "Da Maria: escreveu, passou_ao_jean, fim_das_tentativas, resolvido (com precisa_jean nao), retorno_marcado (com a proxima, ou com acao_feita e sem proxima quando o retorno parou) e reuniao. Da pessoa: os outros. resolvido, retorno_marcado, reuniao e interesse não são mensagem: não mudam o último contato"
               },
               "assunto": {
                 "type": "string",
@@ -503,7 +515,34 @@
                 "minimum": 0,
                 "description": "A versão do retrato que ela tinha; obrigatória com proxima ou acao_feita"
               },
-              "carga": {"type": "boolean", "nullable": true}
+              "carga": {"type": "boolean", "nullable": true},
+              "precisa_jean": {
+                "type": "string",
+                "enum": [
+                  "nao",
+                  "lgpd",
+                  "interessado_quente",
+                  "risco_de_bloqueio",
+                  "desconto_ou_pagamento",
+                  "preco",
+                  "hostil",
+                  "excecao",
+                  "pergunta",
+                  "retida",
+                  "quer_fechar",
+                  "retornos_acabaram",
+                  "pediu_pessoa",
+                  "outro"
+                ],
+                "description": "Opcional: por que só o dono da empresa resolve, ou nao quando já não precisa (a ação que era dele sai, e nenhuma nasce no lugar). O que ele pegou para si pela Central só ele devolve: volta 409 versao_velha"
+              },
+              "mostrou": {
+                "type": "array",
+                "nullable": true,
+                "maxItems": 2,
+                "items": {"type": "string", "enum": ["preco", "link"]},
+                "description": "Opcional, só com escreveu: o que foi dentro da mensagem dela, com qualquer assunto"
+              }
             }
           }
         }
@@ -625,7 +664,14 @@
           "acao_em": {"type": "string", "nullable": true},
           "teste_fim": {"type": "string", "nullable": true},
           "preco_combinado": {"type": "number", "nullable": true, "description": "O que ela mandou no crm.preco"},
-          "cliente_id": {"type": "string", "nullable": true}
+          "cliente_id": {"type": "string", "nullable": true},
+          "quadro": {"type": "string", "nullable": true, "description": "Em que quadro da Central aparece: leads ou clientes (dos 7 dias de teste em diante). Não é a relacao"},
+          "coluna": {
+            "type": "string",
+            "nullable": true,
+            "description": "Leads: chegou, contatado, conversa, proposta, conta, perdido. Clientes: teste, implantacao, ativo, atraso, saiu. Só para saber: não é licença para escrever"
+          },
+          "precisa_jean": {"type": "string", "nullable": true, "description": "Por que precisa do dono da empresa; vazio quando não precisa. Além dos códigos que ela manda: eu_quis e so_jean"}
         }
       },
       "CrmRecebido": {

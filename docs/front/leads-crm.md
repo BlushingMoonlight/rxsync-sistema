@@ -8,6 +8,9 @@ também usa, e o Financeiro mostra a previsão. Decisões: [DEC-458](../decisoes
 receita valem desde o `sql/272`; o CRM, a API e as telas saíram desligados (DEC-485 e DEC-486), e a API com a Maria liga
 com a Política v43 (DEC-487): o que está no ar é o do mapa ([central](../mapa/central.md)).
 
+**Desde o `sql/285` ([DEC-496](../decisoes.md#dec-496)), Leads e Clientes são dois quadros, e a Maria cuida de todos:** a seção 13 vale no lugar do que as
+seções 3, 4 e 10 dizem sobre onde cada clínica aparece, quem cuida e o "Para fazer". A regra de dinheiro da seção 3 continua inteira.
+
 **A prancheta:** `_pranchetas/leads-crm.html` no `rxsync`, com dados inventados. As fotos estão na seção 10.
 
 ## 1. O que existe hoje
@@ -410,3 +413,74 @@ valor, antes e depois do 1a.
 
 Só uma aprovação: o texto da Política v43 (seção 8). Sem ela, a tela dos leads funciona, e a Maria não lê nem escreve no
 CRM.
+
+## 13. Os dois quadros (DEC-496)
+
+**Quem usa:** o Jean, e a Maria só pela API. **O que ele precisa, nesta ordem:** ver em que etapa cada clínica está; achar a que precisa dele;
+abrir a ficha; mover, se quiser.
+
+```mermaid
+flowchart LR
+  subgraph L["LEADS"]
+    N["Novo"] --> C["Contatado"] --> V["Em conversa"] --> P["Proposta enviada"] --> K["Criou a conta"]
+  end
+  subgraph Q["CLIENTES"]
+    T["Em teste"] --> I["Implantação"] --> A["Ativos"] <--> D["Em atraso"]
+  end
+  K -->|"conectou o WhatsApp: os 7 dias começam"| T
+  P -->|"contratou direto"| I
+  L -->|"motivo"| X["Perdidos"]
+  X -->|"voltou a escrever, ou reabriu"| L
+  Q -->|"não contratou ou cancelou"| S["Saíram"]
+```
+
+| Coluna | Código | O fato |
+| --- | --- | --- |
+| Novo | `chegou` | veio sozinha, e a Maria ainda não escreveu |
+| Contatado | `contatado` | a Maria escreveu, sem resposta de uma pessoa (robô não conta) |
+| Em conversa | `conversa` | a pessoa respondeu, ou escreveu primeiro |
+| Proposta enviada | `proposta` | a Maria mandou o preço ou o link do teste, ou há preço combinado |
+| Criou a conta | `conta` | tem conta, e o WhatsApp ainda não conectou |
+| Perdidos | `perdido` | encerrada, com o motivo |
+| Em teste | `teste` | os 7 dias começaram; até 15 dias depois do fim |
+| Implantação | `implantacao` | escolheu o plano ou tem cobrança, e falta pagar ou entrar no ar |
+| Ativos | `ativo` | paga e está no ar; também pausada, congelada ou com a saída marcada |
+| Em atraso | `atraso` | mensalidade atrasada, ou suspensa |
+| Saíram | `saiu` | cancelou, ou passou dos 15 dias sem contratar |
+
+Em Clientes vale a primeira, nesta ordem: saiu, atraso, teste, implantação, ativo.
+
+**A mão e o fato:** o que o Jean move vale por cima do que aconteceu antes, também para trás. Um fato novo, mais adiante, anda de novo. Conta, teste,
+plano e pagamento são só do fato. Mover não muda a etapa da previsão.
+
+**"Precisa de você"** é o `dono` jean com o motivo: `desconto_ou_pagamento`, `preco`, `quer_fechar`, `pergunta`, `excecao`, `interessado_quente`, `hostil`,
+`lgpd`, `risco_de_bloqueio`, `retida`, `pediu_pessoa`, `retornos_acabaram`, `eu_quis` (ele pegou para si), `so_jean` (pediu para a Maria não escrever e voltou
+pelo site) ou `outro`. "Resolvi" devolve à Maria sem ação e sem data.
+
+**"Esfriando":** em Leads, 5 dias ou mais sem mensagem, com o próximo passo vencido ou sem ele. Quem está em pausa não conta.
+
+**Atualizar sozinho:** a tela à vista pergunta a `crm_marca`. Igual, não faz nada; diferente, pede o `crm_quadro` com `sozinha`. Nenhuma das duas renova a
+sessão: a aba esquecida sai em 30 minutos, como antes.
+
+### O contrato da tela
+
+```json
+{ "acao": "crm_quadro", "dados": { "quadro": "leads", "busca": "", "precisa": false, "esfriando": false, "ate": { "contatado": 40 } } }
+```
+
+```json
+{ "ok": true, "dados": { "marca": "20261223-81234567",
+  "contagem": { "abertos": 57, "precisa": 1, "esfriando": 4, "fora": 30 }, "valor": 17043, "valor_hoje": null,
+  "colunas": [ { "codigo": "conversa", "total": 17, "valor": 5083, "mais": false, "cartoes": [
+    { "lead": "LEAD-000123", "cliente_id": null, "versao": 7, "quadro": "leads", "coluna": "conversa", "clinica": "Clínica Exemplo", "pessoa": "Otto",
+      "pessoas": 1, "especialidade": "odontologia", "acao": "retorno", "acao_em": "2026-12-26", "acao_parada_por": null, "parado_dias": 3,
+      "esfriando": false, "valor": 299, "precisa_jean": null, "selos": [] } ] } ] } }
+```
+
+- **"Ver mais":** `"coluna": "contatado", "desde": 20`. **Fora do quadro:** `"coluna": "perdido"` ou `"saiu"`, com `motivo` para filtrar; volta `motivos`, e cada
+  cartão ganha `motivo_codigo` e `fora_em`.
+- **Os selos:** `teste_fim`, `teste_acabou`, `sai_em` e `congelada`, com `em` (a data); `suspensa`, `pausada`, `falta_pagar`, `falta_conectar`, `voltou`.
+- **O valor:** em quem paga, quanto entra na receita (a suspensa e a congelada valem 0); em quem não paga, quanto seria por mês; vazio no Enterprise sem preço.
+  O `valor_hoje` é o do Financeiro, sem o filtro.
+- **As mudanças:** `crm_mover` com `coluna`, `crm_resolvi`, `crm_perdido` e `crm_reabrir` pedem a `versao` e devolvem `registro_id` para o `desfazer`.
+- **O Hoje:** `leads_precisam` e `clientes_precisam`, o mesmo número do filtro; `leads_esperam` soma quem chegou e ninguém respondeu em 10 minutos.
