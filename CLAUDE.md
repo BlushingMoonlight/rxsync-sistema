@@ -37,7 +37,8 @@ modelo de PR). DEC-192.
   `[backup]` do GitHub Actions. Esta sessão abre o PR e para: o Merge é do **orquestrador** (a sessão do
   `saas-standards`), com a CI verde e o revisor sem bloqueio; PR que apaga dado em produção precisa antes do ok do Jean
   e do snapshot da Hostinger do dia (DEC-222, ADR 0008).
-- Antes de abrir o PR: `node scripts/verificar.mjs`.
+- Antes de abrir o PR: `node scripts/verificar.mjs` e `node scripts/fronteira.mjs` (o contrato com a Maria, `docs/api/rxsync-maria.v1.json`, e a fronteira
+  entre os projetos: preço, etapa e banco de um nunca moram no outro, DEC-461). Dentro da v1 do contrato só se acrescenta.
 - Issues: só neste repositório (os dois repositórios da RXSync são públicos; aqui, sem dado de terceiro), no modelo `.github/ISSUE_TEMPLATE/pendencia.md`, com uma
   etiqueta de prioridade (P1 a P4), uma de tipo e as de área; toda Issue nova entra no índice da #89. As Issues guardam o detalhe: a lista do que falta é a saas-standards#88
   (ADR 0024). As etiquetas

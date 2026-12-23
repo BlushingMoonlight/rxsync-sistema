@@ -401,6 +401,7 @@ correspondente.
 | [DEC-429](#dec-429) | O custo da IA em reais, mostrar e avisar (`sql/239`): Métricas com toda a IA do 08 (atendimento das clínicas, assistente de gestão e da Central), cada provedor pelo seu preço (dólar por milhão de tokens por modelo e o `ia_dolar` na `central_config`); o aviso `ia_custo_mes` acima de R$ 300, uma vez por mês; nada é cortado | vigente | DEC-224 (substitui em parte), DEC-321 |
 | [DEC-430](#dec-430) | O custo da IA sem nada de fora (`sql/240`): o áudio e o documento do 10 (`whisper-1`, pelo preço por minuto, e `gpt-4o-mini`), o mini teste do 40 e a volta da reserva do 09 gravam na `ia_uso` pela `rx_ia_uso_registrar`; Métricas sem o "fica de fora" | vigente | DEC-429 |
 | [DEC-436](#dec-436) | O paciente não fica sem resposta quando o áudio não vira texto (o arquivo não baixa, ou a OpenAI recusa ou demora: o 10 continua), e o documento ilegível também avisa a equipe pelo "Precisa de você" | vigente | DEC-272 (complementa) |
+| [DEC-461](#dec-461) | O contrato da API entre a RXSync e a Maria num arquivo (`docs/api/rxsync-maria.v1.json`) e o conferidor da fronteira na CI (`scripts/fronteira.mjs`), com a lista do que já fere a regra, que só diminui | vigente | DEC-278, DEC-341, DEC-410 (complementa) |
 | [DEC-460](#dec-460) | Cliente é só quem já teve uma mensalidade confirmada e está com o contrato valendo, numa regra só no banco (`rx_clinica_cliente`, `sql/260`); a consulta de estado da Maria ganha a `relacao` e o `etapa_codigo`, em código fixo, sem mudar o que já respondia | vigente | DEC-410 (complementa), DEC-441 (a regra do primeiro pagamento) |
 | [DEC-457](#dec-457) | O aviso à equipe do e-mail do mês grátis só conta depois de sair, e não diz que o mês vale quando ele deixou de valer (`sql/257`, o 31) | vigente | DEC-454 (complementa) |
 | [DEC-456](#dec-456) | A Action que não se conecta ao n8n passa a outra máquina do GitHub, até 4 (`publicar.yml`, `backup.yml`, `central.yml`, `maria.yml`; `scripts/conexao_n8n.mjs`); a ordem da publicação não muda | vigente | DEC-387, DEC-416, DEC-420 (complementa), DEC-340 (muda em parte) |
@@ -12487,6 +12488,26 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
 - **Código antigo:** nenhum.
 - **Origem:** a revisão do #558, no pedido do orquestrador (22/12/2026).
 - **Mapa:** [atendimento](mapa/atendimento.md), [funcionalidades](mapa/funcionalidades.md)
+
+### DEC-461
+**O contrato entre a RXSync e a Maria num arquivo, e a CI que barra quem o quebra**
+- **Data:** 23/12/2026.
+- **Contexto:** a RXSync e a Maria já só se falam por API, mas o combinado estava em prosa, em três documentos. Nada avisava se um
+  lado mudasse um campo, nem se um fato de um projeto fosse copiado para dentro do outro.
+- **Decisão:**
+  - **o contrato** é o `docs/api/rxsync-maria.v1.json` (OpenAPI 3.0): as três portas de que a RXSync é dona, a saída (46), o lead
+    (48) e o estado (49). O que ela manda à Maria está no contrato da Maria. **Dentro da v1 só se acrescenta;** tirar, renomear
+    ou exigir mais é um arquivo v2, com os dois no ar até ninguém usar o antigo;
+  - **o conferidor** (`scripts/fronteira.mjs`, igual nos três repositórios) roda em todo PR: o contrato bate com os
+    workflows e com o banco, não quebra o anterior, e nada da Maria ou da AVX mora aqui;
+  - **a lista do que já feria a regra** (`scripts/fronteira_conhecidas.json`) só diminui. Hoje são duas coisas: a retomada, que
+    conhece as etapas internas da Maria (desligada), e o aviso do e-mail da AVX no 41 ([DEC-445](#dec-445)).
+- **Por quê:** a mudança que quebra o outro lado aparece no PR, e não numa mensagem errada a um cliente.
+- **Descartado:** guardar aqui uma cópia do contrato da Maria (cópia envelhece); YAML (o conferidor não instala nada).
+- **Situação:** vigente. Na "Conferir pull request"; o teste: `scripts/fronteira_teste.mjs`.
+- **Código antigo:** nenhum.
+- **Origem:** o pedido do Jean de 23/12/2026 (só por API) e o ADR 0026 do `saas-standards`.
+- **Mapa:** [site](mapa/site.md), [camadas](mapa/camadas.md)
 
 ### DEC-460
 **Quem é cliente, numa regra só, e a etapa em código fixo para a Maria**

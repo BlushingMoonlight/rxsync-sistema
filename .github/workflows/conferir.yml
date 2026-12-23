@@ -61,6 +61,11 @@ jobs:
           echo "Arquivos:"; cat /tmp/mudou.txt
           if grep -qE '^(tudo$|sql/|n8n/|scripts/|instalacao/|maria/|\.github/workflows/)' /tmp/mudou.txt; then echo "testes=true" >> "$GITHUB_OUTPUT"; else echo "testes=false" >> "$GITHUB_OUTPUT"; fi
       - run: node scripts/verificar.mjs
+      # O contrato da API para a Maria e a fronteira entre os projetos (ADR 0026, DEC-461), comparados com a base do PR.
+      - run: node scripts/fronteira_teste.mjs
+      - run: node scripts/fronteira.mjs
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
 
   # Cenários, testes avulsos de SQL, publicação e assinaturas (scripts/rodar_testes.mjs), num Postgres só deste teste,
   # com dados inventados. Sem nenhum segredo, só leitura do repositório, versões fixas.

@@ -1,0 +1,304 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "API da RXSync para a Maria",
+    "version": "1.0.0",
+    "x-dono": "rxsync-sistema",
+    "description": "O que a Maria pode contar e perguntar à RXSync (ADR 0014 e ADR 0026 do saas-standards; DEC-461). Dentro da v1 só se acrescenta; o que quebra vira a v2, com as duas no ar. Quem recebe aceita o campo novo antes de quem envia mandar. O que a RXSync manda à Maria (os eventos, a consulta e o conhecimento) está no contrato dela: docs/api/maria.v1.json do marialuisa-sistema. A API das clínicas Enterprise é outra (docs/api.md). O caminho começa no endereço do n8n da RXSync."
+  },
+  "tags": [
+    {
+      "name": "contar",
+      "description": "A Maria conta o que aconteceu. Ela trata 200 e 202 como entregue e reenvia o resto conforme o código, por até 7 dias."
+    },
+    {"name": "perguntar", "description": "Só leitura, com uma chave separada da de contar."}
+  ],
+  "paths": {
+    "/webhook/maria/saida": {
+      "post": {
+        "operationId": "contarSaida",
+        "tags": ["contar"],
+        "summary": "A pessoa pediu para parar ou para ser esquecida",
+        "security": [{"chave_escrita": []}],
+        "description": "A RXSync para de mandar à Maria tudo desta pessoa, também por outro código com o mesmo telefone, e não apaga o cadastro. O código que ela não conhece recebe 202 e nada muda. Até 60 por minuto e 16 KB.",
+        "x-feito-em": {"arquivo": "n8n/46 - Site - Pessoa que saiu da Maria.json"},
+        "requestBody": {"required": true, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/PessoaSaiu"}}}},
+        "responses": {
+          "200": {
+            "description": "Já tinha chegado igual: nada de novo",
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Recebido"}}}
+          },
+          "202": {"description": "Recebido agora", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Recebido"}}}},
+          "400": {
+            "description": "Campo faltando, a mais ou fora do formato; o erro diz qual",
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Erro"}}}
+          },
+          "401": {"description": "Chave errada", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Erro"}}}},
+          "403": {"description": "O tipo não é o desta porta", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Erro"}}}},
+          "409": {"description": "O mesmo evento_id com outro conteúdo", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Erro"}}}},
+          "429": {
+            "description": "Passou do limite; tente_depois_min diz quando",
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Erro"}}}
+          },
+          "503": {
+            "description": "Desligado, ou o banco fora do ar: tente de novo",
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Erro"}}}
+          }
+        }
+      }
+    },
+    "/webhook/maria/lead": {
+      "post": {
+        "operationId": "contarLead",
+        "tags": ["contar"],
+        "summary": "O que aconteceu na conversa com um lead",
+        "security": [{"chave_escrita": []}],
+        "description": "Só o fato e a hora, nunca o texto da conversa. O que chega fora de ordem entra na linha do tempo e não muda o estado do lead. Até 120 por minuto e 4 KB.",
+        "x-feito-em": {"arquivo": "n8n/48 - Site - Lead atualizado pela Maria.json"},
+        "requestBody": {"required": true, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/LeadAtualizado"}}}},
+        "responses": {
+          "200": {
+            "description": "Já tinha chegado igual: nada de novo",
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Recebido"}}}
+          },
+          "202": {"description": "Recebido agora", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Recebido"}}}},
+          "400": {
+            "description": "Campo faltando, a mais ou fora do formato; o erro diz qual",
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Erro"}}}
+          },
+          "401": {"description": "Chave errada", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Erro"}}}},
+          "403": {"description": "O tipo não é o desta porta", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Erro"}}}},
+          "404": {
+            "description": "O código não existe ou nunca foi mandado à Maria",
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Erro"}}}
+          },
+          "409": {"description": "O mesmo evento_id com outro conteúdo", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Erro"}}}},
+          "429": {
+            "description": "Passou do limite; tente_depois_min diz quando",
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Erro"}}}
+          },
+          "503": {
+            "description": "Desligado, ou o banco fora do ar: tente de novo",
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Erro"}}}
+          }
+        }
+      }
+    },
+    "/webhook/maria/estado": {
+      "post": {
+        "operationId": "perguntarEstado",
+        "tags": ["perguntar"],
+        "summary": "Quem é e em que etapa está uma clínica ou um lead",
+        "security": [{"chave_leitura": []}],
+        "description": "A Maria pergunta antes de agir por iniciativa própria. A resposta tem até 1 KB, sem nome, contato, documento, paciente, conversa nem valor. Até 60 por minuto; o mesmo código, 1 a cada 10 segundos. Cada pergunta fica registrada 90 dias, sem a resposta.",
+        "x-feito-em": {"arquivo": "n8n/49 - Site - Estado para a Maria.json"},
+        "requestBody": {"required": true, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Pergunta"}}}},
+        "responses": {
+          "200": {"description": "A clínica ou o lead", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Estado"}}}},
+          "400": {
+            "description": "Campo faltando, a mais ou fora do formato; o erro diz qual",
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Erro"}}}
+          },
+          "401": {"description": "Chave errada", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Erro"}}}},
+          "404": {
+            "description": "Não existe, não foi mandado à Maria, pediu para parar ou não conta (interna ou de teste): sempre igual",
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Erro"}}}
+          },
+          "429": {
+            "description": "Passou do limite; tente_depois_s diz quando",
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Erro"}}}
+          },
+          "503": {
+            "description": "Desligado, ou o banco fora do ar: tente de novo",
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Erro"}}}
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "chave_escrita": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "x-ml-chave",
+        "description": "A chave da Maria para contar (a saída e o lead). A RXSync guarda só o SHA-256."
+      },
+      "chave_leitura": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "x-ml-chave",
+        "description": "A chave da Maria só para perguntar. Uma nunca serve no lugar da outra."
+      }
+    },
+    "schemas": {
+      "PessoaSaiu": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["versao", "tipo", "evento_id", "ocorrido_em", "ref_externa", "pessoa", "dados"],
+        "properties": {
+          "versao": {"type": "integer", "enum": [1]},
+          "tipo": {"type": "string", "enum": ["pessoa.saiu"]},
+          "evento_id": {
+            "type": "string",
+            "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+            "description": "Gerado pela Maria ao gravar, e o mesmo em todo reenvio"
+          },
+          "ocorrido_em": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})$",
+            "description": "Quando aconteceu, com o fuso"
+          },
+          "ref_externa": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "description": "O código que a RXSync mandou no evento: a clínica, o pedido, o teste do site ou o chat"
+          },
+          "pessoa": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["telefone_hmac"],
+            "properties": {
+              "telefone_hmac": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$",
+                "description": "Feito com a chave da Maria; não serve para achar a pessoa e não é guardado"
+              }
+            }
+          },
+          "dados": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["motivo"],
+            "properties": {"motivo": {"type": "string", "enum": ["pare", "esquecer"]}}
+          }
+        }
+      },
+      "LeadAtualizado": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["versao", "tipo", "evento_id", "ocorrido_em", "ref_externa", "dados"],
+        "properties": {
+          "versao": {"type": "integer", "enum": [1]},
+          "tipo": {"type": "string", "enum": ["lead.atualizado"]},
+          "evento_id": {
+            "type": "string",
+            "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+            "description": "Gerado pela Maria ao gravar, e o mesmo em todo reenvio"
+          },
+          "ocorrido_em": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})$",
+            "description": "Quando aconteceu, com o fuso"
+          },
+          "ref_externa": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "description": "O código que a RXSync mandou no evento: a clínica, o pedido, o teste do site ou o chat"
+          },
+          "dados": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["estado"],
+            "properties": {
+              "estado": {
+                "type": "string",
+                "enum": ["conversa_abriu", "respondeu", "pediu_link", "virou_teste", "sem_interesse"],
+                "description": "conversa_abriu: a Maria escreveu primeiro. Valor novo entra aqui antes de ela mandar."
+              }
+            }
+          }
+        }
+      },
+      "Pergunta": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["tipo", "ref"],
+        "properties": {
+          "tipo": {"type": "string", "enum": ["clinica", "lead"]},
+          "ref": {"type": "string", "minLength": 1, "maxLength": 100, "description": "O código que a RXSync mandou no evento"}
+        }
+      },
+      "Recebido": {
+        "type": "object",
+        "required": ["recebido", "evento_id", "duplicado"],
+        "properties": {"recebido": {"type": "boolean"}, "evento_id": {"type": "string"}, "duplicado": {"type": "boolean"}}
+      },
+      "Erro": {
+        "type": "object",
+        "required": ["erro"],
+        "properties": {
+          "erro": {
+            "type": "string",
+            "description": "chave, campo, tipo_nao_permitido, evento_id_repetido, lead_desconhecido, desconhecido, limite, desligado ou indisponivel"
+          },
+          "campo": {"type": "string", "description": "Qual campo, no erro campo"},
+          "tente_depois_min": {"type": "integer", "description": "No limite de contar"},
+          "tente_depois_s": {"type": "integer", "description": "No limite de perguntar"}
+        }
+      },
+      "Estado": {"oneOf": [{"$ref": "#/components/schemas/EstadoDaClinica"}, {"$ref": "#/components/schemas/EstadoDoLead"}]},
+      "EstadoDaClinica": {
+        "type": "object",
+        "description": "Com os dados apagados vêm só os campos obrigatórios.",
+        "required": ["tipo", "ref", "relacao", "etapa_codigo", "etapa", "consultado_em"],
+        "properties": {
+          "tipo": {"type": "string", "enum": ["clinica"]},
+          "ref": {"type": "string"},
+          "relacao": {
+            "type": "string",
+            "enum": ["cliente", "lead"],
+            "description": "cliente: já teve uma mensalidade confirmada, no Asaas ou por Pix combinado, e o contrato vale. lead: todo o resto, também o teste grátis e quem já saiu (DEC-460). A Maria nunca recalcula."
+          },
+          "etapa_codigo": {
+            "type": "string",
+            "description": "O código fixo da etapa. Cliente: em_dia, atrasada, suspensa, pausada, congelada, saindo. Lead: chegou, conversa, teste, fechando, perdido. Pode ganhar valor: o desconhecido é \"não sei\", e não se escreve por iniciativa própria."
+          },
+          "etapa": {
+            "type": "string",
+            "description": "O nome por extenso: Aguardando dados, Em implantação, Em teste, No ar, Teste encerrado, Suspensa, Congelada, Cancelada, Dados apagados. Fica enquanto a Maria o ler; para decidir, use o etapa_codigo."
+          },
+          "consultado_em": {"type": "string", "description": "A hora de Brasília da resposta"},
+          "plano": {"type": "string", "description": "O nome mostrado do plano; não serve para decidir"},
+          "teste_fim": {"type": "string", "nullable": true, "description": "O último dia do teste grátis; vazio fora dele (AAAA-MM-DD)"},
+          "whatsapp_conectado": {"type": "boolean"},
+          "whatsapp_desde": {"type": "string", "nullable": true, "description": "Desde quando está como está (AAAA-MM-DD)"},
+          "no_ar_desde": {"type": "string", "nullable": true, "description": "O dia em que a assistente entrou no ar (AAAA-MM-DD)"},
+          "cobranca": {"type": "string", "description": "em_dia, atrasada ou sem_cobranca; nunca o valor nem o link"},
+          "cobranca_dias_atraso": {"type": "integer", "nullable": true},
+          "cancelamento_pedido": {"type": "boolean"},
+          "cancelamento_em": {"type": "string", "nullable": true, "description": "O dia do cancelamento (AAAA-MM-DD)"},
+          "ultima_mensagem_ha_dias": {"type": "integer", "nullable": true, "description": "Dias desde a última mensagem de paciente; vazio se nunca houve"}
+        }
+      },
+      "EstadoDoLead": {
+        "type": "object",
+        "required": ["tipo", "ref", "relacao", "etapa_codigo", "etapa", "consultado_em", "maria_ultimo", "maria_ultimo_em", "tem_conta", "parou"],
+        "properties": {
+          "tipo": {"type": "string", "enum": ["lead"]},
+          "ref": {"type": "string"},
+          "relacao": {
+            "type": "string",
+            "enum": ["cliente", "lead"],
+            "description": "cliente: já teve uma mensalidade confirmada, no Asaas ou por Pix combinado, e o contrato vale. lead: todo o resto, também o teste grátis e quem já saiu (DEC-460). A Maria nunca recalcula."
+          },
+          "etapa_codigo": {
+            "type": "string",
+            "description": "O código fixo da etapa. Cliente: em_dia, atrasada, suspensa, pausada, congelada, saindo. Lead: chegou, conversa, teste, fechando, perdido. Pode ganhar valor: o desconhecido é \"não sei\", e não se escreve por iniciativa própria."
+          },
+          "etapa": {
+            "type": "string",
+            "description": "A etapa do funil: sem_resposta, conversa, teste, contratou ou encerrado. Fica enquanto a Maria a ler; para decidir, use o etapa_codigo."
+          },
+          "consultado_em": {"type": "string", "description": "A hora de Brasília da resposta"},
+          "maria_ultimo": {"type": "string", "nullable": true, "description": "O último estado que a Maria contou deste código"},
+          "maria_ultimo_em": {"type": "string", "nullable": true, "description": "Quando, com o fuso"},
+          "tem_conta": {"type": "boolean"},
+          "parou": {"type": "boolean", "description": "A pessoa pediu para parar"}
+        }
+      }
+    }
+  }
+}

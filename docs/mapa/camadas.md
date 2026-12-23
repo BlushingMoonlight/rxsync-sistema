@@ -285,7 +285,7 @@ serviço vira a lista de conferência do prompt da camada 6.
 | Catálogo de funcionalidades | `docs/mapa/funcionalidades.md` | todos |
 | LGPD (7) | `docs/lgpd/`: `README.md`, `controladora.md`, `operadora.md`, `pontos-juridicos.md`, `promessas.md`, `rotinas.md`, `termo-confidencialidade.md` | P19 |
 | Front (4) | `docs/front/`: `guias-fontes.md`, `guias.md`, `metodo.md`, `plano.md` | P09 e P13 (o método vale para todos) |
-| Inventário, API, projeto e planos | `docs/inventario.md`, `docs/api.md`, `docs/projeto-1-gestao-inteligente.md`, `docs/planos/` | P17, P16, P13 |
+| Inventário, API, projeto e planos | `docs/inventario.md`, `docs/api.md`, `docs/api/`, `docs/projeto-1-gestao-inteligente.md`, `docs/planos/` | P17, P16, P13 |
 | Auditorias (21) | `docs/auditorias/` | o histórico; não mudam |
 | Instruções | os dois `CLAUDE.md`, os dois `README.md` e o `README.md` do mapa | P17 |
 
