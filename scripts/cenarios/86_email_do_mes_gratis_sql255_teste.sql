@@ -101,9 +101,19 @@ SELECT rx_asaas_foto_gravar('CLI-T255-x1', true, '[]');
 UPDATE indicacoes SET estado = 'nao_valeu' WHERE indicado = 'CLI-T255-x1';
 SELECT pg_temp.ok((SELECT count(*) = 1 AND bool_and(aviso_equipe LIKE '%se ele saiu.' AND aviso_equipe NOT LIKE '%valendo%') FROM rx_indicacao_emails_reservar(20, pg_temp.as_('10:02', 1))), 'a indicação em "não valeu": também sem a frase');
 UPDATE indicacoes SET estado = 'mes_ganho' WHERE indicado = 'CLI-T255-x1';
+UPDATE cadastro SET status = 'Cancelado' WHERE cliente_id = 'CLI-T255-X';
+SELECT pg_temp.ok((SELECT count(*) = 1 AND bool_and(aviso_equipe LIKE '%se ele saiu.' AND aviso_equipe NOT LIKE '%valendo%') FROM rx_indicacao_emails_reservar(20, pg_temp.as_('10:33', 1))), 'quem indicou cancelada: também sem a frase');
+UPDATE cadastro SET status = 'Ativo', cancelar_em = '2099-01-10' WHERE cliente_id = 'CLI-T255-X';
+SELECT pg_temp.ok(NOT rx_indicacao_mes_vale((pg_temp.ind('CLI-T255-x1')).id), 'com a saída marcada: o mês não é dado como valendo');
+UPDATE cadastro SET cancelar_em = '', cliente_id = 'CLI-T255-X-saiu' WHERE cliente_id = 'CLI-T255-X';
+SELECT pg_temp.ok(NOT rx_indicacao_mes_vale((pg_temp.ind('CLI-T255-x1')).id), 'sem o cadastro de quem indicou: também não');
+UPDATE cadastro SET cliente_id = 'CLI-T255-X' WHERE cliente_id = 'CLI-T255-X-saiu';
+INSERT INTO indicacao_fora (cliente_id, motivo) VALUES ('CLI-T255-X', 'teste');
+SELECT pg_temp.ok((SELECT count(*) = 1 AND bool_and(aviso_equipe LIKE '%continua valendo.') FROM rx_indicacao_emails_reservar(20, pg_temp.as_('11:04', 1))), 'só fora do programa: a frase fica, o mês já ganho vale');
+DELETE FROM indicacao_fora WHERE cliente_id = 'CLI-T255-X';
 SELECT pg_temp.ok(rx_indicacao_email_avisado(jsonb_build_array((pg_temp.ind('CLI-T255-x1')).id, (pg_temp.ind('CLI-T255-v1')).id)) = 1
                   AND (SELECT encerrado_motivo = 'nao_confirmado' AND encerrado_em IS NOT NULL AND aviso_pendente = '' FROM pg_temp.mail('CLI-T255-x1')), 'o aviso saiu: agora o e-mail se encerra');
-SELECT pg_temp.ok((SELECT count(*) = 0 FROM rx_indicacao_emails_reservar(20, pg_temp.as_('10:45', 1))), 'e nunca mais, nem para a V já enviada');
+SELECT pg_temp.ok((SELECT count(*) = 0 FROM rx_indicacao_emails_reservar(20, pg_temp.as_('11:45', 1))), 'e nunca mais, nem para a V já enviada');
 
 -- M e P: os dois meses da M na mesma foto; o e-mail só depois do DELETE.
 SELECT rx_asaas_foto_gravar('CLI-T255-M', true, jsonb_build_array(pg_temp.cob('pay_ma', 10, 'sub_m'), pg_temp.cob('pay_mb', 40, 'sub_m')));

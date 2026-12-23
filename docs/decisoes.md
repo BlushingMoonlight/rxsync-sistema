@@ -12494,9 +12494,11 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
   valendo" também quando o mês tinha deixado de valer. E o banco dava o aviso como feito ao entregá-lo ao 31: se a rodada
   parasse antes do "Notificar" (o "Gravar" de outro e-mail falhou 3 vezes), ele se perdia.
 - **Decisão** (`sql/257`, o workflow 31):
-  - a frase sai com a indicação em "não valeu" ou o pagamento da indicada estornado (`rx_indicacao_mes_vale`);
+  - a frase sai com a indicação em "não valeu" ou o pagamento da indicada estornado, ou com quem indicou sem cadastro,
+    cancelada ou com a saída marcada (`rx_indicacao_mes_vale`); só fora do programa, ela fica ([DEC-428](#dec-428));
   - o aviso fica pendente por 30 minutos (`aviso_pendente`) e só conta como dado no "Confirmar aviso do mês grátis", depois do
-    "Notificar". Se a rodada cair antes, ele volta; na dúvida, a equipe recebe duas vezes, nunca nenhuma.
+    "Notificar". Esse "Notificar" é a versão 1.3 do nó, que devolve o aviso que falhou no lugar dele: com vários na rodada,
+    só os que saíram são confirmados. Se a rodada cair antes, ele volta; na dúvida, a equipe recebe duas vezes, nunca nenhuma.
 - **Não muda** a cobrança, o mês grátis nem o e-mail à clínica.
 - **Descartado:** mandar o aviso antes dos e-mails (outra falha no caminho ainda o perderia).
 - **Situação:** vigente. O teste: `86_email_do_mes_gratis_sql255_teste.sql` e os cenários `31_mes_gratis_*`.

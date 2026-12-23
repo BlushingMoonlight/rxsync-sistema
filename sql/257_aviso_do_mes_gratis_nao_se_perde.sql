@@ -3,8 +3,9 @@ SET LOCAL statement_timeout = '60s';
 -- =====================================================================================================================
 -- sql/257 · O aviso à equipe do e-mail do mês grátis: não diz que o mês vale quando ele não vale, e não se perde (DEC-457).
 -- O que é:
---   1) rx_indicacao_mes_vale: o mês ganho ainda vale? Não, com a indicação em nao_valeu ou o pagamento estornado. Sem
---      isso, o aviso das 23 horas dizia "O mês grátis continua valendo" também nesses casos;
+--   1) rx_indicacao_mes_vale: o mês ganho ainda vale? Não, com a indicação em nao_valeu, o pagamento estornado ou quem
+--      indicou de saída (os meses acabam com o contrato, Q-IND-9). Fora do programa, vale: o que já ganhou fica (DEC-428).
+--      Sem isso, o aviso das 23 horas dizia "O mês grátis continua valendo" também nesses casos;
 --   2) a coluna aviso_pendente: a rx_indicacao_emails_reservar (a do sql/255, com a mudança) só marca o aviso como pendente
 --      e o segura por 30 minutos; a rx_indicacao_email_avisado o dá como feito, depois de ele sair. Se a rodada cair antes, o
 --      aviso volta na seguinte (na dúvida, a equipe recebe duas vezes, nunca nenhuma).
@@ -19,11 +20,13 @@ COMMENT ON COLUMN indicacao_emails.aviso_pendente IS 'O aviso à equipe que a ro
 -- ============================================================ 1) o mês ainda vale? (o mesmo estorno da rx_indicacao_email_texto)
 CREATE OR REPLACE FUNCTION rx_indicacao_mes_vale(p_id bigint) RETURNS boolean LANGUAGE sql STABLE AS $$
   SELECT EXISTS (SELECT 1 FROM indicacoes i WHERE i.id = p_id AND i.mes_ganho_em IS NOT NULL AND i.estado <> 'nao_valeu'
+    AND COALESCE((SELECT btrim(COALESCE(q.status, '')) NOT IN ('Cancelado', 'Dados apagados', 'Excluir agora') AND btrim(COALESCE(q.cancelar_em, '')) = ''
+                    FROM cadastro q WHERE q.cliente_id = i.quem_indicou ORDER BY q.row_number LIMIT 1), false)
     AND NOT EXISTS (SELECT 1 FROM asaas_fotos f CROSS JOIN LATERAL jsonb_array_elements(f.cobrancas) x
                      WHERE f.cliente_id = i.indicado AND i.pagamento_id <> '' AND x->>'id' = i.pagamento_id
                        AND (x->>'status' LIKE 'REFUND%' OR x->>'status' LIKE 'CHARGEBACK%' OR x->>'status' = 'AWAITING_CHARGEBACK_REVERSAL')));
 $$;
-COMMENT ON FUNCTION rx_indicacao_mes_vale(bigint) IS 'O mês ganho da indicação ainda vale, para o aviso à equipe? Não, em nao_valeu ou com o pagamento da indicada estornado na foto do Asaas (sql/257, DEC-457).';
+COMMENT ON FUNCTION rx_indicacao_mes_vale(bigint) IS 'O mês ganho da indicação ainda vale, para o aviso à equipe? Não, em nao_valeu, com o pagamento da indicada estornado na foto do Asaas ou com quem indicou sem cadastro, cancelada ou com a saída marcada; fora do programa, sim (sql/257, DEC-457).';
 
 -- ============================================================ 2) o aviso só conta depois de sair
 CREATE OR REPLACE FUNCTION rx_indicacao_emails_reservar(p_limite integer DEFAULT 20, p_agora timestamptz DEFAULT now())

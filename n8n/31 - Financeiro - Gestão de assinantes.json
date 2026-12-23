@@ -3720,7 +3720,7 @@
       "id": "ebf55518-c459-46e7-9376-f83b39f54572",
       "name": "Notificar (e-mail do mês grátis)",
       "type": "n8n-nodes-base.executeWorkflow",
-      "typeVersion": 1.2,
+      "typeVersion": 1.3,
       "onError": "continueRegularOutput",
       "position": [
         960,
@@ -3785,9 +3785,9 @@
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "-- DEC-457 (sql/257): o aviso à equipe só conta como dado depois de sair; o que falhou, ou a rodada que caiu antes daqui, volta\n-- 30 minutos depois. Uma vez por rodada, com os ids na mesma ordem dos avisos.\nSELECT rx_indicacao_email_avisado($1::jsonb) AS confirmados;",
+        "query": "-- DEC-457 (sql/257): o aviso à equipe só conta como dado depois de sair; o que falhou, ou a rodada que caiu antes daqui, volta\n-- 30 minutos depois. Uma vez por rodada, com os ids na mesma ordem dos avisos: o \"Notificar\" é a versão 1.3, que devolve o que\n-- falhou no lugar dele (a 1.2 o manda para outra saída). Se a conta não bater, nenhum é confirmado.\nSELECT rx_indicacao_email_avisado($1::jsonb) AS confirmados;",
         "options": {
-          "queryReplacement": "={{ [ JSON.stringify($('Reservar e-mails do mês grátis').all().filter(i => i.json.aviso_equipe).filter((_, k) => { const s = $('Notificar (e-mail do mês grátis)').all()[k]; return s && !s.json.error; }).map(i => i.json.indicacao_id)) ] }}"
+          "queryReplacement": "={{ [ JSON.stringify($('Reservar e-mails do mês grátis').all().filter(i => i.json.aviso_equipe).filter((_, k, avisos) => { const saidas = $('Notificar (e-mail do mês grátis)').all(); return saidas.length === avisos.length && !saidas[k].json.error; }).map(i => i.json.indicacao_id)) ] }}"
         }
       },
       "id": "3582c13c-14a4-4110-9d32-4601de1de13c",
