@@ -1,0 +1,12 @@
+{
+  "_sobre": "Workflow 31 (sql/272, DEC-484): a receita do resumo do dia é a conta da Central. A pausada a pedido que paga conta; a contratada no ar sem nenhum pagamento e a suspensa, não; o anual à vista vale 1/12. (antes: psql -c \"INSERT INTO cadastro (cliente_id, status, ativo, modalidade, valor_mensal, _forma_pagamento, data_golive, asaas_ultimo_pagamento, pausa_pedido_em) VALUES ('CLI-A', 'Ativo', 'SIM', 'contratado', '299', '', '2026-11-01', '2026-12-01', ''), ('CLI-B', 'Ativo', 'NAO', 'contratado', '599', '', '2026-11-01', '2026-12-01', '2026-12-05'), ('CLI-C', 'Ativo', 'SIM', 'contratado', '299', '', '2026-11-01', '', ''), ('CLI-D', 'Suspenso', 'NAO', 'contratado', '299', '', '2026-11-01', '2026-11-01', ''), ('CLI-E', 'Ativo', 'SIM', 'contratado', '1.200,00', 'avista', '2026-11-01', '2026-11-01', '')\")",
+  "inicio": "Ler cadastros",
+  "itens": [
+    {}
+  ],
+  "ate": "Decidir",
+  "_espera": [
+    "\"mrr\":\"998,00\"",
+    "\"ativos\":3"
+  ]
+}

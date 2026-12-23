@@ -735,7 +735,15 @@ for (const f of fs.existsSync('n8n') ? fs.readdirSync('n8n').filter(x => x.endsW
     // sql/235 (DEC-426): o "Lido" de um aviso vai à rx_central_aviso_lido (que confere a sessão; nível 1, com Desfazer, sem janela).
     const viaLido = new Set([...qExec.matchAll(/WHEN \$1::text = '([a-z_]+)'[^\n]*\n\s*THEN rx_central_aviso_lido\(/g)].map(m => m[1]));
     for (const a of viaLido) if (a !== 'aviso_lido') erro(`${f}: o "Executar ação" manda "${a}" à rx_central_aviso_lido, mas ela só trata o aviso_lido`);
-    for (const a of diretas) if (!tratadas.has(a) && !(viaIa.has(a) && tratadasIa.has(a)) && !viaExtra.has(a) && !viaClinicas.has(a) && !viaLeads.has(a) && !viaInd.has(a) && !viaFalhas.has(a) && !viaLido.has(a)) erro(`${f}: a ação "${a}" está no Porteiro, mas a função rx_central não a trata`);
+    // sql/275 (DEC-485): o CRM dos leads e a previsão vão à rx_central_crm (que confere a sessão, a chave tela_leads_crm e a versão; nível 1
+    // com Desfazer, e o "Pediu para não chamar", que apaga, nível 2 conferido por ela).
+    const antesCrm = qExec.slice(0, Math.max(0, qExec.indexOf('THEN rx_central_crm(')));
+    const viaCrm = new Set(qExec.includes('THEN rx_central_crm(') ? [...(([...antesCrm.matchAll(/WHEN \$1::text IN \(([^)]*)\)/g)].pop() || [])[1] || '').matchAll(/'([a-z_]+)'/g)].map(m => m[1]) : []);
+    const tratadasCrm = new Set([...corpo('rx_central_crm').matchAll(/p_acao\s*=\s*'([a-z_]+)'/g), ...[...corpo('rx_central_crm').matchAll(/p_acao NOT IN \(([^)]*)\)/g)].flatMap(m => [...m[1].matchAll(/'([a-z_]+)'/g)])].map(m => m[1]));
+    for (const a of viaCrm) if (!tratadasCrm.has(a)) erro(`${f}: o "Executar ação" manda "${a}" à rx_central_crm, mas ela não a trata`);
+    if (viaCrm.size && !/rg\.evento = 'crm_mudou'\)\)\s*THEN rx_central_crm\(/.test(qExec)) erro(`${f}: o desfazer do CRM dos leads precisa ir à rx_central_crm (sql/275)`);
+    if (viaCrm.size && !/rx_central_conferir_nivel\('crm_perdido', d, 2\)/.test(corpo('rx_central_crm'))) erro('rx_central_crm: "Pediu para não chamar" apaga: precisa do nível 2 (sql/275)');
+    for (const a of diretas) if (!tratadas.has(a) && !(viaIa.has(a) && tratadasIa.has(a)) && !viaExtra.has(a) && !viaClinicas.has(a) && !viaLeads.has(a) && !viaInd.has(a) && !viaFalhas.has(a) && !viaLido.has(a) && !viaCrm.has(a)) erro(`${f}: a ação "${a}" está no Porteiro, mas a função rx_central não a trata`);
     for (const a of mandaCodigo) if (!preparadas.has(a)) erro(`${f}: a ação "${a}" manda código, mas rx_central_preparar não a trata`);
     // Níveis de confirmação (DEC-066, sql/030): toda ação que muda algo tem um nível na rx_central_niveis. Só ficam sem
     // nível as telas (leitura), a entrada e a sessão.
@@ -748,7 +756,7 @@ for (const f of fs.existsSync('n8n') ? fs.readdirSync('n8n').filter(x => x.endsW
         'cliente', 'dinheiro', 'uso', 'sistema', 'avisos', 'funil', 'sessoes', 'funil_completo', 'registro', 'chaves_api', 'agregados', 'cliente_sensivel']);
       // sql/035 em diante: as leituras da lista fixa rx_central_leituras (a mesma que o banco usa para recusar edição sem nível, DEC-085).
       for (const m of (corpo('rx_central_leituras').match(/ARRAY\[([\s\S]*?)\]/) || [])[1]?.matchAll(/'([a-z_]+)'/g) || []) SEM_NIVEL.add(m[1]);
-      for (const a of diretas) if (!SEM_NIVEL.has(a) && !comNivel.has(a) && !viaIa.has(a) && !viaExtra.has(a) && !viaLeads.has(a) && !viaInd.has(a) && !viaFalhas.has(a) && !viaLido.has(a)) erro(`${f}: a ação "${a}" muda algo, mas não tem nível de confirmação na rx_central_niveis (DEC-066)`);
+      for (const a of diretas) if (!SEM_NIVEL.has(a) && !comNivel.has(a) && !viaIa.has(a) && !viaExtra.has(a) && !viaLeads.has(a) && !viaInd.has(a) && !viaFalhas.has(a) && !viaLido.has(a) && !viaCrm.has(a)) erro(`${f}: a ação "${a}" muda algo, mas não tem nível de confirmação na rx_central_niveis (DEC-066)`);
       for (const a of comNivel) if (!diretas.has(a)) erro(`rx_central_niveis: a ação "${a}" tem nível, mas não está no Porteiro do 04`);
       if (!/v_nivel := rx_central_nivel\(p_acao, d\)/.test(disp)) erro('rx_central: o nível de confirmação precisa ser conferido antes das edições (DEC-066)');
     }
@@ -1025,7 +1033,8 @@ for (const x of fs.existsSync('sql') ? fs.readdirSync('sql').filter(x => /^\d{3}
   const t = fs.readFileSync(path.join('sql', x), 'utf8').replace(/--[^\n]*/g, '').replace(/'- Lugares da Central[^\n]*/g, '');
   if (/CREATE\s+(TABLE|OR REPLACE FUNCTION|FUNCTION)\s+(IF NOT EXISTS\s+)?(public\.)?(prosp_|rx_prosp_|rx_central_prosp)/i.test(t)) erro(`sql/${x}: cria tabela ou função da prospecção, que saiu (DEC-224)`);
   for (const m of t.matchAll(/CREATE OR REPLACE FUNCTION (?:public\.)?(\w+)\([\s\S]*?\$(\w*)\$([\s\S]*?)\$\2\$/g))
-    if (/prosp|origem_clique|origem_campanha/i.test(m[3])) erro(`sql/${x}: a função ${m[1]} cita a prospecção, que saiu (DEC-224)`);
+    // sql/274 (DEC-486): prospeccao_pausada é um código do contrato, o motivo com que a Maria adia uma ação dela.
+    if (/prosp|origem_clique|origem_campanha/i.test(m[3].replace(/'prospeccao_pausada'/g, ''))) erro(`sql/${x}: a função ${m[1]} cita a prospecção, que saiu (DEC-224)`);
 }
 // DEC-405 (sql/221): a rx_aplicar_sql pega a trava (um pedido de cada vez) antes de olhar o deploy_sql.
 { const t = ultimaFuncao('rx_aplicar_sql'), i = t.indexOf("pg_advisory_xact_lock(hashtext('rx_aplicar_sql'))");

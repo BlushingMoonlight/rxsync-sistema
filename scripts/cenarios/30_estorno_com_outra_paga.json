@@ -1,0 +1,46 @@
+{
+  "_sobre": "Workflow 30 (sql/272, DEC-484): o estorno de uma mensalidade de quem já tinha pago outra. Esperado: segue cliente, na receita. (antes: psql -c \"INSERT INTO cadastro (cliente_id, email, status, ativo, modalidade, valor_mensal, asaas_valor, asaas_cliente_id, asaas_ultimo_pagamento, data_golive) VALUES ('CLI-P', 'p@clinica.test', 'Ativo', 'SIM', 'contratado', '299', '299', 'cus_9', '2026-12-10', '2026-12-11'); INSERT INTO mensalidades_pagas (pagamento_id, cliente_id, pago_em, valor) VALUES ('pay_10', 'CLI-P', '2026-11-10', 299)\")",
+  "mostrar_corpo_http": true,
+  "inicio": "Ler cadastros (pagamento)",
+  "itens": [
+    {
+      "body": {
+        "event": "PAYMENT_REFUNDED",
+        "payment": {
+          "id": "pay_77",
+          "customer": "cus_9",
+          "value": 299,
+          "originalValue": 299,
+          "billingType": "PIX",
+          "externalReference": "CLI-P",
+          "clientPaymentDate": "2026-12-10"
+        }
+      },
+      "headers": {}
+    }
+  ],
+  "fixos": {
+    "Webhook (Asaas)": [
+      {
+        "body": {
+          "event": "PAYMENT_REFUNDED",
+          "payment": {
+            "id": "pay_77",
+            "customer": "cus_9",
+            "value": 299,
+            "originalValue": 299,
+            "billingType": "PIX",
+            "externalReference": "CLI-P",
+            "clientPaymentDate": "2026-12-10"
+          }
+        },
+        "headers": {}
+      }
+    ]
+  },
+  "_espera": [
+    "Há outra mensalidade paga",
+    "CLI-P Ativo SIM cliente 2026-12-10 receita 299"
+  ],
+  "_depois_sql": "SELECT string_agg(cliente_id || ' ' || status || ' ' || ativo || ' ' || COALESCE(rx_relacao(c), '-') || ' ' || COALESCE(cliente_desde::text, 'nunca') || ' receita ' || rx_receita_da_clinica(c), ';') FROM cadastro c"
+}

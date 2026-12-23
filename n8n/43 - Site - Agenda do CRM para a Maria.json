@@ -1,0 +1,169 @@
+{
+  "name": "43 - Site - Agenda do CRM para a Maria",
+  "active": true,
+  "nodes": [
+    {
+      "id": "7f9263cf-0017-51c0-815d-42e8a9fef8ed",
+      "name": "Leia-me",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -420,
+        -360
+      ],
+      "parameters": {
+        "width": 680,
+        "height": 300,
+        "content": "## 43 - A agenda do CRM para a Maria (sql/274, DEC-486)\nA Maria pergunta aqui as ações dela que vencem até hoje (`agenda`, até 50) e a lista de códigos e versões para conferir se os dois lados estão iguais (`conferir`, até 500). A `rx_crm_agenda` confere a chave de **leitura** `x-ml-chave` (a mesma do 49) e o limite (60 por minuto, somado ao do 49). A resposta não tem nome, telefone nem nota.\n**Estar na agenda não é licença para escrever:** a pausa, o horário, o \"pare\" e o limite do dia são travas da Maria, conferidas lá.\nRespostas: 200, 400 (campo), 401 (chave), 429 e 503.\n**Nasce desligado:** sem `SIM` em `crm_maria` (central_config, só por SQL num PR), tudo recebe 503. Não guarda execuções."
+      }
+    },
+    {
+      "id": "81cb447c-517e-5e86-bd09-967c042c8283",
+      "name": "Webhook (agenda do CRM)",
+      "webhookId": "9c1b2ef8-7aed-5a06-9fc6-f133b4f931ef",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -400,
+        0
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "maria/crm/agenda",
+        "responseMode": "responseNode",
+        "options": {}
+      }
+    },
+    {
+      "id": "40bb92a7-95cf-591d-a001-4eab596a5f58",
+      "name": "Ler a agenda do CRM",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
+      "position": [
+        -160,
+        0
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- sql/274 (DEC-486): confere a chave de leitura, o corpo e o limite; devolve as ações da Maria que vencem, ou os códigos e as\n-- versões para conferir. Devolve o código HTTP e o corpo da resposta.\nSELECT rx_crm_agenda($1, $2::jsonb) AS r;",
+        "options": {
+          "queryReplacement": "={{ [ String(($json.headers || {})['x-ml-chave'] || ''), JSON.stringify($json.body === undefined ? null : $json.body) ] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
+    },
+    {
+      "id": "3f788c8f-de08-57cf-9e01-a755593c5d0e",
+      "name": "Responder à Maria",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        80,
+        0
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify(($json.r || {}).corpo || { erro: 'indisponivel' }) }}",
+        "options": {
+          "responseCode": "={{ ($json.r || {}).codigo || 503 }}"
+        }
+      }
+    },
+    {
+      "id": "dfade6a0-d54b-5ca1-a6d6-936a2b714865",
+      "name": "Conferir erros da rodada",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "onError": "continueRegularOutput",
+      "position": [
+        -420,
+        400
+      ],
+      "parameters": {
+        "jsCode": "// DEC-349 (sql/192): o último ramo de cada gatilho (o n8n 1.x roda os ramos de cima para baixo, um inteiro antes do outro,\n// e para no erro). Devolve os nós que rodaram nesta execução: a rodada só conta para a falha aberta cujo nó está entre\n// eles (o caminho dela; o outro gatilho, outra ação do webhook ou o sub-workflow não fecham a falha de um caminho quebrado).\n// NOS: os nós que \"continuam se falhar\", [nó, saída de erro] (0 = o item com o campo error na saída normal; N = a saída de\n// erro N): se um deles falhou, a rodada não é sucesso. TODOS: os nós do workflow. As duas listas são geradas; o\n// verificar.mjs confere. PORTA: a chamada sem assinatura ou token certo nunca conta (DEC-119).\nconst NOS = [[\"Ler a agenda do CRM\", 0]];\nconst TODOS = [\"Webhook (agenda do CRM)\", \"Ler a agenda do CRM\", \"Responder à Maria\"];\nconst PORTA = () => true;\nif (!PORTA()) return [];\nconst rodou = n => { try { return $(n).isExecuted === true; } catch (e) { return false; } };\nconst falhou = ([n, s]) => {\n  try {\n    const x = $(n);\n    if (!x.isExecuted) return false;\n    return s ? x.all(s).length > 0 : x.all().some(i => i && i.json && typeof i.json === 'object' && 'error' in i.json && Object.keys(i.json).length <= 3);\n  } catch (e) { return false; }\n};\nconst comErro = NOS.filter(falhou).map(([n]) => n);\nconst nos = TODOS.filter(n => rodou(n) && !comErro.includes(n));\nreturn [{ json: { workflow: $workflow.name, execucao: String($execution.id || ''), teve_erro: comErro.length > 0, nos: nos.concat(comErro) } }];"
+      }
+    },
+    {
+      "id": "84f4480b-4395-5490-9882-4996eebd9629",
+      "name": "Registrar rodada com sucesso",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "executeOnce": true,
+      "onError": "continueRegularOutput",
+      "position": [
+        -160,
+        400
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- DEC-349 (sql/192), o padrão dos monitores de rotina (o recovery threshold do Sentry Crons): soma a rodada só nas falhas\n-- abertas deste workflow cujo nó rodou nesta execução (o caminho dela), uma vez por execução; 3 seguidas, o 01 manda\n-- \"Voltou a funcionar\". Com erro de um nó que \"continua se falhar\", a sequência delas zera. Sem falha aberta, nada.\nSELECT rx_central_rodada_ok($1::text, $2::text, $3::boolean, $4::jsonb) AS falhas_com_sucesso;",
+        "options": {
+          "queryReplacement": "={{ [ $json.workflow, $json.execucao, $json.teve_erro, JSON.stringify($json.nos || []) ] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Conferir erros da rodada": {
+      "main": [
+        [
+          {
+            "node": "Registrar rodada com sucesso",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook (agenda do CRM)": {
+      "main": [
+        [
+          {
+            "node": "Ler a agenda do CRM",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Conferir erros da rodada",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ler a agenda do CRM": {
+      "main": [
+        [
+          {
+            "node": "Responder à Maria",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "saveManualExecutions": false,
+    "saveDataErrorExecution": "none",
+    "saveDataSuccessExecution": "none",
+    "errorWorkflow": "lOXNywTs0XXrWmuu",
+    "timezone": "America/Sao_Paulo",
+    "executionOrder": "v1",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  }
+}
