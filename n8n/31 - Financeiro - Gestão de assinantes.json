@@ -3356,7 +3356,7 @@
     },
     {
       "parameters": {
-        "jsCode": "// DEC-349 (sql/192): o último ramo de cada gatilho (o n8n 1.x roda os ramos de cima para baixo, um inteiro antes do outro,\n// e para no erro). Devolve os nós que rodaram nesta execução: a rodada só conta para a falha aberta cujo nó está entre\n// eles (o caminho dela; o outro gatilho, outra ação do webhook ou o sub-workflow não fecham a falha de um caminho quebrado).\n// NOS: os nós que \"continuam se falhar\", [nó, saída de erro] (0 = o item com o campo error na saída normal; N = a saída de\n// erro N): se um deles falhou, a rodada não é sucesso. TODOS: os nós do workflow. As duas listas são geradas; o\n// verificar.mjs confere. PORTA: a chamada sem assinatura ou token certo nunca conta (DEC-119).\nconst NOS = [[\"Enviar aviso de atraso\",0],[\"Notificar (aviso de atraso)\",0],[\"Enviar suspensão\",0],[\"Notificar (suspenso)\",0],[\"Enviar reativação\",0],[\"Notificar (reativado)\",0],[\"Notificar (atraso na implantação)\",0],[\"Notificar (30 dias)\",0],[\"Cancelar assinatura no Asaas\",0],[\"Enviar cancelamento\",0],[\"Notificar (cancelado)\",0],[\"Atualizar valor no Asaas\",0],[\"Notificar (valor atualizado)\",0],[\"Notificar (resumo do dia)\",0],[\"Desconectar WhatsApp\",0],[\"Apagar agenda no Postgres\",0],[\"Notificar (dados apagados)\",0],[\"Notificar (falha na exclusão)\",0],[\"Ler cobranças do Asaas\",0],[\"Gravar foto do Asaas\",0],[\"Pedir ao Asaas (GET)\",0],[\"Pedir ao Asaas (POST)\",0],[\"Pedir ao Asaas (DELETE)\",0],[\"Notificar (pedido ao Asaas)\",0],[\"Recancelar no Asaas\",0],[\"Notificar (recancelamento)\",0],[\"Ler assinatura no Asaas\",0],[\"Notificar (valor não atualizado)\",0],[\"Montar arquivo das conversas\",0],[\"Enviar conversas\",0],[\"Notificar (conversas)\",0],[\"Ler token do Chatwoot (contatos)\",0],[\"Achar contatos da clínica\",0],[\"Filtrar contatos protegidos\",0],[\"Apagar contatos da clínica\",0],[\"Notificar (contatos do Chatwoot)\",0],[\"Desconectar WhatsApp (agora)\",0],[\"Notificar (desconectar falhou)\",0],[\"Notificar (congelamento)\",0],[\"Gravar falha do Asaas (central)\",0],[\"Notificar (falha do Asaas)\",0],[\"Enviar e-mail do mês grátis\",0],[\"Notificar (e-mail do mês grátis)\",0]];\nconst TODOS = [\"Todo dia às 8h10\",\"Ler cadastros\",\"Config\",\"Cobranças vencidas\",\"Decidir\",\"O que fazer?\",\"Gravar aviso de atraso\",\"E-mail de aviso de atraso\",\"Enviar aviso de atraso\",\"Notificar (aviso de atraso)\",\"Suspender\",\"E-mail de suspensão\",\"Enviar suspensão\",\"Notificar (suspenso)\",\"Reativar\",\"E-mail de reativação\",\"Enviar reativação\",\"Notificar (reativado)\",\"Limpar aviso\",\"Notificar (atraso na implantação)\",\"Notificar (30 dias)\",\"Cancelar assinatura no Asaas\",\"Marcar cancelado\",\"E-mail de cancelamento\",\"Enviar cancelamento\",\"Notificar (cancelado)\",\"Atualizar valor no Asaas\",\"Gravar novo valor\",\"Notificar (valor atualizado)\",\"Guardar valor atual\",\"Notificar (resumo do dia)\",\"Desconectar WhatsApp\",\"Apagar instância Evolution\",\"Tem caixa do WhatsApp?\",\"Apagar inbox WhatsApp\",\"Tem caixa de teste?\",\"Apagar inbox de teste\",\"Apagar agenda no Postgres\",\"Conferir exclusão\",\"Apagou tudo?\",\"Limpar cadastro\",\"Notificar (dados apagados)\",\"Notificar (falha na exclusão)\",\"Ler FAQ (exclusão)\",\"Achar FAQ para apagar\",\"Apagar FAQ\",\"Quem fotografar\",\"Ler cobranças do Asaas\",\"Resumir foto\",\"Gravar foto do Asaas\",\"A cada 15 minutos (pedidos da Central)\",\"Pegar pedidos ao Asaas\",\"Montar pedido (Asaas)\",\"Qual método?\",\"Pedir ao Asaas (GET)\",\"Pedir ao Asaas (POST)\",\"Pedir ao Asaas (DELETE)\",\"Resumir resposta (Asaas)\",\"Registrar resultado (Asaas)\",\"Tem aviso? (pedidos)\",\"Notificar (pedido ao Asaas)\",\"Recancelar no Asaas\",\"Gravar recancelamento\",\"Notificar (recancelamento)\",\"Ler assinatura no Asaas\",\"Pode atualizar?\",\"Ciclo confere?\",\"Valor atualizado?\",\"Notificar (valor não atualizado)\",\"Pegar pedido de conversas\",\"Montar arquivo das conversas\",\"Arquivo pronto?\",\"Enviar conversas\",\"Gravar envio das conversas\",\"Notificar (conversas)\",\"Ler token do Chatwoot (contatos)\",\"Achar contatos da clínica\",\"Filtrar contatos protegidos\",\"Apagar contatos da clínica\",\"Contatos ficaram?\",\"Notificar (contatos do Chatwoot)\",\"Tirar clínica de teste\",\"Pedido da Central (agora)\",\"Ler a clínica (agora)\",\"Decidir (agora)\",\"Desconectar WhatsApp (agora)\",\"Desconectou?\",\"Notificar (desconectar falhou)\",\"Notificar (congelamento)\",\"Ler pacientes e agenda\",\"Tem o endereço do Asaas?\",\"Gravar falha do Asaas (central)\",\"A falha do Asaas é nova?\",\"Notificar (falha do Asaas)\",\"Manda e-mail de cancelamento?\",\"Reservar e-mails do mês grátis\",\"Tem e-mail do mês grátis?\",\"Enviar e-mail do mês grátis\",\"Gravar e-mail do mês grátis\",\"Notificar (e-mail do mês grátis)\"];\nconst PORTA = () => true;\nif (!PORTA()) return [];\nconst rodou = n => { try { return $(n).isExecuted === true; } catch (e) { return false; } };\nconst falhou = ([n, s]) => {\n  try {\n    const x = $(n);\n    if (!x.isExecuted) return false;\n    return s ? x.all(s).length > 0 : x.all().some(i => i && i.json && typeof i.json === 'object' && 'error' in i.json && Object.keys(i.json).length <= 3);\n  } catch (e) { return false; }\n};\nconst comErro = NOS.filter(falhou).map(([n]) => n);\nconst nos = TODOS.filter(n => rodou(n) && !comErro.includes(n));\nreturn [{ json: { workflow: $workflow.name, execucao: String($execution.id || ''), teve_erro: comErro.length > 0, nos: nos.concat(comErro) } }];"
+        "jsCode": "// DEC-349 (sql/192): o último ramo de cada gatilho (o n8n 1.x roda os ramos de cima para baixo, um inteiro antes do outro,\n// e para no erro). Devolve os nós que rodaram nesta execução: a rodada só conta para a falha aberta cujo nó está entre\n// eles (o caminho dela; o outro gatilho, outra ação do webhook ou o sub-workflow não fecham a falha de um caminho quebrado).\n// NOS: os nós que \"continuam se falhar\", [nó, saída de erro] (0 = o item com o campo error na saída normal; N = a saída de\n// erro N): se um deles falhou, a rodada não é sucesso. TODOS: os nós do workflow. As duas listas são geradas; o\n// verificar.mjs confere. PORTA: a chamada sem assinatura ou token certo nunca conta (DEC-119).\nconst NOS = [[\"Enviar aviso de atraso\",0],[\"Notificar (aviso de atraso)\",0],[\"Enviar suspensão\",0],[\"Notificar (suspenso)\",0],[\"Enviar reativação\",0],[\"Notificar (reativado)\",0],[\"Notificar (atraso na implantação)\",0],[\"Notificar (30 dias)\",0],[\"Cancelar assinatura no Asaas\",0],[\"Enviar cancelamento\",0],[\"Notificar (cancelado)\",0],[\"Atualizar valor no Asaas\",0],[\"Notificar (valor atualizado)\",0],[\"Notificar (resumo do dia)\",0],[\"Desconectar WhatsApp\",0],[\"Apagar agenda no Postgres\",0],[\"Notificar (dados apagados)\",0],[\"Notificar (falha na exclusão)\",0],[\"Ler cobranças do Asaas\",0],[\"Gravar foto do Asaas\",0],[\"Pedir ao Asaas (GET)\",0],[\"Pedir ao Asaas (POST)\",0],[\"Pedir ao Asaas (DELETE)\",0],[\"Notificar (pedido ao Asaas)\",0],[\"Recancelar no Asaas\",0],[\"Notificar (recancelamento)\",0],[\"Ler assinatura no Asaas\",0],[\"Notificar (valor não atualizado)\",0],[\"Montar arquivo das conversas\",0],[\"Enviar conversas\",0],[\"Notificar (conversas)\",0],[\"Ler token do Chatwoot (contatos)\",0],[\"Achar contatos da clínica\",0],[\"Filtrar contatos protegidos\",0],[\"Apagar contatos da clínica\",0],[\"Notificar (contatos do Chatwoot)\",0],[\"Desconectar WhatsApp (agora)\",0],[\"Notificar (desconectar falhou)\",0],[\"Notificar (congelamento)\",0],[\"Gravar falha do Asaas (central)\",0],[\"Notificar (falha do Asaas)\",0],[\"Enviar e-mail do mês grátis\",0],[\"Notificar (e-mail do mês grátis)\",0]];\nconst TODOS = [\"Todo dia às 8h10\",\"Ler cadastros\",\"Config\",\"Cobranças vencidas\",\"Decidir\",\"O que fazer?\",\"Gravar aviso de atraso\",\"E-mail de aviso de atraso\",\"Enviar aviso de atraso\",\"Notificar (aviso de atraso)\",\"Suspender\",\"E-mail de suspensão\",\"Enviar suspensão\",\"Notificar (suspenso)\",\"Reativar\",\"E-mail de reativação\",\"Enviar reativação\",\"Notificar (reativado)\",\"Limpar aviso\",\"Notificar (atraso na implantação)\",\"Notificar (30 dias)\",\"Cancelar assinatura no Asaas\",\"Marcar cancelado\",\"E-mail de cancelamento\",\"Enviar cancelamento\",\"Notificar (cancelado)\",\"Atualizar valor no Asaas\",\"Gravar novo valor\",\"Notificar (valor atualizado)\",\"Guardar valor atual\",\"Notificar (resumo do dia)\",\"Desconectar WhatsApp\",\"Apagar instância Evolution\",\"Tem caixa do WhatsApp?\",\"Apagar inbox WhatsApp\",\"Tem caixa de teste?\",\"Apagar inbox de teste\",\"Apagar agenda no Postgres\",\"Conferir exclusão\",\"Apagou tudo?\",\"Limpar cadastro\",\"Notificar (dados apagados)\",\"Notificar (falha na exclusão)\",\"Ler FAQ (exclusão)\",\"Achar FAQ para apagar\",\"Apagar FAQ\",\"Quem fotografar\",\"Ler cobranças do Asaas\",\"Resumir foto\",\"Gravar foto do Asaas\",\"A cada 15 minutos (pedidos da Central)\",\"Pegar pedidos ao Asaas\",\"Montar pedido (Asaas)\",\"Qual método?\",\"Pedir ao Asaas (GET)\",\"Pedir ao Asaas (POST)\",\"Pedir ao Asaas (DELETE)\",\"Resumir resposta (Asaas)\",\"Registrar resultado (Asaas)\",\"Tem aviso? (pedidos)\",\"Notificar (pedido ao Asaas)\",\"Recancelar no Asaas\",\"Gravar recancelamento\",\"Notificar (recancelamento)\",\"Ler assinatura no Asaas\",\"Pode atualizar?\",\"Ciclo confere?\",\"Valor atualizado?\",\"Notificar (valor não atualizado)\",\"Pegar pedido de conversas\",\"Montar arquivo das conversas\",\"Arquivo pronto?\",\"Enviar conversas\",\"Gravar envio das conversas\",\"Notificar (conversas)\",\"Ler token do Chatwoot (contatos)\",\"Achar contatos da clínica\",\"Filtrar contatos protegidos\",\"Apagar contatos da clínica\",\"Contatos ficaram?\",\"Notificar (contatos do Chatwoot)\",\"Tirar clínica de teste\",\"Pedido da Central (agora)\",\"Ler a clínica (agora)\",\"Decidir (agora)\",\"Desconectar WhatsApp (agora)\",\"Desconectou?\",\"Notificar (desconectar falhou)\",\"Notificar (congelamento)\",\"Ler pacientes e agenda\",\"Tem o endereço do Asaas?\",\"Gravar falha do Asaas (central)\",\"A falha do Asaas é nova?\",\"Notificar (falha do Asaas)\",\"Manda e-mail de cancelamento?\",\"Reservar e-mails do mês grátis\",\"Tem e-mail do mês grátis?\",\"Enviar e-mail do mês grátis\",\"Gravar e-mail do mês grátis\",\"Notificar (e-mail do mês grátis)\",\"Confirmar aviso do mês grátis\"];\nconst PORTA = () => true;\nif (!PORTA()) return [];\nconst rodou = n => { try { return $(n).isExecuted === true; } catch (e) { return false; } };\nconst falhou = ([n, s]) => {\n  try {\n    const x = $(n);\n    if (!x.isExecuted) return false;\n    return s ? x.all(s).length > 0 : x.all().some(i => i && i.json && typeof i.json === 'object' && 'error' in i.json && Object.keys(i.json).length <= 3);\n  } catch (e) { return false; }\n};\nconst comErro = NOS.filter(falhou).map(([n]) => n);\nconst nos = TODOS.filter(n => rodou(n) && !comErro.includes(n));\nreturn [{ json: { workflow: $workflow.name, execucao: String($execution.id || ''), teve_erro: comErro.length > 0, nos: nos.concat(comErro) } }];"
       },
       "id": "149150c4-6394-5208-b7fc-ca9a8edc9d14",
       "name": "Conferir erros da rodada",
@@ -3720,7 +3720,7 @@
       "id": "ebf55518-c459-46e7-9376-f83b39f54572",
       "name": "Notificar (e-mail do mês grátis)",
       "type": "n8n-nodes-base.executeWorkflow",
-      "typeVersion": 1.2,
+      "typeVersion": 1.3,
       "onError": "continueRegularOutput",
       "position": [
         960,
@@ -3781,6 +3781,33 @@
           "waitForSubWorkflow": false
         }
       }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- DEC-457 (sql/257): o aviso à equipe só conta como dado depois de sair; o que falhou, ou a rodada que caiu antes daqui, volta\n-- 30 minutos depois. Uma vez por rodada, com os ids na mesma ordem dos avisos: o \"Notificar\" é a versão 1.3, que devolve o que\n-- falhou no lugar dele (a 1.2 o manda para outra saída). Se a conta não bater, nenhum é confirmado.\nSELECT rx_indicacao_email_avisado($1::jsonb) AS confirmados;",
+        "options": {
+          "queryReplacement": "={{ [ JSON.stringify($('Reservar e-mails do mês grátis').all().filter(i => i.json.aviso_equipe).filter((_, k, avisos) => { const saidas = $('Notificar (e-mail do mês grátis)').all(); return saidas.length === avisos.length && !saidas[k].json.error; }).map(i => i.json.indicacao_id)) ] }}"
+        }
+      },
+      "id": "3582c13c-14a4-4110-9d32-4601de1de13c",
+      "name": "Confirmar aviso do mês grátis",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        1184,
+        3180
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      },
+      "executeOnce": true
     }
   ],
   "connections": {
@@ -4830,6 +4857,17 @@
         [
           {
             "node": "Gravar e-mail do mês grátis",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Notificar (e-mail do mês grátis)": {
+      "main": [
+        [
+          {
+            "node": "Confirmar aviso do mês grátis",
             "type": "main",
             "index": 0
           }

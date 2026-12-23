@@ -1,0 +1,69 @@
+{
+  "_sobre": "Workflow 31 (DEC-457, sql/257): três avisos à equipe e só duas saídas do \"Notificar\" (o que a versão 1.2 do nó faria): a conta não bate, nenhum é confirmado e todos voltam. Clínica inventada. (antes: psql -c \"INSERT INTO cadastro (cliente_id, nome_exibicao, status, modalidade) VALUES ('CLI-T255-W', 'Clínica Exemplo W', 'Ativo', 'contratado'); INSERT INTO indicacoes (id, quem_indicou, indicado, codigo, estado) SELECT 990254 + k, 'CLI-T255-W', 'CLI-T255-Z' || k, 'X', 'pagou' FROM generate_series(1, 3) k; UPDATE indicacoes SET estado = 'mes_ganho', mes_ganho_em = now() WHERE id BETWEEN 990255 AND 990257; UPDATE indicacao_emails SET aviso_pendente = 'nao_confirmado', reservado_em = now() WHERE indicacao_id BETWEEN 990255 AND 990257;\")",
+  "inicio": "Tem e-mail do mês grátis?",
+  "itens": [
+    {
+      "indicacao_id": 990255,
+      "para": "",
+      "assunto": "",
+      "html": "",
+      "aviso_equipe": "Aviso inventado 1"
+    },
+    {
+      "indicacao_id": 990256,
+      "para": "",
+      "assunto": "",
+      "html": "",
+      "aviso_equipe": "Aviso inventado 2"
+    },
+    {
+      "indicacao_id": 990257,
+      "para": "",
+      "assunto": "",
+      "html": "",
+      "aviso_equipe": "Aviso inventado 3"
+    }
+  ],
+  "fixos": {
+    "Reservar e-mails do mês grátis": [
+      {
+        "indicacao_id": 990255,
+        "para": "",
+        "assunto": "",
+        "html": "",
+        "aviso_equipe": "Aviso inventado 1"
+      },
+      {
+        "indicacao_id": 990256,
+        "para": "",
+        "assunto": "",
+        "html": "",
+        "aviso_equipe": "Aviso inventado 2"
+      },
+      {
+        "indicacao_id": 990257,
+        "para": "",
+        "assunto": "",
+        "html": "",
+        "aviso_equipe": "Aviso inventado 3"
+      }
+    ]
+  },
+  "simular": {
+    "Notificar (e-mail do mês grátis)": [
+      {
+        "texto": "1"
+      },
+      {
+        "texto": "3"
+      }
+    ]
+  },
+  "_espera": [
+    "Banco depois: [{\"id\":990255,\"dado\":false},{\"id\":990256,\"dado\":false},{\"id\":990257,\"dado\":false}]"
+  ],
+  "_nao_espera": [
+    "🌐 POST https://api.resend.com/emails"
+  ],
+  "_depois_sql": "SELECT indicacao_id::int AS id, encerrado_em IS NOT NULL AS dado FROM indicacao_emails WHERE indicacao_id BETWEEN 990255 AND 990257 ORDER BY 1"
+}
