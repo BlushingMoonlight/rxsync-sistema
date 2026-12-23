@@ -61,6 +61,7 @@ const ID_02 = 'h3mha5Vz9UKKlWZM', ID_EVOLUTION = '7RJK1QI2PSCAwlSg', WF_EVOLUTIO
 // Caminho de um gatilho de sub-workflow (DEC-148, DEC-296): quem chama recebe o que sai do último nó que roda. Nenhum nó do
 // caminho responde a webhook nem manda para dois nós ao mesmo tempo, todo caminho termina num dos nós de resposta, e só os
 // workflows da lista podem chamar (callerPolicy workflowsFromAList).
+let regraDoNome = '';
 function caminhoDeSubworkflow(w, f, gatilho, finais, quem) {
   if (!w.nodes.some(n => n.name === gatilho && /executeWorkflowTrigger$/.test(n.type))) { erro(`${f}: falta o gatilho "${gatilho}"`); return; }
   const vistos = new Set(); const fila = [gatilho];
@@ -132,6 +133,12 @@ for (const f of fs.existsSync('n8n') ? fs.readdirSync('n8n').filter(x => x.endsW
       const u = String(n.parameters?.url || '').replace(/^=/, '').trim(), h = (u.match(/^https?:\/\/([A-Za-z0-9.-]+)/) || [])[1];
       if (h ? !k.hosts.includes(h.toLowerCase()) : !k.url_dinamica) erro(`${f}: o nó "${n.name}" usa "${c.name}" em ${h || 'um endereço de expressão'}, fora do serviço dela (${k.servico}; scripts/credenciais.json)`);
     }
+  }
+  // O nome da assistente (DEC-307, DEC-498): o "Montar" e o "É o dono?" do 10 e os dois do 13 têm de achar o MESMO nome.
+  for (const n of w.nodes) if (/const nome_assistente =/.test(n.parameters?.jsCode || '')) {
+    const regra = ['_NAO_NOME', '_mNome', '_semAcento', '_daClinica', 'nome_assistente'].map(v => (n.parameters.jsCode.match(new RegExp('^\\s*const ' + v + ' =.*$', 'm')) || [''])[0].trim()).join('\n');
+    if (regraDoNome && regra !== regraDoNome) erro(`${f}: o nó "${n.name}" acha o nome da assistente por outra regra; deixe as linhas iguais às do "Montar" do 10 (DEC-498)`);
+    regraDoNome = regraDoNome || regra;
   }
   lidos.push({ f, w });
   if (nomes.has(w.name)) erro(`"${w.name}" aparece em ${nomes.get(w.name)} e em ${f}`); nomes.set(w.name, f);

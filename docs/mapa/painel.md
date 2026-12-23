@@ -220,7 +220,7 @@ separado, "Cancelar e excluir a conta".
 | WhatsApp da clínica | Reconectar | 23 `qr` e `status`, com a sessão (DEC-097) | O código aparece na própria tela, só com o WhatsApp desconectado; a página confere a situação a cada poucos segundos até conectar. Sem sessão, o 23 pede para entrar no painel antes. O `conexao_pedir` do 24 (link `conectar.html` novo) só vale antes do go-live (`rx_conexao_pedir`, `sql/042`). |
 | WhatsApp da clínica | Testar / voltar ao WhatsApp | 23 `testar`, `whatsapp`, com a sessão (DEC-212) | Troca a caixa que a IA atende (teste no site ou WhatsApp). |
 | Contato e responsável técnico (Dados e contrato) | `email`, `telefone`, `numero_reserva`, `resp_tecnico_*`, `usuarios_painel`, `sistema_gestao` | `salvar` (24) | Mudar o e-mail atualiza o cliente no Asaas. |
-| Assistente de gestão (Pessoas) | `assistente_dono_ativa`, `dono_whatsapp`, `dono_pode_editar`, `briefing_horario`, `briefing_dias` | `salvar` (24) | Liga o assistente do dono e o resumo do dia (só fora do Essencial). |
+| Assistente de gestão (Pessoas) | `assistente_dono_ativa`, `dono_whatsapp`, `dono_pode_editar`, `briefing_horario`, `briefing_dias` | `salvar` (24) | Liga o assistente do dono e o resumo do dia (só fora do Essencial). Embaixo dos números, "Como chamar pelo WhatsApp" (DEC-498): o nome sai da `saudacao`, pela regra do "Montar" do 10. |
 | Dados do contrato (Dados e contrato) | — | (vem no `abrir`) | Só leitura. |
 | O que mudou no painel (Ajuda) | — | — | Onde ficou cada coisa do painel antigo; a busca também acha os nomes antigos (entrega 3). |
 | Equipe (Pessoas) | Ver, convidar, remover | 29 `equipe_listar`, `equipe_convidar`, `equipe_remover` (só o dono) | Até 3 pessoas além do dono, em todos os planos (DEC-115). O convite vale 7 dias: a pessoa cria a senha pelo "Criar senha" com o e-mail dela. Remover encerra as sessões e esquece os aparelhos dela na hora. |
@@ -414,6 +414,7 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-093](../decisoes.md#dec-093) · Importação da agenda por planilha, no molde da DEC-040
 - [DEC-470](../decisoes.md#dec-470) · Só conta como lembrada a consulta em que o lembrete saiu; "Sem lembrete" em Hoje e na Agenda
 - [DEC-495](../decisoes.md#dec-495) · A consulta do "Sem lembrete" sem o cifrão que o n8n troca ao montar
+- [DEC-498](../decisoes.md#dec-498) · "Como chamar pelo WhatsApp", em Conta › Assistente de gestão
 - [DEC-329](../decisoes.md#dec-329) · A planilha também aceita a consulta sem telefone; "Sem telefone" em Hoje e na Agenda; o lembrete quando o telefone chega
 - [DEC-328](../decisoes.md#dec-328) · A importação da agenda aceita o arquivo .ics (Google Agenda, Outlook, Calendário do Mac), sem integração com o Google
 - [DEC-099](../decisoes.md#dec-099) · Link de pagamento para a consulta marcada pela equipe, só quando ela pede

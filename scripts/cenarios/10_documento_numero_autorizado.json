@@ -1,0 +1,37 @@
+{
+  "_sobre": "Workflow 10 (DEC-498): a foto de um número autorizado, com o assistente de gestão ligado no WhatsApp. Esperado: não vai à leitura por IA (motivo \"autorizado\").",
+  "inicio": "Ler o documento?",
+  "itens": [
+    {
+      "cliente_id": "CLI-DONO",
+      "dono_whatsapp": "41999998888",
+      "recursos": {
+        "assistente_dono": true,
+        "documentos": true
+      },
+      "assistente_dono_ativa": "SIM",
+      "_painel_aberto": true
+    }
+  ],
+  "fixos": {
+    "Webhook": [
+      {
+        "body": {
+          "sender": {
+            "phone_number": "+5541999998888"
+          }
+        }
+      }
+    ],
+    "Detectar áudio": [
+      {
+        "docTamanho": 1000
+      }
+    ]
+  },
+  "ate": "Ler o documento?",
+  "_espera": [
+    "\"ler\":false",
+    "\"motivo\":\"autorizado\""
+  ]
+}
