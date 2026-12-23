@@ -1,0 +1,25 @@
+{
+  "_sobre": "Workflow 04 (sql/275, DEC-485): com a chave desligada, a tela diz que está desligada e nada é guardado. (antes: psql -f scripts/cenarios/04_central_dados.sql -c \"INSERT INTO pedidos_demonstracao (id, criado_em, nome, clinica, telefone) VALUES (901, now() - interval '1 day', 'Otto', 'Clínica Boa Vereda', '00900000101')\")",
+  "inicio": "Webhook (central)",
+  "itens": [
+    {
+      "body": {
+        "acao": "crm_leads",
+        "dados": {}
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "user-agent": "Mozilla/5.0 (Macintosh) Safari/605.1.15",
+        "x-rxsync-aparelho": "iPad",
+        "x-real-ip": "10.0.0.1",
+        "x-rxsync-sessao": "1111111111111111111111111111111111111111111111111111111111111111"
+      }
+    }
+  ],
+  "seguir": true,
+  "_espera": [
+    "\"desligada\":true",
+    "[]"
+  ],
+  "_depois_sql": "SELECT * FROM crm_leads"
+}

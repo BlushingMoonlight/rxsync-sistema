@@ -17,6 +17,8 @@ INSERT INTO cadastro (cliente_id, nome_exibicao, representante_nome, email, tele
   ('CLI-T218', 'Clínica Teste', 'Bia Exemplo', 't@exemplo.com.br', '41999991218', '', 'Ativo', 'teste', 'SIM', '', to_char(now() - interval '3 days', 'YYYY-MM-DD HH24:MI:SS'), '', '', '', '', '', '2026-12-20'),
   ('CLI-E218', 'Clínica Escolheu', 'Caio Exemplo', 'e@exemplo.com.br', '41999992218', '', 'Em teste', 'teste', 'SIM', '', to_char(now() - interval '3 days', 'YYYY-MM-DD HH24:MI:SS'), '', '', '', 'Essencial', '', ''),
   ('CLI-F218', 'Clínica Fim', 'Duda Exemplo', 'f@exemplo.com.br', '41999993218', '', 'Teste encerrado', 'teste', 'NAO', '', to_char(now() - interval '20 days', 'YYYY-MM-DD HH24:MI:SS'), '', '', '', '', '', '2026-12-01');
+-- quem paga entra em "pagantes"; só estar contratada e no ar, não (sql/272, DEC-484)
+UPDATE cadastro SET asaas_ultimo_pagamento = to_char(now() - interval '10 days', 'YYYY-MM-DD') WHERE cliente_id = 'CLI-P218';
 
 -- as regras
 SELECT pg_temp.ok(rx_plano_nome('Gestao') = 'Gestão' AND rx_plano_nome(' gestao inteligente') = 'Gestão inteligente'

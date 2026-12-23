@@ -550,7 +550,7 @@
     },
     {
       "parameters": {
-        "jsCode": "// DEC-349 (sql/192): o último ramo de cada gatilho (o n8n 1.x roda os ramos de cima para baixo, um inteiro antes do outro,\n// e para no erro). Devolve os nós que rodaram nesta execução: a rodada só conta para a falha aberta cujo nó está entre\n// eles (o caminho dela; o outro gatilho, outra ação do webhook ou o sub-workflow não fecham a falha de um caminho quebrado).\n// NOS: os nós que \"continuam se falhar\", [nó, saída de erro] (0 = o item com o campo error na saída normal; N = a saída de\n// erro N): se um deles falhou, a rodada não é sucesso. TODOS: os nós do workflow. As duas listas são geradas; o\n// verificar.mjs confere. PORTA: a chamada sem assinatura ou token certo nunca conta (DEC-119).\nconst NOS = [[\"Apagar respostas da pré-consulta\", 1], [\"Apagar registro de uso da API\", 1], [\"Apagar registro de avisos\", 1], [\"Apagar fila de avisos de eventos\", 1], [\"Apagar pedidos de envio da API\", 1], [\"Apagar dados da central\", 1], [\"Apagar dados do painel\", 1], [\"Apagar propostas do assistente\", 1], [\"Apagar registro da leitura do orquestrador\", 1], [\"Apagar prazos do sistema\", 1], [\"Ler token do Chatwoot\", 1], [\"Notificar (limpeza falhou)\", 0], [\"Contatos antigos: estado\", 1], [\"Ler contatos antigos\", 1], [\"Contatos antigos: registrar\", 1], [\"Apagar contatos antigos\", 1], [\"Contatos antigos: somar\", 0], [\"Notificar (contatos antigos)\", 0]];\nconst TODOS = [\"Todo dia às 3h13\", \"Apagar respostas da pré-consulta\", \"Apagar registro de uso da API\", \"Apagar registro de avisos\", \"Apagar fila de avisos de eventos\", \"Apagar pedidos de envio da API\", \"Apagar dados da central\", \"Apagar dados do painel\", \"Apagar propostas do assistente\", \"Apagar registro da leitura do orquestrador\", \"Apagar prazos do sistema\", \"Ler token do Chatwoot\", \"Notificar (limpeza falhou)\", \"Contatos antigos: estado\", \"Ler contatos antigos\", \"Contatos antigos: registrar\", \"Apagar contatos antigos\", \"Contatos antigos: somar\", \"Avisar contatos antigos?\", \"Notificar (contatos antigos)\"];\nconst PORTA = () => true;\nif (!PORTA()) return [];\nconst rodou = n => { try { return $(n).isExecuted === true; } catch (e) { return false; } };\nconst falhou = ([n, s]) => {\n  try {\n    const x = $(n);\n    if (!x.isExecuted) return false;\n    return s ? x.all(s).length > 0 : x.all().some(i => i && i.json && typeof i.json === 'object' && 'error' in i.json && Object.keys(i.json).length <= 3);\n  } catch (e) { return false; }\n};\nconst comErro = NOS.filter(falhou).map(([n]) => n);\nconst nos = TODOS.filter(n => rodou(n) && !comErro.includes(n));\nreturn [{ json: { workflow: $workflow.name, execucao: String($execution.id || ''), teve_erro: comErro.length > 0, nos: nos.concat(comErro) } }];"
+        "jsCode": "// DEC-349 (sql/192): o último ramo de cada gatilho (o n8n 1.x roda os ramos de cima para baixo, um inteiro antes do outro,\n// e para no erro). Devolve os nós que rodaram nesta execução: a rodada só conta para a falha aberta cujo nó está entre\n// eles (o caminho dela; o outro gatilho, outra ação do webhook ou o sub-workflow não fecham a falha de um caminho quebrado).\n// NOS: os nós que \"continuam se falhar\", [nó, saída de erro] (0 = o item com o campo error na saída normal; N = a saída de\n// erro N): se um deles falhou, a rodada não é sucesso. TODOS: os nós do workflow. As duas listas são geradas; o\n// verificar.mjs confere. PORTA: a chamada sem assinatura ou token certo nunca conta (DEC-119).\nconst NOS = [[\"Apagar respostas da pré-consulta\", 1], [\"Apagar registro de uso da API\", 1], [\"Apagar registro de avisos\", 1], [\"Apagar fila de avisos de eventos\", 1], [\"Apagar pedidos de envio da API\", 1], [\"Apagar dados da central\", 1], [\"Apagar dados do painel\", 1], [\"Apagar propostas do assistente\", 1], [\"Apagar registro da leitura do orquestrador\", 1], [\"Apagar prazos do sistema\", 1], [\"Ler token do Chatwoot\", 1], [\"Notificar (limpeza falhou)\", 0], [\"Contatos antigos: estado\", 1], [\"Ler contatos antigos\", 1], [\"Contatos antigos: registrar\", 1], [\"Apagar contatos antigos\", 1], [\"Contatos antigos: somar\", 0], [\"Notificar (contatos antigos)\", 0], [\"Apagar prazos do CRM dos leads\", 1]];\nconst TODOS = [\"Todo dia às 3h13\", \"Apagar respostas da pré-consulta\", \"Apagar registro de uso da API\", \"Apagar registro de avisos\", \"Apagar fila de avisos de eventos\", \"Apagar pedidos de envio da API\", \"Apagar dados da central\", \"Apagar dados do painel\", \"Apagar propostas do assistente\", \"Apagar registro da leitura do orquestrador\", \"Apagar prazos do sistema\", \"Ler token do Chatwoot\", \"Notificar (limpeza falhou)\", \"Contatos antigos: estado\", \"Ler contatos antigos\", \"Contatos antigos: registrar\", \"Apagar contatos antigos\", \"Contatos antigos: somar\", \"Avisar contatos antigos?\", \"Notificar (contatos antigos)\", \"Apagar prazos do CRM dos leads\"];\nconst PORTA = () => true;\nif (!PORTA()) return [];\nconst rodou = n => { try { return $(n).isExecuted === true; } catch (e) { return false; } };\nconst falhou = ([n, s]) => {\n  try {\n    const x = $(n);\n    if (!x.isExecuted) return false;\n    return s ? x.all(s).length > 0 : x.all().some(i => i && i.json && typeof i.json === 'object' && 'error' in i.json && Object.keys(i.json).length <= 3);\n  } catch (e) { return false; }\n};\nconst comErro = NOS.filter(falhou).map(([n]) => n);\nconst nos = TODOS.filter(n => rodou(n) && !comErro.includes(n));\nreturn [{ json: { workflow: $workflow.name, execucao: String($execution.id || ''), teve_erro: comErro.length > 0, nos: nos.concat(comErro) } }];"
       },
       "id": "726ec5f8-1a8a-5517-9e0a-b4b408727826",
       "name": "Conferir erros da rodada",
@@ -580,6 +580,28 @@
       ],
       "executeOnce": true,
       "onError": "continueRegularOutput",
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
+    },
+    {
+      "id": "89ecf907-e5d6-55af-b2ca-aca4652dc40c",
+      "name": "Apagar prazos do CRM dos leads",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "onError": "continueErrorOutput",
+      "position": [
+        224,
+        1200
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- O CRM dos leads (sql/273, DEC-485): sai quem está há 6 meses sem contato, o que a Maria contou há mais de 90 dias de quem veio\n-- pelo site, e quem perdeu a fonte no prazo dela. Num nó só dele: se falhar, as outras limpezas seguem.\nSELECT rx_crm_limpar() AS apagados;",
+        "options": {}
+      },
       "credentials": {
         "postgres": {
           "id": "y4Xsufqpm5xfLr96",
@@ -644,6 +666,11 @@
           },
           {
             "node": "Apagar registro da leitura do orquestrador",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Apagar prazos do CRM dos leads",
             "type": "main",
             "index": 0
           },
@@ -887,6 +914,18 @@
       ]
     },
     "Apagar registro da leitura do orquestrador": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Notificar (limpeza falhou)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Apagar prazos do CRM dos leads": {
       "main": [
         [],
         [
