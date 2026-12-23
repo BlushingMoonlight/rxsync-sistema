@@ -10,9 +10,13 @@ SET LOCAL statement_timeout = '60s';
 --   3) o lead do teste com o nome na Central (rx_leads_fontes, copiada do sql/229) e no aviso à Maria (rx_maria_evento,
 --      copiada do sql/188), sem a clínica de exemplo, quem atende nela nem a especialidade que a pessoa pediu fazendo o
 --      papel do paciente;
---   4) a Política 2026-12-v42 (seções 3 e 9): a v41 continua aceita, para quem abriu a página de criar a conta antes.
--- Quem usa: o 40 (o teste), o 04 (Central › Leads), o 44 (o aviso à Maria) e o 20 (o criar a conta).
--- Quem recriar a rx_leads_fontes, a rx_maria_evento ou a rx_politica_vigente depois parte daqui.
+--   4) mini_teste.aceite_whatsapp_politica: a versão da Política que valia no aceite;
+--   5) a rx_central_tela_funil_completo (Análise › Crescimento, copiada do sql/109) com o nome da especialidade e "Não disse",
+--      nunca a chave;
+--   6) a Política 2026-12-v42 (seções 3, 5, 6 e 9): a v41 continua aceita, para quem abriu a página de criar a conta antes.
+-- Quem usa: o 40 (o teste), o 04 (Central › Leads e Análise), o 44 (o aviso à Maria) e o 20 (o criar a conta).
+-- Quem recriar a rx_leads_fontes, a rx_maria_evento, a rx_central_tela_funil_completo ou a rx_politica_vigente depois parte
+-- daqui.
 -- Pode rodar de novo: sim. Apaga dado: não. Os testes já feitos ficam como estão, sem nome.
 -- =====================================================================================================================
 SET client_min_messages = warning;
@@ -20,6 +24,8 @@ SET client_min_messages = warning;
 -- ============================================================ 1) o nome
 ALTER TABLE mini_teste ADD COLUMN IF NOT EXISTS nome text NOT NULL DEFAULT '';  -- o nome de quem testa (DEC-475)
 COMMENT ON COLUMN mini_teste.nome IS 'O nome que a pessoa deu na conversa do teste, até 60 letras; vazio nos testes de antes (sql/265, DEC-475).';
+ALTER TABLE mini_teste ADD COLUMN IF NOT EXISTS aceite_whatsapp_politica text NOT NULL DEFAULT '';  -- a versão da Política no aceite (DEC-475)
+COMMENT ON COLUMN mini_teste.aceite_whatsapp_politica IS 'A versão da Política que a página mostrou quando a pessoa marcou a caixa do WhatsApp (só uma das aceitas na rx_politica_vigente); vazia sem a caixa e nos testes de antes (sql/265, DEC-475).';
 COMMENT ON COLUMN mini_teste.clinica IS 'O nome da clínica do visitante, nos testes de antes; vazio desde o sql/265: a clínica do teste é a de exemplo, no config (DEC-475).';
 COMMENT ON COLUMN mini_teste.especialidade IS 'A especialidade que a pessoa pediu no teste (a chave, como pediatria); nao_disse enquanto não disser (sql/265). Antes, a da clínica do visitante.';
 
@@ -39,10 +45,11 @@ BEGIN
     INTO v_tel, v_ip, v_total FROM mini_teste m WHERE m.criado_em > now() - interval '24 hours';
   IF v_tel < 3 AND v_ip < 8 AND v_total < 300 THEN
     INSERT INTO mini_teste (telefone, clinica, especialidade, profissionais, config, agenda, origem, ip_hash,
-                            aceite_whatsapp, aceite_whatsapp_em, aceite_whatsapp_texto, nome)   -- sql/265: o nome
+                            aceite_whatsapp, aceite_whatsapp_em, aceite_whatsapp_texto, nome, aceite_whatsapp_politica)   -- sql/265: o nome e a versão da Política
     VALUES (p_telefone, p_clinica, p_especialidade, p_profissionais, p_config, p_agenda, p_origem, v_hash,
             v_aceite, CASE WHEN v_aceite THEN now() END, CASE WHEN v_aceite THEN left(COALESCE(p_aceite->>'texto', ''), 300) ELSE '' END,
-            left(btrim(COALESCE(p_nome, '')), 60))
+            left(btrim(COALESCE(p_nome, '')), 60),
+            CASE WHEN v_aceite AND rx_politica_vigente()->'aceitas' ? (p_aceite->>'politica') THEN p_aceite->>'politica' ELSE '' END)
     RETURNING mini_teste.id INTO v_id;
   ELSIF v_total >= 300 THEN
     -- Teto de 300 testes em 24 horas: o primeiro pedido recusado do dia (horário de Brasília) manda o aviso interno (sql/024).
@@ -51,7 +58,7 @@ BEGIN
   END IF;
   RETURN QUERY SELECT v_id::text, v_tel, v_ip, v_total, COALESCE(v_teto, false);
 END $$;
-COMMENT ON FUNCTION rx_mini_teste_criar(text, text, text, jsonb, jsonb, jsonb, text, text, jsonb, text) IS 'Workflow 40: cria o teste ao vivo com os limites (3 por WhatsApp, 8 por IP, 300 por dia), a caixa do WhatsApp (p_aceite: {aceite: SIM, texto}) e o nome de quem testa; sql/059, sql/110, sql/121 (DEC-259), sql/265 (DEC-475).';
+COMMENT ON FUNCTION rx_mini_teste_criar(text, text, text, jsonb, jsonb, jsonb, text, text, jsonb, text) IS 'Workflow 40: cria o teste ao vivo com os limites (3 por WhatsApp, 8 por IP, 300 por dia), a caixa do WhatsApp (p_aceite: {aceite: SIM, texto, politica}) e o nome de quem testa; sql/059, sql/110, sql/121 (DEC-259), sql/265 (DEC-475).';
 
 -- (cópia do sql/059, com o nome)
 CREATE OR REPLACE FUNCTION rx_mini_teste_reservar(p_id uuid) RETURNS TABLE (sessao json, n_antes int, viva boolean, sem_chamadas boolean)
@@ -223,7 +230,38 @@ EXCEPTION WHEN OTHERS THEN
 END $$;
 COMMENT ON FUNCTION rx_maria_evento(text, text) IS 'Grava na maria_saida o evento do tipo para o código: o lead novo (ficha.iniciada, formulario.enviado, mini_teste.concluido) sempre que a URL e a chave da Maria existirem (DEC-261); os outros tipos, se estiverem ligados na maria_eventos; o chat.iniciado com a base legal do pedido do titular (sql/143, DEC-291) e o canal "suporte" quando veio do ?suporte=1 (sql/188, DEC-344); um por tipo e código; nunca dá erro (sql/122, sql/123, sql/125, sql/135, sql/143 e sql/188); o teste ao vivo com o nome da pessoa e sem a clínica de exemplo (sql/265, DEC-475).';
 
--- ============================================================ 4) a Política v42
+-- ============================================================ 4) Análise › Crescimento: o nome da especialidade
+-- (cópia do sql/109; o trecho marcado "sql/265")
+CREATE OR REPLACE FUNCTION rx_central_tela_funil_completo()
+ RETURNS jsonb
+ LANGUAGE sql
+ STABLE
+AS $$
+  WITH c AS (SELECT c.*, rx_central_nome(c) AS nome FROM cadastro c WHERE COALESCE(btrim(c.interna), '') <> 'SIM')
+  SELECT jsonb_build_object(
+    'funil_90d', rx_central_funil_dias(90),
+    'mini_teste_por_origem_90d', (SELECT COALESCE(jsonb_agg(jsonb_build_object('origem', o, 'testes', n, 'com_consulta', a) ORDER BY n DESC), '[]') FROM (
+       SELECT COALESCE(NULLIF(left(regexp_replace(COALESCE(origem, ''), '^https?://', ''), 60), ''), '(sem origem)') AS o,
+              count(*) AS n, count(*) FILTER (WHERE agendamento IS NOT NULL) AS a
+         FROM mini_teste WHERE criado_em > now() - interval '90 days' GROUP BY 1 ORDER BY 2 DESC LIMIT 20) t),
+    'mini_teste_por_especialidade_90d', (SELECT COALESCE(jsonb_object_agg(e, n), '{}') FROM (   -- sql/265: o nome da especialidade, nunca a chave
+       SELECT COALESCE(NULLIF(config->>'rotulo', ''), CASE WHEN especialidade IN ('', 'nao_disse') THEN 'Não disse' ELSE especialidade END) AS e,
+              count(*) AS n FROM mini_teste WHERE criado_em > now() - interval '90 days' GROUP BY 1) t),
+    'cadastros_por_origem', (SELECT COALESCE(jsonb_agg(jsonb_build_object('origem', o, 'cadastros', n) ORDER BY n DESC), '[]') FROM (
+       SELECT COALESCE(NULLIF(left(btrim(COALESCE(_origem, '')), 60), ''), '(sem origem)') AS o, count(*) AS n FROM c GROUP BY 1) t),   -- sql/109 (DEC-224): a origem como veio, sem agrupar
+    'testes_que_viraram_contrato', (SELECT count(*) FROM c WHERE lower(btrim(modalidade)) = 'contratado' AND btrim(trial_fim) <> ''),
+    'testes_encerrados_sem_contrato', (SELECT count(*) FROM c WHERE lower(btrim(modalidade)) = 'teste' AND btrim(status) IN ('Teste encerrado', 'Dados apagados')),
+    'dias_ate_go_live_media', (SELECT round(avg(rx_central_dia(data_golive) - rx_central_dia(data_aceite)), 1) FROM c
+                                WHERE rx_central_dia(data_golive) IS NOT NULL AND rx_central_dia(data_aceite) IS NOT NULL),
+    'cadastros_parados', (SELECT COALESCE(jsonb_agg(jsonb_build_object('cliente_id', cliente_id, 'nome', nome, 'status', btrim(status),
+                            'aceite', rx_central_dia(data_aceite), 'dias', rx_central_hoje() - rx_central_dia(data_aceite)) ORDER BY rx_central_dia(data_aceite)), '[]')
+                            FROM c WHERE btrim(data_golive) = '' AND btrim(status) IN ('Pago', 'Aguardando dados', 'Em implantação', 'Aceite registrado')
+                              AND rx_central_dia(data_aceite) < rx_central_hoje() - 14),
+    'onboarding_vencido', (SELECT COALESCE(jsonb_agg(jsonb_build_object('cliente_id', cliente_id, 'nome', nome, 'venceu', rx_central_dia(onboarding_expira))), '[]')
+                             FROM c WHERE btrim(status) = 'Aguardando dados' AND rx_central_dia(onboarding_expira) < rx_central_hoje()));
+$$;
+
+-- ============================================================ 5) a Política v42
 CREATE OR REPLACE FUNCTION rx_politica_vigente() RETURNS jsonb LANGUAGE sql STABLE AS $$
   SELECT jsonb_build_object('versao', '2026-12-v42', 'aceitas', '["2026-12-v41", "2026-12-v42"]'::jsonb);
 $$;

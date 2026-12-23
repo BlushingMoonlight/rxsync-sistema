@@ -1,0 +1,183 @@
+{
+  "_sobre": "Workflow 10 (DEC-461): o envio da resposta falha uma vez: ele nunca tenta de novo, porque o paciente poderia receber em dobro. Clínica e paciente inventados. (antes: psql -c \"INSERT INTO config_segredos (nome, valor) VALUES ('chatwoot_webhook_segredo', 'segredo-de-teste')\" -c \"UPDATE config_segredos SET valor = 'recusar' WHERE nome = 'chatwoot_webhook_modo'\" -c \"INSERT INTO cadastro (cliente_id, nome_exibicao, plano, status, ativo, inbox_id, inbox_id_whatsapp, instancia_evolution, numero_whatsapp, chave_interna, data_golive, modalidade) VALUES ('CLI-E2E', 'Clínica Ponta a Ponta', 'Gestão', 'Ativo', 'SIM', '881', '881', 'cli-e2e', '5541900009999', 'E2eabcdefghijkmnopqrstuvwxy', '2026-11-01', 'contratado')\")",
+  "inicio": "Webhook",
+  "itens": [
+    {
+      "body": {
+        "event": "message_created",
+        "message_type": "incoming",
+        "id": 9101,
+        "source_id": "WAID:E2E0001",
+        "content": "Vocês atendem aos sábados?",
+        "account": {
+          "id": 1
+        },
+        "inbox": {
+          "id": 881
+        },
+        "conversation": {
+          "id": 7101,
+          "meta": {
+            "assignee": null,
+            "sender": {
+              "phone_number": "+5541900000101",
+              "identifier": "5541900000101@s.whatsapp.net",
+              "name": "Paciente Teste"
+            }
+          }
+        },
+        "sender": {
+          "phone_number": "+5541900000101",
+          "identifier": "5541900000101@s.whatsapp.net",
+          "name": "Paciente Teste"
+        }
+      },
+      "headers": {
+        "content-type": "application/json"
+      },
+      "_assinar": "segredo-de-teste"
+    }
+  ],
+  "simular": {
+    "Perguntar à IA": [
+      {
+        "provedor": "claude",
+        "modelo": "claude-sonnet-5-5",
+        "resposta": {
+          "statusCode": 200,
+          "body": {
+            "model": "claude-sonnet-5-5",
+            "choices": [
+              {
+                "message": {
+                  "role": "assistant",
+                  "content": "Atendemos aos sábados, das 8h às 12h.",
+                  "_claude": [
+                    {
+                      "type": "text",
+                      "text": "Atendemos aos sábados, das 8h às 12h."
+                    }
+                  ]
+                }
+              }
+            ],
+            "usage": {}
+          }
+        }
+      }
+    ],
+    "Conferir última": [
+      {
+        "payload": [
+          {
+            "id": 9099,
+            "message_type": 0,
+            "content": "Oi",
+            "created_at": "@EPOCHH-1@"
+          },
+          {
+            "id": 9100,
+            "message_type": 1,
+            "content": "Oi! Como posso ajudar?",
+            "created_at": "@EPOCHH-1@",
+            "sender": {
+              "type": "user",
+              "name": "Assistente RXSync"
+            }
+          },
+          {
+            "id": 9101,
+            "message_type": 0,
+            "content": "Vocês atendem aos sábados?",
+            "created_at": "@EPOCH-0@"
+          }
+        ]
+      }
+    ],
+    "Buscar mensagem na Evolution": [
+      {
+        "messages": {
+          "records": [
+            {
+              "key": {
+                "id": "E2E0001",
+                "fromMe": false
+              },
+              "messageTimestamp": "@EPOCH+0@"
+            }
+          ]
+        }
+      }
+    ],
+    "Conferir antes de enviar": [
+      {
+        "payload": [
+          {
+            "id": 9099,
+            "message_type": 0,
+            "content": "Oi",
+            "created_at": "@EPOCHH-1@"
+          },
+          {
+            "id": 9100,
+            "message_type": 1,
+            "content": "Oi! Como posso ajudar?",
+            "created_at": "@EPOCHH-1@",
+            "sender": {
+              "type": "user",
+              "name": "Assistente RXSync"
+            }
+          },
+          {
+            "id": 9101,
+            "message_type": 0,
+            "content": "Vocês atendem aos sábados?",
+            "created_at": "@EPOCH-0@"
+          }
+        ]
+      }
+    ],
+    "Buscar histórico": [
+      {
+        "payload": [
+          {
+            "id": 9099,
+            "message_type": 0,
+            "content": "Oi",
+            "created_at": "@EPOCHH-1@"
+          },
+          {
+            "id": 9100,
+            "message_type": 1,
+            "content": "Oi! Como posso ajudar?",
+            "created_at": "@EPOCHH-1@",
+            "sender": {
+              "type": "user",
+              "name": "Assistente RXSync"
+            }
+          },
+          {
+            "id": 9101,
+            "message_type": 0,
+            "content": "Vocês atendem aos sábados?",
+            "created_at": "@EPOCH-0@"
+          }
+        ]
+      }
+    ]
+  },
+  "mostrar_corpo_http": true,
+  "ecoar_entrada": [
+    "pedido",
+    "estado"
+  ],
+  "falhar_vezes": {
+    "Enviar resposta no Chatwoot": 1
+  },
+  "_espera": [
+    "❌ Erro: o nó \"Enviar resposta no Chatwoot\" falhou (falha simulada na tentativa 1 de 1)"
+  ],
+  "_nao_espera": [
+    "Atendemos aos sábados, das 8h às 12h. ×"
+  ]
+}

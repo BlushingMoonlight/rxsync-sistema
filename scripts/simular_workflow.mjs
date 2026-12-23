@@ -33,7 +33,8 @@
 //       começa no meio do workflow. cenario.json: {"inicio": "Nó", "itens": [{...}], "ate": "Nó",
 //       "fixos": {"Nó já rodado": [{...}]}}: "inicio" recebe "itens"; "fixos" são as saídas de nós de antes
 //       que o código consulta com $('Nó'); para depois de rodar "ate" e mostra a saída dele. O cenário também aceita
-//       "falhar": ["Nó", ...] e "seguir": true. "inicio" pode ser o próprio gatilho (webhook, erro, horário, sub-workflow).
+//       "falhar": ["Nó", ...] (falha sempre), "falhar_vezes": {"Nó": 2} (falha as 2 primeiras tentativas; quantas ele tem é a
+//       regra do nó, retryOnFail) e "seguir": true. "inicio" pode ser o próprio gatilho (webhook, erro, horário, sub-workflow).
 //       "simular": {"Nó": [{...}]} dá a resposta de um nó HTTP, de sub-workflow ou do agente de IA (que aqui não saem): por exemplo, o que
 //       a Evolution devolveria. Sem isso, o nó devolve {simulado: 'http'} (ou 'subworkflow').
 //       "http": {"POST /paymentLinks": {"statusCode": 200, "body": {...}}} responde as chamadas que um nó Code faz com
@@ -110,6 +111,8 @@ if (!arquivo || (!corpo && !cenario)) {
 }
 const origem = opcao('origem') || 'rxsync-site-2026';
 const falhas = new Set([...args.filter(a => a.startsWith('--falhar=')).map(a => a.slice(9)), ...((cenario || {}).falhar || [])]);
+// "falhar_vezes": {"Nó": N}: as N primeiras tentativas do nó falham; as novas tentativas são as do próprio nó (retryOnFail).
+const falharVezes = { ...((cenario || {}).falhar_vezes || {}) };
 const seguir = args.includes('--seguir') || !!(cenario || {}).seguir;
 const httpSimulado = [];
 // this.helpers.httpRequest dos nós Code: nunca sai para a internet (ver "http" no cenário).
@@ -420,8 +423,14 @@ try {
       empilhar(pilha, nome, [entrada]);
       continue;
     }
-    let r, falhou = '';
+    let r, falhou = '', tentou = 1;
     try {
+      const vezesNo = n.retryOnFail ? Math.min(Math.max(n.maxTries || 3, 2), 5) : 1;   // os limites do n8n: de 2 a 5
+      while (falharVezes[nome] > 0) {
+        falharVezes[nome]--;
+        if (tentou >= vezesNo) throw new Error(`falha simulada na tentativa ${tentou} de ${vezesNo}`);
+        tentou++;
+      }
       if (falhas.has(nome)) throw new Error('falha simulada (--falhar)');
       r = await rodarNo(n, entrada);
     } catch (e) {
@@ -442,7 +451,7 @@ try {
     });
     const usadas = r.porSaida.map((x, i) => (x && x.length ? i : -1)).filter(i => i >= 0);
     const info = `${r.vezes > 1 ? ` ×${r.vezes}` : ''}${tipo === 'if' || tipo === 'switch' ? ` [saída ${usadas.join(',') || 'nenhuma'}]` : ''}`;
-    caminho.push(nome + info + (falhou ? ' ✗ FALHOU, seguiu' + (n.onError === 'continueErrorOutput' ? ' pela saída de erro' : '') : '') + (r.simulado ? ' (simulado)' : ''));
+    caminho.push(nome + info + (falhou ? ' ✗ FALHOU, seguiu' + (n.onError === 'continueErrorOutput' ? ' pela saída de erro' : '') : '') + (r.simulado ? ' (simulado)' : '') + (tentou > 1 && !falhou ? ` (na ${tentou}ª tentativa)` : ''));
     if (cenario && nome === cenario.ate) { parada = nome; break; }
     empilhar(pilha, nome, r.porSaida);
   }

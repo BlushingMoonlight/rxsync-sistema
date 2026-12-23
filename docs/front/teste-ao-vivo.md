@@ -25,7 +25,8 @@ flowchart TD
   L -->|sim| F
   L -->|não| I[A IA responde à primeira mensagem,<br/>na especialidade pedida]
   I -->|até 5 mensagens| M[Consulta de exemplo marcada]
-  M --> F[Começar 7 dias grátis<br/>ou falar com uma pessoa]
+  M --> F[Começar 7 dias grátis, falar com<br/>uma pessoa ou fazer outro teste]
+  F -->|fazer outro teste| A
   I -->|recarregou a página| I
   I -->|passou de 6 horas| C
 ```
@@ -40,12 +41,18 @@ e 1 botão); até a primeira resposta da IA: 1 sugestão, 2 campos, a caixa e 1 
 |---|---|---|
 | Ao chegar | a assistente | Oi! Sou a assistente virtual da Clínica Vila Modelo. O que você quer marcar? Pode ser odontologia, pediatria, fisioterapia ou outra especialidade. |
 | Depois da primeira mensagem | a assistente | Certo, já vejo isso para você. Antes, me diz o seu nome e o seu WhatsApp? |
-| No pedido | a página | Para que serve: a RXSync fala com você sobre este teste. O teste só continua com o nome, o WhatsApp e o aceite. Para parar depois, responda "pare". |
+| No pedido | a página | Para que serve: a RXSync fala com você sobre este teste e a RXSync. O teste só continua com o nome, o WhatsApp e o aceite. Para parar depois, responda "pare". |
 | Número inválido | a página | Esse número não parece um WhatsApp com DDD. |
 | Sem a caixa | a página | Para continuar, marque a caixa do WhatsApp. Se não quiser, toque em "Prefiro não informar". |
 | Recusou | a assistente | Tudo bem. Sem o contato, o teste para aqui, e nada do que você escreveu foi enviado nem guardado. |
+| Recusou, depois de um teste já feito | a assistente | Tudo bem. Sem o contato, não começa outro teste. A conversa do anterior fica guardada por até 90 dias; para apagar antes, escreva para contato@rxsync.com.br. |
 | Urgência | a assistente | Se isso está acontecendo agora, ligue 192 (SAMU) ou vá ao pronto-socorro mais próximo. Se você pensa em se machucar, ligue 188 (CVV), a qualquer hora. Este é um teste: ninguém da saúde acompanha esta conversa. |
-| Passou de 6 horas | a página | O teste anterior venceu. Confirme o contato para começar outro. |
+| Passou de 6 horas | a página | O teste anterior passou de 6 horas e venceu. Para começar outro, confirme o seu nome e o seu WhatsApp. |
+
+**A urgência** vale para toda mensagem, também no meio do teste: o site confere antes de mandar, e a mensagem nem sai do
+navegador; o 40 confere de novo, antes do limite, do teste vencido e da IA, que nem é chamada. A resposta é sempre o texto
+fixo. A lista é a mesma nos dois (o trecho "URGÊNCIA" do `index.html` e do "Montar conversa"), e os casos, com as frases
+comuns que não podem disparar, estão no `scripts/urgencia_casos.json` dos dois repositórios.
 
 ## A clínica de exemplo
 
@@ -68,4 +75,4 @@ responde com os serviços cadastrados, e oferece a clínica geral.
 
 A escolha do Jean (pedir logo depois da primeira mensagem, antes da resposta da IA) é mais cedo do que essas fontes
 sugerem. O Analytics conta cada passo para comparar: `mini_teste_primeira_mensagem`, `mini_teste_recusou`,
-`mini_teste_inicio`, `mini_teste_mensagem`, `mini_teste_agendou` e `mini_teste_limite`.
+`mini_teste_inicio`, `mini_teste_mensagem`, `mini_teste_agendou`, `mini_teste_limite` e `mini_teste_outro`.

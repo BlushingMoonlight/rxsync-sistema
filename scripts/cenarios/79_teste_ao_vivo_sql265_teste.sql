@@ -11,10 +11,10 @@ INSERT INTO config_segredos (nome, valor) VALUES ('maria_url', 'https://maria.ex
 
 -- 1) Criar: com o nome (10 parâmetros) e como o 40 de antes da publicação (9).
 CREATE TEMP TABLE t AS SELECT
-  (SELECT id FROM rx_mini_teste_criar('5548984125901', '', 'nao_disse', '["Dra. Helena"]', '{"clinica": "Clínica Vila Modelo", "areas": []}', '{}', 'https://rxsync.com.br/', '200.1.1.1', '{"aceite": "SIM", "texto": "o texto"}', '  Ana Beatriz ')) AS novo,
+  (SELECT id FROM rx_mini_teste_criar('5548984125901', '', 'nao_disse', '["Dra. Helena"]', '{"clinica": "Clínica Vila Modelo", "areas": []}', '{}', 'https://rxsync.com.br/', '200.1.1.1', '{"aceite": "SIM", "texto": "o texto", "politica": "2026-12-v42"}', '  Ana Beatriz ')) AS novo,
   (SELECT id FROM rx_mini_teste_criar('5548984125902', 'Clínica Inventada', 'cardiologia', '["Dra. Ana"]', '{"rotulo": "Cardiologia"}', '{}', '/', '200.1.1.2', '{}')) AS antigo;
-SELECT pg_temp.ok((SELECT m.nome = 'Ana Beatriz' AND m.clinica = '' AND m.aceite_whatsapp AND m.aceite_whatsapp_texto = 'o texto' FROM mini_teste m, t WHERE m.id::text = t.novo), 'grava o nome e o aceite, sem clínica');
-SELECT pg_temp.ok((SELECT m.nome = '' AND m.clinica = 'Clínica Inventada' FROM mini_teste m, t WHERE m.id::text = t.antigo), 'a chamada de 9 parâmetros continua valendo');
+SELECT pg_temp.ok((SELECT m.nome = 'Ana Beatriz' AND m.clinica = '' AND m.aceite_whatsapp AND m.aceite_whatsapp_texto = 'o texto' AND m.aceite_whatsapp_politica = '2026-12-v42' FROM mini_teste m, t WHERE m.id::text = t.novo), 'grava o nome, o aceite e a versão da Política, sem clínica');
+SELECT pg_temp.ok((SELECT m.nome = '' AND m.clinica = 'Clínica Inventada' AND m.aceite_whatsapp_politica = '' FROM mini_teste m, t WHERE m.id::text = t.antigo), 'a chamada de 9 parâmetros continua valendo');
 SELECT pg_temp.ok((SELECT r.sessao->>'nome' = 'Ana Beatriz' FROM t, rx_mini_teste_reservar(t.novo::uuid) r), 'a reserva devolve o nome para a assistente');
 
 -- 2) Os limites continuam: 3 por WhatsApp em 24 horas e 8 por IP.
@@ -26,6 +26,9 @@ SELECT pg_temp.ok((SELECT id IS NULL AND por_ip = 8 FROM rx_mini_teste_criar('55
 -- 3) A Central: o nome, sem clínica e sem a chave "nao_disse"; depois, a especialidade pedida.
 SELECT pg_temp.ok((SELECT f.nome = 'Ana Beatriz' AND f.clinica IS NULL AND f.detalhe->>'especialidade' IS NULL FROM rx_leads_fontes() f, t WHERE f.fonte = 'teste' AND f.ref = t.novo), 'o lead sai com o nome, sem clínica');
 SELECT pg_temp.ok((SELECT f.nome IS NULL AND f.clinica = 'Clínica Inventada' AND f.detalhe->>'especialidade' = 'Cardiologia' FROM rx_leads_fontes() f, t WHERE f.fonte = 'teste' AND f.ref = t.antigo), 'o lead do teste de antes fica como era');
+SELECT pg_temp.ok((SELECT (d->>'Não disse')::int > 0 AND (d->>'Cardiologia')::int = 1 AND NOT d ? 'nao_disse' FROM (SELECT rx_central_tela_funil_completo()->'mini_teste_por_especialidade_90d' AS d) x), 'Análise › Crescimento: o nome da especialidade e "Não disse", nunca a chave');
+CREATE TEMP TABLE velha AS SELECT id FROM rx_mini_teste_criar('5548984125977', '', 'nao_disse', '[]', '{}', '{}', '/', '200.1.1.77', '{"aceite": "SIM", "politica": "2020-01-v1"}', 'Ana');
+SELECT pg_temp.ok((SELECT m.aceite_whatsapp AND m.aceite_whatsapp_politica = '' FROM mini_teste m, velha v WHERE m.id::text = v.id), 'versão da Política que não vale não é gravada');
 
 -- 4) A Maria: o nome e o telefone; nunca a clínica de exemplo, quem atende nela nem a especialidade do papel de paciente.
 UPDATE mini_teste SET n_msgs = 5, especialidade = 'pediatria', config = config || '{"rotulo": "Pediatria"}' FROM t WHERE id::text IN (t.novo, t.antigo);
