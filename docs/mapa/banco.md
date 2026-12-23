@@ -486,7 +486,7 @@ exportar os dados.
 | `rx_central_novo_codigo`, `rx_central_codigo_conferir`, `rx_central_senha_limite` | Sorteia e confere o código de 6 dígitos; limites de "Esqueci a senha" | 028 | funções da Central |
 | `rx_central_tela_*` | Uma por tela (início, clientes, ficha, dinheiro, uso, sistema, avisos, funil, sessões, funil completo, registro, chaves da API, agregados) | 027 (ficha + 029) | `rx_central` |
 | `rx_central_editar` | Edições da fase 3 (limites, onboarding, chaves da API, avisos de eventos, desfazer) | 027 | `rx_central` |
-| `rx_central_aviso_gravar`, `rx_central_falha_gravar`, `rx_central_pedido_gravar` | Gravações do 02, do 01 e do 41 | 027 | 02, 01, 41 |
+| `rx_central_aviso_gravar`, `rx_central_falha_registrar`, `rx_central_pedido_gravar` | Gravações do 02, do 01 e do 41 | 027 (a do 01, 189) | 02, 01, 41 |
 | `rx_central_whatsapp_gravar`, `rx_central_github_gravar`, `rx_central_foto_dia` | Coleta (a `rx_central_whatsapp_gravar` de novo no 120, com o motivo) | 027, 120 | 05 |
 | `rx_central_limpar` | Prazos da Central (de 056 a 101, também chamava a `rx_demonstracao_limpar`; sem ela desde o `sql/102`, DEC-214) | 027 (+ 028, 029, 041, 048, 056, 102) | 03 |
 | `rx_central_reiniciar` | Desbloqueio de emergência (apaga a senha; "Criar senha" de novo pelo código no e-mail de cadastro) | 027 (+ 028) | só um SQL novo num PR |
@@ -1167,6 +1167,7 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-093](../decisoes.md#dec-093) · Importação da agenda por planilha, no molde da DEC-040
 - [DEC-472](../decisoes.md#dec-472) · Sai a `rx_onboarding_preparar` (`sql/270`), com o workflow 22; nenhuma coluna nem dado sai
 - [DEC-329](../decisoes.md#dec-329) · A planilha também aceita a consulta sem telefone; o gatilho que liga o lembrete quando o telefone chega (`sql/175`)
+- [DEC-473](../decisoes.md#dec-473) · Saem a `rx_contratacao_chave_nova`, a `rx_contratacao_link` e a `rx_central_falha_gravar`, que ninguém chama (`sql/271`); as colunas ficam
 - [DEC-328](../decisoes.md#dec-328) · A importação da agenda aceita o arquivo .ics; a consulta sem telefone entra sem paciente e sem lembrete (`sql/174`)
 - [DEC-095](../decisoes.md#dec-095) · Central com Face ID (passkey): substituída pela DEC-109
 - [DEC-109](../decisoes.md#dec-109) · Central sem Face ID: "Lembrar este aparelho" depois da senha + código, como no painel

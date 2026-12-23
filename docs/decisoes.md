@@ -322,6 +322,7 @@ correspondente.
 | [DEC-283](#dec-283) | O pagar do cadastro progressivo (o CP-4, `sql/137`): a conta em teste sem plano escolhe o plano e passa os dados de quem paga em Conta › Plano e pagamento › "Escolher o plano"; o valor da tabela `precos`; a cobrança pelo mesmo pedido ao 30 do "pagar o teste"; o caminho de hoje igual | vigente | — |
 | [DEC-284](#dec-284) | As respostas do Jean de 06/12/2026: as Q-RN-1 a Q-RN-3 da assistente das clínicas (DEC-282) e as Q-CP4-1 a Q-CP4-5 do pagar (DEC-283) ficam com as sugestões | vigente (substituída em parte pela DEC-307: com a equipe, a resposta repetida vira uma variação curta em vez de nada) | — |
 | [DEC-285](#dec-285) | O CP-3 do cadastro progressivo: o contratar só cria a conta (o D1 e o D2), o painel abre no primeiro acesso ("Sobre a clínica" e "Conectar o WhatsApp", `sql/138`), os links sem o plano e a Política v30 | vigente | — |
+| [DEC-473](#dec-473) | Sai o caminho `/link-pagamento` do 30, que só a página de contratação antiga chamava, e três funções sem uso (`sql/271`); o `/cobrar-agora` e as colunas `contratacao_chave_*` ficam | vigente | DEC-182 (muda em parte), DEC-281 (muda em parte) |
 | [DEC-286](#dec-286) | Os Termos v12 (a resposta do Jean à Q-CP3-10): o contratar novo como ele é (1.1 sem CPF nem CNPJ e com o aceite único, 1.3 o registro que o código guarda, 4.13 um teste por WhatsApp, o painel também só com um código no e-mail; o topo, 1.2, 1.6, 4.5, 4.9, 4.11 e 7.8 sem o contratar anterior); a chave `termos_v12` (`sql/139`) e o e-mail de 30 dias às clínicas | vigente (a chave e o e-mail à mão: substituída em parte pela DEC-290) | — |
 | [DEC-287](#dec-287) | O desenho do programa de indicação (a linha 17c do plano da Maria): o código e o link por clínica, os 15% na primeira mensalidade, o mês grátis depois do pagamento e dos 7 dias, a Central, o painel e a Maria, para o Jean aprovar; o código só depois do ok | vigente (o desenho foi aprovado e as questões respondidas: substituída no "o código espera o ok" pela DEC-297) | — |
 | [DEC-288](#dec-288) | O Chatwoot sai do site (o passo 16 do plano da Maria): o chat da equipe e o `?suporte=1` pelo Chatwoot, o nó "Apagar chat do site" do 03 e a Política v38 (`sql/187`); o chat do site é só o da Maria, que já recebe pelo `rxsync.chat` | vigente | — |
@@ -12805,6 +12806,24 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
 - **Código antigo:** nenhum.
 - **Origem:** o item 223 da saas-standards#88; o Jean delegou a decisão ao orquestrador.
 - **Mapa:** [sistema](mapa/sistema.md)
+
+### DEC-473
+**Sai o `/link-pagamento` do 30 e três funções que ninguém chama**
+- **Data:** 23/12/2026.
+- **Contexto:** o `contratar.html` perguntava ao 30, pelo `/link-pagamento`, se o link de pagamento já estava pronto. A chamada
+  saiu do site em 06/12/2026 (a [DEC-285](#dec-285)). O pente fino de 23/12/2026 procurou de novo no site, no painel, na
+  Central, nos workflows, nas funções do banco, nas Actions, na Maria e na AVX: ninguém chama. Também sem quem chame: a
+  `rx_contratacao_chave_nova` e a `rx_contratacao_link` (sem quem sorteie a chave, a segunda só responde vazio) e a
+  `rx_central_falha_gravar` (o 01 usa a `rx_central_falha_registrar` desde o `sql/189`).
+- **Decisão:** saem os 4 nós e a nota do 30, os dois cenários deles e as três funções (`sql/271`, sem CASCADE).
+- **Ficam:** o `/cobrar-agora` (o 24 chama), o relógio de 15 minutos, o `/asaas`, e as colunas `contratacao_chave_hash` e
+  `contratacao_chave_ate` do `cadastro`: tirá-las apaga dado e depende do ok do Jean e do snapshot do dia
+  ([DEC-222](#dec-222)).
+- **Não muda** nenhuma cobrança, e-mail ou aviso.
+- **Situação:** vigente.
+- **Código antigo:** o 30 e o `sql/083` e o `sql/027` (as funções); para voltar, reverter o PR e recriá-las por eles.
+- **Origem:** os achados 8, 9 e 12 do pente fino de 23/12/2026.
+- **Mapa:** [financeiro](mapa/financeiro.md), [banco](mapa/banco.md), [jornadas](mapa/jornadas.md)
 
 ### DEC-452
 **O limite de 3 avisos da clínica parada vale depois da entrega, e o mesmo celular sem o 9 é um lead só**
