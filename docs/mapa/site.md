@@ -73,13 +73,13 @@ Jean ter o código, e as fontes (Figtree e Inter) servidas do próprio site, sem
 | 45 | Site - Chat da Maria | webhook `POST /chat-maria` (a janela do chat em `assets/chat-maria.js`) | `central_config`, `config_segredos`, `maria_saida` (`rx_chat_estado`); `central_acesso` (o e-mail do Jean) | `chat_pedidos` e, com a Maria atendendo, `maria_saida` (`rx_chat_pedido_gravar`, `sql/125`) | 02 (Vendas: com a Maria, sem a dúvida; na reserva, com a dúvida, Q-CM-7) | Resend (na reserva, um e-mail ao Jean sem dado pessoal, dentro do teto do dia, DEC-267) |
 | 46 | Site - Pessoa que saiu da Maria | webhook `POST /maria/saida` (a Maria, com o cabeçalho `x-ml-chave`) | `config_segredos` (o SHA-256 da chave), `cadastro`, `mini_teste`, `pedidos_demonstracao`, `chat_pedidos` (o telefone de quem tem o código) | `maria_saiu_recebidos`, `maria_bloqueados`, `maria_saida` (o que ia à pessoa desiste) (`rx_maria_pessoa_saiu`, `sql/134`) | — | — (nasce desligado: 503 até o Jean gerar a chave, DEC-278) |
 | 48 | Site - Lead atualizado pela Maria | webhook `POST /maria/lead` (a Maria, com o cabeçalho `x-ml-chave`, a mesma do 46) | `config_segredos` (o SHA-256 da chave), `central_config` (`maria_lead_atualizado`), as fontes dos leads (`rx_maria_ref_telefone`, `rx_leads`) | `maria_lead_eventos`, `leads_marcas` (a marca da Maria) (`rx_maria_lead_atualizado`, `sql/182`) | — | — (nasce desligado: 503 até o `SIM`, DEC-341) |
-| 49 | Site - Estado para a Maria | webhook `POST /maria/estado` (a Maria, com o cabeçalho `x-ml-chave`: a chave de leitura, separada da do 46 e do 48) | `config_segredos` (o SHA-256 da chave de leitura), `central_config` (`maria_estado`), `maria_saida` e `maria_bloqueados` (quem ela conhece), `cadastro`, `central_whatsapp`, `uso_mensagens`, `conta_exclusoes`, o funil dos leads (`rx_leads_funil`) e `maria_lead_eventos` (`rx_maria_estado`, só leitura, `sql/225`; a `relacao` e o `etapa_codigo`, `sql/260`, DEC-463) | `maria_estado_registro` (a hora, o tipo, o código e o resultado; `rx_maria_estado_pedido`) | — | — (ligado pelo `sql/227`, DEC-413; antes, 503 até o `SIM`, DEC-410) |
+| 49 | Site - Estado para a Maria | webhook `POST /maria/estado` (a Maria, com o cabeçalho `x-ml-chave`: a chave de leitura, separada da do 46 e do 48) | `config_segredos` (o SHA-256 da chave de leitura), `central_config` (`maria_estado`), `maria_saida` e `maria_bloqueados` (quem ela conhece), `cadastro`, `central_whatsapp`, `uso_mensagens`, `conta_exclusoes`, o funil dos leads (`rx_leads_funil`) e `maria_lead_eventos` (`rx_maria_estado`, só leitura, `sql/225`; a `relacao` e o `etapa_codigo`, `sql/260`, DEC-463; o `agenda_volta_em`, com a `grade_horarios`, a `grade_medicos`, os bloqueios e os feriados, `sql/278`, DEC-489) | `maria_estado_registro` (a hora, o tipo, o código e o resultado; `rx_maria_estado_pedido`) | — | — (ligado pelo `sql/227`, DEC-413; antes, 503 até o `SIM`, DEC-410) |
 | 47 | Site - Retomada do cadastro | de 15 em 15 minutos; webhook `POST /retomada/parar` (a `parar-de-receber.html` e o `List-Unsubscribe`) | `cadastro`, `conta_codigos`, `estado_workflows` (o 25 e a retomada), `retomada_parar`, `maria_bloqueados`, a API da Maria (`/webhook/api/v1/leads`) | o Resend (o e-mail), `retomada_envios`, `retomada_links`, `retomada_parar`, `maria_saida` (o conectar) (`sql/153`) | o 02 ("Notificar (retomada)") | — (nasce desligado: as chaves `retomada_*` da `central_config`, DEC-303) |
 O 42 (Site - Datalog da demo) existia só pela demonstração do antigo cliente Enterprise e saiu com ela (DEC-221, #267).
 
 ## 42 e 43: o CRM dos leads com a Maria (sql/273 e sql/274, DEC-485 e DEC-486)
 
-Desligado: as chaves `crm_maria` e `crm_procurados` nascem em `NAO` e só mudam por SQL num PR.
+Desligado: as chaves `crm_maria` e `crm_procurados` nascem em `NAO` e só mudam por SQL num PR, as duas só com a Política v43 no ar.
 
 ```mermaid
 flowchart TD
@@ -182,7 +182,7 @@ flowchart LR
 | `cliente.pagou` | o primeiro pagamento (`asaas_ultimo_pagamento` ou o Pix combinado, `pagamento_fora_asaas`), uma vez, com o `pago_em` e o plano, sem valor (`sql/248`, DEC-441); na `maria_eventos` desde o `sql/249` (DEC-447), só para a Maria parar | `cliente_id` |
 | `cliente.cancelamento` | a exclusão da conta confirmada pelo painel (`conta_exclusoes`), com o `em_teste` de quem estava no teste grátis; na `maria_eventos` desde o `sql/256` (DEC-455) | `cliente_id` |
 | `cliente.parou` | uma vez por dia, no lote do 44 (`rx_maria_parados`): a clínica contratada, que não pediu para sair, ao chegar a 14 dias sem mensagens, sem contar o feriado e as férias da agenda, e só depois da data em `44_parados`, `desde`; na `maria_eventos` desde o `sql/256` (DEC-455) | `cliente_id` |
-| `cobranca.atrasada` | o 31 grava o aviso de atraso (`rx_maria_cobranca_atrasada`), com os dias, o vencimento e o link do Asaas, um por cobrança; na `maria_eventos` desde o `sql/256` (DEC-455) | `cliente_id` |
+| `cobranca.atrasada` | o e-mail do aviso de atraso saiu (a `rx_email_gravar`, no 33, chama a `rx_maria_cobranca_atrasada`; `sql/261`, DEC-462), com os dias, o vencimento e o link do Asaas, um por cobrança; na `maria_eventos` desde o `sql/256` (DEC-455) | `cliente_id` |
 
 - **O lead novo vai sempre com a chave (DEC-261, `sql/123`):** com a `maria_url` e a `maria_eventos_chave` na
   `config_segredos`, a `ficha.iniciada`, o `mini_teste.concluido` e o `formulario.enviado` entram na fila sem depender
@@ -323,6 +323,9 @@ Quem é cliente e em que etapa está (`sql/260`, DEC-463), em código que não m
 | `lead` | `teste` | teste grátis, também o encerrado há até 15 dias |
 | `lead` | `fechando` | escolheu o plano ou tem a cobrança criada, e nenhuma mensalidade confirmada |
 | `lead` | `perdido` | encerrado, sem interesse, cancelou ou saiu |
+
+E o `agenda_volta_em` (`sql/278`, DEC-489): o primeiro dia de atendimento, quando a clínica (ou a do lead com conta) está fechada por recesso,
+férias ou feriado; vazio quando atende hoje, na folga de toda semana e sem agenda. A Maria espera esse dia para o retorno e o check-in.
 
 | Resposta | Quando |
 |---|---|
@@ -503,7 +506,7 @@ depois em `docs/front/fotos/landing-390-*.png`).
 - **Ordem:** topo, faixa de confiança (24 h, passagem para a equipe, LGPD, só o administrativo), teste da assistente,
   calculadora (com os 2 números do problema dentro, desde a DEC-198; `#problema` e `#dores` ficam como marcadores), como
   funciona, o que ela faz, o painel da clínica (`#gestao`, antes "Para você"; DEC-201), segurança, planos, dúvidas e a chamada final. "Sua equipe no controle" saiu na DEC-198
-  (os cartões foram para "O que ela faz": "A equipe assume quando quiser" e "Sua agenda ou a nossa"). Os depoimentos continuam escondidos (DEC-167: quando houver, sóbrios, sobre agenda e tempo da equipe, sem resultado clínico, com autorização por escrito, primeiro de secretária ou gestora).
+  (os cartões foram para "O que ela faz": "A equipe assume quando quiser" e "Sua agenda ou a nossa"). Os depoimentos saíram da página; o molde está em [front/depoimentos.md](../front/depoimentos.md) (DEC-167: quando houver, sóbrios, sobre agenda e tempo da equipe, sem resultado clínico, com autorização por escrito, primeiro de secretária ou gestora).
 - **Planos:** o Gestão primeiro no celular, a comparação de 8 linhas abaixo dos cartões e a lista completa em "Ver tudo
   o que inclui"; os preços continuam vindo do `precos_oficiais.json`.
 - **Implantação completa (DEC-182; a "taxa de implantação" abaixo é a da DEC-164, substituída):** a caixa abaixo dos
@@ -876,6 +879,7 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-485](../decisoes.md#dec-485) · O CRM dos leads acertado com os fatos a cada 5 minutos pelo 44, com a chave ligada
 - [DEC-486](../decisoes.md#dec-486) · Os workflows 42 e 43, o `crm.mudou` e o `crm.saiu`, e o "pare" que apaga; desligados
 - [DEC-464](../decisoes.md#dec-464) · O contrato das portas da Maria (46, 48 e 49) em `docs/api/rxsync-maria.v1.json`, conferido em todo PR
+- [DEC-489](../decisoes.md#dec-489) · O 49 responde também o `agenda_volta_em` (`sql/278`)
 - [DEC-463](../decisoes.md#dec-463) · O 49 responde também a `relacao` (cliente ou lead) e o `etapa_codigo` (`sql/260`)
 - [DEC-455](../decisoes.md#dec-455) · O cancelamento, a parada aos 14 dias e a mensalidade em atraso na `maria_eventos` (`sql/256`)
 - [DEC-279](../decisoes.md#dec-279) · Os avisos das clínicas clientes à Maria pela `maria_saida` (`sql/135`, o PR 17): 8 tipos, desligados; o 44 roda a `rx_maria_parados` uma vez por dia
@@ -894,3 +898,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-367](../decisoes.md#dec-367) · O refino visual (etapas 0, 1, 2 e 4; a 1 é a página inicial; a 2, as outras páginas e o modelo dos guias; a 4, a limpeza: as páginas de uso nos tokens e as pranchetas do refino fora): o Âncora refinado (só a Inter, a escala de 8 tamanhos, título de uma cor, cantos, borda suave, tempos, sombra só no que flutua, margem do foco) e o conferidor de SEO e velocidade
 - [DEC-430](../decisoes.md#dec-430) · O custo da IA sem nada de fora (`sql/240`): o áudio e o documento do 10, o mini teste do 40 e a volta da reserva do 09 gravam na `ia_uso` pela `rx_ia_uso_registrar`; o Whisper pelo preço por minuto (`audio_segundos`)
 - [DEC-445](../decisoes.md#dec-445) · O 41 avisa na Central o e-mail das caixas da AVX, só com a caixa e o domínio: a exceção do Jean à separação entre os projetos (ADR 0011)
+- [DEC-481](../decisoes.md#dec-481) · As páginas de apoio com o mesmo símbolo, as tabelas dos guias no celular, e o molde dos depoimentos fora da página inicial

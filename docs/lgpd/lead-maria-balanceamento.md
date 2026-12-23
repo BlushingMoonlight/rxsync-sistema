@@ -59,21 +59,21 @@ isso).
 
 - **O que muda:** além da situação e da hora, entram o assunto (de lista fechada), a próxima ação com a data, por que a pessoa não quis e o preço
   combinado. Nada disso é o texto da conversa.
-- **Necessidade:** sem a próxima ação e a data, a pessoa recebe duas mensagens iguais ou nenhuma. O nome e o telefone de quem veio pelo site não são
-  copiados.
+- **Necessidade:** sem a próxima ação e a data, a pessoa recebe duas mensagens iguais ou nenhuma. O nome de quem veio pelo site não é copiado; o
+  telefone fica na coluna `chave`, para juntar a pessoa, e sai com a linha.
 - **Expectativa e risco:** é o acompanhamento do contato que a pessoa pediu. O preço e a nota são os pontos sensíveis: ficam na RXSync, e a nota
   nunca vai à Maria.
 - **Salvaguardas:** o "pare" passa a apagar os dados, e não só a parar os envios; o prazo de 6 meses do último contato; as chaves separadas.
 - **Quem a Maria procurou é outro caso:** a pessoa não pediu o contato. A porta fica fechada (`crm_procurados`) até a Política dizer, com o teste
   próprio na DEC-487.
 - **Antes de ligar a `crm_maria`:** a Política em vigor lista o que a Maria conta (escreveu, respondeu, pediu o link, criou a conta, não quer).
-  O assunto, a próxima ação e o motivo entram no texto da mesma versão nova.
+  O assunto, a próxima ação e o motivo entram no texto da Política v43: sem ela no ar, a `crm_maria` não liga.
 
 ## Quem a RXSync procura (DEC-487, com a Política v43)
 
 - **Finalidade:** oferecer um produto feito para clínicas a uma clínica, pelo número que ela publicou para ser chamada.
-- **Necessidade:** só o nome, o número comercial, a cidade, a especialidade e o andamento. Nada do que a Maria pesquisou sobre a clínica, nada da
-  conversa. Sem guardar o contato feito, a mesma clínica seria chamada duas vezes.
+- **Necessidade:** só o nome, o número comercial, a cidade, a especialidade, o andamento e a nota curta da equipe, que a Política conta. Nada do que a
+  Maria pesquisou sobre a clínica, nada da conversa. Sem guardar o contato feito, a mesma clínica seria chamada duas vezes.
 - **Expectativa:** menor que a de quem pediu contato: a clínica publicou o número para os pacientes. Por isso poucas mensagens, a RXSync dita na
   primeira e a saída fácil.
 - **Risco:** baixo a médio. O número pode ser de uma pessoa, e receber oferta incomoda. O dado é profissional, não é sensível, e ninguém decide nada

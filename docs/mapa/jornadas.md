@@ -106,7 +106,7 @@ sequenceDiagram
   participant A as Asaas
   participant C as Clínica (e-mail)
   S->>N: 20 lead e aceite (contratado)
-  S->>N: 30 /cobrar-agora e /link-pagamento
+  N->>N: 30 cobra (a cada 15 min; pelo painel, o 24 chama /cobrar-agora)
   N->>A: cliente e assinatura
   N->>C: comprovante e link de pagamento
   A->>N: 30 pagamento confirmado → Pago
@@ -120,10 +120,10 @@ sequenceDiagram
 | Origem | Destino | O que passa |
 |---|---|---|
 | `contratar.html` | 20 | Lead (etapa 1) e aceite (`modalidade = 'contratado'`, `status = 'Aceite registrado'`). Plano e preço decididos pelo servidor. |
-| `contratar.html` | 30 | Pede a cobrança na hora e espera o link para mostrar "Pagar agora" (o relógio de 15 min cobre se falhar). |
+| 24 (painel) | 30 | "Escolher o plano" ou pagar o teste pede a cobrança na hora (`/cobrar-agora`); o link vai ao e-mail da conta (o relógio de 15 min cobre se falhar). |
 | 30 | Asaas, e-mail | Cliente e assinatura (mensal ou anual); a Implantação completa, se a clínica a marcou, vai junto da primeira cobrança (DEC-182; a cobrança avulsa 7 dias depois do go-live ficou só para quem contratou do jeito antigo). |
 | Asaas | 30 | 1º pagamento confirmado (valor conferido) → `status = 'Pago'`. |
-| 21 → 22 → 23 | Clínica | Link do onboarding (7 dias), formulário (conteúdo, grade, FAQ, aprovação do responsável técnico), conexão do WhatsApp; no go-live, `ativo = 'SIM'`, `status = 'Ativo'` e o link do painel. |
+| 21 → 29 → 23 | Clínica | O e-mail "Entrar no painel" (21), "Sobre a clínica" com a aprovação do responsável técnico (29, `conta_minimo`, desde a DEC-301) e a conexão do WhatsApp (23); no go-live, `ativo = 'SIM'`, `status = 'Ativo'` e o link do painel. |
 | 31 | Clínica | Todo dia: atraso (aviso, suspensão, reativação), troca de valor e cancelamento agendado ([financeiro](financeiro.md)). |
 
 ## 5. Teste grátis de 7 dias
@@ -132,10 +132,10 @@ Desde a DEC-285, o teste começa pelo criar a conta do `contratar.html` (a conta
 
 ```mermaid
 flowchart LR
-  A[20 aceite teste<br/>Em teste] --> B[21 link do onboarding]
+  A[20 aceite teste<br/>Em teste] --> B[21 Entrar no painel]
   A2[20 conta_confirmar<br/>Em teste, sem plano] --> C2[29 conta_minimo<br/>Em implantação]
   C2 --> D
-  B --> C[22 formulário]
+  B --> C[29 Sobre a clínica]
   C --> D[23 go-live<br/>trial_fim = +7 dias]
   D --> E[25 aviso 2 dias antes<br/>30 cria a cobrança]
   E --> F{Pagou?}
@@ -148,8 +148,8 @@ flowchart LR
 |---|---|---|
 | `contratar.html` | 20 | Botão "7 dias grátis": `modalidade = 'teste'`, `status = 'Em teste'`. Avisa se o CPF/CNPJ já testou (cláusula 4.13 até a v11; desde a v12, DEC-286, a 4.13 conta um teste por WhatsApp, como o criar a conta). |
 | Criar a conta (a tela do CP-3) | 20 `conta_pedir` e `conta_confirmar` | O cadastro progressivo (DEC-280, `sql/136`): o nome, o e-mail, o WhatsApp e o aceite; o código no e-mail; a conta nasce "Em teste", sem plano e sem senha, com a sessão do painel. Um teste por WhatsApp (no lugar do "CPF/CNPJ que já testou"); o CPF ou CNPJ só no pagar (CP-4). |
-| Painel | 29 `conta_minimo` | O mínimo (o nome da clínica, o que atende, o endereço e os horários) no lugar do 21 e do 22: a conta passa a "Em implantação" e segue para conectar; daí o 23 como no teste de hoje. |
-| 21, 22, 23 | Clínica | Igual ao contratado, mas sem pagar antes. O teste conta a partir do go-live (`trial_fim`). |
+| Painel | 29 `conta_minimo` | O mínimo (o nome da clínica, o que atende, o endereço e os horários) no lugar do 21 e do formulário antigo: a conta passa a "Em implantação" e segue para conectar; daí o 23 como no teste de hoje. |
+| 21, 29, 23 | Clínica | Igual ao contratado, mas sem pagar antes. O teste conta a partir do go-live (`trial_fim`). |
 | Painel ou `conectar.html` | 23 `testar` | Antes ou durante o teste, dá para conversar com a assistente no site (`teste.html`). |
 | 25 | Clínica | Aviso 2 dias antes; no dia seguinte ao fim, a assistente para e vai o e-mail de cobrança (o 30 cria a cobrança a partir do aviso; se contratada, a Implantação completa vai junto na primeira cobrança). |
 | Asaas → 30 → 25 | `cadastro` | Pagou: `Pago`, e o 25 religa e passa para `contratado`. Pode pagar antes pelo painel (`assinatura_pagar_teste`). A conta do cadastro progressivo, sem plano, escolhe o plano e paga em Conta › Plano e pagamento › "Escolher o plano" (`assinatura_escolher_plano`, DEC-283); o 25 manda escolher o plano no aviso e no fim do teste. |

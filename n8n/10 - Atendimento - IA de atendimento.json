@@ -7973,7 +7973,7 @@
     "timeSavedMode": "fixed",
     "errorWorkflow": "lOXNywTs0XXrWmuu",
     "callerPolicy": "workflowsFromAList",
-    "availableInMCP": true,
+    "availableInMCP": false,
     "saveDataSuccessExecution": "none",
     "callerIds": "E8eqfRbvvWH5c4Cb"
   }

@@ -619,7 +619,7 @@
     "timeSavedMode": "fixed",
     "errorWorkflow": "lOXNywTs0XXrWmuu",
     "callerPolicy": "workflowsFromSameOwner",
-    "availableInMCP": true,
+    "availableInMCP": false,
     "saveDataSuccessExecution": "none",
     "saveManualExecutions": false,
     "saveDataErrorExecution": "none"

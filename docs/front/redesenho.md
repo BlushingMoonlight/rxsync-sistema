@@ -47,7 +47,7 @@ a mais ou a menos entra primeiro neste documento e no mapa, com DEC nova, no mes
 A ordem de página de venda (a P7 de `docs/front/plano.md`), com uma chamada só (o teste grátis de 7 dias, sem cartão):
 o topo (a promessa), a faixa de confiança, o teste da assistente, a calculadora, como funciona (3 passos), o que ela faz,
 o painel da clínica, segurança, os planos com o preço visível, as dúvidas e a chamada final. Os depoimentos ficam
-escondidos até haver reais (DEC-167). A árvore e as páginas estão no [mapa do site](../mapa/site.md).
+fora até haver reais (DEC-167; o molde: [depoimentos.md](depoimentos.md)). A árvore e as páginas estão no [mapa do site](../mapa/site.md).
 
 **O lugar natural de cada coisa:** o teste da assistente fica antes do preço (a prova vem antes do pedido); o "pedir
 demonstração" é a segunda saída, nunca a chamada principal; a Política e os Termos ficam no rodapé.

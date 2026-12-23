@@ -47,6 +47,13 @@ INSERT INTO asaas_fotos (cliente_id, cobrancas) VALUES ('CLI-1', '[{"id": "pay_v
 SELECT pg_temp.ok(rx_mensalidade_estornada('CLI-1', 'pay_nova', 299, NULL) = 'segue_cliente', 'há outra paga na foto do Asaas: segue cliente');
 SELECT pg_temp.ok(rx_mensalidade_estornada('CLI-5', 'pay_x', 299, NULL) = 'segue_cliente', 'o Pix combinado segue cliente');
 SELECT pg_temp.ok(rx_mensalidade_estornada('CLI-2', 'pay_y', 599, '2026-12-20') = 'segue_cliente', 'cliente desde antes deste pagamento: havia outra');
+-- a mensalidade antiga, de antes de a tabela existir e fora da foto do Asaas: a mais nova segura a clínica em Clientes
+INSERT INTO cadastro (cliente_id, status, ativo, modalidade, valor_mensal, data_golive, asaas_ultimo_pagamento) VALUES ('CLI-8', 'Ativo', 'SIM', 'contratado', '299', '2026-09-01', '2026-09-10');
+UPDATE cadastro SET asaas_ultimo_pagamento = '2026-12-10' WHERE cliente_id = 'CLI-8';
+SELECT pg_temp.ok(rx_mensalidade_estornada('CLI-8', 'pay_set', 299, '2026-09-10') = 'segue_cliente' AND (SELECT rx_relacao(c) FROM cadastro c WHERE cliente_id = 'CLI-8') = 'cliente', 'estornar a mensalidade antiga não tira a clínica de Clientes');
+SELECT pg_temp.ok(rx_mensalidade_estornada('CLI-8', 'pay_dez', 299, '2026-12-10') = 'deixou_de_ser', 'estornada também a mais nova, deixa de ser');
+INSERT INTO cadastro (cliente_id, status, ativo, modalidade, valor_mensal, data_golive, asaas_ultimo_pagamento) VALUES ('CLI-9', 'Ativo', 'SIM', 'contratado', '299', '2026-12-01', '2026-12-10');
+SELECT pg_temp.ok(rx_mensalidade_estornada('CLI-9', 'pay_unica', 299, '2026-12-08') = 'deixou_de_ser', 'a única, com a confirmação uns dias depois do pagamento, não conta como outra');
 -- o contrato novo
 UPDATE cadastro SET asaas_ultimo_pagamento = '' WHERE cliente_id = 'CLI-2';
 SELECT pg_temp.ok((SELECT cliente_desde IS NULL AND rx_relacao(c) = 'lead' FROM cadastro c WHERE cliente_id = 'CLI-2'), 'o contrato novo zera a data: só volta a ser cliente quando pagar');

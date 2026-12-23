@@ -9,6 +9,7 @@ SET LOCAL statement_timeout = '60s';
 --      rx_maria_pessoa_saiu) passa a aceitar o LEAD- e a apagar;
 --   4) o estado (o 49) com o LEAD- e a etapa do CRM, sem campo novo, à parte da rx_maria_estado (rx_crm_no_estado).
 -- Tudo desligado: sem SIM em crm_maria, o 42 e o 43 respondem 503, o 46 e o 49 fazem o de antes e nada é apagado.
+-- crm_maria só liga com a Política v43 no ar.
 -- crm_procurados, à parte: sem ela, quem a Maria procurou é recusado (403) e nada é guardado.
 -- Pode rodar de novo: sim. Apaga dado: não ao rodar; com crm_maria ligada, apaga os dados de quem pede para sair.
 -- =====================================================================================================================
@@ -96,7 +97,7 @@ BEGIN
     v_ref := btrim(COALESCE(d->>'ref_externa', ''));
     IF rx_maria_bloqueado(NULLIF(v_ref, ''), v_tel) THEN RETURN rx_crm_resposta(410, '{"erro": "saiu"}'); END IF;
     v_chave := rx_lead_chave(v_tel, NULL);
-    -- Quem ela procurou: só com a chave própria, que espera a Política nova. Quem já está aqui por conta própria segue valendo.
+    -- Quem ela procurou: só com a chave própria, que espera a Política v43. Quem já está aqui por conta própria segue valendo.
     v_procurada := d->>'origem' = 'procurada' OR d->>'base_legal' = 'legitimo_interesse';
     v_fora := v_procurada AND COALESCE(rx_central_cfg('crm_procurados'), '') <> 'SIM';
     PERFORM rx_crm_sincronizar();
@@ -396,6 +397,8 @@ BEGIN
 
   -- Achar a pessoa pelo código. O HMAC do telefone usa a chave da Maria, que a RXSync não tem: não serve para achar a
   -- pessoa e não é guardado (só entra no resumo do conteúdo). O código que a RXSync não conhece recebe 202 e nada muda.
+  -- sql/274 (DEC-486): antes, põe no CRM quem acabou de chegar pelo site; sem isso, o "pare" que chega antes da rodada não apagaria o contato.
+  PERFORM rx_crm_sincronizar();
   v_tel := rx_maria_ref_telefone(v_ref);
   INSERT INTO maria_saiu_recebidos (evento_id, conteudo, ref_externa, motivo, achou)
   VALUES ((p_corpo->>'evento_id')::uuid, v_conteudo, v_ref, v_motivo, v_tel IS NOT NULL);
