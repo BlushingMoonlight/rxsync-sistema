@@ -30,6 +30,8 @@ correspondente.
 | Nº | Assunto | Situação | Código antigo |
 |---|---|---|---|
 | **Jeito de trabalhar** | | | |
+| [DEC-486](#dec-486) | A Maria escreve (o 42) e lê (o 43) o CRM dos leads só pela API, com o contrato em `docs/api/rxsync-maria.v1.json`; o que muda aqui vai a ela pela fila do 44; o "pare" e o "esquecer" apagam na hora (`sql/274`); atrás da `crm_maria`, desligada | vigente | DEC-459 (aplica), DEC-464 (estende o contrato), DEC-278 (o "pare" passa a apagar, com a chave ligada) |
+| [DEC-485](#dec-485) | O CRM dos leads no servidor (`sql/273` e `sql/275`): uma linha por pessoa, com a etapa calculada dos fatos, a próxima ação, o que aconteceu e a previsão da receita; atrás da chave `tela_leads_crm`, desligada | vigente | DEC-458 a DEC-460 (aplica), DEC-407 (toma o lugar do funil, com a chave ligada) |
 | [DEC-484](#dec-484) | A receita numa conta só (`rx_central_pagante`, `sql/272`): a pausada a pedido que paga conta, a contratada sem pagamento não; o que entrou e saiu por clínica (`receita_movimentos`); e o 30 trata a mensalidade estornada por inteiro | vigente | DEC-460 (aplica), DEC-188 (muda quem conta), DEC-463 (tira o limite do estorno) |
 | [DEC-483](#dec-483) | Cliente é só quem já paga, com a data gravada (`cadastro.cliente_desde`, `sql/272`): a `rx_relacao` parte dela, e a Central mostra a relação de cada clínica | vigente | DEC-458 (aplica), DEC-463 (complementa) |
 | [DEC-001](#dec-001) | Toda entrega é um PR; o Jean faz o Merge | vigente, menos o Merge, que passou ao orquestrador (substituída em parte por DEC-222) | — |
@@ -528,6 +530,57 @@ Onde foi parar cada código usado antes deste registro.
 ---
 
 ## Jeito de trabalhar
+
+### DEC-486
+**A Maria escreve e lê o CRM dos leads só pela API, e o "pare" apaga dos dois lados**
+- **Data:** 23/12/2026.
+- **Contexto:** a Maria contava cinco situações de quem veio pelo site, uma vez cada. Quem escrevia direto a ela não tinha como entrar.
+- **Decisão** (`sql/274`, os workflows 42 e 43):
+  - **o 42** recebe `crm.contato` (a pessoa), `crm.atividade` (o que aconteceu e a próxima ação), `crm.adiada` (por que ela não fez) e
+    `crm.preco` (o preço combinado); devolve o código `LEAD-` e o **retrato** do lead, inteiro, com a versão;
+  - **o 43** responde a agenda (as ações dela que vencem) e a conferência (os códigos e as versões), com a chave só de leitura;
+  - **o Jean vence:** se ele mudou o lead depois do que ela leu, o fato fica gravado e a próxima ação dela, não (409 `versao_velha`);
+  - **o que muda por fora dela** vai pela fila de sempre: `crm.mudou`, com o retrato, e `crm.saiu`. Nunca o nome, o contato ou a nota;
+  - **"pare" e "esquecer"**, por qualquer um dos dois lados: saem o lead, o que aconteceu e o contato nas fontes do site; ficam o código que
+    não deixa ler o número e 1 na contagem. Quem tem conta segue as regras do contrato, e só a Maria para de escrever. Quem volta pelo site
+    depois do "pare" entra de novo, só para o Jean;
+  - **três chaves:** `tela_leads_crm` (o Jean liga em Ajustes), `crm_maria` e `crm_procurados` (só por SQL num PR). A última guarda a porta de
+    quem a Maria procurou: desligada, o 42 recusa (403) e nada é guardado. Ela espera a Política nova (DEC-487).
+- **Estar na agenda não é licença para escrever:** a pausa da prospecção, o horário, o "pare" e o limite são travas da Maria, lá.
+- **Limite conhecido:** até a Maria trocar de porta, vale o `lead.atualizado` (o 48), e o CRM já o lê. Os dois juntos repetiriam o fato na
+  linha do tempo.
+- **Por quê:** cada lado só com o seu código; o contrato num arquivo, conferido na CI.
+- **Descartado:** responder 503 para quem ela procurou (ela ficaria repetindo por 7 dias) e copiar os contatos dela por SQL.
+- **Situação:** vigente, desligada até o SQL que ligar. O teste: `81_crm_dos_leads_sql273_teste.sql`, os `42_*`, os `43_*` e o `46_lead_do_crm`.
+- **Código antigo:** nenhum.
+- **Origem:** o pedido do Jean de 23/12/2026, itens 7, 8 e 13.
+- **Mapa:** [site](mapa/site.md), [banco](mapa/banco.md)
+
+### DEC-485
+**O CRM dos leads no servidor: a etapa anda pelos fatos, e quem já existe aparece sozinho**
+- **Data:** 23/12/2026.
+- **Contexto:** o Jean pediu os leads como um CRM, que a Maria também usa, com a previsão no Financeiro. O desenho está na DEC-458, na
+  DEC-459 e na DEC-460; as telas, no rxsync#300.
+- **Decisão:**
+  - **uma conta só para a etapa** (`rx_crm_pessoas`): a Central, a Maria e a previsão leem dela. Vale a primeira verdadeira: perdido,
+    fechando, teste, conversa, chegou, procurado; quem paga é cliente, mesmo marcado como perdido;
+  - **quem já existe aparece sem ninguém fazer nada**: ao abrir a tela (e a cada 5 minutos, pelo 44), o CRM fica igual aos fatos. Os
+    pedidos, os testes ao vivo, os chats, os cadastros parados e as contas entram na etapa certa, com as marcas de antes;
+  - **nenhum gatilho no cadastro nem nas tabelas do site**: um defeito no CRM nunca chega ao atendimento de uma clínica;
+  - **o nome e o telefone de quem veio pelo site não são copiados**: vêm da fonte e somem com ela, no prazo que a Política já dá;
+  - **"Para fazer"** é o que espera o Jean: a ação dele que venceu, quem está sem próxima ação, a da Maria vencida há mais de 1 dia sem
+    motivo, e quem veio sozinho e não teve conversa em 10 minutos;
+  - **toda mudança do Jean** confere a versão, tem "Desfazer" e fica no registro; "Pediu para não chamar" apaga (nível 2, sem volta);
+  - **a previsão** (`rx_crm_receita`): a mensalidade de cada clínica com lead aberto, uma vez só, e o mesmo valor vezes a chance da etapa.
+    O plano, na ordem: o preço combinado, o que o Jean marcou, o que a clínica escolheu, o que pediu no site, o Essencial mensal. O
+    Enterprise sem preço fica fora da soma e é contado à parte. Com 30 encerrados em 12 meses, a taxa real da etapa toma o lugar;
+  - **o preço combinado tem uma fonte, a Maria** (`crm.preco`): a Central mostra e recusa mudar.
+- **Por quê:** calcular a etapa dos fatos, e não guardar a que alguém marcou, é o que impede a tela de discordar do que aconteceu.
+- **Descartado:** gatilhos nas tabelas (o desenho previa): um erro neles pararia o cadastro ou o site; e a rodada resolve igual.
+- **Situação:** vigente; a tela espera o Jean ligar a `tela_leads_crm`. O teste: `81_crm_dos_leads_sql273_teste.sql` e os `04_crm_*`.
+- **Código antigo:** nenhum. A `leads_marcas` e a `rx_leads_funil` seguem valendo com a chave desligada.
+- **Origem:** o pedido do Jean de 23/12/2026, itens 7, 9 e 13.
+- **Mapa:** [central](mapa/central.md), [financeiro](mapa/financeiro.md), [banco](mapa/banco.md), [funcionalidades](mapa/funcionalidades.md)
 
 ### DEC-484
 **A receita do mês numa conta só, com a pausada a pedido, sem a que nunca pagou, e o estorno**

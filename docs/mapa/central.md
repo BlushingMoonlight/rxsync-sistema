@@ -609,6 +609,7 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-145](../decisoes.md#dec-145) · IA da Central: o banco conduz a conversa e roda as ferramentas, filtro do "nunca" na leitura e na proposta, nada muda sem o Confirmar
 - [DEC-146](../decisoes.md#dec-146) · Análise › Métricas: as 8 métricas, o MRR com o anual à vista dividido por 12 e o "Custo de IA" (desde a DEC-224, só o do assistente da Central)
 - [DEC-226](../decisoes.md#dec-226) · O Pix combinado fora do Asaas marcado e desmarcado pela Central (ficha › Cobrança, nível 3, `sql/111`)
+- [DEC-485](../decisoes.md#dec-485) · Leads como CRM e a previsão: o servidor das telas da chave `tela_leads_crm` (a `rx_central_crm`, `sql/275`)
 - [DEC-483](../decisoes.md#dec-483) · A lista e a ficha de Clientes dizem a relação (cliente ou lead)
 - [DEC-484](../decisoes.md#dec-484) · Quem entra na receita do Hoje, do Financeiro e de Métricas (`rx_central_pagante`)
 - [DEC-188](../decisoes.md#dec-188) · A receita mensal (Hoje, Financeiro, Métricas) conta também a clínica contratada que já pagou e está em implantação (`rx_central_pagante`); pagamento por Pix fora do Asaas nos "Combinados com a clínica" da ficha
