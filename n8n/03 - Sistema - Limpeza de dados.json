@@ -944,6 +944,6 @@
     "executionOrder": "v1",
     "callerPolicy": "workflowsFromSameOwner",
     "saveDataSuccessExecution": "none",
-    "availableInMCP": true
+    "availableInMCP": false
   }
 }

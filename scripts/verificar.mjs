@@ -966,6 +966,9 @@ for (const { f, w } of lidos) {
 // não guarda dados pessoais; as com erro ficam, pelo prazo do servidor.
 for (const { f, w } of lidos) {
   if (w.settings?.saveDataSuccessExecution !== 'none') erro(`${f}: o ${w.name.slice(0, 2)} guarda as execuções que dão certo (saveDataSuccessExecution "none" em todos; DEC-134, #98)`);
+  // O conector "n8n RXSync" só lista os workflows (inventário; ADR 0005 e 0009 do saas-standards): com isto ligado, quem entra por ele
+  // abre e executa o workflow. A leitura do orquestrador é pelo 07, que tem conector próprio.
+  if (w.settings?.availableInMCP !== false) erro(`${f}: o ${w.name.slice(0, 2)} está aberto ao conector do n8n (availableInMCP); em todo workflow, "availableInMCP": false`);
   // N-54 (#94): workflow que decifra a chave de uma integração (chave_integracao, como o token do Reservio no 12) não
   // guarda nem as execuções com erro: elas ficariam no n8n com a chave em claro.
   if (JSON.stringify(w.nodes).includes('chave_integracao') && (w.settings?.saveDataErrorExecution !== 'none' || w.settings?.saveManualExecutions !== false))

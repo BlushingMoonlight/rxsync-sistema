@@ -507,6 +507,6 @@
     "executionOrder": "v1",
     "binaryMode": "separate",
     "saveDataSuccessExecution": "none",
-    "availableInMCP": true
+    "availableInMCP": false
   }
 }
