@@ -8,7 +8,7 @@
 //   "Publicar na Maria", no Merge). Precisa de MARIA_URL (o endereço do n8n dela) e MARIA_CHAVE_CONHECIMENTO (a chave do
 //   conhecimento da RXSync), os dois nos segredos do GitHub; sem eles, diz que está desligada e sai sem erro. Tenta até 3
 //   vezes; se não entrar, sai com erro (a Action fica vermelha). Nunca escreve a chave na tela. Antes, confere que o preço do
-//   site é o do banco (os SQL da tabela precos, DEC-462): diferente, não manda nada.
+//   site é o do banco (os SQL da tabela precos, DEC-465): diferente, não manda nada.
 // - node scripts/maria_conhecimento.mjs --faq <precos_oficiais.json> <saída.json>: grava o FAQ do site (as respostas com
 //   "site: sim" ou "site: só", na ordem do arquivo, com os preços no lugar dos marcadores), para copiar em
 //   scripts/faq.json do rxsync, que monta o FAQ da página inicial (o passo 10 do plano).
@@ -59,7 +59,7 @@ const naBase = ev => { const ref = ev?.pull_request?.base?.ref; if (!ref) return
 
 export function conferir({ hoje = new Date(), ev = evento() } = {}) {
   const erros = [], avisos = [];
-  try { const p = precosDoSql(), falta = PRECOS.filter(k => !(p[k] > 0)); if (falta.length) erros.push(`sql/: não achei o preço de ${falta.join(', ')} na tabela precos (DEC-462)`); } catch (e) { erros.push(`sql/: ${e.message} (DEC-462)`); }
+  try { const p = precosDoSql(), falta = PRECOS.filter(k => !(p[k] > 0)); if (falta.length) erros.push(`sql/: não achei o preço de ${falta.join(', ')} na tabela precos (DEC-465)`); } catch (e) { erros.push(`sql/: ${e.message} (DEC-465)`); }
   if (!fs.existsSync(ARQUIVO)) return { erros: [`${ARQUIVO}: não existe (DEC-258)`], avisos };
   const k = ler(), nomes = k.secoes.map(s => s.nome);
   if (!/^# Conhecimento da Maria: RXSync\s*$/m.test(k.corpo.split('\n')[0])) erros.push(`${ARQUIVO}: a primeira linha (depois do comentário) é "# Conhecimento da Maria: RXSync"`);
@@ -139,7 +139,7 @@ export function precosDoSite(j) {
 }
 
 // O preço oficial é o da tabela precos do banco, que só muda por SQL daqui; o do site é uma cópia feita à mão. Os dois têm
-// de ser iguais antes de ir à Maria (DEC-462). A tabela sai dos INSERT INTO precos dos sql/, na ordem: vale o último.
+// de ser iguais antes de ir à Maria (DEC-465). A tabela sai dos INSERT INTO precos dos sql/, na ordem: vale o último.
 export function precosDoSql(pasta = 'sql') {
   const r = {};
   for (const f of fs.readdirSync(pasta).filter(x => /^\d{3}_.*\.sql$/.test(x)).sort()) {
@@ -169,7 +169,7 @@ export function faq(precos) {
 async function publicar(arqPrecos) {
   const url = (process.env.MARIA_URL || '').replace(/\/+$/, ''), chave = process.env.MARIA_CHAVE_CONHECIMENTO || '';
   if (!url || !chave) { console.log('A publicação na Maria está desligada (sem MARIA_URL ou MARIA_CHAVE_CONHECIMENTO nos segredos, DEC-258). Nada foi enviado.'); return 0; }
-  // Com o preço diferente nos dois lugares, nada vai: a Maria segue com a versão anterior, e a Action fica vermelha (DEC-462).
+  // Com o preço diferente nos dois lugares, nada vai: a Maria segue com a versão anterior, e a Action fica vermelha (DEC-465).
   const precos = precosDoSite(JSON.parse(fs.readFileSync(arqPrecos, 'utf8'))), dif = precosDiferentes(precosDoSql(), precos);
   if (dif.length) { console.log(`::error::O preço do banco e o do site não batem (${dif.join('; ')}). Nada foi enviado à Maria: acerte o scripts/precos_oficiais.json do rxsync e rode a Action de novo.`); return 1; }
   const commit = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();

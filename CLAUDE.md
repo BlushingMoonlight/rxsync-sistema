@@ -84,7 +84,7 @@ modelo de PR). DEC-192.
   Postgres, no README). As tabelas, com quem lê e quem grava cada uma: `docs/mapa/banco.md` (seção 8); os servidores e
   as credenciais: `docs/inventario.md`.
 - Preços: só na tabela `precos` (`rx_precos`, `rx_preco_oficial`); mudar um preço = primeiro a cópia do site
-  (`precos_oficiais.json` do `rxsync`), depois um SQL novo com "precos" no nome (DEC-462).
+  (`precos_oficiais.json` do `rxsync`), depois um SQL novo com "precos" no nome (DEC-465).
 - Gravação em `cadastro`/`faq`/`nichos`: `rx_tabela_atualizar(tabela, chave, dados)` e `rx_tabela_inserir(tabela,
   dados)` (as `rx_planilha_*` saíram).
 - Guarde CPF, CNPJ e telefones só com dígitos.
