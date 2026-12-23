@@ -4,8 +4,9 @@
 
 **O que é:** o desenho dos pedidos do Jean de 23/12/2026: cliente é só quem já paga, os leads viram um CRM que a Maria
 também usa, e o Financeiro mostra a previsão. Decisões: [DEC-458](../decisoes.md#dec-458),
-[DEC-459](../decisoes.md#dec-459) e [DEC-460](../decisoes.md#dec-460). Para quem escreve o código. Nada daqui está no ar:
-o mapa ([central](../mapa/central.md)) descreve o que vale hoje e muda nos PRs da seção 11.
+[DEC-459](../decisoes.md#dec-459) e [DEC-460](../decisoes.md#dec-460). Para quem escreve o código. A regra de cliente e a
+receita valem desde o `sql/272`; o CRM, a API e as telas saíram desligados (DEC-485 e DEC-486): o que está no ar é o
+do mapa ([central](../mapa/central.md)).
 
 **A prancheta:** `_pranchetas/leads-crm.html` no `rxsync`, com dados inventados. As fotos estão na seção 10.
 
@@ -60,7 +61,7 @@ ao menos uma mensalidade confirmada (`cliente_desde`, data nova no cadastro) e c
 | Pagou um valor diferente do esperado (o 30 manda conferir) | lead | Leads › Fechando, para o Jean | não |
 | Pagou só a Implantação completa | lead | Leads › Fechando | não: é paga uma vez só |
 | Primeira mensalidade confirmada no Asaas (cartão, Pix ou boleto) | cliente | Clientes | sim |
-| Pix por fora do Asaas | cliente, desde o pagamento registrado; o combinado sozinho não basta | Clientes | sim |
+| Pix combinado fora do Asaas | cliente, com o contrato valendo: o combinado basta (DEC-483) | Clientes | sim |
 | "Recebi em dinheiro" pela Central | cliente | Clientes | sim |
 | Pagou e ainda está em implantação | cliente | Clientes | sim |
 | Mês grátis por indicação ou desconto do mês | cliente | Clientes | sim, pelo valor do contrato |
@@ -129,8 +130,8 @@ A pessoa está sempre em uma só. Vale a primeira que for verdade, nesta ordem:
 
 ### O que o Jean muda à mão
 
-A próxima ação (o quê, quem e quando), quem cuida, a proposta enviada, o plano provável, o preço combinado, uma nota
-curta, perdido com o motivo e reabrir. **O fato vence a mão:** quem paga vira cliente mesmo marcado como perdido, e
+A próxima ação (o quê, quem e quando), quem cuida, a proposta enviada, o plano provável, uma nota curta, perdido com o
+motivo e reabrir. O preço combinado não: ele vem da Maria (`crm.preco`), e a tela só o mostra. **O fato vence a mão:** quem paga vira cliente mesmo marcado como perdido, e
 ninguém volta para antes de "Em teste" com o teste valendo.
 
 ### A próxima ação
@@ -196,7 +197,7 @@ mensagem. Ela nunca muda o retrato por conta própria.
 | Nome, clínica, telefone, origem | RXSync, depois do primeiro registro; quem conheceu a pessoa manda | retrato |
 | Quem cuida, próxima ação, data | RXSync; os dois escrevem pela API e vale a versão mais nova | retrato |
 | Motivo da perda | RXSync; a Maria informa, o Jean pode corrigir | retrato |
-| Preço combinado com o Jean | RXSync | a Maria lê antes de falar em preço |
+| Preço combinado com o Jean | Maria (`crm.preco`), a quem ele diz o preço | a RXSync mostra e usa na previsão, e não deixa mudar |
 | O texto da conversa | Maria | nunca vai à RXSync |
 | Tentativas, horário, ritmo, travas, pausa | Maria | a RXSync só mostra |
 | "Pare" e "esquecer" | quem recebeu o pedido; vale nos dois na hora | bloqueio nos dois |
@@ -216,12 +217,13 @@ espera, porque sem confirmar o estado ela poderia contradizer o Jean.
   o tipo e o assunto, os dois de lista fechada. Só a nota do Jean é texto livre, até 500 letras.
 - **`crm_etapas_peso`**: a chance de cada etapa e de onde veio o número.
 - **`receita_movimentos`**: o que entrou e saiu da receita mensal, por dia.
-- As fontes do site continuam como estão e alimentam o `crm_leads` por gatilho. A `leads_marcas` e a `rx_leads_funil`
+- As fontes do site continuam como estão, sem gatilho: a rodada do 44, a cada 5 minutos, e a abertura da tela põem o
+  `crm_leads` igual a elas (DEC-485). A `leads_marcas` e a `rx_leads_funil`
   saem num SQL de limpeza, depois que nada as usar.
 
 ## 7. O contrato da API
 
-Cada lado só com o seu código. O contrato vira `docs/api/rxsync-maria.v1.yaml` no PR do servidor. Os códigos de etapa,
+Cada lado só com o seu código. O contrato é o `docs/api/rxsync-maria.v1.json`. Os códigos de etapa,
 relação e motivo são os da seção 4; quem recebe um valor desconhecido não adivinha, não escreve e avisa.
 
 | Quem chama | Porta | Para quê |
@@ -296,8 +298,8 @@ conferência no fim compara os totais dos dois lados.
 ## 8. A proteção de dados
 
 - **O que falta antes de ligar:** a Política publicada (v41) não diz que a RXSync procura clínicas; a parte da prospecção
-  saiu na v26. Os contatos procurados só entram no CRM (`crm_procurados`) com a Política v42 no ar. Os que vieram pelo
-  site não dependem disso.
+  saiu na v26. Com a Política v43 no ar, liga a API com a Maria (`crm_maria`) e, depois, os contatos procurados
+  (`crm_procurados`). A tela (`tela_leads_crm`), que só mostra o que a RXSync já guarda, não depende disso.
 - **Só o necessário:** nome, clínica, telefone, cidade, especialidade, a origem e o andamento. Nunca o texto da conversa,
   os fatos pesquisados sobre a clínica nem dado de paciente.
 - **Prazo:** 6 meses depois do último contato, a mesma regra da Maria. O pedido, o teste ao vivo, o chat e o cadastro
@@ -314,7 +316,7 @@ conferência no fim compara os totais dos dois lados.
 - **No código:** a operação nova no [registro](../lgpd/controladora.md) e o teste de balanceamento, ao lado do
   [da Maria](../lgpd/lead-maria-balanceamento.md).
 
-**Texto proposto para a Política v42 (só entra com a aprovação do Jean):**
+**Texto proposto para a Política v43 (só entra com a aprovação do Jean):**
 
 > A RXSync pode procurar uma clínica pelo WhatsApp, no número comercial que ela publicou no Google ou que alguém
 > indicou. Para isso, guardamos o nome da clínica e de quem responde, o número, a cidade, a especialidade e o andamento
@@ -341,7 +343,7 @@ conferência no fim compara os totais dos dois lados.
   testes sem cartão viram pagantes, no dado da First Page Sage [citado pela Crazy
   Egg](https://www.crazyegg.com/blog/free-to-paid-conversion-rate/). As outras são estimativa nossa, e a tela diz isso.
   Quando a etapa tiver 30 leads encerrados em 12 meses, vale a taxa real dela.
-- **Uma função só** (`rx_receita`) para o Hoje, o Financeiro, Métricas, a foto do dia e o resumo do 31.
+- **Uma conta só** (`rx_central_pagante` e `rx_receita_da_clinica`, `sql/272`) para o Hoje, o Financeiro, Métricas, a foto do dia e o resumo do 31.
 
 ## 10. O encaixe e as fotos
 
@@ -385,8 +387,8 @@ sequência, para cada um caber em 1 hora.
 
 | PR | Repositório | O que entrega | Arquivos |
 | --- | --- | --- | --- |
-| **1a** | `rxsync-sistema` | cliente é quem paga e a receita: `cliente_desde`, `rx_relacao`, `rx_receita`, os movimentos, o estorno | `sql/258` (regra e carga da data), `sql/259` (receita, Financeiro, Clientes, foto do dia), o workflow 30, os testes do banco, `docs/mapa/financeiro.md` e `banco.md` |
-| **1b**, depois do 1a | `rxsync-sistema` | o CRM, a API e o "pare" dos dois lados, tudo desligado | `sql/260` (tabelas, etapa, gatilhos das fontes), `sql/261` (API, agenda, previsão, limpeza de 6 meses), os workflows 42 e 43 (novos), 04 (as ações novas na lista fechada), 44 e 46, `docs/api/rxsync-maria.v1.yaml`, `docs/lgpd/`, `docs/mapa/central.md`, `site.md`, `banco.md` e `funcionalidades.md` |
+| **1a** | `rxsync-sistema` | cliente é quem paga e a receita: `cliente_desde`, `rx_relacao`, `rx_receita_hoje`, os movimentos, o estorno | `sql/272` (a regra, a carga da data, a receita, Clientes e a foto do dia), o workflow 30, os testes do banco, `docs/mapa/financeiro.md` e `banco.md` |
+| **1b**, depois do 1a | `rxsync-sistema` | o CRM, a API e o "pare" dos dois lados, tudo desligado | `sql/273` (tabelas, etapa, rodada, limpeza de 6 meses), `sql/274` (API, agenda, "pare"), `sql/275` (as telas e a previsão), os workflows 42 e 43 (novos), 04 (as ações novas na lista fechada), 44 e 46, `docs/api/rxsync-maria.v1.json`, `docs/lgpd/`, `docs/mapa/central.md`, `site.md`, `banco.md` e `funcionalidades.md` |
 | **2** | `rxsync` | as telas, atrás da chave `tela_leads_crm` | `central/fonte/03_casca.js`, `04_hoje.js`, `05_clientes.js`, `06_telas.js`, `estilo.css`, `scripts/central_simulado.mjs`, `central_telas.mjs`, `central_acoes.mjs`, `caminhos_validos.json`, e a `central/index.html` montada |
 | **3** | `marialuisa-sistema` | o lado da Maria, desligado: manda, lê a agenda, guarda o retrato, a carga | um SQL novo, um workflow de envio e um de agenda, o 90 aceitando `crm.mudou` e `crm.saiu`, `docs/fluxo/crm.md` e `negocios.md`, travas e testes |
 
@@ -394,7 +396,7 @@ sequência, para cada um caber em 1 hora.
 servidor simulado. Depende também de o `relacao` e o `etapa_codigo` já estarem no estado e de a Maria os ler antes de
 qualquer nome de etapa mudar.
 
-**A ordem de ligar:** `tela_leads_crm`; `crm_maria` com quem veio pelo site; a Política v42; `crm_procurados` e a carga;
+**A ordem de ligar:** `tela_leads_crm`; a Política v43; `crm_maria` com quem veio pelo site; `crm_procurados` e a carga;
 por último, a Maria passa a tirar o acompanhamento da agenda. Até esse passo, os retornos dela seguem como hoje, e os
 dois jeitos nunca ficam ligados juntos.
 
@@ -406,5 +408,5 @@ valor, antes e depois do 1a.
 
 ## 12. Para o Jean
 
-Só uma aprovação: o texto da Política v42 (seção 8). Sem ela, tudo funciona para quem veio pelo site, e quem a Maria
-procurou fica fora da Central.
+Só uma aprovação: o texto da Política v43 (seção 8). Sem ela, a tela dos leads funciona, e a Maria não lê nem escreve no
+CRM.

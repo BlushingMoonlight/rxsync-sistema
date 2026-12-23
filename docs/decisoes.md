@@ -557,7 +557,9 @@ Onde foi parar cada código usado antes deste registro.
     não deixa ler o número e 1 na contagem. Quem tem conta segue as regras do contrato, e só a Maria para de escrever. Quem volta pelo site
     depois do "pare" entra de novo, só para o Jean;
   - **três chaves:** `tela_leads_crm` (o Jean liga em Ajustes), `crm_maria` e `crm_procurados` (só por SQL num PR). A última guarda a porta de
-    quem a Maria procurou: desligada, o 42 recusa (403) e nada é guardado. Ela espera a Política nova (DEC-487).
+    quem a Maria procurou: desligada, o 42 recusa (403) e nada é guardado. **A `crm_maria` e a `crm_procurados` só ligam com a Política v43 no
+    ar** (DEC-487): é ela que conta o que a Maria e a RXSync guardam e o que o "pare" apaga;
+  - **o "pare" que chega antes da rodada** (o pedido acabou de entrar no site) põe a pessoa no CRM primeiro, para apagar também o contato da fonte.
 - **Estar na agenda não é licença para escrever:** a pausa da prospecção, o horário, o "pare" e o limite são travas da Maria, lá.
 - **Limite conhecido:** até a Maria trocar de porta, vale o `lead.atualizado` (o 48), e o CRM já o lê. Os dois juntos repetiriam o fato na
   linha do tempo.
@@ -579,7 +581,8 @@ Onde foi parar cada código usado antes deste registro.
   - **quem já existe aparece sem ninguém fazer nada**: ao abrir a tela (e a cada 5 minutos, pelo 44), o CRM fica igual aos fatos. Os
     pedidos, os testes ao vivo, os chats, os cadastros parados e as contas entram na etapa certa, com as marcas de antes;
   - **nenhum gatilho no cadastro nem nas tabelas do site**: um defeito no CRM nunca chega ao atendimento de uma clínica;
-  - **o nome e o telefone de quem veio pelo site não são copiados**: vêm da fonte e somem com ela, no prazo que a Política já dá;
+  - **o nome de quem veio pelo site não é copiado**: vem da fonte e some com ela, no prazo que a Política já dá. A coluna `chave` guarda o
+    telefone (ou o e-mail), para juntar as portas da mesma pessoa, e sai com a linha, no mesmo prazo e no "pare";
   - **"Para fazer"** é o que espera o Jean: a ação dele que venceu, quem está sem próxima ação, a da Maria vencida há mais de 1 dia sem
     motivo, e quem veio sozinho e não teve conversa em 10 minutos;
   - **toda mudança do Jean** confere a versão, tem "Desfazer" e fica no registro; "Pediu para não chamar" apaga (nível 2, sem volta);
@@ -12810,8 +12813,8 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
     sozinha; o texto da conversa, as tentativas e as travas continuam só dela;
   - **a API:** os workflows 42 (escrita) e 43 (agenda), o 46 e o 49 que já existem, e o `crm.mudou` e o `crm.saiu` pela fila
     do 44. Os códigos são fixos, nunca o nome da tela;
-  - **os dados:** 6 meses depois do último contato; o "pare" e o "esquecer" apagam dos dois lados na hora. Quem a Maria procurou só
-    entra com a Política v42 no ar, porque a v41 não fala da prospecção.
+  - **os dados:** 6 meses depois do último contato; o "pare" e o "esquecer" apagam dos dois lados na hora. A API com a Maria e quem
+    ela procurou só ligam com a Política v43 no ar, porque a v41 não fala da prospecção nem do que as duas guardam.
 - **Descartado:** aumentar só o `lead.atualizado` (não traz quem ela procurou nem a próxima ação); a Central ler o CRM dela (o
   código de uma dentro da outra, e parado se ela cair); copiar os contatos por SQL; um quadro de colunas para arrastar (não cabe
   no celular, e as etapas andam sozinhas).
@@ -12827,8 +12830,8 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
 - **Contexto:** quem cria a conta para o teste de 7 dias aparece em Clientes, e quem não termina o cadastro, em Leads. A regra do
   Jean: cliente é só quem já paga.
 - **Decisão:**
-  - **cliente** é a clínica que conta nos totais, já teve uma mensalidade confirmada (no Asaas, em dinheiro ou por Pix fora dele) e
-    tem o contrato valendo. Em atraso, pausada, suspensa, congelada e com a saída marcada continuam clientes;
+  - **cliente** é a clínica que conta nos totais, já teve uma mensalidade confirmada (no Asaas ou em dinheiro) ou tem o Pix
+    combinado fora do Asaas (DEC-483), com o contrato valendo. Em atraso, pausada, suspensa, congelada e com a saída marcada continuam clientes;
   - **lead** é o resto: o cadastro parado, o teste, quem escolheu o plano e não pagou, quem pagou só a implantação e quem cancelou;
   - **a data `cliente_desde`** guarda o primeiro pagamento. O estorno inteiro da única mensalidade devolve a clínica a lead, e o 30
     passa a tratar esse aviso do Asaas;

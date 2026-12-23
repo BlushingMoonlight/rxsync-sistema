@@ -42,6 +42,11 @@ SELECT pg_temp.ok((SELECT count(*) FROM crm_leads) = 0 AND NOT (pg_temp.c('crm_l
 SELECT pg_temp.ok((pg_temp.m('crm.preco', 'LEAD-000001', '{"valor": 1}')->>'codigo')::int = 503 AND (pg_temp.a('{"tipo": "conferir"}')->>'codigo')::int = 503, 'as duas portas respondem 503');
 SELECT pg_temp.ok(NOT (rx_central_tela_inicio()->'pendencias') ? 'leads_esperam', 'o Hoje não muda');
 
+SELECT pg_temp.ok((SELECT count(*) FROM central_config WHERE chave IN ('tela_leads_crm', 'crm_maria', 'crm_procurados') AND valor = 'NAO') = 3 AND (SELECT descricao LIKE '%só com a Política v43 no ar%' FROM central_config WHERE chave = 'crm_maria'), 'as três chaves nascem desligadas, e a crm_maria diz que espera a Política v43');
+SELECT rx_maria_pessoa_saiu(repeat('e', 40), jsonb_build_object('versao', 1, 'tipo', 'pessoa.saiu', 'evento_id', gen_random_uuid(), 'ocorrido_em', '2026-12-23T09:00:00-03:00', 'ref_externa', '902', 'pessoa', jsonb_build_object('telefone_hmac', repeat('0', 64)), 'dados', '{"motivo": "pare"}'::jsonb));
+SELECT pg_temp.ok((SELECT nome FROM pedidos_demonstracao WHERE id = 902) = 'Nina' AND (SELECT count(*) FROM crm_leads) + (SELECT count(*) FROM crm_saidas) = 0, 'com as chaves desligadas, o "pare" faz só o de antes');
+DELETE FROM maria_bloqueados;
+
 -- ---------- a tela ligada: todos aparecem sozinhos, na etapa certa
 UPDATE central_config SET valor = 'SIM' WHERE chave = 'tela_leads_crm';
 SELECT pg_temp.guarda('funil', pg_temp.c('crm_leads', '{"visao": "funil"}')->>'dados');
@@ -157,6 +162,11 @@ SELECT pg_temp.ok((rx_maria_pessoa_saiu(repeat('e', 40), jsonb_build_object('ver
 SELECT rx_maria_pessoa_saiu(repeat('e', 40), jsonb_build_object('versao', 1, 'tipo', 'pessoa.saiu', 'evento_id', gen_random_uuid(), 'ocorrido_em', '2026-12-23T09:00:00-03:00', 'ref_externa', 'CLI-A', 'pessoa', jsonb_build_object('telefone_hmac', repeat('0', 64)), 'dados', '{"motivo": "pare"}'::jsonb));
 SELECT rx_crm_sincronizar();
 SELECT pg_temp.ok((SELECT telefone <> '' AND rx_relacao(c) = 'cliente' FROM cadastro c WHERE cliente_id = 'CLI-A') AND (SELECT so_jean AND dono = 'jean' FROM crm_leads WHERE cliente_id = 'CLI-A'), 'quem tem contrato segue cliente, com o cadastro inteiro; só a Maria para de escrever');
+-- o "pare" que chega antes da rodada do CRM: o pedido acabou de entrar no site e ainda não tem linha no CRM
+INSERT INTO pedidos_demonstracao (id, criado_em, nome, clinica, email, telefone) VALUES (904, now(), 'Rita', 'Clínica Água Clara', 'rita@exemplo.com.br', '00900000104');
+SELECT pg_temp.ok(pg_temp.lead('5500900000104') IS NULL AND (rx_maria_pessoa_saiu(repeat('e', 40), jsonb_build_object('versao', 1, 'tipo', 'pessoa.saiu', 'evento_id', gen_random_uuid(), 'ocorrido_em', '2026-12-23T09:00:00-03:00', 'ref_externa', '904', 'pessoa', jsonb_build_object('telefone_hmac', repeat('0', 64)), 'dados', '{"motivo": "pare"}'::jsonb))->>'codigo')::int = 202, 'o "pare" antes da primeira rodada é aceito');
+SELECT rx_crm_sincronizar();
+SELECT pg_temp.ok((SELECT nome || clinica || email || telefone FROM pedidos_demonstracao WHERE id = 904) = '' AND pg_temp.lead('5500900000104') IS NULL AND rx_maria_bloqueado('904', '5500900000104'), 'e o contato sai do pedido do site, sem voltar ao CRM');
 -- voltou a escrever pelo site depois do "pare": entra, e só o Jean fala
 INSERT INTO pedidos_demonstracao (id, criado_em, nome, telefone) VALUES (903, clock_timestamp() + interval '1 second', 'Otto', '00900000101');
 SELECT rx_crm_sincronizar();

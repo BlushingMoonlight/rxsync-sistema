@@ -89,6 +89,9 @@ BEGIN
                   AND upper(COALESCE(x->>'status', '')) IN ('RECEIVED', 'CONFIRMED', 'RECEIVED_IN_CASH')
                   AND NOT EXISTS (SELECT 1 FROM mensalidades_pagas p WHERE p.pagamento_id = x->>'id' AND p.estornada_em IS NOT NULL))
     OR (rx_central_dia(p_pago_em) IS NOT NULL AND c.cliente_desde < rx_central_dia(p_pago_em)
+        AND NOT EXISTS (SELECT 1 FROM mensalidades_pagas p WHERE p.cliente_id = c.cliente_id AND p.estornada_em IS NOT NULL AND p.pagamento_id <> v_pag))
+    -- Ou a de depois: o último pagamento é bem mais novo que o estornado (a mensalidade antiga, paga antes de a tabela existir).
+    OR (rx_central_dia(c.asaas_ultimo_pagamento) > rx_central_dia(p_pago_em) + 20
         AND NOT EXISTS (SELECT 1 FROM mensalidades_pagas p WHERE p.cliente_id = c.cliente_id AND p.estornada_em IS NOT NULL AND p.pagamento_id <> v_pag));
   IF v_outra OR upper(btrim(COALESCE(c.pagamento_fora_asaas, ''))) = 'SIM' THEN RETURN 'segue_cliente'; END IF;
   UPDATE cadastro SET cliente_desde = NULL WHERE cliente_id = c.cliente_id;

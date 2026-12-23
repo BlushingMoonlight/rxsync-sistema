@@ -79,7 +79,7 @@ O 42 (Site - Datalog da demo) existia só pela demonstração do antigo cliente 
 
 ## 42 e 43: o CRM dos leads com a Maria (sql/273 e sql/274, DEC-485 e DEC-486)
 
-Desligado: as chaves `crm_maria` e `crm_procurados` nascem em `NAO` e só mudam por SQL num PR.
+Desligado: as chaves `crm_maria` e `crm_procurados` nascem em `NAO` e só mudam por SQL num PR, as duas só com a Política v43 no ar.
 
 ```mermaid
 flowchart TD
@@ -94,7 +94,7 @@ flowchart TD
 ```
 
 - **A etapa sai dos fatos**, numa função só (`rx_crm_pessoas`); a Maria e a Central nunca escrevem a etapa, só o que aconteceu.
-- **Quem a Maria procurou** (a origem `procurada`, ou a base `legitimo_interesse`) recebe 403 `procurados_desligado` até a Política nova.
+- **Quem a Maria procurou** (a origem `procurada`, ou a base `legitimo_interesse`) recebe 403 `procurados_desligado` até a Política v43.
 - **O contrato** das cinco portas (42, 43, 46, 48 e 49): [`api/rxsync-maria.v1.json`](../api/rxsync-maria.v1.json).
 
 ## 40: mini teste da assistente

@@ -321,7 +321,7 @@ exportar os dados.
 | `leads_marcas` | As marcas do Jean nos leads: o "Já respondi" (em conversa) e o "Encerrar o lead" (o motivo), com o "Desfazer" (DEC-264, DEC-267) | 124 | 04 (`rx_central_leads`) | 04 (`rx_leads`) | 03 (`rx_leads_marcas_limpar`: 12 meses, ou antes quando o lead sai) |
 | `maria_bloqueados` | De quem a RXSync não manda mais nada à Maria: o código e o código do telefone (HMAC-SHA256 com o segredo `maria_bloqueio_segredo` da `config_segredos`, pseudonimizado: não é o número), e o motivo (`pare` ou `esquecer`) (DEC-278) | 134 | 46 (`rx_maria_pessoa_saiu`) | o gatilho `maria_saida_bloqueado` da `maria_saida` (`rx_maria_bloqueado`); o 47 (`rx_retomada_lote`, pela `rx_maria_bloqueado`); o gatilho `retomada_maria_saiu_gatilho` (`rx_retomada_maria_saiu`) | para sempre (o "pare" é para sempre) |
 | `maria_lead_eventos` | O que a Maria fez com cada lead (o `lead.atualizado`): o `evento_id`, o SHA-256 do conteúdo, o código do lead, o estado e a hora; nada da conversa (DEC-341) | 182 | 48 (`rx_maria_lead_atualizado`) | 48 (o repetido e o limite de 120 por minuto), 04 (`rx_lead_maria_eventos`, a Central) | 90 dias (a própria `rx_maria_lead_atualizado`) |
-| `crm_leads` | O CRM dos leads, uma pessoa por linha: o código `LEAD-`, as fontes do site, a conta, a origem, quem cuida, a próxima ação, o plano provável, o preço combinado (da Maria), o encerrado e o último retrato com a versão. O nome e o telefone só de quem a Maria registrou; os de quem veio pelo site ficam na fonte (DEC-485) | 273 | 04 (`rx_central_crm`), 42, 46, 44 (a rodada) | 04, 42, 43, 49 | 03 (`rx_crm_limpar`: 6 meses do último contato, ou com a fonte do site); o "pare", na hora |
+| `crm_leads` | O CRM dos leads, uma pessoa por linha: o código `LEAD-`, as fontes do site, a conta, a origem, quem cuida, a próxima ação, o plano provável, o preço combinado (da Maria), o encerrado e o último retrato com a versão. O nome só de quem a Maria registrou; o de quem veio pelo site fica na fonte. A coluna `chave` guarda o telefone (ou o e-mail) de todos e sai com a linha (DEC-485) | 273 | 04 (`rx_central_crm`), 42, 46, 44 (a rodada) | 04, 42, 43, 49 | 03 (`rx_crm_limpar`: 6 meses do último contato, ou com a fonte do site); o "pare", na hora |
 | `crm_atividades` | O que aconteceu com cada lead: a hora, quem, o quê e o assunto, de lista fechada; texto livre só na nota do Jean; nunca a conversa (DEC-485) | 273 | 42, 04 | 04 | 90 dias o que a Maria contou de quem veio pelo site; o resto, com o lead |
 | `crm_recebidos` | Os eventos que a Maria mandou ao 42: o `evento_id` e o SHA-256 do conteúdo, para o repetido e o limite (DEC-486) | 273 | 42 | 42 | 03 (90 dias) |
 | `crm_etapas_peso`, `crm_etapas_resultado`, `crm_saidas`, `crm_rodada` | A chance de cada etapa e de onde veio; quantos passaram por ela e fecharam ou se perderam, por mês; quantos pediram para sair, por dia; a hora da última rodada. Só números (DEC-485) | 273 | `rx_crm_publicar`, `rx_crm_esquecer`, 44 | 04 | 13 meses a segunda |
@@ -673,7 +673,7 @@ Cada ponto leva o rótulo dele: [anotação], [risco aceito, DEC-NNN] ou [pendê
 
 ### Cliente desde quando, a receita e o estorno (sql/272, DEC-483 e DEC-484)
 
-- Novas: a coluna `cadastro.cliente_desde` (o gatilho `cadastro_cliente_desde` grava), a `mensalidades_pagas` (cada mensalidade que o 30
+- Novas: a coluna `cadastro.cliente_desde` (o gatilho `cadastro_cliente_desde` grava, pela `rx_cliente_desde_gatilho`), a `mensalidades_pagas` (cada mensalidade que o 30
   confirma, com o `rx_mensalidade_paga`, e as estornadas, com o `rx_mensalidade_estornada`), a `receita_movimentos` (o que entrou e saiu,
   por clínica; grava a `rx_receita_movimentar`, na foto do dia) e as leituras `rx_receita_da_clinica`, `rx_receita_hoje` e `rx_receita_mes`.
 - Refeitas: a `rx_clinica_ja_pagou` (lê a `cliente_desde`), a `rx_central_pagante` (**a única conta de quem entra na receita**), a
@@ -682,8 +682,10 @@ Cada ponto leva o rótulo dele: [anotação], [risco aceito, DEC-NNN] ou [pendê
 ### O CRM dos leads (sql/273 a sql/275, DEC-485 e DEC-486)
 
 - `sql/273`: as tabelas; a `rx_crm_pessoas` (**a única conta da etapa do lead**), a `rx_crm_plano`, a `rx_crm_peso`, o `rx_crm_retrato`, a
-  `rx_crm_publicar` (a versão), a `rx_crm_avisar_maria` (o `crm.mudou`), a `rx_crm_sincronizar`, a `rx_crm_limpar` e a `rx_crm_rodada`.
-- `sql/274`: a `rx_crm_receber` (o 42), a `rx_crm_agenda` (o 43), a `rx_crm_esquecer` e a `rx_crm_no_estado`; refeitas a
+  `rx_crm_publicar` (a versão), a `rx_crm_avisar_maria` (o `crm.mudou`), a `rx_crm_sincronizar`, a `rx_crm_limpar`, a `rx_crm_rodada` e a `rx_crm_ligado`
+  (alguma das duas chaves ligada).
+- `sql/274`: a `rx_crm_receber` (o 42), a `rx_crm_agenda` (o 43), com a `rx_crm_campo_a_mais` e a `rx_crm_resposta`; a `rx_crm_esquecer`, com a
+  `rx_crm_saiu_pela_maria` (o 46); a `rx_crm_no_estado`, com a `rx_crm_etapa_da_ref`; refeitas a
   `rx_maria_ref_telefone`, a `rx_maria_pessoa_saiu` e a `rx_maria_estado_pedido` (quem for mexer parte do 274).
 - `sql/275`: a `rx_crm_lista`, a `rx_crm_item`, a `rx_crm_linha`, a `rx_crm_receita` (a previsão) e a `rx_central_crm`; refeita a
   `rx_central_tela_inicio` (o `leads_esperam`).
