@@ -12720,12 +12720,12 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
   estava aqui.
 - **Decisão:** quatro respostas novas em `maria/conhecimento.md`, só com fato que já valia: reconectar o WhatsApp (R-050, do
   e-mail que a clínica já recebe), os outros sistemas (R-051), o lembrete do sistema de gestão (R-052) e o anual à vista
-  (R-053). E dois acertos: a R-022 diz que o link antigo do cadastro leva ao painel ([DEC-301](#dec-301)); e o risco do número
-  (R-018), que o site já conta, vai também à Maria, com as mesmas palavras. **Aqui só entra fato:** a regra de não comentar o
-  risco do número saiu de "O que ela nunca diz", porque é conduta e já está no manual dela. O manual dela fica com o jeito de conversar e perde os fatos num PR de lá, depois deste.
+  (R-053). E um acerto: a R-022 diz que o link antigo do cadastro leva ao painel ([DEC-301](#dec-301)). O manual dela fica
+  com o jeito de conversar e perde os fatos num PR de lá, depois deste.
+- **O risco do número (R-018) continua só no site:** o Jean decidiu em 23/12/2026 que a Maria não fala dele.
 - **Descartado:** copiar para cá a conduta (a ordem dos planos, quando oferecer a reunião, como responder sobre o risco do
   número): é da Maria.
-- **Situação:** vigente. Os textos passam pela aprovação do Jean antes do Merge.
+- **Situação:** vigente. O Jean aprovou os textos em 23/12/2026.
 - **Código antigo:** nenhum.
 - **Origem:** a auditoria "só por API" de 23/12/2026 (PR 10).
 - **Mapa:** [sistema](mapa/sistema.md)

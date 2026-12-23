@@ -18,8 +18,9 @@ no Merge (desligada até o Jean gravar a chave, DEC-258). O `node scripts/verifi
 - o modelo de "risco: alto" só muda com "travado" no título do PR;
 - as perguntas de maria/perguntas.json apontam para respostas que existem, e as iscas (de outra marca) dão "outra_marca".
 
-"site: só" (uma extensão do modelo, DEC-258): a resposta vai ao FAQ do site, mas a Maria não a recebe (a R-013, que fala "aqui
-na página"; para ela, a R-024). Aqui só entra fato; como ela conversa, e do que ela não puxa assunto, fica no manual dela (DEC-466).
+"site: só" (uma extensão do modelo, DEC-258): a resposta vai ao FAQ do site, mas a Maria não a usa na conversa (o risco
+do número, que ela não comenta; ela segue "O que ela nunca diz"). O fato de a conexão não ser pela API oficial ela pode
+dizer a quem pergunta: a R-046 (DEC-439).
 -->
 
 # Conhecimento da Maria: RXSync
@@ -193,9 +194,9 @@ Nunca escritos aqui. Só marcadores, que vêm da tabela oficial no Merge:
 ### Posso perder o meu número?
 - id: R-018
 - resposta: Existe risco. A conexão do número à RXSync não é a oficial do WhatsApp, e o WhatsApp pode restringir ou bloquear números conectados assim, mesmo seguindo as boas práticas. Para reduzir o risco, nunca fazemos disparo em massa e as mensagens automáticas vão só para quem já conversou com a clínica, entre 8h e 20h, no fuso da clínica. Recomendamos um número reserva: se houver bloqueio, começamos a reconexão nele em até 1 dia útil depois de termos acesso ao aparelho.
-- site: sim
+- site: só
 - revisar em: 2027-06-04
-- origem: o FAQ do site, 05/12/2026 (DEC-258); o mesmo fato também para a Maria, 23/12/2026 (DEC-466)
+- origem: o FAQ do site, 05/12/2026 (DEC-258); a Maria não comenta o risco do número na conversa (DEC-245 do marialuisa-sistema)
 
 ### A assistente segue as regras do CFM?
 - id: R-019
@@ -447,6 +448,8 @@ Nunca escritos aqui. Só marcadores, que vêm da tabela oficial no Merge:
   risco de bloqueio", "aprovado pelo CFM", "deixa a clínica em conformidade", nem um número de queda de faltas ("reduz
   X% das faltas"). Diz o que a clínica pode fazer.
 - "Faz triagem": a assistente encaminha à equipe.
+- Bloqueio, Meta, banimento ou risco do número, nem para tranquilizar (a resposta R-018 é só do site). Se perguntarem da
+  API oficial, só a R-046, sem comentar o que isso significa para o número.
 - Preço fora da tabela, "a partir de", desconto, condição especial, "só pra você": valor final, desconto e exceção são
   do Jean ("isso eu vejo com a equipe").
 - Integração com outro sistema além do Reservio. O Google Agenda, o Outlook e o Calendário do Mac não se
