@@ -812,6 +812,19 @@ for (const f of fs.existsSync('n8n') ? fs.readdirSync('n8n').filter(x => x.endsW
     for (const lista of Object.values(saidas)) for (const s of lista || []) for (const c of s || []) if (!nos.has(c.node)) erro(`${f}: ligação para nó inexistente ("${c.node}")`);
   }
 }
+// DEC-461: no 10, as três leituras da conversa no Chatwoot tentam de novo (repetir uma leitura não muda nada; sem isso, um
+// soluço deixava o paciente sem resposta), e o que manda mensagem ao paciente nunca tenta (ele receberia em dobro).
+{
+  const w10 = lidos.find(x => x.f.startsWith('10 '));
+  if (w10) {
+    for (const nome of ['Conferir última', 'Buscar histórico', 'Conferir antes de enviar']) {
+      const n = w10.w.nodes.find(x => x.name === nome);
+      if (!n || (n.parameters.method || 'GET') !== 'GET' || n.retryOnFail !== true || !(n.maxTries >= 3)) erro(`${w10.f}: a leitura "${nome}" precisa de nova tentativa (retryOnFail, 3 vezes; DEC-461)`);
+    }
+    for (const n of w10.w.nodes.filter(x => /httpRequest$/.test(x.type) && x.parameters.method === 'POST' && /\/messages\b/.test(String(x.parameters.url || ''))))
+      if (n.retryOnFail) erro(`${w10.f}: o "${n.name}" manda mensagem na conversa e não pode ter nova tentativa (sairia em dobro; DEC-461)`);
+  }
+}
 // Sub-workflow chamado por outro (nó "Executar workflow") precisa estar "active": true: o n8n recusa ligar quem chama um
 // sub-workflow não publicado e quem chama fica DESLIGADO (PR #120: a Central ficou fora do ar).
 for (const { f, w } of lidos) for (const nome of nomesChamados(w)) {
