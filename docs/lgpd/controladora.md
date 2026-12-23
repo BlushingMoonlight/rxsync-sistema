@@ -191,7 +191,8 @@ Fornecedores comuns a várias operações:
 ## C10. Assistente de gestão (plano Gestão Inteligente)
 
 - **Titulares:** o dono ou os números autorizados da clínica.
-- **Dados:** os números autorizados e as conversas com o assistente.
+- **Dados:** os números autorizados e as conversas com o assistente. No WhatsApp, só a mensagem que o chama pelo nome vai à IA que responde
+  (DEC-498); o áudio desses números é transcrito para saber se ele foi chamado.
 - **Finalidade:** dar ao dono o resumo da agenda e ajudar na gestão.
 - **Base legal (Política diz):** art. 7º, V.
 - **Onde fica:** `cadastro` (`dono_whatsapp`), `uso_mensagens`; memória do próprio workflow 13 (#84); OpenAI (respostas).

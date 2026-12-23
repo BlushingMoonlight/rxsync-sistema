@@ -109,7 +109,7 @@ Esses 12 só mudam no painel.
 ### Números da equipe (item 35)
 Já existe para toda clínica: o campo **`numeros_sem_ia`** (números separados por vírgula, só dígitos). Mensagens desses
 números (e do `whatsapp_alerta`) **nunca** vão para a IA de pacientes. Os números de `dono_whatsapp` vão para o assistente
-do dono. Pela API: leia em `configuracoes_ver` e grave com `configuracoes_salvar` (`{"numeros_sem_ia": "11999990000,11988880000"}`).
+do dono quando a mensagem o chama pelo nome; o resto não é respondido. Pela API: leia em `configuracoes_ver` e grave com `configuracoes_salvar` (`{"numeros_sem_ia": "11999990000,11988880000"}`).
 
 ## Avisos de eventos (item 31)
 

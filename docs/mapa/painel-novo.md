@@ -678,7 +678,7 @@ desenho, ao lado da ação fixa, que encolhe; do iPad em diante com o nome; some
 ao lado a partir de 1.180 px, tela cheia abaixo. O balão não conta como ação principal da tela (o `painel_alcance.mjs`
 o ignora). Ele nunca cobre o fim de uma tela: a página reserva 104 px embaixo (144 no celular), e o painel lateral fixo
 (do iPad deitado em diante) também, rolando por dentro (DEC-367, etapa 3). No primeiro toque, a apresentação do assistente (3 passos); "Como funciona" revê. No topo do chat, só com o
-`assistente_dono`: "Também no seu WhatsApp, pelos números autorizados"; no Essencial, o convite do WhatsApp aparece uma
+`assistente_dono`: "Também no WhatsApp da clínica, pelos números autorizados: comece a mensagem com “Rúbia”." (o nome da clínica, ou "Assistente"; DEC-498); no Essencial, o convite do WhatsApp aparece uma
 vez em Hoje (dá para fechar). Depois de uma mudança confirmada com "sim", a tela recarrega a agenda e avisa "A
 agenda foi atualizada".
 
