@@ -401,6 +401,7 @@ correspondente.
 | [DEC-429](#dec-429) | O custo da IA em reais, mostrar e avisar (`sql/239`): Métricas com toda a IA do 08 (atendimento das clínicas, assistente de gestão e da Central), cada provedor pelo seu preço (dólar por milhão de tokens por modelo e o `ia_dolar` na `central_config`); o aviso `ia_custo_mes` acima de R$ 300, uma vez por mês; nada é cortado | vigente | DEC-224 (substitui em parte), DEC-321 |
 | [DEC-430](#dec-430) | O custo da IA sem nada de fora (`sql/240`): o áudio e o documento do 10 (`whisper-1`, pelo preço por minuto, e `gpt-4o-mini`), o mini teste do 40 e a volta da reserva do 09 gravam na `ia_uso` pela `rx_ia_uso_registrar`; Métricas sem o "fica de fora" | vigente | DEC-429 |
 | [DEC-436](#dec-436) | O paciente não fica sem resposta quando o áudio não vira texto (o arquivo não baixa, ou a OpenAI recusa ou demora: o 10 continua), e o documento ilegível também avisa a equipe pelo "Precisa de você" | vigente | DEC-272 (complementa) |
+| [DEC-480](#dec-480) | A semana sem nenhum horário só é gravada com confirmação (24), e o painel não salva a grade que não leu nem mostra a falha de carga como "está tudo em dia" | vigente | — |
 | [DEC-457](#dec-457) | O aviso à equipe do e-mail do mês grátis só conta depois de sair, e não diz que o mês vale quando ele deixou de valer (`sql/257`, o 31) | vigente | DEC-454 (complementa) |
 | [DEC-456](#dec-456) | A Action que não se conecta ao n8n passa a outra máquina do GitHub, até 4 (`publicar.yml`, `backup.yml`, `central.yml`, `maria.yml`; `scripts/conexao_n8n.mjs`); a ordem da publicação não muda | vigente | DEC-387, DEC-416, DEC-420 (complementa), DEC-340 (muda em parte) |
 | [DEC-455](#dec-455) | A mensalidade em atraso (com o vencimento, um por cobrança), o cancelamento (com a marca do teste grátis) e a clínica que chega a 14 dias parada vão à Maria (`sql/256`), só do que acontecer daí em diante; quem escreve à clínica são os touch points dela, desligados | vigente | DEC-279, DEC-447 (muda em parte), DEC-410 (complementa) |
@@ -12486,6 +12487,26 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
 - **Código antigo:** nenhum.
 - **Origem:** a revisão do #558, no pedido do orquestrador (22/12/2026).
 - **Mapa:** [atendimento](mapa/atendimento.md), [funcionalidades](mapa/funcionalidades.md)
+
+### DEC-480
+**A tela não salva o que não leu: a grade vazia só com confirmação, e a falha de carga nunca aparece como "está tudo em dia"**
+- **Data:** 23/12/2026.
+- **Contexto:** o pente fino de 23/12/2026. Quando os horários de atendimento não carregavam, o painel mostrava a semana "Sem
+  atendimento", sem aviso, e "Salvar horários" mandava a grade vazia: o 24 apagava a `grade_horarios`, e a assistente ficava sem
+  horário para oferecer. Em Hoje, a falha aparecia como "Nada pendente agora" e "Nenhuma consulta hoje"; na Agenda do
+  celular, o carregando não acabava, com o "Tentar de novo" numa caixa escondida.
+- **Decisão:**
+  - **no servidor (24, `agenda_grade_salvar`):** a semana sem nenhum horário só é gravada com `confirmar_vazia: true`. Sem isso, a
+    resposta é `grade_vazia` e nada é apagado. Vale para o painel (também o antigo em cache), o assistente de gestão e a API;
+  - **no painel:** sem ler a grade, não há "Salvar horários", só "Não deu para carregar" com "Tentar de novo". Salvar a semana
+    vazia abre a janela "Salvar sem nenhum horário?" (nível 2). Hoje e a Agenda dizem quando não carregaram.
+- **Não muda** a grade de cada médico (só é editada com o médico já lido) nem a grade que vem do Reservio.
+- **Descartado:** proibir a grade vazia: a clínica pode querer parar de oferecer horários por um tempo.
+- **Situação:** vigente. Os cenários: `24_grade_vazia_sem_confirmar`, `24_grade_vazia_confirmada` e `24_grade_salvar_normal`; no
+  `rxsync`, o `scripts/painel_falha_carga.mjs`.
+- **Código antigo:** nenhum.
+- **Origem:** os achados 1 a 3 do pente fino do site de 23/12/2026.
+- **Mapa:** [painel](mapa/painel.md)
 
 ### DEC-457
 **O aviso à equipe do e-mail do mês grátis não se perde e não diz que o mês vale quando ele deixou de valer**
