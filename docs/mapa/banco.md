@@ -518,6 +518,33 @@ exportar os dados.
 `status`, `inicio`, `fim`, `medico_id` ou `tipo_consulta_id`). Só registram algo para clínica com destino de avisos
 ligado; qualquer erro dentro deles vira só um aviso no log, e a consulta é gravada mesmo assim.
 
+### Gatilhos e auxiliares das funções acima
+
+Ninguém as chama de um workflow: rodam sozinhas (gatilho) ou dentro de outra função. O `verificar.mjs` avisa quando uma função
+nova fica fora do mapa.
+
+| Função | O que faz | SQL | Quem usa |
+|---|---|---|---|
+| `rx_assistente_conexao` | O WhatsApp caiu: a clínica no ar para; voltou: só a parada da desconexão volta (DEC-331) | 177 (+ 195) | `rx_assistente_conexao_lote` (23) |
+| `rx_assistente_pode_voltar` | Se a reconexão religa a assistente: só a parada da desconexão, com a clínica no ar (DEC-331) | 177 (+ 180, 203, 209) | `rx_assistente_conexao`, `rx_central_cliente`, `rx_espera_guardar`, `rx_painel_pausa` |
+| `rx_aviso_email_marcas` | Separa o remetente e as marcas do assunto e da mensagem no aviso de e-mail recebido (DEC-406) | 223 | `rx_central_aviso_chegou` |
+| `rx_central_aviso_chegou` | Antes de gravar um aviso da Central: fecha o par aberto, junta o repetido e deixa lido o que é só registro (DEC-404, DEC-406) | 220 (+ 223) | gatilho em `central_avisos` |
+| `rx_cadastro_golive_limpar` | Com o go-live feito, tira a marca do go-live parado (DEC-315) | 162 | gatilho em `cadastro` |
+| `rx_cadastro_numero_reservado` | Não deixa um número reservado virar o WhatsApp de uma clínica (DEC-314) | 161 | gatilho em `cadastro` |
+| `rx_central_lead_repetido` | Diz à ficha se o lead sem aceite repete uma conta que já existe (DEC-422) | 232 | `rx_central_tela_cliente` |
+| `rx_central_tela_inicio_ind`, `rx_conta_pagar_ind`, `rx_conta_pedir_ind` | A versão de antes da indicação, com outro nome; a função sem o `_ind` parte dela | 147, 149 (a do pagar, + 219) | `rx_central_tela_inicio`, `rx_conta_pagar`, `rx_conta_pedir` |
+| `rx_indicacao_codigo_gatilho`, `rx_indicacao_codigo_sortear` | Dá o código de indicação à clínica que passa a poder indicar, e sorteia o código (DEC-297) | 147 | gatilho em `cadastro` |
+| `rx_indicacao_valor_gatilho` | A assinatura mudou de valor antes do primeiro pagamento: pede os 15% de novo (DEC-298) | 148 | gatilho em `cadastro` |
+| `rx_indicacao_vale_gatilho` | A indicação passou a valer: pede os 15% ou dá o mês (DEC-298) | 148 | gatilho em `indicacoes` |
+| `rx_indicacao_fora_gatilho` | O mês de uma clínica fora do programa não nasce (DEC-428) | 237 | gatilho em `indicacoes` |
+| `rx_indicacao_email_gatilho` | O mês ganho cria o e-mail a quem indicou (DEC-454) | 255 | gatilho em `indicacoes` |
+| `rx_indicacao_hoje`, `rx_indicacao_num` | A data de hoje em Brasília; um valor em reais escrito como texto, em número | 148 | as outras `rx_indicacao_*` |
+| `rx_integracao_excluidas_limpar` | A integração apagada leva junto as reservas excluídas guardadas e as tarefas dela (DEC-313) | 160 | gatilho em `integracoes_agenda` |
+| `rx_maria_gatilho_cadastro`, `rx_maria_gatilho_pedido`, `rx_maria_gatilho_conexao` | O lead, o aceite, o pedido de demonstração e a queda do WhatsApp da clínica viram avisos à Maria | 122 (a da conexão, 135) | gatilhos em `cadastro`, `pedidos_demonstracao` e `estado_workflows` |
+| `rx_maria_saida_gatilho_bloqueado` | O aviso de um telefone bloqueado não entra na fila da Maria | 134 | gatilho em `maria_saida` |
+| `rx_maria_telefone` | O telefone só com dígitos e o 55, para o aviso à Maria | 122 | `rx_maria_evento`, `rx_lead_chave`, `rx_retomada_lote` e outras |
+| `rx_termos_aceite_whatsapp_texto` | A hora do ok no WhatsApp, gravada no fim do minuto (DEC-322) | 169 | à mão, num SQL |
+
 ## 10. Prazos de guarda e limpeza automática
 
 | Dado | Quando sai | Quem apaga |

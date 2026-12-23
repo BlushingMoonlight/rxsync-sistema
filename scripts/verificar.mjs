@@ -986,6 +986,16 @@ if (base) {
   }
   if (avisos) console.log(`⚠️ ${avisos} arquivo(s) mudaram sem a página do mapa (só aviso, não bloqueia).`);
 }
+// Função do banco fora do mapa (DEC-008): a que os sql/ criam, não apagam depois, e nenhuma página de docs/mapa cita. Só
+// avisa, como o aviso de cima.
+if (fs.existsSync('sql') && fs.existsSync('docs/mapa')) {
+  const vivas = new Map(), mapa = fs.readdirSync('docs/mapa').filter(f => f.endsWith('.md')).map(f => fs.readFileSync('docs/mapa/' + f, 'utf8')).join('\n');
+  for (const f of fs.readdirSync('sql').filter(x => x.endsWith('.sql')).sort())
+    for (const m of fs.readFileSync('sql/' + f, 'utf8').replace(/--[^\n]*/g, '').matchAll(/\b(CREATE(?:\s+OR\s+REPLACE)?|DROP)\s+FUNCTION\s+(?:IF\s+EXISTS\s+)?(?:public\.)?(rx_\w+)/gi))
+      if (/^DROP/i.test(m[1])) vivas.delete(m[2]); else vivas.set(m[2], f);
+  const fora = [...vivas].filter(([nome]) => !new RegExp('\\b' + nome + '\\b').test(mapa));
+  for (const [nome, f] of fora) console.log(`::warning title=Mapa::a função ${nome} (sql/${f}) não está em nenhuma página de docs/mapa. Acrescente em docs/mapa/banco.md.`);
+}
 // Importação da agenda (DEC-093): a última versão do gatilho dos avisos (rx_aviso_agenda) ignora a consulta importada.
 {
   let t = '';

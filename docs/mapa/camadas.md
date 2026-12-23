@@ -11,20 +11,19 @@ pela DEC-221, #267): o workflow 42, as 5 tabelas `demo_*`, as 8 funções `demo_
 **A prospecção saiu em 01/12/2026** (DEC-224, #295; o n8n, os cenários e as credenciais recontados nesse dia): os
 workflows 50 a 54, a seção da Central e o pacote P14. As 27 tabelas `prosp_*`, as 126 funções, os 3 gatilhos e as 5
 sequências dela saíram no `sql/112` (o último PR do trabalho; banco recontado em 01/12/2026 com todos os `sql/` até o 112).
-**Os totais recontados em 19/12/2026** (os workflows, os nós, os SQL, as tabelas, as funções, os gatilhos, os cenários e os
-scripts, pelos comandos de "Como recontar", no fim desta página, com o banco-modelo até o `sql/231`). As listas por
-pacote abaixo (tabelas, funções, gatilhos e workflows) são as de 01/12/2026 e não trazem o que entrou depois: o total de
-hoje é o do Resumo e da Conferência; para o número de outro dia, rode o comando.
+**Os totais de hoje** (workflows, nós, SQL, tabelas, funções, gatilhos, cenários e scripts) são gerados por script e moram
+num lugar só: [Números](README.md#números). As listas por pacote abaixo (tabelas, funções, gatilhos e workflows) são as de
+01/12/2026 e não trazem o que entrou depois.
 
 ## Resumo
 
 | # | Camada | O que entra | Totais | Teste automático |
 | --- | --- | --- | --- | --- |
-| 1 | n8n | os workflows inteiros: lógica, nós, ligações, credenciais pelo nome, tratamento de erro, horários | 36 workflows, 1288 nós (sem as notas) | 1.261 cenários do simulador (todos os workflows têm ao menos 1) |
-| 2 | Banco (Postgres) | os SQL, tabelas, funções, gatilhos e prazos de limpeza | 221 SQL + 11 do histórico + 1 de instalação; 97 tabelas; 558 funções; 28 gatilhos; 24 prazos (de 01/12/2026) | 93 testes de SQL, a reaplicação do último SQL e o `verificar.mjs` |
+| 1 | n8n | os workflows inteiros: lógica, nós, ligações, credenciais pelo nome, tratamento de erro, horários | os workflows e os nós ([Números](README.md#números)) | os cenários do simulador (todos os workflows têm ao menos 1) |
+| 2 | Banco (Postgres) | os SQL, tabelas, funções, gatilhos e prazos de limpeza | os SQL (e os do histórico e o de instalação), as tabelas, as funções e os gatilhos ([Números](README.md#números)); 24 prazos (de 01/12/2026) | os testes de SQL, a reaplicação do último SQL e o `verificar.mjs` |
 | 3 | Interface | site público, painel da clínica e Central | 25 páginas + 6 guias montados; 45 telas do painel (43 rotas, a entrada e o chat); 16 telas da Central (a Prospecção saiu, DEC-224; as 5 páginas da demonstração por link saíram na DEC-214) | 83 scripts do `rxsync` (testes de tela, CSP e o `verificar_site.mjs`) |
 | 4 | Textos que saem para as pessoas | e-mails, mensagens do WhatsApp ao paciente e à clínica, avisos internos e notificações, os prompts que geram texto | 26 nós de e-mail em 13 workflows + 12 SQL com a moldura; 31 nós de mensagem no WhatsApp (24 pelo Chatwoot e os da Evolution; os 51 e 52 saíram, DEC-224); 85 chamadas de aviso interno; 5 prompts de IA | os cenários conferem trechos; 2 testes de e-mail; o `verificar.mjs` (moldura, destino, caminhos, frases do CFM) |
-| 5 | GitHub e automações | Actions, scripts, verificadores, simulador, modelos | 6 Actions (5 aqui, 1 no site com 3 trabalhos); 28 scripts aqui e 83 no site; 1.261 cenários e 115 SQL de cenário (93 deles, testes de SQL); 2 modelos de PR e 1 de Issue | `testar_publicacao`, `testar_assinaturas`, `vapid_teste`, `trava_email_teste` |
+| 5 | GitHub e automações | Actions, scripts, verificadores, simulador, modelos | as Actions daqui ([Números](README.md#números)) e 2 no site (`conferir.yml` e `seo.yml`); os scripts e os cenários ([Números](README.md#números)) e os scripts do site; 2 modelos de PR e 1 de Issue | `testar_publicacao`, `testar_assinaturas`, `vapid_teste`, `trava_email_teste` |
 | 6 | Serviços de fora e configurações | Evolution, Chatwoot, Asaas (RXSync e o das clínicas), Resend, OpenAI, Reservio, Google, BrasilAPI, GitHub, servidor (Hostinger e Dokploy), domínio e DNS | 13 serviços (a SerpAPI saiu, DEC-224); 8 credenciais do n8n pelo nome; os lugares fora do código que guardam o endereço do n8n | nenhum (o simulador finge os serviços); o resto é a lista de conferência do Jean |
 | 7 | Documentos | Termos, Política, mapa, decisões, catálogo, LGPD, inventário e os CLAUDE.md | 9 versões dos Termos; a Política (v26); 16 páginas do mapa; 226 decisões; 6 documentos da LGPD (o teste de balanceamento da prospecção saiu com o `sql/112`); 4 do front; 21 auditorias | o `verificar.mjs` e o `verificar_site.mjs` conferem caminhos, nomes, versões e números de achado; o resto é leitura |
 | 8 | Limpeza e organização | atravessa as outras: remove o que não tem uso (com prova) e arruma só a superfície (documentos, índices, README, CLAUDE.md, Issues e etiquetas) | nenhuma peça nova; os candidatos estão abaixo e na seção "Peças mortas ou sem uso" do [pacotes.md](pacotes.md) | os testes de todas as camadas, rodados antes e depois de cada remoção |
@@ -37,7 +36,7 @@ outras camadas mostraram que não tem uso.
 
 ## 1. n8n
 
-**36 workflows, 1288 nós sem as notas** (recontados em 19/12/2026; a tabela abaixo é a de 01/12/2026, com 27), todos ligados, todos com o tratamento de erro apontando para o 01 (menos o próprio 01).
+**Quantos são: [Números](README.md#números)** (a tabela abaixo é a de 01/12/2026, com 27), todos ligados, todos com o tratamento de erro apontando para o 01 (menos o próprio 01).
 Credenciais (pelo nome, como estão nos nós): `Postgres RXSync` (233 nós), `Evolution API` (25 nós em 7 workflows, contados
 em 07/12/2026; era também a senha do `/notificar`, do 02, e das ferramentas da IA do 10 e do 12: desde a DEC-296, só nos
 nós que chamam a Evolution, no 05, 10, 12, 13, 23, 25 e 31), `Chatwoot - Bot Assistente RXSync` (35), `Resend` (27), `Asaas` (25), `OpenAI account` (10),
@@ -240,12 +239,12 @@ olhou os 34 e-mails no Gmail e no Outlook. **Sem teste:** o texto das mensagens 
 
 | Peça | Onde | Pacote |
 | --- | --- | --- |
-| Actions daqui: `publicar.yml` (SQL e workflows na `main`), `backup.yml` (a cópia do n8n e o `backup-agora`), `conferir.yml` (verificar em todo PR, testes só quando o PR mexe no que eles testam e uma vez por dia na `main`, ADR 0016), `aviso-testes.yml` (a Issue quando os testes do dia falham, aqui ou no site), `central.yml` (coleta do GitHub para a Central), `etiquetas.yml` (etiquetas das Issues), `ensaio-ia.yml` (à mão: o ensaio dos modelos da IA antes de uma troca, DEC-432) | `.github/workflows/` | P17 (o `central.yml` alimenta o P13) |
-| Action do site: `conferir.yml` (verificar_site, testes de tela no Chrome, testes do painel no Safari) | `rxsync/.github/workflows/` | P17 |
+| Actions daqui: `publicar.yml` (SQL e workflows na `main`), `backup.yml` (a cópia do n8n e o `backup-agora`), `conferir.yml` (verificar em todo PR, testes só quando o PR mexe no que eles testam e uma vez por dia na `main`, ADR 0016), `aviso-testes.yml` (a Issue quando os testes do dia falham, aqui ou no site), `central.yml` (coleta do GitHub para a Central), `etiquetas.yml` (etiquetas das Issues), `ensaio-ia.yml` (à mão: o ensaio dos modelos da IA antes de uma troca, DEC-432), `maria.yml` (manda o conhecimento à Maria) | `.github/workflows/` | P17 (o `central.yml` alimenta o P13) |
+| Actions do site: `conferir.yml` (verificar_site, testes de tela no Chrome, testes do painel no Safari) e `seo.yml` (o SEO e a velocidade) | `rxsync/.github/workflows/` | P17 |
 | Modelos e arquivos: `pull_request_template.md` (os dois), `ISSUE_TEMPLATE/pendencia.md` e `config.yml`, `etiquetas.json`, `backup-agora` | `.github/` | P17 |
-| Scripts daqui (28, mais o `historico/recursos_antes_depois.mjs`, o molde `ia_conferir_caminhos.js` e a lista `ajustes_assistente.json`) | `aplicar_sql.mjs`, `backup_n8n.mjs`, `caminhos_conferir.mjs`, `central_github.mjs`, `conferir_publicacao.mjs`, `conteudo_json.mjs`, `decisoes_indice.mjs`, `despublicar_n8n.mjs`, `etiquetas.mjs`, `ia_agente_claude.mjs`, `ia_comparar.mjs`, `ia_credencial.mjs`, `ia_listas.mjs`, `maria_conhecimento.mjs`, `n8n_00.mjs`, `n8n_api.mjs`, `publicacao.mjs`, `publicar_n8n.mjs`, `retentativa.mjs`, `rodar_cenarios.mjs`, `rodar_testes.mjs`, `simular_workflow.mjs`, `testar_assinaturas.mjs`, `testar_publicacao.mjs`, `testar_retentativa.mjs`, `trava_email_teste.mjs`, `vapid_teste.mjs`, `verificar.mjs` | P17 |
-| Cenários do simulador (1.261 `.json` e 115 `.sql`, recontados em 19/12/2026) | `scripts/cenarios/` | do pacote do workflow |
-| Scripts do site (83) | `rxsync/scripts/` (os testes estão na camada 3; aqui os montadores, o `verificar_site.mjs`, o `csp.mjs`, o `central_simulado.mjs` e o `testes_tela.mjs`) | P17 |
+| Scripts daqui (os de 19/12/2026; mais o `historico/recursos_antes_depois.mjs`, o molde `ia_conferir_caminhos.js` e a lista `ajustes_assistente.json`) | `aplicar_sql.mjs`, `backup_n8n.mjs`, `caminhos_conferir.mjs`, `central_github.mjs`, `conferir_publicacao.mjs`, `conteudo_json.mjs`, `decisoes_indice.mjs`, `despublicar_n8n.mjs`, `etiquetas.mjs`, `ia_agente_claude.mjs`, `ia_comparar.mjs`, `ia_credencial.mjs`, `ia_listas.mjs`, `maria_conhecimento.mjs`, `n8n_00.mjs`, `n8n_api.mjs`, `publicacao.mjs`, `publicar_n8n.mjs`, `retentativa.mjs`, `rodar_cenarios.mjs`, `rodar_testes.mjs`, `simular_workflow.mjs`, `testar_assinaturas.mjs`, `testar_publicacao.mjs`, `testar_retentativa.mjs`, `trava_email_teste.mjs`, `vapid_teste.mjs`, `verificar.mjs` | P17 |
+| Cenários do simulador (quantos: [Números](README.md#números)) | `scripts/cenarios/` | do pacote do workflow |
+| Scripts do site | `rxsync/scripts/` (os testes estão na camada 3; aqui os montadores, o `verificar_site.mjs`, o `csp.mjs`, o `central_simulado.mjs` e o `testes_tela.mjs`) | P17 |
 | Listas: `scripts/caminhos_validos.json` (as duas cópias) e `rxsync/scripts/precos_oficiais.json` | os dois repositórios | P17 e P11 |
 
 **Teste:** `testar_publicacao.mjs`, `testar_retentativa.mjs` (a nova tentativa na falha de rede, DEC-387 e DEC-416), `testar_conexao.mjs` (a troca de máquina sem conexão, DEC-456), `conferir_publicacao.mjs`, `testar_assinaturas.mjs` (a assinatura do 00 e dos webhooks),
@@ -313,16 +312,16 @@ saiu pela própria Issue (#267, DEC-221, 30/11/2026), não por estas camadas.
 
 | Peça | Total | Numa camada | Fora do escopo |
 | --- | --- | --- | --- |
-| Workflows | 36 | 36 (camada 1; os textos deles também na 4) | — (o 42 saiu, DEC-221; os 50 a 54, DEC-224) |
-| Tabelas | 97 | 97 (camada 2) | — (as 5 `demo_*` saíram no `sql/107`, DEC-221; as 27 `prosp_*`, no `sql/112`, DEC-224) |
-| Funções | 558 | 558 (camada 2) | — (as 8 `demo_*` saíram no `sql/107`, DEC-221; as 126 da prospecção, no `sql/112`, DEC-224) |
-| Gatilhos | 28 | 28 (camada 2) | — (os 3 da prospecção saíram no `sql/112`, DEC-224) |
-| SQL | 233 | 233 (camada 2) | — |
+| Workflows | [Números](README.md#números) | todos (camada 1; os textos deles também na 4) | — (o 42 saiu, DEC-221; os 50 a 54, DEC-224) |
+| Tabelas | [Números](README.md#números) | todos (camada 2) | — (as 5 `demo_*` saíram no `sql/107`, DEC-221; as 27 `prosp_*`, no `sql/112`, DEC-224) |
+| Funções | [Números](README.md#números) | todos (camada 2) | — (as 8 `demo_*` saíram no `sql/107`, DEC-221; as 126 da prospecção, no `sql/112`, DEC-224) |
+| Gatilhos | [Números](README.md#números) | todos (camada 2) | — (os 3 da prospecção saíram no `sql/112`, DEC-224) |
+| SQL | [Números](README.md#números) | todos (camada 2) | — |
 | Páginas do site | 31 | 31 (camada 3; os Termos e a Política também na 7) | — (a demonstração por link do antigo cliente Enterprise saiu, DEC-221) |
 | Telas do painel | 45 | 45 (camada 3) | — |
 | Telas da Central | 17 | 17 (camada 3) | — |
-| Actions | 6 | 6 (camada 5) | — |
-| Scripts e cenários | 111 scripts (28 `.mjs` daqui e 83 do site), 1.261 cenários, 115 SQL de cenário | todos (camada 5; os testes de tela também na 3) | — |
+| Actions | [Números](README.md#números), mais as 2 do site | todas (camada 5) | — |
+| Scripts e cenários | [Números](README.md#números), mais os scripts do site | todos (camada 5; os testes de tela também na 3) | — |
 | Serviços de fora | 14 | 14 (camada 6) | — |
 | Documentos | 8 Termos, a Política, 17 do mapa, 9 da LGPD, 4 do front, o inventário, as decisões | todos (camada 7) | — |
 
@@ -333,15 +332,6 @@ saiu pela própria Issue (#267, DEC-221, 30/11/2026), não por estas camadas.
   camada que revisa diz o que olha.
 - **O dono de cada peça** (o pacote) não muda: é o do [pacotes.md](pacotes.md).
 
-**Como recontar:** os workflows, `ls n8n/*.json`; as tabelas, as funções e os gatilhos, no banco-modelo dos cenários
-(`node scripts/rodar_cenarios.mjs --modelo` e depois `psql` em `rx_modelo_cenarios`: `pg_tables`, `pg_proc` e
-`pg_trigger` do esquema `public`); as páginas, `git ls-files '*.html'` no `rxsync`; as telas, o `painel_alcance.mjs`
-(que chega a todas só tocando); os testes, `ls scripts/cenarios` e `ls scripts` nos dois repositórios. Os comandos de
-19/12/2026, um por número: `ls sql/*.sql | wc -l` (221), `ls sql/historico/*.sql | wc -l` (11),
-`ls scripts/cenarios/*.json | wc -l` (1.261), `ls scripts/cenarios/*.sql | wc -l` (115; os testes,
-`ls scripts/cenarios/*_teste.sql | wc -l`, 93), `ls scripts/*.mjs | wc -l` (28) e `ls scripts | wc -l` no `rxsync` (83),
-`ls n8n/*.json | wc -l` (36); os nós, sem as notas,
-`node -e "const fs=require('fs');let n=0;for(const f of fs.readdirSync('n8n'))n+=JSON.parse(fs.readFileSync('n8n/'+f)).nodes.filter(x=>!x.type.endsWith('stickyNote')).length;console.log(n)"`
-(1288); no `rx_modelo_cenarios`, as tabelas `SELECT count(*) FROM information_schema.tables WHERE table_schema = 'public' AND table_type = 'BASE TABLE'`
-(97), as funções `SELECT count(*) FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace WHERE n.nspname = 'public' AND p.prokind = 'f'`
-(558) e os gatilhos `SELECT count(*) FROM pg_trigger t JOIN pg_class c ON c.oid = t.tgrelid JOIN pg_namespace n ON n.oid = c.relnamespace WHERE NOT t.tgisinternal AND n.nspname = 'public'` (28).
+**Como recontar:** `node scripts/rodar_cenarios.mjs --modelo` e `node scripts/numeros_mapa.mjs --gravar`, com um Postgres local
+(o script diz como cada número sai). As páginas, `git ls-files '*.html'` no `rxsync`; as telas, o `painel_alcance.mjs` (que
+chega a todas só tocando).
