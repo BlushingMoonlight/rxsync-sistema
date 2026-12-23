@@ -363,6 +363,7 @@ correspondente.
 | [DEC-327](#dec-327) | Mensagem que a própria clínica manda do celular (fromMe) nunca é pergunta ao assistente de gestão: o 10 só abre o 13 com a mensagem confirmada na Evolution como vinda do contato; sem a confirmação, a mensagem do número do dono não é respondida nem conta no limite | vigente | — |
 | [DEC-328](#dec-328) | A importação da agenda aceita o arquivo .ics do Google Agenda, do Outlook e do Calendário do Mac (RFC 5545), em todos os planos, no molde da DEC-093: lido no aparelho, sem escolher colunas, o título vira o nome, o telefone vem do título (ou o celular da descrição e do local), e o número repetido em nomes diferentes é descartado; a consulta sem telefone entra sem paciente e sem lembrete, e a prévia diz quantas; eventos repetidos só de 12 meses atrás a 12 à frente; nenhuma integração com o Google (`sql/174`) | vigente (as questões responderam na DEC-329) | — |
 | [DEC-329](#dec-329) | As respostas do Jean às questões da DEC-328: a planilha CSV também aceita a consulta sem telefone (sem lembrete); Hoje ("Precisa de você") e o filtro "Sem telefone" da Agenda mostram quantas e onde completar; quando o telefone chega, o lembrete passa a valer se a importação foi feita com "Mandar lembrete" (gatilho no banco, `sql/175`); os eventos que não são consultas ficam como estão | vigente | — |
+| [DEC-470](#dec-470) | O painel só conta como lembrada a consulta em que o lembrete saiu, e mostra em "Sem lembrete" as dos próximos 3 dias que a equipe precisa lembrar (paciente que nunca conversou no WhatsApp); a marca `lembretes_enviados` não muda | vigente | DEC-329 (o mesmo desenho) |
 | [DEC-330](#dec-330) | O resumo do teste grátis por e-mail tem frequência por clínica: diária (o padrão de todas) ou semanal (a semana toda, quando o período desde o último resumo, ou o go-live, chega a 7 dias), mudada na Central (Configurações da clínica), sem código de clínica no workflow 25; a CLI-914 fica no semanal (`sql/176`) | vigente | — |
 | [DEC-331](#dec-331) | Conectou, responde: o WhatsApp conectado é a assistente funcionando; desconectou (queda confirmada), para; reconectou, volta sozinha, sem botão; a pausa de propósito (Central, Jean, painel, suspensão, cobrança, fim do teste, contrato) nunca liga com a reconexão; no Merge, as clínicas conectadas com a assistente parada ficam paradas, com a marca da RXSync (`sql/177`) | vigente (em parte pela DEC-334; a queda geral, pela DEC-385) | — |
 | [DEC-332](#dec-332) | Todas as clínicas no Claude com a chave `ia_claude_todas`, sem esperar os Termos v14 (a `rx_ia_claude_termos_ok` sai da escolha); a OpenAI fica só de reserva; a Política em vigor já cita a Anthropic, sem versão nova nem aviso; o risco jurídico escrito (`sql/178`) | vigente | — |
@@ -12853,6 +12854,32 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
 - **Código antigo:** a conta do limite no `sql/191` e a `rx_lead_chave` do `sql/124`.
 - **Origem:** as pendências do #579, pedidas pelo orquestrador em 22/12/2026.
 - **Mapa:** [banco](mapa/banco.md), [site](mapa/site.md), [clientes](mapa/clientes.md), [central](mapa/central.md)
+
+### DEC-470
+**O painel conta só o lembrete que saiu, e mostra quem a equipe precisa lembrar**
+- **Data:** 23/12/2026.
+- **Contexto:** o lembrete só vai a quem já conversou com a clínica no WhatsApp (Termos, 10.5 e Anexo I). Quando não há conversa,
+  o 11 marca a consulta em `lembretes_enviados` do mesmo jeito, para não tentar de novo a cada 10 minutos. O painel lia essa marca
+  como "receberam lembrete": o número saía errado e ninguém dizia à clínica quem ela precisava avisar.
+- **Produção, em 23/12/2026, só por contagem:** das 88 consultas confirmadas com a marca, 81 não têm conversa: 75 pela regra (o horário
+  do lembrete venceu e o paciente nunca conversou), 4 sem telefone e 2 marcadas a menos de 24 horas. Das que já passaram, o lembrete
+  saiu em 6, e 1 confirmou.
+- **Decisão** (o 24 e o painel; nenhuma gravação muda):
+  - **saiu** quer dizer: a consulta está marcada, tem a `conversa_id` (o 11 a grava no envio) e algum horário marcado venceu depois
+    de ela ser criada. "Confirmaram presença", em Hoje e em Resultados, passa a usar essa conta. Sem nenhum lembrete no período, o
+    número e o gráfico não aparecem;
+  - **"Sem lembrete"**, em "Precisa de você" e nos filtros da Agenda: as consultas confirmadas das próximas 75 horas (a janela do
+    11) cujo paciente nunca conversou, com algum horário de lembrete já perdido ou ainda por vir. Entram antes da hora do lembrete, para
+    a equipe avisar na sexta o que é de segunda. A marcada em cima da hora fica de fora.
+- **Limite conhecido:** o envio que o Chatwoot recusou 3 vezes numa consulta que já tinha a conversa conta como saído; a RXSync já é
+  avisada disso ([DEC-123](#dec-123)).
+- **Descartado:** soltar o lembrete para quem nunca conversou (a regra dos Termos protege o número da clínica); mudar a gravação de
+  `lembretes_enviados`; uma coluna nova.
+- **Situação:** vigente. Cenários `24_indicadores_lembrete_que_saiu`, `24_agenda_listar_sem_lembrete*`; no `rxsync`, o
+  `painel_sem_lembrete.mjs`.
+- **Código antigo:** nenhum.
+- **Origem:** o achado 1 do pente fino de 23/12/2026.
+- **Mapa:** [painel](mapa/painel.md), [painel-novo](mapa/painel-novo.md), [atendimento](mapa/atendimento.md)
 
 ### DEC-451
 **O teste grátis conta da volta da clínica, calculada pela agenda dela**

@@ -1,0 +1,53 @@
+{
+  "_sobre": "Workflow 24, agenda_listar com sem_lembrete (DEC-470): as consultas dos próximos 3 dias que ficam sem lembrete porque o paciente nunca conversou. Esperado: 9721 (o horário venceu e não havia conversa), 9722 (ainda não venceu, telefone que nunca conversou) e 9724 (marcada a menos de 24 horas, mas o de 2 horas antes ainda viria). Fora: 9723 (com conversa), 9732 (marcada em cima da hora, sem nenhum horário), 9725 (já confirmou), 9726 (importada sem lembrete), 9727 (sem telefone), 9728 (daqui a 90 horas), 9729 (cancelada) e 9730 (o telefone já conversou, pela 9731). As marcas não mudam. (antes: psql -f scripts/cenarios/10_pagamento_dados.sql -c \"INSERT INTO agendamentos (id, cliente_id, nome_paciente, telefone_paciente, servico, inicio, fim, status, criado_por, criado_em, lembretes_enviados, conversa_id, presenca_confirmada, lembrete_desligado) VALUES (9721, 'pag-ess', 'P9721 Exemplo', '11900009721', 'Consulta', now() + interval '20 hours', now() + interval '20 hours' + interval '30 min', 'confirmado', 'manual', now() - interval '10 days', '24', NULL, false, false), (9722, 'pag-ess', 'P9722 Exemplo', '11900009722', 'Consulta', now() + interval '50 hours', now() + interval '50 hours' + interval '30 min', 'confirmado', 'manual', now() - interval '10 days', '', NULL, false, false), (9723, 'pag-ess', 'P9723 Exemplo', '11900009723', 'Consulta', now() + interval '20 hours', now() + interval '20 hours' + interval '30 min', 'confirmado', 'manual', now() - interval '10 days', '24', 77, false, false), (9724, 'pag-ess', 'P9724 Exemplo', '11900009724', 'Consulta', now() + interval '20 hours', now() + interval '20 hours' + interval '30 min', 'confirmado', 'manual', now() - interval '1 hour', '24', NULL, false, false), (9725, 'pag-ess', 'P9725 Exemplo', '11900009725', 'Consulta', now() + interval '20 hours', now() + interval '20 hours' + interval '30 min', 'confirmado', 'manual', now() - interval '10 days', '24', NULL, true, false), (9726, 'pag-ess', 'P9726 Exemplo', '11900009726', 'Consulta', now() + interval '20 hours', now() + interval '20 hours' + interval '30 min', 'confirmado', 'manual', now() - interval '10 days', '24', NULL, false, true), (9727, 'pag-ess', 'P9727 Exemplo', '', 'Consulta', now() + interval '20 hours', now() + interval '20 hours' + interval '30 min', 'confirmado', 'manual', now() - interval '10 days', '24', NULL, false, false), (9728, 'pag-ess', 'P9728 Exemplo', '11900009728', 'Consulta', now() + interval '90 hours', now() + interval '90 hours' + interval '30 min', 'confirmado', 'manual', now() - interval '10 days', '', NULL, false, false), (9729, 'pag-ess', 'P9729 Exemplo', '11900009729', 'Consulta', now() + interval '20 hours', now() + interval '20 hours' + interval '30 min', 'cancelado', 'manual', now() - interval '10 days', '24', NULL, false, false), (9730, 'pag-ess', 'P9730 Exemplo', '11955554444', 'Consulta', now() + interval '50 hours', now() + interval '50 hours' + interval '30 min', 'confirmado', 'manual', now() - interval '10 days', '', NULL, false, false), (9731, 'pag-ess', 'P9731 Exemplo', '5511955554444', 'Consulta', now() - interval '9 days', now() - interval '9 days' + interval '30 min', 'confirmado', 'manual', now() - interval '20 days', '24', 81, false, false), (9732, 'pag-ess', 'P9732 Exemplo', '11900009732', 'Consulta', now() + interval '90 minutes', now() + interval '90 minutes' + interval '30 min', 'confirmado', 'manual', now() - interval '10 minutes', '24,2', NULL, false, false)\" -c \"UPDATE cadastro SET lembrete_horarios = '24,2' WHERE cliente_id = 'pag-ess'\")",
+  "_sessao": "pag-ess",
+  "inicio": "Porteiro",
+  "itens": [
+    {
+      "body": {
+        "acao": "agenda_listar",
+        "dados": {
+          "sem_lembrete": true
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
+      }
+    }
+  ],
+  "ate": "Agenda Postgres",
+  "fixos": {
+    "Webhook": [
+      {
+        "body": {
+          "acao": "agenda_listar",
+          "dados": {
+            "sem_lembrete": true
+          }
+        },
+        "headers": {
+          "x-rxsync-origem": "rxsync-site-2026",
+          "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
+        }
+      }
+    ]
+  },
+  "_espera": [
+    "\"id\":9721",
+    "\"id\":9722",
+    "\"id\":9724",
+    "9721=24 9722= 9723=24"
+  ],
+  "_nao_espera": [
+    "\"id\":9723",
+    "\"id\":9725",
+    "\"id\":9726",
+    "\"id\":9727",
+    "\"id\":9728",
+    "\"id\":9729",
+    "\"id\":9730",
+    "\"id\":9732"
+  ],
+  "_depois_sql": "SELECT string_agg(id || '=' || lembretes_enviados, ' ' ORDER BY id) AS marcas FROM agendamentos WHERE id BETWEEN 9721 AND 9723"
+}
