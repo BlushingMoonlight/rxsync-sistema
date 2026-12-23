@@ -1,0 +1,98 @@
+{
+  "_sobre": "Workflow 08 (DEC-492): as chaves dos modelos novos desligadas e a reserva ligada; a OpenAI pede uma ferramenta que não existe. Esperado: a resposta segue como veio (o 10 diz o erro à IA), sem parar. Dados inventados. (antes: psql -c \"UPDATE central_config SET valor = 'SIM' WHERE chave = 'ia_claude_todas'\" -c \"UPDATE central_config SET valor = 'NAO' WHERE chave = 'ia_nova'\" -c \"UPDATE central_config SET valor = 'NAO' WHERE chave = 'ia_nova_todas'\" -c \"INSERT INTO cadastro (cliente_id, nome_exibicao, status, ativo, interna) VALUES ('CLI-T282', 'Clínica T282', 'Ativo', 'SIM', 'SIM')\" -c \"SELECT rx_ia_reserva_ligar('credito')\")",
+  "inicio": "Pedido de outro workflow",
+  "ate": "Devolver a resposta",
+  "itens": [
+    {
+      "origem": "10",
+      "cliente_id": "CLI-T282",
+      "pedido": {
+        "messages": [
+          {
+            "role": "system",
+            "content": "Instruções fixas inventadas da assistente."
+          },
+          {
+            "role": "system",
+            "content": "O QUE VALE SÓ PARA ESTA MENSAGEM\nAgora: segunda, 10:00."
+          },
+          {
+            "role": "user",
+            "content": "Tem horário na terça?"
+          }
+        ],
+        "tools": [
+          {
+            "type": "function",
+            "function": {
+              "name": "horarios_livres",
+              "description": "Lista os horários.",
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "data_inicio": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "data_inicio"
+                ]
+              }
+            }
+          }
+        ],
+        "tool_choice": "auto",
+        "reasoning_effort": "none"
+      },
+      "estado": {
+        "volta": 0
+      }
+    }
+  ],
+  "mostrar_corpo_http": true,
+  "seguir": true,
+  "simular": {
+    "Perguntar à OpenAI": [
+      {
+        "statusCode": 200,
+        "body": {
+          "model": "gpt-5.6-luna",
+          "choices": [
+            {
+              "message": {
+                "role": "assistant",
+                "content": null,
+                "tool_calls": [
+                  {
+                    "id": "call_1",
+                    "type": "function",
+                    "function": {
+                      "name": "ferramenta_inventada",
+                      "arguments": "{}"
+                    }
+                  }
+                ]
+              }
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 100,
+            "completion_tokens": 20
+          }
+        }
+      }
+    ]
+  },
+  "_espera": [
+    "Devolver a resposta",
+    "ferramenta_inventada",
+    "gpt-5.6-luna 1 0"
+  ],
+  "_nao_espera": [
+    "IA (08): sem resposta",
+    "A OpenAI falhou",
+    "gpt-6-luna",
+    "Perguntar à OpenAI (modelo de antes)"
+  ],
+  "_depois_sql": "SELECT modelo || ' ' || chamadas || ' ' || falhas AS uso FROM ia_uso ORDER BY modelo"
+}
