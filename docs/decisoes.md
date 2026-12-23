@@ -12898,6 +12898,8 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
     11) cujo paciente nunca conversou, com algum horário de lembrete já perdido ou ainda por vir. Entram antes da hora do lembrete, para
     a equipe avisar na sexta o que é de segunda. Ficam de fora a marcada em cima da hora e quem falou com a clínica depois do
     horário perdido;
+  - a lista que não carregou aparece como falha, com "Tentar de novo", em Hoje e no filtro, nunca como "nenhuma" (a regra da
+    [DEC-480](#dec-480));
   - um índice em `agendamentos` pela clínica e pelo telefone das consultas com conversa (`sql/279`), para a lista não ler
     todas as consultas a cada paciente.
 - **Limite conhecido:** o envio que o Chatwoot recusou 3 vezes numa consulta que já tinha a conversa conta como saído; a RXSync já é
