@@ -124,7 +124,7 @@ SELECT pg_temp.ok(pg_temp.v('r')::jsonb #>> '{corpo,retrato,etapa_codigo}' = 'co
 SELECT pg_temp.guarda('r', pg_temp.m('crm.atividade', pg_temp.lead('5500900000103'), '{"quem": "pessoa", "o_que": "sem_interesse"}', now() - interval '3 hours')::text);
 SELECT pg_temp.ok(pg_temp.v('r')::jsonb #>> '{corpo,retrato,etapa_codigo}' = 'conversa', 'o "sem interesse" velho, fora de ordem, não encerra');
 SELECT pg_temp.ok(jsonb_array_length(pg_temp.a('{"tipo": "conferir"}') #> '{corpo,leads}') = (SELECT count(*) FROM crm_leads) AND jsonb_array_length(pg_temp.a('{"tipo": "conferir", "depois_de": "LEAD-999999"}') #> '{corpo,leads}') = 0, 'a conferência');
-SELECT pg_temp.ok(rx_maria_estado('lead', pg_temp.lead('5500900000103'))->>'etapa_codigo' = 'conversa' AND rx_maria_estado('lead', '901')->>'etapa_codigo' = 'fechando' AND (SELECT count(*) FROM jsonb_object_keys(rx_maria_estado('lead', pg_temp.lead('5500900000103')))) = (SELECT count(*) FROM jsonb_object_keys(rx_maria_estado('lead', '901'))), 'o estado aceita o LEAD-, diz a mesma etapa e tem os mesmos campos');
+SELECT pg_temp.ok(rx_crm_no_estado('lead', pg_temp.lead('5500900000103'))->>'etapa_codigo' = 'conversa' AND rx_crm_no_estado('lead', '901')->>'etapa_codigo' = 'fechando' AND (SELECT count(*) FROM jsonb_object_keys(rx_crm_no_estado('lead', pg_temp.lead('5500900000103')))) = (SELECT count(*) FROM jsonb_object_keys(rx_crm_no_estado('lead', '901'))), 'o estado aceita o LEAD-, diz a mesma etapa e tem os mesmos campos');
 
 -- ---------- a procurada, com a chave dela, e a segunda pessoa da mesma clínica
 UPDATE central_config SET valor = 'SIM' WHERE chave = 'crm_procurados';

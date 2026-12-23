@@ -655,8 +655,8 @@ Cada ponto leva o rótulo dele: [anotação], [risco aceito, DEC-NNN] ou [pendê
 
 - `sql/273`: as tabelas; a `rx_crm_pessoas` (**a única conta da etapa do lead**), a `rx_crm_plano`, a `rx_crm_peso`, o `rx_crm_retrato`, a
   `rx_crm_publicar` (a versão), a `rx_crm_avisar_maria` (o `crm.mudou`), a `rx_crm_sincronizar`, a `rx_crm_limpar` e a `rx_crm_rodada`.
-- `sql/274`: a `rx_crm_receber` (o 42), a `rx_crm_agenda` (o 43), a `rx_crm_esquecer` e a `rx_crm_estado`; refeitas a `rx_maria_ref_telefone`, a
-  `rx_maria_pessoa_saiu` e a `rx_maria_estado` (quem for mexer parte do 274).
+- `sql/274`: a `rx_crm_receber` (o 42), a `rx_crm_agenda` (o 43), a `rx_crm_esquecer` e a `rx_crm_no_estado`; refeitas a
+  `rx_maria_ref_telefone`, a `rx_maria_pessoa_saiu` e a `rx_maria_estado_pedido` (quem for mexer parte do 274).
 - `sql/275`: a `rx_crm_lista`, a `rx_crm_item`, a `rx_crm_linha`, a `rx_crm_receita` (a previsão) e a `rx_central_crm`; refeita a
   `rx_central_tela_inicio` (o `leads_esperam`).
 
