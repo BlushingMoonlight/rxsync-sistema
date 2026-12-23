@@ -407,3 +407,4 @@ nunca o arquivo inteiro. "ver" aponta as decisões que completam ou substituem u
 - [DEC-456](decisoes.md#dec-456) A Action que não se conecta ao n8n passa a outra máquina do GitHub, até 4 (`publicar.yml`, `backup.yml`, `central.yml`, `maria.yml`; `scripts/conexao_n8n.mjs`); a ordem da publicação não muda · mapa: camadas, funcionalidades, sistema
 - [DEC-457](decisoes.md#dec-457) O aviso à equipe do e-mail do mês grátis só conta depois de sair, e não diz que o mês vale quando ele deixou de valer (`sql/257`, o 31) · mapa: banco, financeiro
 - [DEC-461](decisoes.md#dec-461) As três leituras da conversa no Chatwoot, no 10, tentam 3 vezes; o envio ao paciente, nunca · mapa: atendimento
+- [DEC-471](decisoes.md#dec-471) Os e-mails dizem "WhatsApp de" e "assistente de" antes do nome da clínica, sem o "do" que errava o gênero, e o lembrete não repete "consulta de Consulta"; o "Marcar lembrete" tenta 3 vezes · mapa: atendimento, clientes

@@ -414,6 +414,7 @@ correspondente.
 | [DEC-448](#dec-448) | O número da assistente nunca vai à Maria como se fosse o do dono, e quem pediu para parar é reconhecido, com ou sem o 9 (`sql/250`) | vigente | DEC-278, DEC-279 (complementa) |
 | [DEC-447](#dec-447) | O primeiro pagamento avisa a Maria, para ela parar (`sql/249`): o `cliente.pagou` entra na `maria_eventos`; o `cliente.cancelamento` fica de fora, porque faria ela escrever ao cliente | vigente, menos o cancelamento de fora (substituída em parte por DEC-455) | DEC-441 (complementa) |
 | [DEC-446](#dec-446) | Quem testa sabe que a assistente não responde ao celular que recebe os avisos (a dica do campo, o fim do primeiro acesso, o e-mail do go-live e a R-049); a R-011 diz que só o Reservio conecta direto; e o contexto da DEC-315 e da DEC-319 corrigido | vigente | DEC-443 (complementa) |
+| [DEC-471](#dec-471) | Os e-mails dizem "WhatsApp de" e "assistente de" antes do nome da clínica, sem o "do" que errava o gênero, e o lembrete não repete "consulta de Consulta"; o "Marcar lembrete" tenta 3 vezes | vigente | DEC-436 |
 | [DEC-444](#dec-444) | O nome de cliente ou lead que ficou em arquivo já aplicado sai: em `sql/`, muda só o comentário ou o nome do arquivo, nunca o que executa; o renomeado (107 e 113) não roda de novo (`aplicar_sql.mjs`) | vigente, menos o "nunca o que executa" nos 5 arquivos da DEC-453 (substituída em parte por DEC-453) | DEC-015 (complementa) |
 | [DEC-443](#dec-443) | Antes de testar, a clínica lê que o teste é de outro celular e que a resposta pelo WhatsApp da clínica cala a assistente por 12 horas naquela conversa: o fim do primeiro acesso, o e-mail do go-live (que dizia 2 horas) e a Maria (R-049); e a R-012 com a ajuda no passo a passo | vigente | DEC-272, DEC-442 (complementa) |
 | [DEC-441](#dec-441) | Os avisos à Maria que faltavam para acompanhar o teste (`sql/248`): o `cliente.pagou`, a hora do go-live e a clínica que só tem o WhatsApp da assistente, com o telefone nulo; desligados | vigente | DEC-279 (complementa) |
@@ -12586,6 +12587,28 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
 - **Origem:** a ordem do Jean de 22/12/2026, trazida pelo orquestrador.
 - **Mapa:** [site](mapa/site.md), [financeiro](mapa/financeiro.md), [banco](mapa/banco.md), [clientes](mapa/clientes.md),
   [funcionalidades](mapa/funcionalidades.md)
+
+### DEC-471
+**Os textos com o nome da clínica sem o gênero errado, e o lembrete sem repetir "consulta"**
+- **Data:** 23/12/2026.
+- **Contexto:** o pente fino de 23/12/2026. Os e-mails punham "do" antes do nome da clínica ("O WhatsApp do Clínica Exemplo
+  desconectou"), e o lembrete dizia "sua consulta de Consulta" quando o serviço se chama Consulta.
+- **Decisão:**
+  - **antes do nome da clínica, "de"** (21, 23 e 25), como o lembrete já faz ("a assistente virtual de Clínica Exemplo"); no 21,
+    "contar como Clínica Exemplo funciona", sem artigo. O resto de cada frase não muda;
+  - **no lembrete (11), o serviço que já começa com "Consulta" não repete a palavra:** "sua consulta", "sua consulta de
+    retorno". Os outros serviços seguem iguais;
+  - **nome de gente não é serviço:** sem o nome do serviço na resposta, o Reservio dá ao evento o nome do cliente, e o lembrete
+    dizia "sua consulta de Fulano". Na origem (12), o nome do evento que é o do cliente não é gravado como serviço; no lembrete
+    (11), o serviço que é o nome do paciente (sem contar acento, maiúscula nem parte do nome) vira só "sua consulta", o que
+    cobre as consultas já gravadas;
+  - **o "Marcar lembrete" do 11 tenta 3 vezes:** ele roda depois do envio, e um tropeço do banco ali fazia o mesmo lembrete sair
+    de novo 10 minutos depois. A gravação é sempre a mesma, então repeti-la não muda nada. O envio continua sem nova tentativa.
+- **Descartado:** "o WhatsApp da clínica (Nome)", que muda mais a frase.
+- **Situação:** vigente. Os cenários: `11_lembrete_texto_sem_repetir.json`, `12_rsv_evento_com_nome_do_cliente.json` e os `25_resumo_*`.
+- **Código antigo:** nenhum.
+- **Origem:** os achados 5, 6 e 14 do pente fino de 23/12/2026.
+- **Mapa:** [atendimento](mapa/atendimento.md), [clientes](mapa/clientes.md)
 
 ### DEC-454
 **A clínica que ganhou 1 mês grátis por indicar outra recebe um e-mail da RXSync (a parte 5 da indicação)**
