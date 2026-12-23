@@ -1,0 +1,57 @@
+{
+  "_sobre": "Workflow 40 (DEC-492, sql/282): o GPT-6 Luna falha no mini teste: a mesma mensagem vai ao GPT-5.6 Luna, e a pessoa recebe a resposta. (antes: psql -c \"INSERT INTO mini_teste (id, telefone, nome, clinica, especialidade, profissionais, config, agenda, historico, n_msgs, chamadas_ia, origem, ip_hash, atualizado_em) VALUES ('33333333-4444-5555-6666-777777777777', '5511900000000', 'Ana Beatriz', '', 'nao_disse', '[]', jsonb_build_object('clinica', 'Clínica Vila Modelo', 'areas', jsonb_build_array(jsonb_build_object('chave', 'odontologia', 'rotulo', 'Odontologia', 'quem', 'Dra. Júlia', 'principal', 'Avaliação odontológica', 'servicos', jsonb_build_array('Avaliação odontológica: gratuita (30 min)'), 'convenios', jsonb_build_array('OdontoPrev'), 'regra', 'a avaliação vem antes'), jsonb_build_object('chave', 'pediatria', 'rotulo', 'Pediatria', 'quem', 'Dra. Helena', 'principal', 'Consulta pediátrica', 'servicos', jsonb_build_array('Consulta pediátrica: R$ 320 (40 min)'), 'convenios', jsonb_build_array('Unimed'), 'regra', 'no nome da criança')), 'endereco', 'Rua do Exemplo, 100', 'horario', 'segunda a sexta, das 8h às 18h', 'pagamento', 'Pix'), jsonb_build_object('dias', jsonb_build_array(jsonb_build_object('id', 'd1', 'rotulo', 'Seg, 14/12', 'longo', 'segunda-feira, 14/12')), 'livres', jsonb_build_array('d1|09:00|1', 'd1|14:00|0')), '[]', 1, 1, '/', 'x', now() - interval '1 minute')\" -c \"UPDATE central_config SET valor = 'SIM' WHERE chave = 'ia_nova'\")",
+  "inicio": "Webhook (mensagem)",
+  "itens": [
+    {
+      "body": {
+        "sessao": "33333333-4444-5555-6666-777777777777",
+        "mensagem": "Segunda às 9h, para o Leo"
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026"
+      }
+    }
+  ],
+  "simular": {
+    "OpenAI (mini teste)": [
+      {
+        "error": {
+          "message": "model_not_found"
+        }
+      }
+    ],
+    "OpenAI (modelo de antes)": [
+      {
+        "choices": [
+          {
+            "message": {
+              "content": "{\"resposta\": \"Marcado para segunda-feira, 14/12, às 9h, com a Dra. Helena.\", \"especialidade\": 1, \"agendar\": {\"codigo\": \"d1-0900-1\", \"paciente\": \"Leo\", \"servico\": \"Consulta pediátrica\"}}"
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 1500,
+          "completion_tokens": 40,
+          "prompt_tokens_details": {
+            "cached_tokens": 1024,
+            "cache_write_tokens": 476
+          }
+        },
+        "model": "gpt-5.6-luna"
+      }
+    ]
+  },
+  "seguir": true,
+  "_espera": [
+    "\"model\":\"gpt-6-luna\"",
+    "\"model\":\"gpt-5.6-luna\"",
+    "gpt-5.6-luna 1 0",
+    "gpt-6-luna 0 1",
+    "Marcado para segunda-feira"
+  ],
+  "_nao_espera": [
+    "A assistente demorou"
+  ],
+  "_depois_sql": "SELECT modelo || ' ' || chamadas || ' ' || falhas AS uso FROM ia_uso ORDER BY modelo",
+  "mostrar_corpo_http": true
+}
