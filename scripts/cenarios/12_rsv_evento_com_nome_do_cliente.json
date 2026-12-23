@@ -1,0 +1,145 @@
+{
+  "_sobre": "Workflow 12, rodada (DEC-471): sem o nome do serviço na resposta, o Reservio dá ao evento o nome do cliente. A reserva entra, e o nome da pessoa não é gravado como serviço (o lembrete dizia \"sua consulta de Fulano\"); o evento com nome de serviço de verdade segue gravado (antes: psql -f scripts/cenarios/12_reservio_dados.sql -c \"UPDATE integracoes_agenda SET janela_em = '@DIA+0@T11:55:00-03:00'\")",
+  "inicio": "A cada 2 minutos",
+  "itens": [
+    {}
+  ],
+  "seguir": true,
+  "http": {
+    "GET /v2/businesses/b1/bookings?sort=-createdAt&include=event,client": {
+      "statusCode": 200,
+      "body": {
+        "data": [
+          {
+            "id": "bk-n",
+            "type": "booking",
+            "attributes": {
+              "state": "confirmed",
+              "createdAt": "@DIA-3@T14:00:00Z",
+              "updatedAt": null,
+              "note": ""
+            },
+            "relationships": {
+              "event": {
+                "data": {
+                  "type": "event",
+                  "id": "ev-n"
+                }
+              },
+              "client": {
+                "data": {
+                  "type": "client",
+                  "id": "cl-n"
+                }
+              }
+            }
+          },
+          {
+            "id": "bk-n2",
+            "type": "booking",
+            "attributes": {
+              "state": "confirmed",
+              "createdAt": "@DIA-3@T14:00:00Z",
+              "updatedAt": null,
+              "note": ""
+            },
+            "relationships": {
+              "event": {
+                "data": {
+                  "type": "event",
+                  "id": "ev-n2"
+                }
+              },
+              "client": {
+                "data": {
+                  "type": "client",
+                  "id": "cl-n2"
+                }
+              }
+            }
+          }
+        ],
+        "included": [
+          {
+            "type": "event",
+            "id": "ev-n",
+            "attributes": {
+              "start": "@DIA+2@T10:00:00-03:00",
+              "end": "@DIA+2@T10:40:00-03:00",
+              "eventType": "appointment",
+              "name": "Jose Exemplo da SILVA"
+            },
+            "relationships": {
+              "resource": {
+                "data": {
+                  "type": "resource",
+                  "id": "r1"
+                }
+              },
+              "service": {
+                "data": {
+                  "type": "service",
+                  "id": "s40"
+                }
+              }
+            }
+          },
+          {
+            "type": "client",
+            "id": "cl-n",
+            "attributes": {
+              "name": "José Exemplo da Silva",
+              "phone": "+55 48 94444-3333"
+            }
+          },
+          {
+            "type": "event",
+            "id": "ev-n2",
+            "attributes": {
+              "start": "@DIA+3@T10:00:00-03:00",
+              "end": "@DIA+3@T10:40:00-03:00",
+              "eventType": "appointment",
+              "name": "Avaliação"
+            },
+            "relationships": {
+              "resource": {
+                "data": {
+                  "type": "resource",
+                  "id": "r1"
+                }
+              },
+              "service": {
+                "data": {
+                  "type": "service",
+                  "id": "s40"
+                }
+              }
+            }
+          },
+          {
+            "type": "client",
+            "id": "cl-n2",
+            "attributes": {
+              "name": "Bia Exemplo",
+              "phone": "+55 48 94444-3334"
+            }
+          }
+        ],
+        "links": {
+          "next": null
+        }
+      }
+    }
+  },
+  "_depois_sql": "SELECT string_agg(externo_id || '=' || COALESCE(servico, 'vazio'), ' ; ' ORDER BY externo_id) AS servicos FROM agendamentos WHERE externo_id IN ('bk-n', 'bk-n2')",
+  "_espera": [
+    "bk-n=vazio ; bk-n2=Avaliação"
+  ],
+  "_nao_espera": [
+    "bk-n=Jose"
+  ],
+  "_ambiente": {
+    "SIMULAR_AGORA": "@DIA+0@T12:00:00-03:00"
+  },
+  "mostrar_corpo_http": true
+}

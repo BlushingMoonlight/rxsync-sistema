@@ -44,10 +44,10 @@ jobs:
       # O limite de novas tentativas na falha de rede vale para a publicação inteira, dividido pelos passos (DEC-416).
       RETENTATIVA_ARQ: /tmp/retentativa-${{ github.run_id }}-${{ github.run_attempt }}.json
     steps: &passos
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
           fetch-depth: 0
-      - uses: actions/setup-node@v5
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
         with:
           node-version: 22
       # Sem conexão, nenhum dos passos abaixo roda, e o próximo job tenta em outra máquina (DEC-456).

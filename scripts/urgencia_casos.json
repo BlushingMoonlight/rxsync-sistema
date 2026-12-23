@@ -1,6 +1,6 @@
 {
  "_sobre": "Os casos da lista de urgência do teste ao vivo (DEC-475): a mesma lista e o mesmo arquivo no rxsync (index.html) e no rxsync-sistema (o workflow 40). O resumo é o SHA-256 do trecho, sem os espaços do começo das linhas: mudou o trecho de um lado, o teste acusa até os dois ficarem iguais. Frases inventadas.",
- "resumo": "5271f17f95430364daf3092378295b6f8be083665d11c9cba1da36847437db00",
+ "resumo": "290c7d30395b72cb61b5f168a6a72f12835e46ee3fc8ba3c9f6d123b858320c2",
  "urgente": [
   "quero morrer",
   "Queria morrer",
@@ -19,6 +19,9 @@
   "quero acabar com tudo",
   "tirar a própria vida",
   "tenho vontade de sumir",
+  "quero sumir",
+  "Queria sumir.",
+  "só quero sumir, não aguento mais",
   "quero me machucar",
   "estou me cortando",
   "cortei os pulsos",
@@ -150,6 +153,8 @@
   "sem falta de ar",
   "não quero mais viver de óculos",
   "quero sumir com essas manchas",
+  "queria sumir com a papada",
+  "quero sumir essas olheiras",
   "quero me ver melhor",
   "exame de sangue",
   "preciso fazer muitos exames de sangue",

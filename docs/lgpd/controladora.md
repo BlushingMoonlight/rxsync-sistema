@@ -134,7 +134,7 @@ Fornecedores comuns a várias operações:
   aviso da equipe, usuários do painel, aprovação do responsável técnico.
 - **Finalidade:** configurar a assistente e provar a aprovação do conteúdo.
 - **Base legal (Política diz):** art. 7º, V e VI.
-- **Onde fica:** `cadastro`, `faq`, `grade_horarios` (workflows 21, 22 e 23); Evolution e Chatwoot (instância e caixa de
+- **Onde fica:** `cadastro`, `faq`, `grade_horarios` (workflows 21, 23, 24 e 29); Evolution e Chatwoot (instância e caixa de
   entrada).
 - **Prazo:** Política: cadastro iniciado e nunca conectado pode ser eliminado em 30 dias; resto como C6. Código:
   `rx_clinica_apagar` depois de 30 dias parado (25) ou 15 dias depois do fim; o cadastro fica (#73).
@@ -156,6 +156,9 @@ Fornecedores comuns a várias operações:
 - **O e-mail do mês grátis (DEC-454, `sql/255`):** à clínica que indicou outra, no e-mail do cadastro, pelo Resend (fora do
   Brasil). Não diz qual clínica foi indicada nem valores. A `indicacao_emails` guarda só as tentativas, o envio e o id do
   Resend, sem endereço nem nome, e sai junto com a indicação.
+- **Os e-mails de dinheiro e de contrato (DEC-462, `sql/261`):** à clínica, no e-mail do cadastro, pelo Resend (fora do Brasil), como
+  antes. A `emails_saida` guarda o endereço e o texto só até o envio, no máximo 23 horas; depois, fica a prova (o tipo, a clínica, o
+  assunto, a hora e o id do Resend), sem nome nem endereço.
 - **O aviso de atraso à Maria (DEC-455, `sql/256`):** o atendimento automatizado da RXSync recebe o nome, o WhatsApp e o e-mail do
   responsável, o nome da clínica, o vencimento, os dias de atraso e o link da fatura, nunca o valor, para lembrar o pagamento uma vez.
   O cancelamento (só se era teste grátis) e os dias sem uso (só o número) vão do mesmo jeito, nunca com dado de paciente. Base legal: art. 7º, V (os Termos, cláusula

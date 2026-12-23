@@ -1,0 +1,41 @@
+{
+  "_sobre": "Workflow 31 (DEC-462, sql/261): a rodada de 15 minutos. Um e-mail tenta de novo pelo 33, só com a chave, e três avisos vão à equipe; o do meio não sai. Esperado: só o primeiro e o terceiro contam como dados. Clínica inventada. (antes: psql -c \"INSERT INTO cadastro (cliente_id, nome_exibicao, email, status, ativo, modalidade, telefone, representante_nome) VALUES ('CLI-T261-A', 'Clínica Exemplo A', 'a@exemplo.invalid', 'Ativo', 'SIM', 'contratado', '48900003101', 'Pessoa Inventada')\" -c \"INSERT INTO emails_saida (chave, tipo, cliente_id, para, assunto, html, contexto, primeira_em, reservado_em, tentativas, ultimo_erro, aviso_pendente) VALUES ('atraso-CLI-T261-A-2026-12-01', 'atraso', 'CLI-T261-A', 'a@exemplo.invalid', 'Pagamento em atraso — RXSync', '<p>a</p>', '{}', now() - interval '1 hour', now() - interval '20 minutes', 2, 'falha inventada', 'falhou'), ('cobranca-CLI-T261-A-taxa-pay_1', 'cobranca', 'CLI-T261-A', '', 'Implantação completa — RXSync', '', '{}', now(), now(), 2, '', 'saiu'), ('pagamento-CLI-T261-A-pay_2', 'pagamento', 'CLI-T261-A', '', 'Pagamento confirmado — próximos passos da RXSync', '', '{}', now(), now(), 2, '', 'saiu')\" -c \"UPDATE emails_saida SET enviado_em = now(), resend_id = 're_x' WHERE aviso_pendente = 'saiu'\")",
+  "inicio": "Pegar e-mails que não saíram",
+  "itens": [
+    {}
+  ],
+  "seguir": true,
+  "mostrar_corpo_http": true,
+  "simular": {
+    "Notificar (e-mail que não saiu)": [
+      {
+        "texto": "1"
+      },
+      {
+        "error": "falha inventada"
+      },
+      {
+        "texto": "3"
+      }
+    ],
+    "Tentar o e-mail de novo": [
+      {
+        "saiu": false,
+        "aviso": "x"
+      }
+    ]
+  },
+  "_espera": [
+    "Tentar o e-mail de novo (simulado)",
+    "\"chave\":\"atraso-CLI-T261-A-2026-12-01\"",
+    "continua sem sair (falha inventada)",
+    "saiu agora, numa nova tentativa",
+    "Confirmar avisos dos e-mails",
+    "Banco depois: [{\"tipo\":\"atraso\",\"dado\":true},{\"tipo\":\"cobranca\",\"dado\":false},{\"tipo\":\"pagamento\",\"dado\":true}]"
+  ],
+  "_nao_espera": [
+    "❌ Erro",
+    "api.resend.com"
+  ],
+  "_depois_sql": "SELECT tipo, aviso_pendente = '' AS dado FROM emails_saida ORDER BY tipo"
+}

@@ -8,7 +8,7 @@ name: Publicar na Maria
 on:
   push:
     branches: [main]
-    paths: ['maria/**', 'scripts/maria_conhecimento.mjs']
+    paths: ['maria/**', 'scripts/maria_conhecimento.mjs', 'sql/*precos*.sql']   # o preço novo também (DEC-465)
   workflow_dispatch:
 
 permissions:
