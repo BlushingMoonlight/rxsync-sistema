@@ -171,6 +171,16 @@ function avaliar(expr, json, input) {
   const m = s.match(/^\{\{([\s\S]*)\}\}$/);
   return m && !/\}\}[\s\S]*\{\{/.test(m[1]) ? roda(m[1]) : s.replace(/\{\{([\s\S]*?)\}\}/g, (_, c) => String(roda(c)));
 }
+// A consulta do nó Postgres como o n8n monta (executeQuery do n8n-nodes-base 2.40.2, o da produção; DEC-495): com "=" na
+// frente, a expressão inteira é avaliada; depois, cada {{ }} que estiver no texto é trocado com o replace do JavaScript,
+// que lê $', $&, $`, $$ e $< no valor como padrões especiais, e não como texto. Não troque por uma função: a consulta com um
+// desses padrões tem de quebrar aqui como quebra na produção.
+function montarConsulta(texto, json, input) {
+  let q = String(texto || '');
+  if (q.startsWith('=')) q = String(avaliar(q, json, input));
+  for (const r of q.match(/{{[\s\S]*?}}/g) || []) q = q.replace(r, avaliar('=' + r, json, input));
+  return q;
+}
 function condicao(c, json, input) {
   const v = avaliar(c.leftValue, json, input), r = avaliar(c.rightValue, json, input), op = c.operator.operation;
   if (op === 'true') return v === true || v === 'true';
@@ -372,7 +382,7 @@ async function rodarNo(n, entrada) {
     let out = []; const consultas = [];
     const lote = (n.parameters.options || {}).queryBatching || 'single';
     for (const it of lista) {
-      const q = avaliar(n.parameters.query, it.json, inp([it]));
+      const q = montarConsulta(n.parameters.query, it.json, inp([it]));
       // Como o n8n: a lista vai como está; o texto (o "={{ $('X').item.json.cliente_id }}" do "Apagar agenda no Postgres"
       // do 25 e do 31) é separado pelas vírgulas, cada valor sem os espaços das pontas; outro valor vira uma lista de um.
       const bruto = avaliar((n.parameters.options || {}).queryReplacement || '={{ [] }}', it.json, inp([it]));
