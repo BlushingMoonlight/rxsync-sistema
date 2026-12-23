@@ -58,14 +58,14 @@ O repositório do antigo cliente Enterprise, do projeto do antigo cliente Enterp
 
   | Action | Quando roda | Permissões | Segredos |
   |---|---|---|---|
-  | `publicar.yml` (Publicar no banco e no n8n) | Merge que muda `n8n/` ou `sql/`; à mão | `contents: read`, `id-token: write` (a prova OIDC do 00, DEC-106) | `N8N_URL`, `N8N_API_KEY`, `DEPLOY_TOKEN` |
-  | `backup.yml` (Cópia diária do n8n) | 6h e quando muda `.github/backup-agora` | `contents: write` (só ela grava na `main`, como **rxsync-backup**), `actions: read` | `N8N_URL`, `N8N_API_KEY`, `DEPLOY_TOKEN` (aviso) |
-  | `central.yml` (Central: dados do GitHub) | a cada 3 horas e depois da publicação e da cópia | `contents`, `actions`, `issues` e `pull-requests`: leitura | `N8N_URL`, `DEPLOY_TOKEN` |
+  | `publicar.yml` (Publicar no banco e no n8n) | Merge que muda `n8n/` ou `sql/`; à mão, só na `main` (DEC-456) | `contents: read`, `id-token: write` (a prova OIDC do 00, DEC-106) | `N8N_URL`, `N8N_API_KEY`, `DEPLOY_TOKEN` |
+  | `backup.yml` (Cópia diária do n8n) | 6h e quando muda `.github/backup-agora`; à mão, só na `main` (DEC-456) | `contents: write` (só ela grava na `main`, como **rxsync-backup**), `actions: read` | `N8N_URL`, `N8N_API_KEY`, `DEPLOY_TOKEN` (aviso) |
+  | `central.yml` (Central: dados do GitHub) | a cada 3 horas e depois da publicação e da cópia; à mão, só na `main` (DEC-456) | `contents`, `actions`, `issues` e `pull-requests`: leitura | `N8N_URL`, `DEPLOY_TOKEN` |
   | `conferir.yml` (Conferir pull request) | todo PR (a conferência leve sempre; os cenários e testes só quando o PR mexe em `sql/`, `n8n/`, `scripts/`, `instalacao/`, `maria/` ou nas Actions; um push novo cancela a rodada velha) e às 6h27 na `main`, todos os testes, quando houve Merge nas últimas 24 horas (o `[backup]` não conta); à mão (ADR 0016) | `contents: read` | nenhum |
   | `aviso-testes.yml` (Aviso dos testes do dia) | 9h17; à mão | `contents` e `actions`: leitura; `issues: write` (abre a Issue quando os testes do dia falham aqui ou no `rxsync`, ADR 0016) | nenhum |
   | `etiquetas.yml` (Sincronizar etiquetas) | só pelo botão (Actions › Run workflow) | `contents: read`, `issues: write` | nenhum |
   | `ensaio-ia.yml` (Ensaio dos modelos da IA) | só à mão e só na `main` (Actions › Run workflow), antes de trocar o modelo da IA (DEC-432) | `contents: read` | `ENSAIO_ANTHROPIC_API_KEY`, `ENSAIO_OPENAI_API_KEY` (só no passo que chama a IA; sem eles, para com o aviso) |
-  | `maria.yml` (Publicar na Maria) | Merge que muda `maria/`; à mão (também depois de mudar o preço) | `contents: read` | `MARIA_URL`, `MARIA_CHAVE_CONHECIMENTO` (sem eles, desligada) |
+  | `maria.yml` (Publicar na Maria) | Merge que muda `maria/`; à mão, só na `main` (também depois de mudar o preço; DEC-456) | `contents: read` | `MARIA_URL`, `MARIA_CHAVE_CONHECIMENTO` (sem eles, desligada) |
 
 - **Credenciais do n8n** (o valor fica só no n8n; aqui, o nome e quem usa). A lista com nome, tipo, id e serviço de cada uma é `scripts/credenciais.json`: todo nó de `n8n/` cita a credencial pelo nome e pelo id, e só no serviço dela (o `verificar.mjs` acusa credencial sem id, fora da lista ou em outro serviço). Credencial nova entra na lista no mesmo PR que a usa:
 

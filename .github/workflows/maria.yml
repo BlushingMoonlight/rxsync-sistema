@@ -4,6 +4,7 @@ name: Publicar na Maria
 # oficiais ao n8n dela (POST /webhook/api/v1/conhecimento, o workflow 91 do marialuisa-sistema). Nasce desligada: sem os
 # segredos MARIA_URL e MARIA_CHAVE_CONHECIMENTO (o Jean grava quando ligar), só diz que está desligada. Os preços vêm da
 # cópia pública do site (scripts/precos_oficiais.json do rxsync), a mesma que o verificar_site.mjs confere nas páginas.
+# A conexão com o n8n (DEC-456): cada job testa por uns 50 segundos e, sem conexão, passa a outro, em outra máquina, até 4.
 on:
   push:
     branches: [main]
@@ -19,12 +20,16 @@ concurrency:
 
 jobs:
   publicar:
+    # Só na main (DEC-456): o "Run workflow" num ramo mandaria à Maria o conhecimento daquele ramo.
+    if: ${{ github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    env:
+    outputs: &saidas
+      conectou: ${{ steps.conexao.outputs.conectou }}
+    env: &ambiente
       MARIA_URL: ${{ secrets.MARIA_URL }}
       MARIA_CHAVE_CONHECIMENTO: ${{ secrets.MARIA_CHAVE_CONHECIMENTO }}
-    steps:
+    steps: &passos
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
           persist-credentials: false
@@ -38,7 +43,42 @@ jobs:
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
         with:
           node-version: 22
+      # Sem conexão, nenhum dos passos abaixo roda, e o próximo job tenta em outra máquina (DEC-456).
+      - name: Testar a conexão com o n8n
+        id: conexao
+        env:
+          N8N_URL: ${{ secrets.MARIA_URL }}
+        run: node scripts/conexao_n8n.mjs
       - name: Conferir o conhecimento
+        if: ${{ steps.conexao.outputs.conectou == 'sim' }}
         run: node scripts/maria_conhecimento.mjs
       - name: Publicar na Maria
+        if: ${{ steps.conexao.outputs.conectou == 'sim' }}
         run: node scripts/maria_conhecimento.mjs --publicar _site/scripts/precos_oficiais.json
+
+  # A mesma coisa em outra máquina, só se a de antes não conectou (e, por isso, não fez nada). Os jobs são da mesma rodada,
+  # um depois do outro: nunca há dois trabalhando, e o que conectou é o último, dê certo ou não.
+  publicar_2:
+    needs: publicar
+    if: ${{ needs.publicar.outputs.conectou == 'nao' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs: *saidas
+    env: *ambiente
+    steps: *passos
+  publicar_3:
+    needs: publicar_2
+    if: ${{ needs.publicar_2.outputs.conectou == 'nao' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs: *saidas
+    env: *ambiente
+    steps: *passos
+  publicar_4:
+    needs: publicar_3
+    if: ${{ needs.publicar_3.outputs.conectou == 'nao' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs: *saidas
+    env: *ambiente
+    steps: *passos

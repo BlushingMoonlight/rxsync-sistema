@@ -32,6 +32,7 @@ for (const t of fs.readdirSync('scripts/cenarios').filter(f => /_teste\.sql$/.te
 }
 passo('teste da publicação', 'node', ['scripts/testar_publicacao.mjs']);
 passo('teste da nova tentativa na falha de rede (DEC-387)', 'node', ['scripts/testar_retentativa.mjs']);
+passo('teste da conexão com o n8n e da troca de máquina (DEC-456)', 'node', ['scripts/testar_conexao.mjs']);
 passo('teste das assinaturas', 'node', ['scripts/testar_assinaturas.mjs']);
 passo('teste das notificações (VAPID do 02)', 'node', ['scripts/vapid_teste.mjs']);
 passo('teste da trava do e-mail da Central (sql/083)', 'node', ['scripts/trava_email_teste.mjs']);

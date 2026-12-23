@@ -5,6 +5,7 @@ name: "Central: dados do GitHub"
 # Frequência (ADR 0016): de 3 em 3 horas para a tela Sistema não mostrar uma falha de Action com mais de 3 horas de
 # atraso; depois de cada publicação e cópia, para mostrar o resultado na hora. Gasta cerca de 8 minutos por dia pelo
 # horário e 1 por publicação. Dá para passar a de 6 em 6 horas (cerca de 120 minutos a menos por mês): decisão do Jean.
+# A conexão com o n8n (DEC-456): cada job testa por uns 50 segundos e, sem conexão, passa a outro, em outra máquina, até 4.
 on:
   schedule:
     - cron: '23 */3 * * *'
@@ -21,16 +22,51 @@ permissions:
 
 jobs:
   enviar:
+    # Só na main (DEC-456): o "Run workflow" num ramo mandaria à Central pelo script daquele ramo.
+    if: ${{ github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
-    steps:
+    outputs: &saidas
+      conectou: ${{ steps.conexao.outputs.conectou }}
+    steps: &passos
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
         with:
           node-version: 22
+      # Sem conexão, nenhum dos passos abaixo roda, e o próximo job tenta em outra máquina (DEC-456).
+      - name: Testar a conexão com o n8n
+        id: conexao
+        env:
+          N8N_URL: ${{ secrets.N8N_URL }}
+        run: node scripts/conexao_n8n.mjs --sem-vermelho
       - name: Mandar os dados à Central
+        if: ${{ steps.conexao.outputs.conectou == 'sim' }}
         run: node scripts/central_github.mjs
         env:
           N8N_URL: ${{ secrets.N8N_URL }}
           DEPLOY_TOKEN: ${{ secrets.DEPLOY_TOKEN }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  # A mesma coisa em outra máquina, só se a de antes não conectou (e, por isso, não fez nada). Os jobs são da mesma rodada,
+  # um depois do outro: nunca há dois trabalhando, e o que conectou é o último, dê certo ou não.
+  enviar_2:
+    needs: enviar
+    if: ${{ needs.enviar.outputs.conectou == 'nao' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs: *saidas
+    steps: *passos
+  enviar_3:
+    needs: enviar_2
+    if: ${{ needs.enviar_2.outputs.conectou == 'nao' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs: *saidas
+    steps: *passos
+  enviar_4:
+    needs: enviar_3
+    if: ${{ needs.enviar_3.outputs.conectou == 'nao' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs: *saidas
+    steps: *passos
