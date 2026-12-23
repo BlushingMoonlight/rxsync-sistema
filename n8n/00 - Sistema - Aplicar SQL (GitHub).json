@@ -780,6 +780,6 @@
     "errorWorkflow": "lOXNywTs0XXrWmuu",
     "executionOrder": "v1",
     "saveDataSuccessExecution": "none",
-    "availableInMCP": true
+    "availableInMCP": false
   }
 }

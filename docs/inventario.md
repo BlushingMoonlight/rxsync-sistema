@@ -34,8 +34,7 @@ O repositório do antigo cliente Enterprise, do projeto do antigo cliente Enterp
   (`scripts/despublicar_n8n.mjs`, DEC-224). Todo dia às 6h a Action **Cópia diária do n8n** (`backup.yml`) traz os workflows de
   volta (commits `[backup]`; a cópia compara o conteúdo do JSON, não o texto, e não regrava o arquivo quando só mudou a ordem das chaves ou o espaço). Documentos (`docs/`, `.github/`, `README.md`) não publicam nada.
 - **Dados que o repositório guarda:** só a estrutura do banco, código e dados de teste fictícios
-  (`scripts/cenarios/`). Exceções conhecidas:
-  - um e-mail pessoal em `sql/005_clinica_teste_interna.sql` (SQL já aplicado; não se edita);
+  (`scripts/cenarios/`). Exceção conhecida:
   - o valor antigo do token do Chatwoot no histórico do workflow 23 (não serve mais: o Jean trocou o token em 26/10/2026, J-29, DEC-161).
 - **Dados que o sistema trata** (fora do repositório, no n8n e no Postgres): clínicas e seus representantes, pacientes
   (inclusive dados de saúde que o paciente conta na conversa), leads do site e visitantes do mini teste. Detalhe em
@@ -65,7 +64,7 @@ O repositório do antigo cliente Enterprise, do projeto do antigo cliente Enterp
   | `aviso-testes.yml` (Aviso dos testes do dia) | 9h17; à mão | `contents` e `actions`: leitura; `issues: write` (abre a Issue quando os testes do dia falham aqui ou no `rxsync`, ADR 0016) | nenhum |
   | `etiquetas.yml` (Sincronizar etiquetas) | só pelo botão (Actions › Run workflow) | `contents: read`, `issues: write` | nenhum |
   | `ensaio-ia.yml` (Ensaio dos modelos da IA) | só à mão e só na `main` (Actions › Run workflow), antes de trocar o modelo da IA (DEC-432) | `contents: read` | `ENSAIO_ANTHROPIC_API_KEY`, `ENSAIO_OPENAI_API_KEY` (só no passo que chama a IA; sem eles, para com o aviso) |
-  | `maria.yml` (Publicar na Maria) | Merge que muda `maria/` ou a tabela `precos` (DEC-465); à mão, só na `main` (DEC-456) | `contents: read` | `MARIA_URL`, `MARIA_CHAVE_CONHECIMENTO` (sem eles, desligada) |
+  | `maria.yml` (Publicar na Maria) | Merge que muda `maria/` ou a tabela `precos` (DEC-465); todo dia, 6h41, e só manda se algo mudou, como o preço do site (DEC-467); à mão, só na `main` (DEC-456) | `contents: read` | `MARIA_URL`, `MARIA_CHAVE_CONHECIMENTO` (sem eles, desligada) |
 
 - **Credenciais do n8n** (o valor fica só no n8n; aqui, o nome e quem usa). A lista com nome, tipo, id e serviço de cada uma é `scripts/credenciais.json`: todo nó de `n8n/` cita a credencial pelo nome e pelo id, e só no serviço dela (o `verificar.mjs` acusa credencial sem id, fora da lista ou em outro serviço). Credencial nova entra na lista no mesmo PR que a usa:
 
@@ -96,7 +95,7 @@ O repositório do antigo cliente Enterprise, do projeto do antigo cliente Enterp
   (`rx_central_reiniciar`). Desde a DEC-064 e a DEC-065 (aba Clientes, chaves desligadas): o 04 também manda e-mail à
   clínica pela credencial do Resend que já existe (sempre para o e-mail do cadastro), e os pedidos ao Asaas vão para a
   fila `central_pedidos_asaas`, executada pelo 31 com a credencial "Asaas" que já existe. Nenhuma credencial nova.
-- **Plano do GitHub: gratuito.** Os dois repositórios são públicos, e a `main` dos dois está protegida (conferido em 23/12/2026). As regras do `CLAUDE.md` (bloco do
+- **Plano do GitHub: gratuito.** Os dois repositórios são públicos; neles, a regra "proteger-main" só barra apagar e forçar a `main` (conferido em 23/12/2026). As regras do `CLAUDE.md` (bloco do
   `saas-standards`: tudo por PR com revisor independente, Merge do orquestrador só com a CI verde, e PR que apaga dado
   em produção só com o ok do Jean; DEC-222) valem por cima disso.
 
@@ -175,7 +174,7 @@ abaixo. Se algum dia precisar mudar, cada linha é editada à mão. **Edite o en
 | Variáveis do n8n no Dokploy (`WEBHOOK_URL`, `N8N_EDITOR_BASE_URL`) | link da execução nos alertas do 01 | 01 | Dokploy › serviço do n8n › Environment |
 | Variável `NODE_FUNCTION_ALLOW_BUILTIN=crypto` no **Compose** do n8n (DEC-228) | libera o `require('crypto')` no Code node; o "Conferir origem" (00) confere a prova do GitHub com ela. Num serviço Compose, a aba Environment do Dokploy não chega ao container (a explicação provável de a de 17/10/2026 não ter funcionado); numa Aplicação, a aba vale. Funcionou quando o 00 mostra `sem_webcrypto: false` e o aviso "falta o crypto no n8n" para | 00 | Dokploy › serviço do n8n › editor do Compose (`environment:` do serviço `n8n`) |
 | Action `central.yml` (GitHub) | `/webhook/central-github` | 05 | usa o segredo `N8N_URL` |
-| Conector personalizado "n8n RXSync" do Claude (MCP do próprio n8n, entrada por OAuth com a conta do Jean; ligado em 30/11/2026, ADR 0005 do `saas-standards`; todo n8n entra como conector personalizado, um por SaaS) | `/mcp-server/http` | nenhum: nenhum workflow tem "Available in MCP" e "Auto-expose new workflows" fica desligado | n8n › Settings › Instance-level MCP (desligar o acesso ou tirar o Claude em "Connected clients") |
+| Conector personalizado "n8n RXSync" do Claude (MCP do próprio n8n, entrada por OAuth com a conta do Jean; ligado em 30/11/2026, ADR 0005 do `saas-standards`; todo n8n entra como conector personalizado, um por SaaS) | `/mcp-server/http` | nenhum: nenhum workflow tem "Available in MCP" (o `verificar.mjs` confere) e "Auto-expose new workflows" fica desligado | n8n › Settings › Instance-level MCP (desligar o acesso ou tirar o Claude em "Connected clients") |
 | Conector personalizado "n8n RXSync (leitura)" do Claude (o MCP Server Trigger do 07, DEC-353) | o caminho do gatilho, longo e aleatório, só no n8n e no app (no git, o marcador `caminho-guardado-no-n8n`) | 07 | o app do Claude › Conectores; se vazar, o Jean apaga o gatilho e o caminho novo vem na próxima publicação |
 
 **O conector do Claude é para leitura** (ADR 0005): o orquestrador lista e lê os workflows para conferir o que está no ar

@@ -4,6 +4,10 @@ seção 9 do docs/planos/maria-funcionaria.md do marialuisa-sistema; DEC-258). P
 Só entra o que pode ser dito ao cliente. A Maria lê este arquivo quando atende pela RXSync (o papel 2), e o FAQ do site
 sai das respostas com "site: sim" ou "site: só": o assunto é a pergunta do FAQ, com o mesmo texto do site.
 
+Os textos aprovados e os fatos (DEC-467): o modelo com "momentos" vai também no campo "textos", um por momento, cada um com o id
+fixo dele (T-001; nunca muda de momento nem se reaproveita: texto novo leva o próximo número), e "Os fatos" vão no campo "fatos". Aqui eles moram e aqui são aprovados: mudou um texto, muda a data do "aprovado", com o ok do Jean e "travado"
+no título do PR. O "só nos textos: sim" (as aberturas) e "Os fatos" não vão no arquivo.
+
 Como mudar: por PR, como qualquer outro arquivo; a Action "Publicar na Maria" manda o arquivo inteiro e os preços a ela
 no Merge (desligada até o Jean gravar a chave, DEC-258). O `node scripts/verificar.mjs` confere tudo (scripts/maria_conhecimento.mjs):
 - uma resposta por assunto, cada uma com id, "site" e "revisar em" de até 6 meses (vencida, o verificar avisa);
@@ -471,6 +475,7 @@ Os 9 textos dos momentos do lead quente e do teste, de "mini-teste" a "ultimo-re
 
 ### mini-teste
 - risco: médio
+- momentos: mini_teste (T-001)
 - quando: 30 minutos depois da última mensagem do teste do site; na hora, se usou as 5
 - não sai se: já criou a conta ou já conversa com a Maria
 - texto: Oi, boa tarde, aqui é a Maria, da RXSync. Vi que você fez o teste no site, me conta como foi?
@@ -478,6 +483,7 @@ Os 9 textos dos momentos do lead quente e do teste, de "mini-teste" a "ultimo-re
 
 ### link-sem-conta
 - risco: médio
+- momentos: link_1_dia (T-006)
 - quando: 1 dia depois do link
 - não sai se: criou a conta ou combinou outra data
 - texto: Oi {{primeiro_nome}}, boa tarde, aqui é a Maria, da RXSync. Conseguiu criar a conta do teste? Se travou em alguma parte, me fala que eu te ajudo
@@ -485,6 +491,7 @@ Os 9 textos dos momentos do lead quente e do teste, de "mini-teste" a "ultimo-re
 
 ### link-sem-conta-3-dias
 - risco: médio
+- momentos: link_3_dia (T-007)
 - quando: no 3º dia depois do link, sem resposta
 - não sai se: criou a conta ou combinou outra data
 - texto: Oi {{primeiro_nome}}, boa tarde, aqui é a Maria, da RXSync. O teste é de 7 dias, sem cartão, e só começa a contar quando a assistente entra no ar. Quer que eu te mande o link de novo?
@@ -492,6 +499,7 @@ Os 9 textos dos momentos do lead quente e do teste, de "mini-teste" a "ultimo-re
 
 ### cadastro-parado
 - risco: médio
+- momentos: cadastro_parado (T-002)
 - quando: 30 minutos depois de começar o cadastro e parar
 - não sai se: terminou o cadastro
 - texto: Oi {{primeiro_nome}}, boa tarde, aqui é a Maria, da RXSync. Vi que você começou o cadastro no nosso site e não chegou a terminar. Ficou alguma dúvida em que eu possa ajudar?
@@ -499,6 +507,7 @@ Os 9 textos dos momentos do lead quente e do teste, de "mini-teste" a "ultimo-re
 
 ### conta-sem-whatsapp
 - risco: médio
+- momentos: conta_sem_whatsapp (T-003)
 - quando: 1 hora depois do cadastro concluído, no lugar das boas-vindas
 - não sai se: já conectou o WhatsApp
 - texto: Oi {{primeiro_nome}}, boa tarde, aqui é a Maria, da RXSync. Sua conta tá pronta e falta conectar o WhatsApp da clínica. Quer que eu te passe o passo a passo por aqui?
@@ -506,6 +515,7 @@ Os 9 textos dos momentos do lead quente e do teste, de "mini-teste" a "ultimo-re
 
 ### conta-sem-whatsapp-3-dias
 - risco: médio
+- momentos: conta_3_dia (T-004)
 - quando: no 3º dia depois do cadastro concluído, sem resposta
 - não sai se: já conectou o WhatsApp
 - texto: Oi {{primeiro_nome}}, boa tarde, aqui é a Maria, da RXSync. Se a agenda de vocês é no papel, dá pra mandar as fotos das páginas respondendo o e-mail da conta criada e a equipe lança. O que falta pra você conectar o WhatsApp?
@@ -513,6 +523,7 @@ Os 9 textos dos momentos do lead quente e do teste, de "mini-teste" a "ultimo-re
 
 ### conectou
 - risco: médio
+- momentos: abertura (T-009)
 - quando: 15 minutos depois de conectar
 - não sai se: o WhatsApp caiu (aí vale o aviso de queda)
 - texto: Oi {{primeiro_nome}}, boa tarde, aqui é a Maria, da RXSync. A assistente já tá no ar. Manda um oi pro WhatsApp da clínica de um celular que não seja da equipe e me conta, ela respondeu?
@@ -520,6 +531,7 @@ Os 9 textos dos momentos do lead quente e do teste, de "mini-teste" a "ultimo-re
 
 ### teste-acabando
 - risco: médio
+- momentos: teste_acabando (T-010)
 - quando: 2 dias antes do fim do teste, uma vez
 - não sai se: já pagou, pediu para cancelar ou o WhatsApp está fora do ar
 - texto: Oi {{primeiro_nome}}, boa tarde, aqui é a Maria, da RXSync. Seu teste vai até {{termina_em}} e nada é cobrado sozinho. Como foi a assistente com os pacientes até aqui?
@@ -527,7 +539,29 @@ Os 9 textos dos momentos do lead quente e do teste, de "mini-teste" a "ultimo-re
 
 ### ultimo-retorno
 - risco: médio
+- momentos: link_7_dia (T-008), conta_7_dia (T-005)
 - quando: no 7º dia, nos momentos link-sem-conta e conta-sem-whatsapp; depois dele, nada mais sai
 - não sai se: fez o passo que faltava
 - texto: Oi {{primeiro_nome}}, boa tarde, aqui é a Maria, da RXSync. Se não for a hora, sem problema. Quando quiser continuar é só me chamar por aqui
 - aprovado: sim (o Jean, 22/12/2026)
+
+### oferta-direta-a
+- risco: médio
+- momentos: oferta_direta_a (T-011)
+- só nos textos: sim
+- texto: Oi, bom dia! Aqui é a Maria, da RXSync. A gente tem uma assistente virtual que responde o WhatsApp do consultório enquanto você atende, passa valor e já marca o horário. São 7 dias grátis, sem cartão, e eu te ajudo a configurar por aqui. Quer testar?
+- aprovado: sim (o Jean, 22/12/2026)
+
+### oferta-direta-b
+- risco: médio
+- momentos: oferta_direta_b (T-012)
+- só nos textos: sim
+- texto: Oi, bom dia! Aqui é a Maria, da RXSync. A gente tem uma assistente virtual que responde o WhatsApp do consultório enquanto você atende, passa valor e já marca o horário. São 7 dias grátis, sem cartão, e eu te ajudo a configurar por aqui. Depois é {{preco:essencial.mensal}} por mês, sem fidelidade. Quer testar?
+- aprovado: sim (o Jean, 22/12/2026)
+
+## Os fatos
+- site: O site da RXSync, rxsync.com.br
+- quem_e: Aqui é a Maria, da RXSync. A gente tem uma assistente virtual que atende o WhatsApp da clínica quando a recepção não consegue, agenda e passa pra equipe tudo o que é clínico
+- o_que_e: É sobre a RXSync, uma assistente virtual que atende o WhatsApp da clínica quando a recepção não consegue, agenda e passa pra equipe tudo o que é clínico
+- preco: O Essencial é {{preco:essencial.mensal}} por mês e o Gestão é {{preco:gestao.mensal}} por mês, os dois sem fidelidade. Antes tem 7 dias grátis, sem cartão
+- teste: São 7 dias grátis, sem cartão, contados de quando a assistente entra no ar

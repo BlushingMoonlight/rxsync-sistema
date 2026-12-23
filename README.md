@@ -17,6 +17,9 @@ Nome sempre no formato **`NN - Área - Nome`**. O número diz a área:
 | 04 | Sistema - Central RXSync | a Central RXSync (`rxsync.com.br/central/`): entrada com e-mail, senha e código no e-mail de cadastro (DEC-186), telas e edições (aba Clientes, DEC-063 a DEC-065); não guarda execuções (`docs/mapa/central.md`) |
 | 05 | Sistema - Coleta da Central | foto diária dos indicadores, estado do WhatsApp a cada 10 minutos e dados do GitHub (Action `central.yml`) |
 | 06 | Sistema - Assistente da Central | a IA da Central (chamada só pelo 04): responde perguntas e prepara propostas que só mudam algo com o Confirmar; não guarda execuções (`docs/mapa/central.md`, DEC-145) |
+| 07 | Sistema - Leitura do orquestrador | a leitura do banco pelo conector "n8n RXSync (leitura)" do Claude, só leitura e com limite por hora (`docs/mapa/sistema.md`, DEC-353) |
+| 08 | Sistema - Perguntar à IA | faz o pedido à IA para o 06, o 10 e o 13: o Claude, com a OpenAI de reserva, e anota o consumo (DEC-321) |
+| 09 | Sistema - Voltar à IA | de hora em hora, com a reserva ligada, confere se o Claude voltou e desliga a reserva (DEC-321) |
 | **10–19 · Atendimento** | | |
 | 10 | Atendimento - IA de atendimento | a assistente que conversa com os pacientes no WhatsApp (e anota quem já conversou com a clínica) |
 | 11 | Atendimento - Lembretes e fila de espera | lembretes de consulta, vagas da lista de espera e pesquisa de satisfação (no máximo 1 a cada 30 dias por paciente) |
@@ -32,13 +35,23 @@ Nome sempre no formato **`NN - Área - Nome`**. O número diz a área:
 | 26 | Clientes - API para extensões | API das clínicas Enterprise (chave, paciente, leitura da agenda); ver `docs/api.md` |
 | 27 | Clientes - Avisos de eventos | avisa o sistema da clínica Enterprise (agendou, remarcou, cancelou, encaminhado, mensagem da equipe), com assinatura e novas tentativas; ver `docs/api.md` |
 | 28 | Clientes - Envio de mensagens | envia as mensagens pedidas pela API (`mensagem_enviar`) da clínica Enterprise, com fila, limites e intervalo entre mensagens; ver `docs/api.md` |
+| 29 | Clientes - Entrada do painel | a entrada no painel: e-mail, senha e código, o aparelho lembrado, a equipe e a exclusão da conta (DEC-114, DEC-115) |
 | **30–39 · Financeiro** | | |
 | 30 | Financeiro - Cobrança Asaas | cria cobranças e recebe os pagamentos do Asaas |
 | 31 | Financeiro - Gestão de assinantes | atrasos, suspensão, cancelamento e resumo do dia (apaga todos os dados da clínica 15 dias depois do fim do contrato, `rx_clinica_apagar`); foto diária das cobranças e, a cada 15 minutos, os pedidos da Central ao Asaas (DEC-064) |
 | 32 | Financeiro - Pagamento das consultas | o Asaas DA CLÍNICA (DEC-092): conectar a conta pelo painel, link de pagamento por consulta para a IA, aviso de pagamento conferido pelo token e rotina dos links; separado do Asaas da RXSync (30 e 31) |
+| 33 | Financeiro - Enviar e-mail | manda os e-mails de dinheiro e de contrato para o 24, o 25, o 30 e o 31, e só conta o que saiu com a prova do Resend (DEC-462) |
 | **40–49 · Site** | | |
 | 40 | Site - Mini teste | o teste da assistente na página inicial |
 | 41 | Site - E-mail e formulário | e-mails de contato e pedidos de demonstração |
+| 42 | Site - CRM escrito pela Maria | recebe da Maria o que muda no CRM dos leads (DEC-486; desligado até a chave `crm_maria`) |
+| 43 | Site - Agenda do CRM para a Maria | responde à Maria a agenda do CRM dos leads (DEC-486; desligado até a chave `crm_maria`) |
+| 44 | Site - Avisar a Maria | todo minuto, entrega à Maria os avisos da fila `maria_saida`, com reenvio (DEC-260) |
+| 45 | Site - Chat da Maria | recebe o pedido do chat do site e passa à Maria ou, na reserva, à equipe (DEC-266) |
+| 46 | Site - Pessoa que saiu da Maria | recebe da Maria quem pediu para parar ou para ser esquecido, e nada mais vai a ela sobre essa pessoa (DEC-278) |
+| 47 | Site - Retomada do cadastro | os e-mails a quem parou no meio do cadastro ou da conta, e o "não quero receber" (DEC-303) |
+| 48 | Site - Lead atualizado pela Maria | recebe da Maria o que aconteceu com cada lead (DEC-341) |
+| 49 | Site - Estado para a Maria | responde à Maria o estado de uma clínica ou de um lead, só leitura (DEC-410) |
 
 Dentro dos workflows, os nós seguem o mesmo jeito: em português, começando pelo que fazem
 ("Ler cadastro", "Enviar resposta no Chatwoot"). Os avisos internos se chamam **Notificar (assunto)**.
