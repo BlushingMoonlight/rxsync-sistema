@@ -94,6 +94,7 @@ flowchart TD
 ```
 
 - **A etapa sai dos fatos**, numa função só (`rx_crm_pessoas`); a Maria e a Central nunca escrevem a etapa, só o que aconteceu.
+- **Um número é uma pessoa:** o mesmo e-mail com outro número entra "junto de" quem já está, e o "pare" de um só apaga e bloqueia o que é do número dele (`sql/276`, DEC-487).
 - **Quem a Maria procurou** (a origem `procurada`, ou a base `legitimo_interesse`) entra desde a Política v43 (a `crm_procurados`, `sql/276`, DEC-487).
 - **O contrato** das cinco portas (42, 43, 46, 48 e 49): [`api/rxsync-maria.v1.json`](../api/rxsync-maria.v1.json).
 

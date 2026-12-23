@@ -12784,6 +12784,15 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
   - **a `crm_maria` vai a SIM** no mesmo SQL: a Maria pode registrar e ler o CRM (o 42 e o 43), e o "pare" de quem ainda não tem conta apaga na
     hora, como a v43 promete. Quem tem contrato segue as regras dele: só a Maria para de escrever;
   - **a `crm_procurados` vai a SIM** também. Ela não solta a prospecção pausada: só deixa a RXSync guardar o que a Maria já fez.
+- **O CRM corrigido antes de ligar** (o mesmo SQL recria as funções do `sql/273` e do `sql/274`):
+  - **um número é uma pessoa.** O mesmo e-mail com outro número é outra pessoa (a secretária, ou quem pôs o e-mail de alguém): ela tem a linha
+    dela, "junto de" quem já estava, e a clínica conta uma vez. O "pare" de uma só apaga e bloqueia o que é do número dela, com e sem o 9; a
+    clínica com contrato não é bloqueada nem perde o aviso da fila por causa de um terceiro;
+  - **as anotações saem junto com o pedido** ou o teste ao vivo, também de quem a Maria registrou (`crm_leads.do_site`, `rx_crm_sem_fonte`).
+    Quem já falava com a Maria antes de pedir pelo site fica pelos 6 meses dela, sem as anotações;
+  - **o "pare" limpa o cadastro parado inteiro**, com o endereço, o IP do aceite e a descrição da clínica.
+- **O `crm.mudou` de quem vira cliente continua indo.** Sem ele, a Maria ficaria com o retrato velho: quem estava "perdido", ou que o Jean cuidava
+  como lead, seguiria segurado, e o aviso do WhatsApp caído ou da mensalidade não sairia.
 - **Nenhuma mensagem sai por causa disso:** à Maria vai só o retrato de quem ela já conhece (`crm.mudou`), e o lado dela (`rxsync.crm` e
   `rxsync.crm_procurados`) só liga por ordem do Jean a ela.
 - **A ordem:** primeiro este SQL, depois a página no rxsync. O banco aceita a v42 e a v43, e cada aceite guarda a versão que a página mostrou.
