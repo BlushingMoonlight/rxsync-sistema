@@ -26,7 +26,6 @@ Nome sempre no formato **`NN - Área - Nome`**. O número diz a área:
 | **20–29 · Clientes** | | |
 | 20 | Clientes - Cadastro | contratação e teste grátis vindos do site |
 | 21 | Clientes - Liberar onboarding | manda o link do formulário de implantação |
-| 22 | Clientes - Receber onboarding | recebe o formulário de implantação |
 | 23 | Clientes - Conexão e go-live | conecta o WhatsApp da clínica e coloca no ar |
 | 24 | Clientes - Painel da clínica | o painel da clínica (`rxsync.com.br/painel/`; inclui Pacientes, do Gestão: busca, ficha, juntar, excluir e importação por planilha em lotes de 500; regras em `rx_paciente_painel`, sql/026) |
 | 25 | Clientes - Controle do teste grátis | avisos, fim e conversão do teste de 7 dias (apaga todos os dados da clínica 15 dias depois do fim, `rx_clinica_apagar`) |

@@ -336,6 +336,7 @@ correspondente.
 | [DEC-298](#dec-298) | O programa de indicação, parte 2: os 15% na primeira mensalidade pela fila do 31, o pagamento no 30 e a rodada do dia (o mês grátis: a cobrança removida no Asaas), tudo desligado; o Pix combinado e o anual à vista de quem indicou para conferir (`sql/148`) | vigente | — |
 | [DEC-299](#dec-299) | O programa de indicação, parte 3: o código no criar a conta e a conferência no pagar (o 20 e o 24 pelo banco), Conta › Indicar uma clínica e o mês grátis em Plano e pagamento, a linha do contratar, os Termos v13 (o Anexo V, a desistência em 7 dias por liberalidade e o "Sobre a clínica" na 9.2, DEC-302) e a Política v32 (`sql/149`); desligado | vigente | — |
 | [DEC-301](#dec-301) | O CP-5 do cadastro progressivo: quem está no meio do cadastro antigo segue de onde parou, estado por estado (`sql/151`); "Sobre a clínica" pede o responsável técnico (a cláusula 9.2) e o 23 só faz o go-live da conta nova com a aprovação; o `onboarding.html` e o `conectar.html` levam ao painel; o 21 libera o painel; o próximo passo em contexto no Hoje | vigente (em parte pela DEC-335) | — |
+| [DEC-472](#dec-472) | Sai o workflow 22 (Receber onboarding), que só recebia o formulário antigo do `onboarding.html`, com a `rx_onboarding_preparar` (`sql/270`); nenhuma coluna nem dado sai | vigente | DEC-301 (completa) |
 | [DEC-302](#dec-302) | O resumo do contrato antes de pagar (J-77, Q-RD-6) e os 7 dias para desistir com devolução, por escolha da RXSync (J-78, Q-RD-7): em Conta › Plano e pagamento › "Escolher o plano", 4 pontos com os números do servidor e o link para os Termos; o FAQ e as páginas de preço dizem os 7 dias sem citar o CDC | vigente | — |
 | [DEC-303](#dec-303) | O CP-6 do cadastro progressivo: a retomada por e-mail (workflow 47, `sql/153`), primeiro o cadastro antigo, um e-mail só a quem tem WhatsApp e a cadência a quem não tem; o "não quero receber" (`parar-de-receber.html` e o `List-Unsubscribe`) para sempre; a consulta à Maria antes de mandar; o gatilho da conta sem WhatsApp à Maria; a limpeza do cadastro parado 30 dias depois do último e-mail; a Política v33. Tudo nasce desligado | vigente (desligada até as chaves) | — |
 | [DEC-304](#dec-304) | O CP-7 do cadastro progressivo: a medição em Central › Crescimento (30 dias), por semana do primeiro código pedido, com o resumo das 4 últimas semanas fechadas e as metas do plano; os marcos de cada clínica gravados por gatilhos (`sql/155`) | vigente | — |
@@ -12598,6 +12599,25 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
 - **Código antigo:** nenhum.
 - **Origem:** o item 222 da saas-standards#88 e a #450; os textos aprovados pelo Jean em 22/12/2026.
 - **Mapa:** [financeiro](mapa/financeiro.md), [banco](mapa/banco.md), [painel-novo](mapa/painel-novo.md), [funcionalidades](mapa/funcionalidades.md)
+
+### DEC-472
+**Sai o workflow 22, do formulário antigo, com a função que só ele chamava**
+- **Data:** 23/12/2026.
+- **Contexto:** desde a [DEC-301](#dec-301) (07/12/2026) o `onboarding.html` não tem script e só leva ao painel; o "Sobre a clínica"
+  (o 29, `conta_minimo`) faz o que o formulário fazia. O 22 tinha ficado "para uma aba antiga ainda aberta", e o link valia 7
+  dias. O pente fino de 23/12/2026 não achou quem o chame no site, no painel, na Central, nos outros workflows, nas Actions, na
+  Maria nem na AVX.
+- **Decisão:** saem o arquivo do 22 (a publicação o arquiva no n8n), os cenários dele, o id dele na lista de quem chama o 02 e a
+  `rx_onboarding_preparar` (`sql/270`, sem CASCADE).
+- **Ficam:** as colunas `token_onboarding`, `onboarding_status`, `onboarding_expira` e `onboarding_listas` (o 21, o 25 e a Central
+  usam) e a `rx_tabela_inserir`, o caminho para inserir no `cadastro`, na `faq` e nos `nichos`.
+- **Produção, em 23/12/2026, só por contagem:** nenhum cadastro com o link do formulário no prazo (os 6 que ainda têm data já venceram),
+  nenhuma clínica viva à espera do formulário, e nenhuma execução do 22 guardada no n8n.
+- **Situação:** vigente.
+- **Código antigo:** o 22 e o `sql/081` (a função, refeita no `sql/203`); para voltar, reverter o PR e recriar a função pelo
+  `sql/203`.
+- **Origem:** os achados 7 e 12 do pente fino de 23/12/2026.
+- **Mapa:** [clientes](mapa/clientes.md), [banco](mapa/banco.md), [jornadas](mapa/jornadas.md)
 
 ### DEC-453
 **O nome de terceiro sai também do trecho que executa de 5 SQL já aplicados**

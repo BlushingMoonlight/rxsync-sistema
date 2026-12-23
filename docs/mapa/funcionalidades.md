@@ -93,7 +93,7 @@ Essencial (DEC-102).
 | 2.07 | Pagamento confirmado | O aviso do Asaas marca "Pago" (valor conferido, sem repetir) | 30 `/asaas` · `asaas_eventos_vistos` | rotina | todos | 🟡 (produção desde a DEC-388; falta o teste de R$ 5) | DEC-120 · #66 |
 | 2.07a | Pagamento fora do Asaas (Pix) | Primeiro vencimento combinado (`cobranca_inicio`), Implantação já paga (`implantacao_paga_em`), sem avisos do Asaas (`asaas_sem_avisos`); os Pix nos combinados da ficha; conta na receita mensal mesmo em implantação. Desde a DEC-223 (`pagamento_fora_asaas`, `sql/108`): o 31 nunca manda atraso, aviso de suspensão nem suspensão (só o alerta ao Jean) e o painel mostra "Pagamento por Pix combinado com a RXSync", sem cobranças nem "Pagar agora"; vencimento todo dia 15. Desde a DEC-226 (`sql/111`), a marca muda pela Central (6.28a), não mais por SQL | 30 "Quem cobrar", 31 "Decidir", 24 "Resumo da assinatura" · `sql/084`, `sql/108` (`rx_central_pagante`) | rotina | todos | 🟡 (sandbox) | DEC-188, DEC-223 |
 | 2.08 | Onboarding (link por e-mail) | Link de 7 dias para o formulário de implantação | 21 (10 min) · `token_onboarding` | rotina | todos | ✅ | — |
-| 2.09 | Formulário de implantação | Saiu com a DEC-301 (o CP-5): o `onboarding.html` só leva ao painel, e o que o formulário pedia vem em "Sobre a clínica" (2.24, com a aprovação do responsável técnico) e no próximo passo em contexto (2.25a). O 22 fica só para uma aba antiga ainda aberta | `onboarding.html` (página que leva ao painel) · 22 `/onboarding` | clínica | todos | ❌ (saiu, DEC-301) | DEC-139, DEC-301 |
+| 2.09 | Formulário de implantação | Saiu com a DEC-301 (o CP-5): o `onboarding.html` só leva ao painel, e o que o formulário pedia vem em "Sobre a clínica" (2.24, com a aprovação do responsável técnico) e no próximo passo em contexto (2.25a). O workflow 22, que recebia o formulário, saiu na DEC-472 | `onboarding.html` (página que leva ao painel) | clínica | todos | ❌ (saiu, DEC-301) | DEC-139, DEC-301 |
 | 2.09a | Listas e painel pronto no fim | Tipos de consulta (duração hh:mm e valor), formas de pagamento por opção e listas (convênios, quem atende…) no modelo escrever › Adicionar; o 22 monta os textos, cria os médicos e tipos no Gestão e no teste e deixa o painel pronto para criar a senha; a última tela tem "Conectar o WhatsApp" e "Ir ao painel e criar a senha" | `onboarding.html` (até a DEC-301); 22 "Montar linha" e "Preparar o painel" (`sql/081`) | clínica | todos | ❌ (saiu, DEC-301) | DEC-177 · #225 · DEC-301 |
 | 2.10 | Conectar o WhatsApp (QR) | Cria a instância, mostra o QR. Desde a DEC-301, só no painel ("Conectar o WhatsApp" do primeiro acesso, 2.25, e Conta › WhatsApp da clínica); o `conectar.html` só leva ao painel | painel › 23 `/conectar` · Evolution | clínica | todos | ✅ | DEC-094, DEC-097, DEC-301 |
 | 2.11 | Go-live | Ao conectar: caixa do Chatwoot, FAQ ligada, `Ativo`, e-mail "está no ar" | 23 (5 min) | rotina | todos | ✅ | DEC-139 |
@@ -529,7 +529,7 @@ flowchart LR
   end
   P([Paciente]) --> WA[WhatsApp] --> EVO[Evolution] <--> CW[Chatwoot]
   CW -- "/chatwoot (HMAC no banco)" --> N10[10 IA]
-  SITE -- "/mini-teste-*, /formulario-site,<br/>/cadastro, /cobrar-agora, /link-pagamento,<br/>/onboarding, /conectar<br/>(cabeçalho de origem; token no link)" --> N8N{{n8n}}
+  SITE -- "/mini-teste-*, /formulario-site,<br/>/cadastro, /chat-maria<br/>(cabeçalho de origem; token no link)" --> N8N{{n8n}}
   PAI -- "/painel-entrada, /autoedicao, /assistente-dono,<br/>/integracao-agenda, /pagamento-clinica, /conectar<br/>(sessão x-rxsync-painel)" --> N8N
   CEN -- "/central (sessão x-rxsync-sessao)" --> N04[04 Central]
   N04 --> N06[06 Assistente]
@@ -577,7 +577,7 @@ flowchart LR
 | C-19 | 30, 31, 24, 25 | Asaas RXSync | API (produção desde o `sql/205`, DEC-388; o endereço só pela `rx_asaas_api`, sem reserva do sandbox: sem ele, nenhuma chamada sai, DEC-391) | "Asaas" | 🟧 nome, CPF/CNPJ, e-mail, valores | aviso em Financeiro; o 31 repete o cancelamento; sem o endereço do banco, nada vai ao Asaas: no 24, o salvar grava o cadastro sem o e-mail de cobrança no Asaas (a falha da clínica fecha quando o próximo salvar dela o leva ao Asaas, `sql/208`), e o que chamaria o Asaas no Plano e pagamento para com erro, como o pedido da fila do 31, e o 01 avisa na Central; no 25, no 30 e na rotina do dia do 31, só os itens do Asaas ficam para a próxima rodada e a falha vai aos avisos de falha da Central (DEC-391) |
 | C-20 | Asaas RXSync | 30 | `/asaas` | headerAuth ("Asaas webhook") | 🟧 pagamento | 200 só depois de gravar (o Asaas manda de novo) |
 | C-21 | 04 (banco) | 31 → Asaas | `central_pedidos_asaas` | — (fila) | 🟧 | pedido "falhou" + Central › Avisos |
-| C-22 | Navegador (link do e-mail) | 22 | `/onboarding` | `token_onboarding` (7 dias, uso único) | 🟧 conteúdo da clínica, responsável técnico | a página mostra erro |
+| C-22 | ~~Navegador (link do e-mail)~~ | ~~22~~ | ~~`/onboarding`~~ | saiu na DEC-472 (o 22 e o caminho dele) | — | — |
 | C-23 | Navegador / painel | 23 | `/conectar` | `token_conexao` (7 dias) ou sessão do painel | ⬜ QR (só na tela) | "Este link venceu" |
 | C-24 | 23, 25, 31 | Evolution, Chatwoot | API | chave geral, "Chatwoot - Admin" | ⬜ criar/apagar instância e caixas | Alertas |
 | C-25 | Painel | 29 | `/painel-entrada` | e-mail + senha + código; depois a sessão | 🟨 IP, navegador; 🟧 e-mail | bloqueio por IP; o código não sai: cancela |
@@ -768,6 +768,7 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-307](../decisoes.md#dec-307) · A apresentação em cada conversa nova, o cumprimento sem "Entendi", nunca a mesma frase (4.02a) e o detalhe novo no mesmo pedido da equipe (4.18)
 - [DEC-283](../decisoes.md#dec-283) · O pagar do cadastro progressivo (3.56a), antes do CP-3
 - [DEC-285](../decisoes.md#dec-285) · O contratar só cria a conta (2.22, 2.23) e o primeiro acesso do painel (2.24, 2.25, 3.01a); a Política v30 (`sql/138`)
+- [DEC-472](../decisoes.md#dec-472) · Sai o workflow 22, do formulário antigo (2.09, 2.09a, C-22)
 - [DEC-301](../decisoes.md#dec-301) · O CP-5 do cadastro progressivo: o cadastro antigo no primeiro acesso (2.25), o responsável técnico no mínimo (2.24), o próximo passo em contexto (2.25a); o formulário de implantação e o `conectar.html` saem (2.09, 2.09a, 2.10)
 - [DEC-302](../decisoes.md#dec-302) · O resumo do contrato antes de pagar (3.56a) e os 7 dias para desistir, por escolha da RXSync (2.15a), sem citar o CDC
 - [DEC-287](../decisoes.md#dec-287) · O desenho do programa de indicação (2.26), para o Jean aprovar; o código só depois do ok
