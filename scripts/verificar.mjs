@@ -14,6 +14,46 @@ for (const [i, k] of CREDENCIAIS.entries()) {
 }
 // A comparação de JSON é pelo conteúdo, nunca pelo texto (ordem das chaves e espaço não contam).
 if (!mesmoConteudo({ a: 1, b: { c: [1, { y: 1, x: 2 }] } }, { b: { c: [1, { x: 2, y: 1 }] }, a: 1 }) || mesmoConteudo({ a: [1, 2] }, { a: [2, 1] })) erro('scripts/conteudo_json.mjs: a comparação por conteúdo não funciona');
+// DEC-495: o nó Postgres com {{ $json.query }} sem "=" troca o trecho pelo replace do JavaScript, que lê $', $&, $`, $$ e $< na
+// consulta como padrões especiais: ela chega estragada ao banco. Olha só o que está dentro dos textos do Code (o que vem de
+// ${...} não conta), fora os comentários, as expressões regulares e o texto novo de um .replace(...).
+function padroesDoReplace(js) {
+  const achados = []; let i = 0;
+  const texto = fecha => {
+    const antes = js.slice(Math.max(0, i - 200), i - 1); let t = '';
+    while (i < js.length && js[i] !== fecha) {
+      if (js[i] === '\\') { t += js[i + 1]; i += 2; }
+      else if (fecha === '`' && js[i] === '$' && js[i + 1] === '{') { i += 2; codigo(true); t += '…'; }
+      else t += js[i++];
+    }
+    i++;
+    if (/\$['&`$<]/.test(t) && !/\.replace(All)?\([^\n]*,\s*$/.test(antes)) achados.push(t.match(/.{0,30}\$['&`$<].{0,10}/)[0]);
+  };
+  const codigo = dentro => {
+    let fundo = 0, ant = '';
+    while (i < js.length) {
+      const c = js[i], d = js[i + 1];
+      if (c === '/' && d === '/') { while (i < js.length && js[i] !== '\n') i++; continue; }
+      if (c === '/' && d === '*') { const f = js.indexOf('*/', i + 2); i = f < 0 ? js.length : f + 2; continue; }
+      if (c === "'" || c === '"' || c === '`') { i++; texto(c); ant = 'x'; continue; }
+      if (c === '/' && (!ant || /[(,=:[!&|?{};+*%<>~^-]/.test(ant) || /\b(return|typeof)\s*$/.test(js.slice(Math.max(0, i - 12), i)))) {
+        let classe = false; i++;
+        while (i < js.length && js[i] !== '\n' && (classe || js[i] !== '/')) { if (js[i] === '\\') i++; else if (js[i] === '[') classe = true; else if (js[i] === ']') classe = false; i++; }
+        i++; ant = 'x'; continue;
+      }
+      if (c === '{') fundo++;
+      if (c === '}' && dentro && !fundo) { i++; return; }
+      if (c === '}') fundo--;
+      if (!/\s/.test(c)) ant = c;
+      i++;
+    }
+  };
+  codigo(false); return achados;
+}
+// A própria conferência: acusa os cinco primeiros e deixa passar $1, $${n}, comentário, expressão regular e .replace(...).
+if ([String.raw`q = "o ~ '^[0-9]$'"`, String.raw`q = 'o ~ \'a$\''`, 'q = `DO $$ x $$`', "q = `${a ? `o ~ 'b$'` : ''}`", "q = `CASE WHEN o ~ '^[0-9]{1,2}$' THEN 1 END`"].some(x => padroesDoReplace(x).length !== 1)
+  || padroesDoReplace("q = `x=$1::text AND y=$${n}::int ${/^a'$/.test(v) ? 'z$' : \"$2\"}`; // '^a$'\nr = v.replace(/[.*]/g, '\\\\$&') + '$3';").length)
+  erro('scripts/verificar.mjs: a conferência dos padrões do replace na consulta não funciona (DEC-495)');
 const AsyncFunction = (async () => {}).constructor;
 // Avisos internos (DEC-296): o id do 02 (Avisos), a credencial "Evolution API" (a chave geral da Evolution) e os workflows
 // que chamam a Evolution de verdade, os únicos que guardam essa credencial.
@@ -141,6 +181,10 @@ for (const f of fs.existsSync('n8n') ? fs.readdirSync('n8n').filter(x => x.endsW
       if (/Math\.random/.test(linha.replace(/\/\/.*$/, '')) && /ALFABETO|alfabeto|caracteres|toString\(36\)/i.test(linha.replace(/\/\/.*$/, '')))
         erro(`${f}: o nó "${n.name}" sorteia token ou código com Math.random; use rx_token_28 no banco (sql/029, #92)`);
   // Todo nó Code precisa compilar: um erro de sintaxe (ex.: const repetido) faz o nó parar em toda execução.
+  // A consulta montada em Code para um nó Postgres com {{ }} sem "=" (12, 24 e 32) não pode ter esses padrões (DEC-495).
+  if (w.nodes.some(n => /\.postgres(Tool)?$/.test(n.type) && /^(?!=)[\s\S]*\{\{/.test(String(n.parameters?.query || ''))))
+    for (const n of w.nodes) if (/\bquery\b/.test(n.parameters?.jsCode || '')) for (const t of padroesDoReplace(n.parameters.jsCode))
+      erro(`${f}: o nó "${n.name}" monta uma consulta com um cifrão que o n8n troca ($', $&, $\`, $$ ou $<): ${t}. Escreva sem ele, por exemplo com SIMILAR TO (DEC-495)`);
   for (const n of w.nodes) for (const campo of ['jsCode', 'functionCode']) {
     const codigo = n.parameters?.[campo]; if (typeof codigo !== 'string') continue;
     try { new AsyncFunction(codigo); } catch (e) { erro(`${f}: o código do nó "${n.name}" não compila (${e.message})`); }

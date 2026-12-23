@@ -413,6 +413,7 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-092](../decisoes.md#dec-092) · Asaas da clínica: link por consulta, chave cifrada, aviso conferido por clínica, separado do 30 e do 31
 - [DEC-093](../decisoes.md#dec-093) · Importação da agenda por planilha, no molde da DEC-040
 - [DEC-470](../decisoes.md#dec-470) · Só conta como lembrada a consulta em que o lembrete saiu; "Sem lembrete" em Hoje e na Agenda
+- [DEC-495](../decisoes.md#dec-495) · A consulta do "Sem lembrete" sem o cifrão que o n8n troca ao montar
 - [DEC-329](../decisoes.md#dec-329) · A planilha também aceita a consulta sem telefone; "Sem telefone" em Hoje e na Agenda; o lembrete quando o telefone chega
 - [DEC-328](../decisoes.md#dec-328) · A importação da agenda aceita o arquivo .ics (Google Agenda, Outlook, Calendário do Mac), sem integração com o Google
 - [DEC-099](../decisoes.md#dec-099) · Link de pagamento para a consulta marcada pela equipe, só quando ela pede
