@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 11, o texto do lembrete (DEC-471): o serviço que já começa com \"Consulta\" não repete a palavra. \"Consulta\" vira \"sua consulta\", \"Consulta de retorno\" vira \"sua consulta de retorno\", e os outros seguem como sempre (\"sua consulta de Avaliação\"), nos dois textos (na véspera e perto da hora).",
+  "_sobre": "Workflow 11, o texto do lembrete (DEC-471): o serviço que já começa com \"Consulta\" não repete a palavra. \"Consulta\" vira \"sua consulta\", \"Consulta de retorno\" vira \"sua consulta de retorno\", e os outros seguem como sempre (\"sua consulta de Avaliação\"), nos dois textos (na véspera e perto da hora). O nome do paciente no lugar do serviço (sem acento, em maiúsculas, com mais texto ou só parte dele) também vira \"sua consulta\".",
   "inicio": "Decidir lembretes",
   "itens": [
     {
@@ -97,6 +97,54 @@
       "link_pagamento": null,
       "reservio": false,
       "conferida": false
+    },
+    {
+      "id": 7,
+      "cliente_id": "txt-cli",
+      "nome_paciente": "José Exemplo da Silva",
+      "telefone_paciente": "11900000001",
+      "servico": "jose  EXEMPLO da silva",
+      "inicio": "@DIA+1@T10:00:00-03:00",
+      "criado_em": "@DIA-5@T10:00:00-03:00",
+      "conversa_id": 77,
+      "conta_id": 1,
+      "lembretes_enviados": "",
+      "presenca_confirmada": false,
+      "link_pagamento": null,
+      "reservio": false,
+      "conferida": false
+    },
+    {
+      "id": 8,
+      "cliente_id": "txt-cli",
+      "nome_paciente": "Bia Exemplo",
+      "telefone_paciente": "11900000001",
+      "servico": "Bia Exemplo Modelo - 40 min",
+      "inicio": "@DIA+1@T10:00:00-03:00",
+      "criado_em": "@DIA-5@T10:00:00-03:00",
+      "conversa_id": 77,
+      "conta_id": 1,
+      "lembretes_enviados": "",
+      "presenca_confirmada": false,
+      "link_pagamento": null,
+      "reservio": false,
+      "conferida": false
+    },
+    {
+      "id": 9,
+      "cliente_id": "txt-cli",
+      "nome_paciente": "Caio Exemplo Modelo",
+      "telefone_paciente": "11900000001",
+      "servico": "Caio Modelo",
+      "inicio": "@DIA+1@T10:00:00-03:00",
+      "criado_em": "@DIA-5@T10:00:00-03:00",
+      "conversa_id": 77,
+      "conta_id": 1,
+      "lembretes_enviados": "",
+      "presenca_confirmada": false,
+      "link_pagamento": null,
+      "reservio": false,
+      "conferida": false
     }
   ],
   "fixos": {
@@ -133,11 +181,17 @@
     "lembrar da sua consulta de retorno amanhã",
     "lembrar da sua consulta de Avaliação amanhã",
     "Lembrete: sua consulta é hoje, às 13:30",
-    "sua consulta de Consultoria estética amanhã"
+    "sua consulta de Consultoria estética amanhã",
+    "Olá, José! Aqui é a assistente virtual de Clínica Exemplo. Passando para lembrar da sua consulta amanhã",
+    "Olá, Bia! Aqui é a assistente virtual de Clínica Exemplo. Passando para lembrar da sua consulta amanhã",
+    "Olá, Caio! Aqui é a assistente virtual de Clínica Exemplo. Passando para lembrar da sua consulta amanhã"
   ],
   "_nao_espera": [
     "consulta de Consulta ",
-    "consulta de CONSULTA"
+    "consulta de CONSULTA",
+    "consulta de jose",
+    "consulta de Bia",
+    "consulta de Caio"
   ],
   "_ambiente": {
     "SIMULAR_AGORA": "@DIA+0@T12:00:00-03:00"

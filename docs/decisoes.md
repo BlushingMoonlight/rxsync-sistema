@@ -12598,10 +12598,14 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
     "contar como Clínica Exemplo funciona", sem artigo. O resto de cada frase não muda;
   - **no lembrete (11), o serviço que já começa com "Consulta" não repete a palavra:** "sua consulta", "sua consulta de
     retorno". Os outros serviços seguem iguais;
+  - **nome de gente não é serviço:** sem o nome do serviço na resposta, o Reservio dá ao evento o nome do cliente, e o lembrete
+    dizia "sua consulta de Fulano". Na origem (12), o nome do evento que é o do cliente não é gravado como serviço; no lembrete
+    (11), o serviço que é o nome do paciente (sem contar acento, maiúscula nem parte do nome) vira só "sua consulta", o que
+    cobre as consultas já gravadas;
   - **o "Marcar lembrete" do 11 tenta 3 vezes:** ele roda depois do envio, e um tropeço do banco ali fazia o mesmo lembrete sair
     de novo 10 minutos depois. A gravação é sempre a mesma, então repeti-la não muda nada. O envio continua sem nova tentativa.
 - **Descartado:** "o WhatsApp da clínica (Nome)", que muda mais a frase.
-- **Situação:** vigente. Os cenários: `11_lembrete_texto_sem_repetir.json` e os `25_resumo_*`.
+- **Situação:** vigente. Os cenários: `11_lembrete_texto_sem_repetir.json`, `12_rsv_evento_com_nome_do_cliente.json` e os `25_resumo_*`.
 - **Código antigo:** nenhum.
 - **Origem:** os achados 5, 6 e 14 do pente fino de 23/12/2026.
 - **Mapa:** [atendimento](mapa/atendimento.md), [clientes](mapa/clientes.md)
