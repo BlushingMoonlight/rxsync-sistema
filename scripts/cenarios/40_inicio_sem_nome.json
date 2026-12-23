@@ -1,0 +1,28 @@
+{
+  "_sobre": "Workflow 40 (DEC-475): sem o nome, o teste não começa e nada é gravado.",
+  "_espera": [
+    "Escreva o seu nome para continuar o teste.",
+    "\"testes\":0"
+  ],
+  "_nao_espera": [
+    "Criar teste",
+    "Notificar (teste começou)"
+  ],
+  "inicio": "Webhook (iniciar)",
+  "itens": [
+    {
+      "body": {
+        "nome": " 1 ",
+        "telefone": "(11) 98765-4321",
+        "aceite_whatsapp": true,
+        "pagina": "https://rxsync.com.br/?utm_source=google"
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-forwarded-for": "200.1.2.3"
+      }
+    }
+  ],
+  "seguir": true,
+  "_depois_sql": "SELECT count(*)::int AS testes FROM mini_teste"
+}
