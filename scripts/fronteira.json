@@ -1,5 +1,5 @@
 {
-  "_leia": "O que o scripts/fronteira.mjs confere aqui (ADR 0026 do saas-standards, DEC-461). contratos: as APIs de que este repositório é dono. provas: a lista do código igual à do contrato. regras: o que é da Maria ou da AVX e não mora aqui. permitidas: o que a regra acharia e está certo, com o motivo.",
+  "_leia": "O que o scripts/fronteira.mjs confere aqui (ADR 0026 do saas-standards, DEC-464). contratos: as APIs de que este repositório é dono. provas: a lista do código igual à do contrato. regras: o que é da Maria ou da AVX e não mora aqui. permitidas: o que a regra acharia e está certo, com o motivo.",
   "contratos": ["docs/api/rxsync-maria.v1.json"],
   "escopos": {"sql": {"tipo": "sql", "caminhos": ["sql/"]}, "n8n": {"tipo": "n8n", "caminhos": ["n8n/"]}},
   "provas": [

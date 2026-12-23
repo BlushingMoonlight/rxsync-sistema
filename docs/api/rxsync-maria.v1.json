@@ -4,7 +4,7 @@
     "title": "API da RXSync para a Maria",
     "version": "1.0.0",
     "x-dono": "rxsync-sistema",
-    "description": "O que a Maria pode contar e perguntar à RXSync (ADR 0014 e ADR 0026 do saas-standards; DEC-461). Dentro da v1 só se acrescenta; o que quebra vira a v2, com as duas no ar. Quem recebe aceita o campo novo antes de quem envia mandar. O que a RXSync manda à Maria (os eventos, a consulta e o conhecimento) está no contrato dela: docs/api/maria.v1.json do marialuisa-sistema. A API das clínicas Enterprise é outra (docs/api.md). O caminho começa no endereço do n8n da RXSync."
+    "description": "O que a Maria pode contar e perguntar à RXSync (ADR 0014 e ADR 0026 do saas-standards; DEC-464). Dentro da v1 só se acrescenta; o que quebra vira a v2, com as duas no ar. Quem recebe aceita o campo novo antes de quem envia mandar. O que a RXSync manda à Maria (os eventos, a consulta e o conhecimento) está no contrato dela: docs/api/maria.v1.json do marialuisa-sistema. A API das clínicas Enterprise é outra (docs/api.md). O caminho começa no endereço do n8n da RXSync."
   },
   "tags": [
     {
@@ -250,7 +250,7 @@
           "relacao": {
             "type": "string",
             "enum": ["cliente", "lead"],
-            "description": "cliente: já teve uma mensalidade confirmada, no Asaas ou por Pix combinado, e o contrato vale. lead: todo o resto, também o teste grátis e quem já saiu (DEC-460). A Maria nunca recalcula."
+            "description": "cliente: já teve uma mensalidade confirmada, no Asaas ou por Pix combinado, e o contrato vale. lead: todo o resto, também o teste grátis e quem já saiu (DEC-463). A Maria nunca recalcula."
           },
           "etapa_codigo": {
             "type": "string",
@@ -282,7 +282,7 @@
           "relacao": {
             "type": "string",
             "enum": ["cliente", "lead"],
-            "description": "cliente: já teve uma mensalidade confirmada, no Asaas ou por Pix combinado, e o contrato vale. lead: todo o resto, também o teste grátis e quem já saiu (DEC-460). A Maria nunca recalcula."
+            "description": "cliente: já teve uma mensalidade confirmada, no Asaas ou por Pix combinado, e o contrato vale. lead: todo o resto, também o teste grátis e quem já saiu (DEC-463). A Maria nunca recalcula."
           },
           "etapa_codigo": {
             "type": "string",

@@ -61,7 +61,7 @@ jobs:
           echo "Arquivos:"; cat /tmp/mudou.txt
           if grep -qE '^(tudo$|sql/|n8n/|scripts/|instalacao/|maria/|\.github/workflows/)' /tmp/mudou.txt; then echo "testes=true" >> "$GITHUB_OUTPUT"; else echo "testes=false" >> "$GITHUB_OUTPUT"; fi
       - run: node scripts/verificar.mjs
-      # O contrato da API para a Maria e a fronteira entre os projetos (ADR 0026, DEC-461), comparados com a base do PR.
+      # O contrato da API para a Maria e a fronteira entre os projetos (ADR 0026, DEC-464), comparados com a base do PR.
       - run: node scripts/fronteira_teste.mjs
       - run: node scripts/fronteira.mjs
         env:

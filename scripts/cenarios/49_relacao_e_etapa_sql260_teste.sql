@@ -1,4 +1,4 @@
--- Teste do sql/260 (DEC-460): quem é cliente e a etapa em código fixo, na consulta de estado da Maria. Num banco LOCAL com
+-- Teste do sql/260 (DEC-463): quem é cliente e a etapa em código fixo, na consulta de estado da Maria. Num banco LOCAL com
 -- tudo aplicado (o banco-modelo dos cenários serve). Tudo roda numa transação desfeita no fim. Só dados inventados.
 -- Confere:
 --   1) cada caso da clínica: a relação, o código e a etapa por extenso, que continua igual;
@@ -71,10 +71,10 @@ SELECT pg_temp.ok(rx_maria_estado('clinica', 'CLI-T260-1')->>'etapa_codigo' = 'e
 
 -- 2) quem não conta
 UPDATE cadastro SET interna = 'SIM' WHERE cliente_id = 'CLI-T260-1';
-SELECT pg_temp.ok((SELECT rx_clinica_ja_pagou(c) AND NOT rx_clinica_cliente(c) FROM cadastro c WHERE cliente_id = 'CLI-T260-1') AND rx_maria_estado('clinica', 'CLI-T260-1') IS NULL,
+SELECT pg_temp.ok((SELECT rx_clinica_ja_pagou(c) AND rx_relacao(c) IS NULL FROM cadastro c WHERE cliente_id = 'CLI-T260-1') AND rx_maria_estado('clinica', 'CLI-T260-1') IS NULL,
                   'a interna não é cliente, mesmo com pagamento, e segue sem resposta');
 UPDATE central_config SET valor = 'CLI-T260-4' WHERE chave = 'cobranca_teste_cliente';
-SELECT pg_temp.ok((SELECT NOT rx_clinica_cliente(c) FROM cadastro c WHERE cliente_id = 'CLI-T260-4'), 'a de teste da cobrança também não');
+SELECT pg_temp.ok((SELECT rx_relacao(c) IS NULL FROM cadastro c WHERE cliente_id = 'CLI-T260-4'), 'a de teste da cobrança também não');
 UPDATE central_config SET valor = '' WHERE chave = 'cobranca_teste_cliente';
 
 -- 3) o lead: A só chegou; B a Maria escreveu; C respondeu; D sem interesse; E é o dono da clínica que paga; F o da que está em teste

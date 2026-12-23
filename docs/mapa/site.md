@@ -71,7 +71,7 @@ Jean ter o código, e as fontes (Figtree e Inter) servidas do próprio site, sem
 | 45 | Site - Chat da Maria | webhook `POST /chat-maria` (a janela do chat em `assets/chat-maria.js`) | `central_config`, `config_segredos`, `maria_saida` (`rx_chat_estado`); `central_acesso` (o e-mail do Jean) | `chat_pedidos` e, com a Maria atendendo, `maria_saida` (`rx_chat_pedido_gravar`, `sql/125`) | 02 (Vendas: com a Maria, sem a dúvida; na reserva, com a dúvida, Q-CM-7) | Resend (na reserva, um e-mail ao Jean sem dado pessoal, dentro do teto do dia, DEC-267) |
 | 46 | Site - Pessoa que saiu da Maria | webhook `POST /maria/saida` (a Maria, com o cabeçalho `x-ml-chave`) | `config_segredos` (o SHA-256 da chave), `cadastro`, `mini_teste`, `pedidos_demonstracao`, `chat_pedidos` (o telefone de quem tem o código) | `maria_saiu_recebidos`, `maria_bloqueados`, `maria_saida` (o que ia à pessoa desiste) (`rx_maria_pessoa_saiu`, `sql/134`) | — | — (nasce desligado: 503 até o Jean gerar a chave, DEC-278) |
 | 48 | Site - Lead atualizado pela Maria | webhook `POST /maria/lead` (a Maria, com o cabeçalho `x-ml-chave`, a mesma do 46) | `config_segredos` (o SHA-256 da chave), `central_config` (`maria_lead_atualizado`), as fontes dos leads (`rx_maria_ref_telefone`, `rx_leads`) | `maria_lead_eventos`, `leads_marcas` (a marca da Maria) (`rx_maria_lead_atualizado`, `sql/182`) | — | — (nasce desligado: 503 até o `SIM`, DEC-341) |
-| 49 | Site - Estado para a Maria | webhook `POST /maria/estado` (a Maria, com o cabeçalho `x-ml-chave`: a chave de leitura, separada da do 46 e do 48) | `config_segredos` (o SHA-256 da chave de leitura), `central_config` (`maria_estado`), `maria_saida` e `maria_bloqueados` (quem ela conhece), `cadastro`, `central_whatsapp`, `uso_mensagens`, `conta_exclusoes`, o funil dos leads (`rx_leads_funil`) e `maria_lead_eventos` (`rx_maria_estado`, só leitura, `sql/225`; a `relacao` e o `etapa_codigo`, `sql/260`, DEC-460) | `maria_estado_registro` (a hora, o tipo, o código e o resultado; `rx_maria_estado_pedido`) | — | — (ligado pelo `sql/227`, DEC-413; antes, 503 até o `SIM`, DEC-410) |
+| 49 | Site - Estado para a Maria | webhook `POST /maria/estado` (a Maria, com o cabeçalho `x-ml-chave`: a chave de leitura, separada da do 46 e do 48) | `config_segredos` (o SHA-256 da chave de leitura), `central_config` (`maria_estado`), `maria_saida` e `maria_bloqueados` (quem ela conhece), `cadastro`, `central_whatsapp`, `uso_mensagens`, `conta_exclusoes`, o funil dos leads (`rx_leads_funil`) e `maria_lead_eventos` (`rx_maria_estado`, só leitura, `sql/225`; a `relacao` e o `etapa_codigo`, `sql/260`, DEC-463) | `maria_estado_registro` (a hora, o tipo, o código e o resultado; `rx_maria_estado_pedido`) | — | — (ligado pelo `sql/227`, DEC-413; antes, 503 até o `SIM`, DEC-410) |
 | 47 | Site - Retomada do cadastro | de 15 em 15 minutos; webhook `POST /retomada/parar` (a `parar-de-receber.html` e o `List-Unsubscribe`) | `cadastro`, `conta_codigos`, `estado_workflows` (o 25 e a retomada), `retomada_parar`, `maria_bloqueados`, a API da Maria (`/webhook/api/v1/leads`) | o Resend (o e-mail), `retomada_envios`, `retomada_links`, `retomada_parar`, `maria_saida` (o conectar) (`sql/153`) | o 02 ("Notificar (retomada)") | — (nasce desligado: as chaves `retomada_*` da `central_config`, DEC-303) |
 O 42 (Site - Datalog da demo) existia só pela demonstração do antigo cliente Enterprise e saiu com ela (DEC-221, #267).
 
@@ -289,13 +289,13 @@ flowchart LR
   N --> G
 ```
 
-O contrato das três portas (46, 48 e 49): [`api/rxsync-maria.v1.json`](../api/rxsync-maria.v1.json) (DEC-461).
+O contrato das três portas (46, 48 e 49): [`api/rxsync-maria.v1.json`](../api/rxsync-maria.v1.json) (DEC-464).
 
-Quem é cliente e em que etapa está (`sql/260`, DEC-460), em código que não muda com o nome da tela:
+Quem é cliente e em que etapa está (`sql/260`, DEC-463), em código que não muda com o nome da tela:
 
 | `relacao` | `etapa_codigo` | Quando |
 |---|---|---|
-| `cliente` | `em_dia`, `atrasada`, `suspensa`, `pausada`, `congelada`, `saindo` | já teve uma mensalidade confirmada e o contrato vale (`rx_clinica_cliente`) |
+| `cliente` | `em_dia`, `atrasada`, `suspensa`, `pausada`, `congelada`, `saindo` | já teve uma mensalidade confirmada e o contrato vale (`rx_relacao`) |
 | `lead` | `chegou` | chegou sozinha e ainda não respondeu a ninguém |
 | `lead` | `conversa` | respondeu à Maria, ou o Jean marcou a conversa |
 | `lead` | `teste` | teste grátis, também o encerrado há até 15 dias |
@@ -850,8 +850,8 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-348](../decisoes.md#dec-348) · Liga o aviso à Maria de quem criou a conta e parou no meio do cadastro (`sql/191`): o `onboarding.parado` na `maria_eventos` e a chave `retomada_maria_conectar`
 - [DEC-291](../decisoes.md#dec-291) · O chat do site ligado do lado da RXSync (`sql/144`, o último da ordem do Merge, depois de a Maria ler a base legal: o `chat.iniciado` na `maria_eventos`); sem a caixa (`sql/143`) (a base legal do pedido do titular, `base_legal` no pedido e no `consentimento` do evento); sem o nome da Maria e sem "assistente virtual" na janela ("RXSync" e "Atendimento automatizado"); sem o atalho para o chat da equipe; fora do ar, o formulário de contato (numa aba nova nas páginas com `data-chat-fora`); o estado espera 5 segundos e é perguntado de novo a cada abertura até o "sim", sem campo para escrever enquanto espera; na Central, "Pediu resposta"; Política v31 (o "pedido no chat do site" e o "chat da equipe" com nomes distintos)
 - [DEC-267](../decisoes.md#dec-267) · O e-mail do lead ao Jean com o link do lead na Central e o teto de 30 por dia, com um resumo
-- [DEC-461](../decisoes.md#dec-461) · O contrato das portas da Maria (46, 48 e 49) em `docs/api/rxsync-maria.v1.json`, conferido em todo PR
-- [DEC-460](../decisoes.md#dec-460) · O 49 responde também a `relacao` (cliente ou lead) e o `etapa_codigo` (`sql/260`)
+- [DEC-464](../decisoes.md#dec-464) · O contrato das portas da Maria (46, 48 e 49) em `docs/api/rxsync-maria.v1.json`, conferido em todo PR
+- [DEC-463](../decisoes.md#dec-463) · O 49 responde também a `relacao` (cliente ou lead) e o `etapa_codigo` (`sql/260`)
 - [DEC-455](../decisoes.md#dec-455) · O cancelamento, a parada aos 14 dias e a mensalidade em atraso na `maria_eventos` (`sql/256`)
 - [DEC-279](../decisoes.md#dec-279) · Os avisos das clínicas clientes à Maria pela `maria_saida` (`sql/135`, o PR 17): 8 tipos, desligados; o 44 roda a `rx_maria_parados` uma vez por dia
 - [DEC-303](../decisoes.md#dec-303) · O workflow 47 e a `parar-de-receber.html`: a retomada do cadastro por e-mail (`sql/153`), com o "não quero receber" e a consulta à Maria; nasce desligado (o CP-6)

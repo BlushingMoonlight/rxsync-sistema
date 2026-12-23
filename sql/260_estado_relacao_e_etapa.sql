@@ -1,10 +1,10 @@
 SET LOCAL lock_timeout = '5s';
 SET LOCAL statement_timeout = '60s';
 -- =====================================================================================================================
--- sql/260 · Quem é cliente e em que etapa está, em código fixo, na consulta de estado da Maria (DEC-460).
+-- sql/260 · Quem é cliente e em que etapa está, em código fixo, na consulta de estado da Maria (DEC-463).
 -- O que é:
 --   1) rx_clinica_ja_pagou(cadastro): teve ao menos uma mensalidade confirmada, no Asaas ou por Pix combinado fora dele;
---   2) rx_clinica_cliente(cadastro): a regra única de "cliente": já pagou, conta nos totais e o contrato não terminou. A
+--   2) rx_relacao(cadastro): a regra única de "cliente" e "lead": já pagou e o contrato não terminou; nula para a que não conta nos totais. A
 --      Central usa a mesma;
 --   3) rx_clinica_etapa_codigo(cadastro): a etapa em código fixo, sem acento, que não muda com o nome da tela;
 --   4) rx_maria_estado (cópia do sql/256; os trechos marcados "sql/260"): a resposta ganha "relacao" (lead ou cliente) e
@@ -22,23 +22,25 @@ SET client_min_messages = warning;
 CREATE OR REPLACE FUNCTION rx_clinica_ja_pagou(c cadastro) RETURNS boolean LANGUAGE sql STABLE AS $$
   SELECT btrim(COALESCE(c.asaas_ultimo_pagamento, '')) <> '' OR upper(btrim(COALESCE(c.pagamento_fora_asaas, ''))) = 'SIM';
 $$;
-COMMENT ON FUNCTION rx_clinica_ja_pagou(cadastro) IS 'A clínica já teve ao menos uma mensalidade confirmada, no Asaas ou por Pix combinado fora dele (sql/260, DEC-460); a taxa de implantação sozinha não conta. Quem usa: rx_clinica_cliente e rx_clinica_etapa_codigo.';
+COMMENT ON FUNCTION rx_clinica_ja_pagou(cadastro) IS 'A clínica já teve ao menos uma mensalidade confirmada, no Asaas ou por Pix combinado fora dele (sql/260, DEC-463); a taxa de implantação sozinha não conta. Quem usa: rx_relacao e rx_clinica_etapa_codigo.';
 
 -- ============================================================ 2) é cliente?
 -- Em atraso, suspensa, pausada, congelada e com a saída marcada continuam clientes. Deixa de ser quando o contrato termina:
 -- cancelada, excluída, com os dados apagados ou com o cancelar_em de hoje ou antes (o 31 encerra nesse dia). Quem paga no
 -- teste é cliente na hora, antes de o 25 trocar a modalidade.
-CREATE OR REPLACE FUNCTION rx_clinica_cliente(c cadastro) RETURNS boolean LANGUAGE sql STABLE AS $$
-  SELECT rx_clinica_nos_totais(c) AND rx_clinica_ja_pagou(c)
+CREATE OR REPLACE FUNCTION rx_relacao(c cadastro) RETURNS text LANGUAGE sql STABLE AS $$
+  SELECT CASE WHEN NOT rx_clinica_nos_totais(c) THEN NULL
+    WHEN rx_clinica_ja_pagou(c)
      AND btrim(COALESCE(c.status, '')) NOT IN ('Cancelado', 'Excluir agora', 'Dados apagados')
-     AND COALESCE(rx_maria_data(c.cancelar_em) > rx_central_hoje(), true);
+     AND COALESCE(rx_maria_data(c.cancelar_em) > rx_central_hoje(), true) THEN 'cliente'
+    ELSE 'lead' END;
 $$;
-COMMENT ON FUNCTION rx_clinica_cliente(cadastro) IS 'A regra única de "cliente" (sql/260, DEC-460): já teve uma mensalidade confirmada (rx_clinica_ja_pagou), conta nos totais (rx_clinica_nos_totais: a interna e a de teste não) e o contrato não terminou. Todo o resto é lead, também o teste grátis e quem escolheu o plano e não pagou. Quem usa: rx_maria_estado; a Central usa esta, nunca outra conta.';
+COMMENT ON FUNCTION rx_relacao(cadastro) IS 'Cliente ou lead, a regra única (sql/260, DEC-463): cliente já teve uma mensalidade confirmada (rx_clinica_ja_pagou) e o contrato não terminou; nula para a que não conta nos totais (rx_clinica_nos_totais: a interna e a de teste). Todo o resto é lead, também o teste grátis e quem escolheu o plano e não pagou. Quem usa: rx_maria_estado; a Central usa esta, nunca outra conta.';
 
 -- ============================================================ 3) a etapa em código
 CREATE OR REPLACE FUNCTION rx_clinica_etapa_codigo(c cadastro) RETURNS text LANGUAGE sql STABLE AS $$
   SELECT CASE
-    WHEN rx_clinica_cliente(c) THEN CASE
+    WHEN rx_relacao(c) = 'cliente' THEN CASE
       WHEN rx_maria_data(c.cancelar_em) IS NOT NULL
         OR EXISTS (SELECT 1 FROM conta_exclusoes x WHERE x.cliente_id = c.cliente_id AND x.confirmado_em IS NOT NULL AND x.anulado_em IS NULL) THEN 'saindo'
       WHEN btrim(COALESCE(c.status, '')) = 'Congelado' THEN 'congelada'
@@ -61,7 +63,7 @@ CREATE OR REPLACE FUNCTION rx_clinica_etapa_codigo(c cadastro) RETURNS text LANG
       OR btrim(COALESCE(c.asaas_assinatura_id, '')) <> '' OR btrim(COALESCE(c.asaas_link, '')) <> '' THEN 'fechando'
     ELSE 'teste' END;
 $$;
-COMMENT ON FUNCTION rx_clinica_etapa_codigo(cadastro) IS 'A etapa da clínica em código fixo (sql/260, DEC-460). Cliente: em_dia, atrasada, suspensa, pausada, congelada ou saindo. Lead: chegou, conversa, teste, fechando ou perdido. O código cruza a API e nunca muda com o nome da tela; valor novo entra antes no contrato (docs/api/rxsync-maria.v1.json). Quem usa: rx_maria_estado; a Central usa esta.';
+COMMENT ON FUNCTION rx_clinica_etapa_codigo(cadastro) IS 'A etapa da clínica em código fixo (sql/260, DEC-463). Cliente: em_dia, atrasada, suspensa, pausada, congelada ou saindo. Lead: chegou, conversa, teste, fechando ou perdido. O código cruza a API e nunca muda com o nome da tela; valor novo entra antes no contrato (docs/api/rxsync-maria.v1.json). Quem usa: rx_maria_estado; a Central usa esta.';
 
 -- ============================================================ 4) a consulta de estado (cópia do sql/256; os trechos marcados)
 CREATE OR REPLACE FUNCTION rx_maria_estado(p_tipo text, p_ref text) RETURNS jsonb
@@ -130,8 +132,8 @@ BEGIN
       'cancelamento_pedido', v_canc IS NOT NULL,
       'cancelamento_em', to_char(v_canc, 'YYYY-MM-DD'),
       'ultima_mensagem_ha_dias', v_hoje - v_ult,
-      -- sql/260 (DEC-460): os códigos fixos, ao lado da etapa por extenso, que não muda.
-      'relacao', CASE WHEN rx_clinica_cliente(c) THEN 'cliente' ELSE 'lead' END,
+      -- sql/260 (DEC-463): os códigos fixos, ao lado da etapa por extenso, que não muda.
+      'relacao', COALESCE(rx_relacao(c), 'lead'),
       'etapa_codigo', rx_clinica_etapa_codigo(c),
       'consultado_em', v_agora);
   END IF;
@@ -142,7 +144,7 @@ BEGIN
    WHERE EXISTS (SELECT 1 FROM unnest(f.refs) r WHERE substr(r, 3) = v_ref) LIMIT 1;
   IF NOT FOUND THEN RETURN NULL; END IF;
   SELECT e.situacao, e.ocorrido_em INTO m FROM maria_lead_eventos e WHERE e.ref_externa = v_ref ORDER BY e.ocorrido_em DESC LIMIT 1;
-  -- sql/260 (DEC-460): com a conta, os códigos são os da clínica. Sem ela, "conversa" só quando a pessoa respondeu à Maria
+  -- sql/260 (DEC-463): com a conta, os códigos são os da clínica. Sem ela, "conversa" só quando a pessoa respondeu à Maria
   -- ou o Jean marcou a conversa: a etapa por extenso vira "conversa" também quando só a Maria escreveu (sql/182).
   IF l.cliente_id IS NOT NULL THEN
     SELECT * INTO c2 FROM cadastro x WHERE x.cliente_id = l.cliente_id ORDER BY x.row_number LIMIT 1;
@@ -157,12 +159,12 @@ BEGIN
     'maria_ultimo_em', to_char(m.ocorrido_em AT TIME ZONE 'America/Sao_Paulo', 'YYYY-MM-DD"T"HH24:MI:SS') || CASE WHEN m.ocorrido_em IS NOT NULL THEN '-03:00' END,
     'tem_conta', l.cliente_id IS NOT NULL,
     'parou', COALESCE(l.motivo = 'parou', false),
-    'relacao', CASE WHEN v_achou AND rx_clinica_cliente(c2) THEN 'cliente' ELSE 'lead' END,
+    'relacao', CASE WHEN v_achou THEN COALESCE(rx_relacao(c2), 'lead') ELSE 'lead' END,
     'etapa_codigo', CASE WHEN v_achou THEN rx_clinica_etapa_codigo(c2)
                          WHEN l.etapa = 'encerrado' THEN 'perdido'
                          WHEN v_conversa THEN 'conversa'
                          ELSE 'chegou' END,
     'consultado_em', v_agora);
 END $$;
-COMMENT ON FUNCTION rx_maria_estado(text, text) IS 'O estado de uma clínica ou de um lead para a Maria (sql/225, DEC-410), só leitura e com a lista fixa de campos, com a relação e a etapa em código desde o sql/260 (DEC-460); nula para quem ela não conhece (fora da maria_saida, bloqueado ou clínica que não conta nos totais). Sem paciente, contato, documento, conversa, chave nem valor. Quem usa: rx_maria_estado_pedido (o 49).';
+COMMENT ON FUNCTION rx_maria_estado(text, text) IS 'O estado de uma clínica ou de um lead para a Maria (sql/225, DEC-410), só leitura e com a lista fixa de campos, com a relação e a etapa em código desde o sql/260 (DEC-463); nula para quem ela não conhece (fora da maria_saida, bloqueado ou clínica que não conta nos totais). Sem paciente, contato, documento, conversa, chave nem valor. Quem usa: rx_maria_estado_pedido (o 49).';
 REVOKE EXECUTE ON FUNCTION rx_maria_estado(text, text) FROM PUBLIC;
