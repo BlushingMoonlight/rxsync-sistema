@@ -21,7 +21,7 @@ CREATE FUNCTION pg_temp.pedir(p_tipo text, p_cli text, p_min int DEFAULT 0, p_ex
 SELECT pg_temp.ok((SELECT count(*) = 0 FROM emails_saida), 'a tabela nasce vazia: nenhum e-mail sai pelo arquivo');
 SELECT pg_temp.ok((SELECT count(*) = 0 FROM rx_emails_retomar(20, pg_temp.em())), 'sem e-mail guardado, a rodada não faz nada');
 INSERT INTO cadastro (cliente_id, nome_exibicao, representante_nome, telefone, email, status, ativo, modalidade)
-SELECT 'CLI-T261-' || k, 'Clínica Exemplo ' || k, 'Pessoa ' || k, '4890000310' || ascii(k) % 10, lower(k) || '@exemplo.invalid', 'Ativo', 'SIM', 'contratado' FROM unnest(ARRAY['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H']) k;
+SELECT 'CLI-T261-' || k, 'Clínica Exemplo ' || k, 'Pessoa ' || k, '4890000310' || ascii(k) % 10, lower(k) || '@exemplo.invalid', 'Ativo', 'SIM', 'contratado' FROM unnest(ARRAY['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J']) k;
 UPDATE central_config SET valor = valor || ',cobranca.atrasada' WHERE chave = 'maria_eventos';
 
 -- 1) O envio que dá certo: a data nasce com o id do Resend, e só então.
@@ -71,6 +71,15 @@ SELECT pg_temp.pedir('atraso', 'CLI-T261-F'); SELECT rx_email_gravar((pg_temp.m(
 UPDATE cadastro SET asaas_ultimo_pagamento = pg_temp.dia() WHERE cliente_id = 'CLI-T261-F';
 SELECT pg_temp.ok((SELECT NOT enviar FROM rx_email_reservar(jsonb_build_object('chave', 'atraso-CLI-T261-F-' || pg_temp.dia()), pg_temp.em(15))), 'pagou: a nova tentativa não manda o aviso de atraso');
 SELECT pg_temp.ok((SELECT count(*) = 0 FROM rx_emails_retomar(20, pg_temp.em(15)) WHERE chave LIKE 'atraso-CLI-T261-F%') AND (SELECT encerrado_motivo = 'nao_vale' AND para = '' AND html = '' FROM pg_temp.m('atraso-CLI-T261-F-' || pg_temp.dia())), 'pagou: encerrado, sem o endereço nem o texto');
+
+-- 4b) Duas cobranças vencidas, uma paga hoje antes do aviso: o aviso da outra sai uma vez só, e a data dele é gravada.
+UPDATE cadastro SET asaas_ultimo_pagamento = pg_temp.dia() WHERE cliente_id = 'CLI-T261-I';
+SELECT pg_temp.ok((SELECT enviar FROM pg_temp.pedir('atraso', 'CLI-T261-I')) AND (SELECT saiu FROM rx_email_gravar((pg_temp.m('atraso-CLI-T261-I-' || pg_temp.dia())).id, 're_i', '', pg_temp.em(1)))
+  AND (pg_temp.c('CLI-T261-I')).inadimplencia_aviso = pg_temp.dia(), 'duas vencidas, uma paga antes do aviso: o da outra conta (sem a data, sairia outro igual no dia seguinte)');
+-- E a que paga enquanto o aviso está saindo: a data não é gravada.
+SELECT pg_temp.pedir('atraso', 'CLI-T261-J'); UPDATE cadastro SET asaas_ultimo_pagamento = pg_temp.dia() WHERE cliente_id = 'CLI-T261-J';
+SELECT pg_temp.ok((SELECT saiu FROM rx_email_gravar((pg_temp.m('atraso-CLI-T261-J-' || pg_temp.dia())).id, 're_j', '', pg_temp.em(1))) AND COALESCE((pg_temp.c('CLI-T261-J')).inadimplencia_aviso, '') = '',
+  'pagou enquanto o aviso saía: a suspensão não começa a contar');
 
 -- 5) 23 horas sem sair: encerra, avisa a equipe e a clínica não é suspensa; o aviso do dia seguinte é outro e-mail.
 SELECT pg_temp.pedir('atraso', 'CLI-T261-G'); SELECT rx_email_gravar((pg_temp.m('atraso-CLI-T261-G-' || pg_temp.dia())).id, '', 'falha inventada', pg_temp.em());

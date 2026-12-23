@@ -52,7 +52,7 @@ COMMENT ON COLUMN emails_saida.cliente_id IS 'A clínica (CLI-…).';
 COMMENT ON COLUMN emails_saida.para IS 'O endereço; vazio depois que o e-mail sai ou é encerrado.';
 COMMENT ON COLUMN emails_saida.assunto IS 'O assunto.';
 COMMENT ON COLUMN emails_saida.html IS 'O corpo; vazio depois que o e-mail sai ou é encerrado.';
-COMMENT ON COLUMN emails_saida.contexto IS 'status (a situação em que o e-mail faz sentido) e, no atraso, vencimento e link_maria.';
+COMMENT ON COLUMN emails_saida.contexto IS 'status (a situação em que o e-mail faz sentido) e, no atraso, vencimento, link_maria e pago_antes (o último pagamento que o cadastro já tinha quando o aviso foi pedido).';
 COMMENT ON COLUMN emails_saida.criado_em IS 'Quando o e-mail foi pedido.';
 COMMENT ON COLUMN emails_saida.primeira_em IS 'A primeira tentativa; 23 horas depois, ninguém tenta mais (a chave do Resend vale 24 horas).';
 COMMENT ON COLUMN emails_saida.reservado_em IS 'Quem pegou o envio por último; outro só pega 10 minutos depois.';
@@ -66,17 +66,20 @@ COMMENT ON COLUMN emails_saida.aviso_pendente IS 'O que falta contar à equipe: 
 COMMENT ON COLUMN emails_saida.aviso_reservado_em IS 'A rodada do 31 que pegou o aviso por último; outra só pega 30 minutos depois.';
 
 -- ============================================================ 2) o e-mail ainda faz sentido?
-CREATE OR REPLACE FUNCTION rx_email_vale(m emails_saida) RETURNS boolean LANGUAGE sql STABLE AS $$
+CREATE OR REPLACE FUNCTION rx_email_vale(m emails_saida, p_saiu boolean DEFAULT false) RETURNS boolean LANGUAGE sql STABLE AS $$
   SELECT m.tipo IN ('pagamento', 'assinatura') OR COALESCE((
     SELECT (COALESCE(m.contexto->>'status', '') = '' OR btrim(COALESCE(c.status, '')) = m.contexto->>'status')
        AND (m.tipo NOT IN ('atraso', 'cobranca') OR btrim(COALESCE(c.asaas_ultimo_pagamento, '')) !~ '^\d{4}-\d{2}-\d{2}'
             OR left(btrim(c.asaas_ultimo_pagamento), 10) < to_char(m.criado_em AT TIME ZONE 'America/Sao_Paulo', 'YYYY-MM-DD')
+            -- O aviso que já saiu (p_saiu), com duas cobranças vencidas e uma paga no mesmo dia, antes dele: o pagamento que já estava
+            -- no cadastro quando o e-mail foi pedido é o da outra cobrança, e o aviso vale.
+            OR (p_saiu AND m.tipo = 'atraso' AND btrim(c.asaas_ultimo_pagamento) = m.contexto->>'pago_antes')
             OR (m.tipo = 'cobranca' AND left(btrim(c.asaas_ultimo_pagamento), 10) = to_char(m.criado_em AT TIME ZONE 'America/Sao_Paulo', 'YYYY-MM-DD')))
        AND (m.tipo <> 'atraso' OR (upper(btrim(COALESCE(c.ativo, ''))) = 'SIM' AND btrim(COALESCE(c.suspenso_em, '')) = ''
             AND btrim(COALESCE(c.inadimplencia_aviso, '')) = '' AND upper(btrim(COALESCE(c.pagamento_fora_asaas, ''))) <> 'SIM'))
       FROM cadastro c WHERE c.cliente_id = m.cliente_id ORDER BY c.row_number LIMIT 1), false);
 $$;
-COMMENT ON FUNCTION rx_email_vale(emails_saida) IS 'O e-mail que não saiu ainda faz sentido (sql/261, DEC-462)? Não, se a situação da clínica mudou ou se ela pagou depois (o atraso, no mesmo dia; a cobrança, num dia seguinte). A confirmação de pagamento e a resposta a um pedido do painel valem sempre.';
+COMMENT ON FUNCTION rx_email_vale(emails_saida, boolean) IS 'O e-mail que não saiu ainda faz sentido (sql/261, DEC-462)? Não, se a situação da clínica mudou ou se ela pagou depois (o atraso, no mesmo dia; a cobrança, num dia seguinte). A confirmação de pagamento e a resposta a um pedido do painel valem sempre. Com p_saiu (o aviso de atraso que já saiu), o pagamento que já existia quando ele foi pedido não o anula: é o de outra cobrança.';
 
 -- ============================================================ 3) guardar e reservar
 CREATE OR REPLACE FUNCTION rx_email_reservar(p jsonb, p_agora timestamptz DEFAULT now())
@@ -92,7 +95,9 @@ BEGIN
        OR btrim(COALESCE(p->>'cliente_id', '')) = '' OR btrim(COALESCE(p->>'assunto', '')) = '' THEN RAISE EXCEPTION 'rx_email_reservar: pedido incompleto'; END IF;
     INSERT INTO emails_saida (chave, tipo, cliente_id, para, assunto, html, contexto, criado_em)
     VALUES (v_chave, p->>'tipo', btrim(p->>'cliente_id'), btrim(COALESCE(p->>'para', '')), left(p->>'assunto', 300), p->>'html',
-            CASE WHEN jsonb_typeof(p->'contexto') = 'object' THEN p->'contexto' ELSE '{}'::jsonb END, p_agora)
+            CASE WHEN jsonb_typeof(p->'contexto') = 'object' THEN p->'contexto' ELSE '{}'::jsonb END
+              || CASE WHEN p->>'tipo' = 'atraso' THEN jsonb_build_object('pago_antes', COALESCE((SELECT btrim(c.asaas_ultimo_pagamento) FROM cadastro c
+                   WHERE c.cliente_id = btrim(p->>'cliente_id') ORDER BY c.row_number LIMIT 1), '')) ELSE '{}'::jsonb END, p_agora)
     ON CONFLICT (chave) DO NOTHING;
   END IF;
   SELECT x.* INTO m FROM emails_saida x WHERE x.chave = v_chave FOR UPDATE;
@@ -137,7 +142,7 @@ BEGIN
   END IF;
   -- O aviso de atraso saiu: a contagem dos 5 dias (Cláusula 11.7) começa agora, e a Maria fica sabendo na mesma transação
   -- (só com o tipo ligado na maria_eventos e com o link oficial da mensalidade; DEC-279, DEC-455). Antes de gravar o envio.
-  IF m.tipo = 'atraso' AND rx_email_vale(m) THEN
+  IF m.tipo = 'atraso' AND rx_email_vale(m, true) THEN
     PERFORM rx_tabela_atualizar('cadastro', 'cliente_id', jsonb_build_object('cliente_id', m.cliente_id, 'inadimplencia_aviso', to_char(v_hoje, 'YYYY-MM-DD')));
     IF COALESCE(m.contexto->>'vencimento', '') ~ '^\d{4}-\d{2}-\d{2}$' THEN
       PERFORM rx_maria_cobranca_atrasada(m.cliente_id, v_hoje - (m.contexto->>'vencimento')::date, COALESCE(m.contexto->>'link_maria', ''));

@@ -12598,7 +12598,8 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
   - **um lugar só:** os nove e-mails (aviso de atraso, suspensão, as duas reativações, cancelamento, link de pagamento, pagamento
     confirmado, contrato parado e assinatura mudada no painel) saem pelo **33 - Financeiro - Enviar e-mail**, que guarda, manda e grava;
   - **a prova:** só com o id do Resend o e-mail conta como enviado. A data do aviso de atraso nasce ali, na mesma transação do
-    `cobranca.atrasada` da Maria; os outros workflows só a limpam. Sem o aviso, sem suspensão;
+    `cobranca.atrasada` da Maria; os outros workflows só a limpam. Sem o aviso, sem suspensão. Com duas cobranças vencidas e uma
+    paga no mesmo dia, antes do aviso, o aviso da outra conta (senão sairia outro igual no dia seguinte);
   - **nunca dois:** cada e-mail tem uma chave (o tipo, a clínica e o dia, ou a cobrança), que é também a de idempotência do Resend;
   - **o que não saiu** tenta de novo a cada 15 minutos, pelo 31, com o mesmo texto, por até 23 horas (a chave do Resend vale 24). Se a
     clínica pagou ou a situação mudou, ele se encerra em silêncio;
@@ -12726,10 +12727,11 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
     dizia "sua consulta de Fulano". Na origem (12), o nome do evento que é o do cliente não é gravado como serviço; no lembrete
     (11), o serviço que é o nome do paciente (sem contar acento, maiúscula nem parte do nome) vira só "sua consulta", o que
     cobre as consultas já gravadas;
+  - **a pesquisa de satisfação (11) segue a mesma regra:** o nome do paciente gravado como serviço não aparece entre parênteses;
   - **o "Marcar lembrete" do 11 tenta 3 vezes:** ele roda depois do envio, e um tropeço do banco ali fazia o mesmo lembrete sair
     de novo 10 minutos depois. A gravação é sempre a mesma, então repeti-la não muda nada. O envio continua sem nova tentativa.
 - **Descartado:** "o WhatsApp da clínica (Nome)", que muda mais a frase.
-- **Situação:** vigente. Os cenários: `11_lembrete_texto_sem_repetir.json`, `12_rsv_evento_com_nome_do_cliente.json` e os `25_resumo_*`.
+- **Situação:** vigente. Os cenários: `11_lembrete_texto_sem_repetir.json`, `11_pesquisa_nome_no_servico.json`, `12_rsv_evento_com_nome_do_cliente.json` e os `25_resumo_*`.
 - **Código antigo:** nenhum.
 - **Origem:** os achados 5, 6 e 14 do pente fino de 23/12/2026.
 - **Mapa:** [atendimento](mapa/atendimento.md), [clientes](mapa/clientes.md)
@@ -12870,7 +12872,10 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
     número e o gráfico não aparecem;
   - **"Sem lembrete"**, em "Precisa de você" e nos filtros da Agenda: as consultas confirmadas das próximas 75 horas (a janela do
     11) cujo paciente nunca conversou, com algum horário de lembrete já perdido ou ainda por vir. Entram antes da hora do lembrete, para
-    a equipe avisar na sexta o que é de segunda. A marcada em cima da hora fica de fora.
+    a equipe avisar na sexta o que é de segunda. Ficam de fora a marcada em cima da hora e quem falou com a clínica depois do
+    horário perdido;
+  - um índice em `agendamentos` pela clínica e pelo telefone das consultas com conversa (`sql/279`), para a lista não ler
+    todas as consultas a cada paciente.
 - **Limite conhecido:** o envio que o Chatwoot recusou 3 vezes numa consulta que já tinha a conversa conta como saído; a RXSync já é
   avisada disso ([DEC-123](#dec-123)).
 - **Descartado:** soltar o lembrete para quem nunca conversou (a regra dos Termos protege o número da clínica); mudar a gravação de
