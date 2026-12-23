@@ -468,7 +468,7 @@ depois em `docs/front/fotos/landing-390-*.png`).
 - **Ordem:** topo, faixa de confiança (24 h, passagem para a equipe, LGPD, só o administrativo), teste da assistente,
   calculadora (com os 2 números do problema dentro, desde a DEC-198; `#problema` e `#dores` ficam como marcadores), como
   funciona, o que ela faz, o painel da clínica (`#gestao`, antes "Para você"; DEC-201), segurança, planos, dúvidas e a chamada final. "Sua equipe no controle" saiu na DEC-198
-  (os cartões foram para "O que ela faz": "A equipe assume quando quiser" e "Sua agenda ou a nossa"). Os depoimentos continuam escondidos (DEC-167: quando houver, sóbrios, sobre agenda e tempo da equipe, sem resultado clínico, com autorização por escrito, primeiro de secretária ou gestora).
+  (os cartões foram para "O que ela faz": "A equipe assume quando quiser" e "Sua agenda ou a nossa"). Os depoimentos saíram da página; o molde está em [front/depoimentos.md](../front/depoimentos.md) (DEC-167: quando houver, sóbrios, sobre agenda e tempo da equipe, sem resultado clínico, com autorização por escrito, primeiro de secretária ou gestora).
 - **Planos:** o Gestão primeiro no celular, a comparação de 8 linhas abaixo dos cartões e a lista completa em "Ver tudo
   o que inclui"; os preços continuam vindo do `precos_oficiais.json`.
 - **Implantação completa (DEC-182; a "taxa de implantação" abaixo é a da DEC-164, substituída):** a caixa abaixo dos
@@ -854,3 +854,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-367](../decisoes.md#dec-367) · O refino visual (etapas 0, 1, 2 e 4; a 1 é a página inicial; a 2, as outras páginas e o modelo dos guias; a 4, a limpeza: as páginas de uso nos tokens e as pranchetas do refino fora): o Âncora refinado (só a Inter, a escala de 8 tamanhos, título de uma cor, cantos, borda suave, tempos, sombra só no que flutua, margem do foco) e o conferidor de SEO e velocidade
 - [DEC-430](../decisoes.md#dec-430) · O custo da IA sem nada de fora (`sql/240`): o áudio e o documento do 10, o mini teste do 40 e a volta da reserva do 09 gravam na `ia_uso` pela `rx_ia_uso_registrar`; o Whisper pelo preço por minuto (`audio_segundos`)
 - [DEC-445](../decisoes.md#dec-445) · O 41 avisa na Central o e-mail das caixas da AVX, só com a caixa e o domínio: a exceção do Jean à separação entre os projetos (ADR 0011)
+- [DEC-481](../decisoes.md#dec-481) · As páginas de apoio com o mesmo símbolo, as tabelas dos guias no celular, e o molde dos depoimentos fora da página inicial

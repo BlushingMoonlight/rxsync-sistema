@@ -440,3 +440,4 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-290](../decisoes.md#dec-290) · Os Termos sem chave: a faixa e o aceite tácito pela data do aviso de cada clínica (`rx_painel_termos` pela `rx_termos_vigente_clinica`)
 - [DEC-283](../decisoes.md#dec-283) · Conta › Plano e pagamento › "Escolher o plano": o pagar da conta em teste sem plano (o cadastro progressivo, `sql/137`); a CSP do painel passa a falar com a BrasilAPI
 - [DEC-317](../decisoes.md#dec-317) · A pausa visível: o cartão "A assistente está pausada" com "Retomar a assistente" em Hoje e em Conta › WhatsApp da clínica, a pergunta ao reconectar e o retomar da pausa a pedido da clínica (`sql/165`)
+- [DEC-481](../decisoes.md#dec-481) · O acabamento do pente fino: os números sem quebra, a semana do iPad com o nome inteiro, as abas a partir de 360 px

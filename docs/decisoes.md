@@ -401,6 +401,7 @@ correspondente.
 | [DEC-429](#dec-429) | O custo da IA em reais, mostrar e avisar (`sql/239`): Métricas com toda a IA do 08 (atendimento das clínicas, assistente de gestão e da Central), cada provedor pelo seu preço (dólar por milhão de tokens por modelo e o `ia_dolar` na `central_config`); o aviso `ia_custo_mes` acima de R$ 300, uma vez por mês; nada é cortado | vigente | DEC-224 (substitui em parte), DEC-321 |
 | [DEC-430](#dec-430) | O custo da IA sem nada de fora (`sql/240`): o áudio e o documento do 10 (`whisper-1`, pelo preço por minuto, e `gpt-4o-mini`), o mini teste do 40 e a volta da reserva do 09 gravam na `ia_uso` pela `rx_ia_uso_registrar`; Métricas sem o "fica de fora" | vigente | DEC-429 |
 | [DEC-436](#dec-436) | O paciente não fica sem resposta quando o áudio não vira texto (o arquivo não baixa, ou a OpenAI recusa ou demora: o 10 continua), e o documento ilegível também avisa a equipe pelo "Precisa de você" | vigente | DEC-272 (complementa) |
+| [DEC-481](#dec-481) | O acabamento do painel, as páginas de apoio com o mesmo símbolo, as tabelas dos guias que cabem no celular e a faxina do estilo antigo do site | vigente | — |
 | [DEC-457](#dec-457) | O aviso à equipe do e-mail do mês grátis só conta depois de sair, e não diz que o mês vale quando ele deixou de valer (`sql/257`, o 31) | vigente | DEC-454 (complementa) |
 | [DEC-456](#dec-456) | A Action que não se conecta ao n8n passa a outra máquina do GitHub, até 4 (`publicar.yml`, `backup.yml`, `central.yml`, `maria.yml`; `scripts/conexao_n8n.mjs`); a ordem da publicação não muda | vigente | DEC-387, DEC-416, DEC-420 (complementa), DEC-340 (muda em parte) |
 | [DEC-455](#dec-455) | A mensalidade em atraso (com o vencimento, um por cobrança), o cancelamento (com a marca do teste grátis) e a clínica que chega a 14 dias parada vão à Maria (`sql/256`), só do que acontecer daí em diante; quem escreve à clínica são os touch points dela, desligados | vigente | DEC-279, DEC-447 (muda em parte), DEC-410 (complementa) |
@@ -12486,6 +12487,29 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
 - **Código antigo:** nenhum.
 - **Origem:** a revisão do #558, no pedido do orquestrador (22/12/2026).
 - **Mapa:** [atendimento](mapa/atendimento.md), [funcionalidades](mapa/funcionalidades.md)
+
+### DEC-481
+**O acabamento do pente fino: o painel, as páginas de apoio e o estilo antigo do site**
+- **Data:** 23/12/2026.
+- **Contexto:** o pente fino de 23/12/2026 olhou o site, o painel e a Central em 390, 820, 1024 e 1280 px.
+- **Decisão:**
+  - **painel:** "84 de 96" não quebra (o "de 96" em letra menor); na semana do iPad, o cartão estreito mostra o nome, sem
+    repetir a hora da régua, e o serviço só quando cabe inteiro; as 3 abas da Agenda cabem a partir de 360 px; a dica não encosta
+    no campo; a queda de "Marcadas pela equipe" não tem cor, porque a assistente pode estar marcando mais;
+  - **o símbolo da marca é um só nas páginas de apoio:** o de traço branco no quadrado petróleo, o mesmo da página inicial, em
+    `contratar.html`, `conectar.html`, `onboarding.html`, `404.html`, `conta-excluir.html` e `parar-de-receber.html`. O ícone com
+    degradê fica só como ícone de app e da aba. Os Termos e a Política ficam como estão;
+  - **guias:** no celular, a tabela cabe sem cortar a última coluna: um valor cortado parece outro valor;
+  - **Central:** os botões do aviso embaixo do texto no celular, e "Aparelhos lembrados" fora do cartão "Aparelhos conectados";
+  - **sai o que não servia mais:** as regras do formulário longo no `assets/ancora/site.css` (o formulário saiu em 06/12/2026), a
+    função `pausaPerguntarAoConectar` e o bloco escondido de depoimentos, cujo molde passa a morar em
+    [front/depoimentos.md](front/depoimentos.md).
+- **A prova da faxina:** nas versões dos Termos conferidas, na Política, em preços e no teste, a 390 e 1024 px, nenhum elemento mudou de
+  cor, letra, tamanho nem lugar.
+- **Situação:** vigente.
+- **Código antigo:** nenhum.
+- **Origem:** os achados 5 a 8, 13 a 20 e 23 do pente fino do site de 23/12/2026.
+- **Mapa:** [painel](mapa/painel.md), [site](mapa/site.md), [central](mapa/central.md)
 
 ### DEC-457
 **O aviso à equipe do e-mail do mês grátis não se perde e não diz que o mês vale quando ele deixou de valer**
