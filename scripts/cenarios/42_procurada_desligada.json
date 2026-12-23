@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 42 (sql/274, DEC-487): quem a Maria procurou é recusado enquanto a crm_procurados estiver desligada, e nada é guardado. (antes: psql -c \"INSERT INTO config_segredos (nome, valor) VALUES ('maria_saida_chave_sha256', encode(sha256(convert_to(repeat('k', 64), 'UTF8')), 'hex')), ('maria_estado_chave_sha256', encode(sha256(convert_to(repeat('e', 64), 'UTF8')), 'hex')) ON CONFLICT (nome) DO UPDATE SET valor = EXCLUDED.valor\" -c \"UPDATE central_config SET valor = 'SIM' WHERE chave = 'crm_maria'\")",
+  "_sobre": "Workflow 42 (sql/274, DEC-487): quem a Maria procurou é recusado enquanto a crm_procurados estiver desligada, e nada é guardado. (antes: psql -c \"INSERT INTO config_segredos (nome, valor) VALUES ('maria_saida_chave_sha256', encode(sha256(convert_to(repeat('k', 64), 'UTF8')), 'hex')), ('maria_estado_chave_sha256', encode(sha256(convert_to(repeat('e', 64), 'UTF8')), 'hex')) ON CONFLICT (nome) DO UPDATE SET valor = EXCLUDED.valor\" -c \"UPDATE central_config SET valor = 'SIM' WHERE chave = 'crm_maria'\" -c \"UPDATE central_config SET valor = 'NAO' WHERE chave = 'crm_procurados'\")",
   "inicio": "Webhook (CRM da Maria)",
   "itens": [
     {

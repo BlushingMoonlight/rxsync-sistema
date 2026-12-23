@@ -1,0 +1,28 @@
+{
+  "_sobre": "Workflow 40 (DEC-475): o número sem DDD de verdade é recusado, com o que fazer, e nada é gravado.",
+  "_espera": [
+    "Esse número não parece um WhatsApp com DDD. Confira e tente de novo.",
+    "\"testes\":0"
+  ],
+  "_nao_espera": [
+    "Criar teste",
+    "Notificar (teste começou)"
+  ],
+  "inicio": "Webhook (iniciar)",
+  "itens": [
+    {
+      "body": {
+        "nome": "Ana Beatriz",
+        "telefone": "99999-9999",
+        "aceite_whatsapp": true,
+        "pagina": "https://rxsync.com.br/?utm_source=google"
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-forwarded-for": "200.1.2.3"
+      }
+    }
+  ],
+  "seguir": true,
+  "_depois_sql": "SELECT count(*)::int AS testes FROM mini_teste"
+}

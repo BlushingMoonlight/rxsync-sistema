@@ -102,7 +102,7 @@ padrão de nomes da #265 (DEC-239).
 | O teste da assistente, em paralelo (DEC-352) | **Testar a assistente** e **Abrir o teste** (a folha do teste) | modo teste | — | — | "Seu ambiente de teste está pronto" | 23 `testar` |
 | O bloco do WhatsApp em Hoje e os estados entre o "Reconectar" e a volta (DEC-352) | **WhatsApp da clínica**, **Reconectando** ("Esperando o WhatsApp ler o código…"), **Voltando**, **Falta conectar** (o estado do alto de quem nunca conectou), **Estou no celular da clínica**, **Trocar o número** | — | — | — | — | 23 `qr`, `status`; 24 `whatsapp_estado` |
 | Botão que abre o teste | **Testar a assistente** | Testar | — | — | — | 23 `testar`, `teste.html` |
-| Conversa de exemplo do site | **Teste a assistente agora** (mini teste) | — | — | Crescimento (bloco Mini testes) | Central › Avisos (Vendas, DEC-184) | workflow 40, `mini_teste` |
+| Conversa de exemplo do site | **Teste a assistente** (mini teste) | — | — | Crescimento (bloco Mini testes) | Central › Avisos (Vendas, DEC-184) | workflow 40, `mini_teste` |
 | Clínica interna da RXSync | **clínica de teste** | — | — | clínica de teste da cobrança | — | `interna` |
 | Lista de quem espera vaga | **Lista de espera** | Espera; "Fila de espera" (Funções, até a DEC-273) | — | Lista de espera | — | `fila_espera`, `func_fila`, `agenda_fila` |
 | Histórico de entradas no painel | **Acessos recentes** | Acessos recentes | — | **Acessos recentes** (era "Histórico do painel" até a entrega 5) | "Novo acesso ao painel" | `acessos_recentes`, `cliente_painel_historico` |

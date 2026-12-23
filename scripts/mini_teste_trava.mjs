@@ -2,7 +2,8 @@
 // RXSync não tem, ou a API oficial do WhatsApp, sai, e entra o texto aprovado pelo Jean. Roda o código do nó de verdade
 // contra a lista de casos abaixo (só frases inventadas), sem banco nem rede. O verificar.mjs chama o mesmo em todo PR.
 // Uso: node scripts/mini_teste_trava.mjs
-import fs from 'node:fs'; import { pathToFileURL } from 'node:url';
+// E a lista de urgência (DEC-475, o "Montar conversa"): os casos do scripts/urgencia_casos.json, o mesmo arquivo do rxsync.
+import crypto from 'node:crypto'; import fs from 'node:fs'; import { pathToFileURL } from 'node:url';
 
 const API = 'A conexão é por QR Code, como no WhatsApp Web, e as conversas continuam no celular da clínica. Não é pela API oficial do WhatsApp.';
 const ICLINIC = 'Direto na agenda do iClinic ela não grava. Ela manda ao paciente o link do agendamento online de vocês, ou marca na agenda da RXSync.';
@@ -63,10 +64,16 @@ export function conferir() {
     const saiu = no(() => ({ first: () => ({ json: ctx }) }), resposta)[0].json.texto, espera = `${certo || frase} ${FIM}`;
     if (saiu !== espera) erros.push(`a trava do mini teste (40, "Ler resposta"): à pergunta "${mensagem}", a frase "${frase}" devia dar "${espera}" e deu "${saiu}"`);
   }
+  const conversa = w.nodes.find(n => n.name === 'Montar conversa').parameters.jsCode, trecho = (conversa.match(/\/\/ URGÊNCIA: início[\s\S]*?\/\/ URGÊNCIA: fim\./) || [''])[0];
+  const casos = JSON.parse(fs.readFileSync('scripts/urgencia_casos.json', 'utf8')), urgente = new Function(`${trecho}\nreturn typeof ehUrgente === 'function' ? ehUrgente : () => null;`)();
+  const resumo = crypto.createHash('sha256').update(trecho.split('\n').map(l => l.trim()).join('\n')).digest('hex');
+  if (resumo !== casos.resumo) erros.push(`a lista de urgência do 40 mudou: ponha o mesmo trecho no index.html do rxsync e o resumo ${resumo} no scripts/urgencia_casos.json dos dois`);
+  for (const f of casos.urgente) if (urgente(f) !== true) erros.push(`a lista de urgência do 40 não reconhece "${f}"`);
+  for (const f of casos.comum) if (urgente(f) !== false) erros.push(`a lista de urgência do 40 toma "${f}" por urgência`);
   return erros;
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const e = conferir(); e.forEach(x => console.log('✗ ' + x));
-  console.log(e.length ? `${e.length} de ${CASOS.length} casos falharam.` : `A trava do mini teste: ${CASOS.length} casos certos.`); process.exit(e.length ? 1 : 0);
+  console.log(e.length ? `${e.length} de ${CASOS.length} casos falharam.` : `A trava do mini teste: ${CASOS.length} casos certos, e a lista de urgência.`); process.exit(e.length ? 1 : 0);
 }
