@@ -434,7 +434,7 @@ avisos.
 - **Central:** Saúde do sistema.
 - **Workflows:** 00 (Aplicar SQL), 01 (Alerta de erro), 02 (Avisos).
 - **Banco:** `config_segredos`, `deploy_sql`, `conferencias_sql`, `estado_workflows`, `central_avisos`,
-  `central_falhas`; funções `rx_aplicar_sql`, `rx_publicacao`, `rx_central_aviso_gravar`, `rx_central_falha_gravar`,
+  `central_falhas`; funções `rx_aplicar_sql`, `rx_publicacao`, `rx_central_aviso_gravar`, `rx_central_falha_registrar`,
   `rx_push_*`.
 - **Repositório:** as Actions (`conferir`, `publicar`, `backup`, `central`, `etiquetas`), `scripts/` daqui
   (`verificar.mjs`, `rodar_testes.mjs`, `rodar_cenarios.mjs`, `simular_workflow.mjs`, a publicação e o backup) e, no

@@ -106,7 +106,7 @@ sequenceDiagram
   participant A as Asaas
   participant C as Clínica (e-mail)
   S->>N: 20 lead e aceite (contratado)
-  S->>N: 30 /cobrar-agora e /link-pagamento
+  N->>N: 30 cobra (a cada 15 min; pelo painel, o 24 chama /cobrar-agora)
   N->>A: cliente e assinatura
   N->>C: comprovante e link de pagamento
   A->>N: 30 pagamento confirmado → Pago
@@ -120,7 +120,7 @@ sequenceDiagram
 | Origem | Destino | O que passa |
 |---|---|---|
 | `contratar.html` | 20 | Lead (etapa 1) e aceite (`modalidade = 'contratado'`, `status = 'Aceite registrado'`). Plano e preço decididos pelo servidor. |
-| `contratar.html` | 30 | Pede a cobrança na hora e espera o link para mostrar "Pagar agora" (o relógio de 15 min cobre se falhar). |
+| 24 (painel) | 30 | "Escolher o plano" ou pagar o teste pede a cobrança na hora (`/cobrar-agora`); o link vai ao e-mail da conta (o relógio de 15 min cobre se falhar). |
 | 30 | Asaas, e-mail | Cliente e assinatura (mensal ou anual); a Implantação completa, se a clínica a marcou, vai junto da primeira cobrança (DEC-182; a cobrança avulsa 7 dias depois do go-live ficou só para quem contratou do jeito antigo). |
 | Asaas | 30 | 1º pagamento confirmado (valor conferido) → `status = 'Pago'`. |
 | 21 → 22 → 23 | Clínica | Link do onboarding (7 dias), formulário (conteúdo, grade, FAQ, aprovação do responsável técnico), conexão do WhatsApp; no go-live, `ativo = 'SIM'`, `status = 'Ativo'` e o link do painel. |
