@@ -12653,8 +12653,8 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
 - **Mapa:** [banco](mapa/banco.md)
 
 ### DEC-494
-**Os Termos v19 e a Política v44: as cópias de segurança e a aprovação do responsável técnico como são**
-- **Data:** 24/12/2026.
+**Os Termos 2027-01-v19 e a Política 2027-01-v44: as cópias de segurança e a aprovação do responsável técnico como são**
+- **Data:** 23/12/2026 (o ok do Jean ao texto); publicada em 04/01/2027, para o aviso não sair nas festas.
 - **Contexto:** a Cláusula 6.5 dizia que a RXSync avisaria "quando passar a manter cópias de segurança", mas a VPS inteira já é copiada
   toda semana pelo serviço da Hostinger (saas-standards ADR 0012, item 4; [DEC-224](#dec-224): duas semanas de cópias). E a aprovação do
   responsável técnico, opcional desde a [DEC-335](#dec-335) e a [DEC-339](#dec-339), ainda aparecia como obrigatória na Política (seção 5) e
@@ -12699,6 +12699,10 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
   - **o ambiente de teste** do painel não abre chamado; o mini teste do site (40) não passa por aqui;
   - **a hora da volta:** a `rx_chamados_painel` só diz quando a assistente volta no chamado em que ela parou (`equipe_avisada`). No
     deste caminho e no do arquivo, o painel diz "a assistente continua respondendo", que é o que acontece;
+  - **o título em Hoje** (Jean, 23/12/2026, no site): o chamado cujos motivos são só o do arquivo que ela não lê, só o deste
+    caminho, ou os dois juntos, diz "Esperando a equipe: (nome)", porque o paciente não pediu ninguém; com qualquer outro motivo junto,
+    e nos demais, diz "Pediu para falar com alguém: (nome)"; o urgente não muda. O painel reconhece pelos motivos inteiros do `sql/128`, do `sql/245` e do `sql/283`: quem
+    mudar um desses textos muda junto o `painel/fonte/06_hoje.js` do `rxsync`;
   - **a falha em série da leitura** ([DEC-437](#dec-437)) conta também o áudio que voltou sem texto, o documento ilegível e o que não
     baixou do Chatwoot. O limite é o mesmo: 3 seguidas, somando as clínicas, um aviso por dia e por tipo na Central, só com a contagem.
 - **Por quê:** ninguém pode ficar esperando por uma falha que nem o paciente nem a clínica veem.
