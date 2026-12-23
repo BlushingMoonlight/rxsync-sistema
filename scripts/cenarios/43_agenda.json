@@ -1,0 +1,23 @@
+{
+  "_sobre": "Workflow 43 (sql/274, DEC-486): a ação da Maria que venceu volta com o retrato, sem telefone. (antes: psql -c \"INSERT INTO config_segredos (nome, valor) VALUES ('maria_saida_chave_sha256', encode(sha256(convert_to(repeat('k', 64), 'UTF8')), 'hex')), ('maria_estado_chave_sha256', encode(sha256(convert_to(repeat('e', 64), 'UTF8')), 'hex')) ON CONFLICT (nome) DO UPDATE SET valor = EXCLUDED.valor\" -c \"UPDATE central_config SET valor = 'SIM' WHERE chave = 'crm_maria'\" -c \"INSERT INTO crm_leads (chave, da_maria, telefone, origem, base_legal, veio_sozinha, acao_id, acao, acao_em) VALUES ('t5500900000101', true, '5500900000101', 'escreveu_primeiro', 'pedido_do_titular', true, 9001, 'retorno', '2026-12-01')\")",
+  "inicio": "Webhook (agenda do CRM)",
+  "itens": [
+    {
+      "body": {
+        "tipo": "agenda",
+        "ate": "2026-12-23"
+      },
+      "headers": {
+        "x-ml-chave": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+      }
+    }
+  ],
+  "_espera": [
+    "Código da resposta: 200",
+    "\"acao_id\":9001",
+    "LEAD-000001"
+  ],
+  "_nao_espera": [
+    "5500900000101"
+  ]
+}

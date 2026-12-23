@@ -2,9 +2,9 @@
   "openapi": "3.0.3",
   "info": {
     "title": "API da RXSync para a Maria",
-    "version": "1.0.0",
+    "version": "1.2.0",
     "x-dono": "rxsync-sistema",
-    "description": "O que a Maria pode contar e perguntar à RXSync (ADR 0014 e ADR 0026 do saas-standards; DEC-464). Dentro da v1 só se acrescenta; o que quebra vira a v2, com as duas no ar. Quem recebe aceita o campo novo antes de quem envia mandar. O que a RXSync manda à Maria (os eventos, a consulta e o conhecimento) está no contrato dela: docs/api/maria.v1.json do marialuisa-sistema. A API das clínicas Enterprise é outra (docs/api.md). O caminho começa no endereço do n8n da RXSync."
+    "description": "O que a Maria pode contar e perguntar à RXSync, também no CRM dos leads (DEC-486) (ADR 0014 e ADR 0026 do saas-standards; DEC-464). Dentro da v1 só se acrescenta; o que quebra vira a v2, com as duas no ar. Quem recebe aceita o campo novo antes de quem envia mandar. O que a RXSync manda à Maria (os eventos, a consulta e o conhecimento) está no contrato dela: docs/api/maria.v1.json do marialuisa-sistema. A API das clínicas Enterprise é outra (docs/api.md). O caminho começa no endereço do n8n da RXSync."
   },
   "tags": [
     {
@@ -20,7 +20,7 @@
         "tags": ["contar"],
         "summary": "A pessoa pediu para parar ou para ser esquecida",
         "security": [{"chave_escrita": []}],
-        "description": "A RXSync para de mandar à Maria tudo desta pessoa, também por outro código com o mesmo telefone, e não apaga o cadastro. O código que ela não conhece recebe 202 e nada muda. Até 60 por minuto e 16 KB.",
+        "description": "A RXSync para de mandar à Maria tudo desta pessoa, também por outro código com o mesmo telefone, e não apaga o cadastro. O código que ela não conhece recebe 202 e nada muda. Até 60 por minuto e 16 KB. Com o CRM ligado (DEC-486), a ref_externa aceita também o LEAD-, e os dados da pessoa saem do CRM e das fontes do site na hora.",
         "x-feito-em": {"arquivo": "n8n/46 - Site - Pessoa que saiu da Maria.json"},
         "requestBody": {"required": true, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/PessoaSaiu"}}}},
         "responses": {
@@ -90,7 +90,7 @@
         "tags": ["perguntar"],
         "summary": "Quem é e em que etapa está uma clínica ou um lead",
         "security": [{"chave_leitura": []}],
-        "description": "A Maria pergunta antes de agir por iniciativa própria. A resposta tem até 1 KB, sem nome, contato, documento, paciente, conversa nem valor. Até 60 por minuto; o mesmo código, 1 a cada 10 segundos. Cada pergunta fica registrada 90 dias, sem a resposta.",
+        "description": "A Maria pergunta antes de agir por iniciativa própria. A resposta tem até 1 KB, sem nome, contato, documento, paciente, conversa nem valor. Até 60 por minuto; o mesmo código, 1 a cada 10 segundos. Cada pergunta fica registrada 90 dias, sem a resposta. Com o CRM ligado (DEC-486), a ref aceita também o LEAD-.",
         "x-feito-em": {"arquivo": "n8n/49 - Site - Estado para a Maria.json"},
         "requestBody": {"required": true, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Pergunta"}}}},
         "responses": {
@@ -108,6 +108,74 @@
             "description": "Passou do limite; tente_depois_s diz quando",
             "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Erro"}}}
           },
+          "503": {
+            "description": "Desligado, ou o banco fora do ar: tente de novo",
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Erro"}}}
+          }
+        }
+      }
+    },
+    "/webhook/maria/crm": {
+      "post": {
+        "operationId": "escreverNoCrm",
+        "tags": ["contar"],
+        "summary": "A pessoa, o que aconteceu, a ação adiada e o preço combinado",
+        "security": [{"chave_escrita": []}],
+        "description": "Só o fato e a hora, nunca o texto da conversa. Uma ação, uma mensagem: o acao_id é único dos dois lados. Até 120 por minuto e 4 KB. Desligada sem a chave crm_maria.",
+        "x-feito-em": {"arquivo": "n8n/42 - Site - CRM escrito pela Maria.json"},
+        "requestBody": {"required": true, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/PedidoDoCrm"}}}},
+        "responses": {
+          "200": {
+            "description": "O mesmo evento com o mesmo conteúdo: já estava",
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/CrmRecebido"}}}
+          },
+          "202": {"description": "Gravado", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/CrmRecebido"}}}},
+          "400": {
+            "description": "Campo faltando, a mais ou fora do formato; campo diz qual",
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Erro"}}}
+          },
+          "401": {"description": "Chave errada", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Erro"}}}},
+          "403": {
+            "description": "tipo_nao_permitido; ou procurados_desligado: quem a Maria procurou ainda não entra, e nada foi guardado (ela não repete: manda na carga)",
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Erro"}}}
+          },
+          "404": {
+            "description": "O código não existe: ela manda o crm.contato e repete uma vez",
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Erro"}}}
+          },
+          "409": {
+            "description": "evento_id_repetido (não repete); ou versao_velha: o fato ficou gravado, a próxima ação não, e vale o retrato que volta",
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/CrmConflito"}}}
+          },
+          "410": {
+            "description": "A pessoa pediu para sair: ela apaga o que tem e não manda mais",
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Erro"}}}
+          },
+          "429": {"description": "Passou do limite", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Erro"}}}},
+          "503": {
+            "description": "Desligado, ou o banco fora do ar: tente de novo",
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Erro"}}}
+          }
+        }
+      }
+    },
+    "/webhook/maria/crm/agenda": {
+      "post": {
+        "operationId": "lerAgendaDoCrm",
+        "tags": ["perguntar"],
+        "summary": "As ações da Maria que vencem, e a conferência dos dois lados",
+        "security": [{"chave_leitura": []}],
+        "description": "agenda: até 50 ações do dono maria, de leads abertos. conferir: até 500 códigos com a versão. Sem nome, contato nem nota. Estar na agenda não é licença para escrever: as travas são dela. Até 60 por minuto, somado ao estado.",
+        "x-feito-em": {"arquivo": "n8n/43 - Site - Agenda do CRM para a Maria.json"},
+        "requestBody": {"required": true, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/PedidoDaAgenda"}}}},
+        "responses": {
+          "200": {"description": "A agenda ou a lista", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Agenda"}}}},
+          "400": {
+            "description": "Campo faltando, a mais ou fora do formato",
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Erro"}}}
+          },
+          "401": {"description": "Chave errada", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Erro"}}}},
+          "429": {"description": "Passou do limite", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Erro"}}}},
           "503": {
             "description": "Desligado, ou o banco fora do ar: tente de novo",
             "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Erro"}}}
@@ -261,6 +329,11 @@
             "description": "O nome por extenso: Aguardando dados, Em implantação, Em teste, No ar, Teste encerrado, Suspensa, Congelada, Cancelada, Dados apagados. Fica enquanto a Maria o ler; para decidir, use o etapa_codigo."
           },
           "consultado_em": {"type": "string", "description": "A hora de Brasília da resposta"},
+          "agenda_volta_em": {
+            "type": "string",
+            "nullable": true,
+            "description": "O primeiro dia de atendimento, quando a clínica está fechada fora do comum: recesso, férias ou feriado (AAAA-MM-DD, sempre depois de hoje e até 60 dias). Vazio: atende hoje, é só a folga de toda semana ou não tem agenda. Desde a 1.2.0 (DEC-489)."
+          },
           "plano": {"type": "string", "description": "O nome mostrado do plano; não serve para decidir"},
           "teste_fim": {"type": "string", "nullable": true, "description": "O último dia do teste grátis; vazio fora dele (AAAA-MM-DD)"},
           "whatsapp_conectado": {"type": "boolean"},
@@ -293,10 +366,323 @@
             "description": "A etapa do funil: sem_resposta, conversa, teste, contratou ou encerrado. Fica enquanto a Maria a ler; para decidir, use o etapa_codigo."
           },
           "consultado_em": {"type": "string", "description": "A hora de Brasília da resposta"},
+          "agenda_volta_em": {
+            "type": "string",
+            "nullable": true,
+            "description": "O mesmo da clínica, quando o lead já tem conta (AAAA-MM-DD, sempre depois de hoje e até 60 dias). Vazio: atende hoje, é só a folga de toda semana ou não tem agenda. Desde a 1.2.0 (DEC-489)."
+          },
           "maria_ultimo": {"type": "string", "nullable": true, "description": "O último estado que a Maria contou deste código"},
           "maria_ultimo_em": {"type": "string", "nullable": true, "description": "Quando, com o fuso"},
           "tem_conta": {"type": "boolean"},
           "parou": {"type": "boolean", "description": "A pessoa pediu para parar"}
+        }
+      },
+      "CrmContato": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["versao", "tipo", "evento_id", "ocorrido_em", "pessoa", "dados"],
+        "properties": {
+          "versao": {"type": "integer", "enum": [1]},
+          "tipo": {"type": "string", "enum": ["crm.contato"]},
+          "evento_id": {
+            "type": "string",
+            "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+            "description": "Gerado pela Maria ao gravar, e o mesmo em todo reenvio"
+          },
+          "ocorrido_em": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})$",
+            "description": "Quando aconteceu, com o fuso"
+          },
+          "pessoa": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["telefone"],
+            "properties": {
+              "telefone": {"type": "string", "pattern": "^55\\d{10,11}$", "description": "Só dígitos, com o 55"},
+              "nome": {"type": "string", "nullable": true, "maxLength": 120},
+              "clinica": {"type": "string", "nullable": true, "maxLength": 120},
+              "cidade": {"type": "string", "nullable": true, "maxLength": 120},
+              "especialidade": {"type": "string", "nullable": true, "maxLength": 120}
+            }
+          },
+          "dados": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["origem", "base_legal"],
+            "properties": {
+              "origem": {
+                "type": "string",
+                "enum": ["procurada", "site", "chat", "cadastro", "teste_ao_vivo", "demonstracao", "indicacao", "escreveu_primeiro"],
+                "description": "procurada: a Maria escreveu primeiro"
+              },
+              "origem_detalhe": {"type": "string", "nullable": true, "enum": ["google", "instagram", "site", "indicacao", "outro", null]},
+              "base_legal": {"type": "string", "enum": ["legitimo_interesse", "pedido_do_titular", "consentimento", "contrato"]},
+              "ref_externa": {"type": "string", "nullable": true, "maxLength": 100, "description": "O código que a RXSync mandou no evento desta pessoa"},
+              "junto_de": {
+                "type": "string",
+                "nullable": true,
+                "pattern": "^LEAD-\\d{6,18}$",
+                "description": "A outra pessoa da mesma clínica: a previsão conta só a primeira"
+              },
+              "carga": {"type": "boolean", "nullable": true, "description": "Quem já existia dos dois lados: nenhuma ação nasce vencida"}
+            }
+          }
+        }
+      },
+      "CrmAtividade": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["versao", "tipo", "evento_id", "ocorrido_em", "lead", "dados"],
+        "properties": {
+          "versao": {"type": "integer", "enum": [1]},
+          "tipo": {"type": "string", "enum": ["crm.atividade"]},
+          "evento_id": {
+            "type": "string",
+            "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+            "description": "Gerado pela Maria ao gravar, e o mesmo em todo reenvio"
+          },
+          "ocorrido_em": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})$",
+            "description": "Quando aconteceu, com o fuso"
+          },
+          "lead": {"type": "string", "pattern": "^LEAD-\\d{6,18}$", "description": "O código da pessoa no CRM da RXSync"},
+          "dados": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["quem", "o_que"],
+            "properties": {
+              "quem": {"type": "string", "enum": ["maria", "pessoa"]},
+              "o_que": {
+                "type": "string",
+                "enum": ["escreveu", "passou_ao_jean", "fim_das_tentativas", "respondeu", "so_robo", "sem_interesse", "agora_nao"],
+                "description": "Da Maria: escreveu, passou_ao_jean, fim_das_tentativas. Da pessoa: os outros"
+              },
+              "assunto": {
+                "type": "string",
+                "nullable": true,
+                "enum": ["abertura", "retorno", "duvida", "preco", "link", "teste", "configuracao", "fim_do_teste", "outro", null]
+              },
+              "tentativa": {"type": "integer", "nullable": true, "minimum": 0},
+              "tentativas_max": {"type": "integer", "nullable": true, "minimum": 0},
+              "acao_feita": {"type": "integer", "nullable": true, "description": "O acao_id que esta atividade fechou"},
+              "proxima": {
+                "type": "object",
+                "nullable": true,
+                "additionalProperties": false,
+                "required": ["acao", "dono", "em"],
+                "properties": {
+                  "acao": {
+                    "type": "string",
+                    "enum": [
+                      "abrir",
+                      "responder",
+                      "retorno",
+                      "mandar_link",
+                      "ajudar_a_configurar",
+                      "voltar_a_falar",
+                      "conferir_pagamento",
+                      "ligar",
+                      "outra"
+                    ]
+                  },
+                  "dono": {"type": "string", "enum": ["maria", "jean"]},
+                  "em": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$"}
+                }
+              },
+              "motivo": {
+                "type": "string",
+                "nullable": true,
+                "enum": ["nao_quis", "preco", "ja_tem_outro", "falta_funcao", "nao_e_o_publico", null],
+                "description": "Só no sem_interesse"
+              },
+              "versao_lida": {
+                "type": "integer",
+                "nullable": true,
+                "minimum": 0,
+                "description": "A versão do retrato que ela tinha; obrigatória com proxima ou acao_feita"
+              },
+              "carga": {"type": "boolean", "nullable": true}
+            }
+          }
+        }
+      },
+      "CrmAdiada": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["versao", "tipo", "evento_id", "ocorrido_em", "lead", "dados"],
+        "properties": {
+          "versao": {"type": "integer", "enum": [1]},
+          "tipo": {"type": "string", "enum": ["crm.adiada"]},
+          "evento_id": {
+            "type": "string",
+            "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+            "description": "Gerado pela Maria ao gravar, e o mesmo em todo reenvio"
+          },
+          "ocorrido_em": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})$",
+            "description": "Quando aconteceu, com o fuso"
+          },
+          "lead": {"type": "string", "pattern": "^LEAD-\\d{6,18}$", "description": "O código da pessoa no CRM da RXSync"},
+          "dados": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["acao_id", "motivo"],
+            "properties": {
+              "acao_id": {"type": "integer"},
+              "motivo": {
+                "type": "string",
+                "enum": ["prospeccao_pausada", "fora_do_horario", "recesso", "limite_do_dia", "segurada", "parar_tudo", "numero_da_assistente"]
+              }
+            }
+          }
+        }
+      },
+      "CrmPreco": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["versao", "tipo", "evento_id", "ocorrido_em", "lead", "dados"],
+        "properties": {
+          "versao": {"type": "integer", "enum": [1]},
+          "tipo": {"type": "string", "enum": ["crm.preco"]},
+          "evento_id": {
+            "type": "string",
+            "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+            "description": "Gerado pela Maria ao gravar, e o mesmo em todo reenvio"
+          },
+          "ocorrido_em": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})$",
+            "description": "Quando aconteceu, com o fuso"
+          },
+          "lead": {"type": "string", "pattern": "^LEAD-\\d{6,18}$", "description": "O código da pessoa no CRM da RXSync"},
+          "dados": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["valor"],
+            "properties": {
+              "valor": {"type": "number", "nullable": true, "minimum": 0.01, "maximum": 100000, "description": "Por mês, em reais; nulo tira o combinado"},
+              "plano": {"type": "string", "nullable": true, "enum": ["essencial", "gestao", "enterprise", null]},
+              "ciclo": {"type": "string", "nullable": true, "enum": ["mensal", "anual", null]}
+            }
+          }
+        }
+      },
+      "PedidoDoCrm": {
+        "oneOf": [
+          {"$ref": "#/components/schemas/CrmContato"},
+          {"$ref": "#/components/schemas/CrmAtividade"},
+          {"$ref": "#/components/schemas/CrmAdiada"},
+          {"$ref": "#/components/schemas/CrmPreco"}
+        ],
+        "discriminator": {
+          "propertyName": "tipo",
+          "mapping": {
+            "crm.contato": "#/components/schemas/CrmContato",
+            "crm.atividade": "#/components/schemas/CrmAtividade",
+            "crm.adiada": "#/components/schemas/CrmAdiada",
+            "crm.preco": "#/components/schemas/CrmPreco"
+          }
+        }
+      },
+      "Retrato": {
+        "type": "object",
+        "description": "O lead inteiro, sem nome nem contato. Só vale por cima do que ela tem se a versao for maior. Código que ela não conhece: não age e avisa.",
+        "required": [
+          "lead",
+          "versao",
+          "relacao",
+          "etapa_codigo",
+          "motivo_codigo",
+          "temperatura",
+          "dono",
+          "acao_id",
+          "acao",
+          "acao_em",
+          "teste_fim",
+          "preco_combinado",
+          "cliente_id"
+        ],
+        "properties": {
+          "lead": {"type": "string"},
+          "versao": {"type": "integer"},
+          "relacao": {"type": "string", "description": "cliente ou lead"},
+          "etapa_codigo": {
+            "type": "string",
+            "description": "Lead: perdido, fechando, teste, conversa, chegou, procurado. Cliente: em_dia, atrasada, suspensa, pausada, congelada, saindo"
+          },
+          "motivo_codigo": {
+            "type": "string",
+            "nullable": true,
+            "description": "Só em perdido: nao_quis, sem_resposta, preco, ja_tem_outro, falta_funcao, nao_e_o_publico, teste_encerrado, cancelou"
+          },
+          "temperatura": {"type": "string", "description": "quente, morno ou frio"},
+          "dono": {"type": "string", "description": "maria ou jean"},
+          "acao_id": {"type": "integer", "nullable": true},
+          "acao": {"type": "string", "nullable": true},
+          "acao_em": {"type": "string", "nullable": true},
+          "teste_fim": {"type": "string", "nullable": true},
+          "preco_combinado": {"type": "number", "nullable": true, "description": "O que ela mandou no crm.preco"},
+          "cliente_id": {"type": "string", "nullable": true}
+        }
+      },
+      "CrmRecebido": {
+        "type": "object",
+        "required": ["recebido", "evento_id", "duplicado", "lead", "retrato"],
+        "properties": {
+          "recebido": {"type": "boolean"},
+          "evento_id": {"type": "string"},
+          "duplicado": {"type": "boolean"},
+          "lead": {"type": "string"},
+          "novo": {"type": "boolean", "description": "Só no crm.contato"},
+          "retrato": {"$ref": "#/components/schemas/Retrato"}
+        }
+      },
+      "CrmConflito": {
+        "type": "object",
+        "required": ["erro"],
+        "properties": {
+          "erro": {"type": "string", "description": "evento_id_repetido ou versao_velha"},
+          "evento_id": {"type": "string"},
+          "lead": {"type": "string"},
+          "retrato": {"$ref": "#/components/schemas/Retrato"}
+        }
+      },
+      "PedidoDaAgenda": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["tipo"],
+        "properties": {
+          "tipo": {"type": "string", "enum": ["agenda", "conferir"]},
+          "ate": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$", "description": "Só na agenda, obrigatório; depois de hoje, vale hoje"},
+          "depois_de": {"type": "string", "nullable": true, "pattern": "^LEAD-\\d{6,18}$", "description": "Só no conferir: o último da página anterior"}
+        }
+      },
+      "Agenda": {
+        "type": "object",
+        "required": ["tipo", "mais", "consultado_em"],
+        "properties": {
+          "tipo": {"type": "string"},
+          "ate": {"type": "string"},
+          "acoes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "acao_id": {"type": "integer"},
+                "lead": {"type": "string"},
+                "acao": {"type": "string"},
+                "em": {"type": "string"},
+                "retrato": {"$ref": "#/components/schemas/Retrato"}
+              }
+            }
+          },
+          "leads": {"type": "array", "items": {"type": "object", "properties": {"lead": {"type": "string"}, "versao": {"type": "integer"}}}},
+          "total": {"type": "integer"},
+          "mais": {"type": "boolean"},
+          "consultado_em": {"type": "string"}
         }
       }
     }

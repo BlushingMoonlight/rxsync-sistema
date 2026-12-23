@@ -67,13 +67,35 @@ Jean ter o código, e as fontes (Figtree e Inter) servidas do próprio site, sem
 |---|---|---|---|---|---|---|
 | 40 | Site - Mini teste | webhooks `POST /mini-teste-iniciar` e `POST /mini-teste-mensagem` (`index.html`) | `mini_teste`, `avisos_internos_dia` | `mini_teste`, `avisos_internos_dia` | 02 | OpenAI |
 | 41 | Site - E-mail e formulário | webhooks `POST /email-recebido` (Resend), `POST /formulario-site` (`index.html`); a cada 10 minutos (o e-mail da AVX) | `config_segredos` (pela função da assinatura) | `pedidos_demonstracao` (`rx_central_pedido_gravar`) | 02 | Resend |
+| 42 | Site - CRM escrito pela Maria | webhook `POST /maria/crm` (a Maria, com o cabeçalho `x-ml-chave`, a mesma do 46 e do 48) | `config_segredos` (o SHA-256 da chave), `central_config` (`crm_maria`, `crm_procurados`), `maria_bloqueados`, `cadastro` e as fontes dos leads (`rx_crm_sincronizar`) | `crm_leads`, `crm_atividades`, `crm_recebidos`, `crm_etapas_resultado` (`rx_crm_receber`, `sql/274`) | — | — (desligado: 503 até o `SIM`, DEC-486) |
+| 43 | Site - Agenda do CRM para a Maria | webhook `POST /maria/crm/agenda` (a Maria, com a chave de leitura, a mesma do 49) | `config_segredos`, `central_config` (`crm_maria`), `crm_leads` (`rx_crm_agenda`, `sql/274`) | `maria_estado_registro` (o limite, somado ao do 49) e o CRM acertado com os fatos | — | — (desligado: 503 até o `SIM`, DEC-486) |
 | 44 | Site - Avisar a Maria | todo minuto | `maria_saida`, `config_segredos` (`rx_maria_saida_lote`); `chat_pedidos` (`rx_chat_atrasados`, `sql/125`); `central_config`, `config_segredos`, `maria_saida` (`rx_chat_queda_aviso`, `sql/145`) | `maria_saida` (`rx_maria_saida_resultado`, que também apaga a dúvida do pedido do chat entregue); `estado_workflows` (`44_chat_queda`, a hora do último aviso da queda) | 02 (a falha, sem dado pessoal; o pedido do chat não entregue em 10 minutos, em Vendas, com a dúvida e sem o contato; o chat fora do ar pela fila parada, em Alertas, uma vez por hora, sem dado pessoal, DEC-293) | a API da Maria (`/webhook/api/v1/eventos`), desligada até o Jean ligar (DEC-260) |
 | 45 | Site - Chat da Maria | webhook `POST /chat-maria` (a janela do chat em `assets/chat-maria.js`) | `central_config`, `config_segredos`, `maria_saida` (`rx_chat_estado`); `central_acesso` (o e-mail do Jean) | `chat_pedidos` e, com a Maria atendendo, `maria_saida` (`rx_chat_pedido_gravar`, `sql/125`) | 02 (Vendas: com a Maria, sem a dúvida; na reserva, com a dúvida, Q-CM-7) | Resend (na reserva, um e-mail ao Jean sem dado pessoal, dentro do teto do dia, DEC-267) |
 | 46 | Site - Pessoa que saiu da Maria | webhook `POST /maria/saida` (a Maria, com o cabeçalho `x-ml-chave`) | `config_segredos` (o SHA-256 da chave), `cadastro`, `mini_teste`, `pedidos_demonstracao`, `chat_pedidos` (o telefone de quem tem o código) | `maria_saiu_recebidos`, `maria_bloqueados`, `maria_saida` (o que ia à pessoa desiste) (`rx_maria_pessoa_saiu`, `sql/134`) | — | — (nasce desligado: 503 até o Jean gerar a chave, DEC-278) |
 | 48 | Site - Lead atualizado pela Maria | webhook `POST /maria/lead` (a Maria, com o cabeçalho `x-ml-chave`, a mesma do 46) | `config_segredos` (o SHA-256 da chave), `central_config` (`maria_lead_atualizado`), as fontes dos leads (`rx_maria_ref_telefone`, `rx_leads`) | `maria_lead_eventos`, `leads_marcas` (a marca da Maria) (`rx_maria_lead_atualizado`, `sql/182`) | — | — (nasce desligado: 503 até o `SIM`, DEC-341) |
-| 49 | Site - Estado para a Maria | webhook `POST /maria/estado` (a Maria, com o cabeçalho `x-ml-chave`: a chave de leitura, separada da do 46 e do 48) | `config_segredos` (o SHA-256 da chave de leitura), `central_config` (`maria_estado`), `maria_saida` e `maria_bloqueados` (quem ela conhece), `cadastro`, `central_whatsapp`, `uso_mensagens`, `conta_exclusoes`, o funil dos leads (`rx_leads_funil`) e `maria_lead_eventos` (`rx_maria_estado`, só leitura, `sql/225`; a `relacao` e o `etapa_codigo`, `sql/260`, DEC-463) | `maria_estado_registro` (a hora, o tipo, o código e o resultado; `rx_maria_estado_pedido`) | — | — (ligado pelo `sql/227`, DEC-413; antes, 503 até o `SIM`, DEC-410) |
+| 49 | Site - Estado para a Maria | webhook `POST /maria/estado` (a Maria, com o cabeçalho `x-ml-chave`: a chave de leitura, separada da do 46 e do 48) | `config_segredos` (o SHA-256 da chave de leitura), `central_config` (`maria_estado`), `maria_saida` e `maria_bloqueados` (quem ela conhece), `cadastro`, `central_whatsapp`, `uso_mensagens`, `conta_exclusoes`, o funil dos leads (`rx_leads_funil`) e `maria_lead_eventos` (`rx_maria_estado`, só leitura, `sql/225`; a `relacao` e o `etapa_codigo`, `sql/260`, DEC-463; o `agenda_volta_em`, com a `grade_horarios`, a `grade_medicos`, os bloqueios e os feriados, `sql/278`, DEC-489) | `maria_estado_registro` (a hora, o tipo, o código e o resultado; `rx_maria_estado_pedido`) | — | — (ligado pelo `sql/227`, DEC-413; antes, 503 até o `SIM`, DEC-410) |
 | 47 | Site - Retomada do cadastro | de 15 em 15 minutos; webhook `POST /retomada/parar` (a `parar-de-receber.html` e o `List-Unsubscribe`) | `cadastro`, `conta_codigos`, `estado_workflows` (o 25 e a retomada), `retomada_parar`, `maria_bloqueados`, a API da Maria (`/webhook/api/v1/leads`) | o Resend (o e-mail), `retomada_envios`, `retomada_links`, `retomada_parar`, `maria_saida` (o conectar) (`sql/153`) | o 02 ("Notificar (retomada)") | — (nasce desligado: as chaves `retomada_*` da `central_config`, DEC-303) |
 O 42 (Site - Datalog da demo) existia só pela demonstração do antigo cliente Enterprise e saiu com ela (DEC-221, #267).
+
+## 42 e 43: o CRM dos leads com a Maria (sql/273 e sql/274, DEC-485 e DEC-486)
+
+Desligado: as chaves `crm_maria` e `crm_procurados` nascem em `NAO` e só mudam por SQL num PR, as duas só com a Política v43 no ar.
+
+```mermaid
+flowchart TD
+  M[Maria] -->|POST /maria/crm: a pessoa, o que aconteceu, a ação adiada, o preço| E[42]
+  E -->|rx_crm_receber: chave, campos, limite, repetido, versão| C[(crm_leads e crm_atividades)]
+  E -->|o LEAD- e o retrato, com a versão| M
+  F[O site, a conta, o pagamento] -->|a cada 5 minutos e ao abrir a tela: rx_crm_sincronizar| C
+  J[Jean, na Central: 04] <-->|rx_central_crm| C
+  C -->|crm.mudou e crm.saiu, pela maria_saida| W[44] --> M
+  M -->|POST /maria/crm/agenda: o que vence hoje e é meu?| L[43] --> C
+  M -->|pare ou esquecer| S[46] -->|apaga o lead e o contato nas fontes| C
+```
+
+- **A etapa sai dos fatos**, numa função só (`rx_crm_pessoas`); a Maria e a Central nunca escrevem a etapa, só o que aconteceu.
+- **Quem a Maria procurou** (a origem `procurada`, ou a base `legitimo_interesse`) recebe 403 `procurados_desligado` até a Política v43.
+- **O contrato** das cinco portas (42, 43, 46, 48 e 49): [`api/rxsync-maria.v1.json`](../api/rxsync-maria.v1.json).
 
 ## 40: mini teste da assistente
 
@@ -289,7 +311,7 @@ flowchart LR
   N --> G
 ```
 
-O contrato das três portas (46, 48 e 49): [`api/rxsync-maria.v1.json`](../api/rxsync-maria.v1.json) (DEC-464).
+O contrato das portas da Maria (com o 42 e o 43): [`api/rxsync-maria.v1.json`](../api/rxsync-maria.v1.json) (DEC-464).
 
 Quem é cliente e em que etapa está (`sql/260`, DEC-463), em código que não muda com o nome da tela:
 
@@ -301,6 +323,9 @@ Quem é cliente e em que etapa está (`sql/260`, DEC-463), em código que não m
 | `lead` | `teste` | teste grátis, também o encerrado há até 15 dias |
 | `lead` | `fechando` | escolheu o plano ou tem a cobrança criada, e nenhuma mensalidade confirmada |
 | `lead` | `perdido` | encerrado, sem interesse, cancelou ou saiu |
+
+E o `agenda_volta_em` (`sql/278`, DEC-489): o primeiro dia de atendimento, quando a clínica (ou a do lead com conta) está fechada por recesso,
+férias ou feriado; vazio quando atende hoje, na folga de toda semana e sem agenda. A Maria espera esse dia para o retorno e o check-in.
 
 | Resposta | Quando |
 |---|---|
@@ -851,7 +876,10 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-348](../decisoes.md#dec-348) · Liga o aviso à Maria de quem criou a conta e parou no meio do cadastro (`sql/191`): o `onboarding.parado` na `maria_eventos` e a chave `retomada_maria_conectar`
 - [DEC-291](../decisoes.md#dec-291) · O chat do site ligado do lado da RXSync (`sql/144`, o último da ordem do Merge, depois de a Maria ler a base legal: o `chat.iniciado` na `maria_eventos`); sem a caixa (`sql/143`) (a base legal do pedido do titular, `base_legal` no pedido e no `consentimento` do evento); sem o nome da Maria e sem "assistente virtual" na janela ("RXSync" e "Atendimento automatizado"); sem o atalho para o chat da equipe; fora do ar, o formulário de contato (numa aba nova nas páginas com `data-chat-fora`); o estado espera 5 segundos e é perguntado de novo a cada abertura até o "sim", sem campo para escrever enquanto espera; na Central, "Pediu resposta"; Política v31 (o "pedido no chat do site" e o "chat da equipe" com nomes distintos)
 - [DEC-267](../decisoes.md#dec-267) · O e-mail do lead ao Jean com o link do lead na Central e o teto de 30 por dia, com um resumo
+- [DEC-485](../decisoes.md#dec-485) · O CRM dos leads acertado com os fatos a cada 5 minutos pelo 44, com a chave ligada
+- [DEC-486](../decisoes.md#dec-486) · Os workflows 42 e 43, o `crm.mudou` e o `crm.saiu`, e o "pare" que apaga; desligados
 - [DEC-464](../decisoes.md#dec-464) · O contrato das portas da Maria (46, 48 e 49) em `docs/api/rxsync-maria.v1.json`, conferido em todo PR
+- [DEC-489](../decisoes.md#dec-489) · O 49 responde também o `agenda_volta_em` (`sql/278`)
 - [DEC-463](../decisoes.md#dec-463) · O 49 responde também a `relacao` (cliente ou lead) e o `etapa_codigo` (`sql/260`)
 - [DEC-455](../decisoes.md#dec-455) · O cancelamento, a parada aos 14 dias e a mensalidade em atraso na `maria_eventos` (`sql/256`)
 - [DEC-279](../decisoes.md#dec-279) · Os avisos das clínicas clientes à Maria pela `maria_saida` (`sql/135`, o PR 17): 8 tipos, desligados; o 44 roda a `rx_maria_parados` uma vez por dia

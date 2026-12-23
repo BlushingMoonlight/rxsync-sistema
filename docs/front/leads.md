@@ -2,6 +2,9 @@
 
 <!-- caminhos-antigos: começo (documento de trabalho: cita os caminhos da proposta, que só existem depois do código; DEC-208) -->
 
+**O que vem depois:** o CRM dos leads ([leads-crm.md](leads-crm.md), DEC-458 a DEC-460) toma o lugar deste desenho quando o
+código dele sair.
+
 **O que é:** o desenho da visão de leads da Central RXSync, pedida pelo Jean em 04/12/2026 (DEC-261, "lead novo nunca
 mais fica sem resposta"). O caminho é o do ADR 0004 do `saas-standards` e do [método](metodo.md): o fluxo e o encaixe
 (este documento), depois a prancheta em HTML e, só com o ok do Jean, o código. É para o Jean (que aprova pelas fotos) e
