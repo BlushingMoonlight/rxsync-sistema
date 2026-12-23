@@ -5275,7 +5275,8 @@ motor (50 a 53 e o 02); 3) site: Central e `contratar.html`; 4) site: Política 
   mensagens em todos os planos" (o Enterprise é por proposta); esperar os Termos v9 para o cartão "Sua agenda ou a nossa"
   (a clínica recebe mais do que o Anexo I promete, nunca menos).
 - **Para a próxima versão dos Termos:** dizer que todos os planos podem se conectar às agendas online com integração
-  disponível (hoje o Anexo I, item 2, diz que o Essencial é "sem integração com Sistema de Gestão de terceiros").
+  disponível (o Anexo I, item 2, dizia que o Essencial é "sem integração com Sistema de Gestão de terceiros"; a v19 acertou para o
+  Reservio, [DEC-494](#dec-494)).
 - **Situação:** vigente.
 - **Código antigo:** —
 - **Origem:** proposta de texto do Jean de 03/11/2026, com as 8 escolhas e as correções aprovadas no chat.
@@ -12659,13 +12660,16 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
   toda semana pelo serviço da Hostinger (saas-standards ADR 0012, item 4; [DEC-224](#dec-224): duas semanas de cópias). E a aprovação do
   responsável técnico, opcional desde a [DEC-335](#dec-335) e a [DEC-339](#dec-339), ainda aparecia como obrigatória na Política (seção 5) e
   na página inicial; os Termos v18 (9.2) diziam que ela se registra no painel "a qualquer tempo", mas o servidor só aceita antes do go-live
-  (`rx_conta_minimo`, `sql/180`).
+  (`rx_conta_minimo`, `sql/180`). O Anexo I, item 2, dizia que o Essencial é "sem integração com Sistema de Gestão de terceiros", mas a
+  conexão com o Reservio funciona em todos os planos (o Jean confirmou em 23/12/2026).
 - **Decisão** (`sql/284`, com as páginas no `rxsync`):
   - **Termos 6.5:** a cópia semanal do servidor inteiro, pelo provedor; sem cópia diária, sem recuperar uma clínica em separado e sem prazo de
     restauração assumido;
   - **Termos 19.3:** o que foi eliminado sai das cópias em até 30 dias, sem outro uso até lá;
   - **Termos 9.1, 9.2 e 9.4:** a aprovação continua facultativa; no painel, até o go-live; depois dele, por escrito à RXSync, com o mesmo efeito;
   - **Política v44:** a aprovação opcional (seções 3 e 5) e as cópias (seção 8);
+  - **Termos, Anexo I, item 2:** o Essencial inclui o item 1, inclusive a Agenda RXSync, e a conexão direta com o Reservio, disponível em
+    todos os planos, sem integração com outros Sistemas de Gestão de terceiros;
   - **o aviso às clínicas** é o de sempre ([DEC-290](#dec-290)): o e-mail de 30 dias sai sozinho pelo 25 a partir do dia seguinte.
 - **O que o Jean mantém:** o serviço de cópia ligado na Hostinger, e nenhuma cópia manual do banco ([DEC-158](#dec-158)) guardada por mais de
   30 dias, senão a 19.3 deixa de ser verdade.
