@@ -1,0 +1,85 @@
+{
+  "_sobre": "Workflow 08 (DEC-492, sql/282): só a ia_nova ligada e a clínica é de cliente. Esperado: o Sonnet 5.5, como antes. Dados inventados. (antes: psql -c \"UPDATE central_config SET valor = 'SIM' WHERE chave = 'ia_claude_todas'\" -c \"UPDATE central_config SET valor = 'SIM' WHERE chave = 'ia_nova'\" -c \"UPDATE central_config SET valor = 'NAO' WHERE chave = 'ia_nova_todas'\" -c \"INSERT INTO cadastro (cliente_id, nome_exibicao, status, ativo, interna) VALUES ('CLI-T282', 'Clínica T282', 'Ativo', 'SIM', 'NAO')\")",
+  "inicio": "Pedido de outro workflow",
+  "ate": "Devolver a resposta",
+  "itens": [
+    {
+      "origem": "10",
+      "cliente_id": "CLI-T282",
+      "pedido": {
+        "messages": [
+          {
+            "role": "system",
+            "content": "Instruções fixas inventadas da assistente."
+          },
+          {
+            "role": "system",
+            "content": "O QUE VALE SÓ PARA ESTA MENSAGEM\nAgora: segunda, 10:00."
+          },
+          {
+            "role": "user",
+            "content": "Tem horário na terça?"
+          }
+        ],
+        "tools": [
+          {
+            "type": "function",
+            "function": {
+              "name": "horarios_livres",
+              "description": "Lista os horários.",
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "data_inicio": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "data_inicio"
+                ]
+              }
+            }
+          }
+        ],
+        "tool_choice": "auto",
+        "reasoning_effort": "none"
+      },
+      "estado": {
+        "volta": 0
+      }
+    }
+  ],
+  "mostrar_corpo_http": true,
+  "seguir": true,
+  "simular": {
+    "Perguntar ao Claude": [
+      {
+        "statusCode": 200,
+        "body": {
+          "model": "claude-sonnet-5-5",
+          "stop_reason": "end_turn",
+          "content": [
+            {
+              "type": "text",
+              "text": "Tenho sim: terça, às 9h ou às 14h. Qual prefere?"
+            }
+          ],
+          "usage": {
+            "input_tokens": 50,
+            "output_tokens": 5
+          }
+        }
+      }
+    ]
+  },
+  "_espera": [
+    "\"model\":\"claude-sonnet-5-5\"",
+    "Tenho sim: terça, às 9h ou às 14h. Qual prefere?",
+    "claude-sonnet-5-5 1 0"
+  ],
+  "_nao_espera": [
+    "claude-sonnet-5-6",
+    "gpt-6-luna"
+  ],
+  "_depois_sql": "SELECT modelo || ' ' || chamadas || ' ' || falhas AS uso FROM ia_uso ORDER BY modelo"
+}

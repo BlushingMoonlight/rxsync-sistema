@@ -10,13 +10,13 @@
       "typeVersion": 1,
       "position": [
         -260,
-        -420
+        -520
       ],
       "parameters": {
         "width": 560,
-        "height": 560,
+        "height": 660,
         "color": 4,
-        "content": "## 08 - Perguntar à IA (DEC-321, sql/168)\n\nChamado **só pelo 06, pelo 10 e pelo 13** (a lista de quem pode chamar, nos ajustes), com a origem, a clínica, o pedido no formato da OpenAI (o mesmo de antes) e, no 10 e no 13, o estado da volta das ferramentas, que volta como veio.\n\n**Quem responde é o banco** (`rx_ia_escolher`): o Claude (Sonnet 5.5) com a chave `ia_claude_interna` (a clínica interna e a Central) ou `ia_claude_todas` (as clínicas com os Termos v14 valendo), em Mais › Ajustes da Central; senão, a OpenAI de hoje.\n\n**A reserva (o padrão da Maria Luísa):** o crédito do Claude acabou → a reserva liga sozinha, avisa e tudo vai à OpenAI até o 09 ver o Claude de volta (de hora em hora). Outro erro do Claude → só esta mensagem vai à OpenAI (aviso uma vez por dia). A recusa do Claude não vai à OpenAI (aviso uma vez por dia).\n\n**O cache de verdade (ADR 0017, item 10):** o pedido ao Claude vai por HTTP, com o ponto de cache no fim do texto fixo e na última mensagem; o consumo (`cache_read_input_tokens` e `cache_creation_input_tokens`) vai à `ia_uso`, só números.\n\n**Não guarda execuções** (passam conversas de pacientes). A credencial do Claude é a \"API do Claude (RXSync)\" (o tipo \"Anthropic\" do n8n, `anthropicApi`), só da RXSync."
+        "content": "## 08 - Perguntar à IA (DEC-321, sql/168)\n\nChamado **só pelo 06, pelo 10 e pelo 13** (a lista de quem pode chamar, nos ajustes), com a origem, a clínica, o pedido no formato da OpenAI (o mesmo de antes) e, no 10 e no 13, o estado da volta das ferramentas, que volta como veio.\n\n**Quem responde é o banco** (`rx_ia_escolher`): o Claude (Sonnet 5.5) com a chave `ia_claude_interna` (a clínica interna e a Central) ou `ia_claude_todas` (as clínicas com os Termos v14 valendo), em Mais › Ajustes da Central; senão, a OpenAI de hoje.\n\n**Os modelos novos por chave (DEC-492, sql/282):** com a `ia_nova` (a clínica interna, a IA da Central e o mini teste; com a `ia_nova_todas` também, todas as clínicas), o Claude é o Sonnet 5.6 e a reserva, o GPT-6 Luna; se ele falhar, a pergunta vai ainda ao GPT-5.6 Luna. Desligou a `ia_nova`, a mensagem seguinte já volta aos de antes.\n\n**A reserva (o padrão da Maria Luísa):** o crédito do Claude acabou → a reserva liga sozinha, avisa e tudo vai à OpenAI até o 09 ver o Claude de volta (de hora em hora). Outro erro do Claude → só esta mensagem vai à OpenAI (aviso uma vez por dia). A recusa do Claude não vai à OpenAI (aviso uma vez por dia).\n\n**O cache de verdade (ADR 0017, item 10):** o pedido ao Claude vai por HTTP, com o ponto de cache no fim do texto fixo e na última mensagem; o consumo (`cache_read_input_tokens` e `cache_creation_input_tokens`) vai à `ia_uso`, só números.\n\n**Não guarda execuções** (passam conversas de pacientes). A credencial do Claude é a \"API do Claude (RXSync)\" (o tipo \"Anthropic\" do n8n, `anthropicApi`), só da RXSync."
       }
     },
     {
@@ -84,7 +84,7 @@
         0
       ],
       "parameters": {
-        "jsCode": "// Os dois pedidos (DEC-321). Quem chama (o 06, o 10 ou o 13) manda o pedido no formato da OpenAI (o mesmo de antes);\n// aqui sai o pedido ao Claude e o pedido à OpenAI (a reserva, igual ao de hoje).\n// O cache de prompt de verdade (ADR 0017, item 10): no Claude, as ferramentas e a primeira mensagem de sistema (o texto\n// fixo: as instruções e o que a clínica cadastrou, igual em toda chamada) vêm primeiro, com o ponto de cache no fim dela;\n// o que muda a cada mensagem (a segunda mensagem de sistema, a conversa) vem depois. O segundo ponto de cache fica na\n// última mensagem: nas voltas das ferramentas, o pedido seguinte lê do cache tudo o que veio antes.\n// O pensamento do Claude (os blocos \"thinking\") volta como veio, no _claude de cada resposta (o 10 e o 13 guardam; o 06\n// manda só o texto e as chamadas, e o Claude aceita sem o pensamento).\nconst p = $('Pedido de outro workflow').first().json || {};\nconst e = ($('Escolher o provedor').first().json || {}).e || {};\nconst ped = p.pedido && typeof p.pedido === 'object' ? p.pedido : {};\nconst msgs = Array.isArray(ped.messages) ? ped.messages : [];\nconst ferramentas = (Array.isArray(ped.tools) ? ped.tools : []).filter(t => t && t.function && t.function.name);\nconst texto = c => Array.isArray(c) ? c.map(x => (x && typeof x === 'object' ? String(x.text || '') : String(x || ''))).join('\\n') : String(c == null ? '' : c);\n// O Claude: o sistema (as mensagens de sistema do começo), as ferramentas e a conversa.\nlet i = 0; const system = [];\nwhile (i < msgs.length && ['system', 'developer'].includes(msgs[i].role)) { const t = texto(msgs[i].content); if (t.trim()) system.push({ type: 'text', text: t }); i++; }\nif (system.length) system[0].cache_control = { type: 'ephemeral' };\nconst conversa = [];\nconst juntar = (role, blocos) => { if (!blocos.length) return; const u = conversa[conversa.length - 1]; if (u && u.role === role) u.content.push(...blocos); else conversa.push({ role, content: blocos }); };\nfor (; i < msgs.length; i++) {\n  const m = msgs[i] || {};\n  if (m.role === 'assistant') {\n    if (Array.isArray(m._claude) && m._claude.length) { juntar('assistant', m._claude); continue; }\n    const b = [];\n    if (texto(m.content).trim()) b.push({ type: 'text', text: texto(m.content) });\n    for (const t of Array.isArray(m.tool_calls) ? m.tool_calls : []) {\n      let ent = {}; try { ent = JSON.parse((t.function || {}).arguments || '{}'); } catch (err) { ent = {}; }\n      b.push({ type: 'tool_use', id: String(t.id || ''), name: String((t.function || {}).name || ''), input: ent && typeof ent === 'object' && !Array.isArray(ent) ? ent : {} });\n    }\n    juntar('assistant', b.length ? b : [{ type: 'text', text: '(sem texto)' }]);\n  } else if (m.role === 'tool') {\n    juntar('user', [{ type: 'tool_result', tool_use_id: String(m.tool_call_id || ''), content: texto(m.content) || '(vazio)' }]);\n  } else {\n    juntar('user', [{ type: 'text', text: texto(m.content).trim() ? texto(m.content) : '(sem texto)' }]);\n  }\n}\nconst ult = conversa[conversa.length - 1];\nif (ult && ult.role === 'user') ult.content[ult.content.length - 1] = { ...ult.content[ult.content.length - 1], cache_control: { type: 'ephemeral' } };\n// O pensamento fica ligado (o padrão do Sonnet 5.5); o bloco de pensamento que não bate mais com a conversa (o modelo de\n// reserva do próprio Claude respondeu, ou o pedido mudou) é descartado em vez de dar erro.\nconst claude = { model: e.modelo || 'claude-sonnet-5-5', max_tokens: 8000, thinking: { type: 'adaptive', block_binding: { prefix_mismatch_behavior: 'drop_block' } },\n  output_config: { effort: e.esforco || 'low' }, fallbacks: 'default', system, messages: conversa };\nif (ferramentas.length) {\n  claude.tools = ferramentas.map(t => ({ name: String(t.function.name), description: String(t.function.description || ''),\n    input_schema: t.function.parameters && typeof t.function.parameters === 'object' ? t.function.parameters : { type: 'object', properties: {} } }));\n  claude.tool_choice = ped.tool_choice === 'none' ? { type: 'none' } : { type: 'auto', disable_parallel_tool_use: true };\n}\n// A OpenAI: o pedido de hoje, sem o pensamento do Claude, com o modelo de hoje e uma ferramenta por vez.\nconst openai = { model: 'gpt-5.6-luna', reasoning_effort: ped.reasoning_effort || 'none', max_completion_tokens: Number(ped.max_completion_tokens) || 4000,\n  messages: msgs.map(m => { const c = { ...m }; delete c._claude; return c; }) };\nif (ferramentas.length) { openai.tools = ferramentas; openai.tool_choice = ped.tool_choice === 'none' ? 'none' : 'auto'; openai.parallel_tool_calls = false; }\nreturn [{ json: { provedor: e.provedor === 'claude' ? 'claude' : 'openai', modelo: claude.model, claude, openai } }];\n"
+        "jsCode": "// Os dois pedidos (DEC-321). Quem chama (o 06, o 10 ou o 13) manda o pedido no formato da OpenAI (o mesmo de antes);\n// aqui sai o pedido ao Claude e o pedido à OpenAI (a reserva, igual ao de hoje).\n// O cache de prompt de verdade (ADR 0017, item 10): no Claude, as ferramentas e a primeira mensagem de sistema (o texto\n// fixo: as instruções e o que a clínica cadastrou, igual em toda chamada) vêm primeiro, com o ponto de cache no fim dela;\n// o que muda a cada mensagem (a segunda mensagem de sistema, a conversa) vem depois. O segundo ponto de cache fica na\n// última mensagem: nas voltas das ferramentas, o pedido seguinte lê do cache tudo o que veio antes.\n// O pensamento do Claude (os blocos \"thinking\") volta como veio, no _claude de cada resposta (o 10 e o 13 guardam; o 06\n// manda só o texto e as chamadas, e o Claude aceita sem o pensamento).\nconst p = $('Pedido de outro workflow').first().json || {};\nconst e = ($('Escolher o provedor').first().json || {}).e || {};\nconst ped = p.pedido && typeof p.pedido === 'object' ? p.pedido : {};\nconst msgs = Array.isArray(ped.messages) ? ped.messages : [];\nconst ferramentas = (Array.isArray(ped.tools) ? ped.tools : []).filter(t => t && t.function && t.function.name);\nconst texto = c => Array.isArray(c) ? c.map(x => (x && typeof x === 'object' ? String(x.text || '') : String(x || ''))).join('\\n') : String(c == null ? '' : c);\n// O Claude: o sistema (as mensagens de sistema do começo), as ferramentas e a conversa.\nlet i = 0; const system = [];\nwhile (i < msgs.length && ['system', 'developer'].includes(msgs[i].role)) { const t = texto(msgs[i].content); if (t.trim()) system.push({ type: 'text', text: t }); i++; }\nif (system.length) system[0].cache_control = { type: 'ephemeral' };\nconst conversa = [];\nconst juntar = (role, blocos) => { if (!blocos.length) return; const u = conversa[conversa.length - 1]; if (u && u.role === role) u.content.push(...blocos); else conversa.push({ role, content: blocos }); };\nfor (; i < msgs.length; i++) {\n  const m = msgs[i] || {};\n  if (m.role === 'assistant') {\n    if (Array.isArray(m._claude) && m._claude.length) { juntar('assistant', m._claude); continue; }\n    const b = [];\n    if (texto(m.content).trim()) b.push({ type: 'text', text: texto(m.content) });\n    for (const t of Array.isArray(m.tool_calls) ? m.tool_calls : []) {\n      let ent = {}; try { ent = JSON.parse((t.function || {}).arguments || '{}'); } catch (err) { ent = {}; }\n      b.push({ type: 'tool_use', id: String(t.id || ''), name: String((t.function || {}).name || ''), input: ent && typeof ent === 'object' && !Array.isArray(ent) ? ent : {} });\n    }\n    juntar('assistant', b.length ? b : [{ type: 'text', text: '(sem texto)' }]);\n  } else if (m.role === 'tool') {\n    juntar('user', [{ type: 'tool_result', tool_use_id: String(m.tool_call_id || ''), content: texto(m.content) || '(vazio)' }]);\n  } else {\n    juntar('user', [{ type: 'text', text: texto(m.content).trim() ? texto(m.content) : '(sem texto)' }]);\n  }\n}\nconst ult = conversa[conversa.length - 1];\nif (ult && ult.role === 'user') ult.content[ult.content.length - 1] = { ...ult.content[ult.content.length - 1], cache_control: { type: 'ephemeral' } };\n// O pensamento fica ligado (o padrão do Sonnet; no 5.6, não dá para desligar); o bloco de pensamento que não bate mais com a conversa (o modelo de\n// reserva do próprio Claude respondeu, ou o pedido mudou) é descartado em vez de dar erro.\nconst claude = { model: e.provedor === 'claude' && e.modelo ? e.modelo : 'claude-sonnet-5-5', max_tokens: 8000, thinking: { type: 'adaptive', block_binding: { prefix_mismatch_behavior: 'drop_block' } },\n  output_config: { effort: e.esforco || 'low' }, fallbacks: 'default', system, messages: conversa };\nif (ferramentas.length) {\n  claude.tools = ferramentas.map(t => ({ name: String(t.function.name), description: String(t.function.description || ''),\n    input_schema: t.function.parameters && typeof t.function.parameters === 'object' ? t.function.parameters : { type: 'object', properties: {} } }));\n  claude.tool_choice = ped.tool_choice === 'none' ? { type: 'none' } : { type: 'auto', disable_parallel_tool_use: true };\n}\n// A OpenAI: o pedido de hoje, sem o pensamento do Claude, com o modelo que o banco disse (sql/282) e uma\n// ferramenta por vez.\nconst openai = { model: e.openai || 'gpt-5.6-luna', reasoning_effort: ped.reasoning_effort || 'none', max_completion_tokens: Number(ped.max_completion_tokens) || 4000,\n  messages: msgs.map(m => { const c = { ...m }; delete c._claude; return c; }) };\nif (ferramentas.length) { openai.tools = ferramentas; openai.tool_choice = ped.tool_choice === 'none' ? 'none' : 'auto'; openai.parallel_tool_calls = false; }\nreturn [{ json: { provedor: e.provedor === 'claude' ? 'claude' : 'openai', modelo: claude.model, nova: e.nova === true, claude, openai } }];\n"
       }
     },
     {
@@ -180,7 +180,7 @@
         0
       ],
       "parameters": {
-        "jsCode": "// A resposta do Claude (DEC-321, o padrão da Maria Luísa): ok; o crédito acabou (402, billing_error ou \"credit balance\":\n// liga a reserva e tudo vai à OpenAI até o 09 ver o Claude de volta); a recusa (stop_reason \"refusal\": não vai à OpenAI);\n// ou outro erro (limite, sobrecarga, fora do ar, a resposta cortada): só esta mensagem vai à OpenAI.\n// A resposta sai no formato da OpenAI (o que o 06, o 10 e o 13 já leem), com o conteúdo do Claude inteiro em _claude\n// (os blocos de pensamento voltam como vieram na próxima volta). O consumo: entrada, saída, cache lido e cache gravado.\nconst r = $input.first().json || {};\nconst st = Number(r.statusCode || 0); const b = r.body || {}; const erro = (b && b.error) || {};\nconst u = b.usage || {};\nconst uso = { entrada: Number(u.input_tokens) || 0, saida: Number(u.output_tokens) || 0, cache_leitura: Number(u.cache_read_input_tokens) || 0, cache_escrita: Number(u.cache_creation_input_tokens) || 0 };\nconst modelo = String(b.model || $('Montar os pedidos').first().json.modelo || '');\nif (st === 402 || erro.type === 'billing_error' || /credit balance/i.test(String(erro.message || ''))) return [{ json: { situacao: 'credito', modelo, uso } }];\nif (st === 200 && b.stop_reason === 'refusal') return [{ json: { situacao: 'recusa', modelo, uso } }];\nconst blocos = Array.isArray(b.content) ? b.content : [];\nconst chamadas = blocos.filter(x => x && x.type === 'tool_use');\nconst txt = blocos.filter(x => x && x.type === 'text').map(x => String(x.text || '')).join('\\n\\n').trim();\nif (st !== 200 || b.stop_reason === 'max_tokens' || (!txt && !chamadas.length)) return [{ json: { situacao: 'erro', modelo, uso, tipo: 'claude ' + (st || 'sem resposta') + (b.stop_reason ? ' ' + b.stop_reason : '') } }];\nconst message = { role: 'assistant', content: txt, _claude: blocos };\nif (chamadas.length) message.tool_calls = chamadas.map(t => ({ id: String(t.id || ''), type: 'function', function: { name: String(t.name || ''), arguments: JSON.stringify(t.input || {}) } }));\nreturn [{ json: { situacao: 'ok', provedor: 'claude', modelo, uso, message,\n  usage: { prompt_tokens: uso.entrada + uso.cache_leitura + uso.cache_escrita, completion_tokens: uso.saida,\n           prompt_tokens_details: { cached_tokens: uso.cache_leitura, cache_write_tokens: uso.cache_escrita } } } }];\n"
+        "jsCode": "// A resposta do Claude (DEC-321, o padrão da Maria Luísa): ok; o crédito acabou (402, billing_error ou \"credit balance\":\n// liga a reserva e tudo vai à OpenAI até o 09 ver o Claude de volta); a recusa (stop_reason \"refusal\": não vai à OpenAI);\n// ou outro erro (limite, sobrecarga, fora do ar, a resposta cortada): só esta mensagem vai à OpenAI.\n// DEC-492: a resposta vazia, a cortada e a chamada de ferramenta malformada (sem id, com um nome que não foi oferecido ou\n// sem um objeto de campos) contam como erro: a mensagem vai à OpenAI. Nos modelos novos, a recusa numa conversa com o\n// paciente (o 10) também vai: ninguém fica sem resposta.\n// A resposta sai no formato da OpenAI (o que o 06, o 10 e o 13 já leem), com o conteúdo do Claude inteiro em _claude\n// (os blocos de pensamento voltam como vieram na próxima volta). O consumo: entrada, saída, cache lido e cache gravado.\nconst r = $input.first().json || {};\nconst st = Number(r.statusCode || 0); const b = r.body || {}; const erro = (b && b.error) || {};\nconst u = b.usage || {};\nconst uso = { entrada: Number(u.input_tokens) || 0, saida: Number(u.output_tokens) || 0, cache_leitura: Number(u.cache_read_input_tokens) || 0, cache_escrita: Number(u.cache_creation_input_tokens) || 0 };\nconst modelo = String(b.model || $('Montar os pedidos').first().json.modelo || '');\nif (st === 402 || erro.type === 'billing_error' || /credit balance/i.test(String(erro.message || ''))) return [{ json: { situacao: 'credito', modelo, uso } }];\nconst montado = $('Montar os pedidos').first().json;\nconst paciente = String($('Pedido de outro workflow').first().json.origem || '') === '10';\nif (st === 200 && b.stop_reason === 'refusal' && !(montado.nova === true && paciente)) return [{ json: { situacao: 'recusa', modelo, uso } }];\nconst blocos = Array.isArray(b.content) ? b.content : [];\nconst chamadas = blocos.filter(x => x && x.type === 'tool_use');\nconst txt = blocos.filter(x => x && x.type === 'text').map(x => String(x.text || '')).join('\\n\\n').trim();\nconst oferecidas = montado.claude.tool_choice && montado.claude.tool_choice.type !== 'none' ? (montado.claude.tools || []).map(t => t.name) : [];\nconst boa = t => String(t.id || '') !== '' && oferecidas.includes(t.name) && t.input && typeof t.input === 'object' && !Array.isArray(t.input);\nconst malformada = chamadas.some(t => !boa(t));\nif (st === 200 && malformada && b.stop_reason !== 'refusal') return [{ json: { situacao: 'erro', modelo, uso, tipo: 'claude ferramenta malformada' } }];\nif (st !== 200 || ['refusal', 'max_tokens', 'model_context_window_exceeded', 'schema_enforcement_failed'].includes(b.stop_reason) || (!txt && !chamadas.length)) return [{ json: { situacao: 'erro', modelo, uso, tipo: 'claude ' + (st || 'sem resposta') + (b.stop_reason ? ' ' + b.stop_reason : '') } }];\nconst message = { role: 'assistant', content: txt, _claude: blocos };\nif (chamadas.length) message.tool_calls = chamadas.map(t => ({ id: String(t.id || ''), type: 'function', function: { name: String(t.name || ''), arguments: JSON.stringify(t.input || {}) } }));\nreturn [{ json: { situacao: 'ok', provedor: 'claude', modelo, uso, message,\n  usage: { prompt_tokens: uso.entrada + uso.cache_leitura + uso.cache_escrita, completion_tokens: uso.saida,\n           prompt_tokens_details: { cached_tokens: uso.cache_leitura, cache_write_tokens: uso.cache_escrita } } } }];\n"
       }
     },
     {
@@ -808,7 +808,7 @@
         0
       ],
       "parameters": {
-        "jsCode": "// A resposta da OpenAI (a reserva, ou quem responde enquanto o Claude não está ligado para esta clínica): ok ou falha.\nconst r = $input.first().json || {};\nconst st = Number(r.statusCode || 0); const b = r.body || {};\nconst ch = ((b.choices || [])[0] || {}).message;\nconst u = b.usage || {}; const d = u.prompt_tokens_details || {};\nconst lidos = Number(d.cached_tokens) || 0, gravados = Number(d.cache_write_tokens) || 0;\nconst uso = { entrada: Math.max((Number(u.prompt_tokens) || 0) - lidos - gravados, 0), saida: Number(u.completion_tokens) || 0, cache_leitura: lidos, cache_escrita: gravados };\nconst modelo = String(b.model || 'gpt-5.6-luna');\n// A falha (depois das 3 tentativas do nó, como o modelo da OpenAI do agente antigo) chega como { error }: o tipo leva só o\n// código HTTP, se houver.\nconst cod = r.error ? ((JSON.stringify(r.error).match(/\\b([45]\\d\\d)\\b/) || [])[1] || '') : '';\nif (st !== 200 || !ch || ch.refusal) return [{ json: { situacao: 'erro', modelo, uso, tipo: 'openai ' + (st || cod || 'sem resposta') } }];\nconst message = { role: 'assistant', content: String(ch.content || '') };\nif (Array.isArray(ch.tool_calls) && ch.tool_calls.length) message.tool_calls = ch.tool_calls;\nreturn [{ json: { situacao: 'ok', provedor: 'openai', modelo, uso, message, usage: u } }];\n"
+        "jsCode": "// A resposta da OpenAI (a reserva, ou quem responde enquanto o Claude não está ligado para esta clínica): ok ou falha.\nconst r = $input.first().json || {};\nconst st = Number(r.statusCode || 0); const b = r.body || {};\nconst ch = ((b.choices || [])[0] || {}).message;\nconst u = b.usage || {}; const d = u.prompt_tokens_details || {};\nconst lidos = Number(d.cached_tokens) || 0, gravados = Number(d.cache_write_tokens) || 0;\nconst uso = { entrada: Math.max((Number(u.prompt_tokens) || 0) - lidos - gravados, 0), saida: Number(u.completion_tokens) || 0, cache_leitura: lidos, cache_escrita: gravados };\n// DEC-492: se o modelo novo da reserva falhar, este nó roda de novo com a resposta do modelo de antes.\nconst pedido = $('Montar os pedidos').first().json.openai;\nconst deAntes = $('Perguntar à OpenAI (modelo de antes)').isExecuted === true;\nconst modelo = String(b.model || (deAntes ? 'gpt-5.6-luna' : pedido.model));\nconst outra = !deAntes && pedido.model !== 'gpt-5.6-luna';\n// A falha (depois das 3 tentativas do nó, como o modelo da OpenAI do agente antigo) chega como { error }: o tipo leva só o\n// código HTTP, se houver.\nconst cod = r.error ? ((JSON.stringify(r.error).match(/\\b([45]\\d\\d)\\b/) || [])[1] || '') : '';\n// A resposta vazia e a chamada de ferramenta malformada também são falha (DEC-492).\nconst nomes = (pedido.tools || []).map(t => t.function.name);\nconst campos = t => { try { const a = JSON.parse((t.function || {}).arguments || '{}'); return a && typeof a === 'object' && !Array.isArray(a); } catch (e) { return false; } };\nconst chs = ch && Array.isArray(ch.tool_calls) ? ch.tool_calls : [];\nconst ruim = chs.some(t => !t || !t.id || !nomes.includes((t.function || {}).name) || !campos(t)) || (ch && !chs.length && !String(ch.content || '').trim());\nif (st !== 200 || !ch || ch.refusal || ruim) return [{ json: { situacao: 'erro', outra, modelo, uso, tipo: 'openai ' + (st || cod || 'sem resposta') } }];\nconst message = { role: 'assistant', content: String(ch.content || '') };\nif (Array.isArray(ch.tool_calls) && ch.tool_calls.length) message.tool_calls = ch.tool_calls;\nreturn [{ json: { situacao: 'ok', provedor: 'openai', modelo, uso, message, usage: u } }];\n"
       }
     },
     {
@@ -1019,6 +1019,79 @@
       ],
       "parameters": {
         "jsCode": "// Devolve a quem chamou o que a OpenAI devolvia antes (statusCode 200 e o body com choices e usage), mais o provedor e o\n// modelo. A resposta é a da OpenAI quando ela respondeu por último (a reserva); senão, a do Claude.\nconst pega = n => { try { const j = $(n).first().json; return j && j.situacao === 'ok' ? j : null; } catch (e) { return null; } };\nconst r = pega('Ver a resposta da OpenAI') || pega('Ver a resposta do Claude');\n// O pedido e o estado voltam como vieram: o 10 e o 13 seguem a volta das ferramentas com eles.\nconst g = $('Pedido de outro workflow').first().json;\nreturn [{ json: { provedor: r.provedor, modelo: r.modelo, pedido: g.pedido, estado: g.estado, resposta: { statusCode: 200, body: { model: r.modelo, choices: [{ message: r.message }], usage: r.usage } } } }];\n"
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "8fbb9d16-d342-5f40-a41e-f67132add981",
+              "leftValue": "={{ $('Ver a resposta da OpenAI').first().json.outra === true }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "840877a6-7247-58c2-98d3-f21c0239b530",
+      "name": "Tentar o modelo de antes?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        5390,
+        150
+      ]
+    },
+    {
+      "id": "89775e12-321f-5263-be2a-ec406e46c3c6",
+      "name": "Perguntar à OpenAI (modelo de antes)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "executeOnce": true,
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 2000,
+      "onError": "continueRegularOutput",
+      "position": [
+        5500,
+        300
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.openai.com/v1/chat/completions",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "openAiApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ ...$('Montar os pedidos').first().json.openai, model: 'gpt-5.6-luna' }) }}",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true
+            }
+          },
+          "timeout": 60000
+        }
+      },
+      "credentials": {
+        "openAiApi": {
+          "id": "k67qvlMn7T67gGpV",
+          "name": "OpenAI account"
+        }
       }
     }
   ],
@@ -1324,7 +1397,7 @@
         ],
         [
           {
-            "node": "Avisar hoje? (OpenAI)",
+            "node": "Tentar o modelo de antes?",
             "type": "main",
             "index": 0
           }
@@ -1365,6 +1438,35 @@
         [
           {
             "node": "Parar (sem IA)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tentar o modelo de antes?": {
+      "main": [
+        [
+          {
+            "node": "Perguntar à OpenAI (modelo de antes)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Avisar hoje? (OpenAI)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Perguntar à OpenAI (modelo de antes)": {
+      "main": [
+        [
+          {
+            "node": "Ver a resposta da OpenAI",
             "type": "main",
             "index": 0
           }
