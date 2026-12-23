@@ -128,8 +128,8 @@ SELECT pg_temp.ok(pg_temp.p((SELECT leitura FROM t_chave), 'lead', (SELECT m FRO
 CREATE TEMP TABLE t_a AS SELECT pg_temp.p((SELECT leitura FROM t_chave), 'clinica', 'CLI-T49-A') AS r;
 SELECT pg_temp.ok((SELECT (r->>'codigo')::int = 200 FROM t_a), 'a clínica que a Maria conhece: 200');
 SELECT pg_temp.ok((SELECT array_agg(k ORDER BY k) FROM t_a, jsonb_object_keys(r->'corpo') k)
-                  = ARRAY['cancelamento_em', 'cancelamento_pedido', 'cobranca', 'cobranca_dias_atraso', 'consultado_em', 'etapa', 'no_ar_desde',
-                          'plano', 'ref', 'teste_fim', 'tipo', 'ultima_mensagem_ha_dias', 'whatsapp_conectado', 'whatsapp_desde'],
+                  = ARRAY['cancelamento_em', 'cancelamento_pedido', 'cobranca', 'cobranca_dias_atraso', 'consultado_em', 'etapa', 'etapa_codigo', 'no_ar_desde',
+                          'plano', 'ref', 'relacao', 'teste_fim', 'tipo', 'ultima_mensagem_ha_dias', 'whatsapp_conectado', 'whatsapp_desde'],
                   'nenhum campo fora da lista fixa');
 SELECT pg_temp.ok((SELECT r->'corpo'->>'etapa' = 'No ar' AND r->'corpo'->>'plano' = 'Gestão' AND (r->'corpo'->'whatsapp_conectado')::boolean
                           AND (r->'corpo'->>'ultima_mensagem_ha_dias')::int = 2 FROM t_a), 'no ar, Gestão, WhatsApp conectado, última mensagem há 2 dias');
@@ -151,7 +151,7 @@ INSERT INTO maria_lead_eventos (evento_id, conteudo, ref_externa, situacao, ocor
 CREATE TEMP TABLE t_l AS SELECT pg_temp.p((SELECT leitura FROM t_chave), 'lead', (SELECT l FROM t_ref)) AS r;
 SELECT pg_temp.ok((SELECT (r->>'codigo')::int = 200 FROM t_l), 'o lead que a Maria conhece: 200');
 SELECT pg_temp.ok((SELECT array_agg(k ORDER BY k) FROM t_l, jsonb_object_keys(r->'corpo') k)
-                  = ARRAY['consultado_em', 'etapa', 'maria_ultimo', 'maria_ultimo_em', 'parou', 'ref', 'tem_conta', 'tipo'],
+                  = ARRAY['consultado_em', 'etapa', 'etapa_codigo', 'maria_ultimo', 'maria_ultimo_em', 'parou', 'ref', 'relacao', 'tem_conta', 'tipo'],
                   'o lead: nenhum campo fora da lista fixa');
 SELECT pg_temp.ok((SELECT r->'corpo'->>'maria_ultimo' = 'respondeu' AND NOT (r->'corpo'->'tem_conta')::boolean AND NOT (r->'corpo'->'parou')::boolean
                           AND r::text !~ 'Pessoa Inventada|l49@|48900004906' FROM t_l), 'o lead: o que a Maria registrou, sem conta, não parou, sem contato');

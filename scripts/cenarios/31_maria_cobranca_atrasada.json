@@ -1,10 +1,10 @@
 {
-  "_sobre": "Workflow 31 (DEC-279, sql/135): a mesma situação de atraso (5 dias) com o cobranca.atrasada ligado na maria_eventos e a chave da Maria. Esperado: o \"Gravar aviso de atraso\" grava o aviso no cadastro e põe o cobranca.atrasada na fila da Maria, com os dias, o vencimento e o link do Asaas (sql/256, DEC-455), sobre o responsável pela conta. (antes: psql -c \"INSERT INTO cadastro (cliente_id, status, ativo, modalidade, telefone, representante_nome, email) VALUES ('CLI-PIX', 'Ativo', 'SIM', 'contratado', '48900003101', 'Pessoa Inventada', 'pix@clinica.test') ON CONFLICT (cliente_id) DO NOTHING\" -c \"INSERT INTO config_segredos (nome, valor) VALUES ('maria_url', 'https://maria.exemplo.test/webhook/api/v1/eventos'), ('maria_eventos_chave', 'chave-de-teste-dos-cenarios') ON CONFLICT (nome) DO UPDATE SET valor = EXCLUDED.valor\" -c \"UPDATE central_config SET valor = valor || ',cobranca.atrasada' WHERE chave = 'maria_eventos'\")",
+  "_sobre": "Workflow 31 (DEC-279, sql/135): a mesma situação de atraso (5 dias) com o cobranca.atrasada ligado na maria_eventos e a chave da Maria. Esperado: o e-mail vai ao 33 com o vencimento e o link do Asaas (sql/256, DEC-455); o cobranca.atrasada só entra na fila da Maria quando o e-mail sai (sql/261, DEC-462; o teste 87). (antes: psql -c \"INSERT INTO cadastro (cliente_id, status, ativo, modalidade, telefone, representante_nome, email) VALUES ('CLI-PIX', 'Ativo', 'SIM', 'contratado', '48900003101', 'Pessoa Inventada', 'pix@clinica.test') ON CONFLICT (cliente_id) DO NOTHING\" -c \"INSERT INTO config_segredos (nome, valor) VALUES ('maria_url', 'https://maria.exemplo.test/webhook/api/v1/eventos'), ('maria_eventos_chave', 'chave-de-teste-dos-cenarios') ON CONFLICT (nome) DO UPDATE SET valor = EXCLUDED.valor\" -c \"UPDATE central_config SET valor = valor || ',cobranca.atrasada' WHERE chave = 'maria_eventos'\")",
   "_ambiente": {
     "SIMULAR_AGORA": "@DIA+5@T12:00:00-03:00"
   },
   "inicio": "Decidir",
-  "ate": "Gravar aviso de atraso",
+  "ate": "Enviar aviso de atraso",
   "itens": [
     {}
   ],
@@ -49,15 +49,15 @@
     ]
   },
   "_espera": [
-    "\"linhas\":1",
-    "\"tipo\":\"cobranca.atrasada\"",
-    "\"dias\":\"5\"",
-    "\"venceu\":5",
-    "\"link\":\"https://sandbox.asaas.com/i/pay_pix\"",
-    "\"tel\":\"5548900003101\""
+    "sub-workflow nome:33 - Financeiro - Enviar e-mail",
+    "\"status\":\"Ativo\"",
+    "\"link_maria\":\"https://sandbox.asaas.com/i/pay_pix\"",
+    "\"vencimento\":\"@DIA+0@\"",
+    "Banco depois: [{\"aviso\":\"\",\"maria\":0}]"
   ],
   "_nao_espera": [
-    "\"maria\":null"
+    "api.resend.com"
   ],
-  "_depois_sql": "SELECT tipo, ref_externa, corpo->'dados'->>'dias' AS dias, rx_central_hoje() - (corpo->'dados'->>'vencimento')::date AS venceu, corpo->'dados'->>'link_pagamento' AS link, corpo->'pessoa'->>'telefone' AS tel FROM maria_saida WHERE tipo = 'cobranca.atrasada'"
+  "_depois_sql": "SELECT COALESCE(inadimplencia_aviso, '') AS aviso, (SELECT count(*)::int FROM maria_saida WHERE tipo = 'cobranca.atrasada') AS maria FROM cadastro WHERE cliente_id = 'CLI-PIX'",
+  "mostrar_corpo_http": true
 }

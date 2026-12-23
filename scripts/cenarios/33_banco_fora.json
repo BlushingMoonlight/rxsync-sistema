@@ -1,0 +1,30 @@
+{
+  "_sobre": "Workflow 33 (DEC-462): o banco cai antes de guardar o e-mail. Esperado: nada vai ao Resend e a execução para com erro; quem chamou diz à Central que não saiu (cenário 31_atraso_banco_fora). Clínica inventada.",
+  "inicio": "Pedido de outro workflow",
+  "itens": [
+    {
+      "chave": "atraso-CLI-T261-A-@DIA+0@",
+      "tipo": "atraso",
+      "cliente_id": "CLI-T261-A",
+      "para": "a@exemplo.invalid",
+      "assunto": "Pagamento em atraso — RXSync",
+      "html": "<p>texto inventado</p>",
+      "contexto": {
+        "status": "Ativo",
+        "vencimento": "@DIA-5@",
+        "link_maria": "https://sandbox.asaas.com/i/pay_a"
+      }
+    }
+  ],
+  "mostrar_corpo_http": true,
+  "seguir": true,
+  "falhar": [
+    "Reservar e-mail"
+  ],
+  "_espera": [
+    "❌ Erro: o nó \"Reservar e-mail\" falhou"
+  ],
+  "_nao_espera": [
+    "🌐 POST"
+  ]
+}
