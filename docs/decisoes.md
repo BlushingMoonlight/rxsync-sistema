@@ -410,6 +410,7 @@ correspondente.
 | [DEC-430](#dec-430) | O custo da IA sem nada de fora (`sql/240`): o áudio e o documento do 10 (`whisper-1`, pelo preço por minuto, e `gpt-4o-mini`), o mini teste do 40 e a volta da reserva do 09 gravam na `ia_uso` pela `rx_ia_uso_registrar`; Métricas sem o "fica de fora" | vigente | DEC-429 |
 | [DEC-436](#dec-436) | O paciente não fica sem resposta quando o áudio não vira texto (o arquivo não baixa, ou a OpenAI recusa ou demora: o 10 continua), e o documento ilegível também avisa a equipe pelo "Precisa de você" | vigente | DEC-272 (complementa) |
 | [DEC-489](#dec-489) | A consulta de estado da Maria ganha `agenda_volta_em`: o primeiro dia de atendimento, quando a clínica está fechada fora do comum (recesso, férias, feriado) (`rx_agenda_volta_em`, `sql/278`) | vigente | DEC-410, DEC-463 (complementa) |
+| [DEC-482](#dec-482) | O site não manda mais escolher o plano para começar o teste (o passo 1 e a R-015), e o painel usa os nomes certos na ajuda | vigente | — |
 | [DEC-481](#dec-481) | O acabamento do painel, as páginas de apoio com o mesmo símbolo, as tabelas dos guias que cabem no celular e a faxina do estilo antigo do site | vigente | — |
 | [DEC-480](#dec-480) | A semana sem nenhum horário só é gravada com confirmação (24), e o painel não salva a grade que não leu nem mostra a falha de carga como "está tudo em dia" | vigente | — |
 | [DEC-467](#dec-467) | Os 12 textos que o Jean aprovou para a Maria mandar pela RXSync, e os 5 fatos da marca, moram e são aprovados aqui, no `maria/conhecimento.md`, e vão a ela pela API (`textos` e `fatos`) | vigente | DEC-258, DEC-442 (complementa) |
@@ -12647,6 +12648,25 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
 - **Código antigo:** nenhum.
 - **Origem:** o pedido do Jean de 23/12/2026 (o retorno no recesso), na DEC-569 da Maria.
 - **Mapa:** [site](mapa/site.md), [banco](mapa/banco.md), [funcionalidades](mapa/funcionalidades.md)
+
+### DEC-482
+**O plano se escolhe no painel, e não para começar o teste: o passo 1 da página inicial e a R-015**
+- **Data:** 23/12/2026.
+- **Contexto:** desde a [DEC-280](#dec-280), a conta nasce sem plano, e o `contratar.html` diz "sem plano para escolher agora". A
+  página inicial ainda dizia "Escolha o plano e comece o teste", e a R-015 (o FAQ e a Maria), "o plano que você escolheu".
+- **Decisão:**
+  - **o passo 1:** "Crie a conta e comece o teste", com "Seu nome, o e-mail e o WhatsApp da clínica. Sem cartão e sem escolher
+    plano agora.";
+  - **a R-015:** "avisamos antes por e-mail. Para continuar, você escolhe o plano no painel e paga a primeira mensalidade". É o que o
+    25 já escreve à conta sem plano ([DEC-283](#dec-283)); o e-mail de quem já tem plano não muda;
+  - **no painel:** a ajuda e o fim do primeiro acesso dizem "Conectado", o nome do estado, no lugar de "Atendendo"; o assistente de
+    gestão "abre pelo balão, no canto de baixo"; Feriados começa com "Com a chave ligada";
+  - **a clínica sem nenhuma conversa** vê "Os números aparecem depois das primeiras conversas." no lugar dos cartões e gráficos vazios. Só quem
+    nunca teve conversa nem consulta: num período parado, a clínica que já tem história continua com os números e o "Desde o início".
+- **Situação:** vigente.
+- **Código antigo:** nenhum.
+- **Origem:** os achados 9 a 12 e 22 do pente fino do site de 23/12/2026.
+- **Mapa:** [site](mapa/site.md), [painel](mapa/painel.md)
 
 ### DEC-481
 **O acabamento do pente fino: o painel, as páginas de apoio e o estilo antigo do site**
