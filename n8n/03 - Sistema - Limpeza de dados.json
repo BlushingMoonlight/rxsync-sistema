@@ -250,7 +250,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "-- Prazos sem rotina até o sql/059 (DEC-134): pedidos de exclusão do titular 5 anos depois do fim do contrato\n-- (pacientes_exclusoes, S-07).\n-- sql/065 (#190, DEC-168): os dados pessoais do cadastro 5 anos depois do fim do contrato ou do teste (ficam o código,\n-- as datas, o plano e o aceite).\nSELECT rx_limpeza_prazos() AS apagados;",
+        "query": "-- Prazos sem rotina até o sql/059 (DEC-134): pedidos de exclusão do titular 5 anos depois do fim do contrato\n-- (pacientes_exclusoes, S-07).\n-- sql/065 (#190, DEC-168): os dados pessoais do cadastro 5 anos depois do fim do contrato ou do teste (ficam o código,\n-- as datas, o plano e o aceite).\n-- sql/273 (DEC-485): os prazos do CRM dos leads (6 meses do último contato; 90 dias do que a Maria contou de quem veio pelo site).\nSELECT rx_limpeza_prazos() AS apagados, rx_crm_limpar() AS leads_apagados;",
         "options": {}
       },
       "credentials": {

@@ -14,8 +14,8 @@
       ],
       "parameters": {
         "width": 620,
-        "height": 400,
-        "content": "## 44 - Avisar a Maria (sql/122, DEC-260)\nTodo minuto, manda à Maria (a agente que atende pela RXSync) os avisos que o site gravou na `maria_saida` e grava o resultado: 2xx entregue, 400/401/403/409 erro, o resto tenta de novo com a espera dobrada, até 7 dias.\n**Nasce desligado:** nada entra na fila com a `maria_eventos` vazia (central_config), e nada sai sem a `maria_url` e a `maria_eventos_chave` na `config_segredos` (o Jean cola no terminal do Postgres; nunca no repositório). Não guarda execuções: o corpo tem nome e telefone.\n**O chat atrasado (sql/125, DEC-266):** o pedido do chat da Maria que ela não recebeu em 10 minutos vai a Vendas, com a dúvida e sem o contato, uma vez por pedido.\n**O chat fora do ar (sql/145, DEC-293):** a `rx_chat_estado` derruba o chat (a janela mostra o formulário de contato) quando, entre os `chat.iniciado` pendentes das últimas 2 horas, 2 ou mais esperam há mais de 10 minutos ou 1 há mais de 30. Aí, `rx_chat_queda_aviso` devolve uma linha e \"Notificar (chat fora do ar)\" avisa Alertas (a Central, o aparelho e o e-mail do Jean), uma vez por hora (`estado_workflows`, `44_chat_queda`), só com quantos esperam e há quanto tempo. Desligado de propósito (o `chat.iniciado` fora da lista, a URL ou a chave faltando), nada avisa."
+        "height": 520,
+        "content": "## 44 - Avisar a Maria (sql/122, DEC-260)\nTodo minuto, manda à Maria (a agente que atende pela RXSync) os avisos que o site gravou na `maria_saida` e grava o resultado: 2xx entregue, 400/401/403/409 erro, o resto tenta de novo com a espera dobrada, até 7 dias.\n**Nasce desligado:** nada entra na fila com a `maria_eventos` vazia (central_config), e nada sai sem a `maria_url` e a `maria_eventos_chave` na `config_segredos` (o Jean cola no terminal do Postgres; nunca no repositório). Não guarda execuções: o corpo tem nome e telefone.\n**O chat atrasado (sql/125, DEC-266):** o pedido do chat da Maria que ela não recebeu em 10 minutos vai a Vendas, com a dúvida e sem o contato, uma vez por pedido.\n**O chat fora do ar (sql/145, DEC-293):** a `rx_chat_estado` derruba o chat (a janela mostra o formulário de contato) quando, entre os `chat.iniciado` pendentes das últimas 2 horas, 2 ou mais esperam há mais de 10 minutos ou 1 há mais de 30. Aí, `rx_chat_queda_aviso` devolve uma linha e \"Notificar (chat fora do ar)\" avisa Alertas (a Central, o aparelho e o e-mail do Jean), uma vez por hora (`estado_workflows`, `44_chat_queda`), só com quantos esperam e há quanto tempo. Desligado de propósito (o `chat.iniciado` fora da lista, a URL ou a chave faltando), nada avisa.\n**O CRM dos leads (sql/273, DEC-485):** \"Atualizar o CRM dos leads\" acerta, a cada 5 minutos, a etapa de cada pessoa e põe na mesma fila o `crm.mudou` e o `crm.saiu` para a Maria. Sem `tela_leads_crm` e sem `crm_maria`, não faz nada."
       }
     },
     {
@@ -395,7 +395,7 @@
     },
     {
       "parameters": {
-        "jsCode": "// DEC-349 (sql/192): o último ramo de cada gatilho (o n8n 1.x roda os ramos de cima para baixo, um inteiro antes do outro,\n// e para no erro). Devolve os nós que rodaram nesta execução: a rodada só conta para a falha aberta cujo nó está entre\n// eles (o caminho dela; o outro gatilho, outra ação do webhook ou o sub-workflow não fecham a falha de um caminho quebrado).\n// NOS: os nós que \"continuam se falhar\", [nó, saída de erro] (0 = o item com o campo error na saída normal; N = a saída de\n// erro N): se um deles falhou, a rodada não é sucesso. TODOS: os nós do workflow. As duas listas são geradas; o\n// verificar.mjs confere. PORTA: a chamada sem assinatura ou token certo nunca conta (DEC-119).\nconst NOS = [[\"Mandar à Maria\", 0], [\"Notificar (aviso à Maria)\", 0], [\"Notificar (chat atrasado)\", 0], [\"Notificar (chat fora do ar)\", 0]];\nconst TODOS = [\"A cada minuto\", \"Ler a fila\", \"Mandar à Maria\", \"Gravar o resultado\", \"Avisar a falha?\", \"Notificar (aviso à Maria)\", \"Ler chats atrasados\", \"Notificar (chat atrasado)\", \"Ler a queda do chat\", \"Notificar (chat fora do ar)\"];\nconst PORTA = () => true;\nif (!PORTA()) return [];\nconst rodou = n => { try { return $(n).isExecuted === true; } catch (e) { return false; } };\nconst falhou = ([n, s]) => {\n  try {\n    const x = $(n);\n    if (!x.isExecuted) return false;\n    return s ? x.all(s).length > 0 : x.all().some(i => i && i.json && typeof i.json === 'object' && 'error' in i.json && Object.keys(i.json).length <= 3);\n  } catch (e) { return false; }\n};\nconst comErro = NOS.filter(falhou).map(([n]) => n);\nconst nos = TODOS.filter(n => rodou(n) && !comErro.includes(n));\nreturn [{ json: { workflow: $workflow.name, execucao: String($execution.id || ''), teve_erro: comErro.length > 0, nos: nos.concat(comErro) } }];"
+        "jsCode": "// DEC-349 (sql/192): o último ramo de cada gatilho (o n8n 1.x roda os ramos de cima para baixo, um inteiro antes do outro,\n// e para no erro). Devolve os nós que rodaram nesta execução: a rodada só conta para a falha aberta cujo nó está entre\n// eles (o caminho dela; o outro gatilho, outra ação do webhook ou o sub-workflow não fecham a falha de um caminho quebrado).\n// NOS: os nós que \"continuam se falhar\", [nó, saída de erro] (0 = o item com o campo error na saída normal; N = a saída de\n// erro N): se um deles falhou, a rodada não é sucesso. TODOS: os nós do workflow. As duas listas são geradas; o\n// verificar.mjs confere. PORTA: a chamada sem assinatura ou token certo nunca conta (DEC-119).\nconst NOS = [[\"Mandar à Maria\", 0], [\"Notificar (aviso à Maria)\", 0], [\"Notificar (chat atrasado)\", 0], [\"Notificar (chat fora do ar)\", 0], [\"Atualizar o CRM dos leads\", 0]];\nconst TODOS = [\"A cada minuto\", \"Ler a fila\", \"Mandar à Maria\", \"Gravar o resultado\", \"Avisar a falha?\", \"Notificar (aviso à Maria)\", \"Ler chats atrasados\", \"Notificar (chat atrasado)\", \"Ler a queda do chat\", \"Notificar (chat fora do ar)\", \"Atualizar o CRM dos leads\"];\nconst PORTA = () => true;\nif (!PORTA()) return [];\nconst rodou = n => { try { return $(n).isExecuted === true; } catch (e) { return false; } };\nconst falhou = ([n, s]) => {\n  try {\n    const x = $(n);\n    if (!x.isExecuted) return false;\n    return s ? x.all(s).length > 0 : x.all().some(i => i && i.json && typeof i.json === 'object' && 'error' in i.json && Object.keys(i.json).length <= 3);\n  } catch (e) { return false; }\n};\nconst comErro = NOS.filter(falhou).map(([n]) => n);\nconst nos = TODOS.filter(n => rodou(n) && !comErro.includes(n));\nreturn [{ json: { workflow: $workflow.name, execucao: String($execution.id || ''), teve_erro: comErro.length > 0, nos: nos.concat(comErro) } }];"
       },
       "id": "d08909ef-3666-5ea7-b4b1-907569db0fb9",
       "name": "Conferir erros da rodada",
@@ -431,6 +431,28 @@
           "name": "Postgres RXSync"
         }
       }
+    },
+    {
+      "id": "9eeb3c9a-6144-5bb4-ab2c-bcd73de09618",
+      "name": "Atualizar o CRM dos leads",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        -240,
+        660
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- sql/273 (DEC-485): a cada 5 minutos, o CRM dos leads igual aos fatos (quem chegou, criou conta ou pagou) e, com a crm_maria\n-- ligada, o crm.mudou na fila da Maria. Com as chaves desligadas, não faz nada.\nSELECT rx_crm_rodada() AS rodou;",
+        "options": {}
+      },
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      },
+      "onError": "continueRegularOutput"
     }
   ],
   "connections": {
@@ -449,6 +471,11 @@
           },
           {
             "node": "Ler a queda do chat",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Atualizar o CRM dos leads",
             "type": "main",
             "index": 0
           },
