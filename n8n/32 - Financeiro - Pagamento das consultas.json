@@ -1166,6 +1166,6 @@
     "executionOrder": "v1",
     "callerPolicy": "workflowsFromAList",
     "callerIds": "E8eqfRbvvWH5c4Cb,StNMIaFCMLq9KHJM",
-    "availableInMCP": true
+    "availableInMCP": false
   }
 }
