@@ -1,22 +1,19 @@
 {
-  "_sobre": "Workflow 40 · mini teste (sql/059, DEC-134). O teste começa: o aviso interno (Vendas) leva só a especialidade e a origem, sem a clínica, os nomes nem o WhatsApp (W-02, #158); esses dados ficam no banco (90 dias) e aparecem na Central › Leads. A clínica e os nomes voltam só para a tela do próprio visitante. Desde a DEC-261, a clínica e o WhatsApp vão também, na hora, só no e-mail ao Jean (cenário 40_inicio_email_ao_jean); o aviso acima continua sem eles.",
+  "_sobre": "Workflow 40 · mini teste (sql/059, DEC-134; DEC-475). O teste começa: o aviso interno (Vendas) leva só a origem, sem o nome nem o WhatsApp (W-02, #158); esses dados ficam no banco (90 dias) e aparecem na Central › Leads, com o nome e sem clínica. Desde a DEC-261, vão também, na hora, só no e-mail ao Jean (cenário 40_inicio_email_ao_jean).",
   "_espera": [
-    "\"texto\":\"🧪 Mini teste começou no site\\n\\nEspecialidade: Cardiologia\\nOrigem: utm_source=google\\n\\nA clínica e o WhatsApp estão na Central › Leads.\"}",
+    "\"texto\":\"🧪 Mini teste começou no site\\n\\nOrigem: utm_source=google\\n\\nO nome e o WhatsApp estão na Central › Leads.\"}",
     "\"na_central\":true"
   ],
   "_nao_espera": [
     "wa.me"
   ],
-  "mostrar_corpo_http": true,
-  "_depois_sql": "SELECT EXISTS (SELECT 1 FROM rx_leads_fontes() f WHERE f.fonte = 'teste' AND f.telefone = '5511987654321') AS na_central",
   "inicio": "Webhook (iniciar)",
   "itens": [
     {
       "body": {
-        "especialidade": "cardiologia",
-        "clinica": "Clínica Coração Feliz",
-        "profissionais": "Dra. Ana Souza",
+        "nome": "Ana Beatriz",
         "telefone": "(11) 98765-4321",
+        "aceite_whatsapp": true,
         "pagina": "https://rxsync.com.br/?utm_source=google"
       },
       "headers": {
@@ -25,5 +22,7 @@
       }
     }
   ],
-  "seguir": true
+  "seguir": true,
+  "mostrar_corpo_http": true,
+  "_depois_sql": "SELECT EXISTS (SELECT 1 FROM rx_leads_fontes() f WHERE f.fonte = 'teste' AND f.telefone = '5511987654321' AND f.nome = 'Ana Beatriz' AND f.clinica IS NULL) AS na_central"
 }

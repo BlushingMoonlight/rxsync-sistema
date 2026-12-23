@@ -1,0 +1,28 @@
+{
+  "_sobre": "Workflow 40 (DEC-475): a página de antes, ainda aberta ou guardada pelo navegador, manda a clínica, quem atende e a especialidade, sem o nome e sem a caixa: o teste começa do mesmo jeito, com a clínica de exemplo, na especialidade escolhida.",
+  "_espera": [
+    "\"clinica\":\"Clínica Vila Modelo\",\"especialidade\":\"Cardiologia\"}",
+    "[{\"nome\":\"\",\"clinica\":\"\",\"especialidade\":\"cardiologia\",\"aceite_whatsapp\":false}]"
+  ],
+  "_nao_espera": [
+    "Coração Feliz"
+  ],
+  "inicio": "Webhook (iniciar)",
+  "itens": [
+    {
+      "body": {
+        "especialidade": "cardiologia",
+        "clinica": "Clínica Coração Feliz",
+        "profissionais": "Dra. Ana Souza",
+        "telefone": "(11) 98765-4321",
+        "pagina": "https://rxsync.com.br/"
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-forwarded-for": "200.1.2.3"
+      }
+    }
+  ],
+  "seguir": true,
+  "_depois_sql": "SELECT nome, clinica, especialidade, aceite_whatsapp FROM mini_teste"
+}

@@ -302,7 +302,7 @@ exportar os dados.
 | `config_segredos` | Segredos do sistema | historico/09 e `instalacao/` | ninguém (só SQL num PR ou o terminal do Postgres) | 00 (pela função), 02, 10 (`rx_chatwoot_assinatura`, sem devolver o segredo), 12, 23 | — |
 | `deploy_sql` | SQL já aplicados | `instalacao/` | 00 (`rx_aplicar_sql`) | 00 | — |
 | `conferencias_sql` | Contagens de conferência | 023 | só os SQL 023 e 026 | ninguém (consulta à mão) | — |
-| `mini_teste` | Testes do site; desde o `sql/121`, a caixa do WhatsApp (`aceite_whatsapp`, a hora e o texto); desde o `sql/156`, o consumo da IA no teste, só números (`tokens_entrada`, `tokens_cache`, `tokens_cache_escrita`, DEC-309) | historico/08, 059, 121, 156 | 40 (`rx_mini_teste_criar`, `rx_mini_teste_reservar`; o consumo no "Salvar conversa") | 40, 04 (Central › Leads, desde o `sql/124`; antes, Crescimento) | 40 (90 dias, a cada teste novo) e 03 (`rx_limpeza_prazos`, `sql/062`) |
+| `mini_teste` | Testes do site; desde o `sql/121`, a caixa do WhatsApp (`aceite_whatsapp`, a hora e o texto); desde o `sql/156`, o consumo da IA no teste, só números (`tokens_entrada`, `tokens_cache`, `tokens_cache_escrita`, DEC-309) ; desde o `sql/265`, o `nome` de quem testa | historico/08, 059, 121, 156, 265 | 40 (`rx_mini_teste_criar`, `rx_mini_teste_reservar`; o consumo no "Salvar conversa") | 40, 04 (Central › Leads, desde o `sql/124`; antes, Crescimento) | 40 (90 dias, a cada teste novo) e 03 (`rx_limpeza_prazos`, `sql/062`) |
 | `avisos_internos_dia` | Aviso interno já mandado hoje | 024 | 40 | 40 | — |
 | `central_acesso` | Usuário (e-mail do administrador), senha (bcrypt) e quando ela mudou (uma linha) | 027 (+ 028) | 04; o usuário só por SQL num PR | 04 | nunca; `rx_central_reiniciar` (SQL num PR) apaga a senha |
 | `central_desafios` | Desafio (só o SHA-256) + código de 6 dígitos mandado ao e-mail de cadastro (só o bcrypt; DEC-186), 10 minutos | 027 (+ 028) | 04 | 04 | 03 (1 dia depois de vencer) |
@@ -621,6 +621,14 @@ Cada ponto leva o rótulo dele: [anotação], [risco aceito, DEC-NNN] ou [pendê
 
 - Refeita: a `rx_politica_vigente` (a vigente é a v41, com a pergunta da assistente virtual de como a pessoa conheceu a
   RXSync; a v40 continua aceita). A fonte fica no servidor da Maria, não neste banco. Quem for mexer nela parte do 230.
+
+### O teste ao vivo com a clínica de exemplo e a Política v42 (sql/265, DEC-475)
+
+- Coluna nova: `mini_teste.nome`. A `mini_teste.clinica` fica vazia nos testes novos (a de exemplo mora no `config`), e a
+  `especialidade` é a que a pessoa pediu na conversa (`nao_disse` até ela dizer).
+- Refeitas: a `rx_mini_teste_criar` (do 121) e a `rx_mini_teste_reservar` (do 059), com o nome; a `rx_leads_fontes` (do 229),
+  com o nome do lead; a `rx_maria_evento` (do 188), com o nome e sem a clínica de exemplo; a `rx_politica_vigente` (a v42, com
+  a v41 ainda aceita). Quem for mexer nelas parte do 265.
 
 ### A Maria pergunta o estado de uma clínica ou de um lead (sql/225, DEC-410)
 
@@ -970,7 +978,7 @@ Registro e limite (`sql/199`, DEC-357): a `leitura_registro` guarda cada consult
 ### O contratar e o primeiro acesso (sql/138, DEC-285)
 
 - Novas: a `rx_politica_vigente` (a versão da Política que o contratar manda e as aceitas; no 138, a v29 e a v30; desde o
-  `sql/210`, DEC-394, a v38 e a v39; desde o `sql/230`, DEC-418, a v40 e a v41) e a
+  `sql/210`, DEC-394, a v38 e a v39; desde o `sql/230`, DEC-418, a v40 e a v41; desde o `sql/265`, DEC-475, a v41 e a v42) e a
   `rx_painel_primeiro` (o passo do primeiro acesso: `clinica`, `whatsapp` ou vazio, só para a conta criada pelo
   contratar e antes do go-live).
 - Refeitas: a `rx_conta_pedir` (a partir do 136, a Política pela `rx_politica_vigente`) e a `rx_painel_termos` (a
@@ -1253,6 +1261,7 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-401](../decisoes.md#dec-401) · `sql/217`: a `rx_central_falha_fecha_a_mao` e a ação `falha_feita_mao` da `rx_central_falhas` ("Já troquei no Asaas")
 - [DEC-402](../decisoes.md#dec-402) · `sql/218`: a `rx_plano_nome`, a `rx_central_plano` e a `rx_central_situacao` (o plano e a situação mostrados)
 - [DEC-455](../decisoes.md#dec-455) · `sql/256`: a `rx_maria_dias_da_semana`, a `rx_maria_dias_sem_uso`, a linha `44_parados`, `desde`, da `estado_workflows` e, refeitas, a `rx_maria_cobranca_atrasada`, a `rx_maria_gatilho_cancelamento`, a `rx_maria_parados`, a `rx_maria_saida_lote` e a `rx_maria_estado`
+- [DEC-475](../decisoes.md#dec-475) · `sql/265`: a coluna `mini_teste.nome` e refeitas a `rx_mini_teste_criar`, a `rx_mini_teste_reservar`, a `rx_leads_fontes`, a `rx_maria_evento` e a `rx_politica_vigente` (quem for mexer parte do 265)
 - [DEC-457](../decisoes.md#dec-457) · `sql/257`: a coluna `aviso_pendente`, a `rx_indicacao_mes_vale`, a `rx_indicacao_email_avisado` e refeita a `rx_indicacao_emails_reservar` (quem for mexer parte do 257)
 - [DEC-454](../decisoes.md#dec-454) · `sql/255`: a `indicacao_emails`, o gatilho `indicacoes_email_trg`, a `rx_indicacao_email_texto`, a `rx_indicacao_emails_reservar` e a `rx_indicacao_email_gravar` (o e-mail do mês grátis)
 - [DEC-428](../decisoes.md#dec-428) · `sql/237`: a `indicacao_fora`, a `rx_indicacao_fora`, o gatilho `indicacoes_fora_trg` e as funções da indicação que perguntam por ela
