@@ -61,7 +61,8 @@ for (const [arquivo, job, fila] of [['publicar', 'publicar', true], ['backup', '
   const k = passos.findIndex(p => p.startsWith(`name: ${PASSO}\n        id: conexao\n`)); assert.ok(k > 0);
   assert.equal(/--sem-vermelho/.test(passos[k]), arquivo === 'central');
   for (const p of passos.slice(0, k)) assert.match(p, /^uses: actions\/(checkout|setup-node)@/);
-  for (const p of passos.slice(k + 1)) { assert.match(p, /^        if: \$\{\{ steps\.conexao\.outputs\.conectou == 'sim' \}\}$/m, p.split('\n')[0]); assert.doesNotMatch(p, /continue-on-error|always\(\)/); }
+  // Depois do teste, a condição pode ser mais estreita ("&&", como a do resumo do envio à Maria, DEC-467), nunca mais larga ("||").
+  for (const p of passos.slice(k + 1)) { assert.match(p, /^        if: \$\{\{ steps\.conexao\.outputs\.conectou == 'sim'( && [^|\n]+)? \}\}$/m, p.split('\n')[0]); assert.doesNotMatch(p, /continue-on-error|always\(\)/); }
 });
 await caso('a verde só cobre a falha de antes se um job publicou até o fim, em qualquer das máquinas', () => {
   const j = (name, passo, conclusion = 'success') => ({ name, conclusion, steps: [{ name: PASSO_FINAL, conclusion: passo }] });
