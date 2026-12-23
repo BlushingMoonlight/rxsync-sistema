@@ -4,6 +4,10 @@ seção 9 do docs/planos/maria-funcionaria.md do marialuisa-sistema; DEC-258). P
 Só entra o que pode ser dito ao cliente. A Maria lê este arquivo quando atende pela RXSync (o papel 2), e o FAQ do site
 sai das respostas com "site: sim" ou "site: só": o assunto é a pergunta do FAQ, com o mesmo texto do site.
 
+Os textos aprovados e os fatos (DEC-467): o modelo com "momentos" vai também no campo "textos", um por momento, e "Os fatos" vão
+no campo "fatos". Aqui eles moram e aqui são aprovados: mudou um texto, muda a data do "aprovado", com o ok do Jean e "travado"
+no título do PR. O "só nos textos: sim" (as aberturas) e "Os fatos" não vão no arquivo.
+
 Como mudar: por PR, como qualquer outro arquivo; a Action "Publicar na Maria" manda o arquivo inteiro e os preços a ela
 no Merge (desligada até o Jean gravar a chave, DEC-258). O `node scripts/verificar.mjs` confere tudo (scripts/maria_conhecimento.mjs):
 - uma resposta por assunto, cada uma com id, "site" e "revisar em" de até 6 meses (vencida, o verificar avisa);
@@ -13,10 +17,6 @@ no Merge (desligada até o Jean gravar a chave, DEC-258). O `node scripts/verifi
 - as palavras que o CFM não deixa dizer;
 - o modelo de "risco: alto" só muda com "travado" no título do PR;
 - as perguntas de maria/perguntas.json apontam para respostas que existem, e as iscas (de outra marca) dão "outra_marca".
-
-Os textos aprovados e os fatos (DEC-467): o modelo com "momentos" vai também no campo "textos", um por momento, e "Os fatos" vão
-no campo "fatos". Aqui eles moram e aqui são aprovados: mudou um texto, muda a data do "aprovado", com o ok do Jean e "travado"
-no título do PR. O "só nos textos: sim" (as aberturas) e "Os fatos" não vão no arquivo.
 
 "site: só" (uma extensão do modelo, DEC-258): a resposta vai ao FAQ do site, mas a Maria não a usa na conversa (o risco
 do número, que ela não comenta; ela segue "O que ela nunca diz"). O fato de a conexão não ser pela API oficial ela pode
