@@ -90,8 +90,8 @@ site de verdade (o Chatwoot é simulado) e o envio real ao Google.
 **Peças:**
 - **Site:** `onboarding.html`, `conectar.html`.
 - **Painel:** Conta › WhatsApp da clínica (`conta/whatsapp`).
-- **Workflows:** 21 (Liberar onboarding), 22 (Receber onboarding), 23 (Conexão e go-live).
-- **Banco:** `faq` (dono; 24 edita, 10 lê, 25 e 31 esvaziam); funções `rx_onboarding_preparar`, `rx_tabela_inserir`,
+- **Workflows:** 21 (Liberar onboarding), 23 (Conexão e go-live).
+- **Banco:** `faq` (dono; 24 edita, 10 lê, 25 e 31 esvaziam); funções `rx_tabela_inserir`,
   `rx_conexao_*`, `rx_token_28`.
 - **Integrações:** Evolution API, Chatwoot, Resend.
 
@@ -434,7 +434,7 @@ avisos.
 - **Central:** Saúde do sistema.
 - **Workflows:** 00 (Aplicar SQL), 01 (Alerta de erro), 02 (Avisos).
 - **Banco:** `config_segredos`, `deploy_sql`, `conferencias_sql`, `estado_workflows`, `central_avisos`,
-  `central_falhas`; funções `rx_aplicar_sql`, `rx_publicacao`, `rx_central_aviso_gravar`, `rx_central_falha_gravar`,
+  `central_falhas`; funções `rx_aplicar_sql`, `rx_publicacao`, `rx_central_aviso_gravar`, `rx_central_falha_registrar`,
   `rx_push_*`.
 - **Repositório:** as Actions (`conferir`, `publicar`, `backup`, `central`, `etiquetas`), `scripts/` daqui
   (`verificar.mjs`, `rodar_testes.mjs`, `rodar_cenarios.mjs`, `simular_workflow.mjs`, a publicação e o backup) e, no
@@ -454,7 +454,7 @@ verdade (só na `main`).
 ## P18 · E-mails
 
 **De ponta a ponta:**
-1. um workflow (20, 21, 22, 23, 25, 29, 30, 31, 02, 04) monta o e-mail com a moldura da P12;
+1. um workflow (20, 21, 23, 25, 29, 30, 31, 02, 04) monta o e-mail com a moldura da P12;
 2. o Resend envia para o endereço do banco;
 3. o e-mail recebido pela RXSync chega ao 41 (P01).
 
