@@ -54,6 +54,9 @@ navegador; o 40 confere de novo, antes do limite, do teste vencido e da IA, que 
 fixo. A lista é a mesma nos dois (o trecho "URGÊNCIA" do `index.html` e do "Montar conversa"), e os casos, com as frases
 comuns que não podem disparar, estão no `scripts/urgencia_casos.json` dos dois repositórios.
 
+**O aviso de cookies**, na primeira visita, fica à vista sem cobrir a conversa nem o campo de escrever: no celular ele sobe
+para cima do cabeçalho enquanto o teste está na tela; no computador, fica embaixo, na coluna do título.
+
 ## A clínica de exemplo
 
 A **Clínica Vila Modelo**, inventada: nenhuma clínica com esse nome apareceu na busca de 23/12/2026, e o "Modelo" já diz
