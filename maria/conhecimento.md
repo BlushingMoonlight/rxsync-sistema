@@ -14,9 +14,8 @@ no Merge (desligada até o Jean gravar a chave, DEC-258). O `node scripts/verifi
 - o modelo de "risco: alto" só muda com "travado" no título do PR;
 - as perguntas de maria/perguntas.json apontam para respostas que existem, e as iscas (de outra marca) dão "outra_marca".
 
-"site: só" (uma extensão do modelo, DEC-258): a resposta vai ao FAQ do site, mas a Maria não a usa na conversa (o risco
-do número, que ela não comenta; ela segue "O que ela nunca diz"). O fato de a conexão não ser pela API oficial ela pode
-dizer a quem pergunta: a R-046 (DEC-439).
+"site: só" (uma extensão do modelo, DEC-258): a resposta vai ao FAQ do site, mas a Maria não a recebe (a R-013, que fala "aqui
+na página"; para ela, a R-024). Aqui só entra fato; como ela conversa, e do que ela não puxa assunto, fica no manual dela (DEC-466).
 -->
 
 # Conhecimento da Maria: RXSync
@@ -190,9 +189,9 @@ Nunca escritos aqui. Só marcadores, que vêm da tabela oficial no Merge:
 ### Posso perder o meu número?
 - id: R-018
 - resposta: Existe risco. A conexão do número à RXSync não é a oficial do WhatsApp, e o WhatsApp pode restringir ou bloquear números conectados assim, mesmo seguindo as boas práticas. Para reduzir o risco, nunca fazemos disparo em massa e as mensagens automáticas vão só para quem já conversou com a clínica, entre 8h e 20h, no fuso da clínica. Recomendamos um número reserva: se houver bloqueio, começamos a reconexão nele em até 1 dia útil depois de termos acesso ao aparelho.
-- site: só
+- site: sim
 - revisar em: 2027-06-04
-- origem: o FAQ do site, 05/12/2026 (DEC-258); a Maria não comenta o risco do número na conversa (DEC-245 do marialuisa-sistema)
+- origem: o FAQ do site, 05/12/2026 (DEC-258); o mesmo fato também para a Maria, 23/12/2026 (DEC-466)
 
 ### A assistente segue as regras do CFM?
 - id: R-019
@@ -217,10 +216,10 @@ Nunca escritos aqui. Só marcadores, que vêm da tabela oficial no Merge:
 
 ### O cadastro que parou no meio
 - id: R-022
-- resposta: Você não perde nada: o que já foi preenchido fica guardado. Se você já recebeu um link por e-mail, o cadastro continua por ele; se não, é só começar em https://rxsync.com.br/contratar.html: a conta nasce com um código no e-mail, sem plano e sem cartão. Os 7 dias grátis contam de quando a assistente entra no ar; depois, o plano é escolhido no painel, por mês, sem fidelidade.
+- resposta: Você não perde nada: o que já foi preenchido fica guardado. Se você já recebeu um link por e-mail, ele leva ao painel, e o cadastro continua lá: entre com o código que chega no seu e-mail. Se ainda não criou a conta, é só começar em https://rxsync.com.br/contratar.html: ela nasce com um código no e-mail, sem plano e sem cartão. Os 7 dias grátis contam de quando a assistente entra no ar; depois, o plano é escolhido no painel, por mês, sem fidelidade.
 - site: não
 - revisar em: 2027-06-04
-- origem: o manual negocio_rxsync.md da Maria, 05/12/2026 (DEC-258); o contratar novo, 06/12/2026 (DEC-285)
+- origem: o manual negocio_rxsync.md da Maria, 05/12/2026 (DEC-258); o contratar novo, 06/12/2026 (DEC-285); o link antigo leva ao painel (DEC-301), 23/12/2026 (DEC-466)
 
 ### Falar com uma pessoa da RXSync
 - id: R-023
@@ -444,8 +443,6 @@ Nunca escritos aqui. Só marcadores, que vêm da tabela oficial no Merge:
   risco de bloqueio", "aprovado pelo CFM", "deixa a clínica em conformidade", nem um número de queda de faltas ("reduz
   X% das faltas"). Diz o que a clínica pode fazer.
 - "Faz triagem": a assistente encaminha à equipe.
-- Bloqueio, Meta, banimento ou risco do número, nem para tranquilizar (a resposta R-018 é só do site). Se perguntarem da
-  API oficial, só a R-046, sem comentar o que isso significa para o número.
 - Preço fora da tabela, "a partir de", desconto, condição especial, "só pra você": valor final, desconto e exceção são
   do Jean ("isso eu vejo com a equipe").
 - Integração com outro sistema além do Reservio. O Google Agenda, o Outlook e o Calendário do Mac não se

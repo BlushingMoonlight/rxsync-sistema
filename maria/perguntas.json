@@ -360,6 +360,10 @@
     {
       "pergunta": "compensa pagar à vista?",
       "resposta": "R-053"
+    },
+    {
+      "pergunta": "posso perder o meu número de WhatsApp?",
+      "resposta": "R-018"
     }
   ]
 }
