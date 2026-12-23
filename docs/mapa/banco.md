@@ -1231,7 +1231,8 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-093](../decisoes.md#dec-093) · Importação da agenda por planilha, no molde da DEC-040
 - [DEC-472](../decisoes.md#dec-472) · Sai a `rx_onboarding_preparar` (`sql/270`), com o workflow 22; nenhuma coluna nem dado sai
 - [DEC-329](../decisoes.md#dec-329) · A planilha também aceita a consulta sem telefone; o gatilho que liga o lembrete quando o telefone chega (`sql/175`)
-- [DEC-473](../decisoes.md#dec-473) · Saem a `rx_contratacao_chave_nova`, a `rx_contratacao_link` e a `rx_central_falha_gravar`, que ninguém chama (`sql/271`); as colunas ficam
+- [DEC-473](../decisoes.md#dec-473) · Saem a `rx_contratacao_chave_nova`, a `rx_contratacao_link` e a `rx_central_falha_gravar`, que ninguém chama (`sql/271`); as colunas saíram na DEC-490
+- [DEC-490](../decisoes.md#dec-490) · `sql/280`: saem do `cadastro` a `contratacao_chave_hash` e a `contratacao_chave_ate`
 - [DEC-328](../decisoes.md#dec-328) · A importação da agenda aceita o arquivo .ics; a consulta sem telefone entra sem paciente e sem lembrete (`sql/174`)
 - [DEC-095](../decisoes.md#dec-095) · Central com Face ID (passkey): substituída pela DEC-109
 - [DEC-109](../decisoes.md#dec-109) · Central sem Face ID: "Lembrar este aparelho" depois da senha + código, como no painel
