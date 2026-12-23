@@ -334,6 +334,7 @@ O link de pagamento que a equipe pede e não sai solta a reserva na hora (item 2
 
 Decisões do [registro](../decisoes.md) que valem para esta página. Decisão nova que mexe nesta parte do sistema entra aqui também (DEC-008).
 
+- [DEC-462](../decisoes.md#dec-462) · O e-mail do contrato parado (25) e o da assinatura mudada no painel (24) saem pelo 33, com a prova do envio; o aviso na Central diz se saiu
 - [DEC-451](../decisoes.md#dec-451) · O teste que conta da volta da clínica: o 25 recalcula a volta pela agenda ("Recalcular a volta do teste") e não trata o cadastro como parado, o go-live (23) respeita a data, o painel (24) diz de que dia os 7 dias contam e a retomada (47) espera (`sql/253`)
 - [DEC-446](../decisoes.md#dec-446) · O e-mail do go-live (23) diz para testar de um celular que não receba os avisos
 - [DEC-443](../decisoes.md#dec-443) · O e-mail do go-live (23) diz para testar de outro celular e a pausa certa, de 12 horas

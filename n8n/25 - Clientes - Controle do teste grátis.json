@@ -1722,27 +1722,110 @@
     {
       "id": "45c93307-167c-49fc-9f6a-872e1684b8fb",
       "name": "Enviar e-mail do contrato",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.3,
       "onError": "continueRegularOutput",
       "position": [
         448,
         1440
       ],
       "parameters": {
-        "method": "POST",
-        "url": "https://api.resend.com/emails",
-        "authentication": "genericCredentialType",
-        "genericAuthType": "httpHeaderAuth",
-        "sendBody": true,
-        "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ from: 'RXSync <contato@rxsync.com.br>', to: [$('Classificar').item.json.email], reply_to: 'contato@rxsync.com.br', subject: $('Classificar').item.json.email_assunto + ' — RXSync', html: $('Classificar').item.json.email_html }) }}",
-        "options": {}
-      },
-      "credentials": {
-        "httpHeaderAuth": {
-          "id": "go96Vh6kalFyVktS",
-          "name": "Resend"
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "nome:33 - Financeiro - Enviar e-mail"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "chave": "={{ 'contrato-' + $('Classificar').item.json.cliente_id + '-' + $('Classificar').item.json.hoje }}",
+            "tipo": "contrato",
+            "cliente_id": "={{ $('Classificar').item.json.cliente_id }}",
+            "para": "={{ $('Classificar').item.json.email }}",
+            "assunto": "={{ $('Classificar').item.json.email_assunto + ' — RXSync' }}",
+            "html": "={{ $('Classificar').item.json.email_html }}",
+            "contexto": "={{ ({ status: $('Classificar').item.json.status_atual }) }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "chave",
+              "displayName": "chave",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "tipo",
+              "displayName": "tipo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "cliente_id",
+              "displayName": "cliente_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "para",
+              "displayName": "para",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "assunto",
+              "displayName": "assunto",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "html",
+              "displayName": "html",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "contexto",
+              "displayName": "contexto",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "object",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "mode": "each",
+        "options": {
+          "waitForSubWorkflow": true
         }
       }
     },
@@ -1752,8 +1835,8 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        224,
-        1632
+        672,
+        1536
       ],
       "parameters": {
         "conditions": {
@@ -1788,8 +1871,8 @@
       "typeVersion": 1.2,
       "onError": "continueRegularOutput",
       "position": [
-        448,
-        1632
+        896,
+        1536
       ],
       "parameters": {
         "source": "database",
@@ -1803,7 +1886,7 @@
           "mappingMode": "defineBelow",
           "value": {
             "categoria": "clientes",
-            "texto": "={{ $('Classificar').item.json.aviso_equipe }}"
+            "texto": "={{ $json.saiu || !$('Classificar').item.json.email_html ? $('Classificar').item.json.aviso_equipe : $('Classificar').item.json.aviso_equipe.replace('E-mail enviado: encerra em', 'Encerra em') + '\\n\\n⚠️ ' + (!$('Classificar').item.json.email ? 'A clínica está sem e-mail no cadastro: fale com ela por outro caminho.' : ($json.aviso || 'Não deu para mandar nem guardar o e-mail à clínica: confira no Resend e mande à mão.')) }}"
           },
           "matchingColumns": [],
           "schema": [
@@ -3171,11 +3254,6 @@
             "node": "Tem e-mail?",
             "type": "main",
             "index": 0
-          },
-          {
-            "node": "Tem aviso à equipe?",
-            "type": "main",
-            "index": 0
           }
         ]
       ]
@@ -3189,7 +3267,13 @@
             "index": 0
           }
         ],
-        []
+        [
+          {
+            "node": "Tem aviso à equipe?",
+            "type": "main",
+            "index": 0
+          }
+        ]
       ]
     },
     "Tem aviso à equipe?": {
@@ -3487,6 +3571,17 @@
         [
           {
             "node": "Ler cadastros",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enviar e-mail do contrato": {
+      "main": [
+        [
+          {
+            "node": "Tem aviso à equipe?",
             "type": "main",
             "index": 0
           }

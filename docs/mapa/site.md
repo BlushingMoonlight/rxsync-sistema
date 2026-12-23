@@ -160,7 +160,7 @@ flowchart LR
 | `cliente.pagou` | o primeiro pagamento (`asaas_ultimo_pagamento` ou o Pix combinado, `pagamento_fora_asaas`), uma vez, com o `pago_em` e o plano, sem valor (`sql/248`, DEC-441); na `maria_eventos` desde o `sql/249` (DEC-447), só para a Maria parar | `cliente_id` |
 | `cliente.cancelamento` | a exclusão da conta confirmada pelo painel (`conta_exclusoes`), com o `em_teste` de quem estava no teste grátis; na `maria_eventos` desde o `sql/256` (DEC-455) | `cliente_id` |
 | `cliente.parou` | uma vez por dia, no lote do 44 (`rx_maria_parados`): a clínica contratada, que não pediu para sair, ao chegar a 14 dias sem mensagens, sem contar o feriado e as férias da agenda, e só depois da data em `44_parados`, `desde`; na `maria_eventos` desde o `sql/256` (DEC-455) | `cliente_id` |
-| `cobranca.atrasada` | o 31 grava o aviso de atraso (`rx_maria_cobranca_atrasada`), com os dias, o vencimento e o link do Asaas, um por cobrança; na `maria_eventos` desde o `sql/256` (DEC-455) | `cliente_id` |
+| `cobranca.atrasada` | o e-mail do aviso de atraso saiu (a `rx_email_gravar`, no 33, chama a `rx_maria_cobranca_atrasada`; `sql/261`, DEC-462), com os dias, o vencimento e o link do Asaas, um por cobrança; na `maria_eventos` desde o `sql/256` (DEC-455) | `cliente_id` |
 
 - **O lead novo vai sempre com a chave (DEC-261, `sql/123`):** com a `maria_url` e a `maria_eventos_chave` na
   `config_segredos`, a `ficha.iniciada`, o `mini_teste.concluido` e o `formulario.enviado` entram na fila sem depender

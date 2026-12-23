@@ -825,6 +825,22 @@ for (const f of fs.existsSync('n8n') ? fs.readdirSync('n8n').filter(x => x.endsW
       if (n.retryOnFail) erro(`${w10.f}: o "${n.name}" manda mensagem na conversa e não pode ter nova tentativa (sairia em dobro; DEC-461)`);
   }
 }
+// DEC-462: os e-mails de dinheiro e de contrato saem só pelo 33, que confere a prova do Resend. Quem ainda fala direto com o
+// Resend no 24, 25, 30 e 31 está na lista (o teste grátis, as conversas, os Termos e o mês grátis, cada um com a sua conferência).
+// E a data do aviso de atraso, da qual conta a suspensão, só nasce na rx_email_gravar: os workflows só a limpam.
+{
+  const DIRETO = { '24': [], '25': ['Enviar aviso', 'Enviar cobrança', 'Enviar confirmação', 'Enviar e-mail da jornada', 'Enviar aviso dos Termos'], '30': [], '31': ['Enviar conversas', 'Enviar e-mail do mês grátis'] };
+  for (const { f, w } of lidos) {
+    const n2 = f.slice(0, 2);
+    if (DIRETO[n2]) for (const n of w.nodes) if (/api\.resend\.com/.test(String(n.parameters?.url || '')) && !DIRETO[n2].includes(n.name)) erro(`${f}: o "${n.name}" fala direto com o Resend; e-mail de dinheiro ou de contrato sai pelo 33 (DEC-462)`);
+    if (n2 === '33') {
+      caminhoDeSubworkflow(w, f, 'Pedido de outro workflow', ['Devolver o resultado'], ['StNMIaFCMLq9KHJM', 'eqPdMwnFUPvwpkcm', 'veCCSllVe0DOZuNg', 'uJqOEwd5Xw7aeMVv']);
+      const h = w.nodes.find(n => n.name === 'Enviar pelo Resend');
+      if (!JSON.stringify(h?.parameters?.headerParameters || '').includes('Idempotency-Key')) erro(`${f}: o "Enviar pelo Resend" precisa da chave de idempotência (sem ela, a nova tentativa mandaria dois; DEC-462)`);
+    }
+    for (const n of w.nodes) if (/postgres$/.test(n.type) && /inadimplencia_aviso/.test(JSON.stringify(n.parameters).replace(/inadimplencia_aviso\\*": \(v => v == null \? '' : v\)\(\\*"\\*"\)/g, ''))) erro(`${f}: o "${n.name}" grava a data do aviso de atraso; ela só nasce com o e-mail confirmado (rx_email_gravar, DEC-462)`);
+  }
+}
 // Sub-workflow chamado por outro (nó "Executar workflow") precisa estar "active": true: o n8n recusa ligar quem chama um
 // sub-workflow não publicado e quem chama fica DESLIGADO (PR #120: a Central ficou fora do ar).
 for (const { f, w } of lidos) for (const nome of nomesChamados(w)) {
