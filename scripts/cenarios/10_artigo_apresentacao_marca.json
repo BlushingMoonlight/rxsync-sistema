@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 10, Montar (DEC-500): a apresentação usa a regra única do \"de/da/do\": \"de Vila Modelo Odontologia\". Dados inventados.",
+  "_sobre": "Workflow 10, Montar (DEC-500): a apresentação usa a regra única do \"de/da/do\": \"da Vila Modelo Odontologia\". Dados inventados.",
   "inicio": "Montar",
   "itens": [
     {}
@@ -84,6 +84,6 @@
     ]
   },
   "_espera": [
-    "\"apresentacao\":\"Oi, aqui é a assistente virtual de Vila Modelo Odontologia.\""
+    "\"apresentacao\":\"Oi, aqui é a assistente virtual da Vila Modelo Odontologia.\""
   ]
 }

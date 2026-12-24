@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 11, o lembrete (DEC-500): \"da Clínica ...\", \"do Consultório ...\", \"de\" + marca ou pessoa, e sem nome (vazio, espaço ou só símbolo) \"da nossa clínica\"; o envio nunca para. Nomes inventados.",
+  "_sobre": "Workflow 11, o lembrete (DEC-500): \"da Clínica ...\", \"do Consultório ...\", \"da Dra. ...\", \"de\" + marca, e sem nome (vazio, espaço ou só símbolo) \"da nossa clínica\"; o envio nunca para. Nomes inventados.",
   "inicio": "Decidir lembretes",
   "itens": [
     {
@@ -277,7 +277,7 @@
     "Olá, Ana! Aqui é a assistente virtual da CLINICA MODELO. Passando para lembrar da sua consulta de Avaliação amanhã, às 10:00. Você consegue comparecer? Se sim, é só responder *confirmo*. Se precisar desmarcar ou remarcar, me avise por aqui.",
     "Olá, Ana! Aqui é a assistente virtual do Consultório Modelo. Passando para lembrar da sua consulta de Avaliação amanhã, às 10:00. Você consegue comparecer? Se sim, é só responder *confirmo*. Se precisar desmarcar ou remarcar, me avise por aqui.",
     "Olá, Ana! Aqui é a assistente virtual de Vila Modelo Odontologia. Passando para lembrar da sua consulta de Avaliação amanhã, às 10:00. Você consegue comparecer? Se sim, é só responder *confirmo*. Se precisar desmarcar ou remarcar, me avise por aqui.",
-    "Olá, Ana! Aqui é a assistente virtual de Dra. Ana Inventada. Passando para lembrar da sua consulta de Avaliação amanhã, às 10:00. Você consegue comparecer? Se sim, é só responder *confirmo*. Se precisar desmarcar ou remarcar, me avise por aqui.",
+    "Olá, Ana! Aqui é a assistente virtual da Dra. Ana Inventada. Passando para lembrar da sua consulta de Avaliação amanhã, às 10:00. Você consegue comparecer? Se sim, é só responder *confirmo*. Se precisar desmarcar ou remarcar, me avise por aqui.",
     "Olá, Ana! Aqui é a assistente virtual da nossa clínica. Passando para lembrar da sua consulta de Avaliação amanhã, às 10:00. Você consegue comparecer? Se sim, é só responder *confirmo*. Se precisar desmarcar ou remarcar, me avise por aqui.",
     "Olá, Ana! Aqui é a assistente virtual da nossa clínica. Passando para lembrar da sua consulta de Avaliação amanhã, às 10:00. Você consegue comparecer? Se sim, é só responder *confirmo*. Se precisar desmarcar ou remarcar, me avise por aqui.",
     "Olá, Ana! Aqui é a assistente virtual da nossa clínica. Passando para lembrar da sua consulta de Avaliação amanhã, às 10:00. Você consegue comparecer? Se sim, é só responder *confirmo*. Se precisar desmarcar ou remarcar, me avise por aqui."
