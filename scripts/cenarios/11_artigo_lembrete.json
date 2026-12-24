@@ -1,0 +1,296 @@
+{
+  "_sobre": "Workflow 11, o lembrete (DEC-500): \"da Clínica ...\", \"do Consultório ...\", \"de\" + marca ou pessoa, e sem nome (vazio, espaço ou só símbolo) \"da nossa clínica\"; o envio nunca para. Nomes inventados.",
+  "inicio": "Decidir lembretes",
+  "itens": [
+    {
+      "id": 1,
+      "cliente_id": "art-clinica",
+      "nome_paciente": "Ana Exemplo",
+      "telefone_paciente": "11900000001",
+      "servico": "Avaliação",
+      "inicio": "@DIA+1@T10:00:00-03:00",
+      "criado_em": "@DIA-5@T10:00:00-03:00",
+      "conversa_id": 77,
+      "conta_id": 1,
+      "lembretes_enviados": "",
+      "presenca_confirmada": false,
+      "link_pagamento": null,
+      "reservio": false,
+      "conferida": false
+    },
+    {
+      "id": 2,
+      "cliente_id": "art-maiuscula",
+      "nome_paciente": "Ana Exemplo",
+      "telefone_paciente": "11900000001",
+      "servico": "Avaliação",
+      "inicio": "@DIA+1@T10:00:00-03:00",
+      "criado_em": "@DIA-5@T10:00:00-03:00",
+      "conversa_id": 77,
+      "conta_id": 1,
+      "lembretes_enviados": "",
+      "presenca_confirmada": false,
+      "link_pagamento": null,
+      "reservio": false,
+      "conferida": false
+    },
+    {
+      "id": 3,
+      "cliente_id": "art-consultorio",
+      "nome_paciente": "Ana Exemplo",
+      "telefone_paciente": "11900000001",
+      "servico": "Avaliação",
+      "inicio": "@DIA+1@T10:00:00-03:00",
+      "criado_em": "@DIA-5@T10:00:00-03:00",
+      "conversa_id": 77,
+      "conta_id": 1,
+      "lembretes_enviados": "",
+      "presenca_confirmada": false,
+      "link_pagamento": null,
+      "reservio": false,
+      "conferida": false
+    },
+    {
+      "id": 4,
+      "cliente_id": "art-marca",
+      "nome_paciente": "Ana Exemplo",
+      "telefone_paciente": "11900000001",
+      "servico": "Avaliação",
+      "inicio": "@DIA+1@T10:00:00-03:00",
+      "criado_em": "@DIA-5@T10:00:00-03:00",
+      "conversa_id": 77,
+      "conta_id": 1,
+      "lembretes_enviados": "",
+      "presenca_confirmada": false,
+      "link_pagamento": null,
+      "reservio": false,
+      "conferida": false
+    },
+    {
+      "id": 5,
+      "cliente_id": "art-doutora",
+      "nome_paciente": "Ana Exemplo",
+      "telefone_paciente": "11900000001",
+      "servico": "Avaliação",
+      "inicio": "@DIA+1@T10:00:00-03:00",
+      "criado_em": "@DIA-5@T10:00:00-03:00",
+      "conversa_id": 77,
+      "conta_id": 1,
+      "lembretes_enviados": "",
+      "presenca_confirmada": false,
+      "link_pagamento": null,
+      "reservio": false,
+      "conferida": false
+    },
+    {
+      "id": 6,
+      "cliente_id": "art-vazio",
+      "nome_paciente": "Ana Exemplo",
+      "telefone_paciente": "11900000001",
+      "servico": "Avaliação",
+      "inicio": "@DIA+1@T10:00:00-03:00",
+      "criado_em": "@DIA-5@T10:00:00-03:00",
+      "conversa_id": 77,
+      "conta_id": 1,
+      "lembretes_enviados": "",
+      "presenca_confirmada": false,
+      "link_pagamento": null,
+      "reservio": false,
+      "conferida": false
+    },
+    {
+      "id": 7,
+      "cliente_id": "art-espaco",
+      "nome_paciente": "Ana Exemplo",
+      "telefone_paciente": "11900000001",
+      "servico": "Avaliação",
+      "inicio": "@DIA+1@T10:00:00-03:00",
+      "criado_em": "@DIA-5@T10:00:00-03:00",
+      "conversa_id": 77,
+      "conta_id": 1,
+      "lembretes_enviados": "",
+      "presenca_confirmada": false,
+      "link_pagamento": null,
+      "reservio": false,
+      "conferida": false
+    },
+    {
+      "id": 8,
+      "cliente_id": "art-simbolo",
+      "nome_paciente": "Ana Exemplo",
+      "telefone_paciente": "11900000001",
+      "servico": "Avaliação",
+      "inicio": "@DIA+1@T10:00:00-03:00",
+      "criado_em": "@DIA-5@T10:00:00-03:00",
+      "conversa_id": 77,
+      "conta_id": 1,
+      "lembretes_enviados": "",
+      "presenca_confirmada": false,
+      "link_pagamento": null,
+      "reservio": false,
+      "conferida": false
+    }
+  ],
+  "fixos": {
+    "Preparar clientes": [
+      {
+        "clientes": [
+          {
+            "cliente_id": "art-clinica",
+            "inbox_id": "7",
+            "nome_exibicao": "Clínica Bem Estar",
+            "plano": "Essencial",
+            "fuso": "America/Sao_Paulo",
+            "preconsulta": false,
+            "offsets": [
+              "24",
+              "2"
+            ],
+            "fila": false,
+            "pesquisa": false,
+            "pesquisa_horas": 3
+          },
+          {
+            "cliente_id": "art-maiuscula",
+            "inbox_id": "7",
+            "nome_exibicao": "CLINICA MODELO",
+            "plano": "Essencial",
+            "fuso": "America/Sao_Paulo",
+            "preconsulta": false,
+            "offsets": [
+              "24",
+              "2"
+            ],
+            "fila": false,
+            "pesquisa": false,
+            "pesquisa_horas": 3
+          },
+          {
+            "cliente_id": "art-consultorio",
+            "inbox_id": "7",
+            "nome_exibicao": "Consultório Modelo",
+            "plano": "Essencial",
+            "fuso": "America/Sao_Paulo",
+            "preconsulta": false,
+            "offsets": [
+              "24",
+              "2"
+            ],
+            "fila": false,
+            "pesquisa": false,
+            "pesquisa_horas": 3
+          },
+          {
+            "cliente_id": "art-marca",
+            "inbox_id": "7",
+            "nome_exibicao": "Vila Modelo Odontologia",
+            "plano": "Essencial",
+            "fuso": "America/Sao_Paulo",
+            "preconsulta": false,
+            "offsets": [
+              "24",
+              "2"
+            ],
+            "fila": false,
+            "pesquisa": false,
+            "pesquisa_horas": 3
+          },
+          {
+            "cliente_id": "art-doutora",
+            "inbox_id": "7",
+            "nome_exibicao": "Dra. Ana Inventada",
+            "plano": "Essencial",
+            "fuso": "America/Sao_Paulo",
+            "preconsulta": false,
+            "offsets": [
+              "24",
+              "2"
+            ],
+            "fila": false,
+            "pesquisa": false,
+            "pesquisa_horas": 3
+          },
+          {
+            "cliente_id": "art-vazio",
+            "inbox_id": "7",
+            "nome_exibicao": "",
+            "plano": "Essencial",
+            "fuso": "America/Sao_Paulo",
+            "preconsulta": false,
+            "offsets": [
+              "24",
+              "2"
+            ],
+            "fila": false,
+            "pesquisa": false,
+            "pesquisa_horas": 3
+          },
+          {
+            "cliente_id": "art-espaco",
+            "inbox_id": "7",
+            "nome_exibicao": "   ",
+            "plano": "Essencial",
+            "fuso": "America/Sao_Paulo",
+            "preconsulta": false,
+            "offsets": [
+              "24",
+              "2"
+            ],
+            "fila": false,
+            "pesquisa": false,
+            "pesquisa_horas": 3
+          },
+          {
+            "cliente_id": "art-simbolo",
+            "inbox_id": "7",
+            "nome_exibicao": "***",
+            "plano": "Essencial",
+            "fuso": "America/Sao_Paulo",
+            "preconsulta": false,
+            "offsets": [
+              "24",
+              "2"
+            ],
+            "fila": false,
+            "pesquisa": false,
+            "pesquisa_horas": 3
+          }
+        ],
+        "ids_lembrete": [
+          "art-clinica",
+          "art-maiuscula",
+          "art-consultorio",
+          "art-marca",
+          "art-doutora",
+          "art-vazio",
+          "art-espaco",
+          "art-simbolo"
+        ],
+        "ids_fila": [],
+        "ids_pesquisa": []
+      }
+    ]
+  },
+  "ate": "Decidir lembretes",
+  "_espera": [
+    "Olá, Ana! Aqui é a assistente virtual da Clínica Bem Estar. Passando para lembrar da sua consulta de Avaliação amanhã, às 10:00. Você consegue comparecer? Se sim, é só responder *confirmo*. Se precisar desmarcar ou remarcar, me avise por aqui.",
+    "Olá, Ana! Aqui é a assistente virtual da CLINICA MODELO. Passando para lembrar da sua consulta de Avaliação amanhã, às 10:00. Você consegue comparecer? Se sim, é só responder *confirmo*. Se precisar desmarcar ou remarcar, me avise por aqui.",
+    "Olá, Ana! Aqui é a assistente virtual do Consultório Modelo. Passando para lembrar da sua consulta de Avaliação amanhã, às 10:00. Você consegue comparecer? Se sim, é só responder *confirmo*. Se precisar desmarcar ou remarcar, me avise por aqui.",
+    "Olá, Ana! Aqui é a assistente virtual de Vila Modelo Odontologia. Passando para lembrar da sua consulta de Avaliação amanhã, às 10:00. Você consegue comparecer? Se sim, é só responder *confirmo*. Se precisar desmarcar ou remarcar, me avise por aqui.",
+    "Olá, Ana! Aqui é a assistente virtual de Dra. Ana Inventada. Passando para lembrar da sua consulta de Avaliação amanhã, às 10:00. Você consegue comparecer? Se sim, é só responder *confirmo*. Se precisar desmarcar ou remarcar, me avise por aqui.",
+    "Olá, Ana! Aqui é a assistente virtual da nossa clínica. Passando para lembrar da sua consulta de Avaliação amanhã, às 10:00. Você consegue comparecer? Se sim, é só responder *confirmo*. Se precisar desmarcar ou remarcar, me avise por aqui.",
+    "Olá, Ana! Aqui é a assistente virtual da nossa clínica. Passando para lembrar da sua consulta de Avaliação amanhã, às 10:00. Você consegue comparecer? Se sim, é só responder *confirmo*. Se precisar desmarcar ou remarcar, me avise por aqui.",
+    "Olá, Ana! Aqui é a assistente virtual da nossa clínica. Passando para lembrar da sua consulta de Avaliação amanhã, às 10:00. Você consegue comparecer? Se sim, é só responder *confirmo*. Se precisar desmarcar ou remarcar, me avise por aqui."
+  ],
+  "_nao_espera": [
+    "virtual de Clínica",
+    "virtual de CLINICA",
+    "virtual de Consult",
+    "virtual de .",
+    "virtual de *",
+    "undefined"
+  ],
+  "_ambiente": {
+    "SIMULAR_AGORA": "@DIA+0@T12:00:00-03:00"
+  }
+}

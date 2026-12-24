@@ -1355,6 +1355,8 @@ function funcoesDefiner(t) {
   // do scripts/ajustes_assistente.json. Diferente = alguém mudou à mão ou esqueceu de gerar (node scripts/ia_listas.mjs --gravar).
   const ia = await import('./ia_listas.mjs');
   for (const d of ia.aplicar(false)) erro(`${d}. Rode: node scripts/ia_listas.mjs --gravar`);
+  // A regra única do "de/da/do" antes do nome da clínica (DEC-500): os casos, as cópias nos nós e nenhum texto por fora.
+  for (const d of (await import('./de_clinica.mjs')).aplicar(false)) erro(`${d}. A regra: scripts/de_clinica.mjs (node scripts/de_clinica.mjs --gravar)`);
   // Os ajustes do assistente de gestão: uma lista só (scripts/ajustes_assistente.json); o banco e o 24 batem com ela.
   {
     const aj = JSON.parse(fs.readFileSync('scripts/ajustes_assistente.json', 'utf8')), L = ia.listas();

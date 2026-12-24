@@ -273,7 +273,7 @@ Em negrito, no começo do "O que faz", o lugar no painel novo (conferido no cód
 | 4.33 | Pendências do Reservio (cancelar, cancelar a reserva antiga, lançar, bloquear, conferir) | A API do Reservio não cancela, não muda e não bloqueia: aviso uma vez com quem fez a mudança e lista no painel. "Conferir": o lembrete não saiu porque o Reservio não respondeu, a reserva não foi encontrada ou ainda não existe, ou o 12 falhou; sai sozinha quando a conferência der certo. A tarefa da consulta que a equipe excluiu leva o nome do paciente (DEC-320) | 12 → Evolution (WhatsApp de avisos) ou Central › Avisos | equipe | todos | ✅ | DEC-173, DEC-311, DEC-320 |
 | 4.34 | Pagamento confirmado pelo Asaas da clínica | Relê o pagamento e marca a consulta paga | 32 `/asaas-clinica?c=` | rotina | todos | 🔘 | DEC-092, DEC-120 |
 | 4.35 | Rotina dos links do Asaas da clínica | Desativa os que não servem; cria antes do lembrete | 32 (15 min) | rotina | todos | 🔘 | DEC-092 |
-| 4.36 | Identificação como assistente virtual e link da política da clínica | Primeira mensagem | 10 (prompt) | paciente | todos | ✅ | Anexo I, item 1 |
+| 4.36 | Identificação como assistente virtual e link da política da clínica | Primeira mensagem e mensagens automáticas: "da Clínica ...", "do Consultório ...", "de" nos outros nomes | 10 (prompt), 11, 13, 14 | paciente | todos | ✅ | Anexo I, item 1; DEC-500 |
 | 4.37 | Follow-up de orçamentos sem resposta | Anexo I, item 3 | — | — | Gestão | ❌ (em implantação, declarado) | Anexo I, 3.1 |
 | 4.38 | Integração por API com um sistema de gestão (fora o Reservio) | Anexo I, item 3 | — | — | Gestão | ❌ (em implantação, declarado) | Anexo I, 3.1 |
 
