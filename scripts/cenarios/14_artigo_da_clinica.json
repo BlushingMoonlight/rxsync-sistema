@@ -1,0 +1,195 @@
+{
+  "_sobre": "Workflow 14 (DEC-500): a avaliação no Google, quem sumiu e o retorno escrevem \"da Clínica ...\", \"de\" + a marca e, sem nome, \"da nossa clínica\" (a versão é sorteada: vale para as 3). Dados inventados.",
+  "inicio": "Decidir envio",
+  "itens": [
+    {
+      "payload": [
+        {
+          "message_type": 0,
+          "content": "Obrigada!",
+          "created_at": 1700000000,
+          "private": false
+        }
+      ]
+    },
+    {
+      "payload": [
+        {
+          "message_type": 0,
+          "content": "Obrigada!",
+          "created_at": 1700000000,
+          "private": false
+        }
+      ]
+    },
+    {
+      "payload": [
+        {
+          "message_type": 0,
+          "content": "Obrigada!",
+          "created_at": 1700000000,
+          "private": false
+        }
+      ]
+    },
+    {
+      "payload": [
+        {
+          "message_type": 0,
+          "content": "Obrigada!",
+          "created_at": 1700000000,
+          "private": false
+        }
+      ]
+    },
+    {
+      "payload": [
+        {
+          "message_type": 0,
+          "content": "Obrigada!",
+          "created_at": 1700000000,
+          "private": false
+        }
+      ]
+    },
+    {
+      "payload": [
+        {
+          "message_type": 0,
+          "content": "Obrigada!",
+          "created_at": 1700000000,
+          "private": false
+        }
+      ]
+    },
+    {
+      "payload": [
+        {
+          "message_type": 0,
+          "content": "Obrigada!",
+          "created_at": 1700000000,
+          "private": false
+        }
+      ]
+    },
+    {
+      "payload": [
+        {
+          "message_type": 0,
+          "content": "Obrigada!",
+          "created_at": 1700000000,
+          "private": false
+        }
+      ]
+    },
+    {
+      "payload": [
+        {
+          "message_type": 0,
+          "content": "Obrigada!",
+          "created_at": 1700000000,
+          "private": false
+        }
+      ]
+    }
+  ],
+  "fixos": {
+    "Preparar leitura": [
+      {
+        "cliente_id": "CLI-14",
+        "nome": "maria teste",
+        "link_google": "https://g.page/exemplo",
+        "conversa_id": "77",
+        "dias_inativo": 180,
+        "tipo": "google",
+        "nome_exibicao": "Clínica Catorze"
+      },
+      {
+        "cliente_id": "CLI-14",
+        "nome": "maria teste",
+        "link_google": "https://g.page/exemplo",
+        "conversa_id": "77",
+        "dias_inativo": 180,
+        "tipo": "google",
+        "nome_exibicao": "Vila Modelo Odontologia"
+      },
+      {
+        "cliente_id": "CLI-14",
+        "nome": "maria teste",
+        "link_google": "https://g.page/exemplo",
+        "conversa_id": "77",
+        "dias_inativo": 180,
+        "tipo": "google",
+        "nome_exibicao": " "
+      },
+      {
+        "cliente_id": "CLI-14",
+        "nome": "maria teste",
+        "link_google": "https://g.page/exemplo",
+        "conversa_id": "77",
+        "dias_inativo": 180,
+        "tipo": "reativacao",
+        "nome_exibicao": "Clínica Catorze"
+      },
+      {
+        "cliente_id": "CLI-14",
+        "nome": "maria teste",
+        "link_google": "https://g.page/exemplo",
+        "conversa_id": "77",
+        "dias_inativo": 180,
+        "tipo": "reativacao",
+        "nome_exibicao": "Vila Modelo Odontologia"
+      },
+      {
+        "cliente_id": "CLI-14",
+        "nome": "maria teste",
+        "link_google": "https://g.page/exemplo",
+        "conversa_id": "77",
+        "dias_inativo": 180,
+        "tipo": "reativacao",
+        "nome_exibicao": " "
+      },
+      {
+        "cliente_id": "CLI-14",
+        "nome": "maria teste",
+        "link_google": "https://g.page/exemplo",
+        "conversa_id": "77",
+        "dias_inativo": 180,
+        "tipo": "retorno",
+        "nome_exibicao": "Clínica Catorze"
+      },
+      {
+        "cliente_id": "CLI-14",
+        "nome": "maria teste",
+        "link_google": "https://g.page/exemplo",
+        "conversa_id": "77",
+        "dias_inativo": 180,
+        "tipo": "retorno",
+        "nome_exibicao": "Vila Modelo Odontologia"
+      },
+      {
+        "cliente_id": "CLI-14",
+        "nome": "maria teste",
+        "link_google": "https://g.page/exemplo",
+        "conversa_id": "77",
+        "dias_inativo": 180,
+        "tipo": "retorno",
+        "nome_exibicao": " "
+      }
+    ]
+  },
+  "ate": "Decidir envio",
+  "_espera": [
+    "da Clínica Catorze. Se quiser, você também pode deixar sua opinião",
+    "de Vila Modelo Odontologia. ",
+    "da nossa clínica. ",
+    "responda SAIR"
+  ],
+  "_nao_espera": [
+    "de Clínica Catorze",
+    "da Vila Modelo",
+    "\"enviar\":false",
+    "undefined",
+    "de nossa clínica"
+  ]
+}

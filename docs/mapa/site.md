@@ -578,7 +578,7 @@ com a "Clínica Bem Estar", inventada), e o `verificar_site.mjs` avisa quando o 
 - **O painel da clínica:** o tour de 4 telas (acima), nas telas do computador; no celular, nas do celular. Na foto, a linha que ficaria
   cortada na borda não aparece.
 - **O lembrete** é o texto que o workflow 11 manda, sem a última frase, e o agradecimento segue a regra do workflow 10 (uma frase
-  curta); só os nomes são inventados. O 11 escreve "assistente virtual de" e o nome da clínica: por isso o exemplo é a "Vila Modelo
+  curta); só os nomes são inventados. O 11 escreve "de" antes de nome de marca (DEC-500), como no exemplo, a "Vila Modelo
   Odontologia". Mudou o texto do lembrete no 11: mude a ilustração também.
 - **O resto em dobras (DEC-499):** "Tudo o que ela faz", "O que você controla", "CFM e LGPD em detalhe", "O que inclui", "Comparar os
   planos", "Implantação completa, opcional" e "Condições e limites" são `<details>`, com o texto na página.

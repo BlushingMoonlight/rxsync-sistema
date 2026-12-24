@@ -474,6 +474,7 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-099](../decisoes.md#dec-099) · Link de pagamento para a consulta marcada pela equipe, só quando ela pede
 - [DEC-093](../decisoes.md#dec-093) · Importação da agenda por planilha, no molde da DEC-040
 - [DEC-471](../decisoes.md#dec-471) · O lembrete (11) não repete "consulta de Consulta" nem diz o nome do paciente no lugar do serviço (o evento do Reservio com o nome do cliente, no 12), e o "Marcar lembrete" tenta 3 vezes
+- [DEC-500](../decisoes.md#dec-500) · "da Clínica ...", "da Dra. ...", "do Dr. ..." e "de" nos outros nomes (na apresentação do 10, "da"), por uma regra só (`scripts/de_clinica.mjs`), na apresentação do 10, nas mensagens do 11 e do 14 e no recado do 13
 - [DEC-329](../decisoes.md#dec-329) · A consulta importada sem telefone (também da planilha) volta a ser lembrada quando ganha o telefone, se a importação foi com "Mandar lembrete"
 - [DEC-470](../decisoes.md#dec-470) · A marca `lembretes_enviados` não quer dizer que o lembrete saiu: o painel conta só o que saiu
 - [DEC-328](../decisoes.md#dec-328) · A importação pelo arquivo .ics: a consulta sem telefone entra com o lembrete desligado (o 11 não a lembra)

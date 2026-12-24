@@ -336,6 +336,7 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-446](../decisoes.md#dec-446) · O e-mail do go-live (23) diz para testar de um celular que não receba os avisos
 - [DEC-443](../decisoes.md#dec-443) · O e-mail do go-live (23) diz para testar de outro celular e a pausa certa, de 12 horas
 - [DEC-471](../decisoes.md#dec-471) · Os e-mails do 21, do 23 e do 25 dizem "de" antes do nome da clínica, sem o gênero errado
+- [DEC-500](../decisoes.md#dec-500) · Os e-mails do 25 dizem "a assistente da Clínica ...", pela regra única; "WhatsApp de" segue como está
 - [DEC-412](../decisoes.md#dec-412) · A exclusão de quem nunca foi ao ar apaga a caixa do WhatsApp achada pelo webhook da instância (o 25 e o 31), nunca a de outra clínica; sem caixa, não chama o Chatwoot
 - [DEC-414](../decisoes.md#dec-414) · Sem a caixa do teste no cadastro, o "Apagar inbox de teste" do 25 e do 31 não roda (o "Tem caixa de teste?"; antes, `/inboxes/0`)
 - [DEC-411](../decisoes.md#dec-411) · A caixa do WhatsApp só vai ao cadastro no go-live (a CLI-915 fica vazia até lá); saem as caixas de teste que não existem mais (`sql/226`)
