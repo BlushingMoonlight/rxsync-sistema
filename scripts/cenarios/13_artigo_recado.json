@@ -1,0 +1,22 @@
+{
+  "_sobre": "Workflow 13 (DEC-500): o recado aos pacientes se identifica como a assistente virtual \"da Clínica ...\", pela regra única. (antes: psql -f scripts/cenarios/29_painel_dados.sql -c \"UPDATE cadastro SET plano = 'Gestao', nome_exibicao = 'Clínica Bem Estar' WHERE cliente_id = 'CLI-PNL-A'\")",
+  "inicio": "Webhook (assistente)",
+  "itens": [
+    {
+      "body": {
+        "mensagem": "Como falo com você pelo WhatsApp?"
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-rxsync-painel": "abababababababababababababababababababababababababababababababab"
+      }
+    }
+  ],
+  "ate": "Achar cliente",
+  "_espera": [
+    "se identificando como a assistente virtual da Clínica Bem Estar e ser curto e cordial"
+  ],
+  "_nao_espera": [
+    "virtual de Clínica"
+  ]
+}

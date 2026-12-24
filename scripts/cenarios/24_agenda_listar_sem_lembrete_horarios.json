@@ -1,0 +1,47 @@
+{
+  "_sobre": "Workflow 24, agenda_listar com sem_lembrete (DEC-470, DEC-495): quais horários de lembrete valem. A clínica tem só o horário '100', que não vale (3 algarismos), então nenhuma entra por um horário por vir: só pelos já marcados na consulta. Esperado: 9741 (M), 9742 (24), 9743 (2) e 9744 (' m ', com espaços e minúscula). Fora: 9745 (100), 9746 (2x) e 9747 (vazio). (antes: psql -f scripts/cenarios/10_pagamento_dados.sql -c \"INSERT INTO agendamentos (id, cliente_id, nome_paciente, telefone_paciente, servico, inicio, fim, status, criado_por, criado_em, lembretes_enviados, conversa_id, presenca_confirmada, lembrete_desligado) VALUES (9741, 'pag-ess', 'P9741 Exemplo', '11900009741', 'Consulta', now() + interval '50 hours', now() + interval '50 hours' + interval '30 min', 'confirmado', 'manual', now() - interval '10 days', 'M', NULL, false, false), (9742, 'pag-ess', 'P9742 Exemplo', '11900009742', 'Consulta', now() + interval '50 hours', now() + interval '50 hours' + interval '30 min', 'confirmado', 'manual', now() - interval '10 days', '24', NULL, false, false), (9743, 'pag-ess', 'P9743 Exemplo', '11900009743', 'Consulta', now() + interval '50 hours', now() + interval '50 hours' + interval '30 min', 'confirmado', 'manual', now() - interval '10 days', '2', NULL, false, false), (9744, 'pag-ess', 'P9744 Exemplo', '11900009744', 'Consulta', now() + interval '50 hours', now() + interval '50 hours' + interval '30 min', 'confirmado', 'manual', now() - interval '10 days', ' m ', NULL, false, false), (9745, 'pag-ess', 'P9745 Exemplo', '11900009745', 'Consulta', now() + interval '50 hours', now() + interval '50 hours' + interval '30 min', 'confirmado', 'manual', now() - interval '10 days', '100', NULL, false, false), (9746, 'pag-ess', 'P9746 Exemplo', '11900009746', 'Consulta', now() + interval '50 hours', now() + interval '50 hours' + interval '30 min', 'confirmado', 'manual', now() - interval '10 days', '2x', NULL, false, false), (9747, 'pag-ess', 'P9747 Exemplo', '11900009747', 'Consulta', now() + interval '50 hours', now() + interval '50 hours' + interval '30 min', 'confirmado', 'manual', now() - interval '10 days', '', NULL, false, false)\" -c \"UPDATE cadastro SET lembrete_horarios = '100' WHERE cliente_id = 'pag-ess'\")",
+  "_sessao": "pag-ess",
+  "inicio": "Porteiro",
+  "itens": [
+    {
+      "body": {
+        "acao": "agenda_listar",
+        "dados": {
+          "sem_lembrete": true
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
+      }
+    }
+  ],
+  "ate": "Agenda Postgres",
+  "fixos": {
+    "Webhook": [
+      {
+        "body": {
+          "acao": "agenda_listar",
+          "dados": {
+            "sem_lembrete": true
+          }
+        },
+        "headers": {
+          "x-rxsync-origem": "rxsync-site-2026",
+          "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
+        }
+      }
+    ]
+  },
+  "_espera": [
+    "\"id\":9741",
+    "\"id\":9742",
+    "\"id\":9743",
+    "\"id\":9744"
+  ],
+  "_nao_espera": [
+    "\"id\":9745",
+    "\"id\":9746",
+    "\"id\":9747"
+  ]
+}

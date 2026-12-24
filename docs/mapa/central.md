@@ -168,9 +168,27 @@ flowchart LR
   "‹ Voltar" para o Mais (DEC-274). O botão Avisos mostra o número de avisos não lidos (o `avisos_nao_lidos` do `inicio`,
   `sql/131`), e o "Mais" a soma dos números das seções que ficaram nele (DEC-275). As listas ficam em `central/fonte/03_casca.js` (`SECOES`, `TRILHO` e `BARRA`).
 - **A seção da prospecção e o grupo Vendas saíram** em 01/12/2026 (DEC-224).
-- **Leads como CRM (a chave `tela_leads_crm`, desligada; pedidos do Jean de 23/12/2026; `central/fonte/08_leads_crm.js` do
-  `rxsync`):** com a chave ligada, cliente é só quem já paga, dito pelo servidor (`relacao`), e o resto é lead. As telas:
-  - **Leads** (`#leads`), em três visões: **Para fazer** (só o que espera o Jean, com o que a Maria faz sozinha num resumo),
+- **Leads e Clientes em quadro, no servidor (`sql/285`, DEC-496):** cada clínica tem um `quadro` e uma `coluna`, calculados dos fatos. Leads: `chegou`, `contatado`, `conversa`,
+  `proposta`, `conta` e, à parte, `perdido`. Clientes (do teste de 7 dias em diante): `teste`, `implantacao`, `ativo`, `atraso` e, à parte, `saiu`. As ações `crm_quadro`, `crm_marca`,
+  `crm_resolvi` e o `crm_mover` com `coluna` estão na tabela das ações. A receita e a previsão não
+  mudam: `coluna` não é a etapa, e `quadro` não é a relação. O fluxo: [leads-crm](../front/leads-crm.md), seção 13.
+- **Leads e Clientes em quadro, na tela (`central/fonte/09_quadro.js` e `estilo_quadro.css` do `rxsync`, com a chave `tela_leads_crm`):**
+  - **O quadro** (`#leads` e `#clientes`): Novo, Contatado, Em conversa, Proposta enviada e Criou a conta; Em teste, Implantação, Ativos e Em atraso. No celular, uma coluna por vez,
+    com as etapas em abas. No alto, a busca, "Precisa de você" (`#leads/precisa`, `#clientes/precisa`), "Esfriando" (só Leads) e "Quadro | Lista"; em cada coluna, "Ver mais".
+  - **Mover** (só Leads): arrastar com o mouse, segurar e arrastar com o dedo, ou "Mover" no "⋯", com "Desfazer". Criou a conta não se move à mão. Soltar embaixo pede o motivo e marca
+    como perdido. O cartão anda na hora e volta ao lugar se o servidor recusar ou a internet cair. Em Clientes, o "⋯" abre as Ações de sempre.
+  - **A ficha ao lado** (por cima, no celular): o próximo passo, "Resolvi", o plano provável, quem é, o que pediu, o que aconteceu, a nota e "Marcar como perdido". Quem tem conta tem "Ficha
+    completa", a de sempre. `#leads/LEAD-NNNNNN` abre o quadro com a ficha.
+  - **Perdidos** (`#leads/perdidos`, com "Reabrir") e **Saíram** (`#clientes/sairam`), com o motivo. **Lista:** `#leads/lista` e `#clientes/lista` (a lista e os filtros de sempre, mais Em teste e
+    Saíram; "Todos" e "Em atraso" são os do quadro).
+  - **Atualiza sozinho:** com a aba à vista, a `crm_marca` a cada 15 segundos e na hora ao voltar; mudou, o `crm_quadro` com `sozinha`. Espera o arraste e a janela aberta; a falha dobra a
+    espera, até 4 minutos, sem mensagem. Não renova a sessão, e, com o aparelho lembrado, a aba esquecida só volta quando a pessoa toca em "Voltar à Central".
+  - **O menu e o Hoje** contam `leads_precisam` e `clientes_precisam`. Os endereços de antes (`#leads/funil/<etapa>`, `#leads/conversa`, `#leads/encerrados`) abrem o lugar de hoje.
+  - **Reserva:** se o servidor não conhecer o `crm_quadro`, valem as telas do item abaixo.
+- **Leads como CRM (a chave `tela_leads_crm`, ligada pelo Jean em 23/12/2026; pedidos do Jean de 23/12/2026; `central/fonte/08_leads_crm.js` do
+  `rxsync`):** cliente, para a receita, é só quem já paga (`relacao`). A aba Acompanhamento, o Financeiro e os níveis valem; Leads em três visões, a tela da pessoa e Clientes só com quem
+  paga ficam como reserva do quadro, acima. As telas:
+  - **Leads** (`#leads`), em três visões: **Para fazer** (só o que espera o Jean: o que precisa dele, com o motivo, e quem chegou há mais de 10 minutos sem a Maria escrever, `sql/285`; com o que a Maria faz sozinha num resumo),
     **Funil** (`#leads/funil`: Procurados pela Maria, Vieram até nós, Em conversa, Em teste e Fechando, com quantas clínicas e
     quanto valem; `#leads/funil/<etapa>` é a lista) e **Perdidos** (`#leads/perdidos`, com os motivos e "Reabrir"). No Funil,
     a busca e os filtros de temperatura e de quem cuida. Os endereços antigos abrem o lugar de hoje.
@@ -253,6 +271,10 @@ manda a página para a tela de entrada; `desligada: true` + `chave` dizem que a 
 | `funil` | sim | — | `dados` (30 dias por dia, totais e, desde o `sql/124`, `leads`: o total, os respondidos em 24 horas, a mediana até a resposta, os que viraram cliente e por origem, que desde o `sql/229` junta pela fonte, DEC-417; as listas de pedidos e de mini testes passaram à ação `leads`, DEC-264) |
 | `leads` (`sql/124`, `tela_leads`) | sim | `visao` (`sem_resposta`, `conversa`, `teste`, `contratou` ou `encerrados`; as duas do meio desde o `sql/224`), `desde` (desde o `sql/232`: a partir de qual, de 100 em 100) | `dados.contagem` (as cinco etapas e os sem resposta há mais de 24 horas), `dados.leads` (até 100, a partir do `desde`; com `dados.mais` e `dados.desde` desde o `sql/232`, DEC-422; cada um com a `etapa` e a `situacao`; sem a conversa do teste; a `origem` em palavras desde o `sql/229`: a fonte, o meio, a campanha e a página, como "ChatGPT (página inicial)", DEC-417) |
 | `lead` | sim | `id` (o lead, `w-<telefone>` ou `p-`, `t-`, `c-` com a referência) | `dados` (o lead, `fontes_detalhe` e `linha`); fica no registro (`viu_lead`) |
+| `crm_quadro` (`sql/285`, `tela_leads_crm`) | sim | `quadro` (`leads` ou `clientes`); `busca`, `precisa`, `esfriando`; `ate` (`{coluna: quantos}`); ou `coluna` e `desde`, para "Ver mais" (também `perdido` e `saiu`, com `motivo`); `sozinha` (a carga que a aba faz sem ninguém tocar: não renova a sessão) | `dados`: `marca`, `contagem`, `valor`, `valor_hoje` e `colunas`, cada uma com o total, a soma e os cartões (20) |
+| `crm_marca` (`sql/285`) | confere sem renovar | — | `dados.marca`: igual, nada mudou; diferente, carregar de novo. Com a sessão parada há 30 minutos, `sair` |
+| `crm_mover` com `coluna` (`sql/285`) | sim | `lead`, `versao`, `coluna` (`chegou`, `contatado`, `conversa` ou `proposta`); nível 1 | `registro_id`, `pode_desfazer`, `versao`, `coluna`; recusa a conta e tudo de Clientes |
+| `crm_resolvi` (`sql/285`) | sim | `lead`, `versao`; nível 1 | tira o "Precisa de você" e devolve à Maria, sem ação e sem data; `registro_id`, `pode_desfazer` |
 | `lead_marcar`, `lead_encerrar` | sim | `id`; no encerrar, `motivo` (`nao_quis`, `parou`, `sem_retorno`); nível 1 | `registro_id`, `pode_desfazer`; o `desfazer` com o `registro_id` volta a marca |
 | `indicacoes` (`sql/147`, `tela_dinheiro`) | sim | `visao` (`conferir`, `andamento`, `ganhos` ou `nao_valeram`), `cliente_id`? (só as dessa clínica) | `dados.contagem`, `dados.indicacoes` (até 100; em Para conferir, a mais antiga primeiro), `dados.ligada` (DEC-297) |
 | `indicacao` | sim | `id` | `dados` (a indicação, com quem indicou, quem foi indicada, o código, o que bate, a resposta do Asaas e a `linha`; `pode_desfazer`); fica no registro (`viu_indicacao`) |
@@ -625,6 +647,7 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-145](../decisoes.md#dec-145) · IA da Central: o banco conduz a conversa e roda as ferramentas, filtro do "nunca" na leitura e na proposta, nada muda sem o Confirmar
 - [DEC-146](../decisoes.md#dec-146) · Análise › Métricas: as 8 métricas, o MRR com o anual à vista dividido por 12 e o "Custo de IA" (desde a DEC-224, só o do assistente da Central)
 - [DEC-226](../decisoes.md#dec-226) · O Pix combinado fora do Asaas marcado e desmarcado pela Central (ficha › Cobrança, nível 3, `sql/111`)
+- [DEC-496](../decisoes.md#dec-496) · Leads e Clientes em quadro: a coluna, a mão e o fato, o "Precisa de você" e a marca (`rx_central_crm`, `sql/285`)
 - [DEC-485](../decisoes.md#dec-485) · Leads como CRM e a previsão: o servidor das telas da chave `tela_leads_crm` (a `rx_central_crm`, `sql/275`)
 - [DEC-483](../decisoes.md#dec-483) · A lista e a ficha de Clientes dizem a relação (cliente ou lead)
 - [DEC-484](../decisoes.md#dec-484) · Quem entra na receita do Hoje, do Financeiro e de Métricas (`rx_central_pagante`)

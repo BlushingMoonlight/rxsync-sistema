@@ -283,7 +283,7 @@ indicadores são deste pacote) e `29_*` (69); no painel, `painel_entrada`, `pain
 ## P10 · Assistente de gestão
 
 **De ponta a ponta:**
-1. o dono pergunta pelo WhatsApp dele ou pelo chat do painel (Conta › Assistente de gestão);
+1. o dono pergunta pelo WhatsApp dele (chamando o assistente pelo nome, DEC-498) ou pelo chat do painel (Conta › Assistente de gestão);
 2. o 13 lê a agenda, os resultados e os documentos;
 3. se o dono permitiu, propõe a mudança (marcar, remarcar, bloquear, e os ajustes do painel com o antes e o depois, DEC-209)
    e só muda com a confirmação numa mensagem seguinte (a gravação é a do 24);

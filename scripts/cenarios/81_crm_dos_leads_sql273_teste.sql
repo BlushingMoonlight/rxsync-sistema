@@ -59,7 +59,7 @@ SELECT pg_temp.ok((SELECT string_agg(x->>'etapa_codigo' || ' ' || COALESCE(x->>'
 SELECT pg_temp.ok((SELECT count(*) FROM crm_leads) = 7 AND (SELECT count(*) FROM crm_leads WHERE relacao = 'cliente') = 1, 'o pedido e o teste ao vivo da mesma pessoa são um lead; o cliente fica fora do funil; a interna e a apagada, de tudo');
 SELECT pg_temp.ok((SELECT origem || ' ' || veio_sozinha FROM crm_leads WHERE chave = 't5500900000101') = 'teste_ao_vivo true', 'a origem é a primeira porta');
 SELECT pg_temp.ok((SELECT string_agg(x->>'motivo_codigo', ',' ORDER BY x->>'motivo_codigo') FROM jsonb_array_elements(pg_temp.c('crm_leads', '{"visao": "perdidos"}') #> '{dados,leads}') x) = 'cancelou,sem_resposta', 'os perdidos, com o motivo');
-SELECT pg_temp.ok((pg_temp.c('crm_leads') #>> '{dados,contagem,fazer}')::int = 4 AND (rx_central_tela_inicio() #>> '{pendencias,leads_esperam}')::int = 4, 'sem próxima ação, todos os abertos esperam o Jean, também no Hoje');
+SELECT pg_temp.ok((pg_temp.c('crm_leads') #>> '{dados,contagem,fazer}')::int = 1 AND (rx_central_tela_inicio() #>> '{pendencias,leads_esperam}')::int = 1, 'só quem chegou e ninguém respondeu espera o Jean (sql/285), também no Hoje');
 SELECT pg_temp.ok((SELECT string_agg(x->>'codigo' || ' ' || (x->>'clinicas') || ' ' || (x->>'valor'), ', ') FROM jsonb_array_elements(pg_temp.v('funil')::jsonb->'etapas') x)
   = 'procurado 0 0, chegou 1 599.00, conversa 1 299.00, teste 1 299.00, fechando 1 599.00', 'o valor de cada etapa: o plano pedido, o escolhido ou o Essencial');
 SELECT pg_temp.guarda('receita', pg_temp.c('receita')->>'dados');
@@ -138,9 +138,9 @@ SELECT pg_temp.ok(rx_crm_no_estado('lead', pg_temp.lead('5500900000103'))->>'eta
 -- ---------- a procurada, com a chave dela, e a segunda pessoa da mesma clínica
 UPDATE central_config SET valor = 'SIM' WHERE chave = 'crm_procurados';
 SELECT pg_temp.guarda('r', pg_temp.m('crm.contato', NULL, '{"origem": "procurada", "origem_detalhe": "google", "base_legal": "legitimo_interesse", "carga": true}', now() - interval '20 days', pg_temp.v('p')::jsonb)::text);
-SELECT pg_temp.ok(pg_temp.v('r')::jsonb #>> '{corpo,retrato,etapa_codigo}' = 'procurado' AND pg_temp.v('r')::jsonb #>> '{corpo,retrato,temperatura}' = 'frio' AND pg_temp.v('r')::jsonb #>> '{corpo,retrato,dono}' = 'jean' AND (SELECT apagar_em FROM rx_crm_pessoas() p WHERE (p.l).chave = 't5500900000201') > rx_central_hoje() + 150, 'a carga: procurada, fria, sem ação vencida e com o dia de apagar');
+SELECT pg_temp.ok(pg_temp.v('r')::jsonb #>> '{corpo,retrato,etapa_codigo}' = 'procurado' AND pg_temp.v('r')::jsonb #>> '{corpo,retrato,temperatura}' = 'frio' AND pg_temp.v('r')::jsonb #>> '{corpo,retrato,dono}' = 'maria' AND (SELECT apagar_em FROM rx_crm_pessoas() p WHERE (p.l).chave = 't5500900000201') > rx_central_hoje() + 150, 'a carga: procurada, fria, sem ação vencida e com o dia de apagar');
 SELECT pg_temp.m('crm.atividade', pg_temp.lead('5500900000201'), jsonb_build_object('quem', 'maria', 'o_que', 'escreveu', 'carga', true, 'versao_lida', 1, 'proxima', jsonb_build_object('acao', 'retorno', 'dono', 'maria', 'em', rx_central_hoje() - 5)), now() - interval '19 days');
-SELECT pg_temp.ok((SELECT acao = 'outra' AND acao_em = rx_central_hoje() FROM crm_leads WHERE chave = 't5500900000201'), 'na carga, a ação velha não nasce vencida');
+SELECT pg_temp.ok((SELECT acao IS NULL AND acao_em IS NULL AND dono = 'maria' FROM crm_leads WHERE chave = 't5500900000201'), 'na carga, a ação velha não entra, e nada vira trabalho do Jean (sql/285)');
 SELECT pg_temp.m('crm.contato', NULL, jsonb_build_object('origem', 'procurada', 'base_legal', 'legitimo_interesse', 'junto_de', pg_temp.lead('5500900000201')), now(), '{"telefone": "5500900000203", "nome": "Secretária"}');
 SELECT pg_temp.ok((SELECT x->>'pessoas' || ' ' || (x->>'clinicas') || ' ' || (x->>'valor') FROM jsonb_array_elements(pg_temp.c('receita') #> '{dados,leads,etapas}') x WHERE x->>'codigo' = 'procurado') = '2 1 299.00', 'duas pessoas da mesma clínica contam uma vez');
 SELECT pg_temp.m('crm.atividade', pg_temp.lead('5500900000201'), '{"quem": "maria", "o_que": "fim_das_tentativas"}');

@@ -22,7 +22,7 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
   foi cumprida e foi substituída pelo índice (`docs/decisoes-indice.md`, DEC-308): o registro fica num arquivo só, e
   se lê pelo índice e pelo grep.
 
-**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-495**; a DEC-494 (os Termos v19 e a Política v44, `sql/284`) já entrou; a DEC-493 (a IA não respondeu: a clínica é chamada, `sql/283`) já entrou; a DEC-488 e a 491, reservadas para trabalhos em paralelo; a DEC-490 (saem do `cadastro` as colunas da chave da contratação antiga, `sql/280`) já entrou; a DEC-492 (os modelos novos da IA por chave, `sql/282`) já entrou, e a DEC-431 e a 433 ficaram vagas; a DEC-466, a 475, a 482 e a 487 entram cada uma com o ok do Jean, e a que já entrou está no índice; a DEC-467 (os textos aprovados e os fatos vão à Maria pela API) já entrou; a DEC-489 (a agenda que volta, na consulta da Maria, `sql/278`), a DEC-486 e a DEC-485 (o CRM dos leads e a API dele com a Maria, `sql/273` a `sql/275`), a DEC-484 e a DEC-483 (a receita numa conta só e desde quando é cliente, `sql/272`) e a DEC-458, a 459 e a 460 (o desenho do CRM dos leads) já entraram; a DEC-481 (o acabamento do painel e do site), a DEC-480 (a grade vazia só com confirmação), a DEC-473 (sai o `/link-pagamento` do 30, `sql/271`), a DEC-472 (sai o workflow 22, `sql/270`), a DEC-471 (os textos sem o gênero errado), a DEC-470 (o lembrete que saiu e "Sem lembrete", `sql/279`), a DEC-465 (o preço conferido antes de ir à Maria), a DEC-464 (o contrato da API e o conferidor da fronteira) e a DEC-463 (quem é cliente, `sql/260`) já entraram; a DEC-462 (os e-mails de dinheiro com a prova do envio, `sql/261`) já entrou; a DEC-461 (as leituras do 10 no Chatwoot tentam de novo, sem SQL) já entrou; a DEC-457 (o aviso à equipe do e-mail do mês grátis, `sql/257`) já entrou; a DEC-456 (a Action sem conexão com o n8n passa a outra máquina, sem SQL) já entrou; a DEC-455 (os avisos do pós-venda à Maria, `sql/256`) já entrou; a DEC-454 (o e-mail do mês grátis a quem indicou, `sql/255`) já entrou; a DEC-453 (os nomes de terceiros também fora do que executa em 5 SQL aplicados) já entrou; a DEC-452 (o limite de 3 avisos da clínica parada e o lead sem o 9, `sql/254`) já entrou; a DEC-451 (o teste que conta da volta da clínica, `sql/253`) já entrou; a DEC-450 (o aviso de clínica parada e a indicação sem o 9, `sql/252`) já entrou; a DEC-449 (os 4 avisos que fazem a Maria escrever, `sql/251`) já entrou; a DEC-448 (o número da assistente com ou sem o 9, `sql/250`) já entrou; a DEC-447 (o `cliente.pagou` ligado, `sql/249`) já entrou; a DEC-446 (testar de um celular que não receba os avisos, e a R-011 só com o Reservio) já entrou; a DEC-445 (o aviso do e-mail da AVX na Central, pelo 41) já entrou; a DEC-444 (os nomes de terceiros fora dos SQL aplicados) já entrou; a DEC-443 (testar de outro celular e as 12 horas) já entrou; a DEC-441 (os avisos do teste à Maria, `sql/248`) já entrou; a DEC-440 (o mini teste avisa a Maria em 30 minutos, `sql/247`) já entrou; a DEC-442 (os textos do lead quente e a configuração no teste) já entrou; a DEC-439 (a API oficial e o iClinic no conhecimento, e o mini teste sem integração inventada) já entrou; a DEC-438 é do PR do "avisada" da Central; a DEC-437 (o segundo arquivo sem leitura e a falha em série, `sql/245`), a DEC-436 (o áudio que não vira texto e o documento ilegível) e a DEC-434 (o áudio no `gpt-transcribe`, `sql/243`) já entraram; a DEC-435 (a leitura de foto e PDF no `gpt-6-luna`, `sql/244`) já entrou; a DEC-433 do #557, a DEC-432 do #556 e a DEC-431 do #554; a DEC-430 (o custo da IA sem nada de fora: o áudio, o documento, o mini teste e a volta da reserva, `sql/240`) já entrou; a DEC-429 (o custo da IA em reais, mostrar e avisar, `sql/239`) já entrou; a DEC-427 e a DEC-428 (o programa de indicação ligado e tirar uma clínica do programa, #450) já entraram; a DEC-426 (o registro do painel só com o que gravou e mudou, e o "Lido" de cada aviso da Central, `sql/235`) já entrou; a DEC-425 (os três defeitos dos Leads: uma clínica, uma linha; a interna nunca é a conta igual; o lead do mesmo telefone só depois do e-mail confirmado, `sql/234`) já entrou; a DEC-424 (o lead sem aceite sem e-mail de encerramento, o "Em teste até" só na clínica em teste, `sql/233`) já entrou; a DEC-423 (a vigia avisa o "sem token" e diz se a volta veio do connect; o simulador com o `queryReplacement` em texto; criar workflow com nova tentativa segura) já entrou; a DEC-422 é do #546; a DEC-421 (o peso do painel: a montagem tira os espaços que não fazem diferença, 41 KB de folga) já entrou; a DEC-420 (a cópia diária do n8n tenta de novo na falha de conexão, como a publicação) já entrou; a DEC-419 (o registro do painel com a tela e os campos do salvar, `sql/231`) já entrou; a DEC-418 (a Política v41: a assistente virtual pode perguntar como a pessoa conheceu a RXSync, `sql/230`) já entrou; a DEC-417 (a origem do lead em palavras na Central: ChatGPT, Google, outro site..., `sql/229`) já entrou; a DEC-414 (sem a caixa do teste, o "Apagar inbox de teste" do 25 e do 31 não roda), a DEC-415 (as travas do limite da consulta do estado pela Maria, `sql/228`) e a DEC-416 (a publicação resistente à falha de conexão: 30 s para conectar e até 8 minutos de novas tentativas) já entraram; a DEC-413 (a consulta do estado pela Maria ligada, `sql/227`) já entrou; a DEC-412 (a exclusão de quem nunca foi ao ar apaga a caixa do WhatsApp achada pela instância, o 25 e o 31) já entrou; a DEC-411 (o cadastro sem a caixa do Chatwoot antes do go-live e as caixas de teste que saíram, `sql/226`) já entrou; a DEC-410 (a Maria pergunta à RXSync o estado de uma clínica ou de um lead, o workflow 49) já entrou; a DEC-409 (a #265 fechada: o Pacote E já tinha saído) já entrou; a DEC-408 (o `llms.txt` do site, a pedido do Jean) já entrou; a DEC-407 (os Leads da Central com o funil inteiro, do lead ao teste e à contratação) já entrou; a DEC-406 (os avisos de e-mail recebido: e-mails diferentes viram avisos separados) já entrou; a DEC-405 (a trava da publicação no banco, um SQL de cada vez) e a DEC-404 (os avisos da Central: o que pede ação fica, o registro vai para o Histórico) já entraram; a DEC-403 (o plano do meio se chama "Gestão" em todo lugar; os Termos v17 e a Política v40, só o nome) já entrou; a DEC-402 (o plano e a situação que a Central mostra: "Gestão" com o acento, "Teste (Gestão)" e "Em teste até dd/mm/aaaa" na clínica em teste) já entrou; a DEC-401 (o "Já troquei no Asaas" na Central, para fechar à mão a falha do e-mail de cobrança que não foi ao Asaas) e a DEC-400 (os nomes e o ícone do painel e da Central na Tela de Início) já entraram; a DEC-399 (as clínicas de teste fora dos totais da Central, uma regra só) já entrou; a DEC-398 (saem o "Fechar o teste ao conectar" e o `whatsapp` do 23) já entrou; a DEC-397 (a falha dada por feita não volta a zero antes de fechar) já entrou; a DEC-396 (excluir pela Central o lead repetido de uma clínica que já tem conta, sem mensagem à clínica) já entrou; a DEC-395 (o primeiro uso da clínica sem agenda em sistema: as consultas já marcadas antes de ir ao ar, quem atende e a duração no mínimo, o passo certo no e-mail e no aviso do teste novo) já entrou, a DEC-394 (a Política v39, o Google Ads fora do site) já entrou; a DEC-393 (a vigia do 23 pede o connect da Evolution uma vez na queda em close sem código, com o token da própria instância) e a DEC-392 (liberar um recurso durante o teste grátis) já entraram; a DEC-391 (sem a reserva do sandbox nos nós Code do Asaas da RXSync: sem o endereço do banco, nada vai ao Asaas) já entrou; a DEC-390 (o nome "Asaas" da credencial do Asaas da RXSync e o resto do sandbox fora dos workflows e do mapa) já entrou; a DEC-388 (o Asaas da RXSync fora do sandbox, #323) já entrou, e a DEC-389 ficou sem uso (era do #429, que fechou); a DEC-387 (a nova tentativa da publicação na falha de rede) já entrou; a DEC-386 (a vigia sem a clínica interna e o lembrete por dia) já entrou; a DEC-385 (a queda geral da vigia sem a clínica que já estava fora e a coleta do 05 com a lista da vigia) já entrou; a DEC-384 (o acabamento da tela das perguntas com o Reservio e o comentário da `rx_painel_token`) já entrou; a DEC-383 (o código da tela das perguntas com o Reservio) já entrou; a DEC-382 (a agenda por médico com o Reservio sem esperar o suporte) e a DEC-381 (a tela das perguntas com o Reservio, o encaixe, #491) já entraram; a DEC-378, a DEC-379 e a DEC-380 (as respostas da proposta de 07/12 da #265, o Pacote F e o `painel_precisa.mjs`) já entraram; a DEC-377 (o Pacote D da #265, o `csp_comum.mjs` do site) já entrou; a DEC-376 (o Pacote C da #265, a `chave_interna`) já entrou; a DEC-375 (as perguntas antes de agendar com o Reservio, o servidor, #220) já entrou; a DEC-374 e a DEC-373 já entraram (#489); a DEC-372 (o horário sem conferência no 13, #488) já entrou; a DEC-371 (as sobras do #479: a grade e a remarcação com o Reservio, #220) e a DEC-370 (o feriado ao criar e os livres sem o "LIMIT 400") já entraram; a DEC-369 (o painel do arrastar para remarcar), a DEC-368 (o assistente de gestão e o serviço do Reservio, #220), a DEC-367 (o refino visual), a DEC-366 (o servidor do aviso do arrastar para remarcar), a DEC-365 (a parte 1 do Reservio, #220), a DEC-364 (os avisos do workflow 10), a DEC-363 (o arrastar para remarcar), a DEC-362 (o Pacote B da #265), a DEC-360 e a DEC-361 já entraram; a DEC-354 e a DEC-356 ficaram sem uso; a DEC-355, a DEC-357 (do #470, o registro e o limite da leitura do orquestrador), a DEC-358 e a DEC-359 já entraram; a DEC-347 ficou sem uso; a DEC-342 é do #450 (indicação); as DEC-295 a DEC-310 são dos PRs da pilha aberta em 08/12/2026 (a DEC-295, a DEC-300, a DEC-305 e a DEC-306 ficaram sem uso), e as DEC-311 a DEC-313, dos consertos do Reservio),
+**Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (hoje: **DEC-501**; a DEC-500 ("da Clínica", "do Dr." e "de" nos outros nomes, sem SQL) já entrou; a DEC-499 (o site editado com corte) já entrou; a DEC-497 (o visual institucional do site) já entrou; a DEC-498 (o assistente de gestão chamado pelo nome, sem SQL) já entrou; a DEC-496 (Leads e Clientes em quadro, `sql/285`) já entrou; a DEC-494 (os Termos v19 e a Política v44, `sql/284`) já entrou; a DEC-495 (a consulta sem o cifrão que o n8n troca) já entrou; a DEC-493 (a IA não respondeu: a clínica é chamada, `sql/283`) já entrou; a DEC-488 e a 491, reservadas para trabalhos em paralelo; a DEC-490 (saem do `cadastro` as colunas da chave da contratação antiga, `sql/280`) já entrou; a DEC-492 (os modelos novos da IA por chave, `sql/282`) já entrou, e a DEC-431 e a 433 ficaram vagas; a DEC-466, a 475, a 482 e a 487 entram cada uma com o ok do Jean, e a que já entrou está no índice; a DEC-467 (os textos aprovados e os fatos vão à Maria pela API) já entrou; a DEC-489 (a agenda que volta, na consulta da Maria, `sql/278`), a DEC-486 e a DEC-485 (o CRM dos leads e a API dele com a Maria, `sql/273` a `sql/275`), a DEC-484 e a DEC-483 (a receita numa conta só e desde quando é cliente, `sql/272`) e a DEC-458, a 459 e a 460 (o desenho do CRM dos leads) já entraram; a DEC-481 (o acabamento do painel e do site), a DEC-480 (a grade vazia só com confirmação), a DEC-473 (sai o `/link-pagamento` do 30, `sql/271`), a DEC-472 (sai o workflow 22, `sql/270`), a DEC-471 (os textos sem o gênero errado), a DEC-470 (o lembrete que saiu e "Sem lembrete", `sql/279`), a DEC-465 (o preço conferido antes de ir à Maria), a DEC-464 (o contrato da API e o conferidor da fronteira) e a DEC-463 (quem é cliente, `sql/260`) já entraram; a DEC-462 (os e-mails de dinheiro com a prova do envio, `sql/261`) já entrou; a DEC-461 (as leituras do 10 no Chatwoot tentam de novo, sem SQL) já entrou; a DEC-457 (o aviso à equipe do e-mail do mês grátis, `sql/257`) já entrou; a DEC-456 (a Action sem conexão com o n8n passa a outra máquina, sem SQL) já entrou; a DEC-455 (os avisos do pós-venda à Maria, `sql/256`) já entrou; a DEC-454 (o e-mail do mês grátis a quem indicou, `sql/255`) já entrou; a DEC-453 (os nomes de terceiros também fora do que executa em 5 SQL aplicados) já entrou; a DEC-452 (o limite de 3 avisos da clínica parada e o lead sem o 9, `sql/254`) já entrou; a DEC-451 (o teste que conta da volta da clínica, `sql/253`) já entrou; a DEC-450 (o aviso de clínica parada e a indicação sem o 9, `sql/252`) já entrou; a DEC-449 (os 4 avisos que fazem a Maria escrever, `sql/251`) já entrou; a DEC-448 (o número da assistente com ou sem o 9, `sql/250`) já entrou; a DEC-447 (o `cliente.pagou` ligado, `sql/249`) já entrou; a DEC-446 (testar de um celular que não receba os avisos, e a R-011 só com o Reservio) já entrou; a DEC-445 (o aviso do e-mail da AVX na Central, pelo 41) já entrou; a DEC-444 (os nomes de terceiros fora dos SQL aplicados) já entrou; a DEC-443 (testar de outro celular e as 12 horas) já entrou; a DEC-441 (os avisos do teste à Maria, `sql/248`) já entrou; a DEC-440 (o mini teste avisa a Maria em 30 minutos, `sql/247`) já entrou; a DEC-442 (os textos do lead quente e a configuração no teste) já entrou; a DEC-439 (a API oficial e o iClinic no conhecimento, e o mini teste sem integração inventada) já entrou; a DEC-438 é do PR do "avisada" da Central; a DEC-437 (o segundo arquivo sem leitura e a falha em série, `sql/245`), a DEC-436 (o áudio que não vira texto e o documento ilegível) e a DEC-434 (o áudio no `gpt-transcribe`, `sql/243`) já entraram; a DEC-435 (a leitura de foto e PDF no `gpt-6-luna`, `sql/244`) já entrou; a DEC-433 do #557, a DEC-432 do #556 e a DEC-431 do #554; a DEC-430 (o custo da IA sem nada de fora: o áudio, o documento, o mini teste e a volta da reserva, `sql/240`) já entrou; a DEC-429 (o custo da IA em reais, mostrar e avisar, `sql/239`) já entrou; a DEC-427 e a DEC-428 (o programa de indicação ligado e tirar uma clínica do programa, #450) já entraram; a DEC-426 (o registro do painel só com o que gravou e mudou, e o "Lido" de cada aviso da Central, `sql/235`) já entrou; a DEC-425 (os três defeitos dos Leads: uma clínica, uma linha; a interna nunca é a conta igual; o lead do mesmo telefone só depois do e-mail confirmado, `sql/234`) já entrou; a DEC-424 (o lead sem aceite sem e-mail de encerramento, o "Em teste até" só na clínica em teste, `sql/233`) já entrou; a DEC-423 (a vigia avisa o "sem token" e diz se a volta veio do connect; o simulador com o `queryReplacement` em texto; criar workflow com nova tentativa segura) já entrou; a DEC-422 é do #546; a DEC-421 (o peso do painel: a montagem tira os espaços que não fazem diferença, 41 KB de folga) já entrou; a DEC-420 (a cópia diária do n8n tenta de novo na falha de conexão, como a publicação) já entrou; a DEC-419 (o registro do painel com a tela e os campos do salvar, `sql/231`) já entrou; a DEC-418 (a Política v41: a assistente virtual pode perguntar como a pessoa conheceu a RXSync, `sql/230`) já entrou; a DEC-417 (a origem do lead em palavras na Central: ChatGPT, Google, outro site..., `sql/229`) já entrou; a DEC-414 (sem a caixa do teste, o "Apagar inbox de teste" do 25 e do 31 não roda), a DEC-415 (as travas do limite da consulta do estado pela Maria, `sql/228`) e a DEC-416 (a publicação resistente à falha de conexão: 30 s para conectar e até 8 minutos de novas tentativas) já entraram; a DEC-413 (a consulta do estado pela Maria ligada, `sql/227`) já entrou; a DEC-412 (a exclusão de quem nunca foi ao ar apaga a caixa do WhatsApp achada pela instância, o 25 e o 31) já entrou; a DEC-411 (o cadastro sem a caixa do Chatwoot antes do go-live e as caixas de teste que saíram, `sql/226`) já entrou; a DEC-410 (a Maria pergunta à RXSync o estado de uma clínica ou de um lead, o workflow 49) já entrou; a DEC-409 (a #265 fechada: o Pacote E já tinha saído) já entrou; a DEC-408 (o `llms.txt` do site, a pedido do Jean) já entrou; a DEC-407 (os Leads da Central com o funil inteiro, do lead ao teste e à contratação) já entrou; a DEC-406 (os avisos de e-mail recebido: e-mails diferentes viram avisos separados) já entrou; a DEC-405 (a trava da publicação no banco, um SQL de cada vez) e a DEC-404 (os avisos da Central: o que pede ação fica, o registro vai para o Histórico) já entraram; a DEC-403 (o plano do meio se chama "Gestão" em todo lugar; os Termos v17 e a Política v40, só o nome) já entrou; a DEC-402 (o plano e a situação que a Central mostra: "Gestão" com o acento, "Teste (Gestão)" e "Em teste até dd/mm/aaaa" na clínica em teste) já entrou; a DEC-401 (o "Já troquei no Asaas" na Central, para fechar à mão a falha do e-mail de cobrança que não foi ao Asaas) e a DEC-400 (os nomes e o ícone do painel e da Central na Tela de Início) já entraram; a DEC-399 (as clínicas de teste fora dos totais da Central, uma regra só) já entrou; a DEC-398 (saem o "Fechar o teste ao conectar" e o `whatsapp` do 23) já entrou; a DEC-397 (a falha dada por feita não volta a zero antes de fechar) já entrou; a DEC-396 (excluir pela Central o lead repetido de uma clínica que já tem conta, sem mensagem à clínica) já entrou; a DEC-395 (o primeiro uso da clínica sem agenda em sistema: as consultas já marcadas antes de ir ao ar, quem atende e a duração no mínimo, o passo certo no e-mail e no aviso do teste novo) já entrou, a DEC-394 (a Política v39, o Google Ads fora do site) já entrou; a DEC-393 (a vigia do 23 pede o connect da Evolution uma vez na queda em close sem código, com o token da própria instância) e a DEC-392 (liberar um recurso durante o teste grátis) já entraram; a DEC-391 (sem a reserva do sandbox nos nós Code do Asaas da RXSync: sem o endereço do banco, nada vai ao Asaas) já entrou; a DEC-390 (o nome "Asaas" da credencial do Asaas da RXSync e o resto do sandbox fora dos workflows e do mapa) já entrou; a DEC-388 (o Asaas da RXSync fora do sandbox, #323) já entrou, e a DEC-389 ficou sem uso (era do #429, que fechou); a DEC-387 (a nova tentativa da publicação na falha de rede) já entrou; a DEC-386 (a vigia sem a clínica interna e o lembrete por dia) já entrou; a DEC-385 (a queda geral da vigia sem a clínica que já estava fora e a coleta do 05 com a lista da vigia) já entrou; a DEC-384 (o acabamento da tela das perguntas com o Reservio e o comentário da `rx_painel_token`) já entrou; a DEC-383 (o código da tela das perguntas com o Reservio) já entrou; a DEC-382 (a agenda por médico com o Reservio sem esperar o suporte) e a DEC-381 (a tela das perguntas com o Reservio, o encaixe, #491) já entraram; a DEC-378, a DEC-379 e a DEC-380 (as respostas da proposta de 07/12 da #265, o Pacote F e o `painel_precisa.mjs`) já entraram; a DEC-377 (o Pacote D da #265, o `csp_comum.mjs` do site) já entrou; a DEC-376 (o Pacote C da #265, a `chave_interna`) já entrou; a DEC-375 (as perguntas antes de agendar com o Reservio, o servidor, #220) já entrou; a DEC-374 e a DEC-373 já entraram (#489); a DEC-372 (o horário sem conferência no 13, #488) já entrou; a DEC-371 (as sobras do #479: a grade e a remarcação com o Reservio, #220) e a DEC-370 (o feriado ao criar e os livres sem o "LIMIT 400") já entraram; a DEC-369 (o painel do arrastar para remarcar), a DEC-368 (o assistente de gestão e o serviço do Reservio, #220), a DEC-367 (o refino visual), a DEC-366 (o servidor do aviso do arrastar para remarcar), a DEC-365 (a parte 1 do Reservio, #220), a DEC-364 (os avisos do workflow 10), a DEC-363 (o arrastar para remarcar), a DEC-362 (o Pacote B da #265), a DEC-360 e a DEC-361 já entraram; a DEC-354 e a DEC-356 ficaram sem uso; a DEC-355, a DEC-357 (do #470, o registro e o limite da leitura do orquestrador), a DEC-358 e a DEC-359 já entraram; a DEC-347 ficou sem uso; a DEC-342 é do #450 (indicação); as DEC-295 a DEC-310 são dos PRs da pilha aberta em 08/12/2026 (a DEC-295, a DEC-300, a DEC-305 e a DEC-306 ficaram sem uso), e as DEC-311 a DEC-313, dos consertos do Reservio),
 correspondente.
 
 ## Índice
@@ -30,13 +30,19 @@ correspondente.
 | Nº | Assunto | Situação | Código antigo |
 |---|---|---|---|
 | **Jeito de trabalhar** | | | |
+| [DEC-500](#dec-500) | "A assistente virtual da Clínica ...": antes do nome da clínica, "da" ou "do" quando a primeira palavra é da lista ("Clínica", "Dra.", "Consultório", "Dr."...) e "de" nos outros nomes (no 10, "da", como antes), por uma regra só (`scripts/de_clinica.mjs`), nas mensagens ao paciente e nos e-mails | vigente | DEC-471 (muda: "assistente de" nos e-mails do 25), DEC-307 (a apresentação usa a mesma regra) |
+| [DEC-499](#dec-499) | O site editado com corte: uma ideia por seção, o detalhe numa dobra, botões de até 3 palavras em uma linha, cada tela do produto uma vez, e, no celular, nada flutuando em cima da página (o chat abre pelo menu, e o aviso de cookies espera a pessoa descer) | vigente | DEC-497 (muda: a abertura, a Segurança e o rodapé claros, os cookies num cartão, o h1 e os títulos), DEC-350 (muda: sem a tela do passo 2) |
+| [DEC-498](#dec-498) | No WhatsApp, o assistente de gestão só responde ao número autorizado que o chama pelo nome no começo da mensagem (ou por "assistente"), ou que responde logo a uma pergunta dele, em até 10 minutos; o resto fica em silêncio, sem IA e sem contar | vigente | DEC-327 (completa), DEC-326 (o "desfaz" no WhatsApp) |
+| [DEC-497](#dec-497) | O visual institucional do site: o produto grande na abertura, os títulos maiores, o verde profundo nas áreas grandes, o topo e o rodapé iguais em todas as páginas públicas e os cookies numa faixa fina; os textos, os títulos e os dados estruturados iguais; o painel e a Central não mudam | vigente | DEC-350 (muda: a foto das Perguntas sai, as telas são as grandes), DEC-367 (muda: os títulos grandes e o verde profundo, só no site) |
+| [DEC-496](#dec-496) | Leads e Clientes em quadro (`sql/285`): a coluna sai dos fatos, o Jean pode mover os cartões de Leads, a Maria cuida de todos e o "Precisa de você" diz o motivo; do teste de 7 dias em diante a clínica aparece em Clientes; a tela aberta pergunta uma marca. A receita, a previsão e quem é cliente não mudam | vigente | DEC-459 (muda: o quadro, e quem cuida), DEC-483 (muda só onde cada um aparece), DEC-485 (muda o "Para fazer"), DEC-486 (soma campos) |
+| [DEC-495](#dec-495) | A consulta montada em Code para o Postgres (12, 24 e 32) não leva cifrão seguido de aspa, `&`, crase, `<` ou outro cifrão, que o n8n troca; o simulador monta a consulta como o n8n, e o `verificar.mjs` acusa | vigente | DEC-470 (conserta), DEC-360 (completa o simulador) |
 | [DEC-494](#dec-494) | Os Termos v19 e a Política v44: as cópias semanais do servidor pela Hostinger (sem cópia diária) e a aprovação do responsável técnico, opcional, no painel até o go-live e por escrito depois (`sql/284`) | vigente | — |
 | [DEC-493](#dec-493) | Quando a IA não consegue responder um paciente (o Claude se recusa, ou ele e a reserva falham), abre o "Precisa de você" em Hoje e a clínica é avisada (`sql/283`); a falha em série da leitura conta também o ilegível, o áudio sem texto e o documento que não baixou | vigente | — |
 | [DEC-492](#dec-492) | Os modelos novos da IA por chave (`sql/282`): o Claude Sonnet 5.6 e o GPT-6 Luna primeiro na clínica interna, na IA da Central e no mini teste (`ia_nova`), depois em todas (`ia_nova_todas`); desligou a `ia_nova`, volta na mensagem seguinte; e quem falha cai na reserva | vigente | — |
 | [DEC-486](#dec-486) | A Maria escreve (o 42) e lê (o 43) o CRM dos leads só pela API, com o contrato em `docs/api/rxsync-maria.v1.json`; o que muda aqui vai a ela pela fila do 44; o "pare" e o "esquecer" apagam na hora (`sql/274`); atrás da `crm_maria`, ligada pelo `sql/276` (DEC-487) | vigente | DEC-459 (aplica), DEC-464 (estende o contrato), DEC-278 (o "pare" passa a apagar, com a chave ligada) |
 | [DEC-485](#dec-485) | O CRM dos leads no servidor (`sql/273` e `sql/275`): uma linha por pessoa, com a etapa calculada dos fatos, a próxima ação, o que aconteceu e a previsão da receita; atrás da chave `tela_leads_crm`, desligada | vigente | DEC-458 a DEC-460 (aplica), DEC-407 (toma o lugar do funil, com a chave ligada) |
 | [DEC-484](#dec-484) | A receita numa conta só (`rx_central_pagante`, `sql/272`): a pausada a pedido que paga conta, a contratada sem pagamento não; o que entrou e saiu por clínica (`receita_movimentos`); e o 30 trata a mensalidade estornada por inteiro | vigente | DEC-460 (aplica), DEC-188 (muda quem conta), DEC-463 (tira o limite do estorno) |
-| [DEC-483](#dec-483) | Cliente é só quem já paga, com a data gravada (`cadastro.cliente_desde`, `sql/272`): a `rx_relacao` parte dela, e a Central mostra a relação de cada clínica | vigente | DEC-458 (aplica), DEC-463 (complementa) |
+| [DEC-483](#dec-483) | Cliente é só quem já paga, com a data gravada (`cadastro.cliente_desde`, `sql/272`): a `rx_relacao` parte dela, e a Central mostra a relação de cada clínica | vigente; mudada em parte pela DEC-496 (onde cada clínica aparece; a regra de dinheiro continua) | DEC-458 (aplica), DEC-463 (complementa) |
 | [DEC-001](#dec-001) | Toda entrega é um PR; o Jean faz o Merge | vigente, menos o Merge, que passou ao orquestrador (substituída em parte por DEC-222) | — |
 | [DEC-002](#dec-002) | Trabalho por pacote: perguntas no começo, um PR aberto por vez, roteiro único no fim | vigente | B11, B12 |
 | [DEC-003](#dec-003) | Mudança no site e no n8n: um PR em cada, n8n primeiro | vigente | — |
@@ -426,7 +432,7 @@ correspondente.
 | [DEC-462](#dec-462) | Os nove e-mails de dinheiro e de contrato saem pelo 33 e só contam com a prova do Resend; a suspensão só conta de um aviso que saiu (`sql/261`, o 24, 25, 30, 31 e 33) | vigente | DEC-279, DEC-455 (muda em parte: quando nasce a data do aviso) |
 | [DEC-461](#dec-461) | As três leituras da conversa no Chatwoot, no 10, tentam 3 vezes; o envio ao paciente, nunca | vigente | — |
 | [DEC-460](#dec-460) | A previsão no Financeiro: o que entra por mês hoje, quanto seria se todos os leads fechassem e o mais provável, com a conta aberta; uma clínica uma vez só | vigente; o código sai nos PRs do `docs/front/leads-crm.md` | DEC-146, DEC-188 (muda em parte) |
-| [DEC-459](#dec-459) | O CRM dos leads na Central: toda pessoa com quem a Maria conversa pela RXSync, em etapas que andam pelos fatos, com a próxima ação; a RXSync é a fonte da verdade e a Maria escreve só pela API | vigente; o código sai nos PRs do `docs/front/leads-crm.md` | DEC-264, DEC-341, DEC-407 (muda em parte) |
+| [DEC-459](#dec-459) | O CRM dos leads na Central: toda pessoa com quem a Maria conversa pela RXSync, em etapas que andam pelos fatos, com a próxima ação; a RXSync é a fonte da verdade e a Maria escreve só pela API | vigente; o código sai nos PRs do `docs/front/leads-crm.md`; mudada em parte pela DEC-496 (o quadro de colunas e quem cuida) | DEC-264, DEC-341, DEC-407 (muda em parte) |
 | [DEC-458](#dec-458) | Cliente é só quem já pagou uma mensalidade e tem o contrato valendo; todo o resto é lead, também o teste grátis; a ficha continua uma só | vigente; o código sai nos PRs do `docs/front/leads-crm.md` | DEC-206, DEC-407 (muda em parte) |
 | [DEC-457](#dec-457) | O aviso à equipe do e-mail do mês grátis só conta depois de sair, e não diz que o mês vale quando ele deixou de valer (`sql/257`, o 31) | vigente | DEC-454 (complementa) |
 | [DEC-456](#dec-456) | A Action que não se conecta ao n8n passa a outra máquina do GitHub, até 4 (`publicar.yml`, `backup.yml`, `central.yml`, `maria.yml`; `scripts/conexao_n8n.mjs`); a ordem da publicação não muda | vigente | DEC-387, DEC-416, DEC-420 (complementa), DEC-340 (muda em parte) |
@@ -440,7 +446,7 @@ correspondente.
 | [DEC-448](#dec-448) | O número da assistente nunca vai à Maria como se fosse o do dono, e quem pediu para parar é reconhecido, com ou sem o 9 (`sql/250`) | vigente | DEC-278, DEC-279 (complementa) |
 | [DEC-447](#dec-447) | O primeiro pagamento avisa a Maria, para ela parar (`sql/249`): o `cliente.pagou` entra na `maria_eventos`; o `cliente.cancelamento` fica de fora, porque faria ela escrever ao cliente | vigente, menos o cancelamento de fora (substituída em parte por DEC-455) | DEC-441 (complementa) |
 | [DEC-446](#dec-446) | Quem testa sabe que a assistente não responde ao celular que recebe os avisos (a dica do campo, o fim do primeiro acesso, o e-mail do go-live e a R-049); a R-011 diz que só o Reservio conecta direto; e o contexto da DEC-315 e da DEC-319 corrigido | vigente | DEC-443 (complementa) |
-| [DEC-471](#dec-471) | Os e-mails dizem "WhatsApp de" e "assistente de" antes do nome da clínica, sem o "do" que errava o gênero, e o lembrete não repete "consulta de Consulta"; o "Marcar lembrete" tenta 3 vezes | vigente | DEC-436 |
+| [DEC-471](#dec-471) | Os e-mails dizem "WhatsApp de" e "assistente de" antes do nome da clínica, sem o "do" que errava o gênero, e o lembrete não repete "consulta de Consulta"; o "Marcar lembrete" tenta 3 vezes | vigente (o "assistente de" muda na DEC-500) | DEC-436 |
 | [DEC-444](#dec-444) | O nome de cliente ou lead que ficou em arquivo já aplicado sai: em `sql/`, muda só o comentário ou o nome do arquivo, nunca o que executa; o renomeado (107 e 113) não roda de novo (`aplicar_sql.mjs`) | vigente, menos o "nunca o que executa" nos 5 arquivos da DEC-453 (substituída em parte por DEC-453) | DEC-015 (complementa) |
 | [DEC-443](#dec-443) | Antes de testar, a clínica lê que o teste é de outro celular e que a resposta pelo WhatsApp da clínica cala a assistente por 12 horas naquela conversa: o fim do primeiro acesso, o e-mail do go-live (que dizia 2 horas) e a Maria (R-049); e a R-012 com a ajuda no passo a passo | vigente | DEC-272, DEC-442 (complementa) |
 | [DEC-441](#dec-441) | Os avisos à Maria que faltavam para acompanhar o teste (`sql/248`): o `cliente.pagou`, a hora do go-live e a clínica que só tem o WhatsApp da assistente, com o telefone nulo; desligados | vigente | DEC-279 (complementa) |
@@ -601,7 +607,7 @@ Onde foi parar cada código usado antes deste registro.
   - **o preço combinado tem uma fonte, a Maria** (`crm.preco`): a Central mostra e recusa mudar.
 - **Por quê:** calcular a etapa dos fatos, e não guardar a que alguém marcou, é o que impede a tela de discordar do que aconteceu.
 - **Descartado:** gatilhos nas tabelas (o desenho previa): um erro neles pararia o cadastro ou o site; e a rodada resolve igual.
-- **Situação:** vigente; o Jean ligou a `tela_leads_crm` em 23/12/2026. O teste: `81_crm_dos_leads_sql273_teste.sql` e os `04_crm_*`.
+- **Situação:** vigente, mudada em parte pela [DEC-496](#dec-496): o "Para fazer" virou o "Precisa de você"; o Jean ligou a `tela_leads_crm` em 23/12/2026. O teste: `81_crm_dos_leads_sql273_teste.sql` e os `04_crm_*`.
 - **Código antigo:** nenhum. A `leads_marcas` e a `rx_leads_funil` seguem valendo com a chave desligada.
 - **Origem:** o pedido do Jean de 23/12/2026, itens 7, 9 e 13.
 - **Mapa:** [central](mapa/central.md), [financeiro](mapa/financeiro.md), [banco](mapa/banco.md), [funcionalidades](mapa/funcionalidades.md)
@@ -641,7 +647,7 @@ Onde foi parar cada código usado antes deste registro.
   - a lista e a ficha de Clientes ganham `relacao` (`cliente`, `lead` ou vazia, na interna e na de teste).
 - **Por quê:** uma regra só, com a data, serve à tela, à Maria e à receita.
 - **Descartado:** exigir o registro de um pagamento no Pix combinado (não há onde registrar, e a clínica que paga assim sairia de Clientes).
-- **Situação:** vigente. O teste: `80_cliente_e_receita_sql272_teste.sql`.
+- **Situação:** vigente, mudada em parte pela [DEC-496](#dec-496): do teste de 7 dias em diante, a clínica aparece em Clientes; cliente, para a receita, continua só quem já paga. O teste: `80_cliente_e_receita_sql272_teste.sql`.
 - **Código antigo:** nenhum.
 - **Origem:** o pedido do Jean de 23/12/2026, item 6.
 - **Mapa:** [financeiro](mapa/financeiro.md), [central](mapa/central.md), [banco](mapa/banco.md)
@@ -10929,7 +10935,8 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
   (foto genérica de gente é a mais ignorada e não pode parecer cliente).
 - **Descartado:** foto no topo, na prova e nos preços (mexeria no que carrega primeiro ou empurraria os números para
   baixo); foto com pessoas; ilustração no lugar dos prints.
-- **Situação:** vigente.
+- **Situação:** vigente, com a mudança da [DEC-497](#dec-497): a foto das Perguntas saiu (a da chamada final já tinha saído), e as telas
+  do painel são as grandes, do `scripts/site_prints.mjs`. O tour, os textos e o SEO seguem como aqui.
 - **Código antigo:** —
 - **Origem:** decisão do Jean de 11/12/2026, trazida pelo orquestrador.
 - **Mapa:** `docs/mapa/site.md` (a seção do painel na página inicial), `docs/mapa/funcionalidades.md` (1.01, 1.06 e 1.09).
@@ -12654,8 +12661,9 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
 - **Mapa:** [banco](mapa/banco.md)
 
 ### DEC-494
-**Os Termos 2027-01-v19 e a Política 2027-01-v44: as cópias de segurança e a aprovação do responsável técnico como são**
-- **Data:** 23/12/2026 (o ok do Jean ao texto); publicada em 04/01/2027, para o aviso não sair nas festas.
+**Os Termos 2026-12-v19 e a Política 2026-12-v44: as cópias de segurança e a aprovação do responsável técnico como são**
+- **Data:** 23/12/2026 (o ok do Jean ao texto); publicada em 24/12/2026, por decisão do Jean do mesmo dia (antes, a data era
+  04/01/2027, para o aviso não sair nas festas).
 - **Contexto:** a Cláusula 6.5 dizia que a RXSync avisaria "quando passar a manter cópias de segurança", mas a VPS inteira já é copiada
   toda semana pelo serviço da Hostinger (saas-standards ADR 0012, item 4; [DEC-224](#dec-224): duas semanas de cópias). E a aprovação do
   responsável técnico, opcional desde a [DEC-335](#dec-335) e a [DEC-339](#dec-339), ainda aparecia como obrigatória na Política (seção 5) e
@@ -12670,10 +12678,11 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
   - **Política v44:** a aprovação opcional (seções 3 e 5) e as cópias (seção 8);
   - **Termos, Anexo I, item 2:** o Essencial inclui o item 1, inclusive a Agenda RXSync, e a conexão direta com o Reservio, disponível em
     todos os planos, sem integração com outros Sistemas de Gestão de terceiros;
-  - **o aviso às clínicas** é o de sempre ([DEC-290](#dec-290)): o e-mail de 30 dias sai sozinho pelo 25 a partir do dia seguinte.
+  - **o aviso às clínicas** é o de sempre ([DEC-290](#dec-290)): o e-mail de 30 dias sai sozinho pelo 25 a partir do dia seguinte, com
+    a data em que a versão passa a valer para a clínica (30 dias depois do envio).
 - **O que o Jean mantém:** o serviço de cópia ligado na Hostinger, e nenhuma cópia manual do banco ([DEC-158](#dec-158)) guardada por mais de
   30 dias, senão a 19.3 deixa de ser verdade.
-- **A ordem:** este PR primeiro, o do `rxsync` logo depois, no mesmo dia. Se o dia mudar, a data muda junto nos dois documentos e no `sql/284`.
+- **A ordem:** este PR primeiro, o do `rxsync` logo depois, no mesmo dia.
 - **Por quê:** o contrato diz o que existe, nem mais nem menos.
 - **Descartado:** prometer cópia diária ou prazo de restauração (não existem ou não foram medidos); pôr a declaração do responsável técnico
   também no painel depois do go-live (função nova; o caminho por escrito já serve de prova).
@@ -12681,6 +12690,191 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
 - **Código antigo:** nenhum.
 - **Origem:** saas-standards#88, itens 334 e 335.
 - **Mapa:** [banco](mapa/banco.md), [funcionalidades](mapa/funcionalidades.md), [site](mapa/site.md), [sistema](mapa/sistema.md)
+
+### DEC-498
+**No WhatsApp, o assistente de gestão só responde quando é chamado pelo nome**
+- **Data:** 23/12/2026 (decisão do Jean, para todas as clínicas).
+- **Contexto:** um número autorizado também conversa com a clínica como pessoa. Cada mensagem dele ia ao 13: o assistente
+  respondia no meio da conversa, gastava o limite do dia, e pedir para parar não adiantava.
+- **Decisão** (workflows 10 e 13, sem SQL; o fluxo em [`assistente-pelo-nome.md`](front/assistente-pelo-nome.md)):
+  - **o nome:** o da "Primeira mensagem" (`saudacao`), pela regra da [DEC-307](#dec-307); sem um nome claro, nenhum é adivinhado.
+    "Assistente" vale sempre;
+  - **chamar:** o nome no começo, com ou sem cumprimento antes, sem ligar para acento, maiúscula, vírgula ou uma letra trocada. No meio
+    da frase, não;
+  - **a continuação:** a mensagem logo depois de uma pergunta dele vale sem o nome por 10 minutos (a validade da proposta,
+    [DEC-209](#dec-209)), até 6 seguidas. Vale só a primeira mensagem: com outra no
+    meio, é preciso chamar de novo (a médica que escreve no celular da clínica também chega como mensagem recebida);
+  - **o pedido picado:** nos 30 segundos depois do nome, o resto do pedido vale sem ele; um "sim" ou "ok" sozinho, só se a mensagem
+    anterior foi só o nome;
+  - **"para", "pare" e "obrigada"** encerram, sem resposta; "para agora" e "para por volta das 14h" são respostas a "Para quando?";
+  - **sem ser chamado:** a mensagem para no "É o dono?": nem o 13, nem o atendimento de paciente, nem o limite. A foto e o PDF desses
+    números não vão à leitura por IA, e o histórico que vai ao 13 leva só o que foi com o assistente;
+  - **onde se explica:** Conta › Assistente de gestão, o balão, a última linha do resumo da agenda e o próprio assistente.
+- **Por quê:** quem escreve é uma pessoa que também trabalha na clínica; só o nome diz com quem ela fala. A regra da mensagem no meio evita
+  que o "sim" dito a outra pessoa confirme uma mudança.
+- **Descartado:** um campo novo para o nome (a clínica já o escreveu, e os dois divergiriam); uma IA para decidir se é com ele (gasta o que
+  se quer poupar); não transcrever o áudio (não dá para saber antes se ele chama).
+- **Situação:** vigente. Aplicada no 10 ("É o dono?", "Montar pedido do dono", "Ler o documento?"), no 13 ("Achar cliente", "Montar as
+  instruções (dono)", "Quem recebe agora", "Montar briefing") e no painel. Teste `scripts/assistente_nome_teste.mjs`; cenários
+  `10_dono_nome_*`, `10_documento_numero_autorizado`, `13_resumo_chamar_*` e `13_como_chamar`. O `verificar.mjs` confere que os quatro nós
+  acham o nome pela mesma regra.
+- **Origem:** o pedido do Jean de 23/12/2026.
+- **Mapa:** [atendimento](mapa/atendimento.md), [painel](mapa/painel.md), [funcionalidades](mapa/funcionalidades.md)
+
+### DEC-500
+**"Da Clínica", "do Consultório" e "de" nos outros nomes: uma regra só para a frase "a assistente de"**
+- **Data:** 24/12/2026.
+- **Contexto:** o lembrete, a fila de espera, a avaliação, o retorno e o convite a quem sumiu escreviam sempre "de" antes do nome da
+  clínica ("a assistente virtual de Clínica Bem Estar"). A apresentação do 10 usava outra regra, já certa em "Clínica", "Dra."
+  e "Dr.".
+- **Decisão** (o "da" de "Clínica" e o "de" dos outros nomes aprovados pelo Jean em 24/12/2026):
+  - **"da"** quando a primeira palavra do nome é "Clínica", "Policlínica", "Dra." ou "Doutora"; **"do"** quando é "Consultório",
+    "Instituto", "Centro", "Espaço", "Hospital", "Laboratório", "Ambulatório", "Núcleo", "Grupo", "Estúdio", "Studio", "Dr." ou "Doutor". Vale com ou sem acento, em
+    maiúscula ou minúscula;
+  - **"de"** no resto, a marca e a pessoa sem título ("de Vila Modelo Odontologia"). A apresentação do 10 é a exceção: nesses nomes ela
+    continua com "da", como sempre foi (a opção `naDuvida` da regra). No 10 só muda o que saía errado: "Dr.ª" e "Dr.a" (era "do"), a
+    palavra da lista entre aspas ou parênteses ou com o acento gravado separado da letra (era "da Consultório"), e o nome só de símbolos;
+  - **sem nome** (vazio, só espaço ou só símbolo), a mensagem sai com "da nossa clínica" ("da clínica" na apresentação do 10, "da sua
+    clínica" nos e-mails). O nome sai como a clínica escreveu, e o resto de cada frase não muda;
+  - **um lugar só:** a regra mora no `scripts/de_clinica.mjs`, que a copia para os nós do 10, do 11, do 13, do 14, do 25, do 30 e do 31.
+    O `verificar.mjs` acusa a cópia diferente, o caso que falha e o texto novo que monte "assistente de" + o nome por fora.
+- **Por quê:** "de Clínica" é erro de português na primeira mensagem que o paciente lê. "Núcleo", "Grupo", "Ambulatório" e "Estúdio"
+  entram porque a apresentação do 10 já dizia "do" neles.
+- **Descartado:** "de Dra." e "de Dr." (o artigo ali é certo); trocar por "de" o "da" que o 10 já usa com marca; uma função no banco (cada nó teria de
+  mudar a consulta dele); mexer no texto que a clínica escreve.
+- **Situação:** vigente. Fora dela, seguem com "de" (DEC-471) as outras frases dos e-mails ("WhatsApp de", "assinatura de") e os
+  avisos internos da Central. Cenários: `10_artigo_*`, `11_artigo_*`, `13_artigo_recado`, `14_artigo_da_clinica`, `30_artigo_*` e `31_artigo_*`.
+- **Código antigo:** o `_artigo` do "Montar" do 10 (DEC-307).
+- **Origem:** o item 349 da saas-standards#88.
+- **Mapa:** [atendimento](mapa/atendimento.md), [clientes](mapa/clientes.md), [financeiro](mapa/financeiro.md), [funcionalidades](mapa/funcionalidades.md), [site](mapa/site.md)
+
+### DEC-499
+**O site editado com corte: uma ideia por seção, botões em uma linha e nada flutuando no celular**
+- **Data:** 23/12/2026.
+- **Contexto:** a página inicial da DEC-497 entrou no ar no mesmo dia, e o Jean achou que parecia mal feita: frases compridas que
+  não cabiam nos botões, 23.076 px de altura no celular e a mesma tela do produto repetida.
+- **Decisão** (no `rxsync`):
+  - **corte:** até 11.000 px no celular (384 px) e 8.000 px no computador (1440 px). Uma ideia por seção, título de até 2 linhas (o da
+    abertura, até 3). O detalhe (tudo o que ela faz, a comparação dos planos, a implantação, as condições, o CFM e a LGPD) fica numa
+    dobra (`<details>`), com o texto na página;
+  - **botões, abas e etiquetas:** até 3 palavras, em uma linha a 344, 384 e 820 px, num sistema só (principal, secundário e link), com a
+    mesma altura e o mesmo canto. A chamada é "Começar grátis" em todas as páginas de venda;
+  - **o produto uma vez só:** a abertura é a conversa das 23h47 que vira consulta na agenda, no único bloco escuro da página; as telas
+    do painel ficam no tour. A Segurança e o rodapé ficam claros. A tela do passo 2 sai;
+  - **as mesmas peças em três páginas:** a seção, o botão, a dobra, os cartões de plano e a comparação moram no
+    `assets/ancora/pecas.css`, usado na inicial, em Preços e na página do painel;
+  - **no celular e no iPad em pé (abaixo de 1024 px), nada flutua em cima da página:** o botão do chat sai, e o chat abre pelo "Falar no chat" (no menu
+    do topo; no `contratar.html`, no fim da página) e pelo "Pergunte no chat" das Perguntas, com o mesmo evento `abrir_chat`;
+  - **o aviso de cookies** é um cartão pequeno, com os dois botões iguais. No celular e no iPad em pé, nas páginas com a abertura,
+    espera a pessoa descer 200 px. Antes da escolha, nada é medido, com o aviso à vista ou não;
+  - **o pedido de demonstração** guarda o sistema de agenda e o plano em "Mais detalhes"; os dados que vão ao 41 são os mesmos;
+  - **o que o Google lê:** o título da página, a descrição, o canonical, os dados estruturados, as perguntas e as âncoras não mudam. Mudam
+    o h1 ("A assistente virtual que atende o WhatsApp da sua clínica"), os títulos e a ordem das seções e as imagens.
+- **Por quê:** quem visita lê no celular e decide pelo que vê funcionando; parágrafo e lista com o mesmo peso escondem o produto, e o que
+  flutua tapa botão e campo.
+- **Descartado:** o botão do chat que se recolhe ao descer (ao subir, voltaria a tapar botão e campo); tirar o detalhe da página (a busca
+  perderia o texto); mudar as respostas das perguntas de preço (elas saem do conhecimento).
+- **Situação:** vigente. O `verificar_site.mjs` acusa a variável de estilo que ninguém define. O `scripts/site_botoes.mjs` falha se um botão, aba ou etiqueta quebrar linha ou for cortado, ou se a página passar
+  da altura; o `scripts/inicio_visual.mjs` confere o chat e os cookies. Os dois rodam no Chrome e no Safari.
+- **Código antigo:** nenhum.
+- **Origem:** os pedidos do Jean de 23/12/2026.
+- **Mapa:** [site](mapa/site.md), [funcionalidades](mapa/funcionalidades.md)
+
+### DEC-497
+**O visual institucional do site: o produto na frente, no mesmo jeito em todas as páginas**
+- **Data:** 23/12/2026.
+- **Contexto:** o Jean pediu que o site passe mais confiança de empresa que vende software, mais institucional, sem perder o que já está
+  bem feito para a busca do Google. O protótipo da página inicial, com o verde profundo e os textos novos, foi aprovado por ele no
+  mesmo dia, 17h44.
+- **Decisão** (no `rxsync`):
+  - **o produto na abertura:** a Agenda do painel numa janela grande, com a conversa do WhatsApp na frente; a consulta que a assistente
+    marca na conversa aparece destacada na agenda. "Como funciona", "O que faz", `#gestao` e a página do painel mostram as telas do
+    computador; no celular, as do celular. Todas saem do `scripts/site_prints.mjs`, do próprio painel, com a clínica inventada;
+  - **os tokens que só o site usa** moram no `assets/ancora/institucional.css`, e não no `tokens.css`, que entra no painel e na Central:
+    os títulos grandes (abertura de 34 a 58 px, seção de 29 a 44 px, números até 96 px), o verde profundo, permitido em área grande
+    (embaixo do produto, Segurança e rodapé), e a sombra da janela do produto, só na tela do painel e na conversa. O resto do Âncora vale;
+  - **o topo e o rodapé iguais** na inicial, nos guias, em Preços, na página do painel, na Política e no `/termos/`. O rodapé fica por
+    assunto, com a empresa e o CNPJ. As versões numeradas dos Termos não mudam: são as que o contrato cita. O `contratar.html` ganha só a
+    linha com a empresa e o CNPJ;
+  - **os cookies numa faixa fina embaixo**, com "Aceitar" e "Só os necessários" iguais. No celular, com o teste ao vivo na tela, a faixa
+    fica em cima, para não cobrir o campo de escrever;
+  - **o botão e o balão do chat não aparecem com a abertura na tela** (na inicial e na página do painel): cobriam o produto;
+  - **a foto de banco das Perguntas sai**, com a licença dela. A conversa do lembrete sobe da chamada final para "Na véspera";
+  - **o que o Google lê não muda:** o título, a descrição, o canonical, o Open Graph, os dados estruturados, o h1 a h3, as âncoras e os
+    eventos. Mudam as imagens e o peso, e o rodapé ganha links para páginas que já existiam;
+  - **o estilo da inicial vai dentro dela**, copiado dos dois arquivos pelo `scripts/inicio_estilo.mjs`: em arquivo à parte, a
+    primeira pintura ficava até 0,2 segundo mais lenta numa rede de celular.
+- **Por quê:** quem compra software confia no que vê funcionando. O produto grande e o mesmo topo e rodapé em toda página dizem isso sem
+  promessa nova.
+- **Descartado:** pôr os tokens no `tokens.css` (o painel e a Central mudariam); pré-carregar as letras (atrasava a primeira pintura na
+  rede lenta); mudar o topo das versões numeradas dos Termos.
+- **Situação:** vigente. O `verificar_site.mjs` confere as cores, os tamanhos, as sombras, a cópia do estilo e a medida das fotos; o
+  `scripts/inicio_visual.mjs` testa a página no Chrome e no Safari.
+- **Código antigo:** nenhum.
+- **Origem:** o pedido do Jean e a aprovação do protótipo, em 23/12/2026.
+- **Mapa:** [site](mapa/site.md), [funcionalidades](mapa/funcionalidades.md)
+
+### DEC-496
+**Leads e Clientes em quadro: a coluna sai dos fatos, e a Maria cuida de todos**
+- **Data:** 23/12/2026.
+- **Contexto:** o Jean pediu os Leads em colunas, como num CRM de vendas, com a Maria cuidando de todos os cartões e passando cada um de
+  etapa. Quem está do teste de 7 dias em diante fica em Clientes, que é outro quadro, e a tela aberta mostra a mudança sozinha. Na
+  Central, 35 dos 57 leads abertos diziam "você": era um padrão da carga ("Decidir o próximo passo"), e não trabalho dele.
+- **Decisão** (`sql/285` e o workflow 04):
+  - **dois campos à parte, `quadro` e `coluna`**, na `rx_crm_pessoas`. A relação, a `etapa_codigo`, o valor, a previsão e a receita não
+    mudam. Leads: `chegou`, `contatado`, `conversa`, `proposta`, `conta` e, fora do quadro, `perdido`. Clientes: `teste`, `implantacao`,
+    `ativo`, `atraso` e, fora do quadro, `saiu` (`rx_clinica_coluna`);
+  - **criar a conta não basta para Clientes:** os 7 dias só começam quando o WhatsApp conecta. Quem entrou em Clientes não volta para Leads;
+  - **a mão e o fato** (`rx_crm_coluna`): o que o Jean move vale por cima do que aconteceu antes, também para trás; o fato novo, mais adiante,
+    anda de novo; o fato nunca anda para trás. A conta, o teste, o plano e o pagamento são só do fato. Mover não muda a previsão: só o
+    "Mudar a etapa" da tela de antes põe em "Fechando";
+  - **"Precisa de você"** (`rx_crm_precisa`): o motivo, em código. O `dono` continua no banco e na API, porque é o que segura a iniciativa da
+    Maria. O que ela passou sai quando ela diz `nao`, ou com o "Resolvi"; o que o Jean pegou para si, só ele devolve;
+  - **"Resolvi" e a passagem devolvem à Maria sem ação e sem data:** com uma data, ela remarcaria um retorno que já existe;
+  - **a causa dos 35:** na carga, a pessoa nasce com a Maria, sem ação, e o "outra, com o Jean" que ela mandava não vira trabalho dele. Os que
+    já estavam assim (também os perdidos) passam à Maria, com o antes na `crm_passagem_antes`;
+  - **a marca** (`crm_marca`): o número da transação, gravado por gatilho adiado, com o dia na frente. A tela compara se é igual. Perguntar
+    não renova a sessão nem acerta o CRM, e a carga que a aba faz sozinha (`sozinha`) também não renova;
+  - **a Maria** pode mandar `precisa_jean` e `mostrou`, e quatro fatos que não são mensagem (`resolvido`, `retorno_marcado`, `reuniao`,
+    `interesse`); o retrato dela ganha `quadro`, `coluna` e `precisa_jean`. Tudo só somando: o formato de antes segue aceito;
+  - **uma clínica, um cartão:** a segunda pessoa (`junto_de`) aparece dentro da ficha, e o que ela precisa sobe para o cartão;
+  - **o último contato** de quem nunca escreveu ganhava a hora de cada mudança na linha, e o prazo de 6 meses andava junto. Volta ao último
+    fato guardado, e não anda mais.
+- **Por quê:** a coluna é só para ver. Se ela mudasse a etapa ou a relação, um link mandado contaria 60% na previsão, e um teste contaria
+  como cliente.
+- **Descartado:** dizer sempre `maria` no dono (soltaria a trava dela); uma sequência para a marca (anda antes de a mudança ser gravada, e a
+  tela perderia a mudança); a marca na `crm_rodada` (a rodada segura essa linha, e as duas travariam uma à outra); arrastar em Clientes (um
+  cartão em "Ativos" sem pagamento mentiria sobre dinheiro).
+- **Situação:** vigente. A tela é o `central/fonte/09_quadro.js` do `rxsync`; as ações e as telas de antes ficam de reserva. O teste:
+  `91_quadro_leads_clientes_sql285_teste.sql`, que compara a receita, a previsão e a agenda da Maria antes e depois, e os `04_crm_*`.
+- **Código antigo:** nenhum.
+- **Origem:** os pedidos do Jean de 23/12/2026, 17h03 e 17h05.
+- **Mapa:** [central](mapa/central.md), [banco](mapa/banco.md), [site](mapa/site.md), [funcionalidades](mapa/funcionalidades.md)
+
+### DEC-495
+**A consulta montada em Code para o Postgres não leva o cifrão que o n8n troca**
+- **Data:** 23/12/2026.
+- **Contexto:** o pedido das consultas sem lembrete ([DEC-470](#dec-470)) falhava no "Gravar na agenda" do 24, e "Precisa de você", em
+  Hoje, não mostrava essas consultas. Era só leitura: nada se perdeu. O nó recebe `{{ $json.query }}` sem o "=" na frente, e o
+  `executeQuery` do n8n-nodes-base 2.40.2 (o da produção) troca o trecho com `query.replace(trecho, valor)`. No JavaScript, `$'`,
+  `$&`, `` $` ``, `$$` e `$<` no valor são padrões especiais. A consulta tinha a expressão regular `'^[0-9]{1,2}$'`: o `$'` sumia, a
+  aspa ficava aberta e o banco recusava. O simulador punha o valor como texto, e os cenários passavam.
+- **Decisão:**
+  - no "Montar consulta agenda", o horário de 1 ou 2 algarismos se confere com `SIMILAR TO '[0-9]{1,2}'`, que olha o texto inteiro: a
+    regra é a mesma, e o "M" continua valendo;
+  - o `simular_workflow.mjs` monta a consulta como o n8n, com o mesmo replace;
+  - o `verificar.mjs` acusa esses padrões nos textos do Code que monta consulta, nos workflows com um nó Postgres assim (12, 24 e 32).
+    O `$1` e o `$${n}` passam;
+  - o texto de usuário vai só nos parâmetros, nunca na consulta, onde teria o mesmo efeito.
+- **Conferido:** os sete nós que recebem a consulta assim: "Gravar", "Aplicar sincronização", "Gravar (assistente)" e "Gravar (24)" no 12;
+  "Gravar na agenda" e "Executar consulta de pacientes" no 24; "Gravar (painel)" no 32. Só o caso acima tinha o padrão, e nenhuma
+  consulta leva texto de usuário.
+- **Descartado:** pôr o "=" nos sete nós (o n8n avaliaria a consulta inteira, e a troca é maior que o defeito); dobrar o cifrão (`$$'`
+  só dá certo enquanto o n8n usar esse replace).
+- **Situação:** vigente. Aplicada no workflow 24, no `scripts/simular_workflow.mjs` e no `scripts/verificar.mjs`; cenários
+  `24_agenda_listar_sem_lembrete*.json`.
+- **Origem:** as duas falhas do 24 em 23/12/2026.
+- **Mapa:** [painel](mapa/painel.md)
 
 ### DEC-493
 **A IA não conseguiu responder o paciente: a clínica é chamada pelo "Precisa de você"**
@@ -13045,7 +13239,7 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
 - **Descartado:** aumentar só o `lead.atualizado` (não traz quem ela procurou nem a próxima ação); a Central ler o CRM dela (o
   código de uma dentro da outra, e parado se ela cair); copiar os contatos por SQL; um quadro de colunas para arrastar (não cabe
   no celular, e as etapas andam sozinhas).
-- **Situação:** vigente. O desenho, o contrato e a prancheta: `docs/front/leads-crm.md`. Até o código sair, valem a DEC-264, a
+- **Situação:** vigente, mudada em parte pela [DEC-496](#dec-496): o quadro de colunas, descartado aqui, entrou, e a Maria cuida de todos. O desenho, o contrato e a prancheta: `docs/front/leads-crm.md`. Até o código sair, valem a DEC-264, a
   DEC-341 e a DEC-407.
 - **Código antigo:** nenhum.
 - **Origem:** os pedidos do Jean de 23/12/2026 (itens 7 e 8, e o acréscimo das 0h03).

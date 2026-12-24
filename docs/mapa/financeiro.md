@@ -302,6 +302,7 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-485](../decisoes.md#dec-485) · A previsão ("se todos os leads fecharem" e "o mais provável"), a `rx_crm_receita`, com a chave `tela_leads_crm`
 - [DEC-483](../decisoes.md#dec-483) · Cliente é só quem já paga: a `cadastro.cliente_desde`
 - [DEC-484](../decisoes.md#dec-484) · A receita numa conta só (a pausada a pedido conta, a que nunca pagou não), a `receita_movimentos` e o estorno no 30
+- [DEC-500](../decisoes.md#dec-500) · Os e-mails do 30 e do 31 dizem "a assistente da Clínica ...", pela regra única do nome da clínica
 - [DEC-188](../decisoes.md#dec-188) · Pix fora do Asaas: primeiro vencimento combinado, Implantação paga, sem avisos do Asaas; quem conta na receita mensal mudou na DEC-484
 - [DEC-197](../decisoes.md#dec-197) · "Ajustes da agenda"; "Como a clínica recebe" com o link de cada tipo; token e ID do negócio juntos no Reservio; a lista de plataformas
 - [DEC-205](../decisoes.md#dec-205) · Excluir a clínica de verdade na hora só a pedido dela; sem o pedido, encerra hoje e desconecta na hora; a Central chama o 31 na hora
