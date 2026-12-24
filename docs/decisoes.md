@@ -12700,10 +12700,12 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
     mesma altura e o mesmo canto. A chamada é "Começar grátis" em todas as páginas de venda;
   - **o produto uma vez só:** a abertura é a conversa das 23h47 que vira consulta na agenda, no único bloco escuro da página; as telas
     do painel ficam no tour. A Segurança e o rodapé ficam claros. A tela do passo 2 sai;
-  - **no celular (abaixo de 700 px), nada flutua em cima da página:** o botão do chat sai, e o chat abre pelo "Falar no chat" (no menu
+  - **as mesmas peças em três páginas:** a seção, o botão, a dobra, os cartões de plano e a comparação moram no
+    `assets/ancora/pecas.css`, usado na inicial, em Preços e na página do painel;
+  - **no celular e no iPad em pé (abaixo de 1024 px), nada flutua em cima da página:** o botão do chat sai, e o chat abre pelo "Falar no chat" (no menu
     do topo; no `contratar.html`, no fim da página) e pelo "Pergunte no chat" das Perguntas, com o mesmo evento `abrir_chat`;
-  - **o aviso de cookies** é um cartão pequeno, com os dois botões iguais. No celular, nas páginas com a abertura, espera a pessoa descer
-    200 px. Antes da escolha, nada é medido, com o aviso à vista ou não;
+  - **o aviso de cookies** é um cartão pequeno, com os dois botões iguais. No celular e no iPad em pé, nas páginas com a abertura,
+    espera a pessoa descer 200 px. Antes da escolha, nada é medido, com o aviso à vista ou não;
   - **o pedido de demonstração** guarda o sistema de agenda e o plano em "Mais detalhes"; os dados que vão ao 41 são os mesmos;
   - **o que o Google lê:** o título da página, a descrição, o canonical, os dados estruturados, as perguntas e as âncoras não mudam. Mudam
     o h1 ("A assistente virtual que atende o WhatsApp da sua clínica"), os títulos e a ordem das seções e as imagens.
@@ -12711,7 +12713,7 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
   flutua tapa botão e campo.
 - **Descartado:** o botão do chat que se recolhe ao descer (ao subir, voltaria a tapar botão e campo); tirar o detalhe da página (a busca
   perderia o texto); mudar as respostas das perguntas de preço (elas saem do conhecimento).
-- **Situação:** vigente. O `scripts/site_botoes.mjs` falha se um botão, aba ou etiqueta quebrar linha ou for cortado, ou se a página passar
+- **Situação:** vigente. O `verificar_site.mjs` acusa a variável de estilo que ninguém define. O `scripts/site_botoes.mjs` falha se um botão, aba ou etiqueta quebrar linha ou for cortado, ou se a página passar
   da altura; o `scripts/inicio_visual.mjs` confere o chat e os cookies. Os dois rodam no Chrome e no Safari.
 - **Código antigo:** nenhum.
 - **Origem:** os pedidos do Jean de 23/12/2026.
