@@ -415,7 +415,8 @@ ele só liga o que estava desligado, uma vez só, e nunca desliga nada.
 | `tela_agregados_pacientes` | NAO | 2 | **não**: só por SQL num PR, depois da análise jurídica (DEC-057); a Central recusa (cenário `04_ligar_chave_agregados`) |
 | `cobranca_teste_cliente` | vazio | 4 | não pela "ligar_chave": só por `cobranca_teste_definir` |
 | `asaas_ambiente` | `producao` (desde o `sql/205`, DEC-388) | — | não: só por SQL. Desde o `sql/062` (#66, preparo), é dela que vem o endereço do Asaas da RXSync (`rx_asaas_api`, nos workflows 24, 25, 30 e 31); o `sql/205` passou de `sandbox` a `producao`, junto com a chave de produção |
-| `termos_v7` a `termos_v12` | — | — | **saíram** no `sql/142` (DEC-290): a versão nova dos Termos vale sozinha (na contratação, na hora; para quem já é cliente, 30 dias depois do aviso que o 25 manda àquela clínica). As datas de troca já gravadas ficam em `estado_workflows`, só como registro |
+| `termos_v7` a `termos_v12` | — | — | **saíram** no `sql/142` (DEC-290): a versão nova dos Termos vale sozinha (na contratação, na hora; para quem já é cliente, 30 dias depois do aviso àquela clínica, que o Jean manda à mão, DEC-501). As datas de troca já gravadas ficam em `estado_workflows`, só como registro |
+| `termos_aviso_automatico` | NAO (`sql/284`, DEC-501) | 4 | **não**: só por SQL, num PR. Com NAO, nenhum e-mail sai sozinho quando os Termos mudam; o Jean avisa as clínicas à mão |
 | `indicacao_ligada` | **SIM** (`sql/236`, DEC-427; nasceu NAO no `sql/147`) | 4 | **não**: só por SQL, num PR próprio. Ligada, o painel mostra o link ao dono de quem pagou, o 20 guarda o código, o 30 dá os 15% e o 31 roda o mês grátis; desligar é outro PR (a chave a NAO; as indicações ficam na Central) |
 | `assistente_politica` | **SIM** (`sql/061`: a Política v18 declara a IA da Central, DEC-144) | 6 | **não**: só por SQL num PR |
 | `tela_assistente` | NAO (`sql/061`) | 6 | ligar = nível 2 e só com `assistente_politica` = SIM (DEC-145, J-38); desligar = um toque. Desligada, a IA da Central recusa tudo |
@@ -686,7 +687,8 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-237](../decisoes.md#dec-237) · Os Termos v10 (a BrasilAPI, o sslip.io e o Reservio no Anexo II); a chave `termos_v10` (`sql/115`); um e-mail só com a v9
 - [DEC-276](../decisoes.md#dec-276) · Os Termos v11 e a Política v29 (a versão única da DEC-262, sem a retomada); a chave `termos_v11` (`sql/132`) pela `rx_central_termos_v11`
 - [DEC-286](../decisoes.md#dec-286) · Os Termos v12 (o contratar novo como ele é); a chave `termos_v12` (`sql/139`) pela `rx_central_termos_v12`; a `termos_v11` não precisa ser ligada
-- [DEC-290](../decisoes.md#dec-290) · Os Termos sem chave: saem as chaves `termos_v7` a `termos_v12` (as linhas, as funções, os gatilhos, os ramos do 04 e a parte da página); a versão nova vale sozinha, com o aviso de 30 dias automático pelo 25
+- [DEC-501](../decisoes.md#dec-501) · A `termos_aviso_automatico`, em NAO: o aviso dos Termos é do Jean, à mão
+- [DEC-290](../decisoes.md#dec-290) · Os Termos sem chave: saem as chaves `termos_v7` a `termos_v12` (as linhas, as funções, os gatilhos, os ramos do 04 e a parte da página); a versão nova vale sozinha, com o aviso de 30 dias automático pelo 25 (o envio automático, desligado pela DEC-501)
 - [DEC-407](../decisoes.md#dec-407) · Os Leads com o funil inteiro: Sem resposta, Em conversa, Em teste, Contratou e Encerrados, pela regra da Central, sem as clínicas que não contam (`sql/224`)
 - [DEC-452](../decisoes.md#dec-452) · Nos Leads, o mesmo celular com e sem o 9 é uma pessoa só (`sql/254`)
 - [DEC-425](../decisoes.md#dec-425) · Uma clínica, uma linha nos Leads (a lista e a contagem pela mesma conta); a clínica interna nunca é a conta igual (`sql/234`)

@@ -25,6 +25,8 @@
 -- Uso: psql -v ON_ERROR_STOP=1 -d <banco de teste> -f scripts/cenarios/25_termos_sem_chave_teste.sql
 BEGIN;
 SET client_min_messages = notice;
+-- O ajuste do sql/284 (DEC-501) nasce desligado; este teste confere o envio automático com ele ligado.
+UPDATE central_config SET valor = 'SIM' WHERE chave = 'termos_aviso_automatico';
 \i scripts/cenarios/04_central_dados.sql
 
 CREATE FUNCTION pg_temp.ok(p boolean, p_msg text) RETURNS void LANGUAGE plpgsql AS $$

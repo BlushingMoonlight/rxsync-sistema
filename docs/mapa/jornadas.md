@@ -309,9 +309,9 @@ Cada ponto leva o rótulo dele: [anotação], [risco aceito, DEC-NNN] ou [pendê
 3. **[anotação]** **Termos atualizados (DEC-113, `sql/050`).** Desde a v6, o painel pergunta ao abrir (`termos_estado`) e mostra "Termos
    atualizados" a quem ainda não aceitou; o aceite vai para `aceites_documentos` com data, IP e navegador. Antes da
    vigência (20/11/2026) dá para deixar para depois; depois dela, o uso grava o aceite tácito (cláusula 20.4). Quem não
-   abre o painel só tem o aceite tácito registrado quando abrir. Desde a DEC-290 (`sql/142`), o aviso de 30 dias é o
-   e-mail que o 25 manda sozinho a cada clínica com conta, a partir da publicação, e a data de cada uma é a desse envio
-   mais 30 dias (`termos_avisos`); antes, era o e-mail do Jean, com a chave ligada na Central no mesmo dia.
+   abre o painel só tem o aceite tácito registrado quando abrir. O aviso de 30 dias é o
+   e-mail que o Jean manda à mão a cada clínica (DEC-501; o automático do 25, da DEC-290, está desligado), e a data de cada
+   uma é a desse envio mais 30 dias, registrado em `termos_avisos`. Sem o registro, ela segue na versão que aceitou.
 4. **[anotação]** **Quem cuida do que na cobrança do teste.** A cobrança do teste é criada pelo 30 a partir do aviso do 25, o pagamento
    é marcado pelo 30 e a religação é do 25 (de hora em hora): entre pagar e voltar ao ar pode passar até 1 hora.
 5. **[risco aceito, DEC-140]** **Duas formas de achar o paciente.** Agenda e IA (nome com acento) e Pacientes do painel (sem acento) podem criar dois
