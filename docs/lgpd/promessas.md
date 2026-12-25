@@ -18,7 +18,8 @@ repositório (tarefa do Jean). ★ = linha que não estava na versão anterior d
 
 | # | Promessa | Onde | Hoje | Prova ou o que falta | Achado / Issue |
 |---|---|---|---|---|---|
-| 1 | ~~Backup diário, 7 dias~~ | Anexo II 7; Termos 6.5 (até a v6) | ❌ | sem backup diário; promessa retirada na v7 (DEC-151). Desde 26/10/2026, o backup do banco é manual, feito pelo Jean (DEC-158); a Cláusula 6.5 da v7 já diz que não há rotina diária | #100 (fechada) |
+| 1 | ~~Backup diário, 7 dias~~ | Anexo II 7; Termos 6.5 (até a v6) | ❌ | sem backup diário; promessa retirada na v7 (DEC-151). Desde 26/10/2026, o backup do banco é manual, feito pelo Jean (DEC-158); a Cláusula 6.5 diz que não há cópia diária | #100 (fechada) |
+| 1a | Cópia do servidor inteiro, em regra uma vez por semana; o eliminado sai dela em até 30 dias | Termos 6.5 e 19.3 (v19); Política 8 (v44) | ❓ | a DEC-224 e o ADR 0012 do saas-standards registram as cópias semanais, com duas guardadas; a prova é a lista de cópias no painel da Hostinger (só o Jean vê). As cópias manuais dele também não passam de 30 dias (DEC-494) | — |
 | 2 | ~~Cópias de segurança cifradas e fora da produção~~ | Anexo II 7 (até a v6) | ❌ | promessa retirada na v7 (DEC-151); as cópias manuais do Jean (DEC-158) não são prometidas | #100 (fechada) |
 | 3 | TLS 1.2 ou superior em todas as conexões externas | Anexo II 7; Política 10 | ✅ | T-6 (SSL Labs, 27/10/2026): nota A nos endereços de então do Chatwoot e da Evolution e no do n8n, só TLS 1.2 e 1.3 (os endereços automáticos da Fase 4 refazem o teste no PR 6 do plano), sem 1.0 nem 1.1; o site é do GitHub Pages (`https`) | T-6 (#168, #101) |
 | 4 | Bancos sem exposição à rede pública | Anexo II 7 | ✅ | conferido pelo Jean em 22/10 (#105) | — |

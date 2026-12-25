@@ -15,6 +15,8 @@
 -- Uso: psql -v ON_ERROR_STOP=1 -d <banco de teste> -f scripts/cenarios/59_aceite_whatsapp_sql169_teste.sql
 BEGIN;
 SET client_min_messages = notice;
+-- O ajuste do sql/284 (DEC-501) nasce desligado; este teste confere o envio automático com ele ligado.
+UPDATE central_config SET valor = 'SIM' WHERE chave = 'termos_aviso_automatico';
 
 CREATE FUNCTION pg_temp.ok(p boolean, p_msg text) RETURNS void LANGUAGE plpgsql AS $$
 BEGIN IF NOT COALESCE(p, false) THEN RAISE EXCEPTION 'ERRO: %', p_msg; END IF; RAISE NOTICE 'ok: %', p_msg; END $$;

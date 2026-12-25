@@ -1,7 +1,7 @@
 {
   "_sobre": "Workflow 40 (sql/121, DEC-259; sql/265, DEC-475): o teste grava o nome, o aceite, a hora, a versão da Política e o texto do servidor (não o do navegador) no mini_teste; a clínica fica vazia, porque a de exemplo não é a da pessoa.",
   "_espera": [
-    "[{\"nome\":\"Ana Beatriz\",\"clinica\":\"\",\"especialidade\":\"nao_disse\",\"telefone\":\"5511987654321\",\"aceite_whatsapp\":true,\"tem_hora\":true,\"texto\":\"Aceito que a RXSync fale comigo pelo WhatsApp, inclusive pela assistente virtual dela.\",\"politica\":\"2026-12-v42\"}]"
+    "[{\"nome\":\"Ana Beatriz\",\"clinica\":\"\",\"especialidade\":\"nao_disse\",\"telefone\":\"5511987654321\",\"aceite_whatsapp\":true,\"tem_hora\":true,\"texto\":\"Aceito que a RXSync fale comigo pelo WhatsApp, inclusive pela assistente virtual dela.\",\"politica\":\"2026-12-v43\"}]"
   ],
   "_nao_espera": [
     "texto do navegador"
@@ -15,7 +15,7 @@
         "aceite_whatsapp": true,
         "pagina": "https://rxsync.com.br/?utm_source=google",
         "aceite_whatsapp_texto": "texto do navegador",
-        "versao_politica": "2026-12-v42"
+        "versao_politica": "2026-12-v43"
       },
       "headers": {
         "x-rxsync-origem": "rxsync-site-2026",

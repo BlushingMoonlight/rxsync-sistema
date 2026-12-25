@@ -11,9 +11,9 @@ INSERT INTO config_segredos (nome, valor) VALUES ('maria_url', 'https://maria.ex
 
 -- 1) Criar: com o nome (10 parâmetros) e como o 40 de antes da publicação (9).
 CREATE TEMP TABLE t AS SELECT
-  (SELECT id FROM rx_mini_teste_criar('5548984125901', '', 'nao_disse', '["Dra. Helena"]', '{"clinica": "Clínica Vila Modelo", "areas": []}', '{}', 'https://rxsync.com.br/', '200.1.1.1', '{"aceite": "SIM", "texto": "o texto", "politica": "2026-12-v42"}', '  Ana Beatriz ')) AS novo,
+  (SELECT id FROM rx_mini_teste_criar('5548984125901', '', 'nao_disse', '["Dra. Helena"]', '{"clinica": "Clínica Vila Modelo", "areas": []}', '{}', 'https://rxsync.com.br/', '200.1.1.1', '{"aceite": "SIM", "texto": "o texto", "politica": "2026-12-v43"}', '  Ana Beatriz ')) AS novo,
   (SELECT id FROM rx_mini_teste_criar('5548984125902', 'Clínica Inventada', 'cardiologia', '["Dra. Ana"]', '{"rotulo": "Cardiologia"}', '{}', '/', '200.1.1.2', '{}')) AS antigo;
-SELECT pg_temp.ok((SELECT m.nome = 'Ana Beatriz' AND m.clinica = '' AND m.aceite_whatsapp AND m.aceite_whatsapp_texto = 'o texto' AND m.aceite_whatsapp_politica = '2026-12-v42' FROM mini_teste m, t WHERE m.id::text = t.novo), 'grava o nome, o aceite e a versão da Política, sem clínica');
+SELECT pg_temp.ok((SELECT m.nome = 'Ana Beatriz' AND m.clinica = '' AND m.aceite_whatsapp AND m.aceite_whatsapp_texto = 'o texto' AND m.aceite_whatsapp_politica = '2026-12-v43' FROM mini_teste m, t WHERE m.id::text = t.novo), 'grava o nome, o aceite e a versão da Política, sem clínica');
 SELECT pg_temp.ok((SELECT m.nome = '' AND m.clinica = 'Clínica Inventada' AND m.aceite_whatsapp_politica = '' FROM mini_teste m, t WHERE m.id::text = t.antigo), 'a chamada de 9 parâmetros continua valendo');
 SELECT pg_temp.ok((SELECT r.sessao->>'nome' = 'Ana Beatriz' FROM t, rx_mini_teste_reservar(t.novo::uuid) r), 'a reserva devolve o nome para a assistente');
 
@@ -38,5 +38,5 @@ SELECT pg_temp.ok((SELECT s.corpo #>> '{pessoa,nome}' = 'Ana Beatriz' AND s.corp
 SELECT pg_temp.ok((SELECT s.corpo #>> '{empresa,nome}' = 'Clínica Inventada' AND s.corpo #>> '{dados,especialidade}' IS NOT NULL FROM maria_saida s, t WHERE s.tipo = 'mini_teste.concluido' AND s.ref_externa = t.antigo), 'o teste de antes vai como ia');
 
 -- 5) A Política.
-SELECT pg_temp.ok(rx_politica_vigente()->>'versao' = '2026-12-v43' AND (rx_politica_vigente()->'aceitas') ? '2026-12-v42', 'a Política v43 (sql/276), com a v42 ainda aceita');
+SELECT pg_temp.ok(rx_politica_vigente()->>'versao' = '2026-12-v44' AND (rx_politica_vigente()->'aceitas') ? '2026-12-v43', 'a Política v44 (sql/284), com a v43 ainda aceita');
 ROLLBACK;
