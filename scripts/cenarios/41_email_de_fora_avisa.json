@@ -1,0 +1,23 @@
+{
+  "_sobre": "Workflow 41 (DEC-503): só o remetente do sistema é ignorado; um e-mail de fora continua avisando, mesmo com o endereço do sistema escrito no nome, e o domínio do aviso é o do endereço.",
+  "inicio": "Buscar e-mail completo",
+  "ate": "Montar mensagem",
+  "itens": [
+    {}
+  ],
+  "simular": {
+    "Buscar e-mail completo": [
+      {
+        "from": "contato@rxsync.com.br <alguem@fora.test>",
+        "to": [
+          "jean@rxsync.com.br"
+        ],
+        "subject": "Dúvida",
+        "text": "Uma pergunta."
+      }
+    ]
+  },
+  "_espera": [
+    "Chegou e-mail de alguém @fora.test."
+  ]
+}

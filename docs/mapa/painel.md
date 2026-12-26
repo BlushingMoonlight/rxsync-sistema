@@ -49,7 +49,7 @@ flowchart LR
 | Hoje, Agenda, Pacientes, Resultados, Conta | 24 | As ações abaixo. |
 | Agenda › Ajustes da agenda › Integração e planilhas › Reservio | 12 | `status`, `conectar`, `configurar`, `atualizar_opcoes`, `sincronizar`, `desconectar`. |
 | "Testar a assistente" e Conta › Assinatura e WhatsApp › WhatsApp da clínica | 23 | `testar` (confirmação se o WhatsApp está no ar) e `whatsapp` (voltar a atender pelo WhatsApp). Antes de testar, salva o que estiver pendente. |
-| Chat (ícone no alto, só no Gestão) | 13 | A mensagem e as 12 últimas do chat, com a sessão de quem conversa (cabeçalho `x-rxsync-painel`). O 13 repassa a sessão ao 24, sem o token (DEC-119): a pessoa da equipe tem no chat o mesmo papel que na tela ("só o dono" em Conta › Plano e pagamento e nos campos do dono), e o registro grava a pessoa (`via: assistente`). Depois da resposta, o painel recarrega a agenda, a grade e os resultados. |
+| Chat (o balão no canto de baixo, em todos os planos, DEC-326) | 13 | A mensagem e as 12 últimas do chat, com a sessão de quem conversa (cabeçalho `x-rxsync-painel`). O 13 repassa a sessão ao 24, sem o token (DEC-119): a pessoa da equipe tem no chat o mesmo papel que na tela ("só o dono" em Conta › Plano e pagamento e nos campos do dono), e o registro grava a pessoa (`via: assistente`). Depois da resposta, o painel recarrega a agenda, a grade e os resultados. |
 
 - **Aparência da entrada (DEC-203):** o mesmo layout no painel e na Central (`assets/ancora/entrada.css` do site): logo e
   nome no alto, campos de 48 px com o rótulo em cima, "Mostrar"/"Esconder" na senha, o erro acima do botão (fundo, ícone e
@@ -369,8 +369,8 @@ painel age como dono", saiu com a DEC-119: o 13 passa ao 24 a sessão de quem co
    precisa saber qual workflow responde. Desde a DEC-097, todos (menos o 29) acham a clínica pela `rx_painel_token`
    (só a sessão do cabeçalho `x-rxsync-painel`, DEC-212); um endpoint novo do painel precisa fazer o mesmo
    (o `verificar.mjs` confere os cinco de hoje).
-5. **[anotação]** **O assistente de gestão no Essencial** é barrado duas vezes: no navegador (aviso) e no 13 (recusa). O servidor é
-   quem vale.
+5. **[anotação]** **O assistente de gestão no painel vale em todos os planos** (a chave `assistente_painel` da `rx_recursos`,
+   DEC-326), também no Essencial e no teste; só o WhatsApp e o resumo do dia são do Gestão. Quem vale é o 13, no servidor.
 6. **[anotação]** **A reserva do link de pagamento.** Desde o PR B da #191, quando a equipe pede o link de pagamento e ele não sai (sem conversa no
    WhatsApp ou o Asaas recusou), o 24 solta a reserva na hora (`rx_pagamento_equipe_soltar`, `sql/062`, item 2 da #139):
    o botão "Enviar link agora" volta a funcionar sem esperar.

@@ -1,0 +1,23 @@
+{
+  "_sobre": "Workflow 41 (DEC-503): o alarme do 01 (de contato@ para contato@), que é o que resta quando o 02 falha, continua virando aviso.",
+  "inicio": "Buscar e-mail completo",
+  "ate": "Montar mensagem",
+  "itens": [
+    {}
+  ],
+  "simular": {
+    "Buscar e-mail completo": [
+      {
+        "from": "RXSync <contato@rxsync.com.br>",
+        "to": [
+          "contato@rxsync.com.br"
+        ],
+        "subject": "Falha no n8n (no workflow de avisos)",
+        "text": "O workflow de avisos falhou."
+      }
+    ]
+  },
+  "_espera": [
+    "Chegou e-mail de alguém @rxsync.com.br."
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "_sobre": "Workflow 41 (DEC-503): o alerta que o próprio sistema manda ao jean@ volta pelo Resend e não vira aviso.",
+  "inicio": "Buscar e-mail completo",
+  "itens": [
+    {}
+  ],
+  "simular": {
+    "Buscar e-mail completo": [
+      {
+        "from": "RXSync <contato@rxsync.com.br>",
+        "to": [
+          "jean@rxsync.com.br"
+        ],
+        "subject": "Alerta na Central",
+        "text": "Há um alerta novo na Central."
+      }
+    ]
+  },
+  "_espera": [
+    "Caminho: Buscar e-mail completo (simulado) → Montar mensagem"
+  ],
+  "_nao_espera": [
+    "Notificar (e-mail recebido)",
+    "02 - Sistema - Avisos",
+    "Chegou e-mail"
+  ]
+}
