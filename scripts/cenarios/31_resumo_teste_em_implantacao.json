@@ -1,0 +1,11 @@
+{
+  "_sobre": "Workflow 31 (DEC-503): o resumo do dia conta o teste em curso no ar e em implantação (com a assistente desligada também) e a contratada em implantação; o teste encerrado, o lead sem aceite e quem não terminou a conta ficam de fora. (antes: psql -c \"INSERT INTO cadastro (cliente_id, status, ativo, modalidade, data_golive) VALUES ('CLI-A', 'Em teste', 'NAO', 'teste', ''), ('CLI-B', 'Em implantação', 'NAO', 'teste', ''), ('CLI-C', 'Ativo', 'SIM', 'teste', '2026-12-01'), ('CLI-D', 'Teste encerrado', 'NAO', 'teste', '2026-11-01'), ('CLI-E', 'Lead sem aceite', 'NAO', 'teste', ''), ('CLI-F', 'Aguardando dados', 'NAO', 'teste', ''), ('CLI-G', 'Em implantação', 'NAO', 'contratado', '')\")",
+  "inicio": "Ler cadastros",
+  "itens": [
+    {}
+  ],
+  "ate": "Decidir",
+  "_espera": [
+    "\"teste\":1,\"teste_implantacao\":2,\"implantacao\":1"
+  ]
+}

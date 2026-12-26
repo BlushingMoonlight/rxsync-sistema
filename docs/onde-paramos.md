@@ -94,6 +94,29 @@ este resumo divergir delas, valem elas. As decisões, uma linha cada, estão no 
   a RXSync e guarda só a fonte, de uma lista fechada); o registro do painel guarda a tela e os campos do "salvar", sem
   dado pessoal (`sql/231`); a cópia diária do n8n tenta de novo na falha de conexão, como a publicação; a montagem do
   painel tira os espaços que não fazem diferença (41 KB de folga até os 400 KB).
+
+## De 19/12 a 26/12/2026 (DEC-422 a DEC-503)
+
+- **Leads, clientes e receita:** cliente é só quem já pagou e está com o contrato valendo (DEC-458, 463 e 483); a receita
+  numa conta só e a previsão (DEC-460 e 484); o CRM dos leads, com a Maria pela API (DEC-459, 485 a 487) e os quadros de
+  Leads e Clientes na Central (DEC-496, `sql/285`); o painel e os Leads da Central com os defeitos corrigidos (DEC-422 a
+  426 e 452).
+- **Indicação:** ligada (DEC-427 e 428), com o e-mail do mês grátis (DEC-454 e 457).
+- **IA e atendimento:** o custo em reais (DEC-429 e 430); os modelos de áudio e de leitura trocados (DEC-434 e 435); o
+  paciente não fica sem resposta (DEC-436, 437 e 493); os modelos novos por chave (DEC-492); o assistente de gestão pelo
+  nome no WhatsApp (DEC-498).
+- **Maria:** os avisos do teste, do pagamento, do atraso e da clínica parada (DEC-440 a 450 e 455); o contrato da API num
+  arquivo, com o conferidor na CI (DEC-464 a 467).
+- **E-mails e cobrança:** os e-mails de dinheiro com a prova do envio (DEC-462); o teste conta da volta da clínica
+  (DEC-451).
+- **Site e textos:** o teste ao vivo na página inicial (DEC-475); o visual institucional e o corte dos textos (DEC-497 e
+  499); "da Clínica", "do Dr." e "de" antes dos nomes (DEC-500).
+- **Termos v19 e Política v44** publicados em 24/12 (DEC-494); o aviso às clínicas é do Jean, à mão (DEC-501).
+- **Pente fino de 26/12:** o e-mail do próprio sistema não vira aviso e o resumo do dia conta o teste em implantação
+  (DEC-503).
+
+## A fila
+
 - A fila (DEC-245; nenhuma Issue sem etapa): #66, o Asaas na produção desde o `sql/205` (DEC-388, #323), com a
   credencial "Asaas" e sem o resto do sandbox nos workflows e no mapa (DEC-390) nem a reserva do sandbox nos nós Code
   (sem o endereço do banco, nada vai ao Asaas, DEC-391), e com o teste de R$ 5 e a nota fiscal ainda abertos. A agenda por médico com o
