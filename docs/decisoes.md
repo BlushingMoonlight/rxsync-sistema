@@ -30,7 +30,7 @@ correspondente.
 | Nº | Assunto | Situação | Código antigo |
 |---|---|---|---|
 | **Jeito de trabalhar** | | | |
-| [DEC-503](#dec-503) | O e-mail que o próprio sistema manda (de `contato@rxsync.com.br`) e volta pelo Resend não vira aviso, e o resumo do dia conta à parte o teste em curso no ar, o em implantação e a contratada em implantação | vigente | — |
+| [DEC-503](#dec-503) | O e-mail que o próprio sistema manda ao `jean@` (de `contato@rxsync.com.br`) e volta pelo Resend não vira aviso, e o resumo do dia conta à parte o teste em curso no ar, o em implantação e a contratada em implantação | vigente | — |
 | [DEC-501](#dec-501) | O aviso dos Termos às clínicas é do Jean, à mão: o automático do 25 fica desligado por um ajuste no banco (`termos_aviso_automatico`, `sql/284`); sem o aviso registrado, a clínica segue na versão que aceitou | vigente | DEC-290 (muda em parte: o envio automático) |
 | [DEC-500](#dec-500) | "A assistente virtual da Clínica ...": antes do nome da clínica, "da" ou "do" quando a primeira palavra é da lista ("Clínica", "Dra.", "Consultório", "Dr."...) e "de" nos outros nomes (no 10, "da", como antes), por uma regra só (`scripts/de_clinica.mjs`), nas mensagens ao paciente e nos e-mails | vigente | DEC-471 (muda: "assistente de" nos e-mails do 25), DEC-307 (a apresentação usa a mesma regra) |
 | [DEC-499](#dec-499) | O site editado com corte: uma ideia por seção, o detalhe numa dobra, botões de até 3 palavras em uma linha, cada tela do produto uma vez, e, no celular, nada flutuando em cima da página (o chat abre pelo menu, e o aviso de cookies espera a pessoa descer) | vigente | DEC-497 (muda: a abertura, a Segurança e o rodapé claros, os cookies num cartão, o h1 e os títulos), DEC-350 (muda: sem a tela do passo 2) |
@@ -12669,15 +12669,16 @@ mesma frase duas vezes e junta o detalhe novo ao mesmo pedido da equipe**
   e-mail de alguém @rxsync.com.br". E o resumo do dia (o 31) só contava o teste com a assistente ligada e a implantação do
   contratado: clínica de teste em implantação não aparecia em nenhum número.
 - **Decisão:**
-  - no ramo da RXSync, o 41 não avisa o e-mail cujo **endereço** de quem mandou é `contato@rxsync.com.br`, o remetente de
-    todos os e-mails do sistema. O nome do remetente não vale, e qualquer outro endereço continua avisando. O e-mail segue
-    no Resend;
+  - no ramo da RXSync, o 41 não avisa o e-mail que o **endereço** `contato@rxsync.com.br` (o remetente dos e-mails do
+    sistema) manda ao `jean@rxsync.com.br`. O que ele manda ao `contato@` continua avisando: quando o 02 falha, o 01 manda
+    o alarme assim, e o aviso do 41 é o que chega ao Jean. O nome do remetente não vale, e qualquer outro endereço
+    continua avisando. O e-mail segue no Resend;
   - o resumo do dia tem três números: "Em teste, no ar", "Em teste, em implantação" (o teste em curso da
     `rx_teste_em_curso`, fora o "Lead sem aceite" e o "Aceite registrado", separados pelo go-live) e "Contratadas em
-    implantação".
+    implantação". O teste em "Aguardando dados" fica fora das três contagens.
 - **Por quê:** o aviso repetido só faz barulho, e o zero do resumo escondia clínicas em andamento.
 - **Descartado:** ignorar o domínio inteiro, como no ramo da AVX (esconderia um e-mail escrito por outra caixa do domínio).
-- **Situação:** vigente. Os testes: `41_email_do_sistema_nao_avisa`, `41_email_de_fora_avisa` e
+- **Situação:** vigente. Os testes: `41_email_do_sistema_nao_avisa`, `41_email_do_01_ao_contato_avisa`, `41_email_de_fora_avisa` e
   `31_resumo_teste_em_implantacao`.
 - **Código antigo:** nenhum.
 - **Origem:** pente fino de 26/12/2026, pelo orquestrador.
