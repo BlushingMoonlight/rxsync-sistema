@@ -108,7 +108,7 @@ este resumo divergir delas, valem elas. As decisões, uma linha cada, estão no 
 - **Maria:** os avisos do teste, do pagamento, do atraso e da clínica parada (DEC-440 a 450 e 455); o contrato da API num
   arquivo, com o conferidor na CI (DEC-464 a 467).
 - **E-mails e cobrança:** os e-mails de dinheiro com a prova do envio (DEC-462); o teste conta da volta da clínica
-  (DEC-451).
+  (DEC-451), e o que vence com o WhatsApp desconectado encerra na data (DEC-502, `sql/286`).
 - **Site e textos:** o teste ao vivo na página inicial (DEC-475); o visual institucional e o corte dos textos (DEC-497 e
   499); "da Clínica", "do Dr." e "de" antes dos nomes (DEC-500).
 - **Termos v19 e Política v44** publicados em 24/12 (DEC-494); o aviso às clínicas é do Jean, à mão (DEC-501).

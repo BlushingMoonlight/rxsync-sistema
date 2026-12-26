@@ -45,7 +45,7 @@ INSERT INTO t_caso (nome, campos, relacao, codigo, etapa) VALUES
  ('teste com a cobrança criada',           '{"modalidade": "teste", "trial_fim": "@+1", "asaas_assinatura_id": "sub_1"}', 'lead', 'fechando', 'Em teste'),
  ('teste que acabou de pagar',             '{"modalidade": "teste", "status": "Pago", "trial_fim": "@+4", "asaas_ultimo_pagamento": "2026-12-22"}', 'cliente', 'em_dia', 'Em teste'),
  ('teste encerrado há 15 dias',            '{"modalidade": "teste", "status": "Teste encerrado", "ativo": "NAO", "trial_fim": "@-15"}', 'lead', 'teste', 'Teste encerrado'),
- ('teste encerrado há 16 dias',            '{"modalidade": "teste", "status": "Teste encerrado", "ativo": "NAO", "trial_fim": "@-16", "asaas_assinatura_id": "sub_1"}', 'lead', 'perdido', 'Teste encerrado'),
+ ('teste encerrado há 16 dias',            '{"modalidade": "teste", "status": "Teste encerrado", "ativo": "NAO", "trial_fim": "@-16", "teste_encerrado_em": "@-15", "asaas_assinatura_id": "sub_1"}', 'lead', 'perdido', 'Teste encerrado'),
  ('teste encerrado sem a data',            '{"modalidade": "teste", "status": "Teste encerrado", "ativo": "NAO"}', 'lead', 'perdido', 'Teste encerrado'),
  ('cadastro sem o aceite',                 '{"status": "Lead sem aceite", "ativo": "NAO", "data_golive": ""}', 'lead', 'chegou', 'Aguardando dados'),
  ('data de saída que não se entende',      '{"cancelar_em": "a combinar", "asaas_ultimo_pagamento": "2026-12-01"}', 'cliente', 'em_dia', 'No ar');

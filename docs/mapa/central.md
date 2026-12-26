@@ -321,7 +321,7 @@ depois; CPF e CNPJ mascarados) e avisa na central de avisos. As de plano e cobra
 | `preco_especial` | `editar_preco` | Valor, motivo e combinado obrigatórios (`combinados_comerciais`). |
 | `cobranca_proxima_data`, `cobranca_vencimento`, `implantacao_isentar`, `pagamento_receber_dinheiro` | `editar_cobranca` | Pela fila do Asaas; só cobrança que está na foto. |
 | `asaas_foto_atualizar` | `tela_cliente_asaas` | Pede uma foto nova (pela fila). |
-| `teste_estender` | `editar_teste` | Até 30 dias a mais no total; reabre "Teste encerrado"; o vencimento da 1ª cobrança vai junto. A mesma ação, com `volta_depois_de` (de hoje a 30 dias), faz o teste contar do primeiro dia de atendimento da agenda depois da data, antes ou depois do go-live (`sql/253`, DEC-451). |
+| `teste_estender` | `editar_teste` | Até 30 dias a mais no total; reabre "Teste encerrado" (com o WhatsApp desconectado, a assistente volta quando ele reconectar, DEC-502); o vencimento da 1ª cobrança vai junto. A mesma ação, com `volta_depois_de` (de hoje a 30 dias), faz o teste contar do primeiro dia de atendimento da agenda depois da data, antes ou depois do go-live (`sql/253`, DEC-451). |
 | `situacao_suspender`, `situacao_reativar` | `editar_situacao` | Suspender com motivo (`equipe` ou `inadimplencia`) e reativar. |
 | `situacao_pausar`, `situacao_retomar` | `editar_situacao` | Pausa a pedido da clínica (8.4): `ativo = NAO`, sem mudar status nem cobrança. |
 | `cancelamento_agendar`, `cancelamento_desfazer` | `editar_situacao` | Preenche ou limpa `cancelar_em` (o 31 cancela no dia), com e-mail à clínica. |
@@ -730,4 +730,5 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-451](../decisoes.md#dec-451) · O "Estender o teste" também faz os 7 dias contarem da volta da clínica, calculada pela agenda; os avisos `teste_volta_sem_dia` e `teste_volta_andou` (`sql/253`)
 - [DEC-493](../decisoes.md#dec-493) · O aviso `leitura_falhou_seguidas` conta também o documento ilegível, o que não baixou e o áudio sem texto
 - [DEC-437](../decisoes.md#dec-437) · O segundo arquivo ou áudio que a assistente não leu (`sql/245`): com o "Precisa de você" já resolvido, abre outro e avisa; a pessoa recebe resposta de novo, menos nos arquivos em sequência; e a falha em série da leitura (3 seguidas) avisa a RXSync na Central, uma vez por dia
+- [DEC-502](../decisoes.md#dec-502) · O teste em curso com o WhatsApp desconectado conta entre os testes do Início e do Financeiro; o "Estender o teste" dele não diz que a assistente voltou (`sql/286`)
 - [DEC-481](../decisoes.md#dec-481) · Os botões do aviso embaixo do texto no celular, e "Aparelhos lembrados" num cartão próprio em Segurança
