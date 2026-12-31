@@ -1052,7 +1052,7 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 
 ## 13. Depois dos testes do Jean de 31/10/2026 (#225)
 
-O plano está no histórico do repositório anterior, em `docs/planos/2026-10-31-testes-do-jean.md`. O que muda no
+O que mudou no
 painel, por PR do site:
 
 - **PR 5 (antes de conectar o WhatsApp, item 22):** quem nunca conectou não vê mais "Atendendo só no teste" nem um

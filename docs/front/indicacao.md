@@ -12,7 +12,7 @@ que escreve o código. **É dinheiro: alto risco.** Nada aqui muda cobrança, ba
 07/12/2026**, com as 19 sugestões da seção 9 aceitas como estão ([DEC-297](../decisoes.md#dec-297)): elas são as regras.
 O código vem na ordem da seção 5, tudo desligado pela chave `indicacao_ligada`: **as partes 1, 2 e 3 saíram** (o banco e a
 Central, `sql/147` e o 04, DEC-297; os 15% e o mês grátis, `sql/148`, o 30 e o 31, DEC-298; o criar a conta, o pagar,
-o painel, o contratar, os Termos v13 e a Política v32, `sql/149`, o 24 e o `rxsync`, DEC-299). **A parte 4 ligou o programa** em [DEC-427](../decisoes.md#dec-427) (`sql/236` e a linha dos
+o painel, o contratar, os Termos v13 e a Política v32, `sql/149`, o 24 e o `rxsync-website`, DEC-299). **A parte 4 ligou o programa** em [DEC-427](../decisoes.md#dec-427) (`sql/236` e a linha dos
 15% no contratar), depois do Asaas em produção e do Anexo V valendo para todos; com ela, a chave para tirar uma clínica do
 programa no caso de abuso ([DEC-428](../decisoes.md#dec-428), `sql/237`). **A parte 5 avisa a clínica do mês
 ganho por e-mail**, pela RXSync, e não mais pela Maria ([DEC-454](../decisoes.md#dec-454), `sql/255`, seção 2.5).
@@ -22,7 +22,7 @@ teste grátis e paga a primeira mensalidade; os meses **acumulam sem limite**. Q
 no primeiro mês**. O mês grátis só depois do pagamento confirmado e dos 7 dias para desistir com devolução (a oferta
 oficial). O dinheiro só sai das regras gravadas no banco, nunca da conversa da Maria (trava 85 de lá).
 
-**A prancheta** (saiu do repositório do site quando o código ficou pronto): duas páginas no `rxsync`, `_pranchetas/indicacao-painel.html` (o painel, com o estilo do painel, e o
+**A prancheta** (saiu do repositório do site quando o código ficou pronto): duas páginas no `rxsync-website`, `_pranchetas/indicacao-painel.html` (o painel, com o estilo do painel, e o
 contratar do site, com as regras da prancheta do cadastro) e `_pranchetas/indicacao-central.html` (a Central, com o
 estilo dela). A pasta começa com "_", então o GitHub Pages não a publica. A casca de cada tela (o menu, a barra e o
 topo) é a do próprio painel e da própria Central, montada pelo servidor simulado; nenhuma cor, tamanho ou componente
@@ -319,7 +319,7 @@ uma clínica cliente: 15% de desconto na primeira mensalidade, se continuar depo
 | Workflow 31 | a rodada diária dos 7 dias com o `GET` do pagamento; o pedido `indicacao_mes` com o `GET` antes do `DELETE`; o `desconto_primeira` de novo depois de um `atualizar_valor` de quem tem a indicação válida e ainda não pagou |
 | Workflow 04 | `indicacoes`, `indicacao`, `indicacao_marcar`; o `inicio` com `indicacoes_conferir`; a ficha com a indicação |
 | Workflow 44 | nada |
-| `rxsync` | o contratar (a linha e o código repassado), o painel (a linha, a página, o Plano e pagamento), a Central (Hoje, Financeiro, a lista, a indicação, a ficha), a página das regras com os preços oficiais, os Termos v13 e a Política seguinte, e a lista dos caminhos gravada de novo |
+| `rxsync-website` | o contratar (a linha e o código repassado), o painel (a linha, a página, o Plano e pagamento), a Central (Hoje, Financeiro, a lista, a indicação, a ficha), a página das regras com os preços oficiais, os Termos v13 e a Política seguinte, e a lista dos caminhos gravada de novo |
 | Mapa | `financeiro.md`, `clientes.md`, `central.md`, `painel-novo.md`, `banco.md`, `funcionalidades.md` |
 | `maria/conhecimento.md` | as regras, sem "R$" (preço só por marcador) |
 
@@ -332,7 +332,7 @@ foi paga; duas indicações no mesmo dia; o anual à vista com a assinatura à f
 **A ordem dos PRs (DEC-297), cada um com o ok do Jean:** 1) o banco e a Central (tudo desligado; dá para conferir à mão; saiu: `sql/147` e o 04);
 2) os 15% e o mês grátis no 30 e no 31, testados no sandbox com a clínica de teste da cobrança (saiu: `sql/148` e o 30,
 DEC-298; o Pix combinado e o anual à vista de quem indicou vão para conferir); 3) o painel, o contratar,
-os Termos v13 e a Política (saiu: `sql/149`, o 24 e o `rxsync`, DEC-299; a ação do painel é a `assinatura_indicacao`); 4) ligar a `indicacao_ligada` e, no `rxsync`, a linha dos 15% do contratar (`INDICACAO_LIGADA`) (saiu: `sql/236`, DEC-427); 5) o aviso do mês ganho, por e-mail (saiu: `sql/255`, DEC-454, no lugar do touch point da Maria).
+os Termos v13 e a Política (saiu: `sql/149`, o 24 e o `rxsync-website`, DEC-299; a ação do painel é a `assinatura_indicacao`); 4) ligar a `indicacao_ligada` e, no `rxsync-website`, a linha dos 15% do contratar (`INDICACAO_LIGADA`) (saiu: `sql/236`, DEC-427); 5) o aviso do mês ganho, por e-mail (saiu: `sql/255`, DEC-454, no lugar do touch point da Maria).
 
 **Medição:** indicações por mês, a parte que vira pagante (comparada com quem chega sem indicação), o total dos
 descontos e dos meses, e as que foram para conferir.

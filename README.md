@@ -95,7 +95,7 @@ Para desfazer: no pull request, botão **Revert**, e depois Merge do pull reques
 | [`docs/api.md`](docs/api.md) | a API das clínicas Enterprise |
 | [`docs/api/`](docs/api/rxsync-maria.v1.json) | o contrato da API entre a RXSync e a Maria (DEC-464) |
 | [`docs/front/plano.md`](docs/front/plano.md) | o plano do novo front (DEC-156), concluído em 26/10/2026, com o "Fora do escopo" |
-| [`docs/planos/`](docs/planos/) | os planos datados que ainda servem (os concluídos ficaram no histórico do repositório anterior, guardado fora do git) |
+| [`docs/planos/`](docs/planos/) | os planos datados que ainda servem |
 | [`docs/nomes/proposta.md`](docs/nomes/proposta.md) | o padrão dos nomes (workflow, nó, tabela, arquivo) |
 | [`docs/onde-paramos.md`](docs/onde-paramos.md) | o resumo do que já saiu |
 | [`docs/copia-do-banco.md`](docs/copia-do-banco.md) | a cópia do banco e a volta |

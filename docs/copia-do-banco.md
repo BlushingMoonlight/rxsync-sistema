@@ -4,8 +4,7 @@ Uma cópia do banco `rxsync` e do banco do n8n **a cada 2 dias**, feita por um c
 é o [`instalacao/copia.sh`](../instalacao/copia.sh) e os `sql/289` e `sql/292`. Os testes: `node scripts/testar_copia.mjs` (roda na CI) e, com o Docker de
 verdade, `node scripts/testar_copia_docker.mjs` (à mão, quando o trecho do Compose mudar).
 
-**Onde mora:** no projeto `rxsync` do Dokploy, serviço `n8n`, junto do `rxsync-pg` e do `rxsync-n8n`, desde 30/12/2026. As cópias feitas antes
-ficaram na pasta do serviço antigo e saem com ele, em até 10 dias.
+**Onde mora:** no projeto `rxsync` do Dokploy, serviço `n8n`, junto do `rxsync-pg` e do `rxsync-n8n`.
 
 ## Como funciona
 

@@ -118,7 +118,7 @@ O nome da Maria fica só no nome interno: a janela do site diz "RXSync" e "Atend
 | a credencial do Asaas | "Asaas Sandbox", que vai guardar a chave de produção | não; foi no B-02, e o nome ficou "Asaas" (DEC-390) |
 | o resumo do paciente | "Resumo do paciente" × "Resumo da conversa" | **resolvido** (DEC-273) |
 
-## 6. Site (`rxsync`)
+## 6. Site (`rxsync-website`)
 
 | Caso | Hoje |
 |---|---|

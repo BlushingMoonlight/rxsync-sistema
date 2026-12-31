@@ -11,7 +11,7 @@ estavam sugeridas (11/12/2026, 19h05; DEC-352). O código saiu em 11/12/2026 (o 
 O conserto urgente do mesmo dia (a vigia olhando também a clínica com o teste aberto, DEC-351) é anterior e não depende
 deste desenho.
 
-**A prancheta** (saiu do repositório do site quando o código ficou pronto): `_pranchetas/whatsapp-hoje.html` no `rxsync` (a pasta começa com "_": o GitHub Pages não a publica).
+**A prancheta** (saiu do repositório do site quando o código ficou pronto): `_pranchetas/whatsapp-hoje.html` no `rxsync-website` (a pasta começa com "_": o GitHub Pages não a publica).
 As fotos (390, 820 e 1024 px) saem dela, pelo `scripts/fotos/prancheta_fotos.mjs` de lá.
 Os nomes, o número e o código são inventados.
 
@@ -231,7 +231,7 @@ conectar", o `whatsapp` do 23 e o fechar do teste do 24 (DEC-398); as funções 
    `nunca_conectou`), com a hora da última checagem; o "reconectando" é só da tela (entre o "Reconectar" e o `status`).
    A permissão do `qr` para a equipe, só o mesmo número (resposta 1; `rx_painel_acao_nivel`); trocar o número segue só do dono.
 7. **Os textos que citam o caminho antigo:** o e-mail "WhatsApp desconectado" do 23, o texto do "Voltar" da DEC-351 e a
-   lista dos caminhos (`caminhos_validos.json`, gravada no `rxsync` e copiada para cá) passam a "Hoje, botão
+   lista dos caminhos (`caminhos_validos.json`, gravada no `rxsync-website` e copiada para cá) passam a "Hoje, botão
    Reconectar". A assistente de gestão e o assistente da Central leem a lista nova (`node scripts/ia_listas.mjs --gravar`).
 8. **O mapa no mesmo par de PRs:** `clientes.md` (23), `atendimento.md` (10), `painel-novo.md` (dicionário, estados,
    ações 92 e 93, a ordem da faixa e a tela Hoje), `painel.md` e `funcionalidades.md` (3.11, 3.52, 3.52a, 3.68).

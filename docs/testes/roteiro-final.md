@@ -1,6 +1,6 @@
 # RXSync: o roteiro final de testes do Jean (#168)
 
-O roteiro único que o Jean roda no iPad, de ponta a ponta, com tudo no ar: o servidor novo da Fase 4, o Reservio (#220 e
+O roteiro único que o Jean roda no iPad, de ponta a ponta, com tudo no ar: o servidor, o Reservio (#220 e
 #223) e o Asaas da RXSync na produção (#66). O Jean deu
 o roteiro como feito em 12/12/2026, e a #168 fechou. Fica aqui para repetir uma parte quando precisar.
 
@@ -10,10 +10,10 @@ Nunca escreva token, senha ou dado de paciente em Issue nem aqui. Nos testes, us
 ## O que mudou desde a revisão de 19/11/2026
 
 - **A Fase 4 (DEC-233, DEC-249 e DEC-253), concluída em 04/12/2026:**
-  - o n8n tem o endereço novo (`rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io`);
+  - o n8n fica em `rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io`;
   - o banco é o `rxsync`, montado do zero só com o necessário;
-  - o Chatwoot e a Evolution estão nos endereços automáticos, cada um com o Postgres dentro do próprio Compose (a Evolution no `rxsync-evolution-pg`, DEC-255); o `app.` e o `api.` saíram;
-  - o Adminer saiu: as conferências de banco passam ao **terminal do Postgres** (logo abaixo).
+  - o Chatwoot e a Evolution estão nos endereços automáticos, cada um com o Postgres dentro do próprio Compose (a Evolution no `rxsync-evolution-pg`, DEC-255);
+  - as conferências de banco são no **terminal do Postgres** (logo abaixo).
 - **O WhatsApp que cai** (#328 e `rxsync` #156, DEC-251 e DEC-252): o "Reconectar" mostra o código direto, no celular
   é o código de 8 letras e números, e a vigia religa sozinha a conexão travada. A parte Q é nova.
 - **A clínica de teste é a `RX-TESTE`** (DEC-333, DEC-337, DEC-521 e DEC-523): a clínica de teste do roteiro, com o e-mail e o dono do painel `acesso@rxsync.com.br`. A senha do painel, a chave sandbox do Asaas, o WhatsApp e a chave da API são feitos nela (itens 2, 4 e 5 da parte 0; passo 0.3 da parte M). A `RX-TESTE-INTERNA` antiga não entra mais no roteiro.
@@ -32,7 +32,7 @@ Nunca escreva token, senha ou dado de paciente em Issue nem aqui. Nos testes, us
 - **Política v28 e Termos v10** (parte F).
 - **A prospecção saiu** (DEC-224): o cartão de Métricas passa a se chamar "Custo de IA (assistente da Central)" (parte K).
 
-## O terminal do Postgres (no lugar do Adminer)
+## O terminal do Postgres
 
 No Dokploy: projeto `rxsync`, o serviço `n8n`, o contêiner `rxsync-pg`, **Terminal**. Entre com:
 
@@ -167,7 +167,7 @@ A importação de pacientes por planilha (item 211) está no ar desde o rxsync#3
 - [ ] **4. Desfazer:** em **Pacientes › Organizar › Importações**, tocar em **Desfazer**; os 3 somem da lista.
 - [ ] **5. No terminal:** `SELECT * FROM importacoes_pacientes ORDER BY id DESC LIMIT 5;`. A importação aparece com `desfeita_em` preenchido.
 
-**Pronta quando:** os 5 passos passaram no iPad, e o resultado foi anotado aqui (o que deu certo e o que estranhou). Se algo der errado: `rxsync` (tela) ou `rxsync-sistema` (servidor).
+**Pronta quando:** os 5 passos passaram no iPad, e o resultado foi anotado aqui (o que deu certo e o que estranhou). Se algo der errado: `rxsync-website` (tela) ou `rxsync-sistema` (servidor).
 
 ## H. Conectado e desconectado, sem botão (DEC-331, DEC-334)
 
@@ -568,4 +568,4 @@ desconectado: por isso, cada passo começa desconectando.
 
 ## Pronto quando
 
-Todas as partes (A a Q) rodadas, e o que der diferente contado ao orquestrador (o passo e o que apareceu); nas partes M e N, cada ❌ vira Issue. Se o teste achar algo: `rxsync-sistema` (workflows e SQL) ou `rxsync` (painel).
+Todas as partes (A a Q) rodadas, e o que der diferente contado ao orquestrador (o passo e o que apareceu); nas partes M e N, cada ❌ vira Issue. Se o teste achar algo: `rxsync-sistema` (workflows e SQL) ou `rxsync-website` (painel).

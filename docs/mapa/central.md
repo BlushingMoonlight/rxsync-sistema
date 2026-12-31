@@ -464,7 +464,7 @@ cada um, é a `rx_aviso_tipos` (`sql/298`, DEC-520); o que ela diz vence o "pede
 
 ## Central de avisos e notificações (sql/082, #225; o app autenticador saiu no sql/083, DEC-186)
 
-Desde o PR 6 do plano `docs/planos/2026-10-31-testes-do-jean.md` (a tela no
+Desde o PR 6 (a tela no
 `rxsync` PR 7):
 
 ```mermaid

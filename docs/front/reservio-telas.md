@@ -15,7 +15,7 @@ Jean, o código. Este documento é para o Jean (que aprova pelas fotos) e para a
 **Não há função nova** (a #223 pede isso): tudo o que existe continua, só que no lugar que os moldes e as regras de
 disposição pedem ([`painel-novo.md`](../mapa/painel-novo.md), seção 9; o [método](metodo.md)).
 
-**A prancheta** (saiu do repositório do site quando o código ficou pronto): `_pranchetas/reservio.html` no `rxsync`. A pasta começa com "_", então o GitHub Pages não a publica.
+**A prancheta** (saiu do repositório do site quando o código ficou pronto): `_pranchetas/reservio.html` no `rxsync-website`. A pasta começa com "_", então o GitHub Pages não a publica.
 As fotos são feitas pelo `scripts/fotos/prancheta_fotos.mjs` de lá e estão em [`fotos/reservio/`](fotos/reservio/), com as
 de hoje (`antes-*`) e as da proposta (`depois-r*`). As fotos de hoje foram tiradas com o servidor simulado do
 `painel_reservio.mjs`; os nomes e os telefones são inventados.
@@ -162,7 +162,7 @@ serviço marcado, nenhum horário livre no dia) sai nas fotos do painel de verda
 - os textos são os da proposta: o código usa os nomes do dicionário.
 
 **As rodadas** (ADR 0004): a primeira rodada (390 px, claro) passou por 3 revisões independentes; o Jean aprovou sem
-ajustes; a rodada final saiu em 390 e 820 px, claro e escuro. O código saiu num par de PRs: um no `rxsync` (o painel e as
+ajustes; a rodada final saiu em 390 e 820 px, claro e escuro. O código saiu num par de PRs: um no `rxsync-website` (o painel e as
 telas) e um no `rxsync-sistema` (a mensagem do 12, a ação de reabrir do 12 e o SQL dela, o 24, os lugares da
 assistente e a lista dos caminhos). O mapa (`painel-novo.md`, seções 1, 6 e 9; `atendimento.md`) e o catálogo mudaram
 nesse par.

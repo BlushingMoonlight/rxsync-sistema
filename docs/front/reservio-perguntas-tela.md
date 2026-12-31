@@ -13,7 +13,7 @@ na [DEC-375](../decisoes.md#dec-375) (o 10, o 12 e o `sql/202`), com a chave des
 clínica, sem complicar nada para quem usa. **Concluída:** o servidor do 24 (seção 5) e o código do painel, no `rxsync-website`,
 saíram ([DEC-383](../decisoes.md#dec-383)). A seção 1 conta como era antes.
 
-**A prancheta** (saiu do repositório do site quando o código ficou pronto): `_pranchetas/reservio-perguntas.html` no `rxsync` (a pasta começa com "_": o GitHub Pages não a
+**A prancheta** (saiu do repositório do site quando o código ficou pronto): `_pranchetas/reservio-perguntas.html` no `rxsync-website` (a pasta começa com "_": o GitHub Pages não a
 publica), com 5 telas (P1 a P5). As fotos a 390, 820 e 1024 px, feitas pelo `scripts/fotos/prancheta_fotos.mjs` de lá, ficam
 no artefato "capturas" da Action "SEO e velocidade" do PR da prancheta (pasta `pranchetas/reservio-perguntas`). Os nomes
 das pessoas, dos serviços e das perguntas são inventados.

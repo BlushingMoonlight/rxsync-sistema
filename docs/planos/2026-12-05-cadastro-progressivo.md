@@ -6,8 +6,8 @@
 cadastro que pede pouco e conecta o WhatsApp primeiro, e para recuperar quem parou. É para o Jean aprovar o fluxo antes
 de qualquer protótipo, e para as sessões que vão fazer cada PR.
 
-**Fonte:** a pesquisa "Peça pouco, conecte o WhatsApp primeiro", na fila do orquestrador do `saas-standards`
-(`orquestrador/fila/cadastro-progressivo-rxsync-pesquisa.md`, 04/12/2026), com as fontes dela. Os números e as metas
+**Fonte:** a pesquisa "Peça pouco, conecte o WhatsApp primeiro", feita pelo orquestrador em
+04/12/2026, com as fontes dela. Os números e as metas
 da seção 6 vêm de lá.
 
 **Estado:** o fluxo e o plano saíram (DEC-263) e o Jean aprovou todas as sugestões em 05/12/2026 (DEC-265, seção 8).

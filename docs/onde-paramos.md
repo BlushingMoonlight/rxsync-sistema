@@ -18,9 +18,9 @@ este resumo divergir delas, valem elas. As decisões, uma linha cada, estão no 
   `sql/111`), sem atraso nem suspensão; sem cobrança em 15/12/2026, a próxima em 15/01/2027 (`sql/113`).
 - DEC-224 e 229: a prospecção saiu (`sql/109` e `sql/112`, sem guardar os dados) e o formulário da AVX saiu do RXSync
   (`sql/114`); PR que depende de outro tem a base na branch do outro. DEC-230: o e-mail recebido se lê no Resend.
-- Fase 4 (ADR 0011 e 0012; plano `2026-12-01-fase4.md`), **concluída em 04/12/2026**: o n8n no modelo
+- Fase 4 (ADR 0011 e 0012), **concluída em 04/12/2026**: o n8n no modelo
   "n8n with Postgres" (banco `rxsync`), o Chatwoot e a Evolution nos endereços automáticos, o banco e o Redis da
-  Evolution dentro do Compose dela; o Postgres antigo, o Adminer, o n8n antigo e os domínios `app.` e `api.` fora; o n8n
+  Evolution dentro do Compose dela; o n8n
   no fuso de Brasília (DEC-256). O WhatsApp que cai (DEC-251, 252 e 257, `sql/120`): o código direto no "Reconectar", a
   vigia de 5 em 5 minutos e o aparelho desfeito avisado na hora.
 - DEC-237 a 243: os Termos v10, a credencial única do Postgres (risco aceito), o padrão de nomes da #265, as respostas
@@ -116,7 +116,7 @@ este resumo divergir delas, valem elas. As decisões, uma linha cada, estão no 
   as regras no documento "Padrões da operação" (DEC-508); as rotinas de conveniência e as funções sem uso fora (DEC-509,
   `sql/288`); as peças do painel e da Central iguais (DEC-510).
 - **Cópia do banco** a cada 2 dias, com a volta provada e sem trazer de volta quem foi apagado (DEC-511, `sql/289`,
-  [`copia-do-banco.md`](copia-do-banco.md)), por um contêiner próprio no Compose (DEC-512); vale quando o orquestrador puser o trecho nele.
+  [`copia-do-banco.md`](copia-do-banco.md)), por um contêiner próprio no Compose (DEC-512).
 
 ## Em 30/12/2026
 
@@ -134,10 +134,10 @@ este resumo divergir delas, valem elas. As decisões, uma linha cada, estão no 
   conferidos em todo PR. A Action "Publicar na Maria" se prova só pelo GitHub, sem segredo, e a rodada do dia confere que a porta dela responde (DEC-529).
 - **O "pare" e o "esquecer" atrasados** (DEC-530, `sql/307`): apagam só o que é de antes do pedido; quem voltou pelo site depois fica, só com o dono.
 
-## A casa nova (30/12/2026)
+## O projeto no Dokploy (30/12/2026)
 
-- O n8n, o banco, a cópia, a Evolution e o Chatwoot no projeto `rxsync` do Dokploy, com os mesmos endereços ([`inventario.md`](inventario.md)).
-- O endereço novo da Maria (DEC-522) e este repositório recomeçado num commit só (DEC-524): os números de PR e Issue acima são do anterior.
+- O n8n, o banco, a cópia, a Evolution e o Chatwoot moram no projeto `rxsync` do Dokploy, em três serviços ([`inventario.md`](inventario.md)).
+- O endereço da Maria é o da DEC-522. Como ler os números de PR e Issue desta página: DEC-524.
 
 ## O que falta
 

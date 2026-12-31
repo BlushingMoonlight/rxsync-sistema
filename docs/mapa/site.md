@@ -483,8 +483,7 @@ flowchart LR
 ### Página inicial pela P7 (26/10/2026)
 
 Conferida contra a P7, a P8, a P9 e a P6 no celular (relatório em
-[`docs/auditorias/2026-10-26-landing-page.md`](../auditorias/2026-10-26-landing-page.md), com as fotos de antes e
-depois em `docs/front/fotos/landing-390-*.png`, no histórico do repositório anterior).
+[`docs/auditorias/2026-10-26-landing-page.md`](../auditorias/2026-10-26-landing-page.md)).
 
 - **Primeira tela:** uma chamada só ("Testar 7 dias grátis, sem cartão") e o link para pedir uma demonstração; o "Começar
   grátis" do alto só aparece no celular depois que o botão do título sai da tela. Desde a DEC-174 (31/10/2026), o celular
@@ -506,8 +505,7 @@ depois em `docs/front/fotos/landing-390-*.png`, no histórico do repositório an
   teste, só se continuar; sem o teste, depois da implantação aprovada; isenta no anual, cobrada se sair antes dos 12
   meses). A mesma explicação está na pergunta "Por que existe a implantação de R$ 999?" das Dúvidas (texto e FAQPage).
   Tudo dos Termos v7 (4.2 a 4.5, 5.1, 11.1 e Anexo I, item 1). Antes, o texto dizia "no plano anual, não há
-  implantação", que não batia com os Termos (isenta, com a recomposição da 4.4). Fotos de antes e depois:
-  `docs/front/fotos/taxa-390-*.png`, no histórico do repositório anterior.
+  implantação", que não batia com os Termos (isenta, com a recomposição da 4.4).
 - **Frases (P9):** saiu "você aprova tudo o que ela responde"; a conformidade com o CFM é dita sem exagero ("se
   apresenta como atendimento automatizado").
 - **Peso:** nenhuma letra acima de 600; a página baixa 123 KB comprimidos (eram 157) e carrega em 1,7 s num 4G lento.
@@ -528,8 +526,7 @@ A etapa 3 de 3 da página do painel (DEC-198, DEC-199 e DEC-200). O lugar, o `#g
 - **o link "Ver o painel por dentro"** para `/painel-da-clinica/` (`data-cta="painel_ver_por_dentro"`, o `click_cta` de
   sempre); o `scroll_depth` da página continua igual.
 - **Medidas:** a seção caiu de 1.747 para 1.596 px no celular (820: 1.526 → 1.349; 1280: 1.027 → 842); a página, de 20.019
-  para 19.868 px no celular; a abertura, de 256 para 254 KB. O print (26 KB; 63 KB em tela 2x) chega ao rolar. Fotos em
-  `docs/auditorias/fotos/2026-11-04-secao-painel/`, no histórico do repositório anterior.
+  para 19.868 px no celular; a abertura, de 256 para 254 KB. O print (26 KB; 63 KB em tela 2x) chega ao rolar.
 - **Desde a DEC-350 (11/12/2026):** o print único deu lugar a um tour de 4 telas (Hoje, Agenda, Pacientes e Resultados;
   as fotos são do `scripts/fotos/site_prints.mjs` desde a DEC-497). Abre em Hoje, com "Precisa de você" no
   alto; as abas (`role="tab"`, setas do teclado) ficam acima da tela; cada painel (`role="tabpanel"`, `tabindex="0"`) tem
@@ -573,7 +570,7 @@ com a "Clínica Bem Estar", inventada), e o `verificar_site.mjs` avisa quando o 
 
 ### Página inicial depois dos testes do Jean (31/10/2026, DEC-174 e DEC-175)
 
-Itens 1 a 12 da #225 (`rxsync` #103; fotos em `docs/planos/fotos/etapa1-*.png`, no histórico do repositório anterior):
+Itens 1 a 12 da #225 (`rxsync` #103):
 - o rótulo do topo sem pílula; todo botão com o texto e a seta centrados, também em duas linhas (o `site_celular.mjs`
   confere em 360, 390 e 430 px); o "Começar grátis" do topo numa linha; o menu do celular diz "Entrar no painel";
 - **sem a barra fixa de baixo**;

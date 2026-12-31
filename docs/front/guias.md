@@ -14,7 +14,7 @@ em que situação está.
 4. Depois do Merge, a situação aqui vira "publicado", com a data. Com o J-25 (Search Console), dá para ver as pesquisas que
    trazem gente a cada guia.
 
-A pesquisa por trás da lista (o que o Google premia, o que as clínicas pesquisam, o que evitar) é a P14 do [`plano.md`](plano.md). Mais detalhes em [mapa/site.md](../mapa/site.md), seção "Guias". Para escrever, veja o `guias/_fonte/LEIA-ME.md` do `rxsync`. As fontes de cada guia, conferidas antes do texto, ficam em [guias-fontes.md](guias-fontes.md).
+A pesquisa por trás da lista (o que o Google premia, o que as clínicas pesquisam, o que evitar) é a P14 do [`plano.md`](plano.md). Mais detalhes em [mapa/site.md](../mapa/site.md), seção "Guias". Para escrever, veja o `guias/_fonte/LEIA-ME.md` do `rxsync-website`. As fontes de cada guia, conferidas antes do texto, ficam em [guias-fontes.md](guias-fontes.md).
 
 ## Regras de todo guia
 - Uma pesquisa-alvo por guia; a resposta curta no começo; o texto curto, com as palavras da recepção.
@@ -68,7 +68,7 @@ Observações:
 ## Histórico
 - 28/10/2026: seção instalada sem texto (DEC-172); os 12 assuntos planejados.
 - 28/10/2026: fontes do lote 1 (guias 1 a 6) em [guias-fontes.md](guias-fontes.md); os 6 guias em PR no `rxsync` (#95 a #100, nessa ordem de Merge), com `rascunho: não`. O guia de exemplo sai com o #95, que também liga a página Guias e o link "Guias". Depois do Merge, a situação de cada um vira "publicado em 28/10/2026" e os endereços ficam fixos.
-- 05/12/2026: fontes do lote 2 (guias 7 a 12) em [guias-fontes.md](guias-fontes.md); os 6 guias no `rxsync`, um PR por
+- 05/12/2026: fontes do lote 2 (guias 7 a 12) em [guias-fontes.md](guias-fontes.md); os 6 guias no `rxsync-website`, um PR por
   guia e em pilha (#168 a #173, com `rascunho: sim`), e o #174 trocou os 6 para `rascunho: não` e os pôs no sitemap e
   na página Guias; publicados em 05/12/2026, com o ok do Jean aos 6 textos. Os endereços dos guias 7 e 12 ficaram mais curtos (origem do clique).
 - 05/12/2026: os guias 13 a 16 (lote 3), das buscas do relatório de SEO, com as fontes em [guias-fontes.md](guias-fontes.md),

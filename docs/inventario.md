@@ -18,8 +18,7 @@ O repositório do antigo cliente Enterprise, do projeto do antigo cliente Enterp
 
 ## `rxsync-sistema` (este repositório)
 
-- **Recomeçou em 31/12/2026** num commit só, com o mesmo nome (DEC-524). O anterior, `rxsync-sistema-antigo`, fica arquivado por uns dias e é apagado.
-  O histórico dele (o git inteiro, os PRs, as Issues e os comentários) está num pacote fora do git, com o orquestrador.
+- **Recomeçou em 31/12/2026** num commit só. Como ler os números de PR, Issue e commit citados nos documentos: DEC-524.
 
 - **Para que serve:** tudo o que roda por trás da RXSync. Workflows do n8n, mudanças do banco (Postgres), scripts de
   publicação, o mapa do sistema, o registro de decisões e todas as Issues (inclusive as que são corrigidas no site).
@@ -37,7 +36,7 @@ O repositório do antigo cliente Enterprise, do projeto do antigo cliente Enterp
   (`scripts/despublicar_n8n.mjs`, DEC-224). Todo dia às 6h a Action **Cópia diária do n8n** (`backup.yml`) traz os workflows de
   volta (commits `[backup]`; a cópia compara o conteúdo do JSON, não o texto, e não regrava o arquivo quando só mudou a ordem das chaves ou o espaço). Documentos (`docs/`, `.github/`, `README.md`) não publicam nada.
 - **Dados que o repositório guarda:** só a estrutura do banco, código e dados de teste fictícios
-  (`scripts/cenarios/`). O valor antigo do token do Chatwoot (trocado em 26/10/2026, DEC-161) ficou só no histórico do repositório anterior.
+  (`scripts/cenarios/`).
 - **Dados que o sistema trata** (fora do repositório, no n8n e no Postgres): clínicas e seus representantes, pacientes
   (inclusive dados de saúde que o paciente conta na conversa), leads do site e visitantes do mini teste. Detalhe em
   [`docs/lgpd/`](lgpd/README.md).
@@ -51,7 +50,7 @@ O repositório do antigo cliente Enterprise, do projeto do antigo cliente Enterp
   | Segredo `N8N_URL` | segredo das Actions | endereço do n8n |
   | Segredo `N8N_API_KEY` | segredo das Actions | **controle total do n8n** (criar, mudar e ligar workflows; usa todas as credenciais) |
   | Segredo `DEPLOY_TOKEN` | segredo das Actions | aplica SQL no banco pelo `/webhook/aplicar-sql` **só junto da prova do GitHub** (token OIDC da Action `publicar.yml` na `main`, DEC-106) e manda aviso pelo `/notificar-github`. Token errado avisa na Central › Avisos. O mesmo token nas duas portas fica como está, sem troca agora (decisão do Jean de 26/10/2026, DEC-161); quando quiser trocar: README, "Trocar o DEPLOY_TOKEN" |
-  | `config_segredos`: `maria_url` e `maria_eventos_chave` | banco (terminal do Postgres) | o endereço do n8n da Maria (o novo desde 30/12/2026, `sql/300`) e a chave dos eventos da RXSync, para o workflow 44 (DEC-260); em uso desde 07/12/2026; a Maria guarda só o SHA-256 |
+  | `config_segredos`: `maria_url` e `maria_eventos_chave` | banco (terminal do Postgres) | o endereço do n8n da Maria (`sql/300`) e a chave dos eventos da RXSync, para o workflow 44 (DEC-260); em uso desde 07/12/2026; a Maria guarda só o SHA-256 |
 
 - **Actions** (`.github/workflows/`):
 
@@ -99,7 +98,7 @@ O repositório do antigo cliente Enterprise, do projeto do antigo cliente Enterp
 ## `rxsync-website` (site, público)
 
 - **Para que serve:** o site rxsync.com.br (página inicial com o mini teste, contratação, onboarding, conexão do
-  WhatsApp, painel do cliente, Política de Privacidade e Termos de Uso). Desde 29/12/2026, no lugar do antigo `rxsync` (DEC-514). A demonstração do projeto do antigo cliente Enterprise
+  WhatsApp, painel do cliente, Política de Privacidade e Termos de Uso). A demonstração do projeto do antigo cliente Enterprise
   (a demonstração por link do antigo cliente Enterprise) saiu (DEC-221).
 - **Pastas principais:** páginas `.html` na raiz, `termos/` (uma página por versão), `guias/`, `painel/`, `central/`, `material/`, `assets/`,
   `scripts/` e `.github/`. O mapa de cada pasta, dos arquivos montados, dos scripts e das Actions é o `README.md` de lá.
@@ -117,41 +116,39 @@ O repositório do antigo cliente Enterprise, do projeto do antigo cliente Enterp
 
 ## `avxautomacao-website`
 
-Desde 29/12/2026, no lugar do antigo `avxautomacao`, que saiu. Público, com GitHub Pages (`avxautomacao.com.br`). Site de outra empresa (AVX, automação residencial). Desde
-22/10/2026 (DEC-128, substitui a DEC-010), no mesmo padrão do `rxsync`: CLAUDE.md, README, SECURITY, modelo de PR e
+Público, com GitHub Pages (`avxautomacao.com.br`). Site de outra empresa (AVX, automação residencial). Desde
+22/10/2026 (DEC-128, substitui a DEC-010), no mesmo padrão do `rxsync-website`: CLAUDE.md, README, SECURITY, modelo de PR e
 `scripts/conferir/verificar_site.mjs` em todo PR. Desde 30/11/2026, segue o documento Padrões da operação, do mesmo jeito que a DEC-222
-aplicou no `rxsync`: o bloco v6 na variante pública no topo do `CLAUDE.md`, o `.gitignore` do modelo e o Merge do
+aplicou no `rxsync-website`: o bloco v6 na variante pública no topo do `CLAUDE.md`, o `.gitignore` do modelo e o Merge do
 orquestrador, com a CI verde. Desde a DEC-229 (ADR 0011), nada da AVX passa pelo RXSync. O
-formulário de contato vai hoje ao workflow 95 da Maria (o `avxautomacao-sistema` foi apagado em 09/12/2026). Na busca de 14/10/2026, o
+formulário de contato vai hoje ao workflow 95 da Maria. Na busca de 14/10/2026, o
 histórico não tinha segredos; o que aparece (o formulário antigo do Formspree e o WhatsApp da AVX, nos commits
 antigos, e o código do Google Analytics) é público de propósito.
 
 ## Onde fica cada serviço
 
-**Desde 30/12/2026, às 21h,** tudo mora no projeto `rxsync` do Dokploy, com três serviços (`n8n`, `evolution` e `chatwoot`), no mesmo servidor.
-**Os endereços não mudaram**, nem as versões. O projeto de antes, `rxsync-antigo`, fica parado, sem atender ninguém, e é apagado com os volumes em
-até 10 dias, para uma exclusão pedida nesse tempo caber nos 30 dias da Política.
+Tudo mora no projeto `rxsync` do Dokploy, com três serviços (`n8n`, `evolution` e `chatwoot`), no mesmo servidor.
+Esperam ser apagados até 10/01/2027 o `rxsync-sistema-antigo` (GitHub, arquivado) e o `rxsync-antigo` (Dokploy, parado; com os volumes e a pasta das cópias, para
+a exclusão pedida nesse tempo caber nos 30 dias da Política).
 
-Conferido pelo Jean em 22/10/2026 (#105, J-34), antes do Merge do `rxsync` #76: os serviços estão na **Hostinger, em
+Conferido pelo Jean em 22/10/2026 (#105, J-34): os serviços estão na **Hostinger, em
 São Paulo** (o VPS do IP 187.127.49.110), no mesmo servidor, administrados pelo Dokploy. Bate com a Política v18 (seção 6)
 e com os Termos v6 (cláusula 6.2 e Anexo II, item 9).
 
 | Serviço | Endereço | Onde fica | Aberto na internet | Quem administra |
 |---|---|---|---|---|
-| n8n | `rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io` (o endereço automático do modelo "n8n with Postgres", Fase 4, DEC-233; o anterior, `rxsync-n8n-e38038-…`, saiu na janela da trilha 2 e não pode ser usado; `n8n.rxsync.com.br` é de um n8n antigo e não pode ser usado) | Hostinger, São Paulo (Dokploy) | sim (webhooks e editor, com login) | Jean |
+| n8n | `rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io` (o endereço automático do modelo "n8n with Postgres", Fase 4, DEC-233; `n8n.rxsync.com.br` é de um n8n antigo e não pode ser usado) | Hostinger, São Paulo (Dokploy) | sim (webhooks e editor, com login) | Jean |
 | Postgres (`rxsync-pg`, no serviço `n8n`; volume `rxsync-banco-dados`) | sem endereço público | Hostinger, São Paulo (Dokploy) | **não** | Jean. Os bancos `rxsync` (o produto, do usuário `rxsync_n8n`) e o do próprio n8n (ADR 0012); `postgres:17-alpine` |
 | Postgres da Evolution (`rxsync-evolution-pg`, no serviço `evolution`; volume `rxsync-evolution-banco-dados`) | sem endereço público | Hostinger, São Paulo (Dokploy) | **não** | Jean. O banco `evolution`, do usuário `evolution`, com o login de cada WhatsApp; `pgvector/pgvector:pg16`. Só na rede interna do serviço |
 | Postgres do Chatwoot (`rxsync-chatwoot-pg`, no serviço `chatwoot`; volume `rxsync-chatwoot-banco-dados`) | sem endereço público | Hostinger, São Paulo (Dokploy) | **não** | Jean. O banco do Chatwoot, com o `pgvector` (`pgvector/pgvector:pg16`); o Redis dele (`rxsync-chatwoot-redis`) está no mesmo serviço. Só na rede interna |
 | Redis da Evolution (`rxsync-evolution-redis`, no serviço `evolution`; volume `rxsync-evolution-redis-dados`) | sem endereço público | Hostinger, São Paulo (Dokploy) | **não** | Jean. As chaves das conversas de cada WhatsApp (o login mora no banco: `CACHE_REDIS_SAVE_INSTANCES=false`); grava em disco desde 30/12/2026, e um reinício não as apaga mais |
 | Cópias dos bancos | — | Hostinger | — | Jean. A cópia do `rxsync` e do banco do n8n **a cada 2 dias**, pelo contêiner `rxsync-copia`, do serviço `n8n`, na pasta `../files/rxsync-copias` dele, 8 dias de guarda (DEC-511 e DEC-512, [`copia-do-banco.md`](copia-do-banco.md)); **a cópia semanal da VPS inteira pela Hostinger** e o snapshot do dia. Sem cópia diária, como diz a Cláusula 6.5 dos Termos v19 (DEC-494) |
-| Chatwoot | `rxsync-chatwoot-7680ea-187-127-49-110.sslip.io` (o endereço automático do Dokploy, Fase 4, DEC-233; o `app.rxsync.com.br` saiu no fim, com o registro do DNS: plano 7.3, DEC-250) | Hostinger, São Paulo (Dokploy) | sim (com login) | Jean |
-| Evolution API | `rxsync-evolution-93znus-2c5a61-187-127-49-110.sslip.io` (os números das clínicas; o endereço automático do Dokploy, Fase 4, DEC-233; o `api.rxsync.com.br` saiu no fim, com o registro do DNS: plano 7.3, DEC-250) | Hostinger, São Paulo (Dokploy) | sim (com chave) | Jean. A versão é a imagem `evoapicloud/evolution-api:v2.3.8` (a DEC-243 pôs; o Jean conferiu no Compose da Evolution no Dokploy em 04/12/2026, DEC-255); mudar de versão é decisão nova, com o roteiro de volta. Os registros (Logs) só com erros e avisos, sem o conteúdo das mensagens dos pacientes: `LOG_LEVEL=ERROR,WARN`, `LOG_BAILEYS=error` e `LOG_COLOR=false` no Compose (DEC-257). |
+| Chatwoot | `rxsync-chatwoot-7680ea-187-127-49-110.sslip.io` (o endereço automático do Dokploy, Fase 4, DEC-233) | Hostinger, São Paulo (Dokploy) | sim (com login) | Jean |
+| Evolution API | `rxsync-evolution-93znus-2c5a61-187-127-49-110.sslip.io` (os números das clínicas; o endereço automático do Dokploy, Fase 4, DEC-233) | Hostinger, São Paulo (Dokploy) | sim (com chave) | Jean. A versão é a imagem `evoapicloud/evolution-api:v2.3.8` (a DEC-243 pôs; o Jean conferiu no Compose da Evolution no Dokploy em 04/12/2026, DEC-255); mudar de versão é decisão nova, com o roteiro de volta. Os registros (Logs) só com erros e avisos, sem o conteúdo das mensagens dos pacientes: `LOG_LEVEL=ERROR,WARN`, `LOG_BAILEYS=error` e `LOG_COLOR=false` no Compose (DEC-257). |
 | Painel do servidor (Dokploy) | não está no repositório | Hostinger, São Paulo | sim, com dois fatores (conferido em 22/10) | Jean |
 | Conta da Hostinger | — | — | dois fatores ligados (conferido em 22/10) | Jean |
 | Execuções do n8n | — | no próprio n8n | — | `EXECUTIONS_DATA_PRUNE=true` e `EXECUTIONS_DATA_MAX_AGE=168` (7 dias) no Dokploy, conferido em 22/10 (J-39, #98) |
 | Site | GitHub Pages, `rxsync.com.br` | GitHub (exterior) | sim | Jean |
-
-A Fase 4 (ADR 0011 e 0012, plano `2026-12-01-fase4.md`, no histórico do repositório anterior) terminou em 04/12/2026 (DEC-249 e DEC-253): o Chatwoot e a Evolution nos endereços automáticos, o banco da Evolution no Postgres do Compose dela (`rxsync-evolution-pg`; o Chatwoot já tinha o dele, DEC-255), o n8n no modelo "n8n with Postgres" com o banco `rxsync`; o Postgres dedicado antigo, o Adminer, o n8n antigo e o Redis avulso da Evolution saíram, e a chave geral da Evolution foi trocada (DEC-255). A cópia completa do Postgres antigo foi testada e apagada no mesmo dia (4.8, DEC-246). Os domínios `app.` e `api.` e os registros deles no DNS saíram no mesmo dia, depois da 7.2, conferidos pela clínica da clínica CLI-904, sem o registro de acessos do Traefik (7.3, DEC-250).
 
 **TLS (T-6, SSL Labs, 27/10/2026):** os endereços de então do Chatwoot e da Evolution e o do n8n com nota A, só TLS 1.2
 e 1.3 (sem 1.0 nem 1.1), certificados da Let's Encrypt que renovam sozinhos; HSTS desligado nos três (não é promessa).
@@ -190,7 +187,7 @@ Quem recebe dados da RXSync, de onde, e onde isso está declarado (#104). Detalh
 
 | Fornecedor | O que recebe | Declarado em |
 |---|---|---|
-| Hostinger (São Paulo) | todos os servidores (n8n, Postgres, Chatwoot, Evolution; conferido em 22/10, #105; o Adminer saiu no fim da Fase 4) | Política 6; Termos, Anexo II 9 |
+| Hostinger (São Paulo) | todos os servidores (n8n, Postgres, Chatwoot, Evolution; conferido em 22/10, #105) | Política 6; Termos, Anexo II 9 |
 | Anthropic (Claude) | conversas (10), assistente de gestão (13) e IA da Central (06), pelo 08; a principal desde a DEC-321; e, pelo app do Claude do Jean, o que o orquestrador lê do banco pelo 07 (DEC-353; a declaração está nas Pendências do PR dela) | Política 6 (v34); Anexo II 9 (Termos v14) |
 | OpenAI | a reserva das conversas, do assistente de gestão e da IA da Central (pelo 08, DEC-321); áudios, fotos e PDFs (10); mini teste (40) | Política 6 (v18, v34); Anexo II 9 |
 | Meta (WhatsApp, pela Evolution, conexão não oficial) | mensagens | Política 6; Anexo II 9; Termos 10.2 |

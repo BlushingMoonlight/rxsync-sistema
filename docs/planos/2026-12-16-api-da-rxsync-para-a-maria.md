@@ -10,7 +10,7 @@ entrou no `marialuisa-sistema` e a consulta ligou no `sql/227` (DEC-413). As se�
 
 ## 1. O que já existe entre a RXSync e a Maria
 
-A base é o ADR 0014 do `saas-standards`: a Maria é um projeto próprio (o `ml`); os negócios falam com ela **só por uma API
+A base é o ADR 0014 do documento Padrões da operação: a Maria é um projeto próprio (o `ml`); os negócios falam com ela **só por uma API
 HTTP, de servidor para servidor, com uma chave por negócio** (a marca vem da chave; corpo com `marca` é recusado; faixa 90
 a 99 do n8n dela; não é MCP). Hoje, nos dois sentidos:
 
