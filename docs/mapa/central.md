@@ -44,7 +44,7 @@ saiu em 01/12/2026 (DEC-224).
 | Nº | Workflow | Dispara | Banco | Serviços externos |
 |---|---|---|---|---|
 | 04 | Sistema - Central RXSync | webhook `POST /central` (página da Central) | `rx_central`, `rx_central_preparar`, `rx_central_envio`, `rx_central_ia` (IA da Central e Métricas, `sql/061`) | e-mail de cadastro da Central (o código, DEC-186) e central de avisos pelo 02 (código de 6 dígitos, aviso de entrada, bloqueio, senha nova, chaves, edições; DEC-184); Resend (e-mail à clínica: links, suspensão, cancelamento); workflow 06 como sub-workflow (IA da Central) |
-| 06 | Sistema - Assistente da Central | só pelo 04 (Executar outro workflow), com o número do pedido | `rx_central_ia_pegar`, `rx_central_ia_passo` (`sql/061`), `rx_central_ia_caminho_aviso` (`sql/094`) | OpenAI (modelo do 10 e do 13), até 4 rodadas; o 02 (um aviso por dia de caminho trocado, DEC-207); não guarda execuções |
+| 06 | Sistema - Assistente da Central | só pelo 04 (Executar outro workflow), com o número do pedido | `rx_central_ia_pegar`, `rx_central_ia_passo` (`sql/061`), `rx_central_ia_caminho_aviso` (`sql/094`) | a IA pelo 08 (o Claude, com a OpenAI de reserva, DEC-321), até 4 rodadas; o 02 (um aviso por dia de caminho trocado, DEC-207); não guarda execuções |
 | 05 | Sistema - Coleta da Central | a cada 10 minutos (WhatsApp) | `rx_central_whatsapp_gravar` | Evolution API (só leitura do estado) |
 
 ## Como funciona
@@ -594,7 +594,7 @@ only light` no `tokens.css`).
     Central = conferir o filtro no mesmo PR. As chaves que a IA pode propor ligar ou desligar são uma lista do que pode
     (`rx_central_ia_chaves`); chave nova fica fora dela até um SQL a acrescentar (cenário `06_propor_chaves_de_fora`).
 18. **[risco aceito, DEC-144]** **A IA da Central vê o que a Central vê**, menos o "nunca" e as telas de fora: nomes de clínicas e de responsáveis
-    vão à OpenAI (forma ampla, Política v18, DEC-144).
+    vão à IA: a Anthropic e, na reserva, a OpenAI (forma ampla, DEC-144; pelo 08 desde a DEC-321).
 20. **[anotação]** **A página repete os níveis do `ligar_chave`** (`NIVEL_CHAVE` e `NOME_NIVEL3_CHAVE` no `central/fonte/01_base.js`,
     `rxsync` #80). O servidor confere de novo (`rx_central`); se ele pedir um nível maior (ou outro nome no nível 3) do
     que a página sabia, a janela abre de novo no nível dele, uma vez, em vez de só mostrar "Toque em Confirmar para

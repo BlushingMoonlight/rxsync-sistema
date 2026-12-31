@@ -562,7 +562,7 @@ flowchart LR
 | C-01 | Paciente (WhatsApp) | Evolution → Chatwoot | instância da clínica | WhatsApp | 🟥 mensagens, áudio, foto, telefone | a mensagem fica no WhatsApp da clínica; a equipe vê no celular |
 | C-02 | Chatwoot | 10 | `POST /webhook/chatwoot` | HMAC do Chatwoot conferido no banco (em `recusar` desde 24/10/2026; no modo observar, só conta) | 🟥 mensagem, contato, conversa | 200 sempre; no modo recusar, para e avisa 1×/dia; se o banco cair no "Assinatura vale?", a mensagem segue sem a conferência (N-06, DEC-142) |
 | C-03 | 10 (ferramentas da IA) | 10 e 12 | "Ferramenta da IA" do 10 e "Quando chamado (24 ou IA do 10)" do 12 (Call n8n Workflow Tool, DEC-296) | por dentro do n8n, sem senha; só o 10 (e o 24, no 12) pode chamar | 🟥 nome, telefone, motivo, nota | a IA diz que a equipe não foi avisada e passa o telefone (DEC-123) |
-| C-04 | 10 | OpenAI | API | chave "OpenAI account" | 🟥 conversa, áudio, foto, PDF | o 01 avisa; o paciente fica sem resposta da IA e a clínica recebe o "Precisa de você" (DEC-493) |
+| C-04 | 10 (áudio, foto e PDF); a conversa pelo 08 (C-49) | OpenAI | API | chave "OpenAI account" | 🟥 áudio, foto, PDF; a conversa, só na reserva | o 01 avisa; o paciente fica sem resposta da IA e a clínica recebe o "Precisa de você" (DEC-493) |
 | C-05 | 10, 11, 13, 14, 28 | Chatwoot | API | "Chatwoot - Bot"/"Admin" | 🟥 respostas, lembretes, ofertas, recados | lembrete: 3 tentativas; resto: o 01 avisa |
 | C-06 | 10, 12, 13, 23 | Evolution | API | chave geral | 🟥 aviso à equipe (nome, telefone, motivo), resumo do dia; ⬜ estado | Central › Avisos (Alertas) |
 | C-07 | 10, 24 | 32 (sub-workflow) | executar workflow | só o 10 e o 24 podem chamar | ⬜ id da consulta (o 32 relê no banco) | o link fixo sai assim mesmo |
@@ -587,7 +587,7 @@ flowchart LR
 | C-26 | Painel | 24, 12, 13, 32, 23 | `/autoedicao`… | sessão `x-rxsync-painel` (só ela, DEC-212) + `rx_painel_pode` | 🟥 agenda e pacientes; 🟧 cadastro | `entrar: true` → volta para a entrada |
 | C-27 | 13 | 24 | `/autoedicao` | a sessão de quem conversa (pelo WhatsApp: um código de uso único pedido ao banco, preso à clínica e ao dono, DEC-148) | 🟥 | "entre de novo" |
 | C-28 | 13 | 13 | "Ferramenta do assistente" (por dentro do n8n; a entrada pela internet saiu, DEC-148) | só o próprio 13 pode chamar (`callerIds`) | 🟥 | a ferramenta devolve o erro ao assistente |
-| C-29 | 13 | OpenAI | API | "OpenAI account" | 🟥 agenda, pacientes lidos | aviso Alertas |
+| C-29 | 13, pelo 08 (C-49) | Anthropic; OpenAI de reserva | API | as do 08 | 🟥 agenda, pacientes lidos | aviso Alertas |
 | C-30 | 12 | Reservio | API | token cifrado no banco | 🟥 nome, telefone, horário | integração "erro" + Alertas |
 | C-31 | `conta-excluir.html` | 29 | `/painel-entrada` | link de 24 h (só o SHA-256 no banco) | 🟨 IP, navegador | conta como tentativa errada |
 | C-32 | ~~Médico convidado~~ | ~~43~~ | ~~`/demonstracao`~~ | saiu com a demonstração por link (DEC-214) | — | — |
@@ -597,7 +597,7 @@ flowchart LR
 | C-36 | ~~04~~ | ~~mensageiro antigo~~ | — | — | — | saiu no PR 8 da #225: o código vai ao e-mail de cadastro (DEC-186) e o aviso de entrada vai a Avisos (DEC-184) |
 | C-37 | 04 | 06 e 31 | executar workflow | `callerPolicy` do mesmo dono (`workflowsFromSameOwner`) | ⬜ só o número do pedido (06) ou da clínica (31) | a tela mostra o erro |
 | C-38 | 04 | Resend | API | "Resend" | 🟧 e-mail à clínica | Central › Avisos + "o e-mail não saiu" |
-| C-39 | 06 | OpenAI | API | "OpenAI account" | 🟧 o que a Central leu, mascarado (sem e-mail nem números longos, DEC-145) | a pergunta termina com erro; o aviso leva só o tipo |
+| C-39 | 06, pelo 08 (C-49) | Anthropic; OpenAI de reserva | API | as do 08 | 🟧 o que a Central leu, mascarado (sem e-mail nem números longos, DEC-145) | a pergunta termina com erro; o aviso leva só o tipo |
 | C-40 | 03, 25, 31 | Chatwoot | API | `chatwoot_token` no banco | ⬜ apagar contatos de quem saiu (DEC-149; as conversas do chat do site saíram com ele, DEC-288, e a caixa do site, em 12/12/2026, DEC-358) | aviso em Sistema ou Clientes; tenta no dia seguinte |
 | C-41 | 31 | Chatwoot → Resend | API | `chatwoot_token`; "Resend" | 🟥 as conversas da clínica, no fim do contrato (DEC-131) | o envio fica "falhou" na Central + Central › Avisos |
 | C-39 | 05 | Evolution | `connectionState` | chave geral | ⬜ | — |
