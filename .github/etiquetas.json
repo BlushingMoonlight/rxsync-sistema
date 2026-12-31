@@ -17,7 +17,7 @@
 
     { "nome": "sistema", "cor": "c5def5", "descricao": "Área: workflows 00 a 06 (inclusive a Central), Actions, publicação e servidores." },
     { "nome": "atendimento", "cor": "c5def5", "descricao": "Área: workflows 10 a 14 (IA, lembretes, agenda externa, assistente, relacionamento)." },
-    { "nome": "clientes", "cor": "c5def5", "descricao": "Área: workflows 20 a 25 (cadastro, onboarding, go-live, painel, teste grátis) e 29 (entrada do painel)." },
+    { "nome": "clientes", "cor": "c5def5", "descricao": "Área: workflows 20 a 25 (cadastro, onboarding, go-live, painel, teste grátis) e 29 (entrada)." },
     { "nome": "api", "cor": "c5def5", "descricao": "Área: workflows 26 a 28 (API, avisos de eventos e envio de mensagens do Enterprise)." },
     { "nome": "financeiro", "cor": "c5def5", "descricao": "Área: workflows 30 a 32 (cobrança, assinantes e pagamento das consultas)." },
     { "nome": "site", "cor": "c5def5", "descricao": "Área: workflows 40 e 41 e as páginas do site." },
