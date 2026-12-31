@@ -143,7 +143,7 @@ aparece se não funcionou) e quantas consultas foram conferidas.
 
 ## Os PRs e a ordem do Merge
 
-1. `rxsync`: o painel mostra a tarefa nova "Confira no Reservio (o lembrete não saiu)" (sem ele, a tarefa apareceria com
+1. `rxsync-website`: o painel mostra a tarefa nova "Confira no Reservio (o lembrete não saiu)" (sem ele, a tarefa apareceria com
    o código cru).
 2. `rxsync-sistema`: o `sql/158`, os workflows 11 e 12, os cenários, o mapa e este registro.
 
