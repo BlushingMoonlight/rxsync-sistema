@@ -134,7 +134,7 @@ este resumo divergir delas, valem elas. As decisões, uma linha cada, estão no 
   conferidos em todo PR. A Action "Publicar na Maria" se prova só pelo GitHub, sem segredo, e a rodada do dia confere que a porta dela responde (DEC-529).
 - **O "pare" e o "esquecer" atrasados** (DEC-530, `sql/307`): apagam só o que é de antes do pedido; quem voltou pelo site depois fica, só com o dono.
 - **Os workflows prontos para o n8n 3** (DEC-540): os 38 publicam na 2.40.5 e na 3.7.9; só o 23 precisou de acerto.
-- **A troca para o n8n 3 ensaiada** com o Postgres 17 e a volta atrás (DEC-541): o passo a passo é o [plano](planos/2026-12-31-n8n-3.md).
+- **O n8n no ar é o 3.7.9** (DEC-541), desde 31/12/2026, com cerca de 2 minutos fora do ar: os horários, a volta atrás e a limpeza estão no [plano](planos/2026-12-31-n8n-3.md).
 
 ## O projeto no Dokploy (30/12/2026)
 
