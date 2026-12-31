@@ -1763,7 +1763,6 @@
       "notes": "DEC-251: no estado connecting, o /instance/connect só devolve o código guardado (às vezes nenhum, para sempre). A saída (logout) desfaz a sessão travada, e o código novo vem em seguida. Se a Evolution recusar (a Baileys não sai com a conexão fechada), a saída de erro religa, espera e tenta de novo.",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.5,
-      "alwaysOutputData": true,
       "retryOnFail": true,
       "maxTries": 2,
       "waitBetweenTries": 3000,

@@ -119,6 +119,9 @@ for (const f of fs.existsSync('n8n') ? fs.readdirSync('n8n').filter(x => x.endsW
       for (const p of pais) { const o = w.connections[p].main[0] || []; if (o[o.length - 1]?.node !== CONF) erro(`${f}: o "${CONF}" tem de ser a última ligação do "${p}" (DEC-349)`); }
     }
   }
+  // DEC-540: o "Always Output Data" num nó de mais de uma saída (If, Switch, saída de erro) faz o n8n 2 correr também o caminho vazio, e o n8n 3 não.
+  for (const n of w.nodes) if (n.alwaysOutputData && (n.onError === 'continueErrorOutput' || (w.connections?.[n.name]?.main || []).length > 1 || /\.(if|switch)$/.test(n.type)))
+    erro(`${f}: o nó "${n.name}" tem mais de uma saída e o "Always Output Data" ligado: o n8n 2 corre os dois caminhos, e o n8n 3, só o certo (DEC-540); desligue`);
   // Credencial sempre pelo nome e pelo id da lista (scripts/credenciais.json), e só no serviço dela (no molde do marialuisa-sistema, DEC-079 de lá).
   for (const n of w.nodes) for (const [tipo, c] of Object.entries(n.credentials || {})) {
     if (!c || !c.name) { erro(`${f}: o nó "${n.name}" usa uma credencial ${tipo} sem nome`); continue; }
