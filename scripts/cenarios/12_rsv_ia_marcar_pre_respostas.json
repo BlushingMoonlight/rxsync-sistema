@@ -1,0 +1,99 @@
+{
+  "_sobre": "Workflow 12, marcar (DEC-375): com a chave própria ligada e as respostas, a reserva sai no Reservio SEM as respostas, e elas ficam só na RXSync, com a consulta (a da pergunta de outro serviço é descartada). O corpo da reserva é conferido inteiro: a nota é a de sempre e nenhuma resposta vai junto. Dados inventados. (antes: psql -f scripts/cenarios/12_reservio_dados.sql -f scripts/cenarios/12_reservio_preconsulta_dados.sql -c \"UPDATE cadastro SET func_preconsulta_reservio = 'SIM' WHERE cliente_id IN ('rsv-cli', 'rsv-sem')\")",
+  "inicio": "Quando chamado (24 ou IA do 10)",
+  "itens": [
+    {
+      "cliente_id": "rsv-cli",
+      "conversa_id": "9810",
+      "conta_id": "1",
+      "telefone": "+55 48 97777-6666",
+      "acao": "marcar",
+      "servico_id": "s40",
+      "inicio": "@DIA+1@T09:50:00-03:00",
+      "recurso_id": "r2",
+      "nome_paciente": "Joana Pereira",
+      "email": "joana@exemplo.com",
+      "briefing": "Quer uma primeira consulta presencial.",
+      "origem": "ia_atendimento",
+      "respostas": "[{\"codigo\": 9811, \"resposta\": \"Resposta inventada um\"}, {\"codigo\": 9812, \"resposta\": \"Resposta inventada dois\"}, {\"codigo\": 9813, \"resposta\": \"Resposta de outro serviço\"}]"
+    }
+  ],
+  "http": {
+    "GET /v2/businesses/b1/availability/booking-slots?filter[from]=@DIA+1@T00%3A00%3A00Z&filter[to]=@DIA+2@T23%3A59%3A59Z&filter[serviceId]=s40&filter[resourceId]=r2": {
+      "statusCode": 200,
+      "body": {
+        "meta": {
+          "total": 2
+        },
+        "links": {
+          "next": null
+        },
+        "data": [
+          {
+            "type": "timeSlot",
+            "id": "t-r2-09:50",
+            "attributes": {
+              "start": "@DIA+1@T09:50:00-03:00",
+              "end": "@DIA+1@T10:30:00-03:00"
+            },
+            "relationships": {
+              "resource": {
+                "data": {
+                  "type": "resource",
+                  "id": "r2"
+                }
+              }
+            }
+          },
+          {
+            "type": "timeSlot",
+            "id": "t-r2-11:05",
+            "attributes": {
+              "start": "@DIA+1@T11:05:00-03:00",
+              "end": "@DIA+1@T11:45:00-03:00"
+            },
+            "relationships": {
+              "resource": {
+                "data": {
+                  "type": "resource",
+                  "id": "r2"
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "POST /v2/businesses/b1/bookings": {
+      "statusCode": 201,
+      "body": {
+        "data": {
+          "type": "booking",
+          "id": "bk-new",
+          "attributes": {
+            "state": "accepted"
+          }
+        }
+      }
+    }
+  },
+  "seguir": true,
+  "mostrar_corpo_http": true,
+  "_depois_sql": "SELECT pergunta_id, pergunta_texto, resposta FROM respostas_preconsulta WHERE cliente_id = 'rsv-cli' ORDER BY pergunta_id",
+  "_espera": [
+    "Marcado: Primeira consulta presencial",
+    "POST https://api.reservio.com/v2/businesses/b1/bookings · corpo: {\"data\":{\"type\":\"booking\",\"attributes\":{\"bookedClientName\":\"Joana Pereira\",\"note\":\"Marcado pela assistente RXSync pelo WhatsApp\"},\"relationships\":{\"event\":{\"data\":{\"type\":\"event\",\"attributes\":{\"start\":\"@DIA+1@T12:50:00.000Z\",\"end\":\"@DIA+1@T13:30:00.000Z\",\"name\":\"Joana Pereira\",\"eventType\":\"appointment\"},\"relationships\":{\"service\":{\"data\":{\"type\":\"service\",\"id\":\"s40\"}},\"resource\":{\"data\":{\"type\":\"resource\",\"id\":\"r2\"}}}}},\"client\":{\"data\":{\"type\":\"client\",\"attributes\":{\"name\":\"Joana Pereira\",\"phone\":\"5548977776666\",\"email\":\"joana@exemplo.com\"}}}}}}",
+    "\"pergunta_id\":\"9811\"",
+    "\"resposta\":\"Resposta inventada um\"",
+    "\"pergunta_id\":\"9812\""
+  ],
+  "_ambiente": {
+    "SIMULAR_AGORA": "@DIA+0@T12:00:00-03:00"
+  },
+  "_nao_espera": [
+    "\"pergunta_id\":\"9813\"",
+    "faltam_respostas",
+    "\"note\":\"Resposta",
+    "Resposta inventada um\\\""
+  ]
+}

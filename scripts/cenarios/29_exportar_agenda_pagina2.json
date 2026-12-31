@@ -1,0 +1,48 @@
+{
+  "_sobre": "Workflow 29 (sql/051): \"Baixar meus dados\", agenda, página 1. Esperado: as 3 últimas, tem_mais = false. (antes: psql -f scripts/cenarios/29_painel_dados.sql -f scripts/cenarios/29_equipe_dados.sql -c \"INSERT INTO agendamentos (cliente_id, nome_paciente, telefone_paciente, servico, inicio, fim, status, criado_por) SELECT 'CLI-PNL-A', 'Paciente ' || g, '4899999' || lpad(g::text, 4, '0'), 'Consulta', '2026-11-01 12:00+00'::timestamptz + g * interval '1 hour', '2026-11-01 12:30+00'::timestamptz + g * interval '1 hour', 'confirmado', 'manual' FROM generate_series(1, 2003) g; INSERT INTO agendamentos (cliente_id, nome_paciente, telefone_paciente, inicio, fim, status, criado_por) VALUES ('CLI-PNL-N', 'De outra clínica', '48988880000', '2026-11-01 12:00+00', '2026-11-01 12:30+00', 'confirmado', 'manual')\")",
+  "inicio": "Webhook",
+  "itens": [
+    {
+      "body": {
+        "acao": "dados_exportar",
+        "dados": {
+          "parte": "agenda",
+          "pagina": 1
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "user-agent": "Mozilla/5.0 (iPad; CPU OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Safari/605.1.15",
+        "x-rxsync-aparelho": "iPad",
+        "x-real-ip": "10.0.0.9",
+        "x-rxsync-painel": "abababababababababababababababababababababababababababababababab"
+      }
+    }
+  ],
+  "simular": {
+    "Mandar código por e-mail": [
+      {
+        "id": "email-simulado"
+      }
+    ],
+    "Mandar aviso por e-mail": [
+      {
+        "id": "email-simulado"
+      }
+    ],
+    "Notificar (entrada do painel)": [
+      {
+        "ok": true
+      }
+    ]
+  },
+  "_espera": [
+    "\"ok\":true",
+    "\"tem_mais\":false",
+    "\"paciente\":\"Paciente 2003\""
+  ],
+  "_nao_espera": [
+    "\"paciente\":\"Paciente 1999\"",
+    "De outra clínica"
+  ]
+}

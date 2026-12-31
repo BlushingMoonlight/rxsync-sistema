@@ -1,0 +1,32 @@
+{
+  "_sobre": "Workflow 04 (sql/111, DEC-226): ficha da clínica › Cobrança › Pix combinado fora do Asaas. Desmarcar a clínica marcada, com o nome digitado e o motivo. Esperado: desmarcada, a linha pix_fora_asaas_desfeito em combinados_comerciais e o registro. (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql -c \"UPDATE cadastro SET pagamento_fora_asaas = 'SIM' WHERE cliente_id = 'CLI-TESTE-ESS'\")",
+  "inicio": "Webhook (central)",
+  "itens": [
+    {
+      "body": {
+        "acao": "cobranca_pix_combinado",
+        "dados": {
+          "cliente_id": "CLI-TESTE-ESS",
+          "motivo": "Combinado por telefone",
+          "combinado": "Paga por Pix todo dia 15",
+          "confirmacao": "CONFIRMAR",
+          "confirmacao_nome": "Clínica Teste Essencial",
+          "valor": "NAO"
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "user-agent": "Mozilla/5.0 (Macintosh) Safari/605.1.15",
+        "x-rxsync-aparelho": "iPad",
+        "x-real-ip": "10.0.0.1",
+        "x-rxsync-sessao": "1111111111111111111111111111111111111111111111111111111111111111"
+      }
+    }
+  ],
+  "seguir": true,
+  "_espera": [
+    "Desmarcada: a clínica volta a pagar pelo Asaas",
+    "Banco depois: [{\"marca\":\"\",\"combinados\":\"pix_fora_asaas_desfeito\",\"registros\":1}]"
+  ],
+  "_depois_sql": "SELECT c.pagamento_fora_asaas AS marca, (SELECT string_agg(tipo, ',' ORDER BY id) FROM combinados_comerciais k WHERE k.cliente_id = c.cliente_id AND tipo LIKE 'pix%') AS combinados, (SELECT count(*)::int FROM central_registro WHERE evento = 'cobranca_pix_combinado') AS registros FROM cadastro c WHERE c.cliente_id = 'CLI-TESTE-ESS'"
+}

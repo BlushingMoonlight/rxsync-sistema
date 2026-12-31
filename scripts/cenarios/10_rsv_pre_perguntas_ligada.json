@@ -1,0 +1,32 @@
+{
+  "_sobre": "Workflow 10, perguntas_preconsulta (DEC-375): com o Reservio e a chave própria ligada, vêm a pergunta geral e a do serviço escolhido (s40); a do outro serviço e a do tipo de consulta ficam de fora. Dados inventados. (antes: psql -f scripts/cenarios/12_reservio_dados.sql -f scripts/cenarios/12_reservio_preconsulta_dados.sql -c \"UPDATE cadastro SET func_preconsulta_reservio = 'SIM' WHERE cliente_id IN ('rsv-cli', 'rsv-sem')\")",
+  "inicio": "perguntas_preconsulta",
+  "itens": [
+    {
+      "entrada": {
+        "tipo_id": "",
+        "servico_id": "s40"
+      }
+    }
+  ],
+  "ate": "perguntas_preconsulta",
+  "fixos": {
+    "Ler cadastro": [
+      {
+        "cliente_id": "rsv-cli",
+        "recursos": {
+          "preconsulta": true
+        },
+        "func_preconsulta": "SIM"
+      }
+    ]
+  },
+  "_espera": [
+    "Pergunta geral inventada?",
+    "Pergunta do serviço presencial inventada?"
+  ],
+  "_nao_espera": [
+    "Pergunta do serviço online inventada?",
+    "Pergunta do tipo inventada?"
+  ]
+}

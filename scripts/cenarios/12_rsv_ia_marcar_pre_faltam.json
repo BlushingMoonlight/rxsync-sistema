@@ -1,0 +1,94 @@
+{
+  "_sobre": "Workflow 12, marcar (DEC-375): com a chave própria ligada, sem a resposta da pergunta obrigatória, nada vai ao Reservio: volta faltam_respostas com a pergunta. Dados inventados. (antes: psql -f scripts/cenarios/12_reservio_dados.sql -f scripts/cenarios/12_reservio_preconsulta_dados.sql -c \"UPDATE cadastro SET func_preconsulta_reservio = 'SIM' WHERE cliente_id IN ('rsv-cli', 'rsv-sem')\")",
+  "inicio": "Quando chamado (24 ou IA do 10)",
+  "itens": [
+    {
+      "cliente_id": "rsv-cli",
+      "conversa_id": "9810",
+      "conta_id": "1",
+      "telefone": "+55 48 97777-6666",
+      "acao": "marcar",
+      "servico_id": "s40",
+      "inicio": "@DIA+1@T09:50:00-03:00",
+      "recurso_id": "r2",
+      "nome_paciente": "Joana Pereira",
+      "email": "joana@exemplo.com",
+      "briefing": "Quer uma primeira consulta presencial.",
+      "origem": "ia_atendimento"
+    }
+  ],
+  "http": {
+    "GET /v2/businesses/b1/availability/booking-slots?filter[from]=@DIA+1@T00%3A00%3A00Z&filter[to]=@DIA+2@T23%3A59%3A59Z&filter[serviceId]=s40&filter[resourceId]=r2": {
+      "statusCode": 200,
+      "body": {
+        "meta": {
+          "total": 2
+        },
+        "links": {
+          "next": null
+        },
+        "data": [
+          {
+            "type": "timeSlot",
+            "id": "t-r2-09:50",
+            "attributes": {
+              "start": "@DIA+1@T09:50:00-03:00",
+              "end": "@DIA+1@T10:30:00-03:00"
+            },
+            "relationships": {
+              "resource": {
+                "data": {
+                  "type": "resource",
+                  "id": "r2"
+                }
+              }
+            }
+          },
+          {
+            "type": "timeSlot",
+            "id": "t-r2-11:05",
+            "attributes": {
+              "start": "@DIA+1@T11:05:00-03:00",
+              "end": "@DIA+1@T11:45:00-03:00"
+            },
+            "relationships": {
+              "resource": {
+                "data": {
+                  "type": "resource",
+                  "id": "r2"
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "POST /v2/businesses/b1/bookings": {
+      "statusCode": 201,
+      "body": {
+        "data": {
+          "type": "booking",
+          "id": "bk-new",
+          "attributes": {
+            "state": "accepted"
+          }
+        }
+      }
+    }
+  },
+  "seguir": true,
+  "mostrar_corpo_http": true,
+  "_depois_sql": "SELECT externo_id, externo_servico_id, externo_recurso_id, externo_recurso_nome, to_char(fim - inicio, 'HH24:MI') AS duracao, telefone_paciente, criado_por FROM agendamentos WHERE cliente_id = 'rsv-cli' AND nome_paciente = 'Joana Pereira'",
+  "_espera": [
+    "\"motivo\":\"faltam_respostas\"",
+    "Pergunta geral inventada?",
+    "Nada foi marcado"
+  ],
+  "_ambiente": {
+    "SIMULAR_AGORA": "@DIA+0@T12:00:00-03:00"
+  },
+  "_nao_espera": [
+    "POST https://api.reservio.com",
+    "Marcado:"
+  ]
+}

@@ -1,0 +1,339 @@
+{
+ "_sobre": "Workflow 12, rodada (DEC-318 e DEC-313, B1 pelo caminho novo): o Reservio ignora o filtro pelo horário; a consulta 9912 (reserva bk-p, hoje às 8h, sem o código do horário) foi cancelada pelo paciente na RXSync, e a reserva continua ativa no Reservio. A reserva é achada pelo mesmo início e profissional e lida pelo código: conta como \"a equipe cancela lá\", a consulta continua cancelada (nunca volta a confirmada) e a tarefa \"Cancele no Reservio\" abre na mesma rodada (antes: psql -f scripts/cenarios/12_reservio_dados.sql -c \"INSERT INTO agendamentos (id, cliente_id, nome_paciente, telefone_paciente, servico, inicio, fim, status, criado_por, criado_em, externo_plataforma, externo_id, origem_externa, externo_aviso, externo_recurso_id, externo_inicio, externo_fim, externo_evento_id, alterado_por, alterado_em) VALUES (9912, 'rsv-cli', 'Paciente M', '5548955551111', 'Consulta', '@DIA+0@T11:00:00Z', '@DIA+0@T11:40:00Z', 'cancelado', 'manual', now() - interval '5 days', 'reservio', 'bk-p', 'reservio', NULL, 'r1', '@DIA+0@T11:00:00Z', '@DIA+0@T11:40:00Z', NULL, 'ia', now() - interval '1 day')\")",
+ "inicio": "A cada 2 minutos",
+ "itens": [
+  {}
+ ],
+ "seguir": true,
+ "http": {
+  "GET /v2/businesses/b1/bookings?sort=-createdAt&include=event,client": {
+   "statusCode": 200,
+   "body": {
+    "data": [],
+    "included": [],
+    "links": {
+     "next": null
+    }
+   }
+  },
+  "GET /v2/businesses/b1/bookings/bk-old?include=event": {
+   "statusCode": 200,
+   "body": {
+    "data": {
+     "id": "bk-old",
+     "type": "booking",
+     "attributes": {
+      "state": "confirmed",
+      "createdAt": "@DIA-3@T14:00:00Z",
+      "updatedAt": null
+     },
+     "relationships": {
+      "event": {
+       "data": {
+        "type": "event",
+        "id": "ev-bk-old"
+       }
+      }
+     }
+    },
+    "included": [
+     {
+      "type": "event",
+      "id": "ev-bk-old",
+      "attributes": {
+       "start": "@DIA+1@T09:00:00-03:00",
+       "end": "@DIA+1@T09:40:00-03:00",
+       "eventType": "appointment"
+      },
+      "relationships": {
+       "resource": {
+        "data": {
+         "type": "resource",
+         "id": "r1"
+        }
+       },
+       "service": {
+        "data": {
+         "type": "service",
+         "id": "s40"
+        }
+       }
+      }
+     }
+    ]
+   }
+  },
+  "GET /v2/businesses/b1/events?sort=-start": {
+   "statusCode": 200,
+   "body": {
+    "data": [
+     {
+      "type": "event",
+      "id": "ev-bk-old",
+      "attributes": {
+       "start": "@DIA+1@T09:00:00-03:00",
+       "end": "@DIA+1@T09:40:00-03:00",
+       "eventType": "appointment"
+      },
+      "relationships": {
+       "resource": {
+        "data": {
+         "type": "resource",
+         "id": "r1"
+        }
+       },
+       "service": {
+        "data": {
+         "type": "service",
+         "id": "s40"
+        }
+       }
+      }
+     },
+     {
+      "type": "event",
+      "id": "ev-m",
+      "attributes": {
+       "start": "@DIA+0@T08:00:00-03:00",
+       "end": "@DIA+0@T08:40:00-03:00",
+       "eventType": "appointment"
+      },
+      "relationships": {
+       "resource": {
+        "data": {
+         "type": "resource",
+         "id": "r1"
+        }
+       },
+       "service": {
+        "data": {
+         "type": "service",
+         "id": "s40"
+        }
+       }
+      }
+     }
+    ],
+    "included": [],
+    "links": {
+     "next": null
+    }
+   }
+  },
+  "GET /v2/businesses/b1/bookings?filter[booking.event.id]=ev-m&include=event,client": {
+   "statusCode": 200,
+   "body": {
+    "data": [
+     {
+      "id": "bk-outra",
+      "type": "booking",
+      "attributes": {
+       "state": "confirmed",
+       "createdAt": "@DIA-20@T14:00:00Z",
+       "updatedAt": null,
+       "note": ""
+      },
+      "relationships": {
+       "event": {
+        "data": {
+         "type": "event",
+         "id": "ev-outra"
+        }
+       },
+       "client": {
+        "data": {
+         "type": "client",
+         "id": "cl-outra"
+        }
+       }
+      }
+     }
+    ],
+    "included": [
+     {
+      "type": "event",
+      "id": "ev-outra",
+      "attributes": {
+       "start": "@DIA+5@T10:00:00-03:00",
+       "end": "@DIA+5@T10:40:00-03:00",
+       "eventType": "appointment"
+      },
+      "relationships": {
+       "resource": {
+        "data": {
+         "type": "resource",
+         "id": "r1"
+        }
+       },
+       "service": {
+        "data": {
+         "type": "service",
+         "id": "s40"
+        }
+       }
+      }
+     },
+     {
+      "type": "client",
+      "id": "cl-outra",
+      "attributes": {
+       "name": "Paciente Outra",
+       "phone": "+55 48 95555-0000"
+      }
+     }
+    ],
+    "links": {
+     "next": null
+    }
+   }
+  },
+  "GET /v2/businesses/b1/bookings?filter[event.id]=ev-m&include=event,client": {
+   "statusCode": 200,
+   "body": {
+    "data": [
+     {
+      "id": "bk-outra",
+      "type": "booking",
+      "attributes": {
+       "state": "confirmed",
+       "createdAt": "@DIA-20@T14:00:00Z",
+       "updatedAt": null,
+       "note": ""
+      },
+      "relationships": {
+       "event": {
+        "data": {
+         "type": "event",
+         "id": "ev-outra"
+        }
+       },
+       "client": {
+        "data": {
+         "type": "client",
+         "id": "cl-outra"
+        }
+       }
+      }
+     }
+    ],
+    "included": [
+     {
+      "type": "event",
+      "id": "ev-outra",
+      "attributes": {
+       "start": "@DIA+5@T10:00:00-03:00",
+       "end": "@DIA+5@T10:40:00-03:00",
+       "eventType": "appointment"
+      },
+      "relationships": {
+       "resource": {
+        "data": {
+         "type": "resource",
+         "id": "r1"
+        }
+       },
+       "service": {
+        "data": {
+         "type": "service",
+         "id": "s40"
+        }
+       }
+      }
+     },
+     {
+      "type": "client",
+      "id": "cl-outra",
+      "attributes": {
+       "name": "Paciente Outra",
+       "phone": "+55 48 95555-0000"
+      }
+     }
+    ],
+    "links": {
+     "next": null
+    }
+   }
+  },
+  "GET /v2/businesses/b1/bookings/bk-p?include=event,client": {
+   "statusCode": 200,
+   "body": {
+    "data": {
+     "id": "bk-p",
+     "type": "booking",
+     "attributes": {
+      "state": "confirmed",
+      "createdAt": "@DIA-5@T14:00:00Z",
+      "updatedAt": null,
+      "note": ""
+     },
+     "relationships": {
+      "event": {
+       "data": {
+        "type": "event",
+        "id": "ev-m"
+       }
+      },
+      "client": {
+       "data": {
+        "type": "client",
+        "id": "cl-m"
+       }
+      }
+     },
+     "links": {
+      "self": "https://api.reservio.com/v2/businesses/b1/bookings/bk-p"
+     }
+    },
+    "included": [
+     {
+      "type": "event",
+      "id": "ev-m",
+      "attributes": {
+       "start": "@DIA+0@T08:00:00-03:00",
+       "end": "@DIA+0@T08:40:00-03:00",
+       "eventType": "appointment"
+      },
+      "relationships": {
+       "resource": {
+        "data": {
+         "type": "resource",
+         "id": "r1"
+        }
+       },
+       "service": {
+        "data": {
+         "type": "service",
+         "id": "s40"
+        }
+       }
+      }
+     },
+     {
+      "type": "client",
+      "id": "cl-m",
+      "attributes": {
+       "name": "Paciente M",
+       "phone": "+55 48 95555-1111"
+      }
+     }
+    ]
+   }
+  }
+ },
+ "_depois_sql": "SELECT (SELECT json_agg(json_build_object('id', id, 'eid', externo_id, 'st', status, 'hora', to_char(inicio AT TIME ZONE 'America/Sao_Paulo', 'DD HH24:MI'), 'aviso', externo_aviso, 'evt', externo_evento_id) ORDER BY id) FROM agendamentos WHERE cliente_id = 'rsv-cli' AND COALESCE(servico, '') <> 'BLOQUEIO') AS consultas, (SELECT json_build_object('status', status, 'erro', ultimo_erro, 'cont', janela_contagem, 'jlink', janela_link, 'jparc', janela_parcial IS NOT NULL, 'jfalhas', janela_falhas, 'jem', to_char(janela_em AT TIME ZONE 'America/Sao_Paulo', 'DD HH24:MI'), 'rodada', rodada_em) FROM integracoes_agenda WHERE cliente_id = 'rsv-cli') AS integ, (SELECT json_agg(json_build_object('tipo', tipo, 'ag', agendamento_id, 'resolvida', resolvido_em IS NOT NULL, 'por', resolvido_por) ORDER BY id) FROM integracao_pendencias WHERE cliente_id = 'rsv-cli') AS pend",
+ "_espera": [
+  "\"id\":9912,\"eid\":\"bk-p\",\"st\":\"cancelado\"",
+  "\"cancelar_la\":1",
+  "\"filtro_ignorado\":0",
+  "GET https://api.reservio.com/v2/businesses/b1/bookings/bk-p?include=event,client",
+  "\"tipo\":\"cancelar\",\"ag\":9912,\"resolvida\":false"
+ ],
+ "_nao_espera": [
+  "\"id\":9912,\"eid\":\"bk-p\",\"st\":\"confirmado\"",
+  "\"estado\":\"igual\""
+ ],
+ "_ambiente": {
+  "SIMULAR_AGORA": "@DIA+0@T11:14:00-03:00"
+ },
+ "mostrar_corpo_http": true
+}

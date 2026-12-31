@@ -1,0 +1,37 @@
+{
+  "_sobre": "Workflow 11, a oferta da fila de espera (DEC-500): \"de Vila Modelo Odontologia\". Dados inventados.",
+  "inicio": "Montar oferta",
+  "itens": [
+    {
+      "id": 9001,
+      "cliente_id": "art-marca",
+      "conta_id": 1,
+      "conversa_id": 77,
+      "nome": "Ana Exemplo",
+      "servico": "Avaliação",
+      "vaga_inicio": "@DIA+1@T10:00:00-03:00"
+    }
+  ],
+  "fixos": {
+    "Preparar clientes": [
+      {
+        "clientes": [
+          {
+            "cliente_id": "art-marca",
+            "nome_exibicao": "Vila Modelo Odontologia",
+            "fuso": "America/Sao_Paulo",
+            "preconsulta": false
+          }
+        ]
+      }
+    ]
+  },
+  "ate": "Montar oferta",
+  "_espera": [
+    "Boa notícia, Ana! Aqui é a assistente virtual de Vila Modelo Odontologia. Abriu uma vaga para Avaliação: ",
+    "às 10:00. Quer ficar com ela? É só responder *sim* que eu reservo para você agora. Guardo a vaga por 1 hora; depois disso passo para a próxima pessoa da lista."
+  ],
+  "_nao_espera": [
+    "virtual de Clínica"
+  ]
+}

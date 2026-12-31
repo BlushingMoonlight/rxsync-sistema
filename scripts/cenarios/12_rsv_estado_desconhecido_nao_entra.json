@@ -1,0 +1,88 @@
+{
+ "_sobre": "Workflow 12, rodada (DEC-313): a leitura pela criação traz uma reserva nova com o estado \"declined\", que não está na documentação do Reservio (lá: accepted, confirmed, rejected e canceled). Antes, a gravação só tratava \"canceled\", \"cancelled\" e \"rejected\" como fora, e a conferência usava outra lista (\"cancel\", \"reject\", \"delet\", \"declin\"): a reserva entrava como confirmada e receberia lembrete. Agora a lista é uma só, a da documentação; estado desconhecido não entra nem muda nada (antes: psql -f scripts/cenarios/12_reservio_dados.sql -c \"UPDATE integracoes_agenda SET janela_em = '@DIA+0@T11:55:00-03:00'\")",
+ "inicio": "A cada 2 minutos",
+ "itens": [
+  {}
+ ],
+ "seguir": true,
+ "http": {
+  "GET /v2/businesses/b1/bookings?sort=-createdAt&include=event,client": {
+   "statusCode": 200,
+   "body": {
+    "data": [
+     {
+      "id": "bk-n",
+      "type": "booking",
+      "attributes": {
+       "state": "declined",
+       "createdAt": "@DIA-3@T14:00:00Z",
+       "updatedAt": null,
+       "note": ""
+      },
+      "relationships": {
+       "event": {
+        "data": {
+         "type": "event",
+         "id": "ev-n"
+        }
+       },
+       "client": {
+        "data": {
+         "type": "client",
+         "id": "cl-n"
+        }
+       }
+      }
+     }
+    ],
+    "included": [
+     {
+      "type": "event",
+      "id": "ev-n",
+      "attributes": {
+       "start": "@DIA+2@T10:00:00-03:00",
+       "end": "@DIA+2@T10:40:00-03:00",
+       "eventType": "appointment"
+      },
+      "relationships": {
+       "resource": {
+        "data": {
+         "type": "resource",
+         "id": "r1"
+        }
+       },
+       "service": {
+        "data": {
+         "type": "service",
+         "id": "s40"
+        }
+       }
+      }
+     },
+     {
+      "type": "client",
+      "id": "cl-n",
+      "attributes": {
+       "name": "Paciente Teste",
+       "phone": "+55 48 94444-3333"
+      }
+     }
+    ],
+    "links": {
+     "next": null
+    }
+   }
+  }
+ },
+ "_depois_sql": "SELECT (SELECT json_agg(json_build_object('id', id, 'eid', externo_id, 'st', status, 'hora', to_char(inicio AT TIME ZONE 'America/Sao_Paulo', 'DD HH24:MI'), 'aviso', externo_aviso, 'evt', externo_evento_id) ORDER BY id) FROM agendamentos WHERE cliente_id = 'rsv-cli' AND COALESCE(servico, '') <> 'BLOQUEIO') AS consultas, (SELECT json_build_object('status', status, 'erro', ultimo_erro, 'cont', janela_contagem, 'jlink', janela_link, 'jparc', janela_parcial IS NOT NULL, 'jfalhas', janela_falhas, 'jem', to_char(janela_em AT TIME ZONE 'America/Sao_Paulo', 'DD HH24:MI'), 'rodada', rodada_em) FROM integracoes_agenda WHERE cliente_id = 'rsv-cli') AS integ, (SELECT json_agg(json_build_object('tipo', tipo, 'ag', agendamento_id, 'resolvida', resolvido_em IS NOT NULL, 'por', resolvido_por) ORDER BY id) FROM integracao_pendencias WHERE cliente_id = 'rsv-cli') AS pend",
+ "_espera": [
+  "\"eid\":\"bk-old\""
+ ],
+ "_nao_espera": [
+  "\"eid\":\"bk-n\""
+ ],
+ "_ambiente": {
+  "SIMULAR_AGORA": "@DIA+0@T12:00:00-03:00"
+ },
+ "mostrar_corpo_http": true
+}

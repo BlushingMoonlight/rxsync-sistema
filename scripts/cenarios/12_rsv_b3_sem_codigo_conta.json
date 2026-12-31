@@ -1,0 +1,202 @@
+{
+ "_sobre": "Workflow 12, rodada (DEC-313, B3): hoje, às 15h, a RXSync tem uma consulta confirmada sem a reserva do Reservio (marcada antes de conectar), e o Reservio não tem nada hoje. Antes, \"RXSync hoje\" só contava consulta com o código da reserva, e a contagem dizia \"igual\" (0 / 0). Agora a confirmada sem código conta, aparece à parte, e a contagem diz \"diferente\" (antes: psql -f scripts/cenarios/12_reservio_dados.sql -c \"INSERT INTO agendamentos (id, cliente_id, nome_paciente, telefone_paciente, servico, inicio, fim, status, criado_por, criado_em) VALUES (9903, 'rsv-cli', 'Paciente Sem Codigo', '5548966665555', 'Consulta', '@DIA+0@T18:00:00Z', '@DIA+0@T18:40:00Z', 'confirmado', 'manual', now() - interval '2 days')\")",
+ "inicio": "A cada 2 minutos",
+ "itens": [
+  {}
+ ],
+ "seguir": true,
+ "http": {
+  "GET /v2/businesses/b1/bookings?sort=-createdAt&include=event,client": {
+   "statusCode": 200,
+   "body": {
+    "data": [],
+    "included": [],
+    "links": {
+     "next": null
+    }
+   }
+  },
+  "GET /v2/businesses/b1/events?sort=-start": {
+   "statusCode": 200,
+   "body": {
+    "data": [
+     {
+      "type": "event",
+      "id": "ev-bk-old",
+      "attributes": {
+       "start": "@DIA+1@T09:00:00-03:00",
+       "end": "@DIA+1@T09:40:00-03:00",
+       "eventType": "appointment"
+      },
+      "relationships": {
+       "resource": {
+        "data": {
+         "type": "resource",
+         "id": "r1"
+        }
+       },
+       "service": {
+        "data": {
+         "type": "service",
+         "id": "s40"
+        }
+       }
+      }
+     }
+    ],
+    "included": [],
+    "links": {
+     "next": null
+    }
+   }
+  },
+  "GET /v2/businesses/b1/bookings?filter[booking.event.id]=ev-bk-old&include=event,client": {
+   "statusCode": 200,
+   "body": {
+    "data": [
+     {
+      "id": "bk-old",
+      "type": "booking",
+      "attributes": {
+       "state": "confirmed",
+       "createdAt": "@DIA-3@T14:00:00Z",
+       "updatedAt": null,
+       "note": ""
+      },
+      "relationships": {
+       "event": {
+        "data": {
+         "type": "event",
+         "id": "ev-bk-old"
+        }
+       },
+       "client": {
+        "data": {
+         "type": "client",
+         "id": "cl-old"
+        }
+       }
+      }
+     }
+    ],
+    "included": [
+     {
+      "type": "event",
+      "id": "ev-bk-old",
+      "attributes": {
+       "start": "@DIA+1@T09:00:00-03:00",
+       "end": "@DIA+1@T09:40:00-03:00",
+       "eventType": "appointment"
+      },
+      "relationships": {
+       "resource": {
+        "data": {
+         "type": "resource",
+         "id": "r1"
+        }
+       },
+       "service": {
+        "data": {
+         "type": "service",
+         "id": "s40"
+        }
+       }
+      }
+     },
+     {
+      "type": "client",
+      "id": "cl-old",
+      "attributes": {
+       "name": "Paciente Teste",
+       "phone": "+55 48 98888-7777"
+      }
+     }
+    ],
+    "links": {
+     "next": null
+    }
+   }
+  },
+  "GET /v2/businesses/b1/bookings/bk-old?include=event": {
+   "statusCode": 200,
+   "body": {
+    "data": [
+     {
+      "id": "bk-old",
+      "type": "booking",
+      "attributes": {
+       "state": "confirmed",
+       "createdAt": "@DIA-3@T14:00:00Z",
+       "updatedAt": null,
+       "note": ""
+      },
+      "relationships": {
+       "event": {
+        "data": {
+         "type": "event",
+         "id": "ev-bk-old"
+        }
+       },
+       "client": {
+        "data": {
+         "type": "client",
+         "id": "cl-old"
+        }
+       }
+      }
+     }
+    ],
+    "included": [
+     {
+      "type": "event",
+      "id": "ev-bk-old",
+      "attributes": {
+       "start": "@DIA+1@T09:00:00-03:00",
+       "end": "@DIA+1@T09:40:00-03:00",
+       "eventType": "appointment"
+      },
+      "relationships": {
+       "resource": {
+        "data": {
+         "type": "resource",
+         "id": "r1"
+        }
+       },
+       "service": {
+        "data": {
+         "type": "service",
+         "id": "s40"
+        }
+       }
+      }
+     },
+     {
+      "type": "client",
+      "id": "cl-old",
+      "attributes": {
+       "name": "Paciente Teste",
+       "phone": "+55 48 98888-7777"
+      }
+     }
+    ],
+    "links": {
+     "next": null
+    }
+   }
+  }
+ },
+ "_depois_sql": "SELECT (SELECT json_agg(json_build_object('id', id, 'eid', externo_id, 'st', status, 'hora', to_char(inicio AT TIME ZONE 'America/Sao_Paulo', 'DD HH24:MI'), 'aviso', externo_aviso, 'evt', externo_evento_id) ORDER BY id) FROM agendamentos WHERE cliente_id = 'rsv-cli' AND COALESCE(servico, '') <> 'BLOQUEIO') AS consultas, (SELECT json_build_object('status', status, 'erro', ultimo_erro, 'cont', janela_contagem, 'jlink', janela_link, 'jparc', janela_parcial IS NOT NULL, 'jfalhas', janela_falhas, 'jem', to_char(janela_em AT TIME ZONE 'America/Sao_Paulo', 'DD HH24:MI'), 'rodada', rodada_em) FROM integracoes_agenda WHERE cliente_id = 'rsv-cli') AS integ, (SELECT json_agg(json_build_object('tipo', tipo, 'ag', agendamento_id, 'resolvida', resolvido_em IS NOT NULL, 'por', resolvido_por) ORDER BY id) FROM integracao_pendencias WHERE cliente_id = 'rsv-cli') AS pend",
+ "_espera": [
+  "\"rxsync_hoje\":1",
+  "\"sem_codigo\":1",
+  "\"estado\":\"diferente\"",
+  "sem a reserva do Reservio"
+ ],
+ "_nao_espera": [
+  "\"igual\":true"
+ ],
+ "_ambiente": {
+  "SIMULAR_AGORA": "@DIA+0@T12:00:00-03:00"
+ },
+ "mostrar_corpo_http": true
+}

@@ -1,0 +1,22 @@
+{
+  "_sobre": "Workflow 10 (DEC-434): o formato que não se reconhece vai como veio (a OpenAI recusa e a pessoa recebe resposta, DEC-436).",
+  "inicio": "Nomear o áudio",
+  "itens": [
+    {
+      "json": {},
+      "binary": {
+        "data": {
+          "data": "IyFBTVIgaW52ZW50YWRv",
+          "fileName": "voz.amr",
+          "fileExtension": "amr",
+          "mimeType": "audio/amr"
+        }
+      }
+    }
+  ],
+  "ate": "Nomear o áudio",
+  "_espera": [
+    "\"nome\":\"voz.amr\"",
+    "\"tipo\":\"audio/amr\""
+  ]
+}

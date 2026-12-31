@@ -1,0 +1,48 @@
+{
+  "_sobre": "Workflow 29 (sql/051): confirmar o link na clínica interna (DEC-020, pergunta 14). Esperado: \"simulado\", registrado, e nada cancelado (status, ativo e cancelar_em iguais; sem fila do Asaas; sem e-mail). (antes: psql -f scripts/cenarios/29_painel_dados.sql -f scripts/cenarios/29_equipe_dados.sql)",
+  "inicio": "Webhook",
+  "itens": [
+    {
+      "body": {
+        "acao": "conta_exclusao_confirmar",
+        "dados": {
+          "link": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "user-agent": "Mozilla/5.0 (iPad; CPU OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Safari/605.1.15",
+        "x-rxsync-aparelho": "iPad",
+        "x-real-ip": "10.0.0.9"
+      }
+    }
+  ],
+  "simular": {
+    "Mandar código por e-mail": [
+      {
+        "id": "email-simulado"
+      }
+    ],
+    "Mandar aviso por e-mail": [
+      {
+        "id": "email-simulado"
+      }
+    ],
+    "Notificar (entrada do painel)": [
+      {
+        "ok": true
+      }
+    ]
+  },
+  "_espera": [
+    "\"ok\":true",
+    "\"resultado\":\"interna_simulado\"",
+    "SIMULADO",
+    "\"status\":\"Ativo\",\"ativo\":\"SIM\",\"cancelar_em\":\"\",\"fila\":\"0\""
+  ],
+  "_nao_espera": [
+    "\"email_aviso\""
+  ],
+  "_depois_sql": "SELECT status, ativo, COALESCE(cancelar_em, '') AS cancelar_em, (SELECT count(*)::text FROM central_pedidos_asaas WHERE cliente_id = 'CLI-EXC-I') AS fila FROM cadastro WHERE cliente_id = 'CLI-EXC-I'",
+  "ate": "Juntar resposta"
+}

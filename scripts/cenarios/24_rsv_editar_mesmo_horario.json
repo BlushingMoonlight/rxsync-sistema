@@ -1,0 +1,65 @@
+{
+  "_sobre": "Workflow 24 com o Reservio (DEC-248, sql/118): corrigir o telefone de uma consulta do Reservio sem mudar o horário (o mesmo início e o mesmo fim) não pede o serviço do Reservio. (antes: psql -f scripts/cenarios/12_reservio_dados.sql)",
+  "_sessao": "rsv-cli",
+  "inicio": "Porteiro",
+  "itens": [
+    {
+      "body": {
+        "acao": "agenda_editar",
+        "dados": {
+          "id": "9901",
+          "nome_paciente": "Carla Souza",
+          "telefone_paciente": "48911112222",
+          "servico": "Primeira consulta presencial",
+          "inicio": "@DIA+1@T09:00:00-03:00",
+          "fim": "@DIA+1@T09:40:00-03:00",
+          "observacoes": "",
+          "forcar": false
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
+      }
+    }
+  ],
+  "ate": "Agenda Postgres",
+  "fixos": {
+    "Webhook": [
+      {
+        "body": {
+          "acao": "agenda_editar",
+          "dados": {
+            "id": "9901",
+            "nome_paciente": "Carla Souza",
+            "telefone_paciente": "48911112222",
+            "servico": "Primeira consulta presencial",
+            "inicio": "@DIA+1@T09:00:00-03:00",
+            "fim": "@DIA+1@T09:40:00-03:00",
+            "observacoes": "",
+            "forcar": false
+          }
+        },
+        "headers": {
+          "x-rxsync-origem": "rxsync-site-2026",
+          "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
+        }
+      }
+    ]
+  },
+  "_espera": [
+    "\"ok\":true",
+    "\"tel\":\"48911112222\""
+  ],
+  "_ambiente": {
+    "SIMULAR_AGORA": "@DIA+0@T12:00:00-03:00"
+  },
+  "simular": {
+    "Levar ao Reservio (12)": [
+      {
+        "ok": true
+      }
+    ]
+  },
+  "_depois_sql": "SELECT telefone_paciente AS tel FROM agendamentos WHERE cliente_id = 'rsv-cli' AND id = 9901"
+}

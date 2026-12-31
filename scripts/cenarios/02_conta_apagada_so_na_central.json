@@ -1,0 +1,19 @@
+{
+  "_sobre": "Workflow 02 (DEC-504): o aviso do 29 de quem apagou a conta no teste fica só na Central: quem avisa o Jean é a Maria. Há um aparelho inscrito em todos os assuntos, e nenhum destino volta. (antes: psql -c \"INSERT INTO central_push (endpoint, chave_hash) VALUES ('https://web.push.apple.com/inventado', 'x')\")",
+  "inicio": "Aviso de outro workflow",
+  "itens": [
+    {
+      "categoria": "clientes",
+      "texto": "👋 Teste encerrado pelo cliente (exclusão da conta confirmada pelo link)\n\nClínica Inventada (CLI-1)"
+    }
+  ],
+  "ate": "Ler destinos (notificações)",
+  "_espera": [
+    "Banco depois: [{\"tipo\":\"teste_encerrado_pelo_cliente\"}]",
+    "\"destinos\":[]"
+  ],
+  "_nao_espera": [
+    "web.push.apple.com/inventado\",\"tipo"
+  ],
+  "_depois_sql": "SELECT tipo FROM central_avisos"
+}

@@ -1,0 +1,43 @@
+{
+  "_sobre": "Workflow 14 (N-50): depois do último aviso, o paciente respondeu \"SAIR\". Esperado: não manda e fica parado (\"pediu para parar na conversa\").",
+  "inicio": "Decidir envio",
+  "itens": [
+    {
+      "payload": [
+        {
+          "message_type": 1,
+          "content": "Olá! ... Se não quiser mais receber esses avisos, responda SAIR.",
+          "created_at": 1791943283,
+          "private": false
+        },
+        {
+          "message_type": 0,
+          "content": "Sair",
+          "created_at": 1791943343,
+          "private": false
+        }
+      ]
+    }
+  ],
+  "fixos": {
+    "Preparar leitura": [
+      {
+        "cliente_id": "CLI-14",
+        "nome": "maria teste",
+        "nome_exibicao": "Clínica Catorze",
+        "tipo": "google",
+        "link_google": "https://g.page/exemplo",
+        "conversa_id": "77"
+      }
+    ]
+  },
+  "ate": "Decidir envio",
+  "_espera": [
+    "\"enviar\":false",
+    "\"status\":\"parado\"",
+    "pediu para parar na conversa"
+  ],
+  "_nao_espera": [
+    "\"enviar\":true"
+  ]
+}

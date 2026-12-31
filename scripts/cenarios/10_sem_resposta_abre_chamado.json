@@ -1,0 +1,69 @@
+{
+  "_sobre": "Workflow 10 (DEC-493): o 08 para com erro (o Claude se recusou, ou ele e a reserva falharam: para o 10 é o mesmo erro) numa clínica do Essencial. Esperado: abre o \"Precisa de você\", a clínica recebe um aviso do painel, sem o nome, o telefone nem a mensagem, nada sai ao paciente e a execução para com erro no \"Ver a resposta da IA\" (o aviso técnico do 01). Dados inventados. (antes: psql -f scripts/cenarios/10_mensagem_nova_dados.sql)",
+  "inicio": "Montar o pedido à IA",
+  "itens": [
+    {
+      "sistema": "Instruções fixas inventadas.",
+      "mensagem": "Tem horário amanhã?"
+    }
+  ],
+  "fixos": {
+    "Webhook": [
+      {
+        "body": {
+          "event": "message_created",
+          "message_type": "incoming",
+          "id": 9101,
+          "content": "Tem horário amanhã?",
+          "source_id": "WAID:3EB0AAA111",
+          "account": {
+            "id": 1
+          },
+          "inbox": {
+            "id": 7701
+          },
+          "conversation": {
+            "id": 5101,
+            "inbox_id": 7701,
+            "meta": {
+              "assignee": null,
+              "sender": {
+                "phone_number": "+5547999990001",
+                "identifier": "5547999990001@s.whatsapp.net",
+                "name": "Paciente Teste"
+              }
+            }
+          },
+          "sender": {
+            "phone_number": "+5547999990001",
+            "identifier": "5547999990001@s.whatsapp.net",
+            "name": "Paciente Teste"
+          }
+        }
+      }
+    ],
+    "Ler cadastro": [
+      {
+        "cliente_id": "msg-nova",
+        "inbox_id_teste": ""
+      }
+    ]
+  },
+  "mostrar_corpo_http": true,
+  "falhar": [
+    "Perguntar à IA"
+  ],
+  "_espera": [
+    "Notificar (IA sem resposta)",
+    "\"categoria\":\"painel_chamado\"",
+    "a assistente não conseguiu responder um paciente (msg-nova)",
+    "5101|f|A assistente não conseguiu responder. Responda por aqui.|t",
+    "a execução para aqui"
+  ],
+  "_nao_espera": [
+    "Avisar equipe no WhatsApp",
+    "Enviar resposta no Chatwoot",
+    "Conferir antes de enviar"
+  ],
+  "_depois_sql": "SELECT string_agg(concat_ws('|', conversa_id, urgente, motivo, resolvido_em IS NULL), ';' ORDER BY id) AS chamados FROM atendimento_chamados WHERE cliente_id = 'msg-nova'"
+}

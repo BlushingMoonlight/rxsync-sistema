@@ -1,0 +1,46 @@
+{
+  "_sobre": "Workflow 41, DEC-445: menos de 30 minutos depois do último aviso da mesma caixa, o e-mail espera, sem aviso, e fica só a conta e o domínio.",
+  "inicio": "Webhook",
+  "itens": [
+    {
+      "body": {
+        "type": "email.received",
+        "data": {
+          "email_id": "em_8",
+          "to": [
+            "sac@avxautomacao.com.br"
+          ],
+          "from": "ana@exemplo.test",
+          "subject": "Oi",
+          "message_id": "<a@mail.exemplo.test>"
+        }
+      },
+      "headers": {}
+    }
+  ],
+  "seguir": true,
+  "mostrar_corpo_http": true,
+  "memoria": {
+    "avx": {
+      "sac": {
+        "avisado": "@EPOCHH-0@",
+        "n": 1,
+        "golpe": 0,
+        "dominios": [
+          "outro.test"
+        ]
+      }
+    }
+  },
+  "_espera": [
+    "\"n\":2",
+    "\"dominios\":[\"outro.test\",\"exemplo.test\"]"
+  ],
+  "_nao_espera": [
+    "Buscar e-mail completo",
+    "Notificar (e-mail recebido)",
+    "HTTP simulado",
+    "Notificar (e-mail da AVX)",
+    "ana@"
+  ]
+}

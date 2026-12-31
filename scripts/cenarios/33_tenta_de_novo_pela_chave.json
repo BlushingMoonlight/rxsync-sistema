@@ -1,0 +1,35 @@
+{
+  "_sobre": "Workflow 33 (DEC-462): o 31 pede a nova tentativa só com a chave. Esperado: sai o texto guardado, para o endereço guardado, com a mesma chave. Clínica inventada. (antes: psql -c \"INSERT INTO cadastro (cliente_id, nome_exibicao, email, status, ativo, modalidade, telefone, representante_nome) VALUES ('CLI-T261-A', 'Clínica Exemplo A', 'a@exemplo.invalid', 'Ativo', 'SIM', 'contratado', '48900003101', 'Pessoa Inventada')\" -c \"INSERT INTO emails_saida (chave, tipo, cliente_id, para, assunto, html, contexto, primeira_em, reservado_em, tentativas, enviado_em, resend_id) VALUES ('suspensao-CLI-T261-A-2026-12-01', 'suspensao', 'CLI-T261-A', 'a@exemplo.invalid', 'Assistente suspensa — RXSync', '<p>guardado</p>', '{}', now() - interval '20 minutes', now() - interval '20 minutes', 1, NULL, '')\")",
+  "inicio": "Pedido de outro workflow",
+  "itens": [
+    {
+      "chave": "suspensao-CLI-T261-A-2026-12-01",
+      "tipo": "",
+      "cliente_id": "",
+      "para": "",
+      "assunto": "",
+      "html": "",
+      "contexto": {}
+    }
+  ],
+  "mostrar_corpo_http": true,
+  "seguir": true,
+  "simular": {
+    "Enviar pelo Resend": [
+      {
+        "id": "re_b"
+      }
+    ]
+  },
+  "_depois_sql": "SELECT COALESCE(c.inadimplencia_aviso, '') AS aviso, m.enviado_em IS NOT NULL AS enviado, m.resend_id, m.ultimo_erro, m.tentativas, m.html = '' AS limpo FROM cadastro c LEFT JOIN emails_saida m ON m.cliente_id = c.cliente_id WHERE c.cliente_id = 'CLI-T261-A'",
+  "_espera": [
+    "<p>guardado</p>",
+    "a@exemplo.invalid",
+    "\"saiu\":true",
+    "\"enviado\":true,\"resend_id\":\"re_b\"",
+    "\"tentativas\":2"
+  ],
+  "_nao_espera": [
+    "❌ Erro"
+  ]
+}

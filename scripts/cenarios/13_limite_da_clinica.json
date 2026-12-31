@@ -1,0 +1,19 @@
+{
+  "_sobre": "Workflow 13 (DEC-326): o limite próprio da clínica (cadastro.dono_limite_dia, na Central) continua valendo por cima do plano. Esperado: Essencial com limite 5 e 5 perguntas hoje: parado no 5. (antes: psql -f scripts/cenarios/29_painel_dados.sql -c \"UPDATE cadastro SET dono_limite_dia = '5' WHERE cliente_id = 'CLI-PNL-A'; INSERT INTO uso_mensagens (cliente_id, dia, recebidas, enviadas, dono) VALUES ('CLI-PNL-A', (now() AT TIME ZONE 'America/Sao_Paulo')::date, 0, 0, 5)\")",
+  "inicio": "Webhook (assistente)",
+  "itens": [
+    {
+      "body": {
+        "mensagem": "Quantas consultas amanhã?"
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-rxsync-painel": "abababababababababababababababababababababababababababababababab"
+      }
+    }
+  ],
+  "ate": "Dentro do limite?",
+  "_espera": [
+    "limite de 5 perguntas por dia"
+  ]
+}

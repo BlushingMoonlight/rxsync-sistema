@@ -1,0 +1,55 @@
+{
+  "_sobre": "Workflow 23 (DEC-423): a queda confirmada em close sem código de desconexão, mas a Evolution não devolveu o token da instância no fetchInstances. Esperado: nenhum connect (a vigia nunca usa a chave geral); o aviso próprio ao Jean (\"Notificar (retomada sem token)\"); a marca retomou e retomou_sem_token, uma vez por queda; o e-mail à clínica espera a próxima checagem, como na retomada; nenhum restart nem logout. (antes: psql -c \"INSERT INTO estado_workflows (workflow, chave, valor) VALUES ('23_conexao', 'pag-ess', jsonb_build_object('falhas', 1, 'avisado', false, 'desde', '28/11/2026, 10:00:00'))\")",
+  "inicio": "Mudou a conexão?",
+  "itens": [
+    {
+      "data": "[{\"name\":\"pag-ess\",\"connectionStatus\":\"close\"}]"
+    }
+  ],
+  "fixos": {
+    "Quem vigiar": [
+      {
+        "cliente_id": "pag-ess",
+        "nome": "Clínica Pagamento Essencial",
+        "instancia": "pag-ess",
+        "numero": "5548999990000",
+        "email": "ess@clinica.test",
+        "alerta": "",
+        "representante": "Dra. Ana",
+        "_conexao": {
+          "falhas": 1,
+          "avisado": false,
+          "desde": "28/11/2026, 10:00:00"
+        }
+      }
+    ],
+    "Estado (vigia)": [
+      {
+        "instance": {
+          "state": "close"
+        }
+      }
+    ],
+    "Ler motivo (vigia)": [
+      {
+        "data": "[{\"name\":\"pag-ess\",\"connectionStatus\":\"close\"}]"
+      }
+    ]
+  },
+  "mostrar_corpo_http": true,
+  "_espera": [
+    "Separar quem está sem token",
+    "Notificar (retomada sem token)",
+    "A vigia não pediu o connect do WhatsApp em close: sem o token da instância",
+    "A clínica é avisada na próxima checagem",
+    "Banco depois: [{\"retomou\":\"true\",\"sem_token\":\"true\",\"clinica\":\"false\"}]"
+  ],
+  "_nao_espera": [
+    "instance/connect",
+    "Notificar (retomada) ",
+    "Avisar a clínica (WhatsApp caiu)",
+    "instance/restart",
+    "instance/logout"
+  ],
+  "_depois_sql": "SELECT valor->>'retomou' AS retomou, valor->>'retomou_sem_token' AS sem_token, valor->>'clinica' AS clinica FROM estado_workflows WHERE workflow = '23_conexao' AND chave = 'pag-ess'"
+}

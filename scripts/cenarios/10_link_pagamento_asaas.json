@@ -1,0 +1,52 @@
+{
+  "_sobre": "Workflow 10, link de pagamento no modo Asaas (DEC-092): a clínica Essencial (pag-ess) com Asaas conectado e valor padrão de R$ 350,00; a IA acabou de marcar a 9601. O \"Tem cobrança do Asaas?\" chama o 32 (simulado), que devolve o link. Esperado: a mensagem com o link do Asaas e o valor; nenhum link fixo. (antes: psql -f scripts/cenarios/10_pagamento_dados.sql -f scripts/cenarios/32_asaas_dados.sql -c \"SELECT rx_pagamento_asaas_conectar('pag-ess', '$aact_hmlg_SOMENTEFORMATODECENARIOxxxxxxxx', 'x', 'wh_e', 'PUBLICOESSENCIALPUBLICOESSEN', 'TOKENESSENCIALTOKENESSENCIALTOKENESSENCIAL', '2026-10-v4', '', '')\")",
+  "inicio": "Consultas para pagar",
+  "itens": [
+    {}
+  ],
+  "ate": "Montar mensagem de pagamento",
+  "fixos": {
+    "Ler cadastro": [
+      {
+        "cliente_id": "pag-ess",
+        "fuso_horario": "America/Sao_Paulo",
+        "pagamento_texto": ""
+      }
+    ],
+    "Webhook": [
+      {
+        "body": {
+          "account": {
+            "id": 1
+          },
+          "conversation": {
+            "id": 9501
+          }
+        }
+      }
+    ]
+  },
+  "simular": {
+    "Gerar cobranças no Asaas (32)": [
+      {
+        "lista": [
+          {
+            "id": 9601,
+            "modo": "asaas",
+            "link": "https://sandbox.asaas.com/c/essencial",
+            "valor": 350,
+            "inicio": "2026-10-20T13:00:00Z"
+          }
+        ]
+      }
+    ]
+  },
+  "_espera": [
+    "Gerar cobranças no Asaas (32) (simulado)",
+    "https://sandbox.asaas.com/c/essencial",
+    "Valor: R$ 350,00"
+  ],
+  "_nao_espera": [
+    "pague.exemplo.com/geral"
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "_sobre": "Workflow 13 (DEC-207): o caminho não existe e a frase cita um campo conhecido do catálogo (\"Palavras proibidas\"). Esperado: o caminho sai trocado pelo lugar do campo, Assistente › Limites.",
+  "inicio": "Conferir caminhos da resposta",
+  "itens": [
+    {}
+  ],
+  "fixos": {
+    "Dizer o que mudou": [
+      {
+        "resposta": "As palavras proibidas ficam em Conta › Preferências › Vocabulário. Quer que eu mude?",
+        "confirmar": false,
+        "mudou": [],
+        "areas": []
+      }
+    ]
+  },
+  "ate": "Conferir caminhos da resposta",
+  "_espera": [
+    "ficam em Assistente › Limites.",
+    "\"caminhos_trocados\":1"
+  ],
+  "_nao_espera": [
+    "Preferências",
+    "Vocabulário"
+  ]
+}

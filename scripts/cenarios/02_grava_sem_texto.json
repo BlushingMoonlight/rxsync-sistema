@@ -1,0 +1,19 @@
+{
+  "_sobre": "Workflow 02 com o banco ligado: grava a categoria 'alertas', o tipo 'integracao_agenda', a clínica 'CLI-007' e, desde o sql/082 (DEC-179, substitui a DEC-055), o texto do aviso. Confira: SELECT * FROM central_avisos.",
+  "inicio": "Aviso de outro workflow",
+  "itens": [
+    {
+      "categoria": "alertas",
+      "texto": "🔁 Integração (CLI-007): conflito ao enviar para o Reservio. Maria da Silva, seg 14/10 10:00."
+    }
+  ],
+  "_espera": [
+    "Resumir aviso (central) → Gravar aviso (central)",
+    "Banco depois: [{\"linha\":\"alertas|integracao_agenda|CLI-007|🔁 Integração (CLI-007): conflito ao enviar para o Reservio. Maria da Silva, seg 14/10 10:00.\"}]"
+  ],
+  "_nao_espera": [
+    "FALHOU",
+    "❌ Erro"
+  ],
+  "_depois_sql": "SELECT (SELECT string_agg(concat_ws('|', categoria, tipo, cliente_id, texto), ' ; ') FROM central_avisos) AS linha"
+}

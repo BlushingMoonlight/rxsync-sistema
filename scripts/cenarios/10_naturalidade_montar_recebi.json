@@ -1,0 +1,100 @@
+{
+  "_sobre": "Workflow 10, Montar (DEC-282): a única mensagem que saiu na conversa foi o \"Recebi, obrigada!\" fixo do arquivo; ele não conta como apresentação (primeira = true). E a última pergunta feita à pessoa, respondida depois, vai para o prompt. Dados inventados. (antes: psql -f scripts/cenarios/12_reservio_dados.sql)",
+  "inicio": "Montar",
+  "itens": [
+    {}
+  ],
+  "ate": "Montar",
+  "fixos": {
+    "Ler cadastro": [
+      {
+        "cliente_id": "rsv-cli",
+        "fuso_horario": "America/Sao_Paulo",
+        "func_agendamento": "SIM",
+        "func_feriados": "NAO",
+        "func_briefing": "SIM",
+        "recursos": {
+          "medicos": true,
+          "empilhamento": true,
+          "preconsulta": true
+        },
+        "plano": "Gestao",
+        "func_medicos": "SIM",
+        "reservio": {
+          "estado": "desligado",
+          "servicos": [],
+          "profissionais": []
+        },
+        "func_empilhamento": "SIM",
+        "func_preconsulta": "SIM"
+      }
+    ],
+    "Webhook": [
+      {
+        "body": {
+          "conversation": {
+            "id": 1,
+            "meta": {
+              "sender": {
+                "phone_number": "+5548977776666"
+              }
+            }
+          }
+        }
+      }
+    ],
+    "Verificar silêncio humano": [
+      {
+        "payload": [
+          {
+            "id": 9100,
+            "message_type": 0,
+            "private": false,
+            "created_at": 1000,
+            "content": ""
+          },
+          {
+            "id": 8001,
+            "message_type": 1,
+            "private": false,
+            "created_at": 1100,
+            "content": "Recebi, obrigada!",
+            "sender": {
+              "type": "user",
+              "name": "Assistente RXSync"
+            }
+          },
+          {
+            "id": 9201,
+            "message_type": 0,
+            "private": false,
+            "created_at": 2000,
+            "content": "Oi, quero marcar"
+          }
+        ]
+      }
+    ],
+    "Resolver mensagem": [
+      {
+        "mensagem_final": "Oi, quero marcar"
+      }
+    ],
+    "Juntar FAQ": [
+      {
+        "faq": ""
+      }
+    ],
+    "Achar pacientes": [
+      {
+        "payload": []
+      }
+    ],
+    "Ler médicos": [
+      {}
+    ]
+  },
+  "_espera": [
+    "\"primeira\":true",
+    "\"ultima_pergunta_txt\":\"\""
+  ]
+}

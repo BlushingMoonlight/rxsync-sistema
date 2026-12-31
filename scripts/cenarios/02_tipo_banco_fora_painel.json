@@ -1,0 +1,14 @@
+{
+  "_sobre": "Workflow 02 (sql/298, DEC-520): este aviso vira \"banco_fora\", e não mais \"outro\" nem só guardado.",
+  "inicio": "Aviso de outro workflow",
+  "itens": [
+    {
+      "categoria": "painel",
+      "texto": "⚠️ Painel: o banco não respondeu (entrada, ação \"entrar\")."
+    }
+  ],
+  "ate": "Resumir aviso (central)",
+  "_espera": [
+    "\"tipo\":\"banco_fora\""
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "_sobre": "Workflow 44 (DEC-504, sql/287): apagou a conta no teste e a Maria responde jean_avisado = true, no primeiro nível do JSON. Esperado: o evento leva até onde a clínica chegou, e nenhum aviso sai daqui. (antes: psql -c \"UPDATE central_config SET valor = 'cliente.cancelamento' WHERE chave = 'maria_eventos'\" -c \"INSERT INTO config_segredos (nome, valor) VALUES ('maria_url', 'https://maria.exemplo.test'), ('maria_eventos_chave', repeat('k', 40))\" -c \"INSERT INTO cadastro (cliente_id, email, telefone, nome_exibicao, status, ativo, modalidade, data_aceite, trial_fim, aceite_whatsapp) VALUES ('CLI-SAI', 'sai@clinica.test', '48900000287', 'Clínica Inventada', 'Teste encerrado', 'NAO', 'teste', to_char(now() AT TIME ZONE 'America/Sao_Paulo', 'YYYY-MM-DD') || ' 00:01:00', to_char(now() AT TIME ZONE 'America/Sao_Paulo', 'YYYY-MM-DD'), 'SIM')\" -c \"INSERT INTO conta_exclusoes (cliente_id, usuario_id, email, link_hash, expira_em, caso) VALUES ('CLI-SAI', 1, 'sai@clinica.test', 'sai-hash', now() + interval '1 day', 'teste')\" -c \"UPDATE conta_exclusoes SET confirmado_em = now() WHERE cliente_id = 'CLI-SAI'\")",
+  "inicio": "A cada minuto",
+  "itens": [
+    {}
+  ],
+  "mostrar_corpo_http": true,
+  "_espera": [
+    "\"saida\":\"apagou_conta\"",
+    "\"chegou_ate\":\"conta\"",
+    "\"aceitou_whatsapp\":true",
+    "\"pode_perguntar\":true",
+    "[{\"por\":\"maria\"}]"
+  ],
+  "_nao_espera": [
+    "Notificar (saiu do teste)"
+  ],
+  "_depois_sql": "SELECT por FROM saida_avisos WHERE cliente_id = 'CLI-SAI'",
+  "simular": {
+    "Mandar à Maria": [
+      {
+        "statusCode": 202,
+        "body": {
+          "recebido": true,
+          "jean_avisado": true
+        }
+      }
+    ]
+  }
+}

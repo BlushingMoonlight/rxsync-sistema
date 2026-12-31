@@ -1,0 +1,72 @@
+{
+  "_sobre": "Workflow 10 (DEC-435): o preparo do arquivo falha antes da chamada. Esperado: o atendimento segue; a IA recebe o recado de arquivo que não deu para ler (agradecer, sem dizer que não conseguiu abrir), a equipe ganha a nota e a linha em documentos_recebidos, e a pessoa não fica sem resposta.",
+  "inicio": "Preparar leitura",
+  "itens": [
+    {
+      "json": {},
+      "binary": {
+        "data": {
+          "data": "JVBERi0xLjQgdGVzdGUgaW52ZW50YWRv",
+          "mimeType": "application/pdf"
+        }
+      }
+    }
+  ],
+  "ate": "Resolver mensagem",
+  "fixos": {
+    "Detectar áudio": [
+      {
+        "temDoc": true,
+        "docPdf": true,
+        "content": ""
+      }
+    ],
+    "Ler o documento?": [
+      {
+        "cliente_id": "CLI-TESTE"
+      }
+    ],
+    "Webhook": [
+      {
+        "body": {
+          "account": {
+            "id": 1
+          },
+          "conversation": {
+            "id": 5101,
+            "meta": {
+              "sender": {
+                "name": "Paciente Teste",
+                "phone_number": "+5547999990001"
+              }
+            }
+          },
+          "sender": {
+            "name": "Paciente Teste",
+            "phone_number": "+5547999990001"
+          }
+        }
+      }
+    ]
+  },
+  "_espera": [
+    "\"mensagem_final\":\"[A pessoa enviou uma imagem ou arquivo que não deu para ler. Ele já ficou com a equipe",
+    "Nota do documento",
+    "\"tipo\":\"ilegivel\"",
+    "\"falhas\":1"
+  ],
+  "_nao_espera": [
+    "Dados lidos e registrados"
+  ],
+  "_depois_sql": "SELECT d.tipo, (SELECT falhas FROM ia_uso WHERE origem = '10' AND modelo = 'gpt-6-luna') AS falhas FROM documentos_recebidos d WHERE d.conversa_id = 5101",
+  "falhar": [
+    "Preparar leitura"
+  ],
+  "simular": {
+    "Ler documento": [
+      {
+        "error": "sem corpo"
+      }
+    ]
+  }
+}

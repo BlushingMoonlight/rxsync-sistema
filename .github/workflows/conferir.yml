@@ -1,0 +1,121 @@
+name: Conferir pull request
+
+# ADR 0016 (GitHub Actions econômico):
+# - a conferência leve (o job "conferir") roda em todo PR, sem filtro: é a execução sempre presente;
+# - os cenários e testes só rodam quando o PR mexe no que eles testam (sql/, n8n/, scripts/, instalacao/, maria/ ou
+#   as Actions), e só depois de a conferência leve passar (needs); um PR só de docs/ roda só a leve;
+# - um push novo na mesma branch cancela a rodada velha (concurrency);
+# - os testes completos rodam também uma vez por dia na main, às 6h27 (Brasília), logo depois da cópia diária do n8n,
+#   só quando houve Merge nas últimas 24 horas (o commit [backup] da cópia não conta); a falha vira Issue pelo "Aviso dos testes do dia".
+on:
+  pull_request:
+    # ADR 0016, item 13: "edited" só para a troca de base (o Merge do topo da pilha muda a base para a main).
+    types: [opened, synchronize, reopened, ready_for_review, edited]
+  schedule:
+    - cron: '27 9 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A troca só do título ou da descrição ("edited" sem changes.base) vai para um grupo à parte: não cancela a rodada em
+# andamento do PR (ela pularia os testes e o PR ficaria sem eles; rxsync-sistema#513, #517 e #518, 15/12/2026). A troca
+# de base fica no grupo do PR, cancela a rodada velha e roda tudo de novo.
+concurrency:
+  group: conferir-${{ github.event.pull_request.number || github.ref }}${{ github.event.action == 'edited' && !github.event.changes.base && '-descricao' || '' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  conferir:
+    # Editar só o título ou a descrição do PR não roda nada; trocar a base, sim. O job pulado da edição ganha outro nome:
+    # o GitHub conta o pulado como verde, e com o mesmo nome ele ficaria por cima do resultado da conferência no mesmo
+    # commit (vale a última de cada nome). Assim, um "conferir" verde sempre quer dizer que a conferência rodou
+    # (o marialuisa-sistema faz igual, DEC-431).
+    name: ${{ github.event.action == 'edited' && !github.event.changes.base && 'conferir (edição do PR, não roda)' || 'conferir' }}
+    if: github.event.action != 'edited' || github.event.changes.base != null
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      testes: ${{ steps.mudou.outputs.testes }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          fetch-depth: 0   # o aviso do mapa compara o PR com a main
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: 24
+      - name: O que o PR mexe (para os cenários e testes)
+        id: mudou
+        env:
+          EVENTO: ${{ github.event_name }}
+        run: |
+          if [ "$EVENTO" = "pull_request" ]; then
+            # O GitHub testa o PR juntado com a base: o primeiro pai do commit de junção é a base.
+            git diff --name-only HEAD^1 HEAD > /tmp/mudou.txt
+          elif [ "$EVENTO" = "schedule" ] && ! git log --since='24 hours ago' --format=%an | grep -qvx 'rxsync-backup'; then
+            : > /tmp/mudou.txt   # nenhum Merge nas últimas 24 horas (a cópia diária do n8n não conta): nada a testar de novo
+          else
+            echo "tudo" > /tmp/mudou.txt   # o dia com Merge e o botão "Run workflow": todos os testes
+          fi
+          echo "Arquivos:"; cat /tmp/mudou.txt
+          if grep -qE '^(tudo$|sql/|n8n/|scripts/|instalacao/|maria/|\.github/workflows/)' /tmp/mudou.txt; then echo "testes=true" >> "$GITHUB_OUTPUT"; else echo "testes=false" >> "$GITHUB_OUTPUT"; fi
+      - run: node scripts/verificar.mjs
+      # O contrato da API para a Maria e a fronteira entre os projetos (ADR 0026, DEC-464), comparados com a base do PR.
+      - run: node scripts/fronteira_teste.mjs
+      - run: node scripts/fronteira.mjs
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+
+  # Cenários, testes avulsos de SQL, publicação e assinaturas (scripts/rodar_testes.mjs), num Postgres só deste teste,
+  # com dados inventados. Sem nenhum segredo, só leitura do repositório, versões fixas.
+  testes:
+    # Pulado na edição só do título ou da descrição (o "conferir" pula): outro nome, para não ficar por cima do resultado.
+    name: ${{ github.event.action == 'edited' && !github.event.changes.base && 'Cenários e testes (edição do PR, não roda)' || 'Cenários e testes' }}
+    needs: conferir
+    # ADR 0016, item 13: os testes pesados só no PR que vai para a main e não é rascunho (numa pilha, só o topo,
+    # depois que o Merge muda a base dele para a main); os PRs do meio da pilha rodam só a conferência leve.
+    if: >-
+      needs.conferir.outputs.testes == 'true'
+      && (github.event_name != 'pull_request' || (github.event.pull_request.base.ref == 'main' && github.event.pull_request.draft == false))
+    runs-on: ubuntu-latest
+    timeout-minutes: 15   # levam cerca de 3 minutos
+    services:
+      postgres:
+        image: postgres:16.14@sha256:95206741a5b214807675e14165369d05b93a9cf692223b616d07cca227e74b0b
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust   # banco descartável, só dentro desta máquina do teste
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 20
+    env:
+      PGHOST: 127.0.0.1
+      PGUSER: postgres
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: 24
+      - name: Guardar o npm
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.npm
+          key: npm-pg-8.23.1-${{ runner.os }}
+      - run: psql --version   # o cliente do Postgres já vem na máquina do GitHub
+      # O cliente da máquina é mais novo que o banco, e a cópia de uma versão não volta na outra (DEC-511): o pg_dump e o
+      # pg_restore dos testes são os da própria imagem do banco, como em produção.
+      - name: O pg_dump da versão do banco
+        env:
+          BANCO: ${{ job.services.postgres.id }}
+        run: |
+          imagem=$(docker inspect -f '{{.Config.Image}}' "$BANCO"); mkdir -p "$RUNNER_TEMP/pg"
+          for c in pg_dump pg_restore; do
+            printf '#!/bin/sh\nexec docker run --rm -i --network host -u "$(id -u):$(id -g)" -v /tmp:/tmp -e PGHOST -e PGUSER -e PGDATABASE "%s" sh -c '"'"'umask 077; exec "$@"'"'"' -- %s "$@"\n' "$imagem" "$c" > "$RUNNER_TEMP/pg/$c"
+            chmod +x "$RUNNER_TEMP/pg/$c"
+          done
+          echo "$RUNNER_TEMP/pg" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/pg/pg_dump" --version
+      - run: npm install --no-save --no-package-lock --ignore-scripts pg@8.23.1
+      - run: node scripts/rodar_testes.mjs

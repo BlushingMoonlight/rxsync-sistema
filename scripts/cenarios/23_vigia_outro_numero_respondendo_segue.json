@@ -1,0 +1,32 @@
+{
+  "_sobre": "Workflow 23 (DEC-352): a clínica está respondendo e a vigia vê outro número conectado (por exemplo, a clínica que trocou de número antes da DEC-352, com o número velho no cadastro, ou o dono que trocou com a aba fechada). Esperado: a vigia nunca para nem derruba ninguém: a assistente segue respondendo, nada é desconectado, e o Jean é avisado. (antes: psql -c \"INSERT INTO cadastro (cliente_id, nome_exibicao, email, plano, status, ativo, instancia_evolution, data_golive, inbox_id, inbox_id_whatsapp, numero_whatsapp, representante_nome, pausa_conexao_em) VALUES ('CLI-T352X', 'Clínica CLI-T352X', 'cli-t352x@clinica.test', 'Essencial', 'Ativo', 'SIM', 'cli-t352x', '2026-10-01 10:00:00', '9361', '9361', '5548999990000', 'Dra. Ana', '')\")",
+  "inicio": "Ler cadastros (vigia)",
+  "itens": [
+    {}
+  ],
+  "simular": {
+    "Estado (vigia)": [
+      {
+        "instance": {
+          "state": "open"
+        }
+      }
+    ],
+    "Ler motivo (vigia)": [
+      {
+        "data": "[{\"name\": \"cli-t352x\", \"ownerJid\": \"5548988887777@s.whatsapp.net\"}]"
+      }
+    ]
+  },
+  "seguir": true,
+  "mostrar_corpo_http": true,
+  "_depois_sql": "SELECT ativo FROM cadastro WHERE cliente_id = 'CLI-T352X'",
+  "_espera": [
+    "Notificar (número diferente)",
+    "[{\"ativo\":\"SIM\"}]"
+  ],
+  "_nao_espera": [
+    "logout",
+    "\"ativo\":\"NAO\""
+  ]
+}

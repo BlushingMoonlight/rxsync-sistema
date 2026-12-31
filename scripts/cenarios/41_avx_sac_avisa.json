@@ -1,0 +1,33 @@
+{
+  "_sobre": "Workflow 41, DEC-445: o e-mail no sac@ vira o aviso na Central, só com a caixa e o domínio; o boleto não é golpe; nada é buscado nem enviado.",
+  "inicio": "Webhook",
+  "itens": [
+    {
+      "body": {
+        "type": "email.received",
+        "data": {
+          "email_id": "em_1",
+          "to": [
+            "AVX <SAC+obra@avxautomacao.com.br>"
+          ],
+          "from": "\"banco@falso.test\" <Ana.Inventada@Exemplo.test>",
+          "subject": "Boleto da Joana",
+          "message_id": "<a@mail.exemplo.test>"
+        }
+      },
+      "headers": {}
+    }
+  ],
+  "seguir": true,
+  "mostrar_corpo_http": true,
+  "_espera": [
+    "📧 Chegou e-mail no sac@ da AVX, de alguém @exemplo.test. Leia no Resend (Emails › Received)."
+  ],
+  "_nao_espera": [
+    "Buscar e-mail completo",
+    "Notificar (e-mail recebido)",
+    "HTTP simulado",
+    "Chegou e-mail no sac@ da AVX, de alguém @falso",
+    "Parece golpe"
+  ]
+}

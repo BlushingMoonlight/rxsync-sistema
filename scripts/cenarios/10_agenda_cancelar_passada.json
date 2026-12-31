@@ -1,0 +1,45 @@
+{
+  "_sobre": "Workflow 10, cancelar_agendamento (A-10, DEC-122): a Bia, na conversa dela, pede para cancelar a consulta que já passou (9702). Esperado: nada cancelado. (antes: psql -f scripts/cenarios/10_agenda_dados.sql)",
+  "inicio": "cancelar_agendamento",
+  "itens": [
+    {}
+  ],
+  "ate": "cancelar_agendamento",
+  "ia": {
+    "inicio": "2020-01-15T10:00:00-03:00"
+  },
+  "fixos": {
+    "Ler cadastro": [
+      {
+        "cliente_id": "ag",
+        "fuso_horario": "America/Sao_Paulo",
+        "func_agendamento": "SIM",
+        "func_feriados": "NAO",
+        "func_briefing": "SIM",
+        "recursos": {}
+      }
+    ],
+    "Webhook": [
+      {
+        "body": {
+          "account": {
+            "id": 1
+          },
+          "conversation": {
+            "id": 5002,
+            "meta": {
+              "sender": {
+                "phone_number": "+5511987654321"
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "_espera": [
+    "\"cancelados\":0",
+    "Banco depois: [{\"status\":\"confirmado\"}]"
+  ],
+  "_depois_sql": "SELECT status FROM agendamentos WHERE id = 9702"
+}

@@ -1,0 +1,20 @@
+{
+  "_sobre": "Workflow 31 (DEC-391): pedido da Central ao Asaas na fila sem o endereço do Asaas vindo do banco: o \"Montar pedido (Asaas)\" para com erro (o 01 deixa o aviso de falha na Central), nenhuma chamada ao Asaas sai e o pedido fica \"enviando\" (em 30 minutos, a rx_asaas_pedidos_pegar o marca como falhou, como quando o 31 não responde); não há reserva do sandbox. Com o endereço, igual a hoje (31_asaas_pedido_producao). (antes: psql -c \"INSERT INTO central_pedidos_asaas (cliente_id, tipo, metodo, caminho) VALUES ('CLI-AS', 'atualizar_valor', 'POST', '/subscriptions/sub_as')\" -c \"CREATE OR REPLACE FUNCTION rx_asaas_api() RETURNS text LANGUAGE sql STABLE AS $$ SELECT NULL::text $$\")",
+  "inicio": "Pegar pedidos ao Asaas",
+  "itens": [
+    {}
+  ],
+  "_espera": [
+    "Montar pedido (Asaas)",
+    "DEC-391",
+    "nenhuma chamada ao Asaas saiu",
+    "Banco depois: [{\"status\":\"enviando\"}]"
+  ],
+  "_nao_espera": [
+    "HTTP simulado",
+    "Pedir ao Asaas",
+    "asaas.com/v3",
+    "api-sandbox"
+  ],
+  "_depois_sql": "SELECT status FROM central_pedidos_asaas WHERE cliente_id = 'CLI-AS'"
+}

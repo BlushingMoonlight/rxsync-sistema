@@ -1,0 +1,76 @@
+{
+  "_sobre": "Workflow 31 (DEC-424, #509): o lead que nunca aceitou os Termos nem criou conta (sem_email) não recebe o e-mail \"Cancelamento concluído\": o nó \"Manda e-mail de cancelamento?\" pula o envio e segue direto ao aviso da equipe. O cadastro é marcado como cancelado do mesmo jeito (o prazo de 15 dias e o desligamento não mudam). (antes: psql -c \"INSERT INTO cadastro (cliente_id, email, status, ativo, asaas_assinatura_id, cancelar_em, data_aceite) VALUES ('CLI-LSA', 'lsa@clinica.test', 'Lead sem aceite', 'NAO', '', '2026-10-20', '')\")",
+  "inicio": "Cancelar assinatura no Asaas",
+  "itens": [
+    {
+      "acao": "cancelar",
+      "cliente_id": "CLI-LSA",
+      "nome_exibicao": "Lead Sem Aceite",
+      "api": "https://api.asaas.com/v3",
+      "asaas_assinatura_id": "",
+      "asaas_taxa_id": "",
+      "hoje": "2026-10-20",
+      "instancia": "",
+      "apagar_em": "04/11/2026",
+      "cancelar_em": "2026-10-20",
+      "email": "lsa@clinica.test",
+      "representante": "Pessoa Inventada",
+      "sem_email": true
+    }
+  ],
+  "fixos": {
+    "O que fazer?": [
+      {
+        "acao": "cancelar",
+        "cliente_id": "CLI-LSA",
+        "nome_exibicao": "Lead Sem Aceite",
+        "api": "https://api.asaas.com/v3",
+        "asaas_assinatura_id": "",
+        "asaas_taxa_id": "",
+        "hoje": "2026-10-20",
+        "instancia": "",
+        "apagar_em": "04/11/2026",
+        "cancelar_em": "2026-10-20",
+        "email": "lsa@clinica.test",
+        "representante": "Pessoa Inventada",
+        "sem_email": true
+      }
+    ]
+  },
+  "simular": {
+    "Cancelar assinatura no Asaas": [
+      {
+        "statusCode": 200
+      }
+    ],
+    "Desconectar WhatsApp": [
+      {
+        "statusCode": 200
+      }
+    ],
+    "Enviar cancelamento": [
+      {
+        "id": "e1"
+      }
+    ],
+    "Notificar (cancelado)": [
+      {
+        "ok": true
+      }
+    ]
+  },
+  "ate": "Notificar (cancelado)",
+  "mostrar_corpo_http": true,
+  "_espera": [
+    "Marcar cancelado",
+    "\"cancelar_em\":\"2026-10-20\"",
+    "Manda e-mail de cancelamento?",
+    "Notificar (cancelado)"
+  ],
+  "_depois_sql": "SELECT status, cancelar_em FROM cadastro WHERE cliente_id = 'CLI-LSA'",
+  "_nao_espera": [
+    "❌ Erro",
+    "Enviar cancelamento",
+    "Cancelamento concluído"
+  ]
+}

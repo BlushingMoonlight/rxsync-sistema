@@ -1,0 +1,34 @@
+{
+  "_sobre": "Workflow 23 (DEC-097): clínica no ar, link de conexão ainda no prazo (falta 1 hora), WhatsApp desconectado. Esperado: NÃO mostra o código (depois do go-live, só pelo \"Reconectar\" do painel). (antes: psql -f scripts/cenarios/23_conexao_dados.sql -c \"UPDATE cadastro SET conexao_link_ate = now() + interval '1 hour' WHERE cliente_id = 'CLI-CNX-VIVO'\")",
+  "inicio": "Webhook",
+  "itens": [
+    {
+      "body": {
+        "acao": "qr",
+        "token": "CnxVivoabcdefghijkmnopqrstuv"
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-real-ip": "10.0.0.1"
+      }
+    }
+  ],
+  "simular": {
+    "Estado (link)": [
+      {
+        "instance": {
+          "instanceName": "x",
+          "state": "close"
+        }
+      }
+    ]
+  },
+  "_espera": [
+    "Pode mostrar o código? [saída 1]",
+    "Reconectar"
+  ],
+  "_nao_espera": [
+    "Pegar QR",
+    "venceu"
+  ]
+}

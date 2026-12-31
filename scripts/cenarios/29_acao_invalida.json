@@ -1,0 +1,25 @@
+{
+  "_sobre": "Workflow 29: ação fora da lista. Esperado: \"Ação inválida\", sem banco. (antes: psql -f scripts/cenarios/29_painel_dados.sql)",
+  "inicio": "Webhook",
+  "itens": [
+    {
+      "body": {
+        "acao": "apagar_tudo",
+        "dados": {}
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "user-agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 Safari/605.1.15",
+        "x-rxsync-aparelho": "iPad",
+        "x-real-ip": "10.0.0.9"
+      }
+    }
+  ],
+  "_espera": [
+    "Ação inválida."
+  ],
+  "_nao_espera": [
+    "Executar ação",
+    "Preparar (código)"
+  ]
+}

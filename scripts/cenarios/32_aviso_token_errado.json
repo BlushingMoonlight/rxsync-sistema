@@ -1,0 +1,50 @@
+{
+  "_sobre": "Workflow 32, aviso do Asaas com token errado (DEC-092). Esperado: código 401, nenhuma chamada ao Asaas e a consulta 9602 continua sem pagamento. (antes: psql -f scripts/cenarios/10_pagamento_dados.sql -f scripts/cenarios/32_asaas_dados.sql)",
+  "inicio": "Webhook (Asaas da clínica)",
+  "itens": [
+    {
+      "query": {
+        "c": "PUBLICOGESTAOPUBLICOGESTAO12"
+      },
+      "headers": {
+        "asaas-access-token": "TOKENerradoTOKENerradoTOKENerradoTOKENerrado"
+      },
+      "body": {
+        "event": "PAYMENT_RECEIVED",
+        "payment": {
+          "id": "pay_cen1",
+          "paymentLink": "lnk_dados",
+          "value": 400
+        }
+      }
+    }
+  ],
+  "fixos": {
+    "Webhook (Asaas da clínica)": [
+      {
+        "query": {
+          "c": "PUBLICOGESTAOPUBLICOGESTAO12"
+        },
+        "headers": {
+          "asaas-access-token": "TOKENerradoTOKENerradoTOKENerradoTOKENerrado"
+        },
+        "body": {
+          "event": "PAYMENT_RECEIVED",
+          "payment": {
+            "id": "pay_cen1",
+            "paymentLink": "lnk_dados",
+            "value": 400
+          }
+        }
+      }
+    ]
+  },
+  "_espera": [
+    "Código da resposta: 401",
+    "\"pago\":false"
+  ],
+  "_nao_espera": [
+    "HTTP simulado"
+  ],
+  "_depois_sql": "SELECT pago_em IS NOT NULL AS pago FROM agendamentos WHERE id = 9602"
+}

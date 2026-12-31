@@ -1,0 +1,22 @@
+{
+  "_sobre": "Workflow 30, pente fino da camada 4 (T-02): o e-mail da primeira mensalidade de quem contratou a Implantação completa mostra também a cobrança dela (valor, vencimento e o botão), porque o 30 cria as duas cobranças juntas (DEC-182; Termos v8, cláusula 11.1). Sem a Implantação completa, o e-mail não fala dela.",
+  "inicio": "Montar e-mail",
+  "itens": [
+    {
+      "tipo": "contrato", "cliente_id": "CLI-T02-1", "nome_exibicao": "Clínica Dois", "representante": "Ana Souza", "email": "t02@clinica.test",
+      "plano": "Essencial", "descricao_ciclo": "mensal", "ciclo_asaas": "MONTHLY", "valor": 299, "taxa_valor": 999,
+      "vencimento": "2026-11-05", "asaas_link": "https://sandbox.asaas.com/i/pay_mens", "link_taxa": "https://sandbox.asaas.com/i/pay_taxa"
+    },
+    {
+      "tipo": "contrato", "cliente_id": "CLI-T02-2", "nome_exibicao": "Clínica Sem Implantação", "representante": "Beto Lima", "email": "t02b@clinica.test",
+      "plano": "Essencial", "descricao_ciclo": "mensal", "ciclo_asaas": "MONTHLY", "valor": 299, "taxa_valor": 0,
+      "vencimento": "2026-11-05", "asaas_link": "https://sandbox.asaas.com/i/pay_mens2", "link_taxa": ""
+    }
+  ],
+  "ate": "Montar e-mail",
+  "_espera": [
+    "Pagar primeira mensalidade",
+    "<strong>Implantação completa</strong>, uma única vez: R$ 999,00 · vencimento 05/11/2026",
+    "https://sandbox.asaas.com/i/pay_taxa\\\">Pagar a Implantação completa"
+  ]
+}

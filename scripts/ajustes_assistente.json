@@ -1,0 +1,30 @@
+{
+ "_sobre": "A lista única do que o assistente de gestão (workflow 13) muda nos ajustes do painel (DEC-209). ENTRA: todo campo do catálogo do painel (os \"campos\" do scripts/caminhos_validos.json) que não está em \"fora\", e os assuntos de \"outros\" (cada um com as ações do workflow 24 que gravam). FICA DE FORA, por decisão do Jean: o próprio assistente de gestão, o que leva dinheiro ou socorro para outro lugar e o que é do contrato ou da segurança. O scripts/ia_listas.mjs gera daqui a lista que vai dentro do workflow 13, e o verificar.mjs confere que o 13, o 24 e o banco (rx_assistente_ajuste_fora e rx_assistente_ajuste_propor, sql/094) batem com este arquivo.",
+ "fora": {
+  "assistente_dono_ativa": "é o próprio assistente de gestão (ligar e desligar)",
+  "dono_whatsapp": "é o próprio assistente de gestão (os números autorizados)",
+  "dono_pode_editar": "é o próprio assistente de gestão (o que ele pode fazer)",
+  "pagamento_link": "leva o dinheiro das consultas para outro lugar",
+  "telefone_urgencia": "leva o socorro para outro lugar",
+  "whatsapp_alerta": "leva os avisos de urgência para outro lugar",
+  "email": "é do contrato e da entrada no painel",
+  "resp_tecnico_nome": "é do contrato (o responsável técnico)",
+  "resp_tecnico_conselho": "é do contrato (o responsável técnico)"
+ },
+ "fora_sem_campo": [
+  "o link de pagamento de um tipo de consulta",
+  "a chave do Asaas da clínica",
+  "a equipe do painel",
+  "o plano e a cobrança",
+  "o WhatsApp da clínica",
+  "excluir a conta"
+ ],
+ "outros": {
+  "faq": { "nome": "Perguntas frequentes", "lugar": "Assistente › Perguntas frequentes", "acoes": ["faq_salvar"] },
+  "feriados": { "nome": "Feriados", "lugar": "Agenda › Ajustes da agenda › Feriados", "acoes": ["agenda_feriados_salvar"] },
+  "medicos": { "nome": "Médicos e tipos de consulta", "lugar": "Agenda › Ajustes da agenda › Médicos e tipos", "recurso": "medicos",
+   "acoes": ["agenda_medico_salvar", "agenda_medico_ativo", "agenda_tipo_salvar", "agenda_tipo_ativo", "agenda_grade_medico_salvar", "agenda_medico_funcao"] },
+  "perguntas": { "nome": "Perguntas antes de agendar", "lugar": "Agenda › Ajustes da agenda › Perguntas antes de agendar", "recurso": "preconsulta",
+   "acoes": ["agenda_pergunta_salvar", "agenda_pergunta_ativo"] }
+ }
+}

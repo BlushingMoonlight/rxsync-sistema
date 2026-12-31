@@ -1,0 +1,50 @@
+{
+  "inicio": "Marcar o aviso (go-live)",
+  "itens": [
+    {
+      "status": "SUCCESS"
+    }
+  ],
+  "fixos": {
+    "Um de cada vez": [
+      {
+        "cliente_id": "CLI-CNX-PRE",
+        "instancia": "cli-cnx-pre",
+        "nome_exibicao": "Clínica Conexão Pré",
+        "email": "pre@clinica.test"
+      }
+    ],
+    "Resolver inbox": [
+      {
+        "cliente_id": "CLI-CNX-PRE2",
+        "instancia": "cli-cnx-pre2",
+        "nome_exibicao": "Clínica Conexão Dois",
+        "email": "pre2@clinica.test",
+        "numero_diferente": true
+      }
+    ]
+  },
+  "seguir": true,
+  "ate": "Ainda não, tenta depois",
+  "mostrar_corpo_http": true,
+  "simular": {
+    "Avisar o dono (outro número no go-live)": [
+      {
+        "id": "email_teste"
+      }
+    ]
+  },
+  "_sobre": "Workflow 23 (DEC-359, o bloqueio do revisor): com duas clínicas no laço, o aviso lê o item que chega, nunca o primeiro item de outro nó. Aqui o \"Um de cada vez\" ainda guarda a primeira clínica e o \"Resolver inbox\" é o da segunda: a marca e o e-mail vão para a segunda. O simulador não segue o laço de duas clínicas (nem a ordem depth-first), por isso o cenário começa no \"Marcar o aviso (go-live)\".",
+  "_depois_sql": "SELECT string_agg(chave, ',') AS marcas FROM estado_workflows WHERE workflow = '23_golive_outro_numero'",
+  "_espera": [
+    "Marcar o aviso (go-live) → Avisar? [saída 0] → Montar e-mail (outro número no go-live) → Avisar o dono (outro número no go-live)",
+    "pre2@clinica.test",
+    "Clínica Conexão Dois",
+    "\"marcas\":\"CLI-CNX-PRE2\""
+  ],
+  "_nao_espera": [
+    "pre@clinica.test",
+    "Clínica Conexão Pré",
+    "CLI-CNX-PRE,"
+  ]
+}

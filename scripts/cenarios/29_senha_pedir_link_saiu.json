@@ -1,0 +1,44 @@
+{
+  "_sobre": "Workflow 29 (DEC-212, sql/100): a ação \"senha_pedir_link\" (criar a senha pela faixa que o painel mostrava a quem entrava pelo token) saiu. Esperado: \"Ação inválida.\"; nenhum código por e-mail. (antes: psql -f scripts/cenarios/29_painel_dados.sql)",
+  "inicio": "Webhook",
+  "itens": [
+    {
+      "body": {
+        "acao": "senha_pedir_link",
+        "dados": {
+          "token": "PnlNabcdefghijkmnopqrstuvwxy"
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "user-agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 Safari/605.1.15",
+        "x-rxsync-aparelho": "iPad",
+        "x-real-ip": "10.0.0.9"
+      }
+    }
+  ],
+  "simular": {
+    "Mandar código por e-mail": [
+      {
+        "id": "email-simulado"
+      }
+    ],
+    "Mandar aviso por e-mail": [
+      {
+        "id": "email-simulado"
+      }
+    ],
+    "Notificar (entrada do painel)": [
+      {
+        "ok": true
+      }
+    ]
+  },
+  "_espera": [
+    "Ação inválida."
+  ],
+  "_nao_espera": [
+    "Mandar código por e-mail",
+    "\"desafio\""
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "_sobre": "Workflow 12, conferência antes do lembrete (DEC-311): reserva não encontrada, mas a leitura pelo código nunca deu certo nesta conexão: não cancela; o lembrete não sai e vira a tarefa \"conferir\". (antes: psql -f scripts/cenarios/12_reservio_dados.sql)",
+  "inicio": "Quando chamado (24 ou IA do 10)",
+  "itens": [
+    {
+      "acao": "conferir",
+      "cliente_id": "rsv-cli",
+      "id": "9901",
+      "origem": "lembrete",
+      "perto": true
+    }
+  ],
+  "ate": "Resposta ao 24",
+  "http": {
+    "GET /v2/businesses/b1/bookings/bk-old?include=event": {
+      "statusCode": 404,
+      "body": {
+        "errors": [
+          {
+            "title": "Not found"
+          }
+        ]
+      }
+    }
+  },
+  "_depois_sql": "SELECT status, (SELECT count(*) FROM integracao_pendencias WHERE agendamento_id = 9901 AND tipo = 'conferir') AS tarefas FROM agendamentos WHERE id = 9901",
+  "_espera": [
+    "\"enviar\":false",
+    "\"motivo\":\"nao_achou\"",
+    "\"status\":\"confirmado\"",
+    "\"tarefas\":\"1\""
+  ],
+  "_ambiente": {
+    "SIMULAR_AGORA": "@DIA+0@T12:00:00-03:00"
+  }
+}

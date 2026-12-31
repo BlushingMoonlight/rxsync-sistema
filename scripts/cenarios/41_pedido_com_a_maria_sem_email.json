@@ -1,0 +1,29 @@
+{
+  "_sobre": "Workflow 41 (sql/298, DEC-520): com a Maria configurada, o pedido de demonstração não vai mais por e-mail ao Jean (quem conta é ela); o pedido continua gravado e o formulário responde normal. (antes: psql -c \"UPDATE central_acesso SET usuario = 'jean@exemplo.test' WHERE id = 1\" -c \"INSERT INTO config_segredos (nome, valor) VALUES ('maria_url', 'https://maria.exemplo.test'), ('maria_eventos_chave', repeat('k', 40))\")",
+  "inicio": "Webhook (formulário do site)",
+  "mostrar_corpo_http": true,
+  "itens": [
+    {
+      "body": {
+        "nome": "Pessoa Pedido",
+        "clinica": "Clínica Pedido",
+        "email": "pedido@exemplo.com",
+        "telefone": "(48) 99999-0001",
+        "software_gestao": "Feegow",
+        "plano_interesse": "Gestão",
+        "origem": "https://rxsync.com.br/?utm_campaign=frente-b"
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026"
+      }
+    }
+  ],
+  "_espera": [
+    "Responder formulário → Ler e-mail do Jean (pedido) → Montar e-mail ao Jean (pedido)",
+    "Resposta: {\"ok\":true}"
+  ],
+  "seguir": true,
+  "_nao_espera": [
+    "api.resend.com"
+  ]
+}

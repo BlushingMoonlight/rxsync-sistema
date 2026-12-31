@@ -1,0 +1,26 @@
+{
+  "_sobre": "Workflow 13 (DEC-209), tipo LIGA E DESLIGA: desligar os lembretes de consulta (a chave func_lembretes; \"Lembretes de consulta\" é também o nome da lista de horários, por isso a chave vai pelo código que o ver_ajuste devolveu). Esperado: ligado → desligado, e a proposta guarda o valor vazio. (antes: psql -f scripts/cenarios/29_painel_dados.sql -f scripts/cenarios/13_ajustes_dados.sql)",
+  "inicio": "Ferramenta do assistente",
+  "itens": [
+    {
+      "acao": "propor_ajuste",
+      "dados": {
+        "ajuste": "func_lembretes",
+        "valor": "desligar"
+      },
+      "cliente_id": "CLI-PNL-A",
+      "sessao": "abababababababababababababababababababababababababababababababab",
+      "ip": "",
+      "nav": "",
+      "rodada": "rodada-aaaa-0001"
+    }
+  ],
+  "ate": "Devolver proposta",
+  "_espera": [
+    "\"ok\":true",
+    "\"antes\":\"ligado\"",
+    "\"depois\":\"desligado\"",
+    "aberta:salvar:{\\\"func_lembretes\\\": \\\"\\\"}"
+  ],
+  "_depois_sql": "SELECT (SELECT servicos FROM cadastro WHERE cliente_id = 'CLI-PNL-A') AS servicos, (SELECT string_agg(situacao || ':' || acao || ':' || dados::text, ';' ORDER BY id) FROM assistente_propostas) AS propostas"
+}

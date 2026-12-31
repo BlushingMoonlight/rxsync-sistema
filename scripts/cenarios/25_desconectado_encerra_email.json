@@ -1,0 +1,21 @@
+{
+  "_sobre": "Workflow 25 (DEC-502, sql/286): o teste venceu há 5 dias com o WhatsApp desconectado. Esperado: Teste encerrado, com o dia de hoje gravado e o trial_fim como era; o e-mail diz que a assistente já estava parada e que falta reconectar, sem dizer que ela foi pausada agora. (antes: psql -c \"INSERT INTO cadastro (cliente_id, email, nome_exibicao, representante_nome, status, ativo, modalidade, plano, data_aceite, data_golive, trial_fim, trial_aviso, parado_aviso, pausa_conexao_em, pausa_central_em, pausa_pedido_em, expurgo_aviso) VALUES ('CLI-V5', 'cli-v5@clinica.test', 'Clínica CLI-V5', 'Ana Inventada', 'Ativo', 'NAO', 'teste', '', ((now() AT TIME ZONE 'America/Sao_Paulo')::date + (-22))::text, ((now() AT TIME ZONE 'America/Sao_Paulo')::date + (-20))::text, ((now() AT TIME ZONE 'America/Sao_Paulo')::date + (-5))::text, '', '', '2026-12-14 10:00', '', '', '')\")",
+  "inicio": "Ler cadastros",
+  "itens": [
+    {}
+  ],
+  "ate": "Montar e-mail de cobrança",
+  "_espera": [
+    "já estava parada",
+    "Com o pagamento confirmado, reconecte o WhatsApp",
+    "Teste encerrado|true|true"
+  ],
+  "_nao_espera": [
+    "foi pausada",
+    "volta ao ar sozinha"
+  ],
+  "_ambiente": {
+    "SIMULAR_AGORA": "09:00"
+  },
+  "_depois_sql": "SELECT status || '|' || (teste_encerrado_em = ((now() AT TIME ZONE 'America/Sao_Paulo')::date + (0))::text)::text || '|' || (trial_fim = ((now() AT TIME ZONE 'America/Sao_Paulo')::date + (-5))::text)::text AS r FROM cadastro WHERE cliente_id = 'CLI-V5'"
+}

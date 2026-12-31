@@ -1,0 +1,43 @@
+{
+  "_sobre": "Workflow 24 (DEC-391): sem o endereço do Asaas vindo do banco, a clínica com cliente no Asaas (CLI-PG-V com um cliente inventado) não vê Conta › Plano e pagamento: o \"Preparar assinatura\" para com erro (o 01 deixa o aviso de falha na Central) e nenhuma chamada ao Asaas sai; não há reserva do sandbox. A clínica sem cliente no Asaas abre a página (24_asaas_sem_endereco). (antes: psql -f scripts/cenarios/24_pagar_dados.sql -c \"UPDATE cadastro SET asaas_cliente_id = 'cus_inventado' WHERE cliente_id = 'CLI-PG-V'\" -c \"CREATE OR REPLACE FUNCTION rx_asaas_api() RETURNS text LANGUAGE sql STABLE AS $$ SELECT NULL::text $$\")",
+  "_sessao": "CLI-PG-V",
+  "inicio": "Porteiro",
+  "itens": [
+    {
+      "body": {
+        "acao": "assinatura_ver",
+        "dados": {}
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
+      }
+    }
+  ],
+  "fixos": {
+    "Webhook": [
+      {
+        "body": {
+          "acao": "assinatura_ver",
+          "dados": {}
+        },
+        "headers": {
+          "x-rxsync-origem": "rxsync-site-2026",
+          "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
+        }
+      }
+    ]
+  },
+  "_espera": [
+    "Preparar assinatura",
+    "DEC-391",
+    "nenhuma chamada ao Asaas saiu"
+  ],
+  "_nao_espera": [
+    "HTTP simulado",
+    "Cobranças do cliente",
+    "Resposta:",
+    "asaas.com/v3",
+    "api-sandbox"
+  ]
+}

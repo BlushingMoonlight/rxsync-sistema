@@ -1,0 +1,26 @@
+{
+  "_sobre": "Workflow 24 (DEC-451, sql/253): marcada e sem nenhum dia de atendimento na agenda. Esperado: \"teste_aguardando\", sem uma data que ainda não vale. (antes: psql -f scripts/cenarios/23_conexao_dados.sql -c \"INSERT INTO painel_usuarios (cliente_id, email, senha_hash) VALUES ('CLI-CNX-PRE', 'pre2@clinica.test', 'x'); INSERT INTO painel_sessoes (token_hash, usuario_id, cliente_id, expira_em) SELECT rx_central_sha(repeat('ab', 32)), id, cliente_id, now() + interval '8 hours' FROM painel_usuarios WHERE cliente_id = 'CLI-CNX-PRE'; UPDATE cadastro SET modalidade = 'teste', data_golive = '', trial_fim = '', status = 'Em implantação', chave_interna = 'PnlPreabcdefghijkmnopqrstuv' WHERE cliente_id = 'CLI-CNX-PRE'; DELETE FROM grade_horarios WHERE cliente_id = 'CLI-CNX-PRE'; INSERT INTO estado_workflows (workflow, chave, valor) VALUES ('teste_volta', 'CLI-CNX-PRE', jsonb_build_object('depois_de', (now() AT TIME ZONE 'America/Sao_Paulo')::date + (3) - 1, 'volta', (now() AT TIME ZONE 'America/Sao_Paulo')::date + (3), 'travada', false))\")",
+  "inicio": "Webhook",
+  "itens": [
+    {
+      "body": {
+        "acao": "abrir",
+        "dados": {}
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-real-ip": "10.0.0.1",
+        "x-rxsync-painel": "abababababababababababababababababababababababababababababababab"
+      }
+    }
+  ],
+  "_espera": [
+    "\"ok\":true",
+    "\"situacao\":\"teste_aguardando\"",
+    "\"teste_volta\":\"sem_data\""
+  ],
+  "_nao_espera": [
+    "\"situacao\":\"em_teste\"",
+    "\"situacao\":\"teste_encerrado\""
+  ]
+}

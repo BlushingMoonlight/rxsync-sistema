@@ -1,0 +1,26 @@
+{
+  "_sobre": "Workflow 13 (DEC-209): a proposta passou dos 10 minutos. Esperado: recusada (\"não vale mais\"), nada vai ao 24 e o cadastro não muda. (antes: psql -f scripts/cenarios/29_painel_dados.sql -f scripts/cenarios/13_ajustes_dados.sql -c \"SELECT rx_assistente_ajuste_propor('CLI-PNL-A', repeat('ab', 32), 'rodada-aaaa-0001', 'salvar', jsonb_build_object('servicos', 'Consulta e limpeza de pele'), 'Serviços e consultas', 'Consulta dermatológica', 'Consulta e limpeza de pele')\" -c \"UPDATE assistente_propostas SET vale_ate = now() - interval '1 minute'\")",
+  "inicio": "Ferramenta do assistente",
+  "itens": [
+    {
+      "acao": "confirmar_ajuste",
+      "dados": {},
+      "cliente_id": "CLI-PNL-A",
+      "sessao": "abababababababababababababababababababababababababababababababab",
+      "ip": "",
+      "nav": "",
+      "rodada": "rodada-bbbb-0002"
+    }
+  ],
+  "ate": "Devolver proposta recusada",
+  "_espera": [
+    "\"ok\":false",
+    "\"erro\":\"vencida\"",
+    "\"servicos\":\"Consulta dermatológica\""
+  ],
+  "_nao_espera": [
+    "HTTP simulado",
+    "confirmada:"
+  ],
+  "_depois_sql": "SELECT (SELECT servicos FROM cadastro WHERE cliente_id = 'CLI-PNL-A') AS servicos, (SELECT string_agg(situacao || ':' || acao || ':' || dados::text, ';' ORDER BY id) FROM assistente_propostas) AS propostas"
+}

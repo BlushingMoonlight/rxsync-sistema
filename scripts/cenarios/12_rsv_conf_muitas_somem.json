@@ -1,0 +1,83 @@
+{
+  "_sobre": "Workflow 12, rodada, conferência (DEC-311): 5 reservas somem de uma vez (404 em todas), mesmo com a leitura pelo código provada: é o Reservio, não a agenda. Nada é cancelado agora: a primeira vez só marca a hora (60 minutos de espera, em vez de 10), e a RXSync é avisada uma vez. (antes: psql -f scripts/cenarios/12_reservio_dados.sql -c \"UPDATE integracoes_agenda SET reserva_individual_ok = true WHERE cliente_id = 'rsv-cli'; INSERT INTO agendamentos (id, cliente_id, nome_paciente, telefone_paciente, servico, inicio, fim, status, criado_por, externo_plataforma, externo_id, externo_inicio, externo_fim) SELECT 9910 + g, 'rsv-cli', 'Paciente ' || g, '55489999900' || g, 'Consulta', '@DIA+2@T12:00:00Z'::timestamptz + g * interval '1 hour', '@DIA+2@T12:30:00Z'::timestamptz + g * interval '1 hour', 'confirmado', 'manual', 'reservio', 'bk-' || g, '@DIA+2@T12:00:00Z'::timestamptz + g * interval '1 hour', '@DIA+2@T12:30:00Z'::timestamptz + g * interval '1 hour' FROM generate_series(1, 4) g\")",
+  "inicio": "A cada 2 minutos",
+  "itens": [
+    {}
+  ],
+  "seguir": true,
+  "mostrar_corpo_http": true,
+  "http": {
+    "GET /v2/businesses/b1/bookings?sort=-createdAt&include=event,client": {
+      "statusCode": 200,
+      "body": {
+        "data": [],
+        "included": [],
+        "links": {
+          "next": null
+        }
+      }
+    },
+    "GET /v2/businesses/b1/bookings/bk-old?include=event": {
+      "statusCode": 404,
+      "body": {
+        "errors": [
+          {
+            "title": "Not found"
+          }
+        ]
+      }
+    },
+    "GET /v2/businesses/b1/bookings/bk-1?include=event": {
+      "statusCode": 404,
+      "body": {
+        "errors": [
+          {
+            "title": "Not found"
+          }
+        ]
+      }
+    },
+    "GET /v2/businesses/b1/bookings/bk-2?include=event": {
+      "statusCode": 404,
+      "body": {
+        "errors": [
+          {
+            "title": "Not found"
+          }
+        ]
+      }
+    },
+    "GET /v2/businesses/b1/bookings/bk-3?include=event": {
+      "statusCode": 404,
+      "body": {
+        "errors": [
+          {
+            "title": "Not found"
+          }
+        ]
+      }
+    },
+    "GET /v2/businesses/b1/bookings/bk-4?include=event": {
+      "statusCode": 404,
+      "body": {
+        "errors": [
+          {
+            "title": "Not found"
+          }
+        ]
+      }
+    }
+  },
+  "_depois_sql": "SELECT count(*) FILTER (WHERE status = 'confirmado') AS confirmadas, (SELECT count(*) FROM integracao_correcoes) AS corr, count(*) FILTER (WHERE externo_sumiu_confirmar_em > now() + interval '50 minutes') AS espera60, (SELECT conferencia_aviso_em IS NOT NULL FROM integracoes_agenda WHERE cliente_id = 'rsv-cli') AS avisado FROM agendamentos WHERE cliente_id = 'rsv-cli' AND externo_id IS NOT NULL",
+  "_espera": [
+    "\"confirmadas\":\"5\"",
+    "\"corr\":\"0\"",
+    "5 reservas não foram encontradas",
+    "depois de 1 hora",
+    "\"espera60\":\"5\"",
+    "\"avisado\":true"
+  ],
+  "_ambiente": {
+    "SIMULAR_AGORA": "@DIA+0@T12:00:00-03:00"
+  }
+}

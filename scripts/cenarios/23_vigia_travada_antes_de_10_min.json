@@ -1,0 +1,46 @@
+{
+  "_sobre": "Workflow 23 (DEC-257): a segunda checagem seguida em connecting, com a queda começada há menos de 10 minutos (o inicio gravado no futuro faz o papel de \"agora há pouco\"). Esperado: nenhum alerta, nenhum e-mail e nenhum religar ainda; o alerta só sai com 10 minutos fora. (antes: psql -c \"INSERT INTO estado_workflows (workflow, chave, valor) VALUES ('23_conexao', 'pag-ess', jsonb_build_object('falhas', 1, 'avisado', false, 'desde', '28/11/2026, 10:00:00', 'inicio', '2099-01-01T00:00:00.000Z'))\")",
+  "inicio": "Mudou a conexão?",
+  "itens": [
+    {
+      "data": "[]"
+    }
+  ],
+  "fixos": {
+    "Quem vigiar": [
+      {
+        "cliente_id": "pag-ess",
+        "nome": "Clínica Pagamento Essencial",
+        "instancia": "pag-ess",
+        "numero": "5548999990000",
+        "email": "ess@clinica.test",
+        "alerta": "",
+        "representante": "Dra. Ana",
+        "_conexao": {
+          "falhas": 1,
+          "avisado": false,
+          "desde": "28/11/2026, 10:00:00",
+          "inicio": "2099-01-01T00:00:00.000Z"
+        }
+      }
+    ],
+    "Estado (vigia)": [
+      {
+        "instance": {
+          "state": "connecting"
+        }
+      }
+    ]
+  },
+  "mostrar_corpo_http": true,
+  "_espera": [
+    "Banco depois:",
+    "\"falhas\":2"
+  ],
+  "_nao_espera": [
+    "Notificar (conexão)",
+    "instance/restart",
+    "Avisar a clínica"
+  ],
+  "_depois_sql": "SELECT valor FROM estado_workflows WHERE workflow = '23_conexao' AND chave = 'pag-ess'"
+}

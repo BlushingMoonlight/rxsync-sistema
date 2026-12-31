@@ -1,0 +1,23 @@
+{
+  "_sobre": "Workflow 13 (N-02, DEC-119): a secretária usa o assistente do painel. Esperado: o \"Achar cliente\" passa a sessão dela adiante (para o 24 aplicar o \"só o dono\" e registrar a pessoa), com o IP. (antes: psql -f scripts/cenarios/29_painel_dados.sql -f scripts/cenarios/29_equipe_dados.sql -c \"UPDATE cadastro SET plano = 'Gestao', assistente_dono_ativa = 'SIM', dono_pode_editar = 'SIM' WHERE cliente_id = 'CLI-PNL-A'\")",
+  "inicio": "Webhook (assistente)",
+  "itens": [
+    {
+      "body": {
+        "mensagem": "Qual é o meu plano?"
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-rxsync-painel": "5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e",
+        "x-real-ip": "10.0.0.9",
+        "user-agent": "Safari iPad"
+      }
+    }
+  ],
+  "ate": "Achar cliente",
+  "_espera": [
+    "\"ok\":true",
+    "\"sessao\":\"5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e\"",
+    "\"ip\":\"10.0.0.9\""
+  ]
+}

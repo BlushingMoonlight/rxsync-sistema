@@ -1,0 +1,85 @@
+{
+  "_sobre": "Workflow 24 (DEC-283, sql/137): a conta nova em teste, sem plano, escolhe o Gestão mensal com a Implantação completa e passa o CNPJ, a razão social e o endereço em Conta › Plano e pagamento › Escolher o plano. Esperado: o banco grava o plano, o valor da tabela precos (599), a implantação (999), o CNPJ só com dígitos, a razão social e o endereço, marca o pedido como o \"pagar o teste\" (o /cobrar-agora do 30 passa a valer por 15 minutos) e o 24 chama o 30; a página recebe \"Gerando o seu pagamento...\". (antes: psql -f scripts/cenarios/24_pagar_dados.sql)",
+  "_sessao": "CLI-PG-N",
+  "inicio": "Porteiro",
+  "itens": [
+    {
+      "body": {
+        "acao": "assinatura_escolher_plano",
+        "dados": {
+          "plano": "gestao",
+          "forma": "mensal",
+          "documento": "11.222.333/0001-81",
+          "nome": "Clínica Nova Inventada Ltda",
+          "cep": "80000-000",
+          "logradouro": "Rua Inventada",
+          "numero": "100",
+          "complemento": "sala 2",
+          "bairro": "Centro",
+          "cidade": "Curitiba",
+          "uf": "PR",
+          "implantacao": true
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
+      }
+    }
+  ],
+  "fixos": {
+    "Webhook": [
+      {
+        "body": {
+          "acao": "assinatura_escolher_plano",
+          "dados": {
+            "plano": "gestao",
+            "forma": "mensal",
+            "documento": "11.222.333/0001-81",
+            "nome": "Clínica Nova Inventada Ltda",
+            "cep": "80000-000",
+            "logradouro": "Rua Inventada",
+            "numero": "100",
+            "complemento": "sala 2",
+            "bairro": "Centro",
+            "cidade": "Curitiba",
+            "uf": "PR",
+            "implantacao": true
+          }
+        },
+        "headers": {
+          "x-rxsync-origem": "rxsync-site-2026",
+          "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
+        }
+      }
+    ]
+  },
+  "simular": {
+    "Pedir cobrança ao workflow 30": [
+      {}
+    ],
+    "Notificar (teste quer pagar)": [
+      {}
+    ]
+  },
+  "_depois_sql": "SELECT plano, valor_mensal, valor_setup, implantacao_completa, _ciclo, _forma_pagamento, _tipo_pessoa, cnpj, razao_social, _cep, endereco_faturamento, trial_aviso LIKE 'painel %' AS pedido, rx_cobrar_agora_pode(cliente_id) AS pode FROM cadastro WHERE cliente_id = 'CLI-PG-N'",
+  "_espera": [
+    "Gerando o seu pagamento",
+    "Pedir cobrança ao workflow 30",
+    "\"plano\":\"Gestao\"",
+    "\"valor_mensal\":\"599\"",
+    "\"valor_setup\":\"999\"",
+    "\"implantacao_completa\":\"SIM\"",
+    "\"_forma_pagamento\":\"mensal\"",
+    "\"_tipo_pessoa\":\"pj\"",
+    "\"cnpj\":\"11222333000181\"",
+    "\"razao_social\":\"Clínica Nova Inventada Ltda\"",
+    "\"_cep\":\"80000000\"",
+    "Rua Inventada, 100, sala 2, Centro, Curitiba/PR, CEP 80000-000",
+    "\"pedido\":true",
+    "\"pode\":true"
+  ],
+  "_nao_espera": [
+    "Responder plano recusado"
+  ]
+}

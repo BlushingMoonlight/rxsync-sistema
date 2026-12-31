@@ -1,0 +1,45 @@
+{
+  "_sobre": "Workflow 30 (#66, sql/062): aviso de pagamento confirmado com a central_config.asaas_ambiente = producao. Esperado: o \"Entender evento\" usa o endereço de produção do Asaas da RXSync (vindo do banco). (antes: psql -c \"INSERT INTO cadastro (cliente_id, email, status, ativo, modalidade, valor_mensal, asaas_valor, asaas_cliente_id) VALUES ('CLI-P', 'p@clinica.test', 'Aceite registrado', 'NAO', 'contratado', '299', '299', 'cus_9'); UPDATE central_config SET valor = 'producao' WHERE chave = 'asaas_ambiente'\")",
+  "inicio": "Ler cadastros (pagamento)",
+  "itens": [
+    {
+      "body": {
+        "event": "PAYMENT_CONFIRMED",
+        "payment": {
+          "id": "pay_10",
+          "customer": "cus_9",
+          "value": 299,
+          "originalValue": 299,
+          "billingType": "PIX",
+          "externalReference": "CLI-P"
+        }
+      },
+      "headers": {}
+    }
+  ],
+  "fixos": {
+    "Webhook (Asaas)": [
+      {
+        "body": {
+          "event": "PAYMENT_CONFIRMED",
+          "payment": {
+            "id": "pay_10",
+            "customer": "cus_9",
+            "value": 299,
+            "originalValue": 299,
+            "billingType": "PIX",
+            "externalReference": "CLI-P"
+          }
+        },
+        "headers": {}
+      }
+    ]
+  },
+  "ate": "Entender evento",
+  "_espera": [
+    "\"api\":\"https://api.asaas.com/v3\""
+  ],
+  "_nao_espera": [
+    "api-sandbox"
+  ]
+}

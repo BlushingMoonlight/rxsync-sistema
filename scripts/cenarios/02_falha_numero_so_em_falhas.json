@@ -1,0 +1,18 @@
+{
+  "_sobre": "Workflow 02 (DEC-346): o número \"(falha nº N)\" só liga o aviso a uma falha na categoria Falhas e quando a falha existe; em outra categoria, não liga. (antes: psql -c \"INSERT INTO central_falhas_estado (id, workflow, tipo) VALUES (7, '20 - Clientes - Contratar', 'erro')\")",
+  "inicio": "Aviso de outro workflow",
+  "itens": [
+    {
+      "categoria": "alertas",
+      "texto": "⚠️ Aviso qualquer (falha nº 7)"
+    }
+  ],
+  "_espera": [
+    "Gravar aviso (central)",
+    "Banco depois: [{\"linha\":\"alertas|sem falha\"}]"
+  ],
+  "_nao_espera": [
+    "❌ Erro"
+  ],
+  "_depois_sql": "SELECT concat_ws('|', categoria, COALESCE(falha_id::text, 'sem falha')) AS linha FROM central_avisos ORDER BY id DESC LIMIT 1"
+}

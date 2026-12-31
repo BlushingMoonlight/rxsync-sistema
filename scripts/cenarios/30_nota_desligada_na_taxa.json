@@ -1,0 +1,45 @@
+{
+  "_sobre": "Workflow 30 (DEC-517): a Implantação completa paga, com a nota desligada: o aviso sai e nenhuma nota é pedida. (antes: psql -c \"INSERT INTO cadastro (cliente_id, nome_exibicao, representante_nome, representante_cpf, email, plano, valor_mensal, ativo, status, modalidade, data_aceite, asaas_cliente_id) VALUES ('CLI-N', 'Clínica Nota', 'Ana Nota', '52998224725', 'nota@clinica.test', 'Essencial', '299', 'NAO', 'Aceite registrado', 'contratado', '2026-10-14 10:00:00', 'cus_n')\")",
+  "mostrar_corpo_http": true,
+  "seguir": true,
+  "inicio": "Ler cadastros (pagamento)",
+  "itens": [
+    {
+      "body": {
+        "event": "PAYMENT_RECEIVED",
+        "payment": {
+          "id": "pay_t",
+          "customer": "cus_n",
+          "value": 999,
+          "billingType": "PIX",
+          "externalReference": "taxa:CLI-N"
+        }
+      },
+      "headers": {}
+    }
+  ],
+  "fixos": {
+    "Webhook (Asaas)": [
+      {
+        "body": {
+          "event": "PAYMENT_RECEIVED",
+          "payment": {
+            "id": "pay_t",
+            "customer": "cus_n",
+            "value": 999,
+            "billingType": "PIX",
+            "externalReference": "taxa:CLI-N"
+          }
+        },
+        "headers": {}
+      }
+    ]
+  },
+  "_espera": [
+    "Implantação completa recebida"
+  ],
+  "_nao_espera": [
+    "/invoices",
+    "nbsCode"
+  ]
+}

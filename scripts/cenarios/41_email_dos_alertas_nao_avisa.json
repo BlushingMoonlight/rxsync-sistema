@@ -1,0 +1,34 @@
+{
+  "_sobre": "Workflow 41 (DEC-520): o e-mail de emergência do 01 volta pelo webhook do Resend, porque a caixa dos alertas é de um domínio nosso. Ele para no \"Filtrar e extrair ID\" e não vira aviso: sem laço.",
+  "inicio": "Webhook",
+  "itens": [
+    {
+      "body": {
+        "type": "email.received",
+        "data": {
+          "email_id": "em_8",
+          "to": [
+            "alertas@duartecavalheiro.com"
+          ],
+          "received_for": [
+            "alertas@duartecavalheiro.com"
+          ],
+          "from": "RXSync <contato@rxsync.com.br>",
+          "subject": "RXSync: 2 avisos",
+          "message_id": "<a@mail.exemplo.test>"
+        }
+      },
+      "headers": {}
+    }
+  ],
+  "seguir": true,
+  "_espera": [
+    "Filtrar e extrair ID"
+  ],
+  "_nao_espera": [
+    "❌ Erro",
+    "Buscar e-mail completo",
+    "sub-workflow 02",
+    "Chegou e-mail"
+  ]
+}

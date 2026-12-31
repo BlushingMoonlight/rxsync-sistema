@@ -1,0 +1,45 @@
+{
+  "_sobre": "Workflow 30 (DEC-517): a mesma taxa paga, com a nota ligada e completa (códigos inventados): a nota vai com os campos de 2027. (antes: psql -c \"INSERT INTO cadastro (cliente_id, nome_exibicao, representante_nome, representante_cpf, email, plano, valor_mensal, ativo, status, modalidade, data_aceite, asaas_cliente_id) VALUES ('CLI-N', 'Clínica Nota', 'Ana Nota', '52998224725', 'nota@clinica.test', 'Essencial', '299', 'NAO', 'Aceite registrado', 'contratado', '2026-10-14 10:00:00', 'cus_n')\" -c \"UPDATE nfse_config SET ativo = true, portal_nacional_pronto = true, simples_situacao = 'MEI', codigo_servico = '99.99.99', codigo_tributacao_nacional = '999999', codigo_nbs = '9.9999', ibs_cbs_situacao = '999', ibs_cbs_classificacao = '999999', ibs_cbs_indicador_operacao = '999999', iss_retido = false, iss = 0, pis = 0, cofins = 0, csll = 0, inss = 0, ir = 0\")",
+  "mostrar_corpo_http": true,
+  "seguir": true,
+  "inicio": "Ler cadastros (pagamento)",
+  "itens": [
+    {
+      "body": {
+        "event": "PAYMENT_RECEIVED",
+        "payment": {
+          "id": "pay_t",
+          "customer": "cus_n",
+          "value": 999,
+          "billingType": "PIX",
+          "externalReference": "taxa:CLI-N"
+        }
+      },
+      "headers": {}
+    }
+  ],
+  "fixos": {
+    "Webhook (Asaas)": [
+      {
+        "body": {
+          "event": "PAYMENT_RECEIVED",
+          "payment": {
+            "id": "pay_t",
+            "customer": "cus_n",
+            "value": 999,
+            "billingType": "PIX",
+            "externalReference": "taxa:CLI-N"
+          }
+        },
+        "headers": {}
+      }
+    ]
+  },
+  "_espera": [
+    "/invoices",
+    "\"payment\":\"pay_t\"",
+    "\"operationIndicatorCode\":\"999999\"",
+    "\"taxSituationCode\":\"999\""
+  ],
+  "_nao_espera": []
+}

@@ -1,0 +1,61 @@
+{
+  "_sobre": "Workflow 23 (DEC-393): a queda confirmada em close sem código de desconexão (a Evolution 2.3.8 desistiu de religar depois de uma queda curta de rede, o caso de 11/12/2026). Esperado: o connect uma vez, com o token da própria instância no cabeçalho apikey (nunca a credencial da chave geral); a Evolution responde sem QR (abrindo com a sessão guardada); o Jean é avisado de que a vigia pediu o connect; o e-mail à clínica espera a próxima checagem; nenhum restart nem logout. (antes: psql -c \"INSERT INTO estado_workflows (workflow, chave, valor) VALUES ('23_conexao', 'pag-ess', jsonb_build_object('falhas', 1, 'avisado', false, 'desde', '28/11/2026, 10:00:00'))\")",
+  "inicio": "Mudou a conexão?",
+  "itens": [
+    {
+      "data": "[{\"name\": \"pag-ess\", \"connectionStatus\": \"close\", \"token\": \"TOKEN-FALSO-DA-INSTANCIA\"}]"
+    }
+  ],
+  "fixos": {
+    "Quem vigiar": [
+      {
+        "cliente_id": "pag-ess",
+        "nome": "Clínica Pagamento Essencial",
+        "instancia": "pag-ess",
+        "numero": "5548999990000",
+        "email": "ess@clinica.test",
+        "alerta": "",
+        "representante": "Dra. Ana",
+        "_conexao": {
+          "falhas": 1,
+          "avisado": false,
+          "desde": "28/11/2026, 10:00:00"
+        }
+      }
+    ],
+    "Estado (vigia)": [
+      {
+        "instance": {
+          "state": "close"
+        }
+      }
+    ],
+    "Ler motivo (vigia)": [
+      {
+        "data": "[{\"name\": \"pag-ess\", \"connectionStatus\": \"close\", \"token\": \"TOKEN-FALSO-DA-INSTANCIA\"}]"
+      }
+    ]
+  },
+  "mostrar_corpo_http": true,
+  "_espera": [
+    "Retomar a sessão guardada",
+    "GET https://rxsync-evolution-93znus-2c5a61-187-127-49-110.sslip.io/instance/connect/pag-ess",
+    "apikey",
+    "Notificar (retomada)",
+    "A Evolution aceitou e está abrindo com a sessão guardada, sem QR",
+    "Banco depois: [{\"retomou\":\"true\",\"clinica\":\"false\"}]"
+  ],
+  "_nao_espera": [
+    "Avisar a clínica (WhatsApp caiu)",
+    "instance/restart",
+    "instance/logout"
+  ],
+  "simular": {
+    "Retomar a sessão guardada": [
+      {
+        "count": 0
+      }
+    ]
+  },
+  "_depois_sql": "SELECT valor->>'retomou' AS retomou, valor->>'clinica' AS clinica FROM estado_workflows WHERE workflow = '23_conexao' AND chave = 'pag-ess'"
+}

@@ -1,0 +1,44 @@
+{
+  "_sobre": "Workflow 10, remarcar_agendamento (A-04, DEC-122): a Bia quer passar a consulta das 10:00 para as 15:40 do dia 20, colada na do Caio (15:00 às 15:30), com intervalo de 30 minutos. Esperado: intervalo. (antes: psql -f scripts/cenarios/10_agenda_dados.sql)",
+  "inicio": "remarcar_agendamento",
+  "itens": [
+    {}
+  ],
+  "ate": "remarcar_agendamento",
+  "ia": {
+    "inicio_atual": "2030-01-15T10:00:00-03:00",
+    "inicio": "2030-01-20T15:40:00-03:00"
+  },
+  "fixos": {
+    "Ler cadastro": [
+      {
+        "cliente_id": "ag",
+        "fuso_horario": "America/Sao_Paulo",
+        "func_agendamento": "SIM",
+        "func_feriados": "NAO",
+        "func_briefing": "SIM",
+        "recursos": {}
+      }
+    ],
+    "Webhook": [
+      {
+        "body": {
+          "account": {
+            "id": 1
+          },
+          "conversation": {
+            "id": 5002,
+            "meta": {
+              "sender": {
+                "phone_number": "+5511987654321"
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "_espera": [
+    "\"resultado\":\"intervalo\""
+  ]
+}

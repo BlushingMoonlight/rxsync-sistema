@@ -1,0 +1,46 @@
+{
+  "_sobre": "Workflow 29 (sql/051): o dono convida uma pessoa para a equipe (DEC-115). Esperado: ok; o convite vai para o e-mail convidado; a pessoa entra na lista sem senha, como equipe, e o convite fica no registro com o dono. (antes: psql -f scripts/cenarios/29_painel_dados.sql -f scripts/cenarios/29_equipe_dados.sql)",
+  "inicio": "Webhook",
+  "itens": [
+    {
+      "body": {
+        "acao": "equipe_convidar",
+        "dados": {
+          "email": "Recepcao@Clinica-A.test"
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "user-agent": "Mozilla/5.0 (iPad; CPU OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Safari/605.1.15",
+        "x-rxsync-aparelho": "iPad",
+        "x-real-ip": "10.0.0.9",
+        "x-rxsync-painel": "abababababababababababababababababababababababababababababababab"
+      }
+    }
+  ],
+  "simular": {
+    "Mandar código por e-mail": [
+      {
+        "id": "email-simulado"
+      }
+    ],
+    "Mandar aviso por e-mail": [
+      {
+        "id": "email-simulado"
+      }
+    ],
+    "Notificar (entrada do painel)": [
+      {
+        "ok": true
+      }
+    ]
+  },
+  "_espera": [
+    "\"ok\":true",
+    "Convite enviado para recepcao@clinica-a.test",
+    "\"para\":\"recepcao@clinica-a.test\"",
+    "\"pessoa\":true,\"papel\":\"equipe\",\"sem_senha\":true,\"registro\":\"1\""
+  ],
+  "_depois_sql": "SELECT (SELECT count(*) = 1 FROM painel_usuarios WHERE email = 'recepcao@clinica-a.test') AS pessoa, (SELECT papel FROM painel_usuarios WHERE email = 'recepcao@clinica-a.test') AS papel, (SELECT senha_hash IS NULL FROM painel_usuarios WHERE email = 'recepcao@clinica-a.test') AS sem_senha, (SELECT count(*) FROM painel_registro r JOIN painel_usuarios u ON u.id = r.usuario_id WHERE r.evento = 'equipe_convite' AND u.papel = 'dono') AS registro",
+  "ate": "Executar ação"
+}

@@ -1,0 +1,28 @@
+{
+  "_sobre": "Workflow 30 (DEC-500): o e-mail do link de pagamento escreve \"a assistente da Clínica ...\", pela regra única. Dados inventados.",
+  "inicio": "Montar e-mail",
+  "itens": [
+    {
+      "representante": "Ana Exemplo",
+      "vencimento": "2026-11-10",
+      "total": "299,00",
+      "suspende_em": "25/11/2026",
+      "link": "https://exemplo.test/pagar",
+      "tipo": "contrato",
+      "cliente_id": "art-cli",
+      "nome_exibicao": "Clínica Bem Estar",
+      "plano": "Gestão",
+      "descricao_ciclo": "mensal",
+      "valor": 299,
+      "taxa_valor": 0,
+      "ciclo_asaas": "MONTHLY"
+    }
+  ],
+  "ate": "Montar e-mail",
+  "_espera": [
+    "implantação da assistente da Clínica Bem Estar, pague a primeira mensalidade"
+  ],
+  "_nao_espera": [
+    "de Clínica"
+  ]
+}

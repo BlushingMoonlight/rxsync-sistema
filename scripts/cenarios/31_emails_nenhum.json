@@ -1,0 +1,16 @@
+{
+  "_sobre": "Workflow 31 (DEC-462): sem e-mail parado (o normal, e o estado logo depois da publicação). Esperado: a rodada lê e acaba; nada sai a ninguém.",
+  "inicio": "Pegar e-mails que não saíram",
+  "itens": [
+    {}
+  ],
+  "seguir": true,
+  "_espera": [
+    "Caminho: Pegar e-mails que não saíram"
+  ],
+  "_nao_espera": [
+    "Tentar o e-mail de novo",
+    "Notificar",
+    "api.resend.com"
+  ]
+}

@@ -1,0 +1,130 @@
+{
+  "_sobre": "Workflow 10, Preparar a resposta (DEC-307): a outra resposta pedida à IA repetiu a frase de novo, sem ferramenta, com o pedido ainda com a equipe. Esperado: a frase igual sai e, como nada sobrou, vai a variação curta que ainda não saiu nesta conversa (a primeira da lista já saiu, então vai a segunda); nunca a mesma frase. Dados inventados.",
+  "inicio": "Preparar a resposta",
+  "itens": [
+    {
+      "seguir": true
+    }
+  ],
+  "mostrar_corpo_http": true,
+  "fixos": {
+    "Webhook": [
+      {
+        "body": {
+          "event": "message_created",
+          "message_type": "incoming",
+          "id": 9303,
+          "content": "Alguém vai me responder?",
+          "account": {
+            "id": 1
+          },
+          "inbox": {
+            "id": 7701
+          },
+          "conversation": {
+            "id": 5301,
+            "inbox_id": 7701,
+            "meta": {
+              "assignee": null,
+              "sender": {
+                "phone_number": "+5547999990003",
+                "name": "Paciente Inventada"
+              }
+            }
+          },
+          "sender": {
+            "phone_number": "+5547999990003",
+            "name": "Paciente Inventada"
+          }
+        }
+      }
+    ],
+    "Ler cadastro": [
+      {
+        "cliente_id": "CLI-RUB",
+        "nome_exibicao": "Clínica Inventada",
+        "saudacao": "Olá! Aqui é a Rúbia, da Clínica Inventada.",
+        "resposta_urgencia": "Procure agora o pronto-socorro mais próximo ou ligue 192.",
+        "recursos": {}
+      }
+    ],
+    "Montar": [
+      {
+        "historico": "...",
+        "faq": "",
+        "ultima_pergunta_txt": "",
+        "apresentacao": "Oi, aqui é a Rúbia, assistente virtual da Clínica Inventada.",
+        "nome_assistente": "Rúbia",
+        "primeira": false,
+        "inicio_conversa": "@EPOCHH-2@",
+        "chamado_aberto": true
+      }
+    ],
+    "Resolver mensagem": [
+      {
+        "mensagem_final": "Alguém vai me responder?"
+      }
+    ],
+    "Conferir antes de enviar": [
+      {
+        "payload": [
+          {
+            "id": 8002,
+            "message_type": 1,
+            "private": false,
+            "created_at": "@EPOCHH-1@",
+            "content": "Anotei isso também. Já está com a equipe, que te responde por aqui.",
+            "sender": {
+              "type": "user",
+              "name": "Assistente RXSync"
+            }
+          },
+          {
+            "id": 9302,
+            "message_type": 0,
+            "private": false,
+            "created_at": "@EPOCHH-1@",
+            "content": "Obrigada"
+          },
+          {
+            "id": 8003,
+            "message_type": 1,
+            "private": false,
+            "created_at": "@EPOCHH-1@",
+            "content": "A equipe já foi avisada e responde assim que possível.",
+            "sender": {
+              "type": "user",
+              "name": "Assistente RXSync"
+            }
+          },
+          {
+            "id": 9303,
+            "message_type": 0,
+            "private": false,
+            "created_at": "@EPOCHH-0@",
+            "content": "Alguém vai me responder?"
+          }
+        ]
+      }
+    ],
+    "Agente IA": [
+      {
+        "output": "A equipe já foi avisada e responde assim que possível.",
+        "intermediateSteps": []
+      }
+    ],
+    "Pedir outra resposta": [
+      {
+        "aviso_repeticao": "..."
+      }
+    ]
+  },
+  "ate": "Juntar os balões",
+  "_espera": [
+    "\"content\":\"Certo, juntei isso ao seu pedido. A equipe te responde por aqui.\""
+  ],
+  "_nao_espera": [
+    "\"content\":\"A equipe já foi avisada e responde assim que possível.\"",
+    "\"content\":\"Anotei isso também"
+  ]
+}

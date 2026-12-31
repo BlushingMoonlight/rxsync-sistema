@@ -1,0 +1,32 @@
+{
+  "_sobre": "Workflow 10 (N-53): PDF no endereço antigo do Chatwoot (app.rxsync.com.br), que saiu no fim da Fase 4 (DEC-236, PR 6 do plano). Esperado: ignorado, sem leitura.",
+  "inicio": "Detectar áudio",
+  "itens": [
+    {}
+  ],
+  "ate": "Detectar áudio",
+  "fixos": {
+    "Webhook": [
+      {
+        "body": {
+          "content": "",
+          "attachments": [
+            {
+              "file_type": "file",
+              "data_url": "https://app.rxsync.com.br/rails/active_storage/blobs/redirect/abc/exame.pdf",
+              "extension": "pdf",
+              "file_size": 1000
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "_espera": [
+    "\"temDoc\":false",
+    "\"anexoIgnorado\":true"
+  ],
+  "_nao_espera": [
+    "\"docUrl\""
+  ]
+}

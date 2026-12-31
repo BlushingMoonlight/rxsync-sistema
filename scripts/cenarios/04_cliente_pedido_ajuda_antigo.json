@@ -1,0 +1,26 @@
+{
+ "_sobre": "Workflow 04 · ficha da clínica (sql/071, S9 da #203): o pedido de ajuda para configurar a agenda (o aviso ajuda_agenda que o 02 guarda) de mais de 30 dias não aparece na ficha (pedido_ajuda_agenda vazio). (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql -c \"INSERT INTO central_avisos (categoria, tipo, cliente_id, recebido_em) VALUES ('suporte', 'ajuda_agenda', 'CLI-TESTE-ESS', '2026-10-27 10:30-03'), ('suporte', 'ajuda_agenda', 'CLI-TESTE-GES', now() - interval '40 days')\")",
+ "_espera": [
+  "\"pedido_ajuda_agenda\":null"
+ ],
+ "_nao_espera": [],
+ "inicio": "Webhook (central)",
+ "itens": [
+  {
+   "body": {
+    "acao": "cliente",
+    "dados": {
+     "cliente_id": "CLI-TESTE-GES"
+    }
+   },
+   "headers": {
+    "x-rxsync-origem": "rxsync-site-2026",
+    "user-agent": "Mozilla/5.0 (Macintosh) Safari/605.1.15",
+    "x-rxsync-aparelho": "iPad",
+    "x-real-ip": "10.0.0.1",
+    "x-rxsync-sessao": "1111111111111111111111111111111111111111111111111111111111111111"
+   }
+  }
+ ],
+ "seguir": true
+}

@@ -1,0 +1,135 @@
+{
+ "_sobre": "DEC-320 (risco 1 da DEC-313): a consulta cancelada de uma linha antiga, sem a hora do cancelamento (alterado_em vazio) e sem a reserva ligada, é excluída pela equipe. Depois da exclusão, o paciente marca de novo no Reservio, no mesmo horário e com o mesmo telefone: a reserva nova entra como consulta nova confirmada e nenhuma tarefa \"Cancele no Reservio\" abre. Antes, a guardada sem a hora (cancelado_em vazio) segurava toda reserva daquele início e telefone: a consulta nova não entrava e a equipe recebia a tarefa de cancelar uma reserva de verdade (antes: psql -f scripts/cenarios/12_reservio_dados.sql -c \"UPDATE agendamentos SET status = 'cancelado', alterado_por = 'ia', externo_aviso = NULL, externo_id = NULL, externo_plataforma = NULL, externo_evento_id = NULL, criado_em = now() - interval '5 days', alterado_em = NULL WHERE id = 9901\" -c \"DELETE FROM agendamentos WHERE id = 9901\")",
+ "inicio": "A cada 2 minutos",
+ "itens": [
+  {}
+ ],
+ "seguir": true,
+ "http": {
+  "GET /v2/businesses/b1/bookings?sort=-createdAt&include=event,client": {
+   "statusCode": 200,
+   "body": {
+    "data": [],
+    "included": [],
+    "links": {
+     "next": null
+    }
+   }
+  },
+  "GET /v2/businesses/b1/events?sort=-start": {
+   "statusCode": 200,
+   "body": {
+    "data": [
+     {
+      "type": "event",
+      "id": "ev-bk-nova",
+      "attributes": {
+       "start": "@DIA+1@T09:00:00-03:00",
+       "end": "@DIA+1@T09:40:00-03:00",
+       "eventType": "appointment"
+      },
+      "relationships": {
+       "resource": {
+        "data": {
+         "type": "resource",
+         "id": "r1"
+        }
+       },
+       "service": {
+        "data": {
+         "type": "service",
+         "id": "s40"
+        }
+       }
+      }
+     }
+    ],
+    "included": [],
+    "links": {
+     "next": null
+    }
+   }
+  },
+  "GET /v2/businesses/b1/bookings?filter[booking.event.id]=ev-bk-nova&include=event,client": {
+   "statusCode": 200,
+   "body": {
+    "data": [
+     {
+      "id": "bk-nova",
+      "type": "booking",
+      "attributes": {
+       "state": "confirmed",
+       "createdAt": "@DIA+0@T10:00:00Z",
+       "updatedAt": null,
+       "note": ""
+      },
+      "relationships": {
+       "event": {
+        "data": {
+         "type": "event",
+         "id": "ev-bk-nova"
+        }
+       },
+       "client": {
+        "data": {
+         "type": "client",
+         "id": "cl-old"
+        }
+       }
+      }
+     }
+    ],
+    "included": [
+     {
+      "type": "event",
+      "id": "ev-bk-nova",
+      "attributes": {
+       "start": "@DIA+1@T09:00:00-03:00",
+       "end": "@DIA+1@T09:40:00-03:00",
+       "eventType": "appointment"
+      },
+      "relationships": {
+       "resource": {
+        "data": {
+         "type": "resource",
+         "id": "r1"
+        }
+       },
+       "service": {
+        "data": {
+         "type": "service",
+         "id": "s40"
+        }
+       }
+      }
+     },
+     {
+      "type": "client",
+      "id": "cl-old",
+      "attributes": {
+       "name": "Paciente Teste",
+       "phone": "+55 48 98888-7777"
+      }
+     }
+    ],
+    "links": {
+     "next": null
+    }
+   }
+  }
+ },
+ "_depois_sql": "SELECT (SELECT json_agg(json_build_object('eid', externo_id, 'cancelado_em', cancelado_em IS NOT NULL)) FROM integracao_reservas_excluidas WHERE cliente_id = 'rsv-cli') AS excl, (SELECT json_agg(json_build_object('tipo', tipo, 'eid', externo_id, 'resolvida', resolvido_em IS NOT NULL) ORDER BY id) FROM integracao_pendencias WHERE cliente_id = 'rsv-cli') AS pend, (SELECT json_agg(json_build_object('id', id, 'eid', externo_id, 'st', status) ORDER BY id) FROM agendamentos WHERE cliente_id = 'rsv-cli' AND COALESCE(servico, '') <> 'BLOQUEIO') AS consultas",
+ "_espera": [
+  "\"eid\":\"bk-nova\",\"st\":\"confirmado\"",
+  "\"pend\":null",
+  "\"excl\":[{\"eid\":null,\"cancelado_em\":true}]"
+ ],
+ "_nao_espera": [
+  "\"tipo\":\"cancelar\"",
+  "\"eid\":\"bk-nova\",\"cancelado_em\""
+ ],
+ "_ambiente": {
+  "SIMULAR_AGORA": "@DIA+0@T12:00:00-03:00"
+ },
+ "mostrar_corpo_http": true
+}

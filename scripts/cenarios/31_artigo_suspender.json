@@ -1,0 +1,27 @@
+{
+  "_sobre": "Workflow 31 (DEC-500): o e-mail da assinatura escreve \"a assistente da Clínica ...\", pela regra única. Dados inventados.",
+  "inicio": "E-mail de suspensão",
+  "itens": [
+    {}
+  ],
+  "fixos": {
+    "O que fazer?": [
+      {
+        "representante": "Ana Exemplo",
+        "vencimento": "2026-11-10",
+        "total": "299,00",
+        "suspende_em": "25/11/2026",
+        "link": "https://exemplo.test/pagar",
+        "acao": "suspender",
+        "nome_exibicao": "Clínica Bem Estar"
+      }
+    ]
+  },
+  "ate": "E-mail de suspensão",
+  "_espera": [
+    "a assistente da Clínica Bem Estar foi suspensa hoje."
+  ],
+  "_nao_espera": [
+    "de Clínica"
+  ]
+}

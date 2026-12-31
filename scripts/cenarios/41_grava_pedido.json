@@ -1,0 +1,31 @@
+{
+  "_sobre": "Workflow 41 com o banco ligado: Notificar (só o aviso, sem dados), depois Gravar pedido (telefone só com dígitos), Gravou? (sim) e a resposta {ok: true}. Confira: SELECT * FROM pedidos_demonstracao;",
+  "inicio": "Webhook (formulário do site)",
+  "itens": [
+    {
+      "body": {
+        "nome": "Teste Central",
+        "clinica": "Clínica Exemplo",
+        "email": "teste@exemplo.com",
+        "telefone": "(48) 99999-0000",
+        "software_gestao": "Nenhum",
+        "plano_interesse": "Gestão"
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026"
+      }
+    }
+  ],
+  "mostrar_corpo_http": true,
+  "_espera": [
+    "Notificar (pedido de demonstração) (simulado) → Gravar pedido (central) → Gravou? [saída 0] → Responder formulário",
+    "\"texto\":\"📋 Novo pedido de demonstração, veja na Central › Leads\"}",
+    "Resposta: {\"ok\":true}",
+    "Banco depois: [{\"telefone\":\"48999990000\"}]"
+  ],
+  "_nao_espera": [
+    "teste@exemplo.com",
+    "wa.me"
+  ],
+  "_depois_sql": "SELECT telefone FROM pedidos_demonstracao"
+}

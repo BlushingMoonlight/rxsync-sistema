@@ -1,0 +1,45 @@
+{
+  "_sobre": "Workflow 10, cancelar_agendamento (A-02, DEC-122): quem escreve da conversa 5009, com outro número, sabe o dia e a hora da consulta da Bia (9701) e pede para cancelar. Esperado: nada cancelado (o telefone vem do WhatsApp, nunca da IA) e a 9701 continua confirmada. (antes: psql -f scripts/cenarios/10_agenda_dados.sql)",
+  "inicio": "cancelar_agendamento",
+  "itens": [
+    {}
+  ],
+  "ate": "cancelar_agendamento",
+  "ia": {
+    "inicio": "2030-01-15T10:00:00-03:00"
+  },
+  "fixos": {
+    "Ler cadastro": [
+      {
+        "cliente_id": "ag",
+        "fuso_horario": "America/Sao_Paulo",
+        "func_agendamento": "SIM",
+        "func_feriados": "NAO",
+        "func_briefing": "SIM",
+        "recursos": {}
+      }
+    ],
+    "Webhook": [
+      {
+        "body": {
+          "account": {
+            "id": 1
+          },
+          "conversation": {
+            "id": 5009,
+            "meta": {
+              "sender": {
+                "phone_number": "+5511900001111"
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "_espera": [
+    "\"cancelados\":0",
+    "Banco depois: [{\"status\":\"confirmado\"}]"
+  ],
+  "_depois_sql": "SELECT status FROM agendamentos WHERE id = 9701"
+}

@@ -1,0 +1,26 @@
+{
+  "_sobre": "Workflow 13 (DEC-209), tipo NÚMERO: a duração da consulta vai de 30 para 45. Esperado: proposta com 30 → 45; texto que não é número é outro cenário. (antes: psql -f scripts/cenarios/29_painel_dados.sql -f scripts/cenarios/13_ajustes_dados.sql)",
+  "inicio": "Ferramenta do assistente",
+  "itens": [
+    {
+      "acao": "propor_ajuste",
+      "dados": {
+        "ajuste": "Duração da consulta",
+        "valor": "45"
+      },
+      "cliente_id": "CLI-PNL-A",
+      "sessao": "abababababababababababababababababababababababababababababababab",
+      "ip": "",
+      "nav": "",
+      "rodada": "rodada-aaaa-0001"
+    }
+  ],
+  "ate": "Devolver proposta",
+  "_espera": [
+    "\"ok\":true",
+    "\"antes\":\"30\"",
+    "\"depois\":\"45\"",
+    "aberta:salvar:{\\\"duracao_padrao_min\\\": \\\"45\\\"}"
+  ],
+  "_depois_sql": "SELECT (SELECT servicos FROM cadastro WHERE cliente_id = 'CLI-PNL-A') AS servicos, (SELECT string_agg(situacao || ':' || acao || ':' || dados::text, ';' ORDER BY id) FROM assistente_propostas) AS propostas"
+}

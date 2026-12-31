@@ -1,0 +1,27 @@
+{
+  "_sobre": "Workflow 24 (DEC-212, sql/100): o painel só entra pela sessão. Um pedido só com o token do painel no corpo (sem a sessão) é recusado no Porteiro, com \"entrar\", antes de chegar ao banco; nada é aberto e nada entra no registro. (antes: psql -f scripts/cenarios/29_painel_dados.sql)",
+  "inicio": "Webhook",
+  "itens": [
+    {
+      "body": {
+        "acao": "abrir",
+        "token": "PnlAabcdefghijkmnopqrstuvwxy",
+        "dados": {}
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-real-ip": "10.0.0.1"
+      }
+    }
+  ],
+  "_espera": [
+    "\"entrar\":true",
+    "Entre no painel com o seu e-mail e a senha",
+    "\"registros\":0"
+  ],
+  "_nao_espera": [
+    "\"editaveis\"",
+    "Clínica Painel A"
+  ],
+  "_depois_sql": "SELECT count(*)::int AS registros FROM painel_registro WHERE evento = 'acao'"
+}

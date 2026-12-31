@@ -1,0 +1,15 @@
+{
+  "_sobre": "Workflow 02 (DEC-504): o aviso \"👋 Saiu do teste\" do 44 entra na Central com o tipo \"saiu_do_teste\".",
+  "inicio": "Aviso de outro workflow",
+  "itens": [
+    {
+      "categoria": "alertas",
+      "texto": "👋 Saiu do teste: Clínica Inventada (CLI-1)\n\nApagou a conta em 27/12 às 10:48. Só criou a conta.\nEstá na Central, em Leads, na coluna Saiu do teste."
+    }
+  ],
+  "ate": "Resumir aviso (central)",
+  "_espera": [
+    "\"tipo\":\"saiu_do_teste\"",
+    "\"cliente_id\":\"CLI-1\""
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "_sobre": "Workflow 25 (DEC-166, sql/068): o resumo de hoje já saiu. Esperado: não sai de novo. (antes: psql -c \"UPDATE estado_workflows SET valor = jsonb_build_object('em', now() - interval '30 days') WHERE workflow = 'teste_gestao' AND chave = 'desde'; INSERT INTO cadastro (cliente_id, email, nome_exibicao, representante_nome, status, ativo, modalidade, plano, valor_mensal, valor_setup, data_aceite, data_golive, trial_fim, trial_aviso) VALUES ('CLI-JE', 'cli-je@clinica.test', 'Clínica CLI-JE', 'Ana Souza', 'Ativo', 'SIM', 'teste', 'Essencial', '299', '999', to_char((now() AT TIME ZONE 'America/Sao_Paulo')::date - 3, 'YYYY-MM-DD') || ' 10:00:00', to_char((now() AT TIME ZONE 'America/Sao_Paulo')::date - 2, 'YYYY-MM-DD'), to_char((now() AT TIME ZONE 'America/Sao_Paulo')::date + 5, 'YYYY-MM-DD'), ''); INSERT INTO estado_workflows (workflow, chave, valor) VALUES ('25_jornada', 'CLI-JE', jsonb_build_object('resumo', to_char((now() AT TIME ZONE 'America/Sao_Paulo')::date, 'YYYY-MM-DD')))\")",
+  "inicio": "Ler cadastros",
+  "itens": [
+    {}
+  ],
+  "ate": "Classificar",
+  "_espera": [
+    "Saída de \"Classificar\" (0 item(ns))"
+  ],
+  "_nao_espera": [
+    "\"acao\":\"jornada\""
+  ],
+  "_ambiente": {
+    "SIMULAR_AGORA": "09:00"
+  }
+}

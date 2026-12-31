@@ -1,0 +1,44 @@
+{
+  "_sobre": "Workflow 24 (DEC-139, C-05): o dono tenta salvar \"contato-sem-arroba\" como e-mail da conta: recusado (antes, \"Salvo!\"). (antes: psql -f scripts/cenarios/29_painel_dados.sql -f scripts/cenarios/29_equipe_dados.sql)",
+  "inicio": "Webhook",
+  "itens": [
+    {
+      "body": {
+        "acao": "salvar",
+        "dados": {
+          "email": "contato-sem-arroba"
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-real-ip": "10.0.0.9",
+        "user-agent": "Safari iPad",
+        "x-rxsync-painel": "abababababababababababababababababababababababababababababababab"
+      }
+    }
+  ],
+  "simular": {
+    "Notificar (alteração)": [
+      {
+        "ok": true
+      }
+    ],
+    "Notificar (ajuda com agenda)": [
+      {
+        "ok": true
+      }
+    ],
+    "Atualizar e-mail no Asaas": [
+      {
+        "ok": true
+      }
+    ]
+  },
+  "_espera": [
+    "\"ok\":false",
+    "Confira o e-mail da conta"
+  ],
+  "_nao_espera": [
+    "\"email\":\"contato-sem-arroba\""
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "_sobre": "Workflow 23 (DEC-243): o qr_nao_veio pelo link de conexão (o conectar.html), e não pela sessão do painel. Esperado: recusado, sem alerta ao Jean. (antes: psql -f scripts/cenarios/23_conexao_dados.sql)",
+  "inicio": "Webhook",
+  "itens": [
+    {
+      "body": {
+        "acao": "qr_nao_veio",
+        "token": "CnxVivoabcdefghijkmnopqrstuv"
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-real-ip": "10.0.0.1"
+      }
+    }
+  ],
+  "simular": {
+    "Notificar (código não veio)": [
+      {
+        "ok": true
+      }
+    ]
+  },
+  "_espera": [
+    "só do painel"
+  ],
+  "_nao_espera": [
+    "Notificar (código não veio)",
+    "\"avisado\""
+  ]
+}

@@ -1,0 +1,61 @@
+{
+  "_sobre": "Workflow 24 com o Reservio (DEC-248, sql/118): a Nova consulta do painel sem o serviço do Reservio (hora à mão) não é gravada. (antes: psql -f scripts/cenarios/12_reservio_dados.sql)",
+  "_sessao": "rsv-cli",
+  "inicio": "Porteiro",
+  "itens": [
+    {
+      "body": {
+        "acao": "agenda_criar",
+        "dados": {
+          "nome_paciente": "Pedro Alves",
+          "telefone_paciente": "48966665555",
+          "servico": "Retorno presencial",
+          "inicio": "@DIA+1@T15:00:00-03:00",
+          "fim": "@DIA+1@T15:30:00-03:00",
+          "forcar": false
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
+      }
+    }
+  ],
+  "ate": "Agenda Postgres",
+  "fixos": {
+    "Webhook": [
+      {
+        "body": {
+          "acao": "agenda_criar",
+          "dados": {
+            "nome_paciente": "Pedro Alves",
+            "telefone_paciente": "48966665555",
+            "servico": "Retorno presencial",
+            "inicio": "@DIA+1@T15:00:00-03:00",
+            "fim": "@DIA+1@T15:30:00-03:00",
+            "forcar": false
+          }
+        },
+        "headers": {
+          "x-rxsync-origem": "rxsync-site-2026",
+          "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
+        }
+      }
+    ]
+  },
+  "_espera": [
+    "\"erro\":\"reservio_servico\"",
+    "\"novas\":\"0\""
+  ],
+  "_ambiente": {
+    "SIMULAR_AGORA": "@DIA+0@T12:00:00-03:00"
+  },
+  "simular": {
+    "Levar ao Reservio (12)": [
+      {
+        "ok": true
+      }
+    ]
+  },
+  "_depois_sql": "SELECT count(*) AS novas FROM agendamentos WHERE cliente_id = 'rsv-cli' AND nome_paciente = 'Pedro Alves'"
+}

@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Issues abertas
+    url: https://github.com/BlushingMoonlight/rxsync-sistema/issues
+    about: Antes de criar, veja se a Issue já existe.
+  - name: Registro de decisões
+    url: https://github.com/BlushingMoonlight/rxsync-sistema/blob/main/docs/decisoes.md
+    about: Decisões já tomadas (DEC-001…).

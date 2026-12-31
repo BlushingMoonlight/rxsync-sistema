@@ -1,0 +1,46 @@
+{
+  "_sobre": "Workflow 29 (sql/060, #184, DEC-136): o dono vê Conta › Acessos recentes: entradas, a pausa da equipe e quem fez, sem o IP. (antes: psql -f scripts/cenarios/29_painel_dados.sql -f scripts/cenarios/29_equipe_dados.sql -c \"INSERT INTO painel_registro (evento, usuario_id, cliente_id, ip, navegador) SELECT 'assistente_pausada', id, cliente_id, '200.1.2.3', 'iPad · Safari' FROM painel_usuarios WHERE email = 'sec@clinica-a.test'\")",
+  "inicio": "Webhook",
+  "itens": [
+    {
+      "body": {
+        "acao": "acessos_recentes",
+        "dados": {}
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "user-agent": "Mozilla/5.0 (iPad; CPU OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Safari/605.1.15",
+        "x-rxsync-aparelho": "iPad",
+        "x-real-ip": "10.0.0.9",
+        "x-rxsync-painel": "abababababababababababababababababababababababababababababababab"
+      }
+    }
+  ],
+  "simular": {
+    "Mandar código por e-mail": [
+      {
+        "id": "email-simulado"
+      }
+    ],
+    "Mandar aviso por e-mail": [
+      {
+        "id": "email-simulado"
+      }
+    ],
+    "Notificar (entrada do painel)": [
+      {
+        "ok": true
+      }
+    ]
+  },
+  "_espera": [
+    "\"ok\":true",
+    "Pausou a assistente",
+    "equipe · ",
+    "iPad · Safari"
+  ],
+  "_nao_espera": [
+    "200.1.2.3",
+    "\"ip\""
+  ]
+}

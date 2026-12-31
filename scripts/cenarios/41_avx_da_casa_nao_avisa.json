@@ -1,0 +1,32 @@
+{
+  "_sobre": "Workflow 41, DEC-445: o que sai dos domínios da casa não avisa.",
+  "inicio": "Webhook",
+  "itens": [
+    {
+      "body": {
+        "type": "email.received",
+        "data": {
+          "email_id": "em_6",
+          "to": [
+            "sac@avxautomacao.com.br"
+          ],
+          "from": "contato@rxsync.com.br",
+          "subject": "Oi",
+          "message_id": "<a@mail.exemplo.test>"
+        }
+      },
+      "headers": {}
+    }
+  ],
+  "seguir": true,
+  "mostrar_corpo_http": true,
+  "_espera": [
+    "Juntar e-mails da AVX"
+  ],
+  "_nao_espera": [
+    "Buscar e-mail completo",
+    "Notificar (e-mail recebido)",
+    "HTTP simulado",
+    "Notificar (e-mail da AVX)"
+  ]
+}

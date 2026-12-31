@@ -1,0 +1,15 @@
+{
+  "_sobre": "Workflow 02 (sql/298, DEC-520): o aviso do 10 que não chegou à clínica, com \"URGÊNCIA\", vira \"urgencia_nao_chegou\".",
+  "inicio": "Aviso de outro workflow",
+  "itens": [
+    {
+      "categoria": "alertas",
+      "texto": "⚠️ Aviso de URGÊNCIA NÃO chegou à clínica\n\nClínica Inventada (CLI-007)\nNúmero de aviso: vazio (whatsapp_alerta)\nConversa: 41"
+    }
+  ],
+  "ate": "Resumir aviso (central)",
+  "_espera": [
+    "\"tipo\":\"urgencia_nao_chegou\"",
+    "Conversa: 41"
+  ]
+}

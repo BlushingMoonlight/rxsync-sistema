@@ -1,0 +1,32 @@
+{
+  "_sobre": "Workflow 10 (N-53): áudio no endereço antigo do Chatwoot (app.rxsync.com.br), que saiu no fim da Fase 4 (DEC-236, PR 6 do plano). Esperado: o anexo é ignorado; nada é baixado nem vai à OpenAI.",
+  "inicio": "Detectar áudio",
+  "itens": [
+    {}
+  ],
+  "ate": "Detectar áudio",
+  "fixos": {
+    "Webhook": [
+      {
+        "body": {
+          "content": "",
+          "attachments": [
+            {
+              "file_type": "audio",
+              "data_url": "https://app.rxsync.com.br/rails/active_storage/blobs/redirect/abc/audio.ogg",
+              "extension": "ogg",
+              "file_size": 1000
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "_espera": [
+    "\"temAudio\":false",
+    "\"anexoIgnorado\":true"
+  ],
+  "_nao_espera": [
+    "\"audioUrl\""
+  ]
+}

@@ -1,0 +1,610 @@
+{
+  "id": "pubF4BPB0YOKTO9O",
+  "name": "03 - Sistema - Limpeza de dados",
+  "active": true,
+  "nodes": [
+    {
+      "id": "b2564a58-e70d-4b75-aa52-baf95d40e58d",
+      "name": "Todo dia às 3h13",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "13 3 * * *"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "46b3e375-f0e3-42e8-a1cd-2ea17b5b7dc5",
+      "name": "Apagar respostas da pré-consulta",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "onError": "continueErrorOutput",
+      "position": [
+        224,
+        0
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Limpeza da pré-consulta (Lote 4): 90 dias depois do início da consulta, apaga as respostas guardadas e o trecho\n-- \"Pré-consulta: ...\" que criar_agendamento e aceitar_vaga (workflow 10) põem no fim do briefing. Vale para todas as\n-- clínicas, qualquer plano, com o botão ligado ou não. Só mexe nas consultas que têm respostas guardadas (as únicas\n-- que receberam o trecho). O corte começa na PRIMEIRA ocorrência de \"Pré-consulta: \" (no começo do briefing ou depois\n-- de um espaço) e vai até o fim; o que vem antes fica igual. Tudo numa operação só: rodar de novo não muda nada.\nWITH velhas AS (\n  SELECT DISTINCT r.agendamento_id AS id\n  FROM respostas_preconsulta r JOIN agendamentos a ON a.id = r.agendamento_id\n  WHERE a.inicio < now() - interval '90 days'\n), cortados AS (\n  UPDATE agendamentos a SET briefing = rtrim(regexp_replace(a.briefing, '(^|\\s)Pré-consulta: .*$', ''))\n  FROM velhas v\n  WHERE a.id = v.id AND a.briefing ~ '(^|\\s)Pré-consulta: '\n  RETURNING a.id\n), apagadas AS (\n  DELETE FROM respostas_preconsulta r\n  WHERE r.agendamento_id IN (SELECT id FROM velhas)\n     -- Resposta sem consulta ligada (não deveria existir): sai 90 dias depois de respondida.\n     OR (r.agendamento_id IS NULL AND r.respondido_em < now() - interval '90 days')\n  RETURNING r.id\n)\nSELECT (SELECT count(*) FROM velhas) AS consultas, (SELECT count(*) FROM cortados) AS resumos_cortados,\n       (SELECT count(*) FROM apagadas) AS respostas_apagadas;",
+        "options": {}
+      },
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
+    },
+    {
+      "id": "743ae5be-3c0c-4885-88a3-209d38c79433",
+      "name": "Apagar registro de uso da API",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "onError": "continueErrorOutput",
+      "position": [
+        224,
+        200
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Registro de uso da API (Lote 5, workflow 26): apagado 90 dias depois da chamada.\nWITH apagados AS (DELETE FROM api_uso WHERE criado_em < now() - interval '90 days' RETURNING id)\nSELECT count(*) AS usos_apagados FROM apagados;",
+        "options": {}
+      },
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
+    },
+    {
+      "id": "aa6c0f86-33a3-4892-b367-1540ff9b8b20",
+      "name": "Apagar registro de avisos",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "onError": "continueErrorOutput",
+      "position": [
+        224,
+        400
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Registro dos avisos de retorno e convites (Lote 6, workflow 14): apagado 400 dias depois do envio\n-- (o convite olha até 365 dias para trás).\nWITH apagados AS (DELETE FROM relacionamento_envios WHERE enviado_em < now() - interval '400 days' RETURNING id)\nSELECT count(*) AS avisos_apagados FROM apagados;",
+        "options": {}
+      },
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
+    },
+    {
+      "id": "4d8d356d-d801-45aa-845b-de690fc7241c",
+      "name": "Leia-me",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -300
+      ],
+      "parameters": {
+        "content": "## Limpeza de dados\nTodo dia às 3h13 (Brasília).\n\n**Pré-consulta (Lote 4):** 90 dias depois do início da consulta, apaga as respostas guardadas (`respostas_preconsulta`) e o trecho \"Pré-consulta: …\" do fim do briefing. Todas as clínicas. Prazo citado na `privacidade.html` (seção 8).\n\n**API (Lote 5):** apaga o registro de uso da API (`api_uso`) com mais de 90 dias.\n\n**Avisos (Lote 6):** apaga o registro de avisos de retorno e convites (`relacionamento_envios`) com mais de 400 dias.\n\nSe uma etapa falhar, as outras seguem e o \"Notificar (limpeza falhou)\" avisa em Alertas, com o erro (desde o PR 1 de 22/10/2026, S-03).\n\n**Cadastro (sql/065, DEC-168):** 5 anos depois do fim do contrato ou do teste, saem os dados pessoais do `cadastro`; ficam o código, as datas, o plano e o aceite.\n\n**Prazos do sql/059 (DEC-134):** pedidos de exclusão do titular (5 anos depois do fim do contrato), equipe do painel removida (30 dias), convite vencido (7 dias depois de vencer), pedidos de reenviar o link (2 dias). O chat do site no Chatwoot saiu (DEC-288): o chat do site é o da Maria.\n- Fila de avisos de eventos (workflow 27): 30 dias. Avisos do receptor de teste: 7 dias.\n- Pedidos de envio de mensagens pela API (workflow 28): 90 dias.\n\n**Central RXSync (sql/027):** registro de acessos 12 meses; avisos e falhas 90 dias; pedidos de demonstração 180 dias (Política v9, seção 8); indicadores 25 meses.\n\n**Entrada do painel (sql/042, DEC-097):** registro 12 meses; códigos vencidos; sessões e aparelhos lembrados 30 dias depois do fim; as pessoas (e-mail e senha) das clínicas com os dados apagados.\n\n**Assistente de gestão (sql/173, DEC-326):** as propostas de mudança de ajuste (com como estava antes, para o \"Desfazer\" de 24 horas) saem 2 dias depois da criação (no máximo 3 dias, como diz a Política).\n\n**Leitura do orquestrador (sql/199, DEC-357, workflow 07):** o registro das consultas (`leitura_registro`) sai 30 dias depois.",
+        "height": 260,
+        "width": 420
+      }
+    },
+    {
+      "id": "fde338a6-7cac-43a2-be06-ade129cdb748",
+      "name": "Apagar fila de avisos de eventos",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "executeOnce": true,
+      "onError": "continueErrorOutput",
+      "position": [
+        224,
+        600
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Avisos de eventos (item 31, workflow 27): a fila é apagada 30 dias depois do evento e os avisos recebidos pelo receptor\n-- de teste, 7 dias depois.\nWITH fila AS (DELETE FROM avisos_saida WHERE criado_em < now() - interval '30 days' RETURNING 1),\n     teste AS (DELETE FROM avisos_teste_recebidos WHERE recebido_em < now() - interval '7 days' RETURNING 1)\nSELECT (SELECT count(*) FROM fila) AS fila_apagados, (SELECT count(*) FROM teste) AS teste_apagados;",
+        "options": {}
+      },
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
+    },
+    {
+      "id": "fdda4727-6eb8-4252-960e-fb026c927390",
+      "name": "Apagar pedidos de envio da API",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "executeOnce": true,
+      "onError": "continueErrorOutput",
+      "position": [
+        224,
+        800
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Pedidos de envio de mensagens pela API (item 32, workflow 28): apagados 90 dias depois do pedido (o texto já sai do\n-- banco quando o pedido termina).\nWITH apagados AS (DELETE FROM api_envios WHERE criado_em < now() - interval '90 days' AND status NOT IN ('na_fila', 'enviando') RETURNING 1)\nSELECT count(*) AS apagados FROM apagados;",
+        "options": {}
+      },
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
+    },
+    {
+      "id": "d1229f5b-c909-43af-9b7e-1c84d75f143a",
+      "name": "Apagar dados da central",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "onError": "continueErrorOutput",
+      "position": [
+        440,
+        700
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Central RXSync (sql/027, DEC-053): registro 12 meses, avisos e falhas 90 dias, pedidos de demonstração 180 dias,\n-- indicadores 25 meses, desafios e códigos vencidos, sessões 30 dias depois do fim.\nSELECT rx_central_limpar() AS apagados;",
+        "options": {}
+      },
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
+    },
+    {
+      "id": "e7a1c0de-0420-4097-8000-000000000003",
+      "name": "Apagar dados do painel",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "onError": "continueErrorOutput",
+      "position": [
+        440,
+        860
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Entrada do painel (sql/042, DEC-097): registro 12 meses, códigos vencidos, sessões e aparelhos lembrados 30 dias depois\n-- do fim, e as pessoas (e-mail e senha) das clínicas com os dados apagados.\nSELECT rx_painel_limpar() AS apagados;",
+        "options": {}
+      },
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
+    },
+    {
+      "id": "e7a1c0de-0420-4097-8000-000000000173",
+      "name": "Apagar propostas do assistente",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "onError": "continueErrorOutput",
+      "position": [
+        224,
+        1000
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Assistente de gestão (sql/173, DEC-326): as propostas de mudança de ajuste (o que mudaria, como estava antes, para o\n-- \"Desfazer\", e quem pediu) saem 2 dias depois da criação; rodando todo dia,\n-- nenhuma fica mais de 3 dias, como diz a Política.\nSELECT rx_assistente_propostas_limpar() AS apagados;",
+        "options": {}
+      },
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
+    },
+    {
+      "id": "e7a1c0de-0420-4097-8000-000000000199",
+      "name": "Apagar registro da leitura do orquestrador",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "onError": "continueErrorOutput",
+      "position": [
+        440,
+        1340
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Registro da leitura do orquestrador (sql/199, DEC-357, workflow 07): as consultas com mais de 30 dias saem (o registro\n-- guarda só a consulta sem as sequências de 8 ou mais dígitos e quantas linhas voltaram, nunca o resultado).\nSELECT rx_leitura_registro_limpar() AS apagados;",
+        "options": {}
+      },
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
+    },
+    {
+      "id": "613a98c6-af7a-43de-8368-1710d74e60ad",
+      "name": "Apagar prazos do sistema",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "onError": "continueErrorOutput",
+      "position": [
+        440,
+        1020
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Prazos sem rotina até o sql/059 (DEC-134): pedidos de exclusão do titular 5 anos depois do fim do contrato\n-- (pacientes_exclusoes, S-07).\n-- sql/065 (#190, DEC-168): os dados pessoais do cadastro 5 anos depois do fim do contrato ou do teste (ficam o código,\n-- as datas, o plano e o aceite).\nSELECT rx_limpeza_prazos() AS apagados;",
+        "options": {}
+      },
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
+    },
+    {
+      "id": "94b5878e-a09c-4bdd-b484-728e16fd4331",
+      "name": "Notificar (limpeza falhou)",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "onError": "continueRegularOutput",
+      "position": [
+        1100,
+        600
+      ],
+      "parameters": {
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "h3mha5Vz9UKKlWZM",
+          "cachedResultName": "02 - Sistema - Avisos"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "categoria": "alertas",
+            "texto": "=⚠️ Limpeza de dados (workflow 03): uma etapa falhou, e um prazo da Política pode ter ficado parado.\n\nErro: {{ String($json.error || '(sem mensagem)').slice(0, 300) }}\n\nO 03 tenta de novo amanhã às 3h13. Se o aviso repetir, confira o workflow 03 no n8n."
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "categoria",
+              "displayName": "categoria",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "texto",
+              "displayName": "texto",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "cliente_id",
+              "displayName": "cliente_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "mode": "each",
+        "options": {
+          "waitForSubWorkflow": false
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// DEC-349 (sql/192): o último ramo de cada gatilho (o n8n 1.x roda os ramos de cima para baixo, um inteiro antes do outro,\n// e para no erro). Devolve os nós que rodaram nesta execução: a rodada só conta para a falha aberta cujo nó está entre\n// eles (o caminho dela; o outro gatilho, outra ação do webhook ou o sub-workflow não fecham a falha de um caminho quebrado).\n// NOS: os nós que \"continuam se falhar\", [nó, saída de erro] (0 = o item com o campo error na saída normal; N = a saída de\n// erro N): se um deles falhou, a rodada não é sucesso. TODOS: os nós do workflow. As duas listas são geradas; o\n// verificar.mjs confere. PORTA: a chamada sem assinatura ou token certo nunca conta (DEC-119).\nconst NOS = [[\"Apagar respostas da pré-consulta\", 1], [\"Apagar registro de uso da API\", 1], [\"Apagar registro de avisos\", 1], [\"Apagar fila de avisos de eventos\", 1], [\"Apagar pedidos de envio da API\", 1], [\"Apagar dados da central\", 1], [\"Apagar dados do painel\", 1], [\"Apagar propostas do assistente\", 1], [\"Apagar registro da leitura do orquestrador\", 1], [\"Apagar prazos do sistema\", 1], [\"Notificar (limpeza falhou)\", 0], [\"Apagar prazos do CRM dos leads\", 1]];\nconst TODOS = [\"Todo dia às 3h13\", \"Apagar respostas da pré-consulta\", \"Apagar registro de uso da API\", \"Apagar registro de avisos\", \"Apagar fila de avisos de eventos\", \"Apagar pedidos de envio da API\", \"Apagar dados da central\", \"Apagar dados do painel\", \"Apagar propostas do assistente\", \"Apagar registro da leitura do orquestrador\", \"Apagar prazos do sistema\", \"Notificar (limpeza falhou)\", \"Apagar prazos do CRM dos leads\"];\nconst PORTA = () => true;\nif (!PORTA()) return [];\nconst rodou = n => { try { return $(n).isExecuted === true; } catch (e) { return false; } };\nconst falhou = ([n, s]) => {\n  try {\n    const x = $(n);\n    if (!x.isExecuted) return false;\n    return s ? x.all(s).length > 0 : x.all().some(i => i && i.json && typeof i.json === 'object' && 'error' in i.json && Object.keys(i.json).length <= 3);\n  } catch (e) { return false; }\n};\nconst comErro = NOS.filter(falhou).map(([n]) => n);\nconst nos = TODOS.filter(n => rodou(n) && !comErro.includes(n));\nreturn [{ json: { workflow: $workflow.name, execucao: String($execution.id || ''), teve_erro: comErro.length > 0, nos: nos.concat(comErro) } }];"
+      },
+      "id": "726ec5f8-1a8a-5517-9e0a-b4b408727826",
+      "name": "Conferir erros da rodada",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -40,
+        1820
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- DEC-349 (sql/192), o padrão dos monitores de rotina (o recovery threshold do Sentry Crons): soma a rodada só nas falhas\n-- abertas deste workflow cujo nó rodou nesta execução (o caminho dela), uma vez por execução; 3 seguidas, o 01 manda\n-- \"Voltou a funcionar\". Com erro de um nó que \"continua se falhar\", a sequência delas zera. Sem falha aberta, nada.\nSELECT rx_central_rodada_ok($1::text, $2::text, $3::boolean, $4::jsonb) AS falhas_com_sucesso;",
+        "options": {
+          "queryReplacement": "={{ [ $json.workflow, $json.execucao, $json.teve_erro, JSON.stringify($json.nos || []) ] }}"
+        }
+      },
+      "id": "dfe10597-3569-51f8-9d24-ab6417782d7b",
+      "name": "Registrar rodada com sucesso",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        220,
+        1820
+      ],
+      "executeOnce": true,
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
+    },
+    {
+      "id": "89ecf907-e5d6-55af-b2ca-aca4652dc40c",
+      "name": "Apagar prazos do CRM dos leads",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "onError": "continueErrorOutput",
+      "position": [
+        224,
+        1200
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- O CRM dos leads (sql/273, DEC-485): sai quem está há 6 meses sem contato, o que a Maria contou há mais de 90 dias de quem veio\n-- pelo site, e quem perdeu a fonte no prazo dela. Num nó só dele: se falhar, as outras limpezas seguem.\nSELECT rx_crm_limpar() AS apagados;",
+        "options": {}
+      },
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Todo dia às 3h13": {
+      "main": [
+        [
+          {
+            "node": "Apagar respostas da pré-consulta",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Apagar registro de uso da API",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Apagar registro de avisos",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Apagar fila de avisos de eventos",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Apagar pedidos de envio da API",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Apagar dados da central",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Apagar dados do painel",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Apagar prazos do sistema",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Apagar propostas do assistente",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Apagar registro da leitura do orquestrador",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Apagar prazos do CRM dos leads",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Conferir erros da rodada",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Apagar respostas da pré-consulta": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Notificar (limpeza falhou)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Apagar registro de uso da API": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Notificar (limpeza falhou)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Apagar registro de avisos": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Notificar (limpeza falhou)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Apagar fila de avisos de eventos": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Notificar (limpeza falhou)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Apagar pedidos de envio da API": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Notificar (limpeza falhou)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Apagar dados da central": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Notificar (limpeza falhou)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Apagar dados do painel": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Notificar (limpeza falhou)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Apagar prazos do sistema": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Notificar (limpeza falhou)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Apagar propostas do assistente": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Notificar (limpeza falhou)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Conferir erros da rodada": {
+      "main": [
+        [
+          {
+            "node": "Registrar rodada com sucesso",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Apagar registro da leitura do orquestrador": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Notificar (limpeza falhou)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Apagar prazos do CRM dos leads": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Notificar (limpeza falhou)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "errorWorkflow": "lOXNywTs0XXrWmuu",
+    "timezone": "America/Sao_Paulo",
+    "executionOrder": "v1",
+    "callerPolicy": "workflowsFromSameOwner",
+    "saveDataSuccessExecution": "none",
+    "availableInMCP": false
+  }
+}

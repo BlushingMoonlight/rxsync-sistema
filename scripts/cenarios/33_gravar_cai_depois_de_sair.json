@@ -1,0 +1,40 @@
+{
+  "_sobre": "Workflow 33 (DEC-462): o e-mail saiu, mas o banco caiu ao gravar. Esperado: quem chamou sabe que saiu (ninguém manda à mão); no banco ele continua por confirmar, e o 31 repete com a mesma chave, que não manda outro. Clínica inventada. (antes: psql -c \"INSERT INTO cadastro (cliente_id, nome_exibicao, email, status, ativo, modalidade, telefone, representante_nome) VALUES ('CLI-T261-A', 'Clínica Exemplo A', 'a@exemplo.invalid', 'Ativo', 'SIM', 'contratado', '48900003101', 'Pessoa Inventada')\")",
+  "inicio": "Pedido de outro workflow",
+  "itens": [
+    {
+      "chave": "atraso-CLI-T261-A-@DIA+0@",
+      "tipo": "atraso",
+      "cliente_id": "CLI-T261-A",
+      "para": "a@exemplo.invalid",
+      "assunto": "Pagamento em atraso — RXSync",
+      "html": "<p>texto inventado</p>",
+      "contexto": {
+        "status": "Ativo",
+        "vencimento": "@DIA-5@",
+        "link_maria": "https://sandbox.asaas.com/i/pay_a"
+      }
+    }
+  ],
+  "mostrar_corpo_http": true,
+  "seguir": true,
+  "simular": {
+    "Enviar pelo Resend": [
+      {
+        "id": "re_a"
+      }
+    ]
+  },
+  "falhar": [
+    "Gravar envio"
+  ],
+  "_depois_sql": "SELECT COALESCE(c.inadimplencia_aviso, '') = to_char(rx_central_hoje(), 'YYYY-MM-DD') AS conta, m.enviado_em IS NOT NULL AS enviado, m.resend_id, m.ultimo_erro, m.tentativas, m.html = '' AS limpo FROM cadastro c LEFT JOIN emails_saida m ON m.cliente_id = c.cliente_id WHERE c.cliente_id = 'CLI-T261-A'",
+  "_espera": [
+    "Gravar envio ✗ FALHOU, seguiu",
+    "\"saiu\":true",
+    "\"conta\":false,\"enviado\":false"
+  ],
+  "_nao_espera": [
+    "mande à mão"
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "_sobre": "Workflow 10, Montar o pedido à IA (DEC-375): com o Reservio e a chave própria desligada, as ferramentas saem iguais às de hoje (a perguntas_preconsulta sem o servico_id e a marcar_reservio sem as respostas). Dados inventados.",
+  "inicio": "Montar o pedido à IA",
+  "itens": [
+    {
+      "sistema": "Instruções inventadas.",
+      "mensagem": "Oi, quero marcar"
+    }
+  ],
+  "ate": "Montar o pedido à IA",
+  "fixos": {
+    "Ler cadastro": [
+      {
+        "cliente_id": "rsv-cli",
+        "fuso_horario": "America/Sao_Paulo",
+        "func_agendamento": "SIM",
+        "func_feriados": "NAO",
+        "func_briefing": "SIM",
+        "recursos": {
+          "medicos": true,
+          "empilhamento": true,
+          "preconsulta": true
+        },
+        "plano": "Gestao",
+        "func_medicos": "SIM",
+        "reservio": {
+          "estado": "pronto",
+          "servicos": [
+            {
+              "id": "s30",
+              "nome": "Consulta online",
+              "duracao_min": 30,
+              "quando_usar": "consulta online, particular",
+              "convenio": false
+            },
+            {
+              "id": "s55",
+              "nome": "Consulta CarePlus",
+              "duracao_min": 55,
+              "quando_usar": "pacientes CarePlus",
+              "convenio": true
+            }
+          ],
+          "profissionais": [
+            "Dr. Bruno Melo",
+            "Dra. Ana Lima"
+          ]
+        },
+        "func_empilhamento": "SIM",
+        "func_preconsulta": "SIM"
+      }
+    ]
+  },
+  "_espera": [
+    "\"name\":\"marcar_reservio\"",
+    "\"name\":\"perguntas_preconsulta\""
+  ],
+  "_nao_espera": [
+    "Com a AGENDA PELO RESERVIO: o código do serviço",
+    "Só com PRÉ-CONSULTA nas instruções"
+  ]
+}

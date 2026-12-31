@@ -1,0 +1,79 @@
+{
+  "_sobre": "Workflow 31 (DEC-462, sql/261): três avisos de atraso na mesma rodada, e o e-mail do meio não sai. Esperado: a Central diz \"enviado\" só para o primeiro e o terceiro, e que a do meio não é suspensa; o 31 não grava data nenhuma (quem grava é a prova do envio). Clínica inventada. (antes: psql -c \"INSERT INTO cadastro (cliente_id, status, ativo, modalidade) SELECT 'CLI-T261-' || k, 'Ativo', 'SIM', 'contratado' FROM unnest(ARRAY['A', 'B', 'C']) k\")",
+  "inicio": "O que fazer?",
+  "itens": [
+    {
+      "acao": "avisar_suspensao",
+      "cliente_id": "CLI-T261-A",
+      "nome_exibicao": "Clínica Exemplo A",
+      "email": "a@exemplo.invalid",
+      "representante": "Pessoa A",
+      "atraso": 5,
+      "total": "299,00",
+      "vencimento": "@DIA-5@",
+      "link": "https://sandbox.asaas.com/i/pay_a",
+      "link_maria": "",
+      "suspende_em": "31/12/2026",
+      "hoje": "@DIA+0@"
+    },
+    {
+      "acao": "avisar_suspensao",
+      "cliente_id": "CLI-T261-B",
+      "nome_exibicao": "Clínica Exemplo B",
+      "email": "b@exemplo.invalid",
+      "representante": "Pessoa B",
+      "atraso": 5,
+      "total": "299,00",
+      "vencimento": "@DIA-5@",
+      "link": "https://sandbox.asaas.com/i/pay_b",
+      "link_maria": "",
+      "suspende_em": "31/12/2026",
+      "hoje": "@DIA+0@"
+    },
+    {
+      "acao": "avisar_suspensao",
+      "cliente_id": "CLI-T261-C",
+      "nome_exibicao": "Clínica Exemplo C",
+      "email": "c@exemplo.invalid",
+      "representante": "Pessoa C",
+      "atraso": 5,
+      "total": "299,00",
+      "vencimento": "@DIA-5@",
+      "link": "https://sandbox.asaas.com/i/pay_c",
+      "link_maria": "",
+      "suspende_em": "31/12/2026",
+      "hoje": "@DIA+0@"
+    }
+  ],
+  "seguir": true,
+  "mostrar_corpo_http": true,
+  "simular": {
+    "Enviar aviso de atraso": [
+      {
+        "saiu": true,
+        "aviso": ""
+      },
+      {
+        "saiu": false,
+        "aviso": "O e-mail à clínica ainda NÃO saiu (falha inventada). A RXSync tenta de novo sozinha."
+      },
+      {
+        "saiu": true,
+        "aviso": ""
+      }
+    ]
+  },
+  "_espera": [
+    "Aviso de suspensão enviado\\n\\nClínica Exemplo A",
+    "O aviso de suspensão NÃO saiu\\n\\nClínica Exemplo B",
+    "Sem o aviso, a clínica não é suspensa.",
+    "Aviso de suspensão enviado\\n\\nClínica Exemplo C",
+    "\"chave\":\"atraso-CLI-T261-B-@DIA+0@\"",
+    "Banco depois: [{\"com_data\":0}]"
+  ],
+  "_nao_espera": [
+    "Aviso de suspensão enviado\\n\\nClínica Exemplo B",
+    "api.resend.com"
+  ],
+  "_depois_sql": "SELECT count(*)::int AS com_data FROM cadastro WHERE COALESCE(inadimplencia_aviso, '') <> '' AND cliente_id LIKE 'CLI-T261-%'"
+}

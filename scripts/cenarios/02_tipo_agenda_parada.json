@@ -1,0 +1,14 @@
+{
+  "_sobre": "Workflow 02 (sql/298, DEC-520): este aviso vira \"agenda_parada\", e não mais \"outro\" nem só guardado.",
+  "inicio": "Aviso de outro workflow",
+  "itens": [
+    {
+      "categoria": "alertas",
+      "texto": "🔁 Integração (CLI-007): o Reservio recusou o token. A assistente e a sincronização pararam até a clínica conectar de novo."
+    }
+  ],
+  "ate": "Resumir aviso (central)",
+  "_espera": [
+    "\"tipo\":\"agenda_parada\""
+  ]
+}

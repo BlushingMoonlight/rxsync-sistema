@@ -1,0 +1,51 @@
+{
+  "_sobre": "Workflow 32, aviso de um pagamento que NÃO é de um link criado pela RXSync (ajuste B, DEC-092). Esperado: código 200 (para o Asaas não pausar a fila), descartado sem gravar e sem chamar o Asaas. (antes: psql -f scripts/cenarios/10_pagamento_dados.sql -f scripts/cenarios/32_asaas_dados.sql)",
+  "inicio": "Webhook (Asaas da clínica)",
+  "itens": [
+    {
+      "query": {
+        "c": "PUBLICOGESTAOPUBLICOGESTAO12"
+      },
+      "headers": {
+        "asaas-access-token": "TOKENGESTAOCENARIOSTOKENGESTAOCENARIOS1234"
+      },
+      "body": {
+        "event": "PAYMENT_RECEIVED",
+        "payment": {
+          "id": "pay_cen1",
+          "paymentLink": "lnk_de_outra_venda",
+          "value": 400
+        }
+      }
+    }
+  ],
+  "fixos": {
+    "Webhook (Asaas da clínica)": [
+      {
+        "query": {
+          "c": "PUBLICOGESTAOPUBLICOGESTAO12"
+        },
+        "headers": {
+          "asaas-access-token": "TOKENGESTAOCENARIOSTOKENGESTAOCENARIOS1234"
+        },
+        "body": {
+          "event": "PAYMENT_RECEIVED",
+          "payment": {
+            "id": "pay_cen1",
+            "paymentLink": "lnk_de_outra_venda",
+            "value": 400
+          }
+        }
+      }
+    ]
+  },
+  "_espera": [
+    "Código da resposta: 200",
+    "\"ignorado\":true",
+    "\"links\":\"2\",\"pagos\":\"0\""
+  ],
+  "_nao_espera": [
+    "HTTP simulado"
+  ],
+  "_depois_sql": "SELECT count(*) AS links, count(*) FILTER (WHERE situacao = 'pago') AS pagos FROM pagamentos_consulta WHERE cliente_id = 'pag-ges'"
+}

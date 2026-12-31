@@ -1,0 +1,40 @@
+{
+  "_sobre": "Workflow 41, DEC-445: o e-mail do contato@ da RXSync segue só o caminho de sempre; o domínio parecido com o da AVX não conta.",
+  "inicio": "Webhook",
+  "itens": [
+    {
+      "body": {
+        "type": "email.received",
+        "data": {
+          "email_id": "em_7",
+          "to": [
+            "contato@rxsync.com.br",
+            "sac@avxautomacao.com.br.golpe.test"
+          ],
+          "from": "a@x.test",
+          "subject": "Oi",
+          "message_id": "<a@mail.exemplo.test>"
+        }
+      },
+      "headers": {}
+    }
+  ],
+  "seguir": true,
+  "mostrar_corpo_http": true,
+  "simular": {
+    "Buscar e-mail completo": [
+      {
+        "from": "a@x.test",
+        "subject": "Oi",
+        "text": "oi"
+      }
+    ]
+  },
+  "_espera": [
+    "Notificar (e-mail recebido)",
+    "Chegou e-mail de alguém @x.test"
+  ],
+  "_nao_espera": [
+    "Notificar (e-mail da AVX)"
+  ]
+}

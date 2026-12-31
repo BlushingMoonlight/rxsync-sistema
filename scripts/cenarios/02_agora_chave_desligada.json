@@ -1,0 +1,19 @@
+{
+  "_sobre": "Workflow 02 (sql/298, DEC-520): com a chave aviso_negocio desligada, o que precisa do Jean segue o caminho de hoje: o sinal no aparelho e, em Alertas, o e-mail. O código do WhatsApp que não veio deixou de ser \"outro\". (antes: psql -c \"UPDATE central_config SET valor = 'NAO' WHERE chave = 'aviso_negocio'\" -c \"INSERT INTO central_push (endpoint, chave_hash) VALUES ('https://web.push.apple.com/inventado', 'x')\")",
+  "inicio": "Aviso de outro workflow",
+  "itens": [
+    {
+      "categoria": "alertas",
+      "texto": "⚠️ O código do WhatsApp não veio\n\nClínica Inventada (CLI-1)"
+    }
+  ],
+  "ate": "Ler destinos (notificações)",
+  "_espera": [
+    "Banco depois: [{\"tipo\":\"whatsapp_sem_codigo\",\"lido\":false}]",
+    "web.push.apple.com/inventado"
+  ],
+  "_nao_espera": [
+    "❌ Erro"
+  ],
+  "_depois_sql": "SELECT tipo, lido_em IS NOT NULL AS lido FROM central_avisos"
+}

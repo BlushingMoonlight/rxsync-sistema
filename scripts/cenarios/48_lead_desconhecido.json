@@ -1,0 +1,27 @@
+{
+  "_sobre": "Workflow 48 (sql/182, DEC-341): ligado, o código que a RXSync não conhece recebe 404 e nada é gravado. (antes: psql -c \"INSERT INTO config_segredos (nome, valor) VALUES ('maria_saida_chave_sha256', encode(sha256(convert_to(repeat('k', 64), 'UTF8')), 'hex'))\" -c \"UPDATE central_config SET valor = 'SIM' WHERE chave = 'maria_lead_atualizado'\")",
+  "inicio": "Webhook (lead atualizado)",
+  "itens": [
+    {
+      "body": {
+        "versao": 1,
+        "evento_id": "0b7e1c2a-9d1f-4c55-8c1e-000000004813",
+        "tipo": "lead.atualizado",
+        "ocorrido_em": "2026-12-05T10:00:00-03:00",
+        "ref_externa": "CLI-T48-NAO",
+        "dados": {
+          "estado": "respondeu"
+        }
+      },
+      "headers": {
+        "x-ml-chave": "kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk"
+      }
+    }
+  ],
+  "_espera": [
+    "Resposta: {\"erro\":\"lead_desconhecido\"}",
+    "Código da resposta: 404",
+    "[]"
+  ],
+  "_depois_sql": "SELECT * FROM maria_lead_eventos"
+}

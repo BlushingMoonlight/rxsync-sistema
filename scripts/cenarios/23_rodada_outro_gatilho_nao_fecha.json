@@ -1,0 +1,31 @@
+{
+  "_sobre": "Workflow 23 (DEC-349, sql/192): o caminho do go-live (\\\"Ler FAQ\\\") falha toda vez que roda; o da vigia da conexão, de 5 em 5 minutos, roda bem. A rodada do outro gatilho não passa pelo nó da falha: não conta, e a falha do go-live nunca fecha. (antes: psql -c \"INSERT INTO central_falhas_estado (workflow, tipo, no, primeira_em, ultima_em, vezes, sucessos, sucesso_execucao) VALUES ('23 - Clientes - Conexão e go-live', 'erro', 'Ler FAQ', now() - interval '30 hours', now() - interval '20 hours', 2, 0, NULL)\")",
+  "inicio": "Conferir erros da rodada",
+  "itens": [
+    {}
+  ],
+  "ate": "Registrar rodada com sucesso",
+  "fixos": {
+    "A cada 5 minutos (vigiar conexão)": [
+      {}
+    ],
+    "Ler cadastros (vigia)": [
+      {
+        "x": 1
+      }
+    ],
+    "Quem vigiar": [
+      {
+        "x": 1
+      }
+    ]
+  },
+  "_espera": [
+    "\"falhas_com_sucesso\":0",
+    "Banco depois: [{\"linha\":\"Ler FAQ:0:aberta\"}]"
+  ],
+  "_nao_espera": [
+    "❌ Erro"
+  ],
+  "_depois_sql": "SELECT string_agg(no || ':' || sucessos || ':' || CASE WHEN resolvida_em IS NULL THEN 'aberta' ELSE 'fechada' END, ' ; ' ORDER BY no) AS linha FROM central_falhas_estado"
+}

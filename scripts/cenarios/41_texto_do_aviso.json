@@ -1,0 +1,24 @@
+{
+  "_sobre": "Workflow 41: o texto do aviso interno (campo mensagem) é só '📋 Novo pedido de demonstração, veja na Central › Leads'; os dados vão só no campo pedido (para o banco).",
+  "inicio": "Webhook (formulário do site)",
+  "itens": [
+    {
+      "body": {
+        "nome": "Teste Central",
+        "clinica": "Clínica Exemplo",
+        "email": "teste@exemplo.com",
+        "telefone": "(48) 99999-0000",
+        "software_gestao": "Nenhum",
+        "plano_interesse": "Gestão"
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026"
+      }
+    }
+  ],
+  "ate": "Montar pedido de demonstração",
+  "_espera": [
+    "\"mensagem\":\"📋 Novo pedido de demonstração, veja na Central › Leads\"}",
+    "\"pedido\":{\"nome\":\"Teste Central\""
+  ]
+}

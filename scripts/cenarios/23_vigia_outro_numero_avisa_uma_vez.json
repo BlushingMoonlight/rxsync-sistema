@@ -1,0 +1,31 @@
+{
+  "_sobre": "Workflow 23 (DEC-352): o outro número já foi avisado ao Jean numa checagem anterior. Esperado: a parada continua sem voltar e o aviso não se repete. (antes: psql -c \"INSERT INTO cadastro (cliente_id, nome_exibicao, email, plano, status, ativo, instancia_evolution, data_golive, inbox_id, inbox_id_whatsapp, numero_whatsapp, representante_nome, pausa_conexao_em) VALUES ('CLI-T352V', 'Clínica CLI-T352V', 'cli-t352v@clinica.test', 'Essencial', 'Ativo', 'NAO', 'cli-t352v', '2026-10-01 10:00:00', '9361', '9361', '5548999990000', 'Dra. Ana', '2026-12-11 18:00'); INSERT INTO estado_workflows (workflow, chave, valor) VALUES ('23_conexao', 'CLI-T352V', jsonb_build_object('falhas', 0, 'diferente_avisado', true, 'numero_duvida', true))\")",
+  "inicio": "Ler cadastros (vigia)",
+  "itens": [
+    {}
+  ],
+  "simular": {
+    "Estado (vigia)": [
+      {
+        "instance": {
+          "state": "open"
+        }
+      }
+    ],
+    "Ler motivo (vigia)": [
+      {
+        "data": "[{\"name\": \"cli-t352v\", \"ownerJid\": \"5548988887777@s.whatsapp.net\"}]"
+      }
+    ]
+  },
+  "seguir": true,
+  "mostrar_corpo_http": true,
+  "_depois_sql": "SELECT ativo FROM cadastro WHERE cliente_id = 'CLI-T352V'",
+  "_espera": [
+    "[{\"ativo\":\"NAO\"}]"
+  ],
+  "_nao_espera": [
+    "Notificar (número diferente)",
+    "logout"
+  ]
+}

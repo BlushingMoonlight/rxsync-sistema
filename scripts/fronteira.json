@@ -1,0 +1,135 @@
+{
+  "_leia": "O que o scripts/fronteira.mjs confere aqui (ADR 0026, DEC-464). contratos: as APIs de que este repositório é dono. provas: a lista do código igual à do contrato. regras: o que é da Maria ou da AVX e não mora aqui, com as classes que cada uma cobre (as seis são obrigatórias, ou o motivo em sem_classe). usa: as portas da Maria que este repositório chama, com a prova, quem lê a resposta e as listas que cabem no contrato de lá (DEC-533). permitidas: o que a regra acharia e está certo, com o motivo e, se for provisória, o prazo (ate).",
+  "contratos": ["docs/api/rxsync-maria.v1.json"],
+  "escopos": {
+    "sql": {"tipo": "sql", "caminhos": ["sql/"]}, "n8n": {"tipo": "n8n", "caminhos": ["n8n/"]}, "conhecimento": {"tipo": "texto", "caminhos": ["maria/conhecimento.md"]},
+    "scripts": {"tipo": "texto", "caminhos": ["scripts/"], "extensoes": [".mjs", ".js", ".json"], "menos": ["scripts/fronteira"]}
+  },
+  "provas": [
+    {
+      "nome": "os campos do lead atualizado",
+      "igual_a": "docs/api/rxsync-maria.v1.json#/components/schemas/LeadAtualizado/properties",
+      "onde": [{"funcao": "rx_maria_lead_atualizado", "lista": "v_campos constant text\\[\\] := ARRAY\\[([^\\]]*)\\]"}]
+    },
+    {
+      "nome": "os estados do lead",
+      "igual_a": "docs/api/rxsync-maria.v1.json#/components/schemas/LeadAtualizado/properties/dados/properties/estado/enum",
+      "onde": [{"funcao": "rx_maria_lead_atualizado", "lista": "v_sit NOT IN \\(([^)]*)\\)"}]
+    },
+    {
+      "nome": "os campos da pessoa que saiu",
+      "igual_a": "docs/api/rxsync-maria.v1.json#/components/schemas/PessoaSaiu/properties",
+      "onde": [{"funcao": "rx_maria_pessoa_saiu", "lista": "v_campos constant text\\[\\] := ARRAY\\[([^\\]]*)\\]"}]
+    },
+    {
+      "nome": "os motivos da saída",
+      "igual_a": "docs/api/rxsync-maria.v1.json#/components/schemas/PessoaSaiu/properties/dados/properties/motivo/enum",
+      "onde": [{"funcao": "rx_maria_pessoa_saiu", "lista": "v_motivo NOT IN \\(([^)]*)\\)"}]
+    },
+    {
+      "nome": "os campos da pergunta",
+      "igual_a": "docs/api/rxsync-maria.v1.json#/components/schemas/Pergunta/properties",
+      "onde": [{"funcao": "rx_maria_estado_pedido", "lista": "IF k NOT IN \\(([^)]*)\\)"}]
+    },
+    {
+      "nome": "os tipos da pergunta",
+      "igual_a": "docs/api/rxsync-maria.v1.json#/components/schemas/Pergunta/properties/tipo/enum",
+      "onde": [{"funcao": "rx_maria_estado_pedido", "lista": "p_corpo->>'tipo' NOT IN \\(([^)]*)\\)"}]
+    },
+    {
+      "nome": "os campos da resposta da clínica (o teste compara com o banco)",
+      "igual_a": "docs/api/rxsync-maria.v1.json#/components/schemas/EstadoDaClinica/properties",
+      "onde": [{"arquivo": "scripts/cenarios/49_maria_estado_sql225_teste.sql", "lista": "= ARRAY\\[('agenda_volta_em', 'cancelamento_em'[^\\]]*)\\]"}]
+    },
+    {
+      "nome": "os campos da resposta do lead (o teste compara com o banco)",
+      "igual_a": "docs/api/rxsync-maria.v1.json#/components/schemas/EstadoDoLead/properties",
+      "onde": [{"arquivo": "scripts/cenarios/49_maria_estado_sql225_teste.sql", "lista": "= ARRAY\\[('agenda_volta_em', 'consultado_em'[^\\]]*)\\]"}]
+    },
+    {"nome": "o que aconteceu, no CRM", "igual_a": "docs/api/rxsync-maria.v1.json#/components/schemas/CrmAtividade/properties/dados/properties/o_que/enum", "onde": [{"funcao": "rx_crm_receber", "lista": "v NOT IN \\(('escreveu'[^)]*)\\)"}]},
+    {"nome": "os campos da atividade do CRM", "igual_a": "docs/api/rxsync-maria.v1.json#/components/schemas/CrmAtividade/properties/dados/properties", "onde": [{"funcao": "rx_crm_receber", "lista": "ARRAY\\[('quem', 'o_que'[^\\]]*)\\]"}]},
+    {"nome": "por que precisa do Jean, no CRM", "igual_a": "docs/api/rxsync-maria.v1.json#/components/schemas/CrmAtividade/properties/dados/properties/precisa_jean/enum", "onde": [{"funcao": "rx_crm_receber", "lista": "v_motivos constant text\\[\\] := ARRAY\\[([^\\]]*)\\]"}]},
+    {"nome": "as ações do CRM", "igual_a": "docs/api/rxsync-maria.v1.json#/components/schemas/CrmAtividade/properties/dados/properties/proxima/properties/acao/enum", "onde": [{"funcao": "rx_crm_receber", "lista": "v_acoes constant text\\[\\] := ARRAY\\[([^\\]]*)\\]"}]},
+    {"nome": "os motivos de adiar", "igual_a": "docs/api/rxsync-maria.v1.json#/components/schemas/CrmAdiada/properties/dados/properties/motivo/enum", "onde": [{"funcao": "rx_crm_receber", "lista": "'motivo', ''\\) NOT IN \\(([^)]*)\\)"}]},
+    {"nome": "as origens do CRM", "igual_a": "docs/api/rxsync-maria.v1.json#/components/schemas/CrmContato/properties/dados/properties/origem/enum", "onde": [{"funcao": "rx_crm_receber", "lista": "'origem', ''\\) NOT IN \\(([^)]*)\\)"}]},
+    {"nome": "os campos da pessoa no CRM", "igual_a": "docs/api/rxsync-maria.v1.json#/components/schemas/CrmContato/properties/pessoa/properties", "onde": [{"funcao": "rx_crm_receber", "lista": "rx_crm_campo_a_mais\\(pes, ARRAY\\[([^\\]]*)\\]"}]}
+  ],
+  "usa": [
+    {"projeto": "BlushingMoonlight/marialuisa-sistema", "contrato": "docs/api/maria.v1.json", "enderecos": "maria-n8nwithpostgres|/webhook/api/v1/", "portas": [
+      {"porta": "POST /webhook/api/v1/eventos", "prova": "x-ml-chave", "quem_envia": [{"arquivo": "n8n/44 - Site - Avisar a Maria.json", "no": "Mandar à Maria"}],
+        "monta": {"cabe_em": ["/components/schemas/Evento"], "onde": [{"funcao": "rx_maria_evento"}, {"funcao": "rx_maria_evento_cliente"}, {"funcao": "rx_crm_avisar_maria"}, {"funcao": "rx_crm_esquecer"}, {"funcao": "rx_aviso_sair"}, {"chamada": "rx_maria_evento_cliente", "escopo": "sql"}],
+          "a_mais": ["plano", "ciclo", "status", "especialidade", "profissionais", "formulario", "assunto", "cidade", "uf", "mensagem", "voltou_em"], "motivo": "Os dados de cada tipo: a Maria ignora o que não usa e, desde o contrato 1.11.0 dela, os lista."},
+        "resposta": {"entregue": [{"arquivo": "n8n/44 - Site - Avisar a Maria.json", "no": "Gravar o resultado"}], "definitivos": {"funcao": "rx_maria_saida_resultado", "lista": "v_cod IN \\(([\\d, ]*)\\) AND p_recebido IS NOT NULL THEN 'erro'"}},
+        "listas": [
+          {"nome": "os tipos de evento", "cabe_em": "/components/schemas/Evento/properties/tipo/enum", "onde": [{"escopo": "sql", "procura": "rx_maria_evento(?:_cliente)?\\('([a-z_.]+)'"}, {"escopo": "sql", "procura": "'tipo', '((?:crm|aviso)\\.[a-z_]+)'"}]},
+          {"nome": "os avisos ao Jean", "cabe_em": "/components/schemas/Evento/properties/dados/x-avisos", "onde": [{"funcao": "rx_aviso_tipos", "procura": "'agora', '(\\w+)'"}]}]},
+      {"porta": "POST /webhook/api/v1/conhecimento", "prova": "authorization", "quem_envia": [{"arquivo": "scripts/maria_conhecimento.mjs"}],
+        "listas": [
+          {"nome": "os fatos", "tem_de_ter": "/components/schemas/Conhecimento/properties/fatos/x-fatos/rxsync", "onde": [{"arquivo": "scripts/maria_conhecimento.mjs", "lista": "export const FATOS = \\[([^\\]]*)\\]"}]},
+          {"nome": "os textos aprovados", "tem_de_ter": "/components/schemas/Conhecimento/properties/textos/x-momentos/rxsync", "onde": [{"arquivo": "scripts/maria_conhecimento.mjs", "lista": "export const MOMENTOS = \\[([^\\]]*)\\]"}]}]}
+    ]}
+  ],
+  "monta": [
+    {"nome": "o retrato do CRM", "contrato": "docs/api/rxsync-maria.v1.json", "cabe_em": "/components/schemas/Retrato", "onde": [{"funcao": "rx_crm_retrato"}]}
+  ],
+  "saidas_livres": [
+    {"motivo": "O endereço da Maria mora na config_segredos (maria_url), e só a fila dela o lê (a regra porta-da-maria).", "nos": ["44: Mandar à Maria"]},
+    {"motivo": "O endereço do Asaas (produção ou sandbox) sai da configuração da clínica ou da RXSync.", "nos": ["24: Cobranças do cliente", "24: Assinatura no Asaas", "24: Atualizar assinatura no Asaas", "24: Atualizar e-mail no Asaas", "25: Cancelar assinatura no Asaas", "25: Cancelar taxa no Asaas", "25: Cobranças da assinatura", "30: Procurar cliente", "30: Criar cliente", "30: Criar taxa avulsa", "30: Criar assinatura", "30: Primeira cobrança", "30: Criar taxa", "30: Configurar nota da assinatura", "30: Emitir nota da taxa", "30: Desligar avisos do Asaas", "31: Cobranças vencidas", "31: Cancelar assinatura no Asaas", "31: Atualizar valor no Asaas", "31: Ler cobranças do Asaas", "31: Pedir ao Asaas (GET)", "31: Pedir ao Asaas (POST)", "31: Pedir ao Asaas (DELETE)", "31: Recancelar no Asaas", "31: Ler assinatura no Asaas"]},
+    {"motivo": "O arquivo que o paciente mandou, no endereço que o Chatwoot da RXSync deu.", "nos": ["10: Baixar áudio", "10: Baixar documento"]},
+    {"motivo": "O endereço que a própria clínica Enterprise cadastrou para receber os avisos dela.", "nos": ["27: Enviar aviso"]},
+    {"motivo": "A notificação do aparelho: o endereço é o do navegador da pessoa.", "nos": ["02: Mandar notificações"]},
+    {"motivo": "O Chatwoot da RXSync, em páginas: a chamada é de dentro do código.", "nos": ["25: Achar contatos da clínica", "25: Apagar contatos da clínica", "31: Montar arquivo das conversas", "31: Achar contatos da clínica", "31: Apagar contatos da clínica"]}
+  ],
+  "sem_classe": {"preco": "Nem a Maria nem a AVX têm preço publicado: não há o que copiar."},
+  "regras": [
+    {
+      "id": "etapa-da-maria",
+      "classes": ["etapa"],
+      "escopos": ["sql", "n8n"],
+      "sinais": "gu",
+      "procura": "'(?:a_contatar|contatado|agora_nao)'|(?<='contatado', )'sem_resposta'",
+      "porque": "A etapa interna e o ritmo da Maria são dela.",
+      "conserto": "Use o pode_escrever que ela devolver, ou traduza na entrada pelo contrato."
+    },
+    {
+      "id": "porta-da-maria",
+      "classes": ["link"],
+      "escopos": ["sql", "n8n"],
+      "procura": "maria-(?:n8n|evolution)|/webhook/api/v1/|'maria_url'|'maria_eventos_chave'",
+      "porque": "Só a fila dos avisos chama a Maria.",
+      "conserto": "Ponha o aviso na fila (rx_maria_evento_cliente); quem manda é o 44."
+    },
+    {
+      "id": "avx",
+      "classes": ["link", "regra"],
+      "escopos": ["sql", "n8n"],
+      "procura": "avxautomacao\\\\?\\.com\\\\?\\.br|x-avx-origem|formulario-avx|avx-(?:touchpad|socket|mmwave|curtain|pro-server|suporte)|5 anos de garantia|7 dias [uú]teis, sem obras|automa[cç][aã]o residencial",
+      "porque": "A AVX é outro projeto.",
+      "conserto": "A entrada da AVX é da Maria."
+    },
+    {
+      "id": "conduta-da-maria",
+      "classes": ["regra"],
+      "escopos": ["conhecimento"],
+      "procura": "a maria (?:oferece|pergunta|pede|passa|agradece|responde|marca)\\b|dois hor[aá]rios|uma por mensagem|(?:at[eé]|no m[aá]ximo) \\d+ perguntas",
+      "porque": "A conduta na conversa é do manual da Maria.",
+      "conserto": "Escreva o fato da RXSync e deixe o jeito de conversar para o manual dela."
+    },
+    {
+      "id": "banco-da-maria",
+      "classes": ["tabela", "funcao"],
+      "escopos": ["sql", "n8n", "scripts"],
+      "procura": "\"?\\bml\"?\\.\"?[a-z_]+",
+      "porque": "O banco do outro nunca é lido nem escrito daqui.",
+      "conserto": "Peça pela API dela."
+    }
+  ],
+  "permitidas": [
+    {"regra": "avx", "onde": "^41: Juntar e-mails da AVX$", "ate": "2027-06-30", "motivo": "O aviso do e-mail das caixas da AVX: a exceção do Jean, com prazo (DEC-445, ADR 0026)."},
+    {"regra": "porta-da-maria", "onde": "^rx_maria_(evento|saida_lote)$", "motivo": "A fila dos avisos: grava e monta o que o 44 manda."},
+    {"regra": "porta-da-maria", "onde": "^rx_chat_estado$", "motivo": "Só confere se a Maria está ligada, para mostrar o chat do site; não chama nada."},
+    {"regra": "porta-da-maria", "onde": "^rx_maria_recebe$", "motivo": "Só confere se a Maria está ligada, para saber por onde sai o aviso ao Jean (DEC-520); não chama nada."},
+    {"regra": "etapa-da-maria", "onde": "^rx_crm_receber$", "motivo": "agora_nao é um código do contrato (crm.atividade): o que a pessoa disse, não a etapa da Maria (DEC-486)."},
+    {"regra": "etapa-da-maria", "onde": "^(rx_crm_coluna|rx_crm_pessoas|rx_crm_quadro|rx_central_crm|sql/285_quadro_dos_leads_e_clientes\\.sql.*)$", "motivo": "contatado é uma coluna do quadro da RXSync, calculada dos fatos daqui, e agora_nao é um fato do contrato: nenhum é a etapa da Maria (DEC-496)."}
+  ]
+}

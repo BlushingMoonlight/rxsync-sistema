@@ -1,0 +1,23 @@
+{
+  "_sobre": "Workflow 23 (DEC-097 e DEC-212): pela SESSÃO do painel, o \"testar\" é aceito (segue para \"Tem inbox de teste?\": DEC-352, sem a confirmação, porque nada sai do ar). O token do painel não vale mais aqui (23_conexao_token_do_painel_recusado.json). (antes: psql -f scripts/cenarios/23_conexao_dados.sql)",
+  "_sessao": "CLI-CNX-VIVO",
+  "inicio": "Webhook",
+  "itens": [
+    {
+      "body": {
+        "acao": "testar"
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-real-ip": "10.0.0.1",
+        "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
+      }
+    }
+  ],
+  "_espera": [
+    "Tem inbox de teste?"
+  ],
+  "_nao_espera": [
+    "não é mais válido"
+  ]
+}

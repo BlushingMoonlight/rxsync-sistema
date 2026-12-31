@@ -1,0 +1,14 @@
+{
+  "_sobre": "Workflow 02 (sql/298, DEC-520): este aviso virava \"outro\" ou outro tipo; agora é \"email_avx\".",
+  "inicio": "Aviso de outro workflow",
+  "itens": [
+    {
+      "categoria": "suporte",
+      "texto": "📧 Chegaram 3 e-mails no sac@ da AVX, de @x.test. Leia no Resend (Emails › Received)."
+    }
+  ],
+  "ate": "Resumir aviso (central)",
+  "_espera": [
+    "\"tipo\":\"email_avx\""
+  ]
+}

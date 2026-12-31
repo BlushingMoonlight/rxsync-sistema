@@ -1,0 +1,28 @@
+{
+  "_sobre": "Workflow 13 (DEC-209, Termos 7.10), PERMISSÃO DESLIGADA: a proposta foi feita com a permissão ligada e o dono desligou \"Pode fazer alterações\" antes de confirmar. Esperado: confirmar_ajuste é recusado já no 13 (com Conta › Assistente de gestão), nada vai ao 24, o cadastro não muda e a proposta continua sem confirmar. (No banco, a mesma recusa está no 13_ajustes_teste.sql.) (antes: psql -f scripts/cenarios/29_painel_dados.sql -f scripts/cenarios/13_ajustes_dados.sql -c \"SELECT rx_assistente_ajuste_propor('CLI-PNL-A', repeat('ab', 32), 'rodada-aaaa-0001', 'salvar', jsonb_build_object('servicos', 'Consulta e limpeza de pele'), 'Serviços e consultas', 'Consulta dermatológica', 'Consulta e limpeza de pele')\" -c \"UPDATE cadastro SET dono_pode_editar = '' WHERE cliente_id = 'CLI-PNL-A'\")",
+  "inicio": "Ferramenta do assistente",
+  "itens": [
+    {
+      "acao": "confirmar_ajuste",
+      "dados": {},
+      "cliente_id": "CLI-PNL-A",
+      "sessao": "abababababababababababababababababababababababababababababababab",
+      "ip": "",
+      "nav": "",
+      "rodada": "rodada-bbbb-0002"
+    }
+  ],
+  "ate": "Devolver ajuste",
+  "_espera": [
+    "\"ok\":false",
+    "\"erro\":\"desligado\"",
+    "Conta › Assistente de gestão",
+    "\"servicos\":\"Consulta dermatológica\"",
+    "aberta:salvar:"
+  ],
+  "_nao_espera": [
+    "HTTP simulado",
+    "confirmada:"
+  ],
+  "_depois_sql": "SELECT (SELECT servicos FROM cadastro WHERE cliente_id = 'CLI-PNL-A') AS servicos, (SELECT string_agg(situacao || ':' || acao || ':' || dados::text, ';' ORDER BY id) FROM assistente_propostas) AS propostas"
+}

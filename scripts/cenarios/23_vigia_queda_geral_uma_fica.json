@@ -1,0 +1,106 @@
+{
+  "_sobre": "Workflow 23 (DEC-385): uma queda geral (as 3 clínicas fora juntas, com a marca \"geral\") passou dos 30 minutos; 2 voltam e 1 continua fora (close). Esperado: as 2 que voltaram têm o alerta \"reconectado\"; a que ficou deixa de ser geral (1 de 1 fora não chega a 3 clínicas na conta) e recebe o e-mail e a marca \"clinica\", sem repetir o alerta da queda. Antes da correção da revisão, a marca \"geral\" ficava até a volta e ela nunca era avisada. Desde a DEC-393, a retomada pelo connect (close sem código desta queda) já foi tentada nesta queda (a marca retomou): o e-mail à clínica sai nesta checagem.",
+  "inicio": "Mudou a conexão?",
+  "itens": [
+    {
+      "data": "[]"
+    },
+    {
+      "data": "[]"
+    },
+    {
+      "data": "[]"
+    }
+  ],
+  "fixos": {
+    "Quem vigiar": [
+      {
+        "cliente_id": "pag-ess",
+        "nome": "Clínica pag-ess",
+        "instancia": "pag-ess",
+        "numero": "",
+        "email": "ess@clinica.test",
+        "alerta": "",
+        "representante": "Dra. pag-ess",
+        "_conexao": {
+          "falhas": 8,
+          "avisado": true,
+          "clinica": false,
+          "geral": true,
+          "desde": "28/11/2026, 10:00:00",
+          "inicio": "2026-11-28T13:00:00.000Z",
+          "estado": "close",
+          "retomou": true
+        }
+      },
+      {
+        "cliente_id": "pag-ges",
+        "nome": "Clínica pag-ges",
+        "instancia": "pag-ges",
+        "numero": "",
+        "email": "ges@clinica.test",
+        "alerta": "",
+        "representante": "Dra. pag-ges",
+        "_conexao": {
+          "falhas": 8,
+          "avisado": true,
+          "clinica": false,
+          "geral": true,
+          "desde": "28/11/2026, 10:00:00",
+          "inicio": "2026-11-28T13:00:00.000Z",
+          "estado": "close",
+          "retomou": true
+        }
+      },
+      {
+        "cliente_id": "pag-ent",
+        "nome": "Clínica pag-ent",
+        "instancia": "pag-ent",
+        "numero": "",
+        "email": "ent@clinica.test",
+        "alerta": "",
+        "representante": "Dra. pag-ent",
+        "_conexao": {
+          "falhas": 8,
+          "avisado": true,
+          "clinica": false,
+          "geral": true,
+          "desde": "28/11/2026, 10:00:00",
+          "inicio": "2026-11-28T13:00:00.000Z",
+          "estado": "close",
+          "retomou": true
+        }
+      }
+    ],
+    "Estado (vigia)": [
+      {
+        "instance": {
+          "state": "open"
+        }
+      },
+      {
+        "instance": {
+          "state": "close"
+        }
+      },
+      {
+        "instance": {
+          "state": "open"
+        }
+      }
+    ]
+  },
+  "_espera": [
+    "Avisar a clínica (WhatsApp caiu)",
+    "ges@clinica.test",
+    "✅ WhatsApp reconectado",
+    "Banco depois: [{\"chave\":\"pag-ent\",\"clinica\":\"false\",\"geral\":\"false\"},{\"chave\":\"pag-ess\",\"clinica\":\"false\",\"geral\":\"false\"},{\"chave\":\"pag-ges\",\"clinica\":\"true\",\"geral\":\"false\"}]"
+  ],
+  "_nao_espera": [
+    "ess@clinica.test",
+    "ent@clinica.test",
+    "📵 WhatsApp DESCONECTADO"
+  ],
+  "_depois_sql": "SELECT chave, COALESCE(valor->>'clinica', 'false') AS clinica, COALESCE(valor->>'geral', 'false') AS geral FROM estado_workflows WHERE workflow = '23_conexao' ORDER BY chave",
+  "mostrar_corpo_http": true
+}

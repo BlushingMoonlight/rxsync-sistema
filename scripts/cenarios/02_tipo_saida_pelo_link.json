@@ -1,0 +1,14 @@
+{
+  "_sobre": "Workflow 02 (sql/298, DEC-520): este aviso virava \"outro\" ou outro tipo; agora é \"pedido_cancelamento\".",
+  "inicio": "Aviso de outro workflow",
+  "itens": [
+    {
+      "categoria": "clientes",
+      "texto": "👋 Contratado SEM go-live pediu para sair (exclusão da conta confirmada pelo link)"
+    }
+  ],
+  "ate": "Resumir aviso (central)",
+  "_espera": [
+    "\"tipo\":\"pedido_cancelamento\""
+  ]
+}

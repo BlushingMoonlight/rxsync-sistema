@@ -1,0 +1,71 @@
+{
+  "_sobre": "Workflow 31 (DEC-462): o contrato encerra e o e-mail \"Cancelamento concluído\" cai. Esperado: o encerramento segue, e a Central diz que o e-mail não saiu. (antes: psql -c \"INSERT INTO cadastro (cliente_id, email, status, ativo, asaas_assinatura_id, cancelar_em) VALUES ('CLI-K', 'k@clinica.test', 'Ativo', 'SIM', 'sub_k', '2026-10-20')\")",
+  "inicio": "Cancelar assinatura no Asaas",
+  "itens": [
+    {
+      "acao": "cancelar",
+      "cliente_id": "CLI-K",
+      "nome_exibicao": "Clínica K",
+      "api": "https://api-sandbox.asaas.com/v3",
+      "asaas_assinatura_id": "sub_k",
+      "asaas_taxa_id": "pay_taxa",
+      "hoje": "2026-10-20",
+      "instancia": "",
+      "apagar_em": "04/11/2026",
+      "cancelar_em": "2026-10-20",
+      "email": "k@clinica.test",
+      "representante": "K"
+    }
+  ],
+  "fixos": {
+    "O que fazer?": [
+      {
+        "acao": "cancelar",
+        "cliente_id": "CLI-K",
+        "nome_exibicao": "Clínica K",
+        "api": "https://api-sandbox.asaas.com/v3",
+        "asaas_assinatura_id": "sub_k",
+        "asaas_taxa_id": "pay_taxa",
+        "hoje": "2026-10-20",
+        "instancia": "",
+        "apagar_em": "04/11/2026",
+        "cancelar_em": "2026-10-20",
+        "email": "k@clinica.test",
+        "representante": "K"
+      }
+    ]
+  },
+  "simular": {
+    "Cancelar assinatura no Asaas": [
+      {
+        "statusCode": 404
+      }
+    ],
+    "Desconectar WhatsApp": [
+      {
+        "statusCode": 200
+      }
+    ],
+    "Enviar cancelamento": [
+      {
+        "saiu": false,
+        "aviso": "O e-mail à clínica ainda NÃO saiu (falha inventada). A RXSync tenta de novo sozinha."
+      }
+    ],
+    "Notificar (cancelado)": [
+      {
+        "ok": true
+      }
+    ]
+  },
+  "ate": "Notificar (cancelado)",
+  "mostrar_corpo_http": true,
+  "_espera": [
+    "ainda NÃO saiu (falha inventada)",
+    "\"status\":\"Cancelado\""
+  ],
+  "_depois_sql": "SELECT status, asaas_cancelar_falta FROM cadastro WHERE cliente_id = 'CLI-K'",
+  "_nao_espera": [
+    "NÃO cancelou"
+  ]
+}

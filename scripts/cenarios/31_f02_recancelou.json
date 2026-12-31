@@ -1,0 +1,47 @@
+{
+  "_sobre": "Workflow 31 (F-02, DEC-120): a nova tentativa dá certo (200). Esperado: tira a marca e avisa que cancelou. (antes: psql -c \"INSERT INTO cadastro (cliente_id, email, status, ativo, asaas_assinatura_id, asaas_cancelar_falta) VALUES ('CLI-R', 'r@clinica.test', 'Cancelado', 'NAO', 'sub_r', '2026-09-20')\")",
+  "inicio": "Recancelar no Asaas",
+  "itens": [
+    {
+      "acao": "recancelar",
+      "cliente_id": "CLI-R",
+      "nome_exibicao": "Clínica R",
+      "api": "https://api-sandbox.asaas.com/v3",
+      "asaas_assinatura_id": "sub_r",
+      "falta_desde": "20/09/2026",
+      "hoje": "2026-10-20"
+    }
+  ],
+  "fixos": {
+    "O que fazer?": [
+      {
+        "acao": "recancelar",
+        "cliente_id": "CLI-R",
+        "nome_exibicao": "Clínica R",
+        "api": "https://api-sandbox.asaas.com/v3",
+        "asaas_assinatura_id": "sub_r",
+        "falta_desde": "20/09/2026",
+        "hoje": "2026-10-20"
+      }
+    ]
+  },
+  "simular": {
+    "Recancelar no Asaas": [
+      {
+        "statusCode": 200
+      }
+    ],
+    "Notificar (recancelamento)": [
+      {
+        "ok": true
+      }
+    ]
+  },
+  "ate": "Notificar (recancelamento)",
+  "mostrar_corpo_http": true,
+  "_espera": [
+    "Assinatura cancelada no Asaas (nova tentativa)",
+    "\"asaas_cancelar_falta\":\"\""
+  ],
+  "_depois_sql": "SELECT asaas_cancelar_falta FROM cadastro WHERE cliente_id = 'CLI-R'"
+}

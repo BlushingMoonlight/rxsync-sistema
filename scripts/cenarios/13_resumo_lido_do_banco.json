@@ -1,0 +1,14 @@
+{
+  "_sobre": "Workflow 13, o resumo já enviado hoje vem do banco (#84): o \"Ler cadastros (briefing)\" traz _resumos_enviados da clínica, que o \"Quem recebe agora\" confere em vez da memória do workflow. (antes: psql -f scripts/cenarios/10_pagamento_dados.sql -c \"UPDATE cadastro SET assistente_dono_ativa = 'SIM', instancia_evolution = 'pag-ges', dono_whatsapp = '41999990000' WHERE cliente_id = 'pag-ges'; INSERT INTO estado_workflows (workflow, chave) VALUES ('13_resumo', 'pag-ges|2026-10-18'), ('13_resumo', 'outra|2026-10-18')\")",
+  "inicio": "Ler cadastros (briefing)",
+  "itens": [
+    {}
+  ],
+  "ate": "Ler cadastros (briefing)",
+  "_espera": [
+    "\"_resumos_enviados\":[\"pag-ges|2026-10-18\"]"
+  ],
+  "_nao_espera": [
+    "outra|"
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "_sobre": "Workflow 04 · ação de edição sem nível (sql/035, DEC-085) (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql -c \"ALTER FUNCTION rx_central_niveis() RENAME TO rx_central_niveis_original\" -c \"CREATE FUNCTION rx_central_niveis() RETURNS jsonb LANGUAGE sql AS 'SELECT jsonb_set(rx_central_niveis_original(), ''{acoes}'', (rx_central_niveis_original()->''acoes'') - ''cliente_editar_assistente'')'\"). Uma ação de edição que perdeu o nível em rx_central_niveis() (aqui, tirado de propósito) é RECUSADA, mesmo com CONFIRMAR: antes ela seguia como nível 1. Nada muda no cadastro.",
+  "inicio": "Webhook (central)",
+  "itens": [
+    {
+      "body": {
+        "acao": "cliente_editar_assistente",
+        "dados": {
+          "cliente_id": "CLI-TESTE-ESS",
+          "campos": {
+            "nome_exibicao": "Clínica Nova",
+            "saudacao": "Olá!"
+          },
+          "confirmacao": "CONFIRMAR"
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "user-agent": "Mozilla/5.0 (Macintosh) Safari/605.1.15",
+        "x-rxsync-aparelho": "iPad",
+        "x-real-ip": "10.0.0.1",
+        "x-rxsync-sessao": "1111111111111111111111111111111111111111111111111111111111111111"
+      }
+    }
+  ],
+  "seguir": true,
+  "_espera": [
+    "\"sem_nivel\":true",
+    "sem nível de confirmação: recusada",
+    "\"nome_exibicao_mudou\":false"
+  ],
+  "_nao_espera": [
+    "\"ok\":true,\"antes\"",
+    "edicao_assistente"
+  ],
+  "_depois_sql": "SELECT EXISTS (SELECT 1 FROM cadastro WHERE cliente_id = 'CLI-TESTE-ESS' AND nome_exibicao = 'Clínica Nova') AS nome_exibicao_mudou"
+}

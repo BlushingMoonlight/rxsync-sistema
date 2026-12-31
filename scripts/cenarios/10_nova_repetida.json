@@ -1,0 +1,71 @@
+{
+  "_sobre": "Workflow 10 (DEC-272, sql/128): a mesma mensagem do WhatsApp (o mesmo WAID) chega de novo: a reentrega da Evolution, o aviso repetido do Chatwoot ou outra execução em paralelo. A primeira já reservou. Esperado: para em \"Mensagem inédita?\" (saída 1): nenhuma mensagem é respondida duas vezes. (antes: psql -f scripts/cenarios/10_mensagem_nova_dados.sql -c \"INSERT INTO estado_workflows (workflow, chave) VALUES ('10_mensagem', '7701|WAID:3EB0AAA111')\")",
+  "inicio": "Reservar mensagem",
+  "itens": [
+    {
+      "seguir": true
+    }
+  ],
+  "fixos": {
+    "Webhook": [
+      {
+        "body": {
+          "event": "message_created",
+          "message_type": "incoming",
+          "id": 9101,
+          "content": "Oi, queria marcar uma consulta",
+          "source_id": "WAID:3EB0AAA111",
+          "account": {
+            "id": 1
+          },
+          "inbox": {
+            "id": 7701
+          },
+          "conversation": {
+            "id": 5101,
+            "inbox_id": 7701,
+            "meta": {
+              "assignee": null,
+              "sender": {
+                "phone_number": "+5547999990001",
+                "identifier": "5547999990001@s.whatsapp.net",
+                "name": "Paciente Teste"
+              }
+            }
+          },
+          "sender": {
+            "phone_number": "+5547999990001",
+            "identifier": "5547999990001@s.whatsapp.net",
+            "name": "Paciente Teste"
+          }
+        }
+      }
+    ]
+  },
+  "simular": {
+    "Buscar mensagem na Evolution": [
+      {
+        "messages": {
+          "total": 1,
+          "records": [
+            {
+              "key": {
+                "id": "3EB0AAA111",
+                "fromMe": false
+              },
+              "messageTimestamp": "@EPOCHH-0@"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "ate": "Mensagem é nova?",
+  "_espera": [
+    "Mensagem inédita? [saída 1]"
+  ],
+  "_nao_espera": [
+    "Veio do WhatsApp?"
+  ],
+  "_depois_sql": "SELECT chave FROM estado_workflows WHERE workflow = '10_mensagem' ORDER BY chave"
+}

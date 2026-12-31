@@ -1,0 +1,46 @@
+{
+  "_sobre": "Workflow 10, nao_contatar (A-09, DEC-123): a clínica só tem a pesquisa (o convite do Google do 14 pede \"responda SAIR\"), sem o relacionamento. A Bia responde SAIR. Esperado: ok, e a Bia fica sem contato. (antes: psql -f scripts/cenarios/10_agenda_dados.sql)",
+  "inicio": "nao_contatar",
+  "itens": [
+    {}
+  ],
+  "ate": "nao_contatar",
+  "ia": {},
+  "fixos": {
+    "Ler cadastro": [
+      {
+        "cliente_id": "ag",
+        "fuso_horario": "America/Sao_Paulo",
+        "func_agendamento": "SIM",
+        "func_feriados": "NAO",
+        "func_briefing": "SIM",
+        "recursos": {
+          "pesquisa": true,
+          "relacionamento": false
+        }
+      }
+    ],
+    "Webhook": [
+      {
+        "body": {
+          "account": {
+            "id": 1
+          },
+          "conversation": {
+            "id": 5002,
+            "meta": {
+              "sender": {
+                "phone_number": "+5511987654321"
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "_espera": [
+    "\"resultado\":\"ok\"",
+    "Banco depois: [{\"marcado\":true}]"
+  ],
+  "_depois_sql": "SELECT nao_contatar_em IS NOT NULL AS marcado FROM pacientes WHERE paciente_id = 'P-AG01'"
+}

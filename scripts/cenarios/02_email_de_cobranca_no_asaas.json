@@ -1,0 +1,17 @@
+{
+  "_sobre": "Workflow 02 (sql/298, DEC-520): a falha do e-mail de cobrança que não foi ao Asaas, com o botão \"Já troquei no Asaas\", chama o Jean.",
+  "inicio": "Aviso de outro workflow",
+  "itens": [
+    {
+      "categoria": "falhas",
+      "texto": "🔴 Falha nova no workflow 24 - Clientes - Painel da clínica (nó Atualizar e-mail no Asaas, sem o endereço do Asaas vindo do banco, DEC-391, execução 1). A clínica CLI-007 trocou o e-mail de cobrança no painel."
+    }
+  ],
+  "ate": "Gravar aviso (central)",
+  "_espera": [
+    "\"rota\":\"agora\"",
+    "\"aparelho\":true,\"email\":true",
+    "Banco depois: [{\"tipo\":\"email_cobranca_asaas\",\"cliente_id\":\"CLI-007\",\"lido\":false}]"
+  ],
+  "_depois_sql": "SELECT tipo, cliente_id, lido_em IS NOT NULL AS lido FROM central_avisos"
+}

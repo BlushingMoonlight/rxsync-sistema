@@ -1,0 +1,57 @@
+{
+  "_sobre": "Workflow 24, agenda_livres numa grade grande (sql/201, DEC-370): a grade da clínica pag-ess vai das 06:00 às 23:00 nos 7 dias (119 horas por semana) e a consulta 9601 (30 minutos, sem médico) está na segunda da âncora às 09:00. Pedidos os 7 dias da semana da âncora, são 468 horários livres (67 por dia, menos o da própria consulta), mais do que os 400 que o comentário do sql/200 dizia. Esperado: os livres vêm até o último dia, das 06:00 às 22:30 do domingo, e nada é gravado. (antes: psql -f scripts/cenarios/10_pagamento_dados.sql -c \"INSERT INTO grade_horarios (cliente_id, dia_semana, hora_inicio, hora_fim) SELECT 'pag-ess', d, '06:00', '23:00' FROM generate_series(0, 6) d\" -c \"UPDATE agendamentos SET inicio = '@DIA+0@ 09:00-03', fim = '@DIA+0@ 09:30-03' WHERE id = 9601\")",
+  "_sessao": "pag-ess",
+  "inicio": "Porteiro",
+  "itens": [
+    {
+      "body": {
+        "acao": "agenda_livres",
+        "dados": {
+          "id": "9601",
+          "de": "@DIA+0@",
+          "ate": "@DIA+6@"
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
+      }
+    }
+  ],
+  "fixos": {
+    "Webhook": [
+      {
+        "body": {
+          "acao": "agenda_livres",
+          "dados": {
+            "id": "9601",
+            "de": "@DIA+0@",
+            "ate": "@DIA+6@"
+          }
+        },
+        "headers": {
+          "x-rxsync-origem": "rxsync-site-2026",
+          "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
+        }
+      }
+    ]
+  },
+  "ate": "Responder agenda",
+  "_espera": [
+    "\"ok\":true",
+    "\"reservio\":false",
+    "\"duracao_min\":30",
+    "\"inicio\":\"@DIA+0@T06:00:00-03:00\"",
+    "\"inicio\":\"@DIA+3@T14:15:00-03:00\"",
+    "\"inicio\":\"@DIA+6@T06:00:00-03:00\"",
+    "\"inicio\":\"@DIA+6@T22:30:00-03:00\"",
+    "\"livres\":468,\"avisos\":0"
+  ],
+  "_nao_espera": [
+    "\"inicio\":\"@DIA+0@T09:00",
+    "\"inicio\":\"@DIA+6@T22:45",
+    "\"inicio\":\"@DIA+7@T",
+    "Esperar 1 minuto"
+  ],
+  "_depois_sql": "SELECT (SELECT jsonb_array_length(rx_remarcacao_livres('pag-ess', 9601, DATE '@DIA+0@', DATE '@DIA+6@')->'livres')) AS livres, (SELECT count(*)::int FROM remarcacao_avisos) AS avisos"
+}

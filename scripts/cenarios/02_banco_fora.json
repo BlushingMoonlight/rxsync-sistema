@@ -1,0 +1,26 @@
+{
+  "_sobre": "Workflow 02 (DEC-055): aviso do 12 com nome de paciente e o banco fora. Esperado: Resumir aviso e Gravar aviso vêm primeiro; Gravar falha, segue (procura os aparelhos para a notificação) e a execução termina normalmente (DEC-184). Desde a DEC-520, sai um e-mail à caixa dos alertas, direto pelo Resend, sem o texto do aviso.",
+  "inicio": "Aviso de outro workflow",
+  "itens": [
+    {
+      "categoria": "alertas",
+      "texto": "🔁 Integração (CLI-007): conflito ao enviar para o Reservio. Maria da Silva, seg 14/10 10:00."
+    }
+  ],
+  "falhar": [
+    "Gravar aviso (central)"
+  ],
+  "_espera": [
+    "Resumir aviso (central) → Gravar aviso (central) ✗ FALHOU, seguiu",
+    "Ler destinos (notificações)",
+    "Mandar e-mail (banco fora)",
+    "alertas@duartecavalheiro.com"
+  ],
+  "_nao_espera": [
+    "❌ Erro",
+    "Bot ",
+    "Mandar e-mail do alerta (",
+    "\"text\":\"🔁"
+  ],
+  "mostrar_corpo_http": true
+}

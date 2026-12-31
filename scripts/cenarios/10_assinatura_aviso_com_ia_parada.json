@@ -1,0 +1,49 @@
+{
+  "_sobre": "Workflow 10 (DEC-364): modo observar, pedido com a assinatura errada, e o ramo da IA para a execução (aqui, o \"Detectar áudio\" falha de propósito; no n8n, o \"Perguntar à IA\" quando o 08 termina em \"Parar\", ou o \"Enviar resposta no Chatwoot\"). Esperado: o \"Avisar (assinatura)?\", acima do \"Seguir?\" no desenho, roda antes e o aviso interno sai mesmo assim. (antes: psql -c \"INSERT INTO config_segredos (nome, valor) VALUES ('chatwoot_webhook_segredo', 'segredo-de-teste')\")",
+  "inicio": "Webhook",
+  "itens": [
+    {
+      "body": {
+        "event": "message_created",
+        "message_type": "incoming",
+        "id": 9001,
+        "content": "Olá, dá para marcar <amanhã> às 10h?",
+        "account": {
+          "id": 1
+        },
+        "inbox": {
+          "id": 77
+        },
+        "conversation": {
+          "id": 5001,
+          "meta": {
+            "assignee": null,
+            "sender": {
+              "phone_number": "+5541988887777"
+            }
+          }
+        },
+        "sender": {
+          "phone_number": "+5541988887777"
+        },
+        "attachments": []
+      },
+      "headers": {
+        "content-type": "application/json"
+      },
+      "_corpo_cru": "{\"event\":\"message_created\",\"message_type\":\"incoming\",\"id\":9001,\"content\":\"Ol\\u00e1, d\\u00e1 para marcar <amanh\\u00e3> \\u00e0s 10h?\",\"account\":{\"id\":1},\"inbox\":{\"id\":77},\"conversation\":{\"id\":5001,\"meta\":{\"assignee\":null,\"sender\":{\"phone_number\":\"+5541988887777\"}}},\"sender\":{\"phone_number\":\"+5541988887777\"},\"attachments\":[]}",
+      "_assinar": "segredo-forjado"
+    }
+  ],
+  "_espera": [
+    "Avisar (assinatura)? [saída 0]",
+    "Notificar (assinatura do Chatwoot)",
+    "Modo observar: seguiu como antes",
+    "Seguir? [saída 0]",
+    "a execução para aqui"
+  ],
+  "mostrar_corpo_http": true,
+  "falhar": [
+    "Detectar áudio"
+  ]
+}

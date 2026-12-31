@@ -1,0 +1,26 @@
+{
+  "_sobre": "Workflow 13 (DEC-209), FERIADOS: a clínica passa a atender no dia 15/11. Esperado: a proposta leva a ação agenda_feriados_salvar com o que já estava (cidade, pontos facultativos) e a data nova. (antes: psql -f scripts/cenarios/29_painel_dados.sql -f scripts/cenarios/13_ajustes_dados.sql -c \"INSERT INTO feriados_config (cliente_id, uf, codigo_ibge, cidade) VALUES ('CLI-PNL-A', 'SC', 4205407, 'Florianópolis')\")",
+  "inicio": "Ferramenta do assistente",
+  "itens": [
+    {
+      "acao": "propor_ajuste",
+      "dados": {
+        "ajuste": "feriados",
+        "valor": "{\"atende_em\":[\"2026-11-15\"]}"
+      },
+      "cliente_id": "CLI-PNL-A",
+      "sessao": "abababababababababababababababababababababababababababababababab",
+      "ip": "",
+      "nav": "",
+      "rodada": "rodada-aaaa-0001"
+    }
+  ],
+  "ate": "Devolver proposta",
+  "_espera": [
+    "\"ok\":true",
+    "feriados em que atende mesmo assim: 2026-11-15",
+    "aberta:agenda_feriados_salvar:",
+    "\\\"cidade\\\": \\\"Florianópolis\\\""
+  ],
+  "_depois_sql": "SELECT (SELECT servicos FROM cadastro WHERE cliente_id = 'CLI-PNL-A') AS servicos, (SELECT string_agg(situacao || ':' || acao || ':' || dados::text, ';' ORDER BY id) FROM assistente_propostas) AS propostas"
+}

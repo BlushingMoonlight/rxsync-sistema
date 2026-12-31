@@ -1,0 +1,43 @@
+{
+  "_sobre": "Workflow 32 (DEC-515, sql/293): o Asaas recusa (401) a chave da pag-ess na leitura da semana. Esperado: status erro, um e-mail guardado para a clínica e um aviso na Central; a pag-ges segue normal. (antes: psql -f scripts/cenarios/10_pagamento_dados.sql -f scripts/cenarios/32_asaas_dados.sql -c \"SELECT rx_pagamento_asaas_conectar('pag-ess', '$aact_hmlg_SOMENTEFORMATODECENARIOzzzzzzzz', 'Clínica Essencial (sandbox)', 'wh_ess', 'PUBLICOESSENCIPUBLICOESSENCI', 'TOKENESSENCIALCENARIOSTOKENESSENCIAL1234', '2026-10-v4', '127.0.0.1', 'cenario'); UPDATE integracoes_pagamento SET conectado_em = now() - interval '8 days' WHERE cliente_id = 'pag-ess'\")",
+  "inicio": "A cada 15 minutos",
+  "itens": [
+    {}
+  ],
+  "ate": "Gravar rotina",
+  "http": {
+    "GET /myAccount/commercialInfo/": {
+      "statusCode": 401,
+      "body": {
+        "errors": [
+          {
+            "code": "invalid_access_token",
+            "description": "A chave de API fornecida é inválida"
+          }
+        ]
+      }
+    },
+    "DELETE /paymentLinks/lnk_cancelada": {
+      "statusCode": 200,
+      "body": {
+        "deleted": true
+      }
+    },
+    "POST /paymentLinks": {
+      "statusCode": 200,
+      "body": {
+        "id": "lnk_lembrete",
+        "url": "https://sandbox.asaas.com/c/lembrete"
+      }
+    }
+  },
+  "_espera": [
+    "🌐 GET https://api-sandbox.asaas.com/v3/myAccount/commercialInfo/",
+    "\"cliente_id\":\"pag-ess\",\"status\":\"erro\",\"conferida\":true,\"recusada\":true,\"emails\":\"1\",\"avisos\":\"1\"",
+    "\"cliente_id\":\"pag-ges\",\"status\":\"ok\",\"conferida\":true,\"recusada\":false,\"emails\":\"0\",\"avisos\":\"0\",\"desativados\":\"1\""
+  ],
+  "_nao_espera": [
+    "$aact_"
+  ],
+  "_depois_sql": "SELECT i.cliente_id, i.status, i.conferida_em IS NOT NULL AS conferida, i.recusada_em IS NOT NULL AS recusada, (SELECT count(*) FROM emails_saida m WHERE m.cliente_id = i.cliente_id AND m.tipo = 'chave_asaas') AS emails, (SELECT count(*) FROM central_avisos a WHERE a.cliente_id = i.cliente_id AND a.tipo = 'chave_asaas_recusada') AS avisos, (SELECT count(*) FROM pagamentos_consulta p WHERE p.cliente_id = i.cliente_id AND p.situacao = 'desativado') AS desativados FROM integracoes_pagamento i ORDER BY 1"
+}

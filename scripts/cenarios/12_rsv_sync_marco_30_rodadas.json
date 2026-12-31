@@ -1,0 +1,97 @@
+{
+  "_sobre": "Workflow 12, rodada (DEC-311): a mesma reserva veio sem o horário pela 30ª rodada seguida: o marco da leitura anda assim mesmo, a consulta dessa reserva vira a tarefa \"conferir\" e a RXSync é avisada (sem nome nem horário). (antes: psql -f scripts/cenarios/12_reservio_dados.sql -c \"UPDATE integracoes_agenda SET cursor_em = '2026-01-01T00:00:00Z', marco_parado_rodadas = 29 WHERE cliente_id = 'rsv-cli'; UPDATE agendamentos SET externo_id = 'bk-sem' WHERE id = 9901\")",
+  "inicio": "A cada 2 minutos",
+  "itens": [
+    {}
+  ],
+  "seguir": true,
+  "mostrar_corpo_http": true,
+  "http": {
+    "GET /v2/businesses/b1/bookings?sort=-createdAt&include=event,client": {
+      "statusCode": 200,
+      "body": {
+        "data": [
+          {
+            "id": "bk-sem",
+            "type": "booking",
+            "attributes": {
+              "state": "confirmed",
+              "createdAt": "@DIA+0@T14:55:00Z",
+              "updatedAt": null
+            },
+            "relationships": {
+              "event": {
+                "data": {
+                  "type": "event",
+                  "id": "ev-sem"
+                }
+              }
+            }
+          }
+        ],
+        "included": [],
+        "links": {
+          "next": null
+        }
+      }
+    },
+    "GET /v2/businesses/b1/bookings/bk-sem?include=event": {
+      "statusCode": 200,
+      "body": {
+        "data": {
+          "id": "bk-old",
+          "type": "booking",
+          "attributes": {
+            "state": "confirmed",
+            "createdAt": "@DIA-3@T14:00:00Z",
+            "updatedAt": null
+          },
+          "relationships": {
+            "event": {
+              "data": {
+                "type": "event",
+                "id": "ev-bk-old"
+              }
+            }
+          }
+        },
+        "included": [
+          {
+            "type": "event",
+            "id": "ev-bk-old",
+            "attributes": {
+              "start": "@DIA+1@T09:00:00-03:00",
+              "end": "@DIA+1@T09:40:00-03:00"
+            },
+            "relationships": {
+              "resource": {
+                "data": {
+                  "type": "resource",
+                  "id": "r1"
+                }
+              },
+              "service": {
+                "data": {
+                  "type": "service",
+                  "id": "s40"
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "_depois_sql": "SELECT to_char(cursor_em AT TIME ZONE 'UTC', 'YYYY') AS ano, marco_parado_rodadas AS rodadas, (SELECT count(*) FROM integracao_pendencias WHERE agendamento_id = 9901 AND tipo = 'conferir') AS tarefas FROM integracoes_agenda WHERE cliente_id = 'rsv-cli'",
+  "_espera": [
+    "\"rodadas\":0",
+    "\"tarefas\":\"1\"",
+    "em 30 rodadas seguidas"
+  ],
+  "_nao_espera": [
+    "\"ano\":\"2026\""
+  ],
+  "_ambiente": {
+    "SIMULAR_AGORA": "@DIA+0@T12:00:00-03:00"
+  }
+}

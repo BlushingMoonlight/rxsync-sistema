@@ -1,0 +1,33 @@
+{
+  "_sobre": "Workflow 31 (DEC-462): o 33 falha inteiro (o banco fora). Esperado: a Central diz que o aviso não saiu nem ficou guardado; sem data, sem suspensão. Clínica inventada.",
+  "inicio": "O que fazer?",
+  "itens": [
+    {
+      "acao": "avisar_suspensao",
+      "cliente_id": "CLI-T261-A",
+      "nome_exibicao": "Clínica Exemplo A",
+      "email": "a@exemplo.invalid",
+      "representante": "Pessoa A",
+      "atraso": 5,
+      "total": "299,00",
+      "vencimento": "@DIA-5@",
+      "link": "https://sandbox.asaas.com/i/pay_a",
+      "link_maria": "",
+      "suspende_em": "31/12/2026",
+      "hoje": "@DIA+0@"
+    }
+  ],
+  "seguir": true,
+  "mostrar_corpo_http": true,
+  "falhar": [
+    "Enviar aviso de atraso"
+  ],
+  "_espera": [
+    "O aviso de suspensão NÃO saiu",
+    "Não deu para mandar nem guardar",
+    "não é suspensa"
+  ],
+  "_nao_espera": [
+    "Aviso de suspensão enviado"
+  ]
+}

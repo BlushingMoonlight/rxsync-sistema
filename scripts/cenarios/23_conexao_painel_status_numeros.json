@@ -1,0 +1,43 @@
+{
+  "_sobre": "Workflow 23 (DEC-251): depois do pedido do código, o painel no celular da clínica pergunta a situação (status, com numeros) e a conexão está em connecting. Esperado: a resposta com o código de números que a Evolution já gerou, sem desfazer a sessão (o logout é só no toque do dono). (antes: psql -f scripts/cenarios/23_conexao_dados.sql -c \"UPDATE cadastro SET numero_whatsapp = '(48) 99999-1234' WHERE cliente_id = 'CLI-CNX-VIVO'; INSERT INTO painel_usuarios (cliente_id, email, senha_hash) VALUES ('CLI-CNX-VIVO', 'viva@clinica.test', 'x'); INSERT INTO painel_sessoes (token_hash, usuario_id, cliente_id, expira_em) SELECT rx_central_sha(repeat('ab', 32)), id, cliente_id, now() + interval '8 hours' FROM painel_usuarios WHERE cliente_id = 'CLI-CNX-VIVO'\")",
+  "inicio": "Webhook",
+  "itens": [
+    {
+      "body": {
+        "acao": "status",
+        "numeros": true
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-real-ip": "10.0.0.1",
+        "x-rxsync-painel": "abababababababababababababababababababababababababababababababab"
+      }
+    }
+  ],
+  "simular": {
+    "Estado (link)": [
+      {
+        "instance": {
+          "instanceName": "cli-cnx-vivo",
+          "state": "connecting"
+        }
+      }
+    ],
+    "Pegar QR": [
+      {
+        "pairingCode": "ABCD1234",
+        "base64": "data:image/png;base64,QRTESTE",
+        "count": 1
+      }
+    ]
+  },
+  "_espera": [
+    "instance/connect/cli-cnx-vivo?number=5548999991234",
+    "\"codigo_numeros\":\"ABCD1234\""
+  ],
+  "_nao_espera": [
+    "\"ok\":false",
+    "Desfazer a sessão travada",
+    "instance/logout"
+  ]
+}

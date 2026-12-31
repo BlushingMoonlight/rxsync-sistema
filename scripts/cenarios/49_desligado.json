@@ -1,0 +1,21 @@
+{
+  "_sobre": "Workflow 49 (sql/225 e sql/227, DEC-410 e DEC-413): sem o SHA-256 da chave de leitura no banco (como antes de o Jean criar a chave), tudo recebe 503 e nada é registrado, mesmo com a maria_estado a SIM.",
+  "inicio": "Webhook (estado)",
+  "itens": [
+    {
+      "body": {
+        "tipo": "clinica",
+        "ref": "CLI-T49-R"
+      },
+      "headers": {
+        "x-ml-chave": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+      }
+    }
+  ],
+  "_espera": [
+    "Resposta: {\"erro\":\"desligado\"}",
+    "Código da resposta: 503",
+    "[]"
+  ],
+  "_depois_sql": "SELECT * FROM maria_estado_registro"
+}

@@ -1,0 +1,135 @@
+{
+ "_sobre": "DEC-320 (risco 2 da DEC-313): a consulta cancelada na RXSync foi excluída pela equipe (a reserva bk-old ficou guardada pelo código, e a tarefa \"Cancele no Reservio\" ficou aberta, já avisada) e, em vez de cancelar, a equipe remarcou a reserva no Reservio para mais à frente. O horário antigo já passou há 3 dias. A guardada fica, com o horário novo, e a tarefa passa a mostrar o horário novo. Antes, a gravação apagava a guardada 2 dias depois do horário antigo, e a leitura seguinte trazia a reserva remarcada de volta como consulta nova confirmada, com lembrete (antes: psql -f scripts/cenarios/12_reservio_dados.sql -c \"DELETE FROM agendamentos WHERE id = 9901\" -c \"INSERT INTO integracao_reservas_excluidas (cliente_id, plataforma, externo_id, inicio, fim, cancelado_em, quem, excluida_em) VALUES ('rsv-cli', 'reservio', 'bk-old', now() - interval '3 days', now() - interval '3 days' + interval '40 minutes', now() - interval '4 days', 'paciente', now() - interval '4 days')\" -c \"INSERT INTO integracao_pendencias (cliente_id, plataforma, tipo, externo_id, inicio, fim, quem, avisado_em, nome_paciente) VALUES ('rsv-cli', 'reservio', 'cancelar', 'bk-old', now() - interval '3 days', now() - interval '3 days' + interval '40 minutes', 'paciente', now() - interval '4 days', 'Carla Souza')\")",
+ "inicio": "A cada 2 minutos",
+ "itens": [
+  {}
+ ],
+ "seguir": true,
+ "http": {
+  "GET /v2/businesses/b1/bookings?sort=-createdAt&include=event,client": {
+   "statusCode": 200,
+   "body": {
+    "data": [],
+    "included": [],
+    "links": {
+     "next": null
+    }
+   }
+  },
+  "GET /v2/businesses/b1/events?sort=-start": {
+   "statusCode": 200,
+   "body": {
+    "data": [
+     {
+      "type": "event",
+      "id": "ev-bk-old",
+      "attributes": {
+       "start": "@DIA+1@T09:00:00-03:00",
+       "end": "@DIA+1@T09:40:00-03:00",
+       "eventType": "appointment"
+      },
+      "relationships": {
+       "resource": {
+        "data": {
+         "type": "resource",
+         "id": "r1"
+        }
+       },
+       "service": {
+        "data": {
+         "type": "service",
+         "id": "s40"
+        }
+       }
+      }
+     }
+    ],
+    "included": [],
+    "links": {
+     "next": null
+    }
+   }
+  },
+  "GET /v2/businesses/b1/bookings?filter[booking.event.id]=ev-bk-old&include=event,client": {
+   "statusCode": 200,
+   "body": {
+    "data": [
+     {
+      "id": "bk-old",
+      "type": "booking",
+      "attributes": {
+       "state": "confirmed",
+       "createdAt": "@DIA-10@T14:00:00Z",
+       "updatedAt": null,
+       "note": ""
+      },
+      "relationships": {
+       "event": {
+        "data": {
+         "type": "event",
+         "id": "ev-bk-old"
+        }
+       },
+       "client": {
+        "data": {
+         "type": "client",
+         "id": "cl-old"
+        }
+       }
+      }
+     }
+    ],
+    "included": [
+     {
+      "type": "event",
+      "id": "ev-bk-old",
+      "attributes": {
+       "start": "@DIA+1@T09:00:00-03:00",
+       "end": "@DIA+1@T09:40:00-03:00",
+       "eventType": "appointment"
+      },
+      "relationships": {
+       "resource": {
+        "data": {
+         "type": "resource",
+         "id": "r1"
+        }
+       },
+       "service": {
+        "data": {
+         "type": "service",
+         "id": "s40"
+        }
+       }
+      }
+     },
+     {
+      "type": "client",
+      "id": "cl-old",
+      "attributes": {
+       "name": "Paciente Teste",
+       "phone": "+55 48 98888-7777"
+      }
+     }
+    ],
+    "links": {
+     "next": null
+    }
+   }
+  }
+ },
+ "_depois_sql": "SELECT (SELECT json_agg(json_build_object('eid', externo_id, 'ini', to_char(inicio AT TIME ZONE 'America/Sao_Paulo', 'YYYY-MM-DD HH24:MI'))) FROM integracao_reservas_excluidas WHERE cliente_id = 'rsv-cli') AS excl, (SELECT json_agg(json_build_object('tipo', tipo, 'eid', externo_id, 'ini', to_char(inicio AT TIME ZONE 'America/Sao_Paulo', 'YYYY-MM-DD HH24:MI'), 'resolvida', resolvido_em IS NOT NULL) ORDER BY id) FROM integracao_pendencias WHERE cliente_id = 'rsv-cli') AS pend, (SELECT json_agg(json_build_object('id', id, 'eid', externo_id, 'st', status) ORDER BY id) FROM agendamentos WHERE cliente_id = 'rsv-cli' AND COALESCE(servico, '') <> 'BLOQUEIO') AS consultas",
+ "_espera": [
+  "\"excl\":[{\"eid\":\"bk-old\",\"ini\":\"@DIA+1@ 09:00\"}]",
+  "\"tipo\":\"cancelar\",\"eid\":\"bk-old\",\"ini\":\"@DIA+1@ 09:00\",\"resolvida\":false",
+  "\"consultas\":null"
+ ],
+ "_nao_espera": [
+  "\"st\":\"confirmado\"",
+  "\"excl\":null"
+ ],
+ "_ambiente": {
+  "SIMULAR_AGORA": "@DIA+0@T12:00:00-03:00"
+ },
+ "mostrar_corpo_http": true
+}

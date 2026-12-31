@@ -1,0 +1,14 @@
+{
+  "_sobre": "Workflow 02 (sql/298, DEC-520): este aviso vira \"pedido_demonstracao_teto\", e não mais \"outro\" nem só guardado.",
+  "inicio": "Aviso de outro workflow",
+  "itens": [
+    {
+      "categoria": "vendas",
+      "texto": "⚠️ Pedido de demonstração não guardado: mais de 30 pedidos na última hora (pode ser abuso do formulário)."
+    }
+  ],
+  "ate": "Resumir aviso (central)",
+  "_espera": [
+    "\"tipo\":\"pedido_demonstracao_teto\""
+  ]
+}

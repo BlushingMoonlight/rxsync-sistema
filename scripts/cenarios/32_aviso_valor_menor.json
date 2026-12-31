@@ -1,0 +1,57 @@
+{
+  "_sobre": "Workflow 32, aviso de pagamento com valor menor que o cobrado (relido no Asaas: R$ 100 de R$ 400). Esperado: a consulta NÃO fica paga; o link fica valor_diferente. (antes: psql -f scripts/cenarios/10_pagamento_dados.sql -f scripts/cenarios/32_asaas_dados.sql)",
+  "inicio": "Webhook (Asaas da clínica)",
+  "itens": [
+    {
+      "query": {
+        "c": "PUBLICOGESTAOPUBLICOGESTAO12"
+      },
+      "headers": {
+        "asaas-access-token": "TOKENGESTAOCENARIOSTOKENGESTAOCENARIOS1234"
+      },
+      "body": {
+        "event": "PAYMENT_CONFIRMED",
+        "payment": {
+          "id": "pay_cen1",
+          "paymentLink": "lnk_dados",
+          "value": 400
+        }
+      }
+    }
+  ],
+  "fixos": {
+    "Webhook (Asaas da clínica)": [
+      {
+        "query": {
+          "c": "PUBLICOGESTAOPUBLICOGESTAO12"
+        },
+        "headers": {
+          "asaas-access-token": "TOKENGESTAOCENARIOSTOKENGESTAOCENARIOS1234"
+        },
+        "body": {
+          "event": "PAYMENT_CONFIRMED",
+          "payment": {
+            "id": "pay_cen1",
+            "paymentLink": "lnk_dados",
+            "value": 400
+          }
+        }
+      }
+    ]
+  },
+  "_espera": [
+    "\"pago\":false,\"situacao\":\"valor_diferente\""
+  ],
+  "http": {
+    "GET /payments/pay_cen1": {
+      "statusCode": 200,
+      "body": {
+        "id": "pay_cen1",
+        "status": "CONFIRMED",
+        "value": 100,
+        "paymentLink": "lnk_dados"
+      }
+    }
+  },
+  "_depois_sql": "SELECT a.pago_em IS NOT NULL AS pago, p.situacao FROM agendamentos a JOIN pagamentos_consulta p ON p.agendamento_id = a.id WHERE a.id = 9602"
+}

@@ -1,0 +1,17 @@
+{
+  "_sobre": "Workflow 44 (DEC-511, sql/289): a cópia do banco passou de 60 horas. Esperado: um aviso em Alertas (a Central, o aparelho e o e-mail), com o motivo. (antes: psql -c \"INSERT INTO copias_banco (comecou_em, copia_em, falha) VALUES (now() - interval '9 days', now() - interval '61 hours', 'falta espaço no servidor')\")",
+  "inicio": "A cada minuto",
+  "itens": [
+    {}
+  ],
+  "mostrar_corpo_http": true,
+  "_espera": [
+    "Notificar (cópia do banco)",
+    "Cópia do banco: atrasada",
+    "falta espaço no servidor",
+    "alertas",
+    "[{\"avisado\":true}]"
+  ],
+  "_nao_espera": [],
+  "_depois_sql": "SELECT avisado_em IS NOT NULL AS avisado FROM copias_banco"
+}

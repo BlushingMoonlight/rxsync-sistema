@@ -1,0 +1,64 @@
+{
+  "_sobre": "Workflow 10 (DEC-435): a foto vai ao gpt-6-luna em base64, com o detalhe alto e a legenda da pessoa.",
+  "inicio": "Preparar leitura",
+  "itens": [
+    {
+      "json": {},
+      "binary": {
+        "data": {
+          "data": "Zm90byBpbnZlbnRhZGE=",
+          "mimeType": "image/png"
+        }
+      }
+    }
+  ],
+  "ate": "Extrair dados",
+  "fixos": {
+    "Detectar áudio": [
+      {
+        "temDoc": true,
+        "docPdf": false,
+        "content": "Segue o pedido"
+      }
+    ],
+    "Ler o documento?": [
+      {
+        "cliente_id": "CLI-TESTE"
+      }
+    ]
+  },
+  "mostrar_corpo_http": true,
+  "simular": {
+    "Ler documento": [
+      {
+        "choices": [
+          {
+            "message": {
+              "content": "{\"tipo\":\"pedido_exame\",\"resumo\":\"Pedido de exame\",\"dados\":{}}"
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 1500,
+          "completion_tokens": 40,
+          "prompt_tokens_details": {
+            "cached_tokens": 1000,
+            "cache_write_tokens": 400
+          }
+        }
+      }
+    ]
+  },
+  "_espera": [
+    "\"model\":\"gpt-6-luna\",\"reasoning_effort\":\"none\"",
+    "\"url\":\"data:image/png;base64,",
+    "\"detail\":\"high\"",
+    "Mensagem que veio junto: \\\"Segue o pedido\\\"",
+    "\"tipo\":\"pedido_exame\""
+  ],
+  "_nao_espera": [
+    "gpt-4o-mini",
+    "\"max_tokens\"",
+    "\"temperature\""
+  ]
+}

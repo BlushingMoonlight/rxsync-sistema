@@ -1,0 +1,47 @@
+{
+  "_sobre": "Workflow 23 (DEC-251): o dono toca em \"Reconectar ou trocar o número\" com a conexão travada (connecting), e a Evolution recusa a saída (a Baileys não sai com a conexão fechada). Esperado: o 23 religa (o Restart), espera, tenta a saída de novo e só então pede o código, que vem na resposta. (antes: psql -f scripts/cenarios/23_conexao_dados.sql -c \"INSERT INTO painel_usuarios (cliente_id, email, senha_hash) VALUES ('CLI-CNX-VIVO', 'viva@clinica.test', 'x'); INSERT INTO painel_sessoes (token_hash, usuario_id, cliente_id, expira_em) SELECT rx_central_sha(repeat('ab', 32)), id, cliente_id, now() + interval '8 hours' FROM painel_usuarios WHERE cliente_id = 'CLI-CNX-VIVO'\")",
+  "inicio": "Webhook",
+  "itens": [
+    {
+      "body": {
+        "acao": "qr"
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-real-ip": "10.0.0.1",
+        "x-rxsync-painel": "abababababababababababababababababababababababababababababababab"
+      }
+    }
+  ],
+  "simular": {
+    "Estado (link)": [
+      {
+        "instance": {
+          "instanceName": "cli-cnx-vivo",
+          "state": "connecting"
+        }
+      }
+    ],
+    "Pegar QR": [
+      {
+        "base64": "data:image/png;base64,QRTESTE",
+        "count": 1
+      }
+    ]
+  },
+  "_espera": [
+    "Religar para desfazer",
+    "POST https://rxsync-evolution-93znus-2c5a61-187-127-49-110.sslip.io/instance/restart/cli-cnx-vivo",
+    "Esperar a conexão abrir",
+    "Desfazer de novo",
+    "\"status\":\"pendente\"",
+    "QRTESTE"
+  ],
+  "_nao_espera": [
+    "\"ok\":false",
+    "?number="
+  ],
+  "falhar": [
+    "Desfazer a sessão travada"
+  ]
+}

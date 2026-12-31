@@ -1,0 +1,28 @@
+{
+  "_sobre": "Workflow 04 · IA da Central (sql/061, DEC-145): 100 perguntas hoje. Esperado: \"Limite de 100 perguntas por dia\", sem chamar o 06. (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql -f scripts/cenarios/06_isca_dados.sql -c \"SELECT rx_central_registrar('assistente_pergunta', jsonb_build_object('texto', 'x'), '', '', NULL) FROM generate_series(1, 100)\" -c \"UPDATE central_registro SET quando = greatest(now() - interval '2 minutes', (rx_central_hoje()::timestamp AT TIME ZONE 'America/Sao_Paulo')) WHERE evento = 'assistente_pergunta'\")",
+  "inicio": "Webhook (central)",
+  "itens": [
+    {
+      "body": {
+        "acao": "assistente_perguntar",
+        "dados": {
+          "texto": "Mais uma?"
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "user-agent": "Mozilla/5.0 (Macintosh) Safari/605.1.15",
+        "x-rxsync-aparelho": "iPad",
+        "x-real-ip": "10.0.0.1",
+        "x-rxsync-sessao": "1111111111111111111111111111111111111111111111111111111111111111"
+      }
+    }
+  ],
+  "seguir": true,
+  "_espera": [
+    "Limite de 100 perguntas por dia"
+  ],
+  "_nao_espera": [
+    "Chamar assistente (06)"
+  ]
+}

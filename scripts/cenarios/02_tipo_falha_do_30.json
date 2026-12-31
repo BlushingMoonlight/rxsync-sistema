@@ -1,0 +1,14 @@
+{
+  "_sobre": "Workflow 02 (sql/298, DEC-520): este aviso vira \"falha_cobranca\", e não mais \"outro\" nem só guardado.",
+  "inicio": "Aviso de outro workflow",
+  "itens": [
+    {
+      "categoria": "falhas",
+      "texto": "🔴 Falha nova no workflow 30 - Financeiro - Cobrança Asaas (nó X, erro, execução 1)."
+    }
+  ],
+  "ate": "Resumir aviso (central)",
+  "_espera": [
+    "\"tipo\":\"falha_cobranca\""
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "_sobre": "Workflow 46 (sql/134, DEC-278): ligado, o pessoa.saiu certo recebe 202; o código e o telefone ficam bloqueados e o aviso que ia à pessoa sai da fila, sem apagar o cadastro. (antes: psql -c \"INSERT INTO config_segredos (nome, valor) VALUES ('maria_saida_chave_sha256', encode(sha256(convert_to(repeat('k', 64), 'UTF8')), 'hex'))\" -c \"INSERT INTO cadastro (cliente_id, status, telefone) VALUES ('CLI-T46-R', 'Aceite registrado', '48900004611')\" -c \"INSERT INTO maria_saida (tipo, ref_externa, corpo) VALUES ('ficha.concluida', 'CLI-T46-R', '{}')\")",
+  "inicio": "Webhook (saída da Maria)",
+  "itens": [
+    {
+      "body": {
+        "versao": 1,
+        "evento_id": "0b7e1c2a-9d1f-4c55-8c1e-000000004611",
+        "tipo": "pessoa.saiu",
+        "ocorrido_em": "2026-12-05T10:00:00-03:00",
+        "ref_externa": "CLI-T46-R",
+        "pessoa": {
+          "telefone_hmac": "abababababababababababababababababababababababababababababababab"
+        },
+        "dados": {
+          "motivo": "pare"
+        }
+      },
+      "headers": {
+        "x-ml-chave": "kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk"
+      }
+    }
+  ],
+  "_espera": [
+    "Código da resposta: 202",
+    "\"duplicado\":false",
+    "[{\"bloqueados\":2,\"na_fila\":0,\"cadastro\":1}]"
+  ],
+  "_depois_sql": "SELECT (SELECT count(*) FROM maria_bloqueados)::int AS bloqueados, (SELECT count(*) FROM maria_saida WHERE estado = 'pendente')::int AS na_fila, (SELECT count(*) FROM cadastro WHERE cliente_id = 'CLI-T46-R')::int AS cadastro"
+}

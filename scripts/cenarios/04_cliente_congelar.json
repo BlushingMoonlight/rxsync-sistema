@@ -1,0 +1,35 @@
+{
+  "_sobre": "Workflow 04 · Central (sql/093, DEC-206): congelar uma clínica no ar (nível 3, motivo e combinado). O banco marca Congelado, a assinatura sai do Asaas pela fila, a clínica recebe o e-mail e o 04 chama o 31 na hora, sem esperar, para desconectar o WhatsApp. (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql -c \"UPDATE central_config SET valor = 'SIM' WHERE chave = 'editar_situacao'\")",
+  "inicio": "Webhook (central)",
+  "itens": [
+    {
+      "body": {
+        "acao": "cliente_congelar",
+        "dados": {
+          "cliente_id": "CLI-TESTE-ESS",
+          "confirmacao": "CONFIRMAR",
+          "confirmacao_nome": "Clínica Teste Essencial",
+          "motivo": "Férias da clínica",
+          "combinado": "e-mail de 10/11"
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "user-agent": "Mozilla/5.0 (Macintosh) Safari/605.1.15",
+        "x-rxsync-aparelho": "iPad",
+        "x-real-ip": "10.0.0.1",
+        "x-rxsync-sessao": "1111111111111111111111111111111111111111111111111111111111111111"
+      }
+    }
+  ],
+  "seguir": true,
+  "_espera": [
+    "\"ok\":true",
+    "Clínica congelada até",
+    "Montar pedido ao 31 → Chamar gestão de assinantes (31) (simulado) → Depois do 31 → Tem e-mail para a clínica? [saída 0] → Mandar e-mail à clínica",
+    "Sua conta RXSync foi congelada",
+    "Banco depois: [{\"status\":\"Congelado\",\"pedido\":\"DELETE /subscriptions/sub_teste1\"}]"
+  ],
+  "_depois_sql": "SELECT (SELECT status FROM cadastro WHERE cliente_id = 'CLI-TESTE-ESS') AS status, (SELECT metodo || ' ' || caminho FROM central_pedidos_asaas WHERE cliente_id = 'CLI-TESTE-ESS' AND tipo = 'cancelar_assinatura') AS pedido",
+  "mostrar_corpo_http": true
+}

@@ -1,0 +1,20 @@
+{
+  "_sobre": "Workflow 25 (DEC-451, sql/253): cadastros sem conectar há 40 dias. A CLI-A volta daqui a 5 dias e a CLI-B voltou há 29: nem aviso de exclusão, nem exclusão. A CLI-C (voltou há 31 dias) e a comum CLI-D (sem a marca) seguem a regra dos 30 dias. (antes: psql -c \"INSERT INTO cadastro (cliente_id, email, nome_exibicao, representante_nome, status, ativo, modalidade, data_aceite, data_golive, trial_fim, trial_aviso, parado_aviso) VALUES ('CLI-A', 'cli-a@clinica.test', 'Clínica CLI-A', 'Ana', 'Em implantação', 'NAO', 'teste', ((now() AT TIME ZONE 'America/Sao_Paulo')::date + (-40))::text, '', '', '', ''), ('CLI-B', 'cli-b@clinica.test', 'Clínica CLI-B', 'Ana', 'Em implantação', 'NAO', 'teste', ((now() AT TIME ZONE 'America/Sao_Paulo')::date + (-40))::text, '', '', '', ''), ('CLI-C', 'cli-c@clinica.test', 'Clínica CLI-C', 'Ana', 'Em implantação', 'NAO', 'teste', ((now() AT TIME ZONE 'America/Sao_Paulo')::date + (-40))::text, '', '', '', ''), ('CLI-D', 'cli-d@clinica.test', 'Clínica CLI-D', 'Ana', 'Em implantação', 'NAO', 'teste', ((now() AT TIME ZONE 'America/Sao_Paulo')::date + (-40))::text, '', '', '', ''); INSERT INTO estado_workflows (workflow, chave, valor) VALUES ('teste_volta', 'CLI-A', jsonb_build_object('depois_de', (now() AT TIME ZONE 'America/Sao_Paulo')::date + (5) - 1, 'volta', (now() AT TIME ZONE 'America/Sao_Paulo')::date + (5), 'travada', false)), ('teste_volta', 'CLI-B', jsonb_build_object('depois_de', (now() AT TIME ZONE 'America/Sao_Paulo')::date + (-29) - 1, 'volta', (now() AT TIME ZONE 'America/Sao_Paulo')::date + (-29), 'travada', true)), ('teste_volta', 'CLI-C', jsonb_build_object('depois_de', (now() AT TIME ZONE 'America/Sao_Paulo')::date + (-31) - 1, 'volta', (now() AT TIME ZONE 'America/Sao_Paulo')::date + (-31), 'travada', true))\")",
+  "inicio": "Ler cadastros",
+  "itens": [
+    {}
+  ],
+  "ate": "Classificar",
+  "_espera": [
+    "\"acao\":\"avisar_expurgo\",\"cliente_id\":\"CLI-C\"",
+    "\"acao\":\"avisar_expurgo\",\"cliente_id\":\"CLI-D\""
+  ],
+  "_nao_espera": [
+    "\"cliente_id\":\"CLI-A\"",
+    "\"acao\":\"avisar_expurgo\",\"cliente_id\":\"CLI-B\"",
+    "\"acao\":\"expurgar\""
+  ],
+  "_ambiente": {
+    "SIMULAR_AGORA": "09:00"
+  }
+}

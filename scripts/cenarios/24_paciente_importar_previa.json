@@ -1,0 +1,114 @@
+{
+  "_sobre": "Workflow 24, aba Pacientes (sql/026), ação paciente_importar: prévia (nada gravado). Esperado: linhas 6, novos 2 (Lia e Filho Maria), existentes 1 (Maria Jose = P-TST01, a mais antiga com o mesmo nome sem acento e o mesmo telefone), parecidos 1 (Filho Maria no telefone da Maria), repetidas 1 (lia  nova), erros 2 (linha 3 sem nome, linha 4 telefone sem DDD), importacao_id null. Dados: clínica pac-ges no Gestão e pac-ess no Essencial (antes: psql -f scripts/cenarios/24_pacientes_dados.sql).",
+  "_sessao": "pac-ges",
+  "inicio": "Porteiro",
+  "itens": [
+    {
+      "body": {
+        "acao": "paciente_importar",
+        "dados": {
+          "origem": "planilha",
+          "gravar": false,
+          "linhas": [
+            {
+              "linha": 2,
+              "nome": "Maria Jose",
+              "telefone": "+55 (11) 98888-0001",
+              "email": "maria@x.com"
+            },
+            {
+              "linha": 3,
+              "nome": "",
+              "telefone": "11999990000"
+            },
+            {
+              "linha": 4,
+              "nome": "Pedro Novo",
+              "telefone": "9999"
+            },
+            {
+              "linha": 5,
+              "nome": "Lia Nova",
+              "telefone": "11933330006",
+              "nascimento": "1980-12-31"
+            },
+            {
+              "linha": 6,
+              "nome": "lia  nova",
+              "telefone": "11933330006"
+            },
+            {
+              "linha": 7,
+              "nome": "Filho Maria",
+              "telefone": "11988880001"
+            }
+          ]
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
+      }
+    }
+  ],
+  "ate": "Executar consulta de pacientes",
+  "fixos": {
+    "Webhook": [
+      {
+        "body": {
+          "acao": "paciente_importar",
+          "dados": {
+            "origem": "planilha",
+            "gravar": false,
+            "linhas": [
+              {
+                "linha": 2,
+                "nome": "Maria Jose",
+                "telefone": "+55 (11) 98888-0001",
+                "email": "maria@x.com"
+              },
+              {
+                "linha": 3,
+                "nome": "",
+                "telefone": "11999990000"
+              },
+              {
+                "linha": 4,
+                "nome": "Pedro Novo",
+                "telefone": "9999"
+              },
+              {
+                "linha": 5,
+                "nome": "Lia Nova",
+                "telefone": "11933330006",
+                "nascimento": "1980-12-31"
+              },
+              {
+                "linha": 6,
+                "nome": "lia  nova",
+                "telefone": "11933330006"
+              },
+              {
+                "linha": 7,
+                "nome": "Filho Maria",
+                "telefone": "11988880001"
+              }
+            ]
+          }
+        },
+        "headers": {
+          "x-rxsync-origem": "rxsync-site-2026",
+          "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
+        }
+      }
+    ]
+  },
+  "_espera": [
+    "\"erros\":2,\"novos\":2,\"linhas\":6,\"parecidos\":1,\"repetidas\":1,\"existentes\":1",
+    "{\"linha\":\"3\",\"motivo\":\"sem nome\"}",
+    "{\"linha\":\"4\",\"motivo\":\"telefone sem DDD\"}",
+    "\"importacao_id\":null",
+    "Banco depois: [{\"pacientes\":5}]"
+  ],
+  "_depois_sql": "SELECT count(*)::int AS pacientes FROM pacientes WHERE cliente_id = 'pac-ges'"
+}

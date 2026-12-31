@@ -1,0 +1,47 @@
+{
+  "_sobre": "Workflow 24, registro do painel (DEC-426, sql/235): o assistente ou a API mandam uma chave com o mesmo valor de antes (os lembretes, já ligados). Esperado: \"Salvo!\", e o registro tem uma linha só, sem campos, que Acessos recentes mostra como \"Salvou sem mudar nada\", no lugar do antigo \"Mudou em ...: Lembretes de consulta (ligou)\". (antes: psql -f scripts/cenarios/29_painel_dados.sql -f scripts/cenarios/29_equipe_dados.sql)",
+  "inicio": "Webhook",
+  "itens": [
+    {
+      "body": {
+        "acao": "salvar",
+        "dados": {
+          "func_lembretes": "SIM"
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-real-ip": "10.0.0.9",
+        "user-agent": "Safari iPad",
+        "x-rxsync-painel": "abababababababababababababababababababababababababababababababab"
+      }
+    }
+  ],
+  "simular": {
+    "Notificar (alteração)": [
+      {
+        "ok": true
+      }
+    ],
+    "Notificar (ajuda com agenda)": [
+      {
+        "ok": true
+      }
+    ],
+    "Atualizar e-mail no Asaas": [
+      {
+        "ok": true
+      }
+    ]
+  },
+  "_espera": [
+    "\"ok\":true",
+    "\"o_que\":\"Salvou sem mudar nada\"",
+    "\"linhas\":1"
+  ],
+  "_nao_espera": [
+    "\"campos\":[{"
+  ],
+  "_depois_sql": "SELECT count(*)::int AS linhas, max(detalhe::text) AS detalhe, rx_painel_acessos('CLI-PNL-A', false)->0->>'o_que' AS o_que FROM painel_registro WHERE evento = 'acao' AND cliente_id = 'CLI-PNL-A'",
+  "seguir": true
+}

@@ -1,0 +1,40 @@
+{
+  "_sobre": "Workflow 12, assistente (R-08): o Reservio recusou o token: a integração pausa (status token_recusado, o painel avisa), sai o aviso interno uma vez, e a assistente não marca: passa para a equipe. (antes: psql -f scripts/cenarios/12_reservio_dados.sql)",
+  "inicio": "Quando chamado (24 ou IA do 10)",
+  "itens": [
+    {
+      "cliente_id": "rsv-cli",
+      "conversa_id": "9810",
+      "conta_id": "1",
+      "telefone": "+55 48 97777-6666",
+      "acao": "horarios",
+      "servico_id": "s30",
+      "data_inicio": "@DIA+1@",
+      "data_fim": "@DIA+1@",
+      "origem": "ia_atendimento"
+    }
+  ],
+  "http": {
+    "GET /v2/businesses/b1/availability/booking-slots?filter[from]=@DIA+1@T00%3A00%3A00Z&filter[to]=@DIA+2@T23%3A59%3A59Z&filter[serviceId]=s30": {
+      "statusCode": 401,
+      "body": {
+        "errors": [
+          {
+            "detail": "Unauthorized"
+          }
+        ]
+      }
+    }
+  },
+  "seguir": true,
+  "mostrar_corpo_http": true,
+  "_depois_sql": "SELECT status FROM integracoes_agenda WHERE cliente_id = 'rsv-cli'",
+  "_espera": [
+    "\"status\":\"token_recusado\"",
+    "acionar_equipe",
+    "o Reservio recusou o token"
+  ],
+  "_ambiente": {
+    "SIMULAR_AGORA": "@DIA+0@T12:00:00-03:00"
+  }
+}

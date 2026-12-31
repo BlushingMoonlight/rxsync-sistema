@@ -1,0 +1,40 @@
+{
+  "_sobre": "Workflow 20 (DEC-301, o CP-5 do cadastro progressivo): o formulário antigo do contratar (aberto numa aba de antes, com CPF, CNPJ e plano) saiu. O pedido sem \"acao\" recebe 409 com \"A página de contratar mudou. Recarregue a página para criar a conta.\", e nada é gravado nem avisado.",
+  "inicio": "Webhook",
+  "itens": [
+    {
+      "body": {
+        "_evento": "aceite",
+        "modalidade": "teste",
+        "email": "20-contratar-antigo@clinica.test",
+        "razao_social": "Clínica Antiga Inventada",
+        "representante_nome": "Ana Teste",
+        "representante_cpf": "00000000191",
+        "cnpj": "11222333000181",
+        "telefone": "41999990000",
+        "plano": "Essencial",
+        "_ciclo": "mensal",
+        "versao_termos": "2026-12-v12",
+        "aceite_dpa": "SIM",
+        "data_aceite": "2026-12-07T10:00:00Z",
+        "_tempo_preenchimento_s": 120,
+        "_armadilha": ""
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026"
+      }
+    }
+  ],
+  "ate": "Responder (contratar antigo)",
+  "_depois_sql": "SELECT count(*) AS gravados FROM cadastro WHERE email = '20-contratar-antigo@clinica.test'",
+  "_espera": [
+    "É a conta nova? [saída 1]",
+    "Responder (contratar antigo)",
+    "A página de contratar mudou. Recarregue a página para criar a conta.",
+    "\"gravados\":\"0\""
+  ],
+  "_nao_espera": [
+    "Executar conta",
+    "Notificar"
+  ]
+}

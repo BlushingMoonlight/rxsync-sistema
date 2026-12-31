@@ -1,0 +1,20 @@
+{
+  "_sobre": "Workflow 25 (DEC-283, sql/137): conta do cadastro progressivo em teste, no ar e sem plano, faltam 2 dias. Esperado: o aviso manda escolher o plano no painel (Conta › Plano e pagamento, no botão \"Escolher o plano\"), sem o resumo do plano nem o \"link de pagamento\" que ainda não existe. (antes: psql -c \"INSERT INTO cadastro (cliente_id, email, nome_exibicao, representante_nome, status, ativo, modalidade, plano, valor_mensal, valor_setup, _ciclo, _forma_pagamento, data_aceite, data_golive, trial_fim, trial_aviso) VALUES ('CLI-PSA', 'cli-psa@clinica.test', 'Clínica CLI-PSA', 'Ana Inventada', 'Ativo', 'SIM', 'teste', '', '', '', '', '', to_char((now() AT TIME ZONE 'America/Sao_Paulo')::date - 6, 'YYYY-MM-DD') || ' 10:00:00', to_char((now() AT TIME ZONE 'America/Sao_Paulo')::date - 5, 'YYYY-MM-DD'), to_char((now() AT TIME ZONE 'America/Sao_Paulo')::date + 2, 'YYYY-MM-DD'), '')\")",
+  "inicio": "Ler cadastros",
+  "itens": [
+    {}
+  ],
+  "ate": "Montar e-mail de aviso",
+  "_espera": [
+    "Gravar aviso → Montar e-mail de aviso",
+    "Conta › Plano e pagamento, no botão"
+  ],
+  "_nao_espera": [
+    "Este é o plano que você escolheu",
+    "link de pagamento</strong>",
+    "que você escolheu, não inclui"
+  ],
+  "_ambiente": {
+    "SIMULAR_AGORA": "09:00"
+  }
+}

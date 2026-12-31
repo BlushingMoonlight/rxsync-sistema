@@ -1,0 +1,20 @@
+{
+  "_sobre": "Workflow 02 (sql/298, DEC-520): o que o próprio Jean faz na Central fica guardado e lido, sem tocar o aparelho, mesmo que o texto lembre outro aviso. (antes: psql -c \"INSERT INTO central_push (endpoint, chave_hash) VALUES ('https://web.push.apple.com/inventado', 'x')\")",
+  "inicio": "Aviso de outro workflow",
+  "itens": [
+    {
+      "categoria": "entradas",
+      "texto": "✏️ Central RXSync: Assistente suspensa em Clínica Inventada (CLI-1), Pedido de cancelamento"
+    }
+  ],
+  "ate": "Ler destinos (notificações)",
+  "_espera": [
+    "Banco depois: [{\"tipo\":\"central_mudanca\",\"lido\":true}]",
+    "\"destinos\":[]"
+  ],
+  "_nao_espera": [
+    "❌ Erro",
+    "web.push.apple.com/inventado"
+  ],
+  "_depois_sql": "SELECT tipo, lido_em IS NOT NULL AS lido FROM central_avisos"
+}

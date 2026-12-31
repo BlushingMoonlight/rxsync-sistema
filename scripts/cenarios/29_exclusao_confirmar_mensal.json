@@ -1,0 +1,46 @@
+{
+  "_sobre": "Workflow 29 (sql/051): confirmar o link (mensal no ar). Esperado: cancelar_em = hoje + 30 dias (o 31 encerra; dados apagados 15 dias depois), e-mail de confirmação para o e-mail do cadastro, aviso na categoria clientes e a prova gravada (IP e navegador inteiro). (antes: psql -f scripts/cenarios/29_painel_dados.sql -f scripts/cenarios/29_equipe_dados.sql)",
+  "inicio": "Webhook",
+  "itens": [
+    {
+      "body": {
+        "acao": "conta_exclusao_confirmar",
+        "dados": {
+          "link": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "user-agent": "Mozilla/5.0 (iPad; CPU OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Safari/605.1.15",
+        "x-rxsync-aparelho": "iPad",
+        "x-real-ip": "10.0.0.9"
+      }
+    }
+  ],
+  "simular": {
+    "Mandar código por e-mail": [
+      {
+        "id": "email-simulado"
+      }
+    ],
+    "Mandar aviso por e-mail": [
+      {
+        "id": "email-simulado"
+      }
+    ],
+    "Notificar (entrada do painel)": [
+      {
+        "ok": true
+      }
+    ]
+  },
+  "_espera": [
+    "\"ok\":true",
+    "\"resultado\":\"cancelar_em\"",
+    "Mandar aviso por e-mail (simulado)",
+    "\"mais30\":true,\"resultado\":\"cancelar_em\",\"com_ua\":true",
+    "\"categoria\":\"clientes\""
+  ],
+  "_depois_sql": "SELECT (SELECT cancelar_em = to_char((now() AT TIME ZONE 'America/Sao_Paulo')::date + 30, 'YYYY-MM-DD') FROM cadastro WHERE cliente_id = 'CLI-EXC-M') AS mais30, (SELECT resultado FROM conta_exclusoes WHERE link_hash = rx_central_sha(repeat('a1', 32))) AS resultado, (SELECT confirmado_ua LIKE 'Mozilla/5.0 (iPad%' FROM conta_exclusoes WHERE link_hash = rx_central_sha(repeat('a1', 32))) AS com_ua",
+  "ate": "Juntar resposta"
+}

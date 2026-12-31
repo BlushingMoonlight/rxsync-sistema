@@ -1,0 +1,31 @@
+{
+  "_sobre": "Workflow 01 (DEC-346, sql/189, o molde da DEC-162 da Maria): a primeira vez de uma falha (workflow e tipo do erro). Esperado: ela abre em central_falhas_estado (1 vez), a vez entra em central_falhas e o aviso vai à Central pelo 02 (que manda o e-mail).",
+  "inicio": "Falha em workflow",
+  "itens": [
+    {
+      "workflow": {
+        "id": "E8eqfRbvvWH5c4Cb",
+        "name": "10 - Atendimento - IA de atendimento"
+      },
+      "execution": {
+        "id": "88",
+        "lastNodeExecuted": "Gravar paciente",
+        "url": "https://exemplo.invalid/execution/88",
+        "error": {
+          "name": "NodeApiError",
+          "message": "Timeout",
+          "httpCode": "409"
+        }
+      }
+    }
+  ],
+  "_espera": [
+    "A falha é nova? [saída 0] → A falha não é do 02? [saída 0] → Notificar (falha na Central)",
+    "Banco depois: [{\"linha\":\"10 - Atendimento - IA de atendimento|NodeApiError · HTTP 409|1|aberta|1\"}]"
+  ],
+  "_nao_espera": [
+    "❌ Erro",
+    "Avisar por e-mail (falha)"
+  ],
+  "_depois_sql": "SELECT concat_ws('|', workflow, tipo, vezes, CASE WHEN resolvida_em IS NULL THEN 'aberta' ELSE 'resolvida' END, (SELECT count(*) FROM central_falhas)) AS linha FROM central_falhas_estado"
+}

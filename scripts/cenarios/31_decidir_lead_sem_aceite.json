@@ -1,0 +1,57 @@
+{
+  "_sobre": "Workflow 31 (DEC-424, #509): o \"Decidir\" marca sem_email no cancelamento do lead sem aceite (status \"Lead sem aceite\" e sem data de aceite) e não na clínica que aceitou os Termos.",
+  "inicio": "Decidir",
+  "ate": "Decidir",
+  "itens": [
+    {}
+  ],
+  "_ambiente": {
+    "SIMULAR_AGORA": "2026-11-20T12:00:00-03:00"
+  },
+  "fixos": {
+    "Config": [
+      {
+        "api": "https://api-sandbox.asaas.com/v3"
+      }
+    ],
+    "Cobranças vencidas": [
+      {
+        "data": [],
+        "hasMore": false
+      }
+    ],
+    "Ler cadastros": [
+      {
+        "cliente_id": "CLI-LSA",
+        "status": "Lead sem aceite",
+        "ativo": "NAO",
+        "modalidade": "",
+        "nome_exibicao": "Lead Sem Aceite",
+        "email": "lsa@clinica.test",
+        "data_aceite": "",
+        "cancelar_em": "2026-11-20"
+      },
+      {
+        "cliente_id": "CLI-OK",
+        "status": "Ativo",
+        "ativo": "SIM",
+        "modalidade": "contratado",
+        "nome_exibicao": "Clínica Com Aceite",
+        "email": "ok@clinica.test",
+        "data_aceite": "2026-10-01 10:00:00",
+        "cancelar_em": "2026-11-20",
+        "valor_mensal": "299"
+      }
+    ]
+  },
+  "_espera": [
+    "\"acao\":\"cancelar\"",
+    "\"cliente_id\":\"CLI-LSA\"",
+    "\"sem_email\":true",
+    "\"cliente_id\":\"CLI-OK\"",
+    "\"sem_email\":false"
+  ],
+  "_nao_espera": [
+    "❌ Erro"
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "_sobre": "Workflow 44 (sql/298, DEC-520): a Maria recusa o aviso.negocio (400, o tipo que ela não conhece): o evento vira erro e não gera \"aviso à Maria\"; quem leva é o e-mail de emergência do 01. (antes: psql -c \"UPDATE central_config SET valor = 'SIM' WHERE chave = 'aviso_negocio'\" -c \"INSERT INTO config_segredos (nome, valor) VALUES ('maria_url', 'https://maria.exemplo.test'), ('maria_eventos_chave', repeat('k', 40))\" -c \"SELECT rx_central_aviso_gravar('financeiro', 'pagamento_nao_identificado', '', 'Pagamento inventado', '')\")",
+  "inicio": "A cada minuto",
+  "itens": [
+    {}
+  ],
+  "mostrar_corpo_http": true,
+  "_espera": [
+    "[{\"tipo\":\"aviso.negocio\",\"estado\":\"erro\",\"sem_corpo\":true,\"tentativas\":1}]",
+    "\"aviso\":\"pagamento_sem_dono\""
+  ],
+  "_nao_espera": [
+    "❌ Erro",
+    "Notificar (aviso à Maria) (",
+    "Pagamento inventado"
+  ],
+  "_depois_sql": "SELECT tipo, estado, corpo IS NULL AS sem_corpo, tentativas FROM maria_saida WHERE tipo NOT LIKE 'crm.%'",
+  "simular": {
+    "Mandar à Maria": [
+      {
+        "statusCode": 400,
+        "body": {
+          "erro": "campo",
+          "campo": "tipo"
+        }
+      }
+    ]
+  }
+}

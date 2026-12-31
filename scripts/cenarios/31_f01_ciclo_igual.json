@@ -1,0 +1,66 @@
+{
+  "_sobre": "Workflow 31 (F-01, DEC-120): o ciclo confere. Esperado: muda o valor no Asaas, grava 2990 e avisa \"atualizado\". (antes: psql -c \"INSERT INTO cadastro (cliente_id, email, status, ativo, asaas_valor, asaas_assinatura_id) VALUES ('CLI-V', 'v@clinica.test', 'Ativo', 'SIM', '299', 'sub_v')\")",
+  "inicio": "Ler assinatura no Asaas",
+  "itens": [
+    {
+      "cliente_id": "CLI-V",
+      "nome_exibicao": "Clínica V",
+      "api": "https://api-sandbox.asaas.com/v3",
+      "asaas_assinatura_id": "sub_v",
+      "valor": 2990,
+      "valor_antigo": 299,
+      "ciclo_asaas": "YEARLY",
+      "hoje": "2026-10-20"
+    }
+  ],
+  "fixos": {
+    "O que fazer?": [
+      {
+        "cliente_id": "CLI-V",
+        "nome_exibicao": "Clínica V",
+        "api": "https://api-sandbox.asaas.com/v3",
+        "asaas_assinatura_id": "sub_v",
+        "valor": 2990,
+        "valor_antigo": 299,
+        "ciclo_asaas": "YEARLY",
+        "hoje": "2026-10-20"
+      }
+    ]
+  },
+  "simular": {
+    "Ler assinatura no Asaas": [
+      {
+        "statusCode": 200,
+        "body": {
+          "cycle": "YEARLY"
+        }
+      }
+    ],
+    "Atualizar valor no Asaas": [
+      {
+        "statusCode": 200
+      }
+    ],
+    "Notificar (valor atualizado)": [
+      {
+        "ok": true
+      }
+    ],
+    "Notificar (valor não atualizado)": [
+      {
+        "ok": true
+      }
+    ]
+  },
+  "seguir": true,
+  "mostrar_corpo_http": true,
+  "_espera": [
+    "Ciclo confere? [saída 0]",
+    "Valor atualizado? [saída 0]",
+    "\"asaas_valor\":\"2990\""
+  ],
+  "_depois_sql": "SELECT asaas_valor FROM cadastro WHERE cliente_id = 'CLI-V'",
+  "_nao_espera": [
+    "NÃO atualizado"
+  ]
+}

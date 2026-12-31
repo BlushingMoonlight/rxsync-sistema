@@ -1,0 +1,56 @@
+{
+  "_sobre": "Workflow 30 (DEC-516 e DEC-517): a assinatura nova vai ao Asaas com a oferta do Pix Automático desligada e, com a nota fiscal desligada, nenhuma nota é pedida. (antes: psql -c \"INSERT INTO cadastro (cliente_id, nome_exibicao, representante_nome, representante_cpf, email, plano, valor_mensal, ativo, status, modalidade, data_aceite, asaas_cliente_id) VALUES ('CLI-N', 'Clínica Nota', 'Ana Nota', '52998224725', 'nota@clinica.test', 'Essencial', '299', 'NAO', 'Aceite registrado', 'contratado', '2026-10-14 10:00:00', 'cus_n')\")",
+  "inicio": "Ler cadastros",
+  "itens": [
+    {}
+  ],
+  "seguir": true,
+  "mostrar_corpo_http": true,
+  "simular": {
+    "Procurar cliente": [
+      {
+        "data": [
+          {
+            "id": "cus_n"
+          }
+        ]
+      }
+    ],
+    "Criar assinatura": [
+      {
+        "id": "sub_n",
+        "pixAutomaticAuthorizationMode": "DISABLED"
+      }
+    ],
+    "Configurar nota da assinatura": [
+      {
+        "municipalServiceCode": "99.99.99"
+      }
+    ],
+    "Primeira cobrança": [
+      {
+        "data": [
+          {
+            "id": "pay_n",
+            "dueDate": "2099-11-18",
+            "invoiceUrl": "https://sandbox.asaas.com/i/pay_n"
+          }
+        ]
+      }
+    ],
+    "Enviar e-mail": [
+      {
+        "saiu": true,
+        "aviso": ""
+      }
+    ]
+  },
+  "_espera": [
+    "\"pixAutomaticAuthorizationMode\":\"DISABLED\"",
+    "Link enviado por e-mail"
+  ],
+  "_nao_espera": [
+    "invoiceSettings",
+    "nbsCode"
+  ]
+}

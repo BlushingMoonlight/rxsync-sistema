@@ -1,0 +1,40 @@
+{
+  "_sobre": "Workflow 13 (DEC-368): com o Reservio conectado, o assistente de gestão marca a consulta com o nome de um serviço do Reservio da clínica (sem diferença de maiúscula ou acento): o pedido ao painel leva o nome como está no Reservio e o código do serviço (reservio_servico_id, como a Nova consulta), que o 24 passa ao 12. Dados inventados. (antes: psql -f scripts/cenarios/12_reservio_dados.sql -c \"UPDATE cadastro SET dono_pode_editar = 'SIM', assistente_dono_ativa = 'SIM' WHERE cliente_id IN ('rsv-cli', 'rsv-sem')\")",
+  "inicio": "Ler cadastro (ação)",
+  "itens": [
+    {}
+  ],
+  "ate": "Tipo de ação",
+  "fixos": {
+    "Ferramenta do assistente": [
+      {
+        "acao": "criar",
+        "dados": {
+          "nome": "Paciente Inventado",
+          "telefone": "48900000001",
+          "servico": "retorno PRESENCIAL",
+          "inicio": "2027-03-02T10:00:00-03:00",
+          "fim": "2027-03-02T10:45:00-03:00",
+          "observacoes": "",
+          "encaixe": false,
+          "medico_id": "",
+          "tipo_consulta_id": "",
+          "enviar_link": false
+        },
+        "cliente_id": "rsv-cli",
+        "sessao": "",
+        "ip": "",
+        "nav": ""
+      }
+    ]
+  },
+  "_espera": [
+    "\"acao\":\"agenda_criar\"",
+    "\"servico\":\"Retorno presencial\"",
+    "\"reservio_servico_id\":\"s45\""
+  ],
+  "_nao_espera": [
+    "servico_reservio",
+    "retorno PRESENCIAL"
+  ]
+}

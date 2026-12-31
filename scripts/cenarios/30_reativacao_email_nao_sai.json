@@ -1,0 +1,53 @@
+{
+  "_sobre": "Workflow 30 (DEC-462): a clínica pagou o atraso e voltou ao ar, e o e-mail dela cai. Esperado: a Central diz que ela voltou e que o e-mail não saiu. Clínica inventada.",
+  "inicio": "E-mail de reativação",
+  "itens": [
+    {
+      "acao": "reativar",
+      "cliente_id": "CLI-T261-A",
+      "nome_exibicao": "Clínica Exemplo A",
+      "email": "a@exemplo.invalid",
+      "representante": "Pessoa A",
+      "valor": "299,00",
+      "forma": "PIX",
+      "modalidade": "contratado",
+      "pagamento_id": "pay_1",
+      "hoje": "@DIA+0@"
+    }
+  ],
+  "fixos": {
+    "Entender evento": [
+      {
+        "acao": "reativar",
+        "cliente_id": "CLI-T261-A",
+        "nome_exibicao": "Clínica Exemplo A",
+        "email": "a@exemplo.invalid",
+        "representante": "Pessoa A",
+        "valor": "299,00",
+        "forma": "PIX",
+        "modalidade": "contratado",
+        "pagamento_id": "pay_1",
+        "hoje": "@DIA+0@"
+      }
+    ]
+  },
+  "seguir": true,
+  "mostrar_corpo_http": true,
+  "simular": {
+    "Enviar reativação": [
+      {
+        "saiu": false,
+        "aviso": "O e-mail à clínica ainda NÃO saiu (falha inventada). A RXSync tenta de novo sozinha."
+      }
+    ]
+  },
+  "_espera": [
+    "\"chave\":\"reativacao-CLI-T261-A-@DIA+0@\"",
+    "assistente de volta ao ar",
+    "ainda NÃO saiu (falha inventada)"
+  ],
+  "_nao_espera": [
+    "api.resend.com",
+    "❌ Erro"
+  ]
+}

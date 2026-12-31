@@ -1,0 +1,14 @@
+{
+  "_sobre": "Workflow 02 (sql/298, DEC-520): este aviso virava \"outro\" ou outro tipo; agora é \"falha_cliente\".",
+  "inicio": "Aviso de outro workflow",
+  "itens": [
+    {
+      "categoria": "falhas",
+      "texto": "🔴 Falha nova no workflow 10 - Atendimento - IA de atendimento (nó X, erro, execução 1)."
+    }
+  ],
+  "ate": "Resumir aviso (central)",
+  "_espera": [
+    "\"tipo\":\"falha_cliente\""
+  ]
+}

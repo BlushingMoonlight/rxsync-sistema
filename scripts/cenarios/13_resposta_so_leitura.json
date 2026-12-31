@@ -1,0 +1,27 @@
+{
+  "_sobre": "Workflow 13 (S11 da #203): uma pergunta só de leitura (ver_agenda), sem \"Confirma?\". Esperado: confirmar = false e nada em mudou.",
+  "inicio": "Dizer o que mudou",
+  "itens": [
+    {}
+  ],
+  "fixos": {
+    "Agente IA (dono)": [
+      {
+        "output": "Amanhã você tem 3 consultas: 9:00 – Ana, 10:00 – Bia, 14:00 – Caio.",
+        "intermediateSteps": [
+          {
+            "action": {
+              "tool": "ver_agenda",
+              "toolInput": {}
+            },
+            "observation": "{\"ok\":true}"
+          }
+        ]
+      }
+    ]
+  },
+  "_espera": [
+    "\"confirmar\":false",
+    "\"mudou\":[]"
+  ]
+}

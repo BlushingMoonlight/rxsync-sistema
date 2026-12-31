@@ -1,0 +1,36 @@
+{
+  "inicio": "Trocou caminho?",
+  "itens": [
+    {
+      "caminhos_trocados": 1,
+      "resposta": "texto da conversa com o paciente Fulano",
+      "r": {
+        "ok": true,
+        "texto": "texto da conversa com o paciente Fulano",
+        "propostas": []
+      }
+    }
+  ],
+  "fixos": {
+    "Conferir caminhos da resposta": [
+      {
+        "caminhos_trocados": 1,
+        "resposta": "texto da conversa com o paciente Fulano",
+        "r": {
+          "ok": true,
+          "texto": "texto da conversa com o paciente Fulano",
+          "propostas": []
+        }
+      }
+    ]
+  },
+  "ate": "Avisar hoje?",
+  "_sobre": "Workflow 06 (DEC-207): já saiu um aviso de caminho trocado hoje. Esperado: não sai outro (um por dia); a resposta segue normal. (antes: psql -c \"INSERT INTO avisos_internos_dia (assunto, dia) VALUES ('ia_caminho_central', rx_central_hoje())\")",
+  "seguir": true,
+  "_espera": [
+    "\"avisar\":false"
+  ],
+  "_nao_espera": [
+    "caminho que não existe"
+  ]
+}

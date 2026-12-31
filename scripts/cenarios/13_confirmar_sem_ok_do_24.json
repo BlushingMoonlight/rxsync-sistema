@@ -1,0 +1,33 @@
+{
+  "_sobre": "Workflow 13 (DEC-326, sql/173): o 24 recusou a gravação. Esperado: nada fica marcado como gravado (não há o que desfazer) e a ferramenta devolve a recusa sem o número da proposta. (antes: psql -f scripts/cenarios/29_painel_dados.sql -f scripts/cenarios/13_ajustes_dados.sql -c \"SELECT rx_assistente_ajuste_propor('CLI-PNL-A', repeat('ab', 32), 'rodada-aaaa-0001', 'salvar', jsonb_build_object('servicos', 'Consulta e limpeza de pele'), 'Serviços e consultas (Assistente › Sua clínica)', 'Consulta dermatológica', 'Consulta e limpeza de pele'); UPDATE assistente_propostas SET id = 9001 WHERE cliente_id = 'CLI-PNL-A'\")",
+  "inicio": "Ferramenta do assistente",
+  "itens": [
+    {
+      "acao": "confirmar_ajuste",
+      "dados": {},
+      "cliente_id": "CLI-PNL-A",
+      "sessao": "abababababababababababababababababababababababababababababababab",
+      "ip": "",
+      "nav": "",
+      "rodada": "rodada-cccc-0003"
+    }
+  ],
+  "ate": "Devolver gravação",
+  "simular": {
+    "Executar no painel": [
+      {
+        "ok": false,
+        "mensagem": "Valor inválido."
+      }
+    ]
+  },
+  "_espera": [
+    "\"ok\":false",
+    "gravada:nao"
+  ],
+  "_nao_espera": [
+    "\"pode_desfazer\"",
+    "\"proposta\":\"9001\""
+  ],
+  "_depois_sql": "SELECT string_agg(CASE WHEN gravada_em IS NULL THEN 'gravada:nao' ELSE 'gravada:sim' END, ';') AS propostas FROM assistente_propostas WHERE id = 9001"
+}

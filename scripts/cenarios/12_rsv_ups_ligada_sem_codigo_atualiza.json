@@ -1,0 +1,85 @@
+{
+ "_sobre": "DEC-313 (N1, a revisão do orquestrador de 09/12/2026): uma consulta cancelada sem a reserva ligada, das 15h com o mesmo telefone, foi excluída (fica guardada sem código); a consulta 9901, já ligada à reserva bk-old, é remarcada no Reservio para as 15h e muda de horário na leitura. A guardada sem código só barra a reserva ainda sem consulta ligada; a guardada pelo código barra sempre. A 9901 acabou de ser conferida, então só a leitura pode remarcá-la nesta rodada (antes: psql -f scripts/cenarios/12_reservio_dados.sql -c \"INSERT INTO integracao_reservas_excluidas (cliente_id, plataforma, externo_id, inicio, fim, tel_chave, cancelado_em) VALUES ('rsv-cli', 'reservio', NULL, '@DIA+1@T18:00:00Z', '@DIA+1@T18:40:00Z', rx_tel_chave('5548988887777'), '@DIA+0@T15:00:00Z')\" -c \"UPDATE agendamentos SET externo_conferido_em = now() WHERE id = 9901\")",
+ "inicio": "A cada 2 minutos",
+ "itens": [
+  {}
+ ],
+ "seguir": true,
+ "mostrar_corpo_http": true,
+ "http": {
+  "GET /v2/businesses/b1/bookings?sort=-createdAt&include=event,client": {
+   "statusCode": 200,
+   "body": {
+    "data": [
+     {
+      "id": "bk-old",
+      "type": "booking",
+      "attributes": {
+       "state": "confirmed",
+       "updatedAt": "@DIA+0@T14:00:00Z",
+       "createdAt": "@DIA+0@T14:00:00Z",
+       "note": ""
+      },
+      "relationships": {
+       "event": {
+        "data": {
+         "type": "event",
+         "id": "ev-bk-old"
+        }
+       },
+       "client": {
+        "data": {
+         "type": "client",
+         "id": "cl-bk-old"
+        }
+       }
+      }
+     }
+    ],
+    "included": [
+     {
+      "type": "event",
+      "id": "ev-bk-old",
+      "attributes": {
+       "start": "@DIA+1@T15:00:00-03:00",
+       "end": "@DIA+1@T15:40:00-03:00",
+       "name": "Carla Souza"
+      },
+      "relationships": {
+       "resource": {
+        "data": {
+         "type": "resource",
+         "id": "r1"
+        }
+       },
+       "service": {
+        "data": {
+         "type": "service",
+         "id": "s30"
+        }
+       }
+      }
+     },
+     {
+      "type": "client",
+      "id": "cl-bk-old",
+      "attributes": {
+       "name": "Carla Souza",
+       "phone": "+55 48 98888-7777"
+      }
+     }
+    ],
+    "links": {
+     "next": null
+    }
+   }
+  }
+ },
+ "_depois_sql": "SELECT to_char(inicio AT TIME ZONE 'America/Sao_Paulo', 'HH24:MI') AS hora, (SELECT count(*) FROM integracao_reservas_excluidas WHERE cliente_id = 'rsv-cli') AS guardadas FROM agendamentos WHERE id = 9901",
+ "_espera": [
+  "\"hora\":\"15:00\""
+ ],
+ "_ambiente": {
+  "SIMULAR_AGORA": "@DIA+0@T12:00:00-03:00"
+ }
+}

@@ -1,0 +1,65 @@
+{
+  "_sobre": "Workflow 24 com o Reservio (DEC-248, sql/118): remarcar pelo painel para outro horário sem o serviço do Reservio (hora à mão) não grava nada. (antes: psql -f scripts/cenarios/12_reservio_dados.sql)",
+  "_sessao": "rsv-cli",
+  "inicio": "Porteiro",
+  "itens": [
+    {
+      "body": {
+        "acao": "agenda_editar",
+        "dados": {
+          "id": "9901",
+          "nome_paciente": "Carla Souza",
+          "telefone_paciente": "48911112222",
+          "servico": "Primeira consulta presencial",
+          "inicio": "@DIA+1@T15:00:00-03:00",
+          "fim": "@DIA+1@T15:40:00-03:00",
+          "observacoes": "",
+          "forcar": false
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
+      }
+    }
+  ],
+  "ate": "Agenda Postgres",
+  "fixos": {
+    "Webhook": [
+      {
+        "body": {
+          "acao": "agenda_editar",
+          "dados": {
+            "id": "9901",
+            "nome_paciente": "Carla Souza",
+            "telefone_paciente": "48911112222",
+            "servico": "Primeira consulta presencial",
+            "inicio": "@DIA+1@T15:00:00-03:00",
+            "fim": "@DIA+1@T15:40:00-03:00",
+            "observacoes": "",
+            "forcar": false
+          }
+        },
+        "headers": {
+          "x-rxsync-origem": "rxsync-site-2026",
+          "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
+        }
+      }
+    ]
+  },
+  "_espera": [
+    "\"erro\":\"reservio_servico\"",
+    "\"tel\":\"5548988887777\""
+  ],
+  "_ambiente": {
+    "SIMULAR_AGORA": "@DIA+0@T12:00:00-03:00"
+  },
+  "simular": {
+    "Levar ao Reservio (12)": [
+      {
+        "ok": true
+      }
+    ]
+  },
+  "_depois_sql": "SELECT telefone_paciente AS tel FROM agendamentos WHERE cliente_id = 'rsv-cli' AND id = 9901"
+}

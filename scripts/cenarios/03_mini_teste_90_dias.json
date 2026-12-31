@@ -1,0 +1,15 @@
+{
+  "_sobre": "Workflow 03 · mini teste do site (N-35, sql/062): um teste de 100 dias e um de 10 dias. Esperado: na limpeza do dia, sai o de 100 dias e fica o de 10 (antes, só saía quando alguém criava um teste novo). (antes: psql -c \"INSERT INTO mini_teste (telefone, clinica, especialidade, criado_em) VALUES ('5541999990001', 'Clínica Velha', 'cardiologia', now() - interval '100 days'), ('5541999990002', 'Clínica Nova', 'cardiologia', now() - interval '10 days')\")",
+  "_espera": [
+    "\"testes\":\"Clínica Nova\""
+  ],
+  "_depois_sql": "SELECT string_agg(clinica, ',' ORDER BY clinica) AS testes FROM mini_teste",
+  "inicio": "Todo dia às 3h13",
+  "itens": [
+    {}
+  ],
+  "seguir": true,
+  "falhar": [
+    "Ler token do Chatwoot"
+  ]
+}

@@ -1,0 +1,239 @@
+{
+  "id": "HMbRgvxT6Ej7fgMt",
+  "name": "05 - Sistema - Coleta da Central",
+  "active": true,
+  "nodes": [
+    {
+      "id": "0d42fd9b-cc83-4dc8-9e8e-b6b5a0620d24",
+      "name": "Leia-me",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -300,
+        -300
+      ],
+      "parameters": {
+        "content": "## Coleta da Central RXSync\n\n- **A cada 10 minutos:** pergunta à Evolution o estado do WhatsApp de cada clínica no ar (só leitura; o 23 continua avisando quando cai).\n\nNão guarda execuções que deram certo.",
+        "height": 320,
+        "width": 380,
+        "color": 4
+      }
+    },
+    {
+      "id": "001a26e2-9e64-4bf4-a7bc-6194009bdf64",
+      "name": "A cada 10 minutos",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        220
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 10
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "92f4fd70-66fe-4fe4-906c-2618558e6569",
+      "name": "Quem vigiar",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        220,
+        220
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- As mesmas clínicas que a vigia do workflow 23 olha (\"Ler cadastros (vigia)\"), DEC-385: no ar, também com a assistente\n-- parada pela desconexão (pausa_conexao_em, DEC-331) e com o teste aberto (DEC-351). Antes, a clínica parada pela\n-- desconexão ou com o teste antigo saía da lista, a linha dela na central_whatsapp era apagada e, na volta, o \"desde\"\n-- recomeçava do zero, como se fosse uma queda nova (o caso de 12/12/2026).\n-- DEC-386: fora a clínica interna (a CLI-000, sem WhatsApp de verdade, e qualquer uma com interna SIM), como na vigia.\nSELECT cliente_id, btrim(instancia_evolution) AS instancia FROM cadastro WHERE (upper(btrim(ativo)) = 'SIM' OR btrim(COALESCE(pausa_conexao_em, '')) <> '') AND COALESCE(btrim(data_golive), '') <> '' AND COALESCE(btrim(instancia_evolution), '') <> '' AND btrim(status) IN ('Ativo', 'Em teste') AND upper(btrim(COALESCE(interna, ''))) <> 'SIM' AND btrim(cliente_id) <> 'CLI-000' ORDER BY row_number;",
+        "options": {}
+      },
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
+    },
+    {
+      "id": "912f9fd7-cdf8-4468-bc58-f6f5f4850bf9",
+      "name": "Estado do WhatsApp",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "onError": "continueRegularOutput",
+      "position": [
+        440,
+        220
+      ],
+      "parameters": {
+        "url": "=https://rxsync-evolution-93znus-2c5a61-187-127-49-110.sslip.io/instance/connectionState/{{ $json.instancia }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          },
+          "timeout": 10000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "7RJK1QI2PSCAwlSg",
+          "name": "Evolution API"
+        }
+      }
+    },
+    {
+      "id": "ae4518a0-e792-4826-9231-9adda8ab9c3f",
+      "name": "Montar lista",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        220
+      ],
+      "parameters": {
+        "jsCode": "// Junta cada clínica com a resposta da Evolution (mesma ordem; mesma leitura do workflow 23) e manda a lista ao banco.\nconst clientes = $('Quem vigiar').all().map(i => i.json);\nconst estados = $input.all().map(i => i.json);\nconst lista = clientes.map((c, k) => {\n  const r = estados[k] || {};\n  return { cliente_id: c.cliente_id, estado: String(r?.instance?.state || r?.state || (r?.error ? 'erro' : '') || 'desconhecido').toLowerCase() };\n});\nreturn [{ json: { lista: JSON.stringify(lista) } }];"
+      }
+    },
+    {
+      "id": "49cbc720-9367-4ac0-9fcc-fcc747f0fc5b",
+      "name": "Gravar estado do WhatsApp",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        880,
+        220
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Estado do WhatsApp de cada clínica para a Central (sql/027).\nSELECT rx_central_whatsapp_gravar($1::jsonb) AS clinicas;",
+        "options": {
+          "queryReplacement": "={{ [ $json.lista ] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// DEC-349 (sql/192): o último ramo de cada gatilho (o n8n 1.x roda os ramos de cima para baixo, um inteiro antes do outro,\n// e para no erro). Devolve os nós que rodaram nesta execução: a rodada só conta para a falha aberta cujo nó está entre\n// eles (o caminho dela; o outro gatilho, outra ação do webhook ou o sub-workflow não fecham a falha de um caminho quebrado).\n// NOS: os nós que \"continuam se falhar\", [nó, saída de erro] (0 = o item com o campo error na saída normal; N = a saída de\n// erro N): se um deles falhou, a rodada não é sucesso. TODOS: os nós do workflow. As duas listas são geradas; o\n// verificar.mjs confere. PORTA: a chamada sem assinatura ou token certo nunca conta (DEC-119).\nconst NOS = [[\"Estado do WhatsApp\", 0]];\nconst TODOS = [\"A cada 10 minutos\", \"Quem vigiar\", \"Estado do WhatsApp\", \"Montar lista\", \"Gravar estado do WhatsApp\"];\nconst PORTA = () => true;\nif (!PORTA()) return [];\nconst rodou = n => { try { return $(n).isExecuted === true; } catch (e) { return false; } };\nconst falhou = ([n, s]) => {\n  try {\n    const x = $(n);\n    if (!x.isExecuted) return false;\n    return s ? x.all(s).length > 0 : x.all().some(i => i && i.json && typeof i.json === 'object' && 'error' in i.json && Object.keys(i.json).length <= 3);\n  } catch (e) { return false; }\n};\nconst comErro = NOS.filter(falhou).map(([n]) => n);\nconst nos = TODOS.filter(n => rodou(n) && !comErro.includes(n));\nreturn [{ json: { workflow: $workflow.name, execucao: String($execution.id || ''), teve_erro: comErro.length > 0, nos: nos.concat(comErro) } }];"
+      },
+      "id": "4c828851-c7bd-5d53-93ea-29c3d157d93e",
+      "name": "Conferir erros da rodada",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -300,
+        1040
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- DEC-349 (sql/192), o padrão dos monitores de rotina (o recovery threshold do Sentry Crons): soma a rodada só nas falhas\n-- abertas deste workflow cujo nó rodou nesta execução (o caminho dela), uma vez por execução; 3 seguidas, o 01 manda\n-- \"Voltou a funcionar\". Com erro de um nó que \"continua se falhar\", a sequência delas zera. Sem falha aberta, nada.\nSELECT rx_central_rodada_ok($1::text, $2::text, $3::boolean, $4::jsonb) AS falhas_com_sucesso;",
+        "options": {
+          "queryReplacement": "={{ [ $json.workflow, $json.execucao, $json.teve_erro, JSON.stringify($json.nos || []) ] }}"
+        }
+      },
+      "id": "c7fd9b3d-a7e2-5d77-8136-9a1a8d22dc75",
+      "name": "Registrar rodada com sucesso",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        -40,
+        1040
+      ],
+      "executeOnce": true,
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "A cada 10 minutos": {
+      "main": [
+        [
+          {
+            "node": "Quem vigiar",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Conferir erros da rodada",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Quem vigiar": {
+      "main": [
+        [
+          {
+            "node": "Estado do WhatsApp",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Estado do WhatsApp": {
+      "main": [
+        [
+          {
+            "node": "Montar lista",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Montar lista": {
+      "main": [
+        [
+          {
+            "node": "Gravar estado do WhatsApp",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Conferir erros da rodada": {
+      "main": [
+        [
+          {
+            "node": "Registrar rodada com sucesso",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "saveDataSuccessExecution": "none",
+    "errorWorkflow": "lOXNywTs0XXrWmuu",
+    "timezone": "America/Sao_Paulo",
+    "executionOrder": "v1",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  }
+}

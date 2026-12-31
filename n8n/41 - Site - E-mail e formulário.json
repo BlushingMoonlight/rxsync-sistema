@@ -1,0 +1,1243 @@
+{
+  "id": "TLSo52Co5RbwJDRG",
+  "name": "41 - Site - E-mail e formulário",
+  "active": true,
+  "nodes": [
+    {
+      "id": "d61c8ea8-f265-42a8-a327-4d13099e07b9",
+      "name": "Webhook",
+      "webhookId": "59070374-e79d-45c8-9941-4950cb5e0438",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "email-recebido",
+        "options": {
+          "rawBody": true
+        }
+      }
+    },
+    {
+      "id": "581939b7-cbce-40de-ab7f-063a94b2a771",
+      "name": "Filtrar e extrair ID",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        820,
+        -80
+      ],
+      "parameters": {
+        "jsCode": "// O corpo vem do Webhook (a assinatura já foi conferida no banco, sql/060).\nconst b = $('Webhook').first().json.body || {};\nconst dados = b.data || b;\n\nconst destinatarios = []\n  .concat(dados.to || [])\n  .map(d => (typeof d === 'string' ? d : d.email || '').toLowerCase());\n\n// A caixa dos alertas (o e-mail de emergência do 01, DEC-520) fica fora: o que chega nela nunca vira aviso.\nconst PERMITIDOS = ['contato@rxsync.com.br', 'jean@rxsync.com.br'];\nconst bateu = destinatarios.some(d => PERMITIDOS.includes(d));\n\n// Se não bater a caixa ou o Resend não mandar o email_id, cancela a execução\nif (!bateu || !dados.email_id) return [];\n\nreturn [{ json: { email_id: dados.email_id } }];"
+      }
+    },
+    {
+      "id": "473c008a-ef9d-4cc3-bbff-add2a4dfc30e",
+      "name": "Buscar e-mail completo",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        448,
+        0
+      ],
+      "parameters": {
+        "url": "=https://api.resend.com/emails/receiving/{{ $json.email_id }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {}
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "go96Vh6kalFyVktS",
+          "name": "Resend"
+        }
+      }
+    },
+    {
+      "id": "8509d2eb-a01a-4307-b300-54c945f7c973",
+      "name": "Montar mensagem",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        672,
+        0
+      ],
+      "parameters": {
+        "jsCode": "// Só o aviso de que chegou e-mail, com o domínio de quem mandou (N-34, DEC-154): sem o endereço (pode ser de paciente),\n// o nome, o assunto nem o texto. O e-mail inteiro se lê no Resend (Emails › Received).\n// DEC-406 (sql/223): no fim, duas marcas de 8 letras, um resumo (FNV-1a) do assunto e da mensagem que não deixa ler\n// nenhum dos dois: na Central, só o mesmo e-mail (o mesmo remetente e o mesmo assunto ou a mesma mensagem) junta em\n// \"N vezes\"; e-mails diferentes são avisos separados. \"-\" quando o assunto ou a mensagem vêm vazios.\nconst d = $json;\nconst bruto = typeof d.from === 'string' ? d.from : (d.from?.email || '');\n// DEC-503 e DEC-520: o que o próprio sistema manda ao jean@ ou à caixa dos alertas (o e-mail de emergência do 01), e o Resend recebe\n// de volta, não vira aviso: sem isso, cada emergência geraria outra. Vale o endereço entre < >, nunca o nome.\nconst soEndereco = x => { const t = typeof x === 'string' ? x : (x?.email || ''); return ((t.match(/<([^<>]*)>\\s*$/) || [])[1] || t).trim().toLowerCase(); };\nconst endereco = soEndereco(bruto);\nconst para = [].concat(d.to || [], d.cc || [], d.bcc || []).map(soEndereco);\nif (endereco === 'contato@rxsync.com.br' && para.some(x => ['jean@rxsync.com.br', 'alertas@duartecavalheiro.com'].includes(x)) && !para.includes('contato@rxsync.com.br')) return [];\nconst achado = endereco.match(/@([a-z0-9-]+(?:\\.[a-z0-9-]+)+)/i);\nconst de = achado ? 'alguém @' + achado[1].toLowerCase().slice(0, 120) : '(remetente desconhecido)';\nconst limpo = t => String(t || '').replace(/<[^>]*>/g, ' ').replace(/\\s+/g, ' ').trim().toLowerCase();\nconst marca = t => {\n  const s = limpo(t);\n  if (!s) return '-';\n  let h = 0x811c9dc5;\n  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }\n  return ('0000000' + h.toString(16)).slice(-8);\n};\nreturn [{ json: { mensagem: `📧 Chegou e-mail de ${de}. Leia no Resend (Emails › Received). (assunto #${marca(d.subject)}, mensagem #${marca(d.text || d.html)})` } }];"
+      }
+    },
+    {
+      "id": "cc1816a3-cb9e-47af-9b1b-becaa3ee24b0",
+      "name": "Notificar (e-mail recebido)",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "onError": "continueRegularOutput",
+      "position": [
+        896,
+        0
+      ],
+      "parameters": {
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "h3mha5Vz9UKKlWZM",
+          "cachedResultName": "02 - Sistema - Avisos"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "categoria": "suporte",
+            "texto": "={{ $json.mensagem }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "categoria",
+              "displayName": "categoria",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "texto",
+              "displayName": "texto",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "cliente_id",
+              "displayName": "cliente_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "mode": "each",
+        "options": {
+          "waitForSubWorkflow": false
+        }
+      }
+    },
+    {
+      "id": "15e1bde2-e30b-4c65-b5f0-958295125f4f",
+      "name": "Webhook (formulário do site)",
+      "webhookId": "e9dcfbef-1017-417b-9f49-19784bb4e0e7",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        320
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "formulario-site",
+        "responseMode": "responseNode",
+        "options": {
+          "allowedOrigins": "https://rxsync.com.br,https://www.rxsync.com.br"
+        }
+      }
+    },
+    {
+      "id": "f468a2f8-cbfb-4afd-8b17-691226ddc414",
+      "name": "Montar pedido de demonstração",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        224,
+        320
+      ],
+      "parameters": {
+        "jsCode": "// Pedido de demonstração do formulário do index (antes ia para o Formspree).\nconst origem = $json.headers?.['x-rxsync-origem'] || '';\nconst b = $json.body || {};\nconst t = (v, max) => String(v == null ? '' : v).replace(/\\s+/g, ' ').trim().slice(0, max);\nconst nome = t(b.nome, 120), clinica = t(b.clinica, 120), email = t(b.email, 160).toLowerCase(), telefone = t(b.telefone, 30);\nif (origem !== 'rxsync-site-2026') return [{ json: { ok: false, mensagem: 'Requisição não reconhecida.', avisar: false } }];\nif (!nome || !clinica || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email) || telefone.replace(/\\D/g, '').length < 10)\n  return [{ json: { ok: false, mensagem: 'Confira nome, clínica, e-mail e WhatsApp.', avisar: false } }];\nconst dig = telefone.replace(/\\D/g, '');\n// Central RXSync (sql/027): os campos vão só para o banco (pedidos_demonstracao, 180 dias, Política v9).\n// DEC-259 (sql/121): a caixa do WhatsApp (desmarcada, opcional; o texto é o do servidor) e a página de onde veio, com a campanha.\nconst aceite = b.aceite_whatsapp === true || b.aceite_whatsapp === 'SIM';\nconst pedido = { nome, clinica, email, telefone: dig, sistema_atual: t(b.software_gestao, 60), plano_interesse: t(b.plano_interesse, 60),\n  aceite_whatsapp: aceite ? 'SIM' : '', aceite_whatsapp_texto: aceite ? 'Aceito que a RXSync fale comigo pelo WhatsApp, inclusive pela assistente virtual dela.' : '', origem: t(b.origem, 300) };\n// O aviso interno não leva os dados: os dados ficam só em pedidos_demonstracao (Central › Leads, 180 dias; DEC-061).\nreturn [{ json: { ok: true, avisar: true, pedido, mensagem: '📋 Novo pedido de demonstração, veja na Central › Leads' } }];"
+      }
+    },
+    {
+      "id": "27b35210-53a1-4c5e-aea6-ab3d21548999",
+      "name": "Pedido válido?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        448,
+        320
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "ec63ec71-ec20-429e-8f94-091f70bf1e75",
+              "leftValue": "={{ $json.avisar }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      }
+    },
+    {
+      "id": "432b0bbb-180d-4df9-ac89-ceb63608d87b",
+      "name": "Notificar (pedido de demonstração)",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "onError": "continueRegularOutput",
+      "position": [
+        672,
+        240
+      ],
+      "parameters": {
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "h3mha5Vz9UKKlWZM",
+          "cachedResultName": "02 - Sistema - Avisos"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "categoria": "vendas",
+            "texto": "={{ $('Montar pedido de demonstração').first().json.mensagem }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "categoria",
+              "displayName": "categoria",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "texto",
+              "displayName": "texto",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "cliente_id",
+              "displayName": "cliente_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "mode": "each",
+        "options": {
+          "waitForSubWorkflow": false
+        }
+      }
+    },
+    {
+      "id": "2e482711-eb93-4820-83a1-6a97cdd2d265",
+      "name": "Responder formulário",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        896,
+        240
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: true }) }}",
+        "options": {}
+      }
+    },
+    {
+      "id": "e991a261-fa34-4871-a58d-005ff4f49f50",
+      "name": "Recusar formulário",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        672,
+        448
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: false, mensagem: $('Montar pedido de demonstração').first().json.mensagem }) }}",
+        "options": {
+          "responseCode": 400
+        }
+      }
+    },
+    {
+      "id": "78342126-b884-40a0-aa65-40b95d2d9d80",
+      "name": "Gravar pedido (central)",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
+      "position": [
+        1100,
+        400
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Central RXSync (sql/027): guarda o pedido DEPOIS do aviso interno, por 180 dias (Política v9, seção 8). No máximo 30 por\n-- hora. Se o banco falhar, o aviso já saiu e o visitante recebe a resposta do mesmo jeito.\nSELECT rx_central_pedido_gravar($1::jsonb) AS gravou;",
+        "options": {
+          "queryReplacement": "={{ [ JSON.stringify($('Montar pedido de demonstração').first().json.pedido || {}) ] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
+    },
+    {
+      "id": "99369e2b-dba4-4434-ac53-55a170b2fd35",
+      "name": "Notificar (pedido não gravado)",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "onError": "continueRegularOutput",
+      "position": [
+        1540,
+        560
+      ],
+      "parameters": {
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "h3mha5Vz9UKKlWZM",
+          "cachedResultName": "02 - Sistema - Avisos"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "categoria": "vendas",
+            "texto": "={{ $('Conferir limite de pedidos').first().json.dentro === false ? '⚠️ Pedido de demonstração não guardado: mais de 30 pedidos na última hora (pode ser abuso do formulário). Este aviso sai no máximo uma vez por hora. Confira na Central › Leads.' : '⚠️ O pedido de demonstração anterior não foi guardado: o banco não respondeu. Ele não aparece na Central; peça que a pessoa envie de novo se ela entrar em contato.' }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "categoria",
+              "displayName": "categoria",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "texto",
+              "displayName": "texto",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "cliente_id",
+              "displayName": "cliente_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "mode": "each",
+        "options": {
+          "waitForSubWorkflow": false
+        }
+      }
+    },
+    {
+      "id": "8fae7c0f-3c4b-43d4-b46c-65b27a9d2581",
+      "name": "Gravou?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1320,
+        400
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "fc7ffe8d-cbc0-4641-99f3-b3cda7fdaf9f",
+              "leftValue": "={{ $json.gravou }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      }
+    },
+    {
+      "id": "35d4574d-c774-4dbf-b504-50db1ca86e5d",
+      "name": "Conferir limite de pedidos",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
+      "position": [
+        560,
+        240
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Antes do aviso (sql/059, W-04): dentro do limite de 30 pedidos por hora? Fora dele, o \"não foi guardado\" sai no\n-- máximo uma vez por hora. Se o banco estiver fora, esta consulta falha e o aviso sai do mesmo jeito.\nSELECT (r->>'dentro')::boolean AS dentro, (r->>'avisar')::boolean AS avisar FROM rx_central_pedido_conferir() r;",
+        "options": {}
+      },
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
+    },
+    {
+      "id": "b6665675-ec5c-4121-a1f9-a0cfae15201d",
+      "name": "Dentro do limite?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        780,
+        240
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "27bb7a3b-cb41-471d-a9e1-7dd4fb8e335d",
+              "leftValue": "={{ $json.dentro !== false }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      }
+    },
+    {
+      "id": "29c872d6-25e8-4ecd-b694-41d7f7c1da83",
+      "name": "Avisar agora?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1000,
+        560
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "0ed966b5-e412-4a5c-b0bb-75d29290abef",
+              "leftValue": "={{ $('Conferir limite de pedidos').first().json.avisar !== false }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      }
+    },
+    {
+      "id": "0142aeb6-d317-4b41-b551-d9a98a53d039",
+      "name": "Conferir assinatura (Resend)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        200,
+        0
+      ],
+      "parameters": {
+        "jsCode": "// #71 (DEC-138, sql/060): o Resend assina cada aviso (svix-id, svix-timestamp, svix-signature). A conta é feita no banco,\n// sobre o corpo exatamente como chegou (opção \"Raw Body\" do Webhook), como a do Chatwoot no 10 (DEC-119). O segredo fica em\n// config_segredos e nunca passa pelo n8n. O Webhook responde 200 na hora, sempre (o Resend não fica tentando de novo).\nconst h = $input.first().json.headers || {};\nlet corpo = '';\ntry { corpo = (await this.helpers.getBinaryDataBuffer(0, 'data')).toString('base64'); } catch (e) { corpo = ''; }\nreturn [{ json: { id: String(h['svix-id'] || '').trim(), hora: String(h['svix-timestamp'] || '').trim(),\n  assinatura: String(h['svix-signature'] || '').trim(), corpo }, pairedItem: { item: 0 } }];"
+      }
+    },
+    {
+      "id": "186e1448-ec5d-4349-b000-c05117be0915",
+      "name": "Assinatura vale? (Resend)",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        400,
+        0
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- #71 (DEC-138, sql/060): confere a assinatura no banco (o segredo não sai de lá). Modo observar: conta e segue;\n-- modo recusar: aviso sem assinatura certa (ou de mais de 5 minutos) para aqui. Devolve {seguir, motivo, modo, avisar, texto}.\nSELECT rx_resend_assinatura($1::text, $2::text, $3::text, $4::text) AS r;",
+        "options": {
+          "queryReplacement": "={{ [ $json.id, $json.hora, $json.corpo, $json.assinatura ] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
+    },
+    {
+      "id": "42db4bf9-46d7-476f-80d4-81c2912900a6",
+      "name": "Seguir com o e-mail?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        600,
+        -80
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "5edd22b1-5213-48c4-b5ee-7e88a1620ea5",
+              "leftValue": "={{ $json.r.seguir === true }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      }
+    },
+    {
+      "id": "5ce25be8-2136-45ac-ae22-56e030548535",
+      "name": "Avisar da assinatura?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        600,
+        120
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "e416b0f1-7a08-44fb-a149-cc0c29ec59cf",
+              "leftValue": "={{ $json.r.avisar === true && !!$json.r.texto }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      }
+    },
+    {
+      "id": "a6de3e12-7bb7-47f4-8153-cc5cc8e2e82f",
+      "name": "Notificar (assinatura do Resend)",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "onError": "continueRegularOutput",
+      "position": [
+        820,
+        120
+      ],
+      "parameters": {
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "h3mha5Vz9UKKlWZM",
+          "cachedResultName": "02 - Sistema - Avisos"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "categoria": "alertas",
+            "texto": "={{ $json.r.texto }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "categoria",
+              "displayName": "categoria",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "texto",
+              "displayName": "texto",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "cliente_id",
+              "displayName": "cliente_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "mode": "each",
+        "options": {
+          "waitForSubWorkflow": false
+        }
+      }
+    },
+    {
+      "id": "d93d567c-6351-4eb0-b141-39643659a683",
+      "name": "Ler e-mail do Jean (pedido)",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "alwaysOutputData": false,
+      "onError": "continueRegularOutput",
+      "position": [
+        1116,
+        460
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- DEC-520 (sql/298): a rx_lead_email_cota diz se vai: só sem a Maria configurada, e só o pedido aceito e gravado. O e-mail do Jean é\n-- o usuário da Central.\nSELECT usuario AS email_jean, CASE WHEN $1::boolean THEN rx_lead_email_cota('pedido') END AS cota FROM central_acesso WHERE id = 1;",
+        "options": {
+          "queryReplacement": "={{ [ String($('Conferir limite de pedidos').first().json.dentro !== false && (() => { try { return $('Gravar pedido (central)').first().json.gravou === true; } catch (e) { return false; } })()) ] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
+    },
+    {
+      "id": "37640934-3c01-4d84-8467-cb88059c80d9",
+      "name": "Montar e-mail ao Jean (pedido)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1336,
+        460
+      ],
+      "parameters": {
+        "jsCode": "// DEC-261 e DEC-520: o e-mail ao Jean do pedido de demonstração, com os dados, só sai sem a Maria configurada (só a Central não\n// bastou: dois pedidos ficaram semanas sem contato). Exceção à regra dos avisos internos sem dado pessoal\n// (DEC-061), como o cadastro novo (DEC-254): só o e-mail do Jean, nunca a Central nem as notificações nos aparelhos.\nconst para = String(($input.first().json || {}).email_jean || '').trim();\nif (!/^[^\\s@]+@[^\\s@]+$/.test(para)) return [];\nconst lim = $('Conferir limite de pedidos').first().json || {};\nif (lim.dentro === false) return [];   // mais de 30 na hora: o aviso de abuso já sai; nada de e-mail por pedido\n// DEC-520 (sql/298): só sem a Maria configurada; com ela, quem conta ao Jean é ela, e o que não chegar a ela em 10 minutos vai pelo\n// e-mail de emergência do 01. Sem a resposta do banco (o pedido não foi gravado), nada.\nconst cota = ($input.first().json || {}).cota;\nif (!cota || !cota.mandar) return [];\nconst p = $('Montar pedido de demonstração').first().json.pedido || {};\nconst esc = v => String(v == null ? '' : v).replace(/[&<>\"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;', \"'\": '&#39;' }[c]));\nconst telTxt = t0 => { let t = String(t0 || '').replace(/\\D/g, ''); if (t.length > 11 && t.startsWith('55')) t = t.slice(2);\n  return t.length === 11 ? '(' + t.slice(0, 2) + ') ' + t.slice(2, 7) + '-' + t.slice(7) : t.length === 10 ? '(' + t.slice(0, 2) + ') ' + t.slice(2, 6) + '-' + t.slice(6) : (t || '(sem telefone)'); };\nconst moldura = (titulo, linhas, link, rotulo) => '<div style=\"font-family:Arial,Helvetica,sans-serif;max-width:600px;margin:0 auto;padding:24px 16px;background:#FFFFFF;color:#15191C;font-size:16px;line-height:1.5\">'\n  + '<table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"margin:0 0 24px\"><tr><td style=\"vertical-align:middle;padding:0 10px 0 0\"><img src=\"https://rxsync.com.br/assets/email/rxsync-email.png\" width=\"32\" height=\"32\" alt=\"\" style=\"display:block;border:0\"></td><td style=\"vertical-align:middle;font-family:Arial,Helvetica,sans-serif;font-size:18px;font-weight:bold;color:#15191C\">RXSync</td></tr></table>'\n  + '<p style=\"margin:0 0 16px\"><strong>' + esc(titulo) + '</strong></p>'\n  + linhas.filter(([, v]) => v).map(([k, v]) => '<p style=\"margin:0 0 8px\"><span style=\"color:#4A545A\">' + esc(k) + ':</span> ' + esc(v) + '</p>').join('')\n  + '<p style=\"margin:16px 0 0\"><a href=\"' + link + '\" style=\"color:#0A5148\">' + esc(rotulo) + '</a></p>'\n  + '<p style=\"margin:16px 0 0;color:#4A545A;font-size:14px\">Responda hoje: lead novo nunca fica sem resposta (DEC-261).</p></div>';\nconst semClique = p => { try { const x = new URL(String(p || '')); const q = new URLSearchParams(); for (const k of ['utm_source', 'utm_medium', 'utm_campaign']) if (x.searchParams.get(k)) q.set(k, x.searchParams.get(k)); return x.pathname + (q.toString() ? '?' + q : ''); } catch (e) { return ''; } };\nconst linhas = [['Nome', p.nome], ['Clínica', p.clinica], ['E-mail', p.email], ['WhatsApp', telTxt(p.telefone)],\n  ['Pediu', 'Demonstração' + (p.plano_interesse ? ', plano de interesse: ' + p.plano_interesse : '')], ['Sistema de agenda', p.sistema_atual],\n  ['Origem', semClique(p.origem) || 'página inicial'], ['Aceitou o WhatsApp', p.aceite_whatsapp === 'SIM' ? 'sim' : 'não']];\nreturn [{ json: { para, assunto: 'Pedido de demonstração: ' + (p.clinica || p.nome || ''), corpo: moldura('Pedido de demonstração novo no site.', linhas, 'https://rxsync.com.br/central/#leads/w-' + String(p.telefone || '').replace(/\\D/g, ''), 'Abrir o lead na Central') } }];\n"
+      }
+    },
+    {
+      "id": "a44d1b67-362a-425c-8fea-65d8757a3738",
+      "name": "Notificar (e-mail do pedido)",
+      "notes": "API HTTP do Resend, com a chave na credencial \"Resend\" (Header Auth). Só ao e-mail do Jean (DEC-261).",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000,
+      "onError": "continueRegularOutput",
+      "position": [
+        1556,
+        460
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.resend.com/emails",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Idempotency-Key",
+              "value": "={{ 'lead-pedido-' + $execution.id }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ from: 'RXSync <contato@rxsync.com.br>', to: [$json.para], subject: $json.assunto, html: $json.corpo }) }}",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "go96Vh6kalFyVktS",
+          "name": "Resend"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 10
+            }
+          ]
+        }
+      },
+      "id": "b1147f98-bbf7-5561-9100-85a25b534b7c",
+      "name": "A cada 10 minutos (e-mail da AVX)",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        740
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// DEC-445 (o Jean, 22/12/2026): o e-mail que chega nas caixas da AVX vira um aviso na Central, como o da RXSync. É a exceção à\n// separação entre os projetos (ADR 0011): o plano do Resend tem um webhook só, e ele é este. O e-mail não é buscado nem\n// encaminhado, e o aviso leva só a caixa e o domínio de quem mandou: nunca o endereço, o nome, o assunto nem o texto.\n// Um aviso por caixa a cada 30 minutos: o primeiro sai na hora; os seguintes se juntam e saem no fim dos 30 minutos (o \"A cada\n// 10 minutos\" confere). Enquanto esperam, ficam na memória do workflow só a conta e os domínios, até o aviso sair.\nconst mem = $getWorkflowStaticData('global');\nconst agora = Math.floor(Date.now() / 1000);\nconst ESPERA = 30 * 60;\nconst veio = (() => { try { return $('Webhook').isExecuted ? $('Webhook').first().json.body || {} : null; } catch (e) { return null; } })();\nif (veio && (!veio.type || veio.type === 'email.received')) {\n  const d = veio.data || {};\n  const texto = x => (typeof x === 'string' ? x : (x && x.email) || '').toLowerCase();\n  const caixas = [].concat(d.to || [], d.cc || [], d.bcc || [], d.received_for || []).map(texto)\n    .flatMap(t => [...t.matchAll(/([^\\s<>@,;\"]+)@avxautomacao\\.com\\.br(?![a-z0-9.-])/g)].map(m => m[1].split('+')[0]));\n  const caixa = caixas.includes('privacidade') ? 'privacidade' : caixas.includes('sac') ? 'sac' : caixas.length ? 'outra' : '';\n  const de0 = texto(d.from).trim();\n  const de = (de0.match(/<([^<>]*)>\\s*$/) || [])[1] || de0;\n  const quem = de.split('@')[0], dominio = ((de.match(/@([a-z0-9-]+(?:\\.[a-z0-9-]+)+)$/) || [])[1] || '').slice(0, 60);\n  // O mesmo critério da Maria (marialuisa-sistema, DEC-529): sem o Message-ID, o remetente automático ou a cobrança em inglês\n  // no assunto, quando não é resposta. Boleto, fatura e nota fiscal são palavras de cliente. O privacidade@ nunca é marcado.\n  const assunto = String(d.subject || '');\n  const golpe = caixa !== 'privacidade' && (/missing-id@inbound\\.resend\\.dev/i.test(String(d.message_id || ''))\n    || /^(no[-_.]?reply|nao[-_.]?responda|mailer-daemon|postmaster|notifications?|notificac(ao|oes)|newsletter|bounces?)([-_.+0-9]|$)/.test(quem)\n    || (!/^\\s*(re|res|enc|fw|fwd)\\s*:/i.test(assunto) && /\\b(payments?|billing|invoices?|subscription|purchase order|past due|overdue|suspended)\\b/i.test(assunto)));\n  // O que sai dos domínios da casa não avisa; nas caixas que o site não publica (info@, contato@), só o que parece de pessoa.\n  const daCasa = ['avxautomacao.com.br', 'duartecavalheiro.com', 'rxsync.com.br'].includes(dominio);\n  if (caixa && !daCasa && !(caixa === 'outra' && golpe)) {\n    mem.avx = mem.avx || {};\n    const c = mem.avx[caixa] = mem.avx[caixa] || { avisado: 0, n: 0, golpe: 0, dominios: [] };\n    c.n++; if (golpe) c.golpe++;\n    if (dominio && !c.dominios.includes(dominio) && c.dominios.length < 3) c.dominios.push(dominio);\n  }\n}\nconst ONDE = { sac: 'no sac@ da AVX', privacidade: 'no privacidade@ da AVX', outra: 'noutra caixa da AVX' };\nconst saida = [];\nfor (const [caixa, c] of Object.entries(mem.avx || {})) {\n  if (!ONDE[caixa] || !c.n || agora - c.avisado < ESPERA) continue;\n  const um = c.n === 1, quem = c.dominios.map(x => '@' + x).join(', ');\n  saida.push({ json: { mensagem: '📧 ' + (um ? 'Chegou e-mail ' : 'Chegaram ' + c.n + ' e-mails ') + ONDE[caixa] + ', de ' + (quem ? (um ? 'alguém ' : '') + quem : '(remetente desconhecido)') + '.'\n    + (c.golpe ? (um ? ' Parece golpe, não abra link nem anexo.' : c.golpe === c.n ? ' Todos parecem golpe, não abra link nem anexo.' : ' ' + c.golpe + (c.golpe === 1 ? ' parece' : ' parecem') + ' golpe, não abra link nem anexo.') : '')\n    + ' Leia no Resend (Emails › Received).' } });\n  mem.avx[caixa] = { avisado: agora, n: 0, golpe: 0, dominios: [] };\n}\nreturn saida;"
+      },
+      "id": "fb533777-94a3-510c-a0dd-2b28cf013996",
+      "name": "Juntar e-mails da AVX",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        820,
+        740
+      ]
+    },
+    {
+      "id": "d09dbee7-567a-5377-b54a-461c5253aa7a",
+      "name": "Notificar (e-mail da AVX)",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "onError": "continueRegularOutput",
+      "position": [
+        1040,
+        740
+      ],
+      "parameters": {
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "h3mha5Vz9UKKlWZM",
+          "cachedResultName": "02 - Sistema - Avisos"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "categoria": "suporte",
+            "texto": "={{ $json.mensagem }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "categoria",
+              "displayName": "categoria",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "texto",
+              "displayName": "texto",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "cliente_id",
+              "displayName": "cliente_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "mode": "each",
+        "options": {
+          "waitForSubWorkflow": false
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// DEC-349 (sql/192): o último ramo de cada gatilho (o n8n 1.x roda os ramos de cima para baixo, um inteiro antes do outro,\n// e para no erro). Devolve os nós que rodaram nesta execução: a rodada só conta para a falha aberta cujo nó está entre\n// eles (o caminho dela; o outro gatilho, outra ação do webhook ou o sub-workflow não fecham a falha de um caminho quebrado).\n// NOS: os nós que \"continuam se falhar\", [nó, saída de erro] (0 = o item com o campo error na saída normal; N = a saída de\n// erro N): se um deles falhou, a rodada não é sucesso. TODOS: os nós do workflow. As duas listas são geradas; o\n// verificar.mjs confere. PORTA: a chamada sem assinatura ou token certo nunca conta (DEC-119).\nconst NOS = [[\"Notificar (e-mail recebido)\", 0], [\"Notificar (pedido de demonstração)\", 0], [\"Gravar pedido (central)\", 0], [\"Notificar (pedido não gravado)\", 0], [\"Conferir limite de pedidos\", 0], [\"Notificar (assinatura do Resend)\", 0], [\"Ler e-mail do Jean (pedido)\", 0], [\"Notificar (e-mail do pedido)\", 0], [\"Notificar (e-mail da AVX)\", 0]];\nconst TODOS = [\"Webhook\", \"Filtrar e extrair ID\", \"Buscar e-mail completo\", \"Montar mensagem\", \"Notificar (e-mail recebido)\", \"Webhook (formulário do site)\", \"Montar pedido de demonstração\", \"Pedido válido?\", \"Notificar (pedido de demonstração)\", \"Responder formulário\", \"Recusar formulário\", \"Gravar pedido (central)\", \"Notificar (pedido não gravado)\", \"Gravou?\", \"Conferir limite de pedidos\", \"Dentro do limite?\", \"Avisar agora?\", \"Conferir assinatura (Resend)\", \"Assinatura vale? (Resend)\", \"Seguir com o e-mail?\", \"Avisar da assinatura?\", \"Notificar (assinatura do Resend)\", \"Ler e-mail do Jean (pedido)\", \"Montar e-mail ao Jean (pedido)\", \"Notificar (e-mail do pedido)\", \"A cada 10 minutos (e-mail da AVX)\", \"Juntar e-mails da AVX\", \"Notificar (e-mail da AVX)\"];\nconst PORTA = () => true;\nif (!PORTA()) return [];\nconst rodou = n => { try { return $(n).isExecuted === true; } catch (e) { return false; } };\nconst falhou = ([n, s]) => {\n  try {\n    const x = $(n);\n    if (!x.isExecuted) return false;\n    return s ? x.all(s).length > 0 : x.all().some(i => i && i.json && typeof i.json === 'object' && 'error' in i.json && Object.keys(i.json).length <= 3);\n  } catch (e) { return false; }\n};\nconst comErro = NOS.filter(falhou).map(([n]) => n);\nconst nos = TODOS.filter(n => rodou(n) && !comErro.includes(n));\nreturn [{ json: { workflow: $workflow.name, execucao: String($execution.id || ''), teve_erro: comErro.length > 0, nos: nos.concat(comErro) } }];"
+      },
+      "id": "84bab647-c0b1-52bf-a080-3ee094e331fa",
+      "name": "Conferir erros da rodada",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        0,
+        960
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- DEC-349 (sql/192), o padrão dos monitores de rotina (o recovery threshold do Sentry Crons): soma a rodada só nas falhas\n-- abertas deste workflow cujo nó rodou nesta execução (o caminho dela), uma vez por execução; 3 seguidas, o 01 manda\n-- \"Voltou a funcionar\". Com erro de um nó que \"continua se falhar\", a sequência delas zera. Sem falha aberta, nada.\nSELECT rx_central_rodada_ok($1::text, $2::text, $3::boolean, $4::jsonb) AS falhas_com_sucesso;",
+        "options": {
+          "queryReplacement": "={{ [ $json.workflow, $json.execucao, $json.teve_erro, JSON.stringify($json.nos || []) ] }}"
+        }
+      },
+      "id": "9ceba24f-bf40-5e6e-a261-6f7c1fdff6b8",
+      "name": "Registrar rodada com sucesso",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        260,
+        960
+      ],
+      "executeOnce": true,
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Conferir assinatura (Resend)",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Conferir erros da rodada",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filtrar e extrair ID": {
+      "main": [
+        [
+          {
+            "node": "Buscar e-mail completo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscar e-mail completo": {
+      "main": [
+        [
+          {
+            "node": "Montar mensagem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Montar mensagem": {
+      "main": [
+        [
+          {
+            "node": "Notificar (e-mail recebido)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook (formulário do site)": {
+      "main": [
+        [
+          {
+            "node": "Montar pedido de demonstração",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Conferir erros da rodada",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Montar pedido de demonstração": {
+      "main": [
+        [
+          {
+            "node": "Pedido válido?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pedido válido?": {
+      "main": [
+        [
+          {
+            "node": "Conferir limite de pedidos",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Recusar formulário",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Notificar (pedido de demonstração)": {
+      "main": [
+        [
+          {
+            "node": "Gravar pedido (central)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gravar pedido (central)": {
+      "main": [
+        [
+          {
+            "node": "Gravou?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gravou?": {
+      "main": [
+        [
+          {
+            "node": "Responder formulário",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Notificar (pedido não gravado)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Notificar (pedido não gravado)": {
+      "main": [
+        [
+          {
+            "node": "Responder formulário",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Conferir limite de pedidos": {
+      "main": [
+        [
+          {
+            "node": "Dentro do limite?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Dentro do limite?": {
+      "main": [
+        [
+          {
+            "node": "Notificar (pedido de demonstração)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Avisar agora?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Avisar agora?": {
+      "main": [
+        [
+          {
+            "node": "Notificar (pedido não gravado)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Responder formulário",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Conferir assinatura (Resend)": {
+      "main": [
+        [
+          {
+            "node": "Assinatura vale? (Resend)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Assinatura vale? (Resend)": {
+      "main": [
+        [
+          {
+            "node": "Seguir com o e-mail?",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Avisar da assinatura?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Seguir com o e-mail?": {
+      "main": [
+        [
+          {
+            "node": "Filtrar e extrair ID",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Juntar e-mails da AVX",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Avisar da assinatura?": {
+      "main": [
+        [
+          {
+            "node": "Notificar (assinatura do Resend)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Responder formulário": {
+      "main": [
+        [
+          {
+            "node": "Ler e-mail do Jean (pedido)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ler e-mail do Jean (pedido)": {
+      "main": [
+        [
+          {
+            "node": "Montar e-mail ao Jean (pedido)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Montar e-mail ao Jean (pedido)": {
+      "main": [
+        [
+          {
+            "node": "Notificar (e-mail do pedido)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Conferir erros da rodada": {
+      "main": [
+        [
+          {
+            "node": "Registrar rodada com sucesso",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "A cada 10 minutos (e-mail da AVX)": {
+      "main": [
+        [
+          {
+            "node": "Juntar e-mails da AVX",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Conferir erros da rodada",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Juntar e-mails da AVX": {
+      "main": [
+        [
+          {
+            "node": "Notificar (e-mail da AVX)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "errorWorkflow": "lOXNywTs0XXrWmuu",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false,
+    "saveDataSuccessExecution": "none"
+  }
+}

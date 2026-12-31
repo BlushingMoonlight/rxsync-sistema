@@ -1,0 +1,44 @@
+{
+  "_sobre": "Workflow 29: o IP já errou 5 vezes nos últimos 15 minutos. Esperado: \"Muitas tentativas erradas\", mesmo com a senha certa. (antes: psql -f scripts/cenarios/29_painel_dados.sql -c \"INSERT INTO painel_registro (evento, detalhe, ip) SELECT 'entrada_errada', jsonb_build_object('motivo', 'senha'), '10.0.0.9' FROM generate_series(1, 5)\")",
+  "inicio": "Webhook",
+  "itens": [
+    {
+      "body": {
+        "acao": "entrar",
+        "dados": {
+          "email": "dono@clinica-a.test",
+          "senha": "senha-certa-123"
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "user-agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 Safari/605.1.15",
+        "x-rxsync-aparelho": "iPad",
+        "x-real-ip": "10.0.0.9"
+      }
+    }
+  ],
+  "simular": {
+    "Mandar código por e-mail": [
+      {
+        "id": "email-simulado"
+      }
+    ],
+    "Mandar aviso por e-mail": [
+      {
+        "id": "email-simulado"
+      }
+    ],
+    "Notificar (entrada do painel)": [
+      {
+        "ok": true
+      }
+    ]
+  },
+  "_espera": [
+    "Muitas tentativas erradas"
+  ],
+  "_nao_espera": [
+    "Mandar código por e-mail"
+  ]
+}

@@ -1,0 +1,5 @@
+{
+  "_leia": "As violações da fronteira que já existiam quando o conferidor entrou (ADR 0026). Só diminui: tirou uma, rode node scripts/fronteira.mjs --gravar no mesmo PR.",
+  "conhecidas": [
+  ]
+}

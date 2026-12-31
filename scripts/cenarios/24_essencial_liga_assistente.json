@@ -1,0 +1,47 @@
+{
+  "_sobre": "Workflow 24 (DEC-326, sql/173): no Essencial, o dono religa o assistente de gestão e o \"pode fazer alterações\" em Conta › Assistente de gestão (estavam desligados). Esperado: salva (o assistente no painel é de todos os planos, rx_recursos.assistente_painel). (antes: psql -f scripts/cenarios/29_painel_dados.sql -f scripts/cenarios/29_equipe_dados.sql -c \"UPDATE cadastro SET assistente_dono_ativa = '', dono_pode_editar = '' WHERE cliente_id = 'CLI-PNL-A'\")",
+  "inicio": "Webhook",
+  "itens": [
+    {
+      "body": {
+        "acao": "salvar",
+        "dados": {
+          "assistente_dono_ativa": "SIM",
+          "dono_pode_editar": "SIM"
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-real-ip": "10.0.0.9",
+        "user-agent": "Safari iPad",
+        "x-rxsync-painel": "abababababababababababababababababababababababababababababababab"
+      }
+    }
+  ],
+  "simular": {
+    "Notificar (alteração)": [
+      {
+        "ok": true
+      }
+    ],
+    "Notificar (ajuda com agenda)": [
+      {
+        "ok": true
+      }
+    ],
+    "Atualizar e-mail no Asaas": [
+      {
+        "ok": true
+      }
+    ]
+  },
+  "_espera": [
+    "\"ok\":true",
+    "\"assistente_dono_ativa\":\"SIM\",\"dono_pode_editar\":\"SIM\",\"plano\":\"Essencial\""
+  ],
+  "_depois_sql": "SELECT assistente_dono_ativa, dono_pode_editar, plano FROM cadastro WHERE cliente_id = 'CLI-PNL-A'",
+  "_nao_espera": [
+    "faz parte do plano",
+    "não está disponível"
+  ]
+}

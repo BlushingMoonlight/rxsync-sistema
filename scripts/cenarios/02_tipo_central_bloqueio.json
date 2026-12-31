@@ -1,0 +1,14 @@
+{
+  "_sobre": "Workflow 02 (sql/298, DEC-520): este aviso virava \"outro\" ou outro tipo; agora é \"central_tentativa\".",
+  "inicio": "Aviso de outro workflow",
+  "itens": [
+    {
+      "categoria": "entradas",
+      "texto": "🔒 Central RXSync: entrada bloqueada até 15:00"
+    }
+  ],
+  "ate": "Resumir aviso (central)",
+  "_espera": [
+    "\"tipo\":\"central_tentativa\""
+  ]
+}

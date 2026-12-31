@@ -1,0 +1,40 @@
+{
+  "_sobre": "Workflow 13 (DEC-372, S2): na clínica sem o Reservio, o ano 0000 não para o \"Ler cadastro (ação)\": o pedido segue ao painel como antes (sem o forcar), e o 24 confere o horário. Dados inventados. (antes: psql -f scripts/cenarios/12_reservio_dados.sql -c \"UPDATE cadastro SET dono_pode_editar = 'SIM', assistente_dono_ativa = 'SIM' WHERE cliente_id IN ('rsv-cli', 'rsv-sem')\")",
+  "inicio": "Ler cadastro (ação)",
+  "itens": [
+    {}
+  ],
+  "ate": "Tipo de ação",
+  "fixos": {
+    "Ferramenta do assistente": [
+      {
+        "acao": "criar",
+        "dados": {
+          "nome": "Paciente Inventado",
+          "telefone": "48900000001",
+          "servico": "Retorno presencial",
+          "inicio": "0000-01-01T10:00:00-03:00",
+          "fim": "0000-01-01T10:40:00-03:00",
+          "observacoes": "",
+          "encaixe": false,
+          "medico_id": "",
+          "tipo_consulta_id": "",
+          "enviar_link": false
+        },
+        "cliente_id": "rsv-sem",
+        "sessao": "",
+        "ip": "",
+        "nav": ""
+      }
+    ]
+  },
+  "_espera": [
+    "\"acao\":\"agenda_criar\"",
+    "\"forcar\":false"
+  ],
+  "_nao_espera": [
+    "\"erro\":\"horario\"",
+    "\"forcar\":true",
+    "reservio_servico_id"
+  ]
+}

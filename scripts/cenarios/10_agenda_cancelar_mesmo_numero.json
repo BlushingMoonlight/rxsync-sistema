@@ -1,0 +1,45 @@
+{
+  "_sobre": "Workflow 10, cancelar_agendamento (A-02, DEC-122): o mesmo WhatsApp da Bia (escrito de outro jeito: +55 (11) 98765-4321), noutra conversa (5009), cancela a consulta dela. Esperado: cancela a 9701 (DDD + 8, rx_tel_chave). (antes: psql -f scripts/cenarios/10_agenda_dados.sql)",
+  "inicio": "cancelar_agendamento",
+  "itens": [
+    {}
+  ],
+  "ate": "cancelar_agendamento",
+  "ia": {
+    "inicio": "2030-01-15T10:00:00-03:00"
+  },
+  "fixos": {
+    "Ler cadastro": [
+      {
+        "cliente_id": "ag",
+        "fuso_horario": "America/Sao_Paulo",
+        "func_agendamento": "SIM",
+        "func_feriados": "NAO",
+        "func_briefing": "SIM",
+        "recursos": {}
+      }
+    ],
+    "Webhook": [
+      {
+        "body": {
+          "account": {
+            "id": 1
+          },
+          "conversation": {
+            "id": 5009,
+            "meta": {
+              "sender": {
+                "phone_number": "+55 (11) 98765-4321"
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "_espera": [
+    "\"cancelados\":1",
+    "Banco depois: [{\"status\":\"cancelado\"}]"
+  ],
+  "_depois_sql": "SELECT status FROM agendamentos WHERE id = 9701"
+}

@@ -1,0 +1,76 @@
+{
+  "_sobre": "Workflow 24, o aviso ao paciente com o Reservio confirmando a remarcação (bloqueio da revisão do #476; DEC-363, resposta 3; DEC-366): a clínica rsv-cli (Reservio conectado) remarca a consulta 9901 pelo painel para as 15:00, com \"Avisar o paciente no WhatsApp\" marcado, e o 12 responde que remarcou lá (reserva nova; o aviso_reservio \"Remarcada também no Reservio... Cancele no Reservio a reserva antiga\"). O 12 é simulado aqui; o UPDATE do antes grava a reserva nova no horário novo, o que o \"Levar ao Reservio\" do 12 grava de verdade. Esperado: a remarcação grava com o aviso_reservio, o aviso ao paciente entra na fila (agendado, sem \"Desfazer\") e fica esperando no banco. (antes: psql -f scripts/cenarios/12_reservio_dados.sql -c \"UPDATE agendamentos SET externo_id = 'bk-new', externo_inicio = '@DIA+1@T15:00:00-03:00', externo_fim = '@DIA+1@T15:40:00-03:00' WHERE id = 9901\")",
+  "_sessao": "rsv-cli",
+  "inicio": "Porteiro",
+  "itens": [
+    {
+      "body": {
+        "acao": "agenda_editar",
+        "dados": {
+          "id": "9901",
+          "nome_paciente": "Carla Souza",
+          "telefone_paciente": "48988887777",
+          "servico": "Primeira consulta presencial",
+          "observacoes": "",
+          "forcar": false,
+          "inicio": "@DIA+1@T15:00:00-03:00",
+          "fim": "@DIA+1@T15:40:00-03:00",
+          "reservio_servico_id": "s1",
+          "avisar_paciente": true
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
+      }
+    }
+  ],
+  "fixos": {
+    "Webhook": [
+      {
+        "body": {
+          "acao": "agenda_editar",
+          "dados": {
+            "id": "9901",
+            "nome_paciente": "Carla Souza",
+            "telefone_paciente": "48988887777",
+            "servico": "Primeira consulta presencial",
+            "observacoes": "",
+            "forcar": false,
+            "inicio": "@DIA+1@T15:00:00-03:00",
+            "fim": "@DIA+1@T15:40:00-03:00",
+            "reservio_servico_id": "s1",
+            "avisar_paciente": true
+          }
+        },
+        "headers": {
+          "x-rxsync-origem": "rxsync-site-2026",
+          "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
+        }
+      }
+    ]
+  },
+  "ate": "Responder agenda",
+  "simular": {
+    "Levar ao Reservio (12)": [
+      {
+        "ok": true,
+        "aviso_reservio": "Remarcada também no Reservio (reserva nova, com Dra. Ana Lima). Cancele no Reservio a reserva antiga, de ter., @DM+1@, 09:00: a integração não consegue cancelar lá."
+      }
+    ]
+  },
+  "_ambiente": {
+    "SIMULAR_AGORA": "@DIA+0@T12:00:00-03:00"
+  },
+  "_espera": [
+    "\"ok\":true",
+    "Remarcada também no Reservio",
+    "\"agendado\":true",
+    "\"desfazer\":false",
+    "\"avisos\":1,\"status\":\"esperando\""
+  ],
+  "_nao_espera": [
+    "Não consegui falar com a integração do Reservio"
+  ],
+  "_depois_sql": "SELECT count(*)::int AS avisos, max(status) AS status FROM remarcacao_avisos WHERE agendamento_id = 9901"
+}

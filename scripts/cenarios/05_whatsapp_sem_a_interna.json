@@ -1,0 +1,18 @@
+{
+  "_sobre": "Workflow 05 (DEC-386): a coleta do estado do WhatsApp para a Central deixa de fora a clínica interna da RXSync (a CLI-000, sem WhatsApp de verdade) e qualquer uma marcada como interna (interna SIM), como a vigia do 23. Esperado: só a clínica de verdade na lista e na central_whatsapp (a Evolution é simulada: o estado fica \"desconhecido\"). (antes: psql -c \"INSERT INTO cadastro (cliente_id, ativo, status, interna, data_golive, instancia_evolution) VALUES ('CLI-000', 'SIM', 'Ativo', '', '2026-10-01', 'cli-000'), ('CLI-INT2', 'SIM', 'Ativo', 'SIM', '2026-10-01', 'cli-int2'), ('CLI-REAL', 'SIM', 'Ativo', '', '2026-10-01', 'cli-real')\")",
+  "inicio": "Quem vigiar",
+  "itens": [
+    {}
+  ],
+  "ate": "Gravar estado do WhatsApp",
+  "_espera": [
+    "connectionState/cli-real",
+    "Banco depois: [{\"linha\":\"CLI-REAL:desconhecido\"}]"
+  ],
+  "_nao_espera": [
+    "connectionState/cli-000",
+    "connectionState/cli-int2",
+    "❌ Erro"
+  ],
+  "_depois_sql": "SELECT string_agg(cliente_id || ':' || estado, ' ; ' ORDER BY cliente_id) AS linha FROM central_whatsapp"
+}

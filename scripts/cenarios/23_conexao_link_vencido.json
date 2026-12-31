@@ -1,0 +1,33 @@
+{
+  "_sobre": "Workflow 23 (DEC-094): link do onboarding com 8 dias (passou dos 7). Esperado: \"Este link venceu\" e nada de QR. (antes: psql -f scripts/cenarios/23_conexao_dados.sql -c \"UPDATE cadastro SET conexao_link_ate = now() - interval '1 day' WHERE cliente_id = 'CLI-CNX-PRE'\")",
+  "inicio": "Webhook",
+  "itens": [
+    {
+      "body": {
+        "acao": "qr",
+        "token": "CnxPreabcdefghijkmnopqrstuvw"
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-real-ip": "10.0.0.1"
+      }
+    }
+  ],
+  "simular": {
+    "Estado (link)": [
+      {
+        "instance": {
+          "instanceName": "x",
+          "state": "close"
+        }
+      }
+    ]
+  },
+  "_espera": [
+    "Este link venceu"
+  ],
+  "_nao_espera": [
+    "Pegar QR",
+    "Estado (link)"
+  ]
+}

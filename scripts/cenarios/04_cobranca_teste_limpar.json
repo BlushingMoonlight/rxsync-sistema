@@ -1,0 +1,28 @@
+{
+  "_sobre": "Workflow 04 · níveis de confirmação (sql/030, DEC-066) (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql). Limpar a clínica de teste da cobrança é nível 2 (sem nome). Esperado: ok. Desde o PR 8 da #225 (DEC-184): o aviso vai à central de avisos (corpo do /notificar).",
+  "inicio": "Webhook (central)",
+  "itens": [
+    {
+      "body": {
+        "acao": "cobranca_teste_definir",
+        "dados": {
+          "cliente_id": "",
+          "confirmacao": "CONFIRMAR"
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "user-agent": "Mozilla/5.0 (Macintosh) Safari/605.1.15",
+        "x-rxsync-aparelho": "iPad",
+        "x-real-ip": "10.0.0.1",
+        "x-rxsync-sessao": "1111111111111111111111111111111111111111111111111111111111111111"
+      }
+    }
+  ],
+  "seguir": true,
+  "_espera": [
+    "clínica de teste da cobrança desligada.",
+    "Resposta: {\"ok\":true,"
+  ],
+  "mostrar_corpo_http": true
+}

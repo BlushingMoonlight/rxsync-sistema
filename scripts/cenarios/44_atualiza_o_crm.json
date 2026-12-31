@@ -1,0 +1,13 @@
+{
+  "_sobre": "Workflow 44 (sql/273, DEC-485): a rodada do minuto acerta o CRM com os fatos, com a tela ligada. (antes: psql -c \"INSERT INTO pedidos_demonstracao (id, criado_em, nome, clinica, telefone) VALUES (901, now() - interval '1 day', 'Otto', 'Clínica Boa Vereda', '00900000101')\" -c \"UPDATE central_config SET valor = 'SIM' WHERE chave = 'tela_leads_crm'\")",
+  "inicio": "A cada minuto",
+  "itens": [
+    {}
+  ],
+  "seguir": true,
+  "_espera": [
+    "Atualizar o CRM dos leads",
+    "\"leads\":1"
+  ],
+  "_depois_sql": "SELECT count(*)::int AS leads FROM crm_leads"
+}

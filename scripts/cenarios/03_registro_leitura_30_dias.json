@@ -1,0 +1,15 @@
+{
+  "_sobre": "Workflow 03 · o registro da leitura do orquestrador (sql/199, DEC-357): uma consulta de 31 dias e uma de 1 dia. Esperado: na limpeza do dia, fica só a de 1 dia. (antes: psql -c \"INSERT INTO leitura_registro (quando, ferramenta, consulta) VALUES (now() - interval '31 days', 'clinica', 'velha'), (now() - interval '1 day', 'clinica', 'nova')\")",
+  "_espera": [
+    "\"registro\":\"nova\""
+  ],
+  "_depois_sql": "SELECT string_agg(consulta, ',' ORDER BY consulta) AS registro FROM leitura_registro",
+  "inicio": "Todo dia às 3h13",
+  "itens": [
+    {}
+  ],
+  "seguir": true,
+  "falhar": [
+    "Ler token do Chatwoot"
+  ]
+}

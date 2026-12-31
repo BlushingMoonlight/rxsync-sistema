@@ -1,0 +1,84 @@
+{
+  "_sobre": "Workflow 10 (DEC-272, P1 de 05/12/2026): na reconexão, a Evolution reentregou uma mensagem de 2 dias atrás e o Chatwoot a criou como nova. O carimbo do WhatsApp (messageTimestamp) é velho. Esperado: busca o carimbo na Evolution e para em \"Mensagem é nova?\": a assistente não responde. (antes: psql -f scripts/cenarios/10_mensagem_nova_dados.sql)",
+  "inicio": "Mensagem inédita?",
+  "itens": [
+    {
+      "r": {
+        "nova": true,
+        "instancia": "clinica-msg-nova",
+        "rajada": 0
+      }
+    }
+  ],
+  "fixos": {
+    "Webhook": [
+      {
+        "body": {
+          "event": "message_created",
+          "message_type": "incoming",
+          "id": 9101,
+          "content": "Oi, queria marcar uma consulta",
+          "source_id": "WAID:3EB0AAA111",
+          "account": {
+            "id": 1
+          },
+          "inbox": {
+            "id": 7701
+          },
+          "conversation": {
+            "id": 5101,
+            "inbox_id": 7701,
+            "meta": {
+              "assignee": null,
+              "sender": {
+                "phone_number": "+5547999990001",
+                "identifier": "5547999990001@s.whatsapp.net",
+                "name": "Paciente Teste"
+              }
+            }
+          },
+          "sender": {
+            "phone_number": "+5547999990001",
+            "identifier": "5547999990001@s.whatsapp.net",
+            "name": "Paciente Teste"
+          }
+        }
+      }
+    ],
+    "Reservar mensagem": [
+      {
+        "r": {
+          "nova": true,
+          "instancia": "clinica-msg-nova",
+          "rajada": 0
+        }
+      }
+    ]
+  },
+  "simular": {
+    "Buscar mensagem na Evolution": [
+      {
+        "messages": {
+          "total": 1,
+          "records": [
+            {
+              "key": {
+                "id": "3EB0AAA111",
+                "fromMe": false
+              },
+              "messageTimestamp": "@EPOCH-2@"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "ate": "Ler cadastro",
+  "_espera": [
+    "Buscar mensagem na Evolution (simulado) → Mensagem é nova?",
+    "/chat/findMessages/clinica-msg-nova"
+  ],
+  "_nao_espera": [
+    "Mensagem é nova? → Ler cadastro"
+  ]
+}

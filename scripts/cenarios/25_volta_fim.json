@@ -1,0 +1,19 @@
+{
+  "_sobre": "Workflow 25 (DEC-451, sql/253): no ar há 12 dias. A CLI-A, com o fim daqui a 7 dias, não recebe aviso nem para; a CLI-B, a 2 dias do fim, recebe o aviso; a CLI-C, com o fim ontem, para. (antes: psql -c \"INSERT INTO cadastro (cliente_id, email, nome_exibicao, representante_nome, status, ativo, modalidade, data_aceite, data_golive, trial_fim, trial_aviso, parado_aviso) VALUES ('CLI-A', 'cli-a@clinica.test', 'Clínica CLI-A', 'Ana', 'Ativo', 'SIM', 'teste', ((now() AT TIME ZONE 'America/Sao_Paulo')::date + (-15))::text, ((now() AT TIME ZONE 'America/Sao_Paulo')::date + (-12))::text, ((now() AT TIME ZONE 'America/Sao_Paulo')::date + (7))::text, '', ''), ('CLI-B', 'cli-b@clinica.test', 'Clínica CLI-B', 'Ana', 'Ativo', 'SIM', 'teste', ((now() AT TIME ZONE 'America/Sao_Paulo')::date + (-15))::text, ((now() AT TIME ZONE 'America/Sao_Paulo')::date + (-12))::text, ((now() AT TIME ZONE 'America/Sao_Paulo')::date + (2))::text, '', ''), ('CLI-C', 'cli-c@clinica.test', 'Clínica CLI-C', 'Ana', 'Ativo', 'SIM', 'teste', ((now() AT TIME ZONE 'America/Sao_Paulo')::date + (-15))::text, ((now() AT TIME ZONE 'America/Sao_Paulo')::date + (-12))::text, ((now() AT TIME ZONE 'America/Sao_Paulo')::date + (-1))::text, '', '')\")",
+  "inicio": "Ler cadastros",
+  "itens": [
+    {}
+  ],
+  "ate": "Classificar",
+  "_espera": [
+    "\"acao\":\"avisar\",\"cliente_id\":\"CLI-B\"",
+    "\"acao\":\"encerrar\",\"cliente_id\":\"CLI-C\""
+  ],
+  "_nao_espera": [
+    "\"acao\":\"avisar\",\"cliente_id\":\"CLI-A\"",
+    "\"acao\":\"encerrar\",\"cliente_id\":\"CLI-A\""
+  ],
+  "_ambiente": {
+    "SIMULAR_AGORA": "09:00"
+  }
+}

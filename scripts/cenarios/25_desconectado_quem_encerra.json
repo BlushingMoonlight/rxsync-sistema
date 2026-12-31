@@ -1,0 +1,29 @@
+{
+  "_sobre": "Workflow 25 (DEC-502, sql/286): quem encerra com o WhatsApp desconectado. Encerram a CLI-V1 (venceu ontem) e a CLI-V5 (venceu há 5 dias). A CLI-D2, a 2 dias do fim, recebe o aviso; a CLI-D4, a 4 dias, nada. Não encerram: a CLI-PC (pausada pela Central), a CLI-PP (a pedido), a CLI-SM (parada sem marca nenhuma), a CLI-IM (em implantação, sem o teste começar) e a CLI-CO (contratada). (antes: psql -c \"INSERT INTO cadastro (cliente_id, email, nome_exibicao, representante_nome, status, ativo, modalidade, plano, data_aceite, data_golive, trial_fim, trial_aviso, parado_aviso, pausa_conexao_em, pausa_central_em, pausa_pedido_em, expurgo_aviso) VALUES ('CLI-V1', 'cli-v1@clinica.test', 'Clínica CLI-V1', 'Ana Inventada', 'Ativo', 'NAO', 'teste', '', ((now() AT TIME ZONE 'America/Sao_Paulo')::date + (-22))::text, ((now() AT TIME ZONE 'America/Sao_Paulo')::date + (-20))::text, ((now() AT TIME ZONE 'America/Sao_Paulo')::date + (-1))::text, '', '', '2026-12-14 10:00', '', '', ''), ('CLI-V5', 'cli-v5@clinica.test', 'Clínica CLI-V5', 'Ana Inventada', 'Ativo', 'NAO', 'teste', '', ((now() AT TIME ZONE 'America/Sao_Paulo')::date + (-22))::text, ((now() AT TIME ZONE 'America/Sao_Paulo')::date + (-20))::text, ((now() AT TIME ZONE 'America/Sao_Paulo')::date + (-5))::text, '', '', '2026-12-14 10:00', '', '', ''), ('CLI-D2', 'cli-d2@clinica.test', 'Clínica CLI-D2', 'Ana Inventada', 'Ativo', 'NAO', 'teste', '', ((now() AT TIME ZONE 'America/Sao_Paulo')::date + (-22))::text, ((now() AT TIME ZONE 'America/Sao_Paulo')::date + (-20))::text, ((now() AT TIME ZONE 'America/Sao_Paulo')::date + (2))::text, '', '', '2026-12-14 10:00', '', '', ''), ('CLI-D4', 'cli-d4@clinica.test', 'Clínica CLI-D4', 'Ana Inventada', 'Ativo', 'NAO', 'teste', '', ((now() AT TIME ZONE 'America/Sao_Paulo')::date + (-22))::text, ((now() AT TIME ZONE 'America/Sao_Paulo')::date + (-20))::text, ((now() AT TIME ZONE 'America/Sao_Paulo')::date + (4))::text, '', '', '2026-12-14 10:00', '', '', ''), ('CLI-PC', 'cli-pc@clinica.test', 'Clínica CLI-PC', 'Ana Inventada', 'Ativo', 'NAO', 'teste', '', ((now() AT TIME ZONE 'America/Sao_Paulo')::date + (-22))::text, ((now() AT TIME ZONE 'America/Sao_Paulo')::date + (-20))::text, ((now() AT TIME ZONE 'America/Sao_Paulo')::date + (-5))::text, '', '', '2026-12-14 10:00', '2026-12-14 10:00', '', ''), ('CLI-PP', 'cli-pp@clinica.test', 'Clínica CLI-PP', 'Ana Inventada', 'Ativo', 'NAO', 'teste', '', ((now() AT TIME ZONE 'America/Sao_Paulo')::date + (-22))::text, ((now() AT TIME ZONE 'America/Sao_Paulo')::date + (-20))::text, ((now() AT TIME ZONE 'America/Sao_Paulo')::date + (-5))::text, '', '', '2026-12-14 10:00', '', '2026-12-14 10:00', ''), ('CLI-SM', 'cli-sm@clinica.test', 'Clínica CLI-SM', 'Ana Inventada', 'Ativo', 'NAO', 'teste', '', ((now() AT TIME ZONE 'America/Sao_Paulo')::date + (-22))::text, ((now() AT TIME ZONE 'America/Sao_Paulo')::date + (-20))::text, ((now() AT TIME ZONE 'America/Sao_Paulo')::date + (-5))::text, '', '', '', '', '', ''), ('CLI-IM', 'cli-im@clinica.test', 'Clínica CLI-IM', 'Ana Inventada', 'Em implantação', 'NAO', 'teste', '', ((now() AT TIME ZONE 'America/Sao_Paulo')::date + (-22))::text, '', '', '', '', '', '', '', ''), ('CLI-CO', 'cli-co@clinica.test', 'Clínica CLI-CO', 'Ana Inventada', 'Ativo', 'NAO', 'contratado', '', ((now() AT TIME ZONE 'America/Sao_Paulo')::date + (-22))::text, ((now() AT TIME ZONE 'America/Sao_Paulo')::date + (-20))::text, ((now() AT TIME ZONE 'America/Sao_Paulo')::date + (-5))::text, '', '', '2026-12-14 10:00', '', '', '')\")",
+  "inicio": "Ler cadastros",
+  "itens": [
+    {}
+  ],
+  "ate": "Classificar",
+  "_espera": [
+    "\"acao\":\"encerrar\",\"cliente_id\":\"CLI-V1\"",
+    "\"acao\":\"encerrar\",\"cliente_id\":\"CLI-V5\"",
+    "\"acao\":\"avisar\",\"cliente_id\":\"CLI-D2\""
+  ],
+  "_nao_espera": [
+    "\"cliente_id\":\"CLI-D4\"",
+    "\"acao\":\"encerrar\",\"cliente_id\":\"CLI-PC\"",
+    "\"acao\":\"avisar\",\"cliente_id\":\"CLI-PC\"",
+    "\"acao\":\"encerrar\",\"cliente_id\":\"CLI-PP\"",
+    "\"acao\":\"avisar\",\"cliente_id\":\"CLI-PP\"",
+    "\"acao\":\"encerrar\",\"cliente_id\":\"CLI-SM\"",
+    "\"acao\":\"avisar\",\"cliente_id\":\"CLI-SM\"",
+    "\"acao\":\"encerrar\",\"cliente_id\":\"CLI-IM\"",
+    "\"acao\":\"avisar\",\"cliente_id\":\"CLI-IM\"",
+    "\"acao\":\"encerrar\",\"cliente_id\":\"CLI-CO\"",
+    "\"acao\":\"avisar\",\"cliente_id\":\"CLI-CO\""
+  ],
+  "_ambiente": {
+    "SIMULAR_AGORA": "09:00"
+  }
+}

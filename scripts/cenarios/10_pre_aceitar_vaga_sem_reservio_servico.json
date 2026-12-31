@@ -1,0 +1,52 @@
+{
+  "_sobre": "Workflow 10, aceitar_vaga (DEC-375): na clínica sem o Reservio, a pergunta obrigatória de um serviço do Reservio não entra: a vaga é aceita sem pedir a resposta dela, e só a resposta da geral fica gravada. Com a coluna vazia, como antes. Dados inventados. (antes: psql -f scripts/cenarios/10_agenda_dados.sql -c \"INSERT INTO perguntas_preconsulta (id, cliente_id, tipo_consulta_id, reservio_servico_id, texto, obrigatoria, ordem) VALUES (9831, 'ag', NULL, NULL, 'Pergunta geral inventada?', false, 1), (9832, 'ag', NULL, 's40', 'Pergunta obrigatória de serviço do Reservio inventada?', true, 2); INSERT INTO fila_espera (cliente_id, conversa_id, nome, telefone, servico, status, vaga_inicio, vaga_fim, oferecida_em, expira_em) VALUES ('ag', 6001, 'Ana Fila', '5511999990000', 'Consulta', 'oferecida', '2030-01-15T16:00:00Z', '2030-01-15T16:40:00Z', now(), now() + interval '1 hour')\")",
+  "inicio": "aceitar_vaga",
+  "itens": [
+    {}
+  ],
+  "ate": "aceitar_vaga",
+  "ia": {
+    "respostas": "[{\"codigo\": 9831, \"resposta\": \"Resposta geral inventada\"}, {\"codigo\": 9832, \"resposta\": \"Resposta do Reservio inventada\"}]"
+  },
+  "fixos": {
+    "Ler cadastro": [
+      {
+        "cliente_id": "ag",
+        "fuso_horario": "America/Sao_Paulo",
+        "func_agendamento": "SIM",
+        "func_feriados": "NAO",
+        "func_briefing": "SIM",
+        "recursos": {
+          "preconsulta": true
+        },
+        "func_preconsulta": "SIM"
+      }
+    ],
+    "Webhook": [
+      {
+        "body": {
+          "account": {
+            "id": 1
+          },
+          "conversation": {
+            "id": 6001,
+            "meta": {
+              "sender": {
+                "phone_number": "+5511999990000"
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "_espera": [
+    "\"resultado\":\"reservado\"",
+    "Banco depois: [{\"fila\":\"aceita\",\"respondidas\":\"[9831]\"}]"
+  ],
+  "_nao_espera": [
+    "faltam",
+    "Pergunta obrigatória de serviço do Reservio inventada?"
+  ],
+  "_depois_sql": "SELECT (SELECT status FROM fila_espera WHERE cliente_id = 'ag' AND conversa_id = 6001) AS fila, (SELECT json_agg(pergunta_id ORDER BY pergunta_id) FROM respostas_preconsulta WHERE cliente_id = 'ag')::text AS respondidas"
+}

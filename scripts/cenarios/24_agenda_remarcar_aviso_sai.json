@@ -1,0 +1,41 @@
+{
+  "_sobre": "Workflow 24, o aviso do arrastar para remarcar depois do minuto (sql/200, DEC-366): o aviso 9912 da consulta 9602 (conversa 9502) já pode sair e a consulta continua no horário novo. Esperado: o texto vai pela conversa do WhatsApp da clínica, o aviso fica como enviado, sem o texto, e conta 1 mensagem na franquia. (antes: psql -f scripts/cenarios/10_pagamento_dados.sql -c \"UPDATE agendamentos SET inicio = '@DIA+3@ 13:30-03', fim = '@DIA+3@ 14:00-03' WHERE id = 9602\" -c \"INSERT INTO remarcacao_avisos (id, cliente_id, agendamento_id, de_inicio, para_inicio, texto, sair_em) VALUES (9912, 'pag-ges', 9602, '@DIA+1@ 09:00-03', '@DIA+3@ 13:30-03', 'Texto de teste', now() - interval '1 second')\")",
+  "inicio": "Pegar aviso ao paciente",
+  "itens": [
+    {}
+  ],
+  "fixos": {
+    "Achar pelo token": [
+      {
+        "cliente_id": "pag-ges",
+        "acao": "agenda_editar"
+      }
+    ],
+    "Esperar o aviso?": [
+      {
+        "data": {
+          "ok": true,
+          "aviso_paciente": {
+            "agendado": true,
+            "id": 9912
+          }
+        }
+      }
+    ]
+  },
+  "ate": "Marcar aviso enviado",
+  "simular": {
+    "Enviar aviso (paciente)": [
+      {
+        "id": 70001
+      }
+    ]
+  },
+  "_espera": [
+    "Enviar aviso (paciente)",
+    "/conversations/9502/messages",
+    "\"enviado\":true",
+    "\"status\":\"enviada\",\"texto\":\"\",\"enviadas\":1"
+  ],
+  "_depois_sql": "SELECT r.status, r.texto, (SELECT sum(enviadas)::int FROM uso_mensagens WHERE cliente_id = 'pag-ges') AS enviadas FROM remarcacao_avisos r WHERE r.id = 9912"
+}

@@ -1,0 +1,35 @@
+{
+  "_sobre": "Workflow 10, link de pagamento (DEC-091, sql/037): clínica no Essencial (pag-ess), a IA acabou de marcar a consulta 9601 na conversa 9501. Esperado: o texto da mensagem, montado só com o que veio do banco: dia, hora, o link GERAL e a frase da clínica. (antes: psql -f scripts/cenarios/10_pagamento_dados.sql)",
+  "inicio": "Consultas para pagar",
+  "itens": [
+    {}
+  ],
+  "ate": "Montar mensagem de pagamento",
+  "fixos": {
+    "Ler cadastro": [
+      {
+        "cliente_id": "pag-ess",
+        "fuso_horario": "America/Sao_Paulo",
+        "pagamento_texto": "Aceitamos Pix ou cartão."
+      }
+    ],
+    "Webhook": [
+      {
+        "body": {
+          "account": {
+            "id": 1
+          },
+          "conversation": {
+            "id": 9501
+          }
+        }
+      }
+    ]
+  },
+  "_espera": [
+    "Pagamento da sua consulta de",
+    "https://pague.exemplo.com/geral",
+    "Aceitamos Pix ou cartão."
+  ],
+  "_nao_espera": []
+}

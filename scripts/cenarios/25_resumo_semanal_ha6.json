@@ -1,0 +1,17 @@
+{
+  "_sobre": "Workflow 25 (DEC-330, sql/176): resumo do teste na frequência semanal; no ar há 20 dias, o último resumo saiu há 6 dias. Esperado: não sai nada. (antes: psql -c \"UPDATE estado_workflows SET valor = jsonb_build_object('em', now() - interval '60 days') WHERE workflow = 'teste_gestao' AND chave = 'desde'; INSERT INTO cadastro (cliente_id, email, nome_exibicao, representante_nome, status, ativo, modalidade, plano, valor_mensal, valor_setup, data_aceite, data_golive, trial_fim, trial_aviso, resumo_teste_frequencia) VALUES ('CLI-RS6', 'cli-rs6@clinica.test', 'Clínica CLI-RS6', 'Ana Souza', 'Ativo', 'SIM', 'teste', 'Essencial', '299', '999', to_char((now() AT TIME ZONE 'America/Sao_Paulo')::date - 21, 'YYYY-MM-DD') || ' 10:00:00', to_char((now() AT TIME ZONE 'America/Sao_Paulo')::date - 20, 'YYYY-MM-DD') || ' 14:38', to_char((now() AT TIME ZONE 'America/Sao_Paulo')::date + 10, 'YYYY-MM-DD'), '', 'semanal'); INSERT INTO estado_workflows (workflow, chave, valor) VALUES ('25_jornada', 'CLI-RS6', jsonb_build_object('resumo', to_char((now() AT TIME ZONE 'America/Sao_Paulo')::date - 6, 'YYYY-MM-DD'))); INSERT INTO uso_mensagens (cliente_id, dia, recebidas, enviadas) VALUES ('CLI-RS6', (now() AT TIME ZONE 'America/Sao_Paulo')::date - 1, 5, 5);\")",
+  "inicio": "Ler cadastros",
+  "itens": [
+    {}
+  ],
+  "ate": "Classificar",
+  "_espera": [
+    "Saída de \"Classificar\" (0 item(ns))"
+  ],
+  "_nao_espera": [
+    "\"acao\":\"jornada\""
+  ],
+  "_ambiente": {
+    "SIMULAR_AGORA": "09:00"
+  }
+}

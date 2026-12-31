@@ -1,0 +1,23 @@
+{
+  "_sobre": "Workflow 01 (sql/298, DEC-520): o Resend não aceita; a linha continua por mandar e o 01 tenta de novo em 10 minutos. (antes: psql -c \"SELECT rx_central_aviso_gravar('alertas', 'copia_banco', '', 'Cópia atrasada (inventada)', '')\")",
+  "inicio": "A cada 2 minutos (e-mail de emergência)",
+  "itens": [
+    {}
+  ],
+  "simular": {
+    "Mandar e-mail de emergência": [
+      {
+        "error": {
+          "message": "503"
+        }
+      }
+    ]
+  },
+  "_espera": [
+    "Banco depois: [{\"situacao\":\"mandar\",\"tentativas\":1}]"
+  ],
+  "_nao_espera": [
+    "❌ Erro"
+  ],
+  "_depois_sql": "SELECT situacao, tentativas FROM aviso_saida"
+}

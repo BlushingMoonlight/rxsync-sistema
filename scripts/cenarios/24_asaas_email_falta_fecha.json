@@ -1,0 +1,53 @@
+{
+  "_sobre": "Workflow 24 (DEC-391, as Pendências do #502; sql/208): a clínica CLI-PNL-A trocou o e-mail de cobrança quando o endereço do Asaas não vinha do banco; o cadastro gravou, mas o e-mail não foi ao Asaas, e a falha dela ficou aberta na Central. Com o endereço de volta (o do banco-modelo), o dono salva o painel de novo sem mudar o e-mail: o \"Mudou o e-mail de cobrança?\" vê a falha aberta da clínica, o \"Atualizar e-mail no Asaas\" manda o e-mail ao Asaas, e o \"Fechar falha do e-mail (central)\" dá a falha como feita (a sequência vai a 3 na hora, sem esperar 3 rodadas desse nó). Na hora seguinte, o 01 (rx_central_falhas_vigiar) a fecha com o \"Voltou a funcionar\", uma vez. Sem falha aberta e sem troca do e-mail, o e-mail não vai ao Asaas (24_dono_salvar_contato). (antes: psql -f scripts/cenarios/29_painel_dados.sql -f scripts/cenarios/29_equipe_dados.sql -c \"UPDATE cadastro SET asaas_cliente_id = 'cus_inventado', email = 'dono2@clinica-a.test' WHERE cliente_id = 'CLI-PNL-A'\" -c \"INSERT INTO central_falhas_estado (workflow, tipo, no, primeira_em, ultima_em) VALUES ('24 - Clientes - Painel da clínica', 'sem o endereço do Asaas: Atualizar e-mail no Asaas (CLI-PNL-A)', 'Atualizar e-mail no Asaas (CLI-PNL-A)', now() - interval '1 day', now() - interval '1 day')\")",
+  "inicio": "Webhook",
+  "itens": [
+    {
+      "body": {
+        "acao": "salvar",
+        "dados": {
+          "email": "dono2@clinica-a.test"
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-real-ip": "10.0.0.9",
+        "user-agent": "Safari iPad",
+        "x-rxsync-painel": "abababababababababababababababababababababababababababababababab"
+      }
+    }
+  ],
+  "seguir": true,
+  "mostrar_corpo_http": true,
+  "simular": {
+    "Notificar (alteração)": [
+      {
+        "ok": true
+      }
+    ],
+    "Notificar (ajuda com agenda)": [
+      {
+        "ok": true
+      }
+    ],
+    "Atualizar e-mail no Asaas": [
+      {
+        "id": "cus_inventado",
+        "email": "dono2@clinica-a.test"
+      }
+    ]
+  },
+  "_espera": [
+    "\"mensagem\":\"Salvo!\"",
+    "Mudou o e-mail de cobrança? [saída 0] → Tem o endereço do Asaas? (e-mail) [saída 0] → Atualizar e-mail no Asaas (simulado) → O e-mail que faltava chegou? [saída 0] → Fechar falha do e-mail (central)",
+    "POST https://api.asaas.com/v3/customers/cus_inventado",
+    "\"evento\":\"falha_voltou\"",
+    "\"tipo\":\"sem o endereço do Asaas: Atualizar e-mail no Asaas (CLI-PNL-A)\"}]"
+  ],
+  "_depois_sql": "SELECT json_agg(json_build_object('evento', evento, 'tipo', tipo)) AS vigiar FROM rx_central_falhas_vigiar()",
+  "_nao_espera": [
+    "❌ Erro",
+    "Gravar falha do Asaas (central)",
+    "api-sandbox"
+  ]
+}

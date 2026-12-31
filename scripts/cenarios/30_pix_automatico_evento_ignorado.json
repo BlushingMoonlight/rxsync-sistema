@@ -1,0 +1,50 @@
+{
+  "_sobre": "Workflow 30 (DEC-516): um evento do Pix Automático (a autorização ativada) não é de cobrança: nada é gravado, ninguém é avisado e o Asaas não é chamado. (antes: psql -c \"INSERT INTO cadastro (cliente_id, nome_exibicao, representante_nome, representante_cpf, email, plano, valor_mensal, ativo, status, modalidade, data_aceite, asaas_cliente_id) VALUES ('CLI-N', 'Clínica Nota', 'Ana Nota', '52998224725', 'nota@clinica.test', 'Essencial', '299', 'NAO', 'Aceite registrado', 'contratado', '2026-10-14 10:00:00', 'cus_n')\")",
+  "mostrar_corpo_http": true,
+  "seguir": true,
+  "inicio": "Ler cadastros (pagamento)",
+  "itens": [
+    {
+      "body": {
+        "id": "evt_1",
+        "event": "PIX_AUTOMATIC_RECURRING_AUTHORIZATION_ACTIVATED",
+        "authorization": {
+          "id": "aut_1",
+          "status": "ACTIVE",
+          "customerId": "cus_n",
+          "subscriptionId": "sub_n",
+          "value": 299
+        }
+      },
+      "headers": {}
+    }
+  ],
+  "fixos": {
+    "Webhook (Asaas)": [
+      {
+        "body": {
+          "id": "evt_1",
+          "event": "PIX_AUTOMATIC_RECURRING_AUTHORIZATION_ACTIVATED",
+          "authorization": {
+            "id": "aut_1",
+            "status": "ACTIVE",
+            "customerId": "cus_n",
+            "subscriptionId": "sub_n",
+            "value": 299
+          }
+        },
+        "headers": {}
+      }
+    ]
+  },
+  "_depois_sql": "SELECT cliente_id || ' ' || status || ' vistos ' || (SELECT count(*) FROM asaas_eventos_vistos) FROM cadastro",
+  "_espera": [
+    "Banco depois: ",
+    "CLI-N Aceite registrado vistos 0"
+  ],
+  "_nao_espera": [
+    "❌ Erro",
+    "asaas.com/v3",
+    "Notificar"
+  ]
+}

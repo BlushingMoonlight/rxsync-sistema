@@ -1,0 +1,14 @@
+{
+  "_sobre": "Workflow 13, \"resumo do dia já enviado\" no banco (#84, sql/046): o \"Marcar resumo do dia\" grava cliente|dia na estado_workflows (e apaga as marcas de mais de 3 dias). (antes: psql -c \"INSERT INTO estado_workflows (workflow, chave, atualizado_em) VALUES ('13_resumo', 'velho|2026-01-01', now() - interval '5 days')\")",
+  "inicio": "Marcar resumo do dia",
+  "itens": [
+    {
+      "_chave": "pag-ges|2026-10-18"
+    }
+  ],
+  "ate": "Marcar resumo do dia",
+  "_espera": [
+    "[{\"chave\":\"pag-ges|2026-10-18\"}]"
+  ],
+  "_depois_sql": "SELECT chave FROM estado_workflows WHERE workflow = '13_resumo'"
+}

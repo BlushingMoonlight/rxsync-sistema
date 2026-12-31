@@ -1,0 +1,35 @@
+{
+  "_sobre": "Workflow 41, DEC-445: o privacidade@ (em cópia) avisa sempre, sem a marca de golpe.",
+  "inicio": "Webhook",
+  "itens": [
+    {
+      "body": {
+        "type": "email.received",
+        "data": {
+          "email_id": "em_5",
+          "to": [
+            "o@exemplo.test"
+          ],
+          "cc": [
+            "privacidade@avxautomacao.com.br"
+          ],
+          "from": "no-reply@exemplo.test",
+          "subject": "Invoice",
+          "message_id": "<77-missing-id@inbound.resend.dev>"
+        }
+      },
+      "headers": {}
+    }
+  ],
+  "seguir": true,
+  "mostrar_corpo_http": true,
+  "_espera": [
+    "Chegou e-mail no privacidade@ da AVX, de alguém @exemplo.test. Leia"
+  ],
+  "_nao_espera": [
+    "Buscar e-mail completo",
+    "Notificar (e-mail recebido)",
+    "HTTP simulado",
+    "Parece golpe"
+  ]
+}

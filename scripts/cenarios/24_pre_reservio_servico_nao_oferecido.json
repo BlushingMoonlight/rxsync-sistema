@@ -1,0 +1,47 @@
+{
+  "_sobre": "Workflow 24, agenda_pergunta_salvar (DEC-381, Q-13): o serviço s90 existe no Reservio, mas a assistente não o oferece. Esperado: recusado com o erro servico, nada gravado. (antes: psql -f scripts/cenarios/12_reservio_dados.sql -f scripts/cenarios/12_reservio_preconsulta_dados.sql)",
+  "inicio": "Webhook",
+  "itens": [
+    {
+      "body": {
+        "acao": "agenda_pergunta_salvar",
+        "dados": {
+          "texto": "Pergunta do procedimento inventada?",
+          "tipo_consulta_id": "",
+          "reservio_servico_id": "s90",
+          "obrigatoria": false,
+          "ordem": 0
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-real-ip": "10.0.0.9",
+        "user-agent": "Safari iPad",
+        "x-rxsync-painel": "abababababababababababababababababababababababababababababababab"
+      }
+    }
+  ],
+  "simular": {
+    "Notificar (alteração)": [
+      {
+        "ok": true
+      }
+    ],
+    "Notificar (ajuda com agenda)": [
+      {
+        "ok": true
+      }
+    ],
+    "Atualizar e-mail no Asaas": [
+      {
+        "ok": true
+      }
+    ]
+  },
+  "_espera": [
+    "\"ok\":false",
+    "\"erro\":\"servico\"",
+    "\"n\":\"0\""
+  ],
+  "_depois_sql": "SELECT count(*) AS n FROM perguntas_preconsulta WHERE texto LIKE 'Pergunta do procedimento%'"
+}

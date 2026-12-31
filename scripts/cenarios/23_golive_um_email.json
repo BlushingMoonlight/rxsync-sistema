@@ -1,0 +1,50 @@
+{
+  "_sobre": "Workflow 23 (DEC-139, C-04 e C-06): o go-live liga 3 perguntas da FAQ, mas o e-mail \"está no ar\" e o aviso \"🚀 No ar\" saem uma vez só; o Resend falha e o aviso diz que o e-mail NÃO saiu.",
+  "inicio": "Ligar a FAQ",
+  "itens": [
+    {
+      "categoria": "onb-CLI-T23-1",
+      "inbox_id": "41",
+      "ativo": "SIM"
+    },
+    {
+      "categoria": "onb-CLI-T23-2",
+      "inbox_id": "41",
+      "ativo": "SIM"
+    },
+    {
+      "categoria": "onb-CLI-T23-3",
+      "inbox_id": "41",
+      "ativo": "SIM"
+    }
+  ],
+  "fixos": {
+    "Resolver inbox": [
+      {
+        "cliente_id": "CLI-T23",
+        "nome_exibicao": "Clínica 23",
+        "representante_nome": "Ana",
+        "email": "a@x.test",
+        "inbox_id": "41",
+        "instancia": "cli-t23",
+        "numero_whatsapp": "5548999990000",
+        "modalidade": "contratado"
+      }
+    ]
+  },
+  "seguir": true,
+  "falhar": [
+    "Avisar o cliente"
+  ],
+  "mostrar_corpo_http": true,
+  "ate": "Notificar (no ar)",
+  "_espera": [
+    "Ligar a FAQ ×3",
+    "Avisar o cliente ✗ FALHOU, seguiu",
+    "NÃO saiu (Resend)"
+  ],
+  "_nao_espera": [
+    "Avisar o cliente ×",
+    "Notificar (no ar) ×"
+  ]
+}

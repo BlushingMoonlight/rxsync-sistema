@@ -1,0 +1,25 @@
+{
+  "_sobre": "Workflow 49 (sql/225, DEC-410): ligado, a clínica que nunca passou pela fila da Maria recebe 404, sem dado, e a chamada fica registrada. (antes: psql -c \"INSERT INTO config_segredos (nome, valor) VALUES ('maria_estado_chave_sha256', encode(sha256(convert_to(repeat('e', 64), 'UTF8')), 'hex'))\" -c \"UPDATE central_config SET valor = 'SIM' WHERE chave = 'maria_estado'\" -c \"INSERT INTO cadastro (cliente_id, status, modalidade, plano, telefone) VALUES ('CLI-T49-R', 'Ativo', 'contratado', 'Gestao', '48900004911')\")",
+  "inicio": "Webhook (estado)",
+  "itens": [
+    {
+      "body": {
+        "tipo": "clinica",
+        "ref": "CLI-T49-R"
+      },
+      "headers": {
+        "x-ml-chave": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+      }
+    }
+  ],
+  "_espera": [
+    "Resposta: {\"erro\":\"desconhecido\"}",
+    "Código da resposta: 404",
+    "\"resultado\":404"
+  ],
+  "_nao_espera": [
+    "Gestão",
+    "etapa"
+  ],
+  "_depois_sql": "SELECT tipo, ref_externa, resultado FROM maria_estado_registro"
+}

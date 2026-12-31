@@ -1,0 +1,32 @@
+{
+  "_sobre": "Workflow 10 (N-53): PDF guardado no Chatwoot (o endereço automático do Dokploy). Esperado: segue para a leitura do documento.",
+  "inicio": "Detectar áudio",
+  "itens": [
+    {}
+  ],
+  "ate": "Detectar áudio",
+  "fixos": {
+    "Webhook": [
+      {
+        "body": {
+          "content": "",
+          "attachments": [
+            {
+              "file_type": "file",
+              "data_url": "https://rxsync-chatwoot-7680ea-187-127-49-110.sslip.io/rails/active_storage/blobs/redirect/abc/receita.pdf",
+              "extension": "pdf",
+              "file_size": 1000
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "_espera": [
+    "\"temDoc\":true",
+    "\"docUrl\":\"https://rxsync-chatwoot-7680ea-187-127-49-110.sslip.io/rails/active_storage/blobs/redirect/abc/receita.pdf\""
+  ],
+  "_nao_espera": [
+    "anexoIgnorado"
+  ]
+}

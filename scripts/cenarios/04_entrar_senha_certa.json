@@ -1,0 +1,37 @@
+{
+  "_sobre": "Workflow 04: e-mail (sem diferença de maiúsculas e espaços) e senha certos (antes: psql -f scripts/cenarios/04_central_dados.sql). Esperado (DEC-186): o código vai só pelo nó 'Mandar código por e-mail', para o e-mail de cadastro da Central, e a resposta à página é {ok: true, desafio, mensagem}, SEM o código. Nenhum aviso interno.",
+  "inicio": "Webhook (central)",
+  "itens": [
+    {
+      "body": {
+        "acao": "entrar",
+        "dados": {
+          "email": " Jean@RXSync.com.br ",
+          "senha": "senha-de-teste-123"
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "user-agent": "Mozilla/5.0 (Macintosh) Safari/605.1.15",
+        "x-rxsync-aparelho": "iPad",
+        "x-real-ip": "10.0.0.1"
+      }
+    }
+  ],
+  "seguir": true,
+  "_depois_sql": "SELECT (SELECT string_agg(evento || coalesce(':' || (detalhe->>'motivo'), ''), ',' ORDER BY id) FROM central_registro WHERE id > 14) AS registro, (SELECT count(*) FROM central_desafios WHERE usado_em IS NULL)::int AS desafios_abertos, (SELECT string_agg(coalesce(motivo_fim, 'aberta'), ',' ORDER BY id) FROM central_sessoes) AS sessoes",
+  "_espera": [
+    "Mandar código por e-mail (simulado)",
+    "\"to\":[\"jean@rxsync.com.br\"]",
+    "Código de entrada na Central: ",
+    "Resposta: {\"ok\":true,\"desafio\":",
+    "Mandei um código de 6 dígitos para o e-mail de cadastro da Central.",
+    "Banco depois: [{\"registro\":\"codigo_pedido\""
+  ],
+  "_nao_espera": [
+    "\"app\":true",
+    "Notificar (aviso na Central)",
+    "\"codigo\""
+  ],
+  "mostrar_corpo_http": true
+}

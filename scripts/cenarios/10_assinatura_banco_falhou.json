@@ -1,0 +1,51 @@
+{
+  "_sobre": "Workflow 10 (#169, N-06, DEC-142): o banco falha na conferência da assinatura (depois das novas tentativas). Esperado: a mensagem do paciente segue (antes, ficava sem resposta, mesmo no modo observar) e nenhum aviso de assinatura sai.",
+  "inicio": "Webhook",
+  "itens": [
+    {
+      "body": {
+        "event": "message_created",
+        "message_type": "incoming",
+        "id": 9001,
+        "content": "Olá, dá para marcar <amanhã> às 10h?",
+        "account": {
+          "id": 1
+        },
+        "inbox": {
+          "id": 77
+        },
+        "conversation": {
+          "id": 5001,
+          "meta": {
+            "assignee": null,
+            "sender": {
+              "phone_number": "+5541988887777"
+            }
+          }
+        },
+        "sender": {
+          "phone_number": "+5541988887777"
+        },
+        "attachments": []
+      },
+      "headers": {
+        "content-type": "application/json"
+      },
+      "_corpo_cru": "{\"event\":\"message_created\",\"message_type\":\"incoming\",\"id\":9001,\"content\":\"Ol\\u00e1, d\\u00e1 para marcar <amanh\\u00e3> \\u00e0s 10h?\",\"account\":{\"id\":1},\"inbox\":{\"id\":77},\"conversation\":{\"id\":5001,\"meta\":{\"assignee\":null,\"sender\":{\"phone_number\":\"+5541988887777\"}}},\"sender\":{\"phone_number\":\"+5541988887777\"},\"attachments\":[]}",
+      "_assinar": "segredo-forjado"
+    }
+  ],
+  "_espera": [
+    "Assinatura vale? ✗ FALHOU, seguiu",
+    "Seguir? [saída 0]",
+    "Mensagem nova do paciente? [saída 0]"
+  ],
+  "mostrar_corpo_http": true,
+  "falhar": [
+    "Assinatura vale?"
+  ],
+  "ate": "Mensagem nova do paciente?",
+  "_nao_espera": [
+    "Notificar (assinatura do Chatwoot)"
+  ]
+}

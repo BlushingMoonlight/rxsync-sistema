@@ -1,0 +1,34 @@
+{
+  "_sobre": "Workflow 04 (#179): o nome da clínica com _, *, < e & entra no aviso interno (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql -c \"UPDATE cadastro SET nome_exibicao = 'Clínica Ana_Souza <1> & *2*' WHERE cliente_id = 'CLI-TESTE-ESS'\"). Esperado: o aviso vai à central de avisos (corpo do /notificar) com o nome como veio, e nada falha (DEC-184). Desde o sql/093 (DEC-206), pela folha \"Editar o cadastro\" (cliente_editar_cadastro), que usa a mesma regra da empresa.",
+  "inicio": "Webhook (central)",
+  "itens": [
+    {
+      "body": {
+        "acao": "cliente_editar_cadastro",
+        "dados": {
+          "cliente_id": "CLI-TESTE-ESS",
+          "campos": {
+            "cnpj": "44.555.666/0001-81",
+            "email": "NOVO@exemplo.com"
+          },
+          "confirmacao": "CONFIRMAR"
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "user-agent": "Mozilla/5.0 (Macintosh) Safari/605.1.15",
+        "x-rxsync-aparelho": "iPad",
+        "x-real-ip": "10.0.0.1",
+        "x-rxsync-sessao": "1111111111111111111111111111111111111111111111111111111111111111"
+      }
+    }
+  ],
+  "seguir": true,
+  "_espera": [
+    "✏️ Central RXSync: empresa de Clínica Ana_Souza <1> & *2* (CLI-TESTE-ESS) mudou"
+  ],
+  "_nao_espera": [
+    "FALHOU"
+  ],
+  "mostrar_corpo_http": true
+}

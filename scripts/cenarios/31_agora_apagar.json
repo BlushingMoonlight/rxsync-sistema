@@ -1,0 +1,27 @@
+{
+  "_sobre": "Workflow 31 (sql/093, DEC-205): a Central excluiu uma clínica de verdade a pedido dela e chamou o 31 na hora. Esperado: o mesmo apagar_dados da rodada das 8h10 (Evolution e Chatwoot), com o porquê \"a pedido da clínica\" e o expurgo_em 15 dias à frente (o cadastro conta 5 anos a partir do fim, DEC-168).",
+  "inicio": "Decidir (agora)",
+  "ate": "Decidir (agora)",
+  "itens": [
+    {
+      "cliente_id": "CLI-V",
+      "status": "Excluir agora",
+      "ativo": "NAO",
+      "interna": "",
+      "nome_exibicao": "Clínica V",
+      "instancia_evolution": "clinica-v",
+      "inbox_id_whatsapp": "81",
+      "_pedido": "apagar"
+    }
+  ],
+  "_ambiente": {
+    "SIMULAR_AGORA": "2026-11-20T12:00:00-03:00"
+  },
+  "_espera": [
+    "\"acao\":\"apagar_dados\"",
+    "\"teste\":false",
+    "\"expurgo_em\":\"2026-12-05\"",
+    "a pedido da clínica",
+    "\"instancia\":\"clinica-v\""
+  ]
+}

@@ -1,0 +1,75 @@
+{
+  "_sobre": "Workflow 32, pedido do workflow 10 (DEC-092): a lista traz a consulta 9606 no modo Asaas, sem link, e uma consulta de outra clínica (9601) que não pode virar link aqui. O valor (R$ 400 do tipo) vem do banco, não do 10. Esperado: um só link criado (POST /paymentLinks, com o código da consulta e sem dado do paciente), a lista volta com o link na 9606 e o link fica gravado. (antes: psql -f scripts/cenarios/10_pagamento_dados.sql -f scripts/cenarios/32_asaas_dados.sql)",
+  "inicio": "Pedido do workflow 10",
+  "itens": [
+    {
+      "cliente_id": "pag-ges",
+      "lista": [
+        {
+          "id": 9606,
+          "modo": "asaas",
+          "link": null,
+          "valor": 1
+        },
+        {
+          "id": 9601,
+          "modo": "asaas",
+          "link": null,
+          "valor": 1
+        },
+        {
+          "id": 9602,
+          "modo": "fixo",
+          "link": "https://pague.exemplo.com/x"
+        }
+      ]
+    }
+  ],
+  "fixos": {
+    "Pedido do workflow 10": [
+      {
+        "cliente_id": "pag-ges",
+        "lista": [
+          {
+            "id": 9606,
+            "modo": "asaas",
+            "link": null,
+            "valor": 1
+          },
+          {
+            "id": 9601,
+            "modo": "asaas",
+            "link": null,
+            "valor": 1
+          },
+          {
+            "id": 9602,
+            "modo": "fixo",
+            "link": "https://pague.exemplo.com/x"
+          }
+        ]
+      }
+    ]
+  },
+  "ate": "Devolver lista (cobrança)",
+  "http": {
+    "POST /paymentLinks": {
+      "statusCode": 200,
+      "body": {
+        "id": "lnk_novo",
+        "url": "https://sandbox.asaas.com/c/novo",
+        "name": "Consulta"
+      }
+    }
+  },
+  "_espera": [
+    "\"id\":9606,\"modo\":\"asaas\",\"link\":\"https://sandbox.asaas.com/c/novo\"",
+    "🌐 POST https://api-sandbox.asaas.com/v3/paymentLinks",
+    "\"agendamento_id\":\"9606\",\"valor\":\"400.00\",\"situacao\":\"aberto\""
+  ],
+  "_nao_espera": [
+    "$aact_",
+    "🌐 POST https://api-sandbox.asaas.com/v3/paymentLinks\n  🌐 POST"
+  ],
+  "_depois_sql": "SELECT agendamento_id, valor, situacao FROM pagamentos_consulta WHERE link_id = 'lnk_novo'"
+}

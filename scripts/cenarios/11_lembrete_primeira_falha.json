@@ -1,0 +1,37 @@
+{
+  "_sobre": "Workflow 11, lembrete (A-12, DEC-123): o Chatwoot recusou o lembrete da 9701 pela primeira vez. Esperado: conta 1 tentativa e não avisa; o lembrete fica para a próxima rodada. (antes: psql -f scripts/cenarios/10_agenda_dados.sql)",
+  "inicio": "Contar falha do lembrete",
+  "itens": [
+    {
+      "error": "falhou"
+    }
+  ],
+  "seguir": true,
+  "fixos": {
+    "Decidir lembretes": [
+      {
+        "acao": "enviar",
+        "id": 9701,
+        "marcar": "24",
+        "cliente_id": "ag",
+        "conversa_id": 5002,
+        "conta_id": 1
+      }
+    ]
+  },
+  "simular": {
+    "Notificar (lembrete não saiu)": [
+      {
+        "ok": true
+      }
+    ]
+  },
+  "_espera": [
+    "Avisar (lembrete)? [saída 1]",
+    "Banco depois: [{\"lembretes_enviados\":\"\",\"lembrete_tentativas\":1}]"
+  ],
+  "_nao_espera": [
+    "Notificar (lembrete não saiu)"
+  ],
+  "_depois_sql": "SELECT lembretes_enviados, lembrete_tentativas FROM agendamentos WHERE id = 9701"
+}

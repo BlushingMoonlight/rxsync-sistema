@@ -1,0 +1,43 @@
+{
+  "_sobre": "Workflow 10, confirmar_presenca (A-13, DEC-122): na conversa 5002 há duas consultas futuras (a da Bia e a do filho dela) e a IA não diz qual. Esperado: qual_consulta com os dois horários, e nenhuma presença marcada. (antes: psql -f scripts/cenarios/10_agenda_dados.sql)",
+  "inicio": "confirmar_presenca",
+  "itens": [
+    {}
+  ],
+  "ate": "confirmar_presenca",
+  "ia": {},
+  "fixos": {
+    "Ler cadastro": [
+      {
+        "cliente_id": "ag",
+        "fuso_horario": "America/Sao_Paulo",
+        "func_agendamento": "SIM",
+        "func_feriados": "NAO",
+        "func_briefing": "SIM",
+        "recursos": {}
+      }
+    ],
+    "Webhook": [
+      {
+        "body": {
+          "account": {
+            "id": 1
+          },
+          "conversation": {
+            "id": 5002,
+            "meta": {
+              "sender": {
+                "phone_number": "+5511987654321"
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "_espera": [
+    "\"resultado\":\"qual_consulta: 15/01 às 10:00 (Consulta) = 2030-01-15T10:00:00-03:00 | 20/01 às 15:00 (Retorno) = 2030-01-20T15:00:00-03:00\"",
+    "Banco depois: [{\"n\":\"0\"}]"
+  ],
+  "_depois_sql": "SELECT count(*) AS n FROM agendamentos WHERE presenca_confirmada"
+}

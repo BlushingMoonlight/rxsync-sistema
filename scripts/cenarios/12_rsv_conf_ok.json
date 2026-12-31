@@ -1,0 +1,76 @@
+{
+  "_sobre": "Workflow 12, rodada, conferência (DEC-311): a reserva continua no Reservio no mesmo horário: a consulta fica como está, marcada como conferida, sem correção. (antes: psql -f scripts/cenarios/12_reservio_dados.sql)",
+  "inicio": "A cada 2 minutos",
+  "itens": [
+    {}
+  ],
+  "seguir": true,
+  "http": {
+    "GET /v2/businesses/b1/bookings?sort=-createdAt&include=event,client": {
+      "statusCode": 200,
+      "body": {
+        "data": [],
+        "included": [],
+        "links": {
+          "next": null
+        }
+      }
+    },
+    "GET /v2/businesses/b1/bookings/bk-old?include=event": {
+      "statusCode": 200,
+      "body": {
+        "data": {
+          "id": "bk-old",
+          "type": "booking",
+          "attributes": {
+            "state": "confirmed",
+            "createdAt": "@DIA-3@T14:00:00Z",
+            "updatedAt": null
+          },
+          "relationships": {
+            "event": {
+              "data": {
+                "type": "event",
+                "id": "ev-bk-old"
+              }
+            }
+          }
+        },
+        "included": [
+          {
+            "type": "event",
+            "id": "ev-bk-old",
+            "attributes": {
+              "start": "@DIA+1@T09:00:00-03:00",
+              "end": "@DIA+1@T09:40:00-03:00"
+            },
+            "relationships": {
+              "resource": {
+                "data": {
+                  "type": "resource",
+                  "id": "r1"
+                }
+              },
+              "service": {
+                "data": {
+                  "type": "service",
+                  "id": "s40"
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "_depois_sql": "SELECT status, externo_conferido_em IS NOT NULL AS conferida, to_char(inicio AT TIME ZONE 'America/Sao_Paulo', 'HH24:MI') AS hora, (SELECT count(*) FROM integracao_correcoes) AS corr FROM agendamentos WHERE id = 9901",
+  "_espera": [
+    "\"status\":\"confirmado\"",
+    "\"conferida\":true",
+    "\"hora\":\"09:00\"",
+    "\"corr\":\"0\""
+  ],
+  "_ambiente": {
+    "SIMULAR_AGORA": "@DIA+0@T12:00:00-03:00"
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "_sobre": "Workflow 31 (sql/093, DEC-206): a clínica congelada não é cobrada nem suspensa e não volta sozinha. 7 dias antes do fim dos 90 dias, o 31 avisa em Clientes (no dia e a cada 7 dias depois, também).",
+  "inicio": "Decidir",
+  "ate": "Decidir",
+  "itens": [
+    {}
+  ],
+  "_ambiente": {
+    "SIMULAR_AGORA": "2026-11-20T12:00:00-03:00"
+  },
+  "fixos": {
+    "Config": [
+      {
+        "api": "https://api-sandbox.asaas.com/v3"
+      }
+    ],
+    "Cobranças vencidas": [
+      {
+        "data": [],
+        "hasMore": false
+      }
+    ],
+    "Ler cadastros": [
+      {
+        "cliente_id": "CLI-Z",
+        "status": "Congelado",
+        "ativo": "NAO",
+        "modalidade": "contratado",
+        "nome_exibicao": "Clínica Z",
+        "congelado_ate": "2026-11-27",
+        "valor_mensal": "299",
+        "asaas_assinatura_id": ""
+      },
+      {
+        "cliente_id": "CLI-Y",
+        "status": "Congelado",
+        "ativo": "NAO",
+        "modalidade": "contratado",
+        "nome_exibicao": "Clínica Y",
+        "congelado_ate": "2026-12-25",
+        "valor_mensal": "299"
+      }
+    ]
+  },
+  "_espera": [
+    "\"acao\":\"congelado_aviso\"",
+    "\"cliente_id\":\"CLI-Z\"",
+    "o prazo termina em 7 dias (27/11/2026)"
+  ],
+  "_nao_espera": [
+    "\"cliente_id\":\"CLI-Y\"",
+    "\"acao\":\"suspender\"",
+    "\"acao\":\"avisar_suspensao\""
+  ]
+}

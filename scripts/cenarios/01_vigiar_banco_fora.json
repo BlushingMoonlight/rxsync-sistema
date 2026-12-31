@@ -1,0 +1,17 @@
+{
+  "_sobre": "Workflow 01, de hora em hora (DEC-346): o banco está fora. Esperado: o Vigiar falha, segue, e nenhum aviso sai (a rodada seguinte confere de novo).",
+  "inicio": "A cada hora (falhas abertas)",
+  "itens": [
+    {}
+  ],
+  "falhar": [
+    "Vigiar falhas abertas"
+  ],
+  "_espera": [
+    "Vigiar falhas abertas ✗ FALHOU, seguiu"
+  ],
+  "_nao_espera": [
+    "❌ Erro",
+    "Notificar (falha continua ou voltou)"
+  ]
+}

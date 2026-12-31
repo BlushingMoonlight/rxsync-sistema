@@ -1,0 +1,42 @@
+{
+  "_sobre": "Workflow 10 (N-52, DEC-148): a mensagem do dono vai ao 13 com um código de uso único pedido ao banco (dono, para o 13, desta clínica) e o código da clínica, nunca com o token do painel. (antes: psql -f scripts/cenarios/29_painel_dados.sql -c \"UPDATE cadastro SET plano = 'Gestao', assistente_dono_ativa = 'SIM' WHERE cliente_id = 'CLI-PNL-A'\")",
+  "inicio": "Montar pedido do dono",
+  "itens": [
+    {
+      "payload": []
+    }
+  ],
+  "fixos": {
+    "Ler cadastro": [
+      {
+        "cliente_id": "CLI-PNL-A",
+        "_painel_aberto": true
+      }
+    ],
+    "Resolver mensagem": [
+      {
+        "mensagem_final": "Quantas consultas amanhã?"
+      }
+    ]
+  },
+  "simular": {
+    "Perguntar ao assistente do dono": [
+      {
+        "resposta": "ok"
+      }
+    ]
+  },
+  "ate": "Perguntar ao assistente do dono",
+  "mostrar_corpo_http": true,
+  "_espera": [
+    "Pedir código (assistente do dono)",
+    "\"cliente_id\":\"CLI-PNL-A\"",
+    "\"codigo\":\"",
+    "\"mensagem\":\"Quantas consultas amanhã?\""
+  ],
+  "_nao_espera": [
+    "\"codigo\":\"\"",
+    "\"token\"",
+    "PnlAabcdefghijkmnopqrstuvwxy"
+  ]
+}

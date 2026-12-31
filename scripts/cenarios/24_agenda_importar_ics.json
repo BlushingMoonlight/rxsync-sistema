@@ -1,0 +1,107 @@
+{
+  "_sobre": "Workflow 24, agenda_importar gravando um arquivo .ics (DEC-328, sql/174): sistema de origem 'ics', com os lembretes escolhidos; a descrição e o local que um aparelho mandasse não passam do 24. Esperado: 3 consultas criadas, 2 sem telefone (sem paciente e com o lembrete desligado mesmo com os lembretes escolhidos) e a com telefone com lembrete; a importação com o sistema 'ics' e sem_telefone = 2. (antes: psql -f scripts/cenarios/10_pagamento_dados.sql)",
+  "_sessao": "pag-ess",
+  "inicio": "Porteiro",
+  "itens": [
+    {
+      "body": {
+        "acao": "agenda_importar",
+        "dados": {
+          "gravar": true,
+          "lembretes": true,
+          "sistema": "ics",
+          "linhas": [
+            {
+              "linha": "2",
+              "inicio": "@DIA+1@ 09:00",
+              "fim": "@DIA+1@ 09:30",
+              "nome": "Ana Exemplo",
+              "telefone": "11900000201",
+              "codigo": "ana@exemplo.ics",
+              "descricao": "queixa: dor",
+              "local": "Sala 2"
+            },
+            {
+              "linha": "3",
+              "inicio": "@DIA+1@ 10:00",
+              "fim": "@DIA+1@ 10:50",
+              "nome": "Carla Exemplo",
+              "telefone": "",
+              "codigo": "serie@exemplo.ics|1"
+            },
+            {
+              "linha": "4",
+              "inicio": "@DIA+2@ 10:00",
+              "nome": "Sem Telefone",
+              "telefone": "",
+              "codigo": "x@exemplo.ics"
+            }
+          ]
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
+      }
+    }
+  ],
+  "ate": "Agenda Postgres",
+  "fixos": {
+    "Webhook": [
+      {
+        "body": {
+          "acao": "agenda_importar",
+          "dados": {
+            "gravar": true,
+            "lembretes": true,
+            "sistema": "ics",
+            "linhas": [
+              {
+                "linha": "2",
+                "inicio": "@DIA+1@ 09:00",
+                "fim": "@DIA+1@ 09:30",
+                "nome": "Ana Exemplo",
+                "telefone": "11900000201",
+                "codigo": "ana@exemplo.ics",
+                "descricao": "queixa: dor",
+                "local": "Sala 2"
+              },
+              {
+                "linha": "3",
+                "inicio": "@DIA+1@ 10:00",
+                "fim": "@DIA+1@ 10:50",
+                "nome": "Carla Exemplo",
+                "telefone": "",
+                "codigo": "serie@exemplo.ics|1"
+              },
+              {
+                "linha": "4",
+                "inicio": "@DIA+2@ 10:00",
+                "nome": "Sem Telefone",
+                "telefone": "",
+                "codigo": "x@exemplo.ics"
+              }
+            ]
+          }
+        },
+        "headers": {
+          "x-rxsync-origem": "rxsync-site-2026",
+          "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
+        }
+      }
+    ]
+  },
+  "_espera": [
+    "\"novas\":3",
+    "\"sem_telefone\":2",
+    "\"nome_paciente\":\"Ana Exemplo\",\"lembrete_desligado\":false,\"com_paciente\":true",
+    "\"nome_paciente\":\"Carla Exemplo\",\"lembrete_desligado\":true,\"com_paciente\":false",
+    "\"nome_paciente\":\"Sem Telefone\",\"lembrete_desligado\":true,\"com_paciente\":false",
+    "\"nome_paciente\":\"ics 2\""
+  ],
+  "_depois_sql": "SELECT nome_paciente, lembrete_desligado, paciente_id IS NOT NULL AS com_paciente FROM agendamentos WHERE importacao_agenda_id IS NOT NULL UNION ALL SELECT sistema || ' ' || sem_telefone, null, null FROM importacoes_agenda ORDER BY 1",
+  "_nao_espera": [
+    "queixa",
+    "Sala 2"
+  ]
+}

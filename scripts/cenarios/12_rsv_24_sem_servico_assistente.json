@@ -1,0 +1,30 @@
+{
+  "_sobre": "Workflow 12 chamado pelo 24 (DEC-365): a consulta criada pelo assistente de gestão sem o serviço do Reservio (o nome não bate com nenhum serviço e há mais de um marcado) vira a tarefa \"lancar\", com quem marcou, e o aviso diz o que fazer da próxima vez conforme quem marcou; nada vai ao Reservio. (antes: psql -f scripts/cenarios/12_reservio_dados.sql -c \"INSERT INTO agendamentos (id, cliente_id, nome_paciente, telefone_paciente, servico, inicio, fim, status, criado_por, criado_em) VALUES (9932, 'rsv-cli', 'Paciente Teste', '5548900000000', 'Avaliação', '@DIA+1@T14:00:00Z', '@DIA+1@T14:30:00Z', 'confirmado', 'manual', now())\")",
+  "inicio": "Quando chamado (24 ou IA do 10)",
+  "itens": [
+    {
+      "acao": "agenda_criar",
+      "cliente_id": "rsv-cli",
+      "id": "9932",
+      "origem": "assistente",
+      "servico_id": "",
+      "recurso_id": ""
+    }
+  ],
+  "ate": "Resposta ao 24",
+  "_depois_sql": "SELECT tipo, quem FROM integracao_pendencias WHERE agendamento_id = 9932",
+  "_espera": [
+    "Lance também no Reservio",
+    "Não sei qual serviço do Reservio usar; da próxima vez, diga o nome do serviço como está no Reservio",
+    "\"tipo\":\"lancar\"",
+    "\"quem\":\"assistente_gestao\""
+  ],
+  "_nao_espera": [
+    "api.reservio.com",
+    "escolha o serviço na Nova consulta",
+    "mande no campo servico o nome do serviço como está no Reservio"
+  ],
+  "_ambiente": {
+    "SIMULAR_AGORA": "@DIA+0@T12:00:00-03:00"
+  }
+}

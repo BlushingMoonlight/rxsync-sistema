@@ -1,0 +1,37 @@
+{
+  "_sobre": "Workflow 31 (DEC-462): a clínica é suspensa (o aviso de atraso saiu há 5 dias) e o e-mail da suspensão cai. Esperado: a Central diz que ela foi suspensa e que o e-mail não saiu. Clínica inventada. (antes: psql -c \"INSERT INTO cadastro (cliente_id, nome_exibicao, email, status, ativo, modalidade, telefone, representante_nome) VALUES ('CLI-T261-A', 'Clínica Exemplo A', 'a@exemplo.invalid', 'Ativo', 'SIM', 'contratado', '48900003101', 'Pessoa Inventada')\")",
+  "inicio": "O que fazer?",
+  "itens": [
+    {
+      "acao": "suspender",
+      "cliente_id": "CLI-T261-A",
+      "nome_exibicao": "Clínica Exemplo A",
+      "email": "a@exemplo.invalid",
+      "representante": "Pessoa A",
+      "atraso": 5,
+      "total": "299,00",
+      "vencimento": "@DIA-5@",
+      "link": "https://sandbox.asaas.com/i/pay_a",
+      "link_maria": "",
+      "suspende_em": "31/12/2026",
+      "hoje": "@DIA+0@"
+    }
+  ],
+  "seguir": true,
+  "mostrar_corpo_http": true,
+  "simular": {
+    "Enviar suspensão": [
+      {
+        "saiu": false,
+        "aviso": "O e-mail à clínica ainda NÃO saiu (falha inventada). A RXSync tenta de novo sozinha."
+      }
+    ]
+  },
+  "_espera": [
+    "Assistente suspensa por falta de pagamento",
+    "ainda NÃO saiu (falha inventada)"
+  ],
+  "_nao_espera": [
+    "api.resend.com"
+  ]
+}

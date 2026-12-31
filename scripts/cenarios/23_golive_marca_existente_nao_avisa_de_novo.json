@@ -1,0 +1,31 @@
+{
+  "inicio": "Marcar o aviso (go-live)",
+  "itens": [
+    {
+      "status": "SUCCESS"
+    }
+  ],
+  "fixos": {
+    "Resolver inbox": [
+      {
+        "cliente_id": "CLI-CNX-PRE",
+        "instancia": "cli-cnx-pre",
+        "nome_exibicao": "Clínica Conexão Pré",
+        "email": "pre@clinica.test",
+        "numero_diferente": true
+      }
+    ]
+  },
+  "seguir": true,
+  "ate": "Ainda não, tenta depois",
+  "_sobre": "Simulador (DEC-360): com o {success: true} do Postgres no lugar do item vazio, a marca que já existe segue pelo \"não\" do \"Avisar?\" até a volta do laço, sem e-mail. (antes: psql -f scripts/cenarios/23_conexao_dados.sql -c \"INSERT INTO estado_workflows (workflow, chave, valor, atualizado_em) VALUES ('23_golive_outro_numero', 'CLI-CNX-PRE', '{}'::jsonb, now())\")",
+  "_espera": [
+    "Marcar o aviso (go-live) → Avisar? [saída 1] → Ainda não, tenta depois",
+    "Saída de \"Ainda não, tenta depois\" (1 item(ns)): [{\"success\":true}]"
+  ],
+  "_nao_espera": [
+    "Montar e-mail (outro número no go-live)",
+    "Avisar o dono (outro número no go-live)",
+    "❌ Erro"
+  ]
+}

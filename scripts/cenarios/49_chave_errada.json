@@ -1,0 +1,21 @@
+{
+  "_sobre": "Workflow 49 (sql/225, DEC-410): ligado, a chave errada (a de escrita, do 46 e do 48) recebe 401 e nada é registrado. (antes: psql -c \"INSERT INTO config_segredos (nome, valor) VALUES ('maria_estado_chave_sha256', encode(sha256(convert_to(repeat('e', 64), 'UTF8')), 'hex'))\" -c \"UPDATE central_config SET valor = 'SIM' WHERE chave = 'maria_estado'\" -c \"INSERT INTO config_segredos (nome, valor) VALUES ('maria_saida_chave_sha256', encode(sha256(convert_to(repeat('k', 64), 'UTF8')), 'hex')) ON CONFLICT (nome) DO UPDATE SET valor = EXCLUDED.valor\")",
+  "inicio": "Webhook (estado)",
+  "itens": [
+    {
+      "body": {
+        "tipo": "clinica",
+        "ref": "CLI-T49-R"
+      },
+      "headers": {
+        "x-ml-chave": "kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk"
+      }
+    }
+  ],
+  "_espera": [
+    "Resposta: {\"erro\":\"chave\"}",
+    "Código da resposta: 401",
+    "[]"
+  ],
+  "_depois_sql": "SELECT * FROM maria_estado_registro"
+}

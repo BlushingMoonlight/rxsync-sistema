@@ -1,0 +1,27 @@
+{
+  "_sobre": "Workflow 01: falha no gatilho do workflow (sem número de execução, segundo a documentação do n8n). Esperado: uma linha em central_falhas com execucao_id vazio e depois o aviso à Central › Avisos pelo 02 (DEC-184).",
+  "inicio": "Falha em workflow",
+  "itens": [
+    {
+      "workflow": {
+        "name": "23 - Clientes - Conexão e go-live"
+      },
+      "trigger": {
+        "error": {
+          "message": "x"
+        }
+      }
+    }
+  ],
+  "_espera": [
+    "Montar aviso → Gravar falha (central)",
+    "Notificar (falha na Central)",
+    "Banco depois: [{\"falhas\":1,\"execucao_vazia\":true}]"
+  ],
+  "_nao_espera": [
+    "❌ Erro",
+    "FALHOU",
+    "Bot "
+  ],
+  "_depois_sql": "SELECT count(*)::int AS falhas, bool_and(coalesce(execucao_id, '') = '') AS execucao_vazia FROM central_falhas"
+}

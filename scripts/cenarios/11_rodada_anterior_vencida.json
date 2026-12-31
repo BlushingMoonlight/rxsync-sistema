@@ -1,0 +1,14 @@
+{
+  "_sobre": "Workflow 11 (DEC-311): a rodada anterior começou há 10 minutos (terminou ou caiu no meio): esta reserva a sua e segue. (antes: psql -f scripts/cenarios/12_reservio_dados.sql -c \"INSERT INTO estado_workflows (workflow, chave, valor, atualizado_em) VALUES ('11_rodada', 'rodada', '{}', now() - interval '10 minutes')\")",
+  "inicio": "Ler cadastros",
+  "itens": [
+    {}
+  ],
+  "ate": "Preparar clientes",
+  "_espera": [
+    "\"reservas\":\"1\"",
+    "Preparar clientes"
+  ],
+  "_nao_espera": [],
+  "_depois_sql": "SELECT count(*) AS reservas FROM estado_workflows WHERE workflow = '11_rodada' AND atualizado_em > now() - interval '1 minute'"
+}

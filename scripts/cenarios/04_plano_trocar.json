@@ -1,0 +1,37 @@
+{
+  "_sobre": "Workflow 04 · Aba Clientes: Essencial → Gestão (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql). Esperado: ok; valor pela tabela (599); pedido atualizar_valor na fila; combinado gravado; e-mail à clínica pelo nó 'Mandar e-mail à clínica' (simulado) e aviso interno; a resposta não tem o e-mail. (Nível 3, DEC-066: manda também o nome da clínica.) Desde o PR 8 da #225 (DEC-184): o aviso vai à central de avisos (corpo do /notificar).",
+  "inicio": "Webhook (central)",
+  "itens": [
+    {
+      "body": {
+        "acao": "plano_trocar",
+        "dados": {
+          "cliente_id": "CLI-TESTE-ESS",
+          "plano": "gestao",
+          "motivo": "Clínica pediu por e-mail",
+          "confirmacao": "CONFIRMAR",
+          "confirmacao_nome": "Clínica Teste Essencial"
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "user-agent": "Mozilla/5.0 (Macintosh) Safari/605.1.15",
+        "x-rxsync-aparelho": "iPad",
+        "x-real-ip": "10.0.0.1",
+        "x-rxsync-sessao": "1111111111111111111111111111111111111111111111111111111111111111"
+      }
+    }
+  ],
+  "seguir": true,
+  "_espera": [
+    "Essencial R$ 299 → Gestão R$ 599. Asaas na fila (pedido 1).",
+    "🌐 POST https://api.resend.com/emails",
+    "\"depois\":{\"plano\":\"Gestao\",\"valor_mensal\":\"599\"}",
+    "Banco depois: [{\"pedido\":\"atualizar_valor\",\"combinados\":1}]"
+  ],
+  "_nao_espera": [
+    "\"texto\":\"✏️ Central RXSync: plano de Clínica Teste Essencial (CLI-TESTE-ESS) teste-ess"
+  ],
+  "_depois_sql": "SELECT (SELECT string_agg(tipo, ',') FROM central_pedidos_asaas) AS pedido, (SELECT count(*) FROM combinados_comerciais WHERE cliente_id = 'CLI-TESTE-ESS')::int AS combinados",
+  "mostrar_corpo_http": true
+}

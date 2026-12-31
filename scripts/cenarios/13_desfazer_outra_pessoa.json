@@ -1,0 +1,24 @@
+{
+  "_sobre": "Workflow 13 (DEC-326, sql/173): outra sessão (outra pessoa da equipe, depois de recarregar ou noutro aparelho) desfaz a mudança que o dono confirmou: a proposta é da clínica. Esperado: o pedido que volta o ajuste (quem pode mudar o ajuste, o 24 confere com a sessão de quem tocou). (antes: psql -f scripts/cenarios/29_painel_dados.sql -f scripts/cenarios/13_ajustes_dados.sql -c \"SELECT rx_assistente_ajuste_propor('CLI-PNL-A', repeat('ab', 32), 'rodada-aaaa-0001', 'salvar', jsonb_build_object('servicos', 'Consulta e limpeza de pele'), 'Serviços e consultas (Assistente › Sua clínica)', 'Consulta dermatológica', 'Consulta e limpeza de pele'); UPDATE assistente_propostas SET id = 9001 WHERE cliente_id = 'CLI-PNL-A'; SELECT rx_assistente_ajuste_confirmar('CLI-PNL-A', repeat('ab', 32), 'rodada-bbbb-0002'); UPDATE cadastro SET servicos = 'Consulta e limpeza de pele' WHERE cliente_id = 'CLI-PNL-A'; SELECT rx_assistente_ajuste_gravada('CLI-PNL-A', '9001', 'confirmar', true)\")",
+  "inicio": "Ferramenta do assistente",
+  "itens": [
+    {
+      "acao": "desfazer_ajuste",
+      "dados": {
+        "proposta": "9001"
+      },
+      "cliente_id": "CLI-PNL-A",
+      "sessao": "cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd",
+      "ip": "",
+      "nav": "",
+      "rodada": "rodada-cccc-0003"
+    }
+  ],
+  "ate": "Montar o desfazer",
+  "_espera": [
+    "\"acao\":\"salvar\"",
+    "\"servicos\":\"Consulta dermatológica\"",
+    "\"passo\":\"desfazer\"",
+    "\"proposta\":\"9001\""
+  ]
+}

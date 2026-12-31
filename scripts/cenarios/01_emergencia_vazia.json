@@ -1,0 +1,14 @@
+{
+  "_sobre": "Workflow 01 (sql/298, DEC-520): sem nada na fila, nenhum e-mail sai.",
+  "inicio": "A cada 2 minutos (e-mail de emergência)",
+  "itens": [
+    {}
+  ],
+  "_espera": [
+    "Ler a fila de emergência"
+  ],
+  "_nao_espera": [
+    "❌ Erro",
+    "Mandar e-mail de emergência ("
+  ]
+}

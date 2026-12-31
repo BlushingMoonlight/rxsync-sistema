@@ -1,0 +1,265 @@
+{
+  "id": "DZEBWu5ROuBOfx6V",
+  "name": "33 - Financeiro - Enviar e-mail",
+  "active": true,
+  "nodes": [
+    {
+      "id": "3e3d157e-fde5-527a-b3d6-1f4f33739e72",
+      "name": "Pedido de outro workflow",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "chave"
+            },
+            {
+              "name": "tipo"
+            },
+            {
+              "name": "cliente_id"
+            },
+            {
+              "name": "para"
+            },
+            {
+              "name": "assunto"
+            },
+            {
+              "name": "html"
+            },
+            {
+              "name": "contexto",
+              "type": "object"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "33aaf1e2-f3a1-54b9-9010-f42522c4df3d",
+      "name": "Reservar e-mail",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "position": [
+        224,
+        0
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- DEC-462 (sql/261): guarda o e-mail pela chave e diz se ele sai agora. A mesma chave nunca manda dois; só com a chave (sem o\n-- texto), é uma nova tentativa do que já está guardado, com o mesmo texto.\nSELECT * FROM rx_email_reservar($1::jsonb);",
+        "options": {
+          "queryBatching": "independently",
+          "queryReplacement": "={{ [ JSON.stringify($json) ] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
+    },
+    {
+      "id": "37afabe9-0d78-57e0-b874-e6f076a52152",
+      "name": "Mandar agora?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        448,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "5c68a398-938a-55c6-881e-2189c4a67882",
+              "leftValue": "={{ $json.enviar === true }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      }
+    },
+    {
+      "id": "eb6580d0-3747-55d2-a022-89c70d273f55",
+      "name": "Enviar pelo Resend",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 2000,
+      "onError": "continueRegularOutput",
+      "position": [
+        672,
+        -96
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.resend.com/emails",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Idempotency-Key",
+              "value": "={{ 'rx-' + $json.chave }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ from: 'RXSync <contato@rxsync.com.br>', to: [$json.para], reply_to: 'contato@rxsync.com.br', subject: $json.assunto, html: $json.html }) }}",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "go96Vh6kalFyVktS",
+          "name": "Resend"
+        }
+      }
+    },
+    {
+      "id": "222d1429-bb01-5862-9e21-8c50bc52c01a",
+      "name": "Gravar envio",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "onError": "continueRegularOutput",
+      "position": [
+        896,
+        -96
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- DEC-462 (sql/261): só com o id do Resend o e-mail conta como enviado; no aviso de atraso, é aqui que nasce a data dele. Se este\n-- nó falhar com o e-mail já mandado, o 31 repete com a mesma chave: o Resend devolve o mesmo id e não manda outro.\nSELECT * FROM rx_email_gravar($1::bigint, $2::text, $3::text);",
+        "options": {
+          "queryBatching": "independently",
+          "queryReplacement": "={{ [ $('Mandar agora?').item.json.id, String($json.id || ''), $json.id ? '' : String(($json.error && ($json.error.message || $json.error.description)) || $json.message || 'o Resend não devolveu o id do envio').slice(0, 300) ] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
+    },
+    {
+      "id": "5564a4f6-ef86-5c1f-877f-eaed000e4a52",
+      "name": "Devolver o resultado",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1120,
+        0
+      ],
+      "parameters": {
+        "jsCode": "// O que quem chamou precisa saber: saiu (com a prova do Resend) ou, se não, a frase para a equipe. Nada do e-mail volta.\nconst j = $input.first().json || {};\nlet idResend = ''; try { idResend = String($('Enviar pelo Resend').first().json.id || ''); } catch (e) { /* não foi ao Resend nesta vez */ }\nif (j.saiu === true || idResend) return [{ json: { saiu: true, aviso: '' } }];\nconst motivo = String(j.motivo || (j.error ? 'o banco não respondeu' : '') || 'sem motivo').slice(0, 300);\nconst guardado = j.guardado === true || !!j.error;\nreturn [{ json: { saiu: false, aviso: 'O e-mail à clínica ainda NÃO saiu (' + motivo + '). ' + (guardado\n  ? 'A RXSync tenta de novo sozinha, a cada 15 minutos, por até 23 horas, e avisa aqui se ele sair ou não.'\n  : 'Ele não será tentado de novo: confira no Resend e mande à mão.') } }];\n"
+      }
+    }
+  ],
+  "connections": {
+    "Pedido de outro workflow": {
+      "main": [
+        [
+          {
+            "node": "Reservar e-mail",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reservar e-mail": {
+      "main": [
+        [
+          {
+            "node": "Mandar agora?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mandar agora?": {
+      "main": [
+        [
+          {
+            "node": "Enviar pelo Resend",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Devolver o resultado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enviar pelo Resend": {
+      "main": [
+        [
+          {
+            "node": "Gravar envio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gravar envio": {
+      "main": [
+        [
+          {
+            "node": "Devolver o resultado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "saveExecutionProgress": false,
+    "saveManualExecutions": false,
+    "saveDataErrorExecution": "none",
+    "saveDataSuccessExecution": "none",
+    "errorWorkflow": "lOXNywTs0XXrWmuu",
+    "timezone": "America/Sao_Paulo",
+    "executionOrder": "v1",
+    "callerPolicy": "workflowsFromAList",
+    "callerIds": "StNMIaFCMLq9KHJM,eqPdMwnFUPvwpkcm,veCCSllVe0DOZuNg,uJqOEwd5Xw7aeMVv",
+    "availableInMCP": false
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "_sobre": "Workflow 24, agenda_livres pedindo mais de 14 dias (sql/200, DEC-366). Esperado: recusa com a mensagem, sem lista. (antes: psql -f scripts/cenarios/10_pagamento_dados.sql -c \"INSERT INTO grade_horarios (cliente_id, dia_semana, hora_inicio, hora_fim) SELECT 'pag-ess', d, '09:00', '10:00' FROM generate_series(1, 5) d\" -c \"UPDATE agendamentos SET inicio = '@DIA+0@ 09:00-03', fim = '@DIA+0@ 09:30-03' WHERE id = 9601\" -c \"INSERT INTO agendamentos (id, cliente_id, nome_paciente, telefone_paciente, servico, inicio, fim, status, criado_por) VALUES (9612, 'pag-ess', 'Outra Pessoa', '11900000098', 'Consulta', '@DIA+1@ 09:30-03', '@DIA+1@ 10:00-03', 'confirmado', 'manual')\" -c \"INSERT INTO feriados_regras (tipo, nome, mes, dia) SELECT 'nacional', 'Feriado de teste', EXTRACT(MONTH FROM x.d), EXTRACT(DAY FROM x.d) FROM (SELECT date '@DIA+2@' AS d) x\")",
+  "_sessao": "pag-ess",
+  "inicio": "Porteiro",
+  "itens": [
+    {
+      "body": {
+        "acao": "agenda_livres",
+        "dados": {
+          "id": "9601",
+          "de": "@DIA+1@",
+          "ate": "@DIA+20@"
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
+      }
+    }
+  ],
+  "fixos": {
+    "Webhook": [
+      {
+        "body": {
+          "acao": "agenda_livres",
+          "dados": {
+            "id": "9601",
+            "de": "@DIA+1@",
+            "ate": "@DIA+20@"
+          }
+        },
+        "headers": {
+          "x-rxsync-origem": "rxsync-site-2026",
+          "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
+        }
+      }
+    ]
+  },
+  "ate": "Responder agenda",
+  "_espera": [
+    "\"ok\":false",
+    "Escolha até 14 dias."
+  ],
+  "_nao_espera": [
+    "\"livres\""
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "_sobre": "Workflow 45 (DEC-344): o pedido que veio do \"Fale com o suporte\" (origem \"suporte\") vai à Maria com a rota maria e o chat.iniciado entra na maria_saida e a origem.canal \"suporte\" no chat.iniciado; outra origem qualquer não passa. (antes: psql -c \"UPDATE central_config SET valor = 'chat.iniciado' WHERE chave = 'maria_eventos'\" -c \"INSERT INTO config_segredos (nome, valor) VALUES ('maria_url', 'https://maria.exemplo.test'), ('maria_eventos_chave', repeat('k', 40)) ON CONFLICT (nome) DO UPDATE SET valor = EXCLUDED.valor\")",
+  "inicio": "Webhook (chat da Maria)",
+  "itens": [
+    {
+      "body": {
+        "acao": "enviar",
+        "nome": "Pessoa Suporte",
+        "telefone": "(48) 90000-0702",
+        "duvida": "Como mudo o horário da agenda?",
+        "pagina": "/",
+        "origem": "suporte"
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026"
+      }
+    }
+  ],
+  "mostrar_corpo_http": true,
+  "seguir": true,
+  "_espera": [
+    "Resposta: {\"ok\":true,\"rota\":\"maria\",\"final\":\"0702\"}",
+    "Banco depois: [{\"rota\":\"maria\",\"origem\":\"suporte\",\"tipo\":\"chat.iniciado\",\"canal\":\"suporte\"}]"
+  ],
+  "_nao_espera": [
+    "Pedido do chat para a equipe",
+    "Ler e-mail do Jean (chat)"
+  ],
+  "_depois_sql": "SELECT h.rota, h.origem, s.tipo, s.corpo->'origem'->>'canal' AS canal FROM chat_pedidos h JOIN maria_saida s ON s.ref_externa = h.codigo"
+}

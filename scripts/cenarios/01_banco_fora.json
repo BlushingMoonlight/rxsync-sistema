@@ -1,0 +1,31 @@
+{
+  "_sobre": "Workflow 01 (Central RXSync, DEC-056): o banco está fora. Esperado: o nó Gravar falha (central) falha, segue, e o aviso vai à Central › Avisos pelo 02 (Notificar (falha na Central)); a execução termina normalmente (DEC-184).",
+  "inicio": "Falha em workflow",
+  "itens": [
+    {
+      "workflow": {
+        "id": "E8eqfRbvvWH5c4Cb",
+        "name": "10 - Atendimento - IA de atendimento"
+      },
+      "execution": {
+        "id": "4321",
+        "lastNodeExecuted": "Agente IA",
+        "error": {
+          "message": "Timeout"
+        },
+        "url": "https://exemplo/execution/4321"
+      }
+    }
+  ],
+  "falhar": [
+    "Gravar falha (central)"
+  ],
+  "_espera": [
+    "Montar aviso → Gravar falha (central) ✗ FALHOU, seguiu",
+    "Notificar (falha na Central)"
+  ],
+  "_nao_espera": [
+    "❌ Erro",
+    "Bot "
+  ]
+}

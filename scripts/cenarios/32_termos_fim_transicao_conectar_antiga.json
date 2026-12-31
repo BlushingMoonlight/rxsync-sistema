@@ -1,0 +1,69 @@
+{
+  "_sobre": "Workflow 32 (DEC-150, DEC-290): a clínica aceitou a v11 e o aviso da v12 saiu há 31 dias: para ela vale só a v12. Conectar com a v11 marcada (página antiga) é recusado com o pedido de recarregar; nada é chamado no Asaas. (antes: psql -f scripts/cenarios/10_pagamento_dados.sql -f scripts/cenarios/32_asaas_dados.sql -c \"UPDATE cadastro SET versao_termos = '2026-12-v11' WHERE cliente_id = 'pag-ess'\" -c \"INSERT INTO termos_avisos (cliente_id, versao, email, versao_antes, enviado_em, vale_em, resend_id) VALUES ('pag-ess', '@TERMOS@', 'pag@clinica.test', '2026-12-v11', now() - interval '31 days', (now() AT TIME ZONE 'America/Sao_Paulo')::date - 31 + 30, 'email-simulado')\")",
+  "_sessao": "pag-ess",
+  "inicio": "Webhook (painel)",
+  "itens": [
+    {
+      "body": {
+        "acao": "conectar",
+        "dados": {
+          "chave": "$aact_hmlg_SOMENTEFORMATODECENARIOyyyyyyyy",
+          "aceite_termos": true,
+          "versao_termos": "2026-12-v11"
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-forwarded-for": "200.100.50.25, 10.0.0.1",
+        "user-agent": "Safari iPad",
+        "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
+      }
+    }
+  ],
+  "fixos": {
+    "Webhook (painel)": [
+      {
+        "body": {
+          "acao": "conectar",
+          "dados": {
+            "chave": "$aact_hmlg_SOMENTEFORMATODECENARIOyyyyyyyy",
+            "aceite_termos": true,
+            "versao_termos": "2026-12-v11"
+          }
+        },
+        "headers": {
+          "x-rxsync-origem": "rxsync-site-2026",
+          "x-forwarded-for": "200.100.50.25, 10.0.0.1",
+          "user-agent": "Safari iPad",
+          "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
+        }
+      }
+    ]
+  },
+  "_espera": [
+    "Os Termos mudaram. Recarregue a página para ver a versão nova (@TERMOS@)."
+  ],
+  "_nao_espera": [
+    "$aact_",
+    "12345678000199",
+    "Asaas conectado",
+    "POST https://api-sandbox.asaas.com/v3/webhooks"
+  ],
+  "http": {
+    "GET /myAccount/commercialInfo/": {
+      "statusCode": 200,
+      "body": {
+        "tradingName": "Consultório Teste",
+        "cpfCnpj": "12345678000199",
+        "email": "x@exemplo.com"
+      }
+    },
+    "POST /webhooks": {
+      "statusCode": 200,
+      "body": {
+        "id": "wh_novo",
+        "url": "https://exemplo"
+      }
+    }
+  }
+}

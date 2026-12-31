@@ -1,0 +1,21 @@
+{
+  "_sobre": "Workflow 25 (DEC-502, sql/286): o teste encerrou com o WhatsApp desconectado e a clínica pagou. Esperado: vira contrato, a assistente segue parada só pela desconexão (a vigia do 23 liga ao reconectar), e o e-mail manda reconectar, sem dizer que ela já responde. (antes: psql -c \"INSERT INTO cadastro (cliente_id, email, nome_exibicao, representante_nome, status, ativo, modalidade, plano, data_aceite, data_golive, trial_fim, trial_aviso, parado_aviso, pausa_conexao_em, pausa_central_em, pausa_pedido_em, expurgo_aviso) VALUES ('CLI-PG', 'cli-pg@clinica.test', 'Clínica CLI-PG', 'Ana Inventada', 'Pago', 'NAO', 'teste', '', ((now() AT TIME ZONE 'America/Sao_Paulo')::date + (-22))::text, ((now() AT TIME ZONE 'America/Sao_Paulo')::date + (-20))::text, ((now() AT TIME ZONE 'America/Sao_Paulo')::date + (-5))::text, '', '', '2026-12-14 10:00', '', '', '')\")",
+  "inicio": "Ler cadastros",
+  "itens": [
+    {}
+  ],
+  "ate": "Enviar confirmação",
+  "_espera": [
+    "volta quando o WhatsApp reconectar",
+    "reconecte o WhatsApp da clínica",
+    "Ativo|NAO|contratado|true|true"
+  ],
+  "_nao_espera": [
+    "já está respondendo"
+  ],
+  "_ambiente": {
+    "SIMULAR_AGORA": "09:00"
+  },
+  "_depois_sql": "SELECT status || '|' || ativo || '|' || modalidade || '|' || (pausa_conexao_em <> '')::text || '|' || rx_assistente_pode_voltar(c)::text AS r FROM cadastro c WHERE cliente_id = 'CLI-PG'",
+  "mostrar_corpo_http": true
+}

@@ -1,0 +1,21 @@
+{
+  "_sobre": "Workflow 24 (DEC-097): sem sessão e sem token. (antes: psql -f scripts/cenarios/23_conexao_dados.sql). Esperado: \"entrar\": true.",
+  "inicio": "Webhook",
+  "itens": [
+    {
+      "body": {
+        "acao": "abrir",
+        "dados": {}
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-real-ip": "10.0.0.1"
+      }
+    }
+  ],
+  "_espera": [
+    "\"entrar\":true",
+    "Entre no painel"
+  ],
+  "_nao_espera": []
+}

@@ -1,0 +1,23 @@
+{
+  "_sobre": "Workflow 32 (DEC-212, sql/100): a situação do Asaas pedida só com o token do link no corpo, sem a sessão. Esperado: recusado com \"entrar\". (antes: psql -f scripts/cenarios/10_pagamento_dados.sql -f scripts/cenarios/32_asaas_dados.sql)",
+  "inicio": "Webhook (painel)",
+  "itens": [
+    {
+      "body": {
+        "acao": "situacao",
+        "token": "PAGGESTAOPAGGESTAOPAGGESTAO1",
+        "dados": {}
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026"
+      }
+    }
+  ],
+  "ate": "Validar pedido (painel)",
+  "_espera": [
+    "\"entrar\":true"
+  ],
+  "_nao_espera": [
+    "\"ok\":true,\"acao\""
+  ]
+}

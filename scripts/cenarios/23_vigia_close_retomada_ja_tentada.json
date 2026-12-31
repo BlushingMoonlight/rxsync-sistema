@@ -1,0 +1,52 @@
+{
+  "_sobre": "Workflow 23 (DEC-393): a próxima checagem depois do connect da vigia, e o WhatsApp continua em close. Esperado: nenhum connect de novo (uma vez por queda) e o e-mail à clínica sai agora. (antes: psql -c \"INSERT INTO estado_workflows (workflow, chave, valor) VALUES ('23_conexao', 'pag-ess', jsonb_build_object('falhas', 1, 'avisado', false, 'desde', '28/11/2026, 10:00:00'))\")",
+  "inicio": "Mudou a conexão?",
+  "itens": [
+    {
+      "data": "[{\"name\": \"pag-ess\", \"connectionStatus\": \"close\", \"token\": \"TOKEN-FALSO-DA-INSTANCIA\"}]"
+    }
+  ],
+  "fixos": {
+    "Quem vigiar": [
+      {
+        "cliente_id": "pag-ess",
+        "nome": "Clínica Pagamento Essencial",
+        "instancia": "pag-ess",
+        "numero": "5548999990000",
+        "email": "ess@clinica.test",
+        "alerta": "",
+        "representante": "Dra. Ana",
+        "_conexao": {
+          "falhas": 3,
+          "avisado": true,
+          "desde": "28/11/2026, 10:00:00",
+          "retomou": true
+        }
+      }
+    ],
+    "Estado (vigia)": [
+      {
+        "instance": {
+          "state": "close"
+        }
+      }
+    ],
+    "Ler motivo (vigia)": [
+      {
+        "data": "[{\"name\": \"pag-ess\", \"connectionStatus\": \"close\", \"token\": \"TOKEN-FALSO-DA-INSTANCIA\"}]"
+      }
+    ]
+  },
+  "mostrar_corpo_http": true,
+  "_espera": [
+    "Avisar a clínica (WhatsApp caiu)",
+    "ess@clinica.test",
+    "Banco depois: [{\"retomou\":\"true\",\"clinica\":\"true\"}]"
+  ],
+  "_nao_espera": [
+    "instance/connect",
+    "Notificar (retomada)",
+    "instance/restart"
+  ],
+  "_depois_sql": "SELECT valor->>'retomou' AS retomou, valor->>'clinica' AS clinica FROM estado_workflows WHERE workflow = '23_conexao' AND chave = 'pag-ess'"
+}

@@ -1,0 +1,42 @@
+{
+  "_sobre": "Workflow 24 (sql/051, DEC-115): o dono troca o e-mail da conta. Esperado: salva (a trava é só para a equipe, em todos os planos). (antes: psql -f scripts/cenarios/29_painel_dados.sql -f scripts/cenarios/29_equipe_dados.sql)",
+  "inicio": "Webhook",
+  "itens": [
+    {
+      "body": {
+        "acao": "salvar",
+        "dados": {
+          "email": "dono2@clinica-a.test"
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-real-ip": "10.0.0.9",
+        "user-agent": "Safari iPad",
+        "x-rxsync-painel": "abababababababababababababababababababababababababababababababab"
+      }
+    }
+  ],
+  "simular": {
+    "Notificar (alteração)": [
+      {
+        "ok": true
+      }
+    ],
+    "Notificar (ajuda com agenda)": [
+      {
+        "ok": true
+      }
+    ],
+    "Atualizar e-mail no Asaas": [
+      {
+        "ok": true
+      }
+    ]
+  },
+  "_espera": [
+    "\"ok\":true",
+    "\"email\":\"dono2@clinica-a.test\""
+  ],
+  "_depois_sql": "SELECT email, telefone, dono_whatsapp, servicos FROM cadastro WHERE cliente_id = 'CLI-PNL-A'"
+}

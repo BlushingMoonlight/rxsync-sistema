@@ -1,0 +1,87 @@
+{
+  "_sobre": "Workflow 10 (DEC-282, revisão): a saudação da clínica não fala em \"automatizado\", mas a IA escreveu. Esperado: a frase com \"automatizado\" sai; o resto fica. Dados inventados.",
+  "inicio": "Preparar a resposta",
+  "itens": [
+    {
+      "seguir": true
+    }
+  ],
+  "mostrar_corpo_http": true,
+  "fixos": {
+    "Webhook": [
+      {
+        "body": {
+          "event": "message_created",
+          "message_type": "incoming",
+          "id": 9201,
+          "content": "Presencial",
+          "account": {
+            "id": 1
+          },
+          "inbox": {
+            "id": 7701
+          },
+          "conversation": {
+            "id": 5201,
+            "inbox_id": 7701,
+            "meta": {
+              "assignee": null,
+              "sender": {
+                "phone_number": "+5547999990002",
+                "name": "Paciente Inventada"
+              }
+            }
+          },
+          "sender": {
+            "phone_number": "+5547999990002",
+            "name": "Paciente Inventada"
+          }
+        }
+      }
+    ],
+    "Montar": [
+      {
+        "primeira": true
+      }
+    ],
+    "Resolver mensagem": [
+      {
+        "mensagem_final": "Oi",
+        "_arquivo": false
+      }
+    ],
+    "Ler cadastro": [
+      {
+        "saudacao": "Oi! Aqui é a assistente virtual do Consultório Teste.",
+        "resposta_urgencia": ""
+      }
+    ],
+    "Conferir antes de enviar": [
+      {
+        "payload": [
+          {
+            "id": 9201,
+            "message_type": 0,
+            "private": false,
+            "created_at": 2000,
+            "content": "Oi"
+          }
+        ]
+      }
+    ],
+    "Agente IA": [
+      {
+        "output": "Oi! Aqui é a assistente virtual do Consultório Teste. Sou um atendimento automatizado.\n\nComo posso ajudar?",
+        "intermediateSteps": []
+      }
+    ]
+  },
+  "ate": "Juntar os balões",
+  "_espera": [
+    "\"content\":\"Oi! Aqui é a assistente virtual do Consultório Teste.\"",
+    "\"baloes\":2"
+  ],
+  "_nao_espera": [
+    "automatizado"
+  ]
+}

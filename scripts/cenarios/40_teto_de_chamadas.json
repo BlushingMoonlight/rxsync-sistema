@@ -1,0 +1,24 @@
+{
+  "_sobre": "Workflow 40 · mini teste (sql/059, DEC-135) (antes: psql -c \"INSERT INTO mini_teste (id, telefone, clinica, especialidade, profissionais, config, agenda, historico, n_msgs, chamadas_ia, origem, ip_hash, atualizado_em) VALUES ('11111111-2222-3333-4444-555555555555', '5511987654321', 'Clínica Coração Feliz', 'cardiologia', jsonb_build_array('Dra. Ana Souza'), jsonb_build_object('rotulo', 'Cardiologia', 'principal', 'Consulta cardiológica'), jsonb_build_object('dias', '[]'::jsonb, 'horas', '[]'::jsonb, 'ocupados', '[]'::jsonb), '[]', 2, 8, '/', 'x', now() - interval '1 minute')\"). O teste já fez 8 chamadas à OpenAI (respostas vazias devolveram a mensagem): a nova mensagem é recusada antes de chamar a IA (W-01, #161).",
+  "_espera": [
+    "Este teste chegou ao limite de tentativas",
+    "\"chamadas\":8"
+  ],
+  "_nao_espera": [
+    "OpenAI (mini teste)"
+  ],
+  "_depois_sql": "SELECT chamadas_ia AS chamadas, n_msgs FROM mini_teste",
+  "inicio": "Webhook (mensagem)",
+  "itens": [
+    {
+      "body": {
+        "sessao": "11111111-2222-3333-4444-555555555555",
+        "mensagem": "Oi, quero marcar"
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026"
+      }
+    }
+  ],
+  "seguir": true
+}

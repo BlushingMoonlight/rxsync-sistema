@@ -1,0 +1,30 @@
+{
+  "_sobre": "Workflow 04 (sql/285, DEC-496): a conta é só pelo fato: mover para lá é recusado. (antes: psql -f scripts/cenarios/04_central_dados.sql -c \"INSERT INTO pedidos_demonstracao (id, criado_em, nome, clinica, telefone) VALUES (901, now() - interval '1 day', 'Otto', 'Clínica Boa Vereda', '00900000101')\" -c \"UPDATE central_config SET valor = 'SIM' WHERE chave = 'tela_leads_crm'\" -c \"SELECT rx_crm_sincronizar()\")",
+  "inicio": "Webhook (central)",
+  "itens": [
+    {
+      "body": {
+        "acao": "crm_mover",
+        "dados": {
+          "lead": "LEAD-000001",
+          "versao": 1,
+          "coluna": "conta"
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "user-agent": "Mozilla/5.0 (Macintosh) Safari/605.1.15",
+        "x-rxsync-aparelho": "iPad",
+        "x-real-ip": "10.0.0.1",
+        "x-rxsync-sessao": "1111111111111111111111111111111111111111111111111111111111111111"
+      }
+    }
+  ],
+  "seguir": true,
+  "_espera": [
+    "\"ok\":false",
+    "andam sozinhos",
+    "\"fica\":\"chegou\""
+  ],
+  "_depois_sql": "SELECT coluna AS fica FROM crm_leads WHERE codigo = 'LEAD-000001'"
+}

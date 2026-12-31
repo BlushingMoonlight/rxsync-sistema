@@ -1,0 +1,63 @@
+{
+  "_sobre": "Workflow 24, B3 da revisão do #476 (sql/200, DEC-366): a consulta 9602 foi remarcada há 3 dias (inicio_anterior e inicio_mudou_em antigos) e agora o painel manda o agenda_editar com \"Avisar o paciente no WhatsApp\" marcado, mas no mesmo horário (só corrige as observações). Esperado: grava, nenhum aviso entra na fila e a resposta diz que o horário não mudou agora. (antes: psql -f scripts/cenarios/10_pagamento_dados.sql -c \"UPDATE agendamentos SET inicio = '@DIA+3@ 13:30-03', fim = '@DIA+3@ 14:00-03' WHERE id = 9602\" -c \"UPDATE agendamentos SET inicio_mudou_em = now() - interval '3 days' WHERE id = 9602\")",
+  "_sessao": "pag-ges",
+  "inicio": "Porteiro",
+  "itens": [
+    {
+      "body": {
+        "acao": "agenda_editar",
+        "dados": {
+          "id": "9602",
+          "nome_paciente": "Gabi Gestão",
+          "telefone_paciente": "11977771002",
+          "servico": "Primeira consulta",
+          "observacoes": "Trazer exames",
+          "forcar": true,
+          "inicio": "@DIA+3@T13:30:00-03:00",
+          "fim": "@DIA+3@T14:00:00-03:00",
+          "avisar_paciente": true
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
+      }
+    }
+  ],
+  "fixos": {
+    "Webhook": [
+      {
+        "body": {
+          "acao": "agenda_editar",
+          "dados": {
+            "id": "9602",
+            "nome_paciente": "Gabi Gestão",
+            "telefone_paciente": "11977771002",
+            "servico": "Primeira consulta",
+            "observacoes": "Trazer exames",
+            "forcar": true,
+            "inicio": "@DIA+3@T13:30:00-03:00",
+            "fim": "@DIA+3@T14:00:00-03:00",
+            "avisar_paciente": true
+          }
+        },
+        "headers": {
+          "x-rxsync-origem": "rxsync-site-2026",
+          "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
+        }
+      }
+    ]
+  },
+  "ate": "Responder agenda",
+  "_espera": [
+    "\"ok\":true",
+    "\"agendado\":false",
+    "O horário da consulta não mudou agora: nenhum aviso sai.",
+    "\"avisos\":0"
+  ],
+  "_nao_espera": [
+    "Enviar aviso (paciente)",
+    "\"agendado\":true"
+  ],
+  "_depois_sql": "SELECT count(*)::int AS avisos FROM remarcacao_avisos WHERE agendamento_id = 9602"
+}

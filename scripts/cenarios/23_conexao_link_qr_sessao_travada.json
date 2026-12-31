@@ -1,0 +1,43 @@
+{
+  "_sobre": "Workflow 23 (DEC-251): o link do onboarding (conectar.html), antes do go-live, pede o código com a conexão travada (connecting). Esperado: como no painel, o 23 desfaz a sessão travada e pede um código novo. (antes: psql -f scripts/cenarios/23_conexao_dados.sql)",
+  "inicio": "Webhook",
+  "itens": [
+    {
+      "body": {
+        "acao": "qr",
+        "token": "CnxPreabcdefghijkmnopqrstuvw"
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-real-ip": "10.0.0.1"
+      }
+    }
+  ],
+  "simular": {
+    "Estado (link)": [
+      {
+        "instance": {
+          "instanceName": "x",
+          "state": "connecting"
+        }
+      }
+    ],
+    "Pegar QR": [
+      {
+        "base64": "data:image/png;base64,QRTESTE",
+        "count": 1
+      }
+    ]
+  },
+  "_espera": [
+    "Desfazer a sessão travada",
+    "Esperar a limpeza da sessão",
+    "Pegar QR",
+    "QRTESTE"
+  ],
+  "_nao_espera": [
+    "venceu",
+    "não é mais válido",
+    "?number="
+  ]
+}

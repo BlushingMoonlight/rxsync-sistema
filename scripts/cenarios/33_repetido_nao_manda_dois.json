@@ -1,0 +1,24 @@
+{
+  "_sobre": "Workflow 33 (DEC-462): a mesma chave chega de novo depois de o e-mail ter saído. Esperado: nada vai ao Resend, e quem chamou recebe saiu = true. Clínica inventada. (antes: psql -c \"INSERT INTO cadastro (cliente_id, nome_exibicao, email, status, ativo, modalidade, telefone, representante_nome) VALUES ('CLI-T261-A', 'Clínica Exemplo A', 'a@exemplo.invalid', 'Ativo', 'SIM', 'contratado', '48900003101', 'Pessoa Inventada')\" -c \"INSERT INTO emails_saida (chave, tipo, cliente_id, para, assunto, html, contexto, primeira_em, reservado_em, tentativas, enviado_em, resend_id) VALUES ('suspensao-CLI-T261-A-2026-12-01', 'suspensao', 'CLI-T261-A', 'a@exemplo.invalid', 'Assistente suspensa — RXSync', '<p>guardado</p>', '{}', now() - interval '20 minutes', now() - interval '20 minutes', 1, now(), 're_c')\")",
+  "inicio": "Pedido de outro workflow",
+  "itens": [
+    {
+      "chave": "suspensao-CLI-T261-A-2026-12-01",
+      "tipo": "",
+      "cliente_id": "",
+      "para": "",
+      "assunto": "",
+      "html": "",
+      "contexto": {}
+    }
+  ],
+  "mostrar_corpo_http": true,
+  "seguir": true,
+  "_espera": [
+    "Mandar agora? [saída 1]",
+    "\"saiu\":true"
+  ],
+  "_nao_espera": [
+    "🌐 POST"
+  ]
+}

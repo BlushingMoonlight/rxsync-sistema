@@ -1,0 +1,48 @@
+{
+  "_sobre": "Workflow 24 (DEC-283): a conta nova sem plano não usa o \"pagar o teste\" de hoje nem o \"Mudar de plano\" (sem plano, não haveria o que cobrar): os dois mandam para o \"Escolher o plano\" e nada muda. (antes: psql -f scripts/cenarios/24_pagar_dados.sql)",
+  "_sessao": "CLI-PG-N",
+  "inicio": "Porteiro",
+  "itens": [
+    {
+      "body": {
+        "acao": "assinatura_pagar_teste",
+        "dados": {}
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
+      }
+    }
+  ],
+  "fixos": {
+    "Webhook": [
+      {
+        "body": {
+          "acao": "assinatura_pagar_teste",
+          "dados": {}
+        },
+        "headers": {
+          "x-rxsync-origem": "rxsync-site-2026",
+          "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
+        }
+      }
+    ]
+  },
+  "simular": {
+    "Pedir cobrança ao workflow 30": [
+      {}
+    ],
+    "Notificar (teste quer pagar)": [
+      {}
+    ]
+  },
+  "_depois_sql": "SELECT plano, trial_aviso FROM cadastro WHERE cliente_id = 'CLI-PG-N'",
+  "_espera": [
+    "Escolha o plano em \\\"Escolher o plano\\\"",
+    "\"plano\":\"\"",
+    "\"trial_aviso\":\"\""
+  ],
+  "_nao_espera": [
+    "Gerando o seu pagamento"
+  ]
+}

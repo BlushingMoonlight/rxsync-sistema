@@ -1,0 +1,44 @@
+{
+  "_sobre": "Workflow 29 (sql/051): o e-mail convidado já está no cadastro de outra clínica (o e-mail é único em todo o sistema). Esperado: recusa e ninguém entra na lista. (antes: psql -f scripts/cenarios/29_painel_dados.sql -f scripts/cenarios/29_equipe_dados.sql)",
+  "inicio": "Webhook",
+  "itens": [
+    {
+      "body": {
+        "acao": "equipe_convidar",
+        "dados": {
+          "email": "novo@clinica-n.test"
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "user-agent": "Mozilla/5.0 (iPad; CPU OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Safari/605.1.15",
+        "x-rxsync-aparelho": "iPad",
+        "x-real-ip": "10.0.0.9",
+        "x-rxsync-painel": "abababababababababababababababababababababababababababababababab"
+      }
+    }
+  ],
+  "simular": {
+    "Mandar código por e-mail": [
+      {
+        "id": "email-simulado"
+      }
+    ],
+    "Mandar aviso por e-mail": [
+      {
+        "id": "email-simulado"
+      }
+    ],
+    "Notificar (entrada do painel)": [
+      {
+        "ok": true
+      }
+    ]
+  },
+  "_espera": [
+    "\"ok\":false",
+    "já entra no painel de outra clínica",
+    "\"n\":\"1\""
+  ],
+  "_depois_sql": "SELECT count(*) AS n FROM painel_usuarios WHERE email = 'novo@clinica-n.test'"
+}

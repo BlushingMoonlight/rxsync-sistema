@@ -1,0 +1,47 @@
+{
+  "_sobre": "Workflow 23, pente fino da camada 4 (T-04), atualizado pela DEC-352: o e-mail \"Sua assistente está no ar\" cita o botão do painel pelo nome e pelo lugar de agora, \"Reconectar\" na tela Hoje, e não o caminho antigo (Conta › WhatsApp da clínica). Desde a DEC-443, diz para testar de outro celular e a pausa certa, de 12 horas (DEC-272).",
+  "inicio": "Ligar a FAQ",
+  "itens": [
+    {
+      "categoria": "onb-CLI-T23-1",
+      "inbox_id": "41",
+      "ativo": "SIM"
+    },
+    {
+      "categoria": "onb-CLI-T23-2",
+      "inbox_id": "41",
+      "ativo": "SIM"
+    },
+    {
+      "categoria": "onb-CLI-T23-3",
+      "inbox_id": "41",
+      "ativo": "SIM"
+    }
+  ],
+  "fixos": {
+    "Resolver inbox": [
+      {
+        "cliente_id": "CLI-T23",
+        "nome_exibicao": "Clínica 23",
+        "representante_nome": "Ana",
+        "email": "a@x.test",
+        "inbox_id": "41",
+        "instancia": "cli-t23",
+        "numero_whatsapp": "5548999990000",
+        "modalidade": "contratado"
+      }
+    ]
+  },
+  "seguir": true,
+  "mostrar_corpo_http": true,
+  "ate": "Notificar (no ar)",
+  "_espera": [
+    "Avisar o cliente",
+    "botão “Reconectar”, na tela Hoje do seu painel",
+    "Para testar, use outro celular, que não seja o que recebe os avisos, e mande uma mensagem para o WhatsApp da clínica. Se alguém responder por lá, a assistente fica 12 horas quieta naquela conversa."
+  ],
+  "_nao_espera": [
+    "Conta › WhatsApp da clínica",
+    "por 2 horas"
+  ]
+}

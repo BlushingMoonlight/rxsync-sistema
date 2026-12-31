@@ -1,0 +1,35 @@
+{
+  "_sobre": "Workflow 04 · Aba Clientes (DEC-392, sql/209): liberar a agenda por médico para uma clínica no teste grátis que escolheu o Gestão, sem data de fim (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql). Esperado: ok, registro recurso_liberado e aviso interno; depois, com a clínica no Essencial com o teste encerrado e a agenda por médico continua valendo sozinha (rx_recursos), sem passo à mão.",
+  "inicio": "Webhook (central)",
+  "itens": [
+    {
+      "body": {
+        "acao": "recurso_liberar",
+        "dados": {
+          "cliente_id": "CLI-TESTE-GES",
+          "recurso": "medicos",
+          "motivo": "Combinado no teste: agenda por médico também no Essencial",
+          "confirmacao": "CONFIRMAR"
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "user-agent": "Mozilla/5.0 (Macintosh) Safari/605.1.15",
+        "x-rxsync-aparelho": "iPad",
+        "x-real-ip": "10.0.0.1",
+        "x-rxsync-sessao": "1111111111111111111111111111111111111111111111111111111111111111"
+      }
+    }
+  ],
+  "seguir": true,
+  "_espera": [
+    "\\\"medicos\\\" liberado para Clínica Teste Gestão (CLI-TESTE-GES), sem data de fim.",
+    "\"ok\":true",
+    "Banco depois: [{\"medicos\":true,\"fila\":false,\"nao_inclui_medicos\":false,\"nao_inclui_fila\":true}]"
+  ],
+  "_nao_espera": [
+    "O plano desta clínica já inclui esse recurso"
+  ],
+  "_depois_sql": "SELECT (rx_recursos(c) ->> 'medicos')::boolean AS medicos, (rx_recursos(c) ->> 'fila')::boolean AS fila, (rx_teste_nao_inclui(c) ? 'agenda por médico') AS nao_inclui_medicos, (rx_teste_nao_inclui(c) ? 'lista de espera') AS nao_inclui_fila FROM cadastro c0, LATERAL jsonb_populate_record(c0, '{\"plano\": \"Essencial\", \"status\": \"Teste encerrado\", \"modalidade\": \"\"}'::jsonb) c WHERE c0.cliente_id = 'CLI-TESTE-GES'",
+  "mostrar_corpo_http": true
+}

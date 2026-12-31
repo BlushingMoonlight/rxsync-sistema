@@ -1,0 +1,21 @@
+{
+  "_sobre": "Workflow 25 (DEC-330, sql/176): resumo do teste na frequência semanal; no ar há 20 dias, o último resumo saiu há 7 dias; 2 mensagens ontem, 6 há 7 dias (o dia do último resumo, que entra) e 40 há 8 dias (fora). Esperado: o resumo da semana, com os números desde o dia do último resumo até ontem. (antes: psql -c \"UPDATE estado_workflows SET valor = jsonb_build_object('em', now() - interval '60 days') WHERE workflow = 'teste_gestao' AND chave = 'desde'; INSERT INTO cadastro (cliente_id, email, nome_exibicao, representante_nome, status, ativo, modalidade, plano, valor_mensal, valor_setup, data_aceite, data_golive, trial_fim, trial_aviso, resumo_teste_frequencia) VALUES ('CLI-RS8', 'cli-rs8@clinica.test', 'Clínica CLI-RS8', 'Ana Souza', 'Ativo', 'SIM', 'teste', 'Essencial', '299', '999', to_char((now() AT TIME ZONE 'America/Sao_Paulo')::date - 21, 'YYYY-MM-DD') || ' 10:00:00', to_char((now() AT TIME ZONE 'America/Sao_Paulo')::date - 20, 'YYYY-MM-DD') || ' 14:38', to_char((now() AT TIME ZONE 'America/Sao_Paulo')::date + 10, 'YYYY-MM-DD'), '', 'semanal'); INSERT INTO estado_workflows (workflow, chave, valor) VALUES ('25_jornada', 'CLI-RS8', jsonb_build_object('resumo', to_char((now() AT TIME ZONE 'America/Sao_Paulo')::date - 7, 'YYYY-MM-DD'))); INSERT INTO uso_mensagens (cliente_id, dia, recebidas, enviadas) VALUES ('CLI-RS8', (now() AT TIME ZONE 'America/Sao_Paulo')::date - 1, 2, 2); INSERT INTO uso_mensagens (cliente_id, dia, recebidas, enviadas) VALUES ('CLI-RS8', (now() AT TIME ZONE 'America/Sao_Paulo')::date - 7, 6, 6); INSERT INTO uso_mensagens (cliente_id, dia, recebidas, enviadas) VALUES ('CLI-RS8', (now() AT TIME ZONE 'America/Sao_Paulo')::date - 8, 40, 40);\")",
+  "inicio": "Ler cadastros",
+  "itens": [
+    {}
+  ],
+  "ate": "Classificar",
+  "_espera": [
+    "\"jornada_tipo\":\"resumo\"",
+    "Seu teste: o que a assistente fez nesta semana",
+    "Mensagens de pacientes</td><td style=\\\"padding:8px 0;border-bottom:1px solid #E3E7E8;text-align:right\\\"><strong>8</strong>",
+    "Faltam 10 dias de teste"
+  ],
+  "_nao_espera": [
+    "Mensagens de pacientes</td><td style=\\\"padding:8px 0;border-bottom:1px solid #E3E7E8;text-align:right\\\"><strong>2</strong>",
+    "Mensagens de pacientes</td><td style=\\\"padding:8px 0;border-bottom:1px solid #E3E7E8;text-align:right\\\"><strong>48</strong>"
+  ],
+  "_ambiente": {
+    "SIMULAR_AGORA": "09:00"
+  }
+}

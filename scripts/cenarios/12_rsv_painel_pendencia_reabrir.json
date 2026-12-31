@@ -1,0 +1,27 @@
+{
+  "_sobre": "Workflow 12, painel (DEC-248, sql/118): o \"Desfazer\" do \"Já fiz\" volta a tarefa para a lista. (antes: psql -f scripts/cenarios/12_reservio_dados.sql -c \"INSERT INTO integracao_pendencias (id, cliente_id, plataforma, tipo, agendamento_id, externo_id, inicio, fim, quem, resolvido_em, resolvido_por) VALUES (77, 'rsv-cli', 'reservio', 'cancelar', 9901, 'bk-old', '@DIA+1@T12:00:00Z', '@DIA+1@T12:40:00Z', 'equipe', now() - interval '1 minute', 'equipe')\")",
+  "inicio": "Webhook (painel)",
+  "itens": [
+    {
+      "body": {
+        "acao": "pendencia_reabrir",
+        "dados": {
+          "id": "77"
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-rxsync-painel": "abababababababababababababababababababababababababababababababab"
+      }
+    }
+  ],
+  "ate": "Responder painel",
+  "_depois_sql": "SELECT COALESCE(resolvido_por, 'aberta') AS situacao FROM integracao_pendencias WHERE id = 77",
+  "_espera": [
+    "\"situacao\":\"aberta\"",
+    "Resposta: {\"ok\":true"
+  ],
+  "_ambiente": {
+    "SIMULAR_AGORA": "@DIA+0@T12:00:00-03:00"
+  }
+}

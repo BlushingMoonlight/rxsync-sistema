@@ -1,0 +1,18 @@
+{
+  "_sobre": "Workflow 47 (sql/305, DEC-528): a rodada de 15 em 15 minutos põe na fila da Maria a conta criada há 2 horas que não conectou o WhatsApp; quem parou no criar a conta não recebe e-mail, e ninguém pergunta nada à Maria. (antes: psql -c \"INSERT INTO cadastro (cliente_id, email, telefone, status, ativo, modalidade, onboarding_status, data_aceite, numero_whatsapp, aprovacao_conteudo, representante_nome, atualizado_em, dono_whatsapp) VALUES ('CLI-T47-W1', 'w1@clinica-t47.test', '41999990141', 'Em implantação', 'NAO', 'teste', 'Concluido', to_char((now() - interval '2 hours') AT TIME ZONE 'America/Sao_Paulo', 'YYYY-MM-DD HH24:MI:SS'), '41999990141', 'SIM', 'Davi Inventado', '', '41999990149'), ('CLI-T47-L1', 'l1@clinica-t47.test', '41999990147', 'Lead sem aceite', 'NAO', '', '', '', '', '', '', to_char(now(), 'YYYY-MM-DD'), '')\" -c \"INSERT INTO aceites_documentos (cliente_id, documento, versao, contexto) VALUES ('CLI-T47-W1', 'termos', '2026-12-v19', 'cadastro_conta')\" -c \"INSERT INTO conta_codigos (email_hash, cliente_id, codigo_hash, criado_em, expira_em, fim) VALUES (rx_central_sha('l1@clinica-t47.test'), 'CLI-T47-L1', 'x', now() - interval '2 hours', now() - interval '1 hour', '')\" -c \"INSERT INTO config_segredos (nome, valor) VALUES ('maria_url', 'https://maria.exemplo.test'), ('maria_eventos_chave', repeat('k', 40)) ON CONFLICT (nome) DO UPDATE SET valor = EXCLUDED.valor\")",
+  "inicio": "A cada 15 minutos",
+  "itens": [
+    {}
+  ],
+  "mostrar_corpo_http": true,
+  "_espera": [
+    "Avisar a Maria",
+    "Banco depois: [{\"fila\":\"CLI-T47-W1 onboarding.parado conectar_whatsapp\"}]"
+  ],
+  "_nao_espera": [
+    "api.resend.com",
+    "maria.exemplo.test",
+    "sub-workflow 02"
+  ],
+  "_depois_sql": "SELECT (SELECT string_agg(ref_externa || ' ' || tipo || ' ' || (corpo#>>'{dados,etapa}'), ',') FROM maria_saida WHERE ref_externa LIKE 'CLI-T47-%') AS fila"
+}

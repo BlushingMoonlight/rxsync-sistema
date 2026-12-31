@@ -1,0 +1,86 @@
+{
+  "_sobre": "Workflow 12, rodada (R-05): a equipe cancelou a reserva no Reservio: a consulta é cancelada na RXSync, e a pendência \"cancelar\" daquela reserva sai da lista (resolvida pelo Reservio). (antes: psql -f scripts/cenarios/12_reservio_dados.sql -c \"INSERT INTO integracao_pendencias (id, cliente_id, plataforma, tipo, agendamento_id, externo_id, inicio, fim, quem) VALUES (77, 'rsv-cli', 'reservio', 'cancelar', 9901, 'bk-old', '@DIA+1@T12:00:00Z', '@DIA+1@T12:40:00Z', 'equipe')\")",
+  "inicio": "A cada 2 minutos",
+  "itens": [
+    {}
+  ],
+  "seguir": true,
+  "mostrar_corpo_http": true,
+  "http": {
+    "GET /v2/businesses/b1/bookings?sort=-createdAt&include=event,client": {
+      "statusCode": 200,
+      "body": {
+        "data": [
+          {
+            "id": "bk-old",
+            "type": "booking",
+            "attributes": {
+              "state": "canceled",
+              "updatedAt": "@DIA+0@T14:00:00Z",
+              "createdAt": "@DIA+0@T14:00:00Z",
+              "note": ""
+            },
+            "relationships": {
+              "event": {
+                "data": {
+                  "type": "event",
+                  "id": "ev-bk-old"
+                }
+              },
+              "client": {
+                "data": {
+                  "type": "client",
+                  "id": "cl-bk-old"
+                }
+              }
+            }
+          }
+        ],
+        "included": [
+          {
+            "type": "event",
+            "id": "ev-bk-old",
+            "attributes": {
+              "start": "@DIA+1@T09:00:00-03:00",
+              "end": "@DIA+1@T09:40:00-03:00",
+              "name": "Carla Souza"
+            },
+            "relationships": {
+              "resource": {
+                "data": {
+                  "type": "resource",
+                  "id": "r1"
+                }
+              },
+              "service": {
+                "data": {
+                  "type": "service",
+                  "id": "s30"
+                }
+              }
+            }
+          },
+          {
+            "type": "client",
+            "id": "cl-bk-old",
+            "attributes": {
+              "name": "Carla Souza",
+              "phone": "+55 48 98888-7777"
+            }
+          }
+        ],
+        "links": {
+          "next": null
+        }
+      }
+    }
+  },
+  "_depois_sql": "SELECT (SELECT status FROM agendamentos WHERE id = 9901) AS consulta, (SELECT resolvido_por FROM integracao_pendencias WHERE id = 77) AS pend",
+  "_espera": [
+    "\"consulta\":\"cancelado\"",
+    "\"pend\":\"reservio\""
+  ],
+  "_ambiente": {
+    "SIMULAR_AGORA": "@DIA+0@T12:00:00-03:00"
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "_sobre": "Workflow 24, agenda_tipo_salvar com valor inválido (DEC-092). Esperado: recusa e o valor continua 400. (antes: psql -f scripts/cenarios/10_pagamento_dados.sql -f scripts/cenarios/32_asaas_dados.sql)",
+  "_sessao": "pag-ges",
+  "inicio": "Porteiro",
+  "itens": [
+    {
+      "body": {
+        "acao": "agenda_tipo_salvar",
+        "dados": {
+          "id": "9801",
+          "nome": "Primeira consulta",
+          "duracao_min": 30,
+          "prazo_retorno_dias": "",
+          "valor": "-3"
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
+      }
+    }
+  ],
+  "ate": "Agenda Postgres",
+  "fixos": {
+    "Webhook": [
+      {
+        "body": {
+          "acao": "agenda_tipo_salvar",
+          "dados": {
+            "id": "9801",
+            "nome": "Primeira consulta",
+            "duracao_min": 30,
+            "prazo_retorno_dias": "",
+            "valor": "-3"
+          }
+        },
+        "headers": {
+          "x-rxsync-origem": "rxsync-site-2026",
+          "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
+        }
+      }
+    ]
+  },
+  "_espera": [
+    "\"erro\":\"valor\"",
+    "\"valor\":\"400.00\""
+  ],
+  "_depois_sql": "SELECT valor FROM tipos_consulta WHERE id = 9801"
+}

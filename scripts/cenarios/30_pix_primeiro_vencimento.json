@@ -1,0 +1,19 @@
+{
+  "_sobre": "Workflow 30 (DEC-188, sql/084): a clínica paga por Pix fora do Asaas, \"Em implantação\", com o primeiro vencimento combinado (cobranca_inicio), a Implantação completa já paga (implantacao_paga_em) e sem avisos do Asaas. Esperado: o \"Quem cobrar\" cria o contrato com o vencimento combinado, sem a taxa e com notificationDisabled; a clínica em implantação sem data combinada não é cobrada (como antes). (antes: psql -c \"INSERT INTO cadastro (cliente_id, nome_exibicao, representante_nome, representante_cpf, email, plano, valor_mensal, valor_setup, ativo, status, modalidade, data_aceite, asaas_cliente_id, cobranca_inicio, implantacao_paga_em, asaas_sem_avisos) VALUES ('CLI-PIX-1', 'Clínica Pix', 'Ana Pix', '52998224725', 'pix@clinica.test', 'Essencial', '299', '999', 'NAO', 'Em implantação', 'contratado', '2026-10-14 10:00:00', 'cus_pix', '2099-11-18', '2026-10-14', 'SIM'), ('CLI-PIX-2', 'Clínica Sem Data', 'Beto', '11144477735', 'semdata@clinica.test', 'Essencial', '299', '999', 'NAO', 'Em implantação', 'contratado', '2026-10-14 10:00:00', '', '', '', '')\")",
+  "inicio": "Ler cadastros",
+  "itens": [
+    {}
+  ],
+  "ate": "Quem cobrar",
+  "_espera": [
+    "\"cliente_id\":\"CLI-PIX-1\"",
+    "\"tipo\":\"contrato\"",
+    "\"nextDueDate\":\"2099-11-18\"",
+    "\"taxa_valor\":0",
+    "\"notificationDisabled\":true",
+    "\"sem_avisos\":true"
+  ],
+  "_nao_espera": [
+    "CLI-PIX-2"
+  ]
+}

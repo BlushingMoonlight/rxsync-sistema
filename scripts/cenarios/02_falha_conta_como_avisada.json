@@ -1,0 +1,25 @@
+{
+  "_sobre": "Workflow 02 (sql/298, DEC-520): com a chave desligada, a falha da cobrança manda o e-mail e, com o id do Resend, conta como avisada por 24 horas. (antes: psql -c \"INSERT INTO central_falhas_estado (id, workflow, tipo) VALUES (77, '30 - Financeiro - Cobrança Asaas', 'erro')\" -c \"UPDATE central_acesso SET usuario = 'jean@exemplo.test' WHERE id = 1\")",
+  "inicio": "Aviso de outro workflow",
+  "itens": [
+    {
+      "categoria": "falhas",
+      "texto": "🔴 Falha nova no workflow 30 - Financeiro - Cobrança Asaas (nó X, erro, execução 1). (falha nº 77)"
+    }
+  ],
+  "simular": {
+    "Mandar e-mail do alerta": [
+      {
+        "id": "envio-inventado"
+      }
+    ]
+  },
+  "_espera": [
+    "Confirmar e-mail do alerta",
+    "Banco depois: [{\"canal\":\"hoje\",\"situacao\":\"mandado\"}]"
+  ],
+  "_nao_espera": [
+    "❌ Erro"
+  ],
+  "_depois_sql": "SELECT canal, situacao FROM aviso_saida"
+}

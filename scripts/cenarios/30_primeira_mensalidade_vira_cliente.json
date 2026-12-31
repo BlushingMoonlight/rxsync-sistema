@@ -1,0 +1,47 @@
+{
+  "_sobre": "Workflow 30 (sql/272, DEC-483): a primeira mensalidade confirmada grava a cliente_desde e o código do pagamento. (antes: psql -c \"INSERT INTO cadastro (cliente_id, email, status, ativo, modalidade, valor_mensal, asaas_valor, asaas_cliente_id) VALUES ('CLI-P', 'p@clinica.test', 'Aceite registrado', 'NAO', 'contratado', '299', '299', 'cus_9')\")",
+  "mostrar_corpo_http": true,
+  "inicio": "Ler cadastros (pagamento)",
+  "itens": [
+    {
+      "body": {
+        "event": "PAYMENT_CONFIRMED",
+        "payment": {
+          "id": "pay_77",
+          "customer": "cus_9",
+          "value": 299,
+          "originalValue": 299,
+          "billingType": "PIX",
+          "externalReference": "CLI-P",
+          "clientPaymentDate": "2026-12-10"
+        }
+      },
+      "headers": {}
+    }
+  ],
+  "fixos": {
+    "Webhook (Asaas)": [
+      {
+        "body": {
+          "event": "PAYMENT_CONFIRMED",
+          "payment": {
+            "id": "pay_77",
+            "customer": "cus_9",
+            "value": 299,
+            "originalValue": 299,
+            "billingType": "PIX",
+            "externalReference": "CLI-P",
+            "clientPaymentDate": "2026-12-10"
+          }
+        },
+        "headers": {}
+      }
+    ]
+  },
+  "_espera": [
+    "CLI-P Pago NAO cliente",
+    "receita 299",
+    "mensalidades 1"
+  ],
+  "_depois_sql": "SELECT string_agg(cliente_id || ' ' || status || ' ' || ativo || ' ' || COALESCE(rx_relacao(c), '-') || ' ' || COALESCE(cliente_desde::text, 'nunca') || ' receita ' || rx_receita_da_clinica(c) || ' mensalidades ' || (SELECT count(*) FROM mensalidades_pagas), ';') FROM cadastro c"
+}

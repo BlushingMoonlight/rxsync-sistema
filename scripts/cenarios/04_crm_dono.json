@@ -1,0 +1,30 @@
+{
+  "_sobre": "Workflow 04 (sql/275, DEC-485): \"Eu cuido\" grava, com o Desfazer. (antes: psql -f scripts/cenarios/04_central_dados.sql -c \"INSERT INTO pedidos_demonstracao (id, criado_em, nome, clinica, telefone) VALUES (901, now() - interval '1 day', 'Otto', 'Clínica Boa Vereda', '00900000101')\" -c \"UPDATE central_config SET valor = 'SIM' WHERE chave = 'tela_leads_crm'\" -c \"SELECT rx_crm_sincronizar()\")",
+  "inicio": "Webhook (central)",
+  "itens": [
+    {
+      "body": {
+        "acao": "crm_dono",
+        "dados": {
+          "lead": "LEAD-000001",
+          "versao": 1,
+          "dono": "jean"
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "user-agent": "Mozilla/5.0 (Macintosh) Safari/605.1.15",
+        "x-rxsync-aparelho": "iPad",
+        "x-real-ip": "10.0.0.1",
+        "x-rxsync-sessao": "1111111111111111111111111111111111111111111111111111111111111111"
+      }
+    }
+  ],
+  "seguir": true,
+  "_espera": [
+    "\"ok\":true",
+    "\"pode_desfazer\":true",
+    "\"dono\":\"jean\""
+  ],
+  "_depois_sql": "SELECT dono FROM crm_leads WHERE codigo = 'LEAD-000001'"
+}

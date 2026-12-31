@@ -1,0 +1,49 @@
+{
+  "_sobre": "Workflow 10 (#91, DEC-119, sql/052): pedido assinado pelo Chatwoot, com acento e < no corpo cru (como o Chatwoot manda, com \\u00e1). Modo recusar. Esperado: a assinatura vale e a mensagem segue para \"Mensagem nova do paciente?\", sem aviso. (antes: psql -c \"INSERT INTO config_segredos (nome, valor) VALUES ('chatwoot_webhook_segredo', 'segredo-de-teste')\" -c \"UPDATE config_segredos SET valor = 'recusar' WHERE nome = 'chatwoot_webhook_modo'\")",
+  "inicio": "Webhook",
+  "itens": [
+    {
+      "body": {
+        "event": "message_created",
+        "message_type": "incoming",
+        "id": 9001,
+        "content": "Olá, dá para marcar <amanhã> às 10h?",
+        "account": {
+          "id": 1
+        },
+        "inbox": {
+          "id": 77
+        },
+        "conversation": {
+          "id": 5001,
+          "meta": {
+            "assignee": null,
+            "sender": {
+              "phone_number": "+5541988887777"
+            }
+          }
+        },
+        "sender": {
+          "phone_number": "+5541988887777"
+        },
+        "attachments": []
+      },
+      "headers": {
+        "content-type": "application/json"
+      },
+      "_corpo_cru": "{\"event\":\"message_created\",\"message_type\":\"incoming\",\"id\":9001,\"content\":\"Ol\\u00e1, d\\u00e1 para marcar <amanh\\u00e3> \\u00e0s 10h?\",\"account\":{\"id\":1},\"inbox\":{\"id\":77},\"conversation\":{\"id\":5001,\"meta\":{\"assignee\":null,\"sender\":{\"phone_number\":\"+5541988887777\"}}},\"sender\":{\"phone_number\":\"+5541988887777\"},\"attachments\":[]}",
+      "_assinar": "segredo-de-teste"
+    }
+  ],
+  "ate": "Mensagem nova do paciente?",
+  "_espera": [
+    "Seguir? [saída 0]",
+    "Avisar (assinatura)? [saída 1]",
+    "Mensagem nova do paciente? [saída 0]",
+    "\"ok\":1"
+  ],
+  "_nao_espera": [
+    "Notificar (assinatura do Chatwoot)"
+  ],
+  "_depois_sql": "SELECT chave, valor FROM estado_workflows WHERE workflow = '10_assinatura'"
+}

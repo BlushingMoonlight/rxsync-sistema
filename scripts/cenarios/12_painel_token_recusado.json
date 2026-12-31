@@ -1,0 +1,24 @@
+{
+  "_sobre": "Workflow 12 (DEC-212, sql/100): pedido do painel só com o token do link no corpo, sem a sessão. Esperado: recusado com \"entrar\"; a clínica não é lida. (antes: psql -f scripts/cenarios/10_pagamento_dados.sql)",
+  "inicio": "Webhook (painel)",
+  "itens": [
+    {
+      "body": {
+        "acao": "status",
+        "token": "PAGGESTAOPAGGESTAOPAGGESTAO1",
+        "dados": {}
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026"
+      }
+    }
+  ],
+  "ate": "Validar pedido",
+  "_espera": [
+    "\"entrar\":true",
+    "Entre no painel com o seu e-mail e a senha"
+  ],
+  "_nao_espera": [
+    "\"cliente_id\":\"pag-ges\""
+  ]
+}

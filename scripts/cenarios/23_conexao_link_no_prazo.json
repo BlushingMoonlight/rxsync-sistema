@@ -1,0 +1,33 @@
+{
+  "_sobre": "Workflow 23 (DEC-094, sql/040): link do onboarding de quem ainda não foi ao ar, dentro dos 7 dias, com o WhatsApp desconectado. Esperado: chega ao \"Pegar QR\". (antes: psql -f scripts/cenarios/23_conexao_dados.sql)",
+  "inicio": "Webhook",
+  "itens": [
+    {
+      "body": {
+        "acao": "qr",
+        "token": "CnxPreabcdefghijkmnopqrstuvw"
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-real-ip": "10.0.0.1"
+      }
+    }
+  ],
+  "simular": {
+    "Estado (link)": [
+      {
+        "instance": {
+          "instanceName": "x",
+          "state": "close"
+        }
+      }
+    ]
+  },
+  "_espera": [
+    "Pegar QR"
+  ],
+  "_nao_espera": [
+    "venceu",
+    "não é mais válido"
+  ]
+}

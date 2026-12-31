@@ -1,0 +1,26 @@
+{
+  "_sobre": "Workflow 04 · nível 3 (DEC-095): digitar a senha de novo (senha certa). Esperado: ok e senha_em de agora. (antes: psql -f scripts/cenarios/04_central_dados.sql -c \"UPDATE central_sessoes SET senha_em = now() - interval '13 hours'\")",
+  "_espera": [
+    "\"ok\":true"
+  ],
+  "_depois_sql": "SELECT senha_em > now() - interval '1 minute' AS agora FROM central_sessoes",
+  "inicio": "Webhook (central)",
+  "itens": [
+    {
+      "body": {
+        "acao": "senha_reconfirmar",
+        "dados": {
+          "senha": "senha-de-teste-123"
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "user-agent": "Mozilla/5.0 (iPad; CPU OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Version/18.0 Mobile/15E148 Safari/604.1",
+        "x-rxsync-aparelho": "iPad",
+        "x-real-ip": "10.0.0.1",
+        "x-rxsync-sessao": "1111111111111111111111111111111111111111111111111111111111111111"
+      }
+    }
+  ],
+  "seguir": true
+}

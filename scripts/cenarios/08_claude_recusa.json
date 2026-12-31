@@ -1,0 +1,77 @@
+{
+  "_sobre": "Workflow 08 (DEC-321): o Claude recusa (stop_reason \"refusal\"). Esperado: a mensagem não vai à OpenAI; o aviso da recusa sai (sem a conversa) e o 08 para com erro, que o workflow que chamou trata como falha da IA. Dados inventados. (antes: psql -c \"UPDATE central_config SET valor = 'SIM' WHERE chave = 'ia_claude_interna'\")",
+  "inicio": "Pedido de outro workflow",
+  "ate": "Devolver a resposta",
+  "itens": [
+    {
+      "origem": "06",
+      "cliente_id": "",
+      "pedido": {
+        "messages": [
+          {
+            "role": "system",
+            "content": "Instruções fixas inventadas da assistente."
+          },
+          {
+            "role": "system",
+            "content": "O QUE VALE SÓ PARA ESTA MENSAGEM\nAgora: segunda, 10:00."
+          },
+          {
+            "role": "user",
+            "content": "Quais telas existem?"
+          }
+        ],
+        "tools": [
+          {
+            "type": "function",
+            "function": {
+              "name": "ler",
+              "description": "Lê uma tela.",
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "tela": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "tela"
+                ]
+              }
+            }
+          }
+        ],
+        "tool_choice": "auto",
+        "reasoning_effort": "none"
+      },
+      "estado": {
+        "volta": 0
+      }
+    }
+  ],
+  "mostrar_corpo_http": true,
+  "seguir": true,
+  "simular": {
+    "Perguntar ao Claude": [
+      {
+        "statusCode": 200,
+        "body": {
+          "model": "claude-sonnet-5-5",
+          "stop_reason": "refusal",
+          "content": [],
+          "usage": {
+            "input_tokens": 50,
+            "output_tokens": 0
+          }
+        }
+      }
+    ]
+  },
+  "_espera": [
+    "O Claude recusou uma resposta",
+    "IA (08): o Claude recusou a resposta"
+  ],
+  "_nao_espera": [
+    "api.openai.com"
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "_sobre": "Workflow 29 (sql/051): a equipe já tem 3 pessoas (2 do cadastro + 1 convidada antes). Esperado: o quarto convite é recusado. (antes: psql -f scripts/cenarios/29_painel_dados.sql -f scripts/cenarios/29_equipe_dados.sql -c \"INSERT INTO painel_usuarios (cliente_id, email, papel) VALUES ('CLI-PNL-A', 'terceira@clinica-a.test', 'equipe')\")",
+  "inicio": "Webhook",
+  "itens": [
+    {
+      "body": {
+        "acao": "equipe_convidar",
+        "dados": {
+          "email": "quarta@clinica-a.test"
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "user-agent": "Mozilla/5.0 (iPad; CPU OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Safari/605.1.15",
+        "x-rxsync-aparelho": "iPad",
+        "x-real-ip": "10.0.0.9",
+        "x-rxsync-painel": "abababababababababababababababababababababababababababababababab"
+      }
+    }
+  ],
+  "simular": {
+    "Mandar código por e-mail": [
+      {
+        "id": "email-simulado"
+      }
+    ],
+    "Mandar aviso por e-mail": [
+      {
+        "id": "email-simulado"
+      }
+    ],
+    "Notificar (entrada do painel)": [
+      {
+        "ok": true
+      }
+    ]
+  },
+  "_espera": [
+    "\"ok\":false",
+    "A equipe já tem 3 pessoas",
+    "\"n\":\"0\""
+  ],
+  "_depois_sql": "SELECT count(*) AS n FROM painel_usuarios WHERE email = 'quarta@clinica-a.test'"
+}

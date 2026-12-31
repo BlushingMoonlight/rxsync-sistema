@@ -1,0 +1,46 @@
+{
+  "_sobre": "Workflow 29: a lembrança anterior chega de OUTRO tipo de aparelho (Mac). Esperado: é cópia: o aparelho é desligado, a página recebe \"esquecer\" e o dono recebe um e-mail. (antes: psql -f scripts/cenarios/29_painel_dados.sql)",
+  "inicio": "Webhook",
+  "itens": [
+    {
+      "body": {
+        "acao": "retomar",
+        "dados": {
+          "lembranca": "c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1"
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "user-agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 Safari/605.1.15",
+        "x-rxsync-aparelho": "Mac",
+        "x-real-ip": "10.0.0.9"
+      }
+    }
+  ],
+  "simular": {
+    "Mandar código por e-mail": [
+      {
+        "id": "email-simulado"
+      }
+    ],
+    "Mandar aviso por e-mail": [
+      {
+        "id": "email-simulado"
+      }
+    ],
+    "Notificar (entrada do painel)": [
+      {
+        "ok": true
+      }
+    ]
+  },
+  "_espera": [
+    "\"esquecer\":true",
+    "Mandar aviso por e-mail",
+    "\"motivo_fim\":\"copia\""
+  ],
+  "_nao_espera": [
+    "\"sessao\""
+  ],
+  "_depois_sql": "SELECT motivo_fim FROM painel_aparelhos"
+}

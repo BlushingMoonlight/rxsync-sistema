@@ -1,0 +1,27 @@
+{
+  "_sobre": "Workflow 01 (sql/298, DEC-520): a cópia do banco atrasada entra na fila e sai num e-mail só, direto pelo Resend, para a caixa dos alertas; com o id do envio, a linha fecha. O 02 não participa. (antes: psql -c \"SELECT rx_central_aviso_gravar('alertas', 'copia_banco', '', 'Cópia atrasada (inventada)', '')\")",
+  "inicio": "A cada 2 minutos (e-mail de emergência)",
+  "itens": [
+    {}
+  ],
+  "mostrar_corpo_http": true,
+  "simular": {
+    "Mandar e-mail de emergência": [
+      {
+        "id": "envio-inventado"
+      }
+    ]
+  },
+  "_espera": [
+    "Mandar e-mail de emergência",
+    "alertas@duartecavalheiro.com",
+    "A cópia de segurança do banco atrasou",
+    "Banco depois: [{\"tipo\":\"copia_banco\",\"situacao\":\"mandado\"}]"
+  ],
+  "_nao_espera": [
+    "❌ Erro",
+    "sub-workflow 02",
+    "Cópia atrasada (inventada)"
+  ],
+  "_depois_sql": "SELECT tipo, situacao FROM aviso_saida"
+}

@@ -1,0 +1,23 @@
+{
+  "_sobre": "Workflow 20, a checagem de e-mail saiu (#70, opção a do Jean): o pedido antigo do site (acao checar_email) é recusado e não responde se o e-mail é cliente.",
+  "inicio": "Webhook",
+  "itens": [
+    {
+      "body": {
+        "acao": "checar_email",
+        "email": "qualquer@clinica.test"
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-forwarded-for": "200.100.50.25"
+      }
+    }
+  ],
+  "ate": "Responder",
+  "_espera": [
+    "Ação não aceita"
+  ],
+  "_nao_espera": [
+    "existe"
+  ]
+}

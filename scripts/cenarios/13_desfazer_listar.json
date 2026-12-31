@@ -1,0 +1,25 @@
+{
+  "_sobre": "Workflow 13 (DEC-326, sql/173): ao abrir a conversa (depois de recarregar a página, ou outra pessoa da equipe), o painel pede a lista do que ainda dá para desfazer (desfazer = \"listar\"). Esperado: sem IA e sem o limite; a mudança confirmada e gravada há pouco, com o número e a hora. (antes: psql -f scripts/cenarios/29_painel_dados.sql -f scripts/cenarios/13_ajustes_dados.sql -c \"SELECT rx_assistente_ajuste_propor('CLI-PNL-A', repeat('ab', 32), 'rodada-aaaa-0001', 'salvar', jsonb_build_object('servicos', 'Consulta e limpeza de pele'), 'Serviços e consultas (Assistente › Sua clínica)', 'Consulta dermatológica', 'Consulta e limpeza de pele'); UPDATE assistente_propostas SET id = 9001 WHERE cliente_id = 'CLI-PNL-A'; SELECT rx_assistente_ajuste_confirmar('CLI-PNL-A', repeat('ab', 32), 'rodada-bbbb-0002'); UPDATE cadastro SET servicos = 'Consulta e limpeza de pele' WHERE cliente_id = 'CLI-PNL-A'; SELECT rx_assistente_ajuste_gravada('CLI-PNL-A', '9001', 'confirmar', true)\")",
+  "inicio": "Webhook (assistente)",
+  "itens": [
+    {
+      "body": {
+        "desfazer": "listar"
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-rxsync-painel": "abababababababababababababababababababababababababababababababab"
+      }
+    }
+  ],
+  "ate": "Responder a lista do Desfazer",
+  "mostrar_corpo_http": true,
+  "_espera": [
+    "\"desfazer_lista\":[{\"proposta\":\"9001\",\"o_que\":\"Serviços e consultas (Assistente › Sua clínica)\",\"quando\":\"hoje às "
+  ],
+  "_nao_espera": [
+    "Uso do dono hoje",
+    "Perguntar à IA",
+    "Pedir o desfazer"
+  ]
+}

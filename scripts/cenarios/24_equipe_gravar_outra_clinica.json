@@ -1,0 +1,31 @@
+{
+  "_sobre": "Workflow 24 (sql/051): a gravação recusa uma linha de outra clínica que não a da sessão. (antes: psql -f scripts/cenarios/29_painel_dados.sql -f scripts/cenarios/29_equipe_dados.sql)",
+  "inicio": "Só a linha",
+  "fixos": {
+    "Porteiro": [
+      {
+        "acao": "salvar",
+        "sessao": "abababababababababababababababababababababababababababababababab",
+        "token": ""
+      }
+    ],
+    "Validar e montar": [
+      {
+        "ok": true,
+        "linha": {
+          "cliente_id": "CLI-PNL-N",
+          "servicos": "invasão"
+        }
+      }
+    ]
+  },
+  "itens": [
+    {}
+  ],
+  "ate": "Atualizar cadastro",
+  "_espera": [
+    "não é da clínica da sessão",
+    "\"servicos\":\"\""
+  ],
+  "_depois_sql": "SELECT servicos FROM cadastro WHERE cliente_id = 'CLI-PNL-N'"
+}

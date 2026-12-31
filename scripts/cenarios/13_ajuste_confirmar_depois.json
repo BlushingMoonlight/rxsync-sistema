@@ -1,0 +1,29 @@
+{
+  "_sobre": "Workflow 13 (DEC-209): a pessoa respondeu \"sim\" na mensagem seguinte (outra rodada). Esperado: a proposta é entregue ao 24 como o \"salvar\" do painel, com o código de uso único, a clínica do \"Achar cliente\" e a origem \"assistente\" (fica no registro como \"pelo assistente de gestão\"); a proposta fica confirmada. (antes: psql -f scripts/cenarios/29_painel_dados.sql -f scripts/cenarios/13_ajustes_dados.sql -c \"SELECT rx_assistente_ajuste_propor('CLI-PNL-A', repeat('ab', 32), 'rodada-aaaa-0001', 'salvar', jsonb_build_object('servicos', 'Consulta e limpeza de pele'), 'Serviços e consultas', 'Consulta dermatológica', 'Consulta e limpeza de pele')\")",
+  "inicio": "Ferramenta do assistente",
+  "itens": [
+    {
+      "acao": "confirmar_ajuste",
+      "dados": {},
+      "cliente_id": "CLI-PNL-A",
+      "sessao": "abababababababababababababababababababababababababababababababab",
+      "ip": "",
+      "nav": "",
+      "rodada": "rodada-bbbb-0002"
+    }
+  ],
+  "ate": "Executar no painel",
+  "_espera": [
+    "\"acao\":\"salvar\"",
+    "\"dados\":{\"servicos\":\"Consulta e limpeza de pele\"}",
+    "\"origem\":\"assistente\"",
+    "\"cliente_id\":\"CLI-PNL-A\"",
+    "x-rxsync-painel",
+    "confirmada:salvar:"
+  ],
+  "_nao_espera": [
+    "aberta:"
+  ],
+  "_depois_sql": "SELECT (SELECT servicos FROM cadastro WHERE cliente_id = 'CLI-PNL-A') AS servicos, (SELECT string_agg(situacao || ':' || acao || ':' || dados::text, ';' ORDER BY id) FROM assistente_propostas) AS propostas",
+  "mostrar_corpo_http": true
+}
