@@ -477,3 +477,4 @@ nunca o arquivo inteiro. "ver" aponta as decisões que completam ou substituem u
 - [DEC-537](decisoes.md#dec-537) O código da clínica nova passa do CLI-999 sem cortar: no mínimo 3 algarismos, mais quando precisar (`sql/313`) · mapa: banco
 - [DEC-538](decisoes.md#dec-538) Duas confirmações do mesmo WhatsApp no mesmo instante, com e-mails diferentes, não criam duas contas de teste: uma por vez, com trava pelo número (`sql/314`) · mapa: banco
 - [DEC-539](decisoes.md#dec-539) A Política v47: o cadastro iniciado e não concluído fica até 12 meses depois da última mudança, como o 03 já faz, e a pessoa pode pedir para apagar antes (`sql/315`) · mapa: banco, funcionalidades, site
+- [DEC-540](decisoes.md#dec-540) Os workflows prontos para o n8n 3: o "uma vez para cada item" fica, e nenhum nó de duas saídas usa o "Always Output Data" (o 23) · mapa: clientes
