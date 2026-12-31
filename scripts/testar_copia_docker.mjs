@@ -38,7 +38,7 @@ const HOJE = `services:
       retries: 5
 
   n8n:
-    image: docker.n8n.io/n8nio/n8n:2.40.5
+    image: docker.n8n.io/n8nio/n8n:3.7.9
     restart: unless-stopped
     environment:
       - DB_TYPE=postgresdb
