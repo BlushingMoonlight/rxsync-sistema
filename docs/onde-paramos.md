@@ -133,7 +133,8 @@ este resumo divergir delas, valem elas. As decisões, uma linha cada, estão no 
 - **Os fatos da RXSync para a Maria** (DEC-527): os 18 que ela usa (a oferta, a agenda, os links, a conexão) saem do `maria/conhecimento.md`,
   conferidos em todo PR. A Action "Publicar na Maria" se prova só pelo GitHub, sem segredo, e a rodada do dia confere que a porta dela responde (DEC-529).
 - **O "pare" e o "esquecer" atrasados** (DEC-530, `sql/307`): apagam só o que é de antes do pedido; quem voltou pelo site depois fica, só com o dono.
-- **Os workflows prontos para o n8n 3** (DEC-540): os 38 publicam na 2.40.5 e na 3.7.9; só o 23 precisou de acerto. A versão no ar não mudou.
+- **Os workflows prontos para o n8n 3** (DEC-540): os 38 publicam na 2.40.5 e na 3.7.9; só o 23 precisou de acerto.
+- **A troca para o n8n 3 ensaiada** com o Postgres 17 e a volta atrás (DEC-541): o passo a passo é o [plano](planos/2026-12-31-n8n-3.md).
 
 ## O projeto no Dokploy (30/12/2026)
 

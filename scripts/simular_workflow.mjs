@@ -10,8 +10,8 @@
 //   - IF e Switch decidem item por item, e cada item segue pela sua saída.
 //   - Repetir por lotes (Loop Over Items) solta um lote por volta e, no fim, tudo pela saída "done";
 //   - "Não fazer nada" (noOp, como o "Ainda não, tenta depois" do 23) passa os itens adiante: a volta do laço roda.
-// A ordem é a do n8n 2.x com "executionOrder": "v1" (todos os workflows; DEC-360, conferida no n8n-core 2.40.3, o da
-// produção, e no 2.50.9): uma pilha. Quando um nó liga a dois ou mais, o de cima no desenho (menor y; no empate, o da
+// A ordem é a do n8n 2.x com "executionOrder": "v1" (todos os workflows; DEC-360, conferida no n8n-core 2.40.3 e
+// no 2.50.9, e igual no 3.7.5, o do n8n 3): uma pilha. Quando um nó liga a dois ou mais, o de cima no desenho (menor y; no empate, o da
 // esquerda) roda primeiro e INTEIRO, até o fim do ramo, antes do outro (depth-first). Ramo de saída sem item não roda.
 // O Postgres que "Executar consulta" (executeQuery) roda uma consulta que não é só SELECT e não devolve linha solta um
 // item {success: true}, como o n8n (o isSelectQuery do nó, versão 2.3 em diante): no lote "single" (o padrão), um item
@@ -171,7 +171,7 @@ function avaliar(expr, json, input) {
   const m = s.match(/^\{\{([\s\S]*)\}\}$/);
   return m && !/\}\}[\s\S]*\{\{/.test(m[1]) ? roda(m[1]) : s.replace(/\{\{([\s\S]*?)\}\}/g, (_, c) => String(roda(c)));
 }
-// A consulta do nó Postgres como o n8n monta (executeQuery do n8n-nodes-base 2.40.2, o da produção; DEC-495): com "=" na
+// A consulta do nó Postgres como o n8n monta (executeQuery do n8n-nodes-base 2.40.2, igual no 3.7.6 para o nó na versão 2.5, a daqui; DEC-495): com "=" na
 // frente, a expressão inteira é avaliada; depois, cada {{ }} que estiver no texto é trocado com o replace do JavaScript,
 // que lê $', $&, $`, $$ e $< no valor como padrões especiais, e não como texto. Não troque por uma função: a consulta com um
 // desses padrões tem de quebrar aqui como quebra na produção.
@@ -206,7 +206,7 @@ const empilhar = (pilha, nome, porSaida) => {
   novos.sort((a, b) => (a.pos[1] < b.pos[1] ? 1 : a.pos[1] > b.pos[1] ? -1 : a.pos[0] > b.pos[0] ? -1 : 0));
   for (const x of novos) pilha.unshift(x.par);
 };
-// O isSelectQuery do nó Postgres (n8n-nodes-base 2.40.2 e 2.50.9): tira textos e comentários, separa por ";" e confere
+// O isSelectQuery do nó Postgres (n8n-nodes-base 2.40.2, 2.50.9 e 3.7.6): tira textos e comentários, separa por ";" e confere
 // que o comando de cada parte, fora dos parênteses (o WITH ... UPDATE é UPDATE), é SELECT. Sem nenhuma parte, conta como SELECT.
 function ehSelect(q) {
   let o = '', i = 0; const t = String(q);

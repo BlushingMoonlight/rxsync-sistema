@@ -267,7 +267,7 @@ olhou os 34 e-mails no Gmail e no Outlook. **Sem teste:** o texto das mensagens 
 | Google Search Console | o site no Google | o TXT `google-site-verification` do domínio e o `sitemap.xml` | P01 |
 | BrasilAPI | CEP e CNPJ no contratar | `contratar.html` | P01 |
 | GitHub | o site (Pages), as Actions, o OIDC do 00, a coleta do 05 | segredos das Actions (`N8N_URL` e os outros) | P17, P13 |
-| Servidor (Hostinger em São Paulo, Dokploy) | n8n, Postgres, Chatwoot, Evolution | as variáveis do n8n (`WEBHOOK_URL`, `N8N_EDITOR_BASE_URL`, `EXECUTIONS_DATA_*`) | P17 |
+| Servidor (Hostinger em São Paulo, Dokploy) | n8n, Postgres, Chatwoot, Evolution | as variáveis do n8n (`N8N_WEBHOOK_URL`, que na 2.40.5 é `WEBHOOK_URL`, `N8N_EDITOR_BASE_URL`, `EXECUTIONS_DATA_*`) | P17 |
 | Domínio e DNS (`rxsync.com.br`, o `CNAME` do site, `sslip.io` do n8n) | os endereços | `CNAME`; os registros que não se apagam (DEC-514, `docs/inventario.md`); o endereço fixo do n8n (DEC-052) | P17 |
 
 Os lugares fora do código que guardam o endereço do n8n estão no [inventário](../inventario.md), "Quem chama o n8n de
