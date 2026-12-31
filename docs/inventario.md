@@ -128,8 +128,7 @@ antigos, e o código do Google Analytics) é público de propósito.
 ## Onde fica cada serviço
 
 Tudo mora no projeto `rxsync` do Dokploy, com três serviços (`n8n`, `evolution` e `chatwoot`), no mesmo servidor.
-Esperam ser apagados até 10/01/2027 o `rxsync-sistema-antigo` (GitHub, arquivado) e o `rxsync-antigo` (Dokploy, parado; com os volumes e a pasta das cópias, para
-a exclusão pedida nesse tempo caber nos 30 dias da Política).
+O `rxsync-sistema-antigo` (GitHub) e o `rxsync-antigo` (Dokploy) foram apagados pelo Jean em 31/12/2026.
 
 Conferido pelo Jean em 22/10/2026 (#105, J-34): os serviços estão na **Hostinger, em
 São Paulo** (o VPS do IP 187.127.49.110), no mesmo servidor, administrados pelo Dokploy. Bate com a Política v18 (seção 6)
