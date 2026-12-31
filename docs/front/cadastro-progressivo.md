@@ -17,7 +17,7 @@ fora os números da clínica; as duas bases na Política. O código é o CP-2 em
 o D6, saiu antes do CP-3 (DEC-283), com as diferenças da seção 5; o CP-3, o D1 a D4, saiu depois (DEC-285,
 `sql/138`).
 
-**A prancheta** (saiu do repositório do site quando o código ficou pronto): `_pranchetas/cadastro.html` no `rxsync` (a pasta começa com "_", então o GitHub Pages não a publica),
+**A prancheta** (saiu do repositório do site quando o código ficou pronto): `_pranchetas/cadastro.html` no `rxsync-website` (a pasta começa com "_", então o GitHub Pages não a publica),
 com o `tokens.css` e o estilo do painel (`painel/fonte/estilo.css`): nenhuma cor, tamanho ou peso novo; as poucas regras
 próprias da prancheta só usam os tokens. As fotos são do `scripts/fotos/prancheta_fotos.mjs` de lá e ficam em
 [`fotos/cadastro/`](fotos/cadastro/). A clínica, as pessoas, os e-mails e os telefones são inventados.
@@ -179,9 +179,9 @@ lateral do painel, que não muda; o QR do D4 é uma ilustração. As fotos de 82
 | PR | O quê (resumo; o detalhe está na seção 4 do plano) |
 | --- | --- |
 | CP-2 (`rxsync-sistema`) | o SQL e o 20: a conta nasce do D1 (nome, e-mail, WhatsApp da clínica, o aceite com a versão, a hora, o IP e o navegador), em "Em teste", sem plano e com o Gestão liberado; o código do e-mail (6 dígitos, 15 minutos, o reenvio com espera, o limite de tentativas); um teste por número de WhatsApp; o mínimo grava no lugar das respostas do onboarding; os eventos do código pedido e usado |
-| CP-3 (`rxsync` e `rxsync-sistema`) | **saiu** (DEC-285, `sql/138`): o contratar novo (D1 e D2) e o painel com o D3 e o D4 no primeiro acesso; o dicionário com os nomes novos (seção 2); a lista de caminhos gravada de novo; a Política |
-| CP-4 (`rxsync-sistema` e `rxsync`) | **saiu** (DEC-283, `sql/137`): o D6 em Conta › Plano e pagamento: o plano, o CPF ou CNPJ com a consulta pública, o CEP, o número, o titular e a Implantação completa; a cobrança no Asaas só daí. Diferenças da prancheta: três ciclos (os do contratar de hoje), a primeira cobrança no último dia do teste (como o 30 já faz, Q-CP4-1, DEC-284) e o botão só depois do go-live (Q-CP4-2) |
-| CP-5 (`rxsync-sistema` e `rxsync`) | **saiu** (DEC-301, `sql/151`): o D3 ganha o responsável técnico (o nome, o registro no conselho e a declaração, a cláusula 9.2) e, ao cadastro antigo sem o número, o WhatsApp da clínica; o D5 mostra nos "Primeiros passos" uma linha "Próximo passo" com o primeiro assunto que falta, na ordem da seção 3 do plano (1 toque até a tela onde ele mora); o cadastro antigo entra no D3 ou no D4, no passo em que parou (sem o "‹ Sobre a clínica" para quem mandou o onboarding); o 21 libera o painel; o `onboarding.html` e o `conectar.html` só levam ao painel. Fica para um PR com o 10: o pedido da assistente em "Precisa de você" quando ela não soube responder (a foto d5-lacuna) |
+| CP-3 (`rxsync-website` e `rxsync-sistema`) | **saiu** (DEC-285, `sql/138`): o contratar novo (D1 e D2) e o painel com o D3 e o D4 no primeiro acesso; o dicionário com os nomes novos (seção 2); a lista de caminhos gravada de novo; a Política |
+| CP-4 (`rxsync-sistema` e `rxsync-website`) | **saiu** (DEC-283, `sql/137`): o D6 em Conta › Plano e pagamento: o plano, o CPF ou CNPJ com a consulta pública, o CEP, o número, o titular e a Implantação completa; a cobrança no Asaas só daí. Diferenças da prancheta: três ciclos (os do contratar de hoje), a primeira cobrança no último dia do teste (como o 30 já faz, Q-CP4-1, DEC-284) e o botão só depois do go-live (Q-CP4-2) |
+| CP-5 (`rxsync-sistema` e `rxsync-website`) | **saiu** (DEC-301, `sql/151`): o D3 ganha o responsável técnico (o nome, o registro no conselho e a declaração, a cláusula 9.2) e, ao cadastro antigo sem o número, o WhatsApp da clínica; o D5 mostra nos "Primeiros passos" uma linha "Próximo passo" com o primeiro assunto que falta, na ordem da seção 3 do plano (1 toque até a tela onde ele mora); o cadastro antigo entra no D3 ou no D4, no passo em que parou (sem o "‹ Sobre a clínica" para quem mandou o onboarding); o 21 libera o painel; o `onboarding.html` e o `conectar.html` só levam ao painel. Fica para um PR com o 10: o pedido da assistente em "Precisa de você" quando ela não soube responder (a foto d5-lacuna) |
 
 ## 6. O que fica de fora deste desenho
 

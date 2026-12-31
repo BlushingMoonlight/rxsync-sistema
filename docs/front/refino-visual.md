@@ -4,7 +4,7 @@ O que é: a pesquisa e a proposta para dar ao site, ao painel e à Central o aca
 (confiança, cuidado, seriedade médica, simplicidade). Para quem: o Jean (que aprova) e a sessão que aplica, uma etapa
 por vez. O Jean respondeu as 10 perguntas e decidiu o **plano enxuto** em 12/12/2026 (DEC-367, seção 7): só os
 acabamentos necessários, bons e fáceis. A **etapa 0 saiu** (o Âncora refinado no `tokens.css`, a Figtree fora e o
-conferidor de SEO e velocidade na CI do `rxsync`), e a **etapa 1 saiu** (a página inicial no Âncora, sem paleta
+conferidor de SEO e velocidade na CI do `rxsync-website`), e a **etapa 1 saiu** (a página inicial no Âncora, sem paleta
 própria), a **etapa 2 saiu** (as outras páginas e o modelo dos guias), a **etapa 3 saiu** (o painel da clínica) e a
 **etapa 4 saiu** (a Central, a limpeza final e o `metodo.md` no estado de depois): o **acabamento está concluído**
 (seção 8). O estado do WhatsApp repetido em Hoje ficou como está, por decisão do Jean (o 2º passo do tour aponta para
@@ -13,16 +13,16 @@ ele).
 **Isto é ajuste fino do design atual, não redesenho.** Os mesmos textos, as mesmas seções, a mesma ordem, os mesmos
 endereços, as mesmas funções, os mesmos moldes (A a H) e a mesma árvore. Muda só o acabamento: tipografia, escala,
 espaço, cor, borda e raio, sombra, ícones, estados, foco e movimento. O Âncora continua sendo **um sistema só** para os
-três; a proposta foi uma evolução dele (as pranchetas `rxsync/_pranchetas/refino/` saíram na limpeza da etapa 4).
+três; a proposta foi uma evolução dele (as pranchetas `_pranchetas/refino/` saíram na limpeza da etapa 4).
 
 - Data: 12/12/2026 (horário de Brasília). "Lido" = a página abriu e eu li o trecho citado; "não abriu" = está listado
   na seção 1.9. Nada de número, estudo ou nome inventado; fonte sem data fica sem data.
 - Método: `docs/front/metodo.md` (fluxo, encaixe, só então o visual). O fluxo de cada tela aparece aqui como
   diagnóstico (seção 5) e é conferido de novo dentro da etapa dela. Parte da pesquisa já existia e não foi refeita: `pesquisa-design.md` (concorrentes, WCAG
   2.2, Apple, Material, GOV.UK, Atlassian, NN/g, regras do CFM); aqui entra o que faltava para o **acabamento**.
-- Pranchetas: `rxsync/_pranchetas/refino-site-inicio.html`, `refino-painel-hoje.html`, `refino-central-hoje.html` (cada
+- Pranchetas: `_pranchetas/refino-site-inicio.html`, `refino-painel-hoje.html`, `refino-central-hoje.html` (cada
   uma com "hoje" e "refinado" lado a lado), mais `_pranchetas/refino/*.css` (a proposta em CSS); saíram na limpeza da
-  etapa 4, com o acabamento já aplicado (estavam no histórico do git do `rxsync`, apagado depois de 29/12/2026, DEC-514). Capturas (390, 820 e 1024 px, dados
+  etapa 4, com o acabamento já aplicado. Capturas (390, 820 e 1024 px, dados
   inventados): ficavam no ramo `capturas-refino-visual`, que saiu em 27/12/2026.
 
 ## 1. A pesquisa, com as fontes
@@ -152,7 +152,7 @@ contraste, "Reduzir movimento", cartão sem sombra.
 
 ## 3. A proposta: o Âncora refinado
 
-Arquivos: `rxsync/_pranchetas/refino/tokens.css` (os tokens), `painel.css`, `central.css`, `site.css`. "Base" diz de
+Arquivos: `_pranchetas/refino/tokens.css` (os tokens), `painel.css`, `central.css`, `site.css`. "Base" diz de
 onde vem: **P** = pesquisa da seção 1; **V** = decisão de acabamento conferida só nas pranchetas (o Jean aprova pela foto).
 
 ### 3.1 Tokens
@@ -201,7 +201,7 @@ Texto, ordem das seções, títulos, descrições, dados estruturados, canonical
 
 ## 4. As pranchetas (saíram na etapa 4)
 
-- `rxsync/_pranchetas/refino-site-inicio.html` (a home de hoje ao lado da mesma página com o refino injetado; precisa
+- `_pranchetas/refino-site-inicio.html` (a home de hoje ao lado da mesma página com o refino injetado; precisa
   ser aberta por servidor), `refino-painel-hoje.html` e `refino-central-hoje.html` (as telas Hoje com dados inventados).
 - Todas com `noindex, nofollow`, fora do sitemap, só com textos que já existem. Sem parâmetro mostram "hoje" e
   "refinado" lado a lado; `?v=hoje` e `?v=novo` mostram uma versão só.
@@ -234,7 +234,7 @@ depois é só o acabamento (e, se o Jean quiser unificar o nome do botão, é mu
 
 ## 6. Como aplicar sem arriscar o SEO (e a nota de velocidade)
 
-Saiu na etapa 0 (DEC-367; o detalhe no `docs/mapa/site.md`, "Visual e identidade"): o `scripts/conferir/seo.mjs` do `rxsync`, a
+Saiu na etapa 0 (DEC-367; o detalhe no `docs/mapa/site.md`, "Visual e identidade"): o `scripts/conferir/seo.mjs` do `rxsync-website`, a
 referência `scripts/dados/seo_referencia.json` e a Action "SEO e velocidade". O desenho era este: uma **conferência automática
 antes e depois**: extrai de cada
 página o `<title>`, a descrição, o canonical, os `robots`, os dados estruturados (JSON-LD), a lista de títulos h1 a h3
@@ -278,7 +278,7 @@ conferidor de SEO incluído) e a conferência do fluxo das telas dela.
 | 3 | o painel: o botão flutuante sem cobrir conteúdo, o estado do WhatsApp sem repetir no Hoje; depois do código do arrastar para remarcar (DEC-363) | **concluída**, menos o estado do WhatsApp repetido (decisão do Jean, etapa 4) |
 | 4 | a Central (o valor em reais sem quebrar a 390 px, só o contador do Hoje vermelho), a limpeza final (o CSS sem uso, as pranchetas e o ramo `capturas-refino-visual` fora) e o `metodo.md` no estado de depois | **concluída**; o estado do WhatsApp repetido em Hoje fica como está (decisão do Jean: o 2º passo do tour aponta para ele) |
 
-**O que a etapa 1 fez (13/12/2026, `rxsync`):**
+**O que a etapa 1 fez (13/12/2026, `rxsync-website`):**
 
 - **A paleta:** o `index.html` carrega o `assets/ancora/tokens.css` (no lugar do `fontes.css`, com a Inter só em 400,
   500 e 600) e o `<style>` dele foi reescrito só com as variáveis do Âncora: as cores, os 8 tamanhos de letra (o título
@@ -296,7 +296,7 @@ conferidor de SEO incluído) e a conferência do fluxo das telas dela.
   faz, painel, segurança, preços, dúvidas e chamada final (a ordem da P7), uma chamada só (os nomes do botão seguem
   como estão: unificar saiu do plano). O conferidor de SEO ficou "tudo igual".
 
-**O que a etapa 2 fez (13/12/2026, `rxsync`):**
+**O que a etapa 2 fez (13/12/2026, `rxsync-website`):**
 
 - **As outras páginas:** Preços, o Painel da clínica e a página do anúncio com o título no display do Âncora (34 a 48
   px, com o espaço entre letras do display), o preço em 32 px (era 40), os tamanhos em `rem` da página do anúncio na
@@ -320,7 +320,7 @@ conferidor de SEO incluído) e a conferência do fluxo das telas dela.
   `teste.html` (páginas de uso, fora do sitemap, com a paleta própria), os Termos antigos (v1 a v15, que não mudam) e o
   CSS do Tailwind guardado (`privacidade.css` e `termos-2026-10-v3.css`), coberto pelo `site.css`.
 
-**O que a etapa 3 fez (13/12/2026, `rxsync`):**
+**O que a etapa 3 fez (13/12/2026, `rxsync-website`):**
 
 - **Só o Âncora:** o `painel/fonte/estilo.css` usa só as variáveis do `tokens.css`: os 16 tamanhos de letra escritos em
   px (12 e 16) viraram `--t-peq` e `--t-corpo`, e o `verificar_site.mjs` tirou o painel das exceções (tamanho à mão
@@ -341,7 +341,7 @@ conferidor de SEO incluído) e a conferência do fluxo das telas dela.
   `painel_prints.mjs`), ficam no artefato da Action "SEO e velocidade", que as faz quando o painel muda. O painel ficou
   em 394,9 KB (o limite é 400).
 
-**O que a etapa 4 fez na Central (13/12/2026, `rxsync`):**
+**O que a etapa 4 fez na Central (13/12/2026, `rxsync-website`):**
 
 - **Só o Âncora:** o `central/fonte/estilo.css` e o `estilo_assistente.css` usam só as variáveis do `tokens.css`: os
   nomes próprios da Central (`--superficie-3`, `--texto-3`, `--t-11` a `--t-30`, `--r-1` a `--r-cheio`, `--nav-*`,
@@ -363,7 +363,7 @@ conferidor de SEO incluído) e a conferência do fluxo das telas dela.
   velocidade", que as faz quando a Central muda.
 - **Ficou para o fim da etapa 4:** a limpeza final e o `metodo.md` no estado de depois (feitos, abaixo).
 
-**O que a etapa 4 fez na limpeza final e no método (13/12/2026, `rxsync` e este repositório):**
+**O que a etapa 4 fez na limpeza final e no método (13/12/2026, `rxsync-website` e este repositório):**
 
 - **As páginas de uso:** o `conta-excluir.html`, o `parar-de-receber.html` e o `teste.html` carregam o `tokens.css` (no
   lugar do `fontes.css`) e o `<style>` delas usa só as variáveis do Âncora: a paleta própria (`--bg`, `--ink`,

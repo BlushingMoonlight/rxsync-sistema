@@ -3,7 +3,7 @@
 
 O problema: perto de 200 avisos sem ler na Central, e o Jean não consegue saber o que importa. Este documento é o
 passo 1 do método (o fluxo, sem visual) e a proposta. O Jean aprovou em 15/12/2026, 19h00, e ela foi construída no
-mesmo dia (DEC-404): o `sql/220` no `rxsync-sistema` e a tela Avisos da Central no `rxsync`.
+mesmo dia (DEC-404): o `sql/220` no `rxsync-sistema` e a tela Avisos da Central no `rxsync-website`.
 
 ## 1. De onde vêm os avisos hoje (o código)
 
@@ -12,7 +12,7 @@ mesmo dia (DEC-404): o `sql/220` no `rxsync-sistema` e a tela Avisos da Central 
   `sql/217`) e na indicação (`sql/148`).
 - **Nove assuntos** (categorias): Alertas, Falhas, Clientes, Financeiro, Vendas, Suporte, Painel, Sistema e Entradas, e
   o "Precisa de você" (o chamado do painel).
-- **Cerca de 90 tipos** (a lista `TIPOS` da Central, `central/fonte/04_hoje.js` do `rxsync`). Contados pelo que pedem:
+- **Cerca de 90 tipos** (a lista `TIPOS` da Central, `central/fonte/04_hoje.js` do `rxsync-website`). Contados pelo que pedem:
   - **pedem uma ação da equipe** (cerca de 45): pedido de demonstração (e o "NÃO guardado"), teste quer pagar, pedido de
     cancelamento, pedido de ajuda com a agenda, e-mail recebido, WhatsApp desconectado (enquanto não voltou), falha nova
     e falha que continua (enquanto aberta), cobrança com dados faltando ou pela metade, pagamento não identificado, erro

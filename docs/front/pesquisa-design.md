@@ -7,7 +7,7 @@ Fase 4. É só documento: nada de código, nada de prancheta.
 - Data da pesquisa: 02/12/2026 (horário de Brasília). "Acesso" nas tabelas é esta data.
 - Ponto de partida lido no repositório: `docs/front/metodo.md` (as 23 regras), `docs/front/plano.md` (P1, P7, P9, P12,
   P13), `docs/mapa/painel-novo.md` (árvore, dicionário, seção 11), `docs/mapa/site.md`, `docs/mapa/central.md`, o
-  `CLAUDE.md` do `rxsync`, o `assets/ancora/tokens.css`, o `index.html` de hoje e as fontes do painel
+  `CLAUDE.md` do `rxsync-website`, o `assets/ancora/tokens.css`, o `index.html` de hoje e as fontes do painel
   (`painel/fonte/`).
 - Regra desta pesquisa: nenhuma fonte, número, cliente ou depoimento inventado. Onde a página não abriu ou não dizia,
   está escrito "não achei" ou "não consegui abrir". Fonte sem data leva [sem data].

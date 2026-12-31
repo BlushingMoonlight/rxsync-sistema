@@ -2,7 +2,7 @@
 
 Tudo o que forma a RXSync separado por **onde mora** (a camada), para o pente fino ser feito uma camada por vez. Cada
 peça diz de que pacote do [pacotes.md](pacotes.md) ela é. Esta página é só o mapa: não aponta problema e não muda
-nada. Os prompts do pente fino de cada camada, concluído em 18/11/2026, estão no histórico do repositório anterior, em `docs/pente-fino/`.
+nada. O pente fino de cada camada terminou em 18/11/2026.
 
 **Conferido em 02/11/2026 e recontado em 18/11/2026** (retomada do pente fino, depois do `sql/102`, da DEC-214 e do
 fim do workflow 43) com o banco-modelo dos cenários (`node scripts/rodar_cenarios.mjs --modelo`), a pasta
@@ -40,7 +40,7 @@ outras camadas mostraram que não tem uso.
 Credenciais (pelo nome, como estão nos nós): `Postgres RXSync` (233 nós), `Evolution API` (25 nós em 7 workflows, contados
 em 07/12/2026; era também a senha do `/notificar`, do 02, e das ferramentas da IA do 10 e do 12: desde a DEC-296, só nos
 nós que chamam a Evolution, no 05, 10, 12, 13, 23, 25 e 31), `Chatwoot - Bot Assistente RXSync` (35), `Resend` (27), `Asaas` (25), `OpenAI account` (10),
-`Chatwoot - Admin` (9) e `Asaas webhook` (1). A `SerpAPI account`, que só a prospecção usava (DEC-224), foi apagada do n8n em 31/12/2026, com os 7 fluxos arquivados.
+`Chatwoot - Admin` (9) e `Asaas webhook` (1).
 
 | Nº | Nome | Nós | Gatilhos (webhook e horário) | Credenciais | Pacote | Cenários |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -296,7 +296,7 @@ vigentes e os caminhos. **Sem teste:** se o que o documento diz é o que o códi
 ## 8. Limpeza e organização
 
 Não tem peça própria: atravessa as camadas 1 a 7 e só vem depois delas. Remove o que a busca prova que não tem uso e
-arruma a superfície, sem mudar código nem a estrutura. O prompt, no histórico do repositório anterior, é o `docs/pente-fino/8-limpeza.md`.
+arruma a superfície, sem mudar código nem a estrutura.
 
 | O que olha | Candidatos de hoje (só o fato; a camada confere antes de remover) | Camada de onde vem |
 | --- | --- | --- |

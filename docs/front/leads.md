@@ -16,7 +16,7 @@ dia ao Jean. O `lead.atualizado` da Maria (Q-LD-2): o lado da RXSync saiu com a 
 cada lead novo (o 20, o 40 e o 41) e o lead novo sempre à Maria com a chave dela (`sql/123`) já saíram com a DEC-261;
 esta visão não muda nenhum dos dois.
 
-**A prancheta** (saiu do repositório do site quando o código ficou pronto): `_pranchetas/leads.html` no `rxsync` (a pasta começa com "_", então o GitHub Pages não a publica),
+**A prancheta** (saiu do repositório do site quando o código ficou pronto): `_pranchetas/leads.html` no `rxsync-website` (a pasta começa com "_", então o GitHub Pages não a publica),
 com o estilo da própria Central (`central/fonte/estilo.css` e o `tokens.css`): nenhuma cor, tamanho ou componente novo.
 As fotos são feitas pelo `scripts/fotos/prancheta_fotos.mjs` de lá e estão em [`fotos/leads/`](fotos/leads/). Os nomes, as
 clínicas e os telefones são inventados.

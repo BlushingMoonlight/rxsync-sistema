@@ -9,7 +9,7 @@ prancheta em HTML e, só com o ok do Jean, o código. **Para quem:** o Jean, que
 da seção 7, e a sessão que vai escrever o código depois.
 
 **Estado:** o Jean aprovou todas as sugestões em 05/12/2026 ([DEC-266](../decisoes.md#dec-266), seção 7); o código
-saiu pela seção 6: o `sql/125`, o workflow 45, o aviso do 44 e, no `rxsync`, a janela, a CSP e a Política v28 com o pedido
+saiu pela seção 6: o `sql/125`, o workflow 45, o aviso do 44 e, no `rxsync-website`, a janela, a CSP e a Política v28 com o pedido
 do chat. **Em 06/12/2026 o Jean mudou a janela e ligou o lado da RXSync** ([DEC-291](../decisoes.md#dec-291), seção 8):
 o `sql/143` tirou a caixa e o `sql/144`, por último, depois de a Maria ler a base legal, pôs o `chat.iniciado` na
 `maria_eventos`; a janela não mostra mais o nome nem "assistente virtual" (o título
@@ -21,7 +21,7 @@ Chatwoot saiu do site (o chat da equipe, o `?suporte=1` pelo Chatwoot, o nó "Ap
 `?suporte=1` abre a janela do chat do site e a Política passou à v38 (`sql/187`); o Chatwoot fica só na `teste.html`. As
 menções ao chat da equipe nas seções abaixo são do tempo antes do passo 16.
 
-**A prancheta** (saiu do repositório do site quando o código ficou pronto): `_pranchetas/chat-maria.html` no `rxsync`. A pasta começa com "_", então o GitHub Pages não a publica
+**A prancheta** (saiu do repositório do site quando o código ficou pronto): `_pranchetas/chat-maria.html` no `rxsync-website`. A pasta começa com "_", então o GitHub Pages não a publica
 (o mesmo padrão da [prancheta do Reservio](reservio-telas.md)). As fotos são feitas pelo `scripts/fotos/prancheta_fotos.mjs`
 de lá e estão em [`fotos/chat-maria/`](fotos/chat-maria/). Tudo nela é simulado: nada chama servidor, nada é guardado no
 navegador; os nomes, os números e as conversas são inventados.
@@ -309,7 +309,7 @@ Feita em 05/12/2026. Cada linha diz a fonte e a data. As de fornecedor estão ma
 | O que | Fonte (data) | O que isso muda aqui |
 | --- | --- | --- |
 | A regra da Maria: não se anuncia como IA a cada mensagem, mas nunca nega; se perguntarem a sério, diz que é uma assistente virtual, uma IA | DEC-007 e DEC-033 do `marialuisa-sistema`; ADR 0014, item 9 | no site, o aviso fica no começo (o selo e a primeira mensagem); no WhatsApp, ela responde quando perguntam ([W3](fotos/chat-maria/w3-390.webp)) |
-| Resolução CFM nº 2.454/2026: o "usuário externo" deve saber a categoria de risco; chatbot de informação geral e agendamento é baixo risco; vale para o médico e a instituição, não para o fornecedor | [pesquisa-design.md](pesquisa-design.md), seção 4.2 (a resolução é de 11/02/2026, DOU 27/02/2026, em vigor desde 26/08/2026); `saas-standards`, `orquestrador/fila/cadastro-progressivo-rxsync-pesquisa.md` | quem fala com a Maria no site é dono de clínica, não paciente; a resolução não obriga o chat, mas a RXSync vende para quem ela obriga, e o selo "IA" mostra na prática o que o site promete |
+| Resolução CFM nº 2.454/2026: o "usuário externo" deve saber a categoria de risco; chatbot de informação geral e agendamento é baixo risco; vale para o médico e a instituição, não para o fornecedor | [pesquisa-design.md](pesquisa-design.md), seção 4.2 (a resolução é de 11/02/2026, DOU 27/02/2026, em vigor desde 26/08/2026); a pesquisa do cadastro progressivo (04/12/2026) | quem fala com a Maria no site é dono de clínica, não paciente; a resolução não obriga o chat, mas a RXSync vende para quem ela obriga, e o selo "IA" mostra na prática o que o site promete |
 | UE, AI Act, art. 50(1): quem fala com uma IA deve saber, antes ou no começo da conversa, salvo quando é óbvio; um aviso no começo e um ícone de IA visível | Comissão Europeia, "Safer and more transparent AI" (02/08/2026); DLA Piper, "The EU's new guidelines on AI transparency" (10/08/2026); CMS, "EU AI Act transparency: real-world examples" ([sem data], visto em 05/12/2026) | não vale no Brasil, mas é o padrão de mercado mais claro: o aviso e o selo no começo |
 | PL 2338/2023 (o marco da IA): aprovado no Senado em 12/2024, na Câmara desde 03/2025, sem votação até a última notícia encontrada | Senado Federal, página do PL 2338/2023 (vista em 05/12/2026); Congresso em Foco (05/2026) e Diário do Nordeste (08/2026) | nenhuma regra brasileira de chatbot em vigor fora do CFM e do CDC; o aviso no começo cobre o que vier |
 
@@ -331,7 +331,7 @@ Feita em 05/12/2026. Cada linha diz a fonte e a data. As de fornecedor estão ma
 | O opt-in do WhatsApp precisa dizer claramente o nome da empresa e que a pessoa aceita receber mensagens dela; desde 11/2024 pode ser geral, não só do WhatsApp | Meta, "Get opt-in for WhatsApp" (vista em 05/12/2026); CM.com, "WhatsApp updates opt-in and quality rating policy" ([sem data]) | a caixa da DEC-259 já diz "a RXSync" e "pelo WhatsApp" |
 | Consentimento livre, informado e inequívoco, por escrito ou outro meio que mostre a vontade; quem trata prova; a caixa marcada por padrão não vale | LGPD, art. 5º, XII, e art. 8º, caput e § 2º (Lei 13.709/2018, texto do Planalto) | a caixa desmarcada no cadastro, no teste e no pedido de demonstração (DEC-259); no chat, sem caixa: a base é o pedido do titular (art. 7º, V, DEC-291), com a base e a frase vista gravadas (seção 2.5) |
 | O que se coleta, para quê e por quanto tempo, antes de coletar | LGPD, art. 9º | o link da Política embaixo do botão de enviar; a Política v28 já diz o chat (seção 11.1 do plano) |
-| Quem decide sobre o lead é a RXSync; a Maria é operadora | ANPD, Guia de Agentes de Tratamento, 2ª versão; `saas-standards`, `orquestrador/fila/maria-funcionaria-pesquisa.md` (04/12/2026) | a base legal de cada pedido (e, nos de antes, a prova da caixa) fica na RXSync, não só na Maria |
+| Quem decide sobre o lead é a RXSync; a Maria é operadora | ANPD, Guia de Agentes de Tratamento, 2ª versão; a pesquisa da Maria (04/12/2026) | a base legal de cada pedido (e, nos de antes, a prova da caixa) fica na RXSync, não só na Maria |
 | 59% dos brasileiros não gostam de resposta automática | Agendor/Opinion Box, citado na pesquisa da Maria (04/12/2026) | o aviso honesto no começo e a pessoa a um toque, nunca escondida |
 
 ## 5. A prancheta e as fotos
@@ -358,9 +358,9 @@ do código, com o site de verdade.
 
 ## 6. O que muda quando o código vier (sem o código)
 
-Um par de PRs (o `rxsync-sistema` primeiro, depois o `rxsync`), mais um no `marialuisa-sistema`, na ordem da seção 2.6.
+Um par de PRs (o `rxsync-sistema` primeiro, depois o `rxsync-website`), mais um no `marialuisa-sistema`, na ordem da seção 2.6.
 
-### 6.1 No site (`rxsync`)
+### 6.1 No site (`rxsync-website`)
 
 - um arquivo novo `assets/chat-maria.js` (e o estilo em `assets/css/`), carregado pelo `consentimento.js` no lugar do
   widget; a janela, os estados da seção 3.3, o `role="log"`, o foco e o `inert`;
@@ -407,7 +407,7 @@ Um par de PRs (o `rxsync-sistema` primeiro, depois o `rxsync`), mais um no `mari
 - a chave `maria_eventos` **não muda** neste SQL: o `chat.iniciado` entra num SQL próprio, o `sql/144` (DEC-291), o
   último da ordem do Merge, depois de a Maria ler a base legal (seção 2.6).
 
-### 6.4 Na Política (`rxsync`)
+### 6.4 Na Política (`rxsync-website`)
 
 - A **v28** (o passo 11, DEC-259) dizia que a dúvida do chat é respondida no WhatsApp, só com a caixa (até a v31, DEC-291), e os prazos das
   conversas com a Maria. O passo 15 acrescenta, numa **v28 a mais** (ou na mesma, se o passo 11 ainda não tiver entrado,
@@ -416,7 +416,7 @@ Um par de PRs (o `rxsync-sistema` primeiro, depois o `rxsync`), mais um no `mari
 - A **v29** (o passo 16) tira a linha "Conversa no chat do site", o prazo "Conversas do chat do site", o cookie do
   Chatwoot e "o do chat do site" da linha do sslip.io; os Termos tiram o endereço do chat da lista (seção 11.2 do plano).
 
-### 6.5 Na CSP (`scripts/montar/csp.mjs` do `rxsync`)
+### 6.5 Na CSP (`scripts/montar/csp.mjs` do `rxsync-website`)
 
 - nada novo de fora: a janela chama só o n8n da RXSync, que todas essas páginas já têm no `connect-src`; o estilo vem
   de arquivo (sem `style-src` livre);
@@ -566,5 +566,5 @@ dias, e a queda não avisava ninguém. O Jean aprovou em 07/12/2026:
 | Meta, "Get opt-in for WhatsApp" | https://developers.facebook.com/docs/whatsapp/overview/getting-opt-in | vista em 05/12/2026 |
 | CM.com, "WhatsApp updates opt-in and quality rating policy" | https://www.cm.com/blog/whatsapp-updates-opt-in-and-quality-rating-policy/ | [sem data], visto em 05/12/2026 |
 | LGPD (Lei 13.709/2018), arts. 5º, 7º, 8º e 9º | https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm | 14/08/2018 (texto compilado) |
-| A pesquisa da Maria no `saas-standards` (`orquestrador/fila/maria-funcionaria-pesquisa.md`), com a ANPD e a Agendor/Opinion Box | no repositório | 04/12/2026 |
+| A pesquisa da Maria, com a ANPD e a Agendor/Opinion Box | feita pelo orquestrador | 04/12/2026 |
 | A pesquisa de design do RXSync ([pesquisa-design.md](pesquisa-design.md)), com a Res. CFM 2.454/2026 e a WCAG 2.2 | no repositório | 2026 |

@@ -574,7 +574,7 @@ As 5 jornadas do produto contadas por quem usa, não pelo servidor. O `jornadas.
 
 > **Histórico (o retrato de 25/10/2026).** Os passos abaixo contam o produto daquela data: a prospecção e as
 > demonstrações saíram depois (DEC-214, DEC-224), e o Telegram saiu de todos os workflows (ADR 0011 do
-> `saas-standards`); onde a jornada passava por ele, hoje o aviso aparece na Central, em Avisos.
+> documento Padrões da operação); onde a jornada passava por ele, hoje o aviso aparece na Central, em Avisos.
 
 | Jornada | Situação no mapa de hoje |
 | --- | --- |
@@ -2023,7 +2023,7 @@ Lote 1 e lote 2: os 12 de [`docs/front/guias.md`](guias.md), nessa ordem. Por es
 
 # Pesquisas
 
-**As 13 pesquisas estão feitas (25/10/2026).** Cada resultado está guardado numa subaba desta aba, na versão mais nova, e foi conferido no código. Os prompts ficam abaixo só como registro, caso alguma precise ser refeita.
+**As 13 pesquisas estão feitas (25/10/2026).** Cada resultado está guardado numa subaba desta aba, na versão mais nova, e foi conferido no código. Os prompts, menos o da P12, ficam abaixo só como registro, caso alguma precise ser refeita.
 
 | Código | Pesquisa | Alimenta |
 | --- | --- | --- |
@@ -2219,27 +2219,4 @@ Pesquise:
 Abra as páginas e cite os links. Separe estudo, guia oficial e opinião.
 
 Devolva: (A) os 7 moldes estão certos? Falta algum, sobra algum, algum deve juntar? (B) para cada molde, a ordem dos blocos de cima para baixo e o que muda entre celular, iPad e computador, com a referência que sustenta; (C) as regras de disposição que valem para todas as telas (as 9 propostas, corrigidas ou completadas); (D) para cada tela da tabela "Onde fica cada tela do painel novo", o que você mudaria na ordem dos blocos, só onde houver motivo; (E) os 5 erros de organização mais comuns em painéis de SaaS e como evitá-los; (F) os mesmos 7 moldes servem também para as outras partes que vão passar pelo rebranding (o site, as telas de contratação e onboarding, a central do dono, com muitas tabelas e números, e a demonstração por link)? O que muda em cada uma. Termine com um resumo de até 10 linhas, em ordem de importância. Comece a resposta com "[P13]". Português simples, sem código.
-```
-
-## P12. Design: regras para cada tela
-
-No **Claude Code**, porque precisa ler os repositórios. Cole junto o conteúdo das subabas P1 e P2.
-
-```
-[P12] Você vai transformar duas pesquisas de design (P1, fundamentos científicos, e P2, linguagem visual de 2026, coladas abaixo) e as decisões do dono em regras visuais para TODAS as telas da RXSync. Leia os repositórios BlushingMoonlight/rxsync e BlushingMoonlight/rxsync-sistema, principalmente docs/mapa/central-design.md (o sistema de design "Âncora", que vai virar o sistema único). Não mude nada nem abra PR nem Issue: só responda.
-
-O que vai passar pelo rebranding, em ondas: 1) o painel da clínica (autoedicao.html); 2) o site (index, privacidade, termos); 3) a entrada e a saída da clínica (contratar, onboarding, conectar, teste.html, conta-excluir); 4) a Central (central/), mantendo a organização de seções; 5) a demonstração por link (demo/clinica/: entrada, central da demo, escopo e manual; o app do paciente dentro dela não muda); 6) os e-mails que o n8n envia.
-
-Decisões já tomadas pelo dono:
-- É rebranding do que existe, sem recurso novo: só aparência e organização (no máximo botões ou organizações simples).
-- Branco predominante. Nada de áreas grandes em cor escura: o cabeçalho escuro do painel e o menu lateral escuro da Central viram claros.
-- A cor de destaque é a do logo (petróleo, perto de #0A5148), só no botão principal, no link e no item selecionado. O verde fica só para "deu certo".
-- Fonte Inter no painel e na Central, pesos até 600; a Figtree pode ficar só nos títulos do site.
-- Modo claro sempre; o escuro só aparece se a pessoa escolher.
-- Contraste: WCAG 4,5:1 e APCA Lc 75 no texto do corpo; 3:1 em bordas de campo e ícones. Alvos de toque de 44 a 48 px. Nenhum texto abaixo de 12 px.
-- Três cores sugeridas pela P2 já foram reprovadas no contraste: o âmbar #B4741A como texto, a borda #E3E7E8 em campos e o cinza #5E676E sobre o fundo #F7F8F8.
-
-Limites técnicos: HTML, CSS e JavaScript puro no GitHub Pages; fontes e ícones hospedados no próprio site (já temos Inter, Figtree e Lucide); regra de segurança (CSP) estrita, sem nada de fora; celular primeiro; e-mails com os limites dos programas de e-mail.
-
-Devolva: (A) as cores finais, cada uma com o nome, o uso e o contraste medido nas duas medidas, no claro e no escuro opcional; a escala de tipografia; os espaços; os cantos; as bordas e as sombras; (B) o que muda no Âncora, item por item, com o porquê vindo de P1, P2 ou das decisões; (C) as regras para cada onda (painel, site, entrada, Central, demonstração, e-mails), dizendo o que é igual em todas e o que muda; (D) a lista de componentes com os estados de cada um (normal, foco, desativado, erro, carregando); (E) quais regras dá para conferir automaticamente no verificar_site.mjs e nos testes de tela; (F) como medir no piloto se ficou melhor que hoje (a aba Pente fino tem as medidas de hoje). Comece a resposta com "[P12]". Português simples, sem código.
 ```

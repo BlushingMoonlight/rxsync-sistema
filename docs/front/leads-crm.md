@@ -11,7 +11,7 @@ com a Política v43 (DEC-487): o que está no ar é o do mapa ([central](../mapa
 **Desde o `sql/285` ([DEC-496](../decisoes.md#dec-496)), Leads e Clientes são dois quadros, e a Maria cuida de todos:** a seção 13 vale no lugar do que as
 seções 3, 4 e 10 dizem sobre onde cada clínica aparece, quem cuida e o "Para fazer". A regra de dinheiro da seção 3 continua inteira.
 
-**A prancheta** (saiu do repositório do site quando o código ficou pronto): `_pranchetas/leads-crm.html` no `rxsync`, com dados inventados. As fotos estão na seção 10.
+**A prancheta** (saiu do repositório do site quando o código ficou pronto): `_pranchetas/leads-crm.html` no `rxsync-website`, com dados inventados. As fotos estão na seção 10.
 
 ## 1. O que existe hoje
 
@@ -392,7 +392,7 @@ sequência, para cada um caber em 1 hora.
 | --- | --- | --- | --- |
 | **1a** | `rxsync-sistema` | cliente é quem paga e a receita: `cliente_desde`, `rx_relacao`, `rx_receita_hoje`, os movimentos, o estorno | `sql/272` (a regra, a carga da data, a receita, Clientes e a foto do dia), o workflow 30, os testes do banco, `docs/mapa/financeiro.md` e `banco.md` |
 | **1b**, depois do 1a | `rxsync-sistema` | o CRM, a API e o "pare" dos dois lados, tudo desligado | `sql/273` (tabelas, etapa, rodada, limpeza de 6 meses), `sql/274` (API, agenda, "pare"), `sql/275` (as telas e a previsão), os workflows 42 e 43 (novos), 04 (as ações novas na lista fechada), 44 e 46, `docs/api/rxsync-maria.v1.json`, `docs/lgpd/`, `docs/mapa/central.md`, `site.md`, `banco.md` e `funcionalidades.md` |
-| **2** | `rxsync` | as telas, atrás da chave `tela_leads_crm` | `central/fonte/03_casca.js`, `04_hoje.js`, `05_clientes.js`, `06_telas.js`, `estilo.css`, `scripts/testes/apoio/central_simulado.mjs`, `central_telas.mjs`, `central_acoes.mjs`, `caminhos_validos.json`, e a `central/index.html` montada |
+| **2** | `rxsync-website` | as telas, atrás da chave `tela_leads_crm` | `central/fonte/03_casca.js`, `04_hoje.js`, `05_clientes.js`, `06_telas.js`, `estilo.css`, `scripts/testes/apoio/central_simulado.mjs`, `central_telas.mjs`, `central_acoes.mjs`, `caminhos_validos.json`, e a `central/index.html` montada |
 | **3** | `marialuisa-sistema` | o lado da Maria, desligado: manda, lê a agenda, guarda o retrato, a carga | um SQL novo, um workflow de envio e um de agenda, o 90 aceitando `crm.mudou` e `crm.saiu`, `docs/fluxo/crm.md` e `negocios.md`, travas e testes |
 
 **A ordem de Merge:** 1a, 1b, 2, 3. O 2 e o 3 são escritos ao mesmo tempo que o 1, contra o contrato da seção 7 e o

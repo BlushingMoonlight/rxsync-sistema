@@ -46,7 +46,7 @@ flowchart TB
 | GitHub Actions | n8n | Na `main`, publica os SQL novos e os workflows alterados. Todo dia às 6h copia os workflows do n8n de volta para a pasta `n8n/`. |
 | Sistema da clínica Enterprise | n8n | Usa a API (`/webhook/api`) para ler e mudar agenda e configurações e pedir mensagens. Recebe da RXSync os avisos de eventos, assinados. |
 
-**Endereço do n8n:** `https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io` (o endereço automático do modelo "n8n with Postgres", desde a Fase 4, DEC-233; o anterior não pode ser usado). Os webhooks ficam em `/webhook/...`. O nome
+**Endereço do n8n:** `https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io` (o endereço automático do modelo "n8n with Postgres", desde a Fase 4, DEC-233). Os webhooks ficam em `/webhook/...`. O nome
 `n8n.rxsync.com.br` é de um n8n antigo e não pode ser usado. Além do site e do GitHub, guardam esse endereço fora do
 repositório: o Chatwoot, o Asaas, o Resend, o segredo `N8N_URL` das Actions e o sistema do cliente Enterprise. Lista:
 [inventário](../inventario.md#quem-chama-o-n8n-de-fora).
@@ -79,7 +79,7 @@ flowchart LR
 - **`rxsync-sistema`:** um Merge que muda `n8n/` ou `sql/` publica sozinho (Action "Publicar no banco e no n8n").
   Documentos (`docs/`, `.github/`) não publicam nada.
 - **`rxsync-website`:** um Merge atualiza o site em 1 ou 2 minutos (GitHub Pages).
-- **`avxautomacao`:** site de outra marca (AVX). O formulário vai direto à Maria (ADR 0014); pela RXSync passa só o
+- **`avxautomacao-website`:** site de outra marca (AVX). O formulário vai direto à Maria (ADR 0014); pela RXSync passa só o
   aviso de que chegou e-mail (ADR 0026, item 9).
 
 ## Índice
@@ -88,7 +88,7 @@ flowchart LR
 |---|---|---|
 | [Funcionalidades](funcionalidades.md) | O catálogo de tudo o que a plataforma faz, por ambiente (site, contratação, painel, atendimento, assistente de gestão, Central, backend, Enterprise e integrações), as 48 ligações entre os ambientes (a C-49, do workflow 42, saiu na DEC-221) e o que está fora de ordem (DEC-130). | pronto |
 | [Pacotes](pacotes.md) | O SaaS dividido em 19 pacotes de ponta a ponta para o pente fino: o que cada um faz, quem usa, o peso, as peças (cada workflow, tabela, página e tela com um dono só), as fronteiras, os testes e a ordem do pente fino. | pronto |
-| [Camadas](camadas.md) | Tudo o que forma a RXSync separado por onde mora (n8n, banco, interface, textos, GitHub, serviços de fora, documentos), com os totais, o pacote de cada peça e o que tem teste; os prompts do pente fino de cada camada, concluído em 18/11/2026, estão no histórico do repositório anterior, em `docs/pente-fino/`. | pronto |
+| [Camadas](camadas.md) | Tudo o que forma a RXSync separado por onde mora (n8n, banco, interface, textos, GitHub, serviços de fora, documentos), com os totais, o pacote de cada peça e o que tem teste; o pente fino terminou em 18/11/2026. | pronto |
 | [Banco](banco.md) | As tabelas e as funções do Postgres, quem lê e quem grava cada uma, as ligações entre elas e os prazos de guarda. | pronto |
 | [Sistema](sistema.md) | Workflows 00 a 09: publicação do SQL, alertas de falha, avisos internos (Central › Avisos), limpeza diária, a leitura do orquestrador e a IA (o Claude e a reserva). | pronto |
 | [Central](central.md) | Central RXSync (workflows 04, 05 e 06): entrada com dois fatores, telas, ações, a IA da Central, níveis de confirmação, chaves de ligar e desligar, tipos de aviso e prazos. | pronto |

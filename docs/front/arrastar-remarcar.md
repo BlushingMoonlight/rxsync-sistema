@@ -11,7 +11,7 @@ da seção 7 ([DEC-363](../decisoes.md#dec-363)). Funcionalidade 3.14a do catál
 o "Desfazer" e a folha "Remarcar" com os horários livres, no `painel/fonte/07_remarcar.js` do `rxsync-website`, testados pelo
 `scripts/testes/painel_arrastar.mjs` de lá). A seção 1 conta como era antes.
 
-**A prancheta** (saiu do repositório do site quando o código ficou pronto): `_pranchetas/arrastar-remarcar.html` no `rxsync` (a pasta começa com "_": o GitHub Pages não a publica).
+**A prancheta** (saiu do repositório do site quando o código ficou pronto): `_pranchetas/arrastar-remarcar.html` no `rxsync-website` (a pasta começa com "_": o GitHub Pages não a publica).
 As fotos (390, 820 e 1024 px) saem dela, pelo `scripts/fotos/prancheta_fotos.mjs` de lá.
 Os nomes, as datas e o telefone são inventados.
 

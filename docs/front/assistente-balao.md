@@ -14,7 +14,7 @@ código e quem quiser saber por que o balão é assim.
 o painel, a Central, os Termos v15, a Política v36, a página inicial, os preços, a página do painel e o mapa. O que o
 código fez está na DEC-326; este documento fica como o registro do desenho.
 
-**A prancheta** (saiu do repositório do site quando o código ficou pronto): `_pranchetas/assistente-balao.html` no `rxsync` (a pasta começa com "_", então o GitHub Pages não a
+**A prancheta** (saiu do repositório do site quando o código ficou pronto): `_pranchetas/assistente-balao.html` no `rxsync-website` (a pasta começa com "_", então o GitHub Pages não a
 publica; tem `noindex`). A casca e as telas Hoje e Agenda são as do próprio painel, montadas pelo servidor simulado do
 `scripts/fotos/painel_prints.mjs` (a "Clínica Exemplo", com nomes abreviados e inventados); o balão, a apresentação e a
 conversa usam só o `tokens.css` e o estilo do painel. As fotos estão na seção 8.
@@ -46,12 +46,12 @@ conversa usam só o `tokens.css` e o estilo do painel. As fotos estão na seçã
 
 | Onde | Arquivo e linha | Como é |
 | --- | --- | --- |
-| Painel, o ícone | `rxsync` `painel/fonte/pagina.html:89` | `#btnChat`, um ícone de conversa no cabeçalho, entre a busca e a Conta |
-| Painel, quem vê | `rxsync` `painel/fonte/03_casca.js:103` | `$('btnChat').hidden = sem('assistente_dono')`: some no Essencial |
-| Painel, a conversa | `rxsync` `painel/fonte/12_chat.js` (`chatAbrir`, linha 17) | tela cheia até 1.180 px, ao lado depois (`estilo.css:415-417`); no Essencial mostra a trava do plano; desligado, "Ligar em Conta › Assistente de gestão" (só o dono) |
-| Painel, o texto do ajuste | `rxsync` `painel/fonte/04_campos_dados.js:56` | "Converse com ele aqui no painel, pelo ícone de conversa no alto" |
-| Central, o ícone | `rxsync` `central/fonte/03_casca.js:68` | `#btn-assistente` no cabeçalho, só com a chave `tela_assistente` ligada |
-| Central, a conversa | `rxsync` `central/fonte/10_assistente.js` | ao lado a partir de 1.180 px, tela cheia abaixo (`estilo_assistente.css`) |
+| Painel, o ícone | `rxsync-website` `painel/fonte/pagina.html:89` | `#btnChat`, um ícone de conversa no cabeçalho, entre a busca e a Conta |
+| Painel, quem vê | `rxsync-website` `painel/fonte/03_casca.js:103` | `$('btnChat').hidden = sem('assistente_dono')`: some no Essencial |
+| Painel, a conversa | `rxsync-website` `painel/fonte/12_chat.js` (`chatAbrir`, linha 17) | tela cheia até 1.180 px, ao lado depois (`estilo.css:415-417`); no Essencial mostra a trava do plano; desligado, "Ligar em Conta › Assistente de gestão" (só o dono) |
+| Painel, o texto do ajuste | `rxsync-website` `painel/fonte/04_campos_dados.js:56` | "Converse com ele aqui no painel, pelo ícone de conversa no alto" |
+| Central, o ícone | `rxsync-website` `central/fonte/03_casca.js:68` | `#btn-assistente` no cabeçalho, só com a chave `tela_assistente` ligada |
+| Central, a conversa | `rxsync-website` `central/fonte/10_assistente.js` | ao lado a partir de 1.180 px, tela cheia abaixo (`estilo_assistente.css`) |
 
 ### 1.2 Como o plano limita hoje
 
@@ -78,18 +78,18 @@ conversa usam só o `tokens.css` e o estilo do painel. As fotos estão na seçã
 
 | Onde | Arquivo:linha | O que diz |
 | --- | --- | --- |
-| Termos (v14, em vigor) | `rxsync` `termos/index.html:961` (e `termos/2026-12-v14.html:958`) | o item "Assistente de gestão para o Cliente…" fica na lista do **3. Plano Gestão Inteligente** (que começa na linha 950), com o limite de 60 perguntas por dia |
+| Termos (v14, em vigor) | `rxsync-website` `termos/index.html:961` (e `termos/2026-12-v14.html:958`) | o item "Assistente de gestão para o Cliente…" fica na lista do **3. Plano Gestão Inteligente** (que começa na linha 950), com o limite de 60 perguntas por dia |
 | Termos, o teste | `termos/index.html:383-384` | "Durante o Teste, o Cliente utiliza os recursos do Plano Gestão Inteligente" (continua certo) |
 | Termos, 7.10 | `termos/index.html:551` | "Quando usar o assistente de gestão…" (sem plano; continua certo) |
-| Política (v34, em vigor) | `rxsync` `privacidade.html:175` | "no plano Gestão Inteligente, os números autorizados a usar o assistente de gestão e as conversas com ele" |
+| Política (v34, em vigor) | `rxsync-website` `privacidade.html:175` | "no plano Gestão Inteligente, os números autorizados a usar o assistente de gestão e as conversas com ele" |
 | Política | `privacidade.html:230` e `:279` | o assistente de gestão, sem plano (continuam certos) |
-| Página inicial, planos | `rxsync` `index.html:1179` | "Assistente de gestão" com a etiqueta "Gestão" |
+| Página inicial, planos | `rxsync-website` `index.html:1179` | "Assistente de gestão" com a etiqueta "Gestão" |
 | Página inicial, cartão do Gestão | `index.html:1260` | "Assistente de gestão no painel e no seu WhatsApp" na lista do Gestão |
 | Página inicial, comparação | `index.html:1298` | "Assistente de gestão no seu WhatsApp": Essencial "—", Gestão "Sim", Enterprise "Sim" |
-| Preços, cartão do Gestão | `rxsync` `precos/index.html:184` | "Assistente de gestão no painel e no seu WhatsApp" |
+| Preços, cartão do Gestão | `rxsync-website` `precos/index.html:184` | "Assistente de gestão no painel e no seu WhatsApp" |
 | Preços, comparação | `precos/index.html:221` | a mesma linha da comparação, com "—" no Essencial |
-| Página do painel | `rxsync` `painel-da-clinica/index.html:164-168` e `:248` | a seção "Assistente de gestão" com a etiqueta "Gestão" e a comparação com "—" |
-| FAQ | `rxsync` `scripts/dados/faq.json` (gerado aqui) | **não cita** o assistente de gestão; a resposta do teste ("tudo do Gestão Inteligente", linha 77) continua certa |
+| Página do painel | `rxsync-website` `painel-da-clinica/index.html:164-168` e `:248` | a seção "Assistente de gestão" com a etiqueta "Gestão" e a comparação com "—" |
+| FAQ | `rxsync-website` `scripts/dados/faq.json` (gerado aqui) | **não cita** o assistente de gestão; a resposta do teste ("tudo do Gestão Inteligente", linha 77) continua certa |
 | Mapa | `docs/mapa/planos.md:57` e `:86`; `docs/mapa/funcionalidades.md` 3.59, 3.61 e 4.23; `docs/mapa/painel-novo.md:473`, `:586`, `:591`, `:638` e `:655-656` | "só no Gestão", "ícone no alto" |
 | A Maria | `maria/conhecimento.md` | não cita o assistente de gestão |
 
@@ -310,7 +310,7 @@ produto B2B; os números de tours são de fornecedores. A medida certa é a noss
 
 ## 6. O que muda quando o código vier (sem o código)
 
-Na ordem do Merge: **1)** `rxsync-sistema` (o SQL, os workflows, o mapa e a DEC); **2)** `rxsync` (o painel, a Central,
+Na ordem do Merge: **1)** `rxsync-sistema` (o SQL, os workflows, o mapa e a DEC); **2)** `rxsync-website` (o painel, a Central,
 os Termos, a Política e as páginas de venda).
 
 - **SQL novo** (o próximo número livre na hora; o `sql/172` já é da DEC-325, e 164, 169 e 170 estão vagos na pasta e

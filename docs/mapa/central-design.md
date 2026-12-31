@@ -9,7 +9,7 @@ entra aqui no mesmo PR. Os fluxos (ações, banco, avisos) ficam em [central.md]
 - **Página:** `central/index.html` no site, montada a partir de `central/fonte/` por `scripts/montar/central_montar.mjs`, que
   recalcula a regra de segurança (CSP).
 - **Servidor:** o mesmo workflow 04 e as funções `rx_central*`; os níveis de confirmação estão no `sql/030` (DEC-066).
-- **Situação:** no ar (plano aprovado em 15/10/2026; página nova desde o `rxsync` depois do `sql/030`). Telas que entraram
+- **Situação:** no ar (plano aprovado em 15/10/2026; página nova desde o `rxsync-website` depois do `sql/030`). Telas que entraram
   depois e seguem este sistema (N-44): Análise › **Métricas** (`tela_metricas`, DEC-146), o **assistente ao lado** (IA da
   Central, `tela_assistente`, DEC-145), a ficha ›
   **Acessos recentes** (antes "Histórico do painel") e o **Enviar conversas** (DEC-131 e DEC-136).

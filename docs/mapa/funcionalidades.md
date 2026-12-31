@@ -19,7 +19,7 @@ comparado com os Termos v6, a Política, o site, o mapa e as Issues.
 - **Decisões de 26/10/2026 (PR A de 27/10, DEC-157 a DEC-169):** o backup manual (7.34, 6.60), o fim do `?t=` (3.04,
   C6), o Resend em observar (C-14, C1), as credenciais (7.28, 9.07, C3), as provas da #101 (A2, A7, 9.15) e o jurídico sem
   advogado (`docs/lgpd/`).
-- **Auditoria de fluxo e design (01/11/2026; as correções no `rxsync` e aqui, DEC-187):** os itens do plano da #225 que faltavam (2.19 a 2.21, 3.66 a 3.68, 6.68), o
+- **Auditoria de fluxo e design (01/11/2026; as correções no `rxsync-website` e aqui, DEC-187):** os itens do plano da #225 que faltavam (2.19 a 2.21, 3.66 a 3.68, 6.68), o
   mensageiro antigo que saiu (1.02, 1.05, 6.02, 6.06, 7.02, 7.03, 9.07) e os números repetidos 6.55 e 6.56 (os novos viraram 6.66 e
   6.67); ver [`docs/auditorias/2026-11-01-fluxo-e-design.md`](../auditorias/2026-11-01-fluxo-e-design.md).
 - **As demonstrações por link saíram (13/11/2026, DEC-214, #266):** 1.14 a 1.16, 6.49, 6.50, C-32 e C8 ficam riscadas,
@@ -497,7 +497,7 @@ e segredos, SQL livre, apagar clínica, ligar ou desligar workflow, modo suporte
 | 8.05 | Receptor de teste | Só da clínica interna | 27 `/avisos-teste` | Jean | — | ✅ | — |
 | 8.06 | Envio de mensagens pedido pela API | 8h–20h, intervalo, só quem já conversou, nunca quem saiu | 26 `mensagem_*` → `api_envios` → 28 → Chatwoot | sistema da clínica | Enterprise | 🔘 | DEC-033 |
 | 8.07 | Destino dos avisos | Definir e desligar | Central (a `editar_avisos_eventos`, ligada desde 15/10/2026) ou o terminal do Postgres | Jean | Enterprise | 🔘 | DEC-032 |
-| 8.08 | Documentação da API | `docs/api.md` | — | — | Enterprise | ✅ (a Central cria; sem ela, o terminal do Postgres) | **N-16** (corrigido em 22/10; o Adminer saiu no fim da Fase 4) |
+| 8.08 | Documentação da API | `docs/api.md` | — | — | Enterprise | ✅ (a Central cria; sem ela, o terminal do Postgres) | **N-16** (corrigido em 22/10) |
 
 ### 9. Integrações externas
 
@@ -626,7 +626,7 @@ Comparei o catálogo com os Termos v6, a Política v18, o site, o mapa e as Issu
 | # | O quê | Onde está prometido | Hoje | Issue | Prioridade |
 |---|---|---|---|---|---|
 | A1 | ~~Backup diário, cifrado, fora do servidor, 7 dias~~ | Termos, Anexo II item 7 (a Política v18 já não prometia) | sem backup diário; promessa retirada na v7 (DEC-151) | #100 (P1), #101 (N-07) | promessa retirada |
-| A2 | ~~Bases sem exposição à rede pública, produção separada de testes, termo de confidencialidade~~ | Termos, Anexo II item 7 (a Política v18 não promete mais) | Postgres sem porta aberta (conferido em 22/10, #105; o Adminer saiu no fim da Fase 4, em 04/12/2026); a produção separada saiu na v7 (DEC-151); termo de confidencialidade: hoje só o Jean trata os dados, e o modelo está em `docs/lgpd/termo-confidencialidade.md` (DEC-169) | #101 (fechada) | feito |
+| A2 | ~~Bases sem exposição à rede pública, produção separada de testes, termo de confidencialidade~~ | Termos, Anexo II item 7 (a Política v18 não promete mais) | Postgres sem porta aberta (conferido em 22/10, #105); a produção separada saiu na v7 (DEC-151); termo de confidencialidade: hoje só o Jean trata os dados, e o modelo está em `docs/lgpd/termo-confidencialidade.md` (DEC-169) | #101 (fechada) | feito |
 | A3 | ~~"Suspensão do Assistente Virtual" pelo painel~~ | Termos, Anexo I item 1 | o 29 pausa e retoma (PR 1 de 22/10, DEC-136); o botão e a faixa no site (`rxsync` #76) | **N-11** (#183) | feito |
 | A4 | **[anotação]** **Chat do site apagado "depois de responder"** | Política, seção 8 (conversas do chat do site) | o 03 apagava as conversas da caixa do site 180 dias depois da última mensagem (PR 1 de 22/10, DEC-134); desde a DEC-288, o chat do site no Chatwoot saiu, com o nó e o prazo (Política v38) | **N-12** (#158, fechada) | feito no sistema |
 | A5 | ~~Conversas enviadas a pedido no fim do contrato~~ | Termos 19.2; Política, seção 8 | Central + 31 (PR 1 de 22/10, DEC-131) | #67 | feito |
@@ -673,7 +673,7 @@ Comparei o catálogo com os Termos v6, a Política v18, o site, o mapa e as Issu
 | D5 | **[anotação]** Depoimentos da página inicial | escondidos de propósito | — | — |
 | D6 | **[anotação]** `central_aparelhos` e as funções do Face ID | as funções saíram no `sql/104`; a tabela, no `sql/290` (DEC-513) | — | P4 |
 | D7 | ~~`rx_planilha_*`~~ | saíram no `sql/104` | — | — |
-| D8 | **[anotação]** O `docs/api.md` e a jornada 13 do mapa mandam criar a chave da API no Adminer | a Central já cria (chave `editar_chaves_api`) | **N-16** (corrigido neste PR) | P4 |
+| D8 | **[anotação]** O `docs/api.md` e a jornada 13 do mapa mandam criar a chave da API à mão, no banco | a Central já cria (chave `editar_chaves_api`) | **N-16** (corrigido neste PR) | P4 |
 | D9 | **[anotação]** O `assinatura_cancelar` do 24 | só responde "atualize a página" | DEC-114 (de propósito) | — |
 | D10 | **[anotação]** O `conexao_pedir` do 24 depois do go-live | recusado | DEC-097 (de propósito) | — |
 
@@ -697,7 +697,7 @@ Comparei o catálogo com os Termos v6, a Política v18, o site, o mapa e as Issu
 | ~~**N-13**~~ | P4 | ~~Política v17, seções 3, 3.2 e 8~~ | Resolvido: a demonstração por link saiu da Política na v23 (DEC-214) | — | — |
 | **N-14** (corrigido em 22/10/2026) | **[anotação]** P4 | `painel_registro` | Quem entrou no painel e o que fez está guardado, mas ninguém vê: nem o dono (tela "Acessos recentes") nem a Central | `painel.md`, "Registro das ações" | #184 |
 | **N-15** (corrigido em 22/10/2026) | **[anotação]** P4 | 30 "Link de pagamento" | CORS `allowedOrigins: "*"`; todos os outros webhooks do site aceitam só `rxsync.com.br` | nó "Link de pagamento" | #160 |
-| **N-16** | **[anotação]** P4 | `docs/api.md`, `jornadas.md` (13) | Mandam criar a chave da API e o destino dos avisos pelo Adminer; a Central faz isso desde o `sql/029` | Porteiro do 04 (`chave_api_criar`, `aviso_destino_definir`) | corrigido no PR de 22/10 |
+| **N-16** | **[anotação]** P4 | `docs/api.md`, `jornadas.md` (13) | Mandam criar a chave da API e o destino dos avisos à mão, no banco; a Central faz isso desde o `sql/029` | Porteiro do 04 (`chave_api_criar`, `aviso_destino_definir`) | corrigido no PR de 22/10 |
 | **N-17** | **[anotação]** P4 | Índice da #89 | O pacote 4a cita o `sql/055`, que já é da DEC-124; os próximos SQL começam no 058 | `ls sql/` | #89 (corrigido) |
 
 ## Decisões
