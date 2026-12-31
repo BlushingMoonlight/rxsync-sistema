@@ -42,7 +42,7 @@ Os últimos números, cada um com o seu SQL: a DEC-520 (o mínimo de avisos ao J
 | Nº | Assunto | Situação | Código antigo |
 |---|---|---|---|
 | **Jeito de trabalhar** | | | |
-| [DEC-541](#dec-541) | O n8n da RXSync vai da 2.40.5 à 3.7.9 pela 2.50.23, com a cópia antes e a volta ensaiada; três ajustes no Compose | vigente | DEC-540 (completa) |
+| [DEC-541](#dec-541) | O n8n da RXSync vai da 2.40.5 à 3.7.9 pela 2.50.23, com a cópia antes e a volta ensaiada; dois ajustes no Compose | vigente | DEC-540 (completa) |
 | [DEC-540](#dec-540) | Os workflows prontos para o n8n 3: o "uma vez para cada item" fica, e nenhum nó de duas saídas usa o "Always Output Data" (o 23) | vigente | DEC-251 (completa) |
 | [DEC-539](#dec-539) | A Política v47: o cadastro iniciado e não concluído fica até 12 meses depois da última mudança, como o 03 já faz, e a pessoa pode pedir para apagar antes (`sql/315`) | vigente | DEC-265 (substitui em parte: a Q-CP-3), DEC-534 (substitui em parte: o prazo do cadastro parado), DEC-259 (volta a valer inteira no prazo) |
 | [DEC-538](#dec-538) | Duas confirmações do mesmo WhatsApp no mesmo instante, com e-mails diferentes, não criam duas contas de teste: uma por vez, com trava pelo número (`sql/314`) | vigente | DEC-270 (completa) |
@@ -619,9 +619,10 @@ Onde foi parar cada código usado antes deste registro.
   - **o caminho:** da 2.40.5 à 2.50.23 (a última 2.x, como pede o guia oficial) e dela à 3.7.9, com a versão sempre fixa no Compose;
   - **antes, a cópia** do banco do n8n e da pasta dele, com o n8n parado. A volta restaura num banco à parte e troca os nomes no fim, sem apagar nada. O
     banco da RXSync não volta;
-  - **na volta, as execuções paradas num "Esperar" são canceladas:** elas já terminaram na versão nova, e de novo poderiam repetir a mensagem ao paciente;
-  - **no Compose da 3.7.9:** `N8N_WEBHOOK_URL` no lugar de `WEBHOOK_URL`, `N8N_RUNNERS_TASK_TIMEOUT=300` (a 3 corta em 60 segundos) e
-    `stop_grace_period: 45s` (o Docker matava o n8n antes de ele terminar as execuções);
+  - **na volta, as execuções paradas num "Esperar" são canceladas:** de novo, poderiam repetir a mensagem ao paciente. Se a 3 não chegou
+    a ligar, elas não terminaram, e a busca de quem ficou sem resposta as acha;
+  - **no Compose da 3.7.9:** `N8N_WEBHOOK_URL` no lugar de `WEBHOOK_URL` (o nome certo; o antigo ainda vale) e
+    `N8N_RUNNERS_TASK_TIMEOUT=300` (a 3 corta em 60 segundos);
   - o `testar_copia_docker.mjs` prova a cópia do banco com o n8n 3.7.9.
 - **Por quê:** o que não tem volta só se faz com a volta pronta e provada.
 - **Descartado:** restaurar também a pasta do n8n na volta (a 2.40.5 ligou com a que a 3 deixou, e isso apagaria arquivos).
