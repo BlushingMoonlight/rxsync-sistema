@@ -22,7 +22,7 @@ sequenceDiagram
   participant E as Evolution + Chatwoot
   participant W as Workflow 10
   participant B as Postgres
-  participant O as OpenAI
+  participant O as IA (o Claude, OpenAI de reserva e nos arquivos)
   P->>E: mensagem (texto, áudio, foto)
   E->>W: webhook /chatwoot
   W->>O: áudio vira texto · foto/PDF é lido
@@ -42,7 +42,7 @@ sequenceDiagram
 | 10 | OpenAI | Áudio (`gpt-transcribe`); foto ou PDF só fora do Essencial (nota interna e `documentos_recebidos`). |
 | 10 | Postgres | Clínica pelo `inbox_id` (precisa `ativo = 'SIM'`), `rx_marcar_conversou`, franquia do mês. Número do dono → [jornada 8](#8-assistente-de-gestão-assistente-do-dono); número da equipe → aviso `mensagem_equipe` e silêncio. |
 | 10 | Chatwoot | Silêncio se a equipe respondeu há menos de `pausa_humano_horas`; espera um instante para juntar mensagens seguidas. |
-| 10 | OpenAI e Postgres | O agente decide e usa as ferramentas ([lista](atendimento.md#10-ferramentas-da-ia)). |
+| 10 | 08 (o Claude, com a OpenAI de reserva) e Postgres | O agente decide e usa as ferramentas ([lista](atendimento.md#10-ferramentas-da-ia)). |
 | 10 | Chatwoot → paciente | Confere de novo se chegou mensagem mais nova; confere a resposta (sem pergunta repetida, sem a apresentação depois da primeira, sem anunciar limitação diante de arquivo) e envia em até 3 balões; soma em `uso_mensagens`. Nunca retoma a conversa sozinha (DEC-272, DEC-282). |
 
 ## 2. Agendamento, remarcação e cancelamento
