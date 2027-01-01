@@ -362,6 +362,10 @@ exportar os dados.
 | `rx_painel_codigo_criar`, `rx_painel_codigo_usar`, `rx_painel_cliente` | Código de uso único entre os workflows (DEC-148): pedir (3 minutos, preso à clínica, a quem chama e a quem recebe; só o SHA-256 fica), usar (uma vez; devolve o token da clínica ao 24) e a clínica de quem fala com o 13 (a sessão ou o código do 10; `sql/100`) | 062, 100 | 10, 13, 26 (pedir); 24 e 13 (usar) |
 | `rx_conta`, `rx_conta_pedir`, `rx_conta_confirmar` (refeitas no `sql/139`: o nome, o e-mail e o WhatsApp do pedido no aceite do código, e a conta e o aceite com os dados daquele código), `rx_conta_envio`, `rx_conta_email_jean`, `rx_conta_whatsapp_usado`, `rx_conta_ja_existe`, `rx_conta_limpar` | Criar a conta do cadastro progressivo (DEC-280): pedir o código (o lead, os limites, um teste por WhatsApp, o e-mail que já tem conta), confirmar (a conta "Em teste" sem plano, o aceite, o dono e a sessão), cancelar o código que não saiu e o e-mail ao Jean | 136 | 20 |
 | `rx_conta_minimo` | O mínimo do cadastro progressivo (DEC-280): o nome da clínica, o que atende, o endereço e os horários no lugar do onboarding; a conta passa a "Em implantação" | 136 | 29 |
+| `rx_nome_recusa`, `rx_nome_tem_endereco`, `rx_nome_usa_rxsync`, `rx_nome_plano`, `rx_clinica_da_casa` | A regra do nome da clínica (DEC-569): por que um nome não pode, na frase que a pessoa lê (endereço de site, e-mail ou o nome da RXSync); nulo = pode | 332 | 24 ("Ler cadastros"), `rx_conta_pedir`, `rx_conta_minimo`, `rx_central_validar` e o gatilho `rx_cadastro_nome_conferir` |
+| `rx_cadastro_nome_conferir` (gatilho `cadastro_nome_conferir`) | Confere no `cadastro` o nome da clínica, o nome fantasia e o de quem representa, só quando mudam (DEC-569) | 332 | todo caminho que grava o `cadastro` |
+| `rx_nome_texto` | O nome como texto comum, para e-mail e aviso: um endereço perde os pontos e as barras (DEC-569) | 332 | `rx_central_nome` (e, por ela, a `rx_painel_nome`) |
+| `rx_email_temporario` | O e-mail é de um serviço de endereço temporário (DEC-569) | 332 | `rx_conta_pedir` |
 | `rx_conta_pagar`, `rx_cpf_cnpj_ok`, `rx_dia_texto` | O pagar do cadastro progressivo (DEC-283): a conta em teste sem plano grava o plano, o valor da tabela `precos` e os dados de quem paga (só o dono, pela sessão); o dígito do CPF e do CNPJ; a data em AAAA-MM-DD ou DD/MM/AAAA | 138 | 24 |
 | `rx_retomada_etapa`, `rx_retomada_inicio` | O passo em que a clínica parou e o começo da contagem | 153 | `rx_retomada_maria_conectar` |
 | `rx_retomada_maria_conectar` | O `onboarding.parado` (a etapa `conectar_whatsapp`) da conta sem WhatsApp à fila da Maria, com a chave `retomada_maria_conectar` (ligada no `sql/191`, DEC-348) | 153, 191 | 47 |
@@ -1246,6 +1250,7 @@ Registro e limite (`sql/199`, DEC-357): a `leitura_registro` guarda cada consult
 
 Decisões do [registro](../decisoes.md) que valem para esta página. Decisão nova que mexe nesta parte do sistema entra aqui também (DEC-008).
 
+- [DEC-569](../decisoes.md#dec-569) · `sql/332`: a regra do nome da clínica (as `rx_nome_*`, a `rx_clinica_da_casa` e o gatilho `cadastro_nome_conferir`) e a `rx_email_temporario`; refeitas a `rx_central_nome`, a `rx_conta_pedir`, a `rx_conta_minimo`, a `rx_central_validar` e a `rx_painel_equipe_convidar`
 - [DEC-568](../decisoes.md#dec-568) · `sql/322`: a tarefa `confirmar` na `integracao_pendencias` e na `rx_integracao_limpar`
 - [DEC-567](../decisoes.md#dec-567) · `sql/321`: a `rx_agenda_travar`, o gatilho `agendamentos_horario_conferir` e, só no trecho, a `rx_agenda_remarcar`, a `rx_agenda_importar` e a `rx_agenda_cancelamento_desfazer`
 - [DEC-553](../decisoes.md#dec-553) · `sql/320`: a `rx_central_whatsapp_gravar`, a `rx_central_tela_inicio_base` e a `rx_central_validar`, só no trecho
