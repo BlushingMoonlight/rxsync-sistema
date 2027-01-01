@@ -6250,7 +6250,7 @@
         "genericAuthType": "httpHeaderAuth",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ where: { key: { remoteJid: String(($('Mensagem é nova?').first().json || {}).remetente || '-') } }, page: 1, offset: 60 }) }}",
+        "jsonBody": "={{ JSON.stringify({ where: { key: (j => ({ remoteJid: j, remoteJidAlt: j }))(String(($('Mensagem é nova?').first().json || {}).remetente || '-')) }, page: 1, offset: 60 }) }}",
         "options": {
           "response": {
             "response": {
