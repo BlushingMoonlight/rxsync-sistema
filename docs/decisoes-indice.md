@@ -59,7 +59,7 @@ nunca o arquivo inteiro. "ver" aponta as decisões que completam ou substituem u
 - [DEC-053](decisoes.md#dec-053) Central RXSync: o que é, o que fica fora, fases e prazos · mapa: README, banco, central, sistema, site
 - [DEC-056](decisoes.md#dec-056) Falhas na Central sem a mensagem de erro; o 01 aceita falha no gatilho · mapa: central, sistema
 - [DEC-057](decisoes.md#dec-057) Agregados de pacientes desligados até a análise jurídica · mapa: central, central-design
-- [DEC-058](decisoes.md#dec-058) Bloqueio por tentativas erradas na Central · mapa: central
+- [DEC-058](decisoes.md#dec-058) Bloqueio por tentativas erradas na Central (ver DEC-573) · mapa: central
 - [DEC-060](decisoes.md#dec-060) Coleta da Central sem credencial nova (GitHub pela Action, WhatsApp pelo 05) · mapa: central, sistema
 - [DEC-061](decisoes.md#dec-061) Pedido de demonstração: Telegram sem dados; o 41 não guarda execuções que dão certo (ver DEC-129, DEC-254) · mapa: central, site
 - [DEC-063](decisoes.md#dec-063) Recursos por clínica: o plano + liberações (rx_recursos); Enterprise não se libera (ver DEC-102, DEC-166) · mapa: atendimento, banco, central, clientes, funcionalidades, painel, painel-novo, planos, site
@@ -76,7 +76,7 @@ nunca o arquivo inteiro. "ver" aponta as decisões que completam ou substituem u
 - [DEC-092](decisoes.md#dec-092) Asaas da clínica: link por consulta, chave cifrada, aviso conferido por clínica, separado do 30 e do 31 · mapa: atendimento, banco, financeiro, painel, planos, site
 - [DEC-093](decisoes.md#dec-093) Importação da agenda por planilha, no molde da DEC-040 (ver DEC-116, DEC-328) · mapa: atendimento, banco, painel, site
 - [DEC-094](decisoes.md#dec-094) Link de conexão do WhatsApp com prazo; limite no "reenviar" do painel (ver DEC-097) · mapa: banco, central, clientes, painel, site
-- [DEC-097](decisoes.md#dec-097) Entrada do painel com e-mail e senha; o link antigo para quando a clínica cria a senha (ver DEC-115, DEC-156, DEC-212) · mapa: banco, central, clientes, painel, painel-novo, sistema, site
+- [DEC-097](decisoes.md#dec-097) Entrada do painel com e-mail e senha; o link antigo para quando a clínica cria a senha (ver DEC-115, DEC-156, DEC-212, DEC-573) · mapa: banco, central, clientes, painel, painel-novo, sistema, site
 - [DEC-099](decisoes.md#dec-099) Link de pagamento para a consulta marcada pela equipe, só quando ela pede · mapa: atendimento, banco, financeiro, painel
 - [DEC-100](decisoes.md#dec-100) Reservio só sincroniza clínica ativa · mapa: atendimento
 - [DEC-101](decisoes.md#dec-101) Sem checagem pública de e-mail na contratação · mapa: clientes, site
@@ -499,3 +499,4 @@ nunca o arquivo inteiro. "ver" aponta as decisões que completam ou substituem u
 - [DEC-568](decisoes.md#dec-568) O Reservio sem resposta: a assistente diz que vai confirmar, a RXSync confere na hora, e a equipe recebe a tarefa se ficar sem certeza (`sql/322`, o 12 e o 10) · mapa: atendimento, banco
 - [DEC-569](decisoes.md#dec-569) O nome da clínica é só um nome: sem endereço de site, sem e-mail e sem o nome da RXSync, em todo caminho que o grava; o cadastro recusa e-mail temporário; o convite e os avisos tratam o nome como texto comum (`sql/332`, o 21, o 23 e o 24) · mapa: banco, clientes, funcionalidades
 - [DEC-571](decisoes.md#dec-571) A cópia do n8n vai para o ramo `copia-n8n`, e nada mais entra direto na `main` · mapa: sistema
+- [DEC-573](decisoes.md#dec-573) O limite da entrada segue quem tenta: por pessoa e IP no painel, e o limite geral da Central só no "Entrar" (`sql/341`) · mapa: banco, central, painel

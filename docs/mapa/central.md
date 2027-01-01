@@ -145,7 +145,9 @@ flowchart LR
   o nível 3 responde `pedir_senha` e a página pede só a senha (`senha_reconfirmar`; errada conta para o bloqueio). A
   lembrança do aparelho não conta como senha.
 - **Bloqueio** (DEC-058): 5 tentativas erradas (e-mail, senha ou código) do mesmo IP em 15 minutos bloqueiam esse IP
-  por 15 minutos; 20 erradas no total em 1 hora bloqueiam todo mundo por 15 minutos. Um aviso na central de avisos por bloqueio.
+  por 15 minutos; 20 senhas ou códigos errados no total em 1 hora param o "Entrar" por
+  15 minutos, menos no IP por onde o administrador entrou nos últimos 30 dias; o aparelho lembrado, o código e "Esqueci a
+  senha" seguem só o limite do IP, e o e-mail errado não entra no total (DEC-573, `sql/341`). Um aviso na central de avisos por bloqueio.
   Código que não saiu por e-mail não conta como tentativa errada.
 - **Registro** (12 meses): entrada, entrada errada (motivo: email, senha ou codigo), bloqueio, código pedido, código
   perdido, código que não saiu, senha criada ou trocada, saída, sessão encerrada, chave ligada ou desligada, cada

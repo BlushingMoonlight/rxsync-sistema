@@ -125,7 +125,7 @@ Em negrito, no começo do "O que faz", o lugar no painel novo (conferido no cód
 
 | # | Funcionalidade | O que faz | Onde | Quem | Plano | Situação | DEC · Issue |
 |---|---|---|---|---|---|---|---|
-| 3.01 | Entrar com e-mail, senha e código | Código de 6 dígitos no e-mail; 5 erros por IP bloqueiam 15 min | 29 `entrar`, `entrar_codigo` | dono, equipe | todos | ✅ | DEC-097 |
+| 3.01 | Entrar com e-mail, senha e código | Código de 6 dígitos no e-mail; 5 erros por IP bloqueiam 15 min; o limite de códigos segue quem pede | 29 `entrar`, `entrar_codigo` | dono, equipe | todos | ✅ | DEC-097, DEC-573 |
 | 3.01a | Entrar só com o e-mail e o código | Sem senha (a conta nova nasce sem ela); o e-mail sem painel recebe a mesma resposta e conta como erro; o "Lembrar este aparelho" vale também sem senha | 29 `entrar_email`, `entrar_codigo` · `rx_painel_preparar` | dono, equipe com senha | todos | ✅ (na entrada do painel, "Entrar só com um código no e-mail") | DEC-270, DEC-280, DEC-285 |
 | 3.02 | Criar senha / Esqueci a senha | Pelo e-mail digitado; a primeira do dono troca a chave interna da clínica | 29 `senha_pedir`, `senha_nova` | dono, equipe | todos | ✅ | DEC-097 |
 | 3.03 | Lembrar este aparelho | Lembrança que muda a cada uso; 30 dias sem uso, 90 no máximo | 29 `retomar`, `lembranca_usada` · `painel_aparelhos` | dono, equipe | todos | ✅ | DEC-097 |

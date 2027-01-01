@@ -270,8 +270,10 @@ Termos" (fica no registro como `termos_ciente`, não em `aceites_documentos`, po
 o token do painel e avisa na Central › Avisos "uma pessoa da equipe criou a senha". Para a equipe, `termos_estado` não deixa
 nada pendente (nem grava o aceite tácito) e `termos_aceitar` é recusado.
 
-Limites: 5 tentativas erradas do mesmo IP em 15 minutos bloqueiam o IP por 15 minutos; códigos: 1 por minuto, 3 por hora
-e 10 por dia por pessoa, 10 por hora por IP. O 29 não guarda execuções; os e-mails vão só para o e-mail que está no banco.
+Limites: 5 tentativas erradas do mesmo IP em 15 minutos bloqueiam o IP por 15 minutos; códigos, por pessoa e IP juntos
+(DEC-573, `sql/341`): 1 por minuto, 3 por hora e 10 por dia (5 num IP por onde a pessoa nunca entrou); 10 por hora por IP; e, por
+pessoa, somando os IPs, 20 por dia, ou 40 com a senha certa ou num IP por onde ela entrou nos últimos 90 dias. O pedido de um IP
+não cancela o código mandado a outro. O 29 não guarda execuções; os e-mails vão só para o e-mail que está no banco.
 O navegador guarda a sessão só na aba (`sessionStorage`) e a lembrança no aparelho (`localStorage`), nada mais.
 
 **Registro das ações (#102, `sql/045`).** Além das entradas (29), cada ação do painel entra no `painel_registro` pela
