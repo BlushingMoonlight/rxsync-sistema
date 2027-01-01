@@ -1589,6 +1589,34 @@
       }
     },
     {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- DEC-550: a taxa da Implantação completa também fica marcada como tratada (rx_asaas_evento_visto), para o segundo aviso do\n-- mesmo pagamento (confirmado e depois recebido, ou repetido) não avisar de novo nem pedir outra nota.\nSELECT rx_asaas_evento_visto($1::text) AS novo;",
+        "options": {
+          "queryBatching": "independently",
+          "queryReplacement": "={{ [ $('Entender evento').item.json.pagamento_id ? $('Entender evento').item.json.pagamento_id + '|pago' : '' ] }}"
+        }
+      },
+      "id": "7d0c5e1a-5b0e-4c55-9a30-5f2b6d0e5501",
+      "name": "Marcar taxa tratada",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "position": [
+        1648,
+        1152
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
       "id": "65654960-22e8-40cb-aa22-8d205544dfc0",
       "name": "Notificar (atrasado)",
       "type": "n8n-nodes-base.executeWorkflow",
@@ -1884,7 +1912,7 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        1648,
+        1872,
         1152
       ],
       "parameters": {
@@ -1919,7 +1947,7 @@
       "typeVersion": 4.2,
       "onError": "continueRegularOutput",
       "position": [
-        1872,
+        2096,
         1152
       ],
       "parameters": {
@@ -2589,7 +2617,7 @@
     },
     {
       "parameters": {
-        "jsCode": "// DEC-349 (sql/192): o último ramo de cada gatilho (o n8n 1.x roda os ramos de cima para baixo, um inteiro antes do outro,\n// e para no erro). Devolve os nós que rodaram nesta execução: a rodada só conta para a falha aberta cujo nó está entre\n// eles (o caminho dela; o outro gatilho, outra ação do webhook ou o sub-workflow não fecham a falha de um caminho quebrado).\n// NOS: os nós que \"continuam se falhar\", [nó, saída de erro] (0 = o item com o campo error na saída normal; N = a saída de\n// erro N): se um deles falhou, a rodada não é sucesso. TODOS: os nós do workflow. As duas listas são geradas; o\n// verificar.mjs confere. PORTA: a chamada sem assinatura ou token certo nunca conta (DEC-119).\nconst NOS = [[\"Enviar e-mail\",0],[\"Notificar (cobrança criada)\",0],[\"Notificar (faltam dados)\",0],[\"Notificar (cobrança incompleta)\",0],[\"Configurar nota da assinatura\",0],[\"Notificar (pago)\",0],[\"Notificar (mensalidade)\",0],[\"Notificar (taxa paga)\",0],[\"Notificar (atrasado)\",0],[\"Notificar (não identificado)\",0],[\"Enviar confirmação de pagamento\",0],[\"Emitir nota da taxa\",0],[\"Notificar (nota com erro)\",0],[\"Enviar reativação\",0],[\"Notificar (reativado)\",0],[\"Notificar (valor divergente)\",0],[\"Desligar avisos do Asaas\",0],[\"Gravar falha do Asaas (central)\",0],[\"Notificar (falha do Asaas)\",0],[\"Notificar (estorno)\",0]];\nconst TODOS = [\"A cada 15 minutos\",\"Ler cadastros\",\"Webhook (cobrar agora)\",\"Quem cobrar\",\"O que fazer?\",\"Marcar início\",\"Procurar cliente\",\"Achou cliente?\",\"Já existe no Asaas?\",\"Criar cliente\",\"Cliente criado\",\"É taxa avulsa?\",\"Criar taxa avulsa\",\"Taxa avulsa criada\",\"Criar assinatura\",\"Assinatura criada\",\"Primeira cobrança\",\"Link da assinatura\",\"Taxa junto?\",\"Criar taxa\",\"Taxa criada\",\"Montar e-mail\",\"Gravar cobrança\",\"Enviar e-mail\",\"Notificar (cobrança criada)\",\"Marcar falta de dados\",\"Notificar (faltam dados)\",\"Notificar (cobrança incompleta)\",\"Emitir nota?\",\"Configurar nota da assinatura\",\"Nota configurada\",\"Webhook (Asaas)\",\"Ler cadastros (pagamento)\",\"Entender evento\",\"Ação\",\"Marcar pago\",\"Notificar (pago)\",\"Registrar pagamento\",\"Notificar (mensalidade)\",\"Notificar (taxa paga)\",\"Notificar (atrasado)\",\"Notificar (não identificado)\",\"E-mail de pagamento confirmado\",\"É contrato?\",\"Enviar confirmação de pagamento\",\"Emitir nota da taxa?\",\"Emitir nota da taxa\",\"Notificar (nota com erro)\",\"Reativar após atraso\",\"E-mail de reativação\",\"Enviar reativação\",\"Notificar (reativado)\",\"Começou agora?\",\"Notificar (valor divergente)\",\"Conferir pedido (cobrar agora)\",\"Pode cobrar agora?\",\"Responder ao Asaas (marcar pago)\",\"Responder ao Asaas (registrar pagamento)\",\"Responder ao Asaas (reativar após atraso)\",\"Desligar avisos do cliente?\",\"Desligar avisos do Asaas\",\"Seguir com a cobrança\",\"Mandar e-mail do link?\",\"Gravar falha do Asaas (central)\",\"A falha do Asaas é nova?\",\"Notificar (falha do Asaas)\",\"Gravar estorno\",\"Notificar (estorno)\"];\nconst PORTA = () => true;\nif (!PORTA()) return [];\nconst rodou = n => { try { return $(n).isExecuted === true; } catch (e) { return false; } };\nconst falhou = ([n, s]) => {\n  try {\n    const x = $(n);\n    if (!x.isExecuted) return false;\n    return s ? x.all(s).length > 0 : x.all().some(i => i && i.json && typeof i.json === 'object' && 'error' in i.json && Object.keys(i.json).length <= 3);\n  } catch (e) { return false; }\n};\nconst comErro = NOS.filter(falhou).map(([n]) => n);\nconst nos = TODOS.filter(n => rodou(n) && !comErro.includes(n));\nreturn [{ json: { workflow: $workflow.name, execucao: String($execution.id || ''), teve_erro: comErro.length > 0, nos: nos.concat(comErro) } }];"
+        "jsCode": "// DEC-349 (sql/192): o último ramo de cada gatilho (o n8n 1.x roda os ramos de cima para baixo, um inteiro antes do outro,\n// e para no erro). Devolve os nós que rodaram nesta execução: a rodada só conta para a falha aberta cujo nó está entre\n// eles (o caminho dela; o outro gatilho, outra ação do webhook ou o sub-workflow não fecham a falha de um caminho quebrado).\n// NOS: os nós que \"continuam se falhar\", [nó, saída de erro] (0 = o item com o campo error na saída normal; N = a saída de\n// erro N): se um deles falhou, a rodada não é sucesso. TODOS: os nós do workflow. As duas listas são geradas; o\n// verificar.mjs confere. PORTA: a chamada sem assinatura ou token certo nunca conta (DEC-119).\nconst NOS = [[\"Enviar e-mail\",0],[\"Notificar (cobrança criada)\",0],[\"Notificar (faltam dados)\",0],[\"Notificar (cobrança incompleta)\",0],[\"Configurar nota da assinatura\",0],[\"Notificar (pago)\",0],[\"Notificar (mensalidade)\",0],[\"Notificar (taxa paga)\",0],[\"Marcar taxa tratada\",0],[\"Notificar (atrasado)\",0],[\"Notificar (não identificado)\",0],[\"Enviar confirmação de pagamento\",0],[\"Emitir nota da taxa\",0],[\"Notificar (nota com erro)\",0],[\"Enviar reativação\",0],[\"Notificar (reativado)\",0],[\"Notificar (valor divergente)\",0],[\"Desligar avisos do Asaas\",0],[\"Gravar falha do Asaas (central)\",0],[\"Notificar (falha do Asaas)\",0],[\"Notificar (estorno)\",0]];\nconst TODOS = [\"A cada 15 minutos\",\"Ler cadastros\",\"Webhook (cobrar agora)\",\"Quem cobrar\",\"O que fazer?\",\"Marcar início\",\"Procurar cliente\",\"Achou cliente?\",\"Já existe no Asaas?\",\"Criar cliente\",\"Cliente criado\",\"É taxa avulsa?\",\"Criar taxa avulsa\",\"Taxa avulsa criada\",\"Criar assinatura\",\"Assinatura criada\",\"Primeira cobrança\",\"Link da assinatura\",\"Taxa junto?\",\"Criar taxa\",\"Taxa criada\",\"Montar e-mail\",\"Gravar cobrança\",\"Enviar e-mail\",\"Notificar (cobrança criada)\",\"Marcar falta de dados\",\"Notificar (faltam dados)\",\"Notificar (cobrança incompleta)\",\"Emitir nota?\",\"Configurar nota da assinatura\",\"Nota configurada\",\"Webhook (Asaas)\",\"Ler cadastros (pagamento)\",\"Entender evento\",\"Ação\",\"Marcar pago\",\"Notificar (pago)\",\"Registrar pagamento\",\"Notificar (mensalidade)\",\"Notificar (taxa paga)\",\"Marcar taxa tratada\",\"Notificar (atrasado)\",\"Notificar (não identificado)\",\"E-mail de pagamento confirmado\",\"É contrato?\",\"Enviar confirmação de pagamento\",\"Emitir nota da taxa?\",\"Emitir nota da taxa\",\"Notificar (nota com erro)\",\"Reativar após atraso\",\"E-mail de reativação\",\"Enviar reativação\",\"Notificar (reativado)\",\"Começou agora?\",\"Notificar (valor divergente)\",\"Conferir pedido (cobrar agora)\",\"Pode cobrar agora?\",\"Responder ao Asaas (marcar pago)\",\"Responder ao Asaas (registrar pagamento)\",\"Responder ao Asaas (reativar após atraso)\",\"Desligar avisos do cliente?\",\"Desligar avisos do Asaas\",\"Seguir com a cobrança\",\"Mandar e-mail do link?\",\"Gravar falha do Asaas (central)\",\"A falha do Asaas é nova?\",\"Notificar (falha do Asaas)\",\"Gravar estorno\",\"Notificar (estorno)\"];\nconst PORTA = () => true;\nif (!PORTA()) return [];\nconst rodou = n => { try { return $(n).isExecuted === true; } catch (e) { return false; } };\nconst falhou = ([n, s]) => {\n  try {\n    const x = $(n);\n    if (!x.isExecuted) return false;\n    return s ? x.all(s).length > 0 : x.all().some(i => i && i.json && typeof i.json === 'object' && 'error' in i.json && Object.keys(i.json).length <= 3);\n  } catch (e) { return false; }\n};\nconst comErro = NOS.filter(falhou).map(([n]) => n);\nconst nos = TODOS.filter(n => rodou(n) && !comErro.includes(n));\nreturn [{ json: { workflow: $workflow.name, execucao: String($execution.id || ''), teve_erro: comErro.length > 0, nos: nos.concat(comErro) } }];"
       },
       "id": "96355ea7-d856-58db-9a34-2166306dc94f",
       "name": "Conferir erros da rodada",
@@ -3393,7 +3421,7 @@
       "main": [
         [
           {
-            "node": "Emitir nota da taxa?",
+            "node": "Marcar taxa tratada",
             "type": "main",
             "index": 0
           }
@@ -3580,6 +3608,17 @@
         [
           {
             "node": "Notificar (estorno)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Marcar taxa tratada": {
+      "main": [
+        [
+          {
+            "node": "Emitir nota da taxa?",
             "type": "main",
             "index": 0
           }

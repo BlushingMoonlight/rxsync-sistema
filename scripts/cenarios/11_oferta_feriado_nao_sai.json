@@ -1,0 +1,16 @@
+{
+  "_sobre": "Workflow 11, \"Oferecer vagas\" (DEC-546): a vaga cancelada cai num feriado da clínica. Esperado: ninguém recebe a oferta. Antes, o Caio recebia e, ao dizer \"sim\", ouvia que não dava. (antes: psql -c \"INSERT INTO cadastro (cliente_id, plano, ativo, fuso_horario, func_feriados) VALUES ('vg', 'Gestão', 'SIM', 'America/Sao_Paulo', 'SIM'); INSERT INTO grade_horarios (cliente_id, dia_semana, hora_inicio, hora_fim) SELECT 'vg', d, '07:00', '20:00' FROM generate_series(0, 6) d; INSERT INTO agendamentos (id, cliente_id, nome_paciente, telefone_paciente, servico, inicio, fim, status, criado_por) SELECT 9801, 'vg', 'Ana Exemplo', '11900009801', 'Consulta', x, x + interval '30 min', 'cancelado', 'manual' FROM (SELECT ((now() AT TIME ZONE 'America/Sao_Paulo')::date + 3 + time '10:00') AT TIME ZONE 'America/Sao_Paulo' AS x) z; INSERT INTO fila_espera (id, cliente_id, conversa_id, nome, telefone, status) VALUES (9811, 'vg', 5003, 'Caio Exemplo', '11900009811', 'aguardando'); INSERT INTO feriados_regras (tipo, chave, nome, mes, dia) SELECT 'nacional', 'teste', 'Feriado de teste', extract(month FROM d)::int, extract(day FROM d)::int FROM (SELECT (now() AT TIME ZONE 'America/Sao_Paulo')::date + 3 AS d) z\")",
+  "inicio": "Oferecer vagas",
+  "itens": [
+    {
+      "ids_fila": [
+        "vg"
+      ]
+    }
+  ],
+  "ate": "Oferecer vagas",
+  "_espera": [
+    "Banco depois: [{\"status\":\"aguardando\",\"tratada\":false}]"
+  ],
+  "_depois_sql": "SELECT status, (SELECT vaga_tratada FROM agendamentos WHERE id = 9801) AS tratada FROM fila_espera WHERE id = 9811"
+}

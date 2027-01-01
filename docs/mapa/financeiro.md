@@ -42,7 +42,7 @@ flowchart LR
   ASA([Asaas]) -->|/asaas| E[Entender evento]
   E -->|1º pagamento| P[status Pago]
   E -->|mensalidade| M[asaas_ultimo_pagamento]
-  E -->|taxa| TX[aviso]
+  E -->|taxa| TX[aviso e marca<br/>como tratada]
   E -->|estava suspenso| R[reativar]
   E -->|atrasou| A[aviso]
   E -->|nota com erro<br/>ou não achou| N[aviso]
@@ -280,6 +280,8 @@ DEC-120 (`sql/053`), e a clínica que volta e o contratado parado (#159, #73), p
 
 Decisões do [registro](../decisoes.md) que valem para esta página. Decisão nova que mexe nesta parte do sistema entra aqui também (DEC-008).
 
+- [DEC-545](../decisoes.md#dec-545) · O "Conferir exclusão" do 31 roda para cada clínica
+- [DEC-550](../decisoes.md#dec-550) · A taxa paga fica marcada como tratada ("Marcar taxa tratada")
 - [DEC-520](../decisoes.md#dec-520) · O resumo do dia do 31 saiu; os avisos de dinheiro pela rota do tipo (`sql/298`)
 - [DEC-412](../decisoes.md#dec-412) · A exclusão de quem nunca foi ao ar apaga a caixa do WhatsApp achada pelo webhook da instância (o 25 e o 31), nunca a de outra clínica; sem caixa, não chama o Chatwoot
 - [DEC-414](../decisoes.md#dec-414) · Sem a caixa do teste no cadastro, o "Apagar inbox de teste" do 25 e do 31 não roda (o "Tem caixa de teste?"; antes, `/inboxes/0`)

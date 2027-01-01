@@ -137,6 +137,8 @@ este resumo divergir delas, valem elas. As decisões, uma linha cada, estão no 
 - **O n8n no ar é o 3.7.9** (DEC-541), desde 31/12/2026, com cerca de 2 minutos fora do ar: a cópia de antes foi apagada no mesmo dia, com o ok do Jean. Os horários estão no [plano](planos/2026-12-31-n8n-3.md).
 - **A resposta que saiu e aparecia como falha no Chatwoot** (DEC-542): a Evolution procurava um banco de exemplo depois de cada envio. A variável da importação voltou ao
   Compose, vazia, às 16h22. Falta a prova na próxima resposta de verdade.
+- **Seis defeitos consertados na rotina "bugs"** (DEC-545 a DEC-550, `sql/317` e `sql/318`), cada um com um teste: duas clínicas apagadas no mesmo dia, a vaga da fila
+  em feriado ou fora da grade, a consulta remarcada pela equipe sem lembrete, a mensagem da API ao paciente excluído, o lembrete a quem acabou de remarcar e a taxa paga avisada duas vezes.
 
 ## O projeto no Dokploy (30/12/2026)
 

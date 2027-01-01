@@ -1,0 +1,41 @@
+{
+  "_sobre": "Workflow 25 (DEC-545): duas clínicas vencem o prazo na mesma rodada. Esperado: as duas ficam com \"Dados apagados\" e sem o número no cadastro. Antes, o \"Conferir exclusão\" devolvia um item só, e só a primeira era limpa. (antes: psql -c \"INSERT INTO cadastro (cliente_id, email, nome_exibicao, representante_nome, status, ativo, modalidade, data_aceite, data_golive, trial_fim, trial_aviso, parado_aviso, expurgo_aviso, numero_whatsapp) VALUES ('CLI-UM', 'cli-um@clinica.test', 'Clínica CLI-UM', 'Ana', 'Em implantação', 'NAO', 'teste', ((now() AT TIME ZONE 'America/Sao_Paulo')::date - 40)::text, '', '', '', '', ((now() AT TIME ZONE 'America/Sao_Paulo')::date - 1)::text, '5541999990001'), ('CLI-DOIS', 'cli-dois@clinica.test', 'Clínica CLI-DOIS', 'Ana', 'Em implantação', 'NAO', 'teste', ((now() AT TIME ZONE 'America/Sao_Paulo')::date - 40)::text, '', '', '', '', ((now() AT TIME ZONE 'America/Sao_Paulo')::date - 1)::text, '5541999990002')\")",
+  "inicio": "Ler cadastros",
+  "itens": [
+    {}
+  ],
+  "seguir": true,
+  "_espera": [
+    "Banco depois: [{\"cliente_id\":\"CLI-DOIS\",\"status\":\"Dados apagados\",\"numero\":\"\"},{\"cliente_id\":\"CLI-UM\",\"status\":\"Dados apagados\",\"numero\":\"\"}]"
+  ],
+  "_nao_espera": [
+    "Notificar (falha na exclusão)"
+  ],
+  "_depois_sql": "SELECT cliente_id, status, COALESCE(numero_whatsapp, '') AS numero FROM cadastro WHERE cliente_id IN ('CLI-UM', 'CLI-DOIS') ORDER BY cliente_id",
+  "simular": {
+    "Apagar instância Evolution": [
+      {
+        "statusCode": 404
+      },
+      {
+        "statusCode": 404
+      }
+    ],
+    "Cancelar assinatura no Asaas": [
+      {
+        "statusCode": 404
+      },
+      {
+        "statusCode": 404
+      }
+    ],
+    "Cancelar taxa no Asaas": [
+      {
+        "statusCode": 404
+      },
+      {
+        "statusCode": 404
+      }
+    ]
+  }
+}

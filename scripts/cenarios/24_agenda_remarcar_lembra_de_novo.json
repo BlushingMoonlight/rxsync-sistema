@@ -1,0 +1,56 @@
+{
+  "_sobre": "Workflow 24, agenda_editar (DEC-547, sql/317): a consulta 9602 já tinha o lembrete de 24 horas e a presença confirmada, e a equipe a passa para outro dia. Esperado: os lembretes e a confirmação do horário antigo são zerados, para o 11 lembrar do novo. (antes: psql -f scripts/cenarios/10_pagamento_dados.sql -c \"UPDATE agendamentos SET inicio = '@DIA+1@ 09:00-03', fim = '@DIA+1@ 09:30-03' WHERE id = 9602; UPDATE agendamentos SET lembretes_enviados = '24', presenca_confirmada = true, presenca_em = now() WHERE id = 9602\")",
+  "_sessao": "pag-ges",
+  "inicio": "Porteiro",
+  "itens": [
+    {
+      "body": {
+        "acao": "agenda_editar",
+        "dados": {
+          "id": "9602",
+          "nome_paciente": "Gabi Gestão",
+          "telefone_paciente": "11977771002",
+          "servico": "Primeira consulta",
+          "observacoes": "",
+          "forcar": true,
+          "inicio": "@DIA+3@T13:30:00-03:00",
+          "fim": "@DIA+3@T14:00:00-03:00"
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
+      }
+    }
+  ],
+  "fixos": {
+    "Webhook": [
+      {
+        "body": {
+          "acao": "agenda_editar",
+          "dados": {
+            "id": "9602",
+            "nome_paciente": "Gabi Gestão",
+            "telefone_paciente": "11977771002",
+            "servico": "Primeira consulta",
+            "observacoes": "",
+            "forcar": true,
+            "inicio": "@DIA+3@T13:30:00-03:00",
+            "fim": "@DIA+3@T14:00:00-03:00"
+          }
+        },
+        "headers": {
+          "x-rxsync-origem": "rxsync-site-2026",
+          "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
+        }
+      }
+    ]
+  },
+  "ate": "Responder agenda",
+  "_espera": [
+    "\"ok\":true",
+    "Banco depois: [{\"lembretes_enviados\":\"\",\"presenca_confirmada\":false,\"presenca_em\":null}]"
+  ],
+  "_nao_espera": [],
+  "_depois_sql": "SELECT lembretes_enviados, presenca_confirmada, presenca_em FROM agendamentos WHERE id = 9602"
+}
