@@ -331,6 +331,8 @@ O link de pagamento que a equipe pede e não sai solta a reserva na hora (item 2
 
 Decisões do [registro](../decisoes.md) que valem para esta página. Decisão nova que mexe nesta parte do sistema entra aqui também (DEC-008).
 
+- [DEC-545](../decisoes.md#dec-545) · O "Conferir exclusão" do 25 roda para cada clínica: as duas do mesmo dia são limpas
+- [DEC-548](../decisoes.md#dec-548) · O paciente excluído sai da fila do 28 (`sql/318`)
 - [DEC-540](../decisoes.md#dec-540) · Os workflows valem no n8n 2 e no 3; no 23, a saída recusada corre só o caminho de erro
 - [DEC-520](../decisoes.md#dec-520) · O e-mail do lead ao Jean só sem a Maria configurada; o teto saiu (`sql/298`)
 - [DEC-462](../decisoes.md#dec-462) · O e-mail do contrato parado (25) e o da assinatura mudada no painel (24) saem pelo 33, com a prova do envio; o aviso na Central diz se saiu

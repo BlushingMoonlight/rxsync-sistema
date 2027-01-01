@@ -138,6 +138,8 @@ este resumo divergir delas, valem elas. As decisões, uma linha cada, estão no 
 - **A resposta que saiu e aparecia como falha no Chatwoot** (DEC-542): a Evolution procurava um banco de exemplo depois de cada envio. A variável da importação voltou ao
   Compose, vazia, às 16h22. Falta a prova na próxima resposta de verdade.
 - **O aviso de remarcação** sai do banco com os dados da clínica e com o paciente excluído (DEC-555, `sql/327`).
+- **Seis defeitos consertados na rotina "bugs"** (DEC-545 a DEC-550, `sql/317` e `sql/318`), cada um com um teste: duas clínicas apagadas no mesmo dia, a vaga da fila
+  em feriado ou fora da grade, a consulta remarcada pela equipe sem lembrete, a mensagem da API ao paciente excluído, o lembrete a quem acabou de remarcar e a taxa paga avisada duas vezes.
 
 ## O projeto no Dokploy (30/12/2026)
 

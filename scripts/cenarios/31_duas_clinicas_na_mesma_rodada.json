@@ -1,0 +1,45 @@
+{
+  "_sobre": "Workflow 31 (DEC-545): duas clínicas vencem o prazo na mesma rodada. Esperado: as duas ficam com \"Dados apagados\" e sem o número no cadastro. Antes, o \"Conferir exclusão\" devolvia um item só, e só a primeira era limpa. (antes: psql -c \"INSERT INTO config_segredos (nome, valor) VALUES ('chatwoot_token', 'token-de-teste') ON CONFLICT (nome) DO UPDATE SET valor = EXCLUDED.valor; INSERT INTO cadastro (cliente_id, email, status, ativo, numero_whatsapp) VALUES ('CLI-UM', 'um@clinica.test', 'Cancelado', 'NAO', '5541999990001'), ('CLI-DOIS', 'dois@clinica.test', 'Cancelado', 'NAO', '5541999990002')\")",
+  "inicio": "O que fazer?",
+  "itens": [
+    {
+      "acao": "apagar_dados",
+      "cliente_id": "CLI-UM",
+      "nome_exibicao": "Clínica Um",
+      "instancia": "",
+      "inbox_whatsapp": "",
+      "inbox_teste": "",
+      "hoje": "2026-12-20",
+      "asaas_api": "https://api.asaas.test/v3"
+    },
+    {
+      "acao": "apagar_dados",
+      "cliente_id": "CLI-DOIS",
+      "nome_exibicao": "Clínica Dois",
+      "instancia": "",
+      "inbox_whatsapp": "",
+      "inbox_teste": "",
+      "hoje": "2026-12-20",
+      "asaas_api": "https://api.asaas.test/v3"
+    }
+  ],
+  "fixos": {},
+  "seguir": true,
+  "_espera": [
+    "Banco depois: [{\"cliente_id\":\"CLI-DOIS\",\"status\":\"Dados apagados\",\"numero\":\"\"},{\"cliente_id\":\"CLI-UM\",\"status\":\"Dados apagados\",\"numero\":\"\"}]"
+  ],
+  "_nao_espera": [
+    "Notificar (falha na exclusão)"
+  ],
+  "_depois_sql": "SELECT cliente_id, status, COALESCE(numero_whatsapp, '') AS numero FROM cadastro WHERE cliente_id IN ('CLI-UM', 'CLI-DOIS') ORDER BY cliente_id",
+  "simular": {
+    "Apagar instância Evolution": [
+      {
+        "statusCode": 404
+      },
+      {
+        "statusCode": 404
+      }
+    ]
+  }
+}
