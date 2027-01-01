@@ -487,3 +487,4 @@ nunca o arquivo inteiro. "ver" aponta as decisões que completam ou substituem u
 - [DEC-549](decisoes.md#dec-549) Quem remarca pela assistente para muito perto não recebe, minutos depois, o lembrete pedindo para confirmar: conta como agendado agora (o 11 e o 24) · mapa: atendimento
 - [DEC-550](decisoes.md#dec-550) A taxa da Implantação completa paga fica marcada como tratada: o segundo aviso do mesmo pagamento não avisa de novo nem pede outra nota (o 30) · mapa: financeiro
 - [DEC-555](decisoes.md#dec-555) O aviso de remarcação sai do banco com os dados da clínica e com o paciente excluído (`sql/327`) · mapa: banco, jornadas
+- [DEC-557](decisoes.md#dec-557) A assistente só atende a mensagem do WhatsApp com o remetente conferido na Evolution (`sql/328`) · mapa: atendimento, banco, funcionalidades
