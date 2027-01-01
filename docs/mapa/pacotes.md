@@ -425,7 +425,7 @@ avisos.
 
 **De ponta a ponta:**
 1. o Merge na `main` publica os SQL novos (00) e os workflows alterados (GitHub Actions);
-2. todo dia a cópia do n8n volta para `n8n/` (`[backup]`);
+2. todo dia a cópia do n8n vai para o ramo `copia-n8n` (`[backup]`, DEC-571);
 3. a falha de qualquer workflow vai ao 01 e vira alerta;
 4. o 02 grava cada aviso interno em Central › Avisos, manda as notificações e o e-mail pela rota do tipo (DEC-520);
 5. Central › Saúde do sistema mostra falhas, SQL aplicados, WhatsApp e integrações.

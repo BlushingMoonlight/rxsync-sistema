@@ -35,6 +35,7 @@ for (const t of fs.readdirSync('scripts/cenarios').filter(f => /_teste\.sql$/.te
 passo('teste de duas gravações no mesmo horário ao mesmo tempo (DEC-567)', 'node', ['scripts/testar_agenda_ao_mesmo_tempo.mjs']);
 passo('teste da cópia do banco e da volta (DEC-511)', 'node', ['scripts/testar_copia.mjs']);
 passo('teste da publicação', 'node', ['scripts/testar_publicacao.mjs']);
+passo('teste da cópia do n8n no ramo dela (DEC-571)', 'node', ['scripts/testar_guardar_copia.mjs']);
 passo('teste da nova tentativa na falha de rede (DEC-387)', 'node', ['scripts/testar_retentativa.mjs']);
 passo('teste da conexão com o n8n e da troca de máquina (DEC-456)', 'node', ['scripts/testar_conexao.mjs']);
 passo('teste do assistente chamado pelo nome (DEC-498)', 'node', ['scripts/assistente_nome_teste.mjs']);
