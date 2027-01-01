@@ -480,6 +480,12 @@ nunca o arquivo inteiro. "ver" aponta as decisões que completam ou substituem u
 - [DEC-540](decisoes.md#dec-540) Os workflows prontos para o n8n 3: o "uma vez para cada item" fica, e nenhum nó de duas saídas usa o "Always Output Data" (o 23) · mapa: clientes
 - [DEC-541](decisoes.md#dec-541) O n8n da RXSync vai da 2.40.5 à 3.7.9 pela 2.50.23, com a cópia antes e a volta ensaiada; dois ajustes no Compose · mapa: camadas
 - [DEC-542](decisoes.md#dec-542) Na Evolution, a variável da importação do Chatwoot (`CHATWOOT_IMPORT_DATABASE_CONNECTION_URI`) fica no Compose, vazia: sem ela, a resposta que saiu aparecia no Chatwoot como falha no envio · mapa: camadas
+- [DEC-545](decisoes.md#dec-545) Duas clínicas com o prazo vencido na mesma rodada: as duas são limpas, não só a primeira (o 25 e o 31) · mapa: clientes, financeiro
+- [DEC-546](decisoes.md#dec-546) A fila de espera só oferece a vaga que dá para marcar: dentro da grade e fora de feriado (o 11) · mapa: atendimento
+- [DEC-547](decisoes.md#dec-547) A consulta que a equipe passa para outro horário é lembrada de novo, e a confirmação de presença do horário antigo cai (`sql/317`) · mapa: atendimento, banco
+- [DEC-548](decisoes.md#dec-548) O paciente excluído sai também da fila de mensagens da API (`sql/318`) · mapa: banco, clientes
+- [DEC-549](decisoes.md#dec-549) Quem remarca pela assistente para muito perto não recebe, minutos depois, o lembrete pedindo para confirmar: conta como agendado agora (o 11 e o 24) · mapa: atendimento
+- [DEC-550](decisoes.md#dec-550) A taxa da Implantação completa paga fica marcada como tratada: o segundo aviso do mesmo pagamento não avisa de novo nem pede outra nota (o 30) · mapa: financeiro
 - [DEC-555](decisoes.md#dec-555) O aviso de remarcação sai do banco com os dados da clínica e com o paciente excluído (`sql/327`) · mapa: banco, jornadas
 - [DEC-560](decisoes.md#dec-560) O que o público lê bate com o sistema: a pausa da assistente é pedida à RXSync (a R-040), e o e-mail "Cancelamento concluído" (31) diz que se entra no painel com o código do e-mail ou com a senha · mapa: financeiro
 - [DEC-561](decisoes.md#dec-561) Os Termos v20 e a Política v48: os retornos da assistente no 1º, 3º e 7º dia, a pausa pedida à RXSync, o aceite único, a importação da agenda e a cópia a cada 2 dias (`sql/330`) · mapa: banco, funcionalidades, site
