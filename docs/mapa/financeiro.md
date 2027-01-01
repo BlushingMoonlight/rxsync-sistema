@@ -232,9 +232,10 @@ Cada ponto leva o rótulo dele: [anotação], [risco aceito, DEC-NNN] ou [pendê
 1. **[pendência, Lista de tarefas]** **Nota fiscal desligada.** Tudo mora na `nfse_config` (`sql/297`, DEC-517), com os campos do contador vazios: ela não
    liga enquanto faltar um. Ligar é um SQL novo, que também leva a configuração da nota às assinaturas que já existem.
 2. **[pendência, Lista de tarefas]** **Nome do aviso de dinheiro ainda não visto.** O 30 aceita `PAYMENT_RECEIVED_IN_CASH` pelo nome exato; se o Asaas
-   mandar outro nome no teste do aviso de pagamento, com uma cobrança avulsa marcada como recebida em dinheiro (DEC-388), nada é marcado como pago pelo aviso (o `PAYMENT_RECEIVED`, se vier, continua
+   mandar outro nome, nada é marcado como pago pelo aviso (o `PAYMENT_RECEIVED`, se vier, continua
    marcando como antes). A `editar_cobranca` está ligada na produção desde
-   03/11/2026: conferir no teste antes de marcar a cobrança de uma clínica como recebida em dinheiro.
+   03/11/2026: o teste com cobrança avulsa (DEC-388) saiu por decisão do Jean de 31/12/2026, e quem prova é o primeiro
+   pagamento de verdade.
 3. **[anotação]** **Foto de até 20 cobranças.** A foto lê as 20 últimas cobranças de cada clínica; cobrança mais antiga não aparece na
    Central.
 4. **[anotação]** **Aviso do Asaas da clínica fica lá depois do fim do contrato.** O `rx_clinica_apagar` apaga a chave; sem ela, o 32
@@ -243,9 +244,6 @@ Cada ponto leva o rótulo dele: [anotação], [risco aceito, DEC-NNN] ou [pendê
 5. **[anotação]** **Link do Asaas criado com o valor do momento.** Se a clínica muda o valor do tipo depois de o link ser criado, o
     link antigo continua com o valor antigo até a rotina ou a próxima consulta (o `rx_pagamento_dados` só reaproveita o
     link com o mesmo valor).
-6. **[pendência, Lista de tarefas]** **Pix Automático nas assinaturas de antes.** As novas vão com a oferta desligada (DEC-516). A criada entre
-   29/10/2026 e o `sql/296` pode ter recebido a oferta: conferir no Asaas se alguma tem autorização ativa e, se tiver, cancelar só a
-   autorização.
 
 **Auditoria "pente fino" de 19/10/2026:** os oito achados do Asaas da RXSync (#154, F-01 a F-08) foram corrigidos pela
 DEC-120 (`sql/053`), e a clínica que volta e o contratado parado (#159, #73), pela DEC-121. O que muda no dia a dia:
