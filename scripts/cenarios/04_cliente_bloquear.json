@@ -1,0 +1,30 @@
+{
+  "_sobre": "Workflow 04 · Central (sql/333, DEC-570): bloquear a entrada de uma clínica no painel (nível 2). O banco fecha o painel, o aviso vai à Central e nenhum e-mail vai à clínica. (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql -c \"UPDATE central_config SET valor = 'SIM' WHERE chave = 'editar_situacao'\")",
+  "inicio": "Webhook (central)",
+  "itens": [
+    {
+      "body": {
+        "acao": "cliente_bloquear",
+        "dados": {
+          "cliente_id": "CLI-TESTE-ESS",
+          "confirmacao": "CONFIRMAR"
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "user-agent": "Mozilla/5.0 (Macintosh) Safari/605.1.15",
+        "x-rxsync-aparelho": "iPad",
+        "x-real-ip": "10.0.0.1",
+        "x-rxsync-sessao": "1111111111111111111111111111111111111111111111111111111111111111"
+      }
+    }
+  ],
+  "seguir": true,
+  "_espera": [
+    "\"ok\":true",
+    "Entrada bloqueada",
+    "Banco depois: [{\"bloqueada\":true,\"aberto\":false}]"
+  ],
+  "_depois_sql": "SELECT entrada_bloqueada_em IS NOT NULL AS bloqueada, rx_painel_aberto(cliente_id) AS aberto FROM cadastro WHERE cliente_id = 'CLI-TESTE-ESS'",
+  "mostrar_corpo_http": true
+}

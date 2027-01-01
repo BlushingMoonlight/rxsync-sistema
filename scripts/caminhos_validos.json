@@ -148,6 +148,7 @@
   "Clientes › Clínica interna",
   "Clientes › Clínica interna › Ações",
   "Clientes › Clínica interna › Ações › Agendar o cancelamento",
+  "Clientes › Clínica interna › Ações › Bloquear a entrada",
   "Clientes › Clínica interna › Ações › Congelar",
   "Clientes › Clínica interna › Ações › É uma clínica de teste",
   "Clientes › Clínica interna › Ações › Editar o cadastro",
@@ -2227,6 +2228,7 @@
    ],
    "Clientes › Clínica interna › Ações": [
     "Agendar o cancelamento",
+    "Bloquear a entrada",
     "Congelar",
     "É uma clínica de teste",
     "Editar o cadastro",
@@ -2242,6 +2244,11 @@
    ],
    "Clientes › Clínica interna › Ações › Agendar o cancelamento": [
     "Agendar o cancelamento",
+    "Cancelar",
+    "Fechar"
+   ],
+   "Clientes › Clínica interna › Ações › Bloquear a entrada": [
+    "Bloquear",
     "Cancelar",
     "Fechar"
    ],
