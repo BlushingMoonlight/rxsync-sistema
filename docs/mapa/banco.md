@@ -1091,7 +1091,7 @@ Registro e limite (`sql/199`, DEC-357): a `leitura_registro` guarda cada consult
 ### O contratar e o primeiro acesso (sql/138, DEC-285)
 
 - Novas: a `rx_politica_vigente` (a versão da Política que o contratar manda e as aceitas; no 138, a v29 e a v30; desde o
-  `sql/210`, DEC-394, a v38 e a v39; desde o `sql/230`, DEC-418, a v40 e a v41; desde o `sql/265`, DEC-475, a v41 e a v42; desde o `sql/276`, DEC-487, a v42 e a v43; desde o `sql/284`, DEC-494, a v43 e a v44; desde o `sql/305`, DEC-528, a v44 e a v45; desde o `sql/310`, DEC-534, da v44 à v46; desde o `sql/315`, DEC-539, da v44 à v47) e a
+  `sql/210`, DEC-394, a v38 e a v39; desde o `sql/230`, DEC-418, a v40 e a v41; desde o `sql/265`, DEC-475, a v41 e a v42; desde o `sql/276`, DEC-487, a v42 e a v43; desde o `sql/284`, DEC-494, a v43 e a v44; desde o `sql/305`, DEC-528, a v44 e a v45; desde o `sql/310`, DEC-534, da v44 à v46; desde o `sql/315`, DEC-539, da v44 à v47; desde o `sql/330`, DEC-561, da v44 à v48) e a
   `rx_painel_primeiro` (o passo do primeiro acesso: `clinica`, `whatsapp` ou vazio, só para a conta criada pelo
   contratar e antes do go-live).
 - Refeitas: a `rx_conta_pedir` (a partir do 136, a Política pela `rx_politica_vigente`) e a `rx_painel_termos` (a
@@ -1252,6 +1252,7 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-538](../decisoes.md#dec-538) · `sql/314`: a `rx_conta_confirmar_ind` com uma trava por WhatsApp e o cadastro travado antes do código
 - [DEC-537](../decisoes.md#dec-537) · `sql/313`: a `rx_cadastro_novo` passa do CLI-999 sem cortar
 - [DEC-536](../decisoes.md#dec-536) · `sql/312`: a `rx_conta_pedir_ind` trava a linha do cadastro e espera a limpeza
+- [DEC-561](../decisoes.md#dec-561) · `sql/330`: os Termos v20 na `termos_versoes` e a Política v48 na `rx_politica_vigente`
 - [DEC-547](../decisoes.md#dec-547) · `sql/317`: a coluna `agendamentos.lembrete_antes`, e o gatilho do horário anterior zera os lembretes na remarcação da equipe
 - [DEC-548](../decisoes.md#dec-548) · `sql/318`: a `rx_paciente_excluir` tira da fila da API o que esperava
 - [DEC-539](../decisoes.md#dec-539) · `sql/315`: a `rx_politica_vigente` na v47; o cadastro não concluído sai aos 12 meses

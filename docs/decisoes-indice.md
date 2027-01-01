@@ -488,3 +488,5 @@ nunca o arquivo inteiro. "ver" aponta as decisões que completam ou substituem u
 - [DEC-550](decisoes.md#dec-550) A taxa da Implantação completa paga fica marcada como tratada: o segundo aviso do mesmo pagamento não avisa de novo nem pede outra nota (o 30) · mapa: financeiro
 - [DEC-555](decisoes.md#dec-555) O aviso de remarcação sai do banco com os dados da clínica e com o paciente excluído (`sql/327`) · mapa: banco, jornadas
 - [DEC-557](decisoes.md#dec-557) A assistente só atende a mensagem do WhatsApp com o remetente conferido na Evolution (`sql/328`) · mapa: atendimento, banco, funcionalidades
+- [DEC-560](decisoes.md#dec-560) O que o público lê bate com o sistema: a pausa da assistente é pedida à RXSync (a R-040), e o e-mail "Cancelamento concluído" (31) diz que se entra no painel com o código do e-mail ou com a senha · mapa: financeiro
+- [DEC-561](decisoes.md#dec-561) Os Termos v20 e a Política v48: os retornos da assistente no 1º, 3º e 7º dia, a pausa pedida à RXSync, o aceite único, a importação da agenda e a cópia a cada 2 dias (`sql/330`) · mapa: banco, funcionalidades, site

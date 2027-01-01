@@ -22,7 +22,7 @@ flowchart LR
 ```
 
 - **Quando:** a tarefa roda de hora em hora e só copia quando a última cópia tem 2 dias. A que falhou tenta de novo na hora seguinte.
-  O dia é o de Brasília. **Nunca é diária:** a Cláusula 6.5 dos Termos v19 diz "Não há cópia diária", e isso continua verdade.
+  O dia é o de Brasília. **Nunca é diária:** a Cláusula 6.5 dos Termos v20, que cita esta cópia (DEC-561), diz "Não há cópia diária", e isso continua verdade.
 - **O que entra:** o banco `rxsync` inteiro e o do n8n sem as execuções (elas podem ter dado de paciente e se apagam em 7 dias).
 - **Guarda:** 8 dias, contados pelo nome do arquivo, mesmo que a cópia nova falhe. Somados aos até 20 dias das cópias da Hostinger, que levam
   esta pasta junto, cabem nos 30 dias da Política (seção 8) e da Cláusula 19.3.

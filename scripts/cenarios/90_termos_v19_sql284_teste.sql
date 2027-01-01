@@ -11,6 +11,8 @@ SET client_min_messages = notice;
 CREATE FUNCTION pg_temp.ok(p boolean, p_msg text) RETURNS void LANGUAGE plpgsql AS $$
 BEGIN IF NOT COALESCE(p, false) THEN RAISE EXCEPTION 'ERRO: %', p_msg; END IF; RAISE NOTICE 'ok: %', p_msg; END $$;
 
+-- As versões que vieram depois (a v20 do sql/330) saem desta cópia: aqui se confere a v19 como a mais nova.
+DELETE FROM termos_versoes WHERE rx_termos_num(versao) > 19;
 SELECT pg_temp.ok((SELECT publicada_em = '2026-12-24' AND mudancas::text LIKE '%6.5 e 19.3%' AND mudancas::text LIKE '%9.1, 9.2 e 9.4%'
   FROM termos_versoes WHERE versao = '2026-12-v19'), 'a v19 entrou, com a data do documento e o que muda');
 SELECT pg_temp.ok((rx_termos_atual('2026-12-23')).versao = '2026-12-v18', 'antes da data: a atual continua a v18');

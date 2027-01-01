@@ -42,6 +42,8 @@ Os últimos números, cada um com o seu SQL: a DEC-520 (o mínimo de avisos ao J
 | Nº | Assunto | Situação | Código antigo |
 |---|---|---|---|
 | **Jeito de trabalhar** | | | |
+| [DEC-561](#dec-561) | Os Termos v20 e a Política v48: os retornos da assistente no 1º, 3º e 7º dia, a pausa pedida à RXSync, o aceite único, a importação da agenda e a cópia a cada 2 dias (`sql/330`) | vigente | DEC-511 (completa: os textos citam a cópia) |
+| [DEC-560](#dec-560) | O que o público lê bate com o sistema: a pausa da assistente é pedida à RXSync (a R-040), e o e-mail "Cancelamento concluído" (31) diz que se entra no painel com o código do e-mail ou com a senha | vigente | — |
 | [DEC-557](#dec-557) | A assistente só atende a mensagem do WhatsApp com o remetente conferido na Evolution (`sql/328`) | vigente | DEC-272 e DEC-327 (completa) |
 | [DEC-555](#dec-555) | O aviso de remarcação sai do banco com os dados da clínica e com o paciente excluído (`sql/327`) | vigente | DEC-366 (completa) |
 | [DEC-550](#dec-550) | A taxa da Implantação completa paga fica marcada como tratada: o segundo aviso do mesmo pagamento não avisa de novo nem pede outra nota (o 30) | vigente | DEC-120 (completa) |
@@ -618,6 +620,44 @@ Onde foi parar cada código usado antes deste registro.
 ---
 
 ## Jeito de trabalhar
+
+### DEC-561
+**Os Termos 2026-12-v20 e a Política 2026-12-v48: o que o sistema faz hoje**
+- **Data:** 31/12/2026 (o ok do Jean aos textos e, no cartão, a publicar no mesmo dia).
+- **Contexto:** a rotina vitrine comparou os textos com o sistema. A Política prometia até 3 chamadas em até 5 dias, mas os retornos do 1º, do 3º e do 7º dia
+  estão ligados na Maria desde 22/12/2026 (`marialuisa-sistema`, DEC-533). Os Termos ainda prometiam a pausa pelo painel, que saiu na
+  [DEC-334](#dec-334), e diziam que o Anexo II é aceito em separado, contra a Cláusula 1.1.
+- **Decisão** (`sql/330`, com as páginas no `rxsync-website`):
+  - **Política v48:** os retornos, a quem recebeu o link do teste e não criou a conta, ou criou e não conectou o WhatsApp (seção 5); a cópia própria a cada
+    2 dias, guardada por 8 (seção 8); "a equipe da RXSync" no lugar do nome do Jean, menos no encarregado;
+  - **Termos v20:** sem a suspensão pelo painel (definições e Anexo I, item 1; vale a 8.4); o Anexo II aceito junto com os Termos (13.1 e Anexo II); a ajuda
+    para importar a agenda por planilha ou .ics dentro do escopo (5.6); a cópia própria (6.5). "Não há cópia diária" continua;
+  - **no site:** o teste ao vivo não diz mais que é a mesma IA das clínicas (é a OpenAI; nas clínicas, o Claude), e a página do painel diz "a própria entrada".
+- **Quem já é cliente:** nenhum e-mail sai ([DEC-501](#dec-501)). A faixa "Termos atualizados" passa a pedir a v20. O aviso da v19, mandado em 31/12
+  (`sql/316`), deixa de contar, porque a data vale por versão: os 30 dias recomeçam quando o Jean mandar o aviso da v20 e ele for registrado com a
+  `rx_termos_aviso_manual`. Até lá, cada clínica segue na versão que aceitou.
+- **Por quê:** texto legal que promete o que o sistema não faz, ou cala o que ele faz, é risco.
+- **Descartado:** publicar só a Política e deixar os Termos para depois de 30/01/2027.
+- **A ordem:** este PR primeiro, o do `rxsync-website` logo depois, no mesmo dia.
+- **Situação:** vigente. O teste: `99_termos_v20_sql330_teste.sql`.
+- **Código antigo:** nenhum.
+- **Origem:** a manutenção completa pedida pelo Jean em 31/12/2026.
+- **Mapa:** [banco](mapa/banco.md), [site](mapa/site.md), [funcionalidades](mapa/funcionalidades.md)
+
+### DEC-560
+**O conhecimento e o e-mail do fim do contrato dizem o que o sistema faz**
+- **Data:** 31/12/2026 (rotina vitrine da manutenção).
+- **O que estava errado:**
+  - a R-040 do `maria/conhecimento.md` dizia que a clínica "pode pausá-la quando quiser", e a pergunta "posso pausar a assistente?" aponta para ela. O
+    botão de pausar saiu do painel em 10/12/2026 ([DEC-334](#dec-334)): a clínica pede, e a RXSync pausa pela Central (cláusula 8.4 dos Termos);
+  - o e-mail "Cancelamento concluído" (31) mandava entrar no painel "com o seu e-mail e a senha". A conta criada desde a [DEC-280](#dec-280) nasce sem
+    senha: a clínica leria isso justo nos 15 dias que tem para baixar os dados.
+- **Decisão:** a R-040 diz que a clínica pode pedir a pausa à RXSync; o e-mail diz "com o código que chega no seu e-mail ou, se você criou uma, com a senha".
+- **Por quê:** é erro de fato. Preço e promessa não mudam; o texto legal é a [DEC-561](#dec-561).
+- **Situação:** vigente. O guia "Secretária virtual" e o material de vendas mudam no `rxsync-website`, no PR em par.
+- **Código antigo:** nenhum.
+- **Origem:** a manutenção completa pedida pelo Jean em 31/12/2026.
+- **Mapa:** [financeiro](mapa/financeiro.md)
 
 ### DEC-557
 **A assistente só atende a mensagem do WhatsApp com o remetente conferido na Evolution**

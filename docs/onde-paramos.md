@@ -130,6 +130,8 @@ este resumo divergir delas, valem elas. As decisões, uma linha cada, estão no 
   **Política v45** não fala mais dele. Nenhum e-mail foi às clínicas por causa da versão nova.
 - **O cadastro não concluído** fica até 12 meses depois da última mudança, como sempre foi, e a **Política v47** diz isso (DEC-539, `sql/315`). A limpeza aos 30 dias não
   entrou, por decisão do Jean (DEC-532).
+- **Os Termos v20 e a Política v48** (DEC-561, `sql/330`): os textos dizem o que o sistema faz. Nenhum e-mail foi às clínicas por causa deles; o aviso da v20 é do Jean, à mão,
+  e os 30 dias contam dele.
 - **Os fatos da RXSync para a Maria** (DEC-527): os 18 que ela usa (a oferta, a agenda, os links, a conexão) saem do `maria/conhecimento.md`,
   conferidos em todo PR. A Action "Publicar na Maria" se prova só pelo GitHub, sem segredo, e a rodada do dia confere que a porta dela responde (DEC-529).
 - **O "pare" e o "esquecer" atrasados** (DEC-530, `sql/307`): apagam só o que é de antes do pedido; quem voltou pelo site depois fica, só com o dono.
