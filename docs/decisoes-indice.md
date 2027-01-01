@@ -7,11 +7,11 @@ O texto inteiro de cada uma fica no [registro](decisoes.md): busque o trecho com
 nunca o arquivo inteiro. "ver" aponta as decisões que completam ou substituem uma parte desta; "mapa" diz as páginas de
 `docs/mapa/` que a citam. As substituídas, adiadas e concluídas ficam só no registro.
 
-- [DEC-001](decisoes.md#dec-001) Toda entrega é um PR; o Jean faz o Merge (ver DEC-222)
+- [DEC-001](decisoes.md#dec-001) Toda entrega é um PR; o Jean faz o Merge (ver DEC-222, DEC-571)
 - [DEC-002](decisoes.md#dec-002) Trabalho por pacote: perguntas no começo, um PR aberto por vez, roteiro único no fim
 - [DEC-003](decisoes.md#dec-003) Mudança no site e no n8n: um PR em cada, n8n primeiro · mapa: site
 - [DEC-004](decisoes.md#dec-004) O dono é o Jean; o nome do CNPJ não muda (ver DEC-175, DEC-222)
-- [DEC-005](decisoes.md#dec-005) Cópia nova do n8n antes de editar, pedida pelo `backup-agora` · mapa: sistema
+- [DEC-005](decisoes.md#dec-005) Cópia nova do n8n antes de editar, pedida pelo `backup-agora` (ver DEC-571) · mapa: sistema
 - [DEC-006](decisoes.md#dec-006) Um registro de decisões, um índice de Issues e um quadro (ver DEC-308)
 - [DEC-007](decisoes.md#dec-007) Etiquetas: prioridade separada do assunto
 - [DEC-008](decisoes.md#dec-008) Todo PR que muda um fluxo atualiza o mapa (ver DEC-130) · mapa: README, funcionalidades
@@ -498,3 +498,4 @@ nunca o arquivo inteiro. "ver" aponta as decisões que completam ou substituem u
 - [DEC-567](decisoes.md#dec-567) Dois pacientes no mesmo horário, no mesmo instante: o banco confere de novo na hora de gravar, e o segundo recebe outro horário (`sql/321`, o 24) · mapa: atendimento, banco, clientes
 - [DEC-568](decisoes.md#dec-568) O Reservio sem resposta: a assistente diz que vai confirmar, a RXSync confere na hora, e a equipe recebe a tarefa se ficar sem certeza (`sql/322`, o 12 e o 10) · mapa: atendimento, banco
 - [DEC-569](decisoes.md#dec-569) O nome da clínica é só um nome: sem endereço de site, sem e-mail e sem o nome da RXSync, em todo caminho que o grava; o cadastro recusa e-mail temporário; o convite e os avisos tratam o nome como texto comum (`sql/332`, o 21, o 23 e o 24) · mapa: banco, clientes, funcionalidades
+- [DEC-571](decisoes.md#dec-571) A cópia do n8n vai para o ramo `copia-n8n`, e nada mais entra direto na `main` · mapa: sistema

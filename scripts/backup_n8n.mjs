@@ -3,7 +3,7 @@
 // Na falha de conexão (ConnectTimeout, "fetch failed") e no 502/503/504, cada leitura tenta de novo com espera crescente,
 // como a publicação (DEC-420, o scripts/retentativa.mjs da DEC-387 e da DEC-416): aqui só se lê (GET), então repetir
 // não tem efeito dobrado. A primeira leitura (a lista) é a conferência de que o n8n responde. Se a queda não passar, a
-// cópia para com uma mensagem clara e não grava nada na main (o passo do commit nem roda); a próxima cópia tenta de novo.
+// cópia para com uma mensagem clara e não grava nada (o passo que guarda nem roda); a próxima cópia tenta de novo.
 import fs from 'node:fs'; import path from 'node:path';
 import { mesmoConteudoTexto } from './conteudo_json.mjs';
 import { api, listarWorkflows, nomeArquivo, exigirConfig } from './n8n_api.mjs';
@@ -15,13 +15,13 @@ fs.mkdirSync(PASTA, { recursive: true });
 async function lendo(fazer) {
   try { return await fazer(); } catch (e) {
     if (!ehFalhaDeRede(e)) throw e;
-    console.log(`::error title=Cópia::Não consegui falar com o n8n (${descrever(e)}), mesmo tentando de novo com espera crescente. A cópia parou e não gravou nada na main; a próxima cópia tenta de novo (ou mude o .github/backup-agora). Se repetir por horas, o n8n ou o caminho até ele está fora do ar.`);
+    console.log(`::error title=Cópia::Não consegui falar com o n8n (${descrever(e)}), mesmo tentando de novo com espera crescente. A cópia parou e não gravou nada; a próxima cópia tenta de novo (ou mude o .github/backup-agora). Se repetir por horas, o n8n ou o caminho até ele está fora do ar.`);
     process.exit(1);
   }
 }
 const lista = await lendo(() => listarWorkflows({ repetir: true }));
 // Lista vazia não é "o n8n não tem workflows": é a API respondendo outra coisa (chave de outro usuário, endereço errado).
-// Sem esta parada, a cópia apagaria todos os arquivos da pasta n8n/ e gravaria isso na main.
+// Sem esta parada, a cópia apagaria todos os arquivos da pasta n8n/ e guardaria isso.
 if (!lista.length) { console.log('::error title=Cópia::O n8n devolveu a lista de workflows vazia. A cópia parou sem apagar nada: confira os secrets N8N_URL e N8N_API_KEY.'); process.exit(1); }
 // Chamada de sub-workflow pelo nome ("nome:NN - Área - Nome"): o n8n devolve o código real do chamado, que muda quando
 // o chamado é recriado (o 08, em 10/12/2026). A cópia volta ao "nome:" quando o arquivo anterior já chamava pelo nome,

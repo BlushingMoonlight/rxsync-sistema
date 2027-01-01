@@ -1,8 +1,8 @@
 // Roda ANTES da cópia do n8n (GitHub Actions, "Cópia diária do n8n").
 // Confere as execuções de "Publicar no banco e no n8n" na main desde a última cópia que terminou bem (com ou
 // sem commit: a cópia só grava commit quando algo mudou no n8n).
-// Se alguma falhou, foi cancelada ou ainda não terminou, a cópia NÃO roda: ela gravaria na main as versões
-// antigas do n8n por cima do PR que não chegou lá (aconteceu com o PR #32, em 11/10/2026).
+// Se alguma falhou, foi cancelada ou ainda não terminou, a cópia NÃO roda: ela guardaria as versões
+// antigas do n8n como se fossem mudança da tela (aconteceu com o PR #32, em 11/10/2026).
 // Nesse caso, manda o aviso interno (workflow 02, categoria alertas, Central › Avisos) e termina com erro, sem commit.
 // "Copiar mesmo assim" (Run workflow, à mão) pula esta conferência.
 // Falha superada (DEC-340): desde o #144 (DEC-141), cada publicação compara com o último commit publicado por inteiro
@@ -56,7 +56,7 @@ export function aviso(ruins, maisNova) {
   const rodando = soAUltima && ruins[0].status !== 'completed';
   return '⚠️ Cópia do n8n parada\n\n'
     + 'Publicação no n8n que não ficou verde:\n' + linhas.join('\n') + '\n\n'
-    + 'A cópia não gravou nada na main, para não desfazer o que não chegou ao n8n.\n\n'
+    + 'A cópia não gravou nada, para não guardar uma versão que ainda não chegou ao n8n.\n\n'
     + (rodando
       ? 'O que fazer: espere a publicação terminar. Se ela ficar verde, a próxima cópia volta a funcionar; se ficar vermelha, abra o link acima e clique em "Re-run jobs".'
       : soAUltima

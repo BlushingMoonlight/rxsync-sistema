@@ -467,7 +467,7 @@ e segredos, SQL livre, apagar clínica, ligar ou desligar workflow, modo suporte
 |---|---|---|---|---|---|---|---|
 | 7.29 | Prazos de guarda | Tabela do `banco.md` seção 10 | 03, 40, 24, 29 | rotina | — | ✅ | DEC-051 · #158 |
 | 7.30 | Action "Publicar no banco e no n8n" | SQL em ordem e workflows alterados | `.github/workflows/publicar.yml` | Merge | — | ✅ (compara com o último commit publicado; só os SQL que faltam; tenta de novo na falha de rede, até 8 minutos, com 30 s para conectar; sem conexão, passa a outra máquina) | DEC-080, DEC-141, DEC-387, DEC-416, DEC-456 |
-| 7.31 | Action "Cópia diária" | n8n → `n8n/` às 6h ou com `backup-agora`; tenta de novo na falha de conexão e, sem conexão, passa a outra máquina | `backup.yml` | rotina | — | ✅ | DEC-005, DEC-420, DEC-456 |
+| 7.31 | Action "Cópia diária" | n8n → ramo `copia-n8n` às 6h ou com `backup-agora`; tenta de novo na falha de conexão e, sem conexão, passa a outra máquina | `backup.yml` | rotina | — | ✅ | DEC-005, DEC-420, DEC-456, DEC-571 |
 | 7.32 | Action "Conferir pull request" | `verificar.mjs` e, desde o PR B da #191, os cenários e os testes num Postgres só do teste (`rodar_testes.mjs`) | `conferir.yml` | PR | — | ✅ | — |
 | 7.33 | Action "Sincronizar etiquetas" | `.github/etiquetas.json` | `etiquetas.yml` | Merge | — | ✅ | DEC-007 |
 | 7.34 | Backup do banco | O `rxsync` e o banco do n8n a cada 2 dias, com 8 dias de guarda e a volta provada ([como](../copia-do-banco.md)); o servidor inteiro, uma vez por semana, pela Hostinger | `instalacao/copia.sh`, `instalacao/copia.compose.yml`, `sql/289`, `sql/292` | rotina | — | ✅ | DEC-511, DEC-512, DEC-494 |
