@@ -1,0 +1,97 @@
+{
+  "_sobre": "Workflow 12, \"Sincronizar agora\" do painel (DEC-551): a consulta foi remarcada há pouco (a reserva nova é a bk-old; a antiga, bk-antes, espera a equipe cancelar no Reservio). Esperado: a reserva antiga não volta para a agenda; antes, o botão a criava como consulta nova, confirmada e com lembrete no horário de antes. (antes: psql -f scripts/cenarios/12_reservio_dados.sql -c \"INSERT INTO integracao_pendencias (cliente_id, plataforma, tipo, agendamento_id, externo_id, inicio, fim, quem) VALUES ('rsv-cli', 'reservio', 'cancelar_antiga', 9901, 'bk-antes', '@DIA+2@T17:00:00Z', '@DIA+2@T17:40:00Z', 'equipe')\")",
+  "inicio": "Webhook (painel)",
+  "itens": [
+    {
+      "body": {
+        "acao": "sincronizar",
+        "dados": {}
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-rxsync-painel": "abababababababababababababababababababababababababababababababab"
+      }
+    }
+  ],
+  "http": {
+    "GET /v2/businesses/b1/bookings?sort=-createdAt&include=event,client": {
+      "statusCode": 200,
+      "body": {
+        "data": [
+          {
+            "id": "bk-antes",
+            "type": "booking",
+            "attributes": {
+              "state": "confirmed",
+              "createdAt": "@DIA+0@T14:58:00Z",
+              "updatedAt": null,
+              "note": ""
+            },
+            "relationships": {
+              "event": {
+                "data": {
+                  "type": "event",
+                  "id": "ev-bk-antes"
+                }
+              },
+              "client": {
+                "data": {
+                  "type": "client",
+                  "id": "cl-bk-antes"
+                }
+              }
+            }
+          }
+        ],
+        "included": [
+          {
+            "type": "event",
+            "id": "ev-bk-antes",
+            "attributes": {
+              "start": "@DIA+2@T14:00:00-03:00",
+              "end": "@DIA+2@T14:40:00-03:00"
+            },
+            "relationships": {
+              "resource": {
+                "data": {
+                  "type": "resource",
+                  "id": "r1"
+                }
+              },
+              "service": {
+                "data": {
+                  "type": "service",
+                  "id": "s45"
+                }
+              }
+            }
+          },
+          {
+            "type": "client",
+            "id": "cl-bk-antes",
+            "attributes": {
+              "name": "Carla Souza",
+              "phone": "+55 48 98888-7777"
+            }
+          }
+        ],
+        "links": {
+          "next": null
+        }
+      }
+    }
+  },
+  "simular": {
+    "Registrar ação (painel)": [
+      {}
+    ]
+  },
+  "_espera": [
+    "\"ok\":true",
+    "\"consultas\":\"0\""
+  ],
+  "_depois_sql": "SELECT count(*)::text AS consultas FROM agendamentos WHERE cliente_id = 'rsv-cli' AND externo_id = 'bk-antes'",
+  "_ambiente": {
+    "SIMULAR_AGORA": "@DIA+0@T12:00:00-03:00"
+  }
+}

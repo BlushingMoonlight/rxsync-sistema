@@ -1,0 +1,32 @@
+{
+  "_sobre": "Workflow 01 (DEC-552): o serviço de fora não respondeu. Esperado: \"tempo esgotado\", sem o endereço.",
+  "inicio": "Falha em workflow",
+  "itens": [
+    {
+      "workflow": {
+        "name": "24 - Clientes - Painel da clínica"
+      },
+      "execution": {
+        "id": "91",
+        "lastNodeExecuted": "Gravar na agenda",
+        "url": "https://exemplo.invalid/91",
+        "error": {
+          "name": "NodeApiError",
+          "message": "connect ETIMEDOUT 10.0.0.9:443",
+          "node": {
+            "type": "n8n-nodes-base.httpRequest"
+          }
+        }
+      }
+    }
+  ],
+  "mostrar_corpo_http": true,
+  "_espera": [
+    "\"motivo\":\"tempo esgotado\""
+  ],
+  "_nao_espera": [
+    "10.0.0.9",
+    "❌ Erro"
+  ],
+  "_depois_sql": "SELECT motivo FROM central_falhas"
+}

@@ -1,0 +1,33 @@
+{
+  "_sobre": "Workflow 01 (DEC-552): o valor que o banco recusou é dado de alguém. Esperado: só o tipo do campo, nunca o valor.",
+  "inicio": "Falha em workflow",
+  "itens": [
+    {
+      "workflow": {
+        "name": "24 - Clientes - Painel da clínica"
+      },
+      "execution": {
+        "id": "91",
+        "lastNodeExecuted": "Gravar na agenda",
+        "url": "https://exemplo.invalid/91",
+        "error": {
+          "name": "NodeOperationError",
+          "message": "invalid input syntax for type bigint: \"Fulana de Teste 11 99999-0000\"",
+          "node": {
+            "type": "n8n-nodes-base.postgres"
+          }
+        }
+      }
+    }
+  ],
+  "mostrar_corpo_http": true,
+  "_espera": [
+    "\"motivo\":\"valor em formato errado (bigint)\""
+  ],
+  "_nao_espera": [
+    "Fulana",
+    "99999-0000",
+    "❌ Erro"
+  ],
+  "_depois_sql": "SELECT motivo FROM central_falhas"
+}

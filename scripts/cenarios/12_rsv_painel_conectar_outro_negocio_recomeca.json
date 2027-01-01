@@ -1,0 +1,145 @@
+{
+  "_sobre": "Workflow 12, painel (DEC-551): a clínica troca de negócio no Reservio com a leitura pela data do negócio antigo no meio. Esperado: o endereço guardado da próxima página (do negócio antigo) e a contagem saem; antes, a rodada seguinte pedia a página do outro negócio com o token novo, o Reservio recusava, e a integração parava de novo a cada \"Conectar\". (antes: psql -f scripts/cenarios/12_reservio_dados.sql -c \"UPDATE integracoes_agenda SET janela_link = 'https://api.reservio.com/v2/businesses/b1/events?sort=-start&page[offset]=40&page[limit]=20', janela_parcial = jsonb_build_object('paginas', 2), janela_em = now(), janela_falhas = 2, leitura_inicio_em = now(), janela_contagem = jsonb_build_object('igual', true), janela_ignorar = jsonb_build_object('ev', 1) WHERE cliente_id = 'rsv-cli'\")",
+  "inicio": "Webhook (painel)",
+  "itens": [
+    {
+      "body": {
+        "acao": "conectar",
+        "dados": {
+          "plataforma": "reservio",
+          "token": "tok-outro-1234567890"
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-rxsync-painel": "abababababababababababababababababababababababababababababababab"
+      }
+    }
+  ],
+  "ate": "Gravar",
+  "http": {
+    "GET /v2/users/me": {
+      "statusCode": 200,
+      "body": {
+        "data": {
+          "type": "user",
+          "id": "u1",
+          "attributes": {
+            "email": "x@y.z"
+          }
+        }
+      }
+    },
+    "GET /v2/users/me?include=businesses": {
+      "statusCode": 200,
+      "body": {
+        "data": {
+          "type": "user",
+          "id": "u1",
+          "relationships": {
+            "businesses": {
+              "data": [
+                {
+                  "type": "business",
+                  "id": "b8"
+                }
+              ]
+            }
+          }
+        },
+        "included": [
+          {
+            "type": "business",
+            "id": "b8",
+            "attributes": {
+              "name": "Consultório b8"
+            }
+          }
+        ]
+      }
+    },
+    "GET /v2/businesses/b8": {
+      "statusCode": 200,
+      "body": {
+        "data": {
+          "type": "business",
+          "id": "b8",
+          "attributes": {
+            "name": "Consultório b8",
+            "settings": {
+              "timezone": "America/Sao_Paulo"
+            }
+          }
+        }
+      }
+    },
+    "GET /v2/businesses/b8/services": {
+      "statusCode": 200,
+      "body": {
+        "data": [
+          {
+            "type": "service",
+            "id": "s30",
+            "attributes": {
+              "name": "Consulta online",
+              "duration": 1800
+            }
+          },
+          {
+            "type": "service",
+            "id": "s40",
+            "attributes": {
+              "name": "Primeira consulta presencial",
+              "duration": 2400
+            }
+          },
+          {
+            "type": "service",
+            "id": "s45",
+            "attributes": {
+              "name": "Retorno presencial",
+              "duration": 2700
+            }
+          },
+          {
+            "type": "service",
+            "id": "s55",
+            "attributes": {
+              "name": "Consulta CarePlus",
+              "duration": 3300
+            }
+          }
+        ]
+      }
+    },
+    "GET /v2/businesses/b8/resources": {
+      "statusCode": 200,
+      "body": {
+        "data": [
+          {
+            "type": "resource",
+            "id": "r1",
+            "attributes": {
+              "name": "Dra. Ana Lima"
+            }
+          },
+          {
+            "type": "resource",
+            "id": "r2",
+            "attributes": {
+              "name": "Dr. Bruno Melo"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "_depois_sql": "SELECT business_id, janela_link IS NULL AND janela_parcial IS NULL AND janela_em IS NULL AND janela_falhas = 0 AND janela_contagem IS NULL AND janela_ignorar IS NULL AND leitura_inicio_em IS NULL AS do_comeco FROM integracoes_agenda WHERE cliente_id = 'rsv-cli'",
+  "_espera": [
+    "\"business_id\":\"b8\"",
+    "\"do_comeco\":true"
+  ],
+  "_ambiente": {
+    "SIMULAR_AGORA": "@DIA+0@T12:00:00-03:00"
+  }
+}
