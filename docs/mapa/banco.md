@@ -476,9 +476,9 @@ exportar os dados.
 | `rx_paciente_importar` | Importa até 500 linhas (prévia ou gravação) | 026 | `rx_paciente_painel` |
 | `rx_importacao_desfazer` | Desfaz uma importação em até 7 dias | 026 | `rx_paciente_painel` |
 | `rx_paciente_juntar` | Junta dois pacientes | 026 | `rx_paciente_painel` |
-| `rx_paciente_excluir` | Exclui o paciente e anonimiza as consultas passadas; desde o `sql/069`, apaga também os chamados de "Precisa de você" do telefone dele | 026, 069 | `rx_paciente_painel` |
+| `rx_paciente_excluir` | Exclui o paciente e anonimiza as consultas passadas; desde o `sql/069`, apaga também os chamados de "Precisa de você" do telefone dele; desde o `sql/327`, os avisos de remarcação das consultas dele (DEC-555) | 026, 069, 289, 327 | `rx_paciente_painel` |
 | `rx_paciente_painel` | Todas as ações de Pacientes, no painel | 026 | 24 (também pelo 13, `ver_paciente`) |
-| `rx_clinica_apagar` | Apaga todos os dados da clínica, menos o `cadastro` e a `faq` (e as provas de aceite) | 026 (+ 289: anota a clínica na `clinicas_exclusoes`, DEC-511; + 038: chave e links do Asaas da clínica; + 039: importações da agenda; + 207: a `central_config.cobranca_teste_cliente` volta a vazio quando aponta para a clínica apagada, DEC-391) | 25, 31 |
+| `rx_clinica_apagar` | Apaga todos os dados da clínica, menos o `cadastro` e a `faq` (e as provas de aceite) | 026 (+ 289: anota a clínica na `clinicas_exclusoes`, DEC-511; + 038: chave e links do Asaas da clínica; + 039: importações da agenda; + 207: a `central_config.cobranca_teste_cliente` volta a vazio quando aponta para a clínica apagada, DEC-391; + 327: os avisos de remarcação, DEC-555) | 25, 31 |
 | `rx_central` | Todas as ações da Central que não mandam código (código digitado, senha nova, chaves num toque, telas, edições com o nível de confirmação conferido, sair) | 027 (+ 028, 029, 030) | 04 |
 | `rx_central_preparar`, `rx_central_envio` | Entrar (e-mail + senha) e "Esqueci a senha": bloqueio, limites, sorteio do código; depois do e-mail do código (DEC-186), devolve o desafio ou cancela o código | 027 (+ 028) | 04 |
 | `rx_central_novo_codigo`, `rx_central_codigo_conferir`, `rx_central_senha_limite` | Sorteia e confere o código de 6 dígitos; limites de "Esqueci a senha" | 028 | funções da Central |
@@ -561,7 +561,7 @@ nova fica fora do mapa.
 | Registro dos avisos de relacionamento | 400 dias | 03 |
 | Fila de avisos de eventos / avisos do receptor de teste | 30 dias / 7 dias | 03 |
 | Pedidos de mensagem pela API | 90 dias (o texto sai assim que o pedido termina, no 28) | 03 e 28 |
-| Avisos de remarcação ao paciente (`remarcacao_avisos`) | o texto sai quando o aviso termina (o que ficou parado mais de 10 minutos, na próxima remarcação com aviso da clínica); a linha, sem prazo ainda (pendência do PR da DEC-366) | 24 |
+| Avisos de remarcação ao paciente (`remarcacao_avisos`) | o texto sai quando o aviso termina (o que ficou parado mais de 10 minutos, na próxima remarcação com aviso da clínica); a linha, quando os dados da clínica são apagados ou o paciente é excluído (`sql/327`, DEC-555) | 24, 25 e 31 |
 | Mini teste do site | 90 dias | 40, a cada teste novo; e o 03 todo dia (`rx_limpeza_prazos`, desde o `sql/062`: o que sobrava quando ninguém testava) |
 | IA da Central: a conversa de uma pergunta / as propostas | no fim da pergunta (ou 10 minutos) / 12 meses (abertas vencem em 30 minutos) | 06 e 04 (`rx_central_ia`) |
 | Entrada do painel: registro / códigos / sessões e aparelhos / pessoas | 12 meses / 1 dia depois de vencer / 30 dias depois do fim / quando a clínica tem os dados apagados | 03 e 29 (`rx_painel_limpar`) |
@@ -751,7 +751,6 @@ Cada ponto leva o rótulo dele: [anotação], [risco aceito, DEC-NNN] ou [pendê
 ### O aviso ao paciente do arrastar para remarcar (sql/200, DEC-366)
 
 - **[anotação]** O aviso espera 1 minuto dentro da execução do 24 (o nó "Esperar 1 minuto", depois da resposta à tela). Se o n8n reiniciar nesse minuto, o aviso não sai: fica esperando e a próxima remarcação da clínica o marca como não enviado ("O envio parou no meio."). Nunca sai atrasado nem em dobro (a reserva é uma vez só).
-- **[anotação]** As linhas da `remarcacao_avisos` (sem o texto) ainda não têm prazo de guarda; entram na limpeza do 03 num PR seguinte.
 - **[anotação]** O "Não contatar" da conversa é conferido pelo que o banco sabe dela (as consultas e os chamados com a mesma `conversa_id`); o contato do Chatwoot não é lido de novo na hora de sair.
 
 ### A leitura do orquestrador (sql/194, DEC-353)
@@ -1091,7 +1090,7 @@ Registro e limite (`sql/199`, DEC-357): a `leitura_registro` guarda cada consult
 ### O contratar e o primeiro acesso (sql/138, DEC-285)
 
 - Novas: a `rx_politica_vigente` (a versão da Política que o contratar manda e as aceitas; no 138, a v29 e a v30; desde o
-  `sql/210`, DEC-394, a v38 e a v39; desde o `sql/230`, DEC-418, a v40 e a v41; desde o `sql/265`, DEC-475, a v41 e a v42; desde o `sql/276`, DEC-487, a v42 e a v43; desde o `sql/284`, DEC-494, a v43 e a v44; desde o `sql/305`, DEC-528, a v44 e a v45; desde o `sql/310`, DEC-534, da v44 à v46; desde o `sql/315`, DEC-539, da v44 à v47) e a
+  `sql/210`, DEC-394, a v38 e a v39; desde o `sql/230`, DEC-418, a v40 e a v41; desde o `sql/265`, DEC-475, a v41 e a v42; desde o `sql/276`, DEC-487, a v42 e a v43; desde o `sql/284`, DEC-494, a v43 e a v44; desde o `sql/305`, DEC-528, a v44 e a v45; desde o `sql/310`, DEC-534, da v44 à v46; desde o `sql/315`, DEC-539, da v44 à v47; desde o `sql/330`, DEC-561, da v44 à v48) e a
   `rx_painel_primeiro` (o passo do primeiro acesso: `clinica`, `whatsapp` ou vazio, só para a conta criada pelo
   contratar e antes do go-live).
 - Refeitas: a `rx_conta_pedir` (a partir do 136, a Política pela `rx_politica_vigente`) e a `rx_painel_termos` (a
@@ -1245,11 +1244,13 @@ Registro e limite (`sql/199`, DEC-357): a `leitura_registro` guarda cada consult
 
 Decisões do [registro](../decisoes.md) que valem para esta página. Decisão nova que mexe nesta parte do sistema entra aqui também (DEC-008).
 
+- [DEC-555](../decisoes.md#dec-555) · `sql/327`: a linha da `remarcacao_avisos` sai com os dados da clínica e com o paciente excluído
 - [DEC-535](../decisoes.md#dec-535) · `sql/311`: a `rx_maria_saida_resultado` só encerra com o corpo da Maria
 - [DEC-530](../decisoes.md#dec-530) · `sql/307`: a `rx_crm_fontes_novas`, e a saída da Maria só apaga o que é de antes dela; o `maria_bloqueados.desde` é a hora da saída
 - [DEC-538](../decisoes.md#dec-538) · `sql/314`: a `rx_conta_confirmar_ind` com uma trava por WhatsApp e o cadastro travado antes do código
 - [DEC-537](../decisoes.md#dec-537) · `sql/313`: a `rx_cadastro_novo` passa do CLI-999 sem cortar
 - [DEC-536](../decisoes.md#dec-536) · `sql/312`: a `rx_conta_pedir_ind` trava a linha do cadastro e espera a limpeza
+- [DEC-561](../decisoes.md#dec-561) · `sql/330`: os Termos v20 na `termos_versoes` e a Política v48 na `rx_politica_vigente`
 - [DEC-539](../decisoes.md#dec-539) · `sql/315`: a `rx_politica_vigente` na v47; o cadastro não concluído sai aos 12 meses
 - [DEC-534](../decisoes.md#dec-534) · `sql/310`: a `rx_politica_vigente` na v46
 - [DEC-528](../decisoes.md#dec-528) · `sql/305`: saem as 3 tabelas `retomada_*`, 11 funções e duas chaves do e-mail a quem parou o cadastro; a `rx_politica_vigente` na v45

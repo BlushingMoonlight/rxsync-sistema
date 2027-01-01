@@ -1,8 +1,8 @@
-# Modelo padrão da operação (DEC-222). O .env.example fica de fora do ignore.
+# Modelo padrão da operação (DEC-222). O .env.exemplo fica de fora do ignore.
 node_modules/
 .env
 .env.*
-!.env.example
+!.env.exemplo
 *.log
 dist/
 build/

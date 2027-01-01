@@ -116,7 +116,7 @@ SELECT pg_temp.ok((SELECT (mudou_em AT TIME ZONE 'America/Sao_Paulo')::date = pg
 DELETE FROM termos_avisos WHERE cliente_id LIKE 'CLI-T168-%';
 UPDATE cadastro SET status = 'Cancelado' WHERE cliente_id NOT LIKE 'CLI-T168-%';
 -- As versões que vieram depois (a v15 do sql/173) saem desta cópia: aqui se confere o dia em que a v14 entrou.
-DELETE FROM termos_versoes WHERE versao > '2026-12-v14' AND versao LIKE '2026-12-v1_';
+DELETE FROM termos_versoes WHERE rx_termos_num(versao) > 14;
 SELECT pg_temp.ok((rx_termos_atual()).versao = '2026-12-v14', 'a v14 é a versão mais nova');
 SELECT pg_temp.ok((SELECT count(*) = 0 FROM rx_termos_avisos_reservar(500, pg_temp.em(0, 10))), 'no dia em que a v14 entrou, nenhum aviso sai (10h)');
 SELECT pg_temp.ok((SELECT count(*) = 0 FROM rx_termos_avisos_reservar(500, pg_temp.em(0, 19))), 'no dia em que a v14 entrou, nenhum aviso sai (19h)');
