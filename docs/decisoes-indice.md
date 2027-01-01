@@ -481,3 +481,4 @@ nunca o arquivo inteiro. "ver" aponta as decisões que completam ou substituem u
 - [DEC-541](decisoes.md#dec-541) O n8n da RXSync vai da 2.40.5 à 3.7.9 pela 2.50.23, com a cópia antes e a volta ensaiada; dois ajustes no Compose · mapa: camadas
 - [DEC-542](decisoes.md#dec-542) Na Evolution, a variável da importação do Chatwoot (`CHATWOOT_IMPORT_DATABASE_CONNECTION_URI`) fica no Compose, vazia: sem ela, a resposta que saiu aparecia no Chatwoot como falha no envio · mapa: camadas
 - [DEC-555](decisoes.md#dec-555) O aviso de remarcação sai do banco com os dados da clínica e com o paciente excluído (`sql/327`) · mapa: banco, jornadas
+- [DEC-556](decisoes.md#dec-556) O conector de leitura do Claude entra com o login do n8n, como o da Maria Luísa · mapa: funcionalidades, sistema

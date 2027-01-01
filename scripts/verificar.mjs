@@ -451,6 +451,9 @@ for (const f of fs.existsSync('n8n') ? fs.readdirSync('n8n').filter(x => x.endsW
       if (!ehSete && (leitura || /mcpTrigger$/.test(n.type))) erro(`${f}: o nó "${n.name}" usa a leitura do orquestrador (a credencial ou o MCP Server Trigger) fora do 07 (DEC-353)`);
       if (!ehSete) continue;
       if (!['@n8n/n8n-nodes-langchain.mcpTrigger', '@n8n/n8n-nodes-langchain.toolWorkflow', 'n8n-nodes-base.executeWorkflowTrigger', 'n8n-nodes-base.postgres', 'n8n-nodes-base.if', 'n8n-nodes-base.code', 'n8n-nodes-base.stickyNote'].includes(n.type)) erro(`${f}: o 07 só tem o MCP Server Trigger, as ferramentas, o registro, a leitura e a nota; "${n.name}" é ${n.type} (DEC-353, DEC-357)`);
+      // DEC-556: o conector entra com o login do n8n, por quem pode rodar o 07, e a resposta não leva quem entrou.
+      if (/mcpTrigger$/.test(n.type) && (n.parameters?.authentication !== 'n8nOAuth2' || !(Number(n.typeVersion) >= 2.1) || n.parameters.requireExecuteAccess !== true || n.parameters.includeUserInOutput !== false))
+        erro(`${f}: o "${n.name}" usa o login do n8n (authentication n8nOAuth2, requireExecuteAccess true e includeUserInOutput false, DEC-556)`);
       if (n.type === '@n8n/n8n-nodes-langchain.toolWorkflow') {
         const v = n.parameters?.workflowInputs?.value || {};
         if (n.parameters?.workflowId?.value !== w.id || !FERRAMENTAS.includes(v.ferramenta) || Object.keys(v).some(k => !['ferramenta', 'parametro'].includes(k)) || (v.parametro !== undefined && !/^=\{\{ \$fromAI\('[a-z]+', '[^']*', 'string'\) \}\}$/.test(v.parametro)))
