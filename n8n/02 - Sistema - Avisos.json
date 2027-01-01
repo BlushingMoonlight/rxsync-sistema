@@ -1,0 +1,705 @@
+{
+  "id": "h3mha5Vz9UKKlWZM",
+  "name": "02 - Sistema - Avisos",
+  "active": true,
+  "nodes": [
+    {
+      "id": "d6a1c0e2-5f3b-4a8e-9c71-02a7150f0296",
+      "name": "Aviso de outro workflow",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -720,
+        208
+      ],
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "categoria"
+            },
+            {
+              "name": "texto"
+            },
+            {
+              "name": "cliente_id"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "398be927-7eb9-4f44-8581-e5aba392debe",
+      "name": "Conferir aviso",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -496,
+        400
+      ],
+      "parameters": {
+        "jsCode": "// Cada workflow manda { categoria, texto } pelo \"Executar workflow\" (gatilho \"Aviso de outro workflow\", sem senha, DEC-296);\n// o GitHub, pelo /notificar-github (já no formato { body }). Categoria desconhecida vai para Sistema.\nconst CATS = [\"vendas\", \"clientes\", \"financeiro\", \"alertas\", \"suporte\", \"painel\", \"sistema\",\n  // #225 (DEC-179, DEC-181): categorias só da Central: entradas da Central (04), falhas (01) e \"Precisa de você\" (10).\n  \"entradas\", \"falhas\", \"painel_chamado\"];\nreturn $input.all().map(i => {\n  const b = (i.json.body && typeof i.json.body === 'object') ? i.json.body : (i.json || {});\n  let c = String(b.categoria || '').toLowerCase().trim();\n  if (!CATS.includes(c)) c = 'sistema';\n  let t = String(b.texto == null ? '' : b.texto).trim() || '(aviso sem texto)';\n  if (t.length > 4000) t = t.slice(0, 4000) + '… (cortado)';\n  // \"Precisa de você\" (10): só o código da clínica, para a notificação ir aos aparelhos dela (sem dado do paciente).\n  const cli = /^(CLI-[A-Za-z0-9_-]{1,40}|RX-TESTE-INTERNA|RX-TESTE)$/.test(String(b.cliente_id || '')) ? String(b.cliente_id) : '';\n  // DEC-346 (sql/189): o número da falha vem no fim do texto dos avisos de Falhas do 01 (\"(falha nº 12)\"; o gatilho só\n  // tem os 3 campos fechados, DEC-296), para a Central mostrar o estado dela.\n  const mf = c === 'falhas' ? t.match(/\\(falha nº (\\d{1,18})\\)\\.?$/) : null;\n  const falha = mf ? mf[1] : '';\n  return { json: { categoria: c, texto: t, cliente_id: cli, falha_id: falha } };\n});"
+      }
+    },
+    {
+      "id": "cdc1be11-49b4-45e8-a79d-367c9329d662",
+      "name": "Leia-me",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -1200,
+        128
+      ],
+      "parameters": {
+        "content": "## 02 - Avisos\n\nDesde o PR 8 da #225 (sql/082 e sql/083, DEC-179 a DEC-181), todo aviso interno vai à Central › Avisos: cada workflow manda `{ categoria, texto }` ao 02 pelo nó \"Executar workflow\" (o gatilho \"Aviso de outro workflow\"), por dentro do n8n, sem webhook e sem senha (DEC-296); o 02 grava na central de avisos (com o texto, 90 dias), só chama o Jean quando alguém fica parado sem ele.\n\n**A rota de cada aviso (DEC-520, sql/298)** é a da `rx_aviso_tipos`: **agora** (com a chave `aviso_negocio` ligada, como está desde o sql/302, a Maria chama no WhatsApp, menos no WhatsApp que caiu e no pedido de cancelamento, DEC-525: esses dois, e todos com a chave desligada, seguem pelo sinal no aparelho e, em Alertas e Falhas, pelo e-mail sem o texto), **emergencia** (o e-mail do 01), **guardar** e **tecnico** (só na Central, já lidos). O \"Precisa de você\" toca só o aparelho da clínica. Aviso novo entra na lista TIPOS daqui e na `rx_aviso_tipos`, num SQL novo; o `verificar.mjs` confere as duas.\n\nO workflow e o arquivo passaram a se chamar \"02 - Sistema - Avisos\" em 01/11/2026 (auditoria de fluxo e design, PR 2); o id e o `/notificar-github` não mudaram.\n\nO webhook antigo `/notificar` (\"Receber aviso\", que usava a credencial \"Evolution API\" como senha) saiu depois da troca (DEC-296).\n\n**Falhas (DEC-346, sql/189):** o 01 só manda a falha nova, a que continua (a cada 6 horas) e a que voltou a funcionar, com o número dela no fim do texto (\"(falha nº 12)\"; o gatilho segue com os 3 campos), que vai junto no aviso para a Central mostrar \"Aberta\" ou \"Voltou a funcionar\" (DEC-349: só quando o workflow roda 3 vezes seguidas com sucesso). Nenhuma delas vai por e-mail (DEC-520).\n\n**O banco não gravou o aviso (DEC-520):** \"Mandar e-mail (banco fora)\" manda à caixa dos alertas, direto pelo Resend, uma vez por dia.",
+        "height": 600,
+        "width": 420,
+        "color": 4
+      }
+    },
+    {
+      "id": "f396204b-ae9b-4536-bcbe-dafce9b1f03f",
+      "name": "Webhook (GitHub)",
+      "webhookId": "1d61661f-67f5-49fc-a1dd-8f0c7347457c",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -1200,
+        640
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "notificar-github",
+        "options": {}
+      }
+    },
+    {
+      "id": "099b9593-bfbb-49e7-a615-03f7751bdf45",
+      "name": "Conferir token do GitHub",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "alwaysOutputData": true,
+      "position": [
+        -976,
+        640
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Aviso vindo do GitHub Actions (ex.: cópia do n8n parada). Só aceita o token guardado em config_segredos\n-- (deploy_token), o mesmo do secret DEPLOY_TOKEN do GitHub e do workflow 00.\nSELECT EXISTS (SELECT 1 FROM config_segredos WHERE nome = 'deploy_token' AND valor = $1::text AND $1::text <> '') AS ok;",
+        "options": {
+          "queryReplacement": "={{ [ String(($json.headers || {})['x-deploy-token'] || '') ] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
+    },
+    {
+      "id": "ef44bdae-19dd-43ed-8599-2b5cf7295357",
+      "name": "Token do GitHub vale?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -752,
+        640
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "363722e4-d518-46a9-a75b-52e8915ecf03",
+              "leftValue": "={{ $json.ok }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "205f899c-744f-4bdd-b0bf-7d1f47efb701",
+      "name": "Montar aviso do GitHub",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -640,
+        560
+      ],
+      "parameters": {
+        "jsCode": "// O GitHub só manda o texto; a categoria é sempre alertas (bot de alertas).\nconst b = $('Webhook (GitHub)').first().json.body || {};\nreturn [{ json: { body: { categoria: 'alertas', texto: String(b.texto == null ? '' : b.texto) } } }];"
+      }
+    },
+    {
+      "id": "4a3045d6-d140-46ad-97b7-c51279af3d9f",
+      "name": "Resumir aviso (central)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "onError": "continueRegularOutput",
+      "position": [
+        1300,
+        300
+      ],
+      "parameters": {
+        "jsCode": "// Central RXSync (sql/027; sql/082, DEC-179, substitui a DEC-055): a categoria, o tipo, a clínica e o TEXTO do aviso\n// vão para a central de avisos, guardados 90 dias. Números longos (telefone, CPF) ficam só com os 4 últimos dígitos. O tipo vem do começo do aviso (lista fixa abaixo);\n// aviso novo que não estiver na lista vira \"outro\" até entrar aqui (só guardado; o verificar.mjs acusa). A rota de cada tipo é a da\n// rx_aviso_tipos (sql/298, DEC-520).\nconst a = $('Conferir aviso').first().json;\nconst linha = String(a.texto || '').split('\\n')[0];\nconst TIPOS = [\n  // DEC-520 (sql/298): o que o próprio Jean faz na Central vem antes de tudo, para nunca cair num tipo que chama por ele.\n  [/entrada bloqueada até|tentou entrar com uma lembrança antiga/, 'central_tentativa'], [/^\\S*\\s*Entrada na Central RXSync/, 'central_entrada'],\n  [/Alerta de teste da Central/, 'aviso_teste'], [/Central RXSync: (erro interno|o código de entrada não saiu)/, 'central_erro'],\n  [/^\\S*\\s*Central( RXSync)?: /, 'central_mudanca'],\n  // DEC-520: o banco que não respondeu ao cadastro (20) e ao painel (29); a cobrança que falhou (30 e 31).\n  [/(Cadastro|Painel): o banco não respondeu/, 'banco_fora'], [/^\\S*\\s*Falha nova no workflow (30|31) - /, 'falha_cobranca'],\n  // DEC-520: a que só o Jean fecha, com o \"Já troquei no Asaas\" (DEC-401).\n  [/^\\S*\\s*Falha nova no workflow 24 - .*nó Atualizar e-mail no Asaas/, 'email_cobranca_asaas'],\n  // DEC-520: a falha nova do atendimento (10) ou da conexão (23) pode ter deixado cliente sem resposta.\n  [/^\\S*\\s*Falha nova no workflow (10|23) - /, 'falha_cliente'],\n  // DEC-346 (sql/189): as falhas do 01, como as da Maria: a nova, a que continua (a cada 6 horas) e a que voltou a funcionar.\n  [/^\\S*\\s*Falha nova no workflow/, 'falha_nova'], [/^\\S*\\s*A falha continua:/, 'falha_continua'], [/^\\S*\\s*Voltou a funcionar:/, 'falha_voltou'],\n  [/Aplicar SQL \\(workflow 00\\): pedido RECUSADO/, 'deploy_recusado'], [/Aviso do GitHub \\(\\/notificar-github\\) RECUSADO/, 'github_recusado'],\n  [/Teste novo/, 'cadastro_teste'], [/Contratação nova/, 'contratacao_nova'], [/Mini teste começou/, 'mini_teste_comecou'],\n  [/Mini teste terminou/, 'mini_teste_terminou'], [/pedido de demonstração não guardado: mais de/i, 'pedido_demonstracao_teto'], [/pedido de demonstração anterior não foi guardado/i, 'pedido_demonstracao_nao_gravado'], [/pedido de demonstração/i, 'pedido_demonstracao'],\n  [/Link de onboarding enviado|Painel liberado/, 'onboarding_enviado'], [/Onboarding concluído/, 'onboarding_concluido'], [/^\\S*\\s*No ar\\s*$/, 'no_ar'],\n  [/Ambiente de teste criado/, 'teste_ambiente_criado'], [/Teste chegando ao fim/, 'teste_fim_proximo'],\n  [/Teste encerrado, assistente pausada/, 'teste_encerrado'], [/Teste virou contrato/, 'teste_virou_contrato'],\n  [/Pago durante a implantação/, 'pago_na_implantacao'], [/Teste parado/, 'teste_parado'],\n  [/Aviso de URGÊNCIA NÃO chegou à clínica/, 'urgencia_nao_chegou'], [/NÃO chegou à clínica/, 'aviso_equipe_nao_chegou'], [/Franquia de mensagens atingida/, 'franquia_100'], [/80% da franquia/, 'franquia_80'],\n  [/Integração \\(.*(sincronização parou|sincronização pararam)/, 'agenda_parada'], [/Integração \\(/, 'integracao_agenda'], [/Assistente do dono \\(painel\\) falhou/, 'assistente_dono_falhou'],\n  [/WhatsApp DESCONECTADO/, 'whatsapp_caiu'], [/WhatsApp reconectado/, 'whatsapp_voltou'], [/Aviso de evento NÃO entregue/, 'aviso_evento_nao_entregue'],\n  [/Mini teste do site no teto/, 'mini_teste_teto'], [/Cópia do n8n parada/, 'copia_n8n_parada'],\n  [/Cobrança criada no Asaas/, 'cobranca_criada'], [/Não consegui cobrar/, 'cobranca_faltam_dados'], [/Cobrança no Asaas ficou pela metade/, 'cobranca_incompleta'],\n  [/Pagamento confirmado pelo Asaas/, 'pagamento_confirmado'], [/Mensalidade recebida/, 'mensalidade_recebida'], [/(Taxa de implantação|Implantação completa) recebida/, 'taxa_recebida'],\n  [/Pagamento atrasado \\(cliente ainda não está no ar\\)/, 'atraso_na_implantacao'], [/Pagamento por Pix atrasado/, 'pagamento_atrasado'], [/Pagamento atrasado/, 'pagamento_atrasado'],\n  [/Pagamento de cliente que não achei/, 'pagamento_nao_identificado'], [/Erro ao emitir nota fiscal/, 'nota_fiscal_erro'],\n  [/Pagou o atraso/, 'reativado_apos_atraso'], [/Pagamento com valor diferente/, 'valor_divergente'], [/Aviso de suspensão enviado/, 'aviso_suspensao'],\n  [/Assistente suspensa/, 'suspenso'], [/Pagamento em dia/, 'reativado'], [/30 dias sem pagamento/, 'atraso_30_dias'],\n  [/Contrato encerrado/, 'contrato_encerrado'], [/Valor da assinatura atualizado/, 'valor_atualizado'],\n  [/Troca de plano pelo painel/, 'troca_de_plano'], [/Teste encerrado pelo cliente/, 'teste_encerrado_pelo_cliente'],\n  [/Pedido de cancelamento/, 'pedido_cancelamento'], [/Cancelamento agendado/, 'cancelamento_agendado'], [/desistiu do cancelamento/, 'cancelamento_desfeito'],\n  [/teste pediu para pagar/, 'teste_quer_pagar'], [/Pedido sobre a assinatura/, 'pedido_assinatura'],\n  [/Pedido de ajuda com agendamento/, 'ajuda_agenda'], [/(Chegou e-mail|Chegaram \\d+ e-mails) (no (sac|privacidade)@ da AVX|noutra caixa da AVX)/, 'email_avx'], [/Chegou e-mail de /, 'email_recebido'],\n  [/Dados serão apagados amanhã/, 'exclusao_amanha'], [/Falha ao apagar dados/, 'exclusao_falhou'], [/Dados apagados/, 'dados_apagados'],\n  // N-55: os avisos que viravam \"outro\" (00, 03, 05, 11, 22, 24, 25, 31 e 32) e os do Chatwoot (N-33, 03, 25 e 31).\n  [/prova do GitHub não conferida/, 'deploy_sem_prova'], [/Limpeza de dados \\(workflow 03\\): uma etapa falhou/, 'limpeza_falhou'],\n  [/Lembrete de consulta não saiu/, 'lembrete_nao_saiu'],\n  [/link de conexão NÃO saiu/, 'link_conexao_nao_saiu'], [/\"reenviar o link\" chegou sem o IP/, 'reenvio_sem_ip'],\n  [/Contrato sem pagamento NÃO encerrado/, 'encerramento_adiado'], [/Contrato sem pagamento/, 'contrato_sem_pagamento'], [/Contrato parado/, 'contrato_parado'],\n  [/Valor da assinatura NÃO atualizado/, 'valor_nao_atualizado'], [/Assinatura cancelada no Asaas \\(nova tentativa\\)/, 'recancelado'],\n  [/O Asaas ainda NÃO cancelou/, 'recancelamento_falhou'], [/pedido ao Asaas FALHOU/, 'pedido_asaas_falhou'],\n  [/O envio das conversas de/, 'conversas_falhou'], [/Conversas de /, 'conversas_enviadas'], [/Consulta paga duas vezes/, 'pago_em_dobro'],\n  [/Chatwoot: contatos da clínica que saiu não foram apagados/, 'contatos_chatwoot_ficaram'],\n  // DEC-269 (45, sql/127): o teto geral do chat da Maria, no máximo um por hora.\n  [/Teto do chat da Maria/, 'chat_teto'],\n  // DEC-294 (44, sql/145, DEC-293): o chat do site fora do ar pela fila parada, no máximo um por hora.\n  [/O chat do site está fora do ar/, 'chat_fora'],\n  // DEC-504 (44, sql/287): quem saiu do teste sem contratar.\n  [/Saiu do teste: /, 'saiu_do_teste'],\n  // DEC-520 (sql/298): os que viravam \"outro\" e contavam como não lidos.\n  [/O código do WhatsApp não veio/, 'whatsapp_sem_codigo'], [/o WhatsApp continua DESCONECTADO/, 'whatsapp_continua_fora'],\n  [/A vigia (religou|pediu|não pediu)/, 'whatsapp_religando'], [/WhatsApp com outro número/, 'whatsapp_outro_numero'], [/WhatsApp não desconectou/, 'desconectar_falhou'],\n  [/IA das clínicas na reserva/, 'ia_reserva'], [/voltou ao Claude/, 'ia_voltou'], [/O Claude (falhou|recusou)|A OpenAI falhou/, 'ia_falhou'],\n  [/caminho que não existe/, 'caminho_inventado'], [/número do dono/, 'dono_nao_confirmado'], [/Precisa de você/, 'precisa_de_voce'],\n  [/Pedido do chat para a equipe/, 'pedido_chat_equipe'], [/não recebeu em 10 minutos o pedido do chat/, 'chat_atrasado'], [/Pedido do chat \\(/, 'pedido_chat'],\n  [/Um aviso à Maria \\(/, 'aviso_maria'], [/Cópia do banco: /, 'copia_banco'], [/A retomada do cadastro \\(workflow 47\\) falhou/, 'retomada_falhou'],\n  [/Pagamento estornado/, 'estorno'], [/O aviso de suspensão NÃO saiu/, 'aviso_suspensao_nao_saiu'], [/E-mail do mês grátis/, 'email_mes_gratis'],\n  [/E-mail à clínica/, 'email_nao_saiu'], [/Aviso dos Termos não saiu/, 'termos_nao_saiu'], [/Clínica congelada/, 'congelamento'],\n  [/(SEM go-live pediu para sair|Cancelamento e exclusão da conta confirmados)/, 'pedido_cancelamento'], [/escolheu o plano no painel/, 'teste_quer_pagar'],\n  [/Webhook do (Chatwoot|Resend) \\(workflow/, 'assinatura_recusada'],\n  [/Indicação para conferir/, 'indicacao_conferir'], [/Indicação: o Asaas recusou/, 'pedido_asaas_falhou'], [/^\\S*\\s*Indicação: /, 'indicacao_movimento'], [/Exclusão da conta confirmada \\(SIMULADO/, 'exclusao_simulada']\n];\nlet tipo = (TIPOS.find(([re]) => re.test(linha)) || [null, ''])[1];\nif (!tipo) tipo = a.categoria === 'painel' ? 'painel_movimento' : 'outro';\nconst m = String(a.texto || '').match(/\\b(CLI-[A-Za-z0-9_-]+|RX-TESTE-INTERNA|RX-TESTE)\\b/);\nconst texto = String(a.texto || '').replace(/\\+?\\d[\\d ().-]{8,}\\d/g, s => { const d = s.replace(/\\D/g, ''); return d.length >= 10 ? '•••' + d.slice(-4) : s; });\nconst cli = a.cliente_id || (m ? m[1] : '');\nreturn [{ json: { categoria: a.categoria, tipo, cliente_id: a.categoria === 'painel_chamado' ? cli : (m ? m[1] : cli), texto, falha_id: a.falha_id || '' } }];"
+      }
+    },
+    {
+      "id": "7e7f70ea-8c84-4211-9037-a689117b429e",
+      "name": "Gravar aviso (central)",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "onError": "continueRegularOutput",
+      "position": [
+        1520,
+        300
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Central RXSync (sql/298, DEC-520): grava o aviso (categoria, tipo, clínica, texto e, nos de Falhas, o número da falha; 90 dias) e\n-- diz, pela rota do tipo, se toca o aparelho e se manda o e-mail.\nSELECT g.id, g.rota, g.aparelho, g.email, $1::text AS categoria, $2::text AS tipo, $3::text AS cliente_id\n  FROM rx_aviso_do_02($1::text, $2::text, $3::text, $4::text, $5::text) g;",
+        "options": {
+          "queryReplacement": "={{ [ $json.categoria || '', $json.tipo || '', $json.cliente_id || '', $json.texto || '', $json.falha_id || '' ] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
+    },
+    {
+      "id": "e103b559-e06e-408b-80c7-1e4ceb7388d8",
+      "name": "Montar aviso (token errado)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -532,
+        820
+      ],
+      "parameters": {
+        "jsCode": "// Token errado no /notificar-github (DEC-106, #95): avisa em Central › Avisos (Alertas) a cada tentativa. O texto que veio\n// no pedido NÃO vai junto (pode ser qualquer coisa); só de onde veio.\nconst r = $('Webhook (GitHub)').first().json;\nconst h = r.headers || {};\nconst ip = String(h['x-forwarded-for'] || h['x-real-ip'] || '?').split(',')[0].trim().slice(0, 60);\nreturn [{ json: { body: { categoria: 'alertas', texto: '⚠️ Aviso do GitHub (/notificar-github) RECUSADO: token errado ou ausente.\\nDe onde veio: ' + ip + '\\nSe não foi o GitHub, o token pode ter vazado (troca no README, \"Trocar o DEPLOY_TOKEN\").' } } }];"
+      }
+    },
+    {
+      "id": "652022fb-5599-4cde-989a-0925f761b3d6",
+      "name": "Ler destinos (notificações)",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "onError": "continueRegularOutput",
+      "position": [
+        1740,
+        300
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- #225 (sql/082, DEC-181): para onde mandar o sinal (sem conteúdo) e a chave VAPID. Sem categoria (a rotina de hora em hora) ou\n-- com o aviso que não toca o aparelho (DEC-520), nenhum destino: só confere a chave pública.\nSELECT rx_push_destinos($1::text, $2::text) AS d, (SELECT usuario FROM central_acesso WHERE id = 1) AS email_alerta;",
+        "options": {
+          "queryReplacement": "={{ [ $json.aparelho === true ? $json.categoria || '' : '', $json.cliente_id || '' ] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
+    },
+    {
+      "id": "a184e7e7-4ca1-49ef-a763-75378130c415",
+      "name": "Mandar notificações",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "onError": "continueRegularOutput",
+      "position": [
+        1960,
+        300
+      ],
+      "parameters": {
+        "jsCode": "// ---- VAPID (RFC 8292) em JavaScript puro: SHA-256, HMAC-SHA-256, P-256 e ECDSA com o k da RFC 6979 (#225, item 27).\n// Sem require e sem Web Crypto (o n8n do servidor não tem; DEC-108). A mensagem vai VAZIA: não há nada para cifrar.\nconst VP = 0xffffffff00000001000000000000000000000000ffffffffffffffffffffffffn;\nconst VN = 0xffffffff00000000ffffffffffffffffbce6faada7179e84f3b9cac2fc632551n;\nconst VG = [0x6b17d1f2e12c4247f8bce6e563a440f277037d812deb33a0f4a13945d898c296n, 0x4fe342e2fe1a7f9b8ee7eb4a7c0f9e162bce33576b315ececbb6406837bf51f5n];\nconst vMod = (a, m) => { const r = a % m; return r < 0n ? r + m : r; };\nconst vPow = (b, e, m) => { let r = 1n; b = vMod(b, m); while (e > 0n) { if (e & 1n) r = r * b % m; b = b * b % m; e >>= 1n; } return r; };\nconst vInv = (a, m) => vPow(a, m - 2n, m);\nfunction vSoma(A, B) {\n  if (!A) return B; if (!B) return A;\n  let l;\n  if (A[0] === B[0]) { if (vMod(A[1] + B[1], VP) === 0n) return null; l = vMod(3n * A[0] * A[0] - 3n, VP) * vInv(2n * A[1], VP) % VP; }\n  else l = vMod(B[1] - A[1], VP) * vInv(vMod(B[0] - A[0], VP), VP) % VP;\n  const x = vMod(l * l - A[0] - B[0], VP);\n  return [x, vMod(l * (A[0] - x) - A[1], VP)];\n}\nfunction vVezes(k, Pt) { let R = null, Q = Pt; while (k > 0n) { if (k & 1n) R = vSoma(R, Q); Q = vSoma(Q, Q); k >>= 1n; } return R; }\nconst vK = [0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];\nfunction vSha256(m) {\n  const l = m.length, nb = ((l + 9 + 63) >> 6) << 6, b = new Uint8Array(nb); b.set(m); b[l] = 0x80;\n  const bits = l * 8; for (let i = 0; i < 8; i++) b[nb - 1 - i] = Math.floor(bits / Math.pow(2, 8 * i)) & 255;\n  let h = [0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19]; const w = new Array(64);\n  const r = (x, n) => (x >>> n) | (x << (32 - n));\n  for (let o = 0; o < nb; o += 64) {\n    for (let i = 0; i < 16; i++) w[i] = (b[o + 4 * i] << 24) | (b[o + 4 * i + 1] << 16) | (b[o + 4 * i + 2] << 8) | b[o + 4 * i + 3];\n    for (let i = 16; i < 64; i++) { const s0 = r(w[i - 15], 7) ^ r(w[i - 15], 18) ^ (w[i - 15] >>> 3), s1 = r(w[i - 2], 17) ^ r(w[i - 2], 19) ^ (w[i - 2] >>> 10); w[i] = (w[i - 16] + s0 + w[i - 7] + s1) | 0; }\n    let [a, bb, c, d, e, f, g, hh] = h;\n    for (let i = 0; i < 64; i++) {\n      const t1 = (hh + (r(e, 6) ^ r(e, 11) ^ r(e, 25)) + ((e & f) ^ (~e & g)) + vK[i] + w[i]) | 0, t2 = ((r(a, 2) ^ r(a, 13) ^ r(a, 22)) + ((a & bb) ^ (a & c) ^ (bb & c))) | 0;\n      hh = g; g = f; f = e; e = (d + t1) | 0; d = c; c = bb; bb = a; a = (t1 + t2) | 0;\n    }\n    h = [h[0] + a, h[1] + bb, h[2] + c, h[3] + d, h[4] + e, h[5] + f, h[6] + g, h[7] + hh].map(x => x | 0);\n  }\n  const out = new Uint8Array(32); h.forEach((x, i) => { out[4 * i] = x >>> 24; out[4 * i + 1] = (x >>> 16) & 255; out[4 * i + 2] = (x >>> 8) & 255; out[4 * i + 3] = x & 255; }); return out;\n}\nconst vJunta = (...as) => { const t = new Uint8Array(as.reduce((s, a) => s + a.length, 0)); let o = 0; for (const a of as) { t.set(a, o); o += a.length; } return t; };\nfunction vHmac(k, m) { if (k.length > 64) k = vSha256(k); const kk = new Uint8Array(64); kk.set(k); return vSha256(vJunta(kk.map(x => x ^ 0x5c), vSha256(vJunta(kk.map(x => x ^ 0x36), m)))); }\nconst vNum = b => b.reduce((s, x) => (s << 8n) | BigInt(x), 0n);\nconst vBytes = (n, t) => { const o = new Uint8Array(t); for (let i = t - 1; i >= 0; i--) { o[i] = Number(n & 255n); n >>= 8n; } return o; };\nconst vHex = h => Uint8Array.from(String(h).match(/../g).map(x => parseInt(x, 16)));\nconst vTexto = s => Uint8Array.from(String(s).split('').map(c => { const n = c.charCodeAt(0); if (n > 127) throw new Error('JWT só com ASCII'); return n; }));\nconst vB64 = b => { const A = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_'; let s = '';\n  for (let i = 0; i < b.length; i += 3) { const n = (b[i] << 16) | ((b[i + 1] || 0) << 8) | (b[i + 2] || 0);\n    s += A[n >> 18 & 63] + A[n >> 12 & 63] + (i + 1 < b.length ? A[n >> 6 & 63] : '') + (i + 2 < b.length ? A[n & 63] : ''); } return s; };\n// Chave pública (65 bytes, 0x04 || X || Y) a partir da privada (hex de 64 dígitos, sorteada no banco).\nfunction vapidPublica(privHex) { const d = vMod(vNum(vHex(privHex)), VN); if (d === 0n) throw new Error('chave VAPID inválida'); const Q = vVezes(d, VG); return vB64(vJunta(Uint8Array.of(4), vBytes(Q[0], 32), vBytes(Q[1], 32))); }\n// ECDSA P-256 com SHA-256 e o k determinístico da RFC 6979 (nenhum número aleatório é preciso). Devolve r || s (64 bytes).\nfunction vAssinar(msg, privHex) {\n  const d = vMod(vNum(vHex(privHex)), VN), h1 = vSha256(msg), e = vMod(vNum(h1), VN), x = vBytes(d, 32), h1o = vBytes(e, 32);\n  let V = new Uint8Array(32).fill(1), K = new Uint8Array(32);\n  K = vHmac(K, vJunta(V, Uint8Array.of(0), x, h1o)); V = vHmac(K, V); K = vHmac(K, vJunta(V, Uint8Array.of(1), x, h1o)); V = vHmac(K, V);\n  for (;;) {\n    V = vHmac(K, V); const k = vNum(V);\n    if (k >= 1n && k < VN) { const R = vVezes(k, VG), r = vMod(R[0], VN); if (r !== 0n) { const s = vMod(vInv(k, VN) * (e + r * d), VN); if (s !== 0n) return vJunta(vBytes(r, 32), vBytes(s, 32)); } }\n    K = vHmac(K, vJunta(V, Uint8Array.of(0))); V = vHmac(K, V);\n  }\n}\n// O cabeçalho Authorization do Web Push: \"vapid t=<JWT ES256>, k=<chave pública>\" para a origem do endereço.\nfunction vapidCabecalho(endpoint, privHex, pubB64, agoraSeg) {\n  const aud = new URL(endpoint).origin;\n  const ent = vB64(vTexto(JSON.stringify({ typ: 'JWT', alg: 'ES256' }))) + '.' + vB64(vTexto(JSON.stringify({ aud, exp: agoraSeg + 12 * 3600, sub: 'mailto:contato@rxsync.com.br' })));\n  return 'vapid t=' + ent + '.' + vB64(vAssinar(vTexto(ent), privHex)) + ', k=' + pubB64;\n}\n\n// ---- O envio: um sinal VAZIO (sem conteúdo, nada para cifrar) a cada aparelho inscrito; o aparelho pergunta à Central\n// (ou ao painel) o que há de novo e mostra a notificação. Só endereços dos serviços conhecidos (o banco também confere).\nconst d = ($json && $json.d) || {}, agora = Math.floor(Date.now() / 1000), resultados = [];\nconst SERVICOS = /^https:\\/\\/(web\\.push\\.apple\\.com|fcm\\.googleapis\\.com|updates\\.push\\.services\\.mozilla\\.com|[a-z0-9-]+\\.notify\\.windows\\.com)\\//;\nlet publica = String(d.publica || ''), publicaNova = '';\nif (/^[0-9a-f]{64}$/.test(String(d.privada || '')) && !publica) { publica = publicaNova = vapidPublica(d.privada); }\nfor (const x of (Array.isArray(d.destinos) ? d.destinos : []).slice(0, 50)) {\n  if (!publica || !SERVICOS.test(String(x.endpoint || ''))) { resultados.push({ tipo: x.tipo, id: x.id, status: 0 }); continue; }\n  try {\n    const r = await this.helpers.httpRequest({ method: 'POST', url: x.endpoint, body: '', returnFullResponse: true, ignoreHttpStatusErrors: true, timeout: 10000,\n      headers: { Authorization: vapidCabecalho(x.endpoint, d.privada, publica, agora), TTL: '86400', Urgency: 'high', 'Content-Length': '0' } });\n    resultados.push({ tipo: x.tipo, id: x.id, status: Number(r.statusCode) || 0 });\n  } catch (e) { resultados.push({ tipo: x.tipo, id: x.id, status: 0 }); }\n}\n// O que sai daqui: só os números de cada envio e a chave pública (nunca a privada).\nconst g = $('Gravar aviso (central)').isExecuted ? ($('Gravar aviso (central)').first().json || {}) : {};\nreturn [{ json: { resultados, publica_nova: publicaNova, categoria: String(g.categoria || ''), tipo: String(g.tipo || ''), cliente_id: String(g.cliente_id || ''), email: g.email === true, banco_fora: $('Gravar aviso (central)').isExecuted && !g.rota, hoje: new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' }), email_alerta: String($json.email_alerta || '') } }];\n"
+      }
+    },
+    {
+      "id": "351fa8a7-3a75-4bf9-bd45-5dd0953b3aab",
+      "name": "Anotar notificações",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "onError": "continueRegularOutput",
+      "position": [
+        2180,
+        180
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- #225 (sql/082): o resultado de cada envio (2xx anota, 404/410 apaga a inscrição) e a chave pública, se foi calculada agora.\n-- sql/298 (DEC-520): no aviso sem e-mail, o sinal que um aparelho aceitou conta como dado.\nSELECT rx_push_anotar($1::jsonb) AS n, rx_push_publica_gravar($2::text) AS publica, rx_aviso_do_02_saiu(NULLIF($3::text, '')::bigint, $4::text = 'sim') AS avisado;",
+        "options": {
+          "queryReplacement": "={{ [ JSON.stringify($json.resultados || []), $json.publica_nova || '', $('Gravar aviso (central)').isExecuted ? String($('Gravar aviso (central)').first().json.id || '') : '', $json.email === false && ($json.resultados || []).some(x => x.status >= 200 && x.status < 300) ? 'sim' : '' ] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
+    },
+    {
+      "id": "58e1c510-19aa-4971-b98d-5d09002e3938",
+      "name": "É urgente?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2180,
+        420
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "eb81f77d-d2ad-4224-b6bc-c40980128265",
+              "leftValue": "={{ $json.email === true && /@/.test($json.email_alerta) }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      }
+    },
+    {
+      "id": "d2112ec1-5333-4825-8c76-1bca652dcd38",
+      "name": "Mandar e-mail do alerta",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "onError": "continueRegularOutput",
+      "position": [
+        2400,
+        420
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.resend.com/emails",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Idempotency-Key",
+              "value": "={{ 'alerta-' + $execution.id }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ from: 'RXSync <contato@rxsync.com.br>', to: [$json.email_alerta], subject: 'Alerta na Central', html: '<div style=\"font-family:Arial,Helvetica,sans-serif;max-width:600px;margin:0 auto;padding:24px 16px;background:#FFFFFF;color:#15191C;font-size:16px;line-height:1.5\"><table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"margin:0 0 24px\"><tr><td style=\"vertical-align:middle;padding:0 10px 0 0\"><img src=\"https://rxsync.com.br/assets/email/rxsync-email.png\" width=\"32\" height=\"32\" alt=\"\" style=\"display:block;border:0\"></td><td style=\"vertical-align:middle;font-family:Arial,Helvetica,sans-serif;font-size:18px;font-weight:bold;color:#15191C\">RXSync</td></tr></table><p style=\"margin:0 0 16px\"><strong>Há um alerta novo na Central.</strong></p><p style=\"margin:0 0 16px\">Assunto: alertas' + ($json.cliente_id ? ' · clínica ' + $json.cliente_id : '') + '.</p><p style=\"margin:0\"><a href=\"https://rxsync.com.br/central/#avisos\" style=\"color:#0A5148\">Abrir os avisos na Central</a></p></div>' }) }}",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "go96Vh6kalFyVktS",
+          "name": "Resend"
+        }
+      }
+    },
+    {
+      "id": "5d1f0a52-9a55-4c0e-8c51-520298000203",
+      "name": "Confirmar e-mail do alerta",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "onError": "continueRegularOutput",
+      "position": [
+        2620,
+        420
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      },
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- sql/298 (DEC-520): com o id do Resend, a mesma falha não chama de novo em 24 horas; sem ele, a próxima vez chama.\nSELECT rx_aviso_do_02_saiu(NULLIF($1::text, '')::bigint, $2::text = 'sim') AS avisado;",
+        "options": {
+          "queryReplacement": "={{ [ String($('Gravar aviso (central)').first().json.id || ''), $json.id ? 'sim' : '' ] }}"
+        }
+      }
+    },
+    {
+      "id": "5d1f0a52-9a55-4c0e-8c51-520298000201",
+      "name": "O aviso não foi gravado?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2180,
+        640
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "5d1f0a52-9a55-4c0e-8c51-520298000211",
+              "leftValue": "={{ $json.banco_fora === true }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      }
+    },
+    {
+      "id": "5d1f0a52-9a55-4c0e-8c51-520298000202",
+      "name": "Mandar e-mail (banco fora)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "onError": "continueRegularOutput",
+      "position": [
+        2400,
+        640
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.resend.com/emails",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Idempotency-Key",
+              "value": "={{ 'banco-fora-' + $json.hoje }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ from: 'RXSync <contato@rxsync.com.br>', to: ['alertas@duartecavalheiro.com'], subject: 'O banco da RXSync não respondeu', text: 'Um aviso não pôde ser gravado na Central, porque o banco não respondeu. Os próximos avisos podem se perder até ele voltar. O Claude confere o que houve.\\n\\nEste e-mail sai uma vez por dia.' }) }}",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "go96Vh6kalFyVktS",
+          "name": "Resend"
+        }
+      },
+      "notes": "O banco não gravou o aviso, então a fila do 01 também não serve (DEC-520). A chave é do dia: um e-mail por dia."
+    },
+    {
+      "id": "a55d7df3-772f-4580-b29e-1d962d5b8b6c",
+      "name": "A cada hora (chave das notificações)",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        1520,
+        600
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 1
+            }
+          ]
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// DEC-349 (sql/192): o último ramo de cada gatilho (o n8n 1.x roda os ramos de cima para baixo, um inteiro antes do outro,\n// e para no erro). Devolve os nós que rodaram nesta execução: a rodada só conta para a falha aberta cujo nó está entre\n// eles (o caminho dela; o outro gatilho, outra ação do webhook ou o sub-workflow não fecham a falha de um caminho quebrado).\n// NOS: os nós que \"continuam se falhar\", [nó, saída de erro] (0 = o item com o campo error na saída normal; N = a saída de\n// erro N): se um deles falhou, a rodada não é sucesso. TODOS: os nós do workflow. As duas listas são geradas; o\n// verificar.mjs confere. PORTA: a chamada sem assinatura ou token certo nunca conta (DEC-119).\nconst NOS = [[\"Resumir aviso (central)\", 0], [\"Gravar aviso (central)\", 0], [\"Ler destinos (notificações)\", 0], [\"Mandar notificações\", 0], [\"Anotar notificações\", 0], [\"Mandar e-mail do alerta\", 0], [\"Confirmar e-mail do alerta\", 0], [\"Mandar e-mail (banco fora)\", 0]];\nconst TODOS = [\"Aviso de outro workflow\", \"Conferir aviso\", \"Webhook (GitHub)\", \"Conferir token do GitHub\", \"Token do GitHub vale?\", \"Montar aviso do GitHub\", \"Resumir aviso (central)\", \"Gravar aviso (central)\", \"Montar aviso (token errado)\", \"Ler destinos (notificações)\", \"Mandar notificações\", \"Anotar notificações\", \"É urgente?\", \"Mandar e-mail do alerta\", \"Confirmar e-mail do alerta\", \"O aviso não foi gravado?\", \"Mandar e-mail (banco fora)\", \"A cada hora (chave das notificações)\"];\nconst PORTA = () => true;\nif (!PORTA()) return [];\nconst rodou = n => { try { return $(n).isExecuted === true; } catch (e) { return false; } };\nconst falhou = ([n, s]) => {\n  try {\n    const x = $(n);\n    if (!x.isExecuted) return false;\n    return s ? x.all(s).length > 0 : x.all().some(i => i && i.json && typeof i.json === 'object' && 'error' in i.json && Object.keys(i.json).length <= 3);\n  } catch (e) { return false; }\n};\nconst comErro = NOS.filter(falhou).map(([n]) => n);\nconst nos = TODOS.filter(n => rodou(n) && !comErro.includes(n));\nreturn [{ json: { workflow: $workflow.name, execucao: String($execution.id || ''), teve_erro: comErro.length > 0, nos: nos.concat(comErro) } }];"
+      },
+      "id": "09135520-1b4d-53e4-a8cb-00f5ffaef233",
+      "name": "Conferir erros da rodada",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1200,
+        1220
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- DEC-349 (sql/192), o padrão dos monitores de rotina (o recovery threshold do Sentry Crons): soma a rodada só nas falhas\n-- abertas deste workflow cujo nó rodou nesta execução (o caminho dela), uma vez por execução; 3 seguidas, o 01 manda\n-- \"Voltou a funcionar\". Com erro de um nó que \"continua se falhar\", a sequência delas zera. Sem falha aberta, nada.\nSELECT rx_central_rodada_ok($1::text, $2::text, $3::boolean, $4::jsonb) AS falhas_com_sucesso;",
+        "options": {
+          "queryReplacement": "={{ [ $json.workflow, $json.execucao, $json.teve_erro, JSON.stringify($json.nos || []) ] }}"
+        }
+      },
+      "id": "030dde60-684b-56d8-9878-839bba4532ae",
+      "name": "Registrar rodada com sucesso",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        -940,
+        1220
+      ],
+      "executeOnce": true,
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Conferir aviso": {
+      "main": [
+        [
+          {
+            "node": "Resumir aviso (central)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook (GitHub)": {
+      "main": [
+        [
+          {
+            "node": "Conferir token do GitHub",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Conferir erros da rodada",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Conferir token do GitHub": {
+      "main": [
+        [
+          {
+            "node": "Token do GitHub vale?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Token do GitHub vale?": {
+      "main": [
+        [
+          {
+            "node": "Montar aviso do GitHub",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Montar aviso (token errado)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Montar aviso do GitHub": {
+      "main": [
+        [
+          {
+            "node": "Conferir aviso",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Resumir aviso (central)": {
+      "main": [
+        [
+          {
+            "node": "Gravar aviso (central)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Montar aviso (token errado)": {
+      "main": [
+        [
+          {
+            "node": "Conferir aviso",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gravar aviso (central)": {
+      "main": [
+        [
+          {
+            "node": "Ler destinos (notificações)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ler destinos (notificações)": {
+      "main": [
+        [
+          {
+            "node": "Mandar notificações",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mandar notificações": {
+      "main": [
+        [
+          {
+            "node": "Anotar notificações",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "É urgente?",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "O aviso não foi gravado?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "É urgente?": {
+      "main": [
+        [
+          {
+            "node": "Mandar e-mail do alerta",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "A cada hora (chave das notificações)": {
+      "main": [
+        [
+          {
+            "node": "Ler destinos (notificações)",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Conferir erros da rodada",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aviso de outro workflow": {
+      "main": [
+        [
+          {
+            "node": "Conferir aviso",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Conferir erros da rodada": {
+      "main": [
+        [
+          {
+            "node": "Registrar rodada com sucesso",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "O aviso não foi gravado?": {
+      "main": [
+        [
+          {
+            "node": "Mandar e-mail (banco fora)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Mandar e-mail do alerta": {
+      "main": [
+        [
+          {
+            "node": "Confirmar e-mail do alerta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "errorWorkflow": "lOXNywTs0XXrWmuu",
+    "saveDataSuccessExecution": "none",
+    "availableInMCP": false,
+    "callerPolicy": "workflowsFromAList",
+    "callerIds": "7yiIAo0VeDwi0YKZ,PPmuF9uBcVa35mOT,GgknTzDb3E5QAh7Q,lOXNywTs0XXrWmuu,pubF4BPB0YOKTO9O,FBKYcDZhT3BEROjR,lx2EGsoY1G0yP91i,E8eqfRbvvWH5c4Cb,4wouwhZq0Yxp3Zkr,Em0HKmFVrJyvogPZ,nzHXgz3qLs7oKgV4,pQ3kqS4pCo4jZkRv,xr4Qf6NZk5cg33TI,QvEtvbLJpyX29Asj,StNMIaFCMLq9KHJM,eqPdMwnFUPvwpkcm,ZYqEU6ixwYwncGnU,gObaYpEIKlVhSlVN,veCCSllVe0DOZuNg,uJqOEwd5Xw7aeMVv,jNDrui3wkYexHmnv,9n2DQYA6MQc5ZTLA,TLSo52Co5RbwJDRG,oxm0Yt9WQ4YtIEJM,4n6iaWwtiqAC8MbA"
+  }
+}
