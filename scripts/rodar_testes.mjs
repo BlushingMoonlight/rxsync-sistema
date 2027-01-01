@@ -3,7 +3,8 @@
 //      por cima (todo SQL tem de poder rodar de novo; os antigos, cada um na sua época, porque os seguintes mudam funções);
 //   2. os cenários do simulador (scripts/cenarios/*.json);
 //   3. os testes avulsos de SQL (scripts/cenarios/*_teste.sql), cada um numa cópia do banco-modelo;
-//   4. a cópia do banco e a volta (testar_copia.mjs, DEC-511);
+//   4. a agenda com gravações ao mesmo tempo (testar_agenda_ao_mesmo_tempo.mjs, DEC-567) e a cópia do banco e a volta
+//      (testar_copia.mjs, DEC-511);
 //   5. os testes da publicação (testar_publicacao.mjs e testar_retentativa.mjs) e das assinaturas (testar_assinaturas.mjs).
 // Quem usa: o GitHub em todo pull request (conferir.yml, com um Postgres só do teste) e quem quiser rodar tudo aqui.
 // Nunca roda fora de um banco local. Uso (precisa do Postgres local e do pacote pg): node scripts/rodar_testes.mjs
@@ -31,6 +32,7 @@ if (resumo) console.log('    ' + resumo);
 for (const t of fs.readdirSync('scripts/cenarios').filter(f => /_teste\.sql$/.test(f)).sort()) {
   passo(`teste avulso ${t}`, 'bash', ['-c', `psql ${psql('postgres', '-q').join(' ')} -c "DROP DATABASE IF EXISTS rx_teste_avulso WITH (FORCE)" -c "CREATE DATABASE rx_teste_avulso TEMPLATE rx_modelo_cenarios" && psql ${psql('rx_teste_avulso').join(' ')} -f scripts/cenarios/${t}`]);
 }
+passo('teste de duas gravações no mesmo horário ao mesmo tempo (DEC-567)', 'node', ['scripts/testar_agenda_ao_mesmo_tempo.mjs']);
 passo('teste da cópia do banco e da volta (DEC-511)', 'node', ['scripts/testar_copia.mjs']);
 passo('teste da publicação', 'node', ['scripts/testar_publicacao.mjs']);
 passo('teste da nova tentativa na falha de rede (DEC-387)', 'node', ['scripts/testar_retentativa.mjs']);

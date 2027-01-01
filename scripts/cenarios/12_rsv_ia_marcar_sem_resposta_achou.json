@@ -1,0 +1,151 @@
+{
+  "_sobre": "Workflow 12, marcar (DEC-568): o Reservio não respondeu ao pedido (504), mas a reserva entrou. A conferência logo em seguida a acha, e a consulta fica marcada, sem outro pedido. Antes: \"não respondeu, tente de novo\", e a tentativa seguinte dizia que o horário tinha sido ocupado. (antes: psql -f scripts/cenarios/12_reservio_dados.sql)",
+  "inicio": "Quando chamado (24 ou IA do 10)",
+  "itens": [
+    {
+      "cliente_id": "rsv-cli",
+      "conversa_id": "9810",
+      "conta_id": "1",
+      "telefone": "+55 48 97777-6666",
+      "acao": "marcar",
+      "servico_id": "s40",
+      "inicio": "@DIA+1@T09:50:00-03:00",
+      "recurso_id": "r2",
+      "nome_paciente": "Joana Pereira",
+      "email": "joana@exemplo.com",
+      "briefing": "Quer uma primeira consulta presencial.",
+      "origem": "ia_atendimento"
+    }
+  ],
+  "http": {
+    "GET /v2/businesses/b1/availability/booking-slots?filter[from]=@DIA+1@T00%3A00%3A00Z&filter[to]=@DIA+2@T23%3A59%3A59Z&filter[serviceId]=s40&filter[resourceId]=r2": {
+      "statusCode": 200,
+      "body": {
+        "meta": {
+          "total": 2
+        },
+        "links": {
+          "next": null
+        },
+        "data": [
+          {
+            "type": "timeSlot",
+            "id": "t-r2-09:50",
+            "attributes": {
+              "start": "@DIA+1@T09:50:00-03:00",
+              "end": "@DIA+1@T10:30:00-03:00"
+            },
+            "relationships": {
+              "resource": {
+                "data": {
+                  "type": "resource",
+                  "id": "r2"
+                }
+              }
+            }
+          },
+          {
+            "type": "timeSlot",
+            "id": "t-r2-11:05",
+            "attributes": {
+              "start": "@DIA+1@T11:05:00-03:00",
+              "end": "@DIA+1@T11:45:00-03:00"
+            },
+            "relationships": {
+              "resource": {
+                "data": {
+                  "type": "resource",
+                  "id": "r2"
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "POST /v2/businesses/b1/bookings": {
+      "statusCode": 504,
+      "body": {}
+    },
+    "GET /v2/businesses/b1/bookings?sort=-createdAt&include=event,client": {
+      "statusCode": 200,
+      "body": {
+        "data": [
+          {
+            "id": "bk-x",
+            "type": "booking",
+            "attributes": {
+              "state": "accepted",
+              "createdAt": "@DIA+0@T15:00:00Z",
+              "note": ""
+            },
+            "relationships": {
+              "event": {
+                "data": {
+                  "type": "event",
+                  "id": "ev-bk-x"
+                }
+              },
+              "client": {
+                "data": {
+                  "type": "client",
+                  "id": "cl-bk-x"
+                }
+              }
+            }
+          }
+        ],
+        "included": [
+          {
+            "type": "event",
+            "id": "ev-bk-x",
+            "attributes": {
+              "start": "@DIA+1@T12:50:00Z",
+              "end": "@DIA+1@T13:30:00Z"
+            },
+            "relationships": {
+              "resource": {
+                "data": {
+                  "type": "resource",
+                  "id": "r2"
+                }
+              },
+              "service": {
+                "data": {
+                  "type": "service",
+                  "id": "s40"
+                }
+              }
+            }
+          },
+          {
+            "type": "client",
+            "id": "cl-bk-x",
+            "attributes": {
+              "name": "Joana Pereira",
+              "phone": "+55 48 97777-6666"
+            }
+          }
+        ],
+        "links": {
+          "next": null
+        }
+      }
+    }
+  },
+  "seguir": true,
+  "mostrar_corpo_http": true,
+  "_depois_sql": "SELECT (SELECT count(*)::text FROM agendamentos WHERE cliente_id = 'rsv-cli' AND nome_paciente = 'Joana Pereira') AS consultas, (SELECT string_agg(externo_id || '/' || conversa_id, ',') FROM agendamentos WHERE cliente_id = 'rsv-cli' AND nome_paciente = 'Joana Pereira') AS ligada, COALESCE((SELECT string_agg(tipo || '/' || COALESCE(nome_paciente, '') || '/' || (resolvido_em IS NOT NULL)::text, ',') FROM integracao_pendencias WHERE cliente_id = 'rsv-cli'), 'nenhuma') AS tarefas",
+  "_espera": [
+    "Marcado: Primeira consulta presencial",
+    "\"consultas\":\"1\"",
+    "\"ligada\":\"bk-x/9810\"",
+    "\"tarefas\":\"nenhuma\""
+  ],
+  "_ambiente": {
+    "SIMULAR_AGORA": "@DIA+0@T12:00:00-03:00"
+  },
+  "_nao_espera": [
+    "sem_certeza"
+  ]
+}

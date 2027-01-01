@@ -146,6 +146,8 @@ este resumo divergir delas, valem elas. As decisões, uma linha cada, estão no 
 - **A segunda passada da mesma rotina** (DEC-551 a DEC-554, `sql/319` e `sql/320`) leu por inteiro o Reservio, o assistente de gestão, a Central, os avisos internos e o
   teste do site: cinco consertos no Reservio, o motivo guardado em cada falha, o WhatsApp que caiu sempre à vista em Hoje, os "Números que ela não responde" com qualquer
   separador, o teste do site que não confirma horário ocupado, o recado sem repetição e a pausa a pedido que o pagamento não desfaz.
+- **Os dois limites que sobraram dela** (DEC-567 e DEC-568, `sql/321` e `sql/322`): dois pacientes no mesmo horário, no mesmo instante, o banco barra o segundo, que recebe
+  outro horário; e, sem resposta do Reservio, a assistente diz que vai confirmar, a RXSync confere na hora, e a equipe recebe a tarefa se ficar sem certeza.
 
 ## O projeto no Dokploy (30/12/2026)
 
