@@ -12,11 +12,14 @@ BEGIN EXECUTE p_sql; RETURN false; EXCEPTION WHEN check_violation THEN RETURN tr
 
 -- 1) os nomes comuns passam e voltam iguais
 SELECT pg_temp.ok(rx_nome_recusa(n) IS NULL AND rx_nome_texto(n) = n, 'passa: ' || n) FROM unnest(ARRAY['Dra. Ana', 'Dra.Ana Souza', 'Dr.Jo', 'Clínica S.A.', 'Silva Ltda.ME',
-  'Clínica N. Sra. das Dores', 'Odonto 24h', 'Central Odontológica', 'Centro 3.0 Saúde', 'Espaço A/B', 'Clínica Bem-Estar (Unidade 2)', 'RX Sincor', 'O.R.L. Clínica', 'Clínica: Corpo e Mente', 'Cia.de Saúde']) n;
+  'Clínica N. Sra. das Dores', 'Odonto 24h', 'Central Odontológica', 'Centro 3.0 Saúde', 'Espaço A/B', 'Clínica Bem-Estar (Unidade 2)', 'RX Sincor', 'O.R.L. Clínica', 'Clínica: Corpo e Mente', 'Cia.de Saúde',
+  'Dra.Ana/Dr.Jo', 'Dr.Kim', 'Maria Ap.da Silva', 'Mª.da Graça', 'Dr.Eu.da Silva', 'Clin.Odonto', 'Fisio.Vida', 'Av.Brasil', 'C.de Souza', 'N.S. Aparecida', 'Clínica São José', 'Rx Sincronia']) n;
 -- 2) o endereço e o nome da RXSync, não
 SELECT pg_temp.ok(rx_nome_recusa(n) LIKE 'O nome não pode ter endereço%' AND NOT rx_nome_tem_endereco(rx_nome_texto(n)), 'não passa (endereço): ' || n) FROM unnest(ARRAY['Clínica https://exemplo.test/x',
-  'clinica.exemplo.site', 'exemplo.com.br', 'WWW.exemplo.zzz', 'ana@exemplo.com', 'exemplo。com', 'exem' || chr(8203) || 'plo.com', 'dr.exemplo.com', '10.20.30.40']) n;
-SELECT pg_temp.ok(rx_nome_recusa(n) LIKE 'O nome não pode usar o nome da RXSync%', 'não passa (RXSync): ' || n) FROM unnest(ARRAY['RXSync', 'Equipe rx sync', 'R.X.S.Y.N.C', 'Suporte RX5ync', 'R' || chr(1061) || 'Sync']) n;
+  'clinica.exemplo.site', 'exemplo.com.br', 'WWW.exemplo.zzz', 'ana@exemplo.com', 'exemplo。com', 'exem' || chr(8203) || 'plo.com', 'dr.exemplo.com', '10.20.30.40',
+  'z.co/abc', 'z.com', 'sub.exemplo.com', 'exemplo.monster', 'exemplo.finance', 'exemplo.xn--p1ai', 'exemplo.рф', 'exemplo.c' || chr(6158) || 'om', 'exemplo.c' || chr(65039) || 'om', 'Assoc.de Saúde']) n;
+SELECT pg_temp.ok(rx_nome_recusa(n) LIKE 'O nome não pode usar o nome da RXSync%', 'não passa (RXSync): ' || n) FROM unnest(ARRAY['RXSync', 'Equipe rx sync', 'R.X.S.Y.N.C', 'Suporte RX5ync', 'R' || chr(1061) || 'Sync',
+  'RXSýnc', 'RXŠync', 'RẌSync', 'RXSyńc', 'RXSупс', 'RXSуոс', 'RXSγnc', 'RXSYИC', 'RXSʏnc']) n;
 SELECT pg_temp.ok(rx_nome_recusa('Clínica de teste RXSync', true) IS NULL, 'a clínica de teste pode usar o nome da RXSync');
 
 -- 3) o banco, por qualquer caminho
@@ -47,6 +50,10 @@ INSERT INTO painel_usuarios (cliente_id, email, papel) VALUES ('CLI-N3', 'n3@exe
 CREATE TEMP TABLE cv AS SELECT rx_painel_equipe_convidar(u, 'pessoa@exemplo.test', '', '') AS r FROM painel_usuarios u WHERE u.email = 'n3@exemplo.test';
 SELECT pg_temp.ok((SELECT r::text LIKE '%Convite enviado%' AND r -> 'email_aviso' ->> 'assunto' = 'Convite para o painel da RXSync' FROM cv), 'convite: o assunto é fixo');
 SELECT pg_temp.ok((SELECT r::text LIKE '%na equipe de Antiga exemplo com br no painel%' AND r::text NOT LIKE '%exemplo.com.br%' FROM cv), 'convite: o nome sem endereço');
+
+SELECT pg_temp.ok((SELECT r::text LIKE '%Este e-mail é da RXSync%' AND NOT r ? 'email_aviso' FROM (SELECT rx_painel_equipe_convidar(u, 'Pessoa@RXSync.com.br', '', '') AS r FROM painel_usuarios u WHERE u.email = 'n3@exemplo.test') z), 'convite: o e-mail da própria RXSync não é convidado');
+INSERT INTO painel_usuarios (cliente_id, email, papel) VALUES ('CLI-N5', 'n5@exemplo.test', 'dono');
+SELECT pg_temp.ok((SELECT r::text LIKE '%Convite enviado%' FROM (SELECT rx_painel_equipe_convidar(u, 'pessoa-inventada@rxsync.com.br', '', '') AS r FROM painel_usuarios u WHERE u.email = 'n5@exemplo.test') z), 'convite: na clínica de teste da RXSync, é');
 
 -- 7) o cadastro
 CREATE FUNCTION pg_temp.pedir(p jsonb) RETURNS jsonb LANGUAGE sql AS $$ SELECT rx_conta_pedir('{"nome": "Ana Inventada", "email": "ana@clinica-inventada.test", "whatsapp": "41999990177", "aceite": true}'::jsonb || p, '', '') $$;

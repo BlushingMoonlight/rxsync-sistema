@@ -8,20 +8,84 @@
 SET LOCAL lock_timeout = '5s';
 SET LOCAL statement_timeout = '60s';
 
--- O nome para conferir: sem acento, minúsculo, com as letras parecidas de outros alfabetos e as larguras especiais trazidas
--- para a letra comum, e sem os caracteres invisíveis.
+-- O nome para conferir: minúsculo, sem acento nenhum (também os que o português não usa), com as letras parecidas de outros
+-- alfabetos e as larguras especiais trazidas para a letra comum, e sem os caracteres invisíveis.
 CREATE OR REPLACE FUNCTION rx_nome_plano(p text) RETURNS text LANGUAGE sql IMMUTABLE AS $$
-  SELECT btrim(regexp_replace(translate(lower(normalize(regexp_replace(translate(COALESCE(p, ''), U&'\3002\FF61', '..'), U&'[\00AD\034F\061C\200B-\200F\202A-\202E\2060-\206F\FEFF]', '', 'g'), NFKC)),
-    'áàâãäéèêëíìîïóòôõöúùûüçñаеорсхуѕікѵ', 'aaaaaeeeeiiiiooooouuuucnaeopcxysikv'), '\s+', ' ', 'g'));
+  SELECT btrim(regexp_replace(translate(regexp_replace(lower(normalize(regexp_replace(translate(COALESCE(p, ''), U&'\3002\FF61', '..'),
+      U&'[\00AD\034F\061C\180E\200B-\200F\202A-\202E\2060-\206F\FE00-\FE0F\FEFF]', '', 'g'), NFKD)), U&'[\0300-\036F]', '', 'g'),
+    'аеорсхуѕікѵ' || 'ипոηɴ' || 'γυʏүұ' || 'ʀꜱᴄϲ', 'aeopcxysikv' || 'nnnnn' || 'yyyyy' || 'rscc'), '\s+', ' ', 'g'));
 $$;
 COMMENT ON FUNCTION rx_nome_plano(text) IS 'sql/332 (DEC-569): o nome sem acento, minúsculo e sem caractere invisível, só para conferir (nunca para mostrar).';
 
+-- As terminações de endereço que existem (a lista oficial, parte ICANN da Public Suffix List, em 01/01/2027).
+CREATE OR REPLACE FUNCTION rx_nome_terminacoes() RETURNS text[] LANGUAGE sql IMMUTABLE AS $$
+  SELECT regexp_split_to_array(btrim('
+      aaa aarp abb abbott abbvie abc able abogado abudhabi ac academy accenture accountant accountants aco actor ad ads adult ae aeg aero aetna af afl africa ag agakhan agency
+      ai aig airbus airforce airtel akdn al alibaba alipay allfinanz allstate ally alsace alstom am amazon americanexpress americanfamily amex amfam amica amsterdam analytics
+      android anquan anz ao aol apartments app apple aq aquarelle ar arab aramco archi army arpa art arte as asda asia associates at athleta attorney au auction audi audible
+      audio auspost author auto autos aw aws ax axa az azure ba baby baidu banamex band bank bar barcelona barclaycard barclays barefoot bargains baseball basketball bauhaus
+      bayern bb bbc bbt bbva bcg bcn bd be beats beauty beer berlin best bestbuy bet bf bg bh bharti bi bible bid bike bing bingo bio biz bj black blackfriday blockbuster blog
+      bloomberg blue bm bms bmw bn bnpparibas bo boats boehringer bofa bom bond boo book booking bosch bostik boston bot boutique box br bradesco bridgestone broadway broker
+      brother brussels bs bt build builders business buy buzz bv bw by bz bzh ca cab cafe cal call calvinklein cam camera camp canon capetown capital capitalone car caravan
+      cards care career careers cars casa case cash casino cat catering catholic cba cbn cbre cc cd center ceo cern cf cfa cfd cg ch chanel channel charity chase chat cheap
+      chintai christmas chrome church ci cipriani circle cisco citadel citi citic city cl claims cleaning click clinic clinique clothing cloud club clubmed cm cn co coach codes
+      coffee college cologne com commbank community company compare computer comsec condos construction consulting contact contractors cooking cool coop corsica country coupon
+      coupons courses cpa cr credit creditcard creditunion cricket crown crs cruise cruises cu cuisinella cv cw cx cy cymru cyou cz dad dance data date dating datsun day dclk
+      dds de deal dealer deals degree delivery dell deloitte delta democrat dental dentist desi design dev dhl diamonds diet digital direct directory discount discover dish diy
+      dj dk dm dnp do docs doctor dog domains dot download drive dtv dubai dupont durban dvag dvr dz earth eat ec eco edeka edu education ee eg email emerck energy engineer
+      engineering enterprises epson equipment ericsson erni es esq estate et eu eurovision eus events exchange expert exposed express extraspace fage fail fairwinds faith
+      family fan fans farm farmers fashion fast fedex feedback ferrari ferrero fi fidelity fido film final finance financial fire firestone firmdale fish fishing fit fitness fj
+      flickr flights flir florist flowers fly fm fo foo food football ford forex forsale forum foundation fox fr free fresenius frl frogans frontier ftr fujitsu fun fund
+      furniture futbol fyi ga gal gallery gallo gallup game games gap garden gay gb gbiz gd gdn ge gea gent genting george gf gg ggee gh gi gift gifts gives giving gl glass gle
+      global globo gm gmail gmbh gmo gmx gn godaddy gold goldpoint golf goodyear goog google gop got gov gp gq gr grainger graphics gratis green gripe grocery group gs gt gu
+      gucci guge guide guitars guru gw gy hair hamburg hangout haus hbo hdfc hdfcbank health healthcare help helsinki here hermes hiphop hisamitsu hitachi hiv hk hkt hm hn
+      hockey holdings holiday homedepot homegoods homes homesense honda horse hospital host hosting hot hotel hotels hotmail house how hr hsbc ht hu hughes hyatt hyundai ibm
+      icbc ice icu id ie ieee ifm ikano il im imamat imdb immo immobilien in inc industries infiniti info ing ink institute insurance insure int international intuit
+      investments io ipiranga iq ir irish is ismaili ist istanbul it itau itv jaguar java jcb je jeep jetzt jewelry jio jll jmp jnj jo jobs joburg jot joy jp jpmorgan jprs
+      juegos juniper kaufen kddi ke kerryhotels kerryproperties kfh kg kh ki kia kids kim kindle kitchen kiwi km kn koeln komatsu kosher kp kpmg kpn kr krd kred kuokgroup kw ky
+      kyoto kz la lacaixa lamborghini lamer land landrover lanxess lasalle lat latino latrobe law lawyer lb lc lds lease leclerc lefrak legal lego lexus lgbt li lidl life
+      lifeinsurance lifestyle lighting like lilly limited limo lincoln link live living lk llc llp loan loans locker locus lol london lotte lotto love lpl lplfinancial lr ls lt
+      ltd ltda lu lundbeck luxe luxury lv ly ma madrid maif maison makeup man management mango map market marketing markets marriott marshalls mattel mba mc mckinsey md me med
+      media meet melbourne meme memorial men menu merck merckmsd mg mh miami microsoft mil mini mint mit mitsubishi mk ml mlb mls mma mn mo mobi mobile moda moe moi mom monash
+      money monster mormon mortgage moscow moto motorcycles mov movie mp mq mr ms msd mt mtn mtr mu museum music mv mw mx my mz na nab nagoya name navy nba nc ne nec net
+      netbank netflix network neustar new news next nextdirect nexus nf nfl ng ngo nhk ni nico nike nikon ninja nissan nissay nl no nokia norton now nowruz nowtv nr nra nrw ntt
+      nu nyc nz obi observer office okinawa olayan olayangroup ollo om omega one ong onion onl online ooo open oracle orange org organic origins osaka otsuka ott ovh pa page
+      panasonic paris pars partners parts party pay pccw pe pet pf pfizer ph pharmacy phd philips phone photo photography photos physio pics pictet pictures pid pin ping pink
+      pioneer pizza pk pl place play playstation plumbing plus pm pn pnc pohl poker politie porn post pr praxi press prime pro prod productions prof progressive promo
+      properties property protection pru prudential ps pt pub pw pwc py qa qpon quebec quest racing radio re read realestate realtor realty recipes red redumbrella rehab reise
+      reisen reit reliance ren rent rentals repair report republican rest restaurant review reviews rexroth rich richardli ricoh ril rio rip ro rocks rodeo rogers room rs rsvp
+      ru rugby ruhr run rw rwe ryukyu sa saarland safe safety sakura sale salon samsclub samsung sandvik sandvikcoromant sanofi sap sarl sas save saxo sb sbi sbs sc scb
+      schaeffler schmidt scholarships school schule schwarz science scot sd se search seat secure security seek select sener services seven sew sex sexy sfr sg sh shangrila
+      sharp shell shia shiksha shoes shop shopping shouji show si silk sina singles site sj sk ski skin sky skype sl sling sm smart smile sn sncf so soccer social softbank
+      software sohu solar solutions song sony soy spa space sport spot sr srl ss st stada staples star statebank statefarm stc stcgroup stockholm storage store stream studio
+      study style su sucks supplies supply support surf surgery suzuki sv swatch swiss sx sy sydney systems sz tab taipei talk taobao target tatamotors tatar tattoo tax taxi tc
+      tci td tdk team tech technology tel temasek tennis teva tf tg th thd theater theatre tiaa tickets tienda tips tires tirol tj tjmaxx tjx tk tkmaxx tl tm tmall tn to today
+      tokyo tools top toray toshiba total tours town toyota toys tr trade trading training travel travelers travelersinsurance trust trv tt tube tui tunes tushu tv tvs tw tz ua
+      ubank ubs ug uk unicom university uno uol ups us uy uz va vacations vana vanguard vc ve vegas ventures verisign versicherung vet vg vi viajes video vig viking villas vin
+      vip virgin visa vision viva vivo vlaanderen vn vodka volvo vote voting voto voyage vu wales walmart walter wang wanggou watch watches weather weatherchannel webcam weber
+      website wed wedding weibo weir wf whoswho wien wiki williamhill win windows wine winners wme woodside work works world wow ws wtc wtf xbox xerox xihuan xin xxx xyz yachts
+      yahoo yamaxun yandex ye yodobashi yoga yokohama you youtube yt yun zappos zara zero zip zm zone zuerich zw
+  ', E' \n'), '\s+');
+$$;
+COMMENT ON FUNCTION rx_nome_terminacoes() IS 'sql/332 (DEC-569): as terminações de endereço de site que existem (com, br, online...), da lista oficial.';
+
+-- Cada trecho "parte.parte" do nome, em ordem. É endereço quando uma parte é terminação de verdade e a de antes é o nome do site:
+--   * com barra, dois-pontos, ? ou # logo depois ("x.co/abc"): sempre;
+--   * depois de uma abreviação (dr., dra., ltda.): só nas terminações mais comuns ("Dr.Jo" e "Silva Ltda.ME" são nomes);
+--   * depois de uma letra só: a terminação de 3 letras ou mais ("x.com"; "C.de" é abreviação);
+--   * no resto, qualquer terminação. A de outro alfabeto (ou "xn--") conta como terminação.
 CREATE OR REPLACE FUNCTION rx_nome_tem_endereco(p text) RETURNS boolean LANGUAGE sql IMMUTABLE AS $$
   SELECT n ~ '[a-z]:/' OR n ~ '//' OR n ~ '\mwww\.' OR n ~ '\S@\S' OR n ~ '\m\d{1,3}(\.\d{1,3}){3}\M'
-      -- nome.terminação: as de duas letras (de país) e as mais usadas; "dr.", "dra." e outras abreviações de tratamento, não.
-      OR regexp_replace(n, '\m(dr|dra|drs|dras|prof|profa|sr|sra|sta|sto|st|ltda|cia)\.(?![a-z0-9-]+[./])', ' ', 'g')
-         ~ '[a-z0-9-]{2,}\.([a-z]{2}|com|net|org|edu|gov|info|biz|name|mobi|app|dev|site|online|store|shop|club|top|xyz|link|click|live|tech|cloud|page|web|vip|pro|health|healthcare|clinic|med|dental|dentist|doctor|hospital|care|life|blog|world|website|space|digital|agency|email|support|help|center|company|solutions|services|systems|network|today|news|fun|icu|cyou|bond|sbs|cfd|lol|rest|bar|quest|zip|mov|host|press|social|group|global|one|run|bio|art|beauty|fit|yoga|chat|team|work|works|zone|plus|red|blue|pink|ink|wiki|xn--[a-z0-9-]+)(?![a-z0-9])'
-    FROM (SELECT rx_nome_plano(p) AS n) x;
+      OR (strpos(n, '.') > 0 AND EXISTS (
+        SELECT 1 FROM regexp_matches(n, '([[:alnum:]-]+(?:\.[[:alnum:]-]+)+)([/:?#]?)', 'g') m,
+               LATERAL string_to_array(m[1], '.') x, LATERAL generate_series(2, cardinality(x)) i
+         WHERE (x[i] = ANY (rx_nome_terminacoes()) OR x[i] LIKE 'xn--%' OR x[i] ~ '[^a-z0-9-]')
+           AND CASE WHEN i = cardinality(x) AND m[2] <> '' THEN true
+                    WHEN x[i - 1] = ANY (ARRAY['dr', 'dra', 'drs', 'dras', 'prof', 'profa', 'sr', 'sra', 'sta', 'sto', 'st', 'ltda', 'cia'])
+                      THEN x[i] = ANY (ARRAY['com', 'net', 'org', 'info', 'app', 'dev', 'site', 'online', 'store', 'shop', 'link', 'click', 'page', 'web', 'xyz', 'top', 'club', 'live'])
+                    WHEN length(x[i - 1]) = 1 THEN length(x[i]) > 2
+                    ELSE true END))
+    FROM (SELECT rx_nome_plano(p) AS n) z;
 $$;
 COMMENT ON FUNCTION rx_nome_tem_endereco(text) IS 'sql/332 (DEC-569): o nome traz um endereço de site ou um e-mail.';
 
@@ -336,7 +400,7 @@ BEGIN
   RETURN jsonb_build_object('ok', true, 'valor', v);
 END $function$;
 
--- rx_painel_equipe_convidar copiada do sql/100. Mudança: o assunto do convite não leva mais o nome; no texto, ele já vem da rx_painel_nome, como texto comum.
+-- rx_painel_equipe_convidar copiada do sql/100. Mudança: o e-mail da própria RXSync não é convidado; o assunto do convite não leva mais o nome; no texto, ele já vem da rx_painel_nome, como texto comum.
 CREATE OR REPLACE FUNCTION public.rx_painel_equipe_convidar(p_dono painel_usuarios, p_email text, p_ip text, p_nav text)
  RETURNS jsonb
  LANGUAGE plpgsql
@@ -345,6 +409,10 @@ DECLARE v_email text := lower(btrim(COALESCE(p_email, ''))); x painel_usuarios; 
 BEGIN
   IF v_email !~ '^[^[:space:]@#]+@[^[:space:]@#]+\.[^[:space:]@#]+$' OR length(v_email) > 160 THEN
     RETURN jsonb_build_object('resposta', jsonb_build_object('ok', false, 'mensagem', 'Digite um e-mail válido.'));
+  END IF;
+  -- sql/332 (DEC-569): o endereço da própria RXSync só entra na equipe das clínicas dela.
+  IF v_email ~ '@([^@]+\.)?rxsync\.com\.br$' AND NOT EXISTS (SELECT 1 FROM cadastro c WHERE c.cliente_id = p_dono.cliente_id AND rx_clinica_da_casa(c)) THEN
+    RETURN jsonb_build_object('resposta', jsonb_build_object('ok', false, 'mensagem', 'Este e-mail é da RXSync. Convide o e-mail de alguém da sua equipe.'));
   END IF;
   SELECT * INTO x FROM painel_usuarios WHERE email = v_email;
   IF x.id IS NOT NULL AND x.cliente_id <> p_dono.cliente_id THEN

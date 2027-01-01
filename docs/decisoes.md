@@ -639,9 +639,11 @@ Onde foi parar cada código usado antes deste registro.
   - **onde:** o criar a conta (20), o "Sobre a clínica" (29), o painel, a API e o assistente de gestão (24) e a Central (04) dizem o motivo na tela. O
     gatilho `cadastro_nome_conferir` garante a regra em qualquer outro caminho;
   - **quem já existe não trava:** só o nome que muda é conferido. O nome igual ao que estava é sempre aceito;
-  - **nome com ponto passa:** "Dra. Ana", "Dra.Ana", "S.A." e "O.R.L.". Na abreviação que parece endereço ("Assoc.de Saúde"), a frase pede um espaço depois do ponto;
-  - **nos e-mails e avisos**, o nome é texto comum: a `rx_central_nome` tira os pontos e as barras de um endereço. O assunto do convite da equipe é fixo, e
-    os e-mails do 21, do 23 e do 24 escapam o nome, como os outros já faziam;
+  - **o que é endereço:** uma parte, um ponto e uma terminação que existe (a lista oficial inteira, na `rx_nome_terminacoes`), em qualquer alfabeto e
+    também com acento, letra parecida ou caractere invisível no meio;
+  - **nome com ponto passa:** "Dra. Ana", "Dra.Ana", "Maria Ap.da Silva", "S.A." e "O.R.L.". Na abreviação que parece endereço ("Assoc.de Saúde"), a frase pede um espaço depois do ponto;
+  - **nos e-mails e avisos**, o nome é texto comum: a `rx_central_nome` tira os pontos e as barras de um endereço. O assunto do convite da equipe é fixo, o
+    e-mail da própria RXSync só é convidado nas clínicas dela, e os e-mails do 21, do 23 e do 24 escapam o nome, como os outros já faziam;
   - **o cadastro recusa o e-mail temporário** (`rx_email_temporario`): os códigos e os avisos vão para o e-mail, e ele precisa durar.
 - **Limites conhecidos:** a lista de e-mails temporários tem os serviços mais usados, não todos; serviço novo entra por um SQL novo. A razão social não é
   recusada, porque existe empresa registrada com ".com" no nome: nos avisos, ela também sai como texto comum.
