@@ -34,7 +34,7 @@ O repositório do antigo cliente Enterprise, do projeto do antigo cliente Enterp
   `n8n/` ou `sql/`: primeiro o workflow 00 (se mudou), depois os SQL novos (pelo `/webhook/aplicar-sql`), depois os
   outros workflows (pela API do n8n); o workflow cujo arquivo saiu da pasta `n8n/` é desligado e arquivado no n8n
   (`scripts/despublicar_n8n.mjs`, DEC-224). Todo dia às 6h a Action **Cópia diária do n8n** (`backup.yml`) traz os workflows de
-  volta (commits `[backup]`; a cópia compara o conteúdo do JSON, não o texto, e não regrava o arquivo quando só mudou a ordem das chaves ou o espaço). Documentos (`docs/`, `.github/`, `README.md`) não publicam nada.
+  volta (commits `[backup]` no ramo `copia-n8n`, DEC-571; a cópia compara o conteúdo do JSON, não o texto, e não regrava o arquivo quando só mudou a ordem das chaves ou o espaço). Documentos (`docs/`, `.github/`, `README.md`) não publicam nada.
 - **Dados que o repositório guarda:** só a estrutura do banco, código e dados de teste fictícios
   (`scripts/cenarios/`).
 - **Dados que o sistema trata** (fora do repositório, no n8n e no Postgres): clínicas e seus representantes, pacientes
@@ -57,7 +57,7 @@ O repositório do antigo cliente Enterprise, do projeto do antigo cliente Enterp
   | Action | Quando roda | Permissões | Segredos |
   |---|---|---|---|
   | `publicar.yml` (Publicar no banco e no n8n) | Merge que muda `n8n/` ou `sql/`; à mão, só na `main` (DEC-456) | `contents: read`, `id-token: write` (a prova OIDC do 00, DEC-106) | `N8N_URL`, `N8N_API_KEY`, `DEPLOY_TOKEN` |
-  | `backup.yml` (Cópia diária do n8n) | 6h e quando muda `.github/backup-agora`; à mão, só na `main` (DEC-456) | `contents: write` (só ela grava na `main`, como **rxsync-backup**), `actions: read` | `N8N_URL`, `N8N_API_KEY`, `DEPLOY_TOKEN` (aviso) |
+  | `backup.yml` (Cópia diária do n8n) | 6h e quando muda `.github/backup-agora`; à mão, só na `main` (DEC-456) | `contents: write` (só ela grava no repositório, e só no ramo `copia-n8n`, como **rxsync-backup**, DEC-571), `actions: read` | `N8N_URL`, `N8N_API_KEY`, `DEPLOY_TOKEN` (aviso) |
   | `conferir.yml` (Conferir pull request) | todo PR (a conferência leve sempre; os cenários e testes só quando o PR mexe em `sql/`, `n8n/`, `scripts/`, `instalacao/`, `maria/` ou nas Actions; um push novo cancela a rodada velha) e às 6h27 na `main`, todos os testes, quando houve Merge nas últimas 24 horas (o `[backup]` não conta); à mão (ADR 0016) | `contents: read` | nenhum |
   | `aviso-testes.yml` (Aviso dos testes do dia) | 9h17; à mão | `contents` e `actions`: leitura; `issues: write` (abre a Issue quando os testes do dia falham aqui ou no `rxsync-website`, ADR 0016) | nenhum |
   | `etiquetas.yml` (Sincronizar etiquetas) | só pelo botão (Actions › Run workflow) | `contents: read`, `issues: write` | nenhum |

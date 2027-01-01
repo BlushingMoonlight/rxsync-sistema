@@ -69,8 +69,8 @@ Nos textos, um workflow é citado pelo número ("o workflow 30").
 
 Ordem da publicação: o workflow 00 (se mudou), depois o SQL, depois os outros workflows. Se o SQL falhar, nenhum workflow é publicado. Do `sql/054` em diante, todo SQL começa com `SET LOCAL lock_timeout = '5s'` e `SET LOCAL statement_timeout = '60s'`: se outra transação segurar uma tabela, o arquivo falha em segundos (a publicação fica vermelha; é só rodar de novo) em vez de travar a agenda (DEC-122). Hoje cada SQL já aplicado leva cerca de 1 segundo para ser conferido.
 
-**Todo dia às 6h** o GitHub copia os workflows do n8n para a pasta `n8n/` (commits `[backup]`).
-Assim, o que for mudado direto na tela do n8n também fica guardado aqui.
+**Todo dia às 6h** o GitHub copia os workflows do n8n para o ramo `copia-n8n` (commits `[backup]`, DEC-571), nunca para a `main`.
+Assim, o que for mudado direto na tela do n8n também fica guardado aqui e entra na `main` só por pull request.
 
 ## No dia a dia
 

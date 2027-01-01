@@ -33,8 +33,7 @@ modelo de PR). DEC-192.
 
 - O dono (Jean) trabalha só pelo iPad. Toda entrega é um **pull request** em português, no modelo
   `.github/pull_request_template.md`, com resumo do que muda e o que conferir, e passa por um revisor independente.
-- Nunca faça push direto na `main`, exceto o commit que muda `.github/backup-agora` (pede uma cópia nova do n8n) e os
-  `[backup]` do GitHub Actions. Esta sessão abre o PR e para: o Merge é do **orquestrador** (a sessão que
+- Nunca faça push direto na `main`, sem exceção: a cópia do n8n (`[backup]`) vai para o ramo `copia-n8n` (DEC-571). Esta sessão abre o PR e para: o Merge é do **orquestrador** (a sessão que
   coordena o trabalho), com a CI verde e o revisor sem bloqueio; PR que apaga dado em produção precisa antes do ok do Jean
   e do snapshot da Hostinger do dia (DEC-222, ADR 0008).
 - Antes de abrir o PR: `node scripts/verificar.mjs` e `node scripts/fronteira.mjs` (o contrato com a Maria, `docs/api/rxsync-maria.v1.json`, e a fronteira
@@ -57,7 +56,8 @@ modelo de PR). DEC-192.
 
 ## n8n
 
-- Antes de editar um workflow, peça uma cópia nova do n8n (mude `.github/backup-agora` na `main`) e trabalhe em cima dela.
+- Antes de editar um workflow, peça uma cópia nova do n8n (um PR pequeno que muda `.github/backup-agora`) e compare o arquivo com o do ramo
+  `copia-n8n`: o que foi mudado na tela do n8n só entra por PR, e a CI recusa o PR que passaria por cima (DEC-571).
 - Nomes (o `verificar.mjs` confere): workflow `NN - Área - Nome` (00–09 Sistema, 10–19 Atendimento, 20–29 Clientes,
   30–39 Financeiro, 40–49 Site), e o arquivo com o mesmo nome; nó em português, começando pelo que faz ("Ler
   cadastro"); avisos internos `Notificar (assunto)`; webhooks `Webhook` ou `Webhook (assunto)`; nos textos, cite

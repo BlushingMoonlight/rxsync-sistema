@@ -2,6 +2,7 @@ name: Cópia diária do n8n
 
 # Frequência (ADR 0016): uma vez por dia, às 6h (Brasília), antes do uso do dia. É a cópia que o ADR 0003 pede: o que
 # alguém mudou na tela do n8n volta ao repositório no dia seguinte, no máximo. Gasta menos de 1 minuto por dia.
+# A cópia vai para o ramo copia-n8n, nunca para a main (DEC-571, scripts/guardar_copia.mjs).
 # A conexão com o n8n (DEC-456): cada job testa por uns 50 segundos e, sem conexão, passa a outro, em outra máquina, até 4.
 on:
   schedule:
@@ -12,7 +13,7 @@ on:
         description: 'Copiar mesmo assim (pula a conferência das publicações; só depois de conferir que nada ficou fora do n8n)'
         type: boolean
         default: false
-  # O Claude pede uma cópia na hora mudando este arquivo (antes de editar um workflow).
+  # O Claude pede uma cópia na hora mudando este arquivo, por PR (antes de editar um workflow).
   push:
     branches: [main]
     paths: ['.github/backup-agora']
@@ -50,7 +51,7 @@ jobs:
         id: conexao
         run: node scripts/conexao_n8n.mjs
       # Se alguma publicação desde a última cópia não ficou verde, para aqui (sem commit) e manda o aviso interno.
-      # Sem isso, a cópia gravaria na main as versões antigas do n8n por cima do PR que não foi publicado.
+      # Sem isso, a cópia guardaria as versões antigas do n8n como se alguém as tivesse mudado na tela.
       - name: Conferir as publicações no n8n
         if: ${{ steps.conexao.outputs.conectou == 'sim' }}
         env:
@@ -61,15 +62,12 @@ jobs:
       - name: Copiar workflows do n8n
         if: ${{ steps.conexao.outputs.conectou == 'sim' }}
         run: node scripts/backup_n8n.mjs
-      - name: Guardar no repositório
+      - name: Guardar no ramo da cópia
         if: ${{ steps.conexao.outputs.conectou == 'sim' }}
         run: |
           git config user.name "rxsync-backup"
           git config user.email "backup@rxsync.com.br"
-          git add -A n8n
-          if git diff --cached --quiet; then echo "Nada mudou no n8n."; exit 0; fi
-          git commit -m "[backup] cópia do n8n $(TZ=America/Sao_Paulo date '+%d/%m/%Y %H:%M')"
-          git push
+          node scripts/guardar_copia.mjs guardar
 
   # A mesma coisa em outra máquina, só se a de antes não conectou (e, por isso, não fez nada). Os jobs são da mesma rodada,
   # um depois do outro: nunca há dois trabalhando, e o que conectou é o último, dê certo ou não.

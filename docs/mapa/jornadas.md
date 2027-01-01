@@ -293,7 +293,7 @@ flowchart LR
 |---|---|---|
 | Claude | Pull request | Mudança em `n8n/`, `sql/` ou no site, com `verificar.mjs` (ou `verificar_site.mjs`) no GitHub. |
 | Orquestrador (CI verde e revisor sem bloqueio; PR que apaga dado em produção, com o ok do Jean; DEC-222) | Merge | Publicação: workflow 00, SQL novos, workflows alterados ([sistema](sistema.md)); o site vai pelo GitHub Pages. |
-| n8n | `n8n/` na `main` | Cópia diária às 6h (ou pedida com `.github/backup-agora`). |
+| n8n | ramo `copia-n8n` | Cópia diária às 6h (ou pedida com `.github/backup-agora`, por PR). |
 | Qualquer falha | 01 → Central (Saúde do sistema e Avisos) | Nome do workflow, nó e o tipo do erro. |
 
 ## Pontos de atenção
