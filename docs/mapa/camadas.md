@@ -264,7 +264,7 @@ olhou os 34 e-mails no Gmail e no Outlook. **Sem teste:** o texto das mensagens 
 | Anthropic (o Claude) | a assistente, o assistente de gestão e a IA da Central, pelo 08 (DEC-321) | credencial `API do Claude (RXSync)`; 08 e 09 | P03, P10, P13 |
 | OpenAI | a reserva do Claude (08); áudio, fotos e PDFs (10); o mini teste (40) | credencial `OpenAI account` | P03, P10, P01, P13 |
 | Reservio | a agenda externa | a chave da clínica em `integracoes_agenda` (12) | P05 |
-| Google Analytics e Google Ads | medição, com aceite e Consent Mode básico | `G-G5ZS8DRHNM` no `assets/consentimento.js` | P01 |
+| Google Analytics e Google Ads | medição, com aceite e Consent Mode básico; fora do aparelho que entra no painel ou na Central (DEC-574) | `G-G5ZS8DRHNM` no `assets/consentimento.js` | P01 |
 | Google Search Console | o site no Google | o TXT `google-site-verification` do domínio e o `sitemap.xml` | P01 |
 | BrasilAPI | CEP e CNPJ no contratar | `contratar.html` | P01 |
 | GitHub | o site (Pages), as Actions, o OIDC do 00, a coleta do 05 | segredos das Actions (`N8N_URL` e os outros) | P17, P13 |
