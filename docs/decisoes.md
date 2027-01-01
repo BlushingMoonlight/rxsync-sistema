@@ -42,6 +42,7 @@ Os últimos números, cada um com o seu SQL: a DEC-520 (o mínimo de avisos ao J
 | Nº | Assunto | Situação | Código antigo |
 |---|---|---|---|
 | **Jeito de trabalhar** | | | |
+| [DEC-560](#dec-560) | O que o público lê bate com o sistema: a pausa da assistente é pedida à RXSync (a R-040), e o e-mail "Cancelamento concluído" (31) diz que se entra no painel com o código do e-mail ou com a senha | vigente | — |
 | [DEC-542](#dec-542) | Na Evolution, a variável da importação do Chatwoot (`CHATWOOT_IMPORT_DATABASE_CONNECTION_URI`) fica no Compose, vazia: sem ela, a resposta que saiu aparecia no Chatwoot como falha no envio | vigente | DEC-255 (em parte) |
 | [DEC-541](#dec-541) | O n8n da RXSync vai da 2.40.5 à 3.7.9 pela 2.50.23, com a cópia antes e a volta ensaiada; dois ajustes no Compose | vigente | DEC-540 (completa) |
 | [DEC-540](#dec-540) | Os workflows prontos para o n8n 3: o "uma vez para cada item" fica, e nenhum nó de duas saídas usa o "Always Output Data" (o 23) | vigente | DEC-251 (completa) |
@@ -610,6 +611,21 @@ Onde foi parar cada código usado antes deste registro.
 ---
 
 ## Jeito de trabalhar
+
+### DEC-560
+**O conhecimento e o e-mail do fim do contrato dizem o que o sistema faz**
+- **Data:** 31/12/2026 (rotina vitrine da manutenção).
+- **O que estava errado:**
+  - a R-040 do `maria/conhecimento.md` dizia que a clínica "pode pausá-la quando quiser", e a pergunta "posso pausar a assistente?" aponta para ela. O
+    botão de pausar saiu do painel em 10/12/2026 ([DEC-334](#dec-334)): a clínica pede, e a RXSync pausa pela Central (cláusula 8.4 dos Termos);
+  - o e-mail "Cancelamento concluído" (31) mandava entrar no painel "com o seu e-mail e a senha". A conta criada desde a [DEC-280](#dec-280) nasce sem
+    senha: a clínica leria isso justo nos 15 dias que tem para baixar os dados.
+- **Decisão:** a R-040 diz que a clínica pode pedir a pausa à RXSync; o e-mail diz "com o código que chega no seu e-mail ou, se você criou uma, com a senha".
+- **Por quê:** é erro de fato. Preço, promessa e texto legal não mudam.
+- **Situação:** vigente. O guia "Secretária virtual" e o material de vendas mudam no `rxsync-website`, no PR em par.
+- **Código antigo:** nenhum.
+- **Origem:** a manutenção completa pedida pelo Jean em 31/12/2026.
+- **Mapa:** [financeiro](mapa/financeiro.md)
 
 ### DEC-542
 **A variável da importação do Chatwoot fica no Compose da Evolution, vazia**
