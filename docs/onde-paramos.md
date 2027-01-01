@@ -134,7 +134,7 @@ este resumo divergir delas, valem elas. As decisões, uma linha cada, estão no 
   conferidos em todo PR. A Action "Publicar na Maria" se prova só pelo GitHub, sem segredo, e a rodada do dia confere que a porta dela responde (DEC-529).
 - **O "pare" e o "esquecer" atrasados** (DEC-530, `sql/307`): apagam só o que é de antes do pedido; quem voltou pelo site depois fica, só com o dono.
 - **Os workflows prontos para o n8n 3** (DEC-540): os 38 publicam na 2.40.5 e na 3.7.9; só o 23 precisou de acerto.
-- **O n8n no ar é o 3.7.9** (DEC-541), desde 31/12/2026, com cerca de 2 minutos fora do ar: os horários, a volta atrás e a limpeza estão no [plano](planos/2026-12-31-n8n-3.md).
+- **O n8n no ar é o 3.7.9** (DEC-541), desde 31/12/2026, com cerca de 2 minutos fora do ar: a cópia de antes foi apagada no mesmo dia, com o ok do Jean. Os horários estão no [plano](planos/2026-12-31-n8n-3.md).
 - **A resposta que saiu e aparecia como falha no Chatwoot** (DEC-542): a Evolution procurava um banco de exemplo depois de cada envio. A variável da importação voltou ao
   Compose, vazia, às 16h22. Falta a prova na próxima resposta de verdade.
 - **O aviso de remarcação** sai do banco com os dados da clínica e com o paciente excluído (DEC-555, `sql/327`).

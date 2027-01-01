@@ -7,6 +7,10 @@
 <!-- Passos que o Jean faz no iPad depois do Merge (aba Actions, terminal do Postgres, painel). -->
 1.
 
+## O que o Jean faz à mão
+
+<!-- Só o obrigatório, passo a passo, ou "Nada". -->
+
 ## Fluxo e design
 
 <!-- Só quando o PR muda tela, botão, texto que a pessoa lê, e-mail ou desenho de tela (docs/front/metodo.md).
@@ -40,6 +44,10 @@
 
 <!-- "Resolve #NN" fecha a Issue no Merge. Se só avança, escreva "Parte da #NN". -->
 Resolve #
+
+## Pendências
+
+<!-- Só defeito de verdade, cliente, dinheiro, segurança, dado de terceiro, lei ou decisão do Jean. Sem nada, "Nenhuma". -->
 
 ## Antes do Merge
 

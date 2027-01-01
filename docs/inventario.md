@@ -1,6 +1,6 @@
 # Inventário dos repositórios
 
-Os repositórios da RXSync (e o da AVX, que saiu do RXSync pela DEC-229) na conta **BlushingMoonlight** no GitHub, conferidos em 14/10/2026; a lista de todos os repositórios da conta (os outros SaaS) fica no documento Padrões da operação; a parte do `rxsync-sistema` (pastas, credenciais, segredos, Actions e webhooks) foi reconferida em 24/10/2026. Atualize esta página quando um
+Os repositórios da RXSync (e o da AVX, que saiu do RXSync pela DEC-229) na conta **BlushingMoonlight** no GitHub, conferidos em 31/12/2026; a lista de todos os repositórios da conta (os outros SaaS) fica no documento Padrões da operação; a parte do `rxsync-sistema` (pastas, credenciais, segredos, Actions e webhooks) foi reconferida em 24/10/2026. Atualize esta página quando um
 repositório for criado, mudar de visibilidade, ganhar alguém com acesso ou mudar o jeito de ir para o ar.
 
 Como os repositórios se ligam: ver o diagrama em [`docs/mapa/README.md`](mapa/README.md#repositórios).
@@ -91,7 +91,7 @@ O repositório do antigo cliente Enterprise, do projeto do antigo cliente Enterp
   (`rx_central_reiniciar`). Desde a DEC-064 e a DEC-065 (aba Clientes, chaves desligadas): o 04 também manda e-mail à
   clínica pela credencial do Resend que já existe (sempre para o e-mail do cadastro), e os pedidos ao Asaas vão para a
   fila `central_pedidos_asaas`, executada pelo 31 com a credencial "Asaas" que já existe. Nenhuma credencial nova.
-- **Plano do GitHub: gratuito.** Os dois repositórios são públicos; neles, a regra "proteger-main" só barra apagar e forçar a `main` (conferido em 23/12/2026). As regras do `CLAUDE.md` (bloco do
+- **Plano do GitHub: gratuito.** Os repositórios são públicos. Neste, a regra "proteger-main" só barra apagar e forçar a `main`, porque a cópia diária grava direto nela; nos sites, ela exige também pull request e a conferência verde (conferido em 31/12/2026). As regras do `CLAUDE.md` (bloco do
   documento Padrões da operação: tudo por PR com revisor independente, Merge do orquestrador só com a CI verde, e PR que apaga dado
   em produção só com o ok do Jean; DEC-222) valem por cima disso.
 
@@ -119,7 +119,7 @@ O repositório do antigo cliente Enterprise, do projeto do antigo cliente Enterp
 Público, com GitHub Pages (`avxautomacao.com.br`). Site de outra empresa (AVX, automação residencial). Desde
 22/10/2026 (DEC-128, substitui a DEC-010), no mesmo padrão do `rxsync-website`: CLAUDE.md, README, SECURITY, modelo de PR e
 `scripts/conferir/verificar_site.mjs` em todo PR. Desde 30/11/2026, segue o documento Padrões da operação, do mesmo jeito que a DEC-222
-aplicou no `rxsync-website`: o bloco v6 na variante pública no topo do `CLAUDE.md`, o `.gitignore` do modelo e o Merge do
+aplicou no `rxsync-website`: o bloco comum, na variante dos sites, no topo do `CLAUDE.md`, o `.gitignore` do modelo e o Merge do
 orquestrador, com a CI verde. Desde a DEC-229 (ADR 0011), nada da AVX passa pelo RXSync. O
 formulário de contato vai hoje ao workflow 95 da Maria. Na busca de 14/10/2026, o
 histórico não tinha segredos; o que aparece (o formulário antigo do Formspree e o WhatsApp da AVX, nos commits
@@ -142,7 +142,7 @@ e com os Termos v6 (cláusula 6.2 e Anexo II, item 9).
 | Postgres do Chatwoot (`rxsync-chatwoot-pg`, no serviço `chatwoot`; volume `rxsync-chatwoot-banco-dados`) | sem endereço público | Hostinger, São Paulo (Dokploy) | **não** | Jean. O banco do Chatwoot, com o `pgvector` (`pgvector/pgvector:pg16`); o Redis dele (`rxsync-chatwoot-redis`) está no mesmo serviço. Só na rede interna |
 | Redis da Evolution (`rxsync-evolution-redis`, no serviço `evolution`; volume `rxsync-evolution-redis-dados`) | sem endereço público | Hostinger, São Paulo (Dokploy) | **não** | Jean. As chaves das conversas de cada WhatsApp (o login mora no banco: `CACHE_REDIS_SAVE_INSTANCES=false`); grava em disco desde 30/12/2026, e um reinício não as apaga mais |
 | Cópias dos bancos | — | Hostinger | — | Jean. A cópia do `rxsync` e do banco do n8n **a cada 2 dias**, pelo contêiner `rxsync-copia`, do serviço `n8n`, na pasta `../files/rxsync-copias` dele, 8 dias de guarda (DEC-511 e DEC-512, [`copia-do-banco.md`](copia-do-banco.md)); **a cópia semanal da VPS inteira pela Hostinger** e o snapshot do dia. Sem cópia diária, como diz a Cláusula 6.5 dos Termos v19 (DEC-494) |
-| Chatwoot | `rxsync-chatwoot-7680ea-187-127-49-110.sslip.io` (o endereço automático do Dokploy, Fase 4, DEC-233) | Hostinger, São Paulo (Dokploy) | sim (com login) | Jean. A versão é a imagem `chatwoot/chatwoot:v4.21.0`, desde 31/12/2026 (era a 4.12.1; [o registro da troca](planos/2026-12-27-chatwoot.md)). O volume `rxsync-chatwoot-copia` guarda a cópia de antes, com conversas de pacientes, até 07/01/2027 |
+| Chatwoot | `rxsync-chatwoot-7680ea-187-127-49-110.sslip.io` (o endereço automático do Dokploy, Fase 4, DEC-233) | Hostinger, São Paulo (Dokploy) | sim (com login) | Jean. A versão é a imagem `chatwoot/chatwoot:v4.21.0`, desde 31/12/2026 (era a 4.12.1; [o registro da troca](planos/2026-12-27-chatwoot.md)). O volume `rxsync-chatwoot-copia` guarda a cópia de antes, com conversas de pacientes, e sai assim que a assistente responder uma mensagem de verdade |
 | Evolution API | `rxsync-evolution-93znus-2c5a61-187-127-49-110.sslip.io` (os números das clínicas; o endereço automático do Dokploy, Fase 4, DEC-233) | Hostinger, São Paulo (Dokploy) | sim (com chave) | Jean. A versão é a imagem `evoapicloud/evolution-api:v2.3.8` (a DEC-243 pôs; o Jean conferiu no Compose da Evolution no Dokploy em 04/12/2026, DEC-255); mudar de versão é decisão nova, com o roteiro de volta. Os registros (Logs) só com erros e avisos, sem o conteúdo das mensagens dos pacientes: `LOG_LEVEL=ERROR,WARN`, `LOG_BAILEYS=error` e `LOG_COLOR=false` no Compose (DEC-257). A `CHATWOOT_IMPORT_DATABASE_CONNECTION_URI` fica no Compose, **vazia**: sem a linha, a resposta que saiu aparece no Chatwoot como falha no envio (DEC-542). |
 | Painel do servidor (Dokploy) | não está no repositório | Hostinger, São Paulo | sim, com dois fatores (conferido em 22/10) | Jean |
 | Conta da Hostinger | — | — | dois fatores ligados (conferido em 22/10) | Jean |
