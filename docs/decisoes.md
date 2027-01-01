@@ -674,7 +674,7 @@ Onde foi parar cada código usado antes deste registro.
   - **no site:** o teste ao vivo não diz mais que é a mesma IA das clínicas (é a OpenAI; nas clínicas, o Claude), e a página do painel diz "a própria entrada".
 - **Quem já é cliente:** nenhum e-mail sai ([DEC-501](#dec-501)). A faixa "Termos atualizados" passa a pedir a v20. O aviso da v19, mandado em 31/12
   (`sql/316`), deixa de contar, porque a data vale por versão: os 30 dias recomeçam quando o Jean mandar o aviso da v20 e ele for registrado com a
-  `rx_termos_aviso_manual`. Até lá, cada clínica segue na versão que aceitou.
+  `rx_termos_aviso_manual`. Até lá, cada clínica segue na versão que aceitou. O aviso foi em 01/01/2027 (`sql/331`): a v20 vale para as três depois de 31/01/2027.
 - **Por quê:** texto legal que promete o que o sistema não faz, ou cala o que ele faz, é risco.
 - **Descartado:** publicar só a Política e deixar os Termos para depois de 30/01/2027.
 - **A ordem:** este PR primeiro, o do `rxsync-website` logo depois, no mesmo dia.
