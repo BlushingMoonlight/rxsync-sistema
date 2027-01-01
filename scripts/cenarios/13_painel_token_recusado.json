@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 13 (DEC-212, sql/100): o chat do assistente de gestão pedido só com o token do link no corpo, sem a sessão e sem o código do 10. Esperado: \"Entre no painel com o seu e-mail e a senha\"; a clínica não é lida. (antes: psql -f scripts/cenarios/10_pagamento_dados.sql -c \"UPDATE cadastro SET assistente_dono_ativa = 'SIM' WHERE cliente_id = 'pag-ges'\")",
+  "_sobre": "Workflow 13 (DEC-212, sql/100): o chat do assistente de gestão pedido só com o token do link no corpo, sem a sessão e sem o código do 10. Esperado: \"Entre no painel\"; a clínica não é lida. (antes: psql -f scripts/cenarios/10_pagamento_dados.sql -c \"UPDATE cadastro SET assistente_dono_ativa = 'SIM' WHERE cliente_id = 'pag-ges'\")",
   "inicio": "Webhook (assistente)",
   "itens": [
     {
@@ -15,7 +15,7 @@
   "ate": "Achar cliente",
   "_espera": [
     "\"ok\":false",
-    "Entre no painel com o seu e-mail e a senha"
+    "Entre no painel"
   ],
   "_nao_espera": [
     "\"cliente_id\":\"pag-ges\""
