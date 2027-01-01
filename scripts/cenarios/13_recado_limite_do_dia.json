@@ -1,0 +1,22 @@
+{
+  "_sobre": "Workflow 13 (DEC-578): a clínica já mandou 10 recados pelo assistente em 24 horas. Esperado: o 11º é recusado. (antes: psql -f scripts/cenarios/29_painel_dados.sql -f scripts/cenarios/29_equipe_dados.sql -c \"UPDATE cadastro SET plano = 'Gestao', assistente_dono_ativa = 'SIM', dono_pode_editar = 'SIM' WHERE cliente_id = 'CLI-PNL-A'; INSERT INTO painel_registro (evento, detalhe, cliente_id) SELECT 'acao', jsonb_build_object('acao', 'assistente_recado'), 'CLI-PNL-A' FROM generate_series(1,10)\")",
+  "inicio": "Ferramenta do assistente",
+  "itens": [
+    {
+      "acao": "avisar",
+      "dados": {
+        "ids": "1, 2",
+        "texto": "A clínica fecha mais cedo amanhã."
+      },
+      "cliente_id": "CLI-PNL-A",
+      "sessao": "5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e",
+      "ip": "10.0.0.9",
+      "nav": "Safari iPad",
+      "perguntou": "sim"
+    }
+  ],
+  "ate": "Devolver recado recusado",
+  "_espera": [
+    "já mandou 10 recados"
+  ]
+}

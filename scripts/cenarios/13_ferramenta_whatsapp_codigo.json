@@ -14,7 +14,8 @@
       "cliente_id": "CLI-PNL-A",
       "sessao": "",
       "ip": "",
-      "nav": ""
+      "nav": "",
+      "perguntou": "sim"
     }
   ],
   "ate": "Executar no painel",

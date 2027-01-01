@@ -1,0 +1,33 @@
+{
+  "_sobre": "Workflow 13 (DEC-578): o \"Confirma?\" foi respondido com não, e a última fala não pede confirmação. Esperado: perguntou = nao. (antes: psql -f scripts/cenarios/29_painel_dados.sql -c \"UPDATE cadastro SET plano = 'Gestao', saudacao = 'Oi! Aqui é a Rúbia, assistente virtual da clínica.' WHERE cliente_id = 'CLI-PNL-A'\")",
+  "inicio": "Webhook (assistente)",
+  "itens": [
+    {
+      "body": {
+        "mensagem": "Sim",
+        "historico": [
+          {
+            "de": "assistente",
+            "texto": "Cancelo a de Ana. Confirma?"
+          },
+          {
+            "de": "dono",
+            "texto": "Não"
+          },
+          {
+            "de": "assistente",
+            "texto": "Tudo bem, nada mudou. A consulta segue confirmada. Quer ver a agenda?"
+          }
+        ]
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-rxsync-painel": "abababababababababababababababababababababababababababababababab"
+      }
+    }
+  ],
+  "ate": "Achar cliente",
+  "_espera": [
+    "\"perguntou\":\"nao\""
+  ]
+}
