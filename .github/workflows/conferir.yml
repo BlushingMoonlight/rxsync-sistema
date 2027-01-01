@@ -61,6 +61,9 @@ jobs:
           echo "Arquivos:"; cat /tmp/mudou.txt
           if grep -qE '^(tudo$|sql/|n8n/|scripts/|instalacao/|maria/|\.github/workflows/)' /tmp/mudou.txt; then echo "testes=true" >> "$GITHUB_OUTPUT"; else echo "testes=false" >> "$GITHUB_OUTPUT"; fi
       - run: node scripts/verificar.mjs
+      # O PR não passa por cima do que foi mudado na tela do n8n (o ramo copia-n8n, DEC-571).
+      - if: ${{ github.event_name == 'pull_request' }}
+        run: node scripts/guardar_copia.mjs conferir
       # O contrato da API para a Maria e a fronteira entre os projetos (ADR 0026, DEC-464), comparados com a base do PR.
       - run: node scripts/fronteira_teste.mjs
       - run: node scripts/fronteira.mjs
