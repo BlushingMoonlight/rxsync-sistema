@@ -789,6 +789,11 @@ for (const f of fs.existsSync('n8n') ? fs.readdirSync('n8n').filter(x => x.endsW
     const viaFalhas = new Set([...qExec.matchAll(/WHEN \$1::text = '([a-z_]+)'[^\n]*\n\s*THEN rx_central_falhas\(/g)].map(m => m[1]));
     const tratadasFalhas = new Set([...corpo('rx_central_falhas').matchAll(/'([a-z_]+)' THEN|DISTINCT FROM '([a-z_]+)'/g)].map(m => m[1] || m[2]));
     for (const a of viaFalhas) if (!tratadasFalhas.has(a)) erro(`${f}: o "Executar ação" manda "${a}" à rx_central_falhas, mas ela não a trata`);
+    // sql/333 (DEC-570): bloquear e liberar a entrada da clínica vão à rx_central_entrada (que confere a sessão e o nível 2).
+    const viaEntrada = new Set(qExec.includes('THEN rx_central_entrada(') ? [...(([...qExec.slice(0, qExec.indexOf('THEN rx_central_entrada(')).matchAll(/WHEN \$1::text IN \(([^)]*)\)/g)].pop() || [])[1] || '').matchAll(/'([a-z_]+)'/g)].map(m => m[1]) : []);
+    const tratadasEntrada = new Set([...corpo('rx_central_entrada').matchAll(/NOT IN \(([^)]*)\)/g)].flatMap(m => [...m[1].matchAll(/'([a-z_]+)'/g)]).map(m => m[1]));
+    for (const a of viaEntrada) if (!tratadasEntrada.has(a)) erro(`${f}: o "Executar ação" manda "${a}" à rx_central_entrada, mas ela não a trata`);
+    if (viaEntrada.size && !/rx_central_conferir_nivel\(p_acao, d, 2\)/.test(corpo('rx_central_entrada'))) erro('rx_central_entrada: bloquear e liberar a entrada precisam do nível 2 (sql/333)');
     // sql/235 (DEC-426): o "Lido" de um aviso vai à rx_central_aviso_lido (que confere a sessão; nível 1, com Desfazer, sem janela).
     const viaLido = new Set([...qExec.matchAll(/WHEN \$1::text = '([a-z_]+)'[^\n]*\n\s*THEN rx_central_aviso_lido\(/g)].map(m => m[1]));
     for (const a of viaLido) if (a !== 'aviso_lido') erro(`${f}: o "Executar ação" manda "${a}" à rx_central_aviso_lido, mas ela só trata o aviso_lido`);
@@ -800,7 +805,7 @@ for (const f of fs.existsSync('n8n') ? fs.readdirSync('n8n').filter(x => x.endsW
     for (const a of viaCrm) if (!tratadasCrm.has(a)) erro(`${f}: o "Executar ação" manda "${a}" à rx_central_crm, mas ela não a trata`);
     if (viaCrm.size && !/rg\.evento = 'crm_mudou'\)\)\s*THEN rx_central_crm\(/.test(qExec)) erro(`${f}: o desfazer do CRM dos leads precisa ir à rx_central_crm (sql/275)`);
     if (viaCrm.size && !/rx_central_conferir_nivel\('crm_perdido', d, 2\)/.test(corpo('rx_central_crm'))) erro('rx_central_crm: "Pediu para não chamar" apaga: precisa do nível 2 (sql/275)');
-    for (const a of diretas) if (!tratadas.has(a) && !(viaIa.has(a) && tratadasIa.has(a)) && !viaExtra.has(a) && !viaClinicas.has(a) && !viaLeads.has(a) && !viaInd.has(a) && !viaFalhas.has(a) && !viaLido.has(a) && !viaCrm.has(a)) erro(`${f}: a ação "${a}" está no Porteiro, mas a função rx_central não a trata`);
+    for (const a of diretas) if (!tratadas.has(a) && !(viaIa.has(a) && tratadasIa.has(a)) && !viaExtra.has(a) && !viaClinicas.has(a) && !viaLeads.has(a) && !viaInd.has(a) && !viaFalhas.has(a) && !viaLido.has(a) && !viaCrm.has(a) && !viaEntrada.has(a)) erro(`${f}: a ação "${a}" está no Porteiro, mas a função rx_central não a trata`);
     for (const a of mandaCodigo) if (!preparadas.has(a)) erro(`${f}: a ação "${a}" manda código, mas rx_central_preparar não a trata`);
     // Níveis de confirmação (DEC-066, sql/030): toda ação que muda algo tem um nível na rx_central_niveis. Só ficam sem
     // nível as telas (leitura), a entrada e a sessão.

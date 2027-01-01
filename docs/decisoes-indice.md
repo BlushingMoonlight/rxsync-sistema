@@ -498,6 +498,7 @@ nunca o arquivo inteiro. "ver" aponta as decisões que completam ou substituem u
 - [DEC-567](decisoes.md#dec-567) Dois pacientes no mesmo horário, no mesmo instante: o banco confere de novo na hora de gravar, e o segundo recebe outro horário (`sql/321`, o 24) · mapa: atendimento, banco, clientes
 - [DEC-568](decisoes.md#dec-568) O Reservio sem resposta: a assistente diz que vai confirmar, a RXSync confere na hora, e a equipe recebe a tarefa se ficar sem certeza (`sql/322`, o 12 e o 10) · mapa: atendimento, banco
 - [DEC-569](decisoes.md#dec-569) O nome da clínica é só um nome: sem endereço de site, sem e-mail e sem o nome da RXSync, em todo caminho que o grava; o cadastro recusa e-mail temporário; o convite e os avisos tratam o nome como texto comum (`sql/332`, o 21, o 23 e o 24) · mapa: banco, clientes, funcionalidades
+- [DEC-570](decisoes.md#dec-570) "Bloquear a entrada" de uma clínica no painel, pela Central, num toque e um Confirmar: quem está dentro sai e ninguém entra até liberar; nada é apagado (`sql/333`, o 04) · mapa: banco, central, funcionalidades, painel-novo
 - [DEC-571](decisoes.md#dec-571) A cópia do n8n vai para o ramo `copia-n8n`, e nada mais entra direto na `main` · mapa: sistema
 - [DEC-573](decisoes.md#dec-573) O limite da entrada segue quem tenta: por pessoa e IP no painel, e o limite geral da Central só no "Entrar" (`sql/341`) · mapa: banco, central, painel
 - [DEC-574](decisoes.md#dec-574) O Google não carrega no aparelho que entra no painel ou na Central · mapa: camadas, central
