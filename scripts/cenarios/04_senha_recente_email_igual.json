@@ -1,0 +1,35 @@
+{
+  "_sobre": "Workflow 04 · com a última senha de 13 horas atrás, editar o cadastro sem trocar o e-mail segue como antes, sem pedir a senha (sql/343, DEC-576). (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql -c \"UPDATE cadastro SET inbox_id_whatsapp = '41', email = 'contato@exemplo.com.br' WHERE cliente_id = 'CLI-TESTE-ESS'\" -c \"UPDATE central_sessoes SET senha_em = now() - interval '13 hours'\")",
+  "inicio": "Webhook (central)",
+  "itens": [
+    {
+      "body": {
+        "acao": "cliente_editar_cadastro",
+        "dados": {
+          "cliente_id": "CLI-TESTE-ESS",
+          "confirmacao": "CONFIRMAR",
+          "campos": {
+            "email": "Contato@exemplo.com.br ",
+            "telefone": "11977770009"
+          }
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "user-agent": "Mozilla/5.0 (Macintosh) Safari/605.1.15",
+        "x-rxsync-aparelho": "iPad",
+        "x-real-ip": "10.0.0.1",
+        "x-rxsync-sessao": "1111111111111111111111111111111111111111111111111111111111111111"
+      }
+    }
+  ],
+  "seguir": true,
+  "_espera": [
+    "\"ok\":true"
+  ],
+  "_nao_espera": [
+    "\"pedir_senha\":true"
+  ],
+  "_depois_sql": "SELECT email FROM cadastro WHERE cliente_id = 'CLI-TESTE-ESS'",
+  "mostrar_corpo_http": true
+}

@@ -503,3 +503,4 @@ nunca o arquivo inteiro. "ver" aponta as decisões que completam ou substituem u
 - [DEC-573](decisoes.md#dec-573) O limite da entrada segue quem tenta: por pessoa e IP no painel, e o limite geral da Central só no "Entrar" (`sql/341`) · mapa: banco, central, painel
 - [DEC-574](decisoes.md#dec-574) O Google não carrega no aparelho que entra no painel ou na Central · mapa: camadas, central
 - [DEC-575](decisoes.md#dec-575) O limite do dia por conversa: quem passa fica com a equipe (150 mensagens, áudio de 8 MB, 15 consultas futuras; `sql/342`) · mapa: atendimento, banco
+- [DEC-576](decisoes.md#dec-576) A Central pede a senha de novo antes de os dados de uma clínica saírem (`sql/343`) · mapa: banco, central
