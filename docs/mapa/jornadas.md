@@ -266,7 +266,7 @@ flowchart LR
 
 | Origem | Destino | O que passa |
 |---|---|---|
-| Painel (Pacientes) | 24 → `rx_paciente_excluir` | Recusa se houver consulta futura. Anonimiza as consultas passadas; apaga respostas, registro de avisos, lugar na fila, códigos juntados e (se ninguém mais usa o telefone) os documentos. |
+| Painel (Pacientes) | 24 → `rx_paciente_excluir` | Recusa se houver consulta futura. Anonimiza as consultas passadas; apaga respostas, registro de avisos, avisos de remarcação (`sql/327`), lugar na fila, códigos juntados e (se ninguém mais usa o telefone) os documentos. |
 | `rx_paciente_excluir` | `pacientes_exclusoes`, `avisos_saida` | Fica só o código, a data e a origem; aviso `paciente_excluido` (Enterprise). O Chatwoot e o WhatsApp da clínica não são mexidos. |
 
 ## 13. Sistema da clínica Enterprise
