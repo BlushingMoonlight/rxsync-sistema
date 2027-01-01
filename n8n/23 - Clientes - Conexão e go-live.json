@@ -1106,7 +1106,7 @@
           "mappingMode": "defineBelow",
           "value": {
             "categoria": "clientes",
-            "texto": "=🧪 Ambiente de teste criado automaticamente\n\n{{ $('Montar dados do teste').first().json.nome_exibicao }}\nCliente: {{ $('Montar dados do teste').first().json.cliente_id }}\nInbox: {{ $('Montar dados do teste').first().json.inbox_id }}\nwebsite_token vazio? {{ $('Montar dados do teste').first().json.website_token ? 'não' : 'SIM — conferir resposta do Chatwoot' }}"
+            "texto": "=🧪 Ambiente de teste criado automaticamente\n\n{{ $('Montar dados do teste').first().json.nome_exibicao }}\nCliente: {{ $('Montar dados do teste').first().json.cliente_id }}\nInbox: {{ $('Montar dados do teste').first().json.inbox_id_teste }}\nwebsite_token vazio? {{ $('Montar dados do teste').first().json.website_token ? 'não' : 'SIM — conferir resposta do Chatwoot' }}"
           },
           "matchingColumns": [],
           "schema": [

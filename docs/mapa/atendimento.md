@@ -189,6 +189,10 @@ reserva ativa, ela fica cancelada e abre a tarefa "Cancele no Reservio". A leitu
 por um 429. O horário casa com a consulta pelo código da reserva, e "RXSync hoje" conta também as confirmadas sem
 código, à parte. A consulta de antes de conectar só recebe lembrete conferida. Uma rodada do 12 por clínica.
 
+**O que a DEC-551 mudou.** Conectar recomeça a leitura do zero (o negócio pode ser outro). A reserva antiga de uma consulta
+remarcada não entra como nova, também no "Sincronizar agora". A consulta que a rodada já ligou não é enviada de novo. Os serviços
+e os profissionais vêm de até 20 páginas, e as reservas novas além da quinta página ficam para a rodada seguinte.
+
 ```mermaid
 flowchart TD
   T10([De 10 em 10 min;<br/>a lista longa continua<br/>na rodada seguinte]) --> EV[Ler os horários do Reservio<br/>do mais longe ao mais perto,<br/>de 60 dias até hoje]
@@ -454,6 +458,8 @@ Cada ponto leva o rótulo dele: [anotação], [risco aceito, DEC-NNN] ou [pendê
 
 Decisões do [registro](../decisoes.md) que valem para esta página. Decisão nova que mexe nesta parte do sistema entra aqui também (DEC-008).
 
+- [DEC-554](../decisoes.md#dec-554) · O recado do 13 sai uma vez por conversa
+- [DEC-551](../decisoes.md#dec-551) · O 12: reconectar outro negócio recomeça a leitura, a reserva antiga não volta como nova, a rodada não para numa reserva já lida e as listas vêm inteiras
 - [DEC-376](../decisoes.md#dec-376) · O Pacote C da #265: a coluna `cadastro.token_autoedicao` passa a `chave_interna` (`sql/203`); os workflows 12 leem e gravam pelo nome novo
 - [DEC-017](../decisoes.md#dec-017) · Telefone é contato; como achar o paciente
 - [DEC-018](../decisoes.md#dec-018) · Regras de construção do workflow 10

@@ -775,6 +775,7 @@ o W-07 e o W-08 (#161) e o N-07 (#101, as promessas sem prova na Política) saí
 
 Decisões do [registro](../decisoes.md) que valem para esta página. Decisão nova que mexe nesta parte do sistema entra aqui também (DEC-008).
 
+- [DEC-554](../decisoes.md#dec-554) · O teste ao vivo não confirma horário ocupado e, sem resposta da IA, devolve a mensagem
 - [DEC-520](../decisoes.md#dec-520) · O e-mail do lead ao Jean só sem a Maria configurada; o que não chega a ela em 10 minutos vai pelo e-mail de emergência (`sql/298`)
 - [DEC-514](../decisoes.md#dec-514) · O site sai do `rxsync-website`; a página do anúncio leva à página inicial; a foto de aparelho com marca saiu
 - [DEC-003](../decisoes.md#dec-003) · Mudança no site e no n8n: um PR em cada, n8n primeiro

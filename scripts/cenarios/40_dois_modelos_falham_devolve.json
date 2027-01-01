@@ -1,0 +1,42 @@
+{
+  "_sobre": "Workflow 40 (DEC-554): os dois modelos falham, o segundo por tempo esgotado. A pessoa lê o pedido para mandar de novo, a mensagem dela é devolvida, e a falha vai para a Central pelo nó de parada. Antes, o segundo derrubava o fluxo: a página ficava sem resposta e a mensagem se perdia. (antes: psql -c \"INSERT INTO mini_teste (id, telefone, nome, clinica, especialidade, profissionais, config, agenda, historico, n_msgs, chamadas_ia, origem, ip_hash, atualizado_em) VALUES ('33333333-4444-5555-6666-777777777777', '5511900000000', 'Ana Beatriz', '', 'nao_disse', '[]', jsonb_build_object('clinica', 'Clínica Vila Modelo', 'areas', jsonb_build_array(jsonb_build_object('chave', 'odontologia', 'rotulo', 'Odontologia', 'quem', 'Dra. Júlia', 'principal', 'Avaliação odontológica', 'servicos', jsonb_build_array('Avaliação odontológica: gratuita (30 min)'), 'convenios', jsonb_build_array('OdontoPrev'), 'regra', 'a avaliação vem antes'), jsonb_build_object('chave', 'pediatria', 'rotulo', 'Pediatria', 'quem', 'Dra. Helena', 'principal', 'Consulta pediátrica', 'servicos', jsonb_build_array('Consulta pediátrica: R$ 320 (40 min)'), 'convenios', jsonb_build_array('Unimed'), 'regra', 'no nome da criança')), 'endereco', 'Rua do Exemplo, 100', 'horario', 'segunda a sexta, das 8h às 18h', 'pagamento', 'Pix'), jsonb_build_object('dias', jsonb_build_array(jsonb_build_object('id', 'd1', 'rotulo', 'Seg, 14/12', 'longo', 'segunda-feira, 14/12')), 'livres', jsonb_build_array('d1|09:00|1', 'd1|14:00|0')), '[]', 1, 1, '/', 'x', now() - interval '1 minute')\" -c \"UPDATE central_config SET valor = 'SIM' WHERE chave = 'ia_nova'\")",
+  "inicio": "Webhook (mensagem)",
+  "itens": [
+    {
+      "body": {
+        "sessao": "33333333-4444-5555-6666-777777777777",
+        "mensagem": "Segunda às 9h, para o Leo"
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026"
+      }
+    }
+  ],
+  "simular": {
+    "OpenAI (mini teste)": [
+      {
+        "error": {
+          "message": "model_not_found"
+        }
+      }
+    ],
+    "OpenAI (modelo de antes)": [
+      {
+        "error": {
+          "message": "timeout of 45000ms exceeded"
+        }
+      }
+    ]
+  },
+  "seguir": true,
+  "_espera": [
+    "A assistente demorou para responder. Tente mandar de novo.",
+    "Mini teste (40): a IA não respondeu",
+    "\"n_msgs\":1"
+  ],
+  "_nao_espera": [
+    "Marcado para"
+  ],
+  "_depois_sql": "SELECT n_msgs FROM mini_teste",
+  "mostrar_corpo_http": true
+}

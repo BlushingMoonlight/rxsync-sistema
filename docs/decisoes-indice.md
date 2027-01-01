@@ -486,4 +486,8 @@ nunca o arquivo inteiro. "ver" aponta as decisões que completam ou substituem u
 - [DEC-548](decisoes.md#dec-548) O paciente excluído sai também da fila de mensagens da API (`sql/318`) · mapa: banco, clientes
 - [DEC-549](decisoes.md#dec-549) Quem remarca pela assistente para muito perto não recebe, minutos depois, o lembrete pedindo para confirmar: conta como agendado agora (o 11 e o 24) · mapa: atendimento
 - [DEC-550](decisoes.md#dec-550) A taxa da Implantação completa paga fica marcada como tratada: o segundo aviso do mesmo pagamento não avisa de novo nem pede outra nota (o 30) · mapa: financeiro
+- [DEC-551](decisoes.md#dec-551) A integração com o Reservio: reconectar outro negócio recomeça, a reserva antiga não volta como nova, a rodada não para numa reserva e a lista vem inteira (o 12) · mapa: atendimento
+- [DEC-552](decisoes.md#dec-552) A falha guarda o motivo, escolhido de uma lista fechada, nunca a mensagem (`sql/319`, o 01) · mapa: banco, sistema
+- [DEC-553](decisoes.md#dec-553) O WhatsApp que caiu continua em Hoje com a hora certa, e os "Números que ela não responde" aceitam linha, ponto e vírgula e barra (`sql/320`, o 24) · mapa: banco, central, painel
+- [DEC-554](decisoes.md#dec-554) O teste do site não confirma horário ocupado nem fica mudo; um recado por conversa; quem paga depois de pausar a pedido continua pausada (o 40, o 13, o 30, o 31 e o 23) · mapa: atendimento, financeiro, site
 - [DEC-555](decisoes.md#dec-555) O aviso de remarcação sai do banco com os dados da clínica e com o paciente excluído (`sql/327`) · mapa: banco, jornadas

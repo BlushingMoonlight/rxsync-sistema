@@ -617,6 +617,7 @@ Saiu da lista em 23/10/2026 (N-30): o risco de o n8n não ligar o 06, que só te
 
 Decisões do [registro](../decisoes.md) que valem para esta página. Decisão nova que mexe nesta parte do sistema entra aqui também (DEC-008).
 
+- [DEC-553](../decisoes.md#dec-553) · O WhatsApp que caiu continua em Hoje, com a hora da queda, e os "Números que ela não responde" aceitam linha, ponto e vírgula e barra
 - [DEC-528](../decisoes.md#dec-528) · O Crescimento sem os "Parados que voltaram" (`sql/305`)
 - [DEC-525](../decisoes.md#dec-525) · A chave `aviso_negocio` ligada: o "agora" vai pela Maria, sem aparelho nem e-mail do 02, menos o WhatsApp que caiu e o pedido de saída (`sql/302`)
 - [DEC-520](../decisoes.md#dec-520) · O que pede ação é a rota do tipo (`agora` ou `emergencia`); o resto nasce lido (`sql/298`)

@@ -1,0 +1,65 @@
+{
+  "_sobre": "Workflow 13 (DEC-554): a mãe com dois filhos na agenda tem duas consultas na mesma conversa: o recado sai uma vez só, e o resumo traz os dois nomes, sem contar a segunda como \"sem conversa\". Antes, ela recebia o mesmo recado duas vezes.",
+  "inicio": "Separar avisos",
+  "itens": [
+    {
+      "lista": [
+        {
+          "id": 1,
+          "nome": "Léo Exemplo",
+          "conversa_id": 501,
+          "conta_id": 1
+        },
+        {
+          "id": 2,
+          "nome": "Bia Exemplo",
+          "conversa_id": 501,
+          "conta_id": 1
+        },
+        {
+          "id": 3,
+          "nome": "Caio Modelo",
+          "conversa_id": 502,
+          "conta_id": 1
+        }
+      ]
+    }
+  ],
+  "fixos": {
+    "Validar ação": [
+      {
+        "tipo": "avisar",
+        "cliente_id": "CLI-X",
+        "ids": [
+          "1",
+          "2",
+          "3",
+          "4"
+        ],
+        "texto": "A clínica fecha mais cedo amanhã."
+      }
+    ]
+  },
+  "simular": {
+    "Mandar recado": [
+      {
+        "id": 9001
+      },
+      {
+        "id": 9002
+      },
+      {
+        "id": 9003
+      }
+    ]
+  },
+  "ate": "Resumo dos recados",
+  "_espera": [
+    "\"avisados\":[\"Léo Exemplo e Bia Exemplo\",\"Caio Modelo\"]",
+    "\"sem_conversa\":1",
+    "\"n\":2"
+  ],
+  "_nao_espera": [
+    "\"n\":3"
+  ]
+}

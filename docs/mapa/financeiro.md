@@ -280,6 +280,7 @@ DEC-120 (`sql/053`), e a clínica que volta e o contratado parado (#159, #73), p
 
 Decisões do [registro](../decisoes.md) que valem para esta página. Decisão nova que mexe nesta parte do sistema entra aqui também (DEC-008).
 
+- [DEC-554](../decisoes.md#dec-554) · A clínica pausada a pedido que paga o atraso continua pausada
 - [DEC-545](../decisoes.md#dec-545) · O "Conferir exclusão" do 31 roda para cada clínica
 - [DEC-550](../decisoes.md#dec-550) · A taxa paga fica marcada como tratada ("Marcar taxa tratada")
 - [DEC-520](../decisoes.md#dec-520) · O resumo do dia do 31 saiu; os avisos de dinheiro pela rota do tipo (`sql/298`)

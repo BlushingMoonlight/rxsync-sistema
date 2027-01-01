@@ -1,0 +1,55 @@
+{
+  "_sobre": "Workflow 30 (DEC-554): a clínica pausada a pedido (cláusula 8.4) e depois suspensa por atraso paga. Esperado: deixa de estar suspensa, a assistente segue parada (só a Central retoma, DEC-334) e o e-mail não diz que ela voltou. (antes: psql -c \"INSERT INTO cadastro (cliente_id, nome_exibicao, status, ativo, modalidade, suspenso_em, suspensao_motivo, pausa_pedido_em) VALUES ('CLI-T30', 'X', 'Suspenso', 'NAO', 'contratado', '2026-10-01', 'inadimplencia', '2026-09-20 10:00')\")",
+  "inicio": "Entender evento",
+  "itens": [
+    {
+      "cliente_id": "CLI-T30",
+      "_asaas_api": "https://api.asaas.com/v3",
+      "status": "Suspenso",
+      "ativo": "NAO",
+      "modalidade": "contratado",
+      "nome_exibicao": "X",
+      "email": "x@exemplo.com",
+      "asaas_cliente_id": "cus_30",
+      "valor_mensal": "299",
+      "suspenso_em": "2026-10-01",
+      "suspensao_motivo": "inadimplencia",
+      "pausa_pedido_em": "2026-09-20 10:00"
+    }
+  ],
+  "fixos": {
+    "Webhook (Asaas)": [
+      {
+        "body": {
+          "event": "PAYMENT_CONFIRMED",
+          "payment": {
+            "id": "pay_1",
+            "customer": "cus_30",
+            "value": 299,
+            "billingType": "PIX",
+            "externalReference": "CLI-T30"
+          }
+        }
+      }
+    ]
+  },
+  "_espera": [
+    "CLI-T30:NAO:Ativo:true",
+    "continua pausada, como vocês pediram",
+    "Pagou o atraso, assistente continua pausada a pedido"
+  ],
+  "_nao_espera": [
+    "voltou a atender",
+    "❌ Erro"
+  ],
+  "seguir": true,
+  "mostrar_corpo_http": true,
+  "simular": {
+    "Enviar reativação": [
+      {
+        "saiu": true
+      }
+    ]
+  },
+  "_depois_sql": "SELECT cliente_id || ':' || ativo || ':' || status || ':' || (pausa_pedido_em <> '') AS linha FROM cadastro WHERE cliente_id = 'CLI-T30'"
+}
