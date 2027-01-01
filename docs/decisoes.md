@@ -630,7 +630,8 @@ Onde foi parar cada código usado antes deste registro.
   - Sem confirmação, a assistente não responde nem mexe na agenda: a `rx_mensagem_sem_confirmacao` (`sql/328`) abre o "Precisa de você", com o
     motivo "Não deu para confirmar quem mandou esta mensagem. Antes de mudar a agenda, ligue para a pessoa.", e avisa a clínica no máximo uma vez a
     cada 10 minutos. No número autorizado do assistente de gestão, para sem chamado, como na DEC-327.
-  - Do histórico do Chatwoot, a IA lê só as mensagens recebidas que a Evolution confirma.
+  - Do histórico do Chatwoot, a IA lê só as mensagens recebidas que a Evolution confirma. A busca da conversa acha as guardadas pelo número e
+    pelo LID.
 - **Por quê:** marcar, cancelar e remarcar valem para a pessoa da conversa; quem é ela se confere nos dois lados.
 - **O que não muda:** o chat de teste, a hora da mensagem, o que a clínica manda do celular e os textos ao paciente.
 - **O custo:** com a Evolution fora do ar, a mensagem fica para a equipe em vez de seguir (a resposta também não sairia).

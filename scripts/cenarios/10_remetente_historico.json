@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 10 (DEC-557): o histórico do Chatwoot tem uma mensagem recebida que a Evolution não confirma. Esperado: a assistente responde à de agora e a outra não chega à IA; a confirmada chega. (antes: psql -c \"INSERT INTO config_segredos (nome, valor) VALUES ('chatwoot_webhook_segredo', 'segredo-de-teste')\" -c \"UPDATE config_segredos SET valor = 'recusar' WHERE nome = 'chatwoot_webhook_modo'\" -c \"INSERT INTO cadastro (cliente_id, nome_exibicao, plano, status, ativo, inbox_id, inbox_id_whatsapp, instancia_evolution, numero_whatsapp, chave_interna, data_golive, modalidade) VALUES ('CLI-E2E', 'Clínica Ponta a Ponta', 'Essencial', 'Ativo', 'SIM', '881', '881', 'cli-e2e', '5541900009999', 'E2eabcdefghijkmnopqrstuvwxy', '2026-11-01', 'contratado')\")",
+  "_sobre": "Workflow 10 (DEC-557): o histórico do Chatwoot tem uma mensagem recebida que a Evolution não confirma. Esperado: a assistente responde à de agora e a outra não chega à IA; a confirmada chega. A busca da conversa vale para o número e para o LID (remoteJid e remoteJidAlt). (antes: psql -c \"INSERT INTO config_segredos (nome, valor) VALUES ('chatwoot_webhook_segredo', 'segredo-de-teste')\" -c \"UPDATE config_segredos SET valor = 'recusar' WHERE nome = 'chatwoot_webhook_modo'\" -c \"INSERT INTO cadastro (cliente_id, nome_exibicao, plano, status, ativo, inbox_id, inbox_id_whatsapp, instancia_evolution, numero_whatsapp, chave_interna, data_golive, modalidade) VALUES ('CLI-E2E', 'Clínica Ponta a Ponta', 'Essencial', 'Ativo', 'SIM', '881', '881', 'cli-e2e', '5541900009999', 'E2eabcdefghijkmnopqrstuvwxy', '2026-11-01', 'contratado')\")",
   "inicio": "Webhook",
   "itens": [
     {
@@ -190,7 +190,8 @@
   },
   "mostrar_corpo_http": true,
   "_espera": [
-    "Sou a Maria Exemplo"
+    "Sou a Maria Exemplo",
+    "\"key\":{\"remoteJid\":\"5541900000101@s.whatsapp.net\",\"remoteJidAlt\":\"5541900000101@s.whatsapp.net\"}"
   ],
   "_nao_espera": [
     "Texto que nao confere"
