@@ -1,0 +1,116 @@
+{
+  "_sobre": "Workflow 10 (DEC-557): a mensagem no número autorizado, com o registro incompleto na Evolution. Esperado: para no \"É o dono?\", sem o assistente de gestão, sem resposta e sem chamado. (antes: psql -c \"INSERT INTO cadastro (cliente_id, nome_exibicao, plano, status, ativo, inbox_id, inbox_id_whatsapp, instancia_evolution, numero_whatsapp, chave_interna, data_golive, modalidade, dono_whatsapp, assistente_dono_ativa) VALUES ('CLI-DONO', 'Clínica Número Autorizado', 'Gestão', 'Ativo', 'SIM', '882', '882', 'cli-dono', '5541900009998', 'D2eabcdefghijkmnopqrstuvwxy', '2026-11-01', 'contratado', '41999998888', 'SIM')\")",
+  "inicio": "Buscar mensagem na Evolution",
+  "itens": [
+    {}
+  ],
+  "fixos": {
+    "Webhook": [
+      {
+        "body": {
+          "account": {
+            "id": 1
+          },
+          "conversation": {
+            "id": 5001,
+            "meta": {
+              "sender": {
+                "phone_number": "+5541999998888"
+              }
+            }
+          },
+          "sender": {
+            "phone_number": "+5541999998888"
+          },
+          "message_type": "incoming",
+          "source_id": "WAID:DONO1",
+          "content": "Assistente, quantas consultas amanhã?",
+          "inbox": {
+            "id": 882
+          },
+          "id": 900
+        },
+        "headers": {}
+      }
+    ],
+    "Assinatura vale?": [
+      {
+        "r": {
+          "modo": "recusar",
+          "seguir": true
+        }
+      }
+    ],
+    "Resolver mensagem": [
+      {
+        "mensagem_final": "Assistente, quantas consultas amanhã?"
+      }
+    ],
+    "Reservar mensagem": [
+      {
+        "r": {
+          "nova": true,
+          "instancia": "cli-dono",
+          "rajada": 0
+        }
+      }
+    ]
+  },
+  "simular": {
+    "Confirmar dono no Chatwoot": [
+      {
+        "id": 5001,
+        "meta": {
+          "sender": {
+            "phone_number": "+55 41 99999-8888"
+          }
+        }
+      }
+    ],
+    "Histórico do dono": [
+      {
+        "payload": []
+      }
+    ],
+    "Notificar (dono não confirmado)": [
+      {
+        "ok": true
+      }
+    ],
+    "Perguntar ao assistente do dono": [
+      {
+        "resposta": "ok"
+      }
+    ],
+    "Responder ao dono": [
+      {
+        "id": 1
+      }
+    ],
+    "Buscar mensagem na Evolution": [
+      {
+        "messages": {
+          "records": [
+            {
+              "key": {
+                "id": "DONO1",
+                "fromMe": false,
+                "remoteJid": "5541999998888@s.whatsapp.net"
+              },
+              "messageTimestamp": "@EPOCHH-0@"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "ate": "Histórico do dono",
+  "_espera": [
+    "É o dono?"
+  ],
+  "_nao_espera": [
+    "Confirmar dono no Chatwoot",
+    "Falar com o assistente do dono?",
+    "Abrir chamado (sem confirmação)"
+  ]
+}

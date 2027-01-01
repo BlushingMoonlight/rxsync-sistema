@@ -64,7 +64,9 @@
             {
               "key": {
                 "id": "3EB0AAA111",
-                "fromMe": "false"
+                "fromMe": "false",
+                "remoteJid": "5547999990001@s.whatsapp.net",
+                "addressingMode": "pn"
               },
               "messageTimestamp": "@EPOCHH-0@"
             }

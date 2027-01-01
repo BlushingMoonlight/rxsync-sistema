@@ -64,7 +64,9 @@
             {
               "key": {
                 "id": "3EB0AAA111",
-                "fromMe": false
+                "fromMe": false,
+                "remoteJid": "5547999990001@s.whatsapp.net",
+                "addressingMode": "pn"
               },
               "messageTimestamp": "@EPOCH-2@"
             }
@@ -75,7 +77,7 @@
   },
   "ate": "Ler cadastro",
   "_espera": [
-    "Buscar mensagem na Evolution (simulado) → Mensagem é nova?",
+    "Achou a mensagem? [saída 0] → Mensagem é nova?",
     "/chat/findMessages/clinica-msg-nova"
   ],
   "_nao_espera": [

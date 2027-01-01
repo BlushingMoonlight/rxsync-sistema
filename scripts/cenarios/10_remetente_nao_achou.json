@@ -1,0 +1,127 @@
+{
+  "_sobre": "Workflow 10 (DEC-557): a Evolution não acha a mensagem, nem na segunda busca. Esperado: a assistente não responde nem mexe na agenda; abre um \"Precisa de você\" e a clínica recebe um aviso. (antes: psql -c \"INSERT INTO config_segredos (nome, valor) VALUES ('chatwoot_webhook_segredo', 'segredo-de-teste')\" -c \"UPDATE config_segredos SET valor = 'recusar' WHERE nome = 'chatwoot_webhook_modo'\" -c \"INSERT INTO cadastro (cliente_id, nome_exibicao, plano, status, ativo, inbox_id, inbox_id_whatsapp, instancia_evolution, numero_whatsapp, chave_interna, data_golive, modalidade) VALUES ('CLI-E2E', 'Clínica Ponta a Ponta', 'Essencial', 'Ativo', 'SIM', '881', '881', 'cli-e2e', '5541900009999', 'E2eabcdefghijkmnopqrstuvwxy', '2026-11-01', 'contratado')\")",
+  "inicio": "Webhook",
+  "itens": [
+    {
+      "body": {
+        "event": "message_created",
+        "message_type": "incoming",
+        "id": 9101,
+        "source_id": "WAID:E2E0001",
+        "content": "Bom dia, queria marcar uma consulta",
+        "account": {
+          "id": 1
+        },
+        "inbox": {
+          "id": 881
+        },
+        "conversation": {
+          "id": 7101,
+          "meta": {
+            "assignee": null,
+            "sender": {
+              "phone_number": "+5541900000101",
+              "identifier": "5541900000101@s.whatsapp.net",
+              "name": "Paciente Teste"
+            }
+          }
+        },
+        "sender": {
+          "phone_number": "+5541900000101",
+          "identifier": "5541900000101@s.whatsapp.net",
+          "name": "Paciente Teste"
+        },
+        "attachments": []
+      },
+      "headers": {
+        "content-type": "application/json"
+      },
+      "_corpo_cru": "{\"event\":\"message_created\",\"message_type\":\"incoming\",\"id\":9101,\"source_id\":\"WAID:E2E0001\",\"content\":\"Bom dia, queria marcar uma consulta\",\"account\":{\"id\":1},\"inbox\":{\"id\":881},\"conversation\":{\"id\":7101,\"meta\":{\"assignee\":null,\"sender\":{\"phone_number\":\"+5541900000101\",\"identifier\":\"5541900000101@s.whatsapp.net\",\"name\":\"Paciente Teste\"}}},\"sender\":{\"phone_number\":\"+5541900000101\",\"identifier\":\"5541900000101@s.whatsapp.net\",\"name\":\"Paciente Teste\"},\"attachments\":[]}",
+      "_assinar": "segredo-de-teste"
+    }
+  ],
+  "simular": {
+    "Perguntar à IA": [
+      {
+        "provedor": "claude",
+        "modelo": "claude-sonnet-5-5",
+        "resposta": {
+          "statusCode": 200,
+          "body": {
+            "model": "claude-sonnet-5-5",
+            "choices": [
+              {
+                "message": {
+                  "role": "assistant",
+                  "content": "Bom dia! Aqui é a assistente da Clínica Ponta a Ponta. Para quando você quer marcar?",
+                  "_claude": [
+                    {
+                      "type": "text",
+                      "text": "Bom dia! Aqui é a assistente da Clínica Ponta a Ponta. Para quando você quer marcar?"
+                    }
+                  ]
+                }
+              }
+            ],
+            "usage": {}
+          }
+        }
+      }
+    ],
+    "Conferir última": [
+      {
+        "payload": [
+          {
+            "id": 9101,
+            "message_type": 0,
+            "content": "Bom dia, queria marcar uma consulta"
+          }
+        ]
+      }
+    ],
+    "Buscar mensagem na Evolution": [
+      {
+        "messages": {
+          "total": 0,
+          "records": []
+        }
+      }
+    ],
+    "Conferir antes de enviar": [
+      {
+        "payload": [
+          {
+            "id": 9101,
+            "message_type": 0,
+            "content": "Bom dia, queria marcar uma consulta"
+          }
+        ]
+      }
+    ],
+    "Buscar de novo na Evolution": [
+      {
+        "messages": {
+          "total": 0,
+          "records": []
+        }
+      }
+    ]
+  },
+  "mostrar_corpo_http": true,
+  "_espera": [
+    "Mensagem confirmada? [saída 1]",
+    "Notificar (sem confirmação)",
+    "chegou uma mensagem que a assistente não conseguiu confirmar (CLI-E2E)",
+    "chamados=1 7101|Não deu para confirmar quem mandou esta mensagem. Antes de mudar a agenda, ligue para a pessoa."
+  ],
+  "_nao_espera": [
+    "Perguntar à IA",
+    "Enviar resposta no Chatwoot",
+    "Marcar que conversou"
+  ],
+  "_depois_sql": "SELECT 'chamados=' || count(*) || ' ' || COALESCE(string_agg(conversa_id || '|' || motivo, ';'), '') AS c FROM atendimento_chamados WHERE cliente_id = 'CLI-E2E'",
+  "ecoar_entrada": [
+    "pedido",
+    "estado"
+  ]
+}
