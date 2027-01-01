@@ -149,6 +149,11 @@ este resumo divergir delas, valem elas. As decisões, uma linha cada, estão no 
 - **Os dois limites que sobraram dela** (DEC-567 e DEC-568, `sql/321` e `sql/322`): dois pacientes no mesmo horário, no mesmo instante, o banco barra o segundo, que recebe
   outro horário; e, sem resposta do Reservio, a assistente diz que vai confirmar, a RXSync confere na hora, e a equipe recebe a tarefa se ficar sem certeza.
 
+## Em 01/01/2027
+
+- **O aviso dos Termos v20** foi às 3 clínicas, mandado à mão pelo Jean, e está registrado (`sql/331`, DEC-501 e DEC-561): a v20 vale para cada uma depois de
+  31/01/2027, ou antes, se ela aceitar na faixa do painel.
+
 ## O projeto no Dokploy (30/12/2026)
 
 - O n8n, o banco, a cópia, a Evolution e o Chatwoot moram no projeto `rxsync` do Dokploy, em três serviços ([`inventario.md`](inventario.md)).
