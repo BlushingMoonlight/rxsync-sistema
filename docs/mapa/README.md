@@ -105,18 +105,18 @@ flowchart LR
 ## Números
 
 <!-- numeros: começo (node scripts/numeros_mapa.mjs --gravar) -->
-Contados em 31/12/2026 (até o `sql/307`).
+Contados em 31/12/2026 (até o `sql/330`).
 
 | O quê | Quantos |
 |---|---|
 | Workflows no n8n | 38 (do 00 ao 49, com faixas vagas) |
-| Nós dos workflows, sem as notas | 1.286 |
+| Nós dos workflows, sem as notas | 1.297 |
 | Tabelas no Postgres | 107 |
-| Funções no Postgres, fora as do `pgcrypto` | 611 |
+| Funções no Postgres, fora as do `pgcrypto` | 613 |
 | Gatilhos | 36 |
-| SQL numerados em `sql/` | 280 (mais 11 do histórico) |
-| Cenários do simulador | 1.468 |
-| SQL de cenário | 157 (135 são testes) |
+| SQL numerados em `sql/` | 294 (mais 11 do histórico) |
+| Cenários do simulador | 1.504 |
+| SQL de cenário | 166 (144 são testes) |
 | Scripts daqui | 42 |
 | Actions daqui | 7 |
 <!-- numeros: fim -->

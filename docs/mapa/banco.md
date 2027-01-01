@@ -424,6 +424,7 @@ exportar os dados.
 | `rx_espera_guardar`, `rx_espera_conferir` | A mensagem do WhatsApp que chega antes do go-live espera até 1 hora a clínica ir ao ar (`estado_workflows`, `10_espera`, só a última de cada conversa) e é respondida uma vez (DEC-319) | 166 | 10 |
 | `rx_arquivo_para_equipe` | O arquivo ou o áudio que a assistente não leu: devolve {primeira, chamado}. `primeira` = a pessoa recebe resposta (falso só no arquivo em sequência: menos de 10 minutos da última resposta, `10_arquivo`, com o chamado aberto); `chamado` = abriu agora o "Precisa de você" (`rx_chamado_registrar`), só quando a conversa não tem um aberto nas últimas 48 horas (DEC-272, DEC-437) | 128, 245 | 10 |
 | `rx_ia_sem_resposta`, `rx_chamados_painel` (cópia) | A IA não respondeu o paciente (DEC-493): devolve {chamado, avisar}. `chamado` = abriu agora o "Precisa de você" (`rx_chamado_registrar`); com um aberto nas últimas 48 horas, junta o motivo a ele; `avisar` = manda o sinal à clínica (no máximo um a cada 10 minutos enquanto houver outro desses aberto, `10_sem_resposta`). Nunca no ambiente de teste. A `rx_chamados_painel` só diz a hora da volta (`volta_em`) no chamado em que a assistente parou (`equipe_avisada`) | 283 | 10, 24 |
+| `rx_mensagem_sem_confirmacao` | A Evolution não confirmou quem mandou a mensagem (DEC-557): devolve {chamado, avisar}, com as regras da `rx_ia_sem_resposta`: um "Precisa de você" por conversa, o motivo junta ao que já está aberto, e um sinal a cada 10 minutos por clínica, no máximo (`10_sem_confirmacao`). Nunca no ambiente de teste | 328 | 10 ("Abrir chamado (sem confirmação)") |
 | `rx_leitura_vigiar` | Conta as falhas seguidas da transcrição e da leitura de foto e PDF (`10_leitura`); na terceira, grava o aviso `leitura_falhou_seguidas` na Central, uma vez por dia e por tipo (DEC-437) | 245 | 10 |
 | `rx_chamado_juntar` e `rx_chamado_registrar` (cópia, com o `p_equipe`) | O detalhe novo no mesmo pedido (DEC-307): junta o motivo novo ao chamado aberto da conversa em que a equipe já foi avisada, avisado ou atualizado nas últimas 12 horas, sem outro aviso (nunca a urgência, nunca no ambiente de teste); o registrar junta o motivo (antes, trocava) e marca `equipe_avisada` e `avisado_em`; as duas seguram a conversa (`pg_advisory_xact_lock`); a `rx_chamados_painel` (cópia) conta as 48 horas da última atualização | 146 | 10, 24 |
 | `rx_lembrete_falhou` | Lembrete que o Chatwoot recusou: conta a tentativa; na 3ª, dá como tratado e avisa 1 vez por dia por clínica (DEC-123) | 054 | 11 |
@@ -1090,7 +1091,7 @@ Registro e limite (`sql/199`, DEC-357): a `leitura_registro` guarda cada consult
 ### O contratar e o primeiro acesso (sql/138, DEC-285)
 
 - Novas: a `rx_politica_vigente` (a versão da Política que o contratar manda e as aceitas; no 138, a v29 e a v30; desde o
-  `sql/210`, DEC-394, a v38 e a v39; desde o `sql/230`, DEC-418, a v40 e a v41; desde o `sql/265`, DEC-475, a v41 e a v42; desde o `sql/276`, DEC-487, a v42 e a v43; desde o `sql/284`, DEC-494, a v43 e a v44; desde o `sql/305`, DEC-528, a v44 e a v45; desde o `sql/310`, DEC-534, da v44 à v46; desde o `sql/315`, DEC-539, da v44 à v47) e a
+  `sql/210`, DEC-394, a v38 e a v39; desde o `sql/230`, DEC-418, a v40 e a v41; desde o `sql/265`, DEC-475, a v41 e a v42; desde o `sql/276`, DEC-487, a v42 e a v43; desde o `sql/284`, DEC-494, a v43 e a v44; desde o `sql/305`, DEC-528, a v44 e a v45; desde o `sql/310`, DEC-534, da v44 à v46; desde o `sql/315`, DEC-539, da v44 à v47; desde o `sql/330`, DEC-561, da v44 à v48) e a
   `rx_painel_primeiro` (o passo do primeiro acesso: `clinica`, `whatsapp` ou vazio, só para a conta criada pelo
   contratar e antes do go-live).
 - Refeitas: a `rx_conta_pedir` (a partir do 136, a Política pela `rx_politica_vigente`) e a `rx_painel_termos` (a
@@ -1246,12 +1247,14 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 
 - [DEC-553](../decisoes.md#dec-553) · `sql/320`: a `rx_central_whatsapp_gravar`, a `rx_central_tela_inicio_base` e a `rx_central_validar`, só no trecho
 - [DEC-552](../decisoes.md#dec-552) · `sql/319`: a coluna `central_falhas.motivo` e a `rx_central_falha_registrar` com o motivo
+- [DEC-557](../decisoes.md#dec-557) · `sql/328`: a `rx_mensagem_sem_confirmacao` (o "Precisa de você" quando o remetente não confere)
 - [DEC-555](../decisoes.md#dec-555) · `sql/327`: a linha da `remarcacao_avisos` sai com os dados da clínica e com o paciente excluído
 - [DEC-535](../decisoes.md#dec-535) · `sql/311`: a `rx_maria_saida_resultado` só encerra com o corpo da Maria
 - [DEC-530](../decisoes.md#dec-530) · `sql/307`: a `rx_crm_fontes_novas`, e a saída da Maria só apaga o que é de antes dela; o `maria_bloqueados.desde` é a hora da saída
 - [DEC-538](../decisoes.md#dec-538) · `sql/314`: a `rx_conta_confirmar_ind` com uma trava por WhatsApp e o cadastro travado antes do código
 - [DEC-537](../decisoes.md#dec-537) · `sql/313`: a `rx_cadastro_novo` passa do CLI-999 sem cortar
 - [DEC-536](../decisoes.md#dec-536) · `sql/312`: a `rx_conta_pedir_ind` trava a linha do cadastro e espera a limpeza
+- [DEC-561](../decisoes.md#dec-561) · `sql/330`: os Termos v20 na `termos_versoes` e a Política v48 na `rx_politica_vigente`
 - [DEC-547](../decisoes.md#dec-547) · `sql/317`: a coluna `agendamentos.lembrete_antes`, e o gatilho do horário anterior zera os lembretes na remarcação da equipe
 - [DEC-548](../decisoes.md#dec-548) · `sql/318`: a `rx_paciente_excluir` tira da fila da API o que esperava
 - [DEC-539](../decisoes.md#dec-539) · `sql/315`: a `rx_politica_vigente` na v47; o cadastro não concluído sai aos 12 meses

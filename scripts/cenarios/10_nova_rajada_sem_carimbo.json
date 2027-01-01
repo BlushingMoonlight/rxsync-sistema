@@ -67,7 +67,7 @@
   },
   "ate": "Ler cadastro",
   "_espera": [
-    "Buscar mensagem na Evolution (simulado) → Mensagem é nova?"
+    "Buscar de novo na Evolution (simulado) → Mensagem é nova?"
   ],
   "_nao_espera": [
     "Mensagem é nova? → Ler cadastro"

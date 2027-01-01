@@ -130,6 +130,8 @@ este resumo divergir delas, valem elas. As decisões, uma linha cada, estão no 
   **Política v45** não fala mais dele. Nenhum e-mail foi às clínicas por causa da versão nova.
 - **O cadastro não concluído** fica até 12 meses depois da última mudança, como sempre foi, e a **Política v47** diz isso (DEC-539, `sql/315`). A limpeza aos 30 dias não
   entrou, por decisão do Jean (DEC-532).
+- **Os Termos v20 e a Política v48** (DEC-561, `sql/330`): os textos dizem o que o sistema faz. Nenhum e-mail foi às clínicas por causa deles; o aviso da v20 é do Jean, à mão,
+  e os 30 dias contam dele.
 - **Os fatos da RXSync para a Maria** (DEC-527): os 18 que ela usa (a oferta, a agenda, os links, a conexão) saem do `maria/conhecimento.md`,
   conferidos em todo PR. A Action "Publicar na Maria" se prova só pelo GitHub, sem segredo, e a rodada do dia confere que a porta dela responde (DEC-529).
 - **O "pare" e o "esquecer" atrasados** (DEC-530, `sql/307`): apagam só o que é de antes do pedido; quem voltou pelo site depois fica, só com o dono.
@@ -137,6 +139,7 @@ este resumo divergir delas, valem elas. As decisões, uma linha cada, estão no 
 - **O n8n no ar é o 3.7.9** (DEC-541), desde 31/12/2026, com cerca de 2 minutos fora do ar: a cópia de antes foi apagada no mesmo dia, com o ok do Jean. Os horários estão no [plano](planos/2026-12-31-n8n-3.md).
 - **A resposta que saiu e aparecia como falha no Chatwoot** (DEC-542): a Evolution procurava um banco de exemplo depois de cada envio. A variável da importação voltou ao
   Compose, vazia, às 16h22. Falta a prova na próxima resposta de verdade.
+- **A assistente confere o remetente** de cada mensagem do WhatsApp na Evolution antes de atender; sem isso, quem responde é a equipe (DEC-557, `sql/328`).
 - **O aviso de remarcação** sai do banco com os dados da clínica e com o paciente excluído (DEC-555, `sql/327`).
 - **Seis defeitos consertados na rotina "bugs"** (DEC-545 a DEC-550, `sql/317` e `sql/318`), cada um com um teste: duas clínicas apagadas no mesmo dia, a vaga da fila
   em feriado ou fora da grade, a consulta remarcada pela equipe sem lembrete, a mensagem da API ao paciente excluído, o lembrete a quem acabou de remarcar e a taxa paga avisada duas vezes.
