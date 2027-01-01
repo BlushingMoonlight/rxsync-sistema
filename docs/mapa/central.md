@@ -541,13 +541,11 @@ only light` no `tokens.css`).
 1. **[risco aceito, DEC-109]** **Mesmo endereço do site público.** A Central fica em `rxsync.com.br`, com o Google Analytics (index, contratar,
    onboarding) no mesmo endereço; as bibliotecas de fora do `conectar.html` já saíram (#93). A sessão fica só na memória da página e no
    `sessionStorage` da aba; aberta pela Tela de Início do iPad, ela fica separada do Safari.
-   **Lembrança no mesmo endereço do Analytics (risco aceito, DEC-109):** a lembrança do aparelho fica no `localStorage`
-   de `rxsync.com.br`, o mesmo endereço das páginas com o Google Analytics (index, contratar, onboarding). Um script
-   dessas páginas (o do Google, ou um que entrasse no lugar dele) conseguiria ler a lembrança e entrar na Central como
-   aquele aparelho, sem a senha e sem o código. Seguram: a lembrança muda a cada uso (a cópia usada depois é descoberta e
-   avisa na central de avisos), o aviso de IP ou aparelho novo, os 30 dias sem uso e os 90 no máximo, e o nível 3, que pede a
-   senha de novo depois de 12 horas. A Central aberta pela Tela de Início do iPad tem o próprio armazenamento (o Safari
-   e o Analytics não o veem). Tirar o risco de vez = a Central num endereço só dela (outro subdomínio).
+   **A lembrança do aparelho e o Analytics (DEC-574):** a lembrança fica no `localStorage` de `rxsync.com.br`. No navegador que
+   a guarda (ou a do painel), as páginas públicas não carregam o Google. Seguram também: a lembrança muda a cada uso (a cópia
+   usada depois é descoberta e avisa na central de avisos), o aviso de IP ou aparelho novo, os 30 dias sem uso e os 90 no
+   máximo, e o nível 3, que pede a senha de novo depois de 12 horas. A Central aberta pela Tela de Início do iPad tem o
+   próprio armazenamento.
 2. **[anotação]** **Sem cabeçalhos de segurança.** O GitHub Pages não deixa mandar cabeçalhos: a regra de segurança da página vai em
    `<meta>`, onde `frame-ancestors` não vale. A página se recusa a abrir dentro de outra, e cada edição pede a
    confirmação do seu nível (DEC-066).

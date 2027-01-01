@@ -501,3 +501,5 @@ nunca o arquivo inteiro. "ver" aponta as decisões que completam ou substituem u
 - [DEC-570](decisoes.md#dec-570) "Bloquear a entrada" de uma clínica no painel, pela Central, num toque e um Confirmar: quem está dentro sai e ninguém entra até liberar; nada é apagado (`sql/333`, o 04) · mapa: banco, central, funcionalidades, painel-novo
 - [DEC-571](decisoes.md#dec-571) A cópia do n8n vai para o ramo `copia-n8n`, e nada mais entra direto na `main` · mapa: sistema
 - [DEC-573](decisoes.md#dec-573) O limite da entrada segue quem tenta: por pessoa e IP no painel, e o limite geral da Central só no "Entrar" (`sql/341`) · mapa: banco, central, painel
+- [DEC-574](decisoes.md#dec-574) O Google não carrega no aparelho que entra no painel ou na Central · mapa: camadas, central
+- [DEC-575](decisoes.md#dec-575) O limite do dia por conversa: quem passa fica com a equipe (150 mensagens, áudio de 8 MB, 15 consultas futuras; `sql/342`) · mapa: atendimento, banco
