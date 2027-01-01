@@ -16,7 +16,7 @@ const NAO_VAO = [
   [/^sql\|(rx_prosp_|rx_central_prosp|rx_demonstracao_site)/, 'a prospecção e a demonstração, que saíram do banco'],
   [/^sql\|rx_pagamento_mensagem$/, 'mensagem do paciente']
 ];
-const FRASES_FORA = /^\S+\s*(Horário ocupado no|Lance no|Bloqueie também no|Cancele no|Confira no|Painel: |O e-mail "Sua assistente está no ar" NÃO saiu|O Asaas NÃO cancelou a assinatura \(código)/u;   // à clínica (12), painel_movimento, ou o fim de outro aviso
+const FRASES_FORA = /^\S+\s*(Horário ocupado no|Lance no|Bloqueie também no|Cancele no|Confira no|Confirme com o paciente|Painel: |O e-mail "Sua assistente está no ar" NÃO saiu|O Asaas NÃO cancelou a assinatura \(código)/u;   // à clínica (12), painel_movimento, ou o fim de outro aviso
 const DESENHO = '(?:\\p{Extended_Pictographic}|[⚠▶⏸↩✏])\\uFE0F? ?';
 const primeira = s => s.split(/\n|\\n/)[0].replace(/\$\{[^}]*\}?/g, '1').replace(/\{\{.*?\}\}/g, '1');
 function* frasesDosNos(lidos) {

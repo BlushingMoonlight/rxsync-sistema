@@ -331,6 +331,7 @@ O link de pagamento que a equipe pede e não sai solta a reserva na hora (item 2
 
 Decisões do [registro](../decisoes.md) que valem para esta página. Decisão nova que mexe nesta parte do sistema entra aqui também (DEC-008).
 
+- [DEC-567](../decisoes.md#dec-567) · A consulta da equipe sem o "Permitir encaixe" é conferida de novo pelo banco na hora de gravar (o 24 diz se é encaixe)
 - [DEC-545](../decisoes.md#dec-545) · O "Conferir exclusão" do 25 roda para cada clínica: as duas do mesmo dia são limpas
 - [DEC-548](../decisoes.md#dec-548) · O paciente excluído sai da fila do 28 (`sql/318`)
 - [DEC-540](../decisoes.md#dec-540) · Os workflows valem no n8n 2 e no 3; no 23, a saída recusada corre só o caminho de erro
