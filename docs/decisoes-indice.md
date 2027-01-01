@@ -491,6 +491,7 @@ nunca o arquivo inteiro. "ver" aponta as decisões que completam ou substituem u
 - [DEC-553](decisoes.md#dec-553) O WhatsApp que caiu continua em Hoje com a hora certa, e os "Números que ela não responde" aceitam linha, ponto e vírgula e barra (`sql/320`, o 24) · mapa: banco, central, painel
 - [DEC-554](decisoes.md#dec-554) O teste do site não confirma horário ocupado nem fica mudo; um recado por conversa; quem paga depois de pausar a pedido continua pausada (o 40, o 13, o 30, o 31 e o 23) · mapa: atendimento, financeiro, site
 - [DEC-555](decisoes.md#dec-555) O aviso de remarcação sai do banco com os dados da clínica e com o paciente excluído (`sql/327`) · mapa: banco, jornadas
+- [DEC-556](decisoes.md#dec-556) O conector de leitura do Claude entra com o login do n8n, como o da Maria Luísa · mapa: funcionalidades, sistema
 - [DEC-557](decisoes.md#dec-557) A assistente só atende a mensagem do WhatsApp com o remetente conferido na Evolution (`sql/328`) · mapa: atendimento, banco, funcionalidades
 - [DEC-560](decisoes.md#dec-560) O que o público lê bate com o sistema: a pausa da assistente é pedida à RXSync (a R-040), e o e-mail "Cancelamento concluído" (31) diz que se entra no painel com o código do e-mail ou com a senha · mapa: financeiro
 - [DEC-561](decisoes.md#dec-561) Os Termos v20 e a Política v48: os retornos da assistente no 1º, 3º e 7º dia, a pausa pedida à RXSync, o aceite único, a importação da agenda e a cópia a cada 2 dias (`sql/330`) · mapa: banco, funcionalidades, site
