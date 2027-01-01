@@ -638,7 +638,7 @@ Onde foi parar cada código usado antes deste registro.
 ### DEC-576
 **A Central pede a senha de novo antes de os dados de uma clínica saírem**
 - **Data:** 01/01/2027.
-- **Decisão** (`sql/343`): enviar as conversas ao e-mail do cadastro, trocar o e-mail do cadastro e criar uma chave da API pedem a senha quando a última foi digitada há mais de 12 horas, como o nível 3 (DEC-095). O nível (2), a confirmação e os toques não mudam, e o nome da clínica continua sem precisar ser digitado.
+- **Decisão** (`sql/343`): enviar as conversas ao e-mail do cadastro, trocar o e-mail do cadastro e criar uma chave da API pedem a senha quando a última foi digitada há mais de 12 horas, como o nível 3 (DEC-095). O nível (2), a confirmação e os toques não mudam, e o nome da clínica continua sem precisar ser digitado. A folha que pede a senha é a mesma do nível 3: o painel da Central já a abre em qualquer nível.
 - **Por quê:** são as três ações de nível 2 que levam dado de paciente para fora ou mudam para onde ele vai.
 - **Descartado:** subir as três para o nível 3 (o nome da clínica digitado a cada vez, sem ganho: a senha é o que protege).
 - **Situação:** vigente.
