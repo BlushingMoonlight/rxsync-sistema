@@ -112,12 +112,12 @@ Contados em 31/12/2026 (até o `sql/330`).
 | Workflows no n8n | 38 (do 00 ao 49, com faixas vagas) |
 | Nós dos workflows, sem as notas | 1.297 |
 | Tabelas no Postgres | 107 |
-| Funções no Postgres, fora as do `pgcrypto` | 613 |
-| Gatilhos | 36 |
-| SQL numerados em `sql/` | 294 (mais 11 do histórico) |
-| Cenários do simulador | 1.504 |
+| Funções no Postgres, fora as do `pgcrypto` | 615 |
+| Gatilhos | 37 |
+| SQL numerados em `sql/` | 296 (mais 11 do histórico) |
+| Cenários do simulador | 1.514 |
 | SQL de cenário | 166 (144 são testes) |
-| Scripts daqui | 42 |
+| Scripts daqui | 43 |
 | Actions daqui | 7 |
 <!-- numeros: fim -->
 

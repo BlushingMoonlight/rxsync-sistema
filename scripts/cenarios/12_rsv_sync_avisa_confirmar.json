@@ -1,0 +1,30 @@
+{
+  "_sobre": "Workflow 12, rodada (DEC-568): a tarefa \"confirmar\" aberta pela assistente sai no WhatsApp de alertas da clínica, com o nome, o horário e o que fazer. (antes: psql -f scripts/cenarios/12_reservio_dados.sql -c \"INSERT INTO integracao_pendencias (cliente_id, tipo, nome_paciente, inicio, quem) VALUES ('rsv-cli', 'confirmar', 'Joana Pereira', '@DIA+1@T12:50:00Z', 'paciente')\")",
+  "inicio": "A cada 2 minutos",
+  "itens": [
+    {}
+  ],
+  "seguir": true,
+  "mostrar_corpo_http": true,
+  "http": {
+    "GET /v2/businesses/b1/bookings?sort=-createdAt&include=event,client": {
+      "statusCode": 200,
+      "body": {
+        "data": [],
+        "included": [],
+        "links": {
+          "next": null
+        }
+      }
+    }
+  },
+  "_depois_sql": "SELECT (avisado_em IS NOT NULL)::text AS avisada FROM integracao_pendencias WHERE cliente_id = 'rsv-cli' AND tipo = 'confirmar'",
+  "_espera": [
+    "Confirme com o paciente: Joana Pereira",
+    "não deu para saber se a reserva entrou",
+    "\"avisada\":\"true\""
+  ],
+  "_ambiente": {
+    "SIMULAR_AGORA": "@DIA+0@T12:00:00-03:00"
+  }
+}

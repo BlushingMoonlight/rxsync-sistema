@@ -1,0 +1,128 @@
+{
+  "_sobre": "Workflow 12, remarcar (DEC-568): a reserva nova já tinha entrado na agenda pela leitura, como outra consulta: a consulta passa a ser aquela, a de antes fica cancelada e a reserva antiga vira a tarefa de cancelar. Sem isso, a gravação parava com erro. (antes: psql -f scripts/cenarios/12_reservio_dados.sql -c \"INSERT INTO agendamentos (id, cliente_id, nome_paciente, telefone_paciente, servico, inicio, fim, status, criado_por, origem_externa, externo_plataforma, externo_id, externo_recurso_id, externo_inicio, externo_fim) VALUES (9921, 'rsv-cli', 'Carla Souza', '5548977776666', 'Primeira consulta presencial', '@DIA+1@T14:05:00Z', '@DIA+1@T14:45:00Z', 'confirmado', 'manual', 'reservio', 'reservio', 'bk-y', 'r2', '@DIA+1@T14:05:00Z', '@DIA+1@T14:45:00Z')\")",
+  "inicio": "Quando chamado (24 ou IA do 10)",
+  "itens": [
+    {
+      "cliente_id": "rsv-cli",
+      "conversa_id": "0",
+      "conta_id": "1",
+      "telefone": "5548988887777",
+      "acao": "remarcar",
+      "inicio_atual": "@DIA+1@T09:00:00-03:00",
+      "inicio": "@DIA+1@T11:05:00-03:00",
+      "recurso_id": "",
+      "origem": "ia_atendimento"
+    }
+  ],
+  "http": {
+    "GET /v2/businesses/b1/availability/booking-slots?filter[from]=@DIA+1@T00%3A00%3A00Z&filter[to]=@DIA+2@T23%3A59%3A59Z&filter[serviceId]=s40": {
+      "statusCode": 200,
+      "body": {
+        "meta": {
+          "total": 1
+        },
+        "links": {
+          "next": null
+        },
+        "data": [
+          {
+            "type": "timeSlot",
+            "id": "t-r1-11:05",
+            "attributes": {
+              "start": "@DIA+1@T11:05:00-03:00",
+              "end": "@DIA+1@T11:45:00-03:00"
+            },
+            "relationships": {
+              "resource": {
+                "data": {
+                  "type": "resource",
+                  "id": "r1"
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "POST /v2/businesses/b1/bookings": {
+      "statusCode": 504,
+      "body": {}
+    },
+    "GET /v2/businesses/b1/bookings?sort=-createdAt&include=event,client": {
+      "statusCode": 200,
+      "body": {
+        "data": [
+          {
+            "id": "bk-y",
+            "type": "booking",
+            "attributes": {
+              "state": "accepted",
+              "createdAt": "@DIA+0@T15:00:00Z",
+              "note": ""
+            },
+            "relationships": {
+              "event": {
+                "data": {
+                  "type": "event",
+                  "id": "ev-bk-y"
+                }
+              },
+              "client": {
+                "data": {
+                  "type": "client",
+                  "id": "cl-bk-y"
+                }
+              }
+            }
+          }
+        ],
+        "included": [
+          {
+            "type": "event",
+            "id": "ev-bk-y",
+            "attributes": {
+              "start": "@DIA+1@T14:05:00Z",
+              "end": "@DIA+1@T14:45:00Z"
+            },
+            "relationships": {
+              "resource": {
+                "data": {
+                  "type": "resource",
+                  "id": "r1"
+                }
+              },
+              "service": {
+                "data": {
+                  "type": "service",
+                  "id": "s40"
+                }
+              }
+            }
+          },
+          {
+            "type": "client",
+            "id": "cl-bk-y",
+            "attributes": {
+              "name": "Carla Souza",
+              "phone": "+55 48 97777-6666"
+            }
+          }
+        ],
+        "links": {
+          "next": null
+        }
+      }
+    }
+  },
+  "_depois_sql": "SELECT (SELECT string_agg(a.id || '/' || a.status || '/' || a.externo_id || '/' || to_char(a.inicio AT TIME ZONE 'America/Sao_Paulo', 'HH24:MI') || '/' || COALESCE(a.conversa_id, 0), ',' ORDER BY a.id) FROM agendamentos a WHERE a.cliente_id = 'rsv-cli' AND a.nome_paciente = 'Carla Souza') AS consultas, COALESCE((SELECT string_agg(tipo || '/' || COALESCE(agendamento_id, 0) || '/' || COALESCE(externo_id, ''), ',') FROM integracao_pendencias WHERE cliente_id = 'rsv-cli'), 'nenhuma') AS tarefas",
+  "_espera": [
+    "Remarcado: Primeira consulta presencial",
+    "\"consultas\":\"9901/cancelado/bk-old/09:00/9801,9921/confirmado/bk-y/11:05/9801\"",
+    "\"tarefas\":\"cancelar/9901/bk-old\""
+  ],
+  "_ambiente": {
+    "SIMULAR_AGORA": "@DIA+0@T12:00:00-03:00"
+  },
+  "seguir": true,
+  "mostrar_corpo_http": true
+}
