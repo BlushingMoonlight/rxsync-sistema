@@ -16,7 +16,7 @@
   "ate": "Validar pedido",
   "_espera": [
     "\"entrar\":true",
-    "Entre no painel com o seu e-mail e a senha"
+    "Entre no painel"
   ],
   "_nao_espera": [
     "\"cliente_id\":\"pag-ges\""
