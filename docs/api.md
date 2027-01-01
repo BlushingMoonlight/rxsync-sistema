@@ -91,7 +91,7 @@ Uma recusa do painel volta como `{"ok": true, "data": {"ok": false, "erro": "...
 | `agenda_documento_excluir` | excluir um documento lido pela assistente |
 | `agenda_grade_salvar`, `agenda_feriados_salvar` | grade da clínica e feriados (a grade sem nenhum horário só é gravada com `confirmar_vazia: true`; sem isso, `grade_vazia`) |
 | `agenda_medico_salvar`, `agenda_medico_ativo`, `agenda_grade_medico_salvar`, `agenda_medico_funcao` | médicos, grade e liga/desliga por médico |
-| `agenda_tipo_salvar`, `agenda_tipo_ativo` | tipos de consulta |
+| `agenda_tipo_salvar`, `agenda_tipo_ativo` | tipos de consulta (o link de pagamento do tipo só muda pelo painel: o pedido com `link_pagamento` é recusado, e sem o campo o link fica como está, DEC-578) |
 | `agenda_pergunta_salvar`, `agenda_pergunta_ativo` | perguntas da pré-consulta |
 
 **Nunca passam pela API:** conta, assinatura, pagamento (`assinatura_*`) e o reenvio do link do painel.

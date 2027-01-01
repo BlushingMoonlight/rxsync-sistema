@@ -1,0 +1,25 @@
+{
+  "_sobre": "Workflow 13 (DEC-578): a última fala do assistente, comprida, termina com \"Confirma?\". Esperado: perguntou = sim. (antes: psql -f scripts/cenarios/29_painel_dados.sql -c \"UPDATE cadastro SET plano = 'Gestao', saudacao = 'Oi! Aqui é a Rúbia, assistente virtual da clínica.' WHERE cliente_id = 'CLI-PNL-A'\")",
+  "inicio": "Webhook (assistente)",
+  "itens": [
+    {
+      "body": {
+        "mensagem": "Sim",
+        "historico": [
+          {
+            "de": "assistente",
+            "texto": "Vão receber: Paciente 0, Paciente 1, Paciente 2, Paciente 3, Paciente 4, Paciente 5, Paciente 6, Paciente 7, Paciente 8, Paciente 9, Paciente 10, Paciente 11, Paciente 12, Paciente 13, Paciente 14, Paciente 15, Paciente 16, Paciente 17, Paciente 18, Paciente 19, Paciente 20, Paciente 21, Paciente 22, Paciente 23, Paciente 24, Paciente 25, Paciente 26, Paciente 27, Paciente 28, Paciente 29, Paciente 30, Paciente 31, Paciente 32, Paciente 33, Paciente 34, Paciente 35, Paciente 36, Paciente 37, Paciente 38, Paciente 39, Paciente 40, Paciente 41, Paciente 42, Paciente 43, Paciente 44, Paciente 45, Paciente 46, Paciente 47, Paciente 48, Paciente 49, Paciente 50, Paciente 51, Paciente 52, Paciente 53, Paciente 54, Paciente 55, Paciente 56, Paciente 57, Paciente 58, Paciente 59, Paciente 60, Paciente 61, Paciente 62, Paciente 63, Paciente 64, Paciente 65, Paciente 66, Paciente 67, Paciente 68, Paciente 69, Paciente 70, Paciente 71, Paciente 72, Paciente 73, Paciente 74, Paciente 75, Paciente 76, Paciente 77, Paciente 78, Paciente 79, Paciente 80, Paciente 81, Paciente 82, Paciente 83, Paciente 84, Paciente 85, Paciente 86, Paciente 87, Paciente 88, Paciente 89. Confirma?"
+          }
+        ]
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-rxsync-painel": "abababababababababababababababababababababababababababababababab"
+      }
+    }
+  ],
+  "ate": "Achar cliente",
+  "_espera": [
+    "\"perguntou\":\"sim\""
+  ]
+}

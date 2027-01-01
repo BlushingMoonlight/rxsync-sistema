@@ -25,7 +25,8 @@
         "cliente_id": "rsv-cli",
         "sessao": "",
         "ip": "",
-        "nav": ""
+        "nav": "",
+        "perguntou": "sim"
       }
     ]
   },
