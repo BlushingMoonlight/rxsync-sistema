@@ -1,0 +1,396 @@
+{
+  "_sobre": "Workflow 12, rodada (DEC-551): depois de dias sem ler (conta suspensa, Reservio fora do ar), há mais reservas novas que as 5 páginas da rodada. Esperado: a leitura continua da sexta página nas rodadas seguintes; antes, o marco andava e as reservas das outras páginas ficavam sem entrar. (antes: psql -f scripts/cenarios/12_reservio_dados.sql -c \"UPDATE integracoes_agenda SET cursor_em = '@DIA-20@T12:00:00Z' WHERE cliente_id = 'rsv-cli'\")",
+  "inicio": "A cada 2 minutos",
+  "itens": [
+    {}
+  ],
+  "seguir": true,
+  "http": {
+    "GET /v2/businesses/b1/bookings?sort=-createdAt&include=event,client": {
+      "statusCode": 200,
+      "body": {
+        "data": [
+          {
+            "id": "bk-p0",
+            "type": "booking",
+            "attributes": {
+              "state": "confirmed",
+              "createdAt": "@DIA-1@T12:00:00Z",
+              "updatedAt": null,
+              "note": ""
+            },
+            "relationships": {
+              "event": {
+                "data": {
+                  "type": "event",
+                  "id": "ev-bk-p0"
+                }
+              },
+              "client": {
+                "data": {
+                  "type": "client",
+                  "id": "cl-bk-p0"
+                }
+              }
+            }
+          }
+        ],
+        "included": [
+          {
+            "type": "event",
+            "id": "ev-bk-p0",
+            "attributes": {
+              "start": "@DIA+1@T16:00:00-03:00",
+              "end": "@DIA+1@T16:40:00-03:00"
+            },
+            "relationships": {
+              "resource": {
+                "data": {
+                  "type": "resource",
+                  "id": "r1"
+                }
+              },
+              "service": {
+                "data": {
+                  "type": "service",
+                  "id": "s45"
+                }
+              }
+            }
+          },
+          {
+            "type": "client",
+            "id": "cl-bk-p0",
+            "attributes": {
+              "name": "Paciente 0",
+              "phone": "+55 48 97777-6660"
+            }
+          }
+        ],
+        "links": {
+          "next": "https://api.reservio.com/v2/businesses/b1/bookings?sort=-createdAt&include=event,client&page[offset]=1"
+        }
+      }
+    },
+    "GET /v2/businesses/b1/bookings/bk-old?include=event": {
+      "statusCode": 200,
+      "body": {
+        "data": {
+          "id": "bk-old",
+          "type": "booking",
+          "attributes": {
+            "state": "confirmed",
+            "createdAt": "@DIA-3@T14:00:00Z",
+            "updatedAt": null
+          },
+          "relationships": {
+            "event": {
+              "data": {
+                "type": "event",
+                "id": "ev-bk-old"
+              }
+            }
+          }
+        },
+        "included": [
+          {
+            "type": "event",
+            "id": "ev-bk-old",
+            "attributes": {
+              "start": "@DIA+1@T09:00:00-03:00",
+              "end": "@DIA+1@T09:40:00-03:00"
+            },
+            "relationships": {
+              "resource": {
+                "data": {
+                  "type": "resource",
+                  "id": "r1"
+                }
+              },
+              "service": {
+                "data": {
+                  "type": "service",
+                  "id": "s40"
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "GET /v2/businesses/b1/bookings?sort=-createdAt&include=event,client&page[offset]=1": {
+      "statusCode": 200,
+      "body": {
+        "data": [
+          {
+            "id": "bk-p1",
+            "type": "booking",
+            "attributes": {
+              "state": "confirmed",
+              "createdAt": "@DIA-2@T12:00:00Z",
+              "updatedAt": null,
+              "note": ""
+            },
+            "relationships": {
+              "event": {
+                "data": {
+                  "type": "event",
+                  "id": "ev-bk-p1"
+                }
+              },
+              "client": {
+                "data": {
+                  "type": "client",
+                  "id": "cl-bk-p1"
+                }
+              }
+            }
+          }
+        ],
+        "included": [
+          {
+            "type": "event",
+            "id": "ev-bk-p1",
+            "attributes": {
+              "start": "@DIA+2@T16:00:00-03:00",
+              "end": "@DIA+2@T16:40:00-03:00"
+            },
+            "relationships": {
+              "resource": {
+                "data": {
+                  "type": "resource",
+                  "id": "r1"
+                }
+              },
+              "service": {
+                "data": {
+                  "type": "service",
+                  "id": "s45"
+                }
+              }
+            }
+          },
+          {
+            "type": "client",
+            "id": "cl-bk-p1",
+            "attributes": {
+              "name": "Paciente 1",
+              "phone": "+55 48 97777-6661"
+            }
+          }
+        ],
+        "links": {
+          "next": "https://api.reservio.com/v2/businesses/b1/bookings?sort=-createdAt&include=event,client&page[offset]=2"
+        }
+      }
+    },
+    "GET /v2/businesses/b1/bookings?sort=-createdAt&include=event,client&page[offset]=2": {
+      "statusCode": 200,
+      "body": {
+        "data": [
+          {
+            "id": "bk-p2",
+            "type": "booking",
+            "attributes": {
+              "state": "confirmed",
+              "createdAt": "@DIA-3@T12:00:00Z",
+              "updatedAt": null,
+              "note": ""
+            },
+            "relationships": {
+              "event": {
+                "data": {
+                  "type": "event",
+                  "id": "ev-bk-p2"
+                }
+              },
+              "client": {
+                "data": {
+                  "type": "client",
+                  "id": "cl-bk-p2"
+                }
+              }
+            }
+          }
+        ],
+        "included": [
+          {
+            "type": "event",
+            "id": "ev-bk-p2",
+            "attributes": {
+              "start": "@DIA+3@T16:00:00-03:00",
+              "end": "@DIA+3@T16:40:00-03:00"
+            },
+            "relationships": {
+              "resource": {
+                "data": {
+                  "type": "resource",
+                  "id": "r1"
+                }
+              },
+              "service": {
+                "data": {
+                  "type": "service",
+                  "id": "s45"
+                }
+              }
+            }
+          },
+          {
+            "type": "client",
+            "id": "cl-bk-p2",
+            "attributes": {
+              "name": "Paciente 2",
+              "phone": "+55 48 97777-6662"
+            }
+          }
+        ],
+        "links": {
+          "next": "https://api.reservio.com/v2/businesses/b1/bookings?sort=-createdAt&include=event,client&page[offset]=3"
+        }
+      }
+    },
+    "GET /v2/businesses/b1/bookings?sort=-createdAt&include=event,client&page[offset]=3": {
+      "statusCode": 200,
+      "body": {
+        "data": [
+          {
+            "id": "bk-p3",
+            "type": "booking",
+            "attributes": {
+              "state": "confirmed",
+              "createdAt": "@DIA-4@T12:00:00Z",
+              "updatedAt": null,
+              "note": ""
+            },
+            "relationships": {
+              "event": {
+                "data": {
+                  "type": "event",
+                  "id": "ev-bk-p3"
+                }
+              },
+              "client": {
+                "data": {
+                  "type": "client",
+                  "id": "cl-bk-p3"
+                }
+              }
+            }
+          }
+        ],
+        "included": [
+          {
+            "type": "event",
+            "id": "ev-bk-p3",
+            "attributes": {
+              "start": "@DIA+4@T16:00:00-03:00",
+              "end": "@DIA+4@T16:40:00-03:00"
+            },
+            "relationships": {
+              "resource": {
+                "data": {
+                  "type": "resource",
+                  "id": "r1"
+                }
+              },
+              "service": {
+                "data": {
+                  "type": "service",
+                  "id": "s45"
+                }
+              }
+            }
+          },
+          {
+            "type": "client",
+            "id": "cl-bk-p3",
+            "attributes": {
+              "name": "Paciente 3",
+              "phone": "+55 48 97777-6663"
+            }
+          }
+        ],
+        "links": {
+          "next": "https://api.reservio.com/v2/businesses/b1/bookings?sort=-createdAt&include=event,client&page[offset]=4"
+        }
+      }
+    },
+    "GET /v2/businesses/b1/bookings?sort=-createdAt&include=event,client&page[offset]=4": {
+      "statusCode": 200,
+      "body": {
+        "data": [
+          {
+            "id": "bk-p4",
+            "type": "booking",
+            "attributes": {
+              "state": "confirmed",
+              "createdAt": "@DIA-5@T12:00:00Z",
+              "updatedAt": null,
+              "note": ""
+            },
+            "relationships": {
+              "event": {
+                "data": {
+                  "type": "event",
+                  "id": "ev-bk-p4"
+                }
+              },
+              "client": {
+                "data": {
+                  "type": "client",
+                  "id": "cl-bk-p4"
+                }
+              }
+            }
+          }
+        ],
+        "included": [
+          {
+            "type": "event",
+            "id": "ev-bk-p4",
+            "attributes": {
+              "start": "@DIA+5@T16:00:00-03:00",
+              "end": "@DIA+5@T16:40:00-03:00"
+            },
+            "relationships": {
+              "resource": {
+                "data": {
+                  "type": "resource",
+                  "id": "r1"
+                }
+              },
+              "service": {
+                "data": {
+                  "type": "service",
+                  "id": "s45"
+                }
+              }
+            }
+          },
+          {
+            "type": "client",
+            "id": "cl-bk-p4",
+            "attributes": {
+              "name": "Paciente 4",
+              "phone": "+55 48 97777-6664"
+            }
+          }
+        ],
+        "links": {
+          "next": "https://api.reservio.com/v2/businesses/b1/bookings?sort=-createdAt&include=event,client&page[offset]=5"
+        }
+      }
+    }
+  },
+  "_depois_sql": "SELECT leitura_completa, leitura_link LIKE '%=5' AS continua, leitura_inicio_em IS NOT NULL AS marco, (SELECT count(*)::text FROM agendamentos WHERE cliente_id = 'rsv-cli' AND externo_id LIKE 'bk-p%') AS entraram FROM integracoes_agenda WHERE cliente_id = 'rsv-cli'",
+  "_espera": [
+    "\"leitura_completa\":false",
+    "\"continua\":true",
+    "\"marco\":true",
+    "\"entraram\":\"5\""
+  ],
+  "_ambiente": {
+    "SIMULAR_AGORA": "@DIA+0@T12:00:00-03:00"
+  }
+}

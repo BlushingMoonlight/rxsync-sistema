@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 40 (DEC-475): a IA tenta marcar um horário que não está livre para aquela especialidade: nada é marcado, e a especialidade pedida fica. (antes: psql -c \"INSERT INTO mini_teste (id, telefone, nome, clinica, especialidade, profissionais, config, agenda, historico, n_msgs, chamadas_ia, origem, ip_hash, atualizado_em) VALUES ('33333333-4444-5555-6666-777777777777', '5511900000000', 'Ana Beatriz', '', 'nao_disse', '[]', jsonb_build_object('clinica', 'Clínica Vila Modelo', 'areas', jsonb_build_array(jsonb_build_object('chave', 'odontologia', 'rotulo', 'Odontologia', 'quem', 'Dra. Júlia', 'principal', 'Avaliação odontológica', 'servicos', jsonb_build_array('Avaliação odontológica: gratuita (30 min)'), 'convenios', jsonb_build_array('OdontoPrev'), 'regra', 'a avaliação vem antes'), jsonb_build_object('chave', 'pediatria', 'rotulo', 'Pediatria', 'quem', 'Dra. Helena', 'principal', 'Consulta pediátrica', 'servicos', jsonb_build_array('Consulta pediátrica: R$ 320 (40 min)'), 'convenios', jsonb_build_array('Unimed'), 'regra', 'no nome da criança')), 'endereco', 'Rua do Exemplo, 100', 'horario', 'segunda a sexta, das 8h às 18h', 'pagamento', 'Pix'), jsonb_build_object('dias', jsonb_build_array(jsonb_build_object('id', 'd1', 'rotulo', 'Seg, 14/12', 'longo', 'segunda-feira, 14/12')), 'livres', jsonb_build_array('d1|09:00|1', 'd1|14:00|0')), '[]', 1, 1, '/', 'x', now() - interval '1 minute')\")",
+  "_sobre": "Workflow 40 (DEC-475): a IA tenta marcar um horário que não está livre para aquela especialidade: nada é marcado, e a especialidade pedida fica. DEC-554: a resposta não confirma o que não foi marcado: diz que o horário não está livre e oferece os livres da mesma especialidade. (antes: psql -c \"INSERT INTO mini_teste (id, telefone, nome, clinica, especialidade, profissionais, config, agenda, historico, n_msgs, chamadas_ia, origem, ip_hash, atualizado_em) VALUES ('33333333-4444-5555-6666-777777777777', '5511900000000', 'Ana Beatriz', '', 'nao_disse', '[]', jsonb_build_object('clinica', 'Clínica Vila Modelo', 'areas', jsonb_build_array(jsonb_build_object('chave', 'odontologia', 'rotulo', 'Odontologia', 'quem', 'Dra. Júlia', 'principal', 'Avaliação odontológica', 'servicos', jsonb_build_array('Avaliação odontológica: gratuita (30 min)'), 'convenios', jsonb_build_array('OdontoPrev'), 'regra', 'a avaliação vem antes'), jsonb_build_object('chave', 'pediatria', 'rotulo', 'Pediatria', 'quem', 'Dra. Helena', 'principal', 'Consulta pediátrica', 'servicos', jsonb_build_array('Consulta pediátrica: R$ 320 (40 min)'), 'convenios', jsonb_build_array('Unimed'), 'regra', 'no nome da criança')), 'endereco', 'Rua do Exemplo, 100', 'horario', 'segunda a sexta, das 8h às 18h', 'pagamento', 'Pix'), jsonb_build_object('dias', jsonb_build_array(jsonb_build_object('id', 'd1', 'rotulo', 'Seg, 14/12', 'longo', 'segunda-feira, 14/12')), 'livres', jsonb_build_array('d1|09:00|1', 'd1|14:00|0')), '[]', 1, 1, '/', 'x', now() - interval '1 minute')\")",
   "inicio": "Webhook (mensagem)",
   "itens": [
     {
@@ -35,10 +35,14 @@
   },
   "seguir": true,
   "_espera": [
-    "[{\"especialidade\":\"odontologia\",\"rotulo\":\"Odontologia\",\"com\":null,\"paciente\":null}]"
+    "[{\"especialidade\":\"odontologia\",\"rotulo\":\"Odontologia\",\"com\":null,\"paciente\":null}]",
+    "Esse horário não está livre, então ainda não marquei nada. Com Dra. Júlia, tenho segunda-feira, 14/12, às 14h. Qual fica melhor?"
   ],
   "_nao_espera": [
-    "\"novo_agendamento\":true"
+    "\"novo_agendamento\":true",
+    "\\\"resposta\\\":\\\"Marcado.",
+    "\"resposta\":\"Marcado."
   ],
-  "_depois_sql": "SELECT especialidade, config->>'rotulo' AS rotulo, agendamento->>'profissional' AS com, agendamento->>'paciente' AS paciente FROM mini_teste"
+  "_depois_sql": "SELECT especialidade, config->>'rotulo' AS rotulo, agendamento->>'profissional' AS com, agendamento->>'paciente' AS paciente FROM mini_teste",
+  "mostrar_corpo_http": true
 }

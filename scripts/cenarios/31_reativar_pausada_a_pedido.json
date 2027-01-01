@@ -1,0 +1,51 @@
+{
+  "_sobre": "Workflow 31 (Decidir, DEC-554): a clínica pausada a pedido (cláusula 8.4) e depois suspensa por atraso paga. Esperado: reativa, com a marca \"pausada\", e a assistente segue parada (só a Central retoma, DEC-334); a outra volta ao ar. Antes, as duas voltavam. (antes: psql -c \"INSERT INTO cadastro (cliente_id, nome_exibicao, status, ativo, modalidade, suspenso_em, suspensao_motivo, pausa_pedido_em) VALUES ('SUS-PAUSA', 'X', 'Suspenso', 'NAO', 'contratado', '2026-10-01', 'inadimplencia', '2026-09-20 10:00'), ('SUS-INAD', 'X', 'Suspenso', 'NAO', 'contratado', '2026-10-01', 'inadimplencia', '')\")",
+  "inicio": "Decidir",
+  "ate": "E-mail de reativação",
+  "itens": [
+    {}
+  ],
+  "fixos": {
+    "Config": [
+      {
+        "api": "https://api-sandbox.asaas.com/v3"
+      }
+    ],
+    "Cobranças vencidas": [
+      {
+        "data": []
+      }
+    ],
+    "Ler cadastros": [
+      {
+        "cliente_id": "SUS-PAUSA",
+        "status": "Suspenso",
+        "ativo": "NAO",
+        "modalidade": "contratado",
+        "nome_exibicao": "X",
+        "email": "x@exemplo.com",
+        "suspenso_em": "2026-10-01",
+        "suspensao_motivo": "inadimplencia",
+        "pausa_pedido_em": "2026-09-20 10:00"
+      },
+      {
+        "cliente_id": "SUS-INAD",
+        "status": "Suspenso",
+        "ativo": "NAO",
+        "modalidade": "contratado",
+        "nome_exibicao": "X",
+        "email": "x@exemplo.com",
+        "suspenso_em": "2026-10-01",
+        "suspensao_motivo": "inadimplencia"
+      }
+    ]
+  },
+  "_espera": [
+    "SUS-INAD:SIM:Ativo:false ; SUS-PAUSA:NAO:Ativo:true",
+    "continua pausada, como vocês pediram"
+  ],
+  "_nao_espera": [
+    "❌ Erro"
+  ],
+  "_depois_sql": "SELECT string_agg(cliente_id || ':' || ativo || ':' || status || ':' || (pausa_pedido_em <> ''), ' ; ' ORDER BY cliente_id) AS linha FROM cadastro WHERE cliente_id LIKE 'SUS-%'"
+}

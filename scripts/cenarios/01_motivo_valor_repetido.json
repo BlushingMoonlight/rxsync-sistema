@@ -1,0 +1,34 @@
+{
+  "_sobre": "Workflow 01 (DEC-552, sql/319): o banco recusou um valor repetido, e a mensagem traz o telefone do paciente. Esperado: a falha guarda o motivo com o nome da regra, sem o telefone.",
+  "inicio": "Falha em workflow",
+  "itens": [
+    {
+      "workflow": {
+        "name": "24 - Clientes - Painel da clínica"
+      },
+      "execution": {
+        "id": "91",
+        "lastNodeExecuted": "Gravar na agenda",
+        "url": "https://exemplo.invalid/91",
+        "error": {
+          "name": "NodeOperationError",
+          "message": "duplicate key value violates unique constraint \"pacientes_tel\"",
+          "description": "Key (telefone)=(5511999990000) already exists.",
+          "node": {
+            "type": "n8n-nodes-base.postgres"
+          }
+        }
+      }
+    }
+  ],
+  "mostrar_corpo_http": true,
+  "_espera": [
+    "\"motivo\":\"valor repetido (pacientes_tel)\"",
+    "Motivo: valor repetido (pacientes_tel)."
+  ],
+  "_nao_espera": [
+    "5511999990000",
+    "❌ Erro"
+  ],
+  "_depois_sql": "SELECT motivo FROM central_falhas"
+}

@@ -1838,7 +1838,7 @@
         1232
       ],
       "parameters": {
-        "jsCode": "const v = $('Validar ação').first().json;\nconst lista = (($json || {}).lista) || [];\nif (!lista.length) return [{ json: { vazio: true, resposta: { ok: false, mensagem: 'Nenhuma dessas consultas tem conversa no WhatsApp com a clínica, então não dá para mandar o recado por aqui. Ligue ou mande mensagem pelo celular da clínica.' } } }];\nreturn lista.map(x => ({ json: { vazio: false, ...x, texto: v.texto } }));\n"
+        "jsCode": "const v = $('Validar ação').first().json;\nconst lista = (($json || {}).lista) || [];\nif (!lista.length) return [{ json: { vazio: true, resposta: { ok: false, mensagem: 'Nenhuma dessas consultas tem conversa no WhatsApp com a clínica, então não dá para mandar o recado por aqui. Ligue ou mande mensagem pelo celular da clínica.' } } }];\n// DEC-554: um recado por conversa. A mãe com dois filhos na agenda tem duas consultas na mesma conversa: recebia o recado repetido.\nconst conversas = new Map();\nfor (const x of lista) {\n  const k = x.conta_id + '|' + x.conversa_id, ja = conversas.get(k);\n  if (!ja) conversas.set(k, { ...x, nomes: [x.nome], consultas: 1 });\n  else { ja.consultas++; if (!ja.nomes.includes(x.nome)) ja.nomes.push(x.nome); }\n}\nreturn [...conversas.values()].map(({ nomes, ...x }) => ({ json: { vazio: false, ...x, nome: nomes.filter(Boolean).join(' e '), texto: v.texto } }));\n"
       }
     },
     {
@@ -1920,7 +1920,7 @@
         1168
       ],
       "parameters": {
-        "jsCode": "const base = $('Separar avisos').all().map(i => i.json);\nconst pedidos = $('Validar ação').first().json.ids.length;\nconst ok = [], falha = [];\n$input.all().forEach((it, i) => { const b = base[i] || {}; ((it.json || {}).id && !(it.json || {}).error ? ok : falha).push(b.nome); });\nreturn [{ json: { n: ok.length, resposta: { ok: ok.length > 0, avisados: ok, falharam: falha, sem_conversa: Math.max(0, pedidos - base.length) } } }];\n"
+        "jsCode": "const base = $('Separar avisos').all().map(i => i.json);\nconst pedidos = $('Validar ação').first().json.ids.length;\nconst ok = [], falha = [];\n$input.all().forEach((it, i) => { const b = base[i] || {}; ((it.json || {}).id && !(it.json || {}).error ? ok : falha).push(b.nome); });\nreturn [{ json: { n: ok.length, resposta: { ok: ok.length > 0, avisados: ok, falharam: falha, sem_conversa: Math.max(0, pedidos - base.reduce((s, b) => s + (b.consultas || 1), 0)) } } }];\n"
       }
     },
     {

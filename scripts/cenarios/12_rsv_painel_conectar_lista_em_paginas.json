@@ -1,0 +1,171 @@
+{
+  "_sobre": "Workflow 12, painel (DEC-551): a lista de serviços e a de profissionais do Reservio vêm em duas páginas. Esperado: as duas entram; antes, só a primeira, e o serviço da segunda não aparecia para marcar e saía da lista da assistente em \"Atualizar lista\". (antes: psql -f scripts/cenarios/12_reservio_dados.sql)",
+  "inicio": "Webhook (painel)",
+  "itens": [
+    {
+      "body": {
+        "acao": "conectar",
+        "dados": {
+          "plataforma": "reservio",
+          "token": "tok-novo-1234567890"
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-rxsync-painel": "cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd"
+      }
+    }
+  ],
+  "ate": "Gravar",
+  "http": {
+    "GET /v2/users/me": {
+      "statusCode": 200,
+      "body": {
+        "data": {
+          "type": "user",
+          "id": "u1",
+          "attributes": {
+            "email": "x@y.z"
+          }
+        }
+      }
+    },
+    "GET /v2/users/me?include=businesses": {
+      "statusCode": 200,
+      "body": {
+        "data": {
+          "type": "user",
+          "id": "u1",
+          "relationships": {
+            "businesses": {
+              "data": [
+                {
+                  "type": "business",
+                  "id": "b9"
+                }
+              ]
+            }
+          }
+        },
+        "included": [
+          {
+            "type": "business",
+            "id": "b9",
+            "attributes": {
+              "name": "Consultório b9"
+            }
+          }
+        ]
+      }
+    },
+    "GET /v2/businesses/b9": {
+      "statusCode": 200,
+      "body": {
+        "data": {
+          "type": "business",
+          "id": "b9",
+          "attributes": {
+            "name": "Consultório b9",
+            "settings": {
+              "timezone": "America/Sao_Paulo"
+            }
+          }
+        }
+      }
+    },
+    "GET /v2/businesses/b9/services": {
+      "statusCode": 200,
+      "body": {
+        "data": [
+          {
+            "type": "service",
+            "id": "s30",
+            "attributes": {
+              "name": "Consulta online",
+              "duration": 1800
+            }
+          },
+          {
+            "type": "service",
+            "id": "s40",
+            "attributes": {
+              "name": "Primeira consulta presencial",
+              "duration": 2400
+            }
+          }
+        ],
+        "links": {
+          "next": "https://api.reservio.com/v2/businesses/b9/services?page[offset]=2"
+        }
+      }
+    },
+    "GET /v2/businesses/b9/resources": {
+      "statusCode": 200,
+      "body": {
+        "data": [
+          {
+            "type": "resource",
+            "id": "r1",
+            "attributes": {
+              "name": "Dra. Ana Lima"
+            }
+          }
+        ],
+        "links": {
+          "next": "https://api.reservio.com/v2/businesses/b9/resources?page[offset]=1"
+        }
+      }
+    },
+    "GET /v2/businesses/b9/services?page[offset]=2": {
+      "statusCode": 200,
+      "body": {
+        "data": [
+          {
+            "type": "service",
+            "id": "s45",
+            "attributes": {
+              "name": "Retorno presencial",
+              "duration": 2700
+            }
+          },
+          {
+            "type": "service",
+            "id": "s55",
+            "attributes": {
+              "name": "Consulta CarePlus",
+              "duration": 3300
+            }
+          }
+        ],
+        "links": {
+          "next": null
+        }
+      }
+    },
+    "GET /v2/businesses/b9/resources?page[offset]=1": {
+      "statusCode": 200,
+      "body": {
+        "data": [
+          {
+            "type": "resource",
+            "id": "r2",
+            "attributes": {
+              "name": "Dr. Bruno Melo"
+            }
+          }
+        ],
+        "links": {
+          "next": null
+        }
+      }
+    }
+  },
+  "_depois_sql": "SELECT (SELECT string_agg(s->>'id', ',') FROM jsonb_array_elements(opcoes->'servicos') s) AS servicos, (SELECT string_agg(s->>'id', ',') FROM jsonb_array_elements(opcoes->'recursos') s) AS recursos FROM integracoes_agenda WHERE business_id = 'b9'",
+  "_espera": [
+    "\"servicos\":\"s30,s40,s45,s55\"",
+    "\"recursos\":\"r1,r2\""
+  ],
+  "_ambiente": {
+    "SIMULAR_AGORA": "@DIA+0@T12:00:00-03:00"
+  }
+}

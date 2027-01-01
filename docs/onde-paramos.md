@@ -143,6 +143,9 @@ este resumo divergir delas, valem elas. As decisões, uma linha cada, estão no 
 - **O aviso de remarcação** sai do banco com os dados da clínica e com o paciente excluído (DEC-555, `sql/327`).
 - **Seis defeitos consertados na rotina "bugs"** (DEC-545 a DEC-550, `sql/317` e `sql/318`), cada um com um teste: duas clínicas apagadas no mesmo dia, a vaga da fila
   em feriado ou fora da grade, a consulta remarcada pela equipe sem lembrete, a mensagem da API ao paciente excluído, o lembrete a quem acabou de remarcar e a taxa paga avisada duas vezes.
+- **A segunda passada da mesma rotina** (DEC-551 a DEC-554, `sql/319` e `sql/320`) leu por inteiro o Reservio, o assistente de gestão, a Central, os avisos internos e o
+  teste do site: cinco consertos no Reservio, o motivo guardado em cada falha, o WhatsApp que caiu sempre à vista em Hoje, os "Números que ela não responde" com qualquer
+  separador, o teste do site que não confirma horário ocupado, o recado sem repetição e a pausa a pedido que o pagamento não desfaz.
 
 ## O projeto no Dokploy (30/12/2026)
 

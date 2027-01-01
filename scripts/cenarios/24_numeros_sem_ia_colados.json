@@ -1,0 +1,47 @@
+{
+  "_sobre": "Workflow 24 (DEC-553): dois números sem nada que separe são recusados, com o que fazer; nada é gravado. Antes, viravam um número só, em silêncio. (antes: psql -f scripts/cenarios/29_painel_dados.sql -f scripts/cenarios/29_equipe_dados.sql)",
+  "inicio": "Webhook",
+  "itens": [
+    {
+      "body": {
+        "acao": "salvar",
+        "dados": {
+          "numeros_sem_ia": "48900000001 48900000002"
+        },
+        "origem": "assistente"
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-real-ip": "10.0.0.9",
+        "user-agent": "Safari iPad",
+        "x-rxsync-painel": "abababababababababababababababababababababababababababababababab"
+      }
+    }
+  ],
+  "simular": {
+    "Notificar (alteração)": [
+      {
+        "ok": true
+      }
+    ],
+    "Notificar (ajuda com agenda)": [
+      {
+        "ok": true
+      }
+    ],
+    "Atualizar e-mail no Asaas": [
+      {
+        "ok": true
+      }
+    ]
+  },
+  "_espera": [
+    "\"ok\":false",
+    "Confira os números que ela não responde"
+  ],
+  "_depois_sql": "SELECT numeros_sem_ia FROM cadastro WHERE cliente_id = 'CLI-PNL-A'",
+  "seguir": true,
+  "_nao_espera": [
+    "4890000000148900000002"
+  ]
+}

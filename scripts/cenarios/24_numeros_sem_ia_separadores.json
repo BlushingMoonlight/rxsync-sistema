@@ -1,0 +1,45 @@
+{
+  "_sobre": "Workflow 24 (DEC-553): ponto e vírgula, barra e linha também separam os \"Números que ela não responde\". Antes, só a vírgula: dois números viravam um só, e a assistente respondia os dois. (antes: psql -f scripts/cenarios/29_painel_dados.sql -f scripts/cenarios/29_equipe_dados.sql)",
+  "inicio": "Webhook",
+  "itens": [
+    {
+      "body": {
+        "acao": "salvar",
+        "dados": {
+          "numeros_sem_ia": "(48) 90000-0001; (48) 90000-0002 / 48 90000-0003\n48 90000-0004"
+        },
+        "origem": "assistente"
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-real-ip": "10.0.0.9",
+        "user-agent": "Safari iPad",
+        "x-rxsync-painel": "abababababababababababababababababababababababababababababababab"
+      }
+    }
+  ],
+  "simular": {
+    "Notificar (alteração)": [
+      {
+        "ok": true
+      }
+    ],
+    "Notificar (ajuda com agenda)": [
+      {
+        "ok": true
+      }
+    ],
+    "Atualizar e-mail no Asaas": [
+      {
+        "ok": true
+      }
+    ]
+  },
+  "_espera": [
+    "\"ok\":true",
+    "\"numeros_sem_ia\":\"48900000001,48900000002,48900000003,48900000004\""
+  ],
+  "_depois_sql": "SELECT numeros_sem_ia FROM cadastro WHERE cliente_id = 'CLI-PNL-A'",
+  "seguir": true,
+  "_nao_espera": []
+}

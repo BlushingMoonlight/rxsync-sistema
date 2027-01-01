@@ -1,0 +1,102 @@
+{
+  "_sobre": "Workflow 12, rodada (DEC-551): o Reservio criou a reserva, mas a resposta não chegou (tempo esgotado), e a consulta ficou na RXSync sem o código. Esperado: a leitura desta rodada acha a reserva (mesmo início e telefone) e a liga; antes, a mesma rodada via o horário ocupado (pela própria reserva) e mandava à clínica \"Horário ocupado no Reservio\", com a tarefa de lançar. (antes: psql -f scripts/cenarios/12_reservio_dados.sql -c \"INSERT INTO agendamentos (id, cliente_id, nome_paciente, telefone_paciente, servico, inicio, fim, status, criado_por, criado_em, externo_servico_id, externo_recurso_id) VALUES (9908, 'rsv-cli', 'Lia API', '5548955554444', 'Retorno presencial', '@DIA+1@T14:20:00Z', '@DIA+1@T14:50:00Z', 'confirmado', 'manual', now() - interval '5 minutes', 's45', 'r2')\")",
+  "inicio": "A cada 2 minutos",
+  "itens": [
+    {}
+  ],
+  "seguir": true,
+  "mostrar_corpo_http": true,
+  "http": {
+    "GET /v2/businesses/b1/bookings?sort=-createdAt&include=event,client": {
+      "statusCode": 200,
+      "body": {
+        "data": [
+          {
+            "id": "bk-api",
+            "type": "booking",
+            "attributes": {
+              "state": "confirmed",
+              "createdAt": "@DIA+0@T14:58:00Z",
+              "updatedAt": null,
+              "note": ""
+            },
+            "relationships": {
+              "event": {
+                "data": {
+                  "type": "event",
+                  "id": "ev-bk-api"
+                }
+              },
+              "client": {
+                "data": {
+                  "type": "client",
+                  "id": "cl-bk-api"
+                }
+              }
+            }
+          }
+        ],
+        "included": [
+          {
+            "type": "event",
+            "id": "ev-bk-api",
+            "attributes": {
+              "start": "@DIA+1@T11:20:00-03:00",
+              "end": "@DIA+1@T12:05:00-03:00"
+            },
+            "relationships": {
+              "resource": {
+                "data": {
+                  "type": "resource",
+                  "id": "r1"
+                }
+              },
+              "service": {
+                "data": {
+                  "type": "service",
+                  "id": "s45"
+                }
+              }
+            }
+          },
+          {
+            "type": "client",
+            "id": "cl-bk-api",
+            "attributes": {
+              "name": "Lia API",
+              "phone": "+55 48 95555-4444"
+            }
+          }
+        ],
+        "links": {
+          "next": null
+        }
+      }
+    },
+    "GET /v2/businesses/b1/availability/booking-slots?filter[from]=@DIA+1@T00%3A00%3A00Z&filter[to]=@DIA+2@T23%3A59%3A59Z&filter[serviceId]=s45&filter[resourceId]=r2": {
+      "statusCode": 200,
+      "body": {
+        "meta": {
+          "total": 0
+        },
+        "links": {
+          "next": null
+        },
+        "data": []
+      }
+    }
+  },
+  "_depois_sql": "SELECT externo_id, COALESCE(externo_aviso, 'nada') AS aviso, (SELECT count(*)::text FROM integracao_pendencias p WHERE p.agendamento_id = a.id) AS tarefas, (SELECT count(*)::text FROM agendamentos b WHERE b.cliente_id = 'rsv-cli' AND b.inicio = a.inicio) AS consultas FROM agendamentos a WHERE id = 9908",
+  "_espera": [
+    "\"externo_id\":\"bk-api\"",
+    "\"aviso\":\"nada\"",
+    "\"tarefas\":\"0\"",
+    "\"consultas\":\"1\""
+  ],
+  "_ambiente": {
+    "SIMULAR_AGORA": "@DIA+0@T12:00:00-03:00"
+  },
+  "_nao_espera": [
+    "Horário ocupado no Reservio"
+  ]
+}
