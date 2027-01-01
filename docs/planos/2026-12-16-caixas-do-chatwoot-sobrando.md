@@ -5,6 +5,9 @@
 do ok do Jean, tirá-las. **Para quem:** o orquestrador (roda as consultas) e o Jean (dá o ok e, se for pela tela do
 Chatwoot, apaga). **Este documento só planeja: nada foi apagado, e apagar é dado de produção (precisa do ok do Jean).**
 
+**Conferido em 31/12/2026:** só a caixa 38, criada em 07/12/2026 e sem nenhuma conversa, não é de clínica nenhuma. Ela não atrapalha e fica; se um
+dia sair, é com o ok do Jean, pela tela do Chatwoot. As três perguntas do fim perderam o motivo, e o resto fica como o jeito de conferir de novo.
+
 ## 1. Como a RXSync liga a clínica à caixa dela (o código)
 
 Três colunas de texto na linha da clínica (`cadastro`), todas só com o número da caixa no Chatwoot (conta 1):
@@ -125,7 +128,7 @@ caixa só não compensa. Por isso a ordem "sem conversa primeiro" e "uma de cada
 - Uma consulta de leitura recorrente (a A e a B) na rotina do orquestrador, a cada mês, só avisando se houver candidato.
 - Se a origem 1 ou 2 da seção 1 se confirmar, uma DEC para a exclusão à mão de clínica passar sempre pelo 31.
 
-## Questões abertas para o Jean
+## As questões de 16/12/2026 (sem efeito desde a conferência de 31/12/2026)
 
 - **Q-CX-1.** Posso rodar a consulta B no terminal do Postgres do Chatwoot (ou prefere que eu monte um conector de leitura
   do Chatwoot, como o do banco da RXSync)? *Sugestão:* você roda a B uma vez; conector só se isso virar rotina.
