@@ -2,8 +2,8 @@
 
 [← Mapa](README.md)
 
-Todas as tabelas e funções do Postgres da RXSync, de onde vem cada uma (`sql/historico/`, `instalacao/` e `sql/001` a
-`sql/112`), quem lê, quem grava e como elas se ligam.
+Todas as tabelas e funções do Postgres da RXSync, de onde vem cada uma (`sql/historico/`, `instalacao/` e os
+`sql/` numerados), quem lê, quem grava e como elas se ligam.
 
 **Como ler:**
 
@@ -21,29 +21,33 @@ Todas as tabelas e funções do Postgres da RXSync, de onde vem cada uma (`sql/h
 flowchart LR
   subgraph W[Quem grava]
     AT[Atendimento<br/>10 a 14]
-    CL[Clientes<br/>20 a 25]
-    FI[Financeiro<br/>30 e 31]
+    CL[Clientes<br/>20 a 25 e 29]
+    FI[Financeiro<br/>30 a 33]
     API[API e envios<br/>26 a 28]
     ADM[Equipe RXSync<br/>no terminal do Postgres]
-    SI[Sistema 00 a 03<br/>e Site 40]
+    SI[Sistema<br/>00 a 09]
+    SIT[Site e Maria<br/>40 a 49]
   end
   subgraph T[Grupos de tabelas]
-    T2[(Agenda<br/>11 tabelas)]
+    T2[(Agenda e Precisa de você<br/>16 tabelas)]
     T3[(Pacientes<br/>8 tabelas)]
     T1[(Clínica<br/>cadastro, faq, nichos)]
-    T4[(Uso<br/>2 tabelas)]
+    T4[(Uso e consumo da IA<br/>4 tabelas)]
     T5[(API e avisos<br/>6 tabelas)]
-    T6[(Sistema e site<br/>5 tabelas)]
-    T9[(Entrada do painel<br/>5 tabelas painel_*)]
-    T7[(Central RXSync<br/>17 tabelas)]
+    T6[(Sistema<br/>6 tabelas)]
+    T9[(Painel: entrada e propostas<br/>8 tabelas)]
+    T10[(Conta, Termos e contrato<br/>12 tabelas)]
+    T11[(Dinheiro e indicação<br/>14 tabelas)]
+    T12[(Leads, CRM e Maria<br/>17 tabelas)]
+    T7[(Central RXSync<br/>14 tabelas)]
   end
-  AT --> T2 & T3 & T4
-  CL --> T2 & T3 & T1
-  FI --> T1
+  AT --> T2 & T3 & T4 & T9
+  CL --> T2 & T3 & T1 & T9 & T10 & T11
+  FI --> T1 & T11
   API --> T4 & T5
   ADM --> T1 & T5
-  SI --> T6 & T7
-  CL --> T9
+  SI --> T6 & T7 & T4 & T10 & T11 & T12
+  SIT --> T12 & T4
 ```
 
 | Origem | Destino | O que passa |
@@ -51,12 +55,15 @@ flowchart LR
 | Atendimento (10 a 14) | Agenda | A IA cria, cancela e confirma consultas; põe e tira da fila de espera; o 11 marca lembretes, ofertas e pesquisas; o 12 importa e exporta consultas e a grade do Reservio. |
 | Atendimento (10 a 14) | Pacientes | A IA cria o paciente ao marcar, grava respostas da pré-consulta, documentos lidos, "não contatar" e "já conversou"; o 14 e o 10 registram os avisos de relacionamento. |
 | Atendimento (10 a 14) | Uso | Cada mensagem respondida ou enviada é somada em `uso_mensagens` (franquia do mês); o 14 marca a hora do último envio da clínica. |
-| Clientes (20 a 25) | Clínica | O 20 cria e atualiza o cadastro; o 21, o 29 e o 23 avançam as etapas; o 24 grava o que a clínica edita no painel; o 25 controla o teste grátis. O 24 grava a FAQ e o 23 a liga. |
-| Clientes (20 a 25) | Agenda e Pacientes | O 22 grava a grade do onboarding; o 24 grava tudo o que a clínica muda na agenda, nos médicos e nos pacientes. O 25 apaga tudo da clínica no fim do teste (`rx_clinica_apagar`). |
+| Clientes (20 a 25 e 29) | Clínica | O 20 cria e atualiza o cadastro; o 21, o 29 e o 23 avançam as etapas; o 24 grava o que a clínica edita no painel; o 25 controla o teste grátis. O 24 grava a FAQ e o 23 a liga. |
+| Clientes (20 a 25 e 29) | Agenda e Pacientes | O 29 grava a grade do primeiro acesso ("Sobre a clínica"); o 24 grava tudo o que a clínica muda na agenda, nos médicos e nos pacientes. O 25 apaga tudo da clínica no fim do teste (`rx_clinica_apagar`). |
 | API e envios (26 a 28) | API e avisos | O 26 confere a chave e registra o uso e os pedidos de mensagem; o 27 envia e marca os avisos; o 28 envia os pedidos e grava o resultado. |
 | API e envios (26 a 28) | Uso | O 28 soma as mensagens enviadas e marca a hora do último envio da clínica. |
 | Financeiro (30 e 31) | Clínica | Dados do Asaas, pagamentos, atraso, suspensão, reativação e cancelamento no `cadastro`. O 31 apaga tudo da clínica 15 dias depois do fim do contrato (`rx_clinica_apagar`). |
-| Sistema (00 a 03) e Site (40) | Sistema e site | O 00 roda os SQL novos e anota em `deploy_sql`. O 40 grava o mini teste do site em `mini_teste` e `avisos_internos_dia`. O 03 também apaga, todo dia, o que passou do prazo em Pacientes e em API e avisos (seção 10). |
+| Clientes (20, 25 e 29) | Painel; Conta, Termos e contrato | O 29 cuida das pessoas, dos códigos, das sessões e dos aparelhos do painel, do aceite dos Termos e do pedido de exclusão; o 20 guarda o código de criar a conta; o 25, o aviso da versão nova dos Termos (desligado). |
+| Financeiro (30 a 33) | Dinheiro e indicação | O 30 guarda os pagamentos já tratados e as mensalidades; o 31 executa a fila de pedidos ao Asaas, grava a foto das cobranças e os e-mails do mês grátis; o 32, o Asaas da clínica e os links das consultas; o 33, os e-mails de dinheiro. |
+| Site e Maria (40 a 49) | Leads, CRM e Maria | O 40 grava o teste do site, o 41 o pedido de demonstração, o 45 o do chat; o 42 e o 43, o CRM dos leads com a Maria; o 44 entrega a fila de avisos a ela; o 46, o 48 e o 49, quem saiu, o lead atualizado e a consulta do estado. |
+| Sistema (00 a 09) | Sistema; Uso e consumo da IA | O 00 roda os SQL novos e anota em `deploy_sql`. O 08 soma o consumo da IA em `ia_uso`. O 03 apaga, todo dia, o que passou do prazo em todos os grupos (seção 10). |
 | Sistema (01 a 05) e Site (41) | Central RXSync | O 01 anota as falhas e o 02 os avisos (com o texto, 90 dias, DEC-179 e DEC-184); o 41 guarda os pedidos de demonstração; o 04 cuida da entrada, das sessões, do registro e das edições (inclusive as da aba Clientes, que gravam no `cadastro` pela `rx_tabela_atualizar`, em `recursos_liberados`, `aceites_registro`, `combinados_comerciais` e na fila `central_pedidos_asaas`); o 05 anota o WhatsApp; o 31 executa a fila e grava `asaas_fotos`. Detalhe em [central](central.md). |
 | Equipe RXSync (terminal do Postgres) | Clínica e API e avisos | Plano Enterprise, franquia, `nichos`, chaves da API (`rx_api_chave_criar`) e destino dos avisos (`rx_aviso_destino_definir`). |
 | Agenda | API e avisos | Não aparece no desenho: o gatilho de `agendamentos` põe na fila `avisos_saida` cada consulta marcada, remarcada ou cancelada (só clínica com destino ligado). |
@@ -238,8 +245,8 @@ passam por `rx_tabela_atualizar` e `rx_tabela_inserir`, que só mexem nas coluna
 ## 8. Todas as tabelas
 
 As 5 tabelas temporárias da demonstração do antigo cliente Enterprise (`demo_config`, `demo_dispositivos`, `demo_escopo`, `demo_eventos` e
-`demo_respostas`, do `sql/025`) e as 8 funções `demo_*` saíram no `sql/107` (DEC-221, #267), sem exportar os dados. Ficam as 92
-tabelas abaixo (contadas em 09/12/2026 no banco-modelo dos cenários, com todos os `sql/` até o 168; as 3 `retomada_*` entraram no `sql/153`, DEC-303, e a `cadastro_marcos`, no `sql/155`, DEC-304; a `conta_codigos` entrou no `sql/136`, DEC-280; a `termos_versoes` e a `termos_avisos`, no `sql/142`, DEC-290; a `indicacoes`, no `sql/147`, DEC-297; a `integracao_correcoes` entrou no `sql/158`, DEC-311; a `integracao_reservas_excluidas`, no `sql/160`, DEC-313; e a `ia_uso`, no `sql/168`, DEC-321), todas da RXSync. As 27 tabelas da prospecção (`prosp_*`) saíram no `sql/112` (DEC-224, #295), sem
+`demo_respostas`, do `sql/025`) e as 8 funções `demo_*` saíram no `sql/107` (DEC-221, #267), sem exportar os dados. Ficam as
+tabelas abaixo (108 em 02/01/2027, contadas no banco-modelo dos cenários, com todos os `sql/` até o 371; as da nota fiscal e da indicação estão na seção 6, e as de aparelhos com notificação, no fim desta; as 3 `retomada_*` entraram no `sql/153`, DEC-303, e a `cadastro_marcos`, no `sql/155`, DEC-304; a `conta_codigos` entrou no `sql/136`, DEC-280; a `termos_versoes` e a `termos_avisos`, no `sql/142`, DEC-290; a `indicacoes`, no `sql/147`, DEC-297; a `integracao_correcoes` entrou no `sql/158`, DEC-311; a `integracao_reservas_excluidas`, no `sql/160`, DEC-313; e a `ia_uso`, no `sql/168`, DEC-321), todas da RXSync. As 27 tabelas da prospecção (`prosp_*`) saíram no `sql/112` (DEC-224, #295), sem
 exportar os dados.
 
 | Tabela | O que guarda | Criada em | Grava | Lê | Apagada |
@@ -258,6 +265,8 @@ exportar os dados.
 | `painel_sessoes` | Sessões do painel (só o SHA-256), 8 horas, 2 sem uso, e como entraram | 042 | 29; Central (`link_painel_novo` encerra) | 12, 13, 23, 24, 32 (`rx_painel_token`) | 30 dias depois do fim (03 e 29) |
 | `painel_aparelhos` | "Lembrar este aparelho": SHA-256 da lembrança atual e da anterior (folga de 24 horas), tipo de aparelho, prazos e último IP | 042 | 29; Central (`link_painel_novo` desativa) | 29 | 30 dias depois de vencer ou ser desativado (03 e 29) |
 | `precos` | Os preços oficiais (#79): mensal, anual em 12x e à vista de cada plano e a taxa de implantação | 046 | SQL novo (mudança de preço) | 20, 24, Central e 52 (pelas funções) | — |
+| `mensalidades_pagas` | Cada mensalidade que o 30 confirmou e as estornadas (DEC-484): diz se sobrou alguma paga depois de um estorno; sem nome nem contato | 272 | 30 (`rx_mensalidade_paga`, `rx_mensalidade_estornada`) | 30 | — |
+| `receita_movimentos` | O que entrou e saiu da receita mensal, por clínica (DEC-484); a última linha de cada uma é quanto ela soma agora | 272 | `rx_receita_movimentar` | Central (`rx_receita_mes`) | 03 (25 meses, menos a última de cada clínica) |
 | `estado_workflows` | O que o 13 (resumo do dia já enviado) e o 23 (estado da conexão de cada clínica; desde a DEC-223, a marca `clinica`; desde a DEC-257, `inicio`, `aberto_em` e a marca `precisa_ler`, que o 24 e a `rx_central_whatsapp_gravar` leem, que o 24 lê para o painel mostrar a faixa "WhatsApp desconectado" precisam lembrar entre uma rodada e outra (#84); o 00, o aviso do dia sem Web Crypto (`00_aviso`, DEC-108); e, desde o `sql/052`, a contagem do dia das assinaturas do webhook do Chatwoot (`10_assinatura`: ok e cada motivo, DEC-119); e, desde o `sql/054`, a retomada já reservada de cada conversa (`10_retomada`, conversa:mensagem, 3 dias, DEC-123); e, desde o `sql/128` (DEC-272), cada mensagem do paciente já reservada pelo 10 (`10_mensagem`, caixa|id da mensagem, 7 dias) e a hora da última resposta a um arquivo na conversa (`10_arquivo`, cliente:conversa, 24 horas); desde o `sql/245` (DEC-437), as falhas seguidas da leitura (`10_leitura`, `audio` e `documento`); e, desde o `sql/145` (DEC-293), a hora do último aviso do chat do site fora do ar pela fila parada (`44_chat_queda` / `ultimo`, `{avisado_em}`, uma linha só, gravada pela `rx_chat_queda_aviso` do 44); e, desde o `sql/158` (DEC-311), a vez da rodada do 11 (`11_rodada` / `rodada`, só a hora, gravada pela `rx_rodada_reservar`: uma rodada por vez, a vez vale 8 minutos); e, desde o `sql/166` (DEC-319), a mensagem do WhatsApp que espera o go-live (`10_espera`, caixa|conversa, só o id da mensagem e a hora da chegada, até 2 horas); e, desde o `sql/168` (DEC-321), a reserva da IA (`ia` / `reserva`: ligada, desde quando e o motivo, gravada pela `rx_ia_reserva_ligar` do 08 e apagada pela `rx_ia_reserva_desligar` do 09) | 046 (+ 052, 145, 158, 166, 168) | 13, 23 e 10 (`rx_chatwoot_assinatura`); 44 (`rx_chat_queda_aviso`); 11 (`rx_rodada_reservar`) | 13, 23, 10, 44 (`rx_chat_queda_aviso`) e 11 (`rx_rodada_reservar`); e, desde a DEC-359 (sem SQL novo), a marca do aviso de outro número desconectado antes do go-live (`23_golive_outro_numero`, chave = a clínica, valor `{}`): quem grava é o "Marcar o aviso (go-live)" do ciclo do 23 e o "Marcar o aviso (outro número)" do `status`, só antes do go-live; só quem cria a marca manda o e-mail ao dono; quem apaga é o "Guardar o go-live parado" (a conexão fechou ou não é mais outro número) e o "Ligar o cliente" (a clínica foi ao ar); sem prazo próprio, a marca dura até uma dessas duas saídas | 13: 3 dias; 23: quem sai da vigia; 10: 30 dias; 44 e 11: uma linha só, regravada a cada vez |
 | `painel_registro` | Registro das entradas no painel (entradas, erradas, bloqueios, códigos, senhas, aparelhos), sem senha, código ou lembrança; desde o `sql/045` (#102), também as ações do painel (`evento = 'acao'`: o nome da ação, por onde veio, a pessoa e, desde o `sql/051`, o papel dela, o IP e o navegador; desde o `sql/231` (DEC-419), a tela e, no `salvar`, os campos (desde o `sql/235`, DEC-426, só os que mudaram, e só o `salvar` que gravou), pelo nome, com o valor só nos ajustes que não são dado pessoal; nunca o texto digitado nem dado de paciente); desde o `sql/051`, a equipe (`equipe_convite`, `equipe_removida`, `termos_ciente`), a exclusão da conta (`conta_exclusao_pedida`, `conta_exclusao_confirmada`) e `dados_exportados`; desde o `sql/157`, o número escolhido no conectar (`conexao_numero`, só os 4 últimos dígitos, DEC-310) | 042 | 29; 24, 12, 23 e 32 (`rx_painel_acao`); 23 (`rx_conexao_numero`) | 29 (limites e bloqueio por IP); 23 (o limite de pedidos do número, `rx_conexao_numero`) | 12 meses (03 e 29) |
 | `painel_codigos` | Códigos de uso único entre os workflows (DEC-148): só o SHA-256 do código, a clínica, quem chama (dono ou api), quem recebe (13 ou 24), o prazo de 3 minutos e quando foi usado | 062 | 10, 13 e 26 (`rx_painel_codigo_criar`); 13 e 24 marcam o uso (`rx_painel_codigo_usar`) | 13 e 24 | 1 dia depois de vencer (a própria `rx_painel_codigo_criar`) |
@@ -606,7 +615,7 @@ nova fica fora do mapa.
 | Reservas de consultas canceladas e excluídas (`integracao_reservas_excluidas`, DEC-313) | até a reserva voltar cancelada do Reservio, ou com a integração apagada; a sem código (com a chave do telefone) 2 dias depois do horário, a com código (só códigos e horários) 2 dias depois do horário e 400 dias depois da exclusão (DEC-320) | 12; 03 (`rx_limpeza_prazos` → `rx_integracao_limpar`, `sql/167`) |
 | O nome do paciente na tarefa do Reservio sem a consulta (`integracao_pendencias.nome_paciente`, DEC-320) | 1 dia depois de a tarefa ser resolvida (a aberta com o horário passado há mais de 30 dias é resolvida pelo sistema); a tarefa, 30 dias depois | 03 (`rx_integracao_limpar`, `sql/167`) |
 | Chamados de "Precisa de você" (`atendimento_chamados`) | 30 dias, e na hora em que a clínica fica com os dados apagados; os do paciente, na exclusão a pedido dele (`sql/069`) | 03 (`rx_limpeza_prazos`, `sql/067`) |
-| Indicadores diários da Central | 25 meses | 03 |
+| O que entrou e saiu da receita mensal (`receita_movimentos`) | 25 meses, menos a última linha de cada clínica | 03 (`rx_crm_limpar`) |
 | Pedidos da Central ao Asaas | 12 meses | 03 |
 | Foto do Asaas e liberações de recurso | quando a clínica fica com os dados apagados | 03 |
 | Sem limpeza automática | `uso_mensagens`, `documentos_recebidos` (enquanto durar o contrato), `avisos_internos_dia`, `deploy_sql`, `aceites_registro` e `combinados_comerciais` (prova do contrato) | — |

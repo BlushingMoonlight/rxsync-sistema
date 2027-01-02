@@ -21,7 +21,7 @@ flowchart LR
   C([painel, pelo 24]) -->|/cobrar-agora| Q
   Q -->|contrato, teste ou taxa| ASA[Asaas: cliente,<br/>assinatura e taxa]
   ASA --> G[(cadastro: asaas_*)]
-  G --> MAIL[E-mail com o link<br/>de pagamento]
+  G --> MAIL[33: e-mail com o link<br/>de pagamento]
   Q -->|faltam dados| AL[02 Financeiro]
 ```
 
@@ -43,11 +43,13 @@ flowchart LR
   E -->|1º pagamento| P[status Pago]
   E -->|mensalidade| M[asaas_ultimo_pagamento]
   E -->|taxa| TX[aviso e marca<br/>como tratada]
-  E -->|estava suspenso| R[reativar]
+  E -->|estava suspenso<br/>por atraso| R[reativar]
+  E -->|estorno inteiro| ES[era a única paga?<br/>volta a ser lead]
   E -->|atrasou| A[aviso]
-  E -->|nota com erro<br/>ou não achou| N[aviso]
-  P & M & R --> CAD[(cadastro)]
-  P & M & TX & A & N & R --> TG[02 Financeiro]
+  E -->|nota com erro, valor<br/>diferente ou não achou| N[aviso]
+  P & M & R & ES --> CAD[(cadastro)]
+  P & M & TX & ES & A & N & R --> TG[02 Financeiro]
+  P & R --> M33[33: e-mail à clínica]
 ```
 
 | Origem | Destino | O que passa |
@@ -63,14 +65,21 @@ flowchart LR
 ```mermaid
 flowchart LR
   T([Todo dia 8h10]) --> C[Cadastros e<br/>cobranças vencidas<br/>no Asaas]
+  T --> FO[(asaas_fotos:<br/>as 20 últimas cobranças)]
   C --> D{Decidir}
+  C04([Central: congelar ou<br/>excluir agora, pelo 04]) -->|na hora| D
   D --> AV[avisar suspensão]
   D --> SU[suspender]
   D --> RE[reativar]
   D --> CA[cancelar]
   D --> VA[atualizar valor]
+  D --> AL[só avisar: 30 dias de atraso,<br/>atraso na implantação]
+  D --> DE[desconectar o WhatsApp:<br/>congelada ou excluída]
   D --> EX[apagar dados]
   CA --> ASA[Asaas e Evolution]
+  VA --> ASA2[Asaas]
+  DE --> EVO[Evolution]
+  AV & SU & RE & CA --> R33[33: e-mail à clínica]
   EX --> FORA[Asaas, Evolution,<br/>Chatwoot, rx_clinica_apagar]
 ```
 
@@ -149,7 +158,7 @@ flowchart LR
   M1 & M2 & M3 & M4 --> F[Falar com o Asaas<br/>lista fechada]
   F --> S{Voltar para<br/>quem pediu}
   S --> G1[(integracoes_pagamento<br/>aceites_documentos)]
-  S --> G2[(pagamentos_consulta)<br/>lista volta ao 10]
+  S --> G2[(pagamentos_consulta<br/>a lista volta ao 10)]
   S --> G3[(agendamentos.pago_em<br/>origem asaas)]
   S --> G4[(links desativados<br/>e criados)]
   S -->|chave recusada,<br/>uma vez| G5[(emails_saida e<br/>central_avisos)]
@@ -206,7 +215,7 @@ essa clínica (`sql/207`), com a linha no registro da Central.
 
 | Valor | Onde fica | Quem usa |
 |---|---|---|
-| Preço dos planos (mensal, anual em 12x, à vista) e implantação | `contratar.html` (mostra), nó "Montar linha" do 20 (decide), nó "Preparar assinatura" do 24 (troca de plano), `rx_conta_pagar` (o pagar da conta sem plano, pela `rx_precos`, DEC-283), `rx_preco_oficial` (troca pela Central) | 20 grava `valor_mensal` e `valor_setup`; 24 e a Central regravam na troca; a `rx_conta_pagar` grava no pagar da conta sem plano |
+| Preço dos planos (mensal, anual em 12x, à vista) e implantação | `index.html` e `precos/` (mostram), nó "Preparar assinatura" do 24 (troca de plano), `rx_conta_pagar` (o pagar da conta sem plano, pela `rx_precos`, DEC-283), `rx_preco_oficial` (troca pela Central) | a `rx_conta_pagar` grava `valor_mensal` e `valor_setup` no pagar da conta sem plano; 24 e a Central regravam na troca |
 | Preço especial e condições combinadas | `combinados_comerciais` (motivo e combinado obrigatórios) | Central (04); o valor vai para `valor_mensal` e o 31/fila atualiza o Asaas |
 | Valor cobrado | `cadastro.valor_mensal` / `valor_setup` | 30 cria a cobrança; 31 atualiza o Asaas quando muda |
 | Último valor enviado ao Asaas | `cadastro.asaas_valor` | 31 compara para saber se precisa atualizar |

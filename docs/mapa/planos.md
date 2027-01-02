@@ -36,6 +36,7 @@ flowchart LR
   PL --> REC[rx_recursos]
   PL --> DESCE[gatilho: desceu para o Essencial<br/>desliga os botões do Gestão]
   LIB[(recursos_liberados<br/>em vigor)] --> REC
+  TES[(teste grátis em curso)] -->|tudo do Gestão| REC
   REC --> W[10, 11, 13, 14, 24]
   ENT[rx_plano_enterprise] --> F[rx_api_*, rx_aviso_*, 28]
   C04[Central 04<br/>recurso_liberar] --> LIB
@@ -108,26 +109,26 @@ flowchart LR
 | Implantação completa (opcional, DEC-182) | R$ 999, uma vez, em qualquer modalidade | R$ 999 | — |
 
 Desde a #79 (`sql/046`), **o servidor tem os preços num lugar só: a tabela `precos`**, lida pela `rx_preco_oficial`,
-pela `rx_taxa_implantacao` e pela `rx_precos`. O 20, o 24 e a Central (04) leem
-dela. O site mostra os preços em três páginas (`index.html`, `contratar.html` e o painel `painel/`, em Conta › Plano e pagamento); o
+pela `rx_taxa_implantacao` e pela `rx_precos`. O 24 e a Central (04) leem
+dela. O site mostra os preços em três páginas (`index.html`, `precos/` e o painel `painel/`, em Conta › Plano e pagamento); o
 `verificar_site.mjs` do rxsync-website acusa quando uma delas difere da cópia oficial (`scripts/precos_oficiais.json` do site).
 Mudar um preço = um SQL novo que muda a `precos` + a cópia do site, no mesmo dia.
 
 ```mermaid
 flowchart LR
-  P[(precos<br/>sql/046)] --> W20[20 Montar linha<br/>decide e grava]
+  P[(precos<br/>sql/046)] --> CP[24 Escolher o plano<br/>rx_conta_pagar]
   P --> W24[24 Preparar assinatura<br/>troca de plano]
   P --> C04[Central 04<br/>rx_preco_oficial]
-  OF[site: precos_oficiais.json] -. verificar_site .- CON[contratar.html, index.html<br/>e painel/]
-  W20 & W24 --> CAD[(cadastro<br/>valor_mensal e valor_setup)]
+  OF[site: precos_oficiais.json] -. verificar_site .- CON[index.html, precos/<br/>e painel/]
+  CP & W24 --> CAD[(cadastro<br/>valor_mensal e valor_setup)]
   CAD --> W30[30 cria a cobrança]
   CAD --> W31[31 atualiza o Asaas]
 ```
 
 | Origem | Destino | O que passa |
 |---|---|---|
-| `index.html`, `contratar.html` | visitante | Mostram os preços. O navegador nunca manda o preço que vale. |
-| `precos` (`rx_precos`) | 20 "Montar linha" → `cadastro` | Decide plano e valores pela escolha (plano, ciclo, forma) e grava `plano`, `valor_mensal`, `valor_setup`, com os valores da tabela. |
+| `index.html`, `precos/` | visitante | Mostram os preços. O navegador nunca manda o preço que vale. |
+| `precos` (`rx_precos`) | 24, "Escolher o plano" (`rx_conta_pagar`, DEC-283) → `cadastro` | A conta em teste escolhe o plano, o ciclo e a forma; o banco grava `plano`, `valor_mensal` e `valor_setup` com os valores da tabela. |
 | `precos` (`rx_precos`) | 24 "Preparar assinatura" → `cadastro`, Asaas | Na troca de plano pelo painel, recalcula o valor com os preços da tabela. |
 | `cadastro` | 30 e 31 | O 30 cobra o que está no cadastro; o 31 atualiza a assinatura quando o valor muda. |
 | `rx_preco_oficial` (`sql/046`, lê a `precos`) | Central (04) | Na troca de plano pela Central (Essencial e Gestão), o valor oficial; no Enterprise, o valor da proposta (DEC-064). Preço especial, com motivo e combinado, fica em `combinados_comerciais`. |
