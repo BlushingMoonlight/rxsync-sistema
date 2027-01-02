@@ -513,6 +513,7 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-018](../decisoes.md#dec-018) · Regras de construção do workflow 10
 - [DEC-019](../decisoes.md#dec-019) · Qual credencial do Chatwoot envia cada mensagem
 - [DEC-021](../decisoes.md#dec-021) · Item 27 (Reservio por médico) fora do Projeto 1
+- [DEC-615](../decisoes.md#dec-615) · O convite do Google a quem não respondeu à pesquisa (o 14) perde o "também"
 - [DEC-602](../decisoes.md#dec-602) · "Assistente virtual" sai de tudo; o aviso só com o nome da clínica não conta como apresentação
 - [DEC-601](../decisoes.md#dec-601) · O 14 convida a remarcar quem faltou ontem (`sql/363`)
 - [DEC-022](../decisoes.md#dec-022) · Workflow 14: avisos de retorno e convites, com limites

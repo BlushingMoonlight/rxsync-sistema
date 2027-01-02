@@ -527,3 +527,5 @@ nunca o arquivo inteiro. "ver" aponta as decisões que completam ou substituem u
 - [DEC-604](decisoes.md#dec-604) A Central mostra a clínica que está parando de usar, com três sinais, sem nota e sem mensagem à clínica · mapa: banco, central, funcionalidades
 - [DEC-605](decisoes.md#dec-605) O site compara a RXSync com outras empresas pelo nome, só com o que elas publicam, com link e data (guia 17) · mapa: funcionalidades, site
 - [DEC-611](decisoes.md#dec-611) O custo da IA das clínicas: o texto fixo igual entre as mensagens e guardado por 1 hora, a espera de 10 segundos e o consumo por clínica (`sql/371`) · mapa: sistema
+- [DEC-615](decisoes.md#dec-615) O aviso de que a consulta mudou diz a clínica, e o convite do Google a quem não respondeu perde o "também" (`sql/367`) · mapa: atendimento, banco, painel
+- [DEC-616](decisoes.md#dec-616) A Política v50: até quando a assistente da RXSync volta a escrever, as mensagens novas ao paciente e o fim de "assistente virtual" nela (`sql/368`) · mapa: banco, funcionalidades, site

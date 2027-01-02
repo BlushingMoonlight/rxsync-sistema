@@ -1116,7 +1116,7 @@ Registro e limite (`sql/199`, DEC-357): a `leitura_registro` guarda cada consult
 ### O contratar e o primeiro acesso (sql/138, DEC-285)
 
 - Novas: a `rx_politica_vigente` (a versão da Política que o contratar manda e as aceitas; no 138, a v29 e a v30; desde o
-  `sql/210`, DEC-394, a v38 e a v39; desde o `sql/230`, DEC-418, a v40 e a v41; desde o `sql/265`, DEC-475, a v41 e a v42; desde o `sql/276`, DEC-487, a v42 e a v43; desde o `sql/284`, DEC-494, a v43 e a v44; desde o `sql/305`, DEC-528, a v44 e a v45; desde o `sql/310`, DEC-534, da v44 à v46; desde o `sql/315`, DEC-539, da v44 à v47; desde o `sql/330`, DEC-561, da v44 à v48; desde o `sql/366`, DEC-602, da v44 à v49) e a
+  `sql/210`, DEC-394, a v38 e a v39; desde o `sql/230`, DEC-418, a v40 e a v41; desde o `sql/265`, DEC-475, a v41 e a v42; desde o `sql/276`, DEC-487, a v42 e a v43; desde o `sql/284`, DEC-494, a v43 e a v44; desde o `sql/305`, DEC-528, a v44 e a v45; desde o `sql/310`, DEC-534, da v44 à v46; desde o `sql/315`, DEC-539, da v44 à v47; desde o `sql/330`, DEC-561, da v44 à v48; desde o `sql/366`, DEC-602, da v44 à v49; desde o `sql/368`, DEC-616, da v44 à v50) e a
   `rx_painel_primeiro` (o passo do primeiro acesso: `clinica`, `whatsapp` ou vazio, só para a conta criada pelo
   contratar e antes do go-live).
 - Refeitas: a `rx_conta_pedir` (a partir do 136, a Política pela `rx_politica_vigente`) e a `rx_painel_termos` (a
@@ -1283,6 +1283,8 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-538](../decisoes.md#dec-538) · `sql/314`: a `rx_conta_confirmar_ind` com uma trava por WhatsApp e o cadastro travado antes do código
 - [DEC-537](../decisoes.md#dec-537) · `sql/313`: a `rx_cadastro_novo` passa do CLI-999 sem cortar
 - [DEC-536](../decisoes.md#dec-536) · `sql/312`: a `rx_conta_pedir_ind` trava a linha do cadastro e espera a limpeza
+- [DEC-616](../decisoes.md#dec-616) · `sql/368`: a `rx_politica_vigente` na v50
+- [DEC-615](../decisoes.md#dec-615) · `sql/367`: a `rx_remarcacao_aviso_texto` recebe também a consulta e diz o paciente e a clínica; a `_agendar`, a `_previa` e a `_pegar` refeitas. Quem for mexer nelas parte do 367
 - [DEC-604](../decisoes.md#dec-604) · `sql/364`: a `rx_clinica_sinais` e a `rx_central_clinicas_parando`; a `rx_central_tela_inicio` e a `rx_central_tela_cliente` refeitas. Quem for mexer nelas parte do 364
 - [DEC-602](../decisoes.md#dec-602) · `sql/365`: a `rx_aceite_texto` e a `rx_aceite_versao` (o texto da caixa do WhatsApp de cada versão, e o caminho de volta); a `rx_maria_evento` e a `rx_conta_pedir_ind` refeitas. Quem for mexer nelas parte do 365. `sql/366`: a `rx_politica_vigente` na v49
 - [DEC-601](../decisoes.md#dec-601) · `sql/363`: a coluna `cadastro.func_falta`, a `rx_painel_campos` com o botão novo, o tipo `falta` da `relacionamento_envios` e o desligar ao descer de plano; a `rx_central_ia_prompt` com os lugares de hoje (quem for mexer nela parte do 363)
