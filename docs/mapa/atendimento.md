@@ -399,7 +399,8 @@ flowchart LR
   ESC --> G[Convite do Google<br/>sem resposta à pesquisa]
   ESC --> R[Retorno vencido]
   ESC --> RE[Convite para quem sumiu]
-  G & R & RE --> DEC{Pode enviar agora?}
+  ESC --> F[Convite a quem<br/>faltou ontem]
+  G & R & RE & F --> DEC{Pode enviar agora?}
   DEC -->|sim| CW[Chatwoot]
   DEC --> REG[(relacionamento_envios)]
   CW --> U[(uso_mensagens)]
@@ -410,7 +411,7 @@ flowchart LR
 | 14 | `cadastro`, `agendamentos`, `pacientes` | Clínica ativa, fora do Essencial, com WhatsApp conectado; dia útil das 9h às 18h no fuso dela e fora de feriado. Só pacientes com `conversou_em` e sem `nao_contatar_em`. |
 | 14 | `relacionamento_envios` | Limites: o da clínica por dia (`relac_limite_dia`, 10 a 100; vazio = 30), 10 por dia nas 2 primeiras semanas, 5 por hora. Pulado ou erro = 1 dia de fora; 2 convites sem resposta = para. |
 | 14 | `clinica_ultimo_envio` | `rx_reservar_envio` com 90 s: duas mensagens iniciadas pela clínica (14 e 28) nunca saem coladas. |
-| 14 | Chatwoot | Lê a conversa antes (não manda se está acontecendo agora, nem para quem respondeu SAIR/PARAR depois do último aviso) e envia um texto sorteado entre 3, sempre com "responda SAIR". |
+| 14 | Chatwoot | Lê a conversa antes (não manda se está acontecendo agora, nem para quem respondeu SAIR/PARAR depois do último aviso) e envia um texto sorteado entre 3, sempre com "responda SAIR". O de quem faltou (`func_falta`, DEC-601) é um texto só, e vale só no dia seguinte à falta. |
 
 ## Pontos de atenção
 
@@ -501,6 +502,7 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-018](../decisoes.md#dec-018) · Regras de construção do workflow 10
 - [DEC-019](../decisoes.md#dec-019) · Qual credencial do Chatwoot envia cada mensagem
 - [DEC-021](../decisoes.md#dec-021) · Item 27 (Reservio por médico) fora do Projeto 1
+- [DEC-601](../decisoes.md#dec-601) · O 14 convida a remarcar quem faltou ontem (`sql/363`)
 - [DEC-022](../decisoes.md#dec-022) · Workflow 14: avisos de retorno e convites, com limites
 - [DEC-024](../decisoes.md#dec-024) · SAIR e "não contatar"
 - [DEC-025](../decisoes.md#dec-025) · Pesquisa de satisfação

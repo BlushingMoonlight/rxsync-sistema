@@ -20,7 +20,7 @@ e-mails) perguntam a ela.
   ser que a clínica tenha um limite próprio (`limite_info_extra`, pela Central).
 - **Ao descer para o Essencial** (painel, Central ou à mão), o gatilho `rx_cadastro_plano_desce` desliga os botões do
   Gestão (`func_documentos`, `func_fila`, `pesquisa_ativa`, `func_reconhecer`, `func_tipo_visita`, `func_empilhamento`,
-  `func_preconsulta`, `func_medicos`, `func_retorno` e `func_reativacao`), menos os de recurso liberado em vigor. Desde
+  `func_preconsulta`, `func_medicos`, `func_retorno`, `func_reativacao` e `func_falta`), menos os de recurso liberado em vigor. Desde
   o `sql/173` (DEC-326), o `assistente_dono_ativa` fica: o assistente no painel é de todos os planos, e o WhatsApp e o
   resumo do dia param pelo recurso.
 - **Liberação por clínica:** um recurso do Gestão pode ser liberado para uma clínica do Essencial pela Central

@@ -618,6 +618,7 @@ Saiu da lista em 23/10/2026 (N-30): o risco de o n8n não ligar o 06, que só te
 
 Decisões do [registro](../decisoes.md) que valem para esta página. Decisão nova que mexe nesta parte do sistema entra aqui também (DEC-008).
 
+- [DEC-604](../decisoes.md#dec-604) · A clínica que está parando de usar: o cartão "A clínica está usando?" na ficha e a linha em Hoje (`sql/364`)
 - [DEC-570](../decisoes.md#dec-570) · "Bloquear a entrada" e "Liberar a entrada" da clínica no painel (`sql/333`)
 - [DEC-553](../decisoes.md#dec-553) · O WhatsApp que caiu continua em Hoje, com a hora da queda, e os "Números que ela não responde" aceitam linha, ponto e vírgula e barra
 - [DEC-528](../decisoes.md#dec-528) · O Crescimento sem os "Parados que voltaram" (`sql/305`)

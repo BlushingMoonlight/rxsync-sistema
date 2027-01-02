@@ -515,5 +515,9 @@ nunca o arquivo inteiro. "ver" aponta as decisões que completam ou substituem u
 - [DEC-597](decisoes.md#dec-597) A equipe vê quem não confirmou a consulta de amanhã e marca "Confirmou", "Chegou" e "Faltou" na própria linha · mapa: banco, funcionalidades, painel, painel-novo
 - [DEC-598](decisoes.md#dec-598) A Agenda de quem tem mais de 500 consultas em 90 dias mostra sempre as de hoje e as próximas · mapa: painel
 - [DEC-599](decisoes.md#dec-599) A consulta nova mostra os horários livres do dia, acha o paciente ao digitar e abre pelo horário vazio do calendário · mapa: banco, funcionalidades, painel, painel-novo
+- [DEC-600](decisoes.md#dec-600) Ao cancelar, a equipe pode avisar o paciente no WhatsApp: a caixa vem desmarcada, e o texto aparece antes · mapa: banco, funcionalidades, painel, painel-novo
+- [DEC-601](decisoes.md#dec-601) Quem faltou pode receber, no dia seguinte, um convite para remarcar: a clínica liga, e vai uma vez por falta · mapa: atendimento, banco, funcionalidades, painel-novo
+- [DEC-603](decisoes.md#dec-603) Resultados abre com 4 respostas; os outros números e os gráficos ficam em dobras · mapa: funcionalidades, painel, painel-novo
+- [DEC-604](decisoes.md#dec-604) A Central mostra a clínica que está parando de usar, com três sinais, sem nota e sem mensagem à clínica · mapa: banco, central, funcionalidades
 - [DEC-605](decisoes.md#dec-605) O site compara a RXSync com outras empresas pelo nome, só com o que elas publicam, com link e data (guia 17) · mapa: funcionalidades, site
 - [DEC-611](decisoes.md#dec-611) O custo da IA das clínicas: o texto fixo igual entre as mensagens e guardado por 1 hora, a espera de 10 segundos e o consumo por clínica (`sql/371`) · mapa: sistema
