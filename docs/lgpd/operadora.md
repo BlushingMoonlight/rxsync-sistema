@@ -85,7 +85,7 @@ Chatwoot e Evolution são instalações próprias da RXSync na Hostinger, não f
 
 ## O5. Mensagens de relacionamento (plano Gestão)
 
-- **Dados:** registro de cada aviso de retorno, convite para voltar e convite do Google (data, tipo, situação, sem o
+- **Dados:** registro de cada aviso de retorno, convite para voltar, convite a quem faltou e convite do Google (data, tipo, situação, sem o
   texto); marca de "não contatar".
 - **Onde fica:** `relacionamento_envios`; `pacientes.nao_contatar_em`.
 - **Prazo:** Política: registro apagado em 400 dias; "não contatar" enquanto durar o contrato. Código: confere
