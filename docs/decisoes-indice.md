@@ -529,3 +529,5 @@ nunca o arquivo inteiro. "ver" aponta as decisões que completam ou substituem u
 - [DEC-611](decisoes.md#dec-611) O custo da IA das clínicas: o texto fixo igual entre as mensagens e guardado por 1 hora, a espera de 10 segundos e o consumo por clínica (`sql/371`) · mapa: sistema
 - [DEC-615](decisoes.md#dec-615) O aviso de que a consulta mudou diz a clínica, e o convite do Google a quem não respondeu perde o "também" (`sql/367`) · mapa: atendimento, banco, painel
 - [DEC-616](decisoes.md#dec-616) A Política v50: até quando a assistente da RXSync volta a escrever, as mensagens novas ao paciente e o fim de "assistente virtual" nela (`sql/368`) · mapa: banco, funcionalidades, site
+- [DEC-617](decisoes.md#dec-617) O aviso ao paciente que não saiu vira "Precisa de você", e a tela diz quando ele não foi avisado (`sql/372`) · mapa: banco, painel, painel-novo
+- [DEC-618](decisoes.md#dec-618) "De onde veio" continua na Central depois que a pessoa cria a conta (`sql/373`) · mapa: banco, central

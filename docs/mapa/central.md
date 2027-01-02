@@ -185,7 +185,7 @@ flowchart LR
     com as etapas em abas. No alto, a busca, "Precisa de você" (`#leads/precisa`, `#clientes/precisa`), "Esfriando" (só Leads) e "Quadro | Lista"; em cada coluna, "Ver mais".
   - **Mover** (só Leads): arrastar com o mouse, segurar e arrastar com o dedo, ou "Mover" no "⋯", com "Desfazer". Criou a conta não se move à mão. Soltar embaixo pede o motivo e marca
     como perdido. O cartão anda na hora e volta ao lugar se o servidor recusar ou a internet cair. Em Clientes, o "⋯" abre as Ações de sempre.
-  - **A ficha ao lado** (por cima, no celular): o próximo passo, "Resolvi", o plano provável, quem é, o que pediu, o que aconteceu, a nota e "Marcar como perdido". Quem tem conta tem "Ficha
+  - **A ficha ao lado** (por cima, no celular): o próximo passo, "Resolvi", o plano provável, quem é (com "De onde veio", DEC-618), o que pediu, o que aconteceu, a nota e "Marcar como perdido". Quem tem conta tem "Ficha
     completa", a de sempre. `#leads/LEAD-NNNNNN` abre o quadro com a ficha.
   - **Perdidos** (`#leads/perdidos`, com "Reabrir") e **Saíram** (`#clientes/sairam`), com o motivo. **Lista:** `#leads/lista` e `#clientes/lista` (a lista e os filtros de sempre, mais Em teste e
     Saíram; "Todos" e "Em atraso" são os do quadro).
@@ -661,6 +661,7 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-145](../decisoes.md#dec-145) · IA da Central: o banco conduz a conversa e roda as ferramentas, filtro do "nunca" na leitura e na proposta, nada muda sem o Confirmar
 - [DEC-146](../decisoes.md#dec-146) · Análise › Métricas: as 8 métricas, o MRR com o anual à vista dividido por 12 e o "Custo de IA" (desde a DEC-224, só o do assistente da Central)
 - [DEC-226](../decisoes.md#dec-226) · O Pix combinado fora do Asaas marcado e desmarcado pela Central (ficha › Cobrança, nível 3, `sql/111`)
+- [DEC-618](../decisoes.md#dec-618) · "De onde veio" na ficha do quadro, também de quem já criou a conta (`sql/373`)
 - [DEC-496](../decisoes.md#dec-496) · Leads e Clientes em quadro: a coluna, a mão e o fato, o "Precisa de você" e a marca (`rx_central_crm`, `sql/285`)
 - [DEC-485](../decisoes.md#dec-485) · Leads como CRM e a previsão: o servidor das telas da chave `tela_leads_crm` (a `rx_central_crm`, `sql/275`)
 - [DEC-483](../decisoes.md#dec-483) · A lista e a ficha de Clientes dizem a relação (cliente ou lead)
