@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 10 (DEC-498): o número autorizado conversa com a clínica, sem chamar o assistente. Esperado: para no \"É o dono?\"; nem o 13 nem o atendimento, e nada conta.",
+  "_sobre": "Workflow 10 (DEC-498): o número autorizado conversa com a clínica, sem chamar o assistente, e a conversa já teve resposta (DEC-586: no primeiro contato, sai a explicação). Esperado: para no \"É o dono?\"; nem o 13 nem o atendimento, e nada conta.",
   "inicio": "É o dono?",
   "itens": [
     {}
@@ -65,6 +65,16 @@
       {
         "payload": [
           {
+            "id": 899,
+            "message_type": 1,
+            "content": "Bom dia, doutora",
+            "created_at": 1799990000,
+            "sender": {
+              "type": "user",
+              "name": "Pessoa da equipe"
+            }
+          },
+          {
             "id": 900,
             "message_type": 0,
             "content": "Doutora, a paciente das 9h chegou",
@@ -117,6 +127,8 @@
     "Perguntar ao assistente do dono",
     "Pedir código (assistente do dono)",
     "Marcar que conversou",
-    "Responder ao dono"
+    "Responder ao dono",
+    "Mandar a explicação",
+    "Ficou em silêncio?"
   ]
 }

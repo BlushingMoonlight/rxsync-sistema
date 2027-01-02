@@ -23,6 +23,7 @@ function conversa(passos, op = {}) {
     'Mensagem é nova?': { confirmada: true }, 'Resolver mensagem': { mensagem_final: u._texto, ...(op.fim || {}) }, 'Conferir última': { payload: msgs.slice(-20) } };
   const r = rodar(DONO, dados);
   if (!r.length) return null;
+  if (r[0].json.explicar) return op.explicar ? r[0].json : null;   // DEC-586: no primeiro contato, o silêncio se explica uma vez
   dados['É o dono?'] = r[0].json;
   return { ...r[0].json, corpo: r[0].json.dono ? rodar(PEDIDO, dados, { payload: msgs.slice(-20) })[0].json.corpo : null };
 }
@@ -40,6 +41,11 @@ nao('Claro, já vou', { saudacao: 'Aqui é a Clara, tudo bem?' }); nao('Anna, ve
 for (const saudacao of ['', 'Olá! Aqui é a assistente virtual da Clínica Exemplo.', 'Aqui é a Clínica Exemplo.', 'Aqui é a Exemplo, tudo bem?', 'Sou a Secretária Virtual.']) { nao('Rúbia, quem vem?', { saudacao }); nao('Clínica, quem vem?', { saudacao }); sim('Assistente, quem vem?', { saudacao }); }
 ok(um('Rúbia, desfaz').mensagem === 'desfaz', 'o 13 recebe "desfaz" sem o nome');
 ok(um('Rúbia').mensagem === 'Rúbia', 'só o nome: o 13 recebe o nome');
+// DEC-586: a explicação só no primeiro contato, nunca no "obrigada", nem depois de uma resposta na conversa.
+ok(um('oi', { explicar: true })?.chamar === 'Rúbia' && um('oi', { explicar: true }).dono === false, 'primeiro contato: explica como chamar');
+ok(um('oi', { explicar: true, saudacao: '' })?.chamar === 'assistente', 'sem nome claro: "assistente"');
+ok(um('obrigada', { explicar: true }) === null, 'encerrar: sem explicação');
+ok(conversa([['e', 'Bom dia, doutora'], ['s', 'oi']], { explicar: true }) === null, 'conversa em andamento: sem explicação');
 // Paciente com o mesmo texto: segue para o atendimento.
 for (const x of ['Rúbia, tem horário amanhã?', 'Quero marcar', 'sim']) ok(um(x, { fone: '+5547999990001' })?.dono === false, 'paciente segue no atendimento: ' + x);
 
