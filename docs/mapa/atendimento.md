@@ -482,6 +482,7 @@ Cada ponto leva o rótulo dele: [anotação], [risco aceito, DEC-NNN] ou [pendê
 Decisões do [registro](../decisoes.md) que valem para esta página. Decisão nova que mexe nesta parte do sistema entra aqui também (DEC-008).
 
 - [DEC-568](../decisoes.md#dec-568) · O Reservio sem resposta: a RXSync confere na hora, a assistente diz que vai confirmar, e a equipe recebe a tarefa `confirmar` (`sql/322`)
+- [DEC-579](../decisoes.md#dec-579) · Com o agendamento desligado, a assistente passa o pedido de consulta para a equipe (`acionar_equipe`)
 - [DEC-575](../decisoes.md#dec-575) · O limite do dia por conversa, do áudio e das consultas futuras (`sql/342`)
 - [DEC-567](../decisoes.md#dec-567) · O mesmo horário no mesmo instante: o banco confere de novo na hora de gravar (`sql/321`)
 - [DEC-578](../decisoes.md#dec-578) · O assistente de gestão só muda algo depois do "Confirma?", conferido pelo sistema, e até 10 recados por dia

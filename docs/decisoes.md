@@ -42,6 +42,7 @@ Os últimos números, cada um com o seu SQL: a DEC-520 (o mínimo de avisos ao J
 | Nº | Assunto | Situação | Código antigo |
 |---|---|---|---|
 | **Jeito de trabalhar** | | | |
+| [DEC-579](#dec-579) | A clínica pode conectar o WhatsApp antes de lançar a agenda, com a marcação desligada até ela ligar; a importação por arquivo e o "Conectar o WhatsApp" à mão | vigente | DEC-395 (em parte) |
 | [DEC-577](#dec-577) | O link de pagamento da clínica só o dono muda (`sql/344` e o painel) | vigente | DEC-115 (completa) |
 | [DEC-578](#dec-578) | O assistente de gestão só muda algo depois do "Confirma?", conferido pelo sistema; até 10 recados por dia; o link de pagamento do tipo fora da API; a planilha das conversas só com texto | vigente | DEC-148 e DEC-209 (completa) |
 | [DEC-576](#dec-576) | A Central pede a senha de novo antes de os dados de uma clínica saírem (`sql/343`) | vigente | DEC-095 (completa) |
@@ -636,6 +637,24 @@ Onde foi parar cada código usado antes deste registro.
 ---
 
 ## Jeito de trabalhar
+
+### DEC-579
+**A clínica pode conectar o WhatsApp antes de lançar a agenda**
+- **Data:** 01/01/2027.
+- **Contexto:** o passo "As consultas já marcadas" (DEC-395) protege do horário duplo, mas virou uma barreira: das poucas contas novas, todas pediram o código do WhatsApp antes de o passo existir, e nenhuma depois. A tela só ensinava a lançar uma por vez ou por fotos, sem citar a importação por arquivo (DEC-093, DEC-328), e o "Conectar o WhatsApp" ficava só em Hoje.
+- **Decisão:**
+  - **uma resposta a mais na pergunta:** "Sim, mas quero conectar agora". O painel desliga o "Agendamento pela assistente" (`func_agendamento`, que já existia) antes do código e só segue com isso gravado. A assistente responde as dúvidas e passa o pedido de consulta para a equipe. A tela diz que os 7 dias grátis já começam a contar;
+  - **a volta:** no teste grátis, com a marcação desligada, Hoje mostra "A assistente ainda não marca consultas" no lugar do cartão do teste, com "Ligar a marcação" (que confirma antes) e "Abrir a agenda". Depois do teste, a chave desligada é escolha da clínica, e nada aparece. Responder "já lancei" ou "a agenda está vazia" antes de conectar deixa a marcação ligada;
+  - **lançar** mostra os três caminhos: importar por arquivo (.ics ou CSV), uma por uma e fotos por e-mail;
+  - **no painel aberto para lançar,** uma faixa com "Conectar o WhatsApp" em toda tela, fora Hoje, que já diz;
+  - **o 10, com o agendamento desligado:** a assistente pergunta o que faltar (nome, atendimento, dia e período) e chama a `acionar_equipe`. Antes, mandava a pessoa falar com a equipe "pelos canais informados", que são a própria conversa. Vale para toda clínica com a chave desligada.
+- **Por quê:** a clínica vê a assistente funcionando no mesmo dia, sem o risco de ela oferecer um horário ocupado.
+- **Descartado:** tirar o passo da agenda (volta o horário duplo) e ligar a marcação sozinha depois da importação (só a clínica sabe se a agenda está completa).
+- **Substitui:** a DEC-395 em parte (lançar deixa de ser obrigatório antes de conectar).
+- **Situação:** vigente.
+- **Código antigo:** não tem.
+- **Origem:** pesquisa do começo na RXSync, com o ok do Jean em 01/01/2027.
+- **Mapa:** [painel-novo](mapa/painel-novo.md), [funcionalidades](mapa/funcionalidades.md), [atendimento](mapa/atendimento.md)
 
 ### DEC-577
 **O link de pagamento da clínica só o dono muda**
