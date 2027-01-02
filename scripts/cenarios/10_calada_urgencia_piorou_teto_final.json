@@ -1,0 +1,245 @@
+{
+  "_sobre": "Workflow 10 (DEC-587): a assistente já respondeu 7 vezes desde a urgência. Esperado: silêncio, sem chamar a conferência. Dados inventados.",
+  "inicio": "Verificar silêncio humano",
+  "itens": [
+    {
+      "payload": [
+        {
+          "id": 9300,
+          "message_type": 0,
+          "private": false,
+          "created_at": "@EPOCHM-24@",
+          "content": "Estou com um aperto no peito",
+          "sender": {
+            "type": "contact",
+            "name": "Paciente Teste"
+          }
+        },
+        {
+          "id": 9301,
+          "message_type": 1,
+          "private": true,
+          "created_at": "@EPOCHM-23@",
+          "content": "🔔 Equipe acionada (urgência) — aviso enviado para 5547999990009. Motivo: aperto no peito",
+          "sender": {
+            "type": "user",
+            "name": "Assistente RXSync"
+          }
+        },
+        {
+          "id": 9302,
+          "message_type": 1,
+          "private": false,
+          "created_at": "@EPOCHM-23@",
+          "content": "Isso precisa ser visto agora. Ligue para o 192.",
+          "sender": {
+            "type": "user",
+            "name": "Assistente RXSync"
+          }
+        },
+        {
+          "id": 9303,
+          "message_type": 0,
+          "private": false,
+          "created_at": "@EPOCHM-18@",
+          "content": "não é pra tanto",
+          "sender": {
+            "type": "contact",
+            "name": "Paciente Teste"
+          }
+        },
+        {
+          "id": 9304,
+          "message_type": 1,
+          "private": false,
+          "created_at": "@EPOCHM-17@",
+          "content": "Precisa ser visto hoje.",
+          "sender": {
+            "type": "user",
+            "name": "Assistente RXSync"
+          }
+        },
+        {
+          "id": 9305,
+          "message_type": 0,
+          "private": false,
+          "created_at": "@EPOCHM-12@",
+          "content": "mas é só marcar",
+          "sender": {
+            "type": "contact",
+            "name": "Paciente Teste"
+          }
+        },
+        {
+          "id": 9306,
+          "message_type": 1,
+          "private": false,
+          "created_at": "@EPOCHM-11@",
+          "content": "O 192 atende a qualquer hora.",
+          "sender": {
+            "type": "user",
+            "name": "Assistente RXSync"
+          }
+        },
+        {
+          "id": 9310,
+          "message_type": 0,
+          "private": false,
+          "created_at": "@EPOCHM-9@",
+          "content": "piorou mais",
+          "sender": {
+            "type": "contact",
+            "name": "Paciente Teste"
+          }
+        },
+        {
+          "id": 9311,
+          "message_type": 1,
+          "private": false,
+          "created_at": "@EPOCHM-8@",
+          "content": "Ligue agora para o 192.",
+          "sender": {
+            "type": "user",
+            "name": "Assistente RXSync"
+          }
+        },
+        {
+          "id": 9312,
+          "message_type": 0,
+          "private": false,
+          "created_at": "@EPOCHM-7@",
+          "content": "piorou mais",
+          "sender": {
+            "type": "contact",
+            "name": "Paciente Teste"
+          }
+        },
+        {
+          "id": 9313,
+          "message_type": 1,
+          "private": false,
+          "created_at": "@EPOCHM-6@",
+          "content": "Ligue agora para o 192.",
+          "sender": {
+            "type": "user",
+            "name": "Assistente RXSync"
+          }
+        },
+        {
+          "id": 9314,
+          "message_type": 0,
+          "private": false,
+          "created_at": "@EPOCHM-5@",
+          "content": "piorou mais",
+          "sender": {
+            "type": "contact",
+            "name": "Paciente Teste"
+          }
+        },
+        {
+          "id": 9315,
+          "message_type": 1,
+          "private": false,
+          "created_at": "@EPOCHM-4@",
+          "content": "Ligue agora para o 192.",
+          "sender": {
+            "type": "user",
+            "name": "Assistente RXSync"
+          }
+        },
+        {
+          "id": 9316,
+          "message_type": 0,
+          "private": false,
+          "created_at": "@EPOCHM-3@",
+          "content": "piorou mais",
+          "sender": {
+            "type": "contact",
+            "name": "Paciente Teste"
+          }
+        },
+        {
+          "id": 9317,
+          "message_type": 1,
+          "private": false,
+          "created_at": "@EPOCHM-2@",
+          "content": "Ligue agora para o 192.",
+          "sender": {
+            "type": "user",
+            "name": "Assistente RXSync"
+          }
+        },
+        {
+          "id": 9330,
+          "message_type": 0,
+          "private": false,
+          "created_at": "@EPOCHM-0@",
+          "content": "piorou, agora está difícil respirar",
+          "sender": {
+            "type": "contact",
+            "name": "Paciente Teste"
+          }
+        }
+      ]
+    }
+  ],
+  "fixos": {
+    "Webhook": [
+      {
+        "body": {
+          "event": "message_created",
+          "message_type": "incoming",
+          "id": 9330,
+          "content": "piorou, agora está difícil respirar",
+          "source_id": "WAID:3EB0URG1",
+          "account": {
+            "id": 1
+          },
+          "inbox": {
+            "id": 7701
+          },
+          "conversation": {
+            "id": 5301,
+            "inbox_id": 7701,
+            "meta": {
+              "assignee": null,
+              "sender": {
+                "phone_number": "+5547999990001",
+                "identifier": "5547999990001@s.whatsapp.net",
+                "name": "Paciente Teste"
+              }
+            }
+          },
+          "sender": {
+            "phone_number": "+5547999990001",
+            "identifier": "5547999990001@s.whatsapp.net",
+            "name": "Paciente Teste"
+          }
+        }
+      }
+    ],
+    "Ler cadastro": [
+      {
+        "cliente_id": "urg-sil",
+        "nome_exibicao": "Clínica Exemplo",
+        "pausa_humano_horas": "2",
+        "inbox_id_teste": "",
+        "gatilhos_urgencia": "falta de ar, rosto inchado",
+        "whatsapp_alerta": "5547999990009"
+      }
+    ],
+    "Resolver mensagem": [
+      {
+        "mensagem_final": "piorou, agora está difícil respirar"
+      }
+    ]
+  },
+  "ate": "Só arquivo?",
+  "mostrar_corpo_http": true,
+  "_espera": [
+    "Caminho: Verificar silêncio humano"
+  ],
+  "_nao_espera": [
+    "Está calada? →"
+  ]
+}

@@ -909,7 +909,7 @@ for (const f of fs.existsSync('n8n') ? fs.readdirSync('n8n').filter(x => x.endsW
       const n = w10.w.nodes.find(x => x.name === nome);
       if (!n || (n.parameters.method || 'GET') !== 'GET' || n.retryOnFail !== true || !(n.maxTries >= 3)) erro(`${w10.f}: a leitura "${nome}" precisa de nova tentativa (retryOnFail, 3 vezes; DEC-461)`);
     }
-    for (const n of w10.w.nodes.filter(x => /httpRequest$/.test(x.type) && x.parameters.method === 'POST' && /\/messages\b/.test(String(x.parameters.url || ''))))
+    for (const n of w10.w.nodes.filter(x => /httpRequest$/.test(x.type) && x.parameters.method === 'POST' && /\/messages\b/.test(String(x.parameters.url || '')) && !/^https:\/\/api\.anthropic\.com\//.test(String(x.parameters.url))))
       if (n.retryOnFail) erro(`${w10.f}: o "${n.name}" manda mensagem na conversa e não pode ter nova tentativa (sairia em dobro; DEC-461)`);
   }
 }

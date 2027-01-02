@@ -13,7 +13,7 @@
 // fica o mesmo de sempre e nenhum feriado muda os horários livres.
 //   @DIA+N@ ou @DIA-N@: a âncora mais (ou menos) N dias, em AAAA-MM-DD;   @DM+N@: o mesmo dia em DD/MM;
 //   @DMA+N@: o mesmo dia em DD/MM/AAAA;   "@EPOCH-N@": agora menos N dias, em segundos Unix, como número (as aspas saem;
-//   o last_activity_at do Chatwoot); "@EPOCHH-N@": o mesmo em horas (a pausa de 12 horas do 10, DEC-272). Marcador escrito errado (sem o @ do fim, por exemplo) é falha. Nunca ponha marcador num
+//   o last_activity_at do Chatwoot); "@EPOCHH-N@": o mesmo em horas (a pausa de 12 horas do 10, DEC-272); "@EPOCHM-N@": em minutos (DEC-587). Marcador escrito errado (sem o @ do fim, por exemplo) é falha. Nunca ponha marcador num
 //   .sql que um *_teste.sql inclua (esses rodam no psql puro, sem a troca).
 // @TERMOS@: a versão dos Termos mais nova do banco-modelo (rx_termos_vigente()), para o cenário não depender de uma
 //   versão fixa e não quebrar quando uma versão nova passa a valer (DEC-339).
@@ -60,10 +60,11 @@ const datas = t => t
   .replace(/@DM([+-]\d+)@/g, (_, n) => dia(+n).slice(8, 10) + '/' + dia(+n).slice(5, 7))
   .replace(/@DMA([+-]\d+)@/g, (_, n) => { const x = dia(+n); return x.slice(8, 10) + '/' + x.slice(5, 7) + '/' + x.slice(0, 4); })
   .replace(/"@EPOCH([+-]\d+)@"/g, (_, n) => String(Math.floor(Date.now() / 1000) + Number(n) * 86400))
-  .replace(/"@EPOCHH([+-]\d+)@"/g, (_, n) => String(Math.floor(Date.now() / 1000) + Number(n) * 3600));
+  .replace(/"@EPOCHH([+-]\d+)@"/g, (_, n) => String(Math.floor(Date.now() / 1000) + Number(n) * 3600))
+  .replace(/"@EPOCHM([+-]\d+)@"/g, (_, n) => String(Math.floor(Date.now() / 1000) + Number(n) * 60));
 const resolvidos = fs.mkdtempSync(path.join(os.tmpdir(), 'rx-cenarios-'));
 process.on('exit', () => fs.rmSync(resolvidos, { recursive: true, force: true }));
-const sobrouMarcador = t => (t.match(/@TERMOS?@?|@(DIA|DMA|DM|EPOCHH|EPOCH)[+-]\d*@?/) || [])[0];
+const sobrouMarcador = t => (t.match(/@TERMOS?@?|@(DIA|DMA|DM|EPOCHH|EPOCHM|EPOCH)[+-]\d*@?/) || [])[0];
 const arquivos = fs.readdirSync('scripts/cenarios').filter(f => f.endsWith('.json') && f.startsWith(filtro)).sort();
 let falhas = 0, conferidos = 0;
 for (const f of arquivos) {
@@ -109,7 +110,7 @@ for (const f of arquivos) {
     }
   } finally { await db.end(); }
   let saida;
-  try { saida = execFileSync('node', ['scripts/simular_workflow.mjs', path.join('n8n', wf), '--cenario=' + arquivoCenario], { env: { ...process.env, PGDATABASE: TESTE, ...(c._ambiente || {}) }, encoding: 'utf8' }); }
+  try { saida = execFileSync('node', ['scripts/simular_workflow.mjs', path.join('n8n', wf), '--cenario=' + arquivoCenario], { env: { ...process.env, PGDATABASE: TESTE, ...(c._ambiente || {}) }, encoding: 'utf8', maxBuffer: 64 << 20 }); }
   catch (e) { saida = String(e.stdout || '') + String(e.stderr || ''); }
   if (c._depois_sql) {
     const db2 = await conectar(TESTE);
