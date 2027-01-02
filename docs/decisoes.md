@@ -1218,7 +1218,8 @@ Onde foi parar cada código usado antes deste registro.
   A importação continua desligada, como a DEC-255 quer.
 - **Por quê:** vazia, ela vale mais que a do `.env` da imagem, e o código da v2.3.8 não procura banco nenhum.
 - **No ar:** às 16h22 de 31/12/2026, pelo orquestrador, no Dokploy, com menos de 1 minuto parado; o WhatsApp conectou de novo às 16h23.
-- **Pendente:** a prova. A próxima resposta de verdade da assistente tem de aparecer no Chatwoot sem a falha. As 23 já marcadas continuam com a marca.
+- **Provado:** em 01/01/2027, às 17h37, a assistente respondeu uma mensagem de verdade, e os 3 envios dela aparecem no Chatwoot como lidos, sem a falha. Nenhum
+  envio, da assistente ou da clínica, falhou desde a mudança. As 23 já marcadas continuam com a marca.
 - **Descartado:** apontar a variável ao Postgres do Chatwoot (ligaria a importação, que a DEC-255 não quer) e aumentar a espera do Chatwoot (só
   esconderia a causa).
 - **Substitui:** em parte a DEC-255 (a linha sair do Compose).
