@@ -406,6 +406,7 @@ Ao reativar, o painel abre de novo, e a clínica conecta o WhatsApp em Conta ›
 
 Decisões do [registro](../decisoes.md) que valem para esta página. Decisão nova que mexe nesta parte do sistema entra aqui também (DEC-008).
 
+- [DEC-617](../decisoes.md#dec-617) · O aviso ao paciente que não saiu: a tela diz na hora, e a falha do envio vira "Precisa de você" (`sql/372`)
 - [DEC-615](../decisoes.md#dec-615) · O aviso de que a consulta mudou cumprimenta e diz a clínica
 - [DEC-603](../decisoes.md#dec-603) · Resultados abre com 4 respostas; o resto fica em dobras
 - [DEC-553](../decisoes.md#dec-553) · Os "Números que ela não responde" aceitam linha, ponto e vírgula e barra, e cada um precisa do DDD
