@@ -138,7 +138,7 @@ este resumo divergir delas, valem elas. As decisões, uma linha cada, estão no 
 - **Os workflows prontos para o n8n 3** (DEC-540): os 38 publicam na 2.40.5 e na 3.7.9; só o 23 precisou de acerto.
 - **O n8n no ar é o 3.7.9** (DEC-541), desde 31/12/2026, com cerca de 2 minutos fora do ar: a cópia de antes foi apagada no mesmo dia, com o ok do Jean. Os horários estão no [plano](planos/2026-12-31-n8n-3.md).
 - **A resposta que saiu e aparecia como falha no Chatwoot** (DEC-542): a Evolution procurava um banco de exemplo depois de cada envio. A variável da importação voltou ao
-  Compose, vazia, às 16h22. Falta a prova na próxima resposta de verdade.
+  Compose, vazia, às 16h22. Provado em 01/01/2027: a resposta de verdade das 17h37 aparece sem a falha.
 - **A assistente confere o remetente** de cada mensagem do WhatsApp na Evolution antes de atender; sem isso, quem responde é a equipe (DEC-557, `sql/328`).
 - **O aviso de remarcação** sai do banco com os dados da clínica e com o paciente excluído (DEC-555, `sql/327`).
 - **Seis defeitos consertados na rotina "bugs"** (DEC-545 a DEC-550, `sql/317` e `sql/318`), cada um com um teste: duas clínicas apagadas no mesmo dia, a vaga da fila
@@ -153,6 +153,9 @@ este resumo divergir delas, valem elas. As decisões, uma linha cada, estão no 
 
 - **O aviso dos Termos v20** foi às 3 clínicas, mandado à mão pelo Jean, e está registrado (`sql/331`, DEC-501 e DEC-561): a v20 vale para cada uma depois de
   31/01/2027, ou antes, se ela aceitar na faixa do painel.
+- **O n8n 3.7.9 e o Chatwoot 4.21.0 conferidos em uso:** às 17h37, a assistente respondeu uma mensagem de verdade em cerca de 11 segundos. O que ficou provado, e o que
+  ainda não teve ocasião (um lembrete, um pagamento e um pedido pelo formulário), está no [plano do n8n](planos/2026-12-31-n8n-3.md), na seção 3. A cópia antiga do
+  Chatwoot, com conversas de pacientes, foi apagada às 23h21, com o ok do Jean.
 
 ## O projeto no Dokploy (30/12/2026)
 

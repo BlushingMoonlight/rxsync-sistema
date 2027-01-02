@@ -1,0 +1,40 @@
+{
+  "_sobre": "Workflow 20, criar a conta (DEC-602, sql/365): a página de antes, ainda aberta ou guardada no navegador, manda uma versão que não existe e um texto dela: fica gravado o texto de antes, o que a pessoa viu. (antes: psql -c \"UPDATE central_acesso SET usuario = 'jean@exemplo.test' WHERE id = 1\")",
+  "inicio": "Webhook",
+  "mostrar_corpo_http": true,
+  "itens": [
+    {
+      "body": {
+        "acao": "conta_pedir",
+        "dados": {
+          "nome": "Ana Inventada",
+          "email": "Ana@Clinica-Inventada.test",
+          "whatsapp": "(41) 99999-0101",
+          "aceite": true,
+          "versao_termos": "@TERMOS@",
+          "versao_politica": "v29",
+          "aceite_whatsapp": true,
+          "utm_source": "google",
+          "origem": "https://rxsync.com.br/contratar.html?gclid=abc123",
+          "_ua": "não pode passar",
+          "aceite_whatsapp_versao": "2099-01-v9",
+          "aceite_whatsapp_texto": "Texto falso da página"
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-forwarded-for": "200.100.50.25",
+        "user-agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) Safari/604.1"
+      }
+    }
+  ],
+  "seguir": true,
+  "_espera": [
+    "[{\"status\":\"Lead sem aceite\",\"telefone\":\"41999990101\",\"aceite_whatsapp\":\"SIM\",\"texto\":\"Aceito que a RXSync fale comigo pelo WhatsApp, inclusive pela assistente virtual dela.\",\"utm_source\":\"google\",\"_origem\":\"https://rxsync.com.br/contratar.html\",\"modalidade\":\"\",\"codigos\":\"1\",\"ua\":\"Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) Safari/604.1\"}]"
+  ],
+  "_nao_espera": [
+    "Texto falso",
+    "pelo atendimento automático dela"
+  ],
+  "_depois_sql": "SELECT status, telefone, aceite_whatsapp, aceite_whatsapp_texto AS texto, utm_source, _origem, COALESCE(modalidade, '') AS modalidade, (SELECT count(*) FROM conta_codigos WHERE fim = '') AS codigos, (SELECT aceite->>'user_agent' FROM conta_codigos LIMIT 1) AS ua FROM cadastro WHERE cliente_id = 'CLI-001'"
+}

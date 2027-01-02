@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 10 (DEC-493): no ambiente de teste do painel. Esperado: nenhum chamado e nenhum aviso; a execução para com erro, como antes. Dados inventados. (antes: psql -f scripts/cenarios/10_mensagem_nova_dados.sql)",
+  "_sobre": "Workflow 10 (DEC-493): no ambiente de teste do painel. Esperado: quem testa recebe um aviso de que não deu (DEC-586), nenhum chamado e nenhum aviso; a execução para com erro, como antes. Dados inventados. (antes: psql -f scripts/cenarios/10_mensagem_nova_dados.sql)",
   "inicio": "Montar o pedido à IA",
   "itens": [
     {
@@ -56,12 +56,20 @@
   ],
   "_espera": [
     "\"chamados\":null",
-    "a execução para aqui"
+    "a execução para aqui",
+    "Não consegui responder agora. Mande a mensagem de novo"
   ],
   "_nao_espera": [
     "Notificar (IA sem resposta)",
     "Enviar resposta no Chatwoot",
     "Conferir antes de enviar"
   ],
-  "_depois_sql": "SELECT string_agg(concat_ws('|', conversa_id, urgente, motivo, resolvido_em IS NULL), ';' ORDER BY id) AS chamados FROM atendimento_chamados WHERE cliente_id = 'msg-nova'"
+  "_depois_sql": "SELECT string_agg(concat_ws('|', conversa_id, urgente, motivo, resolvido_em IS NULL), ';' ORDER BY id) AS chamados FROM atendimento_chamados WHERE cliente_id = 'msg-nova'",
+  "simular": {
+    "Avisar quem testa": [
+      {
+        "id": 1
+      }
+    ]
+  }
 }

@@ -79,6 +79,6 @@
   },
   "ate": "Só arquivo?",
   "_espera": [
-    "Verificar silêncio humano → Conferir o limite do dia → Dentro do limite do dia? [saída 0] → Só arquivo?"
+    "Verificar silêncio humano → Está calada? [saída 1] → Conferir o limite do dia → Dentro do limite do dia? [saída 0] → Só arquivo?"
   ]
 }

@@ -1,0 +1,103 @@
+{
+  "_sobre": "Workflow 10, Montar (DEC-602): o lembrete saiu há 3 horas só com o nome da clínica, e a pessoa responde. Esperado: primeira = true, para a primeira resposta dizer que o atendimento é automático (antes, o lembrete contava como resposta). Dados inventados.",
+  "inicio": "Montar",
+  "itens": [
+    {}
+  ],
+  "ate": "Montar",
+  "fixos": {
+    "Ler cadastro": [
+      {
+        "cliente_id": "CLI-RUB",
+        "nome_exibicao": "Clínica Inventada",
+        "tipo_negocio": "Clínica médica",
+        "fuso_horario": "America/Sao_Paulo",
+        "saudacao": "Olá! Aqui é a Rúbia, da Clínica Inventada.",
+        "tom_de_voz": "Cordial e direto.",
+        "func_agendamento": "SIM",
+        "func_briefing": "SIM",
+        "recursos": {},
+        "reservio": null
+      }
+    ],
+    "Webhook": [
+      {
+        "body": {
+          "event": "message_created",
+          "message_type": "incoming",
+          "id": 9303,
+          "content": "Dr. Caio, bom dia",
+          "account": {
+            "id": 1
+          },
+          "inbox": {
+            "id": 7701
+          },
+          "conversation": {
+            "id": 5301,
+            "inbox_id": 7701,
+            "meta": {
+              "assignee": null,
+              "sender": {
+                "phone_number": "+5547999990003",
+                "name": "Paciente Inventada"
+              }
+            }
+          },
+          "sender": {
+            "phone_number": "+5547999990003",
+            "name": "Paciente Inventada"
+          }
+        }
+      }
+    ],
+    "Verificar silêncio humano": [
+      {
+        "payload": [
+          {
+            "id": 8001,
+            "message_type": 1,
+            "private": false,
+            "created_at": "@EPOCHH-3@",
+            "content": "Olá, Ana! Aqui é da Clínica Inventada. Passando para lembrar da sua consulta amanhã, às 10:00.",
+            "sender": {
+              "type": "user",
+              "name": "Assistente RXSync"
+            }
+          },
+          {
+            "id": 9303,
+            "message_type": 0,
+            "private": false,
+            "created_at": "@EPOCHH-0@",
+            "content": "Dr. Caio, bom dia"
+          }
+        ]
+      }
+    ],
+    "Resolver mensagem": [
+      {
+        "mensagem_final": "Dr. Caio, bom dia"
+      }
+    ],
+    "Juntar FAQ": [
+      {
+        "faq": ""
+      }
+    ],
+    "Achar pacientes": [
+      {
+        "payload": []
+      }
+    ],
+    "Ler médicos": [
+      {}
+    ]
+  },
+  "_espera": [
+    "\"primeira\":true"
+  ],
+  "_nao_espera": [
+    "assistente virtual"
+  ]
+}

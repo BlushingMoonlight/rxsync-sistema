@@ -30,15 +30,18 @@ stateDiagram-v2
   state "Dados apagados" as Apagado
   state "Excluir agora" as ExcluirAgora
   [*] --> Lead: 20 lead
-  Lead --> Aceite: 20 aceite contratado
-  Lead --> EmTeste: 20 aceite teste
-  Lead --> EmTeste: 20 conta_confirmar (conta nova, DEC-280)
-  EmTeste --> Implantacao: 29 conta_minimo (conta nova, DEC-280)
+  Lead --> EmTeste: 20 conta_confirmar (criar a conta, DEC-280)
+  EmTeste --> Implantacao: 29 conta_minimo (Sobre a clínica)
+  Lead --> Aceite: caminho antigo, até a DEC-301
   Aceite --> Pago: 30 1º pagamento
-  Pago --> Aguardando: 21 manda Entrar no painel
-  EmTeste --> Aguardando: 21 manda Entrar no painel
+  Aceite --> Cancelado: 25 e 31, 30 dias sem pagar (DEC-121)
+  EmTeste --> Pago: 30, pagou antes do go-live
+  Implantacao --> Pago: 30, pagou antes do go-live
+  Pago --> Aguardando: 21 ou 25, falta Sobre a clínica
+  Pago --> Implantacao: 25, falta só conectar
   Aguardando --> Implantacao: 29 conta_minimo (DEC-301)
-  Implantacao --> Ativo: 23 go-live
+  Implantacao --> Ativo: 23 go-live (o teste conta daqui)
+  Ativo --> Ativo: pagou no teste (30 e 25)
   Ativo --> TesteEncerrado: 25 fim do teste
   Ativo --> TesteEncerrado: 29 exclusão confirmada (teste)
   TesteEncerrado --> Ativo: pagou (30 e 25)
@@ -60,7 +63,7 @@ stateDiagram-v2
 
 | Origem | Destino | O que passa |
 |---|---|---|
-| Lead sem aceite | Aceite registrado / Em teste | 20: o aceite grava `_aceite_termos`, `versao_termos` (pela regra do contrato novo do banco, `aceitas_contrato` da `rx_termos_vigente`, DEC-150: a versão que a pessoa viu, se valer; depois da troca para a v7, a v6 recebe 409 "Os Termos mudaram. Recarregue a página" e nada é gravado; versão inventada vira a vigente), IP e data (`data_aceite` como `AAAA-MM-DD HH:MM:SS`, Brasília, desde a DEC-105; e-mail e aviso mostram `dd/mm/aaaa às hh:mm`), só no aceite: o lead não tem data nem IP de aceite (DEC-254, `sql/119`). `modalidade` = `contratado` ou `teste`. `ativo` começa `NAO`. |
+| Lead sem aceite | Aceite registrado / Em teste (caminho antigo, até a DEC-301) | 20: o aceite grava `_aceite_termos`, `versao_termos` (pela regra do contrato novo do banco, `aceitas_contrato` da `rx_termos_vigente`, DEC-150: a versão que a pessoa viu, se valer; depois da troca para a v7, a v6 recebe 409 "Os Termos mudaram. Recarregue a página" e nada é gravado; versão inventada vira a vigente), IP e data (`data_aceite` como `AAAA-MM-DD HH:MM:SS`, Brasília, desde a DEC-105; e-mail e aviso mostram `dd/mm/aaaa às hh:mm`), só no aceite: o lead não tem data nem IP de aceite (DEC-254, `sql/119`). `modalidade` = `contratado` ou `teste`. `ativo` começa `NAO`. |
 | Lead sem aceite | Em teste (conta nova) | 20, `conta_confirmar` (DEC-280, `sql/136`): o código do e-mail certo cria a conta "Em teste", modalidade `teste`, sem plano nem valores, com o `onboarding_status` "Minimo" (o 21 não manda o formulário longo), o aceite do `conta_pedir` (versão, hora, IP e navegador, no cadastro e em `aceites_documentos`, contexto `cadastro_conta`), o `chave_interna`, o dono do painel e a sessão aberta. O CPF ou CNPJ e o endereço de cobrança ficam para o pagar (CP-4). |
 | Lead sem aceite (repetido de uma conta da mesma clínica) | Dados apagados | Central, "Excluir a clínica" (DEC-396, `sql/212` e `sql/213`): com uma conta da mesma clínica (o mesmo telefone, sem o de dígitos todos iguais, ou o mesmo e-mail, pela `rx_cadastro_conta_igual`, que nunca é a clínica interna, DEC-425; o nome não casa sozinho), os dados pessoais saem na hora, como na limpeza do lead parado; a clínica não recebe e-mail e o 31 não pega a linha. Com instância na Evolution, cliente no Asaas ou caixa no Chatwoot, ou sem a conta igual, o lead segue o caminho da clínica de verdade sem o pedido (DEC-205), mas **sem nenhum e-mail**: desde o `sql/233` (DEC-424), quem nunca aceitou os Termos nem criou conta não recebe o "Encerramento da assinatura" (o 04) nem o "Cancelamento concluído" (o 31, pelo nó "Manda e-mail de cancelamento?"). |
 | Em teste (conta nova) | Em implantação | 29, `conta_minimo` (DEC-280): o nome da clínica, o que atende, o endereço e os horários gravam o que o formulário antigo gravava (o 22, que saiu na DEC-472: o conteúdo, a `grade_horarios`, o `numero_whatsapp` da conta, a `instancia_evolution` e o `token_conexao`), com o `onboarding_status` "Concluido". Desde a DEC-301 (`sql/151`), pede também o responsável técnico (o nome, o registro no conselho e a declaração) e grava a aprovação do conteúdo (`aprovacao_conteudo`, `data_aprovacao`, `aprovacao_registro`, a cláusula 9.2); vale também para quem está no meio do cadastro antigo ("Em teste" ou "Aguardando dados", sem o onboarding mandado), que dá ali o WhatsApp da clínica quando não o tem. Daí o 23 faz o go-live. Desde a DEC-335 (`sql/180`), o responsável técnico e a declaração são opcionais (dados, a aprovação fica registrada como antes), e o go-live não espera a aprovação. |
@@ -86,7 +89,7 @@ stateDiagram-v2
 flowchart LR
   C([aba antiga do contratar]) -.->|409 desde a DEC-301| W20[20 Cadastro]
   C2([criar a conta, CP-3]) -->|conta_pedir e conta_confirmar| W20
-  W20 -->|comprovante e o e-mail do cadastro novo ao Jean| MAIL[Resend]
+  W20 -->|o código de 6 dígitos;<br/>sem a Maria, o e-mail do cadastro novo ao Jean| MAIL[Resend]
   W21[21 a cada 10 min] -->|Entrar no painel| MAIL
   PN([painel: Sobre a clínica]) -->|conta_minimo| W29[29 Painel]
   PC([painel: Conectar o WhatsApp]) -->|QR e estado| W23[23 Conexão e go-live]
@@ -102,10 +105,10 @@ flowchart LR
 | `contratar.html` (até a DEC-285) | 20 (`/cadastro`) | O caminho anterior (saiu da página com a DEC-285 e do 20 com a DEC-301: a página antiga aberta recebe 409, "A página de contratar mudou. Recarregue a página para criar a conta.", sem gravar nada; cenário `20_contratar_antigo_recusado`): o lead (etapa 1) e o aceite (`_evento`). Desde a DEC-101 (#70), não há mais a checagem pública do e-mail: pedido com `acao` é recusado, menos as duas do cadastro progressivo (DEC-280); o e-mail repetido é tratado no próprio cadastro. Precisa do cabeçalho `x-rxsync-origem`, do campo-armadilha vazio e de pelo menos 15 s de preenchimento no aceite. |
 | `contratar.html` (o criar a conta, desde a DEC-285) | 20 (`/cadastro`), `conta_pedir` e `conta_confirmar` | DEC-280 e DEC-285 (o contratar manda a Política v30, que a `rx_politica_vigente` do `sql/138` aceita, e o `lembrar` falso) (`sql/136`, `rx_conta`): `conta_pedir` com `{nome, email, whatsapp, aceite, versao_termos, versao_politica, aceite_whatsapp, utm_*, origem}` grava o lead como a etapa 1 ("Lead sem aceite"; o e-mail ao Jean e a fila da Maria iguais) e manda o código de 6 dígitos (15 minutos) só ao e-mail digitado; o WhatsApp que já teve teste recebe "Não deu para começar um teste novo com este WhatsApp." (conferido antes do e-mail, igual para qualquer e-mail, e a recusa conta nos limites); o e-mail que já tem conta recebe a mesma resposta na página e um e-mail que diz isso. `conta_confirmar` com `{email, codigo, lembrar}` cria a conta e devolve a sessão do painel. Saem o comprovante, o "Cadastro concluído" ao Jean e o aviso interno (sem dado pessoal). O código só vai no e-mail (`conta_codigos` guarda o bcrypt), e o 20 não guarda as execuções com erro. |
 | `contratar.html?indicacao=` (o link de indicação, DEC-299) | 20, `conta_pedir` e `conta_confirmar` (`sql/149`) | O código vai junto nos `dados`; a `rx_conta_pedir` o guarda no lead (`cadastro.indicacao_recebida`, o primeiro fica) e a `rx_conta_confirmar` cria a indicação (Em teste ou Para conferir). Só vale com a `indicacao_ligada` ou, no Asaas de testes, da clínica de teste da cobrança; código errado não muda nada nem dá erro. |
-| 20 | `cadastro` | A linha é achada pelo e-mail (o `cliente_id` do navegador só vale se o e-mail bater). Linha nova recebe `CLI-` + o próximo número, escolhido no banco com trava (`rx_cadastro_novo`, `sql/045`, #72): dois cadastros ao mesmo tempo recebem códigos diferentes e o INSERT nunca sobrescreve; o nó "Código da clínica" leva o código gravado para a resposta e os e-mails. Plano e preço saem do servidor (`Essencial` 299 / `Gestao` 599 por mês; anual em 12x ou à vista; a Implantação completa de 999 é opcional, nos dois planos e nas duas modalidades, DEC-182). Campos sensíveis nunca vêm do navegador; linha que já passou da fase inicial não é alterada. |
-| 20 | Resend e 02 | Comprovante da contratação ou do teste e aviso em Vendas (com alerta de CPF/CNPJ que já testou ou documento inválido). |
+| 20 | `cadastro` | A conta é achada só pelo e-mail. Linha nova recebe `CLI-` + o próximo número, escolhido no banco com trava (`rx_cadastro_novo`, `sql/045`, #72): dois cadastros ao mesmo tempo recebem códigos diferentes. A conta nasce sem plano e sem preço; os dois entram no "Escolher o plano" do painel (24, `rx_conta_pagar`, DEC-283). Linha que já passou da fase inicial não é alterada. |
+| 20 | Resend e 02 | O código de 6 dígitos à clínica e o aviso da conta nova em Vendas. |
 | 20 | Resend (ao Jean) | Com a Maria configurada, este e-mail não sai mais (DEC-520, `rx_lead_email_cota`): quem conta ao Jean é ela, e o contato que não chegar a ela em 10 minutos vai pelo e-mail de emergência do 01. O teto de 30 por dia saiu. Sem ela: desde a DEC-254, o cadastro novo (o lead da etapa 1, da primeira vez, e o aceite de quem está na fase inicial) manda um e-mail ao endereço dos alertas da Central (`central_acesso`), com o nome, o telefone, o código e o passo. Desde a DEC-261, também o e-mail, o que a pessoa pediu (o plano e o ciclo), a origem (a campanha), a caixa do WhatsApp e o link da Central: o lead em `central/#leads/c-<código>` (desde o `sql/124`) e, no aceite, a ficha em `central/#clientes/<código>`. Só este e-mail interno leva dado pessoal. |
-| 21 | `cadastro` e Resend | Para `status` Pago ou Em teste, sem token: `token_onboarding`, `onboarding_status = 'Enviado'`, `onboarding_expira` (+7 dias), `status = 'Aguardando dados'` e e-mail. Pula a clínica interna. |
+| 21 | `cadastro` e Resend | Para `status` Pago ou Em teste do caminho antigo, ainda sem o "Entrar no painel": dá a `chave_interna`, marca o `onboarding_status` "Minimo" e manda o e-mail (DEC-301); o pago vai a "Aguardando dados", e o teste segue "Em teste". A conta nova já nasce com o painel e não passa por aqui. Pula a clínica interna. |
 | `onboarding.html` | nenhum (desde a DEC-301) | A página só leva ao painel (sem script). O workflow 22, que recebia o formulário dela, saiu na DEC-472. |
 | painel (e o `conectar.html` até a DEC-301, que hoje só leva ao painel) | 23 (`/conectar`) | A clínica sai da `rx_conexao_achar` (`sql/040`, DEC-094): pelo `token_conexao`, só com o link no prazo (7 dias antes do go-live, 4 horas depois de pedido); pelo token do painel, só `testar` e `whatsapp` (a folga da transição, que aceitava o token da conexão vencido nessas duas, saiu no `sql/041`). Desde a DEC-097: com a sessão do painel (cabeçalho `x-rxsync-painel`, `rx_painel_token`), valem também `qr` e `status` (o botão "Reconectar ou trocar o número" dentro do painel, o nome que os e-mails e avisos do 23 citam desde o pente fino da camada 4, T-04; cenário `23_golive_email_botao_reconectar`); pelo link de conexão, **depois do go-live o código não sai** ("Pode mostrar o código?" → "Responder (só pelo painel)"), só o "conectado". `qr` e `status` (cria a instância na Evolution com o `chatwoot_token`, devolve o QR só com o WhatsApp desconectado), `testar` (ambiente de teste no site) e `whatsapp` (volta a atender pelo WhatsApp; desde a DEC-351, com o WhatsApp fora do ar, a resposta leva `desconectado: true` e diz o caminho: só com o estado real da Evolution, `close` ou `connecting`; o dono reconecta em a tela Hoje, botão "Reconectar" (DEC-352; antes, Conta › WhatsApp da clínica) e, ao conectar, ela volta sozinha; a equipe pede ao dono da conta. O papel vem do `rx_painel_papel` no "Ler cadastros (link)"; cenários `23_voltar_com_whatsapp_caiu`, `23_voltar_com_whatsapp_caiu_equipe` e `23_voltar_evolution_sem_resposta`). O 23 não guarda execuções (nem as que dão certo, nem as com erro). A clínica vem do `token_conexao`. |
 | 23 (`qr`, `status` e `qr_nao_veio`, DEC-243) | Evolution API, painel, Alertas | Sem o código ainda (a Evolution responde só `{"count": 0}` enquanto gera, ou dá erro: o "Pegar QR" segue com o erro, em até 20 segundos), o 23 responde `"status": "gerando"`, nunca um código vazio. O painel continua perguntando a cada 4 segundos; depois de uns 45 segundos sem nenhum código, ele manda `qr_nao_veio` (só o dono, `sql/116`, e só pela sessão do painel: o link de conexão recusa): o "Notificar (código não veio)" manda o alerta ao Jean, e o painel diz à clínica que a RXSync foi avisada e que as mensagens dos pacientes continuam no WhatsApp da clínica. O `conectar.html` (antes do go-live) segue perguntando, sem o aviso. Cenários `23_conexao_painel_qr_gerando`, `23_conexao_painel_qr_nao_veio` e `23_conexao_link_qr_nao_veio_recusado`. |
@@ -142,7 +145,10 @@ flowchart LR
   A & B & C & D --> PG[(Postgres)]
   D --> CWR[Chatwoot<br/>relatórios]
   E --> ASA[Asaas]
-  E -->|pagar o teste| W30[30 /cobrar-agora]
+  E -->|pagar o teste ou<br/>escolher o plano| W30[30 /cobrar-agora]
+  B -->|link de pagamento| W32[32 Asaas da clínica]
+  B -->|com o Reservio| W12[12 Reservio]
+  B -->|aviso ao paciente:<br/>remarcou ou cancelou| CWM[Chatwoot<br/>a conversa dele]
 ```
 
 | Origem | Destino | O que passa |
@@ -164,6 +170,8 @@ flowchart LR
   C --> EN[encerrar: passou o trial_fim]
   C --> RE[reativar ou converter:<br/>status Pago]
   C --> PA[parado: 3 dias sem ir ao ar]
+  C --> CO[contrato do caminho antigo:<br/>sem pagar, avisa no dia 23 e<br/>confere no Asaas no dia 30;<br/>pago e parado, avisa]
+  CO -->|sem pagamento| E31[marca o fim:<br/>o 31 encerra]
   C --> JO[jornada do teste novo:<br/>dia 0 conectar, resumo diário<br/>ou semanal pela clínica]
   C --> AX[avisar exclusão]
   C --> EX[expurgar]

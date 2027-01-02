@@ -99,7 +99,7 @@ flowchart TD
   Q -- não --> S[o 30 cria o cliente e a assinatura no Asaas, como hoje]
   S --> T{o cliente do Asaas é o mesmo de quem indicou?}
   T -- sim --> R
-  T -- não --> U[o 30 lê a primeira cobrança e muda o valor para 85%: PUT /payments/id]
+  T -- não --> U[o 30 põe o pedido desconto_primeira na fila, e o 31 muda a primeira cobrança para 85%]
   U --> V[(indicacoes: valor_primeira, desconto_valor, cobranca_id; o cadastro.asaas_valor fica com o valor cheio)]
   U -- "o Asaas recusou" --> Y[(indicacoes: Para conferir, motivo técnico; a cobrança segue cheia)]
   V --> W[e-mail com o link: primeira mensalidade com 15% de desconto, por indicação]
@@ -279,7 +279,7 @@ flowchart LR
   H[Hoje: Precisa da sua atenção<br/>N indicações para conferir] -->|1 toque| I1[A indicação]
   F[Financeiro: bloco Indicações] -->|"Ver as indicações"| L[Financeiro › Indicações<br/>Para conferir · Em andamento ·<br/>Meses ganhos · Não valeram]
   L -->|1 toque| I1
-  I1 -->|"Vale" ou "Não vale", nível 1, motivo| R[registro e Desfazer até a primeira cobrança]
+  I1 -->|Vale ou Não vale, nível 1, motivo| R[registro e Desfazer até a primeira cobrança]
   FI[Clientes › ficha › Cobrança<br/>bloco Indicação] -->|"Ver as indicações"| L
 ```
 

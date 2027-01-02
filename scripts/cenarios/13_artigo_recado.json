@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 13 (DEC-500): o recado aos pacientes se identifica como a assistente virtual \"da Clínica ...\", pela regra única. (antes: psql -f scripts/cenarios/29_painel_dados.sql -c \"UPDATE cadastro SET plano = 'Gestao', nome_exibicao = 'Clínica Bem Estar' WHERE cliente_id = 'CLI-PNL-A'\")",
+  "_sobre": "Workflow 13 (DEC-500): o recado aos pacientes diz de quem é (\"Aqui é da Clínica ...\"), pela regra única. (antes: psql -f scripts/cenarios/29_painel_dados.sql -c \"UPDATE cadastro SET plano = 'Gestao', nome_exibicao = 'Clínica Bem Estar' WHERE cliente_id = 'CLI-PNL-A'\")",
   "inicio": "Webhook (assistente)",
   "itens": [
     {
@@ -14,7 +14,7 @@
   ],
   "ate": "Achar cliente",
   "_espera": [
-    "se identificando como a assistente virtual da Clínica Bem Estar e ser curto e cordial"
+    "Aqui é da Clínica Bem Estar"
   ],
   "_nao_espera": [
     "virtual de Clínica"

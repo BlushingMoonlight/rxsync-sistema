@@ -16,7 +16,8 @@
           "aceite_whatsapp": true,
           "utm_source": "google",
           "origem": "https://rxsync.com.br/contratar.html?gclid=abc123",
-          "_ua": "não pode passar"
+          "_ua": "não pode passar",
+          "aceite_whatsapp_versao": "2027-01-v2"
         }
       },
       "headers": {
@@ -33,12 +34,12 @@
     "Mandamos um código de 6 dígitos para a•••@clinica-inventada.test",
     "Cadastro novo: CLI-001",
     "Pediu o código do e-mail para criar a conta",
-    "[{\"status\":\"Lead sem aceite\",\"telefone\":\"41999990101\",\"aceite_whatsapp\":\"SIM\",\"utm_source\":\"google\",\"_origem\":\"https://rxsync.com.br/contratar.html\",\"modalidade\":\"\",\"codigos\":\"1\",\"ua\":\"Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) Safari/604.1\"}]"
+    "[{\"status\":\"Lead sem aceite\",\"telefone\":\"41999990101\",\"aceite_whatsapp\":\"SIM\",\"texto\":\"Aceito que a RXSync fale comigo pelo WhatsApp, inclusive pelo atendimento automático dela.\",\"utm_source\":\"google\",\"_origem\":\"https://rxsync.com.br/contratar.html\",\"modalidade\":\"\",\"codigos\":\"1\",\"ua\":\"Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) Safari/604.1\"}]"
   ],
   "_nao_espera": [
     "abc123",
     "não pode passar",
     "\"codigo_id\":1}"
   ],
-  "_depois_sql": "SELECT status, telefone, aceite_whatsapp, utm_source, _origem, COALESCE(modalidade, '') AS modalidade, (SELECT count(*) FROM conta_codigos WHERE fim = '') AS codigos, (SELECT aceite->>'user_agent' FROM conta_codigos LIMIT 1) AS ua FROM cadastro WHERE cliente_id = 'CLI-001'"
+  "_depois_sql": "SELECT status, telefone, aceite_whatsapp, aceite_whatsapp_texto AS texto, utm_source, _origem, COALESCE(modalidade, '') AS modalidade, (SELECT count(*) FROM conta_codigos WHERE fim = '') AS codigos, (SELECT aceite->>'user_agent' FROM conta_codigos LIMIT 1) AS ua FROM cadastro WHERE cliente_id = 'CLI-001'"
 }

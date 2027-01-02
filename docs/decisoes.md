@@ -35,16 +35,36 @@ aqui** (no mesmo PR que a aplica, ou num PR só de documento) e a Issue ou o PR 
 **Como acrescentar uma decisão:** copie o bloco do fim deste arquivo, use o próximo número livre (o de hoje está no parágrafo logo abaixo; a DEC-520 (o mínimo de avisos ao Jean, `sql/298`) e a DEC-519 (três decisões de 11/10 que só estavam nos PRs) e a DEC-518 (os links para o repositório anterior saem dos documentos) e a DEC-517 (a nota fiscal num lugar só, com os campos de 2027, desligada, `sql/297`) e a DEC-516 (assinatura nova sem o Pix Automático, `sql/296`) já entraram; a DEC-515 (a chave contra o e-mail repetido e a chave do Asaas de cada clínica, `sql/293`) já entrou; a DEC-514 (o site sai do `rxsync-website`, sem SQL) já entrou; a DEC-513 (saem os dados que ninguém lê, `sql/290`) já entrou; a DEC-512 (a cópia do banco pelo Compose, `sql/292`) já entrou; a DEC-511 (a cópia do banco a cada 2 dias, `sql/289`) já entrou; a DEC-510 (as peças comuns do painel e da Central, sem SQL) já entrou; a DEC-509 (saem as rotinas de conveniência e as funções que ninguém chama, `sql/288`) já entrou; a DEC-508 (os padrões saem do repositório) já entrou; a DEC-507 (o chat do site fala em "a equipe") já entrou; a DEC-506 (a pergunta a quem apaga a conta no teste) já entrou; a DEC-505 (a agenda de outro sistema: trazer primeiro, o link depois) já entrou; a DEC-504 (quem sai do teste sem pagar é lead, `sql/287`) já entrou; a DEC-503 (o e-mail do próprio sistema não vira aviso e o teste em implantação no resumo do dia) já entrou; a DEC-502 (o teste que encerra desconectado, `sql/286`) já entrou; a DEC-501 (o aviso dos Termos à mão, `sql/284`) já entrou; a DEC-500 ("da Clínica", "do Dr." e "de" nos outros nomes, sem SQL) já entrou; a DEC-499 (o site editado com corte) já entrou; a DEC-497 (o visual institucional do site) já entrou; a DEC-498 (o assistente de gestão chamado pelo nome, sem SQL) já entrou; a DEC-496 (Leads e Clientes em quadro, `sql/285`) já entrou; a DEC-494 (os Termos v19 e a Política v44, `sql/284`) já entrou; a DEC-495 (a consulta sem o cifrão que o n8n troca) já entrou; a DEC-493 (a IA não respondeu: a clínica é chamada, `sql/283`) já entrou; a DEC-488 e a 491, reservadas para trabalhos em paralelo; a DEC-490 (saem do `cadastro` as colunas da chave da contratação antiga, `sql/280`) já entrou; a DEC-492 (os modelos novos da IA por chave, `sql/282`) já entrou, e a DEC-431 e a 433 ficaram vagas; a DEC-466, a 475, a 482 e a 487 entram cada uma com o ok do Jean, e a que já entrou está no índice; a DEC-467 (os textos aprovados e os fatos vão à Maria pela API) já entrou; a DEC-489 (a agenda que volta, na consulta da Maria, `sql/278`), a DEC-486 e a DEC-485 (o CRM dos leads e a API dele com a Maria, `sql/273` a `sql/275`), a DEC-484 e a DEC-483 (a receita numa conta só e desde quando é cliente, `sql/272`) e a DEC-458, a 459 e a 460 (o desenho do CRM dos leads) já entraram; a DEC-481 (o acabamento do painel e do site), a DEC-480 (a grade vazia só com confirmação), a DEC-473 (sai o `/link-pagamento` do 30, `sql/271`), a DEC-472 (sai o workflow 22, `sql/270`), a DEC-471 (os textos sem o gênero errado), a DEC-470 (o lembrete que saiu e "Sem lembrete", `sql/279`), a DEC-465 (o preço conferido antes de ir à Maria), a DEC-464 (o contrato da API e o conferidor da fronteira) e a DEC-463 (quem é cliente, `sql/260`) já entraram; a DEC-462 (os e-mails de dinheiro com a prova do envio, `sql/261`) já entrou; a DEC-461 (as leituras do 10 no Chatwoot tentam de novo, sem SQL) já entrou; a DEC-457 (o aviso à equipe do e-mail do mês grátis, `sql/257`) já entrou; a DEC-456 (a Action sem conexão com o n8n passa a outra máquina, sem SQL) já entrou; a DEC-455 (os avisos do pós-venda à Maria, `sql/256`) já entrou; a DEC-454 (o e-mail do mês grátis a quem indicou, `sql/255`) já entrou; a DEC-453 (os nomes de terceiros também fora do que executa em 5 SQL aplicados) já entrou; a DEC-452 (o limite de 3 avisos da clínica parada e o lead sem o 9, `sql/254`) já entrou; a DEC-451 (o teste que conta da volta da clínica, `sql/253`) já entrou; a DEC-450 (o aviso de clínica parada e a indicação sem o 9, `sql/252`) já entrou; a DEC-449 (os 4 avisos que fazem a Maria escrever, `sql/251`) já entrou; a DEC-448 (o número da assistente com ou sem o 9, `sql/250`) já entrou; a DEC-447 (o `cliente.pagou` ligado, `sql/249`) já entrou; a DEC-446 (testar de um celular que não receba os avisos, e a R-011 só com o Reservio) já entrou; a DEC-445 (o aviso do e-mail da AVX na Central, pelo 41) já entrou; a DEC-444 (os nomes de terceiros fora dos SQL aplicados) já entrou; a DEC-443 (testar de outro celular e as 12 horas) já entrou; a DEC-441 (os avisos do teste à Maria, `sql/248`) já entrou; a DEC-440 (o mini teste avisa a Maria em 30 minutos, `sql/247`) já entrou; a DEC-442 (os textos do lead quente e a configuração no teste) já entrou; a DEC-439 (a API oficial e o iClinic no conhecimento, e o mini teste sem integração inventada) já entrou; a DEC-438 é do PR do "avisada" da Central; a DEC-437 (o segundo arquivo sem leitura e a falha em série, `sql/245`), a DEC-436 (o áudio que não vira texto e o documento ilegível) e a DEC-434 (o áudio no `gpt-transcribe`, `sql/243`) já entraram; a DEC-435 (a leitura de foto e PDF no `gpt-6-luna`, `sql/244`) já entrou; a DEC-433 do #557, a DEC-432 do #556 e a DEC-431 do #554; a DEC-430 (o custo da IA sem nada de fora: o áudio, o documento, o mini teste e a volta da reserva, `sql/240`) já entrou; a DEC-429 (o custo da IA em reais, mostrar e avisar, `sql/239`) já entrou; a DEC-427 e a DEC-428 (o programa de indicação ligado e tirar uma clínica do programa, #450) já entraram; a DEC-426 (o registro do painel só com o que gravou e mudou, e o "Lido" de cada aviso da Central, `sql/235`) já entrou; a DEC-425 (os três defeitos dos Leads: uma clínica, uma linha; a interna nunca é a conta igual; o lead do mesmo telefone só depois do e-mail confirmado, `sql/234`) já entrou; a DEC-424 (o lead sem aceite sem e-mail de encerramento, o "Em teste até" só na clínica em teste, `sql/233`) já entrou; a DEC-423 (a vigia avisa o "sem token" e diz se a volta veio do connect; o simulador com o `queryReplacement` em texto; criar workflow com nova tentativa segura) já entrou; a DEC-422 é do #546; a DEC-421 (o peso do painel: a montagem tira os espaços que não fazem diferença, 41 KB de folga) já entrou; a DEC-420 (a cópia diária do n8n tenta de novo na falha de conexão, como a publicação) já entrou; a DEC-419 (o registro do painel com a tela e os campos do salvar, `sql/231`) já entrou; a DEC-418 (a Política v41: a assistente virtual pode perguntar como a pessoa conheceu a RXSync, `sql/230`) já entrou; a DEC-417 (a origem do lead em palavras na Central: ChatGPT, Google, outro site..., `sql/229`) já entrou; a DEC-414 (sem a caixa do teste, o "Apagar inbox de teste" do 25 e do 31 não roda), a DEC-415 (as travas do limite da consulta do estado pela Maria, `sql/228`) e a DEC-416 (a publicação resistente à falha de conexão: 30 s para conectar e até 8 minutos de novas tentativas) já entraram; a DEC-413 (a consulta do estado pela Maria ligada, `sql/227`) já entrou; a DEC-412 (a exclusão de quem nunca foi ao ar apaga a caixa do WhatsApp achada pela instância, o 25 e o 31) já entrou; a DEC-411 (o cadastro sem a caixa do Chatwoot antes do go-live e as caixas de teste que saíram, `sql/226`) já entrou; a DEC-410 (a Maria pergunta à RXSync o estado de uma clínica ou de um lead, o workflow 49) já entrou; a DEC-409 (a #265 fechada: o Pacote E já tinha saído) já entrou; a DEC-408 (o `llms.txt` do site, a pedido do Jean) já entrou; a DEC-407 (os Leads da Central com o funil inteiro, do lead ao teste e à contratação) já entrou; a DEC-406 (os avisos de e-mail recebido: e-mails diferentes viram avisos separados) já entrou; a DEC-405 (a trava da publicação no banco, um SQL de cada vez) e a DEC-404 (os avisos da Central: o que pede ação fica, o registro vai para o Histórico) já entraram; a DEC-403 (o plano do meio se chama "Gestão" em todo lugar; os Termos v17 e a Política v40, só o nome) já entrou; a DEC-402 (o plano e a situação que a Central mostra: "Gestão" com o acento, "Teste (Gestão)" e "Em teste até dd/mm/aaaa" na clínica em teste) já entrou; a DEC-401 (o "Já troquei no Asaas" na Central, para fechar à mão a falha do e-mail de cobrança que não foi ao Asaas) e a DEC-400 (os nomes e o ícone do painel e da Central na Tela de Início) já entraram; a DEC-399 (as clínicas de teste fora dos totais da Central, uma regra só) já entrou; a DEC-398 (saem o "Fechar o teste ao conectar" e o `whatsapp` do 23) já entrou; a DEC-397 (a falha dada por feita não volta a zero antes de fechar) já entrou; a DEC-396 (excluir pela Central o lead repetido de uma clínica que já tem conta, sem mensagem à clínica) já entrou; a DEC-395 (o primeiro uso da clínica sem agenda em sistema: as consultas já marcadas antes de ir ao ar, quem atende e a duração no mínimo, o passo certo no e-mail e no aviso do teste novo) já entrou, a DEC-394 (a Política v39, o Google Ads fora do site) já entrou; a DEC-393 (a vigia do 23 pede o connect da Evolution uma vez na queda em close sem código, com o token da própria instância) e a DEC-392 (liberar um recurso durante o teste grátis) já entraram; a DEC-391 (sem a reserva do sandbox nos nós Code do Asaas da RXSync: sem o endereço do banco, nada vai ao Asaas) já entrou; a DEC-390 (o nome "Asaas" da credencial do Asaas da RXSync e o resto do sandbox fora dos workflows e do mapa) já entrou; a DEC-388 (o Asaas da RXSync fora do sandbox, #323) já entrou, e a DEC-389 ficou sem uso (era do #429, que fechou); a DEC-387 (a nova tentativa da publicação na falha de rede) já entrou; a DEC-386 (a vigia sem a clínica interna e o lembrete por dia) já entrou; a DEC-385 (a queda geral da vigia sem a clínica que já estava fora e a coleta do 05 com a lista da vigia) já entrou; a DEC-384 (o acabamento da tela das perguntas com o Reservio e o comentário da `rx_painel_token`) já entrou; a DEC-383 (o código da tela das perguntas com o Reservio) já entrou; a DEC-382 (a agenda por médico com o Reservio sem esperar o suporte) e a DEC-381 (a tela das perguntas com o Reservio, o encaixe, #491) já entraram; a DEC-378, a DEC-379 e a DEC-380 (as respostas da proposta de 07/12 da #265, o Pacote F e o `painel_precisa.mjs`) já entraram; a DEC-377 (o Pacote D da #265, o `csp_comum.mjs` do site) já entrou; a DEC-376 (o Pacote C da #265, a `chave_interna`) já entrou; a DEC-375 (as perguntas antes de agendar com o Reservio, o servidor, #220) já entrou; a DEC-374 e a DEC-373 já entraram (#489); a DEC-372 (o horário sem conferência no 13, #488) já entrou; a DEC-371 (as sobras do #479: a grade e a remarcação com o Reservio, #220) e a DEC-370 (o feriado ao criar e os livres sem o "LIMIT 400") já entraram; a DEC-369 (o painel do arrastar para remarcar), a DEC-368 (o assistente de gestão e o serviço do Reservio, #220), a DEC-367 (o refino visual), a DEC-366 (o servidor do aviso do arrastar para remarcar), a DEC-365 (a parte 1 do Reservio, #220), a DEC-364 (os avisos do workflow 10), a DEC-363 (o arrastar para remarcar), a DEC-362 (o Pacote B da #265), a DEC-360 e a DEC-361 já entraram; a DEC-354 e a DEC-356 ficaram sem uso; a DEC-355, a DEC-357 (do #470, o registro e o limite da leitura do orquestrador), a DEC-358 e a DEC-359 já entraram; a DEC-347 ficou sem uso; a DEC-342 é do #450 (indicação); as DEC-295 a DEC-310 são dos PRs da pilha aberta em 08/12/2026 (a DEC-295, a DEC-300, a DEC-305 e a DEC-306 ficaram sem uso), e as DEC-311 a DEC-313, dos consertos do Reservio),
 correspondente.
 
-Os últimos números, cada um com o seu SQL: a DEC-520 (o mínimo de avisos ao Jean, `sql/298`), a DEC-521 (a clínica de teste de volta, `sql/299`), a DEC-522 (o endereço novo da Maria, `sql/300`), a DEC-523 (o e-mail da clínica de teste, `sql/301`), a DEC-525 (o aviso ao Jean pela Maria, ligado, `sql/302`), a DEC-526 (sai o que não é usado com a Maria, `sql/303`) e a DEC-528 (sai o e-mail a quem parou o cadastro e a Política v45, `sql/305`). A DEC-527 (os 18 fatos para a Maria e a prova do GitHub na publicação), a DEC-529 (a publicação na Maria só com a prova do GitHub) e a DEC-533 (a fronteira fechada, com a prova de quem envia) não têm SQL. A DEC-530 (a saída atrasada só apaga o que é de antes) é o `sql/307`; a DEC-534 (a Política v46), o `sql/310`; a DEC-535 (o 400 e o 409 da Maria só com o erro dela, e a conduta no manual dela), o `sql/311`. A DEC-536 (o pedido do código espera a limpeza) é o `sql/312`; a DEC-537 (o código da clínica passa do 999), o `sql/313`; a DEC-538 (uma conta de teste por WhatsApp, também no mesmo instante), o `sql/314`. A DEC-539 (a Política v47, com os 12 meses do cadastro não concluído) é o `sql/315`. A DEC-532 (a limpeza aos 30 dias) não entrou, e o `sql/309` fica vago. A DEC-524 está reservada a outro PR. A DEC-540 (os workflows prontos para o n8n 3) não tem SQL. A DEC-541 (a troca para o n8n 3: o caminho e as variáveis) não tem SQL. A DEC-542 (a variável da importação na Evolution fica vazia) não tem SQL. A DEC-552 (o motivo da falha) é o `sql/319`, e a DEC-553 (o WhatsApp em Hoje e os números bloqueados), o `sql/320`; a DEC-551 e a DEC-554 não têm SQL. A DEC-545 (as duas clínicas na mesma rodada), a DEC-546 (a vaga que dá para marcar), a DEC-549 (o lembrete de quem acabou de remarcar) e a DEC-550 (a taxa paga conta uma vez) não têm SQL; a DEC-547 (a remarcada pela equipe lembra de novo) é o `sql/317`, e a DEC-548 (o excluído sai da fila da API), o `sql/318`. A DEC-555 (o aviso de remarcação sai com os dados da clínica) é o `sql/327`. A DEC-556 (o conector de leitura com o login do n8n) não tem SQL. A DEC-557 (o remetente conferido na Evolution) é o `sql/328`. Os outros números da DEC-543 à DEC-562 estão reservados à manutenção de 31/12/2026, como o `sql/319` ao 329. A DEC-567 (o mesmo horário no mesmo instante) é o `sql/321`, e a DEC-568 (o Reservio sem resposta), o `sql/322`. A DEC-571 (a cópia do n8n no ramo dela) não tem SQL. A DEC-569 (o nome da clínica é só um nome) é o `sql/332`. A DEC-573 (o limite da entrada por IP) é o `sql/341`. A DEC-570 (bloquear a entrada de uma clínica) é o `sql/333`. A DEC-574 (o Google longe do aparelho de entrada) não tem SQL, e a DEC-575 (o limite do dia por conversa) é o `sql/342`. A DEC-576 (a senha recente antes de os dados saírem) é o `sql/343`. A DEC-578 (a confirmação conferida no assistente de gestão) não tem SQL. A DEC-577 (o link de pagamento só do dono) é o `sql/344`. A DEC-606 (a reserva no próprio Claude) é o `sql/376`, e a DEC-607 (o mini teste no Claude), o `sql/377`. A DEC-611 (o custo da IA das clínicas) é o `sql/371`; da DEC-579 à DEC-614, os números estão reservados às frentes abertas em 01/01/2027. O próximo número livre é a **DEC-615** (a DEC-572 ficou vaga).
+Os últimos números, cada um com o seu SQL: a DEC-520 (o mínimo de avisos ao Jean, `sql/298`), a DEC-521 (a clínica de teste de volta, `sql/299`), a DEC-522 (o endereço novo da Maria, `sql/300`), a DEC-523 (o e-mail da clínica de teste, `sql/301`), a DEC-525 (o aviso ao Jean pela Maria, ligado, `sql/302`), a DEC-526 (sai o que não é usado com a Maria, `sql/303`) e a DEC-528 (sai o e-mail a quem parou o cadastro e a Política v45, `sql/305`). A DEC-527 (os 18 fatos para a Maria e a prova do GitHub na publicação), a DEC-529 (a publicação na Maria só com a prova do GitHub) e a DEC-533 (a fronteira fechada, com a prova de quem envia) não têm SQL. A DEC-530 (a saída atrasada só apaga o que é de antes) é o `sql/307`; a DEC-534 (a Política v46), o `sql/310`; a DEC-535 (o 400 e o 409 da Maria só com o erro dela, e a conduta no manual dela), o `sql/311`. A DEC-536 (o pedido do código espera a limpeza) é o `sql/312`; a DEC-537 (o código da clínica passa do 999), o `sql/313`; a DEC-538 (uma conta de teste por WhatsApp, também no mesmo instante), o `sql/314`. A DEC-539 (a Política v47, com os 12 meses do cadastro não concluído) é o `sql/315`. A DEC-532 (a limpeza aos 30 dias) não entrou, e o `sql/309` fica vago. A DEC-524 está reservada a outro PR. A DEC-540 (os workflows prontos para o n8n 3) não tem SQL. A DEC-541 (a troca para o n8n 3: o caminho e as variáveis) não tem SQL. A DEC-542 (a variável da importação na Evolution fica vazia) não tem SQL. A DEC-552 (o motivo da falha) é o `sql/319`, e a DEC-553 (o WhatsApp em Hoje e os números bloqueados), o `sql/320`; a DEC-551 e a DEC-554 não têm SQL. A DEC-545 (as duas clínicas na mesma rodada), a DEC-546 (a vaga que dá para marcar), a DEC-549 (o lembrete de quem acabou de remarcar) e a DEC-550 (a taxa paga conta uma vez) não têm SQL; a DEC-547 (a remarcada pela equipe lembra de novo) é o `sql/317`, e a DEC-548 (o excluído sai da fila da API), o `sql/318`. A DEC-555 (o aviso de remarcação sai com os dados da clínica) é o `sql/327`. A DEC-556 (o conector de leitura com o login do n8n) não tem SQL. A DEC-557 (o remetente conferido na Evolution) é o `sql/328`. Os outros números da DEC-543 à DEC-562 estão reservados à manutenção de 31/12/2026, como o `sql/319` ao 329. A DEC-567 (o mesmo horário no mesmo instante) é o `sql/321`, e a DEC-568 (o Reservio sem resposta), o `sql/322`. A DEC-571 (a cópia do n8n no ramo dela) não tem SQL. A DEC-569 (o nome da clínica é só um nome) é o `sql/332`. A DEC-573 (o limite da entrada por IP) é o `sql/341`. A DEC-570 (bloquear a entrada de uma clínica) é o `sql/333`. A DEC-574 (o Google longe do aparelho de entrada) não tem SQL, e a DEC-575 (o limite do dia por conversa) é o `sql/342`. A DEC-576 (a senha recente antes de os dados saírem) é o `sql/343`. A DEC-578 (a confirmação conferida no assistente de gestão) não tem SQL. A DEC-577 (o link de pagamento só do dono) é o `sql/344`. A DEC-595 (quem faltou não recebe pesquisa nem convite) não tem SQL, como a DEC-596 (cancelar diz que o paciente não é avisado) e a DEC-598 (a Agenda de quem tem muitas consultas). A DEC-597 ("Confirmou" pela equipe) e a DEC-599 (os horários livres da consulta nova) são o `sql/361`. A DEC-600 (avisar o paciente do cancelamento) é o `sql/362`, e a DEC-601 (convidar quem faltou a remarcar), o `sql/363`. A DEC-602 (sem "assistente virtual") é o `sql/365` e o `sql/366`, a DEC-603 (Resultados com 4 respostas) não tem SQL, e a DEC-604 (a clínica que está parando) é o `sql/364`. A DEC-605 (a comparação com outras empresas no site) não tem SQL. A DEC-606 (a reserva no próprio Claude) é o `sql/376`, e a DEC-607 (o mini teste no Claude), o `sql/377`. A DEC-611 (o custo da IA das clínicas) é o `sql/371`. A DEC-580 (a conversa de teste antes de conectar) e a DEC-581 (criar a conta em 4 passos) não têm SQL. A DEC-582 (em que passo a conta parou) é o `sql/345`. O próximo número livre é a **DEC-615** (a DEC-572 ficou vaga; a 583, a 584 e as 590 a 594 são de reservas de 01/01/2027 e ficam vagas se não forem usadas).
 
 ## Índice
 
 | Nº | Assunto | Situação | Código antigo |
 |---|---|---|---|
 | **Jeito de trabalhar** | | | |
+| [DEC-589](#dec-589) | A prova fixa da assistente: as mesmas 40 conversas inteiras, só com o Claude, antes de trocar o modelo ou as instruções | vigente | DEC-432 (completa) |
+| [DEC-588](#dec-588) | Os acertos do treino da assistente: ao passar para a equipe diz quando ela volta e não deixa pergunta aberta; aceita "este número"; a agenda além do limite "ainda não abriu" | vigente | DEC-307 (completa) |
+| [DEC-582](#dec-582) | A Central diz em que passo do começo a conta nova parou (`sql/345`) | vigente | DEC-304 e DEC-504 (completa) |
+| [DEC-581](#dec-581) | Criar a conta diz os 4 passos, oferece lembrar o aparelho e explica o código vencido | vigente | DEC-285 (completa) |
+| [DEC-580](#dec-580) | No primeiro acesso, a conversa de teste antes de conectar; o que a pessoa escreve fica guardado; o opcional numa dobra; a ajuda pelo chat | vigente | DEC-285 e DEC-352 (completa) |
 | [DEC-611](#dec-611) | O custo da IA das clínicas: o texto fixo igual entre as mensagens e guardado por 1 hora, a espera de 10 segundos e o consumo por clínica (`sql/371`) | vigente | DEC-321, DEC-430 (completa) |
 | [DEC-607](#dec-607) | O teste ao vivo do site no Claude Haiku 5.5, com o Sonnet 5.6 de reserva; a OpenAI sai do site (`sql/377`) | vigente | DEC-492 (substitui no mini teste) |
 | [DEC-606](#dec-606) | A reserva do Claude é outro modelo do Claude; a OpenAI fica só com o áudio, a foto e o PDF; sem crédito ou com a chave recusada, a IA para com aviso e a equipe é chamada (`sql/376`) | vigente | DEC-321, DEC-332 e DEC-492 (substitui na reserva) |
+| [DEC-579](#dec-579) | A clínica pode conectar o WhatsApp antes de lançar a agenda, com a marcação desligada até ela ligar; a importação por arquivo e o "Conectar o WhatsApp" à mão | vigente | DEC-395 (em parte) |
+| [DEC-587](#dec-587) | Com a assistente calada, a urgência continua sendo lida: volta para ela, ou avisa a equipe quando a clínica já está na conversa | vigente | DEC-272 e DEC-307 (completa) |
+| [DEC-604](#dec-604) | A Central mostra a clínica que está parando de usar, com três sinais, sem nota e sem mensagem à clínica | vigente | DEC-399 (usa) |
+| [DEC-603](#dec-603) | Resultados abre com 4 respostas; os outros números e os gráficos ficam em dobras | vigente | DEC-139 (completa) |
+| [DEC-602](#dec-602) | "Assistente virtual" sai de tudo: a assistente é "o atendimento automático da clínica" na primeira resposta, e o aviso diz só "Aqui é da clínica" | vigente | DEC-282, DEC-307, DEC-500 (mudam o texto) |
+| [DEC-601](#dec-601) | Quem faltou pode receber, no dia seguinte, um convite para remarcar: a clínica liga, e vai uma vez por falta | vigente | DEC-022, DEC-595 (completa) |
+| [DEC-600](#dec-600) | Ao cancelar, a equipe pode avisar o paciente no WhatsApp: a caixa vem desmarcada, e o texto aparece antes | vigente | DEC-366, DEC-596 (completa) |
+| [DEC-599](#dec-599) | A consulta nova mostra os horários livres do dia, acha o paciente ao digitar e abre pelo horário vazio do calendário | vigente | DEC-366, DEC-370 (completa) |
+| [DEC-598](#dec-598) | A Agenda de quem tem mais de 500 consultas em 90 dias mostra sempre as de hoje e as próximas | vigente | — |
+| [DEC-597](#dec-597) | A equipe vê quem não confirmou a consulta de amanhã e marca "Confirmou", "Chegou" e "Faltou" na própria linha | vigente | DEC-470 (completa) |
+| [DEC-596](#dec-596) | Cancelar pelo painel diz que o paciente não é avisado e traz o WhatsApp dele | vigente | DEC-366 (completa) |
+| [DEC-586](#dec-586) | O silêncio que a clínica encontra ao testar se explica: uma frase fixa ao celular dos avisos e ao número autorizado (até 1 a cada 7 dias), e a falha da IA no teste do painel | vigente | DEC-446, DEC-493 e DEC-498 (completa) |
+| [DEC-605](#dec-605) | O site compara a RXSync com outras empresas pelo nome, só com o que elas publicam, com link e data (guia 17) | vigente | DEC-029 e DEC-172 (em parte) |
+| [DEC-595](#dec-595) | Quem a equipe marcou como "Faltou" não recebe a pesquisa, o convite do Google nem o aviso de retorno daquela consulta | vigente | DEC-025 a DEC-027 (completa) |
+| [DEC-585](#dec-585) | A assistente da clínica lembra da conversa de agora inteira (até 60 mensagens do Chatwoot e 8 mil letras), e não só dos 10 últimos balões | vigente | DEC-575 (completa) |
 | [DEC-577](#dec-577) | O link de pagamento da clínica só o dono muda (`sql/344` e o painel) | vigente | DEC-115 (completa) |
 | [DEC-578](#dec-578) | O assistente de gestão só muda algo depois do "Confirma?", conferido pelo sistema; até 10 recados por dia; o link de pagamento do tipo fora da API; a planilha das conversas só com texto | vigente | DEC-148 e DEC-209 (completa) |
 | [DEC-576](#dec-576) | A Central pede a senha de novo antes de os dados de uma clínica saírem (`sql/343`) | vigente | DEC-095 (completa) |
@@ -640,6 +660,83 @@ Onde foi parar cada código usado antes deste registro.
 
 ## Jeito de trabalhar
 
+### DEC-589
+**A prova fixa da assistente: 40 conversas inteiras antes de trocar o modelo**
+- **Data:** 01/01/2027.
+- **Contexto:** o ensaio da DEC-432 dá nota a uma resposta só, e gasta as duas contas. As falhas que o treino achou aparecem no meio da conversa.
+- **Decisão:** o `scripts/ia_prova.mjs` roda sempre as mesmas 40 conversas inventadas (`scripts/ia_prova/`), de ponta a ponta: o pedido sai do 10 e do 08, as ferramentas rodam num banco descartável, e o WhatsApp e o Chatwoot são simulados. Ele confere o que ficou gravado (a consulta, o nome, o telefone, o aviso à equipe) e o que foi dito, por regra escrita, sem outra IA.
+  - **Passa** com todas as de urgência certas e no máximo 2 falhas nas outras, por volta.
+  - **Quando:** antes de trocar o modelo e depois de mudança grande nas instruções. À mão, na Action "Ensaio dos modelos da IA", que agora começa por ela. Só usa a conta do Claude.
+  - **Custo:** cerca de US$ 2,30 por volta no Sonnet, com teto. O `--estimar` diz o valor sem chamar nada.
+- **Por quê:** a mesma prova, com a mesma régua, diz se o modelo novo faz o que o de hoje faz.
+- **Descartado:** um paciente feito por IA (a conversa muda a cada vez, e a comparação perde o sentido) e rodar em todo PR (gasta).
+- **Substitui:** nenhuma; completa a DEC-432, cuja comparação continua disponível.
+- **Situação:** vigente. Conferida sem gastar, com as respostas vindas de fora (`--ponte`); ainda não rodou com a API.
+- **Código antigo:** não tem.
+
+### DEC-588
+**Os acertos que o treino da assistente mostrou**
+- **Data:** 01/01/2027.
+- **Contexto:** 219 conversas inventadas, lidas uma a uma, mostraram as mesmas falhas pequenas.
+- **Decisão** (10, sem SQL):
+  - **ao passar para a equipe:** fora do horário, diz em que dia e hora a equipe volta, sem prometer hora de resposta; não oferece horário nem termina com pergunta. No pedido de consulta sem dia nem período, pergunta isso uma vez antes de passar;
+  - **o telefone:** quem diz "é este mesmo" não precisa digitar. A IA manda a palavra `este`, e o sistema grava o número do WhatsApp da conversa. Só vale quando a pessoa disse; o uso automático do número continua sendo o do recurso de reconhecer o paciente;
+  - **a data além do limite da agenda:** "a agenda desse período ainda não abriu", e não "não há horário";
+  - **a urgência:** sem pergunta no fim, e o telefone de urgência não sai de novo quando já está no texto da clínica;
+  - **o que a Maria sabe:** três respostas novas, R-055 (o painel no celular), R-056 (onde ficam as conversas) e R-057 (um número só recebe o aviso de urgência), tiradas do código e da Política no ar.
+- **Descartado:** dizer, no meio da urgência, o que houve com a consulta: o texto de urgência é o da clínica, sem frase nova.
+- **Substitui:** nenhuma; completa a DEC-307.
+- **Situação:** vigente.
+- **Código antigo:** não tem.
+
+### DEC-582
+**A Central diz em que passo do começo a conta nova parou**
+- **Data:** 01/01/2027.
+- **Contexto:** o banco sabia quando a conta nascia e quando ia ao ar, e mais nada no meio. Para descobrir onde a clínica tinha parado, era preciso perguntar a ela ou ler registros.
+- **Decisão:**
+  - **dois marcos novos** na `cadastro_marcos` (`sql/345`): `agenda` (chegou a "As consultas já marcadas") e `codigo` (viu o código ou o QR do WhatsApp). O painel avisa pelo `tour_marcar` do 29, que já existia, uma vez cada um, sem dado da clínica. Nunca da clínica interna nem de quem já foi ao ar;
+  - **o selo no cartão,** em Leads, na coluna "Criou a conta": "Só criou a conta", "Preencheu o cadastro", "Parou na agenda", "Parou no WhatsApp" (pediu o código) ou "Viu o código". O "há N dias" do cartão continua igual.
+- **Não muda:** a conta que ainda não conectou continua em Leads, e não em Clientes (DEC-496).
+- **Limite:** as contas de antes não têm os dois marcos; delas, o selo diz o que o cadastro já mostrava.
+- **Por quê:** a ajuda certa depende do passo: quem parou na agenda precisa de uma coisa, e quem viu o código e não conectou, de outra.
+- **Substitui:** nenhuma. Completa a DEC-304 e a DEC-504.
+- **Situação:** vigente.
+- **Código antigo:** não tem.
+- **Origem:** pesquisa do começo na RXSync, com o ok do Jean em 01/01/2027.
+- **Mapa:** [central](mapa/central.md), [banco](mapa/banco.md)
+
+### DEC-581
+**Criar a conta diz os 4 passos, oferece lembrar o aparelho e explica o código vencido**
+- **Data:** 01/01/2027.
+- **Contexto:** a página dizia 3 passos, e desde a DEC-395 são 4. Quem fechava a aba do painel no primeiro dia precisava de outro código no e-mail, porque a conta nascia sem a escolha de lembrar o aparelho. E o código vencido dizia só "Peça outro", com o botão ainda em espera.
+- **Decisão:**
+  - os passos são **Conta, Clínica, Agenda e WhatsApp**, iguais aos do painel;
+  - **"Lembrar este aparelho (até 90 dias)"** na tela do código, a mesma caixa da entrada do painel, desmarcada. O servidor já aceitava (`lembrar` no `conta_confirmar`), e a Política já descreve;
+  - **código vencido:** o campo esvazia, a página lembra que ele vale por 15 minutos, e "Mandar outro código" aparece na hora.
+- **Descartado:** marcar a caixa sozinha (o computador pode ser de outra pessoa).
+- **Substitui:** nenhuma. Completa a DEC-285.
+- **Situação:** vigente.
+- **Código antigo:** não tem.
+- **Origem:** pesquisa do começo na RXSync, com o ok do Jean em 01/01/2027.
+- **Mapa:** [painel-novo](mapa/painel-novo.md)
+
+### DEC-580
+**A conversa de teste antes de conectar, e o que a pessoa escreve fica guardado**
+- **Data:** 01/01/2027.
+- **Contexto:** no primeiro acesso, a clínica só via a assistente responder depois de conectar o WhatsApp dela, o passo que mais pede confiança. Quem parava no meio de "Sobre a clínica" perdia o que tinha escrito. O responsável técnico, opcional desde a DEC-335, ocupava a tela como se fosse obrigatório. E o "Preciso de ajuda" abria um e-mail.
+- **Decisão:**
+  - **uma tela a mais, que dá para pular:** "Veja a assistente responder", entre "Sobre a clínica" e "As consultas já marcadas". "Testar a assistente" abre a conversa de teste de sempre (23 `testar`), noutra aba; "Agora não" segue;
+  - **o que a pessoa escreve em "Sobre a clínica" fica guardado** ao sair de cada campo, na própria conta (24 `salvar`), e não no aparelho. O "Continuar" confere tudo, como antes;
+  - **o responsável técnico numa dobra,** "Responsável técnico (opcional)", aberta quando já há resposta ou quando falta algo nela. O texto da declaração não muda;
+  - **"Preciso de ajuda" abre o chat do site** (`/?suporte=1`), noutra aba.
+- **Por quê:** quem vê a assistente responder com os dados da própria clínica tem motivo para conectar.
+- **Descartado:** guardar o rascunho no aparelho (a Política descreve o que fica nele) e exigir a conversa antes de seguir.
+- **Substitui:** nenhuma. Completa a DEC-285 e a DEC-352; muda o destino do "Preciso de ajuda" (Q-CP3-2).
+- **Situação:** vigente.
+- **Código antigo:** não tem.
+- **Origem:** pesquisa do começo na RXSync, com o ok do Jean em 01/01/2027.
+- **Mapa:** [painel-novo](mapa/painel-novo.md), [funcionalidades](mapa/funcionalidades.md)
+
 ### DEC-611
 **O custo da IA das clínicas: o texto fixo guardado de verdade, a espera de 10 segundos e o consumo por clínica**
 - **Data:** 01/01/2027, a pedido do dono: gastar menos com a IA, sem perder qualidade.
@@ -663,6 +760,232 @@ Onde foi parar cada código usado antes deste registro.
   movimento, a hora pode custar um pouco mais que os 5 minutos; a `ia_uso_clinica` mostra, e a troca é uma linha no 08.
 - **Descartado:** trocar o modelo que responde (é decisão do dono, com a comparação); encurtar as instruções (mudaria a qualidade);
   tirar a segunda pergunta à IA quando ela repete a pergunta (protege a conversa e é rara).
+### DEC-579
+**A clínica pode conectar o WhatsApp antes de lançar a agenda**
+- **Data:** 01/01/2027.
+- **Contexto:** o passo "As consultas já marcadas" (DEC-395) protege do horário duplo, mas virou uma barreira: das poucas contas novas, todas pediram o código do WhatsApp antes de o passo existir, e nenhuma depois. A tela só ensinava a lançar uma por vez ou por fotos, sem citar a importação por arquivo (DEC-093, DEC-328), e o "Conectar o WhatsApp" ficava só em Hoje.
+- **Decisão:**
+  - **uma resposta a mais na pergunta:** "Sim, mas quero conectar agora". O painel desliga o "Agendamento pela assistente" (`func_agendamento`, que já existia) antes do código e só segue com isso gravado. A assistente responde as dúvidas e passa o pedido de consulta para a equipe. A tela diz que os 7 dias grátis já começam a contar;
+  - **a volta:** no teste grátis, com a marcação desligada, Hoje mostra "A assistente ainda não marca consultas" no lugar do cartão do teste, com "Ligar a marcação" (que confirma antes) e "Abrir a agenda". Depois do teste, a chave desligada é escolha da clínica, e nada aparece. Responder "já lancei" ou "a agenda está vazia" antes de conectar deixa a marcação ligada;
+  - **lançar** mostra os três caminhos: importar por arquivo (.ics ou CSV), uma por uma e fotos por e-mail;
+  - **no painel aberto para lançar,** uma faixa com "Conectar o WhatsApp" em toda tela, fora Hoje, que já diz;
+  - **o 10, com o agendamento desligado:** a assistente pergunta o que faltar (nome, atendimento, dia e período) e chama a `acionar_equipe`. Antes, mandava a pessoa falar com a equipe "pelos canais informados", que são a própria conversa. Vale para toda clínica com a chave desligada.
+- **Por quê:** a clínica vê a assistente funcionando no mesmo dia, sem o risco de ela oferecer um horário ocupado.
+- **Descartado:** tirar o passo da agenda (volta o horário duplo) e ligar a marcação sozinha depois da importação (só a clínica sabe se a agenda está completa).
+- **Substitui:** a DEC-395 em parte (lançar deixa de ser obrigatório antes de conectar).
+- **Situação:** vigente.
+- **Código antigo:** não tem.
+- **Origem:** pesquisa do começo na RXSync, com o ok do Jean em 01/01/2027.
+- **Mapa:** [painel-novo](mapa/painel-novo.md), [funcionalidades](mapa/funcionalidades.md), [atendimento](mapa/atendimento.md)
+
+### DEC-587
+**Com a assistente calada, a urgência continua sendo lida**
+- **Data:** 01/01/2027.
+- **Decisão** (10, sem SQL): no silêncio, o "Conferir urgência" lê o que a pessoa escreveu desde a última resposta, com o modelo mais barato (Claude Haiku 5.5), e devolve uma palavra:
+  - **urgência nova**, com o pedido já com a equipe: a conversa volta para a assistente, que segue a seção URGÊNCIA de sempre (o aviso à equipe e o texto da clínica);
+  - **já orientada, e insiste** (duvida, quer esperar ou marcar no lugar): ela retoma a orientação, no máximo duas vezes em 12 horas, sem marcar, sem perguntar e sem orientar o que fazer além do 192;
+  - **já orientada, e piorou** (conta a piora ou um sinal novo): é urgência nova, não repetição, e a assistente volta também depois das duas, até mais quatro vezes em 12 horas. Insistir sem piora continua calado depois de duas;
+  - **a clínica já está na conversa:** ela segue calada, e só a equipe recebe o aviso, no máximo uma vez por hora e nunca com a clínica escrevendo naquele momento (5 minutos);
+  - **todo o resto** continua em silêncio. O "ok" e o "oi" nem são lidos.
+- **Se a conferência não responder** depois de 3 tentativas, a execução falha de propósito: fica guardada, e a falha abre na Central.
+- **Custo:** menos de um décimo de centavo por mensagem lida, gravado na `ia_uso` (origem 10); não conta na franquia. O áudio já chega transcrito; a foto sem texto segue o caminho dela (DEC-272).
+- **A medida** (frases e conversas inventadas, no plano do Claude): 60 de 60 urgências e nenhum alarme falso em 100 mensagens comuns. Em 113 mensagens de quem já tinha sido orientado, nenhuma piora ficou sem ser vista.
+- **Descartado:** uma segunda conferência em toda mensagem (gasta sem ganho: no treino, com ela respondendo, nenhuma urgência passou), e uma lista de palavras (não reconhece a frase escrita de outro jeito).
+- **Substitui:** nenhuma; completa a DEC-272 e a DEC-307.
+- **Situação:** vigente.
+- **Código antigo:** não tem.
+- **Origem:** o treino da assistente de 01/01/2027, com o ok do Jean no mesmo dia.
+- **Mapa:** [atendimento](mapa/atendimento.md), [funcionalidades](mapa/funcionalidades.md)
+
+### DEC-604
+**A Central mostra a clínica que está parando de usar**
+- **Data:** 01/01/2027.
+- **Decisão** (`sql/364` e o `rxsync-website`): a ficha da clínica que já é cliente e está no ar há 14 dias ou mais traz o cartão "A clínica está usando?", com três fatos: a última entrada no painel, as consultas marcadas nos últimos 14 dias contra os 14 de antes, e o WhatsApp. Em Hoje da Central entra a clínica com queda nas consultas (pede atenção) ou sem ninguém no painel há 14 dias (só informação). O WhatsApp fora continua na linha dele.
+- **Quando conta como queda:** caiu para a metade ou menos, e só com 6 ou mais consultas antes e 28 dias no ar. Bloqueio da agenda e consulta importada não contam.
+- **Por quê:** a clínica que cancela costuma parar de usar antes; o Jean vê a tempo de conversar.
+- **Descartado:** uma nota de 0 a 100 (esconde o motivo) e qualquer mensagem automática à clínica.
+- **A prova:** `scripts/cenarios/04_clinica_parando_sql364_teste.sql`.
+- **Situação:** vigente.
+- **Código antigo:** não tem.
+- **Origem:** pesquisa de melhorias de 01/01/2027, com o ok do Jean no mesmo dia.
+- **Mapa:** [central](mapa/central.md), [banco](mapa/banco.md), [funcionalidades](mapa/funcionalidades.md)
+
+### DEC-603
+**Resultados abre com 4 respostas**
+- **Data:** 01/01/2027.
+- **Decisão** (o 24 e o `rxsync-website`, sem SQL): a tela abre com 4 números e o gráfico por dia. O 24 passa a devolver `respostas`: quantas consultas a assistente marcou fora do horário de atendimento, e, dos pacientes que receberam o aviso de retorno ou um convite, quantos marcaram em até 14 dias. Os outros números, os outros gráficos, as mensagens do plano e as conquistas ficam em dobras, na mesma tela; a das mensagens do plano já vem aberta a partir de 80% do limite.
+- **Por quê:** eram mais de dez números do mesmo tamanho, e a dona da clínica quer saber primeiro o que a assistente resolveu.
+- **Descartado:** o valor em reais (fica para decisão do Jean: a maioria das clínicas não tem o preço da consulta cadastrado).
+- **A prova:** `24_indicadores_respostas.json` e, no site, `painel_chegou_faltou.mjs`.
+- **Situação:** vigente.
+- **Código antigo:** não tem.
+- **Origem:** pesquisa de melhorias de 01/01/2027, com o ok do Jean no mesmo dia.
+- **Mapa:** [painel](mapa/painel.md), [painel novo](mapa/painel-novo.md), [funcionalidades](mapa/funcionalidades.md)
+
+### DEC-602
+**"Assistente virtual" sai de tudo**
+- **Data:** 01/01/2027.
+- **Decisão** (`sql/365` e `sql/366`; o 10, o 11, o 13, o 14, o 40, o `maria/conhecimento.md` e o `rxsync-website`): a frase "assistente virtual" não aparece mais em nenhuma mensagem, tela ou página.
+  - **Primeira resposta:** "Oi, aqui é o atendimento automático da Clínica X." ou, com o nome da "Primeira mensagem", "Oi, aqui é a Rúbia, do atendimento automático da Clínica X." O código garante: se a IA disser só o nome, entra a apresentação pronta; se copiar "assistente virtual" da saudação antiga da clínica, a frase é trocada antes de sair.
+  - **Lembrete:** "Aqui é da Clínica X." para quem já falou com a assistente. Para quem nunca falou (a consulta que a equipe marcou, ou a importada), "Aqui é o atendimento automático da Clínica X.", porque é a primeira mensagem dela (cláusula 6.3 dos Termos).
+  - **Vaga da lista de espera, pesquisa e convites:** "Aqui é da Clínica X.".
+  - **Quem responde a um aviso:** recebe a apresentação na primeira resposta. Antes, o aviso das últimas 12 horas contava como resposta, e a pessoa ficava sem saber.
+- **O que não muda:** nenhum texto diz que é uma pessoa; a quem pergunta, ela diz que é o atendimento automático, não uma pessoa.
+- **A caixa do WhatsApp do site** (`sql/365`, o 40 e o 41), aprovada pelo Jean em 01/01/2027: "Aceito que a RXSync fale comigo pelo WhatsApp, inclusive pelo atendimento automático dela." A página manda a versão da caixa que mostrou, e o servidor grava o texto daquela versão; sem a versão (uma página de antes, ainda aberta), grava o de antes, que foi o que a pessoa leu. Texto mandado pela página nunca vale. A Maria recebe a versão (`2027-01-v2`; quem viu o de antes segue `2026-12-v1`).
+- **A Política 2027-01-v49** (`sql/366`): a seção 5 cita a caixa com o texto novo. Só essa frase muda; da v44 à v48 continuam aceitas de quem abriu a página antes.
+- **O que fica:** os Termos, o resto da Política e a declaração do responsável técnico no primeiro acesso, que cita a cláusula 9 dos Termos, mudam só numa versão nova deles. Os documentos de antes ficam como foram escritos.
+- **Por quê:** pedido do Jean.
+- **Junto, a lista dos caminhos** (cópia do `rxsync-website`): o nome do paciente na linha da consulta deixou de contar como caminho. Com ele, a Agenda aceitava qualquer nome inventado; agora "Agenda › Configurações", que não existe, vira a dica da lupa (`13_caminho_agenda_configuracoes`).
+- **A prova:** os cenários `10_apresentacao_*`, `11_lembrete_quem_*` e os que citavam a frase; no site, `painel_balao.mjs` e `site_chat.mjs`.
+- **Situação:** vigente.
+- **Código antigo:** não tem.
+- **Origem:** pedido do Jean, 01/01/2027.
+- **Mapa:** [atendimento](mapa/atendimento.md), [funcionalidades](mapa/funcionalidades.md)
+
+### DEC-601
+**Convidar quem faltou a remarcar**
+- **Data:** 01/01/2027.
+- **Decisão** (`sql/363`, o 14, o 10 e o 24, com o `rxsync-website`): uma chave nova em Mensagens automáticas, "Convidar quem faltou", que entra desligada. Ligada, o 14 manda uma mensagem no dia seguinte a quem a equipe marcou como "Faltou". O texto é fixo, aprovado pelo Jean em 01/01/2027: "Oi, Ana! Aqui é da Clínica Exemplo. Ontem você não conseguiu vir à consulta, e tudo bem, acontece. Quer que eu veja um novo horário? Se não quiser mais receber avisos, responda SAIR."
+- **Quem não recebe:** quem pediu para não receber, quem nunca conversou com a clínica e quem já tem outra consulta. É uma vez por falta, dentro dos mesmos limites dos outros convites (por dia, por hora, e nada em cima de uma conversa em andamento). Faz parte do plano Gestão, como os outros, e desliga ao descer para o Essencial.
+- **Por quê:** quem falta raramente liga para remarcar; o convite recupera o horário sem cobrar a pessoa.
+- **Limite:** os convites saem em dias úteis, das 9h às 18h, e este só vale no dia seguinte (o texto diz "ontem"). A falta de sexta e de sábado não recebe.
+- **Descartado:** um texto sorteado entre vários (o aprovado é um) e falar em taxa ou em regra de falta.
+- **A prova:** `scripts/testar_faltou.mjs` e `14_faltou_ontem.json`.
+- **Situação:** vigente.
+- **Código antigo:** não tem.
+- **Origem:** pesquisa de melhorias de 01/01/2027, com o ok do Jean ao texto no mesmo dia.
+- **Mapa:** [atendimento](mapa/atendimento.md), [banco](mapa/banco.md), [painel novo](mapa/painel-novo.md), [funcionalidades](mapa/funcionalidades.md)
+
+### DEC-600
+**Ao cancelar, a equipe pode avisar o paciente**
+- **Data:** 01/01/2027.
+- **Decisão** (`sql/362`, o 24 e o `rxsync-website`): a janela de cancelar traz a caixa "Avisar o paciente no WhatsApp", que vem desmarcada, com o texto à mostra. Marcada, o aviso sai 1 minuto depois, pela mesma fila do aviso de remarcação (DEC-366); "Desfazer o cancelamento" dentro do minuto o segura. O texto é fixo, aprovado pelo Jean em 01/01/2027: "Oi, Ana! Aqui é da Clínica Exemplo. A clínica precisou cancelar a sua consulta de terça, 12/01, às 14h. Se quiser marcar outro dia, é só responder por aqui que eu vejo os horários."
+- **Quando não tem a caixa:** a consulta que já passou, o motivo "O paciente pediu", o paciente que pediu para não receber ou sem telefone. A janela diz por quê e continua com "Abrir no WhatsApp" (DEC-596).
+- **Por quê:** quem cancela avisava à mão, um por um, e às vezes esquecia.
+- **Descartado:** a caixa já marcada, como no remarcar: cancelar sem avisar é comum (a pessoa ligou), e a mensagem errada assusta.
+- **Só pelo painel:** a API e o assistente de gestão não avisam.
+- **A prova:** `24_cancelar_aviso_sql362_teste.sql`, os `24_agenda_cancelar_*` e o `24_agenda_aviso_previa_cancelar.json`.
+- **Situação:** vigente.
+- **Código antigo:** não tem.
+- **Origem:** pesquisa de melhorias de 01/01/2027, com o ok do Jean ao texto no mesmo dia.
+- **Mapa:** [painel](mapa/painel.md), [painel novo](mapa/painel-novo.md), [banco](mapa/banco.md), [funcionalidades](mapa/funcionalidades.md)
+
+### DEC-599
+**Marcar uma consulta achando o paciente e o horário**
+- **Data:** 01/01/2027.
+- **Decisão** (`sql/361`, o 24 e o `rxsync-website`): em "Nova consulta", a equipe digita o começo do nome ou do telefone e escolhe o paciente que já existe; vê os horários livres do dia para a duração e o médico escolhidos e toca num deles. Tocar num horário vazio do calendário abre a consulta nova com o dia e a hora, e a ficha do paciente ganha "Nova consulta". A `agenda_livres` sem o número da consulta devolve os livres (`rx_consulta_nova_livres`), com as mesmas conferências de quem grava. Nada novo vai ao paciente.
+- **Por quê:** a equipe digitava tudo à mão e só descobria que o horário estava ocupado depois de salvar; cada digitação errada do telefone também deixa o paciente sem lembrete.
+- **Descartado:** consultas repetidas em série (muda o que a clínica espera do cancelar e do remarcar; fica para quando alguém pedir).
+- **Com o Reservio:** os livres são os de lá, como no remarcar (DEC-366).
+- **A prova:** os cenários `24_agenda_livres_nova*`.
+- **Situação:** vigente.
+- **Código antigo:** não tem.
+- **Origem:** pesquisa de melhorias de 01/01/2027, com o ok do Jean no mesmo dia.
+- **Mapa:** [painel](mapa/painel.md), [painel novo](mapa/painel-novo.md), [banco](mapa/banco.md), [funcionalidades](mapa/funcionalidades.md)
+
+### DEC-598
+**A Agenda mostra sempre as consultas de hoje e as próximas**
+- **Data:** 01/01/2027.
+- **Decisão** (o 24, sem SQL): sem um período, a lista traz tudo o que é de ontem em diante (até 2.000) e, do passado, as 500 mais novas dos últimos 90 dias.
+- **Por quê:** eram as 500 primeiras a partir de 90 dias atrás: a clínica com mais de 500 consultas nesse tempo ficava sem as de hoje e as próximas em Hoje e na lista da Agenda. Para quem tem menos, nada muda.
+- **Descartado:** só aumentar o limite (o defeito voltaria numa clínica maior).
+- **A prova:** o cenário `24_agenda_listar_muitas` (falha na versão anterior).
+- **Situação:** vigente.
+- **Código antigo:** não tem.
+- **Origem:** pesquisa de melhorias de 01/01/2027, com o ok do Jean no mesmo dia.
+- **Mapa:** [painel](mapa/painel.md)
+
+### DEC-597
+**Quem falta confirmar amanhã, e a presença num toque**
+- **Data:** 01/01/2027.
+- **Decisão** (`sql/361`, o 24 e o `rxsync-website`): em Hoje, a linha de amanhã diz quantas consultas não têm confirmação e leva à Agenda no filtro "Sem confirmar", com o WhatsApp do paciente e o botão "Confirmou" em cada linha. "Confirmou" (`agenda_presenca`, dono e equipe, só em consulta futura) vale como a confirmação do paciente: a assistente não pergunta de novo. "Desfazer" só desfaz o que a equipe marcou. Nas consultas que já começaram, "Chegou" e "Faltou" ficam na própria linha.
+- **Por quê:** o lembrete já pergunta "você consegue comparecer?", mas quem não respondia não aparecia em lugar nenhum; e marcar a falta pedia abrir cada consulta.
+- **Descartado:** contar o "Confirmou" da equipe em Resultados (o número diz quantos pacientes responderam ao lembrete; a `presenca_equipe_em` separa os dois); um aviso a mais ao paciente (nada novo é mandado).
+- **Remarcou:** a confirmação cai no horário novo, a da equipe também (DEC-547).
+- **A prova:** os cenários `24_agenda_presenca_*`.
+- **Situação:** vigente.
+- **Código antigo:** não tem.
+- **Origem:** pesquisa de melhorias de 01/01/2027, com o ok do Jean no mesmo dia.
+- **Mapa:** [painel](mapa/painel.md), [painel novo](mapa/painel-novo.md), [banco](mapa/banco.md), [funcionalidades](mapa/funcionalidades.md)
+
+### DEC-596
+**Cancelar diz que o paciente não é avisado**
+- **Data:** 01/01/2027.
+- **Decisão** (`rxsync-website`, sem SQL): ao cancelar uma consulta que ainda vai acontecer, a janela diz que o paciente não é avisado por ali e traz "Abrir no WhatsApp". Nenhuma mensagem é mandada.
+- **Por quê:** o remarcar avisa o paciente (DEC-366) e o cancelar não, sem dizer isso: a equipe podia achar que ele já sabia.
+- **Descartado:** mandar o aviso sozinho, sem a equipe pedir (a caixa para avisar é a [DEC-600](#dec-600)).
+- **Situação:** vigente.
+- **Código antigo:** não tem.
+- **Origem:** pesquisa de melhorias de 01/01/2027, com o ok do Jean no mesmo dia.
+- **Mapa:** [painel](mapa/painel.md), [painel novo](mapa/painel-novo.md)
+
+### DEC-586
+**O silêncio que a clínica encontra ao testar se explica**
+- **Data:** 01/01/2027.
+- **Contexto:** a clínica que testa do próprio celular não recebe nada se ele é o que recebe os avisos ([DEC-446](#dec-446)) ou um número autorizado na assistente de gestão ([DEC-498](#dec-498)), e conclui que ela não funciona. O aviso escrito só serve a quem o leu antes. No teste do painel, a falha da IA também terminava sem nada na tela.
+- **Decisão** (10, sem SQL):
+  - **o celular dos avisos** recebe uma frase fixa: por que ela não responde ali, e que o teste é de outro celular. Não sai se um aviso ou uma pessoa da clínica escreveu a ele nas últimas 12 horas, nem com um "Precisa de você" aberto nesse tempo;
+  - **o número autorizado**, só no primeiro contato e sem ter chamado o assistente, recebe a frase que diz como chamar e como testar;
+  - **no máximo uma vez a cada 7 dias por conversa** (`avisos_internos_dia`, assunto `explicar_silencio:clínica:conversa`). Na dúvida ou na falha de uma leitura, silêncio;
+  - **os "Números que ela não responde"** seguem em silêncio total, mesmo que um deles também receba os avisos: são de quem a clínica não quer que receba nada;
+  - **no teste do painel**, se a IA falhar, sai "Não consegui responder agora. Mande a mensagem de novo daqui a um minuto.". Com o paciente nada muda: ela chama a clínica ([DEC-493](#dec-493)).
+- **Por quê:** o primeiro teste decide se a clínica fica. A frase é fixa: não gasta IA e não conta no limite nem na franquia.
+- **Descartado:** a assistente atender esses números (conversaria com quem cuida de uma urgência, DEC-446), e explicar a cada mensagem.
+- **Substitui:** nenhuma; completa a DEC-446, a DEC-493 e a DEC-498.
+- **Situação:** vigente.
+- **Código antigo:** não tem.
+- **Origem:** o levantamento da assistente de 01/01/2027, com o ok do Jean no mesmo dia.
+
+### DEC-605
+**O site compara a RXSync com outras empresas pelo nome, só com o que elas publicam**
+- **Data:** 01/01/2027.
+- **Decisão** (o `rxsync-website`, sem SQL): sai o guia "Secretária virtual com IA para clínicas: preços e diferenças de 10 empresas" (`/guias/comparar-secretarias-ia/`), com as regras de todo texto do site que cita concorrente:
+  - diz no alto que a página é da RXSync, que é uma das comparadas;
+  - só dado que se confere (preço, implantação, teste, conexão do WhatsApp, Google Agenda, fidelidade), lido no site da própria empresa, com o link e a data; o que não está lá vira "o site não cita" ou "não explica", nunca "não tem";
+  - a mesma régua para todas, a RXSync também, com o que ela não faz ("Quando a RXSync não é a escolha certa");
+  - o critério de quem entrou e a ordem (o preço de entrada) escritos na página, e um e-mail para quem achar erro;
+  - nada de nota, "melhor", opinião, logotipo nem reclamação de terceiro;
+  - cada revisão lê de novo todos os sites e troca a data; dado que não se consegue conferir sai.
+- **Por quê:** quem procura compara preço antes de falar com alguém, e a resposta estava só nas páginas dos concorrentes.
+- **A base:** a comparação é aceita quando é objetiva, dá para provar e não confunde nem deprecia (Código do Conar, art. 32; Código de Defesa do Consumidor, arts. 36 a 38).
+- **O que muda nas regras dos guias:** o guia pode dizer que a conexão da RXSync não é a oficial e citar o risco, com as palavras do FAQ. Um guia só sobre esse assunto continua fora.
+- **Descartado:** uma página por concorrente (muita página para manter em dia) e uma lista sem nomes (não responde à pergunta).
+- **Substitui:** nenhuma; muda em parte a DEC-172 (os assuntos a evitar) e a DEC-029.
+- **Situação:** vigente.
+- **Código antigo:** não tem.
+- **Origem:** pesquisa de captação de 01/01/2027, com o ok do Jean no mesmo dia.
+- **Mapa:** [site](mapa/site.md), [funcionalidades](mapa/funcionalidades.md)
+
+### DEC-595
+**Quem faltou não é tratado como quem veio**
+- **Data:** 01/01/2027.
+- **Decisão** (11 e 14, sem SQL): a consulta que a equipe marcou como "Faltou" não gera pesquisa de satisfação nem convite do Google, e não conta como última consulta para o aviso de retorno e o convite para quem sumiu: vale a última em que a pessoa veio. Sem marca, tudo segue como antes.
+- **Por quê:** a pessoa recebia "como foi o seu atendimento" de uma consulta a que não foi.
+- **Descartado:** esperar a equipe marcar "Chegou" para mandar (a maioria das consultas fica sem marca, e a pesquisa pararia).
+- **Limite:** se a equipe marca a falta depois de a pesquisa sair, ela já saiu.
+- **A prova:** `scripts/testar_faltou.mjs`.
+- **Situação:** vigente.
+- **Código antigo:** não tem.
+- **Origem:** pesquisa de melhorias de 01/01/2027, com o ok do Jean no mesmo dia.
+- **Mapa:** [atendimento](mapa/atendimento.md), [funcionalidades](mapa/funcionalidades.md)
+
+### DEC-585
+**A assistente da clínica lembra da conversa de agora inteira**
+- **Data:** 01/01/2027.
+- **Contexto:** a IA do 10 recebia só as 10 últimas mensagens, e cada resposta dela sai em até 3 balões, cada um contado como uma. Numa conversa inventada de 13 balões, o nome da paciente, a alergia e o "só à tarde", ditos na primeira mensagem, já não chegavam a ela.
+- **Decisão** (10):
+  - **a conversa de agora vai inteira:** ela começa no primeiro contato ou depois de 12 horas sem mensagem (a medida da DEC-307). O Chatwoot entrega 20 mensagens por vez, com as notas internas: "Buscar as anteriores" e "Buscar as mais antigas" trazem mais 40;
+  - **da conversa de outro dia, só as 6 últimas mensagens**, separadas por um aviso;
+  - **um teto de 8 mil letras**, cerca de 2.700 tokens: passou disso, saem as mais antigas. Na conversa curta, o gasto não muda; numa conversa de 30 balões, cada chamada leva uns 600 tokens a mais (menos de 1 centavo);
+  - **ficam de fora** o registro automático do Chatwoot, que aparecia como fala da assistente, e a mensagem que a Evolution não confirma, também nas páginas de antes (DEC-557);
+  - **se a leitura das páginas de antes falhar**, ela responde com a primeira, como hoje.
+- **Por quê:** perguntar de novo o que a pessoa já disse é o que mais irrita, e uma informação perdida leva a um horário errado.
+- **Descartado:** resumir a conversa com outra chamada à IA (gasta a cada mensagem), e mandar tudo sem teto.
+- **Substitui:** nenhuma; completa a DEC-575.
+- **Situação:** vigente.
+- **Código antigo:** não tem.
+- **Origem:** o levantamento da assistente de 01/01/2027, com o ok do Jean no mesmo dia.
+- **Mapa:** [atendimento](mapa/atendimento.md)
 
 ### DEC-607
 **O teste ao vivo do site no Claude; a OpenAI sai do site**
@@ -1115,7 +1438,8 @@ Onde foi parar cada código usado antes deste registro.
   A importação continua desligada, como a DEC-255 quer.
 - **Por quê:** vazia, ela vale mais que a do `.env` da imagem, e o código da v2.3.8 não procura banco nenhum.
 - **No ar:** às 16h22 de 31/12/2026, pelo orquestrador, no Dokploy, com menos de 1 minuto parado; o WhatsApp conectou de novo às 16h23.
-- **Pendente:** a prova. A próxima resposta de verdade da assistente tem de aparecer no Chatwoot sem a falha. As 23 já marcadas continuam com a marca.
+- **Provado:** em 01/01/2027, às 17h37, a assistente respondeu uma mensagem de verdade, e os 3 envios dela aparecem no Chatwoot como lidos, sem a falha. Nenhum
+  envio, da assistente ou da clínica, falhou desde a mudança. As 23 já marcadas continuam com a marca.
 - **Descartado:** apontar a variável ao Postgres do Chatwoot (ligaria a importação, que a DEC-255 não quer) e aumentar a espera do Chatwoot (só
   esconderia a causa).
 - **Substitui:** em parte a DEC-255 (a linha sair do Compose).

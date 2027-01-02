@@ -1,0 +1,44 @@
+{
+  "_sobre": "Workflow 24, agenda_livres sem consulta (DEC-599): duração fora do limite. Esperado: {ok:false} com a mensagem. (antes: psql -f scripts/cenarios/10_pagamento_dados.sql)",
+  "_sessao": "pag-ess",
+  "inicio": "Porteiro",
+  "itens": [
+    {
+      "body": {
+        "acao": "agenda_livres",
+        "dados": {
+          "minutos": 2,
+          "de": "@DIA+1@",
+          "ate": "@DIA+3@"
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
+      }
+    }
+  ],
+  "fixos": {
+    "Webhook": [
+      {
+        "body": {
+          "acao": "agenda_livres",
+          "dados": {
+            "minutos": 2,
+            "de": "@DIA+1@",
+            "ate": "@DIA+3@"
+          }
+        },
+        "headers": {
+          "x-rxsync-origem": "rxsync-site-2026",
+          "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
+        }
+      }
+    ]
+  },
+  "ate": "Responder agenda",
+  "_espera": [
+    "\"ok\":false",
+    "Confira a duração."
+  ]
+}

@@ -28,6 +28,7 @@ sequenceDiagram
   W->>O: áudio vira texto · foto/PDF é lido
   W->>B: cadastro pelo inbox, conversou, franquia
   W->>E: relê a conversa (equipe falou há pouco?)
+  Note over W,O: calada: só lê se é urgência (DEC-587)
   W->>O: agente com cadastro, FAQ, histórico e ferramentas
   O->>B: ferramentas (horários, consulta, fila...)
   W->>E: confere se ainda é a última e envia
@@ -41,7 +42,7 @@ sequenceDiagram
 | Chatwoot | 10 | Webhook; segue só mensagem recebida em conversa sem atendente designado. |
 | 10 | OpenAI | Áudio (`gpt-transcribe`); foto ou PDF só fora do Essencial (nota interna e `documentos_recebidos`). |
 | 10 | Postgres | Clínica pelo `inbox_id` (precisa `ativo = 'SIM'`), `rx_marcar_conversou`, franquia do mês. Número do dono → [jornada 8](#8-assistente-de-gestão-assistente-do-dono); número da equipe → aviso `mensagem_equipe` e silêncio. |
-| 10 | Chatwoot | Silêncio se a equipe respondeu há menos de `pausa_humano_horas`; espera um instante para juntar mensagens seguidas. |
+| 10 | Chatwoot | Silêncio se a equipe respondeu há menos de 12 horas (ou mais, pelo `pausa_humano_horas`); calada, um modelo barato ainda lê se a mensagem é urgência (DEC-587); espera um instante para juntar mensagens seguidas. |
 | 10 | 08 (o Claude) e Postgres | O agente decide e usa as ferramentas ([lista](atendimento.md#10-ferramentas-da-ia)). |
 | 10 | Chatwoot → paciente | Confere de novo se chegou mensagem mais nova; confere a resposta (sem pergunta repetida, sem a apresentação depois da primeira, sem anunciar limitação diante de arquivo) e envia em até 3 balões; soma em `uso_mensagens`. Nunca retoma a conversa sozinha (DEC-272, DEC-282). |
 
@@ -59,7 +60,7 @@ flowchart LR
   W24 -->|com o Reservio: criar, remarcar,<br/>cancelar, bloquear| RES
   AG -->|gatilho| AV[(avisos_saida)] --> W27[27 sistema da clínica]
   AG -->|cancelada| W11[11 oferece a vaga]
-  RES -->|o que a API não faz| PEND[(integracao_pendencias)<br/>Para fazer no Reservio]
+  RES -->|o que a API não faz| PEND[(integracao_pendencias<br/>Para fazer no Reservio)]
 ```
 
 | Origem | Destino | O que passa |
@@ -78,10 +79,11 @@ flowchart LR
   M([Consulta marcada]) --> L[11 lembretes<br/>ex.: 24 h e 2 h antes]
   L --> CP[10 confirmar_presenca]
   M --> C([Consulta])
-  C --> PS[11 pesquisa<br/>X horas depois]
+  C -->|menos quem faltou| PS[11 pesquisa<br/>X horas depois]
   PS --> NT[10 registrar_avaliacao<br/>e convite do Google]
   PS -->|sem resposta 2 a 7 dias| GG[14 convite do Google]
   C -->|prazo de retorno| RT[14 retorno vencido]
+  C -->|faltou ontem,<br/>ligado pela clínica| FA[14 convite para<br/>marcar de novo]
   C -->|90, 180 ou 365 dias| RA[14 convite para voltar]
   X([Consulta cancelada]) --> F[11 oferta para a fila] --> AV[10 aceitar ou recusar]
 ```
@@ -90,14 +92,14 @@ flowchart LR
 |---|---|---|
 | 11 | Paciente | Lembretes nos horários de `lembrete_horarios`, das 8h às 20h. A resposta "vou" vira `confirmar_presenca` (10), na consulta do lembrete (com mais de uma, a IA pergunta qual). O lembrete que o Chatwoot recusa tem até 3 tentativas; depois a RXSync é avisada (DEC-123). |
 | 11 | Paciente | Pesquisa de satisfação (fora do Essencial, ligada no painel), 1 por paciente a cada 30 dias. A nota volta pelo 10; nota baixa avisa a equipe; convite do Google para qualquer nota (1 a cada 365 dias). |
-| 14 | Paciente | Só para quem já conversou com a clínica, fora do Essencial, dia útil das 9h às 18h, 1 por clínica a cada 10 min: convite do Google para quem não respondeu a pesquisa, retorno vencido e convite para quem sumiu. "SAIR" (ou o `nao_contatar` da IA) para tudo. |
+| 14 | Paciente | Só para quem já conversou com a clínica, fora do Essencial, dia útil das 9h às 18h, 1 por clínica a cada 10 min: convite do Google para quem não respondeu a pesquisa, convite a quem faltou ontem (`func_falta`, DEC-601), retorno vencido e convite para quem sumiu. "SAIR" (ou o `nao_contatar` da IA) para tudo. |
 | 11 | Paciente da fila | Oferta da vaga com prazo; aceitou (`aceitar_vaga`) marca a consulta; recusou volta para a fila; venceu, a vaga vai para o próximo e a pessoa é avisada; a oferta que não saiu também passa ao próximo (DEC-123). |
 | 10 | Paciente | Retomada: saiu (DEC-272). A assistente nunca puxa conversa parada sozinha; só responde mensagem nova do paciente. |
 | Todos | `uso_mensagens` | Cada mensagem enviada conta na franquia do mês. |
 
 ## 4. Contratação, onboarding, go-live e cobrança da clínica (contratado)
 
-Desde a DEC-285, o `contratar.html` só cria a conta (o nome, o e-mail, o WhatsApp, o aceite e o código no e-mail); o painel abre no primeiro acesso ("Sobre a clínica" e "Conectar o WhatsApp") e o plano e o pagamento ficam em Conta › Plano e pagamento (DEC-283). O que vem abaixo é o caminho anterior, que segue para quem já contratou por ele.
+Desde a DEC-285, o `contratar.html` só cria a conta (o nome, o e-mail, o WhatsApp, o aceite e o código no e-mail); o painel abre no primeiro acesso ("Sobre a clínica" e "Conectar o WhatsApp") e o plano e o pagamento ficam em Conta › Plano e pagamento (DEC-283). Quem contratou pelo caminho anterior (o aceite e o pagamento antes de começar) recebe do 21 o "Entrar no painel" e segue daí; o 25 cuida do contrato que não foi pago ou que parou (DEC-121).
 
 ```mermaid
 sequenceDiagram
@@ -105,21 +107,24 @@ sequenceDiagram
   participant N as n8n
   participant A as Asaas
   participant C as Clínica (e-mail)
-  S->>N: 20 lead e aceite (contratado)
-  N->>N: 30 cobra (a cada 15 min; pelo painel, o 24 chama /cobrar-agora)
-  N->>A: cliente e assinatura
-  N->>C: comprovante e link de pagamento
-  A->>N: 30 pagamento confirmado → Pago
-  N->>C: 21 Entrar no painel (desde a DEC-301; antes, o link do onboarding)
-  C->>N: 29 Sobre a clínica, com o responsável técnico → Em implantação
-  C->>N: 23 Conectar o WhatsApp no painel → WhatsApp conectado → Ativo
+  S->>N: 20 criar a conta (conta_pedir)
+  N->>C: código de 6 dígitos
+  S->>N: 20 o código certo (conta_confirmar) → Em teste, painel aberto
+  C->>N: 29 Sobre a clínica (conta_minimo) → Em implantação
+  C->>N: 23 Testar a assistente (opcional)
+  C->>N: 23 Conectar o WhatsApp no painel → Ativo, 7 dias de teste
   N->>C: no ar + link do painel
-  N->>A: 30 Implantação completa (se contratada) junto da primeira cobrança
+  C->>N: 24 Escolher o plano, em Conta › Plano e pagamento
+  N->>A: 30 cliente e assinatura (e a Implantação completa, se marcada)
+  N->>C: link de pagamento
+  A->>N: 30 pagamento confirmado → Pago
+  N->>N: 25 vira contratado e segue no ar
+  N->>A: 31 todo dia: atraso, troca de valor, cancelamento
 ```
 
 | Origem | Destino | O que passa |
 |---|---|---|
-| `contratar.html` | 20 | Lead (etapa 1) e aceite (`modalidade = 'contratado'`, `status = 'Aceite registrado'`). Plano e preço decididos pelo servidor. |
+| `contratar.html` | 20 | `conta_pedir` e `conta_confirmar`: a conta nasce "Em teste", sem plano, com o aceite dos Termos e da Política. O pedido de contratar de antes é recusado (409) desde a DEC-301. |
 | 24 (painel) | 30 | "Escolher o plano" ou pagar o teste pede a cobrança na hora (`/cobrar-agora`); o link vai ao e-mail da conta (o relógio de 15 min cobre se falhar). |
 | 30 | Asaas, e-mail | Cliente e assinatura (mensal ou anual); a Implantação completa, se a clínica a marcou, vai junto da primeira cobrança (DEC-182; a cobrança avulsa 7 dias depois do go-live ficou só para quem contratou do jeito antigo). |
 | Asaas | 30 | 1º pagamento confirmado (valor conferido) → `status = 'Pago'`. |
@@ -128,17 +133,18 @@ sequenceDiagram
 
 ## 5. Teste grátis de 7 dias
 
-Desde a DEC-285, o teste começa pelo criar a conta do `contratar.html` (a conta nasce "Em teste", sem plano e sem cartão, um teste por WhatsApp); o que vem abaixo é o teste pelo caminho anterior.
+Desde a DEC-285, o teste começa pelo criar a conta do `contratar.html` (a conta nasce "Em teste", sem plano e sem cartão, um teste por WhatsApp).
 
 ```mermaid
 flowchart LR
-  A[20 aceite teste<br/>Em teste] --> B[21 Entrar no painel]
-  A2[20 conta_confirmar<br/>Em teste, sem plano] --> C2[29 conta_minimo<br/>Em implantação]
-  C2 --> D
-  B --> C[29 Sobre a clínica]
-  C --> D[23 go-live<br/>trial_fim = +7 dias]
-  D --> E[25 aviso 2 dias antes<br/>30 cria a cobrança]
-  E --> F{Pagou?}
+  A[20 criar a conta:<br/>conta_confirmar<br/>Em teste, sem plano] --> C[29 Sobre a clínica:<br/>conta_minimo<br/>Em implantação]
+  C --> V[Ver a assistente responder<br/>23 testar, opcional<br/>DEC-580]
+  V --> AG[As consultas já marcadas:<br/>lançar, ou conectar já com<br/>a marcação desligada<br/>DEC-579]
+  AG --> D[23 Conectar o WhatsApp<br/>go-live, trial_fim = +7 dias]
+  C -.->|parou 30 dias<br/>sem conectar| I
+  D --> E[25 aviso 2 dias antes:<br/>escolher o plano]
+  E --> PL[Conta › Plano e pagamento:<br/>24 chama o 30, que cobra]
+  PL --> F{Pagou?}
   F -->|sim| G[30 Pago → 25 religa<br/>contratado]
   F -->|não| H[25 Teste encerrado<br/>assistente pausada]
   H -->|15 dias| I[25 apaga os dados]
@@ -146,11 +152,10 @@ flowchart LR
 
 | Origem | Destino | O que passa |
 |---|---|---|
-| `contratar.html` | 20 | Botão "7 dias grátis": `modalidade = 'teste'`, `status = 'Em teste'`. Avisa se o CPF/CNPJ já testou (cláusula 4.13 até a v11; desde a v12, DEC-286, a 4.13 conta um teste por WhatsApp, como o criar a conta). |
 | Criar a conta (a tela do CP-3) | 20 `conta_pedir` e `conta_confirmar` | O cadastro progressivo (DEC-280, `sql/136`): o nome, o e-mail, o WhatsApp e o aceite; o código no e-mail; a conta nasce "Em teste", sem plano e sem senha, com a sessão do painel. Um teste por WhatsApp (no lugar do "CPF/CNPJ que já testou"); o CPF ou CNPJ só no pagar (CP-4). |
-| Painel | 29 `conta_minimo` | O mínimo (o nome da clínica, o que atende, o endereço e os horários) no lugar do 21 e do formulário antigo: a conta passa a "Em implantação" e segue para conectar; daí o 23 como no teste de hoje. |
-| 21, 29, 23 | Clínica | Igual ao contratado, mas sem pagar antes. O teste conta a partir do go-live (`trial_fim`). |
-| Painel ou `conectar.html` | 23 `testar` | Antes ou durante o teste, dá para conversar com a assistente no site (`teste.html`). |
+| Painel | 29 `conta_minimo` | O mínimo (o nome da clínica, o que atende, o endereço e os horários) no lugar do 21 e do formulário antigo: a conta passa a "Em implantação" e segue para conectar, pelo 23. |
+| Painel | 23 | Conectar o WhatsApp: o teste conta a partir do go-live (`trial_fim`). |
+| Painel | 23 `testar` | Antes ou durante o teste, dá para conversar com a assistente no site (`teste.html`). |
 | 25 | Clínica | Aviso 2 dias antes; no dia seguinte ao fim, a assistente para e vai o e-mail de cobrança (o 30 cria a cobrança a partir do aviso; se contratada, a Implantação completa vai junto na primeira cobrança). |
 | Asaas → 30 → 25 | `cadastro` | Pagou: `Pago`, e o 25 religa e passa para `contratado`. Pode pagar antes pelo painel (`assinatura_pagar_teste`). A conta do cadastro progressivo, sem plano, escolhe o plano e paga em Conta › Plano e pagamento › "Escolher o plano" (`assinatura_escolher_plano`, DEC-283); o 25 manda escolher o plano no aviso e no fim do teste. |
 | 25 | Central (Avisos) | Teste parado 3 dias sem ir ao ar; exclusão de dados avisada um dia antes. |
@@ -159,23 +164,24 @@ flowchart LR
 
 Desde a DEC-285, o aceite é o do criar a conta: uma caixa única dos Termos (com o Anexo II) e da Política, e a conta nasce
 depois do código no e-mail. Desde a DEC-286, a versão é a v12, que descreve esse caminho (cláusulas 1.1, 1.3 e 4.13).
-O diagrama e as duas primeiras linhas da tabela são o caminho anterior, de quem está no meio do cadastro antigo.
+A versão vigente é a v20 (DEC-561). O aceite preenchido com o CPF ou CNPJ, da etapa 3 do contratar antigo, acabou na DEC-301.
 
 ```mermaid
 flowchart LR
-  F[contratar.html<br/>etapa 3] -->|mostra preenchido| T[termos/2026-12-v14.html]
-  F -->|aceite| W20[20]
-  W20 --> CAD[(cadastro: versao_termos,<br/>data_aceite, ip_aceite,<br/>aceite_dpa, _aceite_termos)]
-  W20 --> MAIL[Comprovante com o link<br/>da versão aceita]
-  O[painel: Sobre a clínica,<br/>desde a DEC-301] -->|responsável técnico aprova, opcional desde a DEC-335| W29[29 conta_minimo] --> AP[(aprovacao_conteudo,<br/>data_aprovacao,<br/>aprovacao_registro)]
+  F[contratar.html<br/>Criar a conta] -->|link| T[termos/ na versão vigente<br/>e a Política]
+  F -->|conta_pedir:<br/>a versão e o aceite| W20[20]
+  W20 -->|código no e-mail| CF[conta_confirmar]
+  CF --> CAD[(cadastro: versao_termos,<br/>data_aceite, ip_aceite)]
+  CF --> ACE[(aceites_documentos:<br/>Termos, Anexo II e Política)]
+  PN[painel, com versão nova:<br/>Li e aceito] -->|29 termos_aceitar| ACE
+  O[painel: Sobre a clínica] -->|responsável técnico aprova, opcional desde a DEC-335| W29[29 conta_minimo] --> AP[(aprovacao_conteudo,<br/>data_aprovacao,<br/>aprovacao_registro)]
 ```
 
 | Origem | Destino | O que passa |
 |---|---|---|
-| `contratar.html` | `termos/2026-12-v13.html` | Os termos vigentes (v13 desde o Merge do par da DEC-299, com o Anexo V, o programa de indicação; antes, a v12, DEC-286; antes, a v11, DEC-276; antes, a v10, DEC-237; antes, a v9, DEC-219, a v8, DEC-182, e a v7, DEC-150) aparecem preenchidos com os dados digitados. |
-| `contratar.html` | 20 | `versao_termos = '2026-12-v11'`, `aceite_dpa = 'SIM'`, `_aceite_termos`; o 20 grava a versão pela regra do contrato novo (`rx_termos_vigente`, DEC-150), a data (horário de Brasília) e o IP do cabeçalho. |
-| Criar a conta (`contratar.html`, DEC-285) | 20 `conta_pedir` e `conta_confirmar` | `versao_termos = '2026-12-v13'` e a versão da Política (v32); com o link de indicação (`?indicacao=`, DEC-299), também o `indicacao`, que a `rx_conta_pedir` guarda no lead (`cadastro.indicacao_recebida`, o primeiro fica) e a `rx_conta_confirmar` transforma na indicação (Em teste ou Para conferir, `sql/149`); a `rx_conta_pedir` acha o lead de antes só pelo e-mail (nunca aproveita o lead de outro e-mail pelo telefone: o lead antigo do mesmo telefone vira o lead repetido da conta depois do e-mail confirmado, pela DEC-396; DEC-425) e grava a versão da página se ela está nas aceitas do contrato novo (`rx_termos_vigente`, `sql/139`) e, senão, a vigente; o `conta_confirmar` cria a conta com o nome e o WhatsApp do pedido daquele código (`sql/139`), grava no `cadastro` o nome, o e-mail, o WhatsApp, a data, o IP e a versão, e na `aceites_documentos` (`cadastro_conta`) os Termos, o Anexo II (`dpa`, a mesma versão) e a Política, com o nome, o e-mail, o WhatsApp, a hora, o IP e o navegador. Sem CPF, CNPJ nem razão social (cláusula 1.3 dos Termos v12, DEC-286). |
-| 20 | Clínica | E-mail-comprovante com o link da versão aceita. |
+| `contratar.html` | `termos/2026-12-v20.html` e `privacidade.html` | Os links da caixa única do aceite, na versão vigente. |
+| Criar a conta (`contratar.html`, DEC-285) | 20 `conta_pedir` e `conta_confirmar` | A versão dos Termos e a da Política que a página mostra; com o link de indicação (`?indicacao=`, DEC-299), também o `indicacao`, que a `rx_conta_pedir` guarda no lead (`cadastro.indicacao_recebida`, o primeiro fica) e a `rx_conta_confirmar` transforma na indicação (Em teste ou Para conferir, `sql/149`); a `rx_conta_pedir` acha o lead de antes só pelo e-mail (nunca aproveita o lead de outro e-mail pelo telefone: o lead antigo do mesmo telefone vira o lead repetido da conta depois do e-mail confirmado, pela DEC-396; DEC-425) e grava a versão da página se ela está nas aceitas do contrato novo (`rx_termos_vigente`, `sql/139`) e, senão, a vigente; o `conta_confirmar` cria a conta com o nome e o WhatsApp do pedido daquele código (`sql/139`), grava no `cadastro` o nome, o e-mail, o WhatsApp, a data, o IP e a versão, e na `aceites_documentos` (`cadastro_conta`) os Termos, o Anexo II (`dpa`, a mesma versão) e a Política, com o nome, o e-mail, o WhatsApp, a hora, o IP e o navegador. Sem CPF, CNPJ nem razão social (cláusula 1.3 dos Termos v12, DEC-286). |
+| Painel, a faixa "Termos atualizados" | 29 `termos_aceitar` | O aceite de uma versão nova por quem já tem conta (DEC-113, DEC-290). |
 | Painel, "Sobre a clínica" (desde a DEC-301; antes, o `onboarding.html` e o 22) | 29 `conta_minimo` | Aprovação do conteúdo pelo responsável técnico (o nome, o registro no conselho e a declaração), com a data, a hora e a versão do conteúdo (cláusula 9.2). A conta nova só vai ao ar com ela (o 23). |
 
 ## 7. Pacientes: cadastro e importação
@@ -186,7 +192,7 @@ flowchart LR
   AG[24 agenda do painel] --> P
   RS[12 Reservio] --> P
   AB[24 Pacientes no painel<br/>criar e editar] --> P
-  IM[24 importação<br/>planilha, lotes de 500] --> P
+  IM[24 importação de pacientes<br/>ou da agenda, lotes de 500] --> P
   P --> J[juntar]
   P --> X[excluir]
   P --> NC[não contatar]

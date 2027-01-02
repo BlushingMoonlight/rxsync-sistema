@@ -1,0 +1,49 @@
+{
+  "_sobre": "Workflow 24, agenda_cancelar com \"Avisar o paciente no WhatsApp\" marcado (sql/362, DEC-600). Esperado: cancela como sempre, e o aviso fica esperando 1 minuto, com o texto aprovado. (antes: psql -f scripts/cenarios/10_pagamento_dados.sql -c \"UPDATE agendamentos SET inicio = '@DIA+1@ 09:00-03', fim = '@DIA+1@ 09:30-03' WHERE id = 9602\")",
+  "_sessao": "pag-ges",
+  "inicio": "Porteiro",
+  "itens": [
+    {
+      "body": {
+        "acao": "agenda_cancelar",
+        "dados": {
+          "id": "9602",
+          "avisar_paciente": true
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
+      }
+    }
+  ],
+  "fixos": {
+    "Webhook": [
+      {
+        "body": {
+          "acao": "agenda_cancelar",
+          "dados": {
+            "id": "9602",
+            "avisar_paciente": true
+          }
+        },
+        "headers": {
+          "x-rxsync-origem": "rxsync-site-2026",
+          "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
+        }
+      }
+    ]
+  },
+  "ate": "Responder agenda",
+  "_espera": [
+    "\"ok\":true",
+    "\"agendado\":true",
+    "Oi, Gabi! Aqui é",
+    "A clínica precisou cancelar a sua consulta de terça, @DM+1@, às 9h. Se quiser marcar outro dia, é só responder por aqui que eu vejo os horários.",
+    "\"consulta\":\"cancelado\",\"avisos\":1"
+  ],
+  "_nao_espera": [
+    "Enviar aviso (paciente)"
+  ],
+  "_depois_sql": "SELECT (SELECT status FROM agendamentos WHERE id = 9602) AS consulta, (SELECT count(*)::int FROM remarcacao_avisos WHERE agendamento_id = 9602 AND tipo = 'cancelamento' AND status = 'esperando') AS avisos"
+}

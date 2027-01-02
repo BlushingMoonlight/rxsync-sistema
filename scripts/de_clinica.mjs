@@ -42,7 +42,7 @@ const CASOS_10 = [['Odonto Inventada', 'da Odonto Inventada'], ['Vila Modelo Odo
   ['Consultório Modelo', 'do Consultório Modelo'], ['', 'da clínica']];
 const MARCAS = /\/\/ de-clinica: começo[\s\S]*?\/\/ de-clinica: fim/g;
 // A frase montada por conta própria: "assistente (virtual) de" colado numa expressão que não seja a regra.
-const POR_FORA = /assistente (?:virtual )?d[eao] (?:<strong>)?(?:\$\{|\{\{|\\?['"]\s*(?:\+|\|\|))/;
+const POR_FORA = /(?:assistente (?:virtual )?|[Aa]qui é (?:o atendimento automático )?)d[eao] (?:<strong>)?(?:\$\{|\{\{|\\?['"]\s*(?:\+|\|\|))/;
 // O 40 fala só de clínicas de exemplo, com o nome escolhido por nós (sempre "Clínica ...").
 const FORA_DA_REGRA = ['40 - Site - Mini teste.json'];
 

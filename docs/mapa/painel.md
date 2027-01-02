@@ -68,6 +68,7 @@ flowchart LR
 | Não pagas | `agenda_listar` com `nao_pagas` | Leva à Agenda em lista, filtro "Não pagas". |
 | Sem telefone | `agenda_listar` com `sem_telefone` | "N consultas sem telefone" (as futuras confirmadas sem telefone, só quando há alguma; DEC-329). Leva à Agenda em lista, filtro "Sem telefone". |
 | Sem lembrete | `agenda_listar` com `sem_lembrete` | "N consultas sem lembrete", "A equipe precisa lembrar": as dos próximos 3 dias de pacientes que nunca conversaram com a clínica no WhatsApp (o lembrete só vai a quem já conversou, Termos 10.5; DEC-470). Só quando há alguma. Leva à Agenda em lista, filtro "Sem lembrete". |
+| Amanhã | `agenda_listar` | "Amanhã: N consultas, M sem confirmar" (DEC-597). Leva à Agenda em lista, filtro "Sem confirmar". |
 | Documentos recebidos | — (leva à Agenda, visão Documentos) | — |
 | Abrir uma consulta de hoje | — (leva à Agenda, visão Dia, com a consulta aberta) | — |
 | ~~Retomar~~ (saiu, DEC-334) | — | O painel não retoma; a pausa de propósito só a Central desfaz. |
@@ -124,10 +125,11 @@ flowchart TD
 
 | Tela | Ação na tela | Chama (workflow 24, salvo indicação) | Tabelas e funções |
 |---|---|---|---|
-| Consultas | Ver lista e calendário | `agenda_listar` | `agendamentos`, `pacientes`, `respostas_preconsulta` |
+| Consultas | Ver lista e calendário (sem período: de ontem em diante, até 2.000, e as 500 passadas mais novas dos últimos 90 dias, DEC-598) | `agenda_listar` | `agendamentos`, `pacientes`, `respostas_preconsulta` |
 | Consultas | Nova consulta / editar | `agenda_criar`, `agenda_editar` (os dois recusam o feriado da clínica como o fora da grade: o erro `fora_da_grade` com o nome em `feriado`; o "Permitir encaixe" passa por cima; o editar desde a DEC-366, o criar desde a DEC-370, também pela API e pelo assistente de gestão) | `agendamentos`, `pacientes` (acha ou cria), `rx_na_grade`, `rx_ocupado`, `rx_medico_agenda`, `rx_tel_conversou_em`, `feriado_nome` |
 | Consultas | Remarcar com o aviso ao paciente (arrastar para remarcar, 3.14a, DEC-366) | `agenda_editar` com `avisar_paciente: true` (a resposta traz `aviso_paciente`: `agendado`, `id`, `texto`, `sai_em`, `desfazer`, ou o `motivo`); o "Desfazer" é o `agenda_editar` de volta com `desfazer_aviso` (o `id`). Só pelo painel. Com o Reservio, só entra na fila com a reserva lá no horário novo (o 12 sem resposta não deixa; o "Remarcada também no Reservio" deixa). Depois da resposta, o 24 espera 1 minuto ("Esperar 1 minuto"), confere de novo e manda pela conversa do WhatsApp da clínica (Chatwoot, como o link de pagamento da equipe) | `remarcacao_avisos`, `agendamentos.inicio_anterior` e `inicio_mudou_em` (gatilho), `rx_remarcacao_aviso_agendar`, `rx_remarcacao_aviso_desfazer`, `rx_remarcacao_aviso_pegar`, `rx_remarcacao_aviso_marcar`, `uso_mensagens` (`sql/200`) |
 | Consultas | Os horários livres de uma consulta (arrastar para remarcar, DEC-366) | `agenda_livres` (`id`, `de` e `ate`, até 14 dias): `{ok, reservio, duracao_min, livres: [{inicio, fim}]}`, todos os dos dias pedidos (sem teto, `sql/201`, DEC-370), de 15 em 15 minutos, na grade, sem conflito, sem feriado, a mesma duração e o mesmo médico; com o Reservio conectado, só `reservio: true` (os livres vêm do 12, `integracao_horarios`). Só leitura, dono e equipe | `rx_remarcacao_livres`, `rx_na_grade`, `rx_ocupado`, `feriado_nome` (`sql/200`; sem o LIMIT no `sql/201`) |
+| Consultas | Os horários livres de uma consulta nova (DEC-599) | `agenda_livres` sem `id` (`medico_id`, `minutos` de 5 a 600, `de` e `ate`, até 14 dias): `{ok, reservio, livres: [{inicio, fim}]}`, com as mesmas regras. Só leitura, dono e equipe | `rx_consulta_nova_livres` (`sql/361`) |
 | Consultas | A prévia do aviso ao paciente (DEC-366) | `agenda_aviso_previa` (`id` e `inicio`): `{pode_avisar, texto, desfazer}` ou `{pode_avisar: false, motivo}`, a mesma montagem do aviso, sem gravar nada. Só leitura, dono e equipe | `rx_remarcacao_aviso_previa`, `rx_remarcacao_aviso_texto`, `rx_remarcacao_aviso_motivo` (`sql/200`) |
 | Consultas | Nova consulta: "Enviar link de pagamento ao paciente" (desmarcada por padrão; só com `func_pagamento_link` ligado e médico que não está como "paga no consultório"; DEC-099) | `agenda_criar` com `enviar_link` | `rx_pagamento_equipe`, `rx_pagamento_mensagem`, `rx_pagamento_equipe_marcar` (`sql/044`); Chatwoot (a conversa da consulta ou a achada pelo telefone, como o 11); com o Asaas da clínica, o 32 cria o link. A consulta é criada mesmo se o link não for; a tela mostra `pagamento.mensagem`. |
 | Consultas | "Enviar link agora" (enquanto `pagamento_link_enviado_em` estiver vazio e a consulta não estiver paga nem cancelada; DEC-099) | `agenda_pagamento_enviar` | As mesmas funções e o mesmo caminho do envio da nova consulta. Trava contra envio duplo: o banco reserva o envio (`pagamento_link_reservado_em`) e o segundo pedido recebe "já está sendo enviado". Sem conversa no WhatsApp da clínica, nada sai e a tela avisa. |
@@ -138,7 +140,9 @@ flowchart TD
 | Consultas | Filtro "Não pagas" | `agenda_listar` com `nao_pagas` | Confirmadas sem pagamento, passadas e futuras (sem período: dos últimos 180 dias em diante), sem bloqueios. |
 | Consultas | Filtro "Sem telefone" | `agenda_listar` com `sem_telefone` | As futuras confirmadas sem telefone (vieram da importação), sem bloqueios, até 2.000; só aparece com alguma, com a dica de abrir a consulta e pôr o telefone em "Remarcar" › "Outro dia ou hora à mão" (DEC-329, DEC-369). |
 | Consultas | Filtro "Sem lembrete" | `agenda_listar` com `sem_lembrete` | As confirmadas dos próximos 3 dias (as 75 horas do 11) que ficam sem lembrete porque o paciente nunca conversou; fora quem falou com a clínica depois do horário perdido, as marcadas em cima da hora, as que já confirmaram, as sem telefone, as importadas sem lembrete e a clínica com os lembretes desligados; só aparece com alguma, com o motivo no alto (DEC-470). |
-| Consultas | Cancelar, com o motivo opcional (S4, `sql/075`: lista curta e "outro", até 100 letras) | `agenda_cancelar` | `agendamentos` (vira vaga para a fila, no 11); `motivo_cancelamento` e `motivo_cancelamento_outro` |
+| Consultas | Filtro "Sem confirmar" (DEC-597) | `agenda_listar` | As confirmadas de amanhã em que nem o paciente nem a equipe confirmou a presença, sem bloqueios, com "Abrir no WhatsApp" e "Confirmou" na linha. |
+| Consultas | "Confirmou" (DEC-597), só na consulta confirmada que ainda não começou; "Desfazer" só o que a equipe marcou | `agenda_presenca` (`valor`: `true` ou `false`) | `agendamentos.presenca_confirmada`, `presenca_em` e `presenca_equipe_em` (nada vai ao paciente; o 11 não manda mais lembrete dela) |
+| Consultas | Cancelar, com o motivo opcional (S4, `sql/075`: lista curta e "outro", até 100 letras); na que ainda vai acontecer, a janela traz "Avisar o paciente no WhatsApp", desmarcada e com o texto (DEC-600), ou diz por que ele não é avisado e traz "Abrir no WhatsApp" (DEC-596) | `agenda_cancelar`, com `avisar_paciente: true` para avisar; a prévia é o `agenda_aviso_previa` com `cancelar: true` | `remarcacao_avisos` (o aviso, 1 minuto depois); `agendamentos` (vira vaga para a fila, no 11); `motivo_cancelamento` e `motivo_cancelamento_outro` |
 | Consultas | "Chegou" e "Faltou" (S4, `sql/075`), só na consulta confirmada que já começou; desmarcar | `agenda_comparecimento` | `agendamentos.comparecimento` e `comparecimento_em` (nada vai ao paciente) |
 | Hoje | Precisa de você › Resolvido (S3, `sql/067`) | `agenda_chamado_resolver` → `rx_chamado_resolver` | `atendimento_chamados.resolvido_em` e `resolvido_por` (a pessoa da sessão) |
 | Consultas | Desfazer o cancelamento (S13, `sql/066`, DEC-170) | `agenda_cancelar_desfazer` → `rx_agenda_cancelamento_desfazer` | `agendamentos.status` volta a `confirmado` só com o horário livre (`rx_ocupado`), no futuro, sem a vaga oferecida à lista de espera, sem bloqueio nem Reservio; lembretes, presença e pagamento ficam como estavam; nenhuma mensagem ao paciente; o aviso "agendou" (Enterprise) sai pelo gatilho; a Central › Avisos (Painel) recebe "↩️ Cancelamento desfeito pela equipe" |
@@ -201,7 +205,7 @@ fazer** (Urgência e equipe, O que ela faz).
 
 | Ação na tela | Chama | O que faz |
 |---|---|---|
-| Abrir (por "Ver resultados", em Hoje) / trocar o período | `indicadores` (24) | Conversas (relatório do Chatwoot), consultas pela IA e pela equipe, taxa de agendamento, confirmações (só entre as consultas em que o lembrete saiu, DEC-470; sem nenhuma, o número e o gráfico não aparecem), cancelamentos, taxa de faltas (desde o `sql/075`, S4: "Faltou" ÷ "Chegou" mais "Faltou", só entre as consultas marcadas pela equipe), fila, uso do mês. As consultas importadas não contam como marcadas no período, e as que já tinham passado na importação ficam fora (DEC-093). |
+| Abrir (por "Ver resultados", em Hoje) / trocar o período | `indicadores` (24) | Conversas (relatório do Chatwoot), consultas pela IA e pela equipe, taxa de agendamento, confirmações (só entre as consultas em que o lembrete saiu, DEC-470; sem nenhuma, o número e o gráfico não aparecem), cancelamentos, taxa de faltas (desde o `sql/075`, S4: "Faltou" ÷ "Chegou" mais "Faltou", só entre as consultas marcadas pela equipe), fila, uso do mês. Desde a DEC-603, a tela abre com 4 respostas (o campo `respostas`: as marcadas fora do horário e quem marcou depois de avisado), e o resto fica em dobras. As consultas importadas não contam como marcadas no período, e as que já tinham passado na importação ficam fora (DEC-093). |
 | Avaliações | `agenda_avaliacoes` (24) | Notas e comentários da pesquisa de satisfação. |
 
 ## Conta
@@ -243,7 +247,10 @@ flowchart TD
   E -->|entrar| C2[Código no e-mail]
   C2 -->|entrar_codigo| P
   E -->|Criar senha / Esqueci| C3[Código no e-mail]
-  C1 & C3 -->|senha_nova + Termos vigentes| P
+  C3 -->|senha_nova + Termos vigentes| P
+  E -->|só um código no e-mail:<br/>entrar_email| C2
+  N([contratar.html: conta criada]) -->|a sessão já aberta| P
+  P -->|conta nova, sem a assistente no ar| PA1[Primeiro acesso:<br/>Sobre a clínica,<br/>Conectar o WhatsApp]
   P -->|termos_estado| TA{Termos vigentes aceitos?}
   TA -->|não| TT[Termos atualizados:<br/>Li e aceito ou Depois] -->|termos_aceitar| P
 ```
@@ -399,10 +406,16 @@ Ao reativar, o painel abre de novo, e a clínica conecta o WhatsApp em Conta ›
 
 Decisões do [registro](../decisoes.md) que valem para esta página. Decisão nova que mexe nesta parte do sistema entra aqui também (DEC-008).
 
+- [DEC-603](../decisoes.md#dec-603) · Resultados abre com 4 respostas; o resto fica em dobras
 - [DEC-553](../decisoes.md#dec-553) · Os "Números que ela não responde" aceitam linha, ponto e vírgula e barra, e cada um precisa do DDD
 - [DEC-426](../decisoes.md#dec-426) · O registro do painel só com o que gravou e mudou: o `salvar` recusado não entra, só os campos que mudaram de valor, "Salvou sem mudar nada" e o `\u0000` tirado na entrada do 24 (`sql/235`)
 - [DEC-419](../decisoes.md#dec-419) · O registro do painel com a tela e os campos do `salvar` (o nome; o valor só nos ajustes que não são dado pessoal); Acessos recentes diz "Mudou em (tela): (campos)" (`sql/231`)
 - [DEC-376](../decisoes.md#dec-376) · O Pacote C da #265: a coluna `cadastro.token_autoedicao` passa a `chave_interna` (`sql/203`); os workflows 12 e 24 leem e gravam pelo nome novo
+- [DEC-600](../decisoes.md#dec-600) · Avisar o paciente do cancelamento: a caixa, a prévia e o envio 1 minuto depois (`sql/362`)
+- [DEC-599](../decisoes.md#dec-599) · Nova consulta com a busca do paciente e os horários livres do dia
+- [DEC-598](../decisoes.md#dec-598) · A lista sem período traz sempre as de hoje e as próximas
+- [DEC-597](../decisoes.md#dec-597) · Quem não confirmou amanhã, "Confirmou", e "Chegou" e "Faltou" na linha
+- [DEC-596](../decisoes.md#dec-596) · Cancelar diz que o paciente não é avisado
 - [DEC-370](../decisoes.md#dec-370) · O `agenda_criar` recusa o feriado da clínica como o `agenda_editar` (o "Permitir encaixe" passa por cima); a `rx_remarcacao_livres` sem o LIMIT (`sql/201`)
 - [DEC-366](../decisoes.md#dec-366) · O arrastar para remarcar no servidor: `agenda_editar` com `avisar_paciente` e `desfazer_aviso` (o aviso 1 minuto depois, conferido de novo na hora), `agenda_livres` e `agenda_aviso_previa` (`sql/200`)
 - [DEC-369](../decisoes.md#dec-369) · O arrastar para remarcar no painel: a janela, o "Desfazer", a folha "Remarcar" com os horários livres e o nome do feriado no erro (3.14a concluída)

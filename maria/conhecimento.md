@@ -33,7 +33,7 @@ dizer a quem pergunta: a R-046 (DEC-439).
 Versão do modelo: 1. Quem muda: só o Jean, por PR (ou o PR automático da resposta dele).
 
 ## A marca
-- RXSync: uma assistente virtual com inteligência artificial que atende o WhatsApp da clínica, a qualquer hora: agenda,
+- RXSync: uma assistente com inteligência artificial que atende o WhatsApp da clínica, a qualquer hora: agenda,
   informa horário, valor e convênio e passa para a equipe tudo o que é clínico. A equipe assume qualquer conversa.
 - Para clínicas e consultórios com hora marcada que recebem pacientes pelo WhatsApp: médicos, dentistas, psicólogos,
   fisioterapeutas e clínicas de estética, entre outros; para quem atende sozinho e para quem tem recepção.
@@ -50,8 +50,8 @@ suporte) é do manual da Maria, que vale sobre este arquivo (DEC-535).
 - A agenda da clínica, conforme onde ela fica hoje: a da RXSync e o Reservio conectam direto; o Google Agenda, o Outlook
   e o Calendário do Mac entram e saem por arquivo .ics, sem ligar a conta; com os outros sistemas a RXSync não sincroniza,
   mas a agenda pode ser trazida para a da RXSync, R-051 (o ControleODONTO, a R-054), e quem não quer trocar usa o link de
-  agendamento da própria clínica; a de papel não se importa: a clínica lança as consultas já marcadas no painel antes de
-  conectar o WhatsApp, R-042.
+  agendamento da própria clínica; a de papel não se importa: a clínica lança as consultas já marcadas no painel, de preferência
+  antes de conectar o WhatsApp; se conectar antes, a assistente só marca depois do "Ligar a marcação", R-042.
 - A configuração no teste (DEC-442): quem configura é a própria clínica, com o passo a passo pelo WhatsApp (R-048). A
   equipe configurar no teste é exceção, decidida caso a caso. A equipe fazer tudo é a Implantação completa (R-021).
 - O "Fale com o suporte" da página de teste da clínica (DEC-344): quem chega por ele é uma clínica cliente pedindo ajuda, não
@@ -68,7 +68,7 @@ Nunca escritos aqui. Só marcadores, que vêm da tabela oficial no Merge:
 ## As respostas
 ### O que é a RXSync?
 - id: R-001
-- resposta: A RXSync é uma assistente virtual com inteligência artificial que atende os pacientes da clínica pelo WhatsApp, a qualquer hora. Ela responde valores, convênios e horários, marca e remarca consultas na agenda inclusa, manda lembretes com confirmação de presença e passa para a equipe quem pede uma pessoa.
+- resposta: A RXSync é uma assistente com inteligência artificial que atende os pacientes da clínica pelo WhatsApp, a qualquer hora. Ela responde valores, convênios e horários, marca e remarca consultas na agenda inclusa, manda lembretes com confirmação de presença e passa para a equipe quem pede uma pessoa.
 - site: sim
 - revisar em: 2027-06-04
 - origem: o FAQ do site, 05/12/2026 (DEC-258)
@@ -89,14 +89,14 @@ Nunca escritos aqui. Só marcadores, que vêm da tabela oficial no Merge:
 
 ### Como funciona?
 - id: R-004
-- resposta: Você cria a conta em https://rxsync.com.br/contratar.html com o seu nome, o e-mail e o WhatsApp da clínica, confirmados por um código no e-mail, sem senha, sem cartão e sem plano para escolher agora. No painel, conta como a clínica funciona em "Sobre a clínica" e conecta o WhatsApp da clínica pelo código que o painel mostra (ou por um QR Code). A partir daí, a assistente responde os pacientes com o que você cadastrou, marca na agenda da RXSync e avisa a equipe quando o paciente precisa de uma pessoa. Pelo painel, você acompanha tudo e muda o que ela responde. O plano é escolhido depois, no painel.
+- resposta: Você cria a conta em https://rxsync.com.br/contratar.html com o seu nome, o e-mail e o WhatsApp da clínica, confirmados por um código no e-mail, sem senha, sem cartão e sem plano para escolher agora. No painel, conta como a clínica funciona em "Sobre a clínica", pode testar uma conversa com a assistente, diz se já tem consultas marcadas e conecta o WhatsApp da clínica pelo código que o painel mostra (ou por um QR Code). A partir daí, a assistente responde os pacientes com o que você cadastrou, marca na agenda da RXSync e avisa a equipe quando o paciente precisa de uma pessoa. Pelo painel, você acompanha tudo e muda o que ela responde. O plano é escolhido depois, no painel.
 - site: sim
-- revisar em: 2027-06-15
-- origem: o FAQ do site, 05/12/2026 (DEC-258); o contratar novo, 06/12/2026 (DEC-285), e o cadastro que continua no painel ("Sobre a clínica"), conferido no site em 15/12/2026
+- revisar em: 2027-07-01
+- origem: o FAQ do site, 05/12/2026 (DEC-258); o contratar novo, 06/12/2026 (DEC-285), e o cadastro que continua no painel ("Sobre a clínica"), conferido no site em 15/12/2026; o teste antes de conectar e a pergunta da agenda, 02/01/2027 (DEC-579 e DEC-580)
 
-### O paciente percebe que fala com uma assistente virtual?
+### O paciente percebe que fala com uma inteligência artificial?
 - id: R-005
-- resposta: Sim, de propósito: ela se apresenta como assistente virtual na primeira mensagem. O que o paciente nota, na prática, é a resposta rápida, a qualquer hora.
+- resposta: Sim, de propósito: ela avisa, na primeira mensagem, que o atendimento é automático. O que o paciente nota, na prática, é a resposta rápida, a qualquer hora.
 - site: sim
 - revisar em: 2027-06-04
 - origem: o FAQ do site, 05/12/2026 (DEC-258)
@@ -194,10 +194,10 @@ Nunca escritos aqui. Só marcadores, que vêm da tabela oficial no Merge:
 
 ### A assistente segue as regras do CFM?
 - id: R-019
-- resposta: Ela foi feita para elas: se apresenta na primeira resposta como a assistente virtual da clínica e, se perguntarem, diz que não é uma pessoa; cuida só do administrativo e passa para a equipe tudo o que exige o profissional. A Resolução CFM nº 2.454/2026 cita a IA de agendamento de consultas como exemplo de baixo risco (Anexo II). O que a clínica divulga continua sendo responsabilidade do médico.
+- resposta: Ela foi feita para elas: avisa na primeira resposta que é o atendimento automático da clínica e, se perguntarem, diz que não é uma pessoa; cuida só do administrativo e passa para a equipe tudo o que exige o profissional. A Resolução CFM nº 2.454/2026 cita a IA de agendamento de consultas como exemplo de baixo risco (Anexo II). O que a clínica divulga continua sendo responsabilidade do médico.
 - site: sim
 - revisar em: 2027-06-04
-- origem: o FAQ do site, 05/12/2026 (DEC-258); a apresentação como assistente virtual, 06/12/2026 (DEC-282)
+- origem: o FAQ do site, 05/12/2026 (DEC-258); o aviso de atendimento automático, 06/12/2026 (DEC-282)
 
 ### Consulta duplicada e a recepção que não consegue usar
 - id: R-020
@@ -236,17 +236,17 @@ Nunca escritos aqui. Só marcadores, que vêm da tabela oficial no Merge:
 
 ### Trazer a agenda do Google Agenda, do Outlook ou do iPhone
 - id: R-025
-- resposta: Dá, sim. No Google Agenda, no Outlook ou no Calendário do Mac, você exporta a agenda como um arquivo .ics (o Google baixa um .zip: abra e escolha o .ics de dentro; o Calendário do iPhone não exporta, use o do Mac) e importa esse arquivo no painel da RXSync, em Agenda › Ajustes da agenda › Integração e planilhas › "Importar a agenda de outro sistema". A RXSync não se conecta à sua conta do Google: o arquivo é lido no seu aparelho, e só a data, a hora, o título do evento (como o nome do paciente), o telefone e o código do evento vão para a RXSync. Antes de gravar, o painel mostra uma prévia; a consulta sem telefone no evento entra sem lembrete enquanto estiver sem telefone (o painel mostra quantas faltam); quando a equipe põe o telefone, o lembrete passa a valer se a importação foi feita com "Mandar lembrete", e a importação pode ser desfeita em até 7 dias. Vale em todos os planos.
+- resposta: Dá, sim. No Google Agenda, no Outlook ou no Calendário do Mac, você exporta a agenda como um arquivo .ics (o Google baixa um .zip: abra e escolha o .ics de dentro; o Calendário do iPhone não exporta, use o do Mac) e importa esse arquivo no painel da RXSync, em Agenda › Ajustes da agenda › Integração e planilhas › "Importar a agenda de outro sistema". A RXSync não se conecta à sua conta do Google: o arquivo é lido no seu aparelho, e só a data, a hora, o título do evento (como o nome do paciente), o telefone e o código do evento vão para a RXSync. Antes de gravar, o painel mostra uma prévia; a consulta sem telefone no evento entra sem lembrete enquanto estiver sem telefone (o painel mostra quantas faltam); quando a equipe põe o telefone, o lembrete passa a valer se a importação foi feita com "Mandar lembrete" e se o paciente já conversou com a clínica pelo WhatsApp, e a importação pode ser desfeita em até 7 dias. Vale em todos os planos.
 - site: não
-- revisar em: 2027-06-10
-- origem: a decisão do Jean de 10/12/2026 (DEC-328)
+- revisar em: 2027-07-01
+- origem: a decisão do Jean de 10/12/2026 (DEC-328); quem recebe o lembrete, 02/01/2027 (DEC-470)
 
 ### Guia: organizar a agenda de pacientes
 - id: R-026
-- resposta: O guia ensina a escrever as regras da agenda (quem atende, dias e horários, tipos e duração da consulta, intervalo, feriados e bloqueios), ter lembrete antes da consulta e conferir a agenda toda semana. Na RXSync, a agenda vem em todos os planos. Os horários ficam em Agenda › Ajustes da agenda › Horários de atendimento; a duração, o intervalo, a antecedência e até quantos dias à frente se marca, em Agenda › Ajustes da agenda › Regras da agenda; e os feriados, em Agenda › Ajustes da agenda › Feriados. Para fechar um horário: Agenda › Mais › Bloquear horário. No plano Gestão, cada médico tem os tipos de consulta e a grade dele em Agenda › Ajustes da agenda › Médicos e tipos, e a lista de espera fica em Agenda › Lista de espera. A RXSync não faz encaixe: não marca duas consultas no mesmo horário do mesmo médico. O guia publicado: https://rxsync.com.br/guias/agenda-de-pacientes/
+- resposta: O guia ensina a escrever as regras da agenda (quem atende, dias e horários, tipos e duração da consulta, intervalo, feriados e bloqueios), ter lembrete antes da consulta e conferir a agenda toda semana. Na RXSync, a agenda vem em todos os planos. Os horários ficam em Agenda › Ajustes da agenda › Horários de atendimento; a duração, o intervalo, a antecedência e até quantos dias à frente se marca, em Agenda › Ajustes da agenda › Regras da agenda; e os feriados, em Agenda › Ajustes da agenda › Feriados. Para fechar um horário: Agenda › Mais › Bloquear horário. No plano Gestão, cada médico tem os tipos de consulta e a grade dele em Agenda › Ajustes da agenda › Médicos e tipos, e a lista de espera fica em Agenda › Lista de espera. A assistente não faz encaixe: não marca duas consultas no mesmo horário do mesmo médico. Quem decide o encaixe é a clínica: na agenda da RXSync, a equipe pode marcar no horário ocupado com "Permitir encaixe", que aparece quando o painel avisa do conflito. O guia publicado: https://rxsync.com.br/guias/agenda-de-pacientes/
 - site: não
-- revisar em: 2027-06-11
-- origem: o guia publicado agenda-de-pacientes, 11/12/2026 (DEC-345)
+- revisar em: 2027-07-01
+- origem: o guia publicado agenda-de-pacientes, 11/12/2026 (DEC-345); o encaixe marcado pela equipe, conferido no painel em 02/01/2027
 
 ### Guia: agendamento de consultas pelo WhatsApp
 - id: R-027
@@ -264,38 +264,38 @@ Nunca escritos aqui. Só marcadores, que vêm da tabela oficial no Merge:
 
 ### Guia: CFM e WhatsApp
 - id: R-029
-- resposta: O guia explica que o CFM não proíbe o WhatsApp entre médico e paciente: o Parecer CFM nº 14/2017 permite a conversa privativa e confidencial, para tirar dúvidas de quem já está em atendimento, e ela não substitui a consulta presencial. Na RXSync, a assistente atende no número da clínica e cuida só do administrativo: marca, remarca, desmarca e confirma consultas e informa valores, convênios e horários. Ela não diagnostica nem indica tratamento, se apresenta como assistente virtual da clínica na primeira mensagem e passa a conversa para a equipe quando o paciente pede uma pessoa ou fala de urgência. Isso é o que a ferramenta faz; não é um aval do CFM nem de um conselho regional. O guia publicado: https://rxsync.com.br/guias/cfm-whatsapp/
+- resposta: O guia explica que o CFM não proíbe o WhatsApp entre médico e paciente: o Parecer CFM nº 14/2017 permite a conversa privativa e confidencial, para tirar dúvidas de quem já está em atendimento, e ela não substitui a consulta presencial. Na RXSync, a assistente atende no número da clínica e cuida só do administrativo: marca, remarca, desmarca e confirma consultas e informa valores, convênios e horários. Ela não diagnostica nem indica tratamento, avisa na primeira mensagem que é o atendimento automático da clínica e passa a conversa para a equipe quando o paciente pede uma pessoa ou fala de urgência. Isso é o que a ferramenta faz; não é um aval do CFM nem de um conselho regional. O guia publicado: https://rxsync.com.br/guias/cfm-whatsapp/
 - site: não
 - revisar em: 2027-06-11
 - origem: o guia publicado cfm-whatsapp, 11/12/2026 (DEC-345)
 
 ### Guia: mensagem de confirmação de consulta
 - id: R-030
-- resposta: O guia ensina a mandar duas mensagens: uma logo depois de marcar, com dia, hora, médico e endereço, e outra na véspera, pedindo para o paciente confirmar, remarcar ou desmarcar respondendo ali mesmo; traz também modelos para copiar. Na RXSync, a assistente confirma na hora quando o paciente marca pela conversa e, no lembrete da véspera, pede para responder "confirmo". A consulta aparece como "Confirmou presença" na Agenda, e quem confirmou não recebe os lembretes seguintes. Hoje › "Ver resultados" mostra quantos confirmaram entre os que receberam lembrete. No plano Gestão, a vaga desmarcada é oferecida para a lista de espera, uma pessoa de cada vez. A RXSync não desmarca sozinha quem não respondeu. O guia publicado: https://rxsync.com.br/guias/confirmacao-de-consulta/
+- resposta: O guia ensina a mandar duas mensagens: uma logo depois de marcar, com dia, hora, médico e endereço, e outra na véspera, pedindo para o paciente confirmar, remarcar ou desmarcar respondendo ali mesmo; traz também modelos para copiar. Na RXSync, a assistente confirma na hora quando o paciente marca pela conversa e, no lembrete da véspera, pede para responder "confirmo". A consulta aparece como "Confirmou presença" na Agenda, e quem confirmou não recebe os lembretes seguintes. Hoje › "Ver resultados" mostra quantos confirmaram entre os que receberam lembrete. No plano Gestão, a vaga desmarcada é oferecida para a lista de espera, uma pessoa de cada vez. Em Hoje, a equipe vê quantas consultas de amanhã estão sem confirmar e, quando confirma por conta própria, toca em "Confirmou". A RXSync não desmarca sozinha quem não respondeu. O guia publicado: https://rxsync.com.br/guias/confirmacao-de-consulta/
 - site: não
-- revisar em: 2027-06-11
-- origem: o guia publicado confirmacao-de-consulta, 11/12/2026 (DEC-345)
+- revisar em: 2027-07-01
+- origem: o guia publicado confirmacao-de-consulta, 11/12/2026 (DEC-345); o "Sem confirmar" e o "Confirmou", 02/01/2027 (DEC-597)
 
 ### Guia: como escolher um sistema de atendimento pelo WhatsApp
 - id: R-031
-- resposta: O guia lista oito pontos para conferir antes do preço: se o sistema se apresenta como atendimento automático, se passa para uma pessoa no pedido e na urgência, se fica longe de diagnóstico, se marca na agenda, quem é controlador e operador dos dados, se dá para levar os dados embora, se cada pessoa tem a própria conta e se dá para testar antes. Na RXSync, a assistente se apresenta como assistente virtual da clínica na primeira mensagem, não responde sobre sintomas, remédios ou exames e passa a conversa para a equipe quando o paciente pede uma pessoa ou fala de urgência; essa passagem não se desliga. Ela marca, remarca e desmarca na agenda do painel; com o Reservio conectado, marca direto nele, e cancelar ou mudar lá fica com a equipe, com aviso no painel. A clínica é a controladora e a RXSync, a operadora; a clínica baixa a agenda e os pacientes em planilha e, no fim do contrato, pode receber as conversas por e-mail. O dono e a equipe têm contas próprias. O teste grátis não pede cartão. O guia publicado: https://rxsync.com.br/guias/escolher-sistema-whatsapp/
+- resposta: O guia lista oito pontos para conferir antes do preço: se o sistema se apresenta como atendimento automático, se passa para uma pessoa no pedido e na urgência, se fica longe de diagnóstico, se marca na agenda, quem é controlador e operador dos dados, se dá para levar os dados embora, se cada pessoa tem a própria conta e se dá para testar antes. Na RXSync, a assistente avisa na primeira mensagem que é o atendimento automático da clínica, não responde sobre sintomas, remédios ou exames e passa a conversa para a equipe quando o paciente pede uma pessoa ou fala de urgência; essa passagem não se desliga. Ela marca, remarca e desmarca na agenda do painel; com o Reservio conectado, marca direto nele, e cancelar ou mudar lá fica com a equipe, com aviso no painel. A clínica é a controladora e a RXSync, a operadora; a clínica baixa a agenda e os pacientes em planilha e, no fim do contrato, pode receber as conversas por e-mail. O dono e a equipe têm contas próprias. O teste grátis não pede cartão. O guia publicado: https://rxsync.com.br/guias/escolher-sistema-whatsapp/
 - site: não
 - revisar em: 2027-06-11
 - origem: o guia publicado escolher-sistema-whatsapp, 11/12/2026 (DEC-345)
 
 ### Guia: IA no WhatsApp da clínica e a resolução do CFM
 - id: R-032
-- resposta: O guia explica que o CFM não proíbe a IA no atendimento: desde 26/08/2026, a Resolução CFM nº 2.454/2026 pede que o paciente seja informado quando a IA é usada, proíbe deixar a IA comunicar diagnóstico ou decisão de tratamento e deixa o médico responsável pelo que acontece. Uma IA que marca consultas aparece na resolução como exemplo de baixo risco. Na RXSync, a assistente se apresenta na primeira resposta como a assistente virtual da clínica, a partir da primeira mensagem que a clínica escreve no painel. Se o paciente perguntar se fala com uma pessoa ou com um robô, ela não finge ser uma pessoa. Ela não diagnostica nem indica tratamento e passa a conversa para a equipe quando o paciente pede uma pessoa ou fala de urgência. A avaliação de risco é da clínica. O guia publicado: https://rxsync.com.br/guias/ia-whatsapp-clinica-cfm/
+- resposta: O guia explica que o CFM não proíbe a IA no atendimento: desde 26/08/2026, a Resolução CFM nº 2.454/2026 pede que o paciente seja informado quando a IA é usada, proíbe deixar a IA comunicar diagnóstico ou decisão de tratamento e deixa o médico responsável pelo que acontece. Uma IA que marca consultas aparece na resolução como exemplo de baixo risco. Na RXSync, a assistente avisa na primeira resposta que é o atendimento automático da clínica, a partir da primeira mensagem que a clínica escreve no painel. Se o paciente perguntar se fala com uma pessoa ou com um robô, ela não finge ser uma pessoa. Ela não diagnostica nem indica tratamento e passa a conversa para a equipe quando o paciente pede uma pessoa ou fala de urgência. A avaliação de risco é da clínica. O guia publicado: https://rxsync.com.br/guias/ia-whatsapp-clinica-cfm/
 - site: não
 - revisar em: 2027-06-11
 - origem: o guia publicado ia-whatsapp-clinica-cfm, 11/12/2026 (DEC-345)
 
 ### Guia: lembrete de consulta
 - id: R-033
-- resposta: O guia ensina a mandar o lembrete na véspera e mais um perto da hora, com dia, hora, profissional, endereço e um jeito simples de responder; nenhuma pesquisa fecha um horário exato, o importante é mandar com tempo para o paciente avisar. Na RXSync, os lembretes vêm ligados em todos os planos. A clínica escolhe os horários em Assistente › Como ela fala › Mensagens automáticas, entre dois dias antes, a véspera, a manhã do dia (às oito horas) e três, duas ou uma hora antes; o padrão é a véspera e duas horas antes. O texto do lembrete é fixo: a clínica escolhe os horários, não escreve a mensagem. O lembrete só sai das oito da manhã às oito da noite, no horário da clínica, e quem já confirmou não recebe os seguintes. O guia publicado: https://rxsync.com.br/guias/lembrete-de-consulta/
+- resposta: O guia ensina a mandar o lembrete na véspera e mais um perto da hora, com dia, hora, profissional, endereço e um jeito simples de responder; nenhuma pesquisa fecha um horário exato, o importante é mandar com tempo para o paciente avisar. Na RXSync, os lembretes vêm ligados em todos os planos. A clínica escolhe os horários em Assistente › Como ela fala › Mensagens automáticas, entre dois dias antes, a véspera, a manhã do dia (às oito horas) e três, duas ou uma hora antes; o padrão é a véspera e duas horas antes. O texto do lembrete é fixo: a clínica escolhe os horários, não escreve a mensagem. O lembrete só sai das oito da manhã às oito da noite, no horário da clínica, e quem já confirmou não recebe os seguintes. Ele só vai para o paciente que já conversou com a clínica pelo WhatsApp; os outros aparecem em Hoje, em "Precisa de você", como consultas sem lembrete, para a equipe avisar. O guia publicado: https://rxsync.com.br/guias/lembrete-de-consulta/
 - site: não
-- revisar em: 2027-06-11
-- origem: o guia publicado lembrete-de-consulta, 11/12/2026 (DEC-345)
+- revisar em: 2027-07-01
+- origem: o guia publicado lembrete-de-consulta, 11/12/2026 (DEC-345); quem recebe o lembrete, 02/01/2027 (DEC-470)
 
 ### Guia: LGPD no WhatsApp da recepção
 - id: R-034
@@ -306,10 +306,10 @@ Nunca escritos aqui. Só marcadores, que vêm da tabela oficial no Merge:
 
 ### Guia: lista de espera e encaixe de consultas
 - id: R-035
-- resposta: O guia explica a diferença: a lista de espera guarda quem quer uma vaga e a oferece quando alguém desmarca; o encaixe põe uma consulta a mais na agenda, por decisão do médico, e atrasa quem está marcado. Na RXSync, no plano Gestão, a assistente põe o paciente na lista de espera pelo WhatsApp, e a equipe vê a lista em Agenda › Lista de espera. Quando uma vaga abre, ela oferece a uma pessoa da lista por vez, com um prazo para responder antes de passar para a próxima. A RXSync não faz encaixe: não marca duas consultas no mesmo horário do mesmo médico. O guia publicado: https://rxsync.com.br/guias/lista-de-espera-e-encaixe/
+- resposta: O guia explica a diferença: a lista de espera guarda quem quer uma vaga e a oferece quando alguém desmarca; o encaixe põe uma consulta a mais na agenda, por decisão do médico, e atrasa quem está marcado. Na RXSync, no plano Gestão, a assistente põe o paciente na lista de espera pelo WhatsApp, e a equipe vê a lista em Agenda › Lista de espera. Quando uma vaga abre, ela oferece a uma pessoa da lista por vez, com um prazo para responder antes de passar para a próxima. A assistente não faz encaixe: não marca duas consultas no mesmo horário do mesmo médico. Quem decide o encaixe é a clínica: na agenda da RXSync, a equipe pode marcar no horário ocupado com "Permitir encaixe", que aparece quando o painel avisa do conflito. O guia publicado: https://rxsync.com.br/guias/lista-de-espera-e-encaixe/
 - site: não
-- revisar em: 2027-06-11
-- origem: o guia publicado lista-de-espera-e-encaixe, 11/12/2026 (DEC-345)
+- revisar em: 2027-07-01
+- origem: o guia publicado lista-de-espera-e-encaixe, 11/12/2026 (DEC-345); o encaixe marcado pela equipe, conferido no painel em 02/01/2027
 
 ### Guia: mensagens prontas para a recepção
 - id: R-036
@@ -327,21 +327,21 @@ Nunca escritos aqui. Só marcadores, que vêm da tabela oficial no Merge:
 
 ### Guia: paciente sem resposta no WhatsApp da clínica
 - id: R-038
-- resposta: O guia explica que mensagem sem resposta quase sempre é falta de organização e propõe três combinados: quem responde e em que horário, uma resposta para fora do horário e uma revisão das conversas abertas antes de fechar o dia. Na RXSync, a assistente responde no WhatsApp da clínica a qualquer hora, entende áudio e se apresenta como assistente virtual na primeira mensagem. Quando o paciente pede uma pessoa ou fala de urgência, ela avisa a equipe, e a conversa aparece em Hoje › "Precisa de você". Quando alguém da equipe responde o paciente, ela fica quieta. O guia publicado: https://rxsync.com.br/guias/paciente-sem-resposta-whatsapp/
+- resposta: O guia explica que mensagem sem resposta quase sempre é falta de organização e propõe três combinados: quem responde e em que horário, uma resposta para fora do horário e uma revisão das conversas abertas antes de fechar o dia. Na RXSync, a assistente responde no WhatsApp da clínica a qualquer hora, entende áudio e avisa na primeira mensagem que é o atendimento automático da clínica. Quando o paciente pede uma pessoa ou fala de urgência, ela avisa a equipe, e a conversa aparece em Hoje › "Precisa de você". Quando alguém da equipe responde o paciente, ela fica quieta. O guia publicado: https://rxsync.com.br/guias/paciente-sem-resposta-whatsapp/
 - site: não
 - revisar em: 2027-06-11
 - origem: o guia publicado paciente-sem-resposta-whatsapp, 11/12/2026 (DEC-345)
 
 ### Guia: como reduzir faltas no consultório
 - id: R-039
-- resposta: O guia diz que o que mais tem prova é o lembrete por mensagem, com a opção de confirmar ou desmarcar ali mesmo, de preferência na véspera, junto com um jeito fácil de remarcar e uma lista de espera para ocupar a vaga que abriu; multa não mostrou efeito na pesquisa mais forte sobre o assunto. Na RXSync, a assistente manda os lembretes nos horários que a clínica escolhe, e o paciente confirma, remarca ou desmarca respondendo a própria mensagem. No plano Gestão, a vaga desmarcada é oferecida para a lista de espera, uma pessoa de cada vez. A taxa de faltas aparece em Hoje › "Ver resultados", quando a equipe marca quem chegou e quem faltou. O guia publicado: https://rxsync.com.br/guias/reduzir-faltas-consultorio/
+- resposta: O guia diz que o que mais tem prova é o lembrete por mensagem, com a opção de confirmar ou desmarcar ali mesmo, de preferência na véspera, junto com um jeito fácil de remarcar e uma lista de espera para ocupar a vaga que abriu; multa não mostrou efeito na pesquisa mais forte sobre o assunto. Na RXSync, a assistente manda os lembretes nos horários que a clínica escolhe, e o paciente confirma, remarca ou desmarca respondendo a própria mensagem. No plano Gestão, a vaga desmarcada é oferecida para a lista de espera, uma pessoa de cada vez, e dá para ligar o "Convidar quem faltou", que oferece um novo horário no dia seguinte (vem desligado). A taxa de faltas aparece em Hoje › "Ver resultados", quando a equipe marca quem chegou e quem faltou. O guia publicado: https://rxsync.com.br/guias/reduzir-faltas-consultorio/
 - site: não
-- revisar em: 2027-06-11
-- origem: o guia publicado reduzir-faltas-consultorio, 11/12/2026 (DEC-345)
+- revisar em: 2027-07-01
+- origem: o guia publicado reduzir-faltas-consultorio, 11/12/2026 (DEC-345); o convite a quem faltou, 02/01/2027 (DEC-601)
 
 ### Guia: secretária virtual para consultório, IA ou pessoa remota
 - id: R-040
-- resposta: O guia compara os dois sentidos de secretária virtual: a pessoa remota, que conversa como gente mas tem horário, e a IA, que responde a qualquer hora e marca na agenda, mas precisa se apresentar como IA, nunca comunica diagnóstico e passa para uma pessoa o que pede conversa. Na RXSync, a opção é a de IA: a assistente se apresenta como assistente virtual da clínica na primeira mensagem, marca na agenda e passa a conversa para a equipe quando o paciente pede uma pessoa ou fala de urgência; essa passagem não se desliga. Quando alguém da equipe responde, ela fica quieta naquela conversa, e a clínica pode pedir à RXSync a pausa da assistente quando quiser. A RXSync não oferece pessoa remota. O guia publicado: https://rxsync.com.br/guias/secretaria-virtual/
+- resposta: O guia compara os dois sentidos de secretária virtual: a pessoa remota, que conversa como gente mas tem horário, e a IA, que responde a qualquer hora e marca na agenda, mas precisa se apresentar como IA, nunca comunica diagnóstico e passa para uma pessoa o que pede conversa. Na RXSync, a opção é a de IA: a assistente avisa na primeira mensagem que é o atendimento automático da clínica, marca na agenda e passa a conversa para a equipe quando o paciente pede uma pessoa ou fala de urgência; essa passagem não se desliga. Quando alguém da equipe responde, ela fica quieta naquela conversa, e a clínica pode pedir à RXSync a pausa da assistente quando quiser. A RXSync não oferece pessoa remota. O guia publicado: https://rxsync.com.br/guias/secretaria-virtual/
 - site: não
 - revisar em: 2027-06-11
 - origem: o guia publicado secretaria-virtual, 11/12/2026 (DEC-345)
@@ -355,10 +355,10 @@ Nunca escritos aqui. Só marcadores, que vêm da tabela oficial no Merge:
 
 ### Trazer a agenda de papel ou de caderno
 - id: R-042
-- resposta: Não existe importação de agenda de papel. Antes de conectar o WhatsApp, a clínica lança as consultas que já estão marcadas em Agenda › Nova consulta, porque a assistente oferece aos pacientes só os horários livres no painel. Se forem muitas, depois de criar a conta é só mandar fotos das páginas respondendo o e-mail "Sua conta na RXSync foi criada", e a equipe lança. No primeiro acesso, o painel pergunta pelas consultas já marcadas antes do número do WhatsApp.
+- resposta: Não existe importação de agenda de papel. A clínica lança as consultas que já estão marcadas em Agenda › Nova consulta, porque a assistente oferece aos pacientes só os horários livres no painel. O ideal é lançar antes de conectar o WhatsApp. Dá também para conectar logo: enquanto a agenda não está pronta, a assistente responde as dúvidas e passa os pedidos de consulta para a equipe, e começa a marcar quando a clínica toca em "Ligar a marcação", em Hoje. Os 7 dias grátis contam desde a conexão. Se as consultas forem muitas, depois de criar a conta é só mandar fotos das páginas respondendo o e-mail "Sua conta na RXSync foi criada", e a equipe lança. No primeiro acesso, o painel pergunta pelas consultas já marcadas antes do número do WhatsApp.
 - site: não
-- revisar em: 2027-06-15
-- origem: a decisão do Jean de 14/12/2026 (DEC-395; o e-mail da conta criada, sql/211)
+- revisar em: 2027-07-01
+- origem: a decisão do Jean de 14/12/2026 (DEC-395; o e-mail da conta criada, sql/211); conectar antes de lançar, 02/01/2027 (DEC-579)
 
 ### Uma agenda para cada profissional
 - id: R-043
@@ -404,10 +404,10 @@ Nunca escritos aqui. Só marcadores, que vêm da tabela oficial no Merge:
 
 ### Testar a assistente depois de conectar o WhatsApp
 - id: R-049
-- resposta: Para testar, use outro celular, que não seja o que recebe os avisos, e mande uma mensagem para o WhatsApp da clínica. Se alguém responder por lá, a assistente fica 12 horas quieta naquela conversa.
+- resposta: Para testar, use outro celular, que não seja o que recebe os avisos, e mande uma mensagem para o WhatsApp da clínica. Com o que recebe os avisos ela não conversa: só manda, no máximo uma vez a cada 7 dias, uma frase que explica isso. Se alguém responder por lá, a assistente fica 12 horas quieta naquela conversa.
 - site: não
-- revisar em: 2027-06-22
-- origem: o pedido do Jean de 22/12/2026 (DEC-443 e DEC-446); o workflow 10 ("Verificar silêncio humano", DEC-272, e o "Juntar FAQ", que não responde ao número dos avisos)
+- revisar em: 2027-07-01
+- origem: o pedido do Jean de 22/12/2026 (DEC-443 e DEC-446); o workflow 10 ("Verificar silêncio humano", DEC-272, e o "Juntar FAQ", que não responde ao número dos avisos); a frase que explica o silêncio, 02/01/2027 (DEC-586)
 
 ### O WhatsApp da clínica desconectou da RXSync
 - id: R-050
@@ -446,6 +446,27 @@ Nunca escritos aqui. Só marcadores, que vêm da tabela oficial no Merge:
 - site: não
 - revisar em: 2027-06-27
 - origem: o texto aprovado pelo Jean em 27/12/2026, sem mudar palavra (DEC-505); a RXSync não vai integrar com esse sistema
+
+### O painel abre no celular?
+- id: R-055
+- resposta: Abre, sim. O painel é uma página da internet: funciona no navegador do celular, do tablet ou do computador, em https://rxsync.com.br/painel/, com a mesma conta. Não precisa baixar aplicativo de loja, e dá para pôr o painel na tela de início do celular, em Hoje › Instalar o painel.
+- site: não
+- revisar em: 2027-07-01
+- origem: o painel do site (o manifest e o cartão "Instalar", DEC-178), conferido em 01/01/2027 (DEC-588)
+
+### Onde ficam guardadas as conversas?
+- id: R-056
+- resposta: As conversas com os pacientes ficam guardadas na hospedagem contratada pela RXSync, no Brasil, enquanto durar o contrato, e também continuam no celular da clínica. Para responder, o conteúdo necessário da conversa passa por empresas de inteligência artificial nos Estados Unidos. No fim do contrato ou do teste, a clínica tem 15 dias para pedir o histórico por e-mail; depois, os dados são apagados, e as cópias de segurança saem em até 30 dias. Os detalhes estão na Política de Privacidade: https://rxsync.com.br/privacidade.html
+- site: não
+- revisar em: 2027-07-01
+- origem: a Política de Privacidade v49, seções 6, 7 e 8, e a R-046, conferidas em 01/01/2027 (DEC-588)
+
+### Quantos números recebem o aviso de urgência?
+- id: R-057
+- resposta: Um número só. A clínica escolhe qual WhatsApp recebe os avisos da assistente, em Assistente › Urgência e equipe, e ele precisa ser diferente do número que atende os pacientes. O pedido também aparece no painel, em Hoje › "Precisa de você", para quem da equipe tem acesso.
+- site: não
+- revisar em: 2027-07-01
+- origem: o campo "WhatsApp que recebe os avisos" do painel e o workflow 10 ("Montar aviso da equipe"), conferidos em 01/01/2027 (DEC-588)
 
 ## O que ela nunca diz
 - As palavras que o CFM não deixa dizer: "melhor", "garante", "100%", "nunca erra", "substitui a secretária", "sem
@@ -568,20 +589,20 @@ espaços, e pode sair no sábado de manhã; nele, o "bom dia" muda pela hora do 
 - risco: médio
 - momentos: oferta_direta_a (T-011)
 - só nos textos: sim
-- texto: Oi, bom dia! Aqui é a Maria, da RXSync. A gente tem uma assistente virtual que responde o WhatsApp do consultório enquanto você atende, passa valor e já marca o horário. São 7 dias grátis, sem cartão, e eu te ajudo a configurar por aqui. Quer testar?
-- aprovado: sim (o Jean, 22/12/2026)
+- texto: Oi, bom dia! Aqui é a Maria, da RXSync. A gente tem um atendimento automático que responde o WhatsApp do consultório enquanto você atende, passa valor e já marca o horário. São 7 dias grátis, sem cartão, e eu te ajudo a configurar por aqui. Quer testar?
+- aprovado: sim (o Jean, 01/01/2027)
 
 ### oferta-direta-b
 - risco: médio
 - momentos: oferta_direta_b (T-012)
 - só nos textos: sim
-- texto: Oi, bom dia! Aqui é a Maria, da RXSync. A gente tem uma assistente virtual que responde o WhatsApp do consultório enquanto você atende, passa valor e já marca o horário. São 7 dias grátis, sem cartão, e eu te ajudo a configurar por aqui. Depois é {{preco:essencial.mensal}} por mês, sem fidelidade. Quer testar?
-- aprovado: sim (o Jean, 22/12/2026)
+- texto: Oi, bom dia! Aqui é a Maria, da RXSync. A gente tem um atendimento automático que responde o WhatsApp do consultório enquanto você atende, passa valor e já marca o horário. São 7 dias grátis, sem cartão, e eu te ajudo a configurar por aqui. Depois é {{preco:essencial.mensal}} por mês, sem fidelidade. Quer testar?
+- aprovado: sim (o Jean, 01/01/2027)
 
 ## Os fatos
 - site: O site da RXSync, rxsync.com.br
-- quem_e: Aqui é a Maria, da RXSync. A gente tem uma assistente virtual que atende o WhatsApp da clínica quando a recepção não consegue, agenda e passa pra equipe tudo o que é clínico
-- o_que_e: É sobre a RXSync, uma assistente virtual que atende o WhatsApp da clínica quando a recepção não consegue, agenda e passa pra equipe tudo o que é clínico
+- quem_e: Aqui é a Maria, da RXSync. A gente tem um atendimento automático que cuida do WhatsApp da clínica quando a recepção não consegue, agenda e passa pra equipe tudo o que é clínico
+- o_que_e: É sobre a RXSync, um atendimento automático que cuida do WhatsApp da clínica quando a recepção não consegue, agenda e passa pra equipe tudo o que é clínico
 - preco: O Essencial é {{preco:essencial.mensal}} por mês e o Gestão é {{preco:gestao.mensal}} por mês, os dois sem fidelidade. Antes tem 7 dias grátis, sem cartão
 - teste: São 7 dias grátis, sem cartão, contados de quando a assistente entra no ar
 - teste_curto: 7 dias grátis, sem cartão

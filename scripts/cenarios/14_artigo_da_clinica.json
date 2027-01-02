@@ -181,13 +181,13 @@
   "ate": "Decidir envio",
   "_espera": [
     "da Clínica Catorze. Se quiser, você também pode deixar sua opinião",
-    "de Vila Modelo Odontologia. ",
+    "da Vila Modelo Odontologia. ",
     "da nossa clínica. ",
     "responda SAIR"
   ],
   "_nao_espera": [
     "de Clínica Catorze",
-    "da Vila Modelo",
+    "de Vila Modelo",
     "\"enviar\":false",
     "undefined",
     "de nossa clínica"

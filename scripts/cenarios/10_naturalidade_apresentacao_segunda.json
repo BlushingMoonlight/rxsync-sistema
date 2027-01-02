@@ -44,7 +44,7 @@
   "ate": "Montar as instruções",
   "_espera": [
     "VOCÊ JÁ SE APRESENTOU NESTA CONVERSA",
-    "não diga de novo que é assistente virtual",
+    "não diga de novo que o atendimento é automático",
     "A ÚLTIMA PERGUNTA FEITA À PESSOA NESTA CONVERSA: \\\"Como posso ajudar?\\\"",
     "Só cumprimente (oi, bom dia, boa tarde, boa noite) se a pessoa cumprimentou agora",
     "SUA ÚLTIMA RESPOSTA NESTA CONVERSA FOI"

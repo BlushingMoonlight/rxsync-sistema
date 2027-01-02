@@ -506,6 +506,26 @@ nunca o arquivo inteiro. "ver" aponta as decisões que completam ou substituem u
 - [DEC-576](decisoes.md#dec-576) A Central pede a senha de novo antes de os dados de uma clínica saírem (`sql/343`) · mapa: banco, central
 - [DEC-577](decisoes.md#dec-577) O link de pagamento da clínica só o dono muda (`sql/344` e o painel) · mapa: banco, painel
 - [DEC-578](decisoes.md#dec-578) O assistente de gestão só muda algo depois do "Confirma?", conferido pelo sistema; até 10 recados por dia; o link de pagamento do tipo fora da API; a planilha das conversas só com texto · mapa: atendimento, financeiro, funcionalidades
+- [DEC-579](decisoes.md#dec-579) A clínica pode conectar o WhatsApp antes de lançar a agenda, com a marcação desligada até ela ligar; a importação por arquivo e o "Conectar o WhatsApp" à mão · mapa: atendimento, funcionalidades, painel-novo
+- [DEC-580](decisoes.md#dec-580) No primeiro acesso, a conversa de teste antes de conectar; o que a pessoa escreve fica guardado; o opcional numa dobra; a ajuda pelo chat · mapa: funcionalidades, painel-novo
+- [DEC-581](decisoes.md#dec-581) Criar a conta diz os 4 passos, oferece lembrar o aparelho e explica o código vencido · mapa: painel-novo
+- [DEC-582](decisoes.md#dec-582) A Central diz em que passo do começo a conta nova parou (`sql/345`) · mapa: banco, central
+- [DEC-585](decisoes.md#dec-585) A assistente da clínica lembra da conversa de agora inteira (até 60 mensagens do Chatwoot e 8 mil letras), e não só dos 10 últimos balões · mapa: atendimento
+- [DEC-586](decisoes.md#dec-586) O silêncio que a clínica encontra ao testar se explica: uma frase fixa ao celular dos avisos e ao número autorizado (até 1 a cada 7 dias), e a falha da IA no teste do painel · mapa: atendimento
+- [DEC-587](decisoes.md#dec-587) Com a assistente calada, a urgência continua sendo lida: volta para ela, ou avisa a equipe quando a clínica já está na conversa · mapa: atendimento, funcionalidades
+- [DEC-588](decisoes.md#dec-588) Os acertos do treino da assistente: ao passar para a equipe diz quando ela volta e não deixa pergunta aberta; aceita "este número"; a agenda além do limite "ainda não abriu" · mapa: atendimento
+- [DEC-589](decisoes.md#dec-589) A prova fixa da assistente: as mesmas 40 conversas inteiras, só com o Claude, antes de trocar o modelo ou as instruções
+- [DEC-595](decisoes.md#dec-595) Quem a equipe marcou como "Faltou" não recebe a pesquisa, o convite do Google nem o aviso de retorno daquela consulta · mapa: atendimento, funcionalidades
+- [DEC-596](decisoes.md#dec-596) Cancelar pelo painel diz que o paciente não é avisado e traz o WhatsApp dele · mapa: painel, painel-novo
+- [DEC-597](decisoes.md#dec-597) A equipe vê quem não confirmou a consulta de amanhã e marca "Confirmou", "Chegou" e "Faltou" na própria linha · mapa: banco, funcionalidades, painel, painel-novo
+- [DEC-598](decisoes.md#dec-598) A Agenda de quem tem mais de 500 consultas em 90 dias mostra sempre as de hoje e as próximas · mapa: painel
+- [DEC-599](decisoes.md#dec-599) A consulta nova mostra os horários livres do dia, acha o paciente ao digitar e abre pelo horário vazio do calendário · mapa: banco, funcionalidades, painel, painel-novo
+- [DEC-600](decisoes.md#dec-600) Ao cancelar, a equipe pode avisar o paciente no WhatsApp: a caixa vem desmarcada, e o texto aparece antes · mapa: banco, funcionalidades, painel, painel-novo
+- [DEC-601](decisoes.md#dec-601) Quem faltou pode receber, no dia seguinte, um convite para remarcar: a clínica liga, e vai uma vez por falta · mapa: atendimento, banco, funcionalidades, painel-novo
+- [DEC-602](decisoes.md#dec-602) "Assistente virtual" sai de tudo: a assistente é "o atendimento automático da clínica" na primeira resposta, e o aviso diz só "Aqui é da clínica" · mapa: atendimento, banco, funcionalidades
+- [DEC-603](decisoes.md#dec-603) Resultados abre com 4 respostas; os outros números e os gráficos ficam em dobras · mapa: funcionalidades, painel, painel-novo
+- [DEC-604](decisoes.md#dec-604) A Central mostra a clínica que está parando de usar, com três sinais, sem nota e sem mensagem à clínica · mapa: banco, central, funcionalidades
+- [DEC-605](decisoes.md#dec-605) O site compara a RXSync com outras empresas pelo nome, só com o que elas publicam, com link e data (guia 17) · mapa: funcionalidades, site
 - [DEC-606](decisoes.md#dec-606) A reserva do Claude é outro modelo do Claude; a OpenAI fica só com o áudio, a foto e o PDF; sem crédito ou com a chave recusada, a IA para com aviso e a equipe é chamada (`sql/376`) · mapa: atendimento, banco, central, funcionalidades, sistema
 - [DEC-607](decisoes.md#dec-607) O teste ao vivo do site no Claude Haiku 5.5, com o Sonnet 5.6 de reserva; a OpenAI sai do site (`sql/377`) · mapa: banco, funcionalidades, site
 - [DEC-611](decisoes.md#dec-611) O custo da IA das clínicas: o texto fixo igual entre as mensagens e guardado por 1 hora, a espera de 10 segundos e o consumo por clínica (`sql/371`) · mapa: sistema

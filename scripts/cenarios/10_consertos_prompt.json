@@ -1,0 +1,62 @@
+{
+  "_sobre": "Workflow 10, prompt (o \"Montar as instruções\", DEC-588): ao passar para a equipe, diz quando ela volta, sem oferecer horário nem terminar com pergunta; a agenda além do limite \"ainda não abriu\"; o telefone de urgência não sai repetido quando já está no texto da clínica. Dados inventados.",
+  "inicio": "Montar as instruções",
+  "mostrar_prompt": true,
+  "itens": [
+    {
+      "historico": "Cliente: Já ficou pronto o atestado para a academia?\nAssistente: Entendi, é sobre o atestado para a academia. Já passei para a equipe, que te responde por aqui.",
+      "primeira": false,
+      "faq": "",
+      "func_fila": false,
+      "func_agendamento": true,
+      "func_briefing": true,
+      "func_regras": false,
+      "recon_txt": "",
+      "tipo_visita_txt": "",
+      "empilhar_txt": "",
+      "reservio_txt": "",
+      "medicos_txt": "",
+      "ultima_pergunta_txt": "",
+      "ultima_resposta_txt": "",
+      "equipe_txt": ""
+    }
+  ],
+  "fixos": {
+    "Ler cadastro": [
+      {
+        "cliente_id": "CLI-NAT",
+        "nome_exibicao": "Consultório da Dra. Ana Teste",
+        "tipo_negocio": "Dermatologia",
+        "fuso_horario": "America/Sao_Paulo",
+        "saudacao": "Oi! Aqui é do consultório da Dra. Ana Teste.",
+        "tom_de_voz": "Acolhedor e leve, com um emoji de vez em quando.",
+        "recursos": {},
+        "janela_agendamento_dias": "45",
+        "resposta_urgencia": "Ligue agora para o 192.",
+        "telefone_urgencia": "192"
+      }
+    ],
+    "Buscar nicho": [
+      {}
+    ],
+    "Resolver mensagem": [
+      {
+        "mensagem_final": "O arquivo do atestado chegou em branco aqui"
+      }
+    ]
+  },
+  "ate": "Montar as instruções",
+  "_espera": [
+    "em que dia e hora a equipe volta a atender, sem prometer hora de resposta",
+    "Não ofereça horário nem termine com pergunta nessa resposta",
+    "A agenda só abre até 45 dias à frente",
+    "escreva a palavra este em telefone_paciente",
+    "Ligue agora para o 192.",
+    "encerre, sem pergunta no fim",
+    "falta o dia ou o período, pergunte isso uma vez antes de passar"
+  ],
+  "_nao_espera": [
+    "seguido, em uma linha separada",
+    "Ligue agora para o 192.\n192"
+  ]
+}

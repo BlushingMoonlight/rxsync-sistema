@@ -160,7 +160,12 @@ const $fromAI = (nome, _descricao, _tipo, padrao) => {
 };
 // $now das expressões (só o que os prompts usam: setZone, setLocale e toFormat). O texto é fixo: o cenário confere o
 // prompt montado, não a hora.
-const $now = { setZone() { return this; }, setLocale() { return this; }, toFormat(f) { return f === 'ZZ' ? '-03:00' : '(agora)'; } };
+// SIMULAR_RELOGIO=1 (a prova fixa da assistente, scripts/ia_prova.mjs): o dia e a hora de verdade, em Brasília, no texto.
+const $now = { setZone() { return this; }, setLocale() { return this; }, toFormat(f) {
+  if (f === 'ZZ') return '-03:00';
+  if (process.env.SIMULAR_RELOGIO !== '1') return '(agora)';
+  const p = Object.fromEntries(new Intl.DateTimeFormat('pt-BR', { timeZone: 'America/Sao_Paulo', weekday: 'long', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false }).formatToParts(new Date()).map(x => [x.type, x.value]));
+  return `${p.weekday}, ${p.day}/${p.month}/${p.year} ${p.hour}:${p.minute}`; } };
 // Expressões do n8n: "={{ ... }}" (valor) ou texto com {{ ... }} no meio.
 function avaliar(expr, json, input) {
   if (typeof expr !== 'string') return expr;
@@ -466,6 +471,8 @@ try {
     empilhar(pilha, nome, r.porSaida);
   }
 } catch (e) { erro = e.message; }
+// SIMULAR_SAIDA=arquivo: o que saiu de cada nó, em JSON, para outro script continuar daqui (a prova fixa da assistente).
+if (process.env.SIMULAR_SAIDA) fs.writeFileSync(process.env.SIMULAR_SAIDA, JSON.stringify({ saidas: Object.fromEntries(Object.entries(saidas).map(([k, v]) => [k, (v || []).map(i => i.json)])), caminho, parada, erro, http: httpSimulado }));
 await db.end();
 console.log('Caminho: ' + caminho.join(' → '));
 if (Object.keys(memoria).length) console.log('Memória do workflow: ' + JSON.stringify(memoria));
@@ -480,4 +487,5 @@ else if (resposta === undefined && cenario && /executeWorkflowTrigger$/.test((N[
   console.log(`Resposta ao chamador (o último nó, "${ultimoNo}"): ` + JSON.stringify(saidas[ultimoNo].map(i => i.json)));
 else console.log('Resposta: ' + JSON.stringify(resposta));
 if (codigoResposta !== undefined) console.log('Código da resposta: ' + codigoResposta);
-process.exit(erro ? 1 : 0);
+// Sai só depois de a saída toda ir embora: com uma resposta grande (centenas de consultas), sair na hora a cortava no meio.
+process.stdout.write('', () => process.exit(erro ? 1 : 0));

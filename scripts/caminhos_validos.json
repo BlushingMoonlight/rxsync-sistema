@@ -37,7 +37,7 @@
   "Agenda › Documentos",
   "Agenda › Documentos › Conectado",
   "Agenda › Documentos › Nova consulta",
-  "Agenda › Filtro: Sem lembrete (2)",
+  "Agenda › Filtro: Sem confirmar (2)",
   "Agenda › Lista de espera",
   "Agenda › Lista de espera › Conectado",
   "Agenda › Lista de espera › Nova consulta",
@@ -112,12 +112,7 @@
   "Hoje",
   "Hoje › Conectado",
   "Hoje › Instalar o painel",
-  "Hoje › João Lima",
-  "Hoje › João Lima › Cancelar consulta",
-  "Hoje › João Lima › Remarcar",
-  "Hoje › Maria Souza",
-  "Hoje › Maria Souza › Cancelar consulta",
-  "Hoje › Maria Souza › Remarcar",
+  "Hoje › Nova consulta",
   "Hoje › Precisa de você › 1 consulta nova para ver",
   "Hoje › Últimos 30 dias › Ver resultados",
   "Hoje › Ver resultados",
@@ -127,6 +122,7 @@
   "Pacientes › Maria Souza",
   "Pacientes › Maria Souza › Conectado",
   "Pacientes › Maria Souza › Editar",
+  "Pacientes › Maria Souza › Nova consulta",
   "Pacientes › Novo paciente",
   "Pacientes › Organizar",
   "Pacientes › Organizar › Conectado",
@@ -208,11 +204,12 @@
     "Buscar",
     "Canceladas (0)",
     "Conectado",
+    "Confirmou",
     "Consultas",
     "Conta",
     "Dia",
     "Documentos",
-    "Filtro: Sem lembrete (2)",
+    "Filtro: Sem confirmar (2)",
     "Hoje",
     "João Lima",
     "Lista",
@@ -223,13 +220,15 @@
     "Não paga",
     "Não pagas (2)",
     "Nova consulta",
-    "Novas (0)",
+    "Novas (1)",
     "Pacientes",
     "Paga",
     "Passadas (0)",
     "Próximas (2)",
+    "Sem confirmar (2)",
     "Sem lembrete (2)",
-    "Semana"
+    "Semana",
+    "WhatsApp"
    ],
    "Agenda › Ajustes da agenda": [
     "Agenda",
@@ -475,7 +474,7 @@
     "Cancelar",
     "Conectar",
     "Fechar",
-    "Termos de Uso, versão 2026-12-v20"
+    "Termos de Uso, versão 2026-12-v"
    ],
    "Agenda › Ajustes da agenda › Receber dos pacientes › Conectado": [
     "Abrir Assistente",
@@ -546,13 +545,14 @@
     "Fechar",
     "Salvar"
    ],
-   "Agenda › Filtro: Sem lembrete (2)": [
+   "Agenda › Filtro: Sem confirmar (2)": [
     "Canceladas (0)",
     "Fechar",
     "Não pagas (2)",
-    "Novas (0)",
+    "Novas (1)",
     "Passadas (0)",
     "Próximas (2)",
+    "Sem confirmar (2)",
     "Sem lembrete (2)"
    ],
    "Agenda › Lista de espera": [
@@ -665,6 +665,7 @@
     "Buscar",
     "Conectado",
     "Conta",
+    "Convidar quem faltou",
     "Convidar quem sumiu",
     "Hoje",
     "Informações extras",
@@ -766,6 +767,7 @@
     "Buscar",
     "Conectado",
     "Conta",
+    "Convidar quem faltou",
     "Convidar quem sumiu",
     "Hoje",
     "Informações extras",
@@ -798,6 +800,7 @@
     "Buscar",
     "Conectado",
     "Conta",
+    "Convidar quem faltou",
     "Convidar quem sumiu",
     "Enviar link de agendamento",
     "Hoje",
@@ -840,6 +843,7 @@
     "Buscar",
     "Conectado",
     "Conta",
+    "Convidar quem faltou",
     "Convidar quem sumiu",
     "Enviar link de agendamento",
     "Hoje",
@@ -1257,6 +1261,7 @@
     "Acessos recentes",
     "Agenda",
     "Assistente",
+    "Assistente › Jeito de conversar",
     "Assistente de gestão",
     "Baixar meus dados",
     "Buscar",
@@ -1270,6 +1275,8 @@
     "Fechar",
     "Hoje",
     "Indicar uma clínica",
+    "Mensagens sem o nome",
+    "O que ele pode mudar",
     "O que mudou no painel",
     "Pacientes",
     "Plano e pagamento",
@@ -1602,6 +1609,7 @@
     "Acessos recentes",
     "Agenda",
     "Assistente",
+    "Assistente › Jeito de conversar",
     "Assistente de gestão",
     "Baixar meus dados",
     "Buscar",
@@ -1615,6 +1623,8 @@
     "Fechar",
     "Hoje",
     "Indicar uma clínica",
+    "Mensagens sem o nome",
+    "O que ele pode mudar",
     "O que mudou no painel",
     "Pacientes",
     "Plano e pagamento",
@@ -1771,11 +1781,8 @@
     "Conta",
     "Hoje",
     "Instalar o painel",
-    "João Lima",
-    "Maria Souza",
-    "Não paga",
+    "Nova consulta",
     "Pacientes",
-    "Paga",
     "Ver resultados"
    ],
    "Hoje › Conectado": [
@@ -1787,40 +1794,10 @@
     "Agora não",
     "Fechar"
    ],
-   "Hoje › João Lima": [
-    "Abrir no WhatsApp",
-    "Cancelar consulta",
-    "Desmarcar paga",
-    "Fechar",
-    "Marcar como não vista",
-    "Remarcar",
-    "Ver a conversa"
-   ],
-   "Hoje › João Lima › Cancelar consulta": [
+   "Hoje › Nova consulta": [
     "Cancelar",
-    "Cancelar consulta"
-   ],
-   "Hoje › João Lima › Remarcar": [
     "Fechar",
-    "Outro dia ou hora à mão"
-   ],
-   "Hoje › Maria Souza": [
-    "Abrir no WhatsApp",
-    "Cancelar consulta",
-    "Enviar link agora",
-    "Fechar",
-    "Marcar como não vista",
-    "Marcar como paga",
-    "Remarcar",
-    "Ver a conversa"
-   ],
-   "Hoje › Maria Souza › Cancelar consulta": [
-    "Cancelar",
-    "Cancelar consulta"
-   ],
-   "Hoje › Maria Souza › Remarcar": [
-    "Fechar",
-    "Outro dia ou hora à mão"
+    "Salvar"
    ],
    "Hoje › Precisa de você › 1 consulta nova para ver": [
     "Agenda",
@@ -1830,11 +1807,12 @@
     "Buscar",
     "Canceladas (0)",
     "Conectado",
+    "Confirmou",
     "Consultas",
     "Conta",
     "Dia",
     "Documentos",
-    "Filtro: Sem lembrete (2)",
+    "Filtro: Sem confirmar (2)",
     "Hoje",
     "João Lima",
     "Lista",
@@ -1845,13 +1823,15 @@
     "Não paga",
     "Não pagas (2)",
     "Nova consulta",
-    "Novas (0)",
+    "Novas (1)",
     "Pacientes",
     "Paga",
     "Passadas (0)",
     "Próximas (2)",
+    "Sem confirmar (2)",
     "Sem lembrete (2)",
-    "Semana"
+    "Semana",
+    "WhatsApp"
    ],
    "Hoje › Últimos 30 dias › Ver resultados": [
     "30 dias",
@@ -1864,6 +1844,7 @@
     "Conectado",
     "Conta",
     "Hoje",
+    "Mais números",
     "Pacientes"
    ],
    "Hoje › Ver resultados": [
@@ -1877,6 +1858,7 @@
     "Conectado",
     "Conta",
     "Hoje",
+    "Mais números",
     "Pacientes"
    ],
    "Hoje › Ver resultados › Conectado": [
@@ -1914,6 +1896,7 @@
     "Hoje",
     "Juntar com outro",
     "Marcar como não contatar",
+    "Nova consulta",
     "Pacientes",
     "WhatsApp"
    ],
@@ -1923,6 +1906,11 @@
     "Testar a assistente"
    ],
    "Pacientes › Maria Souza › Editar": [
+    "Cancelar",
+    "Fechar",
+    "Salvar"
+   ],
+   "Pacientes › Maria Souza › Nova consulta": [
     "Cancelar",
     "Fechar",
     "Salvar"
@@ -2104,7 +2092,7 @@
     "Abrir a clínica",
     "Agregados de pacientes",
     "Ajustes da Central",
-    "Alertas1",
+    "Alertas",
     "Apagar",
     "API (Enterprise)",
     "Assistente",
@@ -2162,7 +2150,6 @@
     "Derma Sul",
     "Desfazer",
     "Em atraso",
-    "Em teste",
     "Fechar",
     "Financeiro",
     "Hoje",
@@ -2204,7 +2191,6 @@
     "Cobrança",
     "Congeladas",
     "Crescimento",
-    "Em teste",
     "Fechar",
     "Financeiro",
     "Histórico",
@@ -2285,9 +2271,7 @@
     "Clínica Vale do Sol",
     "Clínicas de teste",
     "Crescimento",
-    "Desfazer",
-    "Em teste",
-    "Fechar",
+    "Em atraso",
     "Financeiro",
     "Hoje",
     "Leads",
@@ -2297,6 +2281,7 @@
     "Quadro",
     "Recolher o menu",
     "Sair",
+    "Saíram",
     "Saúde do sistema",
     "Segurança",
     "Todos",
@@ -2312,6 +2297,7 @@
     "Avisos",
     "Buscar clínica ou tela",
     "Buscar pessoa, clínica ou tela⌘K",
+    "Cancelou",
     "Clientes",
     "Crescimento",
     "Financeiro",
@@ -2319,7 +2305,6 @@
     "Leads",
     "Mais",
     "Métricas",
-    "O teste terminou",
     "Sair",
     "Saúde do sistema",
     "Segurança",
@@ -2458,7 +2443,6 @@
     "Dermato Pedra Clara · Nina",
     "E-mail",
     "Em conversa",
-    "Em teste",
     "Encerrados",
     "Feito",
     "Financeiro",
@@ -2480,6 +2464,8 @@
     "Quadro",
     "Recolher o menu",
     "Sair",
+    "Saiu",
+    "Saiu do teste",
     "Saúde do sistema",
     "Segurança",
     "Sem resposta",
@@ -2711,7 +2697,9 @@
     "Clara",
     "Clientes",
     "Crescimento",
+    "Desfazer",
     "Escura",
+    "Fechar",
     "Financeiro",
     "Hoje",
     "Leads",
@@ -3071,7 +3059,7 @@
     "Abrir a clínica",
     "Agregados de pacientes",
     "Ajustes da Central",
-    "Alertas1",
+    "Alertas",
     "Apagar",
     "API (Enterprise)",
     "Assistente",
@@ -3566,7 +3554,8 @@
    "limite": 500,
    "depende": [
     "func_pagamento_link"
-   ]
+   ],
+   "so_dono": true
   },
   {
    "chave": "pagamento_texto",
@@ -3917,6 +3906,13 @@
    ]
   },
   {
+   "chave": "func_falta",
+   "nome": "Convidar quem faltou",
+   "tipo": "switch",
+   "lugar": "Assistente › Mensagens automáticas",
+   "recurso": "relacionamento"
+  },
+  {
    "chave": "relac_limite_dia",
    "nome": "Limite de avisos por dia",
    "tipo": "select",
@@ -3946,7 +3942,8 @@
    "recurso": "relacionamento",
    "depende": [
     "func_retorno",
-    "func_reativacao"
+    "func_reativacao",
+    "func_falta"
    ]
   }
  ]

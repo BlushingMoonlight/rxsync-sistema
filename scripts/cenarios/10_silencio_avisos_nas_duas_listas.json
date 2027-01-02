@@ -1,0 +1,82 @@
+{
+  "_sobre": "Workflow 10 (DEC-586): o celular dos avisos também está nos \"Números que ela não responde\". Esperado: silêncio total. (antes: psql -f scripts/cenarios/10_mensagem_nova_dados.sql)",
+  "inicio": "Buscar FAQ",
+  "itens": [
+    {}
+  ],
+  "seguir": true,
+  "mostrar_corpo_http": true,
+  "simular": {
+    "Mandar a explicação": [
+      {
+        "id": 1
+      }
+    ]
+  },
+  "fixos": {
+    "Ler cadastro": [
+      {
+        "cliente_id": "msg-nova",
+        "inbox_id": "8",
+        "whatsapp_alerta": "(47) 99999-0077",
+        "numeros_sem_ia": "47999990077"
+      }
+    ],
+    "Resolver mensagem": [
+      {
+        "mensagem_final": "oi"
+      }
+    ],
+    "Assinatura vale?": [
+      {
+        "r": {
+          "modo": "recusar",
+          "seguir": true
+        }
+      }
+    ],
+    "Webhook": [
+      {
+        "body": {
+          "id": 900,
+          "content": "oi",
+          "account": {
+            "id": 1
+          },
+          "inbox": {
+            "id": 8
+          },
+          "conversation": {
+            "id": 5201,
+            "meta": {
+              "sender": {
+                "phone_number": "+5547999990077"
+              }
+            }
+          }
+        }
+      }
+    ],
+    "Conferir última": [
+      {
+        "payload": [
+          {
+            "id": 900,
+            "message_type": 0,
+            "content": "oi",
+            "created_at": "@EPOCHH-0@",
+            "private": false
+          }
+        ]
+      }
+    ]
+  },
+  "_espera": [
+    "Explicar o silêncio?"
+  ],
+  "_nao_espera": [
+    "Buscar histórico",
+    "Perguntar à IA",
+    "Este celular recebe os avisos"
+  ]
+}

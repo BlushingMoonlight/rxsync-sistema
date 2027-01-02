@@ -1,0 +1,89 @@
+{
+  "_sobre": "Workflow 10 (DEC-586): a pessoa responde a um aviso que saiu há 2 horas. Esperado: silêncio, como sempre. (antes: psql -f scripts/cenarios/10_mensagem_nova_dados.sql)",
+  "inicio": "Buscar FAQ",
+  "itens": [
+    {}
+  ],
+  "seguir": true,
+  "mostrar_corpo_http": true,
+  "simular": {
+    "Mandar a explicação": [
+      {
+        "id": 1
+      }
+    ]
+  },
+  "fixos": {
+    "Ler cadastro": [
+      {
+        "cliente_id": "msg-nova",
+        "inbox_id": "8",
+        "whatsapp_alerta": "47999990077",
+        "numeros_sem_ia": ""
+      }
+    ],
+    "Resolver mensagem": [
+      {
+        "mensagem_final": "oi"
+      }
+    ],
+    "Assinatura vale?": [
+      {
+        "r": {
+          "modo": "recusar",
+          "seguir": true
+        }
+      }
+    ],
+    "Webhook": [
+      {
+        "body": {
+          "id": 900,
+          "content": "oi",
+          "account": {
+            "id": 1
+          },
+          "inbox": {
+            "id": 8
+          },
+          "conversation": {
+            "id": 5201,
+            "meta": {
+              "sender": {
+                "phone_number": "+5547999990077"
+              }
+            }
+          }
+        }
+      }
+    ],
+    "Conferir última": [
+      {
+        "payload": [
+          {
+            "id": 890,
+            "message_type": 1,
+            "content": "Um paciente pediu para falar com alguém.",
+            "created_at": "@EPOCHH-2@",
+            "private": false
+          },
+          {
+            "id": 900,
+            "message_type": 0,
+            "content": "oi",
+            "created_at": "@EPOCHH-0@",
+            "private": false
+          }
+        ]
+      }
+    ]
+  },
+  "_espera": [
+    "Explicar o silêncio?"
+  ],
+  "_nao_espera": [
+    "Buscar histórico",
+    "Perguntar à IA",
+    "Este celular recebe os avisos"
+  ]
+}
