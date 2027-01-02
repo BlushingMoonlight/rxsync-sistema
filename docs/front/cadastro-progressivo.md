@@ -91,7 +91,7 @@ no D5 (nenhuma consulta e nada pendente no dia 1). O erro segue a entrada do pai
 acima do botão, com fundo, ícone e palavra, e cada campo diz o que falta.
 
 **Textos (UX writing), na linguagem do CFM:** nada de "melhor", "garante", "100%" nem promessa de tempo ou resultado.
-O D1 diz o que acontece ("São 3 passos: a conta, a clínica e o WhatsApp"), não quanto tempo leva. O D3 lembra o que já
+O D1 diz o que acontece ("São 4 passos: a conta, a clínica, a agenda e o WhatsApp"), não quanto tempo leva. O D3 lembra o que já
 vem ligado: "a assistente não dá orientação de saúde, indica o atendimento de emergência em urgência e diz que é uma
 assistente virtual quando perguntam" (os padrões seguros do plano, seção 2).
 

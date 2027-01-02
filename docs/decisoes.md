@@ -42,6 +42,7 @@ Os últimos números, cada um com o seu SQL: a DEC-520 (o mínimo de avisos ao J
 | Nº | Assunto | Situação | Código antigo |
 |---|---|---|---|
 | **Jeito de trabalhar** | | | |
+| [DEC-581](#dec-581) | Criar a conta diz os 4 passos, oferece lembrar o aparelho e explica o código vencido | vigente | DEC-285 (completa) |
 | [DEC-580](#dec-580) | No primeiro acesso, a conversa de teste antes de conectar; o que a pessoa escreve fica guardado; o opcional numa dobra; a ajuda pelo chat | vigente | DEC-285 e DEC-352 (completa) |
 | [DEC-611](#dec-611) | O custo da IA das clínicas: o texto fixo igual entre as mensagens e guardado por 1 hora, a espera de 10 segundos e o consumo por clínica (`sql/371`) | vigente | DEC-321, DEC-430 (completa) |
 | [DEC-579](#dec-579) | A clínica pode conectar o WhatsApp antes de lançar a agenda, com a marcação desligada até ela ligar; a importação por arquivo e o "Conectar o WhatsApp" à mão | vigente | DEC-395 (em parte) |
@@ -652,6 +653,21 @@ Onde foi parar cada código usado antes deste registro.
 ---
 
 ## Jeito de trabalhar
+
+### DEC-581
+**Criar a conta diz os 4 passos, oferece lembrar o aparelho e explica o código vencido**
+- **Data:** 01/01/2027.
+- **Contexto:** a página dizia 3 passos, e desde a DEC-395 são 4. Quem fechava a aba do painel no primeiro dia precisava de outro código no e-mail, porque a conta nascia sem a escolha de lembrar o aparelho. E o código vencido dizia só "Peça outro", com o botão ainda em espera.
+- **Decisão:**
+  - os passos são **Conta, Clínica, Agenda e WhatsApp**, iguais aos do painel;
+  - **"Lembrar este aparelho (até 90 dias)"** na tela do código, a mesma caixa da entrada do painel, desmarcada. O servidor já aceitava (`lembrar` no `conta_confirmar`), e a Política já descreve;
+  - **código vencido:** o campo esvazia, a página lembra que ele vale por 15 minutos, e "Mandar outro código" aparece na hora.
+- **Descartado:** marcar a caixa sozinha (o computador pode ser de outra pessoa).
+- **Substitui:** nenhuma. Completa a DEC-285.
+- **Situação:** vigente.
+- **Código antigo:** não tem.
+- **Origem:** pesquisa do começo na RXSync, com o ok do Jean em 01/01/2027.
+- **Mapa:** [painel-novo](mapa/painel-novo.md)
 
 ### DEC-580
 **A conversa de teste antes de conectar, e o que a pessoa escreve fica guardado**

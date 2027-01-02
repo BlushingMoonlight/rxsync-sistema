@@ -1047,6 +1047,7 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-243](../decisoes.md#dec-243) · O código do WhatsApp que não vem: a tela espera uns 45 segundos, avisa a RXSync e diz à clínica o que fazer
 - [DEC-283](../decisoes.md#dec-283) · Conta › Plano e pagamento › "Escolher o plano" (o D6 do cadastro progressivo): a conta em teste sem plano escolhe o plano e passa os dados de quem paga; a cobrança pelo 30, como no "pagar o teste"
 - [DEC-302](../decisoes.md#dec-302) · O resumo do contrato no "Escolher o plano", antes do "Ir para o pagamento": prazo e cancelamento conforme o ciclo e os 7 dias para desistir, a Implantação completa e a franquia vindas do 24, o que a assistente não faz e o link para os Termos
+- [DEC-581](../decisoes.md#dec-581) · Criar a conta: 4 passos, "Lembrar este aparelho" e o código vencido explicado
 - [DEC-580](../decisoes.md#dec-580) · A conversa de teste antes de conectar, o que se escreve fica guardado, o opcional numa dobra e a ajuda pelo chat
 - [DEC-579](../decisoes.md#dec-579) · Conectar antes de lançar a agenda, com a marcação desligada, e a faixa "Conectar o WhatsApp"
 - [DEC-301](../decisoes.md#dec-301) · O cadastro antigo no primeiro acesso, no passo em que parou (`sql/151`); o responsável técnico e, ao cadastro antigo sem o número, o WhatsApp da clínica em "Sobre a clínica"; o "Próximo passo" no Hoje; `/painel/#codigo` abre a entrada só com o código
