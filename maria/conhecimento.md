@@ -569,14 +569,14 @@ espaços, e pode sair no sábado de manhã; nele, o "bom dia" muda pela hora do 
 - momentos: oferta_direta_a (T-011)
 - só nos textos: sim
 - texto: Oi, bom dia! Aqui é a Maria, da RXSync. A gente tem um atendimento automático que responde o WhatsApp do consultório enquanto você atende, passa valor e já marca o horário. São 7 dias grátis, sem cartão, e eu te ajudo a configurar por aqui. Quer testar?
-- aprovado: sim (o Jean, 22/12/2026)
+- aprovado: sim (o Jean, 01/01/2027)
 
 ### oferta-direta-b
 - risco: médio
 - momentos: oferta_direta_b (T-012)
 - só nos textos: sim
 - texto: Oi, bom dia! Aqui é a Maria, da RXSync. A gente tem um atendimento automático que responde o WhatsApp do consultório enquanto você atende, passa valor e já marca o horário. São 7 dias grátis, sem cartão, e eu te ajudo a configurar por aqui. Depois é {{preco:essencial.mensal}} por mês, sem fidelidade. Quer testar?
-- aprovado: sim (o Jean, 22/12/2026)
+- aprovado: sim (o Jean, 01/01/2027)
 
 ## Os fatos
 - site: O site da RXSync, rxsync.com.br
