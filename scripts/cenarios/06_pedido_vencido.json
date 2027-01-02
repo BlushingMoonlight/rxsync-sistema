@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 06 (IA da Central, sql/061, DEC-145): o pedido não existe (ou passou de 10 minutos). Esperado: \"A pergunta venceu\", sem chamar a OpenAI e sem aviso. (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql -f scripts/cenarios/06_isca_dados.sql)",
+  "_sobre": "Workflow 06 (IA da Central, sql/061, DEC-145): o pedido não existe (ou passou de 10 minutos). Esperado: \"A pergunta venceu\", sem chamar a IA e sem aviso. (antes: psql -f scripts/cenarios/04_central_dados.sql -f scripts/cenarios/04_clientes_dados.sql -f scripts/cenarios/06_isca_dados.sql)",
   "inicio": "Pedido da Central",
   "ate": "Devolver à Central",
   "itens": [

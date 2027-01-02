@@ -31,11 +31,11 @@ as DEC-157 a DEC-169.
    resposta à comunicação da nova versão, mas a cláusula 1.3 fala do registro com IP e navegador, que este canal não
    tem. O e-mail do aviso de 30 dias continua o canal oficial; o WhatsApp é um canal a
    mais. A prova é a conversa, que o Jean guarda em captura de tela; o aceite grava só a clínica, a hora e o canal. Rever com um advogado no futuro.
-4. **Transferência internacional (OpenAI, Resend, Google, GitHub, Meta; o mensageiro antigo dos avisos saiu em 01/11/2026, DEC-184).** A Política e o Anexo II citam o
+4. **Transferência internacional (Anthropic, OpenAI, Resend, Google, GitHub, Meta; o mensageiro antigo dos avisos saiu em 01/11/2026, DEC-184).** A Política e o Anexo II citam o
    art. 33 e as cláusulas-padrão da Resolução CD/ANPD nº 19/2024. Avaliar se os contratos com cada fornecedor trazem as
    cláusulas e se o prazo de adaptação da resolução já terminou.
    **Decidido sem advogado em 26/10/2026; rever com um advogado no futuro (DEC-167):** o texto da Política e do Anexo II fica como está. Quando der, o Jean guarda a cópia do acordo de dados (DPA)
-   de cada fornecedor que tiver um (OpenAI, Resend, Google, GitHub), num lugar só, para mostrar numa auditoria (Anexo
+   de cada fornecedor que tiver um (Anthropic, OpenAI, Resend, Google, GitHub), num lugar só, para mostrar numa auditoria (Anexo
    II, item 12).
 5. **Meta e Evolution/Baileys.** A Meta está na lista de suboperadores, mas o WhatsApp é ligado por um cliente não
    oficial, sem contrato com a Meta. Avaliar como descrever isso e o risco dos termos do WhatsApp (#104; DEC-029).

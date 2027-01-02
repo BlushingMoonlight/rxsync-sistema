@@ -18,7 +18,7 @@ Nome sempre no formato **`NN - Área - Nome`**. O número diz a área:
 | 05 | Sistema - Coleta da Central | estado do WhatsApp das clínicas a cada 10 minutos |
 | 06 | Sistema - Assistente da Central | a IA da Central (chamada só pelo 04): responde perguntas e prepara propostas que só mudam algo com o Confirmar; não guarda execuções (`docs/mapa/central.md`, DEC-145) |
 | 07 | Sistema - Leitura do orquestrador | a leitura do banco pelo conector "n8n RXSync (leitura)" do Claude, só leitura e com limite por hora (`docs/mapa/sistema.md`, DEC-353) |
-| 08 | Sistema - Perguntar à IA | faz o pedido à IA para o 06, o 10 e o 13: o Claude, com a OpenAI de reserva, e anota o consumo (DEC-321) |
+| 08 | Sistema - Perguntar à IA | faz o pedido à IA para o 06, o 10 e o 13: o Claude, com outro modelo dele de reserva, e anota o consumo (DEC-321, DEC-606) |
 | 09 | Sistema - Voltar à IA | de hora em hora, com a reserva ligada, confere se o Claude voltou e desliga a reserva (DEC-321) |
 | **10–19 · Atendimento** | | |
 | 10 | Atendimento - IA de atendimento | a assistente que conversa com os pacientes no WhatsApp (e anota quem já conversou com a clínica) |

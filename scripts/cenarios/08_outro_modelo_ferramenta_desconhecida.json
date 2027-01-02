@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 08 (DEC-492): as chaves dos modelos novos desligadas e a reserva ligada; a OpenAI pede uma ferramenta que não existe. Esperado: a resposta segue como veio (o 10 diz o erro à IA), sem parar. Dados inventados. (antes: psql -c \"UPDATE central_config SET valor = 'SIM' WHERE chave = 'ia_claude_todas'\" -c \"UPDATE central_config SET valor = 'NAO' WHERE chave = 'ia_nova'\" -c \"UPDATE central_config SET valor = 'NAO' WHERE chave = 'ia_nova_todas'\" -c \"INSERT INTO cadastro (cliente_id, nome_exibicao, status, ativo, interna) VALUES ('CLI-T282', 'Clínica T282', 'Ativo', 'SIM', 'SIM')\" -c \"SELECT rx_ia_reserva_ligar('credito')\")",
+  "_sobre": "Workflow 08 (DEC-492, DEC-606, sql/376): a sobrecarga (529), e o outro modelo pede uma ferramenta que não foi oferecida. Esperado: a mesma mensagem vai na hora à reserva, e a resposta segue como veio (o 10 diz o erro à IA, que tenta de novo). Dados inventados. (antes: psql -c \"UPDATE central_config SET valor = 'SIM' WHERE chave = 'ia_nova'\" -c \"UPDATE central_config SET valor = 'NAO' WHERE chave = 'ia_nova_todas'\" -c \"INSERT INTO cadastro (cliente_id, nome_exibicao, status, ativo, interna) VALUES ('CLI-T282', 'Clínica T282', 'Ativo', 'SIM', 'SIM')\")",
   "inicio": "Pedido de outro workflow",
   "ate": "Devolver a resposta",
   "itens": [
@@ -52,32 +52,37 @@
   "mostrar_corpo_http": true,
   "seguir": true,
   "simular": {
-    "Perguntar à OpenAI": [
+    "Perguntar ao Claude": [
+      {
+        "statusCode": 529,
+        "body": {
+          "type": "error",
+          "error": {
+            "type": "overloaded_error",
+            "message": "Overloaded"
+          }
+        }
+      }
+    ],
+    "Perguntar ao outro modelo": [
       {
         "statusCode": 200,
         "body": {
-          "model": "gpt-5.6-luna",
-          "choices": [
+          "model": "claude-sonnet-5-5",
+          "stop_reason": "tool_use",
+          "content": [
             {
-              "message": {
-                "role": "assistant",
-                "content": null,
-                "tool_calls": [
-                  {
-                    "id": "call_1",
-                    "type": "function",
-                    "function": {
-                      "name": "ferramenta_inventada",
-                      "arguments": "{}"
-                    }
-                  }
-                ]
-              }
+              "type": "tool_use",
+              "id": "toolu_1",
+              "name": "ferramenta_inventada",
+              "input": {}
             }
           ],
           "usage": {
-            "prompt_tokens": 100,
-            "completion_tokens": 20
+            "input_tokens": 100,
+            "output_tokens": 20,
+            "cache_read_input_tokens": 0,
+            "cache_creation_input_tokens": 0
           }
         }
       }
@@ -86,13 +91,12 @@
   "_espera": [
     "Devolver a resposta",
     "ferramenta_inventada",
-    "gpt-5.6-luna 1 0"
+    "claude-sonnet-5-5 1 0",
+    "claude-sonnet-5-6 0 1"
   ],
   "_nao_espera": [
     "IA (08): sem resposta",
-    "A OpenAI falhou",
-    "gpt-6-luna",
-    "Perguntar à OpenAI (modelo de antes)"
+    "api.openai.com"
   ],
   "_depois_sql": "SELECT modelo || ' ' || chamadas || ' ' || falhas AS uso FROM ia_uso ORDER BY modelo"
 }

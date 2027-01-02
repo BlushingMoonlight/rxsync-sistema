@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 08 (DEC-492, sql/282): os três falham. Esperado: para com erro (sem dar volta de novo), com o aviso, e quem chamou trata como falha da IA. Dados inventados. (antes: psql -c \"UPDATE central_config SET valor = 'SIM' WHERE chave = 'ia_claude_todas'\" -c \"UPDATE central_config SET valor = 'SIM' WHERE chave = 'ia_nova'\" -c \"UPDATE central_config SET valor = 'NAO' WHERE chave = 'ia_nova_todas'\" -c \"INSERT INTO cadastro (cliente_id, nome_exibicao, status, ativo, interna) VALUES ('CLI-T282', 'Clínica T282', 'Ativo', 'SIM', 'SIM')\")",
+  "_sobre": "Workflow 08 (DEC-492, DEC-606, sql/376): os dois modelos falham. Esperado: para com erro (sem dar volta de novo), com o aviso, e quem chamou trata como falha da IA. Dados inventados. (antes: psql -c \"UPDATE central_config SET valor = 'SIM' WHERE chave = 'ia_nova'\" -c \"UPDATE central_config SET valor = 'NAO' WHERE chave = 'ia_nova_todas'\" -c \"INSERT INTO cadastro (cliente_id, nome_exibicao, status, ativo, interna) VALUES ('CLI-T282', 'Clínica T282', 'Ativo', 'SIM', 'SIM')\")",
   "inicio": "Pedido de outro workflow",
   "ate": "Devolver a resposta",
   "itens": [
@@ -64,27 +64,22 @@
         }
       }
     ],
-    "Perguntar à OpenAI": [
+    "Perguntar ao outro modelo": [
       {
         "error": {
-          "message": "404 - model not found"
-        }
-      }
-    ],
-    "Perguntar à OpenAI (modelo de antes)": [
-      {
-        "error": {
-          "message": "503 - fora"
+          "message": "529 - Overloaded"
         }
       }
     ]
   },
   "_espera": [
-    "A OpenAI falhou numa resposta",
-    "IA (08): sem resposta",
-    "gpt-5.6-luna 0 1",
-    "gpt-6-luna 0 1"
+    "O Claude falhou nos dois modelos",
+    "IA (08): sem resposta (claude 529)",
+    "claude-sonnet-5-5 0 1",
+    "claude-sonnet-5-6 0 1"
   ],
-  "_nao_espera": [],
+  "_nao_espera": [
+    "api.openai.com"
+  ],
   "_depois_sql": "SELECT modelo || ' ' || chamadas || ' ' || falhas AS uso FROM ia_uso ORDER BY modelo"
 }

@@ -16,8 +16,8 @@ Suboperadores (Anexo II, item 9; o Resend entra no Anexo II da v7, DEC-151) × o
 | Suboperador | Para quê | Onde | No código |
 |---|---|---|---|
 | Hostinger | hospedagem da plataforma e dos bancos | Brasil (São Paulo, conferido em 22/10/2026, #105) | n8n, Postgres, Chatwoot (`rxsync-chatwoot-7680ea-187-127-49-110.sslip.io`), Evolution (`rxsync-evolution-93znus-2c5a61-187-127-49-110.sslip.io`), nos endereços automáticos do Dokploy (Fase 4) |
-| Anthropic | as respostas da assistente das clínicas, do assistente de gestão e da IA da Central (o Claude, DEC-321): com a chave `ia_claude_todas` ligada, todas as clínicas, também as que ainda não aceitaram os Termos v14, que são os primeiros a citar a Anthropic no Anexo II (DEC-332, com o risco escrito lá) | exterior (Estados Unidos) | workflow 08, chamado pelo 06, pelo 10 e pelo 13; o 09 (só a conferência, sem conversa) |
-| OpenAI | a reserva da Anthropic nas respostas (DEC-321); a transcrição de áudio, a leitura de fotos e PDFs; o teste ao vivo do site | exterior | workflows 08 (reserva, chamado pelo 06, pelo 10 e pelo 13), 10 (áudio, fotos e PDFs) e 40 |
+| Anthropic | as respostas da assistente das clínicas, do assistente de gestão, da IA da Central e do teste ao vivo do site (o Claude, DEC-321, DEC-606, DEC-607): todas as clínicas, também as que ainda não aceitaram os Termos v14, que são os primeiros a citar a Anthropic no Anexo II (DEC-332, com o risco escrito lá) | exterior (Estados Unidos) | workflow 08, chamado pelo 06, pelo 10 e pelo 13; o 40; o 09 (só a conferência, sem conversa) |
+| OpenAI | a transcrição de áudio e a leitura de fotos e PDFs (DEC-606) | exterior | workflow 10 |
 | Meta (WhatsApp) | canal de mensagens | exterior | **via Evolution API em modo não oficial (Baileys)**, sem contrato com a Meta (DEC-029, #104) |
 | Resend | e-mails à clínica; o arquivo das conversas no fim do contrato; os e-mails que chegam a contato@ | exterior | **com dado de paciente** em dois casos: o CSV das conversas que o 31 manda ao e-mail do cadastro (O12, DEC-131) e os e-mails recebidos pelo 41, que podem citar pacientes |
 | ~~Mensageiro antigo dos avisos internos~~ | não é mais usado desde 01/11/2026 (DEC-184): os avisos internos ficam na Central RXSync (Avisos, no Postgres, 90 dias) | — | — |
@@ -38,8 +38,8 @@ Chatwoot e Evolution são instalações próprias da RXSync na Hostinger, não f
   - Chatwoot: conversas;
   - Evolution: a sessão do WhatsApp;
   - Postgres: `pacientes`, `uso_mensagens`;
-  - Anthropic (o Claude, pelo workflow 08; DEC-321, DEC-332) e, na reserva, a OpenAI: o conteúdo necessário para cada
-    resposta; a OpenAI também na transcrição do áudio;
+  - Anthropic (o Claude, pelo workflow 08; DEC-321, DEC-332): o conteúdo necessário para cada
+    resposta; OpenAI: o áudio, para transcrever;
   - execuções do n8n com erro, por 7 dias (#98; Política v18, seção 8).
 - **Prazo:** Política: conversas enquanto durar o contrato. Código: no fim do teste ou do contrato, os workflows 25 e
   31 apagam a caixa de entrada no Chatwoot, a instância na Evolution e, desde o PR B da #191, os **contatos** da
@@ -73,7 +73,7 @@ Chatwoot e Evolution são instalações próprias da RXSync na Hostinger, não f
 - **Finalidade:** marcar, lembrar, oferecer vaga e medir satisfação.
 - **Onde fica:** `agendamentos`, `fila_espera`, `pacientes` (workflows 10, 11 e 24).
 - **Prazo:** Política: enquanto durar o contrato. Código: confere (`rx_clinica_apagar`).
-- **Fora do Brasil:** só o que passa pela OpenAI na conversa.
+- **Fora do Brasil:** só o que passa pela Anthropic na conversa.
 - **Medidas:** pesquisa no máximo 1 a cada 30 dias (DEC-025); SAIR respeitado (DEC-024).
 
 ## O4. Perguntas antes de agendar (pré-consulta)
@@ -135,8 +135,8 @@ Chatwoot e Evolution são instalações próprias da RXSync na Hostinger, não f
 ## O9. Assistente de gestão (dono da clínica)
 
 - **Dados:** consultas, resumo do dia e cadastro de pacientes mostrados ao dono, só leitura.
-- **Onde fica:** OpenAI (para montar a resposta); WhatsApp do dono.
-- **Fora do Brasil:** sim (OpenAI).
+- **Onde fica:** Anthropic (para montar a resposta); WhatsApp do dono.
+- **Fora do Brasil:** sim (Anthropic).
 - **Medidas:** só lê pacientes (DEC-041); a clínica vem da sessão de quem conversa no painel, conferida no banco
   (`rx_painel_token`, DEC-097 e DEC-119); pelo WhatsApp do dono, de um código de uso único que o 10 pede ao banco, preso à clínica (DEC-148); a IA nunca escolhe
   a clínica (#7, itens 4 e 5).

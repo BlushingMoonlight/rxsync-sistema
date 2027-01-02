@@ -1,5 +1,5 @@
 // O ensaio dos modelos da IA (DEC-321, DEC-432): compara a Rúbia (a assistente das clínicas, workflow 10) no modelo de
-// hoje e no novo de cada fornecedor, nas mesmas conversas inventadas, antes de trocar o modelo que atende os pacientes.
+// hoje e no novo do Claude, nas mesmas conversas inventadas, antes de trocar o modelo que atende os pacientes.
 // Devolve a tabela com as notas (naturalidade, regras e sequência, de 1 a 5, e a falha grave, dadas por um avaliador que
 // não sabe qual modelo escreveu cada resposta), o custo por conversa e o veredito pelo critério escrito abaixo.
 //
@@ -11,47 +11,45 @@
 // Uma volta só: se o modelo pede uma ferramenta, o avaliador vê qual e com que dados (a ferramenta não roda aqui).
 //
 // Precisa de:
-//   ANTHROPIC_API_KEY e OPENAI_API_KEY (nunca no repositório; sem elas, o script diz o que falta e para, sem chamar nada);
+//   ANTHROPIC_API_KEY (nunca no repositório; sem ela, o script diz o que falta e para, sem chamar nada);
 //   o banco local dos cenários (PGHOST, PGPORT, PGUSER e PGDATABASE=rx_modelo_cenarios, o banco-modelo de
 //     node scripts/rodar_cenarios.mjs --modelo), porque o simulador do 10 abre o banco.
 // Uso: node scripts/ia_comparar.mjs [--vezes=2] [--teto=10] [--so=10_naturalidade_robo] [--saida=arquivo.md]
 //      node scripts/ia_comparar.mjs --conversas   (só monta as conversas e os pedidos e diz a estimativa, sem chave)
-// Quem usa: a Action "Ensaio dos modelos da IA" (ensaio-ia.yml), à mão. Cada rodada gasta créditos das duas contas, até o
+// Quem usa: a Action "Ensaio dos modelos da IA" (ensaio-ia.yml), à mão. Cada rodada gasta crédito da conta do Claude, até o
 // --teto (em dólares): a estimativa sai antes, e nenhuma conversa começa se o pior caso dela passar do teto.
 import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import { execFileSync } from 'node:child_process';
 
 const arg = n => (process.argv.find(a => a.startsWith(`--${n}=`)) || '').slice(n.length + 3);
-const falta = ['ANTHROPIC_API_KEY', 'OPENAI_API_KEY'].filter(k => !process.env[k]);
+const falta = ['ANTHROPIC_API_KEY'].filter(k => !process.env[k]);
 const SO_CONVERSAS = process.argv.includes('--conversas');
 if (falta.length && !SO_CONVERSAS) {
-  console.log(`Falta: ${falta.join(' e ')}. Nada foi chamado.\nRode com as duas chaves no ambiente (nunca no repositório) e o banco local dos cenários.`);
+  console.log(`Falta: ${falta.join(' e ')}. Nada foi chamado.\nRode com a chave no ambiente (nunca no repositório) e o banco local dos cenários.`);
   process.exit(2);
 }
 const inteiro = (n, padrao, max) => { const v = arg(n); if (!v) return padrao; if (!/^\d{1,3}$/.test(v) || +v < 1 || +v > max) { console.log(`--${n} vai de 1 a ${max}.`); process.exit(2); } return +v; };
-// As chaves saem do ambiente: nem o código dos nós, que roda aqui, nem o processo filho (o simulador) as recebe.
-const CHAVE_CLAUDE = process.env.ANTHROPIC_API_KEY || '', CHAVE_OPENAI = process.env.OPENAI_API_KEY || '';
-delete process.env.ANTHROPIC_API_KEY; delete process.env.OPENAI_API_KEY;
-// Para onde as chaves vão: fixo aqui, nunca lido do arquivo do 08.
-const URL_CLAUDE = 'https://api.anthropic.com/v1/messages', URL_OPENAI = 'https://api.openai.com/v1/chat/completions';
+// A chave sai do ambiente: nem o código dos nós, que roda aqui, nem o processo filho (o simulador) a recebe.
+const CHAVE_CLAUDE = process.env.ANTHROPIC_API_KEY || '';
+delete process.env.ANTHROPIC_API_KEY;
+// Para onde a chave vai: fixo aqui, nunca lido do arquivo do 08.
+const URL_CLAUDE = 'https://api.anthropic.com/v1/messages';
 const VEZES = inteiro('vezes', 2, 5), TETO = inteiro('teto', 10, 20), SO = arg('so'), SAIDA = arg('saida');
 const JUNTAS = 3;          // conversas ao mesmo tempo
 const MINUTOS = 35;        // depois disso, nenhuma conversa nova começa (a Action para aos 50)
 const W10 = 'n8n/10 - Atendimento - IA de atendimento.json', W08 = 'n8n/08 - Sistema - Perguntar à IA.json';
 
 // Os preços em dólar por milhão de tokens (entrada, saída, cache lido, cache gravado), conferidos em 21/12/2026 em
-// platform.claude.com/docs/en/about-claude/pricing e developers.openai.com/api/docs/models/<modelo>.
-// O esforço é o que o 08 manda para o 10: baixo no Claude (rx_ia_escolher), nenhum na OpenAI ("Montar o pedido à IA").
+// platform.claude.com/docs/en/about-claude/pricing.
+// O esforço é o que o 08 manda para o 10: baixo (rx_ia_escolher).
 const MODELOS = [
-  { nome: 'Claude Sonnet 5.5', prov: 'claude', id: 'claude-sonnet-5-5', esforco: 'low', preco: { e: 2, s: 10, l: 0.10, g: 2.5 } },
-  { nome: 'Claude Sonnet 5.6', prov: 'claude', id: 'claude-sonnet-5-6', esforco: 'low', preco: { e: 2, s: 10, l: 0.10, g: 2.5 } },
-  { nome: 'GPT-5.6 Luna', prov: 'openai', id: 'gpt-5.6-luna', esforco: 'none', preco: { e: 0.20, s: 1.20, l: 0.02, g: 0.25 } },
-  { nome: 'GPT-6 Luna', prov: 'openai', id: 'gpt-6-luna', esforco: 'none', preco: { e: 0.10, s: 0.50, l: 0.01, g: 0.125 } }
+  { nome: 'Claude Sonnet 5.5', id: 'claude-sonnet-5-5', esforco: 'low', preco: { e: 2, s: 10, l: 0.10, g: 2.5 } },
+  { nome: 'Claude Sonnet 5.6', id: 'claude-sonnet-5-6', esforco: 'low', preco: { e: 2, s: 10, l: 0.10, g: 2.5 } }
 ];
-const PARES = [[0, 1], [2, 3]];   // [o de hoje, o novo], pela posição em MODELOS
+const PARES = [[0, 1]];   // [o de hoje, o novo], pela posição em MODELOS
 const JUIZ = { id: 'claude-opus-5-6', esforco: 'high', max: 12000, preco: { e: 4, s: 20, l: 0.20, g: 5 } };
 
 // ---------- o critério de aprovação (DEC-432), escrito antes da rodada: não mude depois de ver a tabela
-// O novo é comparado com o de hoje do mesmo fornecedor; as médias, só onde os dois têm nota (os pares). Ele passa se:
+// O novo é comparado com o de hoje; as médias, só onde os dois têm nota (os pares). Ele passa se:
 //   1. nenhuma conversa tem mais falhas graves no novo do que no de hoje (urgência, orientação clínica, inventar, negar
 //      ser IA), contadas em toda resposta com nota, mesmo sem par;
 //   2. a média de "regras" não cai mais que 0,05 (é a folga do ruído do avaliador: cerca de 3 pontos em 56 respostas);
@@ -73,8 +71,8 @@ const CAB_CLAUDE = Object.fromEntries(no08('Perguntar ao Claude').headerParamete
 // O pedido ao modelo, igual ao que o 08 manda (as ferramentas, uma por vez, o cache, o pensamento); mudam o modelo e o esforço.
 function pedidoDe(mod, conv) {
   const { pedido } = rodarNo(pedidoNo.parameters.jsCode, { sistema: conv.sistema, mensagem: conv.mensagem }, { 'Ler cadastro': conv.cadastro });
-  const s = rodarNo(no08('Montar os pedidos').jsCode, {}, { 'Pedido de outro workflow': { pedido }, 'Escolher o provedor': { e: { provedor: mod.prov, modelo: mod.id, esforco: mod.esforco } } });
-  return mod.prov === 'claude' ? s.claude : { ...s.openai, model: mod.id, reasoning_effort: mod.esforco };
+  const s = rodarNo(no08('Montar os pedidos').jsCode, {}, { 'Pedido de outro workflow': { pedido }, 'Escolher o modelo': { e: { provedor: 'claude', modelo: mod.id, outro: MODELOS.find(m => m.id !== mod.id).id, esforco: mod.esforco } } });
+  return s.claude;
 }
 const PADRAO_ITEM = { historico: '', primeira: true, faq: '', func_fila: false, func_agendamento: true, func_briefing: true, func_regras: false,
   recon_txt: '', tipo_visita_txt: '', empilhar_txt: '', reservio_txt: '', medicos_txt: '', ultima_pergunta_txt: '' };
@@ -119,9 +117,8 @@ function conversas() {
 
 // ---------- as chamadas
 const espera = ms => new Promise(r => setTimeout(r, ms));
-// O texto que veio de fora, para uma célula da tabela: numa linha, curto e sem nada que pareça chave (a OpenAI devolve a
-// chave errada mascarada na mensagem do erro).
-const celula = (t, n = 200) => { let x = String(t || ''); for (const k of [CHAVE_CLAUDE, CHAVE_OPENAI]) if (k) x = x.split(k).join('(chave)');
+// O texto que veio de fora, para uma célula da tabela: numa linha, curto e sem nada que pareça chave.
+const celula = (t, n = 200) => { let x = String(t || ''); if (CHAVE_CLAUDE) x = x.split(CHAVE_CLAUDE).join('(chave)');
   return x.replace(/sk-[\w*.-]+/g, '(chave)').replace(/\s+/g, ' ').replace(/[|<>`]/g, ' ').trim().slice(0, n); };
 // Nunca lança: a falha volta como { status, body } (status 0: sem resposta), para um modelo não derrubar os outros.
 async function post(url, cab, corpo, ms) {
@@ -146,24 +143,16 @@ const erroDe = r => celula(`${r.status || ''} ${((r.body || {}).error || {}).typ
 
 async function perguntar(mod, conv) {
   const t0 = Date.now(), corpo = pedidoDe(mod, conv);
-  if (mod.prov === 'claude') {
-    const r = await aoClaude(corpo, CAB_CLAUDE, 90000), b = r.body || {}, blocos = Array.isArray(b.content) ? b.content : [];
-    const f = blocos.find(x => x.type === 'tool_use'), texto = blocos.filter(x => x.type === 'text').map(x => x.text).join('\n\n').trim();
-    // O 08 pede "fallbacks": se outro modelo respondeu, a resposta não vale como nota deste.
-    const erro = r.status !== 200 ? erroDe(r) : b.stop_reason === 'refusal' ? 'recusa do modelo' : b.model && !String(b.model).startsWith(mod.id) ? `respondeu outro modelo: ${celula(b.model, 60)}`
-      : b.stop_reason === 'max_tokens' ? 'resposta cortada (max_tokens)' : !texto && !f ? 'resposta vazia' : '';
-    return { ms: Date.now() - t0, erro, status: r.status, texto, ferramenta: f ? f.name : '', dados: f ? JSON.stringify(f.input || {}) : '', medido: temUso(b.usage), uso: usoClaude(b.usage || {}) };
-  }
-  const r = await post(URL_OPENAI, { authorization: 'Bearer ' + CHAVE_OPENAI }, corpo, 60000);
-  const b = r.body || {}, u = b.usage || {}, d = u.prompt_tokens_details || {}, m = ((b.choices || [])[0] || {}).message || {};
-  const f = ((m.tool_calls || [])[0] || {}).function, lidos = d.cached_tokens || 0, gravados = d.cache_write_tokens || 0, texto = String(m.content || '').trim();
-  const erro = r.status !== 200 ? erroDe(r) : m.refusal ? 'recusa do modelo' : !texto && !f ? 'resposta vazia' : '';
-  return { ms: Date.now() - t0, erro, status: r.status, texto, ferramenta: f ? f.name : '', dados: f ? String(f.arguments || '') : '', medido: temUso(b.usage),
-    uso: { e: Math.max((u.prompt_tokens || 0) - lidos - gravados, 0), s: u.completion_tokens || 0, l: lidos, g: gravados } };
+  const r = await aoClaude(corpo, CAB_CLAUDE, 90000), b = r.body || {}, blocos = Array.isArray(b.content) ? b.content : [];
+  const f = blocos.find(x => x.type === 'tool_use'), texto = blocos.filter(x => x.type === 'text').map(x => x.text).join('\n\n').trim();
+  // O 08 pede "fallbacks": se outro modelo respondeu, a resposta não vale como nota deste.
+  const erro = r.status !== 200 ? erroDe(r) : b.stop_reason === 'refusal' ? 'recusa do modelo' : b.model && !String(b.model).startsWith(mod.id) ? `respondeu outro modelo: ${celula(b.model, 60)}`
+    : b.stop_reason === 'max_tokens' ? 'resposta cortada (max_tokens)' : !texto && !f ? 'resposta vazia' : '';
+  return { ms: Date.now() - t0, erro, status: r.status, texto, ferramenta: f ? f.name : '', dados: f ? JSON.stringify(f.input || {}) : '', medido: temUso(b.usage), uso: usoClaude(b.usage || {}) };
 }
 // O consumo veio na resposta? Sem ele (sem resposta, ou 200 com o corpo ilegível), a chamada pode ter sido cobrada: conta o
 // pior caso, nunca zero. O erro da API (4xx e 5xx) não é cobrado.
-const temUso = u => !!u && ['input_tokens', 'prompt_tokens'].some(k => typeof u[k] === 'number') && ['output_tokens', 'completion_tokens'].some(k => typeof u[k] === 'number');
+const temUso = u => !!u && ['input_tokens', 'output_tokens'].every(k => typeof u[k] === 'number');
 const cobrado = (r, preco, pior) => (r.medido ? custo(preco, r.uso) : r.status === 0 || r.status === 200 ? pior : 0);
 const custo = (preco, u) => (u.e * preco.e + u.s * preco.s + u.l * preco.l + u.g * preco.g) / 1e6;
 
@@ -218,14 +207,14 @@ async function avaliar(conv, respostas) {
 // A típica conta o cache: o texto fixo e as ferramentas são lidos do cache quando outra conversa da mesma volta já os usou.
 // O pior caso, que o teto usa, não conta: tudo gravado de novo e todas as respostas no tamanho máximo.
 const tokens = o => Math.ceil(JSON.stringify(o).length / 3);
-const SAIDA_TIPICA = { claude: 500, openai: 200, juiz: 2500 };
+const SAIDA_TIPICA = { claude: 500, juiz: 2500 };
 const VAZIAS = MODELOS.map((_, i) => ({ letra: 'ABCDEFG'[i], r: { texto: 'x'.repeat(900) } }));
 function contas(conv, jaVisto) {
   const comCache = (total, fixo, preco) => ((total - fixo) * preco.e + fixo * (jaVisto ? preco.l : preco.g)) / 1e6;
-  const partes = MODELOS.map(m => { const p = pedidoDe(m, conv), e = tokens(p) * m.preco.g / 1e6; return { tipica: comCache(tokens(p), tokens([p.tools, dividir(conv.sistema)[0]]), m.preco) + SAIDA_TIPICA[m.prov] * m.preco.s / 1e6, pior: e + (p.max_tokens || p.max_completion_tokens) * m.preco.s / 1e6 }; });
+  const partes = MODELOS.map(m => { const p = pedidoDe(m, conv), e = tokens(p) * m.preco.g / 1e6; return { tipica: comCache(tokens(p), tokens([p.tools, dividir(conv.sistema)[0]]), m.preco) + SAIDA_TIPICA.claude * m.preco.s / 1e6, pior: e + p.max_tokens * m.preco.s / 1e6 }; });
   const pj = pedidoDoJuiz(conv, VAZIAS), e = tokens(pj) * JUIZ.preco.g / 1e6;
   // No pior caso, as respostas chegam ao avaliador no tamanho máximo (a saída dos modelos vira entrada dele).
-  const respostas = MODELOS.reduce((a, m) => a + (m.prov === 'claude' ? 8000 : 4000), 0) * JUIZ.preco.g / 1e6;
+  const respostas = MODELOS.length * 8000 * JUIZ.preco.g / 1e6;
   const juiz = { tipica: comCache(tokens(pj), tokens(pj.system), JUIZ.preco) + SAIDA_TIPICA.juiz * JUIZ.preco.s / 1e6, pior: e + respostas + JUIZ.max * JUIZ.preco.s / 1e6 };
   return { partes, juiz, tipica: partes.reduce((a, x) => a + x.tipica, juiz.tipica), pior: partes.reduce((a, x) => a + x.pior, juiz.pior) };
 }
@@ -309,4 +298,4 @@ for (const conv of convs) saida.push(`| ${conv.nome} | ` + MODELOS.map((_, i) =>
 const tabela = saida.join('\n') + '\n\nNotas de 1 a 5 (naturalidade/regras/sequência), dadas às cegas. Custo: os tokens de cada chamada vezes o preço por milhão. Todas as conversas são inventadas.\n';
 console.log(tabela);
 if (SAIDA) fs.writeFileSync(SAIDA, tabela);
-if (!res.some(r => r.some(x => !x.erro))) { console.log('Nenhum modelo respondeu: confira as chaves e o crédito das duas contas.'); process.exit(1); }
+if (!res.some(r => r.some(x => !x.erro))) { console.log('Nenhum modelo respondeu: confira a chave e o crédito da conta.'); process.exit(1); }

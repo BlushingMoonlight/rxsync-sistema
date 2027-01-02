@@ -113,7 +113,7 @@ ficam na Central RXSync. As linhas 64 a 66 continuam valendo para os avisos da C
 | 65 ★ | Avisos do teste ao vivo: só especialidade, origem e se marcou | ✅ 40 | — |
 | 66 | ~~Avisos da prospecção: só códigos~~ | saiu da Política na v26 (DEC-224) | — |
 | 67 ★ | Resend: e-mails operacionais, o CSV das conversas e os e-mails recebidos | ✅ na Política e no Anexo II da v7 | — |
-| 68 ★ | OpenAI: respostas, áudio, leitura, teste ao vivo, Central | ✅ (10, 13, 40, 06) | — |
+| 68 ★ | Anthropic: respostas, teste ao vivo, Central; OpenAI: áudio e leitura | ✅ (08, 40; 10) | — |
 | 69 ★ | BrasilAPI, sslip.io, GitHub, Google, Asaas na lista (a SerpApi saiu na v26, DEC-224) | ✅ | — |
 
 ## 6. Contrato (Termos)

@@ -45,45 +45,21 @@ INSERT INTO termos_avisos (cliente_id, versao, email, versao_antes, enviado_em, 
   ('CLI-T168-V', '2026-12-v14', 'v@clinica-t168.test', '2026-12-v12', now() - interval '31 days', pg_temp.hoje() - 1, 'resend-t168-v'),
   ('CLI-T168-P', '2026-12-v14', 'p@clinica-t168.test', '2026-12-v12', now() - interval '30 days', pg_temp.hoje(), 'resend-t168-p');
 
--- 1) Quem responde.
-SELECT pg_temp.ok((SELECT count(*) = 2 FROM central_config WHERE chave IN ('ia_claude_interna', 'ia_claude_todas') AND valor = 'NAO' AND NOT so_por_sql),
-  'as duas chaves nascem desligadas e mudam pela Central');
-SELECT pg_temp.ok(pg_temp.prov('CLI-T168-I', '10') = 'openai' AND pg_temp.prov('CLI-T168-A', '13') = 'openai' AND pg_temp.prov('', '06') = 'openai',
-  'as duas chaves desligadas: tudo na OpenAI');
-SELECT pg_temp.ok(rx_ia_escolher('CLI-T168-N', '10') = '{"provedor": "openai", "modelo": "gpt-5.6-luna", "esforco": "none", "reserva": false}'::jsonb,
-  'a OpenAI com o modelo e o esforço de hoje');
-SELECT pg_temp.cfg('ia_claude_interna', 'SIM');
-SELECT pg_temp.ok(rx_ia_escolher('CLI-T168-I', '10') = '{"provedor": "claude", "modelo": "claude-sonnet-5-5", "esforco": "low", "reserva": false}'::jsonb
-    AND rx_ia_escolher('CLI-T168-I', '13')->>'esforco' = 'low' AND rx_ia_escolher('', '06')->>'esforco' = 'medium' AND pg_temp.prov('', '06') = 'claude',
-  'a ia_claude_interna: a clínica interna (10 e 13, esforço baixo) e a Central (06, esforço médio) no Claude');
-SELECT pg_temp.ok(pg_temp.prov('CLI-T168-A', '10') = 'openai' AND pg_temp.prov('CLI-T168-N', '13') = 'openai',
-  'a ia_claude_interna não liga as outras clínicas');
-SELECT pg_temp.cfg('ia_claude_interna', 'NAO');
-SELECT pg_temp.cfg('ia_claude_todas', 'SIM');
-SELECT pg_temp.ok(pg_temp.prov('CLI-T168-A', '10') = 'claude' AND pg_temp.prov('CLI-T168-V', '13') = 'claude' AND pg_temp.prov('CLI-T168-I', '10') = 'claude'
-    AND pg_temp.prov('', '06') = 'claude', 'a ia_claude_todas: quem aceitou a v14, o aviso vencido, a clínica interna e a Central no Claude');
--- Desde o sql/178 (DEC-332), a ia_claude_todas basta: quem ainda está antes da v14 também vai ao Claude (o teste do
--- sql/178 confere o resto).
-SELECT pg_temp.ok(pg_temp.prov('CLI-T168-N', '10') = 'claude' AND pg_temp.prov('CLI-T168-P', '10') = 'claude' AND pg_temp.prov('CLI-T168-T', '10') = 'claude'
-    AND pg_temp.prov('CLI-SEM-CADASTRO', '10') = 'claude',
-  'a ia_claude_todas liga também quem ainda está antes da v14 (sql/178: sem aviso, no último dia do aviso ou só com a v13 aceita)');
-SELECT pg_temp.ok(pg_temp.prov('CLI-T168-A', '99') = 'openai' AND pg_temp.prov('CLI-T168-A', NULL) = 'openai', 'origem desconhecida: a OpenAI');
+-- 1) Quem responde: no teste do sql/376 (08_reserva_no_claude_sql376_teste.sql), que trocou a função.
 
--- 2) A reserva.
-SELECT pg_temp.ok(NOT rx_ia_reserva_ligada(), 'a reserva começa desligada');
+-- 2) A marca "o Claude parou" (até o sql/376, a reserva).
+SELECT pg_temp.ok(NOT rx_ia_reserva_ligada(), 'a marca começa desligada');
 -- Uma chamada por comando: a ordem dentro de um AND não é garantida.
-SELECT pg_temp.ok(rx_ia_reserva_ligar('credito'), 'ligar a reserva: true na troca');
+SELECT pg_temp.ok(rx_ia_reserva_ligar('credito'), 'pôr a marca: true na troca');
 SELECT pg_temp.ok(NOT rx_ia_reserva_ligar('credito') AND rx_ia_reserva_ligada(), 'ligar de novo: false (o aviso sai uma vez)');
-SELECT pg_temp.ok(rx_ia_escolher('CLI-T168-A', '10') = '{"provedor": "openai", "modelo": "gpt-5.6-luna", "esforco": "none", "reserva": true}'::jsonb
-    AND (rx_ia_escolher('CLI-T168-N', '10')->>'reserva')::boolean, 'com a reserva, quem iria ao Claude vai à OpenAI, marcado como reserva (desde o sql/178, também quem está antes da v14)');
-SELECT pg_temp.ok(rx_ia_reserva_desligar(), 'desligar a reserva: true na troca');
+SELECT pg_temp.ok(rx_ia_reserva_desligar(), 'tirar a marca: true na troca');
 SELECT pg_temp.ok(NOT rx_ia_reserva_desligar() AND NOT rx_ia_reserva_ligada() AND pg_temp.prov('CLI-T168-A', '10') = 'claude',
   'desligar de novo: false, e o Claude volta');
 
 -- 3) O aviso de falha.
 SELECT pg_temp.ok(rx_ia_falha_avisar('erro'), 'o primeiro aviso de falha do dia sai');
 SELECT pg_temp.ok(NOT rx_ia_falha_avisar('erro'), 'o segundo do mesmo assunto, não');
-SELECT pg_temp.ok(rx_ia_falha_avisar('recusa') AND NOT rx_ia_falha_avisar('outro'), 'outro assunto da lista sai; fora da lista, nada');
+SELECT pg_temp.ok(rx_ia_falha_avisar('recusa') AND NOT rx_ia_falha_avisar('inventado'), 'outro assunto da lista sai; fora da lista, nada');
 
 -- 4) O consumo.
 SELECT pg_temp.ok(rx_ia_uso_registrar('{"origem": "10", "provedor": "claude", "modelo": "claude-sonnet-5-5", "ok": true, "entrada": 900, "saida": 80, "cache_leitura": 12000, "cache_escrita": 0}')

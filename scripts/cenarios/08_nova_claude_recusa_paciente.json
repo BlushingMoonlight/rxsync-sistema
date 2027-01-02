@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 08 (DEC-321, DEC-492): com a ia_nova, o modelo novo recusa (stop_reason \"refusal\") uma conversa com o paciente. Esperado: a OpenAI não responde no lugar; o aviso da recusa sai e o 08 para com erro, como nos modelos de antes. Dados inventados. (antes: psql -c \"UPDATE central_config SET valor = 'SIM' WHERE chave = 'ia_claude_todas'\" -c \"UPDATE central_config SET valor = 'SIM' WHERE chave = 'ia_nova'\" -c \"UPDATE central_config SET valor = 'NAO' WHERE chave = 'ia_nova_todas'\" -c \"INSERT INTO cadastro (cliente_id, nome_exibicao, status, ativo, interna) VALUES ('CLI-T282', 'Clínica T282', 'Ativo', 'SIM', 'SIM')\")",
+  "_sobre": "Workflow 08 (DEC-321, DEC-492, DEC-606): com a ia_nova, o modelo novo recusa (stop_reason \"refusal\") uma conversa com o paciente. Esperado: o outro modelo não responde no lugar; o aviso da recusa sai e o 08 para com erro, como nos modelos de antes. Dados inventados. (antes: psql -c \"UPDATE central_config SET valor = 'SIM' WHERE chave = 'ia_nova'\" -c \"UPDATE central_config SET valor = 'NAO' WHERE chave = 'ia_nova_todas'\" -c \"INSERT INTO cadastro (cliente_id, nome_exibicao, status, ativo, interna) VALUES ('CLI-T282', 'Clínica T282', 'Ativo', 'SIM', 'SIM')\")",
   "inicio": "Pedido de outro workflow",
   "ate": "Devolver a resposta",
   "itens": [

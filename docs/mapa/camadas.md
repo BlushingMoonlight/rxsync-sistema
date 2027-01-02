@@ -50,11 +50,11 @@ nós que chamam a Evolution, no 05, 10, 12, 13, 23, 25 e 31), `Chatwoot - Bot As
 | 03 | Sistema - Limpeza de dados | 15 | cron 13 3 * * * | Postgres RXSync | P19 | 11 |
 | 04 | Sistema - Central RXSync | 24 | /central | Postgres RXSync, Resend | P13 | 103 |
 | 05 | Sistema - Coleta da Central | 7 | a cada 10 min | Postgres RXSync, Evolution API | P13 | 2 |
-| 06 | Sistema - Assistente da Central | 28 | chamado por outro workflow | Postgres RXSync, OpenAI account | P13 | 14 |
+| 06 | Sistema - Assistente da Central | 28 | chamado por outro workflow | Postgres RXSync | P13 | 14 |
 | 10 | Atendimento - IA de atendimento | 132 | /chatwoot; chamado pelo próprio 10 (ferramentas da IA, DEC-296) | Chatwoot - Bot Assistente RXSync, Postgres RXSync, OpenAI account, Evolution API | P03 | 71 |
 | 11 | Atendimento - Lembretes e fila de espera | 36 | a cada 10 min | Postgres RXSync, Chatwoot - Bot Assistente RXSync | P07 | 4 |
 | 12 | Atendimento - Integração de agenda | 33 | /integracao-agenda; a cada 2 min; chamado pelo 24 e pelo 10 (DEC-296) | Postgres RXSync, Evolution API | P05 | 60 |
-| 13 | Atendimento - Assistente de gestão | 75 | /assistente-dono; a cada 15 min; chamado por outro workflow | Postgres RXSync, OpenAI account, Chatwoot - Bot Assistente RXSync, Evolution API | P10 | 54 |
+| 13 | Atendimento - Assistente de gestão | 75 | /assistente-dono; a cada 15 min; chamado por outro workflow | Postgres RXSync, Chatwoot - Bot Assistente RXSync, Evolution API | P10 | 54 |
 | 14 | Atendimento - Relacionamento | 23 | a cada 10 min | Postgres RXSync, Chatwoot - Bot Assistente RXSync | P07 | 3 |
 | 20 | Clientes - Cadastro | 21 | /cadastro | Postgres RXSync, Resend | P01 | 13 |
 | 21 | Clientes - Liberar onboarding | 9 | a cada 10 min | Postgres RXSync, Resend | P02 | 1 |
@@ -69,7 +69,7 @@ nós que chamam a Evolution, no 05, 10, 12, 13, 23, 25 e 31), `Chatwoot - Bot As
 | 31 | Financeiro - Gestão de assinantes | 103 | cron 10 8 * * *; a cada 15 min | Postgres RXSync, Asaas, Resend, Evolution API, Chatwoot - Admin | P11 | 26 |
 | 32 | Financeiro - Pagamento das consultas | 33 | /pagamento-clinica; chamado por outro workflow; /asaas-clinica; a cada 15 min | Postgres RXSync | P08 | 25 |
 | 33 | Financeiro - Enviar e-mail | 6 | chamado por outro workflow | Postgres RXSync, Resend | P11 | 7 |
-| 40 | Site - Mini teste | 31 | /mini-teste-iniciar; /mini-teste-mensagem | Postgres RXSync, OpenAI account | P01 | 4 |
+| 40 | Site - Mini teste | 31 | /mini-teste-iniciar; /mini-teste-mensagem | Postgres RXSync, API do Claude (RXSync) | P01 | 4 |
 | 41 | Site - E-mail e formulário | 22 | /email-recebido; /formulario-site | Resend, Postgres RXSync | P01 | 11 |
 | 44 | Site - Avisar a Maria | 7 | a cada 1 min | Postgres RXSync | P01 | 3 |
 | 46 | Site - Pessoa que saiu da Maria | 4 | /maria/saida | Postgres RXSync | P01 | 3 |
@@ -262,7 +262,7 @@ olhou os 34 e-mails no Gmail e no Outlook. **Sem teste:** o texto das mensagens 
 | Asaas de cada clínica | link de pagamento por consulta | a chave cifrada em `integracoes_pagamento`; `/webhook/asaas-clinica` | P08 |
 | Resend | e-mails enviados e recebidos | credencial `Resend`; `/webhook/email-recebido` (assinado) | P18, P01 |
 | Anthropic (o Claude) | a assistente, o assistente de gestão e a IA da Central, pelo 08 (DEC-321) | credencial `API do Claude (RXSync)`; 08 e 09 | P03, P10, P13 |
-| OpenAI | a reserva do Claude (08); áudio, fotos e PDFs (10); o mini teste (40) | credencial `OpenAI account` | P03, P10, P01, P13 |
+| OpenAI | áudio, fotos e PDFs (10) | credencial `OpenAI account` | P03 |
 | Reservio | a agenda externa | a chave da clínica em `integracoes_agenda` (12) | P05 |
 | Google Analytics e Google Ads | medição, com aceite e Consent Mode básico; fora do aparelho que entra no painel ou na Central (DEC-574) | `G-G5ZS8DRHNM` no `assets/consentimento.js` | P01 |
 | Google Search Console | o site no Google | o TXT `google-site-verification` do domínio e o `sitemap.xml` | P01 |

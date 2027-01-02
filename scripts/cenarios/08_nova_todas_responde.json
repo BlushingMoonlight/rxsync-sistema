@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 08 (DEC-492, sql/282): a ia_nova e a ia_nova_todas ligadas, e a clínica é de cliente. Esperado: o Sonnet 5.6, com o esforço baixo; o texto fixo guardado por 1 hora, com o ponto de 5 minutos só na última mensagem, e o consumo também na clínica (DEC-611). Dados inventados. (antes: psql -c \"UPDATE central_config SET valor = 'SIM' WHERE chave = 'ia_claude_todas'\" -c \"UPDATE central_config SET valor = 'SIM' WHERE chave = 'ia_nova'\" -c \"UPDATE central_config SET valor = 'SIM' WHERE chave = 'ia_nova_todas'\" -c \"INSERT INTO cadastro (cliente_id, nome_exibicao, status, ativo, interna) VALUES ('CLI-T282', 'Clínica T282', 'Ativo', 'SIM', 'NAO')\")",
+  "_sobre": "Workflow 08 (DEC-492, DEC-606, sql/376): a ia_nova e a ia_nova_todas ligadas, e a clínica é de cliente. Esperado: o Sonnet 5.6, com o esforço baixo; o texto fixo guardado por 1 hora, com o ponto de 5 minutos só na última mensagem, e o consumo também na clínica (DEC-611). Dados inventados. (antes: psql -c \"UPDATE central_config SET valor = 'SIM' WHERE chave = 'ia_nova'\" -c \"UPDATE central_config SET valor = 'SIM' WHERE chave = 'ia_nova_todas'\" -c \"INSERT INTO cadastro (cliente_id, nome_exibicao, status, ativo, interna) VALUES ('CLI-T282', 'Clínica T282', 'Ativo', 'SIM', 'NAO')\")",
   "inicio": "Pedido de outro workflow",
   "ate": "Devolver a resposta",
   "itens": [

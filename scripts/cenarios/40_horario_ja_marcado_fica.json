@@ -13,22 +13,21 @@
     }
   ],
   "simular": {
-    "OpenAI (mini teste)": [
+    "Perguntar ao Claude (mini teste)": [
       {
-        "choices": [
+        "model": "claude-haiku-5-5",
+        "stop_reason": "end_turn",
+        "content": [
           {
-            "message": {
-              "content": "{\"resposta\": \"Sua limpeza continua na segunda às 9h.\", \"especialidade\": 0, \"agendar\": {\"codigo\": \"d1-0900-0\", \"paciente\": \"Ana\", \"servico\": \"Limpeza\"}}"
-            }
+            "type": "text",
+            "text": "{\"resposta\": \"Sua limpeza continua na segunda às 9h.\", \"especialidade\": 0, \"agendar\": {\"codigo\": \"d1-0900-0\", \"paciente\": \"Ana\", \"servico\": \"Limpeza\"}}"
           }
         ],
         "usage": {
-          "prompt_tokens": 1500,
-          "completion_tokens": 40,
-          "prompt_tokens_details": {
-            "cached_tokens": 1024,
-            "cache_write_tokens": 476
-          }
+          "input_tokens": 0,
+          "output_tokens": 40,
+          "cache_read_input_tokens": 1024,
+          "cache_creation_input_tokens": 476
         }
       }
     ]

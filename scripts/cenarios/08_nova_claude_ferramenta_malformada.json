@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 08 (DEC-492, sql/282): o modelo novo chama uma ferramenta sem um objeto de campos. Esperado: nada roda, e a reserva responde. Dados inventados. (antes: psql -c \"UPDATE central_config SET valor = 'SIM' WHERE chave = 'ia_claude_todas'\" -c \"UPDATE central_config SET valor = 'SIM' WHERE chave = 'ia_nova'\" -c \"UPDATE central_config SET valor = 'NAO' WHERE chave = 'ia_nova_todas'\" -c \"INSERT INTO cadastro (cliente_id, nome_exibicao, status, ativo, interna) VALUES ('CLI-T282', 'Clínica T282', 'Ativo', 'SIM', 'SIM')\")",
+  "_sobre": "Workflow 08 (DEC-492, DEC-606, sql/376): o modelo novo chama uma ferramenta sem um objeto de campos. Esperado: nada roda, e a reserva responde. Dados inventados. (antes: psql -c \"UPDATE central_config SET valor = 'SIM' WHERE chave = 'ia_nova'\" -c \"UPDATE central_config SET valor = 'NAO' WHERE chave = 'ia_nova_todas'\" -c \"INSERT INTO cadastro (cliente_id, nome_exibicao, status, ativo, interna) VALUES ('CLI-T282', 'Clínica T282', 'Ativo', 'SIM', 'SIM')\")",
   "inicio": "Pedido de outro workflow",
   "ate": "Devolver a resposta",
   "itens": [
@@ -73,22 +73,23 @@
         }
       }
     ],
-    "Perguntar à OpenAI": [
+    "Perguntar ao outro modelo": [
       {
         "statusCode": 200,
         "body": {
-          "model": "gpt-6-luna",
-          "choices": [
+          "model": "claude-sonnet-5-5",
+          "stop_reason": "end_turn",
+          "content": [
             {
-              "message": {
-                "role": "assistant",
-                "content": "Tenho sim: terça, às 9h ou às 14h. Qual prefere?"
-              }
+              "type": "text",
+              "text": "Tenho sim: terça, às 9h ou às 14h. Qual prefere?"
             }
           ],
           "usage": {
-            "prompt_tokens": 100,
-            "completion_tokens": 20
+            "input_tokens": 100,
+            "output_tokens": 20,
+            "cache_read_input_tokens": 0,
+            "cache_creation_input_tokens": 0
           }
         }
       }
@@ -96,17 +97,17 @@
   },
   "_espera": [
     "\"model\":\"claude-sonnet-5-6\"",
-    "api.openai.com",
-    "\"model\":\"gpt-6-luna\"",
+    "Perguntar ao outro modelo",
+    "\"model\":\"claude-sonnet-5-5\"",
     "Tenho sim: terça, às 9h ou às 14h. Qual prefere?",
     "claude-sonnet-5-6 0 1",
-    "gpt-6-luna 1 0",
+    "claude-sonnet-5-5 1 0",
     "Devolver a resposta",
     "claude ferramenta malformada"
   ],
   "_nao_espera": [
     "IA (08): sem resposta",
-    "gpt-5.6-luna 1"
+    "api.openai.com"
   ],
   "_depois_sql": "SELECT modelo || ' ' || chamadas || ' ' || falhas AS uso FROM ia_uso ORDER BY modelo"
 }

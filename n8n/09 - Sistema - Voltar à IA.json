@@ -16,7 +16,7 @@
         "width": 520,
         "height": 340,
         "color": 4,
-        "content": "## 09 - Voltar à IA (DEC-321, sql/168)\n\nDe hora em hora. Só faz algo com a **reserva** ligada (o crédito do Claude acabou e o 08 manda tudo à OpenAI):\n- tenta o Claude com uma chamada mínima ao Haiku 5.5 (16 tokens, sem dado nenhum);\n- respondeu: desliga a reserva e avisa a Central que o Claude voltou (um aviso só, na troca).\n\nA credencial é a mesma do 08, \"API do Claude (RXSync)\"."
+        "content": "## 09 - Voltar à IA (DEC-321, DEC-606, sql/376)\n\nDe hora em hora. Só faz algo com a marca **\"o Claude parou\"** (o 08 a põe quando o crédito acaba ou a chave não vale):\n- tenta o Claude com uma chamada mínima ao Haiku 5.5 (16 tokens, sem dado nenhum);\n- respondeu: tira a marca e avisa a Central que o Claude voltou (um aviso só, na troca).\n\nAs respostas não esperam por ele: o 08 tenta o Claude a cada mensagem. A credencial é a mesma do 08, \"API do Claude (RXSync)\"."
       }
     },
     {
@@ -42,7 +42,7 @@
     },
     {
       "id": "9f622e48-3cb2-4e54-aa46-5933c56f27ef",
-      "name": "Ler a reserva",
+      "name": "Ler se o Claude parou",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
       "position": [
@@ -51,7 +51,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "-- A reserva da IA está ligada? (sql/168)\nSELECT rx_ia_reserva_ligada() AS reserva;",
+        "query": "-- O Claude parou, sem crédito ou com a chave recusada? (sql/168, sql/376)\nSELECT rx_ia_reserva_ligada() AS reserva;",
         "options": {}
       },
       "credentials": {
@@ -63,7 +63,7 @@
     },
     {
       "id": "023afb12-d7e3-4c56-9756-b85c10b36f8a",
-      "name": "Na reserva?",
+      "name": "O Claude está parado?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
@@ -177,7 +177,7 @@
     },
     {
       "id": "600f89a5-085e-43ab-8634-f7bda02b38ce",
-      "name": "Desligar a reserva",
+      "name": "Tirar a marca",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
       "position": [
@@ -186,7 +186,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "-- O Claude voltou: a reserva desliga (devolve true só na troca, sql/168).\nSELECT rx_ia_reserva_desligar() AS mudou;",
+        "query": "-- O Claude voltou: a marca sai (devolve true só na troca, sql/168).\nSELECT rx_ia_reserva_desligar() AS mudou;",
         "options": {}
       },
       "credentials": {
@@ -198,7 +198,7 @@
     },
     {
       "id": "1d503c9c-b37f-4362-b916-1591d37251c4",
-      "name": "A reserva mudou?",
+      "name": "Voltou agora?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
@@ -253,7 +253,7 @@
           "mappingMode": "defineBelow",
           "value": {
             "categoria": "alertas",
-            "texto": "=✅ A IA das clínicas voltou ao Claude\n\nO crédito da API do Claude voltou. A assistente das clínicas, o assistente de gestão e a IA da Central voltaram a responder pelo Claude, com a OpenAI de reserva."
+            "texto": "=✅ A IA das clínicas voltou ao Claude\n\nO Claude voltou a responder. A assistente das clínicas, o assistente de gestão e a IA da Central estão funcionando de novo."
           },
           "matchingColumns": [],
           "schema": [
@@ -299,7 +299,7 @@
     },
     {
       "parameters": {
-        "jsCode": "// DEC-349 (sql/192): o último ramo de cada gatilho (o n8n 1.x roda os ramos de cima para baixo, um inteiro antes do outro,\n// e para no erro). Devolve os nós que rodaram nesta execução: a rodada só conta para a falha aberta cujo nó está entre\n// eles (o caminho dela; o outro gatilho, outra ação do webhook ou o sub-workflow não fecham a falha de um caminho quebrado).\n// NOS: os nós que \"continuam se falhar\", [nó, saída de erro] (0 = o item com o campo error na saída normal; N = a saída de\n// erro N): se um deles falhou, a rodada não é sucesso. TODOS: os nós do workflow. As duas listas são geradas; o\n// verificar.mjs confere. PORTA: a chamada sem assinatura ou token certo nunca conta (DEC-119).\nconst NOS = [[\"Tentar o Claude\", 0], [\"Notificar (o Claude voltou)\", 0], [\"Registrar o uso (volta da reserva)\", 0]];\nconst TODOS = [\"A cada hora\", \"Ler a reserva\", \"Na reserva?\", \"Tentar o Claude\", \"O Claude respondeu?\", \"Desligar a reserva\", \"A reserva mudou?\", \"Notificar (o Claude voltou)\", \"Registrar o uso (volta da reserva)\"];\nconst PORTA = () => true;\nif (!PORTA()) return [];\nconst rodou = n => { try { return $(n).isExecuted === true; } catch (e) { return false; } };\nconst falhou = ([n, s]) => {\n  try {\n    const x = $(n);\n    if (!x.isExecuted) return false;\n    return s ? x.all(s).length > 0 : x.all().some(i => i && i.json && typeof i.json === 'object' && 'error' in i.json && Object.keys(i.json).length <= 3);\n  } catch (e) { return false; }\n};\nconst comErro = NOS.filter(falhou).map(([n]) => n);\nconst nos = TODOS.filter(n => rodou(n) && !comErro.includes(n));\nreturn [{ json: { workflow: $workflow.name, execucao: String($execution.id || ''), teve_erro: comErro.length > 0, nos: nos.concat(comErro) } }];"
+        "jsCode": "// DEC-349 (sql/192): o último ramo de cada gatilho (o n8n 1.x roda os ramos de cima para baixo, um inteiro antes do outro,\n// e para no erro). Devolve os nós que rodaram nesta execução: a rodada só conta para a falha aberta cujo nó está entre\n// eles (o caminho dela; o outro gatilho, outra ação do webhook ou o sub-workflow não fecham a falha de um caminho quebrado).\n// NOS: os nós que \"continuam se falhar\", [nó, saída de erro] (0 = o item com o campo error na saída normal; N = a saída de\n// erro N): se um deles falhou, a rodada não é sucesso. TODOS: os nós do workflow. As duas listas são geradas; o\n// verificar.mjs confere. PORTA: a chamada sem assinatura ou token certo nunca conta (DEC-119).\nconst NOS = [[\"Tentar o Claude\", 0], [\"Notificar (o Claude voltou)\", 0], [\"Registrar o uso (volta do Claude)\", 0]];\nconst TODOS = [\"A cada hora\", \"Ler se o Claude parou\", \"O Claude está parado?\", \"Tentar o Claude\", \"O Claude respondeu?\", \"Tirar a marca\", \"Voltou agora?\", \"Notificar (o Claude voltou)\", \"Registrar o uso (volta do Claude)\"];\nconst PORTA = () => true;\nif (!PORTA()) return [];\nconst rodou = n => { try { return $(n).isExecuted === true; } catch (e) { return false; } };\nconst falhou = ([n, s]) => {\n  try {\n    const x = $(n);\n    if (!x.isExecuted) return false;\n    return s ? x.all(s).length > 0 : x.all().some(i => i && i.json && typeof i.json === 'object' && 'error' in i.json && Object.keys(i.json).length <= 3);\n  } catch (e) { return false; }\n};\nconst comErro = NOS.filter(falhou).map(([n]) => n);\nconst nos = TODOS.filter(n => rodou(n) && !comErro.includes(n));\nreturn [{ json: { workflow: $workflow.name, execucao: String($execution.id || ''), teve_erro: comErro.length > 0, nos: nos.concat(comErro) } }];"
       },
       "id": "4a008b00-85a8-5ffb-804c-93a152b5c5de",
       "name": "Conferir erros da rodada",
@@ -338,7 +338,7 @@
     },
     {
       "id": "cc17e023-b423-413d-81d3-06b420c3e65e",
-      "name": "Registrar o uso (volta da reserva)",
+      "name": "Registrar o uso (volta do Claude)",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
       "alwaysOutputData": true,
@@ -367,7 +367,7 @@
       "main": [
         [
           {
-            "node": "Ler a reserva",
+            "node": "Ler se o Claude parou",
             "type": "main",
             "index": 0
           },
@@ -379,18 +379,18 @@
         ]
       ]
     },
-    "Ler a reserva": {
+    "Ler se o Claude parou": {
       "main": [
         [
           {
-            "node": "Na reserva?",
+            "node": "O Claude está parado?",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Na reserva?": {
+    "O Claude está parado?": {
       "main": [
         [
           {
@@ -405,7 +405,7 @@
       "main": [
         [
           {
-            "node": "Registrar o uso (volta da reserva)",
+            "node": "Registrar o uso (volta do Claude)",
             "type": "main",
             "index": 0
           },
@@ -421,25 +421,25 @@
       "main": [
         [
           {
-            "node": "Desligar a reserva",
+            "node": "Tirar a marca",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Desligar a reserva": {
+    "Tirar a marca": {
       "main": [
         [
           {
-            "node": "A reserva mudou?",
+            "node": "Voltou agora?",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "A reserva mudou?": {
+    "Voltou agora?": {
       "main": [
         [
           {

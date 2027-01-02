@@ -64,7 +64,7 @@ export function conferir() {
   const FIM = 'Qual horário você prefere?';
   for (const [mensagem, frase, certo] of CASOS) {
     const ctx = { mensagem, sessao: { id: 'x', config: {}, agenda: {}, profissionais: [] } };
-    const resposta = { choices: [{ message: { content: JSON.stringify({ resposta: `${frase} ${FIM}`, agendar: null }) } }] };
+    const resposta = { stop_reason: 'end_turn', content: [{ type: 'text', text: JSON.stringify({ resposta: `${frase} ${FIM}`, especialidade: null, agendar: null }) }] };
     const saiu = no(() => ({ first: () => ({ json: ctx }) }), resposta)[0].json.texto, espera = `${certo || frase} ${FIM}`;
     if (saiu !== espera) erros.push(`a trava do mini teste (40, "Ler resposta"): à pergunta "${mensagem}", a frase "${frase}" devia dar "${espera}" e deu "${saiu}"`);
   }

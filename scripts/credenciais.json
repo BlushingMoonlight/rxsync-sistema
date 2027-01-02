@@ -6,7 +6,7 @@
     { "nome": "Resend", "tipo": "httpHeaderAuth", "id": "go96Vh6kalFyVktS", "servico": "E-mail (Resend)", "nos": ["httpRequest"], "hosts": ["api.resend.com"] },
     { "nome": "Evolution API", "tipo": "httpHeaderAuth", "id": "7RJK1QI2PSCAwlSg", "servico": "Evolution (WhatsApp)", "nos": ["httpRequest"], "hosts": ["rxsync-evolution-93znus-2c5a61-187-127-49-110.sslip.io"] },
     { "nome": "API do Claude (RXSync)", "tipo": "anthropicApi", "id": "Jktt96mOpy3LAwvV", "servico": "IA (Claude)", "nos": ["httpRequest"], "hosts": ["api.anthropic.com"] },
-    { "nome": "OpenAI account", "tipo": "openAiApi", "id": "k67qvlMn7T67gGpV", "servico": "OpenAI (áudio e reserva)", "nos": ["httpRequest"], "hosts": ["api.openai.com"] },
+    { "nome": "OpenAI account", "tipo": "openAiApi", "id": "k67qvlMn7T67gGpV", "servico": "OpenAI (áudio, foto e documento)", "nos": ["httpRequest"], "hosts": ["api.openai.com"] },
     { "nome": "Chatwoot - Bot Assistente RXSync", "tipo": "httpHeaderAuth", "id": "B9FHiff3DGB4kklv", "servico": "Chatwoot (bot)", "nos": ["httpRequest"], "hosts": ["rxsync-chatwoot-7680ea-187-127-49-110.sslip.io"] },
     { "nome": "Chatwoot - Admin", "tipo": "httpHeaderAuth", "id": "t707J3WHA1vwSsiD", "servico": "Chatwoot (admin)", "nos": ["httpRequest"], "hosts": ["rxsync-chatwoot-7680ea-187-127-49-110.sslip.io"] },
     { "nome": "Asaas", "tipo": "httpHeaderAuth", "id": "tpM6JdCUzx0Nx4Js", "servico": "Asaas (cobrança)", "nos": ["httpRequest"], "hosts": ["api.asaas.com"], "url_dinamica": true },
