@@ -26,7 +26,7 @@ const caso = async ({ dias, comparecimento, pesquisaHa = null, retorno = 'NAO', 
   await b.query(`DELETE FROM agendamentos WHERE cliente_id = $1`, [ID]); await b.query(`DELETE FROM relacionamento_envios WHERE cliente_id = $1`, [ID]); await b.query(`DELETE FROM clinica_ultimo_envio WHERE cliente_id = $1`, [ID]);
   await b.query(`UPDATE cadastro SET func_retorno = $2, func_reativacao = $3, func_falta = $4, retorno_prazo_dias = '30', reativacao_dias = '90' WHERE cliente_id = $1`, [ID, retorno, reativacao, falta]);
   const nova = (d, c, p) => b.query(`INSERT INTO agendamentos (cliente_id, paciente_id, nome_paciente, telefone_paciente, servico, inicio, fim, criado_em, conversa_id, conta_id, comparecimento, pesquisa_enviada_em)
-    VALUES ($1, 'PAC-F', 'Paciente Inventado', '48900000001', 'Consulta', now() - make_interval(days => $2) - interval '1 hour', now() - make_interval(days => $2), now() - make_interval(days => $2 + 5), 5001, 1, $3,
+    VALUES ($1, 'PAC-F', 'Paciente Inventado', '48900000001', 'Consulta', now() - make_interval(days => $2), now() - make_interval(days => $2) + interval '1 hour', now() - make_interval(days => $2 + 5), 5001, 1, $3,
       CASE WHEN $4::int IS NULL THEN NULL ELSE now() - make_interval(days => $4) END)`, [ID, d, c, p]);
   if (antes) await nova(antes.dias, antes.comparecimento, null);
   await nova(dias, comparecimento, pesquisaHa);

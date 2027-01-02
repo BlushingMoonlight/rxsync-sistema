@@ -5,6 +5,9 @@
     {}
   ],
   "seguir": true,
+  "_ambiente": {
+    "SIMULAR_AGORA": "10:00"
+  },
   "_espera": [
     "Banco depois: [{\"cliente_id\":\"CLI-DOIS\",\"status\":\"Dados apagados\",\"numero\":\"\"},{\"cliente_id\":\"CLI-UM\",\"status\":\"Dados apagados\",\"numero\":\"\"}]"
   ],
