@@ -177,7 +177,7 @@
             "message_type": 1,
             "private": false,
             "created_at": "@EPOCHH-1@",
-            "content": "Oi, aqui é a Rúbia, assistente virtual do consultório.",
+            "content": "Oi, aqui é a Rúbia, do consultório.",
             "sender": {
               "type": "user",
               "name": "Assistente RXSync"
