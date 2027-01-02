@@ -22,9 +22,10 @@ A pesquisa por trás da lista (o que o Google premia, o que as clínicas pesquis
 - **Não prometer:** nada de "melhor", "garante" e "100%" (o `verificar_site.mjs` confere); nada que o código não cumpre.
 - **Nunca diagnosticar nem orientar tratamento**; o guia é sobre o atendimento e a organização da clínica.
 - **Endereço publicado nunca muda.** Para trocar o assunto, escreva outro guia.
-- "Revisado em" a cada 6 meses (com mais que isso, o `verificar_site.mjs` avisa).
+- **Concorrente pelo nome** só com as regras da DEC-605: dado do site da própria empresa, com link e data, e a mesma régua para a RXSync.
+- "Revisado em" a cada 6 meses; a comparação (guia 17), a cada 3, lendo todos os sites de novo (com mais que isso, o `verificar_site.mjs` avisa).
 
-## Os 16 assuntos
+## Os 17 assuntos
 
 Temas: **Atendimento** (`atendimento`), **Agenda e faltas** (`agenda`), **Regras e dados** (`regras`).
 
@@ -46,6 +47,7 @@ Temas: **Atendimento** (`atendimento`), **Agenda e faltas** (`agenda`), **Regras
 | 14 | Confirmação de consulta | mensagem de confirmação de consulta | `/guias/confirmacao-de-consulta/` | agenda | publicado em 05/12/2026 (`rxsync` #189) |
 | 15 | Agenda de pacientes | agenda de pacientes | `/guias/agenda-de-pacientes/` | agenda | publicado em 05/12/2026 (`rxsync` #189) |
 | 16 | CFM e WhatsApp | cfm whatsapp | `/guias/cfm-whatsapp/` | regras | publicado em 05/12/2026 (`rxsync` #189) |
+| 17 | Comparação de secretárias virtuais com IA | secretária virtual com IA para clínica preço | `/guias/comparar-secretarias-ia/` | atendimento | publicado em 01/01/2027 (DEC-605) |
 
 Observações:
 - O endereço só fica fixo quando o guia é publicado; até lá, pode mudar no PR do guia.
@@ -60,8 +62,8 @@ Observações:
   Os 6 do lote 2 e os 4 do lote 3 têm até 25 letras e aparecem inteiros.
 
 ## Assuntos a evitar
-- **WhatsApp oficial ou não oficial** (API oficial, coexistência, risco de bloqueio): é uma decisão de produto (DEC-029) e
-  um tema que muda com a Meta. O site já diz o risco como os Termos (10.2); os guias não entram nisso.
+- **Um guia só sobre WhatsApp oficial ou não oficial** (API oficial, coexistência, risco de bloqueio): é uma decisão de produto (DEC-029) e
+  um tema que muda com a Meta. O guia pode dizer como a RXSync conecta e o risco, com as palavras do FAQ e dos Termos (10.2), como faz a comparação (DEC-605).
 - **Qualquer assunto clínico:** sintomas, tratamento, remédios, doses, triagem de saúde. A IA da RXSync nunca diagnostica
   nem prescreve, e os guias seguem a mesma regra.
 
@@ -73,3 +75,4 @@ Observações:
   na página Guias; publicados em 05/12/2026, com o ok do Jean aos 6 textos. Os endereços dos guias 7 e 12 ficaram mais curtos (origem do clique).
 - 05/12/2026: os guias 13 a 16 (lote 3), das buscas do relatório de SEO, com as fontes em [guias-fontes.md](guias-fontes.md),
   antes dos textos; publicados no mesmo dia (`rxsync` #189), com o ok do Jean aos textos (DEC-281).
+- 01/01/2027: o guia 17, a comparação de dez empresas, com as fontes em [guias-fontes.md](guias-fontes.md), antes do texto (DEC-605).
