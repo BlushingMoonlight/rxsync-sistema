@@ -1,7 +1,7 @@
-# Guias do site: fontes dos lotes 1 a 3
+# Guias do site: fontes dos lotes 1 a 3 e da comparação
 
-Pesquisa de fontes dos 16 guias da [lista de trabalho](guias.md) (DEC-172): a do lote 1 (guias 1 a 6) feita em
-28/10/2026 e as dos lotes 2 (guias 7 a 12) e 3 (guias 13 a 16) em 05/12/2026, sempre antes de escrever os textos. Os guias só usam o que está aqui. Uma fonte nova entra primeiro aqui, com as mesmas regras.
+Pesquisa de fontes dos 17 guias da [lista de trabalho](guias.md) (DEC-172): a do lote 1 (guias 1 a 6) feita em
+28/10/2026 e as dos lotes 2 (guias 7 a 12) e 3 (guias 13 a 16) em 05/12/2026 e a da comparação (guia 17) em 01/01/2027, sempre antes de escrever os textos. Os guias só usam o que está aqui. Uma fonte nova entra primeiro aqui, com as mesmas regras.
 
 **Como foi feita:**
 - Ordem de força: (a) ciência (revisões sistemáticas e metanálises, depois estudos com amostra e método claros);
@@ -1217,6 +1217,25 @@ assistente virtual na primeira mensagem (4.36); passa a conversa para a equipe n
 com aviso no WhatsApp de avisos e em Hoje › Precisa de você (4.18); fica quieta quando a equipe responde (4.06). O guia
 cita isso como o que a ferramenta faz, nunca como aval do CFM ou de um CRM.
 
+## Guia 17: comparação de secretárias virtuais com IA
+
+Lidas em 01/01/2027, no site de cada empresa (DEC-605). São dados de quem vende: valem como "o site diz", nunca como prova de que funciona.
+
+| Empresa | Página lida | O que se tirou |
+|---|---|---|
+| ClinistIA | <https://clinistia.com.br/planos> | preços, limites, teste com cartão, API oficial, modelos cobrados pela Meta |
+| Sara | <https://sara-ai.com.br/> | preços, sem implantação, devolução em 7 dias, API oficial, Google Agenda, sem fidelidade |
+| Singulare | <https://singulare.org/> | preços, 30 dias sem cartão, Google Calendar no plano Clínica, sem fidelidade |
+| SyntiaMed | <https://syntiamed.com/> | preço, 7 dias, plataforma oficial, Google Calendar |
+| Aplia | <https://aplia.com.br/> | preços, 10 dias, QR Code, Google Agenda, sem fidelidade |
+| Secretária IA | <https://usesecretariaia.com/plano-essencial-trial/> e <https://usesecretariaia.com/> | preço e ciclo trimestral, 3 dias, Google Agenda, sem fidelidade, integração à parte |
+| GeraCare | <https://geracare.com.br/secretaria-virtual-com-ia> | preços, implantação, API oficial e OpenAI à parte, Google Calendar nos dois sentidos |
+| Clinia | <https://clinia.io/perguntas-frequentes> e <https://clinia.io/integracoes> | preços, implantação à parte, 12 meses com multa de 40%, API oficial, Google Agenda |
+| Avie | <https://avie.me/especialidades/odontologia> | preços, implantação, 7 dias sem cartão, Google Agenda, sem fidelidade |
+
+**Não pode afirmar:** que a empresa "não tem" o que o site não cita; que uma é melhor que a outra; nada de site de reclamação nem de
+comparação feita por concorrente.
+
 ## Histórico
 - 28/10/2026: dossiê do lote 1 (guias 1 a 6), antes dos textos.
 - 05/12/2026: dossiê do lote 2 (guias 7 a 12), antes dos textos: F-12, F-13, F-25 a F-27 e F-45 novas; F-24 com os
@@ -1225,3 +1244,4 @@ cita isso como o que a ferramenta faz, nunca como aval do CFM ou de um CRM.
 - 05/12/2026: dossiê do lote 3 (guias 13 a 16, das buscas do relatório de SEO), antes dos textos: F-46 a F-56 novas
   (lembrete, confirmação, agenda, telemedicina e os pareceres do CRM-SC e do CREMERS); a F-20 com o trecho da conclusão.
   O Parecer 37/2026 é do CRM-SC, não do CFM.
+- 01/01/2027: as fontes da comparação (guia 17), lidas no mesmo dia do texto.
