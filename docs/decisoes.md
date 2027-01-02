@@ -42,6 +42,7 @@ Os últimos números, cada um com o seu SQL: a DEC-520 (o mínimo de avisos ao J
 | Nº | Assunto | Situação | Código antigo |
 |---|---|---|---|
 | **Jeito de trabalhar** | | | |
+| [DEC-580](#dec-580) | No primeiro acesso, a conversa de teste antes de conectar; o que a pessoa escreve fica guardado; o opcional numa dobra; a ajuda pelo chat | vigente | DEC-285 e DEC-352 (completa) |
 | [DEC-611](#dec-611) | O custo da IA das clínicas: o texto fixo igual entre as mensagens e guardado por 1 hora, a espera de 10 segundos e o consumo por clínica (`sql/371`) | vigente | DEC-321, DEC-430 (completa) |
 | [DEC-579](#dec-579) | A clínica pode conectar o WhatsApp antes de lançar a agenda, com a marcação desligada até ela ligar; a importação por arquivo e o "Conectar o WhatsApp" à mão | vigente | DEC-395 (em parte) |
 | [DEC-587](#dec-587) | Com a assistente calada, a urgência continua sendo lida: volta para ela, ou avisa a equipe quando a clínica já está na conversa | vigente | DEC-272 e DEC-307 (completa) |
@@ -651,6 +652,23 @@ Onde foi parar cada código usado antes deste registro.
 ---
 
 ## Jeito de trabalhar
+
+### DEC-580
+**A conversa de teste antes de conectar, e o que a pessoa escreve fica guardado**
+- **Data:** 01/01/2027.
+- **Contexto:** no primeiro acesso, a clínica só via a assistente responder depois de conectar o WhatsApp dela, o passo que mais pede confiança. Quem parava no meio de "Sobre a clínica" perdia o que tinha escrito. O responsável técnico, opcional desde a DEC-335, ocupava a tela como se fosse obrigatório. E o "Preciso de ajuda" abria um e-mail.
+- **Decisão:**
+  - **uma tela a mais, que dá para pular:** "Veja a assistente responder", entre "Sobre a clínica" e "As consultas já marcadas". "Testar a assistente" abre a conversa de teste de sempre (23 `testar`), noutra aba; "Agora não" segue;
+  - **o que a pessoa escreve em "Sobre a clínica" fica guardado** ao sair de cada campo, na própria conta (24 `salvar`), e não no aparelho. O "Continuar" confere tudo, como antes;
+  - **o responsável técnico numa dobra,** "Responsável técnico (opcional)", aberta quando já há resposta ou quando falta algo nela. O texto da declaração não muda;
+  - **"Preciso de ajuda" abre o chat do site** (`/?suporte=1`), noutra aba.
+- **Por quê:** quem vê a assistente responder com os dados da própria clínica tem motivo para conectar.
+- **Descartado:** guardar o rascunho no aparelho (a Política descreve o que fica nele) e exigir a conversa antes de seguir.
+- **Substitui:** nenhuma. Completa a DEC-285 e a DEC-352; muda o destino do "Preciso de ajuda" (Q-CP3-2).
+- **Situação:** vigente.
+- **Código antigo:** não tem.
+- **Origem:** pesquisa do começo na RXSync, com o ok do Jean em 01/01/2027.
+- **Mapa:** [painel-novo](mapa/painel-novo.md), [funcionalidades](mapa/funcionalidades.md)
 
 ### DEC-611
 **O custo da IA das clínicas: o texto fixo guardado de verdade, a espera de 10 segundos e o consumo por clínica**
