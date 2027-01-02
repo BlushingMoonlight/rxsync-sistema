@@ -416,7 +416,7 @@ exportar os dados.
 | `rx_painel_acao_tela` | A tela de cada ação que não é o `salvar` (vazia no `abrir` e no recado do assistente) | 231 | `rx_painel_acao` |
 | `rx_painel_acao_rotulo` | O que cada ação fez, em palavras de gente ("salvou as perguntas"), para Acessos recentes | 231 | `rx_painel_acessos` |
 | `rx_painel_acao_nivel` | Lista fechada das ações do painel: "todos" (dono e equipe) ou "dono"; fora da lista = dono (DEC-115) | 051 | `rx_painel_pode`, `rx_painel`; o `verificar.mjs` confere |
-| `rx_painel_campos_so_dono`, `rx_painel_campo_norm` | Os campos da Conta que só o dono muda (contato, responsável técnico e assistente de gestão) e o valor comparável de cada um | 051 | `rx_painel_pode`, `rx_painel_cadastro_gravar` |
+| `rx_painel_campos_so_dono`, `rx_painel_campo_norm` | Os campos da Conta que só o dono muda (contato, responsável técnico, assistente de gestão e, desde o `sql/344`, o link de pagamento) e o valor comparável de cada um | 051 | `rx_painel_pode`, `rx_painel_cadastro_gravar` |
 | `rx_painel_pessoa`, `rx_painel_papel` | A pessoa da sessão (sem anotar uso) e o papel de quem pede (só pela sessão desde o `sql/100`) | 051, 100 | 24 e as funções do painel |
 | `rx_painel_pode` | A equipe pode fazer esta ação (e, no `salvar`, mudar estes campos)? NULL = pode; senão, a recusa | 051 | 12, 23, 24, 32 |
 | `rx_painel_cadastro_gravar` | Grava o cadastro pelo painel conferindo de novo quem pede e a clínica da sessão; a equipe nunca grava os campos do dono | 051 | 24 |
@@ -1268,6 +1268,7 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-538](../decisoes.md#dec-538) · `sql/314`: a `rx_conta_confirmar_ind` com uma trava por WhatsApp e o cadastro travado antes do código
 - [DEC-537](../decisoes.md#dec-537) · `sql/313`: a `rx_cadastro_novo` passa do CLI-999 sem cortar
 - [DEC-536](../decisoes.md#dec-536) · `sql/312`: a `rx_conta_pedir_ind` trava a linha do cadastro e espera a limpeza
+- [DEC-577](../decisoes.md#dec-577) · `sql/344`: a `rx_painel_campos_so_dono` com o link de pagamento, e a `rx_painel_pode` só no trecho do tipo de consulta
 - [DEC-576](../decisoes.md#dec-576) · `sql/343`: a `rx_central_pede_senha`, e a `rx_central` só no trecho da senha
 - [DEC-575](../decisoes.md#dec-575) · `sql/342`: o limite do dia por conversa (`rx_conversa_no_limite`, `rx_conversa_limite_equipe`) e o das consultas futuras (`rx_agenda_no_limite`)
 - [DEC-573](../decisoes.md#dec-573) · `sql/341`: o limite da entrada por pessoa e IP (`rx_painel_codigo_limite`, `rx_painel_rede_conhecida`, `rx_central_bloqueado_geral`) e a coluna `painel_desafios.ip`

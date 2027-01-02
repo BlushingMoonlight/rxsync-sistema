@@ -314,6 +314,7 @@ flowchart LR
 | Conta › Plano e pagamento (`assinatura_*`) e o link de conexão do WhatsApp (`conexao_pedir`) | 24 |
 | O código para conectar o WhatsApp (`conexao_qr`, pelo painel) | 23 |
 | Conectar e desconectar o Asaas da clínica (`asaas_conectar`, `asaas_desconectar`) | 32 |
+| O link de pagamento, o geral (`pagamento_link`) e o de cada tipo de consulta (`agenda_tipo_salvar` com outro `link_pagamento`; DEC-577) | 24 (`rx_painel_pode`) |
 | Equipe, cancelar e excluir a conta, "Baixar meus dados", aceitar os Termos | 29 |
 | No "Salvar": Conta › Dados e contrato › Contato e responsável técnico (`email`, `telefone`, `numero_reserva`, `resp_tecnico_*`) e Conta › Pessoas › Assistente de gestão (`assistente_dono_ativa`, `dono_whatsapp`, `dono_pode_editar`, `briefing_*`) | 24 (`rx_painel_pode` e, de novo, `rx_painel_cadastro_gravar`) |
 
