@@ -1,0 +1,47 @@
+{
+  "_sobre": "Workflow 24, agenda_cancelar com a caixa, mas quem pediu foi o paciente (DEC-600). Esperado: cancela e não avisa. (antes: psql -f scripts/cenarios/10_pagamento_dados.sql -c \"UPDATE agendamentos SET inicio = '@DIA+1@ 09:00-03', fim = '@DIA+1@ 09:30-03' WHERE id = 9602\")",
+  "_sessao": "pag-ges",
+  "inicio": "Porteiro",
+  "itens": [
+    {
+      "body": {
+        "acao": "agenda_cancelar",
+        "dados": {
+          "id": "9602",
+          "motivo": "paciente",
+          "avisar_paciente": true
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
+      }
+    }
+  ],
+  "fixos": {
+    "Webhook": [
+      {
+        "body": {
+          "acao": "agenda_cancelar",
+          "dados": {
+            "id": "9602",
+            "motivo": "paciente",
+            "avisar_paciente": true
+          }
+        },
+        "headers": {
+          "x-rxsync-origem": "rxsync-site-2026",
+          "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
+        }
+      }
+    ]
+  },
+  "ate": "Responder agenda",
+  "_espera": [
+    "\"ok\":true",
+    "\"agendado\":false",
+    "\"consulta\":\"cancelado\",\"avisos\":0"
+  ],
+  "_nao_espera": [],
+  "_depois_sql": "SELECT (SELECT status FROM agendamentos WHERE id = 9602) AS consulta, (SELECT count(*)::int FROM remarcacao_avisos WHERE agendamento_id = 9602 AND tipo = 'cancelamento' AND status = 'esperando') AS avisos"
+}

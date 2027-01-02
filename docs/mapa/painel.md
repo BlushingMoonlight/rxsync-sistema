@@ -142,7 +142,7 @@ flowchart TD
 | Consultas | Filtro "Sem lembrete" | `agenda_listar` com `sem_lembrete` | As confirmadas dos próximos 3 dias (as 75 horas do 11) que ficam sem lembrete porque o paciente nunca conversou; fora quem falou com a clínica depois do horário perdido, as marcadas em cima da hora, as que já confirmaram, as sem telefone, as importadas sem lembrete e a clínica com os lembretes desligados; só aparece com alguma, com o motivo no alto (DEC-470). |
 | Consultas | Filtro "Sem confirmar" (DEC-597) | `agenda_listar` | As confirmadas de amanhã em que nem o paciente nem a equipe confirmou a presença, sem bloqueios, com "Abrir no WhatsApp" e "Confirmou" na linha. |
 | Consultas | "Confirmou" (DEC-597), só na consulta confirmada que ainda não começou; "Desfazer" só o que a equipe marcou | `agenda_presenca` (`valor`: `true` ou `false`) | `agendamentos.presenca_confirmada`, `presenca_em` e `presenca_equipe_em` (nada vai ao paciente; o 11 não manda mais lembrete dela) |
-| Consultas | Cancelar, com o motivo opcional (S4, `sql/075`: lista curta e "outro", até 100 letras); na que ainda vai acontecer, a janela diz que o paciente não é avisado e traz "Abrir no WhatsApp" (DEC-596) | `agenda_cancelar` | `agendamentos` (vira vaga para a fila, no 11); `motivo_cancelamento` e `motivo_cancelamento_outro` |
+| Consultas | Cancelar, com o motivo opcional (S4, `sql/075`: lista curta e "outro", até 100 letras); na que ainda vai acontecer, a janela traz "Avisar o paciente no WhatsApp", desmarcada e com o texto (DEC-600), ou diz por que ele não é avisado e traz "Abrir no WhatsApp" (DEC-596) | `agenda_cancelar`, com `avisar_paciente: true` para avisar; a prévia é o `agenda_aviso_previa` com `cancelar: true` | `remarcacao_avisos` (o aviso, 1 minuto depois); `agendamentos` (vira vaga para a fila, no 11); `motivo_cancelamento` e `motivo_cancelamento_outro` |
 | Consultas | "Chegou" e "Faltou" (S4, `sql/075`), só na consulta confirmada que já começou; desmarcar | `agenda_comparecimento` | `agendamentos.comparecimento` e `comparecimento_em` (nada vai ao paciente) |
 | Hoje | Precisa de você › Resolvido (S3, `sql/067`) | `agenda_chamado_resolver` → `rx_chamado_resolver` | `atendimento_chamados.resolvido_em` e `resolvido_por` (a pessoa da sessão) |
 | Consultas | Desfazer o cancelamento (S13, `sql/066`, DEC-170) | `agenda_cancelar_desfazer` → `rx_agenda_cancelamento_desfazer` | `agendamentos.status` volta a `confirmado` só com o horário livre (`rx_ocupado`), no futuro, sem a vaga oferecida à lista de espera, sem bloqueio nem Reservio; lembretes, presença e pagamento ficam como estavam; nenhuma mensagem ao paciente; o aviso "agendou" (Enterprise) sai pelo gatilho; a Central › Avisos (Painel) recebe "↩️ Cancelamento desfeito pela equipe" |
@@ -205,7 +205,7 @@ fazer** (Urgência e equipe, O que ela faz).
 
 | Ação na tela | Chama | O que faz |
 |---|---|---|
-| Abrir (por "Ver resultados", em Hoje) / trocar o período | `indicadores` (24) | Conversas (relatório do Chatwoot), consultas pela IA e pela equipe, taxa de agendamento, confirmações (só entre as consultas em que o lembrete saiu, DEC-470; sem nenhuma, o número e o gráfico não aparecem), cancelamentos, taxa de faltas (desde o `sql/075`, S4: "Faltou" ÷ "Chegou" mais "Faltou", só entre as consultas marcadas pela equipe), fila, uso do mês. As consultas importadas não contam como marcadas no período, e as que já tinham passado na importação ficam fora (DEC-093). |
+| Abrir (por "Ver resultados", em Hoje) / trocar o período | `indicadores` (24) | Conversas (relatório do Chatwoot), consultas pela IA e pela equipe, taxa de agendamento, confirmações (só entre as consultas em que o lembrete saiu, DEC-470; sem nenhuma, o número e o gráfico não aparecem), cancelamentos, taxa de faltas (desde o `sql/075`, S4: "Faltou" ÷ "Chegou" mais "Faltou", só entre as consultas marcadas pela equipe), fila, uso do mês. Desde a DEC-603, a tela abre com 4 respostas (o campo `respostas`: as marcadas fora do horário e quem marcou depois de avisado), e o resto fica em dobras. As consultas importadas não contam como marcadas no período, e as que já tinham passado na importação ficam fora (DEC-093). |
 | Avaliações | `agenda_avaliacoes` (24) | Notas e comentários da pesquisa de satisfação. |
 
 ## Conta
@@ -403,10 +403,12 @@ Ao reativar, o painel abre de novo, e a clínica conecta o WhatsApp em Conta ›
 
 Decisões do [registro](../decisoes.md) que valem para esta página. Decisão nova que mexe nesta parte do sistema entra aqui também (DEC-008).
 
+- [DEC-603](../decisoes.md#dec-603) · Resultados abre com 4 respostas; o resto fica em dobras
 - [DEC-553](../decisoes.md#dec-553) · Os "Números que ela não responde" aceitam linha, ponto e vírgula e barra, e cada um precisa do DDD
 - [DEC-426](../decisoes.md#dec-426) · O registro do painel só com o que gravou e mudou: o `salvar` recusado não entra, só os campos que mudaram de valor, "Salvou sem mudar nada" e o `\u0000` tirado na entrada do 24 (`sql/235`)
 - [DEC-419](../decisoes.md#dec-419) · O registro do painel com a tela e os campos do `salvar` (o nome; o valor só nos ajustes que não são dado pessoal); Acessos recentes diz "Mudou em (tela): (campos)" (`sql/231`)
 - [DEC-376](../decisoes.md#dec-376) · O Pacote C da #265: a coluna `cadastro.token_autoedicao` passa a `chave_interna` (`sql/203`); os workflows 12 e 24 leem e gravam pelo nome novo
+- [DEC-600](../decisoes.md#dec-600) · Avisar o paciente do cancelamento: a caixa, a prévia e o envio 1 minuto depois (`sql/362`)
 - [DEC-599](../decisoes.md#dec-599) · Nova consulta com a busca do paciente e os horários livres do dia
 - [DEC-598](../decisoes.md#dec-598) · A lista sem período traz sempre as de hoje e as próximas
 - [DEC-597](../decisoes.md#dec-597) · Quem não confirmou amanhã, "Confirmou", e "Chegou" e "Faltou" na linha
