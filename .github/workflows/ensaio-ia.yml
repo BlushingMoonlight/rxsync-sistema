@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
     inputs:
       qual:
-        description: A prova fixa (40 conversas inteiras, só o Claude) ou a comparação (as notas, com as duas contas)
+        description: A prova fixa (40 conversas inteiras, só o Claude) ou a comparação (as notas, só o Claude)
         type: choice
         options: ['prova fixa', 'comparação']
         default: 'prova fixa'
