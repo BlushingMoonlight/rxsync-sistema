@@ -89,7 +89,7 @@
   },
   "ate": "Juntar os balões",
   "_espera": [
-    "\"content\":\"Sou a assistente virtual da clínica, não uma pessoa. Posso te ajudar a marcar?\""
+    "\"content\":\"Aqui é o atendimento automático da clínica, não uma pessoa. Posso te ajudar a marcar?\""
   ],
   "_nao_espera": []
 }

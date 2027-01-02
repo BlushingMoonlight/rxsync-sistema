@@ -103,7 +103,7 @@
   },
   "_espera": [
     "\"primeira\":true",
-    "\"apresentacao\":\"Oi, aqui é a Rúbia, assistente virtual da Clínica Inventada.\"",
+    "\"apresentacao\":\"Oi, aqui é a Rúbia, do atendimento automático da Clínica Inventada.\"",
     "\"nome_assistente\":\"Rúbia\"",
     "\"chamado_aberto\":false"
   ],

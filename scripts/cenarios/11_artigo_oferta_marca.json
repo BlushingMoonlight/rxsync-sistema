@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 11, a oferta da fila de espera (DEC-500): \"de Vila Modelo Odontologia\". Dados inventados.",
+  "_sobre": "Workflow 11, a oferta da fila de espera (DEC-500): \"da Vila Modelo Odontologia\". Dados inventados.",
   "inicio": "Montar oferta",
   "itens": [
     {
@@ -28,7 +28,7 @@
   },
   "ate": "Montar oferta",
   "_espera": [
-    "Boa notícia, Ana! Aqui é a assistente virtual de Vila Modelo Odontologia. Abriu uma vaga para Avaliação: ",
+    "Boa notícia, Ana! Aqui é da Vila Modelo Odontologia. Abriu uma vaga para Avaliação: ",
     "às 10:00. Quer ficar com ela? É só responder *sim* que eu reservo para você agora. Guardo a vaga por 1 hora; depois disso passo para a próxima pessoa da lista."
   ],
   "_nao_espera": [

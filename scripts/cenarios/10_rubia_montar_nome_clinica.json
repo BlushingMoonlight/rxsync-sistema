@@ -85,7 +85,7 @@
   },
   "_espera": [
     "\"primeira\":true",
-    "\"apresentacao\":\"Oi, aqui é a assistente virtual do Consultório Inventado.\"",
+    "\"apresentacao\":\"Oi, aqui é o atendimento automático do Consultório Inventado.\"",
     "\"nome_assistente\":\"\""
   ]
 }

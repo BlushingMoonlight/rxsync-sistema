@@ -12,6 +12,9 @@ equipe, `sql/146`) e, em 09/12/2026, a sequência lógica (seção 8). O mapa es
 [`atendimento.md`](../mapa/atendimento.md) e o catálogo em [`funcionalidades.md`](../mapa/funcionalidades.md) (4.02a,
 4.04 e 4.20).
 
+**Desde a [DEC-602](../decisoes.md#dec-602) (01/01/2027):** a apresentação diz "o atendimento automático da [clínica]"; onde este
+documento fala em "assistente virtual", é o texto de antes.
+
 ## 1. O pedido (Jean, 05/12/2026)
 
 1. **Arquivos:** ela nunca diz que não consegue abrir um arquivo, um PDF, uma foto ou um áudio. Recebe como a

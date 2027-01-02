@@ -89,8 +89,8 @@
   },
   "ate": "Montar pesquisas",
   "_espera": [
-    "Olá, José! Aqui é a assistente virtual",
-    "Olá, Ana! Aqui é a assistente virtual",
+    "Olá, José! Aqui é da ",
+    "Olá, Ana! Aqui é da ",
     " (Limpeza). De 0 a 10"
   ],
   "_nao_espera": [

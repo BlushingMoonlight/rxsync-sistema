@@ -95,7 +95,7 @@
   },
   "ate": "Juntar os balões",
   "_espera": [
-    "\"content\":\"Sou a assistente virtual da clínica, não uma pessoa. Tenho terça às 14h, fica bom?\""
+    "\"content\":\"Aqui é o atendimento automático da clínica, não uma pessoa. Tenho terça às 14h, fica bom?\""
   ],
   "_nao_espera": []
 }

@@ -13,13 +13,13 @@ DELETE FROM mini_teste; DELETE FROM pedidos_demonstracao;
 DELETE FROM cadastro WHERE cliente_id IN ('CLI-P01', 'CLI-P02', 'CLI-P03', 'CLI-P04');
 
 -- O mini teste.
-SELECT pg_temp.ok((SELECT id FROM rx_mini_teste_criar('5548900000001', 'Clínica Teste', 'pediatria', '["Dra. Ana"]', '{}', '{}', 'https://rxsync.com.br/?utm_source=teste', '', '{"aceite": "SIM", "texto": "Aceito que a RXSync fale comigo pelo WhatsApp, inclusive pela assistente virtual dela."}')) IS NOT NULL, 'mini teste criado com a caixa');
+SELECT pg_temp.ok((SELECT id FROM rx_mini_teste_criar('5548900000001', 'Clínica Teste', 'pediatria', '["Dra. Ana"]', '{}', '{}', 'https://rxsync.com.br/?utm_source=teste', '', '{"aceite": "SIM", "texto": "Aceito que a RXSync fale comigo pelo WhatsApp, inclusive pelo atendimento automático dela."}')) IS NOT NULL, 'mini teste criado com a caixa');
 SELECT pg_temp.ok((SELECT aceite_whatsapp AND aceite_whatsapp_em IS NOT NULL AND aceite_whatsapp_texto LIKE 'Aceito que a RXSync%' FROM mini_teste WHERE telefone = '5548900000001'), 'o mini teste guarda a caixa, a hora e o texto');
 SELECT pg_temp.ok((SELECT id FROM rx_mini_teste_criar('5548900000002', 'Clínica Teste', 'pediatria', '["Dra. Ana"]', '{}', '{}', '', '')) IS NOT NULL, 'a chamada antiga, de 8 parâmetros, continua valendo');
 SELECT pg_temp.ok((SELECT NOT aceite_whatsapp AND aceite_whatsapp_em IS NULL AND aceite_whatsapp_texto = '' FROM mini_teste WHERE telefone = '5548900000002'), 'sem a caixa, nada de aceite');
 
 -- O pedido de demonstração.
-SELECT pg_temp.ok(rx_central_pedido_gravar('{"nome": "Pessoa Inventada", "clinica": "Clínica Teste", "email": "pessoa@exemplo.com.br", "telefone": "48900000003", "aceite_whatsapp": "SIM", "aceite_whatsapp_texto": "Aceito que a RXSync fale comigo pelo WhatsApp, inclusive pela assistente virtual dela.", "origem": "https://rxsync.com.br/?utm_campaign=x"}'), 'pedido gravado');
+SELECT pg_temp.ok(rx_central_pedido_gravar('{"nome": "Pessoa Inventada", "clinica": "Clínica Teste", "email": "pessoa@exemplo.com.br", "telefone": "48900000003", "aceite_whatsapp": "SIM", "aceite_whatsapp_texto": "Aceito que a RXSync fale comigo pelo WhatsApp, inclusive pelo atendimento automático dela.", "origem": "https://rxsync.com.br/?utm_campaign=x"}'), 'pedido gravado');
 SELECT pg_temp.ok((SELECT aceite_whatsapp AND origem LIKE '%utm_campaign=x' FROM pedidos_demonstracao WHERE email = 'pessoa@exemplo.com.br'), 'o pedido guarda a caixa e a origem');
 SELECT pg_temp.ok(rx_central_pedido_gravar('{"nome": "Outra", "clinica": "C", "email": "outra@exemplo.com.br", "telefone": "48900000004"}'), 'pedido sem a caixa');
 SELECT pg_temp.ok((SELECT NOT aceite_whatsapp AND aceite_whatsapp_texto = '' AND origem = '' FROM pedidos_demonstracao WHERE email = 'outra@exemplo.com.br'), 'sem a caixa, nada de aceite');

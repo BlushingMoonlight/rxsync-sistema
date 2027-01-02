@@ -33,7 +33,7 @@ dizer a quem pergunta: a R-046 (DEC-439).
 Versão do modelo: 1. Quem muda: só o Jean, por PR (ou o PR automático da resposta dele).
 
 ## A marca
-- RXSync: uma assistente virtual com inteligência artificial que atende o WhatsApp da clínica, a qualquer hora: agenda,
+- RXSync: uma assistente com inteligência artificial que atende o WhatsApp da clínica, a qualquer hora: agenda,
   informa horário, valor e convênio e passa para a equipe tudo o que é clínico. A equipe assume qualquer conversa.
 - Para clínicas e consultórios com hora marcada que recebem pacientes pelo WhatsApp: médicos, dentistas, psicólogos,
   fisioterapeutas e clínicas de estética, entre outros; para quem atende sozinho e para quem tem recepção.
@@ -68,7 +68,7 @@ Nunca escritos aqui. Só marcadores, que vêm da tabela oficial no Merge:
 ## As respostas
 ### O que é a RXSync?
 - id: R-001
-- resposta: A RXSync é uma assistente virtual com inteligência artificial que atende os pacientes da clínica pelo WhatsApp, a qualquer hora. Ela responde valores, convênios e horários, marca e remarca consultas na agenda inclusa, manda lembretes com confirmação de presença e passa para a equipe quem pede uma pessoa.
+- resposta: A RXSync é uma assistente com inteligência artificial que atende os pacientes da clínica pelo WhatsApp, a qualquer hora. Ela responde valores, convênios e horários, marca e remarca consultas na agenda inclusa, manda lembretes com confirmação de presença e passa para a equipe quem pede uma pessoa.
 - site: sim
 - revisar em: 2027-06-04
 - origem: o FAQ do site, 05/12/2026 (DEC-258)
@@ -94,9 +94,9 @@ Nunca escritos aqui. Só marcadores, que vêm da tabela oficial no Merge:
 - revisar em: 2027-06-15
 - origem: o FAQ do site, 05/12/2026 (DEC-258); o contratar novo, 06/12/2026 (DEC-285), e o cadastro que continua no painel ("Sobre a clínica"), conferido no site em 15/12/2026
 
-### O paciente percebe que fala com uma assistente virtual?
+### O paciente percebe que fala com uma inteligência artificial?
 - id: R-005
-- resposta: Sim, de propósito: ela se apresenta como assistente virtual na primeira mensagem. O que o paciente nota, na prática, é a resposta rápida, a qualquer hora.
+- resposta: Sim, de propósito: ela avisa, na primeira mensagem, que o atendimento é automático. O que o paciente nota, na prática, é a resposta rápida, a qualquer hora.
 - site: sim
 - revisar em: 2027-06-04
 - origem: o FAQ do site, 05/12/2026 (DEC-258)
@@ -194,10 +194,10 @@ Nunca escritos aqui. Só marcadores, que vêm da tabela oficial no Merge:
 
 ### A assistente segue as regras do CFM?
 - id: R-019
-- resposta: Ela foi feita para elas: se apresenta na primeira resposta como a assistente virtual da clínica e, se perguntarem, diz que não é uma pessoa; cuida só do administrativo e passa para a equipe tudo o que exige o profissional. A Resolução CFM nº 2.454/2026 cita a IA de agendamento de consultas como exemplo de baixo risco (Anexo II). O que a clínica divulga continua sendo responsabilidade do médico.
+- resposta: Ela foi feita para elas: avisa na primeira resposta que é o atendimento automático da clínica e, se perguntarem, diz que não é uma pessoa; cuida só do administrativo e passa para a equipe tudo o que exige o profissional. A Resolução CFM nº 2.454/2026 cita a IA de agendamento de consultas como exemplo de baixo risco (Anexo II). O que a clínica divulga continua sendo responsabilidade do médico.
 - site: sim
 - revisar em: 2027-06-04
-- origem: o FAQ do site, 05/12/2026 (DEC-258); a apresentação como assistente virtual, 06/12/2026 (DEC-282)
+- origem: o FAQ do site, 05/12/2026 (DEC-258); o aviso de atendimento automático, 06/12/2026 (DEC-282)
 
 ### Consulta duplicada e a recepção que não consegue usar
 - id: R-020
@@ -264,7 +264,7 @@ Nunca escritos aqui. Só marcadores, que vêm da tabela oficial no Merge:
 
 ### Guia: CFM e WhatsApp
 - id: R-029
-- resposta: O guia explica que o CFM não proíbe o WhatsApp entre médico e paciente: o Parecer CFM nº 14/2017 permite a conversa privativa e confidencial, para tirar dúvidas de quem já está em atendimento, e ela não substitui a consulta presencial. Na RXSync, a assistente atende no número da clínica e cuida só do administrativo: marca, remarca, desmarca e confirma consultas e informa valores, convênios e horários. Ela não diagnostica nem indica tratamento, se apresenta como assistente virtual da clínica na primeira mensagem e passa a conversa para a equipe quando o paciente pede uma pessoa ou fala de urgência. Isso é o que a ferramenta faz; não é um aval do CFM nem de um conselho regional. O guia publicado: https://rxsync.com.br/guias/cfm-whatsapp/
+- resposta: O guia explica que o CFM não proíbe o WhatsApp entre médico e paciente: o Parecer CFM nº 14/2017 permite a conversa privativa e confidencial, para tirar dúvidas de quem já está em atendimento, e ela não substitui a consulta presencial. Na RXSync, a assistente atende no número da clínica e cuida só do administrativo: marca, remarca, desmarca e confirma consultas e informa valores, convênios e horários. Ela não diagnostica nem indica tratamento, avisa na primeira mensagem que é o atendimento automático da clínica e passa a conversa para a equipe quando o paciente pede uma pessoa ou fala de urgência. Isso é o que a ferramenta faz; não é um aval do CFM nem de um conselho regional. O guia publicado: https://rxsync.com.br/guias/cfm-whatsapp/
 - site: não
 - revisar em: 2027-06-11
 - origem: o guia publicado cfm-whatsapp, 11/12/2026 (DEC-345)
@@ -278,14 +278,14 @@ Nunca escritos aqui. Só marcadores, que vêm da tabela oficial no Merge:
 
 ### Guia: como escolher um sistema de atendimento pelo WhatsApp
 - id: R-031
-- resposta: O guia lista oito pontos para conferir antes do preço: se o sistema se apresenta como atendimento automático, se passa para uma pessoa no pedido e na urgência, se fica longe de diagnóstico, se marca na agenda, quem é controlador e operador dos dados, se dá para levar os dados embora, se cada pessoa tem a própria conta e se dá para testar antes. Na RXSync, a assistente se apresenta como assistente virtual da clínica na primeira mensagem, não responde sobre sintomas, remédios ou exames e passa a conversa para a equipe quando o paciente pede uma pessoa ou fala de urgência; essa passagem não se desliga. Ela marca, remarca e desmarca na agenda do painel; com o Reservio conectado, marca direto nele, e cancelar ou mudar lá fica com a equipe, com aviso no painel. A clínica é a controladora e a RXSync, a operadora; a clínica baixa a agenda e os pacientes em planilha e, no fim do contrato, pode receber as conversas por e-mail. O dono e a equipe têm contas próprias. O teste grátis não pede cartão. O guia publicado: https://rxsync.com.br/guias/escolher-sistema-whatsapp/
+- resposta: O guia lista oito pontos para conferir antes do preço: se o sistema se apresenta como atendimento automático, se passa para uma pessoa no pedido e na urgência, se fica longe de diagnóstico, se marca na agenda, quem é controlador e operador dos dados, se dá para levar os dados embora, se cada pessoa tem a própria conta e se dá para testar antes. Na RXSync, a assistente avisa na primeira mensagem que é o atendimento automático da clínica, não responde sobre sintomas, remédios ou exames e passa a conversa para a equipe quando o paciente pede uma pessoa ou fala de urgência; essa passagem não se desliga. Ela marca, remarca e desmarca na agenda do painel; com o Reservio conectado, marca direto nele, e cancelar ou mudar lá fica com a equipe, com aviso no painel. A clínica é a controladora e a RXSync, a operadora; a clínica baixa a agenda e os pacientes em planilha e, no fim do contrato, pode receber as conversas por e-mail. O dono e a equipe têm contas próprias. O teste grátis não pede cartão. O guia publicado: https://rxsync.com.br/guias/escolher-sistema-whatsapp/
 - site: não
 - revisar em: 2027-06-11
 - origem: o guia publicado escolher-sistema-whatsapp, 11/12/2026 (DEC-345)
 
 ### Guia: IA no WhatsApp da clínica e a resolução do CFM
 - id: R-032
-- resposta: O guia explica que o CFM não proíbe a IA no atendimento: desde 26/08/2026, a Resolução CFM nº 2.454/2026 pede que o paciente seja informado quando a IA é usada, proíbe deixar a IA comunicar diagnóstico ou decisão de tratamento e deixa o médico responsável pelo que acontece. Uma IA que marca consultas aparece na resolução como exemplo de baixo risco. Na RXSync, a assistente se apresenta na primeira resposta como a assistente virtual da clínica, a partir da primeira mensagem que a clínica escreve no painel. Se o paciente perguntar se fala com uma pessoa ou com um robô, ela não finge ser uma pessoa. Ela não diagnostica nem indica tratamento e passa a conversa para a equipe quando o paciente pede uma pessoa ou fala de urgência. A avaliação de risco é da clínica. O guia publicado: https://rxsync.com.br/guias/ia-whatsapp-clinica-cfm/
+- resposta: O guia explica que o CFM não proíbe a IA no atendimento: desde 26/08/2026, a Resolução CFM nº 2.454/2026 pede que o paciente seja informado quando a IA é usada, proíbe deixar a IA comunicar diagnóstico ou decisão de tratamento e deixa o médico responsável pelo que acontece. Uma IA que marca consultas aparece na resolução como exemplo de baixo risco. Na RXSync, a assistente avisa na primeira resposta que é o atendimento automático da clínica, a partir da primeira mensagem que a clínica escreve no painel. Se o paciente perguntar se fala com uma pessoa ou com um robô, ela não finge ser uma pessoa. Ela não diagnostica nem indica tratamento e passa a conversa para a equipe quando o paciente pede uma pessoa ou fala de urgência. A avaliação de risco é da clínica. O guia publicado: https://rxsync.com.br/guias/ia-whatsapp-clinica-cfm/
 - site: não
 - revisar em: 2027-06-11
 - origem: o guia publicado ia-whatsapp-clinica-cfm, 11/12/2026 (DEC-345)
@@ -327,7 +327,7 @@ Nunca escritos aqui. Só marcadores, que vêm da tabela oficial no Merge:
 
 ### Guia: paciente sem resposta no WhatsApp da clínica
 - id: R-038
-- resposta: O guia explica que mensagem sem resposta quase sempre é falta de organização e propõe três combinados: quem responde e em que horário, uma resposta para fora do horário e uma revisão das conversas abertas antes de fechar o dia. Na RXSync, a assistente responde no WhatsApp da clínica a qualquer hora, entende áudio e se apresenta como assistente virtual na primeira mensagem. Quando o paciente pede uma pessoa ou fala de urgência, ela avisa a equipe, e a conversa aparece em Hoje › "Precisa de você". Quando alguém da equipe responde o paciente, ela fica quieta. O guia publicado: https://rxsync.com.br/guias/paciente-sem-resposta-whatsapp/
+- resposta: O guia explica que mensagem sem resposta quase sempre é falta de organização e propõe três combinados: quem responde e em que horário, uma resposta para fora do horário e uma revisão das conversas abertas antes de fechar o dia. Na RXSync, a assistente responde no WhatsApp da clínica a qualquer hora, entende áudio e avisa na primeira mensagem que é o atendimento automático da clínica. Quando o paciente pede uma pessoa ou fala de urgência, ela avisa a equipe, e a conversa aparece em Hoje › "Precisa de você". Quando alguém da equipe responde o paciente, ela fica quieta. O guia publicado: https://rxsync.com.br/guias/paciente-sem-resposta-whatsapp/
 - site: não
 - revisar em: 2027-06-11
 - origem: o guia publicado paciente-sem-resposta-whatsapp, 11/12/2026 (DEC-345)
@@ -341,7 +341,7 @@ Nunca escritos aqui. Só marcadores, que vêm da tabela oficial no Merge:
 
 ### Guia: secretária virtual para consultório, IA ou pessoa remota
 - id: R-040
-- resposta: O guia compara os dois sentidos de secretária virtual: a pessoa remota, que conversa como gente mas tem horário, e a IA, que responde a qualquer hora e marca na agenda, mas precisa se apresentar como IA, nunca comunica diagnóstico e passa para uma pessoa o que pede conversa. Na RXSync, a opção é a de IA: a assistente se apresenta como assistente virtual da clínica na primeira mensagem, marca na agenda e passa a conversa para a equipe quando o paciente pede uma pessoa ou fala de urgência; essa passagem não se desliga. Quando alguém da equipe responde, ela fica quieta naquela conversa, e a clínica pode pedir à RXSync a pausa da assistente quando quiser. A RXSync não oferece pessoa remota. O guia publicado: https://rxsync.com.br/guias/secretaria-virtual/
+- resposta: O guia compara os dois sentidos de secretária virtual: a pessoa remota, que conversa como gente mas tem horário, e a IA, que responde a qualquer hora e marca na agenda, mas precisa se apresentar como IA, nunca comunica diagnóstico e passa para uma pessoa o que pede conversa. Na RXSync, a opção é a de IA: a assistente avisa na primeira mensagem que é o atendimento automático da clínica, marca na agenda e passa a conversa para a equipe quando o paciente pede uma pessoa ou fala de urgência; essa passagem não se desliga. Quando alguém da equipe responde, ela fica quieta naquela conversa, e a clínica pode pedir à RXSync a pausa da assistente quando quiser. A RXSync não oferece pessoa remota. O guia publicado: https://rxsync.com.br/guias/secretaria-virtual/
 - site: não
 - revisar em: 2027-06-11
 - origem: o guia publicado secretaria-virtual, 11/12/2026 (DEC-345)
@@ -568,20 +568,20 @@ espaços, e pode sair no sábado de manhã; nele, o "bom dia" muda pela hora do 
 - risco: médio
 - momentos: oferta_direta_a (T-011)
 - só nos textos: sim
-- texto: Oi, bom dia! Aqui é a Maria, da RXSync. A gente tem uma assistente virtual que responde o WhatsApp do consultório enquanto você atende, passa valor e já marca o horário. São 7 dias grátis, sem cartão, e eu te ajudo a configurar por aqui. Quer testar?
-- aprovado: sim (o Jean, 22/12/2026)
+- texto: Oi, bom dia! Aqui é a Maria, da RXSync. A gente tem um atendimento automático que responde o WhatsApp do consultório enquanto você atende, passa valor e já marca o horário. São 7 dias grátis, sem cartão, e eu te ajudo a configurar por aqui. Quer testar?
+- aprovado: sim (o Jean, 01/01/2027)
 
 ### oferta-direta-b
 - risco: médio
 - momentos: oferta_direta_b (T-012)
 - só nos textos: sim
-- texto: Oi, bom dia! Aqui é a Maria, da RXSync. A gente tem uma assistente virtual que responde o WhatsApp do consultório enquanto você atende, passa valor e já marca o horário. São 7 dias grátis, sem cartão, e eu te ajudo a configurar por aqui. Depois é {{preco:essencial.mensal}} por mês, sem fidelidade. Quer testar?
-- aprovado: sim (o Jean, 22/12/2026)
+- texto: Oi, bom dia! Aqui é a Maria, da RXSync. A gente tem um atendimento automático que responde o WhatsApp do consultório enquanto você atende, passa valor e já marca o horário. São 7 dias grátis, sem cartão, e eu te ajudo a configurar por aqui. Depois é {{preco:essencial.mensal}} por mês, sem fidelidade. Quer testar?
+- aprovado: sim (o Jean, 01/01/2027)
 
 ## Os fatos
 - site: O site da RXSync, rxsync.com.br
-- quem_e: Aqui é a Maria, da RXSync. A gente tem uma assistente virtual que atende o WhatsApp da clínica quando a recepção não consegue, agenda e passa pra equipe tudo o que é clínico
-- o_que_e: É sobre a RXSync, uma assistente virtual que atende o WhatsApp da clínica quando a recepção não consegue, agenda e passa pra equipe tudo o que é clínico
+- quem_e: Aqui é a Maria, da RXSync. A gente tem um atendimento automático que cuida do WhatsApp da clínica quando a recepção não consegue, agenda e passa pra equipe tudo o que é clínico
+- o_que_e: É sobre a RXSync, um atendimento automático que cuida do WhatsApp da clínica quando a recepção não consegue, agenda e passa pra equipe tudo o que é clínico
 - preco: O Essencial é {{preco:essencial.mensal}} por mês e o Gestão é {{preco:gestao.mensal}} por mês, os dois sem fidelidade. Antes tem 7 dias grátis, sem cartão
 - teste: São 7 dias grátis, sem cartão, contados de quando a assistente entra no ar
 - teste_curto: 7 dias grátis, sem cartão

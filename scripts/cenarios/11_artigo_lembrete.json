@@ -273,14 +273,14 @@
   },
   "ate": "Decidir lembretes",
   "_espera": [
-    "Olá, Ana! Aqui é a assistente virtual da Clínica Bem Estar. Passando para lembrar da sua consulta de Avaliação amanhã, às 10:00. Você consegue comparecer? Se sim, é só responder *confirmo*. Se precisar desmarcar ou remarcar, me avise por aqui.",
-    "Olá, Ana! Aqui é a assistente virtual da CLINICA MODELO. Passando para lembrar da sua consulta de Avaliação amanhã, às 10:00. Você consegue comparecer? Se sim, é só responder *confirmo*. Se precisar desmarcar ou remarcar, me avise por aqui.",
-    "Olá, Ana! Aqui é a assistente virtual do Consultório Modelo. Passando para lembrar da sua consulta de Avaliação amanhã, às 10:00. Você consegue comparecer? Se sim, é só responder *confirmo*. Se precisar desmarcar ou remarcar, me avise por aqui.",
-    "Olá, Ana! Aqui é a assistente virtual de Vila Modelo Odontologia. Passando para lembrar da sua consulta de Avaliação amanhã, às 10:00. Você consegue comparecer? Se sim, é só responder *confirmo*. Se precisar desmarcar ou remarcar, me avise por aqui.",
-    "Olá, Ana! Aqui é a assistente virtual da Dra. Ana Inventada. Passando para lembrar da sua consulta de Avaliação amanhã, às 10:00. Você consegue comparecer? Se sim, é só responder *confirmo*. Se precisar desmarcar ou remarcar, me avise por aqui.",
-    "Olá, Ana! Aqui é a assistente virtual da nossa clínica. Passando para lembrar da sua consulta de Avaliação amanhã, às 10:00. Você consegue comparecer? Se sim, é só responder *confirmo*. Se precisar desmarcar ou remarcar, me avise por aqui.",
-    "Olá, Ana! Aqui é a assistente virtual da nossa clínica. Passando para lembrar da sua consulta de Avaliação amanhã, às 10:00. Você consegue comparecer? Se sim, é só responder *confirmo*. Se precisar desmarcar ou remarcar, me avise por aqui.",
-    "Olá, Ana! Aqui é a assistente virtual da nossa clínica. Passando para lembrar da sua consulta de Avaliação amanhã, às 10:00. Você consegue comparecer? Se sim, é só responder *confirmo*. Se precisar desmarcar ou remarcar, me avise por aqui."
+    "Olá, Ana! Aqui é o atendimento automático da Clínica Bem Estar. Passando para lembrar da sua consulta de Avaliação amanhã, às 10:00. Você consegue comparecer? Se sim, é só responder *confirmo*. Se precisar desmarcar ou remarcar, me avise por aqui.",
+    "Olá, Ana! Aqui é o atendimento automático da CLINICA MODELO. Passando para lembrar da sua consulta de Avaliação amanhã, às 10:00. Você consegue comparecer? Se sim, é só responder *confirmo*. Se precisar desmarcar ou remarcar, me avise por aqui.",
+    "Olá, Ana! Aqui é o atendimento automático do Consultório Modelo. Passando para lembrar da sua consulta de Avaliação amanhã, às 10:00. Você consegue comparecer? Se sim, é só responder *confirmo*. Se precisar desmarcar ou remarcar, me avise por aqui.",
+    "Olá, Ana! Aqui é o atendimento automático da Vila Modelo Odontologia. Passando para lembrar da sua consulta de Avaliação amanhã, às 10:00. Você consegue comparecer? Se sim, é só responder *confirmo*. Se precisar desmarcar ou remarcar, me avise por aqui.",
+    "Olá, Ana! Aqui é o atendimento automático da Dra. Ana Inventada. Passando para lembrar da sua consulta de Avaliação amanhã, às 10:00. Você consegue comparecer? Se sim, é só responder *confirmo*. Se precisar desmarcar ou remarcar, me avise por aqui.",
+    "Olá, Ana! Aqui é o atendimento automático da nossa clínica. Passando para lembrar da sua consulta de Avaliação amanhã, às 10:00. Você consegue comparecer? Se sim, é só responder *confirmo*. Se precisar desmarcar ou remarcar, me avise por aqui.",
+    "Olá, Ana! Aqui é o atendimento automático da nossa clínica. Passando para lembrar da sua consulta de Avaliação amanhã, às 10:00. Você consegue comparecer? Se sim, é só responder *confirmo*. Se precisar desmarcar ou remarcar, me avise por aqui.",
+    "Olá, Ana! Aqui é o atendimento automático da nossa clínica. Passando para lembrar da sua consulta de Avaliação amanhã, às 10:00. Você consegue comparecer? Se sim, é só responder *confirmo*. Se precisar desmarcar ou remarcar, me avise por aqui."
   ],
   "_nao_espera": [
     "virtual de Clínica",
