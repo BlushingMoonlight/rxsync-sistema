@@ -447,6 +447,27 @@ Nunca escritos aqui. Só marcadores, que vêm da tabela oficial no Merge:
 - revisar em: 2027-06-27
 - origem: o texto aprovado pelo Jean em 27/12/2026, sem mudar palavra (DEC-505); a RXSync não vai integrar com esse sistema
 
+### O painel abre no celular?
+- id: R-055
+- resposta: Abre, sim. O painel é uma página da internet: funciona no navegador do celular, do tablet ou do computador, em https://rxsync.com.br/painel/, com a mesma conta. Não precisa baixar aplicativo de loja, e dá para pôr o painel na tela de início do celular, em Hoje › Instalar o painel.
+- site: não
+- revisar em: 2027-07-01
+- origem: o painel do site (o manifest e o cartão "Instalar", DEC-178), conferido em 01/01/2027 (DEC-588)
+
+### Onde ficam guardadas as conversas?
+- id: R-056
+- resposta: As conversas com os pacientes ficam guardadas na hospedagem contratada pela RXSync, no Brasil, enquanto durar o contrato, e também continuam no celular da clínica. Para responder, o conteúdo necessário da conversa passa por empresas de inteligência artificial nos Estados Unidos. No fim do contrato ou do teste, a clínica tem 15 dias para pedir o histórico por e-mail; depois, os dados são apagados, e as cópias de segurança saem em até 30 dias. Os detalhes estão na Política de Privacidade: https://rxsync.com.br/privacidade.html
+- site: não
+- revisar em: 2027-07-01
+- origem: a Política de Privacidade v49, seções 6, 7 e 8, e a R-046, conferidas em 01/01/2027 (DEC-588)
+
+### Quantos números recebem o aviso de urgência?
+- id: R-057
+- resposta: Um número só. A clínica escolhe qual WhatsApp recebe os avisos da assistente, em Assistente › Urgência e equipe, e ele precisa ser diferente do número que atende os pacientes. O pedido também aparece no painel, em Hoje › "Precisa de você", para quem da equipe tem acesso.
+- site: não
+- revisar em: 2027-07-01
+- origem: o campo "WhatsApp que recebe os avisos" do painel e o workflow 10 ("Montar aviso da equipe"), conferidos em 01/01/2027 (DEC-588)
+
 ## O que ela nunca diz
 - As palavras que o CFM não deixa dizer: "melhor", "garante", "100%", "nunca erra", "substitui a secretária", "sem
   risco de bloqueio", "aprovado pelo CFM", "deixa a clínica em conformidade", nem um número de queda de faltas ("reduz

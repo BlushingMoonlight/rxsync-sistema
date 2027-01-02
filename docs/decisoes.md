@@ -42,6 +42,7 @@ Os últimos números, cada um com o seu SQL: a DEC-520 (o mínimo de avisos ao J
 | Nº | Assunto | Situação | Código antigo |
 |---|---|---|---|
 | **Jeito de trabalhar** | | | |
+| [DEC-588](#dec-588) | Os acertos do treino da assistente: ao passar para a equipe diz quando ela volta e não deixa pergunta aberta; aceita "este número"; a agenda além do limite "ainda não abriu" | vigente | DEC-307 (completa) |
 | [DEC-582](#dec-582) | A Central diz em que passo do começo a conta nova parou (`sql/345`) | vigente | DEC-304 e DEC-504 (completa) |
 | [DEC-581](#dec-581) | Criar a conta diz os 4 passos, oferece lembrar o aparelho e explica o código vencido | vigente | DEC-285 (completa) |
 | [DEC-580](#dec-580) | No primeiro acesso, a conversa de teste antes de conectar; o que a pessoa escreve fica guardado; o opcional numa dobra; a ajuda pelo chat | vigente | DEC-285 e DEC-352 (completa) |
@@ -655,6 +656,21 @@ Onde foi parar cada código usado antes deste registro.
 ---
 
 ## Jeito de trabalhar
+
+### DEC-588
+**Os acertos que o treino da assistente mostrou**
+- **Data:** 01/01/2027.
+- **Contexto:** 219 conversas inventadas, lidas uma a uma, mostraram as mesmas falhas pequenas.
+- **Decisão** (10, sem SQL):
+  - **ao passar para a equipe:** fora do horário, diz em que dia e hora a equipe volta, sem prometer hora de resposta; não oferece horário nem termina com pergunta. No pedido de consulta sem dia nem período, pergunta isso uma vez antes de passar;
+  - **o telefone:** quem diz "é este mesmo" não precisa digitar. A IA manda a palavra `este`, e o sistema grava o número do WhatsApp da conversa. Só vale quando a pessoa disse; o uso automático do número continua sendo o do recurso de reconhecer o paciente;
+  - **a data além do limite da agenda:** "a agenda desse período ainda não abriu", e não "não há horário";
+  - **a urgência:** sem pergunta no fim, e o telefone de urgência não sai de novo quando já está no texto da clínica;
+  - **o que a Maria sabe:** três respostas novas, R-055 (o painel no celular), R-056 (onde ficam as conversas) e R-057 (um número só recebe o aviso de urgência), tiradas do código e da Política no ar.
+- **Descartado:** dizer, no meio da urgência, o que houve com a consulta: o texto de urgência é o da clínica, sem frase nova.
+- **Substitui:** nenhuma; completa a DEC-307.
+- **Situação:** vigente.
+- **Código antigo:** não tem.
 
 ### DEC-582
 **A Central diz em que passo do começo a conta nova parou**

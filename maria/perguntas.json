@@ -368,6 +368,30 @@
     {
       "pergunta": "compensa pagar à vista?",
       "resposta": "R-053"
+    },
+    {
+      "pergunta": "dá pra usar o painel pelo celular?",
+      "resposta": "R-055"
+    },
+    {
+      "pergunta": "tem aplicativo?",
+      "resposta": "R-055"
+    },
+    {
+      "pergunta": "onde ficam guardadas as conversas dos pacientes?",
+      "resposta": "R-056"
+    },
+    {
+      "pergunta": "os dados ficam no Brasil?",
+      "resposta": "R-056"
+    },
+    {
+      "pergunta": "quantos números recebem o aviso de urgência?",
+      "resposta": "R-057"
+    },
+    {
+      "pergunta": "dá pra avisar eu e a secretária na urgência?",
+      "resposta": "R-057"
     }
   ]
 }
