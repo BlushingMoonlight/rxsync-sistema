@@ -33,6 +33,7 @@ for (const t of fs.readdirSync('scripts/cenarios').filter(f => /_teste\.sql$/.te
   passo(`teste avulso ${t}`, 'bash', ['-c', `psql ${psql('postgres', '-q').join(' ')} -c "DROP DATABASE IF EXISTS rx_teste_avulso WITH (FORCE)" -c "CREATE DATABASE rx_teste_avulso TEMPLATE rx_modelo_cenarios" && psql ${psql('rx_teste_avulso').join(' ')} -f scripts/cenarios/${t}`]);
 }
 passo('teste de duas gravações no mesmo horário ao mesmo tempo (DEC-567)', 'node', ['scripts/testar_agenda_ao_mesmo_tempo.mjs']);
+passo('teste de quem faltou, sem pesquisa nem convite (DEC-595)', 'node', ['scripts/testar_faltou.mjs']);
 passo('teste da cópia do banco e da volta (DEC-511)', 'node', ['scripts/testar_copia.mjs']);
 passo('teste da publicação', 'node', ['scripts/testar_publicacao.mjs']);
 passo('teste da cópia do n8n no ramo dela (DEC-571)', 'node', ['scripts/testar_guardar_copia.mjs']);

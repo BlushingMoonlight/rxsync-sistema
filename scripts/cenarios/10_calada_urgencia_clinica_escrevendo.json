@@ -1,0 +1,99 @@
+{
+  "_sobre": "Workflow 10 (DEC-587): a clínica escreveu há menos de 5 minutos. Esperado: nada é conferido. Dados inventados.",
+  "inicio": "Verificar silêncio humano",
+  "itens": [
+    {
+      "payload": [
+        {
+          "id": 9300,
+          "message_type": 0,
+          "private": false,
+          "created_at": "@EPOCHM-6@",
+          "content": "Oi, doutora",
+          "sender": {
+            "type": "contact",
+            "name": "Paciente Teste"
+          }
+        },
+        {
+          "id": 9301,
+          "message_type": 1,
+          "private": false,
+          "created_at": "@EPOCHM-1@",
+          "content": "Me conta",
+          "sender": null
+        },
+        {
+          "id": 9302,
+          "message_type": 0,
+          "private": false,
+          "created_at": "@EPOCHM-0@",
+          "content": "agora estou com falta de ar",
+          "sender": {
+            "type": "contact",
+            "name": "Paciente Teste"
+          }
+        }
+      ]
+    }
+  ],
+  "fixos": {
+    "Webhook": [
+      {
+        "body": {
+          "event": "message_created",
+          "message_type": "incoming",
+          "id": 9302,
+          "content": "agora estou com falta de ar",
+          "source_id": "WAID:3EB0URG1",
+          "account": {
+            "id": 1
+          },
+          "inbox": {
+            "id": 7701
+          },
+          "conversation": {
+            "id": 5301,
+            "inbox_id": 7701,
+            "meta": {
+              "assignee": null,
+              "sender": {
+                "phone_number": "+5547999990001",
+                "identifier": "5547999990001@s.whatsapp.net",
+                "name": "Paciente Teste"
+              }
+            }
+          },
+          "sender": {
+            "phone_number": "+5547999990001",
+            "identifier": "5547999990001@s.whatsapp.net",
+            "name": "Paciente Teste"
+          }
+        }
+      }
+    ],
+    "Ler cadastro": [
+      {
+        "cliente_id": "urg-sil",
+        "nome_exibicao": "Clínica Exemplo",
+        "pausa_humano_horas": "2",
+        "inbox_id_teste": "",
+        "gatilhos_urgencia": "falta de ar, rosto inchado",
+        "whatsapp_alerta": "5547999990009"
+      }
+    ],
+    "Resolver mensagem": [
+      {
+        "mensagem_final": "agora estou com falta de ar"
+      }
+    ]
+  },
+  "ate": "Só arquivo?",
+  "mostrar_corpo_http": true,
+  "_espera": [
+    "Caminho: Verificar silêncio humano"
+  ],
+  "_nao_espera": [
+    "Está calada? →"
+  ]
+}

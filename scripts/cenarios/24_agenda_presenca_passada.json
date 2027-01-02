@@ -1,0 +1,43 @@
+{
+  "_sobre": "Workflow 24, agenda_presenca (DEC-597): a consulta já começou. Esperado: {ok:false}; nada muda. (antes: psql -f scripts/cenarios/10_pagamento_dados.sql -c \"UPDATE agendamentos SET inicio = now() - interval '10 minutes' WHERE id = 9601\")",
+  "_sessao": "pag-ess",
+  "inicio": "Porteiro",
+  "itens": [
+    {
+      "body": {
+        "acao": "agenda_presenca",
+        "dados": {
+          "id": "9601",
+          "valor": true
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
+      }
+    }
+  ],
+  "fixos": {
+    "Webhook": [
+      {
+        "body": {
+          "acao": "agenda_presenca",
+          "dados": {
+            "id": "9601",
+            "valor": true
+          }
+        },
+        "headers": {
+          "x-rxsync-origem": "rxsync-site-2026",
+          "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
+        }
+      }
+    ]
+  },
+  "ate": "Agenda Postgres",
+  "_espera": [
+    "\"ok\":false",
+    "\"marca\":\"false|"
+  ],
+  "_depois_sql": "SELECT presenca_confirmada || '|' || (presenca_em IS NOT NULL) || '|' || (presenca_equipe_em IS NOT DISTINCT FROM presenca_em) AS marca FROM agendamentos WHERE id = 9601"
+}

@@ -63,7 +63,8 @@
   "_nao_espera": [
     "Avisar equipe no WhatsApp",
     "Enviar resposta no Chatwoot",
-    "Conferir antes de enviar"
+    "Conferir antes de enviar",
+    "Não consegui responder agora"
   ],
   "_depois_sql": "SELECT string_agg(concat_ws('|', conversa_id, urgente, motivo, resolvido_em IS NULL), ';' ORDER BY id) AS chamados FROM atendimento_chamados WHERE cliente_id = 'msg-nova'"
 }

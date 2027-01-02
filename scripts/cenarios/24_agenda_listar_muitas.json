@@ -1,0 +1,40 @@
+{
+  "_sobre": "Workflow 24, agenda_listar (DEC-598): a clínica com 600 consultas nos últimos 90 dias continua vendo as próximas. Esperado: a 9601, daqui a 3 dias, está na lista, com as 500 passadas mais novas; a mais antiga sai. Antes, a 9601 ficava de fora. (antes: psql -f scripts/cenarios/10_pagamento_dados.sql -c \"INSERT INTO agendamentos (id, cliente_id, nome_paciente, telefone_paciente, servico, inicio, fim, status, criado_por) SELECT 20000 + n, 'pag-ess', 'P' || n || ' Exemplo', '11900000097', 'Consulta', now() - interval '2 days' - n * interval '3 hours', now() - interval '2 days' - n * interval '3 hours' + interval '30 min', 'confirmado', 'manual' FROM generate_series(1, 600) n\")",
+  "_sessao": "pag-ess",
+  "inicio": "Porteiro",
+  "itens": [
+    {
+      "body": {
+        "acao": "agenda_listar",
+        "dados": {}
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
+      }
+    }
+  ],
+  "fixos": {
+    "Webhook": [
+      {
+        "body": {
+          "acao": "agenda_listar",
+          "dados": {}
+        },
+        "headers": {
+          "x-rxsync-origem": "rxsync-site-2026",
+          "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
+        }
+      }
+    ]
+  },
+  "ate": "Responder agenda",
+  "_espera": [
+    "9601",
+    "P1 Exemplo",
+    "P400 Exemplo"
+  ],
+  "_nao_espera": [
+    "P600 Exemplo"
+  ]
+}

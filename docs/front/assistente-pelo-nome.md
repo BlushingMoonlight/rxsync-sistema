@@ -16,7 +16,7 @@ flowchart TD
   C -->|sim| F{É só um pare<br/>ou um obrigada?}
   C -->|não| J{Vem logo depois de uma pergunta dele,<br/>em até 10 minutos?}
   J -->|sim| F
-  J -->|não| S([Silêncio: nada responde, nada vai à IA<br/>que responde, nada conta no limite])
+  J -->|não| S([Silêncio: nada responde, nada vai à IA<br/>que responde, nada conta no limite.<br/>No primeiro contato, uma frase<br/>diz como chamar: DEC-586])
   F -->|sim| S
   F -->|não| G[13: o assistente de gestão responde]
   G --> M
