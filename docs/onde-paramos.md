@@ -154,7 +154,8 @@ este resumo divergir delas, valem elas. As decisões, uma linha cada, estão no 
 - **O aviso dos Termos v20** foi às 3 clínicas, mandado à mão pelo Jean, e está registrado (`sql/331`, DEC-501 e DEC-561): a v20 vale para cada uma depois de
   31/01/2027, ou antes, se ela aceitar na faixa do painel.
 - **O n8n 3.7.9 e o Chatwoot 4.21.0 conferidos em uso:** às 17h37, a assistente respondeu uma mensagem de verdade em cerca de 11 segundos. O que ficou provado, e o que
-  ainda não teve ocasião (um lembrete, um pagamento e um pedido pelo formulário), está no [plano do n8n](planos/2026-12-31-n8n-3.md), na seção 3.
+  ainda não teve ocasião (um lembrete, um pagamento e um pedido pelo formulário), está no [plano do n8n](planos/2026-12-31-n8n-3.md), na seção 3. A cópia antiga do
+  Chatwoot, com conversas de pacientes, foi apagada às 23h21, com o ok do Jean.
 
 ## O projeto no Dokploy (30/12/2026)
 
