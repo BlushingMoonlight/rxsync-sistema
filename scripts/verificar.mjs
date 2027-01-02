@@ -13,6 +13,14 @@ for (const [i, k] of CREDENCIAIS.entries()) {
   if (CREDENCIAIS.findIndex(x => x.nome === k.nome) !== i || CREDENCIAIS.findIndex(x => x.id === k.id) !== i) erro(`scripts/credenciais.json: nome ou id repetido em "${k.nome}"`);
 }
 // A comparação de JSON é pelo conteúdo, nunca pelo texto (ordem das chaves e espaço não contam).
+// DEC-611: o texto fixo das instruções (antes da linha "O QUE VALE SÓ PARA ESTA MENSAGEM") é guardado no cache da IA. Um campo que
+// muda a cada mensagem ali faz o texto inteiro ser pago de novo em toda resposta.
+for (const [f, nomeNo] of [['n8n/10 - Atendimento - IA de atendimento.json', 'Montar as instruções'], ['n8n/13 - Atendimento - Assistente de gestão.json', 'Montar as instruções (dono)']]) {
+  const no = JSON.parse(fs.readFileSync(f, 'utf8')).nodes.find(n => n.name === nomeNo);
+  const txt = String(no?.parameters?.assignments?.assignments?.[0]?.value || ''), corte = txt.indexOf('\nO QUE VALE SÓ PARA ESTA MENSAGEM\n');
+  if (corte < 0) { erro(`${f}: o "${nomeNo}" não tem a linha "O QUE VALE SÓ PARA ESTA MENSAGEM" (DEC-611)`); continue; }
+  for (const [achado] of txt.slice(0, corte).matchAll(/\$now|\$today|\b(?:ultima_resposta_txt|ultima_pergunta_txt|equipe_txt|historico(?:_txt)?|recon_txt|primeira|agora_txt|mensagem(?:_final)?)\b(?= *(?:\|\||\}\}|\?))/g)) erro(`${f}: "${achado}" muda a cada mensagem e está no texto fixo do "${nomeNo}"; ponha depois da linha "O QUE VALE SÓ PARA ESTA MENSAGEM" (DEC-611)`);
+}
 if (!mesmoConteudo({ a: 1, b: { c: [1, { y: 1, x: 2 }] } }, { b: { c: [1, { x: 2, y: 1 }] }, a: 1 }) || mesmoConteudo({ a: [1, 2] }, { a: [2, 1] })) erro('scripts/conteudo_json.mjs: a comparação por conteúdo não funciona');
 // DEC-495: o nó Postgres com {{ $json.query }} sem "=" troca o trecho pelo replace do JavaScript, que lê $', $&, $`, $$ e $< na
 // consulta como padrões especiais: ela chega estragada ao banco. Olha só o que está dentro dos textos do Code (o que vem de
