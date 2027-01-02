@@ -175,7 +175,7 @@
         400
       ],
       "parameters": {
-        "jsCode": "const c = $('Ler cadastro').first().json;\nconst b = $('Webhook').first().json.body || {};\nconst dig = v => String(v == null ? '' : v).replace(/\\D/g, '');\n\n// Números que a clínica pediu para a IA não responder (painel, Assistente › Informações extras).\n// Compara DDD + 8 últimos dígitos (abaixo): o WhatsApp às vezes manda o celular sem o 9.\nconst fone = dig(b.conversation?.meta?.sender?.phone_number || b.sender?.phone_number);\n// O número de avisos da equipe (whatsapp_alerta) também fica de fora: é quem recebe os avisos de\n// urgência, e a resposta dele (\"ok, vou ligar\") não pode ser atendida pela IA como se fosse paciente.\nconst bloqueados = String(c.numeros_sem_ia || '').split(',').concat([c.whatsapp_alerta]).map(dig).filter(n => n.length >= 8);\n// Compara DDD + 8 finais (como em todo o sistema), tirando os zeros da frente (048…, 0xx…) e o 55 de número longo.\n// Número cadastrado sem DDD (menos de 10 dígitos) continua comparando só os 8 finais, como antes.\nconst _semPais = s => { let d = s.replace(/^0+/, ''); if (d.length >= 12 && d.startsWith('55')) d = d.slice(2).replace(/^0+/, ''); return d; };\nconst _mesmoNumero = n => { const a = _semPais(n), b = _semPais(fone); return a.length >= 10 && b.length >= 10 ? a.slice(0, 2) === b.slice(0, 2) && a.slice(-8) === b.slice(-8) : a.slice(-8) === b.slice(-8); };\n// Mensagem da equipe: a IA não responde (como sempre). Sai um item marcado para o aviso de evento (item 31, Enterprise);\n// o nó \"Mensagem da equipe?\" desvia esse item e o atendimento de paciente para aqui.\nif (fone.length >= 8 && bloqueados.some(_mesmoNumero)) return [{ json: { _equipe: true, faq: '' }, pairedItem: { item: 0 } }];\n\n// FAQ do cliente: linhas com o marcador onb-CLI-xxx- (gravadas no onboarding, valem já no teste,\n// antes do go-live) ou linhas presas a uma das inboxes dele (WhatsApp, teste ou a atual).\nconst marca = 'onb-' + String(c.cliente_id || '').trim() + '-';\nconst inboxes = [b.inbox?.id, c.inbox_id, c.inbox_id_whatsapp, c.inbox_id_teste]\n  .map(v => String(v == null ? '' : v).trim()).filter(Boolean);\nconst vistas = new Set();\nconst faqs = $input.all().map(f => f.json)\n  .filter(f => f && String(f.pergunta || '').trim() && String(f.resposta || '').trim())\n  .filter(f => {\n    const cat = String(f.categoria || '');\n    if (cat.startsWith(marca)) return true;\n    return String(f.ativo || '').trim().toUpperCase() === 'SIM' && inboxes.includes(String(f.inbox_id || '').trim());\n  })\n  .filter(f => { const k = String(f.pergunta).trim().toLowerCase(); if (vistas.has(k)) return false; vistas.add(k); return true; })\n  .map(f => '- ' + String(f.pergunta).trim() + ' => ' + String(f.resposta).trim())\n  .join('\\n');\n\nreturn [{\n  json: { faq: faqs || 'Nenhuma pergunta frequente cadastrada.' },\n  pairedItem: { item: 0 }\n}];"
+        "jsCode": "const c = $('Ler cadastro').first().json;\nconst b = $('Webhook').first().json.body || {};\nconst dig = v => String(v == null ? '' : v).replace(/\\D/g, '');\n\n// Números que a clínica pediu para a IA não responder (painel, Assistente › Informações extras).\n// Compara DDD + 8 últimos dígitos (abaixo): o WhatsApp às vezes manda o celular sem o 9.\nconst fone = dig(b.conversation?.meta?.sender?.phone_number || b.sender?.phone_number);\n// O número de avisos da equipe (whatsapp_alerta) também fica de fora: é quem recebe os avisos de\n// urgência, e a resposta dele (\"ok, vou ligar\") não pode ser atendida pela IA como se fosse paciente.\nconst bloqueados = String(c.numeros_sem_ia || '').split(',').concat([c.whatsapp_alerta]).map(dig).filter(n => n.length >= 8);\n// Compara DDD + 8 finais (como em todo o sistema), tirando os zeros da frente (048…, 0xx…) e o 55 de número longo.\n// Número cadastrado sem DDD (menos de 10 dígitos) continua comparando só os 8 finais, como antes.\nconst _semPais = s => { let d = s.replace(/^0+/, ''); if (d.length >= 12 && d.startsWith('55')) d = d.slice(2).replace(/^0+/, ''); return d; };\nconst _mesmoNumero = n => { const a = _semPais(n), b = _semPais(fone); return a.length >= 10 && b.length >= 10 ? a.slice(0, 2) === b.slice(0, 2) && a.slice(-8) === b.slice(-8) : a.slice(-8) === b.slice(-8); };\n// Mensagem da equipe: a IA não responde (como sempre). Sai um item marcado para o aviso de evento (item 31, Enterprise);\n// o nó \"Mensagem da equipe?\" desvia esse item e o atendimento de paciente para aqui.\nif (fone.length >= 8 && bloqueados.some(_mesmoNumero)) {\n  // DEC-586: só o número dos avisos recebe a explicação (os \"Números que ela não responde\" seguem em silêncio), e nunca depois\n  // de um aviso ou de uma pessoa da clínica ter escrito a ele nas últimas 12 horas. Sem a leitura da conversa, nada sai.\n  let _msgs = null; try { const r = $('Conferir última').first().json || {}; _msgs = r.payload || r.data?.payload || null; } catch (e) { _msgs = null; }\n  const _ha12h = Math.floor(Date.now() / 1000) - 12 * 3600;\n  const _avisos = dig(c.whatsapp_alerta), _quieta = Array.isArray(_msgs) && !_msgs.some(m => m && !m.private && m.message_type === 1 && Number(m.created_at) > _ha12h);\n  const _semResposta = String(c.numeros_sem_ia || '').split(',').map(dig).filter(n => n.length >= 8).some(_mesmoNumero);\n  return [{ json: { _equipe: true, faq: '', explicar: _avisos.length >= 8 && _mesmoNumero(_avisos) && !_semResposta && _quieta ? 'avisos' : '' }, pairedItem: { item: 0 } }];\n}\n\n// FAQ do cliente: linhas com o marcador onb-CLI-xxx- (gravadas no onboarding, valem já no teste,\n// antes do go-live) ou linhas presas a uma das inboxes dele (WhatsApp, teste ou a atual).\nconst marca = 'onb-' + String(c.cliente_id || '').trim() + '-';\nconst inboxes = [b.inbox?.id, c.inbox_id, c.inbox_id_whatsapp, c.inbox_id_teste]\n  .map(v => String(v == null ? '' : v).trim()).filter(Boolean);\nconst vistas = new Set();\nconst faqs = $input.all().map(f => f.json)\n  .filter(f => f && String(f.pergunta || '').trim() && String(f.resposta || '').trim())\n  .filter(f => {\n    const cat = String(f.categoria || '');\n    if (cat.startsWith(marca)) return true;\n    return String(f.ativo || '').trim().toUpperCase() === 'SIM' && inboxes.includes(String(f.inbox_id || '').trim());\n  })\n  .filter(f => { const k = String(f.pergunta).trim().toLowerCase(); if (vistas.has(k)) return false; vistas.add(k); return true; })\n  .map(f => '- ' + String(f.pergunta).trim() + ' => ' + String(f.resposta).trim())\n  .join('\\n');\n\nreturn [{\n  json: { faq: faqs || 'Nenhuma pergunta frequente cadastrada.' },\n  pairedItem: { item: 0 }\n}];"
       }
     },
     {
@@ -2140,7 +2140,7 @@
         176
       ],
       "parameters": {
-        "jsCode": "// Mensagem de um número cadastrado em dono_whatsapp (plano Gestão, assistente ligado): quem escreve é\n// o dono ou a equipe, não um paciente. Vai para o assistente de gestão (workflow 13), não para o atendimento.\n// A-08 (DEC-119): o número é comparado por DDD + 8 finais (a mesma chave da rx_tel_chave, DEC-034), não só pelos 8 finais.\n// O telefone do pedido só escolhe o caminho: o \"Dono confirmado?\" confere na conversa do Chatwoot antes do 13 (A-01).\nconst row = $('Ler cadastro').first().json || {};\nconst b = $('Webhook').first().json.body || {};\nconst t = v => String(v == null ? '' : v).trim();\nconst chave = v => { let d = String(v == null ? '' : v).replace(/\\D/g, ''); if (d.length >= 12 && d.startsWith('55')) d = d.slice(2); return d.length >= 10 ? d.slice(0, 2) + d.slice(-8) : ''; };\nconst fone = chave(b.sender?.phone_number || b.conversation?.meta?.sender?.phone_number);\nconst donos = t(row.dono_whatsapp).split(/[,;\\/]/).map(chave).filter(Boolean);\nconst ativo = (row.recursos || {}).assistente_dono === true && t(row.assistente_dono_ativa).toUpperCase() === 'SIM' && row._painel_aberto === true;\nconst eh = ativo && !!fone && donos.includes(fone);\n// DEC-327 (10/12/2026): a mensagem que a própria clínica manda do celular (fromMe) chega ao Chatwoot como \"incoming\", na\n// conversa com o contato. Na conversa com um número de dono_whatsapp, ela virava \"pergunta do dono\": ia ao 13, contava no\n// limite do dia e a resposta saía nessa conversa. Agora o assistente só abre com a mensagem confirmada na Evolution como\n// vinda do contato (não fromMe). Sem a confirmação, a mensagem do número do dono para aqui: nem o assistente de gestão\n// nem o atendimento respondem, e nada conta.\nlet confirmada = false;\ntry { confirmada = ($('Mensagem é nova?').first().json || {}).confirmada === true; } catch (e) { confirmada = false; }\nif (eh && !confirmada) return [];\nif (!eh) return [{ json: { dono: false }, pairedItem: { item: 0 } }];\n\n// DEC-498 (23/12/2026): o número autorizado também conversa com a clínica como pessoa. O assistente só responde quando é\n// chamado pelo nome no começo da mensagem, ou na resposta logo depois de uma pergunta dele. O resto para aqui: nem o 13,\n// nem o atendimento de paciente, e nada conta no limite. O fluxo: docs/front/assistente-pelo-nome.md.\n// O nome da assistente (DEC-307, DEC-498): as mesmas linhas do \"Montar\" do 10 (o verificar.mjs confere). Sem nome, ''.\nconst _cad = row;\nconst _clinica = String(_cad.nome_exibicao || '').trim().slice(0, 80);\nconst _NAO_NOME = /^(cl[ií]nica|consult[oó]rio|recep[cç][aã]o|recepcionista|secret[aá]ria|secret[aá]rio|assistente|atendente|equipe|atendimento|instituto|centro|espa[cç]o|n[uú]cleo|hospital|est[uú]dio|studio|grupo|laborat[oó]rio|ambulat[oó]rio|unidade|virtual|doutora|doutor|dra|dr|sra|sr|senhora|senhor|enfermeira|enfermeiro|dentista|nutricionista|psic[oó]loga|psic[oó]logo|fisioterapeuta|m[eé]dica|m[eé]dico)$/i;\nconst _mNome = String(_cad.saudacao || '').match(/(?:^|[^\\p{L}])(?:[Aa]qui [eé]|[Qq]uem fala [eé]|[Ee]u sou|[Ss]ou|[Mm]e chamo|[Mm]eu nome [eé])\\s+(?:(a|o)\\s+)?(\\p{Lu}\\p{Ll}{1,20})(?=\\s*[,.!]|\\s+assistente(?![\\p{L}]))/u);\nconst _semAcento = s => String(s || '').normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLowerCase();\nconst _daClinica = _mNome && _semAcento(_clinica).split(/[^a-z0-9]+/).includes(_semAcento(_mNome[2]));\nconst nome_assistente = _mNome && !_NAO_NOME.test(_mNome[2]) && !_daClinica ? _mNome[2] : '';\nconst JANELA = 600, RAJADA = 30, LIVRES = 6;   // segundos: a da proposta (DEC-209), o pedido picado depois do nome; e respostas sem o nome\n// Uma letra a mais, a menos, invertida ou de som igual ainda é o nome; outro nome ou palavra conhecida, não.\nconst OUTRAS = 'mara marina marta maira mariana maia mario marca marcia marcio marcos marcela marcelo carla clara claro caro carta carol carlos laura lara lidia livia lucia luisa luiza luana julia julio juliana paula paulo pauta pausa flavia fabia bianca bruna bruno diana daiana daiane diane sofia sonia tania vania silvia silvio rosana rosane rosa camila camilo helena elena renata renato regina sandra sandro simone fernanda fernando joana alice aline elisa valeria valerio patricia assistentes assistente assistencia assistiu'.split(' ');\nconst IGUAIS = ['iy', 'sz', 'ck', 'vw', 'uw', 'gj', 'cs', 'mn'];\nconst quase = (p, n) => {\n  if (p === n) return true;\n  if (n.length < 5 || p[0] !== n[0] || OUTRAS.includes(p) || Math.abs(p.length - n.length) > 1) return false;\n  let i = 0; while (i < p.length && p[i] === n[i]) i++;\n  if (p.length > n.length) return p.slice(i + 1) === n.slice(i);\n  if (p.length < n.length) return p.slice(i) === n.slice(i + 1);\n  if (p.slice(i + 1) === n.slice(i + 1)) return IGUAIS.includes([p[i], n[i]].sort().join(''));\n  return p[i] === n[i + 1] && p[i + 1] === n[i] && p.slice(i + 2) === n.slice(i + 2);\n};\nconst CHAMAR = [_semAcento(nome_assistente), 'assistente'].filter(Boolean);\nconst palavras = s => [...String(s || '').matchAll(/[\\p{L}\\p{M}\\p{N}]+/gu)].map(m => ({ p: _semAcento(m[0]), fim: m.index + m[0].length }));\n// Devolve o que vem depois do nome, ou null se a mensagem não começa por ele (o cumprimento antes não conta).\nconst chamou = s => {\n  const ps = palavras(s); let i = 0;\n  while (i < ps.length) {\n    const par = ps[i].p + ' ' + ((ps[i + 1] || {}).p || '');\n    if (/^(bom dia|boa tarde|boa noite|tudo bem|tudo bom|por favor)$/.test(par)) i += 2;\n    else if (/^(oi+e*|ola+|opa+|ei+|hey|ey|alo+)$/.test(ps[i].p)) i++;\n    else break;\n  }\n  if (i >= ps.length || !CHAMAR.some(n => quase(ps[i].p, n))) return null;\n  return String(s).slice(ps[i].fim).replace(/^[\\s,.:;!?\\-–—]+/, '');\n};\n// \"Para agora\" e \"para por volta das 14h\" são respostas a \"Para quando?\": o \"para\" só encerra sozinho, com \"aí\", \"por favor\",\n// \"de responder\" ou \"por ... horas\".\nconst DURA = 'por( umas?| uns| mais)?( \\\\d+| uma?| duas| dois| tres| quatro| cinco| seis| oito| dez| doze| meia| algumas| alguns)? ?(\\\\d+)?(h|hs|horas?|min|minutos?|dias?)';\nconst ENCERRA = new RegExp('^((para|pare|parar|chega|esquece|deixa( pra la)?)( ai)?( de (responder|falar|escrever)( aqui| agora)?)?( ' + DURA + ')?( por favor)?|(muito )?(obrigad[ao]s?|obg|brigad[ao]|valeu|vlw|tchau)( (viu|mesmo|por enquanto|por tudo|so isso|era so isso|tchau|ate mais))*)$');\nconst encerra = s => ENCERRA\n  .test(palavras(s).map(x => x.p).filter(p => !CHAMAR.some(n => quase(p, n))).join(' '));\n// Um \"sim\", \"ok\", \"pode\" ou \"não\" sozinho (ou só um emoji).\nconst CURTAS = 'sim s ss nao n ok okay pode ser isso certo ta bom beleza blz confirmo confirma confirmado claro uhum aham perfeito combinado fechado'.split(' ');\nconst curta = s => palavras(s).every(x => CURTAS.includes(x.p));\nconst pergunta = s => { const u = String(s || '').trim().split('\\n').filter(l => l.trim()).pop() || ''; return u.includes('?') && !/mais alguma coisa|algo mais|mais algo|ajudar (em|com) mais/i.test(u); };\n\n// A conversa em ordem, até esta mensagem (a leitura do \"Conferir última\"): quais mensagens foram com o assistente.\nconst atualId = Number(b.id);\nconst fim = $('Resolver mensagem').first().json || {};\nconst textoAtual = fim._so_arquivo === true || /^\\[A pessoa mandou/.test(String(fim.mensagem_final || '')) ? '' : String(fim.mensagem_final || '');\nlet msgs = [];\ntry { const raw = $('Conferir última').first().json || {}; msgs = raw.payload || raw.data?.payload || []; } catch (e) { msgs = []; }\n// DEC-557: a mensagem recebida do WhatsApp que a Evolution não confirma (\"Separar as confirmadas\") fica fora do histórico.\nlet _conf = {}; try { _conf = $('Separar as confirmadas').first().json || {}; } catch (e) { _conf = {}; }\nconst _ids = new Set(Array.isArray(_conf.ids) ? _conf.ids : []);\nconst _confirmada = m => !(m && m.message_type === 0 && /^WAID:/.test(String(m.source_id || '')) && Number(_conf.desde) > 0\n  && Number(m.created_at) >= Number(_conf.desde) && !_ids.has(String(m.source_id).replace(/^WAID:/, '').trim()));\nmsgs = (Array.isArray(msgs) ? msgs : []).filter(_confirmada).filter(m => m && !m.private && (m.message_type === 0 || m.message_type === 1) && Number(m.created_at) > 0 && Number(m.id) !== atualId)\n  .sort((x, y) => Number(x.created_at) - Number(y.created_at) || Number(x.id) - Number(y.id));\nconst agora = Number(b.created_at) || Math.floor(Date.parse(b.created_at) / 1000) || Math.floor(Date.now() / 1000);\nlet dele = null;      // a última fala do assistente ainda sem resposta: { t, pergunta }\nlet grupo = null;     // o pedido picado depois do nome: { t, soNome }\nlet esperando = 0;    // a hora da última mensagem que foi com ele e espera a resposta\nlet livres = 0;       // quantas seguidas valeram sem o nome\nconst ver = (s, t, audio) => {\n  const resto = chamou(s);\n  let com = false;\n  if (resto !== null) { com = true; livres = 0; grupo = { t, soNome: !resto }; }\n  else if (s && dele && t - dele.t <= JANELA && (dele.pergunta || /^desfa(z|zer|ca)$/.test(palavras(s).map(x => x.p).join(' '))) && livres < LIVRES) { com = true; livres++; grupo = null; }   // uma mensagem só: a seguinte pode ser da médica, no celular da clínica\n  else if (s && grupo && t - grupo.t <= RAJADA && (grupo.soNome || !curta(s))) { com = true; grupo = { t: grupo.t, soNome: false }; }   // o prazo conta do nome; o \"sim\" sozinho, só depois do nome sozinho\n  if (com && encerra(resto !== null ? resto : s)) com = false;\n  dele = null;\n  if (com || audio) esperando = t; else grupo = null;\n  return { com, resto };\n};\nconst conversa = [];\nfor (const m of msgs) {\n  const t = Number(m.created_at);\n  if (m.message_type === 1) {\n    // Só o que o robô respondeu a uma mensagem que era com ele (nunca o lembrete, nem a equipe) abre a continuação.\n    const doRobo = !!m.sender && (m.sender.type === 'agent_bot' || m.sender.name === 'Assistente RXSync') && esperando > 0 && t - esperando <= 300;\n    dele = doRobo ? { t, pergunta: pergunta(m.content) } : null;\n    if (doRobo) conversa.push(m.id);\n    grupo = null; esperando = 0;\n  } else if (ver(String(m.content || ''), t, (m.attachments || []).some(a => a && a.file_type === 'audio')).com) conversa.push(m.id);\n}\nconst r = ver(textoAtual, agora, false);\nif (!r.com) return [];\nreturn [{ json: { dono: true, mensagem: r.resto || String(fim.mensagem_final || ''), conversa }, pairedItem: { item: 0 } }];\n"
+        "jsCode": "// Mensagem de um número cadastrado em dono_whatsapp (plano Gestão, assistente ligado): quem escreve é\n// o dono ou a equipe, não um paciente. Vai para o assistente de gestão (workflow 13), não para o atendimento.\n// A-08 (DEC-119): o número é comparado por DDD + 8 finais (a mesma chave da rx_tel_chave, DEC-034), não só pelos 8 finais.\n// O telefone do pedido só escolhe o caminho: o \"Dono confirmado?\" confere na conversa do Chatwoot antes do 13 (A-01).\nconst row = $('Ler cadastro').first().json || {};\nconst b = $('Webhook').first().json.body || {};\nconst t = v => String(v == null ? '' : v).trim();\nconst chave = v => { let d = String(v == null ? '' : v).replace(/\\D/g, ''); if (d.length >= 12 && d.startsWith('55')) d = d.slice(2); return d.length >= 10 ? d.slice(0, 2) + d.slice(-8) : ''; };\nconst fone = chave(b.sender?.phone_number || b.conversation?.meta?.sender?.phone_number);\nconst donos = t(row.dono_whatsapp).split(/[,;\\/]/).map(chave).filter(Boolean);\nconst ativo = (row.recursos || {}).assistente_dono === true && t(row.assistente_dono_ativa).toUpperCase() === 'SIM' && row._painel_aberto === true;\nconst eh = ativo && !!fone && donos.includes(fone);\n// DEC-327 (10/12/2026): a mensagem que a própria clínica manda do celular (fromMe) chega ao Chatwoot como \"incoming\", na\n// conversa com o contato. Na conversa com um número de dono_whatsapp, ela virava \"pergunta do dono\": ia ao 13, contava no\n// limite do dia e a resposta saía nessa conversa. Agora o assistente só abre com a mensagem confirmada na Evolution como\n// vinda do contato (não fromMe). Sem a confirmação, a mensagem do número do dono para aqui: nem o assistente de gestão\n// nem o atendimento respondem, e nada conta.\nlet confirmada = false;\ntry { confirmada = ($('Mensagem é nova?').first().json || {}).confirmada === true; } catch (e) { confirmada = false; }\nif (eh && !confirmada) return [];\nif (!eh) return [{ json: { dono: false }, pairedItem: { item: 0 } }];\n\n// DEC-498 (23/12/2026): o número autorizado também conversa com a clínica como pessoa. O assistente só responde quando é\n// chamado pelo nome no começo da mensagem, ou na resposta logo depois de uma pergunta dele. O resto para aqui: nem o 13,\n// nem o atendimento de paciente, e nada conta no limite. O fluxo: docs/front/assistente-pelo-nome.md.\n// O nome da assistente (DEC-307, DEC-498): as mesmas linhas do \"Montar\" do 10 (o verificar.mjs confere). Sem nome, ''.\nconst _cad = row;\nconst _clinica = String(_cad.nome_exibicao || '').trim().slice(0, 80);\nconst _NAO_NOME = /^(cl[ií]nica|consult[oó]rio|recep[cç][aã]o|recepcionista|secret[aá]ria|secret[aá]rio|assistente|atendente|equipe|atendimento|instituto|centro|espa[cç]o|n[uú]cleo|hospital|est[uú]dio|studio|grupo|laborat[oó]rio|ambulat[oó]rio|unidade|virtual|doutora|doutor|dra|dr|sra|sr|senhora|senhor|enfermeira|enfermeiro|dentista|nutricionista|psic[oó]loga|psic[oó]logo|fisioterapeuta|m[eé]dica|m[eé]dico)$/i;\nconst _mNome = String(_cad.saudacao || '').match(/(?:^|[^\\p{L}])(?:[Aa]qui [eé]|[Qq]uem fala [eé]|[Ee]u sou|[Ss]ou|[Mm]e chamo|[Mm]eu nome [eé])\\s+(?:(a|o)\\s+)?(\\p{Lu}\\p{Ll}{1,20})(?=\\s*[,.!]|\\s+assistente(?![\\p{L}]))/u);\nconst _semAcento = s => String(s || '').normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLowerCase();\nconst _daClinica = _mNome && _semAcento(_clinica).split(/[^a-z0-9]+/).includes(_semAcento(_mNome[2]));\nconst nome_assistente = _mNome && !_NAO_NOME.test(_mNome[2]) && !_daClinica ? _mNome[2] : '';\nconst JANELA = 600, RAJADA = 30, LIVRES = 6;   // segundos: a da proposta (DEC-209), o pedido picado depois do nome; e respostas sem o nome\n// Uma letra a mais, a menos, invertida ou de som igual ainda é o nome; outro nome ou palavra conhecida, não.\nconst OUTRAS = 'mara marina marta maira mariana maia mario marca marcia marcio marcos marcela marcelo carla clara claro caro carta carol carlos laura lara lidia livia lucia luisa luiza luana julia julio juliana paula paulo pauta pausa flavia fabia bianca bruna bruno diana daiana daiane diane sofia sonia tania vania silvia silvio rosana rosane rosa camila camilo helena elena renata renato regina sandra sandro simone fernanda fernando joana alice aline elisa valeria valerio patricia assistentes assistente assistencia assistiu'.split(' ');\nconst IGUAIS = ['iy', 'sz', 'ck', 'vw', 'uw', 'gj', 'cs', 'mn'];\nconst quase = (p, n) => {\n  if (p === n) return true;\n  if (n.length < 5 || p[0] !== n[0] || OUTRAS.includes(p) || Math.abs(p.length - n.length) > 1) return false;\n  let i = 0; while (i < p.length && p[i] === n[i]) i++;\n  if (p.length > n.length) return p.slice(i + 1) === n.slice(i);\n  if (p.length < n.length) return p.slice(i) === n.slice(i + 1);\n  if (p.slice(i + 1) === n.slice(i + 1)) return IGUAIS.includes([p[i], n[i]].sort().join(''));\n  return p[i] === n[i + 1] && p[i + 1] === n[i] && p.slice(i + 2) === n.slice(i + 2);\n};\nconst CHAMAR = [_semAcento(nome_assistente), 'assistente'].filter(Boolean);\nconst palavras = s => [...String(s || '').matchAll(/[\\p{L}\\p{M}\\p{N}]+/gu)].map(m => ({ p: _semAcento(m[0]), fim: m.index + m[0].length }));\n// Devolve o que vem depois do nome, ou null se a mensagem não começa por ele (o cumprimento antes não conta).\nconst chamou = s => {\n  const ps = palavras(s); let i = 0;\n  while (i < ps.length) {\n    const par = ps[i].p + ' ' + ((ps[i + 1] || {}).p || '');\n    if (/^(bom dia|boa tarde|boa noite|tudo bem|tudo bom|por favor)$/.test(par)) i += 2;\n    else if (/^(oi+e*|ola+|opa+|ei+|hey|ey|alo+)$/.test(ps[i].p)) i++;\n    else break;\n  }\n  if (i >= ps.length || !CHAMAR.some(n => quase(ps[i].p, n))) return null;\n  return String(s).slice(ps[i].fim).replace(/^[\\s,.:;!?\\-–—]+/, '');\n};\n// \"Para agora\" e \"para por volta das 14h\" são respostas a \"Para quando?\": o \"para\" só encerra sozinho, com \"aí\", \"por favor\",\n// \"de responder\" ou \"por ... horas\".\nconst DURA = 'por( umas?| uns| mais)?( \\\\d+| uma?| duas| dois| tres| quatro| cinco| seis| oito| dez| doze| meia| algumas| alguns)? ?(\\\\d+)?(h|hs|horas?|min|minutos?|dias?)';\nconst ENCERRA = new RegExp('^((para|pare|parar|chega|esquece|deixa( pra la)?)( ai)?( de (responder|falar|escrever)( aqui| agora)?)?( ' + DURA + ')?( por favor)?|(muito )?(obrigad[ao]s?|obg|brigad[ao]|valeu|vlw|tchau)( (viu|mesmo|por enquanto|por tudo|so isso|era so isso|tchau|ate mais))*)$');\nconst encerra = s => ENCERRA\n  .test(palavras(s).map(x => x.p).filter(p => !CHAMAR.some(n => quase(p, n))).join(' '));\n// Um \"sim\", \"ok\", \"pode\" ou \"não\" sozinho (ou só um emoji).\nconst CURTAS = 'sim s ss nao n ok okay pode ser isso certo ta bom beleza blz confirmo confirma confirmado claro uhum aham perfeito combinado fechado'.split(' ');\nconst curta = s => palavras(s).every(x => CURTAS.includes(x.p));\nconst pergunta = s => { const u = String(s || '').trim().split('\\n').filter(l => l.trim()).pop() || ''; return u.includes('?') && !/mais alguma coisa|algo mais|mais algo|ajudar (em|com) mais/i.test(u); };\n\n// A conversa em ordem, até esta mensagem (a leitura do \"Conferir última\"): quais mensagens foram com o assistente.\nconst atualId = Number(b.id);\nconst fim = $('Resolver mensagem').first().json || {};\nconst textoAtual = fim._so_arquivo === true || /^\\[A pessoa mandou/.test(String(fim.mensagem_final || '')) ? '' : String(fim.mensagem_final || '');\nlet msgs = [];\ntry { const raw = $('Conferir última').first().json || {}; msgs = raw.payload || raw.data?.payload || []; } catch (e) { msgs = []; }\n// DEC-557: a mensagem recebida do WhatsApp que a Evolution não confirma (\"Separar as confirmadas\") fica fora do histórico.\nlet _conf = {}; try { _conf = $('Separar as confirmadas').first().json || {}; } catch (e) { _conf = {}; }\nconst _ids = new Set(Array.isArray(_conf.ids) ? _conf.ids : []);\nconst _confirmada = m => !(m && m.message_type === 0 && /^WAID:/.test(String(m.source_id || '')) && Number(_conf.desde) > 0\n  && Number(m.created_at) >= Number(_conf.desde) && !_ids.has(String(m.source_id).replace(/^WAID:/, '').trim()));\nmsgs = (Array.isArray(msgs) ? msgs : []).filter(_confirmada).filter(m => m && !m.private && (m.message_type === 0 || m.message_type === 1) && Number(m.created_at) > 0 && Number(m.id) !== atualId)\n  .sort((x, y) => Number(x.created_at) - Number(y.created_at) || Number(x.id) - Number(y.id));\nconst agora = Number(b.created_at) || Math.floor(Date.parse(b.created_at) / 1000) || Math.floor(Date.now() / 1000);\nlet dele = null;      // a última fala do assistente ainda sem resposta: { t, pergunta }\nlet grupo = null;     // o pedido picado depois do nome: { t, soNome }\nlet esperando = 0;    // a hora da última mensagem que foi com ele e espera a resposta\nlet livres = 0;       // quantas seguidas valeram sem o nome\nconst ver = (s, t, audio) => {\n  const resto = chamou(s);\n  let com = false;\n  if (resto !== null) { com = true; livres = 0; grupo = { t, soNome: !resto }; }\n  else if (s && dele && t - dele.t <= JANELA && (dele.pergunta || /^desfa(z|zer|ca)$/.test(palavras(s).map(x => x.p).join(' '))) && livres < LIVRES) { com = true; livres++; grupo = null; }   // uma mensagem só: a seguinte pode ser da médica, no celular da clínica\n  else if (s && grupo && t - grupo.t <= RAJADA && (grupo.soNome || !curta(s))) { com = true; grupo = { t: grupo.t, soNome: false }; }   // o prazo conta do nome; o \"sim\" sozinho, só depois do nome sozinho\n  if (com && encerra(resto !== null ? resto : s)) com = false;\n  dele = null;\n  if (com || audio) esperando = t; else grupo = null;\n  return { com, resto };\n};\nconst conversa = [];\nfor (const m of msgs) {\n  const t = Number(m.created_at);\n  if (m.message_type === 1) {\n    // Só o que o robô respondeu a uma mensagem que era com ele (nunca o lembrete, nem a equipe) abre a continuação.\n    const doRobo = !!m.sender && (m.sender.type === 'agent_bot' || m.sender.name === 'Assistente RXSync') && esperando > 0 && t - esperando <= 300;\n    dele = doRobo ? { t, pergunta: pergunta(m.content) } : null;\n    if (doRobo) conversa.push(m.id);\n    grupo = null; esperando = 0;\n  } else if (ver(String(m.content || ''), t, (m.attachments || []).some(a => a && a.file_type === 'audio')).com) conversa.push(m.id);\n}\nconst r = ver(textoAtual, agora, false);\n// DEC-586: no primeiro contato deste número (a conversa ainda não teve nenhuma resposta), o silêncio se explica uma vez.\nconst primeiroContato = msgs.length < 15 && !msgs.some(m => m.message_type === 1);\nif (!r.com && primeiroContato && textoAtual.trim() && !encerra(textoAtual)) return [{ json: { dono: false, explicar: 'gestao', chamar: nome_assistente || 'assistente' }, pairedItem: { item: 0 } }];\nif (!r.com) return [];\nreturn [{ json: { dono: true, mensagem: r.resto || String(fim.mensagem_final || ''), conversa }, pairedItem: { item: 0 } }];\n"
       }
     },
     {
@@ -2567,6 +2567,176 @@
         "postgres": {
           "id": "y4Xsufqpm5xfLr96",
           "name": "Postgres RXSync"
+        }
+      }
+    },
+    {
+      "id": "c5bf9319-818e-55a8-8e0a-241f9f92871e",
+      "name": "Ficou em silêncio?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -280,
+        40
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c01a062a-129b-552e-9dd5-3e54cef1ca58",
+              "leftValue": "={{ $json.explicar === 'gestao' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      }
+    },
+    {
+      "id": "0d6c8645-1ce1-5949-83f1-529368b4625c",
+      "name": "Explicar o silêncio?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1008,
+        880
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "75d3546d-0c42-5cc0-8775-18f2a672192d",
+              "leftValue": "={{ $json.explicar === 'avisos' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      }
+    },
+    {
+      "id": "8d3203b3-7f07-56a2-b511-b1ba19741d2f",
+      "name": "Pode explicar agora?",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "executeOnce": true,
+      "onError": "continueRegularOutput",
+      "position": [
+        1168,
+        880
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- DEC-586: a explicação do silêncio sai no máximo uma vez a cada 7 dias por conversa, e nunca com um \"Precisa de você\" aberto\n-- nas últimas 12 horas (o número dos avisos pode estar cuidando dele). Sem linha = não manda.\nINSERT INTO avisos_internos_dia (assunto, dia)\nSELECT a.assunto, rx_central_hoje()\nFROM (SELECT 'explicar_silencio:' || $1::text || ':' || $2::text AS assunto) a\nWHERE $2::text <> ''\n  AND NOT EXISTS (SELECT 1 FROM avisos_internos_dia d WHERE d.assunto = a.assunto AND d.dia > rx_central_hoje() - 7)\n  AND NOT EXISTS (SELECT 1 FROM atendimento_chamados c WHERE c.cliente_id = $1::text AND c.resolvido_em IS NULL AND c.criado_em > now() - interval '12 hours')\nON CONFLICT DO NOTHING RETURNING true AS explicar;",
+        "options": {
+          "queryReplacement": "={{ [ $('Ler cadastro').first().json.cliente_id, String($('Webhook').first().json.body.conversation?.id ?? '') ] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "y4Xsufqpm5xfLr96",
+          "name": "Postgres RXSync"
+        }
+      },
+      "alwaysOutputData": true
+    },
+    {
+      "id": "19a96b5f-11c3-560d-ab7a-50921748a454",
+      "name": "Ainda não explicou?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1328,
+        880
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "78dcb55c-8986-5b0e-a4d7-37c030b4f3e7",
+              "leftValue": "={{ $json.explicar === true }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      }
+    },
+    {
+      "id": "a3fa4f62-f956-514b-8dfd-7c5020daf039",
+      "name": "Mandar a explicação",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "onError": "continueRegularOutput",
+      "position": [
+        1488,
+        880
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "=https://rxsync-chatwoot-7680ea-187-127-49-110.sslip.io/api/v1/accounts/{{ $('Webhook').first().json.body.account.id }}/conversations/{{ $('Webhook').first().json.body.conversation.id }}/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "content",
+              "value": "={{ (() => { let g = {}; try { g = $('É o dono?').first().json || {}; } catch (e) { g = {}; } return g.explicar === 'gestao' ? 'Este celular fala com a assistente de gestão da clínica. Para chamar, comece a mensagem com \"' + g.chamar + '\". Para testar o atendimento dos pacientes, mande um \"oi\" de outro celular.' : 'Este celular recebe os avisos da clínica, por isso a assistente não responde por aqui. Para testar, mande um \"oi\" de outro celular.'; })() }}"
+            },
+            {
+              "name": "message_type",
+              "value": "outgoing"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "B9FHiff3DGB4kklv",
+          "name": "Chatwoot - Bot Assistente RXSync"
         }
       }
     },
@@ -5369,6 +5539,80 @@
       "onError": "continueErrorOutput"
     },
     {
+      "id": "ff712d7a-240c-5ede-8a5f-6c6de0b55864",
+      "name": "Falhou no teste?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2300,
+        520
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c1963a31-dc48-5a3b-85da-42ffd8da2bbf",
+              "leftValue": "={{ (() => { const b = $('Webhook').first().json.body || {}; const inb = String((b.inbox && b.inbox.id) || (b.conversation && b.conversation.inbox_id) || ''); const t = String($('Ler cadastro').first().json.inbox_id_teste || ''); return (!!inb && inb === t) || /^teste\\b/i.test(String((b.inbox && b.inbox.name) || '')); })() }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      }
+    },
+    {
+      "id": "6a028a6b-1bfe-53ba-adb8-4153f7e7eacb",
+      "name": "Avisar quem testa",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "onError": "continueRegularOutput",
+      "position": [
+        2460,
+        520
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "=https://rxsync-chatwoot-7680ea-187-127-49-110.sslip.io/api/v1/accounts/{{ $('Webhook').first().json.body.account.id }}/conversations/{{ $('Webhook').first().json.body.conversation.id }}/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "content",
+              "value": "Não consegui responder agora. Mande a mensagem de novo daqui a um minuto."
+            },
+            {
+              "name": "message_type",
+              "value": "outgoing"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "B9FHiff3DGB4kklv",
+          "name": "Chatwoot - Bot Assistente RXSync"
+        }
+      }
+    },
+    {
       "id": "aea6169b-5986-403e-a17b-6f48459c1f29",
       "name": "Ver a resposta da IA",
       "type": "n8n-nodes-base.code",
@@ -6007,7 +6251,7 @@
     },
     {
       "parameters": {
-        "jsCode": "// DEC-349 (sql/192): o último ramo de cada gatilho (o n8n 1.x roda os ramos de cima para baixo, um inteiro antes do outro,\n// e para no erro). Devolve os nós que rodaram nesta execução: a rodada só conta para a falha aberta cujo nó está entre\n// eles (o caminho dela; o outro gatilho, outra ação do webhook ou o sub-workflow não fecham a falha de um caminho quebrado).\n// NOS: os nós que \"continuam se falhar\", [nó, saída de erro] (0 = o item com o campo error na saída normal; N = a saída de\n// erro N): se um deles falhou, a rodada não é sucesso. TODOS: os nós do workflow. As duas listas são geradas; o\n// verificar.mjs confere. PORTA: a chamada sem assinatura ou token certo nunca conta (DEC-119).\nconst NOS = [[\"Baixar áudio\",0],[\"Medir o áudio\",0],[\"Nomear o áudio\",0],[\"Transcrever áudio\",0],[\"Contar falhas da leitura\",0],[\"horarios_livres\",0],[\"criar_agendamento\",0],[\"cancelar_agendamento\",0],[\"ver_grade\",0],[\"confirmar_presenca\",0],[\"entrar_na_fila\",0],[\"aceitar_vaga\",0],[\"recusar_vaga\",0],[\"sair_da_fila\",0],[\"acionar_equipe\",0],[\"Avisar equipe no WhatsApp\",0],[\"Registrar na conversa\",0],[\"Notificar (aviso não chegou)\",0],[\"Uso do mês\",0],[\"Registrar uso\",0],[\"Notificar (franquia)\",0],[\"registrar_avaliacao\",0],[\"Gravar nota\",0],[\"Nota interna (avaliação)\",0],[\"Prioridade urgente\",0],[\"Avisar equipe (avaliação)\",0],[\"Baixar documento\",1],[\"Preparar leitura\",0],[\"Ler documento\",0],[\"Nota do documento\",0],[\"Guardar documento\",0],[\"Histórico do dono\",0],[\"Perguntar ao assistente do dono\",0],[\"Responder ao dono\",0],[\"Achar pacientes\",0],[\"Ler médicos\",0],[\"Buscar as anteriores\",0],[\"Buscar as mais antigas\",0],[\"perguntas_preconsulta\",0],[\"perguntas_vaga\",0],[\"nao_contatar\",0],[\"Registrar convite (avaliação)\",0],[\"Registrar mensagem da equipe\",0],[\"Registrar encaminhamento\",0],[\"Marcar que conversou\",0],[\"Consultas para pagar\",0],[\"Enviar link de pagamento\",0],[\"Marcar link enviado\",0],[\"Gerar cobranças no Asaas (32)\",0],[\"remarcar_agendamento\",0],[\"Assinatura vale?\",0],[\"Notificar (assinatura do Chatwoot)\",0],[\"Confirmar dono no Chatwoot\",0],[\"Marcar aviso do dono\",0],[\"Notificar (dono não confirmado)\",0],[\"Registrar chamado no painel\",0],[\"Fechar chamado respondido\",0],[\"horarios_reservio\",0],[\"marcar_reservio\",0],[\"remarcar_reservio\",0],[\"Notificar (Precisa de você)\",0],[\"Reservar mensagem\",0],[\"Buscar mensagem na Evolution\",0],[\"Arquivo para a equipe\",0],[\"Enviar recebi no Chatwoot\",0],[\"Notificar (arquivo para a equipe)\",0],[\"Avisar (conversa atribuída)\",0],[\"Guardar na espera\",0],[\"Conferir o go-live\",0],[\"Ler a conversa depois da espera\",0],[\"Juntar ao chamado aberto\",0],[\"Perguntar à IA\",1],[\"Registrar o uso (áudio)\",0],[\"Registrar o uso (documento)\",0],[\"Abrir chamado (IA sem resposta)\",0],[\"Notificar (IA sem resposta)\",0],[\"Buscar de novo na Evolution\",0],[\"Buscar conversa na Evolution\",0],[\"Abrir chamado (sem confirmação)\",0],[\"Notificar (sem confirmação)\",0],[\"Conferir o limite do dia (áudio)\",0],[\"Conferir o limite do dia\",0],[\"Avisar a pessoa (limite)\",0],[\"Notificar (limite do dia)\",0]];\nconst TODOS = [\"Webhook\",\"Mensagem nova do paciente?\",\"Enviar resposta no Chatwoot\",\"Ler cadastro\",\"Buscar FAQ\",\"Juntar FAQ\",\"Buscar histórico\",\"Montar\",\"Aguardar\",\"Conferir última\",\"Ainda vale?\",\"Buscar nicho\",\"Detectar áudio\",\"Tem áudio?\",\"Baixar áudio\",\"Medir o áudio\",\"Nomear o áudio\",\"Transcrever áudio\",\"Contar falhas da leitura\",\"Resultado: transcrição\",\"Resultado: texto normal\",\"Resolver mensagem\",\"Verificar silêncio humano\",\"horarios_livres\",\"criar_agendamento\",\"cancelar_agendamento\",\"ver_grade\",\"Conferir antes de enviar\",\"Ainda é a última?\",\"confirmar_presenca\",\"entrar_na_fila\",\"aceitar_vaga\",\"recusar_vaga\",\"sair_da_fila\",\"acionar_equipe\",\"Montar aviso da equipe\",\"Avisar equipe no WhatsApp\",\"Registrar na conversa\",\"Aviso chegou?\",\"Notificar (aviso não chegou)\",\"Responder à IA\",\"Uso do mês\",\"Dentro da franquia?\",\"Contar resposta\",\"Registrar uso\",\"Aviso de franquia\",\"Notificar (franquia)\",\"registrar_avaliacao\",\"Montar avaliação\",\"Gravar nota\",\"Classificar avaliação\",\"Nota baixa?\",\"Nota interna (avaliação)\",\"Prioridade urgente\",\"Avisar equipe (avaliação)\",\"Responder avaliação\",\"Tem documento?\",\"Cadastro (documento)\",\"Ler o documento?\",\"Vai ler?\",\"Baixar documento\",\"Preparar leitura\",\"Ler documento\",\"Extrair dados\",\"Nota do documento\",\"Guardar documento\",\"Resultado: documento\",\"Resultado: documento não lido\",\"É o dono?\",\"Falar com o assistente do dono?\",\"Histórico do dono\",\"Montar pedido do dono\",\"Perguntar ao assistente do dono\",\"Responder ao dono\",\"Achar pacientes\",\"Ler médicos\",\"Buscar as anteriores\",\"Buscar as mais antigas\",\"perguntas_preconsulta\",\"perguntas_vaga\",\"nao_contatar\",\"Registrar convite (avaliação)\",\"Mensagem da equipe?\",\"Registrar mensagem da equipe\",\"Registrar encaminhamento\",\"Marcar que conversou\",\"Consultas para pagar\",\"Montar mensagem de pagamento\",\"Enviar link de pagamento\",\"Marcar link enviado\",\"Tem cobrança do Asaas?\",\"Gerar cobranças no Asaas (32)\",\"remarcar_agendamento\",\"Conferir assinatura\",\"Assinatura vale?\",\"Seguir?\",\"Avisar (assinatura)?\",\"Notificar (assinatura do Chatwoot)\",\"Confirmar dono no Chatwoot\",\"Dono confirmado?\",\"É mesmo o dono?\",\"Avisar (dono)?\",\"Marcar aviso do dono\",\"Avisar hoje (dono)?\",\"Notificar (dono não confirmado)\",\"Pedir código (assistente do dono)\",\"Registrar chamado no painel\",\"Resposta da equipe?\",\"Fechar chamado respondido\",\"horarios_reservio\",\"marcar_reservio\",\"remarcar_reservio\",\"Chamado gravado?\",\"Notificar (Precisa de você)\",\"Reservar mensagem\",\"Mensagem inédita?\",\"Veio do WhatsApp?\",\"Buscar mensagem na Evolution\",\"Mensagem é nova?\",\"Só arquivo?\",\"Arquivo para a equipe\",\"Primeiro arquivo?\",\"Mandar o recebi?\",\"Responder o texto?\",\"Enviar recebi no Chatwoot\",\"Notificar (arquivo para a equipe)\",\"Chamado aberto agora?\",\"Preparar a resposta\",\"Repetiu a pergunta?\",\"Pedir outra resposta\",\"Juntar os balões\",\"Passar um balão por vez\",\"Esperar entre os balões\",\"Conversa atribuída?\",\"Avisar (conversa atribuída)\",\"Guardar na espera\",\"Esperar o go-live?\",\"Esperar 2 minutos\",\"Conferir o go-live\",\"Foi ao ar?\",\"Seguir esperando?\",\"Ler a conversa depois da espera\",\"Conversa livre depois da espera?\",\"Atribuída na espera?\",\"Juntar ao chamado aberto\",\"Já com a equipe?\",\"Responder à IA (detalhe juntado)\",\"Ferramenta da IA\",\"Qual ferramenta?\",\"Parar (ferramenta desconhecida)\",\"Montar as instruções\",\"Montar o pedido à IA\",\"Perguntar à IA\",\"Ver a resposta da IA\",\"A IA pediu ferramenta?\",\"Qual ferramenta a IA pediu?\",\"Devolver o resultado à IA\",\"Agente IA\",\"Responder sem gravar (teste)\",\"Registrar o uso (áudio)\",\"Registrar o uso (documento)\",\"Abrir chamado (IA sem resposta)\",\"Avisar a clínica agora?\",\"Notificar (IA sem resposta)\",\"Achou a mensagem?\",\"Esperar 3 segundos\",\"Buscar de novo na Evolution\",\"Buscar conversa na Evolution\",\"Separar as confirmadas\",\"Mensagem confirmada?\",\"Abrir chamado (sem confirmação)\",\"Avisar a clínica (sem confirmação)?\",\"Notificar (sem confirmação)\",\"Conferir o limite do dia (áudio)\",\"Pode transcrever?\",\"Conferir o limite do dia\",\"Dentro do limite do dia?\",\"Primeira vez no limite?\",\"Avisar a clínica (limite)?\",\"Avisar a pessoa (limite)\",\"Notificar (limite do dia)\"];\nconst PORTA = () => { try { return ((($('Assinatura vale?').first().json || {}).r) || {}).motivo === 'ok'; } catch (e) { return false; } };\nif (!PORTA()) return [];\nconst rodou = n => { try { return $(n).isExecuted === true; } catch (e) { return false; } };\nconst falhou = ([n, s]) => {\n  try {\n    const x = $(n);\n    if (!x.isExecuted) return false;\n    return s ? x.all(s).length > 0 : x.all().some(i => i && i.json && typeof i.json === 'object' && 'error' in i.json && Object.keys(i.json).length <= 3);\n  } catch (e) { return false; }\n};\nconst comErro = NOS.filter(falhou).map(([n]) => n);\nconst nos = TODOS.filter(n => rodou(n) && !comErro.includes(n));\nreturn [{ json: { workflow: $workflow.name, execucao: String($execution.id || ''), teve_erro: comErro.length > 0, nos: nos.concat(comErro) } }];"
+        "jsCode": "// DEC-349 (sql/192): o último ramo de cada gatilho (o n8n 1.x roda os ramos de cima para baixo, um inteiro antes do outro,\n// e para no erro). Devolve os nós que rodaram nesta execução: a rodada só conta para a falha aberta cujo nó está entre\n// eles (o caminho dela; o outro gatilho, outra ação do webhook ou o sub-workflow não fecham a falha de um caminho quebrado).\n// NOS: os nós que \"continuam se falhar\", [nó, saída de erro] (0 = o item com o campo error na saída normal; N = a saída de\n// erro N): se um deles falhou, a rodada não é sucesso. TODOS: os nós do workflow. As duas listas são geradas; o\n// verificar.mjs confere. PORTA: a chamada sem assinatura ou token certo nunca conta (DEC-119).\nconst NOS = [[\"Baixar áudio\",0],[\"Medir o áudio\",0],[\"Nomear o áudio\",0],[\"Transcrever áudio\",0],[\"Contar falhas da leitura\",0],[\"horarios_livres\",0],[\"criar_agendamento\",0],[\"cancelar_agendamento\",0],[\"ver_grade\",0],[\"confirmar_presenca\",0],[\"entrar_na_fila\",0],[\"aceitar_vaga\",0],[\"recusar_vaga\",0],[\"sair_da_fila\",0],[\"acionar_equipe\",0],[\"Avisar equipe no WhatsApp\",0],[\"Registrar na conversa\",0],[\"Notificar (aviso não chegou)\",0],[\"Uso do mês\",0],[\"Registrar uso\",0],[\"Notificar (franquia)\",0],[\"registrar_avaliacao\",0],[\"Gravar nota\",0],[\"Nota interna (avaliação)\",0],[\"Prioridade urgente\",0],[\"Avisar equipe (avaliação)\",0],[\"Baixar documento\",1],[\"Preparar leitura\",0],[\"Ler documento\",0],[\"Nota do documento\",0],[\"Guardar documento\",0],[\"Histórico do dono\",0],[\"Perguntar ao assistente do dono\",0],[\"Responder ao dono\",0],[\"Achar pacientes\",0],[\"Ler médicos\",0],[\"Buscar as anteriores\",0],[\"Buscar as mais antigas\",0],[\"perguntas_preconsulta\",0],[\"perguntas_vaga\",0],[\"nao_contatar\",0],[\"Registrar convite (avaliação)\",0],[\"Registrar mensagem da equipe\",0],[\"Pode explicar agora?\",0],[\"Mandar a explicação\",0],[\"Registrar encaminhamento\",0],[\"Marcar que conversou\",0],[\"Consultas para pagar\",0],[\"Enviar link de pagamento\",0],[\"Marcar link enviado\",0],[\"Gerar cobranças no Asaas (32)\",0],[\"remarcar_agendamento\",0],[\"Assinatura vale?\",0],[\"Notificar (assinatura do Chatwoot)\",0],[\"Confirmar dono no Chatwoot\",0],[\"Marcar aviso do dono\",0],[\"Notificar (dono não confirmado)\",0],[\"Registrar chamado no painel\",0],[\"Fechar chamado respondido\",0],[\"horarios_reservio\",0],[\"marcar_reservio\",0],[\"remarcar_reservio\",0],[\"Notificar (Precisa de você)\",0],[\"Reservar mensagem\",0],[\"Buscar mensagem na Evolution\",0],[\"Arquivo para a equipe\",0],[\"Enviar recebi no Chatwoot\",0],[\"Notificar (arquivo para a equipe)\",0],[\"Avisar (conversa atribuída)\",0],[\"Guardar na espera\",0],[\"Conferir o go-live\",0],[\"Ler a conversa depois da espera\",0],[\"Juntar ao chamado aberto\",0],[\"Perguntar à IA\",1],[\"Avisar quem testa\",0],[\"Registrar o uso (áudio)\",0],[\"Registrar o uso (documento)\",0],[\"Abrir chamado (IA sem resposta)\",0],[\"Notificar (IA sem resposta)\",0],[\"Buscar de novo na Evolution\",0],[\"Buscar conversa na Evolution\",0],[\"Abrir chamado (sem confirmação)\",0],[\"Notificar (sem confirmação)\",0],[\"Conferir o limite do dia (áudio)\",0],[\"Conferir o limite do dia\",0],[\"Avisar a pessoa (limite)\",0],[\"Notificar (limite do dia)\",0]];\nconst TODOS = [\"Webhook\",\"Mensagem nova do paciente?\",\"Enviar resposta no Chatwoot\",\"Ler cadastro\",\"Buscar FAQ\",\"Juntar FAQ\",\"Buscar histórico\",\"Montar\",\"Aguardar\",\"Conferir última\",\"Ainda vale?\",\"Buscar nicho\",\"Detectar áudio\",\"Tem áudio?\",\"Baixar áudio\",\"Medir o áudio\",\"Nomear o áudio\",\"Transcrever áudio\",\"Contar falhas da leitura\",\"Resultado: transcrição\",\"Resultado: texto normal\",\"Resolver mensagem\",\"Verificar silêncio humano\",\"horarios_livres\",\"criar_agendamento\",\"cancelar_agendamento\",\"ver_grade\",\"Conferir antes de enviar\",\"Ainda é a última?\",\"confirmar_presenca\",\"entrar_na_fila\",\"aceitar_vaga\",\"recusar_vaga\",\"sair_da_fila\",\"acionar_equipe\",\"Montar aviso da equipe\",\"Avisar equipe no WhatsApp\",\"Registrar na conversa\",\"Aviso chegou?\",\"Notificar (aviso não chegou)\",\"Responder à IA\",\"Uso do mês\",\"Dentro da franquia?\",\"Contar resposta\",\"Registrar uso\",\"Aviso de franquia\",\"Notificar (franquia)\",\"registrar_avaliacao\",\"Montar avaliação\",\"Gravar nota\",\"Classificar avaliação\",\"Nota baixa?\",\"Nota interna (avaliação)\",\"Prioridade urgente\",\"Avisar equipe (avaliação)\",\"Responder avaliação\",\"Tem documento?\",\"Cadastro (documento)\",\"Ler o documento?\",\"Vai ler?\",\"Baixar documento\",\"Preparar leitura\",\"Ler documento\",\"Extrair dados\",\"Nota do documento\",\"Guardar documento\",\"Resultado: documento\",\"Resultado: documento não lido\",\"É o dono?\",\"Falar com o assistente do dono?\",\"Histórico do dono\",\"Montar pedido do dono\",\"Perguntar ao assistente do dono\",\"Responder ao dono\",\"Achar pacientes\",\"Ler médicos\",\"Buscar as anteriores\",\"Buscar as mais antigas\",\"perguntas_preconsulta\",\"perguntas_vaga\",\"nao_contatar\",\"Registrar convite (avaliação)\",\"Mensagem da equipe?\",\"Registrar mensagem da equipe\",\"Ficou em silêncio?\",\"Explicar o silêncio?\",\"Pode explicar agora?\",\"Ainda não explicou?\",\"Mandar a explicação\",\"Registrar encaminhamento\",\"Marcar que conversou\",\"Consultas para pagar\",\"Montar mensagem de pagamento\",\"Enviar link de pagamento\",\"Marcar link enviado\",\"Tem cobrança do Asaas?\",\"Gerar cobranças no Asaas (32)\",\"remarcar_agendamento\",\"Conferir assinatura\",\"Assinatura vale?\",\"Seguir?\",\"Avisar (assinatura)?\",\"Notificar (assinatura do Chatwoot)\",\"Confirmar dono no Chatwoot\",\"Dono confirmado?\",\"É mesmo o dono?\",\"Avisar (dono)?\",\"Marcar aviso do dono\",\"Avisar hoje (dono)?\",\"Notificar (dono não confirmado)\",\"Pedir código (assistente do dono)\",\"Registrar chamado no painel\",\"Resposta da equipe?\",\"Fechar chamado respondido\",\"horarios_reservio\",\"marcar_reservio\",\"remarcar_reservio\",\"Chamado gravado?\",\"Notificar (Precisa de você)\",\"Reservar mensagem\",\"Mensagem inédita?\",\"Veio do WhatsApp?\",\"Buscar mensagem na Evolution\",\"Mensagem é nova?\",\"Só arquivo?\",\"Arquivo para a equipe\",\"Primeiro arquivo?\",\"Mandar o recebi?\",\"Responder o texto?\",\"Enviar recebi no Chatwoot\",\"Notificar (arquivo para a equipe)\",\"Chamado aberto agora?\",\"Preparar a resposta\",\"Repetiu a pergunta?\",\"Pedir outra resposta\",\"Juntar os balões\",\"Passar um balão por vez\",\"Esperar entre os balões\",\"Conversa atribuída?\",\"Avisar (conversa atribuída)\",\"Guardar na espera\",\"Esperar o go-live?\",\"Esperar 2 minutos\",\"Conferir o go-live\",\"Foi ao ar?\",\"Seguir esperando?\",\"Ler a conversa depois da espera\",\"Conversa livre depois da espera?\",\"Atribuída na espera?\",\"Juntar ao chamado aberto\",\"Já com a equipe?\",\"Responder à IA (detalhe juntado)\",\"Ferramenta da IA\",\"Qual ferramenta?\",\"Parar (ferramenta desconhecida)\",\"Montar as instruções\",\"Montar o pedido à IA\",\"Perguntar à IA\",\"Falhou no teste?\",\"Avisar quem testa\",\"Ver a resposta da IA\",\"A IA pediu ferramenta?\",\"Qual ferramenta a IA pediu?\",\"Devolver o resultado à IA\",\"Agente IA\",\"Responder sem gravar (teste)\",\"Registrar o uso (áudio)\",\"Registrar o uso (documento)\",\"Abrir chamado (IA sem resposta)\",\"Avisar a clínica agora?\",\"Notificar (IA sem resposta)\",\"Achou a mensagem?\",\"Esperar 3 segundos\",\"Buscar de novo na Evolution\",\"Buscar conversa na Evolution\",\"Separar as confirmadas\",\"Mensagem confirmada?\",\"Abrir chamado (sem confirmação)\",\"Avisar a clínica (sem confirmação)?\",\"Notificar (sem confirmação)\",\"Conferir o limite do dia (áudio)\",\"Pode transcrever?\",\"Conferir o limite do dia\",\"Dentro do limite do dia?\",\"Primeira vez no limite?\",\"Avisar a clínica (limite)?\",\"Avisar a pessoa (limite)\",\"Notificar (limite do dia)\"];\nconst PORTA = () => { try { return ((($('Assinatura vale?').first().json || {}).r) || {}).motivo === 'ok'; } catch (e) { return false; } };\nif (!PORTA()) return [];\nconst rodou = n => { try { return $(n).isExecuted === true; } catch (e) { return false; } };\nconst falhou = ([n, s]) => {\n  try {\n    const x = $(n);\n    if (!x.isExecuted) return false;\n    return s ? x.all(s).length > 0 : x.all().some(i => i && i.json && typeof i.json === 'object' && 'error' in i.json && Object.keys(i.json).length <= 3);\n  } catch (e) { return false; }\n};\nconst comErro = NOS.filter(falhou).map(([n]) => n);\nconst nos = TODOS.filter(n => rodou(n) && !comErro.includes(n));\nreturn [{ json: { workflow: $workflow.name, execucao: String($execution.id || ''), teve_erro: comErro.length > 0, nos: nos.concat(comErro) } }];"
       },
       "id": "a066f164-1d56-5eb6-9527-41195746bb2f",
       "name": "Conferir erros da rodada",
@@ -7478,7 +7722,7 @@
       "main": [
         [
           {
-            "node": "Falar com o assistente do dono?",
+            "node": "Ficou em silêncio?",
             "type": "main",
             "index": 0
           }
@@ -7574,6 +7818,11 @@
         [
           {
             "node": "Registrar mensagem da equipe",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Explicar o silêncio?",
             "type": "main",
             "index": 0
           }
@@ -8337,6 +8586,11 @@
         ],
         [
           {
+            "node": "Falhou no teste?",
+            "type": "main",
+            "index": 0
+          },
+          {
             "node": "Abrir chamado (IA sem resposta)",
             "type": "main",
             "index": 0
@@ -9030,6 +9284,71 @@
             "index": 0
           }
         ]
+      ]
+    },
+    "Ficou em silêncio?": {
+      "main": [
+        [
+          {
+            "node": "Pode explicar agora?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Falar com o assistente do dono?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Explicar o silêncio?": {
+      "main": [
+        [
+          {
+            "node": "Pode explicar agora?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Pode explicar agora?": {
+      "main": [
+        [
+          {
+            "node": "Ainda não explicou?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ainda não explicou?": {
+      "main": [
+        [
+          {
+            "node": "Mandar a explicação",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Falhou no teste?": {
+      "main": [
+        [
+          {
+            "node": "Avisar quem testa",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
       ]
     }
   },

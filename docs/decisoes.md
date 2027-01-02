@@ -42,6 +42,7 @@ Os últimos números, cada um com o seu SQL: a DEC-520 (o mínimo de avisos ao J
 | Nº | Assunto | Situação | Código antigo |
 |---|---|---|---|
 | **Jeito de trabalhar** | | | |
+| [DEC-586](#dec-586) | O silêncio que a clínica encontra ao testar se explica: uma frase fixa ao celular dos avisos e ao número autorizado (até 1 a cada 7 dias), e a falha da IA no teste do painel | vigente | DEC-446, DEC-493 e DEC-498 (completa) |
 | [DEC-605](#dec-605) | O site compara a RXSync com outras empresas pelo nome, só com o que elas publicam, com link e data (guia 17) | vigente | DEC-029 e DEC-172 (em parte) |
 | [DEC-595](#dec-595) | Quem a equipe marcou como "Faltou" não recebe a pesquisa, o convite do Google nem o aviso de retorno daquela consulta | vigente | DEC-025 a DEC-027 (completa) |
 | [DEC-585](#dec-585) | A assistente da clínica lembra da conversa de agora inteira (até 60 mensagens do Chatwoot e 8 mil letras), e não só dos 10 últimos balões | vigente | DEC-575 (completa) |
@@ -639,6 +640,23 @@ Onde foi parar cada código usado antes deste registro.
 ---
 
 ## Jeito de trabalhar
+
+### DEC-586
+**O silêncio que a clínica encontra ao testar se explica**
+- **Data:** 01/01/2027.
+- **Contexto:** a clínica que testa do próprio celular não recebe nada se ele é o que recebe os avisos ([DEC-446](#dec-446)) ou um número autorizado na assistente de gestão ([DEC-498](#dec-498)), e conclui que ela não funciona. O aviso escrito só serve a quem o leu antes. No teste do painel, a falha da IA também terminava sem nada na tela.
+- **Decisão** (10, sem SQL):
+  - **o celular dos avisos** recebe uma frase fixa: por que ela não responde ali, e que o teste é de outro celular. Não sai se um aviso ou uma pessoa da clínica escreveu a ele nas últimas 12 horas, nem com um "Precisa de você" aberto nesse tempo;
+  - **o número autorizado**, só no primeiro contato e sem ter chamado o assistente, recebe a frase que diz como chamar e como testar;
+  - **no máximo uma vez a cada 7 dias por conversa** (`avisos_internos_dia`, assunto `explicar_silencio:clínica:conversa`). Na dúvida ou na falha de uma leitura, silêncio;
+  - **os "Números que ela não responde"** seguem em silêncio total, mesmo que um deles também receba os avisos: são de quem a clínica não quer que receba nada;
+  - **no teste do painel**, se a IA falhar, sai "Não consegui responder agora. Mande a mensagem de novo daqui a um minuto.". Com o paciente nada muda: ela chama a clínica ([DEC-493](#dec-493)).
+- **Por quê:** o primeiro teste decide se a clínica fica. A frase é fixa: não gasta IA e não conta no limite nem na franquia.
+- **Descartado:** a assistente atender esses números (conversaria com quem cuida de uma urgência, DEC-446), e explicar a cada mensagem.
+- **Substitui:** nenhuma; completa a DEC-446, a DEC-493 e a DEC-498.
+- **Situação:** vigente.
+- **Código antigo:** não tem.
+- **Origem:** o levantamento da assistente de 01/01/2027, com o ok do Jean no mesmo dia.
 
 ### DEC-605
 **O site compara a RXSync com outras empresas pelo nome, só com o que elas publicam**
