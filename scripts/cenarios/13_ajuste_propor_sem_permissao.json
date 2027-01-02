@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 13 (DEC-209, Termos 7.10): com \"O assistente pode fazer alterações\" desligado, propor_ajuste é recusado (a leitura continua). Esperado: a mensagem com Conta › Assistente de gestão; nenhuma proposta. (antes: psql -f scripts/cenarios/29_painel_dados.sql -f scripts/cenarios/13_ajustes_dados.sql -c \"UPDATE cadastro SET dono_pode_editar = '' WHERE cliente_id = 'CLI-PNL-A'\")",
+  "_sobre": "Workflow 13 (DEC-209, Termos 7.10): com \"Pode fazer alterações\" desligado, propor_ajuste é recusado (a leitura continua). Esperado: a mensagem com Conta › Assistente de gestão; nenhuma proposta. (antes: psql -f scripts/cenarios/29_painel_dados.sql -f scripts/cenarios/13_ajustes_dados.sql -c \"UPDATE cadastro SET dono_pode_editar = '' WHERE cliente_id = 'CLI-PNL-A'\")",
   "inicio": "Ferramenta do assistente",
   "itens": [
     {
