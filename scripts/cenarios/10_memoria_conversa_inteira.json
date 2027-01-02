@@ -1,0 +1,252 @@
+{
+  "_sobre": "Workflow 10, Montar (DEC-585): a conversa de agora tem mais de 10 balões e duas páginas do Chatwoot. Esperado: o que a pessoa disse no começo (o nome, a alergia, \"só à tarde\") chega à IA, uma vez só; o registro automático do Chatwoot e a mensagem que a Evolution não confirma ficam de fora, também na página de antes. Dados inventados. (antes: psql -f scripts/cenarios/12_reservio_dados.sql)",
+  "inicio": "Montar",
+  "itens": [
+    {}
+  ],
+  "ate": "Montar",
+  "fixos": {
+    "Ler cadastro": [
+      {
+        "cliente_id": "rsv-cli",
+        "fuso_horario": "America/Sao_Paulo",
+        "func_agendamento": "SIM",
+        "func_feriados": "NAO",
+        "func_briefing": "SIM",
+        "recursos": {
+          "medicos": true,
+          "empilhamento": true,
+          "preconsulta": true
+        },
+        "plano": "Gestao",
+        "func_medicos": "SIM",
+        "reservio": {
+          "estado": "desligado",
+          "servicos": [],
+          "profissionais": []
+        },
+        "func_empilhamento": "SIM",
+        "func_preconsulta": "SIM"
+      }
+    ],
+    "Webhook": [
+      {
+        "body": {
+          "conversation": {
+            "id": 1,
+            "meta": {
+              "sender": {
+                "phone_number": "+5548977776666"
+              }
+            }
+          }
+        }
+      }
+    ],
+    "Verificar silêncio humano": [
+      {
+        "payload": [
+          {
+            "id": 105,
+            "message_type": 1,
+            "private": false,
+            "created_at": "@EPOCHH-1@",
+            "content": "Certo, primeira consulta.",
+            "sender": {
+              "type": "user",
+              "name": "Assistente RXSync"
+            }
+          },
+          {
+            "id": 106,
+            "message_type": 1,
+            "private": false,
+            "created_at": "@EPOCHH-1@",
+            "content": "Temos terça e quinta.",
+            "sender": {
+              "type": "user",
+              "name": "Assistente RXSync"
+            }
+          },
+          {
+            "id": 107,
+            "message_type": 1,
+            "private": false,
+            "created_at": "@EPOCHH-1@",
+            "content": "Qual dia fica melhor?",
+            "sender": {
+              "type": "user",
+              "name": "Assistente RXSync"
+            }
+          },
+          {
+            "id": 108,
+            "message_type": 0,
+            "private": false,
+            "created_at": "@EPOCHH-1@",
+            "content": "quinta"
+          },
+          {
+            "id": 109,
+            "message_type": 1,
+            "private": false,
+            "created_at": "@EPOCHH-1@",
+            "content": "Na quinta tenho 14h e 15h30.",
+            "sender": {
+              "type": "user",
+              "name": "Assistente RXSync"
+            }
+          },
+          {
+            "id": 110,
+            "message_type": 1,
+            "private": false,
+            "created_at": "@EPOCHH-1@",
+            "content": "O endereço é Rua do Exemplo, 100.",
+            "sender": {
+              "type": "user",
+              "name": "Assistente RXSync"
+            }
+          },
+          {
+            "id": 111,
+            "message_type": 1,
+            "private": false,
+            "created_at": "@EPOCHH-1@",
+            "content": "Qual horário você prefere?",
+            "sender": {
+              "type": "user",
+              "name": "Assistente RXSync"
+            }
+          },
+          {
+            "id": 112,
+            "message_type": 0,
+            "private": false,
+            "created_at": "@EPOCHH-1@",
+            "content": "14h"
+          }
+        ]
+      }
+    ],
+    "Resolver mensagem": [
+      {
+        "mensagem_final": "14h"
+      }
+    ],
+    "Juntar FAQ": [
+      {
+        "faq": ""
+      }
+    ],
+    "Achar pacientes": [
+      {
+        "payload": []
+      }
+    ],
+    "Ler médicos": [
+      {}
+    ],
+    "Buscar as anteriores": [
+      {
+        "payload": [
+          {
+            "id": 98,
+            "message_type": 0,
+            "private": false,
+            "created_at": "@EPOCHH-1@",
+            "content": "Mensagem que a Evolution nao confirma",
+            "source_id": "WAID:FALSA1"
+          },
+          {
+            "id": 99,
+            "message_type": 2,
+            "private": false,
+            "created_at": "@EPOCHH-1@",
+            "content": "Conversa atribuída automaticamente"
+          },
+          {
+            "id": 100,
+            "message_type": 0,
+            "private": false,
+            "created_at": "@EPOCHH-1@",
+            "content": "Oi, quero marcar para a minha mãe, Joana Exemplo. Ela é alérgica a dipirona e só pode à tarde"
+          },
+          {
+            "id": 101,
+            "message_type": 1,
+            "private": false,
+            "created_at": "@EPOCHH-1@",
+            "content": "Oi, aqui é a Rúbia, assistente virtual do consultório.",
+            "sender": {
+              "type": "user",
+              "name": "Assistente RXSync"
+            }
+          },
+          {
+            "id": 102,
+            "message_type": 1,
+            "private": false,
+            "created_at": "@EPOCHH-1@",
+            "content": "Claro, marco para a sua mãe.",
+            "sender": {
+              "type": "user",
+              "name": "Assistente RXSync"
+            }
+          },
+          {
+            "id": 103,
+            "message_type": 1,
+            "private": false,
+            "created_at": "@EPOCHH-1@",
+            "content": "É a primeira vez dela aqui?",
+            "sender": {
+              "type": "user",
+              "name": "Assistente RXSync"
+            }
+          },
+          {
+            "id": 104,
+            "message_type": 0,
+            "private": false,
+            "created_at": "@EPOCHH-1@",
+            "content": "é sim"
+          },
+          {
+            "id": 105,
+            "message_type": 1,
+            "private": false,
+            "created_at": "@EPOCHH-1@",
+            "content": "Certo, primeira consulta.",
+            "sender": {
+              "type": "user",
+              "name": "Assistente RXSync"
+            }
+          }
+        ]
+      }
+    ],
+    "Buscar as mais antigas": [
+      {
+        "payload": []
+      }
+    ],
+    "Separar as confirmadas": [
+      {
+        "ids": [
+          "OUTRA"
+        ],
+        "desde": 1000
+      }
+    ]
+  },
+  "_espera": [
+    "\"historico\":\"Cliente: Oi, quero marcar para a minha mãe, Joana Exemplo. Ela é alérgica a dipirona e só pode à tarde\\nAssistente: Oi, aqui é a Rúbia",
+    "Assistente: Certo, primeira consulta.\\nAssistente: Temos terça e quinta."
+  ],
+  "_nao_espera": [
+    "nao confirma",
+    "atribuída automaticamente",
+    "Assistente: Certo, primeira consulta.\\nAssistente: Certo, primeira consulta."
+  ]
+}

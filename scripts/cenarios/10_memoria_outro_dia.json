@@ -1,0 +1,203 @@
+{
+  "_sobre": "Workflow 10, Montar (DEC-585): a pessoa volta três dias depois. Esperado: só as 6 últimas mensagens do outro dia chegam à IA, separadas da conversa de agora; a leitura das páginas de antes falhou, e a conversa segue com a primeira página. Dados inventados. (antes: psql -f scripts/cenarios/12_reservio_dados.sql)",
+  "inicio": "Montar",
+  "itens": [
+    {}
+  ],
+  "ate": "Montar",
+  "fixos": {
+    "Ler cadastro": [
+      {
+        "cliente_id": "rsv-cli",
+        "fuso_horario": "America/Sao_Paulo",
+        "func_agendamento": "SIM",
+        "func_feriados": "NAO",
+        "func_briefing": "SIM",
+        "recursos": {
+          "medicos": true,
+          "empilhamento": true,
+          "preconsulta": true
+        },
+        "plano": "Gestao",
+        "func_medicos": "SIM",
+        "reservio": {
+          "estado": "desligado",
+          "servicos": [],
+          "profissionais": []
+        },
+        "func_empilhamento": "SIM",
+        "func_preconsulta": "SIM"
+      }
+    ],
+    "Webhook": [
+      {
+        "body": {
+          "conversation": {
+            "id": 1,
+            "meta": {
+              "sender": {
+                "phone_number": "+5548977776666"
+              }
+            }
+          }
+        }
+      }
+    ],
+    "Verificar silêncio humano": [
+      {
+        "payload": [
+          {
+            "id": 10,
+            "message_type": 0,
+            "private": false,
+            "created_at": "@EPOCHH-72@",
+            "content": "fala antiga 00"
+          },
+          {
+            "id": 11,
+            "message_type": 1,
+            "private": false,
+            "created_at": "@EPOCHH-72@",
+            "content": "fala antiga 01",
+            "sender": {
+              "type": "user",
+              "name": "Assistente RXSync"
+            }
+          },
+          {
+            "id": 12,
+            "message_type": 0,
+            "private": false,
+            "created_at": "@EPOCHH-72@",
+            "content": "fala antiga 02"
+          },
+          {
+            "id": 13,
+            "message_type": 1,
+            "private": false,
+            "created_at": "@EPOCHH-72@",
+            "content": "fala antiga 03",
+            "sender": {
+              "type": "user",
+              "name": "Assistente RXSync"
+            }
+          },
+          {
+            "id": 14,
+            "message_type": 0,
+            "private": false,
+            "created_at": "@EPOCHH-72@",
+            "content": "fala antiga 04"
+          },
+          {
+            "id": 15,
+            "message_type": 1,
+            "private": false,
+            "created_at": "@EPOCHH-72@",
+            "content": "fala antiga 05",
+            "sender": {
+              "type": "user",
+              "name": "Assistente RXSync"
+            }
+          },
+          {
+            "id": 16,
+            "message_type": 0,
+            "private": false,
+            "created_at": "@EPOCHH-72@",
+            "content": "fala antiga 06"
+          },
+          {
+            "id": 17,
+            "message_type": 1,
+            "private": false,
+            "created_at": "@EPOCHH-72@",
+            "content": "fala antiga 07",
+            "sender": {
+              "type": "user",
+              "name": "Assistente RXSync"
+            }
+          },
+          {
+            "id": 18,
+            "message_type": 0,
+            "private": false,
+            "created_at": "@EPOCHH-72@",
+            "content": "fala antiga 08"
+          },
+          {
+            "id": 19,
+            "message_type": 1,
+            "private": false,
+            "created_at": "@EPOCHH-72@",
+            "content": "fala antiga 09",
+            "sender": {
+              "type": "user",
+              "name": "Assistente RXSync"
+            }
+          },
+          {
+            "id": 50,
+            "message_type": 0,
+            "private": false,
+            "created_at": "@EPOCHH-1@",
+            "content": "Oi, voltei"
+          },
+          {
+            "id": 51,
+            "message_type": 1,
+            "private": false,
+            "created_at": "@EPOCHH-1@",
+            "content": "Oi, aqui é a Rúbia. Como posso ajudar?",
+            "sender": {
+              "type": "user",
+              "name": "Assistente RXSync"
+            }
+          },
+          {
+            "id": 52,
+            "message_type": 0,
+            "private": false,
+            "created_at": "@EPOCHH-1@",
+            "content": "Quero remarcar"
+          }
+        ]
+      }
+    ],
+    "Resolver mensagem": [
+      {
+        "mensagem_final": "Quero remarcar"
+      }
+    ],
+    "Juntar FAQ": [
+      {
+        "faq": ""
+      }
+    ],
+    "Achar pacientes": [
+      {
+        "payload": []
+      }
+    ],
+    "Ler médicos": [
+      {}
+    ],
+    "Buscar as anteriores": [
+      {
+        "error": "timeout"
+      }
+    ],
+    "Buscar as mais antigas": [
+      {
+        "error": "timeout"
+      }
+    ]
+  },
+  "_espera": [
+    "(mensagens de outro dia:)\\nCliente: fala antiga 04",
+    "Assistente: fala antiga 09\\n(a conversa de agora:)\\nCliente: Oi, voltei\\nAssistente: Oi, aqui é a Rúbia. Como posso ajudar?\""
+  ],
+  "_nao_espera": [
+    "fala antiga 03"
+  ]
+}
