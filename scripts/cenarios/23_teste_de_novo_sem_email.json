@@ -1,0 +1,13 @@
+{
+  "_sobre": "Workflow 23 (DEC-620): a clínica abre de novo a conversa de teste que já existe. Esperado: a resposta com o mesmo link, sem outro e-mail nem outro aviso. (antes: psql -f scripts/cenarios/23_conexao_dados.sql -c \"UPDATE cadastro SET inbox_id_teste = '991', website_token = 'tokInventado991' WHERE cliente_id = 'CLI-CNX-VIVO'\")",
+  "_sessao": "CLI-CNX-VIVO",
+  "inicio": "Webhook",
+  "seguir": true,
+  "mostrar_corpo_http": true,
+  "itens": [
+    { "body": { "acao": "testar" }, "headers": { "x-rxsync-origem": "rxsync-site-2026", "x-real-ip": "10.0.0.1", "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000" } }
+  ],
+  "simular": { "Conferir inbox de teste": [{ "id": 991, "website_token": "tokInventado991" }] },
+  "_espera": ["teste.html?token=tokInventado991", "A conversa de teste está pronta."],
+  "_nao_espera": ["Seu ambiente de teste está pronto", "api.resend.com", "Ambiente de teste criado automaticamente"]
+}
