@@ -152,7 +152,7 @@ Em negrito, no começo do "O que faz", o lugar no painel novo (conferido no cód
 | 3.16 | Marcar como vista / paga | **A consulta (abrir marca como vista; "Marcar como não vista" desfaz).** | `agenda_visto`, `agenda_visto_desfazer` (`sql/066`), `agenda_pago` | dono, equipe | todos | ✅ | DEC-091, DEC-170 |
 | 3.17 | Cancelar, desfazer o cancelamento, excluir, excluir canceladas | **A consulta; na Agenda, o filtro Canceladas.** O cancelamento vira vaga para a fila e pode levar um motivo (opcional, lista curta e "outro", `sql/075`); "Desfazer o cancelamento" só com o horário livre, no futuro e sem a vaga oferecida (`sql/066`) | `agenda_cancelar`, `agenda_cancelar_desfazer`, `agenda_excluir*` | dono, equipe | todos | ✅ | DEC-170 |
 | 3.16b | Ver a conversa da consulta | **A consulta › "Ver a conversa".** Só leitura: as últimas 20 mensagens com a assistente e a equipe, lidas no Chatwoot na hora (sem cópia no banco), sem as notas internas e só da caixa da clínica | `agenda_conversa` (24, `sql/077`) | dono, equipe | todos | ✅ | — |
-| 3.17b | "Chegou" e "Faltou" | **A consulta que já começou.** Um toque; marcado, "Desmarcar". Só registro da clínica: nada vai ao paciente. Libera a taxa de faltas em Resultados | `agenda_comparecimento` (`sql/075`) | dono, equipe | todos | ✅ | — |
+| 3.17b | "Chegou" e "Faltou" | **A consulta que já começou.** Um toque; marcado, "Desmarcar". Nada vai ao paciente. Quem faltou não recebe a pesquisa nem o convite do Google, e a falta não conta para o retorno (DEC-595). Libera a taxa de faltas em Resultados | `agenda_comparecimento` (`sql/075`) | dono, equipe | todos | ✅ | — |
 | 3.18 | Exportar para Google Agenda, Outlook ou iPhone | **Agenda › ⋯ Mais.** Arquivo montado no aparelho | `agenda_listar` | dono, equipe | todos | ✅ | — |
 | 3.19 | Horários de atendimento (a grade da clínica) | **Agenda › Ajustes da agenda › Horários de atendimento.** | `agenda_grade_listar`, `agenda_grade_salvar` | dono, equipe | todos | ✅ | — |
 | 3.20 | Regras da agenda | **Agenda › Ajustes da agenda › Regras da agenda.** Duração, intervalo, antecedência, janela, fuso | `salvar` | dono, equipe | todos | ✅ | DEC-122 |
@@ -263,7 +263,7 @@ Em negrito, no começo do "O que faz", o lugar no painel novo (conferido no cód
 | 4.24 | Lembretes de consulta | Horários da clínica, 3 tentativas | 11 · `lembrete_tentativas` | paciente | todos | 🔘 (`func_lembretes`, entra SIM) | DEC-123 |
 | 4.25 | Link no lembrete | Consulta não paga | 11 | paciente | todos | 🔘 (`pagamento_no_lembrete`) | DEC-091 |
 | 4.26 | Oferta de vaga da fila | 1 hora por pessoa; modo médicos | 11 | paciente | Gestão | 🔘 (`func_fila`) | DEC-123 |
-| 4.27 | Pesquisa de satisfação (envio) | `pesquisa_horas` depois, 1 a cada 30 dias | 11 | paciente | Gestão | 🔘 | DEC-025 |
+| 4.27 | Pesquisa de satisfação (envio) | `pesquisa_horas` depois, 1 a cada 30 dias; quem faltou não recebe (DEC-595) | 11 | paciente | Gestão | 🔘 | DEC-025 |
 | 4.28 | Aviso de retorno vencido | Uma vez por consulta | 14 | paciente | Gestão | 🔘 (`func_retorno`) | DEC-022, DEC-027 |
 | 4.29 | Convite para quem sumiu | Para depois de 2 sem resposta | 14 | paciente | Gestão | 🔘 (`func_reativacao`) | DEC-022 |
 | 4.30 | Convite do Google para quem não respondeu | 2 dias depois, 1 por ano | 14 | paciente | Gestão | 🔘 | DEC-026 |
