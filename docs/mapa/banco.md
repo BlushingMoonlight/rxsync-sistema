@@ -1102,7 +1102,7 @@ Registro e limite (`sql/199`, DEC-357): a `leitura_registro` guarda cada consult
 ### O contratar e o primeiro acesso (sql/138, DEC-285)
 
 - Novas: a `rx_politica_vigente` (a versão da Política que o contratar manda e as aceitas; no 138, a v29 e a v30; desde o
-  `sql/210`, DEC-394, a v38 e a v39; desde o `sql/230`, DEC-418, a v40 e a v41; desde o `sql/265`, DEC-475, a v41 e a v42; desde o `sql/276`, DEC-487, a v42 e a v43; desde o `sql/284`, DEC-494, a v43 e a v44; desde o `sql/305`, DEC-528, a v44 e a v45; desde o `sql/310`, DEC-534, da v44 à v46; desde o `sql/315`, DEC-539, da v44 à v47; desde o `sql/330`, DEC-561, da v44 à v48) e a
+  `sql/210`, DEC-394, a v38 e a v39; desde o `sql/230`, DEC-418, a v40 e a v41; desde o `sql/265`, DEC-475, a v41 e a v42; desde o `sql/276`, DEC-487, a v42 e a v43; desde o `sql/284`, DEC-494, a v43 e a v44; desde o `sql/305`, DEC-528, a v44 e a v45; desde o `sql/310`, DEC-534, da v44 à v46; desde o `sql/315`, DEC-539, da v44 à v47; desde o `sql/330`, DEC-561, da v44 à v48; desde o `sql/377`, DEC-607, da v46 à v49) e a
   `rx_painel_primeiro` (o passo do primeiro acesso: `clinica`, `whatsapp` ou vazio, só para a conta criada pelo
   contratar e antes do go-live).
 - Refeitas: a `rx_conta_pedir` (a partir do 136, a Política pela `rx_politica_vigente`) e a `rx_painel_termos` (a
@@ -1399,7 +1399,7 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-331](../decisoes.md#dec-331) · Conectou, responde (`sql/177`): `cadastro.pausa_conexao_em` (a parada pela desconexão, a única que a reconexão desfaz) e `cadastro.pausa_central_em` (a pausa de propósito da RXSync; no Merge, a das clínicas no ar paradas); a `rx_assistente_conexao_lote` na vigia do 23; a `rx_painel_pausa` com o motivo "desconectado"; a `rx_espera_guardar` com a mensagem da reconexão.
 - [DEC-317](../decisoes.md#dec-317) · A pausa a pedido no `cadastro` (`pausa_pedido_em`, `sql/165`): a clínica retoma pelo painel a pausa que a Central fez a pedido dela; a regra única na `rx_painel_pode_retomar`
 - [DEC-606](../decisoes.md#dec-606) · `sql/376`: a `rx_ia_escolher` devolve o modelo do Claude e o outro, de reserva; a marca "o Claude parou" e o texto do aviso
-- [DEC-607](../decisoes.md#dec-607) · `sql/377`: o mini teste no Claude Haiku 5.5
+- [DEC-607](../decisoes.md#dec-607) · `sql/377`: o mini teste no Claude Haiku 5.5 e a Política v49 na `rx_politica_vigente`
 - [DEC-309](../decisoes.md#dec-309) · `sql/156`: o consumo do cache de prompt da OpenAI na `central_ia_pedidos` (e no `central_registro.detalhe` da pergunta) e no `mini_teste`, só números
 - [DEC-303](../decisoes.md#dec-303) · `sql/153`: as `retomada_*` e as `rx_retomada_*` (a retomada do cadastro por e-mail, o CP-6), desligadas
 - [DEC-304](../decisoes.md#dec-304) · `sql/155`: a `cadastro_marcos`, os gatilhos e a `rx_central_cadastro_medicao` (a medição do cadastro progressivo em Crescimento, o CP-7)
