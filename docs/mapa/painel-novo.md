@@ -234,7 +234,7 @@ Todos saem pelo Resend. A entrega 5 muda só o visual (P12, onda 6) e o texto, c
 | 21 | Falta pouco, (representante) — configure sua assistente (no teste e no contratado; o assunto antigo "Falta pouco para a sua assistente ir ao ar" é o do 25, contrato pago e parado) | link do onboarding | — |
 | 24, Central (04) | Seu link para conectar o WhatsApp — RXSync | link de conexão novo (antes do go-live) | — |
 | 23 | Sua assistente está no ar — (clínica) | go-live | **sim** (como testar de outro celular e a pausa de 12 horas, DEC-443; "Entrar no painel"; no teste, cita Conta › Plano e pagamento desde a entrega 5; o botão de reconectar com o nome de verdade, "Reconectar ou trocar o número", desde o pente fino da camada 4, T-04) |
-| 23 | Seu ambiente de teste está pronto — (clínica) | teste grátis no ar | — |
+| 23 | Seu ambiente de teste está pronto — (clínica) | a primeira vez que a clínica abre o "Testar a assistente" (DEC-620) | — |
 | 29 | Código para entrar no painel — (clínica) | entrar, criar ou trocar a senha | — |
 | 29 | Senha do painel criada (ou trocada) — (clínica) | criar ou trocar a senha | **sim** |
 | 29 | Novo acesso ao painel — (clínica) | entrada nova | — |
@@ -1053,6 +1053,7 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-243](../decisoes.md#dec-243) · O código do WhatsApp que não vem: a tela espera uns 45 segundos, avisa a RXSync e diz à clínica o que fazer
 - [DEC-283](../decisoes.md#dec-283) · Conta › Plano e pagamento › "Escolher o plano" (o D6 do cadastro progressivo): a conta em teste sem plano escolhe o plano e passa os dados de quem paga; a cobrança pelo 30, como no "pagar o teste"
 - [DEC-302](../decisoes.md#dec-302) · O resumo do contrato no "Escolher o plano", antes do "Ir para o pagamento": prazo e cancelamento conforme o ciclo e os 7 dias para desistir, a Implantação completa e a franquia vindas do 24, o que a assistente não faz e o link para os Termos
+- [DEC-620](../decisoes.md#dec-620) · O e-mail da conversa de teste sai uma vez, com a entrada pelo código
 - [DEC-581](../decisoes.md#dec-581) · Criar a conta: 4 passos, "Lembrar este aparelho" e o código vencido explicado
 - [DEC-580](../decisoes.md#dec-580) · A conversa de teste antes de conectar, o que se escreve fica guardado, o opcional numa dobra e a ajuda pelo chat
 - [DEC-579](../decisoes.md#dec-579) · Conectar antes de lançar a agenda, com a marcação desligada, e a faixa "Conectar o WhatsApp"

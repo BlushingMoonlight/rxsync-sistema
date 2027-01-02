@@ -1,0 +1,13 @@
+{
+  "_sobre": "Workflow 23 (DEC-620): a clínica abre a conversa de teste pela primeira vez (a caixa do teste nasce agora). Esperado: a resposta com o link sai antes do e-mail, e o e-mail vai uma vez, sem o link de 7 dias nem o \"Criar senha\" de antes. (antes: psql -f scripts/cenarios/23_conexao_dados.sql)",
+  "_sessao": "CLI-CNX-VIVO",
+  "inicio": "Webhook",
+  "seguir": true,
+  "mostrar_corpo_http": true,
+  "itens": [
+    { "body": { "acao": "testar" }, "headers": { "x-rxsync-origem": "rxsync-site-2026", "x-real-ip": "10.0.0.1", "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000" } }
+  ],
+  "simular": { "Criar inbox de teste": [{ "id": 991, "website_token": "tokInventado991" }] },
+  "_espera": ["teste.html?token=tokInventado991", "A conversa de teste está pronta.", "Seu ambiente de teste está pronto", "painel/#codigo", "Ambiente de teste criado automaticamente"],
+  "_nao_espera": ["Criar senha", "ele vale 7 dias"]
+}
