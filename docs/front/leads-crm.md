@@ -498,7 +498,7 @@ soubesse procurar; depois, 2 no celular (Leads, a aba "Saiu") e no iPad (Leads, 
 
 - **"Ver mais":** `"coluna": "contatado", "desde": 20`. **Fora do quadro:** `"coluna": "perdido"` ou `"saiu"`, com `motivo` para filtrar; volta `motivos`, e cada
   cartão ganha `motivo_codigo` e `fora_em`.
-- **Os selos:** `teste_fim`, `teste_acabou`, `sai_em` e `congelada`, com `em` (a data); `suspensa`, `pausada`, `falta_pagar`, `falta_conectar`, `voltou`.
+- **Os selos:** `teste_fim`, `teste_acabou`, `sai_em` e `congelada`, com `em` (a data); `suspensa`, `pausada`, `falta_pagar`, `falta_conectar`, `voltou`; e `parou`, com `onde` (`conta`, `cadastro`, `agenda`, `whatsapp` ou `codigo`, DEC-582).
 - **O valor:** em quem paga, quanto entra na receita (a suspensa e a congelada valem 0); em quem não paga, quanto seria por mês; vazio no Enterprise sem preço.
   O `valor_hoje` é o do Financeiro, sem o filtro.
 - **As mudanças:** `crm_mover` com `coluna`, `crm_resolvi`, `crm_perdido` e `crm_reabrir` pedem a `versao` e devolvem `registro_id` para o `desfazer`.
