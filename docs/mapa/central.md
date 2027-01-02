@@ -174,6 +174,7 @@ flowchart LR
   `proposta`, `conta` e, à parte, `perdido`. Clientes (do teste de 7 dias em diante): `teste`, `implantacao`, `ativo`, `atraso` e, à parte, `saiu`. As ações `crm_quadro`, `crm_marca`,
   `crm_resolvi` e o `crm_mover` com `coluna` estão na tabela das ações. A receita e a previsão não
   mudam: `coluna` não é a etapa, e `quadro` não é a relação. O fluxo: [leads-crm](../front/leads-crm.md), seção 13.
+- **A conta que ainda não conectou (`sql/345`, DEC-582)** leva, na coluna `conta`, o selo `parou` com o passo do começo: só criou a conta, preencheu o cadastro, parou na agenda, parou no WhatsApp ou viu o código;
 - **Quem saiu do teste sem pagar (`sql/287`, DEC-504)** fica em Leads, na coluna `saiu_teste` ("Saiu do teste"), com o selo do que houve, o dia e até onde chegou;
   `saiu`, em Clientes, é só de quem já pagou. O aviso ao Jean é da Maria; quando ela não responde `jean_avisado: true`, e no teste que acabou, é o tipo `saiu_do_teste` em Alertas (o 44, pelo 02), com e-mail.
 - **Leads e Clientes em quadro, na tela (`central/fonte/09_quadro.js` e `estilo_quadro.css` do `rxsync-website`, com a chave `tela_leads_crm`):**
@@ -742,5 +743,6 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-502](../decisoes.md#dec-502) · O teste em curso com o WhatsApp desconectado conta entre os testes do Início e do Financeiro; o "Estender o teste" dele não diz que a assistente voltou (`sql/286`)
 - [DEC-513](../decisoes.md#dec-513) · Saem as tabelas e as colunas sem uso do Face ID, do app autenticador, da foto do dia e do GitHub (`sql/290`)
 - [DEC-509](../decisoes.md#dec-509) · Saem da Central a foto do dia (o gráfico "Receita no fim de cada mês") e o cartão do GitHub (`sql/288`)
+- [DEC-582](../decisoes.md#dec-582) · Em que passo do começo a conta nova parou, no cartão de Leads (`sql/345`)
 - [DEC-504](../decisoes.md#dec-504) · Quem sai do teste sem pagar é lead: a coluna "Saiu do teste", a pergunta da Maria e o aviso na hora (`sql/287`)
 - [DEC-481](../decisoes.md#dec-481) · Os botões do aviso embaixo do texto no celular, e "Aparelhos lembrados" num cartão próprio em Segurança

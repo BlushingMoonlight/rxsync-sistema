@@ -32,8 +32,8 @@ flowchart LR
   S[Site: Começar 7 dias grátis] --> D1[D1 Criar a conta<br/>nome, e-mail, WhatsApp da clínica,<br/>aceite; caixa opcional]
   D1 --> D2[D2 Código no e-mail]
   D1 -. número ou e-mail já com conta .-> D1J[Entrar na conta]
-  D2 -->|conta criada, teste grátis| D3[D3 Sobre a clínica<br/>nome, o que atende, quem atende,<br/>duração, endereço e horários,<br/>responsável técnico]
-  D3 --> AG{Agenda, DEC-395<br/>As consultas já marcadas}
+  D2 -->|conta criada, teste grátis| D3[D3 Sobre a clínica<br/>nome, o que atende, quem atende,<br/>duração, endereço e horários,<br/>responsável técnico numa dobra;<br/>guardado campo a campo]
+  D3 --> TST[Veja a assistente responder, DEC-580<br/>a conversa de teste, noutra aba] -->|Continuar ou Agora não| AG{Agenda, DEC-395<br/>As consultas já marcadas}
   AG -->|preciso lançar| LAN[Lance as consultas já marcadas<br/>por arquivo, uma por uma ou por fotos]
   LAN -->|Conectar o WhatsApp, em toda tela| AG
   AG -->|quero conectar agora, DEC-579:<br/>a marcação desliga| D4N
@@ -74,6 +74,7 @@ ação principal "Pedir o código".
 | D1 Criar a conta | o `contratar.html` do site, que deixa de ter 5 passos (CP-3) | página de venda não; folha de uma coisa só, como a entrada do painel | o "Planos" do site leva ao contratar sem `?plano=`; o plano só aparece no D6 |
 | D2 Código no e-mail | a mesma página, segundo estado | o mesmo | — |
 | D3 Sobre a clínica | o painel, logo depois da conta (a sessão já aberta pelo código) | F (passos: Conta, Clínica, WhatsApp) | tela nova de primeiro acesso; depois de feita, os campos vivem onde já estão (Assistente e Agenda › Ajustes da agenda) |
+| A conversa de teste (DEC-580) | o painel, ainda no passo 2 do molde F | F | "Veja a assistente responder": "Testar a assistente" ou "Agora não" |
 | Agenda (DEC-395) | o painel, passo 3 do molde F, antes do número | F (passos: Conta, Clínica, Agenda, WhatsApp) | "As consultas já marcadas": lançar antes (sem conectar), conectar agora com a marcação desligada (DEC-579), já lancei ou a agenda está vazia; uma ação principal, "Continuar" |
 | D4 Conectar o WhatsApp | o painel, passo 4 do molde F | F | a mesma lógica de Conta › Assinatura e WhatsApp › WhatsApp da clínica (o código de números no celular, o QR no computador, DEC-251), no primeiro acesso; o `conectar.html` deixa de ser o caminho da clínica nova. Desde a DEC-310, o D4 começa pela pergunta "Qual número vai atender os pacientes?" (o WhatsApp do cadastro como sugestão, ou "Outro número"), e o código sai para o número escolhido, que vira o WhatsApp da clínica; "Trocar o número" volta à pergunta |
 | D5 Hoje, dia 1 | Hoje (molde A) | A | os "Primeiros passos" ganham o próximo assunto em contexto; o pedido da assistente entra em "Precisa de você" (CP-5) |
@@ -90,7 +91,7 @@ no D5 (nenhuma consulta e nada pendente no dia 1). O erro segue a entrada do pai
 acima do botão, com fundo, ícone e palavra, e cada campo diz o que falta.
 
 **Textos (UX writing), na linguagem do CFM:** nada de "melhor", "garante", "100%" nem promessa de tempo ou resultado.
-O D1 diz o que acontece ("São 3 passos: a conta, a clínica e o WhatsApp"), não quanto tempo leva. O D3 lembra o que já
+O D1 diz o que acontece ("São 4 passos: a conta, a clínica, a agenda e o WhatsApp"), não quanto tempo leva. O D3 lembra o que já
 vem ligado: "a assistente não dá orientação de saúde, indica o atendimento de emergência em urgência e diz que é uma
 assistente virtual quando perguntam" (os padrões seguros do plano, seção 2).
 
