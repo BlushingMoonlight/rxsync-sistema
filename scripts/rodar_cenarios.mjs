@@ -109,7 +109,7 @@ for (const f of arquivos) {
     }
   } finally { await db.end(); }
   let saida;
-  try { saida = execFileSync('node', ['scripts/simular_workflow.mjs', path.join('n8n', wf), '--cenario=' + arquivoCenario], { env: { ...process.env, PGDATABASE: TESTE, ...(c._ambiente || {}) }, encoding: 'utf8' }); }
+  try { saida = execFileSync('node', ['scripts/simular_workflow.mjs', path.join('n8n', wf), '--cenario=' + arquivoCenario], { env: { ...process.env, PGDATABASE: TESTE, ...(c._ambiente || {}) }, encoding: 'utf8', maxBuffer: 64 << 20 }); }
   catch (e) { saida = String(e.stdout || '') + String(e.stderr || ''); }
   if (c._depois_sql) {
     const db2 = await conectar(TESTE);
