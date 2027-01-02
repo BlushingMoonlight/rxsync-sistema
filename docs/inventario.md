@@ -46,7 +46,7 @@ O repositório do antigo cliente Enterprise, do projeto do antigo cliente Enterp
   |---|---|---|
   | `BlushingMoonlight` (Jean) | pessoa | administrador; único colaborador |
   | App do Claude no GitHub | app | ler, abrir branch e PR, criar e editar Issues |
-  | GitHub Actions (`GITHUB_TOKEN`) | robô | `backup.yml` grava na `main` como **rxsync-backup** (`backup@rxsync.com.br`); as outras Actions leem |
+  | GitHub Actions (`GITHUB_TOKEN`) | robô | `backup.yml` grava no ramo `copia-n8n` (DEC-571) como **rxsync-backup** (`backup@rxsync.com.br`); as outras Actions leem |
   | Segredo `N8N_URL` | segredo das Actions | endereço do n8n |
   | Segredo `N8N_API_KEY` | segredo das Actions | **controle total do n8n** (criar, mudar e ligar workflows; usa todas as credenciais) |
   | Segredo `DEPLOY_TOKEN` | segredo das Actions | aplica SQL no banco pelo `/webhook/aplicar-sql` **só junto da prova do GitHub** (token OIDC da Action `publicar.yml` na `main`, DEC-106) e manda aviso pelo `/notificar-github`. Token errado avisa na Central › Avisos. O mesmo token nas duas portas fica como está, sem troca agora (decisão do Jean de 26/10/2026, DEC-161); quando quiser trocar: README, "Trocar o DEPLOY_TOKEN" |
@@ -91,7 +91,7 @@ O repositório do antigo cliente Enterprise, do projeto do antigo cliente Enterp
   (`rx_central_reiniciar`). Desde a DEC-064 e a DEC-065 (aba Clientes, chaves desligadas): o 04 também manda e-mail à
   clínica pela credencial do Resend que já existe (sempre para o e-mail do cadastro), e os pedidos ao Asaas vão para a
   fila `central_pedidos_asaas`, executada pelo 31 com a credencial "Asaas" que já existe. Nenhuma credencial nova.
-- **Plano do GitHub: gratuito.** Os repositórios são públicos. Neste, a regra "proteger-main" só barra apagar e forçar a `main`, porque a cópia diária grava direto nela; nos sites, ela exige também pull request e a conferência verde (conferido em 31/12/2026). As regras do `CLAUDE.md` (bloco do
+- **Plano do GitHub: gratuito.** Os repositórios são públicos. Neste, a regra "proteger-main" só barra apagar e forçar a `main`; nos sites, ela exige também pull request e a conferência verde (conferido em 02/01/2027). A cópia diária já não grava na `main` (DEC-571): aqui também pode exigir os dois, e quem liga é o Jean. As regras do `CLAUDE.md` (bloco do
   documento Padrões da operação: tudo por PR com revisor independente, Merge do orquestrador só com a CI verde, e PR que apaga dado
   em produção só com o ok do Jean; DEC-222) valem por cima disso.
 

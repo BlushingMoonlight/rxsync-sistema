@@ -96,6 +96,9 @@ modelo de PR). DEC-192.
 - O painel da clínica é o `/painel/` do `rxsync-website`, no visual do Âncora (`assets/ancora/` de lá; DEC-156, DEC-213). O
   dicionário de nomes e os caminhos que o servidor cita estão em `docs/mapa/painel-novo.md`: texto novo (resposta,
   e-mail, aviso) usa os nomes do dicionário (seção 2), e e-mail novo segue a moldura da P12 (o `verificar.mjs` confere).
+- "Assistente virtual" nunca se escreve (DEC-602): é "o atendimento automático" da clínica ou da RXSync. A clínica e a
+  interessado, só mensagem; e-mail, só os do próprio sistema. Nada promete ligação com o Google Agenda; o arquivo da
+  agenda, para levar e trazer, fica (Padrões 2.1, 01/01/2027).
 - Caminhos (#219, DEC-208): antes de passar um caminho ao Jean ou a uma clínica ("Agenda › Ajustes da agenda ›
   Feriados"), em resposta, e-mail, aviso, Issue ou PR, confira que ele existe como toque na
   `scripts/caminhos_validos.json` (cópia da do `rxsync-website`); nome de botão vai entre aspas no fim
