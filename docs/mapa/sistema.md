@@ -284,7 +284,8 @@ flowchart LR
   falha enquanto há outro modelo; no último, ela segue, e o 10 e o 13 dizem o erro à IA. A resposta vazia da OpenAI é falha, com aviso. A recusa do
   Claude não vai à OpenAI, também nos modelos novos (DEC-321). Os cenários `08_nova_*` provam.
 - **O cache:** as instruções vêm em duas partes (o texto fixo e o que vale só para esta mensagem); o 08 põe o ponto de
-  cache no fim do texto fixo e na última mensagem. O consumo (entrada, saída, cache lido e cache gravado) fica na
+  cache no fim do texto fixo (1 hora no 10, 5 minutos no 13 e no 06) e na última mensagem. Nada que muda a cada mensagem
+  entra no texto fixo: o `verificar.mjs` confere (DEC-611). O consumo por clínica fica na `ia_uso_clinica`. O consumo geral (entrada, saída, cache lido e cache gravado) fica na
   `ia_uso`, só números, por dia, por 13 meses. Desde a DEC-429 (`sql/239`), a mesma `rx_ia_uso_registrar` confere o
   custo do mês e grava o aviso `ia_custo_mes` na Central quando passa de R$ 300 (uma vez por mês; nada é cortado), e
   Métricas mostra o custo em reais, cada provedor pelo seu preço. Desde a DEC-430 (`sql/240`), o que não passa pelo 08
@@ -430,6 +431,7 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-494](../decisoes.md#dec-494) · A cópia semanal da VPS nos Termos v19; sem cópia diária
 - [DEC-493](../decisoes.md#dec-493) · Quando o 08 para (a recusa ou as duas IAs fora), o 10 chama a equipe da clínica antes de parar com erro
 - [DEC-492](../decisoes.md#dec-492) · Os modelos novos da IA por chave (`sql/282`): a `ia_nova` e a `ia_nova_todas`, a volta na mensagem seguinte e a reserva em toda falha
+- [DEC-611](../decisoes.md#dec-611) · O custo da IA das clínicas: o texto fixo guardado por 1 hora, a espera de 10 segundos e o consumo por clínica (`sql/371`)
 - [DEC-321](../decisoes.md#dec-321) · A IA no Claude, com a OpenAI de reserva: o 08 (o cache de verdade e a reserva) e o 09 (a volta de hora em hora); a credencial (anthropicApi) com o id gravado
 - [DEC-501](../decisoes.md#dec-501) · O aviso dos Termos é do Jean, à mão; o automático do 25 está desligado
 - [DEC-290](../decisoes.md#dec-290) · A versão nova dos Termos se publica pelo SQL do PR dela (`termos_versoes`), sem chave na Central; o 25 manda o aviso de 30 dias sozinho (o envio automático, desligado pela DEC-501)

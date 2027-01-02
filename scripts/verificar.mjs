@@ -14,6 +14,24 @@ for (const [i, k] of CREDENCIAIS.entries()) {
 }
 // A comparação de JSON é pelo conteúdo, nunca pelo texto (ordem das chaves e espaço não contam).
 if (!mesmoConteudo({ a: 1, b: { c: [1, { y: 1, x: 2 }] } }, { b: { c: [1, { x: 2, y: 1 }] }, a: 1 }) || mesmoConteudo({ a: [1, 2] }, { a: [2, 1] })) erro('scripts/conteudo_json.mjs: a comparação por conteúdo não funciona');
+// DEC-611: o texto fixo das instruções (antes da linha "O QUE VALE SÓ PARA ESTA MENSAGEM") é guardado no cache da IA. Um campo que
+// muda a cada mensagem ali faz o texto inteiro ser pago de novo em toda resposta.
+for (const [f, nomeNo] of [['n8n/10 - Atendimento - IA de atendimento.json', 'Montar as instruções'], ['n8n/13 - Atendimento - Assistente de gestão.json', 'Montar as instruções (dono)']]) {
+  const no = JSON.parse(fs.readFileSync(f, 'utf8')).nodes.find(n => n.name === nomeNo);
+  const txt = String(no?.parameters?.assignments?.assignments?.[0]?.value || ''), corte = txt.indexOf('\nO QUE VALE SÓ PARA ESTA MENSAGEM\n');
+  if (corte < 0) { erro(`${f}: o "${nomeNo}" não tem a linha "O QUE VALE SÓ PARA ESTA MENSAGEM" (DEC-611)`); continue; }
+  for (const [achado] of txt.slice(0, corte).matchAll(/\$now|\$today|\b(?:ultima_resposta_txt|ultima_pergunta_txt|equipe_txt|historico(?:_txt)?|recon_txt|primeira|agora_txt|mensagem(?:_final)?)\b(?= *(?:\|\||\}\}|\?))/g)) erro(`${f}: "${achado}" muda a cada mensagem e está no texto fixo do "${nomeNo}"; ponha depois da linha "O QUE VALE SÓ PARA ESTA MENSAGEM" (DEC-611)`);
+}
+// A espera do 10 (DEC-611): 10 segundos para juntar as mensagens picadas; o que parece urgência, e a conversa de teste do site, 1 segundo.
+{
+  const conta = String(JSON.parse(fs.readFileSync('n8n/10 - Atendimento - IA de atendimento.json', 'utf8')).nodes.find(n => n.name === 'Aguardar')?.parameters?.amount || '');
+  const espera = (content, name = 'Clínica Inventada') => { try { return new Function('$', 'return ' + conta.slice(3, -2))(() => ({ first: () => ({ json: { body: { content, inbox: { name } } } }) })); } catch { return 'erro'; } };
+  const urgentes = [...JSON.parse(fs.readFileSync('scripts/urgencia_casos.json', 'utf8')).urgente, 'É URGENTE', 'passando mal agora', 'reação alérgica forte', 'meu pai tá mole e confuso', 'bebê com 39 de febre'];
+  const comuns = ['oi', 'quero marcar uma consulta', 'pode ser quinta 15h', 'qual o valor?', 'quero remarcar', 'obrigada', '', null];
+  for (const f of urgentes) if (espera(f) !== 1) erro(`o "Aguardar" do 10 não responde na hora a "${f}" (DEC-611)`);
+  for (const f of comuns) if (espera(f) !== 10) erro(`o "Aguardar" do 10 não espera 10 segundos em "${f}" (DEC-611)`);
+  if (espera('oi', 'Teste Widget - Inventado') !== 1) erro('o "Aguardar" do 10 não espera 1 segundo na conversa de teste do site (DEC-611)');
+}
 // DEC-495: o nó Postgres com {{ $json.query }} sem "=" troca o trecho pelo replace do JavaScript, que lê $', $&, $`, $$ e $< na
 // consulta como padrões especiais: ela chega estragada ao banco. Olha só o que está dentro dos textos do Code (o que vem de
 // ${...} não conta), fora os comentários, as expressões regulares e o texto novo de um .replace(...).

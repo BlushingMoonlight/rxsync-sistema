@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 08 (DEC-492, sql/282): a ia_nova e a ia_nova_todas ligadas, e a clínica é de cliente. Esperado: o Sonnet 5.6, com o esforço baixo. Dados inventados. (antes: psql -c \"UPDATE central_config SET valor = 'SIM' WHERE chave = 'ia_claude_todas'\" -c \"UPDATE central_config SET valor = 'SIM' WHERE chave = 'ia_nova'\" -c \"UPDATE central_config SET valor = 'SIM' WHERE chave = 'ia_nova_todas'\" -c \"INSERT INTO cadastro (cliente_id, nome_exibicao, status, ativo, interna) VALUES ('CLI-T282', 'Clínica T282', 'Ativo', 'SIM', 'NAO')\")",
+  "_sobre": "Workflow 08 (DEC-492, sql/282): a ia_nova e a ia_nova_todas ligadas, e a clínica é de cliente. Esperado: o Sonnet 5.6, com o esforço baixo; o texto fixo guardado por 1 hora, com o ponto de 5 minutos só na última mensagem, e o consumo também na clínica (DEC-611). Dados inventados. (antes: psql -c \"UPDATE central_config SET valor = 'SIM' WHERE chave = 'ia_claude_todas'\" -c \"UPDATE central_config SET valor = 'SIM' WHERE chave = 'ia_nova'\" -c \"UPDATE central_config SET valor = 'SIM' WHERE chave = 'ia_nova_todas'\" -c \"INSERT INTO cadastro (cliente_id, nome_exibicao, status, ativo, interna) VALUES ('CLI-T282', 'Clínica T282', 'Ativo', 'SIM', 'NAO')\")",
   "inicio": "Pedido de outro workflow",
   "ate": "Devolver a resposta",
   "itens": [
@@ -66,7 +66,12 @@
           ],
           "usage": {
             "input_tokens": 50,
-            "output_tokens": 5
+            "output_tokens": 5,
+            "cache_creation_input_tokens": 900,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 200,
+              "ephemeral_1h_input_tokens": 700
+            }
           }
         }
       }
@@ -76,10 +81,13 @@
     "\"model\":\"claude-sonnet-5-6\"",
     "\"effort\":\"low\"",
     "Tenho sim: terça, às 9h ou às 14h. Qual prefere?",
-    "claude-sonnet-5-6 1 0"
+    "claude-sonnet-5-6 1 0",
+    "\"text\":\"Instruções fixas inventadas da assistente.\",\"cache_control\":{\"type\":\"ephemeral\",\"ttl\":\"1h\"}",
+    "\"text\":\"Tem horário na terça?\",\"cache_control\":{\"type\":\"ephemeral\"}",
+    "CLI-T282 900 700"
   ],
   "_nao_espera": [
     "api.openai.com"
   ],
-  "_depois_sql": "SELECT modelo || ' ' || chamadas || ' ' || falhas AS uso FROM ia_uso ORDER BY modelo"
+  "_depois_sql": "SELECT modelo || ' ' || chamadas || ' ' || falhas AS uso FROM ia_uso UNION ALL SELECT cliente_id || ' ' || cache_escrita || ' ' || cache_escrita_1h FROM ia_uso_clinica ORDER BY 1"
 }

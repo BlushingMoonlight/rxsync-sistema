@@ -516,3 +516,4 @@ nunca o arquivo inteiro. "ver" aponta as decisões que completam ou substituem u
 - [DEC-598](decisoes.md#dec-598) A Agenda de quem tem mais de 500 consultas em 90 dias mostra sempre as de hoje e as próximas · mapa: painel
 - [DEC-599](decisoes.md#dec-599) A consulta nova mostra os horários livres do dia, acha o paciente ao digitar e abre pelo horário vazio do calendário · mapa: banco, funcionalidades, painel, painel-novo
 - [DEC-605](decisoes.md#dec-605) O site compara a RXSync com outras empresas pelo nome, só com o que elas publicam, com link e data (guia 17) · mapa: funcionalidades, site
+- [DEC-611](decisoes.md#dec-611) O custo da IA das clínicas: o texto fixo igual entre as mensagens e guardado por 1 hora, a espera de 10 segundos e o consumo por clínica (`sql/371`) · mapa: sistema
