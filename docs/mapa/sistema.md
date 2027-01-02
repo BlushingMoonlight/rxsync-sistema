@@ -431,7 +431,7 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-494](../decisoes.md#dec-494) · A cópia semanal da VPS nos Termos v19; sem cópia diária
 - [DEC-493](../decisoes.md#dec-493) · Quando o 08 para (a recusa ou as duas IAs fora), o 10 chama a equipe da clínica antes de parar com erro
 - [DEC-492](../decisoes.md#dec-492) · Os modelos novos da IA por chave (`sql/282`): a `ia_nova` e a `ia_nova_todas`, a volta na mensagem seguinte e a reserva em toda falha
-- [DEC-611](../decisoes.md#dec-611) · O custo da IA das clínicas: o texto fixo guardado por 1 hora e o consumo por clínica (`sql/371`)
+- [DEC-611](../decisoes.md#dec-611) · O custo da IA das clínicas: o texto fixo guardado por 1 hora, a espera de 10 segundos e o consumo por clínica (`sql/371`)
 - [DEC-321](../decisoes.md#dec-321) · A IA no Claude, com a OpenAI de reserva: o 08 (o cache de verdade e a reserva) e o 09 (a volta de hora em hora); a credencial (anthropicApi) com o id gravado
 - [DEC-501](../decisoes.md#dec-501) · O aviso dos Termos é do Jean, à mão; o automático do 25 está desligado
 - [DEC-290](../decisoes.md#dec-290) · A versão nova dos Termos se publica pelo SQL do PR dela (`termos_versoes`), sem chave na Central; o 25 manda o aviso de 30 dias sozinho (o envio automático, desligado pela DEC-501)

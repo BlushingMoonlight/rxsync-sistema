@@ -42,7 +42,7 @@ Os últimos números, cada um com o seu SQL: a DEC-520 (o mínimo de avisos ao J
 | Nº | Assunto | Situação | Código antigo |
 |---|---|---|---|
 | **Jeito de trabalhar** | | | |
-| [DEC-611](#dec-611) | O custo da IA das clínicas: o texto fixo igual entre as mensagens e guardado por 1 hora e o consumo por clínica (`sql/371`) | vigente | DEC-321, DEC-430 (completa) |
+| [DEC-611](#dec-611) | O custo da IA das clínicas: o texto fixo igual entre as mensagens e guardado por 1 hora, a espera de 10 segundos e o consumo por clínica (`sql/371`) | vigente | DEC-321, DEC-430 (completa) |
 | [DEC-577](#dec-577) | O link de pagamento da clínica só o dono muda (`sql/344` e o painel) | vigente | DEC-115 (completa) |
 | [DEC-578](#dec-578) | O assistente de gestão só muda algo depois do "Confirma?", conferido pelo sistema; até 10 recados por dia; o link de pagamento do tipo fora da API; a planilha das conversas só com texto | vigente | DEC-148 e DEC-209 (completa) |
 | [DEC-576](#dec-576) | A Central pede a senha de novo antes de os dados de uma clínica saírem (`sql/343`) | vigente | DEC-095 (completa) |
@@ -639,7 +639,7 @@ Onde foi parar cada código usado antes deste registro.
 ## Jeito de trabalhar
 
 ### DEC-611
-**O custo da IA das clínicas: o texto fixo guardado de verdade e o consumo por clínica**
+**O custo da IA das clínicas: o texto fixo guardado de verdade, a espera de 10 segundos e o consumo por clínica**
 - **Data:** 01/01/2027, a pedido do dono: gastar menos com a IA, sem perder qualidade.
 - **Contexto:** em dezembro, a assistente do paciente custou cerca de R$ 66 em 346 pedidos, R$ 0,19 cada. De cada 10 tokens de
   entrada, 7 eram gravados de novo no cache, e não lidos. A causa: a "última resposta" e o "pedido já com a equipe", que mudam a
@@ -648,6 +648,11 @@ Onde foi parar cada código usado antes deste registro.
   - **as duas frases** passam para depois da linha "O QUE VALE SÓ PARA ESTA MENSAGEM", com o mesmo texto. O `verificar.mjs`
     recusa um campo que muda a cada mensagem antes dela;
   - **o texto fixo do 10 fica 1 hora guardado** (`ttl: "1h"`), porque o paciente responde minutos depois. O 13 e o 06 seguem com 5 minutos;
+  - **a espera antes de responder** passa de 1 para 10 segundos (ok do dono em 01/01/2027, porque o paciente percebe): quem escreve
+    em pedaços recebe uma resposta só, e a IA é chamada uma vez (estimativa: até 10% menos chamadas). O texto com sinal de urgência
+    ou de sintoma segue em 1 segundo, por uma lista larga de palavras: errar para mais só responde mais depressa. Os 105 casos do
+    `urgencia_casos.json` passam, e o `verificar.mjs` confere. O áudio, a foto e a urgência sem nenhuma dessas palavras esperam os
+    10 segundos. A conversa de teste do site segue em 1 segundo;
   - **as 3 ferramentas do Reservio** só vão à IA da clínica que tem a integração;
   - **o consumo por clínica** fica na `ia_uso_clinica`, só números, e a gravação de 1 hora entra na conta pelo preço dela.
 - **Por quê:** na Anthropic, gravar por 5 minutos custa 1,25x a entrada, por 1 hora, 2x, e ler, 0,05x

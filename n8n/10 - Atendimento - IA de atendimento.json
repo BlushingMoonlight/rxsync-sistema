@@ -227,7 +227,8 @@
         400
       ],
       "parameters": {
-        "amount": 1
+        "amount": "={{ (() => { const b = $('Webhook').first().json.body || {}; if (/^teste\\b/i.test(String((b.inbox || {}).name || ''))) return 1; const t = String(b.content || '').normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLowerCase(); return /urgen|emergen|socorro|\\bsamu\\b|\\b192\\b|\\bpeito|\\bpulsos?\\b|\\bdor(es)?\\b|do(endo|i)\\b|\\bar\\b|respira|sufoc|engasg|desmai|convuls|conscien|sangr|sangue|hemorrag|infart|\\bavc\\b|derrame|\\btort[ao]|enrolad|formigando|paralis|envenen|veneno|overdose|suicid|\\bmata|mat(ar|ei)\\b|morr|sumir|viver\\b|vida\\b|machucar|cortando|nascido|acord|acabar com tudo|febre|anafila|incha|acidente|atropel|caiu|queda|bateu a cabeca|passando (muito |bem )?mal|remedios? demais|toma?(ei|ou)\\b|comprimidos|bebeu|engoli|afog|reage|cardiac|garganta|roxo|picou|picad|mordeu|mordid|facada|\\btiro\\b|bolsa|ambulancia|hospital|pular|dorment|embacad|alergi|pressao|quebrei|quebrou|fratur|vomit|coracao|tont|\\bmole\\b|\\bpus\\b|sonolent|confus|queim|choque|\\bcort(ei|ou)|infec|perdendo|piorou|piorando/.test(t) ? 1 : 10; })() }}",
+        "unit": "seconds"
       }
     },
     {
