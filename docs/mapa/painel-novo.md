@@ -47,18 +47,18 @@ tela; para o painel, a medida é a de 120 ações e 74 campos.
 
 ```mermaid
 flowchart LR
-  V([Visitante]) --> SITE[Site público<br/>index · privacidade · termos v1 a v9]
-  SITE -->|Planos| CON[Entrada e saída da clínica<br/>contratar · onboarding · conectar · teste · conta-excluir]
+  V([Visitante]) --> SITE[Site público<br/>index · preços · página do painel · guias · privacidade · termos]
+  SITE -->|Planos| CON[Entrada e saída da clínica<br/>contratar · teste · conta-excluir]
   SITE -->|Teste a assistente agora| N40[40 mini teste]
   SITE -->|pedido de demonstração| N41[41]
-  CON -->|criar senha| PAI[Painel da clínica<br/>/painel/]
+  CON -->|conta criada: primeiro acesso| PAI[Painel da clínica<br/>/painel/]
   PAI -->|Testar| CON
   PAI -->|Cancelar e excluir| CON
   J([Jean]) --> CEN[Central RXSync<br/>central/]
-  CEN -->|ficha: links do painel, onboarding e conexão| CON
+  CEN -->|ficha: reenviar o Entrar no painel| PAI
   EM[Fora das telas<br/>e-mails · WhatsApp · notificações] -.-> PAI
   EM -.-> CON
-  PAI & CON & CEN --> N8N{{n8n · workflows 04, 12, 13, 20 a 24, 29, 32}}
+  PAI & CON & CEN --> N8N{{n8n · workflows 04, 12, 13, 20, 21, 23, 24, 29, 32}}
 ```
 
 | Categoria | Páginas | Quem usa | Funções | Onda do rebranding |
@@ -277,15 +277,18 @@ passo acontece; ⚠ marca um buraco e diz como o rebranding cobre (ou por que fi
 **1. Visitante → primeiro dia**
 
 1. [Site] "Teste a assistente agora" (5 mensagens) → [Central] Avisos (Vendas) → [Central] Crescimento (bloco Mini testes).
-2. [Site] Planos → [Contratar] Quem vamos atender › Dados de faturamento › Termos → "7 dias grátis" ou contratar.
-3. [Contratar] "Contratação registrada" → [E-mail] comprovante → [Central] Clientes (filtro Implantação ou Em teste).
-4. (contratado) paga → [E-mail] "Pagamento confirmado — próximos passos".
-5. [E-mail] "Falta pouco…" → [Onboarding] 6 etapas → "Recebemos tudo". A FAQ digitada aqui muda depois em
-   Assistente › O que ela sabe › Perguntas frequentes (S2, `sql/076`).
-6. [E-mail] "Último passo — conectar o WhatsApp" e "Seu ambiente de teste está pronto" → [teste.html].
-7. [Conectar] QR → "Conectado!".
+2. [Site] "Testar 7 dias grátis" → [Contratar] nome, e-mail, WhatsApp e o aceite → [E-mail] código de 6 dígitos → a conta
+   criada abre o painel (DEC-285) → [Central] Leads, "Criou a conta".
+3. [Painel] "Sobre a clínica": o nome, o que atende, o endereço e os horários. O resto muda depois em Assistente e em
+   Agenda › Ajustes da agenda.
+4. [Painel] "Veja a assistente responder" (dá para pular) → [teste.html] (DEC-580).
+5. [Painel] "As consultas já marcadas": lançar a agenda, dizer que está vazia ou conectar já, com a marcação desligada
+   (DEC-579).
+6. [Painel] "Conectar o WhatsApp": o código ou o QR → conectado, e os 7 dias grátis começam.
+7. Até o fim do teste: [Painel] Conta › Plano e pagamento, "Escolher o plano" → paga → [E-mail] pagamento confirmado.
 8. [E-mail] "Sua assistente está no ar" → "Entrar no painel" (`rxsync.com.br/painel/`). A "aba Assinatura" saiu do e-mail na entrega 5 e da resposta do 23 ao site no PR B de 27/10/2026 (S7).
-9. [Painel] Criar senha → código no e-mail → senha e aceite dos Termos → [Central] Avisos (Painel) "criou a senha". Desde o PR 4 da #225 (DEC-177), o painel fica pronto no fim do onboarding: dá para criar a senha antes de conectar o WhatsApp.
+9. Nas outras vezes, entra só com um código no e-mail ou cria a senha: código → senha → [Central] Avisos (Painel) "criou a
+   senha".
 10. [Painel] Hoje. ⚠ Hoje a tela abre vazia: o painel novo mostra "Primeiros passos" (seção 8), marcados pelo que o
     servidor já manda.
 11. (equipe) [Painel] Conta › Pessoas › Equipe, botão Convidar → [E-mail] convite → [Painel] Criar senha.
@@ -903,7 +906,8 @@ stateDiagram-v2
     Paga --> NaoPaga: desmarcar (painel)
     --
     [*] --> SemResposta
-    SemResposta --> PresencaConfirmada: o paciente responde ao lembrete
+    SemResposta --> PresencaConfirmada: o paciente responde ao lembrete, ou Confirmou (equipe)
+    PresencaConfirmada --> SemResposta: Desfazer (só o que a equipe marcou)
     --
     [*] --> SemMarca
     SemMarca --> Chegou: agenda_comparecimento (depois do início)
@@ -929,16 +933,18 @@ stateDiagram-v2
   state "Em implantação" as Implantacao
   state "Em teste" as EmTeste
   state "Teste encerrado" as TesteEncerrado
-  [*] --> EmTeste: aceite do teste (20)
-  [*] --> Pago: aceite e 1º pagamento (20, 30)
-  EmTeste --> Aguardando: 21
-  Pago --> Aguardando: 21
-  Aguardando --> Implantacao: onboarding (22)
+  [*] --> EmTeste: criar a conta (20)
+  [*] --> Pago: caminho antigo, pagou antes (30)
+  EmTeste --> Implantacao: Sobre a clínica (29)
+  Pago --> Aguardando: Entrar no painel (21)
+  Aguardando --> Implantacao: Sobre a clínica (29)
   Implantacao --> Ativo: WhatsApp conectado (23)
   Ativo --> TesteEncerrado: fim do teste (25)
   TesteEncerrado --> Ativo: pagou (30, 25)
   Ativo --> Suspenso: 10 dias de atraso (31)
   Suspenso --> Ativo: pagou (30, 31)
+  Ativo --> Congelado: congelar, pela Central (04, 31)
+  Congelado --> Ativo: reativar, pela Central (04)
   Ativo --> Cancelado: cancelar_em (31)
   Suspenso --> Cancelado: cancelar_em (31)
   TesteEncerrado --> [*]: dados apagados em 15 dias (25)
@@ -947,7 +953,7 @@ stateDiagram-v2
 
 | Estado | O que o painel mostra |
 | --- | --- |
-| Aguardando dados | o painel ainda não abre; o e-mail "Falta pouco…" leva ao onboarding |
+| Aguardando dados, ou Em teste antes de "Sobre a clínica" | o primeiro acesso: "Sobre a clínica" (DEC-285, DEC-301) |
 | Em implantação (falta o WhatsApp) | cartão em Hoje: "Conectar o WhatsApp" (`situacao = teste_aguardando` ou `no_ar = false`) |
 | Em teste | cartão em Hoje com os dias que faltam e "Pagar"; primeiros passos |
 | Ativo | o painel normal; pausada e "atendendo só no teste" são faixas, não estados da conta |

@@ -61,12 +61,14 @@ A organização das seções (abaixo) não mudou. O que mudou:
 flowchart TB
   C[Central RXSync] --> H[Hoje]
   C --> CL[Clientes]
+  C --> LE[Leads<br/>chave tela_leads]
   C --> F[Financeiro]
   C --> AV[Avisos]
   C --> S[Saúde do sistema]
   C --> A[Análise]
   C --> AD[Sistema]
   C -.->|ícone no alto, chave tela_assistente| IA[Assistente da Central<br/>ao lado ou tela cheia]
+  LE --> LF[Ficha da pessoa:<br/>etapa, próxima ação, nota]
   CL --> L[Lista]
   CL --> FI[Ficha da clínica]
   FI --> F1[Visão geral] & F2[Cobrança] & F3[Plano e recursos] & F4[Cadastro] & F5[Histórico] & F6[Ações ▾]
@@ -85,6 +87,7 @@ flowchart TB
 | Ficha › Cadastro | assistente, configurações, onboarding, links; **Dados protegidos** (CPF, CNPJ, faturamento, aceite) | `cliente`, `cliente_sensivel` | grupos e tela sensível |
 | Ficha › Histórico | linha do tempo, avisos e registro desta clínica | `cliente` (completa) | linha do tempo |
 | Ficha › Ações ▾ | pausar, retomar, suspender, reativar, agendar ou desfazer cancelamento, links, link novo, clínica de teste da cobrança | ações da fase 4 | blocos Situação e Links |
+| Leads (DEC-485) | o funil do lead ao teste e à contratação, uma pessoa por etapa, e a ficha de cada uma ([leads-crm](../front/leads-crm.md)) | `crm_leads`, `crm_lead` | — |
 | Financeiro | receita, pagantes, testes, atrasos, suspensos, cancelamentos | `dinheiro` | Dinheiro |
 | Saúde do sistema | falhas por workflow, WhatsApp, agendas externas, avisos de eventos, SQL | `sistema` | Sistema |
 | Análise › Crescimento | abas 30 e 90 dias, mini testes do site, pedidos de demonstração | `funil`, `funil_completo` | Funil, Funil completo |
@@ -113,7 +116,7 @@ flowchart LR
   B[Busca global<br/>lupa ou ⌘K] --> CL[clínicas por nome ou CLI-…]
   B --> T[telas: cobrança, registro…]
   CL --> FI[Ficha da clínica]
-  M[Caminho: Clientes › (a clínica), Cobrança] --> FI
+  M["Caminho: Clientes › (a clínica), Cobrança"] --> FI
 ```
 
 | Origem | Destino | O que passa |

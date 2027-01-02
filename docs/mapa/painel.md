@@ -247,7 +247,10 @@ flowchart TD
   E -->|entrar| C2[Código no e-mail]
   C2 -->|entrar_codigo| P
   E -->|Criar senha / Esqueci| C3[Código no e-mail]
-  C1 & C3 -->|senha_nova + Termos vigentes| P
+  C3 -->|senha_nova + Termos vigentes| P
+  E -->|só um código no e-mail:<br/>entrar_email| C2
+  N([contratar.html: conta criada]) -->|a sessão já aberta| P
+  P -->|conta nova, sem a assistente no ar| PA1[Primeiro acesso:<br/>Sobre a clínica,<br/>Conectar o WhatsApp]
   P -->|termos_estado| TA{Termos vigentes aceitos?}
   TA -->|não| TT[Termos atualizados:<br/>Li e aceito ou Depois] -->|termos_aceitar| P
 ```

@@ -58,7 +58,7 @@ flowchart LR
   W06 -->|mensagem e consumo;<br/>o banco roda ler e propor| F
   W06 -. falha: só o tipo do erro .-> W01
   W04 -->|código de 6 dígitos:<br/>só o e-mail de cadastro| RSC[Resend: e-mail<br/>de cadastro da Central]
-  W04 -. entrada, bloqueio, edição .-> W02[02 Notificações]
+  W04 -. entrada, bloqueio, edição .-> W02[02 Avisos]
   W01[01 Alerta de erro] -->|sub-workflow| W02
   W41[41 Formulário] -->|sub-workflow| W02
   W02 -->|categoria, tipo, clínica, texto| F
@@ -68,6 +68,9 @@ flowchart LR
   F -->|email_clinica: para = e-mail do cadastro| RS[Resend]
   F -->|pedido| FILA[(central_pedidos_asaas)]
   FILA -->|a cada 15 min| W31[31 Asaas]
+  W04 -->|congelar ou excluir:<br/>na hora, DEC-205 e DEC-206| W31
+  F <-->|Leads| CRM[(CRM dos leads)]
+  W42[42 e 43: a Maria] <--> CRM
 ```
 
 | Origem | Destino | O que passa |
@@ -351,7 +354,7 @@ O fluxo, sem visual: de onde vêm os números, onde aparece e como o Jean é avi
 flowchart LR
   W[06, 10 e 13] --> O8[08 Perguntar à IA]
   O8 -->|cada chamada: tokens por dia, origem, provedor e modelo| U[ia_uso]
-  F[10 áudio e documento, 40 mini teste, 09 volta da reserva] -->|Registrar o uso: tokens ou segundos de áudio| U
+  F[10 áudio, documento e urgência no silêncio, 40 mini teste, 09 volta da reserva] -->|Registrar o uso: tokens ou segundos de áudio| U
   P[central_config<br/>ia_dolar e ia_preco_modelo_campo] --> C{rx_ia_custo_mes}
   U --> C
   C -->|Análise › Métricas| M[Custo de IA do mês<br/>por origem e por modelo]
@@ -473,7 +476,7 @@ Desde o PR 6 (a tela no
 
 ```mermaid
 flowchart LR
-  W[workflows 00 a 45] -->|Executar workflow, sem senha| W02[02 Avisos]
+  W[workflows 00 a 49] -->|Executar workflow, sem senha| W02[02 Avisos]
   W01[01 falhas] -->|Executar workflow, assunto falhas| W02
   W04[04 entradas e alerta de teste] -->|Executar workflow, assunto entradas| W02
   W10[10 Precisa de você] -->|Executar workflow, painel_chamado| W02

@@ -43,7 +43,7 @@ flowchart TB
 | n8n | Asaas | Cria cliente, assinatura e taxa; consulta, muda e cancela cobranças. O Asaas avisa o n8n quando um pagamento é confirmado ou atrasa. |
 | n8n | Reservio | A cada 2 minutos lê e grava consultas na agenda externa da clínica. |
 | n8n | Central RXSync | Avisos internos da RXSync na Central › Avisos (vendas, clientes, financeiro, alertas, suporte, painel, sistema e entradas), e só o que precisa do Jean sai dela, pela Maria, pelo aparelho ou por e-mail (DEC-520). |
-| GitHub Actions | n8n | Na `main`, publica os SQL novos e os workflows alterados. Todo dia às 6h copia os workflows do n8n de volta para a pasta `n8n/`. |
+| GitHub Actions | n8n | Na `main`, publica os SQL novos e os workflows alterados. Todo dia às 6h copia os workflows do n8n para o ramo `copia-n8n` (DEC-571). |
 | Sistema da clínica Enterprise | n8n | Usa a API (`/webhook/api`) para ler e mudar agenda e configurações e pedir mensagens. Recebe da RXSync os avisos de eventos, assinados. |
 
 **Endereço do n8n:** `https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io` (o endereço automático do modelo "n8n with Postgres", desde a Fase 4, DEC-233). Os webhooks ficam em `/webhook/...`. O nome
@@ -71,7 +71,7 @@ flowchart LR
   end
   SIS -->|Action Publicar: SQL pelo workflow 00| BD[(Postgres)]
   SIS -->|Action Publicar: workflows| N8N{{n8n}}
-  N8N -->|Action Cópia diária, 6h| SIS
+  N8N -->|Action Cópia diária, 6h:<br/>ramo copia-n8n| SIS
   SITE -->|GitHub Pages| WEB[rxsync.com.br]
   WEB -->|webhooks| N8N
 ```
@@ -105,18 +105,18 @@ flowchart LR
 ## Números
 
 <!-- numeros: começo (node scripts/numeros_mapa.mjs --gravar) -->
-Contados em 01/01/2027 (até o `sql/371`).
+Contados em 02/01/2027 (até o `sql/371`).
 
 | O quê | Quantos |
 |---|---|
 | Workflows no n8n | 38 (do 00 ao 49, com faixas vagas) |
 | Nós dos workflows, sem as notas | 1.320 |
 | Tabelas no Postgres | 108 |
-| Funções no Postgres, fora as do `pgcrypto` | 632 |
+| Funções no Postgres, fora as do `pgcrypto` | 642 |
 | Gatilhos | 38 |
-| SQL numerados em `sql/` | 305 (mais 11 do histórico) |
-| Cenários do simulador | 1.563 |
-| SQL de cenário | 172 (150 são testes) |
+| SQL numerados em `sql/` | 311 (mais 11 do histórico) |
+| Cenários do simulador | 1.580 |
+| SQL de cenário | 176 (154 são testes) |
 | Scripts daqui | 46 |
 | Actions daqui | 7 |
 <!-- numeros: fim -->

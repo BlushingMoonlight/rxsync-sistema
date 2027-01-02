@@ -36,7 +36,10 @@ flowchart TB
   ESPERA -->|não, ou chegou<br/>mensagem mais nova| PARA2
   CAD --> DONO{Número do dono?}
   DONO -->|sim, mas o remetente<br/>não confere na Evolution| PARA2
-  DONO -->|sim, DDD + 8| CONF{Telefone confere<br/>na conversa do Chatwoot?}
+  DONO -->|sim, sem chamar o assistente<br/>pelo nome: DEC-498| MUDO{Primeiro contato<br/>deste número?}
+  MUDO -->|não| PARA2
+  MUDO -->|sim| EXPL[Explica o silêncio numa frase fixa,<br/>até 1 a cada 7 dias<br/>DEC-586]
+  DONO -->|sim, chamou pelo nome| CONF{Telefone confere<br/>na conversa do Chatwoot?}
   CONF -->|sim| W13[Workflow 13]
   CONF -->|não, modo recusar| REM
   DONO -->|não| REM{O remetente na Evolution<br/>é o contato da conversa?<br/>DEC-557}
@@ -44,15 +47,20 @@ flowchart TB
   REM -->|sim, ou é do teste| CONV[Marcar que conversou]
   CONV --> FR{Dentro da<br/>franquia?}
   FR -->|sim| EQ{Número da equipe?}
-  EQ -->|sim| AV[Aviso mensagem_equipe]
-  EQ -->|não| SIL{Equipe falou<br/>há pouco?}
+  EQ -->|sim| AV[Não responde:<br/>aviso mensagem_equipe]
+  AV -->|é o número que recebe<br/>os avisos| EXPL
+  EQ -->|não| SIL{Está calada?<br/>A equipe respondeu há menos de 12 h,<br/>ou ela chamou a equipe}
+  SIL -->|sim| URG{A mensagem é urgência?<br/>um modelo barato lê<br/>DEC-587}
+  URG -->|não| QUIETA[Segue calada]
+  URG -->|sim, e a clínica já<br/>está na conversa| URGEQ[Só avisa a equipe e abre o<br/>Precisa de você urgente,<br/>até 1 por hora]
+  URG -->|sim, e ninguém da<br/>clínica respondeu| LIM
   SIL -->|não| LIM{Mais de 150 mensagens<br/>em 24 horas?<br/>DEC-575}
   LIM -->|sim| LIMEQ[Não responde: diz uma vez que<br/>a equipe continua, e abre o<br/>Precisa de você]
   LIM -->|não| ARQ{Só um arquivo que ela<br/>não lê ou não conseguiu ler?}
   ARQ -->|sim, com a conversa<br/>de agora já começada| REC[Recebi, obrigada!<br/>+ Precisa de você, se não<br/>houver um aberto<br/>DEC-282, DEC-437]
   ARQ -->|sim, em sequência: menos de<br/>10 min da última resposta,<br/>chamado aberto e conversa<br/>já respondida| JAF[Nada de novo: já teve<br/>resposta e aviso]
   ANX -.->|3 falhas seguidas| SER[Aviso na Central<br/>1 vez por dia<br/>DEC-437]
-  ARQ -->|sim, abrindo a conversa<br/>(1º contato ou 12 h sem<br/>mensagem): Precisa de você| IA
+  ARQ -->|"sim, abrindo a conversa<br/>(1º contato ou 12 h sem<br/>mensagem): Precisa de você"| IA
   ARQ -->|não| IA[A IA pelo 08<br/>o Claude, com a OpenAI de reserva<br/>com ferramentas<br/>apresentação na 1ª resposta<br/>de cada conversa, DEC-307]
   IA -->|não é para a clínica| CALA[Não responde]
   IA -->|o Claude se recusou, ou ele<br/>e a reserva falharam| SEMR{Conversa já com um<br/>Precisa de você aberto?<br/>DEC-493}
@@ -122,6 +130,7 @@ a resposta sai, uma vez; o `10_golive_espera_atribuida`, que a conversa assumida
 ```mermaid
 flowchart LR
   IA[A IA pelo 08] --> AG[horarios_livres · ver_grade<br/>criar_agendamento · remarcar_agendamento<br/>cancelar_agendamento · confirmar_presenca]
+  IA -->|clínica com o Reservio| RS[horarios_reservio<br/>marcar_reservio · remarcar_reservio]
   IA --> FI[entrar_na_fila · aceitar_vaga<br/>recusar_vaga · sair_da_fila]
   IA --> PQ[perguntas_preconsulta<br/>perguntas_vaga]
   IA --> NC[nao_contatar]
@@ -131,7 +140,9 @@ flowchart LR
   FI --> T2[(fila_espera<br/>agendamentos)]
   PQ --> T3[(perguntas_preconsulta)]
   NC --> T4[(pacientes)]
+  RS --> W12[12 Reservio] --> T1
   EQ --> WA[WhatsApp da equipe<br/>e nota no Chatwoot]
+  EQ --> T6[(atendimento_chamados:<br/>Precisa de você em Hoje)]
   AVL --> T5[(agendamentos<br/>relacionamento_envios)]
 ```
 

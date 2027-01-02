@@ -534,13 +534,13 @@ e segredos, SQL livre, apagar clínica, ligar ou desligar workflow, modo suporte
 ```mermaid
 flowchart LR
   subgraph PUB[Navegador]
-    V([Visitante]) --> SITE[Site<br/>index, contratar, demo]
+    V([Visitante]) --> SITE[Site<br/>index, preços, contratar, guias]
     C([Clínica: dono e equipe]) --> PAI[Painel<br/>/painel/]
     J([Jean]) --> CEN[Central<br/>central/]
   end
   P([Paciente]) --> WA[WhatsApp] --> EVO[Evolution] <--> CW[Chatwoot]
   CW -- "/chatwoot (HMAC no banco)" --> N10[10 IA]
-  SITE -- "/mini-teste-*, /formulario-site,<br/>/cadastro, /chat-maria<br/>(cabeçalho de origem; token no link)" --> N8N{{n8n}}
+  SITE -- "/mini-teste-*, /formulario-site,<br/>/cadastro, /chat-maria<br/>(cabeçalho de origem)" --> N8N{{n8n}}
   PAI -- "/painel-entrada, /autoedicao, /assistente-dono,<br/>/integracao-agenda, /pagamento-clinica, /conectar<br/>(sessão x-rxsync-painel)" --> N8N
   CEN -- "/central (sessão x-rxsync-sessao)" --> N04[04 Central]
   N04 --> N06[06 Assistente]
@@ -549,6 +549,7 @@ flowchart LR
   N10 --> PG
   N8N --> OAI[OpenAI]
   N8N --> ANT[Anthropic]
+  N8N <--> MAR[Maria, pela API dela:<br/>avisos, CRM e estado]
   N8N --> RS[Resend]
   RS -- "/email-recebido (assinado, DEC-138)" --> N8N
   N8N <--> ASA[Asaas RXSync]

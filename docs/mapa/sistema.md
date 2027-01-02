@@ -25,8 +25,8 @@ Todos os workflows, menos o 01, têm o 01 como "workflow de erro": quando um nó
 **Central RXSync (DEC-056, DEC-179):** desde o PR 8 da #225 (DEC-184), o aviso mora na Central: o 02 grava o texto em
 `central_avisos` e só depois manda as notificações e o e-mail, pela rota do tipo (DEC-520); o 01 grava a falha e passa ao 02. O simulador prova (`scripts/cenarios/01_*` e `02_*`, com `--falhar`).
 
-Os workflows chamam o 02 e uns aos outros pelo endereço público do n8n, `https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io/webhook/...`
-(definitivo, DEC-052). A conferência (`verificar.mjs`) recusa workflow com `n8n.rxsync.com.br`, que é de um n8n antigo.
+Os workflows chamam o 02 por dentro do n8n, sem endereço (DEC-296). O site, o painel, os serviços de fora e as chamadas ao
+13, ao 24 e ao 30 usam o endereço público, `https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io/webhook/...` (definitivo, DEC-052). A conferência (`verificar.mjs`) recusa workflow com `n8n.rxsync.com.br`, que é de um n8n antigo.
 
 ## Publicação: do GitHub ao n8n e ao banco
 
@@ -41,7 +41,7 @@ flowchart LR
   BK[Action Cópia diária<br/>6h ou backup-agora] -->|lê os workflows| API
   BK -->|commit backup| COPIA[ramo copia-n8n]
   COPIA -->|o que mudou na tela, por PR| MAIN[pasta n8n/ na main]
-  BK -. publicação falhou .-> W02[02 Notificações]
+  BK -. publicação falhou .-> W02[02 Avisos]
 ```
 
 | Origem | Destino | O que passa |
@@ -68,7 +68,7 @@ flowchart LR
   H01([A cada hora]) -->|falhas abertas| W01
   OK([Rodada com sucesso<br/>de qualquer workflow]) -->|último ramo de cada gatilho| CF
   W01 -. falha do próprio 02 .-> EM[E-mail de emergência<br/>caixa dos alertas]
-  WF([Workflows 00 a 45]) -->|categoria e texto, por dentro do n8n| W02[02 Avisos]
+  WF([Workflows 00 a 49]) -->|categoria e texto, por dentro do n8n| W02[02 Avisos]
   GH([GitHub Actions]) -->|token de deploy| W02
   W02 --> CA[(central_avisos<br/>com o texto, 90 dias)]
   CA --> R{rota do tipo<br/>rx_aviso_rota}
@@ -155,9 +155,12 @@ flowchart LR
   T --> C[Registro de avisos<br/>de relacionamento<br/>400 dias]
   T --> D[Fila de avisos de eventos 30 dias<br/>Receptor de teste 7 dias]
   T --> E[Pedidos de envio da API<br/>90 dias]
-  T --> F[Central: registro 12 meses<br/>avisos e falhas 90 dias<br/>pedidos de demonstração 180 dias<br/>indicadores 25 meses]
+  T --> F[Central: registro 12 meses<br/>avisos e falhas 90 dias<br/>pedidos de demonstração 180 dias<br/>pedidos ao Asaas 12 meses]
   T --> G[Entrada do painel: registro 12 meses<br/>sessões e aparelhos 30 dias depois do fim<br/>pessoas de clínica com dados apagados]
   T --> R[Registro da leitura do orquestrador<br/>30 dias]
+  T --> P[Propostas do assistente de gestão<br/>2 dias]
+  T --> S[Prazos do sistema: mini teste 90 dias<br/>Precisa de você 30 dias · chat do site 6 meses<br/>cadastro parado 12 meses<br/>dados da clínica 5 anos depois do fim]
+  T --> L[CRM dos leads: 6 meses sem contato<br/>o que a Maria contou 90 dias]
 ```
 
 | Origem | Destino | O que passa |
@@ -169,7 +172,8 @@ flowchart LR
 | workflow 03 | `avisos_saida` e `avisos_teste_recebidos` | Apaga a fila com mais de 30 dias e o que o receptor de teste recebeu há mais de 7. |
 | workflow 03 | `leitura_registro` | Apaga o registro das consultas do orquestrador (workflow 07) com mais de 30 dias (`rx_leitura_registro_limpar`, `sql/199`, DEC-357): só a consulta sem os números longos e quantas linhas voltaram, nunca o resultado. |
 | workflow 03 | `api_envios` | Apaga pedidos com mais de 90 dias que já terminaram. |
-| workflow 03 | tabelas da Central | `rx_central_limpar`: registro 12 meses; avisos, falhas e falhas fechadas (`central_falhas_estado`, desde o `sql/192`) 90 dias; pedidos de demonstração 180 dias; indicadores 25 meses; sessões 30 dias depois do fim (DEC-053). |
+| workflow 03 | tabelas da Central | `rx_central_limpar`: registro 12 meses; avisos, falhas e falhas fechadas (`central_falhas_estado`, desde o `sql/192`) 90 dias; pedidos de demonstração 180 dias; pedidos ao Asaas 12 meses; sessões 30 dias depois do fim (DEC-053). |
+| workflow 03 | `crm_leads`, `crm_atividades`, `crm_recebidos`, `crm_etapas_resultado`, `receita_movimentos` | `rx_crm_limpar` (`sql/273`, DEC-485): 6 meses depois do último contato, sai quem só a Maria conhece; o que ela contou de quem veio pelo site e os eventos recebidos, 90 dias; os resultados por etapa, 13 meses; a receita, 25 meses, menos a última linha de cada clínica. |
 | workflow 03 | tabelas `painel_*` | `rx_painel_limpar` (nó "Apagar dados do painel", `sql/042`, DEC-097): registro 12 meses; códigos 1 dia depois de vencer; sessões e aparelhos lembrados 30 dias depois do fim; as pessoas (e-mail e senha) das clínicas com os dados apagados, com tudo delas. A mesma função roda também a cada pedido de código do 29. |
 | workflow 03 | `mini_teste` | Pela `rx_limpeza_prazos` (`sql/062`, N-35): o teste do site com mais de 90 dias sai todo dia (antes, só quando alguém criava um teste novo). |
 | workflow 03 | `chat_pedidos` | Pela `rx_limpeza_prazos` (`sql/125`, DEC-266): a dúvida e o nome do pedido do chat da Maria saem quando ela recebeu (a `rx_maria_saida_resultado` já apaga na entrega; aqui é a segunda chance) ou, na reserva, 30 dias depois; a linha inteira, com o telefone e a prova da caixa, 6 meses depois (Q-CM-4). |
