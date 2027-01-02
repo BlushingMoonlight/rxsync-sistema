@@ -1,0 +1,101 @@
+{
+  "_sobre": "Workflow 11 (DEC-602): a equipe marcou, e o paciente nunca falou com a assistente. Esperado: o lembrete, que é a primeira mensagem dela, diz que o atendimento é automático. (antes: psql -f scripts/cenarios/12_reservio_dados.sql -c \"UPDATE agendamentos SET cliente_id = 'rsv-sem', inicio = ((now() AT TIME ZONE 'America/Sao_Paulo')::date + time '10:00') AT TIME ZONE 'America/Sao_Paulo' + interval '20 hours', fim = ((now() AT TIME ZONE 'America/Sao_Paulo')::date + time '10:00') AT TIME ZONE 'America/Sao_Paulo' + interval '20 hours 40 minutes', criado_em = now() - interval '9 days', lembretes_enviados = '' , alterado_por = 'painel' WHERE id = 9901; UPDATE agendamentos SET inicio_mudou_em = ((now() AT TIME ZONE 'America/Sao_Paulo')::date + time '09:55') AT TIME ZONE 'America/Sao_Paulo' WHERE id = 9901; DELETE FROM agendamentos WHERE id = 9902; INSERT INTO pacientes (cliente_id, paciente_id, nome, telefone) VALUES ('rsv-sem', 'PAC-Q1', 'Paciente Exemplo', '11900000091'); UPDATE agendamentos SET criado_por = 'manual', paciente_id = 'PAC-Q1' WHERE id = 9901\")",
+  "inicio": "Consultas a lembrar",
+  "itens": [
+    {
+      "clientes": [
+        {
+          "cliente_id": "rsv-cli",
+          "inbox_id": "7",
+          "nome_exibicao": "Clínica Reservio",
+          "plano": "Gestao",
+          "fuso": "America/Sao_Paulo",
+          "preconsulta": false,
+          "offsets": [
+            "24"
+          ],
+          "fila": false,
+          "pesquisa": true,
+          "pesquisa_horas": 3
+        },
+        {
+          "cliente_id": "rsv-sem",
+          "inbox_id": "8",
+          "nome_exibicao": "Clínica Sem Reservio",
+          "plano": "Gestao",
+          "fuso": "America/Sao_Paulo",
+          "preconsulta": false,
+          "offsets": [
+            "24"
+          ],
+          "fila": false,
+          "pesquisa": false,
+          "pesquisa_horas": 3
+        }
+      ],
+      "ids_lembrete": [
+        "rsv-cli",
+        "rsv-sem"
+      ],
+      "ids_fila": [],
+      "ids_pesquisa": [
+        "rsv-cli"
+      ]
+    }
+  ],
+  "fixos": {
+    "Preparar clientes": [
+      {
+        "clientes": [
+          {
+            "cliente_id": "rsv-cli",
+            "inbox_id": "7",
+            "nome_exibicao": "Clínica Reservio",
+            "plano": "Gestao",
+            "fuso": "America/Sao_Paulo",
+            "preconsulta": false,
+            "offsets": [
+              "24"
+            ],
+            "fila": false,
+            "pesquisa": true,
+            "pesquisa_horas": 3
+          },
+          {
+            "cliente_id": "rsv-sem",
+            "inbox_id": "8",
+            "nome_exibicao": "Clínica Sem Reservio",
+            "plano": "Gestao",
+            "fuso": "America/Sao_Paulo",
+            "preconsulta": false,
+            "offsets": [
+              "24"
+            ],
+            "fila": false,
+            "pesquisa": false,
+            "pesquisa_horas": 3
+          }
+        ],
+        "ids_lembrete": [
+          "rsv-cli",
+          "rsv-sem"
+        ],
+        "ids_fila": [],
+        "ids_pesquisa": [
+          "rsv-cli"
+        ]
+      }
+    ]
+  },
+  "seguir": true,
+  "_espera": [
+    "! Aqui é o atendimento automático da Clínica Sem Reservio. Passando"
+  ],
+  "_nao_espera": [
+    "assistente virtual"
+  ],
+  "_ambiente": {
+    "SIMULAR_AGORA": "10:00"
+  },
+  "ate": "Decidir lembretes"
+}

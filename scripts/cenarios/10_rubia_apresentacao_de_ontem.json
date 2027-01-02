@@ -98,7 +98,7 @@
   },
   "ate": "Juntar os balões",
   "_espera": [
-    "\"content\":\"Oi, aqui é a Rúbia, assistente virtual da Clínica Inventada.\"",
+    "\"content\":\"Oi, aqui é a Rúbia, do atendimento automático da Clínica Inventada.\"",
     "\"content\":\"Como posso ajudar?\""
   ],
   "_nao_espera": [

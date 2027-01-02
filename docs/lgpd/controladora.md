@@ -49,7 +49,7 @@ Fornecedores comuns a várias operações:
   workflow 03 (DEC-053). Pedidos antigos que já estavam no chat de Vendas do mensageiro antigo: apagados à mão pelo Jean, uma
   vez (PR #115). Execução do 41 que der erro fica no n8n por 7 dias (`EXECUTIONS_DATA_MAX_AGE=168`, #98; Política v18, seção 8).
 - **Contato pelo WhatsApp (DEC-259):** desde o `sql/121`, a caixa desmarcada "Aceito que a RXSync fale comigo pelo
-  WhatsApp, inclusive pela assistente virtual dela." (opcional; no teste ao vivo, condição desde a DEC-475) fica no pedido (`aceite_whatsapp`, a hora e o texto; no teste ao vivo, também a versão da Política), também no
+  WhatsApp, inclusive pelo atendimento automático dela." (opcional; no teste ao vivo, condição desde a DEC-475) fica no pedido (`aceite_whatsapp`, a hora e o texto; no teste ao vivo, também a versão da Política), também no
   teste ao vivo (`mini_teste`) e no cadastro (`cadastro.aceite_whatsapp*`); é o consentimento (art. 7º, I) da Política v28,
   retirado respondendo "pare". A campanha (UTM) fica no cadastro, e a página de origem, no pedido, com o domínio do
   site de onde a pessoa veio, quando houver (só o domínio, como google.com; Política v35, DEC-325).

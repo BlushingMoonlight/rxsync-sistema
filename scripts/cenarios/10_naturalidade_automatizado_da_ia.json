@@ -78,7 +78,7 @@
   },
   "ate": "Juntar os balões",
   "_espera": [
-    "\"content\":\"Oi! Aqui é a assistente virtual do Consultório Teste.\"",
+    "\"content\":\"Oi! Aqui é o atendimento automático do Consultório Teste.\"",
     "\"baloes\":2"
   ],
   "_nao_espera": [

@@ -12,7 +12,8 @@
         "plano_interesse": "Gestão",
         "aceite_whatsapp": true,
         "aceite_whatsapp_texto": "Texto falso mandado pelo navegador",
-        "origem": "utm_source=instagram"
+        "origem": "utm_source=instagram",
+        "aceite_whatsapp_versao": "2027-01-v2"
       },
       "headers": {
         "x-rxsync-origem": "rxsync-site-2026"
@@ -21,7 +22,7 @@
   ],
   "_espera": [
     "Resposta: {\"ok\":true}",
-    "[{\"aceite_whatsapp\":true,\"tem_hora\":true,\"texto\":\"Aceito que a RXSync fale comigo pelo WhatsApp, inclusive pela assistente virtual dela.\",\"origem\":\"utm_source=instagram\"}]"
+    "[{\"aceite_whatsapp\":true,\"tem_hora\":true,\"texto\":\"Aceito que a RXSync fale comigo pelo WhatsApp, inclusive pelo atendimento automático dela.\",\"origem\":\"utm_source=instagram\"}]"
   ],
   "_nao_espera": [
     "teste@exemplo.com",

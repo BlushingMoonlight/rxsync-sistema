@@ -98,7 +98,7 @@
   },
   "ate": "Preparar a resposta",
   "_espera": [
-    "\"texto\":\"Bom dia! Aqui é a Rúbia, assistente virtual da Clínica Inventada.\",\"balao\":1,\"de\":2",
+    "\"texto\":\"Bom dia! Aqui é a Rúbia, do atendimento automático da Clínica Inventada.\",\"balao\":1,\"de\":2",
     "\"texto\":\"Na quinta, tenho às 10h. Quer que eu marque?\",\"balao\":2,\"de\":2"
   ],
   "_nao_espera": [

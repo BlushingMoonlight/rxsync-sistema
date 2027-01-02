@@ -98,7 +98,7 @@
   },
   "ate": "Preparar a resposta",
   "_espera": [
-    "\"texto\":\"Aqui é a Rúbia, assistente virtual da Clínica Inventada.\",\"balao\":1,\"de\":3",
+    "\"texto\":\"Aqui é a Rúbia, do atendimento automático da Clínica Inventada.\",\"balao\":1,\"de\":3",
     "\"texto\":\"Sobre a receita, a equipe confere e te responde por aqui.\",\"balao\":2,\"de\":3",
     "\"texto\":\"Quer que eu passe o seu pedido agora?\",\"balao\":3,\"de\":3"
   ],

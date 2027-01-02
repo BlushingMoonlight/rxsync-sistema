@@ -98,7 +98,7 @@
   },
   "ate": "Preparar a resposta",
   "_espera": [
-    "\"texto\":\"Sou a Rúbia, assistente virtual da Clínica Inventada. Posso ajudar com a consulta de quinta.\",\"balao\":1,\"de\":1"
+    "\"texto\":\"Sou a Rúbia, do atendimento automático da Clínica Inventada. Posso ajudar com a consulta de quinta.\",\"balao\":1,\"de\":1"
   ],
   "_nao_espera": [
     "Pedir outra resposta"
