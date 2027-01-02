@@ -44,6 +44,7 @@ Os últimos números, cada um com o seu SQL: a DEC-520 (o mínimo de avisos ao J
 | **Jeito de trabalhar** | | | |
 | [DEC-605](#dec-605) | O site compara a RXSync com outras empresas pelo nome, só com o que elas publicam, com link e data (guia 17) | vigente | DEC-029 e DEC-172 (em parte) |
 | [DEC-595](#dec-595) | Quem a equipe marcou como "Faltou" não recebe a pesquisa, o convite do Google nem o aviso de retorno daquela consulta | vigente | DEC-025 a DEC-027 (completa) |
+| [DEC-585](#dec-585) | A assistente da clínica lembra da conversa de agora inteira (até 60 mensagens do Chatwoot e 8 mil letras), e não só dos 10 últimos balões | vigente | DEC-575 (completa) |
 | [DEC-577](#dec-577) | O link de pagamento da clínica só o dono muda (`sql/344` e o painel) | vigente | DEC-115 (completa) |
 | [DEC-578](#dec-578) | O assistente de gestão só muda algo depois do "Confirma?", conferido pelo sistema; até 10 recados por dia; o link de pagamento do tipo fora da API; a planilha das conversas só com texto | vigente | DEC-148 e DEC-209 (completa) |
 | [DEC-576](#dec-576) | A Central pede a senha de novo antes de os dados de uma clínica saírem (`sql/343`) | vigente | DEC-095 (completa) |
@@ -671,6 +672,24 @@ Onde foi parar cada código usado antes deste registro.
 - **Código antigo:** não tem.
 - **Origem:** pesquisa de melhorias de 01/01/2027, com o ok do Jean no mesmo dia.
 - **Mapa:** [atendimento](mapa/atendimento.md), [funcionalidades](mapa/funcionalidades.md)
+
+### DEC-585
+**A assistente da clínica lembra da conversa de agora inteira**
+- **Data:** 01/01/2027.
+- **Contexto:** a IA do 10 recebia só as 10 últimas mensagens, e cada resposta dela sai em até 3 balões, cada um contado como uma. Numa conversa inventada de 13 balões, o nome da paciente, a alergia e o "só à tarde", ditos na primeira mensagem, já não chegavam a ela.
+- **Decisão** (10):
+  - **a conversa de agora vai inteira:** ela começa no primeiro contato ou depois de 12 horas sem mensagem (a medida da DEC-307). O Chatwoot entrega 20 mensagens por vez, com as notas internas: "Buscar as anteriores" e "Buscar as mais antigas" trazem mais 40;
+  - **da conversa de outro dia, só as 6 últimas mensagens**, separadas por um aviso;
+  - **um teto de 8 mil letras**, cerca de 2.700 tokens: passou disso, saem as mais antigas. Na conversa curta, o gasto não muda; numa conversa de 30 balões, cada chamada leva uns 600 tokens a mais (menos de 1 centavo);
+  - **ficam de fora** o registro automático do Chatwoot, que aparecia como fala da assistente, e a mensagem que a Evolution não confirma, também nas páginas de antes (DEC-557);
+  - **se a leitura das páginas de antes falhar**, ela responde com a primeira, como hoje.
+- **Por quê:** perguntar de novo o que a pessoa já disse é o que mais irrita, e uma informação perdida leva a um horário errado.
+- **Descartado:** resumir a conversa com outra chamada à IA (gasta a cada mensagem), e mandar tudo sem teto.
+- **Substitui:** nenhuma; completa a DEC-575.
+- **Situação:** vigente.
+- **Código antigo:** não tem.
+- **Origem:** o levantamento da assistente de 01/01/2027, com o ok do Jean no mesmo dia.
+- **Mapa:** [atendimento](mapa/atendimento.md)
 
 ### DEC-577
 **O link de pagamento da clínica só o dono muda**
