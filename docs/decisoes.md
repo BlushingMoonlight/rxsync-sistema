@@ -42,6 +42,7 @@ Os últimos números, cada um com o seu SQL: a DEC-520 (o mínimo de avisos ao J
 | Nº | Assunto | Situação | Código antigo |
 |---|---|---|---|
 | **Jeito de trabalhar** | | | |
+| [DEC-587](#dec-587) | Com a assistente calada, a urgência continua sendo lida: volta para ela, ou avisa a equipe quando a clínica já está na conversa | vigente | DEC-272 e DEC-307 (completa) |
 | [DEC-599](#dec-599) | A consulta nova mostra os horários livres do dia, acha o paciente ao digitar e abre pelo horário vazio do calendário | vigente | DEC-366, DEC-370 (completa) |
 | [DEC-598](#dec-598) | A Agenda de quem tem mais de 500 consultas em 90 dias mostra sempre as de hoje e as próximas | vigente | — |
 | [DEC-597](#dec-597) | A equipe vê quem não confirmou a consulta de amanhã e marca "Confirmou", "Chegou" e "Faltou" na própria linha | vigente | DEC-470 (completa) |
@@ -644,6 +645,25 @@ Onde foi parar cada código usado antes deste registro.
 ---
 
 ## Jeito de trabalhar
+
+### DEC-587
+**Com a assistente calada, a urgência continua sendo lida**
+- **Data:** 01/01/2027.
+- **Decisão** (10, sem SQL): no silêncio, o "Conferir urgência" lê o que a pessoa escreveu desde a última resposta, com o modelo mais barato (Claude Haiku 5.5), e devolve uma palavra:
+  - **urgência nova**, com o pedido já com a equipe: a conversa volta para a assistente, que segue a seção URGÊNCIA de sempre (o aviso à equipe e o texto da clínica);
+  - **já orientada, e insiste** (duvida, quer esperar ou marcar no lugar): ela retoma a orientação, no máximo duas vezes em 12 horas, sem marcar, sem perguntar e sem orientar o que fazer além do 192;
+  - **já orientada, e piorou** (conta a piora ou um sinal novo): é urgência nova, não repetição, e a assistente volta também depois das duas, até mais quatro vezes em 12 horas. Insistir sem piora continua calado depois de duas;
+  - **a clínica já está na conversa:** ela segue calada, e só a equipe recebe o aviso, no máximo uma vez por hora e nunca com a clínica escrevendo naquele momento (5 minutos);
+  - **todo o resto** continua em silêncio. O "ok" e o "oi" nem são lidos.
+- **Se a conferência não responder** depois de 3 tentativas, a execução falha de propósito: fica guardada, e a falha abre na Central.
+- **Custo:** menos de um décimo de centavo por mensagem lida, gravado na `ia_uso` (origem 10); não conta na franquia. O áudio já chega transcrito; a foto sem texto segue o caminho dela (DEC-272).
+- **A medida** (frases e conversas inventadas, no plano do Claude): 60 de 60 urgências e nenhum alarme falso em 100 mensagens comuns. Em 113 mensagens de quem já tinha sido orientado, nenhuma piora ficou sem ser vista.
+- **Descartado:** uma segunda conferência em toda mensagem (gasta sem ganho: no treino, com ela respondendo, nenhuma urgência passou), e uma lista de palavras (não reconhece a frase escrita de outro jeito).
+- **Substitui:** nenhuma; completa a DEC-272 e a DEC-307.
+- **Situação:** vigente.
+- **Código antigo:** não tem.
+- **Origem:** o treino da assistente de 01/01/2027, com o ok do Jean no mesmo dia.
+- **Mapa:** [atendimento](mapa/atendimento.md), [funcionalidades](mapa/funcionalidades.md)
 
 ### DEC-599
 **Marcar uma consulta achando o paciente e o horário**
