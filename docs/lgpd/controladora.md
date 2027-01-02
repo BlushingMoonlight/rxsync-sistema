@@ -82,13 +82,13 @@ Fornecedores comuns a várias operações:
 - **Finalidade:** permitir o teste, falar com a pessoa sobre ele e apresentar a plataforma; o código do IP limita abusos.
 - **Base legal (Política diz):** art. 7º, V e IX.
 - **Onde fica:** tabela `mini_teste` (mostrada na Central › Crescimento); a Central (Avisos) recebe só a especialidade e a
-  origem (DEC-134 e DEC-184); OpenAI (gera as respostas).
+  origem (DEC-134 e DEC-184); Anthropic (gera as respostas, DEC-607).
 - **Prazo:** Política: 90 dias. Código: o workflow 40 apaga os de mais de 90 dias quando chega um teste novo,
   e o 03 também todo dia (`rx_limpeza_prazos`, desde o `sql/062`, N-35).
-- **Compartilhamento:** OpenAI.
-- **Fora do Brasil:** sim (OpenAI).
+- **Compartilhamento:** Anthropic.
+- **Fora do Brasil:** sim (Anthropic).
 - **Condição do teste (DEC-475):** o nome, o WhatsApp e a caixa do WhatsApp; a página avisa antes (LGPD, art. 9º, § 3º). O que se
-  escreve antes disso só sai do navegador depois dos três, e quem recusa não deixa dado nenhum. À OpenAI vai só o primeiro nome,
+  escreve antes disso só sai do navegador depois dos três, e quem recusa não deixa dado nenhum. À Anthropic vai só o primeiro nome,
   nunca o WhatsApp. O e-mail interno do teste que começa (nome, WhatsApp e origem) sai pelo Resend (seção 6 da Política). A conversa fica também na aba da pessoa.
 - **Medidas:** limites de 3 testes por WhatsApp, 8 por IP e 300 por dia (DEC-042); o IP é guardado só como código.
 
@@ -193,13 +193,13 @@ Fornecedores comuns a várias operações:
 
 - **Titulares:** o dono ou os números autorizados da clínica.
 - **Dados:** os números autorizados e as conversas com o assistente. No WhatsApp, só a mensagem que o chama pelo nome vai à IA que responde
-  (DEC-498); o áudio desses números é transcrito para saber se ele foi chamado.
+  (DEC-498); o áudio desses números é transcrito (pela OpenAI) para saber se ele foi chamado.
 - **Finalidade:** dar ao dono o resumo da agenda e ajudar na gestão.
 - **Base legal (Política diz):** art. 7º, V.
-- **Onde fica:** `cadastro` (`dono_whatsapp`), `uso_mensagens`; memória do próprio workflow 13 (#84); OpenAI (respostas).
+- **Onde fica:** `cadastro` (`dono_whatsapp`), `uso_mensagens`; memória do próprio workflow 13 (#84); Anthropic (respostas).
 - **Prazo:** não definido para as conversas.
-- **Compartilhamento:** OpenAI.
-- **Fora do Brasil:** sim (OpenAI).
+- **Compartilhamento:** Anthropic.
+- **Fora do Brasil:** sim (Anthropic).
 - **Medidas:** só leitura de pacientes (DEC-041); o "pode editar" vem do cadastro, não do pedido (#7, item 4).
 
 ## C11. Registro de uso da demonstração (datalog) — encerrado (DEC-221)
@@ -268,7 +268,7 @@ Fornecedores comuns a várias operações:
     (DEC-057; ver pontos jurídicos, 16).
   - **IA da Central** (`sql/061`, workflow 06, DEC-145; ligada desde 23/10/2026): a pergunta do Jean (até 500 letras,
     mascarada) e o que as telas da Central devolvem, já sem o "nunca" (CPF, CNPJ, senhas, chaves, IP, texto das conversas
-    do mini teste; e-mails e números de 8 ou mais dígitos mascarados), vão à OpenAI; as propostas guardam
+    do mini teste; e-mails e números de 8 ou mais dígitos mascarados), vão à Anthropic; as propostas guardam
     o antes e o depois com o mesmo filtro. Declarada na Política v18 (DEC-144).
 - **Finalidade:** acompanhar e administrar a operação da RXSync; segurança do acesso administrativo (dois fatores e
   registro, Termos, Anexo II, item 7); prova do aceite e do que foi combinado com a clínica (Termos, cláusula 1.3).
@@ -283,9 +283,9 @@ Fornecedores comuns a várias operações:
   contrato; o prazo, por exemplo o da prescrição, fica para o jurídico); IA da Central: a conversa sai no fim da pergunta
   (no máximo 10 minutos), as propostas e a pergunta no registro ficam 12 meses.
 - **Compartilhamento:** Resend (código de entrada e de troca de senha, DEC-186);
-  Asaas (os pedidos da Central, pelo workflow 31, com a credencial que já existe); Resend (e-mails à clínica); OpenAI
+  Asaas (os pedidos da Central, pelo workflow 31, com a credencial que já existe); Resend (e-mails à clínica); Anthropic
   (IA da Central, sem o "nunca"; o workflow 06 não guarda execuções).
-- **Fora do Brasil:** sim (Resend; o site no GitHub Pages; OpenAI, pela IA da Central).
+- **Fora do Brasil:** sim (Resend; o site no GitHub Pages; Anthropic, pela IA da Central).
 - **Medidas:** dois fatores; sessão sorteada e guardada só como resumo; bloqueio por tentativas; registro de 12 meses;
   o workflow 04 não guarda execuções; página sem scripts de terceiros; nenhuma tela mostra conversa, nome ou telefone de
   paciente; dados sensíveis da clínica numa tela à parte com chave própria; cópia do aceite protegida por gatilho (não

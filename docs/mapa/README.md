@@ -19,7 +19,7 @@ flowchart TB
   N8N -->|resposta e avisos| CW
   SITE[Site e painel<br/>GitHub Pages] -->|webhooks| N8N
   N8N <--> PG[(Postgres<br/>banco rxsync)]
-  N8N --> IA[Claude<br/>OpenAI de reserva]
+  N8N --> IA[Claude<br/>OpenAI nos áudios e arquivos]
   N8N --> MAIL[Resend<br/>e-mail]
   N8N <--> ASA[Asaas<br/>cobrança]
   N8N <--> RES[Reservio<br/>agenda externa]
@@ -38,7 +38,7 @@ flowchart TB
 | Site e painel | n8n | Contratação, teste grátis, onboarding, conexão do WhatsApp, painel da clínica, assistente de gestão, integração de agenda, mini teste e formulário. |
 | n8n | Postgres | Toda a informação: cadastro das clínicas, agenda, pacientes, uso de mensagens, filas e registros. |
 | n8n | Claude (Anthropic) | Respostas da assistente, do assistente de gestão e do assistente da Central, pelo 08 e pelo 09 (DEC-321). |
-| n8n | OpenAI | A reserva do Claude; a transcrição de áudio, a leitura de fotos e PDFs e o mini teste do site. |
+| n8n | OpenAI | A transcrição de áudio e a leitura de fotos e PDFs. |
 | n8n | Resend | E-mails para a clínica (comprovante, links, avisos de teste e de cobrança). O Resend também avisa o n8n quando chega e-mail para a RXSync. |
 | n8n | Asaas | Cria cliente, assinatura e taxa; consulta, muda e cancela cobranças. O Asaas avisa o n8n quando um pagamento é confirmado ou atrasa. |
 | n8n | Reservio | A cada 2 minutos lê e grava consultas na agenda externa da clínica. |

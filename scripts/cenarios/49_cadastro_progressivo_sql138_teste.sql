@@ -29,15 +29,15 @@ CREATE FUNCTION pg_temp.estado(p_token text) RETURNS jsonb LANGUAGE sql AS $$
   SELECT rx_painel('termos_estado', p_token, '{}', '9.9.8.9', 'iPad · Safari')->'resposta';
 $$;
 
--- 1) A versão da Política (a v50 desde o sql/368, DEC-616, com a v46 ainda aceita).
-SELECT pg_temp.ok(rx_politica_vigente()->>'versao' = '2027-01-v50' AND (rx_politica_vigente()->'aceitas') ? '2026-12-v46', 'a Política vigente é a v50, com a v46 aceita');
-SELECT pg_temp.pedir('p30@clinica-t138.test', '41999993101', '2027-01-v50');
+-- 1) A versão da Política (a v51 desde o sql/377, DEC-607, com a v46 ainda aceita).
+SELECT pg_temp.ok(rx_politica_vigente()->>'versao' = '2027-01-v51' AND (rx_politica_vigente()->'aceitas') ? '2026-12-v46', 'a Política vigente é a v51, com a v46 aceita');
+SELECT pg_temp.pedir('p30@clinica-t138.test', '41999993101', '2027-01-v51');
 SELECT pg_temp.pedir('p29@clinica-t138.test', '41999993102', '2026-12-v46');
 SELECT pg_temp.pedir('pxx@clinica-t138.test', '41999993103', 'v-qualquer');
 SELECT pg_temp.pedir('pvz@clinica-t138.test', '41999993104', '');
-SELECT pg_temp.ok(pg_temp.politica('p30@clinica-t138.test') = '2027-01-v50' AND pg_temp.politica('p29@clinica-t138.test') = '2026-12-v46',
+SELECT pg_temp.ok(pg_temp.politica('p30@clinica-t138.test') = '2027-01-v51' AND pg_temp.politica('p29@clinica-t138.test') = '2026-12-v46',
   'a versão aceita que a página mandou fica gravada');
-SELECT pg_temp.ok(pg_temp.politica('pxx@clinica-t138.test') = '2027-01-v50' AND pg_temp.politica('pvz@clinica-t138.test') = '2027-01-v50',
+SELECT pg_temp.ok(pg_temp.politica('pxx@clinica-t138.test') = '2027-01-v51' AND pg_temp.politica('pvz@clinica-t138.test') = '2027-01-v51',
   'a versão desconhecida ou vazia vira a vigente');
 
 -- 2) O primeiro acesso. N (conta nova, antes do mínimo), W (conta nova, depois do mínimo), L (conta nova no ar),

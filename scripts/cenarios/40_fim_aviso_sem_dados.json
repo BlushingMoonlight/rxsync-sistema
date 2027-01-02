@@ -11,15 +11,22 @@
   ],
   "mostrar_corpo_http": true,
   "simular": {
-    "OpenAI (mini teste)": [
+    "Perguntar ao Claude (mini teste)": [
       {
-        "choices": [
+        "model": "claude-haiku-5-5",
+        "stop_reason": "end_turn",
+        "content": [
           {
-            "message": {
-              "content": "{\"resposta\": \"Claro! Posso ajudar com mais alguma coisa?\"}"
-            }
+            "type": "text",
+            "text": "{\"resposta\": \"Claro! Posso ajudar com mais alguma coisa?\"}"
           }
-        ]
+        ],
+        "usage": {
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "cache_read_input_tokens": 0,
+          "cache_creation_input_tokens": 0
+        }
       }
     ]
   },

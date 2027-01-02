@@ -4,12 +4,12 @@ name: Ensaio dos modelos da IA
 # DEC-432): roda o scripts/ia_comparar.mjs num Postgres só desta máquina, com conversas inventadas, e põe a
 # tabela e o veredito no resumo da execução. A prova fixa (DEC-589, scripts/ia_prova.mjs) é a que roda por padrão.
 # O repositório é público (o resumo e os registros também): só à mão e só na main, nunca em pull_request nem em push; só
-# leitura; as duas chaves entram num passo só, o que chama a IA.
+# leitura; a chave entra num passo só, o que chama a IA.
 on:
   workflow_dispatch:
     inputs:
       qual:
-        description: A prova fixa (40 conversas inteiras, só o Claude) ou a comparação (as notas, com as duas contas)
+        description: A prova fixa (40 conversas inteiras, só o Claude) ou a comparação (as notas, só o Claude)
         type: choice
         options: ['prova fixa', 'comparação']
         default: 'prova fixa'
@@ -54,14 +54,12 @@ jobs:
       PGHOST: 127.0.0.1
       PGUSER: postgres
     steps:
-      - name: Conferir se os segredos existem
+      - name: Conferir se o segredo existe
         env:   # só "true" ou "false": o valor da chave não entra aqui
           TEM_ANTHROPIC: ${{ secrets.ENSAIO_ANTHROPIC_API_KEY != '' }}
-          TEM_OPENAI: ${{ secrets.ENSAIO_OPENAI_API_KEY != '' || inputs.qual == 'prova fixa' }}   # a prova fixa não usa a OpenAI
         run: |
           falta=''
           [ "$TEM_ANTHROPIC" = "true" ] || falta="$falta ENSAIO_ANTHROPIC_API_KEY"
-          [ "$TEM_OPENAI" = "true" ] || falta="$falta ENSAIO_OPENAI_API_KEY"
           if [ -n "$falta" ]; then
             echo "::error::Falta o segredo do repositório:$falta. Nada foi chamado."
             echo "**Falta o segredo:**$falta. Crie em Settings, Secrets and variables, Actions, New repository secret, e rode de novo. Nada foi chamado." >> "$GITHUB_STEP_SUMMARY"
@@ -96,7 +94,6 @@ jobs:
           VEZES: ${{ inputs.vezes }}
           TETO: ${{ inputs.teto }}
           ANTHROPIC_API_KEY: ${{ secrets.ENSAIO_ANTHROPIC_API_KEY }}
-          OPENAI_API_KEY: ${{ secrets.ENSAIO_OPENAI_API_KEY }}
         run: node scripts/ia_comparar.mjs --vezes="$VEZES" --teto="$TETO" --saida="$RUNNER_TEMP/ensaio.md"
       - name: Pôr a tabela no resumo
         if: always()

@@ -61,7 +61,7 @@ O repositório do antigo cliente Enterprise, do projeto do antigo cliente Enterp
   | `conferir.yml` (Conferir pull request) | todo PR (a conferência leve sempre; os cenários e testes só quando o PR mexe em `sql/`, `n8n/`, `scripts/`, `instalacao/`, `maria/` ou nas Actions; um push novo cancela a rodada velha) e às 6h27 na `main`, todos os testes, quando houve Merge nas últimas 24 horas (o `[backup]` não conta); à mão (ADR 0016) | `contents: read` | nenhum |
   | `aviso-testes.yml` (Aviso dos testes do dia) | 9h17; à mão | `contents` e `actions`: leitura; `issues: write` (abre a Issue quando os testes do dia falham aqui ou no `rxsync-website`, ADR 0016) | nenhum |
   | `etiquetas.yml` (Sincronizar etiquetas) | só pelo botão (Actions › Run workflow) | `contents: read`, `issues: write` | nenhum |
-  | `ensaio-ia.yml` (Ensaio dos modelos da IA) | só à mão e só na `main` (Actions › Run workflow), antes de trocar o modelo da IA (DEC-432; a prova fixa, DEC-589, usa só a chave do Claude) | `contents: read` | `ENSAIO_ANTHROPIC_API_KEY`, `ENSAIO_OPENAI_API_KEY` (só no passo que chama a IA; sem eles, para com o aviso) |
+  | `ensaio-ia.yml` (Ensaio dos modelos da IA) | só à mão e só na `main` (Actions › Run workflow), antes de trocar o modelo da IA (DEC-432; a prova fixa, DEC-589, usa só a chave do Claude) | `contents: read` | `ENSAIO_ANTHROPIC_API_KEY` (só no passo que chama a IA; sem ele, para com o aviso) |
   | `maria.yml` (Publicar na Maria) | Merge que muda `maria/` ou a tabela `precos` (DEC-465); todo dia, 6h41, e só publica se algo mudou, como o preço do site (DEC-467), senão confere que a porta responde (DEC-529); à mão, só na `main` (DEC-456) | `contents: read` e `id-token: write` (a prova do GitHub para a Maria, DEC-527) | nenhum: a prova do GitHub e o endereço no script (DEC-529) |
 
 - **Credenciais do n8n** (o valor fica só no n8n; aqui, o nome e quem usa). A lista com nome, tipo, id e serviço de cada uma é `scripts/credenciais.json`: todo nó de `n8n/` cita a credencial pelo nome e pelo id, e só no serviço dela (o `verificar.mjs` acusa credencial sem id, fora da lista ou em outro serviço). Credencial nova entra na lista no mesmo PR que a usa:
@@ -74,7 +74,7 @@ O repositório do antigo cliente Enterprise, do projeto do antigo cliente Enterp
   | Chatwoot - Bot Assistente RXSync | mensagens da IA e dos lembretes | 10, 11, 13, 14, 24, 28 |
   | Chatwoot - Admin | caixas, contatos, relatórios, envios da API | 23, 25, 28, 31 |
   | API do Claude (RXSync) | a IA principal das clínicas, do assistente de gestão e da Central (DEC-321); tipo `anthropicApi` do n8n, só da RXSync | 08, 09 e o "Conferir urgência" do 10 (o 06, o 10 e o 13 pedem pelo 08) |
-  | OpenAI account | a reserva da IA quando o Claude falha ou fica sem crédito (08), os áudios, as fotos e os PDFs (10) e o mini teste (40) (DEC-321) | 08, 10, 40 |
+  | OpenAI account | os áudios, as fotos e os PDFs (10) (DEC-606) | 10 |
   | Resend | e-mails | 01, 02, 04, 20 a 25, 29, 30, 31, 41 |
   | Asaas | Asaas da RXSync (a chave de produção desde o `sql/205`, DEC-388; o nome "Asaas" desde 14/12/2026, antes "Asaas Sandbox", DEC-390) | 24, 25, 30, 31 |
   | Asaas webhook | confere o cabeçalho do aviso do Asaas | 30 |
@@ -188,7 +188,7 @@ Quem recebe dados da RXSync, de onde, e onde isso está declarado (#104). Detalh
 |---|---|---|
 | Hostinger (São Paulo) | todos os servidores (n8n, Postgres, Chatwoot, Evolution; conferido em 22/10, #105) | Política 6; Termos, Anexo II 9 |
 | Anthropic (Claude) | conversas (10), assistente de gestão (13) e IA da Central (06), pelo 08; a principal desde a DEC-321; e, pelo app do Claude do Jean, o que o orquestrador lê do banco pelo 07 (DEC-353; a declaração está nas Pendências do PR dela) | Política 6 (v34); Anexo II 9 (Termos v14) |
-| OpenAI | a reserva das conversas, do assistente de gestão e da IA da Central (pelo 08, DEC-321); áudios, fotos e PDFs (10); mini teste (40) | Política 6 (v18, v34); Anexo II 9 |
+| OpenAI | áudios, fotos e PDFs (10) (DEC-606) | Política 6 (v18, v34); Anexo II 9 |
 | Meta (WhatsApp, pela Evolution, conexão não oficial) | mensagens | Política 6; Anexo II 9; Termos 10.2 |
 | Resend | e-mails enviados (inclusive o arquivo das conversas no fim do contrato, 31) e recebidos nas caixas da RXSync (41) | Política 6 (v18); Anexo II 9 |
 | ~~Mensageiro antigo dos avisos internos~~ | sem uso desde 01/11/2026 (DEC-184) | Política 6; Anexo II 9 |

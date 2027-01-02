@@ -16,22 +16,21 @@
     "SIMULAR_AGORA": "2026-12-10T10:15:00-03:00"
   },
   "simular": {
-    "OpenAI (mini teste)": [
+    "Perguntar ao Claude (mini teste)": [
       {
-        "choices": [
+        "model": "claude-haiku-5-5",
+        "stop_reason": "end_turn",
+        "content": [
           {
-            "message": {
-              "content": "{\"resposta\": \"Sim, ela conecta direto. Usamos a API oficial do WhatsApp. Quer marcar segunda às 10h?\", \"agendar\": null}"
-            }
+            "type": "text",
+            "text": "{\"resposta\": \"Sim, ela conecta direto. Usamos a API oficial do WhatsApp. Quer marcar segunda às 10h?\", \"agendar\": null}"
           }
         ],
         "usage": {
-          "prompt_tokens": 1500,
-          "completion_tokens": 40,
-          "prompt_tokens_details": {
-            "cached_tokens": 1024,
-            "cache_write_tokens": 476
-          }
+          "input_tokens": 0,
+          "output_tokens": 40,
+          "cache_read_input_tokens": 1024,
+          "cache_creation_input_tokens": 476
         }
       }
     ]

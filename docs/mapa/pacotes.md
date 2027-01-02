@@ -64,7 +64,7 @@ Peso = o que acontece se quebrar.
 - **Workflows:** 20 (Cadastro), 40 (Mini teste), 41 (E-mail e formulário).
 - **Banco:** `cadastro` (dono; quase todos usam), `mini_teste`, `avisos_internos_dia`, `pedidos_demonstracao`; funções
   `rx_cadastro_novo`, `rx_mini_teste_*`, `rx_termos_vigente` (sem chave desde o `sql/142`, DEC-290, com a `rx_termos_vigente_clinica`), `rx_resend_assinatura`.
-- **Integrações:** OpenAI (mini teste), Resend (e-mail recebido), BrasilAPI (CEP e CNPJ), Google Analytics, Chatwoot
+- **Integrações:** Anthropic (mini teste), Resend (e-mail recebido), BrasilAPI (CEP e CNPJ), Google Analytics, Chatwoot
   (só o chat de teste da clínica, na `teste.html`; o chat do site saiu, DEC-288), Asaas (pelo P11, no pagamento).
 
 **Fronteiras:** entrega o cadastro ao P02 (onboarding) e ao P11 (cobrança, workflow 30); o formulário de demonstração
@@ -119,7 +119,7 @@ site de verdade (o Chatwoot é simulado) e o envio real ao Google.
 - **Banco:** `nichos`, `documentos_recebidos`, `atendimento_chamados`, `uso_mensagens`; funções `rx_chamado_*`,
   `rx_marcar_conversou`, `rx_json_seguro`, `rx_chatwoot_assinatura`, `rx_faq_painel`,
   `rx_faq_salvar`, `rx_pausa_minutos`.
-- **Integrações:** Evolution API, Chatwoot, OpenAI.
+- **Integrações:** Evolution API, Chatwoot, Anthropic (pelo 08), OpenAI (áudio, fotos e PDFs).
 
 **Fronteiras:** usa a agenda (P04, ferramentas `criar_agendamento` e `remarcar_agendamento`, `rx_agenda_regras`), os
 pacientes (P06), a FAQ (P02), o link de pagamento (P08, `rx_pagamento_a_enviar`), o Reservio (P05,
@@ -128,7 +128,7 @@ você" aparece em Hoje (P09).
 
 **Testes:** cenários `10_*` (75), `10_agenda_regras_teste.sql`, `10_chamado_resposta_teste.sql`, `10_remarcar_teste.sql`,
 `24_faq_painel_teste.sql`; no painel, `painel_faq`, `painel_precisa_de_voce`, `painel_conversa`, `painel_pausa_acessos`.
-**Sem teste:** a resposta real da OpenAI (o simulador devolve respostas fixas) e a transcrição de áudio de verdade.
+**Sem teste:** a resposta real da IA (o simulador devolve respostas fixas) e a transcrição de áudio de verdade.
 
 **Mapa:** [atendimento](atendimento.md) (10), [jornadas](jornadas.md) 1, 9 e 10.
 
@@ -295,11 +295,11 @@ indicadores são deste pacote) e `29_*` (69); no painel, `painel_entrada`, `pain
 - **Banco:** `assistente_propostas` (a proposta de ajuste, 10 minutos; `sql/094`); usa `estado_workflows` (P17),
   `painel_codigos` (P09) e a agenda; funções `rx_painel_codigo_*`, `rx_cadastro_sem_token`, `rx_cadastro_painel_aberto`,
   `rx_assistente_ajuste_*`; a lista do que fica de fora é a `scripts/ajustes_assistente.json`.
-- **Integrações:** Evolution API, Chatwoot, OpenAI.
+- **Integrações:** Evolution API, Chatwoot, Anthropic (pelo 08).
 
 **Fronteiras:** muda a agenda (P04) e lê pacientes (P06) e documentos (P03); usa a sessão do painel (P09).
 
-**Testes:** cenários `13_*` (54), `13_ajustes_teste.sql`; no painel, `painel_chat_confirmar`. **Sem teste:** a resposta real da OpenAI.
+**Testes:** cenários `13_*` (54), `13_ajustes_teste.sql`; no painel, `painel_chat_confirmar`. **Sem teste:** a resposta real da IA.
 
 **Mapa:** [atendimento](atendimento.md) (13), [jornadas](jornadas.md) 8.
 
@@ -372,7 +372,7 @@ jornada do teste ao longo dos 7 dias com datas reais.
   `central_ia_propostas`, `central_whatsapp`, `recursos_liberados`,
   `aceites_registro`, `combinados_comerciais`, `central_pedidos_asaas`; funções `rx_central*` (as telas, as ações,
   os níveis, a IA, a entrada), `rx_recursos*`, `rx_clinica_nunca_pagou`, `rx_clinica_teste_*`, `rx_clinica_apagar_ja`.
-- **Integrações:** Resend (código), OpenAI (IA da Central), GitHub e Evolution (coleta), Web Push.
+- **Integrações:** Resend (código), Anthropic (IA da Central, pelo 08), GitHub e Evolution (coleta), Web Push.
 
 **Fronteiras:** a fila ao Asaas é executada pelo 31 (P11); os avisos vêm do 02 (P17); as abas API (P16) e Saúde do sistema (P17) moram na Central mas são desses pacotes; encerra acessos do
 painel (P09).

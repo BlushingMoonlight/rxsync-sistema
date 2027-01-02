@@ -362,7 +362,7 @@ os Termos, a Política e as páginas de venda).
 
 ## 7. Os riscos
 
-- **Custo:** o Essencial passa a usar a IA do 13 (a API do Claude, com a OpenAI de reserva, DEC-321). Com o limite de 20
+- **Custo:** o Essencial passa a usar a IA do 13 (a API do Claude, DEC-321). Com o limite de 20
   perguntas por dia no Essencial e no teste, o teto é conhecido.
 - **Dois "Assistente" na tela do celular:** a aba "Assistente" (a IA dos pacientes) e o balão do assistente de gestão,
   a poucos centímetros. O nome sempre completo no balão (leitor de tela e iPad) e o título da conversa ajudam.

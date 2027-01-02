@@ -712,7 +712,7 @@ for (const f of fs.existsSync('n8n') ? fs.readdirSync('n8n').filter(x => x.endsW
       if (n.onError !== 'continueRegularOutput') erro(`${f}: o nó "${n.name}" precisa de "continuar se falhar" (onError continueRegularOutput)`);
     }
   }
-  // Workflow 06 (IA da Central, sql/061, DEC-145): não guarda execuções (passam dados de clientes); só fala com a OpenAI e
+  // Workflow 06 (IA da Central, sql/061, DEC-145): não guarda execuções (passam dados de clientes); só fala com o 08 (a IA) e
   // com as funções rx_central_ia_*; o banco monta cada pedido e roda as ferramentas (a sessão nunca passa pela IA); o
   // aviso de falha (pelo 01) leva só o tipo do erro, nunca a pergunta.
   if (/^06 - /.test(w.name)) {
@@ -734,7 +734,7 @@ for (const f of fs.existsSync('n8n') ? fs.readdirSync('n8n').filter(x => x.endsW
         if (n.parameters?.workflowId?.value !== ID_02 || /\.r\b|texto\b(?!")|pergunta\s*\}|mensagens|pedido|\$json/.test(corpo.replace(/^\{"categoria":"alertas","texto":/, '{')) || !/caminhos_trocados/.test(corpo))
           erro(`${f}: o "${n.name}" só pode levar o número de trocas, nunca a pergunta nem a resposta (DEC-207)`);
       } else if (t === 'executeWorkflow' && /^Perguntar à IA \(\d\)$/.test(n.name)) {
-        // DEC-321: a IA (o Claude, com a OpenAI de reserva) só pelo 08, com o pedido que o banco montou, a origem 06 e
+        // DEC-321: a IA (o Claude) só pelo 08, com o pedido que o banco montou, a origem 06 e
         // nenhuma clínica.
         const v = n.parameters?.workflowInputs?.value || {};
         if (n.parameters?.workflowId?.value !== 'nome:08 - Sistema - Perguntar à IA' || !['={{ $json.pedido }}', '={{ $json.r.pedido }}'].includes(v.pedido)
@@ -996,9 +996,9 @@ for (const { f, w } of lidos) {
       erro(`${f}: o 02 só aceita ser chamado pelos workflows que têm um "Notificar (assunto)" (callerPolicy "workflowsFromAList", callerIds com ${chamam.length} ids: ${chamam.join(',')}; DEC-296)`);
   }
 }
-// DEC-321 (sql/168): a IA das clínicas e da Central é o Claude, pelo 08, com a OpenAI de reserva. O 10 e o 13 não têm mais
+// DEC-321 e DEC-606 (sql/168, sql/376): a IA das clínicas e da Central é o Claude, pelo 08, com outro modelo dele de reserva. O 10 e o 13 não têm mais
 // o nó de agente nem o modelo da OpenAI (a volta das ferramentas pede cada resposta ao 08; scripts/ia_agente_claude.mjs);
-// o 08 só é chamado pelo 06, pelo 10 e pelo 13, não guarda execuções e só fala com a Anthropic, a OpenAI e o 02; o 09 só
+// o 08 só é chamado pelo 06, pelo 10 e pelo 13, não guarda execuções e só fala com a Anthropic e o 02; o 09 só
 // tenta o Claude e avisa. A credencial do Claude entra pelo nome; enquanto o id começar com "a-criar", a publicação deixa
 // o 08, o 09 e quem chama o 08 com a versão que estava no ar (só aviso aqui).
 {
@@ -1026,9 +1026,17 @@ for (const { f, w } of lidos) {
         erro(`${f}: o "${n.name}" chama o 02 e só leva o assunto do aviso, nunca a conversa (DEC-296, DEC-321)`);
     for (const n of w.nodes.filter(n => /httpRequest$/.test(n.type))) {
       const u = String(n.parameters?.url || '');
-      if (u === 'https://api.anthropic.com/v1/messages') { if (!claudeOk(n)) erro(`${f}: o "${n.name}" usa a credencial "API do Claude (RXSync)", do tipo anthropicApi (predefinedCredentialType, DEC-321)`); }
-      else if (u !== 'https://api.openai.com/v1/chat/completions') erro(`${f}: o "${n.name}" só pode falar com a Anthropic, a OpenAI ou o 02 (DEC-321)`);
+      if (u !== 'https://api.anthropic.com/v1/messages') erro(`${f}: o "${n.name}" só pode falar com a Anthropic ou o 02 (DEC-606)`);
+      else if (!claudeOk(n)) erro(`${f}: o "${n.name}" usa a credencial "API do Claude (RXSync)", do tipo anthropicApi (predefinedCredentialType, DEC-321)`);
     }
+    // DEC-606: os dois modelos do Claude respondem no mesmo formato, e o código que lê a resposta é um só, em dois nós.
+    const ler = ['Ver a resposta do Claude', 'Ver a resposta do outro modelo'].map(x => w.nodes.find(n => n.name === x)?.parameters?.jsCode);
+    if (!ler[0] || ler[0] !== ler[1]) erro(`${f}: o "Ver a resposta do Claude" e o "Ver a resposta do outro modelo" têm de ter o mesmo código (DEC-606)`);
+  }
+  // DEC-607: o mini teste do site (40) também só fala com o Claude, pela mesma credencial.
+  const quarenta = achar(/^40 - /);
+  if (quarenta) for (const n of quarenta.w.nodes.filter(n => /httpRequest$/.test(n.type) && /api\.(openai|anthropic)\.com/.test(JSON.stringify(n.parameters || {})))) {
+    if (n.parameters?.url !== 'https://api.anthropic.com/v1/messages' || !claudeOk(n)) erro(`${quarenta.f}: o "${n.name}" só pode perguntar ao Claude, com a "API do Claude (RXSync)" (DEC-607)`);
   }
   if (nove) {
     for (const n of nove.w.nodes.filter(n => /httpRequest$/.test(n.type))) {

@@ -1,6 +1,6 @@
 // Troca o "Agente IA" do 10 e o "Agente IA (dono)" do 13 (o nó de agente do n8n, com o modelo da OpenAI) por uma volta
 // feita de nós comuns que pede cada resposta ao workflow 08 ("Perguntar à IA"): o Claude, com o cache de verdade, e a
-// OpenAI de reserva (DEC-321; ADR 0017, item 10). O nó de agente não serve: ele não põe o ponto de
+// outro modelo dele de reserva (DEC-321, DEC-606; ADR 0017, item 10). O nó de agente não serve: ele não põe o ponto de
 // cache no texto fixo nem devolve o consumo do cache.
 //
 // O que muda em cada workflow (o resto fica igual):
@@ -62,7 +62,7 @@ export function reordenar(sistema, muda) {
   return fica.join('\n') + '\n\n' + MARCA + '\n' + vai.join('\n').replace(/^\n+/, '') + '\n';
 }
 
-const PEDIDO = (ferramentas, max) => String.raw`// O pedido à IA (DEC-321), no formato da OpenAI, que o 08 recebe e manda ao Claude (ou à OpenAI de reserva). Gerado
+const PEDIDO = (ferramentas, max) => String.raw`// O pedido à IA (DEC-321), no formato "chat" (o da OpenAI), que o 08 recebe e manda ao Claude (ou ao outro modelo dele, de reserva). Gerado
 // pelo scripts/ia_agente_claude.mjs: as ferramentas são as do antigo nó de agente (o nome, a descrição e os campos).
 // As instruções vão em duas mensagens de sistema: a primeira é o texto fixo (o ponto de cache do 08 fica no fim dela); a
 // segunda, o que vale só para esta mensagem (depois da linha "${MARCA}").
@@ -197,7 +197,7 @@ export function garantirNota(w, alvo) {
   w.nodes.push({ id: randomUUID(), name: nome, type: 'n8n-nodes-base.stickyNote', typeVersion: 1, position: [ref.position[0] - 480, ref.position[1] - 420],
     parameters: { width: 620, height: 380, color: 4, content: `## A IA (DEC-321)
 
-"${N.instrucoes}" → "${N.pedido}" → "${N.perguntar}" (o 08: o Claude, com o cache de verdade, e a OpenAI de reserva) → "${N.ver}".
+"${N.instrucoes}" → "${N.pedido}" → "${N.perguntar}" (o 08: o Claude, com o cache de verdade, e outro modelo dele de reserva) → "${N.ver}".
 
 Se a IA pediu uma ferramenta: "${N.qual}" → a ferramenta (o nó com o nome dela, com o que a IA preencheu em \`$json.entrada\`) → "${N.devolver}" → de novo o "${N.perguntar}". Uma ferramenta por vez; no limite de voltas, a IA responde sem ferramentas.
 

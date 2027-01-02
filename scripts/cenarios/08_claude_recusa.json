@@ -1,5 +1,5 @@
 {
-  "_sobre": "Workflow 08 (DEC-321): o Claude recusa (stop_reason \"refusal\"). Esperado: a mensagem não vai à OpenAI; o aviso da recusa sai (sem a conversa) e o 08 para com erro, que o workflow que chamou trata como falha da IA. Dados inventados. (antes: psql -c \"UPDATE central_config SET valor = 'SIM' WHERE chave = 'ia_claude_interna'\")",
+  "_sobre": "Workflow 08 (DEC-321, DEC-606): o Claude recusa (stop_reason \"refusal\"). Esperado: a mensagem não vai ao outro modelo; o aviso da recusa sai (sem a conversa) e o 08 para com erro, que o workflow que chamou trata como falha da IA. Dados inventados.",
   "inicio": "Pedido de outro workflow",
   "ate": "Devolver a resposta",
   "itens": [

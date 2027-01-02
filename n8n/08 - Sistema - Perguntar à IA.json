@@ -16,7 +16,7 @@
         "width": 560,
         "height": 660,
         "color": 4,
-        "content": "## 08 - Perguntar à IA (DEC-321, sql/168)\n\nChamado **só pelo 06, pelo 10 e pelo 13** (a lista de quem pode chamar, nos ajustes), com a origem, a clínica, o pedido no formato da OpenAI (o mesmo de antes) e, no 10 e no 13, o estado da volta das ferramentas, que volta como veio.\n\n**Quem responde é o banco** (`rx_ia_escolher`): o Claude (Sonnet 5.5) com a chave `ia_claude_interna` (a clínica interna e a Central) ou `ia_claude_todas` (as clínicas com os Termos v14 valendo), em Mais › Ajustes da Central; senão, a OpenAI de hoje.\n\n**Os modelos novos por chave (DEC-492, sql/282):** com a `ia_nova` (a clínica interna, a IA da Central e o mini teste; com a `ia_nova_todas` também, todas as clínicas), o Claude é o Sonnet 5.6 e a reserva, o GPT-6 Luna; se ele falhar, a pergunta vai ainda ao GPT-5.6 Luna. Desligou a `ia_nova`, a mensagem seguinte já volta aos de antes.\n\n**A reserva (o padrão da Maria Luísa):** o crédito do Claude acabou → a reserva liga sozinha, avisa e tudo vai à OpenAI até o 09 ver o Claude de volta (de hora em hora). Outro erro do Claude → só esta mensagem vai à OpenAI (aviso uma vez por dia). A recusa do Claude não vai à OpenAI (aviso uma vez por dia).\n\n**O cache de verdade (ADR 0017, item 10):** o pedido ao Claude vai por HTTP, com o ponto de cache no fim do texto fixo (1 hora no 10, 5 minutos no 13 e no 06; DEC-611) e na última mensagem; o consumo (`cache_read_input_tokens` e `cache_creation_input_tokens`) vai à `ia_uso` e, por clínica, à `ia_uso_clinica`, só números.\n\n**Não guarda execuções** (passam conversas de pacientes). A credencial do Claude é a \"API do Claude (RXSync)\" (o tipo \"Anthropic\" do n8n, `anthropicApi`), só da RXSync."
+        "content": "## 08 - Perguntar à IA (DEC-321, DEC-606, sql/376)\n\nChamado **só pelo 06, pelo 10 e pelo 13** (a lista de quem pode chamar, nos ajustes), com a origem, a clínica, o pedido no formato \"chat\" (messages e tools) e, no 10 e no 13, o estado da volta das ferramentas, que volta como veio.\n\n**Quem responde é sempre o Claude** (`rx_ia_escolher`): o Sonnet 5.6 ou, com a chave `ia_nova` desligada em Mais › Ajustes da Central, o Sonnet 5.5 (DEC-492). O outro dos dois é a reserva.\n\n**Quando falha:**\n- limite, sobrecarga, fora do ar, resposta vazia ou cortada: só esta mensagem vai ao **outro modelo** (aviso uma vez por dia). Se ele também falhar, o 08 para com erro, e o 10 chama a equipe da clínica (DEC-493);\n- **sem crédito, ou com a chave recusada, a IA para**: nenhum modelo responderia. O aviso sai uma vez. Cada mensagem nova tenta de novo, então a volta é na hora; o 09 avisa que voltou;\n- a recusa do Claude não vai ao outro modelo (aviso uma vez por dia).\n\n**O cache de verdade (ADR 0017, item 10):** o pedido vai por HTTP, com o ponto de cache no fim do texto fixo (1 hora no 10, 5 minutos no 13 e no 06; DEC-611) e na última mensagem; o consumo (`cache_read_input_tokens` e `cache_creation_input_tokens`) vai à `ia_uso` e, por clínica, à `ia_uso_clinica`, só números.\n\n**Não guarda execuções** (passam conversas de pacientes). A credencial é a \"API do Claude (RXSync)\" (o tipo \"Anthropic\" do n8n, `anthropicApi`), só da RXSync."
       }
     },
     {
@@ -51,7 +51,7 @@
     },
     {
       "id": "3d036933-5480-4788-aa99-0a0ea570c47a",
-      "name": "Escolher o provedor",
+      "name": "Escolher o modelo",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
       "alwaysOutputData": true,
@@ -62,7 +62,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "-- Quem responde (sql/168): o Claude ou a OpenAI, pelas chaves da Central, a clínica e a reserva.\nSELECT rx_ia_escolher($1::text, $2::text) AS e;",
+        "query": "-- Qual modelo do Claude responde, e qual fica de reserva (sql/376).\nSELECT rx_ia_escolher($1::text, $2::text) AS e;",
         "options": {
           "queryReplacement": "={{ [ String($json.cliente_id || ''), String($json.origem || '') ] }}"
         }
@@ -84,42 +84,7 @@
         0
       ],
       "parameters": {
-        "jsCode": "// Os dois pedidos (DEC-321). Quem chama (o 06, o 10 ou o 13) manda o pedido no formato da OpenAI (o mesmo de antes);\n// aqui sai o pedido ao Claude e o pedido à OpenAI (a reserva, igual ao de hoje).\n// O cache de prompt de verdade (ADR 0017, item 10): no Claude, as ferramentas e a primeira mensagem de sistema (o texto\n// fixo: as instruções e o que a clínica cadastrou, igual em toda chamada) vêm primeiro, com o ponto de cache no fim dela;\n// o que muda a cada mensagem (a segunda mensagem de sistema, a conversa) vem depois. O segundo ponto de cache fica na\n// última mensagem: nas voltas das ferramentas, o pedido seguinte lê do cache tudo o que veio antes.\n// O pensamento do Claude (os blocos \"thinking\") volta como veio, no _claude de cada resposta (o 10 e o 13 guardam; o 06\n// manda só o texto e as chamadas, e o Claude aceita sem o pensamento).\nconst p = $('Pedido de outro workflow').first().json || {};\nconst e = ($('Escolher o provedor').first().json || {}).e || {};\nconst ped = p.pedido && typeof p.pedido === 'object' ? p.pedido : {};\nconst msgs = Array.isArray(ped.messages) ? ped.messages : [];\nconst ferramentas = (Array.isArray(ped.tools) ? ped.tools : []).filter(t => t && t.function && t.function.name);\nconst texto = c => Array.isArray(c) ? c.map(x => (x && typeof x === 'object' ? String(x.text || '') : String(x || ''))).join('\\n') : String(c == null ? '' : c);\n// O Claude: o sistema (as mensagens de sistema do começo), as ferramentas e a conversa.\nlet i = 0; const system = [];\nwhile (i < msgs.length && ['system', 'developer'].includes(msgs[i].role)) { const t = texto(msgs[i].content); if (t.trim()) system.push({ type: 'text', text: t }); i++; }\n// DEC-611: na conversa com o paciente (o 10), o texto fixo fica 1 hora guardado: ele responde minutos depois, e com 5 minutos o\n// texto inteiro era pago de novo. Gravar por 1 hora custa 2x a entrada (1,25x por 5 minutos) e cada leitura, 0,05x. O 13 e o 06\n// (perguntas em sequência) seguem nos 5 minutos. O ponto de 1 hora tem de vir antes do de 5 minutos, como aqui.\nif (system.length) system[0].cache_control = String(p.origem || '') === '10' ? { type: 'ephemeral', ttl: '1h' } : { type: 'ephemeral' };\nconst conversa = [];\nconst juntar = (role, blocos) => { if (!blocos.length) return; const u = conversa[conversa.length - 1]; if (u && u.role === role) u.content.push(...blocos); else conversa.push({ role, content: blocos }); };\nfor (; i < msgs.length; i++) {\n  const m = msgs[i] || {};\n  if (m.role === 'assistant') {\n    if (Array.isArray(m._claude) && m._claude.length) { juntar('assistant', m._claude); continue; }\n    const b = [];\n    if (texto(m.content).trim()) b.push({ type: 'text', text: texto(m.content) });\n    for (const t of Array.isArray(m.tool_calls) ? m.tool_calls : []) {\n      let ent = {}; try { ent = JSON.parse((t.function || {}).arguments || '{}'); } catch (err) { ent = {}; }\n      b.push({ type: 'tool_use', id: String(t.id || ''), name: String((t.function || {}).name || ''), input: ent && typeof ent === 'object' && !Array.isArray(ent) ? ent : {} });\n    }\n    juntar('assistant', b.length ? b : [{ type: 'text', text: '(sem texto)' }]);\n  } else if (m.role === 'tool') {\n    juntar('user', [{ type: 'tool_result', tool_use_id: String(m.tool_call_id || ''), content: texto(m.content) || '(vazio)' }]);\n  } else {\n    juntar('user', [{ type: 'text', text: texto(m.content).trim() ? texto(m.content) : '(sem texto)' }]);\n  }\n}\nconst ult = conversa[conversa.length - 1];\nif (ult && ult.role === 'user') ult.content[ult.content.length - 1] = { ...ult.content[ult.content.length - 1], cache_control: { type: 'ephemeral' } };\n// O pensamento fica ligado (o padrão do Sonnet; no 5.6, não dá para desligar); o bloco de pensamento que não bate mais com a conversa (o modelo de\n// reserva do próprio Claude respondeu, ou o pedido mudou) é descartado em vez de dar erro.\nconst claude = { model: e.provedor === 'claude' && e.modelo ? e.modelo : 'claude-sonnet-5-5', max_tokens: 8000, thinking: { type: 'adaptive', block_binding: { prefix_mismatch_behavior: 'drop_block' } },\n  output_config: { effort: e.esforco || 'low' }, fallbacks: 'default', system, messages: conversa };\nif (ferramentas.length) {\n  claude.tools = ferramentas.map(t => ({ name: String(t.function.name), description: String(t.function.description || ''),\n    input_schema: t.function.parameters && typeof t.function.parameters === 'object' ? t.function.parameters : { type: 'object', properties: {} } }));\n  claude.tool_choice = ped.tool_choice === 'none' ? { type: 'none' } : { type: 'auto', disable_parallel_tool_use: true };\n}\n// A OpenAI: o pedido de hoje, sem o pensamento do Claude, com o modelo que o banco disse (sql/282) e uma\n// ferramenta por vez.\nconst openai = { model: e.openai || 'gpt-5.6-luna', reasoning_effort: ped.reasoning_effort || 'none', max_completion_tokens: Number(ped.max_completion_tokens) || 4000,\n  messages: msgs.map(m => { const c = { ...m }; delete c._claude; return c; }) };\nif (ferramentas.length) { openai.tools = ferramentas; openai.tool_choice = ped.tool_choice === 'none' ? 'none' : 'auto'; openai.parallel_tool_calls = false; }\nreturn [{ json: { provedor: e.provedor === 'claude' ? 'claude' : 'openai', modelo: claude.model, claude, openai } }];\n"
-      }
-    },
-    {
-      "id": "aaabfd10-e3b5-4866-8691-c584c9ab0ffe",
-      "name": "Vai ao Claude?",
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2.2,
-      "position": [
-        660,
-        0
-      ],
-      "parameters": {
-        "conditions": {
-          "options": {
-            "caseSensitive": true,
-            "leftValue": "",
-            "typeValidation": "loose",
-            "version": 2
-          },
-          "conditions": [
-            {
-              "id": "0eff8bd7-5b3e-41b8-9f90-78fa050f0e70",
-              "leftValue": "={{ $json.provedor === 'claude' }}",
-              "rightValue": "",
-              "operator": {
-                "type": "boolean",
-                "operation": "true",
-                "singleValue": true
-              }
-            }
-          ],
-          "combinator": "and"
-        },
-        "looseTypeValidation": true,
-        "options": {}
+        "jsCode": "// Os dois pedidos (DEC-321, DEC-606). Quem chama (o 06, o 10 ou o 13) manda o pedido no formato \"chat\" (messages e tools, o\n// da OpenAI, que o sistema usa por dentro desde antes); aqui sai o pedido ao Claude e o mesmo pedido ao outro modelo dele.\n// O cache de prompt de verdade (ADR 0017, item 10): no Claude, as ferramentas e a primeira mensagem de sistema (o texto\n// fixo: as instruções e o que a clínica cadastrou, igual em toda chamada) vêm primeiro, com o ponto de cache no fim dela;\n// o que muda a cada mensagem (a segunda mensagem de sistema, a conversa) vem depois. O segundo ponto de cache fica na\n// última mensagem: nas voltas das ferramentas, o pedido seguinte lê do cache tudo o que veio antes.\n// O pensamento do Claude (os blocos \"thinking\") volta como veio, no _claude de cada resposta (o 10 e o 13 guardam; o 06\n// manda só o texto e as chamadas, e o Claude aceita sem o pensamento).\nconst p = $('Pedido de outro workflow').first().json || {};\nconst e = ($('Escolher o modelo').first().json || {}).e || {};\nconst ped = p.pedido && typeof p.pedido === 'object' ? p.pedido : {};\nconst msgs = Array.isArray(ped.messages) ? ped.messages : [];\nconst ferramentas = (Array.isArray(ped.tools) ? ped.tools : []).filter(t => t && t.function && t.function.name);\nconst texto = c => Array.isArray(c) ? c.map(x => (x && typeof x === 'object' ? String(x.text || '') : String(x || ''))).join('\\n') : String(c == null ? '' : c);\n// O Claude: o sistema (as mensagens de sistema do começo), as ferramentas e a conversa.\nlet i = 0; const system = [];\nwhile (i < msgs.length && ['system', 'developer'].includes(msgs[i].role)) { const t = texto(msgs[i].content); if (t.trim()) system.push({ type: 'text', text: t }); i++; }\n// DEC-611: na conversa com o paciente (o 10), o texto fixo fica 1 hora guardado: ele responde minutos depois, e com 5 minutos o\n// texto inteiro era pago de novo. Gravar por 1 hora custa 2x a entrada (1,25x por 5 minutos) e cada leitura, 0,05x. O 13 e o 06\n// (perguntas em sequência) seguem nos 5 minutos. O ponto de 1 hora tem de vir antes do de 5 minutos, como aqui.\nif (system.length) system[0].cache_control = String(p.origem || '') === '10' ? { type: 'ephemeral', ttl: '1h' } : { type: 'ephemeral' };\nconst conversa = [];\nconst juntar = (role, blocos) => { if (!blocos.length) return; const u = conversa[conversa.length - 1]; if (u && u.role === role) u.content.push(...blocos); else conversa.push({ role, content: blocos }); };\nfor (; i < msgs.length; i++) {\n  const m = msgs[i] || {};\n  if (m.role === 'assistant') {\n    if (Array.isArray(m._claude) && m._claude.length) { juntar('assistant', m._claude); continue; }\n    const b = [];\n    if (texto(m.content).trim()) b.push({ type: 'text', text: texto(m.content) });\n    for (const t of Array.isArray(m.tool_calls) ? m.tool_calls : []) {\n      let ent = {}; try { ent = JSON.parse((t.function || {}).arguments || '{}'); } catch (err) { ent = {}; }\n      b.push({ type: 'tool_use', id: String(t.id || ''), name: String((t.function || {}).name || ''), input: ent && typeof ent === 'object' && !Array.isArray(ent) ? ent : {} });\n    }\n    juntar('assistant', b.length ? b : [{ type: 'text', text: '(sem texto)' }]);\n  } else if (m.role === 'tool') {\n    juntar('user', [{ type: 'tool_result', tool_use_id: String(m.tool_call_id || ''), content: texto(m.content) || '(vazio)' }]);\n  } else {\n    juntar('user', [{ type: 'text', text: texto(m.content).trim() ? texto(m.content) : '(sem texto)' }]);\n  }\n}\nconst ult = conversa[conversa.length - 1];\nif (ult && ult.role === 'user') ult.content[ult.content.length - 1] = { ...ult.content[ult.content.length - 1], cache_control: { type: 'ephemeral' } };\n// O pensamento fica ligado (o padrão do Sonnet; no 5.6, não dá para desligar); o bloco de pensamento que não bate mais com a conversa (o modelo de\n// reserva do próprio Claude respondeu, ou o pedido mudou) é descartado em vez de dar erro.\nconst claude = { model: e.modelo || 'claude-sonnet-5-5', max_tokens: 8000, thinking: { type: 'adaptive', block_binding: { prefix_mismatch_behavior: 'drop_block' } },\n  output_config: { effort: e.esforco || 'low' }, fallbacks: 'default', system, messages: conversa };\nif (ferramentas.length) {\n  claude.tools = ferramentas.map(t => ({ name: String(t.function.name), description: String(t.function.description || ''),\n    input_schema: t.function.parameters && typeof t.function.parameters === 'object' ? t.function.parameters : { type: 'object', properties: {} } }));\n  claude.tool_choice = ped.tool_choice === 'none' ? { type: 'none' } : { type: 'auto', disable_parallel_tool_use: true };\n}\n// O outro modelo (a reserva, DEC-606): o mesmo pedido, só para a mensagem em que o primeiro falhou. Sem o fallbacks, que só vale na\n// recusa, e a recusa não chega aqui.\nconst { fallbacks, ...igual } = claude;\nconst outro = { ...igual, model: e.outro || (claude.model === 'claude-sonnet-5-6' ? 'claude-sonnet-5-5' : 'claude-sonnet-5-6') };\nreturn [{ json: { modelo: claude.model, claude, outro } }];\n"
       }
     },
     {
@@ -180,7 +145,7 @@
         0
       ],
       "parameters": {
-        "jsCode": "// A resposta do Claude (DEC-321, o padrão da Maria Luísa): ok; o crédito acabou (402, billing_error ou \"credit balance\":\n// liga a reserva e tudo vai à OpenAI até o 09 ver o Claude de volta); a recusa (stop_reason \"refusal\": não vai à OpenAI);\n// ou outro erro (limite, sobrecarga, fora do ar, a resposta cortada): só esta mensagem vai à OpenAI.\n// DEC-492: a resposta vazia, a cortada e a chamada de ferramenta malformada (sem id, com um nome que não foi oferecido ou\n// sem um objeto de campos) contam como erro: a mensagem vai à OpenAI. A recusa não vai\n// (DEC-321), também nos modelos novos.\n// A resposta sai no formato da OpenAI (o que o 06, o 10 e o 13 já leem), com o conteúdo do Claude inteiro em _claude\n// (os blocos de pensamento voltam como vieram na próxima volta). O consumo: entrada, saída, cache lido e cache gravado.\nconst r = $input.first().json || {};\nconst st = Number(r.statusCode || 0); const b = r.body || {}; const erro = (b && b.error) || {};\nconst u = b.usage || {};\nconst uso = { entrada: Number(u.input_tokens) || 0, saida: Number(u.output_tokens) || 0, cache_leitura: Number(u.cache_read_input_tokens) || 0, cache_escrita: Number(u.cache_creation_input_tokens) || 0,\n  cache_escrita_1h: Number((u.cache_creation || {}).ephemeral_1h_input_tokens) || 0 };   // DEC-611: a parte gravada por 1 hora, que custa mais\nconst modelo = String(b.model || $('Montar os pedidos').first().json.modelo || '');\nif (st === 402 || erro.type === 'billing_error' || /credit balance/i.test(String(erro.message || ''))) return [{ json: { situacao: 'credito', modelo, uso } }];\nif (st === 200 && b.stop_reason === 'refusal') return [{ json: { situacao: 'recusa', modelo, uso } }];\nconst blocos = Array.isArray(b.content) ? b.content : [];\nconst chamadas = blocos.filter(x => x && x.type === 'tool_use');\nconst txt = blocos.filter(x => x && x.type === 'text').map(x => String(x.text || '')).join('\\n\\n').trim();\nconst montado = $('Montar os pedidos').first().json;\nconst oferecidas = montado.claude.tool_choice && montado.claude.tool_choice.type !== 'none' ? (montado.claude.tools || []).map(t => t.name) : [];\nconst boa = t => String(t.id || '') !== '' && oferecidas.includes(t.name) && t.input && typeof t.input === 'object' && !Array.isArray(t.input);\nconst malformada = chamadas.some(t => !boa(t));\nif (st === 200 && malformada) return [{ json: { situacao: 'erro', modelo, uso, tipo: 'claude ferramenta malformada' } }];\nif (st !== 200 || ['max_tokens', 'model_context_window_exceeded', 'schema_enforcement_failed'].includes(b.stop_reason) || (!txt && !chamadas.length)) return [{ json: { situacao: 'erro', modelo, uso, tipo: 'claude ' + (st || 'sem resposta') + (b.stop_reason ? ' ' + b.stop_reason : '') } }];\nconst message = { role: 'assistant', content: txt, _claude: blocos };\nif (chamadas.length) message.tool_calls = chamadas.map(t => ({ id: String(t.id || ''), type: 'function', function: { name: String(t.name || ''), arguments: JSON.stringify(t.input || {}) } }));\nreturn [{ json: { situacao: 'ok', provedor: 'claude', modelo, uso, message,\n  usage: { prompt_tokens: uso.entrada + uso.cache_leitura + uso.cache_escrita, completion_tokens: uso.saida,\n           prompt_tokens_details: { cached_tokens: uso.cache_leitura, cache_write_tokens: uso.cache_escrita } } } }];\n"
+        "jsCode": "// A resposta do Claude (DEC-321, DEC-606). O mesmo código nos dois nós, \"Ver a resposta do Claude\" e \"Ver a resposta do outro\n// modelo\" (o verificar.mjs confere). As situações:\n//   ok;\n//   parado: o crédito acabou (402, billing_error ou \"credit balance\") ou a chave não vale (401 ou 403): nenhum modelo responderia;\n//   recusa (stop_reason \"refusal\"): não vai ao outro modelo;\n//   erro (limite, sobrecarga, fora do ar, resposta vazia ou cortada, ferramenta malformada: sem id, com um nome que não foi\n//   oferecido ou sem um objeto de campos): só esta mensagem vai ao outro modelo (DEC-492).\n// A resposta sai no formato \"chat\" (o que o 06, o 10 e o 13 já leem), com o conteúdo do Claude inteiro em _claude\n// (os blocos de pensamento voltam como vieram na próxima volta). O consumo: entrada, saída, cache lido e cache gravado.\nconst montado = $('Montar os pedidos').first().json;\nconst noOutro = $('Perguntar ao outro modelo').isExecuted === true;\nconst r = $input.first().json || {};\nconst st = Number(r.statusCode || 0); const b = r.body || {}; const erro = (b && b.error) || {};\nconst u = b.usage || {};\nconst uso = { entrada: Number(u.input_tokens) || 0, saida: Number(u.output_tokens) || 0, cache_leitura: Number(u.cache_read_input_tokens) || 0, cache_escrita: Number(u.cache_creation_input_tokens) || 0,\n  cache_escrita_1h: Number((u.cache_creation || {}).ephemeral_1h_input_tokens) || 0 };   // DEC-611: a parte gravada por 1 hora, que custa mais\n// O nó que tenta de novo sozinho devolve a falha como { error }: só o código HTTP sai daí.\nconst cod = r.error ? ((JSON.stringify(r.error).match(/\\b([45]\\d\\d)\\b/) || [])[1] || '') : '';\nconst modelo = String(b.model || (noOutro ? montado.outro.model : montado.modelo) || '');\nconst http = st || Number(cod) || 0;\nif (http === 402 || erro.type === 'billing_error' || /credit balance/i.test(String(erro.message || ''))) return [{ json: { situacao: 'parado', motivo: 'credito', modelo, uso, tipo: 'claude sem credito' } }];\nif (http === 401 || http === 403) return [{ json: { situacao: 'parado', motivo: 'chave', modelo, uso, tipo: 'claude ' + http } }];\nif (st === 200 && b.stop_reason === 'refusal') return [{ json: { situacao: 'recusa', modelo, uso, tipo: 'claude recusa' } }];\nconst blocos = Array.isArray(b.content) ? b.content : [];\nconst chamadas = blocos.filter(x => x && x.type === 'tool_use');\nconst txt = blocos.filter(x => x && x.type === 'text').map(x => String(x.text || '')).join('\\n\\n').trim();\nconst oferecidas = montado.claude.tool_choice && montado.claude.tool_choice.type !== 'none' ? (montado.claude.tools || []).map(t => t.name) : [];\n// O nome que não foi oferecido, no outro modelo, segue: o 10 e o 13 dizem o erro à IA, que tenta de novo (DEC-492).\nconst boa = t => String(t.id || '') !== '' && (noOutro || oferecidas.includes(t.name)) && t.input && typeof t.input === 'object' && !Array.isArray(t.input);\nconst malformada = chamadas.some(t => !boa(t));\nif (st === 200 && malformada) return [{ json: { situacao: 'erro', modelo, uso, tipo: 'claude ferramenta malformada' } }];\nif (st !== 200 || ['max_tokens', 'model_context_window_exceeded', 'schema_enforcement_failed'].includes(b.stop_reason) || (!txt && !chamadas.length)) return [{ json: { situacao: 'erro', modelo, uso, tipo: 'claude ' + (http || 'sem resposta') + (b.stop_reason ? ' ' + b.stop_reason : '') } }];\nconst message = { role: 'assistant', content: txt, _claude: blocos };\nif (chamadas.length) message.tool_calls = chamadas.map(t => ({ id: String(t.id || ''), type: 'function', function: { name: String(t.name || ''), arguments: JSON.stringify(t.input || {}) } }));\nreturn [{ json: { situacao: 'ok', provedor: 'claude', modelo, uso, message,\n  usage: { prompt_tokens: uso.entrada + uso.cache_leitura + uso.cache_escrita, completion_tokens: uso.saida,\n           prompt_tokens_details: { cached_tokens: uso.cache_leitura, cache_write_tokens: uso.cache_escrita } } } }];\n"
       }
     },
     {
@@ -231,7 +196,7 @@
                   {
                     "id": "110988a3-66e0-4caa-a258-d6f17bc88ed3",
                     "leftValue": "={{ $json.situacao }}",
-                    "rightValue": "credito",
+                    "rightValue": "parado",
                     "operator": {
                       "type": "string",
                       "operation": "equals"
@@ -241,7 +206,7 @@
                 "combinator": "and"
               },
               "renameOutput": true,
-              "outputKey": "credito"
+              "outputKey": "parado"
             },
             {
               "conditions": {
@@ -302,7 +267,7 @@
     },
     {
       "id": "e0ce2c7f-baad-4952-aa54-ed90fa597249",
-      "name": "Registrar o uso (sem crédito)",
+      "name": "Registrar o uso (Claude parado)",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
       "alwaysOutputData": true,
@@ -313,7 +278,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "-- A chamada sem crédito conta como falha no consumo do dia (sql/168).\nSELECT rx_ia_uso_registrar($1::jsonb) AS ok;",
+        "query": "-- A chamada sem crédito, ou com a chave recusada, conta como falha no consumo do dia (sql/168).\nSELECT rx_ia_uso_registrar($1::jsonb) AS ok;",
         "options": {
           "queryReplacement": "={{ [ JSON.stringify({ origem: $('Pedido de outro workflow').first().json.origem, cliente_id: $('Pedido de outro workflow').first().json.cliente_id, provedor: 'claude', modelo: $json.modelo, ok: $json.situacao === 'ok', entrada: ($json.uso || {}).entrada, saida: ($json.uso || {}).saida, cache_leitura: ($json.uso || {}).cache_leitura, cache_escrita: ($json.uso || {}).cache_escrita, cache_escrita_1h: ($json.uso || {}).cache_escrita_1h }) ] }}"
         }
@@ -352,7 +317,7 @@
     },
     {
       "id": "5b210c84-d530-4941-869e-6a0e580c60b9",
-      "name": "Ligar a reserva",
+      "name": "Marcar que o Claude parou",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
       "alwaysOutputData": true,
@@ -363,8 +328,10 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "-- O crédito do Claude acabou: a reserva liga (devolve true só na troca, para o aviso sair uma vez).\nSELECT rx_ia_reserva_ligar('credito') AS mudou;",
-        "options": {}
+        "query": "-- O Claude parou: o crédito acabou ou a chave não vale (true só na troca, para o aviso sair uma vez; sql/376).\nSELECT rx_ia_reserva_ligar($1::text) AS mudou;",
+        "options": {
+          "queryReplacement": "={{ [ $('Ver a resposta do Claude').first().json.motivo || 'credito' ] }}"
+        }
       },
       "credentials": {
         "postgres": {
@@ -375,7 +342,7 @@
     },
     {
       "id": "178d2728-772f-4c0d-a6c3-37c83c7eb98f",
-      "name": "A reserva mudou?",
+      "name": "Parou agora?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
@@ -410,7 +377,7 @@
     },
     {
       "id": "5e179b5e-b3c8-46df-b840-9bafd23d6472",
-      "name": "Notificar (IA na reserva)",
+      "name": "Notificar (o Claude parou)",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
       "onError": "continueRegularOutput",
@@ -430,7 +397,7 @@
           "mappingMode": "defineBelow",
           "value": {
             "categoria": "alertas",
-            "texto": "=🔁 IA das clínicas na reserva\n\nO crédito da API do Claude acabou. A partir de agora, a assistente das clínicas, o assistente de gestão e a IA da Central respondem pela OpenAI, como antes do Claude.\n\nQuando o crédito voltar, o workflow 09 confere de hora em hora e volta ao Claude sozinho, com outro aviso. Nada a fazer agora, a não ser pôr crédito na conta da Anthropic."
+            "texto": "=🔴 A IA das clínicas parou\n\nO Claude recusou a conta: o crédito da API acabou ou a chave não vale ({{ $('Ver a resposta do Claude').first().json.motivo === 'chave' ? 'a chave' : 'o crédito' }}). A assistente das clínicas, o assistente de gestão e a IA da Central não respondem; cada paciente que escreve vira um \"Precisa de você\" para a clínica.\n\nO que fazer: pôr crédito no Console do Claude e conferir a recarga automática. Com saldo, a mensagem seguinte já é respondida, e o workflow 09 avisa a volta."
           },
           "matchingColumns": [],
           "schema": [
@@ -487,7 +454,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "-- Um aviso por dia da falha do Claude que foi à OpenAI (sql/168).\nSELECT rx_ia_falha_avisar('erro') AS avisar;",
+        "query": "-- Um aviso por dia da falha do Claude que foi ao outro modelo (sql/168).\nSELECT rx_ia_falha_avisar('erro') AS avisar;",
         "options": {}
       },
       "credentials": {
@@ -554,7 +521,7 @@
           "mappingMode": "defineBelow",
           "value": {
             "categoria": "alertas",
-            "texto": "=⚠️ O Claude falhou numa resposta\n\nUma chamada ao Claude falhou ({{ String($('Ver a resposta do Claude').first().json.tipo || '').replace(/[^a-z0-9 _]/gi, '').slice(0, 40) }}) e essa mensagem foi respondida pela OpenAI. As próximas continuam tentando o Claude.\n\nUm aviso por dia. Sem a conversa."
+            "texto": "=⚠️ O Claude falhou numa resposta\n\nUma chamada ao Claude falhou ({{ String($('Ver a resposta do Claude').first().json.tipo || '').replace(/[^a-z0-9 _]/gi, '').slice(0, 40) }}) e essa mensagem foi para o outro modelo dele. As próximas continuam no de sempre.\n\nUm aviso por dia. Sem a conversa."
           },
           "matchingColumns": [],
           "schema": [
@@ -678,7 +645,7 @@
           "mappingMode": "defineBelow",
           "value": {
             "categoria": "alertas",
-            "texto": "=🚫 O Claude recusou uma resposta\n\nO Claude recusou responder uma mensagem (as regras de segurança dele). A mensagem não foi à OpenAI e ficou sem resposta da IA; o workflow que chamou trata como falha da IA.\n\nUm aviso por dia. Sem a conversa."
+            "texto": "=🚫 O Claude recusou uma resposta\n\nO Claude recusou responder uma mensagem (as regras de segurança dele). A mensagem não foi ao outro modelo e ficou sem resposta da IA; o workflow que chamou trata como falha da IA.\n\nUm aviso por dia. Sem a conversa."
           },
           "matchingColumns": [],
           "schema": [
@@ -762,12 +729,12 @@
     },
     {
       "id": "3eb21361-547d-438d-b726-1a71b60cf4bf",
-      "name": "Perguntar à OpenAI",
+      "name": "Perguntar ao outro modelo",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "executeOnce": true,
       "retryOnFail": true,
-      "maxTries": 3,
+      "maxTries": 2,
       "waitBetweenTries": 2000,
       "onError": "continueRegularOutput",
       "position": [
@@ -776,12 +743,24 @@
       ],
       "parameters": {
         "method": "POST",
-        "url": "https://api.openai.com/v1/chat/completions",
+        "url": "https://api.anthropic.com/v1/messages",
         "authentication": "predefinedCredentialType",
-        "nodeCredentialType": "openAiApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "anthropic-version",
+              "value": "2026-10-21"
+            },
+            {
+              "name": "anthropic-beta",
+              "value": "thinking-binding-controls-2026-08-01"
+            }
+          ]
+        },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify($('Montar os pedidos').first().json.openai) }}",
+        "jsonBody": "={{ JSON.stringify($('Montar os pedidos').first().json.outro) }}",
         "options": {
           "response": {
             "response": {
@@ -789,18 +768,19 @@
             }
           },
           "timeout": 60000
-        }
+        },
+        "nodeCredentialType": "anthropicApi"
       },
       "credentials": {
-        "openAiApi": {
-          "id": "k67qvlMn7T67gGpV",
-          "name": "OpenAI account"
+        "anthropicApi": {
+          "id": "Jktt96mOpy3LAwvV",
+          "name": "API do Claude (RXSync)"
         }
       }
     },
     {
       "id": "f0056f80-f2cb-4963-ab75-7f4e10ab8989",
-      "name": "Ver a resposta da OpenAI",
+      "name": "Ver a resposta do outro modelo",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
@@ -808,12 +788,12 @@
         0
       ],
       "parameters": {
-        "jsCode": "// A resposta da OpenAI (a reserva, ou quem responde enquanto o Claude não está ligado para esta clínica): ok ou falha.\nconst r = $input.first().json || {};\nconst st = Number(r.statusCode || 0); const b = r.body || {};\nconst ch = ((b.choices || [])[0] || {}).message;\nconst u = b.usage || {}; const d = u.prompt_tokens_details || {};\nconst lidos = Number(d.cached_tokens) || 0, gravados = Number(d.cache_write_tokens) || 0;\nconst uso = { entrada: Math.max((Number(u.prompt_tokens) || 0) - lidos - gravados, 0), saida: Number(u.completion_tokens) || 0, cache_leitura: lidos, cache_escrita: gravados };\n// DEC-492: se o modelo novo da reserva falhar, este nó roda de novo com a resposta do modelo de antes.\nconst pedido = $('Montar os pedidos').first().json.openai;\nconst deAntes = $('Perguntar à OpenAI (modelo de antes)').isExecuted === true;\nconst modelo = String(b.model || (deAntes ? 'gpt-5.6-luna' : pedido.model));\nconst outra = !deAntes && pedido.model !== 'gpt-5.6-luna';\n// A falha (depois das 3 tentativas do nó, como o modelo da OpenAI do agente antigo) chega como { error }: o tipo leva só o\n// código HTTP, se houver.\nconst cod = r.error ? ((JSON.stringify(r.error).match(/\\b([45]\\d\\d)\\b/) || [])[1] || '') : '';\n// A resposta vazia é falha. A chamada de ferramenta malformada só é falha quando ainda há outro modelo para tentar; sem outro,\n// ela segue, e o 10 e o 13 dizem o erro à IA, que tenta de novo (DEC-492).\nconst nomes = (pedido.tools || []).map(t => t.function.name);\nconst campos = t => { try { const a = JSON.parse((t.function || {}).arguments || '{}'); return a && typeof a === 'object' && !Array.isArray(a); } catch (e) { return false; } };\nconst chs = ch && Array.isArray(ch.tool_calls) ? ch.tool_calls : [];\nconst ruim = (outra && chs.some(t => !t || !t.id || !nomes.includes((t.function || {}).name) || !campos(t))) || (ch && !chs.length && !String(ch.content || '').trim());\nif (st !== 200 || !ch || ch.refusal || ruim) return [{ json: { situacao: 'erro', outra, modelo, uso, tipo: 'openai ' + (st || cod || 'sem resposta') } }];\nconst message = { role: 'assistant', content: String(ch.content || '') };\nif (Array.isArray(ch.tool_calls) && ch.tool_calls.length) message.tool_calls = ch.tool_calls;\nreturn [{ json: { situacao: 'ok', provedor: 'openai', modelo, uso, message, usage: u } }];\n"
+        "jsCode": "// A resposta do Claude (DEC-321, DEC-606). O mesmo código nos dois nós, \"Ver a resposta do Claude\" e \"Ver a resposta do outro\n// modelo\" (o verificar.mjs confere). As situações:\n//   ok;\n//   parado: o crédito acabou (402, billing_error ou \"credit balance\") ou a chave não vale (401 ou 403): nenhum modelo responderia;\n//   recusa (stop_reason \"refusal\"): não vai ao outro modelo;\n//   erro (limite, sobrecarga, fora do ar, resposta vazia ou cortada, ferramenta malformada: sem id, com um nome que não foi\n//   oferecido ou sem um objeto de campos): só esta mensagem vai ao outro modelo (DEC-492).\n// A resposta sai no formato \"chat\" (o que o 06, o 10 e o 13 já leem), com o conteúdo do Claude inteiro em _claude\n// (os blocos de pensamento voltam como vieram na próxima volta). O consumo: entrada, saída, cache lido e cache gravado.\nconst montado = $('Montar os pedidos').first().json;\nconst noOutro = $('Perguntar ao outro modelo').isExecuted === true;\nconst r = $input.first().json || {};\nconst st = Number(r.statusCode || 0); const b = r.body || {}; const erro = (b && b.error) || {};\nconst u = b.usage || {};\nconst uso = { entrada: Number(u.input_tokens) || 0, saida: Number(u.output_tokens) || 0, cache_leitura: Number(u.cache_read_input_tokens) || 0, cache_escrita: Number(u.cache_creation_input_tokens) || 0,\n  cache_escrita_1h: Number((u.cache_creation || {}).ephemeral_1h_input_tokens) || 0 };   // DEC-611: a parte gravada por 1 hora, que custa mais\n// O nó que tenta de novo sozinho devolve a falha como { error }: só o código HTTP sai daí.\nconst cod = r.error ? ((JSON.stringify(r.error).match(/\\b([45]\\d\\d)\\b/) || [])[1] || '') : '';\nconst modelo = String(b.model || (noOutro ? montado.outro.model : montado.modelo) || '');\nconst http = st || Number(cod) || 0;\nif (http === 402 || erro.type === 'billing_error' || /credit balance/i.test(String(erro.message || ''))) return [{ json: { situacao: 'parado', motivo: 'credito', modelo, uso, tipo: 'claude sem credito' } }];\nif (http === 401 || http === 403) return [{ json: { situacao: 'parado', motivo: 'chave', modelo, uso, tipo: 'claude ' + http } }];\nif (st === 200 && b.stop_reason === 'refusal') return [{ json: { situacao: 'recusa', modelo, uso, tipo: 'claude recusa' } }];\nconst blocos = Array.isArray(b.content) ? b.content : [];\nconst chamadas = blocos.filter(x => x && x.type === 'tool_use');\nconst txt = blocos.filter(x => x && x.type === 'text').map(x => String(x.text || '')).join('\\n\\n').trim();\nconst oferecidas = montado.claude.tool_choice && montado.claude.tool_choice.type !== 'none' ? (montado.claude.tools || []).map(t => t.name) : [];\n// O nome que não foi oferecido, no outro modelo, segue: o 10 e o 13 dizem o erro à IA, que tenta de novo (DEC-492).\nconst boa = t => String(t.id || '') !== '' && (noOutro || oferecidas.includes(t.name)) && t.input && typeof t.input === 'object' && !Array.isArray(t.input);\nconst malformada = chamadas.some(t => !boa(t));\nif (st === 200 && malformada) return [{ json: { situacao: 'erro', modelo, uso, tipo: 'claude ferramenta malformada' } }];\nif (st !== 200 || ['max_tokens', 'model_context_window_exceeded', 'schema_enforcement_failed'].includes(b.stop_reason) || (!txt && !chamadas.length)) return [{ json: { situacao: 'erro', modelo, uso, tipo: 'claude ' + (http || 'sem resposta') + (b.stop_reason ? ' ' + b.stop_reason : '') } }];\nconst message = { role: 'assistant', content: txt, _claude: blocos };\nif (chamadas.length) message.tool_calls = chamadas.map(t => ({ id: String(t.id || ''), type: 'function', function: { name: String(t.name || ''), arguments: JSON.stringify(t.input || {}) } }));\nreturn [{ json: { situacao: 'ok', provedor: 'claude', modelo, uso, message,\n  usage: { prompt_tokens: uso.entrada + uso.cache_leitura + uso.cache_escrita, completion_tokens: uso.saida,\n           prompt_tokens_details: { cached_tokens: uso.cache_leitura, cache_write_tokens: uso.cache_escrita } } } }];\n"
       }
     },
     {
       "id": "1cb291d2-8a7e-4998-b5b7-ef149b4871e4",
-      "name": "Registrar o uso (OpenAI)",
+      "name": "Registrar o uso (outro modelo)",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
       "alwaysOutputData": true,
@@ -826,7 +806,7 @@
         "operation": "executeQuery",
         "query": "-- O consumo do dia, só números (sql/168).\nSELECT rx_ia_uso_registrar($1::jsonb) AS ok;",
         "options": {
-          "queryReplacement": "={{ [ JSON.stringify({ origem: $('Pedido de outro workflow').first().json.origem, cliente_id: $('Pedido de outro workflow').first().json.cliente_id, provedor: 'openai', modelo: $json.modelo, ok: $json.situacao === 'ok', entrada: ($json.uso || {}).entrada, saida: ($json.uso || {}).saida, cache_leitura: ($json.uso || {}).cache_leitura, cache_escrita: ($json.uso || {}).cache_escrita, cache_escrita_1h: ($json.uso || {}).cache_escrita_1h }) ] }}"
+          "queryReplacement": "={{ [ JSON.stringify({ origem: $('Pedido de outro workflow').first().json.origem, cliente_id: $('Pedido de outro workflow').first().json.cliente_id, provedor: 'claude', modelo: $json.modelo, ok: $json.situacao === 'ok', entrada: ($json.uso || {}).entrada, saida: ($json.uso || {}).saida, cache_leitura: ($json.uso || {}).cache_leitura, cache_escrita: ($json.uso || {}).cache_escrita, cache_escrita_1h: ($json.uso || {}).cache_escrita_1h }) ] }}"
         }
       },
       "credentials": {
@@ -838,7 +818,7 @@
     },
     {
       "id": "26d4aeb2-bfdb-49c4-a5a6-87590aab0bce",
-      "name": "A OpenAI respondeu?",
+      "name": "O outro modelo respondeu?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
@@ -856,7 +836,7 @@
           "conditions": [
             {
               "id": "c2fae687-2f36-4aec-ab86-c905c54acf56",
-              "leftValue": "={{ $('Ver a resposta da OpenAI').first().json.situacao === 'ok' }}",
+              "leftValue": "={{ $('Ver a resposta do outro modelo').first().json.situacao === 'ok' }}",
               "rightValue": "",
               "operator": {
                 "type": "boolean",
@@ -873,7 +853,7 @@
     },
     {
       "id": "e9021ef3-1e63-43e2-aec7-1fcda6530291",
-      "name": "Avisar hoje? (OpenAI)",
+      "name": "Avisar hoje? (os dois)",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.5,
       "alwaysOutputData": true,
@@ -884,7 +864,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "-- Um aviso por dia da falha da OpenAI (sql/168).\nSELECT rx_ia_falha_avisar('openai') AS avisar;",
+        "query": "-- Um aviso por dia quando os dois modelos do Claude falham (sql/376).\nSELECT rx_ia_falha_avisar('outro') AS avisar;",
         "options": {}
       },
       "credentials": {
@@ -896,7 +876,7 @@
     },
     {
       "id": "ea2fecd4-335e-4c5a-a640-99e12174f6d8",
-      "name": "Avisar a falha da OpenAI?",
+      "name": "Avisar a falha dos dois?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
@@ -931,7 +911,7 @@
     },
     {
       "id": "8f978412-d6bb-45cf-aa89-ee6c5a4619ea",
-      "name": "Notificar (falha da OpenAI)",
+      "name": "Notificar (os dois modelos falharam)",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
       "onError": "continueRegularOutput",
@@ -951,7 +931,7 @@
           "mappingMode": "defineBelow",
           "value": {
             "categoria": "alertas",
-            "texto": "=⚠️ A OpenAI falhou numa resposta\n\nA chamada à OpenAI falhou ({{ String($('Ver a resposta da OpenAI').first().json.tipo || '').replace(/[^a-z0-9 _]/gi, '').slice(0, 40) }}) e a mensagem ficou sem resposta da IA; o workflow que chamou trata como falha da IA.\n\nUm aviso por dia. Sem a conversa."
+            "texto": "=⚠️ O Claude falhou nos dois modelos\n\nO modelo de sempre e o de reserva falharam ({{ String($('Ver a resposta do outro modelo').first().json.tipo || '').replace(/[^a-z0-9 _]/gi, '').slice(0, 40) }}), e a mensagem ficou sem resposta da IA; o workflow que chamou trata como falha da IA.\n\nUm aviso por dia. Sem a conversa."
           },
           "matchingColumns": [],
           "schema": [
@@ -1005,7 +985,7 @@
         0
       ],
       "parameters": {
-        "errorMessage": "={{ 'IA (08): sem resposta (' + String($('Ver a resposta da OpenAI').first().json.tipo || '').replace(/[^a-z0-9 ]/gi, '').slice(0, 40) + ')' }}"
+        "errorMessage": "={{ 'IA (08): sem resposta (' + String((($('Ver a resposta do outro modelo').isExecuted ? $('Ver a resposta do outro modelo') : $('Ver a resposta do Claude')).first().json.tipo) || '').replace(/[^a-z0-9 ]/gi, '').slice(0, 40) + ')' }}"
       }
     },
     {
@@ -1018,80 +998,7 @@
         0
       ],
       "parameters": {
-        "jsCode": "// Devolve a quem chamou o que a OpenAI devolvia antes (statusCode 200 e o body com choices e usage), mais o provedor e o\n// modelo. A resposta é a da OpenAI quando ela respondeu por último (a reserva); senão, a do Claude.\nconst pega = n => { try { const j = $(n).first().json; return j && j.situacao === 'ok' ? j : null; } catch (e) { return null; } };\nconst r = pega('Ver a resposta da OpenAI') || pega('Ver a resposta do Claude');\n// O pedido e o estado voltam como vieram: o 10 e o 13 seguem a volta das ferramentas com eles.\nconst g = $('Pedido de outro workflow').first().json;\nreturn [{ json: { provedor: r.provedor, modelo: r.modelo, pedido: g.pedido, estado: g.estado, resposta: { statusCode: 200, body: { model: r.modelo, choices: [{ message: r.message }], usage: r.usage } } } }];\n"
-      }
-    },
-    {
-      "parameters": {
-        "conditions": {
-          "options": {
-            "caseSensitive": true,
-            "leftValue": "",
-            "typeValidation": "loose",
-            "version": 2
-          },
-          "conditions": [
-            {
-              "id": "8fbb9d16-d342-5f40-a41e-f67132add981",
-              "leftValue": "={{ $('Ver a resposta da OpenAI').first().json.outra === true }}",
-              "rightValue": "",
-              "operator": {
-                "type": "boolean",
-                "operation": "true",
-                "singleValue": true
-              }
-            }
-          ],
-          "combinator": "and"
-        },
-        "looseTypeValidation": true,
-        "options": {}
-      },
-      "id": "840877a6-7247-58c2-98d3-f21c0239b530",
-      "name": "Tentar o modelo de antes?",
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2.2,
-      "position": [
-        5390,
-        150
-      ]
-    },
-    {
-      "id": "89775e12-321f-5263-be2a-ec406e46c3c6",
-      "name": "Perguntar à OpenAI (modelo de antes)",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "executeOnce": true,
-      "retryOnFail": true,
-      "maxTries": 2,
-      "waitBetweenTries": 2000,
-      "onError": "continueRegularOutput",
-      "position": [
-        5500,
-        300
-      ],
-      "parameters": {
-        "method": "POST",
-        "url": "https://api.openai.com/v1/chat/completions",
-        "authentication": "predefinedCredentialType",
-        "nodeCredentialType": "openAiApi",
-        "sendBody": true,
-        "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ ...$('Montar os pedidos').first().json.openai, model: 'gpt-5.6-luna' }) }}",
-        "options": {
-          "response": {
-            "response": {
-              "fullResponse": true
-            }
-          },
-          "timeout": 60000
-        }
-      },
-      "credentials": {
-        "openAiApi": {
-          "id": "k67qvlMn7T67gGpV",
-          "name": "OpenAI account"
-        }
+        "jsCode": "// Devolve a quem chamou no formato \"chat\" (statusCode 200 e o body com choices e usage), mais o provedor e o\n// modelo. A resposta é a do outro modelo quando ele respondeu por último (a reserva); senão, a do primeiro.\nconst pega = n => { try { const j = $(n).first().json; return j && j.situacao === 'ok' ? j : null; } catch (e) { return null; } };\nconst r = pega('Ver a resposta do outro modelo') || pega('Ver a resposta do Claude');\n// O pedido e o estado voltam como vieram: o 10 e o 13 seguem a volta das ferramentas com eles.\nconst g = $('Pedido de outro workflow').first().json;\nreturn [{ json: { provedor: r.provedor, modelo: r.modelo, pedido: g.pedido, estado: g.estado, resposta: { statusCode: 200, body: { model: r.modelo, choices: [{ message: r.message }], usage: r.usage } } } }];\n"
       }
     }
   ],
@@ -1100,14 +1007,14 @@
       "main": [
         [
           {
-            "node": "Escolher o provedor",
+            "node": "Escolher o modelo",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Escolher o provedor": {
+    "Escolher o modelo": {
       "main": [
         [
           {
@@ -1122,25 +1029,7 @@
       "main": [
         [
           {
-            "node": "Vai ao Claude?",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Vai ao Claude?": {
-      "main": [
-        [
-          {
             "node": "Perguntar ao Claude",
-            "type": "main",
-            "index": 0
-          }
-        ],
-        [
-          {
-            "node": "Perguntar à OpenAI",
             "type": "main",
             "index": 0
           }
@@ -1180,7 +1069,7 @@
         ],
         [
           {
-            "node": "Registrar o uso (sem crédito)",
+            "node": "Registrar o uso (Claude parado)",
             "type": "main",
             "index": 0
           }
@@ -1212,45 +1101,45 @@
         ]
       ]
     },
-    "Registrar o uso (sem crédito)": {
+    "Registrar o uso (Claude parado)": {
       "main": [
         [
           {
-            "node": "Ligar a reserva",
+            "node": "Marcar que o Claude parou",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Ligar a reserva": {
+    "Marcar que o Claude parou": {
       "main": [
         [
           {
-            "node": "A reserva mudou?",
+            "node": "Parou agora?",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "A reserva mudou?": {
+    "Parou agora?": {
       "main": [
         [
           {
-            "node": "Notificar (IA na reserva)",
+            "node": "Notificar (o Claude parou)",
             "type": "main",
             "index": 0
           },
           {
-            "node": "Perguntar à OpenAI",
+            "node": "Parar (sem IA)",
             "type": "main",
             "index": 0
           }
         ],
         [
           {
-            "node": "Perguntar à OpenAI",
+            "node": "Parar (sem IA)",
             "type": "main",
             "index": 0
           }
@@ -1339,54 +1228,54 @@
             "index": 0
           },
           {
-            "node": "Perguntar à OpenAI",
+            "node": "Perguntar ao outro modelo",
             "type": "main",
             "index": 0
           }
         ],
         [
           {
-            "node": "Perguntar à OpenAI",
+            "node": "Perguntar ao outro modelo",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Perguntar à OpenAI": {
+    "Perguntar ao outro modelo": {
       "main": [
         [
           {
-            "node": "Ver a resposta da OpenAI",
+            "node": "Ver a resposta do outro modelo",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Ver a resposta da OpenAI": {
+    "Ver a resposta do outro modelo": {
       "main": [
         [
           {
-            "node": "Registrar o uso (OpenAI)",
+            "node": "Registrar o uso (outro modelo)",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Registrar o uso (OpenAI)": {
+    "Registrar o uso (outro modelo)": {
       "main": [
         [
           {
-            "node": "A OpenAI respondeu?",
+            "node": "O outro modelo respondeu?",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "A OpenAI respondeu?": {
+    "O outro modelo respondeu?": {
       "main": [
         [
           {
@@ -1397,29 +1286,29 @@
         ],
         [
           {
-            "node": "Tentar o modelo de antes?",
+            "node": "Avisar hoje? (os dois)",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Avisar hoje? (OpenAI)": {
+    "Avisar hoje? (os dois)": {
       "main": [
         [
           {
-            "node": "Avisar a falha da OpenAI?",
+            "node": "Avisar a falha dos dois?",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Avisar a falha da OpenAI?": {
+    "Avisar a falha dos dois?": {
       "main": [
         [
           {
-            "node": "Notificar (falha da OpenAI)",
+            "node": "Notificar (os dois modelos falharam)",
             "type": "main",
             "index": 0
           }
@@ -1433,40 +1322,11 @@
         ]
       ]
     },
-    "Notificar (falha da OpenAI)": {
+    "Notificar (os dois modelos falharam)": {
       "main": [
         [
           {
             "node": "Parar (sem IA)",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Tentar o modelo de antes?": {
-      "main": [
-        [
-          {
-            "node": "Perguntar à OpenAI (modelo de antes)",
-            "type": "main",
-            "index": 0
-          }
-        ],
-        [
-          {
-            "node": "Avisar hoje? (OpenAI)",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Perguntar à OpenAI (modelo de antes)": {
-      "main": [
-        [
-          {
-            "node": "Ver a resposta da OpenAI",
             "type": "main",
             "index": 0
           }

@@ -44,7 +44,7 @@ saiu em 01/12/2026 (DEC-224).
 | Nº | Workflow | Dispara | Banco | Serviços externos |
 |---|---|---|---|---|
 | 04 | Sistema - Central RXSync | webhook `POST /central` (página da Central) | `rx_central`, `rx_central_preparar`, `rx_central_envio`, `rx_central_ia` (IA da Central e Métricas, `sql/061`) | e-mail de cadastro da Central (o código, DEC-186) e central de avisos pelo 02 (código de 6 dígitos, aviso de entrada, bloqueio, senha nova, chaves, edições; DEC-184); Resend (e-mail à clínica: links, suspensão, cancelamento); workflow 06 como sub-workflow (IA da Central) |
-| 06 | Sistema - Assistente da Central | só pelo 04 (Executar outro workflow), com o número do pedido | `rx_central_ia_pegar`, `rx_central_ia_passo` (`sql/061`), `rx_central_ia_caminho_aviso` (`sql/094`) | a IA pelo 08 (o Claude, com a OpenAI de reserva, DEC-321), até 4 rodadas; o 02 (um aviso por dia de caminho trocado, DEC-207); não guarda execuções |
+| 06 | Sistema - Assistente da Central | só pelo 04 (Executar outro workflow), com o número do pedido | `rx_central_ia_pegar`, `rx_central_ia_passo` (`sql/061`), `rx_central_ia_caminho_aviso` (`sql/094`) | a IA pelo 08 (o Claude, com outro modelo dele de reserva, DEC-321, DEC-606), até 4 rodadas; o 02 (um aviso por dia de caminho trocado, DEC-207); não guarda execuções |
 | 05 | Sistema - Coleta da Central | a cada 10 minutos (WhatsApp) | `rx_central_whatsapp_gravar` | Evolution API (só leitura do estado) |
 
 ## Como funciona
@@ -54,7 +54,7 @@ flowchart LR
   PG_C[Página central/] -->|acao + sessão no cabeçalho| W04[04 Central]
   W04 -->|Porteiro: lista fechada| F[(rx_central*<br/>funções fixas)]
   W04 -->|IA da Central:<br/>só o número do pedido| W06[06 Assistente<br/>da Central]
-  W06 -->|pedido montado pelo banco| OAI[08: o Claude<br/>com a OpenAI de reserva]
+  W06 -->|pedido montado pelo banco| OAI[08: o Claude<br/>com outro modelo de reserva]
   W06 -->|mensagem e consumo;<br/>o banco roda ler e propor| F
   W06 -. falha: só o tipo do erro .-> W01
   W04 -->|código de 6 dígitos:<br/>só o e-mail de cadastro| RSC[Resend: e-mail<br/>de cadastro da Central]
@@ -84,7 +84,7 @@ flowchart LR
 | 04 (aparelho lembrado) | banco | `retomar` e `lembranca_usada` vão direto para a `rx_central` (DEC-109): o banco confere a lembrança pelo SHA-256, gira para uma nova e cuida da folga, dos prazos e da cópia. O Porteiro apaga de `dados` qualquer chave que comece com "_" vinda da página. |
 | 04 | banco (IA da Central) | O "Executar ação" manda `assistente_perguntar`, `proposta_ver`, `proposta_confirmar`, `proposta_descartar`, `metricas` e o `ligar_chave` da `tela_assistente` à `rx_central_ia` (`sql/061`, DEC-145), com a mesma sessão; o resto continua na `rx_central`. |
 | 04 | 06 | Só quando o banco devolve `pedido_assistente`: nó **Chamar assistente (06)**, só com o número do pedido (`central_ia_pedidos`: a pergunta mascarada, o histórico e a sessão ficam no banco). O 06 devolve o texto (já mascarado) e as propostas; vão só para a página, nunca para o aviso interno (o `verificar.mjs` confere). Se o 06 parar, a página recebe "não respondeu agora". |
-| 06 | 08 → Anthropic (OpenAI de reserva) | Pelos "Perguntar à IA (1 a 4)" (DEC-321): o 08 manda ao Claude Sonnet 5.5 (com a `ia_claude_interna` ou a `ia_claude_todas` ligada, em Mais › Ajustes da Central, e a reserva desligada; ao Sonnet 5.6 com a `ia_nova`, DEC-492) ou à OpenAI. Só o corpo que a `rx_central_ia_pegar` montou: o prompt, as falas e os resultados das ferramentas, já sem o "nunca" (CPF, CNPJ, senhas, chaves, IP, texto das conversas; e-mail e números de 8 ou mais dígitos mascarados). |
+| 06 | 08 → Anthropic | Pelos "Perguntar à IA (1 a 4)" (DEC-321): o 08 manda ao Claude Sonnet 5.5 (ao Sonnet 5.6 com a `ia_nova`, DEC-492) e, se ele falhar, ao outro dos dois (DEC-606). Só o corpo que a `rx_central_ia_pegar` montou: o prompt, as falas e os resultados das ferramentas, já sem o "nunca" (CPF, CNPJ, senhas, chaves, IP, texto das conversas; e-mail e números de 8 ou mais dígitos mascarados). |
 | 06 | banco | Só a mensagem da IA (texto e chamadas de ferramenta) e o consumo. A `rx_central_ia_passo` roda `ler` e `propor` com a sessão guardada no pedido (nunca vinda da IA), corta cada resultado em 12.000 letras e, no fim, soma os tokens no registro e apaga o pedido. Desde o `sql/156` (DEC-309), soma também os tokens do cache de prompt da OpenAI (`usage.prompt_tokens_details.cached_tokens` e `.cache_write_tokens`, as colunas `tokens_cache` e `tokens_cache_escrita` do pedido) e grava os dois no `central_registro.detalhe` da pergunta, ao lado do `tokens_entrada` e do `tokens_saida`; o pedido à OpenAI e o que volta à Central não mudam. A proposta nunca roda aqui. |
 | 06 | 04 (resposta) e 02 (Alertas) | **"Conferir caminhos da resposta" (DEC-207, `sql/094`):** antes do "Devolver à Central", cada caminho escrito na resposta é conferido com a lista dos caminhos de toque da Central e do painel da clínica (embutida no nó pelo `scripts/ia_listas.mjs`); o que não existe é trocado pelo lugar certo ou por 'procure "…" na busca da Central'. Com troca, sai um aviso por dia (`rx_central_ia_caminho_aviso`, "Notificar (caminho inventado)"), só com o número de trocas, sem a pergunta e sem a resposta. As regras do 06 (`rx_central_ia_prompt`) trazem os lugares da Central e os do painel da clínica, com o que fica em cada um, gerados da mesma lista. |
 | 06 | 01 | Falha da IA (o Claude e a reserva) ou do banco: o nó **Parar com alerta (assistente)** leva só o tipo do erro (ex.: "ia 500", só letras e números), nunca a pergunta. |
@@ -370,7 +370,7 @@ flowchart LR
   Claude respondia). A conta: entrada, saída, cache lido e cache gravado, cada um pelo seu preço, em dólares por milhão,
   vezes o `ia_dolar`.
 - **O que não passa pelo 08 também entra** (DEC-430, `sql/240`): o áudio e o documento do 10 (`gpt-transcribe`, desde a DEC-434, e
-  `gpt-6-luna`, desde a DEC-435, na origem 10), o mini teste do 40 (`gpt-5.6-luna`, ou `gpt-6-luna` com a `ia_nova`, origem 40) e a volta da reserva do 09
+  `gpt-6-luna`, desde a DEC-435, na origem 10), o mini teste do 40 (`claude-haiku-5-5` ou, na reserva, `claude-sonnet-5-6`, origem 40, DEC-607) e a volta do Claude no 09
   (`claude-haiku-5-5`, origem 09) gravam na `ia_uso` pela mesma `rx_ia_uso_registrar`, cada um num nó "Registrar o uso
   (…)" que continua se falhar e não muda o caminho da mensagem. O `gpt-transcribe` cobra por minuto: a `ia_uso` guarda os
   segundos de áudio (`audio_segundos`: o `usage.seconds` da OpenAI ou, sem ele, a duração que o "Medir o áudio" do 10 lê
@@ -599,7 +599,7 @@ only light` no `tokens.css`).
     Central = conferir o filtro no mesmo PR. As chaves que a IA pode propor ligar ou desligar são uma lista do que pode
     (`rx_central_ia_chaves`); chave nova fica fora dela até um SQL a acrescentar (cenário `06_propor_chaves_de_fora`).
 18. **[risco aceito, DEC-144]** **A IA da Central vê o que a Central vê**, menos o "nunca" e as telas de fora: nomes de clínicas e de responsáveis
-    vão à IA: a Anthropic e, na reserva, a OpenAI (forma ampla, DEC-144; pelo 08 desde a DEC-321).
+    vão à IA: a Anthropic (forma ampla, DEC-144; pelo 08 desde a DEC-321).
 20. **[anotação]** **A página repete os níveis do `ligar_chave`** (`NIVEL_CHAVE` e `NOME_NIVEL3_CHAVE` no `central/fonte/01_base.js`,
     `rxsync` #80). O servidor confere de novo (`rx_central`); se ele pedir um nível maior (ou outro nome no nível 3) do
     que a página sabia, a janela abre de novo no nível dele, uma vez, em vez de só mostrar "Toque em Confirmar para
@@ -695,6 +695,7 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-219](../decisoes.md#dec-219) · Termos v9 e Política v24 (aplicam a DEC-195, a DEC-216 e a DEC-218); a chave `termos_v9` (`sql/105`); quem contratou numa versão mais nova que a de quem já é cliente segue nela
 - [DEC-326](../decisoes.md#dec-326) · O assistente da Central no balão do canto de baixo, no lugar do botão do topo, e a conversa vazia sem exemplos
 - [DEC-492](../decisoes.md#dec-492) · Os modelos novos da IA por chave, em Mais › Ajustes da Central: a `ia_nova` (com a IA da Central) e a `ia_nova_todas`
+- [DEC-606](../decisoes.md#dec-606) · A reserva do Claude é outro modelo do Claude; as chaves `ia_claude_interna` e `ia_claude_todas` saem da tela e ficam sem efeito
 - [DEC-321](../decisoes.md#dec-321) · A IA da Central pelo 08: o Claude Sonnet 5.5 (esforço médio), com a OpenAI de reserva; a chave `ia_claude_interna` liga a Central
 - [DEC-224](../decisoes.md#dec-224) · A prospecção saiu: a seção, o grupo Vendas, as ações `prosp_*`, as chaves, os avisos e o sinal de vida; o "Custo de IA (assistente da Central)" com o preço da OpenAI em 2 chaves e a ação `custo_ia_preco_salvar` (nível 1)
 - [DEC-225](../decisoes.md#dec-225) · Sem o nome antigo do mensageiro: a chave do aviso interno se chama `aviso_equipe` (`sql/110`), nos workflows, no verificador e nos cenários

@@ -16,9 +16,9 @@ Junto vem o caminho de publicação pelo GitHub Actions, que é o que leva este 
 | 04 | Sistema - Central RXSync | webhook `POST /central` (página `central/`) | `rx_central*` (ver [central](central.md)) | o 02 (avisos de entrada e das ações) | Resend (o código de entrada ao e-mail de cadastro, DEC-186); o 06 (IA da Central, DEC-145) e o 31 (na hora, DEC-205) como sub-workflows; sem Face ID desde a DEC-109: a entrada lembrada vai pela lembrança do aparelho, conferida no banco |
 | 05 | Sistema - Coleta da Central | a cada 10 minutos | `central_whatsapp` | — | Evolution API (leitura) |
 | 07 | Sistema - Leitura do orquestrador (DEC-353) | o conector (MCP) "n8n RXSync (leitura)" do app do Claude, pelo MCP Server Trigger, com o login do n8n (DEC-556); ligado | a leitura, só pelo usuário `rx_leitura` (credencial "Postgres RXSync (leitura)"): as `rx_leitura_*` do `sql/194` e a consulta livre (`rx_leitura_consultar`), sem escrita, sem a `config_segredos` e sem as colunas secretas; o registro de cada consulta e o limite de 30 por hora, pela credencial "Postgres RXSync" (a que grava): `leitura_registro` (`rx_leitura_registrar`, `rx_leitura_registrar_linhas`, `sql/199`, DEC-357) | — | — |
-| 08 | Sistema - Perguntar à IA (DEC-321) | só pelo 06, pelo 10 e pelo 13 (Executar outro workflow; a lista de quem pode chamar nos ajustes), com a origem, a clínica, o pedido e o estado da volta | `rx_ia_escolher`, `rx_ia_uso_registrar` → `ia_uso`, `rx_ia_reserva_ligar`, `rx_ia_falha_avisar` (`sql/168`); não guarda execuções | o 02 (por dentro do n8n, sem senha, DEC-296; Alertas: a reserva ligada, a falha do Claude, a recusa e a falha da OpenAI, sem a conversa) | Anthropic (credencial "API do Claude (RXSync)", o Sonnet 5.5, ou o 5.6 com a `ia_nova`, com o cache; DEC-492) e OpenAI (a reserva, "OpenAI account") |
-| 09 | Sistema - Voltar à IA (DEC-321) | de hora em hora (minuto 17) | `estado_workflows` (`ia`, `reserva`): `rx_ia_reserva_desligar`; o consumo da chamada mínima na `ia_uso` (origem 09, "Registrar o uso (volta da reserva)", DEC-430) | o 02 (o Claude voltou) | Anthropic (uma chamada mínima ao Haiku 5.5, só com a reserva ligada) |
-| 06 | Sistema - Assistente da Central | só pelo 04 (Executar outro workflow), com o número do pedido (`sql/061`, DEC-145) | `rx_central_ia_pegar`, `rx_central_ia_passo` (só estas, o `verificar.mjs` confere) | — | a IA pelo 08 (o Claude, com a OpenAI de reserva; até 4 rodadas, DEC-321). Não guarda execuções, nem as com erro (passam dados de clientes); falha vai ao 01 só com o tipo do erro. Os lugares que ele cita e o "Conferir caminhos da resposta" saem da lista dos caminhos (`scripts/ia_listas.mjs --gravar`), regravada sem a prospecção (DEC-224) |
+| 08 | Sistema - Perguntar à IA (DEC-321) | só pelo 06, pelo 10 e pelo 13 (Executar outro workflow; a lista de quem pode chamar nos ajustes), com a origem, a clínica, o pedido e o estado da volta | `rx_ia_escolher`, `rx_ia_uso_registrar` → `ia_uso`, `rx_ia_reserva_ligar`, `rx_ia_falha_avisar` (`sql/168`); não guarda execuções | o 02 (por dentro do n8n, sem senha, DEC-296; Alertas: o Claude parado, a falha, a recusa e a falha dos dois modelos, sem a conversa) | Anthropic (credencial "API do Claude (RXSync)"): o Sonnet 5.5, ou o 5.6 com a `ia_nova`, com o cache, e o outro dos dois de reserva (DEC-492, DEC-606) |
+| 09 | Sistema - Voltar à IA (DEC-321) | de hora em hora (minuto 17) | `estado_workflows` (`ia`, `reserva`): `rx_ia_reserva_desligar`; o consumo da chamada mínima na `ia_uso` (origem 09, "Registrar o uso (volta do Claude)", DEC-430) | o 02 (o Claude voltou) | Anthropic (uma chamada mínima ao Haiku 5.5, só com o Claude parado) |
+| 06 | Sistema - Assistente da Central | só pelo 04 (Executar outro workflow), com o número do pedido (`sql/061`, DEC-145) | `rx_central_ia_pegar`, `rx_central_ia_passo` (só estas, o `verificar.mjs` confere) | — | a IA pelo 08 (o Claude; até 4 rodadas, DEC-321). Não guarda execuções, nem as com erro (passam dados de clientes); falha vai ao 01 só com o tipo do erro. Os lugares que ele cita e o "Conferir caminhos da resposta" saem da lista dos caminhos (`scripts/ia_listas.mjs --gravar`), regravada sem a prospecção (DEC-224) |
 
 Todos os workflows, menos o 01, têm o 01 como "workflow de erro": quando um nó falha, o n8n chama o 01.
 
@@ -260,52 +260,48 @@ flowchart LR
   `set_config`, função fora da lista, coluna secreta, comentário e aspas sem fechar; corta em 1.000 linhas e para no
   tempo.
 
-## 08 e 09: a IA no Claude, com a OpenAI de reserva (DEC-321)
+## 08 e 09: a IA no Claude, com outro modelo dele de reserva (DEC-321, DEC-606)
 
 ```mermaid
 flowchart LR
   W[06, 10 ou 13] -->|pedido no formato de antes| E{rx_ia_escolher}
-  E -->|Claude| C[Anthropic<br/>texto fixo com o ponto de cache]
-  E -->|OpenAI| O[OpenAI]
+  E --> C[Anthropic, o modelo da vez<br/>texto fixo com o ponto de cache]
   C -->|ok| U[ia_uso] --> R[a resposta volta]
-  C -->|sem crédito| RL[liga a reserva<br/>aviso uma vez] --> O
-  C -->|outro erro| AV[aviso uma vez por dia] --> O
+  C -->|outro erro| AV[aviso uma vez por dia] --> O[Anthropic, o outro modelo]
+  C -->|sem crédito ou<br/>chave recusada| M[marca: o Claude parou<br/>aviso uma vez] --> P
   C -->|recusa| P[para: falha da IA<br/>no 10, a clínica recebe o<br/>Precisa de você, DEC-493]
   O -->|ok| R
   O -->|falha| P
-  H[09, de hora em hora] -->|reserva ligada| T[Haiku 5.5, 16 tokens]
-  T -->|respondeu| D[desliga a reserva<br/>aviso]
+  H[09, de hora em hora] -->|com a marca| T[Haiku 5.5, 16 tokens]
+  T -->|respondeu| D[tira a marca<br/>aviso]
 ```
 
-- **Quem responde** (`rx_ia_escolher`): o Claude Sonnet 5.5 quando a chave vale para a origem (a `ia_claude_interna`: a
-  clínica interna e a IA da Central; a `ia_claude_todas`: todas as clínicas, sem esperar os Termos v14 desde o `sql/178`, DEC-332, em Mais › Ajustes da Central) e a reserva está
-  desligada; senão, a OpenAI de hoje. Na dúvida (o banco sem resposta), a OpenAI.
-- **Os modelos novos por chave** (DEC-492, `sql/282`, Mais › Ajustes da Central): a `ia_nova` põe o Sonnet 5.6 e, na reserva, o GPT-6
-  Luna, na clínica interna e na IA da Central (e o GPT-6 Luna no mini teste, o 40); com a `ia_nova_todas` também, em todas as clínicas.
-  Desligou a `ia_nova`, a mensagem seguinte volta ao Sonnet 5.5 e ao GPT-5.6 Luna.
-- **Quando falha:** o erro do Claude, a resposta vazia ou cortada e a ferramenta malformada vão na hora à OpenAI; se o GPT-6 Luna também
-  falhar, a mesma mensagem vai ao GPT-5.6 Luna ("Perguntar à OpenAI (modelo de antes)"). A ferramenta malformada da OpenAI só conta como
-  falha enquanto há outro modelo; no último, ela segue, e o 10 e o 13 dizem o erro à IA. A resposta vazia da OpenAI é falha, com aviso. A recusa do
-  Claude não vai à OpenAI, também nos modelos novos (DEC-321). Os cenários `08_nova_*` provam.
+- **Quem responde** (`rx_ia_escolher`, `sql/376`): sempre o Claude. O modelo da vez é o Sonnet 5.5; com a `ia_nova`
+  (Mais › Ajustes da Central), o Sonnet 5.6, na clínica interna e na IA da Central; com a `ia_nova_todas` também, em todas as clínicas (DEC-492). O outro
+  dos dois fica de reserva. Na dúvida (o banco sem resposta), o Sonnet 5.5, com o 5.6 de reserva. As chaves `ia_claude_interna` e
+  `ia_claude_todas` ficaram sem efeito e saíram da tela.
+- **Quando falha:** o limite, a sobrecarga, o fora do ar, a resposta vazia ou cortada e a ferramenta malformada levam só aquela mensagem
+  ao outro modelo. No último, a ferramenta malformada segue, e o 10 e o 13 dizem o erro à IA. A recusa não vai ao outro modelo.
+- **Quando o Claude para** (o crédito acabou ou a chave não vale): os dois modelos são da mesma conta, e nenhum responderia. O 08 avisa o
+  Jean uma vez ("O Claude parou de responder"), para, e o 10 chama a equipe da clínica (DEC-493). Cada mensagem nova tenta o Claude de
+  novo: recarregou, a seguinte já responde. O 09 confere de hora em hora, tira a marca e avisa a volta. A recarga automática da conta do
+  Claude é o que impede essa parada.
 - **O cache:** as instruções vêm em duas partes (o texto fixo e o que vale só para esta mensagem); o 08 põe o ponto de
   cache no fim do texto fixo (1 hora no 10, 5 minutos no 13 e no 06) e na última mensagem. Nada que muda a cada mensagem
   entra no texto fixo: o `verificar.mjs` confere (DEC-611). O consumo por clínica fica na `ia_uso_clinica`. O consumo geral (entrada, saída, cache lido e cache gravado) fica na
   `ia_uso`, só números, por dia, por 13 meses. Desde a DEC-429 (`sql/239`), a mesma `rx_ia_uso_registrar` confere o
   custo do mês e grava o aviso `ia_custo_mes` na Central quando passa de R$ 300 (uma vez por mês; nada é cortado), e
   Métricas mostra o custo em reais, cada provedor pelo seu preço. Desde a DEC-430 (`sql/240`), o que não passa pelo 08
-  também grava pela mesma função: o áudio e o documento do 10, o mini teste do 40 e a volta da reserva do 09.
+  também grava pela mesma função: o áudio e o documento do 10, o mini teste do 40 e a volta do Claude no 09.
 - **A credencial** "API do Claude (RXSync)" é do tipo oficial do n8n para a Anthropic (`anthropicApi`); os nós do
   Claude no 08 e no 09 a usam pelo tipo (`predefinedCredentialType`), com o cabeçalho `anthropic-version` no próprio
   nó. O id entrou por PR (`scripts/ia_credencial.mjs` grava o id e o tipo); sem ele, a publicação deixaria o 06, o 08, o
   09, o 10 e o 13 como estavam no ar.
-- Os cenários `08_*` e `09_*`, o `08_ia_claude_sql168_teste.sql` e o `08_ia_claude_todas_sql178_teste.sql` (a clínica
-  sem o aceite da v14 no Claude com a `ia_claude_todas`, na OpenAI sem ela, e a reserva) provam: a resposta com o cache, o crédito acabado, a
-  reserva ligada, o erro, a recusa, a OpenAI fora e a volta ao Claude.
-- **O aviso antes da reserva** (DEC-361): o "Notificar (falha do Claude)" e o "Notificar (IA na reserva)" ficam acima do
-  "Perguntar à OpenAI" no desenho. Pela ordem do n8n (o ramo de cima roda inteiro antes, DEC-360), o aviso sai primeiro
-  e o ramo da OpenAI fica por último: quem chama o 08 recebe a resposta (um sub-workflow devolve o último nó, DEC-148).
-  Antes, o aviso rodava por último e quem chamava recebia a saída dele. Os cenários `08_claude_erro_devolve_a_resposta` e
-  `08_claude_sem_credito_devolve_a_resposta` provam.
+- Os cenários `08_*` e `09_*`, o `08_ia_claude_sql168_teste.sql` e o `08_reserva_no_claude_sql376_teste.sql` provam: a resposta com o
+  cache, o crédito acabado, a chave recusada, o erro, a recusa, os dois modelos fora e a volta ao Claude.
+- **O aviso antes da reserva** (DEC-361): o "Notificar (falha do Claude)" fica acima do "Perguntar ao outro modelo" no desenho. Pela ordem
+  do n8n (o ramo de cima roda inteiro antes, DEC-360), o aviso sai primeiro e quem chama o 08 recebe a resposta (um sub-workflow
+  devolve o último nó, DEC-148). O cenário `08_claude_erro_devolve_a_resposta` prova.
 
 ## Pontos de atenção
 
@@ -436,6 +432,7 @@ Decisões do [registro](../decisoes.md) que valem para esta página. Decisão no
 - [DEC-493](../decisoes.md#dec-493) · Quando o 08 para (a recusa ou as duas IAs fora), o 10 chama a equipe da clínica antes de parar com erro
 - [DEC-492](../decisoes.md#dec-492) · Os modelos novos da IA por chave (`sql/282`): a `ia_nova` e a `ia_nova_todas`, a volta na mensagem seguinte e a reserva em toda falha
 - [DEC-611](../decisoes.md#dec-611) · O custo da IA das clínicas: o texto fixo guardado por 1 hora, a espera de 10 segundos e o consumo por clínica (`sql/371`)
+- [DEC-606](../decisoes.md#dec-606) · A reserva do Claude é outro modelo do Claude (`sql/376`); sem crédito ou com a chave recusada, a IA para com aviso e a equipe é chamada
 - [DEC-321](../decisoes.md#dec-321) · A IA no Claude, com a OpenAI de reserva: o 08 (o cache de verdade e a reserva) e o 09 (a volta de hora em hora); a credencial (anthropicApi) com o id gravado
 - [DEC-501](../decisoes.md#dec-501) · O aviso dos Termos é do Jean, à mão; o automático do 25 está desligado
 - [DEC-290](../decisoes.md#dec-290) · A versão nova dos Termos se publica pelo SQL do PR dela (`termos_versoes`), sem chave na Central; o 25 manda o aviso de 30 dias sozinho (o envio automático, desligado pela DEC-501)
