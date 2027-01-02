@@ -480,4 +480,5 @@ else if (resposta === undefined && cenario && /executeWorkflowTrigger$/.test((N[
   console.log(`Resposta ao chamador (o último nó, "${ultimoNo}"): ` + JSON.stringify(saidas[ultimoNo].map(i => i.json)));
 else console.log('Resposta: ' + JSON.stringify(resposta));
 if (codigoResposta !== undefined) console.log('Código da resposta: ' + codigoResposta);
-process.exit(erro ? 1 : 0);
+// Sai só depois de a saída toda ir embora: com uma resposta grande (centenas de consultas), sair na hora a cortava no meio.
+process.stdout.write('', () => process.exit(erro ? 1 : 0));

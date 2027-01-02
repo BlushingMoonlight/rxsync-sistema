@@ -1,0 +1,43 @@
+{
+  "_sobre": "Workflow 24, agenda_presenca (sql/361, DEC-597): a equipe marca \"Confirmou\" na 9601, daqui a 3 dias. Esperado: {ok:true}, confirmada, com a marca da equipe. (antes: psql -f scripts/cenarios/10_pagamento_dados.sql)",
+  "_sessao": "pag-ess",
+  "inicio": "Porteiro",
+  "itens": [
+    {
+      "body": {
+        "acao": "agenda_presenca",
+        "dados": {
+          "id": "9601",
+          "valor": true
+        }
+      },
+      "headers": {
+        "x-rxsync-origem": "rxsync-site-2026",
+        "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
+      }
+    }
+  ],
+  "fixos": {
+    "Webhook": [
+      {
+        "body": {
+          "acao": "agenda_presenca",
+          "dados": {
+            "id": "9601",
+            "valor": true
+          }
+        },
+        "headers": {
+          "x-rxsync-origem": "rxsync-site-2026",
+          "x-rxsync-painel": "5e55a00000000000000000000000000000000000000000000000000000000000"
+        }
+      }
+    ]
+  },
+  "ate": "Agenda Postgres",
+  "_espera": [
+    "\"ok\":true",
+    "\"marca\":\"true|true|true\""
+  ],
+  "_depois_sql": "SELECT presenca_confirmada || '|' || (presenca_em IS NOT NULL) || '|' || (presenca_equipe_em IS NOT DISTINCT FROM presenca_em) AS marca FROM agendamentos WHERE id = 9601"
+}
