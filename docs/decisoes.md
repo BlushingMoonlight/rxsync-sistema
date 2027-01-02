@@ -674,7 +674,7 @@ Onde foi parar cada código usado antes deste registro.
 - **Por quê:** o Haiku 5.5 custa o mesmo que o GPT-6 Luna (0,10 dólar por milhão de entrada e 0,50 de saída), e a RXSync fica com um
   fornecedor a menos lendo o que se escreve no site.
 - **Descartado:** o Sonnet primeiro: o teste é curto, com horários prontos, e custaria 20 vezes mais.
-- **Situação:** vigente. Entra junto com a Política v49, que passa a dizer isso (a `rx_politica_vigente`, no mesmo SQL). Os cenários `40_*` provam, e o
+- **Situação:** vigente. Entra junto com a Política v50, que passa a dizer isso (a `rx_politica_vigente`, no mesmo SQL). Os cenários `40_*` provam, e o
   `verificar.mjs` recusa outro fornecedor no 40.
 
 ### DEC-606
@@ -695,7 +695,7 @@ Onde foi parar cada código usado antes deste registro.
   conta do Claude vem ligada antes desta mudança.
 - **Descartado:** apagar a credencial da OpenAI (o áudio para); o programa de transcrição no nosso servidor (mais uma coisa para cuidar
   por centavos por mês); o Haiku de reserva na conversa com o paciente (sem ensaio das regras de urgência nele).
-- **Situação:** vigente. Entra junto com a Política v49. O teste: `08_reserva_no_claude_sql376_teste.sql` e os cenários `08_*` e `09_*`;
+- **Situação:** vigente. Entra junto com a Política v50. O teste: `08_reserva_no_claude_sql376_teste.sql` e os cenários `08_*` e `09_*`;
   o `verificar.mjs` recusa a OpenAI no 08.
 
 ### DEC-577
