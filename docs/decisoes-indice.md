@@ -506,6 +506,7 @@ nunca o arquivo inteiro. "ver" aponta as decisões que completam ou substituem u
 - [DEC-576](decisoes.md#dec-576) A Central pede a senha de novo antes de os dados de uma clínica saírem (`sql/343`) · mapa: banco, central
 - [DEC-577](decisoes.md#dec-577) O link de pagamento da clínica só o dono muda (`sql/344` e o painel) · mapa: banco, painel
 - [DEC-578](decisoes.md#dec-578) O assistente de gestão só muda algo depois do "Confirma?", conferido pelo sistema; até 10 recados por dia; o link de pagamento do tipo fora da API; a planilha das conversas só com texto · mapa: atendimento, financeiro, funcionalidades
+- [DEC-579](decisoes.md#dec-579) A clínica pode conectar o WhatsApp antes de lançar a agenda, com a marcação desligada até ela ligar; a importação por arquivo e o "Conectar o WhatsApp" à mão · mapa: atendimento, funcionalidades, painel-novo
 - [DEC-585](decisoes.md#dec-585) A assistente da clínica lembra da conversa de agora inteira (até 60 mensagens do Chatwoot e 8 mil letras), e não só dos 10 últimos balões · mapa: atendimento
 - [DEC-586](decisoes.md#dec-586) O silêncio que a clínica encontra ao testar se explica: uma frase fixa ao celular dos avisos e ao número autorizado (até 1 a cada 7 dias), e a falha da IA no teste do painel · mapa: atendimento
 - [DEC-587](decisoes.md#dec-587) Com a assistente calada, a urgência continua sendo lida: volta para ela, ou avisa a equipe quando a clínica já está na conversa · mapa: atendimento, funcionalidades
