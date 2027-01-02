@@ -38,5 +38,5 @@ SELECT pg_temp.ok((SELECT s.corpo #>> '{pessoa,nome}' = 'Ana Beatriz' AND s.corp
 SELECT pg_temp.ok((SELECT s.corpo #>> '{empresa,nome}' = 'Clínica Inventada' AND s.corpo #>> '{dados,especialidade}' IS NOT NULL FROM maria_saida s, t WHERE s.tipo = 'mini_teste.concluido' AND s.ref_externa = t.antigo), 'o teste de antes vai como ia');
 
 -- 5) A Política.
-SELECT pg_temp.ok(rx_politica_vigente()->>'versao' = '2027-01-v50' AND (rx_politica_vigente()->'aceitas') ? '2026-12-v46', 'a Política v50 (sql/377), com a v46 ainda aceita');
+SELECT pg_temp.ok(rx_politica_vigente()->>'versao' = '2027-01-v51' AND (rx_politica_vigente()->'aceitas') ? '2026-12-v46', 'a Política v51 (sql/377), com a v46 ainda aceita');
 ROLLBACK;

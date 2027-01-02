@@ -37,7 +37,7 @@
   "ate": "Responder agenda",
   "_espera": [
     "\"pode_avisar\":true",
-    "Sua consulta de terça, @DM+1@, às 09:00 mudou para quinta, @DM+3@, às 13:30, com a Dra. Ana. Se não puder, é só responder aqui.",
+    "Oi, Gabi! Aqui é da Clínica Pagamento Gestão. A sua consulta de terça, @DM+1@, às 9h, mudou para quinta, @DM+3@, às 13h30, com a Dra. Ana. Se não puder, é só responder por aqui que eu vejo outro horário.",
     "\"desfazer\":true",
     "\"hora\":\"09:00\",\"avisos\":0"
   ],
