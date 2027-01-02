@@ -506,3 +506,4 @@ nunca o arquivo inteiro. "ver" aponta as decisões que completam ou substituem u
 - [DEC-576](decisoes.md#dec-576) A Central pede a senha de novo antes de os dados de uma clínica saírem (`sql/343`) · mapa: banco, central
 - [DEC-577](decisoes.md#dec-577) O link de pagamento da clínica só o dono muda (`sql/344` e o painel) · mapa: banco, painel
 - [DEC-578](decisoes.md#dec-578) O assistente de gestão só muda algo depois do "Confirma?", conferido pelo sistema; até 10 recados por dia; o link de pagamento do tipo fora da API; a planilha das conversas só com texto · mapa: atendimento, financeiro, funcionalidades
+- [DEC-595](decisoes.md#dec-595) Quem a equipe marcou como "Faltou" não recebe a pesquisa, o convite do Google nem o aviso de retorno daquela consulta · mapa: atendimento, funcionalidades
