@@ -50,8 +50,8 @@ suporte) é do manual da Maria, que vale sobre este arquivo (DEC-535).
 - A agenda da clínica, conforme onde ela fica hoje: a da RXSync e o Reservio conectam direto; o Google Agenda, o Outlook
   e o Calendário do Mac entram e saem por arquivo .ics, sem ligar a conta; com os outros sistemas a RXSync não sincroniza,
   mas a agenda pode ser trazida para a da RXSync, R-051 (o ControleODONTO, a R-054), e quem não quer trocar usa o link de
-  agendamento da própria clínica; a de papel não se importa: a clínica lança as consultas já marcadas no painel antes de
-  conectar o WhatsApp, R-042.
+  agendamento da própria clínica; a de papel não se importa: a clínica lança as consultas já marcadas no painel, de preferência
+  antes de conectar o WhatsApp; se conectar antes, a assistente só marca depois do "Ligar a marcação", R-042.
 - A configuração no teste (DEC-442): quem configura é a própria clínica, com o passo a passo pelo WhatsApp (R-048). A
   equipe configurar no teste é exceção, decidida caso a caso. A equipe fazer tudo é a Implantação completa (R-021).
 - O "Fale com o suporte" da página de teste da clínica (DEC-344): quem chega por ele é uma clínica cliente pedindo ajuda, não
@@ -89,10 +89,10 @@ Nunca escritos aqui. Só marcadores, que vêm da tabela oficial no Merge:
 
 ### Como funciona?
 - id: R-004
-- resposta: Você cria a conta em https://rxsync.com.br/contratar.html com o seu nome, o e-mail e o WhatsApp da clínica, confirmados por um código no e-mail, sem senha, sem cartão e sem plano para escolher agora. No painel, conta como a clínica funciona em "Sobre a clínica" e conecta o WhatsApp da clínica pelo código que o painel mostra (ou por um QR Code). A partir daí, a assistente responde os pacientes com o que você cadastrou, marca na agenda da RXSync e avisa a equipe quando o paciente precisa de uma pessoa. Pelo painel, você acompanha tudo e muda o que ela responde. O plano é escolhido depois, no painel.
+- resposta: Você cria a conta em https://rxsync.com.br/contratar.html com o seu nome, o e-mail e o WhatsApp da clínica, confirmados por um código no e-mail, sem senha, sem cartão e sem plano para escolher agora. No painel, conta como a clínica funciona em "Sobre a clínica", pode testar uma conversa com a assistente, diz se já tem consultas marcadas e conecta o WhatsApp da clínica pelo código que o painel mostra (ou por um QR Code). A partir daí, a assistente responde os pacientes com o que você cadastrou, marca na agenda da RXSync e avisa a equipe quando o paciente precisa de uma pessoa. Pelo painel, você acompanha tudo e muda o que ela responde. O plano é escolhido depois, no painel.
 - site: sim
-- revisar em: 2027-06-15
-- origem: o FAQ do site, 05/12/2026 (DEC-258); o contratar novo, 06/12/2026 (DEC-285), e o cadastro que continua no painel ("Sobre a clínica"), conferido no site em 15/12/2026
+- revisar em: 2027-07-01
+- origem: o FAQ do site, 05/12/2026 (DEC-258); o contratar novo, 06/12/2026 (DEC-285), e o cadastro que continua no painel ("Sobre a clínica"), conferido no site em 15/12/2026; o teste antes de conectar e a pergunta da agenda, 02/01/2027 (DEC-579 e DEC-580)
 
 ### O paciente percebe que fala com uma inteligência artificial?
 - id: R-005
@@ -236,17 +236,17 @@ Nunca escritos aqui. Só marcadores, que vêm da tabela oficial no Merge:
 
 ### Trazer a agenda do Google Agenda, do Outlook ou do iPhone
 - id: R-025
-- resposta: Dá, sim. No Google Agenda, no Outlook ou no Calendário do Mac, você exporta a agenda como um arquivo .ics (o Google baixa um .zip: abra e escolha o .ics de dentro; o Calendário do iPhone não exporta, use o do Mac) e importa esse arquivo no painel da RXSync, em Agenda › Ajustes da agenda › Integração e planilhas › "Importar a agenda de outro sistema". A RXSync não se conecta à sua conta do Google: o arquivo é lido no seu aparelho, e só a data, a hora, o título do evento (como o nome do paciente), o telefone e o código do evento vão para a RXSync. Antes de gravar, o painel mostra uma prévia; a consulta sem telefone no evento entra sem lembrete enquanto estiver sem telefone (o painel mostra quantas faltam); quando a equipe põe o telefone, o lembrete passa a valer se a importação foi feita com "Mandar lembrete", e a importação pode ser desfeita em até 7 dias. Vale em todos os planos.
+- resposta: Dá, sim. No Google Agenda, no Outlook ou no Calendário do Mac, você exporta a agenda como um arquivo .ics (o Google baixa um .zip: abra e escolha o .ics de dentro; o Calendário do iPhone não exporta, use o do Mac) e importa esse arquivo no painel da RXSync, em Agenda › Ajustes da agenda › Integração e planilhas › "Importar a agenda de outro sistema". A RXSync não se conecta à sua conta do Google: o arquivo é lido no seu aparelho, e só a data, a hora, o título do evento (como o nome do paciente), o telefone e o código do evento vão para a RXSync. Antes de gravar, o painel mostra uma prévia; a consulta sem telefone no evento entra sem lembrete enquanto estiver sem telefone (o painel mostra quantas faltam); quando a equipe põe o telefone, o lembrete passa a valer se a importação foi feita com "Mandar lembrete" e se o paciente já conversou com a clínica pelo WhatsApp, e a importação pode ser desfeita em até 7 dias. Vale em todos os planos.
 - site: não
-- revisar em: 2027-06-10
-- origem: a decisão do Jean de 10/12/2026 (DEC-328)
+- revisar em: 2027-07-01
+- origem: a decisão do Jean de 10/12/2026 (DEC-328); quem recebe o lembrete, 02/01/2027 (DEC-470)
 
 ### Guia: organizar a agenda de pacientes
 - id: R-026
-- resposta: O guia ensina a escrever as regras da agenda (quem atende, dias e horários, tipos e duração da consulta, intervalo, feriados e bloqueios), ter lembrete antes da consulta e conferir a agenda toda semana. Na RXSync, a agenda vem em todos os planos. Os horários ficam em Agenda › Ajustes da agenda › Horários de atendimento; a duração, o intervalo, a antecedência e até quantos dias à frente se marca, em Agenda › Ajustes da agenda › Regras da agenda; e os feriados, em Agenda › Ajustes da agenda › Feriados. Para fechar um horário: Agenda › Mais › Bloquear horário. No plano Gestão, cada médico tem os tipos de consulta e a grade dele em Agenda › Ajustes da agenda › Médicos e tipos, e a lista de espera fica em Agenda › Lista de espera. A RXSync não faz encaixe: não marca duas consultas no mesmo horário do mesmo médico. O guia publicado: https://rxsync.com.br/guias/agenda-de-pacientes/
+- resposta: O guia ensina a escrever as regras da agenda (quem atende, dias e horários, tipos e duração da consulta, intervalo, feriados e bloqueios), ter lembrete antes da consulta e conferir a agenda toda semana. Na RXSync, a agenda vem em todos os planos. Os horários ficam em Agenda › Ajustes da agenda › Horários de atendimento; a duração, o intervalo, a antecedência e até quantos dias à frente se marca, em Agenda › Ajustes da agenda › Regras da agenda; e os feriados, em Agenda › Ajustes da agenda › Feriados. Para fechar um horário: Agenda › Mais › Bloquear horário. No plano Gestão, cada médico tem os tipos de consulta e a grade dele em Agenda › Ajustes da agenda › Médicos e tipos, e a lista de espera fica em Agenda › Lista de espera. A assistente não faz encaixe: não marca duas consultas no mesmo horário do mesmo médico. Quem decide o encaixe é a clínica: na agenda da RXSync, a equipe pode marcar no horário ocupado com "Permitir encaixe", que aparece quando o painel avisa do conflito. O guia publicado: https://rxsync.com.br/guias/agenda-de-pacientes/
 - site: não
-- revisar em: 2027-06-11
-- origem: o guia publicado agenda-de-pacientes, 11/12/2026 (DEC-345)
+- revisar em: 2027-07-01
+- origem: o guia publicado agenda-de-pacientes, 11/12/2026 (DEC-345); o encaixe marcado pela equipe, conferido no painel em 02/01/2027
 
 ### Guia: agendamento de consultas pelo WhatsApp
 - id: R-027
@@ -271,10 +271,10 @@ Nunca escritos aqui. Só marcadores, que vêm da tabela oficial no Merge:
 
 ### Guia: mensagem de confirmação de consulta
 - id: R-030
-- resposta: O guia ensina a mandar duas mensagens: uma logo depois de marcar, com dia, hora, médico e endereço, e outra na véspera, pedindo para o paciente confirmar, remarcar ou desmarcar respondendo ali mesmo; traz também modelos para copiar. Na RXSync, a assistente confirma na hora quando o paciente marca pela conversa e, no lembrete da véspera, pede para responder "confirmo". A consulta aparece como "Confirmou presença" na Agenda, e quem confirmou não recebe os lembretes seguintes. Hoje › "Ver resultados" mostra quantos confirmaram entre os que receberam lembrete. No plano Gestão, a vaga desmarcada é oferecida para a lista de espera, uma pessoa de cada vez. A RXSync não desmarca sozinha quem não respondeu. O guia publicado: https://rxsync.com.br/guias/confirmacao-de-consulta/
+- resposta: O guia ensina a mandar duas mensagens: uma logo depois de marcar, com dia, hora, médico e endereço, e outra na véspera, pedindo para o paciente confirmar, remarcar ou desmarcar respondendo ali mesmo; traz também modelos para copiar. Na RXSync, a assistente confirma na hora quando o paciente marca pela conversa e, no lembrete da véspera, pede para responder "confirmo". A consulta aparece como "Confirmou presença" na Agenda, e quem confirmou não recebe os lembretes seguintes. Hoje › "Ver resultados" mostra quantos confirmaram entre os que receberam lembrete. No plano Gestão, a vaga desmarcada é oferecida para a lista de espera, uma pessoa de cada vez. Em Hoje, a equipe vê quantas consultas de amanhã estão sem confirmar e, quando confirma por conta própria, toca em "Confirmou". A RXSync não desmarca sozinha quem não respondeu. O guia publicado: https://rxsync.com.br/guias/confirmacao-de-consulta/
 - site: não
-- revisar em: 2027-06-11
-- origem: o guia publicado confirmacao-de-consulta, 11/12/2026 (DEC-345)
+- revisar em: 2027-07-01
+- origem: o guia publicado confirmacao-de-consulta, 11/12/2026 (DEC-345); o "Sem confirmar" e o "Confirmou", 02/01/2027 (DEC-597)
 
 ### Guia: como escolher um sistema de atendimento pelo WhatsApp
 - id: R-031
@@ -292,10 +292,10 @@ Nunca escritos aqui. Só marcadores, que vêm da tabela oficial no Merge:
 
 ### Guia: lembrete de consulta
 - id: R-033
-- resposta: O guia ensina a mandar o lembrete na véspera e mais um perto da hora, com dia, hora, profissional, endereço e um jeito simples de responder; nenhuma pesquisa fecha um horário exato, o importante é mandar com tempo para o paciente avisar. Na RXSync, os lembretes vêm ligados em todos os planos. A clínica escolhe os horários em Assistente › Como ela fala › Mensagens automáticas, entre dois dias antes, a véspera, a manhã do dia (às oito horas) e três, duas ou uma hora antes; o padrão é a véspera e duas horas antes. O texto do lembrete é fixo: a clínica escolhe os horários, não escreve a mensagem. O lembrete só sai das oito da manhã às oito da noite, no horário da clínica, e quem já confirmou não recebe os seguintes. O guia publicado: https://rxsync.com.br/guias/lembrete-de-consulta/
+- resposta: O guia ensina a mandar o lembrete na véspera e mais um perto da hora, com dia, hora, profissional, endereço e um jeito simples de responder; nenhuma pesquisa fecha um horário exato, o importante é mandar com tempo para o paciente avisar. Na RXSync, os lembretes vêm ligados em todos os planos. A clínica escolhe os horários em Assistente › Como ela fala › Mensagens automáticas, entre dois dias antes, a véspera, a manhã do dia (às oito horas) e três, duas ou uma hora antes; o padrão é a véspera e duas horas antes. O texto do lembrete é fixo: a clínica escolhe os horários, não escreve a mensagem. O lembrete só sai das oito da manhã às oito da noite, no horário da clínica, e quem já confirmou não recebe os seguintes. Ele só vai para o paciente que já conversou com a clínica pelo WhatsApp; os outros aparecem em Hoje, em "Precisa de você", como consultas sem lembrete, para a equipe avisar. O guia publicado: https://rxsync.com.br/guias/lembrete-de-consulta/
 - site: não
-- revisar em: 2027-06-11
-- origem: o guia publicado lembrete-de-consulta, 11/12/2026 (DEC-345)
+- revisar em: 2027-07-01
+- origem: o guia publicado lembrete-de-consulta, 11/12/2026 (DEC-345); quem recebe o lembrete, 02/01/2027 (DEC-470)
 
 ### Guia: LGPD no WhatsApp da recepção
 - id: R-034
@@ -306,10 +306,10 @@ Nunca escritos aqui. Só marcadores, que vêm da tabela oficial no Merge:
 
 ### Guia: lista de espera e encaixe de consultas
 - id: R-035
-- resposta: O guia explica a diferença: a lista de espera guarda quem quer uma vaga e a oferece quando alguém desmarca; o encaixe põe uma consulta a mais na agenda, por decisão do médico, e atrasa quem está marcado. Na RXSync, no plano Gestão, a assistente põe o paciente na lista de espera pelo WhatsApp, e a equipe vê a lista em Agenda › Lista de espera. Quando uma vaga abre, ela oferece a uma pessoa da lista por vez, com um prazo para responder antes de passar para a próxima. A RXSync não faz encaixe: não marca duas consultas no mesmo horário do mesmo médico. O guia publicado: https://rxsync.com.br/guias/lista-de-espera-e-encaixe/
+- resposta: O guia explica a diferença: a lista de espera guarda quem quer uma vaga e a oferece quando alguém desmarca; o encaixe põe uma consulta a mais na agenda, por decisão do médico, e atrasa quem está marcado. Na RXSync, no plano Gestão, a assistente põe o paciente na lista de espera pelo WhatsApp, e a equipe vê a lista em Agenda › Lista de espera. Quando uma vaga abre, ela oferece a uma pessoa da lista por vez, com um prazo para responder antes de passar para a próxima. A assistente não faz encaixe: não marca duas consultas no mesmo horário do mesmo médico. Quem decide o encaixe é a clínica: na agenda da RXSync, a equipe pode marcar no horário ocupado com "Permitir encaixe", que aparece quando o painel avisa do conflito. O guia publicado: https://rxsync.com.br/guias/lista-de-espera-e-encaixe/
 - site: não
-- revisar em: 2027-06-11
-- origem: o guia publicado lista-de-espera-e-encaixe, 11/12/2026 (DEC-345)
+- revisar em: 2027-07-01
+- origem: o guia publicado lista-de-espera-e-encaixe, 11/12/2026 (DEC-345); o encaixe marcado pela equipe, conferido no painel em 02/01/2027
 
 ### Guia: mensagens prontas para a recepção
 - id: R-036
@@ -334,10 +334,10 @@ Nunca escritos aqui. Só marcadores, que vêm da tabela oficial no Merge:
 
 ### Guia: como reduzir faltas no consultório
 - id: R-039
-- resposta: O guia diz que o que mais tem prova é o lembrete por mensagem, com a opção de confirmar ou desmarcar ali mesmo, de preferência na véspera, junto com um jeito fácil de remarcar e uma lista de espera para ocupar a vaga que abriu; multa não mostrou efeito na pesquisa mais forte sobre o assunto. Na RXSync, a assistente manda os lembretes nos horários que a clínica escolhe, e o paciente confirma, remarca ou desmarca respondendo a própria mensagem. No plano Gestão, a vaga desmarcada é oferecida para a lista de espera, uma pessoa de cada vez. A taxa de faltas aparece em Hoje › "Ver resultados", quando a equipe marca quem chegou e quem faltou. O guia publicado: https://rxsync.com.br/guias/reduzir-faltas-consultorio/
+- resposta: O guia diz que o que mais tem prova é o lembrete por mensagem, com a opção de confirmar ou desmarcar ali mesmo, de preferência na véspera, junto com um jeito fácil de remarcar e uma lista de espera para ocupar a vaga que abriu; multa não mostrou efeito na pesquisa mais forte sobre o assunto. Na RXSync, a assistente manda os lembretes nos horários que a clínica escolhe, e o paciente confirma, remarca ou desmarca respondendo a própria mensagem. No plano Gestão, a vaga desmarcada é oferecida para a lista de espera, uma pessoa de cada vez, e dá para ligar o "Convidar quem faltou", que oferece um novo horário no dia seguinte (vem desligado). A taxa de faltas aparece em Hoje › "Ver resultados", quando a equipe marca quem chegou e quem faltou. O guia publicado: https://rxsync.com.br/guias/reduzir-faltas-consultorio/
 - site: não
-- revisar em: 2027-06-11
-- origem: o guia publicado reduzir-faltas-consultorio, 11/12/2026 (DEC-345)
+- revisar em: 2027-07-01
+- origem: o guia publicado reduzir-faltas-consultorio, 11/12/2026 (DEC-345); o convite a quem faltou, 02/01/2027 (DEC-601)
 
 ### Guia: secretária virtual para consultório, IA ou pessoa remota
 - id: R-040
@@ -355,10 +355,10 @@ Nunca escritos aqui. Só marcadores, que vêm da tabela oficial no Merge:
 
 ### Trazer a agenda de papel ou de caderno
 - id: R-042
-- resposta: Não existe importação de agenda de papel. Antes de conectar o WhatsApp, a clínica lança as consultas que já estão marcadas em Agenda › Nova consulta, porque a assistente oferece aos pacientes só os horários livres no painel. Se forem muitas, depois de criar a conta é só mandar fotos das páginas respondendo o e-mail "Sua conta na RXSync foi criada", e a equipe lança. No primeiro acesso, o painel pergunta pelas consultas já marcadas antes do número do WhatsApp.
+- resposta: Não existe importação de agenda de papel. A clínica lança as consultas que já estão marcadas em Agenda › Nova consulta, porque a assistente oferece aos pacientes só os horários livres no painel. O ideal é lançar antes de conectar o WhatsApp. Dá também para conectar logo: enquanto a agenda não está pronta, a assistente responde as dúvidas e passa os pedidos de consulta para a equipe, e começa a marcar quando a clínica toca em "Ligar a marcação", em Hoje. Os 7 dias grátis contam desde a conexão. Se as consultas forem muitas, depois de criar a conta é só mandar fotos das páginas respondendo o e-mail "Sua conta na RXSync foi criada", e a equipe lança. No primeiro acesso, o painel pergunta pelas consultas já marcadas antes do número do WhatsApp.
 - site: não
-- revisar em: 2027-06-15
-- origem: a decisão do Jean de 14/12/2026 (DEC-395; o e-mail da conta criada, sql/211)
+- revisar em: 2027-07-01
+- origem: a decisão do Jean de 14/12/2026 (DEC-395; o e-mail da conta criada, sql/211); conectar antes de lançar, 02/01/2027 (DEC-579)
 
 ### Uma agenda para cada profissional
 - id: R-043
@@ -404,10 +404,10 @@ Nunca escritos aqui. Só marcadores, que vêm da tabela oficial no Merge:
 
 ### Testar a assistente depois de conectar o WhatsApp
 - id: R-049
-- resposta: Para testar, use outro celular, que não seja o que recebe os avisos, e mande uma mensagem para o WhatsApp da clínica. Se alguém responder por lá, a assistente fica 12 horas quieta naquela conversa.
+- resposta: Para testar, use outro celular, que não seja o que recebe os avisos, e mande uma mensagem para o WhatsApp da clínica. Com o que recebe os avisos ela não conversa: só manda, no máximo uma vez a cada 7 dias, uma frase que explica isso. Se alguém responder por lá, a assistente fica 12 horas quieta naquela conversa.
 - site: não
-- revisar em: 2027-06-22
-- origem: o pedido do Jean de 22/12/2026 (DEC-443 e DEC-446); o workflow 10 ("Verificar silêncio humano", DEC-272, e o "Juntar FAQ", que não responde ao número dos avisos)
+- revisar em: 2027-07-01
+- origem: o pedido do Jean de 22/12/2026 (DEC-443 e DEC-446); o workflow 10 ("Verificar silêncio humano", DEC-272, e o "Juntar FAQ", que não responde ao número dos avisos); a frase que explica o silêncio, 02/01/2027 (DEC-586)
 
 ### O WhatsApp da clínica desconectou da RXSync
 - id: R-050
